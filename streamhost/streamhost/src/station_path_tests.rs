@@ -50,7 +50,9 @@ fn the_listener_must_be_the_sockets_owner() {
     let _l = UnixListener::bind(d.join("ctl")).unwrap();
     let me = std::fs::metadata(d.join("ctl")).unwrap().uid();
     assert!(check_owner(Path::new(&d.join("ctl")), me).is_ok());
-    assert!(check_owner(Path::new(&d.join("ctl")), me + 1).is_err());
+    assert!(!owner_passes(400_099, 400_098));
+    assert!(!owner_passes(400_099, 0));
+    assert!(owner_passes(0, 400_099), "kh-emu-run's own socket");
     std::fs::write(d.join("plain"), b"").unwrap();
     assert!(check_owner(Path::new(&d.join("plain")), me).is_err());
 }

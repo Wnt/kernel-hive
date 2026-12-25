@@ -7,7 +7,8 @@
 // place, or not at all:
 //   * files and FIFOs are opened with O_NOFOLLOW;
 //   * a connected socket must be the socket AT the path (not a link to another
-//     one), and its listener must run as the user who owns that socket.
+//     one), and its listener must run as the user who owns that socket. Root's
+//     own socket passes whoever listens: kh-emu-run makes it and hands it over.
 
 use std::io::{Error, ErrorKind, Result};
 use std::os::fd::{AsRawFd, BorrowedFd};
@@ -60,13 +61,19 @@ fn listener_uid(fd: BorrowedFd<'_>) -> Result<u32> {
     Ok(sockopt(fd, libc::SO_PEERCRED, none)?.uid)
 }
 
-/// The socket at `path` itself must exist, be a socket and belong to `listener`.
+fn owner_passes(owner: u32, listener: u32) -> bool {
+    owner == listener || owner == 0
+}
+
+/// The socket at `path` itself must exist, be a socket and belong to `listener`,
+/// or to root: no emulator can make one of those, nor link to one
+/// (`fs.protected_hardlinks`).
 fn check_owner(path: &Path, listener: u32) -> Result<()> {
     let meta = std::fs::symlink_metadata(path)?;
     if !meta.file_type().is_socket() {
         return Err(refused(path, "is not a socket"));
     }
-    if meta.uid() != listener {
+    if !owner_passes(meta.uid(), listener) {
         return Err(refused(
             path,
             &format!("listener uid {listener}, socket owner {}", meta.uid()),
