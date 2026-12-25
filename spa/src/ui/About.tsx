@@ -14,6 +14,7 @@ import './About.css';
 // here or there. Each week is a native <details>, so collapsing costs no JS
 // state at all.
 
+const CONTACT = 'kernelhive@madekivi.fi';
 const REPO_URL = 'https://github.com/Wnt/kernel-hive';
 
 // The authored markup, as elements. A station becomes a real link into the
@@ -140,6 +141,33 @@ export function About() {
           <a href={REPO_URL} target="_blank" rel="noreferrer">{REPO_URL}</a>. For what is running
           right now — every station, its emulator and its I/O paths — see the{' '}
           <Link to="/fleet">fleet table</Link>.
+        </p>
+
+        <h2 className="about-title about-title--notes">What the museum is, and is not</h2>
+        <p className="about-lede">
+          Kernel Hive is a private hobby project. It is free to visit, it carries no paid
+          advertising and it sells nothing. Period advertisements on the posters are there as
+          history. The museum is not affiliated with, endorsed by or sponsored by the makers of the
+          systems and machines it shows. Their names and trademarks belong to their owners and are
+          used here only to say what each exhibit is.
+        </p>
+
+        <h2 className="about-title">Programs and files stay in the machines</h2>
+        <p className="about-lede">
+          Every system runs on the museum&rsquo;s own computer. Your browser gets the picture and
+          the sound, and sends back what you type and where you point. The museum offers no
+          programs, disk images or ROMs for download, there is no way to copy files from a machine
+          to your own computer, and the machines have no connection to the internet. The one thing
+          you can take with you is a picture: a page you print or fax to the museum&rsquo;s printer
+          can be saved as an image.
+        </p>
+
+        <h2 className="about-title" id="contact">Contact and rights holders</h2>
+        <p className="about-lede">
+          Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something
+          shown here and want it corrected or removed, say which machine, text or picture it is,
+          what right you hold and how to reach you. A machine can be taken out of use at once, and
+          when a request looks justified that is done while it is being looked into.
         </p>
 
         <h2 className="about-title about-title--notes">Release notes</h2>

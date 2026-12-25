@@ -98,13 +98,13 @@ function Visit({ tour, onError }: {
 }) {
   const stations = useMuseum((state) => state.listedVms);
   const lineup = useMemo(() => [...stations, ...exhibitRows(tour)], [stations, tour]);
-  const { role } = useSession();
+  const { role, closed } = useSession();
   /** The same visitors use a machine here as on its own page. */
   const drives = (one: RuntimeVMManifestEntry | undefined) => one !== undefined && mayDrive(role, one.transport);
   /** The others may use a copy of some, and read about the rest. */
   const stranger = role === 'walkin' || role === 'anon';
   const copies = useWalkinPlaneAvailable(role === 'anon') && stranger;
-  const borrows = (id: string) => copies && WALKIN_OS_IDS.some((one) => one === id);
+  const borrows = (id: string) => copies && !closed?.[id] && WALKIN_OS_IDS.some((one) => one === id);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { stops } = tour;

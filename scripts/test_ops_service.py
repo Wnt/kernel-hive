@@ -24,6 +24,9 @@ import ops_server  # noqa: E402
 import station_docs  # noqa: E402
 from walkin import BrokerError  # noqa: E402
 
+SEAMS = ("SIGNAL_CONFIG", "GOLDEN_MANIFEST", "RESET_SCRIPT", "WITHDRAWN", "_systemctl")
+UNITS = "streamhost@os2warp.service loaded active running x\nstreamhost@w.service loaded inactive dead x\n"
+
 
 class FakeBroker:
     def __init__(self):
@@ -53,7 +56,10 @@ class OpsService(unittest.TestCase):
         (station / "cert_hash_b64.txt").write_text("c3RhdGlvbmhhc2g=\n")
         (station / "signaling.json").write_text('{"tile": "os2warp"}')
         self.station = station
-        self._saved = {k: getattr(ops_server, k) for k in ("SIGNAL_CONFIG", "GOLDEN_MANIFEST", "RESET_SCRIPT")}
+        self._saved = {k: getattr(ops_server, k) for k in SEAMS}
+        ops_server.WITHDRAWN = self.tmp / "withdrawn"
+        self.systemctl = []
+        ops_server._systemctl = lambda *args: self.systemctl.append(args) or UNITS
         ops_server.SIGNAL_CONFIG = self.tmp / "tiles.json"
         ops_server.SIGNAL_CONFIG.write_text(
             json.dumps({"os2warp": {"udpPort": 1, "hashFile": str(station / "cert_hash_b64.txt")}})
@@ -103,10 +109,15 @@ class OpsService(unittest.TestCase):
             ("restore", ["../../etc"]),
             ("restore", ["win95"]),
             ("signal_docs", ["/etc/passwd"]),
+            ("station_unit", ["../os2warp", "stop"]),
+            ("station_unit", ["win95", "stop"]),
+            ("station_unit", ["os2warp", "disable"]),
+            ("station_unit", ["os2warp", True]),
         ):
             with self.subTest(method=method, args=args), self.assertRaises(ops_client.OpsError):
                 ops_client.call(method, *args)
         self.assertEqual(self.ops.broker.calls, [])
+        self.assertEqual(self.systemctl, [])
 
     def test_another_user_gets_no_answer(self):
         self.serve({os.getuid() + 1})
@@ -117,6 +128,14 @@ class OpsService(unittest.TestCase):
         self.assertEqual(ops_client.restore("os2warp"), {"rc": 0, "detail": "reset os2warp"})
         docs = ops_client.signal_docs("os2warp")
         self.assertEqual(docs, {"certHash": "c3RhdGlvbmhhc2g=", "signaling": {"tile": "os2warp"}})
+
+    def test_a_stopped_station_is_marked_until_it_starts_again(self):
+        marker = ops_server.WITHDRAWN / "os2warp"
+        for act, marked in (("stop", True), ("stop", True), ("start", False), ("restart", False)):
+            ops_client.call("station_unit", "os2warp", act)
+            self.assertIs(marker.exists(), marked)
+            self.assertEqual(self.systemctl.pop(), (act, "--no-block", "streamhost@os2warp.service"))
+        self.assertEqual(ops_client.call("units"), {"os2warp": "active", "w": "inactive"})
 
     def test_a_link_is_not_a_published_document(self):
         (self.tmp / "secret").write_text("c2VjcmV0c2VjcmV0\n")

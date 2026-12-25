@@ -13,7 +13,10 @@ export type TurnState =
   | { state: 'ready'; secondsLeft: number }
   | { state: 'over'; reason: 'ended' | 'missed'; waiting: number; inUse: boolean }
   | { state: 'resting' }
-  | { state: 'full'; waiting: number };
+  | { state: 'full'; waiting: number }
+  /** An admin keeps the machine for the invited, or from everybody. */
+  | { state: 'invited' }
+  | { state: 'nobody' };
 
 export const FREE: TurnState = { state: 'free' };
 
@@ -23,7 +26,7 @@ const BEAT_MS = 15000;
 const LATE_MS = 700;
 
 const NUMBERS = new Map<unknown, readonly string[]>(Object.entries({
-  free: [], resting: [], playing: ['secondsLeft', 'waiting'], waiting: ['place', 'waiting', 'atMostSeconds'],
+  free: [], resting: [], invited: [], nobody: [], playing: ['secondsLeft', 'waiting'], waiting: ['place', 'waiting', 'atMostSeconds'],
   ready: ['secondsLeft'], over: ['waiting'], full: ['waiting'],
 }));
 
@@ -90,6 +93,10 @@ export function turnWords(turn: TurnState, name: string): TurnWords | null {
       };
     case 'full':
       return { title: 'The line is full', text: `${others(turn.waiting)} for ${name} already.`, button: 'Try again' };
+    case 'invited':
+      return { title: `${name} is for invited visitors`, text: 'You can still look at it in the museum and read about it.' };
+    case 'nobody':
+      return { title: `${name} is out of use for now`, text: 'You can still look at it in the museum and read about it.' };
     default:
       return null;
   }

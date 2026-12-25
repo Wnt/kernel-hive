@@ -10,6 +10,8 @@ no key, no guest and no station directory. What it needs done, it asks for here:
   * the walk-in pool: claim, release, freeze and end a visitor's clone;
   * a station's reset to its checkpoint, for the stations the manifest names;
   * a station's published certificate hash and signaling document;
+  * stopping a station that is closed to everybody, and starting it again
+    (station_access.py);
   * the deploy trigger, whose signing keys only this process reads.
 
 `ops_protocol.py` is the whole vocabulary, and this process answers one user.
@@ -28,6 +30,7 @@ import grp
 import json
 import os
 import pwd
+import re
 import socket
 import socketserver
 import struct
@@ -56,6 +59,9 @@ WALKIN_REGISTRY = Path(os.environ.get("WALKIN_REGISTRY", "/data/kernel-hive/regi
 WALKIN_REPO = Path(os.environ.get("WALKIN_REPO", "/data/kernel-hive"))
 DEPLOY_KEYS = Path(os.environ.get("DEPLOY_KEYS", "/etc/kh"))
 DEPLOY_WAKEUP = Path(os.environ.get("DEPLOY_WAKEUP", "/data/vms/streamhost/.kh-reconciler/wakeup"))
+#: One file per station that is out of use. streamhost@.service does not start while
+#: its own is there, whoever asks: a reset, a deploy or a boot of the host.
+WITHDRAWN = Path(os.environ.get("OPS_WITHDRAWN", "/etc/osgallery/withdrawn"))
 RESET_TIMEOUT_SECS = 180
 #: The serving process ticks at least every WALKIN_TICK_SECS (15). When it has
 #: not for this long, the expiries are enforced from here.
@@ -140,6 +146,8 @@ class Ops:
             "put_access": self.put_access,
             "restore": self.restore,
             "signal_docs": self.signal_docs,
+            "station_unit": self.station_unit,
+            "units": self.units,
             "hint": self.hint,
             "telemetry": self.telemetry.take,
         }.get(method)
@@ -198,11 +206,43 @@ class Ops:
         except (OSError, ValueError):
             return None
 
+    def station_unit(self, name, act) -> None:
+        """Stop a station and keep it stopped, let it start again, or restart it. Returns at once."""
+        wire.check((wire.TEXT, wire.TEXT), [name, act])
+        marker = WITHDRAWN / name
+        if act not in ("stop", "start", "restart") or not _NAME.fullmatch(name):
+            raise wire.BadCall("no such station, or no such act")
+        if name not in json.loads(SIGNAL_CONFIG.read_text()) and not marker.exists():
+            raise wire.BadCall("no such station")
+        if act == "stop":
+            WITHDRAWN.mkdir(mode=0o755, parents=True, exist_ok=True)
+            marker.touch()
+        else:
+            marker.unlink(missing_ok=True)
+        _systemctl(act, "--no-block", f"streamhost@{name}.service")
+        _say(f"{name}: {act}, asked for at /admin/machines")
+
+    def units(self) -> dict:
+        """Station -> what systemd says of its unit: active, inactive, deactivating..."""
+        out = _systemctl("list-units", "--all", "--plain", "--no-legend", "streamhost@*.service")
+        rows = [line.split() for line in out.splitlines()]
+        return {r[0][len("streamhost@") : -len(".service")]: r[2] for r in rows if len(r) > 2}
+
     def hint(self, raw, headers) -> dict:
         if self.hints is None or not isinstance(raw, str) or not isinstance(headers, dict):
             raise wire.BadCall("no hint")
         verdict = self.hints.verify(base64.b64decode(raw), {str(k): str(v)[:200] for k, v in headers.items()})
         return {"code": verdict.code, "reason": verdict.reason}
+
+
+_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
+
+
+def _systemctl(*args) -> str:
+    done = subprocess.run(["systemctl", *args], capture_output=True, text=True, timeout=20, check=False)
+    if done.returncode != 0:
+        raise RuntimeError(f"systemctl {args[0]}: {done.stderr.strip()[-300:]}")
+    return done.stdout
 
 
 class _Handler(socketserver.StreamRequestHandler):

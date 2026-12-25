@@ -6,7 +6,8 @@ every request here is answered as if this file did not exist.
 
   POST /turn {station, do: here|join|leave}
       An open station page says it is there, and is told what it may do:
-      free | playing | waiting | ready | over | resting | full (turns.py).
+      free | playing | waiting | ready | over | resting | full (turns.py), or invited |
+      nobody when the machine is closed to the caller (station_access.py).
   GET /signal/<station>.json, POST /webrtc/<station>/offer, POST /restore/<station>
       are refused (423) to a visitor the rules keep out. `?watch=1` on the first is
       the 3D hall's picture of a machine one walks past: it takes no turn, wakes
@@ -90,6 +91,8 @@ class Capacity:
         self.turns = Turns(self._turns_on, self.host_full, shared=SHARED)
         self.door = visits.Door(None, PUBLIC_HOST)
         self._state = state
+        #: What keeps a caller from a machine altogether (serve/station_access.py).
+        self.closed = lambda _handler, _station: ""
         self._saved = ""
 
     def start(self, limits, run=hostload.run) -> None:
@@ -188,6 +191,8 @@ class Capacity:
             or station not in signal_route.load_tiles()
         ):
             return reply(404, {"error": "unknown station"})
+        if shut := self.closed(handler, station):
+            return reply(200, {"state": shut})
         who = self._visitor(handler, user)
         if do == "leave":
             self.turns.leave(station, who.id)

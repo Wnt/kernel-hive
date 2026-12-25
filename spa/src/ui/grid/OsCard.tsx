@@ -114,6 +114,9 @@ function CardBody({ vm, search }: { vm: EnrichedVM; search?: string }) {
   );
 }
 
+/** What a card says of a machine this visitor cannot use. */
+const CLOSED_TAG = { invited: 'For invited visitors', nobody: 'Out of use for now' };
+
 export interface OsCardProps {
   vm: EnrichedVM;
   /** Whether this tab belongs to a walk-in account. */
@@ -132,7 +135,7 @@ export interface OsCardProps {
 }
 
 export function OsCard({ vm, walkin, search, pool, held, cardRef, onKeyDown, onOpenPlacard }: OsCardProps) {
-  const target = cardTarget(vm.id, walkin);
+  const target = cardTarget(vm.id, walkin, vm.closed !== undefined);
   const placard = target.kind === 'placard';
   const isHeld = target.kind === 'clone' && held !== undefined;
   const shared = {
@@ -147,7 +150,8 @@ export function OsCard({ vm, walkin, search, pool, held, cardRef, onKeyDown, onO
     // user tabbing the grid would otherwise never learn this card is theirs
     // and waiting — the same gap StationSwitcher.tsx's chip had to fix.
     'aria-label': `${vm.displayName}, ${vm.year}. ${vm.blurb ?? ''} ${
-      placard ? 'On display — read the placard.'
+      vm.closed ? CLOSED_TAG[vm.closed]
+        : placard ? 'On display — read the placard.'
         : isHeld ? `Held for you, ${formatHold(held!)} left.`
         : 'Open live.'
     }`,
@@ -168,7 +172,7 @@ export function OsCard({ vm, walkin, search, pool, held, cardRef, onKeyDown, onO
       >
         <CardBody vm={vm} />
         <span className="os-card-foot">
-          <span className="walkin-tag">On display — read the placard</span>
+          <span className="walkin-tag">{vm.closed ? CLOSED_TAG[vm.closed] : 'On display — read the placard'}</span>
         </span>
       </a>
     );
@@ -177,6 +181,9 @@ export function OsCard({ vm, walkin, search, pool, held, cardRef, onKeyDown, onO
   return (
     <Link {...shared} to={{ pathname: target.to, search }}>
       <CardBody vm={vm} search={target.kind === 'clone' ? undefined : search} />
+      {target.kind === 'stream' && vm.closed && (
+        <span className="os-card-foot"><span className="walkin-tag">{CLOSED_TAG[vm.closed]}</span></span>
+      )}
       {target.kind === 'clone' && (
         <span className="os-card-foot">
           {isHeld ? (

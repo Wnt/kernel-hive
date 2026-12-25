@@ -99,6 +99,8 @@ _LITERAL = frozenset(
         "/auth/capacity/limits",
         "/auth/capacity/history",
         "/auth/capacity/visitors",
+        "/auth/stations/access",
+        "/auth/stations/status",
     }
 )
 

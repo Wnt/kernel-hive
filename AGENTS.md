@@ -122,7 +122,8 @@ arbitrary. Do not re-expand this file; put the detail there.
   verifies a ticket against.
 - **A station that looks broken may just be stopped or paused** —
   `ssh lab 'labctl ls'`. The fleet is routinely stopped or paused; check for
-  in-flight work before starting anything.
+  in-flight work before starting anything. One that will not start may be out of use
+  by an admin's choice (`/etc/osgallery/withdrawn/`, set at `/admin/machines`).
 - **A fix may not have taken effect**: streamhost deploys are per-station canaries
   and the fleet is not auto-promoted; UI edits need the bundle redeployed; a
   launcher or geometry change needs the checkpoint **recaptured**; and a push is

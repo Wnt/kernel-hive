@@ -22,6 +22,12 @@ describe('loadSession', () => {
     expect(session).toEqual({ role: 'walkin', name: 'bold-turing', id: 'w1' });
   });
 
+  it('knows the machines this visitor cannot use, and reads nothing else into them', async () => {
+    const closed = async (closedMachines: unknown) => (await loadSession(jsonResponse({ collection: { open: true }, closedMachines }))).closed;
+    expect(await closed({ win11: 'invited', irix: 'nobody', lisa: 'x' })).toEqual({ win11: 'invited', irix: 'nobody' });
+    for (const none of [undefined, {}, null, 'win11', { lisa: 1 }]) expect(await closed(none)).toBeUndefined();
+  });
+
   it('carries the invited roles through unchanged', async () => {
     for (const role of ['admin', 'viewer'] as const) {
       const session = await loadSession(jsonResponse({ authenticated: true, user: { name: 'someone', role } }));

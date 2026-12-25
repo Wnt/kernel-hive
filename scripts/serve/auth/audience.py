@@ -23,8 +23,6 @@ from pathlib import Path
 VIEWER_PATHS = frozenset(
     {
         # Client-side routes of the SPA, and the documents they are drawn from.
-        "/about",
-        "/release-notes.json",
         "/fleet",
         "/fleet-table.json",
         "/museum2",
@@ -49,8 +47,6 @@ GUEST_PATHS = frozenset(
     {
         "/index.html",
         "/museum2",
-        "/about",
-        "/release-notes.json",
         "/fleet",
         "/fleet-table.json",
         "/usage/stations.json",

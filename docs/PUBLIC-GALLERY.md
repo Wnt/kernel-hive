@@ -59,7 +59,7 @@ stored in `auth-state.json`, survives a restart, and is *required* by default.
 * **Required**: everything in this document as written.
 * **Not required**: a caller with no session (or with a walk-in account) uses every
   **listed** station as a viewer does: its page, stream, reset and the printer's
-  hardware plane, the fleet table and the About page, plus the tab's own telemetry in.
+  hardware plane and the fleet table, plus the tab's own telemetry in.
   The list is `GUEST_PATHS` and `Collection` in `auth/audience.py`, separate from the
   viewer's, so a new route is not public until it is named there. Hidden stations,
   drafts, reports out, `/account` and everything admin stay closed. The app calls this
@@ -71,6 +71,27 @@ guest pages ask `/auth/state` once a minute and reload themselves. A station che
 ticket only at connect, so a client that ignores the switch keeps a stream it already
 has until it disconnects; restarting that station's daemon ends it. A ticket already
 handed out can still open a stream for up to five minutes.
+
+**Who may use each machine** (`auth/machines.py`, `serve/station_access.py`) is set one
+machine at a time at `/admin/machines`, while the server runs. It is stored in
+`auth-state.json` and survives a restart. Picture, card and page stay in every position.
+
+* **everyone**: whoever the switch above lets in. The default.
+* **invited**: the roles `viewer` and `admin`. A walk-in account, which anybody can make
+  for themselves, is not invited. `win11` stands here until an admin moves it (`DEFAULTS`).
+  Moving a machine here from *everyone* restarts it, which ends the running sessions.
+* **nobody**: also closed to admins, to the LAN and to the other stations, because the
+  machine is stopped. A file in `/etc/osgallery/withdrawn/` keeps `streamhost@<id>` from
+  starting (`ConditionPathExists`), so a reset, a rollout or a reboot does not bring it
+  back; `systemctl start` then does nothing and says so only in `systemctl status`.
+  Moving the machine at `/admin/machines` removes the file and starts it.
+
+A refused caller gets 423 with the position from `/signal`, the WebRTC offer, the reset
+and `/mfp`, and `/auth/state` lists the machines closed to that caller. A machine that is
+not open to everyone has no walk-in copies.
+
+The **About page and the release notes** are open to everybody whatever the switches say:
+the contact address and the word to rights holders are there.
 
 **Turns and the load guard** (`serve/capacity.py`) are two more run-time switches, at
 `/admin/capacity`, stored the same way and both **off** by default. They hold for the

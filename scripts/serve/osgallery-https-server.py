@@ -125,6 +125,7 @@ import print_activity_route  # noqa: E402  (/print-activity: who is printing on 
 import restore  # noqa: E402
 import signal_route  # noqa: E402
 import static_files  # noqa: E402
+import station_access  # noqa: E402  (who may use each machine: /admin/machines)
 import telemetry_routes  # noqa: E402
 import telemetry_stores  # noqa: E402  (the /analytics + /coverage + /traces group)
 import tracing_http  # noqa: E402  (request spans into TRACES; docs/lab/TRACE-CONTEXT.md)
@@ -157,6 +158,7 @@ from static_files import MIME  # noqa: E402
 AUTH = None
 STREAM_KEY = b""
 CAPACITY = capacity.Capacity()
+STATIONS = station_access.StationAccess()
 # The four telemetry stores and the sink that writes to one of them, built as a
 # group by serve/telemetry_stores.py — the same seam, and for the same reason,
 # as the route group in telemetry_routes.py: this file sits on the 600-line hard
@@ -321,6 +323,8 @@ class H(http_guard.GuardedHandler):
             if walkin_plane.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
                 return
 
+        if STATIONS.refuses(self, path):
+            return None
         if path == "/turn":
             return CAPACITY.handle(self, AUTH)
         if path == "/visit":
@@ -384,6 +388,8 @@ class H(http_guard.GuardedHandler):
             if path in ("/login", "/admin", "/account", "/link") or path.startswith("/ui/"):
                 return static_files.serve_auth_ui(self, path)
 
+        if STATIONS.refuses(self, path):
+            return None
         if path == "/healthz":
             return self._send(200, "ok\n", "text/plain", cache=False)
 
@@ -441,6 +447,13 @@ def _bind_collection(auth):
     mfp_route.GUESTS = auth.collection.is_open
 
 
+def _bind_stations(auth):
+    """Who may use each machine (auth/machines.py)."""
+    STATIONS.start(auth)
+    auth_routes.bind_stations(STATIONS)
+    CAPACITY.closed = STATIONS.closed
+
+
 def _bind_capacity(auth):
     """The two switches for a full museum (auth/limits.py) and the host's meters."""
     CAPACITY.start(auth.limits)
@@ -482,6 +495,7 @@ def _start_public_listener():
 
     _bind_collection(AUTH)
     _bind_capacity(AUTH)
+    _bind_stations(AUTH)
     srv = ThreadingHTTPServer((PUBLIC_BIND, PUBLIC_PORT), PublicH)
     threading.Thread(target=srv.serve_forever, daemon=True, name="public-listener").start()
     sys.stderr.write(

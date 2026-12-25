@@ -43,6 +43,7 @@ from typing import TYPE_CHECKING
 from . import cell, naming
 from . import clone as clone_mod
 from . import spec as spec_mod
+from .session import CLOSE_REASON_CLOSED
 
 if TYPE_CHECKING:  # the session is the POLICY half's; a member merely carries one
     from .broker import Session
@@ -250,7 +251,7 @@ class Warming:
             return None
         with self._lock:
             self._building.pop(ident, None)
-            keep = self.warm and self.access != "closed"
+            keep = self.warm and self.access != "closed" and spec.station not in self._withdrawn
             if keep:
                 self._members[member.identity] = member
             else:
@@ -261,6 +262,20 @@ class Warming:
             self._destroy([member.clone])
             return None
         return member.identity
+
+    def set_withdrawn(self, station: str, value: bool) -> None:
+        """No copies of this station until further notice: the pool is emptied,
+        claimed or not, and stays empty (station_access.py)."""
+        with self._lock:
+            (self._withdrawn.add if value else self._withdrawn.discard)(station)
+            self.reload_specs()
+            mine = [m for m in self._members.values() if value and m.clone.spec.station == station]
+            retired = [self._end(m, CLOSE_REASON_CLOSED if m.session else "") for m in mine]
+        if self._spawn:  # seconds for each, and the sessions end with the first of them
+            threading.Thread(target=self._destroy, args=(retired,), daemon=True, name="walkin-withdraw").start()
+        else:
+            self._destroy(retired)
+        self._kick_refill()
 
     def _kick_refill(self) -> None:
         """Ask for a top-up WITHOUT waiting for it.

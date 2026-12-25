@@ -30,9 +30,9 @@ export type CardTarget =
   | { kind: 'placard' };
 
 /** Where a card goes, per visitor class. */
-export function cardTarget(osId: string, walkin: boolean): CardTarget {
+export function cardTarget(osId: string, walkin: boolean, closed = false): CardTarget {
   if (!walkin) return { kind: 'stream', to: `/os/${osId}` };
-  if (isPlayableByWalkin(osId)) return { kind: 'clone', to: `/walkin/play/${osId}` };
+  if (!closed && isPlayableByWalkin(osId)) return { kind: 'clone', to: `/walkin/play/${osId}` };
   return { kind: 'placard' };
 }
 

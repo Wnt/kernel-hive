@@ -20,7 +20,11 @@ describe('turnState', () => {
     expect(blocks(FREE)).toBe(false);
     expect(blocks({ state: 'playing', secondsLeft: 1, waiting: 0 })).toBe(false);
     expect(blocks({ state: 'ready', secondsLeft: 1 })).toBe(true);
-    expect(blocks({ state: 'resting' })).toBe(true);
+    for (const state of ['resting', 'invited', 'nobody'] as const) {
+      expect(blocks({ state })).toBe(true);
+      expect(readTurn({ state })).toEqual({ state });
+      expect(turnWords({ state }, 'Lisa')?.title).toContain('Lisa');
+    }
   });
 
   it('asks again when the time runs out, and otherwise every beat', () => {

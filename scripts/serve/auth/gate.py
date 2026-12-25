@@ -127,6 +127,10 @@ OPEN_PATHS = frozenset(
         # and such a station must stay resolvable at its own URL by design.
         "/gallery-manifest.json",
         "/boot/index.json",
+        # About: who keeps the museum, how to reach them, and what a rights holder
+        # can ask for. The release notes are drawn on the same page.
+        "/about",
+        "/release-notes.json",
     }
 )
 # /ui/ is the sign-in and people-management page bundle. It is open in full,

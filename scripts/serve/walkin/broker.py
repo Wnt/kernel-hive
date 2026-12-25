@@ -127,6 +127,7 @@ class Broker(holds.Holding, Warming):
         self._building: dict[str, tuple] = {}  # identity -> (station, index)
         self._retiring: dict[str, object] = {}  # identity -> clone
         self._refill_wanted = False
+        self._withdrawn: set = set()  # stations with no copies for now
         self._queue: list = []  # [(user_id, station, since)]
         self._closes: dict[str, tuple] = {}  # user_id -> (code, at)
         self._ended: dict[str, tuple] = {}  # clone identity -> (code, at)
@@ -214,7 +215,7 @@ class Broker(holds.Holding, Warming):
     def reload_specs(self) -> None:
         # Read the registry first, publish second: a directory of JSON is not
         # free, and `pools()` is on the visitor's poll path.
-        loaded = spec_mod.load_all(self.registry_dir) if self.registry_dir.exists() else {}
+        loaded = spec_mod.load_all(self.registry_dir, self._withdrawn) if self.registry_dir.exists() else {}
         with self._lock:
             self.specs = loaded
 

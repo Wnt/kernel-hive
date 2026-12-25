@@ -46,6 +46,8 @@ from walkin import routes as walkin_routes
 BROKER = None
 #: The load guard (serve/capacity.py): nobody without a copy gets one while it is true.
 HOST_FULL = lambda: False  # noqa: E731
+#: Tells the pool and the stations which machines are closed (serve/station_access.py).
+CLOSED_MACHINES = lambda: None  # noqa: E731
 # The broker's routes, TAKEN FROM the module that answers them — never a second
 # copy. This was a hand-kept tuple of four until 2026-09-11, when `/walkin/engage`
 # landed with a handler and a gate entry and no line here, and 404ed on the live
@@ -118,6 +120,7 @@ def _bring_up(auth):
 
 
 def _set_switch(auth):
+    CLOSED_MACHINES()
     BROKER.access = auth.walkin.access()
     BROKER.set_drain(auth.walkin.draining())
 

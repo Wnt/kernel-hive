@@ -84,6 +84,13 @@ function factRows(vm: EnrichedVM): Array<[string, string]> {
   ];
 }
 
+/** Why this visitor sees a card instead of the machine. */
+function closedWords(closed: NonNullable<EnrichedVM['closed']>) {
+  return closed === 'nobody'
+    ? 'This machine is out of use for now. You can still look at it and read about it.'
+    : <>This machine is for visitors who have an invitation. If you have one, <a href="/login">sign in</a>.</>;
+}
+
 export default function ExhibitPoster({
   osId,
   vm,
@@ -226,6 +233,7 @@ export default function ExhibitPoster({
           <p className="exhibit-poster-kicker">Operating Systems Gallery · Exhibit notes</p>
           <h1 id={titleId}>{poster.title}</h1>
           <p className="exhibit-poster-subtitle">{poster.subtitle}</p>
+          {vm.closed && <p className="exhibit-poster-closed">{closedWords(vm.closed)}</p>}
           {onUse && <button type="button" className="exhibit-poster-use" onClick={onUse}>Use this machine</button>}
         </header>
 

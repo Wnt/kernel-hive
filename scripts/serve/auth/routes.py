@@ -78,6 +78,15 @@ def bind_capacity(capacity) -> None:
     _CAPACITY = capacity
 
 
+# Who may use each machine (serve/station_access.py), bound the same way.
+_STATIONS = None
+
+
+def bind_stations(stations) -> None:
+    global _STATIONS
+    _STATIONS = stations
+
+
 COOKIE_NAME = "osg_session"
 BODY_CAP = 64 * 1024
 JSON = "application/json"
@@ -151,7 +160,8 @@ def dispatch(handler, path: str, method: str, service, origin: str) -> bool:
         # A guest gets the cookie that turns are kept by here, because the page asks
         # this first and once: two requests that raced for it would be two visitors.
         visit = "" if user or _CAPACITY is None or not service.collection.is_open() else _CAPACITY.new_visit(handler)
-        _reply(handler, 200, service.public_state(user), visit=visit)
+        closed = _STATIONS.closed_to(user) if _STATIONS is not None else {}
+        _reply(handler, 200, {**service.public_state(user), "closedMachines": closed}, visit=visit)
         return True
 
     if path == "/auth/walkin/status" and method == "GET":
@@ -328,6 +338,13 @@ def _route(handler, path: str, service, user, body: dict) -> None:
             _reply(handler, 503, {"error": "host load unavailable"})
             return
         _reply(handler, *_CAPACITY.admin(path[len("/auth/capacity/") :], user, body))
+        return
+
+    if path.startswith("/auth/stations/"):
+        if _STATIONS is None:
+            _reply(handler, 503, {"error": "the switches are not available"})
+            return
+        _reply(handler, *_STATIONS.admin(path[len("/auth/stations/") :], user, body))
         return
 
     if path == "/auth/invites/create":

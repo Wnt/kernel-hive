@@ -28,6 +28,11 @@ describe('cardTarget', () => {
     }
   });
 
+  it('offers no copy of a machine that is closed', () => {
+    expect(cardTarget('win311', true, true)).toEqual({ kind: 'placard' });
+    expect(cardTarget('win311', false, true)).toEqual({ kind: 'stream', to: '/os/win311' });
+  });
+
   it('never offers a walk-in a station stream — the gate would refuse it', () => {
     for (const os of ['irix', 'tru64', 'nextstep']) {
       expect(cardTarget(os, true)).toEqual({ kind: 'placard' });

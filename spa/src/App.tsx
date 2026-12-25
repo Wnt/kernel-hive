@@ -7,6 +7,7 @@ import { FleetTable } from './ui/FleetTable';
 import { About } from './ui/About';
 import { AdminPage } from './admin/AdminPage';
 import { CapacityPage } from './admin/capacity/CapacityPage';
+import { MachinesPage } from './admin/machines/MachinesPage';
 import { VisitorsPage } from './admin/visitors/VisitorsPage';
 import { ObservabilityPage } from './admin/observability/ObservabilityPage';
 import { useManifest } from './data/useManifest';
@@ -88,7 +89,7 @@ export default function App() {
       <div className="appbar-actions">
         <IdentityBadge />
         {/* The navigation is the role fence made visible. A walk-in is refused
-            /fleet and /about at the gate (gate.py WALKIN_PATHS), and a link
+            /fleet at the gate (gate.py WALKIN_PATHS), and a link
             that 302s the visitor back to where they started teaches them the
             site is broken. So they get only the surfaces they DO have. Nothing
             here grants access; the gate does that, whatever this renders. */}
@@ -98,14 +99,12 @@ export default function App() {
             {walkin ? 'Machines' : 'Grid'}
           </NavLink>
           {!walkin && (
-            <>
-              <NavLink to="/fleet" className={({ isActive }) => (isActive ? 'active' : '')}>Fleet table</NavLink>
-              <NavLink to="/about" className={({ isActive }) => (isActive ? 'active' : '')}>About</NavLink>
-            </>
+            <NavLink to="/fleet" className={({ isActive }) => (isActive ? 'active' : '')}>Fleet table</NavLink>
           )}
           {walkin && (
             <NavLink to="/walkin/exhibits" className={({ isActive }) => (isActive ? 'active' : '')}>Exhibits</NavLink>
           )}
+          <NavLink to="/about" className={({ isActive }) => (isActive ? 'active' : '')}>About</NavLink>
         </div>
       </div>
     </header>
@@ -171,6 +170,7 @@ export default function App() {
             through to the SPA untouched — see spa/src/admin/AdminPage.tsx. */}
         <Route path="/admin/walkin" element={<AdminPage />} />
         <Route path="/admin/visitors" element={<VisitorsPage />} />
+        <Route path="/admin/machines" element={<MachinesPage />} />
         <Route path="/admin/capacity" element={<CapacityPage />} />
         <Route path="/admin/observability" element={<ObservabilityPage />} />
 

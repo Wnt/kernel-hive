@@ -22,6 +22,10 @@
  *  listed station as a viewer does, and nothing asks them to sign in. */
 type Role = 'admin' | 'viewer' | 'walkin' | 'guest' | 'anon';
 
+/** Whom a machine is kept for when this visitor cannot use it: the invited, or nobody
+ *  (scripts/serve/station_access.py, which is what keeps it). */
+type Closed = 'invited' | 'nobody';
+
 export interface Session {
   role: Role;
   /** The account's display handle, when it has one. */
@@ -29,6 +33,8 @@ export interface Session {
   /** The account's server-side id, when it has one ('' for `anon`). Read by
    *  main.tsx to put WHO on the trace (`initAnalytics`' `user`). */
   id: string;
+  /** The machines this visitor cannot use for now, by station id. Absent: none. */
+  closed?: Record<string, Closed>;
 }
 
 const ANON: Session = { role: 'anon', name: '', id: '' };
@@ -46,7 +52,15 @@ function collectionOpen(value: unknown): boolean {
 function parse(value: unknown): Session {
   const session = parseUser(value);
   const invited = session.role === 'admin' || session.role === 'viewer';
-  return !invited && collectionOpen(value) ? GUEST : session;
+  const closed = closedMachines(value);
+  return { ...(!invited && collectionOpen(value) ? GUEST : session), ...(closed && { closed }) };
+}
+
+function closedMachines(value: unknown): Record<string, Closed> | null {
+  const doc = (value as { closedMachines?: unknown } | null)?.closedMachines;
+  if (typeof doc !== 'object' || doc === null) return null;
+  const rows = Object.entries(doc).filter((row): row is [string, Closed] => row[1] === 'invited' || row[1] === 'nobody');
+  return rows.length ? Object.fromEntries(rows) : null;
 }
 
 /** `{authenticated, user:{id,name,role}}` -> a Session. */

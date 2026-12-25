@@ -19,6 +19,7 @@ import './AdminNav.css';
 // there and a full navigation is the correct way to reach it anyway.
 const ADMIN_LINKS: Array<{ to: string; label: string }> = [
   { to: '/admin/walkin', label: 'Walk-in' },
+  { to: '/admin/machines', label: 'Machines' },
   { to: '/admin/visitors', label: 'Visitors' },
   { to: '/admin/capacity', label: 'Capacity' },
   { to: '/admin/observability', label: 'Observability' },

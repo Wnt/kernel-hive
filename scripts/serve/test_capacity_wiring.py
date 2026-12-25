@@ -1,4 +1,4 @@
-"""Turns, the load guard and the meters over HTTP, against the real server module.
+"""Turns, the load guard, the meters and who may use a machine, over HTTP, against the real server module.
 
 Needs the serving venv (fido2), like test_walkin_wiring.py:
     cd scripts && <venv>/bin/python -m unittest serve.test_capacity_wiring
@@ -48,7 +48,7 @@ class CapacityWiring(unittest.TestCase):
         tmp = Path(cls._tmp.name)
         (tmp / "webroot").mkdir()
         (tmp / "webroot" / "index.html").write_text("<!doctype html><title>SPA</title>")
-        ids = ("win95", "irix", "oldone", "hpm477", "hidden")
+        ids = ("win95", "irix", "oldone", "hpm477", "hidden", "win11")
         rows = [{"id": i, "signalEndpoint": f"/signal/{i}.json", "listed": i != "hidden"} for i in ids]
         (tmp / "webroot" / "gallery-manifest.json").write_text(json.dumps({"entries": rows}))
         tiles = {}
@@ -96,6 +96,7 @@ class CapacityWiring(unittest.TestCase):
         cls.server.CAPACITY._state = tmp / "turns.json"
         real, cls.server.CAPACITY.start = cls.server.CAPACITY.start, lambda limits: real(limits, lambda *_: None)
         cls.server._bind_capacity(cls.auth)
+        cls.server._bind_stations(cls.auth)
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), cls.server.PublicH)
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
 
@@ -109,6 +110,7 @@ class CapacityWiring(unittest.TestCase):
         self.server.capacity.TURNS_READY = True
         self.load.cpu = 10.0
         self.switch(turns=False, guard=False, cpuLimit=90)
+        self.server.STATIONS.machines._moved = {}
         self.server.CAPACITY.turns._stations.clear()
         self.server.mfp_route.BUCKETS._state.clear()
 
@@ -268,6 +270,84 @@ class CapacityWiring(unittest.TestCase):
         self.assertEqual(self.call("/visit", [1], "zoe")[0], 400)
         self.assertEqual(self.call("/auth/capacity/visitors", {"hours": 7}, "admin")[0], 400)
         self.assertEqual(self.call("/auth/capacity/visitors", {"hours": 24}, "viewer")[0], 403)
+
+    def move(self, station, to, who="admin"):
+        return self.call("/auth/stations/access", {"station": station, "access": to}, who)
+
+    def uses(self, station, who):
+        """The answers to everything one can do with a machine."""
+        asked = (
+            (f"/signal/{station}.json", None),
+            (f"/signal/{station}.json?watch=1", None),
+            (f"/webrtc/{station}/offer", {"type": "offer", "sdp": "x"}),
+            (f"/restore/{station}", {}),
+            (f"/mfp/{station}/api/state", None),
+        )
+        return [self.call(path, body, who)[0] == 423 for path, body in asked]
+
+    def closed_to(self, who):
+        return self.call("/auth/state", who=who)[1]["closedMachines"]
+
+    def test_a_machine_for_invited_visitors(self):
+        self.assertEqual(self.uses("win95", "bob"), [False] * 5)
+        self.assertEqual(self.move("win95", "invited")[0], 200)
+        for who in ("bob", None):
+            self.assertEqual(self.uses("win95", who), [True] * 5, who)
+            self.assertEqual(self.closed_to(who), {"win11": "invited", "win95": "invited"})
+        self.assertEqual(self.turn("bob"), "invited")
+        self.assertEqual(self.call("/os/win95", who="bob")[0], 200, "the page is still there")
+        for who in ("viewer", "admin"):
+            self.assertEqual(self.uses("win95", who), [False] * 5, who)
+            self.assertEqual(self.closed_to(who), {})
+            self.assertEqual(self.turn(who), "free")
+        self.assertEqual(self.uses("irix", "bob"), [False] * 5)
+
+    def test_a_walk_in_is_not_invited(self):
+        self.auth.store.add_user_with_id("w1", "w1", "walkin")
+        self.tokens["walkin"] = self.auth.store.new_session("w1", "127.0.0.1", "test")
+        self.assertIsNone(self.ticket("walkin", "win11"))
+        self.assertEqual(self.ticket("walkin", "irix"), (0, "p"))
+
+    def test_windows_11_starts_as_invited_and_can_be_moved(self):
+        self.assertIsNone(self.ticket("bob", "win11"))
+        self.assertEqual(self.ticket("viewer", "win11"), (0, "p"))
+        self.move("win11", "everyone")
+        self.assertEqual(self.ticket("bob", "win11"), (0, "p"))
+
+    def test_a_machine_for_nobody(self):
+        self.move("win95", "nobody")
+        for who in ("bob", None, "viewer", "admin"):
+            self.assertEqual(self.uses("win95", who), [True] * 5, who)
+            self.assertEqual(self.closed_to(who)["win95"], "nobody")
+            self.assertEqual(self.turn(who), "nobody")
+        self.move("win95", "everyone")
+        self.assertEqual(self.uses("win95", "bob"), [False] * 5)
+
+    def test_only_an_admin_moves_a_machine_and_only_sense(self):
+        for who, code in ((None, 401), ("bob", 401), ("viewer", 403)):
+            self.assertEqual(self.move("win95", "nobody", who)[0], code)
+            self.assertEqual(self.call("/auth/stations/status", {}, who)[0], code)
+        for station, to, code in (
+            ("nosuch", "nobody", 404),
+            (1, "nobody", 404),
+            ("win95", "x", 400),
+            ("win95", 1, 400),
+        ):
+            self.assertEqual(self.move(station, to)[0], code, (station, to))
+        rows = self.call("/auth/stations/status", {}, "admin")[1]["stations"]
+        self.assertEqual({r["id"]: r["access"] for r in rows if r["access"] != "everyone"}, {"win11": "invited"})
+
+    def test_what_a_move_asks_of_the_machine(self):
+        asked, real = [], self.server.STATIONS._apply
+        self.server.STATIONS._apply = lambda *a: asked.append(a) or True
+        try:
+            for to in ("invited", "nobody", "invited", "everyone", "nobody", "everyone"):
+                self.move("irix", to)
+            self.server.STATIONS.reapply()
+        finally:
+            self.server.STATIONS._apply = real
+        self.assertEqual([a[2] for a in asked], ["restart", "stop", "start", "", "stop", "start", ""])
+        self.assertEqual(asked[-1], ("win11", "invited", ""), "a restarted gallery ends nobody's session")
 
 
 if __name__ == "__main__":

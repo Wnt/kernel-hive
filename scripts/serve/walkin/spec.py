@@ -18,7 +18,7 @@ Both, because one is a spelling check and the other is the actual guarantee.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 REGISTRY_DIR = Path("registry/walkin")
@@ -245,16 +245,17 @@ def load_spec(path: Path) -> StationSpec:
     return parse_spec(doc, str(path))
 
 
-def load_all(directory: Path) -> dict[str, StationSpec]:
+def load_all(directory: Path, withdrawn=frozenset()) -> dict[str, StationSpec]:
     """Every walk-in station file in `directory`, keyed by station id.
 
     A broken file is loud: it raises rather than dropping one OS out of the pool
-    with no sign that it was ever meant to be there.
+    with no sign that it was ever meant to be there. A station in `withdrawn` is
+    loaded disabled.
     """
     out: dict[str, StationSpec] = {}
     for path in sorted(Path(directory).glob("*.json")):
         spec = load_spec(path)
         if spec.station != path.stem:
             raise SpecError(f"{path}: station {spec.station!r} does not match the filename")
-        out[spec.station] = spec
+        out[spec.station] = replace(spec, enabled=False) if spec.station in withdrawn else spec
     return out
