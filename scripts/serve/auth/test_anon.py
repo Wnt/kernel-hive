@@ -311,6 +311,10 @@ class TestAnonFence(unittest.TestCase):
                     "/walkin/signup/finish",
                     "/gallery-manifest.json",
                     "/boot/index.json",
+                    # The contact address and the word to rights holders, and the
+                    # published release notes drawn on the same page.
+                    "/about",
+                    "/release-notes.json",
                 }
             ),
         )
