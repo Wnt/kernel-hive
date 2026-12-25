@@ -13,6 +13,8 @@
 export const CLOSED_PREFIX = 'closed: ';
 /** What it says when the daemon never got this browser's input streams. */
 export const INPUT_LOST = 'keys and clicks do not arrive';
+/** … and when nothing the server sends as a stream comes in any more. */
+export const STREAMS_STOPPED = 'the picture stopped arriving';
 
 const MAX_TEXT = 120;
 

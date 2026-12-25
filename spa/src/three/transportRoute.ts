@@ -19,10 +19,11 @@
 //  device is offline, where every path would have dropped.
 //
 //  ONE loss is enough when the daemon says that this browser's keys and clicks
-//  do not reach it (streamClient/inputAck.ts).
+//  do not reach it (streamClient/inputAck.ts), or when the server's streams stop
+//  while its datagrams still come (streamClient/serverStreams.ts).
 // ============================================================================
 
-import { CLOSED_PREFIX, INPUT_LOST } from './streamClient/closeReason';
+import { CLOSED_PREFIX, INPUT_LOST, STREAMS_STOPPED } from './streamClient/closeReason';
 
 /** This many drops … */
 const DROPS = 2;
@@ -53,7 +54,7 @@ export class TransportRoute {
   lost({ why, restore, visible, online }: Loss, now = performance.now()): boolean {
     if (this.state !== 'primary') return false;
     if (restore || !visible || !online) return false;
-    if (why === INPUT_LOST) { this.state = 'fallback'; return true; }
+    if (why === INPUT_LOST || why === STREAMS_STOPPED) { this.state = 'fallback'; return true; }
     if (!why.startsWith(CLOSED_PREFIX)) return false;
     this.drops = [...this.drops.filter((at) => now - at < WINDOW_MS), now];
     if (this.drops.length < DROPS) return false;

@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::Arc;
 
 use super::egress::send_params_input;
+use super::wire::Wire;
 
 #[derive(Default)]
 struct Arrived(AtomicU8);
@@ -26,14 +27,14 @@ impl Arrived {
 }
 
 pub(super) struct InputAck {
-    conn: Arc<wtransport::Connection>,
+    wire: Arc<Wire>,
     arrived: Arrived,
 }
 
 impl InputAck {
-    pub(super) fn new(conn: Arc<wtransport::Connection>) -> Arc<Self> {
+    pub(super) fn new(wire: Arc<Wire>) -> Arc<Self> {
         Arc::new(Self {
-            conn,
+            wire,
             arrived: Arrived::default(),
         })
     }
@@ -53,9 +54,9 @@ impl InputAck {
 
     /// Spawned: an acknowledgement never holds up the input it is about.
     fn send(&self, bits: u8) {
-        let conn = self.conn.clone();
+        let wire = self.wire.clone();
         tokio::spawn(async move {
-            let _ = send_params_input(&conn, bits).await;
+            let _ = send_params_input(&wire, bits).await;
         });
     }
 }

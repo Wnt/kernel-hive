@@ -17,6 +17,7 @@ import { noteTransportClosed } from './analyticsEvents';
 import { setTransportFacts, clearTransportFacts } from './transportFacts';
 import { openDatagramWriter, type DatagramDuplexLike } from './datagramWriter';
 import { endVitals } from './vitals';
+import { oneStreamUrl, readOneStream } from './serverStreams';
 import { inputContext, inputOpened } from './inputAck';
 import { CLOSED_PREFIX, closeContext, describeCleanClose, describeCloseError } from './closeReason';
 
@@ -31,6 +32,7 @@ import {
   KIND_VIDEO,
   KIND_AUDIO,
   KIND_PARAMS,
+  KIND_ONE,
   T_PING,
   IS_FIREFOX,
   IS_FIREFOX_ANDROID,
@@ -104,7 +106,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
       } catch { /* inconclusive probe; configure() will provide the real result */ }
     }
 
-    const wt = new WebTransport(sig.url, {
+    const wt = new WebTransport(oneStreamUrl(sig.url), {
       serverCertificateHashes: [{ algorithm: 'sha-256', value: sig.certHash }],
       // Prefer latency over throughput for the client→server direction (spec
       // hint; UAs without the knob simply ignore it).
@@ -373,6 +375,19 @@ export function rebuildPoisonedSessionImpl(this: StreamClient, oldWt: WebTranspo
   void this.connect();
 }
 
+/** One record: what a stream carries, or a part of the one stream. */
+async function handleRecord(client: StreamClient, br: ByteReader, kind: number | null) {
+  if (kind === KIND_VIDEO) {
+    client.feedVideoAU(await br.readToEnd());
+  } else if (kind === KIND_AUDIO) {
+    await client.audioPlayer.handleStream(br);
+  } else if (kind === KIND_PARAMS) {
+    await client.handleParamsStream(br);
+  } else {
+    await br.readToEnd(); // unknown kind → drain + drop
+  }
+}
+
 export async function handleStreamImpl(this: StreamClient, rs: ReadableStream<Uint8Array>) {
   try {
     if (this.wireVersion < 2) {
@@ -385,15 +400,8 @@ export async function handleStreamImpl(this: StreamClient, rs: ReadableStream<Ui
     // Tagged: first byte selects the payload kind.
     const br = new ByteReader(rs.getReader());
     const kind = await br.readU8();
-    if (kind === KIND_VIDEO) {
-      this.feedVideoAU(await br.readToEnd());
-    } else if (kind === KIND_AUDIO) {
-      await this.audioPlayer.handleStream(br);
-    } else if (kind === KIND_PARAMS) {
-      await this.handleParamsStream(br);
-    } else {
-      await br.readToEnd(); // unknown kind → drain + drop
-    }
+    if (kind === KIND_ONE) await readOneStream(this, br, (record, tag) => handleRecord(this, record, tag));
+    else await handleRecord(this, br, kind);
   } catch (e) {
     this.stats.lastError = `stream: ${String(e)}`;
   }
