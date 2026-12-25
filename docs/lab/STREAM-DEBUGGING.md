@@ -264,7 +264,9 @@ The daemon acknowledges the input streams (KIND_PARAMS subtype 4). When one is
 still missing after 2.5 s the page logs `input-lost inputOpened= inputAcked=` and
 leaves for native WebRTC at once (`streamClient/inputAck.ts`); a daemon that never
 acknowledges is never judged and shows `inputAcked=-`. The page also leaves after
-two drops in 60 s (`spa/src/three/transportRoute.ts`). Both are logged as `transport-switch
+two drops in 60 s, or, if it never had a session, after two attempts that would not
+open (`why=not opened: …`) or 5 s without an answer (`spa/src/three/transportRoute.ts`).
+WebRTC is UDP too, so a network that drops all UDP is still not served. All are logged as `transport-switch
 to=webrtc-fallback`. Only an open session closed with an error counts, so a
 station restart, a restore or a reset does not move it. No picture in 15 s sends
 it back, once and for good: `transport-switch to=webtransport`. A page therefore

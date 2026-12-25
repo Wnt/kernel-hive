@@ -45,6 +45,7 @@ const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync
 const switches = () => made.log.filter((line) => line.startsWith('transport-switch'));
 
 const paint = () => act(async () => {
+  (await import('./transportRoute')).transportRoute.opened(); // the real client does it
   last(primary).onState(true, '-');
   last(primary).onVideoFrame({ displayWidth: 640, displayHeight: 480, close() {} });
 });
@@ -125,12 +126,22 @@ describe('a session that keeps dropping', () => {
     await drop();
     for (const ms of [700, 1600, 3100]) {
       await pass(ms);
-      await act(async () => { last(primary).onState(false, 'connect: WebTransportError'); });
+      await act(async () => { last(primary).onState(false, 'not opened: WebTransportError'); });
     }
     await pass(6100);
     await paint();
     expect(session.phase).toBe('live');
     expect([fallback.length, switches().length]).toEqual([0, 0]);
+  });
+
+  it('a page whose first two attempts do not open tries the fallback within a second', async () => {
+    const refuse = () => act(async () => { last(primary).onState(false, 'not opened: WebTransportError'); });
+    await refuse();
+    await pass(700);
+    await refuse();
+    expect([primary.length, fallback.length]).toEqual([2, 1]);
+    await act(async () => { last(fallback).onTrack({}); last(fallback).onState('live', '', {}); });
+    expect(session.phase).toBe('live');
   });
 
   it('a restore does not move it', async () => {

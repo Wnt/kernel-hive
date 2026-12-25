@@ -16,6 +16,11 @@ export const INPUT_LOST = 'keys and clicks do not arrive';
 /** … and when nothing the server sends as a stream comes in any more. */
 export const STREAMS_STOPPED = 'the picture stopped arriving';
 
+/** … when the signal came but no WebTransport session opened … */
+export const UNOPENED_PREFIX = 'not opened: ';
+/** … and when the attempt got no answer at all, as where a network drops UDP. */
+export const NO_ANSWER = `${UNOPENED_PREFIX}no answer`;
+
 const MAX_TEXT = 120;
 
 function tidy(text: unknown): string {

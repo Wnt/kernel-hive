@@ -19,7 +19,10 @@ import { openDatagramWriter, type DatagramDuplexLike } from './datagramWriter';
 import { endVitals } from './vitals';
 import { oneStreamUrl, readOneStream } from './serverStreams';
 import { inputContext, inputOpened } from './inputAck';
-import { CLOSED_PREFIX, closeContext, describeCleanClose, describeCloseError } from './closeReason';
+import {
+  CLOSED_PREFIX, NO_ANSWER, UNOPENED_PREFIX, closeContext, describeCleanClose, describeCloseError,
+} from './closeReason';
+import { transportRoute } from '../transportRoute';
 
 /** How long WebTransport may sit in `ready` before we record the silence as
  *  evidence. Chrome gives up on a blackholed QUIC handshake at its own idle
@@ -27,6 +30,8 @@ import { CLOSED_PREFIX, closeContext, describeCleanClose, describeCloseError } f
  *  never be written on the very networks it exists to describe. Still well
  *  above a healthy handshake, which completes in well under a second. */
 const CONNECT_STALL_MS = 3000;
+/** … and how long before a page that never had a session tries another path. */
+const NO_ANSWER_MS = 5000;
 import {
   INPUT_CLASSES,
   KIND_VIDEO,
@@ -68,6 +73,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
         .catch(() => { if (this.hwDecodeOk === null) this.hwDecodeOk = false; });
     } catch { this.hwDecodeOk = false; }
   }
+  let opening = false;
   try {
     const sig = await fetchSignal(this.cfg.signalEndpoint);
     if (this.disposed) return;
@@ -106,6 +112,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
       } catch { /* inconclusive probe; configure() will provide the real result */ }
     }
 
+    opening = true;
     const wt = new WebTransport(oneStreamUrl(sig.url), {
       serverCertificateHashes: [{ algorithm: 'sha-256', value: sig.certHash }],
       // Prefer latency over throughput for the client→server direction (spec
@@ -140,8 +147,8 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // all and this await simply never settles: no throw, no `wt-close`, no
     // telemetry, forever. The session then looks identical to "the visitor is
     // just sitting there". Emit one row while it is still hanging so the
-    // silence itself becomes evidence. Purely observational — the await is
-    // untouched and the retry logic above still owns the decision to give up.
+    // silence itself becomes evidence. The await itself is cut short only while
+    // the page has another path to try (transportRoute.ts).
     const stallTimer = window.setTimeout(() => {
       logClientEvent(
         'connect-stalled',
@@ -149,11 +156,20 @@ export async function connectImpl(this: StreamClient): Promise<void> {
       );
       flushNow();
     }, CONNECT_STALL_MS);
+    let answerTimer = 0;
     try {
-      await wt.ready;
+      await (transportRoute.untried ? Promise.race([wt.ready, new Promise<never>((_, reject) => {
+        answerTimer = window.setTimeout(() => {
+          // It may still open one day; nobody is waiting for it then.
+          void wt.ready.then(() => wt.close()).catch(() => { /* it never did */ });
+          reject(new Error(NO_ANSWER));
+        }, NO_ANSWER_MS);
+      })]) : wt.ready);
     } finally {
       clearTimeout(stallTimer);
+      clearTimeout(answerTimer);
     }
+    transportRoute.opened();
     if (this.disposed) { try { wt.close(); } catch { /* noop */ } return; }
     this.wtReady = true;
     this.sessionReadyAt = performance.now();
@@ -219,8 +235,10 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // the line below clears that. Without this, Safari's four failed attempts
     // each left a live QUIC session open behind the poster.
     if (this.wtReady && this.wt) { try { this.wt.close(); } catch { /* already gone */ } }
+    const unopened = opening && !this.wtReady;
     this.wtReady = false;
-    this.stats.lastError = `connect: ${String(e)}`;
+    this.stats.lastError = (e as Error)?.message === NO_ANSWER ? NO_ANSWER
+      : `${unopened ? UNOPENED_PREFIX : 'connect: '}${String(e)}`;
     this.exitReason = 'transport-down';
     // The THIRD term a WebTransport session can end on, and the one with no
     // session to close: connect() threw before `ready` ever settled. Named
