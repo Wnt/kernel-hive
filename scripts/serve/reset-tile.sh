@@ -103,6 +103,20 @@ ENVF="$TDIR/station.env"
 [ "$STATIONENV" = "-" ] || ENVF="$STATIONENV"
 SOCK="$TDIR/qmp.sock"
 
+# <station>.input is the time of the machine's last use (streamhost last_input.rs), and
+# a reset an hour after it is what idle_reset.py owes. After any good reset nothing is
+# owed, unless somebody has used the machine since this one began.
+USED="${OPS_WAKE_DIR:-/run/streamhost/wake}/$TILEDIR.input"
+BEGAN="$(date +%s%N)"
+# shellcheck disable=SC2317 # called by the trap
+settle_use() {
+  [ "$1" = 0 ] && [ "$RIG" = 0 ] || return 0
+  local at
+  at="$(date -r "$USED" +%s%N 2>/dev/null)" || return 0
+  [ "$at" -gt "$BEGAN" ] || rm -f "$USED"
+}
+trap 'settle_use $?' EXIT
+
 envval() { sed -n "s/^$1=//p" "$ENVF" 2>/dev/null | tail -1; }
 
 # scene_wait: after a COLD relaunch, block until the new emulator is at its

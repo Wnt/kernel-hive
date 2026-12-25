@@ -28,6 +28,7 @@ mod input_trace;
 mod key_quirks;
 mod key_roster;
 mod key_state;
+mod last_input;
 mod mame_input;
 mod mame_sock;
 mod mga_ctl;
@@ -226,6 +227,7 @@ async fn main() -> Result<()> {
     };
     // Before the pauser: IdlePauser::new keeps session bookkeeping alive for it.
     auto_reset::install_from_env(&cfg.tile);
+    last_input::install(&cfg.tile);
     // IdlePauser::new logs the ON line (it names the mechanism it resolved).
     let pauser = freezer.and_then(|f| {
         idle::IdlePauser::new(

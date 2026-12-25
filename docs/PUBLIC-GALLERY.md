@@ -122,6 +122,10 @@ machine in the hall is asked for with `?watch=1` and takes no turn; its ticket i
 view-only. A guest is recognised by the cookie `osg_visit`, so somebody who clears
 their cookies is a new visitor, who starts at the end of the line.
 
+With or without turns, a station nobody has touched for 60 minutes goes back to its
+golden, once, also under a page that was left open (`serve/idle_reset.py`,
+`streamhost/docs/IDLE-PAUSE.md`).
+
 The same page shows how long work waits for the CPU, the disks and memory (Linux
 pressure stall information) and how much is in use, for the last 6 to 48 hours.
 `serve/hostload.py` reads the world-readable files in `/proc` every ten seconds, so the

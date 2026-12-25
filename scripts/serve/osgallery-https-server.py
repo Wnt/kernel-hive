@@ -339,6 +339,8 @@ class H(http_guard.GuardedHandler):
             return webrtc.handle_offer(self, tile, signal_route.load_tiles)
 
         if path.startswith("/mfp/"):
+            if (unit := path.split("/")[2]) in signal_route.load_tiles():
+                ops_client.used(unit)
             return mfp_route.dispatch(self, path, "POST", AUTH, auth_routes.session_token, signal_route.load_tiles)
 
         # POST /clientlog — untokened LAN/VPN telemetry sink (clientlog.handle_post).

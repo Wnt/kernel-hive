@@ -580,7 +580,7 @@ pub async fn handle(
     // INPUT IS A WAKE: a frozen guest accepts every injection below and reacts to
     // none of them. Costs one atomic load unless we believe we froze it; the `cont`
     // then completes BEFORE injection. Failure drops LOUDLY — see idle.rs.
-    if !crate::idle::wake_for_input().await {
+    if !crate::idle::wake_for_input(rec[0]).await {
         return;
     }
     if matches!(rec[0], 1 | 2 | 4 | 6) {
