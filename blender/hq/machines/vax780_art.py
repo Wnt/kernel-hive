@@ -20,7 +20,7 @@ STRIP = 45.0  # their height
 FACE869 = (482.6, 133.0)
 
 PLAIN = {
-    "ivory": (228, 219, 198), "lens_red": (138, 16, 24), "lens_green": (30, 150, 70), "white": (232, 230, 220), "ink": (18, 18, 20),
+    "ivory": (228, 219, 198), "lens_red": (112, 14, 20), "lens_green": (18, 84, 50), "white": (232, 230, 220), "ink": (18, 18, 20), "void": (3, 3, 3),
     "cord": (104, 104, 108), "cordblack": (26, 26, 28), "rubber": (22, 22, 23), "matt": (15, 15, 18),
     "amber": (196, 120, 40), "brown": (62, 42, 34), "yellow": (206, 170, 60),
 }  # fmt: skip
@@ -299,7 +299,7 @@ def mast(ppm=1.8):
             s.d.polygon([((x + a - MAST[0]) * s.k, (mid + q * b) * s.k) for a, b in pts], fill=(*ink, 255))
     for n, x in LAMPS:
         s.disc(x - MAST[0], mid - up - LAMP_Z, 5.0, (18, 18, 20))
-        s.disc(x - MAST[0], mid - up - LAMP_Z, 4.4, (40, 170, 82) if n in ("RUN", "POWER") else (138, 16, 24))
+        s.disc(x - MAST[0], mid - up - LAMP_Z, 4.4, PLAIN["lens_green" if n in ("RUN", "POWER") else "lens_red"])
     s.disc(KEY - MAST[0], mid - up, 10.3, (150, 150, 153))
     put(barrel(), KEY - 6.8, 13.6, -up)
     x = MAST[1] - 24.5 - MAST[0]

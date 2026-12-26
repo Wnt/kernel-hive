@@ -21,6 +21,7 @@ from machines import cdc6600_console as console
 from machines import cdc6600_cooler as cooler
 from machines import cdc6600_far as distant
 from machines import cdc6600_layout as lay
+from machines import cdc6600_live as live
 from machines import cdc6600_wing as wing
 from machines import paint
 
@@ -59,13 +60,17 @@ def materials(a):
     return m
 
 
-def build(a, arts):
+def build(a, arts, opened=False):
+    """`opened`: for the version that comes apart, which makes its own chassis behind every door and has no controls."""
     m = materials(a)
     fixed, panels, wires = wing.core(m), {}, []
     for i in range(4):
         f = lay.Face(i, "A")
         fixed += f.set(wing.end(f, m) + wing.roof(f, m))
-        fixed += f.set([f.box("fill_wing", (40, lay.BAY), (68, lay.WING - (68 if i != lay.OPEN[0] else 458)), (80, 2000), m["cd_void"])])
+        if i == lay.LIVE[0] and not opened:
+            fixed += live.bay_behind(m, arts)
+        else:
+            fixed += f.set([f.box("fill_wing", (40, lay.BAY), (68, lay.WING - (68 if i != lay.OPEN[0] else 458)), (80, 2000), m["cd_void"])])
         for side in "AB":
             f = lay.Face(i, side)
             if (i, side) == lay.OPEN:
@@ -86,7 +91,7 @@ def build(a, arts):
         cbm.swatch(obs, arts["flat"], m["print"])
     y = lay.CONSOLE_Y
     return {
-        "groups": {"frame": fixed, "console": desk, "keyboard": caps, "wires": wires}, "noao": ("wires",), "glass": glass, "panels": panels,
+        "groups": {"frame": fixed, "console": desk, "keyboard": caps, "wires": wires}, "noao": ("wires",), "glass": glass, "panels": panels, "controls": {} if opened else live.controls(fixed, panels),
         "bays": {"core": ((-200, lay.CROSS_Y - 200, 100), (200, lay.CROSS_Y + 200, 1900)), "console": ((-560, y + 720, 110), (560, y + 1130, 610))},
         "ground": paint(m["grey"]), "far": lambda: far(m), "far_size": 2048,
         "ao_size": {"frame": (2048, 2048), "console": (2048, 2048), "keyboard": (512, 512)},

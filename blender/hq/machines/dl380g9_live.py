@@ -2,7 +2,7 @@
 slim DVD drive (docs/lab/HQ-LIVE-PARTS.md). Sources: dl380g9.sources.md, "Lamps and parts that open".
 
 The disks stay in: only a technician pulls a carrier out. The drive's whole front, with lamp window and eject key, is the front of its
-drawer, so the drawer itself is what one clicks. Lamps cannot travel: the lens stands on a light rod behind its window (ESTIMATE).
+drawer, so the drawer itself is what one clicks. The lamp behind its window goes along.
 Server frame of dl380g9_kit; x of the carriers comes from dl380g9_front.
 """
 
@@ -21,7 +21,7 @@ LAMPS = {
     "lamp_health_power": {"on": GREEN, "amber": AMBER, "red": "#ff3a22"},
     "lamp_net": GREEN,
     "lamp_uid": BLUE,
-    "lamp_cd": GREEN,
+    "lamp_cd": {"on": GREEN, "rides": "tray_cd"},
     "lamp_supply": GREEN,
     "lamp_monitor": "#f2f4ff",
     **{f"lamp_{n}": GREEN for n in ("num", "caps", "scroll", "ilo_link", "ilo_active")},
@@ -68,7 +68,7 @@ def disk_lamps(m, arts, i, x, z, y):
 
 BEZEL = (-212.7, -80.9, 66.1, 77.5)
 WINDOW = (-142.8, -138.8, 69.6, 72.3)
-MID, TOP, LONG = -150.3, 74.6, 133.0  # the disc lies a little to the left of the middle, clear of the rod
+MID, TOP, LONG = -150.3, 74.6, 133.0  # the disc lies a little to the left of the middle, clear of the lamp
 
 
 def drawer(m, arts, y):
@@ -97,9 +97,9 @@ def drawer(m, arts, y):
     ]
     well = block("fill_well", -214.2, -79.4, y + 1.4, y + LONG + 6, 65.05, 78.9, m["dark"])
     geo.cut(well, [block("s", -212.95, -80.65, y, y + LONG + 4, 65.85, 77.75, None)], m["dark"])
-    rod = block("fill_rod", x0 + 0.7, x1 - 0.7, y + 2.9, y + LONG + 4.5, z0 + 0.5, z1 - 0.5, m["matt"])
+    seat = block("fill_seat", x0 + 0.1, x1 - 0.1, y + 2.9, y + 10, z0 + 0.1, z1 - 0.1, m["matt"])
     lens = paint(block("lamp", x0 + 0.1, x1 - 0.1, y + 0.2, y + 3, z0 + 0.1, z1 - 0.1, None), m, arts, "off")
-    return tag("tray_cd", *moving), [well, rod, *tag("lamp_cd", lens)]
+    return tag("tray_cd", *moving, seat), [well, *tag("lamp_cd", lens)]
 
 
 def behind(m):
