@@ -5,8 +5,6 @@
   {"id": "pdp7", "name": "DEC PDP-7", "year": 1964, "open": true},
   {"id": "besm6", "name": "BESM-6", "year": 1968, "open": true},
   {"id": "crayxmp", "name": "CRAY X-MP/48", "year": 1984, "open": true},
-  {"id": "crayconsole", "name": "CRAY I/O Subsystem console", "year": 1984},
-  {"id": "craystation", "name": "CRAY operator station", "year": 1984},
   {"id": "gould5000", "name": "Gould 5000", "year": 1984},
   {"id": "voyager", "name": "SPARCstation Voyager", "year": 1994},
   {"id": "onyx", "name": "Silicon Graphics Onyx", "year": 1996, "behind": 0.6},

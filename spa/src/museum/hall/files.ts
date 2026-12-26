@@ -23,8 +23,6 @@ const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/deskto
 const LIT: Record<string, string> = {
   voyager: 'voyager/screen',
   cdc6600: 'cdc6600/screen',
-  crayconsole: 'crayconsole/screen',
-  craystation: 'craystation/screen',
   ultra80: 'solaris/desktop',
   blade1000: 'solaris/desktop',
   ultra45: 'solaris/desktop',

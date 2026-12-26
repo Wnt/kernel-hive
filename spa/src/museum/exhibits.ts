@@ -29,37 +29,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'This one is modelled after the X-MP/48 that was used at CERN and later stood in the corridors of the EPFL in Lausanne. One column and one power supply are under clear covers, as they were there. Only the mainframe is here: a complete system also had cabinets for its disks and its solid-state storage, and its cooling machinery in another room.',
     ],
   },
-  craystation: {
-    short: 'Here the operators watched the queue of jobs and sent new ones in.',
-    facts: [
-      ['Year', '1984; the terminal came out in 1980'],
-      ['Maker', 'Ampex, with a CRAY badge'],
-      ['Terminal', 'Dialogue 80, a serial ASCII terminal'],
-      ['Screen', '12 inches, 24 lines of 80 characters and a line for its status'],
-      ['Price', 'Up to 1,434 dollars for a Dialogue 80 in 1981'],
-      ['Software', 'The I/O Subsystem’s own station program'],
-    ],
-    story: [
-      'Nobody sat down at a CRAY itself. It has no screen and no keyboard, only a machine room round it. What people saw of it was a terminal like this one, bought from Ampex, better known for tape recorders, and given a CRAY badge.',
-      'The terminal does not talk to the big processors. It is wired to the I/O Subsystem, a set of smaller processors in a cabinet of their own that took care of disks, tapes and people, so that the fast ones never had to wait for them.',
-      'The STATUS command lists the jobs: which are waiting, which are running and how much time each has used. SUBMIT sends one more to the queue. The answer came later, on paper.',
-    ],
-  },
-  crayconsole: {
-    short: 'The console the system was started from.',
-    facts: [
-      ['Year', '1984; the terminal came out in 1980'],
-      ['Maker', 'Ampex, with a CRAY badge'],
-      ['Terminal', 'Dialogue 80, a serial ASCII terminal'],
-      ['Screen', '12 inches, 24 lines of 80 characters and a line for its status'],
-      ['Wired to', 'The master I/O processor of the I/O Subsystem'],
-      ['Per system', 'Two to four on that processor, more on the others'],
-    ],
-    story: [
-      'A CRAY was started from outside. The I/O Subsystem came up first, and any terminal on its master processor was then a Kernel console. From there the operator typed START, and the small processors loaded the operating system into the large ones.',
-      'Once that had worked, the word STATION turned a terminal into an operator’s station, like the one beside this. This one stayed for messages from the I/O Subsystem and for the days when something went wrong.',
-    ],
-  },
   gould5000: {
     short: 'A printer without type or ribbon: it put down a line of charges and made them visible with toner.',
     facts: [
