@@ -208,14 +208,15 @@ def badge():
 
     chicken(d, (188 - 168.3) * k, (47 - 29.6) * k, 13.8 * k, SILVER)
     put(-149.3, -73.3, 22.4, "commodore", 10.6, 0.035)
-    # PET: heavy square letters with the slot of the P open to the left, as on the badge
-    x, y, s = 188 - 13.2, 47 - 36.2, k
-    for a in [((0.3, 0, 17.5, 4.6), (12.6, 0, 17.5, 10.8), (0.3, 7.0, 17.5, 10.8), (0.3, 0, 5.8, 15.6)),
-              ((20.4, 0, 26, 15.6), (20.4, 0, 36, 4.0), (20.4, 5.9, 35.2, 9.6), (20.4, 11.6, 37, 15.6)),
-              ((37.6, 0, 56.3, 4.2), (44.6, 0, 50.4, 15.6))]:  # fmt: skip
-        for q in a:
-            d.rounded_rectangle([(x + q[0]) * s, (y + q[1]) * s, (x + q[2]) * s, (y + q[3]) * s], radius=0.9 * s, fill=SILVER)
-    d.rectangle(((x + 5.8) * s, (y + 4.6) * s, (x + 12.6) * s, (y + 7.0) * s), fill=(13, 13, 15))
+    # PET: heavy square letters, traced as fractions of 57.3 x 15 mm from the badge photo; r rounds the right side of the P
+    x, y, s = (188 - 13.7) * k, 11.4 * k, 57.3 / 794 * k
+    for x0, y0, x1, y1, r in ((0, 0, 254, 156, 44), (0, 0, 61, 208, 4), (275, 0, 336, 208, 4), (275, 0, 504, 50, 4), (275, 84, 494, 124, 4),
+                              (275, 164, 504, 208, 4), (537, 0, 794, 52, 4), (632, 0, 694, 208, 4)):  # fmt: skip
+        d.rounded_rectangle((x + x0 * s, y + y0 * s, x + x1 * s, y + y1 * s), radius=r * s, fill=SILVER)
+    d.rectangle((x, y, x + 61 * s, y + 60 * s), fill=SILVER)
+    d.rounded_rectangle((x + 61 * s, y + 52 * s, x + 194 * s, y + 106 * s), radius=18 * s, fill=(13, 13, 15))
+    d.rectangle((x + 61 * s, y + 52 * s, x + 90 * s, y + 106 * s), fill=(13, 13, 15))
+    word(d, x + 813 * s, y - 5 * s, 66 * s, "TM", SILVER, 29 * s, 0.03)
     put(-12, 42.4, 13.8, "2001 Series", 6.6, 0.035)
     put(100, 153, 30.0, "personal", 8.4, 0.035)
     put(100.4, 162.4, 20.4, "computer", 8.4, 0.035)

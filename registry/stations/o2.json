@@ -46,14 +46,14 @@
     }
   },
   "render": {
-    "signalOrder": 133,
-    "stationsManifestOrder": 112,
+    "signalOrder": 134,
+    "stationsManifestOrder": 113,
     "stationsManifestPrelude": "\n# o2 — SGI O2 (1996) with IRIX 6.5.30, contained: Iris with the museum's O2 patches.\n",
     "bringUpGroup": 8,
-    "bindingOrder": 140,
+    "bindingOrder": 142,
     "bindingPrelude": "",
     "bindingComment": "ideal: the O2 with its 1600SW panel",
-    "goldenOrder": 112
+    "goldenOrder": 113
   },
   "stream": {
     "transport": "streamhost",
@@ -97,7 +97,7 @@
       "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/o2/signaling.json",
       "SH_CERT_ROTATE_DAYS": "10"
     },
-    "bringUpOrder": 140,
+    "bringUpOrder": 142,
     "x11": {
       "display": ":234",
       "geometry": "1600x1024x32",

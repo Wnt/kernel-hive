@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (135 of the 137
+//    - transport   : how its LIVE framebuffer texture is obtained (137 of the 139
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 135 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 137 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -267,6 +267,8 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   trs80m3:     { osId: 'trs80m3', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#dfe3ea', eraLabel: '1980 · Tandy Radio Shack · LDOS and BASIC' },
   besm6:       { osId: 'besm6', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#A8483C', eraLabel: '1968 · BESM-6 — the big computer of Soviet science' }, // ideal: the BESM-6 with its desks and lamps
   v120:        { osId: 'v120', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#594fbf', eraLabel: '2001 · Sun Fire V120 · Solaris 9 and CDE', pointerRel: false },
+  g3aio:       { osId: 'g3aio', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#7f9fb0', eraLabel: '1998 · Power Macintosh G3 All-in-One · Mac OS 8.1' },
+  g5:          { osId: 'g5', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#9AA3AD', eraLabel: '2005 · Mac OS X 10.4 Tiger — Power Mac G5', pointerRel: false },
   o2:          { osId: 'o2', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#2F6E93', eraLabel: '1996 · SGI O2 — IRIX 6.5' }, // ideal: the O2 with its 1600SW panel
 };
 

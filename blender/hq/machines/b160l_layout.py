@@ -152,6 +152,10 @@ PSU = (-213.0, -86.0, -118.0, 208.0, 10.0, 58.0)
 FANS = [(-147.0, -172.0), (-11.0, -172.0)]
 FAN = (92.0, 32.0)  # side, depth
 FAN_Z = 57.0
+# controls under the drives, (x, z) in mm: measured in three photos squared up on the front (sources: "Front, second look")
+POWER, POWER_LAMP, MUTE, VOLUME = (63.6, 21.4), (79.1, 20.3), (123.8, 20.6), (148.4, 20.9)
+JACKS = ((181.7, 20.6), (197.0, 20.6))
+STATUS = {"heartbeat": 93.9, "hd": 98.5, "net_0": 103.2, "net_1": 107.9}  # LED 4, 3, 2, 1: x of their windows
 SPEAKER = (-79.0, -193.0, 45.6, 66.0)
 SHROUD = (-201.0, 41.5, -196.0, -148.0)
 

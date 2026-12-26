@@ -1,0 +1,466 @@
+diff --git a/accel/tcg/tcg-accel-ops.c b/accel/tcg/tcg-accel-ops.c
+index 9c3d221..ce289f2 100644
+--- a/accel/tcg/tcg-accel-ops.c
++++ b/accel/tcg/tcg-accel-ops.c
+@@ -197,6 +197,19 @@ static void tcg_remove_all_gdbstub_breakpoints(CPUState *cpu)
+     cpu_watchpoint_remove_all(cpu, BP_GDB);
+ }
+ 
++static void tcg_synchronize_pre_loadvm(CPUState *cpu)
++{
++    /*
++     * loadvm replaces RAM behind the back of the TB invalidation, so drop all
++     * TBs. Not from a vm_change_state handler: vm_stop() does not notify when
++     * the VM is already stopped (stop, loadvm, cont). All vCPUs are stopped
++     * here, and the flush is global, so once is enough.
++     */
++    if (cpu == first_cpu) {
++        tb_flush__exclusive_or_serial();
++    }
++}
++
+ static void tcg_accel_ops_init(AccelClass *ac)
+ {
+     AccelOpsClass *ops = ac->ops;
+@@ -218,6 +231,7 @@ static void tcg_accel_ops_init(AccelClass *ac)
+         }
+     }
+ 
++    ops->synchronize_pre_loadvm = tcg_synchronize_pre_loadvm;
+     ops->cpu_reset_hold = tcg_cpu_reset_hold;
+     ops->insert_gdbstub_breakpoint = tcg_insert_gdbstub_breakpoint;
+     ops->remove_gdbstub_breakpoint = tcg_remove_gdbstub_breakpoint;
+diff --git a/accel/tcg/tcg-all.c b/accel/tcg/tcg-all.c
+index 7186c10..6d2be12 100644
+--- a/accel/tcg/tcg-all.c
++++ b/accel/tcg/tcg-all.c
+@@ -38,7 +38,6 @@
+ #include "qemu/target-info.h"
+ #ifndef CONFIG_USER_ONLY
+ #include "hw/core/boards.h"
+-#include "exec/tb-flush.h"
+ #include "system/runstate.h"
+ #endif
+ #include "accel/accel-ops.h"
+@@ -84,23 +83,6 @@ static void tcg_accel_instance_init(Object *obj)
+ 
+ bool one_insn_per_tb;
+ 
+-#ifndef CONFIG_USER_ONLY
+-static void tcg_vm_change_state(void *opaque, bool running, RunState state)
+-{
+-    if (state == RUN_STATE_RESTORE_VM) {
+-        /*
+-         * loadvm will update the content of RAM, bypassing the usual
+-         * mechanisms that ensure we flush TBs for writes to memory
+-         * we've translated code from, so we must flush all TBs.
+-         *
+-         * vm_stop() has just stopped all cpus, so we are exclusive.
+-         */
+-        assert(!running);
+-        tb_flush__exclusive_or_serial();
+-    }
+-}
+-#endif
+-
+ static int tcg_init_machine(AccelState *as, MachineState *ms)
+ {
+     TCGState *s = TCG_STATE(as);
+@@ -143,8 +125,6 @@ static int tcg_init_machine(AccelState *as, MachineState *ms)
+     default:
+         g_assert_not_reached();
+     }
+-
+-    qemu_add_vm_change_state_handler(tcg_vm_change_state, NULL);
+ #endif
+ 
+     tcg_allowed = true;
+diff --git a/hw/display/edid-generate.c b/hw/display/edid-generate.c
+index 2cb8196..a67a1fd 100644
+--- a/hw/display/edid-generate.c
++++ b/hw/display/edid-generate.c
+@@ -142,13 +142,17 @@ static void edid_fill_modes(uint8_t *edid, uint8_t *xtra3, uint8_t *dta,
+ 
+         if (mode->byte) {
+             edid[mode->byte] |= (1 << mode->bit);
++        } else if (mode->xtra3 && xtra3) {
++            /*
++             * kernel-hive (from 0015): before the standard timings, which
++             * qemu_vga.ndrv does not offer to the guest (1680x1050).
++             */
++            xtra3[mode->xtra3] |= (1 << mode->bit);
+         } else if (std < 54) {
+             rc = edid_std_mode(edid + std, mode->xres, mode->yres);
+             if (rc == 0) {
+                 std += 2;
+             }
+-        } else if (mode->xtra3 && xtra3) {
+-            xtra3[mode->xtra3] |= (1 << mode->bit);
+         }
+ 
+         if (dta && mode->dta) {
+diff --git a/hw/intc/openpic.c b/hw/intc/openpic.c
+index c1c5bd2..44ffecb 100644
+--- a/hw/intc/openpic.c
++++ b/hw/intc/openpic.c
+@@ -1608,6 +1608,28 @@ static int openpic_post_load(void *opaque, int version_id)
+         write_IRQreg_ivpr(opp, i, opp->src[i].ivpr);
+     }
+ 
++    /*
++     * The CPU does not carry the state of its input lines, and the loop above
++     * only acts on changes. Drive the lines again, or an interrupt that was
++     * raised but not yet taken at the snapshot is lost, and with it every
++     * further one of a level source that nobody serves.
++     */
++    for (i = 0; i < opp->nb_cpus; i++) {
++        IRQDest *dst = &opp->dst[i];
++        int n;
++
++        for (n = 0; n < OPENPIC_OUTPUT_NB; n++) {
++            bool on = n == OPENPIC_OUTPUT_INT ?
++                dst->raised.priority > dst->ctpr &&
++                dst->raised.priority > dst->servicing.priority :
++                dst->outputs_active[n] > 0;
++
++            if (dst->irqs && on) {
++                qemu_irq_raise(dst->irqs[n]);
++            }
++        }
++    }
++
+     return 0;
+ }
+ 
+diff --git a/hw/misc/macio/k2_sound.c b/hw/misc/macio/k2_sound.c
+index 9ebad1f..fecbbed 100644
+--- a/hw/misc/macio/k2_sound.c
++++ b/hw/misc/macio/k2_sound.c
+@@ -14,6 +14,7 @@
+ #include "hw/misc/macio/tas3004.h"
+ #include "hw/ppc/mac_dbdma.h"
+ #include "system/dma.h"
++#include "migration/vmstate.h"
+ #include "qemu/bswap.h"
+ #include "trace.h"
+ 
+@@ -441,6 +442,42 @@ void k2_sound_register_dma(K2SoundState *s, void *dbdma,
+                            rx_irq, k2_i2s_dma_rw, k2_i2s_dma_flush, s);
+ }
+ 
++/*
++ * kernel-hive: feature control and I2S registers in a snapshot. Sound that was
++ * playing is not carried: take the snapshot while the guest is silent.
++ */
++static int k2_sound_post_load(void *opaque, int version_id)
++{
++    K2SoundState *s = opaque;
++    int i;
++
++    for (i = 0; i < 2; i++) {
++        timer_del(s->dir[i].timer);
++        s->dir[i].pending = NULL;
++        s->dir[i].deadline_ns = 0;
++    }
++    s->fifo_rptr = s->fifo_wptr = s->fifo_count = 0;
++    s->last_push_ns = 0;
++    s->prebuffering = true;
++    return 0;
++}
++
++const VMStateDescription vmstate_k2_sound = {
++    .name = "k2-sound",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .post_load = k2_sound_post_load,
++    .fields = (const VMStateField[]) {
++        VMSTATE_UINT32_ARRAY(fcr, K2SoundState, K2_FCR_COUNT),
++        VMSTATE_UINT32(intr_ctl, K2SoundState),
++        VMSTATE_UINT32(serial_format, K2SoundState),
++        VMSTATE_UINT32(data_word_sizes, K2SoundState),
++        VMSTATE_UINT64(walk_frames, K2SoundState),
++        VMSTATE_UINT32(frame_count_bias, K2SoundState),
++        VMSTATE_END_OF_LIST()
++    }
++};
++
+ void k2_sound_reset(K2SoundState *s)
+ {
+     int i;
+diff --git a/hw/misc/macio/macio.c b/hw/misc/macio/macio.c
+index 043e73c..599d874 100644
+--- a/hw/misc/macio/macio.c
++++ b/hw/misc/macio/macio.c
+@@ -434,6 +434,23 @@ static void macio_oldworld_class_init(ObjectClass *oc, const void *data)
+     dc->vmsd = &vmstate_macio_oldworld;
+ }
+ 
++static bool macio_newworld_k2_needed(void *opaque)
++{
++    return ((NewWorldMacIOState *)opaque)->k2;
++}
++
++static const VMStateDescription vmstate_macio_newworld_k2 = {
++    .name = "macio-newworld/k2",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .needed = macio_newworld_k2_needed,
++    .fields = (const VMStateField[]) {
++        VMSTATE_STRUCT(sound, NewWorldMacIOState, 1, vmstate_k2_sound,
++                       K2SoundState),
++        VMSTATE_END_OF_LIST()
++    }
++};
++
+ static const VMStateDescription vmstate_macio_newworld = {
+     .name = "macio-newworld",
+     .version_id = 0,
+@@ -441,6 +458,10 @@ static const VMStateDescription vmstate_macio_newworld = {
+     .fields = (const VMStateField[]) {
+         VMSTATE_PCI_DEVICE(parent_obj.parent, NewWorldMacIOState),
+         VMSTATE_END_OF_LIST()
++    },
++    .subsections = (const VMStateDescription * const []) {
++        &vmstate_macio_newworld_k2,
++        NULL
+     }
+ };
+ 
+diff --git a/hw/pci-host/uninorth.c b/hw/pci-host/uninorth.c
+index 6c273fe..bdce721 100644
+--- a/hw/pci-host/uninorth.c
++++ b/hw/pci-host/uninorth.c
+@@ -670,6 +670,51 @@ static uint32_t u3_agp_pci_host_config_read(PCIDevice *d, uint32_t addr,
+     return pci_default_read_config(d, addr, len);
+ }
+ 
++static void u3_agp_gart_from_config(PCIDevice *d)
++{
++    UNINHostState *s = U3_AGP_HOST_BRIDGE(pci_get_bus(d)->qbus.parent);
++
++    s->gart_base = pci_get_long(d->config + U3_CFG_GART_BASE);
++    s->agp_base = pci_get_long(d->config + U3_CFG_AGP_BASE);
++    s->gart_ctrl = pci_get_long(d->config + U3_CFG_GART_CTRL);
++    s->gart_dummy = pci_get_long(d->config + U3_CFG_DUMMY_PAGE);
++}
++
++/* kernel-hive: the U3 host bridges carry their config space in a snapshot */
++#define VMSTATE_BARE_PCI_DEVICE {               \
++    .name   = "pci",                            \
++    .size   = sizeof(PCIDevice),                \
++    .vmsd   = &vmstate_pci_device,              \
++    .flags  = VMS_STRUCT,                       \
++}
++
++static int u3_agp_post_load(void *opaque, int version_id)
++{
++    u3_agp_gart_from_config(opaque);
++    return 0;
++}
++
++static const VMStateDescription vmstate_u3_agp = {
++    .name = "u3-agp",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .post_load = u3_agp_post_load,
++    .fields = (const VMStateField[]) {
++        VMSTATE_BARE_PCI_DEVICE,
++        VMSTATE_END_OF_LIST()
++    }
++};
++
++static const VMStateDescription vmstate_u3_ht = {
++    .name = "u3-ht",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .fields = (const VMStateField[]) {
++        VMSTATE_BARE_PCI_DEVICE,
++        VMSTATE_END_OF_LIST()
++    }
++};
++
+ static void u3_agp_pci_host_config_write(PCIDevice *d, uint32_t addr,
+                                          uint32_t val, int len)
+ {
+@@ -680,10 +725,7 @@ static void u3_agp_pci_host_config_write(PCIDevice *d, uint32_t addr,
+                         U3_CFG_DUMMY_PAGE + 4 - U3_CFG_GART_BASE)) {
+         return;
+     }
+-    s->gart_base = pci_get_long(d->config + U3_CFG_GART_BASE);
+-    s->agp_base = pci_get_long(d->config + U3_CFG_AGP_BASE);
+-    s->gart_ctrl = pci_get_long(d->config + U3_CFG_GART_CTRL);
+-    s->gart_dummy = pci_get_long(d->config + U3_CFG_DUMMY_PAGE);
++    u3_agp_gart_from_config(d);
+     trace_u3_agp_gart_cfg(s->gart_base, s->agp_base, s->gart_ctrl,
+                           s->gart_dummy);
+     /* Nothing caches translations, so an invalidate completes at once */
+@@ -744,6 +786,7 @@ static void u3_agp_pci_host_class_init(ObjectClass *klass, const void *data)
+     k->config_write = u3_agp_pci_host_config_write;
+     k->vendor_id = PCI_VENDOR_ID_APPLE;
+     k->device_id = PCI_DEVICE_ID_APPLE_U3_AGP;
++    dc->vmsd = &vmstate_u3_agp;
+     k->revision  = 0x00;
+     k->class_id  = PCI_CLASS_BRIDGE_HOST;
+     /*
+@@ -772,6 +815,7 @@ static void u3_ht_pci_host_class_init(ObjectClass *klass, const void *data)
+     k->realize   = u3_ht_pci_host_realize;
+     k->vendor_id = PCI_VENDOR_ID_APPLE;
+     k->device_id = PCI_DEVICE_ID_APPLE_U3_HT;
++    dc->vmsd = &vmstate_u3_ht;
+     k->revision  = 0x00;
+     k->class_id  = PCI_CLASS_BRIDGE_HOST;
+     dc->user_creatable = false;
+diff --git a/hw/ppc/ppc.c b/hw/ppc/ppc.c
+index b905668..8d3640d 100644
+--- a/hw/ppc/ppc.c
++++ b/hw/ppc/ppc.c
+@@ -1110,6 +1110,35 @@ const VMStateDescription vmstate_ppc_timebase = {
+     },
+ };
+ 
++/*
++ * kernel-hive: carry the per-CPU timebase state in the cpu section. Without it
++ * a snapshot restored in a fresh process resumes with tb_offset = 0.
++ */
++static int ppc_tb_env_post_load(void *opaque, int version_id)
++{
++    ppc_tb_t *tb_env = opaque;
++
++    if (tb_env->decr_timer != NULL) {
++        timer_mod(tb_env->decr_timer,
++                  tb_to_ns_round_up(tb_env->decr_freq, tb_env->decr_next));
++    }
++    return 0;
++}
++
++const VMStateDescription vmstate_ppc_tb_env = {
++    .name = "cpu/tb_env/state",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .post_load = ppc_tb_env_post_load,
++    .fields = (const VMStateField []) {
++        VMSTATE_INT64(tb_offset, ppc_tb_t),
++        VMSTATE_INT64(atb_offset, ppc_tb_t),
++        VMSTATE_INT64(vtb_offset, ppc_tb_t),
++        VMSTATE_UINT64(decr_next, ppc_tb_t),
++        VMSTATE_END_OF_LIST()
++    },
++};
++
+ /* Set up (once) timebase frequency (in Hz) */
+ void cpu_ppc_tb_init(CPUPPCState *env, uint32_t freq)
+ {
+diff --git a/include/hw/misc/macio/k2_sound.h b/include/hw/misc/macio/k2_sound.h
+index d57c3a1..b22e4cc 100644
+--- a/include/hw/misc/macio/k2_sound.h
++++ b/include/hw/misc/macio/k2_sound.h
+@@ -67,6 +67,8 @@ typedef struct K2SoundState {
+     bool legacy_prebuffer;
+ } K2SoundState;
+ 
++extern const VMStateDescription vmstate_k2_sound;
++
+ void k2_sound_init(K2SoundState *s, DeviceState *owner, MemoryRegion *bar);
+ void k2_sound_register_dma(K2SoundState *s, void *dbdma,
+                            qemu_irq tx_irq, qemu_irq rx_irq);
+diff --git a/include/hw/ppc/ppc.h b/include/hw/ppc/ppc.h
+index 56e1db8..515bda5 100644
+--- a/include/hw/ppc/ppc.h
++++ b/include/hw/ppc/ppc.h
+@@ -57,6 +57,8 @@ struct ppc_tb_t {
+ 
+ uint64_t cpu_ppc_get_tb(ppc_tb_t *tb_env, uint64_t vmclk, int64_t tb_offset);
+ void cpu_ppc_tb_init(CPUPPCState *env, uint32_t freq);
++/* kernel-hive: per-CPU timebase state, a cpu subsection */
++extern const VMStateDescription vmstate_ppc_tb_env;
+ void cpu_ppc_tb_reset(CPUPPCState *env);
+ void cpu_ppc_tb_free(CPUPPCState *env);
+ void cpu_ppc_hdecr_init(CPUPPCState *env);
+diff --git a/target/ppc/machine.c b/target/ppc/machine.c
+index 569536b..48acb08 100644
+--- a/target/ppc/machine.c
++++ b/target/ppc/machine.c
+@@ -5,6 +5,7 @@
+ #include "helper_regs.h"
+ #include "mmu-hash64.h"
+ #include "migration/cpu.h"
++#include "hw/ppc/ppc.h"
+ #include "migration/qemu-file-types.h"
+ #include "qapi/error.h"
+ #include "kvm_ppc.h"
+@@ -312,9 +313,24 @@ static int cpu_post_load(void *opaque, int version_id)
+          * triggered types (including HDEC) would need to carry more state.
+          */
+         cpu_ppc_store_decr(env, env->spr[SPR_DECR]);
++        /*
++         * Edge triggered (G3, G4, G5): a decrementer that ran out before the
++         * snapshot may have had its interrupt still pending, and that is not in
++         * the stream. The guest would wait for it for ever: no clock, no
++         * timers. One interrupt too many is harmless, the handler looks at the
++         * timebase.
++         */
++        if ((env->mmu_model == POWERPC_MMU_32B ||
++             env->mmu_model == POWERPC_MMU_64B) &&
++            (int32_t)env->spr[SPR_DECR] < 0) {
++            ppc_set_irq(cpu, PPC_INTERRUPT_DECR, 1);
++        }
+         pmu_mmcr01a_updated(env);
+     }
+ 
++    /* Interrupt controllers may have driven their lines before this. */
++    ppc_maybe_interrupt(env);
++
+     return 0;
+ }
+ 
+@@ -731,6 +747,25 @@ static const VMStateDescription vmstate_bhrb = {
+ };
+ #endif
+ 
++static bool tb_env_needed(void *opaque)
++{
++    PowerPCCPU *cpu = opaque;
++
++    return tcg_enabled() && cpu->env.tb_env != NULL;
++}
++
++static const VMStateDescription vmstate_tb_env = {
++    .name = "cpu/tb_env",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .needed = tb_env_needed,
++    .fields = (const VMStateField[]) {
++        VMSTATE_STRUCT_POINTER(env.tb_env, PowerPCCPU,
++                               vmstate_ppc_tb_env, ppc_tb_t),
++        VMSTATE_END_OF_LIST()
++    }
++};
++
+ const VMStateDescription vmstate_ppc_cpu = {
+     .name = "cpu",
+     .version_id = 5,
+@@ -778,6 +813,7 @@ const VMStateDescription vmstate_ppc_cpu = {
+         &vmstate_compat,
+         &vmstate_reservation,
+         &vmstate_rtas_stopped,
++        &vmstate_tb_env,
+         NULL
+     }
+ };
+diff --git a/ui/input.c b/ui/input.c
+index b82622c..2d8c78e 100644
+--- a/ui/input.c
++++ b/ui/input.c
+@@ -470,9 +470,9 @@ bool qemu_input_is_absolute(const QemuConsole *con)
+ {
+     QemuInputHandlerState *s;
+ 
+-    s = qemu_input_find_handler(INPUT_EVENT_MASK_REL | INPUT_EVENT_MASK_ABS,
+-                                con);
+-    return (s != NULL) && (s->handler->mask & INPUT_EVENT_MASK_ABS);
++    /* Same question as qemu_input_event_send(): does any handler take ABS? */
++    s = qemu_input_find_handler(INPUT_EVENT_MASK_ABS, con);
++    return s != NULL;
+ }
+ 
+ uint32_t qemu_input_get_leds_mask(const QemuConsole *con)

@@ -17,7 +17,7 @@ LEDS = (139.0, 5.6)
 LEDX = {"num": 68, "caps": 86.5, "scroll": 105, "compose": 123}  # the lenses in the strip, from its left end
 SLOTS = (17.4, 138.0)
 SWATCH = {
-    "slate": "#4c6076", "lime": "#8fd420", "green": "#a6d65c", "pink": "#d85f70", "blue": "#5b9cc8",
+    "slate": "#384757", "lime": "#8fd420", "green": "#a6d65c", "pink": "#d85f70", "blue": "#5b9cc8",
     "vga": "#3f56a8", "cream": "#dcd6c0", "led": "#4fae3c", "copper": "#a9682f", "yellow": "#d5c862",
     "kbled": "#5f7f58", "white": "#d9dadb",
     "oklens": "#45464a", "monlens": "#3b413e", "kblens": "#465450", "mouselens": "#2a1517",  # unlit lamps
@@ -205,14 +205,14 @@ def label():
 
 
 def badge():
-    im = art.Image.new("RGB", (900, 460), (76, 96, 118))
+    im = art.Image.new("RGB", (900, 460), (56, 71, 87))
     d = art.ImageDraw.Draw(im)
     seed = 7
     for _ in range(9000):  # metal flakes in the paint
         seed = (seed * 1103515245 + 12345) % 2147483648
         x, y, q = seed % 900, seed // 900 % 460, (seed >> 20) % 26 - 13
-        d.rectangle((x, y, x + 4, y + 4), fill=(80 + q, 101 + q, 123 + q))
-    for ink, o in (((40, 52, 67), 5), ((236, 237, 238), -3), ((184, 186, 189), 0)):  # shadow, lit edge, face
+        d.rectangle((x, y, x + 4, y + 4), fill=(59 + q, 75 + q, 91 + q))
+    for ink, o in (((28, 37, 48), 5), ((236, 237, 238), -3), ((184, 186, 189), 0)):  # shadow, lit edge, face
         b = brand(262, ink)
         im.paste(b, (100 + o, 72 + o), b)
     return im
