@@ -21,11 +21,13 @@ import geo
 import panels
 import pipeline as pl
 from commodore import swatch
+from commodore_live import named
 from machines import iigs_rear as ports
 from machines import apple_adb_input as adb
 from machines import apple_drive35 as drv
 from machines import apple_rgb_a2m6014 as rgb
 from machines import iigs_art, iigs_case, iigs_rear, paint, place
+from machines.apple_live import lamp, middle
 
 AT_BOX, AT_MON, AT_KBD, AT_MOUSE, AT_DRV = (0, -130, 0), (0, -86, 117.0), (-8, -312, 0), (244, -300, 0), (232, -112, 0)
 MOUSE_RZ = -7
@@ -61,14 +63,6 @@ def materials(a):
 
 def on(at, x, y, z):
     return (at[0] + x, at[1] + y, at[2] + z)
-
-
-def glow(m, colour, strength):
-    """A lit lamp: its own colour, and some light of its own."""
-    q = m.node_tree.nodes["Principled BSDF"]
-    q.inputs["Emission Color"].default_value = pl.srgb(colour)
-    q.inputs["Emission Strength"].default_value = strength
-    return m
 
 
 def cables(m, arts):
@@ -151,8 +145,6 @@ def far_box(m):
 
 def build(a, arts):
     m = materials(a)
-    m["lampon"] = m["lampoff"]
-    m["glow"] = glow(pl.material("glow", "#0b8a00", 0.8), "#30ff00", 0.4)
     m["leadmouse"] = m["cable"]
     base = [iigs_case.base(m), *iigs_case.underside(m, arts), *iigs_case.lamp(m), *iigs_case.insides(m), *iigs_rear.fills(m)]
     lid = [iigs_case.lid(m), *iigs_case.lid_inside(m, arts), *iigs_case.badge(m, arts)]
@@ -177,7 +169,13 @@ def build(a, arts):
     def off(group, parts, order, *move):
         return {"of": group, "parts": parts, "pivot": (0, 0, 0), "move": move, "order": order}
 
+    key = named(drive, "eject", "pinhole")
     kit = {
+        "controls": {
+            "lamp_power": lamp("system", named(base, "lamp"), "#5ae820"),
+            "lamp_monitor": lamp("monitor", named(mon, "lamp"), "#62ee12"),
+            "button_eject": {"of": "desk", "parts": key, "at": middle(key), "press": (0, 1.4, 0), "name": "Eject key of the 3.5 Drive"},
+        },
         "groups": {"system": base, "keys": keys, "monitor": [], "desk": mouse, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

@@ -133,6 +133,7 @@ def build(a, arts):
 
     x, y, z = AT_PC
     return {
+        "controls": case.controls(top, AT_PC) | fd.controls(disk, AT_FD) | tv.programme_lamp(screen, AT_TV),
         "groups": {"system": base, "keys": [], "monitor": screen, "drive": disk, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

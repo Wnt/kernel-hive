@@ -10,6 +10,8 @@ import geo
 import ports
 from commodore import rounded
 
+from machines import xpst_live as live
+
 W, H, Z0 = 410.0, 329.0, 71.0
 D = 420.0
 RADIUS, VERT, APEX, CZ = 930.0, 0.35, 8.0, 236.0
@@ -198,7 +200,7 @@ def pod(m, arts):
     for x, n in zip((-84.7, -67.3, -49.7, -32.0, -14.0), ("menu", "ok", "minus", "plus", "enter"), strict=True):
         out += button(m, x, 54, 4.0, y)
         out.append(geo.decal("d_o" + n, 5.6, 5.6, (x, y - 2.0, 54), (1, 0, 0), (0, 0, 1), m["decal"], arts["o" + n][0]))
-    out.append(geo.cylinder("lamp", 1.5, y - 0.4, y + 1, "y", m["led"], (88.4, 54.5), 12))
+    out += live.tag("lamp_monitor", geo.cylinder("lamp", 1.5, y - 0.4, y + 1, "y", m["dark"], (88.4, 54.5), 12))
     out += button(m, 106.6, 54, 9.3, y - 0.6, 0.7)
     out.append(geo.decal("d_pow", 11, 11, (106.6, y - 2.62, 54), (1, 0, 0), (0, 0, 1), m["decal"], arts["bigpower"][0]))
     r, asp = arts["dell"]

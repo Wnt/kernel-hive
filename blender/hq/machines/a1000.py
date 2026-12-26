@@ -188,6 +188,7 @@ def build(a, arts):
             "panel_cover": slide(cover, (0, 0, 220), 3),
             "panel_bezel": slide(bezel, (0, -160, 0), 4),
         },
+        "controls": {**case.controls(UNIT, bezel), **mon.controls(parts, MON), **keys.controls(board, KEYS)},
         "bays": {"system": ((-212, uy + 34, 41), (202, uy + 306, 103))},
     }  # fmt: skip
 

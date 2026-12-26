@@ -8,6 +8,7 @@ import math
 
 import geo
 from commodore import bowed, phillips, plate
+from commodore_live import named
 from machines import a1000_rear as rear
 from parts import mark
 
@@ -56,8 +57,9 @@ def front(m, arts):
     lp += [slab(W, LOW, H, 7, 21), slab(W, LOW, H, 7, RING - 0.4), slab(W - 1, LOW + 0.5, H - 0.5, 6.5, RING), slab(W - 12, LOW + 6, H - 6, 4, RING)]
     ring = geo.loft("ring", lp, c, False, False)
     geo.cut(ring, [geo.box("s", (29, 6, 7), (-147.5, 0, 32.5), None, 0)], c)  # finger notch over the door
+    geo.cut(ring, [bay()], c)
     geo.cut(ring, [geo.box("s", (14.4, 4, 2.4), (153, 0, 46.3), None, 0)], m["dark"])
-    lamp = geo.box("lamp", (14, 1.4, 2.0), (153, 0.6, 46.5), m["red"], 0)
+    lamp = geo.box("lamp", (14, 1.4, 2.0), (153, 0.6, 46.5), m["lamp"], 0)
 
     b = [(272, 204, 14, 22, 2.0), (274, 205.5, 13, 18, 1.8), (283, 210.5, 9, 2.0, 0.6), (285, 212.5, 9, 0.9, 0.5), (345, 277, 4, 0.8, 0), (348, 280, 4, 1.8, 0), (348, 280, 4, 6, 0)]
     cz = [CZ, CZ, CZ + 1, CZ + 1, bz, bz, bz]
@@ -68,7 +70,7 @@ def front(m, arts):
     gap = geo.loft("gap", [slab(351, bz - 141.3, bz + 141.3, 4, 5.5), slab(340, bz - 136, bz + 136, 4, 5.5)], m["joint"], False, False)
     out = [ring, lamp, bez, gap]
     out.append(plate(m, arts, "monbadge", 63, 13, (68.5 - 180, 0.62, H - 274.5)))
-    out += [*door(m), power(m), mark(m, arts, "mPOWER", 3.2, (145, -0.98, 38.6))]
+    out += [*door(m), *adjusters(m), power(m), mark(m, arts, "mPOWER", 3.2, (145, -0.98, 38.6))]
     for ob in out:
         bend(ob)
     return out
@@ -93,14 +95,59 @@ def slope(x, z, out=0.0):
     return Vector((x, 3.2 + (EDGE - z) * k - out / n, z - out * k / n))
 
 
+DOOR = (-162.0, 70.0, 9.0, 32.3)  # x and z of the flap over the picture controls
+HINGE = (20.4, 9.6)  # y, z
+DIALS = [-107.7 + 21.13 * i for i in range(7)]  # H position, V hold, colour, tint, brightness, contrast, volume
+
+
+def bay(more=0.0):
+    a, b, z0, z1 = DOOR
+    return geo.box("s", (b - a + 1.4 + more, 48.6, z1 - z0 + 1.2), ((a + b) / 2, 4.3, z0 - 0.5), None, 0)
+
+
 def door(m):
-    """Flap over the picture controls, shut."""
+    """Flap over the picture controls, shut; two arms and a catch stand on its inner side."""
     def quad(x0, x1, z0, z1, q):
         return [slope(x0, z0, q), slope(x1, z0, q), slope(x1, z1, q), slope(x0, z1, q)]
 
-    a, b = -162.0, 70.0
-    return [geo.face("doorgap", quad(a - 0.7, b + 0.7, 8.6, 33.2, 0.12), (0, -1, -1), m["joint"]),
-            geo.loft("door", [quad(a, b, 9.0, 32.3, 0.0), quad(a, b, 9.0, 32.3, 0.35), quad(a + 0.4, b - 0.4, 9.4, 31.9, 0.6)], m["case"])]
+    a, b, z0, z1 = DOOR
+    c = m["case"]
+    p = [geo.loft("doorgap", [quad(a - 0.72, b + 0.72, z0 - 0.45, z1 + 0.65, -0.3), quad(a + 0.4, b - 0.4, z0 + 0.4, z1 - 0.4, -2.0)], m["joint"], False, False)]
+    p.append(geo.loft("door", [quad(a + 0.3, b - 0.3, z0 + 0.3, z1 - 0.3, -1.6), quad(a, b, z0, z1, -1.3), quad(a, b, z0, z1, 0.35), quad(a + 0.4, b - 0.4, z0 + 0.4, z1 - 0.4, 0.6)], c))
+    for x in (a + 5, b - 5):
+        s = [slope(0, 11.5, -1.4), slope(0, 11.5, -6), slope(0, 19, -6), slope(0, 25, -1.4)]
+        p.append(geo.prism("doorarm", [(q.y, q.z) for q in s], "x", x - 0.8, x + 0.8, c))
+    s = [slope(0, 28, -1.4), slope(0, 28, -4.6), slope(0, 31.2, -4.6), slope(0, 31.2, -1.4)]
+    p.append(geo.prism("doorarm", [(q.y, q.z) for q in s], "x", -147.6, -143.6, c))
+    return p
+
+
+def adjusters(m):
+    """What the door hides: seven toothed dials half sunk behind a panel, and the switch between the RGB and the video input."""
+    c, y, top = m["case"], 15.0, 32.7
+    a, b = DOOR[0] - 0.4, 58.7
+    p = [geo.box("panel", (b - a, 9.0, top - 20.4), ((a + b) / 2, y + 4.5, 20.4), c, 0.4, 1)]
+    p.append(geo.box("raised", (25.6, 0.5, top - 21.0), (45.8, y - 0.1, 21.0), c, 0))
+    cz, r = 37.4, 9.4
+    for x in DIALS:
+        def arc(q, teeth=0.0, x=x):
+            h = math.acos((cz - top) / q)
+            n = 44
+            return [(x + (q - teeth * (i % 2)) * math.sin(h * (2 * i / n - 1)), cz - (q - teeth * (i % 2)) * math.cos(h * (2 * i / n - 1))) for i in range(n + 1)]
+        p.append(geo.prism("dialhole", arc(r + 0.9), "y", y - 0.06, y + 1, m["dark"]))
+        p.append(geo.prism("dial", arc(r, 0.45), "y", y - 1.6, y + 0.5, c))
+    p += [geo.box("vmhole", (11.8, 0.3, 6.2), (46.4, y - 0.42, 24.2), m["dark"], 0), geo.box("vmswitch", (3.6, 2.2, 4.2), (49.6, y - 1.2, 25.2), m["white"], 0.3, 1)]
+    return p
+
+
+def controls(parts, at):
+    """The lamp and the door of a placed monitor whose group is called "monitor"."""
+    x = 153.0
+    return {
+        "lamp_monitor": {"of": "monitor", "parts": named(parts, "lamp"), "at": (at[0] + x, at[1] + BOW * (2 * x / W) ** 2, at[2] + 47.5), "on": "#ff3b30"},
+        "door_monitor": {"of": "monitor", "parts": named(parts, "door", "doorarm"), "at": (at[0], at[1] + HINGE[0], at[2] + HINGE[1]),
+                         "name": "Door over the picture controls", "open": {"axis": (1, 0, 0), "deg": 56, "time": 0.5}},
+    }  # fmt: skip
 
 
 def power(m):
@@ -143,7 +190,9 @@ def body(m):
     geo.cut(ob, holes, m["void"])
     x = -BW / 2
     jack = [geo.cylinder("jackring", 4.6, x - 0.7, x + 3, "x", m["case"], (RING + 0.6, 27), 18, 0.5), geo.cylinder("jackhole", 2.2, x - 0.8, x + 2, "x", m["void"], (RING + 0.6, 27), 12)]
-    return [ob, *jack, geo.loft("dust", [slab(BW - 3, LOW + 3, H - 4, 5, RING + y) for y in (-1, 2)], m["joint"], False, False)]
+    dust = geo.loft("dust", [slab(BW - 3, LOW + 3, H - 4, 5, RING + y) for y in (-1, 2)], m["joint"], False, False)
+    geo.cut(dust, [bay(1.0)], None, False)  # it would lie on the floor behind the control door
+    return [ob, *jack, dust]
 
 
 def slats(m, y0, y1, half, z, n):

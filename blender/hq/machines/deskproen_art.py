@@ -14,7 +14,7 @@ from machines import deskproen_badges as badges
 RED, GREY = (190, 38, 32), (72, 76, 80)
 SEMI, SEMI_I, SANS, SANS_B = "Lato:semibold", "Lato:semibold:italic", "Nimbus Sans", "Nimbus Sans:bold"
 SWATCH = {"dark": "#17181a", "black": "#1b1c1f", "void": "#070708", "gold": "#b39a5a", "led": "#2c352c", "ledon": "#9cff3a",
-          "salmon": "#cf9a86", "switch": "#d97a62", "flap": "#8f897c", "green": "#1d8a4c", "groove": "#8d8d86", "plugblue": "#1f45a8", "vcable": "#d6d5cf", "cable": "#d2cec4",
+          "salmon": "#cf9a86", "switch": "#d97a62", "flap": "#5f584b", "tray": "#2c2d2f", "well": "#121214", "kled": "#70706e", "green": "#1d8a4c", "groove": "#8d8d86", "plugblue": "#1f45a8", "vcable": "#d6d5cf", "cable": "#d2cec4",
           "purple": "#6d5a94", "mint": "#2f8f63", "wheel": "#8b8c8b", "foot": "#a39c90", "ball": "#6f7374", "button": "#dcdbd3", "under": "#8f918f", "pad": "#9c9e8d"}  # fmt: skip
 
 # corner lists: x, y and the radius of the corner, on a 1410 x 205 field, y down

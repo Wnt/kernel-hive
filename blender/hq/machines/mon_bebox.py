@@ -6,7 +6,9 @@ import commodore as cbm
 
 from machines import gateway_monitor as mon
 from machines import gateway as source
+from machines import gateway_live as live
 from machines import paint, place
+from machines.ibm_live import gather
 
 FOOT = (0, -151, 0)  # moves the middle of the foot to the origin
 
@@ -20,7 +22,9 @@ def build(a, arts):
     parts, glass = mon.monitor(m, arts)
     cbm.swatch(parts, arts["swatch"], m["plate"])
     place([*parts, glass], FOOT)
+    works = {n: d for n, d in (live.LAMPS | live.PARTS).items() if n.endswith(("_monitor", "_saving"))}
     return {
+        "controls": gather({"monitor": parts}, works, {"flap_monitor": (FOOT[0], FOOT[1] + mon.HINGE[0], mon.HINGE[1])}),
         "groups": {"monitor": parts}, "glass": glass, "ground": paint(m["mon"]), "noao": (), "ao_size": {"monitor": (2048, 2048)},
         "far": lambda: place(mon.far(m["mon"]), FOOT),
     }  # fmt: skip

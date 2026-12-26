@@ -11,6 +11,7 @@ import commodore as cbm
 import geo
 from commodore import plate
 
+from machines import ibm5160_live as live
 from machines import ibm5160_rear as rear
 
 W, H, D, FEET = 392.0, 289.0, 407.0, 8.0
@@ -103,7 +104,12 @@ def front(m, arts):
     ob = geo.loft("front", loops, mat, False, False)
     geo.shade(ob, math.radians(28))
     # tube surround: from the straight inner frame to the bowed edge of the glass, which it follows in depth
-    sur = [bow(278, z1 - z0, 2.5, FLOOR + 1, 0, 0, fx(149), (z0 + z1) / 2), on_glass(-1.4), on_glass(-0.5, 0.4), on_glass(2.5, -0.5)]
+    sur = [
+        bow(278, z1 - z0, 2.5, FLOOR + 1, 0, 0, fx(149), (z0 + z1) / 2),
+        on_glass(-1.4),
+        on_glass(-0.5, 0.4),
+        on_glass(2.5, -0.5),
+    ]
     s = geo.loft("surround", sur, mat, False, False)
     geo.shade(s, math.radians(26))
     # control panel, proud of the recess floor
@@ -113,7 +119,7 @@ def front(m, arts):
            geo.box("bseat", (21.7, 1.2, 28.2), (fx(317.8), y + 0.35, fz(193.5) - 14.1), mat, 0.3, 1),
            plate(m, arts, "b5153", 20.5, 27, (fx(317.8), y - 0.42, fz(193.5))),
            geo.cylinder("lampring", 3.2, y - 0.3, y + 1, "y", mat, (fx(322), fz(118.5)), 18, 0.15),
-           geo.cylinder("lamp", 2.5, y - 1.3, y + 1, "y", m["green"], (fx(322), fz(118.5)), 14, 0.7)]  # fmt: skip
+           *live.mark("lamp_monitor", live.dome("lamp", 2.5, fx(322), fz(118.5), y - 1.3, m["green"], 2.3))]  # fmt: skip
     glass, rim = geo.crt_face(284, 204, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 13, corner=3.0)
     for o in (glass, rim):
         geo.move(o, (CX, 0, 0))
@@ -132,7 +138,9 @@ def knob(m, arts, name, x, z):
         rs = [r - dent * (i % 2) for i in range(2 * n)]
         return [geo.Vector((q * math.cos(math.pi * i / n), y, q * math.sin(math.pi * i / n))) for i, q in enumerate(rs)]
 
-    ob = geo.loft("knob", [star(8.2, 1), star(8.0, -11.6), star(7.2, -12.8, 0.1), star(6.7, -12.8, 0)], m["knob"], False, True)
+    ob = geo.loft(
+        "knob", [star(8.2, 1), star(8.0, -11.6), star(7.2, -12.8, 0.1), star(6.7, -12.8, 0)], m["knob"], False, True
+    )
     geo.shade(ob, math.radians(24))
     skirt = geo.cylinder("skirt", 9.4, -0.8, 1.0, "y", m["knob"], (0, 0), 24)
     face = cbm.rounded(m, arts, name, 13.2, 13.2, 6.55, (0, -12.86, 0), (1, 0, 0), (0, 0, 1))
@@ -177,7 +185,9 @@ def grille(m, shell):
     for s in (-1, 1):
         px = s * (x1 - 9.9)
         bars.append(geo.box("pad", (18.4, 20, 5), (px, y0 + 10.6, -4.95), m["ivory"], 0))
-        bars += [geo.box("padrib", (2.2, 20, 0.8), (px + d, y0 + 10.6, 0.0), m["ivory"], 0) for d in (-6.6, -2.2, 2.2, 6.6)]
+        bars += [
+            geo.box("padrib", (2.2, 20, 0.8), (px + d, y0 + 10.6, 0.0), m["ivory"], 0) for d in (-6.6, -2.2, 2.2, 6.6)
+        ]
     ob = geo.join(bars, "grille")
     return [geo.move(ob, (0, 0, zc), (-tilt, 0, 0), (0, mid, 0))]
 
@@ -205,9 +215,18 @@ def back(m, arts, shell):
     geo.shade(hump, math.radians(24))
 
     def side():
-        return [geo.box("s", (27, 28, 2.0), (rx(196) + s * 77.5, BACK + 1, rz(c + (j - 2) * 6.8)), None, 0) for s in (-1, 1) for c in (131, 76) for j in range(5)]
+        return [
+            geo.box("s", (27, 28, 2.0), (rx(196) + s * 77.5, BACK + 1, rz(c + (j - 2) * 6.8)), None, 0)
+            for s in (-1, 1)
+            for c in (131, 76)
+            for j in range(5)
+        ]
 
-    top = [geo.box("s", (2.2, 60, 13.2), (rx(196) + g * 47 + (j - 2) * 6.8, BACK + 29.2, rz(162)), None, 0) for g in (-1, 0, 1) for j in range(5)]
+    top = [
+        geo.box("s", (2.2, 60, 13.2), (rx(196) + g * 47 + (j - 2) * 6.8, BACK + 29.2, rz(162)), None, 0)
+        for g in (-1, 0, 1)
+        for j in range(5)
+    ]
     geo.cut(hump, top + side(), m["void"])
     geo.cut(shell, side(), m["void"])
     geo.cut(hump, [geo.box("s", (76, 4, 50.4), (rx(196), D + 1.0, rz(82) - 25.2), None, 1.0, 1)], mat)
@@ -266,7 +285,10 @@ def far(mat):
     tube = [bow(278, z1 - z0, 2.5, FLOOR - 2, 0, 0, fx(149), (z0 + z1) / 2), on_glass(-0.5, -0.4), on_glass(3, -0.4)]
     geo.cut(shell, [shear(geo.loft("s", [lp[::2] for lp in tube], None))], mat)
     geo.cut(shell, [geo.box("s", (260, 60, 60), (rx(135), BACK + 5, rz(28) - 60), None, 0)], mat)
-    hump = [geo.xz(geo.rrect(a, b, 5, 1, rx(196), c), y) for a, b, c, y in ((174, 144, rz(101), BACK - 2), (146, 110, rz(84), D))]
+    hump = [
+        geo.xz(geo.rrect(a, b, 5, 1, rx(196), c), y)
+        for a, b, c, y in ((174, 144, rz(101), BACK - 2), (146, 110, rz(84), D))
+    ]
     return [shell, geo.loft("f", hump, mat)]
 
 
@@ -274,7 +296,10 @@ def tube_backing(mat, wall):
     """Far bake only: rays that start behind the bulge of the glass land on the plate instead of
     missing, and those going out to the walls on the sleeve instead of the back of the glass."""
     sleeve = [on_glass(1, 11), level(on_glass(0, 11), 36.4)]
-    return [shear(geo.box("backing", (300, 0.6, 226), (CX, 36.7, CZ - 113), mat, 0)), shear(geo.loft("sleeve", sleeve, wall, False, False))]
+    return [
+        shear(geo.box("backing", (300, 0.6, 226), (CX, 36.7, CZ - 113), mat, 0)),
+        shear(geo.loft("sleeve", sleeve, wall, False, False)),
+    ]
 
 
 def seam_cover(mat):

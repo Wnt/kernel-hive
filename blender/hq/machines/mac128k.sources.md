@@ -20,6 +20,11 @@ plus a curved face were fitted to them together. Seller photos and video frames 
 | Rear sockets, left to right from behind | mouse DE-9, drive DB-19, printer DE-9, modem DE-9, sound | `open-sources-2026-12-22/mac128/liittimet-takaa-unaltered.jpg` | photo, order agrees |
 | Right edge of the back, top to bottom | battery door, switch, mains inlet | same photo | photo, order agrees |
 
+## Lamps and parts that open
+
+None, and the model has no `controls`. No lamp on the front, on the drive or on the M0110 keyboard: `sisar-512k-kotelo-edesta.jpg` (machine on), `nappaimisto-m0110-paalta.jpg`.
+The disk slot is simply open, 43 mm deep with dark walls, and has no flap or eject button on the front: the machine puts the diskette out by itself, the 1.7 mm hole is for a paper clip.
+
 ## Insides (`mac128k.open.glb`)
 
 Built by `mac128k_inside.py` (parts, steps), `mac128k_chassis.py`, `mac128k_boards.py`, `mac128k_layout.py` (tables), `mac128k_board_art.py` and `mac128k_inside_art.py`.

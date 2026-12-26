@@ -314,7 +314,7 @@ def sort(c):
         if n == "alu":
             to = "function" if 28 < middle(o)[1] < 118 else "bezel"
         else:
-            to = {"flap": "flaps", "upper": "lid", "ledge": "lid", "p_badge": "lid"}.get(n, "bezel")
+            to = {"flapfront": "flaps", "flaprear": "flaps", "upper": "lid", "ledge": "lid", "p_badge": "lid"}.get(n, "bezel")
         g[to].append(o)
     for o in c["panel_keys"]:
         g.setdefault("lip" if o.name.startswith("keyplate") else "keys", []).append(o)

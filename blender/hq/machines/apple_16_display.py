@@ -219,7 +219,7 @@ def chin(m, arts):
         q = [geo.cylinder("wheel", 11.6, 8, 20, "y", m["wheel"], (0, -1.2), 16), geo.box("wheelpit", (21, 15, 0.4), (0, 14, -7.6), m["gap"], 0), mark(m, arts, ic, 5.2, (0, -DH - 0.06, 0))]
         p += on_front(q, x, DZ, -5.6)
     p += on_front([mark(m, arts, "d_apple", 10.4, (0, -0.1, 0)), ], -166.4, 48.8)  # fmt: skip
-    p += on_front([geo.box("lamp", (10, 0.5, 1.9), (0, -0.05, -0.95), m["led"], 0)], 166.8, 47.4)
+    p += on_front([geo.box("lamp", (10, 0.5, 1.9), (0, -0.05, -0.95), m["ledoff"], 0)], 166.8, 47.4)
     return p
 
 

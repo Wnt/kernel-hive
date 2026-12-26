@@ -7,7 +7,7 @@ How the unit opens, in this order (the display is lifted off first):
   1 panel_keyboard, panel_lead   the keyboard is pulled off its socket and brought forward with its cord
   1 panel_screws_l, panel_screws_r   two painted screws in each skirt, drawn out sideways
   2 panel_cover    sheet cover with the front moulding, the grille and the power button on its rod, slides forward 430 mm
-The lamps, the drives and the rear panel stay with the tray.
+The lamps of the badge field, the drives and the rear panel stay with the tray; the lenses of the drives' lamps go with the cover.
 """
 
 import math
@@ -20,6 +20,7 @@ import ports
 
 from machines import a3000_art as print_art
 from machines import a3000_kbd as kbd
+from machines import a3000_live as live
 from machines import a3000_monitor as mon
 from machines import a3000_rear as rear
 from machines import a3000_trim as trim
@@ -182,7 +183,10 @@ def build(a, arts):
     keys = kbd.keyboard(m, arts)
     lead, cords = cables(m, arts)
     mouse = a500.mouse(of_mouse(m, "zinc"), arts)
+    door = live.named(parts, "cdoor")
+    parts = [p for p in parts if p not in door]  # what the door hides stays: it opens
     trim.unseen(parts, [glass])
+    parts += door
     for group in (keys, mouse, cords, lead):
         trim.unseen(group)
     swatch = arts["swatch"]
@@ -207,6 +211,7 @@ def build(a, arts):
             "panel_screws_r": {"of": "system", "parts": right, "pivot": (174, uy + 200, 18), "move": (60, 0, 0), "order": 1},
             "panel_cover": {"of": "system", "parts": cover, "pivot": (0, uy, 60), "move": (0, -430, 0), "order": 2},
         },
+        "controls": live.controls(cover, body, parts, keys, MON),
         "bays": {"system": ((-160, uy + 58, 6), (160, uy + 350, 104))},
     }  # fmt: skip
 

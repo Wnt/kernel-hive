@@ -26,6 +26,20 @@ The board was squared up on its outline and its connectors, and every part read 
 | Cover, hinge block, strut; lean of 57 degrees | cover folded round, its tab in the strut | P07, P12 | SCALED |
 | Stylus | 115 mm | P01, V1202 230226 | SCALED |
 
+## Lamps and parts that open
+
+Code: `datarover_live.py`. The machine has no lamp: none is seen on any of its sides (P01 to P12).
+
+| Name | What it is | Source | Basis |
+|---|---|---|---|
+| `door_bus` | the Magic Bus door falls outwards on its lower edge; it is a shell that goes round the front corner | P10 and V1121 110652 show it open | SCALED; 100 degrees and the 1.4 mm wall ESTIMATE |
+| Magic Bus port | steel shell with its two upper corners cut, 10.8 x 7 mm, a black tongue with seven gold contacts on each side | the same | SCALED; depth ESTIMATE |
+| `door_tel` | the door with the handset turns on the comb at its left edge (at the right when seen from behind) | V1121 110643 shows it open | SCALED; 105 degrees ESTIMATE |
+| Telephone socket | black, four contacts on the side of the back light switch | the same | contacts SCALED, inner shape and depth ESTIMATE |
+| PC Card slots | nothing opens: a dummy card fills each slot (V1108 115043), and its button pushes it out only to make room for a card | V1108 115043 | seen |
+
+The teeth of the telephone door now have 0.12 mm of room between those of the strip, seen as thin dark lines.
+
 ## Inside
 
 | Item | Modelled | Source | Basis |

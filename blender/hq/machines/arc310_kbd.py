@@ -178,6 +178,15 @@ def keyboard(m, arts):
         t = 0.55
         at = (x + (w * U / 2 if w == 1 else 9.0), y + a[0] + (b[0] - a[0]) * t - 0.14, RISE - 0.6 + a[1] + (b[1] - a[1]) * t)
         out.append(mark(m, arts, "f_" + s, 2.8 if s == "Pause" or s == "End" else 2.8, at, r, (0, b[0] - a[0], b[1] - a[1])))
+    # a lamp in the right rear corner of three keys, flush in the dished top
+    for i, (x, y, w, row) in enumerate(((0, 0, 1.5, 4), (NAV + U - 0.9, 112, 1, 0), (PAD, 4 * U, 1, 1))):
+        tw, th = w * U - TOP[0], U - TOP[1]
+        dz, tilt = SCULPT[row]
+        px, py = tw / 2 - 2.35, th / 2 - 1.85
+        z = RISE - 0.6 + CAPH + dz - 0.75 * (1 - (2 * px / tw) ** 2) + py * math.tan(math.radians(tilt))
+        dot = geo.cylinder(f"lamp{i}", 1.1, -1.0, 0.14, "z", m["keylamp"], (0, 0), 14)
+        geo.move(dot, (x + w * U / 2 + px, y + U / 2 + 0.9 + py, z), (tilt, 0, 0))
+        out.append(dot)
     # rear: mouse socket, reset button, cord grommet
     out += button(m)
     out.append(ports.plate("mdface", geo.rrect(12.2, 12.2, 0.8, 1), SOCKET, SZ, Y2 - 3.6, m["plate"], arts["minidin"][0], (12, 12)))

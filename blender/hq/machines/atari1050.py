@@ -163,24 +163,44 @@ def groove():
     return ob
 
 
+SHAFT = (-45.6, 68.0)  # x and z of the lever's shaft
+
+
+def controls(parts, at):
+    """Two lamps and the lever of the placed drive, whose group is called "drive"."""
+    from commodore_live import named
+
+    of = lambda name, x, y, z: {"of": "drive", "parts": named(parts, name), "at": (at[0] + x, at[1] + y, at[2] + z)}  # noqa: E731
+    return {
+        "lamp_fd0": {**of("fdled", -61.7, FACE_Y - 1.6, 38.8), "on": "#ff2436"},
+        "lamp_drive_power": {**of("fdpower", LAMP[0], 0.7, LAMP[1]), "on": "#ff2436"},
+        "lever_fd0": {**of("lever", SHAFT[0], FACE_Y - 0.3, SHAFT[1]), "name": "Lever of the disk drive", "open": {"axis": (0, 1, 0), "deg": -90, "time": 0.35}},
+    }
+
+
 def mechanism(m, arts):
     """Black grained face of the drive in the frame: slot, lever, finger notches, light."""
     a, b, c, d = FRAME
     y = FACE_Y
-    f = geo.box("drive", (b - a + 1, 30, d - c - 2.2), ((a + b) / 2, y + 15, c + 1.0), m["fdface"], 0.6, 1)
+    f = geo.box("drive", (b - a + 1, 38, d - c - 2.2), ((a + b) / 2, y + 19, c + 1.0), m["fdface"], 0.6, 1)
     # bevelled run-in under the slot, the two finger scallops, then the slot
     geo.cut(f, [geo.hull("t", [(-77.6, y - 1, 49.8), (73.6, y - 1, 49.8), (68.6, y + 4.4, 57.0), (-71, y + 4.4, 57.0)], [(-77.6, y - 1, 57.6), (73.6, y - 1, 57.6), (68.6, y + 4.4, 57.6), (-71, y + 4.4, 57.6)], None)])
     for z in (60.2, 54.4):
         geo.cut(f, [geo.loft("t", [circle(q, y + e, (15.7, z), 24) for q, e in ((9.8, -0.6), (9.3, 0.0), (8.2, 1.1), (6.2, 2.2), (3.4, 3.0))], None)])
-    geo.cut(f, [geo.box("t", (138.6, 24, 2.7), (-1.2, y + 11, 56.9), None, 0)], m["black"])
-    p = [f]
-    # lever, standing open over the slot: a wide faceted wedge at its left end, then the narrower grip
+    geo.cut(f, [geo.box("t", (138.6, 36, 2.7), (-1.2, y + 17, 56.9), None, 0)], m["black"])
+    p = [f, *(geo.box("guide", (13.0, 28, 0.9), (x, y + 20, 57.0), m["ivory"], 0) for x in (-63.8, 61.4))]
+    # lever: a wide faceted wedge on its shaft, then the narrower grip. Drawn as it stands open, along the slot and over it;
+    # then turned a quarter to the right about its shaft: shut, the grip hangs down across the slot
+    y -= 0.7
     q = lambda x0, x1, z0, z1, yy: [(x0, yy, z0), (x1, yy, z0), (x1, yy, z1), (x0, yy, z1)]  # noqa: E731
-    p.append(geo.hull("lever", q(-51.6, -39.6, 61.2, 73.4, y + 0.4), [(-48.6, y - 9.0, 63.6), (-43.2, y - 10.4, 63.0), (-42.0, y - 9.4, 71.2), (-48.2, y - 7.4, 71.4)], m["fdface"]))
-    p.append(geo.hull("lever", q(-43.0, -6.6, 63.0, 73.0, y + 0.4), q(-41.0, -8.0, 63.6, 72.6, y - 5.4), m["fdface"]))
-    p.append(geo.hull("lever", q(-41.0, -8.0, 63.6, 72.6, y - 5.4), q(-37.4, -9.6, 64.6, 69.0, y - 10.6), m["fdface"]))
-    for o in p[1:]:
+    lever = [geo.hull("lever", q(-51.6, -39.6, 61.2, 73.4, y + 0.4), [(-48.6, y - 9.0, 63.6), (-43.2, y - 10.4, 63.0), (-42.0, y - 9.4, 71.2), (-48.2, y - 7.4, 71.4)], m["fdface"])]
+    lever.append(geo.hull("lever", q(-43.0, -6.6, 63.0, 73.0, y + 0.4), q(-41.0, -8.0, 63.6, 72.6, y - 5.4), m["fdface"]))
+    lever.append(geo.hull("lever", q(-41.0, -8.0, 63.6, 72.6, y - 5.4), q(-37.4, -9.6, 64.6, 69.0, y - 10.6), m["fdface"]))
+    for o in lever:
         geo.bevel(o, 0.5, 1)
+        geo.move(o, rot=(0, 90, 0), about=(SHAFT[0], 0, SHAFT[1]))
+    p += lever
+    y = FACE_Y
     led = geo.cylinder("fdled", 2.1, y - 1.6, y + 1, "y", m["led"], (-61.7, 38.8), 12, 0.7)
     p.append(led)
     # behind the window: the slide, pushed over to ON; the rest is dark

@@ -12,6 +12,7 @@ import pipeline as pl
 import ports
 
 from machines import xpst_labels as lab
+from machines import xpst_live as live
 from machines.xpst_case import D, SHEET
 
 F = SHEET
@@ -117,9 +118,13 @@ def dee(u, z):
     ]
 
 
+DIAG = [(-0.3 + 3.8 * i, 188.4) for i in range(4)]  # A to D
+
+
 def port_holes():
     out = [hole(dee(u, z)) for u, z in PS2]
     out += [hole(rr(u, 270.8, 7.0, 14.6, 0.4)) for u in USB]
+    out += [hole(ports.circle(0.95, 12, X(u), Z(z))) for u, z in DIAG]
     return out
 
 
@@ -271,6 +276,10 @@ def shield(m, arts):
         f = flange(m, n, u, z, y + (th if n != 15 else 0))
         c = ports.dsub(mm, arts, n, X(u), Z(z), y + 0.5, art_name, male)
         out += upright(f + c, u, z)
+    for i, (u, z) in enumerate(DIAG):  # a little sunk behind the label
+        out += live.tag(
+            f"lamp_diag_{i}", geo.cylinder("diag", 1.0, y - 2.5, y + 0.15, "y", m["diagoff"], (X(u), Z(z)), 12)
+        )
     for u, z in JACKS:
         out += ports.jack({"black": m["void"], "j": m["black"]}, X(u), Z(z), y - 0.4, 4.5, 1.85, 1.3, "j")
     for z in (291, 244.5, 206, 154.5):  # spring fingers of the shield hooked over the sheet

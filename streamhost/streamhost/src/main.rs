@@ -28,8 +28,11 @@ mod input_trace;
 mod key_quirks;
 mod key_roster;
 mod key_state;
+mod lamps;
 mod last_input;
+mod load_lamps;
 mod mame_input;
+mod mame_lamps;
 mod mame_sock;
 mod mga_ctl;
 mod probes;
@@ -225,6 +228,9 @@ async fn main() -> Result<()> {
                 proc_match: cfg.idle_pause_proc_match.clone(),
             })
     };
+    if cfg.capture_backend.is_qemu() {
+        lamps::install(&cfg.qmp_sock, cap.main_conn.clone());
+    }
     // Before the pauser: IdlePauser::new keeps session bookkeeping alive for it.
     auto_reset::install_from_env(&cfg.tile);
     last_input::install(&cfg.tile);

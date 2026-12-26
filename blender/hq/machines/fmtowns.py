@@ -16,6 +16,7 @@ import pipeline as pl
 from machines import fmtowns_art as print_art
 from machines import fmtowns_cables as cords
 from machines import fmtowns_input as inp
+from machines import fmtowns_live as live
 from machines import fmtowns_monitor as mon
 from machines import fmtowns_rear as rear
 from machines import fmtowns_tower as tw
@@ -97,6 +98,7 @@ def build(a, arts):
         cbm.swatch(group, shiny, m["gloss"])
     x, y, z = TOWER
     door = lambda parts, pivot, move, order: {"of": "system", "parts": parts, "pivot": (x + pivot[0], y + pivot[1], z + pivot[2]), "move": move, "order": order}  # noqa: E731
+    controls = live.controls(t, monitor, TOWER)
     return {
         "groups": {"system": system, "monitor": monitor, "keyboard": keys, "mouse": mouse, "cables": cables},
         "glass": glass, "ground": paint(m["body"]), "far": lambda: far_solids(m), "noao": (),
@@ -110,6 +112,7 @@ def build(a, arts):
             "panel_side_right": door(t["right"], (72, 203, 24), (0, 0, 380), 5),
             "panel_front_lower": door(t["front_low"], (0, 0, 24), (0, -300, 0), 6),
         },
+        "controls": controls,
         "bays": {"system": ((x - 66, y + 60, z + 24), (x + 66, y + 366, z + 290))},
     }  # fmt: skip
 

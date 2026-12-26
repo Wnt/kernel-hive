@@ -9,12 +9,14 @@ Every place on the front was solved from six photos at once (xpst.sources.md): F
 import math
 import sys
 
+import commodore as cbm
 import geo
 import ports
 from commodore import rounded
 
 from machines import xpst_art as print_art
 from machines import xpst_base as base
+from machines import xpst_live as live
 
 # Only the versions that open are hollow. In the closed one no eye reaches the inner walls, but seen edge-on, close
 # behind the skin, they came through it on screen as short black dashes.
@@ -30,6 +32,20 @@ WALL = 27.4  # the raised panel's right wall
 RD = 16.0  # depth of the recess round the raised panel
 BAY = (-74.8, 74.0, 418.0, 332.4)  # 5.25 in opening: x0, x1, top, bottom
 STEP_X, BAY2 = 28.0, 278.7
+SLOT = (-65.3, 19.2, TOP - 185.5, TOP - 180.1)  # diskette slot behind its mouth: x0, x1, bottom, top
+FLAP_HINGE = (-23.0, 9.2, SLOT[3])  # upper edge of the flap, at its back
+
+
+def rooms():
+    """Cutters of the rooms for the tray and the diskette. The closed model is solid behind its skin, so whatever stands
+    there has to be opened; the hollow versions need none of it."""
+    if HOLLOW:
+        return []
+    x0, x1, z0, z1 = SLOT
+    return [
+        geo.box("c", (142, 172, 26.4), (-0.8, 12.5 + 86, BAY[2] - 26.6), None, 0),
+        geo.box("c", (x1 - x0 + 5, 60, z1 - z0 + 5), ((x0 + x1) / 2, 14.5 + 30, z0 - 2.5), None, 0),
+    ]
 
 
 def fz(d):
@@ -143,8 +159,10 @@ def bezel(m, arts):
         for t in [2 * math.pi * i / 24 for i in range(24)]
     ]
     holes = [cone(-24.5, fz(229.4), 11.8, 8.3, 3.2), cone(-25.4, fz(267.3), 7.8, 5.0, 2.6), cone(-51.3, fz(194), 2.8, 1.15, 1.5),
-             cone(-25.3, fz(250.6), 3.0, 1.2, 1.5), geo.prism("c", lens, "y", -4, 14, None)]  # fmt: skip
+             cone(-25.3, fz(250.6), 3.0, 1.2, 1.5), geo.prism("c", lens, "y", -4, 14 if HOLLOW else 15, None)]  # fmt: skip
     geo.cut(ob, holes, mat)
+    if not HOLLOW:
+        geo.cut(ob, rooms(), m["void"])
     geo.shade(ob, math.radians(24))
     return [ob, *fillers(m), *buttons(m, arts, lens), *badge(m, arts)]
 
@@ -163,9 +181,11 @@ def fillers(m):
            panel("blank3", x0 + g, STEP_X - g, BAY2 + g, s - g, m["beige"])]  # fmt: skip
     # nothing but dark behind the joints
     if not HOLLOW:
+        behind = geo.box("shadow", (x1 - x0, 0.6, 85), (0, 13.2, z0 + 0.3), m["void"], 0)
+        geo.cut(behind, rooms()[:1], m["void"])
         return [
             *out,
-            geo.box("shadow", (x1 - x0, 0.6, 85), (0, 13.2, z0 + 0.3), m["void"], 0),
+            behind,
             geo.box("shadow", (STEP_X - x0, 0.6, z0 - BAY2), ((x0 + STEP_X) / 2, 13.2, BAY2 + 0.2), m["void"], 0),
         ]
     out.append(geo.box("fill_shadow", (x1 - x0 + 2, 1, 139), (0, 14.5, BAY2 - 0.5), m["void"], 0))
@@ -188,7 +208,7 @@ def buttons(m, arts, lens):
     out.append(disc(m, x, z, 7.75, 0.9))
     y = yf(x) - 0.13
     out.append(geo.decal("d_parc", 16, 16, (x, y, z), rt, up, m["decal"], arts["parc"][0]))
-    out.append(geo.box("bar", (1.8, 0.5, 7.6), (x, y + 0.14, z - 3.4), m["led"], 0.2, 1))
+    out += live.tag("lamp_power", geo.box("bar", (1.8, 0.5, 7.6), (x, y + 0.14, z - 3.4), m["baroff"], 0.2, 1))
     out.append(geo.cylinder("gap", 8.6, yf(x) + 3.6, yf(x) + 4.2, "y", m["void"], (x, z), 24))
     x, z = -25.4, fz(267.3)
     out.append(geo.cylinder("gap", 5.3, yf(x) + 2.9, yf(x) + 3.5, "y", m["void"], (x, z), 20))
@@ -201,9 +221,9 @@ def buttons(m, arts, lens):
 
     e = geo.loft("eject", [lp(0.93, 12), lp(0.93, -1.2), lp(0.86, -2.2), lp(0.6, -3.0)], m["beige"], False, True)
     geo.shade(e, math.radians(40))
-    out.append(e)
-    for x, z, key in ((-51.3, fz(194), "dark"), (-25.3, fz(250.6), "dark")):
-        out.append(geo.cylinder("lamp", 1.2, yf(x) + 2.4, yf(x) + 4, "y", m[key], (x, z), 12))
+    out += live.tag("button_fd0", e)
+    for x, z, name in ((-51.3, fz(194), "lamp_fd0"), (-25.3, fz(250.6), "lamp_hd")):
+        out += live.tag(name, geo.cylinder("lamp", 1.2, yf(x) + 2.4, yf(x) + 4, "y", m["dark"], (x, z), 12))
     out.append(geo.decal("d_disk", 4.6, 5.6, (-13.3, yf(13.3) - 0.05, fz(251)), rt, up, m["decal"], arts["disk"][0]))
     return out
 
@@ -291,8 +311,25 @@ def drives(m, arts):
     wx = xm - 35
     geo.cut(front, [geo.prism("c", ports.circle(3.5, 20, jx, zl), "y", y - 2, y + 5, None), geo.prism("c", geo.rrect(16.4, 4.6, 0.6, 1, wx, zl - 0.6), "y", y - 2, y + 5, None),
                     geo.prism("c", geo.rrect(17.8, 6.8, 0.5, 1, xm + 50.4, zl), "y", y - 2, y + 5, None)], m["void"])  # fmt: skip
-    out += [face, front, geo.box("tray", (132.8, 6, 18.8), (xm - 0.4, y + 2.4, zt - 19.5), mat, 0.8, 2)]
-    out.append(geo.box("ejectd", (16.9, 6, 5.9), (xm + 50.4, y + 2.3, zl - 2.95), mat, 0.7, 2))
+    door = geo.box("tray", (132.8, 6, 18.8), (xm - 0.4, y + 2.4, zt - 19.5), mat, 0.8, 2)
+    cbm.paint(door, m["doorback"], lambda f: f.normal.y > 0.9)
+    out += [face, front, *live.tag("tray_cd", door)]
+    if not HOLLOW:  # the opening goes right through, with the tray and its closed box behind it
+        opening = geo.rrect(134.2, 20.2, 1.0, 2, xm - 0.4, zt - 10.1)
+        press = geo.rrect(17.8, 6.8, 0.5, 1, xm + 50.4, zl)  # room behind the eject button
+        for ob in (face, front):
+            geo.cut(
+                ob,
+                [geo.prism("c", opening, "y", y - 2, y + 40, None), geo.prism("c", press, "y", y - 2, y + 7.5, None)],
+                m["void"],
+            )
+        moving, still = live.tray(m, y + 5.4, zt - 20.2)
+        # the tray's dark underside, seen through its slot
+        moving.append(geo.box("fill_tray", (44, 104, 0.8), (0, y + 97, zt - 18.6), m["well"], 0))
+        for ob in (*moving, *still):
+            geo.move(ob, (xm - 0.4, 0, 0))
+        out += [*still, *live.tag("tray_cd", *moving)]
+    out += live.tag("button_cd", geo.box("ejectd", (16.9, 6, 5.9), (xm + 50.4, y + 2.3, zl - 2.95), mat, 0.7, 2))
     n = 34
     rim = [[geo.Vector((wx + (q - 0.35 * (i % 2)) * math.cos(2 * math.pi * i / n), y + 6.2 + (q - 0.35 * (i % 2)) * math.sin(2 * math.pi * i / n), zl - 0.6 + dz)) for i in range(n)]
            for q, dz in ((8.6, -1.9), (8.9, -1.5), (8.9, 1.5), (8.6, 1.9))]  # fmt: skip
@@ -305,7 +342,7 @@ def drives(m, arts):
     ]
     out.append(ports.turned("jackd", ring, m["black"], jx, zl))
     out.append(geo.cylinder("jackv", 1.85, y - 0.12, y + 0.4, "y", m["void"], (jx, zl), 12))
-    out.append(geo.box("busy", (4.4, 0.6, 2.7), (xm + 31.5, y - 0.02, zl - 1.4), m["ledoff"], 0.2, 1))
+    out += live.tag("lamp_cd", geo.box("busy", (4.4, 0.6, 2.7), (xm + 31.5, y - 0.02, zl - 1.4), m["ledoff"], 0.2, 1))
     out.append(geo.cylinder("pinhole", 0.6, y - 0.03, y + 0.4, "y", m["void"], (xm + 64.2, zl + 3.4), 10))
     f = y - 0.06
     for name, x, z, h in (
@@ -317,10 +354,20 @@ def drives(m, arts):
     ):
         r, asp = arts[name]
         d = -0.66 if name in ("disc", "dvd") else 0.0
-        out.append(geo.decal("d_" + name, h * asp, h, (x, f + d, z), rt, up, m["decal"], r))
+        ob = geo.decal("d_" + name, h * asp, h, (x, f + d, z), rt, up, m["decal"], r)
+        out += live.tag("tray_cd", ob) if name in ("disc", "dvd") else [ob]
     # floppy: black mouth, pale flap with its two lower corners cut away
     zc, y = fz(182.8), 8.4
-    out.append(geo.box("fdd", (101, 20, 25), (-22.9, y + 13, zc - 13), m["dark"], 0.4, 1))
+    fdd = geo.box("fdd", (101, 20, 25), (-22.9, y + 13, zc - 13), m["dark"], 0.4, 1)
+    out.append(fdd)
+    if not HOLLOW:  # room for a diskette
+        x0, x1, z0, z1 = SLOT
+        holes = [
+            geo.box("c", (x1 - x0, 40, z1 - z0), ((x0 + x1) / 2, y + 13, z0), None, 0),
+            geo.box("c", (12, 8, 6.4), (5.4, 11, fz(194.6) - 3.2), None, 0),
+        ]
+        geo.cut(fdd, holes, m["void"])
+        out += live.slot(m, x0, x1, z0, z1, 30.0, 72.0)
     flap = [
         (-63.6, zc - 1.1),
         (-49, zc - 1.1),
@@ -331,7 +378,9 @@ def drives(m, arts):
         (17.6, zc + 2.7),
         (-63.6, zc + 2.7),
     ]
-    out.append(geo.prism("flap", flap, "y", y - 0.4, y + 3.5, mat, 0.2, 1))
+    ob = geo.prism("flap", flap, "y", y - 0.4, FLAP_HINGE[1], mat, 0.2, 1)
+    cbm.paint(ob, m["doorback"], lambda f: f.normal.y > 0.9)
+    out += live.tag("flap_fd0", ob)
     return out
 
 
@@ -398,6 +447,8 @@ def shell(m):
     else:  # only the dark room behind the holes of the rear sheet
         geo.cut(ob, [geo.prism("c", inset(lip_opening(), 0.6), "y", 396, SHEET - 1.4, None)], m["void"])
     geo.cut(ob, base.grille(), m["void"])
+    if not HOLLOW:
+        geo.cut(ob, rooms(), m["void"])
     if not HOLLOW:  # step between the strip behind the bezel and the lip of the proud side
         geo.cut(ob, [geo.box("c", (3.6, 9, TOP - 45), (86.2, 27.7, 29.5), None, 0)], mat)
     # ring mark in the middle of either side

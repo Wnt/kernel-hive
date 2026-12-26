@@ -247,7 +247,6 @@ def lens(k):
         latin = t in ("CAPS", "PAUSE", "FDD IN USE")
         w = {"FDD IN USE": 13.2, "高速モード": 12.6}.get(t)
         s.put(words(t, "reg" if latin else "jp600", 2.5 if latin else 2.7, (38, 38, 60), k, w), q(a + 7.7), v(14.0), "m")
-        s.rect(q(a + 0.9), v(18.7), q(a + 3.0), v(20.4), (36, 22, 26) if i else (232, 40, 38))
     return s.im
 
 

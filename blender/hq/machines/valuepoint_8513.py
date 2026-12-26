@@ -13,6 +13,8 @@ import geo
 import ports
 from commodore import plate
 
+from machines.ibm_live import tag
+
 # --- the picture tube, all in millimetres: measured, see the source table --------------------
 GLASS = (248.0, 185.0)  # visible outline of the glass
 GLASS_R = 9.0  # its corners
@@ -83,7 +85,7 @@ def front(m, arts):
     k.append(geo.loft("mseat", seat, m["mseat"], False, False))
     k.append(cbm.rounded(m, arts, "vp_mbadge", 28, 20.5, 10.2, (x, 1.45, z), (1, 0, 0), (0, 0, 1)))
     x, z = 119.0, H / 2 - 114.5
-    k += [geo.box("lampwell", (7, 1, 3.8), (x, 2.06, z - 1.9), m["dark"], 0.2, 1), geo.box("lamp", (5.8, 1, 2.7), (x, 1.95, z - 1.35), m["led"], 0.2, 1)]
+    k += [geo.box("lampwell", (7, 1, 3.8), (x, 2.06, z - 1.9), m["dark"], 0.2, 1), *tag("lamp_monitor", geo.box("lamp", (5.8, 1, 2.7), (x, 1.95, z - 1.35), m["ledoff"], 0.2, 1))]
     return k, screen
 
 

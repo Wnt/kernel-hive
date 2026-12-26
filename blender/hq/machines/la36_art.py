@@ -23,7 +23,7 @@ CONTROL = (-250.0, 0.0, 90.0, 111.6)  # x, v, width, height of the printed left 
 FORM = 377.8  # paper 14 7/8 in wide
 BLANK, PRINTED = 152.4, 262.0  # mm of paper in the two pictures
 FLAT = {
-    "l_ink": (22, 22, 24), "l_dark": (12, 12, 13), "l_rubber": (28, 28, 30), "l_red": (214, 34, 22), "l_lampoff": (34, 9, 9),
+    "l_ink": (22, 22, 24), "l_dark": (12, 12, 13), "l_rubber": (28, 28, 30), "l_red": (214, 34, 22), "l_lampoff": (62, 17, 16),
     "l_zinc": (118, 116, 110), "l_card": (214, 210, 196), "l_grey": (112, 113, 114), "l_green": (72, 112, 84), "l_white": (216, 214, 205),
     "l_sheet": (232, 231, 223), "l_prong": (168, 140, 84), "l_cap": CAPBG,
 }  # fmt: skip

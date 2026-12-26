@@ -12,7 +12,8 @@ Image, ImageDraw = art.Image, art.ImageDraw
 SWATCH = {"dark": "#17181b", "black": "#101114", "void": "#050506", "cable": "#191a1d", "violet": "#6a4fa8", "blue": "#2a3c9a",
           "teal": "#0b8f86", "orange": "#e0851c", "gold": "#c9a24a", "jblack": "#1c1c1f", "jgreen": "#8fd06a", "jpink": "#ec7f9d",
           "jblue": "#6fb4d8", "jyellow": "#e6c33a", "ledoff": "#2c3a22", "mousegrey": "#6b6f77", "wheel": "#33373c", "lens": "#8f1210",
-          "green": "#3fae4c", "lampgrey": "#6d706c", "capdark": "#24262b", "emblem": "#4a4d55", "tagwhite": "#e8e8e4", "ledon": "#7be04c"}  # fmt: skip
+          "green": "#3fae4c", "lampgrey": "#6d706c", "capdark": "#24262b", "emblem": "#4a4d55", "tagwhite": "#e8e8e4",
+          "sign": "#1c1e24", "tray": "#3a3b3f", "well": "#08080a", "doorback": "#26272c", "dooredge": "#121316"}  # fmt: skip
 INK = (24, 25, 32)
 TOP = (6.0, 4.6)  # how much narrower a key's top is than its pitch
 

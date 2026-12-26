@@ -16,7 +16,7 @@ SWATCH = {
     "white": (222, 223, 222), "ink": (34, 35, 38), "blue": (28, 62, 178), "usb3": (20, 84, 190), "maroon": (134, 34, 56),
     "led": (112, 232, 60), "off": (126, 128, 130), "uid": (70, 190, 232), "psublue": (32, 148, 206), "gold": (196, 160, 82),
     "tongue": (206, 206, 200), "black": (20, 20, 22), "red": (170, 42, 40), "yellow": (206, 180, 50), "wire": (40, 64, 130),
-    "green": (46, 92, 66), "shadow": (10, 10, 11), "carrier": (43, 45, 48), "grey": (92, 95, 98), "strap": (36, 37, 41),
+    "signoff": (74, 78, 74), "ringoff": (54, 56, 60), "green": (46, 92, 66), "shadow": (10, 10, 11), "carrier": (43, 45, 48), "grey": (92, 95, 98), "strap": (36, 37, 41),
 }  # fmt: skip
 
 
@@ -407,8 +407,8 @@ def carrier_label():
     return done(im).rotate(-90, expand=True)
 
 
-def ring(lit=True):
-    """Status ring of a carrier: four dark sectors round three green bars."""
+def ring():
+    """Status ring of a carrier, unlit: four dark sectors round three bars."""
     im, d, q = canvas(10, 10, (24, 25, 28), 24)
     d.ellipse((0.1 * q, 0.1 * q, 9.9 * q, 9.9 * q), fill=(26, 27, 29, 255))
     d.ellipse((0.35 * q, 0.35 * q, 9.65 * q, 9.65 * q), fill=(30, 31, 34, 255))
@@ -419,8 +419,7 @@ def ring(lit=True):
     d.ellipse((2.6 * q, 2.6 * q, 7.4 * q, 7.4 * q), fill=(24, 25, 27, 255))
     for i in range(3):
         x = 3.75 + i * 1.05
-        c = (128, 236, 70, 255) if lit else (74, 78, 74, 255)
-        d.arc((x * q, 3.5 * q, (x + 2.6) * q, 6.5 * q), 140, 220, fill=c, width=round(0.5 * q))
+        d.arc((x * q, 3.5 * q, (x + 2.6) * q, 6.5 * q), 140, 220, fill=(74, 78, 74, 255), width=round(0.5 * q))
     return done(im)
 
 

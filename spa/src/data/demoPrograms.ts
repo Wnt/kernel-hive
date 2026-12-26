@@ -83,6 +83,14 @@ const DEMO_PROGRAMS = {
     "runCommand": "run",
     "perCharMs": 170
   },
+  "cdc6600": {
+    "label": "Send a job to the fastest computer of 1964",
+    "lines": [
+      "7.LOAD."
+    ],
+    "runCommand": "7.ASSIGN51.",
+    "perCharMs": 80
+  },
   "crayconsole": {
     "label": "Ask the I/O Subsystem what it is doing",
     "lines": [

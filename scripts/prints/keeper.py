@@ -8,10 +8,15 @@ talks to a machine, so a mistake here cannot disturb one. A source says:
 
     file      path below the stations' directory
     cut       "idle": a printout ends when nothing has come for `idle` seconds
+              "pages": `file` is a folder, and every new *.png in it a page. It is laid out at once,
+              and one that comes within `idle` seconds of it is the same printout's next page
+              "jobs": it ends with the page JES2 prints after a job, whose name it gets (jobs.py)
               "log": a console's paper, one text that grows; the last `lines` lines of it
     as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files
     name      up to eight capitals, the second half of a printout's id
     drop      "log" only: a pattern for lines that are not the machine's own
+    carriage  true when the first column of a line moves the paper and is not printed
+    skip      "jobs" only: kinds of job that are not a visitor's, such as "STC"
 
 A file that shrank or was made anew means the machine was reset: its paper is taken away,
 as one visitor's letters are not the next one's business.
@@ -30,6 +35,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves it out
+import jobs  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 POLL_S = 0.4
 KEPT = 10
@@ -38,12 +46,34 @@ MOST = 4_000_000  # bytes of one printout
 LOG_S, LOG_LINES = 1.0, 200
 #: Longest that a printout may still be coming.
 LONGEST_S = 300
+#: Files of a "pages" folder that are looked at.
+FILES = 2000
+_LINE = re.compile(r"[^\n\f]+")
 _NOT_PAPER = re.compile(r"[^\n\f\x20-\x7e\xa0-\xff]")
 
 
 def clean(raw: bytes) -> str:
-    """Text without bells, returns and nulls."""
-    return _NOT_PAPER.sub("", raw.decode("latin-1").expandtabs(8))
+    """Text without bells and nulls. What a return brings to the same line lies over it."""
+    text = raw.decode("latin-1").expandtabs(8)
+    return _NOT_PAPER.sub("", _LINE.sub(overstruck, text) if "\r" in text else text)
+
+
+def overstruck(line: re.Match) -> str:
+    """A line printed over: twice the same is one, and an underline goes under what is there."""
+    first, *over = line[0].split("\r")
+    row = list(first)
+    for text in over:
+        for i, sign in enumerate(text[: len(row)]):
+            if sign != " " and (sign != "_" or row[i] == " "):
+                row[i] = sign
+        row.extend(text[len(row) :])
+    return "".join(row)
+
+
+def carried(text: str) -> str:
+    """Lines whose first column moved the paper: 1 to a new page, 0 and - past one line and two."""
+    before = {"1": "\f", "0": "\n", "-": "\n\n"}
+    return "\n".join(before.get(line[:1], "") + line[1:] for line in text.split("\n"))
 
 
 class Source:
@@ -53,7 +83,9 @@ class Source:
         self.cut, self.kind, self.name = spec["cut"], spec.get("as", "text"), spec["name"]
         self.idle = float(spec.get("idle", 2))
         self.lines = int(spec.get("lines", LOG_LINES))
+        self.skip = spec.get("skip", "")
         self.drop = re.compile(spec["drop"]) if spec.get("drop") else None
+        self.carriage = bool(spec.get("carriage"))
         self.inode, self.at = None, 0
         self.data = b""
         self.began = self.grew = 0.0
@@ -84,7 +116,7 @@ class Source:
         known = self.inode is not None
         self.inode, self.data = seen.st_ino, b""
         # What a printer got before this service started was shown then; a console goes on from its text.
-        self.at = seen.st_size if not known and self.cut == "idle" else 0
+        self.at = seen.st_size if not known and self.cut != "log" else 0
         if known:
             self.clear()
 
@@ -101,6 +133,12 @@ class Source:
             if self.fresh and now - self.wrote >= LOG_S:
                 self.wrote, self.fresh = now, False
                 self.lay(self.log().encode("latin-1"), keep=2)
+        elif self.cut == "jobs":
+            if self.fresh:
+                self.fresh = False
+                whole, self.data = jobs.cut(self.data, self.skip)
+                for name, paper in whole:
+                    self.print(paper, name)
         elif now - self.grew >= self.idle or now - self.began > LONGEST_S or len(self.data) >= MOST:
             data, self.data = self.data, b""
             self.print(data)
@@ -112,11 +150,13 @@ class Source:
         self.data = self.data[-200_000:]
         return "\n".join(lines[-self.lines :])
 
-    def print(self, data: bytes):
+    def print(self, data: bytes, name: str = ""):
         if self.kind == "text":
             text = clean(data)
+            if self.carriage:
+                text = carried(text)
             if text.strip():
-                self.lay(text.encode("latin-1"))
+                self.lay(text.encode("latin-1"), name=name)
             return
         try:
             pages = importlib.import_module(f"as_pages.{self.kind}").pages(data)
@@ -126,12 +166,12 @@ class Source:
         if pages:
             self.lay(pages)
 
-    def lay(self, paper: bytes | list[bytes], keep=KEPT):
+    def lay(self, paper: bytes | list[bytes], keep=KEPT, name: str = "") -> Path:
         """Puts a finished printout where it is served from, all of it at once."""
         self.out.mkdir(parents=True, exist_ok=True)
         # Two in one millisecond, or a clock set back, must not change their order.
         self.last = max(self.last + 1, int(time.time() * 1000))
-        name = f"{self.last}-{self.name}"
+        name = f"{self.last}-{name or self.name}"
         half = self.out / f".{name}"
         if isinstance(paper, bytes):
             name += ".txt"
@@ -140,16 +180,89 @@ class Source:
             half.mkdir()
             for i, page in enumerate(paper[:99], 1):
                 (half / f"{i}.png").write_bytes(page)
-        half.rename(self.out / name)
+        laid = half.rename(self.out / name)
         for old in sorted(path for path in self.out.iterdir() if path.name[0] != ".")[:-keep]:
             remove(old)
         if self.cut != "log":
             print(f"{self.station}: {name}", flush=True)
+        return laid
 
     def clear(self):
         if self.out.is_dir():
             for old in self.out.iterdir():
                 remove(old)
+
+
+class Pages(Source):
+    """A printer whose emulator writes a file a page."""
+
+    def __init__(self, station: str, spec: dict, stations: Path, out: Path):
+        super().__init__(station, spec, stations, out)
+        self.stations, self.way = stations, Path(spec["file"]).parts
+        self.known: dict[str, int] = {}
+        self.half: dict[str, int] = {}
+        self.laid: Path | None = None
+
+    def look(self, now: float):
+        folder = self.open()
+        if folder is None:
+            return
+        try:
+            inode = os.fstat(folder).st_ino
+            first = self.inode is None
+            if inode != self.inode:
+                self.inode, self.data, self.laid, self.known = inode, b"", None, {}
+                if not first:
+                    self.clear()
+            for name in sorted(name for name in os.listdir(folder)[:FILES] if name.endswith(".png")):
+                if name in self.known:
+                    continue
+                page = self.read(folder, name, wait=not first)
+                if page is not None and not first:
+                    self.add(page, now)
+        finally:
+            os.close(folder)
+
+    def open(self) -> int | None:
+        """The folder, with no link followed on the way from the stations' directory."""
+        at = os.open(self.stations, os.O_RDONLY | os.O_DIRECTORY)
+        for part in self.way:
+            try:
+                below = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=at)
+            except OSError:
+                return None
+            finally:
+                os.close(at)
+            at = below
+        return at
+
+    def read(self, folder: int, name: str, wait: bool) -> bytes | None:
+        """A new file, once it has stopped growing."""
+        try:
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=folder)
+        except OSError:
+            return None
+        with os.fdopen(fd, "rb") as f:
+            seen = os.fstat(fd)
+            if wait and stat.S_ISREG(seen.st_mode) and self.half.get(name) != seen.st_size:
+                self.half[name] = seen.st_size
+                return None
+            self.half.pop(name, None)
+            self.known[name] = seen.st_size
+            return f.read(MOST) if stat.S_ISREG(seen.st_mode) else None
+
+    def add(self, page: bytes, now: float):
+        more = self.data and now - self.grew < self.idle and len(self.data) + len(page) <= MOST
+        before = self.laid if more else None
+        self.data = self.data + page if more else page
+        self.grew, self.laid = now, None
+        self.print(self.data)
+        if before and self.laid:
+            remove(before)
+
+    def lay(self, paper: bytes | list[bytes], keep=KEPT):
+        self.laid = super().lay(paper, keep)
+        return self.laid
 
 
 def remove(path: Path):
@@ -160,7 +273,10 @@ def remove(path: Path):
 
 
 def sources(folder: Path, stations: Path, out: Path) -> list[Source]:
-    return [Source(path.stem, json.loads(path.read_text()), stations, out) for path in sorted(folder.glob("*.json"))]
+    specs = {path.stem: json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))}
+    return [
+        (Pages if spec["cut"] == "pages" else Source)(station, spec, stations, out) for station, spec in specs.items()
+    ]
 
 
 def main():
@@ -169,7 +285,6 @@ def main():
     parser.add_argument("--stations", type=Path, default=Path("/data/vms/streamhost/stations"))
     parser.add_argument("--out", type=Path, default=Path("/run/kh-prints"))
     options = parser.parse_args()
-    sys.path.insert(0, str(HERE))  # python -I leaves it out
     watched = sources(options.sources, options.stations, options.out)
     for source in watched:
         source.clear()

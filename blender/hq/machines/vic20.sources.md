@@ -1,7 +1,8 @@
 # Commodore VIC-20 desk set: sources
 
 Computer: one early unit, West German plate, two-pin 9 V AC inlet, coloured VIC=20 badge. Recorder: the wide cream C2N (1530)
-with the brushed plate. Monitor: Commodore 1702, shared model (`commodore.monitor1702`, sources in its own header).
+with the brushed plate. Monitor: Commodore 1702, shared model (`commodore.monitor1702`, sources in its own header;
+`lamp_monitor` and `door_monitor` as in the C64 set).
 Photo folders are local reference only; nothing is copied from them.
 Short names: **A** = `ebay-2026-12-22/vic-20/227650700929/`, **H** = computinghistory.org.uk photos in
 `open-sources-2026-12-22/vic20/` (`kotelo-sivu-oikea-1`, `kotelo-sivu-vasen-1`, `kotelo-takaa-1`, `nappaimisto-ylhaalta-1`; same variant),
@@ -21,7 +22,7 @@ MEASURED = published figure; SCALED = from a photo against a known size; ESTIMAT
 | Ribs | 6 grooves 2.1 mm wide at 4.0 mm over the full width, the first 59 mm behind the middle, ending in slots 8 mm deep on both flanks; one runs free behind the badges, two in front | A/01, A/03 | SCALED; depth of the grooves ESTIMATE |
 | Place of the keys | upper edge of the number row 18.5 mm behind the middle of the case; fine line 10 mm behind it | camera fitted to A/01 (18 to 20 mm); H right and A/03 give 14 to 15 mm before correction for perspective | SCALED, +-3 mm |
 | Badge | oval 109 x 9.4 mm, dark 65 mm + silver; C=, commodore, VIC=20 | A/01 for place and size, X for letter shapes and colours ; the same badge on H top | SCALED; finest colour edges ESTIMATE. V shows two other badges (silver VIC 20 COMPUTER, black with stripes) on other units |
-| POWER badge, light | oval 26 x 9.4 mm; red dome 4.6 mm in a black clip 7.2 mm | A/01, H top | SCALED |
+| POWER badge, light | oval 26 x 9.4 mm; red dome 4.6 mm in a black clip 7.2 mm; `lamp_power` | A/01, H top | SCALED; red when lit ESTIMATE from the red dome |
 | Keys | 66 keys, 19.05 mm pitch, dark brown, 4 tan function keys | H top, W | SCALED; cap height ESTIMATE |
 | Symbols on the key fronts | 30 pairs in thin boxes, filled suits, checker of small dots, bold pi; shared with the C64 (`FRONTS` in `c64_art.py`) | "Commodore-VIC-20-FL.jpg" (Evan-Amos), every key compared one by one | SCALED |
 | Place of the main block | 1.7 mm further right than on the C64 (function keys unchanged) | camera fitted to A/01 (1.1 to 1.9 mm) | SCALED |
@@ -50,10 +51,12 @@ MEASURED = published figure; SCALED = from a photo against a known size; ESTIMAT
 | Outer size | 195 W x 150 D x 50 H mm | c64-wiki.com/wiki/1530; en.wikipedia.org/wiki/Commodore_Datasette | MEASURED (collector figures) |
 | Case shape | broad shoulders, groove behind the keys, sloping front; parting line at 24 mm, lower half as round as the upper, raised plate 161 x 116 mm under it, groove running on below | V drives/c2n-takaa-johdon-lahto (two videos), c2n-kylki-lahelta, c2n-pohja-viistosti; R/02, R/05, R/07 | SCALED; height of the parting line and of the plate ESTIMATE (no straight side view) |
 | Front frame | one U-shaped moulding round the keys, straight lower edge at 21 mm, bar a third of the front height | R/02, R/03, R/07, V drives/c2n-pohja-viistosti | SCALED; heights ESTIMATE |
-| Door and window | door 118 x 71 mm, stepped smoked window 108 x 52 mm, arrow and AUTO STOP | R/08 | SCALED |
+| Lid and window | `lid_tape`, 118 x 71 mm, silver on a black frame, stepped smoked window 108 x 52 mm that one sees through, arrow and AUTO STOP; hinge along the rear edge | R/08; open in R/03 to R/06 | SCALED; angle 34 degrees ESTIMATE: in R/03 the camera looks along the lid |
+| Cassette well (`c2n_tape.py`) | cream, stepped at the sides, 25 mm deep; two spindles, grey plate, clip and small opening at the rear, slots at the sides; head, roller and capstan at the front, mostly under the deck; two holders under the lid | R/03, R/04, R/06, R/08; spindles 42.5 mm apart as in every cassette | places SCALED; depth, head, roller and the size of the holders ESTIMATE; the holders are clear plastic, here dark |
+| EJECT | `button_eject`, the sixth key, opens the lid | R/03, R/08 | read; travel 3 mm ESTIMATE |
 | Strip | C= commodore on black, 7 thinning bars, 6 key names with signs | R/08, R/02 | SCALED |
 | Keys | 6, pitch 19.1 mm, ribbed pad set in from the edges | R/08, R/02, R/03 | SCALED |
-| Counter, SAVE lamp | 3 digits, black reset button, red lamp, moulded lettering | R/08, P | SCALED |
+| Counter, SAVE lamp | 3 digits, black reset button, red lamp, moulded lettering; `lamp_tape` stands for writing, not for reading | R/08, P | SCALED; colour when lit ESTIMATE from the red lens |
 | Underside | 4 domed feet, 4 screw wells and a small hole, rating plate 54 x 34 mm (number left blank), two stickers, black origin plate | R/07, V drives/c2n-pohja-viistosti | SCALED |
 | Lead | grey, through a round black grommet 14.6 mm across on the parting line, 23 mm right of the middle | V drives/c2n-takaa-johdon-lahto, c2n-kylki-lahelta; R/07 for the place | SCALED |
 | Edge plug | black, 27 mm wide, grips, screw, ribbed neck | R/10, V cables/c2n-kasettiliitin | SCALED; thickness ESTIMATE |

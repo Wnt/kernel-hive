@@ -7,6 +7,8 @@ import geo
 import ports
 from parts import mark, wide
 
+from machines import dim8100_live as live
+
 try:
     import bmesh
 except ImportError:  # the art stage runs outside Blender
@@ -67,7 +69,7 @@ def controls(m, arts):
         parts = [b] + ([mark(m, arts, name, r * 1.0, (x, y - 1.55, z))] if name else [])
         yaw = math.degrees(math.atan(30 * x / HW**2))
         out += [geo.move(q, (0, 0, 0), (0, 0, yaw), (x, y, z)) for q in parts]
-    out.append(geo.cylinder("mled", 1.5, F(101.6) - 0.15, F(101.6) + 1, "y", m["ledon"], (101.6, 88.2), 12))
+    out += live.tag("lamp_monitor", geo.cylinder("mled", 1.5, F(101.6) - 0.15, F(101.6) + 1, "y", m["black"], (101.6, 88.2), 12))
     for name, h, x, z in (("exit", 2.0, -28.2, 100.2), ("menu", 2.0, 28.2, 100.2), ("i_exit", 4.0, -28.2, 82.6), ("i_bright", 4.4, -8.0, 80.8), ("i_contrast", 4.0, 8.0, 80.8), ("i_menu", 3.4, 28.2, 82.6)):
         out.append(mark(m, arts, name, h, (x, F(x) - 0.12, z), (1, 30 * x / HW**2, 0)))
     out.append(wide(m, arts, "dell_light", 25.0, (0, F(0) - 0.14, 113.3)))

@@ -44,9 +44,9 @@ def block(m, art, x0, x1, y0, y1, top, tone="m", lean=0.8):
     return tint(ob, art["tones"][tone])
 
 
-def lamp(m, x, y, z, lit):
-    """Small window: a sunk black slot, or the lit lamp behind it."""
-    return [geo.box("lampedge", (5.3, 2.2, 0.12), (x, -y, z), m["void"], 0), geo.box("lamp", (5.0, 1.9, 0.12), (x, -y, z + 0.05), m["led" if lit else "ledoff"], 0)]
+def lamp(m, name, x, y, z):
+    """Small window: a black slot with the dark lamp behind it."""
+    return [geo.box("lampedge", (5.3, 2.2, 0.12), (x, -y, z), m["void"], 0), geo.box(name, (5.0, 1.9, 0.12), (x, -y, z + 0.05), m["ledoff"], 0)]
 
 
 def board(m, arts):
@@ -73,7 +73,7 @@ def board(m, arts):
     p.append(block(m, art, -182.2, -135.8, 5 * u + 0.3, 6 * u - 0.3, 8.0))  # POWER ON
     p.append(block(m, art, 55.6, 105.6, 5 * u + 0.3, 6 * u - 0.3, 7.4, lean=0.4))
     p.append(block(m, art, 100.0, 105.6, 0.4, 5 * u + 4, 7.4, lean=0.4))
-    p += lamp(m, -170.6, y(43.6), low, False) + lamp(m, -170.4, 5.5 * u, 8.0, True)
+    p += lamp(m, "lampcaps", -170.6, y(43.6), low) + lamp(m, "lamppower", -170.4, 5.5 * u, 8.0)
     p.append(mark(m, arts, "poweron", 6.0, (-152.1, -5.5 * u, 8.04), (1, 0, 0), (0, 1, 0)))
     p.append(geo.box("keybed", (372, 121, 1.2), (-0.5, -57.6, -1.3), m["soft"], 0))
     a = case.on_slope(0, S0, -DEPTH)

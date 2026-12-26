@@ -365,8 +365,8 @@ def media_box(m, arts):
 
 def optical(m, arts):
     k = Kit(arts)
-    x0, x1, y0, y1 = -211.4, -83.0, F + 11, -209.0
-    bx(k, x0, x1, y0, y1, 65.8, 77.6, "disk")
+    x0, x1, y0, y1 = -211.4, -83.0, F + 5.3, -209.0
+    bx(k, x0, x1, y0, y1, 66.0, 77.6, "disk")
     pic(k, "dvd", ((x0 + x1) / 2, (y0 + y1) / 2, 77.66), (1, 0, 0), (0, 1, 0), 108, 96)
     bx(k, -120, -96, y1, y1 + 3, 67, 72, "sblack")
     return [k.make("bits_dvd", m["inside"])]

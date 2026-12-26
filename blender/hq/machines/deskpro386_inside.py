@@ -92,7 +92,9 @@ def guide(k):
     k.at(-113, 25.1, 72).box(104, 2.4, 60, "guide", floor=True)
     for a in (*lay.ISA_A, lay.SHORT[0] + 0.2):
         for s in (-1.8, 1.8):
-            k.at(X0 + a + s, 28.1, 92).box(1.6, 4, 42, "guide", floor=True)  # ESTIMATE: the board's front edge passes behind
+            k.at(X0 + a + s, 28.1, 92).box(
+                1.6, 4, 42, "guide", floor=True
+            )  # ESTIMATE: the board's front edge passes behind
     for x in (-143.4, -123.2, -102.8, -82.6):
         k.at(x, 27.0, 98).box(16, 2.0, 2.4, "guide", floor=True)
 

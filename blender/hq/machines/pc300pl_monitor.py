@@ -12,6 +12,7 @@ import pipeline as pl
 import ports
 from parts import mark
 
+from machines.ibm_live import tag
 from machines.pc300pl_case import facing, slab, spread, trim
 
 # --- picture tube, millimetres
@@ -112,7 +113,7 @@ def controls(m, arts):
         return facing(ob, (x, y - 10, z), True) if name in ("bdish", "bgap", "pdish", "pgap") else ob
 
     for i in range(8):
-        out.append(turn("dot", -70.9 + 8.33 * i, [(2.0, 0.4), (2.0, -0.12), (1.6, -0.14)], "void", 12))
+        out += tag(f"lamp_adjust_{i}", turn("dot", -70.9 + 8.33 * i, [(2.0, 0.4), (2.0, -0.12), (1.6, -0.14)], "void", 12))
     for x, c, n in ((21.7, "greyknob", "minus"), (36.8, "greyknob", "plus"), (53.2, "enter", None)):
         # a dished hollow, a dark gap, and the button standing just proud of the bezel
         out.append(turn("bdish", x, [(5.5, 0), (5.1, 0.25), (4.3, 1.9)], "knobwall", 24, False, True))
@@ -124,7 +125,7 @@ def controls(m, arts):
     out.append(turn("pgap", x, [(8.75, 2.4), (8.2, 2.45)], "dark", 32, False, True))
     out.append(turn("pbtn", x, [(8.25, 3), (8.25, -0.9), (7.7, -1.6), (4.0, -2.0)], "greyknob", 32))
     out.append(turn("lring", 117.7, [(2.4, 0.2), (2.4, -0.14), (1.7, -0.12)], "dark", 16))
-    out.append(turn("lamp", 117.7, [(1.6, 0.4), (1.5, -0.6), (0.8, -1.0)], "green", 14))
+    out += tag("lamp_monitor", turn("lamp", 117.7, [(1.6, 0.4), (1.5, -0.6), (0.8, -1.0)], "unlit", 12))
     zi = STAND + 13.0
     out += [on_face(m, arts, "icons", 68, -41.8, zi), on_face(m, arts, "bracket", 18, 29.2, STAND + 13.2)]
     out.append(mark(m, arts, "power", 5.0, (117.7, face(117.7) - 0.12, zi)))

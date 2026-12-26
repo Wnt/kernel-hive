@@ -86,7 +86,7 @@ def open_kit(a, arts):
     for o in take(body, lambda n, p: n == "tfront"):
         geo.bpy.data.objects.remove(o)
     face = take(body, lambda n, p: p.y < 200 and p.x > 55 and p.z > 74 and not n.startswith("t"))
-    slit = take(body, lambda n, p: n in ("fdbody", "fdface", "fdslot", "fdeject"))
+    slit = take(body, lambda n, p: n in ("fdbody", "fdface", "fdeject"))
     screws = take(body, lambda n, p: n in ("hexscrew", "hexslot"))
     mains = take(
         body,

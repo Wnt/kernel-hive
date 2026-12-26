@@ -16,6 +16,7 @@ import pipeline as pl
 from machines import c1551, paint, place, plus4_art, plus4_case, plus4_keys, plus4_rear
 
 import commodore as cbm
+import commodore_live as live
 
 AT_PC, AT_MON, AT_DRIVE = (-70, -375, 3.6), (-70, -20, 0), (236, -110, 0)
 PLUG = (-40, 195.5, 5.2)  # in the computer's frame
@@ -25,14 +26,6 @@ def art(a):
     return plus4_art.artwork(a, plus4_keys.key_list(), plus4_keys.top_size, plus4_keys.front_size, plus4_keys.f_sizes())
 
 
-def glow(m, colour, strength):
-    """The power lamp is lit."""
-    q = m.node_tree.nodes["Principled BSDF"]
-    q.inputs["Emission Color"].default_value = pl.srgb(colour)
-    q.inputs["Emission Strength"].default_value = strength
-    return m
-
-
 def materials(a):
     g = {"grain": a}
     m = cbm.materials(a)
@@ -40,7 +33,7 @@ def materials(a):
     return m | {n: pl.material(n, c, 0.55) for n, c in plus4_art.SWATCH.items() if n not in m} | {
         "case": pl.material("case", "#393837", 0.52, normal=0.2, **g),
         "fkey": pl.material("fkey", "#ffffff", 0.95, tex=f"{a}/plus4_keys.png"),
-        "lit4": glow(pl.material("lit4", "#7a1026", 0.5), "#ff1f4e", 0.9),
+        "lamp4": pl.material("lamp4", "#4a1218", 0.4),
         "key": pl.material("key", "#ffffff", 0.45, tex=f"{a}/plus4_keys.png", grain=a, normal=0.06),
     }
 
@@ -73,7 +66,13 @@ def build(a, arts):
         return [*place(out, AT_PC), *place(cbm.far_monitor(m), AT_MON), *place(c1551.far(m), AT_DRIVE)]
 
     x, y, z = AT_PC
+    controls = {
+        "lamp_power": {"of": "computer", "parts": live.named(top, "lamp"), "at": (x - 134.6, y + 27.2, z + plus4_keys.field(27.2) - 0.7), "on": "#ff2348"},
+        **c1551.controls(drive, AT_DRIVE),
+        **live.controls_1702(mon, AT_MON),
+    }
     return {
+        "controls": controls,
         "groups": {"computer": base, "keys": [], "monitor": mon, "drive": drive, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

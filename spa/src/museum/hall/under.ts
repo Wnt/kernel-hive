@@ -5,7 +5,7 @@ import type { Place } from './place';
 import type { Thing } from './tour';
 
 /** Metres from which a visitor can open a thing. */
-const REACH = { machine: 3.4, card: 3.4, manual: 3.4, paper: 3.4, apart: 3.4, away: 3.4, board: 6 };
+export const REACH = { machine: 3.4, card: 3.4, manual: 3.4, paper: 3.4, apart: 3.4, away: 3.4, part: 2.2, board: 6 };
 
 /** `shape`: the machine of a station as it looks, to tell it from the roomy box one aims at. */
 export function thingUnder(

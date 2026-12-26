@@ -24,6 +24,7 @@ import ports
 
 from machines import paint, place
 from machines import ps2m77_art as print_art
+from machines import ps2m77_live as live
 from machines import ps2m77_monitor as mon
 from machines import ps2m77_mouse as mouse
 from machines import ps2m77_rear as rear
@@ -216,13 +217,20 @@ def far_marks():
     hm.free()
     # white print a pixel high would come out as a white patch: the badge's small letters and the 2.88
     ink = {i for i, q in enumerate(me.materials) if q and q.name.endswith("decal")}
-    small = [(-173.6, 134.2, 11), (36.7, 128.7, 4)]
+    small = [(-173.6, 134.2, 11)]
     away = [f for f in bm.faces if f.material_index in ink and f.calc_center_median().y < UNIT[1] - 1.5
             and any(abs(f.calc_center_median().x - x) < r and abs(f.calc_center_median().z - z) < r for x, z, r in small)]  # fmt: skip
-    if len(away) < 2:
+    key = bpy.data.objects["button_fd0"].data  # the 2.88 rides on the eject button
+    print288 = [i for i, q in enumerate(key.materials) if q and q.name.endswith("decal")]
+    if not away or not print288:
         raise ValueError(f"far: small print not found, materials {[q.name for q in me.materials]}")
     bmesh.ops.delete(bm, geom=away, context="FACES")
     bm.to_mesh(me)
+    bm.free()
+    bm = bmesh.new()
+    bm.from_mesh(key)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in print288], context="FACES")
+    bm.to_mesh(key)
     bm.free()
 
 
@@ -238,7 +246,7 @@ def build(a, arts):
     back = rear.cover(m, arts)
     body = unit.base(m) + unit.inserts(m, arts) + unit.framefront(m) + rear.frame(m, arts) + rear.thumbscrews(m)
     parts, glass = mon.monitor(m, arts)
-    keys = keyboard(m, arts)
+    keys = keyboard(m, arts) + live.lock_lamps(m, arts)
     pointer = mouse.mouse(m, arts)
     cords, video = cables(m)
     for group in (moulding, cover, back, body, parts, keys, pointer, cords, video):
@@ -266,6 +274,7 @@ def build(a, arts):
             "panel_lead": {"of": "cables", "parts": video, **up},
             "panel_rear": {"of": "system", "parts": back, "pivot": (0, uy + unit.D, 80), "move": (0, 70, 0), "order": 3},
         },
+        "controls": live.controls({"system": body, "monitor": parts, "keyboard": keys}, UNIT, unit.at),
         "bays": {"system": ((-212, uy + 31, 7), (212, uy + 345, 158))},
     }  # fmt: skip
     if opens:  # the picture rides with the display

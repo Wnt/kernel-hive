@@ -12,6 +12,8 @@ import math
 import geo
 import keyboard as kb
 
+from machines import presario5000_live as live
+
 P = kb.U
 TOP = (6.0, 5.4)
 SLOPE, Z0 = 5.0, 24.5  # slope of the top, its height at the rear edge of the number row
@@ -381,9 +383,11 @@ def slab(name, pts, h, mat, r=0.4):
 
 def lamps(m, arts):
     out = [slab("kled", [(p[0], -p[1]) for p in geo.rrect(69, 26.6, 3.4, 4, 390.5, 15.0)], 0.3, m["field"])]
-    for u, n in zip((366.4, 379.2, 391.8, 404.4, 417), ("mail", "moon", "1", "A", "down"), strict=True):
+    names = {"mail": "mail", "moon": "standby", "1": "num", "A": "caps", "down": "scroll"}
+    for u, n in zip((366.4, 379.2, 391.8, 404.4, 417), names, strict=True):
         x, y = U(u, -10.6)
         out.append(geo.cylinder("kdiode", 1.1, ztop(y) - 1, ztop(y) + 0.4, "z", m["black"], (x, y), 10))
+        live.tag("lamp_" + names[n], out[-1])
         rect, asp = arts["k_" + n]
         a = math.radians(SLOPE)
         x, y = U(u, -17.8)

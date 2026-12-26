@@ -23,6 +23,7 @@ from machines import apple_pro_input as pro
 from machines import g5_art as ga
 from machines import g5_display as gd
 from machines import g5_input as gi
+from machines import g5_live as gl
 from machines import g5_shell as sh
 from machines import g5_tower as gt
 from machines import paint, place
@@ -183,5 +184,6 @@ def build(a, arts):
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (1024, 1024), "caps": (2048, 1024), "mouse": (512, 512)},
         "planar": {"caps": ("keys",)},
         "panels": {"panel_side": {"of": "system", "parts": door, "pivot": (ux + 103, uy, sh.SEAM + gt.UP), "axis": (0, 1, 0), "deg": 14, "move": (150, 0, 40), "order": 1}},
+        "controls": gl.controls(body, parts, keys, caps),
         "bays": {"system": ((ux - 94, uy - 190, 46), (ux + 84, uy + 170, 464))},
     }  # fmt: skip
