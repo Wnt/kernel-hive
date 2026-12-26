@@ -13,7 +13,8 @@ talks to a machine, so a mistake here cannot disturb one. A source says:
               "jobs": it ends with the page JES2 prints after a job, whose name it gets (jobs.py)
               "log": a console's paper, one text that grows; the last `lines` lines of it
     longest   "idle" only: a printout ends after so many seconds, 300 if nothing is said
-    as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files
+    as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files. If it has
+              unfinished(data), an "idle" printout does not end while that says yes
     name      up to eight capitals, the second half of a printout's id
     drop      "log" only: a pattern for lines that are not the machine's own
     carriage  true when the first column of a line moves the paper and is not printed
@@ -141,9 +142,21 @@ class Source:
                 whole, self.data = jobs.cut(self.data, self.skip)
                 for name, paper in whole:
                     self.print(paper, name)
-        elif now - self.grew >= self.idle or now - self.began > self.longest or len(self.data) >= MOST:
+        elif (
+            now - self.began > self.longest or len(self.data) >= MOST or (now - self.grew >= self.idle and self.whole())
+        ):
             data, self.data = self.data, b""
             self.print(data)
+
+    def whole(self) -> bool:
+        """Whether the printer's language says nothing against the end of the page here."""
+        if self.kind == "text":
+            return True
+        try:
+            unfinished = getattr(importlib.import_module(f"as_pages.{self.kind}"), "unfinished", None)
+            return not (unfinished and unfinished(self.data))
+        except Exception:  # noqa: BLE001 - print() says what is wrong with it
+            return True
 
     def log(self) -> str:
         lines = clean(self.data).split("\n")

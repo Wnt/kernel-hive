@@ -171,3 +171,11 @@ def pages(data: bytes) -> list[bytes]:
     printer = Printer()
     printer.feed(data)
     return printer.pages()
+
+
+def unfinished(data: bytes) -> bool:
+    """Whether GEOS is in the middle of a page: a machine nobody looks at is stopped, and goes on later.
+
+    Its driver begins every line of dots with 15 and 8, and sends a last 15 when the page is out.
+    """
+    return data[data.rfind(b"\x0f") + 1 :].startswith(b"\x08") and b"\x0f" in data

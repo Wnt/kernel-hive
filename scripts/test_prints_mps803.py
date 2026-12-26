@@ -78,6 +78,15 @@ class Mps803(unittest.TestCase):
         page = b"\x11\x0f\x08\xff\r" * 108 + b"\n" * 5 + b"\x0f"
         self.assertEqual([len(mps803.pages(page * n)) for n in (1, 2, 3)], [1, 2, 3])
 
+    def test_a_page_of_geos_that_still_comes_is_not_finished(self):
+        page = b"\x11\x0f\x08\xff\r" * 3 + b"\n" * 110 + b"\x0f"
+        self.assertFalse(mps803.unfinished(page))
+        for cut in (3, 4, 9, len(page) - 1):
+            self.assertTrue(mps803.unfinished(page[:cut]), cut)
+        # From BASIC a line of dots is a whole printout, also when nothing switched them off.
+        for whole in (b"", b"HELLO\r", b"\x08\xff\xff\r", b"\x0eWIDE\x0f\r"):
+            self.assertFalse(mps803.unfinished(whole), whole)
+
     def test_what_means_harm_ends(self):
         began = time.monotonic()
         self.assertEqual(len(mps803.pages(b"\x08" + b"\x1a\x00\xff" * 200_000)), mps803.MOST_PAGES)
