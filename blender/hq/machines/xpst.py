@@ -19,6 +19,7 @@ from machines import xpst_art as print_art
 from machines import xpst_base as base
 from machines import xpst_case as case
 from machines import xpst_keys as keys
+from machines import xpst_live as live
 from machines import xpst_monitor as mon
 from machines import xpst_mouse as mouse
 from machines import xpst_rear as rear
@@ -53,6 +54,8 @@ def materials(a):
     # walls inside the foot and under the keyboard: the shade map takes the desk for their only neighbour and blackens them
     m["inner"] = pl.material("inner", "#beb9ac", 0.6)
     m["inner"]["noao"] = 1
+    m["bare"] = pl.material("bare", "#ffffff", 0.5, tex=f"{a}/xpst_plates.png")  # `plate` without the baked shade
+    m["bare"]["noao"] = 1
     m["drive"] = m["beige"]
     for n, c in print_art.SWATCH.items():  # all end up in `plate`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
@@ -156,6 +159,7 @@ def build(a, arts):
     board = keys.keyboard(m, arts)
     mice = mouse.mouse(m, arts)
     cords = cables(m, arts)
+    cbm.swatch(body, {n: arts["swatch"][n] for n in live.BARE}, m["bare"])
     for group in (bezel, cover, body, parts, board, mice, cords):
         cbm.swatch(group, arts["swatch"], m["plate"])
     place([*bezel, *cover, *body], TOWER)
@@ -163,7 +167,10 @@ def build(a, arts):
     place(board, KEYS)
     place(mice, MOUSE)
     tx, ty = TOWER[0], TOWER[1]
+    hinges = {"flap_fd0": tuple(p + q for p, q in zip(case.FLAP_HINGE, TOWER, strict=True))}
+    works = live.controls({"system": [*body, *bezel], "monitor": parts, "keyboard": board}, hinges)
     return {
+        "controls": works,
         "groups": {"system": body, "monitor": parts, "keyboard": board, "mouse": mice, "cables": cords},
         "glass": glass, "ground": paint(m["beige"]), "far": lambda: far_solids(m, arts), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (1024, 1024), "cables": (512, 512)},

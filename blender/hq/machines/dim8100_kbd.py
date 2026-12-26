@@ -9,8 +9,10 @@ try:
     import geo
     import ports
     from parts import mark
+
+    from machines import dim8100_live as live
 except ImportError:
-    geo = ports = mark = None
+    geo = ports = mark = live = None
 
 U = kb.U
 TOP = (6.0, 4.6)
@@ -187,7 +189,7 @@ def keyboard(m, arts):
     for x, n in zip(LAMPS, ("knum", "kcaps", "kscroll"), strict=True):
         out.append(mark(m, arts, n, 5.0, on(x, KY + 5), (1, 0, 0), up))
         out.append(mark(m, arts, "ledwell", 12.0, on(x, KY - 5.6), (1, 0, 0), up))
-        out.append(dome("kled", x, KY - 8.2, 2.1, 1.0, m["lampgrey"], 12))
+        out += live.tag("lamp_" + n[1:], dome("kled", x, KY - 8.2, 2.1, 1.0, m["lampgrey"], 12))
     for x, dy, r, n in HOT:
         ring = geo.cylinder("kring", r + 0.7, -0.05, 0.12, "z", m["black"], (0, 0), 20)
         out.append(geo.move(ring, (x, KY + dy, top(KY + dy)), (TILT, 0, 0)))

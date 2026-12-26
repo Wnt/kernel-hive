@@ -16,6 +16,7 @@ INK = (72, 86, 108)
 PITCH = 3.15  # mm of one dark and one light stripe, counted in two photos
 
 SWATCH = {
+    "hollow": "#101113", "beigelo": "#8f8a78", "beigetray": "#c3bfae", "lens": "#dfe3e2",
     "blue": "#4f5b69", "frame": "#2b323b", "btn": "#5b6268", "sock": "#484c51", "rim": "#aab2ba", "boss": "#8f979e", "latch": "#8b8e8f",
     "ring": "#d6d0ba", "dark": "#1b1d21", "black": "#101113", "red": "#b3202c", "white": "#dfe0dc", "beige": "#c9c6b4",
     "cable": "#c3c5bd", "graph": "#33363b", "gold": "#b59a55",

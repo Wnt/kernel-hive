@@ -66,9 +66,7 @@ opened both stations to everyone on 2026-12-26. An admin can close them at `/adm
 
 ## The printer in the 3D hall
 
-`/cray/prints` lists the newest printouts and `/cray/prints/<id>` gives one as text
-(`scripts/serve/cray_prints.py`; whoever may use the consoles may read it, as there is
-one machine for all). While a visitor is in the room the hall asks every three seconds
-(`spa/src/museum/useCrayPrints.ts`), draws the pages (`hall/printout.ts`) and lets them
-run out of the Gould 5000's slot at its 1,200 lines a minute (`hall/gould.ts`), onto the
-node `paper` of its model. A press on the paper takes the printout in hand.
+`/prints/crayconsole` lists the newest printouts and gives them as text (whoever may use the consoles
+may read them, as there is one machine for all). The hall draws the pages and lets them run out of the
+Gould 5000's slot at its 1,200 lines a minute. How, and how another machine gets a printer:
+[`MACHINE-PRINTERS.md`](MACHINE-PRINTERS.md).

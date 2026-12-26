@@ -1,0 +1,35 @@
+# /etc/systemd/system/kh-prints.service
+[Unit]
+Description=kernel-hive: what the museum's machines print, as paper for the 3D hall
+Documentation=file:///data/kernel-hive/docs/lab/MACHINE-PRINTERS.md
+RequiresMountsFor=/data/kernel-hive /data/vms/streamhost
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# A user of its own, whose one right is to read: the stations' directories are root's.
+# It must exist before the first start (docs/lab/MACHINE-PRINTERS.md).
+User=kh-prints
+Group=kh-prints
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/prints/keeper.py
+Restart=always
+RestartSec=2
+RuntimeDirectory=kh-prints
+UMask=0022
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/etc/kh -/etc/shadow -/root
+SystemCallFilter=@system-service
+MemoryMax=512M
+CPUQuota=50%
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

@@ -14,6 +14,7 @@ import math
 
 import c64
 import commodore as cbm
+import commodore_live as live
 import geo
 import pipeline as pl
 from machines import c2n, paint, place, vic20_art, vic20_case, vic20_ports
@@ -128,9 +129,15 @@ def build(a, arts):
     def far():
         return [*place(vic20_case.far(m), AT_BOX), *place(c2n.far(m), AT_REC), *place(cbm.far_monitor(m), AT_MON)]
 
-    x, y, _ = AT_BOX
+    x, y, z = AT_BOX
+    controls = {
+        "lamp_power": {"of": "system", "parts": live.named(lid, "led"), "at": (x + 154.4, y + vic20_case.BADGE, z + vic20_case.ztop(vic20_case.BADGE) + 2), "on": "#ff2b1c"},
+        **c2n.controls(rec, AT_REC),
+        **live.controls_1702(mon, AT_MON),
+    }
     hinge = {"pivot": (x, y + c64.REAR, c64.PART), "axis": (1, 0, 0), "deg": -75, "order": 1}
     return {
+        "controls": controls,
         "groups": {"system": base, "keys": [], "recorder": rec, "monitor": mon, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

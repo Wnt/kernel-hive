@@ -62,6 +62,7 @@ def owner(ob):
             "mdring",
             "mdface",
             "diag",
+            "netled",
             "usb",
             "tongue",
             "rj",

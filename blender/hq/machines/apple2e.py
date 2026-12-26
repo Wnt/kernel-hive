@@ -19,12 +19,14 @@ import geo
 import mac_rear
 import panels
 import pipeline as pl
+from commodore_live import named
 from machines import apple2_monitor2 as mon
 from machines import apple2e_art, disk2, paint, place
 from machines import apple2e_case as case
 from machines import apple2e_keys as kbd
 from machines import apple2e_mouse as a2mouse
 from machines import apple2e_rear as rear
+from machines.apple_live import lamp
 
 try:
     from mathutils import Matrix, Vector
@@ -111,13 +113,16 @@ def build(a, arts):
     lid += badges(m, arts)
     keys = kbd.keyboard(m, arts)
     system = [*case.base(m, arts), *rear.panel(m, arts), *rear.ports(m, arts), *rear.supply(m, arts), *fill]
-    drives, leave = [], []
+    drives, leave, live = [], [], {}
     for s, n in ((-1, 1), (1, 2)):
         d = disk2.drive(m, arts, n)
+        live[n - 1] = d["front"]
         d = [*d["cover"], *d["front"], *d["base"]]
         t = stand(d, (s * DRIVE[0], DRIVE[1], DRIVE[2]))
         drives += d
         leave.append(t(disk2.CORD))
+        x, y, z = t((0, *disk2.HINGE))
+        live[f"at{n - 1}"] = (x, y + case.Y0, z)
     screen, glass = mon.monitor(m, arts)
     t = stand([*screen, glass], MONITOR)
     edge = next(o for o in screen if o.name.startswith("tube_edge"))
@@ -153,8 +158,18 @@ def build(a, arts):
         out.append(geo.hull("f", [(x + MOUSE[0], y + MOUSE[1], 1) for x, y in geo.rrect(62, 97, 4, 1)], [(x + MOUSE[0], y + MOUSE[1], 35) for x, y in geo.rrect(54, 80, 3, 1)], mat))
         return case.desk(out)
 
+    controls = {
+        "lamp_power": lamp("system", named(keys, "lampwindow"), "#9cf06a"),
+        "lamp_monitor": lamp("monitor", named(screen, "lamp"), "#b8f21e"),
+    }
+    for i in (0, 1):
+        controls[f"lamp_fd{i}"] = lamp("drives", named(live[i], "led"), "#ff2a1c")
+        controls[f"door_fd{i}"] = {"of": "drives", "parts": named(live[i], "door", "doorarm"), "at": live[f"at{i}"], "name": f"Door of drive {i + 1}",
+                                   "open": {"axis": (-1, 0, 0), "deg": 90, "time": 0.4}}  # fmt: skip
+
     up = lambda z: {"pivot": (0, 0, 0), "move": (0, 0, z)}  # noqa: E731
     kit = {
+        "controls": controls,
         "groups": {"system": system, "drives": [], "monitor": [], "cables": [], "mouse": []},
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "drives": (2048, 1024), "monitor": (2048, 1024), "mouse": (512, 512)},

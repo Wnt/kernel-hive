@@ -17,7 +17,8 @@ GREY = (122, 126, 132)
 SWATCH = {"dark": "#1a1b1d", "void": "#060607", "black": "#141416", "gold": "#b3924a", "silver": "#c9ccd1", "blue": "#4c66a8",
           "psu": "#bcb8bb", "bracket": "#8d867b", "copper": "#b79a86", "red": "#c8372c", "cream": "#cfc8b2", "purple": "#4f42a6",
           "teal": "#2d8f80", "vgablue": "#2b3f8c", "led": "#9fc22a", "ledoff": "#6e7068", "wheel": "#75777a", "brass": "#a58a4c",
-          "white": "#e4e2da", "rubber": "#5c6056", "ferrite": "#dcd7c8", "steelp": "#a9a9a6", "button": "#dcd7ca", "groove": "#77736a", "knobc": "#d8d2bf"}  # fmt: skip
+          "white": "#e4e2da", "rubber": "#5c6056", "ferrite": "#dcd7c8", "steelp": "#a9a9a6", "button": "#dcd7ca", "groove": "#77736a", "knobc": "#d8d2bf",
+          "baroff": "#47474a", "diagoff": "#4e494b", "tray": "#3a3b3f", "well": "#08080a", "doorback": "#8f8c84"}  # fmt: skip
 
 # x 0..1000 along the mark, y in the same unit from the top of the letters down
 D_OUT = [(0, 0), (160, 0), (205, 12), (238, 40), (262, 88), (267, 163), (246, 202), (214, 236), (170, 252), (0, 252)]

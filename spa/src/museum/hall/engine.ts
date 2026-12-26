@@ -326,9 +326,7 @@ export class Hall {
     this.redraw();
   }
 
-  private machine(part: number, station: string): HallMachine | null {
-    return this.places[part]?.machines.find(({ id }) => id === station) ?? null;
-  }
+  private machine(part: number, station: string) { return this.places[part]?.machines.find(({ id }) => id === station) ?? null; }
 
   /** Shows a station's running picture on its machine; null takes it away. */
   show(part: number, station: string, picture: Texture | null) { this.glass.show(this.machine(part, station), picture); }
@@ -393,10 +391,11 @@ export class Hall {
     return (this.manuals.open ? this.manuals.held : this.printers.rig?.held)?.hit(this.ray) ?? null;
   }
 
-  /** Takes up the paper guide of a machine; false when there is none to be had. */
-  takeManual(part: number, station: string) {
+  /** Takes up the paper guide of a machine, or what its own printer `printed`; false when there is none to be had. */
+  takeManual(part: number, station: string, printed = false) {
     this.halt();
-    return this.manuals.take(this.machine(part, station), this.tour.parts[part].color ?? CRIMSON);
+    const machine = this.machine(part, station);
+    return printed ? Promise.resolve(this.manuals.paperwork.take(machine)) : this.manuals.take(machine, this.tour.parts[part].color ?? CRIMSON);
   }
 
   putManual() {

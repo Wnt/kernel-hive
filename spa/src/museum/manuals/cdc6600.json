@@ -1,0 +1,26 @@
+{
+  "title": "CDC 6600",
+  "subtitle": "Chippewa Operating System",
+  "pages": [
+    {
+      "heading": "Give it a job",
+      "blocks": [
+        { "p": "The left screen is the log of the day, the right one the seven places for jobs. Place 7 is free. The first line asks for a job from tape there, the second says on which tape unit it is:" },
+        { "type": ["7.LOAD.", "7.ASSIGN51."] },
+        { "p": "The machine computes how particles fly apart in a bubble chamber. CERN bought its 6600 for such photographs in 1965. A positive charge bends one way, a negative one the other." },
+        { "p": "Any key ends the job and prints the last photograph." },
+        { "note": "Each line ends with a period and Enter. FORMAT ERROR means a slip of the finger: type the line again." }
+      ]
+    },
+    {
+      "heading": "Two screens, two eyes",
+      "blocks": [
+        { "p": "Control Data's engineers had a program like this for idle hours:" },
+        { "type": ["7.LOAD.", "7.ASSIGN52."] },
+        { "p": "Now press any key and look into the machine's memory, a part of it on each screen:" },
+        { "type": ["CD."] },
+        { "keys": [["AB.", "Back to the log and the jobs"], ["AH.", "The jobs that wait, on the right"], ["Esc", "Takes away the line you are typing"]] }
+      ]
+    }
+  ]
+}

@@ -21,6 +21,13 @@ import geo
 import keyboard as kb
 import pipeline as pl
 
+try:
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+except ImportError:
+    Vector = BVHTree = None
+
+EJECT = 89  # place of the Media Eject key in `keys`
 TOPCUT = (5.8, 5.2)
 FONT = "Nimbus Sans Narrow:italic"
 W, D, NECK = 452.0, 122.0, 22.0
@@ -282,7 +289,18 @@ def _tray(inset, z):
     return geo.xy(geo.rrect(W - 2 * inset, D - 2 * inset, max(14 - inset, 2), 5), z)
 
 
-def keyboard(m, arts):
+def _lens(ob, name, x, y, mat):
+    """Small round lamp under the smoky plastic of a cap: a dark spot on its top when it is off."""
+    tree = BVHTree.FromPolygons([v.co for v in ob.data.vertices], [p.vertices for p in ob.data.polygons])
+    at, n, *_ = tree.ray_cast(Vector((x, y, 60)), Vector((0, 0, -1)))
+    side = Vector((1, 0, 0)).cross(n).cross(n).normalized()
+    along = n.cross(side)
+    rim = [at + n * 0.05 + (side * math.cos(t) + along * math.sin(t)) * 1.2 for t in (2 * math.pi * i / 12 for i in range(12))]
+    return geo.loft(name, [[p - n * 0.3 for p in rim], rim], mat, False, True)
+
+
+def keyboard(m, arts, live=False):
+    """`live` makes the two lock lamps and lets the Media Eject key go down: docs/lab/HQ-LIVE-PARTS.md."""
     ks = keys()
     kb.assign(ks, arts["prokey"])
     for k in ks:
@@ -296,7 +314,8 @@ def keyboard(m, arts):
         pts = geo.rrect(bw * u + 2.4, bh * u + 2.4, 3.4, 3, KX + (bx + bw / 2) * u, KY - (by + bh / 2) * u)
         geo.cut(shell, [geo.prism("s", pts, "z", 9.4, 40, None)])
     parts = [glaze(shell, 0.16, 0.66, 160)]
-    parts.append(geo.prism("k_plate", geo.rrect(W - 12, D - 9, 9, 4), "z", 3.4, 9.0, m["k_white"], 0.6, 1))
+    plate = geo.prism("k_plate", geo.rrect(W - 12, D - 9, 9, 4), "z", 3.4, 9.0, m["k_white"], 0.6, 1)
+    parts.append(plate)
     # neck: white tongue in clear plastic, the foot bar along its back edge
     ny, by = D / 2, D / 2 + NECK - 2.6
     parts.append(geo.prism("k_tongue", geo.rrect(342, 26, 2, 2, 0, ny + 1), "z", 6.0, 12.6, m["k_white"], 0.6, 1))
@@ -321,8 +340,19 @@ def keyboard(m, arts):
     parts.append(_mark(m, arts, "pro_grey", 9.5, (0, ny + 7.6, 14.75), (1, 0, 0), (0, 1, 0)))
     # caps, and the flat fillers of the function row and beside caps lock
     sculpt = {0: (1.6, 4), 1: (1.2, 4), 2: (0.4, 2), 3: (0.0, 0), 4: (0.2, -3)}
+    eject = ks[EJECT] if live else None
+    if live:
+        ks = [k for k in ks if k is not eject]
     caps = kb.caps("caps_pro", ks, {"a": m["prokey"]}, arts["prokey"]["white"], TOPCUT, 10.8, 0.9, sculpt=sculpt, fine=True, seg=1, plain=True)
     parts.append(geo.move(caps, (0, 0, 10.0)))
+    if live:
+        one = kb.caps("caps_eject", [eject], {"a": m["prokey"]}, arts["prokey"]["white"], TOPCUT, 10.8, 0.9, sculpt=sculpt, fine=True, seg=1, plain=True)
+        parts.append(geo.move(one, (0, 0, 10.0)))
+        cx, cy = eject.x + eject.w / 2, -(eject.y + eject.h / 2)
+        for ob in (shell, plate):  # room for the key to go down
+            geo.cut(ob, [geo.prism("c", geo.rrect(u + 0.8, u + 0.8, 2.6, 3, cx, cy), "z", 6.4, 40, None)])
+        nx = KX + (18 + 2 * GAP) * u
+        parts += [_lens(caps, "k_lampcaps", KX + 1.17 * u, KY - 3.24 * u, m["k_dark"]), _lens(caps, "k_lampnum", nx + 0.68 * u, KY - 1.28 * u, m["k_dark"])]
     for i in range(3):
         cx = KX + (1 + 4 * i + BLANK * (i + 0.5)) * u
         parts.append(geo.box("k_blank", (BLANK * u - 0.9, u - 1.2, 7), (cx, KY - u / 2, 9.2), m["k_dark"], 0.8, 1))

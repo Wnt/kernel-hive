@@ -402,6 +402,8 @@ def artwork(a, keys, top_size, front_size, fkeys):
     put("m1702", c64.tag1702())
     for s in ("VIDEO", "AUDIO", "POWER"):
         put("d" + s, c64.ink_only(s, 3.6, (44, 40, 38)))
+    for s in ("TINT", "COLOR", "BRIGHT", "CONTRAST", "H.POSITION", "V.HOLD", "VOLUME"):  # behind the door of the 1702
+        put("k" + s, c64.ink_only(s, 2.6, (134, 126, 114)))
     for s in ("I-on", "O-off"):
         put(s, on_black(c64.ink_only(s, 4.4, (226, 226, 222))))
     for s, w in PORTS.items():

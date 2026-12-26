@@ -172,7 +172,9 @@ def base(m, arts):
     out.append(plate(m, arts, "unit", 131.9, 40, (-138.5, 223.4, LOW - 0.15), (1, 0, 0), (0, -1, 0)))
     for x, a, b in ((-1, 19.5, SW[0]), (-1, SW[1], 329), (1, 19.5, 329)):
         out.append(geo.box("seam", (1.3, b - a, 0.66), (x * (W / 2 - 1.55), (a + b) / 2, SEAM - 0.33), m["joint"], 0))
-    out.append(geo.box("fill_core", (419.6, 286, 54), (-4.2, 173, 45), m["void"], 0))
+    core = geo.box("fill_core", (419.6, 286, 54), (-4.2, 173, 45), m["void"], 0)
+    geo.cut(core, [geo.box("s", (99, 100, 11.6), (X(374.2), 50, Z(25) - 6.4), None, 0)], m["void"])  # a disk goes in here
+    out += [core, geo.box("fill_rail", (92, 60, 1.2), (X(374.2), 66, Z(25) - 5.8), m["fan"], 0)]
     mould = geo.loft("mould", [[geo.Vector((-21 + r * math.cos(t * math.tau / 24), 155 + r * math.sin(t * math.tau / 24), LOW - d)) for t in range(24)] for r, d in ((9.6, -0.1), (9.4, 0.3), (9.0, 0.3), (8.8, -0.1))], c, False, False)
     # low ribs on the floor inside, seen when the cover is off
     for x, y, w, d in ((-30, 62, 330, 1.6), (-10, 196, 400, 1.6), (60, 262, 240, 1.6), (-121, 126, 1.6, 138), (87, 126, 1.6, 138), (19, 229, 1.6, 66), (120, 229, 1.6, 66)):
@@ -297,8 +299,37 @@ def drive(m, body):
     geo.cut(body, [geo.loft("s", flare, None)], c)
     geo.cut(body, [geo.box("s", (18.0, 9, 7.0), (X(413.8), 1, Z(42.8)), None, 0)], m["line"])
     parts.append(geo.box("eject", (17.2, 12, 6.0), (X(414), 3.0, Z(42.2)), c, 1.0, 2))
-    parts.append(geo.box("fill_drive", (110, 1.2, 60), (X(374), LIP - 0.4, LOW + 6), m["void"], 0))
-    return parts
+    geo.cut(block, [geo.box("s", (60, 4, 11.0), (cx, 18.7, Z(25) - 5.8), None, 0)], c)  # room for the shutter behind the window
+    back = geo.box("fill_drive", (110, 14, 60), (X(374), LIP + 6.0, LOW + 6), m["void"], 0)
+    geo.cut(back, [geo.box("s", (99, 30, 11.6), (X(374.2), LIP + 6, Z(25) - 6.4), None, 0)], m["void"])
+    return [*parts, back, *shutter(m)]
+
+
+SHUT = (17.4, 25.0 - 4.4)  # depth of the shutter's pin behind the front, and below the top
+
+
+def shutter(m):
+    """Black dust shutter in the disk opening, hung from its upper edge; thicker, with a rib, behind the window."""
+    x, z = X(374.2), Z(SHUT[1])
+    p = [geo.box("shutter", (96.0, 0.9, 7.6), (x, SHUT[0], z - 7.6), m["black"], 0), geo.box("shutter", (24.0, 0.9, 8.6), (X(371.8), SHUT[0] - 0.8, z - 9.0), m["black"], 0.3, 1),
+         geo.box("shutter", (24.0, 0.8, 1.0), (X(371.8), SHUT[0] - 1.4, z - 5.4), m["dark"], 0.2, 1)]
+    return [geo.join(p, "shutter")]
+
+
+def controls(at, front):
+    """Lamps, shutter and button of the disk opening in the placed front moulding."""
+    x, y, z = at
+
+    def has(n):
+        return [o for o in front if o.name.split(".")[0] == n]
+
+    lamp = {"on": "#ff3222"}
+    return {
+        "lamp_power": {"of": "system", "parts": has("lampp"), "at": (x + X(17), y + 0.6, z + Z(53.1)), **lamp},
+        "lamp_fd0": {"of": "system", "parts": has("lampd"), "at": (x + X(432), y + 0.6, z + Z(53.1)), **lamp},
+        "flap_fd0": {"of": "system", "parts": has("shutter"), "at": (x + X(374.2), y + SHUT[0], z + Z(SHUT[1])), "name": "Dust shutter of the disk drive", "open": {"axis": (1, 0, 0), "deg": 84, "time": 0.25}},
+        "button_eject": {"of": "system", "parts": has("eject"), "at": (x + X(414), y - 3, z + Z(39.2)), "name": "Eject button", "press": (0, 3.5, 0)},
+    }  # fmt: skip
 
 
 def badges(m, arts, body):
@@ -324,7 +355,7 @@ def seams(m):
 
 def lamps(m):
     h = GROOVE[1] - GROOVE[0]
-    return [geo.box("lamp", (w, 1.2, h), (X(u), 1.2, Z(GROOVE[1])), m["lamp"], 0) for u, w in ((17, 5.5), (432, 6))]
+    return [geo.box(n, (w, 1.2, h), (X(u), 1.2, Z(GROOVE[1])), m["lamp"], 0) for n, u, w in (("lampp", 17, 5.5), ("lampd", 432, 6))]
 
 
 # --- the plain version ------------------------------------------------------

@@ -8,6 +8,7 @@ import math
 import commodore as cbm
 import geo
 from commodore import DD, DH, DP, rounded
+from commodore_live import named
 from parts import mark, wide
 
 from machines.plus4_case import flat
@@ -192,6 +193,17 @@ def lead(m, at, dr, rest):
     b = Vector(dr) + Vector(OUTLET)
     pts = [a + Vector((0, 1, 0)), a + Vector((0, 14, -1)), *rest, b + Vector((0, 42, -14)), b + Vector((0, 26, -2)), b + Vector((0, 10, 0))]
     return [geo.tube("lead1551", pts, 3.5, m["cable"], 8, 6)]
+
+
+def controls(parts, at):
+    """The two lamps and the lever of a placed drive whose group is called "drive"."""
+    x, y, z = at
+    return {
+        "lamp_drive_power": {"of": "drive", "parts": named(parts, "led"), "at": (x - 90, y + F, z + 29.5), "on": "#3dff6e"},
+        "lamp_fd0": {"of": "drive", "parts": named(parts, "busy"), "at": (x - 45.7, y + F, z + 19.8), "on": "#ff2f1c"},
+        "lever_fd0": {"of": "drive", "parts": named(parts, "hub", "lever"), "at": (x - 38.3, y + F - 3, z + 49.1), "name": "Disk drive lever",
+                      "open": {"axis": (0, -1, 0), "deg": 90, "time": 0.25}},
+    }  # fmt: skip
 
 
 def far(m):
