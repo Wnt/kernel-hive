@@ -1,0 +1,39 @@
+From ffc8cabe7196ce18ead56c63755b02478c1e9d87 Mon Sep 17 00:00:00 2001
+From: kernel-hive <noreply@example.org>
+Date: Sat, 26 Dec 2026 23:22:33 +0200
+Subject: [PATCH] kh_ctl: hold the machine's lock while a restore, save or
+ reset runs
+
+A PROM asks for a hard reset early in a cold boot, and the machine-events
+thread carries it out under the machine's slot lock. The control socket's
+verbs and the startup restore did not take that lock, so the reset could
+restart the devices half way through a restore: "RAD1 loaded while its
+timers run", and a black screen, in one Octane start of 14.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/kh_ctl.rs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/kh_ctl.rs b/src/kh_ctl.rs
+index b1d2da7e..6403fe9e 100644
+--- a/src/kh_ctl.rs
++++ b/src/kh_ctl.rs
+@@ -291,6 +291,14 @@ pub fn caps_fragment() -> &'static str {
+ /// mutex): an `OK` means the state change has completed, which is what
+ /// `reset-tile.sh` and `mame_sock.rs` both assume.
+ pub fn dispatch(m: &mut dyn Workstation, verb: &str, rest: &str) -> Reply {
++    // The `machine-events` thread carries out the guest's own hard resets
++    // under the machine's slot lock, and a PROM asks for one early in a cold
++    // boot. Without the lock here that reset restarted the devices half way
++    // through a restore ("RAD1 loaded while its timers run", a black screen).
++    // With it the reset runs before the restore, or is dropped after it as
++    // no longer current (`MachineEventQueue::is_current`).
++    let slot = m.machine_slot();
++    let _guard = matches!(verb, "SAVEST" | "LOADST" | "RESET").then(|| slot.lock());
+     match verb {
+         "SAVEST" => do_savest(m, rest.trim()),
+         "LOADST" => do_loadst(m, rest.trim()),
+-- 
+2.56.1
+

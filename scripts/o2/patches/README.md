@@ -13,3 +13,4 @@ Build for the server: `scripts/build-guests/emulators/build-iris-o2.sh SRC OUT`.
 5. A quiet screen costs little: the display thread took 5 % of an M5 core at idle, now 0.5 %. `IRIS_TIMER_SPIN_US=0` stops the timer thread's spinning.
 
 Not a patch, but needed on a slow host: `IRIS_JIT_CACHE=1 IRIS_JIT_CACHE_DIR=...` keeps recompiled code between runs.
+6. The restore, save and reset verbs hold the machine lock, from the Octane branch: a hard reset by the PROM could run in the middle of a restore.
