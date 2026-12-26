@@ -12,3 +12,6 @@
 *.woff2 binary
 
 scripts/phone/kit/freedos/* -text
+
+# main.cpp of DingusPPC has CRLF line endings, and so must its patch
+streamhost/dingusppc-patches/* -text

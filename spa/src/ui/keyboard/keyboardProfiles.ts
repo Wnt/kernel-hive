@@ -353,6 +353,7 @@ export const OS_FAMILY: Record<string, Family> = {
   lisa: 'classicmac', // Lisa Office System 3.1 — the Apple key chords the Macintosh inherited
   macos753: 'classicmac', // System 7.5.3 — Command chords are the only keyboard verbs it has
   macos9: 'classicmac', // Mac OS 9.2.2 — same Finder, same Command chords, five years on
+  g3aio: 'classicmac', // Mac OS 8.1 on the school G3: the same Finder and Command chords
   // Mac OS X 10.3 Panther on the same Power Mac G4 as macos9. The kernel changed
   // completely; the keyboard verbs did not — ⌘N/⌘O/⌘W/⌘Q/⌘A are still the Finder's,
   // which is exactly the continuity Apple was selling, so classicmac is right here
