@@ -21,6 +21,8 @@ done
 
 cd /work
 export DISPLAY="$DISP" PDP1_ASSETS=/opt/pdp1
+# The registers for the lamps of the 3D hall's model: SH_REGISTER_LAMPS in station.env names them.
+export PDP1_LAMPS=/work/lamps.bin
 /opt/pdp1/bin/pdp1view >/work/pdp1view.log 2>&1 &
 # bash takes a signal only between commands or in wait: without this a reset waits 10 s for the KILL.
 trap 'exit 0' TERM INT
