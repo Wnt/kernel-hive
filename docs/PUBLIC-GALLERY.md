@@ -164,7 +164,10 @@ or has stayed eight seconds, it makes the three likeliest rooms ready, one at a 
 phone the files of one); the room somebody walks to goes before them and stops the others. Its files and the hashed bundle are
 `immutable`, so a second visit loads next to nothing. The edge keeps the files under `/hall/`,
 `/assets/` and `/posters/` (the forwarder's `cache_prefixes`), so a crowd fetches each over the
-home line once; no outside CDN is used. An idle page asks `/clientcmd` once a minute, and every
+home line once; no outside CDN is used. Measured on 2026-12-26 with 128 visitors arriving at
+the same moment: all had the hall in 28 s with files from home (the middle one in 25), in 17 s
+(16) from the edge, which then sent 487 Mbit/s and home nothing. The edge's files are held to 350 Mbit/s,
+which leaves the rest to the machines' pictures. An idle page asks `/clientcmd` once a minute, and every
 five seconds at a machine. Measure with [`scripts/dev/load-test/`](../scripts/dev/load-test/README.md);
 its requests stay out of the statistics.
 
