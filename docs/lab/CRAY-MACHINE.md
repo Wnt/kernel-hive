@@ -42,6 +42,9 @@ One emulated machine, two terminals in the hall, one printer. The stations
 ## Traps
 
 - All eight console ports must have a listener, or the simulator blocks on the one without.
+- The simulator takes the next free port when a console's is taken. A machine started anew at once
+  finds the ports of the old connections still held, so the patch lets it take them again. Without
+  that the consoles move to other numbers and the keeper talks to nobody (seen 2026-12-26).
 - The simulator does not end for a TERM. Its disks are a copy, so the keeper kills it.
 - The disks lack Cray's `CHARGES`, which every job calls at its end; without the empty one the
   jobs fetch, each printout ends in `JOB STEP ABORTED`.
@@ -58,3 +61,12 @@ acknowledgment "This product includes H-Storm technology developed by Andras Tan
 Circuits", which stands on both stations' cards. COS 1.17 is Cray's own. The images are public in
 the simulator's repository, but no leave from Cray or HPE was found. The museum's owner was told so and
 opened both stations to everyone on 2026-12-26. An admin can close them at `/admin/machines`.
+
+## The printer in the 3D hall
+
+`/cray/prints` lists the newest printouts and `/cray/prints/<id>` gives one as text
+(`scripts/serve/cray_prints.py`; whoever may use the consoles may read it, as there is
+one machine for all). While a visitor is in the room the hall asks every three seconds
+(`spa/src/museum/useCrayPrints.ts`), draws the pages (`hall/printout.ts`) and lets them
+run out of the Gould 5000's slot at its 1,200 lines a minute (`hall/gould.ts`), onto the
+node `paper` of its model. A press on the paper takes the printout in hand.

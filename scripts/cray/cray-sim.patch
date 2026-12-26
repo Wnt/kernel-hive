@@ -1,17 +1,10 @@
 Changes to cray-sim 139acc02 for the museum's machine (docs/lab/CRAY-MACHINE.md).
 
- M simulator/sim_lib/cray_mainframe.cpp
-?? b3.log
-?? boot_tape.tap
-?? build.log
-?? build2.log
-?? img.log
-?? target/cos_117/build_exp_disk_kh
-origin	https://github.com/andrastantos/cray-sim (fetch)
-139acc02f799c41ad103735c240fa9b1e93d05a1
+diff --git a/simulator/cray_sim/cray_sim.cpp b/simulator/cray_sim/cray_sim.cpp
+index 9af1935..97f2c1f 100644
 --- a/simulator/cray_sim/cray_sim.cpp
 +++ b/simulator/cray_sim/cray_sim.cpp
-@@ -740,6 +740,10 @@
+@@ -740,6 +740,10 @@ int main(int argc, const char* argv[])
  				//bool OverrideMode = false;
  				if (!DaemonMode) CoutWindow->Timeout(0);
  				size_t TimerTestCnt = 0;
@@ -22,7 +15,7 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  				while (!Terminate) {
  					for (auto &IopCluster : Mainframe.GetIopClusters()) { IopCluster.Tick(); }
  					if (!MultiThreaded) {
-@@ -748,6 +752,12 @@
+@@ -748,6 +752,12 @@ int main(int argc, const char* argv[])
  					}
  					Mainframe.ChannelTick();
  
@@ -35,66 +28,24 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  //					if (WebServerThread.IsValid()) WebServer.poll();
  
  					if (KeyCheck == 0 && !DaemonMode) {
---- a/simulator/sim_lib/utils.h
-+++ b/simulator/sim_lib/utils.h
-@@ -17,6 +17,8 @@
- #include <boost/property_tree/info_parser.hpp>
- //#include <boost/format.hpp>
- #include "cray_types.h"
-+#include <chrono>
-+#include <atomic>
- #include "exceptions.h"
- #include "config.h"
- 
-@@ -41,6 +43,12 @@
- static const bool MultiThreadedSupport = false;
- #endif // SINGLE_THREADED
- 
-+// When the outside world last did something: a key, a sector, a printed line.
-+// The main loop rests between the interrupts of the clock when that was a while ago.
-+inline std::atomic<int64_t> gLastActivity{0};
-+inline int64_t KhNow() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
-+inline void KhActivity() { gLastActivity.store(KhNow(), std::memory_order_relaxed); }
-+
- #ifndef NO_ASSERTS
- #define CRAY_ASSERT(aCond) do { if (!(aCond)) { std::stringstream ErrorStr; ErrorStr << "CRAY_ASSERT at " << __FILE__ << ":" << DecPrinter(__LINE__,0) << "(" << #aCond << " failed)"; std::cout << ErrorStr.str() << std::endl; throw Assert_x(ErrorStr.str()); }} while (false);
- #else
---- a/simulator/sim_lib/cray_mainframe.h
-+++ b/simulator/sim_lib/cray_mainframe.h
-@@ -1,6 +1,7 @@
- #ifndef __CRAY_MAINFRAME_H__
- #define __CRAY_MAINFRAME_H__
- 
-+#include <chrono>
- #include <stdio.h>
- #include <stdlib.h>
- #include <math.h>
-@@ -93,6 +94,13 @@
- };
- 
- class Cpu_c;
-+// Wall time in ns. boost::timer::cpu_timer::elapsed() also asks for the process times, three system calls
-+// for each read of the real-time clock; COS reads it so often that this was 40 % of the simulation.
-+inline boost::timer::nanosecond_type HostWallTime() {
-+	static const auto Start = std::chrono::steady_clock::now();
-+	return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - Start).count();
-+}
-+
- class Mainframe_c;
- 
- 
-@@ -338,7 +346,7 @@
- 	virtual CInt_t GetRealTimeClock() const;
- 	void SetRealTimeClock(CInt_t aValue) {
- 		if (mUseHostRealTimeClock) {
--			mRealTimeStart = mRealTimeTimer.elapsed().wall;
-+			mRealTimeStart = HostWallTime();
- 			mLastRealTimeReading = 0;
+diff --git a/simulator/sim_lib/console.cpp b/simulator/sim_lib/console.cpp
+index edc2fe3..e7c7d79 100644
+--- a/simulator/sim_lib/console.cpp
++++ b/simulator/sim_lib/console.cpp
+@@ -50,7 +50,7 @@ Console_c::Console_c(const Configuration_c &aConfig, CLogger_c &aLogger, uint16_
+ 	}
+ 	do {
+ 		try {
+-			mServerSocket = std::make_shared<boost::asio::ip::tcp::acceptor>(mIoService, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), mPort), false);
++			mServerSocket = std::make_shared<boost::asio::ip::tcp::acceptor>(mIoService, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), mPort), true); // kernel-hive: a machine started anew finds its ports again
+ 			break;
  		}
- 		mRealTimeClock = aValue;
+ 		catch (boost::system::system_error &Ex) {
+diff --git a/simulator/sim_lib/cray_iop.h b/simulator/sim_lib/cray_iop.h
+index 31b3837..7eb595a 100644
 --- a/simulator/sim_lib/cray_iop.h
 +++ b/simulator/sim_lib/cray_iop.h
-@@ -406,7 +406,7 @@
+@@ -406,7 +406,7 @@ protected:
  		virtual IopBit_t GetBusy() override { return 0; }
  		virtual IopBit_t GetDone() override { return mInterrupt; }
  		virtual IopBit_t GetInterrupt() override { return mInterruptEnabled && mInterrupt; }
@@ -103,7 +54,7 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  		virtual size_t GetChannelIdx() const override { return 4; }
  		virtual void Tick() override;
  		virtual bool NeedsTick() override { return true; }
-@@ -419,6 +419,8 @@
+@@ -419,6 +419,8 @@ protected:
  		IopCpu_c &mParent;
  		uint64_t mTimerLimit;
  		uint64_t mClockFrequency;
@@ -112,6 +63,8 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  		uint64_t mLastIntTick;
  		uint32_t mTickCnt;
  		bool mInterrupt;
+diff --git a/simulator/sim_lib/cray_iop_built_in_channels.cpp b/simulator/sim_lib/cray_iop_built_in_channels.cpp
+index f9abb61..463f745 100644
 --- a/simulator/sim_lib/cray_iop_built_in_channels.cpp
 +++ b/simulator/sim_lib/cray_iop_built_in_channels.cpp
 @@ -13,6 +13,13 @@
@@ -128,7 +81,7 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  
  IopInt_t IopCpu_c::ChannelIOR_c::DoIo(IopIoFunction_t aFunction, IopInt_t aData) {
  	if (aFunction != 010) {
-@@ -132,20 +139,34 @@
+@@ -132,20 +139,34 @@ IopInt_t IopCpu_c::ChannelRTC_c::DoIo(IopIoFunction_t aFunction, IopInt_t aData)
  			mInterruptEnabled = true;
  		return 0;
  		case 010:
@@ -168,19 +121,11 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  		}
  	}
  }
---- a/simulator/sim_lib/iop_console.cpp
-+++ b/simulator/sim_lib/iop_console.cpp
-@@ -192,6 +192,7 @@
- }
- 
- bool IopConsole_c::ReceiveHandlerDetail() {
-+	KhActivity();
- 	mTI.SetDone();
- 	return false; // Don't loop for input
- }
+diff --git a/simulator/sim_lib/cray_mainframe.cpp b/simulator/sim_lib/cray_mainframe.cpp
+index f7da580..09b5969 100644
 --- a/simulator/sim_lib/cray_mainframe.cpp
 +++ b/simulator/sim_lib/cray_mainframe.cpp
-@@ -184,7 +184,7 @@
+@@ -184,7 +184,7 @@ Mainframe_c::Mainframe_c(const Configuration_c &aConfig, CLogger_c &aLogger, boo
  		mSystemClockPeriod = aConfig.get<double>("SystemClockPeriod", mSystemClockPeriod);
  		if (mUseHostRealTimeClock) {
  			mRealTimeTimer.start();
@@ -189,7 +134,7 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  		}
  
  		// Create shared memories
-@@ -770,7 +770,7 @@
+@@ -770,7 +770,7 @@ CInt_t Mainframe_c::HostToSim() {
  
  CInt_t Mainframe_c::GetRealTimeClock() const {
  	if (mUseHostRealTimeClock) {
@@ -198,19 +143,58 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  		CInt_t DeltaClocks = CInt_t(double(DeltaTime) / mSystemClockPeriod);
  		CInt_t NewRTC = mRealTimeClock + DeltaClocks;
  		if (NewRTC > mLastRealTimeReading + mRealTimeClockChunkLimit) {
---- a/simulator/sim_lib/iop_expander.cpp
-+++ b/simulator/sim_lib/iop_expander.cpp
-@@ -1260,6 +1260,7 @@
+diff --git a/simulator/sim_lib/cray_mainframe.h b/simulator/sim_lib/cray_mainframe.h
+index 988552b..65bc157 100644
+--- a/simulator/sim_lib/cray_mainframe.h
++++ b/simulator/sim_lib/cray_mainframe.h
+@@ -1,6 +1,7 @@
+ #ifndef __CRAY_MAINFRAME_H__
+ #define __CRAY_MAINFRAME_H__
+ 
++#include <chrono>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <math.h>
+@@ -93,6 +94,13 @@ public:
+ };
+ 
+ class Cpu_c;
++// Wall time in ns. boost::timer::cpu_timer::elapsed() also asks for the process times, three system calls
++// for each read of the real-time clock; COS reads it so often that this was 40 % of the simulation.
++inline boost::timer::nanosecond_type HostWallTime() {
++	static const auto Start = std::chrono::steady_clock::now();
++	return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - Start).count();
++}
++
+ class Mainframe_c;
+ 
+ 
+@@ -338,7 +346,7 @@ public:
+ 	virtual CInt_t GetRealTimeClock() const;
+ 	void SetRealTimeClock(CInt_t aValue) {
+ 		if (mUseHostRealTimeClock) {
+-			mRealTimeStart = mRealTimeTimer.elapsed().wall;
++			mRealTimeStart = HostWallTime();
+ 			mLastRealTimeReading = 0;
+ 		}
+ 		mRealTimeClock = aValue;
+diff --git a/simulator/sim_lib/iop_console.cpp b/simulator/sim_lib/iop_console.cpp
+index 6e15577..a891a13 100644
+--- a/simulator/sim_lib/iop_console.cpp
++++ b/simulator/sim_lib/iop_console.cpp
+@@ -192,6 +192,7 @@ void IopConsole_c::Tick() {
  }
  
- IopInt_t IopChannelExp_c::DoIo(IopIoFunction_t aFunction, IopInt_t aData) {
+ bool IopConsole_c::ReceiveHandlerDetail() {
 +	KhActivity();
- 	uint16_t Status = 0;
- 	if ((aFunction != 005 && mActiveChannel < 0) || (mActiveChannel >= 0 && mActiveChannel < (int)mDevices.size() && mDevices[mActiveChannel] == nullptr)) {
- 		mLogger << setloglevel(LogLevel_Warning) << "Issuing command " << OctPrinter(aFunction) << " to non-existent channel: " << OctPrinter(mActiveChannel) << std::endl;
+ 	mTI.SetDone();
+ 	return false; // Don't loop for input
+ }
+diff --git a/simulator/sim_lib/iop_disk.cpp b/simulator/sim_lib/iop_disk.cpp
+index 804c91c..fb3f0c4 100644
 --- a/simulator/sim_lib/iop_disk.cpp
 +++ b/simulator/sim_lib/iop_disk.cpp
-@@ -62,6 +62,7 @@
+@@ -62,6 +62,7 @@ void IopDiskDD29_c::GetStatus(StatusReport_c &aStatus, PeripheralType_e aFilter,
  }
  
  IopInt_t IopDiskDD29_c::DoIo(IopIoFunction_t aFunction, IopInt_t aData) {
@@ -218,3 +202,41 @@ origin	https://github.com/andrastantos/cray-sim (fetch)
  	switch (aFunction) {
  		case 000:
  			mLogger << setloglevel(LogLevel_IoActivity) << "DoIo function: CLEAR_CHANNEL (" << OctPrinter(aFunction) << ") data: " << OctPrinter(aData) << std::endl;
+diff --git a/simulator/sim_lib/iop_expander.cpp b/simulator/sim_lib/iop_expander.cpp
+index 06bfee5..efbb1d2 100644
+--- a/simulator/sim_lib/iop_expander.cpp
++++ b/simulator/sim_lib/iop_expander.cpp
+@@ -1260,6 +1260,7 @@ void IopChannelExp_c::Setup(const Configuration_c &aConfig) {
+ }
+ 
+ IopInt_t IopChannelExp_c::DoIo(IopIoFunction_t aFunction, IopInt_t aData) {
++	KhActivity();
+ 	uint16_t Status = 0;
+ 	if ((aFunction != 005 && mActiveChannel < 0) || (mActiveChannel >= 0 && mActiveChannel < (int)mDevices.size() && mDevices[mActiveChannel] == nullptr)) {
+ 		mLogger << setloglevel(LogLevel_Warning) << "Issuing command " << OctPrinter(aFunction) << " to non-existent channel: " << OctPrinter(mActiveChannel) << std::endl;
+diff --git a/simulator/sim_lib/utils.h b/simulator/sim_lib/utils.h
+index 359fee0..90008e1 100644
+--- a/simulator/sim_lib/utils.h
++++ b/simulator/sim_lib/utils.h
+@@ -17,6 +17,8 @@
+ #include <boost/property_tree/info_parser.hpp>
+ //#include <boost/format.hpp>
+ #include "cray_types.h"
++#include <chrono>
++#include <atomic>
+ #include "exceptions.h"
+ #include "config.h"
+ 
+@@ -41,6 +43,12 @@ typedef int16_t  AtomicInt16;
+ static const bool MultiThreadedSupport = false;
+ #endif // SINGLE_THREADED
+ 
++// When the outside world last did something: a key, a sector, a printed line.
++// The main loop rests between the interrupts of the clock when that was a while ago.
++inline std::atomic<int64_t> gLastActivity{0};
++inline int64_t KhNow() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
++inline void KhActivity() { gLastActivity.store(KhNow(), std::memory_order_relaxed); }
++
+ #ifndef NO_ASSERTS
+ #define CRAY_ASSERT(aCond) do { if (!(aCond)) { std::stringstream ErrorStr; ErrorStr << "CRAY_ASSERT at " << __FILE__ << ":" << DecPrinter(__LINE__,0) << "(" << #aCond << " failed)"; std::cout << ErrorStr.str() << std::endl; throw Assert_x(ErrorStr.str()); }} while (false);
+ #else

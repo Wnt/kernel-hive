@@ -116,6 +116,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capacity  # noqa: E402  (/turn: whose turn it is, and the load guard)
 import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
+import cray_prints  # noqa: E402  (/cray/prints: what the Cray printed)
 import deploy_hint  # noqa: E402
 import hosts  # noqa: E402  (the museum's addresses, and which of them send on)
 import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
@@ -425,6 +426,8 @@ class H(http_guard.GuardedHandler):
 
         if path.startswith("/mfp/"):
             return mfp_route.dispatch(self, path, "GET", AUTH, auth_routes.session_token, signal_route.load_tiles)
+        if path == cray_prints.PREFIX or path.startswith(cray_prints.PREFIX + "/"):
+            return cray_prints.dispatch(self, path, AUTH, auth_routes.session_token)
         if path == "/print-activity":
             qs = parse_qs(urlparse(self.path).query)
             return print_activity_route.dispatch(self, AUTH, auth_routes.session_token, qs, signal_route.load_tiles)

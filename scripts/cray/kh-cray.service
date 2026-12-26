@@ -7,10 +7,9 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-# One user without rights, no network but its own loopback (the simulator's consoles
-# are TCP ports), and one directory to write in, wiped at every start of the machine.
-ExecStartPre=+/bin/sh -c 'getent passwd kh-cray >/dev/null || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-cray'
-ExecStartPre=+/usr/bin/install -d -o kh-cray -g kh-cray /data/vms/streamhost/crayxmp
+# One user without rights, no network but its own loopback (the simulator's consoles are
+# TCP ports), and one directory to write in, wiped at every start of the machine.
+# craystation.sh --stage makes the user and the directory.
 User=kh-cray
 Group=kh-cray
 ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/cray/cray-machine.py --assets /data/vms/streamhost/assets/crayxmp --work /data/vms/streamhost/crayxmp/work --run /run/kh-cray

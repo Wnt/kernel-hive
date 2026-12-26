@@ -72,6 +72,13 @@ by the Kriz tablet's absolute position — no separate graphical mode needed.
 The display is the machine's own 768×1024, portrait, one bit deep. There are no
 greys on a PERQ.
 
+A screen shaped like paper was meant for paper's work, and this disk has the tools
+for it. Type `pepper letter.mss` to change a letter that waits in the Guest directory,
+and `mint` to see it set in type. **Mint** was written by Peter Hibbard at Carnegie
+Mellon: you mark what is a heading and what is a list, and it chooses the letters,
+justifies the lines and shows the finished page. It came from an older release of the
+system, and runs here because the two were close enough to be fitted together.
+
 ## Legacy
 
 Three Rivers renamed itself PERQ Systems, and by 1986 the company was finished;

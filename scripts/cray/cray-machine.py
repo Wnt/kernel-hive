@@ -65,6 +65,7 @@ class Console:
         self.sock = None
         self.terminals = []
         self.pulse = self.key = 0.0
+        self.behind = False
         self.clear()
 
     def clear(self):
@@ -102,8 +103,20 @@ class Console:
             except Exception as e:  # a pyte quirk must not stop the line
                 log("pyte:", repr(e))
                 self.stream = self.pyte.ByteStream(self.screen)
+            # A terminal nobody watches is stopped and reads nothing. What it misses is not kept
+            # for it, or its full pipe would stop the line: it gets the picture when it wakes.
+            if time.time() - self.pulse > PULSE_S:
+                self.behind = True
+                return
             for t in list(self.terminals):
                 self.send(t, data)
+
+    def beat(self):
+        """A sign of life from the terminal."""
+        self.pulse = time.time()
+        if self.behind:
+            self.behind = False
+            self.redraw()
 
     def send(self, terminal, data):
         try:
@@ -114,6 +127,9 @@ class Console:
                     self.terminals.remove(terminal)
 
     def redraw(self):
+        if time.time() - self.pulse > PULSE_S:
+            self.behind = True
+            return
         picture = self.picture()
         with self.lock:
             for t in list(self.terminals):
@@ -262,7 +278,8 @@ class Machine:
         t0 = time.time()
         kernel, station = self.by_name["kernel"], self.by_name["station"]
         try:
-            self.until(generation, lambda: "IOP-0 KERNEL" in kernel.text(), 120)
+            if not self.until(generation, lambda: "IOP-0 KERNEL" in kernel.text(), 60):
+                raise RuntimeError("the I/O Subsystem says nothing")
             self.quiet(generation, kernel, 2)
             self.command(generation, kernel, f"START COS_117 {self.a.mode}", "START COMPLETE", secs=60)
             self.command(generation, kernel, "STATION", "CRAY STATION", on=station)
@@ -389,7 +406,7 @@ class Machine:
                     data = b""
                 if not data:
                     break
-                console.pulse = time.time()
+                console.beat()
                 keys = data.replace(b"\0", b"")
                 if keys and self.ready:  # until then the operator has the keyboard
                     console.key = time.time()
