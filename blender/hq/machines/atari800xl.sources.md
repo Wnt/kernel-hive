@@ -17,9 +17,10 @@ each is in LAHTEET.md there.
 | Vents along the side edges | 9 a side at 7.42 mm, last blind | 366129839839/01, /12, /17 | counted; SCALED |
 | Vents underneath | two fields of ten; rows along the edges of the raised floor; at the rear 6 and 19 long slots that run over the step | 366129839839/18; video:case/pohja-suoraan | counted; SCALED |
 | Badge ATARI 800XL | 49.6 x 9 mm silver plate, drawn letters | 366129839839/01, /09 | SCALED |
-| Cartridge slot | 76.4 x 24.7 mm, two sprung metal flaps | 366129839839/01, /14 | SCALED; depth ESTIMATE |
+| Cartridge slot | 76.4 x 24.7 mm, two sprung metal flaps, `flap_cartridge` (front) and `flap_cartridge2` (rear); each swings down on its outer edge, 86 degrees in 0.3 s | 366129839839/01, /14; rods and springs of the flaps: oldcrap.org | SCALED; depth, angle and time ESTIMATE |
+| Under the flaps | dark shaft 23 mm deep from the flaps, 26 mm from the top, with the raised block and slot of the connector | the guide of the opened model | ESTIMATE; the cream collar is left out, the flaps would meet it |
 | Keys (62) and legends | pitch 19.05 mm, drawn legends, shallow smooth dish | 366129839839/01, /09; video:keyboard/nappaimisto-ylhaalta | SCALED; depth of the dish and key height ESTIMATE. The first unit carries a second SHIFT where TAB belongs; TAB is from 267728295241 and 257892473040/04 |
-| Function keys and dark strip | five metal keys, fixed end pieces, RESET OPTION SELECT START HELP, red light shining through the strip, POWER | 366129839839/01, /09; video:logos/konsolinappaimet | SCALED; size of the glow ESTIMATE |
+| Function keys and dark strip | five metal keys, fixed end pieces, RESET OPTION SELECT START HELP, red light shining through the strip, POWER (`lamp_power`, not to be seen while off) | 366129839839/01 (lit), /09 (off); video:logos/konsolinappaimet | SCALED; size of the spot ESTIMATE |
 | Controller ports | two 9-pin male, upright panel down to the lower edge, "1 CONTROLLERS 2" | 366129839839/12, /13; video:ports/peliohjainportit | SCALED |
 | PERIPHERAL | 13 pins, 7 below and 6 above, in a cavity that is wider below | 366129839839/14, /15; pin pitch 3.5 mm and depth from sisar-1050-etu-1.jpg (same connector) | SCALED |
 | PARALLEL BUS | 50-way edge connector behind a loose cover | 366129839839/14 (cover), /15 (open) | SCALED; inside of the cover ESTIMATE |
@@ -36,6 +37,9 @@ each is in LAHTEET.md there.
 |---|---|---|---|
 | Outer size | 188.0 x 304.8 x 88.9 mm | Atari 1050 owner's manual, appendix M, p. 141 (open-sources-2026-12-22/atari800xl/mitat-1050-1.jpg) | MEASURED |
 | Front: frame, slope below it, slot, lever, finger scallops, two lights | `atari1050.py` | 257892473040/02, /04; ch-11991-87100.jpg; video:drives/800xl-ja-1050-edesta, 1050-kylki, 1050-etupaneeli | SCALED; how far lever and scallops stand out or in ESTIMATE |
+| Lever `lever_fd0` | shut it hangs down across the slot; open it lies level over the slot, a quarter turn about its left end, 0.35 s | shut: video:drives/800xl-ja-1050-edesta; open: 1050-etu-suora-ylaviisto, 257892473040/02 | seen; shaft at the middle of the wedge SCALED; time ESTIMATE |
+| Lamps `lamp_fd0`, `lamp_drive_power` | drive lamp in the black face, power lamp in the countersunk hole; both red, dull dark red while off | lit: video:drives/800xl-ja-1050-edesta; off: 257892473040/02, 1050-etu-suora-ylaviisto | seen; shades by eye |
+| Slot | 37 mm deep, a pale guide at each end | 1050-etu-suora-ylaviisto shows the pale ends | depth ESTIMATE |
 | Metal strip ATARI 1050 | 19.5 mm wide, folded over the front edge | 257892473040/04; video:drives/1050-kylki, 1050-paalta-lahelta | SCALED |
 | Power switch, OFF POWER ON | slide at ON, filling 70 % of a black window in the block under the frame; light in a countersunk hole | 257892473040/02 (place of the window); video:drives/1050-etu-suora-ylaviisto, 800xl-ja-1050-edesta (complete units) | SCALED; inside of the window ESTIMATE |
 | Section: parting line, leaning flanks, chamfers, height of the raised floor | parting line 49.3 mm up, panel's lower edge 9.6, floor 3.2 | open-sources-2026-12-22/atari800xl/sisar-1050-etu-1.jpg (the rear, square on); video:drives/1050-kylki | SCALED, about 3 % |
@@ -57,6 +61,8 @@ Left out: the two power supplies (only US 120 V units were photographed), the US
 CX40 joystick: left out.
 
 ## Television
+
+The set has no pilot lamp.
 
 `tv_fidelity14.py`; its sources are listed in spectrum.sources.md.
 

@@ -131,6 +131,7 @@ def build(a, arts):
     turn = {"pivot": HINGE, "axis": (1, 0, 0), "deg": -OPEN, "order": 1}
     r = math.radians(OPEN)
     kit = {
+        "controls": dk.controls(deck),
         "groups": {"system": system, "deck": [], "monitor": [], "cables": cables},
         "glass": glass, "ground": paint(m["paint"]), "far": far, "far_cables": True, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "deck": (1024, 1024), "monitor": (1024, 1024)},

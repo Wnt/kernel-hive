@@ -16,7 +16,7 @@ LABEL = (224, 212, 148)
 RED, YELLOW = (206, 62, 44), (240, 186, 40)
 # plain small parts share the `plate` atlas and sample a flat patch each: fewer draws
 SWATCH = {"black": "#19191b", "dark": "#101011", "void": "#050505", "socket": "#232326", "gold": "#b79a55", "cord": "#b9b6aa",
-          "rubber": "#1d1d1f", "amber": "#6d4a1c", "white": "#e6e4dc", "mbutton": "#c3c0b4", "sheet": "#a9a89f",
+          "rubber": "#1d1d1f", "amber": "#6d4a1c", "keylamp": "#45383a", "white": "#e6e4dc", "mbutton": "#c3c0b4", "sheet": "#a9a89f",
           "grout": "#5d5850", "blackcord": "#1c1c1e", "tube": "#39413f", "tin": "#a8a8a4", "reset": "#8f8b80"}  # fmt: skip
 
 
@@ -237,11 +237,8 @@ def legend(s, w, h):
         return [item(s, 3.7, 1.7, 5.1, 0.54)]
     if len(s) == 2 and s[0] != "F":
         return [item(s[0], 2.9, 1.8, 4.2, 0.5), item(s[1], 3.1, 1.8, 8.9, 0.52)]
-    size, led = 2.15, s.startswith("*")
-    s = s.lstrip("*")
-    out = []
-    if led:
-        out.append(("dot", w - 3.5, 0.7, 2.3, None))
+    size, out = 2.15, []
+    s = s.lstrip("*")  # the keys with a lamp
     if s == "Tab":
         out += [item("Tab", size, 1.5, 6.4, 0.34)]
         for y, d in ((-3.4, -1), (-7.4, 1)):
@@ -412,7 +409,7 @@ def artwork(a):
     put(inks, "rocker", rocker(12))
     put(inks, "rgbmon", fit("RGB Colour Monitor", "C059", 5.0, 64, 14, (124, 126, 131)))
     put(inks, "power", power_sign(18))
-    for n, s in (("m_audio", "AUDIO IN"), ("m_ttl", "TTL.RGB"), ("m_euro", "EURO CONNECTOR"), ("m_vh", "V.HEIGHT"), ("m_vc", "V.CENTERING"), ("m_hw", "H.WIDTH")):
+    for n, s in (("m_audio", "AUDIO IN"), ("m_ttl", "TTL.RGB"), ("m_euro", "EURO CONNECTOR"), ("m_vh", "V.HEIGHT"), ("m_vc", "V.CENTERING"), ("m_hw", "H.WIDTH"), ("m_hc", "H.CENTERING"), ("m_bright", "BRIGHTNESS"), ("m_contrast", "CONTRAST"), ("m_volume", "VOLUME"), ("m_green", "GREEN")):
         put(inks, n, gothic(s, 2.2, 14, None, INK, "Nimbus Sans"))
     for s in ("Pause", "End", "Action"):
         put(inks, "f_" + s, font.word(s, 2.15, 0.34, 16, INK))

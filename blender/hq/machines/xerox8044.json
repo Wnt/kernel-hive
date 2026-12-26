@@ -1,0 +1,484 @@
+{
+ "name": "Xerox 8044 Print Server, laser printer",
+ "page": {
+  "maker_year": "1981",
+  "intro": "Laser printer of the Xerox 8000 Network System. The 8044 Print Server was three units: this printer, an 8000 processor in a box like the Star's, and a terminal. Star users sent their pages to it over the Ethernet. Only the printer stands here.",
+  "dims": [
+   [
+    "Printer",
+    "560 × 660 × 910 mm (width, depth, height), the sizes in Xerox's brochure of 1982."
+   ],
+   [
+    "Shape",
+    "Worked out from Xerox's colour photo of 1982 and from figure 2-17 of the service manual. The camera of each picture was solved with the published sizes. The photo fits within about 2 pixels, the drawing less well."
+   ],
+   [
+    "Output bin",
+    "Inside the left side, as in the first build. The drawing shows the opening nearly twice as high as the photo. The photo was followed. A third row of slots under the opening is in the drawing only and was left out."
+   ],
+   [
+    "Paper",
+    "US Letter, 215.9 × 279.4 mm. The operator's text has the sheet run long edge first, with the left edge of the page ahead. So it lies face up with its top toward the rear."
+   ],
+   [
+    "Control panel",
+    "Window, ten digit keys, C, two lamps and their keys as in the photo and the drawings. The signs on the two keys and the words On Line and Off Line follow the DEC LN01, a sister model made by Xerox."
+   ],
+   [
+    "Colours",
+    "Estimates. The photo has warm light, so the beige was matched to the museum's Xerox Star, and the brick red and the browns were worked out from it. The lit colour of the lamps is red, from the service manual. The colour of the digits is an estimate."
+   ],
+   [
+    "Lettering",
+    "XEROX follows the letters of the period as drawn for the museum's Star. Words that cannot be read, such as those on the flip cards, were left out."
+   ],
+   [
+    "Rear",
+    "Hand grips, grille, bumpers and cable notch from figure 2-6. The two cables and their places are estimates."
+   ],
+   [
+    "Inside",
+    "The units and their rough places are from the drawings in the service manual: main switch and print counter behind the door, fuser, paper transport, developer module at the right, drum, belt drive and fan at the rear, power supply at the bottom."
+   ],
+   [
+    "Estimates inside",
+    "All sizes inside, most forms, the slope of the output tray, the length of the cassettes, the scanner, the power supply, the number and layout of the circuit boards, and most of the order in which the parts come out."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -1.75,
+     1.5,
+     2.0
+    ],
+    [
+     0,
+     0.46,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.75,
+     3.0
+    ],
+    [
+     0,
+     0.46,
+     0
+    ]
+   ],
+   [
+    "Printout",
+    [
+     -1.25,
+     1.45,
+     0.0
+    ],
+    [
+     -0.2,
+     0.66,
+     -0.02
+    ]
+   ],
+   [
+    "As in Xerox's photo",
+    [
+     -0.64,
+     1.364,
+     2.138
+    ],
+    [
+     -0.03,
+     0.5,
+     0.1
+    ]
+   ],
+   [
+    "Control panel",
+    [
+     0.05,
+     1.36,
+     0.78
+    ],
+    [
+     0.02,
+     0.9,
+     0.28
+    ]
+   ],
+   [
+    "Cassettes",
+    [
+     -0.25,
+     0.75,
+     1.1
+    ],
+    [
+     0.0,
+     0.46,
+     0.28
+    ]
+   ],
+   [
+    "Rear",
+    [
+     1.5,
+     1.5,
+     -2.0
+    ],
+    [
+     0,
+     0.46,
+     0
+    ]
+   ]
+  ]
+ },
+ "views": {
+  "yleis": [
+   [
+    -1.55,
+    1.45,
+    1.95
+   ],
+   [
+    0,
+    0.46,
+    0
+   ],
+   26,
+   1300,
+   1300
+  ],
+  "edesta": [
+   [
+    0,
+    0.5,
+    4.2
+   ],
+   [
+    0,
+    0.46,
+    0
+   ],
+   15,
+   1000,
+   1400
+  ],
+  "kylki": [
+   [
+    -4.2,
+    0.5,
+    0
+   ],
+   [
+    0,
+    0.46,
+    0
+   ],
+   15,
+   1100,
+   1400
+  ],
+  "takaa": [
+   [
+    1.45,
+    1.45,
+    -1.95
+   ],
+   [
+    0,
+    0.46,
+    0
+   ],
+   26,
+   1300,
+   1300
+  ],
+  "takamatala": [
+   [
+    0.9,
+    0.35,
+    -1.5
+   ],
+   [
+    0,
+    0.35,
+    0
+   ],
+   34,
+   1200,
+   1200
+  ],
+  "ylh": [
+   [
+    0,
+    3.6,
+    0.01
+   ],
+   [
+    0,
+    0.9,
+    0
+   ],
+   16,
+   1100,
+   1300
+  ],
+  "paneeli": [
+   [
+    0.05,
+    1.32,
+    0.72
+   ],
+   [
+    0.02,
+    0.9,
+    0.28
+   ],
+   34,
+   1500,
+   900
+  ],
+  "kasetit": [
+   [
+    0.05,
+    0.62,
+    1.0
+   ],
+   [
+    0.0,
+    0.47,
+    0.28
+   ],
+   26,
+   1400,
+   1000
+  ],
+  "aukko": [
+   [
+    -1.0,
+    1.2,
+    0.25
+   ],
+   [
+    -0.2,
+    0.66,
+    0
+   ],
+   28,
+   1400,
+   1100
+  ],
+  "sivu": [
+   [
+    -1.05,
+    1.5,
+    -0.02
+   ],
+   [
+    -0.18,
+    0.67,
+    -0.02
+   ],
+   18,
+   1400,
+   1100
+  ],
+  "nimi": [
+   [
+    -0.18,
+    0.86,
+    0.75
+   ],
+   [
+    -0.18,
+    0.79,
+    0.33
+   ],
+   14,
+   1400,
+   500
+  ],
+  "ref_photo": [
+   [
+    -0.6406,
+    1.3641,
+    2.1381
+   ],
+   [
+    -0.5702,
+    1.4114,
+    0.1399
+   ],
+   82.982,
+   1346,
+   1876,
+   [],
+   0.65
+  ],
+  "ref_fig217": [
+   [
+    -1.5141,
+    1.7987,
+    2.6871
+   ],
+   [
+    -0.304,
+    0.9574,
+    1.3352
+   ],
+   32.553,
+   1723,
+   1415,
+   [],
+   6.77
+  ]
+ },
+ "open": [
+  {
+   "unit": "xerox8044",
+   "name": "Printer",
+   "views": {
+    "0": [
+     [
+      -1.75,
+      1.5,
+      2.0
+     ],
+     [
+      0,
+      0.46,
+      0
+     ]
+    ],
+    "1": [
+     [
+      -1.9,
+      1.75,
+      1.7
+     ],
+     [
+      -0.15,
+      0.65,
+      0
+     ]
+    ],
+    "2": [
+     [
+      -0.5,
+      1.35,
+      2.6
+     ],
+     [
+      -0.08,
+      0.5,
+      0.1
+     ]
+    ],
+    "3": [
+     [
+      -0.7,
+      1.6,
+      2.9
+     ],
+     [
+      -0.05,
+      0.5,
+      0.35
+     ]
+    ],
+    "4": [
+     [
+      -0.9,
+      2.1,
+      3.2
+     ],
+     [
+      -0.05,
+      0.75,
+      0.2
+     ]
+    ],
+    "5": [
+     [
+      -1.4,
+      2.0,
+      3.8
+     ],
+     [
+      0.05,
+      0.72,
+      0.1
+     ]
+    ],
+    "7": [
+     [
+      1.6,
+      1.9,
+      3.5
+     ],
+     [
+      0.1,
+      0.72,
+      0.1
+     ]
+    ],
+    "8": [
+     [
+      0.9,
+      1.7,
+      3.6
+     ],
+     [
+      0.05,
+      0.68,
+      0.2
+     ]
+    ],
+    "10": [
+     [
+      1.7,
+      1.9,
+      3.6
+     ],
+     [
+      0.08,
+      0.7,
+      0.1
+     ]
+    ],
+    "11": [
+     [
+      1.0,
+      1.75,
+      4.3
+     ],
+     [
+      0.05,
+      0.7,
+      0.1
+     ]
+    ]
+   }
+  }
+ ],
+ "paper_out": {
+  "pos": [
+   -0.0562,
+   0.6806,
+   -0.018
+  ],
+  "width": 0.2794,
+  "dir": [
+   -0.9925,
+   -0.1219,
+   0
+  ]
+ }
+}

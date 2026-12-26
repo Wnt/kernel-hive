@@ -13,7 +13,7 @@
 #   $OUT/rootfs/     a debootstrap trixie container root with Mono + SDL2 +
 #                     Xvfb + the audit tools, uid-shifted ONCE to $UIDBASE
 #   $OUT/perqemu/Disks/g7text.prqm
-#                     g7.prqm plus Mint, 3Prose, DP and the visitors' letter
+#                     g7.prqm plus Mint, 3Prose, DP, the laser printer and the visitors' letter
 #                     (lib/perq_text.py; only `perq` uses it, not `accent`)
 #
 # Three walls the first lead paid for (full account: docs/lab/PERQ-WAVE.md):
