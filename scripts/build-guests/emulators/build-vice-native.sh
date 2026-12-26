@@ -84,7 +84,7 @@ die() {
   exit 1
 }
 
-# The pin. Seventeen commits on upstream tag 3.10.0 (4d283a2e7dd59b7e378524878e81
+# The pin. Eighteen commits on upstream tag 3.10.0 (4d283a2e7dd59b7e378524878e81
 # ecc7826b700c): the headless shm publisher and keymap, vicectl, shmfb,
 # soundfifo and two CRTC restore fixes. The vicectl ones are the two key-order
 # defects (a release outranks a deferred press; a modifier is a barrier in both
@@ -94,12 +94,12 @@ die() {
 # read-only keyboard_keysym_shift_flags() to keyboard.c), and RESTORE as a level
 # of 2026-12-24 (it passes the EXCL gate while RUN/STOP is held, and waits until
 # the machine has seen RUN/STOP). PLUS4/gtk3_sym.vkm maps End to RUN/STOP.
-# VICE_SHM_CHIP lets a
+# LAMPS of 2026-12-26 tells the daemon when a drive's lamp is lit. VICE_SHM_CHIP lets a
 # two-canvas machine (x128: VICII + VDC) CHOOSE the published chip instead of
 # racing for it.
 VICE_FORK_URL="${VICE_FORK_URL:-https://github.com/Wnt/vice.git}"
 VICE_FORK_BRANCH=kernel-hive/integrated
-VICE_FORK_PIN=a860283ff3be149ac901a2f62570c2509b7fad79
+VICE_FORK_PIN=efb467c222318c2ee1d8f7610734006f32766366
 SUBMODULE="$REPO_ROOT/third_party/vice-kernel-hive"
 
 # ---------------------------------------------------------------------------

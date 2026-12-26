@@ -143,7 +143,7 @@ def hood(m):
     parts.append(geo.prism("hood_bridge", prof, "x", -227, 227, c, 0.8, 1))
     # sunk ledge the clear cover stands on
     for a, b, y0, y1 in ((-225.5, 225.5, -38.5, -20), (-225.5, -214, -20, 20), (214, 225.5, -20, 20)):
-        parts.append(geo.box("ledge", (b - a, y1 - y0, 3), ((a + b) / 2, (y0 + y1) / 2, 85), c, 0))
+        parts.append(geo.box("ledge", (b - a, y1 - y0, 3), ((a + b) / 2, (y0 + y1) / 2, 83.6), c, 0))
     return parts
 
 

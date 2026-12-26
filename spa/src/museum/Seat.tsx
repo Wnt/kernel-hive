@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stationAttrs } from '../analytics/stationAttrs';
 import { bindingFromManifest } from '../three/archetypeRegistry';
+import { onLamps } from '../three/streamClient/lamps';
 import { GONE_MESSAGE } from '../three/streamClient/retryBudget';
+import { streamhostSignalFor } from '../three/streamSignal';
 import { useLiveStream } from '../three/useLiveStream';
 import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
@@ -13,6 +15,7 @@ import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import { boardFor } from './board';
 import MachineKeyboard from './board/MachineKeyboard';
 import type { Hall } from './hall/engine';
+import { heard } from './hall/liveStream';
 import Icon from './icons';
 import { modelKeys } from './modelKeys';
 import { HOLD_MS, listenAtSeat } from './seatInput';
@@ -122,6 +125,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       onHold: setHolding,
       onLeave: latest.current.onLeave,
       onKeyboard: () => setKeyboard(true),
+      hand: { at: (at) => hall.touch.at(part, vm.id, at), click: (id) => hall.touch.click(part, vm.id, id) },
       keys,
     }));
     return () => {
@@ -131,6 +135,13 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   }, [canvas, controller, glass, hall, part, trackpadRef, vm.id]);
 
   usePicture(hall, glass, session);
+  useEffect(() => {
+    const deaf = onLamps(streamhostSignalFor(binding), (words) => hall.touch.tell(part, vm.id, heard(vm, words)));
+    return () => {
+      deaf();
+      hall.touch.tell(part, vm.id, null);
+    };
+  }, [binding, hall, part, vm]);
   useEffect(() => { if (live) control?.setAudioEnabled(true); }, [control, live]);
 
   // The machine is drawn above the keyboard, and in a tall picture below the buttons:

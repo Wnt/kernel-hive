@@ -29,14 +29,13 @@ import { showShell } from './shell';
 import { viewWithSign } from './signInView';
 import { Spent } from './spent';
 import { inOrder, type Stop, type Thing, type Tour } from './tour';
+import { Touch } from './touch';
 import { thingUnder } from './under';
-import { veilOf, type Veil } from './veil';
+import { shut, veilOf, type Veil } from './veil';
 import { warm } from './warm';
 import { Visitor } from './visitor';
 
 const CRIMSON = '#94131a';
-/** Metres from a door at which one waits for its room. */
-const DOORSTEP = 4;
 /** Rooms a phone holds besides the entrance hall. */
 const ROOMS = TIGHT ? 1 : 2;
 interface Events {
@@ -66,6 +65,8 @@ export class Hall {
   readonly seat: Seat;
   /** The keys of its own that go down as they are pressed. */
   readonly keys = new KeyBeds(() => this.redraw());
+  /** The lamps and drives of the machines. */
+  readonly touch: Touch;
   private wasAway = false;
   private ground: Ground;
   private coming: (Promise<void> | null)[];
@@ -132,6 +133,7 @@ export class Hall {
       };
     }, () => this.redraw());
     this.glass = new Glass(this.exact, this.seat, this.camera, canvas, (at) => { this.castFrom(at); return this.ray; }, () => this.redraw());
+    this.touch = new Touch(this.exact, (part, station) => this.machine(part, station), (at) => this.rayAt(at), () => this.redraw());
     this.ground = new Ground(tour.parts);
     this.visitor = new Visitor(this.ground);
     this.printers = new Printers(this.exact, this.ground, this.visitor, () => this.redraw(), () => events.onPrinterLeft?.());
@@ -418,6 +420,7 @@ export class Hall {
     const [place, machine] = [this.places[part], this.machine(part, station)];
     if (!place || !machine) return Promise.reject(new Error(`${station} is not there to open`));
     this.halt();
+    this.touch.shut(machine);
     this.spent.press({ kind: 'apart', part, station, unit }, this.pointer);
     return this.bench.open(machine, place, unit, say);
   }
@@ -454,8 +457,9 @@ export class Hall {
   thingAt(at: [number, number] | null): Thing | null {
     this.castFrom(at);
     const part = this.ground.part(...this.visitor.at);
-    return thingUnder(this.ray, part, this.places[part] ?? null, this.boards,
-      (station) => { const machine = this.machine(part, station); return machine && (machine.body ?? this.exact.shape(machine)); });
+    const place = this.places[part] ?? null;
+    return this.touch.under(this.ray.ray, part, place, thingUnder(this.ray, part, place, this.boards,
+      (station) => { const machine = this.machine(part, station); return machine && (machine.body ?? this.exact.shape(machine)); }));
   }
 
   /** The spot on the floor under a point of the page. */
@@ -482,6 +486,7 @@ export class Hall {
   }
 
   private shapesOf(thing: Thing | null) {
+    if (thing?.kind === 'part') return this.touch.shape(thing.part, thing.station, thing.id);
     return shapesOf(thing, thing && thing.kind !== 'board' ? this.machine(thing.part, thing.station) : null, this.boards);
   }
 
@@ -501,21 +506,6 @@ export class Hall {
     this.redraw();
   }
 
-  /** Whether a step to x, z comes too near a room that is still loading: from a few
-   *  metres away the doorway is in the picture, closer only its bare glow. */
-  private shut(x: number, z: number) {
-    const { at: [fromX, fromZ], yaw, trip } = this.visitor;
-    const heading = trip && this.ground.part(...trip.points[trip.points.length - 1]);
-    return this.veils.some((veil, i) => {
-      if (!veil || this.places[i]) return false;
-      const [dx, dz] = [veil.position.x - x, veil.position.z - z];
-      const far = Math.hypot(dx, dz);
-      if (far > DOORSTEP || far >= Math.hypot(veil.position.x - fromX, veil.position.z - fromZ)) return false;
-      // Others only pass by.
-      return trip ? heading === i : -Math.sin(yaw) * dx - Math.cos(yaw) * dz > far / 2;
-    });
-  }
-
   private frame(now: number) {
     // Behind a machine's own page the canvas has no size: its shape would be NaN.
     const { canvas: { clientWidth: wide, clientHeight: high }, visitor, ground, places } = this;
@@ -525,14 +515,15 @@ export class Hall {
     if (this.resized) this.resize();
     const loaded = (x: number, z: number) => {
       const part = ground.part(x, z);
-      return (part < 0 || places[part] !== null) && !this.shut(x, z);
+      return (part < 0 || places[part] !== null) && !shut([x, z], visitor, ground, this.veils, places);
     };
     const walking = visitor.update(dt, loaded);
     const benching = this.bench.update(dt);
     const pressing = this.keys.update(dt);
     const turning = this.printers.update(dt, this.seat.active);
+    const opening = this.touch.update(dt);
     const leafing = this.manuals.update(dt);
-    const moving = this.seat.update(dt) || leafing || benching || pressing || turning || walking;
+    const moving = this.seat.update(dt) || opening || leafing || benching || pressing || turning || walking;
     const part = Math.max(0, ground.part(...visitor.at));
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);

@@ -38,6 +38,8 @@ interface Asked {
   onLeave: (byKey: boolean) => void;
   /** A finger tapped the machine's own keyboard. */
   onKeyboard: () => void;
+  /** Opens and shuts a drive or a door of the machine. */
+  hand: { at: (at: [number, number]) => string | null; click: (id: string) => void };
   /** The keys on the model, on a machine where they can be pressed. */
   keys: ModelKeys | null;
 }
@@ -190,7 +192,9 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     const { keys } = ask();
     if (keys?.at(event)) canvas.dataset.over = 'key';
     else if (keys?.pointer === false) canvas.dataset.over = keys.onCase(event) ? 'machine' : 'room';
-    else over(there || Boolean(hall.screenAt([event.clientX, event.clientY])));
+    else if (there || hall.screenAt([event.clientX, event.clientY])) over(true);
+    else if (ask().hand.at([event.clientX, event.clientY])) canvas.dataset.over = 'part';
+    else over(false);
     if (held) chord.move(handOf(event), spot.current?.x, spot.current?.y);
   }, { signal });
   const lift = (event: PointerEvent) => {
@@ -220,7 +224,9 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
   };
   // Not before the click is over, or it would press what getting up brings under the finger.
   canvas.addEventListener('click', () => {
-    if (aside?.pointerType === 'touch' && hall.onKeyboard([aside.clientX, aside.clientY])) ask().onKeyboard();
+    const drive = aside && ask().hand.at([aside.clientX, aside.clientY]);
+    if (drive) ask().hand.click(drive);
+    else if (aside?.pointerType === 'touch' && hall.onKeyboard([aside.clientX, aside.clientY])) ask().onKeyboard();
     else if (aside) leave(false);
     aside = null;
   }, { signal });
