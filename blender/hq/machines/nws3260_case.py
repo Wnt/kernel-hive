@@ -109,6 +109,12 @@ def door(m):
     outer = profile([(y1 - g, DECKZ - t, 0), (y1 - g, DECKZ, 0), (y0, DECKZ, 4.6), (y0, LIP + g, 0), (y0 + t, LIP + g, 0), (y0 + t, DECKZ - t, 2)])
     ob = geo.prism("memdoor", outer, "x", x0 + g, x1 - g, m["shell"])
     geo.cut(ob, [geo.box("g", (18, 2.0, 3), (-86, 29.6, DECKZ - 1.2), None, 0.6, 1)], m["shell"])
+    # its inner side is coated with metal
+    ob.data.materials.append(m["foil"])
+    for p in ob.data.polygons:
+        if p.normal.z < -0.9 and p.center.z > DECKZ - t - 1:
+            p.material_index = len(ob.data.materials) - 1
+    ob["control"] = "door_memory"
     return [ob]
 
 
@@ -181,9 +187,12 @@ def floppy(m):
     geo.cut(ob, [geo.box("slot", (30, 94, 5.5), (x1 - 13, 0, 3.4), None, 0)], m["dark"])
     geo.cut(ob, [funnel((20.4, 0.2, 6.0, x1 - 6), (20.4, -6.0, 6.0, x1 + 0.3))], s)
     geo.cut(ob, [geo.box("deep", (20, 40.8, 5.6), (x1 - 15.6, 0, 0.3), None, 0)], m["dark"])
-    lamp = geo.cylinder("flamp", 1.5, x1 - 2, x1 + 0.1, "x", m["black"], (28.4, -4.7), 14)
-    flap = geo.box("fflap", (1.2, 93, 5.0), (x1 - 6.4, 0, 3.7), m["disk"], 0.3, 1)
-    return [ob, lamp, flap, geo.box("fill_drive", (5, 98, 26), (-3, 0, -13), m["black"], 0)]
+    # no lamp: the drive has no eject button either, so this is the hole that pushes a stuck diskette out
+    hole = geo.cylinder("fhole", 1.5, x1 - 2, x1 + 0.1, "x", m["black"], (28.4, -4.7), 14)
+    # the dust flap hangs from the upper edge and leaves a gap below it, through which one looks into the drive
+    flap = geo.box("fflap", (1.0, 93, 3.4), (x1 - 6.4, 0, 5.1), m["disk"], 0.3, 1)
+    flap["control"] = "flap_fd0"
+    return [ob, hole, flap]
 
 
 def cap(m, x, z, top, low, h, holes):

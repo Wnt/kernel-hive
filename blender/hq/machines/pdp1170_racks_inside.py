@@ -13,6 +13,7 @@ from machines import pdp1170_rack as pr
 from machines import pdp1170_racks_boards as pb
 from machines import pdp1170_racks_kb11 as kb
 from machines import pdp1170_racks_layout as lay
+from machines import pdp1170_racks_live as live
 from machines import pdp1170_racks_power as pp
 
 STEPS = [
@@ -77,6 +78,7 @@ def open_kit(a, arts):
     sheet = pl.material("pdpin", "#ffffff", 0.5, tex=f"{a}/pdp1170_inside.png", shine=f"{a}/pdp1170_inside_shine.png")
     uv, rects = arts["in_uv"], arts["in"]
     unit, lids, doors, ends = pdp1170.units(m, arts)
+    live.unmark(o for obs in unit.values() for o in obs)
     # stand-ins go; so do the thin sheets that close the sides of the empty racks
     gone = [o for obs in unit.values() for o in obs if o.name.startswith(("fill_", "side", "rl_lid"))]
     unit = {n: [o for o in obs if o not in gone] for n, obs in unit.items()}

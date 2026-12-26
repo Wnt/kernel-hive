@@ -18,6 +18,8 @@ await context.route('**/hq/*.glb.gz', (route) => {
   return existsSync(file) ? route.fulfill({ contentType: 'application/gzip', body: gzipSync(readFileSync(file)) }) : route.continue();
 });
 const page = await context.newPage();
+// The real pointer lock would take the cursor of whoever sits at this computer.
+await page.addInitScript(() => { Element.prototype.requestPointerLock = () => Promise.reject(new DOMException('no lock in tests')); });
 page.on('pageerror', (error) => console.log('FAIL page error', error.message));
 let shots = 0;
 const shoot = async (name) => { await page.screenshot({ path: `${out}-${String(shots).padStart(2, '0')}-${name}.png` }); shots += 1; };
@@ -69,7 +71,10 @@ for (const station of stations) {
       point.clone().set(min.x + ((max.x - min.x) * i) / 4, min.y + ((max.y - min.y) * j) / 4, min.z + ((max.z - min.z) * k) / 4)))))
       .map((one) => { const { x, y } = node.localToWorld(one).project(hall.camera); return [((x + 1) / 2) * innerWidth, ((1 - y) / 2) * innerHeight]; })
       .filter(([x, y]) => x > 0 && y > 0 && x < innerWidth && y < innerHeight);
-    return seen.find((where) => { const thing = hall.thingAt(where); return thing?.kind === 'part' && thing.id === name; }) ?? null;
+    const hits = (where) => { const thing = hall.thingAt(where); return thing?.kind === 'part' && thing.id === name; };
+    // Well inside the part: a pixel beside its edge the click opens the machine's notes, over all that follows.
+    const clear = ([x, y], by) => [[0, 0], [by, 0], [-by, 0], [0, by], [0, -by]].every(([dx, dy]) => hits([x + dx, y + dy]));
+    return seen.find((where) => clear(where, 3)) ?? seen.find((where) => clear(where, 1)) ?? null;
   }, [part, station, id]);
   const share = (id) => page.evaluate(([at, key, name]) => {
     const hall = window.__museumHall;

@@ -377,6 +377,7 @@ fn every_pointer_sink_declares_an_edge_discharge_and_routing_follows_it() {
         B::MameCmd,
         B::MameSock,
         B::ViceSock,
+        B::VicePtr,
         B::MgaCtl,
         B::ArtistCtl,
         B::RamAbs,

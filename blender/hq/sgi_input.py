@@ -4,6 +4,7 @@ import math
 
 import geo
 import keyboard as kb
+from machines.dim8100_live import tag
 from parts import mark
 from sgi_art import TOPCUT, at101_keys
 
@@ -67,8 +68,8 @@ def keyboard(m, arts):
     for i, s in enumerate(("Num", "Caps", "Scroll")):
         x = 147 + 25.5 * i
         on("k_" + s, 7.2, x + 2, yl + 3.5, 0.45)
-        led = geo.box("kled", (4.6, 1.9, 0.6), (x, yl - 6 - yc, -0.1), m["led"], 0.1, 1)
-        parts.append(kb.tilt_onto(led, ang, yc, zc))
+        led = geo.box("kled", (4.6, 1.9, 0.6), (x, yl - 6 - yc, -0.1), m["plate"], 0.1, 1)
+        parts += tag("lamp_" + s.lower(), kb.tilt_onto(led, ang, yc, zc))
     # the joint between top and bottom shell, seen along the front lip
     parts.append(geo.box("kseam", (462, 0.5, 0.45), (0, f + 0.05, 9.4), m["plate"], 0))
     for s in (-1, 1):

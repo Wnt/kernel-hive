@@ -32,6 +32,15 @@ fn write_map(dir: &std::path::Path, text: &str) -> Arc<ViceKeyMap> {
 /// stripped) and ack it `<seq> OK`. `drop_after` drops the FIRST connection
 /// after acking that many lines (the reconnect fixture).
 fn spawn_module(listener: UnixListener, log: Arc<Mutex<Vec<String>>>, drop_after: Option<usize>) {
+    spawn_module_saying(BANNER, listener, log, drop_after);
+}
+
+fn spawn_module_saying(
+    banner: &'static [u8],
+    listener: UnixListener,
+    log: Arc<Mutex<Vec<String>>>,
+    drop_after: Option<usize>,
+) {
     tokio::spawn(async move {
         let mut first = true;
         loop {
@@ -39,7 +48,7 @@ fn spawn_module(listener: UnixListener, log: Arc<Mutex<Vec<String>>>, drop_after
                 return;
             };
             let (rd, mut wr) = stream.split();
-            if wr.write_all(BANNER).await.is_err() {
+            if wr.write_all(banner).await.is_err() {
                 continue;
             }
             let mut lines = BufReader::new(rd).lines();
@@ -104,7 +113,11 @@ async fn substitutes_the_shift_level_and_releases_what_it_pressed() {
     spawn_module(listener, log.clone(), None);
     let map = write_map(&dir, MAP);
 
-    let sink = ViceSockSink::new(dir.join("ctl.sock").to_str().unwrap().to_string(), map);
+    let sink = ViceSockSink::new(
+        dir.join("ctl.sock").to_str().unwrap().to_string(),
+        map,
+        false,
+    );
     wait_until("healthy after banner", || {
         sink.health() == SinkHealth::Healthy
     })
@@ -172,7 +185,11 @@ async fn reconnect_clears_and_never_replays_a_held_key() {
     spawn_module(listener, log.clone(), Some(2)); // KEYCLEAR + one KEY
     let map = write_map(&dir, MAP);
 
-    let sink = ViceSockSink::new(dir.join("ctl.sock").to_str().unwrap().to_string(), map);
+    let sink = ViceSockSink::new(
+        dir.join("ctl.sock").to_str().unwrap().to_string(),
+        map,
+        false,
+    );
     wait_until("healthy", || sink.health() == SinkHealth::Healthy).await;
     sink.try_key(key(1, 0x1e, true, 0)).unwrap(); // 'a' pressed and HELD
     wait_until("first key on the wire", || log.lock().unwrap().len() >= 2).await;
@@ -266,6 +283,7 @@ async fn a_pasted_burst_is_accepted_whole_and_written_in_order() {
     let sink = ViceSockSink::new(
         dir.join("ctl.sock").to_str().unwrap().to_string(),
         write_map(&dir, MAP),
+        false,
     );
     crate::sink_mock::wait_until("healthy + KEYCLEAR", Duration::from_secs(5), || {
         sink.health() == SinkHealth::Healthy && log.acked() >= 1
@@ -309,6 +327,7 @@ async fn a_module_draining_a_long_backlog_is_not_declared_dead() {
     let sink = ViceSockSink::new(
         dir.join("ctl.sock").to_str().unwrap().to_string(),
         write_map(&dir, MAP),
+        false,
     );
     crate::sink_mock::wait_until("healthy + KEYCLEAR", Duration::from_secs(5), || {
         sink.health() == SinkHealth::Healthy && log.acked() >= 1
@@ -345,6 +364,7 @@ async fn a_module_that_stops_acking_is_reconnected() {
     let sink = ViceSockSink::new(
         dir.join("ctl.sock").to_str().unwrap().to_string(),
         write_map(&dir, MAP),
+        false,
     );
     crate::sink_mock::wait_until("healthy + KEYCLEAR", Duration::from_secs(5), || {
         sink.health() == SinkHealth::Healthy && log.acked() >= 1
@@ -383,4 +403,56 @@ fn banner_must_name_vicectl_1() {
     assert!(!banner_ok("HELLO mamectl/1 test indy_4610"));
     assert!(!banner_ok("vicectl/2 machine=C64SC"));
     assert!(!banner_ok("vicectl/10"));
+}
+
+/// `viceptr`: a move and a click go out as `PTR`, in order, if the module can
+/// do it; one that cannot has its pointer records refused as before.
+#[tokio::test]
+async fn a_pointer_goes_out_only_to_a_module_that_has_one() {
+    let at = |seq, x, buttons, ordered| PointerAbs {
+        seq,
+        x,
+        y: 100,
+        width: 768,
+        height: 544,
+        buttons,
+        wheel_v: 0,
+        wheel_h: 0,
+        ordered,
+    };
+    for (tag, banner, has) in [
+        (
+            "ptr",
+            &b"vicectl/1 machine=C64SC keys=132 ptr=geos\n"[..],
+            true,
+        ),
+        ("noptr", BANNER, false),
+    ] {
+        let (dir, listener) = bind(tag);
+        let log: Arc<Mutex<Vec<String>>> = Arc::default();
+        spawn_module_saying(banner, listener, log.clone(), None);
+        let path = dir.join("ctl.sock").to_str().unwrap().to_string();
+        let sink = ViceSockSink::new(path, write_map(&dir, MAP), true);
+        wait_until("KEYCLEAR preamble", || !log.lock().unwrap().is_empty()).await;
+        assert_eq!(sink.backend_name(), "viceptr");
+        let moved = sink.try_pointer_abs(at(1, 200, 0, false));
+        if has {
+            moved.unwrap();
+            wait_until("the move", || log.lock().unwrap().len() == 2).await;
+            sink.try_pointer_abs(at(2, 300, 1, true)).unwrap();
+            sink.try_pointer_abs(at(3, 300, 0, true)).unwrap();
+            wait_until("the click", || log.lock().unwrap().len() == 4).await;
+            assert_eq!(
+                log.lock().unwrap()[1..],
+                [
+                    "PTR 200 100 768 544 0",
+                    "PTR 300 100 768 544 1",
+                    "PTR 300 100 768 544 0"
+                ]
+            );
+        } else {
+            assert_eq!(moved, Err(Reject::Unsupported));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

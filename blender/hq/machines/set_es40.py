@@ -16,12 +16,14 @@ import ports
 
 from machines import deskproen as dp
 from machines import deskproen_desk as desk
+from machines import deskproen_live as live
 from machines import deskproen_mv540 as mon
 from machines import es40_rear as rear
 from machines import paint, place
 from machines import set_es40_art as print_art
 from machines import table_es40 as table
 from machines.deskproen_kit import cord
+from machines.ibm_live import gather
 from machines.mon_mv540 import FOOT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -128,6 +130,8 @@ def build(a, arts):
         cbm.swatch(group, arts["swatch"], m["plate"])
     place(keys, kb_at)
     place(mouse, mouse_at)
+    locks = {n: live.LAMPS[n] for n in ("lamp_num", "lamp_caps", "lamp_scroll")}
+    working = gather({"keyboard": keys}, locks, {})
     # stands in for the table's top while the shade is baked; it is in no group, so it is not exported
     geo.box("shade_table", (table.W, table.D, table.TOP), (at.x, at.y, h - table.TOP - 0.7), m["shell"], 0, 1)
 
@@ -135,6 +139,7 @@ def build(a, arts):
         return place(desk.far(m["shell"]), kb_at) + place(desk.far_mouse(m["shell"]), mouse_at)
 
     return {
+        "controls": working,
         "groups": {"keyboard": keys, "mouse": mouse, "cables": cords},
         "ground": paint(m["shell"]), "far": far, "noao": (),
         "ao_size": {"keyboard": (2048, 1024), "mouse": (512, 512), "cables": (1024, 1024)},

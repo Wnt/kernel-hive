@@ -39,6 +39,17 @@ No photo shows the rear, the underside of the display or its inside.
 | Colour of the picture | white | Datapro report: white P4 phosphor standard, green or amber an option; E shows blue-white | read; Cray's choice is not proved |
 | Picture on the screen | the X-MP's I/O Subsystem console, white on black | `spa/public/posters/crayconsole/desktop.webp`, from the museum's own emulator | the tube's P4 phosphor is white |
 
+## Lamps
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| `lamp_caps` | the red window of the CAPS LOCK key, 4.9 x 2.5 | K (`d80/Keyboard.jpg`, 34.6 px/mm; `nappis-key-caps-face-up.jpg`) | SCALED |
+| That a lamp is behind it | this key alone has no cross stem but a round opening up to its window | K (`nappis-key-caps-face-down.jpg`) | read from the photo; the lamp itself is in no photo |
+| Lit when | the lock is on | the word on the key | PROBABLE; no manual of the Dialogue 80 was found, and the later Ampex 230 shows CAPS on its status line |
+| Colour lit | #ff1414 | the red window; no photo shows it lit | ESTIMATE |
+| Display | no lamp on the bezel | P N D E S | SEEN |
+| Parts that open by hand | none | all photos | SEEN |
+
 ## Inside
 
 | Item | Modelled | Source | Kind |

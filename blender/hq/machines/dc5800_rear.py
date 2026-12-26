@@ -11,6 +11,7 @@ import ultra_ports as up
 
 from machines import dc5800_mark as hp
 from machines.dc5800_front import D, bare, jack, patches, turn, usb
+from machines.dc5800_live import tag
 
 Y = D - 1.6  # face of the main sheet
 BACKWARD, UP = (-1, 0, 0), (0, 0, 1)
@@ -209,8 +210,8 @@ def rj45(m, x, z, y):
     geo.cut(front, [geo.prism("c", o, "y", -7.6, 3, None)], m["void"])
     parts.append(front)
     parts += [geo.box("rjc", (0.45, 5.6, 0.3), ((i - 3.5) * 1.02, -4.4, 3.7), m["gold"], 0) for i in range(8)]
-    for q, lens in ((-4.75, "lens"), (4.75, "lensgreen")):  # windows of the two lamps, beside the latch
-        parts.append(geo.box("rjlamp", (2.5, 0.5, 1.7), (q, -0.75, -4.95), m[lens], 0.15, 1))
+    for q, lens, name in ((-4.75, "lensgreen", "lamp_link"), (4.75, "lens", "lamp_net")):  # windows of the two lamps, beside the latch
+        parts += tag(name, geo.box("rjlamp", (2.5, 0.5, 1.7), (q, -0.75, -4.95), m[lens], 0.15, 1))
     return turn(parts, x, z, y, -90)
 
 

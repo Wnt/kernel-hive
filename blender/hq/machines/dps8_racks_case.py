@@ -258,7 +258,7 @@ def ribbon(s, pts, w, spot):
         s.add([tuple(spot(*c)) for c in (a[i], a[j], b[j], b[i])], (0, -1, 0))
 
 
-def strip(m, arts, side, word, number, lit):
+def strip(m, arts, side, word, number):
     """Decorative panel (left door) or operator's panel (right door), with everything on it."""
     p0, p1 = lay.PLATE
     u0 = p0 if side > 0 else -p1
@@ -307,9 +307,8 @@ def strip(m, arts, side, word, number, lit):
         for i, x in enumerate(lay.LAMPS):
             c = spot(x, lay.LAMP_Y, 0)
             out.append(geo.cylinder("bezel", 3.6, c.y - 0.9, c.y + 0.2, "y", m["void"], (c.x, c.z), 14))
-            red = i < 2
-            col = m[("lampred" if red else "green") if lit(i) else ("dimred" if red else "dim")]
-            rings = [geo.xz([(c.x + q * a, c.z + q * b) for a, b in unit(12)], c.y - e) for q, e in ((2.3, 0.5), (2.2, 1.9), (1.5, 2.8), (0.5, 3.2))]
+            col = m["dimred" if i < 2 else "dim"]
+            rings = [geo.xz([(c.x + q * a, c.z + q * b) for a, b in unit(12)], c.y - e) for q, e in ((2.3, 0.5), (2.2, 1.9), (1.2, 3.0))]
             out.append(geo.loft("lamp", rings, col, cap0=False))
         for x0, x1, y0, y1 in (lay.STOP, lay.KEYS):
             out.append(slab(lambda u, v, e: front(u, v, e + d), "keyframe", u0 + x0 * wide, u0 + x1 * wide, z1 - y1 * lay.K, z1 - y0 * lay.K, 1.6, m["void"], 0.5))

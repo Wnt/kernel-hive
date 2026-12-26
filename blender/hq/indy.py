@@ -5,7 +5,7 @@ import sgi
 import sgi_art
 import sgi_input
 import sgi_rear
-from machines import place
+from machines import indy_live, place
 
 UNIT, MON = (-60, 95, 0), (-60, -98, sgi.H)
 KEYS, MOUSE = (-70, -225, 0), (262, -215, 0)
@@ -97,6 +97,7 @@ def indy(a, arts):
 
     ground = m["blue"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:]
     return {
+        "controls": indy_live.controls({"system": unit, "monitor": mon, "keyboard": keys}),
         "groups": {"system": unit, "monitor": mon + cam, "keyboard": keys, "mouse": mouse, "cables": cables},
         "glass": glass, "ground": ground, "far": far, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "mouse": (512, 512), "keyboard": (2048, 1024)},

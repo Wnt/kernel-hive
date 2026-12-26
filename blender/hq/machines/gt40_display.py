@@ -7,6 +7,7 @@ desk top, millimetres. Sizes and their proof: gt40.sources.md.
 import math
 
 import geo
+from machines import gt40_live as live
 from parts import mark, wide
 
 # --- cover ---------------------------------------------------------------------------------------
@@ -282,7 +283,7 @@ def controls(m, arts):
     # the lamp: a long red lens in a dark knurled ring
     p = at(14.0, 93.0)
     out.append(turned("lampnut", ((5.6, PLATE), (5.6, PLATE - 3.4), (4.6, PLATE - 4.0)), p, m["dark"], n=16))
-    out.append(turned("lamp", ((4.1, PLATE - 3), (4.1, PLATE - 10.2), (3.2, PLATE - 12.0), (1.6, PLATE - 12.6)), p, m["lens"], n=10))
+    out += live.tag("lamp_monitor", turned("lamp", ((4.1, PLATE - 3), (4.1, PLATE - 10.2), (3.2, PLATE - 12.0), (1.6, PLATE - 12.6)), p, m["lens"], n=10))
     x, z = at(*JACK)
     out.append(geo.cylinder("jacknut", 7.6, PLATE - 2.4, PLATE, "y", m["steel"], (x, z), 6, 0.4))
     out.append(geo.cylinder("jack", 5.6, PLATE - 4.6, PLATE, "y", m["steel"], (x, z), 20, 0.4))

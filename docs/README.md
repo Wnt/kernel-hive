@@ -108,7 +108,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/aros.md](guests/aros.md) | AROS x86 (AmigaOS re-implementation) under QEMU — distinct from amiga500. |
 | [guests/atarist.md](guests/atarist.md) | Atari ST kiosk. |
 | [guests/bootos.md](guests/bootos.md) | bootOS — an OS in one 512-byte boot sector, on a 360K floppy of one-sector games; keyboard-only, floppy-as-qcow2 golden. |
-| [guests/c64.md](guests/c64.md) | Commodore 64 (VICE) — the reference kiosk implementation. |
+| [guests/c64.md](guests/c64.md) | Commodore 64 with GEOS 2.0 — host-native VICE x64sc: a work disk with geoWrite and geoPaint, an absolute pointer, and an MPS-803 whose pages come out in the 3D hall. |
 | [guests/c64basic.md](guests/c64basic.md) | Commodore 64 (PAL breadbin) at BASIC V2 READY — host-native VICE x64sc, the c64 station's binary in its own asset dir; the C64 the type-in code editor types into. |
 | [guests/daybreak.md](guests/daybreak.md) | Xerox 6085 "Daybreak" running ViewPoint 2.0.5, via the Dwarf/Draco Mesa emulator in a bare-X kiosk. |
 | [guests/datarover.md](guests/datarover.md) | General Magic DataRover 840 (1998): Magic Cap 3.1.2 from its own ROM, host-native MAME in a cell; its fax modem is a line of sound to the museum telephone exchange. |

@@ -5,6 +5,7 @@ on four castors. Openings and controls scaled from gallery photo 01 by a homogra
 """
 
 import geo
+from machines import star8010_live as live
 from parts import mark
 
 W, H, D = 304.8, 635.0, 647.7  # 12 x 25 x 25.5 in
@@ -188,9 +189,9 @@ def bar(m, x, y, z, name="lip", r=0.8, mat="black"):
 
 
 def bezel(m):
-    """Plain strips above and below the drive's slot: one moulding with it (figure 4-5, item 7)."""
+    """Plain strips above and below the drive: one moulding with its lower plate (figure 4-5, item 7)."""
     x = (-109, 109)
-    return [bar(m, x, (IN, IN + 6), (553, 601)), bar(m, x, (IN - 3, IN + 4), (550.5, 553.5)), bar(m, x, (IN, IN + 6), (459, 483)),
+    return [bar(m, x, (IN - 3, IN + 6), (583.5, 601)), bar(m, x, (IN, IN + 6), (459, 483)),
             bar(m, x, (IN - 3, IN + 4), (480.5, 483.5)), bar(m, x, (IN - 3, IN + 4), (455.5, 458.5))]  # fmt: skip
 
 
@@ -205,25 +206,18 @@ def bay_frame(m):
 
 
 def floppy(m):
-    """8 in drive, half height, round its own origin: middle of the front, foot of the bezel."""
-    k = m["black"]
-    x = (-109, 109)
-    parts = [bar(m, x, (0, 8), (-6, 27)), bar(m, x, (0, 8), (43, 56)), bar(m, x, (8, 12), (20, 50), "slotback", 0, "void")]
-    parts += [bar(m, x, (-2.2, 4), (27, 29.5)), bar(m, x, (-2.2, 4), (43, 45.5))]
-    parts += [bar(m, (-109, -99), (1, 9), (28, 44)), bar(m, (99, 109), (1, 9), (28, 44))]
-    grip = geo.prism("s", geo.rrect(45, 13, 4, 3, 0, 12), "y", -6, 6, None)
-    geo.cut(parts[0], [grip], k)
-    parts.append(bar(m, (-25, 25), (-5.5, 7), (35, 43.5), "latch", 1.6))
-    parts.append(bar(m, (-23, 23), (-7, -4), (34, 36.4), "latch", 0.9))
-    return parts
+    """Face of the 8 in drive round its own origin: middle of the front, foot of the bezel. Its door is shut."""
+    low = bar(m, (-109, 109), (0, 8), (-6, 27))
+    return [*live.push(m, low), low, *live.drive(m)]
 
 
 def maintenance(m, arts):
-    """Maintenance panel with its flap folded down, round the middle of its foot."""
+    """Maintenance panel with its flap shut, round the middle of its foot."""
     x = (-111, 111)
-    parts = [bar(m, x, (6, 12), (0, 48)), bar(m, x, (-3, 8), (40, 48), "lip", 1.4)]  # back and brow
+    parts = [slab((-113, 113), (-6, 13), (-3, -0.7), 0, m["black"], "foot"), bar(m, x, (6, 12), (-1, 48)), bar(m, x, (-3, 8), (40, 48), "lip", 1.4)]  # back and brow
     parts += [bar(m, (-97, -31), (2.5, 7), (6, 32), "bezel", 1.0)]
     parts.append(mark(m, arts, "digits", 21.5, (-64, 2.3, 19)))
+    parts += live.segments(m["segment"], -64, 19, 2.25)
     parts.append(bar(m, (-24, 99), (2.5, 7), (4.5, 15.5), "bezel", 0.8))
     parts.append(mark(m, arts, "label", 9, (37.5, 2.3, 10)))
     parts.append(slab((-24, 99), (5.6, 6.4), (17, 38), 0, m["void"], "recess"))
@@ -234,8 +228,7 @@ def maintenance(m, arts):
     parts.append(geo.prism("rocker", rock, "x", 58, 83, m["dark"], 0.4, 1))
     for px in (-106, 106):  # fixing screws beside the hinge
         parts.append(geo.cylinder("screw", 2.4, 4.6, 7, "y", m["dark"], (px, 12), 10))
-    flap = [(8, 2.4), (8, 0.4), (-28.5, -2.2), (-29.5, -0.2)]
-    parts.append(geo.prism("flap", flap, "x", -110.5, 110.5, m["dark"], 0.7, 2))
+    parts += live.flap(m)
     return parts
 
 

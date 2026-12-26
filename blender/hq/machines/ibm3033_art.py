@@ -23,7 +23,7 @@ PLATE = (26, 27, 29)
 SANS = "Helvetica"
 TOPCUT, BACK = (5.6, 5.2), 1.3  # how much narrower a key's top is than its pitch, and how far back it sits
 # plain small parts sample one patch each of the decal atlas: fewer materials, fewer draws
-SWATCH = {"red": "#c42a14", "led": "#e0230f", "blue": "#2f78ad", "white": "#dcdad2", "disc": "#a5683c", "slate": "#8d9092",
+SWATCH = {"red": "#c42a14", "ledoff": "#4a120f", "blue": "#2f78ad", "white": "#dcdad2", "disc": "#a5683c", "slate": "#8d9092",
           "gold": "#c2a052", "zinc": "#b9bab8", "ferrule": "#b7bab9", "braid": "#8b8676"}  # fmt: skip
 
 
@@ -57,8 +57,24 @@ def lights(k=60):
     d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(58, 60, 62, 255), width=round(0.3 * k))
     for x, s in ((5.0, "1"), (14.0, "2")):
         write(d, k, x, 5.6, 2.5, s, (176, 178, 176), anchor="ms")
-        d.ellipse(((x - 1.25) * k, 6.7 * k, (x + 1.25) * k, 9.2 * k), fill=(222, 40, 28, 255))
+        d.ellipse(((x - 1.25) * k, 6.7 * k, (x + 1.25) * k, 9.2 * k), fill=(74, 18, 15, 255))  # dark: the lens lies over it
     return small(im, 3)
+
+
+def guide(k=5):
+    """Cover of the Problem Determination Guide, 244 x 48 mm, with the holes and wire of its binding along the front edge."""
+    im = canvas(244, 48, k, (226, 222, 210, 255))
+    d = art.ImageDraw.Draw(im)
+    ink = (52, 52, 54)
+    write(d, k, 20, 9, 2.6, "Systems", ink)
+    logo(d, 20 * k, 27 * k, 17 * k, (*ink, 255))
+    for y, s in ((29, "3278 Display Station"), (34, "Problem Determination Guide")):
+        write(d, k, 53, y, 2.6, s, ink)
+    for i in range(48):
+        x = 4.5 + i * 5
+        d.rectangle((x * k, 40.5 * k, (x + 1.8) * k, 43 * k), fill=(60, 56, 50, 255))
+        d.rectangle(((x + 0.3) * k, 41.5 * k, (x + 1.2) * k, 48 * k), fill=(38, 36, 34, 255))
+    return im
 
 
 def rocker(k=60):
@@ -439,7 +455,7 @@ def artwork(a):
         pics[name] = pic
 
     for n, f in (("module", module), ("badge", badge), ("rating", rating), ("model", model), ("lights", lights), ("rocker", rocker),
-                 ("nameplate", nameplate), ("approval", approval), ("inlet", inlet), ("slot", slot)):  # fmt: skip
+                 ("nameplate", nameplate), ("approval", approval), ("inlet", inlet), ("slot", slot), ("guide", guide)):  # fmt: skip
         add(n, f())
     add("contrast", knob("contrast"))
     add("bright", knob("bright"))
@@ -453,10 +469,10 @@ def artwork(a):
     for n, c in SWATCH.items():
         add("sw_" + n, art.Image.new("RGBA", (12, 12), (*(int(c[i : i + 2], 16) for i in (1, 3, 5)), 255)))
     tall = ("module", "rocker", "rating", "lights")  # these fill the first shelf from side to side
-    at = art.Atlas(2048, 2048)
+    at = art.Atlas(2048, 2304)
     for n, pic in sorted(pics.items(), key=lambda q: -q[1].height - (900 if q[0] in tall else 0)):  # tallest first packs the shelves
         out[n] = (at.add(pic), pic.width / pic.height)
-    at.im.crop((0, 0, 2048, 2048)).save(f"{a}/ibm3033_decals.png")
+    at.im.save(f"{a}/ibm3033_decals.png")
     out["swatch"] = {}
     for n in SWATCH:
         r = out.pop("sw_" + n)[0]

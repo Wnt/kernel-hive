@@ -53,6 +53,15 @@ Frame: axis of the C, floor, millimetres; phi from the front (-y) toward +x.
 | ref_panel | `xmp-Cray-XMP48-p1010244.jpg` |
 | ref_wedge | `xmp-Cray-xmp-Blu1.jpg` (another machine: blue, two clear columns) |
 
+## Lamps
+
+| Lamp | Where | Meaning | Source |
+|---|---|---|---|
+| `lamp_lpn_<cpu>_high`, `_low` | control panel on the right end cabinet: a pair marked LPN over the ENABLE and IDLE switch of each processor; CPU 2 and 0 above, 3 and 1 below; red | logical processor number of that processor in two bits: INFERRED from the letters and from there being two lamps for four processors; that the left one is the higher bit is an ESTIMATE | 244 (place, count, colour, words) |
+
+They are dark in the model; in 244 the machine is off and the lenses only catch the light. No other lamp was found on the mainframe.
+Nothing opens for a visitor: the doors, seats and covers of the X-MP are lifted off, not swung, and no photo shows one half open. The opened version takes them off.
+
 ## Inside
 
 The version that comes apart: `crayxmp_open.py`, `crayxmp_inside.py`, `crayxmp_slots.py`, `crayxmp_inside_art.py`. No photo shows the EPFL machine open but for its two

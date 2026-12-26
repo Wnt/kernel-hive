@@ -10,6 +10,7 @@ import geo
 import keyboard as kb
 from machines import dialogue80_art as da
 from machines import dialogue80_layout as lay
+from machines import dialogue80_live as live
 from parts import mark
 
 PW, PD, PR, PX, PY = lay.PLATE
@@ -107,12 +108,17 @@ def keys(m, arts):
                 0.0 if w > 4 else 0.45,
             )
             k.rect = rect
+            if s == live.KEY:
+                lamp = k.x + k.w / 2, -k.y - k.h / 2 + 0.5, rect
             ks.append(k)
         flat = dict.fromkeys((-1.5, 0, 1, 2, 3, 4), (0, 0))
         ob = kb.caps(
             "caps", ks, {"a": m["key"]}, arts["keys"]["mid"][tone], da.TOP, 14.0, 0.6, flat, 1.5, True, 2, plain=True
         )
-        out.append(lay_on(geo.move(ob, (0, 0, -5))))
+        geo.move(ob, (0, 0, -5))
+        if tone == "a":
+            out += [lay_on(o) for o in live.window(ob, *lamp, m["key"])]
+        out.append(lay_on(ob))
     return out
 
 

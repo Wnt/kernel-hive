@@ -13,7 +13,7 @@ How the cabinet comes apart (photos of an open Alto II, drawing 216299):
 """
 
 import geo
-from machines import alto_art, alto_cabinet, alto_desk, alto_display, alto_drive, paint, place
+from machines import alto_art, alto_cabinet, alto_desk, alto_display, alto_drive, alto_live, paint, place
 from machines.alto_cabinet import CORD, DROWS, DX, FLOOR, J5, PY, H, tint
 from machines.alto_open import open_art, open_kit
 
@@ -136,6 +136,7 @@ def build(a, arts):
             "panel_leads": {"of": "cables", "parts": leads, "pivot": (0, DISP[1] + 440, 300), "move": (0, 240, 0), "order": 1},
             "panel_drive": {"of": "cabinet", "parts": drive, "pivot": (0, CAB[1] - 70, 490), "move": (0, -420, 0), "order": 2},
         },
+        "controls": alto_live.controls(drive, CAB),
         "bays": {"cabinet": tuple(tuple(p + q for p, q in zip(c, CAB, strict=True)) for c in room)},
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",), "far_cables": True, "far_size": 2048,
         "ao_size": {"cabinet": (2048, 2048), "display": (2048, 2048), "keyboard": (2048, 1024), "small": (1024, 1024), "cables": (512, 512)},
