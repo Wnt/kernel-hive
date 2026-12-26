@@ -115,8 +115,9 @@ def guest_state(name, conf):
 def session_activity(name):
     """Is a visitor connected RIGHT NOW, from a bounded journal tail.
 
-    The daemon pairs SESSION_ACCEPTED with SESSION_ENDED, so the LAST of the two
-    in the window answers the question without replaying the whole invocation.
+    The daemon pairs SESSION_ACCEPTED with SESSION_ENDED, so counting both in the
+    window answers the question without replaying the whole invocation. Counting,
+    not the last of the two: one visitor leaving must not hide another who stays.
     No session line in the window means nobody has connected recently; that is
     reported as idle, and 'unknown' is never guessed as busy.
     """
@@ -125,15 +126,15 @@ def session_activity(name):
         r = subprocess.run(argv, capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    last = None
+    live = 0
     for line in r.stdout.splitlines():
         if "SESSION_ACCEPTED" in line or "WebRTC session lease started" in line:
-            last = True
+            live += 1
         elif "SESSION_ENDED" in line or "WebRTC session lease ended" in line:
-            last = False
-        elif line.startswith("[streamhost] tile="):
-            last = False  # a fresh invocation has no inherited sessions
-    return bool(last)
+            live = max(0, live - 1)  # its start may predate the window
+        elif line.startswith("[streamhost] tile=") or "-> guest paused" in line:
+            live = 0  # a fresh invocation, or a daemon that saw no sessions for its grace
+    return live > 0
 
 
 def readiness(name):

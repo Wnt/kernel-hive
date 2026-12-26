@@ -287,6 +287,7 @@ capture.
   not symmetric: over-skipping costs a deferred restart, under-skipping costs
   somebody's work.
 * **A station with a visitor connected right now.** `--include-busy` overrides.
+  Asked again right before each wave, because a roll outlasts the plan's check.
 * **Anything named with `--exclude`**, or not named by `--only`.
 
 ### Paused is not parked

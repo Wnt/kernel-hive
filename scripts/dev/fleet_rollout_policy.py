@@ -124,6 +124,19 @@ def claim_owner(station, entry, claims):
     return None
 
 
+VISITOR_SKIP = "a visitor is connected (--include-busy to restart anyway)"
+
+
+def split_busy(wave, tiles_state):
+    """(stations free to restart, stations with a visitor) for one wave.
+
+    A fleet roll takes close to an hour, so the plan's own visitor check is stale
+    by the later waves; each wave is asked again right before it restarts.
+    """
+    busy = [s for s in wave if (tiles_state.get(s) or {}).get("busy")]
+    return [s for s in wave if s not in busy], busy
+
+
 def classify(entries, order, tiles_state, claims, excludes=(), only=(), skip_paused=False, skip_busy=True):
     """Split the ordered station list into (targets, [(station, reason)])."""
     targets, skipped = [], []
@@ -142,7 +155,7 @@ def classify(entries, order, tiles_state, claims, excludes=(), only=(), skip_pau
             if owner:
                 skipped.append((station, f"kh-claim held by session '{owner}'"))
             elif skip_busy and state.get("busy"):
-                skipped.append((station, "a visitor is connected (--include-busy to restart anyway)"))
+                skipped.append((station, VISITOR_SKIP))
             elif skip_paused and state.get("paused"):
                 skipped.append((station, "guest paused (--skip-paused was given)"))
             else:

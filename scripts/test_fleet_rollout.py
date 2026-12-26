@@ -215,6 +215,10 @@ class ClassifyTest(unittest.TestCase):
         targets, _ = self.classify(skip_busy=False)
         self.assertIn("a", targets)
 
+    def test_a_visitor_who_came_after_the_plan_is_left_out_of_the_wave(self):
+        self.state["a"] = active(busy=True)
+        self.assertEqual(ROLLOUT.split_busy(["a", "b"], self.state), (["b"], ["a"]))
+
     def test_idle_pause_is_the_normal_resting_state_and_does_not_skip(self):
         # 36 of 71 live stations are paused at any moment; skipping them would
         # roll out nothing at all.
