@@ -2,7 +2,7 @@
 // machine comes apart, the piece of the light picture under it is exchanged for
 // one computed without the machine, and put back afterwards. For a machine that
 // left the lineup since the light was computed it stays exchanged.
-import { Texture, Vector2, type WebGLRenderer } from 'three';
+import { Box2, FramebufferTexture, Texture, Vector2, type WebGLRenderer } from 'three';
 import { fetchTexture } from './files';
 import { resized } from './lean';
 import type { HallMachine, Place } from './place';
@@ -25,6 +25,27 @@ async function lightest({ at: [x, y], size: [w, h] }: Omit<Piece, 'bare'>, first
   return both;
 }
 
+/** Waits until the card has done what it was given: a copy asks it for its settings, and the page stops until it answers. */
+async function atRest(renderer: WebGLRenderer) {
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!mark) return;
+  gl.flush();
+  while (!gl.isContextLost() && gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED) {
+    await new Promise((resolve) => { setTimeout(resolve, 8); });
+  }
+  gl.deleteSync(mark);
+}
+
+/** A piece of the light as it is now, copied on the graphics card: cut out of the whole
+ *  picture on the page it takes a quarter of a second, in which nothing moves. */
+function cut(renderer: WebGLRenderer, light: Texture, x: number, y: number, w: number, h: number) {
+  const piece = new FramebufferTexture(w, h);
+  renderer.initTexture(light);
+  renderer.copyTextureToTexture(light, piece, new Box2(new Vector2(x, y), new Vector2(x + w, y + h)));
+  return piece;
+}
+
 export class BareTable {
   private patches: Patch[] = [];
   private on = false;
@@ -42,17 +63,22 @@ export class BareTable {
       if (share !== 1) bare.image = await resized(bare.image as ImageBitmap, ...own(size));
       return { key, at: own(at), size: own(size), bare };
     }));
+    await atRest(renderer);
     table.patches = await Promise.all(pieces.map(async (piece) => {
       const { at: [x, y], size: [w, h] } = piece;
       const others = pieces.filter((one) => one.key !== piece.key && one.at[0] < x + w && x < one.at[0] + one.size[0]
         && one.at[1] < y + h && y < one.at[1] + one.size[1]);
       const bare = others.length ? await lightest(piece, piece.bare.image as ImageBitmap, others) : piece.bare;
+      const away = [piece, ...others].filter(({ key }) => gone.has(key));
+      if (!away.length) return { at: new Vector2(x, y), bare, stood: cut(renderer, light, x, y, w, h) };
       const baked = await createImageBitmap(light.image as ImageBitmap, x, y, w, h, {
         premultiplyAlpha: 'none', colorSpaceConversion: 'none',
       });
-      const stood = await lightest(piece, baked, [piece, ...others].filter(({ key }) => gone.has(key)));
-      return { at: new Vector2(x, y), bare, stood };
+      return { at: new Vector2(x, y), bare, stood: await lightest(piece, baked, away) };
     }));
+    // To have them there before the copy too.
+    for (const { bare } of table.patches) renderer.initTexture(bare);
+    await atRest(renderer);
     return table;
   }
 
