@@ -1,0 +1,537 @@
+{
+ "name": "IBM PS/2 Model 80",
+ "stations": [],
+ "views": {
+  "sarja": [
+   [
+    1.7,
+    1.5,
+    2.3
+   ],
+   [
+    0.44,
+    0.5,
+    0
+   ],
+   32,
+   1500,
+   1200
+  ],
+  "sarja_taka": [
+   [
+    1.3,
+    1.4,
+    -2.2
+   ],
+   [
+    0.42,
+    0.5,
+    -0.1
+   ],
+   32,
+   1500,
+   1200
+  ],
+  "s_portit": [
+   [
+    0.25,
+    0.85,
+    -1.0
+   ],
+   [
+    0.1,
+    0.35,
+    -0.25
+   ],
+   34,
+   1300,
+   1200
+  ],
+  "s_reuna": [
+   [
+    0.75,
+    1.15,
+    -1.0
+   ],
+   [
+    0.45,
+    0.6,
+    -0.36
+   ],
+   34,
+   1400,
+   1100
+  ],
+  "yleis": [
+   [
+    -0.95,
+    0.95,
+    1.6
+   ],
+   [
+    0.2,
+    0.42,
+    0
+   ],
+   36,
+   1400,
+   1200
+  ],
+  "edesta": [
+   [
+    0,
+    0.3,
+    2.4
+   ],
+   [
+    0,
+    0.3,
+    0
+   ],
+   16,
+   900,
+   1300
+  ],
+  "takaa": [
+   [
+    0,
+    0.3,
+    -2.4
+   ],
+   [
+    0,
+    0.3,
+    0
+   ],
+   16,
+   900,
+   1300
+  ],
+  "vasen": [
+   [
+    -2.4,
+    0.3,
+    0
+   ],
+   [
+    0,
+    0.3,
+    0
+   ],
+   16,
+   1200,
+   1300
+  ],
+  "oikea": [
+   [
+    2.4,
+    0.3,
+    0
+   ],
+   [
+    0,
+    0.3,
+    0
+   ],
+   16,
+   1200,
+   1300
+  ],
+  "ylh": [
+   [
+    0,
+    2.6,
+    0.01
+   ],
+   [
+    0,
+    0.3,
+    0
+   ],
+   16,
+   1000,
+   1300
+  ],
+  "pohja": [
+   [
+    0.5,
+    -1.2,
+    0.5
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   26,
+   1200,
+   1300
+  ],
+  "ref_edesta": [
+   [
+    0.1404,
+    0.7,
+    0.7753
+   ],
+   [
+    -0.023,
+    0.2633,
+    0.0055
+   ],
+   50.56,
+   900,
+   1350,
+   [],
+   2.21
+  ],
+  "ref_vasen_takaa": [
+   [
+    -0.7047,
+    0.5732,
+    -0.5442
+   ],
+   [
+    -0.0398,
+    0.2859,
+    -0.0101
+   ],
+   43.61,
+   900,
+   1350,
+   [],
+   0.57
+  ],
+  "ref_sivu": [
+   [
+    -5.0954,
+    0.5447,
+    6.5727
+   ],
+   [
+    -4.5428,
+    0.5176,
+    5.8627
+   ],
+   4.9,
+   1100,
+   1106,
+   [],
+   -0.18
+  ],
+  "ref_etu_lahi": [
+   [
+    0.0828,
+    0.6376,
+    0.6659
+   ],
+   [
+    -0.0587,
+    0.3438,
+    -0.1729
+   ],
+   32.53,
+   900,
+   1350,
+   [],
+   1.0
+  ],
+  "ref_oikea": [
+   [
+    0.4427,
+    0.7273,
+    0.5656
+   ],
+   [
+    -0.0291,
+    0.2713,
+    -0.0504
+   ],
+   45.74,
+   900,
+   1350,
+   [],
+   5.09
+  ],
+  "ref_takaa": [
+   [
+    -0.1155,
+    0.6138,
+    -0.7501
+   ],
+   [
+    0.0487,
+    0.2316,
+    0.048
+   ],
+   52.52,
+   900,
+   1350,
+   [],
+   0.31
+  ],
+  "ref_liittimet": [
+   [
+    0.0112,
+    0.4308,
+    -0.5064
+   ],
+   [
+    0.0397,
+    0.2052,
+    0.3644
+   ],
+   46.27,
+   900,
+   1350,
+   [],
+   1.95
+  ],
+  "ref_kortit": [
+   [
+    0.0068,
+    0.1552,
+    -0.6298
+   ],
+   [
+    0.0051,
+    0.1079,
+    0.2689
+   ],
+   50.56,
+   900,
+   1350,
+   [],
+   0.76
+  ]
+ },
+ "with": [
+  {
+   "model": "table_ps2m80",
+   "pos": [
+    0.636,
+    0.0,
+    0.0
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "mon_ps2m80",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotY": 0,
+   "screen": true
+  },
+  {
+   "model": "set_ps2m80",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotY": 0
+  }
+ ],
+ "page": {
+  "maker_year": "IBM, 1987",
+  "intro": "IBM's first computer with the 80386 processor in the PS/2 family, built as a tower that stands on the floor. This one is the type 8580-071 with a 16 MHz processor, 2 MB of memory and a 70 MB disk.",
+  "dims": [
+   [
+    "Tower",
+    "597 x 165 x 483 mm with its feet, which turn out to 318 mm. From IBM's Technical Reference. The front, sides, top and rear are measured from photos of one real 8580-071."
+   ],
+   [
+    "Diskette drives",
+    "Two 3.5-inch drives of 1.44 MB. IBM sold the machine with one; the second was an option, and the photographed machine has it."
+   ],
+   [
+    "Label",
+    "Only the type number is shown. The serial number and the bar-code label at the rear are left out."
+   ],
+   [
+    "Display",
+    "IBM 8513, 12-inch colour, for the 640 x 480 of the VGA on the system board. IBM listed the 8503, 8512, 8513 and 8514 for this machine."
+   ],
+   [
+    "Keyboard and mouse",
+    "IBM Model M and the two-button PS/2 mouse, with their leads in the real sockets."
+   ],
+   [
+    "Table",
+    "900 x 700 x 720 mm, our own choice."
+   ],
+   [
+    "Left out",
+    "Mains cords."
+   ],
+   [
+    "Inside",
+    "The first system board of the Model 80, the ESDI disk adapter in slot 8, two memory cards of 1 MB and a 70 MB disk. Depths and heights are measured from a photo square to an open machine; the disk adapter and the memory card are drawn from photos of the same cards."
+   ],
+   [
+    "Estimates inside",
+    "How far each part reaches from left to right, the middle of the system board that the disk hides, the back of the drives and of the front, the supports behind the disk, and the routes of the leads. The tracks on the boards are drawn, not copied."
+   ]
+  ],
+  "cams": [
+   [
+    "Whole set",
+    [
+     1.7,
+     1.5,
+     2.3
+    ],
+    [
+     0.44,
+     0.5,
+     0
+    ],
+    32
+   ],
+   [
+    "Overview",
+    [
+     -0.7,
+     0.8,
+     1.3
+    ],
+    [
+     0.02,
+     0.3,
+     0
+    ],
+    28
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.3,
+     2.4
+    ],
+    [
+     0,
+     0.3,
+     0
+    ],
+    16
+   ],
+   [
+    "Switch and drives",
+    [
+     0.12,
+     0.6,
+     0.62
+    ],
+    [
+     0,
+     0.49,
+     0.22
+    ],
+    30
+   ],
+   [
+    "Badge",
+    [
+     -0.02,
+     0.26,
+     0.5
+    ],
+    [
+     -0.03,
+     0.19,
+     0.24
+    ],
+    24
+   ],
+   [
+    "Rear",
+    [
+     -0.35,
+     0.75,
+     -1.5
+    ],
+    [
+     0,
+     0.3,
+     -0.2
+    ],
+    28
+   ],
+   [
+    "Connectors",
+    [
+     -0.06,
+     0.42,
+     -0.62
+    ],
+    [
+     -0.03,
+     0.34,
+     -0.24
+    ],
+    32
+   ],
+   [
+    "Keyboard",
+    [
+     0.65,
+     1.3,
+     0.95
+    ],
+    [
+     0.63,
+     0.72,
+     0.2
+    ],
+    34
+   ]
+  ]
+ },
+ "open": [
+  {
+   "unit": "ps2m80",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.7,
+      0.8,
+      1.3
+     ],
+     [
+      0.02,
+      0.3,
+      0
+     ]
+    ],
+    "1": [
+     [
+      -1.3,
+      0.75,
+      0.75
+     ],
+     [
+      -0.05,
+      0.3,
+      0
+     ]
+    ],
+    "10": [
+     [
+      -1.55,
+      1.0,
+      1.4
+     ],
+     [
+      -0.15,
+      0.33,
+      0.05
+     ]
+    ]
+   }
+  }
+ ]
+}

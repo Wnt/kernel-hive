@@ -71,6 +71,10 @@ The console of the PDP-11/70 shows the processor that Open SIMH simulates inside
 read from the guest's memory, at addresses that the golden settles. After a new golden, print the line again with
 `scripts/dev/simh-panel.py <station> <simulator>`; with a stale one the panel stays dark or shows nonsense.
 
+A device beside the machine that an emulator plays along with it writes its display into a file, which the station names in
+`SH_DISPLAY_TEXT` (`display_text.rs`): `mt32:20:mt32.lcd` is the MT-32 of the Atari ST. The text goes out with the lamps, and the
+hall writes it on the pane that the model names `lcd` (`hall/display.ts`).
+
 A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0`, `lsi_run`, `ready_<n>`, `addressing_22` and `<word>_power`, `_ready`, `_normal`, `_confidence_a<n>`
 are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
 

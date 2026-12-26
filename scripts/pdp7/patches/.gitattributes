@@ -1,0 +1,2 @@
+# SIMH's sources have CRLF line ends, and so has the patch
+simh-graphic2.patch -text

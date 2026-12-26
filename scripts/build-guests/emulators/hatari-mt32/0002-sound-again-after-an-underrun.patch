@@ -1,0 +1,22 @@
+SDL 2 gives an ALSA device up for good when it finds an underrun while it waits
+(ALSA_WaitDevice), and only tells the program so. A machine that is short of time for
+a moment, or was paused, was silent from then on. Open the device again.
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -558,6 +558,15 @@
+ 			Main_RequestQuit(0);
+ 			break;
+ 
++		 case SDL_AUDIODEVICEREMOVED:
++			if (!event.adevice.iscapture && ConfigureParams.Sound.bEnableSound)
++			{
++				Audio_UnInit();
++				Audio_Init();
++				Sound_BufferIndexNeedReset = true;
++			}
++			break;
++
+ 		 case SDL_KEYDOWN:
+ 			if (event.key.repeat) {
+ 				bContinueProcessing = true;

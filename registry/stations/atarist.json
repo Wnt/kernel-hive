@@ -142,6 +142,8 @@
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0",
         "-usb -device usb-tablet",
         "-netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5816-:22 -device e1000,netdev=n0",
+        "-object memory-backend-file,id=mt32,size=1M,share=on,mem-path=\"$BASE/mt32.lcd\"",
+        "-device ivshmem-plain,memdev=mt32,master=on,addr=0x1e",
         "-qmp unix:$BASE/qmp.sock,server=on,wait=off",
         "-pidfile $BASE/qemu.pid"
       ],
@@ -163,6 +165,8 @@
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0",
           "-usb -device usb-tablet",
           "-netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5816-:22 -device e1000,netdev=n0",
+          "-object memory-backend-file,id=mt32,size=1M,share=on,mem-path=\"$BASE/mt32.lcd\"",
+          "-device ivshmem-plain,memdev=mt32,master=on,addr=0x1e",
           "-qmp unix:$BASE/qmp.sock,server=on,wait=off",
           "-pidfile $BASE/qemu.pid"
         ]
@@ -211,7 +215,7 @@
   "emulator": {
     "family": "Hatari",
     "version": "2.5.0",
-    "source": "apt hatari in the trixie overlay + EmuTOS (scripts/build-guests/tiles/atarist.sh)",
+    "source": "Hatari with Munt's MT-32 on its MIDI port (scripts/build-guests/emulators/build-hatari-mt32.sh) + EmuTOS (scripts/build-guests/tiles/atarist.sh)",
     "driver": "Atari ST"
   },
   "ui": "desktop",
@@ -223,7 +227,7 @@
     "snapshot": "golden",
     "mouse": "UNVERIFIED",
     "keyboard": "UNVERIFIED",
-    "fixture": "Atari ST EmuTOS GEM desktop (menu bar, DISK A/B, TRASH, PRINTER) in Hatari, mono ST-high; YM2149->ALSA->AC97. Emulator-bridge tile added 2026-07-08."
+    "fixture": "Atari ST EmuTOS GEM desktop (menu bar, DISK A/B, TRASH, PRINTER) in Hatari, mono ST-high; YM2149 and a Roland MT-32 on the MIDI port->ALSA->AC97. Emulator-bridge tile added 2026-07-08."
   },
   "migrationExceptions": []
 }
