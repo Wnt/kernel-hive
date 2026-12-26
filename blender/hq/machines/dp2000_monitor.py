@@ -10,6 +10,8 @@ import geo
 import ports
 from geo import Vector
 
+from machines import dp2000_live as live
+
 try:
     import bmesh
     import bpy
@@ -241,8 +243,11 @@ INLET = (51.5, BACK + 1.6, LOW - 12.2)
 EXIT = (-38.0, BACK - 1.6, LOW - 12.2)  # where the captive video cable leaves
 
 
+FLAP = (gu(150.4), -2.1, BOTTOM - 14.7)  # hinge line of the flap over the buttons
+
+
 def controls(m, arts):
-    """Bar under the front: raised marks, ten buttons over the open flap, lamp, power button."""
+    """Bar under the front: raised marks, ten buttons behind the flap, lamp, power button."""
     k, out = m["mon"], []
     z1, z0, y = BOTTOM + 1.0, BOTTOM - 15.6, -3.0
 
@@ -252,7 +257,7 @@ def controls(m, arts):
     left, right = seg("barleft", 21, 94), seg("barright", 206.6, 258)
     a, b = gu(94), gu(206.6)
     mid = geo.box("barmid", (b - a, 50, z1 - z0), ((a + b) / 2, y + 8 + 25, z0), k, 0)
-    floor = geo.box("barfloor", (b - a, 10, 2), ((a + b) / 2, y + 5.4, z0), k, 0.4, 1)
+    floor = geo.box("barfloor", (b - a, 7.6, 2), ((a + b) / 2, y + 6.6, z0), k, 0.4, 1)
     px0, px1 = gu(226.4), gu(246)
     geo.cut(right, [geo.box("s", (px1 - px0, 30, 18), ((px0 + px1) / 2, y + 10, z0 - 3), None, 0.8, 1)], k)
     pwr = geo.box("pwr", (px1 - px0 - 1.4, 24, 14.4), ((px0 + px1) / 2, y + 12.5, z0 + 0.2), k, 0.9, 2)
@@ -263,21 +268,16 @@ def controls(m, arts):
     rect, asp = arts["power"]
     out.append(geo.decal("d_pwr", 5 * asp, 5, (gu(236.4), y + 0.42, gv(-44.2)), (1, 0, 0), UP, m["decal"], rect))
     out.append(geo.box("lampwell", (7.6, 0.5, 3.8), (gu(218), y - 0.02, gv(-42) - 1.9), k, 1.2, 1))
-    out.append(geo.box("lamp151", (6.6, 1.6, 2.9), (gu(218), y - 0.2, gv(-42) - 1.45), m["lamp"], 1.2, 2))
+    out += live.tag("lamp_monitor", geo.box("lamp151", (6.6, 1.6, 2.9), (gu(218), y - 0.2, gv(-42) - 1.45), m["offgreen"], 1.2, 1))
     for i in range(10):
         x, z = gu(111.8 + 9.44 * i), gv(-41.4)
         c = [(math.cos(2 * math.pi * j / 16), math.sin(2 * math.pi * j / 16)) for j in range(16)]
         out.append(geo.face("bwell", [(x + 4.15 * p, y + 7.85, z + 4.15 * q) for p, q in c], (0, -1, 0), m["void"]))
         rings = [geo.xz([(x + r * p, z + r * q) for p, q in c], y + d) for r, d in ((3.7, 7.9), (3.7, 5.4), (3.35, 4.5), (2.5, 3.7), (1.2, 3.25))]
         out.append(geo.loft("bcap", rings, m["mbtn"], False, True))
-    out.append(geo.box("wheel", (11, 5, 2.6), (gu(101), y + 5.6, z1 - 3.6), m["void"], 0.4, 1))
-    # the flap hangs open from the bar's lower edge, leaning forward
-    fl = [geo.box("flap151", (110.6, 1.8, 18), (0, 0.9, -18), k, 0.5, 2), geo.box("flaplip", (112, 3.0, 2.2), (0, 0.4, -19.2), k, 0.7, 2),
-          cbm.plate(m, arts, "flap", 108, 13.5, (0, -0.08, -9.4), (1, 0, 0), UP)]  # fmt: skip
-    fl += [geo.box("flapear", (3, 6, 6), (s * 54.4, 2.6, -4.6), k, 0.9, 2) for s in (-1, 1)]
-    for o in fl:
-        geo.move(o, (gu(150.4), y + 1.0, z0 + 2.6), (-34, 0, 0))
-    return out + fl
+    out.append(geo.box("wheel", (11, 5, 2.6), (gu(101), y + 5.6, z1 - 4.9), m["void"], 0.4, 1))
+    out.append(geo.box("barroof", (b - a, 9, 1.9), ((a + b) / 2, y + 7.1, z0 + 14.5), k, 0))  # covers the buttons from above
+    return out + live.monitor_flap(m, arts, FLAP[0], y, z0)
 
 
 def stand(m):

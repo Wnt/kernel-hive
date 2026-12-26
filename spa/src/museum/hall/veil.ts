@@ -1,6 +1,7 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry, type Scene } from 'three';
-import { placed } from './ground';
-import type { TourPart } from './place';
+import { placed, type Ground } from './ground';
+import type { Place, TourPart } from './place';
+import type { Visitor } from './visitor';
 
 const STEPS = 72;
 
@@ -35,4 +36,21 @@ export function veilOf(part: TourPart, scene: Scene) {
   veil.rotation.y = part.place.rotY;
   scene.add(veil);
   return veil;
+}
+
+/** Metres from a door at which one waits for its room. */
+const DOORSTEP = 4;
+
+/** Whether a step to x, z comes too near a room that is still loading: from a few
+ *  metres away the doorway is in the picture, closer only its bare glow. */
+export function shut([x, z]: [number, number], { at: [fromX, fromZ], yaw, trip }: Visitor, ground: Ground, veils: (Veil | null)[], places: (Place | null)[]) {
+  const heading = trip && ground.part(...trip.points[trip.points.length - 1]);
+  return veils.some((veil, i) => {
+    if (!veil || places[i]) return false;
+    const [dx, dz] = [veil.position.x - x, veil.position.z - z];
+    const far = Math.hypot(dx, dz);
+    if (far > DOORSTEP || far >= Math.hypot(veil.position.x - fromX, veil.position.z - fromZ)) return false;
+    // Others only pass by.
+    return trip ? heading === i : -Math.sin(yaw) * dx - Math.cos(yaw) * dz > far / 2;
+  });
 }

@@ -92,6 +92,32 @@
           "note": "If you fall out of the menu, the screen says READY. Type ISPF to return."
         }
       ]
+    },
+    {
+      "heading": "Run a job and read its paper",
+      "blocks": [
+        {
+          "p": "Big work was never typed in and waited for. One handed over a job, and fetched its paper from the printer. In option 6, type:"
+        },
+        {
+          "type": [
+            "SUBMIT 'SYS2.JCLLIB(TESTRPG)'"
+          ]
+        },
+        {
+          "p": "MVS compiles a small RPG program and runs it. After some seconds the 3211 line printer types it all out: a page with the job's name in large letters, the log, the program, and what the program had to say."
+        },
+        {
+          "steps": [
+            "Go to the printer and take the paper in your hand.",
+            "Turn the pages until HELLO, WORLD.",
+            "Before the next job, press Enter until the line after ===> is empty."
+          ]
+        },
+        {
+          "note": "PRINTOFF 'SYS2.JCLLIB(CREDITS)' prints a text as it is, without a job."
+        }
+      ]
     }
   ]
 }

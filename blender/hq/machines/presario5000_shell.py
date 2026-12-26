@@ -83,8 +83,8 @@ def full(half, k=6):
     return [*right, *((-x, z) for x, z in right[-2:0:-1])]
 
 
-def cast(poly, centre, way):
-    """Where the ray from `centre` along `way` leaves the outline."""
+def cast(poly, centre, way, short=0.0):
+    """Where the ray from `centre` along `way` leaves the outline, or `short` of there."""
     best = None
     for (x0, z0), (x1, z1) in zip(poly, poly[1:] + poly[:1], strict=True):
         ex, ez = x1 - x0, z1 - z0
@@ -95,6 +95,7 @@ def cast(poly, centre, way):
         u = ((x0 - centre[0]) * way[1] - (z0 - centre[1]) * way[0]) / den
         if t > 0 and -1e-6 <= u <= 1 + 1e-6 and (best is None or t > best):
             best = t
+    best -= short
     return (centre[0] + way[0] * best, centre[1] + way[1] * best)
 
 
