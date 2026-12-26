@@ -82,7 +82,7 @@ def pillar(m, s):
     lx, ly = 74.6 - 0.2, 9.4
     fx, fy = FACE
     nx, ny = -fy, fx  # out of the face
-    q = [(lx + fx * a + nx * b, ly + fy * a + ny * b) for a, b in ((-0.4, 2.0), (3.6, 2.0), (3.6, -6), (-0.4, -6))]
+    q = [(lx + fx * a + nx * b, ly + fy * a + ny * b) for a, b in ((-0.5, 2.0), (4.9, 2.0), (4.9, -6), (-0.5, -6))]
     geo.cut(shell, [geo.prism("slot", q, "z", LED_Z - LED_L / 2, LED_Z + LED_L / 2, None)])
     parts = [shell]
     plan = [*NOSE[:-1], (62, 33), (66, 36), (97, 24)]
@@ -115,7 +115,7 @@ def pillar(m, s):
 def led_strips(m):
     """Clear strips of the two load bars; they come off with the front."""
     fx, fy = FACE
-    return live.bars(m, ((74.4 + fx * 1.6, 9.4 + fy * 1.6), FACE), 3.96, LED_Z, LED_L)
+    return live.bars(m, ((74.4 + fx * 2.2, 9.4 + fy * 2.2), FACE), 5.36, LED_Z, LED_L)
 
 
 def bezel(m, arts):

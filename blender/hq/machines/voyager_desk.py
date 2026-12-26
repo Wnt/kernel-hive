@@ -6,6 +6,7 @@ import geo
 import keyboard as kb
 import ports as pt
 from machines import voyager_layout as L
+from machines import voyager_live as vl
 from machines.voyager_case import bx
 from parts import mark
 from sun import TOPCUT, mouse_outline
@@ -68,9 +69,11 @@ def compact1(m, arts):
     for g in blocks.values():
         geo.cut(body, [kb.tilt_onto(kb.well(g, -4, 20, 0.7), ANG, yc, top(yc))], m["shade"])
     caps = kb.caps("caps", keys, {"a": m["key"], "m": m["keymod"]}, white, TOPCUT, seg=2, height=H, fine=True)
-    geo.move(caps, (0, 0, SINK))
-    kb.tilt_onto(caps, ANG, yc, top(yc))
-    out = [body, low, caps]
+    lamps = vl.key_lamps(caps, keys, m["keylens"])
+    for ob in (caps, *lamps):
+        geo.move(ob, (0, 0, SINK))
+        kb.tilt_onto(ob, ANG, yc, top(yc))
+    out = [body, low, caps, *lamps]
     up = (0, 1, t)
     out.append(mark(m, arts, "diamond", 8.8, (L.KX - 26.0, L.KY + 33.2, top(L.KY + 33.2) + 0.12), (1, 0, 0), up))
     # small print on the front of the caps

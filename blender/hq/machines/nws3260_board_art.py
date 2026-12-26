@@ -12,7 +12,7 @@ from machines import nws3260_layout as lay
 
 WHITE = (214, 216, 204)
 YELLOW = (206, 178, 52)
-MASK, COPPER = (11, 68, 48), (68, 110, 44)
+MASK, COPPER = (8, 50, 40), (38, 82, 46)
 INK = (32, 32, 34)
 
 
@@ -328,11 +328,11 @@ def supply_board(k=8):
 
 
 def module(k=10, rear=False):
-    b = Sheet(88.9, 22, (16, 70, 46), lambda x, y: (x * k, (22 - y) * k), 5 + rear, (70, 130, 70), k)
+    b = Sheet(88.9, 22, (10, 36, 28), lambda x, y: (x * k, (22 - y) * k), 5 + rear, (30, 66, 46), k)
     for i in range(5):  # fans of tracks
         for j in range(11):
             x = 8 + i * 17 + j * 0.8
-            b.d.line([b.px(x, 19), b.px(x, 15), b.px(x + 3.4, 11.6), b.px(x + 3.4, 6)], fill=(96, 146, 92), width=2)
+            b.d.line([b.px(x, 19), b.px(x, 15), b.px(x + 3.4, 11.6), b.px(x + 3.4, 6)], fill=(44, 82, 58), width=2)
     for x in (3.4, 85.5):
         b.dot(x, 6.4, 1.6, (30, 30, 30))
     for i in range(30):
@@ -362,7 +362,7 @@ def boards(a):
         W, H = at.im.size
         out[n] = (px / W, 1 - (py + p.height) / H, (px + p.width) / W, 1 - py / H)
     px, py = x + 1640, y + 2160
-    art.ImageDraw.Draw(at.im).rectangle((px, py, px + 20, py + 20), fill=(96, 110, 66))
+    art.ImageDraw.Draw(at.im).rectangle((px, py, px + 20, py + 20), fill=(84, 92, 80))
     small = at.im.convert("RGB").resize((3264, 1944), art.Image.LANCZOS)  # drawn larger, for crisp print
     small.save(f"{a}/nws_boards.png")
     return out | {"edge": ((px + 10) / 4096, 1 - (py + 10) / 2440)}

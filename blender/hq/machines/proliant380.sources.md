@@ -33,6 +33,8 @@ source shows its wording; no cable arm and no rails, which belong to a rack.
 | Handles, thumbscrews, levers in depth | handle 29.5 mm, lever 55 mm | figures 1-3 and 1-5 | SCALED |
 | Bow of the oval panel, depth of the drive fronts | 4.8 mm; 1.2 mm behind the plate | figures 1-2, 1-3 | ESTIMATE, the drawings disagree by a few mm |
 | Hot-plug drives | lever, burgundy tab, lamp window, label field, two cast plates each side, springs | PARTS drive 104663-001, sizes figure 1-2 | SCALED, wording read from the photo |
+| Hot-plug drives, details | grey label field, lamp signs hardly visible when dark, row of air slots on the lever, flat contact springs, darker tab | PARTS drive 104663-001 and its Ultra3 successor 142673 for the slots and springs | by eye |
+| Side wall of the drive cage beside the drives | plain sheet | none; hides the empty case | ESTIMATE |
 | COMPAQ and PROLIANT over the drives | red and grey | DL580 photo, place figure 1-2 | shape traced from the sister |
 | CD-ROM drive front, blanks with ribs | button, pinhole, step of the frame | figure 1-2 | SCALED |
 | Supply | fan guard, inlet, burgundy lever and surround with its print | PARTS supply 159125-001, places figure 1-4 | SCALED |
@@ -41,7 +43,7 @@ source shows its wording; no cable arm and no rails, which belong to a rack.
 | Colours of the connectors | video blue, parallel burgundy, serial teal, mouse green, keyboard purple | GUIDE table 1-3 | MEASURED by name, tone ESTIMATE |
 | Vent holes on the left side | 17 x 12 holes near the front | WEB picture | that they are there: seen; number and size ESTIMATE |
 | Right side | plain, a step and rivets low down | figure 1-1 | SCALED |
-| Paint | opal front; lid bluish grey; chassis zinc | WEB picture, DL580 photo, option list ("Opal") | by eye |
+| Paint | opal front; lid bluish grey; chassis zinc, the rear wall paler as in the photos of the supply | WEB picture, DL580 photo, option list ("Opal") | by eye |
 | Signs beside the four front lamps | left out | not legible in any figure | - |
 
 ## The set
