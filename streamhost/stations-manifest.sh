@@ -513,8 +513,8 @@ emit postmarketos \
 
 # c64 (VMID 214) — VICE x64sc -> Commodore 64 -> GEOS 2.0 deskTop. ssh 5814.
 emit c64 \
-  --tile c64 --udp 54114 --x11 --x11-display :57 --capture shm --pointer \
-  none --input-backend vicesock --audio on --fps 60 --x11-runtime-file \
+  --tile c64 --udp 54114 --x11 --x11-display :57 --capture shm --pointer abs \
+  --input-backend viceptr --audio on --fps 60 --x11-runtime-file \
   "$T/vice-native/x11-runtime.sh" --aux-file \
   "$T/vice-native/us-layout.keysyms" --env-append-file \
   "$T/c64/station.env.fixture"

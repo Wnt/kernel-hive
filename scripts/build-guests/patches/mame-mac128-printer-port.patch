@@ -1,0 +1,32 @@
+A printer on the Macintosh 128K's printer port (mac128.cpp, mame0289).
+
+1. The serial clock. A real Macintosh clocks its SCC's baud rate generators with
+   3.672 MHz (Inside Macintosh: divisor 10 is 9600 baud, 9562 in truth). MAME gave
+   it 3.9168 MHz, so "9600 baud" was 10200, and a receiver at 9600 read the stop bit
+   for bit 7: every byte came out with its highest bit set, and the lowest wire of
+   the ImageWriter's graphics was lost.
+2. The handshake. The printer's DTR comes in through a line receiver: a ready
+   printer makes the SCC's /CTS high. MAME's RS-232 port gives 0 for ready, and
+   handed that on as it was; the Mac then waited for ever for a printer that was
+   ready, and printed to one that was not there.
+
+--- a/src/mame/apple/mac128.cpp
++++ b/src/mame/apple/mac128.cpp
+@@ -123,7 +123,7 @@
+ namespace {
+ 
+ static constexpr auto C7M   = (15.6672_MHz_XTAL / 2);
+-static constexpr auto C3_7M = (15.6672_MHz_XTAL / 4).value();
++static constexpr auto C3_7M = (15.6672_MHz_XTAL * 15 / 64).value(); // 3.672 MHz
+ 
+ // video parameters
+ static constexpr s32 MAC_H_VIS   = 512;
+@@ -1200,7 +1200,7 @@
+ 	rs232_port_device &rs232b(RS232_PORT(config, "printer", default_rs232_devices, nullptr));
+ 	rs232b.rxd_handler().set(m_scc, FUNC(z80scc_device::rxb_w));
+ 	rs232b.dcd_handler().set(m_scc, FUNC(z80scc_device::dcdb_w));
+-	rs232b.cts_handler().set(m_scc, FUNC(z80scc_device::ctsb_w));
++	rs232b.cts_handler().set(m_scc, FUNC(z80scc_device::ctsb_w)).invert(); // HSKi is a line receiver
+ 
+ 	MOS6522(config, m_via, C7M/10);
+ 	m_via->readpa_handler().set(FUNC(mac128_state::mac_via_in_a));

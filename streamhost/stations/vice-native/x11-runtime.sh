@@ -32,6 +32,11 @@
 #                           mounts, copied fresh from <src> at each start; <dest>
 #                           is relative to the station dir and is the path
 #                           VICE_NATIVE_ARGS / _ATTACH8 name
+#   VICE_NATIVE_PRINTER=1   a Commodore printer is device 4, and every byte it gets
+#                           goes to print.prn in the directory VICE writes to, for
+#                           kh-prints (docs/lab/MACHINE-PRINTERS.md)
+#   VICE_CTL_PTR=geos       the visitor's pointer moves GEOS's (SH_INPUT_BACKEND=viceptr);
+#                           the module reads it itself
 #   VICE_NATIVE_STANDBY_DELAY_S  settle before the standby freeze
 #   SH_KEY_MIN_HOLD_MS/_GAP_MS   per-key dwell floors, handed to the module
 #   SH_IDLE_PAUSE_PIDFILE/_SECS  the daemon's freezer; also arms standby here
@@ -263,6 +268,17 @@ EXTRA=()
 # shellcheck disable=SC2294 # the fixture value is a shell-quoted string on
 # purpose, matching the MAME wave's MAME_NATIVE_ARGS.
 [ -n "${VICE_NATIVE_ARGS:-}" ] && eval 'EXTRA=('"$VICE_NATIVE_ARGS"')'
+
+# The printer is there from the start, with an empty file: that is how kh-prints
+# sees that the machine is new, and takes the last visitor's paper away.
+if [ "${VICE_NATIVE_PRINTER:-0}" = 1 ]; then
+  if [ "${#RUN[@]}" -gt 0 ]; then paper="$BASE/emu/print.prn"; else paper="$BASE/print.prn"; fi
+  rm -f -- "$paper"
+  : >"$paper"
+  export VICE_PRINTER_RAW_CASE=1 # OPEN 4,4,7 (lower case) stays in the bytes
+  EXTRA+=(-devicebackend4 1 -busdevice4 -pr4drv raw -pr4output text -pr4txtdev 0
+    -prtxtdev1 "$BASE/print.prn")
+fi
 
 # stdout is a file here, which is exactly the vice_banner() segfault condition
 # above; the `mkdir -p "$HOME/.local/state/vice"` near the top is what makes it
