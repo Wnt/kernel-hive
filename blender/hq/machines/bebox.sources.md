@@ -33,7 +33,7 @@ so G 01 and OS esiversio were also used for the camera fit of the front. Colours
 |---|---|---|---|
 | Colours | cream, blue, navy, badge inks and load-bar green matched by eye and by sampling | VP, VR, VM, G 03 | ESTIMATE (each photo has its own light) |
 | Badge | brushed plate 27.8 x 28.2, "Be" blue and red, two-colour bar, TM | outline traced from VR be-kilpi, size from VP be-kilpi-etu | SCALED |
-| Load bars | slot 4 x 150 each side on the slanted faces, 16 LEDs on the left and 17 on the right behind clear strips, pitch 8.3; dark, see "Lamps and parts that open" | counted on the VP and VR board stills | SCALED |
+| Load bars | slot 5.4 x 150 each side (width from the unlit slots in C3 and VP case/etulevy-uritus, seen 3.2 to 4 mm wide from the front) on the slanted faces, 16 LEDs on the left and 17 on the right behind clear strips, pitch 8.3; dark, see "Lamps and parts that open" | counted on the VP and VR board stills | SCALED |
 | Two blanks, top | plain blue, 43 high | VP, G 03 | SCALED |
 | CD-ROM | 148 x 42: door, jack in a round hollow, volume wheel, eject, rounded lamp in its hollow, emergency hole; moulded headphone, volume and eject signs | VP etu, G 03; signs, hole, jack and lamp from C2, the same drive seen straight on, 9 pixels to the mm | SCALED. Moulded disc mark on the door traced from the drive front in VR, size and place from VP be-kilpi-etu |
 | Floppy | 100 x 25 light bezel in a blue surround: open trough with a slanting rim, flap, straight notch, ramp; 25.4 from the left edge of the bay block, with a dark gap of about 3 on its left | VP etu-ja-kylki-b, VM etu-lahi, G 03; rim, notch, place and gap from C2 and C3, which agree within 0.5 mm | trough depth ESTIMATE; rest SCALED |

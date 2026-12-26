@@ -11,7 +11,7 @@ from machines import dim8100_trace as trace
 Image, ImageDraw = art.Image, art.ImageDraw
 SWATCH = {"dark": "#17181b", "black": "#101114", "void": "#050506", "cable": "#191a1d", "violet": "#6a4fa8", "blue": "#2a3c9a",
           "teal": "#0b8f86", "orange": "#e0851c", "gold": "#c9a24a", "jblack": "#1c1c1f", "jgreen": "#8fd06a", "jpink": "#ec7f9d",
-          "jblue": "#6fb4d8", "jyellow": "#e6c33a", "ledoff": "#2c3a22", "mousegrey": "#6b6f77", "wheel": "#33373c", "lens": "#8f1210",
+          "jblue": "#6fb4d8", "jyellow": "#e6c33a", "ledoff": "#787e75", "mousegrey": "#6b6f77", "wheel": "#33373c", "lens": "#8f1210",
           "green": "#3fae4c", "lampgrey": "#6d706c", "capdark": "#24262b", "emblem": "#4a4d55", "tagwhite": "#e8e8e4",
           "sign": "#1c1e24", "tray": "#3a3b3f", "well": "#08080a", "doorback": "#26272c", "dooredge": "#121316"}  # fmt: skip
 INK = (24, 25, 32)
@@ -71,6 +71,25 @@ def pressed(mask, light=(255, 255, 255), dark=(60, 66, 66), k=2):
     im.paste(Image.new("RGBA", mask.size, (*dark, 255)), (0, 0), lo.point(lambda v: v * 6 // 10))
     im.paste(Image.new("RGBA", mask.size, (*light, 255)), (0, 0), hi.point(lambda v: v * 8 // 10))
     return im
+
+
+def moulded(mask):
+    """Raised letters on the keyboard and the trays: a shade darker than the case, one edge lit, the other in shadow."""
+    im = Image.new("RGBA", mask.size, (14, 15, 19, 0))
+    im.putalpha(mask.point(lambda v: v * 5 // 10))
+    im.alpha_composite(pressed(mask, (122, 126, 136), (4, 5, 7), 6))
+    return im
+
+
+def flakes(path, n=512):
+    """Tile of silver paint: fine metal flakes, close to white so that the material keeps its own tone."""
+    import numpy as np
+
+    rng = np.random.default_rng(81)
+    v = 238 + rng.normal(0, 9, (n, n))
+    v[rng.random((n, n)) < 0.03] += 17
+    v[rng.random((n, n)) < 0.03] -= 26
+    Image.fromarray(np.clip(v, 0, 255).astype("uint8")).convert("RGB").save(path)
 
 
 # --- small pieces ------------------------------------------------------------
@@ -378,7 +397,7 @@ def disc_logo():
     bowl(11.7, 14.8, True)
     for i, c in enumerate("COMPACT"):
         d.text(((2.9 + 1.9 * i) * k, 1.4 * k), c, font=art.font("Helvetica Neue:style=Bold", 1.6 * k), fill=255, anchor="mm")
-    return pressed(im, (66, 69, 76), (18, 19, 22), 3)
+    return moulded(im)
 
 
 def cross():
@@ -577,7 +596,7 @@ def artwork(a):
     put("dell_chrome", chrome())
     put("groove", groove())
     put("dell_grey", dell(330, (158, 160, 162)))
-    put("dell_press", pressed(dell_mask(150, 6).rotate(180)))
+    put("dell_press", pressed(dell_mask(150, 6).rotate(180), (255, 255, 255), (38, 44, 44), 3))
     put("barcode", barcode_label())
     put("linein", turned_word("LINE IN", "Arial Narrow:bold", 1.9, (20, 30, 20), (70, 176, 70), 10.2, 4.0))
     put("tophone", turned_word("TO PHONE", "Arial Narrow:bold", 1.7, (30, 30, 32), None, 11.5, 2.6))
@@ -592,7 +611,7 @@ def artwork(a):
         put(n, pic)
     put("dell_light", dell(170, (206, 207, 210)))
     put("microsoft", microsoft())
-    put("dell_dark", pressed(dell_mask(170, 6), (84, 88, 96), (8, 9, 12), 4))
+    put("dell_dark", moulded(dell_mask(170, 6)))
     for n, pic in hot_marks().items():
         put(n, pic)
     for n, s in (("num", "Num\nLock"), ("caps", "Caps\nLock"), ("scroll", "Scroll\nLock")):
@@ -601,6 +620,7 @@ def artwork(a):
             line_text(d, 6, 1.6 + 2.5 * i, q, "Helvetica Neue:style=Bold", 1.5, (206, 207, 210, 255), k, "mm")
         put("k" + n, shrink(im))
     dt.im.save(f"{a}/dim_decals.png")
+    flakes(f"{a}/dim_flake.png")
 
     from machines import dim8100_kbd
 

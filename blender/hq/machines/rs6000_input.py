@@ -190,10 +190,10 @@ def letters(m, h):
 def mouse(m):
     base = geo.loft(
         "mbase",
-        [ring(4.0, 0.8), ring(2.0, 1.4), ring(0.5, 5), ring(0.2, SPLIT - 0.3), ring(2.0, SPLIT + 3)],
+        [ring(4.0, 0.8), ring(2.0, 1.4), ring(0.5, 5), ring(0.2, SPLIT - 1.0), ring(0.2, SPLIT - 0.3), ring(2.0, SPLIT + 3)],
         m["ivory"],
     )
-    rim = [ring(1.2, SPLIT - 0.5), ring(0.3, SPLIT - 0.5), ring(0, SPLIT)]
+    rim = [ring(1.2, SPLIT - 0.5), ring(0.3, SPLIT - 0.5), ring(0, SPLIT), ring(0, SPLIT + 0.9)]
     for q in range(1, 6):
         t = math.pi / 2 * q / 5
         rim.append(ring(7.0 * (1 - math.cos(t)), 0, crown(0.45 + 0.55 * math.sin(t))))

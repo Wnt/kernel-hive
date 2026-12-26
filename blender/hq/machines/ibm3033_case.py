@@ -34,7 +34,7 @@ def materials(a):
     return {
         "case": pl.material("case", "#d6d0bd", 0.55, normal=0.85, **g),
         "rim": pl.material("rim", "#dfdacb", 0.5, normal=0.4, **g),
-        "panel": pl.material("panel", "#26272a", 0.6, normal=0.4, **g),
+        "panel": pl.material("panel", "#1d1e21", 0.62, normal=0.4, **g),
         "key": pl.material("key", "#ffffff", 0.38, tex=f"{a}/ibm3033_keys.png"),
         "keydark": dark_key(a),
         "dark": pl.material("dark", "#17181a", 0.42),

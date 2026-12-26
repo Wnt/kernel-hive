@@ -17,7 +17,7 @@ Paths relative to `pc/`: `ch` = `tyo/o2/ref/ch-1600sw.jpg` (Centre for Computing
 | Outline | top nearly straight, 437 mm wide; widest under the middle; 449 mm below; lower edge bowed 10 mm; sharp corners with mitre lines | bolo-7208 | SCALED |
 | Frame width | 38 mm above, about 40 mm at the sides and below | bolo-7208 | SCALED |
 | Slope of the frame's face | ridge near the edge, 11 mm deep at the picture | shading in ch, popcorn-15 | ESTIMATE |
-| Button, lamp | blue button, lamp in a drop-shaped dish | bolo-7208, ch | SCALED |
+| Button, lamp | blue button, lamp in a drop-shaped dish; `lamp_monitor` green in use, yellow when saving power (guide, chapter 1; exact shades ESTIMATE) | bolo-7208, ch, guide | SCALED |
 | Marks on the front | cube and the wordmark traced for the O2, pale | bolo-7208, ch | SCALED |
 | Rear | six rows of vents along the top and round the corners, six round each lower corner, the field between left empty; socket shelf, swell to both sides | popcorn-16, laid out flat with a solved camera; a later "sgi" one | SCALED |
 | Rear, behind the column | swell and lowest vents carried on | hidden in popcorn-16; `video-frames/o2/monitor/1600sw-varsi-takaa-5A0EgLXDKb8-04m20s` shows the swell on the right starting thick at the arm and fading out by the lower corner | SCALED / ESTIMATE |

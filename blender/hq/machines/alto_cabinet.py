@@ -20,12 +20,12 @@ ROWS = [336 - 25.8 * k for k in range(13)]
 def materials(a):
     g = {"grain": a}
     return {
-        "case": pl.material("case", "#c5bba7", 0.6, normal=0.8, **g),  # paint of the steel cabinet
-        "cream": pl.material("cream", "#dcd1b6", 0.6, normal=0.8, **g),  # display, keyboard, keyset: lighter and yellower
+        "case": pl.material("case", "#b9af9d", 0.6, normal=0.8, **g),  # paint of the steel cabinet
+        "cream": pl.material("cream", "#dccfa9", 0.6, normal=0.8, **g),  # display, keyboard, keyset: lighter and yellower
         "black": pl.material("black", "#1c1b1b", 0.55, normal=0.8, **g),
         "void": pl.material("void", "#040404", 1.0),
         "smoke": pl.material("smoke", "#0b0a0b", 0.13),
-        "alu": pl.material("alu", "#b9b5ab", 0.42, 0.75),
+        "alu": pl.material("alu", "#a9a59b", 0.4, 0.85),
         "steel": pl.material("steel", "#c4c0b4", 0.3, 0.9),
         "chrome": pl.material("chrome", "#c9c7c0", 0.16, 0.95),
         "chromate": pl.material("chromate", "#d2c08c", 0.42, 0.1),

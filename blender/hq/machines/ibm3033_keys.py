@@ -44,7 +44,7 @@ def hole(x0, x1, y0, y1, r=1.0):
     return geo.prism("s", geo.rrect(x1 - x0, y1 - y0, r, 2, (x0 + x1) / 2, (y0 + y1) / 2), "z", 12, 120, None)
 
 
-FINS = (-147.4, 145.4)
+FINS = (-145.3, 144.9)
 
 
 def shell(m):
@@ -122,7 +122,10 @@ def fins(m):
     out = []
     for x in FINS:
         pts = round_off([(9.5, -3, 0), (9.5, 13.2, 3), (-70.5, 11.8, 4), (-73.5, -3, 0)], 4)
-        ob = geo.prism("fin", pts, "x", x - 1.9, x + 1.9, m["case"], 1.2, 2)
+        # moulded with draft: 6.4 thick on the deck, 3.4 along the top, close beside the hole of the main block
+        loops = [[geo.Vector((x + s * (3.2 - 0.115 * max(z, 0)), y, z)) for y, z in pts] for s in (-1, 1)]
+        ob = geo.loft("fin", loops, m["case"])
+        geo.bevel(ob, 1.1, 2, 50)
         out.append(lay(ob))
     return out
 

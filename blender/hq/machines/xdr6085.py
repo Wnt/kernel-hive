@@ -43,14 +43,14 @@ def materials(a):
     g = {"grain": a}
     m = {
         "brown": pl.material("brown", "#382d29", 0.62, normal=0.28, **g),
-        "plum": pl.material("plum", "#675860", 0.5, normal=0.15, **g),
-        "ivory": pl.material("ivory", "#d3ccb9", 0.58, normal=0.22, **g),
+        "plum": pl.material("plum", "#645a5f", 0.5, normal=0.15, **g),
+        "ivory": pl.material("ivory", "#cbc4ae", 0.58, normal=0.22, **g),
         "mauve": pl.material("mauve", "#6f6765", 0.58, normal=0.25, **g),
         "cover": pl.material("cover", "#483b36", 0.6, normal=0.28, **g),
         "pit": pl.material("pit", "#0d0b0c", 1.0),
         "steel": pl.material("steel", "#b9bbbc", 0.36, 0.85),
         "key": pl.material("key", "#d8d3c6", 0.55, tex=f"{a}/xdr_keys.png"),
-        "keydark": pl.material("keydark", "#827977", 0.55, tex=f"{a}/xdr_keys.png"),
+        "keydark": pl.material("keydark", "#82807f", 0.55, tex=f"{a}/xdr_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/xdr_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.58, tex=f"{a}/xdr_plates.png"),
         "screen": pl.material("screen", "#1c2422", 0.1),
@@ -87,9 +87,18 @@ def keyboard_cord(m):
     line = [(-112, 259), (-55, 257), (8, 254), (86, 253), (131, 256), (176, 275), (218, 300)]
     turns, (c0, c1) = kbd.coil("coil", [(KEYS[0] + x, KEYS[1] + y, r + w) for x, y in line], r, w, k, m["void"])
     out += [*turns,
-            geo.tube("cord", [a, (a[0] - 1, a[1] + 14, a[2] - 1), (a[0] + 5, a[1] + 34, 15), (c0[0] - 7, c0[1] + 2, c0[2] + 1), c0], w, k, 7, 4),
-            geo.tube("cord", [c1, (c1[0] + 7, c1[1] + 4, c1[2] + 1), (px + 1, py - 40, 14), (px + 14, py - 16, pz - 3), (px + 8, py - 1, pz), (px - 4, py, pz)], w, k, 7, 4)]  # fmt: skip
+            geo.tube("cord", [a, (a[0] - 1, a[1] + 14, a[2] - 1), (a[0] + 5, a[1] + 34, 15), (c0[0] - 7, c0[1] + 2, c0[2] + 1), c0], w, k, 8, 8),
+            geo.tube("cord", [c1, (c1[0] + 7, c1[1] + 4, c1[2] + 1), (px + 1, py - 40, 14), (px + 14, py - 16, pz - 3), (px + 8, py - 1, pz), (px - 4, py, pz)], w, k, 8, 8)]  # fmt: skip
     return out
+
+
+def wall_plug(m, at, turn):
+    """Moulded three-pin plug of a 115 V cord, the cord entering at `at`. No photo shows it."""
+    body = [geo.xz(geo.rrect(w, h, c, 3), y) for y, w, h, c in ((0, 8.4, 8.4, 4), (9, 10, 10, 4.5), (16, 21, 17, 6), (36, 26, 21, 5), (38, 24, 19, 4))]
+    out = [geo.loft("wplug", body, m["cord"])]
+    out += [geo.box("wblade", (1.5, 17, 6.4), (s * 6.35, 46, 0.4), m["steel"], 0) for s in (-1, 1)]
+    out.append(geo.cylinder("wpin", 2.4, 37, 57, "y", m["steel"], (0, -5.6), 10, 0.8))
+    return [geo.move(ob, at, (0, 0, turn)) for ob in out]
 
 
 def cables(m):
@@ -98,7 +107,7 @@ def cables(m):
     # mouse: out of the channel at the keyboard's right side
     q0 = kb_(kbd.CW / 2 - 1, 128, 3)
     q1, q2 = spot((0, 55, 9), MOUSE, MOUSE_RZ), spot((-3, 78, 6), MOUSE, MOUSE_RZ)
-    out.append(geo.tube("mcord", [q0, (q0[0] + 14, q0[1] - 6, 4), (q0[0] + 18, q0[1] + 26, 2.4), (q0[0] + 10, q0[1] + 72, 2.4), (q0[0] + 26, q0[1] + 88, 2.8), (q2[0] - 12, q2[1] + 26, 3.6), q2, q1], 1.7, k, 6, 4))
+    out.append(geo.tube("mcord", [q0, (q0[0] + 14, q0[1] - 6, 4), (q0[0] + 18, q0[1] + 26, 2.4), (q0[0] + 10, q0[1] + 72, 2.4), (q0[0] + 26, q0[1] + 88, 2.8), (q2[0] - 12, q2[1] + 26, 3.6), q2, q1], 1.7, k, 7, 10))
     # behind the display
     d, k, w = (spot(p, MON, MON_RZ) for p in mon.cord_ends())
     sag = 9.0
@@ -113,7 +122,7 @@ def cables(m):
         fx = hx + (6 if n == 9 else 2)
         pts = [s, (s[0] + 1, s[1] + 18, s[2] - 1), (s[0] + 4, s[1] + 40, s[2] - 24), (s[0] + 10, s[1] + 50, 62), (s[0] + 34, s[1] + 62 + floor, 13), (s[0] + 90, s[1] + 70 + floor, rad + 0.4), unit_(90 - 0, rear.COVER + 96 + floor, rad + 0.4), unit_(fx + 4, rear.COVER + 58, rad + 0.6),
                unit_(fx, rear.COVER + 20, 14), unit_(fx, rear.COVER + 5.5 + rad, 46), unit_(fx, rear.COVER + 7 + rad, 80), unit_(hx + (6 if n == 9 else 0), hy + drop, (hz + 80) / 2), unit_(hx, hy + 1, hz - 26), unit_(hx, hy, hz)]  # fmt: skip
-        return [geo.tube(name, pts, rad, c, 6, 4), *place(hood, UNIT, UNIT_RZ)]
+        return [geo.tube(name, pts, rad, c, 6, 6), *place(hood, UNIT, UNIT_RZ)]
 
     out += run("video", d, rear.card_x(1), 15, rear.SPOT["display"], 3.9, sag, 0)
     out += run("kbcord", k, rear.card_x(4), 9, rear.SPOT["keybd"], 3.0, sag, 16)
@@ -127,9 +136,10 @@ def cables(m):
         if start:
             s = start
             pts = [s, (s[0] + 1, s[1] + 18, s[2] - 1), (s[0] + 4, s[1] + 40, s[2] - 24), (s[0] + 10, s[1] + 50, 62), (s[0] + 34, s[1] + 62 + floor, 13), (s[0] + 90, s[1] + 70 + floor, 3.9), unit_(60, ny + 96 + floor, 3.9), unit_(nx + 14, ny + 70, 4.2), *low[::-1], *up]
-        else:  # the processor's own cord runs off to the wall outlet
-            pts = [unit_(nx - 60, ny + 210, 4.0), unit_(nx - 40, ny + 130, 4.0), unit_(nx - 8, ny + 62, 4.2), *low[::-1], *up]
-        out.append(geo.tube("mains", pts, 3.6, m["cord"], 6, 4))
+        else:  # the processor's own cord ends in its plug, lying behind it
+            out += wall_plug(m, unit_(nx - 54, ny + 150, 11), UNIT_RZ + 14)
+            pts = [unit_(nx - 54, ny + 151, 11), unit_(nx - 46, ny + 120, 12), unit_(nx - 31, ny + 92, 11.5), unit_(nx - 10, ny + 62, 5), *low[::-1], *up]
+        out.append(geo.tube("mains", pts, 3.6, m["cord"], 6, 6))
     return out
 
 

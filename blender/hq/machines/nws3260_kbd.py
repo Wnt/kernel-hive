@@ -46,7 +46,7 @@ def case(m):
     for q in fine:
         geo.cut(top, [q], s)
     geo.cut(top, [geo.prism("h", rec(x - 1.9, 125, x + 1.9, 138, 1.2), "z", -2.2, 2, None) for x in (9.6, W - 9.6)], m["dark"])
-    geo.cut(top, [geo.prism("c", rec(x - 2.6, 2.9, x + 2.6, 11.6, 2.5), "z", -0.45, 1, None) for x in (9, W - 9)], s)
+    geo.cut(top, [geo.prism("c", rec(x - 2.3, 3.2, x + 2.3, 11.3, 2.2), "z", -0.45, 1, None) for x in (9, W - 9)], s)
     # the lower edge is cut back above the three jacks
     geo.cut(bot, [geo.box("t", (4.6, 41, 20), (-W / 2, -69, -32.4), None, 1.2, 2)], s)
     # screws and rubber buttons along the edges of the underside
