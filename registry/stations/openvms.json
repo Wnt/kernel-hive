@@ -234,7 +234,7 @@
     "snapshot": null,
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "OpenVMS DECwindows Motif desktop at 1024x768 with DECterm at a DCL $ prompt, FileView, Clock, and Calculator. Cold service restart starts fresh Xorg and OpenVMS SLIRP processes, restores leanx-preconnect, and replays the fixture."
+    "fixture": "OpenVMS DECwindows Motif desktop at 1024x768 with DECterm at a DCL $ prompt, an empty Notepad, FileView, Clock, and Calculator. Cold service restart starts fresh Xorg and OpenVMS SLIRP processes, restores leanx-preconnect, and replays the fixture."
   },
   "notes": [
     "production slot 84/UDP 54084/bindingOrder 37/bringUpOrder 33 retained",

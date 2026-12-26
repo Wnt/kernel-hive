@@ -18,12 +18,12 @@ except ImportError:  # inside Blender only the tables below are used
     ImageChops = ImageFilter = None
 
 WHITE_CAP, DARK_CAP = (233, 231, 223), (48, 50, 54)
-INK, CREAM = (28, 32, 46), (232, 224, 198)
+INK, CREAM = (28, 32, 46), (234, 232, 222)
 PLATE = (26, 27, 29)
 SANS = "Helvetica"
-TOPCUT, BACK = (5.6, 5.2), 1.3  # how much narrower a key's top is than its pitch, and how far back it sits
+TOPCUT, BACK = (7.2, 5.4), 1.3  # how much narrower a key's top is than its pitch, and how far back it sits
 # plain small parts sample one patch each of the decal atlas: fewer materials, fewer draws
-SWATCH = {"red": "#c42a14", "ledoff": "#4a120f", "blue": "#2f78ad", "white": "#dcdad2", "disc": "#a5683c", "slate": "#8d9092",
+SWATCH = {"red": "#c42a14", "ledoff": "#4a120f", "blue": "#184f9e", "white": "#dcdad2", "disc": "#a5683c", "slate": "#8d9092",
           "gold": "#c2a052", "zinc": "#b9bab8", "ferrule": "#b7bab9", "braid": "#8b8676"}  # fmt: skip
 
 
@@ -316,7 +316,7 @@ def face(w, h, items, k, bg, ink):
     d = art.ImageDraw.Draw(im)
     for kind, v, cx, y, cap in items:
         if kind == "w":
-            draw(d, v, cx, y, cap, q, ink, 0.98 if cap > 5 else 0.86 if cap > 4.3 else 0.66 if cap > 3 else 0.5)
+            draw(d, v, cx, y, cap, q, ink, 1.08 if cap > 5 else 0.96 if cap > 4.3 else 0.66 if cap > 3 else 0.5)
         else:
             symbol(d, v, cx, y, q, ink)
     return im.resize((round(w * k), round(h * k)), art.Image.LANCZOS)

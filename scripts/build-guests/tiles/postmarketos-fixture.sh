@@ -24,6 +24,12 @@
 #   PMOS_BOOT_WAIT=120       seconds to wait for phosh lockscreen
 #   PMOS_SETTLE_WAIT=30      seconds after PIN unlock before savevm
 #   PMOS_FIXTURE_FORCE=1     back up and recreate existing qcow2/varstore
+#
+# The shipped golden (2026-12-26) has one step more, done by hand in the running
+# station and saved with `checkpoint-guard recapture postmarketos`: in Console,
+#   (gnome-text-editor >/dev/null 2>&1 &)
+# so that an empty document lies open for the visitor.
+#
 #   PMOS_SKIP_DOWNLOAD, PMOS_FORCE, PMOS_NO_VERIFY, ... pass to postmarketos.sh
 #
 # Run on a fresh/stopped station. This script refuses to disturb a live QEMU pid.

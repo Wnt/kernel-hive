@@ -15,7 +15,7 @@ own. This module is the only way a browser reaches it, and it is NOT a proxy:
     `api/activity` is not the front end's: this module derives it, read-only,
     from the front end's events and state (mfp_activity.py, the mechanism
     events behind the page's printer sounds);
-  * every POST body is parsed, validated key by key, and the upstream gets a
+  * every POST body is parsed, validated key by key (mfp_bodies.py), and the upstream gets a
     FRESHLY SERIALISED copy of the validated dict, never the caller's bytes;
   * the response is forwarded as a fixed content type with a size cap, not the
     upstream's headers;
@@ -45,6 +45,11 @@ are `scans/<file>.jpg`, the list `api/scans`) or makes a copy at the panel
 (dest `copy`; the pages come out into the bin). Destinations are copy and
 scan-to-browser only (operator Q6): folder and e-mail are not routed. Every
 document name is checked against the fixed library here as well as upstream.
+
+WRITTEN SHEETS (harness station-14). `api/lay` puts one of the unit's own printed
+pages on the glass or into the feeder with what the visitor wrote on it: the
+page's file name and the strokes of two pens as whole numbers, never a picture.
+The unit draws them and names the original (`sheet-N-pNNNNNN`).
 
 JOBS (emulator delivery station-6, E6). `api/jobs` lists the print jobs with
 their SENDER (the source address of the connection), protocol and what the job
@@ -87,9 +92,11 @@ try:
     import print_senders
     import tracing
     from clientip import client_ip
+    from mfp_bodies import GET_ALLOWED, JSON_CAPS, ORIGINAL_PNG, POST_ALLOWED, WRITTEN_PNG
 except ImportError:  # pragma: no cover - import shape only
     from serve import mfp_activity, mfp_events, mfp_state_cache, print_senders, tracing
     from serve.clientip import client_ip
+    from serve.mfp_bodies import GET_ALLOWED, JSON_CAPS, ORIGINAL_PNG, POST_ALLOWED, WRITTEN_PNG
 
 JSON = "application/json"
 
@@ -100,226 +107,13 @@ _STATION = re.compile(r"[a-z0-9][a-z0-9-]{0,40}\Z")
 _PAGE_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.png\Z")
 # The front end's scan files: scan-<4+ digits>-<page>.jpg (frontend.py scan(): 'scan-%04d' + scanpull's -<n>).
 _SCAN_FILE = re.compile(r"scan-[0-9]{4,8}-[0-9]{1,3}\.jpg\Z")
-JSON_CAP = 1024  # a validated body is a handful of small keys
+JSON_CAP = 1024  # a validated body is a handful of small keys; the larger ones: mfp_bodies.JSON_CAPS
 PRINT_CAP = 4 << 20  # raw printer data (PostScript/PCL/PCLm...)
-FEEDER_JSON_CAP = 4096  # 50 documents with a back each
 RESPONSE_CAPS = {"json": 256 << 10, "png": 16 << 20, "jpg": 32 << 20, "events": 8 << 20, "jobs": 1 << 20}
 UPSTREAM_TIMEOUT = 15.0
 # The answers that carry a job's sender: re-serialised with `station` added (print_senders.annotate).
 SENDER_DOCS = ("api/jobs", "api/pages", "api/state", "api/take")
 PRINT_PORT = 9100
-
-# Keys of the front end (frontend.py DOORS / KEYS / JAM_*) — mirrored, not imported.
-KEYS = ("back", "home", "help", "key2", "key4")
-DOORS = ("front", "rear", "lower-right", "upper-left")
-JAM_LOCS = (
-    "input1",
-    "input2",
-    "input3",
-    "registr2drum",
-    "drum2fuser",
-    "fuser2output",
-    "paperoutput1",
-    "duplexreverse",
-    "duplexfeed",
-    "duplexpickup",
-)
-JAM_KINDS = {
-    "pickup": ("before-pick",),
-    "registration": ("mid-transport",),
-    "fuser": ("mid-transport", "after-fuser"),
-    "output": ("mid-transport", "after-fuser"),
-    "duplex": ("mid-transport", "after-fuser"),
-    "door": ("before-pick", "mid-transport", "after-fuser"),
-}
-SUPPLY_PROFILES = ("ready-a4", "toner-low")
-FEEDER_MAX = 50
-# The scanner's library (frontend originals.py; NOTES station-5 §B): fixed, no uploads.
-ORIGINALS = ("chart", "letter", "table", "drawing", "photo", "target")
-_ORIGINAL_PNG = re.compile(r"({})\.png\Z".format("|".join(ORIGINALS)))
-SCAN_SOURCES = ("glass", "feeder")
-SCAN_COLORS = ("color", "grey")
-SCAN_RES = (75, 200, 300)
-
-
-# ---- body validators: each returns the clean dict or raises ValueError --------
-def _int(v, lo, hi, name):
-    if type(v) is not int or not lo <= v <= hi:  # bool is an int subclass: refuse it
-        raise ValueError(f"{name} must be an integer {lo}..{hi}")
-    return v
-
-
-def _bool(v, name):
-    if type(v) is not bool:
-        raise ValueError(f"{name} must be true or false")
-    return v
-
-
-def _enum(v, options, name):
-    if not isinstance(v, str) or v not in options:
-        raise ValueError(f"{name} must be one of {', '.join(options)}")
-    return v
-
-
-def _only(body, allowed, required=()):
-    if not isinstance(body, dict):
-        raise ValueError("body must be a JSON object")
-    extra = sorted(set(body) - set(allowed))
-    if extra:
-        raise ValueError(f"unknown key {extra[0]!r}")
-    for k in required:
-        if k not in body:
-            raise ValueError(f"missing {k!r}")
-    return body
-
-
-def _touch(b):
-    _only(b, ("x", "y", "x2", "y2"), ("x", "y"))
-    if ("x2" in b) != ("y2" in b):
-        raise ValueError("x2 and y2 go together")
-    out = {"x": _int(b["x"], 0, 479, "x"), "y": _int(b["y"], 0, 271, "y")}
-    if "x2" in b:
-        out["x2"], out["y2"] = _int(b["x2"], 0, 479, "x2"), _int(b["y2"], 0, 271, "y2")
-    return out
-
-
-def _phone(b):
-    _only(b, ("cord", "hangup", "ring", "cng"))
-    out = {}
-    for k in ("cord", "hangup", "cng"):
-        if k in b:
-            out[k] = _bool(b[k], k)
-    if "ring" in b:
-        out["ring"] = _int(b["ring"], 0, 20, "ring")
-    if not out:
-        raise ValueError("nothing to do")
-    return out
-
-
-def _jam(b):
-    _only(b, ("kind", "page", "point"))
-    kind = _enum(b.get("kind", "output"), tuple(JAM_KINDS), "kind")
-    out = {"kind": kind, "page": _int(b.get("page", 1), 1, 99, "page")}
-    if "point" in b:
-        out["point"] = _enum(b["point"], JAM_KINDS[kind], "point")
-    return out
-
-
-def _snmp(b):
-    _only(b, ("s",), ("s",))
-    s = b["s"]
-    if type(s) not in (int, float) or not 0 <= s <= 120:
-        raise ValueError("s must be a number of seconds 0..120")
-    return {"s": s}
-
-
-def _original(v, name):
-    return _enum(v, ORIGINALS, name)
-
-
-def _glass(b):
-    _only(b, ("original",), ("original",))
-    return {"original": None if b["original"] is None else _original(b["original"], "original")}
-
-
-def _feeder(b):
-    """{"sheets": N} (N sheets of the default image; 0 takes the document out) or
-    {"documents": [NAME | {"front": NAME, "back": NAME}, ...]} (1..50, first fed first)."""
-    _only(b, ("sheets", "documents"))
-    if "documents" not in b:
-        return {"sheets": _int(b.get("sheets", 1), 0, FEEDER_MAX, "sheets")}
-    if "sheets" in b:
-        raise ValueError("sheets or documents, not both")
-    docs = b["documents"]
-    if not isinstance(docs, list) or not 1 <= len(docs) <= FEEDER_MAX:
-        raise ValueError(f"documents must be a list of 1..{FEEDER_MAX}")
-    out = []
-    for d in docs:
-        if isinstance(d, dict):
-            _only(d, ("front", "back"), ("front",))
-            sheet = {"front": _original(d["front"], "front")}
-            if d.get("back") is not None:
-                sheet["back"] = _original(d["back"], "back")
-            out.append(sheet)
-        else:
-            out.append(_original(d, "document"))
-    return {"documents": out}
-
-
-def _scan(b):
-    """{"dest": "copy"} (a copy at the panel) or a scan to the browser:
-    {"dest": "browser", "source", "color", "res", "duplex"} (defaults: glass, color, 75, false: the front end's)."""
-    _only(b, ("dest", "source", "color", "res", "duplex"), ("dest",))
-    dest = _enum(b["dest"], ("browser", "copy"), "dest")
-    if dest == "copy":
-        _only(b, ("dest",))
-        return {"dest": "copy"}
-    out = {
-        "dest": "browser",
-        "source": _enum(b.get("source", "glass"), SCAN_SOURCES, "source"),
-        "color": _enum(b.get("color", "color"), SCAN_COLORS, "color"),
-        "res": b.get("res", 75),
-        "duplex": _bool(b.get("duplex", False), "duplex"),
-    }
-    if type(out["res"]) is not int or out["res"] not in SCAN_RES:
-        raise ValueError("res must be one of 75, 200, 300")
-    if out["duplex"] and out["source"] != "feeder":
-        raise ValueError("duplex needs source feeder")
-    return out
-
-
-# name -> (class, validator)
-GET_ALLOWED = {
-    "api/state": "json",
-    "api/pages": "json",
-    "api/line": "json",
-    "api/screen.png": "png",
-    "api/originals": "json",
-    "api/scans": "json",
-    "api/jobs": "jobs",
-}
-POST_ALLOWED = {
-    "api/touch": ("touch", _touch),
-    "api/key": ("touch", lambda b: {"key": _enum(_only(b, ("key",), ("key",))["key"], KEYS, "key")}),
-    "api/door": (
-        "hw",
-        lambda b: {
-            "name": _enum(_only(b, ("name", "open"), ("name", "open"))["name"], DOORS, "name"),
-            "open": _bool(b["open"], "open"),
-        },
-    ),
-    "api/tray": (
-        "hw",
-        lambda b: {
-            "tray": _int(_only(b, ("tray", "out"), ("out",)).get("tray", 2), 2, 2, "tray"),
-            "out": _bool(b["out"], "out"),
-        },
-    ),
-    "api/paper": (
-        "hw",
-        lambda b: {
-            "tray": _int(_only(b, ("tray", "level"), ("tray", "level"))["tray"], 1, 2, "tray"),
-            "level": _int(b["level"], 0, 100, "level"),
-        },
-    ),
-    "api/remove": (
-        "hw",
-        lambda b: {"what": _enum(_only(b, ("what",)).get("what", "all"), ("all",) + JAM_LOCS, "what")},
-    ),
-    "api/phone": ("hw", _phone),
-    "api/take": ("hw", lambda b: _only(b, ()) and {}),
-    "api/feeder": ("hw", _feeder),
-    "api/glass": ("hw", _glass),
-    "api/power": ("hw", lambda b: {"on": _bool(_only(b, ("on",), ("on",))["on"], "on")}),
-    "api/jam": ("hw", _jam),
-    "api/supplies": (
-        "hw",
-        lambda b: {"profile": _enum(_only(b, ("profile",), ("profile",))["profile"], SUPPLY_PROFILES, "profile")},
-    ),
-    "api/snmp": ("hw", _snmp),
-    "api/scan": ("scan", _scan),
-    "api/print": ("print", None),  # raw bytes, handled separately
-}
 
 # ---- rate limits: class -> (tokens per second, burst) -------------------------
 LIMITS = {
@@ -524,7 +318,7 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
                 return _reply(handler, 502, {"error": "the printer's print port is not answering"})
             return _reply(handler, 202, {"accepted": len(raw)})
     else:
-        body, err = handler.read_json_body(FEEDER_JSON_CAP if rest == "api/feeder" else JSON_CAP)
+        body, err = handler.read_json_body(JSON_CAPS.get(rest, JSON_CAP))
         if err:
             return _reply(handler, *err)
         try:
@@ -589,7 +383,7 @@ def _get_kind(rest):
     head, _, name = rest.partition("/")
     if head == "pages" and _PAGE_FILE.match(name) and ".." not in name:
         return "png"
-    if head == "originals" and _ORIGINAL_PNG.match(name):
+    if head == "originals" and (ORIGINAL_PNG.match(name) or WRITTEN_PNG.match(name)):
         return "png"
     if head == "scans" and _SCAN_FILE.match(name):
         return "jpg"

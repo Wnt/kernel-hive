@@ -174,6 +174,22 @@ matches a **case-sensitive** substring of the port tag, and the NEWS rows are
 typing hid it. Fixed 2026-08-18 with `EXCL=:ROW` and 40/40 ms hold/gap
 (~12 chars/s), validated byte-exact under a fast burst.
 
+## Editor and painter after the login (2026-12-26)
+
+`/usr/people/demo/.sxsession` on the template opens Sony's own Bitmap Editor and Text Editor
+beside the NEWS Desk. The editor comes last, so it has the keyboard:
+
+```sh
+#!/bin/sh
+mwm & (sleep 5; /usr/bin/X11/xset m 1 1) &
+(sleep 8; sxbitmap -geometry 520x340+560+410 & sleep 7; sxedit -geometry 520x330+560+30) &
+exec sxsession -C
+```
+
+The older template is `newsos-station.img.bak-20261226-era-apps`. When you type in a rig:
+the erase character is not Backspace, and a client killed in the middle of a key leaves that
+key down, after which `MAME_CTL_KEY_EXCL` blocks every other one.
+
 ## labctl exec + the demo login
 
 **Non-root desktop.** The install has a passwordless **`demo`** guest (uid 300,

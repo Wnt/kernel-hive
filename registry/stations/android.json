@@ -237,6 +237,6 @@
     "snapshot": "golden",
     "mouse": "SKIP",
     "keyboard": "SKIP",
-    "fixture": "Android-x86 9.0-r2 Terminal Emulator at a shell prompt; home screen static (nothing to scroll), no HW-keyboard field."
+    "fixture": "Android-x86 9.0-r2 home screen with Notes on it (nothing to scroll), no HW-keyboard field."
   }
 }
