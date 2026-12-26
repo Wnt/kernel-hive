@@ -137,6 +137,7 @@ def power(m, arts):
         mark(m, arts, "off", 5.4, (129.8, yy, 163.4), LEFT),
     ]
     parts.append(geo.cylinder("lamphole", 2.2, yb, yb + 0.1, "y", m["void"], (129.0, 177.2), 14))
+    parts.append(geo.cylinder("lampsupply", 1.6, yb + 0.05, yb + 0.25, "y", m["greenoff"], (129.0, 177.2), 12))
     # inlet, turned a quarter so that its long side stands upright
     yb = face_y(114) - 9.5
     plate = geo.box("inplate", (54, 1.5, 38), (147.3, yb - 0.7, 95.5), m["cord"], 0)
@@ -241,6 +242,7 @@ def tray(m, arts):
     out.append(geo.box("slidehole", (14.0, 0.2, 4.0), (142.4, y + 0.06, 31.2), m["void"], 0))
     out.append(geo.box("slide", (6.0, 2.4, 3.4), (138.8, y + 0.8, 31.5), m["cord"], 0.3, 1))
     out.append(geo.cylinder("lamphole", 2.0, y, y + 0.1, "y", m["void"], (119.6, 28.2), 14))
+    out.append(geo.cylinder("lamptest", 1.4, y + 0.05, y + 0.25, "y", m["redoff"], (119.6, 28.2), 12))
     out += dsub(m, arts, J1, 39.8, 47.04, None)
     out += dsub(m, arts, J2, 26.0, 33.32, ("pins15", 15))
     out += dsub(m, arts, J3, 39.8, 47.04, ("holes25", 25))

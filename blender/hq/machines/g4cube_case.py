@@ -14,6 +14,7 @@ import pipeline as pl
 from machines import g4cube_art as ca
 from machines import g4cube_glass as gl
 from machines import g4cube_ports as cp
+from machines.g4cube_live import power_mark
 
 W, H = 195.0, 248.0
 R = 17.0
@@ -180,7 +181,7 @@ def box(m, arts):
     out.append(geo.decal("d_appleshadow", 72, 72, (0, -BOX / 2 - 0.1, 157.5), (1, 0, 0), (0, 0, 1), d, arts["apple_shadow"][0]))
     out.append(geo.decal("d_shadow", 90, 52, (0, BOX / 2 + 0.16, 93.0), (-1, 0, 0), (0, 0, 1), d, arts["approvals_sh"][0]))
     out.append(geo.decal("d_print", 74, 46, (0, W / 2 + 0.06, 93.0), (-1, 0, 0), (0, 0, 1), d, arts["approvals"][0]))
-    out.append(geo.decal("d_power", 9, 9, (0, 51.0, TOP + 0.1), (1, 0, 0), (0, 1, 0), d, arts["power"][0]))
+    out += power_mark("sleeve_powerlamp", m["markoff"], 0, 51.0, "z", TOP - 0.2, TOP + 0.1)
     return out
 
 

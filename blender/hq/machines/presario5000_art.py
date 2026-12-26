@@ -13,7 +13,7 @@ from machines.presario5000_marks import COMPAQ, PRESARIO, SIDE_Q, ZERO
 SWATCH = {"dark": "#1b1c1f", "void": "#070708", "steel": "#aeaea9", "galv": "#a09f99", "bright": "#c6c4bb", "gold": "#b2924a",
           "label": "#a9904c", "black": "#121315", "latch": "#c9c4b6", "pinkgrey": "#d8d3cc", "tongue": "#a6a9a8", "teal": "#1c4a48",
           "purple": "#5b4c93", "green": "#2f9a6b", "lime": "#93b96a", "blue": "#5d96bd", "pink": "#c97f86", "usbw": "#e6e6e2",
-          "led": "#26331a", "ledgreen": "#6fb63a", "silver": "#989da3", "qblue": "#b4c1c6", "smoke": "#3f4349", "rubber": "#8d9088",
+          "led": "#26331a", "tray": "#2c2d2f", "well": "#121214", "flap": "#6e6a5f", "ledgreen": "#6fb63a", "silver": "#989da3", "qblue": "#b4c1c6", "smoke": "#3f4349", "rubber": "#8d9088",
           "wheel": "#a5a49f", "ball": "#686b69", "base": "#b3b4bc", "field": "#a2a5ab", "nickel": "#c6cac9", "psu": "#afb3b3", "cover": "#c9c4b6", "cord": "#c5c3ba", "blank": "#ccc5a8", "recess": "#8f897b",
           "shade": "#777264", "cap": "#d9d5ca", "bright2": "#dcd8cd", "groove": "#96958f", "ledon": "#9cff3a", "salmon": "#cf9a86", "vcable": "#d6d5cf", "plugblue": "#1f45a8"}  # fmt: skip
 WX, WZ = (-94.0, 94.0), (-2.0, 380.0)  # what the window print covers, in the case's millimetres

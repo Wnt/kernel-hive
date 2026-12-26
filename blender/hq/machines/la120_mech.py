@@ -42,11 +42,11 @@ def tractor(m, s, x):
 
 def works(m):
     parts = [*tractor(m, -1, HOLES[0]), *tractor(m, 1, HOLES[1])]
-    parts.append(geo.prism("shaft_square", geo.rrect(9, 9, 0.8, 1, 47, 147), "x", -223, 223, m["gold"]))
-    parts.append(geo.cylinder("shaft_round", 4.5, -223, 223, "x", m["steel"], (36, 109), 12))
+    parts.append(geo.prism("shaft_square", geo.rrect(9, 9, 0.8, 1, 47, 147), "x", -219.4, 219.4, m["gold"]))
+    parts.append(geo.cylinder("shaft_round", 4.5, -219.4, 219.4, "x", m["steel"], (36, 109), 12))
     plate = case.round_off([(-2, 30, 6), (10, 92, 20), (30, 150, 16), (72, 157, 8), (150, 150, 8), (160, 30, 6)], 3)
     for s in (-1, 1):
-        a, b = sorted((s * 220.5, s * 222.5))
+        a, b = sorted((s * 215.5, s * 217))  # the clear cover swings past them
         parts.append(geo.prism("side_plate", plate, "x", a, b, m["gold"]))
         parts.append(geo.cylinder("side_screw", 6, 84.5, 88, "z", m["steel"], (s * 205, 46), 6))
     parts.append(geo.box("print_bar", (438, 30, 22), (0, 45, 62), m["steel"], 1.0, 1))

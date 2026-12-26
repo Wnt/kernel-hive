@@ -14,6 +14,7 @@ import pipeline as pl
 import ports
 
 from machines import g4cube_glass as gl
+from machines.g4cube_live import power_mark
 
 
 TILT = 12.0
@@ -107,8 +108,9 @@ def front(m, arts):
     out.append(edge)
     d = m["decal"]
     v = CV - BH / 2 + 22.5
-    for name, x, h in (("apple_dark", 0, 14.0), ("sun", -152, 7.4), ("dpower", 152, 7.4)):
+    for name, x, h in (("apple_dark", 0, 14.0), ("sun", -152, 7.4)):
         out.append(geo.decal("d_" + name, h, h, (x, 1.7, v), (1, 0, 0), (0, 0, 1), d, arts[name][0]))
+    out += power_mark("display_powerlamp", m["dmarkoff"], 152, v, "y", 1.7, 1.9, 0.82)
     return out, glass
 
 

@@ -1,0 +1,72 @@
+// What a visitor opens and shuts on a machine with a hand, and the lamps it shows by
+// itself: ties the live parts of the models (parts.ts) to the machines that stand there.
+import type { Ray } from 'three';
+import type { LampWords } from '../../three/streamClient/lamps';
+import type { ExactModels } from './exact';
+import type { HallMachine, Place } from './place';
+import type { Thing } from './tour';
+import { REACH } from './under';
+
+/** Metres that the simple model, which tells what is in the way, may be thicker than the exact one. */
+const THICK = 0.012;
+
+export class Touch {
+  constructor(
+    private exact: ExactModels,
+    private find: (part: number, station: string) => HallMachine | null,
+    private ray: (at: [number, number]) => Ray,
+    private redraw: () => void,
+  ) {}
+
+  /** The part of a machine that a ray hits; a machine is not in its own way with what stands out of it. */
+  private on(machine: HallMachine, ray: Ray) {
+    const model = this.exact.model(machine);
+    const hit = model?.visible && machine.holder.visible ? this.exact.parts.hit(model, ray) : null;
+    return model && hit && hit.distance < REACH.part && hit.distance < this.exact.reaches(machine, ray) + THICK ? { ...hit, model } : null;
+  }
+
+  /** What a click on a machine or beside it opens or shuts, before anything else there is to open. */
+  under(ray: Ray, part: number, place: Place | null, thing: Thing | null): Thing | null {
+    if (!place?.group.visible || (thing && thing.kind !== 'machine')) return thing;
+    let best: { thing: Thing; distance: number } | null = null;
+    for (const machine of place.machines) {
+      const hit = this.on(machine, ray);
+      if (!hit || hit.distance >= (best?.distance ?? Infinity)) continue;
+      const about = this.exact.parts.about(hit.model, hit.id)!;
+      const name = about.moves ? `${about.open ? 'Open' : 'Shut'}: ${about.name}` : about.name;
+      best = { thing: { kind: 'part', part, station: machine.id, id: hit.id, name }, distance: hit.distance };
+    }
+    return best?.thing ?? thing;
+  }
+
+  /** The part of the machine in use under a point of the page. */
+  at(part: number, station: string, at: [number, number]): string | null {
+    const machine = this.find(part, station);
+    return (machine && this.on(machine, this.ray(at))?.id) ?? null;
+  }
+
+  click(part: number, station: string, id: string) {
+    const machine = this.find(part, station);
+    const model = machine && this.exact.model(machine);
+    if (!model) return;
+    this.exact.parts.click(model, id);
+    this.redraw();
+  }
+
+  shape(part: number, station: string, id: string) {
+    const machine = this.find(part, station);
+    const model = machine && this.exact.model(machine);
+    const node = model && this.exact.parts.node(model, id);
+    return node ? [node] : [];
+  }
+
+  /** What the machine says of its lamps and drives; null when nobody listens to it any more. */
+  tell(part: number, station: string, words: LampWords | null) {
+    const machine = this.find(part, station);
+    if (machine && this.exact.tell(machine, words)) this.redraw();
+  }
+
+  shut(machine: HallMachine) { this.exact.parts.shut(machine); }
+
+  update(dt: number) { return this.exact.parts.update(dt); }
+}

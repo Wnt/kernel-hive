@@ -80,6 +80,7 @@ def build(a, arts):
         return [*place([term, base, *feet], TERM), *place([kbd, *rows, *kfeet], KEYS)]
 
     return {
+        "controls": vt100_keys.controls(lid),
         "groups": {"terminal": system, "keyboard": keys, "cables": cables},
         "panels": {
             "panel_door": {"of": "terminal", "parts": door, "pivot": (147, 250, 160), "move": (0, 160, 0), "order": 1},

@@ -122,8 +122,8 @@ def open_kit(a, arts):
 
     edge, lamps = take(sys, "tube_edge"), take(sys, "lamphole")
     lamps.sort(key=low)
-    power = [*take(sys, *POWER), lamps[1]]
-    bottom, sockets = take(sys, *BOTTOM), [*take(sys, *SOCKETS), lamps[0]]
+    power = [*take(sys, *POWER, "lampsupply"), lamps[1]]
+    bottom, sockets = take(sys, *BOTTOM), [*take(sys, *SOCKETS, "lamptest"), lamps[0]]
     screws = take(sys, "screw")
     fixed = take(sys, "panel")
     fixed, back_of_psu = vi.split_at(fixed[0], term)

@@ -1,6 +1,6 @@
 // The printers that belong to a machine and not to the office: which model prints for which station,
 // and on what paper. What they printed comes from /prints/<station> (docs/lab/MACHINE-PRINTERS.md).
-import { LETTER, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
+import { FANFOLD, LETTER, NARROW, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
 
 interface Common {
   /** Whose printouts these are. */
@@ -63,6 +63,44 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     high: inches(262),
     under: inches(28),
     notes: ['', ''],
+  },
+  {
+    kind: 'roll',
+    station: 'mvs38',
+    machine: 'ibm3211',
+    users: ['mvs38'],
+    form: FANFOLD,
+    out: Math.round(inches(340)),
+    speed: 2000 / 60 / 6,
+    notes: ['Your job is on the 3211 printer', 'The 3211 is printing a job from MVS'],
+  },
+  {
+    kind: 'roll',
+    station: 'c64',
+    machine: 'mps803',
+    users: ['c64'],
+    form: NARROW,
+    out: Math.round(inches(267.8)),
+    speed: 1,
+    notes: ['Your page is on the MPS-803 printer', 'The Commodore 64 is printing on its MPS-803'],
+  },
+  {
+    kind: 'roll',
+    station: 'macsys1',
+    machine: 'imagewriter',
+    users: ['macsys1'],
+    form: NARROW,
+    out: Math.round(inches(252)),
+    speed: 1,
+    notes: ['Your page is on the ImageWriter', 'The Macintosh is printing on the ImageWriter'],
+  },
+  {
+    kind: 'tray',
+    station: 'star',
+    machine: 'xerox8044',
+    users: ['star'],
+    form: LETTER,
+    notes: ['Your document is in the tray of the laser printer', 'The Star is printing on the laser printer'],
   },
   {
     kind: 'tray',

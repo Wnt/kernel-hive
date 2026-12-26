@@ -90,9 +90,9 @@ def strip(m, arts):
     for i in range(12):
         x = ((2 if i < 6 else 2.5) + i - MID) * U
         out.append(geo.prism("label", geo.rrect(15.8, 19.4, 2.6, 3, x, 54.3), "z", z - 0.1, z + 0.12, m["case"]))
-    for n, x, h, y in (("lit", 129.4, 2.6, 57.0), ("ready", 206.0, 5.4, 58.6)):
+    for n, lens, x, h, y in (("lit", "greenoff", 129.4, 2.6, 57.0), ("ready", "redoff", 206.0, 5.4, 58.6)):
         out.append(mark(m, arts, n, h, (x, y, z + 0.06), (1, 0, 0), (0, 1, 0)))
-        out.append(geo.cylinder("lamp", 1.6, z - 0.1, z + 0.9, "z", m["cord"], (x, 48.8), 12, 0.5))
+        out.append(geo.cylinder("lamp" + n, 1.6, z - 0.1, z + 0.9, "z", m[lens], (x, 50.6), 12, 0.5))
     x = (0.75 - MID) * U  # INIT on the front slope of CLEAR/RESET
     out.append(mark(m, arts, "init", 2.4, (x, FROW + 1.72, 5.0), (1, 0, 0), (0, 0.29, 1)))
     return [lay(o) for o in out]
