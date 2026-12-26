@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Ray, Vector3, type BufferAttribute } from 'three';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Ray, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { LampWords } from '../../three/streamClient/lamps';
 import { isLit, LiveParts, LIT_LAMPS } from './parts';
@@ -33,8 +33,9 @@ function tower(words: LampWords | null = null) {
   parts.prepare(model, whose, true);
   model.updateMatrixWorld(true);
   const lit = () => {
-    const colors = (model.getObjectByName(LIT_LAMPS) as Mesh).geometry.attributes.color as BufferAttribute;
-    return [0, 36].map((corner) => [colors.getX(corner), colors.getY(corner)]);
+    const { index, drawRange, attributes: { color } } = (model.getObjectByName(LIT_LAMPS) as Mesh).geometry;
+    const drawn = [...index!.array].slice(0, drawRange.count);
+    return [0, 36].map((corner) => (drawn.includes(corner) ? [color.getX(corner), color.getY(corner)] : null));
   };
   const node = (name: string) => model.getObjectByName(name)!;
   /** From the front, straight at a point given in millimetres. */
@@ -48,12 +49,12 @@ function tower(words: LampWords | null = null) {
 describe('the lamps on a model', () => {
   it('are lit by what the machine does', () => {
     const { parts, whose, lit } = tower();
-    expect(lit()).toEqual([[0, 1], [0, 0]]);
+    expect(lit()).toEqual([[0, 1], null]);
     expect(parts.tell(whose, true, said(['hd']))).toBe(true);
     expect(lit()).toEqual([[0, 1], [1, 0]]);
     expect(parts.tell(whose, true, said(['hd', 'cd']))).toBe(false);
     parts.tell(whose, true, null);
-    expect(lit()).toEqual([[0, 1], [0, 0]]);
+    expect(lit()).toEqual([[0, 1], null]);
   });
 
   it('are right on a model that comes after the words', () => {

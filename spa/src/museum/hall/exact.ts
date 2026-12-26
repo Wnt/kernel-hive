@@ -13,13 +13,11 @@ import { darkOutside, partOn } from './fit';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
 import type { LampWords } from '../../three/streamClient/lamps';
-import { LIT_LAMPS, LiveParts } from './parts';
+import { LiveParts } from './parts';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 import { wholeGlass } from './tube';
 
 export const DESK = 0.72;
-/** A lit lamp beside a white screen: small as it is, it has to be brighter to be seen at all. */
-const LAMP_LIGHT = 2.5;
 /** How much of the light falls back from the paper that lies out of a printer. */
 const PAPER_SHADE = 0.3;
 const NEAR = 6.5;
@@ -226,9 +224,7 @@ export class ExactModels {
   private dress({ screen, sharp, far, light, place, machine }: Exact, group: Object3D, parts = false) {
     const gain = gainOf(place.spec);
     group.traverse((part) => {
-      if (!(part instanceof Mesh)) return;
-      if (part.name === LIT_LAMPS) (part.material as MeshBasicMaterial).color.setScalar(LAMP_LIGHT * place.spec.screens * gain);
-      if (!(part.material instanceof MeshStandardMaterial)) return;
+      if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial)) return;
       const { material } = part;
       let glare = 1;
       if (part.name === 'screen' || part.parent?.name === 'screen') {

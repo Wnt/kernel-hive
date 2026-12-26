@@ -3,11 +3,12 @@
 // (docs/lab/HQ-LIVE-PARTS.md). A lamp is lit by what the machine does; a part is opened
 // and shut by a click on it or on its button, or by the machine itself.
 import {
-  AdditiveBlending, Box3, BufferAttribute, BufferGeometry, Color, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Ray, Vector3,
+  Box3, BufferAttribute, BufferGeometry, Color, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Ray, Vector3,
   type Material, type Object3D,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LampWords } from '../../three/streamClient/lamps';
+import { asItIs } from './picture';
 
 type Three = [number, number, number];
 interface About {
@@ -21,7 +22,7 @@ interface About {
 /** What the machine is doing now: whether it is on, and what its emulator tells of it. */
 export interface State { on: boolean; words: LampWords | null }
 
-/** The mesh that lights the lamps, for the hall to give it the brightness of the room. */
+/** The mesh that lights the lamps. */
 export const LIT_LAMPS = 'lit lamps';
 const LAMP = /^lamp_(.+)$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
@@ -53,36 +54,43 @@ export function isLit(name: string, { on, words }: State): boolean {
   return words.on.includes(name === 'hd_0' ? 'hd' : name);
 }
 
-/** One drawing that adds light on top of the lamps, whichever of them are lit. */
+/**
+ * One drawing over the lamps, of whichever of them are lit. A lit lamp has the colour that its
+ * photo gives, in a bright room and in a dark one: as light of the room it would fade to white.
+ */
 class Lamps {
-  private colors: BufferAttribute;
-  private spans: { name: string; color: Color; from: number; count: number }[] = [];
+  private spans: { name: string; from: number; count: number }[] = [];
   private shown = '';
   readonly mesh: Mesh<BufferGeometry, MeshBasicMaterial>;
 
   constructor(model: Object3D, nodes: Object3D[]) {
     const frame = model.matrixWorld.clone().invert();
     const points: number[] = [];
+    const colors: number[] = [];
     const at = new Vector3();
     for (const node of nodes) {
       const from = points.length / 3;
+      const color = new Color(read(node).on ?? '#ffffff');
       for (const mesh of meshesOf(node)) {
         const { index, attributes: { position } } = mesh.geometry;
         const own = new Matrix4().multiplyMatrices(frame, mesh.matrixWorld);
         for (let i = 0; i < (index?.count ?? position.count); i += 1) {
           at.fromBufferAttribute(position as BufferAttribute, index ? index.getX(i) : i).applyMatrix4(own);
           points.push(at.x, at.y, at.z);
+          colors.push(color.r, color.g, color.b);
         }
       }
-      this.spans.push({ name: LAMP.exec(node.name)![1], color: new Color(read(node).on ?? '#ffffff'), from, count: points.length / 3 - from });
+      this.spans.push({ name: LAMP.exec(node.name)![1], from, count: points.length / 3 - from });
     }
     const geometry = new BufferGeometry();
-    this.colors = new BufferAttribute(new Float32Array(points.length), 3);
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
-    geometry.setAttribute('color', this.colors);
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
+    geometry.setIndex(new BufferAttribute(new Uint16Array(points.length / 3), 1));
+    geometry.setDrawRange(0, 0);
     this.mesh = new Mesh(geometry, new MeshBasicMaterial({
-      vertexColors: true, blending: AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+      vertexColors: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
     }));
+    asItIs(this.mesh);
     this.mesh.name = LIT_LAMPS;
     model.add(this.mesh);
     this.join(model, nodes);
@@ -111,12 +119,11 @@ class Lamps {
     const shown = lit.map(({ name }) => name).join();
     if (shown === this.shown) return false;
     this.shown = shown;
-    for (const span of this.spans) {
-      const { color: { r, g, b }, from, count } = span;
-      const on = Number(lit.includes(span));
-      for (let i = from; i < from + count; i += 1) this.colors.setXYZ(i, r * on, g * on, b * on);
-    }
-    this.colors.needsUpdate = true;
+    const index = this.mesh.geometry.index!;
+    const corners = lit.flatMap(({ from, count }) => Array.from({ length: count }, (_, i) => from + i));
+    index.array.set(corners);
+    index.needsUpdate = true;
+    this.mesh.geometry.setDrawRange(0, corners.length);
     return true;
   }
 }
@@ -153,7 +160,8 @@ class Live {
         id: node.name, node, about: read(node), box: box.expandByScalar(SLACK), at: node.position.clone(), turned: node.quaternion.clone(), share: 0, goal: 0,
       };
     }).filter(({ about }) => about.open || about.press);
-    const lamps = named.filter(({ name }) => LAMP.test(name));
+    // A lamp of two materials has children with names like its own.
+    const lamps = named.filter(({ name, parent }) => LAMP.test(name) && !LAMP.test(parent?.name ?? ''));
     this.lamps = lamps.length ? new Lamps(model, lamps) : null;
   }
 

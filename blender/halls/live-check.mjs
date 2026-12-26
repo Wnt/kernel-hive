@@ -37,7 +37,9 @@ for (const station of stations) {
     const hall = window.__museumHall;
     const model = hall.exact.model(hall.machine(at, id));
     const names = [];
-    model.traverse(({ name }) => { if (/^(lamp|tray|door|lid|flap|lever|button)_/.test(name)) names.push(name); });
+    model.traverse(({ name }) => { if (/^lamp_/.test(name)) names.push(name); });
+    // A part of many materials has children with names like its own: only the hall's own list counts.
+    for (const { live } of hall.exact.parts.made.values()) if (live.model === model) names.push(...live.parts.map(({ id }) => id));
     return names;
   }, [part, station]);
   await page.waitForFunction(([at, id]) => {
@@ -80,7 +82,16 @@ for (const station of stations) {
     check(`${station}: ${id} can be reached from its stop`, where !== null);
     if (!where) continue;
     await press(where);
-    if (id.startsWith('button_')) { await wait(2500); await shoot(`${station}-${id}`); await press(await spot(id) ?? where); await wait(2500); continue; }
+    if (id.startsWith('button_')) {
+      await wait(2500);
+      await shoot(`${station}-${id}`);
+      const again = await spot(id);
+      if (again) await press(again);
+      await wait(2500);
+      // What stands open before the button now would hide the next part.
+      await page.evaluate(([at, key]) => { const hall = window.__museumHall; hall.exact.parts.shut(hall.machine(at, key)); }, [part, station]);
+      continue;
+    }
     await wait(2500);
     check(`${station}: ${id} opens`, await share(id) === 1);
     await shoot(`${station}-${id}-open`);
