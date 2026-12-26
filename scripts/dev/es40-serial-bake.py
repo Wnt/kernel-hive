@@ -17,8 +17,8 @@ ES40_SERIAL_BREAK_MENU=1: create `<station>/serial-menu`, restart the station,
 drive it to the state you want, bake, then remove the file.
 
 WHAT IT KEEPS. Option 5 writes `autosave.axp` and rewrites rom/dpr.rom and
-rom/flash.rom in the launcher's work/ dir, then es40 exits; the next launch
-`rm -rf`s work/. Every file es40 will write is hard-linked into
+rom/flash.rom in the launcher's emu/ dir, then es40 exits; the next launch
+`rm -rf`s emu/. Every file es40 will write is hard-linked into
 `<station>/bakehold/` FIRST (es40 opens them all in place: fopen "wb" truncates
 the same inode), so the coherent set survives the relaunch. Copy it out, prove
 the restore on a namespaced clone, then stage it (docs/guests/w2kalpha.md
@@ -102,7 +102,8 @@ def main() -> int:
     a = ap.parse_args()
 
     st = f"{a.stations_root}/{a.station}"
-    work, hold = f"{st}/work", f"{st}/bakehold"
+    # es40 runs as its own user (docs/lab/ISOLATION.md) with emu/ as its directory
+    work, hold = f"{st}/emu", f"{st}/bakehold"
     es40 = int(read(f"{st}/mame.pid"))
     pump = int(read(f"{st}/pumps.pid"))
     if b"ES40_SERIAL_BREAK_MENU=1" not in read_env(es40):
@@ -114,8 +115,9 @@ def main() -> int:
         sys.exit(f"pid {pump} is not the station's pumps.py")
 
     os.makedirs(f"{hold}/rom")  # fails if a previous hold is still there
-    with open(f"{work}/autosave.axp", "ab"):
-        pass
+    with open(f"{work}/autosave.axp", "ab") as f:  # es40 must be able to truncate it
+        owner = os.stat(work)
+        os.fchown(f.fileno(), owner.st_uid, owner.st_gid)
     os.link(f"{work}/autosave.axp", f"{hold}/golden.axp")
     os.link(f"{work}/img/nt.img", f"{hold}/nt.img")
     for r in os.listdir(f"{work}/rom"):

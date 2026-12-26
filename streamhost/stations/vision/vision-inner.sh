@@ -9,7 +9,7 @@
 #      for the daemon (-nolisten tcp: the abstract socket stays in this netns,
 #      the filesystem socket lands in the bound-out directory);
 #   2. start pce-ibmpc on it with its MONITOR wired to FIFOs under /work, so
-#      the host can drive PCE (disk swaps: `di 0 /work/VOAPP2.psi`) and read
+#      the host can drive PCE (disk swaps: docs/guests/vision.md) and read
 #      its output without entering this namespace;
 #   3. set the input focus to PCE's window — Xvfb has no window manager, so the
 #      default focus is PointerRoot and XTEST keys would follow the pointer;

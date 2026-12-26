@@ -204,6 +204,7 @@ MANIFEST=(
   "crayconsole    |tiles/crayconsole.sh                                  |CRAYXMP           |terminal    |~10m                                   |full                         |assets/crayxmp/{bin/cray_sim,lib,python,media,rootfs} — the patched Cray X-MP simulator, its libraries, the disks of a finished COS 1.17 installation, and the terminals' container tree; one set for craystation and crayconsole"
   "cdc6600        |tiles/cdc6600.sh                                      |CDC6600           |mainframe   |~2m                                    |full                         |assets/cdc6600/{bin/dtcyber,tapes,cyber.ini,rootfs} — DtCyber with the console’s two round tubes, the Chippewa Operating System with the museum’s jobs on tape images, and the container tree"
   "palmpc         |tiles/palmpc.sh                                       |PalmPC            |retro       |~40m                                   |guided                       |palmpc-golden.qcow2"
+  "pdp1           |tiles/pdp1.sh                                         |PDP1              |mainframe   |~1m                                    |full                         |assets/pdp1/{bin/pdp1view,tapes,font.ttf} — the PiDP-1 project’s PDP-1 in one X11 window with the round tube, the typewriter and the console, and four paper tapes; the container tree is that of cdc6600"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters
