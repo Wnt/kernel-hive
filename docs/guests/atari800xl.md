@@ -272,6 +272,18 @@ Evidence:
 (rig frames and live frames). Rollback: `station.env.pre-mediareset-20261005`
 and `x11-runtime.sh.pre-mediareset-20261005` in the station dir.
 
+## Micro-Painter (2026-12-26)
+
+`MICROPNT.XEX` on D1: is Micro-Painter (Bob Bishop and Harry Tarnoff, Datasoft 1982), the
+drawing program beside The Last Word. Two down arrows and RETURN start it. The disk is
+`hive.atr` sha256 `80d27e33ed8d185f91b9303f5775372c0df264ef3817f79a412c52b8f89667e1`; the
+golden was made anew on it, with `quiet-sio.lua`, because the menu picture changed.
+
+- Source: archive.org item `cssa8d_Micro_Painter_1982_Datasoft_US`, 5 275 bytes, sha256
+  `02dd68315c9b3dfca0c22082d57467c4097912200eb68ccbfc536dc30f0e4c96`. `tiles/atari800xl.sh` expects it at `$MICROPAINTER_XEX`.
+- It cannot load or save pictures: MyPicoDos starts programs and leaves no `D:` device, so
+  the program answers NON-EXISTENT DEVICE.
+
 ## §Traps
 Worth knowing before touching the driver, the disk composer, or the boot
 code again:

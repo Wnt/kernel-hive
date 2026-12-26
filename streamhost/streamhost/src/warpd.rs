@@ -45,7 +45,9 @@ async fn connect_agent(
         let s = crate::station_path::connect(path).await?;
         Ok(Box::new(s))
     } else {
-        let s = TcpStream::connect(addr).await?;
+        // A paused guest answers nothing: see GUEST_CONNECT_LIMIT.
+        let limit = crate::station_path::GUEST_CONNECT_LIMIT;
+        let s = tokio::time::timeout(limit, TcpStream::connect(addr)).await??;
         let _ = s.set_nodelay(true);
         Ok(Box::new(s))
     }
