@@ -55,7 +55,7 @@ The state comes with the station's stream (`KIND_PARAMS` subtype 5, `streamhost/
 QEMU station from the operation counts of its drives, which `kh-emu-run` serves on `lamps.sock`, and from the lock lamps
 the guest sets; on a station whose emulator has a control socket of ours (VICE, FS-UAE) from the emulator itself, which
 answers the verb `LAMPS` with a line `EV LAMP fd0 1` for every change. An emulator without the verb leaves its lamps dark.
-A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link` and `<word>_power`
+A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `switch`, `ready`, `online`, `select` and `<word>_power`
 are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
 
 Every lamp is a node of its own, also in a row of forty: the hall joins them into one draw, so lamps
