@@ -1,0 +1,24 @@
+#!/bin/bash
+# The print engine: Dodo calls this with a job's PostScript file. Its pages go to the parallel
+# port as PNG pictures, one after the other; QEMU writes them to a file, kh-prints reads it
+# (docs/lab/MACHINE-PRINTERS.md). The PostScript was made from what a visitor's document holds.
+set -u
+ps="$1"
+base="${ps%.ps}"
+pages="$base.pages"
+# One job at a time, and no trace of it afterwards. Dodo writes the .ps.log itself, later.
+trap 'rm -rf "$pages" "$ps" "$base.ip"; find "$(dirname "$ps")" -name "*.log" -mmin +10 -delete' EXIT
+exec 9>"$(dirname "$ps")/engine.lock"
+flock -w 600 9 || exit 1
+mkdir -p "$pages"
+# The 8044's 300 spots an inch, four of them to a dot of the picture: 1275 by 1650 greys.
+timeout 120 gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pnggray -r300 -dDownScaleFactor=2 \
+  -dDEVICEWIDTHPOINTS=612 -dDEVICEHEIGHTPOINTS=792 -dFIXEDMEDIA -dLastPage=20 \
+  -sFONTPATH=/opt/star/xns/res/pfb -sOutputFile="$pages/%03d.png" "$ps" </dev/null
+echo "gs: $?"
+# A page without its end mark is a page that was cut off.
+find "$pages" -name '*.png' -size +0 | sort | while read -r page; do
+  [ "$(tail -c 8 "$page" | head -c 4)" = IEND ] && cat "$page"
+done | head -c 3900000 >"$pages/all"
+[ -s "$pages/all" ] || exit 1
+timeout 120 cat "$pages/all" >/dev/lp0

@@ -1,0 +1,37 @@
+# In the Star's kiosk: the network the emulated machine is on (/opt/star/xns/run).
+# It reads what a visitor's document holds, so it has no right it does not need.
+[Unit]
+Description=XNS %i for the Star
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/opt/star/xns/run %i
+User=xns
+SupplementaryGroups=lp
+RuntimeDirectory=xns-%i
+RuntimeDirectoryMode=0700
+Restart=always
+RestartSec=2
+SuccessExitStatus=143
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/lp0 w
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+SystemCallFilter=@system-service
+MemoryMax=400M
+TasksMax=100
+LimitFSIZE=64M
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
