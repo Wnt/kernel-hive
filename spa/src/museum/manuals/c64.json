@@ -1,0 +1,73 @@
+{
+  "title": "Commodore 64",
+  "subtitle": "GEOS 2.0, with a printer",
+  "pages": [
+    {
+      "heading": "Write a letter and print it",
+      "blocks": [
+        {
+          "p": "GEOS gives this small home computer windows, a mouse and a printer. The Work Disk lies open before you. The disk drive is slow: wait until each window is drawn before you type."
+        },
+        {
+          "steps": [
+            "Double-click GEOWRITE, and wait until it asks what to do.",
+            "Click Create, type a name and press Enter.",
+            "Type your letter when the empty page is there.",
+            "Click file, then print. When all of the box is there, click OK."
+          ]
+        },
+        {
+          "p": "The MPS-803 beside the machine prints it with seven needles, line by line. After half a minute the paper comes out: take it in your hand."
+        },
+        {
+          "note": "A reset of the machine takes away the letters on the disk and the paper too."
+        }
+      ]
+    },
+    {
+      "heading": "Draw a picture",
+      "blocks": [
+        {
+          "steps": [
+            "In geoWrite click file, then quit. Double-click GEOPAINT on the Work Disk.",
+            "Click Create, type a name and press Enter.",
+            "Click a tool at the left: a line, a box, a circle.",
+            "Click where the shape begins, move, and click where it ends."
+          ]
+        },
+        {
+          "p": "For words, click the T, then two corners of a box, and type. Click another tool when you are done."
+        },
+        {
+          "p": "Click file, then print. geoPaint asks nothing: it prints."
+        },
+        {
+          "note": "A filled circle takes geoPaint some seconds to draw. Wait before the next click."
+        }
+      ]
+    },
+    {
+      "heading": "Print from BASIC",
+      "blocks": [
+        {
+          "p": "Under GEOS is the C64 everybody knew. On the deskTop click options, then BASIC. Type the letters without Shift, and press Enter after each line."
+        },
+        {
+          "type": [
+            "OPEN 4,4:PRINT#4,\"HELLO\":CLOSE 4",
+            "10 PRINT \"HELLO\"",
+            "20 GOTO 10",
+            "OPEN 4,4:CMD 4:LIST",
+            "PRINT#4:CLOSE 4"
+          ]
+        },
+        {
+          "p": "The first line prints a word. The next two are a program, and the last two print its listing. 4 is the printer's number."
+        },
+        {
+          "note": "To get GEOS back, reset the machine."
+        }
+      ]
+    }
+  ]
+}
