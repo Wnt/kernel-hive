@@ -255,6 +255,9 @@ const POSTER_INDEX = {
   "pcgeos": {
     "hero": "/posters/pcgeos/desktop.webp"
   },
+  "pdp1": {
+    "hero": "/posters/pdp1/desktop.webp"
+  },
   "pdp11": {
     "hero": "/posters/pdp11/desktop.webp"
   },

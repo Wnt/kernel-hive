@@ -1496,6 +1496,24 @@
       "udp_port": 54175,
       "notes": "no exec channel: drive via QMP keys and read the framebuffer. Pointer is ABSOLUTE via the kh-ramabs control object on <dir>/ptr.sock (labctl mctl): the commanded pixel is written into CTMOUSE's own coordinate and published with one 1-unit PS/2 nudge. SINGLE INJECTOR - while that socket is connected nothing else may push motion or button edges at this mouse. disk.qcow2 is the ONLY block device and carries the 'golden' vmstate (FreeDOS FAT16 + C:\\ENSEMBLE), baked under /opt/qemu-beos -- never delete or replace it; recapture only via checkpoint-guard, and re-derive KH_RAMABS_ADDR after."
     },
+    "pdp1": {
+      "dir": "/data/vms/streamhost/stations/pdp1",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54231,
+      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one square window, the glass of the Type 30. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only."
+    },
     "pdp11": {
       "dir": "/data/vms/streamhost/stations/pdp11",
       "qmp": "/data/vms/streamhost/stations/pdp11/qmp.sock",
