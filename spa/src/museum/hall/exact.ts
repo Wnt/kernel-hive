@@ -20,6 +20,8 @@ import { wholeGlass } from './tube';
 export const DESK = 0.72;
 /** How much of the light falls back from the paper that lies out of a printer. */
 const PAPER_SHADE = 0.3;
+/** As light as a tube's glass may be behind its picture. */
+const PALE = 0.05;
 const NEAR = 6.5;
 const MOST = TIGHT ? 1 : LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
 const KEPT = TIGHT ? 1 : LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
@@ -244,6 +246,9 @@ export class ExactModels {
         if (picture) {
           const [left, top, width, height] = partOn(machine.id, picture);
           darkOutside(material);
+          // The PDP-1's phosphor is pale in daylight, and thin dots of light would drown in it.
+          const pale = Math.max(...material.color.toArray());
+          if (pale > PALE) material.color.multiplyScalar(PALE / pale);
           picture.offset.set(left, top);
           picture.repeat.set(width, height);
           material.emissive.set('#fff');
