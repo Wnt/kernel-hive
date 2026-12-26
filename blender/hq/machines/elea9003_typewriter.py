@@ -123,8 +123,8 @@ def carriage(m):
     """What stands open behind the shell: frame, motor, platen, arms for the paper."""
     out = [geo.box("frame", (330, 128, 130), (0, 178, 700), m["el_black"], 3, 1)]
     out.append(geo.box("frame", (300, 60, 62), (0, 150, 828), m["el_black"], 3, 1))
-    for s in (-1, 1):  # the low gold walls behind the shell
-        out.append(geo.box("wall", (4, 112, 88), (s * (HX - 3), 170, 688), m["el_gold"], 1.5, 1))
+    for s in (-1, 1):  # the gold walls behind the shell, a little higher than the punch
+        out.append(geo.box("wall", (4, 112, 182), (s * (HX - 3), 170, 688), m["el_gold"], 1.5, 1))
     out.append(geo.box("wall", (2 * HX - 2, 4, 60), (0, 226, 688), m["el_gold"], 1.5, 1))
     out.append(geo.box("motor", (118, 92, 96), (-104, 178, 800), m["el_black"], 4, 2))
     out.append(geo.box("label", (44, 1, 30), (-120, 131.5, 850), m["el_white"], 0))
@@ -183,7 +183,7 @@ def punch(m):
     out.append(geo.cylinder("gearhub", 12, x1 - 18, x1 - 2, "x", m["el_black"], (-100, 712), 12, 1))
     out.append(geo.box("plate", (100, 3, 80), (xm, -90, 676), m["el_black"], 1, 1))
     out.append(geo.cylinder("sideknob", 9, x0 - 10, x0, "x", m["el_dull"], (60, 800), 12, 1.5))
-    out.append(geo.cylinder("tapereel", 34, x0 + 74, x0 + 96, "x", m["el_grey"], (140, 722), 24, 1))
+    out.append(geo.cylinder("tapereel", 22, x0 + 74, x0 + 96, "x", m["el_dull"], (152, 722), 24, 1))
     out.append(geo.box("bracket", (6, 90, 16), (x0 + 36, 110, 726), m["el_dull"], 1, 1))
     return out
 

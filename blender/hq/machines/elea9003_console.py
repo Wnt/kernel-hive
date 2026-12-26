@@ -5,6 +5,7 @@ import math
 import geo
 import pipeline as pl
 from machines import elea9003_layout as lay
+from machines import elea9003_live as live
 
 try:
     import bmesh
@@ -102,9 +103,10 @@ def desk_keys(m, arts):
     return [lay_down(o) for o in out]
 
 
-def round_caps(name, spots, rad, n, mats, sides, uv):
+def round_caps(name, spots, rad, n, mats, sides, uv, bare=""):
     """All round caps of a field in one mesh. spots: (x, v, kind, height); the printed face lies in the plane (x, v) of the tiles,
-    `uv` gives its place on the sheet, `sides` the plain colour of the side. The top edge has a small chamfer in the colour of the rim."""
+    `uv` gives its place on the sheet, `sides` the plain colour of the side. The top edge has a small chamfer in the colour of the rim.
+    Caps of the kinds in `bare` get no face: theirs is a part of its own."""
     bm = bmesh.new()
     layer = bm.loops.layers.uv.new("art")
     ring = [(math.cos(2 * math.pi * (i + 0.5) / n), math.sin(2 * math.pi * (i + 0.5) / n)) for i in range(n)]
@@ -118,6 +120,8 @@ def round_caps(name, spots, rad, n, mats, sides, uv):
             f.material_index = 1
             for lp in f.loops:
                 lp[layer].uv = plain
+        if kind in bare:
+            continue
         f = bm.faces.new(top)
         f.material_index = which
         for lp, (c, s) in zip(f.loops, ring, strict=True):
@@ -129,15 +133,19 @@ def round_caps(name, spots, rad, n, mats, sides, uv):
 
 
 def panel_caps(m, arts):
+    """The caps, and {name: lens} of the lamps among them."""
     flat = arts["flat"]
-    side = {"k": (0, flat["el_cap"]), "d": (0, flat["el_cap"]), "y": (0, flat["el_capo"]), "w": (0, flat["el_capw"]), "L": (2, flat["el_glow"]), "H": (2, flat["el_glow"])}
+    side = {"k": (0, flat["el_cap"]), "d": (0, flat["el_cap"]), "y": (0, flat["el_capo"]), "w": (0, flat["el_capw"])}
     u0, v0, u1, v1 = arts["panel"]
     x0, top, nc, nr = lay.PANEL
     W, H = nc * lay.T, nr * lay.T
     uv = lambda x, z: (u0 + (u1 - u0) * (x - x0) / W, v1 - (v1 - v0) * (top - z) / H)  # noqa: E731
-    spots = [(*lay.tile(c, r), kind, 9.0 if kind != "w" else 7.5) for (c, r), (_, kind) in lay.buttons().items()]
-    ob = round_caps("caps_panel", spots, 7.2, 12, (m["panel"], m["print"], m["glow"]), side, uv)
-    return geo.move(ob, (0, -3.4, 0), (90, 0, 0))
+    spots = [(*lay.tile(c, r), kind, live.CAP[kind]) for (c, r), (_, kind) in lay.buttons().items()]
+    ob = round_caps("caps_panel", spots, live.FACE, live.CORNERS, (m["panel"], m["print"]), side, uv, bare="kdy")
+    lamps = live.lenses(m, uv)
+    for o in (ob, *lamps.values()):
+        geo.move(o, (0, -3.4, 0), (90, 0, 0))
+    return ob, lamps
 
 
 def desk_caps(m, arts):
@@ -148,7 +156,7 @@ def desk_caps(m, arts):
     y0 = (lay.KB[0] + lay.KB[1]) / 2 - D / 2
     uv = lambda x, y: (u0 + (u1 - u0) * (x + W / 2) / W, v0 + (v1 - v0) * (y - y0) / D)  # noqa: E731
     spots = [(*lay.key(c, r), kind, 9.0 if kind == "w" else 10.0) for (c, r), (_, kind) in lay.key_buttons().items()]
-    ob = round_caps("caps_desk", spots, 7.4, 14, (m["print"], m["print"]), side, uv)
+    ob = round_caps("caps_desk", spots, lay.DESK_CAP, 14, (m["print"], m["print"]), side, uv)
     geo.move(ob, (0, 0, 1.6))
     return lay_down(ob)
 

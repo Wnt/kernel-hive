@@ -11,7 +11,8 @@ W, D, H = lay.TAPE["w"], lay.TAPE["d"], lay.H
 F = -D / 2  # plane of the glazed door
 G = 250.0  # half width of the pale front
 Z0, Z1 = 612.0, 1526.0  # the door
-LOW = 215.0  # lower edge of the body
+LOW = 252.0  # lower edge of the body, level with the front
+BLOCK, STEP = F + 75, F + 124  # the front box, G to each side, ends at BLOCK; the green body is as narrow up to STEP, then wider
 DECK = F + 92  # the plate that carries the reels
 REELS = ((0, 1329), (0, 765))
 CTRL0, CTRL1 = (F - 16, 426.0), (F + 12, 598.0)  # (y, z) of the lower and the upper edge of the control panel
@@ -30,30 +31,41 @@ def case(m, arts):
     w = W / 2
     out = []
     for s in (-1, 1):
-        out.append(geo.box("side", (3, D - 70, H - LOW), (s * (w - 1.5), 35, LOW), m["el_teal"], 1, 1))
-        out.append(geo.box("jamb", (24, 66, H - LOW - 12), (s * (w - 12), F + 37, LOW), m["el_navy"], 1, 1))
+        out.append(geo.box("side", (3, D / 2 - STEP, H - LOW), (s * (w - 1.5), (D / 2 + STEP) / 2, LOW), m["el_teal"], 1, 1))
+        out.append(geo.box("side", (w - G, 3, H - LOW - 1), (s * (w + G) / 2, STEP + 1.5, LOW), m["el_teal"], 0.6, 1))
+        out.append(geo.box("side", (3, STEP - BLOCK + 2, H - LOW), (s * (G - 1.5), (STEP + BLOCK) / 2 + 1, LOW), m["el_teal"], 0.6, 1))
+        # the side of the front box: pale beside door and control panel, black beside the sheet below; the top block is black too
+        x0, x1 = sorted((s * (G - 3), s * G))
+        out.append(geo.box("jamb", (3, BLOCK - F - 16, Z1 - Z0 + 1), (s * (G - 1.5), (BLOCK + F + 16) / 2, Z0 + 1), m["el_cream"], 0.6, 1))
+        ctrl = [(CTRL1[0] + 5, 598), (CTRL0[0] + 5, 426), (BLOCK, 426), (BLOCK, 598)]
+        low = [(CTRL0[0] + 5, 425), (F + 19, 252), (BLOCK, 252), (BLOCK, 425)]
+        out += [geo.prism("jamb", ctrl, "x", x0, x1, m["el_grey"], 0.4, 1), geo.prism("jamb", low, "x", x0, x1, m["el_black"], 0.4, 1)]
+        for y, z, dy, dz in ((F + 34, Z0 + 62, 1.2, 790), (F + 52, Z0 + 62, 1.2, 790), (F + 43, Z0 + 62, 18, 1.2), (F + 43, Z1 - 63, 18, 1.2)):
+            out.append(geo.box("hingeline", (0.4, dy, dz), (s * (G + 0.1), y, z), m["el_seam"], 0))
     out.append(geo.box("rear", (W - 6, 3, H - LOW - 10), (0, D / 2 - 2, LOW), m["el_teald"], 1, 1))
-    out.append(geo.box("top", (W, D - 125, 5), (0, 62, H - 5), m["el_teal"], 1.5, 2))
-    out.append(geo.box("top_front", (W - 2, 122, 74), (0, F + 62, H - 76), m["el_black"], 2, 2))
-    out.append(geo.box("bottom", (W - 6, D - 60, 4), (0, 20, LOW), m["el_black"], 1, 1))
+    out.append(geo.box("top", (W, D / 2 - STEP, 5), (0, (D / 2 + STEP) / 2, H - 5), m["el_teal"], 1.5, 2))
+    out.append(geo.box("top", (2 * G, STEP - BLOCK + 2, 5), (0, (STEP + BLOCK) / 2 + 1, H - 5), m["el_teal"], 0.8, 1))
+    out.append(geo.box("top_front", (2 * G, BLOCK - F - 1, 72), (0, (BLOCK + F + 1) / 2, H - 73), m["el_black"], 2, 2))
+    out.append(geo.box("bottom", (W - 6, D / 2 - STEP - 10, 4), (0, (D / 2 + STEP) / 2, LOW), m["el_black"], 1, 1))
+    out.append(geo.box("bottom", (2 * G - 6, STEP - F - 24, 4), (0, (STEP + F + 24) / 2, LOW), m["el_black"], 0.6, 1))
     for y in (-162, 168):  # the two ribbed vents
         out.append(geo.decal("vent", 480, 96, (0, y, H + 0.4), (1, 0, 0), (0, 1, 0), m["print"], arts["vent"]))
         for d in (-49, 49):
             out.append(geo.box("ventrim", (484, 2, 1.4), (0, y + d, H - 0.6), m["el_teald"], 0))
     out.append(geo.box("header", (2 * G, 6, 66), (0, F + 2, H - 70), m["el_cream"], 1.5, 2))
     for s in (-1, 1):
-        for y in (F + 70, D / 2 - 50):
-            out.append(geo.box("base", (70, 90, LOW), (s * (w - 44), y, 0), m["el_foot"], 2, 1))
-    out.append(geo.box("plinth", (W - 60, 8, LOW - 105), (0, F + 90, 105), m["el_foot"], 0))
+        for y, deep in ((F + 208, 200), (D / 2 - 50, 90)):
+            out.append(geo.box("base", (70, deep, LOW), (s * (w - 44), y, 0), m["el_foot"], 2, 1))
+    out.append(geo.box("plinth", (W - 60, 8, LOW - 105), (0, F + 114, 105), m["el_foot"], 0))
     # lower front: control panel sloping out, plain sheet sloping back, the air grille under it
     g = G
     prof = [CTRL1, CTRL0, (F + 14, 252), (F + 18, 252), (CTRL0[0] + 4, 425), (CTRL1[0] + 4, 598)]
     out.append(geo.prism("lower", prof, "x", -g, g, m["el_cream"], 0.8, 1))
-    out.append(geo.box("grille", (2 * g - 26, 14, 114), (0, F + 40, 132), m["el_dull"], 1.5, 1))
-    out.append(geo.decal("grille_p", 2 * g - 50, 92, (0, F + 32.6, 189), (1, 0, 0), (0, 0, 1), m["print"], arts["grille"]))
+    out.append(geo.box("grille", (2 * g - 26, 14, 118), (0, F + 40, 132), m["el_grey"], 1.5, 1))
+    out.append(geo.decal("grille_p", 2 * g - 50, 92, (0, F + 32.6, 189), (1, 0, 0), (0, 0, 1), m["print"], arts["airgrille"]))
     out.append(geo.box("sill", (2 * g, 60, 14), (0, F + 44, Z0 - 13), m["el_cream"], 1, 1))
-    out.append(geo.box("sill_dark", (W - 52, 6, 60), (0, F + 60, Z0 - 40), m["el_void"], 0))
-    out.append(geo.box("inner_floor", (W - 50, 88, 4), (0, F + 52, Z0 - 2), m["el_inner"], 0))
+    out.append(geo.box("sill_dark", (2 * G - 8, 6, 60), (0, F + 60, Z0 - 40), m["el_void"], 0))
+    out.append(geo.box("inner_floor", (2 * G - 8, 88, 4), (0, F + 52, Z0 - 2), m["el_inner"], 0))
     out.append(geo.box("crack", (2 * g, 1.2, 1.4), (0, CTRL0[0] - 0.1, CTRL0[1] - 1), m["el_seam"], 0))
     return out
 
@@ -89,11 +101,12 @@ def controls(m, arts):
 
 def deck(m, arts):
     """What one sees through the door: two reels, the head cover, the way of the tape."""
-    out = [geo.box("deck", (W - 50, 4, Z1 - Z0 - 4), (0, DECK + 2, Z0 + 2), m["el_inner"], 0)]
+    out = [geo.box("deck", (2 * G - 8, 4, Z1 - Z0 - 4), (0, DECK + 2, Z0 + 2), m["el_inner"], 0)]
     for p in ([(-128, Z1 - 30), (128, Z1 - 30), (92, 1120), (-92, 1120)], [(-88, 1002), (88, 1002), (130, Z0 + 44), (-130, Z0 + 44)]):
         out.append(geo.prism("plate", p, "y", DECK - 3, DECK, m["el_cream"]))  # the pale plates behind the reels
     for s in (-1, 1):
-        out.append(geo.box("lining", (3, DECK - F - 8, Z1 - Z0 - 4), (s * (W / 2 - 24), (DECK + F) / 2 + 4, Z0 + 2), m["el_grey"], 0))
+        out.append(geo.box("lining", (2, DECK - F - 17, Z1 - Z0 - 4), (s * (G - 4.5), (DECK + F + 17) / 2, Z0 + 2), m["el_grey"], 0))
+    out.append(geo.box("ceiling", (2 * G - 6, DECK - BLOCK + 6, 4), (0, (DECK + BLOCK) / 2, Z1 - 2), m["el_inner"], 0))  # seen with the door open
     for (x, z), art, big in zip(REELS, ("reel1", "reel2"), (True, False), strict=True):
         y = DECK - 34
         out.append(geo.cylinder("flange", 133.5, y, y + 2.2, "y", m["el_reel"], (x, z), 48))
