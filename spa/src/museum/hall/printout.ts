@@ -115,10 +115,10 @@ export function drawBlock(pen: CanvasRenderingContext2D, { rows, high, picture }
   pen.restore();
 }
 
-function canvasOf(wide: number, high: number) {
-  const canvas = document.createElement('canvas');
-  Object.assign(canvas, { width: wide, height: high });
-  return canvas.getContext('2d')!;
+/** A pen for paper so many pixels wide and high. The graphics card would take over half a second for the outlined
+ *  letters of a long printout, and the hall stands still meanwhile; the processor draws them in a few milliseconds. */
+export function penFor(width: number, height: number) {
+  return Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true })!;
 }
 
 /** What is left blank between two blocks: the rows of folded forms have it in their places. */
@@ -128,7 +128,7 @@ const between = ({ page }: Form) => (page ? 0 : TOP);
 export function drawSheet(block: Block, form: Form, pixels: number): HTMLCanvasElement {
   const [wide, high] = sheetOf(form);
   const scale = pixels / wide;
-  const pen = canvasOf(pixels, Math.round(high * scale));
+  const pen = penFor(pixels, Math.round(high * scale));
   pen.fillStyle = form.paper;
   pen.fillRect(0, 0, pen.canvas.width, pen.canvas.height);
   pen.scale(scale, scale);
@@ -149,7 +149,7 @@ export function drawRoll(blocks: Block[], form: Form, pixels: number, before: nu
   const fresh = lengthOf(blocks, form);
   const long = before + fresh;
   const [first, was] = down ? [0, fresh] : [before, 0];
-  const pen = canvasOf(pixels, Math.round(long * scale));
+  const pen = penFor(pixels, Math.round(long * scale));
   pen.scale(scale, scale);
   if (old) pen.drawImage(old, 0, was, form.roll, before);
   else drawForm(pen, form, was, was + before, down ? 0 : before);

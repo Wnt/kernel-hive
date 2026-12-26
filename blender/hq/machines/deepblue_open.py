@@ -6,12 +6,13 @@ import pipeline as pl
 
 from machines import deepblue as closed
 from machines import deepblue_inside as inn
+from machines import deepblue_insw as sw
 from machines import deepblue_layout as lay
 from machines import deepblue_live as live
 from machines.deepblue_shape import Sheet
 
 STEPS = ["Open the front doors", "Take off the front skirt", "Pull out the air filter and a power module", "Slide out the switch and lift its board",
-         "Open the rear doors and unplug a node", "Slide the node out of the frame", "Lift off its cover and take out the supervisor card", "Take out the processor, a memory card, a fan and a disk",
+         "Open the rear doors and unplug a node", "Slide the node out of the frame", "Lift off its cover, the cables and the fans", "Take out the supervisor cards, the processor, a memory card and a disk",
          "Take out the switch adapter and the two chess cards"]  # fmt: skip
 OUT = -900.0  # how far the node slides
 OWN = {
@@ -71,6 +72,8 @@ def build(a, arts):
         return made.setdefault(name, Sheet(arts))
 
     closed.insides(sheet, inn.SLOT)
+    for f in lay.FRAMES:
+        sw.plugs(lambda name: made[name], f, inn.SLOT if f == "left" else None)
     made["module"] = Sheet(arts)
     new = {}
 
@@ -82,20 +85,26 @@ def build(a, arts):
     inn.cpu(inner("cpu"))
     inn.memory(inner("memory"), inn.MEMORY[1])
     inn.memory(inner("planar"), inn.MEMORY[0])
+    inn.guides(inner("card_guide"))
     inn.fan_part(inner("fan"))
-    inn.disk(inner("disk"), 240)
-    inn.disk(inner("node"), 480)
+    inn.disk(inner("disk"), inn.DISKS[0])
+    inn.disk(inner("node"), inn.DISKS[1])
+    inn.scsi(inner("scsi_cable"))
     inn.adapter(inner("adapter"))
     for k in (0, 1):
         inn.chess(inner(f"chess_{k + 1}"), k)
     inn.supervisor(inner("supervisor"))
+    inn.daughter(inner("power_daughter"))
+    inn.harness(inner("harness"))
+    inn.power_lead(inner("power_lead"))
     inn.lid(inner("lid"))
-    inn.tray(inner("switch"))
-    inn.tray_fan(inner("switch_fan"))
-    inn.switchboard(inner("switch_board"))
-    inn.module(inner("module"), made["module"])
-    inn.bay(inner("rack_left"))
-    inn.air_filter(inner("filter"))
+    sw.tray(inner("switch"))
+    sw.tray_fan(inner("switch_fan"))
+    sw.switchboard(inner("switch_board"))
+    sw.baffle(inner("switch_baffle"))
+    sw.module(inner("module"), made["module"])
+    sw.bay(inner("rack_left"))
+    sw.air_filter(inner("filter"))
 
     def obs(name):
         return [
@@ -111,7 +120,7 @@ def build(a, arts):
 
     go = lambda step, by, a=0, b=1: op.move(step, by, span=(a, b))  # noqa: E731
     up = lambda step, h, a, b: go(step, (0, 0, h), a, b)  # noqa: E731
-    big, mid = (1024, 1024), (512, 512)
+    big, good, mid = (1024, 1024), (768, 768), (512, 512)
 
     def door(pid, step, note, a, b):
         add(
@@ -176,16 +185,28 @@ def build(a, arts):
         obs("switch") + lamps["switch"],
         [go(4, (0, -760, 0), 0, 0.6)],
         "It joins the nodes, so that each one can talk to any other at full speed.",
-        ao=big,
+        ao=good,
+    )
+    add(
+        "switch_baffle",
+        "Air baffle",
+        obs("switch_baffle"),
+        [
+            up(4, 200, 0.5, 0.75),
+            op.hinge(4, (lay.FRAMES["left"], lay.Y0 - lay.FACE + 608, lay.SWITCH_Z + 62), (1, 0, 0), -86, (0.75, 1)),
+        ],
+        "It leads the air of the five fans across the switch chips.",
+        parent="switch",
+        ao=mid,
     )
     add(
         "switch_board",
         "Switch board",
         obs("switch_board"),
-        [up(4, 190, 0.6, 1)],
-        "Eight switch chips under heat sinks.",
+        [up(4, 130, 0.75, 1)],
+        "Eight switch chips under heat sinks; the cables of the nodes plug in along its rear edge.",
         parent="switch",
-        ao=mid,
+        ao=good,
     )
     add("switch_fan", "Switch fan", obs("switch_fan"), [up(4, 130, 0.6, 1)], "One of five.", parent="switch")
     door("door_rear_left", 5, "Behind it are the cables of the nodes.", 0, 0.55)
@@ -218,51 +239,50 @@ def build(a, arts):
         ao=big,
     )
     kid = {"parent": "node"}
+
+    def here_at(x, y, z):
+        return (lay.FRAMES["left"] + inn.X0 + x, lay.Y0 - lay.FACE + y, inn.Z0 + z)
+
     add(
         "planar",
         "System board",
         obs("planar"),
         note="It holds the processor, four places for memory cards and the Micro Channel slots.",
-        ao=big,
+        ao=good,
         **kid,
     )
-    add("lid", "Cover of the node", obs("lid"), [up(7, 640, 0, 0.6)], "Six captive screws hold it.", ao=mid, **kid)
     add(
-        "supervisor",
-        "Node supervisor card",
-        obs("supervisor"),
-        [up(7, 250, 0.55, 1)],
-        "It watches over temperature and voltage and makes the node's supplies from 48 volts.",
+        "lid",
+        "Cover of the node",
+        obs("lid"),
+        [go(7, (0, 40, 70), 0, 0.2), op.hinge(7, here_at(0, inn.L, inn.H), (1, 0, 0), -94, (0.2, 0.55))],
+        "Six captive screws hold it.",
         ao=mid,
         **kid,
     )
-    add(
-        "cpu",
-        "P2SC processor",
-        obs("cpu"),
-        [up(8, 150, 0, 0.6)],
-        "A POWER2 Super Chip at 120 MHz, under its heat sink.",
-        **kid,
-    )
-    add(
-        "memory",
-        "Memory card",
-        obs("memory"),
-        [up(8, 210, 0.1, 0.7)],
-        "The node has four places for them. How many were filled in Deep Blue is not known.",
-        **kid,
-    )
-    add(
-        "fan",
-        "Fan 3",
-        obs("fan"),
-        [up(8, 190, 0.25, 0.85)],
-        "Three fans behind the front and one at the rear cool the node.",
-        **kid,
-    )
-    add("disk", "Disk drive", obs("disk"), [up(8, 170, 0.4, 1)], "Two disks stand on edge along the right wall.", **kid)
-    add("adapter", "Switch adapter", obs("adapter"), [up(9, 170, 0, 0.4)], "The node's link to the SP Switch.", **kid)
-    for k, (h, x) in enumerate(((335, -330), (335, -560))):
-        add(f"chess_{k + 1}", f"Chess accelerator card {k + 1}", obs(f"chess_{k + 1}"), [up(9, h, 0.55 - 0.35 * k, 0.8 - 0.35 * k), go(9, (x, 0, 0), 0.8 - 0.35 * k, 1 - 0.35 * k)],
+    add("harness", "Cables of the node", obs("harness"), [up(7, 330, 0.3, 0.7)],
+        "The 48 volt lead with the breaker, the lamps and the flat supervisory cable.", **kid)  # fmt: skip
+    add("power_lead", "Supply of the system board", obs("power_lead"), [up(8, 20, 0.2, 0.23), go(8, (0, -25, 0), 0.23, 0.27), up(8, 270, 0.27, 0.38), go(8, (0, -237, 0), 0.38, 0.45)], "Seven leads from the supervisor card.", **kid)  # fmt: skip
+    add("power_daughter", "Power card of the supervisor", obs("power_daughter"), [up(8, 190, 0, 0.12), go(8, (0, -262, 0), 0.12, 0.2)],
+        "It makes the voltages of the node from 48 volts.", ao=mid, **kid)  # fmt: skip
+    add("supervisor", "Node supervisor card", obs("supervisor"), [up(8, 170, 0.47, 0.62), go(8, (0, -262, 0), 0.62, 0.85), up(8, -80, 0.85, 1)], "It watches over temperature, voltage and fans.", ao=mid, **kid)  # fmt: skip
+    add("cpu", "P2SC processor", obs("cpu"), [up(8, 60, 0.1, 0.5)], "A POWER2 Super Chip at 120 MHz, under its heat sink.", **kid)  # fmt: skip
+
+    def show(step, box, by, deg, a, b):
+        """Up out of the node, then across to its place while it turns its parts to the viewer."""
+        c, d, e, top = a + (b - a) * 0.35, a + (b - a) * 0.6, a + (b - a) * 0.85, max(by[2], 170)
+        way = [up(step, top, a, c), go(step, (by[0], 0, 0), c, d), go(step, (0, by[1], 0), d, e), op.hinge(step, here_at(*box), (0, 0, 1), deg, (d, e))]  # fmt: skip
+        return way + ([up(step, by[2] - top, e, b)] if by[2] != top else [])
+
+    c, m_ = inn.CARD, inn.MEMCARD
+    add("memory", "Memory card", obs("memory"), show(8, (inn.MEMORY[1], m_[2] + m_[0] / 2, 70), (-225, -230, -20), -108, 0, 0.7),
+        "Eight memory modules lean in their sockets. The node has four places for such cards; how many were filled in Deep Blue is not known.", ao=mid, **kid)  # fmt: skip
+    add("card_guide", "Card guide with fans 2 and 4", obs("card_guide"), [up(7, 210, 0.6, 0.95), go(7, (0, 14, 0), 0.9, 1), go(8, (0, -14, 0), 0.36, 0.44)], "Its slotted fingers hold the front ends of the Micro Channel cards.", **kid)  # fmt: skip
+    add("fan", "Fan 3", obs("fan"), [up(7, 210, 0.6, 1)], "It blows across the disks.", **kid)
+    add("scsi_cable", "Disk cables", obs("scsi_cable"), [up(8, 330, 0.2, 0.7)], "One flat cable for both disks, and their supply.", **kid)  # fmt: skip
+    add("disk", "Disk drive", obs("disk"), [up(8, 190, 0.5, 1)], "Two disks stand on edge along the right wall.", **kid)
+    add("adapter", "Switch adapter", obs("adapter"), show(9, (inn.SLOTS[3], c[2] + c[0] / 2, 80), (-309, -271, 460), -108, 0, 0.5), "The node's link to the SP Switch.", ao=mid, **kid)  # fmt: skip
+    for k, by in enumerate(((-330, -271, 300), (-352, -271, 140))):
+        add(f"chess_{k + 1}", f"Chess accelerator card {k + 1}", obs(f"chess_{k + 1}"), show(9, (inn.SLOTS[2 - k], c[2] + c[0] / 2, 80), by, -108, 0.2 + 0.3 * k, 0.7 + 0.3 * k),
             "Eight chess chips. The machine had 480 of them, sixteen to a node; in the long searches of the match they went through 126 million positions a second." if not k else "The look of the card is an estimate.", ao=mid, **kid)  # fmt: skip
     return {"parts": parts, "steps": STEPS, "replaces": ["covers", "cabinet", "inside"], "at": (0, 0, 0), "cables": []}
