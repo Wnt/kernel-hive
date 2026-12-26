@@ -16,12 +16,12 @@ facts.
   sha256 `0df4f0c481712741a15ddde48fa3e5fa2eab134d78771bc17969b70c082460de`
 - Disk: `Disks/g7text.prqm`, built from the release's `g7.prqm` with document
   software from its `f1.prqm` and `g6mic.prqm` — see
-  [Documents](#documents--two-editors-mint-3prose-dp)
+  [Documents](#documents--two-editors-mint-3prose-dp) · [Laser printer](#the-laser-printer)
 
 ## Build and device set
 
 - Builder: `scripts/build-guests/tiles/perq.sh` (`--fetch`, `--disk`, `--rootfs`, `--prove`)
-- Machine: PERQ-1A, 16K CPU, 2 MB, CIO + OIO (Link/Ether/Tape), Portrait
+- Machine: PERQ-1A, 16K CPU, 2 MB, CIO + OIO (Link/Ether/Tape/Canon), Portrait
   display, **Kriz tablet**, floppy + 14-inch Shugart + QIC tape
 - X display `:98`, Xvfb root **768x1048x24** inside the container; the PERQ's
   768x1024 portrait screen is the top 1024 lines at `+0+12`, the bottom 24 stay
@@ -97,7 +97,7 @@ Leave `dp` with `q`, `y`, Return. `3prose` on a name that does not exist ends in
 
 **The disk is built, not saved.** `scripts/build-guests/lib/perq_text.py` copies the
 files, patches the login profile (search list and the `?` list) and links the programs,
-in about three seconds and with the same bytes every time. Under it:
+in about three seconds and with the same bytes every time. Under it, besides `lib/posboot.py` (below):
 
 - `lib/posfs.py` reads and writes POS file systems in `.prqm` images. On its own it is
   the way to put any file on this machine, which has no network and no shared folder.
@@ -116,9 +116,33 @@ call stack with routine names and can continue.
 Mint reads 162 modules at start, which looks like a hang: nothing moves for a minute or
 more. `demo1` reports one error, a Greek font that its own setup never defined.
 
-Not done: paper. PERQemu emulates the Canon laser printer of the PERQ (OIO option, pages
-as PNG or TIFF), and `g6mic.prqm` has PERQ Systems' `CPrint`, so a way to the museum's
-printer exists, but nobody has tried it.
+## The laser printer
+
+The PERQ prints on its own Canon LBP-CX (300 dots to the inch), which PERQemu emulates:
+`option add Canon` in `perq-inner.sh`. Three ways to paper:
+
+| how | what |
+|---|---|
+| `Ctrl+Shift+P`, or Caps Lock and `Ctrl+P` where the browser keeps those keys | the whole screen as it is, dot for dot, in any program: so a page Mint shows is a page printed |
+| `cprint file` | a text file, and then one page that says which; `/prose` for a proportional letter, `cprint /help` |
+| `screendump` | the screen, from the shell |
+
+The machine waits while it prints, and shows a sheet at the bottom of the screen. PERQemu writes
+one PNG a page to `work/perq/Output/`, with a wrong sum at the end, so few programs open them.
+`kh-prints` draws them anew and puts them on the printer of the 3D hall
+([`MACHINE-PRINTERS.md`](../lab/MACHINE-PRINTERS.md)). A reset takes the paper away.
+
+**The driver sits in the operating system.** `Ctrl+Shift+P` calls a module of the system
+named SID, and G.7 ships with an empty one. PERQ Systems' `extra>canon>shell.cmd` on
+`g6mic.prqm` links the system anew with `SIDCX` in its place and runs `makeboot`;
+`lib/posboot.py` does both to the disk image. Three things to know before touching it:
+
+- `posboot.py IMAGE` rebuilds the distributed boot file for a comparison: only words nobody
+  has set differ (stack, unused bits, and so the sum).
+- The new modules stay on the disk until they are called, as if swapped out. With two more
+  blocks of the system in memory it stops before the login, with nothing but white boxes in the
+  title line. Why was not found; something set up at start wants to lie below 128 K words.
+- `kh-prints` sees `Output/` only while `work/` is the live one; it is made anew at each start.
 
 ## Golden, reset, and rollback
 

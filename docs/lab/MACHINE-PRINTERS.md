@@ -28,7 +28,8 @@ not trust. Bound every length, and allocate nothing by a number that comes from 
 ## Three kinds of paper
 
 - **`roll`**: paper that runs out of a slot. The model has a mesh `paper`, `out` millimetres of it.
-- **`tray`**: the last sheet lies in a tray, on a mesh `paper`.
+- **`tray`**: the last sheet lies in a tray, on a mesh `paper`. A page that comes out top first lies
+  upside down for who stands in front; its row says `turned`, and it turns on its way into the hand.
 - **`console`**: a printing terminal that is the machine's console. The source is a `log`: one text
   that grows. The lines are typed on the model's own picture of paper (material `terminal.paper`), so
   such a model needs no change; `area` says where on that picture the printed sheet is.
@@ -46,6 +47,9 @@ code draws them. Its width is that of the whole form, pin holes included.
 `pages(data: bytes) -> list[bytes]` gives a PNG a page (`scripts/prints/png.py`; the service has no
 other library). A page is as wide as the whole paper, not as the printed line, and its dots are square: a
 printer with others has them stretched before. White is paper. 1,000 to 1,700 dots across are enough.
+
+An emulator that writes a file a page has `"cut": "pages"`, and `file` is the folder: a page is
+laid out at once, and those that follow within `idle` seconds join it.
 
 ## Try it
 

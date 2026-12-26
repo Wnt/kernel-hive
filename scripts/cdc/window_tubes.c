@@ -345,7 +345,8 @@ static void *windowThread(void *param)
     bool   ready;
     XEvent event;
     KeySym key;
-    char   got[8], last = 0;
+    char   got[8];
+    bool   empty = TRUE;
 
     while (active)
         {
@@ -371,14 +372,15 @@ static void *windowThread(void *param)
 
                 /*
                 **  A line that was refused stays on the screen until the erase key is
-                **  pressed. The first key of the next line presses it, for the visitor.
+                **  pressed. The first key of the next line presses it, for the visitor,
+                **  and takes away blanks before the line too, which make it a wrong one.
                 */
-                if (last == '\r' && c != '\r' && c != '\b' && c != '[')
+                if (empty && c > ' ' && c != '[')
                     {
                     keys[keyIn++ % Keys] = '[';
                     }
                 keys[keyIn++ % Keys] = (u8)c;
-                last                 = c;
+                empty                = c == '\r' || c == '[' || (empty && c == ' ');
                 }
             }
 

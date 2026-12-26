@@ -12,8 +12,8 @@ import art
 
 INK, SILVER, CREAM = (24, 25, 28), (168, 169, 170), (186, 180, 158)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
-SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#232427", "cable": "#1b1b1d", "red": "#b3241c", "led": "#7d1a1c",
-          "ledrim": "#b98f8f", "green": "#1f6d3a", "ivory": "#c9b98d", "gold": "#b39a5a", "white": "#d9d8d2", "cork": "#c39c68",
+SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#232427", "cable": "#1b1b1d", "red": "#b3241c", "led": "#7d1a1c", "hdled": "#84181a",
+          "ledrim": "#b98f8f", "green": "#2f5a41", "cast": "#85847f", "ivory": "#c9b98d", "gold": "#b39a5a", "white": "#d9d8d2", "cork": "#c39c68",
           "hood": "#55585c", "rubber": "#c9bd8e", "knob": "#222326", "rivet": "#8fb0ae", "lever": "#a9a390", "msoft": "#c6c2b4", "mbutton": "#8b8881", "mline": "#4c4a46", "mcord": "#aba89e", "padrim": "#d2d2cc", "deck": "#2a2c31"}  # fmt: skip
 
 # bar by bar: (x at top left, x at top right, x at bottom right, x at bottom left)
@@ -135,7 +135,13 @@ def type_label():
         d.line((0.8 * k, y * k, 63.2 * k, y * k), fill=INK, width=round(0.3 * k))
 
     rule(23.2)
-    for i, t in enumerate(("Certified to comply with Class B Part 15", "limits of FCC rules. See instructions if", "interference to radio operation is suspected.")):
+    for i, t in enumerate(
+        (
+            "Certified to comply with Class B Part 15",
+            "limits of FCC rules. See instructions if",
+            "interference to radio operation is suspected.",
+        )
+    ):
         write(d, k, 2, 27.2 + 2.85 * i, 2.62, t)
     d.rectangle((2.2 * k, 35.8 * k, 62.6 * k, 40.2 * k), outline=INK, width=round(0.3 * k))
     write(d, k, 7.6, 39.2, 3.2, "FCC ID: AN09SA5160")
@@ -171,7 +177,13 @@ def type_label_5153():
     write(d, k, 8, 27.5, 2.7, "MADE IN TAIWAN, R.O.C.", track=0.06)
     write(d, k, 69.6, 33.4, 2.1, "F")
     d.line((1 * k, 34.6 * k, 73 * k, 34.6 * k), fill=INK, width=round(0.28 * k))
-    for i, t in enumerate(("Certified to comply with the limits for a Class B computing", "device pursuant to Subpart J of Part 15 of FCC Rules See", "instructions if interference to radio reception is suspected")):
+    for i, t in enumerate(
+        (
+            "Certified to comply with the limits for a Class B computing",
+            "device pursuant to Subpart J of Part 15 of FCC Rules See",
+            "instructions if interference to radio reception is suspected",
+        )
+    ):
         write(d, k, 2.6, 38.6 + 2.6 * i, 2.45, t)
     return done(im)
 
@@ -234,7 +246,9 @@ def knob_face(kind):
         ring(2.7, 0.5)
         for i in range(8):
             a = math.radians(45 * i + 10)
-            d.line([(c + math.cos(a) * r * k, c + math.sin(a) * r * k) for r in (3.5, 4.7)], fill=w, width=round(0.5 * k))
+            d.line(
+                [(c + math.cos(a) * r * k, c + math.sin(a) * r * k) for r in (3.5, 4.7)], fill=w, width=round(0.5 * k)
+            )
     return done(im)
 
 
@@ -353,6 +367,15 @@ def mouse_label(k=14):
     return im
 
 
+def tpi_label(k=16):
+    """Silver label inside the load lever, 30 x 7.6 mm: "48 TPI DSR"."""
+    im = art.Image.new("RGB", (30 * k, round(7.6 * k)), (176, 174, 166))
+    art.ImageDraw.Draw(im).text(
+        (15 * k, 5.2 * k), "48 TPI DSR", font=art.font("Nimbus Sans:bold", 4.2 * k), fill=(34, 34, 36), anchor="ms"
+    )
+    return im
+
+
 def mouse_pad(w=231, h=193, k=4):
     """Aluminium pad with the printed grid that the mouse counts."""
     im = art.Image.new("RGB", (w * k, h * k), (166, 172, 176))
@@ -374,9 +397,25 @@ def artwork(a):
 
     put("type5160", type_label())
     put("type5153", type_label_5153())
-    put("bxt", badge(((19.4, "Personal"), (22.3, "Computer"), (25.7, "XT")), 26, 27, 20, "Nimbus Roman:bold:italic", 3.2, top=1.45))
+    put(
+        "bxt",
+        badge(
+            ((19.4, "Personal"), (22.3, "Computer"), (25.7, "XT")),
+            26,
+            27,
+            20,
+            "Nimbus Roman:bold:italic",
+            3.2,
+            top=1.45,
+        ),
+    )
     put("bkbd", badge(((19.6, "Personal"), (23.3, "Computer")), 26, 26, 20, "P052:italic", 4.1))
-    put("b5153", badge(((12.6, "Personal"), (15.2, "Computer"), (17.8, "Color Display")), 20.5, 27, 22, "P052:italic", 3.0, True))
+    put(
+        "b5153",
+        badge(
+            ((12.6, "Personal"), (15.2, "Computer"), (17.8, "Color Display")), 20.5, 27, 22, "P052:italic", 3.0, True
+        ),
+    )
     put("n5160", number_plate("5160", 25, 26, 18))
     put("n5153", number_plate("5153", 28, 28, 18))
     put("barcode", barcode())
@@ -387,6 +426,7 @@ def artwork(a):
     put("dc37", sockets((19, 18), 54.8, 7.8))
     put("de9", sockets((5, 4), 16.2, 7.8))
     put("fdlogo", moulded_logo(19.5, 8.5))
+    put("tpi", tpi_label())
     for s in ("power", "contrast", "bright"):
         put("k" + s, knob_face(s))
     out["swatch"] = {}
@@ -406,5 +446,7 @@ def artwork(a):
 
     from machines import ibm5160_kbd
 
-    out["keys"] = kb.legends(ibm5160_kbd.layout(), f"{a}/ibm_keys.png", (38, 38, 40), "Nimbus Sans:bold", ibm5160_kbd.TOP, 9.0, (2048, 1024))
+    out["keys"] = kb.legends(
+        ibm5160_kbd.layout(), f"{a}/ibm_keys.png", (38, 38, 40), "Nimbus Sans:bold", ibm5160_kbd.TOP, 9.0, (2048, 1024)
+    )
     return out
