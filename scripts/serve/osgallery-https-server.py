@@ -116,6 +116,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capacity  # noqa: E402  (/turn: whose turn it is, and the load guard)
 import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
+import cray_prints  # noqa: E402  (/cray/prints: what the Cray printed)
 import deploy_hint  # noqa: E402
 import hosts  # noqa: E402  (the museum's addresses, and which of them send on)
 import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
@@ -123,7 +124,6 @@ import loadtest  # noqa: E402  (our own load tests are not visitors)
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
 import ops_client  # noqa: E402  (what needs more rights than this process has)
-import cray_prints  # noqa: E402  (/cray/prints: what the Cray printed)
 import print_activity_route  # noqa: E402  (/print-activity: who is printing on hpm477)
 import restore  # noqa: E402
 import signal_route  # noqa: E402
