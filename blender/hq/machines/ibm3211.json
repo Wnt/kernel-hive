@@ -1,0 +1,544 @@
+{
+ "name": "IBM 3211 Printer and 3811 Control Unit",
+ "page": {
+  "maker_year": "1970",
+  "intro": "IBM's train printer for the large System/370 machines: up to 2000 lines a minute, with the control unit that joins it to a mainframe such as the IBM 3033.",
+  "dims": [
+   [
+    "Printer",
+    "1450 × 740 × 1360 mm, without the control unit. Width, depth and height were worked out from the photo in IBM's component description of 1970, scaled by the published 145 × 74 × 136 cm. The photo gives the same proportions within 1 to 2 percent, so those figures are for the 3211 alone."
+   ],
+   [
+    "Control unit",
+    "The 3811 adds 706 mm on the right, worked out from the same photo. Both together: 2156 × 740 × 1360 mm."
+   ],
+   [
+    "Paper",
+    "377.8 mm wide, 14 7/8 inches, 11 inches from fold to fold. The sheet in the window is 340 mm long along its curve."
+   ],
+   [
+    "Operator's panel",
+    "Twenty places in the order and with the words of IBM's drawing of 1970, their size from the photo."
+   ],
+   [
+    "Colours",
+    "Estimates. All photos found are black and white: white hood and sides, near-black front. PRINTER READY lights white, as in the photo. The colours of the other lights are estimates."
+   ],
+   [
+    "Lettering",
+    "IBM and 3211 stand where the photo shows them. The letters are too small there to trace, so their form follows IBM's mark of the time."
+   ],
+   [
+    "Inside",
+    "No photo of the inside was found. The type train with 432 characters, 132 hammers, ribbon, moving platen, tractors above and below the print line, swinging print unit gate, vacuum unit and power stacker are named in IBM's component description. Their forms are estimates."
+   ],
+   [
+    "Estimates inside",
+    "Sizes, places and forms of all parts, the paths they take, hinge sides, how far the cover rises, the power supply and the cards of the 3811."
+   ],
+   [
+    "Other estimates",
+    "The whole rear with the stacker opening, the paper's way under the hood, and the glass in the window, which is left out. The small rear panel follows IBM's drawing."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -2.1,
+     1.9,
+     3.3
+    ],
+    [
+     0,
+     0.62,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.9,
+     5
+    ],
+    [
+     0,
+     0.68,
+     0
+    ]
+   ],
+   [
+    "As in IBM's photo",
+    [
+     -2.467,
+     1.53,
+     4.348
+    ],
+    [
+     0,
+     0.62,
+     0
+    ]
+   ],
+   [
+    "Printout",
+    [
+     -0.42,
+     1.72,
+     0.85
+    ],
+    [
+     -0.38,
+     1.27,
+     0.1
+    ]
+   ],
+   [
+    "Operator's panel",
+    [
+     -0.95,
+     1.36,
+     0.72
+    ],
+    [
+     -0.952,
+     1.275,
+     0.24
+    ]
+   ],
+   [
+    "Paper supply",
+    [
+     -0.45,
+     1.0,
+     1.7
+    ],
+    [
+     -0.33,
+     0.45,
+     0.3
+    ]
+   ],
+   [
+    "Name",
+    [
+     -0.95,
+     1.2,
+     1.0
+    ],
+    [
+     -0.93,
+     1.12,
+     0.37
+    ]
+   ],
+   [
+    "Rear",
+    [
+     1.8,
+     1.8,
+     -3.0
+    ],
+    [
+     0,
+     0.62,
+     0
+    ]
+   ],
+   [
+    "Stacker",
+    [
+     -0.75,
+     1.35,
+     -1.4
+    ],
+    [
+     -0.41,
+     0.8,
+     -0.2
+    ]
+   ]
+  ]
+ },
+ "views": {
+  "yleis": [
+   [
+    -1.7,
+    1.9,
+    3.0
+   ],
+   [
+    0,
+    0.62,
+    0
+   ],
+   34,
+   1400,
+   1000
+  ],
+  "edesta": [
+   [
+    0,
+    0.7,
+    6.5
+   ],
+   [
+    0,
+    0.68,
+    0
+   ],
+   21,
+   1600,
+   1050
+  ],
+  "kylki": [
+   [
+    -6.5,
+    0.7,
+    0
+   ],
+   [
+    0,
+    0.68,
+    0
+   ],
+   15,
+   1000,
+   1200
+  ],
+  "takaa": [
+   [
+    1.8,
+    1.8,
+    -3.0
+   ],
+   [
+    0,
+    0.62,
+    0
+   ],
+   34,
+   1400,
+   1000
+  ],
+  "ylh": [
+   [
+    0,
+    5.5,
+    0.01
+   ],
+   [
+    0,
+    1.2,
+    0
+   ],
+   28,
+   1500,
+   800
+  ],
+  "ikkuna": [
+   [
+    -0.42,
+    1.72,
+    0.85
+   ],
+   [
+    -0.38,
+    1.27,
+    0.1
+   ],
+   38,
+   1400,
+   1000
+  ],
+  "paneeli": [
+   [
+    -0.95,
+    1.32,
+    0.62
+   ],
+   [
+    -0.952,
+    1.275,
+    0.24
+   ],
+   24,
+   1300,
+   1200
+  ],
+  "nimi": [
+   [
+    -0.95,
+    1.12,
+    0.8
+   ],
+   [
+    -0.95,
+    1.118,
+    0.37
+   ],
+   10,
+   1400,
+   500
+  ],
+  "nimi2": [
+   [
+    0.48,
+    1.12,
+    0.8
+   ],
+   [
+    0.48,
+    1.12,
+    0.37
+   ],
+   10,
+   1400,
+   500
+  ],
+  "lomake": [
+   [
+    -0.3,
+    0.9,
+    1.5
+   ],
+   [
+    -0.33,
+    0.42,
+    0.3
+   ],
+   32,
+   1100,
+   1300
+  ],
+  "takapaneeli": [
+   [
+    -0.1,
+    1.05,
+    -0.85
+   ],
+   [
+    -0.1,
+    0.98,
+    -0.37
+   ],
+   18,
+   1100,
+   1300
+  ],
+  "pinoaja": [
+   [
+    -0.75,
+    1.35,
+    -1.4
+   ],
+   [
+    -0.41,
+    0.8,
+    -0.2
+   ],
+   34,
+   1100,
+   1300
+  ],
+  "ref_kuva1": [
+   [
+    -2.4673,
+    1.5302,
+    4.3478
+   ],
+   [
+    -0.289,
+    1.6143,
+    0.4111
+   ],
+   43.91,
+   1290,
+   2020
+  ],
+  "ref_oslo": [
+   [
+    -16.3588,
+    3.5581,
+    2.3704
+   ],
+   [
+    -1.5036,
+    1.5155,
+    1.9826
+   ],
+   30.83,
+   2360,
+   1760,
+   [],
+   1.63
+  ]
+ },
+ "paper_out": {
+  "pos": [
+   -0.4071,
+   1.165,
+   0.17
+  ],
+  "width": 0.3778,
+  "dir": [
+   0,
+   1,
+   0
+  ]
+ },
+ "paper_stack": {
+  "pos": [
+   -0.4071,
+   0.762,
+   -0.06
+  ],
+  "width": 0.3778,
+  "dir": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "open": [
+  {
+   "unit": "ibm3211",
+   "name": "Printer and control unit",
+   "views": {
+    "0": [
+     [
+      -2.1,
+      1.9,
+      3.3
+     ],
+     [
+      0,
+      0.62,
+      0
+     ]
+    ],
+    "1": [
+     [
+      -2.0,
+      2.4,
+      3.6
+     ],
+     [
+      0,
+      0.95,
+      0
+     ]
+    ],
+    "2": [
+     [
+      -1.9,
+      1.9,
+      3.6
+     ],
+     [
+      -0.1,
+      0.7,
+      0.2
+     ]
+    ],
+    "3": [
+     [
+      -1.9,
+      2.3,
+      3.7
+     ],
+     [
+      -0.1,
+      0.95,
+      0.1
+     ]
+    ],
+    "5": [
+     [
+      -1.7,
+      2.1,
+      3.4
+     ],
+     [
+      -0.2,
+      0.95,
+      0.3
+     ]
+    ],
+    "6": [
+     [
+      -1.4,
+      2.1,
+      2.9
+     ],
+     [
+      -0.3,
+      1.1,
+      0.3
+     ]
+    ],
+    "7": [
+     [
+      -2.0,
+      2.4,
+      3.9
+     ],
+     [
+      0,
+      1.05,
+      0.1
+     ]
+    ],
+    "8": [
+     [
+      -1.6,
+      2.3,
+      2.9
+     ],
+     [
+      -0.3,
+      1.25,
+      0.1
+     ]
+    ],
+    "9": [
+     [
+      -1.8,
+      2.3,
+      3.3
+     ],
+     [
+      -0.2,
+      1.15,
+      0
+     ]
+    ],
+    "10": [
+     [
+      -1.4,
+      2.0,
+      3.8
+     ],
+     [
+      0.1,
+      0.75,
+      0.3
+     ]
+    ],
+    "11": [
+     [
+      -2.3,
+      2.6,
+      5.2
+     ],
+     [
+      0.1,
+      1.08,
+      0.1
+     ]
+    ]
+   }
+  }
+ ]
+}

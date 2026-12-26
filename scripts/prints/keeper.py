@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""kh-prints: turns what the machines send their printers into printouts for the 3D hall.
+
+An emulator writes what its guest prints into a file of the station's own directory. For
+every `sources/<station>.json` this service watches such a file and lays finished printouts
+in /run/kh-prints/<station>/, where scripts/serve/station_prints.py finds them. Nothing here
+talks to a machine, so a mistake here cannot disturb one. A source says:
+
+    file      path below the stations' directory
+    cut       "idle": a printout ends when nothing has come for `idle` seconds
+              "log": a console's paper, one text that grows; the last `lines` lines of it
+    as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files
+    name      up to eight capitals, the second half of a printout's id
+    drop      "log" only: a pattern for lines that are not the machine's own
+
+A file that shrank or was made anew means the machine was reset: its paper is taken away,
+as one visitor's letters are not the next one's business.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import os
+import re
+import shutil
+import stat
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+POLL_S = 0.4
+KEPT = 10
+MOST = 4_000_000  # bytes of one printout
+#: A console's paper is written anew at most so often, and holds so many lines.
+LOG_S, LOG_LINES = 1.0, 200
+#: Longest that a printout may still be coming.
+LONGEST_S = 300
+_NOT_PAPER = re.compile(r"[^\n\f\x20-\x7e\xa0-\xff]")
+
+
+def clean(raw: bytes) -> str:
+    """Text without bells, returns and nulls."""
+    return _NOT_PAPER.sub("", raw.decode("latin-1").expandtabs(8))
+
+
+class Source:
+    def __init__(self, station: str, spec: dict, stations: Path, out: Path):
+        self.station, self.out = station, out / station
+        self.file = stations / spec["file"]
+        self.cut, self.kind, self.name = spec["cut"], spec.get("as", "text"), spec["name"]
+        self.idle = float(spec.get("idle", 2))
+        self.lines = int(spec.get("lines", LOG_LINES))
+        self.drop = re.compile(spec["drop"]) if spec.get("drop") else None
+        self.inode, self.at = None, 0
+        self.data = b""
+        self.began = self.grew = 0.0
+        self.wrote, self.fresh = float("-inf"), False
+        self.last = 0
+
+    def look(self, now: float):
+        """One look at the file."""
+        try:
+            # The emulator owns the directory: no link of its making is followed, no pipe waited for.
+            fd = os.open(self.file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except OSError:
+            return
+        with os.fdopen(fd, "rb") as f:
+            seen = os.fstat(fd)
+            if not stat.S_ISREG(seen.st_mode):
+                return
+            if self.inode != seen.st_ino or seen.st_size < self.at:
+                self.anew(seen)
+            if seen.st_size > self.at:
+                f.seek(self.at)
+                new = f.read(MOST)
+                self.at += len(new)
+                self.took(new, now)
+        self.finish(now)
+
+    def anew(self, seen):
+        known = self.inode is not None
+        self.inode, self.data = seen.st_ino, b""
+        # What a printer got before this service started was shown then; a console goes on from its text.
+        self.at = seen.st_size if not known and self.cut == "idle" else 0
+        if known:
+            self.clear()
+
+    def took(self, new: bytes, now: float):
+        if not self.data:
+            self.began = now
+        self.data = (self.data + new)[-MOST:]
+        self.grew, self.fresh = now, True
+
+    def finish(self, now: float):
+        if not self.data:
+            return
+        if self.cut == "log":
+            if self.fresh and now - self.wrote >= LOG_S:
+                self.wrote, self.fresh = now, False
+                self.lay(self.log().encode("latin-1"), keep=2)
+        elif now - self.grew >= self.idle or now - self.began > LONGEST_S or len(self.data) >= MOST:
+            data, self.data = self.data, b""
+            self.print(data)
+
+    def log(self) -> str:
+        lines = clean(self.data).split("\n")
+        if self.drop:
+            lines = [line for line in lines if not self.drop.search(line)]
+        self.data = self.data[-200_000:]
+        return "\n".join(lines[-self.lines :])
+
+    def print(self, data: bytes):
+        if self.kind == "text":
+            text = clean(data)
+            if text.strip():
+                self.lay(text.encode("latin-1"))
+            return
+        try:
+            pages = importlib.import_module(f"as_pages.{self.kind}").pages(data)
+        except Exception as error:  # noqa: BLE001 - what a visitor sent must not stop the others' printers
+            print(f"{self.station}: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
+            return
+        if pages:
+            self.lay(pages)
+
+    def lay(self, paper: bytes | list[bytes], keep=KEPT):
+        """Puts a finished printout where it is served from, all of it at once."""
+        self.out.mkdir(parents=True, exist_ok=True)
+        # Two in one millisecond, or a clock set back, must not change their order.
+        self.last = max(self.last + 1, int(time.time() * 1000))
+        name = f"{self.last}-{self.name}"
+        half = self.out / f".{name}"
+        if isinstance(paper, bytes):
+            name += ".txt"
+            half.write_bytes(paper)
+        else:
+            half.mkdir()
+            for i, page in enumerate(paper[:99], 1):
+                (half / f"{i}.png").write_bytes(page)
+        half.rename(self.out / name)
+        for old in sorted(path for path in self.out.iterdir() if path.name[0] != ".")[:-keep]:
+            remove(old)
+        if self.cut != "log":
+            print(f"{self.station}: {name}", flush=True)
+
+    def clear(self):
+        if self.out.is_dir():
+            for old in self.out.iterdir():
+                remove(old)
+
+
+def remove(path: Path):
+    if path.is_dir():
+        shutil.rmtree(path, ignore_errors=True)
+    else:
+        path.unlink(missing_ok=True)
+
+
+def sources(folder: Path, stations: Path, out: Path) -> list[Source]:
+    return [Source(path.stem, json.loads(path.read_text()), stations, out) for path in sorted(folder.glob("*.json"))]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--sources", type=Path, default=HERE / "sources")
+    parser.add_argument("--stations", type=Path, default=Path("/data/vms/streamhost/stations"))
+    parser.add_argument("--out", type=Path, default=Path("/run/kh-prints"))
+    options = parser.parse_args()
+    sys.path.insert(0, str(HERE))  # python -I leaves it out
+    watched = sources(options.sources, options.stations, options.out)
+    for source in watched:
+        source.clear()
+    print(f"watching {', '.join(source.station for source in watched) or 'nothing'}", flush=True)
+    while True:
+        for source in watched:
+            source.look(time.monotonic())
+        time.sleep(POLL_S)
+
+
+if __name__ == "__main__":
+    main()

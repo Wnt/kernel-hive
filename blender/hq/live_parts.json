@@ -1,6 +1,6 @@
 {
- "gateway": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0", "flap_monitor"], "ask": "which of the two lamps in the control block is power, which disk; the keyboard's fourth lamp (programmable keys)"},
- "dim8100": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "net", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_front"], "ask": "whether the front cover opens; the diagnostic lamps are all green on a machine that has started"},
+ "gateway": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "saving", "caps", "num", "scroll", "program"], "opens": ["tray_cd", "flap_fd0", "flap_monitor"], "ask": "settled: power is the right lamp of the control block, disk the left one; lamp_saving is the display's POWER SAVING lamp, off in normal use; lamp_program is the AnyKey's fourth lamp, lit only while a key is being programmed"},
+ "dim8100": {"wave": 1, "lamps": ["power", "hd", "cd", "cd2", "fd0", "net", "link", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "tray_cd2"], "ask": "settled: the front has no door; cd is the upper drive, cd2 the lower one; diag_0..3 at the rear are all green on a machine that has started (yellow in fault codes); power is green, yellow on a fault; net is the yellow activity lamp of the network socket, link its other one, lit while connected (green 10, orange 100 Mb/s)"},
  "c64": {"wave": 1, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "door_monitor"], "ask": ""},
  "a500": {"wave": 1, "lamps": ["power", "fd0", "monitor"], "opens": ["door_monitor"], "ask": ""},
  "ibm5160": {"wave": 1, "lamps": ["fd0", "hd", "monitor"], "opens": ["lever_fd0"], "ask": "the door of the full-height drive hangs on its lever"},
@@ -34,6 +34,7 @@
  "x200": {"wave": 2, "lamps": ["power", "hd", "net", "battery", "mains", "caps", "num", "scroll", "think"], "opens": ["lid_screen"], "ask": "lamp_think is the ThinkLight; the lid shuts to a crack at most, or the picture is gone"},
  "dl380g9": {"wave": 2, "lamps": ["power", "health", "net", "uid", "hd_0", "supply_0..1", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": "one lamp_hd_<n> for each disk"},
  "simatic": {"wave": 2, "lamps": ["power", "wd", "sf", "run"], "opens": [], "ask": ""},
+ "ibm3211": {"wave": 2, "lamps": ["power", "vacuum", "platen", "carriage_stop", "end_of_form", "print_check", "carriage_check", "form_check", "ribbon_check", "check_reset", "carriage_restore", "stacker", "printer_ready"], "opens": ["lid_cover", "door_forms"], "ask": "the colours of the lights: only PRINTER READY is seen lit, in black and white"},
 
  "indy": {"wave": 3, "lamps": ["power", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0"], "ask": "whether this Indy has the diskette drive"},
  "next": {"wave": 3, "lamps": ["power", "monitor"], "opens": ["flap_fd0"], "ask": ""},

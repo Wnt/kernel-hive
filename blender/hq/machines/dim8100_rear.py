@@ -10,6 +10,7 @@ from parts import mark, wide
 
 from machines import dim8100_art as art
 from machines import dim8100_case as case
+from machines import dim8100_live as live
 
 IO_Y = case.PLATE - 4.5  # face of the coloured sheet
 SHEET = (-1, 0, 0), (0, 0, 1)  # right and up of a print seen from the rear
@@ -90,10 +91,12 @@ def io(m, arts):
     out += upright(de9, 80.3, 325.7, -90)
     for x, name in ((79.0, "ps2v"), (63.7, "ps2g")):
         out += ps2(m, arts, x, 230.5, y, name)
-    for x in (83.2, 77.9, 72.7, 67.4):  # four diagnostic lamps
-        out.append(geo.cylinder("diag", 1.5, y - 0.3, y + 0.1, "y", m["black"], (x, 216.6), 12))
+    for i, x in enumerate((83.2, 77.9, 72.7, 67.4)):  # four diagnostic lamps, from the left as one looks at the rear
+        out += live.tag(f"lamp_diag_{i}", geo.cylinder("diag", 1.5, y - 0.3, y + 0.1, "y", m["black"], (x, 216.6), 12))
     out += usb_pair(m, 76.6, 200.6) + usb_pair(m, 76.6, 172.4)
-    out += ports.rj45(m, 61.9, 172.4, y + 0.8, 13.0, 14.6)
+    out += upright(ports.rj45(m, 61.9, 172.4, y + 0.8, 14.6, 13.0), 61.9, 172.4, 90)  # on its side, latch to the right
+    for name, z in (("lamp_link", 176.4), ("lamp_net", 167.9)):  # two small windows at the latch
+        out += live.tag(name, geo.box("netled", (1.5, 1.0, 1.5), (56.4, y + 0.95, z - 0.75), m["lampgrey"], 0))
     return out
 
 

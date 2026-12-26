@@ -49,6 +49,10 @@ interface Exact {
   at: Vector3;
 }
 
+type Print = Texture | ((own: Texture) => Texture);
+/** A model whose paper is no mesh of its own has it in a material of this name. */
+const PAPER_PAINT = 'terminal.paper';
+
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const farLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 if (LEAN) {
@@ -67,7 +71,7 @@ async function fetchModel(name: string, by = loader, signal?: AbortSignal) {
   return scene;
 }
 
-const joinedName = (model: string) => `with ${model}`;
+export const joinedName = (model: string) => `with ${model}`;
 
 /** A machine's model with those that belong to it, such as a cabinet's terminal. */
 async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far', signal?: AbortSignal) {
@@ -106,6 +110,7 @@ export function disposeTree(root: Object3D) {
     part.geometry.dispose();
     for (const material of [part.material].flat()) {
       for (const value of Object.values(material)) if ((value as Texture | null)?.isTexture) (value as Texture).dispose();
+      (material.userData.own as Texture | null | undefined)?.dispose();
       material.dispose();
     }
   });
@@ -124,8 +129,9 @@ export class ExactModels {
    *  size as all others, for which the machines' shaders are made. */
   private dark: WebGLRenderTarget;
   private live = new Map<HallMachine, Texture>();
-  /** What lies printed on the paper of a printer that is a model without moving parts. */
-  private printed = new Map<HallMachine, Texture>();
+  /** What lies printed on the paper of a printer that is a model without moving parts, or what draws it on
+   *  the model's own picture of paper. */
+  private printed = new Map<HallMachine, Print>();
   private closed = false;
   private caught = 0;
 
@@ -210,7 +216,8 @@ export class ExactModels {
     this.changed();
   }
 
-  private dress({ screen, sharp, far, light, place, machine }: Exact, group: Object3D) {
+  /** `parts`: one that is taken apart, whose paper is its own. */
+  private dress({ screen, sharp, far, light, place, machine }: Exact, group: Object3D, parts = false) {
     const gain = gainOf(place.spec);
     group.traverse((part) => {
       if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial)) return;
@@ -231,10 +238,14 @@ export class ExactModels {
           glare = this.live.has(machine) ? 0.15 : 0.5;
         }
       }
-      if (part.name === 'paper') {
-        material.map = this.printed.get(machine) ?? material.map;
+      if (!parts && (part.name === 'paper' || material.name === PAPER_PAINT)) {
+        const own = material.userData.own as Texture | null | undefined ?? material.map;
+        const print = this.printed.get(machine);
+        material.userData.own = own;
+        if (typeof print !== 'function') material.map = print ?? own;
+        else if (own) material.map = print(own);
         // White under the lamps, and the print on it could not be seen.
-        material.color.setScalar(PAPER_SHADE);
+        if (part.name === 'paper') material.color.setScalar(PAPER_SHADE);
       }
       // Until the light has been caught a neighbour's will do, rather than none.
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? this.dark.texture;
@@ -267,9 +278,10 @@ export class ExactModels {
     this.dressAll(exact);
   }
 
-  /** Lays a picture on the paper that comes out of a machine. */
-  paper(machine: HallMachine, picture: Texture) {
-    this.printed.set(machine, picture);
+  /** Lays a picture on the paper that comes out of a machine, or with null leaves it blank. */
+  paper(machine: HallMachine, print: Print | null) {
+    if (print) this.printed.set(machine, print);
+    else if (!this.printed.delete(machine)) return;
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (exact) this.dressAll(exact);
   }
@@ -387,7 +399,7 @@ export class ExactModels {
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (!exact) throw new Error(`${machine.id} is not there to open`);
     const kit = new Kit(await fetchModel(`hq/${unit}.open.glb`));
-    this.dress(exact, kit.scene);
+    this.dress(exact, kit.scene, true);
     await this.warmed(kit.scene);
     return kit;
   }

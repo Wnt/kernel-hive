@@ -170,7 +170,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       return;
     }
     // A tap anywhere is for what one aims at; only a button or a paper may be tapped by itself.
-    const thing = tapped?.kind === 'apart' || tapped?.kind === 'manual' ? tapped : hall.aimed() ?? tapped;
+    const thing = tapped?.kind === 'apart' || tapped?.kind === 'manual' || tapped?.kind === 'paper' ? tapped : hall.aimed() ?? tapped;
     if (thing) { page.open(thing); return; }
     const floor = hall.floorAt(spot);
     if (floor) hall.walkTo(floor);

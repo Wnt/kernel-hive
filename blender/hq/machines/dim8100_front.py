@@ -4,6 +4,7 @@ import math
 
 import geo
 import ports
+from commodore import paint
 from parts import mark
 
 try:
@@ -13,6 +14,7 @@ except ImportError:  # the art stage runs outside Blender
     bmesh = bpy = None
 
 from machines import dim8100_case as case
+from machines import dim8100_live as live
 
 GAP = 246.0  # joint between the upper frame and the lower panel
 BOW = 12.0  # how much the front falls back at the edges
@@ -234,9 +236,21 @@ def frame(m):
     for z in BARS:
         parts.append(slab("bar", [(-84, z - 0.4), (-78, z - 1.9), (78, z - 1.9), (84, z - 0.4), (84, z + 0.4), (78, z + 1.9), (-78, z + 1.9), (-84, z + 0.4)], 14, s, 1.6))
     y = F(*EJECT)
-    parts.append(geo.loft("eject", [geo.xz(ports.circle(r, 28, *EJECT), y + d) for r, d in ((6.0, 5), (6.0, 0.4), (5.5, -0.3), (3.8, -0.8), (1.2, -1.0))], m["button"], False, True))
-    parts.append(geo.cylinder("fill_led", 1.8, -30, -29, "y", m["black"], (-22.3, 412.2), 10))
+    parts += live.tag("button_fd0", geo.loft("eject", [geo.xz(ports.circle(r, 28, *EJECT), y + d) for r, d in ((6.0, 5), (6.0, 0.4), (5.5, -0.3), (3.8, -0.8), (1.2, -1.0))], m["button"], False, True))
+    parts += live.tag("lamp_fd0", live.lens("fdled", 1.8, -22.3, 412.2, -30, m["black"], 12))
     return parts
+
+
+def power_sign(mat, x, y, z, n=24):
+    """The sign in the power button: a clear inlay, flush with it, that is lit from behind. Ring open at the top, and a bar."""
+    r1, r0, bar = 2.77, 1.47, 0.65  # outer and inner radius of the ring, half the width of the bar
+
+    def at(r, i):
+        a = math.radians(122 + 296 * i / n)
+        return geo.Vector((x + r * math.cos(a), y, z - 0.34 + r * math.sin(a)))
+
+    stem = [[geo.Vector((x + s * bar, y, z + b)) for b in (0.17, 3.36)] for s in (-1, 1)]
+    return [surface("psign", grid, mat) for grid in ([[at(r1, i), at(r0, i)] for i in range(n + 1)], stem)]
 
 
 def lower(m, arts):
@@ -249,7 +263,7 @@ def lower(m, arts):
     holes = [(r + 4.4, 40, x, z), *((q + 1.3, 28, bx, bz) for bx, bz, q, _, _ in BUTTONS), (2.9, 18, lx, LED_Z)]
     ob = slab("lower", pts, 9.0, s, 0.0, 1.0, 28, 2, [ports.circle(*h) for h in holes], (223.5, 228, 232, 235.5, 238.5, 240.6))
     y = F(x, z)
-    out = [ob, geo.cylinder("hdled", 2.85, F(lx, LED_Z) + 0.9, F(lx, LED_Z) + 2, "y", m["black"], (lx, LED_Z), 14), geo.box("fill_lower", (104, 1, 70), (22, -13, 157), m["black"], 0)]
+    out = [ob, *live.tag("lamp_hd", live.lens("hdled", 2.85, lx, LED_Z, F(lx, LED_Z) + 0.9, m["black"])), geo.box("fill_lower", (104, 1, 70), (22, -13, 157), m["black"], 0)]
     out.append(dish(x, z, ((r + 4.4, 0), (r + 3.2, 0.12), (r + 1.8, 0.6), (r + 0.5, 1.5), (r + 0.4, 6)), s))
     dome = [(r, 5), (r, 0.7), (r - 0.5, 0.1), (r - 3, -0.9), (r - 7, -1.8), (r - 12, -2.4), (2, -2.6)]
     rect, asp = arts["dell_chrome"]
@@ -270,7 +284,8 @@ def lower(m, arts):
         out.append(dish(bx, bz, ((br + 1.3, 0), (br + 0.75, 0.45), (br + 0.7, 4)), s, 28))
         b = geo.loft("button", [geo.xz(ports.circle(q, 28, bx, bz), by + d) for q, d in ((br, 5), (br, 0.5), (br - 0.5, 0.0), (br - 2.4, -0.45), (br * 0.35, -0.7))], m["button"], False, True)
         yaw = math.degrees(math.atan(2 * BOW * bx / 98**2))
-        out += [geo.move(q, (0, 0, 0), (TILT, 0, yaw), (bx, by, bz)) for q in (b, mark(m, arts, art_name, h, (bx, by - 0.85, bz)))]
+        sign = live.tag("lamp_power", *power_sign(m["sign"], bx, by - 0.85, bz)) if art_name == "power" else [mark(m, arts, art_name, h, (bx, by - 0.85, bz))]
+        out += [geo.move(q, (0, 0, 0), (TILT, 0, yaw), (bx, by, bz)) for q in (b, *sign)]
     for z0, z1 in ((195.0, 203.7), (172.9, 181.0)):  # the groove that joins them
         out.append(mark(m, arts, "groove", z1 - z0, (lx, F(lx, (z0 + z1) / 2) - 0.12, (z0 + z1) / 2), (1, 2 * BOW * lx / 98**2, 0), (0, -12.0 / GAP, 1)))
     out.append(mark(m, arts, "disk", 6.6, (65.4, F(65.4, LED_Z) - 0.2, LED_Z), (1, 2 * BOW * 65.4 / 98**2, 0), (0, -12.0 / GAP, 1)))
@@ -288,20 +303,27 @@ def stickers(m, arts):
     return out
 
 
-def optical(m, arts, z0, logo_x):
-    """CD drive in black, 148 x 44 mm; z0 is the bottom of its face."""
+def optical(m, arts, z0, logo_x, name):
+    """CD drive in black, 148 x 44 mm; z0 is the bottom of its face, `name` says which one: cd or cd2."""
     y, k, z = DRIVE_Y, m["drive"], z0 + 3.4
     body = geo.box("cdface", (147.6, 14, 44.9), (0, y + 8, z0 - 0.3), k, 0.5, 1)
-    holes = [case.rect(-67.2, 67.2, z + 15.7, z + 37.4, 0.6, 1), case.rect(47.4, 64.4, z + 1.8, z + 9.0, 0.6, 1), case.rect(-46.7, -29.3, z + 2.6, z + 8.8, 0.4, 1),
+    holes = [case.rect(-46.7, -29.3, z + 2.6, z + 8.8, 0.4, 1),
              ports.circle(1.9, 14, -57, z + 5.4), ports.circle(0.7, 8, 26.6, z + 12.0)]  # fmt: skip
     geo.cut(body, [geo.prism("s", h, "y", y - 5, y + 3.6, None) for h in holes], m["black"])
-    out = [body, geo.box("tray", (133.4, 6, 20.8), (0, y + 2.4, z + 16.1), k, 0.7, 2)]
-    out.append(geo.box("cdeject", (15.6, 5, 5.8), (55.9, y + 2.0, z + 2.5), k, 0.7, 2))
-    out.append(geo.box("cdeject", (9.4, 0.8, 0.9), (55.9, y - 0.5, z + 5.8), m["button"], 0.3, 1))
+    # the tray's opening goes right through; the eject button needs room to be pressed
+    geo.cut(body, [geo.prism("s", case.rect(-67.2, 67.2, z + 15.7, z + 37.4, 0.6, 1), "y", y - 5, y + 30, None)], m["black"])
+    geo.cut(body, [geo.prism("s", case.rect(47.4, 64.4, z + 1.8, z + 9.0, 0.6, 1), "y", y - 5, y + 8, None)], m["black"])
+    door = geo.box("tray", (133.4, 6, 20.8), (0, y + 2.4, z + 16.1), k, 0.7, 2)
+    paint(door, m["doorback"], lambda f: f.normal.y > 0.9)
+    paint(door, m["dooredge"], lambda f: abs(f.normal.y) < 0.1)
+    moving, still = live.tray(m, y + 5.4, z + 15.7)
+    logo = mark(m, arts, "cd", 8.6, (logo_x, y - 0.68, z + 26.2))
+    out = [body, *still, *live.tag("tray_" + name, door, logo, *moving)]
+    eject = geo.box("cdeject", (15.6, 5, 5.8), (55.9, y + 2.0, z + 2.5), k, 0.7, 2)
+    out += live.tag("button_" + name, eject, geo.box("cdeject", (9.4, 0.8, 0.9), (55.9, y - 0.5, z + 5.8), m["button"], 0.3, 1))
     out.append(geo.cylinder("wheel", 7.4, z + 3.6, z + 7.8, "z", m["black"], (-38, y + 6.6), 18))
-    out.append(geo.box("led", (2.2, 1, 2.2), (-24.6, y + 1.3, z + 4.4), m["ledoff"], 0))
+    out += live.tag("lamp_" + name, geo.box("led", (2.2, 1, 2.2), (-24.6, y + 1.3, z + 4.4), m["ledoff"], 0))
     out.append(geo.box("cdline", (134.4, 0.3, 0.5), (0, y + 0.9, z + 0.2), m["black"], 0))
-    out.append(mark(m, arts, "cd", 8.6, (logo_x, y - 0.68, z + 26.2)))
     return out
 
 
@@ -323,4 +345,4 @@ def front(m, arts):
 
 
 def drives(m, arts):
-    return optical(m, arts, 358.3, 52.0) + optical(m, arts, 308.8, 0.5) + blank(m, 258.9) + floppy(m)
+    return optical(m, arts, 358.3, 52.0, "cd") + optical(m, arts, 308.8, 0.5, "cd2") + blank(m, 258.9) + floppy(m)
