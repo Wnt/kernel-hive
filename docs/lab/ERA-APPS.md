@@ -50,6 +50,7 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `xenix` | `vi letter.txt` | On the paper guide |
 | `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |
 | `armeval` | Paper guide: `TWIN` opens Acorn's editor | Added to the disc, [armeval.md](../guests/armeval.md) |
+| `atari800xl` | The Last Word is the first line of the menu, Micro-Painter the third | On `hive.atr`, [atari800xl.md](../guests/atari800xl.md) |
 
 `aix432` and `tru64` have the CDE Text Editor on the front panel, one click away.
 `domainos` is hidden from the floor and unstable, so it was left alone.
