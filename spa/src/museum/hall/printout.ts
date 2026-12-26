@@ -32,6 +32,8 @@ export function blocksOf(text: string): Block[] {
     const lines = page.split('\n').filter((line) => line.trim() !== '/EOF');
     while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
     if (!lines.length) continue;
+    // What goes on does so in the next line, without the blank one the new form began with.
+    while (goesOn && !lines[0].trim()) lines.shift();
     const last = blocks[blocks.length - 1];
     let block: Block = goesOn && last.high + lines.length * PITCH <= room ? last : { rows: [], high: 0 };
     if (block !== last) blocks.push(block);

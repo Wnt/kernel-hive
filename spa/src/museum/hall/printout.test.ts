@@ -10,7 +10,7 @@ describe('what the CRAY printed', () => {
   });
 
   it('goes on with a picture on the same sheet where the system fed the form', () => {
-    const [picture, log] = blocksOf(`${lines(49)}\n\f${lines(19)}\n\f${lines(26, 'LOG')}\n`);
+    const [picture, log] = blocksOf(`${lines(49)}\n\f\n${lines(19)}\n\f${lines(26, 'LOG')}\n`);
     expect(picture.rows).toHaveLength(68);
     expect(picture.rows[49].y).toBeCloseTo(49 * (100 / 6));
     expect(log.rows).toHaveLength(26);
