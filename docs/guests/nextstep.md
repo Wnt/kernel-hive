@@ -321,9 +321,23 @@ more. The bake dumps from inside the emulator's mount namespace. `run/` is made
 anew, owned by root, at every launch.
 
 **Libraries.** criu maps every library again by path and size. `state/golden/lib/`
-holds the ones the image was baked with, and the launcher's mount namespace shows
-them in place of labhost's, so a package update there does not orphan the golden.
-The bake writes them.
+holds the ones the image was baked with, and the launcher lays them over labhost's
+`/usr/lib` with a read-only overlay in its mount namespace, so a package update there
+does not orphan the golden. It must be an overlay: on 2026-12-25 an update changed
+the file names of libexpat and libdbus, a bind mount per file had nothing to bind
+over, both restores failed and the station ran cold-booted, with a relative
+pointer, for a day and a half. The bake writes the libraries.
+
+**What a visitor sees when the restore fails:** the arrow does not follow the
+mouse 1:1, and the WorldWideWeb icon is missing from the Dock. Read
+`.state-tries` in the station directory (2 = cold booted; no file = restored) and
+`state/golden/img/restore.log`. A launcher newer than `.state-tries` gets a fresh
+budget.
+
+**Modes and sizes.** criu also compares the mode of the log and the disk and the
+size of `fb.shm`. The launcher and the bake set `umask 022`, and the bake keeps a
+copy of the framebuffer, which the launcher writes back in place: a cold boot cut
+short leaves the file empty.
 
 **Provenance is a triple.** `state/golden/provenance.md5` carries the emulator
 binary's md5 and the launcher refuses a restore that does not match, because a
@@ -407,6 +421,12 @@ seconds after launch, covering the daemon's own start-up grace.
 
 ## 8. Operator notes
 
+- **Testing a launcher or a golden without touching the station.** The image names
+  absolute paths, so give a copy the same ones: `unshare --mount --pid --fork --net
+  --mount-proc`, bind a copy of the station directory and of the assets over the
+  real paths, make a `vmbr-rn` bridge inside, and run the launcher there. PID 1 of
+  the namespace must reap children (a shell loop, not `sleep`), or the second
+  restore fails with `Can't fork … File exists`.
 - **`labctl exec nextstep` has no channel here.** The NeXT's own exec is telnet,
   `me` (no password) then `su` (no password), driven by
   `scripts/build-guests/nextstep-nstel.py`:

@@ -51,6 +51,7 @@
 #  * previous.log IS PART OF THE PAIR. criu size-validates every open regular
 #    file fd, and the log grows between bake and restore.
 set -u
+umask 022 # the launcher's; criu compares modes
 
 BASE="${NEXTSTEP_BASE:-/data/vms/streamhost/stations/nextstep}"
 ASSETS="${NEXTSTEP_ASSETS:-/data/vms/streamhost/assets/nextstep}"
@@ -60,7 +61,7 @@ RUN="$BASE/run"
 PIDFILE="$BASE/mame.pid"
 DISK="$RUN/disk.dd"
 LOG="$RUN/previous.log"
-SHM="${SH_SHM_PATH:-$RUN/fb.shm}"
+SHM="${SH_SHM_PATH:-$BASE/fb.shm}"
 CTL="${SH_MAMECTL_SOCK:-$RUN/ctl.sock}"
 RN_NS="${RN_NS:-nextstep-rn}"
 RN_VETH_OUT="${RN_VETH_OUT:-nextrn0}"
@@ -118,6 +119,7 @@ bake() {
   # Inside the freeze: the disk and the log, reflinked/copied as one unit.
   cp --reflink=always "$DISK" "$STATE_DIR/$TAG/disk-golden.dd" || die "paired disk reflink failed"
   cp "$LOG" "$STATE_DIR/$TAG/previous.log" || die "paired log copy failed"
+  cp "$SHM" "$STATE_DIR/$TAG/fb.shm" || die "framebuffer copy failed"
   # The libraries it has mapped, as it sees them: the launcher shows them to every
   # restore, so an update on labhost does not orphan the image. criu checks modes.
   awk '$6 ~ /^\/usr\//{print $6}' "/proc/$p/maps" | sort -u | while read -r lib; do
