@@ -17,6 +17,8 @@ export interface LampWords {
   has: string[];
   on: string[];
   open: string[];
+  /** What the display of a device beside the machine says. */
+  text?: string;
 }
 type Listener = (words: LampWords) => void;
 
@@ -37,7 +39,7 @@ export function onLamps(endpoint: string, listener: Listener): () => void {
 
 const isWords = (value: unknown): value is LampWords => {
   const words = value as Partial<LampWords> | null;
-  return typeof words?.by === 'string' && [words.has, words.on, words.open].every((list) => Array.isArray(list));
+  return typeof words?.by === 'string' && ['string', 'undefined'].includes(typeof words.text) && [words.has, words.on, words.open].every((list) => Array.isArray(list));
 };
 
 /** Reads a record of subtype 5 whose first two bytes have been read. */

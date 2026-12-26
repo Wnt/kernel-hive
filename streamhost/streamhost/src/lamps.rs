@@ -30,6 +30,7 @@ use tokio::net::unix::{OwnedReadHalf, OwnedWriteHalf};
 use tokio::sync::{watch, Notify};
 
 use crate::capture::{CONSOLE, I_KBD};
+use crate::display_text::DisplayText;
 use crate::load_lamps::Load;
 use crate::simh_panel::Panel;
 
@@ -148,6 +149,9 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
     if let Some(panel) = Panel::from_env() {
         return show_panel(shared, sock, &panel).await;
     }
+    if let Some(display) = DisplayText::from_env() {
+        return show_text(shared, sock, &display).await;
+    }
     let with_load = Load::wanted();
     loop {
         shared.watched().await;
@@ -184,6 +188,20 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
             tokio::time::sleep(LOOK).await;
         }
         // The next visitor starts with nothing lit, not with what this one saw last.
+        shared.tx.send_replace(String::new());
+    }
+}
+
+/// For a station with a device of its own beside the machine, whose display is in a file.
+async fn show_text(shared: &Shared, sock: &str, display: &DisplayText) {
+    let dir = std::path::Path::new(sock).parent().unwrap_or("".as_ref());
+    loop {
+        shared.watched().await;
+        while shared.tx.receiver_count() > 0 {
+            // Without the file, as before the emulator has started, nothing is lit.
+            shared.send(display.look(dir).unwrap_or_default());
+            tokio::time::sleep(LOOK).await;
+        }
         shared.tx.send_replace(String::new());
     }
 }

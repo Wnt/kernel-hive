@@ -61,6 +61,7 @@ MEDIA="/opt/bridge/media/etos1024k.img"
 APP_MEDIA="/opt/bridge/media/atarist-apps"
 APP_CACHE="${TILE_DIR}/assets/atarist-apps"
 APP_WORK="${TILE_DIR}/app-build"
+MT32_ASSETS="${MT32_ASSETS:-/data/vms/streamhost/assets/atarist}" # hatari-mt32, ROMs, songs
 
 # ---- THE FIVE APP ARCHIVES: FRAGILE SOURCES, FATAL HASHES -------------------
 # Every one of these is gated on the sha256 below and the build dies on a
@@ -194,10 +195,12 @@ prepare_apps() {
 #G 06 FF C:\APPS\BALLER\BALLER.PRG@ *.@ 102 @
 #G 06 FF C:\APPS\PACMAN\PACMAN.APP@ *.@ 103 @
 #G 06 FF C:\APPS\GEMBNCH\GEMBENCH.PRG@ *.@ 104 @
+#G 06 FF C:\APPS\MTPRO\MTPRO36.PRG@ *.MTS@ 105 @
 #X 00 00 06 FF   C:\APPS\AIM\AIM.PRG@ AIM 3.1@
 #X 02 00 06 FF   C:\APPS\BALLER\BALLER.PRG@ BALLERBURG@
 #X 04 00 06 FF   C:\APPS\PACMAN\PACMAN.APP@ PACMAN GEM@
 #X 06 00 06 FF   C:\APPS\GEMBNCH\GEMBENCH.PRG@ GEMBENCH@
+#X 06 02 06 FF   C:\APPS\MTPRO\MTPRO36.PRG@ MASTERTRACKS@
 #T 00 08 03 FF   TRASH@ @
 #O 0E 08 04 FF   PRINTER@ @
 INF
@@ -207,7 +210,9 @@ AIM 3.1 image manager/paint package - public domain package (ART-3488)
 Ballerburg - public domain by author Eckhard Kruse
 Pacman for GEM 0.2.5 - freeware; original archive redistribution permitted
 GEMBench 4.03 - unregistered redistributable shareware (UTL-3762)
-Desktop shortcuts and keys: F1 AIM, F2 Ballerburg, F3 Pacman, F4 GEMBench.
+Master Tracks Pro 3.6 - freely distributed for Atari users by permission of GVOX
+Desktop shortcuts and keys: F1 AIM, F2 Ballerburg, F3 Pacman, F4 GEMBench,
+F5 Master Tracks Pro.
 See docs/guests/atarist.md in the streamhost build tree for URLs and SHA-256.
 README
   check_asset "${APP_WORK}/gemdos/ORIGINAL/${AIM_ZIP}" "$AIM_SHA"
@@ -314,6 +319,8 @@ if ! qemu-img snapshot -l "$OVERLAY" 2>/dev/null | grep -qw golden; then
     echo "etos1024k.img missing in base ($MEDIA)"
     exit 1
   }
+  log "installing the MT-32 on the MIDI port and Master Tracks Pro (lib/atarist-mt32.sh) ..."
+  "$(dirname "${BASH_SOURCE[0]}")/../lib/atarist-mt32.sh" "$MT32_ASSETS" "$SSH_PORT"
   # Disk checkpoint before the getty-restart below drives the guest; see
   # lib/bridge-coldboot. Needs the VM stopped, so stop this build's own
   # boot_tile() and cold-boot it again — the getty-restart still re-applies.
