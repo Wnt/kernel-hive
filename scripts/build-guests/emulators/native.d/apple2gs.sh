@@ -45,7 +45,7 @@ NATIVE_MAME_ARGS=(-sl7 cffa2)
 # PUBLISHED one (47 + gx*1.4531, 53 + gy*3.325). abs-ram stays in the chain
 # for its PEEK/POKEW/POKEB probe verbs, which is what the binding was derived
 # with. Both are env-only.
-NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-abs-ram.patch mame-ctlsock-ram-cursor.patch)
+NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-abs-ram.patch mame-ctlsock-ram-cursor.patch mame-apple2gs-dither-blend.patch)
 NATIVE_SKIP_WARNINGS=0
 
 native_stage_roms() {
