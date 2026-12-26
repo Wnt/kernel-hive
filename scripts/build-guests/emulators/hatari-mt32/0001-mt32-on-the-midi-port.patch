@@ -1,0 +1,85 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -5,7 +5,7 @@
+ 	cycInt.c cycles.c dialog.c dmaSnd.c fdc.c file.c floppy.c
+ 	floppy_ipf.c floppy_stx.c gemdos.c hdc.c ide.c ikbd.c
+ 	ioMem.c ioMemTabST.c ioMemTabSTE.c ioMemTabTT.c ioMemTabFalcon.c joy.c
+-	keymap.c m68000.c main.c midi.c memorySnapShot.c mfp.c nf_scsidrv.c
++	keymap.c m68000.c main.c midi.c mt32.c memorySnapShot.c mfp.c nf_scsidrv.c
+ 	ncr5380.c paths.c  psg.c printer.c resolution.c rs232.c reset.c rtc.c
+ 	scandir.c scc.c stMemory.c screen.c screenConvert.c screenSnapShot.c
+ 	shortcut.c sound.c spec512.c statusbar.c str.c tos.c utils.c
+@@ -211,6 +211,9 @@
+ 
+ target_link_libraries(${APP_NAME} Falcon UaeCpu GuiSdl Floppy Debug ${SDL2_LIBRARIES})
+ 
++find_package(MT32Emu 2.7 REQUIRED CONFIG)
++target_link_libraries(${APP_NAME} MT32Emu::mt32emu stdc++ m)
++
+ if(Math_FOUND AND NOT APPLE)
+ 	target_link_libraries(${APP_NAME} ${MATH_LIBRARY})
+ endif()
+--- a/src/midi.c
++++ b/src/midi.c
+@@ -31,6 +31,7 @@
+ #include "memorySnapShot.h"
+ #include "mfp.h"
+ #include "midi.h"
++#include "mt32.h"
+ #include "file.h"
+ #include "acia.h"
+ #include "video.h"
+@@ -84,6 +85,7 @@
+  */
+ void Midi_Init(void)
+ {
++	Mt32_Init();
+ 	if (ConfigureParams.Midi.bEnableMidi)
+ 	{
+ 		if (!Midi_Host_Open())
+@@ -99,6 +101,7 @@
+  */
+ void Midi_UnInit(void)
+ {
++	Mt32_UnInit();
+ 	Midi_Host_Close();
+ 	CycInt_RemovePendingInterrupt(INTERRUPT_MIDI);
+ }
+@@ -116,6 +119,7 @@
+ 	nRxDataByte = 1;
+ 	TDR_Empty_Time = 0;
+ 	TSR_Complete_Time = 0;
++	Mt32_Reset();
+ 
+ 	/* Set timer */
+ 	CycInt_AddRelativeInterrupt ( MIDI_TRANSFER_BYTE_CYCLE , INT_CPU_CYCLE , INTERRUPT_MIDI );
+@@ -272,6 +276,9 @@
+ 
+ 	MIDI_UpdateIRQ ();
+ 
++	if (Mt32_WriteByte(nTxDataByte))
++		return;
++
+ 	if (!ConfigureParams.Midi.bEnableMidi)
+ 		return;
+ 
+--- a/src/sound.c
++++ b/src/sound.c
+@@ -142,6 +142,7 @@
+ #include "memorySnapShot.h"
+ #include "psg.h"
+ #include "sound.h"
++#include "mt32.h"
+ #include "screen.h"
+ #include "video.h"
+ #include "wavFormat.h"
+@@ -1745,6 +1746,9 @@
+ 		}
+ 	}
+ 
++	if ( Sample_Nbr > 0 )
++		Mt32_Mix(AudioMixBuffer_pos_write, Sample_Nbr);
++
+ 	AudioMixBuffer_pos_write = (AudioMixBuffer_pos_write + Sample_Nbr) & AUDIOMIXBUFFER_SIZE_MASK;
+ 	nGeneratedSamples += Sample_Nbr;
+ //fprintf ( stderr , "sound_gen out nb=%d ym_pos_rd=%d ym_pos_wr=%d clock=%ld\n" , Sample_Nbr , YM_Buffer_250_pos_read , YM_Buffer_250_pos_write , CPU_Clock );
