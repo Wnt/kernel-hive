@@ -15,7 +15,7 @@ K = 6.5  # pixels a millimetre
 FLAT = {
     "p7_alu": ("#c4c4bf", 0.55, 0.0), "p7_edge": ("#d3d3cf", 0.4, 0.4), "p7_kick": ("#b4b1aa", 0.42, 0.45), "p7_plate": ("#a9a69e", 0.4, 0.6),
     "p7_dark": ("#1f1f21", 0.6, 0.0), "p7_rib": ("#2c2c30", 0.55, 0.0), "p7_void": ("#0b0b0c", 0.9, 0.0), "p7_black": ("#141315", 0.5, 0.0), "p7_chrome": ("#d8d8d6", 0.18, 0.9),
-    "p7_cream": ("#dcd8ca", 0.45, 0.0), "p7_white": ("#e9e7e1", 0.4, 0.0), "p7_lit": ("#fff0cf", 0.35, 0.0), "p7_unlit": ("#a7a49c", 0.3, 0.0),
+    "p7_cream": ("#dcd8ca", 0.45, 0.0), "p7_white": ("#e9e7e1", 0.4, 0.0), "p7_unlit": ("#5f6266", 0.3, 0.0),
     "p7_red": ("#b0221c", 0.35, 0.0), "p7_core": ("#5d4534", 0.6, 0.0), "p7_band": ("#dbd8ce", 0.4, 0.0), "p7_foot": ("#8b857c", 0.4, 0.6), "p7_key": ("#77776f", 0.5, 0.0),
     "p7_tape": ("#5b3426", 0.4, 0.0), "p7_paper": ("#f0ede4", 0.8, 0.0), "p7_rubber": ("#1f1e1e", 0.8, 0.0), "p7_steel": ("#7d7e7e", 0.4, 0.7), "p7_cord": ("#4a4844", 0.6, 0.0),
     "p7_cap": ("#d9d2bb", 0.5, 0.0), "p7_plate33": ("#bdbdb4", 0.5, 0.0), "p7_pan": ("#8d9091", 0.5, 0.2), "p7_stand": ("#8b897f", 0.55, 0.1), "p7_body": ("#d0cab9", 0.5, 0.0),
@@ -181,12 +181,8 @@ class Board:
         for row in rows:
             for x, w, _ in row[0]:
                 self.rect(x, row[1] - half, w, 2 * half, (22, 20, 21))
-            for (x, y), bit in lay.spots(row):
-                if bit == "1":
-                    for r, c in ((15.6, (92, 38, 17)), (14.4, (176, 84, 36))):
-                        self.disc(x, y, r, c)
-                else:
-                    self.disc(x, y, 13.4, (74, 71, 68))
+            for (x, y), _ in lay.spots(row):
+                self.disc(x, y, 13.4, (74, 71, 68))
 
     def done(self):
         return self.im.resize((round(self.w * K), round(self.h * K)), Image.LANCZOS)
@@ -198,11 +194,10 @@ def console():
     for row in lay.SWITCHES:
         for x, w, _ in row[0]:
             b.rect(x, row[1] - 20, w, 40, (22, 20, 21))
-    for x, y, s, _, lit in lay.PAIRS:
+    for x, y, s, _, name in lay.PAIRS:
         b.rect(x, y - 19.5, 77, 39, (22, 20, 21))
-        if lit is not None:
-            for r, c in ((15.6, (92, 38, 17)), (14.4, (176, 84, 36))) if lit else ((13.4, (74, 71, 68)),):
-                b.disc(x + 58, y, r, c)
+        if name != "punch":
+            b.disc(x + 58, y, 13.4, (74, 71, 68))
         b.text(s, x + 38, y - 34)
     for x, s in lay.KEYS:
         b.rect(x - 30, lay.KEY_Y - 30, 60, 60, (24, 22, 23))
