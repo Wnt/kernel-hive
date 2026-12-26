@@ -198,7 +198,8 @@ def barrel(ppm=24):
 def lock(ppm=16):
     """The door's cylinder lock: a flat keyway in a plated plug."""
     s = Sheet(20, 20, ppm)
-    s.disc(10, 10, 6.2, (96, 96, 98), 0.5)
+    s.disc(10, 10, 9.9, (52, 52, 54))
+    s.disc(10, 10, 6.3, (112, 112, 114), 0.5)
     s.rect(9.2, 6.5, 10.8, 13.5, (16, 16, 18))
     return s.done()
 
