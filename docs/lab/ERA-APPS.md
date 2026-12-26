@@ -50,6 +50,7 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `msx2` | `RUN"COMPOR.BAS"` opens a word processor, `RUN"DRAWPAIN.BAS"` a drawing program | `lib/msx_apps_disk.sh`, [msx2.md](../guests/msx2.md) |
 | `svi728` | Compor on the cassette: `BLOAD"CAS:",R`, about 2.5 minutes | [svi728.md](../guests/svi728.md) |
 | `svi328` | Just Write Jr. on the cassette: `BLOAD"CAS:",R`, about 2 minutes | [svi328.md](../guests/svi328.md) |
+| `freedos` | `W` in the menu opens Word 5.5, `P` Deluxe Paint II | [freedos.md](../guests/freedos.md) |
 | `minix2` | `mined letter.txt`, the system's own editor | On the paper guide |
 | `xenix` | `vi letter.txt` | On the paper guide |
 | `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |

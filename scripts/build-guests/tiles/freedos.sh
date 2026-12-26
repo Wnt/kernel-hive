@@ -134,6 +134,12 @@ COSMO_EXPECT_SHA256="d7197b6b86170c808714e591faa29b028b7ad13bf45c34d66425934c0c5
 JILL_URL="https://archive.org/download/msdos_Jill_of_the_Jungle_1992/Jill_of_the_Jungle_1992.zip"
 JILL_EXPECT_SHA256="ab09c4674f7c43e3ea80b9e22b250da442f471c3877e5d5410c9ba6c1366f837"
 
+# Word 5.5: the full copy Microsoft gave away as its year-2000 update.
+WORD_URL="https://archive.org/download/wd-55-ben/Wd55_ben.exe"
+WORD_EXPECT_SHA256="0bcc30dc4e7b48e714178e0e6c87d392c51d5b71079f7a7e319602b26f239113"
+DPAINT_URL="https://archive.org/download/dpii_20260707/Disk.zip"
+DPAINT_EXPECT_SHA256="ca0aadddf2482236e9b29fbe0ca6eedf816c692fb09c76e42ace4a7e309ea964"
+
 # Offline asset fallback: if an operator has staged a local copy at
 # build-guests/assets/freedos/{cosmo,jill}.zip (NOT shipped in the repo — see
 # docs/guests/freedos.md), it is used instead of fetching. Otherwise fetched
@@ -298,6 +304,8 @@ else
   }
   fetch_asset "$COSMO_URL" "$DL/cosmo.zip" "cosmo.zip" "$COSMO_EXPECT_SHA256"
   fetch_asset "$JILL_URL" "$DL/jill.zip" "jill.zip" "$JILL_EXPECT_SHA256"
+  fetch_asset "$WORD_URL" "$DL/Wd55_ben.exe" "Wd55_ben.exe" "$WORD_EXPECT_SHA256"
+  fetch_asset "$DPAINT_URL" "$DL/dpaint2.zip" "dpaint2.zip" "$DPAINT_EXPECT_SHA256"
 
   # --------------------------------------------------- extract sources to $WORK/ex
   EX="$WORK/ex"
@@ -660,6 +668,22 @@ QUAKE_CFG
     [[ -f "$f" ]] && cp -f "$f" "$G/JILL/$b" 2>/dev/null || true
   done
   log "staged Jill of the Jungle shareware ep.1"
+
+  # --- Word 5.5 (\WORD) and Deluxe Paint II (\DPAINT2) ---
+  mkdir -p "$EX/word" "$EX/word-full" "$MNT/WORD" "$MNT/DPAINT2" "$EX/dpaint"
+  7z x -y -o"$EX/word" "$DL/Wd55_ben.exe" >/dev/null || die "Wd55_ben.exe did not unpack"
+  # Microsoft's compressed files (NAME.EX$)
+  python3 "$(dirname "${BASH_SOURCE[0]}")/../lib/kwaj.py" "$EX/word" "$EX/word-full"
+  for f in word.exe word.ovl spell.ovl ribbon.scr hyph.dat letter.doc news.doc report.doc mw.hlp \
+    spell-br.lex thes-br.lex; do
+    s="$(find "$EX/word-full" "$EX/word" -type f -iname "$f" -print -quit)"
+    [[ -n "$s" ]] || die "$f not found in Wd55_ben.exe"
+    cp -f "$s" "$MNT/WORD/${f^^}"
+  done
+  uz "$DL/dpaint2.zip" "$EX/dpaint"
+  mcopy -s -n -i "$(find "$EX/dpaint" -iname '*.ima' -print -quit)" '::*' "$MNT/DPAINT2/"
+  rm -f "$MNT"/DPAINT2/*.LPT "$MNT"/DPAINT2/INSTALL*.BAT
+  log "staged Word 5.5 and Deluxe Paint II"
 
   # ------------------------------------------------ 4a. Arachne browser (\ARACHNE)
   # a199gpl.zip contains either the Arachne tree directly, or the A199GPL.EXE
