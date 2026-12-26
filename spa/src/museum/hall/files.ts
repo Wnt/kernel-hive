@@ -30,7 +30,8 @@ const LIT: Record<string, string> = {
   fuel: 'irix/desktop',
   o2: 'irix/desktop',
   octane: 'irix/desktop',
-  g4cube: 'macos9/desktop',
+  indigo2: 'irix/desktop',
+  g4cube: 'g4cube/aqua',
   g5: 'macosx/desktop',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {

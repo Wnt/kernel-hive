@@ -1321,9 +1321,9 @@ def seat(kit):
 
 # A room for the giants: its size, how far off it lies, and where they stand, oldest first.
 # The rows leave a way down the middle, past the one on it, and all along the wall.
-GIANTS = (8.2, 12.0)
+GIANTS = (8.2, 15.0)
 GIANTS_LOBBY = 4.7
-GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.8, -6.7, -0.12), (-2.7, -6.85, 0.12)]
+GIANTS_AT = [(-2.95, 9.4, 0.16), (3.0, 9.4, -0.16), (0.0, 3.6, 0.0), (0.0, -2.95, 0.0), (3.8, -9.4, -0.12), (-2.7, -9.45, 0.12)]
 
 
 # Walked round, with a door that opens where its card would stand.
@@ -1334,7 +1334,8 @@ AT_SIDE = {"cdc6600": ("cdc501", 4.45, 0.7, -0.3)}  # its rug beside the other's
 # hollow: the operators of a CRAY sat at terminals of their own. Each is a machine of its own.
 BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000"),
           "besm6": ("acpu128", "consul254")}
-SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3}  # metres kept free on both sides, where its panels go when it comes apart
+SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3, "cm5": 0.55, "cm2": 0.3, "ibmz14": 0.25,
+           "crayt3e": 0.5, "symbolics3600": 0.4}  # metres kept free on both sides, where its panels go when it comes apart
 # And what belongs to one that stands by the wall itself: both get one hollow, in its place.
 WITH_IT = {"mvs38": ("ibm3211",), "star": ("xerox8044",)}
 DESK = 1.0
