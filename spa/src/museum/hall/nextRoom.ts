@@ -37,6 +37,8 @@ export const hurries = (
 interface Ways {
   /** Bring a room's files into the browser's cache: its walls and light, and what stands in it. */
   walls: (part: number, signal: AbortSignal) => Promise<unknown>;
+  /** The visitor waits for this room from now on. */
+  wanted: (part: number) => void;
   rest: (part: number, signal: AbortSignal) => Promise<unknown>;
   build: (part: number) => Promise<unknown>;
   /** The room before the visitor did not come. */
@@ -57,6 +59,7 @@ export class RoomsAhead {
    *  did not come, the room asks for them again itself, and more patiently. */
   async walls(part: number): Promise<void> {
     if (this.have.has(part)) return;
+    this.ways.wanted(part);
     const mine = this.now?.part === part ? this.now : this.begin(part);
     await mine.walls.catch(() => {});
     if (this.now === mine) this.now = null;

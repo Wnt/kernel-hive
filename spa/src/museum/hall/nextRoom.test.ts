@@ -58,7 +58,8 @@ describe('RoomsAhead', () => {
     }));
     const rest = async (part: number) => { asked.push(`rest ${part}`); };
     const build = vi.fn(async (_: number) => {});
-    return { rooms: new RoomsAhead({ walls, rest, build, failed: () => {} }), asked, stopped, build, release: async () => { release(); await tick(); } };
+    const wanted = vi.fn();
+    return { rooms: new RoomsAhead({ walls, wanted, rest, build, failed: () => {} }), asked, stopped, build, wanted, release: async () => { release(); await tick(); } };
   }
 
   it('waits for a visitor who stays, then brings three rooms one by one', async () => {
@@ -100,6 +101,19 @@ describe('RoomsAhead', () => {
     expect(stopped).toEqual([]);
   });
 
+  it('says at once that a room is waited for, but not of one that has come already', async () => {
+    const { rooms, wanted, release } = made();
+    rooms.look(1, { ...still, moving: true }, veils, none(), false, 8);
+    expect(wanted).not.toHaveBeenCalled(); // only made ready
+    const walls = rooms.walls(8);
+    expect(wanted.mock.calls).toEqual([[8]]);
+    await release();
+    await walls;
+    await release();
+    await rooms.walls(8);
+    expect(wanted).toHaveBeenCalledTimes(1);
+  });
+
   it('builds only the room before one, not each that is near', () => {
     const { rooms, build } = made();
     rooms.look(1, { at: [0, -16], yaw: 0.4, moving: true }, veils, none(), false);
@@ -108,7 +122,7 @@ describe('RoomsAhead', () => {
 
   it('rests after a failure', async () => {
     const fail = vi.fn(() => Promise.reject(new Error('line')));
-    const tired = new RoomsAhead({ walls: fail, rest: fail, build: fail, failed: () => {} });
+    const tired = new RoomsAhead({ walls: fail, wanted: () => {}, rest: fail, build: fail, failed: () => {} });
     const now = performance.now();
     for (const later of [0, 100, 200]) { tired.look(now + later, { ...still, moving: true }, veils, none(), false); await tick(); }
     expect(fail).toHaveBeenCalledTimes(1);

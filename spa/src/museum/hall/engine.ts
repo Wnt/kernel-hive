@@ -99,7 +99,7 @@ export class Hall {
 
   private rooms: RoomsAhead = new RoomsAhead({
     walls: (i, signal) => wallsAhead(this.tour.parts[i], signal, (share) => { this.veils[i]?.show(this.coming[i] ? share : null); this.redraw(); }),
-    rest: (i, signal) => restAhead(this.tour.parts[i], signal),
+    rest: (i, signal) => restAhead(this.tour.parts[i], signal), wanted: (i) => { this.veils[i]?.show(0); this.redraw(); },
     build: (i) => (this.spare(this.printedPart).has(i) ? Promise.resolve() : this.fetchPart(i)), failed: (error) => this.events.onError(error),
   });
   /** Where the visitor was last sent. */
