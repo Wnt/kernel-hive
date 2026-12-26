@@ -1,0 +1,67 @@
+Philippa|Garside|Managing Director|Management|Room 201|ext. 2001||
+Rupert|Tilney|Technical Director|Management|Room 202|ext. 2002|pgarside|
+Cordelia|Pemberley|Sales Director|Management|Room 203|ext. 2003|pgarside|
+Victor|Stannard|Finance Director|Management|Room 204|ext. 2004|pgarside|
+Olavi|Karppa|Head of Engineering|Engineering|Room 110|ext. 2110|rtilney|
+Winifred|Beckwith|Production Manager|Production|Works office|ext. 2150|rtilney|
+Nathaniel|Pasco|Export Sales Manager|Sales|Room 121|ext. 2121|cpemberley|
+Josephine|Rudkin|Chief Accountant|Finance|Room 130|ext. 2130|vstannard|
+Leonora|Hathersage|IT Manager|IT|Room 015|ext. 2015|vstannard|Looks after this server
+Margot|Selwyn|Personnel Manager|Personnel|Room 140|ext. 2140|pgarside|
+Edwin|Grimsdale|Field Service Manager|Field Service|Room 122|ext. 2122|cpemberley|
+Jasper|Marchbank|Senior Design Engineer|Engineering|Room 111|ext. 2111|okarppa|
+Sylvia|Priddy|Draughtswoman|Engineering|Drawing office|ext. 2116|okarppa|
+Henrik|Lindqvist|Firmware Engineer|Engineering|Room 112|ext. 2112|okarppa|
+Daniel|Okoro|Test Engineer|Engineering|Room 113|ext. 2113|okarppa|
+Miriam|Fairclough|Mechanical Engineer|Engineering|Room 114|ext. 2114|okarppa|
+Torben|Vesterby|Radio Engineer|Engineering|Room 112|ext. 2117|okarppa|
+Alice|Quill|Technical Author|Engineering|Room 115|ext. 2115|okarppa|Writes the manuals
+Gabriela|Sandoval|Firmware Engineer|Engineering|Room 112|ext. 2118|okarppa|
+Ian|Thorley|CAD Operator|Engineering|Drawing office|ext. 2119|okarppa|
+Kenneth|Winnard|Systems Administrator|IT|Room 015|ext. 2016|lhathersage|
+Beatrix|Odell|Help Desk|IT|Room 016|ext. 2017|lhathersage|Call 2017 for a new password
+Yolanda|Whitcombe|Sales Engineer|Sales|Room 121|ext. 2123|npasco|
+Roland|Duxbury|Service Engineer|Field Service|On the road|ext. 2170|egrimsdale|
+Stuart|Hebblethwaite|Assembler|Production|Works|ext. 2301|wbeckwith|
+Verity|Yardley|Calibration Technician|Production|Works|ext. 2302|wbeckwith|
+Emrys|Clutterbuck|Storekeeper|Production|Works|ext. 2303|wbeckwith|
+Yvonne|Verrall|Line Supervisor|Production|Works|ext. 2304|wbeckwith|
+Vaughan|Abney|Quality Inspector|Production|Works|ext. 2305|wbeckwith|
+Wilfred|Satterthwaite|Assembler|Production|Works|ext. 2306|wbeckwith|
+Rufus|Ormerod|Calibration Technician|Production|Works|ext. 2307|wbeckwith|
+Leonard|Wigglesworth|Storekeeper|Production|Works|ext. 2308|wbeckwith|
+Hester|Umpleby|Line Supervisor|Production|Works|ext. 2309|wbeckwith|
+Joel|Birtwhistle|Quality Inspector|Production|Works|ext. 2310|wbeckwith|
+Delphine|Yeadon|Assembler|Production|Works|ext. 2311|wbeckwith|
+Ulrich|Blenkinsop|Calibration Technician|Production|Works|ext. 2312|wbeckwith|
+Keir|Inskip|Storekeeper|Production|Works|ext. 2313|wbeckwith|
+Edith|Ackroyd|Line Supervisor|Production|Works|ext. 2314|wbeckwith|
+Katrin|Nuttall|Quality Inspector|Production|Works|ext. 2315|wbeckwith|
+Duncan|Greenhalgh|Assembler|Production|Works|ext. 2316|wbeckwith|
+Lorna|Gathercole|Sales Representative|Sales|Room 120|ext. 2317|npasco|
+Winnie|Quantock|Sales Administrator|Sales|Room 120|ext. 2318|npasco|
+Magnus|Pickersgill|Export Clerk|Sales|Room 120|ext. 2319|npasco|
+Rosalind|Murgatroyd|Sales Representative|Sales|Room 120|ext. 2320|npasco|
+Petra|Kettlewell|Sales Administrator|Sales|Room 120|ext. 2321|npasco|
+Agnes|Illingworth|Export Clerk|Sales|Room 120|ext. 2322|npasco|
+Howard|Dunnock|Sales Representative|Sales|Room 120|ext. 2323|npasco|
+Freya|Threlkeld|Sales Administrator|Sales|Room 120|ext. 2324|npasco|
+Sabine|Fothergill|Export Clerk|Sales|Room 120|ext. 2325|npasco|
+Nerys|Ramsbottom|Accounts Clerk|Finance|Room 131|ext. 2326|jrudkin|
+Greta|Unsworth|Payroll Clerk|Finance|Room 131|ext. 2327|jrudkin|
+Tamsin|Dewhirst|Buyer|Finance|Room 131|ext. 2328|jrudkin|
+Oswin|Lampeter|Accounts Clerk|Finance|Room 131|ext. 2329|jrudkin|
+Tobias|Ravenscroft|Payroll Clerk|Finance|Room 131|ext. 2330|jrudkin|
+Alasdair|Wolstenholme|Buyer|Finance|Room 131|ext. 2331|jrudkin|
+Ivor|Entwistle|Personnel Officer|Personnel|Room 141|ext. 2332|mselwyn|
+Gideon|Featherstone|Training Coordinator|Personnel|Room 141|ext. 2333|mselwyn|
+Barnaby|Sidebottom|Personnel Officer|Personnel|Room 141|ext. 2334|mselwyn|
+Cormac|Micklethwait|Service Engineer|Field Service|On the road|ext. 2335|egrimsdale|
+Nigel|Ashburner|Service Coordinator|Field Service|On the road|ext. 2336|egrimsdale|
+Juliet|Cawthorne|Service Engineer|Field Service|On the road|ext. 2337|egrimsdale|
+Percy|Longstaff|Service Coordinator|Field Service|On the road|ext. 2338|egrimsdale|
+Una|Eastaway|Service Engineer|Field Service|On the road|ext. 2339|egrimsdale|
+Fergus|Postlethwaite|Service Coordinator|Field Service|On the road|ext. 2340|egrimsdale|
+Celia|Jessop|Service Engineer|Field Service|On the road|ext. 2341|egrimsdale|
+Maureen|Oglethorpe|Secretary to the Directors|Management|Room 200|ext. 2342|pgarside|
+Imogen|Nettleship|Database Administrator|IT|Room 016|ext. 2343|lhathersage|

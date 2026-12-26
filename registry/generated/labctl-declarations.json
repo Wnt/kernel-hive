@@ -1676,6 +1676,24 @@
       "udp_port": 54103,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
     },
+    "proliant380": {
+      "dir": "/data/vms/streamhost/stations/proliant380",
+      "qmp": "/data/vms/streamhost/stations/proliant380/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54253,
+      "notes": "Windows 2000 Server domain controller on KVM, isolated: restrict=on network, no tap, no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine."
+    },
     "qnx": {
       "dir": "/data/vms/streamhost/stations/qnx",
       "qmp": "/data/vms/streamhost/stations/qnx/qmp.sock",
