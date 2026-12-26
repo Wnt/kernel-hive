@@ -14,7 +14,7 @@ PALE, INK, GREYINK = (206, 200, 206), (24, 24, 46), (92, 90, 98)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"void": "#060607", "black": "#17171a", "socket": "#1f2024", "gold": "#a8813f", "copper": "#93512c", "red": "#c2291f",
           "cable": "#5b4f4c", "cord": "#1a1a1c", "hood": "#4a4244", "zinc": "#a9adb0", "label": "#8e8aa0", "white": "#dddcd6",
-          "button": "#433634", "fkey": "#221e1d", "redrib": "#a0262c", "brass": "#b7a878", "knob": "#262024", "coil": "#776d69", "lit": "#c6f23c"}  # fmt: skip
+          "button": "#433634", "fkey": "#221e1d", "redrib": "#a0262c", "brass": "#b7a878", "knob": "#262024", "coil": "#776d69", "lens": "#1c1a14"}  # fmt: skip
 
 LOGO_W, LOGO_H = 1350, 385
 
