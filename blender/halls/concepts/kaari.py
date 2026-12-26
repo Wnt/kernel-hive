@@ -850,16 +850,21 @@ LOBBY = 2.7  # from the wall to the end of the way in
 GROUNDS = ["#5b4a3d", "#5d4a45", "#1c6489", "#2a6456", "#4d4a76", "#33587c", "#6a5a41", "#3f474f"]
 
 
+ROW_GAP = 0.36  # between two of a row, for the card of the first
 PITCH, TIGHT = 2.65, 2.28  # metres of wall to a niche, and in a room with many
 
 
 class Bay:
     """How wide, high and deep the hollow for one machine is. Those that stand on the
     floor get as much as they need and no table; their fronts come out of the wall.
-    behind: metres kept free at the back of one whose rear opens. A bench holds no machine."""
+    behind: metres kept free at the back of one whose rear opens. A bench holds no machine.
+    row: the boxes of several that stand side by side, each with the stand of its card on its right."""
 
-    def __init__(self, box=None, many=False, behind=0.0, bench=False):
-        self.box, self.behind, self.bench = box, behind, bench
+    def __init__(self, box=None, many=False, behind=0.0, bench=False, row=()):
+        if row:
+            wide = sum(high[0] - low[0] for low, high in row) + ROW_GAP * (len(row) - 1)
+            box = ((-wide / 2, 0.0, min(low[2] for low, _ in row)), (wide / 2, *np.max([high for _, high in row], axis=0)[1:]))
+        self.box, self.behind, self.bench, self.row = box, behind, bench, row
         self.half, self.high, self.deep, self.square = 0.92, 2.12, 0.62, 3.2
         self.pitch = TIGHT if many else PITCH
         if bench:
@@ -945,11 +950,23 @@ def wall_frame(shell, k):
     return foot, into, math.atan2(into[0], into[2])
 
 
-def standing(kit, helper, stops, bay, key):
+def standing_row(kit, helper, stops, bay, keys):
+    """Those of a row, with their backs in one line. The last one's card stands at the end."""
+    edge = -bay.wide / 2 - 0.15
+    for key, box in zip(keys, bay.row):
+        wide = box[1][0] - box[0][0]
+        one = Bay(box)
+        one.deep = bay.deep
+        with kit.at(edge + wide / 2 + 0.15, 0, 0):  # standing() puts one 0.15 m to the left
+            standing(kit, helper, stops, one, key, 0.02)
+        edge += wide + ROW_GAP
+
+
+def standing(kit, helper, stops, bay, key, aside=0.12):
     """A machine on the floor of its bay, a stand with its card beside it."""
     (x0, _, z0), (x1, y1, z1) = bay.box
     x, z = -(x0 + x1) / 2 - 0.15, 0.08 - bay.deep - z0 + bay.behind
-    side, front = bay.wide / 2 + 0.12, min(z + z1, 0.4) - 0.05
+    side, front = bay.wide / 2 + aside, min(z + z1, 0.4) - 0.05
     helper.cards[key] = ((side - x, 0.92 + 0.72, front - z), 0.0)
     helper.machine(kit, key, x, 0.0, z)
     turned(kit, "copper", [(0.13, 0), (0.13, 0.012), (0.012, 0.016), (0.012, 0.9)], side, front, sides=32)
@@ -982,7 +999,10 @@ def niche(kit, helper, stops, shell, k, key, bay):
             side, start = bay.half + 0.5, bay.half**2 / 9 - 0.6
             kit.strip("ground", [(-side, 0.003, start), (side, 0.003, start)],
                       [(-side, 0.003, -bay.deep - 0.02), (side, 0.003, -bay.deep - 0.02)], "up")
-            standing(kit, helper, stops, bay, key)
+            if bay.row:
+                standing_row(kit, helper, stops, bay, key)
+            else:
+                standing(kit, helper, stops, bay, key)
             # Under the flat part of the arch, which comes down towards its sides.
             across = [0.0] if bay.half < 1 else np.linspace(-0.55, 0.55, 2 if bay.half < 2 else 4) * bay.half
             for x, z in [(x, z) for x in across for z in ((-0.24, -0.95) if bay.deep > 2 else (-0.24,))]:
@@ -1201,6 +1221,12 @@ GIANTS_LOBBY = 4.7
 GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.1, -6.8, -0.12), (-1.75, -6.8, 0.12)]
 
 
+# What belongs to one that is walked round but stands by the wall next to it, in one wide
+# hollow: the operators of a CRAY sat at terminals of their own. Each is a machine of its own.
+BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000")}
+BESIDE_AT = 3  # the hollow, counted from the way in, that the one before the door has at its side
+
+
 def room(kit, helper, era=2):
     materials(kit)
     kit.material("era", ERA_COLORS[era])
@@ -1208,15 +1234,18 @@ def room(kit, helper, era=2):
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
     free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
-    keys = [key for key in keys if key not in free]
+    rows = [row for key in free if (row := tuple(k for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in keys))]
+    keys = [key for key in keys if key not in free and not any(key in row for row in rows)]
     around, middle = share_out(keys, {key for key in keys if helper.by_key[key]["id"] in {*helper.towers, *helper.floor}})
     giants = len(free) > 1
     if giants:  # more wall than its machines need: a bench between each two
         if len(free) > len(GIANTS_AT):
             raise ValueError(f"no place for {free[len(GIANTS_AT):]}")
         around = [one for key in around for one in (key, None)][:-1]
+    around[BESIDE_AT:BESIDE_AT] = rows
     niches, lobby = len(around), GIANTS_LOBBY if giants else LOBBY
-    bays = [Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0))
+    bays = [Bay(row=[helper.floor[helper.by_key[one]["id"]] for one in key]) if isinstance(key, tuple)
+            else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0))
             if key else Bay(bench=True) for key in around]
     plan = Plan(bays, GIANTS if giants else None)
     shell = room_shell(plan, bays)
