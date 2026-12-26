@@ -10,7 +10,7 @@ from machines import apple2_monitor2, apple2e_mouse, disk2
 from machines import apple2e_marks as mk
 
 SWATCH = {"black": "#1f2022", "dark": "#2a2a29", "void": "#060606", "rubber": "#18181a", "red": "#a5161c", "pink": "#c1766c",
-          "seam": "#3a342a", "lamp": "#5d6b45", "window": "#8ba679", "socket": "#26282c", "matt": "#131314", "groove": "#6e6149", "neck": "#8f8468", "step": "#a79b78", "brass": "#b3904c", "zinc": "#c4c4c0"}  # fmt: skip
+          "seam": "#3a342a", "lamp": "#5d6b45", "window": "#acc09e", "socket": "#26282c", "matt": "#131314", "groove": "#6e6149", "neck": "#8f8468", "step": "#a79b78", "brass": "#b3904c", "zinc": "#c4c4c0"}  # fmt: skip
 SIGN = (150, 151, 146)
 TOP = (6.0, 4.6)  # how much smaller a key top is than the pitch
 INK = (46, 41, 36)
@@ -184,7 +184,7 @@ def lamp(k=24):
     d.line([(0, 0), (im.width, 0)], fill=(128, 120, 98), width=round(0.5 * q))
     d.line([(0, 0), (0, im.height)], fill=(150, 142, 118), width=round(0.4 * q))
     mk.txt(d, 0.9 * q, 4.4 * q, "Enhanced", 2.7 * q, (42, 38, 33), "Arial Narrow:bold", fit=11.2 * q)
-    d.rounded_rectangle((2.5 * q, 6.7 * q, 10.5 * q, 10.6 * q), 0.4 * q, fill=(172, 192, 158), outline=(140, 142, 120), width=round(0.25 * q))
+    d.rounded_rectangle((2.5 * q, 6.7 * q, 10.5 * q, 10.6 * q), 0.4 * q, fill=(150, 146, 124), outline=(140, 142, 120), width=round(0.25 * q))
     return im.resize((im.width // 2, im.height // 2), art.Image.LANCZOS).convert("RGBA")
 
 

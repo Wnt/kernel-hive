@@ -415,7 +415,8 @@ def core(m):
     """Stand-ins that keep the slots black until the insides are made."""
     prof = [(34, 106.4), (34, 114), (50, 114), (64, 333), (338, 319), (366, 294), (366, 12), (180, 12), (174, 70), (166, 78), (150, 85)]
     a = geo.prism("fill_core", prof, "x", -231, 231, m["void"])
-    b = geo.box("fill_drive", (108, 26, 34), (166, 25, FZ + FV(552)), m["void"], 0)
+    b = geo.box("fill_drive", (108, 40, 34), (166, 32, FZ + FV(552)), m["void"], 0)
+    geo.cut(b, [geo.box("s", (104, 60, 30), (166, 20, FZ + FV(552) + 2), None, 0)], m["void"])  # the slot is simply open, 50 mm deep
     # behind the louvres: the photo shows only darkness there
     v = geo.box("fill_louvre", (FX(1440) - FX(940), 1.5, FV(70) - FV(410)), ((FX(1440) + FX(940)) / 2, 21, FV(410)), m["void"], 0)
     ends = [geo.box("fill_vent", (3, 30, 62), (x, 52, 270), m["void"], 0) for x in (-230, 230)]

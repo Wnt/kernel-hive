@@ -22,8 +22,8 @@
  "presario5000": {"wave": 2, "lamps": ["power", "hd", "cd", "fd0", "monitor", "caps", "num", "scroll", "mail", "standby"], "opens": ["tray_cd", "flap_fd0"], "ask": ""},
  "ps2m77": {"wave": 2, "lamps": ["power", "hd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0"], "ask": ""},
  "valuepoint": {"wave": 2, "lamps": ["power", "hd", "fd0", "fd1", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0", "lever_fd1"], "ask": ""},
- "quadra800": {"wave": 2, "lamps": ["power", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["door_cd"], "ask": "a caddy drive: the dust door swings inwards, there is no tray"},
- "g4": {"wave": 2, "lamps": ["power", "monitor", "caps", "num", "scroll"], "opens": ["door_cd", "tray_cd"], "ask": "tray_cd behind door_cd"},
+ "quadra800": {"wave": 2, "lamps": ["power", "monitor", "caps", "num", "scroll"], "opens": ["door_cd"], "ask": ""},
+ "g4": {"wave": 2, "lamps": ["power", "monitor", "caps", "num"], "opens": ["door_cd", "tray_cd"], "ask": ""},
  "bebox": {"wave": 2, "lamps": ["load0_0..15", "load1_0..16", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": "two columns, load0_0 to load0_15 on the left and load1_0 to load1_16 on the right, from the bottom; they show the load of the two processors"},
  "rs6000": {"wave": 2, "lamps": ["power", "hd", "cd", "fd0", "caps", "num", "scroll"], "opens": ["door_front", "tray_cd", "flap_fd0"], "ask": "tray and flap behind door_front"},
  "ultra20": {"wave": 2, "lamps": ["power", "hd", "cd", "monitor", "caps", "num", "scroll", "compose", "mouse"], "opens": ["tray_cd"], "ask": ""},
@@ -46,9 +46,9 @@
  "armeval": {"wave": 3, "lamps": ["caps", "shift", "tape", "monitor"], "opens": [], "ask": "the BBC's three lamps"},
  "bbc": {"wave": 3, "lamps": ["caps", "shift", "tape", "monitor"], "opens": [], "ask": ""},
  "apple2e": {"wave": 3, "lamps": ["power", "fd0", "fd1", "monitor"], "opens": ["door_fd0", "door_fd1"], "ask": ""},
- "iigs": {"wave": 3, "lamps": ["power", "monitor"], "opens": ["flap_fd0"], "ask": "colour of the power lamp when lit"},
+ "iigs": {"wave": 3, "lamps": ["power", "monitor"], "opens": [], "ask": ""},
  "mac128k": {"wave": 3, "lamps": [], "opens": [], "ask": "nothing to light; the machine ejects the diskette by itself"},
- "lisa": {"wave": 3, "lamps": ["power"], "opens": [], "ask": ""},
+ "lisa": {"wave": 3, "lamps": ["power", "switch"], "opens": [], "ask": ""},
  "cpc": {"wave": 3, "lamps": ["power", "fd0"], "opens": ["flap_fd0"], "ask": ""},
  "kaypro": {"wave": 3, "lamps": ["power", "fd0", "fd1", "caps"], "opens": ["door_fd0", "door_fd1"], "ask": "the doors stand open in the closed model today: shut them"},
  "kc85": {"wave": 3, "lamps": ["power", "system", "monitor"], "opens": [], "ask": ""},
@@ -101,5 +101,7 @@
  "pdp7": {"wave": 5, "lamps": [], "opens": [], "ask": "lamps of the console, by register and bit"},
  "cdc6600": {"wave": 5, "lamps": [], "opens": ["door_wide", "door_narrow"], "ask": ""},
  "besm6": {"wave": 5, "lamps": [], "opens": [], "ask": "lamps of the desks, by field"},
- "elea9003": {"wave": 5, "lamps": [], "opens": ["door_tape"], "ask": "lamps of the desk, by field"}
+ "elea9003": {"wave": 5, "lamps": [], "opens": ["door_tape"], "ask": "lamps of the desk, by field"},
+ "imagewriter": {"wave": 3, "lamps": ["power", "paper", "select"], "opens": ["lid_carrier", "lever_release"], "ask": ""},
+ "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""}
 }

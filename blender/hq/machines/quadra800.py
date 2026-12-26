@@ -17,8 +17,10 @@ import pipeline as pl
 import ports
 from apple import coil
 from commodore import swatch
+from commodore_live import named
 from machines import apple_16_display as dis
 from machines import apple_ext2_input as inp
+from machines.apple_live import lamp
 from machines.apple_rgb_a2m6014 import nema
 from machines import paint, place, quadra800_art, quadra800_case, quadra800_rear
 from machines.quadra800_marks import patches
@@ -179,7 +181,10 @@ def build(a, arts):
         return [*place(far_box(m), AT_BOX), *place(dis.far(m), AT_MON), *place(inp.far_keyboard(m), AT_KBD), *place(inp.far_mouse(m), AT_MOUSE, MOUSE_RZ)]
 
     x, y, _ = AT_BOX
+    controls = {**quadra800_case.controls(cover, AT_BOX), "lamp_monitor": lamp("monitor", named(mon, "lamp"), "#5fe02c")}
+    controls |= {f"lamp_{w}": lamp("keys", named(keys, "lamp" + w), "#7be33c") for w in ("num", "caps", "scroll")}
     return {
+        "controls": controls,
         "groups": {"system": system, "keys": keys, "monitor": mon, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

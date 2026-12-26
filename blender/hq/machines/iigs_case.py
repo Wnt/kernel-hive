@@ -144,7 +144,7 @@ def lamp(m):
         return 28.3 + 5.5 * min(y / LY, 1) + 0.12
 
     ring = [[(sx * (1.15 + d) + x, y0 - d if e else y1 + d, top(y0 if e else y1) + z) for sx, e in ((-1, 1), (1, 1), (1, 0), (-1, 0))] for d, z in ((0.0, 0.0),)]
-    return [geo.face("lamp", ring[0], (0, 0, 1), m["lampon"])]
+    return [geo.face("lamp", ring[0], (0, 0, 1), m["lampoff"])]
 
 
 def insides(m):
