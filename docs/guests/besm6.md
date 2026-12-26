@@ -28,6 +28,17 @@ without starting this station afterwards.**
 glass starts the emulator again if DISPAK does not come up in 25 s, so the emulator's pid can change. The daemon therefore
 stops glass, and a loop in `nspawn-inner.sh` stops and continues the emulator with it, within a second.
 
+## What it prints
+
+Both papers lie in the 3D hall ([`MACHINE-PRINTERS.md`](../lab/MACHINE-PRINTERS.md)):
+
+- `work/output.txt`, SIMH's `prn0`: the listings, UTF-8, 128 columns, blank lines instead of form feeds. Every one ends
+  with a line that has `*АЦПУ-0`. The source `besm6` lays it on the model `acpu128`.
+- `work/consul.txt`, written by glass: what DISPAK types at the operator's typewriter, from the moment it is up. The
+  source `besm6.consul` lays it on the model `consul254`.
+
+glass deletes both when it starts the emulator again.
+
 ## Load
 
 Measured on labhost. The emulator never idles: SIMH's `idle` garbles what is typed at the terminals, so the throttle in

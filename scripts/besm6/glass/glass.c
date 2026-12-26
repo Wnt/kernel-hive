@@ -463,8 +463,23 @@ static void oper_feed (void)
     ox = 0;
 }
 
+/* What it types, from the start of DISPAK on: the typewriter in the 3D hall shows it. */
+static FILE *oper_paper;
+
+static void oper_type (int c)
+{
+    if (! oper_paper || (c < ' ' && c != '\n' && c != '\r'))
+        return;
+    if (c < 0x80) fputc (c, oper_paper);
+    else if (c < 0x800) fprintf (oper_paper, "%c%c", 0xC0 | c >> 6, 0x80 | (c & 63));
+    else fprintf (oper_paper, "%c%c%c", 0xE0 | c >> 12, 0x80 | (c >> 6 & 63), 0x80 | (c & 63));
+    if (c == '\n')
+        fflush (oper_paper);
+}
+
 static void oper_put (int c)
 {
+    oper_type (c);
     if (c == '\r') { ox = 0; return; }
     if (c == '\n') {
         memcpy (ow, ol, sizeof ow);
@@ -873,6 +888,10 @@ static void step (double t)
         term_clear ();
         memset (op, 0, sizeof op);
         on = ox = 0;
+        if (oper_paper)
+            fclose (oper_paper);
+        oper_paper = NULL;
+        unlink ("consul.txt");
         state = DOWN;
         user_ready = game_on = leaving = 0;
         halted = 0;
@@ -912,6 +931,7 @@ static void step (double t)
     if (state == BOOT && op_quiet && t - op_t > 0.15 && line_open (&sim) && line_open (&user)) {
         state = READY;
         memset (op, 0, sizeof op);              /* noise from before the clock settled */
+        oper_paper = fopen ("consul.txt", "w");
         type_text (&oper, "ДАЙ А0\r");         /* give the machine printer 0 */
         user_t = t;
         fprintf (stderr, "glass: DISPAK is up %.1f s after the start\n", t - started);
