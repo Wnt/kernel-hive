@@ -5,6 +5,7 @@ Sizes and their sources: nms8250.sources.md."""
 import math
 
 import geo
+from machines import nms8250_live as live
 from machines import philips_cm8833 as cm
 
 try:
@@ -67,11 +68,11 @@ def strip(m, p):
     y, cz = 2.5, (z0 + z1) / 2
     ob = geo.prism("strip", geo.rrect(x1 - x0 - 0.1, z1 - z0 - 0.1, (z1 - z0) / 2 - 0.1, 6, (x0 + x1) / 2, cz), "y", y, y + 3, m["stripblack"])
     out = [ob]
-    for x, w, h, lift in ((-161.6, 21.0, 7.6, 3.0), (162.3, 21.6, 6.6, 0.9)):
+    for n, x, w, h, lift in (("pushpower", -161.6, 21.0, 7.6, 3.0), ("push", 162.3, 21.6, 6.6, 0.9)):
         tool = geo.prism("t", geo.rrect(w + 1.4, h + 1.6, (h + 1.6) / 2 - 0.05, 6, x, cz), "y", y - 3, y + 1.6, None)
         geo.cut(ob, [tool], m["void"])
-        out.append(pill("push", x, cz, w, h, [(0, y + 2), (0, y - lift + 1.0), (0.5, y - lift + 0.3), (1.5, y - lift), (2.6, y - lift + 0.1)], m["button"]))
-    out.append(pill("lamp", -145.6, cz, 3.8, 1.5, [(0, y + 1), (0, y - 0.15), (0.2, y - 0.25)], m["lampoff"], 4))
+        out.append(pill(n, x, cz, w, h, [(0, y + 2), (0, y - lift + 1.0), (0.5, y - lift + 0.3), (1.5, y - lift), (2.6, y - lift + 0.1)], m["button"]))
+    out.append(pill("lamppower", -145.6, cz, 3.8, 1.5, [(0, y + 1), (0, y - 0.15), (0.2, y - 0.25)], m["lampoff"], 4))
     f = y - 0.1
     for n, x, z in (("power", -134.0, cz), ("reset", 144.4, cz), ("tri_up", 162.3, cz + 5.5), ("tri_dn", 162.3, cz - 5.5)):
         out.append(put(m, p, n, (x, f, z), scale=1 if n[0] != "t" else 0.75))
@@ -97,7 +98,7 @@ def drive(m, at=(84.8, 3.6, 29.8)):
         geo.cut(f, [geo.prism("t", [(-1, 18.6), (0, 18.6), (3.9, 24.4), (3.9, 25.4), (-1, 25.4)], "x", *sorted((s * 26, s * 48)), None)], m["ledge"])
     p.append(geo.box("shutter", (95, 0.8, 5.0), (0, 4.4, 24.6), m["plate"], 0))
     p.append(geo.box("eject", (39.6, 4.4, 4.6), (0.3, 1.4, 10.5), m["drivelip"], 0.6, 2))
-    p.append(geo.box("lamp", (4.8, 1.2, 2.3), (41.4, 0.5, 11.8), m["amber"], 0.3, 1))
+    p.append(geo.box("lampdrive", (4.8, 1.2, 2.3), (41.4, 0.5, 11.8), m["amber"], 0.3, 1))
     p.append(geo.box("fill_drive", (101, 120, 33), (0, 65, 1.2), m["plate"], 0))
     for o in p:
         geo.move(o, at)
@@ -183,16 +184,16 @@ def slots(m, p):
     """Black guides behind the frames with their sprung dust flaps; they stay on the chassis."""
     x = W / 2
     out = []
-    for z0, name in ((3.6, "slot1"), (31.8, "slot2")):
+    for n, z0 in live.SLOTS.items():
         fr = geo.box("slotbox", (8.6, 118, 28.0), (x - 6.2, 154, z0), m["deckblack"], 0)
         geo.cut(fr, [geo.box("t", (30, 113.6, 20.4), (x, 155.0, z0 + 3.6), None, 0)], m["deckblack"])
         out.append(fr)
         # upper and lower guide slope in to the opening
         out.append(geo.prism("guide", [(x - 1.9, z0 + 3.4), (x - 1.9, z0 + 4.5), (x - 9.5, z0 + 7.8), (x - 9.5, z0 + 3.0)], "y", 98.2, 211.8, m["matt"]))
-        out.append(geo.box("flap", (1.6, 113.4, 17.4), (x - 9.4, 155.0, z0 + 6.8), m["plate"], 0))
+        out.append(geo.box(f"flap{n}", (1.6, 113.4, 17.4), (x - 9.4, 155.0, z0 + 6.8), m["plate"], 0))
         for y in (116.5, 194.5):
-            out.append(geo.box("line", (0.2, 0.5, 14.6), (x - 8.55, y, z0 + 8.6), m["void"], 0))
-        out.append(put(m, p, name, (x - 8.5, 155.4, z0 + 17.0), (0, 1, 0), UP))
+            out.append(geo.box(f"line{n}", (0.2, 0.5, 14.6), (x - 8.55, y, z0 + 8.6), m["void"], 0))
+        out.append(put(m, p, f"slot{n}", (x - 8.5, 155.4, z0 + 17.0), (0, 1, 0), UP))
     return out
 
 
@@ -241,8 +242,7 @@ def tray(m, p):
 
 def fills(m):
     """Dark stand-ins for what is inside; left out of the model that opens."""
-    return [geo.box("fill_core", (330, 262, 54), (0, 170, 6), m["void"], 0), geo.box("fill_front", (366, 6, 62), (0, 20, 6), m["void"], 0),
-            geo.box("fill_slots", (8, 116, 54), (W / 2 - 16, 154, 5), m["void"], 0)]  # fmt: skip
+    return [*live.fills(m), geo.box("fill_front", (366, 6, 62), (0, 20, 6), m["void"], 0)]
 
 
 def far(m):

@@ -22,6 +22,7 @@ from commodore import swatch
 from machines import nms8250_art as prints
 from machines import nms8250_case as case
 from machines import nms8250_keys as kb
+from machines import nms8250_live as live
 from machines import nms8250_rear as rear
 from machines import paint, place
 from machines import philips_cm8833 as cm
@@ -85,6 +86,7 @@ def unseen(parts, glass=None):
         ways.append(Vector((math.sqrt(1 - z * z) * math.cos(turn * i), math.sqrt(1 - z * z) * math.sin(turn * i), z)))
     co, tri, src = [], [], []
     own = len(parts)
+    kept = ("fill_well", "flap")  # seen when a flap is open
     parts = [*parts, *([glass] if glass else [])]
     for k, ob in enumerate(parts):
         ob.data.calc_loop_triangles()
@@ -101,7 +103,7 @@ def unseen(parts, glass=None):
             continue
         a, b, c = (co[i] for i in t)
         nrm = (b - a).cross(c - a)
-        if nrm.length < 1e-9 or parts[key[0]].name.startswith("d_"):
+        if nrm.length < 1e-9 or parts[key[0]].name.startswith(("d_", *kept)):
             open_.add(key)
             continue
         nrm.normalize()
@@ -166,6 +168,7 @@ def build(a, arts):
         "ao_size": {"keyboard": (2048, 1024), "computer": (2048, 2048), "monitor": (2048, 2048), "mouse": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {"panel_cover": {"of": "computer", "parts": top, "pivot": (x, y + case.D, z + 60), "move": (0, 350, 0), "order": 1}},
+        "controls": live.controls(rest, keys, mon, AT_PC),
         "bays": {"computer": ((x - 180, y + 36, z + 6), (x + 172, y + 316, z + 67))},
     }  # fmt: skip
 

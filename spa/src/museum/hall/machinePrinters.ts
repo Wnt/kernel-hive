@@ -17,7 +17,11 @@ interface Common {
 /** Its mesh `paper` shows the end of a web that runs out of a slot, `out` long, so many inches a second. */
 export interface RollPrinter extends Common { kind: 'roll'; out: number; speed: number }
 /** Its mesh `paper` is the last sheet in a tray. */
-interface TrayPrinter extends Common { kind: 'tray' }
+interface TrayPrinter extends Common {
+  kind: 'tray';
+  /** The top of a page comes out first and lies nearest to who stands in front. */
+  turned?: true;
+}
 /** A printing terminal: the machine's console, line by line. The paper is a part of the model's own
  *  picture: `area` of it from the top left, as shares, `high` long, with the last line `under` above its foot. */
 export interface ConsolePrinter extends Common { kind: 'console'; joined: string; area: [number, number, number, number]; high: number; under: number }
@@ -63,9 +67,11 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
   {
     kind: 'tray',
     station: 'perq',
-    machine: 'canonlbpcx',
+    machine: 'perq',
+    joined: 'lbpcx',
     users: ['perq'],
     form: LETTER,
+    turned: true,
     notes: ['Your page is in the tray of the laser printer beside you', 'The PERQ has printed a page'],
   },
 ];

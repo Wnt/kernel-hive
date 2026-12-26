@@ -14,7 +14,7 @@ LIGHT, DARK = (158, 155, 143), (60, 61, 67)  # keycaps
 # plain small parts share one atlas material and sample a flat patch each: fewer draws
 SWATCH = {"black": "#1c1c1e", "void": "#060607", "rubber": "#141415", "plate": "#232329", "deckblack": "#1f1f23", "blue": "#2a72a6", "blueslot": "#0b1a2b",
           "yellow": "#d5a522", "white": "#d8d5cc", "gold": "#b4934f", "bone": "#dcdbd3", "olive": "#8f8a63", "oliveg": "#a19c84",
-          "knob": "#85878a", "amber": "#5e4322", "ledge": "#484950", "contact": "#77736a", "lampgreen": "#5fd06a", "lampoff": "#6d7f74", "cord": "#1a1a1b", "greyjack": "#b9b6ab",
+          "knob": "#85878a", "amber": "#5e4322", "ledge": "#484950", "contact": "#77736a", "lampgreen": "#1d2b1f", "capslens": "#3d2422", "lampoff": "#6d7f74", "cord": "#1a1a1b", "greyjack": "#b9b6ab",
           "drive": "#2b2c31", "drivelip": "#3a3b41", "ears": "#8a6a3e"}  # fmt: skip
 GLOSS = {"stripblack": "#0b0b0d", "button": "#121215"}
 

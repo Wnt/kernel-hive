@@ -19,6 +19,7 @@ from commodore import swatch
 from machines import paint, place
 from machines import svi728_art as prints
 from machines import svi728_case as case
+from machines import svi728_live as live
 from machines import svi728_ports as ports
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
@@ -105,6 +106,7 @@ def build(a, arts):
 
     x, y, z = AT_PC
     return {
+        "controls": live.controls(top, keys, AT_PC, case.PANE[3]) | tv.programme_lamp(screen, AT_TV),
         "groups": {"system": base, "keys": [], "monitor": screen, "psu": psu, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),
