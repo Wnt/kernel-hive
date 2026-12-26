@@ -12,6 +12,7 @@ from parts import mark
 
 from machines import perq_art as print_art
 from machines import perq_case as case
+from machines import perq_live as live
 
 D, H, W = case.D, case.H, case.W
 RIGHT, UP = (-1, 0, 0), (0, 0, 1)
@@ -205,7 +206,8 @@ def mains_plate(m, arts):
     bx = x + w / 2 - 17
     out += [geo.cylinder("breakernut", 7.6, y, y + 3.4, "y", m["gold"], (bx - 1, z + 13), 6, 0.4), geo.cylinder("breakerneck", 5.4, y + 3, y + 8, "y", m["steel"], (bx - 1, z + 13), 16),
             geo.cylinder("breaker", 4.2, y + 7, y + 16, "y", m["black"], (bx - 1, z + 13), 16, 0.8)]  # fmt: skip
-    out += [geo.cylinder("lampring", 8.4, y, y + 3.6, "y", m["steel"], (bx + 1, z - 7), 40, 0.8), geo.cylinder("lamp", 5.6, y + 3, y + 5.4, "y", m["orange"], (bx + 1, z - 7), 32, 1.4)]
+    out += [geo.cylinder("lampring", 8.4, y, y + 3.6, "y", m["steel"], (bx + 1, z - 7), 40, 0.8)]
+    out += live.tag("lamp_mains", geo.cylinder("lamp", 5.6, y + 3, y + 5.4, "y", m["orange"], (bx + 1, z - 7), 20, 1.4))
     return out
 
 

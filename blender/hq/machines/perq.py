@@ -23,6 +23,7 @@ from machines import perq_case as case
 from machines import perq_desk as desk
 from machines import perq_inside as inside
 from machines import perq_inside_art as inside_art
+from machines import perq_live as live
 from machines import perq_monitor as mon
 from machines import perq_open as opened
 from machines import perq_rear as rear
@@ -196,11 +197,13 @@ def build(a, arts):
         place(group, UNIT)
     place([*display, glass], MON)
 
+    groups = {"system": body, "monitor": display, "desk": table, "cables": cords}
+
     def door(name, pivot, move, order):
         return {"of": "system", "parts": panels[name], "pivot": at(UNIT, pivot), "move": move, "order": order}
 
     return {
-        "groups": {"system": body, "monitor": display, "desk": table, "cables": cords},
+        "groups": groups, "controls": live.controls(groups, at(UNIT, case.SEAT)),
         "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m, glass), "noao": (), "far_size": 2048,
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "desk": (2048, 2048), "cables": (512, 512)},
         "planar": {"desk": ("key",)},

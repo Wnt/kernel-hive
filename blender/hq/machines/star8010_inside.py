@@ -515,7 +515,11 @@ def open_kit(a, arts):
     for x in (-112, 112):  # studs of the top cover's six nuts, through the deck
         for y in (80, 310, 540):
             covers["top"].append(geo.cylinder("stud", 2.5, 592, 633, "z", m["steel"], (x, y), 8))
-    drive = [*(geo.move(o, (0, unit.IN + 1, 492)) for o in unit.floppy(m)), *bezel]
+    slot = unit.floppy(m)
+    for o in [o for o in slot if o.name.startswith("fill_")]:  # the real drive stands there
+        slot.remove(o)
+        bpy.data.objects.remove(o)
+    drive = [*(geo.move(o, (0, unit.IN + 1, 492)) for o in slot), *bezel]
     panel = [geo.move(o, (0, unit.PANEL_IN, unit.HINGE)) for o in unit.maintenance(m, arts)]
 
     away = (0.25, 1)

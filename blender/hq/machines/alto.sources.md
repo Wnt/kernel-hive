@@ -72,10 +72,31 @@ MEASURED = figure in a document. SCALED = from a photo or an undimensioned drawi
 | Window, bars, lip | smoked window behind the bars: from the rear bar it slopes down and forward at about 45 degrees to a bend 27 mm above the lowest bar, then runs upright; three aluminium bars, the lowest 4.5 mm in front of the black panel; lip with the words on its sloping top face | VF-R `drives/levyasema-etupaneeli-lahelta` and `drives/levyasema-ulkona-kansi-auki` (the side plate shows the outline), G02 (bend and side plates), DB `muu-diablo-levyasema.jpg`, bitsavers `diablo/photos/Diablo_31` | SCALED by eye |
 | End castings | grey metal, the outer side a darker painted field inside a narrow edge | VF-R `drives/levyasema-ulkona-kansi-auki`, `case/viistosti-ylhaalta-oikea` | SCALED by eye |
 | LOAD / RUN rocker | white, 29 x 10 mm | G02, DB `muu-diablo-levyasema.jpg` | SCALED |
-| Four lamps | white, lemon yellow (unlit; VF-R `drives/levyasema-etupaneeli-lahelta`, DB `kotelo-edesta-2`), orange, red; 12.6 x 14 mm, 10 mm proud, pitch 22.2 mm | G02; DB `kotelo-edesta-1-sisar-alto1` (same drive) shows them no taller than wide | SCALED, about 1.5 mm |
+| Four lamps | white, lemon yellow, orange, red (unlit; VF-R `drives/levyasema-etupaneeli-lahelta`, DB `kotelo-edesta-2`); 12.6 x 14 mm, 10 mm proud, pitch 22.2 mm | G02; DB `kotelo-edesta-1-sisar-alto1` (same drive) shows them no taller than wide | SCALED, about 1.5 mm |
 | Words | LOAD, READY, CHECK, POWER | G02 for the first three, all four in the Diablo 31 photo | SCALED |
 | Name plate | 54 x 14.4 mm, grey, orange arrow head over a disc, "Diablo" only slightly lighter than the plate | G02; typeface matched by eye | SCALED, letter shapes ESTIMATE |
 | Drive body behind the front | plain box | not visible when closed | ESTIMATE |
+
+## Lamps and parts that open
+
+DM = Diablo Series 30 maintenance manual 81503-02 (November 1975), bitsavers: section 2.3, table 2-3, figure 2-10 (page 2-6) and figure 5-6 (page 5-7).
+
+| Item | What it is | Source | Status |
+|---|---|---|---|
+| `lamp_load` | first from the left, white: the spindle stands still and the cartridge may be changed; out as soon as the switch is set to RUN | DM table 2-3 | from document |
+| `lamp_ready` | second, yellow: the disk has come up to speed; stays lit through seeks, reads and writes. It is no activity lamp | DM table 2-3 | from document |
+| `lamp_check` | third, orange: the drive may be unable to write, or a voltage is low | DM table 2-3 | from document |
+| `lamp_power` | fourth, red: operating power is present | DM table 2-3 | from document |
+| Colours, dark | the caps of a drive without power | VF-R `drives/levyasema-etupaneeli-lahelta` | SEEN |
+| Colours, lit | #fff0c8, #ffe02e, #ff7a1e, #ff2c1c | no photo of lit ones | hue from document, shade ESTIMATE |
+| `door_disk` | the whole window with its three bars and side plates; falls forward and lies in front of the drive, while the black panel with the switch and the lamps stays | DM figure 2-10, open and closed | SEEN |
+| Its hinge | a screw at the lower front corner of each side plate, 98.5 degrees | DM figure 5-6, view C, part F | SCALED. The drawing has the screw 9 mm below the end casting; here it is at its lower edge, since nothing shows below it in the photos |
+| Side plates below the window | thin plates beside the ends of the panel, their lower edge cut away in an arc | DM figure 5-6, view C | SCALED; thickness 0.5 mm set by the gap |
+| Time to open | 0.7 s | - | ESTIMATE |
+| Slot behind the door | dark mouth 384 x 50 mm, 90 mm deep, without cartridge; DM figure 2-10 shows the receiver and a lock flag there | DM | place SCALED; the receiver's edges and the flag are left out |
+| Display, keyboard, keyset, mouse | no lamps | G02, VF-R | SEEN |
+
+The door is locked unless `lamp_load` is lit (DM 2.3.2): a visitor opens it on a running machine all the same.
 
 ## Cabinet rear
 

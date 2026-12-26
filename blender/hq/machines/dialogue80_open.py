@@ -40,7 +40,7 @@ def kit(a, arts, closed, keys_at):
     top, ring = take(term, "housing_top"), take(term, "ring", "front", "d_cray")
     edge, low = take(term, "tube_edge"), take(term, "housing_low", "housing_lip", "knob")
     plate, upper = take(keys, "kplate", "kwall", "d_label"), take(keys, "kupper")
-    caps, frame = take(keys, "caps"), take(keys, "kframe")
+    caps, frame = take(keys, "caps", "caplamp"), take(keys, "kframe")
     lead = [o for o in cables if min(v.co.y for v in o.data.vertices) < -200]
     rear = [o for o in cables if o not in lead]
     cup, cup_at = di.anode(m, arts)

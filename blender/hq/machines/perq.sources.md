@@ -29,7 +29,7 @@ hood. Used: 330 x 478 mm, housing 462 deep, 507 with the hood: the published dep
 | Cabinet, outside | 362 x 670 x 670 mm, front 630 mm high, plinth 20 mm, feet 20 mm | ICL6, CHM, V-front | MEASURED + SCALED |
 | Front panel, one moulding | upper part 138 mm, black strip in a 22 mm recess, lower part; 19 mm thick, edges 8 mm round | V-front, V-off, V-all (it stands apart from the machine there); depth from the 1979 brochure's side drawing | SCALED |
 | Drive opening | 221 x 119 mm, middle 2 mm right of centre | V-front | SCALED |
-| 8-inch floppy drive | black front: ribbed door whose ledge stands 15 mm proud and laps over the edge of the opening, open slot, dull grey latch, lower plate with a plain bar proud of it | V-front (tones: plate 41,50,57, latch 60,67,73), V-off, V-disk, CCH3 | SCALED; depths of ledge and bar from CCH3, ±4 mm |
+| 8-inch floppy drive | black front, door shut: grooved handle whose ledge stands 15 mm proud and laps over the edge of the opening, fixed plate with two notches above it, dull grey latch in the slot behind it, lower plate with the push bar | V-front (tones: plate 41,50,57, latch 60,67,73), V-off, V-disk, CCH3 for the open door; AD, HW, B79 for the shut one | SCALED; depths of ledge and bar from CCH3, ±4 mm; see "Lamps and parts that open" |
 | Black strip, front | OFF, toggle, ON in a light Clarendon, Three Rivers mark, two screws | V-front, V-badge | SCALED; typeface Superclarendon is a stand-in |
 | PERQ word and stripes, front | word 91 mm, stripes 276 mm, 3.0 / 3.8 / 5.0 / 8.7 mm high | V-front; outlines traced from B80 | SCALED |
 | Three Rivers mark, front | 63 x 22 mm | V-front; traced from B80 | SCALED |
@@ -48,7 +48,7 @@ hood. Used: 330 x 478 mm, housing 462 deep, 507 with the hood: the published dep
 | J2, J3, J4 | 9-, 15- and 25-pin D, female, upright | V-back: flanges 31, 40, 55 mm to scale | SCALED + MEASURED |
 | J6 | BNC | V-back | SCALED |
 | GPIB | 24-way ribbon type of IEEE 488, lying, dark shell | V-back | SCALED + MEASURED; its contacts ESTIMATE |
-| Mains plate | light plate, "made in usa", breaker button, orange lamp, IEC inlet between two screws | V-back | SCALED; the row at its foot is half hidden and soft: only "120 VAC" is drawn. The serial number is left out |
+| Mains plate | light plate, "made in usa", breaker button, orange neon lamp, IEC inlet between two screws | V-back | SCALED; the row at its foot is half hidden and soft: only "120 VAC" is drawn. The serial number is left out |
 | Monitor, outside | 330 x 478 mm, housing 462 deep, front edge leaning 15 degrees, step at the rear | camera fits to V-front and AD at once with the outline left free: every corner within 6 mm of the model; B79 | SCALED + MEASURED |
 | Monitor sides | raised band over the front and the top, lower field 5 mm deeper | V-front, SW, B79 | SCALED; the 5 mm ESTIMATE |
 | Seams of the monitor | side mouldings stand about 3 mm proud of the middle | V-mon, V-front, V-fans | SCALED |
@@ -81,6 +81,27 @@ hood. Used: 330 x 478 mm, housing 462 deep, 507 with the hood: the published dep
 | Curve | sphere, radius 580 mm, that of a 15-inch tube of the time | lit edges in V-mon, SW and B80 bow as in the views `ref_naytto` and `ref_viisto` | SCALED by comparison |
 | Depth of the glass in the hood | middle 45 mm behind the hood's front | the same camera fits: 37 to 41, ±6 | SCALED, ±8 mm |
 | Tilt | leans back with the hood, 8 degrees | SW | SCALED |
+
+## Lamps and parts that open
+
+SAO = Shugart SA850/851 OEM manual 39017-0 (November 1980), SAS = service manual 39018-0 (December 1980), both on bitsavers; ACD = ICL drawing 5155220, mains distribution 110 V,
+`open-sources-2026-12-22/perq/piirros-virtalahde-ac-jakelu-110v.png`.
+
+| Item | What it is | Source | Status |
+|---|---|---|---|
+| `lamp_mains` | round orange lamp on the mains plate at the rear. A neon lamp between line and neutral ahead of the switch and the interlocks ("neon hot", "neon neutral"): it burns whenever the plug is in, machine on or off | place V-back; meaning ACD | SCALED; read from the drawing |
+| its colours | lit #ff6a26, dark #b4431b | V-back shows it bright orange; whether it burns there cannot be told | ESTIMATE |
+| `lamp_fd0` | In Use lamp of the diskette drive, a round window 4.8 mm in the middle of the push bar | "Activity LED mounted in the push bar on the front panel", SAO 7.6; V-front shows a reddish spot in the middle of the bar | place SEEN, size SCALED from a blurred spot, ±2 mm |
+| its colours | lit #ff2a18, dark #4a1719 | the spot in V-front is dark red; no photo of it lit | ESTIMATE |
+| `door_fd0`, shut | the handle stands 29 mm lower and covers the slot, its ledge just above the push bar; two dark notches show in the plate above it | AD, HW, B79: lower edge 53 to 58 % down the opening | SCALED, ±3 mm |
+| `door_fd0`, open | the position of V-front, V-off, V-disk and CCH3 | those | SCALED |
+| way of the door | the handle is screwed to the cartridge guide, which turns on an axle in the casting: 6.65 degrees about a point 250 mm behind the front | SAS 2.4.3, 2.4.13 and figure 48; the length of the arm is not given | kind from document, arm and 0.2 s ESTIMATE |
+| `button_fd0` | push bar: "open cartridge guide by pressing pushbar on front of drive"; one shuts the door by pressing its ledge down | SAS 2.4.3 | document; travel 2 mm ESTIMATE |
+| Slot behind the open door | 40 mm deep and dark, edges of the cartridge guide at both sides of the latch | V-off, V-disk | SCALED; depth ESTIMATE |
+| Front panel, monitor, keyboard | no lamps; ON/OFF is a plain toggle | V-front, V-badge, V-mon, AD, ICLD | SEEN |
+
+That the drive is a Shugart SA851 follows from R. D. Davis' PERQ notes (18.3); its front agrees with figures 48 and 50 of SAS.
+Until December 2026 the model stood with this door open; the far version was made anew with the door shut.
 
 ## Views that match photos
 

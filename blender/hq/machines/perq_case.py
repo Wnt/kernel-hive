@@ -9,6 +9,8 @@ import math
 import geo
 from parts import mark, wide
 
+from machines import perq_live as live
+
 W, D, H = 362.0, 670.0, 670.0
 FOOT, PLINTH = 40.0, 20.5  # lower edge of the front moulding; underside of the plinth
 T = 19.0  # depth of the front and rear mouldings
@@ -17,6 +19,7 @@ NECK = 163.0  # half width at the groove
 WALL = 2.5
 DRIVE = (2.0, 602.0)  # middle of the drive's opening
 HOLE = (221.0, 119.0)
+SEAT = (DRIVE[0], 2.0, DRIVE[1])  # where the drive's own frame stands
 
 
 def fz(v):
@@ -97,7 +100,7 @@ def front_panel(m, arts):
 
 
 def drive(m):
-    """8-inch floppy drive round its own origin: middle of the bezel at 0, 0, 0, front -y. Its door stands open."""
+    """8-inch floppy drive round its own origin: middle of the bezel at 0, 0, 0, front -y. Its door is shut."""
     k = m["drive"]
     w, h = 217.0, 117.0
     top = h / 2
@@ -111,23 +114,17 @@ def drive(m):
     geo.cut(skirt, [geo.box("s", (w + 1, 20, h + 1), (0, 12, -0.5 - top), None, 0)], k)
     out.append(skirt)
     for s in (-1, 1):  # cheeks
-        out.append(geo.box("dcheek", (6.6, 42, h), (s * (w / 2 - 3.3), 24, -top), k, 0.8, 1))
+        out.append(geo.box("dcheek", (6.6, 40.4, h), (s * (w / 2 - 3.3), 24.8, -top), k, 0.8, 1))
     out.append(geo.box("dhead", (w - 13, 41, 6.4), (0, 24.5, v(6.4)), k, 0.8, 1))
-    # door: grooved face, below it the ledge one pulls
-    out.append(geo.prism("ddoor", [(3.4, v(6.6)), (1.2, v(8.6)), (0.6, v(26.0)), (-1.0, v(27.4)), (-15.4, v(28.2)), (-16.6, v(29.4)), (-16.6, v(34.8)), (-15.4, v(36.0)), (12, v(33.6)), (16, v(6.6))], "x", -w / 2 + 3.0, w / 2 - 1.0, k, 0.6, 1))
-    out.append(geo.box("dgroove", (w - 14, 0.5, 1.0), (1.6, 0.8, v(17.2)), m["void"], 0))
-    for s in (-1, 1):
-        out.append(geo.box("dnotch", (4.6, 1.2, 7.0), (s * 97.0 + 1.6, 0.7, v(24.6)), m["void"], 0.2, 1))
+    out += live.face(m, w) + live.door(m, w)
     # slot, its floor and the latch
     out.append(geo.prism("dsill", [(2.0, v(66.0)), (0.6, v(68.0)), (0.6, v(74.0)), (44, v(74.0)), (44, v(58.0)), (8, v(58.0))], "x", -w / 2 + 6.6, w / 2 - 6.6, k, 0.5, 1))
-    out.append(geo.box("dlatch", (49, 5, 6.4), (0, 0.4, v(64.8)), m["latch"], 0.8, 1))
-    out.append(geo.box("dtab", (4.0, 4.0, 4.0), (-w / 2 + 11, 0.6, v(60.0)), m["latch"], 0.8, 1))
+    out.append(geo.box("dlatch", (49, 5, 6.4), (0, 5.3, v(64.8)), m["latch"], 0.8, 1))
+    out.append(geo.box("dtab", (4.0, 4.0, 4.0), (-w / 2 + 11, 4.8, v(60.0)), m["latch"], 0.8, 1))
     out.append(geo.box("dvoid", (w - 13, 1.0, 26), (0, 42.4, v(59.0)), m["void"], 0))
     # lower plate with a plain bar standing proud of it
     low = geo.box("dlower", (w - 1.0, 10, 42.6), (0, 5.2, v(117.0)), k, 0.8, 1)
-    out.append(low)
-    out.append(geo.box("dbutton", (50.0, 6.0, 12.4), (0, -0.6, v(87.8)), m["socket"], 0.9, 1))
-    return out
+    return [*out, *live.bar(m, low), low]
 
 
 def sheet_u(pts, t):
@@ -201,13 +198,12 @@ def frame(m):
             foot = [geo.xy([(x + r * math.cos(2 * math.pi * i / 24), y + r * math.sin(2 * math.pi * i / 24)) for i in range(24)], z) for r, z in ((9.4, 0.2), (10.6, 1.0), (10.6, 3.4), (9.0, 5.2), (5.2, 7.6), (4.2, 9.6), (4.2, PLINTH + 1))]
             out.append(geo.loft("foot", foot, m["steel"], True, False))
     for ob in drive(m):
-        out.append(geo.move(ob, (DRIVE[0], 2.0, DRIVE[1])))
+        out.append(geo.move(ob, SEAT))
     core = geo.box("fill_core", (284, 480, 590), (0, 325, 60), m["pit"], 0)
     low = geo.box("fill_low", (284, 2, 440), (0, 34, 50), m["pit"], 0)
-    # black right behind the slots and in the mouth of the drive: the far version looks no deeper than 26 mm
+    # black right behind the slots: the far version looks no deeper than 26 mm
     slots = geo.box("fill_slots", (256, 1, 100), (0, 4.4, 62), m["pit"], 0)
-    mouth = geo.box("fill_mouth", (201, 1, 20), (DRIVE[0], 24, DRIVE[1] - 4), m["pit"], 0)
-    return [*out, core, low, slots, mouth]
+    return [*out, core, low, slots]
 
 
 BAY = ((-138.0, 66.0, 48.0), (138.0, 570.0, 650.0))
@@ -226,6 +222,6 @@ def far(mat):
         for y in (45, D - 45):
             foot = [[(x + r * math.cos(math.pi * i / 4), y + r * math.sin(math.pi * i / 4)) for i in range(8)] for r in (10.6, 9, 4.6, 4.6)]
             out.append(geo.loft("f", [geo.xy(q, z) for q, z in zip(foot, (0.2, 5.2, 8, PLINTH), strict=True)], mat, False, False))
-    ledge = [(-14.6, 632.3), (-14.6, 624.5), (3, 624.5), (3, 632.3)]
+    ledge = [(-14.6, 603.3), (-14.6, 595.5), (3, 595.5), (3, 603.3)]
     out.append(geo.prism("f", ledge, "x", DRIVE[0] - 105, DRIVE[0] + 107, mat))
     return out

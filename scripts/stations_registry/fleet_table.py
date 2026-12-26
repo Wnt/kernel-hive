@@ -72,6 +72,8 @@ def _keyboard_path(row: dict[str, Any], tier: int, env: dict[str, str]) -> str |
     backend = env.get("SH_INPUT_BACKEND")
     if backend in ("mamesock", "vicesock"):
         return backend
+    if backend == "viceptr":
+        return "vicesock"
     if backend == "gallery-hid":
         return "gallery-hid"
     if env.get("SH_WARPD_ADDR"):
