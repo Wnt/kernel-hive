@@ -29,7 +29,7 @@
     "labctl": {
       "dir": "/data/vms/streamhost/stations/c64",
       "qmp": null,
-      "pointer_mode": "none",
+      "pointer_mode": "abs",
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
@@ -39,7 +39,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54114,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64/sta/golden.vsf. KEYBOARD-ONLY: the bridged station's COMM 1351 mouse is NOT wired on this path — vice_sock.rs and vicectl both lack a pointer verb — so drive GEOS with labctl type/key and read it with labctl shot."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64/sta/golden.vsf. The pointer is absolute (vicectl PTR into GEOS's own mouseXPos/mouseYPos, button = the emulated 1351's). A Commodore MPS-803 is device 4: its bytes go to emu/print.prn, kh-prints draws them."
     }
   },
   "render": {
@@ -60,17 +60,17 @@
     "audio": true,
     "touch": false,
     "pointer": {
-      "transport": "none",
-      "method": "none",
-      "absolute": false,
-      "present": false,
-      "device": "ioport-keyboard",
+      "transport": "abs",
+      "method": "vice-guestram-abswrite",
+      "absolute": true,
+      "present": true,
+      "device": "Commodore 1351 on control port 1",
       "scale": 1.0,
       "offset": [
         0,
         0
       ],
-      "backend": "vicesock"
+      "backend": "viceptr"
     },
     "slot": 114
   },
@@ -80,7 +80,7 @@
     "stationEnv": {
       "SH_STATION": "c64",
       "SH_STATION_RUNTIME": "x11",
-      "SH_INPUT_BACKEND": "vicesock",
+      "SH_INPUT_BACKEND": "viceptr",
       "SH_AUDIO": "on",
       "SH_CAPTURE": "shm",
       "SH_X11_DISPLAY": ":57",
@@ -114,9 +114,9 @@
         "--capture",
         "shm",
         "--pointer",
-        "none",
+        "abs",
         "--input-backend",
-        "vicesock",
+        "viceptr",
         "--audio",
         "on",
         "--fps",

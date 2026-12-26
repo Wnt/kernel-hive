@@ -306,7 +306,7 @@ author must satisfy, or `validate` fails:
 ### gallery-hid / unified input backend
 
 `stream.pointer.backend` (enum `disabled` / `dbus-abs` / `dbus-rel` / `warpd` /
-`gallery-hid` / `x11test` / `mamecmd` / `mamesock` / `vicesock` / `mgactl` /
+`gallery-hid` / `x11test` / `mamecmd` / `mamesock` / `vicesock` / `viceptr` / `mgactl` /
 `artistctl` / `ramabs`) is an OPTIONAL sibling of the legacy required
 `stream.pointer.transport` (enum `abs` / `rel` / `warpd`). This mirrors the Rust `config.rs` `InputBackend` +
 `parse_input_backend` (an explicit `backend` wins; an absent one derives from

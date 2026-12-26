@@ -150,9 +150,8 @@ pub(crate) fn edge_discharge(backend: &str, warpd_buttons_qemu: bool) -> Option<
         // (socket verb, XTEST pair, cmd-file line, HID record).
         // artistctl (hpuxvue) and ramabs (rhapsody) are socket sinks like the
         // rest: the edge is a verb on the same wire as the position.
-        "gallery-hid" | "x11test" | "mamecmd" | "mamesock" | "mgactl" | "artistctl" | "ramabs" => {
-            Some(EdgeDischarge::RoutesEdges)
-        }
+        "gallery-hid" | "x11test" | "mamecmd" | "mamesock" | "viceptr" | "mgactl" | "artistctl"
+        | "ramabs" => Some(EdgeDischarge::RoutesEdges),
         // Default agent-buttons warpd: edges ride the SAME agent channel as
         // motion, in order.
         "warpd" if !warpd_buttons_qemu => Some(EdgeDischarge::RoutesEdges),
@@ -190,9 +189,10 @@ impl InputRouter {
                 ptr_grid::PtrGrid::from_env(),
                 mame_input::KeyMap::from_env(),
             ),
-            InputBackend::ViceSock => vice_sock::ViceSockSink::new(
+            InputBackend::ViceSock | InputBackend::VicePtr => vice_sock::ViceSockSink::new(
                 cfg.vicectl_sock.clone(),
                 vice_keymap::ViceKeyMap::from_env(),
+                cfg.input_backend == InputBackend::VicePtr,
             ),
             InputBackend::MgaCtl => {
                 crate::mga_ctl::MgaCtlSink::new(crate::mga_ctl::socket_from_env(&cfg.tile))
@@ -262,7 +262,7 @@ impl InputRouter {
     /// classic QEMU/dbus keyboard path (see input.rs). The matrix sinks always
     /// do; x11test only when SH_X11TEST_KEYS armed its keyboard.
     pub fn routes_keys(&self, cfg: &Config) -> bool {
-        matches!(self.backend(), "mamecmd" | "mamesock" | "vicesock")
+        matches!(self.backend(), "mamecmd" | "mamesock" | "vicesock" | "viceptr")
             || (self.backend() == "x11test" && cfg.x11test.keys)
     }
 
