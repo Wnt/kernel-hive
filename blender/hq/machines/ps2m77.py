@@ -56,7 +56,7 @@ def materials(a):
         "bright": pl.material("bright", "#e2e0d9", 0.3, 0.3),
         "steelgrey": pl.material("steelgrey", "#8d9294", 0.42, 0.45),
         "key": pl.material("key", "#d3d1c8", 0.55, tex=f"{a}/ps2_keys.png"),
-        "keydark": pl.material("keydark", "#a3a196", 0.55, tex=f"{a}/ps2_keys.png"),
+        "keydark": pl.material("keydark", "#959388", 0.55, tex=f"{a}/ps2_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.55, tex=f"{a}/ps2_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.55, tex=f"{a}/ps2_plates.png"),
         "screen": pl.material("screen", "#171b1a", 0.1),

@@ -68,7 +68,7 @@ def bezel(m, arts):
 def letters(m, w, mat, high=0.35, base=0.1):
     """Raised eight-bar IBM, top left corner at 0. The bars end square with rounded corners, also those of the M."""
     out = []
-    p, h = w * 0.0527, w * 0.0300
+    p, h = w * 0.0527, w * 0.0335
     for r, bars in enumerate(ibm5160_art.LOGO):
         for a, b, c, e in bars:
             q = [((a + e) / 2, 0), ((b + c) / 2, 0), ((b + c) / 2, h), ((a + e) / 2, h)]
@@ -184,8 +184,8 @@ def drive(m, arts):
     # drive lamp: a small window sloping in at the bottom
     y = face_y(41)
     (x0, z1), (x1, z0) = at(189.2, 38.9), at(195.0, 43.0)
-    geo.cut(ob, [geo.box("s", (x1 - x0, 3.2, z1 - z0), ((x0 + x1) / 2, y + 0.4, z0), None, 0)], k)
-    out += live.tag("lamp_fd0", geo.box("fdlamp", (x1 - x0, 1, 2.2), ((x0 + x1) / 2, y + 1.6, z0 + 1.6), m["lampoff"], 0))
+    geo.cut(ob, [geo.box("s", (x1 - x0, 3.2, z1 - z0 - 0.8), ((x0 + x1) / 2, y + 0.4, z0 + 0.8), None, 0)], k)
+    out += live.tag("lamp_fd0", geo.box("fdlamp", (x1 - x0, 1, 2.6), ((x0 + x1) / 2, y + 1.4, z0 + 1.2), m["lampoff"], 0))
     return out
 
 
@@ -223,7 +223,7 @@ def controls(m, arts):
     for x, name, lamp in ((366, "i_disk", "lamp_hd"), (387.5, "i_power", "lamp_power")):
         geo.cut(pan, [hole(x - 3.1, x + 3.1, 74.4, 78.6, -4, 3.0, 0.1, 1)], k)
         cx, z = at(x, 78.4)
-        out.append(geo.prism("lampsill", [(1.05, z - 0.1), (2.9, z - 0.1), (2.9, z + 1.4)], "x", cx - 3.05, cx + 3.05, k))
+        out.append(geo.prism("lampsill", [(1.05, z - 0.1), (2.9, z - 0.1), (2.9, z + 0.8)], "x", cx - 3.05, cx + 3.05, k))
         out += live.tag(lamp, geo.box("lamp", (6.0, 0.6, 2.7), (cx, 2.8, z + 1.3), m["lampoff"], 0))
         w, h = (5.0, 6.0) if name == "i_disk" else (6.3, 7.0)
         out.append(geo.decal("d_" + name, w, h, (cx, 0.94, at(0, 69.6)[1]), (1, 0, 0), (0, 0, 1), m["decal"], arts[name][0]))
