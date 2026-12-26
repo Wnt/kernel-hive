@@ -97,7 +97,7 @@ SUPPLY = [
     (50.0, 154.5),
     (8.5, 152.5),
 ]
-STACK = (8.0, 287.4, 122.0, 152.0)  # y, y, z, z of the unprinted forms
+STACK = (8.0, 287.4, 130.0, 152.0)  # y, y, z, z of the unprinted forms
 PILE = (415.0, 694.4, 622.0, 762.0)  # the printed ones in the stacker
 
 
