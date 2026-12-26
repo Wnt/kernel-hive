@@ -15,7 +15,9 @@ A terminal's bytes are keys, but for NUL: that is its heartbeat, one a second.
 A station nobody watches is SIGSTOPped by its daemon, its terminal's heart
 stops with it, and when neither console has one the machine is stopped too.
 """
+
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -27,12 +29,12 @@ import sys
 import threading
 import time
 
-FIRST_PORT, PORTS = 20000, 8       # the simulator's consoles; every one must have a listener
+FIRST_PORT, PORTS = 20000, 8  # the simulator's consoles; every one must have a listener
 CONSOLES = {"kernel": 3, "station": 0}
 ROWS, COLS = 25, 80
-PULSE_S = 6.0                      # a console without a heartbeat for this long is not watched
-OTHER_IN_USE_S = 600               # a reset asked from one console waits for the other's visitor
-PRINT_DONE_S = 1.5                 # the printer has been quiet this long: the sheet is out
+PULSE_S = 6.0  # a console without a heartbeat for this long is not watched
+OTHER_IN_USE_S = 600  # a reset asked from one console waits for the other's visitor
+PRINT_DONE_S = 1.5  # the printer has been quiet this long: the sheet is out
 KEEP_PRINTS = 40
 
 
@@ -97,7 +99,7 @@ class Console:
         with self.lock:
             try:
                 self.stream.feed(data)
-            except Exception as e:  # pylint: disable=broad-except  # a pyte quirk must not stop the line
+            except Exception as e:  # a pyte quirk must not stop the line
                 log("pyte:", repr(e))
                 self.stream = self.pyte.ByteStream(self.screen)
             for t in list(self.terminals):
@@ -137,7 +139,8 @@ class Gone(Exception):
 class Machine:
     def __init__(self, args):
         sys.path[:0] = [os.path.join(args.assets, "python")]
-        import pyte  # pylint: disable=import-outside-toplevel  # comes with the assets
+        import pyte  # comes with the assets
+
         self.a = args
         self.sim = None
         self.generation = 0
@@ -155,15 +158,23 @@ class Machine:
         for d in ("disk", "dump", "tape", "target/cos_117"):
             os.makedirs(os.path.join(work, d))
         media = os.path.join(self.a.assets, "media" if self.a.mode == "DEADSTART" else "install")
-        subprocess.run(["cp", "--reflink=auto", "--sparse=always", "-r", "--no-preserve=mode", media + "/.", work], check=True)
+        subprocess.run(
+            ["cp", "--reflink=auto", "--sparse=always", "-r", "--no-preserve=mode", media + "/.", work], check=True
+        )
         self.generation += 1
         self.ready = self.stopped = self.used = False
-        env = dict(os.environ, KH_REST_US="900", KH_REST_EVERY="150", LD_LIBRARY_PATH=os.path.join(self.a.assets, "lib"))
-        out = open(os.path.join(work, "sim.log"), "wb")  # pylint: disable=consider-using-with  # the child's
-        self.sim = subprocess.Popen(  # pylint: disable=consider-using-with  # reaped in stop()
-            [os.path.join(self.a.assets, "bin/cray_sim"), "-d", "cos.cfg"],
-            cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=out)
-        out.close()
+        # An installation computes for minutes without a sector moved: no rests then.
+        rest = "900" if self.a.mode == "DEADSTART" else "0"
+        env = dict(os.environ, KH_REST_US=rest, KH_REST_EVERY="150", LD_LIBRARY_PATH=os.path.join(self.a.assets, "lib"))
+        with open(os.path.join(work, "sim.log"), "wb") as out:
+            self.sim = subprocess.Popen(
+                [os.path.join(self.a.assets, "bin/cray_sim"), "-d", "cos.cfg"],
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=out,
+                stderr=out,
+            )
         log("machine", self.generation, "pid", self.sim.pid)
         for n, c in enumerate(self.lines):
             c.clear()
@@ -204,10 +215,9 @@ class Machine:
 
     def guard(self, work):
         def run(generation):
-            try:
+            with contextlib.suppress(Gone):
                 work(generation)
-            except Gone:
-                pass
+
         return run
 
     # --- the operator ------------------------------------------------------
@@ -223,8 +233,10 @@ class Machine:
 
     def quiet(self, generation, console, secs=1.0):
         """The line has printed nothing for a while (but for the clock of its screen)."""
+
         def look():
             return re.sub(r"\d\d:\d\d:\d\d", "", console.text())
+
         seen = [look(), time.time()]
 
         def still():
@@ -232,6 +244,7 @@ class Machine:
             if now != seen[0]:
                 seen[:] = [now, time.time()]
             return time.time() - seen[1] > secs
+
         self.until(generation, still, 30)
 
     def command(self, generation, console, text, expect, on=None, secs=20):
@@ -321,19 +334,18 @@ class Machine:
                 return os.stat(path).st_size
             except OSError:
                 return 0
-        while True:
-            self.until(generation, lambda: size() > done, 1e9)
-            grown = [size(), time.time()]
 
-            def out():
-                if size() != grown[0]:
-                    grown[:] = [size(), time.time()]
-                return time.time() - grown[1] > PRINT_DONE_S and not self.stopped
-            self.until(generation, out, 1e9)
+        while True:
+            self.until(generation, lambda at=done: size() > at, 1e9)
+            seen, since = size(), time.time()
+            while time.time() - since < PRINT_DONE_S or self.stopped:
+                self.until(generation, lambda: False, 0.3)
+                if size() != seen:
+                    seen, since = size(), time.time()
             with open(path, "rb") as f:
                 f.seek(done)
-                text = f.read(grown[0] - done)
-            done = grown[0]
+                text = f.read(seen - done)
+            done = seen
             for part in re.split(rb"(?<=\f)(?=(?:[ ]*\n){0,14}[^\f]{0,4000}DATASET NAME = )", text):
                 if not part.strip():
                     continue
@@ -361,6 +373,7 @@ class Machine:
             while True:
                 c, _ = srv.accept()
                 threading.Thread(target=handler, args=(c,), daemon=True).start()
+
         threading.Thread(target=serve, daemon=True).start()
 
     def terminal(self, console):
@@ -386,6 +399,7 @@ class Machine:
                 if c in console.terminals:
                     console.terminals.remove(c)
             c.close()
+
         return handle
 
     def control(self, c):
@@ -394,21 +408,27 @@ class Machine:
             others = [k for name, k in self.by_name.items() if name != words[1]]
             if not self.used:
                 answer = "fresh"
-            elif any(k.key and time.time() - k.key < OTHER_IN_USE_S and time.time() - k.pulse < PULSE_S for k in others):
+            elif any(
+                k.key and time.time() - k.key < OTHER_IN_USE_S and time.time() - k.pulse < PULSE_S for k in others
+            ):
                 answer = "kept: the other console is in use"
             else:
                 answer = "reset"
                 self.wanted.set()
         elif words == ["status"]:
-            answer = json.dumps({"ready": self.ready, "stopped": self.stopped, "used": self.used,
-                                 "pid": self.sim.pid if self.sim else 0,
-                                 "screens": {n: k.text() for n, k in self.by_name.items()}})
+            answer = json.dumps(
+                {
+                    "ready": self.ready,
+                    "stopped": self.stopped,
+                    "used": self.used,
+                    "pid": self.sim.pid if self.sim else 0,
+                    "screens": {n: k.text() for n, k in self.by_name.items()},
+                }
+            )
         else:
             answer = "?"
-        try:
+        with contextlib.suppress(OSError):
             c.sendall(answer.encode() + b"\n")
-        except OSError:
-            pass
         c.close()
 
     def run(self):

@@ -24,9 +24,8 @@ JOBS="${JOBS:-2}"
 LAB="${LAB:-lab}"
 OUT="$WORK/assets"
 ASSETS=/data/vms/streamhost/assets/crayxmp
-UIDBASE=2686976          # CRAY_UIDBASE of both fixtures
-ROOTFS_FROM=multics      # a minimal trixie with xvfb, xterm and perl, and its uid base
-ROOTFS_FROM_UID=2555904
+UIDBASE=2686976     # CRAY_UIDBASE of both fixtures
+ROOTFS_FROM=multics # a minimal trixie with xvfb, xterm and perl
 SIM_REPO=https://github.com/andrastantos/cray-sim
 SIM_REV=139acc02f799c41ad103735c240fa9b1e93d05a1
 TOOLS_REPO=https://github.com/kej715/COS-Tools
@@ -106,6 +105,7 @@ fi
 
 if [ "$do_stage" = 1 ]; then
   log "staging $ASSETS"
+  # shellcheck disable=SC2029 # the paths are this script's
   tar -C "$OUT" -S --exclude=__pycache__ --exclude=./install -cf - . |
     ssh "$LAB" "set -e; umask 022; mkdir -p $ASSETS; cd $ASSETS; rm -rf bin lib python media; tar -xf - --no-same-owner
       chmod -R a+rX bin lib python media; find bin lib media -type f -exec sha256sum {} + >MANIFEST.sha256; du -sh ."
@@ -117,16 +117,15 @@ if [ "$do_rootfs" = 1 ]; then
 set -euo pipefail
 R=$ASSETS/rootfs
 [ -x "\$R/usr/bin/xterm" ] && { echo "rootfs already there"; exit 0; }
+rm -rf "\$R.new"
 cp -a --reflink=auto "/data/vms/streamhost/assets/$ROOTFS_FROM/rootfs" "\$R.new"
-python3 - "\$R.new" $((UIDBASE - ROOTFS_FROM_UID)) $ROOTFS_FROM_UID <<'PY'
+python3 - "\$R.new" $UIDBASE <<'PY'
 import os, stat, sys
-root, shift, base = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+root, base = sys.argv[1], int(sys.argv[2])
 for d, dirs, files in os.walk(root):
     for p in [d] + [os.path.join(d, n) for n in files + [n for n in dirs if os.path.islink(os.path.join(d, n))]]:
         s = os.lstat(p)
-        if not base <= s.st_uid < base + 65536:
-            sys.exit(f"{p}: uid {s.st_uid} is not in the range of the source")
-        os.lchown(p, s.st_uid + shift, s.st_gid + shift)
+        os.lchown(p, base + s.st_uid % 65536, base + s.st_gid % 65536)
         if not stat.S_ISLNK(s.st_mode):
             os.chmod(p, stat.S_IMODE(s.st_mode))
 PY

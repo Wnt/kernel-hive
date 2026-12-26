@@ -113,6 +113,10 @@ class CapacityWiring(unittest.TestCase):
         cls._tmp.cleanup()
 
     def setUp(self):
+        # The machines closed from the start are the museum's business, not this test's.
+        closed = mock.patch.dict("auth.machines.DEFAULTS", {"win11": "invited"}, clear=True)
+        closed.start()
+        self.addCleanup(closed.stop)
         self.server.capacity.TURNS_READY = True
         self.load.wait = 10.0
         self.switch(turns=False, guard=False, waitLimit=30)

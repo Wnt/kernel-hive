@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from .machines import AUDIT_KEEP, MachineAccess
+from .machines import AUDIT_KEEP, DEFAULTS, MachineAccess
 from .service import AuthError
 from .store import AuthStore
 
@@ -26,7 +26,7 @@ class TestMachineAccess(unittest.TestCase):
     def test_every_position_survives_a_restart(self):
         self.assertEqual(self.fresh().restricted(), dict.fromkeys(DEFAULTS, "invited"))
         for to in ("nobody", "invited", "everyone"):
-            for station in ("win95", "win11"):
+            for station in ("win95", *DEFAULTS):
                 self.fresh().change(ADMIN, station, to)
                 self.assertEqual(self.fresh().of(station), to)
         self.assertEqual(self.fresh().restricted(), {})
