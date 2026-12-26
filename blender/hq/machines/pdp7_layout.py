@@ -42,11 +42,11 @@ def triples(x0, n):
     return [(x0 + BLOCK * i, 101.5, 3) for i in range(n)]
 
 
-# (x, width, lamps), y of the lamps, pattern; figure 2-1. The lit pattern follows the running machine at the Living Computers museum.
+# (x, width, lamps), y of the row, for switches which are up; figure 2-1. What each lamp shows: pdp7_live.py.
 LAMPS = [
-    (triples(214, 6), 275, "111111100111111111"),
-    (triples(214, 6), 354, "111011111111101111"),
-    (triples(214, 6), 433, "110111111000000000"),
+    (triples(214, 6), 275, None),
+    (triples(214, 6), 354, None),
+    (triples(214, 6), 433, None),
     (
         [
             (908, 32, 1),
@@ -59,14 +59,15 @@ LAMPS = [
             (1323, 137, 4),
         ],
         275,
-        "01110001111",
+        None,
     ),
-    (triples(944, 5), 354, "000101100110111"),
-    (triples(944, 5), 433, "000101111111111"),
+    (triples(944, 5), 354, None),
+    (triples(944, 5), 433, None),
 ]
 SWITCHES = [(triples(214, 6), 510, "000000000000000000"), (triples(944, 5), 510, "001111100111001")]
-PAIRS = [(643, 599, "TRAP", 0, 0), (761, 599, "EXTEND", 0, 0), (911, 599, "PUNCH FEED", 0, None), (1030, 599, "SINGLE STEP", 0, 0),
-         (1148, 599, "SINGLE INST", 0, 0), (1267, 599, "REPEAT", 0, 0), (1386, 599, "POWER", 1, 1)]  # fmt: skip
+# (x, y, words, whether the switch is up, name of the switch and its lamp)
+PAIRS = [(643, 599, "TRAP", 0, "trap"), (761, 599, "EXTEND", 0, "extend"), (911, 599, "PUNCH FEED", 0, "punch"), (1030, 599, "SINGLE STEP", 0, "single_step"),
+         (1148, 599, "SINGLE INST", 0, "single_inst"), (1267, 599, "REPEAT", 0, "repeat"), (1386, 599, "POWER", 1, "power")]  # fmt: skip
 KEYS = [(230.5, "START"), (350, "STOP"), (469, "CONTINUE"), (588, "EXAMINE"), (707.5, "DEPOSIT"), (825.5, "READ - IN")]
 KEY_Y = 747.5
 KNOBS = [(1058, 752), (1218, 752)]
@@ -86,10 +87,10 @@ def threes(x0, n, last=0):
 
 
 ILAMPS = [
-    (threes(210, 5, 1), 1247, "0001000000000000"),
-    (threes(209, 5, 1), 1328, "1101111000000000"),
-    ([(1123, 33, 1), (1192, 68, 2), (1262, 102, 3), (1366, 102, 3)], 1248, "010001111"),
-    ([(984, 32, 1), (1054, 32, 1), (1123, 33, 1), (1192, 68, 2), (1262, 102, 3), (1366, 102, 3)], 1328, "10010000001"),
+    (threes(210, 5, 1), 1247, None),
+    (threes(209, 5, 1), 1328, None),
+    ([(1123, 33, 1), (1192, 68, 2), (1262, 102, 3), (1366, 102, 3)], 1248, None),
+    ([(984, 32, 1), (1054, 32, 1), (1123, 33, 1), (1192, 68, 2), (1262, 102, 3), (1366, 102, 3)], 1328, None),
     (
         [
             (208, 33, 1),
@@ -102,9 +103,9 @@ ILAMPS = [
             (772, 33, 1),
         ],
         1408,
-        "10010000",
+        None,
     ),
-    ([(843 + 105 * i, 102, 3) for i in range(6)], 1408, "110000000000000001"),
+    ([(843 + 105 * i, 102, 3) for i in range(6)], 1408, None),
 ]
 ITEXT = [("BREAK STARTED", 491, 1217), ("CHANNEL ON", 491, 1298), ("READ", 242, 1378), ("INH", 331, 1378), ("WRITE", 419, 1378), ("RUN", 649, 1378),
          ("BINARY", 720, 1378), ("FLAG", 789, 1378), ("P T R BUFFER", 1157, 1378), ("ACT", 999, 1297), ("BINARY", 1070, 1297), ("FLAG", 1138, 1297),
@@ -118,7 +119,7 @@ def spots(row):
     for x, w, n in blocks:
         step = 34.6
         out += [(x + w / 2 + (i - (n - 1) / 2) * step, y) for i in range(n)]
-    return list(zip(out, bits, strict=True))
+    return list(zip(out, bits or "0" * len(out), strict=True))
 
 
 def con(x, y):

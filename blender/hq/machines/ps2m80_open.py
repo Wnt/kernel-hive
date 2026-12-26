@@ -48,7 +48,7 @@ def open_kit(a, arts):
     m = closed_machine.materials(a)
     m["inside"] = pl.material("inside", "#ffffff", 0.55, tex=f"{a}/ps2m80_inside.png")
     m["cage"] = pl.material("cage", "#968e82", 0.5, 0.45)
-    m["goldsteel"] = pl.material("goldsteel", "#b9ab86", 0.36, 0.7)
+    m["goldsteel"] = pl.material("goldsteel", "#d2cab4", 0.36, 0.5)
     m["disklid"] = pl.material("disklid", "#1b1b1d", 0.42)
     s = {
         n: [o for o in obs if not o.name.startswith("fill_")]
@@ -181,7 +181,12 @@ def open_kit(a, arts):
     add(
         "card_8514",
         "Display adapter 8514/A",
-        s["display_card"] + [o for i, kit in enumerate(pcb.display_adapter(arts, rear.CARD_SLOT, rear.CARD_PORT[0])) for o in made(kit, f"video{i}")],
+        s["display_card"]
+        + [
+            o
+            for i, kit in enumerate(pcb.display_adapter(arts, rear.CARD_SLOT, rear.CARD_PORT[0]))
+            for o in made(kit, f"video{i}")
+        ],
         path(7, (0.12, STAY), (0.1, (-12, -4, 0)), (0.5, (-268, 0, 0)), (0.28, STAY)),
         "Two boards, the upper one holds the picture memory. It gives the 8514 display its 1024 x 768 dots.",
         ao=(1024, 512),

@@ -108,6 +108,22 @@ so the disk is composed on the host instead:
    (loopback only); the daemon warps through the guest X server and reads back
    with XQueryPointer; buttons and keys ride the PS/2 path.
 
+## Writing and drawing programs (2026-12-26)
+
+The GNOME panel has launchers for **GIMP 1.0.4**, **gnotepad+ 1.2.1** and **Gnumeric 0.47**,
+installed in the running guest from the potato CD that is in its drive: `su -`, mount
+`/dev/hdc` on `/cdrom`, then `dpkg --force-depends -i` (the composed system's status file
+does not satisfy every dependency by name) with these packages from
+`dists/potato/main/binary-i386`:
+
+- `libs/`: aalib1, libmpeg1, libgimp1, libglade0, libglade-gnome0, libxml1, libgtkxmhtml1
+- `base/slang1`, `admin/gnome-print`, `text/gsfonts`
+- `editors/gnotepad+`, `math/gnumeric`, `graphics/gimp_1.0.4`
+
+Then `ldconfig`. GIMP has no menu entry of its own there: `/usr/share/gnome/apps/Applications/gimp.desktop`
+was written by hand. GIMP's first-run questions are answered. A right click on an entry of
+the foot menu puts it on the panel ("Add this launcher to panel").
+
 ## Operator notes
 
 - **Air-gapped**: no NIC, no `-netdev`, no network-class `-device`. Same
@@ -208,6 +224,8 @@ answers; the Netscape launchers open `http://search.retronet/` instead of an emp
 URL that gave an error dialog; entries of the GNOME menu and the Window Maker menu
 whose program is not installed are gone (original: `/etc/X11/WindowMaker/menu.orig`);
 `/usr/bin/x-terminal-emulator` links to `xterm`, which the dock needs.
+
+**Recaptured 2026-12-26** with the three launchers on the panel.
 
 Follow-ups: a GNOME
 1.0 type-in demo beyond the shell one-liners; the clock applet stays (as pcgeos).

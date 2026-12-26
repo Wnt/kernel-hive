@@ -69,11 +69,6 @@ def chassis(m, arts):
     for o in out:
         geo.move(o, UNIT)
     k = Kit(arts)
-    # piano hinge: one row of knuckles on the axis, the leaf of the case under the ribbon
-    ax, az = lay.HINGE
-    for i in range(23):
-        k.at(ax, -127 + 11 * i, az).tube([(1.9, 0), (1.9, 10.5)], "steelgrey", "y", 10)
-    k.at().block(60, ax - 1.2, -130, 128, 39.1, 39.8, "steelgrey")
     flange(k)
     # corner stays from the floor to the upright edges; the rear one is narrow, the battery swings past it
     for sy in (-1, 1):
@@ -81,6 +76,16 @@ def chassis(m, arts):
         k.axes((66, 0, 0), (0, 1, 0), (0, 0, 1)).slab(q if sy > 0 else q[::-1], 7 if sy > 0 else 0, 10, "steelgrey")
     out.append(k.make("bits_chassis", m["inside"]))
     return [*out, wall(s)]
+
+
+def hinge(m, arts):
+    """Piano hinge: one row of knuckles on the axis, and the leaf that slides in the floor of the case under the ribbon."""
+    k = Kit(arts)
+    ax, az = lay.HINGE
+    for i in range(23):
+        k.at(ax, -127 + 11 * i, az).tube([(1.9, 0), (1.9, 10.5)], "steelgrey", "y", 10)
+    k.at().block(60, ax - 1.2, -130, 128, 39.1, 39.8, "steelgrey")
+    return [k.make("bits_hinge", m["inside"])]
 
 
 def door_inside(m, arts):

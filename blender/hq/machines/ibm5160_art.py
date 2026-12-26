@@ -10,7 +10,7 @@ import random
 
 import art
 
-INK, SILVER, CREAM = (24, 25, 28), (168, 169, 170), (186, 180, 158)
+INK, SILVER, CREAM = (14, 14, 16), (156, 156, 155), (186, 180, 158)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#232427", "cable": "#1b1b1d", "red": "#b3241c", "led": "#7d1a1c", "hdled": "#84181a",
           "ledrim": "#b98f8f", "green": "#2f5a41", "cast": "#85847f", "ivory": "#c9b98d", "gold": "#b39a5a", "white": "#d9d8d2", "cork": "#c39c68",
@@ -35,7 +35,7 @@ LOGO = [i + b + m for i, b, m in zip(_I, _B, _M, strict=True)]
 
 def logo(d, x, y, w, ink):
     """IBM, w wide, its top left corner at x, y (pixels)."""
-    p, h = w * 0.0527, w * 0.0275
+    p, h = w * 0.0527, w * 0.0305
     for r, bars in enumerate(LOGO):
         for a, b, c, e in bars:
             t = y + r * p
@@ -74,8 +74,8 @@ def write(d, k, x, y, size, s, spec="Nimbus Sans", ink=INK, anchor="ls", track=0
         x += d.textlength(c, font=f) / k + track
 
 
-def edge(d, im, k, light=(222, 222, 222), low=(120, 120, 120)):
-    t = round(0.22 * k)
+def edge(d, im, k, light=(196, 196, 195), low=(104, 104, 104)):
+    t = round(0.16 * k)
     d.rectangle((0, 0, im.width - 1, im.height - 1), outline=light, width=t)
     d.line((0, im.height - t, im.width, im.height - t), fill=low, width=t)
 
@@ -88,7 +88,7 @@ def badge(rows, w, h, k, spec, size, colours=False, top=0.0):
         write(d, k, w * 0.068, y, size, s, spec if s != "XT" else spec.replace(":italic", ""), track=0.06)
     if colours:
         t = h - 5.6
-        for i, c in enumerate(((196, 52, 52), (42, 140, 62), (38, 98, 168))):
+        for i, c in enumerate(((186, 22, 30), (24, 116, 34), (20, 66, 138))):
             d.rectangle((w * i / 3 * k, t * k, w * (i + 1) / 3 * k, h * k), fill=c)
             d.line((w * i / 3 * k, t * k, w * i / 3 * k, h * k), fill=INK, width=round(0.2 * k))
         d.line((0, t * k, w * k, t * k), fill=INK, width=round(0.2 * k))
@@ -302,29 +302,29 @@ def word(s, size, ink, spec="Nimbus Sans", k=24):
 
 # --- keyboard: legends as (kind, x, y, size, value) of art.keytop, y at the base line ---------
 
-BIG, MID, SMALL = 3.3, 2.8, 2.1
+BIG, MID, SMALL = 4.1, 3.15, 2.3
 
 
 def shift_arrow(d, x, y, s, ink):
     """Hollow upward arrow."""
-    q = ((0.5, 0), (1, 0.52), (0.7, 0.52), (0.7, 1), (0.3, 1), (0.3, 0.52), (0, 0.52))
+    q = ((0.5, 0), (1, 0.38), (0.69, 0.38), (0.69, 0.78), (0.31, 0.78), (0.31, 0.38), (0, 0.38))
     p = [(x + a * s, y + b * s) for a, b in q]
-    d.line([*p, p[0], p[1]], fill=ink, width=round(s * 0.09), joint="curve")
+    d.line([*p, p[0], p[1]], fill=ink, width=round(s * 0.085), joint="curve")
 
 
 def tab_arrows(d, x, y, s, ink):
     w = round(s * 0.075)
-    for yy, f in ((y, -1), (y + s * 1.05, 1)):
+    for yy, f in ((y, -1), (y + s * 1.13, 1)):
         x0, x1 = (x, x + s) if f > 0 else (x + s, x)
         d.line((x0, yy, x1, yy), fill=ink, width=w)
-        d.polygon([(x1 - f * w, yy), (x1 - f * s * 0.32, yy - s * 0.16), (x1 - f * s * 0.32, yy + s * 0.16)], fill=ink)
+        d.polygon([(x1 - f * w, yy), (x1 - f * s * 0.3, yy - s * 0.17), (x1 - f * s * 0.3, yy + s * 0.17)], fill=ink)
         d.line((x1, yy - s * 0.24, x1, yy + s * 0.24), fill=ink, width=w)
 
 
 def back_arrow(d, x, y, s, ink):
     w = round(s * 0.08)
     d.line((x, y, x + s, y), fill=ink, width=w)
-    d.polygon([(x, y), (x + s * 0.3, y - s * 0.16), (x + s * 0.3, y + s * 0.16)], fill=ink)
+    d.polygon([(x, y), (x + s * 0.38, y - s * 0.24), (x + s * 0.38, y + s * 0.24)], fill=ink)
 
 
 def enter_arrow(d, x, y, s, ink):
@@ -332,30 +332,41 @@ def enter_arrow(d, x, y, s, ink):
     d.line((x + s, y + 1, x + s, y - s * 0.34), fill=ink, width=round(s * 0.08))
 
 
+def broken_bar(d, x, y, s, ink):
+    for a, b in ((0, 0.42), (0.58, 1)):
+        d.line((x, y + a * s, x, y + b * s), fill=ink, width=round(s * 0.12))
+
+
+def back_stroke(d, x, y, s, ink):
+    d.line((x, y, x + s * 0.36, y + s), fill=ink, width=round(s * 0.12))
+
+
 def legend(s):
-    """Items for one keycap, from a short code."""
+    """Items for one keycap, from a short code. Heights and base lines are measured in K/02, K/03 and K/04."""
     if s in ("TAB", "SHIFT", "BKSP", "ENTER"):
-        fn, x, y, z = {"TAB": (tab_arrows, 1.6, 4.0, 5.6), "SHIFT": (shift_arrow, 3.4, 4.4, 4.0),
-                       "BKSP": (back_arrow, 1.8, 6.4, 5.4), "ENTER": (enter_arrow, 1.6, 6.8, 5.4)}[s]  # fmt: skip
+        fn, x, y, z = {"TAB": (tab_arrows, 1.1, 3.3, 6.2), "SHIFT": (shift_arrow, 1.3, 4.6, 5.3),
+                       "BKSP": (back_arrow, 1.4, 6.6, 6.0), "ENTER": (enter_arrow, 1.2, 7.1, 6.4)}[s]  # fmt: skip
         return [("fn", x, y, z, fn)]
     if s.startswith("num:"):  # keypad: figure above, its second function below
         n, t = s[4:].split("|")
-        it = [("t", 1.5, 4.3, BIG, n)]
+        it = [("t", 1.0, 5.9, BIG, n)] if n.isdigit() else [("t", 1.4, 7.4 if n == "+" else 4.6, MID, n)]
         if t in ("l", "r", "u", "d"):
-            it.append(("a", 1.9, 7.4, 2.5, t))
+            it.append(("a", 1.4, 9.2, 2.5, t))
         elif t:
-            it.append(("t", 1.5, 9.8, SMALL, t))
+            it.append(("t", 1.2, 12.3, SMALL, t))
         return it
     if len(s) == 1:
-        return [("t", 1.1, 4.4, BIG, s)]
+        return [("t", 1.3, 5.9, BIG, s)]
     if "\n" in s:
         a, b = s.split("\n")
+        if a == "|":  # a broken bar over a thin stroke
+            return [("fn", 1.5, 1.2, 4.4, broken_bar), ("fn", 1.3, 8.3, 4.4, back_stroke)]
         if len(a) == 1:
-            return [("t", 1.2, 3.9, MID, a), ("t", 1.2, 10.2, MID, b)]
+            return [("t", 1.2, 4.8, MID, a), ("t", 1.2, 12.0, MID, b)]
         if a == "PrtSc":
-            return [("t", 0.9, 3.4, SMALL, a), ("t", 1.4, 9.6, MID, b)]
-        return [("t", 0.9, 4.0, SMALL, a), ("t", 0.9, 7.5, SMALL, b)]
-    return [("t", 0.9, 5.9, SMALL + 0.15, s)]
+            return [("t", 1.0, 3.7, SMALL, a), ("t", 1.4, 11.3, MID, b)]
+        return [("t", 0.9, 5.6, SMALL, a), ("t", 0.9, 9.6, SMALL, b)]
+    return [("t", 1.1, 7.9, SMALL + 0.25, s)]
 
 
 def mouse_label(k=14):
@@ -409,11 +420,11 @@ def artwork(a):
             top=1.45,
         ),
     )
-    put("bkbd", badge(((19.6, "Personal"), (23.3, "Computer")), 26, 26, 20, "P052:italic", 4.1))
+    put("bkbd", badge(((19.6, "Personal"), (23.3, "Computer")), 26, 26, 20, "Nimbus Roman:bold:italic", 4.7))
     put(
         "b5153",
         badge(
-            ((12.6, "Personal"), (15.2, "Computer"), (17.8, "Color Display")), 20.5, 27, 22, "P052:italic", 3.0, True
+            ((12.6, "Personal"), (15.2, "Computer"), (17.8, "Color Display")), 20.5, 27, 22, "Nimbus Roman:bold:italic", 2.75, True
         ),
     )
     put("n5160", number_plate("5160", 25, 26, 18))
@@ -447,6 +458,6 @@ def artwork(a):
     from machines import ibm5160_kbd
 
     out["keys"] = kb.legends(
-        ibm5160_kbd.layout(), f"{a}/ibm_keys.png", (38, 38, 40), "Nimbus Sans:bold", ibm5160_kbd.TOP, 9.0, (2048, 1024)
+        ibm5160_kbd.layout(), f"{a}/ibm_keys.png", (24, 25, 27), "Nimbus Sans:bold", ibm5160_kbd.TOP, 10.5, (2048, 1024)
     )
     return out

@@ -21,6 +21,7 @@ import json
 import time
 from http.cookies import SimpleCookie
 
+import traces_reads
 from clientip import client_ip
 
 from .service import AuthError
@@ -300,7 +301,11 @@ def _route(handler, path: str, service, user, body: dict) -> None:
         if _TRACES is None:
             _reply(handler, 503, {"error": "trace store unavailable"})
             return
-        _trace_route(handler, path[len("/auth/traces/") :], body)
+        try:
+            _trace_route(handler, path[len("/auth/traces/") :], body)
+        except traces_reads.TooSlow as e:
+            # Not a 503: the page reads that as "tracing is off" (traceApi.ts).
+            _reply(handler, 500, {"error": f"the trace store is busy: {e}. Choose a shorter time or fewer filters."})
         return
 
     # ---- logs (docs/ANALYTICS.md) -----------------------------------------

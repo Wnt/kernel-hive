@@ -19,6 +19,7 @@ How it comes apart, in this order:
   10 panel_graphics_io, panel_main_io, panel_remote_control   slide 120 mm out at the rear
 """
 
+import commodore as cbm
 import geo
 import pipeline as pl
 
@@ -26,6 +27,7 @@ from machines import onyx_art as print_art
 from machines import onyx_case as case
 from machines import onyx_door as door
 from machines import onyx_front as front
+from machines import onyx_live as live
 from machines import onyx_rear as rear
 from machines import paint, place
 
@@ -40,11 +42,11 @@ def materials(a):
     dec = {"tex": f"{a}/onyx_decals.png", "blend": True}
     m = {
         "plastic": pl.material("plastic", "#a8a4a2", 0.5, speck=f"{a}/onyx_paint.png", grain=a, normal=0.7),
-        "zinc": pl.material("zinc", "#ccd1d6", 0.34, 0.36, speck=f"{a}/onyx_zinc.png"),
+        "zinc": pl.material("zinc", "#d6dadd", 0.3, 0.58, speck=f"{a}/onyx_zinc.png"),
         # the same sheet at the rear, which always lies in the shade of its door: lighter, or it would look like grey paint
-        "zinc_rear": pl.material("zinc_rear", "#fcfdfe", 0.4, 0.16, speck=f"{a}/onyx_zinc.png"),
-        "plate": pl.material("plate", "#fcfaf6", 0.4, 0.14, speck=f"{a}/onyx_zinc.png"),
-        "chromate": pl.material("chromate", "#d6cba0", 0.45, 0.22, speck=f"{a}/onyx_zinc.png"),
+        "zinc_rear": pl.material("zinc_rear", "#fcfdfe", 0.34, 0.34, speck=f"{a}/onyx_zinc.png"),
+        "plate": pl.material("plate", "#f8f6f0", 0.36, 0.3, speck=f"{a}/onyx_zinc.png"),
+        "chromate": pl.material("chromate", "#c4bb98", 0.4, 0.34, speck=f"{a}/onyx_zinc.png"),
         "grey": pl.material("grey", "#a3a7a1", 0.55),
         "meshz": pl.material("meshz", "#c8cac8", 0.45, 0.3, speck=f"{a}/onyx_mesh.png"),
         "meshk": pl.material("meshk", "#3a3a3b", 0.6, speck=f"{a}/onyx_mesh.png"),
@@ -96,19 +98,24 @@ def far_solids(m):
     return place(out, AT)
 
 
-def build(a, arts):
+def build(a, arts, fold=True):
+    """`fold`: small plain parts sample a patch of the printed sheet; the opened machine has a sheet of its own for them."""
     m = materials(a)
-    up, low, back = door.upper(m, arts), door.lower(m, arts), case.rear_door(m)
+    up, low, back = live.tag("door_upper", *door.upper(m, arts)), live.tag("door_lower", *door.lower(m, arts)), live.tag("door_rear", *case.rear_door(m))
+    low = [*low, *live.controller(m, arts)]
     left, right, top = case.skins(m, -1), case.skins(m, 1), case.top(m)
     c1 = front.cage1(m, arts)
     s1, s2, power = front.scsi(m, arts, 1, 550, 730), front.scsi(m, arts, 2, 360, 540), front.power(m, arts)
     c2 = rear.cover(m, arts, "cage2_io", 749, 1155) + rear.inserts(m, arts) + rear.cage2_ports(m, arts)
     c3 = rear.cover(m, arts, "cage3_cover", 201, 604)
     sheet, gfx, main, remote = rear.main_panels(m, arts)
-    fixed = case.frame(m) + case.fills(m) + front.blower(m, arts) + front.hinges(m)
-    fixed += rear.upper(m, arts) + rear.inlet(m, arts) + rear.hinges(m) + sheet
-    for parts in (up, low, back, *left, *right, top, c1, s1, s2, power, c2, c3, gfx, main, remote, fixed):
+    fixed = case.frame(m) + case.fills(m) + front.blower(m, arts)
+    fixed += rear.upper(m, arts) + rear.inlet(m, arts) + sheet
+    hung = front.hinges(m) + rear.hinges(m)  # the frame halves: they stay, and keep the group alive when every door is a control
+    for parts in (up, low, back, hung, *left, *right, top, c1, s1, s2, power, c2, c3, gfx, main, remote, fixed):
         place(parts, AT)
+        if fold:  # a lamp keeps its own material: the hall lights it
+            cbm.swatch([o for o in parts if not str(o.get("control", "")).startswith("lamp_")], arts["patch"], m["print"])
     y = AT[1]
     up_axis, x_axis = {"axis": (0, 0, 1)}, {"axis": (1, 0, 0)}
     panels = {
@@ -130,10 +137,11 @@ def build(a, arts):
         for i, parts in enumerate(side, 1):
             panels[f"panel_side_{name}_{i}"] = {"of": "system", "parts": parts, "pivot": (s * 335, 0, sum(case.SEAMS[i - 1 : i + 1]) / 2), "move": (s * 250, 0, 0), "order": 4}
     return {
-        "groups": {"doors": [], "system": fixed},
+        "groups": {"doors": hung, "system": fixed},
         "ground": paint(m["black"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
         "ao_size": {"doors": (2048, 2048), "system": (2048, 2048)},
         "panels": panels,
+        "controls": live.controls(AT, [*up, *low, *back], power),
         "bays": {"cage1": ((-215, y + 190, 755), (215, y + 640, 1150)), "cage2": ((-215, y + 660, 755), (215, y + 1095, 1150)), "cage3": ((-215, y + 660, 210), (215, y + 1095, 595))},
     }  # fmt: skip
 

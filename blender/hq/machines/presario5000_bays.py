@@ -69,7 +69,7 @@ def floppy(m):
     geo.cut(face, [geo.box("s", (92, 14, 4.6), (0, 4.0, 15.6), None, 0)], k)
     geo.cut(face, [geo.hull("s", [(-19, -3, 2.6), (15, -3, 2.6), (15, -3, 22.6), (-19, -3, 22.6)], [(-16.5, 4.4, 9.0), (13, 4.4, 9.0), (13, 4.4, 20), (-16.5, 4.4, 20)], None)], m["bright2"])
     out = [face, *slot(m, -46, 46, 15.6, 20.2, 9, 62)]
-    out.append(geo.box("flap", (91.6, 1.0, 4.4), (0, 3.6, 15.7), m["flap"], 0.2, 1))
+    out.append(geo.box("flap", (91.6, 1.0, 4.4), (0, 3.6, 15.7), m["cap"], 0.2, 1))
     out.append(geo.box("bar", (33.4, 1.2, 3.2), (-1.8, 2.8, 16.3), m["bright2"], 0.3, 1))
     live.tag("flap_fd0", *out[-2:])
     out.append(geo.box("btn_gap", (13.1, 0.3, 6.3), (26.6, -0.1, 2.85), m["shade"], 0))

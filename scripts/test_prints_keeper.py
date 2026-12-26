@@ -139,6 +139,25 @@ class Keeper(unittest.TestCase):
             source.print(b"%d" % i)
         self.assertEqual(self.paper()[0], b"3")
 
+    def test_png_pages_are_made_anew_and_a_wrong_one_is_left_out(self):
+        from as_pages import pngs
+
+        good = png.png(3, [b"\x00\x80\xff"] * 2, bits=8)
+        extra = good[:33] + png._chunk(b"tEXt", b"who") + good[33:]
+        fifth = png.file(3, 2, 8, b"\x05abc\0abc")  # there is no fifth filter
+        wrong = [
+            png.png(8, [b"\xff"] * 2),  # one bit to a dot
+            png.png(1701, [bytes(1701)], bits=8),
+            png.file(3, 2, 8, bytes(9)),  # more dots than it says
+            png.file(3, 2, 8, bytes(7)),
+            good[:-20],
+            fifth,
+            pngs.MARK,
+        ]
+        self.assertEqual(pngs.pages(b"noise" + good + b"".join(wrong) + extra), [good, good])
+        self.assertEqual(pngs.pages(b""), [])
+        self.assertEqual(len(pngs.pages(good * 40)), pngs.MOST_PAGES)
+
     def test_a_line_printed_over_is_one_line(self):
         self.assertEqual(keeper.clean(b"TOTAL\r_____\nBOLD\rBOLD\r\n\rA\r  B\r\fEND\r"), "TOTAL\nBOLD\nA B\fEND")
         self.assertEqual(keeper.clean(b"_____\rTOTAL SUM"), "TOTAL SUM")
@@ -149,6 +168,24 @@ class Keeper(unittest.TestCase):
             return f"  BIG LETTERS\n\n{line * 4}"
 
         return f"{page(' START')}\f{text}\r\f{page('  END ')}\f".encode()
+
+    def test_a_file_may_be_in_russian(self):
+        source = self.source(code="utf-8")
+        self.send("КОНЕЦ\r_____\nИТМ И ВТ\x07 ⏨\u202e".encode() + b"\xd0")
+        source.look(1)
+        source.look(9)
+        self.assertEqual(self.paper(), ["КОНЕЦ\nИТМ И ВТ ⏨".encode()])
+
+    def test_a_pause_before_the_last_line_is_no_end(self):
+        source = self.source(code="utf-8", ends=r"\*АЦПУ-0 ", longest=900)
+        self.send("СЧЕТ\n".encode())
+        source.look(1)
+        source.look(60)
+        self.assertEqual(self.paper(), [])
+        self.send("*АЦПУ-0 *\n".encode())
+        source.look(61)
+        source.look(64)
+        self.assertEqual(self.paper(), ["СЧЕТ\n*АЦПУ-0 *\n".encode()])
 
     def test_jobs_are_cut_at_their_separator_pages(self):
         source = self.source(cut="jobs", skip="STC")

@@ -105,6 +105,20 @@ class ResetOfAPausedGuest(Station):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(q.seen[2:], ["loadvm golden", "cont"])
 
+    def test_what_the_last_visitor_printed_is_emptied(self):
+        (self.dir / "station.env").write_text("SH_RESET_EMPTY=printer.png\n")
+        paper, other = self.dir / "printer.png", self.root / "other"
+        paper.write_bytes(b"A LETTER")
+        self.qmp()
+        self.assertEqual(self.reset().returncode, 0)
+        self.assertEqual(paper.read_bytes(), b"")
+        paper.unlink()
+        other.write_bytes(b"NOT PAPER")
+        paper.symlink_to(other)
+        r = self.reset()
+        self.assertEqual((r.returncode, other.read_bytes()), (0, b"NOT PAPER"))
+        self.assertIn("printer.png was not emptied", r.stderr)
+
 
 class StartOfAStation(Station):
     def ensure(self) -> bool:

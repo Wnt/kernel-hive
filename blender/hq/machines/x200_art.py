@@ -28,7 +28,7 @@ BLACK = (35, 35, 38)
 PRINT = (196, 198, 200)
 OFF, OFFLID = (112, 114, 118), (92, 94, 98)
 SWATCH = {"dark": "#141416", "void": "#060607", "trayc": "#1b1c1e", "rubber": "#2c2d30", "socket": "#1a1b1d", "gold": "#b99648", "silver": "#c3c5c8", "copper": "#7d4a2c",
-          "blue": "#2f6fa8", "teal": "#2f8fb0", "pink": "#b8665f", "yellow": "#b8952e", "green": "#2b7a3c", "board": "#1f7a4a", "grey": "#77797d", "plug": "#5d5f64", "spring": "#9a9a92",
+          "blue": "#2f6fa8", "teal": "#2b7c92", "pink": "#b8665f", "yellow": "#b8952e", "green": "#2b7a3c", "lime": "#86b52f", "board": "#1f7a4a", "grey": "#77797d", "plug": "#5d5f64", "spring": "#9a9a92",
           "white": "#d9d8d2", "brass": "#a98a4a", "usbw": "#c9c5b8", "cardc": "#26272a", "cordc": "#1a1a1c", "lens": "#8f9490", "sensor": "#5c2c12", "off": "#707276", "offlid": "#5c5e62"}  # fmt: skip
 
 

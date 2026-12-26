@@ -292,8 +292,8 @@ def open_kit(a, arts):
         P("ic_rom", "System ROM", obs["ic_rom"], parent=B, note="Two Oki chips, 8 MB together. Magic Cap 3.1 runs straight from them."),
         P("ic_glacier", "Glacier chips", obs["ic_glacier"], parent=B, note="Two identical chips of General Magic's own, marked with its rabbit in the hat. No published paper found so far says how they share the work."),
         P("holder", "Battery frame", obs["holder"], carry(7, 12, -127, -9.4, 60, 0, 0.45), F, ao=(1024, 1024), note="Holds both batteries, their contacts and the strip board of the controls."),
-        P("control_board", "Control board", obs["control_board"], [*carry(7, 125 + 71, -123, -5.0, 50, 0.14, 0.6), roll(7, (21.4, -44.6, -8.5), Y, 180, (0.26, 0.45))], F, note="Behind the contrast wheel, the power switch, the microphone and the left OPTION button."),
-        P("speaker", "Speaker", obs["speaker"], carry(7, 122 + 57.5, -124, -2.6, 45, 0.2, 0.68), F, note="Sits behind the grille beside the logo."),
+        P("control_board", "Control board", obs["control_board"], [*carry(7, 187, 128, -5.0, 50, 0.14, 0.6), roll(7, (21.4, -44.6, -8.5), Y, 180, (0.26, 0.45))], F, note="Behind the contrast wheel, the power switch, the microphone and the left OPTION button."),
+        P("speaker", "Speaker", obs["speaker"], carry(7, 176, 14, -2.6, 45, 0.2, 0.68), F, note="Sits behind the grille beside the logo."),
         P("display", "Display and touch glass", obs["display"], [*carry(7, 21, -124, -3.4, 95, 0.45, 1), roll(7, (106.9, -55.3, -5.0), X, 180, (0.6, 0.88))], F, ao=(1024, 1024), note="A backlit LCD of 480 by 320 dots in four greys under a glass that feels the stylus."),
         P("screen", "Picture", obs["screen"], parent="display", note="What the machine shows."),
     ]  # fmt: skip

@@ -39,7 +39,7 @@ def holes(x0, z0, nx, nz, y0, y1, dx=PITCH, lean=0.0):
         for i in range(nx):
             z = z0 - j * PITCH
             out.append(
-                geo.prism("h", geo.rrect(HOLE, HOLE, 0.8, 1, x0 + i * dx, z), "y", y0 + lean * z, y1 + lean * z, None)
+                geo.prism("h", geo.rrect(HOLE, HOLE, 0.35, 1, x0 + i * dx, z), "y", y0 + lean * z, y1 + lean * z, None)
             )
     return out
 
@@ -87,6 +87,9 @@ def bezel(m, arts):
         ],
     )
     geo.cut(b, holes(-211.2, 50.0, 12, 5, -1, T + 1, 9.2))
+    # the holes are deeper than the wall: in F4 their lower side fills almost half of each
+    thick = block(-217.5, -103.5, T - 0.01, T + 1.3, 6.4, 56.4, m["case"], 0, 1, "grilleback")
+    geo.cut(thick, holes(-211.2, 50.0, 12, 5, T - 1, T + 3, 9.2))
     geo.cut(
         b, [geo.prism("led", geo.rrect(2.4, 5.4, 0.3, 1, lx, 104.7), "y", -1, T + 1, None) for lx in (-131.9, -122.9)]
     )
@@ -105,7 +108,7 @@ def bezel(m, arts):
         ],
         m["void"],
     )
-    out = [b]
+    out = [b, thick]
     sw = geo.box("switch", (15.9, 10, 16.7), (208.1, BACK + 3.2, 75.8), m["white"], 0.7, 2)
     geo.cut(sw, [geo.cylinder("c", 6.2, BACK - 4, BACK - 1.3, "y", None, (208.1, 84.2), 20)])
     out.append(sw)

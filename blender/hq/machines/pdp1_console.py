@@ -5,6 +5,7 @@ import math
 import geo
 from machines import pdp1_art as pa
 from machines import pdp1_layout as lay
+from machines import pdp1_live as live
 
 try:
     import bmesh
@@ -41,14 +42,10 @@ def frame_at(p, q):
     return lambda u, v, d=0.0: (u, p[0] + dy * v + ny * d, p[1] + dz * v + nz * d)
 
 
-def dome(name, at, u, v, r, mat, n=9, h=2.0):
+def dome(name, at, u, v, r, mat, n=10, h=2.0):
     """Lamp lens: a low dome standing off the panel."""
     vs, fs = [], []
-    rings = (
-        (r, 0.0),
-        (r, 0.9),
-        (r * 0.72, h),
-    )
+    rings = ((r, 0.0), (r * 0.72, h))
     for q, d in rings:
         vs += [at(u + q * math.cos(2 * math.pi * i / n), v + q * math.sin(2 * math.pi * i / n), d) for i in range(n)]
     for k in range(len(rings) - 1):
@@ -81,23 +78,31 @@ def solid(name, at, u, v, rings, mat, n, lean=(0.0, 0.0), turn=0.0, smooth=50):
     return ob
 
 
-def toggle(m, at, u, v, up=False, side=0.0):
-    """Miniature toggle switch: hexagonal nut, bushing, bat lever that points down (off) or up."""
+def lens(m, at, u, v, r, name):
+    """A lamp, unlit: the hall lights it by its name."""
+    return live.mark(f"lamp_{name}", dome("lamp", at, u, v, r, m["pd_lamp"]))[0]
+
+
+def toggle(m, at, u, v, up=False, side=None, name=None):
+    """Miniature toggle switch: hexagonal nut, bushing, bat lever that points down (off) or up, or to one `side`.
+    One with a name can be thrown."""
     out = [solid("nut", at, u, v, [(4.3, 0), (4.3, 1.8), (3.7, 2.2)], m["pd_steel"], 6, turn=0.5, smooth=20)]
     out.append(solid("bush", at, u, v, [(3.0, 2), (3.0, 4.4)], m["pd_steel"], 8))
-    k = -0.42 if up else 0.42
+    k = (-0.42 if up else 0.42) if side is None else 0.0
     out.append(
         solid(
             "bat",
             at,
-            u - k * 3.6,
+            u - (side or k) * 3.6,
             v - k * 3.0,
             [(1.0, 3.6), (1.25, 9), (1.55, 13.0), (0.9, 14.0)],
             m["pd_chrome"],
             6,
-            (side, k),
+            (side or 0.0, k),
         )
     )
+    if name:
+        live.mark(f"lever_{name}", out[-1])
     return out
 
 
@@ -111,11 +116,8 @@ def lever(m, at, u, v):
     return out
 
 
-LIT = {"pc": {7: 1, 8: 0, 9: 1, 11: 1, 12: 2, 15: 1}, "ma": {7: 2, 8: 0, 9: 1, 11: 0, 12: 1}, "mb": {0: 1, 1: 1, 2: 2, 3: 1, 4: 1, 9: 1}, "ac": {15: 1}, "io": {5: 2, 6: 1, 7: 0, 9: 0, 10: 2, 12: 2, 13: 0, 14: 1, 15: 1, 16: 0}}  # fmt: skip
-
-
 def operator_panel(m, arts):
-    """Sheet-metal box with a bent face; every lamp and switch stands where the photos have it. Lit lamps as in a photo of the running machine."""
+    """Sheet-metal box with a bent face; every lamp and switch stands where the photos have it."""
     A, B, C = lay.A, lay.B, lay.C
     wa, wb, wc = lay.WA, lay.WB, lay.WC
     out = []
@@ -167,27 +169,26 @@ def operator_panel(m, arts):
             arts["ledge"],
         )
     )
-    tone = {None: "pd_lamp", 0: "pd_lit", 1: "pd_lit", 2: "pd_lithot"}
-    lamp = lambda x, v, on=None: out.append(dome("lamp", top, x, v, 4.55, m[tone[on]]))  # noqa: E731
-    for name in ("pc", "ma", "mb", "ac", "io"):
-        first = 2 if name in ("pc", "ma") else 0
-        for i in range(first, 18):
-            lamp(lay.COL[i], lay.ROWS[name], LIT[name].get(i - first))
+    lamp = lambda x, v, name: out.append(lens(m, top, x, v, 4.55, name))  # noqa: E731
+    for row, names in live.REGISTERS.items():
+        for x, n in zip(lay.COL[-len(names) :], names, strict=True):
+            lamp(x, lay.ROWS[row], n)
     for i, x in enumerate(lay.COL):
         if i != 1:
-            out.extend(toggle(m, top, x, lay.ROWS["ad"], up=i in (4, 15)))
+            out.extend(toggle(m, top, x, lay.ROWS["ad"], up=i in (4, 15), name=None if i else "extend"))
         out.extend(toggle(m, top, x, lay.ROWS["tw"]))
-    for i, v in enumerate(lay.MID_V):
-        lamp(lay.MID_X, v, {6: 1, 9: 2, 11: 1}.get(i))
-    for i, v in enumerate((49.3, 61.6, 74.1)):
-        lamp(123.0, v, 1 if i == 0 else None)
-        out.extend(toggle(m, top, 141.9, v, side=-0.42 if i == 0 else 0.0))
-    for i, x in enumerate(lay.RIGHT_X):
-        lamp(x, 105.7, 1 if i == 0 else None)
-        out.extend(toggle(m, top, x, 124.0, up=i == 0))
-        lamp(x, 157.6, {0: 0, 1: 0, 4: 2, 5: 1}.get(i))
-        if i < 5:
-            lamp(x, 191.4, {2: 0, 3: 1, 4: 2}.get(i))
+    for v, n in zip(lay.MID_V, live.STATUS, strict=True):
+        lamp(lay.MID_X, v, n)
+    for v, n in zip((49.3, 61.6, 74.1), live.MODES, strict=True):
+        lamp(123.0, v, n)
+        power = n == "power"  # the only one that is on: to the left
+        out.extend(toggle(m, top, 141.9, v, side=-0.42 if power else 0.42, name=None if power else n))
+    for x, sense, flag in zip(lay.RIGHT_X, live.SENSE, live.FLAGS, strict=True):
+        lamp(x, 105.7, sense)
+        out.extend(toggle(m, top, x, 124.0, name=sense))
+        lamp(x, 157.6, flag)
+    for x, n in zip(lay.RIGHT_X, live.IR, strict=False):
+        lamp(x, 191.4, n)
     for x, _ in lay.LEDGE:
         out.extend(lever(m, low, x, lay.LEDGE_V))
     return out
@@ -227,9 +228,9 @@ def header(m, arts):
             )
         )
     at = lambda u, v, d=0.0: (u, y - 0.2 - d, -v)  # noqa: E731
-    for row in pa.header_lamps():
-        for x, z in row:
-            out.append(dome("hlamp", at, x, -z, 4.4, m["pd_lamp"]))
+    for row, names in zip(pa.header_lamps(), live.HEADER, strict=True):
+        for (x, z), n in zip(row, names, strict=True):
+            out.append(lens(m, at, x, -z, 4.4, n))
     for s in (-1, 1):
         out.append(geo.cylinder("hole", 3.2, y - 0.5, y + 0.2, "y", m["pd_void"], (s * (w - 13), lay.H - 26), 12))
     return out

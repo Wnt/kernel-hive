@@ -15,6 +15,7 @@ import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import { boardFor } from './board';
 import MachineKeyboard from './board/MachineKeyboard';
 import type { Hall } from './hall/engine';
+import { pressButton } from './buttonKeys';
 import { heard } from './hall/liveStream';
 import Icon from './icons';
 import { modelKeys } from './modelKeys';
@@ -125,7 +126,10 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       onHold: setHolding,
       onLeave: latest.current.onLeave,
       onKeyboard: () => setKeyboard(true),
-      hand: { at: (at) => hall.touch.at(part, vm.id, at), click: (id) => hall.touch.click(part, vm.id, id) },
+      hand: { at: (at) => hall.touch.at(part, vm.id, at), click: (id) => {
+        hall.touch.click(part, vm.id, id);
+        pressButton(vm.id, id, latest.current.control);
+      } },
       keys,
     }));
     return () => {

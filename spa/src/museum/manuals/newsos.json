@@ -12,7 +12,8 @@
           "steps": [
             "Click the login field.",
             "Type demo and press Enter.",
-            "There is no password: the desktop opens by itself."
+            "There is no password: the desktop opens by itself.",
+            "Wait until Text Editor and Bitmap Editor are open. Then type a letter, or draw in the squares of the Bitmap Editor."
           ]
         },
         {
@@ -70,7 +71,7 @@
           ]
         },
         {
-          "p": "The same menu has Bitmap Editor, a small icon painter, Text Editor, and File Manager, which shows the directories as pictures."
+          "p": "The same menu has Bitmap Editor and Text Editor for a second page, and File Manager, which shows the directories as pictures."
         }
       ]
     }

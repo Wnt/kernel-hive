@@ -170,6 +170,25 @@ describe('scannerStore', () => {
   });
 });
 
+describe('a printed sheet for the scanner', () => {
+  const page = { page: 'p000012-cmyk.png', marks: [{ pen: 'ball', at: [1, 2, 3, 4] }] };
+  it('waits for the scanner that runs, and then knows its name', async () => {
+    vi.useFakeTimers();
+    try {
+      const answers = [new Response('{"error":"the scanner is running"}', { status: 409 }), new Response('{"original":"sheet-1-p000012"}')];
+      const call = vi.fn((_path: string, _init?: RequestInit) => Promise.resolve(answers.shift()!));
+      const store = createScannerStore({ base: B, call, refresh: () => {} });
+      const laid = store.lay('glass', page, page);
+      await vi.runAllTimersAsync();
+      expect(await laid).toBe(true);
+      expect(call).toHaveBeenCalledTimes(2);
+      // The glass has one side.
+      expect(JSON.parse(call.mock.calls[1][1]!.body as string)).toEqual({ on: 'glass', front: page });
+      expect(store.snapshot()).toMatchObject({ glass: 'sheet-1-p000012', error: null });
+    } finally { vi.useRealTimers(); }
+  });
+});
+
 describe('the drawing opens the scanner', () => {
   const state = { phase: 'ready', power: 'on', responsive: true, scanner: { models: true, originals: true, glass: { original: null }, feeder: { sheets: 0, loaded: false, documents: [] } } };
   const port = () => {

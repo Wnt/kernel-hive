@@ -16,6 +16,7 @@ SWATCH = {
     "bead": ((132, 146, 158), 0.45, 0), "yellow": ((222, 186, 40), 0.45, 0), "white": ((228, 228, 224), 0.45, 0),
     "red": ((168, 34, 34), 0.45, 0), "lockpl": ((150, 156, 154), 0.45, 0.2), "lens": ((52, 56, 44), 0.2, 0), "kwell": ((62, 62, 64), 0.6, 0),
     "dark": ((26, 26, 28), 0.6, 0), "black": ((16, 16, 17), 0.6, 0), "bridge": ((190, 188, 180), 0.3, 0.9), "cool": ((92, 94, 92), 0.5, 0.6),
+    "tray": ((222, 214, 198), 0.5, 0),
 }  # fmt: skip
 MM = 25
 
@@ -115,10 +116,10 @@ def av_sign(kind, ink):
 def keyplate():
     """The pale plate over the number pad: Silicon [cube] Graphics and three lock signs."""
     k, w, h = 16, 75, 20
-    ink = (62, 66, 74)
+    ink = (50, 54, 62)
     im = art.Image.new("RGBA", (w * k, h * k), (205, 210, 218, 255))
     y = round(7.4 * k)
-    a, b, c = wordmark("Silicon", 78, ink), cube_flat(round(9.4 * k), ink), wordmark("Graphics", 78, ink)
+    a, b, c = wordmark("Silicon", 74, ink, "Bold", 0.05), cube_flat(round(9.4 * k), ink), wordmark("Graphics", 74, ink, "Bold", 0.05)
     mid = round(37.6 * k)
     im.alpha_composite(b, (mid - b.width // 2, y - b.height // 2))
     im.alpha_composite(a, (mid - b.width // 2 - a.width - 12, y - a.height // 2))
@@ -246,8 +247,8 @@ def artwork(a):
     solid("barcode", barcode(), 0.5)
     solid("keyplate", keyplate(), 0.4)
     sheet.im.convert("RGB").save(f"{a}/o2_sheet.png")
-    shine.resize((1024, 512), art.Image.BOX).save(f"{a}/o2_shine.png")
+    shine.resize((1024, 512), art.Image.BOX).save(f"{a}/o2_sheet_shine.png")  # o2_shine.png belongs to the insides
     specks(f"{a}/speck_gran.png", (226, 226, 226), [(96, 104, 128), (120, 118, 116), (80, 84, 110)],
            [(255, 255, 255), (250, 250, 240)], seed=9)  # fmt: skip
-    out["keys"] = kb.legends(o2_keys.layout(), f"{a}/o2_keys.png", (58, 60, 66), "Nimbus Sans", TOPCUT)
+    out["keys"] = kb.legends(o2_keys.layout(), f"{a}/o2_keys.png", (40, 42, 48), "Helvetica Neue:style=Medium", TOPCUT)
     return out

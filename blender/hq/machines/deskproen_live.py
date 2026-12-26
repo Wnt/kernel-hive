@@ -1,4 +1,4 @@
-"""What works on the Compaq Deskpro EN SFF set: its lamps, the tray of the CD-ROM drive and the flap in the diskette slot
+"""What works on the Compaq Deskpro EN SFF set: its lamps, the tray of the CD-RW drive and the flap in the diskette slot
 (docs/lab/HQ-LIVE-PARTS.md). Sources: deskproen.sources.md, "Lamps and parts that open".
 
 The drawing code marks the objects of a control with `tag`; `controls` gathers them when everything stands in its place.
@@ -23,7 +23,7 @@ LAMPS = {
     "lamp_scroll": {"on": GREEN},
 }
 PARTS = {
-    "tray_cd": {"name": "CD-ROM tray", "open": {"move": (0, -122, 0), "time": 1.6}},
+    "tray_cd": {"name": "CD-RW tray", "open": {"move": (0, -122, 0), "time": 1.6}},
     "flap_fd0": {"name": "Diskette flap", "open": {"axis": (1, 0, 0), "deg": 84, "time": 0.25}},
     "button_cd": {"press": (0, 1.0, 0), "works": "tray_cd"},
     "button_fd0": {"press": (0, 2.0, 0)},
@@ -40,7 +40,15 @@ def flap(m, bump):
     """The flap between the roof of the niche and the lower lip, its upper edge risen like the roof; `bump` as in the case."""
     y, z = FLAP[1], FLAP[2]
     xs = [105, 99, 94, 88.5, 83, 77.5, 72, 67, 61]
-    line = [(36.6, 31.6), (126.4, 31.6), (126.4, z + 0.6), *((x, z + 0.6 + 1.5 * bump(x)) for x in xs), (36.6, z + 0.6)]
+    line = [
+        (35.4, 31.6),
+        (127.6, 31.6),
+        (127.6, z - 0.7),
+        (126.2, z + 0.75),
+        *((x, z + 0.75 + 1.55 * bump(x)) for x in xs),
+        (36.8, z + 0.75),
+        (35.4, z - 0.7),
+    ]
     ob = geo.prism("fill_fdflap", line, "y", y - 0.5, y + 0.5, m["flap"])
     return tag("flap_fd0", ob)
 
@@ -51,7 +59,7 @@ def behind_flap(m):
 
 
 def cd_tray(m, x, y, z, back):
-    """Tray and well behind the CD-ROM drive's door: x its middle, y its back, z the lower edge of its opening."""
+    """Tray and well behind the CD-RW drive's door: x its middle, y its back, z the lower edge of its opening."""
     moving, still = drive_tray(m, y, z, back)
     for ob in [*moving, *still]:
         geo.move(ob, (x, 0, 0))

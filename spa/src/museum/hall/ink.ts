@@ -1,0 +1,179 @@
+// What a visitor writes on printed sheets. It is kept as strokes, so that the
+// scanner can draw the same marks on its own picture of the page: the nibs here and
+// those of the printer's front end (markup.py in station-14-harness.patch) are alike.
+import { fetchTexture } from './files';
+import { TIGHT } from './lean';
+import type { Drawn, Page, Pages } from './pages';
+
+export type PenName = 'ball' | 'marker';
+/** Points x, y after each other, each 0 to 10000 from the top left of the page's picture. */
+export interface Stroke { pen: PenName; at: number[] }
+/** What is written on a page of the printer, by the name of its picture. */
+export interface Marked { page: string; marks: Stroke[] }
+
+export const WHOLE = 10000;
+/** The size of a page's picture as the printer draws it, which the nibs are measured on. */
+const [WIDE, HIGH] = [1216, 1712];
+const PENS: Record<PenName, { nib: number; color: string; cost: number; step: number }> = {
+  ball: { nib: 2.8, color: 'rgb(28 52 148)', cost: 1, step: 1 },
+  marker: { nib: 13, color: 'rgb(24 24 28)', cost: 4, step: 3 },
+};
+/** The printer takes no more than this on one side; the pen writes no more before that. */
+const MOST = { ink: 38000, strokes: 1900, points: 15000 };
+/** How far a point may be off the line without which the line looks the same, in pixels of the picture. */
+const FINE = 0.3;
+
+const far = (at: readonly number[], i: number, j: number) => Math.hypot(((at[j] - at[i]) * WIDE) / WHOLE, ((at[j + 1] - at[i + 1]) * HIGH) / WHOLE);
+
+/** The line without the points it can do without. */
+export function thin(at: readonly number[]): number[] {
+  const last = at.length - 2;
+  if (last < 4) return [...at];
+  const keep = new Set([0, last]);
+  const spans: [number, number][] = [[0, last]];
+  for (let span = spans.pop(); span; span = spans.pop()) {
+    const [from, to] = span;
+    const [bx, by] = [((at[to] - at[from]) * WIDE) / WHOLE, ((at[to + 1] - at[from + 1]) * HIGH) / WHOLE];
+    const long = bx * bx + by * by;
+    let [most, split] = [FINE, -1];
+    for (let i = from + 2; i < to; i += 2) {
+      const [px, py] = [((at[i] - at[from]) * WIDE) / WHOLE, ((at[i + 1] - at[from + 1]) * HIGH) / WHOLE];
+      const along = long ? Math.min(1, Math.max(0, (px * bx + py * by) / long)) : 0;
+      const off = Math.hypot(px - bx * along, py - by * along);
+      if (off > most) [most, split] = [off, i];
+    }
+    if (split < 0) continue;
+    keep.add(split);
+    spans.push([from, split], [split, to]);
+  }
+  return [...keep].sort((a, b) => a - b).flatMap((i) => [at[i], at[i + 1]]);
+}
+
+const costOf = ({ pen, at }: Stroke) => {
+  const { step, cost } = PENS[pen];
+  let sum = cost;
+  for (let i = 2; i < at.length; i += 2) sum += Math.max(1, Math.ceil(far(at, i - 2, i) / step)) * cost;
+  return sum;
+};
+
+type Context = Pick<CanvasRenderingContext2D, 'canvas' | 'beginPath' | 'moveTo' | 'lineTo' | 'stroke' | 'save' | 'restore'>
+  & { lineWidth: number; strokeStyle: unknown; lineCap: string; lineJoin: string; globalCompositeOperation: string };
+
+/** Draws a stroke, or what of it comes after its point `from`. */
+function paint(context: Context, { pen, at }: Stroke, from = 0) {
+  const { width, height } = context.canvas;
+  const { nib, color } = PENS[pen];
+  context.save();
+  // Ink never makes the print under it lighter.
+  Object.assign(context, {
+    globalCompositeOperation: 'darken', lineWidth: (nib * width) / WIDE, strokeStyle: color, lineCap: 'round', lineJoin: 'round',
+  });
+  const [first, ...rest] = Array.from({ length: at.length / 2 - from }, (_, i) => [(at[(from + i) * 2] * width) / WHOLE, (at[(from + i) * 2 + 1] * height) / WHOLE] as const);
+  context.beginPath();
+  context.moveTo(...first);
+  // A dot is a line that goes nowhere; without any length some browsers leave it out.
+  if (!rest.length) context.lineTo(first[0] + 0.01, first[1]);
+  for (const point of rest) context.lineTo(...point);
+  context.stroke();
+  context.restore();
+}
+
+interface Written { page: Drawn; strokes: Stroke[]; spent: number }
+
+const addressOfPage = (page: Page) => (typeof page === 'string' ? page : page.of ?? '');
+
+export class Ink {
+  private written = new Map<string, Written>();
+  private stroke: { on: Written; now: Stroke; spent: number } | null = null;
+
+  private sheet(url: string): Written {
+    const known = this.written.get(url);
+    if (known) return known;
+    const strokes: Stroke[] = [];
+    const page: Drawn = Object.assign(async () => {
+      const picture = await fetchTexture(url, { repeat: false, mipmaps: false, most: TIGHT ? 1200 : 2048 });
+      const image = picture.image as ImageBitmap;
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [image.width, image.height];
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      picture.dispose();
+      image.close();
+      for (const stroke of strokes) paint(context, stroke);
+      return canvas;
+    }, { of: url });
+    const made = { page, strokes, spent: 0 };
+    this.written.set(url, made);
+    return made;
+  }
+
+  /** A page as it looks now: the printer's picture until something is written on it. */
+  pageOf(url: string): Page {
+    const known = this.written.get(url);
+    return known?.strokes.length ? known.page : url;
+  }
+
+  /** The same page, to write on. */
+  toWrite(page: Page): Page { return this.sheet(addressOfPage(page)).page; }
+
+  /** What is written on a page. */
+  marksOn(url: string): Marked {
+    const name = decodeURIComponent(url.slice(url.lastIndexOf('/') + 1));
+    return { page: name, marks: (this.written.get(url)?.strokes ?? []).map(({ pen, at }) => ({ pen, at: [...at] })) };
+  }
+
+  /** A pen is put on a page. */
+  begin(pages: Pages, page: Page, pen: PenName, x: number, y: number) {
+    this.end();
+    const on = this.sheet(addressOfPage(page));
+    const points = on.strokes.reduce((sum, { at }) => sum + at.length / 2, 0);
+    if (on.spent >= MOST.ink || on.strokes.length >= MOST.strokes || points >= MOST.points) return;
+    const now: Stroke = { pen, at: [Math.round(x), Math.round(y)] };
+    on.strokes.push(now);
+    this.stroke = { on, now, spent: PENS[pen].cost };
+    this.draw(pages, 0);
+  }
+
+  /** And goes on there. */
+  go(pages: Pages, x: number, y: number) {
+    const { stroke } = this;
+    if (!stroke) return;
+    const { now: { at, pen }, on } = stroke;
+    const next = [Math.round(x), Math.round(y)];
+    if (next[0] === at[at.length - 2] && next[1] === at[at.length - 1]) return;
+    const cost = costOf({ pen, at: [...at.slice(-2), ...next] }) - PENS[pen].cost;
+    // Dry.
+    if (on.spent + stroke.spent + cost > MOST.ink) return;
+    stroke.spent += cost;
+    at.push(...next);
+    this.draw(pages, at.length / 2 - 2);
+  }
+
+  private draw(pages: Pages, from: number) {
+    const { on: { page }, now } = this.stroke!;
+    pages.write(page, (context) => paint(context, now, from));
+  }
+
+  /** The pen is lifted. */
+  end() {
+    if (!this.stroke) return;
+    const { on, now } = this.stroke;
+    this.stroke = null;
+    now.at = thin(now.at);
+    on.spent += costOf(now);
+  }
+
+  /** It was no stroke after all, as when a second finger comes to zoom. */
+  undo(pages: Pages) {
+    if (!this.stroke) return;
+    const { on, now } = this.stroke;
+    this.stroke = null;
+    on.strokes.splice(on.strokes.indexOf(now), 1);
+    pages.redo(on.page);
+  }
+
+  /** Forgets what was written on sheets that are gone: the printer uses the names of its pages again. */
+  keep(urls: ReadonlySet<string>) {
+    for (const url of this.written.keys()) if (!urls.has(url)) this.written.delete(url);
+  }
+}

@@ -48,8 +48,8 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "black": pl.material("black", "#222225", 0.5, normal=0.2, **g),
-        "silver": pl.material("silver", "#c0c0c0", 0.42, 0.25, normal=0.04, **g),
+        "black": pl.material("black", "#1e1f23", 0.5, normal=0.2, **g),
+        "silver": pl.material("silver", "#abaeb1", 0.42, 0.3, normal=0.04, speck=f"{a}/d5_flake.png", **g),
         "steel": pl.material("steel", "#c6c6c2", 0.32, 0.8),
         "key": pl.material("key", "#ffffff", 0.55, tex=f"{a}/sset_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sset_decals.png", blend=True),

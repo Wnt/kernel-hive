@@ -139,6 +139,10 @@ POINTER_METHODS: dict[str, tuple[set[str], tuple[str, ...], tuple[str, ...]]] = 
     # without `artist.ptrctl` the loop is not armed and the daemon has nothing
     # to talk to.
     "qemu-artist-closedloop": ({"artistctl"}, ("artist.ptrctl",), ("usb-tablet",)),
+    # v120: the Artist loop as a device of its own. kh-ptr (LEMU, streamhost/qemu-patches/lemu)
+    # reads the hardware cursor of whatever card the machine has and converges on the target; the
+    # Sun has a serial mouse and no absolute device. The ledger must show the device.
+    "qemu-khptr-closedloop": ({"artistctl"}, ("kh-ptr,chardev=",), ("usb-tablet",)),
     # rhapsody: an absolute pointer with NO absolute device and NO control loop.
     # Rhapsody DR2 keeps its own pointer coordinate in a known guest-RAM
     # structure, so the commanded coordinate is simply WRITTEN there and one

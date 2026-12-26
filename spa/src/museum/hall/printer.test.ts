@@ -1,8 +1,9 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Ray, Raycaster, Vector2, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { Ink } from './ink';
 import { PrinterRig, type PrinterState } from './printer';
 
-const SHUT: PrinterState = { flags: { doorClosed: true, tray2In: true, lidClosed: true }, bin: [], taken: [], feeder: null };
+const SHUT: PrinterState = { flags: { doorClosed: true, tray2In: true, lidClosed: true }, bin: [], taken: [], glass: [], feeder: null };
 
 function printer() {
   const machine = new Group();
@@ -22,7 +23,7 @@ function printer() {
   const scene = new Group().add(machine);
   const stand = new Group().add(scene);
   stand.position.set(4, 0.72, -2);
-  const rig = new PrinterRig(scene, () => {});
+  const rig = new PrinterRig(scene, () => {}, new Ink());
   rig.stand();
   const settle = (state: PrinterState) => {
     rig.show(state);
@@ -66,6 +67,24 @@ describe('the printer in the hall', () => {
     expect(['door', 'tray1']).toContain(seen(0, 900, 330, [0, -1, 0]));
     settle(SHUT);
     expect(seen(0, 900, 330, [0, -1, 0])).toBeNull();
+  });
+
+  it('has room for a sheet on the glass while the lid is up, and in the feeder while it is shut', () => {
+    const { rig, settle, machine } = printer();
+    const under = (x: number, z: number) => rig.scannerUnder(new Ray(machine.localToWorld(new Vector3(x, 1400, z)), new Vector3(0, -1, 0)))?.name ?? null;
+    expect([under(30, -50), under(180, 0), under(-70, 400)]).toEqual(['feeder', 'feeder', null]);
+    settle({ ...SHUT, flags: { lidOpen: true } });
+    expect([under(40, 0), under(-70, 400)]).toEqual(['glass', null]);
+  });
+
+  it('has the pens beside the printed sheets, and not there while they are at the ones in hand', () => {
+    const { rig, seen } = printer();
+    expect([seen(64, 900, 330, [0, -1, 0]), seen(95, 900, 330, [0, -1, 0])]).toEqual(['ball', 'marker']);
+    const leaf = { key: 'one', pages: ['/one'], words: 'one' };
+    rig.pickUp([leaf], true);
+    expect(rig.writer.open).toBe(true);
+    rig.putDown();
+    expect(rig.writer.open).toBe(false);
   });
 
   it('folds the door down as tray 1 with its end swung out, and back up again', () => {

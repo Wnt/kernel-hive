@@ -36,8 +36,8 @@ No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5
 | "5000" tab | 44 x 10 mm U-shaped groove; zeros traced from the poster's 7000, the 5 drawn to match | photo 05, 5311AP front, gallery 02 | SCALED |
 | DVD-ROM drive (upper) | front 146.4 x 41.2, tray door, lamp, pinhole, eject button, raised DVD ROM and disc marks | photo 05 | MEASURED |
 | CD-RW drive (lower) | same, printed CD-R/RW mark, raised disc mark | photo 05 | MEASURED |
-| Disc and DVD marks | redrawn freehand after the photo | photo 05 | SCALED |
-| Floppy drive, blank below it | 101.2 x 26 and 101.2 x 25.4 mm | photo 05 | MEASURED |
+| Disc and DVD marks | redrawn freehand after the photo, the word COMPACT right of the stem of the d | photo 05 | SCALED |
+| Floppy drive, blank below it | 101.2 x 26 and 101.2 x 25.4 mm; the shutter in the slot pale like the front | photo 05 | MEASURED |
 | USB door | 43.6 x 50.4 mm, half-round finger dimple; opens, see "Lamps and parts that open" | photos 05, 5311AP front | MEASURED |
 | Store behind the lid | tub with a round bed, two finger hollows, speaker grille and hinge bar; the lid opens, see "Lamps and parts that open" | photos 10, 11; VF 5008US | SCALED, depths ESTIMATE |
 | Left flank behind the moulding | dark channel with one raised strip in it, 13 mm wide | photo 12 | SCALED |
@@ -53,7 +53,7 @@ No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5
 | Fan | 92 mm, hub with gold label (print left out), wire guard of five rings and four arms, four cross-head screws at 82.5 mm; seven blades | photo 14 | MEASURED; number of blades ESTIMATE |
 | Mains inlet | IEC 60320 C14 on its side, 31 x 23.2 mm, bevels to the right, two screws | photo 14 | MEASURED |
 | Power supply edge | eight rolled teeth, four of them welded | photo 14 | MEASURED, tooth shape SCALED |
-| Sheet metal | bright bluish zinc with crystals, drawn | photos 13, 14 | colour by eye |
+| Sheet metal | silvery, slightly green zinc with a fine rolled weave, no crystals to be seen; the card brackets bright nickel | photos 13, 14 | colour by eye |
 | Case screws | four black round-head screws with a cross | photo 14 | MEASURED |
 | Round vent | 87 holes of 6.3 mm in eleven rows, 4-7-8-9-10-11-10-9-8-7-4, plus four large and four small screw holes | photo 14 | MEASURED; counted |
 | Port shield | 49 x 154 mm, set back 3.4 mm | photos 13, 14 | MEASURED, depth ESTIMATE |
@@ -64,7 +64,7 @@ No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5
 | USB, network | two USB A on end, one RJ45, latch to the right | photos 13, 14 | MEASURED |
 | Port marks | keyboard, mouse, A, B, IOIOI, printer, audio arrows, microphone, USB, network, all turned 90 degrees | photo 13 | SCALED |
 | Graphics card | in the second slot, blue DE-15 female between two posts | photo 14 | MEASURED |
-| Slots 1, 3, 4 | closed by plain covers | CD `remback.gif` | SCALED |
+| Slots 1, 3, 4 | closed by plain covers of bright metal, like the brackets of the two cards in photo 14 | CD `remback.gif` | SCALED |
 | "Powered speakers required" label | 32 x 16 mm, wording and layout as printed, 225002-001 is Compaq's print number | photo 13 | MEASURED |
 | Thumb latch | twelve ribs and a triangle, 43 mm high, 13 mm proud; embossed directions 1 and 2 to its left, 22 x 70 mm | photos 12, 13, 14 | MEASURED, profile ESTIMATE |
 | Way the panels come off | side: latch down, slide, take off; front: straight forward | photo 14 marks; CD chapter 9 (8000 series) | side SCALED, front ESTIMATE |

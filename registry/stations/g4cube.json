@@ -26,11 +26,11 @@
     }
   },
   "render": {
-    "stationsManifestOrder": 111,
-    "bindingOrder": 139,
-    "goldenOrder": 111,
+    "stationsManifestOrder": 112,
+    "bindingOrder": 140,
+    "goldenOrder": 112,
     "bringUpGroup": 8,
-    "signalOrder": 132,
+    "signalOrder": 133,
     "stationsManifestPrelude": "\n# g4cube (slot 235) — a Power Mac G4 Cube with Mac OS X 10.1 on QEMU mac99 under TCG,\n# from /opt/qemu-g4cube (the ppc fork plus the screamer sound chip). kh-ramabs pointer.\n",
     "bindingPrelude": ""
   },
@@ -73,7 +73,7 @@
       "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/g4cube/signaling.json",
       "SH_CERT_ROTATE_DAYS": "10"
     },
-    "bringUpOrder": 139,
+    "bringUpOrder": 140,
     "vmidLabel": 235,
     "qemu": {
       "mode": "verbatim",

@@ -10,6 +10,8 @@ here, so adding a route to the server cannot silently publish it.
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 # Server-side feature reach (serve/probes.py). Two names for one module: the
 # serving process puts `scripts/serve` on sys.path, the unit-test runner works
 # from `scripts/`. probes.py aliases itself into both so the counters cannot
@@ -508,7 +510,7 @@ def allows(path: str, user: dict | None, own_signal: str | None = None, ended_si
     return allowed
 
 
-def landing_for(user: dict | None) -> str:
+def landing_for(user: dict | None, asked: str = "") -> str:
     """Where to send a browser that was refused an HTML page. A walk-in belongs
     on the walk-in landing page, not on the invited plane's login screen, and an
     invited visitor, who has signed in already, at the front door.
@@ -517,10 +519,11 @@ def landing_for(user: dict | None) -> str:
     their front door: this redirect only ever fires for a GATED page, and the
     honest answer to "you asked for /admin signed out" is still the login form.
     A stranger reaching the museum asks for `/`, which is open, and never
-    arrives here at all.
+    arrives here at all. `asked` is the request target they were refused; the login
+    page returns them to it (authui/common.js `afterSignIn` decides whether it may).
     """
     if not user:
-        return "/login"
+        return f"/login?next={quote(asked, safe='/')}" if asked else "/login"
     return "/walkin" if user.get("role") == "walkin" else "/"
 
 

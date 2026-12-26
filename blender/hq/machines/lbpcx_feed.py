@@ -161,7 +161,7 @@ def power_cord(m):
 
 
 def video_cable(m):
-    """Cable of the 37-way video interface: plugged in at the left side, its other plug for the computer lies beside the machine."""
+    """Cable of the video interface: 37-way plug in the socket on the left side, 25-way plug for the PERQ lying beside the machine."""
     y, z = lay.DSUB
     x = -lay.PX + 20
     size = {"screws": 63.5, "cord": 9.5, "thumb": 2.6, "out": 12}
@@ -178,8 +178,12 @@ def video_cable(m):
         (a - 26, 206, 7.5),
     ]
     out.append(geo.tube("video", pts, 5.2, m["dark"], 10, 6))
-    far = ports.dsub_plug(m, 0, 0, 0, 69, 15, 34, "dark", **size)
-    far.append(geo.box("dflange", (69.3, 1, 12.5), (0, 0.4, -6.25), m["steel"], 0.4, 1))
+    # the computer's end is 25-way, with pins: its shell goes over that of the joint in `perq.py`, whose face is at y = 0 here
+    far = [o for o in ports.dsub_plug(m, 0, 0, 0, 53, 15, 34, "dark", **(size | {"screws": 47.04})) if not o.name.startswith("dnose")]
+    far.append(geo.box("dplug", (53, 3.8, 14.6), (0, 3.9, -7.3), m["dark"], 0.8, 1))
+    far.append(geo.box("dflange", (53.04, 1, 12.5), (0, 1.6, -6.25), m["steel"], 0.4, 1))
+    pins = ports.dsub(m | {"gold": m["pins"]}, None, 25, 0, 0, -1.5, male=True, posts=False)
+    far += [geo.move(o, (0, 0, 0), (0, 0, 180)) for o in pins]
     return out + [geo.move(o, (a - 26, 206 + 50, 7.8), (0, 0, 180)) for o in far]
 
 

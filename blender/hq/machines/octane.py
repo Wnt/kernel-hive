@@ -18,7 +18,7 @@ import commodore as cbm
 import geo
 import pipeline as pl
 
-from machines import merge, octane_art, octane_front, octane_input, octane_rear, paint, place
+from machines import merge, octane_art, octane_front, octane_input, octane_live, octane_rear, paint, place
 from machines import octane_case as case
 from machines import octane_shape as shape
 from machines.octane_inside import open_art, open_kit
@@ -35,14 +35,14 @@ def materials(a):
     g = {"grain": a}
     gran = f"{a}/speck_gran.png"
     m = {
-        "teal": pl.material("teal", "#245a67", 0.46, normal=0.28, **g),
-        "tealin": pl.material("teal_in", "#1f525c", 0.5),
-        "blank": pl.material("blank", "#1f505c", 0.45),
-        "button": pl.material("button", "#245a67", 0.4),
+        "teal": pl.material("teal", "#195968", 0.44, normal=0.2, **g),
+        "tealin": pl.material("teal_in", "#17505c", 0.5),
+        "blank": pl.material("blank", "#164d5a", 0.45),
+        "button": pl.material("button", "#1b5356", 0.46),
         "base": pl.material("base", "#424b52", 0.5, **g),
         "cast": pl.material("cast", "#b4b8b7", 0.55, 0.25, speck=f"{a}/octane_cast.png"),
         "sheet": pl.material("sheet", "#cdd0d0", 0.36, 0.5, speck=f"{a}/octane_zinc.png"),
-        "gilt": pl.material("gilt", "#cbc7b9", 0.34, 0.5, speck=f"{a}/octane_gilt.png"),
+        "gilt": pl.material("gilt", "#cbcac4", 0.34, 0.5, speck=f"{a}/octane_gilt.png"),
         "zinc": pl.material("zinc", "#cbc9c1", 0.4, 0.5),
         "steel": pl.material("steel", "#cfcfca", 0.28, 0.9),
         "nickel": pl.material("nickel", "#cdc8bd", 0.32, 0.8),
@@ -117,9 +117,9 @@ def build(a, arts):
         "cover": [case.cover(m)],
         "bezel": [case.left_strip(m), case.lower(m), case.back_roof(m), case.eave_run(m, 1), case.eave_run(m, -1), case.step_wall(m), *front.recess(m, arts), *front.switches(m, arts), *front.release(m), *low_print],
         "blanks": front.blanks(m),
-        "lamp": front.light_bar(m),
-        "door": [case.door(m), case.step_wall(m, True), *door_print],
-        "arm": front.arm(m),
+        "lamp": [*front.light_bar(m), *octane_live.glow(m)],
+        "door": octane_live.tag("door_front", case.door(m), case.step_wall(m, True), *door_print),
+        "arm": octane_live.tag("door_arm", *front.arm(m)),
         "system": rear.system_module(m, arts),
         "xio": rear.xio_module(m, arts),
         "pci": rear.pci_blank(m, arts),
@@ -155,6 +155,7 @@ def build(a, arts):
         "groups": {"octane": sets["body"], "keyboard": keys, "mouse": mouse, "cables": leads},
         "ground": paint(m["base"]),
         "noao": ("cables",),
+        "controls": octane_live.controls(AT, [ob for p in panels.values() for ob in p["parts"]], keys),
         "far": lambda: far(m),
         "far_size": 2048,
         "ao_size": {"octane": (2048, 2048), "keyboard": (1024, 1024), "mouse": (512, 512)},

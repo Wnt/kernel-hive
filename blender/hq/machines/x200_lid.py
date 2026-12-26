@@ -76,7 +76,7 @@ def shell(m):
                 None,
             )
         ],
-        m["cardc"],
+        m["black"],
     )
     # back: front-cap seam, shallow label field
     geo.cut(ob, [geo.box("c", (300, 2, 0.4), (0, BACK + 0.65, 93.0), None, 0)], m["dark"])

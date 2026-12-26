@@ -24,6 +24,7 @@ W, ZB, ZT = 501.0, 86.0, 498.0
 TOPCUT = (6.2, 4.4)
 U = kb.U
 CASE_W = 24 * U + 24 + 10.0  # keyboard
+INPUTS = (-121.0, -110.6)  # the monitor's two input lamps, off Sun's front photo
 
 
 # --- art --------------------------------------------------------------------
@@ -54,8 +55,9 @@ def side_vent(k=12):
     return im.resize((round(w * 6), round(h * 6)), art.Image.LANCZOS)
 
 
-def controls(k=12, ink=(96, 95, 108)):
-    """Marks over the buttons of the monitor's lower strip, 330 x 14 mm. Their order and signs: GDM-5410 manual, page 5."""
+def controls(k=12, ink=(96, 95, 108), lamps=False):
+    """Marks over the buttons of the monitor's lower strip, 330 x 14 mm. Their order and signs: GDM-5410 manual, page 5. With `lamps` the
+    figures of the two inputs stand over lamps of their own (INPUTS), as in the manual; without, over nothing, with a printed mark."""
     s = 2
     q = k * s
     im = art.Image.new("RGBA", (330 * q, 14 * q), (*ink, 0))
@@ -71,7 +73,10 @@ def controls(k=12, ink=(96, 95, 108)):
         d.line((at(-153.7 + s1 * 3.0), 4 * q, at(-153.7 + s1 * 1.8), 4 * q), fill=c, width=t)
         d.polygon([(at(-153.7 + s1 * 1.0), 4 * q), (at(-153.7 + s1 * 2.0), 3.2 * q), (at(-153.7 + s1 * 2.0), 4.8 * q)], fill=c)
     d.rounded_rectangle((at(-135.3), 2.8 * q, at(-131.3), 5.4 * q), 0.8 * q, outline=c, width=t)
-    for i, x in enumerate((-119.6, -109.2)):
+    for i, x in enumerate(INPUTS if lamps else (-119.6, -109.2)):
+        if lamps:
+            d.text((at(x), 5.0 * q), "12"[i], font=f, fill=c, anchor="mm")
+            continue
         d.text((at(x), 10.4 * q), "12"[i], font=f, fill=c, anchor="mm")
         d.polygon([(at(x - 0.9), 8.6 * q), (at(x + 0.9), 8.6 * q), (at(x), 7.2 * q)], fill=c)
     for x, r in ((63.8, 1.5), (114.5, 1.5)):
@@ -254,6 +259,19 @@ def foot(m):
         return [geo.Vector((rx * math.cos(t), y + ry * math.sin(t), z(rx * math.cos(t)) if callable(z) else z)) for t in up.ring(n)]
 
     out.append(geo.loft("bowl", [ring(122, 122, 122), ring(120, 120, 104), ring(110, 112, 86), ring(95, 98, 68), ring(82, 82, 56), ring(78, 78, 52)], m["violet"], False, True))
+    def wall(z):
+        tab = ((52, 78), (56, 82), (68, 98), (86, 112), (104, 120), (122, 122))
+        return next(p + (q - p) * (z - u) / (v - u) for (u, p), (v, q) in zip(tab, tab[1:], strict=False) if z <= v)
+
+    bm = geo.bmesh.new()  # air slots in the rear of the bowl: four rows of 17, 125 mm wide
+    for z in (73, 86.5, 100, 113.5):
+        for i in range(-8, 9):
+            q = []
+            for dx, dz in ((-2.0, -4.8), (2.0, -4.8), (2.0, 4.8), (-2.0, 4.8)):
+                x, r = 7.6 * i + dx, wall(z + dz) + 0.35
+                q.append(bm.verts.new((x, yc + math.sqrt(r * r - x * x), z + dz)))
+            bm.faces.new(q[::-1])
+    out.append(geo._link("bowlslots", bm, m["dark"]))
     out.append(geo.loft("neck", [ring(80, 78, 56), ring(81, 79, 54), ring(81, 79, 40), ring(84, 82, 30)], m["violet"], True, True))
 
     def plan(d):
@@ -313,14 +331,17 @@ def keyboard(m, arts, usb=False):
 
     def plan(d, f=0.0):
         xs = [-hw + d + (2 * hw - 2 * d) * i / n for i in range(n + 1)]
-        return [(x, front + d + f) for x in xs] + [(x, krear(x) - d) for x in xs[::-1]]
+        a, b = front + d + f, krear(hw - d) - d
+        ends = [a + (b - a) * (r / 8) ** 1.3 for r in range(1, 8)]  # where the rows of the lid end, so that the ends follow its curve
+        right, left = [(hw - d, y) for y in ends], [(d - hw, y) for y in ends[::-1]]
+        return [(x, a) for x in xs] + right + [(x, krear(x) - d) for x in xs[::-1]] + left
 
     def lid(x, y):
         """Top surface: the slope of the keys, rolled off towards the typist."""
         e = max(0.0, (KY - 5 * U - 3 - y) / 19)
         return ktop(y) - 9.0 * e**2.2
 
-    loops = [geo.xy(plan(3.0, 5), 10.0), geo.xy(plan(0.4, 0.8), 10.0), geo.xy(plan(0.0), lambda x, y: min(lid(x, y) - 2.6, 14 + (y - front) * 0.3)),
+    loops = [geo.xy(plan(3.0, 5), 10.0), geo.xy(plan(0.4, 0.8), lambda x, y: min(lid(x, y) - 2.7, 10.0)), geo.xy(plan(0.0), lambda x, y: min(lid(x, y) - 2.6, 14 + (y - front) * 0.3)),
              geo.xy(plan(0.0), lambda x, y: lid(x, y) - 2.2), geo.xy(plan(0.7), lambda x, y: lid(x, y) - 0.6), geo.xy(plan(2.2), lid)]  # fmt: skip
     bm = geo.bmesh.new()
     vs = [[bm.verts.new(p) for p in lp] for lp in loops]
@@ -334,9 +355,10 @@ def keyboard(m, arts, usb=False):
     for r in range(1, 9):
         row = []
         for i in range(n + 1):
-            f, b = ups[i].co, ups[2 * n + 1 - i].co
-            y = f.y + (b.y - f.y) * (r / 8) ** 1.3
-            row.append(ups[2 * n + 1 - i] if r == 8 else bm.verts.new((f.x, y, lid(f.x, y))))
+            f, b = ups[i], ups[2 * n + 8 - i]
+            y = f.co.y + (b.co.y - f.co.y) * (r / 8) ** 1.3
+            edge = b if r == 8 else ups[2 * n + 16 - r] if i == 0 else ups[n + r] if i == n else None
+            row.append(edge or bm.verts.new((f.co.x, y, lid(f.co.x, y))))
         for i in range(n):
             bm.faces.new((prev[i], prev[i + 1], row[i + 1], row[i]))
         prev = row
@@ -467,7 +489,7 @@ def far_mouse(m):
 def materials(m, a):
     pl, g = uc.pl, {"grain": a}
     m["mcase"] = pl.material("mcase", "#b7b6c3", 0.52, normal=0.2, **g)
-    m["violet"] = pl.material("violet", "#544c86", 0.6, normal=0.2, **g)
+    m["violet"] = pl.material("violet", "#5e5594", 0.72, normal=0.2, **g)
     m["screen"] = pl.material("screen", "#1d2728", 0.12)
     m["tube"] = pl.material("tube", "#1d2728", 0.12)
     m["key"] = pl.material("key", "#dcdce0", 0.5, tex=f"{a}/type6.png")

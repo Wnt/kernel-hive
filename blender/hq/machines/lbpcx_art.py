@@ -152,7 +152,7 @@ def cassette_label(k=16):
 # colour patches of the print sheet
 FLAT = {"black": (24, 24, 25), "dark": (43, 41, 40), "dark2": (58, 55, 53), "cart": (33, 32, 33), "cartgrey": (92, 92, 92), "case": (214, 208, 194), "caseshade": (180, 174, 160),
         "zinc": (164, 166, 164), "solder": (190, 190, 186), "paper": (238, 238, 234), "drum": (62, 116, 108), "spring": (150, 150, 146), "mark": (232, 230, 222), "rubber": (48, 48, 50),
-        "strap": (196, 190, 172), "louvre": (16, 16, 17)}  # fmt: skip
+        "strap": (196, 190, 172), "louvre": (16, 16, 17), "groove": (112, 107, 97)}  # fmt: skip
 
 
 def artwork(a):

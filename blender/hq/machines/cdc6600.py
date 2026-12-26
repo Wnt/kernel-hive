@@ -49,7 +49,7 @@ def open_kit(a, arts):
 
 def materials(a):
     m = {
-        "grey": pl.material("cd_grey", "#66625f", 0.5, grain=a, normal=0.3),
+        "grey": pl.material("cd_grey", "#626468", 0.5, grain=a, normal=0.3),
         "cream": pl.material("cd_cream", "#d6cdb6", 0.42, grain=a, normal=0.15),
         "print": pl.material("cd_print", "#ffffff", 0.45, tex=f"{a}/cdc6600_print.png", shine=f"{a}/cdc6600_shine.png"),
         "screen": pl.material("screen", "#26322a", 0.1),

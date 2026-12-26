@@ -8,3 +8,5 @@ It is a stand-in of the period (2008, the SIMATIC's manual is from 2010), not a 
 | Whole monitor | 414 mm wide, 440 mm high as set | `dc5800.sources.md` | as there |
 | Border of the panel | the empty side faces of the shared mesh are removed: they streaked the black bars | - | repair, no change of shape |
 | Video and mains cords | left out | - | - |
+
+`lamp_monitor` is the lamp of the dc5800's monitor: place, colours and source are in `dc5800.sources.md`.

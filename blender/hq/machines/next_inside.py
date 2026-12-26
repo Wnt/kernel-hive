@@ -207,7 +207,7 @@ INFO = {
     "diskette_drive": ("Diskette drive", "Sony 3.5-inch drive for 2.88 MB disks. There is no eject button: the computer pushes the disk out.", [(4, (0, 0, 120), (0.2, 0.6)), (4, (300, -90, 0), (0.6, 1))], 1024, None),
     "cable_diskette": ("Diskette ribbon", "34 wires between the drive and the logic board, folded to turn the corner.", [(4, (0, 0, 12), (0, 0.2))], None, "diskette_drive"),
     "fan": ("Fan", "The one fan of the machine: it blows down into a box and out between the fins.", [(5, (0, 0, 110), (0, 0.5)), (5, (0, -190, 0), (0.5, 1))], 512, None),
-    "cable_power": ("Power cable", "+5 V, +12 V and -12 V for the board.", [hinge(6, (-146, Y + 137, 43), (0, 1, 0), -16, (0, 0.12)), hinge(6, (-146, Y + 137, 43), (0, 0, 1), -55, (0.12, 0.3))], None, "power_supply"),
+    "cable_power": ("Power cable", "+5 V, +12 V and -12 V for the board.", [hinge(6, (-146, Y + 137, 43), (0, 1, 0), -16, (0, 0.12)), hinge(6, (-146, Y + 137, 43), (0, 1, 0), -55, (0.12, 0.3))], None, "power_supply"),
     "logic_board": ("Logic board", "Motorola 68040 at 25 MHz under the black heat sink, a 56001 signal processor for sound, and twelve bits of colour a dot.", [(6, (0, -22, 0), (0.3, 0.5)), (6, (0, 0, 130), (0.5, 1))], 2048, None),
     "memory": ("Memory modules", "Eight sockets for 72-pin modules, up to 32 MB.", [(7, (0, 0, 70))], 1024, "logic_board"),
     "power_supply": ("Power supply", "Made by Sony: 5 volts at 7 amperes, 12 volts at 4.", [(8, (0, -8, 0), (0, 0.2)), (8, (0, 0, 110), (0.2, 1))], 1024, None),

@@ -145,6 +145,38 @@ def simple(lines, w, h, mm, bg=(*INK, 0), spec=OBL, k=8):
     return s.done()
 
 
+def controller():
+    """Signs of the system controller, 146 x 64 mm: over the lamps, the keys and round the key switch (guide, figures 2-3 and 2-14)."""
+    s, w = Sheet(146, 64, 7), (226, 226, 222, 255)
+
+    def ln(pts, t=0.7):
+        s.d.line([(x * s.k, y * s.k) for x, y in pts], fill=w, width=round(t * s.k), joint="curve")
+
+    def box(x, y, a, b, fill=None):
+        s.d.rectangle([v * s.k for v in (x - a, y - b, x + a, y + b)], outline=w, fill=fill, width=round(0.6 * s.k))
+
+    ln([(25, 18), (25, 8), (31, 8), (31, 13), (25, 13)])  # flag: fault
+    s.d.ellipse([v * s.k for v in (50, 11, 54, 15)], outline=w, width=round(0.7 * s.k))  # rays: power
+    for i in range(8):
+        c, q = math.cos(math.pi * i / 4), math.sin(math.pi * i / 4)
+        ln([(52 + 3.2 * c, 13 + 3.2 * q), (52 + 5.4 * c, 13 + 5.4 * q)])
+    y = 55
+    box(12, y, 4, 5)  # menu, scroll up, scroll down, execute
+    for d in (-2.6, -0.9, 0.9, 2.6):
+        ln([(9.6, y + d), (14.4, y + d)], 0.6)
+    for x, way in ((30, -1), (48, 1)):
+        box(x, y, 4.4, 5)
+        ln([(x, y - 3 * way), (x, y + 3 * way)], 0.8)
+        ln([(x - 2, y + 1 * way), (x, y + 3.2 * way), (x + 2, y + 1 * way)], 0.8)
+    ln([(66, y - 6), (72, y), (66, y + 6), (60, y), (66, y - 6)])
+    ln([(68, y - 2), (68, y + 1), (64, y + 1), (65.4, y - 0.6)], 0.6)
+    x, z = 112, 53  # the key's middle; off, on, manager
+    s.d.ellipse([v * s.k for v in (x - 21, z - 21, x - 15, z - 15)], outline=w, width=round(0.7 * s.k))
+    ln([(x, z - 27), (x, z - 21)], 0.8)
+    ln([(x + 14, z - 14), (x + 20, z - 20), (x + 23, z - 20.5), (x + 20.6, z - 23.2)], 1.3)  # the wrench; the hand that holds it is too small to draw
+    return s.done()
+
+
 def small_print():
     """Label of the SCSI boxes: two lines of print too small to read, drawn as grey marks and no letters."""
     import random
@@ -169,9 +201,9 @@ def rating():
 
 def badge():
     """Option badge of the lower door: a cube and light lettering on purple."""
-    s = Sheet(70.5, 15.5, 12, (148, 92, 186, 255))
+    s = Sheet(70.5, 15.5, 12, (174, 122, 212, 255))
     k = s.k
-    s.d.rectangle((0.5 * k, 0.5 * k, 70 * k, 15 * k), outline=(196, 160, 216, 255), width=round(0.4 * k))
+    s.d.rectangle((0.5 * k, 0.5 * k, 70 * k, 15 * k), outline=(214, 184, 232, 255), width=round(0.4 * k))
     c = sgi_art.cube_flat(round(8.4 * k), (244, 236, 250))
     s.im.paste(c, (round(3 * k), round(3.5 * k)), c)
     f = (246, 240, 250, 255)
@@ -255,7 +287,7 @@ def tiles(a):
         who[e < best] = i
         best = np.minimum(e, best)
     noise = onyx_band._noise
-    g = 214 + rng.uniform(-8, 8, 420)[who] + noise(n, n, 90, 60, 1.2, 32) * 4.5 + noise(n, n, 0, 110, 80, 33) * 6 + noise(n, n, 20, 40, 26, 36) * 3 + noise(n, n, 0, 3, 3, 35) * 2
+    g = 216 + rng.uniform(-2.5, 2.5, 420)[who] + noise(n, n, 90, 60, 1.2, 32) * 4.5 + noise(n, n, 0, 110, 80, 33) * 3 + noise(n, n, 20, 40, 26, 36) * 1.2 + noise(n, n, 0, 3, 3, 35) * 2
     lay = art.Image.new("L", (n, n), 0)
     d = art.ImageDraw.Draw(lay)
     for _ in range(46):
@@ -284,10 +316,14 @@ def tiles(a):
     im.resize((1080, 1080), art.Image.LANCZOS).convert("RGB").save(f"{a}/onyx_mesh.png")
 
 
+# plain colours of small parts: a patch each in the printed sheet, so that they need no material of their own
+PATCH = {"grey": "#a3a7a1", "white": "#dcdad2", "foam": "#3a3a39", "black": "#101011", "edge": "#5c5e60", "red": "#9c2a26"}
+
+
 def artwork(a):
     tiles(a)
     out = {}
-    prints, decals = art.Atlas(3072, 1280, (30, 30, 32, 255)), art.Atlas(2304, 2048)
+    prints, decals = art.Atlas(3072, 1280, (30, 30, 32, 255)), art.Atlas(2304, 2496)
 
     def put(atlas, name, im):
         out[name] = (atlas.add(im.convert("RGBA")), im.width / im.height)
@@ -317,6 +353,11 @@ def artwork(a):
     for n in ("ANALOG 1", "ANALOG 2", "DIGITAL", "Sirius Video", "tty_77", "1", "2", "3"):
         put(decals, n, simple((n,), 24 if len(n) > 6 else 12 if len(n) > 1 else 4, 4.4, 2.7, spec=BOLD if n[0] in "AD" else OBL))
     put(decals, "blank", small_print())
+    put(decals, "controller", controller())
+    out["patch"] = {}
+    for n, col in PATCH.items():
+        q = prints.add(art.Image.new("RGBA", (12, 12), (*bytes.fromhex(col[1:]), 255)))
+        out["patch"][n] = ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2)
     strip = Sheet(102, 1.7, 8, (112, 104, 96, 255))  # contact fingers, 2.5 mm apart
     for i in range(40):
         strip.d.rectangle([v * strip.k for v in (0.7 + i * 2.5, 0.2, 2.2 + i * 2.5, 1.5)], fill=(196, 112, 68, 255))

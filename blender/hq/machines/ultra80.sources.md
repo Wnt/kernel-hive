@@ -40,6 +40,12 @@ Photos are private references, named here by path only.
 | Keyboard | Type 6, US UNIX layout, 19.05 mm pitch, Sun logo 35 mm wide | `muut/kuvat/sunoheis/type6-xah-*.jpg`, `type6-dex-835497.jpg` | SCALED; side profile, rear and underside ESTIMATE; PENDING: request 379 |
 | Mouse | three-button Crossbow, 118 x 64 mm | `type6-dex-835497.jpg` | shape SCALED; size and underside ESTIMATE; PENDING: request 378 |
 
+Second look, 26 December 2026, each against Sun's own photos (`kasikirja-*_front_zoom.jpg`, `naytto-prem-365-1399_*.jpg`): the seams of
+the lower bezel's intakes end at the crease and no longer cross the whole front; a dark rim stands behind the gap of each drive bay
+and of the power button, so that no pale chassis shows through as a line of light; the display's violet is a little lighter and duller;
+its swivel bowl has four rows of 17 air slots at the rear (rows and number SCALED from `naytto-prem-365-1399_rear.jpg`).
+The gaps of the drive bays are grey and not black, as in the front photo.
+
 ## View | photo
 
 | View | Photo |
@@ -53,6 +59,23 @@ Photos are private references, named here by path only.
 | ref_naytto_edesta, _sivu, _takaa | `muut/kuvat/sunoheis/naytto-prem-365-1399_front.jpg`, `_side.jpg`, `_rear.jpg` |
 | ref_nappaimet | `muut/kuvat/sunoheis/type6-dex-835497.jpg` |
 | ref_numerot | `muut/kuvat/sunoheis/type6-xah-right.jpg` |
+
+## Lamps and parts that open
+
+Code: `ultra80_live.py`; the lenses on the keyboard come from `v120_live.py`.
+
+| Lamp | Place | Meaning and source | Lit colour | Status |
+|---|---|---|---|---|
+| `lamp_power` | the dot in the middle of the power button, 2.6 mm across | service manual 805-6618, section 3.7: lit while the system runs; page 7-14 shows the LED on the lead of the power switch. The Blade 1000 has the same button, and its manual names the dot "Power indicator LED" | green, from a running Blade 1000: `massa/ref/video-frames/blade1000/logos/etulevy-valologo-HeGkXMd-WjE-01m50s.jpg` | size SCALED from `kasikirja-U80_front_zoom.jpg` and `kilpi-ja-sun-logo-Y4cT7fNnRlQ-04m15s.jpg`; colour on this model ESTIMATE |
+| `lamp_monitor` | display, over the bow of the power switch | GDM-5410 manual, page 5: green when on, flashing green and amber or amber in power saving | green, amber | document; shades ESTIMATE |
+| `lamp_source_0`, `lamp_source_1` | display, to the right of the input button, 121.0 and 110.6 mm left of the middle, level with the buttons | GDM-5410 manual, page 5, "1 (13W3) / 2 (HD15) indicators": the chosen input. The set uses 1; 2 stays dark | green ESTIMATE, the manual gives no colour | places SCALED from `muut/kuvat/sunoheis/naytto-prem-365-1399_front.jpg` |
+| `lamp_num`, `lamp_caps`, `lamp_scroll`, `lamp_compose` | keyboard, over the four windows of the strip | the lock lamps and Compose; the service manual's keyboard LED table uses the same four | green: Caps Lock is lit in `muut/kuvat/sunoheis/type6-xah-top.jpg` | places SCALED; shade ESTIMATE |
+
+Nothing opens: all three bays have blank covers in Sun's own photo, which is the machine modelled. CD-ROM and diskette drives were options.
+
+Corrected on the way, each from a photo: the dot in the power button was 1.9 mm across, now 2.6; the figures 1 and 2 on the display stand over
+their lamps, as in its manual, and no printed marks stand in for the lamps; the ends of the keyboard's case follow the curve of its top
+(`type6-xah-right.jpg`, `type6-xah-left.jpg`: a closed rim), where a dark gap was open before.
 
 ## Inside
 

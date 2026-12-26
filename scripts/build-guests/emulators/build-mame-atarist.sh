@@ -185,7 +185,7 @@ done
 # ---------------------------------------------------------------------------
 # 2. build
 # ---------------------------------------------------------------------------
-CACHE="$(bridge_mame_chroot_for "$SUITE")/ccache"
+CACHE="${MAME_CCACHE_DIR:-/var/cache/kh-ccache}"
 mame_ccache_prepare_host "$CACHE" "$WORK"
 CC_BEFORE="$(mame_ccache_counters "$CACHE")"
 
