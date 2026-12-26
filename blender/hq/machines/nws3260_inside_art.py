@@ -29,7 +29,7 @@ CREAM, PALE = (214, 200, 162), (224, 218, 200)
 INK = (32, 32, 34)
 EXTRA = {"plastic": (92, 95, 100), "cream": CREAM, "pale": PALE, "brown": (120, 78, 44), "steel": (152, 150, 146), "cast": (116, 113, 108), "clip": (196, 196, 186), "nylon": (222, 220, 210),
          "natural2": (216, 212, 176), "copper": (190, 116, 74), "bluecan": (34, 34, 98), "switch": (30, 66, 158), "lid": (206, 164, 84),
-         "cer": (76, 66, 74), "purple": (84, 72, 66), "led": (222, 220, 200), "goldscrew": (184, 150, 70), "champ": (150, 143, 128)}  # fmt: skip
+         "crystal": (138, 138, 132), "cer": (76, 66, 74), "purple": (84, 72, 66), "led": (222, 220, 200), "goldscrew": (184, 150, 70), "champ": (150, 143, 128)}  # fmt: skip
 
 
 # --- chip tops and labels ----------------------------------------------------
@@ -145,8 +145,9 @@ def simm_socket(k=10):
         d.rectangle(
             (x - 0.75 * k, 0.7 * k, x + 0.75 * k, 2.8 * k), fill=(236, 230, 212), outline=(150, 138, 112), width=2
         )
-        d.rectangle((x - 0.5 * k, 3.8 * k, x + 0.4 * k, 5.6 * k), fill=(120, 110, 92))
-        d.rectangle((x - 0.5 * k, 3.8 * k, x - 0.1 * k, 5.6 * k), fill=(224, 218, 200))
+        for y in (0.9, 3.9):  # a dark slot beside every spring, on both sides of the long one
+            d.rectangle((x + 0.75 * k, y * k, x + 1.5 * k, (y + 1.7) * k), fill=(92, 82, 66))
+        d.rectangle((x - 0.2 * k, 3.7 * k, x + 0.2 * k, 5.4 * k), fill=(150, 138, 112))
     return im
 
 
@@ -267,6 +268,6 @@ def artwork(a):
     pics.append(("trafo2", label(5, 14, "XE473", 2.6, turn=90, bg=(188, 188, 184))))
     pics.append(("din", contacts(76, 5.6, 25, 2.54, PALE, 3.4, (150, 138, 108), 9)))
     uv, rects = pack(pics, f"{a}/nws_inside.png", (3072, 1792), EXTRA)
-    clear = art.Image.new("RGBA", (64, 64), (226, 208, 140, 84))
+    clear = art.Image.new("RGBA", (64, 64), (206, 188, 112, 46))
     clear.save(f"{a}/nws_clear.png")
     return {"in_uv": uv, "in": rects, "boards": board_art.boards(a), "same": same}

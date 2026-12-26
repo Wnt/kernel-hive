@@ -122,10 +122,10 @@ def housing(m, arts):
     for f in body.data.polygons:
         if f.material_index == floor and abs(f.center.x) > BW / 2 - 8.6:
             f.material_index = dark
-    for s in (-1, 1):  # the bars that cross the grooves on the sides
-        for z in (190.5, 197.5, 204.5, 211.5):
+    for s in (-1, 1):  # the bars that cross the grooves on the sides, just under the skin: rows of small holes are left between them
+        for z in (189.4, 194.8, 200.2, 205.6, 211.0, 216.4):
             y0 = (240.5 if s < 0 else 196.0) if z < 204 else G0 - 1
-            k.append(geo.box("bar", (1.6, 370 - y0 - 3, 2.6), (s * (BW / 2 - 6.6), (y0 + 367) / 2, z), m["bar"], 0))
+            k.append(geo.box("bar", (1.6, 370 - y0 - 3, 2.2), (s * (BW / 2 - 2.4), (y0 + 367) / 2, z), m["bar"], 0))
     for s, a, b in ((-1, 127.6, 238.0), (1, 130.0, 192.5)):
         for ob in (body, collar):
             recess(ob, s, a, b, 182.4, 200.6, 6.5, m["pearl"])
@@ -137,7 +137,7 @@ def housing(m, arts):
         arc = [(-x - 5.6 * (1 - (q / 17.5) ** 2) - 0.6, y + q) for q in (-16.4, -12, -6, 0, 6, 12, 16.4)]
         k.append(geo.prism("wheel", [(-x + 2, y - 16.4), *arc, (-x + 2, y + 16.4)], "z", 186.4, 197.0, m["teal"], 0.4, 1))
         k.append(geo.box("wheelgap", (0.5, 35.4, 13), (-x - 0.1, y, 185.2), m["void"], 0))
-    k.append(geo.box("swframe", (2.4, 28.4, 14.6), (x + 0.9, 159.0, 184.2), m["black"], 0.5, 1))
+    k.append(geo.box("swframe", (2.4, 25.0, 12.4), (x + 0.9, 158.9, 185.3), m["black"], 0.5, 1))
     rock = [(x, 147.4), (x + 6.4, 147.4), (x + 3.5, 158.8), (x + 4.4, 170.4), (x, 170.4)]
     k.append(geo.prism("rocker", rock, "z", 186.2, 196.8, m["red"], 0.5, 2))
     for s, y, name in ((-1, 205, "sun"), (-1, 161, "contrast"), (1, 154.4, "off"), (1, 172, "on")):
@@ -165,7 +165,7 @@ def rear(m, arts, body):
     geo.cut(body, [field(3, 264.5, 148, 186.5, 3, 2), field(3, 264.5, 10.5, 61, 3, 2), field(98.6, 166.4, 67, 143.8, 0.9, 1.2)], m["pearl"])
     r, u = (-1, 0, 0), (0, 0, 1)
     x, z = at(132.5, 105.4)
-    k.append(plate(m, arts, "vp_8513label", 66.6, 74.4, (x, D - 0.78, z), r, u))
+    k.append(plate(m, arts, "vp_8513label", 67.4, 76.2, (x, D - 0.78, z), r, u))
     x, z = at(22.6, 130.6)
     k.append(cbm.rounded(m, arts, "vp_mrear", 27, 20, 9.9, (x, D + 0.15, z), r, u))
     y = D - 3
