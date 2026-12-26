@@ -1,2 +1,3 @@
-# SIMH's sources have CRLF line ends, and so has the patch
+# SIMH's sources have CRLF line ends, and so have the patches
 simh-graphic2.patch -text
+simh-lamps.patch -text
