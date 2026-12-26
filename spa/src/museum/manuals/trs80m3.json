@@ -1,0 +1,45 @@
+{
+  "title": "TRS-80 Model III",
+  "subtitle": "LDOS and Disk BASIC, 1980",
+  "pages": [
+    {
+      "heading": "Pick a number",
+      "blocks": [
+        { "p": "The menu on the screen is ours, and the programs on the second diskette are of the time. Type a number and press Enter. Start with 1: Scarfman runs through the maze, eats the dots and is hunted." },
+        { "steps": ["Type 1 and Enter, and wait for the title.", "Press Enter to begin.", "Steer with the arrow keys. After one of the large crosses you may hunt the hunters."] },
+        { "keys": [["F10", "The orange reset button: back to the menu, from anywhere"], ["Esc", "BREAK"], ["Ctrl", "CLEAR"]] },
+        { "note": "Switch Caps Lock on and leave it on. Most of these programs understand capitals only, as the first TRS-80 had nothing else." }
+      ]
+    },
+    {
+      "heading": "The demon dances",
+      "blocks": [
+        { "p": "Leo Christopherson drew with blocks as large as a letter is wide, and made them live. The music comes out of the cable that was meant for the cassette recorder." },
+        { "steps": ["Type 7 and Enter, and wait for the menu of the demon.", "Press 6 for the first show, then Enter twice."] },
+        { "p": "His androids play Nim. You take as many as you like from one row; who takes the last one wins." },
+        { "steps": ["F10, then 9 and Enter.", "Hold Space down until the androids come.", "Hold 1 to move first. A star at the top says that it is your turn.", "Hold the number of a row, let go, then hold how many to take."] },
+        { "note": "The androids look at the keyboard only between two movements. That is why you must hold a key for a second." }
+      ]
+    },
+    {
+      "heading": "Write a program",
+      "blocks": [
+        { "p": "This is what the owner of a TRS-80 did in the evening. Choose 16 for BASIC, and type with Caps Lock on:" },
+        { "type": ["10 FOR X=0 TO 127", "20 Y=24+20*SIN(X/10)", "30 SET(X,Y)", "40 NEXT", "RUN"] },
+        { "p": "A wave creeps over the screen, and through your own lines. The screen has 128 by 48 blocks; SET lights one, RESET puts it out. Try another number in place of 10, and type CLS and Enter to wipe the screen before the next RUN." },
+        { "keys": [["LIST", "Shows your program"], ["Esc", "Stops it"], ["NEW", "Starts afresh"], ["RUN\"MENU\"", "Back to the menu"]] }
+      ]
+    },
+    {
+      "heading": "Think, or write a letter",
+      "blocks": [
+        { "p": "Number 10 is an adventure in words. You are in the cockpit of a space ship. Tell the machine what to do, in capitals:" },
+        { "type": ["PRESS BUTTON", "GO SOUTH", "INVENTORY"] },
+        { "p": "Number 8 is checkers. You have the O at the bottom; say from where to where. The machine takes its time to answer." },
+        { "type": ["C6-D5"] },
+        { "p": "Number 14 opens a text editor on an empty page. Type away: here small letters work too." },
+        { "note": "Reset in the museum gives the machine two fresh diskettes. F10 keeps what is on them." }
+      ]
+    }
+  ]
+}

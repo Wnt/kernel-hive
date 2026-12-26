@@ -59,3 +59,9 @@ read.
 Proven on 26 December 2026 with this patch under a real X server, each action with and without the kiosk mode: right click, F7, F8, F9, F11,
 Print Screen, Alt M and Alt D open a menu or change the picture without it and do nothing with it. A program that opens a host file by ED 30 and
 reads it by ED 32 gets its text without the kiosk mode and nothing with it.
+
+## Paper guide
+
+`spa/src/museum/manuals/trs80m3.json`. Every step in it was tried on a copy of the machine on 26 December 2026.
+Two things found then: the adventure and the checkers take capitals only, and Android Nim reads the keyboard
+only between two movements, so a key must be held for about a second.

@@ -83,3 +83,7 @@ made from the font, are in this repo; the builder fetches them.
 
 Listed since 26 December 2026. `/posters/besm6/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
 machine. The model has no screen of its own yet, so the picture opens on a page.
+
+## Paper guide
+
+`spa/src/museum/manuals/besm6.json`. Every step in it was tried on a copy of the machine on 26 December 2026.
