@@ -16,6 +16,8 @@ interface About {
   name?: string;
   open?: { move?: Three; axis?: Three; deg?: number; time?: number };
   behind?: string;
+  /** The part that a lamp sits on. */
+  rides?: string;
   works?: string;
   press?: Three;
 }
@@ -28,7 +30,7 @@ const LAMP = /^lamp_(.+)$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
-const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|switch|ready|online|select|std|column|mouse|source_0|\w+_power)$/;
+const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|lan_link|switch|ready|online|select|std|column|mouse|source_0|\w+_power)$/;
 /** Goes on and off for as long as the machine runs. */
 const BEATS = 'heartbeat';
 const BEAT_S = 0.5;
@@ -164,7 +166,8 @@ interface Part {
 /** The lamps and moving parts of one model. */
 class Live {
   private parts: Part[];
-  private lamps: Lamps | null;
+  /** Those that stay where they are, and those on each part that moves. */
+  private lamps: Lamps[];
 
   constructor(readonly model: Object3D) {
     model.updateMatrixWorld(true);
@@ -183,21 +186,28 @@ class Live {
     }).filter(({ about }) => about.open || about.press);
     // A lamp of two materials has children with names like its own.
     const lamps = named.filter(({ name, parent }) => LAMP.test(name) && !LAMP.test(parent?.name ?? ''));
-    this.lamps = lamps.length ? new Lamps(model, lamps) : null;
+    const on = new Map<Object3D, Object3D[]>();
+    for (const lamp of lamps) {
+      const part = this.node(read(lamp).rides ?? '');
+      part?.attach(lamp);
+      on.set(part ?? model, [...on.get(part ?? model) ?? [], lamp]);
+    }
+    this.lamps = [...on].map(([holder, some]) => new Lamps(holder, some));
   }
 
-  get empty() { return !this.parts.length && !this.lamps; }
+  get empty() { return !this.parts.length && !this.lamps.length; }
 
   private state: State = { on: false, words: null };
   private clock = 0;
 
   light(state: State) {
     this.state = state;
-    return this.lamps?.show({ ...state, beat: this.clock < BEAT_S }) ?? false;
+    const now = { ...state, beat: this.clock < BEAT_S };
+    return this.lamps.map((lamps) => lamps.show(now)).includes(true);
   }
 
   private beat(dt: number) {
-    if (!this.lamps?.beats || !this.state.on) return false;
+    if (!this.lamps.some(({ beats }) => beats) || !this.state.on) return false;
     this.clock = (this.clock + dt) % (2 * BEAT_S);
     return this.light(this.state);
   }

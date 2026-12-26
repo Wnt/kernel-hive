@@ -23,6 +23,7 @@ function tower(words: LampWords | null = null) {
   add('lamp_hd', [10, 50, 200], [4, 4, 1], { on: '#ff0000' }, flat);
   add('door_front', [0, 100, 210], [150, 60, 4], { name: 'Front door', open: { axis: [0, 1, 0], deg: 90, time: 0.5 } });
   add('tray_cd', [0, 100, 200], [130, 10, 2], { name: 'CD-ROM tray', open: { move: [0, 0, 118], time: 1 }, behind: 'door_front' });
+  add('lamp_cd', [50, 100, 202], [2, 2, 1], { on: '#0000ff', rides: 'tray_cd' });
   add('button_cd', [60, 20, 201], [10, 5, 2], { press: [0, 0, -1.2], works: 'tray_cd' });
   model.add(machine);
   model.position.set(2, 0.7, -1);
@@ -33,7 +34,7 @@ function tower(words: LampWords | null = null) {
   parts.prepare(model, whose, true);
   model.updateMatrixWorld(true);
   const lit = () => {
-    const { index, drawRange, attributes: { color } } = (model.getObjectByName(LIT_LAMPS) as Mesh).geometry;
+    const { index, drawRange, attributes: { color } } = (model.children.find(({ name }) => name === LIT_LAMPS) as Mesh).geometry;
     const drawn = [...index!.array].slice(0, drawRange.count);
     return [0, 36].map((corner) => (drawn.includes(corner) ? [color.getX(corner), color.getY(corner)] : null));
   };
@@ -52,7 +53,7 @@ describe('the lamps on a model', () => {
     expect(lit()).toEqual([[0, 1], null]);
     expect(parts.tell(whose, true, said(['hd']))).toBe(true);
     expect(lit()).toEqual([[0, 1], [1, 0]]);
-    expect(parts.tell(whose, true, said(['hd', 'cd']))).toBe(false);
+    expect(parts.tell(whose, true, said(['hd', 'num']))).toBe(false);
     parts.tell(whose, true, null);
     expect(lit()).toEqual([[0, 1], null]);
   });
@@ -82,7 +83,7 @@ describe('a model that takes the place of another', () => {
     machine.name = 'machine';
     other.add(machine);
     bringLamps(model, other);
-    expect(machine.children.map(({ name, visible }) => [name, visible])).toEqual([['lamp_power', true], ['lamp_hd', true]]);
+    expect(machine.children.map(({ name, visible }) => [name, visible])).toEqual([['lamp_power', true], ['lamp_hd', true], ['lamp_cd', true]]);
     expect((machine.children[0] as Mesh).geometry).not.toBe((model.getObjectByName('lamp_power') as Mesh).geometry);
     parts.prepare(other, whose, true);
     expect((other.getObjectByName(LIT_LAMPS) as Mesh).geometry.drawRange.count).toBe(36);
@@ -114,6 +115,19 @@ describe('what opens on a model', () => {
     wait(2);
     expect(at()).toEqual([200, 0]);
     expect(parts.update(0.05)).toBe(false);
+  });
+
+  it('takes the lamps on it along', () => {
+    const { model, parts, whose, node, wait } = tower(said(['cd']));
+    const lamps = node('tray_cd').getObjectByName(LIT_LAMPS) as Mesh;
+    expect(lamps.geometry.drawRange.count).toBe(36);
+    const middle = () => { lamps.geometry.computeBoundingBox(); return lamps.localToWorld(lamps.geometry.boundingBox!.getCenter(new Vector3())); };
+    const before = middle();
+    parts.click(model, 'tray_cd');
+    wait(3);
+    expect(middle().distanceTo(before)).toBeCloseTo(0.118);
+    parts.tell(whose, true, null);
+    expect(lamps.geometry.drawRange.count).toBe(0);
   });
 
   it('comes up again when it is a button', () => {
