@@ -48,9 +48,9 @@ PENDING = a photo has been asked for: 113 display rear, 114 display side and top
 | Lit picture | 252 x 189 mm, dark border about 12 mm sideways and 10 mm up and down | lit sister display in BR p. 3 | SCALED (ESTIMATE for the 420SC: M/01 to M/03 show a mostly black picture) |
 | Display badge | oval 61 x 20, insert 55 x 14.6 mm, COMPAQ over the stripe | M/03 | SCALED, letters traced |
 | Display switch and lamp | recess 45.5 x 24, frame 28 x 24.5, rocker 22 x 18 with O and I; lamp 7 x 2 | M/03 | SCALED; depth ESTIMATE |
-| Brightness, contrast | moulded sun, and a ring with its left half filled; under the edge a shallow notch 80 mm long with two body-coloured wheels, about 36 and 26 mm of each showing | M/03 | SCALED; wheel radius and depth ESTIMATE |
+| Brightness, contrast | moulded sun, and a ring with its left half filled; under the edge a shallow notch 80 mm long with two milled wheels in the darker grey, a few millimetres of each showing | M/03 | SCALED; wheel radius, depth and milling ESTIMATE |
 | Display body behind the front | front part to y 19, dark 1 mm joint, wide part to y 154, hump to y 370, top falling 273 to 241 mm | M/02 camera fit, residual up to 13 px | SCALED +-10 mm. PENDING: request 114 |
-| Display rear | ribs with vent holes, type label 141 x 47.5 (S, D, N and GS marks traced, serial number and date left out), mains inlet, cable hole 34 x 21, paper sticker 45 x 24.5 | M/15 (close-up of one part) | parts SCALED; their place on the rear ESTIMATE. PENDING: request 113 |
+| Display rear | ribs with vent holes in four groups, a closed channel between the groups, type label 141 x 47.5 (S, D, N and GS marks traced, serial number and date left out), mains inlet, cable hole 34 x 21, paper sticker 45 x 24.5 | M/15 (close-up of one part) | parts SCALED; their place on the rear ESTIMATE. PENDING: request 113 |
 | Display stand | neck 130 mm, base 237 x 210, 14 mm high with a sloped top | M/02, M/03 | width SCALED, depth ESTIMATE. PENDING: request 114 |
 | Keyboard, outside | 470 x 178 x 43 mm; case corners 3 mm, rim 1.6 mm from the keys (M/09, SCALED) | BR p. 3 | MEASURED (Enhanced Keyboard) |
 | Keyboard layout | Italian ISO, 102 keys, wording from the photo | M/09 | SCALED, pitch 19.05 |

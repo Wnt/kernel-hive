@@ -18,7 +18,7 @@ from machines import deskpro386_mark as mark
 INK = (30, 30, 33)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#1b1c1e", "void": "#070708", "black": "#141416", "gold": "#b79f5e", "led": "#4a4c50", "well": "#131314", "wheel": "#2b2b2d",
-          "rubber": "#1a1b1e", "rocker": "#a9a69a", "cable": "#24272e", "cord": "#b9b4a6", "hood": "#2a2d33", "msgreen": "#0f6b57",
+          "rubber": "#1a1b1e", "rocker": "#9f9d92", "cable": "#24272e", "cord": "#b9b4a6", "hood": "#2a2d33", "msgreen": "#0f6b57",
           "fanlabel": "#c9b51f", "mscase": "#cdc3a6", "mscord": "#1d1f22", "keyway": "#6b5a35", "lockring": "#5d6163", "rust": "#97816a"}  # fmt: skip
 
 
