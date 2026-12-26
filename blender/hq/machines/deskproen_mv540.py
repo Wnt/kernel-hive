@@ -9,6 +9,7 @@ import geo
 import ports
 
 from machines.deskproen_kit import cling, curve, drop_faces, tree
+from machines.dim8100_live import tag
 
 # --- the tube: every number of the curved screen is here and nowhere else ------------------------
 # Fitted to the edge of the opening and of the lit raster in listing 920058816525, photos 01 and 07
@@ -138,9 +139,9 @@ def buttons(m, arts, t):
     for x, z, r, h, sign in ((113.0, 90.4, 6.4, 1.8, "psign"), (1.0, 91.9, 6.2, 1.3, "osign"), (94.0, 90.0, 1.9, 0.5, "led")):
         q, n, _i, _d = t.ray_cast(geo.Vector((x, -60, z)), geo.Vector((0, 1, 0)))
         n = n if n.y < 0 else -n
-        s = [(r, -0.4), (r, h * 0.55), (r * 0.9, h * 0.9), (r * 0.55, h)]
-        ring = [[geo.Vector((x + a * math.cos(2 * math.pi * i / 22), a * math.sin(2 * math.pi * i / 22), b)) for i in range(22)] for a, b in s]
-        ob = geo.loft("mbtn", [[geo.Vector((p.x, p.y, p.z)) for p in lp] for lp in ring], m["ledon"] if sign == "led" else m["mon"], False, True)
+        s, k = ([(r, -0.4), (r, h * 0.55), (r * 0.9, h * 0.9), (r * 0.55, h)], 22) if sign != "led" else ([(r, -0.4), (r, h * 0.55), (r * 0.8, h)], 12)
+        ring = [[geo.Vector((x + a * math.cos(2 * math.pi * i / k), a * math.sin(2 * math.pi * i / k), b)) for i in range(k)] for a, b in s]
+        ob = geo.loft("mbtn", [[geo.Vector((p.x, p.y, p.z)) for p in lp] for lp in ring], m["led"] if sign == "led" else m["mon"], False, True)
         side = geo.Vector((1, 0, 0))
         up = n.cross(side)
         if up.z < 0:
@@ -151,7 +152,9 @@ def buttons(m, arts, t):
         ob.data.update()
         geo.shade(ob, math.radians(40))
         out.append(ob)
-        if sign != "led":
+        if sign == "led":
+            tag("lamp_monitor", ob)
+        else:
             (rect, asp), size = arts[sign], 7.1 if sign == "psign" else 10.4
             out.append(geo.decal("d_" + sign, size * asp, size, q + n * (h + 0.08), side, up, m["decal"], rect))
     return out
