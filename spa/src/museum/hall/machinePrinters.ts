@@ -1,6 +1,6 @@
 // The printers that belong to a machine and not to the office: which model prints for which station,
 // and on what paper. What they printed comes from /prints/<station> (docs/lab/MACHINE-PRINTERS.md).
-import { ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
+import { LETTER, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
 
 interface Common {
   /** Whose printouts these are. */
@@ -59,5 +59,13 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     high: inches(262),
     under: inches(28),
     notes: ['', ''],
+  },
+  {
+    kind: 'tray',
+    station: 'perq',
+    machine: 'canonlbpcx',
+    users: ['perq'],
+    form: LETTER,
+    notes: ['Your page is in the tray of the laser printer beside you', 'The PERQ has printed a page'],
   },
 ];

@@ -15,7 +15,7 @@
           "class": "graphical",
           "estimated": "~8m",
           "automation": "none",
-          "produces": "assets/perq (PERQemu 0.9.5 release tree + the debootstrap trixie container rootfs, uid-shifted to 2359296) and assets/perq/perqemu/Disks/g7text.prqm (POS G.7 system disk with Mint, 3Prose and DP; cold-boot reset)",
+          "produces": "assets/perq (PERQemu 0.9.5 release tree + the debootstrap trixie container rootfs, uid-shifted to 2359296) and assets/perq/perqemu/Disks/g7text.prqm (POS G.7 system disk with Mint, 3Prose, DP and the Canon laser printer's driver; cold-boot reset)",
           "flags": []
         }
       }

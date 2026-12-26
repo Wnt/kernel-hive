@@ -8,6 +8,8 @@ talks to a machine, so a mistake here cannot disturb one. A source says:
 
     file      path below the stations' directory
     cut       "idle": a printout ends when nothing has come for `idle` seconds
+              "pages": `file` is a folder, and every new *.png in it a page. It is laid out at once,
+              and one that comes within `idle` seconds of it is the same printout's next page
               "log": a console's paper, one text that grows; the last `lines` lines of it
     as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files
     name      up to eight capitals, the second half of a printout's id
@@ -38,6 +40,8 @@ MOST = 4_000_000  # bytes of one printout
 LOG_S, LOG_LINES = 1.0, 200
 #: Longest that a printout may still be coming.
 LONGEST_S = 300
+#: Files of a "pages" folder that are looked at.
+FILES = 2000
 _NOT_PAPER = re.compile(r"[^\n\f\x20-\x7e\xa0-\xff]")
 
 
@@ -126,7 +130,7 @@ class Source:
         if pages:
             self.lay(pages)
 
-    def lay(self, paper: bytes | list[bytes], keep=KEPT):
+    def lay(self, paper: bytes | list[bytes], keep=KEPT) -> Path:
         """Puts a finished printout where it is served from, all of it at once."""
         self.out.mkdir(parents=True, exist_ok=True)
         # Two in one millisecond, or a clock set back, must not change their order.
@@ -140,16 +144,89 @@ class Source:
             half.mkdir()
             for i, page in enumerate(paper[:99], 1):
                 (half / f"{i}.png").write_bytes(page)
-        half.rename(self.out / name)
+        laid = half.rename(self.out / name)
         for old in sorted(path for path in self.out.iterdir() if path.name[0] != ".")[:-keep]:
             remove(old)
         if self.cut != "log":
             print(f"{self.station}: {name}", flush=True)
+        return laid
 
     def clear(self):
         if self.out.is_dir():
             for old in self.out.iterdir():
                 remove(old)
+
+
+class Pages(Source):
+    """A printer whose emulator writes a file a page."""
+
+    def __init__(self, station: str, spec: dict, stations: Path, out: Path):
+        super().__init__(station, spec, stations, out)
+        self.stations, self.way = stations, Path(spec["file"]).parts
+        self.known: dict[str, int] = {}
+        self.half: dict[str, int] = {}
+        self.laid: Path | None = None
+
+    def look(self, now: float):
+        folder = self.open()
+        if folder is None:
+            return
+        try:
+            inode = os.fstat(folder).st_ino
+            first = self.inode is None
+            if inode != self.inode:
+                self.inode, self.data, self.laid, self.known = inode, b"", None, {}
+                if not first:
+                    self.clear()
+            for name in sorted(name for name in os.listdir(folder)[:FILES] if name.endswith(".png")):
+                if name in self.known:
+                    continue
+                page = self.read(folder, name, wait=not first)
+                if page is not None and not first:
+                    self.add(page, now)
+        finally:
+            os.close(folder)
+
+    def open(self) -> int | None:
+        """The folder, with no link followed on the way from the stations' directory."""
+        at = os.open(self.stations, os.O_RDONLY | os.O_DIRECTORY)
+        for part in self.way:
+            try:
+                below = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=at)
+            except OSError:
+                return None
+            finally:
+                os.close(at)
+            at = below
+        return at
+
+    def read(self, folder: int, name: str, wait: bool) -> bytes | None:
+        """A new file, once it has stopped growing."""
+        try:
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=folder)
+        except OSError:
+            return None
+        with os.fdopen(fd, "rb") as f:
+            seen = os.fstat(fd)
+            if wait and stat.S_ISREG(seen.st_mode) and self.half.get(name) != seen.st_size:
+                self.half[name] = seen.st_size
+                return None
+            self.half.pop(name, None)
+            self.known[name] = seen.st_size
+            return f.read(MOST) if stat.S_ISREG(seen.st_mode) else None
+
+    def add(self, page: bytes, now: float):
+        more = self.data and now - self.grew < self.idle and len(self.data) + len(page) <= MOST
+        before = self.laid if more else None
+        self.data = self.data + page if more else page
+        self.grew, self.laid = now, None
+        self.print(self.data)
+        if before and self.laid:
+            remove(before)
+
+    def lay(self, paper: bytes | list[bytes], keep=KEPT):
+        self.laid = super().lay(paper, keep)
+        return self.laid
 
 
 def remove(path: Path):
@@ -160,7 +237,10 @@ def remove(path: Path):
 
 
 def sources(folder: Path, stations: Path, out: Path) -> list[Source]:
-    return [Source(path.stem, json.loads(path.read_text()), stations, out) for path in sorted(folder.glob("*.json"))]
+    specs = {path.stem: json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))}
+    return [
+        (Pages if spec["cut"] == "pages" else Source)(station, spec, stations, out) for station, spec in specs.items()
+    ]
 
 
 def main():

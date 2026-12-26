@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import os
+import struct
 import sys
 import tempfile
 import types
 import unittest
+import zlib
 from pathlib import Path
 from unittest import mock
 
@@ -111,7 +113,84 @@ class Keeper(unittest.TestCase):
     def test_the_repository_s_own_sources_are_sound(self):
         for source in keeper.sources(ROOT / "scripts" / "prints" / "sources", self.root, self.root):
             self.assertRegex(source.name, r"\A[A-Z0-9]{1,8}\Z")
-            self.assertIn(source.cut, ("idle", "log"))
+            self.assertIn(source.cut, ("idle", "log", "pages"))
+
+
+class PageFiles(unittest.TestCase):
+    """An emulator that writes a file a page (PERQemu and its Canon)."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.output = self.root / "work" / "Output"
+        self.output.mkdir(parents=True)
+        self.page("000", 0)
+        spec = {"file": "work/Output", "cut": "pages", "idle": 40, "as": "perqcanon", "name": "CANON"}
+        self.made = keeper.Pages("perq", spec, self.root, self.root / "out")
+        self.made.look(0)
+
+    def page(self, name: str, white: int, sound: bool = False):
+        """A page of 16 by 4 dots, its first `white` ones white, with the emulator's wrong sum at the end."""
+        row = (0xFFFF << 16 - white & 0xFFFF).to_bytes(2)
+        packed = zlib.compress((b"\0" + row) * 4)
+        body = packed if sound else packed[:-4] + b"\1\2\3\4"
+        head = png._chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 4, 1, 0, 0, 0, 0))
+        data = b"\x89PNG\r\n\x1a\n" + head + png._chunk(b"IDAT", body) + png._chunk(b"IEND", b"")
+        (self.output / f"LBP-CX_{name}.png").write_bytes(data)
+
+    def look(self, *times):
+        for now in times:
+            self.made.look(now)
+
+    def paper(self):
+        out = self.root / "out" / "perq"
+        return [len(list(folder.iterdir())) for folder in sorted(out.iterdir())] if out.exists() else []
+
+    def test_a_page_is_there_at_once_and_the_next_one_joins_it(self):
+        self.assertEqual(self.paper(), [])
+        self.page("001", 8)
+        self.look(1, 2)
+        self.assertEqual(self.paper(), [1])
+        self.page("002", 9, sound=True)
+        self.look(20, 21)
+        self.assertEqual(self.paper(), [2])
+        self.page("003", 9)
+        self.look(90, 91)
+        self.assertEqual(self.paper(), [2, 1])
+
+    def test_the_picture_is_half_as_wide_and_grey(self):
+        self.page("001", 9)
+        self.look(1, 2)
+        [page] = (self.root / "out" / "perq").glob("*/1.png")
+        rows = zlib.decompress(page.read_bytes()[41:-16])
+        self.assertEqual(rows, (b"\0" + b"\xff" * 4 + b"\x80" + b"\0" * 3) * 2)
+
+    def test_a_reset_takes_the_paper_away(self):
+        self.page("001", 8)
+        self.look(1, 2)
+        self.output.rename(self.root / "old")
+        self.output.mkdir()
+        self.look(3)
+        self.assertEqual(self.paper(), [])
+        self.page("000", 8)
+        self.look(4, 5)
+        self.assertEqual(self.paper(), [1])
+
+    def test_no_link_and_no_foreign_picture_is_drawn(self):
+        self.page("001", 8)
+        (self.output / "LBP-CX_001.png").rename(self.root / "secret.png")
+        os.symlink(self.root / "secret.png", self.output / "LBP-CX_001.png")
+        (self.output / "LBP-CX_002.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\xff" * 40)
+        (self.output / "LBP-CX_003.png").write_bytes(png.png(16, [b"\0" * 16] * 2, bits=8))
+        with mock.patch("sys.stderr"):
+            self.look(1, 2, 3)
+        self.assertEqual(self.paper(), [])
+        self.output.rename(self.root / "old")
+        os.symlink(self.root / "old", self.output)
+        self.page("004", 8)
+        self.look(4, 5)
+        self.assertEqual(self.paper(), [])
 
 
 if __name__ == "__main__":

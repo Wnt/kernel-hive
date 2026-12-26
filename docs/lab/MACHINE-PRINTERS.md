@@ -47,6 +47,9 @@ code draws them. Its width is that of the whole form, pin holes included.
 other library). A page is as wide as the whole paper, not as the printed line, and its dots are square: a
 printer with others has them stretched before. White is paper. 1,000 to 1,700 dots across are enough.
 
+An emulator that writes a file a page has `"cut": "pages"`, and `file` is the folder: a page is
+laid out at once, and those that follow within `idle` seconds join it.
+
 ## Try it
 
 `python3 -I scripts/prints/keeper.py --stations <folder> --out <folder>` runs against a clone's
