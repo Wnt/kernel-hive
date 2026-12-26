@@ -19,7 +19,7 @@ SWATCH = {
     "silver": "#c2cad0", "liner": "#9ca1a5", "grille": "#c4c8ca", "navy": "#56626d", "navy2": "#2b343d", "lens": "#8fa5b1", "slate": "#5f7a92", "slatee": "#e9ecee",
     "dark": "#1b1d21", "black": "#0c0d0f", "white": "#dfe1e0", "gold": "#b59a55", "bronze": "#a39c92", "fins": "#141517", "metal": "#b9bdbf", "disc": "#d3d6d7",
     "brick": "#b9bdbf", "brickd": "#7c8184", "dcase": "#b4babf", "dline": "#4b5259", "mask": "#101113", "lip": "#cdd1d4", "hinge": "#a4aaaf", "well": "#3b4147",
-    "cone": "#101113", "dome": "#d9dcde", "ring": "#e4e4e0", "amp": "#15171a", "cord": "#a5a69f", "mains": "#b4b5b0", "wire": "#cfccc4", "felt": "#55534d", "wired": "#3b3c3e",
+    "cone": "#101113", "dome": "#d9dcde", "ring": "#e4e4e0", "amp": "#15171a", "cord": "#a5a69f", "mains": "#b4b5b0", "wire": "#cfccc4", "felt": "#55534d", "markoff": "#dcdfe0", "dmarkoff": "#606870", "wired": "#3b3c3e",
 }  # fmt: skip
 
 
@@ -325,16 +325,6 @@ def tinted_apple(n, top, low, pin=105):
     return im
 
 
-def power(k=40, ink=(236, 238, 238)):
-    n = 9 * k
-    im = art.Image.new("RGBA", (n, n), (*ink, 0))
-    d = art.ImageDraw.Draw(im)
-    c, r, w = n / 2, 2.9 * k, round(0.6 * k)
-    d.arc((c - r, c - r, c + r, c + r), -58, 238, fill=(*ink, 255), width=w)
-    d.rounded_rectangle((c - w / 2, c - 3.4 * k, c + w / 2, c - 0.2 * k), w / 2, fill=(*ink, 255))
-    return im
-
-
 def sun(k=30, ink=(96, 104, 112)):
     """Brightness symbol of the display."""
     n = 7 * k
@@ -591,8 +581,6 @@ def artwork(a, outline):
     put("apple_rear", tinted_apple(420, (98, 118, 140), (110, 130, 152), 60))
     put("apple_dark", tinted_apple(260, (62, 72, 84), (74, 86, 100)))
     put("apple_brick", tinted_apple(220, (204, 206, 201), (204, 206, 201), 0))
-    put("power", power())
-    put("dpower", power(30, (96, 104, 112)))
     put("sun", sun())
     put("cardprint", card_print())
     put("torx", torx())

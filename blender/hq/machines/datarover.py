@@ -10,6 +10,7 @@ import pipeline as pl
 from commodore import swatch
 from machines import datarover_art as prints
 from machines import datarover_layout as lay
+from machines import datarover_live as live
 from machines import datarover_stand as stand
 from machines import datarover_unit as unit
 from machines import paint
@@ -91,7 +92,8 @@ def build(a, arts):
         "controls": {
             "key_" + n: {"of": "system", "parts": kit[n], "at": tuple(lean @ Vector((x, y, 0.9))), "under": "keys", "press": tuple(way)}
             for n, (x, y) in lay.OPTIONS.items()
-        },
+        }
+        | live.controls(body, lean),
         "ground": paint(m["case"]),
         "far": lambda: far(m),
         "far_size": 2048,

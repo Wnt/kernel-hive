@@ -10,6 +10,7 @@ import geo
 import keyboard as kb
 from apple import coil
 from machines import vt100_art
+from machines.apple_live import lamp
 from machines.vt100_case import inset, round_off
 from parts import mark
 
@@ -20,6 +21,7 @@ Y0 = 21.3  # front edge of the panel
 ROW0 = 127.1  # y of the top row of keys
 MID = 9.2  # middle of the case, in key pitches from the middle of ESC
 U = kb.U
+LAMPS = {"ON LINE": "lamp_online", "LOCAL": "lamp_local", "KBD LOCKED": "lamp_locked", "L1": "lamp_l1", "L2": "lamp_l2", "L3": "lamp_l3", "L4": "lamp_l4"}
 EXIT = (W / 2, 185.0, SEAM)  # where the cord comes out
 
 
@@ -89,9 +91,8 @@ def deck(m, arts):
     x = (vt100_art.STRIP_X - MID) * U + w / 2
     geo.cut(panel, [geo.box("s", (w, h, 2), (x, 0.0, -0.35), None, 0)], m["panel"])
     parts = [panel, mark(m, arts, "strip", h, (x, 0.0, -0.27), (1, 0, 0), (0, 1, 0))]
-    for name, u in vt100_art.UPPER.items():
-        lit = "led" if name == "ON LINE" else "rubber"
-        parts.append(geo.cylinder("led", 0.9, -1, -0.2, "z", m[lit], ((u - MID) * U, h / 2 - 7.6), 10))
+    for name, u in vt100_art.UPPER.items():  # seen through the smoky strip: all but black when off
+        parts.append(geo.cylinder(LAMPS[name], 1.5, -1, -0.2, "z", m["lampoff"], ((u - MID) * U, h / 2 - 7.6), 16))
     return [lay(p) for p in parts], [lay(geo.prism("s", inset(rim, -0.35), "z", -9, 9, None))]
 
 
@@ -166,6 +167,11 @@ def keyboard(m, arts):
     geo.cut(lip, [geo.cylinder("s", 2.7, W / 2 - 9, W / 2 + 9, "x", None, EXIT[1:], 14)], m["dark"])
     board = geo.box("switchplate", (436, 128, 1.2), (0, -44, -8), m["dark"], 0)
     return [*parts, lip, lay(board)], [top, *panel]
+
+
+def controls(lid):
+    """The seven lamps of the placed upper shell: docs/lab/HQ-LIVE-PARTS.md."""
+    return {n: lamp("keyboard", [o for o in lid if o.name.split(".")[0] == n], "#ff2414") for n in LAMPS.values()}
 
 
 def cord(m, start, plug):
