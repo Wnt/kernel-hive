@@ -7,6 +7,7 @@ import geo
 import parts as pt
 import ports
 
+from machines import g5_live as gl
 from machines import g5_ports as gp
 from machines import g5_shell as sh
 
@@ -64,9 +65,8 @@ def front(m, arts):
     w, h, cx, cz = zone(FRONT, DOOR)
     out.append(geo.prism("optical_door", geo.rrect(w - 0.04, h - 0.04, 1.58, 2, cx, cz), "y", y + 0.02, y + 2.4, m["alu"]))
     # its slit is 0.3 mm wide: as a gap it would break into dashes far away, as a print it fades out evenly
-    out.append(geo.decal("door_slit", w + 2, h + 2, (cx, y - 0.04, cz), (1, 0, 0), (0, 0, 1), m["decal"], arts["door_slit"][0]))
-    out.append(geo.loft("door_edge", [geo.xz(geo.rrect(w, h, 1.6, 2, cx, cz), t) for t in (y, y + 6)], m["alu"], False, False))
-    out.append(geo.box("fill_door", (w - 0.2, 1, h - 0.2), (cx, y + 3.4, cz - h / 2 + 0.1), m["well"], 0))
+    out += gl.slit(m, arts["door_slit"][0], y - 0.04, w + 2, h + 2, cx, cz)
+    out += gl.opening(m, y, w, h, cx, cz) + gl.drive(m, cx) + gl.tray(m, cx)
     out += FRONT.corners("door_corner", DOOR, 1.6, m["mplain"], 2)
     plate = FRONT.plate("strip", STRIP, m["alu"])
     x, z = off(FRONT, CTRL, 0)[0], lambda v: off(FRONT, 0, v)[2]
@@ -82,7 +82,9 @@ def front(m, arts):
     out += gp.set_in(plate, gp.usb_a(m), x, z(32.1), y, True, 1)
     out += gp.set_in(plate, gp.fw400(m), x, z(40.1), y, True, 1)
     out.append(plate)
-    out.append(geo.box("fill_front", (190, 1, 424), (0, y + 13, sh.MID - 212), m["black"], 0))
+    back = geo.box("fill_front", (190, 1, 424), (0, y + 13, sh.MID - 212), m["black"], 0)
+    geo.cut(back, [geo.box("c", (w + 0.2, 6, h + 0.2), (cx, y + 13, cz - h / 2 - 0.1), None, 0)])
+    out.append(back)
     return mesh, out
 
 

@@ -86,6 +86,7 @@ def build(a, arts):
 
     return {
         "groups": groups,
+        "controls": keyb.controls(upper, keys),
         "ground": paint(m["case"]), "far": far, "far_extra": far_extra, "far_size": 2048, "noao": (),
         "ao_size": {"terminal": (2048, 2048), "keyboard": (2048, 1024), "stand": (1024, 1024), "cables": (256, 256)},
         "planar": {"keyboard": ("key",)},

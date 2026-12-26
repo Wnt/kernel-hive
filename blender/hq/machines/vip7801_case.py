@@ -38,6 +38,8 @@ def materials(a):
         "panel": pl.material("panel", "#101114", 0.88),
         "rear": pl.material("rear", "#303234", 0.6, normal=0.5, **g),
         "key": pl.material("key", "#ffffff", 0.42, tex=f"{a}/vip7801_keys.png"),
+        "greenoff": pl.material("greenoff", "#23523f", 0.3),  # lenses of dark lamps
+        "redoff": pl.material("redoff", "#5c2024", 0.3),
         "void": pl.material("void", "#030303", 1.0),
         "cord": pl.material("cord", "#1c1c1d", 0.5),
         "steel": pl.material("steel", "#c2beb4", 0.36, 0.9),
