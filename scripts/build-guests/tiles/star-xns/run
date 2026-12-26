@@ -1,0 +1,24 @@
+#!/bin/bash
+# The two halves of xns@.service: the wire ("hub") and the server on it ("dodo").
+# The hub is apart because Darkstar connects to it once and never again.
+set -eu
+cd "$RUNTIME_DIRECTORY"
+JAR=/opt/star/xns/dodo.jar
+J=(java -Xmx96m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Djava.io.tmpdir="$RUNTIME_DIRECTORY" -cp "$JAR")
+case "$1" in
+hub) exec "${J[@]}" dev.hawala.hub.NetHub ;;
+dodo)
+  mkdir -p spool
+  # The day in the Star's own clock (TODDateTime in star.cfg).
+  days=$((($(date +%s) - $(date -d 1997-12-01 +%s)) / 86400))
+  {
+    cat /opt/star/xns/dodo.properties
+    echo "timeService.daysBackInTime = $days"
+  } >dodo.properties
+  for _ in $(seq 60); do
+    (: </dev/tcp/127.0.0.1/3333) 2>/dev/null && break
+    sleep 1
+  done
+  exec "${J[@]}" dev.hawala.xns.DodoServer -machinecfg:/opt/star/xns/machines.cfg "$PWD/dodo.properties"
+  ;;
+esac

@@ -41,8 +41,8 @@ export type Family =
   | 'generic' | 'linux-tty' | 'windows' | 'win3x' | 'dos' | 'os2' | 'xenix'
   | 'suncde' | 'plan9' | 'android' | 'c64' | 'plus4' | 'c128'
   | 'pet' | 'petbusiness' | 'appleii' | 'atarist' | 'amiga'
-  | 'zxspectrum' | 'samcoupe' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
-  | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
+  | 'zxspectrum' | 'samcoupe' | 'zx81' | 'dragon' | 'trs80m3' | 'kc854' | 'sinclairql'
+  | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'trs80m3' | 'kc854' | 'sinclairql'
   | 'bbcmicro' | 'armeval' | 'alto' | 'xerox-dwarf' | 'xerox-star'
   | 'classicmac' | 'classicmac128' | 'applegs' | 'its' | 'bsd-tty' | 'tn3270'
   | 'multics' | 'cray' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
@@ -496,7 +496,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // Dragon 32: BASIC only, but BREAK and CLEAR are real keys with no PC label,
   // so it takes its own two-button family rather than the generic rows.
   dragon32: 'dragon',
-  trs80m3: 'dragon', // BREAK is Esc and CLEAR is Home here too
+  trs80m3: 'trs80m3',
   // Oric Atmos: a BASIC prompt and nothing else, and no key a PC keyboard
   // lacks — MAME maps the host's keys onto the Oric matrix by position, and the
   // Atmos layout is ASCII-shaped. Its two extra keys (FUNCT and the Oric's own

@@ -18,6 +18,8 @@ const AIR = 0.04;
 /** Metres from the middle of a screen to the middle of its own keyboard, at most: a second terminal may stand beside it. */
 const REACH = 0.75;
 const UP = new Vector3(0, 1, 0);
+/** Parts that lie before a screen and have no keys on them; `display` is the PDP-1's hood with its light pen. */
+const NO_KEYS = new Set(['mouse', 'cables', 'desk', 'display']);
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
 /** What of a machine one has to see to use it, in the hall's metres. */
@@ -129,8 +131,9 @@ export function deskOf(model: Object3D, screens: Mesh[], front: Vector3): Desk |
     const side = new Vector3().crossVectors(UP, facing);
     const [, face] = range(screen, (point) => point.dot(facing));
     const [foot] = range(screen, ({ y }) => y);
+    const without = new Set(meshes(model, (name) => NO_KEYS.has(name)));
     keys = meshes(model, () => true)
-      .filter(({ name }) => name !== 'mouse' && name !== 'cables')
+      .filter((mesh) => !without.has(mesh))
       .flatMap(corners)
       .filter((point) => {
         const ahead = point.dot(facing) - face;

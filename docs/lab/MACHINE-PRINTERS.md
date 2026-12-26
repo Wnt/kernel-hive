@@ -67,6 +67,12 @@ printer with others has them stretched before. White is paper. 1,000 to 1,700 do
 An emulator that writes a file a page has `"cut": "pages"`, and `file` is the folder: a page is
 laid out at once, and those that follow within `idle` seconds join it.
 
+A guest that draws its pages itself sends PNG files one after the other (`"as": "pngs"`, the Star):
+greys, at most 1700 by 2200. Each is unpacked, checked and made anew; a wrong one is left out.
+
+A station that is reset by `loadvm` keeps its emulator, and so its file. `SH_RESET_EMPTY=<file>` in
+`station.env` makes `reset-tile.sh` empty it; the emulator must write with `append=on`.
+
 ## Try it
 
 `python3 -I scripts/prints/keeper.py --stations <folder> --out <folder>` runs against a clone's

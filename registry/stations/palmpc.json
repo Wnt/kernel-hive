@@ -254,10 +254,5 @@
   },
   "notes": [
     "The far end of the PalmPilot's HotSync cable: docs/guests/palmpc.md, scripts/hotsync/."
-  ],
-  "listing": {
-    "state": "hidden",
-    "reason": "New on 26 December 2026: the PC of the PalmPilot's HotSync cradle. It waits for its place in the hall and for the lead's word; drop this block to announce it.",
-    "since": "2026-12-26"
-  }
+  ]
 }

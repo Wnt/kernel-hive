@@ -50,11 +50,6 @@
   },
   "stationDir": "pdp7",
   "lifecycle": "production",
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the operator to open it, and to decide on the rights to the listings of Unix (docs/guests/pdp7.md). The machine runs at /os/pdp7; in the 3D hall the model still stands without a station."
-  },
   "stream": {
     "transport": "streamhost",
     "udpPort": 54232,

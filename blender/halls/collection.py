@@ -12,7 +12,7 @@ from rooms import room_of, year_of
 # metres to keep free at the back of one whose rear opens.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
 # Hidden stations that have their place already: the page leaves them out until they are listed.
-COMING = {"palmpc"}
+COMING = set()
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 
 
