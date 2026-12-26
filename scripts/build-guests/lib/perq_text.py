@@ -41,7 +41,7 @@ MINT_SKIP = re.compile(
 )
 
 APPS_FROM = ("boot>prose>", "boot>dp>")
-APPS = ["3Prose.seg", "DP.Seg", "DPHelp", "DP.Commands"]
+APPS = ["3Prose.seg", "DP.Seg", "DPHelp", "DP.Commands", "Circle.Bin"]
 APPS += [f"{n}.SEG" for n in ("PopWindow", "FindSymbols", "AllocSupport", "Magnifier", "PressSupport")]
 
 PROFILE = "boot>Default.Profile"
