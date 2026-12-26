@@ -45,6 +45,14 @@ struct Shared {
     asked: Notify,
 }
 
+impl Shared {
+    async fn watched(&self) {
+        while self.tx.receiver_count() == 0 {
+            self.asked.notified().await;
+        }
+    }
+}
+
 static SHARED: OnceLock<Shared> = OnceLock::new();
 
 fn shared() -> &'static Shared {
@@ -74,10 +82,7 @@ pub fn subscribe() -> Option<watch::Receiver<String>> {
 
 /// Returns when somebody watches the lamps.
 pub async fn watched() {
-    let shared = shared();
-    while shared.tx.receiver_count() == 0 {
-        shared.asked.notified().await;
-    }
+    shared().watched().await;
 }
 
 pub fn is_watched() -> bool {
@@ -131,7 +136,7 @@ fn told(by: &str, lit: &BTreeMap<String, bool>) -> String {
 
 async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
     loop {
-        watched().await;
+        shared.watched().await;
         let mut drives = Drives::default();
         let mut monitor = None;
         let mut look = 0u32;
