@@ -14,8 +14,8 @@ LIGHT_SIDE, DARK_SIDE = (138, 130, 116), (98, 90, 81)
 LEGEND = (44, 40, 38)
 PPM = 9.0
 SWATCH = {"void": "#060606", "black": "#1b1a1b", "socket": "#2c2b2c", "fusecap": "#3b393a", "rubber": "#1c1c1e", "pcb": "#27503c", "gold": "#a98f58",
-          "shield": "#5f635b", "red": "#b5232b", "ledred": "#7a1218", "cable": "#1c1c1d", "white": "#d8d6cf", "yellow": "#c9a52c", "knob": "#4a4540",
-          "steelgrey": "#9a9b98", "green": "#63dc4e"}  # fmt: skip
+          "shield": "#5f635b", "red": "#b5232b", "ledred": "#64141a", "cable": "#1c1c1d", "white": "#d8d6cf", "yellow": "#c9a52c", "knob": "#4a4540",
+          "steelgrey": "#9a9b98", "ledgreen": "#55714d"}  # fmt: skip
 
 
 # --- the Commodore marks -------------------------------------------------------

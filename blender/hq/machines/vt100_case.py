@@ -38,7 +38,7 @@ def materials(a):
         "rubber": pl.material("rubber", "#1c1c1d", 0.42),
         "steel": pl.material("steel", "#c4c0b4", 0.33, 0.9),
         "gold": pl.material("gold", "#c9a24a", 0.35, 0.9),
-        "led": pl.material("led", "#e0301c", 0.4),
+        "lampoff": pl.material("lampoff", "#3f2227", 0.4),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/vt100_decals.png", blend=True),
         "screen": pl.material("screen", "#1c211f", 0.12),
         "tube": pl.material("tube", "#262b29", 0.14),

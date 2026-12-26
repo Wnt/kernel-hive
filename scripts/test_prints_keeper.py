@@ -54,6 +54,13 @@ class Keeper(unittest.TestCase):
         source.look(8)
         self.assertEqual(self.paper(), [b"ONE\nTWO\f", b"NEXT"])
 
+    def test_a_carriage_control_moves_the_paper_and_is_not_printed(self):
+        source = self.source(carriage=True)
+        self.send(b"1TITLE\n 1965\n0NEXT\n-LAST\n")
+        source.look(1)
+        source.look(9)
+        self.assertEqual(self.paper(), [b"\fTITLE\n1965\n\nNEXT\n\n\nLAST\n"])
+
     def test_what_was_printed_before_is_not_printed_again(self):
         self.send(b"OLD")
         source = self.source()
