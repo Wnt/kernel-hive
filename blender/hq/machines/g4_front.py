@@ -45,9 +45,10 @@ def _mark(m, arts, name, h, x, z, d):
 
 
 def front(m, arts):
+    from machines import g4_live as live  # it builds on `on` and `patch` above
+
     s = m["sheet"]
-    parts = [patch("f_back", m["frame"], -85, 85, Z0 + 3, Z1 - 3, 0.35)]
-    parts.append(patch("f_door1", s, -82, 82, 274.2, 312.2, 0.75, arts["door1"][0]))
+    parts = [*live.opening(m), *live.door(m, arts), *live.drive(m), *live.tray(m)]
     parts.append(patch("f_door2", s, -82, 82, 234.4, 271.8, 0.75, arts["door2"][0]))
     parts.append(patch("f_lower", s, -82, 82, 115.0, 232.0, 0.75, arts["lower"][0]))
     cz, w, h = (Z0 + Z1) / 2, 177.0, Z1 - Z0
@@ -58,9 +59,6 @@ def front(m, arts):
     frame = geo.loft("f_frame", [lp(0, 9, -0.3), lp(0.2, 9, 1.2), lp(1.2, 8, 2.0), lp(3.4, 6.5, 2.0), lp(5.0, 5.5, 1.4), lp(5.6, 5, 0.6)], m["frame"], False, False)
     geo.shade(frame, math.radians(30))
     parts.append(frame)
-    # button of the optical drive's door: a short bright bar
-    pill = [geo.rrect(18 - 2 * i, 5.4 - 2 * i, 2.6 - i, 4, 0, 280.0) for i in (0, 0.2, 1.2)]
-    parts.append(geo.loft("f_eject", [[on(x, z, d) for x, z in p] for p, d in zip(pill, (0.6, 1.8, 2.6), strict=True)], m["rim"]))
     r = 18.0  # speaker
     parts.append(ring("f_bezel", [(21.0, 0.6), (21.0, 1.4), (20.2, 2.0), (19.0, 1.9), (r, 0.9)], 200, m["frame"], cap=False))
     mesh = ring("f_mesh", [(r, 1.0), (r * 0.6, 1.5), (r * 0.02, 1.7)], 200, s)
@@ -69,7 +67,7 @@ def front(m, arts):
     # power, reset and interrupt
     parts.append(ring("f_well", [(8.4, 0.7), (8.2, 1.3), (7.2, 1.2), (7.0, 0.2)], 154, m["frame"], cap=False))
     parts.append(ring("f_power", [(6.8, 0.4), (6.7, 1.9), (5.8, 2.4), (3, 2.0)], 154, m["btn"]))
-    parts.append(_mark(m, arts, "power", 9.4, 0, 154, 2.5))
+    parts += live.power_mark(m)
     for x, n in ((-8.0, "reset"), (8.0, "nmi")):
         parts.append(ring("f_small", [(4.0, 0.7), (3.9, 1.6), (3.3, 2.0), (2.8, 1.2), (2.6, 1.8), (1.4, 2.0)], 123, m["btn"], x, 18))
         parts.append(_mark(m, arts, n, 3.8, x, 123, 2.1))

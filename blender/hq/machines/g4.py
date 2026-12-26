@@ -19,6 +19,7 @@ import ports
 from machines import apple_pro_input as pro
 from machines import g4_art as ga
 from machines import g4_front as front
+from machines import g4_live as live
 from machines import g4_rear as rear
 from machines import g4_shell as sh
 from machines import paint, place
@@ -65,7 +66,9 @@ def steelwork(m, arts):
     """Sheet-metal lining of the case: far wall, front bulkhead, top, underside."""
     wall = [(-172, 96), (-122, 64), (122, 64), (172, 96), (172, 336), (122, 366), (-122, 366), (-172, 336)]
     out = [geo.prism("c_wall", wall, "x", -89, -88, m["steel"])]
-    out.append(geo.box("c_front", (176, 1.0, 252), (0, -180, 90), m["steel"], 0))
+    bulkhead = geo.box("c_front", (176, 1.0, 252), (0, -180, 90), m["steel"], 0)
+    geo.cut(bulkhead, [geo.box("c", (148, 9, 44), (0, -180, 270.6), None, 0)])  # the drives look through it
+    out.append(bulkhead)
     out.append(geo.box("c_top", (160, 280, 1.0), (0, 0, 386), m["steel"], 0))
     ys = [-150, -120, -60, 0, 60, 120, 150]
 
@@ -94,6 +97,7 @@ def tower(m, arts):
     fixed, door = rear.face(m)
     body += fixed
     sh.gut(body[0], lambda p: abs(p.x) < 85 and 113 < p.z < 316)  # behind the front insert
+    live.window(body[0])
     sh.gut(body[1], lambda p: abs(p.x) < 79 and abs(p.y) < 138 and p.z < sh.MID + sh.face("lid", p.x, p.y) - 1.6)
     body += front.front(m, arts) + rear.fixed_face(m, arts) + steelwork(m, arts)
     body += sh.side_panel(m, arts, -1, False)
@@ -187,7 +191,7 @@ def build(a, arts):
     m = materials(a)
     body, door = tower(m, arts)
     parts, glass = sd.display(m, arts)
-    keys, rat = pro.keyboard(m, arts), pro.mouse(m, arts)
+    keys, rat = pro.keyboard(m, arts, True), pro.mouse(m, arts)
     cords = cables(m)
     names = {n: uv for n, uv in arts["swatch"].items() if n != "blue"}
     for group in (body, door, parts, keys, rat, cords):
@@ -198,10 +202,11 @@ def build(a, arts):
     place(rat, MOUSE)
     # the clear tray unwraps into one huge strip that squeezes everything else out of the keyboard's shade map; it takes no
     # shade itself, so it goes with the caps, whose map is projected from above
-    caps = [o for o in keys if o.name.startswith(("caps", "k_clear"))]
+    caps = [o for o in keys if o.name.startswith(("caps", "k_clear", "k_lamp"))]
     keys = [o for o in keys if o not in caps]
     ux, uy = UNIT[:2]
     return {
+        "controls": live.controls(body, caps, parts, UNIT),
         "groups": {"system": body, "monitor": parts, "keyboard": keys, "caps": caps, "mouse": rat, "cables": cords},
         "glass": glass, "ground": paint(m["blue"]), "far": lambda: far_solids(m), "noao": ("cables",), "under": 40,
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (1024, 1024), "caps": (2048, 1024), "mouse": (512, 512)},

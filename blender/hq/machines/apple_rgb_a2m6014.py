@@ -68,7 +68,7 @@ def front(m, arts):
     ink = [(110.6, 20.2), (112.9, 20.2), (115.4, 31.8), (113.1, 31.8)]  # slanted lamp, sunk a little
     grow = [(110.4, 20.0), (113.05, 20.0), (115.6, 32.0), (112.95, 32.0)]
     p.append(geo.face("lampgap", geo.xz(grow, -0.03), (0, -1, 0), m["void"]))
-    p.append(geo.face("lamp", geo.xz(ink, -0.06), (0, -1, 0), m["glow"]))
+    p.append(geo.face("lamp", geo.xz(ink, -0.06), (0, -1, 0), m["lamp"]))
     return p
 
 

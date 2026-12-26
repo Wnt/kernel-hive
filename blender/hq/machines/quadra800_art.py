@@ -134,7 +134,7 @@ def psu_grille(k=4):
     return im.convert("RGBA")
 
 
-SWATCH = {"black": "#19191b", "void": "#060606", "gold": "#b8a06a", "gap": "#3a3833", "drive": "#26262a", "led": "#6fd93a", "white": "#e2e0d9",
+SWATCH = {"black": "#19191b", "void": "#060606", "gold": "#b8a06a", "gap": "#3a3833", "drive": "#26262a", "white": "#e2e0d9",
           "cable": "#b3b2ac", "cord": "#a9a8a3", "ledoff": "#3c4030", "foot": "#a8a59d", "button": "#cfccc3", "sheet": "#a7a9ab", "wheel": "#d5d2c8",
           "ball": "#6d6e70", "pad": "#d3cfbe", "mains": "#1b1b1c", "iec": "#dcdcd8", "iecfloor": "#c9c9c5", "back": "#c2beb3", "pad2": "#77746c"}  # fmt: skip
 

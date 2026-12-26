@@ -12,6 +12,7 @@ three front bosses and two corner posts. Sockets and board edges belong to the b
 import geo
 import pipeline as pl
 from commodore import swatch
+from commodore_live import named
 from machines import c128_art, c128_case, c128_keys, c128_mouse, c128_ports, c1571, paint, place
 from machines import commodore_1902 as c19
 
@@ -98,9 +99,16 @@ def build(a, arts):
         c128_case.close_seam(geo.bpy.data.objects["computer"], AT[1])
         return [*place(far_case(m), AT), *place(c19.far(m), AT_MON), *place(c1571.far(m), AT_DRIVE), *place(c128_mouse.far(m), AT_MOUSE, YAW)]
 
-    x, y, _ = AT
+    x, y, z = AT
+    lamp = c128_case.on_slope(-191.7, 3.0, -0.5)
+    controls = {
+        "lamp_power": {"of": "computer", "parts": named(lid, "lens"), "at": (x + lamp[0], y + lamp[1], z + lamp[2]), "on": "#ff2b1c"},
+        **c1571.controls(drive, AT_DRIVE),
+        **c19.controls(mon, AT_MON),
+    }
     hinge = {"pivot": (x, y + 162, 35), "axis": (1, 0, 0), "deg": -70}
     return {
+        "controls": controls,
         "groups": {"computer": base, "keys": [], "monitor": mon, "drive": drive, "mouse": mouse, "cables": leads},
         "glass": glass,
         "ground": paint(m["case"]),

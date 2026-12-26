@@ -12,7 +12,7 @@ from apple_art import apple_mask, smooth
 INK, GREYINK = (62, 58, 60), (74, 72, 78)
 NARROW, NBOLD, SERIF = "Nimbus Sans Narrow:oblique", "Nimbus Sans Narrow:bold:oblique", "Nimbus Roman"
 SWATCH = {"black": "#1b1b1d", "void": "#060606", "socket": "#26262a", "groove": "#a29b8c", "gold": "#b8a06a", "alu": "#a9aaa8",
-          "lead": "#b4b1a9", "leadline": "#8f8c85", "video": "#83837e", "videoline": "#5f5f5b", "cable": "#a5a39b", "din": "#8d857c", "lamp": "#55d010", "lampoff": "#4a4641",
+          "lead": "#b4b1a9", "leadline": "#8f8c85", "video": "#83837e", "videoline": "#5f5f5b", "cable": "#a5a39b", "din": "#8d857c", "lamp": "#343b2b", "lampoff": "#4a4641",
           "foot": "#c9b8a4", "pad": "#bfb0ac", "rocker": "#2c2d31", "white": "#dedcd4", "blank": "#cfc5a8", "ball": "#8a8984",
           "wheel": "#bdb8aa", "dark": "#404145", "shade": "#b5ad9e"}  # fmt: skip
 

@@ -11,8 +11,10 @@ import math
 
 import commodore as cbm
 import geo
+from machines import c2n_tape as tape
+from machines.c2n_tape import H, LID, MOUTH
 
-W, D, H = 195.0, 150.0, 50.0
+W, D = 195.0, 150.0
 SPLIT, TILT = 24.0, -46.6  # parting line, about half-way up; the groove behind the keys, in front of which the case slopes down
 CABLE = (23.0, SPLIT)  # x, z of the lead: through a grommet on the parting line
 SILL, UNDER = 28.5, 21.0  # upper edge of the bar under the keys; lower edge of the whole U-shaped frame
@@ -56,6 +58,7 @@ def body(m):
     geo.cut(base, [geo.prism("t", [(s * x, z) for x, z in side], "y", TILT - 1.5, TILT, None) for s in (-1, 1)], m["groove"])
     # sunk trays for the counter and the lamp, open towards the silver plate
     geo.cut(top, [geo.box("t", (29.4, 16.2, 4), (65.0, -1.5, H - 1.0), None, 0), geo.box("t", (29.4, 9.6, 4), (65.4, -20.0, H - 1.0), None, 0)], m["case"])
+    tape.well(top, m)
     sloped(top)
     # screw wells, two of them through the edge of the raised plate, and a small hole
     wells = [geo.cylinder("t", 3.6, 0, 11, "z", None, at, 14) for at in ((47.6, 58.0), (-72.6, 49.0), (45.8, -54.0), (-78.0, -50.0))]
@@ -76,20 +79,12 @@ def _belly(ob, m):
 
 
 def deck(m, arts):
-    """Silver plate, door with the smoked window, printed strip, frame round the keys."""
-    p = [geo.prism("plate", geo.rrect(130.2, 111.6, (0.3, 4, 4, 0.3), 4, -13.2, 9.4), "z", H - 0.4, H + 0.45, m["alu"], 0.2, 1)]
-    cx, cy = -13.2, 26.7
-    p.append(geo.prism("gap", geo.rrect(121.4, 74.0, 2.6, 4, cx, cy), "z", H, H + 0.55, m["void"]))
-    p.append(geo.prism("door", geo.rrect(118.4, 71.0, 1.6, 4, cx, cy), "z", H, H + 1.3, m["alu"], 0.3, 1))
-    x0, x1, y0, y1 = -68.0, 40.4, 0.2, 51.8
-    pts = [(x0, y1 - 5.3), (x0, y0 + 5.0), (x0 + 17, y0 + 5.0), (x0 + 19.6, y0), (x1 - 19.6, y0), (x1 - 17, y0 + 5.0), (x1, y0 + 5.0), (x1, y1 - 5.3), (x1 - 15.2, y1 - 5.3), (x1 - 18.6, y1), (x0 + 18.6, y1), (x0 + 15.2, y1 - 5.3)]
-    for d, z, name in ((0.35, H + 1.36, "void"), (0.0, H + 1.42, "plate")):
-        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-        q = [(x + math.copysign(d, x - mx), y + math.copysign(d, y - my)) for x, y in pts]
-        f = geo.loft("window", [geo.xy(q, z - 0.05), geo.xy(q, z)], m[name], False, True)
-        if name == "plate":
-            _planar(f, arts["c2nwindow"][0], x0, y0, x1, y1)
-        p.append(f)
+    """Silver plate with the opening of the cassette well, lid, printed strip, frame round the keys."""
+    plate = geo.prism("plate", geo.rrect(130.2, 111.6, (0.3, 4, 4, 0.3), 4, -13.2, 9.4), "z", H - 0.4, H + 0.45, m["alu"], 0.2, 1)
+    gap = geo.prism("gap", geo.rrect(121.4, 74.0, 2.6, 4, *LID), "z", H, H + 0.55, m["void"])
+    for ob in (plate, gap):
+        geo.cut(ob, [geo.prism("t", geo.rrect(*MOUTH, 1.6, 3, *LID), "z", H - 4, H + 4, None)], m["case"])
+    p = [plate, gap, *tape.lid(m, arts)]
     p.append(geo.decal("strip", 126, 37, (-14.1, -30.9, H + 0.52), (1, 0, 0), (0, 1, 0), m["decal"], arts["c2nstrip"][0]))
     # frame: two legs and a sill, silver on top, standing a little proud of the sloping front
     side = [(TILT - 2.2, UNDER), (TILT - 2.2, H - 0.6), (-75.0, H - 5.9), (-76.6, H - 7.6), (-76.6, UNDER)]
@@ -106,16 +101,6 @@ def deck(m, arts):
     return p
 
 
-def _planar(ob, rect, x0, y0, x1, y1):
-    import pipeline as pl
-
-    u0, v0, u1, v1 = rect
-    lay = pl.layer(ob.data, "art")
-    for lp in ob.data.loops:
-        c = ob.data.vertices[lp.vertex_index].co
-        lay.data[lp.index].uv = (u0 + (u1 - u0) * (c.x - x0) / (x1 - x0), v0 + (v1 - v0) * (c.y - y0) / (y1 - y0))
-
-
 def keys(m):
     """Six piano keys: a lip at the back, a flat sloping face with a finely ribbed pad set in from all sides, a front edge over
     a dark gap."""
@@ -123,7 +108,7 @@ def keys(m):
     def face(y):
         return H - 0.2 + (y - TILT + 3.8) * 0.19
 
-    prof = [(TILT - 0.4, 30), (TILT - 0.4, H + 0.3), (TILT - 3.2, H + 0.5), (TILT - 3.8, H - 0.2), (-74.8, face(-74.8)), (-76.0, 44.2), (-76.2, 38.5), (-73.5, 37.0), (-70, 30)]
+    prof = [(TILT - 0.4, 32), (TILT - 0.4, H + 0.3), (TILT - 3.2, H + 0.5), (TILT - 3.8, H - 0.2), (-74.8, face(-74.8)), (-76.0, 44.2), (-76.2, 38.5), (-73.5, 37.0), (-70, 32)]
     pad = [(-73.6, face(-73.6) - 0.3)]
     for i in range(6):
         y = -73.6 + i * 1.12
@@ -132,9 +117,10 @@ def keys(m):
     p = []
     for i in range(6):
         x = KEYS + i * PITCH
-        p.append(geo.prism("ckey", prof, "x", x, x + KW, m["black"]))
+        eject = "eject" if i == 5 else ""
+        p.append(geo.prism(eject + "ckey", prof, "x", x, x + KW, m["black"]))
         geo.shade(p[-1], math.radians(20))
-        p.append(geo.prism("ckeypad", pad[::-1], "x", x + 1.3, x + KW - 1.3, m["black"]))
+        p.append(geo.prism(eject + "ckeypad", pad[::-1], "x", x + 1.3, x + KW - 1.3, m["black"]))
         geo.shade(p[-1], math.radians(20))
     p.append(geo.box("under", (LEGS[1][0] - LEGS[0][1], 25, 10), (-12.8, -59.5, SILL), m["void"], 0))
     for x in (LEGS[0][1] + 0.15, LEGS[1][0] - 0.15):  # the bay is dark down to its corners
@@ -179,7 +165,18 @@ def under(m, arts):
 
 
 def recorder(m, arts):
-    return [*body(m), *deck(m, arts), *keys(m), *meter(m, arts), *grommet(m), *under(m, arts)]
+    return [*body(m), *deck(m, arts), *tape.works(m), *keys(m), *meter(m, arts), *grommet(m), *under(m, arts)]
+
+
+def controls(parts, at):
+    """SAVE lamp, lid and EJECT key of a placed recorder whose group is called "recorder"."""
+    x, y, z = at
+    return {
+        "lamp_tape": {"of": "recorder", "parts": tape.named(parts, "lamp"), "at": (x + 58, y - 20, z + H), "on": "#ff2b1c"},
+        **tape.controls(parts, at),
+        "button_eject": {"of": "recorder", "parts": tape.named(parts, "ejectckey", "ejectckeypad"), "at": (x + KEYS + 5 * PITCH + KW / 2, y - 60, z + H - 4), "press": (0, 0, -3), "works": "lid_tape",
+                         "name": "EJECT key"},
+    }  # fmt: skip
 
 
 NECK = 52.0  # where the lead leaves the plug
