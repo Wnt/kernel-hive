@@ -19,7 +19,7 @@ KEY = (30, 30, 32)
 TOP = (6.4, 5.0)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#17181a", "black": "#0e0e0f", "void": "#050506", "gold": "#b39a5a", "rubber": "#1b1b1c", "blue": "#8fb4dc", "lime": "#b9cc62",
-          "green": "#58e23c", "ledoff": "#7d828b", "ledgrey": "#8f9088", "red": "#a8221c", "cord": "#18181a", "tongue": "#1c1c1e", "well": "#141415", "mint": "#35c496", "vgablue": "#1f45b8", "badge": "#3a3b3f", "flange": "#7d756c", "teal": "#227a72", "supply": "#a5afb4", "lip": "#e4edf8", "lampoff": "#121214", "lens": "#a9b0a4", "lensgreen": "#2f7d4a", "bright": "#f0f1f2"}  # fmt: skip
+          "green": "#58e23c", "ledoff": "#7d828b", "kledoff": "#4b4e53", "tray": "#2c2d2f", "wheel": "#3f4144", "ledgrey": "#8f9088", "red": "#a8221c", "cord": "#18181a", "tongue": "#1c1c1e", "well": "#141415", "mint": "#35c496", "vgablue": "#1f45b8", "badge": "#3a3b3f", "flange": "#7d756c", "teal": "#227a72", "supply": "#a5afb4", "lip": "#e4edf8", "lampoff": "#121214", "lens": "#a9b0a4", "lensgreen": "#2f7d4a", "bright": "#f0f1f2"}  # fmt: skip
 
 
 def poly(d, pts, k, ox, oy, fill):

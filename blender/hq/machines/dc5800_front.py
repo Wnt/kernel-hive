@@ -9,6 +9,8 @@ import geo
 import ports
 from parts import mark, wide
 
+from machines import dc5800_live as live
+
 W, D, H = 176.5, 428.0, 377.2
 RAIL = 80.6  # inner edge of a silver rail
 CAP_Z, BAY_Z, GRILLE_Z = 361.6, 250.2, 249.4
@@ -123,7 +125,8 @@ def centre(m, arts):
     btn = geo.prism("button", geo.rrect(8.7, 20.2, 1.2, 4, 0, 202.7), "y", y0 + 0.1, y0 + 4, m["gloss"], 0.7, 2)
     out.append(btn)
     f = y0 + 0.25
-    out += [geo.cylinder("lamp", 1.22, f - 0.25, f + 3, "y", m[c], (x, 186.7), 16) for x, c in ((-5, "lampoff"), (5, "green"))]
+    for x, name in ((-5, "lamp_hd"), (5, "lamp_power")):
+        out += live.tag(name, geo.cylinder("lamp", 1.22, f - 0.25, f + 3, "y", m["lampoff"], (x, 186.7), 16))
     out.append(mark(m, arts, "power", 3.3, (0, y0 + 0.02, 200.3)))
     out.append(wide(m, arts, "name", 21.1, (0.2, f - 0.08, 224.9)))
     out += patches(m, arts, "front", 28.5, 52, (0, f - 0.08, 160.0), FRONT_SIGNS)
@@ -185,10 +188,9 @@ def dvd_writer(m, arts):
     body = geo.prism("dvd", geo.rrect(w, z1 - z0, 0.6, 2, 0, (z0 + z1) / 2), "y", BAY + 0.6, BAY + 6, k, 0.3, 1)
     geo.cut(body, [geo.prism("c", geo.rrect(14.8, 5.2, 2.0, 4, 52.9, 331.7), "y", 0, BAY + 3, None), geo.cylinder("c", 0.7, 0, BAY + 5, "y", None, (43, 341), 10)], m["void"])
     door = geo.prism("door", geo.rrect(130.6, 361.3 - 343.2, 0.8, 2, 0.75, (343.2 + 361.3) / 2), "y", BAY - 0.3, BAY + 3, k, 0.35, 2)
-    groove = geo.prism("groove", geo.rrect(131.8, 20, 1.0, 2, 0.75, 352.6), "y", BAY + 0.56, BAY + 1, m["void"])
-    out = [body, groove, door, geo.prism("eject", geo.rrect(13.8, 4.2, 1.6, 4, 52.9, 331.7), "y", BAY - 0.5, BAY + 3, k, 0.5, 2)]
-    out.append(geo.box("dled", (6.4, 1.2, 1.9), (-23, BAY + 0.6, 330.1), m["ledgrey"], 0.4, 2))
-    out.append(wide(m, arts, "drive", 130.5, (0.75, BAY - 0.36, 352.2)))
+    out = [body, *live.dvd(m, body, [door, wide(m, arts, "drive", 130.5, (0.75, BAY - 0.36, 352.2))], BAY + 3, BAY + 6)]
+    out += live.tag("button_cd", geo.prism("eject", geo.rrect(13.8, 4.2, 1.6, 4, 52.9, 331.7), "y", BAY - 0.5, BAY + 3, k, 0.5, 2))
+    out += live.tag("lamp_cd", geo.box("dled", (6.4, 1.2, 1.9), (-23, BAY + 0.6, 330.1), m["ledgrey"], 0.4, 2))
     return out
 
 
@@ -205,7 +207,7 @@ def card_reader(m, arts):
         geo.cut(body, [c], m["void"])
     geo.cut(body, [geo.prism("c", [(x0 + a, z1 - b) for a, b in sd], "y", y - 3, y + 12, None)], m["void"])
     geo.cut(body, [geo.cylinder("c", 1.4, y - 3, y + 2, "y", None, (x0 + 47.9, z1 - 7.1), 14)], m["void"])
-    out = [body, geo.cylinder("lamp", 1.25, y + 0.1, y + 1.5, "y", m["ledoff"], (x0 + 47.9, z1 - 7.1), 14)]
+    out = [body, *live.tag("lamp_card", geo.cylinder("lamp", 1.25, y + 0.1, y + 1.5, "y", m["ledoff"], (x0 + 47.9, z1 - 7.1), 14))]
     out.append(geo.box("lip", (14, 6, 0.9), (x0 + 12, y + 4.4, z1 - 8.2), m["dark"], 0))  # the xD step in the upper slot
     out += usb(m, x0 + 88.15, z1 - 9.6, y + 0.9, 0, -1)
     out += patches(m, arts, "reader", 100, 25.5, (x0 + 50, y - 0.06, z1 - 12.75), READER_SIGNS)

@@ -14,7 +14,7 @@
  "plus4": {"wave": 2, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "door_monitor"], "ask": ""},
  "vic20": {"wave": 2, "lamps": ["power", "monitor", "tape"], "opens": ["lid_tape", "door_monitor"], "ask": ""},
  "pet2001": {"wave": 2, "lamps": [], "opens": ["lid_tape"], "ask": ""},
- "dc5800": {"wave": 2, "lamps": ["power", "hd", "cd", "card", "net", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": ""},
+ "dc5800": {"wave": 2, "lamps": ["power", "hd", "cd", "card", "link", "net", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": "settled; card = the activity lamp of the card reader; colours of hd, cd, card and the lock lamps are an ESTIMATE"},
  "deskpro386": {"wave": 2, "lamps": ["power", "hd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0"], "ask": "settled: one flap closes the whole slot; colours of hd, fd0 and the lock lamps are an ESTIMATE"},
  "deskproen": {"wave": 2, "lamps": ["power", "hd", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": ""},
  "dp2000": {"wave": 2, "lamps": ["power", "hd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0", "flap_monitor"], "ask": "settled: the flap over the monitor's buttons stands shut and opens forward and down; no CD drive"},
