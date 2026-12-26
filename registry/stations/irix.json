@@ -188,5 +188,10 @@
     "keyboard": "UNVERIFIED",
     "fixture": "SGI Indy (MIPS R4600 100MHz) IRIX 6.5 4Dwm Indigo Magic desktop in MAME indy_4610; xl24 24-bit graphics, exact emulated framebuffer 1288x1024; captured via streamhost SH_CAPTURE=shm (MAME -video none, no X server) + mamesock ioport input (mamectl ctl.sock, issue #45). x11-runtime (Xvfb/MAME) tile added 2026-07-30 (issue #20)."
   },
-  "migrationExceptions": []
+  "migrationExceptions": [],
+  "listing": {
+    "state": "hidden",
+    "reason": "The same Indy and IRIX 6.5 run faster and with working sound under Iris as indyr4400, so the MAME one left the floor and its unit is stopped. The disk, the golden and this row are kept: to bring it back, drop this block and the line in spa/src/data/moved.ts, then enable and start streamhost@irix.",
+    "since": "2026-12-26"
+  }
 }

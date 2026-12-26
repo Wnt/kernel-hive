@@ -781,7 +781,7 @@ emit alto \
   "$T/alto/station.env.fixture"
 
 # indyr4400 — Iris -> SGI Indy (MIPS R4400) -> IRIX 6.5.22, HOST-NATIVE.
-#   The SECOND SGI Indy in the lineup and the other emulator: 'irix' is MAME's
+#   The museum's one SGI Indy. The hidden and stopped 'irix' is MAME's
 #   R4600 indy_4610 running BARE-METAL (MAME panics under a KVM vCPU); this one
 #   is userspace Rust, de-bridged in 2026-09 and now running on the host inside a
 #   systemd-nspawn container with no QEMU, no kiosk and no X. The 6.3 GB IRIX disk
