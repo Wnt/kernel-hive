@@ -343,6 +343,7 @@ def cages(k):
     d = lay.BACK_Y + 18
     a, b = ends["ka"]
     k.sheet("danger", a + 80, a + 310, top - 145, top - 117, d + 0.9, True)
+    k.sheet("danger", ends["ms"][0] + 16, ends["ms"][0] + 246, top - 145, top - 117, d + 0.9, True)
     for i in range(6):
         x = a + 30 + 24 * i
         k.bar(x, x + 9, d, d + 14, z - 14, z + 14, "nylon", "y-")
