@@ -310,15 +310,15 @@ def open_kit(a, arts):
             P(n, en, ic[n], [*aside, up(8, (0, 0, dz), (0, 0.85) if dz > 30 else (0.2, 1))], "mainboard", note=note)
         )
     tab = (TAB[0] + TAB[1]) / 2
-    a0, a1 = tilt_point(tab, 7.5, -19.4), tilt_point(tab, 17.5, -21.4)
+    a0 = tilt_point(tab, 7.5, -19.4)
     colours = ["#{:02x}{:02x}{:02x}".format(*c) for c in vic20_inart.WIRES]
     cables = [
-        {"wires": [colours[i % 10] for i in range(20)], "r": 0.6, "a": op.end("keyboard", a0, [q - p for p, q in zip(a0, a1, strict=True)], (3.36, 0, 0)),
-         "b": op.end("cable_keyboard", (X(lay.KEYHEADER[0]), Y(lay.KEYHEADER[1]), ZB + 12.4), (0.75, 0.25, 0.42), (0, -2.45, 0))},
+        {"wires": [colours[i % 10] for i in range(20)], "r": 0.6, "a": op.end("keyboard", a0, (-0.246, 0.892, -0.38), (3.36, 0, 0)),
+         "b": op.end("cable_keyboard", (X(lay.KEYHEADER[0]), Y(lay.KEYHEADER[1]), ZB + 12.4), (0.25, 0.49, 0.835), (0, -2.45, 0)), "reach": [91, 92]},
         {"wires": ["#b02a24", "#1c1c1e"], "r": 0.6, "a": op.end("panel_lid", (CX + 154.4, CY + case.BADGE, case.ztop(case.BADGE) - 8.4), (0.1, -0.1, -1), (1.5, 0, 0)),
          "b": op.end("cable_led", (X(lay.CN3[0]) - 1.3, Y(lay.CN3[1]) + 13.0, ZB + 3), (-0.1, 0.8, 0.5), (1.6, 0, 0))},
-        {"wires": ["#d8763a", "#e4e0d4"], "r": 0.7, "a": op.end("mainboard", (X(lay.CN1[0]), Y(lay.CN1[1]), ZB + 9.5), (0.12, -1, -0.02), (1.7, 0, 0)),
-         "b": op.end("cable_ac", (X(lay.CN2[0]) - 2.6, Y(lay.CN2[1]), ZB + 8.4), (-1, -0.12, -0.01), (0, 1.7, 0))},
+        {"wires": ["#d8763a", "#e4e0d4"], "r": 0.7, "a": op.end("mainboard", (X(lay.CN1[0]), Y(lay.CN1[1]), ZB + 9.5), (0.11, -0.99, 0.05), (1.7, 0, 0)),
+         "b": op.end("cable_ac", (X(lay.CN2[0]) - 2.6, Y(lay.CN2[1]), ZB + 8.4), (-1, -0.1, 0), (0, 1.7, 0)), "reach": [94, 21]},
     ]  # fmt: skip
     return {
         "parts": parts,

@@ -72,12 +72,12 @@ def panel(m, arts):
     p = [ob]
     rings = [spoon(k) for k in (0.0, 0.05, 0.16, 0.24)]
     bowl = geo.loft(
-        "bowl", [geo.xz(q, y) for q, y in zip(rings, (Y, Y - 1.6, Y - 11, WELL), strict=True)], m["mist"], False, True
+        "bowl", [geo.xz(q, y) for q, y in zip(rings, (Y, Y - 1.6, Y - 11, WELL), strict=True)], m["glow"], False, True
     )
     p.append(bowl)
     p.append(
         geo.loft(
-            "moon", [geo.xz(half_moon(q), y) for q, y in ((0, Y), (1.0, Y - 1.2), (3.6, Y - 9))], m["mist"], False, True
+            "moon", [geo.xz(half_moon(q), y) for q, y in ((0, Y), (1.0, Y - 1.2), (3.6, Y - 9))], m["glow"], False, True
         )
     )
     for x in (57.6, 66.0, 73.4):  # latch between two posts
@@ -86,7 +86,7 @@ def panel(m, arts):
                 "latch",
                 (2.0 if x != 66.0 else 3.4, 9.4, 21 if x != 66.0 else 15),
                 (x - 1.6, Y - 4.8, 275),
-                m["mist"],
+                m["glow"],
                 0.4,
                 1,
             )
@@ -182,7 +182,7 @@ def carrier_door(m, arts):
             "z",
             150,
             268.6,
-            m["mist"],
+            m["glow"],
         )
     )
     for x, z in BOSSES:

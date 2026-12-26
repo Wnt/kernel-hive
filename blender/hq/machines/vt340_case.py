@@ -38,7 +38,7 @@ def materials(a):
         "blue": pl.material("blue", "#5187a0", 0.5, normal=0.55, **g),
         "black": pl.material("black", "#1c1c1f", 0.62, normal=0.9, **g),
         "plate": pl.material("plate", "#d2d0ca", 0.42, 0.1),
-        "chrome": pl.material("chrome", "#d9d6cd", 0.16, 0.95),
+        "chrome": pl.material("chrome", "#dedbd2", 0.2, 0.8),
         "zinc": pl.material("zinc", "#a9aaa4", 0.42, 0.75),
         "steel": pl.material("steel", "#a9aaa4", 0.42, 0.75),
         "brass": pl.material("brass", "#b79f63", 0.35, 0.85),
@@ -178,7 +178,7 @@ def glass_y(x, q):
 def ring(m):
     """Chrome trim round the tube, its joint below, and the black collar that runs back to the glass."""
     out = []
-    path = tv(RING, -2.6, 7, 8)
+    path = tv(RING, -2.6, 12, 10)
     loops = []
     for i, p in enumerate(path):  # a flat band with two rounded ribs
         a, b = path[i - 1], path[(i + 1) % len(path)]
@@ -189,13 +189,28 @@ def ring(m):
     out.append(lean(geo.loft("ring", loops, m["chrome"], closed=True)))
     low = min(path, key=lambda p: (abs(p[0] - CX), p[1]))
     out.append(lean(geo.box("joint", (1.6, 3.4, 6.2), (CX + 1, -1.4, low[1] - 3.1), m["void"], 0)))
-    n = tv(RING, -5.0, 7, 8)
-    e = tv(MASK, 0, 7, 8)
+    n = tv(RING, -5.0, 12, 10)
+    e = tv(MASK, 0, 12, 10)
     rings = []
     for t in (0.0, 0.25, 0.6, 1.0):
         rings.append([geo.Vector((a[0] + (b[0] - a[0]) * t, (0.4 + (glass_y(*b) - 0.9) * (t ** 0.8)), a[1] + (b[1] - a[1]) * t)) for a, b in zip(n, e, strict=True)])
     back = [[geo.Vector((CX + (p.x - CX) * 1.012, p.y + 0.9, CQ + (p.z - CQ) * 1.012)) for p in r] for r in reversed(rings)]
     out.append(lean(geo.loft("collar", rings + back, m["dark"], closed=True)))
+    return out
+
+
+def far_front(m):
+    """Ring, lamps, knob and button of the far version as bodies of their own, so that their edges stay clean."""
+    c = m["chrome"]
+    loops = []
+    for grow, y in ((0.0, 0.5), (-0.4, -2.2), (-5.0, -2.0), (-5.2, 0.5)):
+        loops.append(geo.xz(tv(RING, grow, 3, 2), y))
+    out = [lean(geo.loft("f", loops, c, closed=True))]
+    for x, q, tone, _ in LAMPS.values():
+        out.append(lean(geo.cylinder("f", 6.0, -8.6, 0, "y", m[tone], (x, q), 8, 0)))
+    out.append(lean(geo.cylinder("f", 7.7, -20, 0, "y", m["dark"], KNOB, 8, 0)))
+    x, q = POWER
+    out.append(lean(geo.box("f", (24, 10, 11.6), (x, -5, q - 5.8), m["green"], 0)))
     return out
 
 

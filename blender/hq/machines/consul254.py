@@ -23,9 +23,9 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "blue": pl.material("blue", "#2a6a8c", 0.38, normal=1.3, **g),
-        "key": pl.material("key", "#8b8b84", 0.42, normal=0.3, **g),
-        "plate": pl.material("plate", "#98978f", 0.5, 0.25, normal=0.3, **g),
+        "blue": pl.material("blue", "#3f6b85", 0.38, normal=1.3, **g),
+        "key": pl.material("key", "#74736e", 0.42, normal=0.3, **g),
+        "plate": pl.material("plate", "#9c9a94", 0.45, 0.25, normal=0.1, **g),
         "black": pl.material("black", "#19191a", 0.45),
         "dark": pl.material("dark", "#0d0d0e", 0.8),
         "bright": pl.material("bright", "#c9cac6", 0.22, 0.95),

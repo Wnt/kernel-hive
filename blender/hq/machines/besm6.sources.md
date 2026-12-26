@@ -39,7 +39,7 @@ Frame of a cabinet: x along its front, y = 0 at the front of the posts, z from t
 | BRUS desk | two blocks of 7 rows x 24 keys, single keys beside them | L1 rectified, M1 | rows COUNTED, keys in a row SCALED from the pitch on UU; colours of the groups from L1; which stand up and the legends ESTIMATE |
 | UVU desk | 16 keys, 21 lamps, voltmeter, thermometer, loudspeaker, black disc, hour counter, 9 pointer knobs, 9 tall knobs, 2 round plugs | L5, L1 | SCALED; the figures on the hour counter are zeros; figures under the first three knobs partly ESTIMATE |
 | Handles | bright flat bar at both ends of each desk | L1, M1 | SCALED |
-| Colours | pale grey-green, dark grey sheets, brown varnish | L1-L5 under different light | matched by eye |
+| Colours | pale grey-green, dark grey sheets, brown varnish with an orange cast (L1, L3) | L1-L5 under different light | matched by eye |
 | Side sheets | flat, in a frame | L1 | SCALED |
 | Rear | two plain doors | no photo; PENDING: request 443 | ESTIMATE |
 | Roof | eight louvred openings | `habr2-01`, `habr2-07` (other machines) | ESTIMATE; covers over the joints seen there are left out |
