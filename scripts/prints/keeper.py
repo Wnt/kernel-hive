@@ -12,13 +12,18 @@ talks to a machine, so a mistake here cannot disturb one. A source says:
               and one that comes within `idle` seconds of it is the same printout's next page
               "jobs": it ends with the page JES2 prints after a job, whose name it gets (jobs.py)
               "log": a console's paper, one text that grows; the last `lines` lines of it
+    ends      "idle" only: a pattern that stands at the end of every printout; before it has come,
+              no pause is an end
     longest   "idle" only: a printout ends after so many seconds, 300 if nothing is said
     as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files. If it has
               unfinished(data), an "idle" printout does not end while that says yes
     name      up to eight capitals, the second half of a printout's id
+    code      how the file is written, "latin-1" if nothing is said. Printouts are UTF-8
     drop      "log" only: a pattern for lines that are not the machine's own
     carriage  true when the first column of a line moves the paper and is not printed
     skip      "jobs" only: kinds of job that are not a visitor's, such as "STC"
+
+A machine with a second printer has a second file, `sources/<station>.<printer>.json`.
 
 A file that shrank or was made anew means the machine was reset: its paper is taken away,
 as one visitor's letters are not the next one's business.
@@ -51,12 +56,13 @@ LONGEST_S = 300
 #: Files of a "pages" folder that are looked at.
 FILES = 2000
 _LINE = re.compile(r"[^\n\f]+")
-_NOT_PAPER = re.compile(r"[^\n\f\x20-\x7e\xa0-\xff]")
+#: Signs that cannot be printed; what is left are Latin, Greek and Cyrillic letters, and symbols.
+_NOT_PAPER = re.compile(r"[^\n\f\x20-\x7e\xa0-\xff\u0370-\u0482\u048a-\u052f\u2010-\u2027\u2030-\u205e\u2070-\u2bff]")
 
 
-def clean(raw: bytes) -> str:
+def clean(raw: bytes, code: str = "latin-1") -> str:
     """Text without bells and nulls. What a return brings to the same line lies over it."""
-    text = raw.decode("latin-1").expandtabs(8)
+    text = raw.decode(code, "ignore").expandtabs(8)
     return _NOT_PAPER.sub("", _LINE.sub(overstruck, text) if "\r" in text else text)
 
 
@@ -86,6 +92,8 @@ class Source:
         self.idle = float(spec.get("idle", 2))
         self.longest = float(spec.get("longest", LONGEST_S))
         self.lines = int(spec.get("lines", LOG_LINES))
+        self.code = spec.get("code", "latin-1")
+        self.ends = re.compile(spec["ends"]) if spec.get("ends") else None
         self.skip = spec.get("skip", "")
         self.drop = re.compile(spec["drop"]) if spec.get("drop") else None
         self.carriage = bool(spec.get("carriage"))
@@ -135,7 +143,7 @@ class Source:
         if self.cut == "log":
             if self.fresh and now - self.wrote >= LOG_S:
                 self.wrote, self.fresh = now, False
-                self.lay(self.log().encode("latin-1"), keep=2)
+                self.lay(self.log().encode(), keep=2)
         elif self.cut == "jobs":
             if self.fresh:
                 self.fresh = False
@@ -149,7 +157,9 @@ class Source:
             self.print(data)
 
     def whole(self) -> bool:
-        """Whether the printer's language says nothing against the end of the page here."""
+        """Whether nothing in what has come speaks against the end of the page here."""
+        if self.ends and not self.ends.search(self.data.decode(self.code, "ignore")):
+            return False
         if self.kind == "text":
             return True
         try:
@@ -159,7 +169,7 @@ class Source:
             return True
 
     def log(self) -> str:
-        lines = clean(self.data).split("\n")
+        lines = clean(self.data, self.code).split("\n")
         if self.drop:
             lines = [line for line in lines if not self.drop.search(line)]
         self.data = self.data[-200_000:]
@@ -167,11 +177,11 @@ class Source:
 
     def print(self, data: bytes, name: str = ""):
         if self.kind == "text":
-            text = clean(data)
+            text = clean(data, self.code)
             if self.carriage:
                 text = carried(text)
             if text.strip():
-                self.lay(text.encode("latin-1"), name=name)
+                self.lay(text.encode(), name=name)
             return
         try:
             pages = importlib.import_module(f"as_pages.{self.kind}").pages(data)
