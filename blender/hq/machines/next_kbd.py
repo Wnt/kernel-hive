@@ -153,7 +153,7 @@ def keyboard(m, arts):
             at = (k.x + 4.4 + hh * asp / 2, cy + a[0] + (b[0] - a[0]) * t - 0.1, a[1] + (b[1] - a[1]) * t)
             extra.append(geo.decal("d_green", hh * asp, hh, at, (1, 0, 0), (0, b[0] - a[0], b[1] - a[1]), m["decal"], rect))
         if k.code == "shift":
-            extra.append(geo.box("lamp", (5.0, 1.3, 0.3), (k.x + k.w - 7.6, cy + 4.6, 12.6 + dz - 0.24), m["window"], 0))
+            extra.append(geo.box("shiftlamp", (5.0, 1.3, 0.3), (k.x + k.w - 7.6, cy + 4.6, 12.6 + dz - 0.24), m["window"], 0))
         if k.code in ("F", "J"):
             extra.append(geo.cylinder("dot", 0.5, 12.0, 12.6 - 0.25, "z", m["smooth"], (cx, cy - 2.6), 8))
     for ob in extra:

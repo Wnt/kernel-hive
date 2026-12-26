@@ -19,6 +19,7 @@ import panels
 import pipeline as pl
 import ports
 
+from commodore_live import named
 from machines import arc310_art as print_art
 from machines import arc310_kbd as kbd
 from machines import arc310_monitor as mon
@@ -62,9 +63,7 @@ def materials(a):
     m["print"] = m["plate"]
     for n in ("plate", "decal"):  # less mirror light, so that near-black print stays near black
         m[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.25
-    m["lamp"] = pl.material("lamp", "#4a9a12", 0.4)  # both power lamps, lit
-    p = m["lamp"].node_tree.nodes["Principled BSDF"].inputs
-    p["Emission Color"].default_value, p["Emission Strength"].default_value = pl.srgb("#6ad808"), 0.8
+    m["lamp"] = pl.material("lamp", "#2f4a3a", 0.4)  # both power lamps, dark
     for n, c in print_art.SWATCH.items():  # all end up in `plate`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
     return m
@@ -205,6 +204,30 @@ def light_ground(plain):
 BAKE, SHADE = pl.bake_far, pl.bake_ao
 
 
+def controls(body, screen, keys):
+    """Lamps, the flap over the monitor's knobs and the eject button; desk mm. The slot of the drive has no flap of its own."""
+
+    def lamp(of, name, color):
+        obs = named({"system": body, "monitor": screen, "keyboard": keys}[of], name)
+        p = [v.co for o in obs for v in o.data.vertices]
+        return {"of": of, "parts": obs, "at": tuple(round((min(q[i] for q in p) + max(q[i] for q in p)) / 2, 2) for i in range(3)), "on": color}
+
+    eject = lamp("system", "eject", None)
+    del eject["on"]
+    y, z = mon.HINGE
+    return {
+        "lamp_power": lamp("system", "plamp", "#9cf01e"),
+        "lamp_fd0": lamp("system", "dlamp", "#ffb024"),
+        "lamp_monitor": lamp("monitor", "mled", "#9cf01e"),
+        "lamp_caps": lamp("keyboard", "lamp0", "#ff3a2a"),
+        "lamp_scroll": lamp("keyboard", "lamp1", "#ff3a2a"),
+        "lamp_num": lamp("keyboard", "lamp2", "#ff3a2a"),
+        "button_eject": {**eject, "press": (0, 2.5, 0), "name": "Eject button"},
+        "flap_monitor": {"of": "monitor", "parts": named(screen, "mflap", "d_rgbmon"), "at": (MON[0] + 26.9, MON[1] + y, MON[2] + z), "name": "Flap over the monitor's knobs",
+                         "open": {"axis": (1, 0, 0), "deg": 82, "time": 0.5}},
+    }  # fmt: skip
+
+
 def build(a, arts):
     m = materials(a)
     lid, screws = unit.lid(m), unit.screws(m, arts)
@@ -223,6 +246,7 @@ def build(a, arts):
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl((0, 0, LIFT), 0.001)
     return {
+        "controls": controls(body, parts, keys),
         "groups": {"system": body, "monitor": [], "keyboard": keys, "mouse": mouse, "cables": cords},
         "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},

@@ -56,7 +56,7 @@ def monitor(m, arts):
     for s in (-1, 1):
         for y in (22, 225):
             p.append(geo.cylinder("mfoot", 9, 0, Z0 + (0.5 if y < 100 else 8), "z", m["rubber"], (s * 118, y), 16))
-    p.append(geo.box("mled", (5.6, 1.6, 3.6), (141.5, -0.1, 58.2), m["green"], 0.4, 1))
+    p.append(geo.box("mled", (5.6, 1.6, 3.6), (141.5, -0.1, 58.2), m["ledgreen"], 0.4, 1))
     screen, edge = geo.crt_face(*GLASS, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 14)
     return [*p, edge], screen
 

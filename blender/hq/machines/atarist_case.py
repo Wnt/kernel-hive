@@ -200,7 +200,7 @@ def control_strip(m):
     lamp = [strip(x, s, n) for x, s, n in ((191.6, 10.8, 0), (201.0, 10.8, 0), (202.6, 12.6, 0), (193.2, 12.6, 0))]
     up = strip(0, 0, 1) - strip(0, 0, 0)
     geo.cut(ob, [geo.loft("k", [[p - up * 5 for p in lamp], [p + up * 3 for p in lamp]], None)])
-    lens = geo.loft("lens", [[p - up * 5 for p in lamp], [p - up * 0.5 for p in lamp]], m["lens"])
+    lens = geo.loft("drivelens", [[p - up * 5 for p in lamp], [p - up * 0.4 for p in lamp]], m["lens"])
     badge = [strip(x, s, 0) for x, s in ((121, 20.3), (213, 20.3), (223, 30.3), (131, 30.3))]
     geo.cut(ob, [geo.loft("k", [[p - up * 0.7 for p in badge], [p + up * 3 for p in badge]], None)])
     return [ob, lens]
@@ -223,7 +223,7 @@ def key_deck(m):
     r = lambda x0, x1, s0, s1: geo.rrect(x1 - x0, s1 - s0, 0.8, 1, (x0 + x1) / 2, (s0 + s1) / 2)  # noqa: E731
     lamp = [(-226.4, 12.6), (-216.4, 12.6), (-214.6, 14.6), (-224.6, 14.6)]
     geo.cut(ob, [well(MAIN), well(r(80.6, 139.4, 53, 112)), well(r(144.6, 222.8, 14.2, 112)), well(lamp)])
-    lens = geo.loft("lens", [[deck(x, s, -5) for x, s in lamp], [deck(x, s, -0.5) for x, s in lamp]], m["lens"])
+    lens = geo.loft("powerlens", [[deck(x, s, -5) for x, s in lamp], [deck(x, s, -0.4) for x, s in lamp]], m["lens"])
     return [ob, lens]
 
 
@@ -292,7 +292,7 @@ def holes(ob):
     geo.cut(ob, [geo.prism("k", geo.rrect(203, 53.5, 3, 3, 0, 184.4), "z", -2, 4.0, None)])
     geo.cut(ob, [up([(x, y) for x, y, _ in bay_outline()], 40)])
     geo.cut(ob, [slab(-260, PORTWALL, 171.7, 281.3, -5, 80)])
-    geo.cut(ob, [slab(-230, -207, 172.4, 231, -5, 27)])
+    geo.cut(ob, [slab(-230, -207, 172.4, 231, -5, 27), slab(229, 236, 165.8, 270.5, 27.2, 60)])  # right: the drive's front stands in it
     # rear panel windows, x as seen from the front
     y = lambda pts: geo.prism("k", pts, "y", 280, 300, None)  # noqa: E731
     win = [y(geo.rrect(x1 - x0, z1 - z0, 0.8, 1, (x0 + x1) / 2, (z0 + z1) / 2)) for x0, x1, z0, z1 in WINDOWS]

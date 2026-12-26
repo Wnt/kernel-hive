@@ -15,7 +15,7 @@ KEYBG, FINK = (211, 205, 188), (236, 232, 216)
 # colours that need no texture: one patch each in the atlas
 SWATCH = {
     "black": "#1b1b1d", "socket": "#26262a", "void": "#0b0b0c", "rubber": "#232326", "seam": "#3c3930",
-    "reset": "#d2cdbd", "pad": "#dedcd4", "lens": "#8c2529", "green": "#2f7a3c", "cream": "#cfc4a4",
+    "reset": "#d2cdbd", "pad": "#dedcd4", "lens": "#3b272b", "green": "#3c5a40", "cream": "#cfc4a4",
     "cord": "#c4bfb1", "mcord": "#b9b4a4", "power": "#2b2b2d", "fkey": "#beb9ab", "screwred": "#8d2f28",
     "deep": "#55524a", "ball": "#8d8a82", "rim": "#cbc8bd", "pin": "#e2dcc6",
 }  # fmt: skip
@@ -465,17 +465,6 @@ def edge_slot(k):
     return small(im)
 
 
-def lamp(k):
-    """Drive or power lamp, 11 x 2 mm: a dark window that glows in the middle."""
-    im = art.Image.new("RGB", (round(11 * k), round(2 * k)))
-    px = im.load()
-    for x in range(im.width):
-        t = math.exp(-(((x / k - 5.5) / 1.9) ** 2))
-        for y in range(im.height):
-            px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip((62, 48, 50), (232, 74, 104), strict=True))
-    return im
-
-
 def cross(k):
     kk = k * SS
     im = art.Image.new("RGB", (round(6 * kk),) * 2, (140, 141, 142))
@@ -559,7 +548,6 @@ def artwork(a, keys, size):
     put("din14", dinface(14, 7.7, 14), 14)
     put("edge", edge_slot(9), 9)
     put("cross", cross(12), 12)
-    put("lamp", lamp(16), 16)
     for s in ("Power", "Video"):  # cut deeper on the monitor
         put("m_" + s, relief(textmask(s, 2.6, k, squeeze=1.08), k, 0.2, 250, 250, 40), k)
     put("grip", grip(16), 16)
