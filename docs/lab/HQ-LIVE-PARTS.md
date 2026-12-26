@@ -73,6 +73,7 @@ Parts that open begin with `tray_`, `door_`, `lid_`, `flap_` or `lever_`, button
 - The budget grows by 3 000 triangles and by one draw for each part that opens.
 
 `python3 blender/hq/check_live.py <dir>/<machine>.near.glb` checks names and extras against this page and the list.
+`node blender/halls/live-check.mjs` lights and opens them in the hall itself, from a folder of models that nobody has published yet.
 
 ## The list
 
