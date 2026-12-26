@@ -32,6 +32,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0020 | `vga-separate-text-geometry-cache` | every build — backport of upstream `fa6a6ab7` (v11.0.5): text mode keeps its own size cache and always matches the console surface |
 | 0021 | `kh-ramabs-retry-overtaken-readback` | `oberon` — kh-ramabs: when the guest overwrites the cursor position between our write and the read-back, try again instead of failing the probe, which left the pointer dead for the whole run |
 | 0022 | `mac99-screamer-sound` | `g4cube` — the sound chip of a `mac99`, from mcayland/qemu `screamer-v10.2.0`, with a vmstate and the volume taken from the new register value. Needs the OpenBIOS of the same branch (not yet on the fork) |
+| 0023 | `ppc-hardfloat-single-precision` | `g4cube` — a PowerPC guest's scalar floating point on the host's FPU, bit for bit the same results; any `ppc` station may take it, no vmstate change (not yet on the fork) |
 
 `0019` and `0020` belong in **every** QEMU a station runs. Drop them when the base
 version is v11.0.5 or newer. They change display code only: no vmstate, no device.
@@ -58,7 +59,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0023**. Add your row in the same commit that adds the patch, so the
+Next free: **0024**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 

@@ -15,7 +15,7 @@ A Power Mac G4 Cube with Mac OS X 10.1 (5G64) on QEMU `mac99` under TCG.
 ## Why its own binary
 
 `/opt/qemu-ppc-fast` (`macosx`, `macos9`) has no `screamer`, and the checkpoint holds the state of that device.
-Neither binary restores the other's checkpoint. Patches: `0007`, `0013`, `0015` to `0020`, `0022`, and
+Neither binary restores the other's checkpoint. Patches: `0007`, `0013`, `0015` to `0020`, `0022`, `0023`, and
 `openbios-ppc` of mcayland/qemu `screamer-v10.2.0`, which tells the guest about the sound chip.
 
 ## Why via=cuda

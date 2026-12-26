@@ -22,7 +22,7 @@ cd "$SRC"
 # The fork carries an older 0007: take the maintained file.
 rm -f hw/misc/kh-ramabs.c
 git apply --include='hw/misc/kh-ramabs.c' "$PATCHES"/0007-*.patch
-for n in 0013 0015 0016 0017 0018 0019 0020 0021 0022; do
+for n in 0013 0015 0016 0017 0018 0019 0020 0021 0022 0023; do
   git apply "$PATCHES/$n"-*.patch
 done
 curl -fsSL "$OPENBIOS" -o pc-bios/openbios-ppc

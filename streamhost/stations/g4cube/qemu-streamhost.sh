@@ -7,6 +7,7 @@
 #   0007      layout=point16be of kh-ramabs (a big-endian Point{int16 x,y})
 #   0022      the screamer sound chip of mac99, with vmstate, and the OpenBIOS
 #             that announces it (share/qemu/openbios-ppc)
+#   0023      floating point on the host: without it iTunes takes a whole core
 # The golden holds screamer device state: /opt/qemu-ppc-fast cannot restore it.
 #
 # via=cuda IS DELIBERATE, unlike macos9 and macosx: Mac OS X 10.1 takes its
