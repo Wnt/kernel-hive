@@ -33,7 +33,7 @@ def materials(a):
     return {
         "case": pl.material("case", "#d9d1bd", 0.6, normal=0.8, **g),
         "panel": pl.material("panel", "#3a3b42", 0.6, normal=0.3, **g),
-        "leather": pl.material("leather", "#33343c", 0.55, normal=0.9, **g),
+        "leather": pl.material("leather", "#33343c", 0.55, normal=0.35, **g),
         "sheet": pl.material("sheet", "#33343d", 0.42, normal=0.35, **g),
         "base": pl.material("base", "#443d39", 0.6, normal=0.8, **g),
         "key": pl.material("key", "#ffffff", 0.38, tex=f"{a}/vt52_keys.png"),

@@ -10,9 +10,9 @@ import keyboard as kb
 
 U = kb.U
 TOPCUT = (6.0, 5.4)
-GOLD, WHITE = (232, 217, 172), (226, 226, 220)
-TONES = {"a": ((222, 218, 206), (34, 34, 38)), "b": ((68, 71, 76), (232, 230, 222)), "c": ((34, 36, 42), (232, 230, 222)),
-         "r": ((150, 26, 42), (236, 226, 218))}  # fmt: skip
+GOLD, WHITE = (228, 207, 152), (226, 226, 220)
+TONES = {"a": ((222, 218, 206), (34, 34, 38)), "b": ((92, 93, 95), (232, 230, 222)), "c": ((34, 36, 42), (232, 230, 222)),
+         "r": ((124, 22, 36), (236, 226, 218))}  # fmt: skip
 HELV, BOLD, NARROW, OBLIQUE = (
     "Helvetica",
     "Helvetica Neue:style=Medium",
@@ -163,16 +163,18 @@ def dip(ppm=20):
     return im
 
 
-def contacts(n, male, ppm=20):
+def contacts(n, male, ppm=14):
     """Face of a D socket with n contacts, seen from outside, the long row on top."""
     top = (n + 1) // 2
     w, h = top * 2.77 + 2.6, 7.6
     im, d = canvas(w, h, ppm)
+    if not male:  # the insulator is a lighter grey than the shell
+        d.rounded_rectangle((0, 0, w * ppm - 1, h * ppm - 1), 1.4 * ppm, fill=(92, 93, 95, 255))
     for count, y in ((top, 2.4), (n - top, 5.2)):
         for i in range(count):
             x = w / 2 + (i - (count - 1) / 2) * 2.77
             for r, c in (
-                ((0.62, (190, 176, 130, 255)),) if male else ((0.95, (58, 58, 58, 255)), (0.62, (3, 3, 3, 255)))
+                ((0.62, (200, 164, 84, 255)),) if male else ((0.74, (3, 3, 3, 255)),)
             ):
                 d.ellipse([(x - r) * ppm, (y - r) * ppm, (x + r) * ppm, (y + r) * ppm], fill=c)
     return im
@@ -344,7 +346,7 @@ def artwork(a):
     at = art.Atlas(2048, 1024)
     out = {}
     pics = {n: word(s, c) for n, (s, c) in WORDS.items()}
-    pics |= {"name": wordmark(200, GOLD), "off": ring(), "dip": dip(), "pins15": contacts(15, True), "holes25": contacts(25, False), "vent": vent(),
+    pics |= {"name": wordmark(200, GOLD), "off": ring(), "dip": dip(), "pins25": contacts(25, True), "pins15": contacts(15, True), "holes25": contacts(25, False), "vent": vent(),
              "init": word("INIT", 1.8, TONES["r"][1], spec=OBLIQUE)}  # fmt: skip
     for n, pic in sorted(pics.items(), key=lambda q: -q[1].height):
         out[n] = (at.add(pic), pic.width / pic.height)

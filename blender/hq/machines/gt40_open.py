@@ -112,16 +112,15 @@ def terminal(a, arts, closed, at, materials):
     hoods, kc, coils = take(cords, "hood"), take(cords, "kcord"), take(cords, "kcoil")
     gray, ties = take(cords, "scope")[0], take(cords, "tie")
     low_gray, high_gray = geo.halve(gray, "z", at[2] + 88, 0.05)  # its lower bend stays behind the processor
-    plug_gray, high_gray = geo.halve(high_gray, "y", at[1] + 500, 0.05)  # its other end rises again to the card cage
     scope = [hoods[1], high_gray, *take(cords, "braid", "branch"), *ties[:2]]
-    cords += [low_gray, plug_gray, ties[2]]
+    cords += [low_gray, ties[2]]
     bend = [v.co for v in low_gray.data.vertices if v.co.z > at[2] + 87.9 and v.co.y > at[1] + 500]
     bend = sum(bend, geo.Vector()) / len(bend) - geo.Vector(at)
     # cut before it runs on through the coil of the keyboard cord on the desk
     main_low, main_high = geo.halve(take(cords, "mains")[0], "y", at[1] + 575, 0.05)
     foot = [v.co for v in main_high.data.vertices if v.co.y < at[1] + 575.2]
     foot = tuple(sum(foot, geo.Vector()) / len(foot) - geo.Vector(at))
-    one_colour(low_gray, high_gray, plug_gray, main_low, main_high)
+    one_colour(low_gray, high_gray, main_low, main_high)
     show += take(cords, "twin", "rplug", "pwr2")
     cords += [kc[1], coils[1], main_high]
     old = [
@@ -282,7 +281,7 @@ def terminal(a, arts, closed, at, materials):
         {"wires": [grey, "#8c8a84"] * 10, "r": 1.15, "a": end("connector_console", (p9[0] - 6, p9[1], p9[2]), (-1, 0, 0), (0, 2.5, 0)),
          "b": end("base", q9, (-1, 0, 0), (0, 2.5, 0))},
         {"wires": [grey, "#8c8a84"] * 10, "r": 1.15, "a": end("base", r9, (0, -1, 0), (2.5, 0, 0)), "b": end("panel_console", (r9[0], -9.2, 70), (0, 1, 0), (2.5, 0, 0))},
-        {"wires": ["#b8322c", "#232325", "#e0ded4", "#3a8a50", "#d6b52e", "#3b5a9c"], "r": 0.8, "a": end("connector_scope", p3, (0, 1, 0.1), (3.4, 0, 0)), "b": end("base", (sx - 9, by - 6, sz - 2), (0, -1, 0.3), (1.6, 0, 0))},
+        {"wires": ["#b8322c", "#232325", "#e0ded4", "#3a8a50", "#d6b52e", "#3b5a9c"], "r": 0.8, "a": end("connector_scope", p3, (0, 1, 0.1), (3.4, 0, 0)), "b": end("base", (sx - 9, by - 6, sz - 1.5), (0, -1, 0.3), (1.6, 0, 0))},
         {"wires": ["#b8322c", "#232325"], "r": 1.3, "a": end("base", (37, 372, 50), (1, 0, 0), (0, 5, 0)), "b": end("psu", (70, 352, 70), (-1, 0, 0.6), (0, 5, 0))},
         {"wires": ["#b8322c", "#b8322c", "#232325"], "r": 1.3, "a": end("base", (37, 214, 50), (1, 0, 0), (0, 5, 0)), "b": end("psu", (62, 230, 72), (-1, 0, 0.6), (0, 5, 0))},
         {"wires": ["#b8322c", "#232325", "#b8322c", "#b8322c", "#232325"], "r": 1.3, "a": end("base", (37, 48, 50), (1, 0, 0), (0, 5, 0)), "b": end("psu", (62, 84, 72), (-1, 0, 0.6), (0, 5, 0))},

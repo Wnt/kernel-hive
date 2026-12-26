@@ -64,7 +64,7 @@ def rear(m, arts):
         if abs(cx - key) < 1.2 or cx < x0 + 1:
             continue
         for zz in (4.96, 6.6):
-            p.append(geo.box("way", (1.6, 8.4, 0.04), (cx, 138.0, zz), m["gold"], 0))
+            p.append(geo.box("way", (1.6, 8.4, 0.04), (cx, 138.0, zz), m["tin"], 0))
     for cx in (17.5, 66.5):  # two small striped resistors lie behind the slot, their leads bent down to the board
         p.append(geo.cylinder("fill_res", 1.0, cx - 2.9, cx + 2.9, "x", m["res"], (136.5, 8.7), 10, 0.4))
         p += [geo.cylinder("fill_ring", 1.05, cx + d - 0.35, cx + d + 0.35, "x", m[c], (136.5, 8.7), 10) for d, c in ((-1.9, "red"), (-0.7, "black"), (0.5, "red"), (1.8, "tan"))]
