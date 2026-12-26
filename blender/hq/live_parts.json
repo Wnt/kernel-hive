@@ -1,5 +1,5 @@
 {
- "gateway": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0", "flap_monitor"], "ask": "which of the two lamps in the control block is power, which disk; the keyboard's fourth lamp (programmable keys)"},
+ "gateway": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "saving", "caps", "num", "scroll", "program"], "opens": ["tray_cd", "flap_fd0", "flap_monitor"], "ask": "settled: power is the right lamp of the control block, disk the left one; lamp_saving is the display's POWER SAVING lamp, off in normal use; lamp_program is the AnyKey's fourth lamp, lit only while a key is being programmed"},
  "dim8100": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "net", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_front"], "ask": "whether the front cover opens; the diagnostic lamps are all green on a machine that has started"},
  "c64": {"wave": 1, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0"], "ask": "1541: green is power, red is the drive"},
  "a500": {"wave": 1, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0", "door_monitor"], "ask": "colour of DRIVE when lit"},

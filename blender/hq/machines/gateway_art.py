@@ -13,9 +13,9 @@ import ports
 INK, GOLD = (27, 27, 30), (150, 112, 62)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#17181a", "void": "#060607", "black": "#1a1b1d", "socket": "#1d1f23", "red": "#a82a2c", "led": "#1d2320",
-          "green": "#7fd630", "yellow": "#c9bb3a", "orange": "#c4581f", "cable": "#c6c2b0", "mcord": "#b7b4a2", "seam": "#6a6557", "cord": "#77736e", "wheel": "#3c3f45",
+          "green": "#1c6b34", "yellow": "#c9bb3a", "orange": "#c4581f", "cable": "#c6c2b0", "mcord": "#b7b4a2", "seam": "#6a6557", "cord": "#77736e", "wheel": "#3c3f45",
           "rubber": "#4a4844", "groove": "#8d8570", "swivel": "#a39d8b", "wellk": "#6f6b61", "gold": "#b39a5a", "hood": "#bdb9a8",
-          "white": "#d9d8d2", "chassis": "#a9b0b2", "psu": "#9aa3a7", "button": "#cfcdc3"}  # fmt: skip
+          "white": "#d9d8d2", "chassis": "#a9b0b2", "psu": "#9aa3a7", "button": "#cfcdc3", "tray": "#d6d2c6", "caseback": "#c3c1b5", "caseedge": "#85837b", "monin": "#c6c2b3"}  # fmt: skip
 
 G_OUT = [(330, 693), (212, 848), (290, 962), (420, 962), (458, 805)]
 G_IN = [(428, 693), (302, 855), (338, 895), (363, 895), (382, 805)]
@@ -29,7 +29,10 @@ def mark(px, gold=GOLD, line=None):
     d = art.ImageDraw.Draw(im)
 
     def at(t):
-        return [((a + (c - a) * t - 212) * k * ss, (b + (e - b) * t - 693) * k * ss) for (a, b), (c, e) in zip(G_OUT, G_IN, strict=True)]
+        return [
+            ((a + (c - a) * t - 212) * k * ss, (b + (e - b) * t - 693) * k * ss)
+            for (a, b), (c, e) in zip(G_OUT, G_IN, strict=True)
+        ]
 
     for i in range(3):
         a, b = at(i / 3 + (0.035 if i else 0)), at((i + 1) / 3 - (0.035 if i < 2 else 0))
@@ -51,7 +54,9 @@ def letters(runs, height, ink, shear=0.2, squeeze=0.86, track=0.0, stroke=0.0):
         for c in t:
             d.text((x, big * 1.1), c, font=f, fill=255, anchor="ls", stroke_width=round(stroke * ss))
             x += d.textlength(c, font=f) + track * ss
-    im = im.transform(im.size, art.Image.AFFINE, (1, shear / squeeze, -shear / squeeze * big * 1.1, 0, 1, 0), art.Image.BICUBIC)
+    im = im.transform(
+        im.size, art.Image.AFFINE, (1, shear / squeeze, -shear / squeeze * big * 1.1, 0, 1, 0), art.Image.BICUBIC
+    )
     im = im.crop(im.getbbox())
     im = im.resize((round(im.width * squeeze * height / im.height), height), art.Image.LANCZOS)
     out = art.Image.new("RGBA", im.size, (*ink, 0))
@@ -243,17 +248,31 @@ def cpd_label():
     d.arc((75.2 * k, 25.0 * k, 82.8 * k, 32.6 * k), 40, 320, fill=INK, width=round(1.1 * k))  # CSA: a C round SA
     write(d, k, 79.4, 30.4, 3.9, "SA", "Helvetica:bold", anchor="ms")
     d.rounded_rectangle((109.6 * k, 24.4 * k, 119.4 * k, 33.4 * k), radius=1.6 * k, fill=INK)  # GS
-    d.polygon([(112.2 * k, 27.2 * k), (114.5 * k, 24.9 * k), (116.8 * k, 27.2 * k)], outline=dark, width=round(0.25 * k))
+    d.polygon(
+        [(112.2 * k, 27.2 * k), (114.5 * k, 24.9 * k), (116.8 * k, 27.2 * k)], outline=dark, width=round(0.25 * k)
+    )
     write(d, k, 114.5, 32.4, 6.2, "GS", "Helvetica:bold", dark, "ms")
     for r in (4.6, 3.4):
         d.ellipse(((134 - r) * k, (24.6 - r) * k, (134 + r) * k, (24.6 + r) * k), outline=INK, width=round(0.3 * k))
-    d.rectangle((131.4 * k, 23.0 * k, 136.6 * k, 26.4 * k), fill=(150, 150, 156))  # its small letters cannot be read in the frame
+    d.rectangle(
+        (131.4 * k, 23.0 * k, 136.6 * k, 26.4 * k), fill=(150, 150, 156)
+    )  # its small letters cannot be read in the frame
     write(d, k, 6, 39.2, 2.7, "FCC ID: AK8CPD15SF1")
-    left = ("This device complies with Part 15 of the FCC rules.", "Operation is subject to the following two conditions:", "(1) this device may not cause harmful interference, and", "(2) this device must accept any interference received,", "including interference that may cause undesired operation.")
+    left = (
+        "This device complies with Part 15 of the FCC rules.",
+        "Operation is subject to the following two conditions:",
+        "(1) this device may not cause harmful interference, and",
+        "(2) this device must accept any interference received,",
+        "including interference that may cause undesired operation.",
+    )
     for i, t in enumerate(left):
         write(d, k, 6, 41.8 + 2.05 * i, 1.95, t)
-    for y, t in ((53.0, "This class B digital apparatus meets all requirements of the Canadian"), (54.8, "Interference-Causing Equipment Regulations."),
-                 (57.2, "Cet appareil numérique de la classe B respecte toutes les exigences du"), (59.0, "Règlement sur le matériel brouilleur du Canada.")):
+    for y, t in (
+        (53.0, "This class B digital apparatus meets all requirements of the Canadian"),
+        (54.8, "Interference-Causing Equipment Regulations."),
+        (57.2, "Cet appareil numérique de la classe B respecte toutes les exigences du"),
+        (59.0, "Règlement sur le matériel brouilleur du Canada."),
+    ):
         write(d, k, 6, y, 1.5, t)
     for x, y, z, t in ((71, 38.4, 2.0, "Product complies with DHHS Rules-21CFR-Subchapter"), (71, 40.9, 2.0, "J-applicable at date of manufacture."), (71, 43.3, 2.0, "SONY CORPORATION"),
                        (71, 45.4, 1.7, "7-35 Kitashinagawa 6-chome, Shinagawa-Ku, Tokyo, 141 Japan"), (71, 48.4, 2.6, "VTM"), (71, 52.0, 2.0, "Product complies with radiation emitting devices"),
@@ -272,7 +291,11 @@ def cpd_label():
     d.arc((33 * k, 61.6 * k, 45 * k, 73 * k), 185, 355, fill=INK, width=w)  # Energy Star: arch, script and star
     d.line((32.6 * k, 68.4 * k, 45.4 * k, 68.4 * k), fill=INK, width=w)
     write(d, k, 38, 67.4, 3.6, "energy", "Snell Roundhand:bold", anchor="ms")
-    star5 = [(43.4 + q * math.sin(math.radians(36 * i)), 65.0 - q * math.cos(math.radians(36 * i))) for i in range(10) for q in ((2.1, 0.85)[i % 2],)]
+    star5 = [
+        (43.4 + q * math.sin(math.radians(36 * i)), 65.0 - q * math.cos(math.radians(36 * i)))
+        for i in range(10)
+        for q in ((2.1, 0.85)[i % 2],)
+    ]
     d.polygon([(x * k, y * k) for x, y in star5], outline=INK, width=round(0.25 * k))
     return done(im)
 
@@ -424,7 +447,12 @@ def compact_disc():
         for i, s in enumerate("COMPACT"):
             d.text(((3.5 + 1.22 * i) * k, 1.55 * k), s, font=f, fill=q, anchor="ls")
         w = round(0.95 * k)
-        for run in ((2.6, 0.5, 2.6, 5.9, 0.7, 5.9, 0.7, 2.7, 2.6, 2.7), (4.5, 2.2, 4.5, 6.4), (8.6, 2.7, 6.4, 2.7, 6.4, 4.3, 8.4, 4.3, 8.4, 5.9, 6.0, 5.9), (12.2, 2.7, 10.2, 2.7, 10.2, 5.9, 12.2, 5.9)):
+        for run in (
+            (2.6, 0.5, 2.6, 5.9, 0.7, 5.9, 0.7, 2.7, 2.6, 2.7),
+            (4.5, 2.2, 4.5, 6.4),
+            (8.6, 2.7, 6.4, 2.7, 6.4, 4.3, 8.4, 4.3, 8.4, 5.9, 6.0, 5.9),
+            (12.2, 2.7, 10.2, 2.7, 10.2, 5.9, 12.2, 5.9),
+        ):
             d.line(c(*run), fill=q, width=w, joint="curve")
 
     return icon(12.5, 6.5, draw, ink, k, 210)
@@ -530,10 +558,23 @@ def artwork(a):
     d.rectangle((27, 8, 37, 56), fill=(20, 20, 22, 235))
     d.rectangle((8, 27, 56, 37), fill=(20, 20, 22, 235))
     put("cross", cross, dt)
-    for n, rows in (("l_num", ("NUM", "LOCK")), ("l_caps", ("CAPS", "LOCK")), ("l_scroll", ("SCROLL", "LOCK")), ("l_prog", ("PROGRAM",))):
+    for n, rows in (
+        ("l_num", ("NUM", "LOCK")),
+        ("l_caps", ("CAPS", "LOCK")),
+        ("l_scroll", ("SCROLL", "LOCK")),
+        ("l_prog", ("PROGRAM",)),
+    ):
         put(n, words(rows, 3.0), dt)
     put("microsoft", words(("Microsoft",), 5.0, (52, 52, 54), 26, "Helvetica Neue:bold:italic"), dt)
-    for n, s in (("t_A", "A"), ("t_B", "B"), ("t_115", "115"), ("t_svid", "S-VID OUT"), ("t_comp", "COMP OUT"), ("t_I", "I"), ("t_O", "O")):
+    for n, s in (
+        ("t_A", "A"),
+        ("t_B", "B"),
+        ("t_115", "115"),
+        ("t_svid", "S-VID OUT"),
+        ("t_comp", "COMP OUT"),
+        ("t_I", "I"),
+        ("t_O", "O"),
+    ):
         put(n, words((s,), 3.0, (235, 225, 220) if n == "t_115" else INK, 26, "Helvetica:bold"), dt)
     for name, pic in sorted(late, key=lambda q: -q[1].height):
         out[name] = (dt.add(pic), pic.width / pic.height)
@@ -543,5 +584,7 @@ def artwork(a):
 
     from machines import gateway_kbd
 
-    out["keys"] = kb.legends(gateway_kbd.keys(), f"{a}/gw_keys.png", (52, 51, 50), "Helvetica", gateway_kbd.TOP, 10.0, (2048, 1536))
+    out["keys"] = kb.legends(
+        gateway_kbd.keys(), f"{a}/gw_keys.png", (52, 51, 50), "Helvetica", gateway_kbd.TOP, 10.0, (2048, 1536)
+    )
     return out

@@ -1,7 +1,7 @@
 # Gateway 2000 P5-133 (stations win95, tinycore, slackware, magiccap; id `gateway`): what each detail is modelled from
 
 Code: `gateway.py` (materials, cables, layout), `gateway_case.py` (front, cover, chassis), `gateway_rear.py`, `gateway_monitor.py`, `gateway_kbd.py`,
-`gateway_legends.py`, `gateway_mouse.py`, `gateway_cables.py`, `gateway_art.py`. Photos and video frames are private references: named here by path, neither in this repo nor on any page.
+`gateway_legends.py`, `gateway_mouse.py`, `gateway_cables.py`, `gateway_art.py`, `gateway_live.py` (lamps and parts that open). Photos and video frames are private references: named here by path, neither in this repo nor on any page.
 
 Short names: **A** = `ebay-2026-12-22/gateway-2000/128246203072/` (P5-133, model BATC: the main reference), **B** = `.../128103635809/` (same model
 without its bezel), **K** = `.../377629008434/` (AnyKey 2194002), **V** = `video-frames/gateway/` (frames; numbers are minutes and seconds).
@@ -29,7 +29,7 @@ SCALED = measured from a photo through a camera fitted to known points. d = dist
 | Outer size | 178 W x 433 H (437.5 with bumpers) x 417 D | A 01, 04, 05, 06; scale from the 5.25 in and 3.5 in drive fronts and the slot pitch | SCALED |
 | Bays | blank 5.25, CD-ROM, 3.5 floppy between two fillers, blank 5.25 | A 01 | counted, SCALED |
 | CD-ROM drive | tray door, COMPACT disc mark, phones jack, volume wheel, lamp, eject button, emergency hole | A 01 | SCALED; depth of parts ESTIMATE |
-| Floppy drive | 3.5 in, slot with flap, lamp, eject button | A 01 | SCALED; depth ESTIMATE |
+| Floppy drive | 3.5 in, slot with flap whose middle is thicker and hangs lower, hollows sloping in above and under it, lamp, eject button | A 01, B 01 | SCALED; depth ESTIMATE |
 | Control block | reset and power buttons in dishes, two small lamps, badge | A 01; V 6NbnhbTsYHc 00m01s | SCALED; depth of the dishes ESTIMATE |
 | Badge P5-133 | 29.6 x 29.5, silver-grey, sloping letters with a gilt edge | A 01 | SCALED |
 | Badge G | 22.6 x 18.7, gold square | A 01 | SCALED |
@@ -72,7 +72,7 @@ SCALED = measured from a photo through a camera fitted to known points. d = dist
 | Glass, up and down | straight | Trinitron, aperture grille (same manual) | MEASURED (type of tube) |
 | Lit picture | 270 x 206, black border 7.3 at the sides, 3.7 above and below, corners almost square (0.6) | V 12m35s shows the lower part lit: width as in Sony's standard image, lower border 3 to 4, square corners | width, lower border, corners SCALED; height ESTIMATE (upper edge is outside the frame) |
 | Front moulding | three bands with two grooves, plan radius 25 at the corners, bowed like the glass, lower corners cut up | V 10m45s, 08m55s, 09m05s | SCALED |
-| Control door | 204 x 26.5, six small dots; kept closed. Behind it are eight keys | V 09m05s, 12m35s | SCALED |
+| Control door | 204 x 26.5, six small dots; opens, see "Lamps and parts that open" | V 09m05s, 12m35s | SCALED |
 | Power button, lamps | 20 x 13 button, two lamps, POWER SAVING | V 09m05s, 13m25s | SCALED |
 | GATEWAY2000 | 71 wide, dark grey | V 09m05s, 10m45s | SCALED |
 | VIVITRON 1572 | 37.6 x 11.7 | V 09m05s | SCALED |
@@ -96,6 +96,30 @@ SCALED = measured from a photo through a camera fitted to known points. d = dist
 | Routes of all cords | round the left of the display and behind the tower | - | ESTIMATE |
 | Mouse, underside | plain; the real one has a ball ring, two foot strips and a label | V `mouse/ms-mouse-2-0a-pohja-*00m15s` | known, not modelled: it is never seen on the desk |
 | Mains leads of tower and display | left out | - | - |
+
+## Lamps and parts that open
+
+Names as in `gateway_live.py` and `live_parts.json`. "Lit" is the colour given to the hall. All lamps are drawn unlit.
+
+| Lamp | Place | Meaning | Lit colour |
+|---|---|---|---|
+| `lamp_power` | right lamp of the control block, beside the power button: A 01 | SEEN lit on a running P5-133: V `logos/p5-133-kilpi-lahelta-*01m20s`, `case/p5-133-etu-ala-*01m30s` | yellow-green, SEEN in the same frames |
+| `lamp_hd` | left lamp, beside the reset button: A 01 | dark in those frames while the other is lit; that it is the disk's follows from there being only two, no manual page found | green body of the unlit lamp SEEN in B 01, 05; lit tone ESTIMATE |
+| `lamp_cd` | drive front, left of the eject button: A 01, B 01 | busy: ESTIMATE, as on CD-ROM drives of the time; no manual of the XM-5602B found | amber: ESTIMATE |
+| `lamp_fd0` | drive front, left: A 01, B 01 | drive in use: ESTIMATE, as on every PC diskette drive | dark green lens SEEN in B 01; lit tone ESTIMATE |
+| `lamp_monitor` | right one of the two, a tick joins it to the power button: V 09m05s | power: SEEN lit in V 12m35s, 13m25s; Sony CPD-15SF1/17SF1 manual, page 7 | green, SEEN in the same frames |
+| `lamp_saving` | left one, over POWER SAVING: V 09m05s | same manual, page 7: off in normal use, on in suspend and active-off; page 5: flashes when a setting reaches its limit | orange: same manual, page 7; tone ESTIMATE |
+| `lamp_num`, `lamp_caps`, `lamp_scroll` | first three over the keys, in this order: printed names in K 01, 05 | the printed names | green: ESTIMATE |
+| `lamp_program` | fourth, named PROGRAM: K 01, 05 | on or flashing while a key is remapped or a macro recorded: Microsoft KB Q108849 | red: the same article; tone ESTIMATE |
+
+| Part | How it opens | Source | Status |
+|---|---|---|---|
+| `tray_cd` | door and tray come 122 mm straight out | no photo of an open XM-5602B. Tray with two finger holes and a long opening in the middle: after another maker's drive in `muut/kuvat/o2/popcorn-o2-03.jpg` | ESTIMATE |
+| `button_cd` | goes in 1.2 mm, works the tray | place A 01 | travel ESTIMATE |
+| `flap_fd0` | its lower edge swings 78 degrees in and up, as a diskette pushes it | shape and shadow line of the flap A 01, B 01 | hinge and angle ESTIMATE |
+| `button_fd0` | goes in 2 mm; it belongs to the diskette and works no part | place A 01 | travel ESTIMATE |
+| `flap_monitor` | folds forward and down on its lower edge, 115 degrees | V 12m35s, a hand holds it open | direction SEEN, angle about 15 degrees either way |
+| Behind that door | eight leaning keys in two halves, latch hole, dot, notch, slot; catches on the door's back | V 12m35s | order, shape SEEN, places SCALED about 2 mm; depth of the panel (6) ESTIMATE; the signs on and under the keys cannot be read and are left out |
 
 ## Photo requests
 

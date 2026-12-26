@@ -18,6 +18,7 @@ from machines import gateway_art as print_art
 from machines import gateway_cables as leads
 from machines import gateway_case as case
 from machines import gateway_kbd as kbd
+from machines import gateway_live as live
 from machines import gateway_monitor as mon
 from machines import gateway_mouse as mouse
 from machines import gateway_rear as rear
@@ -48,6 +49,10 @@ def materials(a):
         "screen": pl.material("screen", "#1d2224", 0.1),
         "tube": pl.material("tube", "#1d2224", 0.1),
     }
+    m["bare"] = pl.material(
+        "bare", "#ffffff", 0.55, tex=f"{a}/gw_plates.png"
+    )  # plate without the baked shade: see gateway_live.py
+    m["bare"]["noao"] = 1
     m["print"] = m["plate"]
     for n, c in print_art.SWATCH.items():  # all end up in `plate`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
@@ -70,6 +75,8 @@ def build(a, arts):
     keys = kbd.keyboard(m, arts)
     mice = mouse.mouse(m, arts)
     cords = leads.cables(m, TOWER, MON, KEYS, MOUSE)
+    unshaded = {n: arts["swatch"][n] for n in ("tray", "caseback", "caseedge", "monin")}
+    cbm.swatch([*body, *parts], unshaded, m["bare"])
     for group in (bezel, cover, screws, body, parts, keys, mice, cords):
         cbm.swatch(group, arts["swatch"], m["plate"])
     place([*bezel, *cover, *screws, *body], TOWER)
@@ -77,7 +84,13 @@ def build(a, arts):
     place(keys, KEYS)
     place(mice, MOUSE)
     x, y = TOWER[0], TOWER[1]
+    hinges = {
+        "flap_fd0": tuple(a + b for a, b in zip(TOWER, case.FLAP_AT, strict=True)),
+        "flap_monitor": (MON[0], MON[1] + mon.HINGE[0], mon.HINGE[1]),
+    }
+    works = live.controls({"system": [*body, *bezel], "monitor": parts, "keyboard": keys}, hinges)
     return {
+        "controls": works,
         "groups": {"system": body, "monitor": parts, "keyboard": keys, "mouse": mice, "cables": []},
         "glass": glass, "ground": paint(m["case"]), "far_size": 2048, "far": lambda: far_solids(m), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
