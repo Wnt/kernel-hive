@@ -16,9 +16,9 @@ describe('machines without a station', () => {
     expect(brochureOf(rows[0])?.doc.subtitle).toBe('1984 · Cray Research');
   });
 
-  it('say that they are undated, and still have a place among the years', () => {
-    const [row] = exhibitRows(tour([{ key: 'consul254', id: 'consul254', name: 'Consul 254', year: 1968, station: false }]));
-    expect([yearOn(row), row.era_year]).toEqual(['Undated', 1968]);
+  it('say when a year is not known well, and still have a place among the years', () => {
+    const [row] = exhibitRows(tour([{ key: 'consul254', id: 'consul254', name: 'Consul 254', year: 1972, station: false }]));
+    expect([yearOn(row), row.era_year]).toEqual(['About 1972', 1972]);
   });
 
   it('have words that fit on their cards', () => {
@@ -32,6 +32,6 @@ describe('machines without a station', () => {
   });
 
   it('have the same year in the brochure as in their room', () => {
-    for (const { id, year } of listed) expect(EXHIBITS[id].facts[0][1], id).toMatch(EXHIBITS[id].undated ? /^Not known/ : new RegExp(`^${year}`));
+    for (const { id, year } of listed) expect(EXHIBITS[id].facts[0][1], id).toMatch(EXHIBITS[id].dated ? /^(Not known|Made from about)/ : new RegExp(`^${year}`));
   });
 });
