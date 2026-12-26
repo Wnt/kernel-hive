@@ -33,13 +33,29 @@ so G 01 and OS esiversio were also used for the camera fit of the front. Colours
 |---|---|---|---|
 | Colours | cream, blue, navy, badge inks and load-bar green matched by eye and by sampling | VP, VR, VM, G 03 | ESTIMATE (each photo has its own light) |
 | Badge | brushed plate 27.8 x 28.2, "Be" blue and red, two-colour bar, TM | outline traced from VR be-kilpi, size from VP be-kilpi-etu | SCALED |
-| Load bars | slot 4 x 150 each side on the slanted faces, 16 LEDs on the left and 17 on the right behind clear strips, pitch 8.3; left lit 7, right 10, the 17th amber | G 03 (state shown), counted on the VR board still | SCALED |
+| Load bars | slot 4 x 150 each side on the slanted faces, 16 LEDs on the left and 17 on the right behind clear strips, pitch 8.3; dark, see "Lamps and parts that open" | counted on the VP and VR board stills | SCALED |
 | Two blanks, top | plain blue, 43 high | VP, G 03 | SCALED |
 | CD-ROM | 148 x 42: door, jack in a round hollow, volume wheel, eject, rounded lamp in its hollow, emergency hole; moulded headphone, volume and eject signs | VP etu, G 03; signs, hole, jack and lamp from C2, the same drive seen straight on, 9 pixels to the mm | SCALED. Moulded disc mark on the door traced from the drive front in VR, size and place from VP be-kilpi-etu |
 | Floppy | 100 x 25 light bezel in a blue surround: open trough with a slanting rim, flap, straight notch, ramp; 25.4 from the left edge of the bay block, with a dark gap of about 3 on its left | VP etu-ja-kylki-b, VM etu-lahi, G 03; rim, notch, place and gap from C2 and C3, which agree within 0.5 mm | trough depth ESTIMATE; rest SCALED |
 | Pegs below the bay block | two groups of three, blue, 1.5 wide, showing 2.3 | C3, seen also in C2 | SCALED; depth and purpose not known |
 | Pillar caps | 10 high, with seam | VP, G 01, OS kotelo-edesta-2; missing in G 03 | SCALED |
 | Side combs | 62 slots a side, pitch 6.05, 23.5 long | count from VR side still, VP kylki-taka | SCALED |
+
+## Lamps and parts that open
+
+Drawn in `bebox_live.py`; C2 and C3 are listed under the web photos below.
+
+| Item | What it is | Source | Kind |
+|---|---|---|---|
+| `lamp_load0_0` to `_15`, `lamp_load1_0` to `_15` | left and right column, from the bottom: the load of the two processors | count: VP led-etukortti (16 left, 17 right with the disk lamp); they fill from the bottom: G 03, Bebox_CPU_LEDs; meaning: search summary of Wikipedia "BeBox" | count, order and meaning READ; which column is which processor ESTIMATE |
+| Their colour | yellow-green `#a2ee0c` | VP and VR led-palkit, C3 | matched by eye |
+| `lamp_hd` | the 17th lamp, at the foot of the right column, amber | colour and place C3, G 03; meaning: search summary of Wikipedia "BeBox" (the lowest lamp on the right shows hard disk activity) | READ |
+| `lamp_cd` | rounded lamp right of the eject key | C2, VP etu-lahi, off | place READ; colour ESTIMATE (green) |
+| `lamp_fd0` | dark window left of the ramp | C2, C3, off | place READ; colour ESTIMATE (green) |
+| `lamp_num`, `lamp_caps`, `lamp_scroll` | the keyboard's three lamps | see "Desk set" | ESTIMATE, as the lamps themselves; colour green |
+| Display | its lamps and its control door are in its own file, `mon_bebox` | `gateway.sources.md` | as there |
+| `tray_cd`, `button_cd` | the door with the moulded disc mark is the front of the tray: a gap runs all round it, dark at both ends, and an eject key stands below | C2, VP etu-lahi | READ from the shut drive; no photo shows it open. Tray, travel 122 mm and time ESTIMATE |
+| `flap_fd0`, `button_fd0` | the light flap with two upright ribs closes the whole trough | C2, C3, VR etu-asemat-ja-ledit | READ; it turns in and up about its upper edge, 82 degrees: ESTIMATE |
 
 ## Rear (viewed from behind)
 | Item | Modelled | Source | Kind |

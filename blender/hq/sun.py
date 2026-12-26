@@ -25,7 +25,7 @@ import sun_mark
 import sun_ports as sp
 from parts import mark
 
-CREAM, LAV, INK = "#c9c3b5", "#8b8c97", (44, 42, 92)
+CREAM, LAV, INK = "#c9c3b5", "#989aa1", (44, 42, 92)
 W, D, H = 417.0, 409.0, 78.0
 
 
@@ -34,7 +34,7 @@ def materials(a):
     return {
         "cream": pl.material("cream", CREAM, 0.58, **g),
         "lav": pl.material("lavender", LAV, 0.6, **g),
-        "rear": pl.material("rear", "#8a8c98", 0.55, **g),
+        "rear": pl.material("rear", "#979aa1", 0.55, **g),
         "steel": pl.material("steel", "#d6d7d4", 0.42, 0.75),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sun_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/sun_print.png"),

@@ -1,6 +1,6 @@
 # Compaq Deskpro 386s/20 with the 420SC display: what each detail is modelled from
 
-Code: `deskpro386.py`, `deskpro386_unit.py`, `deskpro386_rear.py`, `deskpro386_monitor.py`, `deskpro386_kbd.py`, `deskpro386_desk.py`, `deskpro386_art.py`, `deskpro386_mark.py`.
+Code: `deskpro386.py`, `deskpro386_unit.py`, `deskpro386_rear.py`, `deskpro386_monitor.py`, `deskpro386_kbd.py`, `deskpro386_desk.py`, `deskpro386_art.py`, `deskpro386_mark.py`, `deskpro386_live.py` (lamps and flap).
 Machine: Deskpro 386s/20, model 2535 (type label, M/14). The museum lists it as "Deskpro 386"; the wide case of 1986 is another machine and is not used.
 Seller photos (`ebay-2026-12-22/compaq-deskpro-386/...`) are private references for comparison only: neither in this repo nor on any page.
 Short names: M = `168783813808` (386s/20 with its 420SC, keyboard and boxes; main reference), S = `257892766394` (sister model 386s, 2530),
@@ -23,7 +23,7 @@ PENDING = a photo has been asked for: 113 display rear, 114 display side and top
 | Right front area | faint sunken field x 115 to 192, z 32 to 138 | M/04, C | SCALED; depth ESTIMATE |
 | Power switch | recess 61 x 30 mm with a soft edge, black frame 29 x 24, grey rocker 23 x 19 of two faces meeting in a ridge, with O and I | M/04, C | SCALED; travel ESTIMATE |
 | What holds the switch (seen in the opened case only) | black body on an upright sheet bracket on the base pan | no photo: M/10 does not show it | ESTIMATE |
-| Lamps | power 6 x 2.5 at the switch (green when on), disk 6 x 2.5 in the lower groove, moulded disk sign | M/04, lit in M/01, M/02 | SCALED |
+| Lamps | power 6 x 2.5 at the switch, disk 6 x 2.5 in the lower groove, moulded disk sign | M/04, lit in M/01, M/02 | SCALED |
 | Sheet cover | painted 1 mm sheet, 401 wide, y 21 to 369, bottom at z 21 | M/02, M/10, C | SCALED; sheet ESTIMATE |
 | Rear moulding | 401 x 125 mm, 389 wide below z 24; 6 mm proud of the cover | M/05, M/08 | SCALED |
 | Rear screws | 5 Torx, head 6.2 mm, in recesses; threaded hole in a recess; 3 captive thumbscrews 9.4 mm with fine straight knurling | M/05, S/09 | SCALED, knurl count by eye |
@@ -59,6 +59,18 @@ PENDING = a photo has been asked for: 113 display rear, 114 display side and top
 | Mouse | Microsoft Mouse with two green buttons, black cord straight out of a hole, DB-25 hood; crisp crease between top and button slope, palm end one curve | MO | shape from MO by eye, size 66 x 104 x 33 mm ESTIMATE. PENDING: request 116 |
 | Mouse adapter | DB-25 to DE-9 on the serial port, slim and 68 mm long so that the hood sits behind the video plug | - | ESTIMATE: the unit has only a DE-9 |
 | Mains cords | left out, both inlets stand empty | - | choice, as on the other machines |
+
+## Lamps and parts that open
+
+| Item | What it is | Source | Status |
+|---|---|---|---|
+| `lamp_power` | left of the power switch, yellow-green | M/01, M/02, lit; M/04, off | place and colour READ |
+| `lamp_monitor` | left of the display's switch, the same yellow-green | M/01, M/02, lit; M/03, off | place and colour READ |
+| `lamp_hd` | in the lower groove, over the moulded disk sign | M/04, off; dark also in M/01 and M/02, where the machine is on | place and meaning READ, colour ESTIMATE (green) |
+| `lamp_fd0` | on the left of the diskette drive | M/04, C, off | place READ, colour ESTIMATE (green) |
+| `lamp_caps`, `lamp_num`, `lamp_scroll` | in the Caps Lock step and in the Num Lock and Scroll Lock caps | M/09, off | place READ, colour ESTIMATE (green) |
+| `flap_fd0` | one flap closes the slot and its wide middle, in the colour of the drive | M/04, C (shut, drive empty); M/01, M/02 (diskette in: slot black over its whole outline, middle included) | READ; it turns in and up about its upper edge, 84 degrees: ESTIMATE |
+| `button_fd0` | eject key | M/04; it stands out in M/02 with a diskette in | READ, travel ESTIMATE |
 
 ## Picture tube
 
