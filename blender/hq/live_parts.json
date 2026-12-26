@@ -82,7 +82,7 @@
  "dps8_racks": {"wave": 4, "lamps": [], "opens": ["door_cpu"], "ask": "lamps of the maintenance panels, by strip"},
  "alto": {"wave": 4, "lamps": ["load", "ready", "check", "power"], "opens": ["door_disk"], "ask": "settled: Diablo 31, from the left: load white (disk stands still, the door may be opened), ready yellow (disk up to speed, stays lit during reads and writes), check orange (fault or low voltage), power red; the whole window falls forward as the cartridge door"},
  "perq": {"wave": 4, "lamps": ["mains", "fd0"], "opens": ["door_fd0"], "ask": "settled: mains is the neon lamp at the rear, wired before the switch, lit while the plug is in; fd0 is the In Use lamp in the push bar of the drive, the bar opens the door; no lamps on the front panel, the monitor or the keyboard"},
- "star8010": {"wave": 4, "lamps": [], "opens": ["flap_panel", "lever_fd0"], "ask": "the maintenance panel's digits"},
+ "star8010": {"wave": 4, "lamps": ["mp_0..27"], "opens": ["flap_panel", "door_fd0"], "ask": "settled: mp are the 28 segments of the four red digits of the maintenance panel, seven for each digit from the left, in the order a to g; they show the MP code, 8000 on a machine that runs (0, 1, 2, 3, 4, 5, 6 and then a to f of the other three). The diskette drive has a door and a push bar (Shugart SA850), no lever; no lamp is seen on it"},
  "xdr6085": {"wave": 4, "lamps": ["power", "monitor"], "opens": [], "ask": ""},
  "m477": {"wave": 4, "lamps": ["power", "net"], "opens": [], "ask": ""},
  "dialogue80": {"wave": 4, "lamps": [], "opens": [], "ask": "any lamps on the keyboard"},
