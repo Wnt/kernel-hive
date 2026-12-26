@@ -1,7 +1,7 @@
 {
  "name": "Ampex Dialogue 80",
  "part": true,
- "screen": "spa/public/posters/its/desktop.webp",
+ "screen": "spa/public/posters/crayconsole/desktop.webp",
  "views": {
   "yleis": [
    [-0.75, 0.7, 1.3],
