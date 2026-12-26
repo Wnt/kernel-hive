@@ -334,7 +334,7 @@ export const OS_FAMILY: Record<string, Family> = {
   pdp7: 'generic', // Unix of 1969 on a Teletype: no control characters; the card on the screen has the keys
   besm6: 'generic', // a menu of numbers, F2, Tab and Esc; the window names its keys
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
-  win95: 'windows', palmpc: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
+  win95: 'windows', palmpc: 'windows', win98se: 'windows', win2000: 'windows', proliant380: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell
   nt4: 'windows', // Explorer shell — Win95-era shortcuts apply
   win11: 'windows', // Same Explorer shortcut family; Fluent chrome, not new chords

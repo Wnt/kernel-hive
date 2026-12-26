@@ -153,6 +153,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/UNDOCUMENTED.md](guests/UNDOCUMENTED.md) | Stub index for the stations without a dedicated doc (build-script + manifest pointers). |
 | [guests/palmpc.md](guests/palmpc.md) | The PalmPilot's PC: Windows 95 with PalmPilot Desktop 2.0 on the HotSync cradle of `palmos`; no network card, the pointer on COM2. |
 | [guests/trs80m3.md](guests/trs80m3.md) | TRS-80 Model III: sdl2trs with our patch, LDOS 5.3.1, a menu of games; keys, lamps and sound without an X server. Hidden. |
+| [guests/proliant380.md](guests/proliant380.md) | Compaq ProLiant DL380: Windows 2000 Server as an isolated domain controller, an invented company in Active Directory, a clock that starts in March 2001. Hidden. |
 
 ## catalog/ — what the museum holds and could hold
 
