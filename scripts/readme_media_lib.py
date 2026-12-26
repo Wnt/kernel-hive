@@ -43,7 +43,7 @@ HERO_REQUIRED_IDS = (
     "os2warp",
     "win95",
     "nextstep",
-    "irix",
+    "indyr4400",
     "hpuxvue",
     "aix432",
     "amix",

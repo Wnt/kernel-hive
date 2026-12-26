@@ -1,5 +1,13 @@
 # SGI IRIX 6.5 (irix station) — issue #20
 
+> **Hidden and stopped since 2026-12-26.** The museum's one Indy is
+> [`indyr4400`](indyr4400.md), the same IRIX under Iris: about twice as fast, with
+> sound that survives a rate change. `/os/irix` leads there
+> (`spa/src/data/moved.ts`), and the hall shows an empty place on the table. What
+> only this station has is ICQ (gaim) and `labctl exec`. Disk, golden and registry
+> row are kept. To bring it back: drop `listing` from `registry/stations/irix.json`
+> and the line in `moved.ts`, deploy, then `systemctl enable --now streamhost@irix`.
+
 Before touching performance on this station, read three companion files:
 [`lab/MEASUREMENT-METHODOLOGY.md`](../lab/MEASUREMENT-METHODOLOGY.md) (how to
 measure it, and the four retracted conclusions behind each rule),
