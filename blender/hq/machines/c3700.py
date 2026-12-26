@@ -32,10 +32,10 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "bezel": pl.material("bezel", "#59554f", 0.62, normal=0.32, **g),
+        "bezel": pl.material("bezel", "#57514a", 0.62, normal=0.2, **g),
         "case": pl.material("case", "#555451", 0.55, normal=0.25, **g),
-        "blue": pl.material("blue", "#8292b8", 0.5, normal=0.25, **g),
-        "beige": pl.material("beige", "#c0b49b", 0.5, normal=0.25, **g),
+        "blue": pl.material("blue", "#7a8aae", 0.5, normal=0.25, **g),
+        "beige": pl.material("beige", "#b5a68c", 0.5, normal=0.25, **g),
         "galv": pl.material("galv", "#b9bbb4", 0.45, 0.3, normal=0.05, **g),
         "steel": pl.material("steel", "#c9c9c6", 0.3, 0.85),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/c37_decals.png", blend=True),
