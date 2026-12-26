@@ -121,7 +121,7 @@ def cables(m):
     r = 6.6  # the coil starts and ends on its own right-hand side, where the straight cord meets it
     out = [
         geo.tube("cord", [(bx, by - 4, bz), (bx, by + 5, bz - 3), (bx - 22, by + 20, 9), (side + 40, by + 30, 5), (side + 13, by + 56, 5), (a[0] + r, a[1] - 9, 5), (a[0] + r, a[1], a[2])], 2.5, c, 10, 6),
-        apple.coil("coil", [a, (side - 3, uy + 70, 8.2), (side - 5, uy + 220, 8.2), b], r, 2.45, 42, c, 6, 10),
+        apple.coil("coil", [a, (side - 3, uy + 70, 8.2), (side - 5, uy + 220, 8.2), b], r, 2.45, 42, c, 6, 9),
         geo.tube("cord", [(b[0] + r, b[1], b[2]), (b[0] + r, b[1] + 8, b[2] + 4), (side + 4, uy + 392, 6), (side + 34, uy + 452, 4.6), (side + 120, uy + 484, 4.6), (dx - 60, uy + 482, 6),
                           (dx - 8, uy + 470, 20), (dx, dy + 50, dz - 1), (dx, dy + 38, dz)], 2.5, c, 10, 6),
         *din_plug(m, dx, dy, dz),
@@ -130,7 +130,7 @@ def cables(m):
     vx, vz, vy = ux + rear.slot_x(6), rear.Z(45.5), uy + rear.BACK + 5.2
     out.append(geo.tube("video", [(ex, ey - 3, ez), (ex, ey + 10, ez - 1), (ex - 4, ey + 48, ez - 20), (ex - 12, ey + 86, 96), (ex - 34, ey + 104, 26),
                                   (ex - 84, ey + 118, 5.2), (ex - 170, ey + 134, 5.2), (vx + 34, ey + 128, 5.2), (vx + 3, vy + 98, 16), (vx, vy + 62, vz - 8),
-                                  (vx, vy + 46, vz), (vx, vy + 40, vz)], 3.6, c, 11, 6))  # fmt: skip
+                                  (vx, vy + 46, vz), (vx, vy + 40, vz)], 3.6, c, 10, 5))  # fmt: skip
     return out + video_plug(m, vx, vy, vz)
 
 
@@ -146,7 +146,7 @@ def mouse_cord(m):
     )
     r = 2.1
     out.append(geo.tube("cord", [(sx, sy - 2, sz), (sx, sy + 9, sz - 0.4), (sx - 1, sy + 26, 7), (sx - 6, sy + 58, r + 0.8), (sx - 40, sy + 108, r + 0.6), (300, -40, r + 0.6), (278, 60, r + 0.6), (276, 240, r + 0.6),
-                                 (246, 340, r + 0.6), (160, 382, r + 0.6), (40, 390, r + 0.6), (-14, 390, r + 0.8), (-44, 384, 14), (px, 374, 48), (px, py + 26, pz - 8), (px, py + 12, pz), (px, py - 2, pz)], r, m["mcord"], 8, 6))  # fmt: skip
+                                 (246, 340, r + 0.6), (160, 382, r + 0.6), (40, 390, r + 0.6), (-14, 390, r + 0.8), (-44, 384, 14), (px, 374, 48), (px, py + 26, pz - 8), (px, py + 12, pz), (px, py - 2, pz)], r, m["mcord"], 8, 5))  # fmt: skip
     return out
 
 

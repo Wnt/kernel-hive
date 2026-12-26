@@ -740,6 +740,24 @@
       "udp_port": 54095,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
     },
+    "g3aio": {
+      "dir": "/data/vms/streamhost/stations/g3aio",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54237,
+      "notes": "HOST-NATIVE DingusPPC with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/g3aio/x11-runtime.sh; reset=a fresh forked copy of the ready desktop through reset.sock; mame.pid keeps the golden state, g3.pid names the copy that runs. Super is Command, Alt is Option."
+    },
     "g5": {
       "dir": "/data/vms/streamhost/stations/g5",
       "qmp": "/data/vms/streamhost/stations/g5/qmp.sock",
@@ -2179,6 +2197,24 @@
       "console": "fb",
       "udp_port": 54183,
       "notes": "live-CD guest with no exec channel — framebuffer/QMP/HMP only. NOT air-gapped since 2026-09-03: one rtl8139 on the retronet bridge vmbr-rn (tap ubunturn0, DHCP-reserved 10.99.0.30, no default route, guard chain UBUNTURN-IN), carrying the web plane (Firefox 0.9 -> gateway :80 corpus) and the ICQ plane (Gaim 1.0 -> 10.99.0.2:5190 as UIN 18300). docs/lab/retronet/STATION-ubuntu.md"
+    },
+    "v120": {
+      "dir": "/data/vms/streamhost/stations/v120",
+      "qmp": "/data/vms/streamhost/stations/v120/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54254,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "vax43bsd": {
       "dir": "/data/vms/streamhost/stations/vax43bsd",

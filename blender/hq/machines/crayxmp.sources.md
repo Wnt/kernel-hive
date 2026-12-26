@@ -40,8 +40,12 @@ Frame: axis of the C, floor, millimetres; phi from the front (-y) toward +x.
 | Roof | a plate for each column, screws at the seams | `xmp-PR-XXXX-CRAY-XMP-Proof-Transpa.jpg` | SCALED; screw size ESTIMATE |
 | Module stack | 72 modules, 144 edges, z 483-1899 | 241 (144-149 counted) | COUNTED; height SCALED; loose wires simplified |
 | Seats, front covers | two seats to a wedge of 45 degrees, sewn middle | 241, 245 | SCALED; crown and wrinkles ESTIMATE |
+| Front edge of the seats | swells 5 mm out between the corners; lid's edge about 24 high | 241, Blu1 | by eye; amount ESTIMATE |
+| Blue of the seats | the same family as the blue doors | 241 | by eye; the photos differ in light |
+| Stack: red sleeves, white wires, two dark cords | sleeves of uneven length at both sides, wires hang in a bow | 241 | SEEN; single pieces invented |
 | Bench ends, plinths | black | 245 | SEEN, in deep shade |
 | Power wedge: box, plates, supplies, tubes, brackets | read at a box radius of 1317, then scaled in plan to 1349 | Blu1, 241 | SCALED; depths behind the front parts ESTIMATE |
+| Wedge: open frame with a brass lug, loom at its corner, two braided hoses, black valve body, dark rear wall | | Blu1, 241 | SEEN; depths and hidden ends ESTIMATE |
 | Print on the power supply | as far as legible | `xmp-X-MP-Power-supplies.jpg` | READ; the line with the part number left out |
 | Webs, insides of the bench | sheet boxes | 1975 manual for the principle | ESTIMATE |
 | How panels come off | see `crayxmp.py` | none | ESTIMATE |

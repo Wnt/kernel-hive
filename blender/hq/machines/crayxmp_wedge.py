@@ -50,7 +50,8 @@ def shell(m):
         for r in (800, 1130, 1190):
             out.append(geo.cylinder("screw", 6, 432, 435.5, "z", m["cx_bright"], (s * (r * T - 14), -r), 8))
         # the chassis of the column shows behind the wedge
-        out.append(slab("back", [(s * 3, r0 + 57), (s * w0, r0 + 2), (s * w0, r0), (s * 3, r0 + 55)], 4, 445, m["cx_grey"]))
+        for z0, z1, c in ((4, 300, "cx_black"), (300, 445, "cx_grey")):  # in deep shade below, photo Blu1
+            out.append(slab("back", [(s * 3, r0 + 57), (s * w0, r0 + 2), (s * w0, r0), (s * 3, r0 + 55)], z0, z1, m[c]))
     out.append(slab("spine", [(-9, r0 + 62), (9, r0 + 62), (9, r0 + 50), (-9, r0 + 50)], 4, 445, m["cx_wire"]))
     out.append(slab("beam", [(-1073 * T + 5, 1073), (1073 * T - 5, 1073), (908 * T - 5, 908), (-908 * T + 5, 908)], 434, 438, a, 0.6))
     for t, r in ((-400, 1055), (-150, 1055), (150, 1055), (400, 1055), (-330, 925), (0, 990), (330, 925)):
@@ -87,7 +88,7 @@ def supplies(m, arts, rows=SUPPLIES):
             d0 = 60 + 48 * k
             p0, p3 = spot(s, far, d0, z1 + 9), spot(s, g * -22, d0 + 4, z1 + 26)
             mid = [spot(s, far + (near - far) * q, d0 + dd, z1 + zz) for q, dd, zz in ((0.45, 6, 17), (0.95, 1, 21))]
-            out.append(geo.tube("lead", [p0, *mid, p3], 4.2, m["cx_wire"], 6, 3))
+            out.append(geo.tube("lead", [p0, *mid, p3], 4.2, m["cx_wire"], 6, 2))
             out.append(geo.cylinder("stud", 6.5, z1 - 1, z1 + 14, "z", m["cx_bright"], p0[:2], 6))
             q = geo.cylinder("bush", 8.5, 0, 14, "x", m["cx_bright"], (0, 0), 8)
             out.append(place([q], spot(s, g * (-22 if g > 0 else 0) if g > 0 else 22, d0 + 4, z1 + 26), s * TILT)[0])
@@ -95,29 +96,36 @@ def supplies(m, arts, rows=SUPPLIES):
     w, h = 130, 118
     c, r = spot(-1, 90, 9.4, 73), spot(-1, 91, 9.4, 73)
     out.append(geo.decal("print", w, h, c, [r[i] - c[i] for i in range(3)], (0, 0, 1), m["print"], arts["supply"]))
-    out.append(tilted(1, -200, -160, 60, 300, 256, 326, m["cx_void"], "core", 1))
-    # flange with terminals on the inner face of the upper right supply
-    out.append(tilted(1, -176, -160, 4, 330, 214, 384, a, "plate", 1.5))
-    out.append(tilted(1, -190, -160, -4, 4, 236, 362, a, "plate", 1.0))
-    for k in range(4):
-        out.append(tilted(1, -186, -168, -8, -3, 244 + 16 * k, 256 + 16 * k, m["cx_wire"], "tb", 1))
-    out.append(tilted(1, -192, -150, -9, 12, 366, 372, m["cx_brass"], "lug", 1))
+    # open aluminium frame on the inner face of the upper right supply, dark inside, with a brass lug on top
+    out.append(tilted(1, -207, -164, 16, 322, 214, 352, m["cx_void"], "core", 1))
+    out.append(tilted(1, -214, -207, -6, 330, 330, 366, a, "plate", 1))
+    for u0, u1, z0, z1 in ((-214, -209, 206, 330), (-165, -159, 206, 366), (-209, -165, 206, 213), (-209, -165, 356, 362)):
+        out.append(tilted(1, u0, u1, -6, 24, z0, z1, a, "plate", 0.8))
+    for z0, z1 in ((226, 262), (300, 340)):
+        out.append(tilted(1, -198, -176, 6, 17, z0, z1, m["cx_grey"], "tb", 1.5))
+    out.append(tilted(1, -206, -166, -12, 16, 366, 372, m["cx_brass"], "lug", 1))
+    # the loom that comes over this supply and falls down its corner
+    for k, c in enumerate(("cx_wire", "cx_white", "cx_red")):
+        o = 5.6 * k - 172
+        path = [(o - 8, 230, 372), (o - 2, 110, 379), (o, 26, 380), (o, -12, 362), (o + 3, -20, 310), (o + 2, -18, 240), (o - 2, -8, 180)]
+        out.append(geo.tube("loom", [spot(1, *q) for q in path], 2.8, m[c], 6, 4))
     return out
 
 
-def pipe(m, pts, rad, mat="cx_copper", n=10):
+def pipe(m, pts, rad, mat="cx_copper", n=12):
     """Copper tube along corners given as (t, r, z), each bend rounded."""
     from mathutils import Vector
 
+    n = n if rad > 10 else 8
     p = [Vector(at(*q)) for q in pts]
     path = [p[0]]
     for a, b, c in zip(p, p[1:], p[2:], strict=False):
-        if (b - a).angle(c - b) < 0.35:
+        if (b - a).angle(c - b) < 0.06:
             path.append(b)
             continue
-        r = min(26.0, (b - a).length * 0.45, (c - b).length * 0.45)
+        r = min(26.0 if (b - a).angle(c - b) > 1 else 70.0, (b - a).length * 0.48, (c - b).length * 0.48)
         u, v = b + (a - b).normalized() * r, b + (c - b).normalized() * r
-        path += [u * (1 - q) ** 2 + b * 2 * q * (1 - q) + v * q * q for q in (0, 0.2, 0.4, 0.6, 0.8, 1)]
+        path += [u * (1 - q) ** 2 + b * 2 * q * (1 - q) + v * q * q for q in (0, 0.25, 0.5, 0.75, 1)]
     path.append(p[-1])
     loops, side = [], None
     for i, q in enumerate(path):
@@ -129,6 +137,18 @@ def pipe(m, pts, rad, mat="cx_copper", n=10):
         loops.append([q + (side * math.cos(2 * math.pi * k / n) + up * math.sin(2 * math.pi * k / n)) * rad for k in range(n)])
     ob = geo.loft("pipe", loops, m[mat])
     geo.shade(ob, math.radians(60))
+    return ob
+
+
+def braid(m, pts, rad):
+    """Hose in a woven metal sleeve: a tube whose rings swell in turn, as the weave catches the light."""
+    ob = geo.tube("strap", [at(*q) for q in pts], rad, m["cx_braid"], 9, 5)
+    n = len(ob.data.vertices) // 9
+    for i in range(n):
+        ring = ob.data.vertices[9 * i : 9 * i + 9]
+        mid = sum((v.co for v in ring), ring[0].co * 0) / 9
+        for j, v in enumerate(ring):
+            v.co = mid + (v.co - mid) * (1 + (0.08 if (i + j) % 2 else -0.08))
     return ob
 
 
@@ -165,16 +185,19 @@ def plumbing(m):
     # expansion valve: brass body over a copper head, black body, thin capillary in loops
     for rad, z0, z1, mat, n in ((9, 392, 402, "cx_brass", 6), (13, 356, 392, "cx_brass", 6), (11, 326, 356, "cx_brass", 8)):
         out.append(geo.cylinder("valve", rad, z0, z1, "z", m[mat], (0, -1220), n, 1))
-    for rad, z0, z1, mat in ((30, 250, 262, "cx_copper"), (18, 262, 280, "cx_copper"), (40, 140, 238, "cx_wire"), (33, 238, 250, "cx_brass")):
-        out.append(geo.cylinder("valve", rad, z0, z1, "z", m[mat], (-6, -1158), 16, 2))
+    for rad, z0, z1, mat in ((30, 252, 260, "cx_copper"), (17, 260, 280, "cx_copper"), (49, 130, 238, "cx_foam"), (38, 236, 252, "cx_foam")):
+        out.append(geo.cylinder("valve", rad, z0, z1, "z", m[mat], (-6, -1158), 20, 7 if mat == "cx_foam" else 2.5))
+    turns = [math.radians(30 * i) for i in range(13)]
+    out.append(geo.tube("ring", [at(-6 + 50.5 * math.sin(q), 1158 + 50.5 * math.cos(q), 222) for q in turns], 1.8, m["cx_copper"], 5, 1))
     loop = [(-150, 1080, 372), (-105, 1130, 366)]
     for i in range(17):
         w = math.radians(48 * i)
         loop.append((-74 + 25 * math.cos(w), 1160 + 0.8 * i, 330 + 25 * math.sin(w)))
     loop += [(-60, 1168, 290), (-20, 1172, 278)]
     out.append(geo.tube("capillary", [at(*q) for q in loop], 1.6, m["cx_copper"], 5, 2))
-    # braided earth strap behind
-    out.append(geo.tube("strap", [at(-130, 1040, 318), at(-40, 1060, 336), at(50, 1090, 318), at(105, 1130, 262), at(118, 1140, 200)], 13, m["cx_grey"], 8, 4))
+    # two braided hoses behind: one falls in front of the frame of the right hand supply, one runs level behind the capillary
+    out.append(braid(m, [(-120, 1000, 372), (-72, 1080, 376), (-30, 1142, 360), (8, 1185, 316), (36, 1216, 262), (52, 1236, 205), (60, 1244, 140)], 12))
+    out.append(braid(m, [(-196, 1000, 316), (-130, 1030, 318), (-70, 1046, 318), (-22, 1040, 314)], 15))
     return out
 
 

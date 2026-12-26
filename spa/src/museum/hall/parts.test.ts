@@ -80,6 +80,14 @@ describe('the lamps on a model', () => {
     expect(code).toEqual([13, 20, 27]); // the middle bars of the three noughts
     expect(isLit('power', { on: false, words: null })).toBe(false);
     expect(isLit('drive', { on: true, words: said([]) })).toBe(false);
+    expect(isLit('run', { on: true, words: { ...said([]), has: ['run'] } })).toBe(false); // the machine knows better
+  });
+
+  it('take the bit of a register that has their number', () => {
+    const state = { on: true, words: { ...said([]), bits: { acc: 2 ** 48 + 2, brz1: 2 ** 31 } } };
+    const names = ['acc_1', 'acc_2', 'acc_47', 'acc_48', 'brz1_31', 'brz1_1', 'rmr_1'];
+    expect(names.filter((name) => isLit(name, state))).toEqual(['acc_1', 'acc_48', 'brz1_31']);
+    expect(isLit('acc_1', { ...state, on: false })).toBe(false);
   });
 });
 

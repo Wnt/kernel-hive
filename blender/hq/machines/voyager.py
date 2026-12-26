@@ -99,3 +99,6 @@ def build(a, arts):
                     },
         "bays": {"tower": ((-158, 14, 49), (158, 53, 199)), "tunnel": ((-168, -52, 4), (168, -8, 35))},
     }  # fmt: skip
+
+
+from machines.voyager_open import open_art, open_kit  # noqa: E402, F401

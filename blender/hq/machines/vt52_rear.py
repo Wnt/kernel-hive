@@ -23,16 +23,16 @@ def louvres(m, spots):
     import bmesh
 
     bm = bmesh.new()
-    prof = ((-0.5, 0.0), (-0.38, 0.8), (0.38, 0.8), (0.5, 0.0))
+    prof = ((-0.5, 0.0), (-0.455, 0.62), (-0.39, 0.92), (0.39, 0.92), (0.455, 0.62), (0.5, 0.0))
     faces = []
     for x, z, h, w in spots:
         rows = []
-        for dz, d in ((0, 0.1), (0.4, 4.4), (0.84, 6.9), (1.0, 6.6)):
+        for dz, d in ((0, 0.1), (0.13, 2.6), (0.4, 5.2), (0.76, 6.8), (1.0, 6.9)):
             rows.append([bm.verts.new((x + a * w, back_y(z - dz * h, d * b if b else 0.05), z - dz * h)) for a, b in prof])
         rows.append([bm.verts.new((x + a * w, back_y(z - h, 0.05), z - h + 0.3)) for a, b in prof])
         for i, (p, q) in enumerate(zip(rows, rows[1:], strict=False)):
-            for j in range(3):
-                faces.append((bm.faces.new((p[j], p[j + 1], q[j + 1], q[j])), i == 3))
+            for j in range(len(prof) - 1):
+                faces.append((bm.faces.new((p[j], p[j + 1], q[j + 1], q[j])), i == 4))
     for f, low in faces:
         f.material_index = 1 if low else 0
         f.smooth = True
@@ -72,7 +72,7 @@ def back(m):
             if i == 0 and r == 3:
                 continue
             tall = i == 0 and r == 4
-            spots.append((x, z + (4 if tall else 0), 10.4 + (4 if tall else 0), 57))
+            spots.append((x, z + (4 if tall else 0), 8.7 + (4 if tall else 0), 57))
     parts = [ob, louvres(m, spots)]
     for x, z in SCREWS:
         parts.append(geo.cylinder("hexscrew", 3.9, 0, 3.4, "y", m["steel"], (0, 0), 6, 0.5))
@@ -145,12 +145,20 @@ def under(y):
 def wide(y, z, k):
     """Half the width of the base: k = 0 along the flanks, 1 at the rear corners."""
     a = half(y, 67) - 5.0 - max(0, 67 - z) * 0.92
-    b = 251.5 - (118 - z) * 0.42
+    b = 253.0 - (118 - z) * 0.15
     return a + (b - a) * k
 
 
+RUN, PANEL, DEPTH = 0.3, 212.5, 13.0  # the back leans out 0.3 mm a mm; half the sheet between the cut corners; how deep these run
+
+
 def slope_y(z):
-    return 638.5 + max(0, z - 17) * 0.45
+    return 654.0 + max(0, z - 17) * RUN
+
+
+def corner(z):
+    """How far the cut corner reaches in from the flank: the sheet between the corners has upright edges."""
+    return wide(0, z, 1) - PANEL
 
 
 def base_loops(d):
@@ -158,7 +166,7 @@ def base_loops(d):
 
     def loop(yf, zt, zb, k, cut=0.0):
         zs = [zt, zt + (zb - zt) * 0.4, zb + 6]
-        right = [(wide(yf(z), z, k) - cut - d, z) for z in zs]
+        right = [(wide(yf(z), z, k) - (cut(z) if callable(cut) else cut) - d, z) for z in zs]
         x = right[-1][0]
         right += [(x - 2.2, zb + 1.6), (x - 7, zb)]
         out.append([geo.Vector((a, yf(z), z)) for a, z in right] + [geo.Vector((-a, yf(z), z)) for a, z in reversed(right)])
@@ -169,17 +177,17 @@ def base_loops(d):
     for y in (120, 200, 400, 575):
         loop(lambda z, y=y: y, top, under(y) + d, 0)
     loop(lambda z: 610, top, 17 + d, 0.45)
-    loop(lambda z: slope_y(z) - 26 - d * 0.4, 117 + (12 if d else 0), 17 + d, 1)
-    loop(lambda z: slope_y(z) - d, 116.8 + (6 if d else 0), 19 + d, 1, 25)
+    loop(lambda z: slope_y(z) - DEPTH - d * 0.4, 117 + (12 if d else 0), 17 + d, 1)
+    loop(lambda z: slope_y(z) - d, 116.8 + (6 if d else 0), 19 + d, 1, corner)
     return out
 
 
 def grip(s, rings, mat):
     """Loft of ovals (depth outward, scale) square to the cut corner on side s."""
     z = 68.0
-    mid = geo.Vector((s * (wide(0, z, 1) - 12.5), slope_y(z) - 13, z))
-    up = geo.Vector((s * 0.42, 0.45, 1)).normalized()
-    along = geo.Vector((-s * 25, 26, 0)).normalized()
+    mid = geo.Vector((s * (wide(0, z, 1) - corner(z) / 2), slope_y(z) - DEPTH / 2, z))
+    up = geo.Vector((s * 0.075, RUN, 1)).normalized()
+    along = geo.Vector((-s * corner(z), DEPTH, 0)).normalized()
     out = up.cross(along).normalized() * (1 if s < 0 else -1)
     if out.y < 0:
         out = -out
@@ -198,11 +206,12 @@ def base(m):
     parts = [ob, *cups]
     # steel sheet across the back
     z0, z1 = 21.0, 118.2
-    pts = [(-wide(0, z0, 1) + 28.5, z0), (wide(0, z0, 1) - 28.5, z0), (wide(0, z1, 1) - 27.5, z1), (-wide(0, z1, 1) + 27.5, z1)]
+    w = PANEL - 2.5
+    pts = [(-w, z0), (w, z0), (w, z1), (-w, z1)]
     sheet = [[geo.Vector((x, slope_y(z) + d, z)) for x, z in pts] for d in (-0.8, 0.9)]
     parts.append(geo.loft("backsheet", sheet, b))
-    tilt = math.degrees(math.atan(0.45))
-    for x, z, r, mat in ((-200, 104, 3.6, "dark"), (200, 104, 3.6, "dark"), (0, 103, 2.6, "void"), (22, 92, 2.6, "void")):
+    tilt = math.degrees(math.atan(RUN))
+    for x, z, r, mat in ((-204, 104, 3.6, "dark"), (204, 104, 3.6, "dark"), (0, 103, 2.6, "void"), (22, 92, 2.6, "void")):
         parts.append(geo.move(geo.cylinder("backscrew", r, 0, 1.5 if mat == "dark" else 0.15, "y", m[mat], (0, 0), 14), (x, slope_y(z) + 0.9, z), (-tilt, 0, 0)))
     return parts
 

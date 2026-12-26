@@ -20,7 +20,7 @@ CUT = 667.0  # the paper is parted just under the pan
 SORT = {
     "ribbon": ("ribbon", "ribbonroll", "reel", "reelhub"), "print_head": ("headplate", "headblock", "solenoid", "coilend", "coilhole", "headwire", "headboard"), "carriage": ("carriage", "rail"),
     "shafts": ("feedshaft", "guideshaft", "knob", "knobcap", "knobhub", "knobshaft"), "paper_motor": ("stepper",), "ribbon_deck": ("reelplate", "deckscrew"),
-    "tractors": ("tractor", "tractorback", "pin", "tscrew", "tbody", "tbush", "tstalk", "tknob", "tclamp"), "printer_frame": ("printbar",),
+    "tractors": ("tractor", "tractorface", "tractorback", "pin", "tscrew", "tbody", "tbush", "tstalk", "tknob", "tclamp"), "printer_frame": ("printbar",),
     "keyboard": ("bezel", "rocker", "lens_std", "lens_alt", "lens_paper", "lens_select", "lens_avail", "lampring", "switchplate", "control", "d_control", "caps"),
     "panel_housing": ("housing", "badge", "d_badge"), "panel_rear": ("door", "latch", "latchpin", "pivot", "rating", "d_rating"),
     "gone": ("sideplate", "belt", "pulley", "servo", "flex", "paper", "stack"),

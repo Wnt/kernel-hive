@@ -23,11 +23,17 @@ def ease(q, w):
     return math.sqrt(max(0.0, 1 - (1 - q) ** 2))
 
 
+def bow(t):
+    """How far the front edge of a seat swells out between its two corners: photos 241 and Blu1."""
+    f = abs(t) / A
+    return 9.0 * math.sin(math.pi * min(1.0, f)) ** 0.8 - 5.0
+
+
 def lid(m):
     """Two seats in one cover, domed, with a sewn valley between them, rounded over the front edge and the two sides."""
     r0, r1 = lay.CHORD / math.cos(A / 2) - 26, lay.RB
     us = [0, 0.012, 0.035, 0.08, 0.16, 0.3, 0.5, 0.7, 0.84, 0.92, 0.965, 0.988, 1]
-    vs_ = [0, 0.05, 0.14, 0.3, 0.52, 0.74, 0.88, 0.95, 0.996]
+    vs_ = [0, 0.05, 0.14, 0.3, 0.52, 0.74, 0.86, 0.93, 0.968, 0.988, 0.998]
     ts = [-A + u * A for u in us] + [u * A for u in us[1:]]
     gap = 0.0016  # half the gap to the next wedge
     verts, rows = [], []
@@ -39,22 +45,22 @@ def lid(m):
             side = min(f, 1 - f)  # from the seam in the middle, from the outer side
             seam = 0.35 + 0.65 * ease(f, 0.10) if f < 1 - f else ease(1 - f, 0.10)
             r = r0 + (r1 - r0) * v
-            x, y = radial(r, t)
+            x, y = radial(r + bow(t) * v**4, t)
             dome = 0.55 + 0.45 * math.sin(math.pi * min(1, side * 2 + 0.05) / 2)
             back = 0.12 + 0.88 * ease(v, 0.3)
-            front = ease(1.0 - v, 0.16) if v > 0.8 else 1.0
+            front = ease(1.0 - v, 0.2)
             crease = 1.1 * math.sin(9 * v + 5 * t) * math.sin(3 * f * math.pi)
-            z = lay.SEAT - 4 + (lay.CROWN * dome * back + crease * back) * (0.25 + 0.75 * front) * seam
+            z = lay.SEAT - 4 + (lay.CROWN * dome * back + crease * back) * front * seam
             row.append(len(verts))
             verts.append((x, y, z))
         rows.append(row)
-    for d, z in ((-3.0, lay.SEAT - 8), (0.0, lay.SEAT - 20), (0.0, lay.LIP + 5), (-3.5, lay.LIP), (-20, lay.LIP)):  # over the edge and under
+    for d, z in ((0.0, lay.SEAT - 9), (0.4, lay.SEAT - 14), (-1.2, lay.LIP + 3.5), (-5.0, lay.LIP), (-22, lay.LIP)):  # over the edge and under
         row = []
         for t in ts:
             t = max(-A + gap, min(A - gap, t))
             f = abs(t) / A
             pinch = 0 if d < -10 else 2.5 * (1 - ease(min(f, 1 - f), 0.045))
-            x, y = radial(r1 + d - pinch, t)
+            x, y = radial(r1 + d - pinch + bow(t), t)
             row.append(len(verts))
             verts.append((x, y, z))
         rows.append(row)

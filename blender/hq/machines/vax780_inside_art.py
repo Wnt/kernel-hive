@@ -1,6 +1,7 @@
 """Drawn faces for the insides of the VAX-11/780 cabinets, all on one sheet with every flat colour; a second sheet says
 how rough and how metallic each of them is. Nothing is cut from a photo. Sources: vax780_racks.sources.md, "Inside"."""
 
+import math
 import random
 
 import art
@@ -112,22 +113,65 @@ def strip(n, k=6):
     return im
 
 
-def backplane(w, h, k=2.5, seed=1, n=5200):
-    """Wire side: a dark board under thousands of crossing wires."""
-    r = random.Random(seed)
-    im = art.Image.new("RGB", (round(w * k), round(h * k)), (44, 52, 48))
+def backplane(w, h, k=2.5, seed=1, n=5600, wire=True):
+    """Wire side of the processor's backplane, after the photo of one: twisted pairs, so every wire reads as a row of light
+    dashes; they run up, across and aslant, with straw-coloured straight wires low down."""
+    r, q = random.Random(seed), k * 2
+    im = art.Image.new("RGB", (round(w * q), round(h * q)), (40, 47, 46))
     d = art.ImageDraw.Draw(im)
-    for i in range(int(w / 5.1)):
-        x = i * 5.1 * k
-        for j in range(int(h / 5.1)):
-            d.point((x, j * 5.1 * k), fill=(120, 116, 86))
+    for i in range(int(w / 3.2)):
+        for j in range(int(h / 3.2)):
+            x, y = i * 3.2 * q, j * 3.2 * q
+            d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(70, 84, 78))
+    inks = ((150, 152, 144), (126, 129, 122), (176, 177, 168), (150, 146, 104))
+    lanes = [r.uniform(0, w) for _ in range(max(3, int(w / 24)))]
     for _ in range(n):
-        x, y, ln = r.uniform(0, w), r.uniform(0, h), r.uniform(5, 60)
-        a = r.choice((-1, 1)) * ln * r.uniform(0.05, 1)
-        b = r.choice((-1, 1)) * ln * r.uniform(0.05, 1)
-        c = r.choice(((126, 128, 122), (96, 98, 94), (148, 148, 140), (150, 140, 84), (72, 76, 72)))
-        d.line((x * k, y * k, (x + a) * k, (y + b) * k), fill=c)
-    return im.resize((round(w * k / 2), round(h * k / 2)), art.Image.LANCZOS)  # thin wires, soft edges
+        x, y, ln = r.uniform(0, w), r.uniform(0, h), r.uniform(8, 42)
+        t = r.choice((1.57, 1.57, 1.0, 2.1, 2.5, 0.65, 0)) + r.gauss(0, 0.16)
+        if r.random() < 0.3:
+            x = r.choice(lanes) + r.gauss(0, 3)
+        u, v, c = math.cos(t), math.sin(t), r.choice(inks)
+        s, turn = r.uniform(0, 2), r.uniform(5, 7)
+        while s < ln:  # one lay of the pair: light where it lies on top, dark between
+            e = min(s + turn * 0.7, ln)
+            d.line(
+                ((x + u * s) * q, (y + v * s) * q, (x + u * e + 0.35 * v) * q, (y + v * e - 0.35 * u) * q),
+                fill=c,
+                width=3,
+            )
+            d.line(
+                ((x + u * e) * q, (y + v * e) * q, (x + u * (s + turn)) * q, (y + v * (s + turn)) * q),
+                fill=(20, 22, 22),
+                width=3,
+            )
+            s += turn
+    for _ in range(int(w * 0.5)):  # single wires near the foot
+        x, y = r.uniform(-20, w), h - abs(r.gauss(0, 1)) * 0.17 * h - 18
+        d.line((x * q, y * q, (x + r.uniform(20, 110)) * q, (y + r.gauss(0, 0.8)) * q), fill=(168, 158, 102), width=2)
+    if wire:  # the orange wire that both photos show
+        for pts in (
+            [(0.08, 0.18), (0.6, 0.17), (0.56, 0.24), (0.41, 0.36), (0.4, 1)],
+            [(0.05, 0.71), (0.52, 0.71), (0.41, 0.87), (0.4, 1)],
+        ):
+            d.line([(x * w * q, y * h * q) for x, y in pts], fill=(206, 104, 62), width=5, joint="curve")
+    return im.resize((round(w * k / 2), round(h * k / 2)), art.Image.LANCZOS)
+
+
+def backplane_ms(w, h, k=2.5):
+    """Wire side of the memory's backplane: short slanting wires in even rows, green board between the six connector rows."""
+    r, q = random.Random(2), k * 2
+    im = art.Image.new("RGB", (round(w * q), round(h * q)), (42, 56, 44))
+    d = art.ImageDraw.Draw(im)
+    for i in range(6):
+        for j in range(17):
+            y = 4 + 66.4 * i + 3.4 * j
+            for g in range(int(w / 3.2)):
+                x, c = g * 3.2 + (1.6 if j % 2 else 0), r.randrange(-26, 22)
+                if r.random() < 0.9:
+                    d.line((x * q, (y + 3.6) * q, (x + 2.6) * q, y * q), fill=(142 + c, 146 + c, 112 + c), width=5)
+    for x in (0.2, 0.53, 0.8):  # a few long ones
+        d.line((x * w * q, 0, (x * w + 2) * q, h * q), fill=(176, 170, 110), width=4)
+    return im.resize((round(w * k / 2), round(h * k / 2)), art.Image.LANCZOS)
 
 
 def danger(k=4):
@@ -329,8 +373,8 @@ def mark(im):
 def artwork(a):
     w, h = lay.BOARD
     pics = [
-        ("clock", clock()), ("supply", supply()), ("blank_supply", blank_supply()), ("mother", traces(355, 265, 2.0, 41, 420)), ("bias", traces(152, 261, 2.5, 42, 300)), ("back_ka", backplane(384, 400, 2.5)), ("back_ms", backplane(262, 400, 2.5, 2, 2600)),
-        ("back_dw", backplane(84, 400, 2.5, 3, 700)), ("danger", danger()), ("strip_ka", strip(29)), ("strip_ms", strip(20)), ("strip_dw", strip(6)),
+        ("clock", clock()), ("supply", supply()), ("blank_supply", blank_supply()), ("mother", traces(355, 265, 2.0, 41, 420)), ("bias", traces(152, 261, 2.5, 42, 300)), ("back_ka", backplane(384, 400, 2.5)), ("back_ms", backplane_ms(262, 400, 2.5)),
+        ("back_dw", backplane(84, 400, 2.5, 3, 1200, False)), ("danger", danger()), ("strip_ka", strip(29)), ("strip_ms", strip(20)), ("strip_dw", strip(6)),
         ("battery", battery()), ("lsi", lsi()), ("plain", plain()), ("warning", warning()), ("volts", volts()), ("legs", legs()), ("fronts", fronts()), ("rods", rods()), ("carrier", plated(412, 371, 1.0, 21, OLIVE)),
         ("plate", plated(420, 420, 1.5, 31, OLIVE)), ("plate_up", plated(420, 420, 1.0, 33, (128, 118, 84), 0.86)),
         ("plate_dark", plated(420, 420, 1.0, 32, (102, 94, 68), 0.6)),

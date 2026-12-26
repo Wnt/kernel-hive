@@ -446,12 +446,12 @@ def side_ports(m, arts, up, low, core):
         for k in range(9):
             top = k < 5
             yy = y + ((k - 2) * 2.77 if top else (k - 6.5) * 2.77)
-            p.append(geo.cylinder("pin", 0.5, xf - 3.2, xf + 0.7, "x", m["steel"], (yy, 17.4 if top else 14.6), 6))
+            p.append(geo.cylinder("pin", 0.5, xf - 3.2, xf + 0.7, "x", m["white"], (yy, 17.4 if top else 14.6), 6))
         put("CONTROL", y, 26.6, 1.95)
         put(f"PORT {i + 1}", y, 23.6, 1.95)
     p.append(geo.box("swf", (0.4, 12.2, 11.6), (xf + 0.1, 54.3, 10.8), m["void"], 0))
     rock = [(xf - 1, 11.3), (xf + 1.0, 11.3), (xf + 1.4, 16.6), (xf + 4.2, 21.4), (xf + 3.6, 22), (xf - 1, 22)]
-    p.append(geo.loft("rocker", [[geo.Vector((x, y, z)) for x, z in rock] for y in (48.8, 59.8)], m["black"]))
+    p.append(geo.loft("rocker", [[geo.Vector((x, y, z)) for x, z in rock] for y in (48.8, 59.8)], m["socket"]))
     put("ON", 54.3, 24.8, 1.95)
     put("dPWR", 72.0, 28.4, 1.95)
     p += cbm.din(m, (xf + 1.6, 72.0, 18.9), "x", 7, 7.9)

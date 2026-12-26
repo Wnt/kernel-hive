@@ -11,9 +11,9 @@ BLACK, STEEL = (22, 21, 23), (186, 187, 186)
 # colour, roughness, metalness
 FLAT = {
     "cx_frame": ("#443d44", 0.36, 0.85), "cx_black": ("#17171a", 0.6, 0.0), "cx_roof": ("#26262c", 0.5, 0.25), "cx_alu": ("#a2a3a3", 0.42, 0.7),
-    "cx_bright": ("#cfcecc", 0.18, 1.0), "cx_box": ("#aaa8a2", 0.42, 0.7), "cx_copper": ("#8a5136", 0.36, 0.8), "cx_brass": ("#b8944a", 0.35, 0.8),
-    "cx_red": ("#a32228", 0.5, 0.0), "cx_white": ("#dcdad2", 0.5, 0.0), "cx_wire": ("#17171a", 0.5, 0.0), "cx_foam": ("#1d1d20", 0.9, 0.0),
-    "cx_bar": ("#7d7b7c", 0.42, 0.6), "cx_void": ("#0a0a0b", 0.9, 0.0), "cx_lens": ("#6d0b11", 0.2, 0.0), "cx_glow": ("#4c0a0e", 0.3, 0.0), "cx_edge": ("#93a2a5", 0.2, 0.0), "cx_grey": ("#8d8f8f", 0.55, 0.3),
+    "cx_bright": ("#cfcecc", 0.18, 1.0), "cx_box": ("#aaa8a2", 0.42, 0.7), "cx_copper": ("#7f5a47", 0.38, 0.75), "cx_braid": ("#9fa1a1", 0.42, 0.55), "cx_brass": ("#b8944a", 0.35, 0.8),
+    "cx_red": ("#9c1c28", 0.5, 0.0), "cx_white": ("#dcdad2", 0.5, 0.0), "cx_wire": ("#17171a", 0.5, 0.0), "cx_foam": ("#1d1d20", 0.9, 0.0),
+    "cx_bar": ("#686464", 0.42, 0.6), "cx_void": ("#0a0a0b", 0.9, 0.0), "cx_lens": ("#6d0b11", 0.2, 0.0), "cx_glow": ("#4c0a0e", 0.3, 0.0), "cx_edge": ("#93a2a5", 0.2, 0.0), "cx_grey": ("#8d8f8f", 0.55, 0.3),
 }  # fmt: skip
 
 
@@ -163,8 +163,8 @@ def stack(w, h, k, n):
     def box(x0, x1, y0, y1, c):
         d.rectangle((x0 * q, y0 * q, x1 * q, y1 * q), fill=c)
 
-    box(4, 26, 0, h, (62, 56, 56))
-    box(24, 203, 0, h, (16, 15, 17))
+    box(4, 26, 0, h, (74, 66, 66))
+    box(26, 203, 0, h, (12, 11, 13))
     box(203, 226, 0, h, (74, 68, 68))
     box(226, w, 0, h, (158, 159, 159))
     p = h / n
@@ -178,7 +178,7 @@ def stack(w, h, k, n):
             box(209 + t, 220, y - 2.6, y + 2.6, c)
             box(220, 225, y - 2.2, y + 2.2, (128, 122, 116))
             for o in (-1.6, 1.4):
-                g = rnd.randint(44, 74)
+                g = rnd.randint(26, 46)
                 d.line([(21 * q, (y + o) * q), (33 * q, (y + o - 2 + t) * q), (49 * q, (y + o + t) * q)], fill=(g, g, g), width=round(1.5 * q), joint="curve")
         y = (i + 0.5) * p
         box(50, 178, y + 0.36 * p, y + 0.5 * p, (30, 26, 25))
