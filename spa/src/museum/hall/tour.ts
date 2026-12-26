@@ -30,6 +30,10 @@ export const inOrder = ({ machines }: Pick<TourPart, 'machines'>, yearOf: (stati
 
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
   const { parts } = await (await fetchFile('tour.json')).json() as { parts: TourPart[] };
+  // One that got a station after the hall was baked is used like any other.
+  for (const machine of parts.flatMap(({ machines }) => machines)) {
+    if (machine.station === false && listed.has(machine.id)) delete machine.station;
+  }
   const stops = parts.flatMap((part, index) => {
     const move = placed(part.place);
     return part.walk.stops.flatMap((stop): Stop[] => {
