@@ -270,6 +270,8 @@ types `uname -a`.
 
 ## Checkpoint, reset and rollback
 
+- After a new golden, print `SH_SIMH_PANEL` again (`scripts/dev/simh-panel.py pdp11 /opt/pdp11/bin/pdp11`): the lamps of
+  the console in the 3D hall are read from the addresses in it.
 - `SH_RESET_MODE=loadvm`, checkpoint `golden`, inside `overlay.qcow2`. **Never
   delete or recreate `overlay.qcow2`** — the checkpoint *and* the 2.11BSD pack live
   inside it. The device set must match the capture exactly.

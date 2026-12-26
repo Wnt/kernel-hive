@@ -216,7 +216,7 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "OpenBSD 7.9 fvwm desktop (Xorg vesa 1024x768x24): root xterm top-left, xclock and xeyes top-right, xcalc bottom-right; screen saver and DPMS off."
+    "fixture": "OpenBSD 7.9 fvwm desktop (Xorg vesa 1024x768x24): root xterm top-left, xclock and xeyes top-right, xcalc bottom-right; screen saver and DPMS off. xedit open on letter.txt."
   },
   "migrationExceptions": [
     "legacy-machine-alias"

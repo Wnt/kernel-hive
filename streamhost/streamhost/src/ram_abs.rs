@@ -63,6 +63,18 @@ const HEALTH_STARTING: u8 = 0;
 const HEALTH_HEALTHY: u8 = 1;
 const HEALTH_DOWN: u8 = 2;
 
+/// The refusal the control object sends for every verb once its address check
+/// failed. It checks only when a client connects, and one unlucky moment (the
+/// guest storing its own pointer between the write and the read-back) fails it,
+/// so without a fresh connection the pointer would stay dead until a restart.
+const ERR_UNVERIFIED: &str = "ERR unverified-address";
+/// How old a connection must be before that refusal means "failed" rather than
+/// "still checking". Doubles while the check keeps failing: every check writes
+/// into guest memory, and an address that really is wrong must not be probed
+/// without end.
+const REPROBE_MIN: Duration = Duration::from_secs(2);
+const REPROBE_MAX: Duration = Duration::from_secs(60);
+
 /// `SH_RAMABS_TRACE=on|1`: per-event wire tracing — ingress, every tx line and
 /// every ack with its RTT. journald supplies the timestamps.
 static TRACE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -325,10 +337,9 @@ impl Drop for RamAbsSink {
 
 /// Route one control-object line. OK/ERR acks retire their outstanding entry;
 /// anything else (an unsolicited notice) is not an ack and is ignored.
-fn on_reply(line: &str, outstanding: &mut AckLedger) {
-    let Some((seq, err)) = parse_ack(line) else {
-        return;
-    };
+/// Answers whether the control object applied the verb (`None`: not an ack).
+fn on_reply(line: &str, outstanding: &mut AckLedger) -> Option<bool> {
+    let (seq, err) = parse_ack(line)?;
     if let Some(sent) = outstanding.ack(seq) {
         let rtt_us = sent.at.elapsed().as_micros() as u64;
         if trace_on() {
@@ -342,6 +353,7 @@ fn on_reply(line: &str, outstanding: &mut AckLedger) {
     if err {
         eprintln!("[ramabs] control object replied {line}");
     }
+    Some(!err)
 }
 
 async fn send_cmd(
@@ -391,13 +403,14 @@ async fn connect_ramabs(path: &str) -> std::io::Result<(EngineLines, OwnedWriteH
 async fn ramabs_task(path: String, shared: Arc<Shared>) {
     let mut backoff_ms = 50u64;
     let mut seq = 0u64;
+    let mut reprobe_after = REPROBE_MIN;
     while !shared.closed.load(Ordering::Acquire) {
         shared.health.store(HEALTH_STARTING, Ordering::Release);
         match connect_ramabs(&path).await {
             Ok((mut lines, mut wr)) => {
                 eprintln!("[ramabs] connected, HELLO verified {path}");
                 backoff_ms = 50;
-                run_connection(&shared, &mut lines, &mut wr, &mut seq).await;
+                run_connection(&shared, &mut lines, &mut wr, &mut seq, &mut reprobe_after).await;
             }
             Err(e) => {
                 eprintln!("[ramabs] connect/HELLO {path} failed: {e}; retry {backoff_ms}ms");
@@ -424,7 +437,9 @@ async fn run_connection(
     lines: &mut EngineLines,
     wr: &mut OwnedWriteHalf,
     seq: &mut u64,
+    reprobe_after: &mut Duration,
 ) {
+    let connected_at = Instant::now();
     // Snapshot router truth and reset the queues under ONE lock, so edges
     // enqueued from here on diff against exactly the mask the preamble states.
     let (cx, cy, buttons) = {
@@ -481,7 +496,18 @@ async fn run_connection(
         tokio::select! {
             _ = shared.notify.notified() => {}
             line = lines.next_line() => match line {
-                Ok(Some(line)) => on_reply(&line, &mut outstanding),
+                Ok(Some(line)) => match on_reply(&line, &mut outstanding) {
+                    Some(true) => *reprobe_after = REPROBE_MIN,
+                    Some(false)
+                        if line.ends_with(ERR_UNVERIFIED)
+                            && connected_at.elapsed() >= *reprobe_after =>
+                    {
+                        eprintln!("[ramabs] address check failed; reconnecting to repeat it");
+                        *reprobe_after = (*reprobe_after * 2).min(REPROBE_MAX);
+                        return;
+                    }
+                    _ => {}
+                },
                 Ok(None) => {
                     eprintln!("[ramabs] control object closed the socket; reconnecting");
                     return;
@@ -638,6 +664,44 @@ mod tests {
         }
         sink.shared.notify.notify_one();
         assert_eq!(drain(&mut rd, &mut wr, 1).await, vec!["MOVEA 30 30"]);
+    }
+
+    /// A failed address check is repeated over a fresh connection; a refusal
+    /// while the check may still be running is not taken for a failure.
+    #[tokio::test]
+    async fn a_failed_address_check_is_repeated() {
+        let (path, listener) = bind("reprobe");
+        let sink = RamAbsSink::new(path.to_string_lossy().into_owned());
+
+        let (stream, _) = listener.accept().await.unwrap();
+        let (rd, mut wr) = stream.into_split();
+        let mut rd = BufReader::new(rd).lines();
+        wr.write_all(HELLO).await.unwrap();
+        wait_healthy(&sink).await;
+        drain(&mut rd, &mut wr, 4).await;
+
+        let mut refused = 0;
+        let again = tokio::time::timeout(Duration::from_secs(10), async {
+            loop {
+                let _ = sink.try_pointer_abs(ev(1, 50 + refused, 60, 0));
+                tokio::select! {
+                    conn = listener.accept() => break conn,
+                    line = rd.next_line() => if let Ok(Some(line)) = line {
+                        let seq = line.split_once(' ').unwrap().0;
+                        let nack = format!("{seq} ERR unverified-address\n");
+                        let _ = wr.write_all(nack.as_bytes()).await;
+                        refused += 1;
+                    },
+                }
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        })
+        .await;
+        assert!(
+            again.is_ok(),
+            "no second connection after {refused} refusals"
+        );
+        assert!(refused > 5, "reconnected at once, after {refused} refusals");
     }
 
     #[tokio::test]

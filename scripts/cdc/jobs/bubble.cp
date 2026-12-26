@@ -251,11 +251,11 @@ def PRINT():
     for I in range(NDOT):
         IX = (MDOT[I] >> 48) & 0o777
         IY = (MDOT[I] >> 36) & 0o777
-        IX = INT(FLOAT(IX) * 0.195)
-        IY = 55 - INT(FLOAT(IY) * 0.109)
+        IX = INT(FLOAT(IX) * 0.1745)
+        IY = 49 - INT(FLOAT(IY) * 0.0976)
         J = IY * 100 + IX
         MCELL[J] = MCELL[J] + 1
-    for IY in range(56):
+    for IY in range(50):  # with the table under it, one form of 66 lines and the space at its fold
         KWORD = 0o55555555555555555555
         PUT()
         for J in range(10):

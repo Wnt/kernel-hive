@@ -31,6 +31,7 @@ use tokio::sync::{watch, Notify};
 
 use crate::capture::{CONSOLE, I_KBD};
 use crate::load_lamps::Load;
+use crate::simh_panel::Panel;
 
 /// As short as a lamp can flash and still be seen.
 const LOOK: Duration = Duration::from_millis(100);
@@ -51,6 +52,14 @@ impl Shared {
         while self.tx.receiver_count() == 0 {
             self.asked.notified().await;
         }
+    }
+
+    fn send(&self, words: String) {
+        self.tx.send_if_modified(|last| {
+            let new = *last != words;
+            *last = words;
+            new
+        });
     }
 }
 
@@ -136,6 +145,9 @@ fn told(by: &str, lit: &BTreeMap<String, bool>) -> String {
 }
 
 async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
+    if let Some(panel) = Panel::from_env() {
+        return show_panel(shared, sock, &panel).await;
+    }
     let with_load = Load::wanted();
     loop {
         shared.watched().await;
@@ -167,17 +179,39 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
                 }
             }
             let words = words(&drives, &load, locks(conn.as_ref()).await);
-            shared.tx.send_if_modified(|last| {
-                let new = *last != words;
-                *last = words;
-                new
-            });
+            shared.send(words);
             look = look.wrapping_add(1);
             tokio::time::sleep(LOOK).await;
         }
         // The next visitor starts with nothing lit, not with what this one saw last.
         shared.tx.send_replace(String::new());
     }
+}
+
+/// For a station whose QEMU runs a simulator, whose console the lamps are.
+async fn show_panel(shared: &Shared, sock: &str, panel: &Panel) {
+    loop {
+        shared.watched().await;
+        if let Err(error) = follow_panel(shared, sock, panel).await {
+            eprintln!("[simh-panel] {error}");
+            tokio::time::sleep(LOOK * RETRY_EVERY).await;
+        }
+        shared.tx.send_replace(String::new());
+    }
+}
+
+async fn follow_panel(shared: &Shared, sock: &str, panel: &Panel) -> anyhow::Result<()> {
+    let mut monitor = Monitor::open(sock).await?;
+    let questions = panel.questions();
+    while shared.tx.receiver_count() > 0 {
+        let mut answers = Vec::new();
+        for question in &questions {
+            answers.push(monitor.request(question).await?);
+        }
+        shared.send(panel.words(&answers));
+        tokio::time::sleep(LOOK).await;
+    }
+    Ok(())
 }
 
 fn words(drives: &Drives, load: &Load, locks: Option<u32>) -> String {
@@ -327,8 +361,12 @@ impl Monitor {
     }
 
     async fn ask(&mut self, command: &str) -> anyhow::Result<Value> {
+        self.request(&json!({ "execute": command })).await
+    }
+
+    async fn request(&mut self, command: &Value) -> anyhow::Result<Value> {
         tokio::time::timeout(PATIENCE, async {
-            let line = format!("{}\n", json!({ "execute": command }));
+            let line = format!("{command}\n");
             self.out.write_all(line.as_bytes()).await?;
             while let Some(line) = self.lines.next_line().await? {
                 let mut answer: Value = serde_json::from_str(&line)?;

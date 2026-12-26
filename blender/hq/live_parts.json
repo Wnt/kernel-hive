@@ -111,6 +111,7 @@
  "mps803": {"wave": 3, "lamps": ["power"], "opens": ["lid_top", "flap_paper_l", "flap_paper_r"], "ask": ""},
  "xserve": {"wave": 6, "lamps": ["power", "lock", "uid_0", "uid_1", "cpu_a_0", "cpu_a_1", "cpu_a_2", "cpu_a_3", "cpu_a_4", "cpu_a_5", "cpu_a_6", "cpu_a_7", "cpu_b_0", "cpu_b_1", "cpu_b_2", "cpu_b_3", "cpu_b_4", "cpu_b_5", "cpu_b_6", "cpu_b_7", "ready_0", "ready_1", "ready_2", "hd_0", "hd_1", "hd_2", "link_0", "link_1", "link_2", "link_3", "net_0", "net_1", "supply", "monitor", "caps"], "opens": ["tray_hd0", "tray_hd1", "tray_hd2", "tray_tag"], "ask": ""},
  "g3aio": {"wave": 6, "lamps": ["power", "cd", "num", "caps", "scroll"], "opens": ["tray_cd"], "ask": ""},
+ "trs80m3": {"wave": 6, "lamps": ["fd0", "fd1"], "opens": ["door_fd0", "door_fd1"], "ask": ""},
  "imagewriter": {"wave": 3, "lamps": ["power", "paper", "select"], "opens": ["lid_carrier", "lever_release"], "ask": ""},
  "lbpcx": {"wave": 2, "lamps": ["ready", "paper", "jam", "service_a", "service_b"], "opens": ["door_cartridge", "tray_paper"], "ask": "ready lit; flashing while it warms up or prints a test page"},
  "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""}
