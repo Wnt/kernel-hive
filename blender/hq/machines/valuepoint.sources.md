@@ -1,6 +1,6 @@
 # IBM PS/ValuePoint 466DX2/D (machine type 6384, model 933) with the 8513 display: what each detail is modelled from
 
-Code: `valuepoint.py`, `valuepoint_case.py`, `valuepoint_rear.py`, `valuepoint_8513.py`, `valuepoint_modelm.py`, `valuepoint_mouse.py`, `valuepoint_art.py`, `valuepoint_sticker.py`.
+Code: `valuepoint.py`, `valuepoint_case.py`, `valuepoint_live.py` (lamps, flap, lever), `ibm_live.py` (shared by the IBM sets), `valuepoint_rear.py`, `valuepoint_8513.py`, `valuepoint_modelm.py`, `valuepoint_mouse.py`, `valuepoint_art.py`, `valuepoint_sticker.py`.
 Seller photos (`ebay-2026-12-22/ibm-valuepoint/...`) are private references for comparison only: neither in this repo nor on any page.
 Short names: P = `ibm-valuepoint/820280587916` (466DX2/D, main reference), Q = `.../377695620533` (433DX/D), R = `.../387600061188` (433DX), S = `.../960196931321` (425SX),
 T = `.../327327045038` (6482), N = `.../237198766870` (8513), K = `.../198643614895` (Model M), H = `.../206436859713` (mouse).
@@ -17,7 +17,7 @@ the same front moulding, so they serve as sister models for the parts named belo
 | Model text | "466DX2/D", blue, 36 x 8 mm field | P/03 | SCALED, stand-in Helvetica |
 | Processor sticker | clear film 27.8 x 23.3 mm with its step, blue swirl, brush lettering and small round mark | P/03 | SCALED, traced point by point |
 | Diskette drive 3.5 in | flap over the full width, lower in the middle; sloped finger well, dark lamp, eject button; sunk in its opening | P/02, P/05, S/03 | SCALED; depths ESTIMATE; yellowing left out |
-| Diskette drive 5.25 in | one straight slot between two bevels, finger wells, lever in the colour of the drive, lamp hole | P/02, P/04, P/06 | SCALED; depths ESTIMATE |
+| Diskette drive 5.25 in | one straight slot between two bevels, finger wells, notch with a flat lever in the colour of the drive, lamp hole | P/02, P/04, P/06 | SCALED; depths ESTIMATE |
 | Lower bay | blank cover with a sunk frame | sister models S/03 and Q | SCALED. The CD-ROM drive in P is an addition and is left out |
 | Key lock, lamps, power button | flat lock disc with a keyhole pointing right, padlock sign, disk and power lamps with signs, rectangular button | P/06 | SCALED |
 | Side vents | left side only, 3 rows of 59 slots, dark inside; the right side is plain | P/13, P/07 | SCALED; the round ends of the slots are left square |
@@ -44,7 +44,7 @@ the same front moulding, so they serve as sister models for the parts named belo
 | 8513 glass, depth | middle of the glass 12 mm behind the front face | N/02 | ESTIMATE, weakly fixed by the fit |
 | 8513 picture | 232 x 174 mm lit; square corners; dark border about 8 mm at the sides, 5.5 mm above and below | N/02 | SCALED |
 | 8513 front badge | 28 x 20.5 mm grey capsule with a raised IBM | N/03 | SCALED; its small line is unreadable, "Personal System/2 Color Display" is an ESTIMATE |
-| 8513 front | grey-green face in a pearl rim, green lamp lower right; the tape of the filter left out | N/03 | SCALED |
+| 8513 front | grey-green face in a pearl rim, lamp lower right; the tape of the filter left out | N/03 | SCALED |
 | 8513 controls | left: 2 dark thumbwheels, brightness and contrast; right: red power rocker with O and I; the recesses have the cream colour of the case | N/04, N/05 | SCALED |
 | 8513 top grille | 37 grooves at 5.8 mm, on both sides open slots with cross bars deep inside | N/04, N/05, N/06 | SCALED; groove depth ESTIMATE |
 | 8513 rear | type label 66.6 x 74.4, "IBM 8513" capsule 27 x 20, C14 inlet, clamp of the fixed video cable | N/06, N/07 | SCALED |
@@ -125,3 +125,20 @@ owners had added. The manual names the connector next to the mouse socket serial
 keeps the print of the case. Its connector list calls J7 the disk and J9 the diskette connector, but the pin numbers in figure
 11 (34 on J7, 40 on J9) say the opposite; the model follows the pins. The manual has no removal chapter. The order of the
 steps is an ESTIMATE, worked out from what holds or covers what in the photos and the model.
+
+## Lamps and parts that open
+
+No manual with the colours of the lamps or with the use of the lever was found.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| `lamp_power`, `lamp_hd` | two dark windows under the power and the disk sign | P/06, both off | place READ; colours ESTIMATE: green, and amber for the disk. The power lamp was drawn lit before |
+| `lamp_fd0` | dark window low on the left of the 3.5 inch drive | P/05, off | place READ; colour ESTIMATE (green) |
+| `lamp_fd1` | round lens in its hole on the 5.25 inch drive | P/06, off | place READ; colour ESTIMATE (green) |
+| `lamp_monitor` | window low on the right of the 8513 | N/02, N/03 | place READ; green as in the table above. It was drawn lit before |
+| `lamp_num`, `lamp_caps`, `lamp_scroll` | lenses over the three dark windows of the lamp panel | K/01, K/04, off; lit green on the Model M of `ps2m77`, M/naytto-kokoonpano-1.jpg there | READ |
+| `lever_fd1` | tongue 22 x 5 mm, 14 mm out from the face, in a notch of its own width that runs down into the slot. Open it stands straight out over the free slot; shut it hangs down across the slot | open state P/04, P/06, brightened: the notch closes round the top and both sides of the lever, there is no round hub | shape and open state SCALED. That it swings down about its root and does not turn sideways is read from the notch: ESTIMATE, as are the shut state, the angle and the 0.3 s |
+| `flap_fd0` | the flap of the drive's own colour over the full width, turns in and up about its upper edge; dark way in behind it | P/05 | flap READ; hinge, angle and speed ESTIMATE |
+| `button_fd0` | eject button | P/05 | READ; travel 1.8 mm ESTIMATE |
+
+The lever was drawn 11 mm high and across the slot before: P/06 is taken from above, and the upper side of the lever had been counted into its height.
