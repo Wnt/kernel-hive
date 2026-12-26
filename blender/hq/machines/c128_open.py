@@ -219,7 +219,7 @@ def cables():
     e = cc.on_slope(203.5, 92, -11.5)
     lamp = cc.on_slope(-191.7, 7, -7.4)
     return [
-        {"wires": [c128_units.WIRES[i * 7 % 10] for i in range(25)], "r": 0.62, "a": op.end("cable_keyboard", (x, y + 1.6, ZB + 19), (-0.2, 0.95, 0.1), (0, 1.27, 0)), "b": op.end("keyboard", q, (0.35, 0.75, -0.55), (0.4, 0, 0))},
+        {"wires": [c128_units.WIRES[i * 7 % 10] for i in range(25)], "r": 0.62, "a": op.end("cable_keyboard", (x, y + 1.6, ZB + 19), (-0.11, 0.98, 0.16), (0, 1.27, 0)), "b": op.end("keyboard", q, (0.34, 0.78, -0.53), (0.4, 0, 0)), "reach": [75, 17]},
         {"wires": ["#b03026", "#dcd6c4", "#1c1c1e"], "r": 0.6, "a": op.end("cable_lamp", (lx, ly, ZB + 14.4), (0, 0, 1), (0, 2.54, 0)), "b": op.end("power_lamp", lamp, (0, -0.4, -1), (2.54, 0, 0))},
         {"wires": ["#a9aaa8", "#c3c4c1", "#a9aaa8"], "r": 1.0, "a": op.end("cable_keyboard", (ex + 1.4, ey + 9.6, ZB + 2.8), (0, 1, 0.3), (1.2, 0, 0)), "b": op.end("keyboard", e, (1, 0, -0.2), (0, 1.2, 0))},
     ]  # fmt: skip
