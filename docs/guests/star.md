@@ -290,6 +290,17 @@ A visitor types, presses **Close** (which also saves; the document stays selecte
 (F4), clicks the **Laser** icon and presses **Start** in the sheet that opens. The page
 comes out of the printer in the hall. Any document of the Help folder prints the same way.
 
+A page wider than it is high is printed along the long side of a portrait sheet. A document set to
+11 X 8 1/2 fills the sheet. **The Help documents do not, and that is right**: Xerox made their pages
+the size of the Help window, about 6.3 by 4.5 inches, and they print at full size in the corner of the
+sheet. To make a wide document: **Edit**, **Show Structure** in the menu of the page button, select the
+small page format character before the first letter, **PROP'S** (F8), 11 X 8 1/2, **Done**, then
+**Paginate** in the same menu; until it is paginated it still prints on the old page size.
+
+To check graphics, print Directory -> Workstation -> Basic Icons -> *Basic Graphics Transfer Document*:
+lines, curves, frames, a bar, a line and a pie chart with their shadings. The words "Image Name:" in
+its image frame are on the screen only; ViewPoint does not send them to the printer.
+
 | step | where |
 |---|---|
 | ViewPoint finds the printer in the Clearinghouse and sends Interpress over XNS | the Star |
