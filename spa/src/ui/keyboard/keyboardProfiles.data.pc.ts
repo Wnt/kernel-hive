@@ -18,7 +18,7 @@ export type PcFamily =
   | 'generic' | 'linux-tty' | 'windows' | 'win3x' | 'dos' | 'os2' | 'xenix'
   | 'suncde' | 'plan9' | 'android' | 'c64' | 'plus4' | 'c128'
   | 'pet' | 'petbusiness' | 'zx81' | 'dragon' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
+  | 'multics' | 'cray' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // Windows 95 onward. Print Screen copies the whole screen to the clipboard and
 // Alt+PrtSc the active window — Paint's Edit → Paste shows either. The Win and
@@ -296,6 +296,25 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
         ...ARROWS,
       ],
       [ch('*'), ch('='), ch('"'), ch('-'), ch('_'), ch('.'), ch('$')],
+    ],
+  },
+  // The operator's terminals of the Cray X-MP. A command is words with commas,
+  // + and - turn the pages of a display, and the / commands belong to interactive COS.
+  cray: {
+    family: 'cray',
+    rows: [
+      [
+        tap('ret', '⏎', XK.Return),
+        ch(','),
+        ch('+'),
+        ch('-'),
+        ch('/'),
+        ch('.'),
+      ],
+      MODS,
+    ],
+    moreRows: [
+      [tap('space', 'Space', 0x20, { repeat: true, wide: true }), ch('='), ch('_'), ch('$'), ch('*')],
     ],
   },
 

@@ -45,7 +45,7 @@ export type Family =
   | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
   | 'bbcmicro' | 'armeval' | 'alto' | 'xerox-dwarf' | 'xerox-star'
   | 'classicmac' | 'classicmac128' | 'applegs' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
+  | 'multics' | 'cray' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // ---- row builders ---------------------------------------------------------
 
@@ -328,6 +328,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // and ^C suspends into a new command level instead of cancelling. A visitor
   // given the BSD row would have no working way to correct a typo.
   multics: 'multics',
+  craystation: 'cray', crayconsole: 'cray', // words, commas and Enter; + and - page
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
   win95: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell

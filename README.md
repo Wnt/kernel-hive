@@ -107,38 +107,42 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/atari800xl"><img src="spa/public/posters/atari800xl/desktop.webp" width="150" alt="Atari 800XL"></a><br><sub>Atari 800XL · 1983</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/svi328"><img src="spa/public/posters/svi328/desktop.webp" width="150" alt="Spectravideo SV-328 — BASIC"></a><br><sub>Spectravideo SV-328 — BASIC · 1983</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/vision"><img src="spa/public/posters/vision/desktop.webp" width="150" alt="Visi On 1.0"></a><br><sub>Visi On 1.0 · 1983</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/lisa"><img src="spa/public/posters/lisa/desktop.webp" width="150" alt="Lisa Office System 3.1"></a><br><sub>Lisa Office System 3.1 · 1984</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/macsys1"><img src="spa/public/posters/macsys1/desktop.webp" width="150" alt="Macintosh System 1.0"></a><br><sub>Macintosh System 1.0 · 1984</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/crayconsole"><img src="spa/public/posters/crayconsole/desktop.webp" width="150" alt="Cray X-MP I/O console"></a><br><sub>Cray X-MP I/O console · 1984</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/craystation"><img src="spa/public/posters/craystation/desktop.webp" width="150" alt="Cray X-MP operator station"></a><br><sub>Cray X-MP operator station · 1984</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/lisa"><img src="spa/public/posters/lisa/desktop.webp" width="150" alt="Lisa Office System 3.1"></a><br><sub>Lisa Office System 3.1 · 1984</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/macsys1"><img src="spa/public/posters/macsys1/desktop.webp" width="150" alt="Macintosh System 1.0"></a><br><sub>Macintosh System 1.0 · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/oricatmos"><img src="spa/public/posters/oricatmos/desktop.webp" width="150" alt="Oric Atmos"></a><br><sub>Oric Atmos · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/plus4"><img src="spa/public/posters/plus4/desktop.webp" width="150" alt="Commodore Plus/4"></a><br><sub>Commodore Plus/4 · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/sinclairql"><img src="spa/public/posters/sinclairql/desktop.webp" width="150" alt="Sinclair QL"></a><br><sub>Sinclair QL · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/svi328cpm"><img src="spa/public/posters/svi328cpm/desktop.webp" width="150" alt="Spectravideo SV-328 — CP/M"></a><br><sub>Spectravideo SV-328 — CP/M · 1984</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/svi728"><img src="spa/public/posters/svi728/desktop.webp" width="150" alt="Spectravideo SVI-728 — BASIC"></a><br><sub>Spectravideo SVI-728 — BASIC · 1984</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/a1000"><img src="spa/public/posters/a1000/desktop.webp" width="150" alt="Amiga 1000"></a><br><sub>Amiga 1000 · 1985</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/svi728"><img src="spa/public/posters/svi728/desktop.webp" width="150" alt="Spectravideo SVI-728 — BASIC"></a><br><sub>Spectravideo SVI-728 — BASIC · 1984</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/a1000"><img src="spa/public/posters/a1000/desktop.webp" width="150" alt="Amiga 1000"></a><br><sub>Amiga 1000 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/amstradcpc"><img src="spa/public/posters/amstradcpc/desktop.webp" width="150" alt="Amstrad CPC 6128"></a><br><sub>Amstrad CPC 6128 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2e"><img src="spa/public/posters/apple2e/desktop.webp" width="150" alt="Apple //e"></a><br><sub>Apple //e · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/atarist"><img src="spa/public/posters/atarist/desktop.webp" width="150" alt="Atari ST (EmuTOS GEM)"></a><br><sub>Atari ST (EmuTOS GEM) · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/c128"><img src="spa/public/posters/c128/desktop.webp" width="150" alt="Commodore 128"></a><br><sub>Commodore 128 · 1985</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/daybreak"><img src="spa/public/posters/daybreak/desktop.webp" width="150" alt="Xerox 6085"></a><br><sub>Xerox 6085 · 1985</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/svi738"><img src="spa/public/posters/svi738/desktop.webp" width="150" alt="Spectravideo SVI-738 — CP/M"></a><br><sub>Spectravideo SVI-738 — CP/M · 1985</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/daybreak"><img src="spa/public/posters/daybreak/desktop.webp" width="150" alt="Xerox 6085"></a><br><sub>Xerox 6085 · 1985</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/svi738"><img src="spa/public/posters/svi738/desktop.webp" width="150" alt="Spectravideo SVI-738 — CP/M"></a><br><sub>Spectravideo SVI-738 — CP/M · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2gs"><img src="spa/public/posters/apple2gs/desktop.webp" width="150" alt="Apple IIGS"></a><br><sub>Apple IIGS · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/armeval"><img src="spa/public/posters/armeval/desktop.webp" width="150" alt="Acorn ARM Evaluation System"></a><br><sub>Acorn ARM Evaluation System · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/perq"><img src="spa/public/posters/perq/desktop.webp" width="150" alt="PERQ POS G.7"></a><br><sub>PERQ POS G.7 · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/vax43bsd"><img src="spa/public/posters/vax43bsd/desktop.webp" width="150" alt="4.3BSD"></a><br><sub>4.3BSD · 1986</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/amiga"><img src="spa/public/posters/amiga/desktop.webp" width="150" alt="Amiga 500"></a><br><sub>Amiga 500 · 1987</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/medley"><img src="spa/public/posters/medley/desktop.webp" width="150" alt="Interlisp Medley"></a><br><sub>Interlisp Medley · 1987</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/amiga"><img src="spa/public/posters/amiga/desktop.webp" width="150" alt="Amiga 500"></a><br><sub>Amiga 500 · 1987</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/medley"><img src="spa/public/posters/medley/desktop.webp" width="150" alt="Interlisp Medley"></a><br><sub>Interlisp Medley · 1987</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/msx2"><img src="spa/public/posters/msx2/desktop.webp" width="150" alt="MSX2"></a><br><sub>MSX2 · 1987</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2"><img src="spa/public/posters/apple2/desktop.webp" width="150" alt="Apple II"></a><br><sub>Apple II · 1988</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/kc854"><img src="spa/public/posters/kc854/desktop.webp" width="150" alt="KC 85/4"></a><br><sub>KC 85/4 · 1988</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/samcoupe"><img src="spa/public/posters/samcoupe/desktop.webp" width="150" alt="SAM Coupé"></a><br><sub>SAM Coupé · 1989</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/xenix"><img src="spa/public/posters/xenix/desktop.webp" width="150" alt="SCO Xenix 386"></a><br><sub>SCO Xenix 386 · 1989</sub></td>
 </tr>
 </table>
@@ -257,6 +261,7 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
+
 
 
 
