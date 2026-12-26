@@ -14,8 +14,8 @@ from machines.star8010_art import xerox
 
 FACE = "Nimbus Sans"
 MORE = {
-    "red": (143, 60, 37), "redlow": (174, 80, 46), "lever": (122, 90, 58), "strip": (122, 97, 65), "console": (190, 173, 140), "consolelow": (150, 135, 106),
-    "window": (30, 19, 17), "keyface": (44, 43, 41), "keyside": (62, 60, 56), "lampoff": (92, 28, 22), "segoff": (35, 22, 20), "flip": (228, 221, 206), "fliplow": (196, 187, 168),
+    "red": (143, 60, 37), "redlow": (163, 72, 43), "lever": (128, 103, 74), "strip": (112, 94, 67), "console": (190, 173, 140), "consolelow": (150, 135, 106),
+    "window": (30, 19, 17), "keyface": (44, 43, 41), "keyside": (62, 60, 56), "lampoff": (92, 28, 22), "segoff": (35, 22, 20), "flip": (217, 206, 186), "fliplow": (184, 172, 150),
     "binbrown": (47, 34, 27), "bindark": (28, 20, 16), "inner": (150, 147, 138), "innerlight": (186, 181, 166), "tyre": (30, 30, 31), "alu": (172, 174, 174),
     "cast2": (128, 132, 134), "rubber": (38, 38, 40), "motor": (60, 64, 68), "belt": (26, 26, 27), "drum": (72, 92, 86), "toner": (24, 24, 26), "fusergrey": (94, 96, 96),
     "teflon": (112, 78, 52), "steelgrey": (120, 122, 122), "lam": (74, 76, 80), "capblue": (52, 84, 136), "phenolic": (118, 74, 46), "stackpaper": (240, 238, 228), "green": (74, 120, 84),
