@@ -14,12 +14,12 @@ from machines.ibm5160_open_art import pack
 
 SANS, BOLD, COND = "Nimbus Sans", "Nimbus Sans:bold", "Nimbus Sans Narrow:bold"
 FUTURA, FUTB = "Futura:medium", "Futura:bold"
-BLUE, SIGN = (132, 156, 204), (30, 36, 62)
+BLUE, SIGN = (124, 146, 192), (30, 36, 62)
 GREEN = (34, 158, 104)
 PALE = (232, 233, 228)
 SWATCH = {
-    "dark": (16, 16, 18), "black": (27, 27, 30), "gold": (184, 150, 82), "bronze": (182, 156, 110), "torxgold": (196, 158, 92), "clip": (226, 226, 214), "cardblue": (38, 78, 170), "toc": (46, 110, 200), "keylens": (51, 51, 46),
-    "blade": (36, 36, 39), "fanframe": (28, 28, 31), "lcdoff": (62, 72, 36), "cdoff": (112, 116, 60), "lanoff": (40, 74, 52), "steelgrey": (150, 150, 146), "white": (214, 208, 196), "wheel": (164, 156, 134), "cable": (165, 164, 158),
+    "dark": (16, 16, 18), "black": (27, 27, 30), "gold": (184, 150, 82), "bronze": (200, 176, 140), "torxgold": (196, 158, 92), "clip": (226, 226, 214), "cardblue": (38, 78, 170), "toc": (46, 110, 200), "keylens": (51, 51, 46),
+    "blade": (36, 36, 39), "fanframe": (28, 28, 31), "lcdoff": (62, 72, 36), "cdoff": (112, 116, 60), "lanoff": (40, 74, 52), "steelgrey": (150, 150, 146), "white": (220, 208, 192), "cdblank": (180, 167, 147), "cover": (194, 203, 208), "wheel": (164, 156, 134), "cable": (165, 164, 158),
     "tray": (34, 34, 37), "vcable": (60, 60, 64), "rimblue": (70, 82, 122), "lcdrim": (168, 180, 206), "signblue": BLUE,
 }  # fmt: skip
 
@@ -213,8 +213,9 @@ def lan_label(k=12):
 
 
 def slotnumber(n):
-    im, _, s = canvas(12, 12, BLUE, 12)
-    write(im, str(n), 6 * s, 6 * s, 9.6 * s, (22, 24, 34), BOLD)
+    """One sixth of the blue strip beside the card slots with its number."""
+    im, _, s = canvas(11, 19.9, BLUE, 12)
+    write(im, str(n), 5.5 * s, 9.95 * s, 9.6 * s, (22, 24, 34), BOLD)
     return done(im)
 
 
@@ -251,8 +252,8 @@ def name(k=24):
 
 
 def moulded(kind, k=18):
-    """Raised marks of the drive, drawn as a faint shade."""
-    c = (112, 104, 86, 235)
+    """Raised marks of the drive in its own colour, drawn as a faint shade."""
+    c = (128, 116, 94, 170)
     sizes = {
         "disc": (12.6, 7.2),
         "dvd": (16, 9.6),

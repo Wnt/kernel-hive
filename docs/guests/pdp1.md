@@ -50,6 +50,13 @@ A tape is read at full speed, in 0.2 to 0.7 s; READ IN on the console reads it a
 The tape `minskytron.rim` is the one of the submodule blincolnlights; the one in PiDP-1's `tapes/` has no program
 at its start address.
 
+## The lamps
+
+`pdp1view` writes what its console and in-out panel show into `work/lamps.bin`, 250 samples a second of the machine's
+time; the daemon reads them by `SH_REGISTER_LAMPS` in `station.env` and sends them to the hall
+([HQ-LIVE-PARTS.md](../lab/HQ-LIVE-PARTS.md)). All 168 lamps of the model have a source; which flip-flop lights which
+is that of the project's own `panel1.c`. `pdp1view -lamps` prints the line. The lamps stand still while a tape is read.
+
 ## Load
 
 Measured on labhost at 30 frames a second, the machine's own time at 1.000 of real time in all four:

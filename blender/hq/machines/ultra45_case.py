@@ -172,9 +172,8 @@ def bezel(m, arts):
     p.append(print_on(m, arts, "name", a, b, F + 5.08, 0.4))
     # what shows dimly through the holes: drive carriers below, the media bay's floor above them
     p.append(block("fill_back", x0 - 4, x1 + 4, F + 74, F + 76, z0 - 4, z1 + 4, m["dark"]))
-    for i in range(4):  # flat against the back: in the photo only faint lines tell the carriers apart
-        z = 84 + 33.5 * i
-        p.append(paint(block("fill_drive", -58, 46, F + 71, F + 74.5, z, z + 30, None, 1), m, arts, "black"))
+    for z in (75, 111, 145, 180):  # all is dark in there: in the photo only faint lines tell the carriers apart
+        p.append(paint(block("fill_drive", -56, 44, F + 71, F + 74.5, z - 0.6, z + 0.6, None), m, arts, "dimmer"))
     p.append(paint(block("fill_cage", 52, 58, F + 68, F + 74.5, 40, 330, None), m, arts, "dimmer"))
     p.append(paint(block("fill_cage", -76, -70, F + 68, F + 74.5, 40, 330, None), m, arts, "dimmer"))
     p.append(paint(block("fill_shelf", -76, 58, F + 66, F + 74.5, 232, 236, None), m, arts, "dimmer"))
@@ -203,10 +202,10 @@ def media(m, arts, legends):
     face = geo.prism("door", rect(x0 + g, x1 - g, z0 + g, z1 - g, 2.2, 3), "y", y, y + 2.5, m["silver"])
     geo.bevel(face, 0.5, 2, 50)
     holes = [geo.prism("h", rect(*slot, 2.88, 5), "y", y - 5, y + 9, None),
-             geo.prism("h", rect(eject[0] - 0.4, eject[1] + 0.4, eject[2] - 0.4, eject[3] + 0.4, 1.9, 4), "y", y - 5, y + 9, None)]  # fmt: skip
+             geo.prism("h", rect(eject[0] - 0.15, eject[1] + 0.15, eject[2] - 0.15, eject[3] + 0.15, 1.7, 4), "y", y - 5, y + 9, None)]  # fmt: skip
     for x in CTRL["usb"]:
         holes.append(geo.prism("h", rect(x - 7.05, x + 7.05, CZ - 2.95, CZ + 2.95, 0.3, 1), "y", y - 5, y + 9, None))
-    for k, r in (("power", 3.95), ("ok", 2.2), ("fault", 2.2), ("mic", 3.45), ("phones", 3.45)):
+    for k, r in (("power", 3.8), ("ok", 2.2), ("fault", 2.2), ("mic", 3.45), ("phones", 3.45)):
         holes.append(geo.cylinder("h", r, y - 5, y + 9, "y", None, (CTRL[k], CZ), 24))
     geo.cut(face, holes)
     p.append(face)
@@ -223,7 +222,7 @@ def media(m, arts, legends):
     p.append(
         geo.loft(
             "live_button_power",
-            [geo.xz(circle(CTRL["power"], CZ, r, 28), y + q) for r, q in ((3.6, 1.5), (3.6, -0.6), (3.15, -1.1))],
+            [geo.xz(circle(CTRL["power"], CZ, r, 28), y + q) for r, q in ((3.62, 1.5), (3.62, -0.6), (3.15, -1.1))],
             m["silver"],
             False,
             True,

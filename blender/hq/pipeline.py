@@ -1,5 +1,6 @@
 """Materials, UVs, AO bake, LOD bake and GLB export for the HQ hero machines."""
 
+import functools
 import math
 import os
 
@@ -53,6 +54,12 @@ def image(path, data=False):
     if data:
         im.colorspace_settings.name = "Non-Color"
     return im
+
+
+@functools.cache
+def green_mean(path):
+    px = image(path, True).pixels[:]
+    return sum(px[1::4]) / len(px[1::4])
 
 
 def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.35, blend=False,
@@ -118,7 +125,7 @@ def material(name, color, rough=0.6, metal=0.0, tex=None, grain=None, normal=0.3
         sep = node("ShaderNodeSeparateColor")
         nt.links.new(tex_node(f"{grain}/grain_r.png", "grain", True).outputs[0], sep.inputs["Color"])
         mul = node("ShaderNodeMath", operation="MULTIPLY")
-        mul.inputs[1].default_value = min(1.0, rough * 2)  # mottle is centred on 0.5
+        mul.inputs[1].default_value = min(1.0, rough / green_mean(f"{grain}/grain_r.png"))  # a glTF factor stops at 1
         nt.links.new(sep.outputs["Green"], mul.inputs[0])
         nt.links.new(mul.outputs[0], p.inputs["Roughness"])
     return m

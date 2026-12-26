@@ -19,7 +19,8 @@
 //!
 //! An emulator with a control socket of ours says it itself instead, one line per
 //! change: `EV LAMP fd0 1` (vicectl's `LAMPS` verb). Its input backend hands the lines
-//! to `Told`.
+//! to `Told`. One whose machine shows registers in lamps writes them to a file
+//! (`register_lamps.rs`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, OnceLock};
@@ -34,6 +35,7 @@ use crate::capture::{CONSOLE, I_KBD};
 use crate::display_text::DisplayText;
 use crate::load_lamps::Load;
 use crate::net_lamp::Net;
+use crate::register_lamps::Registers;
 use crate::simh_panel::Panel;
 
 /// As short as a lamp can flash and still be seen.
@@ -82,6 +84,13 @@ pub fn install(qmp_sock: &str, conn: Option<zbus::Connection>) {
     tokio::spawn(async move {
         run(shared, &sock.to_string_lossy(), conn).await;
     });
+}
+
+/// Start watching the registers that the station's emulator writes to a file, if it does.
+pub fn install_registers() {
+    if let Some(registers) = Registers::from_env() {
+        tokio::spawn(show_registers(shared(), registers));
+    }
 }
 
 /// The words, from now until the receiver is dropped; `None` where nobody can tell.
@@ -205,6 +214,18 @@ async fn show_text(shared: &Shared, sock: &str, display: &DisplayText) {
         while shared.tx.receiver_count() > 0 {
             // Without the file, as before the emulator has started, nothing is lit.
             shared.send(display.look(dir).unwrap_or_default());
+            tokio::time::sleep(LOOK).await;
+        }
+        shared.tx.send_replace(String::new());
+    }
+}
+
+async fn show_registers(shared: &Shared, registers: Registers) {
+    loop {
+        shared.watched().await;
+        while shared.tx.receiver_count() > 0 {
+            // Without the file, as while the emulator starts, nothing is lit.
+            shared.send(registers.look().unwrap_or_default());
             tokio::time::sleep(LOOK).await;
         }
         shared.tx.send_replace(String::new());

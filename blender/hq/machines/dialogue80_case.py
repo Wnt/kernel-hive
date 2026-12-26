@@ -38,7 +38,7 @@ def materials(a):
     return {
         "case": pl.material("case", "#d9d2bd", 0.6, normal=0.7, **g),
         "kshell": pl.material("kshell", "#c3beb0", 0.58, normal=0.7, **g),
-        "panel": pl.material("panel", "#141517", 0.62, normal=0.18, **g),
+        "panel": pl.material("panel", "#141517", 0.8, normal=0.18, **g),
         "kplate": pl.material("kplate", "#302e32", 0.62, normal=1.0, **g),
         "key": pl.material("key", "#ffffff", 0.42, tex=f"{a}/d80_keys.png"),
         "steel": pl.material("steel", "#b9bab8", 0.35, 0.9),

@@ -25,7 +25,7 @@ GRILLE = (25, -179.0, 14.95, 6.0, 549.0, 631.0)  # count, first x, pitch, width,
 HOLE = [(-130, 490), (-130, 441.5), (-77, 441.5), (-77, 383), (187, 383), (187, 430), (136, 430), (136, 490)]
 # cassettes: x, x, z, z of the front; what the label says
 TRAYS = [((-119.0, 130.0, 448.0, 481.0), "8", "11"), ((-65.0, 184.0, 392.0, 425.0), "8", "14")]
-TRAY_Y = (-283.0, 120.0)  # length ESTIMATE: room for a 14-inch sheet
+TRAY_Y = (-276.5, 120.0)  # front all but flush with the red panel (P: black all round it); length ESTIMATE: room for a 14-inch sheet
 TAB = (129.0, 231.0, 1.0, 22.5)  # paler field on the cassette front, from its lower left corner
 LEVER = (-68.0, 10.0, -318.0, 432.0, 10.0)  # x, x, front end, z, thickness
 STRIP = (-231.0, -121.0, 784.0, 799.0)

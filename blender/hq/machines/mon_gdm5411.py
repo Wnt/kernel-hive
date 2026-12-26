@@ -15,9 +15,12 @@ from geo import Vector
 
 from machines import mon_gdm5411_art as print_art
 from machines import paint, place
+from machines.dim8100_live import tag
+from machines.ibm_live import gather
 from machines.mon_14v import slats
 
 SCALE = 0.9915
+ABOUT = {"lamp_monitor": {"on": "#63e04c", "amber": "#ffa31a"}}
 VIEW = (403.8, 302.2)  # visible glass, from the maker
 PICTURE = (388.0, 291.0)  # standard image, from the maker
 OPEN = (209.4, 125.9, 440.1)  # opening of the bezel: half width, lower and upper edge
@@ -163,7 +166,7 @@ def strip(m, arts):
         geo.shade(out[-1], math.radians(40))
     out.append(geo.loft("knob", [[Vector((-75.9 + q * math.cos(t), y - d, z + q * 0.98 * math.sin(t))) for t in (2 * math.pi * i / 20 for i in range(20))] for q, d in ((3.1, -3), (3.1, -0.6), (2.6, 0.2), (0.02, 0.6))], m["knob"], False, False))
     out.append(geo.box("knobrib", (1.1, 2.4, 5.6), (-75.9, y - 0.3, z - 2.8), m["knob"], 0.4, 2))
-    out.append(geo.cylinder("lamp", 1.0, y + 0.6, y + 2.5, "y", m["lens"], (104, z), 14))
+    out += tag("lamp_monitor", geo.cylinder("lamp", 1.0, y + 0.6, y + 2.5, "y", m["lens"], (104, z), 14))
     f = y - 0.08
     for n, w, x, h in (("reset", 8.0, -125.6, 68.8), ("auto", 5.4, -98.8, 69.0), ("input", 7.1, -75.6, 69.0), ("bright", 5.0, -0.4, 68.9), ("menu", 5.0, 30.7, 69.0), ("contrast", 4.2, 62.4, 69.0),
                        ("one", 1.6, -83.2, z), ("two", 2.4, -67.6, z), ("dash", 8.4, -0.3, z), ("dash", 8.4, 61.9, z), ("power", 5.2, 128.3, 62.5)):  # fmt: skip
@@ -253,7 +256,8 @@ def build(a, arts):
     cbm.swatch(parts, arts["swatch"], m["plate"])
     to = (0, -FOOT_Y, 0)
     place(narrow([*parts, *base, glass]), to)
+    groups = {"monitor": parts, "stand": base}
     return {
-        "groups": {"monitor": parts, "stand": base}, "glass": glass, "ground": paint(m["mon"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048), "stand": (1024, 1024)},
+        "groups": groups, "controls": gather(groups, ABOUT, {}), "glass": glass, "ground": paint(m["mon"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048), "stand": (1024, 1024)},
         "far": lambda: place(narrow(far(m["mon"])), to),
     }  # fmt: skip

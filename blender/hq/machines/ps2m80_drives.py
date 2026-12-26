@@ -72,15 +72,16 @@ def structure(m, arts):
 
 
 def knob(k, y, z, x=36.0):
-    """Blue five-lobed knob that looks to the left, with a slotted screw in it."""
+    """Round blue knob that looks to the left: six hollows in its rim, a raised ring and a slotted screw."""
     k.turned(x, y, z)
     n, rings = 40, []
-    for f, h in ((0.86, 0.0), (1.0, 1.4), (1.0, 11.0), (0.9, 14.0), (0.62, 14.4), (0.5, 12.4)):
+    for f, h in ((0.9, 0.0), (1.0, 1.4), (1.0, 10.0), (0.93, 13.0), (0.56, 14.4), (0.48, 12.4)):
         ring = []
         for i in range(n):
             t = math.tau * i / n
-            r = f * (16.4 + 3.4 * abs(math.cos(2.5 * t)) ** 0.7 * (1 if f > 0.8 else 0.3))
-            ring.append((r * math.cos(t), r * math.sin(t), h))
+            dent = abs(math.cos(3 * t)) ** 2.0 if f > 0.8 else 0.0
+            r = f * 22.4 - 1.5 * dent
+            ring.append((r * math.cos(t), r * math.sin(t), h - (4.2 * dent if h == 13.0 else 0.0)))
         rings.append(k._add(ring))
     for a, b, col in zip(
         rings, rings[1:], ("blueknobdark", "blueknob", "blueknob", "blueknob", "blueknobdark"), strict=False

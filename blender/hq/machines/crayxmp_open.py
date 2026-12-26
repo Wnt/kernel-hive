@@ -299,7 +299,8 @@ def build(a, arts, m):
     shown = wedge.shell(m) + wedge.supplies(m, arts) + wedge.plumbing(m) + wedge.manifold(m) + wedge.terminals(m)
     tower.turn(wedge.fit(shown), lay.WEDGE)
     thin = [o for o in shown if o.name.split(".")[0] in ("capillary", "w")]
-    shown = [o for o in shown if o not in thin]
+    thin += [o for o in fixed if o.name.split(".")[0] in ("cords", "wires")]
+    shown, fixed = ([o for o in obs if o not in thin] for obs in (shown, fixed))
     cover = tower.turn(wedge.fit(wedge.rims(m) + wedge.clear(m["clear"])), lay.WEDGE)
     second, thin2 = ins.power(m, arts)
     tower.turn(second + thin2, sl.SEAT)
