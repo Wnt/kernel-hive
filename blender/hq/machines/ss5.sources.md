@@ -46,7 +46,7 @@ Code: `machines/ss5_live.py`; the pieces are drawn in `sun.py` and `sun_ports.py
 | Lamp or part | Place and unlit look | Meaning and lit colour | Status |
 |---|---|---|---|
 | `lamp_power` | clear light guide in the gap under the lid's right front corner. Unlit it is dark see-through plastic: sales photos 366808285223/01 and 336896379328/02. It was drawn lit before | Service Manual, section 3.7 and figure 3-5: on when the system runs normally. Lit yellow-green in frames m9TKNoeuJEI 24m55s and 25m20s | place, both looks: photo; meaning: document |
-| `lamp_cd` | dark window left of the eject key: S5-110 | the drive reads; green | place: photo; meaning and colour ESTIMATE. In the real drive it travels with the drawer; here it stands still on a light rod behind its window: ESTIMATE |
+| `lamp_cd` | dark window left of the eject key: S5-110 | the drive reads; green | place: photo; meaning and colour ESTIMATE. It comes out with the drawer (`rides`) |
 | No diskette lamp | the grey front has a slot, a finger notch and a small round hole, no lamp: S5-110. The hole's use is not confirmed | the list had `fd0`: taken out | photo |
 | `lamp_monitor` | beside the power button under the screen | the monitor is on; green | ESTIMATE, as is the row of buttons |
 | `lamp_caps`, `lamp_num`, `lamp_scroll`, `lamp_compose` | round lens in the key's upper left part, dark when unlit: frame FLsMmtQOBzs 02m50s. The lens lies on the printed mark | Service Manual, section 3.1, names these four and shows faults with them at start-up | place: photo + document; lit colour green ESTIMATE |

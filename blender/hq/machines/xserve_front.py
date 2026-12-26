@@ -205,8 +205,7 @@ def module(m, arts, i):
         lens(m, arts, f"lens_{n}", x0 + 5.45, up(zz), 0.76, "lens", y - 0.12)
         for n, zz in (("ready", 17.84), ("hd", 6.29))
     ]
-    # The lamps stay in the chassis when the module comes out (the hall moves no lamp): the arm, the closed carrier and the drive cover
-    # them all the way, and the plate shows its two dark holes.
+    # The lamps go along with the module when it comes out ("rides" in xserve_live.py). Behind each lens is a dark hole.
     for zz in (17.84, 6.29):
         out.append(
             geo.face(
