@@ -127,7 +127,7 @@ def fins(m):
     return out
 
 
-def underside(m):
+def underside(m, arts):
     """Aluminium casting, four round feet, tilt plate, cord channel, hinge rod of the flap."""
     k = m["cast"]
     base = geo.box("kbase", (W - 9, 214, 3), (0, 137, 8), k, 0)
@@ -137,7 +137,7 @@ def underside(m):
     chan = geo.loft("channel", [[geo.Vector((p.x, min(p.y, 243.6), p.z)) for p in lp] for lp in ring], k)
     parts.append(chan)
     for x, y in ((-170, 70), (-179, 198), (171, 71), (177, 200)):
-        parts.append(geo.cylinder("kfoot", 13.5, 0, 9, "z", m["dark"], (x, y), 28, 1.2))
+        parts.append(geo.cylinder("kfoot", 13.5, 0, 9, "z", m["dark"], (x, y), 16, 1.2))
     tilt = geo.box("tiltplate", (223, 118, 3.4), (41, 184, 3.4), m["dark"], 1, 2)
     geo.cut(tilt, [geo.cylinder("s", 21, -5, 20, "z", None, (41, 205), 32)], m["dark"])
     parts.append(tilt)
@@ -147,6 +147,8 @@ def underside(m):
     parts.append(geo.move(latch, (0, 0, 0), (TILT, 0, 0), (-1.5, FLAP[1], ztop(FLAP[1]))))
     # floor of the room under the flap, and the plate the keys stand on
     parts.append(geo.box("tray", (2 * FLAP[0] - 1, 50, 1.5), (0, 40, 14), m["case"], 0))
+    parts.append(geo.box("guide", (244, 48, 5), (0, 36, 15.5), m["white"], 0))
+    parts.append(mark(m, arts, "guide", 48, (0, 36, 20.6), (1, 0, 0), (0, 1, 0)))
     board = geo.box("keyboardplate", (398, 100, 1.2), (0, -38, -11), m["void"], 0)
     parts.append(lay(board))
     return parts
@@ -155,4 +157,4 @@ def underside(m):
 def keyboard(m, arts):
     """(fixed parts, parts of the flap)."""
     cover, flap = shell(m)
-    return [cover, *fins(m), *caps(m, arts), *underside(m), *flap_seams(m)], [flap, *flap_ribs(m)]
+    return [cover, *fins(m), *caps(m, arts), *underside(m, arts), *flap_seams(m)], [flap, *flap_ribs(m)]

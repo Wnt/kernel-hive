@@ -19,6 +19,7 @@ import pipeline as pl
 from commodore import swatch
 from machines import paint, place, vax780_art, vax780_inside
 from machines import vax780_case as vc
+from machines import vax780_racks_live as live
 from machines import vax780_rear as vr
 from machines.vax780_case import slab
 
@@ -39,7 +40,7 @@ GREY = [(310, 58, 200), (310, 44, 165), (310, 38, 138), (311, 30, 96), (318, 24,
 
 
 def art(a):
-    return vax780_art.artwork(a)
+    return vax780_art.artwork(a) | {"live": live.artwork(a)}
 
 
 def open_art(a):
@@ -255,13 +256,33 @@ def far_signs(ob, mat, uv):
 
 def build(a, arts):
     m = vc.materials(a)
+    m["void"] = m["p_void"]  # one material less
     ebody, ep = expander(m, arts)
     cbody, cp = processor(m, arts)
     desk = table(m)
+    for body in (ebody, cbody):  # the doors open: a simple inside takes the place of the black behind them
+        for o in [q for q in body if q.name.split(".")[0] in ("fill_front", "fill_core", "fill_post") and min(v.co.y for v in q.data.vertices) < 600]:
+            if not o.name.startswith("fill_core"):
+                body.remove(o)
+                bpy.data.objects.remove(o)
+            else:
+                for v in o.data.vertices:
+                    v.co.y = max(v.co.y, live.BACK + 2)
+    for o in [q for q in cbody if q.name.startswith("fill_joint") and 100 < q.data.vertices[0].co.x < vc.CPU_W - 100 and q.data.vertices[0].co.y < 100]:
+        cbody.remove(o)  # the black behind the line between the two doors goes with the right one
+        cp["door_right"].append(o)
+    fields = [(rows[1][0] - 16, rows[0][1] + 16) for rows in (vc.UPPER, vc.LOWER)]
+    for q in (ep["door_exp"], cp["door_left"], cp["door_right"]):
+        live.one_sheet(q, arts, a)
+        xs = [v.co.x for o in q if o.name.startswith("winframe") for v in o.data.vertices]
+        q += live.shades(min(xs) + 2, max(xs) - 2, fields, vc.DOOR_Y + 4)
     for parts, at in ((ebody, EXP), (cbody, CPU), *((q, EXP) for q in ep.values()), *((q, CPU) for q in cp.values())):
         place(parts, at)
     for g in (ebody, cbody, *ep.values(), *cp.values()):
         swatch(g, arts["plain"], m["plain"])
+    lamps, more, emore = live.inside(arts, a, CPU, EXP, place)
+    cbody += [*more, *lamps.values()]
+    ebody += emore
 
     def put(x, y, z, at):
         return (x + at[0], y + at[1], z)
@@ -306,6 +327,7 @@ def build(a, arts):
     return {
         "glass": signs, "groups": {"cpu": cbody, "expander": ebody, "table": desk}, "panels": panels,
         "bays": {"cpu": room(CPU, (76, 122, 272), (w - 76, 634, 1440)), "expander": room(EXP, (76, 122, 272), (636, 634, 1440))},
-        "ground": paint(m["smoke"]), "far": far, "far_size": 2048, "noao": (),
+        "ground": paint(m["smoke"]), "far": far, "far_size": 2048,
+        "controls": live.controls(cbody, lamps, ep | cp, live.doors(EDGE, vc.DOOR_Y, vc.CPU_W, EXP, CPU)), "noao": (),
         "ao_size": {"cpu": (2048, 2048), "expander": (2048, 2048), "table": (512, 512)},
     }  # fmt: skip

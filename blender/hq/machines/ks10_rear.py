@@ -74,7 +74,7 @@ def transition(m, arts):
         s = 1 if x0 < 0 else -1  # its end turned over in front of the post, held by one screw
         a, b = sorted((x0, x0 - s * 26))
         parts.append(sh.box("tab", a, b, far + 2.2, far + 4.2, -35, -6, k))
-        parts.append(sh.rod("screw", 5.5, far - 3, far, x0 - s * 15, -20, m["steel"], 14, 1.0))
+        parts.append(sh.rod("screw", 5.5, far - 3, far, x0 - s * 15, -20, m["steel"], 10, 0.8))
     parts += dsub(m, arts, *CTY) + dsub(m, arts, *KLINIK)
     for n, x in MASSBUS:
         parts += zif(m, arts, x - 241.3, 7.2)
@@ -93,7 +93,7 @@ def control(m, arts):
         x0, x1 = sorted((a * 222, a * 241.3))
         parts.append(sh.box("ear", x0, x1, STEP, STEP + 2, -66.5, 66.5, s))
         for z in (-31.8, 31.8):
-            parts.append(sh.rod("screw", 5, STEP - 3, STEP, a * 233, z, s, 14, 0.8))
+            parts.append(sh.rod("screw", 5, STEP - 3, STEP, a * 233, z, s, 10, 0.8))
     parts.append(mark(m, arts, "strip861", 19, (0, -0.15, 54)))
     for i, x in enumerate((-194, -155, -116, -77.5, 161, 200)):
         for z in (21, -19.5):
