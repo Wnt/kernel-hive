@@ -101,3 +101,5 @@ the top rear with its parts facing up; the monitor board lies on the floor under
 | Keyboard inside | zinc-grey steel plate with switches, foil pads, board PCB-2010 with its pads, notched rear edge and controller | retrocmp.de keyboard pictures | SCALED; depth of the switches and solder side of the board ESTIMATE |
 
 No serial numbers are shown.
+
+Corrected 26 December 2026, small things: Stops in the slots of the drives brownish grey, from photo 257618007105/11.

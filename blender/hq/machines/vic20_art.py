@@ -15,7 +15,7 @@ from machines import c2n_art
 GOTHIC = "BarlowSemi-Medium.ttf"
 WHITE = (240, 238, 230)
 CAP, FCAP = (45, 37, 33), (174, 130, 94)
-SWATCH = {**c64.SWATCH, "socket": "#585a5b", "groove": "#8f8871", "seam": "#5b5547", "gold": "#9a8a5c", "pcb": "#77776a", "edge": "#24616e",
+SWATCH = {**c64.SWATCH, "socket": "#585a5b", "groove": "#8f8871", "seam": "#5b5547", "gold": "#9a8a5c", "pcb": "#77776a", "edge": "#3a8196",
           "alu2": "#d2d2cf", "hood": "#232427", "lead": "#8b8a83", "panel": "#494e58", "dot": "#e4e2da", "orange": "#e2521f"}  # fmt: skip
 
 # the mark, in units of its letter height, y down

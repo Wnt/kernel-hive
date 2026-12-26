@@ -46,8 +46,8 @@ def materials(a):
     g = {"grain": a}
     decals = f"{a}/palm_decals.png"
     return {n: pl.material(n, c, 0.5) for n, c in prints.SWATCH.items()} | {
-        "case": finer(pl.material("case", "#54575d", 0.5, normal=0.28, **g), 2.8),
-        "cradle": finer(pl.material("cradle", "#41464c", 0.55, normal=0.32, **g), 2.6),
+        "case": finer(pl.material("case", "#4a4d51", 0.5, normal=0.28, **g), 2.8),
+        "cradle": finer(pl.material("cradle", "#3b3f43", 0.55, normal=0.32, **g), 2.6),
         "button": pl.material("button", "#2c2d30", 0.42),
         "cable": pl.material("cable", "#4a4c52", 0.55, normal=0.2, **g),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),

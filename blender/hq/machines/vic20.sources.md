@@ -99,3 +99,5 @@ None of the photos is in the repo or in a texture.
 | Lid inside | 8 keyboard posts, 3 screw posts, 3 rear tabs with ribs, 4 rows of vent grooves | L/011, L/012 | SCALED |
 | Base inside | 7 posts for the board, 3 screw bosses | L/006 | SCALED; heights ESTIMATE |
 | Without the shield can | the tin border on the board is bare | L/008, M, P | some other units have a perforated can over the 6561 (video-frames/vic20/internals) |
+
+Corrected 26 December 2026, small things: Power lamp when off dark crimson (227650700929/01, logo-power-1.jpg); expansion connector a lighter blue-green, as it reads in 227650700929/04.

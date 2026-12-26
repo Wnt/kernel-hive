@@ -39,7 +39,7 @@ def materials(a):
         "key": pl.material("key", "#ffffff", 0.42, tex=f"{a}/c64_keys.png", grain=a, normal=0.06),
         "screw": screw,
         "belly": belly,
-        "led": pl.material("led", "#8e1410", 0.16),
+        "led": pl.material("led", "#5c0a0f", 0.16),
         "alu": pl.material("alu", "#c3c3c6", 0.42, 0.55),
     }
 
