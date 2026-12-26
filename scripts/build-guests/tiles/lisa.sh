@@ -11,8 +11,9 @@
 #     ledger (see also docs/lab/ASSETS-MANIFEST.md), staged at $ASSETS
 #     (/data/vms/sandbox/lisa/media by default; fetch with --fetch);
 #   * the upstream LisaEm 2.0.0 Linux AppImage is extracted
-#     (--appimage-extract; the binary is UPX-packed, so nothing is patched)
-#     into $OUT/lisaem/;
+#     (--appimage-extract) into $OUT/lisaem/, and its lisaem binary is replaced
+#     by the patched one emulators/build-lisaem.sh compiles from pinned source
+#     (the upstream binary replays an idle pause and ignores the mouse meanwhile);
 #   * the GTK 3 closure labhost lacks is copied from THIS container's Ubuntu
 #     24.04 packages into $OUT/lib/ (seven objects, measured with
 #     `LD_DEBUG=libs lisaem --help` on CT950 against labhost's /lib);
@@ -91,6 +92,9 @@ rm -rf "$ASSETS/squashfs-root"
 [ -x "$ASSETS/squashfs-root/usr/local/bin/lisaem" ] || die "no lisaem in the extracted AppImage"
 rm -rf "$OUT/lisaem"
 cp -a "$ASSETS/squashfs-root" "$OUT/lisaem"
+
+log "LisaEm: the patched binary"
+"$(cd "$(dirname "$0")/.." && pwd)/emulators/build-lisaem.sh" "$OUT/lisaem/usr/local/bin/lisaem"
 
 log "GTK 3 closure from this container"
 for so in libatk-1.0.so.0 libatk-bridge-2.0.so.0 libatspi.so.0 libgdk-3.so.0 libgtk-3.so.0 libjpeg.so.8; do
