@@ -140,6 +140,8 @@ def keyboard(m, arts):
     x, y = -CW / 2 + 17.5 + 13, CD / 2 - 24 - 13
     up = geo.Vector((0, 1, math.tan(math.radians(SLOPE)))).normalized()
     n = geo.Vector((0, -up.z, up.y))
+    seat_ = geo.box("seat", (27, 27, 1.0), (0, 0, -0.78), m["dark"], 0)  # the joint round the badge
+    out.append(geo.move(seat_, (x, y, ztop(y)), (SLOPE, 0, 0)))
     out.append(plate(m, arts, "bkbd", 26, 26, geo.Vector((x, y, ztop(y))) + n * 0.32, (1, 0, 0), up))
 
     def ring(r, d):
