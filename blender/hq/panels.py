@@ -18,6 +18,7 @@ hold group, order, axis, deg and move in glTF axes and metres (x right, y up, z 
 Keys that a visitor presses can be nodes of their own in near.glb: kit["controls"], see `loosen`. Their objects stay in
 their group or panel as well, so that nothing else changes:
   "controls": {"key_a": {"of": "phone", "parts": [...], "at": (x, y, z), "under": "keys", "press": (0, 0, -0.5)}}
+Lamps and parts that open are controls too: docs/lab/HQ-LIVE-PARTS.md.
 """
 
 import json
@@ -78,6 +79,11 @@ def loosen(groups, controls):
         about = {k: gl(d[k]) for k in ("press",) if k in d}
         if "tilt" in d:
             about["tilt"] = {way: [*gl(axis), deg] for way, (axis, deg) in d["tilt"].items()}
+        about |= {k: d[k] for k in ("on", "red", "amber", "name", "works", "behind") if k in d}
+        if opens := d.get("open"):
+            about["open"] = {k: gl(opens[k]) for k in ("move", "axis") if k in opens} | {
+                k: opens[k] for k in ("deg", "time") if k in opens
+            }
         if about:
             p["hq"] = json.dumps(about)
         if home := d.get("under"):

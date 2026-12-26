@@ -1,0 +1,73 @@
+# Lamps that light and doors that open
+
+What a closed model (`near.glb`) must hand over so that the 3D hall can light its lamps by the
+machine's real state and open its drives, doors and flaps. The method for the rest is in
+[`HQ-MODELS.md`](HQ-MODELS.md). The hall reads names and one extra, nothing else: a model that
+follows this page needs no code of its own.
+
+## In the kit
+
+Both go into `kit["controls"]`, like the keys: the objects stay in their group too, and `loosen`
+in `blender/hq/panels.py` cuts them loose after the shade is baked. Millimetres, desk axes
+(front −Y, up +Z), as everywhere in the kit.
+
+    "controls": {
+      "lamp_hd":  {"of": "system", "parts": [lens], "at": (x, y, z), "on": "#ffb21a"},
+      "tray_cd":  {"of": "system", "parts": [door, tray], "at": (x, y, z), "name": "CD-ROM tray",
+                   "open": {"move": (0, -118, 0), "time": 1.6}},
+      "button_cd": {"of": "system", "parts": [ceject], "at": (x, y, z), "press": (0, 1.2, 0), "works": "tray_cd"},
+      "door_front": {"of": "system", "parts": [...], "at": <a point on the hinge>, "name": "Front door",
+                   "open": {"axis": (1, 0, 0), "deg": 88, "time": 0.6}},
+      "lever_fd0": {"of": "system", "parts": [...], "at": ..., "name": "Drive lever",
+                   "open": {"axis": (0, 1, 0), "deg": 90, "time": 0.25}, "behind": "door_front"},
+    }
+
+| Key | Meaning |
+|---|---|
+| `on` | the lamp's colour when lit, from a photo of a lit one or the manual; `"red": "#..."` or `"amber"` beside it for a lamp that has a second colour |
+| `open` | what opening does: `move` in mm, or `axis` and `deg` about `at`, or both; `time` in seconds, as fast as the real one |
+| `behind` | what must be open first; the hall opens it by itself, and closes in the other order |
+| `works` | the part a button opens and closes; a part without a button is clicked itself |
+| `name` | short English name, the label of the part |
+
+The model stands with **everything shut and every lamp dark**: the lens has the colour of the unlit
+lamp, and no lamp is painted lit into a picture. A lamp that was drawn lit must be drawn again.
+
+## Names
+
+The name says what the lamp means, and that is how the hall finds its state:
+
+| Lamp | Lit by |
+|---|---|
+| `lamp_power` | the machine is on |
+| `lamp_monitor` | the display is on |
+| `lamp_hd` | reads and writes of the hard disk |
+| `lamp_fd0`, `lamp_fd1` | the first and second diskette drive (also a Microdrive or a tape unit) |
+| `lamp_cd` | the CD or DVD drive |
+| `lamp_drive` | one lamp for all drives together |
+| `lamp_net` | traffic on the network |
+| `lamp_caps`, `lamp_num`, `lamp_scroll` | the lock lamps of the keyboard, as the guest sets them |
+| `lamp_<own word>` | anything else, with a line in the list; `lamp_<word>_0`, `_1` ... for a row, from the left or from bit 0 |
+
+Every lamp is a node of its own, also in a row of forty: the hall joins them into one draw, so lamps
+do not count against the 30 draws. Two machines in one set (a terminal and its host) have their own files, and so their own names.
+
+Parts that open begin with `tray_`, `door_`, `lid_`, `flap_` or `lever_`, buttons with `button_`; then the drive (`cd`, `fd0`, `fd1`) or the place.
+
+## What must be behind it
+
+- A tray or door leaves a **real opening**: 25 mm deep at least, dark walls, and no hole through which one sees the empty case. A CD tray is a whole tray with its hollow for the disc,
+  at least 120 mm long, that is wholly inside the machine when shut; there it may stand in a `fill_` block, which nobody sees.
+- Nothing may pass through anything else on the way, the table and the monitor's foot included.
+- The inside is drawn from a photo of the drive when it is open. Without one: ESTIMATE in the source table.
+- `<machine>.open.glb` stays as it is: the hall shuts everything before a machine is taken apart, so it must agree with the shut state.
+- Colours of lit lamps, their places and meanings each get a line in `<machine>.sources.md`; a guess is an ESTIMATE there.
+- The budget grows by 3 000 triangles and by one draw for each part that opens.
+
+`python3 blender/hq/check_live.py <dir>/<machine>.near.glb` checks names and extras against this page and the list.
+
+## The list
+
+`blender/hq/live_parts.json`: what each machine has, read from its own source table, and in which wave it is made (1 first).
+`load_0..15` means sixteen lamps, `lamp_load_0` to `lamp_load_15`. `ask` is for the modeller to settle from photos or the manual; then the line is corrected.
+A lamp or a part that is found on the way and is missing there is added.
