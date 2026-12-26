@@ -462,9 +462,9 @@ def edge_slot(k):
     for i in range(20):
         x = 21.5 + (i - 9.5) * 2.0
         for y0, y1 in ((2.0, 4.0), (5.6, 7.6)):
-            d.rectangle([v * kk for v in (x - 0.65, y0, x + 0.65, y1)], fill=(12, 12, 13))
-            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.2, x + 0.36, y1 - 0.2)], fill=(50, 49, 46))
-            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.5, x + 0.36, y0 + 0.8)], fill=(112, 107, 94))
+            d.rectangle([v * kk for v in (x - 0.65, y0, x + 0.65, y1)], fill=(4, 4, 5))
+            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.2, x + 0.36, y1 - 0.2)], fill=(112, 92, 58))
+            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.5, x + 0.36, y0 + 0.8)], fill=(224, 196, 140))
     return small(im)
 
 

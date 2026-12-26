@@ -1,0 +1,217 @@
+{
+ "name": "IBM 7606 and 7110",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    -1.9,
+    1.75,
+    3.6
+   ],
+   [
+    0,
+    0.82,
+    0
+   ],
+   36,
+   1600,
+   1200
+  ],
+  "edesta": [
+   [
+    0,
+    1.1,
+    4.2
+   ],
+   [
+    0,
+    0.87,
+    0
+   ],
+   27,
+   1500,
+   1300
+  ],
+  "takaa": [
+   [
+    1.9,
+    1.75,
+    -3.6
+   ],
+   [
+    0,
+    0.82,
+    0
+   ],
+   36,
+   1600,
+   1200
+  ],
+  "ylaosa": [
+   [
+    -0.5,
+    1.5,
+    2.0
+   ],
+   [
+    -0.35,
+    1.42,
+    0.7
+   ],
+   34,
+   1600,
+   1000
+  ],
+  "sisus": [
+   [
+    1.7,
+    1.5,
+    2.7
+   ],
+   [
+    0.5,
+    0.9,
+    0.6
+   ],
+   40,
+   1500,
+   1200
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 1962",
+  "intro": "Two main frames of the IBM 7094: the 7606 Multiplexor and the 7110 Instruction Processing Unit.",
+  "dims": [
+   [
+    "Frame",
+    "749 × 1422 × 1753 mm each (29.5 × 56 × 69 in), narrow side to the front, from IBM's physical planning manual."
+   ],
+   [
+    "Gates",
+    "Four in each frame. They slide out 864 mm (34 in) to the front in pairs, on casters of their own, and the outer ones turn 90 degrees."
+   ],
+   [
+    "Source",
+    "IBM manual GC22-6706-2, the installation instructions of the 7094 Model II, and a photo of the two frames in a private collection."
+   ],
+   [
+    "Estimates",
+    "The cards and wires in the gates, the blowers and the rear. The legends of all caps but POWER cannot be read in our photos, so those caps are blank."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -1.9,
+     1.75,
+     3.6
+    ],
+    [
+     0,
+     0.82,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     1.1,
+     4.2
+    ],
+    [
+     0,
+     0.87,
+     0
+    ]
+   ],
+   [
+    "Control strips",
+    [
+     -0.5,
+     1.5,
+     2.0
+    ],
+    [
+     -0.35,
+     1.42,
+     0.7
+    ]
+   ],
+   [
+    "Rear",
+    [
+     1.9,
+     1.75,
+     -3.6
+    ],
+    [
+     0,
+     0.82,
+     0
+    ]
+   ]
+  ]
+ },
+ "open": [
+  {
+   "unit": "cpu_ibm7094",
+   "name": "IBM 7110 Instruction Processing Unit",
+   "views": {
+    "0": [
+     [
+      -1.6,
+      1.8,
+      4.2
+     ],
+     [
+      0.4,
+      0.85,
+      0.1
+     ],
+     36
+    ],
+    "4": [
+     [
+      -2.0,
+      2.3,
+      5.2
+     ],
+     [
+      0.38,
+      0.8,
+      0.8
+     ],
+     40
+    ],
+    "6": [
+     [
+      -1.1,
+      1.75,
+      3.8
+     ],
+     [
+      -0.2,
+      1.1,
+      1.0
+     ],
+     40
+    ],
+    "10": [
+     [
+      3.6,
+      3.0,
+      5.6
+     ],
+     [
+      0.4,
+      0.8,
+      0.1
+     ],
+     42
+    ]
+   }
+  }
+ ]
+}

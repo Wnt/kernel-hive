@@ -48,6 +48,38 @@
       ]
     },
     {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "WordStar was the word processor of its day, sold with this computer. Start it with the name of your letter:"
+        },
+        {
+          "type": [
+            "WS LETTER.TXT"
+          ]
+        },
+        {
+          "p": "It takes about half a minute to load. Wait for the empty page, then write; the menu above it shows the commands. To save and leave, hold Ctrl and press K, then press X."
+        },
+        {
+          "keys": [
+            [
+              "DIR",
+              "Your letter is on the disk"
+            ],
+            [
+              "WS LETTER.TXT",
+              "Opens it again"
+            ],
+            [
+              "TYPE LETTER.TXT",
+              "Shows it without WordStar"
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "heading": "BASIC from the disk",
       "blocks": [
         {

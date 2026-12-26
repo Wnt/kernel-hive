@@ -96,3 +96,5 @@ Shifter's box, never for places).
 | Electronics coming out | front edge raised 3 degrees, forward 8.5 mm out of the rear wall, then up | F (picture of the assembly held by its front edge) | distances fitted to the model |
 | Notch in the tray's right wall | 104.7 mm wide, open upwards, where the drive's front stands | W (tray with the drive in it) | size from the drive, ESTIMATE |
 | Hidden clearances | cheeks of the lid beside the groove, inside of its rear corners and of the port wall 1 mm thinner than in the closed model | none: hidden, needed for the two movements above | ESTIMATE |
+
+Corrected 26 December 2026, small things: Contacts of the cartridge port gilt, as in sisar-stfm-liittimet-vasen-midi-moduuli-01.jpg and -viisto-02.jpg.

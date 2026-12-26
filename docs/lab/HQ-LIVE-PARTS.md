@@ -92,6 +92,9 @@ The Connection Machine CM-2 has sixteen such nodes too, `leds_front_0` to `leds_
 scattered over every door of its face. The same file plays them: every 100 to 250 ms each node goes on or off at random, half
 of them lit on average; all are dark while the machine is off.
 
+A machine that no station runs may show one moment from a photo of it at work: `MOMENT` in `parts.ts` lists the lamps that are lit there, as on
+the panel of the ELEA 9003. They never change, and the page of the machine says so.
+
 A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0`, `lsi_run`, `ready_<n>`, `addressing_22` and `<word>_power`, `_ready`, `_normal`, `_confidence_a<n>`
 are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
 

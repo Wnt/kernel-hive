@@ -9,8 +9,8 @@ from machines import elea9003_cabinet as cabinet
 from machines import elea9003_inside as inn
 from machines import elea9003_inside_layout as lay
 from machines import elea9003_layout as out
+from machines import elea9003_live as live
 from machines import elea9003_tape as tape
-from machines import place
 
 try:
     import bpy
@@ -61,7 +61,7 @@ def hooks(k):
 
 def open_kit(a, arts, build):
     kit = build(a, arts, "elea9003_panel_s")
-    got = op.closed({**kit, "glass": None}, "console", "caps", "typewriter", "tape", "cabinet")
+    got = op.closed(kit, "console", "caps", "typewriter", "tape", "cabinet")
     mat = pl.material("el_inside", "#ffffff", 0.92, tex=f"{a}/elea9003_inside.png")
     left, right = lay.Module("r"), lay.Module("l")  # the core's module is the same as the right wing's
     y0, y1 = cabinet.Y0, cabinet.Y1
@@ -128,7 +128,7 @@ def open_kit(a, arts, build):
         if v.co.z < 1180:  # and clear of the roller it runs over
             v.co.z = max(v.co.z + 5, 1127)
             v.co.y += aside
-    pane = place(tape.placed([tape.pane(bpy.data.materials["el_clear"])]), out.SHIFT)
+    pane, door = sort(got["panel_tape_door"], lambda o: base(o) == "pane")
     console = [
         o
         for n in ("console", "caps", "panel_face", "panel_caps_face", "panel_keys", "panel_caps_keys", "panel_lower")
@@ -153,7 +153,7 @@ def open_kit(a, arts, build):
         P("card_two", "Second card", one("card_two", "o"), [move(4, away("card_two"), (0.15, 0.9))], note="One of the cards of the middle cabinet."),
         P("card_three", "Third card", one("card_three", "b"), [move(4, away("card_three"), (0.3, 1))], note="One of the cards of the middle cabinet."),
         P("tape_unit", "Magnetic tape unit", unit, ao=(1024, 1024), note="It reads and writes magnetic tape on two reels. Its rear and depth are an estimate."),
-        P("panel_tapedoor", "Glass door of the tape unit", got["panel_tape_door"], [hinge(6, world(*tape.at(-tape.G, tape.F, 1100)), (0, 0, 1), -105)], note="It covers the reels and the path of the tape. How far it opens is an estimate."),
+        P("panel_tapedoor", "Glass door of the tape unit", door, [hinge(6, world(*tape.at(-tape.G, tape.F, 1100)), (0, 0, 1), live.OPEN)], note="It covers the reels and the path of the tape. How far it opens is an estimate."),
         P("tape_pane", "Pane", pane, parent="panel_tapedoor", note="The glass of the door."),
         P("reel_knob", "Hub knob", knob, [move(7, (520, 0, 0), (0, 0.7))], note="It holds the reel on its axle."),
         P("reel", "Upper tape reel", reel + leader, [move(7, (300, 0, 0), (0.3, 1))], note="Magnetic tape on an aluminium reel."),

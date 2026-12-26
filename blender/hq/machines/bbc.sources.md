@@ -101,3 +101,5 @@ V3 = `*-9d_hj6ZhXok-*`, E1 08-09 = the open issue 7 machine with Econet, X2 = `m
 | Order of opening | four case screws, lid, keyboard, supply, board | SM 1.4, V1, V2, V3 | - |
 
 Differences from the real machine made for the show: the centre wire of the video socket lets go of it without a soldering iron, and the RAM, sound and teletext chips lift off although they are soldered. The openings of the closed case are backed with black sheets that only show from outside.
+
+Corrected 26 December 2026, small things: Clear strip: ends slightly lighter with a soft streak at the right, light walls in the speaker slots, from nappaimisto-bbcb-ylhaalta-01 to -03.

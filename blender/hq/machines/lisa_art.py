@@ -36,7 +36,7 @@ def rainbow(n, ground=None):
 
 
 def rear_badge(h=300):
-    """Grey plate 18 x 17 mm in a silver rim, the apple raised on it."""
+    """Grey ground 18 x 17 mm at the bottom of a recess, the apple raised on it."""
     w = round(h * 18 / 17)
     im = art.Image.new("RGBA", (w, h), (134, 130, 118, 255))
     n = round(h * 0.95)
@@ -44,7 +44,7 @@ def rear_badge(h=300):
     m = apple_art.apple_mask(n)
     im.paste((84, 80, 70, 255), (at[0] + h // 60, at[1] + h // 60), m)
     im.paste(rainbow(n), at, m)
-    return apple_art.rim(im)
+    return im
 
 
 class Sheet:

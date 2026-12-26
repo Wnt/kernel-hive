@@ -61,3 +61,5 @@ The teeth of the telephone door now have 0.12 mm of room between those of the st
 | Walls, posts, ribs | 1.9 mm, 1.5 mm in the battery end | V1108 115043 | ESTIMATE |
 
 What the GLACIER chips do is not published anywhere we found, so their note says that.
+
+Corrected 26 December 2026, small things: OPTION buttons 0.3 mm shorter below the face, so that pressed 0.5 mm they stay clear of the bottom of their wells.

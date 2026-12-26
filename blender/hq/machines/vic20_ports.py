@@ -77,7 +77,9 @@ def control_port(m, arts, y, z):
         upper = k < 5
         yy = y + (k - 2 if upper else k - 6.5) * 2.77
         zz = z + (1.42 if upper else -1.42)
-        p.append(geo.cylinder("pin", 0.5, XF - 4.2, XF + 0.1, "x", m["steel"], (yy, zz), 6, 0.2))
+        rings = [geo.yz([(yy + q * math.cos(math.tau * i / 10), zz + q * math.sin(math.tau * i / 10)) for i in range(10)], XF + d)
+                 for q, d in ((0.5, -4.2), (0.5, -0.1), (0.44, 0.04), (0.3, 0.1))]  # fmt: skip
+        p.append(geo.loft("pin", rings, m["steel"], False))
     return p
 
 

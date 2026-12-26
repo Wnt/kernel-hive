@@ -90,6 +90,12 @@ Stage per house convention: immutable intake copy at
 - **Current archetype:** **beige-tower-crt** fallback; the ideal follow-up is a
   bespoke MPF-II unit with composite monitor.
 
+## No word processor, no drawing program (2026-12-26)
+
+None is preserved. MAME's `mpf2` driver takes cassettes only, and the known tapes are games.
+Apple II programs do not run: the memory map and the keyboard differ. The paper guide keeps
+its drawing in BASIC, and the station gets no substitute.
+
 ## Input — keyboard exhibit (NO pointer)
 The MPF-II is **keyboard/matrix-driven with no pointing device**. The device set
 mirrors the Amstrad CPC keyboard sibling: `-machine pc-i440fx-11.0,vmport=off`,

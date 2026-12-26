@@ -15,7 +15,7 @@ PPM = 5.6  # pixels a millimetre of the big panel
 # colour, roughness, metalness
 FLAT = {
     "el_gloss": ("#0b0b0d", 0.13, 0.0), "el_black": ("#131315", 0.42, 0.0), "el_foot": ("#0e0e10", 0.5, 0.0), "el_void": ("#070708", 0.9, 0.0), "el_worn": ("#8f8c86", 0.45, 0.3),
-    "el_white": ("#cfcec9", 0.42, 0.0), "el_cap": ("#aaa695", 0.45, 0.0), "el_capw": ("#d8d5ca", 0.42, 0.0), "el_capo": ("#9c8a48", 0.4, 0.0), "el_glow": ("#e8692c", 0.4, 0.0),
+    "el_white": ("#cfcec9", 0.42, 0.0), "el_cap": ("#aaa695", 0.45, 0.0), "el_capw": ("#d8d5ca", 0.42, 0.0), "el_capo": ("#9c8a48", 0.4, 0.0),
     "el_red": ("#760f18", 0.2, 0.0), "el_teal": ("#0c6f50", 0.42, 0.0), "el_teald": ("#085039", 0.5, 0.0), "el_navy": ("#22242e", 0.42, 0.0), "el_cream": ("#b9b6a9", 0.45, 0.0), "el_grey": ("#8d8c85", 0.45, 0.0),
     "el_louvre": ("#80878b", 0.5, 0.0), "el_gold": ("#8a6a42", 0.3, 0.2), "el_brown": ("#5e4226", 0.36, 0.15), "el_browntop": ("#26221f", 0.6, 0.0), "el_paper": ("#e6e0cf", 0.8, 0.0), "el_steel": ("#b5b4b0", 0.28, 1.0), "el_dull": ("#7d7d7b", 0.4, 0.8),
     "el_rubber": ("#161618", 0.7, 0.0), "el_reel": ("#c6c5c0", 0.32, 0.6), "el_tape": ("#3a2a22", 0.4, 0.0), "el_inner": ("#5d625c", 0.6, 0.0), "el_ruler": ("#a9a79f", 0.25, 0.2), "el_seam": ("#3a393a", 0.6, 0.0), "el_rim": ("#4c4a46", 0.4, 0.2),
@@ -37,10 +37,11 @@ def letters(s, cap):
     return art.font("Arial Unicode MS", cap / 0.72)
 
 
-def write(d, x, y, s, cap, ink=INK, anchor="mm", space=0.0, bold=0.0):
-    """Text with its capitals centred on y. `space` spreads the letters, as the engraving machine did."""
+def write(d, x, y, s, cap, ink=INK, anchor="mm", space=0.0, weight=0.024):
+    """Text with its capitals centred on y. `space` spreads the letters, as the engraving machine did; `weight` times the height of the
+    capitals goes on each side of a stroke, which makes it 0.185 of that height as in the photographs."""
     f = letters(s, cap)
-    w = round(bold)
+    w = weight * cap
     if not space:
         base = y + cap / 2
         d.text((x, base), s, font=f, fill=ink, anchor=anchor[0] + "s", stroke_width=w)
@@ -50,6 +51,17 @@ def write(d, x, y, s, cap, ink=INK, anchor="mm", space=0.0, bold=0.0):
     for ch, a in zip(s, ws, strict=True):
         d.text((x + a / 2, y + cap / 2), ch, font=f, fill=ink, anchor="ms", stroke_width=w)
         x += a
+
+
+def fit(d, x0, x1, y, s, cap, ink=INK):
+    """Text spread so that it reaches from x0 to x1."""
+    f = letters(s, cap)
+    ws = [f.getlength(ch) for ch in s]
+    gap = (x1 - x0 - sum(ws)) / (len(s) - 1)
+    x = x0
+    for ch, a in zip(s, ws, strict=True):
+        d.text((x + a / 2, y + cap / 2), ch, font=f, fill=ink, anchor="ms", stroke_width=0.024 * cap)
+        x += a + gap
 
 
 def mark(d, x, y, k, ink, bg):
@@ -87,31 +99,22 @@ def button(d, x, y, q, legend, kind, r=7.2, cap=4.3):
     def disc(rad, c, dx=0.0, dy=0.0):
         d.ellipse((x + (dx - rad) * q, y + (dy - rad) * q, x + (dx + rad) * q, y + (dy + rad) * q), fill=c)
 
-    if kind in "LH":
-        disc(r + 0.4, (214, 62, 22))
-        for i in range(9):
-            t = i / 8
-            c = tuple(round(a + (b - a) * t) for a, b in zip((222, 66, 24), (255, 150, 70), strict=True))
-            disc((r - 0.6) * (1 - 0.75 * t), c, -1.2 * t, 0.9 * t)
-        if kind == "H":
-            d.pieslice((x - r * q, y - r * q, x + r * q, y + r * q), 150, 330, fill=(150, 140, 122))
-    else:
-        rim, mid = (rgb(c) for c in FACES[kind])
-        disc(r + 0.4, rim)
-        disc(r - 1.3, shade(mid, 0.9))
-        disc(r - 1.6, mid)
+    rim, mid = (rgb(c) for c in FACES[kind])
+    disc(r + 0.4, rim)
+    disc(r - 1.3, shade(mid, 0.9))
+    disc(r - 1.6, mid)
     if legend:
         n = len(legend)
-        ink = (70, 26, 16) if kind == "L" else (40, 39, 36)
+        ink = (40, 39, 36)
         if legend == "⌧":
             a = 2.2 * q
             d.rectangle((x - a, y - a, x + a, y + a), outline=ink, width=round(0.5 * q))
             d.line((x - a, y - a, x + a, y + a), fill=ink, width=round(0.5 * q))
             d.line((x - a, y + a, x + a, y - a), fill=ink, width=round(0.5 * q))
             return
-        size = cap * (1 if n < 3 else 0.72 if n == 3 else 0.6)
-        write(d, x, y, legend, size * q, ink, bold=0.1 * q)
-        if legend == "0" and r > 7.3:  # the underlined nought of the character keys
+        size = cap * (1 if n < 3 else 0.93 if n == 3 else 0.76)
+        write(d, x, y, legend, size * q, ink)
+        if legend == "0" and cap > 4.5:  # the underlined nought of the character keys
             d.line((x - 1.8 * q, y + 3.4 * q, x + 1.8 * q, y + 3.4 * q), fill=ink, width=round(0.45 * q))
 
 
@@ -177,7 +180,7 @@ def code_table(d, q, x0, y0):
                 d.line((cx - a, cy - a, cx + a, cy + a), fill=ink, width=round(0.7 * q))
                 d.line((cx - a, cy + a, cx + a, cy - a), fill=ink, width=round(0.7 * q))
             else:
-                write(d, *P(x, y), s, 6.4 * q, ink, bold=0.12 * q)
+                write(d, *P(x, y), s, 6.4 * q, ink)
 
 
 def panel_print():
@@ -210,12 +213,15 @@ def panel_print():
         write(d, *at(28.5 + i, 10), s, 4.6 * q, pale)
     for i, s in enumerate(("UA", "UO", "E")):
         write(d, *at(29.5, 19 + i), s, 4.6 * q)
-    for i, s in enumerate(("PRIV.", "ALIM.", "CORPO CENT.", "GENERALE", "UN NASTRO", "", "MOT IN LINEA", "ALIM 48")):
+    plates = (  # text, its start and end and the middle of the sign before it, in parts of the plate (domus-2)
+        ("PRIV.", 0.45, 0.86, 0.155), ("ALIM.", 0.37, 0.82, 0.155), ("CORPO CENT.", 0.15, 0.97, 0.065), ("GENERALE", 0.19, 0.97, 0.095),
+        ("UN NASTRO", 0.24, 0.98, 0.11), ("", 0, 0, 0), ("MOT IN LINEA", 0.23, 0.985, 0.15), ("ALIM 48", 0.36, 0.91, 0.165),
+    )  # fmt: skip
+    for i, (s, a, b, sign) in enumerate(plates):
         x, y = at(1 + 5 * i, 30)
         if s:
-            sign = "=" if i == 2 else "~"
-            write(d, x + (3 if len(s) > 7 else 6) * q, y, sign, 7.5 * q, bold=0.1 * q)
-            write(d, x + (29.5 if len(s) > 7 else 30) * q, y, s, (4.6 if len(s) < 11 else 4.1) * q, space=0.0 if len(s) > 9 else 0.5 * q)
+            write(d, x + 54 * sign * q, y, "=" if i == 2 else "~", 7.5 * q)
+            fit(d, x + 54 * a * q, x + 54 * b * q, y, s, 5.2 * q)
         n = "23456 87"[i]
         if n != " ":
             cx, cy = at(2.5 + 5 * i, 28)
@@ -248,7 +254,7 @@ def desk_print(ppm):
     for i, s in enumerate(("Man", "Auto", "Sing", "Cont", "PP")):
         write(d, *at(11 + i, 6), s, 4.2 * q)
     for (c, r), (s, kind) in lay.key_buttons().items():
-        button(d, *at(c, r), q, s, kind, 7.4, 4.6)
+        button(d, *at(c, r), q, s, kind, lay.DESK_CAP, 4.6)
     return im.resize((round(360 * ppm), round(252 * ppm)), Image.LANCZOS)
 
 
@@ -361,12 +367,12 @@ def type_keys(k):
     for r, row in enumerate(ROWS):
         for c, s in enumerate(row):
             x, y = (14 * c + 7) * q, (14 * r + 7) * q
-            write(d, x, y, s, 4.4 * q, (170, 168, 160))
+            write(d, x, y, s, 4.4 * q, (170, 168, 160), weight=0)
     return im.resize((round(168 * k), round(56 * k)), Image.LANCZOS)
 
 
 def brushed(a, n=1024):
-    """Tile of brushed aluminium, 512 mm wide: streaks up and down and some soft clouds."""
+    """Tile of silver anodised aluminium, 512 mm wide: smooth, soft clouds and a bare hint of the rolling."""
     import numpy as np
 
     rng = np.random.default_rng(59)
@@ -378,10 +384,10 @@ def brushed(a, n=1024):
         v = np.fft.ifft2(f).real
         return v / v.std()
 
-    v = 168 + 1.1 * noise(400, 6) + 0.9 * noise(120, 3) + 1.4 * noise(5, 4)
+    v = 188 + 0.3 * noise(400, 6) + 0.3 * noise(120, 3) + 0.7 * noise(5, 4)
     c = np.clip(v[..., None] * np.array((1.0, 0.998, 0.985)), 0, 255).astype("uint8")
     Image.fromarray(c).save(f"{a}/elea9003_alu.png")
-    r = np.clip(112 + 4 * noise(300, 5) + 5 * noise(6, 4), 60, 200).astype("uint8")
+    r = np.clip(112 + 1.2 * noise(300, 5) + 5 * noise(6, 4), 60, 200).astype("uint8")
     Image.fromarray(np.dstack([r * 0 + 255, r, r * 0 + 130])).save(f"{a}/elea9003_alu_shine.png")
 
 
@@ -432,6 +438,7 @@ def artwork(a):
     add("cover", logo(62, 12, 8, rgb("#1b1b1e"), (190, 188, 182), 0.96), 0.45, 0.0)
     add("vent", slots(480, 96, 1.8, 9.0, rgb(FLAT["el_teal"][0]), (4, 40, 38), "z"), 0.5, 0.0)
     add("grille", slots(700, 150, 1.7, 14.0, (26, 26, 28), (5, 5, 6), "z"), 0.6, 0.0)
+    add("airgrille", slots(450, 92, 1.8, 7.0, (138, 134, 125), (44, 41, 39), "z"), 0.5, 0.0)
     add("louvre", louvre(1.75), 0.5, 0.0)
     flat = {}
     for n, (c, rough, metal) in FLAT.items():
