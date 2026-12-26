@@ -72,3 +72,8 @@ Round sockets: the plastic is as black as the headers beside it (JE_J6myNk3k 03m
 
 Chips: 6502A (Synertek), 6522A (Synertek), AY-3-8912, ULA HCS 10017, one 16 KB ROM (the second ROM place is empty), eight TMS4164-15, regulator TDB2905SP.
 Shown apart for the visitor although soldered in the real machine: all chips but the ULA and the ROM, the loudspeaker, the modulator and the regulator.
+
+## Lamps and parts that open
+
+The Atmos has no lamp and nothing on it opens (`photos/`, `more/`). The television has the lamp of the chosen programme,
+`lamp_monitor`: see `spectrum.sources.md`, "Television".

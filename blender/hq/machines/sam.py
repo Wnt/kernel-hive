@@ -22,6 +22,7 @@ from commodore import swatch
 from machines import paint, place
 from machines import sam_art as prints
 from machines import sam_case as case
+from machines import sam_live as live
 from machines import sam_ports as ports
 from machines import sam_psu as psu
 from machines import tv_fidelity14 as tv
@@ -109,8 +110,8 @@ def build(a, arts):
     m["skirt"]["noao"] = True  # its shade is painted
     base = [*case.tray(m, ports.openings()), *ports.rear(m, arts), *ports.under(m, arts)]
     top = [case.deck(m), case.wedge(m), case.frame(m), case.middle(m), *case.feet(m), *case.marks(m, arts)]
-    left = place(case.drive(m), (-case.STRIP_X, 0, case.LOW + 0.3))
-    right = place(case.drive(m), (case.JOINT + 0.25, 0, case.LOW + 0.3))
+    fronts = (-case.STRIP_X, 0, case.LOW + 0.3), (case.JOINT + 0.25, 0, case.LOW + 0.3)
+    left, right = (place(case.drive(m), q) for q in fronts)
     keys = [case.caps(m, arts), case.bed(m)]
     for g in (base, top, left, right, keys):
         place(g, AT_PC)
@@ -131,6 +132,7 @@ def build(a, arts):
     return {
         "groups": {"system": base, "keys": [], "monitor": screen, "psu": supply, "cables": wires},
         "glass": glass,
+        "controls": live.controls(left, right, [tuple(p + q for p, q in zip(f, AT_PC, strict=True)) for f in fronts]) | tv.programme_lamp(screen, AT_TV),
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),
