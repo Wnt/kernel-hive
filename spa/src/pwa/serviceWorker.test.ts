@@ -25,7 +25,7 @@ import swSource from '../../public/sw.js?raw';
 type Handler = (event: FakeEvent) => void;
 
 interface FakeEvent {
-  request?: { mode: string };
+  request?: { mode: string; method: string; url: string; headers: Headers };
   waitUntil: (p: Promise<unknown>) => void;
   respondWith: (r: Promise<unknown>) => void;
 }
@@ -58,18 +58,23 @@ interface Harness {
   /** Dispatch a fetch event; resolves to the response, or undefined when the
    *  worker declined to handle it (which is the contract for everything that is
    *  not a top-level navigation). */
-  fetchEvent: (mode: string) => Promise<unknown>;
+  fetchEvent: (mode: string, path?: string, init?: { method?: string; headers?: Record<string, string> }) => Promise<unknown>;
 }
 
+const CHROME = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15';
+const IPHONE_CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.0.0 Mobile/15E148 Safari/604.1';
+
 /** Evaluate the shipped sw.js against stubs, with `?build=` on its own URL. */
-function loadWorker(scriptUrl: string, online: { ok: boolean; body?: string } | null): Harness {
+function loadWorker(scriptUrl: string, online: { ok: boolean; body?: string } | null, userAgent = CHROME): Harness {
   const handlers = new Map<string, Handler>();
   const cacheStorage = new FakeCaches();
   const fetched: string[] = [];
   let claimed = false;
 
   const self = {
-    location: { href: scriptUrl },
+    location: { href: scriptUrl, origin: new URL(scriptUrl).origin },
+    navigator: { userAgent },
     addEventListener: (type: string, fn: Handler) => { handlers.set(type, fn); },
     skipWaiting: () => {},
     clients: { claim: async () => { claimed = true; } },
@@ -94,10 +99,10 @@ function loadWorker(scriptUrl: string, online: { ok: boolean; body?: string } | 
     await Promise.all(kept);
   };
 
-  const fetchEvent = async (mode: string) => {
+  const fetchEvent: Harness['fetchEvent'] = async (mode, path = '/', { method = 'GET', headers = {} } = {}) => {
     let answered: Promise<unknown> | undefined;
     handlers.get('fetch')?.({
-      request: { mode },
+      request: { mode, method, url: new URL(path, scriptUrl).href, headers: new Headers(headers) },
       waitUntil: () => {},
       respondWith: (r) => { answered = r; },
     });
@@ -154,6 +159,25 @@ describe('sw.js — the virtues that must not have moved', () => {
     expect(await w.fetchEvent('cors')).toBeUndefined();
     expect(await w.fetchEvent('no-cors')).toBeUndefined();
     expect(await w.fetchEvent('navigate')).toBeDefined();
+  });
+
+  it.each([['Safari', SAFARI], ['Chrome on an iPhone', IPHONE_CHROME]])(
+    'hands %s the files with a versioned name, which it would else load anew each visit', async (_, agent) => {
+      const w = loadWorker('https://example.com/sw.js?build=main@abc1234', { ok: true, body: 'BYTES' }, agent);
+      for (const path of ['/hall/v1/room4.bin.gz', '/assets/index-abc.js', '/posters/a1000/desktop.webp']) {
+        expect(await w.fetchEvent('cors', path)).toMatchObject({ body: 'BYTES' });
+      }
+      expect(w.caches.stores.size).toBe(0); // the browser keeps them, not the worker
+      expect(await w.fetchEvent('cors', '/gallery.json')).toBeUndefined();
+      expect(await w.fetchEvent('cors', '/clientlog', { method: 'POST' })).toBeUndefined();
+      expect(await w.fetchEvent('cors', 'https://elsewhere.example/hall/x')).toBeUndefined();
+      expect(await w.fetchEvent('no-cors', '/assets/a.mp4', { headers: { range: 'bytes=0-1' } })).toBeUndefined();
+    },
+  );
+
+  it('leaves those files to every other browser itself', async () => {
+    const w = loadWorker('https://example.com/sw.js?build=main@abc1234', { ok: true });
+    expect(await w.fetchEvent('cors', '/hall/v1/room4.bin.gz')).toBeUndefined();
   });
 
   it('is network-first: the fresh response is returned and becomes the new offline shell', async () => {

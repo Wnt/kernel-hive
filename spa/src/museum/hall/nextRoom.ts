@@ -25,6 +25,15 @@ const REST_MS = 20_000;
 /** Metres from the likeliest door at which its room is needed now. */
 const COMES = LEAN ? 9 : 13;
 
+/** Metres from a door at which one is about to go in. */
+const ENTERS = 4;
+
+/** Whether the visitor is on the way to a room that is coming but not there yet. */
+export const hurries = (
+  coming: unknown[], places: unknown[], veils: (Object3D | null)[], [x, z]: [number, number], goal?: number,
+) => veils.some((veil, part) => veil && coming[part] && !places[part]
+  && (part === goal || Math.hypot(veil.position.x - x, veil.position.z - z) < ENTERS));
+
 interface Ways {
   /** Bring a room's files into the browser's cache: its walls and light, and what stands in it. */
   walls: (part: number, signal: AbortSignal) => Promise<unknown>;

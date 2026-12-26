@@ -29,6 +29,8 @@ interface Exact {
   stand: Group;
   far: Object3D;
   near: Object3D | 'coming' | 'failed' | null;
+  /** Stops the near version on its way. */
+  stop: AbortController | null;
   /** The station's poster; null leaves the glass dark. */
   screen: Texture | null;
   /** The same picture whole, while the near version is there. */
@@ -53,8 +55,8 @@ if (LEAN) {
 }
 // Models are unpacked one at a time: a room full at once would stop the picture.
 let unpacking: Promise<unknown> = Promise.resolve();
-async function fetchModel(name: string, by = loader) {
-  const raw = await fetchPacked(name);
+async function fetchModel(name: string, by = loader, signal?: AbortSignal) {
+  const raw = await fetchPacked(name, signal);
   const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => by.parseAsync(raw, ''));
   unpacking = made.catch(() => {});
   const { scene } = await made;
@@ -66,9 +68,9 @@ async function fetchModel(name: string, by = loader) {
 const joinedName = (model: string) => `with ${model}`;
 
 /** A machine's model with those that belong to it, such as a cabinet's terminal. */
-async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far') {
+async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far', signal?: AbortSignal) {
   const [whole, ...others] = await Promise.all([hq!, ...joined.map(({ model }) => model)]
-    .map((name) => fetchModel(`hq/${name}.${kind}.glb`, kind === 'far' ? farLoader : loader)));
+    .map((name) => fetchModel(`hq/${name}.${kind}.glb`, kind === 'far' ? farLoader : loader, signal)));
   others.forEach((other, i) => {
     const { pos, rotY, screen } = joined[i];
     const holder = new Group();
@@ -161,7 +163,7 @@ export class ExactModels {
     if (machine.floor) cover(machine, far);
     const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
     const exact: Exact = {
-      machine, place, stand, far, near: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,
+      machine, place, stand, far, near: null, stop: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,
     };
     this.dress(exact, far);
     this.all.push(exact);
@@ -175,6 +177,7 @@ export class ExactModels {
     if (index < 0) return;
     const [exact] = this.all.splice(index, 1);
     this.live.delete(machine);
+    exact.stop?.abort();
     this.dropKit(exact.stand);
     exact.lit?.dispose();
     exact.sharp?.dispose();
@@ -276,8 +279,9 @@ export class ExactModels {
     for (const exact of this.all) if (exact.place === place && !exact.light) this.catchLight(exact);
   }
 
-  /** One light picture a frame at most, so that nothing stutters. */
-  update(eye: Vector3) {
+  /** One light picture a frame at most, so that nothing stutters. `hurry`: a visitor on the way to a room
+   *  that is not there yet leaves the line to the room; the near versions here are fetched after it. */
+  update(eye: Vector3, hurry = false) {
     const byDistance = this.all.map((exact) => ({ exact, distance: eye.distanceTo(exact.at) }))
       .sort((a, b) => a.distance - b.distance);
     const dark = byDistance.find(({ exact, distance }) => distance < LIT && !exact.light
@@ -291,7 +295,8 @@ export class ExactModels {
     byDistance.filter(({ exact }) => exact.near instanceof Object).slice(KEPT).forEach(({ exact }) => this.forgetNear(exact));
     for (const exact of this.all) {
       const wanted = nearest.includes(exact);
-      if (wanted && !exact.near && !exact.standIn) this.fetchNear(exact);
+      if (hurry) exact.stop?.abort();
+      else if (wanted && !exact.near && !exact.standIn) this.fetchNear(exact);
       const near = exact.near instanceof Object ? exact.near : null;
       for (const { model } of exact.machine.with ?? []) {
         for (const whole of [exact.far, near]) {
@@ -320,11 +325,14 @@ export class ExactModels {
 
   private fetchNear(exact: Exact) {
     exact.near = 'coming';
+    const stop = new AbortController();
+    exact.stop = stop;
     const picture = exact.screen ? pictureOf(exact.machine) : null;
     Promise.all([
-      fetchWhole(exact.machine, 'near'),
+      fetchWhole(exact.machine, 'near', stop.signal),
       picture ? fetchTexture(picture, { repeat: false }).catch(unlit) : null,
     ]).then(async ([near, sharp]) => {
+      exact.stop = null;
       // Its room may have been left meanwhile.
       if (!this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
       exact.sharp = sharp;
@@ -336,6 +344,12 @@ export class ExactModels {
       near.updateMatrixWorld(true);
       this.changed();
     }).catch((error: unknown) => {
+      exact.stop = null;
+      if (stop.signal.aborted) {
+        exact.near = null; // fetched anew when there is time for it
+        this.changed();
+        return;
+      }
       exact.near = 'failed';
       console.warn('[museum]', error);
     });

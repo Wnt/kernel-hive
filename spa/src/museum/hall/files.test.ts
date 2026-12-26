@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { HallMissing, patiently } from './files';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fetchPacked, HallMissing, patiently } from './files';
 
 describe('fetching the hall', () => {
   it('tries again when the line drops', async () => {
@@ -15,5 +15,37 @@ describe('fetching the hall', () => {
     const missing = vi.fn().mockRejectedValue(new HallMissing('no'));
     await expect(patiently(missing, [0, 0])).rejects.toThrow(HallMissing);
     expect(missing).toHaveBeenCalledOnce();
+    const stopped = vi.fn().mockRejectedValue(new DOMException('stopped', 'AbortError'));
+    await expect(patiently(stopped, [0, 0])).rejects.toThrow('stopped');
+    expect(stopped).toHaveBeenCalledOnce();
+  });
+});
+
+describe('a model several machines have', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const serve = () => {
+    const fetched = vi.fn(async () => new Response(
+      new Response('a model').body!.pipeThrough(new CompressionStream('gzip')), { headers: { 'content-type': 'model/gltf-binary' } },
+    ));
+    vi.stubGlobal('fetch', fetched);
+    return fetched;
+  };
+
+  it('is fetched once while it is on its way', async () => {
+    const fetched = serve();
+    const all = await Promise.all([1, 2, 3].map(() => fetchPacked('hq/terminal.far.glb')));
+    expect(all.map((bytes) => new TextDecoder().decode(bytes))).toEqual(['a model', 'a model', 'a model']);
+    expect(fetched).toHaveBeenCalledOnce();
+    await fetchPacked('hq/terminal.far.glb'); // later the browser's cache has it; the page does not keep it
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it('is not shared by one who may stop it', async () => {
+    const fetched = serve();
+    const { signal } = new AbortController();
+    await Promise.all([fetchPacked('hq/terminal.near.glb', signal), fetchPacked('hq/terminal.near.glb')]);
+    expect(fetched).toHaveBeenCalledTimes(2);
+    expect(fetched).toHaveBeenCalledWith(expect.any(String), { signal });
   });
 });

@@ -1,6 +1,6 @@
 import { Object3D } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { likely, RoomsAhead, type Door } from './nextRoom';
+import { hurries, likely, RoomsAhead, type Door } from './nextRoom';
 
 // Eight doors in a half circle before the entrance, as in the museum.
 const doors: Door[] = [[-25, -5], [-21, -14], [-14, -21], [-5, -25], [5, -25], [14, -21], [21, -14], [25, -5]]
@@ -19,6 +19,24 @@ describe('likely', () => {
 
   it('puts the room one was sent to first', () => {
     expect(likely(doors, [0, 5], 0, 3, 8)[0]).toBe(8);
+  });
+});
+
+describe('hurries', () => {
+  const door = new Object3D();
+  door.position.set(10, 1.6, 0);
+  const veils = [null, door];
+  const nothing = [{}, null];
+
+  it('holds while the room one was sent to, or whose door is right there, is on its way', () => {
+    expect(hurries([{}, {}], nothing, veils, [0, 0], 1)).toBe(true);
+    expect(hurries([{}, {}], nothing, veils, [7, 0])).toBe(true);
+    expect(hurries([{}, {}], nothing, veils, [0, 0])).toBe(false); // made ready ahead
+  });
+
+  it('ends when the room is there, or did not come', () => {
+    expect(hurries([{}, {}], [{}, {}], veils, [7, 0], 1)).toBe(false);
+    expect(hurries([{}, null], nothing, veils, [7, 0], 1)).toBe(false);
   });
 });
 

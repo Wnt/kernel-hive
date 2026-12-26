@@ -43,19 +43,19 @@ export async function patiently<T>(fetchIt: () => Promise<T>, waits = [400, 1500
     return await fetchIt();
   } catch (error) {
     const [wait, ...rest] = waits;
-    if (wait === undefined || error instanceof HallMissing) throw error;
+    if (wait === undefined || error instanceof HallMissing || (error as Error).name === 'AbortError') throw error;
     await new Promise((resolve) => { setTimeout(resolve, wait); });
     return patiently(fetchIt, rest);
   }
 }
 
-export const fetchFile = (name: string) => patiently(() => fetchOnce(name));
+export const fetchFile = (name: string, signal?: AbortSignal) => patiently(() => fetchOnce(name, signal));
 
-async function fetchOnce(name: string): Promise<Response> {
+async function fetchOnce(name: string, signal?: AbortSignal): Promise<Response> {
   if (!version) throw new HallMissing('no hall release');
   const ahead = await take(addressOf(name))?.catch(() => null);
   if (ahead) return new Response(ahead);
-  const response = await fetch(addressOf(name));
+  const response = await fetch(addressOf(name), { signal });
   // The dev server answers an unknown path with the app's own page.
   if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) {
     throw new HallMissing(name);
@@ -65,9 +65,22 @@ async function fetchOnce(name: string): Promise<Response> {
   return new Response(await response.blob());
 }
 
-/** Models and geometry are published gzipped, which halves them. */
-export async function fetchPacked(name: string): Promise<ArrayBuffer> {
-  const { body } = await fetchFile(`${name}${packed}`);
+const unpacked = new Map<string, Promise<ArrayBuffer>>();
+
+/** Models and geometry are published gzipped, which halves them. Several machines can have the same
+ *  model: whoever asks while it is on its way gets the same one. With a `signal` it is one's own. */
+export function fetchPacked(name: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+  if (signal) return unpack(name, signal);
+  let bytes = unpacked.get(name);
+  if (!bytes) {
+    bytes = unpack(name).finally(() => unpacked.delete(name));
+    unpacked.set(name, bytes);
+  }
+  return bytes;
+}
+
+async function unpack(name: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+  const { body } = await fetchFile(`${name}${packed}`, signal);
   return new Response(body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
