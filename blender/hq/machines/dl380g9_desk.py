@@ -243,7 +243,7 @@ def mouse(m, arts):
         geo.xy(egg(0.99), lambda x, y: seam(y) * 0.6),
         geo.xy(egg(0.985), lambda x, y: seam(y) - 0.2),
     ]
-    low = geo.loft("mlow", base, m["dark"], True, False)
+    low = geo.loft("mlow", base, m["cable"], True, False)
     gap = [geo.xy(egg(0.985), lambda x, y: seam(y) - 0.2), geo.xy(egg(0.965), lambda x, y: seam(y) - 0.1), geo.xy(egg(0.97), lambda x, y: seam(y) + 0.4),
            geo.xy(egg(0.998), lambda x, y: seam(y) + 0.3)]  # fmt: skip
     p = [low, geo.loft("mgap", gap, m["dark"], False, False)]
