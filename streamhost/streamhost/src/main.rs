@@ -19,6 +19,7 @@ mod capture;
 mod cert;
 mod clock;
 mod config;
+mod display_text;
 mod drive_ingress;
 mod encode;
 mod idle;

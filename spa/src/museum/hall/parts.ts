@@ -8,6 +8,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LampWords } from '../../three/streamClient/lamps';
+import { Display, DISPLAY } from './display';
 import { asItIs } from './picture';
 
 type Three = [number, number, number];
@@ -176,6 +177,7 @@ class Live {
   private parts: Part[];
   /** Those that stay where they are, and those on each part that moves. */
   private lamps: Lamps[];
+  private display: Display | null;
 
   constructor(readonly model: Object3D, private name: string) {
     model.updateMatrixWorld(true);
@@ -207,9 +209,11 @@ class Live {
       on.set(part ?? model, [...on.get(part ?? model) ?? [], lamp]);
     }
     this.lamps = [...on].map(([holder, some]) => new Lamps(holder, some));
+    const glass = model.getObjectByName(DISPLAY);
+    this.display = glass instanceof Mesh ? new Display(glass) : null;
   }
 
-  get empty() { return !this.parts.length && !this.lamps.length; }
+  get empty() { return !this.parts.length && !this.lamps.length && !this.display; }
 
   private state: State = { on: false, words: null };
   private clock = 0;
@@ -217,7 +221,8 @@ class Live {
   light(state: State) {
     this.state = state;
     const now = { ...state, model: this.name, beat: this.clock < BEAT_S };
-    return this.lamps.map((lamps) => lamps.show(now)).includes(true);
+    const text = state.on ? state.words?.text ?? '' : '';
+    return [this.display?.show(text), ...this.lamps.map((lamps) => lamps.show(now))].includes(true);
   }
 
   private beat(dt: number) {
