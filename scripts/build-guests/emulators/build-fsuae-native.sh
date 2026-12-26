@@ -30,7 +30,7 @@ set -euo pipefail
 
 FSUAE_FORK_URL="${FSUAE_FORK_URL:-https://github.com/Wnt/fs-uae.git}"
 FSUAE_FORK_BRANCH=kernel-hive/integrated
-FSUAE_FORK_PIN=d5a5329631fefad501896be26cf819b0120ded62
+FSUAE_FORK_PIN=9b446d4658fac429ed092afdfe65ccdc7757553f
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
