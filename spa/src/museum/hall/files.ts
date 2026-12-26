@@ -22,7 +22,6 @@ const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/deskto
  *  that fits, or one drawn for the machine. The others are switched off. */
 const LIT: Record<string, string> = {
   voyager: 'voyager/screen',
-  cdc6600: 'cdc6600/screen',
   ultra80: 'solaris/desktop',
   blade1000: 'solaris/desktop',
   ultra45: 'solaris/desktop',

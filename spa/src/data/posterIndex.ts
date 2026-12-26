@@ -81,6 +81,9 @@ const POSTER_INDEX = {
   "cbm8032": {
     "hero": "/posters/cbm8032/desktop.webp"
   },
+  "cdc6600": {
+    "hero": "/posters/cdc6600/desktop.webp"
+  },
   "chokanji": {
     "hero": "/posters/chokanji/desktop.webp"
   },
