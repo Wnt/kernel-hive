@@ -507,9 +507,11 @@ def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
     station = helper.by_key[key]["id"]
     ends = helper.ends.get(station, [])
     aside = ASIDE.get(station, 0.0)
+    middle, eye = -aside, -aside
     if taken(helper, key) > 0.8:  # both in the middle, but for the card on their right
         (x0, _, _), (x1, _, _) = helper.boxes[station]
         aside = -(x0 + x1) / 2 - 0.09
+        middle, eye = 0.0, -aside / 2  # the machine itself is looked at, so that a narrow screen has it in sight
         helper.cards[key] = ((x1 + 0.12, 0.72, 0.16), 0.0)
     x += aside
     if wall is not None and ends:  # its leads must come down before the wall behind, if there is room in front
@@ -520,7 +522,7 @@ def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
             if station not in PLUGS and (wall is None or z + b > wall + 0.03):
                 turned(kit, "dark", [(0.031, 0.72), (0.031, 0.727), (0.024, 0.733), (0.012, 0.736), (0, 0.736)], a, b,
                        sides=28)
-        stand, look = kit.place([(-aside, 0, away), (-aside, 0.72 + (0.2 if key in TALL else 0.12), 0)])
+        stand, look = kit.place([(eye, 0, away), (middle, 0.72 + (0.2 if key in TALL else 0.12), 0)])
         facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist()})
