@@ -1,0 +1,38 @@
+# /etc/systemd/system/kh-cray.service
+[Unit]
+Description=kernel-hive: the museum's Cray X-MP (the machine behind the stations craystation and crayconsole)
+Documentation=file:///data/kernel-hive/docs/lab/CRAY-MACHINE.md
+RequiresMountsFor=/data/kernel-hive /data/vms/streamhost
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# One user without rights, no network but its own loopback (the simulator's consoles
+# are TCP ports), and one directory to write in, wiped at every start of the machine.
+ExecStartPre=+/bin/sh -c 'getent passwd kh-cray >/dev/null || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-cray'
+ExecStartPre=+/usr/bin/install -d -o kh-cray -g kh-cray /data/vms/streamhost/crayxmp
+User=kh-cray
+Group=kh-cray
+ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/cray/cray-machine.py --assets /data/vms/streamhost/assets/crayxmp --work /data/vms/streamhost/crayxmp/work --run /run/kh-cray
+Restart=always
+RestartSec=2
+RuntimeDirectory=kh-cray
+# The stations' containers have these directories bound: keep them when the service restarts.
+RuntimeDirectoryPreserve=yes
+UMask=0022
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/data/vms/streamhost/crayxmp
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+SystemCallFilter=@system-service
+MemoryMax=1G
+CPUQuota=150%
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

@@ -24,7 +24,7 @@ class TestMachineAccess(unittest.TestCase):
         return MachineAccess(AuthStore(self.path))
 
     def test_every_position_survives_a_restart(self):
-        self.assertEqual(self.fresh().restricted(), {"win11": "invited"})
+        self.assertEqual(self.fresh().restricted(), dict.fromkeys(DEFAULTS, "invited"))
         for to in ("nobody", "invited", "everyone"):
             for station in ("win95", "win11"):
                 self.fresh().change(ADMIN, station, to)
@@ -49,7 +49,7 @@ class TestMachineAccess(unittest.TestCase):
         self.assertEqual({self.fresh().of(s) for s in ("win95", "irix", "vax")}, {"nobody"})
         for block in ("x", 1, None, {"moved": []}):
             self.path.write_text(json.dumps({"machines": block}))
-            self.assertEqual(self.fresh().restricted(), {"win11": "invited"}, block)
+            self.assertEqual(self.fresh().restricted(), dict.fromkeys(DEFAULTS, "invited"), block)
 
     def test_only_a_known_position_and_who_moved_it_is_kept(self):
         machines = self.fresh()

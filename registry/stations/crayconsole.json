@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "id": "crayconsole",
+  "era_year": 1984,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 98,
+        "prelude": "",
+        "value": {
+          "key": "crayconsole",
+          "script": "tiles/crayconsole.sh",
+          "outputDir": "CRAYXMP",
+          "class": "terminal",
+          "estimated": "~10m",
+          "automation": "full",
+          "produces": "assets/crayxmp/{bin/cray_sim,lib,python,media,rootfs} — the patched Cray X-MP simulator, its libraries, the disks of a finished COS 1.17 installation, and the terminals' container tree; one set for craystation and crayconsole",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/crayconsole",
+      "qmp": null,
+      "pointer_mode": "none",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54153,
+      "notes": "A TERMINAL, NOT A MACHINE: this station is a container with Xvfb, one xterm and a bridge to /run/kh-cray/kernel/tty.sock. The machine is kh-cray.service (scripts/cray/cray-machine.py, docs/lab/CRAY-MACHINE.md), one for this station and craystation. `labctl shot` reads the X root; both consoles as text and the machine's state: `echo status | socat - UNIX-CONNECT:/run/kh-cray/ctl.sock`. mame.pid is the bridge's host pid: the daemon stops it when nobody watches, and the machine stops itself 6 s after the last of the two bridges. Reset=relaunch: the launcher asks the service for a fresh machine (`reset kernel`), which it refuses while a visitor has typed at the other console in the last 10 minutes; COS is up again in about 40 s, on screen."
+    }
+  },
+  "render": {
+    "signalOrder": 125,
+    "stationsManifestOrder": 104,
+    "stationsManifestPrelude": "\n# crayconsole — the kernel console of the museum's Cray X-MP (kh-cray.service),\n# contained: Xvfb + one xterm on the machine's unix socket.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 132,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: an Ampex Dialogue 80 on a desk beside the CRAY X-MP/48",
+    "goldenOrder": 104
+  },
+  "stationDir": "crayconsole",
+  "lifecycle": "production",
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54153,
+    "fps": 25,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "none",
+      "backend": "x11test",
+      "method": "none",
+      "absolute": false,
+      "present": false,
+      "device": "none — the operator's terminal of 1984 had a keyboard only. The x11test backend is present for KEYS only (SH_X11TEST_KEYS=1).",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 153
+  },
+  "guestDoc": "docs/guests/crayconsole.md",
+  "credentialsRef": "guest/crayconsole",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "crayconsole",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_INPUT_BACKEND": "x11test",
+      "SH_AUDIO": "off",
+      "SH_CAPTURE": "x11",
+      "SH_X11_DISPLAY": ":153",
+      "SH_PORT": "54153",
+      "SH_FPS": "25",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/crayconsole/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/crayconsole/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/crayconsole/crayconsole_cmd"
+    },
+    "bringUpOrder": 132,
+    "x11": {
+      "display": ":153",
+      "geometry": "1024x768x24",
+      "capture": "x11",
+      "launcher": "streamhost/stations/crayconsole/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "crayconsole",
+        "--udp",
+        "54153",
+        "--x11",
+        "--x11-display",
+        ":153",
+        "--capture",
+        "x11",
+        "--pointer",
+        "none",
+        "--input-backend",
+        "x11test",
+        "--audio",
+        "off",
+        "--fps",
+        "25",
+        "--x11-runtime-file",
+        "$T/crayconsole/x11-runtime.sh",
+        "--aux-file",
+        "$T/crayconsole/cray-term.pl",
+        "--aux-file",
+        "$T/crayconsole/nspawn-inner.sh",
+        "--env-append-file",
+        "$T/crayconsole/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/crayconsole/cray-term.pl",
+        "streamhost/stations/crayconsole/nspawn-inner.sh",
+        "streamhost/stations/crayconsole/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "mono-terminal",
+    "transport": "streamhost",
+    "accentColor": "#4A7FA5",
+    "eraLabel": "1984 · Cray X-MP — the small computers that started the big one"
+  },
+  "museum": {
+    "id": "crayconsole",
+    "displayName": "Cray X-MP I/O console",
+    "year": 1984,
+    "lineage": "Cray-1 (1975) → Cray X-MP (1982) → Cray Y-MP (1988); COS → UNICOS",
+    "arch": "Cray X-MP — 64-bit words, eight vector registers of 64 elements, a 9.5 ns clock; beside it an I/O Subsystem of 16-bit processors that runs the disks, the printer and this console",
+    "ramMB": 32,
+    "era": "1980s",
+    "accent": "#4A7FA5",
+    "eraSoftware": [
+      "CFT and CFT77, the vectorising FORTRAN compilers",
+      "CAL, the Cray assembler",
+      "SEGLDR, the loader",
+      "$SCILIB, the library of vector mathematics",
+      "AUDIT, GENCAT and PDSDUMP, the dataset utilities",
+      "TEDI, the text editor"
+    ],
+    "periodBrowser": "none — a batch machine of 1984, reached through front-end computers and never through a network of this museum",
+    "iconicApps": [
+      "START",
+      "STATION",
+      "HELP",
+      "CONFIG"
+    ],
+    "blurb": "The Cray X-MP was the fastest computer in the world from 1983 to 1985. It had no screen and no keyboard of its own: a cabinet of smaller processors beside it, the I/O Subsystem, loaded its operating system and served its disks, tapes and consoles. This is the console of the first of them. Everything on it was typed by hand each time the Cray was started: START loads the Cray Operating System into the big machine, and STATION opens the operator's terminal on the other desk. Both terminals belong to one running machine. The list of devices above the prompt names the terminals it expects, AMPEX 80, and that is what you are sitting at. This product includes H-Storm technology developed by Andras Tantos and Modular Circuits.",
+    "notes": "One of two terminals of one emulated machine; the other is craystation. See docs/guests/crayconsole.md and docs/lab/CRAY-MACHINE.md."
+  },
+  "emulator": {
+    "family": "cray-sim",
+    "version": "cray-sim 139acc02 with scripts/cray/cray-sim.patch",
+    "source": "github.com/andrastantos/cray-sim (H-Storm Non-Commercial License), built by scripts/build-guests/tiles/craystation.sh; COS 1.17 from the same repository",
+    "driver": "cray_sim"
+  },
+  "ui": "text-console",
+  "network": {
+    "status": "none",
+    "note": "No network plane and no retronet. The machine runs with only a loopback of its own, on which the simulator offers its consoles; the terminals reach it through one unix socket each."
+  },
+  "reset": {
+    "stationDir": "crayconsole",
+    "pointer": "none",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "N/A — no pointing device; the exhibit publishes no pointer (stream.pointer.present=false).",
+    "keyboard": "PASS on the bench 2026-12-26: START COS_117 DEADSTART and STATION typed on this console start COS and the operator station.",
+    "fixture": "The end of the I/O Subsystem's start on its kernel console: the last lines of the device list, IOP-0 KERNEL, VERSION 4.2.2, START COS_117 DEADSTART, START COMPLETE, STATION, and the cursor on an empty line (this console has no prompt)."
+  },
+  "notes": [
+    "Built 2026-12-26 with craystation: two terminals of one Cray X-MP (docs/lab/CRAY-MACHINE.md). COS 1.17 is Cray's own software and nobody has given the museum leave to show it: the station starts as invited only (scripts/serve/auth/machines.py)."
+  ],
+  "demoProgram": {
+    "label": "Ask the I/O Subsystem what it is doing",
+    "lines": [
+      "HELP",
+      "CONFIG"
+    ],
+    "runCommand": "GETIME",
+    "perCharMs": 80
+  }
+}

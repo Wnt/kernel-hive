@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (125 of the 127
+//    - transport   : how its LIVE framebuffer texture is obtained (127 of the 129
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 125 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 127 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -258,6 +258,8 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   hpm477:      { osId: 'hpm477', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#0096D6', eraLabel: '2015 · HP Color LaserJet Pro MFP M477fdw' }, // ideal: an office colour laser MFP seen from the front -- the scanner lid and document feeder on top, the tilting 4.3-inch touch panel, the output bin, tray 2 below
   olo:         { osId: 'olo', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#0d6efd', eraLabel: '2026 · Olo 2026.12.20 on Fedora 45' }, // ideal: any 2026 x86-64 laptop with a 3D-capable GPU — upstream develops on a ThinkPad P1 Gen 9
   datarover:   { osId: 'datarover', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#5d6b4f', eraLabel: '1998 · DataRover 840 (Magic Cap 3.1)', pointerRel: false },
+  craystation: { osId: 'craystation', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#4A7FA5', eraLabel: '1984 · Cray X-MP — feeding jobs to the fastest computer in the world' }, // ideal: an Ampex Dialogue 80 on a desk beside the CRAY X-MP/48
+  crayconsole: { osId: 'crayconsole', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#4A7FA5', eraLabel: '1984 · Cray X-MP — the small computers that started the big one' }, // ideal: an Ampex Dialogue 80 on a desk beside the CRAY X-MP/48
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

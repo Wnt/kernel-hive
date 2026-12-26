@@ -14,7 +14,7 @@ from .store import iso, now
 
 EVERYONE, INVITED, NOBODY = POSITIONS = ("everyone", "invited", "nobody")
 #: Where a machine stands until an admin has moved it. Not named: everyone.
-DEFAULTS = {"win11": INVITED}
+DEFAULTS = {"craystation": INVITED, "crayconsole": INVITED, "win11": INVITED}
 #: The roles an invitation gives. A walk-in signed up without one.
 INVITED_ROLES = ("viewer", "admin")
 AUDIT_KEEP = 200
