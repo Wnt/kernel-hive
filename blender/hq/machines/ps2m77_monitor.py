@@ -144,7 +144,7 @@ def hood(m):
         return lambda z: y + side(z) + d
 
     out = [geo.loft("djoint", [lp(2.6, LIP - 1, 0, 0, w=W), lp(2.6, LIP + 4, 0, 0, w=W)], m["gap"], False, False)]
-    out.append(geo.loft("hood", [lp(2.6, LIP + 2.0, 0, 0, w=W), lp(0.6, LIP + 2.0, 0, 0, w=W), lp(0, LIP + 2.6, 0, 0, w=W), lp(0, cut(128.4), 15, 3.4), lp(0.6, cut(129), 15, 3.4), lp(2.6, cut(129), 15, 3.4)], k, False, False))
+    out.append(geo.loft("hood", [lp(2.6, LIP + 1.3, 0, 0, w=W), lp(0.5, LIP + 1.3, 0, 0, w=W), lp(0, LIP + 1.8, 0, 0, w=W), lp(0, cut(128.9), 15, 3.4), lp(0.5, cut(129.4), 15, 3.4), lp(2.6, cut(129.4), 15, 3.4)], k, False, False))
     out.append(geo.loft("djoint", [lp(2.4, cut(127), 15, 3.4), lp(2.4, cut(133), 15, 3.4)], m["gap"], False, False))
     out.append(geo.loft("flange", [lp(2.6, cut(130.6), 15, 3.4), lp(0.6, cut(130.6), 15, 3.4), lp(0, cut(131.2), 15, 3.4), lp(0, cut(143), 15.4, 3.8)], k, False, False))
     for ob in (out[1], out[3]):

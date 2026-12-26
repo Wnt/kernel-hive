@@ -112,7 +112,7 @@ def open_kit(a, arts):
     got = op.closed(kit, "system")
     m = machine.materials(a)
     m["inside"] = pl.material("inside", "#ffffff", 0.55, tex=f"{a}/dp_inside.png")
-    m["sheet"] = pl.material("sheet", "#aeb3b5", 0.42, 0.3)
+    m["sheet"] = pl.material("sheet", "#a2a7a6", 0.42, 0.3)
     old = sort(got["system"])
     x, y, z = machine.UNIT
     for o in old["psu"]:

@@ -43,10 +43,10 @@ def materials(a):
     g = {"grain": a}
     m = {
         "cream": pl.material("cream", "#c8c2b3", 0.52, normal=0.28, **g),
-        "paint": pl.material("paint", "#c9c2bb", 0.6, normal=0.5, **g),
+        "paint": pl.material("paint", "#c9c5be", 0.6, normal=0.5, **g),
         "steel": pl.material("steel", "#bdbcb7", 0.42, 0.5, normal=0.12, **g),
         "window": pl.material("window", "#ffffff", 0.09, tex=f"{a}/pre_window.png"),
-        "zinc": pl.material("zinc", "#ffffff", 0.38, 0.3, tex=f"{a}/pre_zinc.png", normal=0.1, **g),
+        "zinc": pl.material("zinc", "#ffffff", 0.34, 0.55, tex=f"{a}/pre_zinc.png", normal=0.1, **g),
         "key": pl.material("key", "#d9d5ca", 0.55, tex=f"{a}/pre_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/pre_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=f"{a}/pre_plates.png"),

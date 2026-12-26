@@ -201,9 +201,9 @@ def rating():
 
 def badge():
     """Option badge of the lower door: a cube and light lettering on purple."""
-    s = Sheet(70.5, 15.5, 12, (148, 92, 186, 255))
+    s = Sheet(70.5, 15.5, 12, (174, 122, 212, 255))
     k = s.k
-    s.d.rectangle((0.5 * k, 0.5 * k, 70 * k, 15 * k), outline=(196, 160, 216, 255), width=round(0.4 * k))
+    s.d.rectangle((0.5 * k, 0.5 * k, 70 * k, 15 * k), outline=(214, 184, 232, 255), width=round(0.4 * k))
     c = sgi_art.cube_flat(round(8.4 * k), (244, 236, 250))
     s.im.paste(c, (round(3 * k), round(3.5 * k)), c)
     f = (246, 240, 250, 255)
@@ -287,7 +287,7 @@ def tiles(a):
         who[e < best] = i
         best = np.minimum(e, best)
     noise = onyx_band._noise
-    g = 214 + rng.uniform(-8, 8, 420)[who] + noise(n, n, 90, 60, 1.2, 32) * 4.5 + noise(n, n, 0, 110, 80, 33) * 6 + noise(n, n, 20, 40, 26, 36) * 3 + noise(n, n, 0, 3, 3, 35) * 2
+    g = 216 + rng.uniform(-2.5, 2.5, 420)[who] + noise(n, n, 90, 60, 1.2, 32) * 4.5 + noise(n, n, 0, 110, 80, 33) * 3 + noise(n, n, 20, 40, 26, 36) * 1.2 + noise(n, n, 0, 3, 3, 35) * 2
     lay = art.Image.new("L", (n, n), 0)
     d = art.ImageDraw.Draw(lay)
     for _ in range(46):
@@ -314,6 +314,10 @@ def tiles(a):
             x, y = (c * 5 + (2.5 if r % 2 else 0)) * k, r * 4.5 * k
             d.ellipse((x - 2.05 * k, y - 2.05 * k, x + 2.05 * k, y + 2.05 * k), fill=14)
     im.resize((1080, 1080), art.Image.LANCZOS).convert("RGB").save(f"{a}/onyx_mesh.png")
+
+
+# plain colours of small parts: a patch each in the printed sheet, so that they need no material of their own
+PATCH = {"grey": "#a3a7a1", "white": "#dcdad2", "foam": "#3a3a39", "black": "#101011", "edge": "#5c5e60", "red": "#9c2a26"}
 
 
 def artwork(a):
@@ -350,6 +354,10 @@ def artwork(a):
         put(decals, n, simple((n,), 24 if len(n) > 6 else 12 if len(n) > 1 else 4, 4.4, 2.7, spec=BOLD if n[0] in "AD" else OBL))
     put(decals, "blank", small_print())
     put(decals, "controller", controller())
+    out["patch"] = {}
+    for n, col in PATCH.items():
+        q = prints.add(art.Image.new("RGBA", (12, 12), (*bytes.fromhex(col[1:]), 255)))
+        out["patch"][n] = ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2)
     strip = Sheet(102, 1.7, 8, (112, 104, 96, 255))  # contact fingers, 2.5 mm apart
     for i in range(40):
         strip.d.rectangle([v * strip.k for v in (0.7 + i * 2.5, 0.2, 2.2 + i * 2.5, 1.5)], fill=(196, 112, 68, 255))

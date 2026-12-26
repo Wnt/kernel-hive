@@ -9,6 +9,7 @@ from machines import ultra80_art
 from machines import ultra80_bezel as bz
 from machines import ultra80_case as uc
 from machines import ultra80_desk as desk
+from machines import ultra80_live as live
 from machines import ultra80_rear as rear
 from machines import merge, paint, place
 from parts import mark
@@ -56,7 +57,8 @@ def bezel(m, arts):
     out.append(box)
     ring = [geo.xz([(bx + r * c, bzz + r * s) for c, s in CIRC], y + d) for r, d in ((6.0, 6), (6.0, 0.5), (5.5, 0.1), (3.4, 0.9), (0.8, 1.2))]
     out.append(geo.loft("button", ring, m["bezel"], False, True))
-    out += [disc(m, "fill_btn", bx, bzz, 6.6, y + 6), disc(m, "fill_dot", bx, bzz, 0.95, y + 1.1)]
+    out.append(bz.button_seal(m, bx, bzz, y + 5.8))
+    out += [disc(m, "fill_btn", bx, bzz, 6.6, y + 6), *live.button_lamp(m, bx, bzz, y + 1.0)]
     up = (0, (at(z1) - at(z0)) / (z1 - z0), 1)
     out.append(mark(m, arts, "i_power", 5.4, (bx, at(pz(462)) - 0.06, pz(462)), (1, 0, 0), up))
     pm = {**m, "decal": m["print"]}
@@ -88,7 +90,9 @@ def materials(a, arts):
     m = uc.materials(a, "#aca89e")
     m["skin"] = uc.pl.material("skin", "#959cb0", 0.46, normal=0.2, **g)
     m["bezel"] = uc.pl.material("bezel", "#cdc9c0", 0.50, normal=0.2, **g)
-    m["shade"], m["blank"], m["gold"] = m["dark"], m["steel"], m["steel"]
+    # the fine gaps in the pale drive panel are grey, not black, in Sun's photo and in the video
+    m["shade"] = uc.pl.material("shade", "#66635c", 0.8)
+    m["blank"], m["gold"] = m["steel"], m["steel"]
     return m
 
 
@@ -151,8 +155,9 @@ def build(a, arts):
     for parts in p.values():
         place(parts, AT_UNIT)
     mon, glass = desk.monitor(m, arts)
+    mon += live.monitor_lamps(m, mon)
     place([*mon, glass], AT_MON)
-    keys = place(desk.keyboard(m, arts), AT_KEYS)
+    keys = place([*desk.keyboard(m, arts), *live.key_lamps(m, arts)], AT_KEYS)
     mouse = place(desk.mouse(m, arts), AT_MOUSE, -8)
     merge(mouse, [(m["cord"], m["dark"])])
 
@@ -163,6 +168,7 @@ def build(a, arts):
         return [*place(uc.far(m), AT_UNIT), *place(far_bezel(m), AT_UNIT), *place(desk.far_monitor(m), AT_MON), *place(desk.far_keyboard(m), AT_KEYS), *place(desk.far_mouse(m), AT_MOUSE, -8)]
 
     return {
+        "controls": live.controls({"system": p["bezel"], "monitor": mon, "keyboard": keys}),
         "groups": {"system": system, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": leads},
         "glass": glass,
         "ground": paint(m["cover"]),

@@ -81,6 +81,35 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'It works. Copy a document onto the Laser icon of the Star, and the page comes out face up in the bin in its left side, where you can take it in hand.',
     ],
   },
+  acpu128: {
+    short: 'A Soviet drum printer: 128 characters to a line, in Russian and Latin letters.',
+    facts: [
+      ['Kind', 'Line printer with a type drum'],
+      ['Version', 'АЦПУ-128-3М'],
+      ['Line', '128 characters'],
+      ['Paper', 'Fan-fold with holes along both edges'],
+    ],
+    story: [
+      'АЦПУ stands for a device that prints letters and digits, and 128 for the characters in a line. Every character of the alphabet runs round a drum that never stops. Behind the paper is a hammer for each place in the line, and it strikes when the right letter passes.',
+      'The alphabets share what looks alike. A, B, C, E, H, K, M, O, P, T and X were on the drum once, for Russian and Latin both, so a Fortran program in a listing is spelled with letters of two alphabets.',
+      'The model follows one in the store of the Polytechnic Museum in Moscow. Which printer stood beside a given BESM-6 we do not know; a line of 128 characters was usual there.',
+      'It works. Run a job on the BESM-6 here, and its listing comes out of the slot, where you can take it in hand.',
+    ],
+  },
+  consul254: {
+    short: 'An electric typewriter from Brno that a computer could type on.',
+    facts: [
+      ['Maker', 'Zbrojovka Brno, Czechoslovakia'],
+      ['Kind', 'Electric typewriter for input and output'],
+      ['Letters', 'Russian and Latin'],
+      ['Paper', 'Single sheets or a roll'],
+    ],
+    story: [
+      'Computers of the Eastern Bloc talked to their operators through typewriters like this one. A key does not print by itself: it tells the computer which letter was struck, and the computer has the letter typed.',
+      'The name on the hood is the brand of the arms works in Brno, which made typewriters as well.',
+      'It works. DISPAK, the operating system of the BESM-6 here, types its messages to the operator on it. The line ДАЙ А0 at the start is the operator’s: it gives the machine line printer 0.',
+    ],
+  },
   gould5000: {
     short: 'A printer without type or ribbon: it put down a line of charges and made them visible with toner.',
     facts: [

@@ -30,6 +30,10 @@ export const WIDE_RULED: Form = { line: 1320, columns: 132, roll: 1487.5, holes:
 export const WIDE_BARS: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, bars: '#dde9e1', paper: '#eeeee8', ink: '#1e1e26' };
 /** Fan-fold of a line printer: 14 7/8 by 11 inches, 66 lines. */
 export const FANFOLD: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, bars: '#cfe3d3', page: 1100, paper: '#f3f2ea', ink: '#33333c' };
+/** What a drum printer of the BESM-6 took: 420 mm, 128 characters, forms of 12 inches. */
+export const FANFOLD_128: Form = { line: 1280, columns: 128, roll: 1653.5, holes: true, page: 1200, paper: '#efe9d6', ink: '#2c2a30' };
+/** A sheet of 210 mm in a typewriter. */
+export const A4_WIDE: Form = { line: 750, columns: 75, roll: 827, paper: '#f3efe2', ink: '#27242c' };
 /** 9 1/2 inches with the holes, 80 characters at ten to the inch. */
 export const NARROW: Form = { line: 800, columns: 80, roll: 950, holes: true, paper: PAPER, ink: INK };
 /** A Letter sheet for a laser printer. */

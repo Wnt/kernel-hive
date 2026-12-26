@@ -67,8 +67,8 @@ def bezel(m, arts):
     n = geo.Vector((0, -up.z, up.y))
     zb = Z0 + 84.5
     at = geo.Vector((U0 + 39, lean(zb), zb))
-    seat = geo.box("seat", (27.2, 1.4, 28.2), (0, 0, -14.1), m["cream"], 0.5, 2)
-    geo.move(seat, at + n * -0.55, (-math.degrees(math.atan(LEAN)), 0, 0))
+    seat = geo.box("seat", (26.8, 1.4, 27.8), (0, 0, -13.9), m["dark"], 0)
+    geo.move(seat, at + n * -0.65, (-math.degrees(math.atan(LEAN)), 0, 0))
     return [ob, sleeve, seat, plate(m, arts, "bxt", 26, 27, at + n * 0.2, (1, 0, 0), up)]
 
 

@@ -46,8 +46,8 @@ the same front moulding, so they serve as sister models for the parts named belo
 | 8513 front badge | 28 x 20.5 mm grey capsule with a raised IBM | N/03 | SCALED; its small line is unreadable, "Personal System/2 Color Display" is an ESTIMATE |
 | 8513 front | grey-green face in a pearl rim, lamp lower right; the tape of the filter left out | N/03 | SCALED |
 | 8513 controls | left: 2 dark thumbwheels, brightness and contrast; right: red power rocker with O and I; the recesses have the cream colour of the case | N/04, N/05 | SCALED |
-| 8513 top grille | 37 grooves at 5.8 mm, on both sides open slots with cross bars deep inside | N/04, N/05, N/06 | SCALED; groove depth ESTIMATE |
-| 8513 rear | type label 66.6 x 74.4, "IBM 8513" capsule 27 x 20, C14 inlet, clamp of the fixed video cable | N/06, N/07 | SCALED |
+| 8513 top grille | 37 grooves at 5.8 mm, on both sides open slots with six light cross bars just under the skin | N/04, N/05, N/06 | SCALED; groove depth ESTIMATE |
+| 8513 rear | type label 67.4 x 76.2, which fills its recess, "IBM 8513" capsule 27 x 20, C14 inlet, clamp of the fixed video cable | N/06, N/07 | SCALED |
 | 8513 lower vents | 5 staggered rows of small holes behind the stand, printed, not cut | N/07 | SCALED, printed |
 | 8513 stand | square foot, round neck, plate under the case; tipped 10 degrees, the only position the photos show | camera fit to N/03, N/04, N/05, N/07 | SCALED; the tilting part is a plain stand-in. PENDING: request 83 |
 | 8513 video plug | dark hood, 2 red-brown thumbscrews, HD-15 | colour from the edge of N/07 | ESTIMATE. PENDING: request 83 |

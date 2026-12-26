@@ -168,34 +168,37 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     return { picture: flat(new CanvasTexture(canvas)), long, at: long };
   }
 
-  private runOut(all: Block[], { out, form }: RollPrinter, runs: boolean): Roll {
-    // Of many forms one sees the last come out; the others would leave the picture too few dots.
-    const blocks = form.page ? all.slice(-RUN_OUT) : all;
+  private runOut(all: Block[], { out, form, down }: RollPrinter, runs: boolean): Roll {
+    // Of many forms one sees those come out that stay in sight; the others would leave the picture too few dots.
+    const blocks = !form.page ? all : down ? all.slice(0, RUN_OUT) : all.slice(-RUN_OUT);
     // No picture may be longer than a graphics card takes.
     const long = out + lengthOf(blocks, form);
     const wide = Math.min(FAR, Math.floor((MOST * form.roll) / long));
-    const picture = flat(new CanvasTexture(drawRoll(blocks, form, wide, out, this.tail(out))));
+    const picture = flat(new CanvasTexture(drawRoll(blocks, form, wide, out, this.tail(out), down)));
     return { picture, long, at: runs ? out : long };
   }
 
+  /** Where on the picture the paper begins that is out. */
+  private top({ long, at }: Roll, { out, down }: RollPrinter) { return down ? long - at : at - out; }
+
   /** The paper that is out now, for the next printout to push along. */
   private tail(out: number): HTMLCanvasElement | null {
-    if (!this.roll) return null;
-    const { picture: { image }, long, at } = this.roll;
+    if (!this.roll || this.printer.kind !== 'roll') return null;
+    const { picture: { image }, long } = this.roll;
     const from = image as HTMLCanvasElement;
     const dot = from.height / long;
     const cut = document.createElement('canvas');
     Object.assign(cut, { width: from.width, height: Math.round(out * dot) });
-    cut.getContext('2d')!.drawImage(from, 0, (at - out) * dot, from.width, out * dot, 0, 0, cut.width, cut.height);
+    cut.getContext('2d')!.drawImage(from, 0, this.top(this.roll, this.printer) * dot, from.width, out * dot, 0, 0, cut.width, cut.height);
     return cut;
   }
 
-  /** Moves the paper to where the printer is: its last lines are at the slot. */
+  /** Moves the paper to where the printer is. */
   private place() {
     if (!this.roll || this.printer.kind !== 'roll') return;
-    const { picture, long, at } = this.roll;
+    const { picture, long } = this.roll;
     picture.repeat.set(1, this.printer.out / long);
-    picture.offset.set(0, (at - this.printer.out) / long);
+    picture.offset.set(0, this.top(this.roll, this.printer) / long);
   }
 
   update(dt: number): boolean {
@@ -214,8 +217,8 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
   }
 }
 
-/** The paper in a printing terminal, which the model has a picture of its own for: the holes and the
- *  blank part stay as they are drawn there. */
+/** The paper in a printing terminal. Where a model that stands with the machine has a picture of its own
+ *  for it, the holes and the blank part stay as they are drawn there. */
 class ConsolePaper extends Paper<ConsolePrinter> {
   private lines: string[] = [];
   /** How many of them are typed, and how long ago they were drawn. */
@@ -224,12 +227,27 @@ class ConsolePaper extends Paper<ConsolePrinter> {
   private waited = 0;
   /** Lines since the start, which move the form on. */
   private fed = 0;
-  private made: { own: Texture; picture: CanvasTexture; pen: CanvasRenderingContext2D } | null = null;
+  private made: { own: Texture | null; picture: CanvasTexture; pen: CanvasRenderingContext2D } | null = null;
 
   protected get sheet() {
-    return (this.machine && this.exact.model(this.machine)?.getObjectByName(joinedName(this.printer.joined))) ?? null;
+    const { joined } = this.printer;
+    return (this.machine && this.exact.model(this.machine)?.getObjectByName(joined ? joinedName(joined) : PAPER)) ?? null;
   }
-  protected get picture() { return this.lines.length ? this.dress : null; }
+  protected get picture() {
+    if (!this.lines.length) return null;
+    return this.printer.joined ? this.dress : this.blank();
+  }
+
+  /** A sheet that is this console's alone. */
+  private blank(): Texture {
+    if (!this.made) {
+      const canvas = document.createElement('canvas');
+      Object.assign(canvas, { width: FAR, height: Math.round((FAR * this.printer.high) / this.printer.form.roll) });
+      this.made = { own: null, picture: flat(new CanvasTexture(canvas)), pen: canvas.getContext('2d')! };
+      this.type();
+    }
+    return this.made.picture;
+  }
 
   /** The model's picture with this console's lines on it. */
   private dress = (own: Texture): Texture => {
@@ -252,7 +270,7 @@ class ConsolePaper extends Paper<ConsolePrinter> {
   private type() {
     if (!this.made) return;
     const { pen, picture } = this.made;
-    const { area: [left, top, wide, high], high: long, under, form } = this.printer;
+    const { area: [left, top, wide, high] = [0, 0, 1, 1], high: long, under, form } = this.printer;
     const [w, h] = [pen.canvas.width, pen.canvas.height];
     const on = Math.floor(this.typed);
     const foot = long - under;

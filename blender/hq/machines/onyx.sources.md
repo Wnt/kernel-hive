@@ -47,7 +47,7 @@ MEASURED = a figure given by the maker or a standard. SCALED = read from a photo
 | Rear door, inside | foam strips, two cast hinges at the viewer's left, z 560 and 1290 | `rack-rcc2io.jpg`, `rack-rcc3.jpg` | ESTIMATE of size and height |
 | Hinges | ribbed aluminium castings, each a door half with two sunk holes and a frame half with three ribs, two bolts and an arm; front doors at z 120, 765, 1010 and 1520 | `rack-rols.jpg`, `rack-rcc1.jpg`, `rack-rcc3.jpg` | looks and z 120, 765, 1010 SCALED, z 1520 ESTIMATE |
 | Turning lines | front x -342, 144.5 mm behind the door's face; rear x 343, depth 1182 | placed so that the doors clear posts and side covers at every 5 degrees from 0 to 110 | ESTIMATE |
-| Bright sheet metal | zinc with spangle, upright brushing, faint stains and scratches; drawn at random | `rack-rols.jpg`, `rack-rcc2io2.jpg`, `rack-rcc3.jpg`; the rear sheet is given a lighter colour because it stands in the shade of its door | look from photos, pattern ESTIMATE |
+| Bright sheet metal | plain zinc with upright brushing, faint stains and scratches, hardly any spangle; drawn at random. Cover of card cage 1 yellow-chromated like the upper sheet at the rear | `rack-rols.jpg`, `rack-rcc2io.jpg`, `rack-rcc2io2.jpg`, `rack-rcc3.jpg`; the rear sheet is given a lighter colour because it stands in the shade of its door | look from photos, pattern ESTIMATE |
 | Blower door, front | embossed, 351 x 214 mm | `rack-rcc1.jpg`, `piirros-rack-2-2.gif` | SCALED, upper edge ESTIMATE |
 | Slot strip, front | 10 08 06 04 02; four entries on the left cannot be read and are left out | `rack-rcc1.jpg` | SCALED |
 | Card cage 1 cover | 439 x 405 mm, pierced strip 281 x 26 mm | `rack-rols.jpg` | SCALED, hole pitch 5 mm ESTIMATE |

@@ -106,7 +106,7 @@ def carriage(m, arts):
     ry, rz, r = lay.ROLL
     for x in (452, 1012):
         k.at(x, 235, 1140).box(3, 150, 188, "bay", floor=True)
-    k.at(732, ry, rz).tube([(8, -278), (8, -245), (r, -244), (r, 232), (8, 233), (8, 278)], "alu", "x", 36)
+    k.at(732, ry, rz).tube([(8, -278), (8, -245), (r, -244), (r, 272), (8, 273), (8, 278)], "alu", "x", 36)
     k.at(732, 306, 1140).box(566, 4, 170, "bay", floor=True)  # dark shield under the sheet
     return [k.make("bits_carriage", m["sheet"])]
 

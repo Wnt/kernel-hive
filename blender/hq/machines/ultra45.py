@@ -25,7 +25,9 @@ import ultra_ports as ports
 from machines import merge, paint, place
 from machines import ultra45_art as drawn
 from machines import ultra45_case as case
+from machines import ultra45_live as live
 from machines import ultra45_rear as rear
+from machines.ultra20_live import gather
 
 LEAN = math.degrees(math.asin((462.10 - 445 * math.cos(0.0304)) / 569.15))  # the open stabilizer lifts the front
 AT, AT_MON, AT_KEYS, AT_MOUSE = (-315, 26, 0), (128, 10, 0), (92, -240, 0), (406, -256, 0)
@@ -53,7 +55,7 @@ def materials(a):
     )  # in the shade of the recess
     for k, c in (
         ("meshi", "#5a5d5c"),
-        ("meshf", "#5c5b5b"),
+        ("meshf", "#414040"),
         ("meshb", "#5c5b5b"),
         ("meshr", "#767978"),
     ):  # average tone for the far version
@@ -144,11 +146,17 @@ def build(a, arts):
                 *place(ultra.far_keyboard(m), AT_KEYS), *place(ultra.far_mouse(m), AT_MOUSE, -6)]  # fmt: skip
 
     lo, hi = (-80, case.F + 80, 80), (98, case.B - 48, 415)
+    groups = {"system": tower, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": wires}
+    seen = groups | {
+        "system": tower + [ob for d in doors.values() for ob in d["parts"]]
+    }  # the front's module slides out
     return {
-        "groups": {"system": tower, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": wires},
+        "groups": groups,
+        "controls": gather(seen, live.TABLE),
         "glass": glass,
         "ground": paint(t["silver"]),
         "far": far,
+        "far_size": 2048,
         "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "mouse": (512, 512), "keyboard": (2048, 1024)},
         "planar": {"keyboard": ("key", "keymod")},

@@ -13,4 +13,7 @@ A unit of its own, with its lead, so that another display can take its place.
 
 ## Lamps and parts that open
 
-`lamp_monitor`: the power lamp at the lower edge of the front, green while the display is on, as in the Ultra 80 set. Nothing opens.
+`lamp_monitor`: the power lamp at the lower edge of the front, green while the display is on, amber when it saves power. `lamp_source_0`
+and `lamp_source_1`: the lamps under the figures 1 and 2, which show the chosen input: 1 is the 13W3 lead, in use here, 2 is the HD15
+socket, dark here. All three from the GDM-5410 manual, page 5; the colour of the input lamps is an ESTIMATE. Places as in the Ultra 80
+set (`ultra80.sources.md`). Nothing opens.

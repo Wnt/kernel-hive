@@ -26,6 +26,7 @@ def artwork(a):
         r = at.add(art.Image.new("RGB", (18, 18), c))
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.convert("RGB").save(f"{a}/sset_plates.png")
+    dc.tiles(a)
 
     dt = art.Atlas(1024, 1024, pad=6)
     prints = (("notice", desk.notice(), 0.72), ("hpkeys", desk.hpbox(14.6, 9.0, (24, 24, 26), (206, 206, 202), (24, 24, 26)), 1),

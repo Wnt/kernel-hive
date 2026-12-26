@@ -42,6 +42,7 @@ def materials(a):
         "case": pl.material("case", "#d6d0c2", 0.55, normal=0.4, **g),
         "dark": pl.material("dark", "#2f2c2a", 0.55, normal=0.4, **g),
         "steel": pl.material("steel", "#b9bab8", 0.35, 0.9),
+        "pins": pl.material("pins", "#c8a050", 0.35, 0.9),
         "sheet": pl.material("sheet", "#ffffff", 0.5, tex=f"{a}/cx_print.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/cx_decals.png", blend=True),
         "paper": pl.material("paper", "#ffffff", 0.8, tex=f"{a}/cx_paper.png"),

@@ -100,7 +100,7 @@ def front(m, arts):
              op(a + 7, b - 1.5, c + 9.5, d - 1.5, 6, FLOOR), op(a + 0.8, b - 0.3, c + 1.4, d - 0.4, 8.6, 2.2),
              op(a, b, c, d, 9, 0.7), op(a - 0.8, b + 0.8, c - 0.8, d + 0.8, 9.8, 0)]  # fmt: skip
     loops += [ring(q / 5) for q in range(6)]
-    loops += [level(ring(1), SEAM - 0.6), level(ring(1, 0, 0.6), SEAM), level(ring(1, 0, 5), SEAM)]
+    loops += [level(ring(1), SEAM), level(ring(1, 0, 5), SEAM)]
     ob = geo.loft("front", loops, mat, False, False)
     geo.shade(ob, math.radians(28))
     # tube surround: from the straight inner frame to the bowed edge of the glass, which it follows in depth
@@ -112,13 +112,13 @@ def front(m, arts):
     ]
     s = geo.loft("surround", sur, mat, False, False)
     geo.shade(s, math.radians(26))
-    # control panel, proud of the recess floor
-    px0, px1, y = fx(298), b - 0.4, 6.9
-    pan = geo.box("cpanel", (px1 - px0, 9, fz(223) - fz(9)), ((px0 + px1) / 2, 11.4, fz(9)), mat, 0.8, 2)
+    # control panel, proud of the recess floor; it runs into the walls of the opening on three sides (D/11, V 5153-nupit)
+    px0, px1, y = fx(298), b + 1.5, 6.9
+    pan = geo.box("cpanel", (px1 - px0, 9, fz(230) - fz(1)), ((px0 + px1) / 2, 11.4, fz(1)), mat, 0.8, 2)
     out = [ob, s, pan,
-           geo.box("bseat", (21.7, 1.2, 28.2), (fx(317.8), y + 0.35, fz(193.5) - 14.1), mat, 0.3, 1),
+           geo.box("bseat", (21.1, 1.2, 27.6), (fx(317.8), y + 0.35, fz(193.5) - 13.8), m["dark"], 0),
            plate(m, arts, "b5153", 20.5, 27, (fx(317.8), y - 0.42, fz(193.5))),
-           geo.cylinder("lampring", 3.2, y - 0.3, y + 1, "y", mat, (fx(322), fz(118.5)), 18, 0.15),
+           geo.cylinder("lampring", 2.9, y - 0.12, y + 1, "y", m["dark"], (fx(322), fz(118.5)), 18, 0.15),
            *live.mark("lamp_monitor", live.dome("lamp", 2.5, fx(322), fz(118.5), y - 1.3, m["green"], 2.3))]  # fmt: skip
     glass, rim = geo.crt_face(284, 204, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 13, corner=3.0)
     for o in (glass, rim):
@@ -158,11 +158,11 @@ def body(m):
         pts = geo.rrect(w, z1 - z0, k, 8, 0, (z0 + z1) / 2)
         return [geo.Vector((x, y + ((z - FEET) * LEAN if slant else 0), z)) for x, z in pts]
 
-    loops = [lp(5, SEAM + 1.1, 0, True), lp(0.6, SEAM + 1.1, 0, True), lp(0, SEAM + 1.8, 0, True)]
+    loops = [lp(5, SEAM + 1.2, 0, True), lp(0, SEAM + 1.2, 0, True)]
     loops += [lp(i, BACK - a, 6, False, 4) for i, a in reversed(geo.edge_arc(22, 5))]
     ob = geo.loft("shell", loops, m["mon"], False, True)
     geo.shade(ob, math.radians(28))
-    frame = geo.rrect(W - 5, H - 5, [10, 26, 26, 10], 8, 0, FEET + H / 2)
+    frame = geo.rrect(W - 1.4, H - 1.4, [11.3, 26.3, 26.3, 11.3], 8, 0, FEET + H / 2)
     neck = [[geo.Vector((x, y + (z - FEET) * LEAN, z)) for x, z in frame] for y in (SEAM - 3, SEAM + 4)]
     return ob, geo.loft("joint", neck, m["dark"], False, False)
 

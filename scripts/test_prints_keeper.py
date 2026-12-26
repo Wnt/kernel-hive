@@ -169,6 +169,24 @@ class Keeper(unittest.TestCase):
 
         return f"{page(' START')}\f{text}\r\f{page('  END ')}\f".encode()
 
+    def test_a_file_may_be_in_russian(self):
+        source = self.source(code="utf-8")
+        self.send("КОНЕЦ\r_____\nИТМ И ВТ\x07 ⏨\u202e".encode() + b"\xd0")
+        source.look(1)
+        source.look(9)
+        self.assertEqual(self.paper(), ["КОНЕЦ\nИТМ И ВТ ⏨".encode()])
+
+    def test_a_pause_before_the_last_line_is_no_end(self):
+        source = self.source(code="utf-8", ends=r"\*АЦПУ-0 ", longest=900)
+        self.send("СЧЕТ\n".encode())
+        source.look(1)
+        source.look(60)
+        self.assertEqual(self.paper(), [])
+        self.send("*АЦПУ-0 *\n".encode())
+        source.look(61)
+        source.look(64)
+        self.assertEqual(self.paper(), ["СЧЕТ\n*АЦПУ-0 *\n".encode()])
+
     def test_jobs_are_cut_at_their_separator_pages(self):
         source = self.source(cut="jobs", skip="STC")
         whole = self.job("PRIMES#1") + self.job("MF1", 2, "STC") + self.job("HERC01", 3, "TSU")

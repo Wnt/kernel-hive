@@ -159,7 +159,7 @@ def lid(m, arts):
         parts.append(s)
     cut_slots(top, slots, m["slotdeep"], 4.0)
     parts.append(outline(rect(-183, 139, -130, 163), -7.5, -6.3, "slotback", m["slotdeep"]))
-    for name, x, y, w in (("bbc1", 155.6, 153.6, 0), ("bbc2", 155.6, 139.4, 0), ("owl", 172.6, 146.2, 0)):
+    for name, x, y, w in (("bbc1", 155.6, 153.9, 0), ("bbc2", 155.6, 138.9, 0), ("owl", 172.6, 146.2, 0)):
         width = arts[name][1] * arts[name][2]
         parts.append(put(m, arts, name, on_panel(x - width / 2, y, 3.56 + w), RIGHT, ON))
     for n, x in (("l_cass", -131.5), ("l_caps", -112.2), ("l_shif", -92.0)):

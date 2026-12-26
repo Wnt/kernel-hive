@@ -18,10 +18,10 @@ IO = (46.5, 215.0, 25.0, 184.5)  # the same for the rear port plate
 STRIP = (16.4, 361.0)  # rear regulatory label
 SLOTS = (17.2, 128.4)
 SWATCH = {
-    "slate": "#46596e", "foot": "#a9b3b6", "green": "#33503a", "amber": "#574a30", "pink": "#d0707c", "lime": "#a4c860", "out": "#a9cf98",
+    "slate": "#46596e", "foot": "#a9b3b6", "green": "#24392a", "amber": "#3f3424", "pink": "#d0707c", "lime": "#a4c860", "out": "#a9cf98",
     "in": "#7e9edb", "pale": "#c9ccc9", "black": "#141315", "dim": "#38383b", "dimmer": "#232326", "coil": "#6e4526",
     "coilblue": "#2c4d74", "grey": "#77797c", "contact": "#9a7b45", "screw": "#8f9091", "zip": "#7ac143", "disc": "#5a6277",
-    "vgab": "#3a68b8", "label": "#dfe0de", "tongue": "#2a2a2d",
+    "vgab": "#3a68b8", "label": "#dfe0de", "tongue": "#2a2a2d", "lanamber": "#b09e54", "langreen": "#48805c",
 }  # fmt: skip
 
 
@@ -80,17 +80,17 @@ def badge():
         for a in (0, 1):
             for b in (0, 1):
                 px[x + a, y + b] = (71 + q, 90 + q, 111 + q)
-    for ink, o in (((38, 50, 65), 6), ((238, 239, 240), -4), ((186, 189, 193), 0)):  # shadow, lit edge, face
+    for ink, o in (((38, 50, 65), 6), ((226, 228, 230), -4), ((168, 173, 179), 0)):  # shadow, lit edge, face
         b = brand(278, ink)
         im.paste(b, (112 + o, 74 + o), b)
     return im
 
 
 def nameplate():
-    im = art.Image.new("RGB", (880, 108), (186, 188, 189))
+    im = art.Image.new("RGB", (880, 108), (158, 160, 161))
     d = art.ImageDraw.Draw(im)
-    d.line((0, 3, 880, 3), fill=(216, 217, 218), width=6)
-    d.text((440, 56), "Ultra 45", font=art.font("Lato:medium", 84), fill=(66, 67, 70), anchor="mm")
+    d.line((0, 3, 880, 3), fill=(196, 197, 198), width=6)
+    d.text((440, 56), "Ultra 45", font=art.font("Lato:medium", 84), fill=(44, 45, 48), anchor="mm")
     return im
 
 

@@ -39,12 +39,12 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "silver": pl.material("silver", "#c0c0c0", 0.42, 0.25, normal=0.04, **g),
-        "black": pl.material("black", "#222225", 0.5, normal=0.2, **g),
-        "rib": pl.material("rib", "#26272a", 0.5, normal=0.04, **g),
+        "silver": pl.material("silver", "#abaeb1", 0.42, 0.3, normal=0.04, speck=f"{a}/d5_flake.png", **g),
+        "black": pl.material("black", "#1e1f23", 0.5, normal=0.2, **g),
+        "rib": pl.material("rib", "#202125", 0.5, normal=0.04, **g),
         "gloss": pl.material("gloss", "#1a1a1c", 0.16),
         "lid": pl.material("lid", "#1f1f21", 0.62, normal=1.0, **g),
-        "zinc": pl.material("zinc", "#cfd0cf", 0.42, 0.45, normal=0.08, **g),
+        "zinc": pl.material("zinc", "#c9cdd0", 0.4, 0.45, normal=0.08, speck=f"{a}/d5_zinc.png", **g),
         "slot": pl.material("slot", "#d3d4d8", 0.36, 0.45, normal=0.04, **g),
         "steel": pl.material("steel", "#c6c6c2", 0.32, 0.8),
         "alu": pl.material("alu", "#94979a", 0.42, 0.25, normal=0.04, **g),

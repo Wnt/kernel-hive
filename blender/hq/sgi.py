@@ -30,8 +30,9 @@ def materials(a):
     g = {"grain": a}
     blue, gran = f"{a}/speck_blue.png", f"{a}/speck_gran.png"
     return {
-        "blue": pl.material("blue", "#4296da", 0.56, speck=blue, normal=0.6, **g),
+        "blue": pl.material("blue", "#3493dc", 0.56, speck=blue, normal=0.6, **g),
         "bluein": pl.material("blue_in", "#17486b", 0.7),
+        "groove": pl.material("groove", "#1f6ca3", 0.6),
         "gran": pl.material("granite", "#bbbcb4", 0.56, speck=gran, **g),
         "kcase": pl.material("kcase", "#b3b6b3", 0.56, speck=gran, **g),
         "zinc": pl.material("zinc", "#c4c3bc", 0.42, 0.35, **g),
@@ -40,7 +41,7 @@ def materials(a):
         "chrome": pl.material("chrome", "#f4e9de", 0.3, 0.8),
         "dark": pl.material("dark", "#17171a", 0.6),
         "black": pl.material("black", "#232326", 0.42, **g),
-        "cable": pl.material("cable", "#c3bfb0", 0.5),
+        "cable": pl.material("cable", "#aeaa9c", 0.5),
         "ivory": pl.material("ivory", "#d9d6c6", 0.45),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sgi_decals.png", blend=True),
         "screen": pl.material("screen", "#14181c", 0.1),
@@ -100,13 +101,13 @@ def cover(m, arts, wall=0.0):
     # louvres: five in the lid, five in the base
     geo.cut(
         top,
-        [geo.box("s", (107 if i < 4 else 113.5, 14, 2.3), (-144.2 if i < 4 else -141, f, 50.6 - 5.25 * i), None, 0) for i in range(5)],
-        m["bluein"],
+        [geo.box("s", (107 if i < 4 else 113.5, 6.4, 2.3), (-144.2 if i < 4 else -141, f, 50.6 - 5.25 * i), None, 0) for i in range(5)],
+        m["groove"],
     )  # fmt: skip
-    geo.cut(body, [geo.box("s", (104, 14, 2.2), (-136.4, f, 4.6 + 4.9 * i), None, 0) for i in range(5)], m["bluein"])
+    geo.cut(body, [geo.box("s", (104, 6.4, 2.2), (-136.4, f, 4.6 + 4.9 * i), None, 0) for i in range(5)], m["groove"])
     # power button with its light pipe, volume triangles
-    geo.cut(top, [geo.cylinder("s", 4.3, f - 5, f + 3, "y", None, (-172.7, 64.3), 28)], m["bluein"])
-    geo.cut(top, [geo.box("s", (18, 5, 1.1), (-186.2, f, 63.8), None, 0)], m["bluein"])
+    geo.cut(top, [geo.cylinder("s", 4.3, f - 5, f + 3, "y", None, (-172.7, 64.3), 28)], m["groove"])
+    geo.cut(top, [geo.box("s", (18, 5, 1.1), (-186.2, f, 63.8), None, 0)], m["groove"])
     parts.append(geo.cylinder("pwr", 3.9, f + 0.3, f + 4, "y", m["black"], (-172.7, 64.3), 28, 0.4))
     parts += tag("lamp_power", geo.box("pled", (6.6, 2, 1.0), (-182.4, f + 1.2, 63.85), m["dark"], 0))
     parts.append(geo.box("reset", (4.5, 2, 1.8), (-172.5, f + 1, 50.8), m["dark"], 0))
@@ -149,8 +150,9 @@ def cover(m, arts, wall=0.0):
 
 MW, MH = 399.0, 336.0
 SHELL, DEPTH = 122.0, 450.0
+REAR = 274.0  # width of the back, scaled from the mains inlet in the photo of it
 OW, OH, OZ = 339.0, 252.0, 6.5  # opening and its centre above the bezel's
-RASTER = (314.0, 235.5)
+RASTER = (322.0, 240.0)
 TUBE = (8.0, 1300.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/indy.sources.md
 MZ, TILT = 73.0, -4.0  # bezel bottom above the stand's foot; back-tilt
 
@@ -179,7 +181,7 @@ def monitor(m, arts):
     parts.append(bez)
     # the glass runs on into the bezel's wall, so the two meet on the tube's own curve
     seal = [[geo.Vector((x, geo.tube_y(x, z, OZ, *TUBE) + dy, z)) for x, z in geo.rrect_n(w, h, r, 4, 12, 0, OZ)]
-            for w, h, r, dy in ((OW - 9, OH - 9, 4, -0.35), (OW - 15, OH - 13.5, 3, -0.35), (OW - 15.4, OH - 13.9, 3, 0.4))]  # black seal lying on the glass
+            for w, h, r, dy in ((OW - 9, OH - 9, 4, -0.35), (OW - 11.6, OH - 9.8, 3, -0.35), (OW - 12, OH - 10.2, 3, 0.4))]  # black seal lying on the glass
     parts.append(geo.loft("gasket", seal, m["dark"], False, False))
     glass, edge = geo.crt_face(OW - 8, OH - 8, TUBE[1], TUBE[0], OZ, RASTER, m["screen"], m["tube"], 12, vert=TUBE[2], corner=1.5)
     parts.append(edge)
@@ -238,7 +240,7 @@ def housing(m, arts):
         return a + (b - a) * t
 
     def half(t):
-        return lerp(192, 124, t)
+        return lerp(192, REAR / 2, t)
 
     def crease(t):
         return lo + lerp(262, 166, t)
@@ -278,7 +280,7 @@ def housing(m, arts):
 
     box = geo.loft("lower", [lower(0), lower(0.991), lower(0.997, 1), lower(1.0, 3)], m["gran"])
     slots = []
-    ang = math.degrees(math.atan2(68, y1 - y0))
+    ang = math.degrees(math.atan2(192 - REAR / 2, y1 - y0))
     for s in (-1, 1):
         for i in range(34):
             t = 0.05 + 0.90 * i / 33
@@ -286,17 +288,30 @@ def housing(m, arts):
             sl = geo.box("s", (7, 3.4, h), (0, 0, 0), None, 0)
             geo.move(sl, (s * half(t), lerp(y0, y1, t), lo + 14), (0, 0, s * ang))
             slots.append(sl)
-    slots.append(geo.box("s", (190, 60, 26), (0, y1, lo + 2), None, 0))
+    slots.append(geo.box("s", (238, 60, 37), (0, y1, lo + 7.5), None, 0))
     geo.cut(box, slots, m["dark"])
     geo.shade(box, math.radians(28))
     p.append(box)
     yb = y1 - 29.5
-    p.append(geo.box("rpan", (188, 2, 24), (0, yb, lo + 4), m["ivory"], 0.3, 1))
-    p.append(geo.box("iec", (28, 6, 21), (72, yb + 3, lo + 5.5), m["black"], 1.5, 2))
-    p.append(geo.box("iecin", (21, 6, 14), (72, yb + 3.5, lo + 9), m["dark"], 2, 2))
-    p += connector(m, 10, lo + 16, 38, 10, yb + 2)
-    p.append(geo.cylinder("knob", 3.4, yb, yb + 5, "y", m["black"], (-62, lo + 16), 16))
-    p.append(mark(m, arts, "type", 30, (-22, y1 + 0.25, lo + 73), (-1, 0, 0)))
+    p.append(geo.box("rpan", (236, 2, 36), (0, yb, lo + 8), m["ivory"], 0.3, 1))
+    zc = lo + 27  # sockets and screws share one line
+    p.append(geo.box("iec", (30, 6, 23), (78, yb + 3, zc - 11.5), m["black"], 2.5, 2))
+    mouth = [(-10.5, -8), (10.5, -8), (10.5, 4), (6.5, 8), (-6.5, 8), (-10.5, 4)]
+    p.append(geo.prism("iecin", [(78 + u, zc + v) for u, v in mouth], "y", yb + 5.5, yb + 6.6, m["dark"]))
+    for u, v in ((-6, -2), (6, -2), (0, 1.5)):
+        p.append(geo.box("blade", (1.8, 2, 4.5), (78 + u, yb + 6.6, zc + v - 2), m["steel"], 0))
+    p += connector(m, 0, zc + 5, 38, 10, yb + 2)
+    for u in (99, 58, 34.5, -34.5):
+        p.append(geo.cylinder("scr", 3.1, yb, yb + 2.4, "y", m["dark"], (u, zc), 10))
+    p.append(geo.cylinder("knob", 7, yb, yb + 4, "y", m["ivory"], (-91, zc - 2), 18))
+    p.append(geo.cylinder("knob", 3.6, yb + 3, yb + 8, "y", m["plate"], (-91, zc - 2), 12))
+    p.append(geo.cylinder("knob", 3.6, yb, yb + 5, "y", m["ivory"], (-91, zc + 10), 12))
+    q, lf = y1 + 0.25, (-1, 0, 0)
+    p.append(wide(m, arts, "slots", 256, (0, q, lo + 50), lf))
+    p.append(wide(m, arts, "caution", 37, (REAR / 2 - 24, q, lo + 63), lf))
+    p.append(wide(m, arts, "type", 163, (0, q, lo + 100), lf))
+    p.append(geo.cylinder("boss", 4.6, y1 - 1, y1 + 0.5, "y", m["gran"], (0, lo + 70), 18))
+    p.append(geo.cylinder("boss", 1.4, y1, y1 + 0.6, "y", m["dark"], (0, lo + 70), 10))
     return p
 
 
