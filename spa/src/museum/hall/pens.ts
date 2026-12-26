@@ -82,7 +82,7 @@ type Rest = { at: Vector3; way: Vector3 };
 /** Beside the sheet, or under it on a page higher than wide. */
 const restOf = (name: PenName, under: boolean): Rest => {
   const i = PEN_NAMES.indexOf(name);
-  return under ? { at: new Vector3(-LONG[name] / 2 + (i ? 52 : -44), -HIGH / 2 - 24, 6), way: new Vector3(1, 0, 0).applyAxisAngle(new Vector3(0, 0, 1), i ? -0.03 : 0.03) }
+  return under ? { at: new Vector3(-LONG[name] / 2, -HIGH / 2 - 17 - i * 24, 6), way: new Vector3(1, 0, 0).applyAxisAngle(new Vector3(0, 0, 1), i ? -0.03 : 0.03) }
     : { at: new Vector3(WIDE / 2 + 24 + i * 26, -70, 6), way: new Vector3(i ? -0.03 : 0.02, 1, 0).normalize() };
 };
 /** How it leans in the hand, and how high it is over the paper between two strokes. */
@@ -128,7 +128,7 @@ export class Writer {
     this.lift();
     [this.pen, this.hand, this.ready, this.laid] = [null, null, null, false];
     this.group.visible = there;
-    this.held.beside = there ? { right: 62, below: 46 } : null;
+    this.held.beside = there ? { right: 62, below: 56 } : null;
   }
 
   /** The pen whose place a ray goes through: where one takes it, and puts it back. */
@@ -164,7 +164,6 @@ export class Writer {
 
   /** Where on the page before the eyes a ray goes through, 0 to 10000 from its top left; null beside it. */
   private on(ray: Ray): [number, number] | null {
-    if (!this.held.lies) return null;
     const { x, y } = this.held.spot(ray);
     const [u, v] = [x / WIDE + 0.5, 0.5 - y / HIGH];
     return u < 0 || u > 1 || v < 0 || v > 1 ? null : [u * WHOLE, v * WHOLE];
@@ -183,14 +182,11 @@ export class Writer {
 
   /** Puts the pen on the paper; false when there is no pen in hand or no paper under it. */
   write(ray: Ray): boolean {
-    const at = this.pen && this.on(ray);
-    if (!at || !this.page || !this.pen) return false;
+    if (!this.pen || !this.on(ray)) return false;
     this.prepare();
-    this.ink.begin(this.pages, this.page, this.pen, ...at);
-    [this.hand, this.down] = [this.held.spot(ray), true];
+    this.go(ray);
     // It comes down at once, or its first line would run before it.
-    this.pens.get(this.pen)!.at.copy(this.hand);
-    this.redraw();
+    this.pens.get(this.pen)!.at.copy(this.held.spot(ray));
     return true;
   }
 
@@ -202,7 +198,7 @@ export class Writer {
       this.ink.end();
       this.down = false;
     } else if (this.down) this.ink.go(this.pages, ...at);
-    else if (this.pen && this.page) {
+    else if (this.pen && this.page && this.held.flatten()) {
       this.ink.begin(this.pages, this.page, this.pen, ...at);
       this.down = true;
     }
@@ -230,7 +226,7 @@ export class Writer {
       const rest = restOf(name, this.held.under);
       const to = mine && this.hand ? this.hand.clone().setZ(this.down ? 1.2 : OVER) : rest.at.clone();
       // The one in hand that waits is lifted a little out of its place.
-      if (mine && !this.hand) to.add(this.held.under ? new Vector3(0, 9, 24) : new Vector3(-9, 14, 24));
+      if (mine && !this.hand) to.add(this.held.under ? new Vector3(14, 5, 24) : new Vector3(-9, 14, 24));
       const lean = new Quaternion().setFromUnitVectors(UP, mine && this.hand ? LEAN : rest.way);
       const share = this.laid ? 1 - Math.exp(-(mine && this.down ? 60 : 16) * dt) : 1;
       if (at.distanceToSquared(to) > 0.01 || way.angleTo(lean) > 0.004) moved = this.laid || moved;

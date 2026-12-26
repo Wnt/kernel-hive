@@ -4,7 +4,7 @@ import { Bundle } from './bundle';
 import { LooseSheets } from './loose';
 import type { Cloth } from './cloth';
 import type { Pages } from './pages';
-import { IN_BIN, ON_GLASS, ON_TABLE, outOfPrinter, SLOT_Z } from './printerParts';
+import { carried, IN_BIN, ON_GLASS, ON_TABLE, outOfPrinter, SLOT_Z } from './printerParts';
 import type { Leaf, Sheet } from './sheet';
 
 const pages = { print: vi.fn() } as unknown as Pages;
@@ -33,6 +33,17 @@ function bin() {
 }
 
 describe('sheets in the bin', () => {
+  it('are carried from the table before the printer or over it, not through it', () => {
+    const eye = { y: 0.6, z: 0.8 };
+    expect(carried('bin', { y: 100, z: 200 }, eye)).toBe(0);
+    expect(carried('pile', { y: 1, z: 397 }, eye)).toBe(0);
+    expect(carried('pile', { y: 460, z: 0 }, eye)).toBe(0);
+    for (const [y, z] of [[100, 300], [200, 200], [350, 60]]) {
+      const by = carried('pile', { y, z }, eye);
+      expect(z + eye.z * by >= 389.9 || y + eye.y * by >= 449.9).toBe(true);
+    }
+  });
+
   it('lie on top of their pile once they were the last to be read', () => {
     const { loose } = bin();
     const [a, b, c] = [leaf('a'), leaf('b'), leaf('c')];

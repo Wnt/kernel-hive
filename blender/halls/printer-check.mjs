@@ -144,13 +144,13 @@ const writeAndScan = async () => {
   await shoot('ballpoint-wrote');
   const under = await page.evaluate(() => window.__museumHall.printers.rig.held.under);
   check(`the pens lie ${under ? 'under' : 'beside'} the sheet`, under === height > width);
-  await press(await onSheet(...(under ? [50, -172] : [155, 0])));
+  await press(await onSheet(...(under ? [0, -189] : [155, 0])));
   await wait(700);
   check(`the marker is in hand: ${await penInHand()}`, await penInHand() === 'marker');
   await line([[-70, -40], [70, -40]], 'marker');
   await wait(400);
   await shoot('marker-wrote');
-  await press(await onSheet(...(under ? [50, -172] : [155, 0])));
+  await press(await onSheet(...(under ? [0, -189] : [155, 0])));
   await wait(500);
   check('the marker is put back', await penInHand() === null);
   await page.keyboard.press('Escape');
@@ -214,9 +214,13 @@ if (process.env.ONLY !== 'guest') {
   await use('tray2-in', [0, 30, 236], 'tray {"tray":2,"out":false', 'panel_paper_tray');
   await use('lid-up', [180, 380, 90]);
   await use('glass', [60, 354, -20]);
+  // One's own sheet lies before the documents of the library.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await wait(1500);
   await press([width / 2, height / 2]);
   await wait(2000);
-  check(`document on the glass: ${unit.scanner.glass.original}`, unit.scanner.glass.original !== null);
+  check(`document on the glass: ${unit.scanner.glass.original}`, ['chart', 'letter', 'table'].includes(unit.scanner.glass.original));
   await shoot('glass-has');
   await use('lid-down', [180, 380, 90], null, 'panel_scanner_lid');
   await use('panel', [-145, 372, 140]);

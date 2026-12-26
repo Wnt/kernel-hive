@@ -13,9 +13,9 @@ import { Pages, type Page, type Paper } from './pages';
 import { disposePen, PEN_NAMES, penOnTable, Writer } from './pens';
 import {
   IN_BIN, IN_FEEDER, IN_TRAY_1, IN_TRAY_2, JAMMED, JOINTS, LINE_JACK, ON_GLASS, ON_TABLE, PANEL_VIEW, SPOTS,
-  outOfPrinter, SLOT_Z, type JointName, type Placed, type Spot, type Three,
+  carried, outOfPrinter, SLOT_Z, type JointName, type Placed, type Spot, type Three,
 } from './printerParts';
-import { fillPicture } from './seat';
+import { fillPicture, NEAREST } from './seat';
 import { sheetShape, type Leaf } from './sheet';
 
 const MOST_IN_BIN = 6;
@@ -76,7 +76,7 @@ export class PrinterRig {
     this.loose = new LooseSheets(this.root, this.pages, {
       bin: { lying: IN_BIN, most: MOST_IN_BIN, untidy: 0.35, printed: 2 }, pile: { lying: ON_TABLE, most: MOST_ON_TABLE, untidy: 1, printed: 2 },
       glass: { lying: ON_GLASS, most: 1, untidy: 0.2, printed: 1, down: true, spin: quarter },
-    }, (at, i, high) => outOfPrinter(at, i, high, Boolean(this.flags.lidOpen)), SLOT_Z);
+    }, (at, i, high) => outOfPrinter(at, i, high, Boolean(this.flags.lidOpen)), SLOT_Z, carried);
     this.root.add(...this.pens.values());
     scene.updateMatrixWorld(true);
     for (const [name, { node, travel, speed }] of Object.entries(JOINTS)) {
@@ -253,6 +253,7 @@ export class PrinterRig {
     const world = ([x, y, z]: readonly number[]) => new Vector3(x, y, z).applyMatrix4(matrixWorld);
     if (this.view === 'panel') {
       const ahead = new Vector3(...PANEL_VIEW.normal).transformDirection(matrixWorld).negate();
+      eye.near = NEAREST;
       fillPicture(PANEL_VIEW.points.map(world), ahead, aspect, eye);
       return;
     }
@@ -267,10 +268,20 @@ export class PrinterRig {
       [reach.min, reach.max].map(({ z }) => world([x, y, z])))));
     // The printer turns, the eye stays in front of where it stood.
     const front = new Vector3(0, 0, 1).transformDirection(this.scene.parent?.matrixWorld ?? matrixWorld);
-    fillPicture(corners, front.multiplyScalar(-Math.cos(this.pitch)).setY(-Math.sin(this.pitch)), aspect, eye);
+    const ahead = front.multiplyScalar(-Math.cos(this.pitch)).setY(-Math.sin(this.pitch));
+    fillPicture(corners, ahead, aspect, eye);
+    // Seen from above, a lamp hangs before the printer; from the front, the rim of the table is there.
+    const spare = 0.45 - 0.3 * Math.min(1, Math.max(0, (this.pitch - 0.4) / 0.4));
+    eye.near = Math.max(NEAREST, Math.min(...corners.map((corner) => corner.sub(eye.position).dot(ahead))) - spare);
   };
 
-  hold(camera: PerspectiveCamera) { this.held.hold(camera); }
+  hold(camera: PerspectiveCamera) {
+    if (this.held.open && camera.near > NEAREST) {
+      camera.near = NEAREST; // the sheet in hand is that near
+      camera.updateProjectionMatrix();
+    }
+    this.held.hold(camera);
+  }
 
   /** What of the printer a ray hits first: a spot, the pile of sheets on the table, or null beside it all. */
   hit(ray: Raycaster): Spot | 'pile' | null {

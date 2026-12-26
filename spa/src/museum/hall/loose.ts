@@ -65,13 +65,15 @@ export class LooseSheets<Pile extends string> {
   private paper = new MeshStandardMaterial({ color: '#f6f4ee', roughness: 0.92 });
 
   /** `solid` keeps a point, `high` above the foot of its pile, out of the thing they lie on.
-   *  `slot`: where a new sheet comes out of a printer, in the way it slides. */
+   *  `slot`: where a new sheet comes out of a printer, in the way it slides.
+   *  `lift`: how much nearer to the eye a hand has to carry a sheet of a pile to keep it off the thing. */
   constructor(
     private root: Object3D,
     private pages: Pages,
     private spreads: Record<Pile, Spread>,
     private solid: (at: Float32Array, i: number, high: number) => void,
     private slot = 0,
+    private lift: ((pile: Pile, at: Vector3, eye: Vector3) => number) | null = null,
   ) {}
 
   /** What lies on each pile now, the newest first. What comes to a pile lies on top of what is
@@ -239,6 +241,8 @@ export class LooseSheets<Pile extends string> {
     const to = grip && this.rayHere(ray).intersectPlane(grip.plane, new Vector3());
     if (!to) return;
     to.addScaledVector(grip.eye, Math.min(60, to.distanceTo(grip.from) * 0.4));
+    // Nearer to the eye it is still under the finger.
+    to.addScaledVector(grip.eye, this.lift?.(grip.item.pile, to, grip.eye) ?? 0);
     const point = new Float32Array(to.toArray());
     this.solid(point, 0, 0);
     to.fromArray(point);

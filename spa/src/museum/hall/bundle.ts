@@ -25,6 +25,8 @@ const SOFT = 0.1;
 const [GO, HOLD] = [38, 4];
 /** The one put aside is out of sight on a phone, so it comes faster than the finger. */
 const REACH = 1.7;
+/** One that is as good as in its place is there once a pen comes down on it. */
+const ALMOST = 25;
 const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth = (k: number) => { const at = Math.min(1, Math.max(0, k)); return at * at * (3 - 2 * at); };
 
@@ -41,6 +43,8 @@ interface Slot {
   rests: boolean;
   /** On its way from where it lay to the hands, with nothing to lie on yet. */
   rises: boolean;
+  /** Millimetres that the farthest point of it is from its place. */
+  off: number;
 }
 
 export class Bundle {
@@ -87,7 +91,7 @@ export class Bundle {
         given[0].clearDepth();
       };
       this.desk.add(sheet.group);
-      return { sheet, i: NaN, turned: 0, rests: true, rises: false };
+      return { sheet, i: NaN, turned: 0, rests: true, rises: false, off: 0 };
     });
   }
 
@@ -108,8 +112,14 @@ export class Bundle {
     this.deal();
   }
 
-  /** Whether the top sheet lies flat before the eyes, to be written on. */
-  get lies() { return this.open && !this.fresh && (this.slotOf(this.at)?.rests ?? false); }
+  /** Has the top sheet lie flat before the eyes, to be written on; false while it is still on its way there. */
+  flatten(): boolean {
+    const slot = this.slotOf(this.at);
+    if (!this.open || this.fresh || !slot || slot.sheet.cloth.held || slot.turned !== this.side) return false;
+    if (!slot.rests && slot.off > ALMOST) return false;
+    if (!slot.rests) this.settle(slot);
+    return true;
+  }
 
   /** The top sheet has got other pages. */
   change(leaf: Leaf) {
@@ -190,6 +200,7 @@ export class Bundle {
         this.settle(slot);
       } else {
         const { speed, off } = cloth.update(dt, this.forces(slot));
+        slot.off = off;
         if (off < 2 || cloth.held) slot.rises = false;
         if (off < 0.25 && speed < 6 && slot.turned === goal && !cloth.held) this.settle(slot);
         slot.sheet.write();
@@ -278,7 +289,7 @@ export class Bundle {
       slot.turned = Number(lay?.turned ?? false);
       slot.sheet.cloth.lay(start);
       slot.sheet.write();
-      [slot.rests, slot.rises] = [false, true];
+      [slot.rests, slot.rises, slot.off] = [false, true, Infinity];
     }
   }
 

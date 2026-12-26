@@ -7,6 +7,7 @@ import type { Lying } from './loose';
 import { A4 } from './sheet';
 
 export type Three = [number, number, number];
+interface XYZ { y: number; z: number }
 export type JointName = 'front' | 'inner' | 'leaf' | 'rear' | 'tray2' | 'lid' | 'power' | 'latch' | 'back' | 'home' | 'help';
 
 export const JOINTS: Record<JointName, { node: string; travel: Travel; speed?: number }> = {
@@ -128,6 +129,14 @@ export function outOfPrinter(at: Float32Array, i: number, high: number, glass = 
   else if (z > 190) at[i + 2] = 237;
   else if (x > 0) at[i] = x > 150 ? 210 : 92;
   else at[i] = x < -178 ? -210 : -148;
+}
+/** How much nearer to the eye a sheet from the table is carried at a point: until all of it is before the
+ *  printer or over its lid, whichever is less, or it would crumple at the front. One from the bin comes
+ *  out under the scanner, and is left alone. */
+export function carried(pile: string, { y, z }: XYZ, eye: XYZ) {
+  if (pile !== 'pile') return 0;
+  const until = (short: number, by: number) => (short <= 0 ? 0 : by > 0.05 ? short / by : Infinity);
+  return Math.min(500, until(390 - z, eye.z), until(450 - y, eye.y));
 }
 /** The LINE jack at the back. */
 export const LINE_JACK: Three = [-168.8, 312, -219];

@@ -65,13 +65,29 @@ describe.each([['a desk', 1.6, false], ['a phone', 0.46, true]] as const)('the p
   it('lie in sight beside the sheet or under it, apart from each other', () => {
     const { held, writer, ray } = table();
     expect(held.under).toBe(under);
-    const spots = under ? [[-60, -172], [50, -172]] : [[129, 0], [155, 0]];
+    const spots = under ? [[0, -165], [0, -189]] : [[129, 0], [155, 0]];
     expect(spots.map(([x, y]) => writer.at(ray(x, y)))).toEqual(['ball', 'marker']);
     for (const [x, y] of [...spots, [0, 148], [-105, 0], [105, 0]]) {
       const seen = held.desk.localToWorld(new Vector3(x, y, 0)).project(camera);
       expect(Math.max(Math.abs(seen.x), Math.abs(seen.y))).toBeLessThan(1);
     }
     expect(writer.at(ray(0, 0))).toBeNull();
+  });
+
+  it('write as soon as the sheet is as good as there, and wait for it before that', () => {
+    const { held, writer, ink, ray } = table();
+    held.show([{ key: '1:2', pages: [URL], words: 'two' }]);
+    held.hold(camera);
+    held.update(1 / 60);
+    writer.take('ball');
+    // Not the sheet but the pen has it.
+    expect(writer.write(ray(0, 0))).toBe(true);
+    expect(ink.marksOn(URL).marks).toHaveLength(0);
+    for (let i = 0; i < 40; i += 1) held.update(1 / 60);
+    writer.go(ray(10, 0));
+    writer.go(ray(30, 0));
+    writer.lift();
+    expect(ink.marksOn(URL).marks).toHaveLength(1);
   });
 
   it('write where they are put down, not beyond the edge, and only while one is in hand', () => {
