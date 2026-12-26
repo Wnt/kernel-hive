@@ -16,13 +16,13 @@ interface About {
   name?: string;
   open?: { move?: Three; axis?: Three; deg?: number; time?: number };
   behind?: string;
-  /** The part that a lamp sits on. */
+  /** The part that a lamp or another part sits on. */
   rides?: string;
   works?: string;
   press?: Three;
 }
 /** What the machine is doing now: whether it is on, and what its emulator tells of it. */
-export interface State { on: boolean; words: LampWords | null; beat?: boolean }
+export interface State { on: boolean; words: LampWords | null; beat?: boolean; model?: string }
 
 /** The mesh that lights the lamps. */
 export const LIT_LAMPS = 'lit lamps';
@@ -30,7 +30,15 @@ const LAMP = /^lamp_(.+)$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
-const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|lan_link|switch|ready|online|select|std|column|mouse|source_0|\w+_power)$/;
+const STEADY = new RegExp(`^(${[
+  'power|monitor|mains|run|supply(_\\d+)?|diag_\\d+|link|lan_link|switch|ready|online|select|std|column|mouse|source_0',
+  'lsi_run|ready_\\d+|addressing_22|\\w+_(power|ready|normal|confidence_a\\d+)',
+].join('|')})$`);
+/** What some models show while the machine runs, by the name of the model: an MP code of 8000, the glow of the data lamps. */
+const RUNS: Record<string, RegExp> = {
+  star8010: /^mp_([0-6]|[7-9]|1[0-24-9]|2[1-6])$/,
+  gt40: /^data_\d+$/,
+};
 /** Goes on and off for as long as the machine runs. */
 const BEATS = 'heartbeat';
 const BEAT_S = 0.5;
@@ -51,10 +59,10 @@ const meshesOf = (node: Object3D) => {
 };
 
 /** Whether a lamp is lit, by its name without `lamp_`. */
-export function isLit(name: string, { on, words, beat = true }: State): boolean {
+export function isLit(name: string, { on, words, beat = true, model = '' }: State): boolean {
   if (!on) return false;
   if (name === BEATS) return beat;
-  if (STEADY.test(name)) return true;
+  if (STEADY.test(name) || RUNS[model]?.test(name)) return true;
   if (!words) return false;
   if (name === 'drive') return DRIVES.some((drive) => words.on.includes(drive));
   return words.on.includes(name === 'hd_0' ? 'hd' : name);
@@ -169,7 +177,7 @@ class Live {
   /** Those that stay where they are, and those on each part that moves. */
   private lamps: Lamps[];
 
-  constructor(readonly model: Object3D) {
+  constructor(readonly model: Object3D, private name: string) {
     model.updateMatrixWorld(true);
     const named: Object3D[] = [];
     model.traverse((node) => { if (LAMP.test(node.name) || OPENS.test(node.name) || BUTTON.test(node.name)) named.push(node); });
@@ -184,6 +192,12 @@ class Live {
         id: node.name, node, about: read(node), box: box.expandByScalar(SLACK), at: node.position.clone(), turned: node.quaternion.clone(), share: 0, goal: 0,
       };
     }).filter(({ about }) => about.open || about.press);
+    for (const part of this.parts) {
+      const under = this.node(part.about.rides ?? '');
+      if (!under) continue;
+      under.attach(part.node);
+      Object.assign(part, { at: part.node.position.clone(), turned: part.node.quaternion.clone() });
+    }
     // A lamp of two materials has children with names like its own.
     const lamps = named.filter(({ name, parent }) => LAMP.test(name) && !LAMP.test(parent?.name ?? ''));
     const on = new Map<Object3D, Object3D[]>();
@@ -202,7 +216,7 @@ class Live {
 
   light(state: State) {
     this.state = state;
-    const now = { ...state, beat: this.clock < BEAT_S };
+    const now = { ...state, model: this.name, beat: this.clock < BEAT_S };
     return this.lamps.map((lamps) => lamps.show(now)).includes(true);
   }
 
@@ -304,8 +318,8 @@ export class LiveParts {
   private words = new Map<object, LampWords>();
 
   /** Makes a model that has just arrived ready, dark and shut. */
-  prepare(model: Object3D, machine: object, on: boolean) {
-    const live = new Live(model);
+  prepare(model: Object3D, machine: object, on: boolean, name = '') {
+    const live = new Live(model, name);
     if (live.empty) return;
     this.made.set(model, { live, machine });
     const words = this.words.get(machine) ?? null;

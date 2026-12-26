@@ -23,6 +23,7 @@ function tower(words: LampWords | null = null) {
   add('lamp_hd', [10, 50, 200], [4, 4, 1], { on: '#ff0000' }, flat);
   add('door_front', [0, 100, 210], [150, 60, 4], { name: 'Front door', open: { axis: [0, 1, 0], deg: 90, time: 0.5 } });
   add('tray_cd', [0, 100, 200], [130, 10, 2], { name: 'CD-ROM tray', open: { move: [0, 0, 118], time: 1 }, behind: 'door_front' });
+  add('flap_door', [-60, 110, 213], [10, 10, 1], { name: 'Flap', open: { axis: [1, 0, 0], deg: 90, time: 0.5 }, rides: 'door_front' });
   add('lamp_cd', [50, 100, 202], [2, 2, 1], { on: '#0000ff', rides: 'tray_cd' });
   add('button_cd', [60, 20, 201], [10, 5, 2], { press: [0, 0, -1.2], works: 'tray_cd' });
   model.add(machine);
@@ -70,6 +71,10 @@ describe('the lamps on a model', () => {
     for (const name of ['power', 'monitor', 'drive_power', 'supply_1', 'diag_2', 'link', 'cd', 'caps', 'drive']) expect(isLit(name, on), name).toBe(true);
     for (const name of ['hd', 'num', 'fault']) expect(isLit(name, on), name).toBe(false);
     expect([true, false].map((beat) => isLit('heartbeat', { ...on, beat }))).toEqual([true, false]);
+    for (const name of ['ready_2', 'iom_ready', 'mmu_confidence_a4', 'lsi_run']) expect(isLit(name, on), name).toBe(true);
+    expect(isLit('iom_power_off', on)).toBe(false);
+    const code = Array.from({ length: 28 }, (_, i) => i).filter((i) => !isLit(`mp_${i}`, { ...on, model: 'star8010' }));
+    expect(code).toEqual([13, 20, 27]); // the middle bars of the three noughts
     expect(isLit('power', { on: false, words: null })).toBe(false);
     expect(isLit('drive', { on: true, words: said([]) })).toBe(false);
   });
@@ -128,6 +133,19 @@ describe('what opens on a model', () => {
     expect(middle().distanceTo(before)).toBeCloseTo(0.118);
     parts.tell(whose, true, null);
     expect(lamps.geometry.drawRange.count).toBe(0);
+  });
+
+  it('goes along with the part it hangs on', () => {
+    const { model, parts, node, front, wait } = tower();
+    parts.click(model, 'door_front');
+    wait(1);
+    const flap = node('flap_door');
+    expect(flap.parent).toBe(node('door_front'));
+    const open = flap.getWorldPosition(new Vector3());
+    parts.click(model, 'door_front');
+    wait(1);
+    expect(flap.getWorldPosition(new Vector3()).distanceTo(open)).toBeGreaterThan(0.05);
+    expect(parts.hit(model, front(-60, 110))?.id).toBe('flap_door');
   });
 
   it('comes up again when it is a button', () => {
