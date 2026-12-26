@@ -176,7 +176,7 @@
       "AbiWord",
       "Terminal"
     ],
-    "blurb": "A 64-bit Mac in an aluminium tower that breathes through its whole front. This one has two processors and runs Mac OS X 10.4 Tiger of 2005. Press F12 for the Dashboard, write a page in AbiWord, or play SuperTux. A program takes some seconds to open the first time.",
+    "blurb": "A 64-bit Mac in an aluminium tower that breathes through its whole front. This one has two processors and runs Mac OS X 10.4 Tiger of 2005. Press F12 for the Dashboard, write a page in AbiWord, or play SuperTux. Programs open slowly: allow about fifteen seconds.",
     "notes": "See docs/guests/g5.md. No 3D graphics card. The music in iTunes was synthesised for the museum."
   },
   "emulator": {
@@ -196,6 +196,6 @@
   "listing": {
     "state": "hidden",
     "since": "2026-12-26",
-    "reason": "Waits for a decision on speed (docs/guests/g5.md) and for the 3D hall to connect the model. The machine runs at /os/g5."
+    "reason": "Waits for the 3D hall to connect the model. The machine runs at /os/g5."
   }
 }
