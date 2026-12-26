@@ -41,8 +41,13 @@ nohup kh-emu-run g5 -- "$Q/bin/qemu-system-ppc64" -L "$Q/share/qemu" \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &
+QPID=$!
 for _ in $(seq 1 40); do
   [ -S "$D/qmp.sock" ] && [ -f "$D/qemu.pid" ] && break
+  kill -0 "$QPID" 2>/dev/null || {
+    echo "station g5: QEMU ended at start, see $D/qemu.log" >&2
+    exit 1
+  }
   sleep 0.5
 done
 echo "station g5 qemu pid=$(cat "$D/qemu.pid" 2>/dev/null) qmp=$D/qmp.sock loadvm='${LOADVM:-<none: cold boot>}'"
