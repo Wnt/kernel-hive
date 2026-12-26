@@ -132,6 +132,21 @@ export const SMALL = { repeat: false, small: true };
 /** Pictures shared by several rooms, fetched once for as long as one hall lives. */
 export class TextureShelf {
   private shelf = new Map<string, Promise<Texture>>();
+  /** How many have borrowed a picture and not given it back. */
+  private lent = new Map<string, number>();
+
+  /** Like `get`, for one that gives it back: whoever is the last to do so lets go of it. */
+  lend(name: string, options?: Parameters<typeof fetchTexture>[1]) {
+    this.lent.set(name, (this.lent.get(name) ?? 0) + 1);
+    return this.get(name, options);
+  }
+
+  giveBack(name: string) {
+    const left = (this.lent.get(name) ?? 0) - 1;
+    if (left > 0) { this.lent.set(name, left); return; }
+    this.lent.delete(name);
+    this.drop(name);
+  }
 
   get(name: string, options?: Parameters<typeof fetchTexture>[1]) {
     let coming = this.shelf.get(name);
