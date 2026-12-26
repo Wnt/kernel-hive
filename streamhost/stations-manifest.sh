@@ -1510,7 +1510,7 @@ emit pdp1 \
 # Xvfb + pdp7-glass (the Teletype's paper and the scope) + SIMH.
 emit pdp7 \
   --tile pdp7 --udp 54232 --x11 --x11-display :232 --capture x11 --pointer \
-  none --input-backend x11test --audio off --fps 25 --x11-runtime-file \
+  none --input-backend x11test --audio off --fps 15 --x11-runtime-file \
   "$T/pdp7/x11-runtime.sh" --aux-file "$T/pdp7/nspawn-inner.sh" \
   --env-append-file "$T/pdp7/station.env.fixture"
 

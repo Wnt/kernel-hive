@@ -58,7 +58,7 @@
   "stream": {
     "transport": "streamhost",
     "udpPort": 54232,
-    "fps": 25,
+    "fps": 15,
     "audio": false,
     "touch": false,
     "pointer": {
@@ -87,7 +87,7 @@
       "SH_CAPTURE": "x11",
       "SH_X11_DISPLAY": ":232",
       "SH_PORT": "54232",
-      "SH_FPS": "25",
+      "SH_FPS": "15",
       "SH_HOST_IP": "192.0.2.10",
       "SH_ADVERTISE_HOST": "192.0.2.10",
       "SH_HASH_FILE": "/data/vms/streamhost/stations/pdp7/cert_hash_b64.txt",
@@ -119,7 +119,7 @@
         "--audio",
         "off",
         "--fps",
-        "25",
+        "15",
         "--x11-runtime-file",
         "$T/pdp7/x11-runtime.sh",
         "--aux-file",

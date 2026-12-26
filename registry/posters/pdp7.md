@@ -44,4 +44,11 @@ display of the machine and a card of commands. You are logged in as Ken.
 The Teletype here prints three times as fast as a real one, and Unix runs four times as fast. Space Travel runs at
 about the speed of the real machine. Each start begins from a fresh disk, and the date from 1 January 1970.
 
-The processor is the emulator SIMH. The window with the paper, the display and the card is the museum's own.
+## Who made it
+
+- **Unix and Space Travel:** Ken Thompson and Dennis Ritchie at Bell Labs. The printed listings were scanned by Norman
+  Wilson and are in the Unix Archive of the Unix Heritage Society, tuhs.org. The rights to them belong to Micro Focus.
+- **The restoration:** the pdp7-unix project, github.com/DoctorWkt/pdp7-unix, under the GPL. Its tools are by Warren
+  Toomey, with work by Phil Budne; the B compiler is by Robert Swierczek.
+- **The processor:** SIMH's 18-bit PDP simulator by Robert M. Supnik, here from the Open SIMH project.
+- **The museum's own:** the window with the paper, the display and the card, and the drawing of the display's lines in SIMH.
