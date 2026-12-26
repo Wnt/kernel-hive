@@ -23,9 +23,12 @@
 set -e
 BASE=/data/vms/streamhost/stations/star
 OVERLAY="$BASE/overlay.qcow2"
+# What the Star's laser printer printed, as PNG pages one after the other: the kiosk's
+# virtio-ports/printer. kh-prints reads it. A reset empties it (SH_RESET_EMPTY in station.env).
+PRINTER="$BASE/printer.png"
 [ -f "$BASE/qemu.pid" ] && kill "$(cat "$BASE/qemu.pid")" 2>/dev/null || true
 sleep 0.3
-rm -f "$BASE/qmp.sock" "$BASE/qemu.pid"
+rm -f "$BASE/qmp.sock" "$BASE/qemu.pid" "$PRINTER"
 # Boot straight into the golden ViewPoint-desktop fixture if the snapshot is present.
 LOADVM=""
 qemu-img snapshot -l "$OVERLAY" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden"
@@ -41,6 +44,8 @@ nohup kh-emu-run star -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
+  -chardev file,id=prn,path="$PRINTER",append=on \
+  -device virtio-serial-pci,id=vs0,addr=0x10 -device virtserialport,bus=vs0.0,chardev=prn,name=printer \
   -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5840-:22 -device e1000,netdev=n0 \
   $LOADVM \
   -qmp unix:$BASE/qmp.sock,server=on,wait=off \

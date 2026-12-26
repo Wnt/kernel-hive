@@ -48,6 +48,27 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
             [b"HELLO mamectl/1 openmsx-native", b"17 OK", b"18 OK", b"19 ERR rejected"],
         )
 
+    async def test_whoever_only_looks_at_the_lamps_moves_nothing(self):
+        self.adapter.leds = {"caps": True, "turbo": False}
+        reader = asyncio.StreamReader()
+        reader.feed_data(b"1 ITEM caps\n2 ITEM turbo\n3 ITEM FDD\n")
+        reader.feed_eof()
+        writer = Writer()
+        await self.adapter.client(reader, writer)
+        self.assertEqual(writer.data.splitlines()[1:], [b"1 OK v=1", b"2 OK v=0", b"3 OK v=0"])
+        self.assertEqual(self.commands, [])
+
+    async def test_hears_the_lamps_of_openmsx(self):
+        class Process:
+            stdout = asyncio.StreamReader()
+
+        Process.stdout.feed_data(b'<openmsx-output><update type="led" name="FDD">on</update>')
+        Process.stdout.feed_data(b'<update type="led" name="caps">off</update>')
+        Process.stdout.feed_eof()
+        adapter = Adapter(Process)
+        await adapter.read_xml()
+        self.assertEqual(adapter.leds, {"FDD": True, "caps": False})
+
     async def test_coalesces_motion_without_crossing_ordered_edges(self):
         reader = asyncio.StreamReader()
         reader.feed_data(b"1 MOVEA 100 100\n2 MOVEA 200 200\n3 DOWN1\n4 MOVEA 300 300\n5 MOVEA 400 400\n6 UP1\n")

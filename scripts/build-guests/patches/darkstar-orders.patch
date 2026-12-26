@@ -1,0 +1,51 @@
+Darkstar: orders from a file, for a bake that a script drives.
+
+Its System menu cannot be used on the kiosk: after a floppy was changed there, the
+keys never reach the Star again (Mono's WinForms, no window manager), and Exit
+saves the hard disk but does not end while the network is on. Once a second the
+window looks for /tmp/darkstar.order instead, with "floppy PATH" or "save" in it.
+
+Applied by scripts/build-guests/tiles/star.sh to commit 7ab55ff3, after
+darkstar-absolute-pointer.patch.
+diff --git a/D/UI/DWindow.cs b/D/UI/DWindow.cs
+--- a/D/UI/DWindow.cs
++++ b/D/UI/DWindow.cs
+@@ -469,6 +469,38 @@
+                 (int)((_frameCount / 77.4) * 100.0));
+ 
+             _frameCount = 0;
++            ObeyOrder();
++        }
++
++        /// <summary>
++        /// The kiosk has no menu a script can use: opening it takes the keys away from the
++        /// Star for good. A line in /tmp/darkstar.order does the two things needed instead:
++        ///   floppy PATH    change the floppy
++        ///   save           write the hard disk image and end
++        /// </summary>
++        private void ObeyOrder()
++        {
++            const string file = "/tmp/darkstar.order";
++            if (!File.Exists(file))
++            {
++                return;
++            }
++
++            string order = File.ReadAllText(file).Trim();
++            File.Delete(file);
++
++            if (order.StartsWith("floppy "))
++            {
++                _system.IOP.FloppyController.Drive.UnloadDisk();
++                _system.IOP.FloppyController.Drive.LoadDisk(new FloppyDisk(order.Substring(7)));
++            }
++            else if (order == "save")
++            {
++                _system.StopExecution();
++                // Not Shutdown(): that waits for the network's thread, which never ends.
++                _system.HardDrive.Save();
++                Process.GetCurrentProcess().Kill();
++            }
+         }
+ 
+         private void OnExecutionError(Exception e)

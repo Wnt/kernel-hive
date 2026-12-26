@@ -69,9 +69,10 @@ def keyboard(m, arts):
     on("cube", 10.6, px - 1.0, py + 3.4, -0.22)
     for name, x0, w in (("sil", -24.6, 17.4), ("gra", 6.4, 21.4)):
         on(name, w / arts[name][1], px + x0 + w / 2, py + 3.2, -0.22)
-    for i, s in enumerate(("1", "A", "arrow")):
+    for i, (s, lock) in enumerate((("1", "num"), ("A", "caps"), ("arrow", "scroll"))):
         x = px - 29.0 + 24.4 * i
         led = geo.box("kb_led", (4.4, 2.2, 0.5), (x, py - 6.4 - yc, -0.75), m["ivory"], 0.1, 1)
+        led["control"] = f"lamp_{lock}"
         parts.append(kb.tilt_onto(led, ang, yc, zc))
         on("k_" + s, 3.6, x + 7.4, py - 6.2, -0.22)
     parts.append(geo.box("kb_seam", (KW - 3, 0.5, 0.45), (0, f + 0.05, 8.4), m["dark"], 0))

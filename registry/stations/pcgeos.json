@@ -240,7 +240,7 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "SKIP",
-    "fixture": "PC/GEOS Ensemble desktop (Computer/Documents/World icons, Meadows wallpaper, taskbar) at 800x600 16-bit right after loader.exe; software cursor in the scanout."
+    "fixture": "PC/GEOS Ensemble desktop (Computer/Documents/World icons, Meadows wallpaper, taskbar) at 800x600 16-bit, with the World folder open: GeoWrite, GeoDraw, GeoCalc and the rest; software cursor in the scanout."
   },
   "migrationExceptions": []
 }

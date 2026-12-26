@@ -36,7 +36,7 @@
 # preset by default, which config.yml's log-filter overrides.
 #
 # CACHE (operator rule 2026-09-10: a cold rebuild is a bug). The shared trixie
-# ccache (/data/vms/sandbox/trixie-chroot/ccache; scripts/dev/box-ccache-conf.sh)
+# ccache (/var/cache/kh-ccache; scripts/dev/box-ccache-conf.sh)
 # is bound at /ccache and the tree at /build/{src,build} with CCACHE_BASEDIR=/build,
 # so the host path of $WORK never reaches a hash. The build root's gcc-14 is the
 # trixie chroot's; compiler_check=content keeps a drifted compiler from ever
@@ -73,7 +73,7 @@ OUT="${OUT:-/data/vms/streamhost/assets/nokia9300}"
 RUNROOT="${RUNROOT:-$OUT/rootfs}"
 UIDBASE="${UIDBASE:-}"
 JOBS="${JOBS:-16}"
-CCACHE_HOST="${EKA2L1_CCACHE:-/data/vms/sandbox/trixie-chroot/ccache}"
+CCACHE_HOST="${EKA2L1_CCACHE:-/var/cache/kh-ccache}"
 MIRROR="${DEBIAN_MIRROR:-http://deb.debian.org/debian}"
 SUITE=trixie
 SRC="$WORK/src"

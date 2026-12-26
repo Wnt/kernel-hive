@@ -4,7 +4,7 @@
 #
 # WHY (measured 2026-09-10). Every MAME builder in scripts/build-guests goes
 # through mame-ccache.sh, which points ccache at ONE shared cache
-# (/data/vms/sandbox/trixie-chroot/ccache: hash_dir=false, base_dir set,
+# (/var/cache/kh-ccache: hash_dir=false, base_dir set,
 # compiler_check=content) — lifetime 25,415 cacheable calls, 91.7 % hits, one
 # cold MAME core ever. But an agent that runs `make … OVERRIDE_CC="ccache gcc"`
 # BY HAND in a build tree does not source that environment, so ccache falls
@@ -33,12 +33,12 @@
 # =============================================================================
 set -euo pipefail
 
-CACHE=/data/vms/sandbox/trixie-chroot/ccache
+CACHE=/var/cache/kh-ccache
 CONF=/root/.config/ccache/ccache.conf
 BASE=/data/vms/sandbox
 
 check() {
-  ssh -n lab "echo '== effective ccache config (root, no env)'; ccache -p | grep -E '\) (cache_dir|base_dir|hash_dir|compiler_check|max_size|sloppiness) '; echo; ccache -s | grep -E 'Cacheable|Hits:|Misses:|Cache size' | head -4"
+  ssh -n lab "[ ! -e /root/.ccache ] || echo 'WARNING: /root/.ccache exists and overrides the shared cache'; echo '== effective ccache config (root, no env)'; ccache -p | grep -E '\) (cache_dir|base_dir|hash_dir|compiler_check|max_size|sloppiness) '; echo; ccache -s | grep -E 'Cacheable|Hits:|Misses:|Cache size' | head -4"
 }
 
 case "${1:-install}" in
@@ -60,7 +60,10 @@ esac
 
 ssh -n lab "set -e
 umask 022
-test -d '$CACHE' || { echo 'shared cache $CACHE missing — run a MAME builder once (mame-ccache.sh creates it)' >&2; exit 1; }
+mountpoint -q '$CACHE' || { echo 'shared cache $CACHE is not mounted — zfs dataset data/kh/ccache (scripts/provision/pve-zfs-pool.sh)' >&2; exit 1; }
+# A ~/.ccache directory makes ccache ignore ~/.config/ccache/ccache.conf and use
+# ~/.ccache instead (2026-12-21..26: 37,584 calls, 14 % hits, on the root disk).
+[ ! -e /root/.ccache ] || { echo '/root/.ccache exists and overrides the shared cache — merge it into $CACHE and remove it' >&2; exit 1; }
 mkdir -p '$(dirname "$CONF")'
 cat > '$CONF' <<EOF
 # installed by scripts/dev/box-ccache-conf.sh — do not edit; re-run it instead.

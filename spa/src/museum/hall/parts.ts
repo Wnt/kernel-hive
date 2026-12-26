@@ -43,6 +43,8 @@ const RUNS: Record<string, RegExp> = {
 /** Goes on and off for as long as the machine runs. */
 const BEATS = 'heartbeat';
 const BEAT_S = 0.5;
+/** The lamp of the port that the network cable is in. */
+const TRAFFIC = /^(net_0|socket|(nic|lan)_active(_0)?)$/;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
 /** Millimetres round a part, within which one still hits it. */
 const SLACK = 4;
@@ -66,7 +68,7 @@ export function isLit(name: string, { on, words, beat = true, model = '' }: Stat
   if (STEADY.test(name) || RUNS[model]?.test(name)) return true;
   if (!words) return false;
   if (name === 'drive') return DRIVES.some((drive) => words.on.includes(drive));
-  return words.on.includes(name === 'hd_0' ? 'hd' : name);
+  return words.on.includes(name === 'hd_0' ? 'hd' : TRAFFIC.test(name) ? 'net' : name);
 }
 
 /** Puts copies of a model's lamps on another one of the same machine, whose own are painted on. */

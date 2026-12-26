@@ -73,6 +73,9 @@ describe('the lamps on a model', () => {
     expect([true, false].map((beat) => isLit('heartbeat', { ...on, beat }))).toEqual([true, false]);
     for (const name of ['ready_2', 'iom_ready', 'mmu_confidence_a4', 'lsi_run']) expect(isLit(name, on), name).toBe(true);
     expect(isLit('iom_power_off', on)).toBe(false);
+    const busy = { on: true, words: said(['net']) };
+    expect(['net', 'net_0', 'nic_active', 'lan_active_0', 'net_1', 'nic_active_1'].map((name) => isLit(name, busy)))
+      .toEqual([true, true, true, true, false, false]);
     const code = Array.from({ length: 28 }, (_, i) => i).filter((i) => !isLit(`mp_${i}`, { ...on, model: 'star8010' }));
     expect(code).toEqual([13, 20, 27]); // the middle bars of the three noughts
     expect(isLit('power', { on: false, words: null })).toBe(false);

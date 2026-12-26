@@ -95,6 +95,17 @@ ds "$POOL/pvcs/scratch" sync=disabled # CI build artifacts (reconstructible)
 # reconstructible -> zstd. This is the dataset preserve-guest-images.sh lands into.
 ds "$POOL/gallery-guests" compression="$GALLERY_COMPRESSION" recordsize=128K mountpoint=/data/gallery-guests
 
+# What the museum installs outside /data, at its ordinary path: the 32 G root
+# disk stays Proxmox's own. No snapshots (vms-snapshot.sh covers $POOL/vms only).
+# Mounting over a path that already holds files hides them: move those first.
+zfs list "$POOL/kh" >/dev/null 2>&1 || zfs create -o canmount=off -o mountpoint=none "$POOL/kh"
+zfs set acltype=posixacl "$POOL/kh"
+ds "$POOL/kh/opt" mountpoint=/opt                             # emulators
+ds "$POOL/kh/streamhost" mountpoint=/usr/local/lib/streamhost # daemon versions
+ds "$POOL/kh/rustup" mountpoint=/root/.rustup
+ds "$POOL/kh/cargo" mountpoint=/root/.cargo
+ds "$POOL/kh/ccache" mountpoint=/var/cache/kh-ccache compression=off
+
 log "datasets:"
 zfs list -o name,used,avail,compression,mountpoint | grep -E "^$POOL"
 
