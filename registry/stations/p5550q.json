@@ -34,7 +34,7 @@
         "kbd_reset": "Escape",
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
-        "validated": false,
+        "validated": true,
         "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the ES1000 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu. No network exec channel."
       }
     },
@@ -180,8 +180,8 @@
     "touch": false,
     "resetMode": "loadvm",
     "snapshot": "golden",
-    "mouse": "UNVERIFIED",
-    "keyboard": "UNVERIFIED",
+    "mouse": "PASS on the hidden station 2026-12-27, through the daemon (artistctl -> kh-ptr): targets 200,200 and 1000,300 on the framebuffer, a click in the terminal. Not yet tried from a browser.",
+    "keyboard": "PASS on the hidden station 2026-12-27, through the daemon: smitty typed in the terminal opened its menu. Not yet tried from a browser.",
     "fixture": "AIX 5.3 CDE desktop as root, 1280x1024: Web-based System Manager, Firefox 2 on the local AIX commands reference, vmstat and a terminal"
   },
   "spa": {
