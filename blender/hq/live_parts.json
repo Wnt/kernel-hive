@@ -105,5 +105,6 @@
  "elea9003": {"wave": 5, "lamps": [], "opens": ["door_tape"], "ask": "lamps of the desk, by field"},
  "mps803": {"wave": 3, "lamps": ["power"], "opens": ["lid_top", "flap_paper_l", "flap_paper_r"], "ask": ""},
  "imagewriter": {"wave": 3, "lamps": ["power", "paper", "select"], "opens": ["lid_carrier", "lever_release"], "ask": ""},
+ "lbpcx": {"wave": 2, "lamps": ["ready", "paper", "jam", "service_a", "service_b"], "opens": ["door_cartridge", "tray_paper"], "ask": "ready lit; flashing while it warms up or prints a test page"},
  "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""}
 }
