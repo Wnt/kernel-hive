@@ -21,7 +21,7 @@
 0x18	:LINE5	o    O    ;      PEEK     OUT    POKE
 0x19	:LINE5	p    P    "      TAB      (c)    PRINT
 0x1c	:LINE6	ENTER
-0x1d	:exp:kempjoy:JOY	P1 Button 1
+0x1d	:exp:opus:JOY	P1 Button 1
 0x1e	:LINE1	a    A    STOP   READ      ~     NEW
 0x1f	:LINE1	s    S    NOT    RESTORE   |     SAVE
 0x20	:LINE1	d    D    STEP   DATA      \     DIM
@@ -43,7 +43,7 @@
 0x39	:LINE7	SPACE
 0x3a	:LINE0	CAPS SHIFT
 0x58	:NMI	NMI
-0xe048	:exp:kempjoy:JOY	P1 Up
-0xe04b	:exp:kempjoy:JOY	P1 Left
-0xe04d	:exp:kempjoy:JOY	P1 Right
-0xe050	:exp:kempjoy:JOY	P1 Down
+0xe048	:exp:opus:JOY	P1 Up
+0xe04b	:exp:opus:JOY	P1 Left
+0xe04d	:exp:opus:JOY	P1 Right
+0xe050	:exp:opus:JOY	P1 Down
