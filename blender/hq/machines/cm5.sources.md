@@ -50,19 +50,35 @@ Photos: NAS = the straight view of the row at NASA Ames, back = `commons-back`, 
 
 ## Inside (openable version, right device cabinet)
 
+Pictures and pages: `cards` the two photos of FROSTBURG's card cages at the National Cryptologic Museum, `ncar` the photo of a circuit board of
+the CM-5 at NCAR, FSG the Field Service Guide, TS the Technical Summary (block diagram of a node, memory, network interface).
+
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
-| Places | front left: DR9, CN10, DR8; rear: BP0 to BP3, BP4 to BP7, power supplies in the remaining third at the rear; two blowers below | FSG fig. 11, 33 | READ, heights SCALED from the figure |
-| Router cage | DR0 to DR7, BUF, DR8 to DR15 | FSG fig. 35, cards | COUNTED |
-| Control network cage | six boards together, one alone, open slots | cards | SEEN; slot of the lone board ESTIMATE |
-| Node cage | eight modules of two boards, clock and network boards between | FSG fig. 34 | COUNTED |
-| Boards of the front cages | dark, tan edge, black levers, brown connectors | cards | SEEN; parts drawn as a likeness, unmarked; the face of the router board ESTIMATE |
-| Processing node board | two nodes, rows of upright memory modules | ncar for the memory, block diagram in the Technical Summary | ESTIMATE |
-| Power supplies, breakers | eight pairs, column of breakers | FSG fig. 11 and list of breakers | places READ, looks ESTIMATE |
-| Blowers, front of the node backplanes, depths, posts at the rear | | none | ESTIMATE |
+| Places | front left: DR9, CN10, DR8; rear: BP0 to BP3, BP4 to BP7, power supplies in the remaining third at the rear; two blowers below | FSG fig. 11, 33 | READ, heights SCALED from the figure and cards |
+| Front cages | boards 160 x 400 mm every 20.32 mm, cages 433 mm apart, two brown connectors a slot, steel bar, tan strips, guides, foam, black levers | cards | SCALED on parts of known size |
+| Router cage | DR0 to DR7, BUF, DR8 to DR15, strip with these names | FSG fig. 35, cards | COUNTED |
+| Control network cage | CN0 to CN5, clock buffer in slot 6, green clock and diagnostic network board in slot 11, open slots | FSG fig. 36, cards | SEEN |
+| Clock buffer board | every socket, chip, capacitor, lamp, switch and crystal in its place | cards, squared up | SEEN; small resistors in rows, plain marks for print that cannot be read |
+| Clock and diagnostic network board | the same way | cards, squared up | SEEN |
+| Data router board | two chips with gold lids on blue sockets, white blocks, lamp, capacitors | cards | SEEN; chips behind the levers and near the connector ESTIMATE |
+| Control network board | strip along the front edge | cards | SEEN; the rest ESTIMATE |
+| Processing node module | two boards with common levers, eight modules a backplane; one node on a board, because 128 nodes share the 64 modules of a cabinet | FSG fig. 34 | COUNTED; the board as one node INFERRED |
+| Memory of a node | eight upright modules in four rows, nine chips on each, five and four on its sides; boot PROM, buffers and capacitors beside them | ncar | SEEN; it adds up to 32 MB with check bits as in TS |
+| Other chips of a node | SPARC set, two chips with two vector units each, network interface, router chip, control network chip | TS, list of chip tests in FSG; two units a chip after the CDPEAC Quick Reference | which chips READ; packages and places ESTIMATE |
+| Size of the node board, parts by its connectors | 280 x 392 mm | FSG fig. 34 for the height | depth ESTIMATE |
+| Half-height control network module, blank plate above it | in the middle of each node backplane | FSG fig. 34 | place SEEN, face ESTIMATE |
+| Power supplies | eight pairs, +5 V with a round fan guard, +2 V narrow | FSG fig. 11 | places and faces READ; make-up, back with bars and terminals ESTIMATE |
+| Circuit breakers | ten pairs in a column, main breaker at the foot | FSG fig. 11 and list of breakers | places READ, looks ESTIMATE |
+| Blowers | one under each column of nodes | FSG fig. 11 | place READ; two wheels with a motor ESTIMATE |
+| Front of the node backplanes, bars, heavy cables, leads of the power bay | | none | ESTIMATE |
+| Bundle in white spiral wrap beside the front cages | | cards | SEEN; its ends and the flat cables ESTIMATE |
 | Clear covers | three, in front of the front cages | cards | SEEN; size SCALED, brackets left out |
 | Cables between the cabinets | left out | seen only in part | |
 
-Order: door, front cover (slides to the right), narrow panel, clear covers, boards, louvred panels (slide sideways) and skirt, modules, blower and supply, end
-plate. FSG describes how the door, the front cover and the louvred panels move; the rest and all distances are ESTIMATES. The lamp boards
-stay in place, because the hall puts copies of the lamps there.
+Looked for and not found: a photo of a whole processing node board, of the power bay, of a blower, of the front side of the node backplanes. Searched
+in English and German on the web, at the museums that have a CM-5 and on pages of people who worked on it.
+
+Order: door, front cover (slides to the right), narrow panel and clear covers, boards of the networks, end plate and window, louvred panels (slide
+sideways) and skirt, node module, its memory and chips, blower, supply and breakers. FSG describes how the door, the front cover and the louvred
+panels move; the rest and all distances are ESTIMATES. The lamp boards stay in place, because the hall puts copies of the lamps there.
