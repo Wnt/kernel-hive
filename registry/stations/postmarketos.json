@@ -237,6 +237,6 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "SKIP",
-    "fixture": "postmarketOS v26.06 phosh; GNOME Console (kgx) maximized + focused ash prompt, 720x1440 portrait. Touch/swipe pixel-verifies; no HW-keyboard field."
+    "fixture": "postmarketOS v26.06 phosh; GNOME Text Editor open on an empty document, GNOME Console (kgx) behind it, 720x1440 portrait. Touch/swipe pixel-verifies; no HW-keyboard field."
   }
 }

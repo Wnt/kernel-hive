@@ -9,7 +9,7 @@ from machines import star8010_font as sf
 
 U = kb.U
 CUT = (7.0, 7.6)  # how much narrower and shorter a keytop is than its pitch
-BLACK, BEIGE, RED = (27, 28, 29), (199, 189, 167), (214, 74, 44)
+BLACK, BEIGE, RED = (27, 28, 29), (184, 176, 156), (214, 74, 44)
 LIGHT, INK = (232, 229, 215), (30, 29, 27)
 
 # --- the word mark ---------------------------------------------------------------
@@ -212,10 +212,10 @@ def face(w, h, items, ppm, bg, ink):
     d = art.ImageDraw.Draw(im)
     for kind, v, x, y, s in items:
         if kind == "w":
-            sf.draw(d, v, x, y, s, k, ink, 0.135 if s > 3 else 0.17)
+            sf.draw(d, v, x, y, s, k, ink, 0.15 if s > 3 else 0.2)
         elif kind == "col":
             for i, c in enumerate(v):
-                sf.draw(d, c, x, y + i * s * 1.36, s, k, ink, 0.17)
+                sf.draw(d, c, x, y + i * s * 1.36, s, k, ink, 0.2)
         elif kind == "rule":
             d.line([((x - v / 2) * k, y * k), ((x + v / 2) * k, y * k)], fill=ink, width=round(0.36 * k))
         elif kind == "hook":
@@ -255,7 +255,7 @@ def artwork(a):
 
     # the display's strip; the cabinet has the same one
     add("plate", plate(101, 13.6, 7.8, 17.3, 11.0, (68, 59, 47), (205, 197, 186), 18))
-    add("kplate", plate(66, 10, 6.0, 9.2, 8.0, (103, 96, 84), (224, 219, 211), 22))
+    add("kplate", plate(66, 10, 6.0, 9.2, 8.0, (139, 136, 130), (232, 229, 222), 22))
     add("digits", window(4).convert("RGBA"))
     add("label", label().convert("RGBA"))
     at.im.save(f"{a}/star8010_decals.png")

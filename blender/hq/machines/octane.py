@@ -18,7 +18,7 @@ import commodore as cbm
 import geo
 import pipeline as pl
 
-from machines import merge, octane_art, octane_front, octane_input, octane_rear, paint, place
+from machines import merge, octane_art, octane_front, octane_input, octane_live, octane_rear, paint, place
 from machines import octane_case as case
 from machines import octane_shape as shape
 from machines.octane_inside import open_art, open_kit
@@ -117,9 +117,9 @@ def build(a, arts):
         "cover": [case.cover(m)],
         "bezel": [case.left_strip(m), case.lower(m), case.back_roof(m), case.eave_run(m, 1), case.eave_run(m, -1), case.step_wall(m), *front.recess(m, arts), *front.switches(m, arts), *front.release(m), *low_print],
         "blanks": front.blanks(m),
-        "lamp": front.light_bar(m),
-        "door": [case.door(m), case.step_wall(m, True), *door_print],
-        "arm": front.arm(m),
+        "lamp": [*front.light_bar(m), *octane_live.glow(m)],
+        "door": octane_live.tag("door_front", case.door(m), case.step_wall(m, True), *door_print),
+        "arm": octane_live.tag("door_arm", *front.arm(m)),
         "system": rear.system_module(m, arts),
         "xio": rear.xio_module(m, arts),
         "pci": rear.pci_blank(m, arts),
@@ -155,6 +155,7 @@ def build(a, arts):
         "groups": {"octane": sets["body"], "keyboard": keys, "mouse": mouse, "cables": leads},
         "ground": paint(m["base"]),
         "noao": ("cables",),
+        "controls": octane_live.controls(AT, [ob for p in panels.values() for ob in p["parts"]], keys),
         "far": lambda: far(m),
         "far_size": 2048,
         "ao_size": {"octane": (2048, 2048), "keyboard": (1024, 1024), "mouse": (512, 512)},

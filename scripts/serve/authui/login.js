@@ -12,7 +12,7 @@
 // The code is left in the address bar on purpose (the device-link page strips
 // its own, which lives 60 seconds): this link is meant to be kept and re-opened.
 
-import { api, createCredential, getCredential, say, sayFailure, supported } from '/ui/common.js';
+import { afterSignIn, api, createCredential, getCredential, say, sayFailure, supported } from '/ui/common.js';
 
 const $ = (id) => document.getElementById(id);
 const msg = $('msg');
@@ -73,7 +73,7 @@ $('signin').addEventListener('click', async () => {
     publicKey = begun.publicKey;
     const credential = await getCredential(publicKey);
     await api('/auth/login/finish', { ceremonyId: begun.ceremonyId, credential });
-    location.href = '/';
+    location.href = afterSignIn();
   } catch (err) {
     sayFailure(msg, err, publicKey, 'Passkey sign-in was cancelled.');
     busy(false);
@@ -103,7 +103,7 @@ $('redeem').addEventListener('click', async () => {
     say(msg, 'Now create a passkey for this gallery…');
     const credential = await createCredential(publicKey);
     await api('/auth/redeem/finish', { ceremonyId: begun.ceremonyId, credential });
-    location.href = '/';
+    location.href = afterSignIn();
   } catch (err) {
     sayFailure(msg, err, publicKey, 'Passkey creation was cancelled.');
     busy(false);

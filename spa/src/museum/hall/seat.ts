@@ -185,6 +185,9 @@ export function lookAtDesk({ screen, keys, head = [], facing, down: lying, whole
   fillPicture([...screen, ...head, ...shown], ahead, aspect, eye, turned);
 }
 
+/** Metres before the eye that nothing is seen in. */
+export const NEAREST = 0.05;
+
 export class Seat {
   private machine: HallMachine | null = null;
   private desk: Desk | null = null;
@@ -194,7 +197,8 @@ export class Seat {
   /** 0 in the visitor's head, 1 at the machine. */
   private near = 0;
   private eye = new PerspectiveCamera();
-  private goal = new PerspectiveCamera();
+  /** Its `near`: how far from it the first thing is that belongs to what one uses. */
+  private goal = new PerspectiveCamera(FOV, 1, NEAREST);
   /** The desk and the shape of the picture that `goal` was made for. */
   private made: { desk: Desk; aspect: number; turned: boolean; bare: boolean } | null = null;
   private pose: Pose | null = null;
@@ -324,6 +328,8 @@ export class Seat {
     camera.position.lerp(this.eye.position, k);
     camera.quaternion.slerp(this.eye.quaternion, k);
     camera.fov += (fov - camera.fov) * k;
+    // What hangs before the machine, such as a lamp, is not seen from where one uses it.
+    camera.near = k === 1 ? Math.max(NEAREST, this.goal.near - this.eye.position.distanceTo(this.goal.position)) : NEAREST;
     camera.updateProjectionMatrix();
   }
 

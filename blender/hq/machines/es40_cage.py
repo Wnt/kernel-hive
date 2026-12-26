@@ -400,7 +400,8 @@ def upper_inside(m, arts):
 def band(m, n):
     """Black plastic frame behind a glossy band; the band itself is only a skin seen from the front."""
     a, b = front.STRIPS[n]
-    out = [slit(m, b - 3, a + 3, -212, 212, -6.0, "dark", 8)]
+    w = front.width((a + b) / 2) - 5.0  # inside the step of the middle part, or its ends show beside the band
+    out = [slit(m, b - 3, a + 3, -w, w, -6.0, "dark", 8)]
     for z in (a + 1.5, b - 1.5):
         out.append(rib(m, z, 3.0, 20, -204, 204, "dark"))
     return out

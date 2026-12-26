@@ -13,7 +13,7 @@ TOPCUT = (7.0, 6.4)
 # plain colours for small parts, all in one material
 SWATCH = {
     "white": "#e6e2d4", "yellow": "#d8c322", "orange": "#dd4a1c", "red": "#b3171c", "plug": "#7d858b", "maroon": "#6b1f22",
-    "socket": "#c9c8bf", "black": "#171717", "grey": "#6f6f6c", "cast": "#9b9992", "castside": "#838581", "mouse": "#d9c078", "rubber": "#1d1d1e", "key": "#26262a", "foam": "#0f0e0d",
+    "socket": "#c9c8bf", "black": "#171717", "grey": "#6f6f6c", "cast": "#898985", "castside": "#64686b", "mouse": "#d9c078", "rubber": "#1d1d1e", "key": "#26262a", "foam": "#0f0e0d",
 }  # fmt: skip
 
 
@@ -115,7 +115,7 @@ def mesh():
         for i in range(-1, 6):
             x, y = i * a + (j % 2) * a / 2, j * b / 2
             q = [(x * p, y * p), ((x + a / 2) * p, (y + b / 2) * p), (x * p, (y + b) * p), ((x - a / 2) * p, (y + b / 2) * p)]
-            d.line([*q, q[0]], fill=(140, 137, 128, 255), width=round(0.75 * p))
+            d.line([*q, q[0]], fill=(92, 90, 84, 255), width=round(0.6 * p))
     return im
 
 

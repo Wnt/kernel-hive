@@ -17,6 +17,7 @@ from machines import besm6_cabinet as cabinet
 from machines import besm6_desk as desk
 from machines import besm6_far as distant
 from machines import besm6_layout as lay
+from machines import besm6_live as live
 from machines import paint, place
 
 try:
@@ -73,7 +74,8 @@ def build(a, arts):
     m = materials(a)
     flat = arts["flat"]
     body, room, cards, desks, small, words, panes, panels, bays = [], [], [], [], [], [], [], {}, {}
-    caps = desk.caps(m, arts)
+    loose = {}
+    caps = desk.caps(m, arts, loose)
     marks = desk.decals(m, arts)
     for i, (x, y, turn) in enumerate(lay.PLACES):
 
@@ -98,6 +100,19 @@ def build(a, arts):
             panels[f"panel_side_{n}"] = {"of": "body", "parts": put([side]), "pivot": at(i, (s * 625, 240, 950)), "move": turned(i, (s * 20, 0, 0)), "order": 1}
             panels[f"panel_low_{n}"] = {"of": "body", "parts": put([low]), "pivot": at(i, (s * 290, 9, 350)), "move": turned(i, (0, -90, 0)), "order": 1}
             panels[f"panel_door_{n}"] = {"of": "body", "parts": put(door), "pivot": at(i, (s * 582, lay.D - 6, 950)), "axis": (0, 0, 1), "deg": s * -100, "order": 1}
+
+    def stand(i, parts):
+        x, y, turn = lay.PLACES[i]
+        return place(parts, (x, y, 0), turn)
+
+    controls = live.lamps(m, arts, stand, at)
+    out = desk.AXIS[2]  # out of the panel of a desk
+    names = dict(live.KEYS.values())
+    for n, (i, ob, p) in loose.items():
+        about = {"on": live.CLEAR} if n == "lamp_power" else {"press": turned(i, tuple(-live.PRESS * c for c in out)), "name": names[n]}
+        controls[n] = {"of": "small", "parts": stand(i, [ob]), "at": at(i, p), **about}
+    for d in controls.values():
+        (cards if d["of"] == "cards" else small).extend(d["parts"])
     for i in (1, 2):  # boxes along the axes of the room, so they are smaller than the cabinets
         c = at(i, (0, 240, 0))
         bays[f"cabinet_{i + 1}"] = ((c[0] - 330, c[1] - 60, 100), (c[0] + 330, c[1] + 60, 900))
@@ -110,7 +125,7 @@ def build(a, arts):
     glass.hide_render = True  # must neither shade nor hide what lies behind it in the bakes
     return {
         "groups": {"body": body, "room": room, "cards": cards, "desk": desks, "small": small, "words": words}, "noao": ("cards", "small", "words"),
-        "glass": glass, "panels": panels, "bays": bays, "ground": paint(m["pale"]), "far": lambda: far(m, flat), "far_size": 3072,
+        "glass": glass, "panels": panels, "controls": controls, "bays": bays, "ground": paint(m["pale"]), "far": lambda: far(m, flat), "far_size": 3072,
         "ao_size": {"body": (2048, 2048), "room": (1024, 1024), "desk": (2048, 2048)},
     }  # fmt: skip
 
@@ -121,5 +136,8 @@ def far(m, flat):
     for ln in list(sock.links):
         m["print"].node_tree.links.remove(ln)
     sock.default_value = 0
+    for ob in bpy.data.objects:  # Blender crashes when it bakes from 540 single faces; the same dark lens is drawn on the card behind each
+        if ob.name.startswith("lamp_") and ob.name != "lamp_power":
+            ob.data.clear_geometry()
     distant.close_gaps(bpy.data.objects["room"], flat["bm_void"])
     return distant.solids(m["bm_pale"])

@@ -7,6 +7,7 @@ import type { Lying } from './loose';
 import { A4 } from './sheet';
 
 export type Three = [number, number, number];
+interface XYZ { y: number; z: number }
 export type JointName = 'front' | 'inner' | 'leaf' | 'rear' | 'tray2' | 'lid' | 'power' | 'latch' | 'back' | 'home' | 'help';
 
 export const JOINTS: Record<JointName, { node: string; travel: Travel; speed?: number }> = {
@@ -72,6 +73,9 @@ export const SPOTS: Spot[] = [
   { name: 'tray2', on: 'tray2', low: [-207, 5, -70], high: [207, 66, 237], parts: ['tray2'], shows: [[-207, 5, 215], [207, 66, 237]] },
   { name: 'jamRear', low: [-105, 60, -225], high: [105, 200, -165], parts: ['jam-rear'], when: 'jamRear' },
   { name: 'rear', on: 'rear', low: [-167, 20, -238], high: [138, 301, -200], parts: ['rear-door'] },
+  // The pens on the table, each with room for a finger.
+  { name: 'ball', low: [50, 0, 262], high: [79, 14, 414] },
+  { name: 'marker', low: [79, 0, 262], high: [110, 20, 414] },
   { name: 'cord', low: [-185, 296, -245], high: [-150, 330, -210], parts: ['cord'] },
   // The case itself: nothing to use, but what is behind it is out of reach.
   { name: 'case', low: [-207, 0, -219], high: [207, 262, 167] },
@@ -87,7 +91,8 @@ export interface Placed extends Lying { on?: JointName }
 /** Paper in the output bin, the lowest sheet: clear of the bin's own studs. */
 export const IN_BIN: Lying = { at: [-28.5, 277.8, 137.5], dip: 0.1046, size: A4 };
 export const IN_FEEDER: Placed = { at: [30, 395, -60], dip: 0.0923, size: [210, 240], on: 'lid' };
-export const ON_GLASS: Placed = { at: [40, 354.6, -38], dip: 0, size: [297, 210] };
+/** A sheet lies across the glass, the side that is scanned down. */
+export const ON_GLASS: Lying = { at: [40, 354.8, -38], dip: 0, size: A4 };
 export const IN_TRAY_2: Placed = { at: [0, 49, 72], dip: 0, size: [210, 262], on: 'tray2' };
 /** On the front door folded down: tray 1. */
 export const IN_TRAY_1: Placed = { at: [-14, 84.7, 388.5], dip: 0, size: A4 };
@@ -100,8 +105,9 @@ export const JAMMED: Record<string, Placed> = {
 export const ON_TABLE: Lying = { at: [-70, 1.2, 397], dip: 0, size: A4 };
 /** The slot above the bin, where a printed sheet comes out. */
 export const SLOT_Z = -8;
-/** Keeps a point of a loose sheet, `high` above the foot of its pile, out of the printer and the table. */
-export function outOfPrinter(at: Float32Array, i: number, high: number) {
+/** Keeps a point of a loose sheet, `high` above the foot of its pile, out of the printer and the table.
+ *  `glass`: the lid is up, and a sheet may lie under it. */
+export function outOfPrinter(at: Float32Array, i: number, high: number, glass = false) {
   const [x, y, z] = [at[i], at[i + 1], at[i + 2]];
   if (Math.abs(x) > 209 || z > 236 || z < -230) {
     at[i + 1] = Math.max(y, 1 + high);
@@ -117,12 +123,20 @@ export function outOfPrinter(at: Float32Array, i: number, high: number) {
     return;
   }
   if (x > -149 && x < 93 && z >= 100) return;
-  const top = z < 100 ? 414 : x < 0 ? 353 : 331;
+  const top = z < 100 ? (glass ? ON_GLASS.at[1] : 414) : x < 0 ? 353 : 331;
   if (y >= top) return;
   if (y > top - 25) at[i + 1] = top;
   else if (z > 190) at[i + 2] = 237;
   else if (x > 0) at[i] = x > 150 ? 210 : 92;
   else at[i] = x < -178 ? -210 : -148;
+}
+/** How much nearer to the eye a sheet from the table is carried at a point: until all of it is before the
+ *  printer or over its lid, whichever is less, or it would crumple at the front. One from the bin comes
+ *  out under the scanner, and is left alone. */
+export function carried(pile: 'bin' | 'pile' | 'glass', { y, z }: XYZ, eye: XYZ) {
+  if (pile !== 'pile') return 0;
+  const until = (short: number, by: number) => (short <= 0 ? 0 : by > 0.05 ? short / by : Infinity);
+  return Math.min(500, until(390 - z, eye.z), until(450 - y, eye.y));
 }
 /** The LINE jack at the back. */
 export const LINE_JACK: Three = [-168.8, 312, -219];
