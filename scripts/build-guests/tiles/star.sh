@@ -137,7 +137,8 @@ boot_tile() {
     -display dbus,p2p=on,audiodev=snd0 \
     -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
     -usb -device usb-tablet \
-    -chardev file,id=prn,path="${TILE_DIR}/printer.png",append=on -parallel chardev:prn \
+    -chardev file,id=prn,path="${TILE_DIR}/printer.png",append=on \
+    -device virtio-serial-pci,id=vs0,addr=0x10 -device virtserialport,bus=vs0.0,chardev=prn,name=printer \
     -netdev user,id=n0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 -device e1000,netdev=n0 \
     $LOADVM \
     -qmp unix:${QMP},server=on,wait=off -pidfile ${PID} \
@@ -153,6 +154,7 @@ boot_tile() {
 build_darkstar() {
   log "cloning + building Darkstar ${DARKSTAR_COMMIT:0:8} in the overlay ..."
   guest "cat > /tmp/pointer.patch" <"$(dirname "${BASH_SOURCE[0]}")/../patches/darkstar-absolute-pointer.patch"
+  guest "cat > /tmp/orders.patch" <"$(dirname "${BASH_SOURCE[0]}")/../patches/darkstar-orders.patch"
   guest "bash -s" <<REMOTE
 set -e
 M=${MEDIA_DIR}; mkdir -p "\$M"; cd "\$M"
@@ -162,7 +164,7 @@ fi
 cd Darkstar
 git fetch -q origin || true
 git checkout -qf ${DARKSTAR_COMMIT}
-git apply /tmp/pointer.patch
+git apply /tmp/pointer.patch /tmp/orders.patch
 nuget restore D.sln >/tmp/nuget.log 2>&1 || { tail -20 /tmp/nuget.log; exit 1; }
 xbuild /p:Configuration=Release D.sln >/tmp/xbuild.log 2>&1 || { tail -30 /tmp/xbuild.log; exit 1; }
 R=\$M/Darkstar/D/bin/Release

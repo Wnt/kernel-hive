@@ -18,11 +18,11 @@ chown -R root:root /opt/star/xns
 chmod -R u=rwX,go=rX /opt/star/xns
 chmod 755 /opt/star/xns/run /opt/star/xns/laser
 mv /opt/star/xns/xns@.service /etc/systemd/system/
-grep -qx lp /etc/modules || echo lp >>/etc/modules
-modprobe lp
-echo 'KERNEL=="lp0", GROUP="lp", MODE="0660"' >/etc/udev/rules.d/60-star-printer.rules
+grep -qx virtio_console /etc/modules || echo virtio_console >>/etc/modules
+modprobe virtio_console
+echo 'SUBSYSTEM=="virtio-ports", ATTR{name}=="printer", GROUP="lp", MODE="0660"' >/etc/udev/rules.d/60-star-printer.rules
 udevadm control --reload
-udevadm trigger --name-match=lp0
+udevadm trigger --subsystem-match=virtio-ports --action=add
 # The wire to the emulated Star: Darkstar speaks Dodo's hub protocol itself.
 C=/opt/star/run/star.cfg
 sed -i '/^HostPacketInterfaceName/d;/^NetHub/d' "$C"

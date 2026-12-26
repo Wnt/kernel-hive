@@ -1,7 +1,7 @@
 #!/bin/bash
-# The print engine: Dodo calls this with a job's PostScript file. Its pages go to the parallel
+# The print engine: Dodo calls this with a job's PostScript file. Its pages go to a virtio
 # port as PNG pictures, one after the other; QEMU writes them to a file, kh-prints reads it
-# (docs/lab/MACHINE-PRINTERS.md). The PostScript was made from what a visitor's document holds.
+# (docs/lab/MACHINE-PRINTERS.md). A parallel port took minutes for ten pages. The PostScript was made from what a visitor's document holds.
 set -u
 ps="$1"
 base="${ps%.ps}"
@@ -21,4 +21,4 @@ find "$pages" -name '*.png' -size +0 | sort | while read -r page; do
   [ "$(tail -c 8 "$page" | head -c 4)" = IEND ] && cat "$page"
 done | head -c 3900000 >"$pages/all"
 [ -s "$pages/all" ] || exit 1
-timeout 120 cat "$pages/all" >/dev/lp0
+timeout 120 cat "$pages/all" >/dev/virtio-ports/printer
