@@ -99,7 +99,7 @@
  "crayxmp": {"wave": 4, "lamps": ["lpn_0_high", "lpn_0_low", "lpn_1_high", "lpn_1_low", "lpn_2_high", "lpn_2_low", "lpn_3_high", "lpn_3_low"], "opens": [], "ask": "settled: no hinged doors, the covers are lifted off"},
 
  "o2": {"wave": 5, "lamps": ["power", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": "settled: the blue panel over the drive is no door, it is snapped on the front of the tray; power is yellow-green when the machine runs, red or amber on a fault; the 1600SW monitor is a model of its own (mon_1600sw)"},
- "octane": {"wave": 5, "lamps": ["power", "caps", "num", "scroll"], "opens": [], "ask": "the light bar"},
+ "octane": {"wave": 5, "lamps": ["power", "caps", "num", "scroll"], "opens": ["door_front", "door_arm"], "ask": ""},
  "onyx": {"wave": 5, "lamps": ["power"], "opens": ["door_upper", "door_lower"], "ask": ""},
  "fuel": {"wave": 5, "lamps": ["power", "caps", "num", "scroll"], "opens": ["door_front", "tray_cd"], "ask": ""},
  "voyager": {"wave": 5, "lamps": ["power"], "opens": ["flap_fd0"], "ask": ""},
