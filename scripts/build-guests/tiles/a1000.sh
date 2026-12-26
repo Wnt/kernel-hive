@@ -21,6 +21,10 @@
 # =============================================================================
 set -euo pipefail
 
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/media-cache.sh"
+set -e
+
 OS_ID=a1000
 ASSETS="${ASSETS:-/data/vms/sandbox/a1000/media}"
 OUT="${OUT:-/data/gallery-guests/A1000}"
@@ -34,6 +38,11 @@ EXTRAS_SRC="Workbench v1.2 rev 33.56 (1987)(Commodore)(A500)(GB)(Disk 2 of 2)(Ex
 KICK_BYTES=262144
 BOOTSTRAP_BYTES=65536
 ADF_BYTES=901120
+# Two program floppies: Deluxe Paint II (1987, PAL) and Textcraft 1.0, both from the
+# archive.org item commodore-amiga-applications-adf. Only their desktop icons are
+# moved clear of the others: amiga-apps.py icon <adf> 430 40, and 430 10.
+DPAINT_SHA=7b0de8011487abc949f86023fb80888788b237caa2f6a500829b688b6424ad41
+TEXTCRAFT_SHA=fa8781b2cfb516afe6d37ad50fccc4bc4aa100a03a90ce8dcdc67f4655309c2b
 
 log() { printf '[build:%s] %s\n' "$OS_ID" "$*" >&2; }
 die() {
@@ -76,9 +85,13 @@ install -m 0644 "$ASSETS/$KICK_SRC" "$ROM_OUT/kick12-r33.180.rom"
 install -m 0644 "$ASSETS/$BOOTSTRAP_SRC" "$ROM_OUT/a1000-bootstrap.rom"
 install -m 0644 "$ASSETS/$WB_SRC" "$OUT/wb12.adf"
 install -m 0644 "$ASSETS/$EXTRAS_SRC" "$OUT/extras12.adf"
+media_cache_require "sha256:$DPAINT_SHA" "$OUT/dpaint2.adf" "a1000/dpaint2.adf"
+media_cache_require "sha256:$TEXTCRAFT_SHA" "$OUT/textcraft.adf" "a1000/textcraft.adf"
 
 log "stage complete."
 report "$ROM_OUT/kick12-r33.180.rom"
 report "$ROM_OUT/a1000-bootstrap.rom"
 report "$OUT/wb12.adf"
 report "$OUT/extras12.adf"
+report "$OUT/dpaint2.adf"
+report "$OUT/textcraft.adf"

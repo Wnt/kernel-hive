@@ -1,6 +1,6 @@
 # something to do on every machine: facts for release notes
 
-**What changed (26 December 2026):** 35 machines now offer a program of their era right
+**What changed (26 December 2026):** 40 machines now offer a program of their era right
 after a reset: a page to write on, or something to draw with, open or one double-click away.
 
 - The [Xerox Star](station:star) and the [Xerox 6085](station:daybreak) have a blank
@@ -11,6 +11,12 @@ after a reset: a page to write on, or something to draw with, open or one double
   program Sketch.
 - [Mac OS 7.5.3](station:macos753) and [Mac OS 9](station:macos9) have AppleWorks 5, and
   [BeOS](station:beos) has Gobe Productive, its own office suite.
+- The Amigas have the paint program of their own year: Deluxe Paint II on the
+  [Amiga 1000](station:a1000), III on the [Amiga 500](station:amiga), IV on the
+  [Amiga 3000](station:a3000) and V on [AmigaOS 3.5](station:amigaos35). Each has a word
+  processor too: Textcraft, KindWords and ProWrite.
+- The Amiga 500's pointer moves again. It had been stuck since 25 December.
+- [Oberon](station:oberon) has a letter and a picture open, and its paint panel beside them.
 - The Windows, Linux, BSD and Unix desktops show their editors and paint programs.
 - The paper guides of the Star, the 6085, the Lisa, Medley and Visi On say how to begin.
 
