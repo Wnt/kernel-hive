@@ -17,9 +17,9 @@ locally only, none is in the repository. `gallery/NN` is `spa/public/posters/sin
 | Legends | Helvetica, letters 5.45 mm, words 2.5 mm; slanted ' and ", tall narrow square brackets (3.8 x 2.0 mm), heavier signs | `gallery/03`; `ql-video-refs/ql/keyboard/oikea-puoli-lahelta`; drawn with Nimbus Sans | SCALED |
 | Raised "sinclair" | outline traced for the Spectrum, 82.4 mm wide with the long r, glossy | `gallery/03` (same proportions, 10.6 mm high) | SCALED; relief ESTIMATE |
 | Raised "QL" | 12.9 x 7.5 mm, tail of the Q below the line | `gallery/03`; `photos/128208785310/10` | SCALED; relief ESTIMATE |
-| Power lamp | smoked window front left, 1.7 x 5.4 mm | `gallery/03`; `photos/128208785310/08` | SCALED |
-| Drive lamps | two red bars left of each slot on the ledge | `photos/128208785310/05`, `/10`; `more/drives/kasetti-paikallaan` | SCALED |
-| Microdrive slots | two, 33.4 x 7.1 mm, open down to the ledge, solid case between them | `photos/206674858649/09`; `photos/128208785310/10` | SCALED; the parts seen inside ESTIMATE |
+| Power lamp `lamp_power` | smoked window front left, 1.7 x 5.4 mm, olive while off; lit yellow | `gallery/03`; `photos/128208785310/08`; service manual, power-up test ("yellow power indicator") | SCALED; lit shade #ffd52e by eye |
+| Drive lamps `lamp_fd0`, `lamp_fd1` | a red bar left of each Microdrive slot on the ledge, dark red while off; MDV1 is the left one; lit while its motor runs | `photos/128208785310/05`, `/10`; `more/drives/kasetti-paikallaan` | SCALED; no photo shows them lit, #ff2a2a: ESTIMATE |
+| Microdrive slots | two, 33.4 x 7.1 mm, without flaps, open down to the ledge, solid case between them | `photos/206674858649/09`; `photos/128208785310/10` | SCALED; the parts seen inside ESTIMATE |
 | Front vent | 26 slots | `photos/206674858649/09`; `more/drives/kasetti-paikallaan` | SCALED |
 | Rear vent | 30 slots, open at the top edge | count `gallery/03`; shape `more/ports/takaa-net-virta-rgb-uhf` | SCALED |
 | Openings under the housing's rear edge | four, one pair with a post between | `open/kotelo-takaa-1`; `more/ports/takaa-net-virta-rgb-uhf` | SCALED |
@@ -53,7 +53,8 @@ UK distributor; a museum page (`open/LAHTEET.md`) says Taxan. `manual/s2`, `s3`,
 | Tube | 12 inch, 90 degrees (`manual/s8`); radius 485 mm; visible 232 x 163 mm | outline from the photo, same proportion in `manual/s2`, `s3` | outline SCALED; radius ESTIMATE (usual for 12 inch). The manual's display area, 238 x 176 mm, is a maximum and larger than the opening in the photo |
 | Frame, funnel, shelf, four flaps, two knobs, catches | | photo | SCALED |
 | Knobs | brightness; push-on power switch | named in `manual/s2` | SCALED |
-| Power lamp under POWER | sunk window 5.6 x 2.1 mm | `manual/s2` (LED power indicator); photo | SCALED; its red ESTIMATE |
+| Power lamp under POWER `lamp_monitor` | sunk window 5.6 x 2.1 mm, dark while off | `manual/s2` (LED power indicator); photo | SCALED; its red ESTIMATE |
+| Plates under the picture | fixed: the manual names no controls behind them, all presets are on the rear | `manual/s2`; photo | nothing opens |
 | Marks "sinclair", "VISION QL", BRIGHT, ON, OFF, POWER | "VISION" is hardly legible | photo | SCALED |
 | Vents on top | two fields at the rear edge, 14 slots each | photo | field SCALED, count about +-1 |
 | Screw at the side joint | mirrored on the unseen left side | photo | left side ESTIMATE |

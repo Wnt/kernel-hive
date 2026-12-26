@@ -15,7 +15,7 @@ RED, GREEN, BLUE = (196, 38, 52), (30, 142, 62), (30, 92, 172)
 SQUEEZE = "Helvetica Neue:style=Condensed Black"  # drawn leaning, see `lean`
 SANS, BOLD = "Helvetica Neue:medium", "Helvetica Neue:bold"
 KPPM = 9.0
-SWATCH = {"void": "#050506", "socket": "#1b1c1e", "gold": "#b8a878", "pcb": "#4c4a33", "red": "#5e2a38", "lamp": "#e2324a", "cable": "#3b3f44",
+SWATCH = {"void": "#050506", "socket": "#1b1c1e", "gold": "#b8a878", "pcb": "#4c4a33", "red": "#5e2a38", "lamp": "#6b2531", "cable": "#3b3f44",
           "groove": "#141517", "slot": "#1b1c1f", "rubber": "#26272a", "brass": "#a98048", "chrome": "#a9abac", "plug": "#2a2d31"}  # fmt: skip
 
 # --- the word mark: (x, y, corner radius) in the units of the scan, 1523 x 486 ------

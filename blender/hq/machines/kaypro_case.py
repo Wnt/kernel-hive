@@ -8,6 +8,7 @@ import math
 import geo
 
 from machines import kaypro_keys as kk
+from machines import kaypro_live as live
 from machines.kaypro_art import SIDE, front_edge
 
 W, H = 457.2, 203.2
@@ -112,7 +113,7 @@ def front(m, arts):
     out = [ob]
     for name, x, z, wd in (("t_a", 36.8, 139.0, 13.0), ("t_p", 36.4, 89.3, 11.6), ("t_b", 36.2, 52.5, 13.0)):
         out.append(wide(m, arts, name, wd, (x, PANEL - 0.1, z)))
-    out += lamp(m, 36.1, PANEL, 96.8, True)
+    out += lamp(m, 36.1, PANEL, 96.8, "ledpower")
     for x in (-178.0, -2.0, 175.5):
         out += front_screw(m, arts, x, PANEL - 1.6, 5.4)
     # dark behind the foremost side vents, where the stand-in for the insides ends
@@ -124,9 +125,9 @@ def discs(x, z, y, stations, n):
     return [geo.xz([(x + r * math.cos(2 * math.pi * i / n), z + r * math.sin(2 * math.pi * i / n)) for i in range(n)], y - d) for r, d in stations]
 
 
-def lamp(m, x, y, z, lit):
+def lamp(m, x, y, z, name):
     ring = geo.cylinder("ring", 3.7, y - 0.4, y + 0.5, "y", m["black"], (x, z), 20)
-    return [ring, geo.loft("led", discs(x, z, y, ((2.6, 0.4), (2.5, 1.5), (1.6, 2.5), (0.5, 2.9)), 20), m["lit" if lit else "lamp"], False, True)]
+    return [ring, geo.loft(name, discs(x, z, y, ((2.6, 0.4), (2.5, 1.5), (1.6, 2.5), (0.5, 2.9)), 20), m["lamp"], False, True)]
 
 
 def front_screw(m, arts, x, y, z, r=3.4):
@@ -175,13 +176,13 @@ def tube(m):
     return screen, edge
 
 
-def drive(m, lit):
+def drive(m, name):
     """Front of a full-height 5.25-inch drive; origin in the middle of its face, y 0 the face."""
     w, h = 149.1, 85.6
     ob = geo.box("drive", (w, 14.0, h), (0, 7.0, -h / 2), m["panel"], 0.8, 2)
     rim = geo.box("slotrim", (w - 1.2, 3.0, 14.4), (0, 0.4, -1.2), m["panel"], 0.9, 2)
     x0, x1 = -20.0, 20.0
-    # opening for the fingers: a ramp from the face back to the level of the slot, 35 % of the front high, then the dark throat behind the door
+    # opening for the fingers: a ramp from the face back to the level of the slot, 35 % of the front high; the door shuts what is above it
     way = [(-9, -24.6), (0, -24.6), (12.0, 5.6), (22, 5.6), (22, 37.6), (-9, 37.6)]
     geo.cut(ob, [geo.prism("s", way, "x", x0, x1, None)], m["ramp"])
     geo.cut(rim, [geo.prism("s", way, "x", x0, x1, None)], m["panel"])
@@ -191,19 +192,13 @@ def drive(m, lit):
             geo.cut(o, [geo.loft("s", sl, None)], m["panel"])
     geo.shade(ob, math.radians(20))  # the ramp ends in a crisp edge
     geo.shade(rim, math.radians(20))
-    out = [ob, rim, geo.box("throat", (w - 6, 1.0, 72), (0, 14.2, -30), m["void"], 0)]
-    # the door, folded up inside the top of the opening, with its two hinge lugs
-    out.append(geo.box("door", (38.8, 9.0, 4.6), (0, 3.2, 32.6), m["sheet"], 0.7, 1))
-    for s in (-1, 1):
-        out.append(geo.box("lug", (8.0, 3.0, 4.2), (s * 13.0, 3.6, 27.6), m["sheet"], 0.4, 1))
-    out.append(geo.box("lug", (18.0, 1.4, 1.6), (0, 6.0, 29.6), m["sheet"], 0.2, 1))
-    return out + lamp(m, -42.0, 0.0, -17.8, lit)
+    return [ob, rim, *live.throat(m, w), *live.door(m), *lamp(m, -42.0, 0.0, -17.8, name)]
 
 
 def drives(m):
     out = []
-    for z, lit in ((139.4, True), (53.4, False)):
-        out += [geo.move(p, (143.5, PANEL - 2.5, z)) for p in drive(m, lit)]
+    for z, name in ((139.4, "ledfd0"), (53.4, "ledfd1")):
+        out += [geo.move(p, (143.5, PANEL - 2.5, z)) for p in drive(m, name)]
     return out
 
 
@@ -240,7 +235,7 @@ def far_paint(m):
         out += [quad("p_dark", x - w - 1, x + w + 1, q - 0.9, q + 0.9) for q in (z - h, z + h) if q > low - 1]
         out += [quad("p_dark", x + s * w - 0.9, x + s * w + 0.9, low, z + h) for s in (-1, 1)]
         out += [quad("p_dark", a, b, z + 3.2, z + 9.0) for a, b in ((x - 70, x - 21), (x + 21, x + 70))]
-        out += [quad("p_dark", x - 20, x + 20, z + 5.6, z + 38), quad("p_ramp", x - 20, x + 20, z - 24.6, z + 5.6), quad("p_door", x - 19, x + 19, z + 33, z + 37, 0.2)]
+        out += [quad("p_dark", x - 20, x + 20, z - 3.4, z + 38), quad("p_ramp", x - 20, x + 20, z - 24.6, z - 3.4), quad("p_front", x - 19, x + 19, z - 2.3, z + 37, 0.2)]
     for x, z, w in ((36.8, 139.0, 13.0), (36.4, 89.3, 11.6), (36.2, 52.5, 13.0)):
         out += [quad("p_sheet", x - 8.5, x + 8.5, z - 2.6, z + 2.6), quad("p_print", x - w / 2, x + w / 2, z - 0.55, z + 0.55, 0.2)]
     return out

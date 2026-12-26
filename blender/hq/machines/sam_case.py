@@ -5,6 +5,7 @@ import math
 
 import geo
 from machines import sam_art as prints
+from machines import sam_live as live
 from parts import mark
 
 try:
@@ -121,14 +122,11 @@ def drive(m):
         out = [(a + (a - c) * k, b + (b - d) * k) for (a, b), (c, d) in zip(front, rear, strict=True)]
         return geo.loft("t", [geo.xz(out, -0.4), geo.xz(rear, depth)], None)
 
-    back = geo.box("fill_mech", (106, 5, 20), (61.5, 5.05, 4.0), m["void"], 0)
     geo.cut(ob, [funnel(11.0, 112.8, 11.0, 20.9, 3.6, 0.8, 5.0, 0.4, face)], m["case"])
     geo.cut(ob, [funnel(42.0, 81.0, 7.4, 22.6, 2.4, 2.4, 6.9, 1.0, face)], m["case"])
-    geo.cut(back, [cutbox(13.5, 113, 0, 7.2, 9.6, 21.8)], m["void"])
     geo.cut(ob, [cutbox(85.3, 101.0, -2, 6, 4.5, 11.0)], m["case"])
-    geo.cut(back, [cutbox(84.9, 101.4, 0, 7.0, 3.0, 9.55)], m["void"])
     geo.cut(ob, [cutbox(25.3, 31.9, -2, 0.35, 5.4, 8.9)], m["case"])
-    p = [ob, back]
+    p = [ob, *live.shaft(m)]
     p.append(geo.box("door", (98.6, 1.2, 5.9), (63.6, 4.2, 14.6), m["door"], 0.3, 1))
     p.append(geo.box("door", (36.0, 1.4, 5.2), (61.5, 3.6, 15.8), m["door"], 0.3, 1))
     p.append(geo.box("eject", (14.4, 5.6, 5.0), (93.1, 3.2, 5.3), m["door"], 0.6, 2))

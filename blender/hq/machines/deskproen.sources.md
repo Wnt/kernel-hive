@@ -77,6 +77,28 @@ are named by their video. Frames are in video-frames/deskproen/ (`internals`, `p
 
 Left out: serial numbers, dates and bar code numbers of the single machines.
 
+## Lamps and parts that open
+
+Names as in `deskproen_live.py` and `live_parts.json`. "Lit" is the colour given to the hall; every lamp is drawn unlit (until 26 December 2026 the monitor's lamp was drawn lit).
+HOOD = label inside the hood, F `logos/` NB-2ROTBIxk 03m05s. SRG = service guide of the Deskpro EN series, minitower (HP document c01129737), "Front Panel Controls and LEDs".
+
+| Lamp | Place | Meaning | Lit colour |
+|---|---|---|---|
+| `lamp_power` | lower strip, left of the power button: F2 01m50s | HOOD: green, on = computer on; green, blinking = suspend; red = fault | green: HOOD, and SEEN lit in F1 01m00s; red: HOOD |
+| `lamp_hd` | lower strip, right of the button, beside the disk mark: F2 01m50s | SRG: "Flashes when an ATAPI device, such as the hard drive, is active" | green ESTIMATE |
+| `lamp_cd` | small window of the CD-ROM drive: `178468110696/02` (SISTER MODEL) | SRG: "CD-ROM Drive Busy Indicator" | green ESTIMATE |
+| `lamp_fd0` | round lamp under the diskette slot: F2 01m50s | SRG: "Diskette Drive Activity Light" | green ESTIMATE |
+| `lamp_monitor` | left of the MV540's power button: M/03 | power | yellow-green, SEEN lit in M/03 |
+| `lamp_num`, `lamp_caps`, `lamp_scroll` | the three slots of the keyboard's lamp field: C/5591 | the three locks; HOOD: they flash for faults | green: HOOD; tone ESTIMATE |
+
+| Part | How it opens | Source | Status |
+|---|---|---|---|
+| `tray_cd` | door and tray come 122 mm out in 1.6 s; `button_cd` goes in 1 mm. The door is 19.1 mm high, so that it clears the edge of the front above it; the slim gap over the door is seen in F2 01m50s, on another drive | SRG: "CD-ROM Eject Button" | tray, its colour, inside and travel ESTIMATE |
+| `flap_fd0` | the brownish flap behind the slot turns inwards and up; a dark gap stays under it in the finger dip | flap and gap SEEN in F2 01m50s | way of turning and inside ESTIMATE |
+| `button_fd0` | goes in 2 mm, works no part | SRG: "Diskette Eject Button" | travel ESTIMATE |
+
+Not made to work: the microphone cover of the MV540 and the red COMPAQ hollow are fixed mouldings.
+
 ## Comparison views
 
 Cameras solved from the photos; the roll in degrees is in the view itself.
