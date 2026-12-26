@@ -76,14 +76,22 @@ def front(m, arts):
     ob = geo.loft("surround", g, m["greige"], False, False)
     geo.shade(ob, math.radians(26))
     k.append(ob)
-    screen, rim = geo.crt_face(GLASS[0] + 10, GLASS[1] + 12, TUBE_RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 16, corner=0)
+    screen, rim = geo.crt_face(
+        GLASS[0] + 10, GLASS[1] + 12, TUBE_RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 16, corner=0
+    )
     k.append(rim)
     x, z = -171.0, 300.0
-    seat = [geo.xz(geo.rrect(28.9 - 2 * i, 21.4 - 2 * i, 10.7 - i, 7, x, z), y) for i, y in ((0, 1.62), (0.35, 1.62), (0.45, 1.78), (0.46, 1.78))]
+    seat = [
+        geo.xz(geo.rrect(28.9 - 2 * i, 21.4 - 2 * i, 10.7 - i, 7, x, z), y)
+        for i, y in ((0, 1.62), (0.35, 1.62), (0.45, 1.78), (0.46, 1.78))
+    ]
     k.append(geo.loft("mseat", seat, m["mseat"], False, False))
     k.append(cbm.rounded(m, arts, "vp_mbadge", 28, 20.5, 10.2, (x, 1.45, z), (1, 0, 0), (0, 0, 1)))
     x, z = 153.8, 22.6
-    k += [geo.box("lampwell", (7, 1, 3.8), (x, 2.06, z - 1.9), m["dark"], 0.2, 1), *tag("lamp_monitor", geo.box("lamp", (5.8, 1, 2.7), (x, 1.95, z - 1.35), m["ledoff"], 0.2, 1))]
+    k += [
+        geo.box("lampwell", (7, 1, 3.8), (x, 2.06, z - 1.9), m["dark"], 0.2, 1),
+        *tag("lamp_monitor", geo.box("lamp", (5.8, 1, 2.7), (x, 1.95, z - 1.35), m["ledoff"], 0.2, 1)),
+    ]
     return k, screen
 
 
@@ -98,7 +106,11 @@ def on_flank(ob, y0):
 
 def housing(m, arts):
     """Rear cover: the rest of the hood, the step, the long lower part that draws in, grooves on top, controls on the right."""
-    k = [geo.loft("joint", [outline(W - 2.4, 1.2, H - 1.2, 10, y) for y in (SEAM - 4, SEAM + 4)], m["dark"], False, False)]
+    k = [
+        geo.loft(
+            "joint", [outline(W - 2.4, 1.2, H - 1.2, 10, y) for y in (SEAM - 4, SEAM + 4)], m["dark"], False, False
+        )
+    ]
     s = [section(W / 2 - 3, 3, H - 3, 9, SEAM + 0.6), section(W / 2 + 0.2, -0.2, H + 0.2, 11, SEAM + 0.6), section(W / 2 + 0.8, -0.8, H + 0.8, 11.5, SEAM + 1.2),
          section(W / 2 + 0.8, -0.8, H + 0.8, 11.5, HOOD - 5), section(W / 2 - 0.6, 0.6, H - 1, 10, HOOD - 1.4), section(W / 2 - 4, 3, H - 5, 8, HOOD),
          section(W / 2 - 4, 3, H - 12, 8, HOOD + 0.2)]  # fmt: skip
@@ -115,7 +127,9 @@ def housing(m, arts):
     geo.cut(body, cuts, m["floor"])
     # the sunk field of the controls, just behind the hood on the right flank
     y0, ln, z = 150.0, 98.0, CONTROLS
-    geo.cut(body, [on_flank(geo.prism("s", geo.rrect(ln, 18.6, 4.5, 4, ln / 2, z), "x", -6.5, 30, None), y0)], m["pearl"])
+    geo.cut(
+        body, [on_flank(geo.prism("s", geo.rrect(ln, 18.6, 4.5, 4, ln / 2, z), "x", -6.5, 30, None), y0)], m["pearl"]
+    )
     geo.shade(body, math.radians(26))
     x, c = -6.5, []
     c.append(geo.box("swframe", (2.4, 28.4, 14.6), (x + 0.9, 17.5, z - 7.3), m["black"], 0.5, 1))
@@ -127,20 +141,40 @@ def housing(m, arts):
         c.append(geo.prism("wheel", [(x - 2, y - w), *arc, (x - 2, y + w)], "z", z - 5.3, z + 5.3, m["teal"], 0.4, 1))
         c.append(geo.box("wheelgap", (0.5, 28.6, 13), (x + 0.1, y, z - 6.5), m["void"], 0))
     for y, name in ((10.0, "off"), (25.0, "on"), (50.5, "contrast"), (80.0, "sun")):
-        c.append(plate({"plate": m["decal"]}, arts, "vp_s_" + name, 9.5, 9.5, (0.12, y, z - 16.0), (0, 1, 0), (0, 0, 1)))
+        c.append(
+            plate({"plate": m["decal"]}, arts, "vp_s_" + name, 9.5, 9.5, (0.12, y, z - 16.0), (0, 1, 0), (0, 0, 1))
+        )
     return [*k, hood, body, *(on_flank(ob, y0) for ob in c)], body
 
 
 def rear(m, body):
     """Rear face: sunk strip with the mains inlet and the clamp of the video lead, an empty label field above it."""
+
     def field(x0, x1, z0, z1, d, r):
         return geo.prism("s", geo.rrect(x1 - x0, z1 - z0, r, 3, (x0 + x1) / 2, (z0 + z1) / 2), "y", D - d, D + 20, None)
 
     z = REAR0 + 34
-    geo.cut(body, [field(-HALF + 12, HALF - 12, REAR0 + 9, REAR0 + 60, 3, 2), field(-34, 34, REAR0 + 78, REAR0 + 156, 0.9, 1.2)], m["pearl"])
+    geo.cut(
+        body,
+        [field(-HALF + 12, HALF - 12, REAR0 + 9, REAR0 + 60, 3, 2), field(-34, 34, REAR0 + 78, REAR0 + 156, 0.9, 1.2)],
+        m["pearl"],
+    )
     k, x, y = [], HALF - 52.0, D - 3
     flange = geo.box("minlet", (33.4, 23.4, 25.6), (x, y - 10.2, z - 12.8), m["black"], 2.6, 3)
-    geo.cut(flange, [geo.prism("s", [(x + a, z + b) for a, b in ports.iec_outline(24.4, 16.6, 4.4, 1.2, False)], "y", y - 15, y + 9, None)], m["black"])
+    geo.cut(
+        flange,
+        [
+            geo.prism(
+                "s",
+                [(x + a, z + b) for a, b in ports.iec_outline(24.4, 16.6, 4.4, 1.2, False)],
+                "y",
+                y - 15,
+                y + 9,
+                None,
+            )
+        ],
+        m["black"],
+    )
     geo.cut(body, [geo.prism("s", geo.rrect(29, 22, 2, 2, x, z), "y", y - 16, y + 9, None)], m["void"])
     k += [flange, *inlet_pins(m, x, z, y)]
     x = EXIT[0]
@@ -157,12 +191,23 @@ def stand(m):
         return geo.xy(geo.rrect(fx - 2 * i, fy - 2 * i, max(r - i, 1), 4, 0, PIVOT), z)
 
     def ring(r, z):
-        return [geo.Vector((r * math.cos(2 * math.pi * i / 36), PIVOT + r * math.sin(2 * math.pi * i / 36), z)) for i in range(36)]
+        return [
+            geo.Vector((r * math.cos(2 * math.pi * i / 36), PIVOT + r * math.sin(2 * math.pi * i / 36), z))
+            for i in range(36)
+        ]
 
-    foot = geo.loft("foot", [lp(2, 0), lp(1.2, 0.6), lp(2.2, 12.4), lp(2.8, 13.4), lp(4.2, 14), lp(50, 16.5, 52)], m["pearl"])
+    foot = geo.loft(
+        "foot", [lp(2, 0), lp(1.2, 0.6), lp(2.2, 12.4), lp(2.8, 13.4), lp(4.2, 14), lp(50, 16.5, 52)], m["pearl"]
+    )
     geo.shade(foot, math.radians(26))
-    collar = geo.loft("swivel", [ring(64, 14), ring(62.6, 24.6), ring(62, 25.4), ring(58, 25.4)], m["pearl"], False, True)
-    bowl = geo.loft("bowl", [ring(50, 24.6 - LIFT), ring(61, 25.8 - LIFT), ring(76, 28.6 - LIFT), ring(92, 33.6 - LIFT), ring(92, 34)], m["pearl"])
+    collar = geo.loft(
+        "swivel", [ring(64, 14), ring(62.6, 24.6), ring(62, 25.4), ring(58, 25.4)], m["pearl"], False, True
+    )
+    bowl = geo.loft(
+        "bowl",
+        [ring(50, 24.6 - LIFT), ring(61, 25.8 - LIFT), ring(76, 28.6 - LIFT), ring(92, 33.6 - LIFT), ring(92, 34)],
+        m["pearl"],
+    )
     for ob in (collar, bowl):
         geo.shade(ob, math.radians(40))
     chin = geo.box("chin", (212, 150, 10), (0, 116, -8.4), m["pearl"], 1.2, 2)
@@ -185,7 +230,22 @@ def far(mat):
     hood = geo.loft("f", [bowed(*GLASS, GLASS_R, GLASS_BOW, CZ, lip(3), 3, 1), bowed(*GLASS, GLASS_R, GLASS_BOW, CZ, lip(-0.7), 3, 1), bowed(311, 240, 12, (0, 0), OPEN, 3, 3, 1),
                           bowed(W, H, 9, (0, 0), H / 2, 0.5, 3, 1), bowed(W + 1.6, H + 1.6, 10, (0, 0), H / 2, HOOD, 3, 1)],
                     mat, False, True)  # fmt: skip
-    body = geo.loft("f", [section(flank(HOOD), 0, SHELF, 10, HOOD - 8, 1), section(flank(BEND), LOW, SHELF, 10, BEND, 1), section(HALF, REAR0, REAR1, 10, D, 1)], mat)
-    foot = geo.loft("f", [geo.xy(geo.rrect(236 - 2 * i, 236 - 2 * i, r, 1, 0, PIVOT), z) for i, r, z in ((1, 6, 0.5), (2, 5, 14), (50, 46, 16))], mat)
+    body = geo.loft(
+        "f",
+        [
+            section(flank(HOOD), 0, SHELF, 10, HOOD - 8, 1),
+            section(flank(BEND), LOW, SHELF, 10, BEND, 1),
+            section(HALF, REAR0, REAR1, 10, D, 1),
+        ],
+        mat,
+    )
+    foot = geo.loft(
+        "f",
+        [
+            geo.xy(geo.rrect(236 - 2 * i, 236 - 2 * i, r, 1, 0, PIVOT), z)
+            for i, r, z in ((1, 6, 0.5), (2, 5, 14), (50, 46, 16))
+        ],
+        mat,
+    )
     ring = geo.cylinder("f", 70, 14, 40, "z", mat, (0, PIVOT), 8)
     return [pose(ob) for ob in (hood, body)] + [foot, ring]

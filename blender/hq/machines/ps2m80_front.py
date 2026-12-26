@@ -99,7 +99,7 @@ def panel(m, arts):
     up = geo.Vector((0, FLOOR, z2 - z0)).normalized()
     n = geo.Vector((0, -up.z, up.y))
     at = geo.Vector((50.5, FLOOR * q, 184.0))
-    for r, w, h, off, mat in ((0, 34.6, 25.2, 0.35, "tindark"), (1, 34, 24.6, 0.9, None)):
+    for r, w, h, off, mat in ((0, 35.3, 25.9, 0.35, "tindark"), (1, 34, 24.6, 0.9, None)):
         if mat:
             loops = [
                 [at + n * o + geo.Vector((1, 0, 0)) * x + up * y for x, y in geo.rrect(w, h, 12.0, 6)]
@@ -203,7 +203,7 @@ def switch_unit(m, arts):
         [
             geo.prism(
                 "s",
-                [(-3, top - 3.8), (9.6, top - 3.8), (15.0, top - 13.2), (15.0, top - 40), (-3, top - 40)],
+                [(-3, top - 3.8), (9.6, top - 3.8), (15.0, top - 13.2), (15.0, top - 34.7), (-3, top - 34.7)],
                 "x",
                 52.0,
                 69.2,
@@ -228,22 +228,22 @@ SWING = 17.0  # from on to off
 
 
 def paddle(m):
-    """The red switch in the position ON, as on the running machine: its plate slopes out and down to a lip."""
+    """The red switch in the position ON, as on the running machine: its plate slopes out and down past the lower edge of the block."""
     top = SWITCH[0]
     pts = [
         (14.5, top - 21.0),
         (12.6, top - 21.2),
-        (2.6, top - 28.8),
-        (1.6, top - 31.0),
-        (3.4, top - 32.0),
-        (14.2, top - 25.0),
+        (0.6, top - 32.6),
+        (-0.4, top - 34.9),
+        (1.4, top - 36.0),
+        (14.2, top - 25.6),
     ]
-    ob = geo.prism("paddle", pts, "x", 54.6, 68.4, m["red"], 0.5, 1)
+    ob = geo.prism("paddle", pts, "x", 53.2, 68.4, m["red"], 0.5, 1)
     neck = geo.prism(
         "paddle",
         [(14.6, top - 13.4), (13.6, top - 14.2), (12.8, top - 21.3), (14.6, top - 21.3)],
         "x",
-        54.6,
+        53.2,
         68.4,
         m["reddeep"],
     )

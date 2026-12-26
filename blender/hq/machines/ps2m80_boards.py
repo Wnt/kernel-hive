@@ -109,7 +109,9 @@ def adapter(arts, n=8):
     sheet(k, b, outline(b, lay.EDGE, lay.TOPS), "pcbesdi")
     k.at()
     e0, k0, k1, e1 = lay.EDGE
-    contacts(k, [(e0, k0, 4.0, 1.27, 0.85), (k1, e1, 4.0, 1.27, 0.85), *((p, q, b.h - 4.4, 2.54, 1.9) for p, q in lay.TOPS)])
+    contacts(
+        k, [(e0, k0, 4.0, 1.27, 0.85), (k1, e1, 4.0, 1.27, 0.85), *((p, q, b.h - 4.4, 2.54, 1.9) for p, q in lay.TOPS)]
+    )
     for c in b.chips:
         chip(k, c)
     small(k, b)
