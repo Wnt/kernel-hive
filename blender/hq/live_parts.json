@@ -113,7 +113,7 @@
  "pdp1": {"wave": 5, "lamps": [], "opens": [], "ask": "119 lamps of the console, by register and bit"},
  "pdp7": {"wave": 5, "lamps": [], "opens": [], "ask": "lamps of the console, by register and bit"},
  "cdc6600": {"wave": 5, "lamps": ["temp_high_1..4", "temp_low_1..4", "compressor_power"], "opens": ["door_wide"], "ask": "settled: what is behind a shut narrow door no photo shows"},
- "besm6": {"wave": 5, "lamps": [], "opens": [], "ask": "lamps of the desks, by field"},
+ "besm6": {"wave": 5, "lamps": ["power", "brz0_1..48", "brz1_1..48", "brz2_1..48", "brz3_1..48", "brz4_1..48", "brz5_1..48", "brz6_1..48", "brz7_1..48", "acc_1..48", "rmr_1..48", "grp_1..48", "pc_1..16"], "opens": [], "ask": "settled: bit 1 is the youngest and at the right; the three keys that can be pressed are buttons of the UU desk"},
  "elea9003": {"wave": 5, "lamps": [], "opens": ["door_tape"], "ask": "lamps of the desk, by field"},
  "mps803": {"wave": 3, "lamps": ["power"], "opens": ["lid_top", "flap_paper_l", "flap_paper_r"], "ask": ""},
  "xserve": {"wave": 6, "lamps": ["power", "lock", "uid_0", "uid_1", "cpu_a_0", "cpu_a_1", "cpu_a_2", "cpu_a_3", "cpu_a_4", "cpu_a_5", "cpu_a_6", "cpu_a_7", "cpu_b_0", "cpu_b_1", "cpu_b_2", "cpu_b_3", "cpu_b_4", "cpu_b_5", "cpu_b_6", "cpu_b_7", "ready_0", "ready_1", "ready_2", "hd_0", "hd_1", "hd_2", "link_0", "link_1", "link_2", "link_3", "net_0", "net_1", "supply", "monitor", "caps"], "opens": ["tray_hd0", "tray_hd1", "tray_hd2", "tray_tag"], "ask": ""},
