@@ -124,7 +124,7 @@ def supply(m, arts):
     # front: lamp, mark, model
     y = 0.64
     dome = [geo.xz([(20 + r * math.cos(math.pi * i / 7), 39 + r * math.sin(math.pi * i / 7)) for i in range(14)], yy) for r, yy in ((2.3, 0.8), (2.2, -0.4), (1.5, -1.3), (0.5, -1.6))]
-    p.append(geo.loft("psulamp", dome, m["ledon"], False, True))
+    p.append(geo.loft("psulamp", dome, m["lampoff"], False, True))
     p.append(mark(m, arts, "psu_front", arts["h"]["psu_front"], (19, y, 18.4), X, UPZ))
     p.append(mark(m, arts, "ps", arts["h"]["ps"], (-22, y, 9.4), X, UPZ))
     x, _, z = PSU_DC

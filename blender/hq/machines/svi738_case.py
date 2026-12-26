@@ -7,6 +7,7 @@ import math
 import geo
 import keyboard as kb
 from machines import svi738_art as prints
+from machines import svi738_live as live
 from parts import mark
 
 try:
@@ -110,15 +111,15 @@ def upper(m, arts):
     pitch = 34.7
     geo.cut(back, [geo.box("t", (29.2, 1.7, 12), ((i - 4.5) * pitch, y, REAR_TOP - 8), None, 0) for i in range(10) for y in ys], k)
     ramp = geo.prism("ramp", [(YR - 0.6, 55), (264.6, 55), (264.6, REAR_TOP + 0.02), (262.2, REAR_TOP + 0.5), (YR - 0.6, 58.9)], "x", -181.9, 181.9, k)
-    p = [front, mid, back, door, ramp]
+    p = [front, mid, back, door, ramp, *live.tub(m)]
     p.append(geo.box("fill_vents", (356, 32, 0.6), (0, 278, 46), m["void"], 0))
     p.append(geo.box("fill_vents", (66, 92, 0.6), (-150.4, 205, 50), m["void"], 0))
     p.append(rim(k))
     for n, x, y, up in (("io", 139.3, 129.9, ON), ("disk", 156.2, 129.9, ON)):
         p.append(slab("tablet", geo.rrect(13.4, 13.2, 0.5, 2, x, y), -0.4, 0.4, k))
         p.append(geo.decal("d_" + n, *size(arts, n), (x, y, deck(y) + 0.45), (1, 0, 0), up, m["decal"], arts[n][0]))
-    for x in (142.0, 160.3):
-        p.append(slab("lamp", geo.rrect(5.3, 2.0, 0.2, 1, x, 120.6), -2.0, -0.25, m["led"]))
+    for n, x in (("lamppower", 142.0), ("lampdisk", 160.3)):
+        p.append(slab(n, geo.rrect(5.3, 2.0, 0.2, 1, x, 120.6), -2.0, -0.25, m["led"]))
     p.append(geo.decal("d_xpress", *size(arts, "xpress"), (147.8, 293.8, REAR_TOP + 0.05), (1, 0, 0), FLATUP, m["decal"], arts["xpress"][0]))
     p.append(geo.decal("p_msx", *size(arts, "msx"), (155, 20.0, deck(20.0) + 0.06), (1, 0, 0), ON, m["plate"], arts["msx"][0]))
     p += badge(m, arts)
@@ -219,7 +220,7 @@ def lower(m, arts):
     p += ports.side(m, arts) + ports.rear(m, arts)
     geo.cut(body, [geo.box("t", (153.0, 25.0, 3.0), (0, PLATE_Y, 0), None, 0)], k)  # 0.4 deep
     p += underside(m, arts)
-    p.append(geo.box("fill_core", (340, 206, 26), (0, 160, 7), m["void"], 0))
+    p.append(live.core(m))
     return p
 
 
@@ -300,13 +301,16 @@ def drive(m):
     body = geo.box("drivefront", (6, 101, 31.5), (x - 3, 201.8, 25.8), m["drive"], 0.3, 1)
     geo.cut(body, [geo.box("t", (20, 91.5, 4.9), (x, 201.0, 44.0), None, 0)], m["void"])  # the slot
     geo.cut(body, [geo.box("t", (5, 47, 14), (x + 1.2, 202.0, 45.6), None, 0)], m["void"])  # finger notch over it
-    p = [body, geo.face("fill_drive", [(175, 151, 41), (175, 252, 41), (165, 252, 54), (165, 151, 54)], (1, 0, 0.8), m["void"])]
+    geo.cut(body, [geo.box("t", (20, 50.0, 7.3), (x, 201.7, 42.3), None, 0)], m["void"])  # way for the taller middle of the flap
+    p = [body, *live.room(m)]
     p.append(geo.box("slotroof", (4, 47, 1.2), (x - 3.0, 202.0, 55.2), m["drive2"], 0))
     p.append(geo.box("flap", (1.3, 91.0, 4.5), (x - 1.3, 201.0, 44.2), m["cream"], 0.3, 1))
     p.append(geo.box("flap", (2.0, 49.6, 6.4), (x - 0.5, 201.7, 43.0), m["cream"], 0.3, 1))  # its middle is taller and stands proud
-    p.append(geo.box("below", (1.1, 49.6, 14.2), (x - 0.2, 201.7, 28.6), m["drive2"], 0.3, 1))
+    p.append(geo.box("below", (1.1, 49.6, 13.7), (x - 0.2, 201.7, 28.6), m["drive2"], 0.3, 1))
     p.append(geo.box("corner", (1.4, 23.2, 16.0), (x + 0.1, 238.6, 28.4), m["drive"], 0.4, 1))
     btn = geo.box("eject", (3.4, 15.4, 6.3), (x + 1.4, 240.1, 29.6), m["drive2"], 0.6, 2)
+    for o in (body, p[-1]):
+        geo.cut(o, [geo.box("t", (9, 15.9, 6.8), (x, 240.1, 29.35), None, 0)], m["void"])  # its hole
     return [*p, btn]
 
 

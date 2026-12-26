@@ -24,7 +24,7 @@ KB, KL = 9.0, 11.0  # pixels a millimetre of the red bars and of two big labels;
 # plain small parts sample a flat patch of the atlas each: fewer draws
 SWATCH = {"void": "#060607", "black": "#17171a", "lead": "#141416", "rubber": "#1b1b1c", "key": "#e9e4d0", "reset": "#9a5a2c", "tan": "#b59a70", "board": "#3b3c45",
           "maroon": "#43282b", "nickel": "#b9b9b6", "gold": "#b99b52", "slate": "#50505f", "white": "#d8d6cc", "screw": "#a5a39c", "ledoff": "#4a1013",
-          "ledon": "#e02a30", "baffle": "#8f8d86", "strip": "#b3b1a5", "sheet": "#8a8883", "dark": "#4f4b45", "tin": "#a9a9a4", "red": "#b02a24"}  # fmt: skip
+          "lampoff": "#4a1216", "baffle": "#8f8d86", "strip": "#b3b1a5", "sheet": "#8a8883", "dark": "#4f4b45", "tin": "#a9a9a4", "red": "#b02a24"}  # fmt: skip
 
 U = 19.05
 R1, R2, R3, R4, R5 = 95.6, 76.4, 57.3, 38.1, 18.9

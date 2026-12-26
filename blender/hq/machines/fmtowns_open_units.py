@@ -171,7 +171,7 @@ def cd_unit(m, arts):
     b = m["blackpl"]
     x0, x1, z0, z1 = -65.6, 61.6, 75.6, 195.8
     cx = (x0 + x1) / 2
-    out = [geo.box("cdbody", (x1 - x0, 20, z1 - z0), (cx, 24.4 + 10, z0), b, 0.8, 2)]
+    out = [geo.box("cdbody", (x1 - x0, 18.9, z1 - z0), (cx, 34.95, z0), b, 0.8, 2)]
     out += [geo.box("cdrail", (5, 20, z1 - z0 - 8), (cx + q * 53, 46.2, z0 + 4), b, 0.6, 1) for q in (-1, 1)]
     out += [geo.box("cdcarrier", (113, 46, 1.6), (cx, 41, z), m["cage"], 0.3, 1) for z in (z0 - 2.2,)]
     w, h = 113, 116
