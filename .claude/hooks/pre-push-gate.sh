@@ -50,6 +50,13 @@ if [[ "${SKIP_GATE:-}" == "1" ]]; then
   exit 0
 fi
 
+# This box serves the public museum. A gate with a worker on every core made the
+# machines wait, and the load guard turned every visitor away (2026-12-26).
+if [[ -d /data/vms ]]; then
+  renice -n 19 -p $$ >/dev/null 2>&1 || true
+  export VITEST_MAX_WORKERS="${VITEST_MAX_WORKERS:-2}" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+fi
+
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # --- the base every range is measured from: merge-base with CURRENT main -----
