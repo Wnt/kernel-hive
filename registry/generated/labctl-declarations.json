@@ -758,6 +758,24 @@
       "udp_port": 54237,
       "notes": "HOST-NATIVE DingusPPC with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/g3aio/x11-runtime.sh; reset=a fresh forked copy of the ready desktop through reset.sock; mame.pid keeps the golden state, g3.pid names the copy that runs. Super is Command, Alt is Option."
     },
+    "g4cube": {
+      "dir": "/data/vms/streamhost/stations/g4cube",
+      "qmp": "/data/vms/streamhost/stations/g4cube/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54235,
+      "notes": "Mac OS X 10.1 under TCG on mac99,via=cuda (ADB keyboard and mouse). Absolute pointer through kh-ramabs: while the daemon holds ptr.sock nothing else may move the mouse. Sound through screamer. No network. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+    },
     "g5": {
       "dir": "/data/vms/streamhost/stations/g5",
       "qmp": "/data/vms/streamhost/stations/g5/qmp.sock",

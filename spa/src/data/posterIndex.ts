@@ -129,6 +129,9 @@ const POSTER_INDEX = {
   "g3aio": {
     "hero": "/posters/g3aio/desktop.webp"
   },
+  "g4cube": {
+    "hero": "/posters/g4cube/desktop.webp"
+  },
   "g5": {
     "hero": "/posters/g5/desktop.webp"
   },
