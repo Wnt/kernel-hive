@@ -195,10 +195,5 @@
   },
   "notes": [
     "The ROM is Tandy's and Microsoft's and is not in the repo; docs/guests/trs80m3.md has the source of every file."
-  ],
-  "listing": {
-    "state": "hidden",
-    "reason": "New on 26 December 2026. It waits for the lead's word; drop this block to announce it.",
-    "since": "2026-12-26"
-  }
+  ]
 }
