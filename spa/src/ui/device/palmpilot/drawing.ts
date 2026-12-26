@@ -11,11 +11,12 @@
 //
 //  Keysyms: the four application buttons are F1-F4, the scroll buttons the
 //  Up and Down arrows and power F8 — stations/palmos/palmos.keymap turns their
-//  scancodes into the driver's own buttons.
+//  scancodes into the driver's own buttons. The HotSync button, F9, is on the
+//  cradle that the PalmPilot stands in.
 // ============================================================================
 
 import type { DeviceDrawing, DeviceKey } from '../deviceTypes';
-import { ART, BUTTON_Z, GLASS, H, mm, W } from './geometry';
+import { ART, BUTTON_Z, CRADLE, GLASS, H, mm, SYNC, W } from './geometry';
 import { Outline } from './Outline';
 
 const DOT = 0.355;
@@ -38,12 +39,16 @@ const KEYS: DeviceKey[] = [
   { id: 'up', kind: 'key', keysym: 0xff52, hint: 'Scroll up', codes: ['ArrowUp'], cap: 'none', box: mm(-4.4, 12.6, 6.2, 18.6) },
   { id: 'down', kind: 'key', keysym: 0xff54, hint: 'Scroll down', codes: ['ArrowDown'], cap: 'none', box: mm(-4.4, 5.7, 6.2, 11.7) },
   { id: 'power', kind: 'key', keysym: 0xffc5, hint: 'Power', codes: ['F8'], cap: 'none', box: mm(-40, 9.2, -33.4, 19.2) },
+  {
+    id: 'hotsync', kind: 'key', keysym: 0xffc6, hint: 'HotSync: exchange with the PC', codes: ['F9'], cap: 'none',
+    box: { x: SYNC.x - SYNC.r, y: SYNC.y - SYNC.r, w: 2 * SYNC.r, h: 2 * SYNC.r },
+  },
 ];
 
 export const PALMPILOT_DRAWING: DeviceDrawing = {
   id: 'palmpilot-professional',
   name: 'PalmPilot Professional',
-  viewBox: { w: W, h: H },
+  viewBox: { w: W, h: H + CRADLE },
   touch: 'stream',
   buttons: true,
   screenPixels: { w: 160, h: 220 },

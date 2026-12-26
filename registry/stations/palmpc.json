@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "id": "palmpc",
+  "era_year": 1997,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 100,
+        "prelude": "",
+        "value": {
+          "key": "palmpc",
+          "script": "tiles/palmpc.sh",
+          "outputDir": "PalmPC",
+          "class": "retro",
+          "estimated": "~40m",
+          "automation": "guided",
+          "produces": "palmpc-golden.qcow2",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "palmpc",
+      "value": {
+        "os": "Windows 95 OSR2.5",
+        "win": "qemu",
+        "mouse": {
+          "a": [
+            150,
+            450
+          ],
+          "b": [
+            600,
+            180
+          ]
+        },
+        "kbd": "super",
+        "kbd_reset": "Escape",
+        "kbd_note": "Super opens Start menu",
+        "audio_trigger": "tone",
+        "validated": true,
+        "note": "800x600; SB16; no network card"
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/palmpc",
+      "qmp": "/data/vms/streamhost/stations/palmpc/qmp.sock",
+      "pointer_mode": "warpd",
+      "warpd_port": null,
+      "warpd_addr": "unix:/data/vms/streamhost/stations/palmpc/com2.sock",
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54249,
+      "notes": "No network card, so no exec and no UI agent: use labctl key, type and shot. Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both."
+    }
+  },
+  "render": {
+    "signalOrder": 127,
+    "stationsManifestOrder": 106,
+    "stationsManifestPrelude": "\n# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.0, no\n#   network card. COM1 is the HotSync cradle's cable, COM2 the pointer agent (warpcom.c).\n",
+    "bringUpGroup": 4,
+    "bindingOrder": 134,
+    "bindingPrelude": "",
+    "goldenOrder": 106,
+    "actionMapOrder": 55
+  },
+  "stationDir": "palmpc",
+  "lifecycle": "production",
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54249,
+    "fps": 30,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "warpd",
+      "method": "warpd-agent",
+      "absolute": true,
+      "present": true,
+      "device": "ps2",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ],
+      "agentAddress": "unix:/data/vms/streamhost/stations/palmpc/com2.sock",
+      "buttons": "qemu",
+      "paceMs": 8,
+      "buttonDelayMs": 40
+    },
+    "slot": 249
+  },
+  "guestDoc": "docs/guests/palmpc.md",
+  "credentialsRef": "guest/palmpc",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "palmpc",
+      "SH_QMP": "/data/vms/streamhost/stations/palmpc/qmp.sock",
+      "SH_PORT": "54249",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_POINTER": "warpd",
+      "SH_WARPD_ADDR": "unix:/data/vms/streamhost/stations/palmpc/com2.sock",
+      "SH_WARPD_BUTTONS": "qemu",
+      "SH_AUDIO": "on",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/palmpc/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/palmpc/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10",
+      "SH_WARPD_PACE_MS": "8",
+      "SH_WARPD_BUTTON_DELAY_MS": "40"
+    },
+    "vmidLabel": 249,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "palmpc",
+        "--vmid",
+        "249",
+        "--udp",
+        "54249",
+        "--pointer",
+        "warpd",
+        "--warpd-addr",
+        "unix:/data/vms/streamhost/stations/palmpc/com2.sock",
+        "--warpd-buttons",
+        "qemu",
+        "--warpd-button-delay-ms",
+        "40",
+        "--warpd-pace-ms",
+        "8",
+        "--audio",
+        "on",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/palmpc/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/palmpc/station.env.fixture"
+      ],
+      "deviceSetId": "palmpc-current",
+      "launcher": "streamhost/stations/palmpc/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/palmpc/station.env.fixture",
+      "auxFiles": [],
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "machine": "pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm",
+      "accel": "kvm",
+      "cpu": "pentium,-apic",
+      "memoryMB": 256,
+      "smp": 1,
+      "vga": "std",
+      "deviceSetSummary": [
+        "-name streamhost-palmpc",
+        "-enable-kvm -m 256 -smp 1",
+        "-machine pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm -cpu pentium,-apic",
+        "-rtc base=localtime",
+        "-boot c",
+        "-vga std",
+        "-display dbus,p2p=on,audiodev=snd0",
+        "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
+        "-drive file=\"$DISK\",format=qcow2,if=ide -nic none",
+        "-chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1",
+        "-chardev socket,id=com2,path=$D/com2.sock,server=on,wait=off -serial chardev:com2",
+        "-qmp unix:$D/qmp.sock,server=on,wait=off",
+        "-pidfile $D/qemu.pid"
+      ],
+      "sourceDeviceSet": {
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "machine": "pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm",
+        "accel": "kvm",
+        "cpu": "pentium,-apic",
+        "memoryMB": 256,
+        "smp": 1,
+        "vga": "std",
+        "deviceSetSummary": [
+          "-name streamhost-palmpc",
+          "-enable-kvm -m 256 -smp 1",
+          "-machine pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm -cpu pentium,-apic",
+          "-rtc base=localtime",
+          "-boot c",
+          "-vga std",
+          "-display dbus,p2p=on,audiodev=snd0",
+          "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
+          "-drive file=\"$DISK\",format=qcow2,if=ide -nic none",
+          "-chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1",
+          "-chardev socket,id=com2,path=$D/com2.sock,server=on,wait=off -serial chardev:com2",
+          "-qmp unix:$D/qmp.sock,server=on,wait=off",
+          "-pidfile $D/qemu.pid"
+        ]
+      },
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "tracked launcher is the live one; the checkpoint of 2026-12-26 was made from a cold boot on this device set"
+      }
+    },
+    "bringUpOrder": 134
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#5f7a6d",
+    "eraLabel": "1997 · Windows 95 — the PalmPilot's PC"
+  },
+  "museum": {
+    "id": "palmpc",
+    "displayName": "PalmPilot's PC (Windows 95)",
+    "year": 1997,
+    "lineage": "Windows 9x",
+    "arch": "i386",
+    "ramMB": 256,
+    "era": "1990s",
+    "accent": "#5f7a6d",
+    "eraSoftware": [
+      "PalmPilot Desktop 2.0",
+      "HotSync Manager 2.0",
+      "Microsoft Office 97 SR-1 (Word, Excel, PowerPoint, Access)",
+      "Notepad"
+    ],
+    "periodBrowser": "none",
+    "iconicApps": [
+      "PalmPilot Desktop",
+      "HotSync Manager"
+    ],
+    "blurb": "The Compaq Deskpro 2000 on the other end of the PalmPilot's cradle. Press the cradle's button, and what you wrote on the PalmPilot is here; what you write here goes back into the pocket."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.0.2",
+    "source": "pve-qemu-kvm 11.0.2-1 (host package; machine types pc-*-11.0)"
+  },
+  "network": {
+    "status": "none",
+    "note": "No network card in the device set. Two serial ports: COM1 is the HotSync cradle of station palmos, COM2 the pointer."
+  },
+  "ui": "desktop",
+  "reset": {
+    "stationDir": "palmpc",
+    "pointer": "rel",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "PROVEN 2026-12-26 on a clone: exact on menus, buttons and lists through the COM2 agent; a click 10 ms after the last move lands 8 times of 8",
+    "keyboard": "PROVEN 2026-12-26 on a clone: a memo typed into PalmPilot Desktop",
+    "fixture": "Windows 95 at 800x600 with PalmPilot Desktop 2.0 on its Memo page (two memos, user Museum Visitor), HotSync Manager waiting on COM1; both machines think it is 1 January 1997. Reset together with palmos."
+  },
+  "notes": [
+    "The far end of the PalmPilot's HotSync cable: docs/guests/palmpc.md, scripts/hotsync/."
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New on 26 December 2026: the PC of the PalmPilot's HotSync cradle. It waits for its place in the hall and for the lead's word; drop this block to announce it.",
+    "since": "2026-12-26"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "state_dir": "/run/streamhost/hotsync",
+  "lease_dir": "/run/streamhost/wake",
+  "ends": {
+    "palm": { "station": "palmos", "socket": "/data/vms/streamhost/stations/palmos/cradle.sock" },
+    "pc": { "station": "palmpc", "socket": "/data/vms/streamhost/stations/palmpc/com1.sock" }
+  }
+}
