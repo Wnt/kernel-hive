@@ -118,6 +118,11 @@ STARRAIDERS_SHA256="46d084e428ac9b85be0f0e5fda8f1af28bc4157db528547fc57c73e3102f
 LASTWORD_URL="https://atari8.co.uk/wp-content/uploads/2015/03/LW32.zip"
 LASTWORD_SHA256="d97fc6f4ff412f92e391e253b30bca164e6fcfa5e84e9628d2e5896299f01d4b"
 
+# Micro-Painter (Datasoft, 1982): the program file from archive.org item
+# cssa8d_Micro_Painter_1982_Datasoft_US, staged by hand.
+MICROPAINTER_XEX="${MICROPAINTER_XEX:-$STAGE_DIR/MICROPNT.XEX}"
+MICROPAINTER_SHA256="02dd68315c9b3dfca0c22082d57467c4097912200eb68ccbfc536dc30f0e4c96"
+
 log() { printf '[build:%s] %s\n' "$OS_ID" "$*" >&2; }
 die() {
   log "ERROR: $*"
@@ -184,6 +189,8 @@ unzip -o -j "$STAGE_DIR/river_raid.zip" -d "$WORK/x" >/dev/null
 mv "$WORK/x/River Raid.xex" "$DISK/RIVRRAID.XEX"
 unzip -o -j "$STAGE_DIR/star_raiders.zip" -d "$WORK/x" >/dev/null
 mv "$WORK/x/Star Raiders.xex" "$DISK/STARRAID.XEX"
+echo "$MICROPAINTER_SHA256  $MICROPAINTER_XEX" | sha256sum -c --quiet || die "Micro-Painter missing or wrong at $MICROPAINTER_XEX"
+cp "$MICROPAINTER_XEX" "$DISK/MICROPNT.XEX"
 
 # The Last Word 3.2: pull LW.EXE + LW.CFG out of its DOS 2 disk image.
 unzip -o -j "$STAGE_DIR/LW32.zip" 'LW32DOS2_DISK1.atr' -d "$WORK/x" >/dev/null

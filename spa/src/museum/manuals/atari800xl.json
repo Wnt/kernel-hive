@@ -10,7 +10,7 @@
         },
         {
           "steps": [
-            "Press Enter. The drive needs about half a minute.",
+            "Press Enter. The drive needs about 40 seconds.",
             "When the page opens, write."
           ]
         },
@@ -50,8 +50,8 @@
             "Move the bar to MICROPNT.XEX with the down arrow, and press Enter.",
             "At the title press F1, the START key. Press Enter to leave the list of options.",
             "The arrow keys move the cross.",
-            "F2, the SELECT key, changes the letter in the corner: F fills, D draws, L makes straight lines.",
-            "Press F2 until it says D. Hold Left Alt and move with the arrows: that draws."
+            "F2, the SELECT key, changes the letter in the corner. Press it until it says D, for draw.",
+            "Hold Left Alt and move with the arrows: that draws."
           ]
         },
         {
