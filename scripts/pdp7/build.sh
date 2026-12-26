@@ -1,7 +1,7 @@
 #!/bin/bash
 # =============================================================================
 # Builds everything assets/pdp7 holds, from sources that are already here:
-#   simh/       Open SIMH 87eb7d5e        + patches/simh-graphic2.patch
+#   simh/       Open SIMH 87eb7d5e        + patches/simh-graphic2.patch, simh-lamps.patch
 #   pdp7-unix/  DoctorWkt/pdp7-unix 555eb30
 #   glass/      the window (Xlib), machine/ the disk's layout and SIMH's script
 # Needs: gcc, make, perl with DateTime, libx11-dev. Half a minute, one core.
@@ -15,6 +15,7 @@ mkdir -p "$OUT/bin"
 
 cd "$HERE/simh"
 patch -s -p1 --binary <"$HERE/patches/simh-graphic2.patch"
+patch -s -p1 --binary <"$HERE/patches/simh-lamps.patch"
 # No SDL, no network: the display goes out through shared memory.
 gcc -std=gnu99 -O2 -fno-strict-overflow -w -D_GNU_SOURCE -DPDP7 -DHAVE_GLOB -I. -IPDP18B -o "$OUT/bin/pdp7" \
   PDP18B/pdp18b_{dt,drm,cpu,lp,mt,rf,rp,stddev,sys,rb,tt1,fpp,g2tty,dr15,dpy}.c \

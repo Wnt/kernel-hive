@@ -24,8 +24,8 @@ point positions. Mean error 4, 5 and 5 pixels in pictures 2000 pixels wide. The 
 | U2's Zip drive | not modelled, an option; U1 has blanks there | U1, U2 | decision |
 | Floppy slot | 95.5 mm mouth, finger scallops, pale flap with dark corners, lamp hole, oval button | U1 | SCALED; depths ESTIMATE |
 | Power, disk lamp, reset | 15.5 and 9 mm buttons in cones of 23.6 and 15.6 mm, bar lamp in the power button, moulded symbols | U1 | SCALED |
-| Dell badge | 32 mm wide raised letters, blue with bright edge | U1 | SCALED, letters traced |
-| "Dimension XPS T500" plate | 32.4 x 11.2 mm; stems of "Dimension" 1.0 mm, 3 % of the width | U1 (`logos/dell-kilpi-tarrat`) | SCALED, stand-in Helvetica, squeezed and thickened |
+| Dell badge | 32 mm wide raised letters, deep blue with a bright sloping edge 0.4 mm wide | U1 (`logos/etulevy-alaosa-lahi`) | SCALED, letters traced; height ESTIMATE |
+| "Dimension XPS T500" plate | 32.4 x 11.2 mm; stems of "Dimension" 1.0 mm, 3 % of the width; in a seat with a thin dark joint | U1 (`logos/dell-kilpi-tarrat`, `-alaosa-lahi`) | SCALED, stand-in Helvetica, squeezed and thickened |
 | Stickers | Intel Pentium III, "Made in Europe", "Designed for Windows NT / 98" | U1; the same three on U3 | places SCALED; 19 x 25.4 mm and 25 mm sizes ESTIMATE |
 | Marks of wear on U1 | left out | U1 | decision |
 | Ring mark on both sides | 30 mm, in the middle of the panel | U4 and U5 against the length of the side cover | SCALED; groove depth ESTIMATE |
@@ -66,7 +66,9 @@ point positions. Mean error 4, 5 and 5 pixels in pictures 2000 pixels wide. The 
 | Swivel base | 228 mm across | U1 | SCALED; underside PENDING |
 | Keyboard, identity | Dell QuietKey, UK layout with the euro sign on 4 | U1 | seen |
 | Keyboard plan | 462 x 167 mm, keys at 19.05 mm | U1 | SCALED |
-| Keyboard heights, slope | 15 mm front, 5.2 degrees, 10 mm caps | U1 at an angle | ESTIMATE |
+| Keyboard heights, slope | 15 mm front, 5.2 degrees, 10 mm caps that start 3.2 mm below the case's face; walls of the wells in the case's colour | U1 (`keyboard/quietkey-vasen`), U2 at an angle | ESTIMATE |
+| Rear sheet | galvanised, pale grey with soft clouds: a tile made by the code | U1, and U3's empty case for the tone | tone by eye; the clouds invented |
+| Modem's line socket | contacts below, latch notch above | U1 (`ports/taka-kortit`) | SEEN |
 | Keyboard underside | beige lower shell inset below a seam, raised rear section, folded feet, two 11.6 mm and two 60 x 13 mm rubber pads, cord channel, four screws, 70 x 55 mm label without numbers | KQ. It is a US board; the underside of the UK board modelled was not seen | plan SCALED from KQ, heights ESTIMATE; for the UK board PENDING |
 | Mouse, identity | print reads only "Microsoft"; the body with a grey wheel is the one sold as IntelliMouse. The label underneath was not seen, so no version is claimed | U1 | ESTIMATE |
 | Undersides of mouse and monitor | plain, in the colour of the case | none | PENDING |

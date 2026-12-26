@@ -276,7 +276,7 @@ def part(i, obs):
 
 
 def cables():
-    """Loose leads: ribbon and power of the drive, the lead of the power supply."""
+    """Loose leads: ribbon and power of the drive, the lead of the power supply. The reach keeps them low, under the shield."""
     fx, fy = lay.mm(*lay.FLOPPY)
     px, py = lay.mm(*lay.FDPOWER)
     qx, qy = lay.mm(733, 523)
@@ -285,8 +285,8 @@ def cables():
     gx, gy, gz = lay.GROMMET
     return [
         {"wires": ["#b2b2b0"] * 33 + ["#a83a3a"], "r": 0.62, "a": op.end("cable_drive", (fx, fy - 3.2, ZB + 12.6), (0, -0.95, 0.25), (1.27, 0, 0)), "b": op.end("floppy_drive", (cx - 8, y1 + 6, z0 + 15), (0, 1, 0), (1.27, 0, 0))},
-        {"wires": ["#b82632", "#1c1c1e", "#1c1c1e", "#de7a2c"], "r": 0.75, "a": op.end("cable_drive", (px, py, ZB + 14), (0.75, 0, 0.6), (0, 2.5, 0)), "b": op.end("floppy_drive", (cx - 38, y1 + 4, z0 + 14), (0, 1, 0), (2.5, 0, 0))},
-        {"wires": ["#b82632", "#b82632", "#de7a2c", "#1c1c1e", "#1c1c1e", "#5f6266", "#683e8e"], "r": 0.95, "a": op.end("cable_power", (qx - 0.4, qy, ZB + 18.6), (-0.3, 0.2, 0.93), (0, 3.6, 0)), "b": op.end("psu", (gx + 6, gy, gz + 0.4), (1, 0, 0.1), (0, 1.0, 0))},
+        {"wires": ["#b82632", "#1c1c1e", "#1c1c1e", "#de7a2c"], "r": 0.75, "a": op.end("cable_drive", (px, py, ZB + 14), (0.75, 0, 0.6), (0, 2.5, 0)), "b": op.end("floppy_drive", (cx - 38, y1 + 4, z0 + 14), (0, 1, 0), (2.5, 0, 0)), "reach": [34, 10]},
+        {"wires": ["#b82632", "#b82632", "#de7a2c", "#1c1c1e", "#1c1c1e", "#5f6266", "#683e8e"], "r": 0.95, "a": op.end("cable_power", (qx - 0.4, qy, ZB + 18.6), (-0.86, 0.49, 0.13), (0, 3.6, 0)), "b": op.end("psu", (gx + 6, gy, gz + 0.4), (0.99, 0.14, 0.04), (0, 1.0, 0)), "reach": [40, 77]},
     ]  # fmt: skip
 
 

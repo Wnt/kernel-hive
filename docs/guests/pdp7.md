@@ -24,6 +24,7 @@ libutil and libm from it.
   listings in the archive of the Unix Heritage Society, with some commands written by the project.
 - `scripts/pdp7/patches/simh-graphic2.patch`: SIMH knows only the text of the GRAPHIC-2 display. The patch draws the
   display list of a program too, after Bell Labs' memo on the device, and publishes the lines in shared memory.
+- `scripts/pdp7/patches/simh-lamps.patch`, on top of it: the registers for the lamps, below.
 - `scripts/pdp7/glass`: the window. It starts SIMH, logs in, prints the paper, draws the scope and the card.
 - `scripts/pdp7/machine`: SIMH's script and the disk's layout, with `hello.b`, `make` and `notes` of the museum.
 
@@ -32,6 +33,14 @@ libutil and libm from it.
 `PDP7_ZOOM` is the number of steps of scale taken at the start of the game, without which the Earth is a dot.
 
 When the daemon stops the window, SIMH misses its heartbeat and stops itself.
+
+## The lamps
+
+SIMH writes the registers of its console and indicator panel into `work/lamps.bin`, about 250 times a second; the daemon
+reads them by `SH_REGISTER_LAMPS` in `station.env` and sends them to the hall ([HQ-LIVE-PARTS.md](../lab/HQ-LIVE-PARTS.md)).
+The order of the words is `LAMP_TABLE` in the patch. 137 of the model's 179 lamps have a source. The rest stay dark: the
+core's timing (`read_1` to `write_2`), the interrupt channels of a Type 172 that this machine does not have, the binary
+mode of reader and punch, and the switches single step, single instruction and repeat.
 
 ## Load
 

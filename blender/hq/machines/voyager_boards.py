@@ -18,20 +18,8 @@ FRONT = ((1, 0, 0), (0, 0, -1), (0, 1, 0))
 FLAT = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
 
 
-class Boards(gateway_boards.Kit):
-    def ribbon(self, *args):
-        """The shared one turns its two faces towards each other, which bakes black: here they look outwards."""
-        poly = self.poly
-        self.poly = lambda q, uv: poly(q[::-1], uv[::-1])
-        try:
-            super().ribbon(*args)
-        finally:
-            del self.poly
-        return self
-
-
 def Kit(arts, at=(0, 0, 0), rows=FLAT):
-    return Boards({"gwin": arts["inside"]}, (at, rows))
+    return gateway_boards.Kit({"gwin": arts["inside"]}, (at, rows))
 
 
 def feet(k, x, y, w, h, side, n, up, strip):

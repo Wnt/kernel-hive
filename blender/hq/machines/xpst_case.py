@@ -94,7 +94,7 @@ def recess(n=9):
 
 def cone(x, z, r0, r1, depth, y=None):
     y = yf(x) if y is None else y
-    n = 24
+    n = 40 if r0 > 10 else 28 if r0 > 5 else 16
     return geo.loft(
         "c",
         [geo.xz(ports.circle(q, n, x, z), yy) for q, yy in ((r0 + 0.25, y - 0.6), (r0, y), (r1, y + depth), (r1, 16))],
@@ -205,11 +205,11 @@ def disc(m, x, z, r, y0, key="beige", dome=0.9, n=24):
 def buttons(m, arts, lens):
     out = []
     x, z, rt, up = -24.5, fz(229.4), (1, 0, 0), (0, 0, 1)
-    out.append(disc(m, x, z, 7.75, 0.9))
+    out.append(disc(m, x, z, 7.75, 0.9, n=36))
     y = yf(x) - 0.13
     out.append(geo.decal("d_parc", 16, 16, (x, y, z), rt, up, m["decal"], arts["parc"][0]))
     out += live.tag("lamp_power", geo.box("bar", (1.8, 0.5, 7.6), (x, y + 0.14, z - 3.4), m["baroff"], 0.2, 1))
-    out.append(geo.cylinder("gap", 8.6, yf(x) + 3.6, yf(x) + 4.2, "y", m["void"], (x, z), 24))
+    out.append(geo.cylinder("gap", 8.6, yf(x) + 3.6, yf(x) + 4.2, "y", m["void"], (x, z), 40))
     x, z = -25.4, fz(267.3)
     out.append(geo.cylinder("gap", 5.3, yf(x) + 2.9, yf(x) + 3.5, "y", m["void"], (x, z), 20))
     out.append(disc(m, x, z, 4.45, 0.4, dome=0.7))
@@ -236,20 +236,21 @@ def badge(m, arts):
     for name, pts in (("D", print_art.D_OUT), ("E", print_art.E_OUT), ("L", print_art.L1), ("L", print_art.L2)):
         o = [(x0 + a * k, zt - b * k) for a, b in pts]
         y = yf(x0 + sum(p[0] for p in pts) / len(pts) * k)
-        lp = [[geo.Vector((x, yy, z)) for x, z in o] for yy in (y + 0.5, y - 1.7)]
+        lp = [[geo.Vector((x, yy, z)) for x, z in q] for q, yy in ((o, y + 0.5), (o, y - 1.0), (inset(o, 0.4), y - 1.7))]
         if name != "D":
             out.append(geo.loft("letter", lp, m["silver"], False, True))
             face = [
-                geo.Vector((x, y - 1.73, z)) for x, z in inset([(x0 + a * k, zt - b * k) for a, b in reach(pts)], 0.24)
+                geo.Vector((x, y - 1.73, z)) for x, z in inset([(x0 + a * k, zt - b * k) for a, b in reach(pts)], 0.42)
             ]
             out.append(geo.face("letterf", face, (0, -1, 0), m["blue"]))
             continue
         i = [(x0 + a * k, zt - b * k) for a, b in print_art.D_IN]
-        d = geo.prism("letter", o, "y", y - 1.7, y + 0.5, m["silver"])
-        geo.cut(d, [geo.prism("c", i, "y", y - 3, y + 3, None)], m["silver"])
+        d = geo.loft("letter", lp, m["silver"], True, True)
+        eye = [[geo.Vector((x, yy, z)) for x, z in q] for q, yy in ((i, y + 3), (i, y - 1.0), (inset(i, -0.42), y - 1.75), (inset(i, -0.42), y - 3))]
+        geo.cut(d, [geo.loft("c", eye, None)], m["silver"])
         out.append(d)
-        f = geo.prism("letterf", inset(o, 0.24), "y", y - 1.73, y - 1.6, m["blue"])
-        geo.cut(f, [geo.prism("c", inset(i, -0.3), "y", y - 3, y + 3, None)], m["blue"])
+        f = geo.prism("letterf", inset(o, 0.42), "y", y - 1.73, y - 1.6, m["blue"])
+        geo.cut(f, [geo.prism("c", inset(i, -0.46), "y", y - 3, y + 3, None)], m["blue"])
         out.append(f)
     cz, rt, up = fz(327.2), (1, 0, 0), (0, 0, 1)
 
@@ -263,6 +264,9 @@ def badge(m, arts):
         ob = geo.wrap_decal("p_" + name, at, m["plate"], arts[name][0], q, 1)
         return ob
 
+    # the plate lies in a shallow seat, whose edge shows as a thin dark joint
+    row = [(x, yf(x) - 0.06) for x in (-26.4 + 16.45 * (i / 4 - 1) for i in range(9))]
+    out.append(geo.prism("seat", [*row, (row[-1][0], row[-1][1] + 1), (row[0][0], row[0][1] + 1)], "z", cz - 5.85, cz + 5.85, m["groove"]))
     out.append(bent("badge", 32.4, 11.2, -26.4, cz, 0.12))
     out.append(bent("intel", 19, 25.4, -62.3, fz(348.6), 0.1))
     out.append(bent("windows", 19, 25.4, 10.6, fz(349.6), 0.1))
