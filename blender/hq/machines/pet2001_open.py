@@ -13,6 +13,7 @@ import openable as op
 import pipeline as pl
 from machines import pet2001_case as case
 from machines import pet2001_inart, pet2001_inboard, pet2001_inmon
+from machines import pet2001_deck as dk
 from machines import pet2001_layout as lay
 
 try:
@@ -197,6 +198,7 @@ def datasette(m, uv, rects, obs):
     rear = [(65 * math.cos(t), -22 + 9 * math.sin(t) ** 0.8) for t in [math.pi * i / 12 for i in range(13)]]
     plan = [(cx + x, y) for x, y in [(-65, -166), (65, -166), *rear]]
     body = geo.prism("cassunder", plan, "z", zb, -4.0, m["black"], 2.0, 2)
+    geo.cut(body, [geo.move(dk.well(), (cx, 0, 0))], m["black"])
     k = bits.Kit(uv, rects)
     below(k, "tapelabel", 54, 26, cx - 2, -63, zb - 0.06)
     for x, y, r in (

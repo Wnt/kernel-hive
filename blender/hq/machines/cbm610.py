@@ -16,6 +16,7 @@ The connector panel stays on the tray with the main board: 3 screws from below.
 import commodore
 import geo
 import pipeline as pl
+from commodore_live import named
 from machines import cbm610_art, paint, place
 from machines import cbm610_case as case
 from machines import cbm610_keys as keys
@@ -122,7 +123,12 @@ def build(a, arts):
 
     x, y, z = AT_PC
     hinge = {"pivot": (x, y + case.REAR - 6, z + 30), "axis": (1, 0, 0), "deg": -75, "order": 1}
+    mx, my, mz = AT_MON
     return {
+        "controls": {
+            "lamp_power": {"of": "system", "parts": named(lid, "led"), "at": (x + 149.5, y - 2, z + 76), "on": "#ff2436"},
+            "lamp_monitor": {"of": "monitor", "parts": named(screen_parts, "mled"), "at": (mx + 141.5, my - 0.5, mz + 60), "on": "#4dff3a"},
+        },
         "groups": {"system": system, "keyboard": [], "monitor": screen_parts, "cables": leads},
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",), "under": 9.8, "far_size": 2048,
         "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "monitor": (1024, 1024)},

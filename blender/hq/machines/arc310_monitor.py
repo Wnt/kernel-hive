@@ -49,6 +49,31 @@ def bow(w, h, r, bx, bz, depth, n=8):
     return out
 
 
+HINGE = (-3.5 + LEAN * (28.6 - H), 28.6)  # y and z of the flap's hinge, along its foot
+
+
+def knobs(m, arts, face, x0, x1):
+    """The flap of the chin and the well behind it: three knobs at the left, volume and the button for green letters."""
+    y0, y1, z0, z1 = -PROUD, 28.0, 30.0, 51.0
+    out = [geo.box("mflap", (x1 - x0 - 0.4, 3.0, CH1 - CH0), ((x0 + x1) / 2, y0 + 1.5, CH0), m["mon"], 1.2, 2)]
+    a, b = x0 + 1.6, x1 - 1.6
+    geo.cut(face, [geo.box("s", (b - a, 60, z1 - z0), ((a + b) / 2, 0, z0), None, 0)])
+    r = lambda y: geo.xz([(a + 0.3, z0 + 0.3), (b - 0.3, z0 + 0.3), (b - 0.3, z1 - 0.3), (a + 0.3, z1 - 0.3)], y)  # noqa: E731
+    well = geo.loft("mwell", [r(0.0), r(y1)], m["dark"], False, False)
+    c = ((a + b) / 2, y1 / 2, (z0 + z1) / 2)
+    if sum((p.center - geo.Vector(c)).dot(p.normal) for p in well.data.polygons) > 0:
+        well.data.flip_normals()
+    out += [well, geo.box("mpanel", (b - a, 1.0, z1 - z0), ((a + b) / 2, y1 + 0.5, z0), m["mon"], 0)]
+    ring = ports.circle
+    for x, n in ((-45.2, "m_hc"), (-21.2, "m_bright"), (3.3, "m_contrast"), (76.5, "m_volume"), (101.0, "m_green")):
+        if n == "m_green":
+            out.append(geo.box("mknob", (4.6, 5.0, 8.0), (x, y1 - 2.0, 37.6), m["dark"], 0.5, 1))
+        else:
+            out.append(geo.loft("mknob", [[geo.Vector((x + p[0], y, 41.6 + p[1])) for p in ring(q, 18)] for q, y in ((5.2, y1), (5.0, y1 - 11), (4.4, y1 - 11.8))], m["dark"], False, True))
+        out.append(mark(m, arts, n, 1.7, (x, y1 - 0.06, 33.2), (1, 0, 0), (0, 0, 1)))
+    return [shear(o) for o in out]
+
+
 def front(m, arts):
     k, w = m["mon"], W / 2
     # frame: opening, face, rounded edge, then back to the joint while the bottom falls to the foot
@@ -67,6 +92,9 @@ def front(m, arts):
     edges = (-w, -59.2, 113.0, 141.0, w)
     for i, (p, q) in enumerate(zip(edges, edges[1:], strict=False)):
         g = 0.4
+        if i == 1:
+            out += knobs(m, arts, ob, p, q)
+            continue
         out.append(shear(geo.box("chin", (q - p - (g if 0 < i < 3 else g / 2), 10.6, CH1 - CH0), ((p + q) / 2, y0 + 5.3, CH0), k, 1.6, 2)))  # ends inside the frame's own rounding
     # mauve insert: flat frame, then the funnel to the glass
     n = 8

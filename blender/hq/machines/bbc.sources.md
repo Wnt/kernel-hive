@@ -23,7 +23,7 @@ Photo folders (all under the reference store): `E1` = `ebay-2026-12-22/bbc-micro
 | Key colours | red f0-f9, brown cursor keys and COPY, rest black | G1 | SCALED |
 | Key height over panel | 9 mm | G1, fit | ESTIMATE, +-2 mm |
 | ROM socket cover | 23.5 x 52.5 mm perforated outline, closed | WF rectified | SCALED |
-| Lamps | three red domes, 19 mm pitch, two-line names | WF, E2 03 rectified | SCALED |
+| Lamps `lamp_tape`, `lamp_caps`, `lamp_shift` | three red domes, 19 mm pitch, two-line names: cassette motor, caps lock, shift lock; dark red while off | WF, E2 03 rectified; caps lock lit red in X kotelo-kokonaan-bbcb-cub1431-01 | SCALED; lit shade by eye |
 | Clear strip | 373 x 30 mm, dark backing sheet, clear ends | WF, G1 | SCALED; height 3.5 ESTIMATE |
 | Speaker slots | 7, 3.5 x 18 mm, 6.45 pitch, round ends | E2 03, G1 | SCALED |
 | Lettering on strip | BRITISH BROADCASTING CORPORATION over MICROCOMPUTER SYSTEM, slab capitals, widths and heights from the photo | WF rectified, G1 | SCALED |
@@ -60,7 +60,7 @@ Photo folders (all under the reference store): `E1` = `ebay-2026-12-22/bbc-micro
 | Phosphor, black border | 287 x 217 mm with swollen sides; glass black outside it, black moulding round that | E3 01 fitted; X Cub front | SCALED |
 | Picture | 234 x 182 mm, dark border round it as on a lit Cub | E3 03, 10; X lit Cub, share of the phosphor | SCALED, +-8 mm |
 | Badge | block 45 x 15 mm running back to the flange, black label 41.5 x 12.3 with round corners, MICROVITEC 653 / cub in red, green, blue | E3 02 traced; loose 653 label and lit Cub in X for proportions and colours; block from X underside and front | SCALED |
-| Lamp | red, 8 mm square, in a 12 mm block | E3 01, 03; X Cub front and underside | SCALED |
+| Lamp `lamp_monitor` | red, 8 mm square, in a 12 mm block; dull dark red while off | E3 01 (off), 03 (lit); X Cub front and underside | SCALED |
 | Side vents | top 4 x 2 slots; low rear 2 x 4 slots, 8.9 mm pitch | E3 07, 10 rectified; X Cub sides | SCALED |
 | Rear vents | 4 x 2 slots at top and at bottom | E3 05 rectified | SCALED |
 | Rear screws | 2 top, 2 each side, 1 bottom, 1 black plug | E3 05 rectified | SCALED |
