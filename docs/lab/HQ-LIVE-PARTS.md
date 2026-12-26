@@ -51,6 +51,11 @@ The name says what the lamp means, and that is how the hall finds its state:
 | `lamp_caps`, `lamp_num`, `lamp_scroll` | the lock lamps of the keyboard, as the guest sets them |
 | `lamp_<own word>` | anything else, with a line in the list; `lamp_<word>_0`, `_1` ... for a row, from the left or from bit 0 |
 
+The state comes with the station's stream (`KIND_PARAMS` subtype 5, `streamhost/streamhost/src/lamps.rs`): on a
+QEMU station from the operation counts of its drives, which `kh-emu-run` serves on `lamps.sock`, and from the lock lamps
+the guest sets. A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply` and `<word>_power`
+are lit while the machine is on. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
+
 Every lamp is a node of its own, also in a row of forty: the hall joins them into one draw, so lamps
 do not count against the 30 draws. Two machines in one set (a terminal and its host) have their own files, and so their own names.
 

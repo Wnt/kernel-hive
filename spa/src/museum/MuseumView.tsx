@@ -317,6 +317,7 @@ function Visit({ tour, onError }: {
     open: (chosen) => {
       if (chosen.kind === 'board') showList(chosen.part);
       else if (chosen.kind === 'away') forget();
+      else if (chosen.kind === 'part') hall.current?.touch.click(chosen.part, chosen.station, chosen.id);
       else if (chosen.kind === 'card') read(chosen.station);
       else if (chosen.kind === 'manual') { did('guide', chosen.station); letGo(); setListed(null); setManual({ part: chosen.part, station: chosen.station }); }
       else if (chosen.kind === 'apart') takeApart(chosen, chosen.unit);
@@ -363,6 +364,7 @@ function Visit({ tour, onError }: {
       end = watchStation(vm, {
         onPicture: (picture) => hall.current?.show(part, vm.id, picture),
         onFrame: () => hall.current?.redraw(),
+        onWords: (words) => hall.current?.touch.tell(part, vm.id, words),
       });
     }, DWELL_MS);
     return () => {
@@ -380,7 +382,7 @@ function Visit({ tour, onError }: {
   const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
   const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
     : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? (thing.station === GOULD ? 'Read the printout' : `How to use ${seenName}`)
-      : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
+      : thing.kind === 'part' ? thing.name : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
   return (
     <div className={`museum${open ? '' : ' is-opening'}${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
       <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seated ? 'pointer' : undefined }} />

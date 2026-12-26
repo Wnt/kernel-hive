@@ -3,8 +3,8 @@
 // picture of the baked hall taken from where the machine stands, lamps included.
 import {
   Color, CubeCamera, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PlaneGeometry, PMREMGenerator, Scene, SphereGeometry, Vector3, WebGLCubeRenderTarget,
-  type Object3D, type Texture, type WebGLRenderer, type WebGLRenderTarget,
+  PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector3, WebGLCubeRenderTarget,
+  type Object3D, type Ray, type Texture, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -12,10 +12,14 @@ import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from '
 import { darkOutside, partOn } from './fit';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
+import type { LampWords } from '../../three/streamClient/lamps';
+import { LIT_LAMPS, LiveParts } from './parts';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 import { wholeGlass } from './tube';
 
 export const DESK = 0.72;
+/** A lit lamp beside a white screen: small as it is, it has to be brighter to be seen at all. */
+const LAMP_LIGHT = 2.5;
 /** How much of the light falls back from the paper that lies out of a printer. */
 const PAPER_SHADE = 0.3;
 const NEAR = 6.5;
@@ -119,6 +123,8 @@ const unlit = (error: unknown) => {
 
 export class ExactModels {
   readonly all: Exact[] = [];
+  /** The lamps and drives of the near models. */
+  readonly parts = new LiveParts();
   private pmrem: PMREMGenerator;
   /** Light for a machine before any has been caught: none, but in a picture of the same
    *  size as all others, for which the machines' shaders are made. */
@@ -213,7 +219,9 @@ export class ExactModels {
   private dress({ screen, sharp, far, light, place, machine }: Exact, group: Object3D) {
     const gain = gainOf(place.spec);
     group.traverse((part) => {
-      if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial)) return;
+      if (!(part instanceof Mesh)) return;
+      if (part.name === LIT_LAMPS) (part.material as MeshBasicMaterial).color.setScalar(LAMP_LIGHT * place.spec.screens * gain);
+      if (!(part.material instanceof MeshStandardMaterial)) return;
       const { material } = part;
       let glare = 1;
       if (part.name === 'screen' || part.parent?.name === 'screen') {
@@ -265,6 +273,21 @@ export class ExactModels {
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (!exact) return;
     this.dressAll(exact);
+  }
+
+  /** Whether a machine is on: a poster without a picture is not. */
+  private isOn({ machine, screen }: Exact) { return machine.station !== false || screen !== null; }
+
+  /** Lights its lamps by what it says; says whether anything looks different. */
+  tell(machine: HallMachine, words: LampWords | null) {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    return exact ? this.parts.tell(machine, this.isOn(exact), words) : false;
+  }
+
+  /** How far a ray gets before it meets a machine as it stands from afar. */
+  reaches(machine: HallMachine, { origin, direction }: Ray) {
+    const shape = this.shape(machine);
+    return (shape && new Raycaster(origin, direction).intersectObject(shape, true)[0]?.distance) ?? Infinity;
   }
 
   /** Lays a picture on the paper that comes out of a machine. */
@@ -353,6 +376,7 @@ export class ExactModels {
       // Its room may have been left meanwhile.
       if (!this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
       exact.sharp = sharp;
+      this.parts.prepare(near, exact.machine, this.isOn(exact));
       this.dress(exact, near);
       await this.warmed(near);
       if (this.closed || !this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
@@ -408,6 +432,7 @@ export class ExactModels {
   }
 
   dropKit(kit: Object3D) {
+    this.parts.forget(kit);
     kit.traverse((part) => {
       // The hall's light and the picture on the glass are shared with others.
       if (part instanceof Mesh && part.material instanceof MeshStandardMaterial) {

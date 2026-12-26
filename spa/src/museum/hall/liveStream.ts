@@ -1,6 +1,7 @@
 import { LinearFilter, SRGBColorSpace, VideoFrameTexture } from 'three';
 import { bindingFromManifest } from '../../three/archetypeRegistry';
 import { StreamClient } from '../../three/streamClient';
+import { onLamps, type LampWords } from '../../three/streamClient/lamps';
 import { streamhostSignalFor } from '../../three/streamSignal';
 import { usesWebRtcFallback } from '../../three/streamTransportSelect';
 import type { RuntimeVMManifestEntry } from '../../types';
@@ -15,6 +16,10 @@ function closeFrame(frame: VideoFrame | null) {
   }
 }
 
+/** On some stations QEMU runs the Linux that runs the machine's emulator: its drives are not the machine's. */
+export const heard = ({ emulatorFamily }: Pick<RuntimeVMManifestEntry, 'emulatorFamily'>, words: LampWords) => (
+  words.by === 'qemu' && emulatorFamily !== 'QEMU' ? null : words);
+
 /**
  * A view-only, single-attempt stream of one station onto a texture. StreamClient
  * keeps signaling, WebTransport, WebCodecs and ABR; this only hands its newest
@@ -22,7 +27,12 @@ function closeFrame(frame: VideoFrame | null) {
  */
 export function watchStation(
   vm: RuntimeVMManifestEntry,
-  { onPicture, onFrame }: { onPicture: (texture: VideoFrameTexture | null) => void; onFrame: () => void },
+  { onPicture, onFrame, onWords }: {
+    onPicture: (texture: VideoFrameTexture | null) => void;
+    onFrame: () => void;
+    /** The lamps of the machine; null when nobody tells of them any more. */
+    onWords: (words: LampWords | null) => void;
+  },
 ): () => void {
   const binding = bindingFromManifest(vm);
   // Decoded frames need the primary path; a fallback-only browser keeps the poster.
@@ -42,10 +52,13 @@ export function watchStation(
     window.removeEventListener('pagehide', stop);
     document.removeEventListener('visibilitychange', hide);
     onPicture(null);
+    deaf();
+    onWords(null);
     client.dispose();
     closeFrame(shown);
     texture.dispose();
   };
+  const deaf = onLamps(streamhostSignalFor(binding), (words) => onWords(heard(vm, words)));
   const hide = () => { if (document.visibilityState === 'hidden') stop(); };
   const client = new StreamClient({
     // Only looks: takes nobody's turn, and wakes nothing when the host is full.

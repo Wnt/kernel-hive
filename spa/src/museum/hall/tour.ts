@@ -19,6 +19,8 @@ export interface Tour { parts: TourPart[]; stops: Stop[]; boards: Board[] }
  *  room's entrance, or the sign on the printer that came beside a machine, which takes it away again. */
 export type Thing = { kind: 'machine' | 'card' | 'manual' | 'away'; part: number; station: string }
   | { kind: 'apart'; part: number; station: string; unit: Unit }
+  /** A drive or a door on a machine, or its button; `name` says what a click does. */
+  | { kind: 'part'; part: number; station: string; id: string; name: string }
   | { kind: 'board'; part: number };
 
 const FOV = { machine: 44, room: 64 };
