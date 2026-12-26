@@ -23,6 +23,15 @@ after a reset: a page to write on, or something to draw with, open or one double
   a text editor by themselves; Sony's machine has its bitmap painter beside it.
 - [PC/GEOS](station:pcgeos) shows GeoWrite and GeoDraw at once, [Debian 2.2](station:debian22)
   has GIMP and Gnumeric on its panel, and Android and postmarketOS have a note to write on.
+- Home computers and CP/M machines get the office programs of their day, and their paper
+  guides show the keys: WordStar on the [Kaypro II](station:cpm22), the [SVI-738](station:svi738)
+  and the [SV-328](station:svi328cpm), WordPro 4 and VisiCalc on the [CBM 8032](station:cbm8032),
+  Wordwise and ViewSheet in the [BBC Micro](station:bbcmicro), Tasword Two on the
+  [ZX Spectrum](station:zxspectrum), Micro-Painter on the [Atari 800XL](station:atari800xl) and
+  Acorn's editor Twin on the [ARM Evaluation System](station:armeval). The
+  [ZX81](station:zx81) guide has a drawing program that fits in 1 KB.
+- Paint is within reach again on Windows 2000 and Windows NT 4: the chat window no longer
+  covers its icon. Slackware's mouse answers three seconds after the machine wakes, not 28.
 - The Windows, Linux, BSD and Unix desktops show their editors and paint programs.
 - The paper guides of the Star, the 6085, the Lisa, Medley and Visi On say how to begin.
 
