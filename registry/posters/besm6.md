@@ -3,10 +3,10 @@ title: BESM-6
 subtitle: 1968 · The big computer of Soviet science
 hero: /posters/besm6/desktop.webp
 images:
-  - src: /posters/besm6/desktop.webp
+  - src: /posters/besm6/machine.webp
     alt: The cabinets and desks of the BESM-6 with their rows of lamps
     caption: The machine as it stands in the hall of this museum.
-  - src: /posters/besm6/shades.webp
+  - src: /posters/besm6/desktop.webp
     alt: A Fortran program on a sheet, lamps, and rings in shades of grey on a line printer's paper
     caption: A picture of the line printer. It strikes a line up to three times without moving the paper.
   - src: /posters/besm6/game.webp

@@ -3,10 +3,10 @@ title: DEC PDP-7
 subtitle: 1964 · The machine Unix was born on
 hero: /posters/pdp7/desktop.webp
 images:
-  - src: /posters/pdp7/desktop.webp
+  - src: /posters/pdp7/machine.webp
     alt: The PDP-7 with its cabinets, its console and the Teletype
     caption: The machine as it stands in the hall of this museum.
-  - src: /posters/pdp7/unix.webp
+  - src: /posters/pdp7/desktop.webp
     alt: A Teletype's paper with a list of files, a compilation and the line HELLO, WORLD!; beside it a card of commands
     caption: Unix of 1969 on the paper of the Teletype. A program in B has just been compiled and run.
   - src: /posters/pdp7/space-travel.webp

@@ -1,7 +1,7 @@
 # besm6 guest
 
 The museum's BESM-6 (Moscow, 1968) with the DISPAK operating system. In the 3D hall the exact model `besm6` still
-stands without a station (see [Opening it](#opening-it)).
+stands for it, without a screen (see [In the hall](#in-the-hall)).
 
 - Slot / UDP / display: `233` / `54233` / `:233`; container uid base 2949120
 - What runs here: Xvfb 1280x960, `glass` (the window) and SIMH's `besm6`, in a systemd-nspawn container without a network
@@ -9,7 +9,7 @@ stands without a station (see [Opening it](#opening-it)).
 - Reset: relaunch from a fresh copy of the system disk; DISPAK is up in about 5 s, the first listing in about 19 s
 - Builder: `scripts/build-guests/tiles/besm6.sh`; assets `/data/vms/streamhost/assets/besm6` (68 MB)
 - Credentials: none; the jobs and the game use the cipher 419999 of the disk images
-- State: hidden (`listing` in the registry); `/os/besm6` works for whoever has the address
+- State: open to visitors, `/os/besm6`
 
 ## The container's Debian tree is the PERQ's
 
@@ -50,10 +50,9 @@ glass takes 2 to 4 %, Xvfb under 1 %. Paused, all are at 0. Memory (RSS): emulat
 ## Rights
 
 The source of the disk images and of the VT-340 font states no licence for them. Neither they nor `glass/font.h`, which is
-made from the font, are in this repo; the builder fetches them. The operator decides whether that is enough for a listed
-exhibit.
+made from the font, are in this repo; the builder fetches them.
 
-## Opening it
+## In the hall
 
-Decide the rights above, then remove `listing` from `registry/stations/besm6.json`. The hall then takes the model for a
-station, and `/posters/besm6/desktop.webp`, now a picture of the whole machine, has to become a picture of the screen.
+Listed since 26 December 2026. `/posters/besm6/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
+machine. The model has no screen of its own yet, so the picture opens on a page.

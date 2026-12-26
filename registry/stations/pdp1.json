@@ -50,11 +50,6 @@
   },
   "stationDir": "pdp1",
   "lifecycle": "production",
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the operator to open it. The machine runs at /os/pdp1; in the 3D hall the model still stands without a station."
-  },
   "stream": {
     "transport": "streamhost",
     "udpPort": 54231,

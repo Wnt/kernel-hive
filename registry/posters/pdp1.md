@@ -3,10 +3,10 @@ title: DEC PDP-1
 subtitle: 1959 · Digital's first computer, and Spacewar!
 hero: /posters/pdp1/desktop.webp
 images:
-  - src: /posters/pdp1/desktop.webp
+  - src: /posters/pdp1/machine.webp
     alt: The PDP-1 with its cabinets, the console, the typewriter and the round tube in its hood
     caption: The machine as it stands in the hall of this museum.
-  - src: /posters/pdp1/spacewar.webp
+  - src: /posters/pdp1/desktop.webp
     alt: Two small green ships on a black round of stars, firing at each other across a star in the middle
     caption: Spacewar! on the tube. The trails are the afterglow of the phosphor.
 ---

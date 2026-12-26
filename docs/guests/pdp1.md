@@ -1,7 +1,7 @@
 # pdp1 guest
 
 The museum's DEC PDP-1: the processor of the PiDP-1 project and four paper tapes, seen on the round tube of
-the Type 30 display. In the 3D hall the exact model `pdp1` still stands without a station (see [Opening it](#opening-it)).
+the Type 30 display. In the 3D hall the exact model `pdp1` stands for it (see [In the hall](#in-the-hall)).
 
 - Slot / UDP / display: `231` / `54231` / `:231`; container uid base 2818048
 - What runs here: Xvfb 1088x1088 and `pdp1view`, in a systemd-nspawn container without a network
@@ -9,7 +9,7 @@ the Type 30 display. In the 3D hall the exact model `pdp1` still stands without 
 - Reset: relaunch, under a second to the window
 - Builder: `scripts/build-guests/tiles/pdp1.sh`; assets `/data/vms/streamhost/assets/pdp1` (0.5 MB)
 - Credentials: none
-- State: hidden (`listing` in the registry); `/os/pdp1` works for whoever has the address
+- State: open to visitors, `/os/pdp1`
 
 ## The container's Debian tree is the CDC 6600's
 
@@ -65,8 +65,7 @@ On the station the video costs more than the machine: with Spacewar! Xvfb takes 
 
 `PDP1_STATS=1` in the container's environment writes speed and load to `work/pdp1view.log` every five seconds.
 
-## Opening it
+## In the hall
 
-Remove `listing` from `registry/stations/pdp1.json`. The hall then takes the model for a station: the picture on
-its tube is `/posters/pdp1/desktop.webp`, now a picture of the whole machine, so that file has to become a
-square picture of the screen first. The keys of Spacewar! need a keyboard; there are no buttons for a phone yet.
+Listed since 26 December 2026. `/posters/pdp1/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
+machine. There are no buttons of its own for a phone yet.

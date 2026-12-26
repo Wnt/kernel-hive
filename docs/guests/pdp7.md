@@ -1,7 +1,7 @@
 # pdp7 guest
 
 The museum's DEC PDP-7 with the first Unix (1969) and Space Travel. In the 3D hall the exact model `pdp7` still
-stands without a station (see [Opening it](#opening-it)).
+stands for it, without a screen (see [In the hall](#in-the-hall)).
 
 - Slot / UDP / display: `232` / `54232` / `:232`; container uid base 2883584
 - What runs here: Xvfb 1440x1080, `pdp7-glass` (the window) and SIMH's `pdp7`, in a systemd-nspawn container without a network
@@ -9,7 +9,7 @@ stands without a station (see [Opening it](#opening-it)).
 - Reset: relaunch from a fresh copy of the disk; the prompt stands on the paper in under 7 s
 - Builder: `scripts/build-guests/tiles/pdp7.sh`; assets `/data/vms/streamhost/assets/pdp7` (5 MB)
 - Credentials: the window logs in as `ken`, password `ken`, both of the pdp7-unix project
-- State: hidden (`listing` in the registry); `/os/pdp7` works for whoever has the address
+- State: open to visitors, `/os/pdp7`
 
 ## The container's Debian tree is the CDC 6600's
 
@@ -59,10 +59,9 @@ Memory (RSS): window 16 MB, Xvfb 20 MB, SIMH 9 MB.
 
 ## Rights
 
-The README of pdp7-unix says that the rights to the scanned listings are Micro Focus', and the rest is GPL-3.0. The operator
-decides whether that is enough for a listed exhibit.
+The README of pdp7-unix says that the rights to the scanned listings are Micro Focus', and the rest is GPL-3.0.
 
-## Opening it
+## In the hall
 
-Decide the rights above, then remove `listing` from `registry/stations/pdp7.json`. The hall then takes the model for a
-station, and `/posters/pdp7/desktop.webp`, now a picture of the whole machine, has to become a picture of the screen.
+Listed since 26 December 2026. `/posters/pdp7/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
+machine. The model has no screen of its own yet, so the picture opens on a page.
