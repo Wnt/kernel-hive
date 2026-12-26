@@ -14,6 +14,8 @@ from geo import Vector
 
 from machines import mon_14v_art as print_art
 from machines import paint, place
+from machines.dim8100_live import tag
+from machines.ibm_live import gather
 from machines.pc300pl_monitor import flat_faces
 
 try:
@@ -21,6 +23,7 @@ try:
 except ImportError:  # the art stage runs outside Blender
     bmesh = None
 
+ABOUT = {"lamp_monitor": {"on": "#63e04c"}}
 # --- picture tube, millimetres
 GLASS_W, GLASS_H, GLASS_R = 270.8, 203.3, 9.0  # visible outline in the bezel
 TUBE_RADIUS, APEX = 575.0, 1.5  # sphere; its middle lies 1.5 behind the middle of the front
@@ -128,6 +131,8 @@ def controls(m, arts):
     out = [flap, *on_face([btn], 136.6, 29.6)]
     out += on_face([capsule(m, arts)], -150.0, 38.8)
     out += on_face([decal(m, arts, "standby", 8.4)], 119.8, 35.3)
+    # the lens of the lamp fills its window, set back a little from the face (F)
+    out += tag("lamp_monitor", *on_face([geo.box("lamp", (5.9, 1.2, 2.4), (0, 1.0, -1.2), m["lens"], 0.25, 1)], 119.4, 21.65))
     out += on_face([decal(m, arts, "model", 14.6)], 93.6, 27.0)
     return out
 
@@ -273,11 +278,11 @@ def duct(m):
     bars = [((-(box_half(y) - 4.8), y, box_top(y) - 0.05), (box_half(y) - 4.8, y, box_top(y) - 0.05), 3.67, 4.8) for y in low]
     out = [ob, slats("ductbars", bars, k)]
     blades = []
-    for i in range(14):  # the last one lies against the upper edge
-        y = 239.9 - 6.29 * i if i < 13 else 160.0
+    for i in range(13):  # broad blades lying at 25 degrees to the slope, a narrow slot between them (R)
+        y = 236.5 - 6.29 * i
         x = box_half(y) - 3.1
-        blades.append(((-x, y - 0.6, box_top(y) - 0.1), (x, y - 0.6, box_top(y) - 0.1), 1.2, 5.6))
-    out.append(slats("blades", blades, k))
+        blades.append(((-x, y, box_top(y) - 0.2), (x, y, box_top(y) - 0.2), 1.2, 6.0))
+    out.append(slats("blades", blades, k, (0, 0.538, -0.843), (0, 0.843, 0.538)))
     return out
 
 
@@ -362,7 +367,7 @@ def stand(m, seg=9, light=False):
 
 def materials(a):
     m = {
-        "mon": pl.material("mon", "#cac6ba", 0.58, normal=0.4, grain=a),
+        "mon": pl.material("mon", "#cac5bc", 0.58, normal=0.4, grain=a),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/v14_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.52, tex=f"{a}/v14_plates.png"),
         "screen": pl.material("screen", "#171a1a", 0.2),
@@ -410,7 +415,8 @@ def build(a, arts):
     cbm.swatch([*parts, *base], arts["swatch"], m["plate"])
     to = (0, -FOOT_Y, STAND)
     place([*parts, *base, glass_], to)
+    groups = {"monitor": parts, "stand": base}
     return {
-        "groups": {"monitor": parts, "stand": base}, "glass": glass_, "ground": paint(m["mon"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048), "stand": (1024, 1024)},
+        "groups": groups, "controls": gather(groups, ABOUT, {}), "glass": glass_, "ground": paint(m["mon"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048), "stand": (1024, 1024)},
         "far": lambda: place(far(m["mon"]), to),
     }  # fmt: skip

@@ -145,25 +145,15 @@ def pocket(m, arts):
         if i != 1:
             out.append(
                 kit.sheet(
-                    "cover", kit.rect(x0 + 1.4, x1 + 6, lo - 1.4, hi + 1.4), [], P - 1.4, P - 2.2, m["blank"], rim=False
+                    "cover", kit.rect(x0 + 1.4, x1 + 6, lo - 1.4, hi + 1.4), [], P - 1.4, P - 2.2, m["cover"], rim=False
                 )
             )
             out += [
-                kit.pill("coverbar", x0 + 12, x1 - 6, z + q - 1.6, z + q + 1.6, P - 1.45, 1.1, m["blank"], 2)
+                kit.pill("coverbar", x0 + 8, x1 - 1.5, z + q - 1.9, z + q + 1.9, P - 1.45, 1.1, m["cover"], 2)
                 for q in (-3.1, 3.1)
             ]
         out.append(geo.prism("slotscrew", kit.disc(P + 8.4, hi + 2.0, 1.7, 8), "x", x0, x0 + 6.6, m["torxgold"]))
-        out.append(pic(m, arts, f"slot{i + 1}", 90.6, 101.6, 408.8 - 19.9 * i + 6.6, 408.8 - 19.9 * i + 17.6, P + 0.12))
-    # blue strip behind the numbers
-    out.insert(
-        0,
-        kit.paint(
-            kit.block("numbers", 90.6, 101.6, P, P + 0.08, lay.SLOTS[5][0], lay.SLOTS[0][1] + 1, m["print"]),
-            m,
-            arts,
-            "signblue",
-        ),
-    )
+        out.append(pic(m, arts, f"slot{i + 1}", 90.6, 101.6, 410.95 - 19.9 * i, 430.85 - 19.9 * i, P + 0.12))
     return out
 
 

@@ -35,3 +35,7 @@ Not modelled: the writing and the scratches on the photographed display, the til
 | `ref_oikea` | `m-4.jpg` |
 | `ref_vasen` | `m-5.jpg` |
 | `kilpi` | `m-7.jpg` (label only; the view is straight on) |
+
+## Lamps
+
+`lamp_monitor`: the lamp left of the power key (M6, SM front figure). SM: green in use, orange in power saving and at a fault. The shades are ours. Nothing opens.

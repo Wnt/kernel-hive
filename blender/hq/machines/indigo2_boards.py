@@ -2,8 +2,6 @@
 backplane with the front fan. Places: indigo2_inlayout.py; heights of chips and connectors are estimates (indigo2.sources.md, "Inside").
 """
 
-import math
-
 from machines import gateway_boards
 from machines import indigo2_inart as inart
 from machines import indigo2_inlayout as ly
@@ -134,18 +132,15 @@ def mainboard(m, arts):
     x0, y0, x1, y1 = ly.MAIN
     outline = [(x0, -124.0), (-108.0, -124.0), (-108.0, y0), (x1, y0), (x1, y1), (x0, y1)]
     gateway_boards.sheet(k, "main", outline, ly.MAIN, "pcbe")
-    for x, y, w, h in ly.MAINCHIPS:
-        k.at(x, y, 0)
-        if min(w, h) > 16:
-            k.pack(w, h, 0, legs(w), legs(h), inart.key("asic", w, h), 0)
-        else:
-            k.box(w, h, 2.4, "chip", z=0.2, top=inart.key("asic", w, h), taper=0.2)
+    chips(k, [(x, -y, w, h, name) for x, y, w, h, name in ly.MAINCHIPS])
+    furniture(k)
     bits(k, ly.main_small(), 1)
     mid, ln = sum(ly.SIMM_X) / 2, ly.SIMM_X[1] - ly.SIMM_X[0]
     for y in ly.SIMM_Y:
-        k.at(mid, y, 0).box(ln + 8, 5.4, 6.0, "ivory", z=0.1, top="simmslot")
+        k.at(mid, y, 0).box(ln + 8, 5.4, 6.0, "sblack", z=0.1, top="simmslot")
         for s in (-1, 1):
-            k.at(mid + s * (ln / 2 + 2), y, 6.1).box(4.0, 5.0, 7.0, "ivory")
+            k.at(mid + s * (ln / 2 + 2), y, 6.1).box(4.0, 5.0, 7.0, "sblack")
+            k.at(mid + s * (ln / 2 - 0.6), y + 1.6, 6.1).box(1.6, 0.8, 5.0, "steel")
     x, y, _ = ly.MOD_AT
     k.at(x + ly.MH - 5.6, y - 101, 0).box(7.4, 106, 7.0, "sblack", z=0.1)  # socket of the processor module
     k.at(-83.6, 42, 0).box(9.0, 290, 8.4, "sblack", z=0.1)  # socket of the backplane
@@ -166,7 +161,39 @@ def mainboard(m, arts):
     riser(k)
     for i in range(6):
         k.at(-60 + 14 * i, -146, 0).tube([(4.0, 0), (4.0, 9.6), (3.6, 10)], "sblack", "z", 12)
-    return [k.make("bits_main", m["inside"])]
+    return [k.make("bits_main", m["inside"]), soundboard(m, arts)]
+
+
+def furniture(k):
+    """What is no chip on the processor board: crystals, program memories, coils, the clock with its battery."""
+    cans(k, [(x, -y, w, h) for x, y, w, h in ly.MAIN_CANS])
+    for x, y in ly.MAIN_PROMS:
+        k.at(x, y, 0).box(9.0, 9.0, 3.4, "sblack", z=0.1, taper=0.3)
+        k.at(x, y, 3.42).box(7.0, 7.0, 0.1, "ivory")
+    for x, y in ly.MAIN_COILS:
+        k.at(x, y - 6, 4.6).tube([(1.0, -4), (1.0, 0), (4.2, 0), (4.2, 12), (1.0, 12), (1.0, 16)], "plug", "y", 12)
+    for x, y in ly.MAIN_TANTS:
+        k.at(x, y, 0).box(7.0, 4.2, 3.0, "tant", z=0.1, taper=0.3)
+    for x, y in ly.MAIN_BLUES:
+        k.at(x, y, 0).box(19.0, 2.0, 7.0, "packblue", z=0.4)
+    x, y, w, h = ly.CLOCK
+    k.at(x, y, 0).box(w, h, 8.4, "sblack", z=0.6, taper=0.3)
+    k.at(32, 194, 0).box(44, 7, 9.0, "ivory", z=0.1)  # plug of the upright board
+
+
+def soundboard(m, arts):
+    """Small board with the two sound converters, plugged on top of the processor board."""
+    x0, y0, x1, y1 = ly.AUDIO
+    box = (x0, y0, x1, y1)
+    b = Kit(arts, (0, 0, ly.MAIN_Z + ly.AUDIO_Z))
+    gateway_boards.sheet(b, "audio", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], box, "pcbe")
+    b.at((x0 + x1) / 2, y0 + 6.5, -1.7 - 6.4).box(66, 9, 6.3, "sblack", floor=True)
+    for x in (-150, -172):
+        b.at(x, y1 - 17, 0).pack(18, 18, 0, 20, 20, inart.key("codec", 18, 18), 0)
+    b.at(x1 - 2.4, y1 - 42, 0).box(3.0, 44, 6.0, "ivory", z=0.1)
+    for i in range(5):
+        b.at(x1 - 8 - 7.4 * i, y1 - 3.4, 0).box(6.0, 6.0, 7.0, "red", z=0.1)
+    return b.make("bits_sound", m["inside"])
 
 
 def riser(k):
@@ -195,7 +222,7 @@ def riser(k):
 
 
 def memory(m, arts):
-    """Four modules in the first bank, chips to the front."""
+    """Four modules in the bank the guide fills first, chips to the front."""
     k = Kit(arts)
     x0, x1 = ly.SIMM_X
     z = ly.MAIN_Z + 3.0
@@ -236,7 +263,9 @@ def backplane(m, arts):
     k.at()
     k2 = Kit(arts)
     bx(k2, ly.BP_X + 4.4, ly.BP_X + 5.6, -118.0, 182.0, 24.0, 117.4, "brass")
-    bx(k2, ly.BP_X - 1.0, ly.BP_X + 5.6, -118.0, 182.0, 117.4, 118.4, "brass")
+    x0, x1 = ly.BP_X - 1.0, ly.BP_X + 5.6
+    bx(k2, x0, x1, -118.0, 182.0, 117.4, 118.4, "brass")
+    k2.at().quad([(x0, 182, 118.42), (x0, -118, 118.42), (x1, -118, 118.42), (x1, 182, 118.42)], "chromate")
     bx(k2, ly.BP_X - 2.0, ly.BP_X + 4.4, 181.0, 182.0, 30.0, 117.4, "brassd")
     for y in (-60, 20, 100):
         k2.at(ly.BP_X + 3.0, y, 60).box(2.4, 6, 6, "brassd", floor=True)
@@ -245,19 +274,28 @@ def backplane(m, arts):
 
 def fan(m, arts):
     """The fan stands aslant in the opening of the front box, on a gold bracket of the backplane."""
-    c = math.sqrt(0.5)
-    k = Kit(arts, (-170.0, -176.0, 62.0), ((c, -c, 0), (0, 0, 1), (-c, -c, 0)))  # faces the front left corner
-    k.at().fan(80.0, 18.0, 37.0, 16.0, 7, "", -9.0)
+    c, d = 0.77, 0.638  # along the fan, and across it
+    k = Kit(arts, (-167.0, -174.0, 68.4), ((c, -d, 0), (0, 0, 1), (-d, -c, 0)))  # faces the front left corner
+    k.at().fan(86.0, 18.0, 40.0, 17.0, 7, "", -9.0)
     for s in (-1, 1):  # frame of the bracket behind the fan
-        k.at(s * 38, 0, -11.2).box(8, 86, 1.2, "brass", floor=True)
-        k.at(0, s * 41, -11.2).box(68, 6, 1.2, "brass", floor=True)
+        k.at(s * 39, 0, -11.2).box(8, 88, 1.2, "brass", floor=True)
+        k.at(0, s * 41, -11.2).box(70, 6, 1.2, "brass", floor=True)
     k2 = Kit(arts)
     bx(k2, -128.0, -84.0, -133.4, -132.4, 26.0, 112.6, "brassd")
     z0, z1 = 112.6, 113.8
-    corner = [(-122.0, -134.0), (-204.0, -134.0), (-122.0, -206.0)]
-    n = k2.at()._add([(x, y, z) for z in (z1, z0) for x, y in corner])
-    k2.poly([n, n + 1, n + 2], "brass")
-    k2.poly([n + 5, n + 4, n + 3], "brassd")
+    plate = [(-122.0, -133.4), (-201.0, -133.4), (-201.0, -136.0), (-124.0, -199.8), (-122.0, -199.8)]
+    n = k2.at()._add([(x, y, z) for z in (z1, z0) for x, y in plate])
+    top = range(n, n + 5)
+    u0, v0, u1, v1 = k2.rects["chromate"][0]
+    k2.poly(list(top), [(u0 + (u1 - u0) * (x + 202) / 82, v0 + (v1 - v0) * (y + 201) / 70) for x, y in plate])
+    k2.poly([q + 5 for q in reversed(top)], "brassd")
+    for i in range(5):
+        j = (i + 1) % 5
+        k2.poly([n + i, n + 5 + i, n + 5 + j, n + j], "brassd")
+    (xa, ya), (xb, yb) = plate[2:4]  # its lip along the fan
+    n = k2.at()._add([(xa, ya, z0 - 9), (xb, yb, z0 - 9), (xb, yb, z0), (xa, ya, z0)])
+    k2.poly([n, n + 1, n + 2, n + 3], "brassd")
+    k2.poly([n + 3, n + 2, n + 1, n], "brassd")
     bx(k2, -122.6, -88.0, -140.0, -124.0, z0, z1, "brass")
     bx(k2, -89.4, -78.0, -124.0, -117.0, 100.0, z1, "brass")
     bx(k2, -89.4, -88.0, -140.0, -118.0, 88.0, z0, "brassd")

@@ -12,6 +12,7 @@ seen from the front.
 - OG: Indigo2 Workstation Owner's Guide, SGI 007-9096-050. Sockets, drives, lamps (table 7-1), order of taking apart (chapters 2, 3, 5, 8).
 - OI: Indigo2 IMPACT Workstation Owner's Guide, SGI 007-2849-004, table 10-1: sizes of the same case.
 - N1903: photos of one teal machine in the sgistuff collection (archive.irixnet.org). N1907, N1908: its purple and teal sisters there.
+- OLDVCR: photos of an opened Indigo2 IMPACT 10000 at oldvcr.blogspot.com, September 2025 (Cameron Kaiser, CC BY-NC-ND 4.0); looked at, not copied.
 - HCM: straight long-lens front of a teal machine, homecomputermuseum.nl.
 - COMMONS: front and rear by Rules666, CC BY-SA 4.0 (Wikimedia Commons).
 
@@ -66,10 +67,13 @@ itself, as here.
 | Processor module PM4 with R4600, pin cooler, four cache chips | 162 x 123 mm | straight photo of the loose module | SCALED |
 | Backplane on its gold wall with the front fan | board, slots and resistor packs above the cards | N1903; OG: "the fan is attached to the backplane" | SCALED |
 | Backplane, the part hidden behind the cards | rows of slots repeated | - | ESTIMATE |
-| Processor board | outline, twelve memory sockets, sockets at the rear edge | OG figures 8-38 to 8-40; N1903 in part | ESTIMATE for all chips and small parts |
+| Processor board | outline, memory sockets in banks A to C, sockets at the rear edge, the three large chips of the drawing | OG figures 3-3 and 8-38 to 8-40 | SCALED from the drawing |
+| Processor board: chips behind and beside the bus sockets, clock, crystals, coils, sound board, plug of the upright board | places and maker's names from the later sister board (IP28) of an Indigo2 IMPACT 10000, whose memory and two large chips on the card side sit where the drawing of this one has them | OLDVCR | ESTIMATE for this older board |
+| Processor board: front half of the card side, small chips under the processor module | - | no picture found | ESTIMATE |
 | Upright board behind the upper rear sockets | place | N1903, seen in part | ESTIMATE for its size |
 | Upper disk Seagate ST32155N, lower black disk, yellow levers | - | N1903 | SCALED, depth ESTIMATE |
 | Power supply | 121 x 206 x 101 mm, yellow label with lines for its words, which no photo shows sharply | N1903 from above | SCALED |
 | Brown flat cable of the disks | course over the supply | N1903, N1907 | SCALED, lower end ESTIMATE |
-| Front fan | 80 mm, 18 mm deep, aslant | N1903, N1908, seen in part | ESTIMATE |
+| Front fan | 86 mm, 18 mm deep, aslant at about 40 degrees, its frame just under the top of the box; gold plate cut along the fan | N1903, N1908, measured on the top of the box | SCALED, lower parts ESTIMATE |
 | Heights of chips and connectors, small parts, tracks | - | - | ESTIMATE |
+| Sheet metal | grey zinc with faint clouds and rolling marks; gold parts yellow chromate | N1903, N1908, OLDVCR | colours by eye |

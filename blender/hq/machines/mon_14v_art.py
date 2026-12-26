@@ -8,7 +8,7 @@ import art
 
 from machines.ibm5160_art import INK, csa, done, logo, sheet, write
 
-SWATCH = {"dark": "#1a1b1c", "void": "#0a0a0b", "gap": "#3a3833", "button": "#dedacd", "cord": "#b9b4a4", "lens": "#232625", "shade": "#6f6b62"}
+SWATCH = {"dark": "#1a1b1c", "void": "#0a0a0b", "gap": "#3a3833", "button": "#dedacd", "cord": "#b9b4a4", "lens": "#2a332c", "shade": "#98948a"}
 LABEL = "Helvetica Neue:condensed:bold"
 TEXT = (52, 51, 50)
 BADGE = (28.0, 20.2)

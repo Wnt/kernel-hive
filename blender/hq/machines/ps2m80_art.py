@@ -22,13 +22,13 @@ def badge():
     """Oval on the sill, 34 x 24.6 mm: raised letters on warm grey metal, climbing as on all PS/2 machines."""
 
     def paint(d, k, c):
-        for dx, dy, ink in ((0.14, 0.16, (70, 68, 66)), (-0.1, -0.12, (176, 172, 168)), (0, 0, (58, 58, 64))):
-            vp.logo(d, c + (-10.8 + dx) * k, c + (-7.2 + dy) * k, 21.6 * k, ink, 0.034)
+        for dx, dy, ink in ((0.14, 0.16, (70, 66, 70)), (-0.1, -0.12, (160, 154, 160)), (0, 0, (50, 49, 60))):
+            vp.logo(d, c + (-12.4 + dx) * k, c + (-8.2 + dy) * k, 24.4 * k, ink, 0.035)
             for i, t in enumerate(("Personal System/2", "Model 80")):
-                d.text((c + (-10.6 + dx) * k, c + (6.6 + 2.6 * i + dy) * k), t, font=art.font("Nimbus Sans", 2.55 * k), fill=ink, anchor="ls",
-                       stroke_width=round(0.05 * k), stroke_fill=ink)  # fmt: skip
+                d.text((c + (2.6 + dx) * k, c + (5.4 + 2.8 * i + dy) * k), t, font=art.font("Nimbus Sans", 2.55 * k), fill=ink, anchor="ms",
+                       stroke_width=round(0.07 * k), stroke_fill=ink)  # fmt: skip
 
-    return vp.slanted(34, 24.6, 24, (122, 118, 114), 34, paint)
+    return vp.slanted(34, 24.6, 24, (122, 115, 118), 33, paint)
 
 
 def front_label():
@@ -36,6 +36,34 @@ def front_label():
     im, d, k = vp.sheet(33, 11, (206, 206, 204), 24)
     vp.write(d, k, 6.2, 4.9, 3.0, "TYPE   8580-071", ink=(52, 54, 74))
     return vp.done(im)
+
+
+def gs_mark(d, k, x, y):
+    """Mark of tested safety, 10.8 x 9.2 mm: heavy G and S in a frame with one square corner."""
+    w = round(0.18 * k)
+
+    def at(*q):
+        return [((x + a) * k, (y + b) * k) for a, b in q]
+
+    def stroke(*q):
+        d.line(at(*q), fill=INK, width=round(1.75 * k), joint="curve")
+
+    frame = (x * k, y * k, (x + 10.8) * k, (y + 9.2) * k)
+    d.rounded_rectangle(frame, 2.6 * k, outline=INK, width=w, corners=(False, True, True, True))
+    vp.write(d, k, 0.7 + x, 2.4 + y, 2.4, "2", ink=INK)
+
+    def arc(cx, cy, r, a, b, n=16):
+        return [
+            (cx + r * math.cos(math.radians(a + (b - a) * i / n)), cy + r * math.sin(math.radians(a + (b - a) * i / n)))
+            for i in range(n + 1)
+        ]
+
+    stroke((4.9, 3.9), (3.2, 3.9), *arc(3.1, 6.0, 2.1, -90, -270), (4.1, 8.1), (4.1, 5.8))
+    stroke(
+        (8.3, 1.4), (6.9, 1.4), *arc(6.9, 2.65, 1.25, -90, -270), (8.4, 3.9), *arc(8.4, 5.2, 1.3, -90, 90), (5.4, 6.5)
+    )
+    for i, t in enumerate(("geprüfte", "Sicherheit")):
+        vp.write(d, k, x + 5.3, y + 7.95 + 0.85 * i, 0.95, t, ink=INK)
 
 
 def type_label():
@@ -49,7 +77,7 @@ def type_label():
     for y0, rows in ((18.7, ("100-125 V~", "5.3 A", "50/60 Hz")), (31.0, ("200-240 V~", "2.7 A", "50/60 Hz"))):
         for i, t in enumerate(rows):
             vp.write(d, k, 44.2, y0 + 2.9 * i, 2.9, t, ink=INK)
-    vp.gs_mark(d, k, 28.4, 28.6, 8.0)
+    gs_mark(d, k, 25.8, 27.9)
     for i, t in enumerate(("COPYRIGHTED CODE AND PARTS CONTAINED", "HEREIN. © COPYRIGHT 1981, 1987 IBM CORP.")):
         vp.write(d, k, 6.2, 57.4 + 2.2 * i, 2.1, t, ink=INK)
     return vp.done(im)
@@ -60,15 +88,18 @@ def post_label():
     im, d, k = vp.sheet(65, 61.5, LABEL, 12)
     d.line((0, 16.4 * k, 65 * k, 16.4 * k), fill=(120, 118, 112), width=round(0.35 * k))
     x, y = 10.4, 8.4
-    # the coiled horn: its loop, the bell to the left, the mouthpiece to the right
-    d.arc(((x - 2.6) * k, (y - 3.2) * k, (x + 3.0) * k, (y + 2.0) * k), 0, 360, fill=INK, width=round(1.0 * k))
-    d.line(
-        [((x + a) * k, (y + b) * k) for a, b in ((-3.4, 2.6), (0.4, 2.4), (3.6, 0.4), (4.4, -2.0))],
-        fill=INK,
-        width=round(1.0 * k),
-        joint="curve",
-    )
-    d.polygon([((x + a) * k, (y + b) * k) for a, b in ((-1.6, 1.8), (-5.0, -0.4), (-4.6, 4.6), (-1.6, 3.2))], fill=INK)
+
+    def at(*q):
+        return [((x + a) * k, (y + b) * k) for a, b in q]
+
+    # the coiled horn: its loop, the mouthpiece to the left, the bell to the right, two arrows of lightning below
+    d.arc([c for q in at((-2.5, -3.9), (2.5, 1.1)) for c in q], 0, 360, fill=INK, width=round(0.95 * k))
+    d.line(at((-4.5, -3.2), (-4.1, -1.2), (-2.9, 0.6), (-0.8, 1.6), (1.2, 1.3)), INK, round(0.95 * k), "curve")
+    d.line(at((-5.0, -3.4), (-3.5, -3.6)), fill=INK, width=round(0.8 * k))
+    d.polygon(at((0.6, 1.9), (3.4, 0.9), (4.9, -1.2), (5.3, -3.7), (2.6, -3.7), (2.5, -1.4), (1.6, 0.4)), fill=INK)
+    for s in (-1, 1):
+        d.polygon(at((5.1 * s, 3.5), (3.0 * s, 2.2), (3.0 * s, 4.6)), fill=INK)
+        d.line(at((3.4 * s, 3.5), (1.9 * s, 3.5), (1.5 * s, 2.5), (0.5 * s, 3.9)), INK, round(0.6 * k), "curve")
     vp.write(d, k, 16.2, 11.6, 8.6, "Z", ink=INK)
     for i, t in enumerate(("A301", "472U")):
         vp.write(d, k, 26.0, 7.2 + 4.0 * i, 3.6, t, ink=INK)
@@ -130,6 +161,8 @@ def sign(kind, w, h):
                 anchor="ms",
             )
 
+    if len(kind) == 1:  # the numbers of the slots, moulded in the colour of the case
+        return vp.relief(w, h, 16, paint, low=(70, 66, 54, 105), body=(214, 208, 190, 120))
     return vp.relief(w, h, 16, paint, body=(150, 146, 132, 40))
 
 

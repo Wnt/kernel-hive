@@ -8,12 +8,15 @@
  * runs in slices of one picture, so that the picture and the machine keep
  * step, also after the process was stopped for a while.
  *
- * usage: pdp1view   (PDP1_ASSETS: folder with tapes/ and font.ttf)
+ * usage: pdp1view   (PDP1_ASSETS: folder with tapes/ and font.ttf;
+ *                    PDP1_LAMPS: file for the lamps of the museum's 3D model)
+ *        pdp1view -lamps   prints the station's line SH_REGISTER_LAMPS
  */
 #include <fcntl.h>
 #include <math.h>
 #include <signal.h>
 #include <sys/ipc.h>
+#include <sys/mman.h>
 #include <sys/resource.h>
 #include <sys/shm.h>
 #include <sys/socket.h>
@@ -369,12 +372,77 @@ static void initconsole(void)
 static void setsw(Element *e, int n, int v) { for(int i = 0; i < n; i++) e[i].state = v>>(n-1-i) & 1; }
 static int getsw(Element *e, int n) { int v = 0; for(int i = 0; i < n; i++) v = v<<1 | e[i].state; return v; }
 
+/* The lamps for a front end outside: PDP1_LAMPS names a file, a ring of
+ * samples of what the lamps show, 250 a second of the machine's time.  The
+ * reader averages the samples of one picture, as a lamp's filament did.  The
+ * same layout as the BESM-6's. */
+enum { LAMP_RING = 64, LAMP_WORDS = 16, LAMP_NS = 4*1000*1000 };
+static struct Lamps { u32 head, pad; u64 w[LAMP_RING][LAMP_WORDS]; } *lamps;
+static u64 lampdue;
+
+/* The words of a sample, in order: the lamps' names in the model, and what
+ * they show.  The first name or number of a word is its bit 2^0.  All 168
+ * lamps of the console and of the in-out panel over it, each from the
+ * flip-flop that the project's own panel1.c gives it. */
+#define ONE(...) bits((int[]){ __VA_ARGS__ }, sizeof (int[]){ __VA_ARGS__ }/sizeof(int))
+#define LAMPTABLE(X) \
+	X("ac:17-0", p->ac) \
+	X("io:17-0", p->io) \
+	X("mb:17-0", p->mb) \
+	X("pc:17-2", p->epc | p->pc) \
+	X("ma:17-2", p->ema | p->ma) \
+	X("ir:4-0", p->ir) \
+	X("sense:6-1", p->ss) \
+	X("flag:6-1", p->pf) \
+	X("run+cycle+defer+hs_cycle+brk_ctr_1+brk_ctr_2+overflow+read_in+seq_break+extend+io_halt+io_comds+io_sync", \
+	  ONE(p->run, p->cyc, p->df1, p->hsc, p->bc & 1, p->bc & 2, p->ov1, p->rim, p->sbm, p->exd, p->ioh, p->ioc, p->ios)) \
+	X("power+single_step+single_inst", ONE(p->power_sw, p->single_cyc_sw, p->single_inst_sw)) \
+	X("ptr_buffer:17-0", p->rb) \
+	X("ptr_binary+ptr_nac+ptr_rc_1+ptr_rc_2+ptr_clutch", ONE(p->rby, p->rcp, p->rc & 1, p->rc & 2, p->rcl)) \
+	X("mem_read+mem_strobe+mem_inhibit+mem_write", ONE(p->r, p->rs, p->i, p->w)) \
+	X("tyi_buffer:17-12+tyi_status+tyo_black+tyo+tyo_nac", \
+	  p->tb & 077 | ONE(p->tbs, !p->tbb, p->tyo, p->tcp)<<6)	/* TBB set is red */ \
+	X("ptp_buffer:8-1+ptp_on+ptp_nac", p->pb & 0377 | ONE(p->punon, p->pcp)<<8) \
+	X("defer_2+ov_2", ONE(p->df2, p->ov2))
+static u64 bits(const int *on, int n) { u64 v = 0; while(n--) v = v<<1 | !!on[n]; return v; }
+#define NAMEOF(name, value) name,
+#define VALUEOF(name, value) value,
+static const char *const lampnames[] = { LAMPTABLE(NAMEOF) };
+_Static_assert(nelem(lampnames) <= LAMP_WORDS, "a sample has 16 words");
+
+static void initlamps(void)
+{
+	const char *name = getenv("PDP1_LAMPS");
+	if(!name) return;
+	int fd = open(name, O_RDWR|O_CREAT|O_TRUNC, 0644);
+	if(fd >= 0 && ftruncate(fd, sizeof *lamps) == 0) {
+		void *m = mmap(nil, sizeof *lamps, PROT_READ|PROT_WRITE, MAP_SHARED, fd, 0);
+		if(m != MAP_FAILED) lamps = m;
+	}
+	if(!lamps) perror(name);
+	if(fd >= 0) close(fd);
+}
+
+/* One sample in every 4 ms, at a random moment of them: a program's loop
+ * must not keep step with it. */
+static void samplelamps(PDP1 *p)
+{
+	static u32 rnd = 1;
+	rnd = rnd*1664525 + 1013904223;
+	lampdue = (p->simtime/LAMP_NS + 1)*LAMP_NS + (u64)(rnd>>16)*LAMP_NS/65536;
+	u64 now[LAMP_WORDS] = { LAMPTABLE(VALUEOF) };
+	if(!p->power_sw) memset(now, 0, sizeof now);
+	memcpy(lamps->w[lamps->head % LAMP_RING], now, sizeof now);
+	__atomic_store_n(&lamps->head, lamps->head + 1, __ATOMIC_RELEASE);
+}
+
 /* The machine shows its lamps at a random moment of every cycle; what one
  * sees is how long each was on.  Every 16th look is enough. */
 void updatelights(PDP1 *p, Panel *unused)
 {
 	static u32 skip;
 	(void)unused;
+	if(lamps && p->simtime >= lampdue && !fast) samplelamps(p);
 	if(!(consoleopen || prog == TYPEWRITER) || fast || p->run && skip++ & 15) return;
 	u32 *s = lampsum;
 #define LAMPS(v, n) for(int i = n-1; i >= 0; i--) *s++ += (v)>>i & 1
@@ -606,6 +674,8 @@ static void run(u64 ns)
 			handleio(pdp);
 		} else {
 			pwrclr(pdp);
+			for(; lamps && !fast && pdp->simtime < end; pdp->simtime += LAMP_NS)
+				samplelamps(pdp);	/* all dark */
 			pdp->simtime = end;
 			memset(was, 0, sizeof was);
 			return;
@@ -973,8 +1043,14 @@ static void events(void)
 	}
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+	if(argc > 1 && !strcmp(argv[1], "-lamps")) {
+		for(int i = 0; i < (int)nelem(lampnames); i++)
+			printf("%s%s", i ? "," : "SH_REGISTER_LAMPS=", lampnames[i]);
+		printf("\n");
+		return 0;
+	}
 	int fd[2];
 	if(getenv("PDP1_ASSETS")) assets = getenv("PDP1_ASSETS");
 	if(getenv("PDP1_FPS")) fps = atoi(getenv("PDP1_FPS"));
@@ -989,6 +1065,7 @@ int main(void)
 	if(FT_Init_FreeType(&ft) || FT_New_Face(ft, path, 0, &face)) panic("no font %s", path);
 	fonts[0].size = 22, fonts[1].size = 17, fonts[2].size = 18;
 
+	initlamps();
 	inittube();
 	initconsole();
 	socketpair(AF_UNIX, SOCK_STREAM|SOCK_NONBLOCK, 0, fd);

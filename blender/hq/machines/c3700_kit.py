@@ -33,6 +33,18 @@ def bend(ob, depth, step=9.0):
     return ob
 
 
+def steps(ob, heights):
+    """Cut the object at these heights, so that `bend` can curve it upwards too."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for z in heights:
+        geom = [*bm.verts, *bm.edges, *bm.faces]
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, z), plane_no=(0, 0, 1), dist=1e-4)
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
+
+
 def bowed(name, outer, holes, mat, thick=2.5, y=0.0, depth=None, **kw):
     ob = kit.sheet(name, outer, holes, y, y + thick, mat, **kw)
     return bend(ob, depth or (lambda x, z: bow(x)))
