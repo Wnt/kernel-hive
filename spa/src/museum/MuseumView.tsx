@@ -25,6 +25,7 @@ import { did, hallOpened } from '../data/presence';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
 import { advanceIntro, dropIntro, openIntro, showIntro } from './intro';
 import { listenToHall, type Asked, type Controls } from './input';
+import { keptWithout } from './keptWithout';
 import ManualReader from './ManualReader';
 import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
@@ -182,17 +183,19 @@ function Visit({ tour, onError }: {
       name: vm.displayName, year: vm.era_year ?? vm.year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
     }]));
     let made: Hall;
+    const drawn = canvas.current!;
+    const anew = () => {
+      setApart(null);
+      setSeat(null);
+      setManual(null);
+      first.current = walked.current;
+      setLost((times) => times + 1);
+    };
     try {
-      made = new Hall(canvas.current!, tour, labels, {
+      made = new Hall(drawn, tour, labels, {
         onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
         onPrinterLeft: () => printerLeft.current(),
-        onLost: () => {
-          setApart(null);
-          setSeat(null);
-          setManual(null);
-          first.current = walked.current;
-          setLost((times) => times + 1);
-        },
+        onLost: anew,
       });
     } catch (error) {
       console.warn('[museum]', error);
@@ -204,11 +207,16 @@ function Visit({ tour, onError }: {
     if (import.meta.env.DEV || import.meta.env.VITE_HALL_BASE) Object.assign(window, { __museumHall: made });
     showIntro(); // again, if the graphics card lost the hall
     made.open(first.current).then(() => { setOpen(true); openIntro(); hallOpened(); }, onError);
+    const release = keptWithout(() => {
+      hall.current = null;
+      made.dispose();
+      Object.assign(drawn, { width: 1, height: 1 });
+    }, anew);
     return () => {
       hall.current = null;
       setOpen(false);
       setThing(null); // a new hall tells only of what one looks at there
-      made.dispose();
+      if (release()) made.dispose();
     };
   }, [lineup, lost, onError, tour]);
 

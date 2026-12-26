@@ -168,7 +168,6 @@ export class TextureShelf {
   }
 
   dispose() {
-    for (const coming of this.shelf.values()) coming.then((texture) => texture.dispose(), () => {});
-    this.shelf.clear();
+    for (const name of [...this.shelf.keys()]) this.drop(name);
   }
 }
