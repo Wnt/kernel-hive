@@ -41,7 +41,7 @@
 
  "indy": {"wave": 3, "lamps": ["power", "monitor", "saving", "adjust_0..4", "caps", "num", "scroll"], "opens": [], "ask": "settled: no diskette drive, it was an option (a floptical), so nothing opens; power is amber during the start-up tests, green after them, red on a fault; saving = POWER SAVING of the monitor, adjust_0..4 = C.TEMP, CONV., GEOM., SIZE, CENT., lit only while that adjustment is chosen: both dark in normal use"},
  "next": {"wave": 3, "lamps": ["caps"], "opens": [], "ask": ""},
- "nws3260": {"wave": 3, "lamps": ["power", "hd", "net", "fd0"], "opens": ["door_memory", "flap_fd0"], "ask": ""},
+ "nws3260": {"wave": 3, "lamps": ["power", "hd", "net", "board_0..3"], "opens": ["door_memory", "flap_fd0"], "ask": "settled: the drive has no lamp (the dark spot is its emergency eject hole) and no eject button; board_0..3 = LED0 to LED3 on the main board behind the memory door, red, a sign of a fault in the start-up tests: dark in normal use; colour of hd and net is an ESTIMATE"},
  "es40": {"wave": 3, "lamps": ["power", "halt", "supply_0..2", "cd", "fd0"], "opens": ["door_small", "door_upper", "door_lower", "tray_cd"], "ask": ""},
  "atarist": {"wave": 3, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0"], "ask": ""},
  "atari800xl": {"wave": 3, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "flap_cartridge", "flap_cartridge2"], "ask": ""},
