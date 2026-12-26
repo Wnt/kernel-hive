@@ -740,6 +740,24 @@
       "udp_port": 54095,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
     },
+    "g5": {
+      "dir": "/data/vms/streamhost/stations/g5",
+      "qmp": "/data/vms/streamhost/stations/g5/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54236,
+      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. No network. Reset is loadvm golden; a warm restart from the guest is not tried."
+    },
     "gt40": {
       "dir": "/data/vms/streamhost/stations/gt40",
       "qmp": "/data/vms/streamhost/stations/gt40/qmp.sock",
