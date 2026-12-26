@@ -9,6 +9,7 @@ import math
 import geo
 
 from machines import ibm5160_art
+from machines import ps2m77_live as live
 from ports import rounded as ports_round
 
 W, D, H = 440.0, 394.0, 168.0
@@ -167,23 +168,24 @@ def drive(m, arts):
     ob = wedge(LEFT[0], LEFT[1], k, "fdfront")
     geo.cut(ob, [hole(178.5, 270.5, 25.2, 30.6, -14, 5, 0.4, 1)], m["void"])
     geo.cut(ob, [hole(208.5, 242.0, 19.8, 31.6, -14, 5, 1.2, 2)], m["void"])
+    geo.cut(ob, [live.block(at, live.ROOM, 4.9, 12)], m["void"])  # room for the flap
     # the lower lip of the slot is cut back, the scoop slopes out from there to the lower edge
     (x0, z1), (x1, z0) = at(208.5, 31.0), at(242.0, 49)
     geo.cut(ob, [geo.prism("s", [(-14, z1 + 0.2), (1.5, z1 + 0.2), (1.5, z1 - 0.5), (-6.4, z0 + 3.0), (-6.4, z0), (-14, z0)], "x", x0, x1, None)], k)
     (x0, z1), (x1, z0) = at(245.5, 33.4), at(265.8, 50)
     geo.cut(ob, [geo.prism("s", geo.rrect(x1 - x0, z1 - z0, 0.8, 2, (x0 + x1) / 2, (z0 + z1) / 2), "y", -14, 4, None)], k)
-    out = [ob]
+    out = [ob, *live.flap(at, m), *live.room(at, m, 9)]
     (x0, z1), (x1, z0) = at(248.5, 34.6), at(263.4, 46)
     out.append(geo.box("ejwell", (x1 - x0, 1, z1 - z0), ((x0 + x1) / 2, 3.2, z0), m["void"], 0))
     (x0, z1), (x1, z0) = at(250.2, 35.8), at(263.0, 42.8)
-    out.append(geo.box("eject", (x1 - x0, 12.5, z1 - z0), ((x0 + x1) / 2, -2.6, z0), m["eject"], 0.5, 2))
-    out.append(geo.decal("d_mb288", 6.4, 2.5, ((x0 + x1) / 2, -8.9, z0 + 3.6), (1, 0, 0), (0, 0, 1), m["decal"], arts["mb288"][0]))
+    eject = geo.box("eject", (x1 - x0, 12.5, z1 - z0), ((x0 + x1) / 2, -2.6, z0), m["eject"], 0.5, 2)
+    out += live.tag("button_fd0", eject, geo.decal("d_mb288", 6.4, 2.5, ((x0 + x1) / 2, -8.9, z0 + 3.6), (1, 0, 0), (0, 0, 1), m["decal"], arts["mb288"][0]))
     out.append(geo.box("ejlip", (20.2, 2.4, 1.6), (at(255.6, 0)[0], -0.4, at(0, 47)[1]), k, 0.2, 1))
     # drive lamp: a small window sloping in at the bottom
     y = face_y(41)
     (x0, z1), (x1, z0) = at(189.2, 38.9), at(195.0, 43.0)
     geo.cut(ob, [geo.box("s", (x1 - x0, 3.2, z1 - z0), ((x0 + x1) / 2, y + 0.4, z0), None, 0)], k)
-    out.append(geo.box("fdlamp", (x1 - x0, 1, 2.2), ((x0 + x1) / 2, y + 1.6, z0 + 1.6), m["lampoff"], 0))
+    out += live.tag("lamp_fd0", geo.box("fdlamp", (x1 - x0, 1, 2.2), ((x0 + x1) / 2, y + 1.6, z0 + 1.6), m["lampoff"], 0))
     return out
 
 
@@ -218,11 +220,11 @@ def controls(m, arts):
     pan = slab(m, 316.3, 423.7, 64.2, 98.2, "cpanel")
     geo.cut(pan, [hole(400.5, 420.6, 67.4, 93.6, -4, 6.8, 0.8)], k)
     out = [strip, pan]
-    for x, name, mat in ((366, "i_disk", "lampoff"), (387.5, "i_power", "green")):
+    for x, name, lamp in ((366, "i_disk", "lamp_hd"), (387.5, "i_power", "lamp_power")):
         geo.cut(pan, [hole(x - 3.1, x + 3.1, 74.4, 78.6, -4, 3.0, 0.1, 1)], k)
         cx, z = at(x, 78.4)
         out.append(geo.prism("lampsill", [(1.05, z - 0.1), (2.9, z - 0.1), (2.9, z + 1.4)], "x", cx - 3.05, cx + 3.05, k))
-        out.append(geo.box("lamp", (6.0, 0.6, 2.7), (cx, 2.8, z + 1.3), m[mat], 0))
+        out += live.tag(lamp, geo.box("lamp", (6.0, 0.6, 2.7), (cx, 2.8, z + 1.3), m["lampoff"], 0))
         w, h = (5.0, 6.0) if name == "i_disk" else (6.3, 7.0)
         out.append(geo.decal("d_" + name, w, h, (cx, 0.94, at(0, 69.6)[1]), (1, 0, 0), (0, 0, 1), m["decal"], arts[name][0]))
     out.append(button(m))
@@ -253,6 +255,8 @@ def inserts(m, arts):
     for a, b in (LEFT, RIGHT):  # dark behind the slots until the insides are modelled
         (x0, z1), (x1, z0) = at(a - 4, TOP - 4), at(b + 4, LOW + 4)
         out.append(geo.box("fill_front", (x1 - x0, 2, z1 - z0), ((x0 + x1) / 2, 13, z0), m["void"], 0))
+        if a == LEFT[0]:  # open where a diskette goes in
+            geo.cut(out[-1], [live.block(at, live.ROOM, 10, 16)], m["void"])
     out.append(geo.box("fill_vents", (1, D - 60, 134), (-W / 2 + 4.5, D / 2 + 10, 20), m["gap"], 0))  # dark behind the louvres, likewise
     return out
 
