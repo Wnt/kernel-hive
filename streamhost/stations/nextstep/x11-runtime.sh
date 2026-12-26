@@ -26,6 +26,7 @@
 #   x11-runtime.sh --cold     force a cold boot (bring-up / re-bake)
 #   x11-runtime.sh --config   write cfg/previous.cfg and exit (bake tooling)
 set -u
+umask 022 # criu compares the modes of the log and the disk it reopens
 
 D="$(cd "$(dirname "$0")" && pwd)" # the station's runtime dir
 BASE="${NEXTSTEP_BASE:-$D}"
@@ -270,10 +271,10 @@ jail_mounts() { # jail_mounts <netns-file or ''> <lib tree or ''> <dir>...
     mount --bind "$stage/$i" "$d"
     i=$((i + 1))
   done
-  # The libraries the golden was baked with: criu maps them again by path and
-  # size, so labhost's own may be updated without orphaning the image.
-  if [ -d "$libs" ]; then
-    find "$libs" -type f -printf '/%P\n' | while read -r d; do mount --bind "$libs$d" "$d"; done
+  # The golden's own libraries over labhost's: criu maps them by path and size. Not
+  # a bind per file: an update renames libraries, and a bind needs the old name.
+  if [ -d "$libs/usr/lib" ]; then
+    mount -t overlay -o "ro,lowerdir=$libs/usr/lib:/usr/lib" overlay /usr/lib
   fi
   : >/tmp/netns
   [ -z "$ns" ] || mount --bind "$stage/ns" /tmp/netns
@@ -350,6 +351,8 @@ sweep_criu_chain() {
 restore_eligible() {
   local s="$STATE_DIR/$STATE" tries
   [ -n "$STATE" ] || return 1
+  # The budget is spent on ONE launcher: a changed one may try again.
+  [ ! "$D/x11-runtime.sh" -nt "$BASE/.state-tries" ] || rm -f "$BASE/.state-tries"
   tries="$(cat "$BASE/.state-tries" 2>/dev/null || echo 0)"
   if [ "$tries" -ge 2 ]; then
     msg "restore: $tries restore launches without a healthy guest — COLD BOOT fallback"
@@ -395,10 +398,11 @@ do_restore() {
   # …and the log, whose SIZE criu validates on every regular-file fd.
   cp "$s/previous.log" "$LOG" 2>/dev/null || : >"$LOG"
   chown "$RUNAS" "$LOG"
-  # NEVER delete and re-create $SHM here. The restored process keeps its old
-  # mapping, so a fresh file at the same path restores fine and streams a FROZEN
-  # PICTURE FOREVER — the header is written only on the emulator's own mmap path,
-  # which restore bypasses.
+  # NEVER delete and re-create $SHM here: the restored process keeps its old
+  # mapping, and a fresh file at the same path streams a FROZEN PICTURE FOREVER.
+  # Written in place; criu wants the baked size, which a cut-short cold boot loses.
+  [ -e "$SHM" ] || install -o "$RUNAS" -m 640 /dev/null "$SHM"
+  [ ! -f "$s/fb.shm" ] || dd if="$s/fb.shm" of="$SHM" bs=1M conv=notrunc status=none
   rm -f "$PIDFILE"
   # criu RE-CREATES the veth pair (dumped as `--external veth[inner]:outer`), so
   # the one net_up just built has to go; net_up runs again afterwards.
@@ -475,10 +479,7 @@ do_cold() {
   chown "$RUNAS" "$DISK"
   : >"$LOG"
   chown "$RUNAS" "$LOG"
-  # A COLD boot starts a fresh publisher, so the mapping is re-created from
-  # scratch and handed over by owner. On the RESTORE path this must never
-  # happen: criu keeps the restored process's old mapping, and a fresh file at
-  # the same path restores fine and streams a frozen picture forever.
+  # A fresh publisher gets a fresh mapping. Never on the RESTORE path (do_restore).
   rm -f "$SHM" "$CTL"
   install -o "$RUNAS" -m 640 /dev/null "$SHM"
   write_cfg

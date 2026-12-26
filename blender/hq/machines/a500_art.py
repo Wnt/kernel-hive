@@ -316,6 +316,7 @@ def front_art(key, w=13.4, h=4.6):
 
 PORTS = {"1 JOYSTICK": 20.3, "2 JOYSTICK": 20.7, "R AUDIO": 14.9, "L AUDIO": 13.8, "DISK DRIVE": 20.3, "SERIAL PORT": 23.2,
          "PARALLEL PORT": 26.8, "POWER": 12, "RGB-VIDEO": 16.1, "MONO": 8.8}  # fmt: skip
+ADJUST = ("VOLUME", "GREEN", "COLOR", "CONTRAST", "BRIGHTNESS", "H PHASE")
 MONITOR = ("RIGHT", "LEFT", "VIDEO", "CHROMA", "RGB MODE", "DIGITAL", "ANALOG", "RGB INPUT", "V-HEIGHT")
 
 
@@ -334,6 +335,8 @@ def artwork(a, keys, size):
     for s, w in (("PWR", 12.8), ("DRV", 10.4)):
         put(s, legend({"PWR": "POWER", "DRV": "DRIVE"}[s], 2.75, w, "Nimbus Sans"))
     put("BTN", legend("POWER", 2.0, 11, k=18))
+    for s in ADJUST:
+        put("a" + s, legend(s, 1.25, None, "Nimbus Sans", k=18))
     for s in MONITOR:
         put("m" + s, legend(s, 2.3, None, BAR, True))
 
