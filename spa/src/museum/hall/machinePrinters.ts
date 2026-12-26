@@ -1,6 +1,6 @@
 // The printers that belong to a machine and not to the office: which model prints for which station,
 // and on what paper. What they printed comes from /prints/<station> (docs/lab/MACHINE-PRINTERS.md).
-import { LETTER, NARROW, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
+import { FANFOLD, LETTER, NARROW, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
 
 interface Common {
   /** Whose printouts these are. */
@@ -69,7 +69,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     station: 'mvs38',
     machine: 'ibm3211',
     users: ['mvs38'],
-    form: WIDE_BARS,
+    form: FANFOLD,
     out: Math.round(inches(340)),
     speed: 2000 / 60 / 6,
     notes: ['Your job is on the 3211 printer', 'The 3211 is printing a job from MVS'],
