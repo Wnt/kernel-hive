@@ -428,6 +428,24 @@ Evidence:
 frames and live frames). Rollback: `station.env.pre-mediareset-20261005` and
 `x11-runtime.sh.pre-mediareset-20261005` in the station dir.
 
+## Twin, Acorn's editor (2026-12-26)
+
+`TWIN` at the `>` opens the Two Window Editor 1.00 (6 June 1986). It is on Disc 1 of the
+set, and the station has Disc 3 in its drive, so the template is now a composed disc:
+`armevaluationsystem-disc3-twin.adl`, sha256
+`c2cfa6801e41d2eee1911f4f45c9b0e4fc8b91a2e6bb7c57932aefed395a4bde`.
+
+```
+python3 -I scripts/build-guests/tiles/armeval-twin.py disc3.adl disc1.adl out.adl
+```
+
+- Disc 1 is `disc1.adl` in g7jjf.com's `armdisc1.zip`, SHA-1 `494bf65d…`.
+- An `.adl` file interleaves the two sides by track, but ADFS L numbers side 0 first
+  (sectors 0-1279) and then side 1. A copy that ignores this puts the file in the wrong
+  tracks, and `TWIN` hangs without a word.
+- BBC f0 is the PC's F1, so Shift+f5 (New Mode; D shows the help panel) is Shift+F6 on
+  the picture of the keys. See `armeval.keymap`.
+
 ## Cold boot
 
 `scripts/coldboot/armeval-zero-input-prep.md` and the `armeval)` arm in
