@@ -44,7 +44,9 @@ hood. Used: 330 x 478 mm, housing 462 deep, 507 with the hood: the published dep
 | Fans | two of the 120 mm class behind a taupe plate, square wire guards with four rings and four screws, light motor hub 51 mm, bright flashes swept nearly along its rim out to 64 mm; no crossbar in front of them | V-fans, scaled by the 105 mm between the screws | SCALED; depth ESTIMATE |
 | Safety switch under the fans | slot, metal strip, knob and paper tag "PULL TO CHEAT"; seen only when the rear panel is off | V-fans | SCALED |
 | Backplane | green board with printed names: J1 I/O OPTION, J2 TABLET, J3 KEYBOARD, J4 RS-232, J5 DISPLAY, J6, GPIB, J13, Three Rivers mark on its side; upper screws of J2 to J5 level, those of J1 3 mm higher | V-back | SCALED |
-| J1 / J5 | 37-pin D, upright | V-back: flange 69 mm to scale | SCALED + MEASURED (connector standard) |
+| J5 | 37-pin D, upright | V-back: flange 69 mm to scale | SCALED + MEASURED (connector standard) |
+| J1 | DD-50, three rows of contacts, upright | PQL: "50-pin DD-50 IO Option connector"; its flange in V-back is as long as that of J5, within the error | kind from document, size MEASURED (connector standard) |
+| Printer lead | black hood on J1, brown cord behind the desk set to a black 25-way joint, into which the plug of the printer (`lbpcx`) goes | PQL: on a PERQ-1 the laser printer is driven from J1, a split cable brings a 25-way connector out of it, and a 25 to 37-way cable goes on to the printer; no photo | kinds from document; the Ethernet branch left out; hood, colour, thickness and route ESTIMATE. The plug drawn on the printer side has the 37-way width |
 | J2, J3, J4 | 9-, 15- and 25-pin D, female, upright | V-back: flanges 31, 40, 55 mm to scale | SCALED + MEASURED |
 | J6 | BNC | V-back | SCALED |
 | GPIB | 24-way ribbon type of IEEE 488, lying, dark shell | V-back | SCALED + MEASURED; its contacts ESTIMATE |
@@ -70,7 +72,7 @@ hood. Used: 330 x 478 mm, housing 462 deep, 507 with the hood: the published dep
 | Pen | dark brown, 153 mm, lying where AD shows it, thin grey cord in an arc over the right edge | AD, HW, ICLD (cord grey) | SCALED; where the cord ends ESTIMATE: PENDING 222 |
 | Plugs of keyboard and tablet cords, mains cord | D hoods, moulded IEC plug, three-pin 120 V plug at the wall end | sizes by standard; only the monitor's hood and the mains plug at the cabinet are in V-back; the wall plug follows from "120 VAC" on the plate | ESTIMATE (keyboard, tablet, wall plug, the way the cords lie) |
 | Underside of the cabinet | open plinth, plain floor sheet | no photo | ESTIMATE |
-| Colours | brown #635147, light #d9d0bd, tablet #cfc7b8, keys #4b5252 | brown beside the ivory stripe in V-front, compared with the finished render from the same camera (linear ratio .25 .16 .12 there); light: V-front; others AD, HW | SCALED, keys and tablet by eye |
+| Colours | brown #675143, light #d9d0bd, tablet #cfc7b8, keys #4b5252 | brown beside the ivory stripe in V-front, compared with the finished render from the same camera (linear ratio .25 .16 .12 there); light: V-front; others AD, HW | SCALED, keys and tablet by eye; the brown was warmed in the second look, against V-front (124 96 80 in the shade, 135 103 80 on the foot), which is a warm-lit frame |
 
 ## Picture tube
 
@@ -126,6 +128,7 @@ The version that opens: `perq.open.glb`, the cabinet only. Short names of the pi
 FARA = `pc/pilvi-refs-v2/perq/inside-01-frame-no-case-maydell.jpg`, a sister model (page "PERQ 1", ICL-made, cream frame); FARD-1, -3, -4 = `inside-disk-01`, `-03`, `-04-…-maydell.jpg`, the disk of that sister.
 SCAN = `inside-board-{cpu,mem,iob}-{top,bot}-bitsavers.jpg`, flat scans of Three Rivers boards; MEMP = `inside-board-mem-photo-maydell.jpg` (sister).
 VR = `video-frames/perq/internals/takaa-tuulettimet-kortit-…-02m35s`, VP = `taustalevy-…-07m25s`, VQ = `korttikehikko-takaa-…-06m25s`, VS = `kylki-auki-kiintolevy-…-02m45s`: a Three Rivers machine in one video.
+PQL = "Canon Laser Printer Notes" in the documents of the PERQemu project (github.com/skeezicsb/PERQemu, PERQemu/Docs/LaserCanon.txt), read 26 December 2026.
 AD2 = `muu-3rcc-varikuva-sisus-runko.jpg`, Three Rivers' own colour picture of the open frame. LSSM = `sisus-korttikehikko-kortti-jatkokortilla-lssm-01.jpg`, `sisus-korttikehikko-lssm-02.jpg`, a Three Rivers machine.
 SA = Shugart, SA4000 OEM manual 39005-1 (April 1979), bitsavers.
 
@@ -152,7 +155,7 @@ SA = Shugart, SA4000 OEM manual 39005-1 (April 1979), bitsavers.
 | Under the smoked cover | one platter and the arm as they show through it | FARD-1 | SCALED by eye, number of platters ESTIMATE |
 | Floppy drive | the closed model's front on a galvanised chassis with motor pulley | FARA, AD2 | sides SCALED; rear half ESTIMATE: PENDING 306 |
 | Frame, added | crossbar switch, interlock knob (held in while the front panel is on), channel under the bar, floor rail, mid plate, perforated floor, side labels | FARA, AD2, LSSM, VR | SCALED; two bars under the floppy drive ESTIMATE |
-| Frame, colour | posts, bars, fan plate, relay box and small plates taupe #8a7e71, perforated floor a little darker, only the plinth in the brown of the panels #635147 | LSSM, both pictures; VS and VR agree under warm light, AD2 in print | by eye against the white label on the post in LSSM: ESTIMATE of the exact shade; closed model changed with it |
+| Frame, colour | posts, bars, fan plate, relay box and small plates taupe #8a7e71, perforated floor a little darker, only the plinth in the brown of the panels #675143 | LSSM, both pictures; VS and VR agree under warm light, AD2 in print | by eye against the white label on the post in LSSM: ESTIMATE of the exact shade; closed model changed with it |
 | Frame, front upper bar | the closed model has one above the drive, hidden by the top cover; the open one leaves it out | FARA, AD2 show none | corrected |
 | Danger box | taupe box with two relays, two white connectors and its print | VP, VQ | SCALED; words read in VP |
 | Mains filter box behind the inlet | shorter than in the closed model, which had it reach into the disk | FARD-1 shows the disk pan there | corrected; depth ESTIMATE |

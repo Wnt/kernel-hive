@@ -13,6 +13,8 @@ import ports
 from sgi_art import cube_flat
 
 from machines import o2_art, o2_marks, paint
+from machines.dim8100_live import tag
+from machines.ibm_live import gather
 
 W, H, BOTTOM = 454.0, 320.3, 87.0  # panel; height of its lower middle as in the side photo
 SCREEN = (369.6, 236.5)
@@ -367,7 +369,12 @@ def build(a, arts):
     picture = SCREEN[1] * 1288 / 1024
     glass, edge = geo.crt_glass(SCREEN[0] + 2.6, SCREEN[1] + 2.6, 0, Y0 + 14.6, CZ, (picture, SCREEN[1]), m["screen"], m["tube"])
     parts.append(edge)
+    for ob in parts:
+        if ob.name.startswith("plamp"):
+            tag("lamp_monitor", ob)
+    lamps = {"lamp_monitor": {"on": "#7be04c", "saving": "#ffcf3a"}}  # owner's guide, chapter 1: green in use, yellow when saving power
     return {
+        "controls": gather({"monitor": parts}, lamps, {}),
         "groups": {"monitor": parts}, "glass": glass, "ground": paint(m["case"]), "noao": (), "ao_size": {"monitor": (2048, 2048)},
         "far": lambda: far(m),
     }  # fmt: skip
