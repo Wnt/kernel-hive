@@ -82,7 +82,7 @@
  "perq": {"wave": 4, "lamps": ["mains"], "opens": ["door_fd0"], "ask": ""},
  "star8010": {"wave": 4, "lamps": [], "opens": ["flap_panel", "lever_fd0"], "ask": "the maintenance panel's digits"},
  "xdr6085": {"wave": 4, "lamps": ["power", "monitor"], "opens": [], "ask": ""},
- "m477": {"wave": 4, "lamps": ["power", "net"], "opens": ["door_tray1", "tray_paper", "lid_scanner"], "ask": "its button and touch keys stay as they are"},
+ "m477": {"wave": 4, "lamps": ["power", "net"], "opens": [], "ask": ""},
  "dialogue80": {"wave": 4, "lamps": [], "opens": [], "ask": "any lamps on the keyboard"},
  "crayxmp": {"wave": 4, "lamps": [], "opens": [], "ask": "lamps of the control panel"},
 
