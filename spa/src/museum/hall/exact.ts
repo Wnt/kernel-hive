@@ -9,7 +9,7 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
-import { darkOutside, partOn } from './fit';
+import { calmLamps, darkOutside, partOn } from './fit';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
 import type { LampWords } from '../../three/streamClient/lamps';
@@ -92,6 +92,9 @@ async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' |
   });
   return whole;
 }
+
+/** Glass and glossy plastic, in which one sees the lamps and not only their shine. */
+const SMOOTH = 0.1;
 
 function lampMesh({ at, facing, size, radius, watts, color }: Lamp, gain: number) {
   // Watts to radiance: an even emitter sends pi x radiance from each square metre.
@@ -251,6 +254,7 @@ export class ExactModels {
         // White under the lamps, and the print on it could not be seen.
         if (part.name === 'paper') material.color.setScalar(PAPER_SHADE);
       }
+      if (material.roughness < SMOOTH) calmLamps(material);
       // Until the light has been caught a neighbour's will do, rather than none.
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? this.dark.texture;
       // The picture of the hall was drawn with its exposure in it.
