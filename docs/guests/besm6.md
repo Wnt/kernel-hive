@@ -41,6 +41,22 @@ Measured on labhost. The emulator never idles: SIMH's `idle` garbles what is typ
 
 glass takes 2 to 4 %, Xvfb under 1 %. Paused, all are at 0. Memory (RSS): emulator 52 MB, Xvfb 19 MB, glass 10 MB.
 
+## The desk's keys
+
+| Key | Button of the model | What it does |
+|---|---|---|
+| F5 | `button_generator` | stops the machine's clock and starts it again; the lamps stand still. After a minute it starts by itself |
+| F6 | `button_reset` | sets all to zero: the emulator starts again and DISPAK is loaded, in 6 s |
+| F7 | `button_request` | the operator's request, an interrupt. The desk's switches hold the command to set the clock, so DISPAK writes date and time on the operator's typewriter |
+
+`glass` stops and kills the emulator's process for the first two. For the third it writes a 1 into the lamps' file, which
+the emulator takes (`scripts/besm6/patches`).
+
+## The lamps
+
+The emulator writes its registers into `work/lamps.bin`, 250 times a second. The daemon reads them by `SH_REGISTER_LAMPS` in
+`station.env` and sends them to the hall ([HQ-LIVE-PARTS.md](../lab/HQ-LIVE-PARTS.md)).
+
 ## What does not work
 
 - The date is wrong in the year: the listing says 09. The cause is not known.

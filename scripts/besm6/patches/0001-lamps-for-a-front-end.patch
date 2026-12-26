@@ -2,7 +2,7 @@ diff --git a/BESM6/besm6_cpu.c b/BESM6/besm6_cpu.c
 index f9814f50..fc629b45 100644
 --- a/BESM6/besm6_cpu.c
 +++ b/BESM6/besm6_cpu.c
-@@ -2195,6 +2195,68 @@ t_stat sim_instr (void)
+@@ -2195,6 +2195,77 @@ t_stat sim_instr (void)
      }
  }
  
@@ -52,7 +52,16 @@ index f9814f50..fc629b45 100644
 +    if (! lp)
 +        return;
 +    if (lp->request) {
++        /* the switches hold the operator's command to set the clock, as after the start */
++        time_t t;
++        struct tm *d;
 +        lp->request = 0;
++        sim_get_time (&t);
++        d = localtime (&t);
++        pult[0][6] = 016;
++        pult[0][4] = 0;
++        pult[0][5] = (d->tm_hour / 10) << 12 | (d->tm_hour % 10) << 8 |
++                     (d->tm_min / 10) << 4 | (d->tm_min % 10);
 +        GRP |= GRP_PANEL_REQ;
 +    }
 +    w = lp->w[lp->head % LAMP_RING];
@@ -71,7 +80,7 @@ index f9814f50..fc629b45 100644
  /*
   * A 250 Hz clock as per the original documentation,
   * and matching the available software binaries.
-@@ -2208,6 +2270,7 @@ t_stat fast_clk (UNIT * this)
+@@ -2208,6 +2279,7 @@ t_stat fast_clk (UNIT * this)
  
      ++counter;
      ++tty_counter;

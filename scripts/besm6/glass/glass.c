@@ -787,7 +787,7 @@ static void on_key (SDL_Keycode k, int mod)
         to_zero ();
         return;
     case SDLK_F7:
-        if (lamps)
+        if (lamps && state == READY)
             lamps->request = 1;                 /* the emulator takes it and clears it */
         return;
     case SDLK_TAB:
