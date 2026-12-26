@@ -3,7 +3,7 @@ eject key of the diskette drive (docs/lab/HQ-LIVE-PARTS.md). Sources: rs6000.sou
 
 The CD-ROM drive is Toshiba's slim XM-4101B. Its whole front, with jack, wheel and eject key, is the front of the drawer and
 slides out between the two strips; no joint of a tray shows in any photo. The eject key travels with it, so the drawer
-itself is what one clicks. Lamps cannot travel: the drive's lens stands on a light rod behind its window (ESTIMATE).
+itself is what one clicks. The lamp behind its window goes along.
 Unit frame of rs6000_front; `y` is the face of the drive.
 """
 
@@ -19,7 +19,7 @@ GREEN = "#7be03a"
 LAMPS = {
     "lamp_power": {"on": LIT},
     "lamp_hd": {"on": LIT},
-    "lamp_cd": {"on": GREEN},
+    "lamp_cd": {"on": GREEN, "rides": "tray_cd"},
     "lamp_fd0": {"on": GREEN},
     "lamp_num": {"on": GREEN},
     "lamp_caps": {"on": GREEN},
@@ -101,8 +101,8 @@ def drawer(m, front, y):
     well = block("fill_well", a - 1.2, b + 1.2, 51.8, y + 162, c - 1.2, d + 1.0, m["void"])
     geo.cut(well, [block("s", a, b, 50, y + 160, c, d)], m["void"])
     x0, x1, z0, z1 = WINDOW
-    rod = block("fill_rod", x0 + 0.6, x1 - 0.6, y + 2.0, y + 160.5, z0 + 0.4, z1 - 0.4, m["fan"])
-    return [body, *hub], [sleeve, well, rod, *lens(m, "cdlamp", "lamp_cd", WINDOW, y + 0.7, y + 2.2)]
+    seat = block("fill_seat", x0 + 0.1, x1 - 0.1, y + 2.0, y + 9, z0 + 0.1, z1 - 0.1, m["fan"])  # of the lamp
+    return [body, *hub, seat], [sleeve, well, *lens(m, "cdlamp", "lamp_cd", WINDOW, y + 0.7, y + 2.2)]
 
 
 __all__ = ["FACE", "controls", "drawer", "flap", "lens", "lock_lamps", "tag"]
