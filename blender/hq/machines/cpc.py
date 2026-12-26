@@ -63,7 +63,7 @@ def sockets(m):
 
 def computer(m, arts):
     base = cpc_case.tray(m) + cpc_case.rear_panel(m) + sockets(m) + cpc_case.fills(m)
-    base += place(cpc_case.drive(m), (201, -cpc_case.D / 2 + 2.0, cpc_case.SPLIT + 0.1))
+    base += place(cpc_case.drive(m), cpc_case.DRIVE)
     base.append(cpc_case.plate(m, arts, "under", 50, 50, (*cpc_case.under(255.5, 83.7), -0.06), (1, 0, 0), (0, -1, 0)))
     low, high = [], []
     for q in cpc_case.rear_labels(m, arts):
@@ -143,6 +143,7 @@ def build(a, arts):
     return {
         "groups": {"system": base, "monitor": mon, "cables": wires},
         "glass": glass,
+        "controls": cpc_case.controls(base, top, AT_BOX),
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),

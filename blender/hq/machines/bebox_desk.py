@@ -9,6 +9,7 @@ import geo
 import keyboard as kb
 import ports
 
+from machines import bebox_live as live
 from machines import bebox_rear as rear
 from machines import gateway_cables as leads
 from machines import gateway_legends as legends
@@ -52,7 +53,12 @@ def keys():
     run(11 * U, 0, ("F9", "F10", "F11", "F12"), "light", 0)
     run(NAV, 0, ("Print\nScreen\nSys Rq", "Scroll\nLock", "Pause\n\nBreak"), "dark", 0)
     y = [MAIN + U * i for i in range(5)]
-    x = run(0, y[0], ("~\n`", "!\n1", "@\n2", "#\n3", "$\n4", "%\n5", "^\n6", "&\n7", "*\n8", "(\n9", ")\n0", "—\n-", "+\n="), r=1)
+    x = run(
+        0,
+        y[0],
+        ("~\n`", "!\n1", "@\n2", "#\n3", "$\n4", "%\n5", "^\n6", "&\n7", "*\n8", "(\n9", ")\n0", "—\n-", "+\n="),
+        r=1,
+    )
     add(x, y[0], "BACK", 2, "dark", 1, 1, 0.4)
     x = add(0, y[1], "TAB", 1.5, "dark", 1, 2, 0.4)
     x = run(x, y[1], (*"QWERTYUIOP", "{\n[", "}\n]"))
@@ -64,14 +70,29 @@ def keys():
     x = run(x, y[3], (*"ZXCVBNM", "<\n,", ">\n.", "?\n/"), r=4)
     add(x, y[3], "SHIFT", 2.75, "dark", 1, 4, 0.3)
     x = 0
-    for s, w, t in (("Ctrl", 1.25, "dark"), ("WIN", 1.25, "dark"), ("Alt", 1.25, "dark"), ("", 6.25, "light"), ("Alt", 1.25, "dark"), ("WIN", 1.25, "dark"), ("MENU", 1.25, "dark"), ("Ctrl", 1.25, "dark")):
+    for s, w, t in (
+        ("Ctrl", 1.25, "dark"),
+        ("WIN", 1.25, "dark"),
+        ("Alt", 1.25, "dark"),
+        ("", 6.25, "light"),
+        ("Alt", 1.25, "dark"),
+        ("WIN", 1.25, "dark"),
+        ("MENU", 1.25, "dark"),
+        ("Ctrl", 1.25, "dark"),
+    ):
         x = add(x, y[4], s, w, t, 1, 4, 0.0 if w > 6 else 0.5)
     run(NAV, y[0], ("Insert", "Home", "Page\nUp"), "dark", 1)
     run(NAV, y[1], ("Delete", "End", "Page\nDown"), "dark", 2)
     add(NAV + U, y[3], "go:u", 1, "dark", 1, 4)
     run(NAV, y[4], ("go:l", "go:d", "go:r"), "dark", 4)
     run(PAD, y[0], ("Num\nLock", "/", "*", "-"), "dark", 1)
-    for j, row in enumerate((("num:7|Home", "num:8|u", "num:9|Pg Up"), ("num:4|l", "num:5|", "num:6|r"), ("num:1|End", "num:2|d", "num:3|Pg Dn"))):
+    for j, row in enumerate(
+        (
+            ("num:7|Home", "num:8|u", "num:9|Pg Up"),
+            ("num:4|l", "num:5|", "num:6|r"),
+            ("num:1|End", "num:2|d", "num:3|Pg Dn"),
+        )
+    ):
         run(PAD, y[j + 1], row, r=j + 2)
     add(PAD, y[4], "num:0|Ins", 2, "light", 1, 4, 0.3)
     add(PAD + 2 * U, y[4], "num:.|Del", r=4)
@@ -82,7 +103,9 @@ def keys():
 
 def blocks(ks):
     """The keys by the opening of the case they stand in."""
-    out = [[k for k in ks if k.y < 5 and a <= k.x < b] for a, b in ((-1, 5), (30, 115), (120, 205), (207, 285), (288, 350))]
+    out = [
+        [k for k in ks if k.y < 5 and a <= k.x < b] for a, b in ((-1, 5), (30, 115), (120, 205), (207, 285), (288, 350))
+    ]
     out += [[k for k in ks if k.y > 5 and k.x < 285], [k for k in ks if 5 < k.y < 65 and 288 < k.x < 350]]
     return out + [[k for k in ks if k.y > 80 and 288 < k.x < 350], [k for k in ks if k.y > 5 and k.x > 350]]
 
@@ -96,7 +119,10 @@ def seat(ob):
 def case(m, ks):
     def lp(inset, z=None, drop=0.0):
         r = max(7 - inset, 1.5)
-        return geo.xy(geo.rrect(X1 - X0 - 2 * inset, REAR - FRONT - 2 * inset, r, 5, CX, CY), z if z is not None else (lambda x, y: ztop(y) - drop))
+        return geo.xy(
+            geo.rrect(X1 - X0 - 2 * inset, REAR - FRONT - 2 * inset, r, 5, CX, CY),
+            z if z is not None else (lambda x, y: ztop(y) - drop),
+        )
 
     # two shells: the joint runs round the edge at half height
     side = [lp(3.5, 0.8), lp(1.2, 1.4), lp(0.4, 8.0), lp(1.1, 8.1), lp(1.1, 8.9), lp(0, 9.0)]
@@ -114,13 +140,34 @@ def keyboard(m, arts):
     ks = keys()
     kb.assign(ks, arts["keys"])
     sculpt = {0: (1.4, 7), 1: (1.2, 6), 2: (0.2, 2), 3: (0.0, -2), 4: (0.3, -5)}
-    out = [case(m, ks), seat(kb.caps("caps", ks, {"light": m["key"], "dark": m["keydark"]}, arts["keys"]["white"], TOP, HIGH, 0.9, sculpt, 1.5, True, 2, False, True))]
+    out = [
+        case(m, ks),
+        seat(
+            kb.caps(
+                "caps",
+                ks,
+                {"light": m["key"], "dark": m["keydark"]},
+                arts["keys"]["white"],
+                TOP,
+                HIGH,
+                0.9,
+                sculpt,
+                1.5,
+                True,
+                2,
+                False,
+                True,
+            )
+        ),
+    ]
     n = geo.Vector((0, -(Z_REAR - Z_FRONT), REAR - FRONT)).normalized()
     up = geo.Vector((0, n.z, -n.y))
     for s, u in LEDS:
         rect, asp = arts[s]
         out.append(geo.decal("d_led", 4.4 * asp, 4.4, (u * U, 5.0, ztop(5.0) + 0.12), (1, 0, 0), up, m["decal"], rect))
-        out.append(geo.box("led", (4.6, 1.8, 1.0), (u * U, -1.6, ztop(-1.6) - 0.4), m["keyled"], 0.3, 1))
+        out += live.tag(
+            "lamp_" + s[2:], geo.box("led", (4.6, 1.8, 1.0), (u * U, -1.6, ztop(-1.6) - 0.4), m["keyled"], 0.3, 1)
+        )
     for x, y in ((X0 + 30, FRONT + 12), (X1 - 30, FRONT + 12), (X0 + 30, REAR - 16), (X1 - 30, REAR - 16)):
         out.append(geo.cylinder("kfoot", 6, 0, 2.5, "z", m["rubber"], (x, y), 14))
     out.append(geo.cylinder("kboot", 4.4, REAR - 3, REAR + 7, "y", m["cord"], (CORD[0], CORD[2]), 14, 0.8))
@@ -133,10 +180,17 @@ def far(mat):
 
     out = [geo.loft("f", [lp(1, 0.8), lp(0, 9), lp(0, lambda x, y: ztop(y))], mat)]
     for b in blocks(keys()):
-        x0, x1, y0, y1 = min(k.x for k in b), max(k.x + k.w for k in b), -max(k.y + k.h for k in b), -min(k.y for k in b)
+        x0, x1, y0, y1 = (
+            min(k.x for k in b),
+            max(k.x + k.w for k in b),
+            -max(k.y + k.h for k in b),
+            -min(k.y for k in b),
+        )
         a = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
         c = [(x0 + 3, y0 + 3), (x1 - 3, y0 + 3), (x1 - 3, y1 - 1.4), (x0 + 3, y1 - 1.4)]
-        out.append(geo.loft("f", [geo.xy(a, lambda x, y: ztop(y) - 1), geo.xy(c, lambda x, y: ztop(y) + HIGH - SINK)], mat))
+        out.append(
+            geo.loft("f", [geo.xy(a, lambda x, y: ztop(y) - 1), geo.xy(c, lambda x, y: ztop(y) + HIGH - SINK)], mat)
+        )
     return [geo.move(o, (-CX, -CY, 0)) for o in out]
 
 
@@ -149,7 +203,10 @@ def din_plug(m, x, y, z):
     s += [(7.9, 22), (6.4, 25), (4.2, 28), (3.8, 40)]
     b = ports.turned("kplug", [(ports.circle(r, 24), y + d) for r, d in s], m["cord"], x, z, False, True)
     geo.shade(b, 0.6)
-    return [b, ports.turned("kcollar", [(ports.circle(6.7, 24), y - 1.5), (ports.circle(6.7, 24), y + 0.6)], m["steel"], x, z)]
+    return [
+        b,
+        ports.turned("kcollar", [(ports.circle(6.7, 24), y - 1.5), (ports.circle(6.7, 24), y + 0.6)], m["steel"], x, z),
+    ]
 
 
 def turned(x, y, at):
@@ -205,7 +262,11 @@ def cables(m):
 
 def build(m, arts):
     """(keyboard, mouse, cords) in the desk frame."""
-    return place(keyboard(m, arts), KEYS, TURN), place(mouse.mouse({**m, "mon": m["ivory"]}, arts), MOUSE, TURN), cables(m)
+    return (
+        place(keyboard(m, arts), KEYS, TURN),
+        place(mouse.mouse({**m, "mon": m["ivory"]}, arts), MOUSE, TURN),
+        cables(m),
+    )
 
 
 def far_solids(m):

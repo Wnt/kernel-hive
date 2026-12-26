@@ -8,6 +8,7 @@ import math
 
 import geo
 from machines import h500_holes as holes
+from machines.h500_live import tag
 import pipeline as pl
 
 W, F, B, Z0, TOP = 105.0, -214.0, 214.0, 25.0, 460.0
@@ -36,12 +37,6 @@ def materials(a):
     p = m["glass"].node_tree.nodes["Principled BSDF"]
     p.inputs["Alpha"].default_value = 0.16
     m["glass"].blend_method = "BLEND"
-    nt = m["glow"].node_tree
-    p, t = nt.nodes["Principled BSDF"], next(n for n in nt.nodes if n.type == "TEX_IMAGE")
-    key = "Emission Color" if "Emission Color" in p.inputs else "Emission"
-    nt.links.new(t.outputs["Color"], p.inputs[key])
-    p.inputs["Emission Strength"].default_value = 1.05
-    m["glow"]["noao"] = True
     return m
 
 
@@ -235,7 +230,7 @@ def ports(m, arts):
     u = arts["g_pwr"][0]
     lay = pl.layer(glow.data, "art").data
     lay.foreach_set("uv", [(u[0] + u[2]) / 2, (u[1] + u[3]) / 2] * len(lay))
-    out.append(glow)
+    out += tag("lamp_power", glow)
     out.append(
         lathe("pwcap", [(7.0, z - 4), (7.0, z + 0.05), (6.6, z + 0.45), (3, z + 0.5)], "z", m["white"], (x, PY), 40)
     )
@@ -270,14 +265,8 @@ def ports(m, arts):
             )
         )
         out.append(tint(flat("jh", ring(2.35, 14, *c), "z", z - 2.2, m["black"], (0, 0, 1)), m, arts, "void"))
-    out.append(
-        tint(
-            lathe("led", [(1.5, z - 3), (1.5, z - 0.5), (0.8, z - 0.2)], "z", m["black"], (px(117.5), PY), 14),
-            m,
-            arts,
-            "grey",
-        )
-    )
+    led = lathe("led", [(1.5, z - 3), (1.5, z - 0.5), (0.8, z - 0.2)], "z", m["black"], (px(117.5), PY), 14)
+    out += tag("lamp_hd", tint(led, m, arts, "grey"))
     for v, s in ((89.5, "phones"), (104.5, "mic"), (117.5, "drive")):
         out.append(picture(m, arts, "sym_" + s, 4.4, 4.75, (px(v), PY - 8.2, z + 0.04), (1, 0, 0), (0, 1, 0), "decal"))
     return out

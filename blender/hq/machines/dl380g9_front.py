@@ -4,6 +4,7 @@ control panel; both ears. x and z were read from that photo squared up over a mi
 
 import geo
 import ports
+from machines import dl380g9_live as live
 from machines.dl380g9_kit import F, X, block, disc, ink, paint, pic, pill, rect, sheet, turned
 
 try:
@@ -35,7 +36,7 @@ def front(m, arts, by):
         p.append(block("divider", x - 0.55, x + 0.55, F + 0.1, F + 105, 2.6, 84.5, m["steel"]))
     media(m, arts, by["media"])
     blank(m, arts, by["blank"])
-    fill.append(block("fill_front", -214, D2 - 1, F + 34, F + 35, 3, 84, m["dark"]))
+    fill += live.behind(m)
     for a, b, z in ((-215.3, -78, 44), (-75, 58, 84)):
         by["media"].append(block("mback", a, b, F + 11, F + 12, 3.2, z, m["dark"]))
     by["media"].append(block("mback", -215.3, -78, F + 11, F + 12, 44, 65, m["dark"]))
@@ -88,23 +89,12 @@ def media(m, arts, p):
     p.append(sheet("mbay", rect(x0, x1, 3.0, 84.3, 0.8), holes, FACE, FACE + 1.6, k, short=1.25))
     p.append(sheet("modul", rect(-191.2, -102.5, 9.9, 42.9, 0.6), slots([-186.7 + 6.83 * i for i in range(12)], [12.5 + 3.63 * i for i in range(8)], 5.4, 2.65),
                    FACE + 0.1, FACE + 1.8, k, short=1.25))  # fmt: skip
-    # DVD drive's own bezel, a hair behind the plate
+    # the DVD drive, its bezel a hair behind the plate
     y = FACE + 0.5
-    p.append(
-        sheet(
-            "dvd",
-            rect(-212.7, -80.9, 66.1, 77.5),
-            [rect(-132.2, -122.3, 68.9, 73.6, 0.5), rect(-142.8, -138.8, 69.6, 72.3), disc(-111.6, 70.2, 0.7, 8)],
-            y,
-            y + 9,
-            k,
-        )
-    )
-    p.append(block("eject", -131.8, -122.7, y - 0.5, y + 4, 69.3, 73.2, k, 0.4))
-    p.append(paint(block("lamp", -142.8, -138.8, y + 0.2, y + 3, 69.6, 72.3, None), m, arts, "off"))
-    p.append(block("pinhole", -112.5, -110.7, y + 4, y + 5, 69.3, 71.1, m["dark"]))
-    p.append(ink(m, arts, "optical", 8.2, (-187.0, y - 0.1, 71.9), X))
-    p.append(ink(m, arts, "mdisc", 7.6, (-86.8, y - 0.1, 71.9), X))
+    moving, still = live.drawer(m, arts, y)
+    p += moving + still
+    signs = [ink(m, arts, n, h, (x, y - 0.1, 71.9), X) for n, h, x in (("optical", 8.2, -187.0), ("mdisc", 7.6, -86.8))]
+    p += live.tag("tray_cd", *signs)
     for x in (-186.8, -100.6):
         p += turned_to_front(usb_a(m, arts, -x, 55.4, -FACE - 0.2))
         p.append(quads(m, arts, "usb", 3.0, x + 0.6, 50.0))
@@ -150,11 +140,11 @@ def drives(m, arts, by):
     p.append(block("stripb", 60, 191.8, F + 4, F + 12, z, 84.4, m["dark"]))
     for i in range(8):
         c = DRIVE1 + PITCH * i
-        by["drives"] += carrier(m, arts, c) if i < 6 else filler(m, c)
+        by["drives"] += carrier(m, arts, c, i) if i < live.DISKS else filler(m, c)
         p.append(quads(m, arts, "spring", 68, c - PITCH / 2 + 0.1, 42.0, F + 2.6))
 
 
-def carrier(m, arts, x):
+def carrier(m, arts, x, i):
     """Hot-plug SFF carrier: label plate, slim lever between two openings, status ring, eject button."""
     k, y = m["black"], F + 1.2
     p = [
@@ -183,6 +173,7 @@ def carrier(m, arts, x):
     p.append(block("ctop", x - 7.3, x + 7.3, y + 0.7, y + 9, 77.3, 79.3, k, 0.4))
     p.append(ports8(m, arts, x, y))
     p.append(roundel(m, arts, x, 33.0, 4.95, y - 0.1))
+    p += live.disk_lamps(m, arts, i, x, 33.0, y - 0.16)
     rim = [(5.1, y - 0.02), (4.95, y - 0.4), (4.7, y - 0.08)]
     p.append(turned("cring", rim, k, x, 33.0, 18, False, False))
     # release button in its own frame
@@ -260,14 +251,12 @@ def control(m, arts, by):
     holes += [rect(px - 1.5, px + 1.5, z - 1.5, z + 1.5, 0.4) for z in (66.2, 60.0)]
     holes += [rect(200.6, 205.6, 8.6, 45.4, 0.3), rect(206.6, 212.6, 12.6, 26.6, 0.4)]
     p.append(sheet("cpanel", rect(197.0, 215.5, 3.0, 84.2, 0.6), holes, FACE, FACE + 2, k, short=1.05))
-    for z, c in ((75.2, "led"), (51.2, "off")):
-        p.append(
-            paint(block("cbtn", px - 2.2, px + 2.2, FACE - 0.4, FACE + 4, z - 2.2, z + 2.2, None, 0.4), m, arts, c)
-        )
-    for z in (66.2, 60.0):
-        p.append(
-            paint(block("clamp", px - 1.5, px + 1.5, FACE + 0.4, FACE + 3, z - 1.5, z + 1.5, None), m, arts, "led")
-        )
+    for z, n in ((75.2, "power"), (51.2, "uid")):
+        ob = block("cbtn", px - 2.2, px + 2.2, FACE - 0.4, FACE + 4, z - 2.2, z + 2.2, None, 0.4)
+        p += live.tag(f"lamp_{n}", paint(ob, m, arts, "off"))
+    for z, n in ((66.2, "health_power"), (60.0, "net")):
+        ob = block("clamp", px - 1.5, px + 1.5, FACE + 0.4, FACE + 3, z - 1.5, z + 1.5, None)
+        p += live.tag(f"lamp_{n}", paint(ob, m, arts, "off"))
     p.append(block("ptab", 200.9, 205.3, FACE - 0.7, FACE + 6, 9.0, 45.0, k, 0.4))
     p.append(quads(m, arts, "tab", 25, 203.1, 26.6, FACE - 0.82))
     for n, h, z in (("power", 2.7, 79.9), ("health", 2.6, 69.6), ("lanw", 2.3, 63.2), ("uidw", 1.9, 55.2)):

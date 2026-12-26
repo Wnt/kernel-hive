@@ -31,7 +31,7 @@ NATIVE_GEOM=480x320
 NATIVE_MAME_ARGS=(-view LCD)
 NATIVE_MAKE_ARGS=(USE_SLIRP=0)
 NATIVE_BASE_PATCHES=(mame-datarover-modules-order.patch mame-ctlsock.patch mame-drawshm.patch mame-kiosk-no-ui.patch)
-NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-abs-fields.patch mame-irix-skip-warnings.patch mame-posix-socket-relisten.patch mame-datarover-museum-settings.patch mame-datarover-sib-frames.patch mame-r3900-fast-path.patch)
+NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-abs-fields.patch mame-irix-skip-warnings.patch mame-posix-socket-relisten.patch mame-datarover-museum-settings.patch mame-datarover-sib-frames.patch mame-datarover-phone-wait.patch mame-r3900-fast-path.patch)
 NATIVE_SKIP_WARNINGS=1
 
 native_stage_roms() {

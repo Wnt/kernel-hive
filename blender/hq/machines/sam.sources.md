@@ -14,7 +14,11 @@ two drives, 512K; its own rear and underside. Sharper photos of the same parts o
 | Wedge | 11 degrees, front edge 18 mm from the front, crest 78 mm high at 220 mm | camera fit of O nappaimisto-ylhaalta-1, E 198704512931/01, /03, /04, E 237154628735/05 | SCALED |
 | Wall thickness | 2.5 mm plastic, 1.0 mm steel | none | ESTIMATE |
 | Front strip | three parts, joints at 74.5 mm from the middle | O nappaimisto-ylhaalta-1; E 237154628735/14 | SCALED |
-| Disk drives | two 3.5 inch fronts: bevelled recess, blue door, thumb notch, grey lamp, blue eject key | E 237154628735/14 | SCALED |
+| Disk drives | two 3.5 inch fronts: bevelled recess, blue flap, thumb notch, grey lamp, blue eject key | E 237154628735/14 | SCALED |
+| Lamps `lamp_fd0` (left, drive 1), `lamp_fd1` | square lens lower left, grey while off; lit while the drive works | place E 237154628735/14; order and meaning MGT, Sam Drive manual 1990 (worldofsam.org) | SCALED; lit green after an owner's remark on spectrumcomputing.co.uk, seen only as a search summary: ESTIMATE |
+| Flaps `flap_fd0`, `flap_fd1` | shut without a disk; swing inwards on the upper edge, 82 degrees in 0.2 s | E 237154628735/14 (shut) | shut state SCALED; hinge, angle and time ESTIMATE |
+| Behind each flap | black shaft 37 mm deep with floor, hub, rails and the arm for the shutter | the usual 3.5 inch drive | ESTIMATE; in the opened machine the works of `sam_open_drive.py` stand there |
+| Eject keys | go in 1.6 mm; they throw the disk out and open nothing | Sam Drive manual | travel ESTIMATE |
 | Feet | four, dark blue, half round, on the two flanks; hollow with a cross rib underneath | E 198704512931/01, /03; E 237154628735/10 | SCALED |
 | Rear ledge | 30 grooves, pitch 13.9 mm, open for their front 20 mm | O nappaimisto-ylhaalta-1, kotelo-takaa-1 to -3 | SCALED; two neighbouring grooves with a bridge, the 13th and 14th from the left: E 237154628735/04 |
 | Keyboard frame | raised lip 2 mm, opening 358 x 107 mm | O nappaimisto-ylhaalta-1; E 198704512931/18 | SCALED |
@@ -94,9 +98,9 @@ R = retrohax.net, "Sam Coupé refurb", photos of one machine taken apart; W = wo
 | DIN plug at POWER | moulded, ribbed relief | E 198704512931/16 | SCALED; detail PENDING: request 185 |
 | Aerial lead | phono plug at the supply, coaxial plug at the set | user's guide (text); the lead in its box E 198704512931/13 | plug shapes PENDING: request 185 |
 | Runs of the leads | free | none | ESTIMATE |
-| Drive units behind the fronts | in the closed model each front has a 5 mm black backing; the drives themselves are in the open version | see "Inside" | SCALED |
+| Drive units behind the fronts | in the closed model each front has the black shaft of its disk behind it; the drives themselves are in the open version | see "Inside" | SCALED |
 | Second plug hanging behind the television | the loop aerial lead of the set itself, unplugged while the computer is connected | `tv_fidelity14.py` | see its table |
 
 ## Television
 
-Fidelity 14 inch colour portable, `tv_fidelity14.py`; its table is in `spectrum.sources.md`.
+Fidelity 14 inch colour portable, `tv_fidelity14.py`; its table is in `spectrum.sources.md`. It has the lamp of the chosen programme (`lamp_monitor`).

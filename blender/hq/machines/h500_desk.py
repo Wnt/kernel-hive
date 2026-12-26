@@ -8,6 +8,7 @@ import geo
 import pipeline as pl
 import ultra_ports as up
 from machines import h500_desk_art as pic
+from machines.h500_live import tag
 from machines.h500_case import flat, lathe, picture, rect, ring, tint
 
 BACK, UP = (-1, 0, 0), (0, 0, 1)
@@ -82,6 +83,8 @@ def monitor(m, arts):
     p.append(picture(m, arts, "hpwhite", 13, 13, (0, -0.07, LIFT + 15.5), (1, 0, 0), UP, "decal"))
     p.append(picture(m, arts, "mword", 34, 4, (-MW / 2 + 34, -0.07, LIFT + 14), (1, 0, 0), UP, "decal"))
     p.append(picture(m, arts, "mbtn", 76, 9, (MW / 2 - 60, -0.07, LIFT + 12), (1, 0, 0), UP, "decal"))
+    lamp = lathe("mled", [(0.95, -0.16), (0.95, 0.1)], "y", m["mshell"], (MW / 2 - 28.6, LIFT + 12.1), 12, True, False)
+    p += tag("lamp_monitor", tint(lamp, m, arts, "dark"))
     # slot line near the top, on the sloping part of the back
     top = LIFT + MH
     zv = top - 41
@@ -242,6 +245,10 @@ def keyboard(m, arts):
             for q in lay:
                 q.uv = (0.5, 0.88)
             out.append(f)
+    for x, name in ((1493, "num"), (1569, "caps"), (1646, "scroll")):
+        c = ((x - pic.KX) / pic.PX - KW / 2, KD / 2 - (102 - pic.KY) / pic.PX)
+        lens = geo.face("klamp", geo.xy(ring(0.5, 12, *c), lambda a, b: deck(b) + 0.05), UP, m["keys"])
+        out += tag("lamp_" + name, tint(lens, m, arts, "dark"))
     return out
 
 

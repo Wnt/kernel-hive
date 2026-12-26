@@ -77,7 +77,8 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
   {
     kind: 'roll',
     station: 'c64',
-    machine: 'mps803',
+    machine: 'c64',
+    joined: 'mps803',
     users: ['c64'],
     form: NARROW,
     out: Math.round(inches(267.8)),
@@ -87,7 +88,8 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
   {
     kind: 'roll',
     station: 'macsys1',
-    machine: 'imagewriter',
+    machine: 'macsys1',
+    joined: 'imagewriter',
     users: ['macsys1'],
     form: NARROW,
     out: Math.round(inches(252)),

@@ -253,6 +253,11 @@ impl MameSockSink {
             keymap,
             btn_hold,
         });
+        let lamps = crate::mame_lamps::from_env();
+        if !lamps.is_empty() {
+            let (path, shared) = (path.clone(), shared.clone());
+            tokio::spawn(async move { crate::mame_lamps::run(&path, lamps, &shared.lamps).await });
+        }
         tokio::spawn(mamesock_task(path, shared.clone()));
         let log_shared = shared.clone();
         tokio::spawn(async move {

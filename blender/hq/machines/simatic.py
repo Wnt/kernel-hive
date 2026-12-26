@@ -20,6 +20,7 @@ from machines import paint, place
 from machines import simatic_art as print_art
 from machines import simatic_case as case
 from machines import simatic_inside as inside
+from machines import simatic_live as live
 from machines import simatic_ports as front
 from machines import simatic_print as cover_art
 
@@ -159,8 +160,10 @@ def build(a, arts):
         cbm.swatch(group, arts["swatch"], m["print"])
         place(case.outward(group), UNIT)
     ux, uy, uz = UNIT
+    live.tag("door_card", *doors["cf"][0])
     pivot = {"cf": (case.CF[0] + ux, case.D + uy, case.CF[1] + uz)}
     return {
+        "controls": live.controls({"system": [*body, *(p for parts, _ in doors.values() for p in parts)]}, live.LAMPS, live.PARTS, {"door_card": pivot["cf"]}),
         "groups": {"system": body}, "ground": paint(m["zinc"]), "far": lambda: far_solids(m, arts),
         "ao_size": {"system": (3072, 3072)}, "far_size": 2048,
         "panels": {f"panel_{n}": {"of": "system", "parts": p, "pivot": pivot.get(n, (0, 0, uz + 20)), **d} for n, (p, d) in doors.items()},

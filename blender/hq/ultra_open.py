@@ -242,9 +242,9 @@ def dvd(k):
         k.box(-x, x, y0 + 5, y1, z0, z1, "steel", 0.7, 2),
         k.box(-x, x, y0 + 1, y0 + 5, z0 + 0.4, z1 - 0.4, "char", 1, 2),
     ]
-    out.append(k.box(-64, 64, y0 + 0.2, y0 + 1.2, z0 + 20, z0 + 34, "black", 0.5))
+    out.append(k.box(-64, 63, F + 10.5, y0 + 1.2, 385.2, 402.2, "black", 0.5))  # carries the front of the tray
     out.append(k.box(40, 54, y0 - 0.2, y0 + 1.2, z0 + 7, z0 + 13, "grey", 0.5))
-    out.append(k.box(-60, -56, y0, y0 + 1.2, z0 + 8, z0 + 11, "lime", 0.3))
+    out.append(k.box(-60, -56, y0, y0 + 1.2, z0 + 8, z0 + 11, "black", 0.3))  # its lamp, unlit
     out.append(k.box(-x + 8, x - 8, y0 + 20, y1 - 30, z1, z1 + 0.5, "steel"))
     out.append(k.box(20, 60, y1, y1 + 1.6, z0 + 5, z0 + 14, "black"))
     out.append(k.pic("ide", 40, y1 + 1.7, z0 + 9.5, 38, 6, (-1, 0, 0), (0, 0, 1)))
@@ -779,7 +779,7 @@ def ultra20_open(a, arts):
             "250 GB SATA disk in Sun's bracket. It pulls out of the side.")  # fmt: skip
     add(
         "cdrom",
-        dvd(k),
+        [*by["drive"], *dvd(k)],
         "DVD drive",
         [shift(4, 0, -235, 0)],
         "Slides out through the front once the green latch is lifted.",
