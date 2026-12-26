@@ -159,8 +159,9 @@ With or without turns, a station nobody has touched for 60 minutes goes back to 
 golden, once, also under a page that was left open (`serve/idle_reset.py`,
 `streamhost/docs/IDLE-PAUSE.md`).
 
-**What a crowd costs.** The 3D hall loads the entrance hall first and a room only when a
-visitor comes within 18 m of its door (9 m on a phone). Its files and the hashed bundle are
+**What a crowd costs.** The 3D hall loads the entrance hall first. Once the visitor moves,
+or has stayed eight seconds, it makes the three likeliest rooms ready, one at a time (on a
+phone the files of one); the room somebody walks to goes before them and stops the others. Its files and the hashed bundle are
 `immutable`, so a second visit loads next to nothing. The edge keeps the files under `/hall/`,
 `/assets/` and `/posters/` (the forwarder's `cache_prefixes`), so a crowd fetches each over the
 home line once; no outside CDN is used. An idle page asks `/clientcmd` once a minute, and every
