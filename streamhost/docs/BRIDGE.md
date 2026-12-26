@@ -309,7 +309,7 @@ For C64, use `--pointer rel` and the tablet-free/`vmport=off` exception above.
 ## 4. Files of the reference C64 tile
 - `scripts/build-guests/lib/bridge-base.sh` — builds the shared base (this doc §1).
 - `scripts/build-guests/tiles/c64.sh` — overlay + kiosk `launch.sh` + golden + verify.
-- `docs/guests/c64.md` — the C64-specific findings + live status.
+- `docs/guests/c64.md` — the station as it is now, without the bridge.
 - `/data/vms/streamhost/stations/c64/` — `overlay.qcow2`, `qemu-streamhost.sh`,
   `station.env`, `qmp.sock`, `qemu.pid`.
 
