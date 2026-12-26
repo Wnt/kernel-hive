@@ -45,7 +45,7 @@ POWER = (
 )
 MAINS = (136.4, 545.6, -21.4)  # where the mains cord reaches the desk
 BOTTOM = ("cheek", "latch", "sill", "sillnotch")
-SOCKETS = ("trayplate", "frameline", "dip", "d_dip", "slidehole", "slide", "ear", "post", "posthole", "dshell", "d_pins15", "d_holes25",
+SOCKETS = ("trayplate", "frameline", "dip", "d_dip", "slidehole", "slide", "ear", "post", "posthole", "dshell", "d_pins25", "d_pins15", "d_holes25",
            "d_s1", "d_test", "d_l1", "d_s2", "d_s3", "d_s4", "d_j1", "d_j2", "d_j3", "d_kbd", "d_prt", "d_dat")  # fmt: skip
 
 

@@ -43,7 +43,7 @@ def metals(a):
         **materials(a),
         "boards": pl.material("boards", "#ffffff", 0.42, tex=f"{a}/vt100_boards.png"),
         "bits": pl.material("bits", "#ffffff", 0.48, tex=f"{a}/vt100_inside.png"),
-        "zinc": pl.material("zinc", "#ffffff", 0.33, 0.72, tex=f"{a}/vt100_chrome.png"),
+        "zinc": pl.material("zinc", "#ffffff", 0.28, 0.85, tex=f"{a}/vt100_chrome.png"),
         "perf": pl.material("perf", "#ffffff", 0.36, 0.5, tex=f"{a}/vt100_perf.png", blend=True),
         "coat": pl.material("coat", "#1d1f21", 0.42),
         "bulb": pl.material("bulb", "#565b5e", 0.2, 0.55),

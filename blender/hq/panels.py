@@ -61,8 +61,12 @@ def tag_controls(controls, group):
 
 def apart(groups, controls, by=1000.0):
     """Lift everything that opens clear of the machine while the shade is baked, so that what a shut door hides does not
-    come out black, nor the inside of the door. Call the function it returns to put it all back."""
+    come out black, nor the inside of the door. Call the function it returns to put it all back.
+
+    A step is at least the height of the machine: a door that hung before the top of a tall cabinet would blacken it."""
     lifted = []
+    if any("open" in d for d in controls.values()):
+        by = max(by, *(v.co.z for o in groups for v in o.data.vertices))
     for i, d in enumerate(controls.values(), 1):
         ob = next(o for o in groups if o.name == d["of"])
         if "open" in d:

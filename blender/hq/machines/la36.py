@@ -75,7 +75,7 @@ def build(a, arts):
     lid = [*la36_case.cover(m, deck), *la36_case.window(m, arts)]
     mech = la36_mech
     low, high = mech.paper(m, arts)
-    tractors = [*mech.tractor(m, mech.PIN, -1), *mech.tractor(m, mech.PIN + 365.1, 1)]
+    tractors = [*mech.tractor(m, arts, mech.PIN, -1), *mech.tractor(m, arts, mech.PIN + 365.1, 1)]
     machine = [house, *la36_keys.bezel(m, arts), *mech.mechanism(m), *tractors, *mech.knob(m), *la36_case.stand(m, arts), *la36_case.rear(m, arts), *low]
     keys = la36_keys.caps(m, arts)
     cables = mech.cords(m)

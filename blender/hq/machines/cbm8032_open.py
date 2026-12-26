@@ -23,7 +23,7 @@ except ImportError:
 
 at, unit = cbm8032_inboard.at, cbm8032_inboard.unit
 STEPS = ["Swing the cover up and stand it on its rod", "Unplug the leads", "Take the keyboard out of the cover", "Undo four nuts and lift the monitor off the cover",
-         "Pull the rear shell off the monitor", "Draw out the monitor board and the picture tube", "Lift out the capacitor and the transformer",
+         "Pull the rear shell off the monitor", "Draw out the picture tube, unplug the lead and take out the monitor board", "Lift out the capacitor and the transformer",
          "Slide the main board forward and lift it out", "Take off the heat sink and pull the processor"]  # fmt: skip
 TILT = 46
 X = (1, 0, 0)
@@ -301,7 +301,7 @@ def open_kit(a, arts):
     lift = Vector((0, 0, 90))
     away = [
         move(4, lift, (0.12, 0.4)),
-        move(4, Vector(up(0, -20, 285)) - lift, (0.35, 1)),
+        move(4, Vector(up(0, 180, 230)) - lift, (0.35, 1)),  # behind the cover, so that the leads run straight through its opening
         turn(4, cbm.HINGE, X, TILT, (0.42, 1)),
     ]
     parts = [
@@ -316,15 +316,13 @@ def open_kit(a, arts):
           [move(5, (0, 278, 0), (0, 0.4)), move(5, (-440, 0, 0), (0.4, 0.75)), move(5, (0, -330, 0), (0.75, 1))], "panel_monitor", (1024, 1024),
           note="The hump at the back covers the neck of the picture tube."),
         P("crt", "Picture tube with its deflection coils", tube,
-          [move(6, (0, 282, 0), (0.46, 0.64)), move(6, (400, 0, 60), (0.62, 0.84)), move(6, (0, -330, 0), (0.8, 1)), turn(6, middle(tube), (0, 0, 1), 50, (0.7, 1))],
+          [move(6, (0, 60, 40), (0, 0.1)), move(6, (0, 240, 60), (0.08, 0.22)), move(6, (400, 0, -40), (0.78, 0.92)), move(6, (0, -348, 0), (0.88, 1)), turn(6, middle(tube), (0, 0, 1), 50, (0.82, 1))],
           "panel_monitor", (1024, 1024), note="A 12-inch tube with a green phosphor."),
         P("screen", "Picture", c["screen"], parent="crt", note="What the machine shows: 80 characters on a line."),
         P("monitor_board", "Monitor board", [*case.desk([mon.board(m, uv, rects)]), *shaft],
-          [move(6, (0, 0, 5), (0.28, 0.32)), move(6, (0, 230, 0), (0.3, 0.46)), move(6, (380, 0, -90), (0.45, 0.62)), move(6, (0, -260, 0), (0.6, 0.76))], "panel_monitor", (512, 512),
+          [move(6, (0, 0, 5), (0.56, 0.59)), move(6, (0, 230, 0), (0.58, 0.7)), move(6, (380, 0, -90), (0.69, 0.82)), move(6, (0, -260, 0), (0.8, 0.93))], "panel_monitor", (512, 512),
           note="It makes the scanning currents and the high voltage for the tube."),
-        P("plug_monitor", "Plug of the monitor lead", [plug],
-          [  # up, outwards past the big capacitor and the tube, then back
-           move(6, (0, 0, 17), (0, 0.05)), move(6, (40, 0, 23), (0.05, 0.1)), move(6, (0, 250, 0), (0.1, 0.32)), move(6, (0, 0, -357), (0.3, 0.6)), move(6, (-413, 0, 0), (0.6, 1)), move(7, (0, -558, 0), (0.82, 1)), move(7, (0, 0, -100), (0.86, 1))],
+        P("plug_monitor", "Plug of the monitor lead", [plug], plug_way(),
           "panel_monitor", note="It brings the picture signals and the supply up from the base."),
         P("transformer", "Mains transformer", [trans], [move(7, (0, -20, 44), (0.25, 0.42)), move(7, (0, -420, 0), (0.42, 0.68)), move(7, (-255, 0, 0), (0.68, 0.88)), move(7, (0, 0, -50), (0.88, 1))],
           ao=(512, 512), note="It stands on four spacers over a black plate."),
@@ -354,6 +352,34 @@ def open_kit(a, arts):
     }
 
 
+def plug_way():
+    """The plug comes off the monitor board, tips up behind the front edge of the board and goes down through the plate of the
+    monitor and the opening of the cover; then it leaves the base with the transformer, to which two of its wires are soldered."""
+    at_lead = at(*cbm8032_inmon.LEAD)
+    way = [  # end of the step's part, place and turn of the lead's end from rest
+        (0.28, (0, 0, 22), 0),
+        (0.38, (-23.4, -14.5, -45), 34.9),
+        (0.45, (-8.5, 29, -69.5), 71.5),
+        (0.52, (-24.3, 53, -109), 97.8),
+        (0.62, (-13.8, -55.8, -174), 22.9),
+        (0.73, (-30, -149.4, -285), 47.2),
+        (0.78, (-23.5, -146.7, -295.6), 24.5),
+    ]
+    out, t0, p0, a0 = [], 0.24, Vector((0, 0, 0)), 0
+    for t, p, a in way:
+        out.append(op.move(6, Vector(p) - p0, (t0, t)))
+        if a != a0:
+            out.append(op.hinge(6, at_lead, X, a - a0, (t0, t)))
+        t0, p0, a0 = t, Vector(p), a
+    return [
+        *out,
+        op.move(7, (0, -20, 44), (0.25, 0.42)),
+        op.move(7, (0, -341, 0), (0.42, 0.68)),
+        op.move(7, (-349.5, 0, -80), (0.7, 0.95)),
+        op.hinge(7, at_lead, X, -a0, (0.55, 0.9)),
+    ]
+
+
 def cables():
     e, mon = op.end, cbm8032_inmon
     kx, ky, _ = lay.KEYS
@@ -373,14 +399,14 @@ def cables():
     return [
         {"wires": list(cbm8032_inboard.KEY_WIRES), "r": 0.62, "a": e("keyboard", slope((16.5, n, -17)), slope((0, 0.9, -0.44), True), (3.1, 0, 0)),
          "b": e("plug_keyboard", at(kx, ky, top), unit(0, 0.3, 0.95), (2.54, 0, 0))},
-        {"wires": ["#e8c83a", "#4f8a4a", "#e07a30", "#e8e4d6"], "r": 0.75, "a": e("plug_video", at(vx, vy, top), unit(0.35, 0.93, 0.1), (2.54, 0, 0)),
-         "b": e("plug_monitor", at(*mon.LEAD), unit(-0.2, -0.1, -0.97), (1.5, 0, 0))},
-        {"wires": ["#7a4a2c", "#262628"], "r": 0.8, "a": e("transformer", at(cx + 16, cy + 33, th + 8), unit(0.8, -0.1, 0.35), (16, 0, 0)),
-         "b": e("plug_monitor", at(*mon.LEAD), unit(-0.3, 0.1, -0.95), (0, 1.6, 0))},
-        {"wires": ["#6f9ad6", "#6f9ad6", "#7a4a2c", "#7a4a2c"], "r": 1.0, "a": e("transformer", at(cx, tags - 1, th + 7), unit(0.45, -0.8, 0.1), (16, 0, 0)),
-         "b": e("plug_power", at(px - 5, py + 7, top - 3), unit(-0.9, 0.1, 0.3), (0, 3.9, 0))},
-        {"wires": ["#c8284a", "#c8284a", "#262628", "#262628"], "r": 1.0, "a": e("capacitor", at(x, y1 + 7, z + 12), unit(-0.5, 0.5, 0.5), (5, 0, 0)),
-         "b": e("plug_power", at(px - 5, py - 9, top - 3), unit(-0.9, -0.1, 0.3), (0, 3.9, 0))},
+        {"wires": ["#e8c83a", "#4f8a4a", "#e07a30", "#e8e4d6"], "r": 0.75, "a": e("plug_video", at(vx, vy, top), unit(0.04, 1, 0.03), (2.54, 0, 0)),
+         "b": e("plug_monitor", at(*mon.LEAD), unit(-0.03, 0.68, -0.73), (1.5, 0, 0)), "reach": [66, 66]},
+        {"wires": ["#7a4a2c", "#262628"], "r": 0.8, "a": e("transformer", at(cx + 16, cy + 33, th + 8), unit(0.44, -0.67, 0.59), (16, 0, 0)),
+         "b": e("plug_monitor", at(*mon.LEAD), unit(-0.49, -0.36, -0.8), (0, 1.6, 0)), "reach": [148, 31]},
+        {"wires": ["#6f9ad6", "#6f9ad6", "#7a4a2c", "#7a4a2c"], "r": 1.0, "a": e("transformer", at(cx, tags - 1, th + 7), unit(0.485, -0.867, 0.113), (16, 0, 0)),
+         "b": e("plug_power", at(px - 5, py + 7, top - 3), unit(-0.93, 0.06, 0.36), (0, 3.9, 0)), "reach": [99, 46]},
+        {"wires": ["#c8284a", "#c8284a", "#262628", "#262628"], "r": 1.0, "a": e("capacitor", at(x, y1 + 7, z + 12), unit(-0.48, 0.41, 0.78), (5, 0, 0)),
+         "b": e("plug_power", at(px - 5, py - 9, top - 3), unit(-0.92, -0.23, 0.32), (0, 3.9, 0)), "reach": [34, 18]},
         {"wires": list(mon.SOCKET), "r": 0.9, "a": e("crt", tube((12, -14), 284), unit(0.2, -0.75, -0.62), (3, 0, 0)),
          "b": e("monitor_board", at(*lay.mon(1012, 640), mon.BT + 1), unit(0, 0.3, 0.95), (0, 8, 0))},
         {"wires": list(mon.YOKE), "r": 0.8, "a": e("crt", tube((44, 0), 176), unit(0.9, 0.2, -0.4), (0, 0, 8)),

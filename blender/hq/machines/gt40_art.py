@@ -237,10 +237,14 @@ def rating(maker, model, w, h, ppm=13):
 
 
 def power_label(ppm=14):
-    """Only the line that can be read in the rear photo; two smaller ones under it cannot."""
-    im = canvas(23, 4, ppm)
+    """The line that can be read in the rear photo; the two smaller ones under it cannot and are strokes."""
+    im = canvas(23, 9, ppm)
     c = (206, 205, 198)
     put(im, word("power control", 2.4, ppm, c, "Helvetica:bold"), 0.3, 1.9, ppm)
+    d = art.ImageDraw.Draw(im)
+    for y in (5.3, 7.9):
+        for a, b in ((0.4, 4.6), (5.6, 7.4), (12.5, 16.4)):
+            d.rectangle([q * ppm for q in (a, y - 0.45, b, y + 0.45)], fill=(150, 149, 143))
     return im
 
 

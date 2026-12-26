@@ -39,7 +39,7 @@ class Kit(bits.Kit):
         return self
 
     def ribbon(self, pts, w, side, n=5):
-        """Flat cable through points, w wide along `side`, painted on both faces."""
+        """Flat cable through points, w wide along `side`, painted on both faces, which look away from each other."""
         path = smooth(pts, n)
         half = geo.Vector(side).normalized() * (w / 2)
         u0, v0, u1, v1 = self.rects["ribbon"][0]
@@ -53,7 +53,7 @@ class Kit(bits.Kit):
             for a, b in zip(rows, rows[1:], strict=False):
                 q = [a, a + 1, b + 1, b]
                 uv = [(u, v0), (u, v1), (u, v1), (u, v0)]
-                self.poly(q if lift else q[::-1], uv if lift else uv[::-1])
+                self.poly(q[::-1] if lift else q, uv[::-1] if lift else uv)
 
     def lead(self, pts, r, col, n=5, per=5):
         self.wire(smooth(pts, per), r, col, n)

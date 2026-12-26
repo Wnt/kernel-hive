@@ -360,6 +360,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // rather than a new family.
   macosx: 'classicmac',
   g4cube: 'classicmac',
+  g5: 'classicmac',
   // macsys1 gets its OWN family, not classicmac: the Macintosh 128K's M0110
   // keyboard has NO arrow keys (they arrive on the M0110A in 1986), no Esc, no
   // Ctrl and no function keys, so classicmac's base row would put five dead

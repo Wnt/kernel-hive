@@ -87,7 +87,7 @@ Files: `spectrum_layout.py` (places), `spectrum_inart.py` (artwork), `spectrum_o
 | Keyboard membrane, printed face; underside of the rubber mat | no photo found; 8 half rows by 5 columns is how the keyboard is read | ESTIMATE, picture asked for |
 | Posts in the base | places from the screws; no photo of an empty base | shape ESTIMATE |
 
-The closed model draws the board's rear edge 3.5 mm further back (y = 142.4) and its contacts gold; the photo has them bright tin. The opened file follows the photo.
+The closed model draws the board's rear edge 3.5 mm further back (y = 142.4) than the photo; the opened file follows the photo. The contacts are bright tin in both.
 
 ## Lamps and parts that open
 

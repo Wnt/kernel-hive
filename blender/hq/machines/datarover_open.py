@@ -286,14 +286,14 @@ def open_kit(a, arts):
         P("card_2", "Second dummy card", obs["card_2"], [go(4, 84, 0, 0, (0.05, 0.35)), go(4, 235 - 55.4 - 84, -30, 0, (0.3, 0.5)), go(4, 0, 0, -20.4, (0.4, 0.55))], F, ao=(256, 256), note="Keeps dust out of the second slot."),
         P("cage", "PC Card cage", obs["cage"], carry(4, right - 40, 60, -11.2, 60, 0.45, 1), F, ao=(1024, 512), note="Takes two PC Cards. The steel levers push a card out when its button is pressed."),
         P("film", "Black film", obs["film"], carry(5, right - 39.5, far + 5, -14.6, 45), F, note="Keeps metal cards from touching the processor and the memory chips."),
-        P(B, "Main board", obs[B], [*carry(6, 0, far, 3.4, 75), roll(6, (112.1, -51, -9.6), Y, 180, (0.3, 0.72))], F, ao=(1536, 1024), note="Made by Oki for General Magic. On the far side are the 4 MB of memory and a UCB1100, one small chip for sound, touch and the modem."),
+        P(B, "Main board", obs[B], [*carry(6, 0, far, 3.4, 75), roll(6, (112.1, -51, -9.6), X, 180, (0.3, 0.72))], F, ao=(1536, 1024), note="Made by Oki for General Magic. On the far side are the 4 MB of memory and a UCB1100, one small chip for sound, touch and the modem."),
         P("jacks", "Jacks and switches", obs["jacks"], parent=B, ao=(1024, 512), note="Power, headphones, telephone line, backlight switch and reset. The telephone jack hangs on two leads: the modem is software."),
         P("ic_cpu", "Toshiba TMPR3902U processor", obs["ic_cpu"], parent=B, note="A MIPS R3900 core running at 36.9 MHz."),
         P("ic_rom", "System ROM", obs["ic_rom"], parent=B, note="Two Oki chips, 8 MB together. Magic Cap 3.1 runs straight from them."),
         P("ic_glacier", "Glacier chips", obs["ic_glacier"], parent=B, note="Two identical chips of General Magic's own, marked with its rabbit in the hat. No published paper found so far says how they share the work."),
         P("holder", "Battery frame", obs["holder"], carry(7, 12, -127, -9.4, 60, 0, 0.45), F, ao=(1024, 1024), note="Holds both batteries, their contacts and the strip board of the controls."),
         P("control_board", "Control board", obs["control_board"], [*carry(7, 187, 128, -5.0, 50, 0.14, 0.6), roll(7, (21.4, -44.6, -8.5), Y, 180, (0.26, 0.45))], F, note="Behind the contrast wheel, the power switch, the microphone and the left OPTION button."),
-        P("speaker", "Speaker", obs["speaker"], carry(7, 176, 14, -2.6, 45, 0.2, 0.68), F, note="Sits behind the grille beside the logo."),
+        P("speaker", "Speaker", obs["speaker"], carry(7, 6, 172, -2.6, 45, 0.2, 0.68), F, note="Sits behind the grille beside the logo."),
         P("display", "Display and touch glass", obs["display"], [*carry(7, 21, -124, -3.4, 95, 0.45, 1), roll(7, (106.9, -55.3, -5.0), X, 180, (0.6, 0.88))], F, ao=(1024, 1024), note="A backlit LCD of 480 by 320 dots in four greys under a glass that feels the stylus."),
         P("screen", "Picture", obs["screen"], parent="display", note="What the machine shows."),
     ]  # fmt: skip
@@ -303,7 +303,7 @@ def open_kit(a, arts):
 
     z = inner.BACK
     wires = [
-        {"wires": ["#b3181c", "#1b1b1d"], "r": 0.6, "a": end("speaker", (36.0, -86.0, -11.2), (0.3, 1, -0.5), (3.2, 0, 0)), "b": end(B, (81.4, -14.2, z - 5.2), (0, -0.4, -1), (1.6, 0, 0)), "reach": [10, 12]},
-        {"wires": ["#1b1b1d"] * 7, "r": 0.5, "a": end("control_board", (41.4, -72.6, -11.0), (1, 0, -0.4), (0, 1.1, 0)), "b": end(B, (54.8, -55.0, z - 1.8), (1, 0, -0.3), (0, 1.3, 0)), "reach": [7, 7]},
+        {"wires": ["#b3181c", "#1b1b1d"], "r": 0.6, "a": op.end("speaker", spot(36.0, -86.0, -11.2), (-0.568, 0.794, -0.218), way(3.2, 0, 0)), "b": op.end(B, spot(81.4, -14.2, z - 5.2), (-0.644, -0.283, -0.71), way(1.6, 0, 0)), "reach": [42, 110]},
+        {"wires": ["#1b1b1d"] * 7, "r": 0.5, "a": op.end("control_board", spot(41.4, -72.6, -11.0), (0.57, 0.754, 0.327), way(0, 1.1, 0)), "b": op.end(B, spot(54.8, -55.0, z - 1.8), (-0.834, 0.268, 0.483), way(0, 1.3, 0)), "reach": [17, 59]},
     ]
     return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0), "cables": wires, "motions": []}

@@ -100,10 +100,11 @@ def sparcstation(m, arts):
 
 
 def front_strip(m, f):
-    """Painted lip under the lid with its three catches, and the light guide of the power
-    lamp on the right corner block (sisus-edesta-popcorn-04, m9TKNoeuJEI 24m55s)."""
-    ob = geo.box("strip", (W - 130, 6, 12), (0, f + 5.5, 4), m["lav"], 0.6, 1)
-    geo.cut(ob, [geo.box("c", (11, 4, 6.4), (x, f + 2.6, 7.2), None, 0) for x in (-118, -20, 88)], m["dark"])
+    """Painted plate behind the lid's apron with the holes of its three catches, which the closed lid
+    hides, and the light guide of the power lamp on the right corner block (sisus-edesta-popcorn-04
+    and kotelo-sivu-popcorn-02, m9TKNoeuJEI 24m55s)."""
+    ob = geo.box("strip", (W - 130, 2.8, 23), (0, f + 7.1, 4), m["lav"], 0.6, 1)
+    geo.cut(ob, [geo.box("c", (11, 4, 7), (x, f + 5.6, 16.6), None, 0) for x in (-118, -20, 88)], m["dark"])
     return [ob, geo.box("live_lamp_power", (9, 12, 6.4), (W / 2 - 6.2, f + 8, 61.6), m["lamplens"], 0.8, 1)]
 
 
@@ -378,7 +379,7 @@ def type5(m, arts):
     def top(y):
         return zc + (y - yc) * t
 
-    prof = [(-88, 2), (-91, 7), (-91, top(-91) - 1.5), (-89.5, top(-89.5)), (78, top(78))]
+    prof = [(-88.6, 4.8), (-91, 7.6), (-91, top(-91) - 1.5), (-89.5, top(-89.5)), (78, top(78))]
     prof += [(88, top(78) - 1.5), (91, top(78) - 6), (89, 2)]
     body = geo.prism("kbcase", prof, "x", -255, 255, m["case"])
     groups = {}
@@ -407,7 +408,7 @@ def type5(m, arts):
     up = (0, math.cos(math.radians(ang)), math.sin(math.radians(ang)))
     parts.append(mark(m, arts, "logo", 10.5, (x, y - 5, top(y - 5) + 0.2), (1, 0, 0), up))
     for s in (-1, 1):
-        parts.append(geo.box("kfoot", (30, 12, 3), (s * 200, -74, 0), m["dark"], 0.8, 1))
+        parts.append(geo.box("kfoot", (56, 34, 5.2), (s * 226.6, -73.4, 0), m["lav"], 1.0, 1))  # shoes at the front corners
         parts.append(geo.box("kfoot", (30, 12, 3), (s * 200, 72, 0), m["dark"], 0.8, 1))
     return parts
 
