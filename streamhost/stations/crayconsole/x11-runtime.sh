@@ -111,10 +111,11 @@ inside() {
   local init ns p
   init="$(nspawn_init_pids "$(cat "$NPIDFILE")" | head -n 1)"
   [ -n "$init" ] || return 0
-  ns="$(readlink "/proc/$init/ns/pid")"
+  ns="$(readlink "/proc/$init/ns/pid" || true)"
   for p in $(pgrep -x "$1" || true); do
-    [ "$(readlink "/proc/$p/ns/pid" 2>/dev/null)" = "$ns" ] && echo "$p" && return 0
+    [ "$(readlink "/proc/$p/ns/pid" 2>/dev/null)" = "$ns" ] && echo "$p" && break
   done
+  return 0
 }
 TERM_PID=""
 for _ in $(seq 1 "${CRAY_LAUNCH_TIMEOUT_S:-60}"); do
@@ -137,5 +138,11 @@ for _ in $(seq 1 40); do
 done
 
 echo "$TERM_PID" >"$PIDFILE"
-inside Xvfb >"$XPIDFILE"
-echo "$TILE: $CONSOLE console, bridge=$TERM_PID xvfb=$(cat "$XPIDFILE") nspawn=$(cat "$NPIDFILE") display=$DISP uidbase=$UIDBASE"
+for _ in $(seq 1 20); do
+  XV_PID="$(inside Xvfb)"
+  [ -n "$XV_PID" ] && break
+  sleep 0.25
+done
+[ -n "$XV_PID" ] || die "no Xvfb in the container"
+echo "$XV_PID" >"$XPIDFILE"
+echo "$TILE: $CONSOLE console, bridge=$TERM_PID xvfb=$XV_PID nspawn=$(cat "$NPIDFILE") display=$DISP uidbase=$UIDBASE"
