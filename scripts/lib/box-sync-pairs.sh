@@ -292,8 +292,7 @@ box_sync_load_pairs() {
   box_sync_add_pair amiga-coldboot-unit streamhost/deploy/amiga-coldboot-watch.service /etc/systemd/system/amiga-coldboot-watch.service exact repo daemon-reload
   # openvms is the one station whose ExecStartPre boots a second VM (its Debian
   # Xorg bridge) before the guest, so it needs a longer start backstop than the
-  # shared template gives every other station. Per-instance drop-in rather than
-  # a template edit; the reasoning is in the .conf itself.
+  # shared template gives the others. A drop-in, not a template edit: see the .conf.
   box_sync_add_pair openvms-start-timeout streamhost/deploy/streamhost@openvms.service.d/start-timeout.conf /etc/systemd/system/streamhost@openvms.service.d/start-timeout.conf exact repo daemon-reload
   box_sync_add_pair g5-start-limit streamhost/deploy/streamhost@g5.service.d/start-limit.conf /etc/systemd/system/streamhost@g5.service.d/start-limit.conf exact repo daemon-reload
   box_sync_add_pair sailfish-seriald-unit streamhost/deploy/seriald-sailfishos.service /etc/systemd/system/seriald-sailfishos.service exact repo daemon-reload
