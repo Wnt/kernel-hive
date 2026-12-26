@@ -36,7 +36,7 @@ def materials(a):
         "case": pl.material("case", "#ddd8ca", 0.6, normal=0.6, **g),
         "black": pl.material("black", "#17181b", 0.5, normal=0.2, **g),
         "panel": pl.material("panel", "#101114", 0.88),
-        "rear": pl.material("rear", "#303234", 0.6, normal=0.5, **g),
+        "rear": pl.material("rear", "#3a3c3d", 0.56, normal=0.5, **g),
         "key": pl.material("key", "#ffffff", 0.42, tex=f"{a}/vip7801_keys.png"),
         "greenoff": pl.material("greenoff", "#23523f", 0.3),  # lenses of dark lamps
         "redoff": pl.material("redoff", "#5c2024", 0.3),
