@@ -74,6 +74,80 @@
           "note": "Lost? Reset brings back the Guest prompt."
         }
       ]
+    },
+    {
+      "heading": "Write something",
+      "blocks": [
+        {
+          "p": "There is a letter in your directory, letter.mss, waiting to be changed. Pepper is the easy editor: you type, and the words go in where the cursor stands."
+        },
+        {
+          "type": [
+            "pepper letter.mss"
+          ]
+        },
+        {
+          "p": "Hold Ctrl and press these:"
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+P, Ctrl+N",
+              "Line up, line down"
+            ],
+            [
+              "Ctrl+F, Ctrl+B",
+              "One letter on, one back"
+            ],
+            [
+              "Ctrl+X, Ctrl+S",
+              "Save the file"
+            ],
+            [
+              "Ctrl+X, Ctrl+F",
+              "Leave Pepper"
+            ]
+          ]
+        },
+        {
+          "note": "The other editor, edit letter.mss, works with the mouse. Click a letter, press i, type, and press Insert when you are done. Then q, and u with Enter, saves and leaves."
+        }
+      ]
+    },
+    {
+      "heading": "See it in type",
+      "blocks": [
+        {
+          "p": "Mint, written at Carnegie Mellon University, turns the letter into a printed page on the screen. It takes a minute or two to start. Then it asks four things:"
+        },
+        {
+          "type": [
+            "mint",
+            "letter",
+            "p",
+            "n",
+            "n"
+          ]
+        },
+        {
+          "p": "You can watch the lines being set. When it asks where to print, type p and press Enter three times. The first page appears, whole."
+        },
+        {
+          "keys": [
+            [
+              "Enter",
+              "The next page"
+            ],
+            [
+              "q, then q",
+              "Leave the pages, then Mint"
+            ]
+          ]
+        },
+        {
+          "note": "@b(word) makes a word bold and @i(word) italic. Mint also brought a longer example along: answer demo1 in place of letter."
+        }
+      ]
     }
   ]
 }
