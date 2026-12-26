@@ -130,5 +130,6 @@
  "imagewriter": {"wave": 3, "lamps": ["power", "paper", "select"], "opens": ["lid_carrier", "lever_release"], "ask": ""},
  "lbpcx": {"wave": 2, "lamps": ["ready", "paper", "jam", "service_a", "service_b"], "opens": ["door_cartridge", "tray_paper"], "ask": "ready lit; flashing while it warms up or prints a test page"},
  "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""},
+ "indigo2": {"wave": 2, "lamps": ["power", "cd", "num", "caps", "scroll"], "opens": ["door_front", "tray_cd"], "ask": "settled: power is green when the machine runs, blinks green while it starts, amber while it tests itself, amber blinking without memory (owner's guide 007-9096, table 7-1); the CD tray only moves behind the open drive door; the colour of the CD drive's lamp is an estimate"},
  "cm5": {"wave": 2, "lamps": ["led_0..15"], "opens": ["door_power_0", "door_power_1", "door_power_2"], "ask": "settled: 2048 red lamps a cabinet, four boards of 32 rows of 16; every node lights one lamp in every row of all twelve boards, so a set of about a quarter to a half of the nodes makes a pattern, and the same set with every number one higher is that pattern moved one lamp on, to the right and to the left in turn in bands of four rows (the machine's interleaved patterns); all sixteen: all lamps on"}
 }
