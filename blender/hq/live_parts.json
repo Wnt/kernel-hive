@@ -81,7 +81,7 @@
  "ks10_racks": {"wave": 4, "lamps": ["power", "fault", "state", "remote"], "opens": ["door_front"], "ask": ""},
  "dps8_racks": {"wave": 4, "lamps": [], "opens": ["door_cpu"], "ask": "lamps of the maintenance panels, by strip"},
  "alto": {"wave": 4, "lamps": ["disk_0..3"], "opens": [], "ask": "Diablo 31: which of the four is which"},
- "perq": {"wave": 4, "lamps": ["mains"], "opens": ["door_fd0"], "ask": ""},
+ "perq": {"wave": 4, "lamps": ["mains", "fd0"], "opens": ["door_fd0"], "ask": "settled: mains is the neon lamp at the rear, wired before the switch, lit while the plug is in; fd0 is the In Use lamp in the push bar of the drive, the bar opens the door; no lamps on the front panel, the monitor or the keyboard"},
  "star8010": {"wave": 4, "lamps": [], "opens": ["flap_panel", "lever_fd0"], "ask": "the maintenance panel's digits"},
  "xdr6085": {"wave": 4, "lamps": ["power", "monitor"], "opens": [], "ask": ""},
  "m477": {"wave": 4, "lamps": ["power", "net"], "opens": [], "ask": ""},
