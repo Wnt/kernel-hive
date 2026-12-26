@@ -1,0 +1,452 @@
+{
+ "name": "Gould 5000 printer/plotter",
+ "views": {
+  "yleis": [
+   [
+    -1.15,
+    1.75,
+    2.1
+   ],
+   [
+    0,
+    0.5,
+    0
+   ],
+   30,
+   1400,
+   1300
+  ],
+  "edesta": [
+   [
+    0,
+    0.6,
+    4.2
+   ],
+   [
+    0,
+    0.5,
+    0
+   ],
+   17,
+   1200,
+   1300
+  ],
+  "kylki": [
+   [
+    4.2,
+    0.6,
+    0
+   ],
+   [
+    0,
+    0.5,
+    0
+   ],
+   17,
+   1200,
+   1300
+  ],
+  "takaa": [
+   [
+    1.3,
+    1.4,
+    -2.4
+   ],
+   [
+    0,
+    0.5,
+    0
+   ],
+   27,
+   1300,
+   1300
+  ],
+  "ylh": [
+   [
+    0,
+    3.4,
+    0.01
+   ],
+   [
+    0,
+    0.9,
+    0
+   ],
+   20,
+   1300,
+   1000
+  ],
+  "ohjaimet": [
+   [
+    0.27,
+    1.32,
+    0.55
+   ],
+   [
+    0.25,
+    0.985,
+    0.15
+   ],
+   26,
+   1500,
+   1100
+  ],
+  "rako": [
+   [
+    -0.1,
+    1.22,
+    0.62
+   ],
+   [
+    -0.02,
+    0.975,
+    0.17
+   ],
+   28,
+   1500,
+   1000
+  ],
+  "logo": [
+   [
+    -0.229,
+    0.787,
+    1.3
+   ],
+   [
+    -0.229,
+    0.787,
+    0.2
+   ],
+   2.1,
+   1900,
+   448
+  ],
+  "numero": [
+   [
+    0.251,
+    0.79,
+    1.3
+   ],
+   [
+    0.251,
+    0.79,
+    0.2
+   ],
+   2.6,
+   1550,
+   550
+  ],
+  "rulla": [
+   [
+    -0.75,
+    0.18,
+    0.75
+   ],
+   [
+    -0.3,
+    0.06,
+    0.15
+   ],
+   22,
+   1400,
+   900
+  ],
+  "portit": [
+   [
+    0.4,
+    0.35,
+    -0.75
+   ],
+   [
+    0.25,
+    0.15,
+    -0.22
+   ],
+   24,
+   1400,
+   900
+  ],
+  "pohja": [
+   [
+    0.3,
+    -1.6,
+    0.5
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   34,
+   1200,
+   1000
+  ],
+  "ref_mainos": [
+   [
+    -0.0184,
+    2.2113,
+    1.8194
+   ],
+   [
+    -0.0089,
+    1.0198,
+    0.2131
+   ],
+   34.668,
+   1176,
+   1919,
+   [],
+   0.27
+  ],
+  "ref_ohje": [
+   [
+    1.5836,
+    1.436,
+    1.829
+   ],
+   [
+    0.4168,
+    0.7402,
+    0.3612
+   ],
+   30.23,
+   1442,
+   1685,
+   [],
+   -0.11
+  ]
+ },
+ "page": {
+  "maker_year": "1973",
+  "intro": "Gould's electrostatic printer and plotter, which Cray supplied with the I/O Subsystem of the Cray X-MP.",
+  "dims": [
+   [
+    "Cabinet",
+    "725 × 447 × 987 mm. Worked out from Gould's advertisement of 1973 and a figure in Cray's manual of 1984, with the 11-inch paper as the scale. Good to about 1 percent in width, 4 in height and 7 in depth."
+   ],
+   [
+    "Colours",
+    "Light front, dark sides and black top, as in Cray's black and white figure. The exact shades are estimates. Gould's advertisement shows light sides and a darker front."
+   ],
+   [
+    "Lettering",
+    "Gould's mark, traced from a larger print of it, and 5000, traced from the advertisement. Cray's figure does not show them. The print on the three switches cannot be read, so it is left out."
+   ],
+   [
+    "Paper",
+    "279 mm wide, 11 inches. The sheet on the top is 420 mm long."
+   ],
+   [
+    "Inside",
+    "No picture shows it. All of it is an estimate. The order of the writing, toner and clean-off heads and the principle of the toner head follow Gould's patent US 4,198,923."
+   ],
+   [
+    "Estimates inside",
+    "Sizes, places and number of all parts, the circuit boards and the order of opening."
+   ],
+   [
+    "Other estimates",
+    "Rear panel with its sockets, underside, form of the casters, depth of the pull"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -1.15,
+     1.75,
+     2.1
+    ],
+    [
+     0,
+     0.5,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.6,
+     2.6
+    ],
+    [
+     0,
+     0.5,
+     0
+    ]
+   ],
+   [
+    "As in Cray's manual",
+    [
+     1.55,
+     1.4,
+     1.75
+    ],
+    [
+     0,
+     0.5,
+     0
+    ]
+   ],
+   [
+    "Paper slot",
+    [
+     -0.1,
+     1.22,
+     0.62
+    ],
+    [
+     -0.02,
+     0.975,
+     0.17
+    ]
+   ],
+   [
+    "Switches",
+    [
+     0.27,
+     1.32,
+     0.55
+    ],
+    [
+     0.25,
+     0.985,
+     0.15
+    ]
+   ],
+   [
+    "Name",
+    [
+     -0.1,
+     0.95,
+     0.95
+    ],
+    [
+     -0.1,
+     0.79,
+     0.2
+    ]
+   ],
+   [
+    "Rear",
+    [
+     1.3,
+     1.4,
+     -2.0
+    ],
+    [
+     0,
+     0.5,
+     0
+    ]
+   ],
+   [
+    "Sockets",
+    [
+     0.4,
+     0.35,
+     -0.75
+    ],
+    [
+     0.25,
+     0.15,
+     -0.22
+    ]
+   ]
+  ]
+ },
+ "paper_out": {
+  "pos": [
+   0,
+   0.9772,
+   0.1983
+  ],
+  "width": 0.2794,
+  "dir": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "open": [
+  {
+   "unit": "gould5000",
+   "name": "Printer",
+   "views": {
+    "0": [
+     [
+      -1.15,
+      1.75,
+      2.1
+     ],
+     [
+      0,
+      0.5,
+      0
+     ]
+    ],
+    "2": [
+     [
+      -0.8,
+      2.2,
+      2.2
+     ],
+     [
+      0,
+      0.95,
+      0
+     ]
+    ],
+    "3": [
+     [
+      -1.4,
+      1.9,
+      2.8
+     ],
+     [
+      0,
+      0.8,
+      0.1
+     ]
+    ],
+    "4": [
+     [
+      -1.6,
+      2.0,
+      3.2
+     ],
+     [
+      0,
+      0.7,
+      0.2
+     ]
+    ],
+    "7": [
+     [
+      -1.8,
+      2.0,
+      3.6
+     ],
+     [
+      0,
+      0.75,
+      0.2
+     ]
+    ],
+    "9": [
+     [
+      -1.8,
+      2.1,
+      4.0
+     ],
+     [
+      0,
+      0.7,
+      0.3
+     ]
+    ]
+   }
+  }
+ ]
+}
