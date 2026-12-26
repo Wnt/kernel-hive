@@ -102,7 +102,7 @@ def during(a, b, fn, *args):
 
 
 def open_kit(a, arts):
-    c = op.closed(es40.build(a, arts), "system", "doors")
+    c = op.closed(es40.build(a, arts, fold=False), "system", "doors")
     m = {x.name: x for x in op.bpy.data.materials}
     m["inside"] = pl.material("inside", "#ffffff", 0.52, tex=f"{a}/es40_inside.png")
     art = arts["es40_inside"]
@@ -118,6 +118,8 @@ def open_kit(a, arts):
     }  # fmt: skip
     for obs in new.values():
         place(obs, es40.AT)
+    # the mouth of the CD-ROM drive is open in the closed model; here its drive has a dark front behind the tray
+    s["media"] += place([geo.box("traygap", (134, 0.6, 23), (107.6, -33.2, 597.3), m["dark"], 0)], es40.AT)
     parts, mv, y0 = [], op.move, es40.AT[1]
 
     def add(pid, name, objs, motions, note="", **kw):

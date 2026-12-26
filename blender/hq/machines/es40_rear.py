@@ -8,6 +8,8 @@ rack chassis (table 8-3); connectors have their standard sizes. Faces look to +Y
 import geo
 import ports as pt
 
+from machines import es40_live as live
+
 Y = 700.0
 Z0 = 402.0
 
@@ -175,8 +177,8 @@ def exhaust(m, arts):
     return out + screws(m, arts, [(692, 76), (845, 72), (1031, 72)], Y)
 
 
-def psu(m, arts, px):
-    """Power supply 735 W: grille, two lamps, locking lever and inlet. px is its left edge in the figure."""
+def psu(m, arts, px, number):
+    """Power supply 735 W: grille, two lamps, locking lever and inlet. px is its left edge in the figure, `number` the guide's."""
     y = Y - 1.0
     a, b = px, px + 243
     zt, zg = Z(490), Z(740)
@@ -192,11 +194,11 @@ def psu(m, arts, px):
     well = [(-q, p) for p, q in pt.iec_outline(27.4, 19.6, 5.2)]
     geo.cut(f, [geo.prism("c", [(ix + p, iz + q) for p, q in well], "y", y - 5, y + 5, None)], m["black"])
     out.append(f)
-    for py in (790, 862):
+    for py, what in ((790, f"lamp_supply_{number}"), (862, "lamp_mains")):  # POK, and +5 V Auxiliary below it
         x, z = X(px + 51), Z(py)
         s = [(8.8, 0.0), (8.8, 0.7), (8.2, 1.0), (5.8, 1.0), (5.4, 0.3), (4.2, 0.3)]
         out.append(geo.loft("lampring", [geo.xz(pt.circle(r, 20, x, z), y + d) for r, d in s], m["steel"], False, True))
-        out.append(geo.loft("lamp", [geo.xz(pt.circle(r, 14, x, z), y + d) for r, d in ((3.0, 0.2), (3.0, 0.9), (2.2, 1.5))], m["green"], False, True))
+        out += live.tag(what, geo.loft("lamp", [geo.xz(pt.circle(r, 14, x, z), y + d) for r, d in ((3.0, 0.2), (3.0, 0.9), (2.2, 1.5))], m["green"], False, True))
     # inlet
     rim = [geo.rrect(21.6, 29.8, 1.0, 2, ix, iz), geo.rrect(20.8, 29.0, 1.0, 2, ix, iz)]
     ring = geo.loft("inlet", [geo.xz(rim[0], y), geo.xz(rim[0], y + 2.2), geo.xz(rim[1], y + 2.8)], m["black"])
@@ -222,8 +224,8 @@ def psu(m, arts, px):
 
 def supplies(m, arts):
     out = []
-    for px in (552, 798.5, 1045):
-        out += psu(m, arts, px)
+    for i, px in enumerate((552, 798.5, 1045)):
+        out += psu(m, arts, px, i)
     # the bracket that holds them: a shallow channel with three keyholes
     z0, z1 = Z(490), Z(434)
     x0, x1 = X(1300), X(546)

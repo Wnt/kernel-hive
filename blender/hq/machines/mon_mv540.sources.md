@@ -9,3 +9,5 @@ The pairing with the AlphaServer ES40 is ours: a Compaq monitor of the period, n
 | Pairing with the ES40 | stand-in | none | ESTIMATE |
 | Year, "about 2000" | the Deskpro EN it was sold beside | `deskproen.sources.md`, QuickSpecs of May 2000 | ESTIMATE |
 | Fixed video cable, mains cord | left out; the cable's ribbed boot remains | - | - |
+
+`lamp_monitor` is the lamp of the Deskpro EN's monitor: place, colour and source are in `deskproen.sources.md`, "Lamps and parts that open".

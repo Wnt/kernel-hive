@@ -313,13 +313,13 @@ def upper_door(m, arts):
     post = sheet("doorpost", m["blue"], lambda i, j: a <= i < b and j >= C_BELLY[1] + 1)
     low = sheet("doorlow", m["blue"], lambda i, j: c <= i < ROW["split0"] and not (in_strip(i) and C_BELLY[0] <= j < C_BELLY[1]), shade=m["shade"])
     mark = geo.wrap_decal("d_compaq", on_belly(0.5, 765.2 - 0.9, 64.0, 64.0 * 230 / 1172), m["decal"], arts["compaq"][0], 10, 1)
-    return [top, left, post, low, lip(m, CAP), lip(m, DOOR), strip(m, 0), mark, *lock(m, LOCKS[0])]
+    return [top, left, post, low, lip(m, CAP), lip(m, DOOR), lip(m, SPLIT), strip(m, 0), mark, *lock(m, LOCKS[0])]
 
 
 def lower_door(m):
     a, b = ROW["split1"], ROW["foot"]
     low = sheet("doorfoot", m["blue"], lambda i, j: a <= i < b and not (in_strip(i) and C_BELLY[0] <= j < C_BELLY[1]), shade=m["shade"])
-    return [low, lip(m, SPLIT), strip(m, 1), strip(m, 2), *lock(m, LOCKS[1])]
+    return [low, strip(m, 1), strip(m, 2), *lock(m, LOCKS[1])]
 
 
 def far(mat):

@@ -21,6 +21,7 @@ from machines import dc5800_case as case
 from machines import dc5800_front as front
 from machines import dc5800_kbd as kbd
 from machines import dc5800_lcd as lcd
+from machines import dc5800_live as live
 from machines import dc5800_mouse as mice
 from machines import dc5800_rear as rear
 from machines import paint, place
@@ -169,11 +170,13 @@ def build(a, arts):
     place(keys, KEYS)
     place(mouse, MOUSE, 180)
     x, y, _z = UNIT
+    working = live.controls({"system": [*body, *bezel], "monitor": parts, "keyboard": keys})
     return {
         "groups": {"system": body, "monitor": parts, "keyboard": keys, "mouse": mouse, "cables": cords},
         "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "far_size": 2048, "noao": (),
         "ao_size": {"system": (4096, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
+        "controls": working,
         "panels": {
             "panel_side": {"of": "system", "parts": side, "pivot": (x + 88, y + 214, 188), "move": (260, 13, 0), "order": 1},
             "panel_bezel": {"of": "system", "parts": bezel, "pivot": (x, y + front.BACK, 368), "axis": (1, 0, 0), "deg": -28, "move": (0, -90, 0), "order": 2},

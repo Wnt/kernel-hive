@@ -52,6 +52,8 @@ export class Printers {
       const { scene } = await this.exact.fetchKit(machine, 'm477');
       if (this.closed || !this.exact.has(machine) || (machine.sign && this.guest?.machine !== machine)) { this.exact.dropKit(scene); return; }
       const rig = new PrinterRig(scene, this.redraw, machine.sign !== undefined);
+      // Its lead is plugged in, and nothing tells of what goes through it.
+      this.exact.tell(machine, { by: 'printer', has: ['net'], on: ['net'], open: [] });
       this.exact.standIn(machine, scene);
       rig.stand();
       this.rigs.set(machine, rig);

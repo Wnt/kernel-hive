@@ -4,6 +4,7 @@ right, each hollow, with HP's pressed mark. The silver rails beside the bezel ar
 
 import geo
 
+from machines import dc5800_live as live
 from machines import dc5800_mark as hp
 from machines.dc5800_front import BACK, CAP_Z, FACE, RAIL, D, H, W, arc, bare
 
@@ -100,8 +101,8 @@ def chassis(m):
 def fills(m):
     """Dark stand-ins behind the openings; they vanish when the case is opened."""
     v = m["void"]
-    return [geo.box("fill_front", (160, 1.5, 250), (0, 19, 3.5), v, 0), geo.box("fill_bays", (160, 1, 118), (0, 21.5, 252), v, 0),
-            geo.box("fill_core", (173, 389, 366), (0, 221.5, 6), v, 0)]  # fmt: skip
+    return live.clear([geo.box("fill_front", (160, 1.5, 250), (0, 19, 3.5), v, 0), geo.box("fill_bays", (160, 1, 118), (0, 21.5, 252), v, 0),
+            geo.box("fill_core", (173, 389, 366), (0, 221.5, 6), v, 0)])  # fmt: skip
 
 
 __all__ = ["BACK", "CAP_Z", "FACE", "chassis", "fills", "lid", "skin"]
