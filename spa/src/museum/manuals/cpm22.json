@@ -52,7 +52,7 @@
           ]
         },
         {
-          "p": "An empty page opens. Write; the menu above it shows the commands. To save and leave, hold Ctrl and press K, then press X."
+          "p": "Wait for the empty page, then write; the menu above it shows the commands. To save and leave, hold Ctrl and press K, then press X."
         },
         {
           "p": "Perfect Calc is a spreadsheet. PC alone gives an empty sheet:"
@@ -69,7 +69,7 @@
           "keys": [
             [
               "Ctrl+X, Ctrl+C",
-              "Leaves Perfect Calc; it asks first"
+              "Leaves Perfect Calc. It asks once; press Y"
             ],
             [
               "ws letter.txt",
