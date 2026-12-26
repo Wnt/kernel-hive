@@ -34,7 +34,7 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "black": pl.material("black", "#1f1f21", 0.62, normal=0.9, **g),
+        "black": pl.material("black", "#18181a", 0.72, normal=0.45, **g),
         "cream": pl.material("cream", "#d3cdbe", 0.55, normal=0.7, **g),
         "paint": pl.material("paint", "#ffffff", 0.45, tex=f"{a}/pdp1170_paint.png"),  # gloss held down below
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/pdp1170_decals.png", blend=True),
@@ -42,9 +42,11 @@ def materials(a):
         "void": pl.material("void", "#040404", 1.0),
     }
     m["paint"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
+    m["black"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.2  # else a lamp in front greys the sheets
     for name, c in pdp1170_art.PLAIN.items():
         if name not in m:
             m[name] = pl.material("p_" + name, "#%02x%02x%02x" % c, 0.4)
+    m["table"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
     return m
 
 
@@ -212,9 +214,11 @@ def build(a, arts, desk_set=True):
         body.append(geo.box("fill_core", (400, 600, z1 - z0), (x0 + pr.PITCH / 2, 0, z0), v, 0))
     desk = place(pr.table(m), (*DESK, 0))
 
-    own = [*body, *low, *midb, *topb, *cpub, *covers, *console, *desk, *(o for g in (*lids, *doors, *ends) for o in g)]
+    own = [*body, *low, *midb, *topb, *cpub, *covers, *console, *(o for g in (*lids, *doors, *ends) for o in g)]
     uv = {"p_" + n: c for n, c in arts["plain"].items()}
     swatch(own, uv, m["paint"])
+    # the table keeps a paint without a picture: the paint atlas is far from square, and Blender packs a shade map by the shape of
+    # the picture on the part, so that the table's lay in half its width
 
     def far():
         ground(a)
