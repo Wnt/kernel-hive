@@ -127,6 +127,7 @@
  "acpu128": {"wave": 5, "lamps": ["power", "ready", "paper"], "opens": ["lid_print", "flap_tractor_l", "flap_tractor_r"], "ask": ""},
  "graphic2": {"wave": 5, "lamps": ["button_0..7"], "opens": [], "ask": "settled: eight push buttons lit by the program (Bell Labs, 1967/68)"},
  "ibmz14": {"wave": 6, "lamps": ["se1_power", "se2_power", "supply", "blower_normal"], "opens": ["door_front_z", "door_front_a", "door_rear_z", "door_rear_a"], "ask": "the console tray swings out too, but only in the version that comes apart: its glass is the screen, which stays in place"},
+ "vt340": {"wave": 5, "lamps": ["online", "offline", "print", "send", "parity", "mp_off"], "opens": [], "ask": ""},
  "imagewriter": {"wave": 3, "lamps": ["power", "paper", "select"], "opens": ["lid_carrier", "lever_release"], "ask": ""},
  "lbpcx": {"wave": 2, "lamps": ["ready", "paper", "jam", "service_a", "service_b"], "opens": ["door_cartridge", "tray_paper"], "ask": "ready lit; flashing while it warms up or prints a test page"},
  "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""}
