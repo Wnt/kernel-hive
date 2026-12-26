@@ -21,6 +21,10 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `nt351` | Accessories and Main groups tiled, with Write and Paintbrush | |
 | `win11` | Notepad and Paint icons | The icon must point at the exe in the AppX package, or it is a blank sheet |
 | `os2warp` | System Editor (EPM) on the desktop | |
+| `oberon` | Letter, picture and paint panel open | [oberon.md](../guests/oberon.md) |
+| `amiga` | KindWords 2.0 and Deluxe Paint III in the external drives | `tiles/amiga.sh --bake`, [amiga500.md](../guests/amiga500.md) |
+| `a1000` | Textcraft 1.0 and Deluxe Paint II in the external drives | [a1000.md](../guests/a1000.md) |
+| `a3000`, `amigaos35` | Deluxe Paint (IV and V) and ProWrite 3.2.1 on the desktop | `tiles/amiga-apps.py` |
 | `beos` | Gobe Productive 2.0.1 | Installed in `/boot/apps`. Its first start builds a dictionary for about 6 minutes; later ones take 15 s |
 | `haiku` | StyledEdit and Icon-O-Matic | Links on the desktop |
 | `redhat62` | GIMP, Gnumeric and gedit on the panel | GIMP's first-run questions are answered |
@@ -45,5 +49,8 @@ Machines where nothing fits, and get no substitute: `gt40`, `bootos`, `sculpt`, 
   120 ms or more, and move in steps of about 300 ms.
 - ClarisWorks 4's installer fails on 7.5.3 ("The software was unsuccessfully installed").
   AppleWorks 5.0.3 installs. Choose Quit at its end, not Restart: a warm restart hangs.
+- An FS-UAE test rig needs its Kickstart file outside the rig's own directory. The
+  confined emulator cannot see one inside, and boots its built-in AROS ROM without a word.
+- Floppy Amigas load a window's icons one by one. A double-click before the drive stops is lost.
 - Windows 11 has a UK keyboard layout: type `powershell -enc <base64>` in the Run dialog.
 - A program left open must not work while idle. Check the emulator's CPU use after a minute.

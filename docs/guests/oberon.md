@@ -149,6 +149,12 @@ issue found on this driver.
 ## Golden, reset, and rollback
 
 - Reset mode: `loadvm golden`.
+- **Scene since 2026-12-26:** `Letter.Text` with the caret in it, `Picture.Pict` and
+  `Rembrandt.Panel` with the brush chosen. Opened with `Desktops.OpenDoc Letter.Text(TextDoc)`,
+  `Desktops.OpenDoc Picture.Pict(RembrandtDocs.NewDoc)` and `Desktops.OpenDoc Rembrandt.Panel`,
+  typed in System.Log and run with Ctrl; F1 on a track first says where the window opens.
+  The binary is `/opt/qemu-oberon` with patch 0021. The golden before that is in the
+  `*.cpg-bak-20261226T170222Z` files. The scene below is that older one.
 - **Bake trap, fixed:** the first bake's empty floppy was raw
   (`floppy-empty.img`); `savevm golden` failed with exactly `Error: Device
   'floppy0' is writable but does not support snapshots`. Fixed by making the
