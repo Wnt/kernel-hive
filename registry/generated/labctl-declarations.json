@@ -1442,6 +1442,24 @@
       "udp_port": 54207,
       "notes": "HOST-NATIVE: MAME 0.289 palmpro on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. Frames drawshm->shm, pen through ctlsock's absolute-field bind (MAME_CTL_ABS=1), buttons through palmos.keymap, no audio. Reset restores sta/palmpro/golden.sta."
     },
+    "palmpc": {
+      "dir": "/data/vms/streamhost/stations/palmpc",
+      "qmp": "/data/vms/streamhost/stations/palmpc/qmp.sock",
+      "pointer_mode": "warpd",
+      "warpd_port": null,
+      "warpd_addr": "unix:/data/vms/streamhost/stations/palmpc/com2.sock",
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54249,
+      "notes": "No network card, so no exec and no UI agent: use labctl key, type and shot. Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both."
+    },
     "pcbsd": {
       "dir": "/data/vms/streamhost/stations/pcbsd",
       "qmp": "/data/vms/streamhost/stations/pcbsd/qmp.sock",
