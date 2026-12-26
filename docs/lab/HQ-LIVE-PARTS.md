@@ -57,6 +57,9 @@ the guest sets; on a station whose emulator has a control socket of ours (VICE, 
 answers the verb `LAMPS` with a line `EV LAMP fd0 1` for every change. An emulator without the verb leaves its lamps dark.
 `heartbeat` goes on and off for as long as the machine is on.
 
+The columns of a BeBox, `load0_<n>` and `load1_<n>` from the lowest up, show how hard each processor of the QEMU guest
+works, on a station with `SH_LOAD_LAMPS=1` (`load_lamps.rs`). One processor lights one column.
+
 A MAME station names what lights its lamps in `SH_MAME_LAMPS` (`streamhost/streamhost/src/mame_lamps.rs`): values that
 the emulated machine holds, such as the motor line of a floppy drive, read over the control socket with mamectl's
 `ITEM`. Try a value first: while the machine reads a disk, `ITEM :fdc:0:35dd/0/m_mon` has to change. An emulator

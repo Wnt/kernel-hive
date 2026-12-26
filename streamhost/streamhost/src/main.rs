@@ -30,6 +30,7 @@ mod key_roster;
 mod key_state;
 mod lamps;
 mod last_input;
+mod load_lamps;
 mod mame_input;
 mod mame_lamps;
 mod mame_sock;

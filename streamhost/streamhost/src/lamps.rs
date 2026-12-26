@@ -30,6 +30,7 @@ use tokio::net::unix::{OwnedReadHalf, OwnedWriteHalf};
 use tokio::sync::{watch, Notify};
 
 use crate::capture::{CONSOLE, I_KBD};
+use crate::load_lamps::Load;
 
 /// As short as a lamp can flash and still be seen.
 const LOOK: Duration = Duration::from_millis(100);
@@ -135,15 +136,25 @@ fn told(by: &str, lit: &BTreeMap<String, bool>) -> String {
 }
 
 async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
+    let with_load = Load::wanted();
     loop {
         shared.watched().await;
         let mut drives = Drives::default();
+        let mut load = Load::default();
         let mut monitor = None;
         let mut look = 0u32;
+        let mut last = std::time::Instant::now();
         while shared.tx.receiver_count() > 0 {
             if monitor.is_none() && look.is_multiple_of(RETRY_EVERY) {
                 monitor = Monitor::open(sock).await.ok();
             }
+            if let Some(m) = monitor.as_mut().filter(|_| with_load && !load.is_known()) {
+                if let Ok(answer) = m.ask("query-cpus-fast").await {
+                    load.learn(&answer);
+                }
+            }
+            load.look(last.elapsed().as_secs_f64());
+            last = std::time::Instant::now();
             if let Some(m) = &mut monitor {
                 if drives
                     .look(m, look.is_multiple_of(TRAY_EVERY))
@@ -152,9 +163,10 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
                 {
                     monitor = None;
                     drives = Drives::default();
+                    load = Load::default();
                 }
             }
-            let words = words(&drives, locks(conn.as_ref()).await);
+            let words = words(&drives, &load, locks(conn.as_ref()).await);
             shared.tx.send_if_modified(|last| {
                 let new = *last != words;
                 *last = words;
@@ -168,14 +180,24 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
     }
 }
 
-fn words(drives: &Drives, locks: Option<u32>) -> String {
-    let mut has = drives.has.clone();
-    let mut on = drives.busy.clone();
+fn words(drives: &Drives, load: &Load, locks: Option<u32>) -> String {
+    let mut has: BTreeSet<String> = drives
+        .has
+        .iter()
+        .map(ToString::to_string)
+        .chain(load.has())
+        .collect();
+    let mut on: BTreeSet<String> = drives
+        .busy
+        .iter()
+        .map(ToString::to_string)
+        .chain(load.on())
+        .collect();
     if let Some(bits) = locks {
         for (name, bit) in LOCKS {
-            has.insert(name);
+            has.insert(name.to_string());
             if bits & bit != 0 {
-                on.insert(name);
+                on.insert(name.to_string());
             }
         }
     }
