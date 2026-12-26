@@ -84,8 +84,8 @@ def bowl_floor(bowl, m):
     bm.to_mesh(bowl.data)
     bm.free()
     y = g3aio_rear.WELL
-    ob = geo.prism("bowlfloor", g3aio_rear.spoon(0.24), "y", y - 0.8, y, m["mist"])
-    geo.cut(ob, [geo.box("c", (30.4, 9, 62.4), (g3aio_rear.INLET[0], y, 306.8), None, 0)], m["mist"])
+    ob = geo.prism("bowlfloor", g3aio_rear.spoon(0.24), "y", y - 0.8, y, m["glow"])
+    geo.cut(ob, [geo.box("c", (30.4, 9, 62.4), (g3aio_rear.INLET[0], y, 306.8), None, 0)], m["glow"])
     return ob
 
 
@@ -180,6 +180,10 @@ def open_kit(a, arts):
     screws = [o for o in was["housing"] if o.name.startswith(("screw", "d_cross"))]
     was["housing"] = [o for o in was["housing"] if o not in screws]
     was["base"].append(open_tub(next(o for o in was["base"] if o.name.startswith("tub")), m))
+    for o in (*screws, *front["front"]):  # one metal fewer in these parts: a draw each
+        for i, q in enumerate(o.data.materials):
+            if q == m["steel"]:
+                o.data.materials[i] = m["zinc"]
     parts = []
     dull = {n: arts["in"]["xt"]["patch"][n] for n in ("blackplastic", "dag", "cone", "foam")}
     mv = op.move

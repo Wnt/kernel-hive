@@ -8,11 +8,12 @@ from machines import vt340_art
 from machines import vt340_layout as lay
 from machines.vt100_inside_art import EXTRA as VT100
 
-GREEN, TRACE, SOLDER, SILK = (112, 138, 98), (166, 158, 108), (196, 198, 190), (226, 226, 214)
+# bare glass fibre with tinned tracks, as on the keyboard's own boards
+GREEN, TRACE, SOLDER, SILK = (148, 161, 143), (104, 111, 106), (206, 208, 202), (232, 232, 224)
 EXTRA = VT100 | {
     "redres": (150, 44, 34), "silver": (190, 192, 194), "zincs": (158, 160, 158), "coppers": (190, 104, 48), "nylonold": (222, 214, 190), "bakelite": (112, 70, 46),
-    "clear": (206, 212, 210), "comb": (128, 130, 130), "tile": (28, 28, 30), "goldsteel": (176, 166, 110), "terracotta": (168, 88, 56), "alucan": (186, 188, 190),
-    "canblue": (54, 88, 132), "wwire": (228, 226, 220), "tapey": (196, 168, 92), "steelgrey": (112, 110, 104), "seleniumred": (170, 60, 36),
+    "clear": (206, 212, 210), "comb": (156, 159, 164), "tile": (28, 28, 30), "goldsteel": (176, 166, 110), "terracotta": (168, 88, 56), "alucan": (186, 188, 190),
+    "canblue": (54, 88, 132), "wwire": (228, 226, 220), "tapey": (196, 168, 92), "steelgrey": (112, 110, 104), "seleniumred": (170, 60, 36), "lace": (150, 74, 50),
 }  # fmt: skip
 
 
@@ -71,13 +72,13 @@ def fingers(b, w, n):
 def key_switches():
     """Solder side of the switch board, which shows below the switches: rows of round joints and long tracks across."""
     w, h = lay.KEYS
-    b = Board(w, h, (142, 160, 118), lambda u, v: (u * 5, v * 5), 5, TRACE, 5)
+    b = Board(w, h, GREEN, lambda u, v: (u * 5, v * 5), 5, TRACE, 5)
     r = random.Random(4)
     for row in range(7):
         y = 12 + row * 19.05
         for i in range(6):
             a, c = r.uniform(6, 120), r.uniform(180, w - 6)
-            b.d.line([b.px(a, y + 3 + i * 1.9), b.px(c, y + 3 + i * 1.9)], fill=(186, 180, 134), width=3)
+            b.d.line([b.px(a, y + 3 + i * 1.9), b.px(c, y + 3 + i * 1.9)], fill=mix(GREEN, TRACE, 0.8), width=3)
         for col in range(17):
             x = 17 + col * 19.05
             for dx, dy in ((-3.8, 0), (-1.27, 0), (1.27, 0), (3.8, 0)):
@@ -138,12 +139,13 @@ def open_art(a):
     vw, vh = lay.VIDEO
     spots = [(40 + 34 * i, 24, 14, 7.62) for i in range(4)]
     pics += [("video", board(vw, vh, spots, 41, 4).im), ("video_under", board(vw, vh, spots, 41, 4, True, 700).im)]
-    keys = board(kw, kh, lay.KEY_CHIPS, 51, 4)
-    keys.word(300, 138, "VD-43", 3, ink=SILK)
-    pics += [("keylogic", keys.im), ("keylogic_under", board(kw, kh, lay.KEY_CHIPS, 51, 4, True).im), ("keyboard", key_switches()), ("backplane", backplane())]
+    # the chips of the keyboard board lie along it: drawn on end and turned
+    ends = [(y, kw - x, n, wd) for x, y, n, wd in lay.KEY_CHIPS]
+    keys, keys_under = (board(kh, kw, ends, 51, 4, back).im.rotate(-90, expand=True) for back in (False, True))
+    pics += [("keylogic", keys), ("keylogic_under", keys_under), ("keyboard", key_switches()), ("backplane", backplane())]
     for n, im in sorted(pics, key=lambda q: -q[1].height):
         rects[n] = at.add(im)
-    q = at.add(art.Image.new("RGB", (16, 16), (150, 150, 104)))
+    q = at.add(art.Image.new("RGB", (16, 16), (172, 174, 140)))
     rects["edge"] = ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2)
     at.im.convert("RGB").save(f"{a}/vt340_boards.png")
     tops = [(f"t{n}", chip_top(n, wd)) for n, wd in ((14, 7.62), (16, 7.62), (24, 15.24))]

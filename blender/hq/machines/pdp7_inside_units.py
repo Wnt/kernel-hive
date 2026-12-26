@@ -80,10 +80,10 @@ def matrix(k, x):
 
 
 def memory_frame(k):
-    """White covers in front (DEC's photograph of open bays), the notched mounting plate behind them, brackets of the boards."""
+    """Covers in front, yellow passivated (Oslo 2004), the notched mounting plate behind them, brackets of the boards."""
     z = lay.STACK_Z
-    k.bar(lay.RX0, lay.RX1, 24, 27, z - lay.PANEL + 0.6, z - 0.4, "cover")
-    k.bar(lay.RX0, lay.RX1, 24, 27, z + 0.4, z + lay.PANEL - 0.6, "cover")
+    k.bar(lay.RX0, lay.RX1, 24, 27, z - lay.PANEL + 0.6, z - 0.4, "goldplate")
+    k.bar(lay.RX0, lay.RX1, 24, 27, z + 0.4, z + lay.PANEL - 0.6, "goldplate")
     for s in (-1, 1):
         for q in (-1, 1):
             screw(k, (lay.RX0 + lay.RX1) / 2 + s * 212, 24, z + q * 105)

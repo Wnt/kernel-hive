@@ -20,7 +20,7 @@ U = 19.05
 SWATCH = {
     "black": "#1b1c1e", "rubber": "#161617", "cable": "#17181a", "lamp": "#7a1512", "cordgrey": "#b9b7a8", "strap": "#33363a",
     "brass": "#a98f55", "gold": "#b8954a", "dark": "#141517", "pcb": "#23603c", "orange": "#ee6a1c", "white": "#d8d6cc",
-    "socket": "#232326", "blade": "#c9c4b4", "zinc": "#8e918f",
+    "stop": "#73756f", "socket": "#232326", "blade": "#c9c4b4", "zinc": "#8e918f",
 }  # fmt: skip
 
 
@@ -54,7 +54,7 @@ def tone(name):
 
 def key_art(name, w, h):
     name = name.replace("1", "\u2081")
-    bg, ink = (CREAM, (38, 36, 34)) if name == "ENTER" else (BLACK, WHITE)
+    bg, ink = (CREAM, (22, 21, 20)) if name == "ENTER" else (BLACK, WHITE)
     m, c = w / 2, h / 2
     if name in ("up", "down", "left", "right"):
         items = [("a", name[0], m, c, 4.9)]
@@ -72,6 +72,12 @@ def key_art(name, w, h):
         items = [("w", ".", m, c + 0.4, 5.4)]
     else:
         items = [("w", name, m, c + 2.3, 4.6)]
+    if name == "ENTER":  # dark on cream: drawn heavier, or the light round it eats the strokes
+        k = PPM * 4
+        im = art.Image.new("RGB", (round(w * k), round(h * k)), bg)
+        _, word, cx, base, cap = items[0]
+        pen.draw(art.ImageDraw.Draw(im), word, cx, base, cap, k, ink, 0.23)
+        return im.resize((round(w * PPM), round(h * PPM)), art.Image.LANCZOS)
     im = pen.face(w, h, items, PPM, bg, ink)
     if name == "0":
         d = art.ImageDraw.Draw(im)
@@ -136,20 +142,20 @@ class Sheet:
 
 
 def radio_shack(s, x, base, cap, w, ink):
-    """The shop's lettering: heavy round letters, an i without its dot, and an S that runs like a bolt from above the line to
-    below it."""
+    """The shop's lettering: heavy round letters, an i without its dot, and an S like the long s of old print: a slanted
+    stem from the line to the height of the h, with a hook at each end."""
     s.text("Rad\u0131o", x, base, cap, ink, w * 0.475, font="MPLUSRounded1c-Bold.ttf", fat=0.045)
-    s.text("hack", x + w * 0.625, base, cap, ink, w * 0.375, font="MPLUSRounded1c-Bold.ttf", fat=0.045)
+    s.text("hack", x + w * 0.655, base, cap, ink, w * 0.345, font="MPLUSRounded1c-Bold.ttf", fat=0.045)
     k, p = s.k, []
     q = [
-        (0.618, 0.80),
-        (0.612, 0.99),
-        (0.585, 1.0),
-        (0.569, 0.72),
-        (0.548, 0.14),
-        (0.530, -0.12),
-        (0.502, -0.12),
-        (0.498, 0.07),
+        (0.655, 0.80),
+        (0.645, 0.93),
+        (0.612, 0.93),
+        (0.594, 0.72),
+        (0.578, 0.30),
+        (0.560, 0.10),
+        (0.528, 0.07),
+        (0.514, 0.17),
     ]
     q = [q[0], *q, q[-1]]
     for i in range(1, len(q) - 2):
@@ -160,7 +166,7 @@ def radio_shack(s, x, base, cap, w, ink):
                 for A, B, C, D in zip(*q[i - 1 : i + 3], strict=True)
             ]
             p.append(((x + c[0] * w) * k, (base - c[1] * cap) * k))
-    t = 0.19 * cap * k
+    t = 0.215 * cap * k
     s.d.line(p, fill=ink, width=round(t), joint="curve")
     for q in p:
         s.d.ellipse((q[0] - t / 2, q[1] - t / 2, q[0] + t / 2, q[1] + t / 2), fill=ink)
@@ -183,7 +189,7 @@ def badge():
     s.box(3.5, 3.2, 52.0, 11.3, (22, 22, 22), 0.8)
     s.box(91.0, 3.2, 140.0, 11.3, (22, 22, 22), 0.8)
     radio_shack(s, 9.8, 9.6, 4.7, 36.0, (232, 230, 220))
-    s.text("TRS-80", 69.8, 8.9, 2.9, (34, 32, 28), 22.0, "ms", fat=0.03)
+    s.text("TRS-80", 69.8, 8.9, 2.9, (20, 19, 17), 22.0, "ms", fat=0.05)
     s.text("MODEL III", 115.5, 6.3, 1.75, (232, 230, 220), 18.5, "ms", fat=0.03)
     s.text("MICROCOMPUTER", 115.5, 9.9, 1.75, (232, 230, 220), 35.0, "ms", fat=0.03)
     return s.done()
@@ -240,11 +246,11 @@ def ram():
 
 
 def fingers(w, n, pitch=2.54, h=9.0):
-    """Edge of a circuit board with its gilt contacts, seen face on."""
+    """Edge of a circuit board with its tinned contacts, seen face on."""
     s = Sheet(w, h, (36, 92, 58))
     for i in range(n):
         x = w / 2 + (i - (n - 1) / 2) * pitch
-        s.box(x - 0.8, 0.6, x + 0.8, h, (198, 164, 86))
+        s.box(x - 0.8, 0.6, x + 0.8, h, (192, 192, 186))
     return s.done()
 
 
