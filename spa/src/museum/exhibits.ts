@@ -29,6 +29,40 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'This one is modelled after the X-MP/48 that was used at CERN and later stood in the corridors of the EPFL in Lausanne. One column and one power supply are under clear covers, as they were there. Only the mainframe is here: a complete system also had cabinets for its disks and its solid-state storage, and its cooling machinery in another room.',
     ],
   },
+  ibm3211: {
+    short: 'A line printer for the largest System/370 machines: up to 2,000 lines a minute.',
+    facts: [
+      ['Year', '1981, with the MVS system beside it; the printer is of 1970'],
+      ['Maker', 'IBM'],
+      ['Kind', 'Impact line printer with a type train'],
+      ['Speed', 'Up to 2,000 lines a minute'],
+      ['Type', 'A train of 432 characters and 132 hammers'],
+      ['Paper', 'Fan-fold, 14 7/8 inches wide'],
+      ['Beside it', 'The 3811 control unit, which joins it to the mainframe'],
+    ],
+    story: [
+      'A train of metal type runs along the line at speed, over and over. Behind the paper stands one hammer for every place on the line, and each strikes just as its letter goes past. So a whole line is there almost at once.',
+      'On a mainframe like the IBM 3033 most work was done in batches. One handed in a job and came back for the listing. Paper went through a printer like this by the box, and the listing told what the job had done, how long it took and why it had failed.',
+      'The MVS system at the terminal beside it has a printer of this type among its devices.',
+      'No photograph of the inside was found for this model. Train, hammers, ribbon and tractors are named in IBM’s description of 1970, but their shapes here are estimates.',
+    ],
+  },
+  xerox8044: {
+    short: 'The laser printer of the Xerox Star’s network. All the Stars in an office could send pages to it.',
+    facts: [
+      ['Year', '1981'],
+      ['Maker', 'Xerox'],
+      ['Kind', 'Laser printer on a network'],
+      ['Connection', 'Ethernet, through a print server'],
+      ['Paper', 'Single sheets from two cassettes'],
+      ['Size', '560 x 660 x 910 mm'],
+    ],
+    story: [
+      'The Star showed a page on its screen as it would look on paper, with real typefaces and drawings between the lines. That was only worth something with a printer that could do the same, and this was it.',
+      'It did not belong to any one desk. The 8044 Print Server was three units: this printer, a processor in a box like the Star’s own, and a terminal. Every Star on the Ethernet could send its documents there, and people walked over to fetch them. Only the printer stands here.',
+      'The sheets come out face up in the bin in its left side.',
+    ],
+  },
   gould5000: {
     short: 'A printer without type or ribbon: it put down a line of charges and made them visible with toner.',
     facts: [
