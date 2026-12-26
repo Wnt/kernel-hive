@@ -1,0 +1,333 @@
+{
+ "name": "Symbolics 3600",
+ "stations": [],
+ "views": {
+  "yleis": [
+   [
+    1.9,
+    1.5,
+    3.0
+   ],
+   [
+    0.0,
+    0.84,
+    0
+   ],
+   30,
+   1100,
+   1500
+  ],
+  "ref_front": [
+   [
+    0.0,
+    0.9,
+    6.0
+   ],
+   [
+    0.0,
+    0.86,
+    0.432
+   ],
+   18.5,
+   744,
+   1920
+  ],
+  "ref_panel": [
+   [
+    0.119,
+    1.578,
+    0.95
+   ],
+   [
+    0.119,
+    1.578,
+    0.43
+   ],
+   14.3,
+   2388,
+   676
+  ],
+  "ref_ports": [
+   [
+    0.0,
+    0.31,
+    -1.4
+   ],
+   [
+    0.0,
+    0.316,
+    -0.42
+   ],
+   18.4,
+   1800,
+   1200
+  ],
+  "takaa": [
+   [
+    -1.8,
+    1.5,
+    -3.0
+   ],
+   [
+    0,
+    0.84,
+    0
+   ],
+   30,
+   1100,
+   1500
+  ],
+  "kylki": [
+   [
+    5.0,
+    0.9,
+    0.0
+   ],
+   [
+    0,
+    0.86,
+    0
+   ],
+   20,
+   1000,
+   1700
+  ],
+  "logo": [
+   [
+    0.35,
+    1.45,
+    0.95
+   ],
+   [
+    0.16,
+    1.51,
+    0.43
+   ],
+   26,
+   1400,
+   900
+  ],
+  "saleikko": [
+   [
+    0.45,
+    0.55,
+    1.0
+   ],
+   [
+    0.18,
+    0.55,
+    0.43
+   ],
+   26,
+   1300,
+   1000
+  ],
+  "pohja": [
+   [
+    0.7,
+    0.35,
+    1.2
+   ],
+   [
+    0.15,
+    0.1,
+    0.35
+   ],
+   30,
+   1300,
+   900
+  ],
+  "portit": [
+   [
+    0.3,
+    0.55,
+    -1.0
+   ],
+   [
+    0.05,
+    0.3,
+    -0.42
+   ],
+   34,
+   1500,
+   1100
+  ],
+  "ovi": [
+   [
+    0.9,
+    1.2,
+    2.6
+   ],
+   [
+    0.0,
+    0.8,
+    0.4
+   ],
+   34,
+   1200,
+   1500,
+   [
+    "door_front"
+   ]
+  ],
+  "joukko": [
+   [
+    2.1,
+    1.75,
+    2.9
+   ],
+   [
+    0.48,
+    0.8,
+    0.05
+   ],
+   34,
+   1500,
+   1250
+  ]
+ },
+ "page": {
+  "maker_year": "Symbolics, 1983",
+  "intro": "A computer built to run one language, Lisp: the size of a refrigerator, for one person at one screen.",
+  "dims": [
+   [
+    "Cabinet",
+    "610 x 1676 x 864 mm (width x height x depth)"
+   ],
+   [
+    "Weight",
+    "320 to 363 kg"
+   ],
+   [
+    "Front",
+    "Scaled from a square photo of a real machine, with the sizes of Symbolics' brochure of July 1983."
+   ],
+   [
+    "Rear",
+    "The I/O panel follows a photo of the same machine; the cover above it is an estimate."
+   ],
+   [
+    "Inside",
+    "After photos of the same machine with its front door open, and Symbolics' field maintenance manual."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     1.9,
+     1.5,
+     3.0
+    ],
+    [
+     0.0,
+     0.84,
+     0
+    ]
+   ],
+   [
+    "With its console",
+    [
+     2.1,
+     1.75,
+     2.9
+    ],
+    [
+     0.48,
+     0.8,
+     0.05
+    ]
+   ],
+   [
+    "Front panel",
+    [
+     0.2,
+     1.62,
+     1.1
+    ],
+    [
+     0.05,
+     1.56,
+     0.43
+    ]
+   ],
+   [
+    "Rear",
+    [
+     0.5,
+     0.7,
+     -1.7
+    ],
+    [
+     0,
+     0.45,
+     -0.42
+    ]
+   ]
+  ]
+ },
+ "with": [
+  {
+   "model": "table_symbolics3600",
+   "pos": [
+    0.94,
+    0,
+    0.082
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "set_symbolics3600",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rotY": 0
+  }
+ ],
+ "open": [
+  {
+   "unit": "symbolics3600",
+   "name": "Cabinet",
+   "views": {
+    "0": [
+     [
+      -1.9,
+      1.5,
+      3.1
+     ],
+     [
+      -0.2,
+      0.8,
+      0
+     ]
+    ],
+    "5": [
+     [
+      -2.2,
+      1.9,
+      3.0
+     ],
+     [
+      -0.4,
+      0.75,
+      0.2
+     ]
+    ],
+    "9": [
+     [
+      -2.4,
+      2.2,
+      -3.2
+     ],
+     [
+      -0.35,
+      0.6,
+      -0.4
+     ]
+    ]
+   }
+  }
+ ]
+}
