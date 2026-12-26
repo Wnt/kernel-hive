@@ -440,6 +440,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // so it takes the generic Unix rows until an IRIX profile is worth writing.
   irix: 'generic',
   indyr4400: 'generic',
+  o2: 'generic', // the same IRIX desktop on the O2
   ninefront: 'plan9',
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving
   // a Unix shell, so the generic Unix rows apply.
