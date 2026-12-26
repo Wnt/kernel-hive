@@ -52,18 +52,19 @@ describe('the query has to survive being typed five different ways', () => {
     expect(hits(query)).toContain('win2000');
   });
 
-  it('win2k reaches the Alpha port too, and stops there', () => {
-    // Both machines ARE Windows 2000; nothing else is. Windows XP used to come
+  it('win2k reaches the Alpha port and the server too, and stops there', () => {
+    // All three ARE Windows 2000, the ProLiant its Server edition; nothing else is. Windows XP used to come
     // along because its era is "2000s" — hence dropping `era` from the pools.
-    expect(hits('win2k')).toEqual(['win2000', 'w2kalpha']);
+    expect(hits('win2k')).toEqual(['win2000', 'w2kalpha', 'proliant380']);
   });
 
   it.each(['win 3', 'win3', 'windows 3', '3.11', 'win31'])('%s finds Windows 3.11', (query) => {
     expect(hits(query)).toContain('win311');
   });
 
-  it('win 3 admits NT 3.51 and nothing else — it is a Windows 3, honestly', () => {
-    expect(hits('win 3')).toEqual(['win311', 'nt351']);
+  it('win 3 admits NT 3.51, a Windows 3 honestly, and one Windows server whose own name has a 3', () => {
+    // The ProLiant DL380: its model number begins with 3, and a word is matched from its start.
+    expect(hits('win 3')).toEqual(['win311', 'nt351', 'proliant380']);
   });
 
   it.each(['irix', 'tru64', 'dos', 'solaris', 'beos', 'xp', 'vms'])('%s finds its own station', (query) => {
@@ -143,7 +144,7 @@ describe('a short query must not light up the whole page', () => {
   });
 
   it('2000 is a year or a version, not a decade', () => {
-    expect(hits('2000')).toEqual(['win2000', 'w2kalpha', 'beos', 'redhat62', 'debian22', 'suse64']);
+    expect(hits('2000')).toEqual(['win2000', 'w2kalpha', 'beos', 'redhat62', 'debian22', 'suse64', 'proliant380']);
   });
 
   it('an empty or punctuation-only query matches everything', () => {
