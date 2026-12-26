@@ -61,6 +61,10 @@ impl Wire {
         Ok(())
     }
 
+    pub(super) async fn closed(&self) {
+        self.conn.closed().await;
+    }
+
     /// For SESSION_ENDED: which way the records went and how much they were.
     pub(super) fn describe(&self) -> String {
         let way = if self.one.is_some() { "one" } else { "many" };

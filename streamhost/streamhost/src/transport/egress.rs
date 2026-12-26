@@ -141,6 +141,35 @@ pub(super) async fn send_params_input(wire: &Wire, bits: u8) -> Result<()> {
     wire.send(&[KIND_PARAMS, 4u8, bits]).await
 }
 
+/// KIND_PARAMS subtype 5 — the machine's lamps, as JSON (lamps.rs), at the start and
+/// on every change. Records may overtake each other, so each says how many came before.
+pub(super) fn spawn_lamps(wire: std::sync::Arc<Wire>) {
+    let Some(mut rx) = crate::lamps::subscribe() else {
+        return;
+    };
+    tokio::spawn(async move {
+        let mut count = 0u32;
+        loop {
+            tokio::select! {
+                changed = rx.changed() => if changed.is_err() { break },
+                // Without a change nothing would be sent that could fail.
+                () = wire.closed() => break,
+            }
+            let words = rx.borrow_and_update().clone();
+            if words.is_empty() {
+                continue;
+            }
+            let mut buf = vec![KIND_PARAMS, 5u8];
+            buf.extend_from_slice(&count.to_le_bytes());
+            buf.extend_from_slice(words.as_bytes());
+            if wire.send(&buf).await.is_err() {
+                break;
+            }
+            count = count.wrapping_add(1);
+        }
+    });
+}
+
 /// KIND_PARAMS subtype 3 — sampled-input frame-trace mark (the return-path
 /// extension, `docs/lab/TRACE-CONTEXT.md` §3.2/§8.1; `trace_session.rs`'s
 /// "RETURN LEG" doc comment). Sent ONLY for the one AU that answers a

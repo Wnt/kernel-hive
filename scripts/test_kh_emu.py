@@ -32,14 +32,26 @@ class QemuPlanTest(unittest.TestCase):
             "-chardev", "socket,id=s,path=com1.sock,server=on,wait=off", "-serial", "chardev:s",
             "-netdev", "tap,id=n,ifname=t0,script=no,downscript=no", "-pidfile", "/d/qemu.pid",
         )  # fmt: skip
-        kinds = [("unix", "/d/qmp.sock"), ("unix", "/d/hmp"), ("unix", "/d/com1.sock"), ("tap", "t0")]
+        kinds = [
+            ("unix", "/d/qmp.sock"),
+            ("unix", "/d/lamps.sock"),
+            ("unix", "/d/hmp"),
+            ("unix", "/d/com1.sock"),
+            ("tap", "t0"),
+        ]
         self.assertEqual(p.fds, kinds)
         self.assertEqual(p.pidfile, "/d/qemu.pid")
         text = " ".join(p.argv)
         self.assertNotIn("/d/", text)
         self.assertNotIn("script", text)
-        self.assertIn("tap,id=n,fd=@FD3@", text)
+        self.assertIn("tap,id=n,fd=@FD4@", text)
         self.assertIn("-sandbox on,", text)
+
+    def test_the_lamps_have_a_monitor_of_their_own(self) -> None:
+        argv = planned("-qmp", "unix:/d/qmp.sock,server=on,wait=off", "-qmp", "unix:/d/b.sock,server,nowait").argv
+        monitors = [argv[i + 1] for i, word in enumerate(argv) if word == "-mon"]
+        self.assertEqual([m for m in monitors if "lamps" in m], ["chardev=khemu-lamps,mode=control"])
+        self.assertEqual(len(monitors), 3)
 
     def test_disks_and_kvm(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
