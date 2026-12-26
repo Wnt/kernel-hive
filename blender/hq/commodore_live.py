@@ -99,13 +99,14 @@ def named(parts, *names):
     return [o for o in parts if o.name.split(".")[0] in names]
 
 
-def controls_1702(parts, at):
-    """The lamp and the door of a placed 1702 whose group is called "monitor"."""
+def controls_1702(parts, at, deg=90):
+    """The lamp and the door of a placed 1702 whose group is called "monitor". `deg`: less than the full 90 where a computer
+    stands close in front, or the door would go down out of sight behind it."""
     y, z = HINGE
     return {
         "lamp_monitor": {"of": "monitor", "parts": named(parts, "lampmon"), "at": (at[0] + 36.2, at[1] + 3.7, at[2] + 60), "on": "#35e87c"},
         "door_monitor": {"of": "monitor", "parts": named(parts, "door", "doorend", "doorarm"), "at": (at[0], at[1] + y, at[2] + z + 7),
-                         "name": "Door over the picture controls", "open": {"axis": (1, 0, 0), "deg": 90, "time": 0.6}},
+                         "name": "Door over the picture controls", "open": {"axis": (1, 0, 0), "deg": deg, "time": 0.6}},
     }  # fmt: skip
 
 

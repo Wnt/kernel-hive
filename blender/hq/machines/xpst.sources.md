@@ -1,6 +1,6 @@
 # Dell Dimension XPS T500 desk set: what each detail is modelled from
 
-Code: `xpst.py`, `xpst_case.py`, `xpst_base.py`, `xpst_rear.py`, `xpst_labels.py`, `xpst_monitor.py`, `xpst_keys.py`, `xpst_mouse.py`, `xpst_art.py`, `xpst_input_art.py`.
+Code: `xpst.py`, `xpst_case.py`, `xpst_base.py`, `xpst_rear.py`, `xpst_labels.py`, `xpst_monitor.py`, `xpst_keys.py`, `xpst_mouse.py`, `xpst_art.py`, `xpst_input_art.py`, `xpst_live.py` (lamps and parts that open).
 The photos are private references for comparison only: neither in this repo nor on any page, and never a texture.
 Short names, by the video still's id: U1 = `jmEHfbY7rZA` (a T500 with this monitor, keyboard and mouse; the machine modelled), U2 = `q26EMlCQs1U` (another T500),
 U3 = `d3ZWu4Y02LY` (same case, model not shown), U4 = `-E7q5U7LlPY` (a T700r, same case family), U5 = `L4TzXbuPpxM` (another T500). KQ = photos of a US QuietKey RT7D5JTW, PS/2, not the keyboard modelled. `k7DFOExcAQs` shows another monitor and keyboard and was not used.
@@ -23,7 +23,7 @@ point positions. Mean error 4, 5 and 5 pixels in pictures 2000 pixels wide. The 
 | U1's own optical drive | not modelled: a Lite-On DVD/CD-RW of 2002 or later is a replacement | U1 | decision |
 | U2's Zip drive | not modelled, an option; U1 has blanks there | U1, U2 | decision |
 | Floppy slot | 95.5 mm mouth, finger scallops, pale flap with dark corners, lamp hole, oval button | U1 | SCALED; depths ESTIMATE |
-| Power, disk lamp, reset | 15.5 and 9 mm buttons in cones of 23.6 and 15.6 mm, green bar, moulded symbols | U1 | SCALED |
+| Power, disk lamp, reset | 15.5 and 9 mm buttons in cones of 23.6 and 15.6 mm, bar lamp in the power button, moulded symbols | U1 | SCALED |
 | Dell badge | 32 mm wide raised letters, blue with bright edge | U1 | SCALED, letters traced |
 | "Dimension XPS T500" plate | 32.4 x 11.2 mm; stems of "Dimension" 1.0 mm, 3 % of the width | U1 (`logos/dell-kilpi-tarrat`) | SCALED, stand-in Helvetica, squeezed and thickened |
 | Stickers | Intel Pentium III, "Made in Europe", "Designed for Windows NT / 98" | U1; the same three on U3 | places SCALED; 19 x 25.4 mm and 25 mm sizes ESTIMATE |
@@ -57,7 +57,7 @@ point positions. Mean error 4, 5 and 5 pixels in pictures 2000 pixels wide. The 
 | Monitor front | 410 x 329 mm, opening 327 x 242, top 400 mm above the desk | U1 | SCALED |
 | Picture tube | 325 x 244 mm visible (CRT); radius 930 mm, a third of that curve top to bottom | U1: the tube's lower edge sags 6.6 px and its right edge 2.5 to 3 px in the oblique photo; 900 mm would give 6.8, 1000 mm 6.1 | SCALED |
 | Picture on it | 316 x 237 mm | U1 | SCALED |
-| Controls | five 8 mm buttons, green lamp, 18.6 mm power button, on a set-back strip | U1 | SCALED; symbols partly read, ESTIMATE |
+| Controls | five 8 mm buttons, lamp, 18.6 mm power button, on a set-back strip | U1 | SCALED; symbols partly read, ESTIMATE |
 | Monitor depth | 420 mm | none | ESTIMATE |
 | Step, plateau, crease, top and rear grille | 31 columns at 7.8 mm, five rows at the rear, blind columns by the middle | U1 | SCALED; how many are blind ESTIMATE |
 | Side slits | five low slits | U1, one corner in view | ESTIMATE |
@@ -79,6 +79,31 @@ point positions. Mean error 4, 5 and 5 pixels in pictures 2000 pixels wide. The 
 | Places on the desk | tower on the left, so that the side that opens is free; U1 has it on the right | layout | decision |
 | Loudspeakers, mains cords, CD writer of the photos | left out | | decision |
 | Colours | warm light grey, white and grey keys | U1 in daylight | SCALED by eye |
+
+## Lamps and parts that open
+
+Names as in `xpst_live.py` and `live_parts.json`. "Lit" is the colour given to the hall; all lamps are drawn unlit.
+SR p. 7 (page of the PDF) draws and names the lamps of the front and the rear, without colours; p. 2 explains the diagnostic lamps.
+U1 was filmed both off and running, so its lamps are seen in both states. SU = another T500, `muut-lahteet-2026-12-22/xpst/kotelo-edesta-logo-01.jpg`.
+
+| Lamp | Place | Meaning | Lit colour |
+|---|---|---|---|
+| `lamp_power` | the bar in the power button. Unlit it is dark grey: U1 (`case/etu-alaosa`), U2, U5, SU | computer on: SR p. 7 | yellow-green, SEEN lit in U1 (`case/virtakytkin-ja-levykeasema`); tone taken from there |
+| `lamp_hd` | hole between power and reset, beside the disk sign: U1, U2, U5; unlit nearly black | hard-disk access: SR p. 7 | not seen lit; the power lamp's yellow-green is an ESTIMATE |
+| `lamp_fd0` | hole under the diskette slot, on the left: U1, U2, U5; unlit nearly black | diskette access: SR p. 7 | not seen lit; yellow-green ESTIMATE |
+| `lamp_cd` | grey window between volume wheel and eject button: U2 | drive busy: ESTIMATE, no source for this drive | not seen lit; green ESTIMATE |
+| `lamp_diag_0` to `_3` | four round lamps A, B, C, D at the **rear**, above the audio sockets, from the left: U1 (`ports/taka-liittimet-yla`, `-lahi`), SR p. 7; unlit dark grey | flash during the self-test, all green once the system has started, a code of green, yellow and off after a fault: SR p. 2 | green, `amber` = yellow: SR p. 2; tones and depth of the holes ESTIMATE |
+| `lamp_monitor` | left of the display's power button: U1; dark when off (`case/etu-ja-kylki`) | display on | yellow-green, SEEN lit in U1 (`monitor/naytto-etu`). A second colour for power saving was found in no source and is not claimed |
+| `lamp_num`, `lamp_caps`, `lamp_scroll` | bars above the printed names: U1; grey when off | the printed names | Num Lock SEEN lit, yellow-green, in U1 (`keyboard/quietkey-oikea-ja-hiiri`); the other two alike, ESTIMATE |
+
+| Part | How it opens | Source | Status |
+|---|---|---|---|
+| Front door | **there is none**; the bezel comes off only when the case is opened | U1, U2, U5, SU; SR p. 7 | SEEN |
+| `tray_cd` | front and tray come 122 mm straight out in 1.6 s; dark tray with hollows for discs of 120 and 80 mm | front SEEN shut in U2; no photo of an open one | travel, time, tray, its colour and the inside ESTIMATE |
+| Gap round the tray's front | dark, as the opening now goes right through; before, the drive's face showed in it | U2 (`drives/etu-asemat-b`) | SEEN |
+| `button_cd` | goes in 1.2 mm, works the tray | place U2 | travel ESTIMATE |
+| `flap_fd0` | pale flap with two cut corners, turns inwards and up about its upper edge, 84 degrees in 0.25 s; behind it a dark slot 60 mm deep with two rails | flap SEEN shut in U1, U2, U5, SU | hinge, angle, thickness of 1.2 mm and the inside ESTIMATE |
+| `button_fd0` | goes in 2 mm; it belongs to the diskette and works no part | place U1 | travel ESTIMATE |
 
 ## Inside
 

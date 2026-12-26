@@ -45,7 +45,7 @@ def sort(objs):
             continue
         if n == "fscrew":
             key = "cagescrews"
-        elif n[0] == "f" and n in ("fdrive", "fslit", "flid", "feject", "fcatch"):
+        elif n[0] == "f" and n in ("fdrive", "fflap", "flid", "feject", "fcatch", "fled"):
             key = "floppy"
         elif y < 60 and (
             n in ("cdrive", "cdoor", "cwheel", "ceject", "cled", "cjack") or (n.startswith("d_") and z > 340)
@@ -119,7 +119,7 @@ def open_kit(a, arts):
         ("floppy", "fdrive", 20),
     ):  # plastic front only: the metal case starts behind it
         front = next(o for o in old[key] if o.name.startswith(name))
-        geo.cut(front, [geo.box("s", (170, 60, 60), (X0, Y0 + depth + 30, Z0 + 335), None, 0)], m["void"])
+        geo.cut(front, [geo.box("s", (170, 60, 90), (X0, Y0 + depth + 30, Z0 + 305), None, 0)], m["void"])
         cbm.swatch([front], arts["swatch"], m["plate"])
     (hd, cd, fd), _ = units.ribbons(m, arts)
     up = (0, 0, 1)

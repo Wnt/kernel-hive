@@ -19,7 +19,7 @@ from machines import a3000_marks as marks
 PRINT, INK, GREY = (103, 116, 143), (30, 32, 36), (95, 90, 92)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#1b1b1d", "void": "#060607", "black": "#1d1d1f", "cable": "#b9b4a8", "gold": "#a58c4e", "red": "#b32a2c",
-          "white": "#dcdad2", "raw": "#cbc9c2", "cork": "#a98a5e", "hub": "#8f9ba8", "blue": "#2f86c4", "led": "#6a625c", "green": "#4fbe6e", "rubber": "#33312f",
+          "white": "#dcdad2", "raw": "#cbc9c2", "cork": "#a98a5e", "hub": "#8f9ba8", "blue": "#2f86c4", "led": "#6a625c", "lens": "#24493a", "caplens": "#5b5d55", "green": "#4fbe6e", "rubber": "#33312f",
           "button": "#85817a", "zinc": "#b9bdbb", "groove": "#8f8b80", "seam": "#5f5b52", "slate": "#3d4249",
           "mbutton": "#aaa090", "mgroove": "#8f8676", "felt": "#d9d3c4", "ball": "#8f9294"}  # fmt: skip
 
@@ -428,7 +428,7 @@ def legend(s):
     if s.startswith("arrow:"):
         return [("fn", 3.0, 1.2, 5.0, arrow(s[6:]))]
     if s == "CAPS":
-        return [("t", 0.9, 8.0, 2.4, "Caps"), ("t", 0.9, 11.9, 2.4, "Lock"), ("dot", 6.9, 1.0, 2.7, "")]
+        return [("t", 0.9, 8.0, 2.4, "Caps"), ("t", 0.9, 11.9, 2.4, "Lock")]
     if s == "ENTER2":
         return [("t", 3.0, 3.4 + 2.9 * i, 2.0, c) for i, c in enumerate("Enter")]
     if "\n" in s:

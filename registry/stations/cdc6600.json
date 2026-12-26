@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "id": "cdc6600",
+  "era_year": 1964,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 99,
+        "prelude": "",
+        "value": {
+          "key": "cdc6600",
+          "script": "tiles/cdc6600.sh",
+          "outputDir": "CDC6600",
+          "class": "mainframe",
+          "estimated": "~2m",
+          "automation": "full",
+          "produces": "assets/cdc6600/{bin/dtcyber,tapes,cyber.ini,rootfs} — DtCyber with the console’s two round tubes, the Chippewa Operating System with the museum’s jobs on tape images, and the container tree",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/cdc6600",
+      "qmp": null,
+      "pointer_mode": "none",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54230,
+      "notes": "DtCyber with the Chippewa Operating System in an nspawn container (docs/guests/cdc6600.md): Xvfb and one 2:1 window, the console's left tube in the left half and its right tube in the right half. `labctl shot` reads the X root. mame.pid is dtcyber's host pid; the daemon SIGSTOPs it when nobody watches and it sets the machine's clock when it wakes. Reset=relaunch: a deadstart from tape on empty disks, about 10 s in all. What the guest prints: work/LP1612_C13."
+    }
+  },
+  "render": {
+    "signalOrder": 126,
+    "stationsManifestOrder": 105,
+    "stationsManifestPrelude": "\n# cdc6600 — a CDC 6600 (1964) with the Chippewa Operating System, contained:\n# Xvfb + DtCyber, whose window is the console's two round tubes.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 133,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: the CDC 6600 with its two-tube console",
+    "goldenOrder": 105
+  },
+  "stationDir": "cdc6600",
+  "lifecycle": "production",
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54230,
+    "fps": 25,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "none",
+      "backend": "x11test",
+      "method": "none",
+      "absolute": false,
+      "present": false,
+      "device": "none — the console of 1964 had a keyboard only. The x11test backend is present for KEYS only (SH_X11TEST_KEYS=1).",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 230
+  },
+  "guestDoc": "docs/guests/cdc6600.md",
+  "credentialsRef": "guest/cdc6600",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "cdc6600",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_INPUT_BACKEND": "x11test",
+      "SH_AUDIO": "off",
+      "SH_CAPTURE": "x11",
+      "SH_X11_DISPLAY": ":230",
+      "SH_PORT": "54230",
+      "SH_FPS": "25",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/cdc6600/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/cdc6600/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/cdc6600/cdc6600_cmd"
+    },
+    "bringUpOrder": 133,
+    "x11": {
+      "display": ":230",
+      "geometry": "1920x960x24",
+      "capture": "x11",
+      "launcher": "streamhost/stations/cdc6600/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "cdc6600",
+        "--udp",
+        "54230",
+        "--x11",
+        "--x11-display",
+        ":230",
+        "--capture",
+        "x11",
+        "--pointer",
+        "none",
+        "--input-backend",
+        "x11test",
+        "--audio",
+        "off",
+        "--fps",
+        "25",
+        "--x11-runtime-file",
+        "$T/cdc6600/x11-runtime.sh",
+        "--aux-file",
+        "$T/cdc6600/nspawn-inner.sh",
+        "--env-append-file",
+        "$T/cdc6600/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/cdc6600/nspawn-inner.sh",
+        "streamhost/stations/cdc6600/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "mono-terminal",
+    "transport": "streamhost",
+    "accentColor": "#5E8C6A",
+    "eraLabel": "1964 · CDC 6600 — two round screens and the fastest computer in the world"
+  },
+  "museum": {
+    "id": "cdc6600",
+    "displayName": "CDC 6600",
+    "year": 1964,
+    "lineage": "CDC 1604 (1960) → CDC 6600 (1964) → CDC 7600 (1969) → Cray-1 (1976); Chippewa Operating System → SCOPE, KRONOS, NOS",
+    "arch": "CDC 6600 — 60-bit words, ten functional units side by side and a 100 ns clock; beside the central processor ten small 12-bit peripheral processors that run the disks, the printer and the two screens",
+    "ramMB": 1,
+    "era": "1960s",
+    "accent": "#5E8C6A",
+    "eraSoftware": [
+      "Chippewa Operating System",
+      "FORTRAN with the RUN compiler",
+      "ASCENT, the central processor’s assembler",
+      "ASPER, the peripheral processors’ assembler"
+    ],
+    "periodBrowser": "none — a batch machine of 1964, five years older than the ARPANET",
+    "iconicApps": [
+      "DSD, the system display",
+      "LOAD",
+      "BUBBLE",
+      "EYE"
+    ],
+    "blurb": "From 1964 to 1969 nothing computed faster than this. The two round screens are its console, and a small processor of their own draws every letter on them with a beam. Type 7.LOAD. and then 7.ASSIGN51. to hand the machine a job from a tape: it computes the tracks of particles in a bubble chamber, the work CERN bought its 6600 for in 1965, and draws them on the left screen while it measures them on the right one. Any key ends the job and prints the photograph. The operating system is the real one, written in Chippewa Falls in 1964 and 1965. This one carries out its instructions one after another, as its sister the 6400 did; the real 6600 worked on several at once.",
+    "notes": "See docs/guests/cdc6600.md. The jobs BUBBLE and EYE are the museum’s own."
+  },
+  "emulator": {
+    "family": "dtcyber",
+    "version": "DtCyber 8966917f with scripts/cdc/dtcyber.patch and scripts/cdc/window_tubes.c",
+    "source": "github.com/kej715/DtCyber (GPL-3.0), built by scripts/build-guests/tiles/cdc6600.sh; the Chippewa Operating System from its COS folder",
+    "driver": "dtcyber (model=6400, osType=COS)"
+  },
+  "ui": "text-console",
+  "network": {
+    "status": "none",
+    "note": "No network plane and no retronet: the machine is older than any network it could join. The container has only a loopback."
+  },
+  "reset": {
+    "stationDir": "cdc6600",
+    "pointer": "none",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "N/A — no pointing device; the exhibit publishes no pointer (stream.pointer.present=false).",
+    "keyboard": "PASS on the bench 2026-12-26: 7.LOAD. and 7.ASSIGN51. typed over XTEST at full speed loaded BUBBLE from tape and drew it on both tubes; Space ended it, printed the photograph and gave the console back; 7.ASSIGN52. drew EYE. A refused line (FORMAT ERROR) is erased by the first key of the next one.",
+    "fixture": "The system display: on the left the time, the date and DEAD START., on the right the channels and control points 1 to 7, READ, PRINT and four times NEXT idle, the seventh empty."
+  },
+  "notes": [
+    "Built 2026-12-26 for the exhibit of the same id in the 3D hall. The Chippewa Operating System is CDC software, which the BT Federal permit lets hobbyists, researchers and museums use and share, not commercially: https://codex.retro1.org/cdc:b_t_permit"
+  ],
+  "demoProgram": {
+    "label": "Send a job to the fastest computer of 1964",
+    "lines": [
+      "7.LOAD."
+    ],
+    "runCommand": "7.ASSIGN51.",
+    "perCharMs": 80
+  }
+}

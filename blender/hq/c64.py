@@ -596,7 +596,7 @@ def c64(a, arts):
     cables = cbm.cables(m, AT_C64, AT_MON, AT_DRIVE)
     lamp = (AT_C64[0] + 154.6, AT_C64[1] + 76.9, ztop(76.9) + 3)
     controls = {"lamp_power": {"of": "computer", "parts": live.named(unit, "led"), "at": lamp, "on": "#ff2a18"},
-                **live.controls_1702(mon, AT_MON), **live.controls_1541(drive, AT_DRIVE)}  # fmt: skip
+                **live.controls_1702(mon, AT_MON, 40), **live.controls_1541(drive, AT_DRIVE)}  # fmt: skip
 
     def far():
         mat = m["case"]

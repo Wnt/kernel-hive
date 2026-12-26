@@ -30,6 +30,7 @@ def keyboard(m, arts):
     geo.cut(box, [geo.box("s", (13.2, 18, 3), (x, y - 2.0, 6.4), None, 0)], m["case"])  # sunk field, open to the front
     p.append(box)
     p.append(geo.decal("lampart", 13.0, 14.6, (x, y - 0.9, 6.46), (1, 0, 0), (0, 1, 0), m["sheet"], arts["lamp"][0]))
+    p.append(geo.box("lampwindow", (7.7, 3.6, 0.5), (x, y - 2.25, 6.2), m["window"], 0.15, 1))
     p.append(geo.box("kbplate", (322, 104, 1.2), (-7.3 + 138.1, -47.6, -1.4), m["void"], 0))
     y1 = CUT[3] - 0.2
     for o in p:

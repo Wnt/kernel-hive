@@ -238,7 +238,7 @@ def underside(m, low):
 
 
 def aluminium(m):
-    """Six function keys and the two spring flaps of the cartridge slot."""
+    """Six function keys, the two spring flaps of the cartridge slot and the room under them."""
     p = []
     x0, x1, _, _ = STRIP
     a, b = x0 + 2.2, x1 - 0.7
@@ -252,11 +252,43 @@ def aluminium(m):
     p.append(k)
     x0, x1, y0, y1 = SLOT
     mid = 152.0
-    for a, b, za, zb in ((y0 - 1, mid - 0.15, 3.0, 3.4), (mid + 0.15, y1 + 1, 3.4, 3.0)):
-        q = geo.hull("flap", [(x0 - 1, a, top(a) - za - 0.8), (x1 + 1, a, top(a) - za - 0.8), (x1 + 1, b, top(b) - zb - 0.8), (x0 - 1, b, top(b) - zb - 0.8)],
+    for n, a, b, za, zb in (("flapfront", y0 - 1, mid - 0.15, 3.0, 3.4), ("flaprear", mid + 0.15, y1 + 1, 3.4, 3.0)):
+        q = geo.hull(n, [(x0 - 1, a, top(a) - za - 0.8), (x1 + 1, a, top(a) - za - 0.8), (x1 + 1, b, top(b) - zb - 0.8), (x0 - 1, b, top(b) - zb - 0.8)],
                      [(x0 - 1, a, top(a) - za), (x1 + 1, a, top(a) - za), (x1 + 1, b, top(b) - zb), (x0 - 1, b, top(b) - zb)], m["alu"])  # fmt: skip
         p.append(q)
-    return p
+    return [*p, *cartridge_room(m)]
+
+
+def cartridge_room(m):
+    """Stand-in for the guide on the main board: a dark shaft and on its floor the block with the slot of the connector."""
+    x, y0, y1, z0, z1 = 40.6, 141.6, 170.0, 24.6, 47.6
+    r = lambda z: [(-x, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)]  # noqa: E731
+    out = geo.loft("fill_shaft", [r(z1), r(z0)], m["void"], False, True)
+    big = max(out.data.polygons, key=lambda f: f.area)  # its floor
+    if big.normal.z < 0:
+        out.data.flip_normals()
+    block = geo.box("fill_lip", (54.6, 14.0, 4.0), (0, 156, z0), m["case"], 0.4, 1)
+    geo.cut(block, [geo.box("t", (41.0, 2.4, 20), (0, 156, z0 + 1), None, 0)], m["void"])
+    return [out, block]
+
+
+def controls(top, at):
+    """Power lamp and the two flaps; `at` is the place of the computer, whose group is called "system"."""
+    from commodore_live import named
+
+    of = lambda name, x, y, z: {"of": "system", "parts": named(top, name), "at": (at[0] + x, at[1] + y, at[2] + z)}  # noqa: E731
+    _, _, y0, y1 = SLOT
+    a, b = y0 - 1, y1 + 1
+    return {
+        "lamp_power": {**of("powerspot", 173.7, 25.4, deck(25.4) + 0.3), "on": "#ff2436"},
+        "flap_cartridge": {**of("flapfront", 0, a, top_(a)), "name": "Front flap of the cartridge slot", "open": {"axis": (1, 0, 0), "deg": -86, "time": 0.3}},
+        "flap_cartridge2": {**of("flaprear", 0, b, top_(b)), "name": "Rear flap of the cartridge slot", "open": {"axis": (1, 0, 0), "deg": 86, "time": 0.3}},
+    }
+
+
+def top_(y):
+    """Height of the hinge of a flap, along its lower edge."""
+    return top(y) - 3.8
 
 
 def fittings(m, arts):
@@ -272,7 +304,10 @@ def fittings(m, arts):
     up = (0, math.cos(math.radians(TILT)), math.sin(math.radians(TILT)))
     for s, y in (("RESET", 109.6), ("OPTION", 91.0), ("SELECT", 72.6), ("START", 54.4), ("HELP", 36.2), ("POWER", 15.3)):
         p.append(wide(m, arts, s, arts["w"][s], (174.4, y, deck(y) + 0.31), (1, 0, 0), up))
-    p.append(wide(m, arts, "glow", 6.4, (173.7, 25.4, deck(25.4) + 0.31), (1, 0, 0), up))  # the light shines through the strip
+    spot = [Vector((173.7 + 2.3 * math.cos(math.radians(18 * i)), 25.4 + 2.3 * math.sin(math.radians(18 * i)), 0)) for i in range(20)]
+    for v in spot:
+        v.z = deck(v.y) + 0.3
+    p.append(geo.face("powerspot", spot, (0, 0, 1), m["smoke"]))  # the lamp shines through the strip; dark, it does not show
     floor = [(2.6, 20.6), (3.4, 20.6), (3.4, deck(3.4) - 4.6), (e + 1, deck(e + 1) - 4.6), (e + 1, deck(e + 1) - 3.9), (2.6, deck(2.6) - 3.9)]
     p.append(geo.prism("fill_floor", floor, "x", a - 1, b + 1, m["void"]))
     p.append(geo.box("fill_shade", (372, 0.5, 14), (0, 201.6, 37.5), m["void"], 0))

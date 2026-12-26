@@ -202,6 +202,21 @@ grep -qx 'DIAG8CMD DISABLE' "$BASE/work/tk5/conf/tk5.cnf" || {
   echo "mvs38[$TILE]: tk5.cnf has no DIAG8CMD line to turn off" >&2
   exit 1
 }
+# The line printer, 3211 at 002 (docs/guests/mvs38.md, "Printing"). TK5 gives it
+# class X only and sends class A, which most jobs and all of TSO print on, to a
+# 1403. The 3211 takes both, and the 1403 is drained. JES2 asks the operator to
+# set the printer up for its first job and whenever a job wants another form or
+# train, and prints nothing until told `$S`: HAO is the operator who says it.
+# TK5 runs local.rc when MVS and JES2 are up. The console holds ONE line: a second
+# one typed before MVS has read the first replaces it (MEASURED 2026-12-26), so
+# each has its pause, and all are typed twice, which changes nothing.
+# shellcheck disable=SC2016 # the dollar is JES2's
+{
+  printf '%s\n' 'hao tgt HASP190.*PRINTER3' 'hao cmd /$SPRT3'
+  for _ in 1 2; do
+    printf 'pause 2\n%s\n' '/$TPRT3,Q=AX' '/$PPRT1'
+  done
+} >>"$BASE/work/tk5/scripts/local.rc"
 chown -R "$UIDBASE:$UIDBASE" "$BASE/work"
 chmod -R u+rwX "$BASE/work/tk5/dasd" "$BASE/work/tk5/log" "$BASE/work/tk5/prt" \
   "$BASE/work/tk5/pch" "$BASE/work/tk5/rdr" "$BASE/work/tk5/tape"
@@ -376,6 +391,9 @@ else
   echo "mvs38[$TILE]: WARNING — the rest scene is not the ISPF menu (lit px $got," \
     "wanted $FLOOR; logon.ok $([ -f "$BASE/work/logon.ok" ] && echo present || echo absent))" >&2
 fi
+
+grep -q 'HASP000 .* Q=AX' "$BASE/work/emulator.log" ||
+  echo "mvs38[$TILE]: WARNING — JES2 has not given the 3211 class A: most jobs will not print on it" >&2
 
 echo "$HPID" >"$PIDFILE"
 XV=""
