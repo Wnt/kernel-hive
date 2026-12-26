@@ -394,10 +394,11 @@ export const S: Record<string, CSSProperties> = {
     background: 'rgba(242,238,250,0.96)', border: '1px solid rgba(96,70,168,0.5)', color: '#5a3f9e',
   },
   // DISTINCT DEVICE/STALL CHIP STACK (Items 4 + 6) — top-right, away from the
-  // top-centre network banner and the top-left debug HUD.
+  // top-centre network banner and the top-left debug HUD. It starts below the info
+  // and menu buttons and lies under their panel (menuWrap), so it hides neither.
   chipStack: {
-    position: 'absolute', top: 'max(14px, env(safe-area-inset-top))',
-    right: 'max(14px, env(safe-area-inset-right))', zIndex: 69,
+    position: 'absolute', top: 'calc(max(10px, env(safe-area-inset-top)) + 52px)',
+    right: 'max(10px, env(safe-area-inset-right))', zIndex: 59,
     display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6,
     pointerEvents: 'none',
   },
@@ -437,6 +438,11 @@ export const S: Record<string, CSSProperties> = {
     borderRadius: 999, border: '1px solid currentColor',
     background: 'rgba(255,255,255,0.55)', color: 'inherit', font: 'inherit',
     fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
+  },
+  failedReconnectBtn: {
+    position: 'absolute', zIndex: 58, left: '50%', bottom: '22%', transform: 'translateX(-50%)',
+    minHeight: 44, padding: '0 22px', border: 0, borderRadius: 9,
+    background: 'var(--accent)', color: 'var(--paper-raised)', font: '600 15px/1 var(--font-ui)', cursor: 'pointer',
   },
   // CLICK-TO-RESUME overlay — a full-stage transparent button so a click anywhere
   // re-acquires the pointer lock. Centered card gives the affordance a target.

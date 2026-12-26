@@ -27,6 +27,7 @@ BROKER = {
     "kill_all_clones": (),
     "refill": (),
     "set_drain": (FLAG,),
+    "set_withdrawn": (TEXT, FLAG),
     "claim": (TEXT, TEXT, MAYBE),
     "release": (TEXT, TEXT),
     "reset": (TEXT, TEXT),

@@ -15,6 +15,9 @@
 [Unit]
 Description=streamhost per-tile streaming host (%i)
 After=network.target
+# A station that an admin has taken out of use (/admin/machines) does not start
+# until it is put back. The file is the gallery's: scripts/serve/ops_server.py.
+ConditionPathExists=!/etc/osgallery/withdrawn/%i
 # ExecStartPre starts the tile's QEMU only when its pidfile/QMP are not live.
 
 [Service]

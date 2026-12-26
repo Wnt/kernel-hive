@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { publicAssetUrl } from '../data/publicAssetUrl';
 import type { EnrichedVM } from '../types';
+import { findMachines } from './finderSearch';
 import { inOrder, type Stop, type Tour } from './hall/tour';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
@@ -33,11 +34,10 @@ export default function Finder({ tour, lineup, part, here, onRoom, onGo, onElsew
     const placed = new Set(rows.map(({ vm }) => vm.id));
     return { inRooms: rows, placeless: lineup.filter(({ id }) => !placed.has(id)).map((vm) => row(vm, null)) };
   }, [lineup, tour]);
-  const wanted = words.trim().toLowerCase();
+  const wanted = words.trim();
   const machineOf = ({ vm, stop }: Row) => stop && tour.parts[stop.part].machines.find(({ id }) => id === vm.id)?.machine;
-  const matches = (row: Row) => `${row.vm.displayName} ${machineOf(row) ?? ''} ${row.year}`.toLowerCase().includes(wanted);
   // A highlight of the hall is found in the room of its era.
-  const shown = wanted ? [...inRooms.filter((row) => row.stop?.part && matches(row)), ...placeless.filter(matches)]
+  const shown = wanted ? findMachines([...inRooms.filter(({ stop }) => stop?.part), ...placeless], wanted, (row) => machineOf(row) || undefined)
     : [...inRooms.filter(({ stop }) => stop?.part === part), ...part ? [] : placeless];
   const choose = ({ vm, stop }: Row) => { if (stop) onGo(stop); else onElsewhere(vm.id); };
 

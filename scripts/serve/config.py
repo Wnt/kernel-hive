@@ -32,6 +32,15 @@ PUBLIC_BIND = os.environ.get("PUBLIC_BIND", "127.0.0.1")
 PUBLIC_HOST = os.environ.get("PUBLIC_HOST", "")
 PUBLIC_ORIGIN = os.environ.get("PUBLIC_ORIGIN", f"https://{PUBLIC_HOST}" if PUBLIC_HOST else "")
 AUTH_STATE = Path(os.environ.get("AUTH_STATE", str(_HERE / "auth-state.json")))
+# The one directory the server may write to; auth-state.json beside the code is a link into it.
+STATE_DIR = AUTH_STATE.resolve().parent
+# Who plays what (serve/turns.py), kept across a restart, and two days of the host's meters.
+TURNS_STATE = Path(os.environ.get("TURNS_STATE", str(STATE_DIR / "turns.json")))
+HOSTLOAD_DB = Path(os.environ.get("HOSTLOAD_DB", str(STATE_DIR / "hostload.db")))
+VISITS_DB = Path(os.environ.get("VISITS_DB", str(STATE_DIR / "visits.db")))
+# The secret that marks our own load test (serve/loadtest.py). No file, no tests.
+LOADTEST_TOKEN = Path(os.environ.get("LOADTEST_TOKEN", str(STATE_DIR / "loadtest.token")))
+OUTSIDE_DB = Path(os.environ.get("OUTSIDE_DB", str(STATE_DIR / "outside.db")))
 AUTH_UI = Path(os.environ.get("AUTH_UI", str(_HERE / "authui")))
 # Interaction counters (serve/usage.py). Its OWN file: auth-state.json is the
 # irreplaceable account database and a counter written every few seconds has no
@@ -78,10 +87,6 @@ VITALS_DB = Path(os.environ.get("VITALS_DB", str(_HERE / "vitals.db")))
 VITALS_RETENTION_DAYS = int(os.environ.get("VITALS_RETENTION_DAYS", "30"))
 # Days of per-day detail kept (serve/analytics.py prunes on startup).
 ANALYTICS_RETENTION_DAYS = int(os.environ.get("ANALYTICS_RETENTION_DAYS", "730"))
-
-# The whole listed collection, live, for a caller with no session (auth/audience.py
-# Collection: the stream routes and nothing else). Off unless this is 1.
-ANON_COLLECTION = os.environ.get("OSG_ANON_COLLECTION", "") == "1"
 
 # Shared with every streamhost unit as SH_SESSION_KEY. Read once at startup:
 # rotating it means restarting both sides anyway.
@@ -146,8 +151,8 @@ CLIENTCMD_TOKEN = Path(os.environ.get("CLIENTCMD_TOKEN", str(_HERE / "pki" / "cl
 CLIENTCMD_AUDIT = Path(os.environ.get("CLIENTCMD_AUDIT", str(_HERE / "clientcmd-audit.jsonl")))
 CLIENTCMD_ALLOWED = ("snapshot", "verbose", "reload", "eval")
 CLIENTCMD_KEEP = 100  # queue trimmed to the last N commands
-# A command is for the tabs that are open NOW (they poll every 5 s, a background
-# tab about once a minute); after this it is neither served nor kept.
+# A command is for the tabs that are open NOW (they poll every 5 s at a machine,
+# and elsewhere or in the background about once a minute); after this it is neither served nor kept.
 CLIENTCMD_TTL_SECS = int(os.environ.get("CLIENTCMD_TTL_SECS", "300"))
 
 # --- ADMIN SECURITY BOUNDARY -------------------------------------------------

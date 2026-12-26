@@ -176,9 +176,21 @@ async fn handle_peer(
     // that connected and said nothing useful.
     let mut _session_guard: Option<crate::idle::SessionGuard> = None;
     let mut len_buf = [0u8; 4];
+    let mut grant = crate::session_ticket::Grant::default();
+    let mut over = Box::pin(grant.over());
     loop {
-        if stream.read_exact(&mut len_buf).await.is_err() {
-            return Ok(()); // peer closed
+        tokio::select! {
+            // Only the wait for a frame is given up here, never half of one that
+            // could still be used: this peer's time is over.
+            () = &mut over => {
+                eprintln!("[webrtc-input] session over tile={}", cfg.tile);
+                return Ok(());
+            }
+            got = stream.read_exact(&mut len_buf) => {
+                if got.is_err() {
+                    return Ok(()); // peer closed
+                }
+            }
         }
         let len = u32::from_le_bytes(len_buf) as usize;
         if !(1..=MAX_RECORD + 1).contains(&len) {
@@ -192,8 +204,10 @@ async fn handle_peer(
             FrameAction::Ticket => {
                 let ticket = std::str::from_utf8(payload).unwrap_or("");
                 match crate::session_ticket::admit(&cfg, ticket) {
-                    Ok(()) => {
+                    Ok(terms) => {
                         verified = true;
+                        grant = terms;
+                        over = Box::pin(grant.over());
                         _session_guard = arm_session(&pauser).await;
                         eprintln!("[webrtc-input] session admitted tile={}", cfg.tile);
                     }
@@ -204,6 +218,7 @@ async fn handle_peer(
                 }
             }
             FrameAction::Drop => {}
+            FrameAction::Record if grant.view_only => {}
             FrameAction::Record => {
                 // REUSE the shared decoder: strip any browser trace suffix
                 // exactly as the WebTransport reliable path does, then hand the

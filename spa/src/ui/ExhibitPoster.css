@@ -316,6 +316,14 @@
   text-transform: uppercase;
 }
 
+.exhibit-poster-closed {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--poster-accent);
+  font: 15px/1.5 var(--font-ui);
+}
+.exhibit-poster-closed a { color: inherit; }
+
 .exhibit-poster-use {
   min-height: 46px;
   margin-top: 18px;

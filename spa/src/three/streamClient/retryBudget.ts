@@ -78,11 +78,14 @@ export const RETRY_REASON_NO_KEYFRAME = 'no keyframe within budget';
 
 /** How fetchSignal words the server's "this copy is no longer yours" (signal_route.py). */
 const SIGNAL_GONE = 'signal 410';
+/** … and "it is somebody else's turn at the station" (capacity.py). */
+const SIGNAL_TAKEN = 'signal 423';
 export const GONE_MESSAGE = 'this machine went back to the museum';
 
 /** What the visitor is told once the budget is spent. */
 export function giveUpMessage(reason: string, liveReached: boolean): string {
   if (reason.includes(SIGNAL_GONE)) return GONE_MESSAGE;
+  if (reason.includes(SIGNAL_TAKEN)) return 'it is not your turn at this machine right now';
   return liveReached
     ? 'lost the connection to this tile — tap Reconnect to try again'
     : 'timed out negotiating tile stream (poster fallback)';

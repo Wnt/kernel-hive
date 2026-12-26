@@ -19,7 +19,9 @@ registers and is therefore reachable for debugging, always. Polling confers no
 authority: it READS the operator's queue, and a tab executes a command only when
 that command is addressed to it (station, and optionally `args.sessionId`). The
 poller belongs to the TAB — it starts when the SPA boots and keeps running after
-a station closes, so a visitor stuck on a blank grid is reachable too.
+a station closes, so a visitor stuck on a blank grid is reachable too. At a machine it
+asks every 5 seconds, elsewhere about once a minute (in a full museum those questions were
+four of five requests); after a command it asks every 5 seconds for ten minutes.
 
 **Walk-in accounts are in "any authenticated session", since 2026-09-08.** The
 `walkin` role is an allowlist (`gate.py` `WALKIN_PATHS`), and `/clientcmd` was

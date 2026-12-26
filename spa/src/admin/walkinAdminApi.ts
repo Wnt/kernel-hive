@@ -36,7 +36,7 @@ export class WalkinAdminError extends Error {
   }
 }
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+export async function call<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(path, {
     method: body === undefined ? 'GET' : 'POST',
     headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
@@ -70,6 +70,10 @@ export async function fetchWalkinStatus(): Promise<WalkinAdminStatus> {
 
 export function setWalkinAccess(access: WalkinAccess): Promise<{ access: WalkinAccess; disconnected: number }> {
   return call('/auth/walkin/access', { access });
+}
+
+export function setCollectionOpen(open: boolean): Promise<{ open: boolean }> {
+  return call('/auth/collection/access', { open });
 }
 
 export function setWalkinDrain(drain: boolean): Promise<{ ok: boolean }> {

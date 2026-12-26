@@ -1,6 +1,6 @@
 import { Texture } from 'three';
 import { describe, expect, it } from 'vitest';
-import { partOn } from './fit';
+import { partOn, sizeOf } from './fit';
 
 const picture = (width: number, height: number) => new Texture({ width, height } as HTMLCanvasElement);
 
@@ -17,6 +17,11 @@ describe('the part of a picture that fills the glass', () => {
     expect([top, height]).toEqual([0, 1]);
     expect(width).toBeCloseTo(4 / 3);
     expect(left).toBeCloseTo(-1 / 6);
+  });
+
+  it('knows a video by the size of its picture, not of its element', () => {
+    const video = new Texture({ width: 0, height: 0, videoWidth: 1024, videoHeight: 768 } as HTMLVideoElement);
+    expect(sizeOf(video)).toEqual([1024, 768]);
   });
 
   it('spreads every other picture over the whole glass', () => {

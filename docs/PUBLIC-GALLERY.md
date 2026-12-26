@@ -38,6 +38,36 @@ So the public deployment has two planes that reach labhost by different routes:
 Neither route opens an inbound port at home: the WireGuard peer and the
 forwarder agent both dial out.
 
+## The addresses
+
+`scripts/serve/hosts.py` decides by the `Host` header what each of the museum's names does.
+
+| Address | What it does |
+|---|---|
+| `kernelhive.fi` | The main one (`PUBLIC_HOST`). Serves everything; canonical links, invites and device links name it. |
+| `kernelhive.madekivi.fi` | The first one (`PASSKEY_HOST`). Every passkey is bound to it for good. Serves everything; with `OLD_HOST_MOVES=1` it sends a page of a visitor who is not signed in there on to the main one (302). `/login`, `/link`, `/account`, `/admin` and `/auth/` always stay. |
+| `kernelhive.net`, `kernelhive.org`, and `www.` of each | Send on to the main one (301, never cached). |
+
+To undo the 302, set `OLD_HOST_MOVES=0` in `osgallery-https.service`, deploy the unit and restart
+`osgallery-https`; no browser remembers it.
+
+Path and query are kept, and `?came=<host>` tells the page which address it was; the page takes it
+out of the address bar and reports it with its first `/visit`. `/admin/visitors` shows it under
+"Our own addresses". The referrer survives a redirect by itself.
+
+**Never retire `kernelhive.madekivi.fi`.** A passkey works on `kernelhive.fi` because the browser
+reads `https://kernelhive.madekivi.fi/.well-known/webauthn` and finds the main address there
+(Related Origin Requests: Chrome, Safari, and Firefox, which asks first). A browser without it
+gets a link to the sign-in page of the first address, whose session is then valid there only.
+
+A new address needs a DNS `A` record with the edge's address (never the home's), a tunnel in
+labhost's `/etc/forwarder-agent/agent.env` (`GALLERY_MORE_HOSTS` in
+`scripts/cloud-agents/box-endpoint-setup.sh`), and its name in `PUBLIC_ALIASES` of
+`osgallery-https.service` and `PUBLIC_HOSTS` of `kh-gallery-ops.service`. The edge asks for its
+certificate on the first visit. DNS is at Gandi, as is mail: `info@`, `abuse@` and `postmaster@` of
+each new domain, and `hello@`, `contact@`, `privacy@` and `webmaster@` of `kernelhive.fi`, are
+forwards, so leave the `MX` and SPF records alone.
+
 ## The three gates
 
 A public visitor meets three independent checks. Each is useless without the
@@ -52,10 +82,137 @@ a 401. Every role but `admin` is an **allowlist** (`auth/gate.py`,
 and the widest audience it has — and it fails when a route in the source is
 missing from it.
 
-`OSG_ANON_COLLECTION=1` on the serving unit opens the **listed** stations' streams
-(`/os/<id>`, `/signal/<id>.json`, `/webrtc/<id>/offer`) to callers with no
-session, and nothing else: hidden stations, reset, the printer's hardware plane,
-reports and staged builds stay as they are. It is off by default.
+**The visitor sign-in switch** (`auth/collection.py`) decides whether visitors need
+an account at all. An admin moves it at `/admin/walkin` while the server runs; it is
+stored in `auth-state.json`, survives a restart, and is *required* by default.
+
+* **Required**: everything in this document as written.
+* **Not required**: a caller with no session (or with a walk-in account) uses every
+  **listed** station as a viewer does: its page, stream, reset and the printer's
+  hardware plane and the fleet table, plus the tab's own telemetry in.
+  The list is `GUEST_PATHS` and `Collection` in `auth/audience.py`, separate from the
+  viewer's, so a new route is not public until it is named there. Hidden stations,
+  drafts, reports out, `/account` and everything admin stay closed. The app calls this
+  visitor `guest`: no landing page, no walk-in copy, no time limit and no sign-in
+  prompt. Admins sign in at `/login` as before.
+
+Requiring sign-in again refuses every new page, stream and reconnect at once. Open
+guest pages ask `/auth/state` once a minute and reload themselves. A station checks its
+ticket only at connect, so a client that ignores the switch keeps a stream it already
+has until it disconnects; restarting that station's daemon ends it. A ticket already
+handed out can still open a stream for up to five minutes.
+
+**Who may use each machine** (`auth/machines.py`, `serve/station_access.py`) is set one
+machine at a time at `/admin/machines`, while the server runs. It is stored in
+`auth-state.json` and survives a restart. Picture, card and page stay in every position.
+
+* **everyone**: whoever the switch above lets in. The default.
+* **invited**: the roles `viewer` and `admin`. A walk-in account, which anybody can make
+  for themselves, is not invited. `win11` stands here until an admin moves it (`DEFAULTS`).
+  Moving a machine here from *everyone* restarts it, which ends the running sessions.
+* **nobody**: also closed to admins, to the LAN and to the other stations, because the
+  machine is stopped. A file in `/etc/osgallery/withdrawn/` keeps `streamhost@<id>` from
+  starting (`ConditionPathExists`), so a reset, a rollout or a reboot does not bring it
+  back; `systemctl start` then does nothing and says so only in `systemctl status`.
+  Moving the machine at `/admin/machines` removes the file and starts it.
+
+A refused caller gets 423 with the position from `/signal`, the WebRTC offer, the reset
+and `/mfp`, and `/auth/state` lists the machines closed to that caller. A machine that is
+not open to everyone has no walk-in copies.
+
+The **About page and the release notes** are open to everybody whatever the switches say:
+the contact address and the word to rights holders are there.
+
+**Turns and the load guard** (`serve/capacity.py`) are two more run-time switches, at
+`/admin/capacity`, stored the same way and both **off** by default. They hold for the
+public listener only; admins are exempt.
+
+Turns need a station daemon that knows the end of a turn (`"ticket": 2` in its
+`signaling.json`); on an older one only the page ends the turn. `TURNS_READY` in
+`serve/capacity.py` set to false locks the switch.
+
+* **Turns** (`serve/turns.py`): one visitor uses a station at a time, for 60 minutes.
+  The others wait in a line and see their place; whoever comes to the front has a
+  minute to press Start. When nobody waits, an ended turn can be started again at
+  once. The printer has no turns. While the switch is off there is no limit on how
+  many visitors use one station.
+* **Load guard**: when the running stations wait for a CPU core for more than the limit
+  (30 % of the time they want one, over the last minute), a station nobody is using gets no new visitor and so stays
+  paused, and no new walk-in copy is given out. Stations in use go on, and so do their
+  lines. It opens again after three minutes under 60 % of the limit. The number is
+  waited / (waited + ran), summed over the stations' and walk-in copies' own control
+  groups (`cpu.pressure`, `cpu.stat`), so it says how much of its speed a station loses.
+  Calm is 2 to 5 %; `scripts/dev/load-test/burn.sh` shows it filling up.
+
+A page keeps its turn by asking `POST /turn` every fifteen seconds, and is forgotten
+after 90 seconds of silence. Coming back, it finds the rest of the same turn, or the line
+if somebody has played since. A stream whose page went silent may run on while the station
+is free; the next player's ticket, which ends later, makes the station close it and refuse
+it from then on, so two never play at once. The rules do not rest on the page: `/signal`, the reset and
+the WebRTC offer answer 423 to a visitor they keep out, and the ticket carries the end
+of the turn, at which the station closes the session. The picture a passer-by sees on a
+machine in the hall is asked for with `?watch=1` and takes no turn; its ticket is
+view-only. A guest is recognised by the cookie `osg_visit`, so somebody who clears
+their cookies is a new visitor, who starts at the end of the line.
+
+With or without turns, a station nobody has touched for 60 minutes goes back to its
+golden, once, also under a page that was left open (`serve/idle_reset.py`,
+`streamhost/docs/IDLE-PAUSE.md`).
+
+**What a crowd costs.** The 3D hall loads the entrance hall first. Once the visitor moves,
+or has stayed eight seconds, it makes the three likeliest rooms ready, one at a time (on a
+phone the files of one); the room somebody walks to goes before them and stops the others. Its files and the hashed bundle are
+`immutable`, so a second visit loads next to nothing. The edge keeps the files under `/hall/`,
+`/assets/` and `/posters/` (the forwarder's `cache_prefixes`), so a crowd fetches each over the
+home line once; no outside CDN is used. An idle page asks `/clientcmd` once a minute, and every
+five seconds at a machine. Measure with [`scripts/dev/load-test/`](../scripts/dev/load-test/README.md);
+its requests stay out of the statistics.
+
+The same page shows how long work waits for the CPU, the disks and memory (Linux
+pressure stall information) and how much is in use, for the last 6 to 48 hours.
+`serve/hostload.py` reads the world-readable files in `/proc` every ten seconds, so the
+web server needs no right on the host for it, and keeps one row a minute for 48 hours in
+`state/hostload.db`.
+
+**Visitor statistics** (`serve/visits.py`, `/admin/visitors`, admins only): visitors and
+visits over time, their countries and devices, how they found the museum, the most used
+machines, and how many clicks and key presses, for the last 6 hours to 30 days. An open
+page says every minute that it is looked at (`POST /visit`); `/turn` and `/usage` add the
+machine and the counts. A visitor is a hash of the account or of the `osg_visit` cookie,
+the country comes from the offline database (`serve/geo.py`), and no address, name or
+typed text is kept in `state/visits.db`. Rows go after 400 days. Admins, robots and the
+home network are left out of the figures. The totals of `usage-stats.json`, which began
+in August 2026 and carry no dates, are shown beside them.
+
+The front page has other addresses, one for each public link: `/go`, `/start` and so on
+(`serve/links.py`). Each answers with the front page, names `/` as the canonical address
+in its `Link` header, and becomes `/` in the address bar; the visit is counted under it.
+The page shows for every address, every other site (its host name) and direct visitors how
+many arrived, entered the 3D hall, explored it, opened a machine, used it with a click or
+a key, and went further: printed, faxed, browsed the old web or wrote to HiveBot.
+A visitor is in one row, that of what first brought them. An admin adds, names and
+removes addresses there; the list is in `auth-state.json`. Give a new public link an
+address of its own.
+
+What a visit did is kept as single lines, `did(visit, t, what, of, n)` in `visits.db`: the
+deed, the machine, room or page, and how many times (`serve/deeds.py` has the list). **There
+is no field for a content, and none may be added**: no text, no file, no number dialled, no
+address of a page of the old web. An open page tells of walking, cards, guides and taking
+apart with its `/visit` beat (`did()` in `spa/src/data/presence.ts`). Faxes, prints, pages
+of the old web and messages to HiveBot are read by `serve/lab_events.py`, in the operations
+service, from the logs of the exchange, the proxy and the bots and from the printer's job
+list. Those know a machine and no visitor, so a deed goes to whoever used that machine last
+in the last five minutes, and is dropped when nobody did.
+
+The numbers of YouTube and GitHub are `serve/outside.py`: the operations service asks once an
+hour, since the web server may not call out, and `state/outside.db` keeps the readings. A
+video counts when its title or description names the museum's host, and the front page
+address in the description ties it to the visitors it brought. They are sums of those sites:
+the page shows them beside the visitor counts and never as a step of the same funnel. With
+`{"youtube_api_key": "..."}` in labhost's `/etc/kh/outside-keys.json` (root, mode 0600) the
+YouTube Data API is asked, which has the comments too; without it the channel's public feed.
+
+When what is collected changes, change "What the museum counts" on `/about` with it.
 
 What holds for every request and response on **both** listeners is
 `scripts/serve/http_guard.py`: one plain reading of the path (dot segments,
@@ -92,7 +249,7 @@ rather than only an admin's own tab.
 discoverable credentials so signing in is one tap and no username. Sessions are
 random 256-bit tokens in an `HttpOnly; Secure; SameSite=Lax` cookie, stored
 server-side as SHA-256 — the state file cannot be replayed into a login. Every
-state-changing call must carry `Origin: https://gallery.example.com`.
+state-changing call must carry the `Origin` of the address it is sent to.
 
 **3. The media-plane ticket** (`streamhost/src/session_ticket.rs`). This one is
 easy to forget and the reason the other two are not enough. A station's QUIC
@@ -101,7 +258,10 @@ carries the guest's **input** plane as well as its video — so with the ports
 published, a login guarding only the UI would have been decorative: a stranger
 could watch the exhibits *and type into them*. The authenticated gateway now
 mints a short-lived HMAC ticket per connect and streamhost refuses any session
-whose path does not carry a live one for that station.
+whose path does not carry a live one for that station. The ticket also says until
+when the session may last and whether it only looks: the daemon closes it at that
+time and drops the input of a session that only looks. A daemon that knows this says
+`"ticket": 2` in its `signaling.json`; an older one gets the ticket it knows.
 
 The ticket rides the signaling doc's existing `path` field, so the UI needed no
 change. It is minted for LAN callers too — a daemon refuses unticketed sessions
@@ -368,6 +528,7 @@ exposes it through `scripts/serve/mfp_route.py` — an allowlist, not a proxy.
 | Who | Endpoints |
 |---|---|
 | Signed-in visitor (`viewer`/`admin`, the same for both) | GET `api/state`, `api/pages`, `api/line`, `api/screen.png`, `pages/<name>.png`; POST `api/touch`, `key`, `door`, `tray`, `paper`, `remove`, `phone` (`cord`, `hangup`, `ring`, `cng`), `take`, `feeder`, `power`, `jam`, `supplies`, `snmp`, `scan`, `print` |
+| Everybody, while the visitor sign-in switch is at *not required* | the same as a signed-in visitor, rate-limited by address |
 | Nobody | `api/shutdown`, `api/pace`, `api/events`, `/device/`, anything else: 404 |
 
 Every printer feature is open to every invited visitor (operator decision

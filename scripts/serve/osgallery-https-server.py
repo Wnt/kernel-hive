@@ -21,6 +21,8 @@ Serves:
                                    into the SPA fallback — unless WALKIN_REGISTRY
                                    names a directory. Who may reach it is the
                                    /admin switch's answer, floored by WALKIN_OPEN.
+  POST /turn                    -> whose turn it is at a station, for the page that has
+                                   it open (capacity.py; the switches: /admin/capacity)
   GET /healthz                  -> "ok"
   POST /restore/<osId>          -> reset ONE tile to its golden fixture (no token —
                                    LAN-gated + non-destructive): runs reset-tile.sh <osId>,
@@ -87,8 +89,6 @@ Env (all optional except paths):
   WALKIN_REGISTRY registry/walkin dir     (default /data/kernel-hive/registry/walkin)
   WALKIN_REPO    repo root the launcher paths resolve against (default /data/kernel-hive)
   WALKIN_TICK_SECS pool watchdog interval in seconds               (default 15)
-  OSG_ANON_COLLECTION 1 = every listed station's stream is open without a session
-                 (auth/audience.py Collection); default closed
   WALKIN_OPEN    walk-in env FLOOR; unset/0 = closed whatever the switch says
   WALKIN_ARP_PRIME override the plane's ARP-priming template (default: clone.py's
                  `wi-clonecell prime`); NEVER set it empty — that disables priming
@@ -113,10 +113,13 @@ from urllib.parse import parse_qs, unquote, urlparse
 # The auth package sits beside this file, which systemd starts by absolute path
 # rather than as a module, so its directory is not on sys.path by default.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import capacity  # noqa: E402  (/turn: whose turn it is, and the load guard)
 import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
 import deploy_hint  # noqa: E402
+import hosts  # noqa: E402  (the museum's addresses, and which of them send on)
 import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
+import loadtest  # noqa: E402  (our own load tests are not visitors)
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
 import ops_client  # noqa: E402  (what needs more rights than this process has)
@@ -124,22 +127,24 @@ import print_activity_route  # noqa: E402  (/print-activity: who is printing on 
 import restore  # noqa: E402
 import signal_route  # noqa: E402
 import static_files  # noqa: E402
+import station_access  # noqa: E402  (who may use each machine: /admin/machines)
 import telemetry_routes  # noqa: E402
 import telemetry_stores  # noqa: E402  (the /analytics + /coverage + /traces group)
 import tracing_http  # noqa: E402  (request spans into TRACES; docs/lab/TRACE-CONTEXT.md)
 import usage  # noqa: E402
+import visit_feeds  # noqa: E402  (the deeds seen on the box, and other sites' numbers)
 import walkin_plane  # noqa: E402  (the walk-in seams; contract ledger §3.1)
 import webrtc  # noqa: E402
 from auth import audience, gate, operator_routes  # noqa: E402  (box-side /auth/invite/issue)
 from auth import routes as auth_routes  # noqa: E402
 from auth.service import AuthService  # noqa: E402
 from config import (  # noqa: E402
-    ANON_COLLECTION,
     AUTH_STATE,
     BIND_IP,
     CERT,
     KEY,
     OSG_ADMIN_EVAL,
+    OUTSIDE_DB,
     PORT,
     PUBLIC_BIND,
     PUBLIC_HOST,
@@ -156,6 +161,8 @@ from static_files import MIME  # noqa: E402
 # handlers reach them as module globals.
 AUTH = None
 STREAM_KEY = b""
+CAPACITY = capacity.Capacity()
+STATIONS = station_access.StationAccess()
 # The four telemetry stores and the sink that writes to one of them, built as a
 # group by serve/telemetry_stores.py — the same seam, and for the same reason,
 # as the route group in telemetry_routes.py: this file sits on the 600-line hard
@@ -226,7 +233,8 @@ class H(http_guard.GuardedHandler):
 
         Remote debugging must work for EVERY session, always — the visitor whose
         stream is broken is exactly the one worth reaching, and they are never an
-        operator. So any authenticated gallery session may poll. The LAN listener
+        operator. So any authenticated gallery session may poll, and every visitor
+        while the collection needs no account. The LAN listener
         stays open exactly as it has always been (it is the lab's own network and
         every lab script depends on it), which makes the poll behave precisely
         like /clientlog: untokened on LAN, session-gated on the public edge.
@@ -239,7 +247,7 @@ class H(http_guard.GuardedHandler):
             return True
         if clientcmd._clientcmd_token_ok(self.headers.get("X-Admin-Token")):
             return True
-        if AUTH and AUTH.user_for_token(auth_routes.session_token(self)):
+        if AUTH and (AUTH.collection.is_open() or AUTH.user_for_token(auth_routes.session_token(self))):
             return True
         self._send(401, json.dumps({"error": "sign in first"}), MIME[".json"], cache=False)
         return False
@@ -312,12 +320,21 @@ class H(http_guard.GuardedHandler):
             return self._send(403, json.dumps({"error": "bad origin"}), MIME[".json"], cache=False)
 
         if self.public:
-            if auth_routes.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
+            if auth_routes.dispatch(self, path, "POST", AUTH, hosts.origin(self.headers)):
                 return
             if not self._public_gate(path):
                 return
-            if walkin_plane.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
+            if walkin_plane.dispatch(self, path, "POST", AUTH, hosts.origin(self.headers)):
                 return
+
+        if STATIONS.refuses(self, path):
+            return None
+        if path == "/turn":
+            return CAPACITY.handle(self, AUTH)
+        if path == "/visit":
+            return CAPACITY.visit(self, AUTH)
+        if CAPACITY.refuses(self, AUTH, path):
+            return self._send(423, json.dumps({"error": "not your turn"}), MIME[".json"], cache=False)
 
         # Platform WebRTC signaling: every known station routes to the ONE
         # generic bridge by station id (see webrtc.handle_offer).
@@ -325,7 +342,13 @@ class H(http_guard.GuardedHandler):
             tile = path[len("/webrtc/") : -len("/offer")].strip("/")
             return webrtc.handle_offer(self, tile, signal_route.load_tiles)
 
+        if loadtest.drops(self, path):
+            return None
+
         if path.startswith("/mfp/"):
+            if (unit := path.split("/")[2]) in signal_route.load_tiles():
+                ops_client.used(unit)
+                CAPACITY.touched(self, AUTH, unit)
             return mfp_route.dispatch(self, path, "POST", AUTH, auth_routes.session_token, signal_route.load_tiles)
 
         # POST /clientlog — untokened LAN/VPN telemetry sink (clientlog.handle_post).
@@ -338,13 +361,15 @@ class H(http_guard.GuardedHandler):
             # here we additionally require the report to have been sent BY the
             # gallery, so no other site can spend a visitor's cookie inflating
             # their score. The LAN listener has neither notion and needs neither.
-            if self.public and self.headers.get("Origin") != PUBLIC_ORIGIN:
+            if self.public and self.headers.get("Origin") != hosts.origin(self.headers):
                 return self._send(403, json.dumps({"error": "bad origin"}), MIME[".json"], cache=False)
             user = AUTH.user_for_token(auth_routes.session_token(self)) if (self.public and AUTH) else None
-            return usage.handle_post(self, USAGE, user["id"] if user else None)
+            return usage.handle_post(
+                self, USAGE, user["id"] if user else None, also=lambda body: CAPACITY.used(self, user, body)
+            )
 
         # The analytics plane's routes, as a group (serve/telemetry_routes.py).
-        if telemetry_routes.dispatch(self, path, "POST", TELEMETRY, PUBLIC_ORIGIN):
+        if telemetry_routes.dispatch(self, path, "POST", TELEMETRY, hosts.origin(self.headers)):
             return
 
         if path == "/clientcmd/admin":  # enqueue a command for polling UI tabs.
@@ -357,6 +382,8 @@ class H(http_guard.GuardedHandler):
         # POST /restore/<osId> — reset ONE station to its golden fixture.
         if path.startswith("/restore/"):
             osid = path[len("/restore/") :].strip("/")
+            if self.public:
+                CAPACITY.was_reset(self, AUTH, osid)
             return restore.handle_restore(self, osid)
 
         return self._send(404, json.dumps({"error": "not found"}), MIME[".json"], cache=False)
@@ -364,15 +391,21 @@ class H(http_guard.GuardedHandler):
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
         if self.public:
-            if auth_routes.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):
+            if hosts.answer(self, path, lambda: AUTH.user_for_token(auth_routes.session_token(self))):
                 return
+            if auth_routes.dispatch(self, path, "GET", AUTH, hosts.origin(self.headers)):
+                return
+            if CAPACITY.door.leads(path):  # the front page under another name (links.py)
+                return static_files.serve_static(self, "/")
             if not self._public_gate(path):
                 return
-            if walkin_plane.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):
+            if walkin_plane.dispatch(self, path, "GET", AUTH, hosts.origin(self.headers)):
                 return
             if path in ("/login", "/admin", "/account", "/link") or path.startswith("/ui/"):
                 return static_files.serve_auth_ui(self, path)
 
+        if STATIONS.refuses(self, path):
+            return None
         if path == "/healthz":
             return self._send(200, "ok\n", "text/plain", cache=False)
 
@@ -387,7 +420,7 @@ class H(http_guard.GuardedHandler):
         if path == "/usage/stations.json":
             return usage.serve_stations(self, USAGE)
 
-        if telemetry_routes.dispatch(self, path, "GET", TELEMETRY, PUBLIC_ORIGIN):
+        if telemetry_routes.dispatch(self, path, "GET", TELEMETRY, hosts.origin(self.headers)):
             return
 
         if path.startswith("/mfp/"):
@@ -401,7 +434,10 @@ class H(http_guard.GuardedHandler):
 
         if path.startswith("/signal/") and path.endswith(".json"):
             tile = path[len("/signal/") : -len(".json")]
-            return signal_route.serve_tile(self, tile, STREAM_KEY)
+            admitted = CAPACITY.admit(self, AUTH, tile)
+            if not admitted.ok:
+                return self._send(423, json.dumps(admitted.answer), MIME[".json"], cache=False)
+            return signal_route.serve_tile(self, tile, STREAM_KEY, admitted)
 
         # ---- static UI ----
         return static_files.serve_static(self, path)
@@ -412,6 +448,11 @@ class H(http_guard.GuardedHandler):
         logsink.access(self.address_string(), (fmt % args).translate(self._control_char_table))
 
 
+class Server(ThreadingHTTPServer):
+    # The stdlib's queue of five new connections drops the sixth of a burst for a second.
+    request_queue_size = 1024
+
+
 class PublicH(H):
     """The edge-facing handler: same routes, no implicit trust. See auth/gate.py."""
 
@@ -419,6 +460,27 @@ class PublicH(H):
 
 
 tracing_http.install(H, TRACES)  # one visit one trace; static is NOT traced (tracing_http.route_of)
+
+
+def _bind_collection(auth):
+    """The visitor sign-in switch (auth/collection.py), asked on every request."""
+    gate.COLLECTION = audience.Collection(WEBROOT / "gallery-manifest.json", auth.collection.is_open)
+    mfp_route.GUESTS = auth.collection.is_open
+
+
+def _bind_stations(auth):
+    """Who may use each machine (auth/machines.py)."""
+    STATIONS.start(auth)
+    auth_routes.bind_stations(STATIONS)
+    CAPACITY.closed = STATIONS.closed
+
+
+def _bind_capacity(auth):
+    """The two switches for a full museum (auth/limits.py) and the host's meters."""
+    CAPACITY.start(auth.limits)
+    auth_routes.bind_capacity(CAPACITY)
+    walkin_plane.HOST_FULL = CAPACITY.host_full
+    visit_feeds.start(CAPACITY.door, OUTSIDE_DB)
 
 
 def _start_public_listener():
@@ -435,7 +497,8 @@ def _start_public_listener():
         sys.stderr.write("[serve] FATAL: PUBLIC_PORT is set but PUBLIC_HOST is empty\n")
         sys.exit(1)
 
-    AUTH = AuthService(AUTH_STATE, rp_id=PUBLIC_HOST, rp_name="OS gallery", origin=PUBLIC_ORIGIN, usage=USAGE)
+    AUTH = AuthService(AUTH_STATE, rp_id=hosts.PASSKEY_HOST, rp_name="OS gallery", origin=PUBLIC_ORIGIN, usage=USAGE)
+    AUTH.ceremonies.allow(hosts.origins())
     token = AUTH.ensure_bootstrap()
     if token:
         # Printed once, to the server log, because it is the only way in until
@@ -453,14 +516,15 @@ def _start_public_listener():
             "[serve]          session ticket, and every station will refuse every session.\n"
         )
 
-    if ANON_COLLECTION:
-        gate.COLLECTION = audience.Collection(WEBROOT / "gallery-manifest.json")
-    srv = ThreadingHTTPServer((PUBLIC_BIND, PUBLIC_PORT), PublicH)
+    _bind_collection(AUTH)
+    _bind_capacity(AUTH)
+    _bind_stations(AUTH)
+    srv = Server((PUBLIC_BIND, PUBLIC_PORT), PublicH)
     threading.Thread(target=srv.serve_forever, daemon=True, name="public-listener").start()
     sys.stderr.write(
         f"[serve] public listener http://{PUBLIC_BIND}:{PUBLIC_PORT}/ -> {PUBLIC_ORIGIN} "
         f"(auth state {AUTH_STATE}, ticket {'on' if STREAM_KEY else 'OFF'}, "
-        f"anonymous collection {'OPEN' if ANON_COLLECTION else 'closed'})\n"
+        f"visitors {'need no account' if AUTH.collection.is_open() else 'sign in'})\n"
     )
     return srv
 
@@ -473,7 +537,7 @@ def main():
     walkin_plane.start(AUTH)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(certfile=CERT, keyfile=KEY)
-    httpd = ThreadingHTTPServer((BIND_IP, PORT), H)
+    httpd = Server((BIND_IP, PORT), H)
     httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
     # The per-boot delimiter this append-mode log file has never had; the trap
     # it closes is written up in serve/logsink.py.

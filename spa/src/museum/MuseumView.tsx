@@ -14,11 +14,15 @@ import { FAX_GUIDES } from './faxGuides';
 import { brochureOf, exhibitRows } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
+import { forgetAhead, onArriving } from './hall/ahead';
 import { HallMissing } from './hall/files';
+import { askForHall } from './hall/first';
 import { watchStation } from './hall/liveStream';
 import type { Unit } from './hall/place';
 import { loadTour, type Stop, type Thing, type Tour } from './hall/tour';
+import { did, hallOpened } from '../data/presence';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
+import { advanceIntro, dropIntro, openIntro, showIntro } from './intro';
 import { listenToHall, type Asked, type Controls } from './input';
 import ManualReader from './ManualReader';
 import PrinterSeat from './PrinterSeat';
@@ -28,6 +32,7 @@ import ThumbStick from './ThumbStick';
 import { usePrinters } from './usePrinters';
 import VisitPanel from './VisitPanel';
 import WalkinSeat from './WalkinSeat';
+import { useWalked } from './walked';
 import './museum.css';
 
 // ============================================================================
@@ -51,6 +56,11 @@ import './museum.css';
 /** A machine is aimed at this long before a station's stream is opened. */
 const DWELL_MS = 1200;
 const ENTRANCE = 'aula';
+/** Of the wait for the hall, how much goes by while its files come; the rest builds it from them. */
+const COMING = 0.9;
+
+// Before anything is drawn: this code is fetched only for somebody on the way in.
+askForHall();
 
 export default function MuseumView() {
   // The ANNOUNCED lineup only: a soft-hidden station is not shown.
@@ -60,7 +70,14 @@ export default function MuseumView() {
   const [error, setError] = useState<unknown>(null);
   useEffect(() => {
     beginHallEpisode();
-    return endHallEpisode;
+    showIntro();
+    onArriving((share) => advanceIntro(share * COMING));
+    return () => {
+      onArriving(null);
+      forgetAhead();
+      dropIntro();
+      endHallEpisode();
+    };
   }, []);
   useEffect(() => {
     if (!listed.size) return undefined;
@@ -72,11 +89,12 @@ export default function MuseumView() {
     return () => { left = true; };
   }, [listed]);
   if (error) return <Closed error={error} />;
-  if (!tour) return <div className="grid-empty">Opening the museum…</div>;
+  if (!tour) return null; // the intro plays
   return <Visit tour={tour} onError={setError} />;
 }
 
 function Closed({ error }: { error: unknown }) {
+  useEffect(dropIntro, []);
   // Nothing that a reload would mend: the same machines are on the 2D page.
   if (error instanceof HallMissing) return <Navigate to="/grid" replace />;
   return (
@@ -98,13 +116,13 @@ function Visit({ tour, onError }: {
 }) {
   const stations = useMuseum((state) => state.listedVms);
   const lineup = useMemo(() => [...stations, ...exhibitRows(tour)], [stations, tour]);
-  const { role } = useSession();
+  const { role, closed } = useSession();
   /** The same visitors use a machine here as on its own page. */
   const drives = (one: RuntimeVMManifestEntry | undefined) => one !== undefined && mayDrive(role, one.transport);
   /** The others may use a copy of some, and read about the rest. */
   const stranger = role === 'walkin' || role === 'anon';
   const copies = useWalkinPlaneAvailable(role === 'anon') && stranger;
-  const borrows = (id: string) => copies && WALKIN_OS_IDS.some((one) => one === id);
+  const borrows = (id: string) => copies && !closed?.[id] && WALKIN_OS_IDS.some((one) => one === id);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { stops } = tour;
@@ -181,7 +199,8 @@ function Visit({ tour, onError }: {
     hall.current = made;
     // The same handle check.mjs takes the tour with.
     if (import.meta.env.DEV || import.meta.env.VITE_HALL_BASE) Object.assign(window, { __museumHall: made });
-    made.open(first.current).then(() => setOpen(true), onError);
+    showIntro(); // again, if the graphics card lost the hall
+    made.open(first.current).then(() => { setOpen(true); openIntro(); hallOpened(); }, onError);
     return () => {
       hall.current = null;
       setOpen(false);
@@ -218,7 +237,7 @@ function Visit({ tour, onError }: {
     }, { replace: true });
   }, [setParams]);
   const read = useCallback((station: string) => { letGo(); setReading(station); }, [letGo]);
-  const showList = useCallback((part: number) => { letGo(); setListed(part); }, [letGo]);
+  const showList = useCallback((part: number) => { did('find'); letGo(); setListed(part); }, [letGo]);
   const close = useCallback(() => {
     setReading(null);
     setListed(null);
@@ -270,6 +289,7 @@ function Visit({ tour, onError }: {
     const keyed = drawing !== null && !drawing.parts;
     if ((!borrowed && wantedVm?.transport !== 'streamhost') || !hall.current?.usable(at, id, keyed)) { enter(id); return; }
     noteHallOpen(id);
+    did('sit', id);
     letGo();
     setReading(null);
     setListed(null);
@@ -277,6 +297,7 @@ function Visit({ tour, onError }: {
     setSeat({ part: at, station: id });
   };
   const takeApart = (one: { part: number; station: string }, unit: Unit) => {
+    did('apart', one.station);
     letGo();
     setListed(null);
     setApart({ part: one.part, station: one.station, unit });
@@ -291,7 +312,7 @@ function Visit({ tour, onError }: {
       if (chosen.kind === 'board') showList(chosen.part);
       else if (chosen.kind === 'away') forget();
       else if (chosen.kind === 'card') read(chosen.station);
-      else if (chosen.kind === 'manual') { letGo(); setListed(null); setManual({ part: chosen.part, station: chosen.station }); }
+      else if (chosen.kind === 'manual') { did('guide', chosen.station); letGo(); setListed(null); setManual({ part: chosen.part, station: chosen.station }); }
       else if (chosen.kind === 'apart') takeApart(chosen, chosen.unit);
       else sitAt(chosen.station);
     },
@@ -332,6 +353,7 @@ function Visit({ tour, onError }: {
     let end = () => {};
     const timer = window.setTimeout(() => {
       noteHallApproach(vm.id);
+      did('look', vm.id);
       end = watchStation(vm, {
         onPicture: (picture) => hall.current?.show(part, vm.id, picture),
         onFrame: () => hall.current?.redraw(),
@@ -346,6 +368,7 @@ function Visit({ tour, onError }: {
   const apartName = lineup.find(({ id }) => id === apart?.station)?.displayName ?? '';
   const readVm = lineup.find(({ id }) => id === reading);
   const where = useCallback(() => hall.current?.visitor ?? null, []);
+  useWalked(where, open, tour.parts[state.part].label);
   const seenName = lineup.find(({ id }) => id === station)?.displayName ?? '';
   const units = thing?.kind === 'apart' ? machineOf(tour, thing.station)?.open?.length ?? 0 : 0;
   const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
@@ -353,9 +376,8 @@ function Visit({ tour, onError }: {
     : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}`
       : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
   return (
-    <div className={`museum${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
+    <div className={`museum${open ? '' : ' is-opening'}${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
       <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seated ? 'pointer' : undefined }} />
-      {!open && <div className="museum-loading grid-empty">Opening the museum…</div>}
       <VisitPanel
         tour={tour}
         part={state.part}

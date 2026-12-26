@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFleetTable, useStationUsage, type FleetEntry } from '../data/fleetTable';
+import { fleetFor, useFleetTable, useStationUsage, type FleetEntry } from '../data/fleetTable';
+import { useSession } from '../data/SessionContext';
 import { FLEET_COLUMNS, type Column, type ColKey } from './fleetColumns';
 import { accumulator, reach } from '../analytics';
 import { beginFleetFindEpisode, type FleetFindEpisode } from './fleetFindEpisode';
@@ -33,7 +34,9 @@ function matchesFacets(e: FleetEntry, facets: Facets): boolean {
 }
 
 export function FleetTable() {
-  const doc = useFleetTable();
+  const table = useFleetTable();
+  const { role } = useSession();
+  const doc = useMemo(() => fleetFor(role, table), [role, table]);
   // Interaction totals arrive separately and land on the entries here, so the
   // 'use' column sorts and facets like any other. They are an annotation on the
   // registry's table, never part of the generated document.

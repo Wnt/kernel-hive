@@ -55,7 +55,7 @@ sites are the only defence there, and that is the honest limit of the mechanism.
 public repo — is real and stays. It says **nothing** about what telemetry may
 contain at runtime: a span attribute holding labhost's real address is fine, a
 markdown file holding it is not. Do not use rule 1 to argue for dropping a field.
-(`kernelhive.madekivi.fi` is the one publishable domain, committed on purpose.)
+(`kernelhive.fi` is the one publishable domain, committed on purpose.)
 
 **4. Volume is the only other reason to say no, and it must be MEASURED.**
 One box, one disk. Every cap in these planes is allowed to exist for that reason
@@ -127,6 +127,9 @@ Four files carry the whole client side: `spa/src/analytics/{intent,flows,metrics
 with `catalogue/` as the declaration (one file per area, so parallel
 instrumentation streams share no editing surface) and `sink.ts` as the
 transport.
+
+Who visits, from where and which machines they use is not in this plane: that is
+`serve/visits.py`, shown at `/admin/visitors` ([PUBLIC-GALLERY.md](PUBLIC-GALLERY.md)).
 
 ### This is the THIRD telemetry plane, on purpose
 

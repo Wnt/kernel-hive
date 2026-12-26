@@ -2,7 +2,7 @@
 // to this same account. Available to every signed-in user — managing your own
 // devices is not an admin power.
 
-import { api, createCredential, say, supported } from '/ui/common.js';
+import { api, createCredential, say, sayFailure, supported } from '/ui/common.js';
 
 const $ = (id) => document.getElementById(id);
 const msg = $('msg');
@@ -85,14 +85,16 @@ $('make-link').addEventListener('click', async () => {
 
 $('add-passkey').addEventListener('click', async () => {
   say(msg, 'Waiting for this device to create a passkey…');
+  let publicKey;
   try {
-    const { ceremonyId, publicKey } = await api('/auth/passkeys/begin', {});
+    const begun = await api('/auth/passkeys/begin', {});
+    publicKey = begun.publicKey;
     const credential = await createCredential(publicKey);
-    await api('/auth/passkeys/finish', { ceremonyId, credential });
+    await api('/auth/passkeys/finish', { ceremonyId: begun.ceremonyId, credential });
     await refresh();
     say(msg, 'Passkey added.', 'ok');
   } catch (err) {
-    say(msg, err.name === 'NotAllowedError' ? 'Passkey creation was cancelled.' : err.message, 'err');
+    sayFailure(msg, err, publicKey, 'Passkey creation was cancelled.');
   }
 });
 

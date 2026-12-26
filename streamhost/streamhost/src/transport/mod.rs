@@ -51,14 +51,19 @@ use crate::input;
 mod backlog;
 mod datagram;
 mod egress;
+mod input_ack;
 mod input_bench;
 mod input_stream;
+mod join_gate;
+mod session_end;
+mod wire;
 
 use backlog::{session_backlog, BacklogGate, RelayVerdict};
 use datagram::{spawn_datagram_plane, DatagramCtx};
 use egress::{send_au, send_audio, send_params_encoder, send_params_stats};
 use input_bench::spawn_input_bench;
 use input_stream::{spawn_bi_readers, spawn_uni_readers, SessionInputCtx};
+use join_gate::JoinGate;
 
 // CLIENT->SERVER feedback datagram opcode (SECTION 3.1). Distinct from the type-9
 // RTT ping and the input record namespace {1..6}.
@@ -78,34 +83,6 @@ pub(crate) const QUIC_MAX_UDP_PAYLOAD: u16 = 1200;
 fn video_trace() -> bool {
     static VT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *VT.get_or_init(|| crate::config::env_flag("SH_VIDEO_TRACE"))
-}
-
-/// Per-session join gate: a freshly-joined session must start its broadcast
-/// relay on a KEYFRAME. The broadcast channel resumes mid-GOP for a joiner on a
-/// busy station, and mid-GOP deltas reference frames the session never received
-/// (the gap between the primed cached key and the subscription point), so they
-/// must be discarded until the first key AU arrives. After that everything is
-/// admitted unconditionally — steady-state relay is unchanged. The B1 backlog
-/// policy (transport/backlog.rs) RE-ARMS this gate whenever a skip/Lagged
-/// episode ends on a delta, so a resume can never relay broken references.
-struct JoinGate {
-    seen_key: bool,
-}
-
-impl JoinGate {
-    fn new() -> Self {
-        JoinGate { seen_key: false }
-    }
-    /// True = relay this AU; false = discard (pre-key delta).
-    fn admit(&mut self, is_key: bool) -> bool {
-        if !self.seen_key {
-            if !is_key {
-                return false;
-            }
-            self.seen_key = true;
-        }
-        true
-    }
 }
 
 pub async fn serve(
@@ -303,18 +280,24 @@ async fn handle_session(
     eprintln!("[transport] SESSION path={}", req.path());
     // Media-plane gate: an unticketed session is refused BEFORE accept() —
     // this session would otherwise carry the guest's input plane, not just video.
-    if let Err(why) = crate::session_ticket::admit(&cfg, req.path()) {
-        eprintln!("[transport] SESSION_REJECTED reason={why}");
-        req.forbidden().await;
-        return Ok(());
-    }
+    let grant = match crate::session_ticket::admit(&cfg, req.path()) {
+        Ok(grant) => grant,
+        Err(why) => {
+            eprintln!("[transport] SESSION_REJECTED reason={why}");
+            req.forbidden().await;
+            return Ok(());
+        }
+    };
     // The browser's trace id rides the session path's query string — the input
     // plane has no headers to carry it (contract §3). Parsed BEFORE accept so
     // the session span starts where the session does; `None` means this becomes
     // a ROOT rather than a fabricated child (contract §7). The ticket half of
     // the path is never read here and never reaches a span.
     let trace_parent = crate::trace::context::from_wt_path(req.path());
+    let path = req.path().to_string();
     let conn = Arc::new(req.accept().await?);
+    let wire = wire::Wire::new(conn.clone(), &path);
+    let accepted_at = Instant::now();
     crate::probes::probe!(TRANSPORT_WT_SESSION);
     let (strace, mut session_span) = crate::trace_session::begin(
         trace_parent,
@@ -351,6 +334,20 @@ async fn handle_session(
         }
         None => None,
     };
+
+    // The visitor's turn has an end. Closing the connection ends every task of it.
+    tokio::spawn({
+        let conn = conn.clone();
+        async move {
+            tokio::select! {
+                () = grant.over() => {
+                    eprintln!("[transport] SESSION_OVER its time is up");
+                    conn.close(wtransport::VarInt::from_u32(0), b"time is up");
+                }
+                _ = conn.closed() => {}
+            }
+        }
+    });
 
     // Register this session with the ABR aggregate (T_STATS reports fold in here).
     let sess_id = abr.register();
@@ -398,6 +395,7 @@ async fn handle_session(
         skip_count: congestion_skips.clone(),
         strace: strace.clone(),
         sess_id,
+        view_only: grant.view_only,
     });
 
     // Bundle for the two reliable-input acceptors below (input_stream.rs):
@@ -414,23 +412,28 @@ async fn handle_session(
     // interleaved as length-prefixed records. Kept running unconditionally
     // so an old UI still drives input; a client that uses per-type uni
     // streams simply never opens a bidi, so this idles harmlessly.
-    spawn_bi_readers(conn.clone(), input_ctx.clone(), strace.clone());
+    if !grant.view_only {
+        spawn_bi_readers(conn.clone(), input_ctx.clone(), strace.clone());
+    }
 
+    let input_ack = input_ack::InputAck::new(wire.clone());
     // PER-TYPE reliable input (HOL avoidance): the client opens ONE
     // unidirectional reliable stream PER input class (ICLASS_KEY/BUTTON/
     // WHEEL/CONTROL), each a retransmit-isolated class so one can't stall
     // another. Always on -- the shipped UI opens these unconditionally.
-    spawn_uni_readers(conn.clone(), input_ctx, strace.clone());
+    if !grant.view_only {
+        spawn_uni_readers(conn.clone(), input_ctx, input_ack.clone(), strace.clone());
+    }
 
     // ---- audio: one Opus packet per uni-stream (kind=2) ----
     if let Some(audio) = audio {
-        let conn = conn.clone();
+        let wire = wire.clone();
         let mut arx = audio.tx.subscribe();
         tokio::spawn(async move {
             loop {
                 match arx.recv().await {
                     Ok(pkt) => {
-                        if send_audio(&conn, &pkt).await.is_err() {
+                        if send_audio(&wire, &pkt).await.is_err() {
                             break;
                         }
                     }
@@ -455,7 +458,7 @@ async fn handle_session(
     // on every ABR tier restart, and on first-SPS refinement. Push subtype-1 on
     // each change so the client keeps its VideoDecoder codec string in sync.
     {
-        let conn = conn.clone();
+        let wire = wire.clone();
         let enc = enc.clone();
         tokio::spawn(async move {
             let mut last_gen = u64::MAX;
@@ -463,7 +466,7 @@ async fn handle_session(
                 let g = enc.params_gen();
                 if g != last_gen {
                     last_gen = g;
-                    if send_params_encoder(&conn, &enc.params()).await.is_err() {
+                    if send_params_encoder(&wire, &enc.params()).await.is_err() {
                         break;
                     }
                 }
@@ -475,6 +478,7 @@ async fn handle_session(
     // ---- SERVER->CLIENT server-stats for the HUD (KIND_PARAMS subtype 2, 1 Hz) ----
     {
         let conn = conn.clone();
+        let wire = wire.clone();
         let enc = enc.clone();
         let abr = abr.clone();
         let tx_bytes = tx_bytes.clone();
@@ -495,7 +499,7 @@ async fn handle_session(
                 let skipped = skip_count.load(Ordering::Relaxed).min(u32::MAX as u64) as u32;
                 let p = enc.params();
                 if send_params_stats(
-                    &conn,
+                    &wire,
                     &p,
                     send_kbps,
                     path_rtt_us,
@@ -534,6 +538,8 @@ async fn handle_session(
     }
     // Set only on a daemon-internal fault; a client that simply left is not one.
     let mut fault: Option<&'static str> = None;
+    let mut send_error: Option<anyhow::Error> = None;
+    let mut refusals = session_end::Refusals::default();
     // PER-SESSION WIRE FRAME IDs (2026-09-02). The id on the wire counts the AUs
     // THIS session was sent, starting at 0 — it is NOT the encoder's `au.frame_id`.
     //
@@ -565,7 +571,7 @@ async fn handle_session(
     // them to 0 mid-session.
     let mut last_sent_id: u32 = 0;
     if let Some(k) = primed {
-        let r = send_au(&conn, &k, out_id).await;
+        let r = send_au(&wire, &k, out_id).await;
         if vt {
             eprintln!(
                 "[vtrace] primed key f={out_id} (enc {}) sent ok={}",
@@ -685,7 +691,7 @@ async fn handle_session(
                 // Sampled-input EFFECT, half 1 of 2: one relaxed load unless a
                 // sampled edge is pending (input_trace.rs / trace_session.rs).
                 strace.effect_encoded(out_id, au.is_key, au.encode_us);
-                let r = send_au(&conn, &au, out_id).await;
+                let r = send_au(&wire, &au, out_id).await;
                 if vt {
                     eprintln!(
                         "[vtrace] sent f={out_id} (enc {}) ok={}",
@@ -693,9 +699,19 @@ async fn handle_session(
                         r.is_ok()
                     );
                 }
-                if r.is_err() {
+                if let Err(e) = r {
+                    if refusals.survives(&e) {
+                        // One refused stream: the client lacks this AU, so what
+                        // follows must start from a keyframe (session_end.rs).
+                        out_id = out_id.wrapping_add(1);
+                        gate = JoinGate::new();
+                        enc.request_keyframe();
+                        continue;
+                    }
+                    send_error = Some(e);
                     break;
                 }
+                refusals.sent();
                 tx_bytes.fetch_add((10 + au.data.len()) as u64, Ordering::Relaxed);
                 strace.mark_first_send(au.data.len());
                 // Half 2 of 2: closes the window `effect_encoded` peeked at. A
@@ -706,7 +722,7 @@ async fn handle_session(
                 // video AU wait on it.
                 // The mark names the id the CLIENT will see, not the encoder's.
                 if let Some(effect_ctx) = strace.effect_sent(out_id, au.data.len()) {
-                    egress::spawn_frame_mark(conn.clone(), effect_ctx, out_id);
+                    egress::spawn_frame_mark(wire.clone(), effect_ctx, out_id);
                 }
                 last_sent_id = out_id;
                 out_id = out_id.wrapping_add(1);
@@ -733,40 +749,24 @@ async fn handle_session(
         }
     }
     abr.unregister(sess_id);
-    eprintln!("[transport] SESSION_ENDED");
+    // Not awaited to the end: a connection that still stands has no reason yet.
+    let closed = tokio::time::timeout(Duration::from_millis(50), conn.closed()).await;
+    eprintln!(
+        "[transport] SESSION_ENDED {} {}",
+        wire.describe(),
+        session_end::describe(
+            send_error.as_ref(),
+            closed.as_ref().ok(),
+            accepted_at.elapsed(),
+            out_id,
+            refusals.total,
+            input_ack.count(),
+        )
+    );
     match fault {
         Some(f) => session_span.error(f),
         None => session_span.ok(),
     };
     session_span.end();
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::JoinGate;
-
-    /// Busy-station join (the 2026-07-11 freedos bug): the broadcast resumes
-    /// mid-GOP, so every delta before the first key must be discarded, then
-    /// everything relays.
-    #[test]
-    fn join_gate_discards_pre_key_deltas() {
-        let mut g = JoinGate::new();
-        assert!(!g.admit(false)); // mid-GOP delta -> discard
-        assert!(!g.admit(false)); // still pre-key -> discard
-        assert!(g.admit(true)); // first keyframe -> relay
-        assert!(g.admit(false)); // chained delta -> relay
-        assert!(g.admit(true)); // later keyframes -> relay
-        assert!(g.admit(false));
-    }
-
-    /// Idle-station join: the keyframe-on-connect IDR is the first broadcast AU,
-    /// so the gate must be transparent from the very first frame.
-    #[test]
-    fn join_gate_transparent_when_stream_starts_on_key() {
-        let mut g = JoinGate::new();
-        assert!(g.admit(true));
-        assert!(g.admit(false));
-        assert!(g.admit(false));
-    }
 }

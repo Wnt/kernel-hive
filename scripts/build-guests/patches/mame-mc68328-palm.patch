@@ -1,0 +1,681 @@
+The PalmPilot at its own speed, with its buttons, its sleep and its savestates (MAME 0.289).
+
+Speed (0.14 of real time before, 1.00 after): the MC68328's LCD shifted out one pixel a timer
+callback; a line now goes to the panel at once. The general purpose timers ran a callback a
+count; they now run to the next compare match and work the count out when it is read. CLK32 bit
+15 of PLLFSR is worked out too.
+
+Savestates: m_lcd_line_buffer had 64 words but was saved as 128, so a restore wrote past the end
+of it and died later inside zlib. The panel's size was not in the state: it is sent again after a
+load.
+
+Buttons and sleep: port D read the pen's port instead of the keys; an interrupt cleared by the
+key's acknowledgement was acknowledged for the lower four lines only, so Address, To Do and Memo
+crashed Palm OS; a key's release was taken for a press; and /IRQ7 (failing power) read low while
+the pin was not a GPIO, so the machine went back to sleep at once.
+
+Battery: the converter that reads the pen reads the battery too, but went on giving what was left
+of the last pen position. So a tap could empty the battery: Palm OS warned of low batteries, or died
+in a Fatal Exception where the warning came in the middle of a change of program. It reads as full.
+
+The pen has no crosshair.
+
+--- a/src/devices/machine/mc68328.cpp
++++ b/src/devices/machine/mc68328.cpp
+@@ -11,6 +11,8 @@
+ #include "emu.h"
+ #include "mc68328.h"
+ 
++#include <algorithm>
++
+ #define LOG_SCR         (1U << 1)
+ #define LOG_CS_GRP      (1U << 2)
+ #define LOG_CS_SEL      (1U << 3)
+@@ -74,6 +76,7 @@
+ 	, m_out_lsclk_cb(*this)
+ 	, m_out_ld_cb(*this)
+ 	, m_lcd_info_changed_cb(*this)
++	, m_lcd_line_cb(*this)
+ {
+ }
+ 
+@@ -328,6 +331,7 @@
+ 	m68000_device::device_resolve_objects();
+ 
+ 	m_lcd_info_changed_cb.resolve_safe();
++	m_lcd_line_cb.resolve();
+ }
+ 
+ //-------------------------------------------------
+@@ -338,13 +342,12 @@
+ {
+ 	m68000_device::device_start();
+ 
+-	m_refclk = timer_alloc(FUNC(mc68328_base_device::refclk_tick), this);
+ 	m_pwm = timer_alloc(FUNC(mc68328_base_device::pwm_tick), this);
+ 	m_rtc = timer_alloc(FUNC(mc68328_base_device::rtc_tick), this);
+ 	m_spim = timer_alloc(FUNC(mc68328_base_device::spim_tick), this);
+ 	m_lcd_scan = timer_alloc(FUNC(mc68328_base_device::lcd_scan_tick), this);
+ 
+-	m_lcd_line_buffer = std::make_unique<u16[]>(1024 / 16); // 1024px wide, up to 16 pixels per word
++	m_lcd_line_buffer = std::make_unique<u16[]>(LCD_LINE_WORDS);
+ 
+ 	register_state_save();
+ }
+@@ -370,6 +373,18 @@
+ }
+ 
+ //-------------------------------------------------
++//  device_post_load - the LCD's geometry is not in
++//  the saved state: send it with the next frame
++//-------------------------------------------------
++
++void mc68328_base_device::device_post_load()
++{
++	m68000_device::device_post_load();
++
++	m_lcd_update_pending = true;
++}
++
++//-------------------------------------------------
+ //  device_reset - device-specific reset
+ //-------------------------------------------------
+ 
+@@ -383,7 +398,6 @@
+ 	m_grpbasec = 0x0000;
+ 	m_grpbased = 0x0000;
+ 
+-	m_refclk->adjust(attotime::from_hz(32768), 0, attotime::from_hz(32768));
+ 	m_pllcr = 0x2400;
+ 	m_pllfsr = 0x0123;
+ 	m_pctlr = 0x1f;
+@@ -646,7 +660,7 @@
+ 	save_item(NAME(m_stpwtch));
+ 
+ 	save_item(NAME(m_lcd_sysmem_ptr));
+-	save_pointer(NAME(m_lcd_line_buffer), 1024 / 8);
++	save_pointer(NAME(m_lcd_line_buffer), LCD_LINE_WORDS);
+ 	save_item(NAME(m_lcd_line_bit));
+ 	save_item(NAME(m_lcd_line_word));
+ 	save_item(NAME(m_lsclk));
+@@ -1097,11 +1111,6 @@
+ //  PLL/power hardware
+ //-------------------------------------------------
+ 
+-TIMER_CALLBACK_MEMBER(mc68328_base_device::refclk_tick)
+-{
+-	m_pllfsr ^= 0x8000;
+-}
+-
+ void mc68328_base_device::pllcr_w(u16 data) // 0x200
+ {
+ 	LOGMASKED(LOG_PLL, "%s: pllcr_w: PLLCR = %04x\n", machine().describe_context(), data);
+@@ -1122,8 +1131,11 @@
+ 
+ u16 mc68328_base_device::pllfsr_r() // 0x202
+ {
+-	LOGMASKED(LOG_PLL, "%s: pllfsr_r: PLLFSR: %04x\n", machine().describe_context(), m_pllfsr);
+-	return m_pllfsr;
++	// CLK32 is read from the clock, not kept by a timer callback per edge.
++	const u16 clk32 = BIT(machine().time().as_ticks(32768), 0) << 15;
++	const u16 data = (m_pllfsr & 0x7fff) | clk32;
++	LOGMASKED(LOG_PLL, "%s: pllfsr_r: PLLFSR: %04x\n", machine().describe_context(), data);
++	return data;
+ }
+ 
+ void mc68328_base_device::pctlr_w(u8 data) // 0x207
+@@ -1143,62 +1155,27 @@
+ //  Interrupt-related hardware - standard MC68328
+ //-------------------------------------------------
+ 
+-void mc68328_base_device::update_ipr_state(u32 changed_mask)
++void mc68328_base_device::update_interrupts(u32 changed_mask)
+ {
+-	const int irq_level = get_irq_level_for_mask(changed_mask);
+-	const u32 irq_mask = get_irq_mask_for_level(irq_level);
+-
+-	if (!irq_level || !irq_mask)
+-	{
+-		return;
+-	}
+-
+-	if (m_ipr & changed_mask)
+-	{
+-		// If a pending interrupt has changed, it's not masked, and it's not currently in service, raise the corresponding 68k IRQ line and mark it as
+-		// in-service.
+-		if ((~m_imr & irq_mask) && !(m_gisr & changed_mask))
+-		{
+-			m_gisr |= changed_mask;
+-			set_input_line(irq_level, ASSERT_LINE);
+-		}
+-	}
+-	else
++	// Several sources share a level: recompute the level's line from every
++	// pending, unmasked source on it.
++	changed_mask &= m_gisr ^ (m_ipr & ~m_imr);
++	while (changed_mask)
+ 	{
+-		m_gisr &= ~changed_mask;
+-
+-		// If there are no other pending, unmasked interrupts at this level, lower the corresponding 68k IRQ line.
+-		if (!(m_ipr & ~m_imr & irq_mask))
++		const int level = get_irq_level_for_mask(changed_mask);
++		if (!level)
+ 		{
+-			set_input_line(irq_level, CLEAR_LINE);
++			break;
+ 		}
+-	}
+-}
+-
+-void mc68328_base_device::update_imr_state(u32 changed_mask)
+-{
+-	int irq_level = get_irq_level_for_mask(changed_mask);
+-	u32 irq_mask = get_irq_mask_for_level(irq_level);
+-	u32 level_mask = irq_mask & changed_mask;
+ 
+-	while (irq_level && irq_mask)
+-	{
+-		if (m_ipr & ~m_gisr & ~m_imr & level_mask)
+-		{
+-			// If a newly-unmasked interrupt is pending and not currently in-service, raise the relevant line.
+-			m_gisr |= level_mask;
+-			set_input_line(irq_level, ASSERT_LINE);
+-		}
+-		else if (m_gisr & m_imr & level_mask)
++		const u32 mask = get_irq_mask_for_level(level);
++		const u32 pending = m_ipr & ~m_imr & mask;
++		if (bool(m_gisr & mask) != bool(pending))
+ 		{
+-			// If a newly-masked interrupt is in-service, lower the relevant line.
+-			set_input_line(irq_level, CLEAR_LINE);
++			set_input_line(level, pending ? ASSERT_LINE : CLEAR_LINE);
+ 		}
+-
+-		changed_mask &= ~irq_mask;
+-		irq_level = get_irq_level_for_mask(changed_mask);
+-		irq_mask = get_irq_mask_for_level(irq_level);
+-		level_mask = irq_mask & changed_mask;
++		m_gisr = (m_gisr & ~mask) | pending;
++		changed_mask &= ~mask;
+ 	}
+ }
+ 
+@@ -1215,7 +1192,7 @@
+ 		m_ipr &= ~mask;
+ 	}
+ 
+-	update_ipr_state(mask);
++	update_interrupts(mask);
+ }
+ 
+ int mc68328_device::get_irq_level_for_mask(u32 mask)
+@@ -1306,7 +1283,7 @@
+ 	m_imr &= ~(mem_mask << 16);
+ 	m_imr |= (data & mem_mask) << 16;
+ 
+-	update_imr_state(imr_old ^ m_imr);
++	update_interrupts(imr_old ^ m_imr);
+ }
+ 
+ u16 mc68328_base_device::imr_msw_r() // 0x304
+@@ -1322,7 +1299,7 @@
+ 	m_imr &= 0xffff0000 | (~mem_mask);
+ 	m_imr |= data & mem_mask;
+ 
+-	update_imr_state(imr_old ^ m_imr);
++	update_interrupts(imr_old ^ m_imr);
+ }
+ 
+ u16 mc68328_base_device::imr_lsw_r() // 0x306
+@@ -1646,17 +1623,19 @@
+ 	u8 data = 0;
+ 	for (int i = 0; i < 8; i++)
+ 	{
+-		if (BIT(m_pcsel, i))
++		// The pin itself can be read while it does its other job. Palm OS leaves bit 4 as /IRQ7 and
++		// reads it here after a sleep: low means failing power, and then it sleeps again.
++		if (!BIT(m_pcdir, i))
+ 		{
+-			if (BIT(m_pcdir, i))
+-			{
+-				data |= m_pcdata & (1 << i);
+-			}
+-			else if (!m_in_port_c_cb[i].isunset())
++			if (!m_in_port_c_cb[i].isunset())
+ 			{
+ 				data |= m_in_port_c_cb[i]() << i;
+ 			}
+ 		}
++		else if (BIT(m_pcsel, i))
++		{
++			data |= m_pcdata & (1 << i);
++		}
+ 	}
+ 	LOGMASKED(LOG_GPIO_C, "%s: pcdata_r: PCDATA: %02x\n", machine().describe_context(), data);
+ 	return data;
+@@ -1700,7 +1679,11 @@
+ 		return;
+ 	}
+ 
+-	set_interrupt_line(INT_KBDINTS + bit, 1);
++	// The interrupt comes from the edge that PDPOL picks, and stays until it is cleared through PDDATA.
++	if (state == BIT(m_pdpol, bit))
++	{
++		set_interrupt_line(INT_KBDINTS + bit, 1);
++	}
+ }
+ 
+ void mc68328_base_device::pddir_w(u8 data) // 0x418
+@@ -1720,7 +1703,8 @@
+ 	LOGMASKED(LOG_GPIO_D, "%s: pddata_w: PDDATA = %02x (outputing %02x)\n", machine().describe_context(), data, data & m_pddir);
+ 	m_pddata = data;
+ 
+-	for (int bit = 0; bit < 4; bit++)
++	// All eight on the MC68328. PDIRQEDGE has only the lower four on the MC68EZ328.
++	for (int bit = 0; bit < 8; bit++)
+ 	{
+ 		if (BIT(m_pdirqedge & data, bit))
+ 		{
+@@ -2665,21 +2649,31 @@
+ 	return frequency;
+ }
+ 
++// The counter is not stepped by a timer callback per count. The timer runs to the
++// next compare match, and the count between matches is worked out from the time.
++template <int Timer>
++u16 mc68328_base_device::get_gptimer_count()
++{
++	timer_regs &regs = get_timer_regs(Timer);
++	emu_timer *timer = get_timer(Timer);
++	const u32 frequency = get_timer_frequency<Timer>();
++	if (timer->expire().is_never() || frequency == 0)
++	{
++		return regs.tcn;
++	}
++	return u16(regs.tcn + timer->elapsed().as_ticks(frequency));
++}
++
+ template <int Timer>
+ void mc68328_base_device::update_gptimer_state()
+ {
+ 	timer_regs &regs = get_timer_regs(Timer);
+ 	emu_timer *timer = get_timer(Timer);
+-	if (BIT(regs.tctl, TCTL_TEN_BIT) && (regs.tctl & TCTL_CLKSOURCE) > TCTL_CLKSOURCE_STOP)
++	const u32 frequency = get_timer_frequency<Timer>();
++	if (BIT(regs.tctl, TCTL_TEN_BIT) && regs.tcmp != 0 && frequency > 0)
+ 	{
+-		if ((regs.tctl & TCTL_CLKSOURCE) == TCTL_CLKSOURCE_TIN || regs.tcmp == 0)
+-		{
+-			timer->adjust(attotime::never);
+-		}
+-		else
+-		{
+-			timer->adjust(attotime::from_hz(get_timer_frequency<Timer>()));
+-		}
++		const u16 remaining = regs.tcmp - regs.tcn;
++		timer->adjust(attotime::from_ticks(remaining ? remaining : 0x10000, frequency));
+ 	}
+ 	else
+ 	{
+@@ -2691,32 +2685,18 @@
+ TIMER_CALLBACK_MEMBER(mc68328_base_device::timer_tick)
+ {
+ 	timer_regs &regs = get_timer_regs(Timer);
+-	emu_timer *timer = get_timer(Timer);
+ 
+-	u32 frequency = get_timer_frequency<Timer>();
+-	if (frequency > 0)
+-	{
+-		attotime period = attotime::from_hz(frequency);
+-		timer->adjust(period);
+-	}
+-	else
++	regs.tcn = regs.tcmp;
++	regs.tstat |= TSTAT_COMP;
++	if ((regs.tctl & TCTL_FRR) == TCTL_FRR_RESTART)
+ 	{
+-		timer->adjust(attotime::never);
++		regs.tcn = 0x0000;
+ 	}
++	update_gptimer_state<Timer>();
+ 
+-	regs.tcn++;
+-	if (regs.tcn == regs.tcmp)
++	if ((regs.tctl & TCTL_IRQEN) == TCTL_IRQEN_ENABLE)
+ 	{
+-		regs.tstat |= TSTAT_COMP;
+-		if ((regs.tctl & TCTL_FRR) == TCTL_FRR_RESTART)
+-		{
+-			regs.tcn = 0x0000;
+-		}
+-
+-		if ((regs.tctl & TCTL_IRQEN) == TCTL_IRQEN_ENABLE)
+-		{
+-			set_interrupt_line(get_timer_int(Timer), 1);
+-		}
++		set_interrupt_line(get_timer_int(Timer), 1);
+ 	}
+ }
+ 
+@@ -2726,6 +2706,7 @@
+ 	timer_regs &regs = get_timer_regs(Timer);
+ 	LOGMASKED(LOG_TIMERS, "%s: tctl_w<%d>: TCTL%d = %04x\n", machine().describe_context(), Timer, Timer + 1, data);
+ 	const u16 old_tctl = regs.tctl;
++	regs.tcn = get_gptimer_count<Timer>();
+ 	regs.tctl = data;
+ 
+ 	const bool old_enable = BIT(old_tctl, TCTL_TEN_BIT);
+@@ -2750,6 +2731,7 @@
+ {
+ 	timer_regs &regs = get_timer_regs(Timer);
+ 	LOGMASKED(LOG_TIMERS, "%s: tprer_w<%d>: TPRER%d = %04x\n", machine().describe_context(), Timer, Timer + 1, data);
++	regs.tcn = get_gptimer_count<Timer>();
+ 	regs.tprer = data;
+ 	update_gptimer_state<Timer>();
+ }
+@@ -2767,6 +2749,7 @@
+ {
+ 	timer_regs &regs = get_timer_regs(Timer);
+ 	LOGMASKED(LOG_TIMERS, "%s: tcmp_w<%d>: TCMP%d = %04x\n", machine().describe_context(), Timer, Timer + 1, data);
++	regs.tcn = get_gptimer_count<Timer>();
+ 	regs.tcmp = data;
+ 	update_gptimer_state<Timer>();
+ }
+@@ -2802,9 +2785,9 @@
+ template <int Timer>
+ u16 mc68328_base_device::tcn_r() // 0x608, 0x614
+ {
+-	timer_regs &regs = get_timer_regs(Timer);
+-	LOGMASKED(LOG_TIMERS, "%s: tcn_r: TCN%d: %04x\n", machine().describe_context(), Timer + 1, regs.tcn);
+-	return regs.tcn;
++	const u16 count = get_gptimer_count<Timer>();
++	LOGMASKED(LOG_TIMERS, "%s: tcn_r: TCN%d: %04x\n", machine().describe_context(), Timer + 1, count);
++	return count;
+ }
+ 
+ template <int Timer>
+@@ -3130,11 +3113,12 @@
+ 	}
+ 	m_out_llp_cb(BIT(m_lpolcf, LPOLCF_LPPOL_BIT) ? 0 : 1);
+ 
+-	attotime buffer_duration = lcd_get_line_rate();
+-	m_lcd_scan->adjust(buffer_duration);
+-
++	// One callback per line, after the time the DMA and every shift clock take.
+ 	address_space &prg_space = space(AS_PROGRAM);
+ 	const u32 word_count = lcd_get_line_word_count();
++	const u32 shift_count = std::max<u32>(word_count * 16 / std::min<u32>(lcd_get_panel_bit_size(), 16), 1);
++	m_lcd_scan->adjust(lcd_get_line_rate() + get_pixclk_rate() * (shift_count * 2));
++
+ 	for (u32 word_index = 0; word_index < word_count; word_index++)
+ 	{
+ 		m_lcd_line_buffer[word_index] = prg_space.read_word(m_lcd_sysmem_ptr + (word_index << 1));
+@@ -3153,65 +3137,29 @@
+ TIMER_CALLBACK_MEMBER(mc68328_base_device::lcd_scan_tick)
+ {
+ 	m_out_llp_cb(BIT(m_lpolcf, LPOLCF_LPPOL_BIT) ? 1 : 0);
+-	m_lsclk = !m_lsclk;
+ 
+-	if (m_lsclk)
++	const u32 word_count = lcd_get_line_word_count();
++	const u8 bits = lcd_get_panel_bit_size();
++	if (!m_lcd_line_cb.isnull())
++	{
++		m_lcd_line_cb(m_lcd_line_buffer.get(), word_count);
++	}
++	else if (bits <= 4) // Otherwise an invalid mode; don't send anything
+ 	{
+-		u8 data = 0;
+-		switch (lcd_get_panel_bit_size())
++		const u8 mask = (1 << bits) - 1;
++		for (m_lcd_line_word = 0; m_lcd_line_word < word_count; m_lcd_line_word++)
+ 		{
+-		case 1:
+-			data = BIT(m_lcd_line_buffer[m_lcd_line_word], m_lcd_line_bit);
+-			if (m_lcd_line_bit == 0)
+-			{
+-				m_lcd_line_bit = 15;
+-				m_lcd_line_word++;
+-			}
+-			else
+-			{
+-				m_lcd_line_bit--;
+-			}
+-			break;
+-		case 2:
+-			data = (m_lcd_line_buffer[m_lcd_line_word] >> (m_lcd_line_bit - 1)) & 3;
+-			if (m_lcd_line_bit <= 1)
+-			{
+-				m_lcd_line_bit = 15;
+-				m_lcd_line_word++;
+-			}
+-			else
++			const u16 word = m_lcd_line_buffer[m_lcd_line_word];
++			for (int shift = 16 - bits; shift >= 0; shift -= bits)
+ 			{
+-				m_lcd_line_bit -= 2;
++				m_out_ld_cb((word >> shift) & mask);
++				m_out_lsclk_cb(1);
++				m_out_lsclk_cb(0);
+ 			}
+-			break;
+-		case 4:
+-			data = (m_lcd_line_buffer[m_lcd_line_word] >> (m_lcd_line_bit - 3)) & 15;
+-			if (m_lcd_line_bit <= 3)
+-			{
+-				m_lcd_line_bit = 15;
+-				m_lcd_line_word++;
+-			}
+-			else
+-			{
+-				m_lcd_line_bit -= 4;
+-			}
+-			break;
+-		default:
+-			// Invalid mode; don't send anything
+-			break;
+ 		}
+-		m_out_ld_cb(data);
+ 	}
+-	m_out_lsclk_cb(m_lsclk);
+ 
+-	if (m_lcd_line_word == lcd_get_line_word_count())
+-	{
+-		fill_lcd_dma_buffer();
+-	}
+-	else
+-	{
+-		m_lcd_scan->adjust(get_pixclk_rate());
+-	}
++	fill_lcd_dma_buffer();
+ }
+ 
+ void mc68328_base_device::lssa_msw_w(offs_t offset, u16 data, u16 mem_mask) // 0xa00
+--- a/src/devices/machine/mc68328.h
++++ b/src/devices/machine/mc68328.h
+@@ -94,6 +94,7 @@
+ {
+ public:
+ 	typedef device_delegate<void (double, int, int, u8, u8)> lcd_info_changed_delegate;
++	typedef device_delegate<void (const u16 *, u32)> lcd_line_delegate;
+ 
+ 	template <int Line> auto out_port_a() { return m_out_port_a_cb[Line].bind(); }
+ 	template <int Line> auto out_port_b() { return m_out_port_b_cb[Line].bind(); }
+@@ -128,6 +129,13 @@
+ 		m_lcd_info_changed_cb.set(std::forward<T>(args)...);
+ 	}
+ 
++	// Takes each line's words at once, in place of a shift clock per bus width.
++	template <typename... T>
++	void set_lcd_line(T &&... args)
++	{
++		m_lcd_line_cb.set(std::forward<T>(args)...);
++	}
++
+ 	void irq5_w(int state);
+ 
+ protected:
+@@ -137,6 +145,7 @@
+ 	virtual void device_resolve_objects() override ATTR_COLD;
+ 	virtual void device_start() override ATTR_COLD;
+ 	virtual void device_reset() override ATTR_COLD;
++	virtual void device_post_load() override ATTR_COLD;
+ 
+ 	enum : u8
+ 	{
+@@ -726,8 +735,7 @@
+ 	u8 irq_callback(offs_t offset);
+ 	virtual void register_state_save();
+ 
+-	void update_ipr_state(u32 changed_mask);
+-	void update_imr_state(u32 changed_mask);
++	void update_interrupts(u32 changed_mask);
+ 	void set_interrupt_line(u32 line, u32 active);
+ 	virtual u32 get_irq_mask_for_level(int level) = 0;
+ 	virtual int get_irq_level_for_mask(u32 level) = 0;
+@@ -736,6 +744,7 @@
+ 	virtual timer_regs &get_timer_regs(int timer) = 0;
+ 	virtual u32 get_timer_int(int timer) = 0;
+ 	template<int Timer> u32 get_timer_frequency();
++	template<int Timer> u16 get_gptimer_count();
+ 	template<int Timer> void update_gptimer_state();
+ 	template<int Timer> TIMER_CALLBACK_MEMBER(timer_tick);
+ 
+@@ -747,7 +756,6 @@
+ 	virtual u8 lcd_get_panel_bit_size() = 0;
+ 	virtual attotime get_pixclk_rate() = 0;
+ 
+-	TIMER_CALLBACK_MEMBER(refclk_tick);
+ 	virtual TIMER_CALLBACK_MEMBER(pwm_tick) = 0;
+ 	TIMER_CALLBACK_MEMBER(rtc_tick);
+ 	TIMER_CALLBACK_MEMBER(spim_tick);
+@@ -759,7 +767,6 @@
+ 	virtual u16 rtc_get_int_mask() = 0;
+ 	virtual bool rtc_get_alarm_match() = 0;
+ 
+-	emu_timer *m_refclk;
+ 	emu_timer *m_pwm;
+ 	emu_timer *m_rtc;
+ 	emu_timer *m_spim;
+@@ -770,6 +777,7 @@
+ 	u32  m_lcd_line_bit;
+ 	u32  m_lcd_line_word;
+ 	bool m_lsclk;
++	static constexpr u32 LCD_LINE_WORDS = 0x100; // LLBAR is eight bits wide
+ 	std::unique_ptr<u16[]> m_lcd_line_buffer;
+ 
+ 	devcb_write_line::array<8> m_out_port_a_cb;
+@@ -798,6 +806,7 @@
+ 	devcb_write_line m_out_lsclk_cb;
+ 	devcb_write8     m_out_ld_cb;
+ 	lcd_info_changed_delegate m_lcd_info_changed_cb;
++	lcd_line_delegate m_lcd_line_cb;
+ 
+ 	static const u32 VCO_DIVISORS[8];
+ };
+--- a/src/devices/video/mc68328lcd.cpp
++++ b/src/devices/video/mc68328lcd.cpp
+@@ -123,6 +123,25 @@
+ 	m_lcd_data = data;
+ }
+ 
++// A whole line at once, most significant bit first: what a shift clock per
++// bus width would have drawn, at a small part of the cost.
++void mc68328_lcd_device::line_w(const u16 *words, u32 count)
++{
++	if (m_bpp > 4 || m_lcd_scan_y >= m_lcd_bitmap.height())
++	{
++		return;
++	}
++	const u32 pixels = std::min<u32>(count * 16 / m_bpp, m_lcd_bitmap.width());
++	const u8 mask = (1 << m_bpp) - 1;
++	const u8 scale = 15 / mask;
++	u32 *const dst = &m_lcd_bitmap.pix(m_lcd_scan_y);
++	for (u32 x = 0; x < pixels; x++)
++	{
++		const u32 bit = x * m_bpp;
++		dst[x] = pen_color(((words[bit >> 4] >> (16 - m_bpp - (bit & 15))) & mask) * scale);
++	}
++}
++
+ void mc68328_lcd_device::lcd_info_changed(double refresh_hz, int width, int height, u8 bus_width, u8 bpp)
+ {
+ 	if (has_screen())
+--- a/src/devices/video/mc68328lcd.h
++++ b/src/devices/video/mc68328lcd.h
+@@ -22,6 +22,7 @@
+ 	void llp_w(int state);
+ 	void lsclk_w(int state);
+ 	void ld_w(u8 data);
++	void line_w(const u16 *words, u32 count);
+ 	void lcd_info_changed(double refresh_hz, int width, int height, u8 bus_width, u8 bpp);
+ 
+ 	void video_update(bitmap_rgb32 &bitmap, const rectangle &cliprect);
+--- a/src/mame/palm/palm.cpp
++++ b/src/mame/palm/palm.cpp
+@@ -283,6 +283,12 @@
+ 		{
+ 			m_spim_data = (0xff - m_io_peny->read()) * 2;
+ 		}
++		else
++		{
++			// Neither pen axis is driven, so the converter measures the battery: a full one.
++			// Without this it returned what was left of the last pen position.
++			m_spim_data = 0xffff;
++		}
+ 	}
+ }
+ 
+@@ -507,10 +513,10 @@
+ 
+ static INPUT_PORTS_START(palm_base)
+ 	PORT_START("PENX")
+-	PORT_BIT(0xff, 0x50, IPT_LIGHTGUN_X) PORT_NAME("Pen X") PORT_MINMAX(0, 0xa0) PORT_SENSITIVITY(50) PORT_CROSSHAIR(X, 1.0, 0.0, 0)
++	PORT_BIT(0xff, 0x50, IPT_LIGHTGUN_X) PORT_NAME("Pen X") PORT_MINMAX(0, 0xa0) PORT_SENSITIVITY(50)
+ 
+ 	PORT_START("PENY")
+-	PORT_BIT(0xff, 0x50, IPT_LIGHTGUN_Y) PORT_NAME("Pen Y") PORT_MINMAX(0, 0xa0) PORT_SENSITIVITY(50) PORT_CROSSHAIR(Y, 1.0, 0.0, 0)
++	PORT_BIT(0xff, 0x50, IPT_LIGHTGUN_Y) PORT_NAME("Pen Y") PORT_MINMAX(0, 0xa0) PORT_SENSITIVITY(50)
+ 
+ 	PORT_START("PENB")
+ 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Pen Button") PORT_CODE(MOUSECODE_BUTTON1) PORT_CHANGED_MEMBER(DEVICE_SELF, FUNC(palm_base_state::pen_check), 0)
+@@ -592,14 +598,14 @@
+ 
+ 	m_maincpu->in_port_c<4>().set(FUNC(palm_state::power_nmi_r));
+ 
+-	m_maincpu->in_port_d<0>().set_ioport(m_io_penb).bit(0);
+-	m_maincpu->in_port_d<1>().set_ioport(m_io_penb).bit(1);
+-	m_maincpu->in_port_d<2>().set_ioport(m_io_penb).bit(2);
+-	m_maincpu->in_port_d<3>().set_ioport(m_io_penb).bit(3);
+-	m_maincpu->in_port_d<4>().set_ioport(m_io_penb).bit(4);
+-	m_maincpu->in_port_d<5>().set_ioport(m_io_penb).bit(5);
+-	m_maincpu->in_port_d<6>().set_ioport(m_io_penb).bit(6);
+-	m_maincpu->in_port_d<7>().set_ioport(m_io_penb).bit(7);
++	m_maincpu->in_port_d<0>().set_ioport(m_io_portd).bit(0);
++	m_maincpu->in_port_d<1>().set_ioport(m_io_portd).bit(1);
++	m_maincpu->in_port_d<2>().set_ioport(m_io_portd).bit(2);
++	m_maincpu->in_port_d<3>().set_ioport(m_io_portd).bit(3);
++	m_maincpu->in_port_d<4>().set_ioport(m_io_portd).bit(4);
++	m_maincpu->in_port_d<5>().set_ioport(m_io_portd).bit(5);
++	m_maincpu->in_port_d<6>().set_ioport(m_io_portd).bit(6);
++	m_maincpu->in_port_d<7>().set_ioport(m_io_portd).bit(7);
+ 
+ 	m_maincpu->out_pwm().set("dac", FUNC(dac_bit_interface::write));
+ 	m_maincpu->in_spim().set(FUNC(palm_state::spi_from_hw));
+@@ -609,6 +615,7 @@
+ 	m_maincpu->out_lsclk().set(m_lcdctrl, FUNC(mc68328_lcd_device::lsclk_w));
+ 	m_maincpu->out_ld().set(m_lcdctrl, FUNC(mc68328_lcd_device::ld_w));
+ 	m_maincpu->set_lcd_info_changed(m_lcdctrl, FUNC(mc68328_lcd_device::lcd_info_changed));
++	m_maincpu->set_lcd_line(m_lcdctrl, FUNC(mc68328_lcd_device::line_w));
+ 
+ 	/* video hardware */
+ 	SCREEN(config, m_screen, SCREEN_TYPE_LCD);
+@@ -726,6 +733,7 @@
+ 	m_maincpu->out_lsclk().set(m_lcdctrl, FUNC(mc68328_lcd_device::lsclk_w));
+ 	m_maincpu->out_ld().set(m_lcdctrl, FUNC(mc68328_lcd_device::ld_w));
+ 	m_maincpu->set_lcd_info_changed(m_lcdctrl, FUNC(mc68328_lcd_device::lcd_info_changed));
++	m_maincpu->set_lcd_line(m_lcdctrl, FUNC(mc68328_lcd_device::line_w));
+ 
+ 	/* internal ram */
+ 	RAM(config, RAM_TAG).set_default_size("2M");

@@ -5,6 +5,10 @@ is fine for `spa/` and for docs, and useless for everything this repo is
 actually about: a change to a station launcher, a daemon knob, or a guest agent is
 only real once it has been driven against labhost and verified on a framebuffer.
 
+**The door is closed since 2026-12-25** (`revoke.sh`: no key, no public port,
+endpoint disabled), because nothing had used it. To open it again, run
+`install-box-endpoint.sh` with a new key.
+
 So the cloud agent needs `ssh lab`. This doc is how it gets it — and the
 constraints that shaped the design:
 

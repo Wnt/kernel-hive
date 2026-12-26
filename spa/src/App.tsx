@@ -6,6 +6,9 @@ import ExhibitPoster from './ui/ExhibitPoster';
 import { FleetTable } from './ui/FleetTable';
 import { About } from './ui/About';
 import { AdminPage } from './admin/AdminPage';
+import { CapacityPage } from './admin/capacity/CapacityPage';
+import { MachinesPage } from './admin/machines/MachinesPage';
+import { VisitorsPage } from './admin/visitors/VisitorsPage';
 import { ObservabilityPage } from './admin/observability/ObservabilityPage';
 import { useManifest } from './data/useManifest';
 import { useSession } from './data/SessionContext';
@@ -24,6 +27,7 @@ import { useMuseum } from './state/store';
 import { bindingFromManifest, type OSBinding } from './three/archetypeRegistry';
 import { MUSEUM_NAME, MUSEUM_TAGLINES } from './config';
 import { useNavigationTelemetry } from './analytics/navigation';
+import { showIntro } from './museum/intro';
 
 // three.js and the hall come only when somebody opens the museum.
 const MuseumView = lazy(() => import('./museum/MuseumView'));
@@ -86,7 +90,7 @@ export default function App() {
       <div className="appbar-actions">
         <IdentityBadge />
         {/* The navigation is the role fence made visible. A walk-in is refused
-            /fleet and /about at the gate (gate.py WALKIN_PATHS), and a link
+            /fleet at the gate (gate.py WALKIN_PATHS), and a link
             that 302s the visitor back to where they started teaches them the
             site is broken. So they get only the surfaces they DO have. Nothing
             here grants access; the gate does that, whatever this renders. */}
@@ -96,14 +100,12 @@ export default function App() {
             {walkin ? 'Machines' : 'Grid'}
           </NavLink>
           {!walkin && (
-            <>
-              <NavLink to="/fleet" className={({ isActive }) => (isActive ? 'active' : '')}>Fleet table</NavLink>
-              <NavLink to="/about" className={({ isActive }) => (isActive ? 'active' : '')}>About</NavLink>
-            </>
+            <NavLink to="/fleet" className={({ isActive }) => (isActive ? 'active' : '')}>Fleet table</NavLink>
           )}
           {walkin && (
             <NavLink to="/walkin/exhibits" className={({ isActive }) => (isActive ? 'active' : '')}>Exhibits</NavLink>
           )}
+          <NavLink to="/about" className={({ isActive }) => (isActive ? 'active' : '')}>About</NavLink>
         </div>
       </div>
     </header>
@@ -124,7 +126,7 @@ export default function App() {
         <Route
           path="/"
           element={(
-            <Suspense fallback={<div className="grid-empty">Opening the museum…</div>}>
+            <Suspense fallback={<Opening />}>
               <MuseumView />
             </Suspense>
           )}
@@ -168,6 +170,9 @@ export default function App() {
             is. The walk-in panel lives one path down, at /admin/walkin, which falls
             through to the SPA untouched — see spa/src/admin/AdminPage.tsx. */}
         <Route path="/admin/walkin" element={<AdminPage />} />
+        <Route path="/admin/visitors" element={<VisitorsPage />} />
+        <Route path="/admin/machines" element={<MachinesPage />} />
+        <Route path="/admin/capacity" element={<CapacityPage />} />
         <Route path="/admin/observability" element={<ObservabilityPage />} />
 
         {/* ---------- the walk-in surfaces, in the SAME router ----------
@@ -186,12 +191,15 @@ export default function App() {
         <Route
           path="/walkin/exhibits"
           element={
-            walkin
+            walkin || role === 'guest'
               ? <>{TopBar}<GridView initialScope="all" onOpenPlacard={openPoster} /></>
               : <WalkinChrome><WalkinExhibits /></WalkinChrome>
           }
         />
-        <Route path="/walkin/play/:os" element={<div className="walkin-root"><WalkinPlay /></div>} />
+        <Route
+          path="/walkin/play/:os"
+          element={role === 'guest' ? <ToStation /> : <div className="walkin-root"><WalkinPlay /></div>}
+        />
 
         {/* ---------- `/walkin/<station>` — the landing page, pinned ----------
             `/grid` claims whichever machine the broker has, which made it a
@@ -214,8 +222,10 @@ export default function App() {
             address means the surface that DOES seat an account: /walkin/play. */}
         <Route path="/walkin/:os" element={<PinnedWalkin showHero={showHero} onOpenPlacard={openPoster} />} />
 
-        {/* ---------- unknown path → museum ---------- */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* ---------- unknown path → museum ----------
+            Among them the front page's addresses in public links, such as /begin
+            (data/presence.ts has read which one before this). */}
+        <Route path="*" element={<MuseumRedirect />} />
       </Routes>
 
       {posterId && posterVm && (
@@ -235,6 +245,18 @@ function PinnedWalkin(
   const pinned = pinnedStation(os, WALKIN_OS_IDS);
   if (!showHero) return <Navigate to={`/walkin/play/${os}`} replace />;
   return <LandingPage onOpenPlacard={onOpenPlacard} pinned={pinned} />;
+}
+
+/** A guest uses the station itself; a copy of it is for those who may not. */
+function ToStation() {
+  const { os } = useParams();
+  return <Navigate to={`/os/${os}`} replace />;
+}
+
+/** The museum's code is on its way. */
+function Opening() {
+  useEffect(showIntro, []);
+  return null;
 }
 
 function MuseumRedirect() {

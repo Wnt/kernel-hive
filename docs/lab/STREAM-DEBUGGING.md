@@ -223,6 +223,7 @@ per-second and drown everything else.
 | `[abr] tier N -> M (restart)` | The change itself. |
 | `[encode] geometry ... tier=N -> out WxH crf=C maxrate=Mk` | What the encoder actually reconfigured to. |
 | `SESSION_ACCEPTED` / `SESSION_ENDED` | Session lifecycle. Count them: accepted minus ended = live sessions. |
+| `SESSION_ENDED streams= bytes= age_ms= aus= refused= input_streams= send="…" close="…"` | **Why it ended.** `send` is the error that stopped the relay, `close` the connection's own reason (`-` = the connection still stood). `refused` counts video streams the browser turned away; one is survived with a new keyframe, eight in a row end the session. `input_streams` is 3 for a healthy browser that may use the machine, 0 for one that only watches. |
 | `[idle] no sessions for 60s -> guest paused` | Idle auto-pause. **Only fires with zero sessions** — if a guest paused "while in use", the session died first; that is the bug, not the pause. |
 | `[idle] session connected -> guest resumed` | Resume on reconnect. |
 | `LISTENING udp/<port> tile=<id>` | Startup readiness line. |
@@ -230,6 +231,47 @@ per-second and drown everything else.
 ---
 
 ## 5. Known failure signatures
+
+### Safari freezes for good after about 16 MiB
+The picture stops while pings (datagrams) stay healthy, no `wt-close` comes, and
+`rx0.0M fps0` repeats. Safari does not extend the connection's receive window past
+16 MiB when the data came in many short streams (WebKit bug 317084, moved to an
+Apple framework, no fix). On win311 that is some two minutes of steady use, sooner
+on a busier screen; an idle machine may get past it. Measured 2026-12-25: four
+stalls, each with 15.1-15.3 MiB of video sent (`sum(send_kbps)` in `vitals.db`).
+
+A WebKit page therefore asks for one stream for everything (`streams=one` in the
+session path; `transport/wire.rs`, `streamClient/serverStreams.ts`). `SESSION_ENDED`
+says `streams=one|many bytes=`: `many` from a Safari means an old page or daemon.
+Whatever stops the streams, the page notices 3 s without a record (the daemon sends
+one a second) while datagrams come, and moves to WebRTC: `transport-switch
+to=webrtc-fallback why=the picture stopped arriving`.
+
+### Safari opens a session, plays, and drops it over and over
+`connect` … `wt-close transport error: WebTransportError …` seconds later, again
+and again, with frames decoded in between (Safari 27.2, session `c9d41339`,
+2026-12-25: nine drops in 75 s). In that visit **none of the browser's own streams
+reached the daemon** in 14 connections: no `[input] class stream tag=` line and
+`dbus-sent=0`, while moves (datagrams) and the picture went through. Every drop came
+60-130 ms after a key event. Why the streams do not arrive is not known; the same
+Safari version elsewhere delivers them. Read both halves:
+
+- the browser's `wt-close` row: `source`, `code`, `msg`, then `ageMs`, `silentMs`
+  (how long the server had been quiet), `streams` and `rttMs`;
+- the daemon's `SESSION_ENDED` for the same second: `send`, `close`, `refused`.
+
+The daemon acknowledges the input streams (KIND_PARAMS subtype 4). When one is
+still missing after 2.5 s the page logs `input-lost inputOpened= inputAcked=` and
+leaves for native WebRTC at once (`streamClient/inputAck.ts`); a daemon that never
+acknowledges is never judged and shows `inputAcked=-`. The page also leaves after
+two drops in 60 s, or, if it never had a session, after two attempts that would not
+open (`why=not opened: …`) or 5 s without an answer (`spa/src/three/transportRoute.ts`).
+WebRTC is UDP too, so a network that drops all UDP is still not served. All are logged as `transport-switch
+to=webrtc-fallback`. Only an open session closed with an error counts, so a
+station restart, a restore or a reset does not move it. No picture in 15 s sends
+it back, once and for good: `transport-switch to=webtransport`. A page therefore
+never logs more than those two rows. The session's trace attribute
+`kh.client.transport` keeps the path it started on.
 
 ### Quality collapses on a healthy link
 Overlay/log shows a long `path` (`0→1→2→3→0`) with changes ~25 s apart — 25 s is

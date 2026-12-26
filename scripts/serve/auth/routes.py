@@ -69,6 +69,24 @@ def bind_vitals(store) -> None:
     _VITALS = store
 
 
+# Turns, the load guard and the host's meters (serve/capacity.py), bound the same way.
+_CAPACITY = None
+
+
+def bind_capacity(capacity) -> None:
+    global _CAPACITY
+    _CAPACITY = capacity
+
+
+# Who may use each machine (serve/station_access.py), bound the same way.
+_STATIONS = None
+
+
+def bind_stations(stations) -> None:
+    global _STATIONS
+    _STATIONS = stations
+
+
 COOKIE_NAME = "osg_session"
 BODY_CAP = 64 * 1024
 JSON = "application/json"
@@ -87,7 +105,9 @@ def session_token(handler) -> str:
     return morsel.value if morsel else ""
 
 
-def _reply(handler, code: int, obj: dict, cookie: str | None = None, clear_cookie: bool = False) -> None:
+def _reply(
+    handler, code: int, obj: dict, cookie: str | None = None, clear_cookie: bool = False, visit: str = ""
+) -> None:
     body = json.dumps(obj).encode("utf-8")
     handler.send_response(code)
     handler.send_header("Content-Type", JSON)
@@ -95,6 +115,8 @@ def _reply(handler, code: int, obj: dict, cookie: str | None = None, clear_cooki
     handler.send_header("Cache-Control", "no-store")
     if cookie is not None:
         handler.send_header("Set-Cookie", _cookie_header(cookie))
+    if visit:
+        handler.send_header("Set-Cookie", visit)
     if clear_cookie:
         handler.send_header("Set-Cookie", f"{COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax")
     handler.end_headers()
@@ -135,14 +157,18 @@ def dispatch(handler, path: str, method: str, service, origin: str) -> bool:
     user = service.user_for_token(session_token(handler))
 
     if path == "/auth/state" and method == "GET":
-        _reply(handler, 200, service.public_state(user))
+        # A guest gets the cookie that turns are kept by here, because the page asks
+        # this first and once: two requests that raced for it would be two visitors.
+        visit = "" if user or _CAPACITY is None or not service.collection.is_open() else _CAPACITY.new_visit(handler)
+        closed = _STATIONS.closed_to(user) if _STATIONS is not None else {}
+        _reply(handler, 200, {**service.public_state(user), "closedMachines": closed}, visit=visit)
         return True
 
     if path == "/auth/walkin/status" and method == "GET":
         if not user or user["role"] != "admin":
             _reply(handler, 403, {"error": "admins only"})
         else:
-            _reply(handler, 200, service.walkin.status())
+            _reply(handler, 200, {**service.walkin.status(), "collection": service.collection.status()})
         return True
 
     if method != "POST":
@@ -307,6 +333,20 @@ def _route(handler, path: str, service, user, body: dict) -> None:
         vitals_read.route(_VITALS, path[len("/auth/vitals/") :], body, lambda code, obj: _reply(handler, code, obj))
         return
 
+    if path.startswith("/auth/capacity/"):
+        if _CAPACITY is None:
+            _reply(handler, 503, {"error": "host load unavailable"})
+            return
+        _reply(handler, *_CAPACITY.admin(path[len("/auth/capacity/") :], user, body))
+        return
+
+    if path.startswith("/auth/stations/"):
+        if _STATIONS is None:
+            _reply(handler, 503, {"error": "the switches are not available"})
+            return
+        _reply(handler, *_STATIONS.admin(path[len("/auth/stations/") :], user, body))
+        return
+
     if path == "/auth/invites/create":
         _reply(handler, 200, service.create_invite(user, str(body.get("name", "")), str(body.get("role", "viewer"))))
         return
@@ -334,6 +374,11 @@ def _route(handler, path: str, service, user, body: dict) -> None:
 
     if path == "/auth/walkin/access":
         _reply(handler, 200, service.walkin.set_access(user, str(body.get("access", ""))))
+        return
+
+    # The visitor sign-in switch (collection.py): on, the collection needs no account.
+    if path == "/auth/collection/access":
+        _reply(handler, 200, service.collection.set_open(user, body.get("open")))
         return
 
     if path == "/auth/walkin/drain":

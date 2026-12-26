@@ -50,9 +50,14 @@
        because / redirects a signed-out browser to /login, so this is the only
        place the museum can offer them a way in that needs no invite. -->
   <div class="panel hidden" id="walkin-panel">
-    <div class="rule">or</div>
     <p class="sub">No invite? Three machines are open to anyone — no email, no account name.</p>
     <button id="walkin" class="secondary">Come in as a walk-in visitor</button>
+  </div>
+
+  <!-- Shown while the collection needs no account (auth/collection.py). -->
+  <div class="panel hidden" id="open-panel">
+    <p class="sub">You do not need an account to use the machines.</p>
+    <button id="look-around" class="secondary">Enter the museum</button>
   </div>
 
   <div class="panel hidden" id="signed-in">
@@ -67,6 +72,7 @@
   <div id="msg" class="msg"></div>
   <footer id="foot"></footer>
   <p class="meta">
+    <a href="/about">About the museum and contact</a> ·
     <a href="https://github.com/Wnt/kernel-hive" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
   </p>
 </main>

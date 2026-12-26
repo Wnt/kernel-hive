@@ -14,7 +14,7 @@ def scene_wait(tile_dir, env):
     A relaunch is a boot, so an agent that types the moment `labctl reset`
     returns types into the boot (svi738's `MBASIC` vanished into the MSX
     banner, 2026-10-04). Same rule as serve/reset-tile.sh's scene_wait: no
-    marker naming the new pid, or a scene delay over 90 s (newsos, palmos),
+    marker naming the new pid, or a scene delay over 90 s (newsos),
     means no wait; otherwise up to 3x the delay + 15 s, then return anyway.
     """
 

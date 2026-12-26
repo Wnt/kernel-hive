@@ -8,8 +8,14 @@ The serving process (`osgallery-https-server.py`) runs as its own user and holds
 no key, no guest and no station directory. What it needs done, it asks for here:
 
   * the walk-in pool: claim, release, freeze and end a visitor's clone;
-  * a station's reset to its checkpoint, for the stations the manifest names;
+  * a station's reset to its checkpoint, for the stations the manifest names, asked for
+    or an hour after its last use (idle_reset.py);
   * a station's published certificate hash and signaling document;
+  * stopping a station that is closed to everybody, and starting it again
+    (station_access.py);
+  * what the machines do with each other, counted from logs the serving process may not
+    read (lab_events.py), and the museum's numbers on YouTube and GitHub, since that
+    process may not call out (outside.py);
   * the deploy trigger, whose signing keys only this process reads.
 
 `ops_protocol.py` is the whole vocabulary, and this process answers one user.
@@ -28,6 +34,7 @@ import grp
 import json
 import os
 import pwd
+import re
 import socket
 import socketserver
 import struct
@@ -40,7 +47,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import deploy_hint  # noqa: E402
+import idle_reset  # noqa: E402
+import lab_events  # noqa: E402
 import ops_protocol as wire  # noqa: E402
+import outside  # noqa: E402
 import probes  # noqa: E402
 import station_docs  # noqa: E402
 import tracing  # noqa: E402
@@ -56,6 +66,12 @@ WALKIN_REGISTRY = Path(os.environ.get("WALKIN_REGISTRY", "/data/kernel-hive/regi
 WALKIN_REPO = Path(os.environ.get("WALKIN_REPO", "/data/kernel-hive"))
 DEPLOY_KEYS = Path(os.environ.get("DEPLOY_KEYS", "/etc/kh"))
 DEPLOY_WAKEUP = Path(os.environ.get("DEPLOY_WAKEUP", "/data/vms/streamhost/.kh-reconciler/wakeup"))
+#: One file per station that is out of use. streamhost@.service does not start while
+#: its own is there, whoever asks: a reset, a deploy or a boot of the host.
+WITHDRAWN = Path(os.environ.get("OPS_WITHDRAWN", "/etc/osgallery/withdrawn"))
+#: The address of the museum, by which its own videos are known (outside.py).
+#: Every address of the museum, the main one first (hosts.py).
+PUBLIC_HOSTS = tuple(h for h in os.environ.get("PUBLIC_HOSTS", "").split(",") if h)
 RESET_TIMEOUT_SECS = 180
 #: The serving process ticks at least every WALKIN_TICK_SECS (15). When it has
 #: not for this long, the expiries are enforced from here.
@@ -107,6 +123,9 @@ class Ops:
         self._resets_lock = threading.Lock()
         self._ticked = time.monotonic()
         self._token = os.urandom(8).hex()
+        self.idle_reset = idle_reset.IdleReset(self._resettable, self.restore, self._runs, self._is_withdrawn)
+        self.lab_events = lab_events.LabEvents(lambda: self._resettable().get(lab_events.PRINTER))
+        self.outside = outside.Reader(PUBLIC_HOSTS)
 
     def bring_up(self) -> None:
         """Build the pool's broker, which first clears what an earlier process
@@ -139,8 +158,13 @@ class Ops:
             "get_access": self.get_access,
             "put_access": self.put_access,
             "restore": self.restore,
+            "used": self.used,
             "signal_docs": self.signal_docs,
+            "station_unit": self.station_unit,
+            "units": self.units,
             "hint": self.hint,
+            "deeds": self.deeds,
+            "outside": self.outside.latest,
             "telemetry": self.telemetry.take,
         }.get(method)
         if fn is None:
@@ -184,6 +208,31 @@ class Ops:
                 self._resets.discard(osid)
         return {"rc": proc.returncode, "detail": (proc.stdout or proc.stderr or "").strip()[-4000:]}
 
+    def used(self, name) -> None:
+        """Somebody used a machine by way of the web server: the printer's doors and trays."""
+        wire.check((wire.TEXT,), [name])
+        if name not in self._resettable():
+            raise wire.BadCall("not a station with a checkpoint")
+        self.idle_reset.used(name)
+
+    def deeds(self, token, seq) -> dict:
+        """The rows after `seq`, or all there are for a caller who knew an earlier process."""
+        wire.check((wire.TEXT, wire.NUMBER), [token, seq])
+        return {"token": self._token, "rows": self.lab_events.since(seq if token == self._token else 0)}
+
+    @staticmethod
+    def _resettable() -> dict:
+        tiles = json.loads(SIGNAL_CONFIG.read_text())
+        return {s: tiles.get(s, {}).get("mfpPort") for s in json.loads(GOLDEN_MANIFEST.read_text()).get("tiles", {})}
+
+    @staticmethod
+    def _runs(name: str) -> bool:
+        return "ActiveState=active" in _systemctl("show", "-p", "ActiveState", f"streamhost@{name}.service")
+
+    @staticmethod
+    def _is_withdrawn(name: str) -> bool:
+        return (WITHDRAWN / name).exists()
+
     def signal_docs(self, name) -> dict | None:
         """The published documents of a station or a clone, by its NAME: where
         they are is read here and never taken from the caller."""
@@ -198,11 +247,43 @@ class Ops:
         except (OSError, ValueError):
             return None
 
+    def station_unit(self, name, act) -> None:
+        """Stop a station and keep it stopped, let it start again, or restart it. Returns at once."""
+        wire.check((wire.TEXT, wire.TEXT), [name, act])
+        marker = WITHDRAWN / name
+        if act not in ("stop", "start", "restart") or not _NAME.fullmatch(name):
+            raise wire.BadCall("no such station, or no such act")
+        if name not in json.loads(SIGNAL_CONFIG.read_text()) and not marker.exists():
+            raise wire.BadCall("no such station")
+        if act == "stop":
+            WITHDRAWN.mkdir(mode=0o755, parents=True, exist_ok=True)
+            marker.touch()
+        else:
+            marker.unlink(missing_ok=True)
+        _systemctl(act, "--no-block", f"streamhost@{name}.service")
+        _say(f"{name}: {act}, asked for at /admin/machines")
+
+    def units(self) -> dict:
+        """Station -> what systemd says of its unit: active, inactive, deactivating..."""
+        out = _systemctl("list-units", "--all", "--plain", "--no-legend", "streamhost@*.service")
+        rows = [line.split() for line in out.splitlines()]
+        return {r[0][len("streamhost@") : -len(".service")]: r[2] for r in rows if len(r) > 2}
+
     def hint(self, raw, headers) -> dict:
         if self.hints is None or not isinstance(raw, str) or not isinstance(headers, dict):
             raise wire.BadCall("no hint")
         verdict = self.hints.verify(base64.b64decode(raw), {str(k): str(v)[:200] for k, v in headers.items()})
         return {"code": verdict.code, "reason": verdict.reason}
+
+
+_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
+
+
+def _systemctl(*args) -> str:
+    done = subprocess.run(["systemctl", *args], capture_output=True, text=True, timeout=20, check=False)
+    if done.returncode != 0:
+        raise RuntimeError(f"systemctl {args[0]}: {done.stderr.strip()[-300:]}")
+    return done.stdout
 
 
 class _Handler(socketserver.StreamRequestHandler):
@@ -301,6 +382,10 @@ def main() -> None:
     probes.bind(ops.telemetry)
     server = Server(SOCKET, ops, {0, client.pw_uid}, grp.getgrnam(CLIENT_USER).gr_gid)
     threading.Thread(target=server.serve_forever, daemon=True, name="ops").start()
+    threading.Thread(target=ops.idle_reset.run, daemon=True, name="idle-reset").start()
+    ops.lab_events.start()
+    if PUBLIC_HOSTS:
+        threading.Thread(target=ops.outside.run, daemon=True, name="outside").start()
     _notify_ready()
     _say(f"answering {CLIENT_USER} on {SOCKET}")
     ops.bring_up()

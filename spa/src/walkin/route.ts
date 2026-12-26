@@ -36,5 +36,6 @@ export function isWalkinPath(pathname: string, base = '/'): boolean {
  * signup without the gallery firing fetches their session will be refused.
  */
 export function walkinShape(role: string, pathname: string, base = '/'): boolean {
-  return role === 'walkin' || isWalkinPath(pathname, base);
+  // A guest has the whole collection, whichever address they came in by.
+  return role !== 'guest' && (role === 'walkin' || isWalkinPath(pathname, base));
 }

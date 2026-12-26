@@ -99,7 +99,7 @@ export function galleryUrl() {
  * into at all — `/auth/invite/enter` 404s there. The gated listener
  * (`127.0.0.1:8081` on labhost) is loopback-only and unreachable from CT950.
  * The one gated origin CT950 CAN reach is the public gallery
- * (`https://kernelhive.madekivi.fi`, the one committable domain — rule 1),
+ * (`https://kernelhive.fi`, the one committable domain — rule 1),
  * which is exactly the origin readme-demo-capture.mjs already signs into.
  *
  * So: a probe that must SEE the stream (not just prove the click navigates)

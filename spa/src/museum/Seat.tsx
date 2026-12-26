@@ -5,6 +5,7 @@ import { GONE_MESSAGE } from '../three/streamClient/retryBudget';
 import { useLiveStream } from '../three/useLiveStream';
 import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
+import TurnNotice from '../ui/turn/TurnNotice';
 import type { GestureState, Vec2 } from '../ui/grid/StreamView/types';
 import { useTouchControl } from '../ui/grid/StreamView/useTouchControl';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
@@ -52,13 +53,17 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   const [glass] = useState(() => hall.still(part, vm.id));
   const attrs = useMemo(() => stationAttrs(binding), [binding]);
   const session = useLiveStream(binding, true, { control: true, stationAttrs: attrs });
-  const { phase, control, reconnectNow, noteInput } = session;
+  const { phase, control, reconnectNow, noteInput, turn } = session;
   const [holding, setHolding] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
   /** The model has keys of its own to tap for a keyboard. */
   const [keyed, setKeyed] = useState(true);
   /** In a tall picture it lies on its side, for its keys to be as large as in a wide one. */
   const [turned, setTurned] = useState(onSide);
+  const drawing = deviceDrawingFor(vm.id);
+  /** A few buttons under a tall screen are large enough as they are. */
+  const turnable = Boolean(drawing && !drawing.parts && !drawing.buttons);
+  const directTouch = drawing?.touch === 'stream';
   const live = phase === 'live';
   // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
   const gone = phase === 'error' && session.message === GONE_MESSAGE && !paused;
@@ -72,13 +77,12 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
 
   useEffect(() => {
     onSide = turned;
-    hall.seat.turned = turned;
+    hall.seat.turned = turned && turnable;
     hall.redraw();
-  }, [hall, turned]);
+  }, [hall, turnable, turned]);
 
   // One finger is the trackpad of the station page. The picture is on the glass, so
   // that is where its size on the page is measured, enlarged as it is.
-  const drawing = deviceDrawingFor(vm.id);
   /** A keyboard for the thumbs that is the machine's own. */
   const board = boardFor(vm.id);
   const pointed = drawing?.pointer !== 'none';
@@ -92,7 +96,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
     return wide ? (controlRef.current?.getResolution().w ?? 0) / wide : 1;
   }, [hall]);
   const fingers = useTouchControl({
-    pointerRel, directTouch: drawing?.touch === 'stream', controlRef, pressedButtonsRef: pressed, lastGuestRef: spot,
+    pointerRel, directTouch, controlRef, pressedButtonsRef: pressed, lastGuestRef: spot,
     gestureRef: useRef(WHOLE), stageRef: useRef(null), presentAspect: null, track,
   });
   const { controller, trackpadRef } = fingers;
@@ -159,7 +163,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
         <SeatCursor hall={hall} control={control} cursorRef={fingers.cursorRef} heldRef={fingers.heldRef} />
       )}
       <div ref={buttons} className="museum-corner">
-        {touch && pointed && (
+        {touch && pointed && !directTouch && (
           <button
             {...LOCAL_KEYS}
             type="button"
@@ -171,7 +175,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
             <Icon name="right" />
           </button>
         )}
-        {touch && drawing && !drawing.parts && keyed && (
+        {touch && turnable && keyed && (
           <button
             {...LOCAL_KEYS}
             type="button"
@@ -193,7 +197,8 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
         </button>
       </div>
       {holding && <p className="museum-pill museum-hold" style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>Hold to step back</p>}
-      {!holding && !paused && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
+      {!paused && <TurnNotice turn={turn} name={vm.displayName} />}
+      {!holding && !paused && !turn.blocked && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
       {keyboard && (
         <div ref={keys} className="museum-seat-keys" onPointerDownCapture={() => { if (live) onInput?.(); }}>
           {board ? <MachineKeyboard board={board} control={control} onClose={() => setKeyboard(false)} />

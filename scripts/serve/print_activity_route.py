@@ -22,7 +22,8 @@ it into the notice.
 The front end is asked at most once per SNAPSHOT_S for all callers together.
 
 WHO. The same gate as /mfp and /signal: on the public listener a session whose
-role is `viewer` or `admin` (mfp_route._who), on the LAN listener anyone. Each
+role is `viewer` or `admin`, or any visitor while the collection needs no
+account (mfp_route._who); on the LAN listener anyone. Each
 caller has a token bucket of its own.
 """
 

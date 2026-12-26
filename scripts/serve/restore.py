@@ -2,9 +2,9 @@
 
 Non-destructive (reset-tile.sh only loadvm-restores or cold-boots; it never runs
 savevm), so the exhibit's "Restore to golden" button works for every signed-in
-visitor and, on the LAN, for every script. RESTORE_ENABLE is the operator's
-off-lever; the allowed-osId set (golden-manifest keys) bounds which stations it
-can touch.
+visitor, for everybody while the collection needs no account, and, on the LAN,
+for every script. RESTORE_ENABLE is the operator's off-lever; the allowed-osId
+set (golden-manifest keys) bounds which stations it can touch.
 
 One reset per station at a time, everywhere. On the public listener also: the
 gallery's own Origin, a budget per address, and a pause between two resets of

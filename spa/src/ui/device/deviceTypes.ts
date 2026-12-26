@@ -111,7 +111,15 @@ export interface DeviceDrawing {
    *    panel's pixel space (`screenPixels`); the stream's pointer is off.
    *  Flip the data to 'stream' once the stream's pointer reaches the panel. */
   touch?: 'hardware' | 'stream';
-  /** The panel's own pixel size, for `touch: 'hardware'`. */
+  /** Its keys are a few buttons and no keyboard to type on. */
+  buttons?: boolean;
+  /** A print that lies over the live picture and lets the pointer through: the
+   *  PalmPilot's pen strip. Cut off at `within`, the opening of the case. */
+  over?: { src: string; box: Box; within: Box };
+  /** The panel where no picture is, when it is not dark. */
+  screenGround?: string;
+  /** The panel's own pixel size: the picture is then drawn at a whole multiple of
+   *  it where one fits, and `touch: 'hardware'` counts in it. */
   screenPixels?: { w: number; h: number };
   /** The screen takes no pointer while the hardware port says `starting` and
    *  not yet `flag` (deviceScreenGate.ts); it is covered then, showing `label`.

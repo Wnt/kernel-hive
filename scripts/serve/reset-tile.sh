@@ -103,6 +103,20 @@ ENVF="$TDIR/station.env"
 [ "$STATIONENV" = "-" ] || ENVF="$STATIONENV"
 SOCK="$TDIR/qmp.sock"
 
+# <station>.input is the time of the machine's last use (streamhost last_input.rs), and
+# a reset an hour after it is what idle_reset.py owes. After any good reset nothing is
+# owed, unless somebody has used the machine since this one began.
+USED="${OPS_WAKE_DIR:-/run/streamhost/wake}/$TILEDIR.input"
+BEGAN="$(date +%s%N)"
+# shellcheck disable=SC2317 # called by the trap
+settle_use() {
+  [ "$1" = 0 ] && [ "$RIG" = 0 ] || return 0
+  local at
+  at="$(date -r "$USED" +%s%N 2>/dev/null)" || return 0
+  [ "$at" -gt "$BEGAN" ] || rm -f "$USED"
+}
+trap 'settle_use $?' EXIT
+
 envval() { sed -n "s/^$1=//p" "$ENVF" 2>/dev/null | tail -1; }
 
 # scene_wait: after a COLD relaunch, block until the new emulator is at its
@@ -119,7 +133,7 @@ envval() { sed -n "s/^$1=//p" "$ENVF" 2>/dev/null | tail -1; }
 #   * no marker naming the NEW pid (a launcher older than the marker, or
 #     standby off) -> no wait, exactly the old behaviour;
 #   * a station whose scene takes longer than SCENE_WAIT_MAX_DELAY_S
-#     (newsos 200 s, palmos 600 s) -> no wait either: a visitor watches that
+#     (newsos 200 s) -> no wait either: a visitor watches that
 #     boot rather than a "Restoring" tile, and the gallery endpoint gives this
 #     whole script 180 s;
 #   * otherwise poll up to 3x the delay + 15 s (an emulated-clock delay on a
@@ -226,7 +240,7 @@ qmp_loadvm() {
   python3 - "$SOCK" "$1" <<'PY'
 import socket,json,sys
 sock,snap=sys.argv[1],sys.argv[2]
-s=socket.socket(socket.AF_UNIX); s.settimeout(30); s.connect(sock)
+s=socket.socket(socket.AF_UNIX); s.settimeout(120); s.connect(sock) # android: 20 s, more on a busy host
 buf=b""; stage=0; out=None; done=False
 def send(o): s.sendall((json.dumps(o)+"\r\n").encode())
 while True:

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { KeyBed, KeyBeds } from './keybed';
 
 /** A phone as blender/hq makes them: keys 9 mm apart under an empty node, and a stick beside them. */
-function phone() {
+function phone(others = 0) {
   const model = new Group();
   const machine = new Group();
   machine.scale.setScalar(0.001);
@@ -23,6 +23,13 @@ function phone() {
     });
     keys.add(key);
   });
+  for (let i = 0; i < others; i += 1) {
+    const key = new Mesh(new BoxGeometry(8, 2, 8), material);
+    key.name = `key_o${i}`;
+    key.userData.hq = JSON.stringify({ press: [0, -0.7, 0] });
+    key.position.set(9, 12, 0);
+    keys.add(key);
+  }
   const body = new Mesh(new BoxGeometry(90, 11, 40), new MeshStandardMaterial());
   body.position.set(18, 5.5, 0);
   const charger = new Mesh(new BoxGeometry(10, 10, 10), new MeshStandardMaterial());
@@ -110,14 +117,17 @@ describe('the keys on a model', () => {
     expect(inKeys()).toBe(before);
   });
 
-  it('measures only the keys for a picture they are to fill', () => {
-    const { bed, model } = phone();
+  it('measures only the keys of a keyboard for a picture they are to fill', () => {
+    const { bed, model } = phone(30);
     const wide = (points: Vector3[]) => {
       const x = points.map((point) => model.worldToLocal(point.clone()).x);
       return Math.max(...x) - Math.min(...x);
     };
     expect(wide(bed.corners(true))).toBeCloseTo(0.0444, 2);
     expect(wide(bed.corners())).toBeCloseTo(0.09, 2);
+    // A few buttons are large enough: the whole device stays in the picture.
+    const device = phone();
+    expect(wide(device.bed.corners(true).map((point) => model.localToWorld(device.model.worldToLocal(point))))).toBeCloseTo(0.09, 2);
   });
 
   it('leans the stick the way it is pushed, and back', () => {
@@ -158,5 +168,46 @@ describe('the keys on a model', () => {
     beds.update(1);
     expect(beds.use(new Group())).toBeNull();
     expect(node('key_a').visible).toBe(false);
+  });
+});
+
+/** A round button with its picture printed on it, as a loader makes it of two materials, in a cradle. */
+function printed() {
+  const model = new Group();
+  const machine = new Group();
+  const keys = new Group();
+  const key = new Group();
+  key.name = 'key_memo';
+  key.position.set(4, 2, 0);
+  key.userData.hq = JSON.stringify({ press: [0, -0.6, 0] });
+  const print = new Mesh(new BoxGeometry(6, 0.1, 6), new MeshStandardMaterial({ transparent: true }));
+  const cap = new Mesh(new BoxGeometry(8, 1, 8), new MeshStandardMaterial());
+  key.add(print, cap);
+  keys.add(key);
+  const cradle = new Group();
+  cradle.name = 'cables';
+  cradle.add(new Mesh(new BoxGeometry(400, 4, 400), new MeshStandardMaterial()));
+  machine.add(keys, new Mesh(new BoxGeometry(40, 3, 40), new MeshStandardMaterial()), cradle);
+  model.add(machine);
+  return { bed: KeyBed.of(model)!, print, cap };
+}
+
+describe('a button with a print of its own', () => {
+  it('goes down with the print on it', () => {
+    const { bed, print, cap } = printed();
+    expect(bed.ids).toEqual(['memo']);
+    expect([print.visible, cap.visible]).toEqual([true, false]);
+    bed.update(1, new Map([['memo', 1]]));
+    expect(cap.visible).toBe(true);
+    expect(cap.position.y).toBeCloseTo(1.4);
+    expect(print.position.y).toBeCloseTo(1.4);
+    bed.update(1, new Map());
+    expect(print.position.y).toBeCloseTo(2);
+  });
+
+  it('is in a case that ends where the cradle begins', () => {
+    const { bed } = printed();
+    expect(bed.touches(new Ray(new Vector3(18, 50, 0), new Vector3(0, -1, 0)))).toBe(true);
+    expect(bed.touches(new Ray(new Vector3(100, 50, 0), new Vector3(0, -1, 0)))).toBe(false);
   });
 });

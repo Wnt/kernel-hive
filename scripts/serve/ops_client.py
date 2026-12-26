@@ -67,6 +67,22 @@ def restore(osid: str) -> dict:
     return call("restore", osid, timeout=RESTORE_TIMEOUT_SECS)
 
 
+_USED: dict = {}
+
+
+def used(station: str) -> None:
+    """Somebody used the machine in a way its own daemon does not see (idle_reset.py).
+    Told at most once a minute, and never in the way of what they asked for."""
+    now = time.monotonic()
+    if not enabled() or now - _USED.get(station, -60.0) < 60.0:
+        return
+    _USED[station] = now
+    try:
+        call("used", station, timeout=2.0)
+    except OpsError as exc:
+        sys.stderr.write(f"[serve] {exc}\n")
+
+
 def signal_docs(name: str) -> dict:
     """`station_docs.read` for a station or clone, by name."""
     docs = call("signal_docs", name, timeout=10.0)

@@ -11,24 +11,26 @@ echo    ============================================================
 echo.
 echo      Send a letter to:
 echo.
-echo      [A]  HP Printer          [J]  Slackware
-echo      [B]  Debian 2.2          [K]  SuSE Linux 6.4
-echo      [C]  FreeBSD             [L]  Ubuntu
-echo      [D]  Magic Cap           [M]  Windows 2000
-echo      [E]  NetBSD              [N]  Windows 3.11
-echo      [F]  OpenBSD             [O]  Windows 95
-echo      [G]  OS/2 Warp           [P]  Windows 98
-echo      [H]  PC-BSD              [Q]  Windows NT 4.0
-echo      [I]  Red Hat 6.2         [R]  Windows XP
+echo      [A]  HP Printer          [K]  Slackware
+echo      [B]  DataRover 840       [L]  SuSE Linux 6.4
+echo      [C]  Debian 2.2          [M]  Ubuntu
+echo      [D]  FreeBSD             [N]  Windows 2000
+echo      [E]  Magic Cap           [O]  Windows 3.11
+echo      [F]  NetBSD              [P]  Windows 95
+echo      [G]  OpenBSD             [Q]  Windows 98
+echo      [H]  OS/2 Warp           [R]  Windows NT 4.0
+echo      [I]  PC-BSD              [S]  Windows XP
+echo      [J]  Red Hat 6.2
 echo.
 echo      [1]  Wait for a fax            [2]  Read received faxes
 echo      [0]  Back to the menu
 echo    ============================================================
 echo.
-choice /C:ABCDEFGHIJKLMNOPQR120 /N Pick a letter or a number:
-if errorlevel 21 goto BACK
-if errorlevel 20 goto READ
-if errorlevel 19 goto WAIT
+choice /C:ABCDEFGHIJKLMNOPQRS120 /N Pick a letter or a number:
+if errorlevel 22 goto BACK
+if errorlevel 21 goto READ
+if errorlevel 20 goto WAIT
+if errorlevel 19 goto S
 if errorlevel 18 goto R
 if errorlevel 17 goto Q
 if errorlevel 16 goto P
@@ -53,70 +55,74 @@ set TEL=555-0150
 set WHO=HP Printer
 goto WRITE
 :B
+set TEL=555-0184
+set WHO=DataRover 840
+goto WRITE
+:C
 set TEL=555-0122
 set WHO=Debian 2.2
 goto WRITE
-:C
+:D
 set TEL=555-0141
 set WHO=FreeBSD
 goto WRITE
-:D
+:E
 set TEL=555-0197
 set WHO=Magic Cap
 goto WRITE
-:E
+:F
 set TEL=555-0114
 set WHO=NetBSD
 goto WRITE
-:F
+:G
 set TEL=555-0130
 set WHO=OpenBSD
 goto WRITE
-:G
+:H
 set TEL=555-0140
 set WHO=OS/2 Warp
 goto WRITE
-:H
+:I
 set TEL=555-0108
 set WHO=PC-BSD
 goto WRITE
-:I
+:J
 set TEL=555-0162
 set WHO=Red Hat 6.2
 goto WRITE
-:J
+:K
 set TEL=555-0115
 set WHO=Slackware
 goto WRITE
-:K
+:L
 set TEL=555-0164
 set WHO=SuSE Linux 6.4
 goto WRITE
-:L
+:M
 set TEL=555-0112
 set WHO=Ubuntu
 goto WRITE
-:M
+:N
 set TEL=555-0120
 set WHO=Windows 2000
 goto WRITE
-:N
+:O
 set TEL=555-0131
 set WHO=Windows 3.11
 goto WRITE
-:O
+:P
 set TEL=555-0195
 set WHO=Windows 95
 goto WRITE
-:P
+:Q
 set TEL=555-0198
 set WHO=Windows 98
 goto WRITE
-:Q
+:R
 set TEL=555-0196
 set WHO=Windows NT 4.0
 goto WRITE
-:R
+:S
 set TEL=555-0101
 set WHO=Windows XP
 goto WRITE

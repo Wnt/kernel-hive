@@ -92,6 +92,7 @@ from fleet_rollout_policy import (  # noqa: E402,F401
     CONSOLE_FLOOR,
     REGISTRY,
     SAFE_TILE,
+    VISITOR_SKIP,
     claim_owner,
     claim_token_match,
     classify,
@@ -105,6 +106,7 @@ from fleet_rollout_policy import (  # noqa: E402,F401
     promotable,
     relative_floor,
     risk_score,
+    split_busy,
 )
 
 # build-deploy.sh's verified-canary gate: "<artifact> <tile>" on one line.
@@ -473,6 +475,14 @@ def main(argv=None):
     step("applying")
     for n, wave in enumerate(waves, 1):
         print(f"\n  {BOLD}wave {n}/{len(waves)}: {' '.join(wave)}{OFF}")
+        if not args.include_busy:
+            wave, busy = split_busy(wave, probe("state", *wave)["tiles"])
+            for station in busy:
+                warn(f"{station}: a visitor connected since the plan was made — left alone")
+                doc["skips"][station] = VISITOR_SKIP
+            if not wave:
+                save_state(path, doc)
+                continue
         before = before_frames(wave, args.no_frame_gate)
         started = restart_wave(wave) if args.mode == "restart" else promote_wave(wave, live, canary_tile)
         bad = list(wave) if not started else []

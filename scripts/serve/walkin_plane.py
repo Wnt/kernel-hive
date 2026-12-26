@@ -30,6 +30,7 @@ museum, not a dependency of it.
 
 from __future__ import annotations
 
+import json
 import sys
 import threading
 import time
@@ -43,6 +44,10 @@ from walkin import routes as walkin_routes
 
 # The pool, or None on a box with no walk-in registry.
 BROKER = None
+#: The load guard (serve/capacity.py): nobody without a copy gets one while it is true.
+HOST_FULL = lambda: False  # noqa: E731
+#: Tells the pool and the stations which machines are closed (serve/station_access.py).
+CLOSED_MACHINES = lambda: None  # noqa: E731
 # The broker's routes, TAKEN FROM the module that answers them — never a second
 # copy. This was a hand-kept tuple of four until 2026-09-11, when `/walkin/engage`
 # landed with a handler and a gate entry and no line here, and 404ed on the live
@@ -115,6 +120,7 @@ def _bring_up(auth):
 
 
 def _set_switch(auth):
+    CLOSED_MACHINES()
     BROKER.access = auth.walkin.access()
     BROKER.set_drain(auth.walkin.draining())
 
@@ -261,6 +267,10 @@ def dispatch(handler, path: str, method: str, auth, origin: str) -> bool:
         return True
     if BROKER is None or path not in API:
         return False
+    if path == "/walkin/claim" and HOST_FULL() and own_for(user) is None:
+        body = {"error": "The museum's computer is full right now. Please try again in a few minutes."}
+        handler._send(503, json.dumps(body), "application/json", cache=False)
+        return True
     # The effective switch position FOR THIS CALLER. `invited` means the plane
     # is reachable by invited accounts only, so a walk-in account still holding
     # a cookie from an Open window is told what a stranger is told when the

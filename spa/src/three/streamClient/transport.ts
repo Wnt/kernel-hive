@@ -17,6 +17,12 @@ import { noteTransportClosed } from './analyticsEvents';
 import { setTransportFacts, clearTransportFacts } from './transportFacts';
 import { openDatagramWriter, type DatagramDuplexLike } from './datagramWriter';
 import { endVitals } from './vitals';
+import { oneStreamUrl, readOneStream } from './serverStreams';
+import { inputContext, inputOpened } from './inputAck';
+import {
+  CLOSED_PREFIX, NO_ANSWER, UNOPENED_PREFIX, closeContext, describeCleanClose, describeCloseError,
+} from './closeReason';
+import { transportRoute } from '../transportRoute';
 
 /** How long WebTransport may sit in `ready` before we record the silence as
  *  evidence. Chrome gives up on a blackholed QUIC handshake at its own idle
@@ -24,11 +30,14 @@ import { endVitals } from './vitals';
  *  never be written on the very networks it exists to describe. Still well
  *  above a healthy handshake, which completes in well under a second. */
 const CONNECT_STALL_MS = 3000;
+/** … and how long before a page that never had a session tries another path. */
+const NO_ANSWER_MS = 5000;
 import {
   INPUT_CLASSES,
   KIND_VIDEO,
   KIND_AUDIO,
   KIND_PARAMS,
+  KIND_ONE,
   T_PING,
   IS_FIREFOX,
   IS_FIREFOX_ANDROID,
@@ -64,6 +73,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
         .catch(() => { if (this.hwDecodeOk === null) this.hwDecodeOk = false; });
     } catch { this.hwDecodeOk = false; }
   }
+  let opening = false;
   try {
     const sig = await fetchSignal(this.cfg.signalEndpoint);
     if (this.disposed) return;
@@ -102,7 +112,8 @@ export async function connectImpl(this: StreamClient): Promise<void> {
       } catch { /* inconclusive probe; configure() will provide the real result */ }
     }
 
-    const wt = new WebTransport(sig.url, {
+    opening = true;
+    const wt = new WebTransport(oneStreamUrl(sig.url), {
       serverCertificateHashes: [{ algorithm: 'sha-256', value: sig.certHash }],
       // Prefer latency over throughput for the client→server direction (spec
       // hint; UAs without the knob simply ignore it).
@@ -136,8 +147,8 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // all and this await simply never settles: no throw, no `wt-close`, no
     // telemetry, forever. The session then looks identical to "the visitor is
     // just sitting there". Emit one row while it is still hanging so the
-    // silence itself becomes evidence. Purely observational — the await is
-    // untouched and the retry logic above still owns the decision to give up.
+    // silence itself becomes evidence. The await itself is cut short only while
+    // the page has another path to try (transportRoute.ts).
     const stallTimer = window.setTimeout(() => {
       logClientEvent(
         'connect-stalled',
@@ -145,11 +156,20 @@ export async function connectImpl(this: StreamClient): Promise<void> {
       );
       flushNow();
     }, CONNECT_STALL_MS);
+    let answerTimer = 0;
     try {
-      await wt.ready;
+      await (transportRoute.untried ? Promise.race([wt.ready, new Promise<never>((_, reject) => {
+        answerTimer = window.setTimeout(() => {
+          // It may still open one day; nobody is waiting for it then.
+          void wt.ready.then(() => wt.close()).catch(() => { /* it never did */ });
+          reject(new Error(NO_ANSWER));
+        }, NO_ANSWER_MS);
+      })]) : wt.ready);
     } finally {
       clearTimeout(stallTimer);
+      clearTimeout(answerTimer);
     }
+    transportRoute.opened();
     if (this.disposed) { try { wt.close(); } catch { /* noop */ } return; }
     this.wtReady = true;
     this.sessionReadyAt = performance.now();
@@ -181,6 +201,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // stall a keypress. The server's accept_uni router reads the tag and demuxes
     // to input::handle. Opened eagerly here (before any input can be sent) so the
     // synchronous send* methods just look up a ready writer.
+    inputOpened(this);
     for (const tag of INPUT_CLASSES) {
       try {
         const s = await wt.createUnidirectionalStream();
@@ -201,24 +222,30 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // finished'; a REJECTED one = a QUIC/transport error → 'transport-down'.
     // `this.wt === wt` guards a session we already replaced ourselves (poisoned-
     // session rebuild) from reporting its own teardown as a drop.
+    const around = () => `${inputContext(this)} ${closeContext({
+      now: performance.now(), readyAt: this.sessionReadyAt, lastDataAt: this.lastServerDataAt,
+      streams: this.uniStreamsSeen, rttMs: this.lastRtt,
+    })}`;
     void wt.closed
-      .then(() => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'server-finished'; noteTransportClosed('server-finished', this.stationId); logClientEvent('wt-close', 'clean close (server-finished)'); this.setState(false, 'session closed'); } })
-      .catch((e) => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'transport-down'; noteTransportClosed('transport-down', this.stationId); logClientEvent('wt-close', `transport error: ${String(e)}`); this.setState(false, `closed: ${String(e)}`); } });
+      .then((info) => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'server-finished'; noteTransportClosed('server-finished', this.stationId); logClientEvent('wt-close', `clean close (server-finished) ${describeCleanClose(info)} ${around()}`); this.setState(false, 'session closed'); } })
+      .catch((e) => { if (!this.disposed && this.wt === wt && !this.transportDown) { this.wtReady = false; this.transportDown = true; this.exitReason = 'transport-down'; noteTransportClosed('transport-down', this.stationId); logClientEvent('wt-close', `transport error: ${describeCloseError(e)} ${around()}`); this.setState(false, `${CLOSED_PREFIX}${String(e)}`); } });
   } catch (e) {
     // A session that reached `ready` and then failed in this function is ours
     // to close: dispose() only closes a transport it saw `wtReady` for, and
     // the line below clears that. Without this, Safari's four failed attempts
     // each left a live QUIC session open behind the poster.
     if (this.wtReady && this.wt) { try { this.wt.close(); } catch { /* already gone */ } }
+    const unopened = opening && !this.wtReady;
     this.wtReady = false;
-    this.stats.lastError = `connect: ${String(e)}`;
+    this.stats.lastError = (e as Error)?.message === NO_ANSWER ? NO_ANSWER
+      : `${unopened ? UNOPENED_PREFIX : 'connect: '}${String(e)}`;
     this.exitReason = 'transport-down';
     // The THIRD term a WebTransport session can end on, and the one with no
     // session to close: connect() threw before `ready` ever settled. Named
     // apart from 'transport-down' because they are different faults — one is a
     // link that died, the other is a link that never opened.
     noteTransportClosed('connect-failed', this.stationId);
-    logClientEvent('wt-close', `connect failed: ${String(e)}`);
+    logClientEvent('wt-close', `connect failed: ${describeCloseError(e)}`);
     this.setState(false, this.stats.lastError);
   }
 }
@@ -366,6 +393,19 @@ export function rebuildPoisonedSessionImpl(this: StreamClient, oldWt: WebTranspo
   void this.connect();
 }
 
+/** One record: what a stream carries, or a part of the one stream. */
+async function handleRecord(client: StreamClient, br: ByteReader, kind: number | null) {
+  if (kind === KIND_VIDEO) {
+    client.feedVideoAU(await br.readToEnd());
+  } else if (kind === KIND_AUDIO) {
+    await client.audioPlayer.handleStream(br);
+  } else if (kind === KIND_PARAMS) {
+    await client.handleParamsStream(br);
+  } else {
+    await br.readToEnd(); // unknown kind → drain + drop
+  }
+}
+
 export async function handleStreamImpl(this: StreamClient, rs: ReadableStream<Uint8Array>) {
   try {
     if (this.wireVersion < 2) {
@@ -378,15 +418,8 @@ export async function handleStreamImpl(this: StreamClient, rs: ReadableStream<Ui
     // Tagged: first byte selects the payload kind.
     const br = new ByteReader(rs.getReader());
     const kind = await br.readU8();
-    if (kind === KIND_VIDEO) {
-      this.feedVideoAU(await br.readToEnd());
-    } else if (kind === KIND_AUDIO) {
-      await this.audioPlayer.handleStream(br);
-    } else if (kind === KIND_PARAMS) {
-      await this.handleParamsStream(br);
-    } else {
-      await br.readToEnd(); // unknown kind → drain + drop
-    }
+    if (kind === KIND_ONE) await readOneStream(this, br, (record, tag) => handleRecord(this, record, tag));
+    else await handleRecord(this, br, kind);
   } catch (e) {
     this.stats.lastError = `stream: ${String(e)}`;
   }
@@ -395,7 +428,7 @@ export async function handleStreamImpl(this: StreamClient, rs: ReadableStream<Ui
 /** Surface one terminal state for a transport that has become unusable even
  *  though Firefox/QUIC has not settled `wt.closed` yet. The React hook owns the
  *  retry and will dispose this client after receiving onState(false). */
-export function dropStaleSessionImpl(this: StreamClient, reason: 'ping-timeout' | 'stream-stalled', detail: string) {
+export function dropStaleSessionImpl(this: StreamClient, reason: 'ping-timeout' | 'stream-stalled' | 'input-lost', detail: string) {
   if (this.disposed || this.transportDown || !this.wt) return;
   this.transportDown = true;
   this.exitReason = reason;

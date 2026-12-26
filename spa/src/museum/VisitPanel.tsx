@@ -40,6 +40,7 @@ export default function VisitPanel({ tour, part, walking, held, aimed, button, w
       <nav className="museum-bar" aria-label="Museum">
         <span>
           <Link className="museum-icon" to="/grid" aria-label="All machines on one page" title="All machines on one page"><Icon name="grid" /></Link>
+          <Link className="museum-icon" to="/about" aria-label="About the museum, and how to reach it" title="About the museum"><Icon name="about" /></Link>
           {door && <a className="museum-icon" href="/login" aria-label={door} title={door}><Icon name="enter" /></a>}
         </span>
         <button type="button" className="museum-icon" aria-label="Find a machine or a room" title="Find a machine or a room" onClick={onFind}>

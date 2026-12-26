@@ -19,6 +19,14 @@ type RestoreState = 'idle' | 'busy' | 'ok' | 'err';
 export const FRAME_WATCH_TIMEOUT_MS = 8000;
 export const FRAME_WATCH_POLL_MS = 100;
 
+/** The host resets a machine only so often (scripts/serve/restore.py): nothing broke, the visitor just waits. */
+class TooSoon extends Error {
+  constructor(retryAfter: string | null) {
+    const secs = Math.ceil(Number(retryAfter));
+    super(`Please wait ${secs > 0 ? `${secs} seconds` : 'a moment'} before restoring again`);
+  }
+}
+
 // ---- RESTORE TO CHECKPOINT (streamhost only) ---------------------------------
 //  Non-destructive host-side reset of THIS station to its curated checkpoint scene
 //  (the same clean starting state the input regression suite certifies). Same
@@ -142,6 +150,7 @@ export function useRestoreFlow({
       headers: { 'Content-Type': 'application/json' },
     })
       .then((r) => {
+        if (r.status === 429) throw new TooSoon(r.headers.get('Retry-After'));
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         setRestoreState('ok');
         pending.current?.flow.step('reset');
@@ -153,7 +162,8 @@ export function useRestoreFlow({
         // U1 finding B1: this used to be console-only — a visitor saw the panel
         // close and nothing else. Same auto-dismiss shape as the fullscreen
         // rejection toast (useCinemaMode.ts's setFsError).
-        setRestoreError(e instanceof Error && e.message ? `Restore failed: ${e.message}` : 'Restore failed');
+        setRestoreError(e instanceof TooSoon ? e.message
+          : e instanceof Error && e.message ? `Restore failed: ${e.message}` : 'Restore failed');
         if (restoreErrorTimer.current) clearTimeout(restoreErrorTimer.current);
         restoreErrorTimer.current = window.setTimeout(() => setRestoreError(null), 6000);
         settle('fail', 'resetFailed');

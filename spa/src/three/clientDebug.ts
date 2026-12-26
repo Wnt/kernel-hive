@@ -34,18 +34,20 @@ import { logRecord } from '../analytics/logSink';
 import { postTelemetry } from '../analytics/beacon';
 import { getAdminToken } from './adminAuth';
 import { describeEnvironment, setBootRole } from './clientEnvironment';
+import { fitEvalEnvelope, safeSerializeEvalValue, thrownStack, thrownString } from './evalResult';
 // The bundle id every lane that names a build reads — the /traces resource
 // envelope, this file's /clientlog batches, its snapshots. Not re-derived here.
 import { BUILD_ID } from '../analytics/build';
 
 const FLUSH_MS = 5000;          // normal batching cadence
 const VERBOSE_FLUSH_MS = 1000;  // verbose mode lowers batching latency
-const POLL_MS = 5000;           // /clientcmd poll cadence while a station is open
+const POLL_MS = 5000;           // /clientcmd poll cadence at a machine, or while an operator is here
+const IDLE_POLL_MS = 60_000;    // and elsewhere: a full museum of idle pages is most of the server's work
+const OPERATOR_MS = 600_000;    // an operator who sent a command is here for this long
 const MAX_DETAIL = 512;         // per-contract detail cap
 const MAX_PENDING = 200;        // drop-oldest bound so a failing POST can't grow RAM
 const MAX_BATCH_CHARS = 14000;  // stay under the server's 16KiB body cap
 const SNAP_CHUNK = 480;         // snapshot JSON is chunked to respect MAX_DETAIL
-const EVAL_RESULT_MAX = 16 * 1024; // cap reassembled eval-result telemetry
 
 interface ClientLogEvent {
   ts: number;
@@ -114,6 +116,7 @@ let tileOwner: DebugTileOwner = 0;
 let nextTileOwner = 1;
 let snapshotHook: (() => unknown) | null = null;
 let pollTimer = 0;
+let operatorUntil = 0;
 let lastSeq = -1; // -1 → next poll is a BASELINE sync (record seq, execute nothing)
 let pagehideHooked = false;
 let bootLogged = false;
@@ -308,7 +311,7 @@ export function clearDebugTile(tile?: string, owner?: DebugTileOwner): void {
   tileOwner = 0;
   // The poller deliberately keeps running: it belongs to the TAB, not to the
   // station. A visitor who backed out of a broken station is exactly who an
-  // operator still wants to reach.
+  // operator still wants to reach, though it asks once a minute from now on.
 }
 
 /**
@@ -341,8 +344,18 @@ export function initClientDebug(role?: string, opts: { poll?: boolean } = {}): v
 
 function startPoller() {
   if (typeof window === 'undefined') return;
-  if (!pollTimer) pollTimer = window.setInterval(() => { void poll(); }, POLL_MS);
-  void poll(); // immediate first poll (baseline sync on a fresh page)
+  window.clearTimeout(pollTimer);
+  // Immediate first poll: baseline sync on a fresh page, and at a machine from its first second.
+  void poll().finally(nextPoll);
+}
+
+function nextPoll() {
+  window.clearTimeout(pollTimer);
+  if (pollDenied) return;
+  const quick = activeTile !== null || verbose || Date.now() < operatorUntil;
+  // Spread out, so that pages opened together do not keep asking together.
+  const wait = quick ? POLL_MS : IDLE_POLL_MS * (0.8 + 0.4 * Math.random());
+  pollTimer = window.setTimeout(() => { void poll().finally(nextPoll); }, wait);
 }
 
 // Set only if the server tells us this tab may not poll at all — which now means
@@ -379,6 +392,7 @@ async function poll(): Promise<void> {
     }
     for (const c of Array.isArray(doc.cmds) ? doc.cmds : []) {
       if (typeof c?.seq === 'number' && c.seq > lastSeq) lastSeq = c.seq;
+      operatorUntil = Date.now() + OPERATOR_MS;
       await execCmd(c);
     }
     if (top > lastSeq) lastSeq = top;
@@ -438,119 +452,6 @@ async function execCmd(c: ClientCmd): Promise<void> {
     }
     logClientEvent('cmd-ack', `${c.cmd} seq=${seq} executed`);
   } catch { /* command execution must never take the poller down */ }
-}
-
-/** JSON serialization for arbitrary diagnostic values. The replacer avoids
- * throwing on the common browser values that plain JSON.stringify cannot
- * represent and gives DOM nodes a compact, non-recursive summary. */
-function safeSerializeEvalValue(out: unknown): string {
-  try {
-    const seen = new WeakSet<object>();
-    const encoded = JSON.stringify(out, (_key, value: unknown) => {
-      if (typeof value === 'undefined') return '[Undefined]';
-      if (typeof value === 'function') return '[Function]';
-      if (typeof value === 'bigint') return `[BigInt ${String(value)}]`;
-      if (typeof value === 'symbol') return String(value);
-      if (value && typeof value === 'object') {
-        if (seen.has(value)) return '[Circular]';
-        seen.add(value);
-        if (value instanceof Error) {
-          return {
-            name: value.name,
-            message: value.message,
-            stack: value.stack,
-            cause: (value as Error & { cause?: unknown }).cause,
-          };
-        }
-        if (typeof Node !== 'undefined' && value instanceof Node) {
-          const node = value as Node & {
-            tagName?: string;
-            id?: string;
-            className?: string;
-          };
-          const tag = node.tagName || node.nodeName || 'Node';
-          const id = node.id ? `#${node.id}` : '';
-          const cls = typeof node.className === 'string' && node.className.trim()
-            ? `.${node.className.trim().split(/\s+/).join('.')}`
-            : '';
-          return `[DOM ${tag}${id}${cls}]`;
-        }
-      }
-      return value;
-    });
-    if (typeof encoded === 'string') return encoded;
-  } catch { /* fall through to String */ }
-  try { return String(out); } catch { return '[Unserializable]'; }
-}
-
-function thrownString(err: unknown): string {
-  try { return String(err); } catch { return '[Unprintable thrown value]'; }
-}
-
-function thrownStack(err: unknown): string {
-  try {
-    if (err && typeof err === 'object' && 'stack' in err) {
-      const stack = (err as { stack?: unknown }).stack;
-      return stack == null ? '' : String(stack);
-    }
-  } catch { /* hostile getter */ }
-  return '';
-}
-
-/** Keep the complete eval-result as valid JSON while bounding it to 16 KiB.
- * String fields are proportionally shortened until the encoded envelope fits;
- * the explicit marker makes loss visible to the operator. */
-function fitEvalEnvelope(envelope: Record<string, unknown>): string {
-  try {
-    let payload = asciiJson(envelope);
-    if (payload.length <= EVAL_RESULT_MAX) return payload;
-
-    const strings = Object.entries(envelope)
-      .filter((entry): entry is [string, string] =>
-        ['result', 'error', 'stack'].includes(entry[0]) && typeof entry[1] === 'string');
-    const marker = '…[truncated]';
-    let lo = 0;
-    let hi = 1;
-    let best = asciiJson({
-      seq: envelope.seq,
-      sessionId: envelope.sessionId,
-      ok: envelope.ok,
-      truncated: true,
-    });
-    for (let attempt = 0; attempt < 24; attempt++) {
-      const ratio = (lo + hi) / 2;
-      const candidate: Record<string, unknown> = { ...envelope, truncated: true };
-      for (const [key, value] of strings) {
-        const keep = Math.floor(value.length * ratio);
-        candidate[key] = keep < value.length ? `${value.slice(0, keep)}${marker}` : value;
-      }
-      payload = asciiJson(candidate);
-      if (payload.length <= EVAL_RESULT_MAX) {
-        best = payload;
-        lo = ratio;
-      } else {
-        hi = ratio;
-      }
-    }
-    return best;
-  } catch (err) {
-    return asciiJson({
-      seq: envelope.seq,
-      sessionId: envelope.sessionId,
-      ok: false,
-      error: `eval result serialization failed: ${thrownString(err)}`,
-    });
-  }
-}
-
-/** The server caps request bodies in bytes while telemetry batching measures
- * JSON text length. Escaping non-ASCII code units keeps those units identical
- * for eval payloads, including astral characters represented as surrogate
- * pairs, so a 16 KiB character cap cannot become a larger UTF-8 upload. */
-function asciiJson(value: unknown): string {
-  return JSON.stringify(value).replace(/[\u007f-\uffff]/g, (char) =>
-    `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
-  );
 }
 
 /** Queue one complete eval response using the snapshot chunk wire format. */

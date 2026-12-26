@@ -51,6 +51,8 @@ pub(super) struct DatagramCtx {
     pub skip_count: Arc<AtomicU64>,
     pub strace: Arc<SessionTrace>,
     pub sess_id: u64,
+    /// A viewer's moves go nowhere (session_ticket.rs); its ping and stats do.
+    pub view_only: bool,
 }
 
 pub(super) fn spawn_datagram_plane(ctx: DatagramCtx) {
@@ -65,6 +67,7 @@ pub(super) fn spawn_datagram_plane(ctx: DatagramCtx) {
         skip_count,
         strace,
         sess_id,
+        view_only,
     } = ctx;
 
     // MOVE COALESCER for the dbus (abs/rel) stations — mirrors warpd.rs. The datagram
@@ -175,6 +178,8 @@ pub(super) fn spawn_datagram_plane(ctx: DatagramCtx) {
                     if let Some(r) = crate::abr::parse_report(&p) {
                         abr.submit(sess_id, r, skip_count.load(Ordering::Relaxed));
                     }
+                } else if view_only {
+                    // Watching only.
                 } else if let (Some(tx), true) = (&move_tx, p[0] == 1 || p[0] == 4) {
                     // Move -> coalescer (never blocks). Instant only when tel on.
                     strace.mark_first_input("datagram");

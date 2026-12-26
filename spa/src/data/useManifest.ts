@@ -5,6 +5,7 @@ import { useSession } from './SessionContext';
 import { exhibitVm, loadWalkinExhibits } from '../walkin/manifest';
 import { walkinShape } from '../walkin/route';
 import type { RuntimeVMManifestEntry, VMManifestEntry } from '../types';
+import type { Session } from './session';
 import { reach } from '../analytics';
 
 // Boot-video index (BOOT-VIDEO-REPLAY-SPEC §4): a static WEBROOT/boot/index.json
@@ -68,6 +69,14 @@ export function storedLineup(
   return entries.filter((vm) => vm.transport !== 'showcase');
 }
 
+/** The rows with the machines this visitor cannot use turned into exhibits: a picture and a card. */
+export function closeMachines<T extends RuntimeVMManifestEntry>(rows: readonly T[], closed: Session['closed']): T[] {
+  return rows.map((row) => {
+    const why = closed?.[row.id];
+    return why ? { ...row, transport: 'showcase', signalEndpoint: null, closed: why } : row;
+  });
+}
+
 // Fetch the public lineup at runtime so registry-only additions using an existing
 // archetype appear without rebuilding the Vite bundle. There is no bundled copy:
 // a failed fetch leaves the museum empty and says so in the console (see
@@ -75,7 +84,7 @@ export function storedLineup(
 // best-effort overlay.
 export function useManifest() {
   const setVMs = useMuseum((s) => s.setVMs);
-  const { role } = useSession();
+  const { role, closed } = useSession();
   // The signed-out stranger on /walkin has no role yet and must not fire the
   // gallery's gated fetches either — see walkin/route.ts.
   const walkin = walkinShape(role, window.location.pathname, import.meta.env.BASE_URL);
@@ -95,7 +104,7 @@ export function useManifest() {
       if (walkin) {
         const exhibits = await loadWalkinExhibits();
         if (cancelled) return;
-        setVMs(exhibits.map(exhibitVm));
+        setVMs(closeMachines(exhibits.map(exhibitVm), closed));
         return;
       }
       const manifest = await loadGalleryManifest();
@@ -116,7 +125,7 @@ export function useManifest() {
         // was a fetch nobody used, addressed to a role that cannot use it.
         const boot = await fetchBootIndex();
         if (cancelled) return;
-        setVMs(lineup.map((vm) => withBoot(vm, boot)));
+        setVMs(closeMachines(lineup.map((vm) => withBoot(vm, boot)), closed));
         return;
       }
       // Nothing came back, so ask through the walk-in door before giving up.
@@ -149,8 +158,8 @@ export function useManifest() {
           "[gallery-manifest] no lineup from the gallery manifest or the walk-in projection — publish it with 'serve-https-spa.sh manifests'",
         );
       }
-      setVMs(exhibits.map(exhibitVm));
+      setVMs(closeMachines(exhibits.map(exhibitVm), closed));
     })();
     return () => { cancelled = true; };
-  }, [setVMs, walkin]);
+  }, [setVMs, walkin, closed]);
 }

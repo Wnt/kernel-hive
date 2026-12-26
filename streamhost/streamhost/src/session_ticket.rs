@@ -18,6 +18,19 @@
 //              signed = v1|<tile>|<exp>|<nonce>
 //              sig    = base64url-nopad HMAC-SHA256(key, signed)
 //
+//  A second form also bounds the SESSION, for a museum with a line at the machine
+//  (scripts/serve/capacity.py):
+//
+//              path   = /wt/<exp>.<nonce>.<sig>.<until>.<mode>
+//              signed = v2|<tile>|<exp>|<nonce>|<until>|<mode>
+//
+//  `until` is when the daemon closes the session (unix seconds, 0 for never) and
+//  `mode` is `p` to play or `v` to view: the input of a viewer is dropped. The
+//  gateway mints it only for a daemon whose signaling.json says `"ticket": 2`.
+//  Turns follow one another and are equally long, so the player with the latest
+//  `until` is the one whose turn it is: their coming ends any earlier player's
+//  session, also one whose page went silent and was taken for gone.
+//
 //  The station is signed in, so a ticket minted for one exhibit cannot be replayed
 //  against another. Replay WITHIN the ticket's lifetime by whoever already holds
 //  it is deliberately not addressed: it travels inside the visitor's own TLS
@@ -26,13 +39,96 @@
 
 use base64::Engine;
 use sha2::{Digest, Sha256};
+use tokio::sync::watch;
 
 /// Refuse a ticket whose expiry is further out than this, however well signed.
 /// The gateway picks the real TTL (minutes); this only bounds the blast radius
 /// of a gateway bug or a stolen ticket to something survivable.
 const MAX_TTL_SECS: u64 = 3600;
 
+/// The newest ticket form this daemon reads, published in signaling.json.
+pub const VERSION: u8 = 2;
+
 const BLOCK: usize = 64;
+
+/// What the ticket allows the session it opened.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct Grant {
+    /// When the daemon ends the session, in unix seconds.
+    until: Option<u64>,
+    /// The session watches; its input goes nowhere.
+    pub view_only: bool,
+}
+
+/// The end of the latest turn that has begun at this daemon's station.
+fn latest_turn() -> &'static watch::Sender<u64> {
+    static LATEST: std::sync::OnceLock<watch::Sender<u64>> = std::sync::OnceLock::new();
+    LATEST.get_or_init(|| watch::Sender::new(0))
+}
+
+impl Grant {
+    /// The end of the turn this session plays in, if it has one.
+    fn turn(self) -> Option<u64> {
+        self.until.filter(|_| !self.view_only)
+    }
+
+    fn begin(self, latest: &watch::Sender<u64>) -> Result<(), &'static str> {
+        let Some(until) = self.turn() else {
+            return Ok(());
+        };
+        latest.send_if_modified(|end| {
+            let later = until > *end;
+            *end = until.max(*end);
+            later
+        });
+        if until < *latest.borrow() {
+            return Err("somebody else has played since this turn");
+        }
+        Ok(())
+    }
+
+    /// Returns when the session's time is up, and never for one without an end.
+    /// The wall clock is read again every so often: `until` is a time of day, and
+    /// a monotonic sleep of an hour would not follow a clock that was set.
+    pub async fn over(self) {
+        self.over_in(latest_turn()).await;
+    }
+
+    async fn over_in(self, latest: &watch::Sender<u64>) {
+        let mut turns = latest.subscribe();
+        let another = async {
+            match self.turn() {
+                // The sender is there for as long as this borrow of it.
+                Some(mine) => drop(turns.wait_for(|end| *end > mine).await),
+                None => std::future::pending().await,
+            }
+        };
+        tokio::select! {
+            () = self.time_is_up() => {}
+            () = another => {}
+        }
+    }
+
+    async fn time_is_up(self) {
+        let Some(until) = self.until else {
+            return std::future::pending().await;
+        };
+        loop {
+            let left = until.saturating_sub(now_unix());
+            if left == 0 {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(left.min(30))).await;
+        }
+    }
+}
+
+fn now_unix() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
 
 fn hmac_sha256(key: &[u8], msg: &[u8]) -> [u8; 32] {
     let mut k = [0u8; BLOCK];
@@ -74,8 +170,12 @@ fn ct_eq(a: &str, b: &str) -> bool {
     diff == 0
 }
 
-fn sign(key: &[u8], tile: &str, exp: u64, nonce: &str) -> String {
-    let msg = format!("v1|{tile}|{exp}|{nonce}");
+/// `tail` is `<until>|<mode>` in the second form, and absent in the first.
+fn sign(key: &[u8], tile: &str, exp: u64, nonce: &str, tail: Option<&str>) -> String {
+    let msg = match tail {
+        None => format!("v1|{tile}|{exp}|{nonce}"),
+        Some(tail) => format!("v2|{tile}|{exp}|{nonce}|{tail}"),
+    };
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(hmac_sha256(key, msg.as_bytes()))
 }
 
@@ -116,41 +216,43 @@ pub fn log_gate(cfg: &crate::config::Config) {
     eprintln!("[streamhost] session gate: {state}");
 }
 
-/// The gate as the transport sees it: `Ok(())` to accept this session.
+/// The gate as the transport sees it: `Ok` to accept this session, on its terms.
 /// `Err` carries a short reason for the log and NEVER the ticket, which is a
 /// bearer token.
-pub fn admit(cfg: &crate::config::Config, path: &str) -> Result<(), &'static str> {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
-    decide(
+pub fn admit(cfg: &crate::config::Config, path: &str) -> Result<Grant, &'static str> {
+    let grant = decide(
         gate(cfg.session_key.as_deref(), allow_unticketed()),
         path,
         &cfg.tile,
-        now,
-    )
+        now_unix(),
+    )?;
+    grant.begin(latest_turn())?;
+    Ok(grant)
 }
 
-fn decide(gate: Gate<'_>, path: &str, tile: &str, now_unix: u64) -> Result<(), &'static str> {
+fn decide(gate: Gate<'_>, path: &str, tile: &str, now_unix: u64) -> Result<Grant, &'static str> {
     match gate {
         Gate::Ticket(key) => verify(path, tile, key, now_unix),
-        Gate::Open => Ok(()),
+        Gate::Open => Ok(Grant::default()),
         Gate::Closed => Err("no session key configured"),
     }
 }
 
 /// Verify the `:path` of an incoming WebTransport session. `Err` carries a
 /// short reason for the log — never the ticket itself, which is a bearer token.
-pub fn verify(path: &str, tile: &str, key: &[u8], now_unix: u64) -> Result<(), &'static str> {
+pub fn verify(path: &str, tile: &str, key: &[u8], now_unix: u64) -> Result<Grant, &'static str> {
     // A query string is not part of the ticket (nothing mints one today, but a
     // cache-buster appended by some middlebox must not invalidate the session).
     let path = path.split('?').next().unwrap_or(path);
     let ticket = path.strip_prefix("/wt/").ok_or("no ticket in path")?;
 
     let mut parts = ticket.split('.');
-    let (exp, nonce, sig) = match (parts.next(), parts.next(), parts.next(), parts.next()) {
-        (Some(e), Some(n), Some(s), None) => (e, n, s),
+    let (Some(exp), Some(nonce), Some(sig)) = (parts.next(), parts.next(), parts.next()) else {
+        return Err("malformed ticket");
+    };
+    let (grant, tail) = match (parts.next(), parts.next(), parts.next()) {
+        (None, ..) => (Grant::default(), None),
+        (Some(until), Some(mode), None) => (terms(until, mode)?, Some(format!("{until}|{mode}"))),
         _ => return Err("malformed ticket"),
     };
 
@@ -171,11 +273,26 @@ pub fn verify(path: &str, tile: &str, key: &[u8], now_unix: u64) -> Result<(), &
         return Err("malformed nonce");
     }
 
-    if ct_eq(&sign(key, tile, exp, nonce), sig) {
-        Ok(())
-    } else {
-        Err("bad signature")
+    if !ct_eq(&sign(key, tile, exp, nonce, tail.as_deref()), sig) {
+        return Err("bad signature");
     }
+    if grant.until.is_some_and(|until| until <= now_unix) {
+        return Err("session time is up");
+    }
+    Ok(grant)
+}
+
+fn terms(until: &str, mode: &str) -> Result<Grant, &'static str> {
+    let until: u64 = until.parse().map_err(|_| "malformed session end")?;
+    let view_only = match mode {
+        "p" => false,
+        "v" => true,
+        _ => return Err("malformed mode"),
+    };
+    Ok(Grant {
+        until: (until != 0).then_some(until),
+        view_only,
+    })
 }
 
 #[cfg(test)]
@@ -185,7 +302,7 @@ mod tests {
     const KEY: &[u8] = b"a-shared-secret-between-gateway-and-streamhost";
 
     fn mint(tile: &str, exp: u64, nonce: &str) -> String {
-        format!("/wt/{exp}.{nonce}.{}", sign(KEY, tile, exp, nonce))
+        format!("/wt/{exp}.{nonce}.{}", sign(KEY, tile, exp, nonce, None))
     }
 
     // RFC 4231 test case 2, so the hand-rolled HMAC is checked against the
@@ -232,7 +349,10 @@ mod tests {
     #[test]
     fn a_bench_rig_opens_only_when_it_says_so_and_has_no_key() {
         let now = 1_800_000_000;
-        assert_eq!(decide(gate(None, true), "/wt", "rig", now), Ok(()));
+        assert_eq!(
+            decide(gate(None, true), "/wt", "rig", now),
+            Ok(Grant::default())
+        );
         // The opt-out never weakens a keyed daemon.
         assert_eq!(gate(Some(KEY), true), Gate::Ticket(KEY));
         assert_eq!(
@@ -240,7 +360,10 @@ mod tests {
             Err("no ticket in path")
         );
         let good = mint("win95", now + 100, "abc");
-        assert_eq!(decide(gate(Some(KEY), false), &good, "win95", now), Ok(()));
+        assert_eq!(
+            decide(gate(Some(KEY), false), &good, "win95", now),
+            Ok(Grant::default())
+        );
     }
 
     #[test]
@@ -258,6 +381,119 @@ mod tests {
     fn accepts_a_ticket_with_a_query_string() {
         let p = format!("{}?cb=1", mint("win95", 1_800_000_100, "abc123"));
         assert!(verify(&p, "win95", KEY, 1_800_000_000).is_ok());
+    }
+
+    #[tokio::test]
+    async fn the_next_turn_ends_the_last_ones_session() {
+        let latest = watch::Sender::new(0);
+        let grant = |secs, view_only| Grant {
+            until: Some(now_unix() + secs),
+            view_only,
+        };
+        let ends = async |g: Grant| {
+            let wait = std::time::Duration::from_millis(20);
+            tokio::time::timeout(wait, g.over_in(&latest)).await.is_ok()
+        };
+        let (first, watcher, second) = (grant(100, false), grant(50, true), grant(200, false));
+        assert!(first.begin(&latest).is_ok());
+        assert!(!ends(first).await);
+        // A reload in the same turn, and one who only looks, end nobody.
+        assert!(first.begin(&latest).is_ok());
+        assert!(grant(900, true).begin(&latest).is_ok());
+        assert!(!ends(first).await);
+        assert!(second.begin(&latest).is_ok());
+        assert!(ends(first).await);
+        assert!(!ends(second).await);
+        assert!(!ends(watcher).await);
+        assert!(!ends(Grant::default()).await);
+        // An old ticket does not come back in, and changes nothing for the one who plays.
+        assert!(first.begin(&latest).is_err());
+        assert!(!ends(second).await);
+    }
+
+    fn mint_until(exp: u64, until: &str, mode: &str) -> String {
+        let sig = sign(KEY, "win95", exp, "abc", Some(&format!("{until}|{mode}")));
+        format!("/wt/{exp}.abc.{sig}.{until}.{mode}")
+    }
+
+    #[test]
+    fn the_second_form_says_when_the_session_ends_and_whether_it_only_watches() {
+        let now = 1_800_000_000;
+        let check = |path: &str| verify(path, "win95", KEY, now);
+        let grant = |until, view_only| Ok(Grant { until, view_only });
+        let exp = now + 100;
+        // An hour's turn outlasts the ticket that opens it.
+        let hour = mint_until(exp, "1800003600", "p");
+        assert_eq!(check(&hour), grant(Some(now + 3600), false));
+        assert_eq!(
+            check(&format!("{hour}?traceparent=x")),
+            grant(Some(now + 3600), false)
+        );
+        assert_eq!(check(&mint_until(exp, "0", "v")), grant(None, true));
+        assert_eq!(
+            check(&mint_until(exp, "1800000000", "p")),
+            Err("session time is up")
+        );
+        assert_eq!(
+            check(&mint_until(now - 1, "1800003600", "p")),
+            Err("expired")
+        );
+        assert_eq!(
+            check(&mint_until(exp, "1800003600", "x")),
+            Err("malformed mode")
+        );
+        assert_eq!(
+            check(&mint_until(exp, "never", "p")),
+            Err("malformed session end")
+        );
+    }
+
+    #[test]
+    fn the_terms_cannot_be_changed_or_cut_off() {
+        let now = 1_800_000_000;
+        let ticket = mint_until(now + 100, "1800003600", "v");
+        for forged in [
+            ticket.replace(".1800003600.", ".1800009999."),
+            ticket.replace(".v", ".p"),
+            ticket.replace(".1800003600.v", ""),
+        ] {
+            assert_eq!(verify(&forged, "win95", KEY, now), Err("bad signature"));
+        }
+        for forged in [
+            ticket.replace(".1800003600.v", ".1800003600"),
+            format!("{ticket}.p"),
+        ] {
+            assert_eq!(verify(&forged, "win95", KEY, now), Err("malformed ticket"));
+        }
+    }
+
+    /// The gateway's own bytes (scripts/test_session_tickets.py holds the same line).
+    #[test]
+    fn reads_what_the_gateway_mints() {
+        let path = "/wt/1800000300.nonce.tSSWrF4f6Vztx9aa99kfW4aRCXS8b_06XqpcFDNWphc.1800003620.p";
+        assert_eq!(
+            verify(path, "win95", KEY, 1_800_000_000),
+            Ok(Grant {
+                until: Some(1_800_003_620),
+                view_only: false
+            })
+        );
+    }
+
+    #[tokio::test]
+    async fn time_is_up_when_it_is() {
+        let ends_in = |secs| Grant {
+            until: Some(now_unix() + secs),
+            view_only: false,
+        };
+        let wait = std::time::Duration::from_millis(200);
+        assert!(tokio::time::timeout(wait, ends_in(0).over()).await.is_ok());
+        assert!(tokio::time::timeout(wait, ends_in(60).over())
+            .await
+            .is_err());
+        assert!(tokio::time::timeout(wait, Grant::default().over())
+            .await
+            .is_err());
     }
 
     #[test]
@@ -357,7 +593,7 @@ mod tests {
         // never emit — reject on shape before spending an HMAC on it.
         let exp = 1_800_000_100;
         let nonce = "ab/cd";
-        let p = format!("/wt/{exp}.{nonce}.{}", sign(KEY, "win95", exp, nonce));
+        let p = format!("/wt/{exp}.{nonce}.{}", sign(KEY, "win95", exp, nonce, None));
         assert_eq!(
             verify(&p, "win95", KEY, 1_800_000_000),
             Err("malformed nonce")

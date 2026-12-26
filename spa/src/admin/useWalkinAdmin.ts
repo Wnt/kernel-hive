@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WalkinAccess, WalkinAdminStatus } from '../data/walkinTypes';
-import { WalkinAdminError, fetchWalkinStatus, purgeWalkinAccounts, setWalkinAccess, setWalkinDrain } from './walkinAdminApi';
+import { WalkinAdminError, fetchWalkinStatus, purgeWalkinAccounts, setCollectionOpen, setWalkinAccess, setWalkinDrain } from './walkinAdminApi';
 
 // Position rank so the panel can tell "reachable" from "blocked by the env
 // floor" (CONTRACT-LEDGER.md §4.2: WALKIN_OPEN can only lower the ceiling,
@@ -18,6 +18,7 @@ export type WalkinAdminState =
 
 export type LastResult =
   | { kind: 'access'; access: WalkinAccess; disconnected: number }
+  | { kind: 'collection'; open: boolean }
   | { kind: 'drain'; drain: boolean }
   | { kind: 'purge'; purged: number };
 
@@ -65,6 +66,20 @@ export function useWalkinAdmin() {
     }
   }, [refresh]);
 
+  const changeCollection = useCallback(async (open: boolean) => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      const result = await setCollectionOpen(open);
+      setLastResult({ kind: 'collection', open: result.open });
+      await refresh();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'unknown error');
+    } finally {
+      setBusy(false);
+    }
+  }, [refresh]);
+
   const toggleDrain = useCallback(async (drain: boolean) => {
     setBusy(true);
     setActionError(null);
@@ -93,5 +108,5 @@ export function useWalkinAdmin() {
     }
   }, [refresh]);
 
-  return { state, busy, lastResult, actionError, drainRequested, changeAccess, toggleDrain, purge, refresh };
+  return { state, busy, lastResult, actionError, drainRequested, changeAccess, changeCollection, toggleDrain, purge, refresh };
 }

@@ -136,8 +136,8 @@ class UsageStore:
                     continue
                 if not isinstance(raw, dict):
                     continue
-                clicks = _clamp(raw.get("clicks"))
-                keys = _clamp(raw.get("keys"))
+                clicks = clamp(raw.get("clicks"))
+                keys = clamp(raw.get("keys"))
                 if not clicks and not keys:
                     continue
                 stations = self._doc["stations"]
@@ -205,7 +205,7 @@ class UsageStore:
                 self.flush()
 
 
-def _clamp(value) -> int:
+def clamp(value) -> int:
     if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
         return 0
     return min(value, MAX_EDGES_PER_REPORT)
@@ -219,7 +219,7 @@ def _clamp(value) -> int:
 USAGE_BODY_MAX = 4096
 
 
-def handle_post(handler, store: UsageStore, user_id: str | None) -> None:
+def handle_post(handler, store: UsageStore, user_id: str | None, also=None) -> None:
     """POST /usage — one tab's batch of interaction counts.
 
     `user_id` is the caller's session identity or None. On the LAN listener it
@@ -234,6 +234,8 @@ def handle_post(handler, store: UsageStore, user_id: str | None) -> None:
     if not isinstance(obj, dict):
         return handler._send(400, json.dumps({"error": "expected an object"}), MIME[".json"], cache=False)
     taken = store.record(user_id, obj.get("stations") or {})
+    if also:
+        also(obj)
     return handler._send(200, json.dumps({"ok": True, "counted": taken}), MIME[".json"], cache=False)
 
 

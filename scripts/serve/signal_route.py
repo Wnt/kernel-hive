@@ -8,10 +8,11 @@ from __future__ import annotations
 import json
 import sys
 
+import hosts
 import ops_client
 import station_docs
 from auth import tickets
-from config import PUBLIC_HOST, SIGNAL_CONFIG, SIGNAL_HOST
+from config import SIGNAL_CONFIG, SIGNAL_HOST
 from probes import hit
 from static_files import MIME
 
@@ -108,7 +109,18 @@ def serve_index(handler):
     return handler._send(200, json.dumps(out), MIME[".json"], cache=False)
 
 
-def serve_tile(handler, tile, stream_key):
+def _station_ticket(stream_key, station: str, signal_doc: dict, admitted) -> str | None:
+    """A station's ticket for this visitor. None: it cannot be given what it is allowed."""
+    if admitted is None or not (admitted.until or admitted.view):
+        return tickets.mint(stream_key, station)
+    if signal_doc.get("ticket") == 2:
+        return tickets.mint_until(stream_key, station, admitted.until, admitted.view)
+    # A daemon from before turns: the page still ends the hour by itself, but a
+    # passer-by would get a session that can type.
+    return None if admitted.view else tickets.mint(stream_key, station)
+
+
+def serve_tile(handler, tile, stream_key, admitted=None):
     # THE TRACE ID THE DAEMON JOINS BY (docs/lab/TRACE-CONTEXT.md §3). The input
     # plane is WebTransport straight to the station's own QUIC listener and
     # carries no headers, so there is no hop on which to put a `traceparent`.
@@ -230,7 +242,10 @@ def serve_tile(handler, tile, stream_key):
                 body["path"] = WALKIN_TICKETS.mint(stream_key, ticket_tile, walkin_ttl)
             else:
                 mintspan.attr("kh.ticket.kind", "station")
-                body["path"] = tickets.mint(stream_key, ticket_tile)
+                path = _station_ticket(stream_key, ticket_tile, signal_doc, admitted)
+                if path is None:
+                    return handler._send(423, json.dumps({"error": "in use", "tile": tile}), MIME[".json"], cache=False)
+                body["path"] = path
             # The daemon's half of the trace (docs/lab/TRACE-CONTEXT.md §3.1).
             # The input plane is raw WebTransport with no headers, so the id
             # rides the ticket's query string — which the HMAC does not cover
@@ -249,7 +264,7 @@ def serve_tile(handler, tile, stream_key):
         # HASH, so the hostname it is reached under is not part of
         # verification. Only the route changes — the public relay host
         # instead of the LAN IP.
-        body["host"] = PUBLIC_HOST
+        body["host"] = hosts.served(handler.headers)
     # WebRTC is a platform capability for every station — walk-in cells
     # included, they are served by this same route. The client enters this
     # path when WebTransport OR VideoDecoder is absent (Safari 17 lacks the

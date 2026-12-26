@@ -17,8 +17,8 @@ arbitrary. Do not re-expand this file; put the detail there.
 
 1. **Addresses are scrubbed placeholders** (`192.0.2.10`, `labhost`, `example.com`,
    MAC `02:00:00:00:00:01`). Never "fix" one; never commit a real IP, host, MAC,
-   serial or domain. Sole exception: the gallery domain `kernelhive.madekivi.fi`,
-   committed on purpose — do not scrub those links. Real values live in gitignored
+   serial or domain. Sole exception: the museum's domains `kernelhive.fi`, `.net`, `.org` and
+   `kernelhive.madekivi.fi`, committed on purpose — do not scrub those links. Real values live in gitignored
    `registry/local.env`.
 2. **`ssh lab '<cmd>'` is the one door** to the box, as root. `/data/*` is
    bind-mounted into CT950 — read/Edit/grep those files directly. Only process
@@ -122,7 +122,8 @@ arbitrary. Do not re-expand this file; put the detail there.
   verifies a ticket against.
 - **A station that looks broken may just be stopped or paused** —
   `ssh lab 'labctl ls'`. The fleet is routinely stopped or paused; check for
-  in-flight work before starting anything.
+  in-flight work before starting anything. One that will not start may be out of use
+  by an admin's choice (`/etc/osgallery/withdrawn/`, set at `/admin/machines`).
 - **A fix may not have taken effect**: streamhost deploys are per-station canaries
   and the fleet is not auto-promoted; UI edits need the bundle redeployed; a
   launcher or geometry change needs the checkpoint **recaptured**; and a push is

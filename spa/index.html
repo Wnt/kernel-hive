@@ -191,6 +191,74 @@
     </script>
   </head>
   <body>
+    <!-- The museum opens with the Kernel Hive ident: a cursor writes the name and stays
+         in it as its I. It is here and not in the bundle so that it plays from the first
+         paint. KERNEL is written by CSS alone; HIVE as the hall arrives (src/museum/intro.ts,
+         which also takes it away). Only what moves by transform and opacity, on elements of
+         HTML, runs on beside a busy page, hence an element for each letter. -->
+    <div id="intro" role="status" aria-label="Opening the museum">
+      <style>
+        #intro { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; color: #16161a; font-size: min(7.7vw, 64px); }
+        /* The hall's own wall and carpet, its horizon and its strips of copper, so that one gives way to the other. */
+        #intro .room { position: absolute; inset: 0; background: linear-gradient(#c3b9ac, #f3eee5 54%, #a3201a 54%); }
+        #intro .room::after { content: ''; position: absolute; inset: 54% 0 0; background:
+          linear-gradient(#a3201a, rgba(163, 32, 26, .35) 22%, transparent 55%, rgba(40, 2, 4, .5)),
+          conic-gradient(from 90deg at 50% -1.5em, #780d0d 9deg, #c08a62 9.4deg 9.8deg, #b3a698 9.9deg 11.4deg, #c08a62 11.5deg 11.9deg, #780d0d 12.2deg 29deg, #c08a62 29.3deg 29.9deg, #b3a698 30deg 32.2deg, #c08a62 32.3deg 32.9deg, #6b090a 33.2deg 62deg, #c08a62 62.3deg 63deg, #a89b8e 63.1deg 66deg, #c08a62 66.1deg 66.8deg, #5f0709 67.1deg 112.9deg, #c08a62 113.2deg 113.9deg, #a89b8e 114deg 116.9deg, #c08a62 117deg 117.7deg, #6b090a 118deg 146.8deg, #c08a62 147.1deg 147.7deg, #b3a698 147.8deg 150deg, #c08a62 150.1deg 150.7deg, #780d0d 151deg 167.8deg, #c08a62 168.1deg 168.5deg, #b3a698 168.6deg 170.1deg, #c08a62 170.2deg 170.6deg, #780d0d 171deg); }
+        #intro .stand { position: absolute; left: 50%; top: 54%; width: 9.942em; margin-left: -4.971em; }
+        #intro .word { position: absolute; left: 0; bottom: .14em; width: 100%; height: 1em; }
+        #intro .floor { position: absolute; left: -2em; right: -2em; top: 0; height: 1.7em; overflow: hidden; opacity: .55; color: #f3e6d6;
+          -webkit-mask-image: linear-gradient(#000, transparent 80%); mask-image: linear-gradient(#000, transparent 80%); }
+        #intro .floor .word { left: 2em; top: .14em; bottom: auto; width: 9.942em; transform: scaleY(-1); }
+        #intro i, #intro b { position: absolute; top: 0; height: 1em; }
+        #intro i { width: 1em; animation: intro-rise .28s cubic-bezier(.2, .7, .2, 1) both; }
+        #intro svg { display: block; width: 1em; height: 1em; overflow: visible; fill: currentColor; }
+        #intro b { left: 0; width: .66em; transform-origin: 0 0; animation: intro-hop .72s .2s both cubic-bezier(.5, 0, .2, 1); }
+        #intro u { position: absolute; inset: 0; background: #d9701c; box-shadow: 0 0 .5em rgba(226, 122, 34, .55); animation: intro-blink .9s 1.3s infinite; }
+        #intro .floor u { box-shadow: 0 0 .6em .1em #e27a22; }
+        #intro .way { position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: #d9701c; transform: scaleX(.12); transform-origin: 0 0; animation: intro-way .9s .2s both; }
+        #intro i:nth-child(1){animation-delay:0.25s}#intro i:nth-child(2){animation-delay:0.37s}#intro i:nth-child(3){animation-delay:0.49s}#intro i:nth-child(4){animation-delay:0.61s}#intro i:nth-child(5){animation-delay:0.73s}#intro i:nth-child(6){animation-delay:0.85s}
+        @keyframes intro-rise { from { opacity: 0; transform: translateY(.3em); } }
+        @keyframes intro-hop { 0%{transform:none}16.67%{transform:translateX(1.05em)}33.33%{transform:translateX(2.11em)}50%{transform:translateX(3.2em)}66.67%{transform:translateX(4.36em)}83.33%{transform:translateX(5.42em)}100%{transform:translateX(6.54em)} }
+        @keyframes intro-blink { 0%, 55% { opacity: 1; } 65%, 90% { opacity: .15; } }
+        @keyframes intro-way { from { transform: scaleX(0); } }
+        /* HIVE: data-typed is how many of its letters are there. */
+        #intro i:nth-child(n + 7) { animation: none; opacity: 0; transform: translateY(.3em); transition: opacity .25s, transform .28s cubic-bezier(.2, .7, .2, 1); }
+        #intro[data-typed] b { animation: none; transform: translateX(6.54em); transition: transform .14s cubic-bezier(.5, 0, .2, 1); }
+        #intro[data-typed] .way { animation: none; transform: scaleX(var(--way, .12)); transition: transform .5s ease-out; }
+        #intro:is([data-typed='1'], [data-typed='2'], [data-typed='3']) i:nth-child(7),
+        #intro:is([data-typed='2'], [data-typed='3']) i:nth-child(8),
+        #intro[data-typed='3'] i:nth-child(9) { opacity: 1; transform: none; }
+        #intro[data-typed='1'] b { transform: translateX(7.7em); }
+        #intro[data-typed='2'] b { transform: translateX(9.242em); }
+        #intro[data-typed='3'] b { transform: translateX(10.1em); }
+        /* The hall stands ready: the cursor becomes the I while the room gives way. */
+        #intro.is-open i { animation: none; }
+        #intro.is-open u { animation: none; }
+        #intro.is-open[data-typed] b { transform: translateX(7.7em) scaleX(.1242); transition: transform .26s cubic-bezier(.3, 0, .1, 1); }
+        #intro.is-open :is(.room, .floor, .way) { opacity: 0; transition: opacity .4s; }
+        #intro.is-open { opacity: 0; transition: opacity .35s .3s; }
+        @media (prefers-reduced-motion: reduce) {
+          #intro :is(i, b, u, .way), #intro i:nth-child(n + 7) { animation: none !important; opacity: 1; transform: none; transition: none !important; }
+          #intro b, #intro[data-typed] b { transform: translateX(7.7em) scaleX(.1242) !important; }
+        }
+      </style>
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><path id="kh-k" d="M8.2 100H0V0H8.2ZM13.97 50L67.97 0H80.03L26.03 50L80.03 100H67.97Z"/><path id="kh-e" d="M0 0H70V8.2H0ZM0 45.9H62V54.1H0ZM0 91.8H70V100H0Z"/><path id="kh-r" d="M0 0H48A31.1 31.1 0 0 1 51.86 61.96L79.04 100H68.96L41.96 62.2H18V54H48A22.9 22.9 0 0 0 48 8.2H8.2V100H0Z"/><path id="kh-n" d="M71.8 85.67V0H80V100H72.28L8.2 14.33V100H0V0H7.72Z"/><path id="kh-l" d="M0 0H8.2V91.8H58V100H0Z"/><path id="kh-h" d="M0 0H8.2V45.9H71.8V0H80V100H71.8V54.1H8.2V100H0Z"/><path id="kh-v" d="M0 0H8.86L44.43 86.25L80 0H88.86L47.63 100H41.23Z"/></defs></svg>
+      <div class="room"></div>
+      <div class="stand" aria-hidden="true">
+        <div class="floor"><div class="word"><i style="left:0em"><svg viewBox="0 0 100 100"><use href="#kh-k"/></svg></i><i style="left:1.05em"><svg viewBox="0 0 100 100"><use href="#kh-e"/></svg></i><i style="left:2.11em"><svg viewBox="0 0 100 100"><use href="#kh-r"/></svg></i><i style="left:3.2em"><svg viewBox="0 0 100 100"><use href="#kh-n"/></svg></i><i style="left:4.36em"><svg viewBox="0 0 100 100"><use href="#kh-e"/></svg></i><i style="left:5.42em"><svg viewBox="0 0 100 100"><use href="#kh-l"/></svg></i><i style="left:6.54em"><svg viewBox="0 0 100 100"><use href="#kh-h"/></svg></i><i style="left:8.0677em"><svg viewBox="0 0 100 100"><use href="#kh-v"/></svg></i><i style="left:9.242em"><svg viewBox="0 0 100 100"><use href="#kh-e"/></svg></i><b><u></u></b></div></div>
+        <div class="way"></div>
+        <div class="word"><i style="left:0em"><svg viewBox="0 0 100 100"><use href="#kh-k"/></svg></i><i style="left:1.05em"><svg viewBox="0 0 100 100"><use href="#kh-e"/></svg></i><i style="left:2.11em"><svg viewBox="0 0 100 100"><use href="#kh-r"/></svg></i><i style="left:3.2em"><svg viewBox="0 0 100 100"><use href="#kh-n"/></svg></i><i style="left:4.36em"><svg viewBox="0 0 100 100"><use href="#kh-e"/></svg></i><i style="left:5.42em"><svg viewBox="0 0 100 100"><use href="#kh-l"/></svg></i><i style="left:6.54em"><svg viewBox="0 0 100 100"><use href="#kh-h"/></svg></i><i style="left:8.0677em"><svg viewBox="0 0 100 100"><use href="#kh-v"/></svg></i><i style="left:9.242em"><svg viewBox="0 0 100 100"><use href="#kh-e"/></svg></i><b><u></u></b></div>
+      </div>
+    </div>
+    <script>
+      // The other pages have no use for it; a copy is kept for whoever goes on from one to the museum.
+      (() => {
+        const intro = document.getElementById('intro');
+        window.__kernelHiveIntro = intro.cloneNode(true);
+        const path = location.pathname.replace(/^\/staging\/[^/]+/, '');
+        if (/^\/(grid|os|fleet|about|admin|walkin)(\/|$)/.test(path)) intro.remove();
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

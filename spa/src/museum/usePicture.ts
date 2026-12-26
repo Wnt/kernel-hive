@@ -6,7 +6,8 @@ type Session = Pick<ReturnType<typeof useLiveStream>, 'stream' | 'registerPaintC
 
 /** Runs a stream's picture on the glass of the machine in use. The session paints
  *  each decoded frame on the canvas, and the hall sends the newest one to the
- *  glass. A browser without WebCodecs gets a stream instead. */
+ *  glass. A browser without WebCodecs or WebTransport gets a stream instead, whose
+ *  video lies on the glass itself. */
 export function usePicture(hall: Hall, glass: HTMLCanvasElement, { stream, registerPaintCanvas, frameEpoch }: Session) {
   useEffect(() => {
     registerPaintCanvas?.(glass);
@@ -21,13 +22,16 @@ export function usePicture(hall: Hall, glass: HTMLCanvasElement, { stream, regis
     }
     let seen = -1;
     let next = 0;
+    let laid = false;
+    let time = -1;
     const look = () => {
       next = requestAnimationFrame(look);
-      if (video && video.readyState >= 2 && video.videoWidth) {
-        if (glass.width !== video.videoWidth || glass.height !== video.videoHeight) {
-          [glass.width, glass.height] = [video.videoWidth, video.videoHeight];
-        }
-        glass.getContext('2d')!.drawImage(video, 0, 0);
+      if (video) {
+        // Until its first frame the glass keeps what it showed.
+        if (video.readyState < 2 || !video.videoWidth || (laid && video.currentTime === time)) return;
+        time = video.currentTime;
+        if (!laid) hall.play(video);
+        laid = true;
         hall.repaint();
       } else if (frameEpoch && frameEpoch.current !== seen) {
         seen = frameEpoch.current;
@@ -37,7 +41,8 @@ export function usePicture(hall: Hall, glass: HTMLCanvasElement, { stream, regis
     look();
     return () => {
       cancelAnimationFrame(next);
-      if (video) video.srcObject = null;
+      // Its last picture stays on the glass, as a canvas does.
+      video?.pause();
     };
-  }, [frameEpoch, glass, hall, stream]);
+  }, [frameEpoch, hall, stream]);
 }

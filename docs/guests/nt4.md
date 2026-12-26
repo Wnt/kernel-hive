@@ -255,3 +255,7 @@ every other machine. Made by hand in the checkpoint on 2026-12-24.
   `I386\CFGMGR32.DL_` on the NT 4.0 CD (58,128 bytes unpacked). ICQ works with it too.
 - Send with an empty cover page opens an empty page to fill in: write a note first.
 - The line needs `late_connect`.
+- **Look at the address before a recapture** (`labctl exec nt4 "ipconfig /all"`: 10.99.0.12 from
+  10.99.0.2). A rig with QEMU's own network hands out `.15`, which is tru64's, and no name
+  server; the checkpoint keeps it. Cure: `ipconfig /release & ipconfig /renew`, then recapture
+  (2026-12-25).

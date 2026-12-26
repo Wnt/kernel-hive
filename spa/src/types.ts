@@ -36,6 +36,8 @@ export interface VMManifestEntry {
   transport?: Transport;
   eraLabel?: string;
   signalEndpoint?: string | null;
+  /** Kept from this visitor for now (data/session.ts `closed`); the row then has no stream. */
+  closed?: 'invited' | 'nobody';
   endpoint?: string;
   pointerRel?: boolean;
   hardwareInput?: boolean;

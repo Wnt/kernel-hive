@@ -19,6 +19,8 @@
 //  callers cannot drift apart again.
 // ============================================================================
 
+import { transportRoute } from './transportRoute';
+
 export type ClientTransport = 'webtransport' | 'webrtc-fallback';
 
 export interface TransportCaps {
@@ -35,9 +37,13 @@ export function detectCaps(): TransportCaps {
   };
 }
 
-/** The selection matrix. Pure, so the test can enumerate it. */
-export function selectClientTransport(caps: TransportCaps = detectCaps()): ClientTransport {
-  return caps.wt && caps.vd ? 'webtransport' : 'webrtc-fallback';
+/** The selection matrix: pure when told the caps, so the test can enumerate it.
+ *  Not told, it also asks whether this page has left a primary path that kept
+ *  dropping (transportRoute.ts). */
+export function selectClientTransport(caps?: TransportCaps): ClientTransport {
+  if (!caps && transportRoute.moved) return 'webrtc-fallback';
+  const { wt, vd } = caps ?? detectCaps();
+  return wt && vd ? 'webtransport' : 'webrtc-fallback';
 }
 
 /** True when this browser takes the native WebRTC fallback. */

@@ -15,7 +15,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
-import { loadSession, type Session } from './data/session';
+import { reportPresence } from './data/presence';
+import { watchGuestAccess, loadSession, type Session } from './data/session';
 import { isWalkinPath } from './walkin/route';
 import { SessionProvider } from './data/SessionContext';
 import { exposePointerRecorder, installPointerRecorder } from './input/pointerRecorder';
@@ -240,7 +241,15 @@ function mount(session: Session) {
   );
 }
 
-void loadSession().then(mount);
+// On the way to the museum (index.html decides) its code need not wait for the session.
+if (document.getElementById('intro')) import('./museum/MuseumView').catch(() => {}); // App asks again, and says so
+
+void loadSession().then((session) => {
+  mount(session);
+  // The answer to "who am I" changed under an open tab: ask it afresh.
+  if (session.role !== 'anon') reportPresence();
+  if (session.role === 'guest') watchGuestAccess(() => window.location.reload());
+});
 
 // Register the PWA service worker (public/sw.js) so the gallery is installable
 // as a standalone app. Only in a production build, and never from a /staging/

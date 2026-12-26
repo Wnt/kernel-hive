@@ -156,8 +156,9 @@ pub fn guest_believed_paused() -> bool {
     PAUSE_BELIEF.load(Ordering::Relaxed)
 }
 
-pub async fn wake_for_input() -> bool {
+pub async fn wake_for_input(kind: u8) -> bool {
     crate::auto_reset::note_input();
+    crate::last_input::note(kind);
     if !PAUSE_BELIEF.load(Ordering::Relaxed) {
         return true;
     }

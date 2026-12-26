@@ -221,6 +221,16 @@ class Route(unittest.TestCase):
         self.assertEqual(self.get("station=solaris", tok="tw")[0], 403)
         self.assertEqual(self.get("station=solaris", tok="tn")[0], 403)
 
+    def test_a_visitor_without_an_account_while_the_collection_needs_none(self):
+        """mfp_route.GUESTS: one gate for this route and for /mfp."""
+        self.addCleanup(setattr, mfp_route, "GUESTS", mfp_route.GUESTS)
+        mfp_route.GUESTS = lambda: True
+        burst = int(route.LIMIT[1])
+        # Whatever cookie they send, one address is one caller.
+        codes = [self.get("station=solaris", tok=tok)[0] for tok in [None, "bogus", "tw"] * burst]
+        self.assertEqual(codes[:burst], [200] * burst)
+        self.assertEqual(set(codes[burst:]), {429})
+
     def test_bad_parameters(self):
         self.assertEqual(self.get("since=0")[0], 400)
         self.assertEqual(self.get("station=../x")[0], 400)

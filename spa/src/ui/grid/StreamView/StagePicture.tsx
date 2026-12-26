@@ -14,7 +14,7 @@ import { S } from './styles';
 export function StagePicture({
   directCanvas, canvasRef, videoRef, videoStyle,
   bootVideo, bootManifest, getLiveSurface, coldBoot,
-  displayName, eraLabel, accentColor, live, phase, message, failText,
+  displayName, eraLabel, accentColor, live, phase, message, failText, onReconnect,
 }: {
   directCanvas: boolean;
   canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -32,6 +32,7 @@ export function StagePicture({
   message: string | null | undefined;
   /** Why the stream ended, in visitor words (exitReasonCopy ?? message). */
   failText: string | null | undefined;
+  onReconnect: () => void;
 }) {
   return (
     <>
@@ -76,13 +77,16 @@ export function StagePicture({
       ) : (
         !live && (
           <div style={S.overlay}>
-            <div style={S.spinner} />
+            {phase !== 'error' && <div style={S.spinner} />}
             <p style={S.overlayText}>
               {phase === 'error' ? (failText ?? 'Stream unavailable') : (message || 'Connecting…')}
             </p>
             <p style={S.overlaySub}>{eraLabel}</p>
           </div>
         )
+      )}
+      {phase === 'error' && !live && (
+        <button type="button" style={S.failedReconnectBtn} onClick={onReconnect}>Reconnect</button>
       )}
     </>
   );

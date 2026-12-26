@@ -38,8 +38,8 @@ try:
 except ImportError:  # pragma: no cover - imported as a bare module by the CI tests
     import audience
 
-#: The anonymous collection (audience.Collection), or None: closed. The serving
-#: process sets it when OSG_ANON_COLLECTION=1.
+#: The open collection (audience.Collection), which asks the visitor sign-in
+#: switch on every request. None until the serving process sets it: closed.
 COLLECTION = None
 
 # Reachable with no session: the login page and the auth API itself, plus the
@@ -127,6 +127,10 @@ OPEN_PATHS = frozenset(
         # and such a station must stay resolvable at its own URL by design.
         "/gallery-manifest.json",
         "/boot/index.json",
+        # About: who keeps the museum, how to reach them, and what a rights holder
+        # can ask for. The release notes are drawn on the same page.
+        "/about",
+        "/release-notes.json",
     }
 )
 # /ui/ is the sign-in and people-management page bundle. It is open in full,
@@ -231,7 +235,7 @@ def is_open(path: str) -> bool:
 
 
 def in_collection(path: str) -> bool:
-    """A listed station's stream, when the collection is open to everybody."""
+    """Part of the collection, while it is open to visitors without an account."""
     return COLLECTION is not None and COLLECTION.allows(path)
 
 

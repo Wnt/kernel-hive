@@ -13,7 +13,9 @@ import { Glass } from './glass';
 import { Ground } from './ground';
 import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
+import { restAhead, wallsAhead } from './first';
 import { LEAN, roomsToLeave, TIGHT } from './lean';
+import { RoomsAhead } from './nextRoom';
 import { Loupe } from './loupe';
 import { Manuals } from './manuals';
 import { Outline } from './outline';
@@ -23,19 +25,18 @@ import { Darkroom } from './picture';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
 import { shapesOf } from './shapes';
+import { showShell } from './shell';
 import { viewWithSign } from './signInView';
 import { Spent } from './spent';
 import { inOrder, type Stop, type Thing, type Tour } from './tour';
 import { thingUnder } from './under';
-import { veilOf } from './veil';
+import { veilOf, type Veil } from './veil';
 import { warm } from './warm';
 import { Visitor } from './visitor';
 
 const CRIMSON = '#94131a';
 /** Metres from a door at which one waits for its room. */
 const DOORSTEP = 4;
-/** Metres from a door at which its room is fetched. */
-const COMES = LEAN ? 9 : 13;
 /** Rooms a phone holds besides the entrance hall. */
 const ROOMS = TIGHT ? 1 : 2;
 interface Events {
@@ -68,7 +69,7 @@ export class Hall {
   private wasAway = false;
   private ground: Ground;
   private coming: (Promise<void> | null)[];
-  private veils: (Mesh | null)[];
+  private veils: (Veil | null)[];
   private ray = new Raycaster();
   private resizing: ResizeObserver;
   private resized = false;
@@ -96,6 +97,11 @@ export class Hall {
   /** The paper guides on the desks, and the one being read. */
   readonly manuals: Manuals;
 
+  private rooms: RoomsAhead = new RoomsAhead({
+    walls: (i, signal) => wallsAhead(this.tour.parts[i], signal, (share) => { this.veils[i]?.show(this.coming[i] ? share : null); this.redraw(); }),
+    rest: (i, signal) => restAhead(this.tour.parts[i], signal),
+    build: (i) => (this.spare(this.printedPart).has(i) ? Promise.resolve() : this.fetchPart(i)), failed: (error) => this.events.onError(error),
+  });
   /** Where the visitor was last sent. */
   private goal: Stop | null = null;
 
@@ -149,31 +155,25 @@ export class Hall {
     if (place) this.exact.light(place);
     this.visitor.stand(stop.at, this.viewAt(stop));
     this.renderer.setAnimationLoop((now) => this.frame(now));
-    // On a phone a room comes when one heads for it; elsewhere all come in time.
-    if (LEAN) return;
-    // Nobody waits for them: the hall is open as soon as the visitor stands in it.
-    void this.fetchRest();
   }
 
-  private async fetchRest() {
-    for (let i = 1; i < this.places.length && !this.closed; i += 1) {
-      await this.fetchPart(i).catch(() => {});
-    }
-  }
-
-  private fetchPart(index: number) {
-    this.coming[index] ??= buildPlace(this.tour.parts[index], this.shelf).then(async (place) => {
+  private fetchPart(index: number): Promise<void> {
+    this.coming[index] ??= (index ? this.rooms.walls(index) : Promise.resolve()).then(() => buildPlace(this.tour.parts[index], this.shelf)).then(async (place) => {
       for (const machine of place.machines) machine.holder.visible = this.labels.has(machine.id);
-      // The room opens with its machines in it, not with their shadows only.
-      if (!this.closed) await this.exact.add(place);
-      await warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
+      const ready = () => warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
+      const veil = this.veils[index];
+      veil?.show(null);
+      const early = !this.closed && veil ? showShell(place, veil, this.scene, ready, () => this.redraw()) : null;
+      if (!this.closed) await this.exact.add(place).catch((error: unknown) => { early?.undo(); throw error; });
+      await early?.shown;
+      await ready();
       if (this.closed) { disposeTree(place.group); return; }
+      early?.furnished();
       this.scene.add(place.group);
       this.places[index] = place;
       this.manuals.furnish(place, index, this.tour.parts[index]);
       this.exact.surround(place);
       this.darkroom.open(place, !index);
-      const veil = this.veils[index];
       if (veil) this.scene.remove(veil);
       if (!index) this.standBoards(place);
       this.redraw();
@@ -182,6 +182,11 @@ export class Hall {
       throw error;
     });
     return this.coming[index]!;
+  }
+
+  /** Whoever walks towards a door on their own finds its room open too. */
+  private seek(now: number) {
+    this.rooms.look(now, this.visitor, this.veils, this.coming, this.coming.some((coming, i) => coming && !this.places[i]), this.goal?.part);
   }
 
   /** Gives a room's memory back; its door glows again until it is fetched anew. */
@@ -363,7 +368,9 @@ export class Hall {
     return this.ray.ray;
   }
 
-  /** The canvas on the glass has a new frame. */
+  /** Lays a video on the glass of the machine in use, in place of its canvas. */
+  play(video: HTMLVideoElement) { this.glass.play(video); }
+  /** The canvas or video on the glass has a new frame. */
   repaint() { this.glass.repaint(); }
 
   /** Where on the picture of the machine in use a point of the page is, as shares
@@ -511,10 +518,12 @@ export class Hall {
   }
 
   private frame(now: number) {
+    // Behind a machine's own page the canvas has no size: its shape would be NaN.
+    const { canvas: { clientWidth: wide, clientHeight: high }, visitor, ground, places } = this;
+    if (!wide || !high) return;
     const dt = Math.min(0.1, (now - this.before) / 1000);
     this.before = now;
     if (this.resized) this.resize();
-    const { visitor, ground, places } = this;
     const loaded = (x: number, z: number) => {
       const part = ground.part(x, z);
       return (part < 0 || places[part] !== null) && !this.shut(x, z);
@@ -529,7 +538,6 @@ export class Hall {
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
-    const { clientWidth: wide, clientHeight: high } = this.canvas;
     const shift = [0, this.seat.active ? (this.seat.covered - this.seat.over) / 2 / high : 0];
     if (shift.some((goal, i) => goal !== this.shift[i])) {
       this.shift = this.shift.map((from, i) => {
@@ -539,7 +547,7 @@ export class Hall {
       this.raise();
     }
     if (this.loupe.update(dt)) this.raise();
-    if (now - this.lookedAt > 60) this.look(now);
+    if (now - this.lookedAt > 60) { this.look(now); this.seek(now); }
     if (part !== this.printedPart && places[part]) {
       places[this.printedPart]?.machines.forEach(({ card }) => {
         if (!card) return;
@@ -563,14 +571,7 @@ export class Hall {
     places.forEach((place, i) => { if (place) place.group.visible = part === 0 || i === 0 || i === part; });
     const spec = places[0]?.spec;
     if (spec) this.sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
-    // Whoever walks towards a door on their own finds the room open too.
-    const spare = this.spare(part);
-    for (const i of spare) this.leave(i);
-    this.veils.forEach((veil, i) => {
-      if (!veil || this.coming[i] || spare.has(i)) return;
-      const { x, z } = veil.position;
-      if (Math.hypot(x - visitor.at[0], z - visitor.at[1]) < COMES) this.fetchPart(i).catch(this.events.onError);
-    });
+    for (const i of this.spare(part)) this.leave(i);
     this.exact.update(this.camera.position);
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
@@ -586,6 +587,7 @@ export class Hall {
 
   dispose() {
     this.closed = true;
+    this.rooms.dispose();
     this.renderer.setAnimationLoop(null);
     this.resizing.disconnect();
     this.canvas.removeEventListener('webglcontextrestored', this.events.onLost);

@@ -48,7 +48,8 @@ export function watchStation(
   };
   const hide = () => { if (document.visibilityState === 'hidden') stop(); };
   const client = new StreamClient({
-    signalEndpoint: streamhostSignalFor(binding),
+    // Only looks: takes nobody's turn, and wakes nothing when the host is full.
+    signalEndpoint: `${streamhostSignalFor(binding)}?watch=1`,
     onVideoFrame: (frame) => {
       if (stopped) { closeFrame(frame); return; }
       const first = !shown;

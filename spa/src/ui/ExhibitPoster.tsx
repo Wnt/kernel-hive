@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import { createPortal } from 'react-dom';
 import { usePosterDoc, useTypeInDoc } from '../data/posterDocs';
 import { reach } from '../analytics';
+import { did } from '../data/presence';
 import type {
   EnrichedVM,
   PosterBlock,
@@ -84,6 +85,13 @@ function factRows(vm: EnrichedVM): Array<[string, string]> {
   ];
 }
 
+/** Why this visitor sees a card instead of the machine. */
+function closedWords(closed: NonNullable<EnrichedVM['closed']>) {
+  return closed === 'nobody'
+    ? 'This machine is out of use for now. You can still look at it and read about it.'
+    : <>This machine is for visitors the museum has invited. An account you made yourself does not open it. If you have an invitation, <a href="/login">sign in with it</a>.</>;
+}
+
 export default function ExhibitPoster({
   osId,
   vm,
@@ -114,6 +122,7 @@ export default function ExhibitPoster({
   // (which is `overflow: hidden` — see ExhibitPoster.css, where the sticky
   // close button depends on the same fact).
   const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => did('card', osId), [osId]);
 
   useEffect(() => {
     // The doc arrives async; focus management only applies once the panel exists.
@@ -226,6 +235,7 @@ export default function ExhibitPoster({
           <p className="exhibit-poster-kicker">Operating Systems Gallery · Exhibit notes</p>
           <h1 id={titleId}>{poster.title}</h1>
           <p className="exhibit-poster-subtitle">{poster.subtitle}</p>
+          {vm.closed && <p className="exhibit-poster-closed">{closedWords(vm.closed)}</p>}
           {onUse && <button type="button" className="exhibit-poster-use" onClick={onUse}>Use this machine</button>}
         </header>
 

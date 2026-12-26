@@ -232,6 +232,25 @@ class BrokerTests(unittest.TestCase):
         self.broker.refill()
         self.assertEqual(self.broker.state()["pools"][0]["free"], 2)
 
+    def test_a_withdrawn_station_has_no_copies_until_it_is_back(self):
+        self.broker.registry_dir = REPO / "registry" / "walkin"
+        self.broker.reload_specs()
+        self.broker.tick()
+        mine = self.broker.claim("u1", "os2warp")["clone"]
+        other = self.broker.claim("u2", "win311")["clone"]
+        self.broker.set_withdrawn("os2warp", True)
+        self.broker.tick()
+        self.assertIsNone(self.broker.own_of("u1"))
+        self.assertEqual(self.broker.session_end_for_clone(mine), {"type": "session-end", "reason": "WALKIN_CLOSED"})
+        self.assertEqual({c.destroyed for c in self.made if c.spec.station == "os2warp"}, {True})
+        self.assertEqual(self.broker.own_of("u2")["clone"], other)
+        self.assertNotIn("os2warp", [p["os"] for p in self.broker.state()["pools"] if p["size"]])
+        with self.assertRaises(broker_mod.BrokerError):
+            self.broker.claim("u1", "os2warp")
+        self.broker.set_withdrawn("os2warp", False)
+        self.broker.tick()
+        self.assertTrue(self.broker.claim("u1", "os2warp")["clone"].startswith("walkin-os2warp-"))
+
     def test_drain_refuses_new_claims_without_ending_the_old_ones(self):
         first = self.broker.claim("u1", "os2warp")["clone"]
         self.broker.set_drain(True)

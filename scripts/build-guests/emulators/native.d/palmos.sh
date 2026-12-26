@@ -32,6 +32,10 @@
 # machine (ptr-tags matches IPT_MOUSE_X/Y only) and every MOVEA acks OK while
 # the pen never moves — MEASURED on palmpro, 2026-09-20.
 
+# SPEED, BUTTONS, SLEEP, SAVESTATES: all four come from mame-mc68328-palm.patch.
+# Without it the machine runs at 0.14 of real time, three of its buttons crash
+# Palm OS, it never wakes again and no savestate can be restored.
+
 NATIVE_DRIVER=palmpro
 NATIVE_SUBTARGET=palmos
 NATIVE_SOURCES=src/mame/palm/palm.cpp
@@ -41,7 +45,7 @@ NATIVE_SOURCES=src/mame/palm/palm.cpp
 # Applications/Menu/Calculator/Find buttons down there are tappable.
 NATIVE_GEOM=160x220
 NATIVE_MAME_ARGS=(-bios 2.0epro)
-NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-abs-fields.patch)
+NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-abs-fields.patch mame-mc68328-palm.patch)
 # palmpro carries MACHINE_SUPPORTS_SAVE and no imperfect/not-working flag, so
 # there is no modal startup warning to suppress.
 NATIVE_SKIP_WARNINGS=0

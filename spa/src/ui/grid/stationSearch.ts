@@ -78,6 +78,13 @@ export function aliasKey(word: string): string {
   return fold(word).replace(/[^a-z0-9]+/g, '');
 }
 
+const ALIASES = new Map(Object.entries(SEARCH_ALIASES));
+
+/** What a known shorthand stands for. */
+export function aliasOf(word: string): readonly string[] | undefined {
+  return ALIASES.get(aliasKey(word));
+}
+
 function sortedTerms(...text: string[]): string[] {
   return [...new Set(terms(text.join(' ')))].sort();
 }
@@ -111,7 +118,7 @@ export function parseQuery(query: string): StationQuery {
     // (`dos` keeps 'dos', `unix` keeps 'unix'), so a shorthand means exactly
     // what the table says it means and nothing more.
     const phrases: Phrase[] = [];
-    for (const expansion of SEARCH_ALIASES[aliasKey(word)] ?? [word]) {
+    for (const expansion of aliasOf(word) ?? [word]) {
       const phrase = terms(expansion);
       if (phrase.length > 0) phrases.push(phrase);
     }

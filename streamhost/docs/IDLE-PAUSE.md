@@ -162,7 +162,29 @@ from it. The emulated-clock wait made that the common case (5 of 7 stations on
 2026-10-04), because its last PING reply comes from a fixed point of the frame
 loop.
 
-## Auto-reset — the next visitor gets the golden, not the last visitor's mess
+## Idle reset — an hour after the last input, every station goes back to its golden
+
+The daemon writes the time of the last input as the mtime of
+`/run/streamhost/wake/<station>.input` (`last_input.rs`; beside the wake lease, so
+`SH_WAKE_LEASE` moves both). The gallery's operations service reads those files and,
+60 minutes after the last input, runs `reset-tile.sh` for that station
+(`scripts/serve/idle_reset.py`):
+
+* **once after use.** The reset removes the file, and so does a start of the daemon,
+  which starts the guest from its golden. Nobody's input since then means no reset;
+* **input only.** A page left open does not keep a station. Input over QMP
+  (`labctl`, `qmp-type.py`) is not seen, and a live wake lease withholds the reset;
+* **one station at a time**, 20 s apart, the longest unused first, and none while the
+  host's CPU use is 80 % or more;
+* **a stopped or withdrawn station stays stopped**, and a paused one is paused again
+  by its daemon within about a minute;
+* a reset that fails is tried three times, ten minutes apart.
+
+Log: `/data/vms/streamhost/serve/idle-reset.log`, one line per reset.
+`OPS_IDLE_RESET_SECS` in `kh-gallery-ops.service` changes the hour; `0` turns it off.
+It needs no line in a new station's registry entry or `station.env`.
+
+## Auto-reset — sooner than that, for one station
 
 The pauser owns the session count, so it also drives `auto_reset.rs`: a station
 can ask the daemon to run its reset (`SH_AUTO_RESET_CMD`, normally

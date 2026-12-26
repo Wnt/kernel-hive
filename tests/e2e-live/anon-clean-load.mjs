@@ -12,7 +12,7 @@
 //   node anon-clean-load.mjs [origin]
 import { chromium } from '@playwright/test';
 
-const ORIGIN = process.argv[2] || 'https://kernelhive.madekivi.fi';
+const ORIGIN = process.argv[2] || 'https://kernelhive.fi';
 
 const browser = await chromium.launch({ args: ['--ignore-certificate-errors'] });
 const ctx = await browser.newContext({ ignoreHTTPSErrors: true });

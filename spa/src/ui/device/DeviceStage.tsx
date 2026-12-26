@@ -231,12 +231,14 @@ export function DeviceStage({
   const Service = hardware ? drawing.Service : undefined;
   const deviceStyle: CSSProperties = views
     ? (thumb ? { ...S.device, height: '100%', aspectRatio: `${sc.w} / ${sc.h}`, cursor: 'pointer' } : fit(region.w, region.h))
-    : { ...S.device, width: 'min(calc(100cqw - 8px), 1500px)', aspectRatio: `${W} / ${H}` };
+    // A tall device has to fit the height as well.
+    : H > W ? fit(W, H) : { ...S.device, width: 'min(calc(100cqw - 8px), 1500px)', aspectRatio: `${W} / ${H}` };
   const screenStyle: CSSProperties = thumb
     ? { ...S.screen, inset: 0 }
     : {
       ...S.screen, left: pct(sc.x - region.x, region.w), top: pct(sc.y - region.y, region.h),
       width: pct(sc.w, region.w), height: pct(sc.h, region.h),
+      ...(drawing.screenGround && { background: drawing.screenGround }),
     };
 
   const device = (
@@ -266,6 +268,15 @@ export function DeviceStage({
           )}
           </div>
         </div>
+        {drawing.over && !thumb && (
+          <svg viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={S.over} aria-hidden="true">
+            <svg x={drawing.over.within.x} y={drawing.over.within.y} width={drawing.over.within.w} height={drawing.over.within.h}
+              viewBox={`${drawing.over.within.x} ${drawing.over.within.y} ${drawing.over.within.w} ${drawing.over.within.h}`}>
+              <image href={drawing.over.src} x={drawing.over.box.x} y={drawing.over.box.y}
+                width={drawing.over.box.w} height={drawing.over.box.h} preserveAspectRatio="none" />
+            </svg>
+          </svg>
+        )}
       </div>
   );
   const overlay = hardware && drawing.Overlay && <drawing.Overlay hardware={hardware} />;
@@ -332,6 +343,7 @@ const S: Record<string, CSSProperties> = {
   svg: { position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', overflow: 'visible' },
   // A view shows a region of the drawing: what lies outside it is cut off.
   svgClip: { position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', overflow: 'hidden' },
+  over: { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' },
   views: {
     position: 'absolute', inset: 0, containerType: 'size', display: 'flex', flexDirection: 'column', overflow: 'hidden',
   },

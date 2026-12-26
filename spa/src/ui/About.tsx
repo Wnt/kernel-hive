@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useReleaseNotes } from '../data/releaseNotes';
+import { useSession } from '../data/SessionContext';
 import { posterFor } from '../data/posterIndex';
 import { releaseWeekViews, type WeekView } from './releaseNotesView';
 import { parseMarkup, plainText, stationPath, type MarkupToken } from './releaseNotesMarkup';
@@ -13,6 +14,7 @@ import './About.css';
 // here or there. Each week is a native <details>, so collapsing costs no JS
 // state at all.
 
+const CONTACT = 'hello@kernelhive.fi';
 const REPO_URL = 'https://github.com/Wnt/kernel-hive';
 
 // The authored markup, as elements. A station becomes a real link into the
@@ -119,6 +121,7 @@ function ReleaseNotes() {
 }
 
 export function About() {
+  const guest = useSession().role === 'guest';
   return (
     <div className="about-view">
       <div className="about-inner">
@@ -128,8 +131,9 @@ export function About() {
           exotic operating systems as live emulated or virtualised guests — from 1980s home
           computers to hobby OSes still under active development — and streams each one,
           interactively, into a web browser. A visitor can watch a guest boot, move its pointer and
-          type into it; the gallery is reachable over the internet but gated behind passkey
-          sign-in, so sessions are authenticated rather than open to the world.
+          type into it; {guest
+            ? 'the gallery is open to anyone on the internet, without an account.'
+            : 'the gallery is reachable over the internet but gated behind passkey sign-in, so sessions are authenticated rather than open to the world.'}
         </p>
         <p className="about-lede">
           It is a personal home-lab project, not a product: everything is built against one specific
@@ -137,6 +141,45 @@ export function About() {
           <a href={REPO_URL} target="_blank" rel="noreferrer">{REPO_URL}</a>. For what is running
           right now — every station, its emulator and its I/O paths — see the{' '}
           <Link to="/fleet">fleet table</Link>.
+        </p>
+
+        <h2 className="about-title about-title--notes">What the museum is, and is not</h2>
+        <p className="about-lede">
+          Kernel Hive is a private hobby project. It is free to visit, it carries no paid
+          advertising and it sells nothing. Period advertisements on the posters are there as
+          history. The museum is not affiliated with, endorsed by or sponsored by the makers of the
+          systems and machines it shows. Their names and trademarks belong to their owners and are
+          used here only to say what each exhibit is.
+        </p>
+
+        <h2 className="about-title">Programs and files stay in the machines</h2>
+        <p className="about-lede">
+          Every system runs on the museum&rsquo;s own computer. Your browser gets the picture and
+          the sound, and sends back what you type and where you point. The museum offers no
+          programs, disk images or ROMs for download, there is no way to copy files from a machine
+          to your own computer, and the machines have no connection to the internet. The one thing
+          you can take with you is a picture: a page you print or fax to the museum&rsquo;s printer
+          can be saved as an image.
+        </p>
+
+        <h2 className="about-title" id="counting">What the museum counts</h2>
+        <p className="about-lede">
+          To see what is worth building, the museum counts what its visitors do: the site or link
+          they came by, the country and kind of device, how long they stayed, which rooms,
+          cards and machines they opened, how many clicks and key presses a machine got, and that a page was
+          printed, a fax sent, an old web page opened or a message written to the chat robot. It
+          counts them only: what you type, print, fax or write is not in these statistics. A visit has no
+          name in them, and your internet address is not kept with it. One cookie, which lasts a week, tells one
+          visitor from the next. The counting is done on the museum&rsquo;s own computer, no other
+          company gets it, and it is deleted after 400 days.
+        </p>
+
+        <h2 className="about-title" id="contact">Contact and rights holders</h2>
+        <p className="about-lede">
+          Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something
+          shown here and want it corrected or removed, say which machine, text or picture it is,
+          what right you hold and how to reach you. A machine can be taken out of use at once, and
+          when a request looks justified that is done while it is being looked into.
         </p>
 
         <h2 className="about-title about-title--notes">Release notes</h2>

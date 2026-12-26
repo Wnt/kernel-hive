@@ -34,6 +34,8 @@ interface Cap {
   /** Its id in the drawing; a stick has five that begin so. */
   id: string;
   mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
+  /** Its picture, where that is a print of its own on the key: always drawn by itself. */
+  prints: Mesh[];
   press: Vector3;
   tilt: Record<Way, Turn> | null;
   /** Where it is at rest, in the frame of the model's millimetres. */
@@ -54,17 +56,33 @@ interface Cap {
   lean: { way: Way | null; share: number };
 }
 
-function capOf(node: Object3D, frame: Matrix4): Cap | null {
-  const { hq } = node.userData as { hq?: string };
-  if (!(node instanceof Mesh) || !(node.material instanceof MeshStandardMaterial) || !hq) return null;
+/** A key of two materials comes as a group: its shapes take the group's place. The key
+ *  itself is the one that one cannot see through. */
+function shapesOf(node: Object3D): Mesh[] {
+  if (node instanceof Mesh) return [node];
+  const shapes = node.children.filter((part): part is Mesh => part instanceof Mesh);
+  const seeThrough = ({ material }: Mesh) => Number([material].flat().some(({ transparent, alphaTest }) => transparent || alphaTest > 0));
+  shapes.sort((a, b) => seeThrough(a) - seeThrough(b));
+  for (const shape of shapes) {
+    shape.position.copy(node.position);
+    shape.quaternion.copy(node.quaternion);
+    node.parent!.add(shape);
+    shape.updateMatrixWorld(true);
+  }
+  return shapes;
+}
+
+function capOf({ name, userData }: Object3D, [mesh, ...prints]: Mesh[], frame: Matrix4): Cap | null {
+  const { hq } = userData as { hq?: string };
+  if (!mesh || !(mesh.material instanceof MeshStandardMaterial) || !hq) return null;
   const { press, tilt = null } = JSON.parse(hq) as { press?: [number, number, number]; tilt?: Record<Way, Turn> };
   if (!press) return null;
-  const own = new Matrix4().multiplyMatrices(frame, node.matrixWorld);
-  const box = new Box3().setFromBufferAttribute(node.geometry.attributes.position as never).applyMatrix4(own);
+  const own = new Matrix4().multiplyMatrices(frame, mesh.matrixWorld);
+  const box = new Box3().setFromBufferAttribute(mesh.geometry.attributes.position as never).applyMatrix4(own);
   const way = new Vector3(...press);
   return {
-    id: node.name.replace(/^key_/, '').replace(/_/g, '.'), mesh: node as Cap['mesh'], press: way, tilt,
-    at: node.position.clone(), turned: node.quaternion.clone(), box, middle: box.getCenter(new Vector3()),
+    id: name.replace(/^key_/, '').replace(/_/g, '.'), mesh: mesh as Cap['mesh'], prints, press: way, tilt,
+    at: mesh.position.clone(), turned: mesh.quaternion.clone(), box, middle: box.getCenter(new Vector3()),
     up: way.clone().normalize().negate(), still: null, color: null, depth: 0, goal: 0, due: 0, lean: { way: null, share: 0 },
   };
 }
@@ -74,6 +92,15 @@ function outside({ x, z }: Vector3, { box: { min, max }, up, tilt }: Cap) {
   const more = tilt ? ROUND : 0;
   return Math.hypot(Math.max(min.x - more - x, 0, x - max.x - more), Math.max(min.z - more - z, 0, z - max.z - more) / up.y);
 }
+
+function within(node: Object3D) {
+  const all: Object3D[] = [];
+  node.traverse((part) => { all.push(part); });
+  return all;
+}
+
+/** So few keys are the buttons of a device: they are large enough with the whole device in the picture. */
+const BUTTONS = 16;
 
 export class KeyBed {
   private inverse = new Matrix4();
@@ -99,15 +126,17 @@ export class KeyBed {
     const home = nodes[0]?.parent?.parent;
     if (!home) return null;
     const frame = home.matrixWorld.clone().invert();
-    const caps = nodes.map((node) => capOf(node, frame)).filter((cap) => cap !== null);
+    const shapes = nodes.map(shapesOf);
+    const caps = nodes.map((node, i) => capOf(node, shapes[i], frame)).filter((cap) => cap !== null);
     if (!caps.length) return null;
     const whole = new Box3();
     for (const { box } of caps) whole.union(box);
-    // What meets the keys is their case; a charger or a cord lies beside it.
+    // What meets the keys is their case; a charger or a cord lies beside it, and a cradle holds it.
+    const not = new Set<Object3D>([...shapes.flat(), ...home.children.filter(({ name }) => name === 'cables').flatMap(within)]);
     const body: Mesh[] = [];
     const boxes: Box3[] = [];
     home.traverse((part) => {
-      if (!(part instanceof Mesh) || nodes.includes(part)) return;
+      if (!(part instanceof Mesh) || not.has(part)) return;
       const box = new Box3().setFromBufferAttribute(part.geometry.attributes.position as never)
         .applyMatrix4(frame.clone().multiply(part.matrixWorld));
       if (!box.intersectsBox(whole)) return;
@@ -146,12 +175,12 @@ export class KeyBed {
 
   get ids() { return this.caps.flatMap(({ id, tilt }) => (tilt ? [...Object.values(WAYS), '.c'].map((end) => id + end) : [id])); }
 
-  /** Where the keys and their case are, in the hall's metres; `close` leaves the case out. */
+  /** Where the keys and their case are, in the hall's metres; `close` leaves out the case of a keyboard. */
   corners(close = false): Vector3[] {
     this.home.updateWorldMatrix(true, false);
     const keys = this.caps.flatMap(({ box: { min, max } }) => [min, max].flatMap(({ x }) => [min, max].flatMap(({ y }) => (
       [min, max].map(({ z }) => new Vector3(x, y, z).applyMatrix4(this.home.matrixWorld))))));
-    if (close) {
+    if (close && this.caps.length > BUTTONS) {
       const { min, max } = this.keysBox();
       const front = Math.max(...this.caps.filter(({ box }) => box.max.z === max.z).map(({ middle }) => middle.y));
       return [...keys, ...[min.x, max.x].map((x) => new Vector3(x, front, max.z + EDGE).applyMatrix4(this.home.matrixWorld))];
@@ -235,7 +264,7 @@ export class KeyBed {
   }
 
   private pose(cap: Cap) {
-    const { mesh, press, tilt, at, turned, still, depth, lean } = cap;
+    const { mesh, prints, press, tilt, at, turned, still, depth, lean } = cap;
     if (!cap.color) {
       // The pictures stay shared with the other keys; only the colour is its own.
       mesh.material = mesh.material.clone();
@@ -258,6 +287,10 @@ export class KeyBed {
     if (tilt && lean.way) {
       const [x, y, z, degrees] = tilt[lean.way];
       mesh.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(x, y, z).normalize(), (degrees * depth * Math.PI) / 180));
+    }
+    for (const print of prints) {
+      print.position.copy(mesh.position);
+      print.quaternion.copy(mesh.quaternion);
     }
     mesh.material.color.copy(cap.color).lerp(TINT, depth);
   }

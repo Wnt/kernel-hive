@@ -30,6 +30,8 @@ export const KH_TELEMETRY_PATHS = [
   '/clientlog',
   '/usage',
   '/clientcmd',
+  '/turn',
+  '/visit',
 ] as const;
 
 /** Escape a literal path for embedding in a RegExp source string. None of

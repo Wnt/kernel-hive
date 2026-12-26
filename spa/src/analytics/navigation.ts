@@ -51,6 +51,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
+import { did } from '../data/presence';
 import { reach, recordMetric } from './index';
 import { childOfActive, popActive, pushActive, type Span } from './trace';
 
@@ -66,6 +67,9 @@ const ROUTES: readonly string[] = [
   '/fleet',
   '/about',
   '/admin/walkin',
+  '/admin/capacity',
+  '/admin/visitors',
+  '/admin/machines',
   '/admin/observability',
   '/museum',
   '/museum2',
@@ -268,6 +272,7 @@ export function useNavigationTelemetry(): void {
       const event: NavEvent = { pattern, params, prevPattern: prevPatternRef.current, kind };
       isFirstRef.current = false;
       prevPatternRef.current = pattern;
+      if (pattern !== UNMATCHED_PATTERN && !pattern.startsWith('/admin')) did('page', pageName(pattern, params));
 
       const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const span = openNavigationSpan(event);
