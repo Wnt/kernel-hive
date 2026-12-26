@@ -55,7 +55,7 @@ def materials(a):
     )  # in the shade of the recess
     for k, c in (
         ("meshi", "#5a5d5c"),
-        ("meshf", "#5c5b5b"),
+        ("meshf", "#414040"),
         ("meshb", "#5c5b5b"),
         ("meshr", "#767978"),
     ):  # average tone for the far version
@@ -156,6 +156,7 @@ def build(a, arts):
         "glass": glass,
         "ground": paint(t["silver"]),
         "far": far,
+        "far_size": 2048,
         "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "mouse": (512, 512), "keyboard": (2048, 1024)},
         "planar": {"keyboard": ("key", "keymod")},
