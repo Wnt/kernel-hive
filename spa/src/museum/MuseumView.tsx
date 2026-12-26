@@ -15,7 +15,6 @@ import { FAX_GUIDES } from './faxGuides';
 import { brochureOf, exhibitRows } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
-import { GOULD } from './hall/gould';
 import { forgetAhead, onArriving } from './hall/ahead';
 import { HallMissing } from './hall/files';
 import { askForHall } from './hall/first';
@@ -31,7 +30,7 @@ import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
 import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
-import { useCrayPrints } from './useCrayPrints';
+import { useMachinePrints } from './useMachinePrints';
 import { usePrinters } from './usePrinters';
 import VisitPanel from './VisitPanel';
 import WalkinSeat from './WalkinSeat';
@@ -154,7 +153,7 @@ function Visit({ tour, onError }: {
   /** The machine being used. */
   const [seat, setSeat] = useState<{ part: number; station: string } | null>(null);
   /** The paper guide being read. */
-  const [manual, setManual] = useState<{ part: number; station: string } | null>(null);
+  const [manual, setManual] = useState<{ part: number; station: string; printed: boolean } | null>(null);
   const seatVm = lineup.find(({ id }) => id === seat?.station);
   const printerVm = lineup.find(({ id }) => id === PRINTER_STATION);
   const nameOf = useCallback((id: string) => lineup.find((one) => one.id === id)?.displayName, [lineup]);
@@ -165,9 +164,7 @@ function Visit({ tour, onError }: {
     using: seat && seatVm?.print === 'client' && drives(printerVm) ? seat : null,
     nameOf,
   });
-  const paper = useCrayPrints({
-    hall, open, here: tour.parts[state.part].machines.some(({ id }) => id === GOULD), part: state.part, using: seat?.station.startsWith('cray') ?? false,
-  });
+  const paper = useMachinePrints({ hall, open, machines: tour.parts[state.part].machines, using: seat?.station ?? null });
   const printerLeft = useRef(forget);
   useEffect(() => { printerLeft.current = forget; });
   // The mouse was captured when something was opened, so closing it takes it back.
@@ -318,7 +315,13 @@ function Visit({ tour, onError }: {
       if (chosen.kind === 'board') showList(chosen.part);
       else if (chosen.kind === 'away') forget();
       else if (chosen.kind === 'card') read(chosen.station);
-      else if (chosen.kind === 'manual') { did('guide', chosen.station); letGo(); setListed(null); setManual({ part: chosen.part, station: chosen.station }); }
+      else if (chosen.kind === 'manual' || chosen.kind === 'paper') {
+        const printed = chosen.kind === 'paper';
+        if (!printed) did('guide', chosen.station);
+        letGo();
+        setListed(null);
+        setManual({ part: chosen.part, station: chosen.station, printed });
+      }
       else if (chosen.kind === 'apart') takeApart(chosen, chosen.unit);
       else sitAt(chosen.station);
     },
@@ -379,7 +382,7 @@ function Visit({ tour, onError }: {
   const units = thing?.kind === 'apart' ? machineOf(tour, thing.station)?.open?.length ?? 0 : 0;
   const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
   const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
-    : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? (thing.station === GOULD ? 'Read the printout' : `How to use ${seenName}`)
+    : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}` : thing.kind === 'paper' ? 'Read the printout'
       : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
   return (
     <div className={`museum${open ? '' : ' is-opening'}${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
@@ -432,7 +435,7 @@ function Visit({ tour, onError }: {
         />
       )}
       {manual && hall.current && canvas.current && (
-        <ManualReader hall={hall.current} canvas={canvas.current} part={manual.part} station={manual.station} onLeave={rise} />
+        <ManualReader hall={hall.current} canvas={canvas.current} part={manual.part} station={manual.station} printed={manual.printed} onLeave={rise} />
       )}
       {(note || paper) && <p className="museum-pill is-low" role="status">{note || paper}</p>}
       {seat && seatVm?.id === PRINTER_STATION && hall.current && canvas.current && (

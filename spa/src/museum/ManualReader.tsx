@@ -3,11 +3,13 @@ import type { Hall } from './hall/engine';
 import { listenAtPapers } from './papersInput';
 
 /** The paper guide of a machine, held up to be read. A press beside it, or Escape, puts it down. */
-export default function ManualReader({ hall, canvas, part, station, onLeave }: {
+export default function ManualReader({ hall, canvas, part, station, printed, onLeave }: {
   hall: Hall;
   canvas: HTMLCanvasElement;
   part: number;
   station: string;
+  /** Not the guide but what the machine's own printer printed. */
+  printed: boolean;
   /** byKey: Escape is still held down. */
   onLeave: (byKey: boolean) => void;
 }) {
@@ -25,7 +27,7 @@ export default function ManualReader({ hall, canvas, part, station, onLeave }: {
       say();
       return true;
     };
-    hall.takeManual(part, station).then((taken) => {
+    hall.takeManual(part, station, printed).then((taken) => {
       if (left) return;
       if (taken) say();
       else leave.current(false);
@@ -44,7 +46,7 @@ export default function ManualReader({ hall, canvas, part, station, onLeave }: {
       stop();
       hall.putManual();
     };
-  }, [canvas, hall, part, station]);
+  }, [canvas, hall, part, printed, station]);
 
   return <p className="museum-heard" aria-live="polite">{words}</p>;
 }

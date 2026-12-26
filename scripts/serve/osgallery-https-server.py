@@ -116,7 +116,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capacity  # noqa: E402  (/turn: whose turn it is, and the load guard)
 import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
-import cray_prints  # noqa: E402  (/cray/prints: what the Cray printed)
 import deploy_hint  # noqa: E402
 import hosts  # noqa: E402  (the museum's addresses, and which of them send on)
 import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
@@ -129,6 +128,7 @@ import restore  # noqa: E402
 import signal_route  # noqa: E402
 import static_files  # noqa: E402
 import station_access  # noqa: E402  (who may use each machine: /admin/machines)
+import station_prints  # noqa: E402  (/prints/<station>: what its own printer put on paper)
 import telemetry_routes  # noqa: E402
 import telemetry_stores  # noqa: E402  (the /analytics + /coverage + /traces group)
 import tracing_http  # noqa: E402  (request spans into TRACES; docs/lab/TRACE-CONTEXT.md)
@@ -426,8 +426,8 @@ class H(http_guard.GuardedHandler):
 
         if path.startswith("/mfp/"):
             return mfp_route.dispatch(self, path, "GET", AUTH, auth_routes.session_token, signal_route.load_tiles)
-        if path == cray_prints.PREFIX or path.startswith(cray_prints.PREFIX + "/"):
-            return cray_prints.dispatch(self, path, AUTH, auth_routes.session_token)
+        if path.startswith(station_prints.PREFIX):
+            return station_prints.dispatch(self, path, AUTH, auth_routes.session_token)
         if path == "/print-activity":
             qs = parse_qs(urlparse(self.path).query)
             return print_activity_route.dispatch(self, AUTH, auth_routes.session_token, qs, signal_route.load_tiles)

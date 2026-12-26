@@ -1,0 +1,333 @@
+// The paper of the machines' own printers (machinePrinters.ts): what a machine prints comes out where
+// its printer stands, and the visitor can take the last printout in hand like a paper guide
+// (manuals.ts). There is one of each machine, so everybody sees the same paper.
+import {
+  Box3, BoxGeometry, CanvasTexture, Group, Matrix4, Mesh, SRGBColorSpace, Vector3, type Object3D, type Texture,
+} from 'three';
+import { joinedName, type ExactModels } from './exact';
+import { drawForm, STEP } from './forms';
+import { FURNITURE } from './guest';
+import { TIGHT } from './lean';
+import { MACHINE_PRINTERS, type ConsolePrinter, type MachinePrinter, type RollPrinter } from './machinePrinters';
+import type { HallMachine, Place } from './place';
+import {
+  blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, PITCH, sheetOf, wordsOf, type Block,
+} from './printout';
+import type { Leaf, Whereabouts } from './sheet';
+
+/** The machines' name for the paper that lies out of them. */
+const PAPER = 'paper';
+const [NEAR, FAR] = TIGHT ? [1000, 420] : [1680, 700];
+const MOST = 4096;
+/** A console types so many lines a second, or faster when much is waiting, and is drawn anew so often. */
+const [LINES_S, CATCH_UP_S, DRAW_S] = [6, 4, 0.2];
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flat = (picture: CanvasTexture) => {
+  picture.colorSpace = SRGBColorSpace;
+  picture.flipY = false; // as all pictures here
+  picture.anisotropy = 8;
+  return picture;
+};
+
+/** A printout: text, or pages that are pictures. */
+export type Printout = string | ImageBitmap[];
+type Lend = (leaves: Leaf[], from: ReadonlyMap<string, Whereabouts>, at?: number) => void;
+
+/** How many lines at the end of a console's text were not in the one before, which may have ended
+ *  in the middle of a line and has lost its oldest lines meanwhile. */
+export function grownBy(old: string[], now: string[]): number {
+  const whole = old.length - 1;
+  for (let gone = 0; gone < whole; gone += 1) {
+    if (now[0] === old[gone] && now.length >= whole - gone
+      && old.slice(gone, whole).every((line, i) => line === now[i])) return now.length - (old.length - gone);
+  }
+  return now.length;
+}
+
+/** One printer's paper. */
+abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
+  protected machine: HallMachine | null = null;
+  protected leaves: Leaf[] = [];
+
+  constructor(readonly printer: Printer, protected exact: ExactModels, private redraw: () => void) {}
+
+  /** What to draw a line round, and to lay a hand on. */
+  protected abstract get sheet(): Object3D | null;
+  /** The picture on it, for exact.ts; null leaves the model its own. */
+  protected abstract get picture(): Texture | ((own: Texture) => Texture) | null;
+  abstract show(id: string, printed: Printout, fresh: boolean): void;
+  /** True while something still comes out. */
+  abstract update(dt: number): boolean;
+  /** The machine was started anew: what it printed is gone. */
+  abstract clear(): void;
+
+  /** The room it stands in has come. */
+  furnish(place: Place) {
+    const machine = place.machines.find(({ id }) => id === this.printer.machine);
+    if (!machine) return;
+    this.machine = machine;
+    this.offer();
+  }
+
+  /** Lays the picture on its paper, and lets the visitor aim at it. */
+  protected offer() {
+    const { machine } = this;
+    if (!machine) return;
+    this.exact.paper(machine, this.picture);
+    this.redraw();
+    if (!this.leaves.length) { this.withdraw(); return; }
+    if (machine.paper || !this.sheet) return;
+    const box = new Box3().setFromObject(this.sheet);
+    const [size, middle] = [box.getSize(new Vector3()), box.getCenter(new Vector3())];
+    const root = new Group();
+    root.name = FURNITURE;
+    const target = new Mesh(new BoxGeometry(size.x + 0.04, Math.max(0.1, size.y + 0.02), size.z + 0.04));
+    target.visible = false;
+    // The box lies along the walls of the hall, however the machine is turned.
+    machine.holder.updateWorldMatrix(true, false);
+    root.add(target);
+    root.matrixAutoUpdate = false;
+    root.matrix.copy(machine.holder.matrixWorld).invert().multiply(new Matrix4().makeTranslation(middle));
+    machine.holder.add(root);
+    root.updateMatrixWorld(true);
+    machine.paper = { root, target, shapes: () => (this.sheet ? [this.sheet] : []) };
+  }
+
+  private withdraw() {
+    const { machine } = this;
+    if (!machine?.paper) return;
+    machine.paper.root.removeFromParent();
+    machine.paper.target.geometry.dispose();
+    delete machine.paper;
+  }
+
+  /** Takes the printout in hand; false when there is none. */
+  take(machine: HallMachine, lend: Lend, last: boolean): boolean {
+    const { sheet, leaves } = this;
+    if (machine !== this.machine || !sheet || !leaves.length) return false;
+    const { elements } = machine.holder.matrixWorld;
+    const box = new Box3().setFromObject(sheet);
+    const from = box.getCenter(new Vector3());
+    if (last) from.y = box.max.y;
+    const at = new Matrix4().makeRotationY(Math.atan2(elements[8], elements[10]))
+      .multiply(new Matrix4().makeRotationX(-Math.PI / 2)).setPosition(from);
+    const on = last ? leaves.length - 1 : 0;
+    lend(leaves, new Map([[leaves[on].key, { at, turned: false }]]), on);
+    return true;
+  }
+
+  forget(place: Place) {
+    if (!this.machine || !place.machines.includes(this.machine)) return;
+    this.withdraw();
+    this.machine = null;
+  }
+
+  protected leavesOf(id: string, blocks: Block[]): Leaf[] {
+    return blocks.map((block, i) => ({
+      key: `${id}/${i}`, pages: [() => drawSheet(block, this.printer.form, NEAR)], words: wordsOf(block),
+    }));
+  }
+
+  dispose() { this.clear(); }
+}
+
+/** `at`: how much of the new paper is out. */
+interface Roll { picture: CanvasTexture; long: number; at: number }
+
+/** Paper that runs out of a slot, or lies in a tray. */
+class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
+  private roll: Roll | null = null;
+
+  protected get sheet() { return (this.machine && this.exact.model(this.machine)?.getObjectByName(PAPER)) ?? null; }
+  protected get picture() { return this.roll?.picture ?? null; }
+
+  show(id: string, printed: Printout, fresh: boolean) {
+    const { printer } = this;
+    const { form } = printer;
+    const blocks = typeof printed === 'string' ? blocksOf(printed, form) : blocksFrom(printed, form);
+    if (!blocks.length) return;
+    this.leaves = this.leavesOf(id, blocks);
+    const old = this.roll;
+    this.roll = printer.kind === 'roll' ? this.runOut(blocks, printer, fresh && !still()) : this.lie(blocks[blocks.length - 1]);
+    this.place();
+    this.offer();
+    old?.picture.dispose();
+  }
+
+  private lie(block: Block): Roll {
+    const { form } = this.printer;
+    const long = block.picture ? block.high : sheetOf(form)[1];
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas, { width: FAR, height: Math.round((FAR * long) / form.roll) });
+    const pen = canvas.getContext('2d')!;
+    pen.scale(FAR / form.roll, FAR / form.roll);
+    drawForm(pen, form, 0, long);
+    drawBlock(pen, block, form, (form.roll - form.line) / 2, block.picture ? 0 : STEP, 0.6);
+    return { picture: flat(new CanvasTexture(canvas)), long, at: long };
+  }
+
+  private runOut(blocks: Block[], { out, form }: RollPrinter, runs: boolean): Roll {
+    // No picture may be longer than a graphics card takes.
+    const long = out + lengthOf(blocks);
+    const wide = Math.min(FAR, Math.floor((MOST * form.roll) / long));
+    const picture = flat(new CanvasTexture(drawRoll(blocks, form, wide, out, this.tail(out))));
+    return { picture, long, at: runs ? out : long };
+  }
+
+  /** The paper that is out now, for the next printout to push along. */
+  private tail(out: number): HTMLCanvasElement | null {
+    if (!this.roll) return null;
+    const { picture: { image }, long, at } = this.roll;
+    const from = image as HTMLCanvasElement;
+    const dot = from.height / long;
+    const cut = document.createElement('canvas');
+    Object.assign(cut, { width: from.width, height: Math.round(out * dot) });
+    cut.getContext('2d')!.drawImage(from, 0, (at - out) * dot, from.width, out * dot, 0, 0, cut.width, cut.height);
+    return cut;
+  }
+
+  /** Moves the paper to where the printer is: its last lines are at the slot. */
+  private place() {
+    if (!this.roll || this.printer.kind !== 'roll') return;
+    const { picture, long, at } = this.roll;
+    picture.repeat.set(1, this.printer.out / long);
+    picture.offset.set(0, (at - this.printer.out) / long);
+  }
+
+  update(dt: number): boolean {
+    const { roll, printer } = this;
+    if (!roll || printer.kind !== 'roll' || roll.at >= roll.long) return false;
+    roll.at = Math.min(roll.long, roll.at + printer.speed * 100 * dt);
+    this.place();
+    return true;
+  }
+
+  clear() {
+    const { roll } = this;
+    [this.roll, this.leaves] = [null, []];
+    this.offer();
+    roll?.picture.dispose();
+  }
+}
+
+/** The paper in a printing terminal, which the model has a picture of its own for: the holes and the
+ *  blank part stay as they are drawn there. */
+class ConsolePaper extends Paper<ConsolePrinter> {
+  private lines: string[] = [];
+  /** How many of them are typed, and how long ago they were drawn. */
+  private typed = 0;
+  private drawn = 0;
+  private waited = 0;
+  /** Lines since the start, which move the form on. */
+  private fed = 0;
+  private made: { own: Texture; picture: CanvasTexture; pen: CanvasRenderingContext2D } | null = null;
+
+  protected get sheet() {
+    return (this.machine && this.exact.model(this.machine)?.getObjectByName(joinedName(this.printer.joined))) ?? null;
+  }
+  protected get picture() { return this.lines.length ? this.dress : null; }
+
+  /** The model's picture with this console's lines on it. */
+  private dress = (own: Texture): Texture => {
+    if (this.made?.own !== own) {
+      this.made?.picture.dispose();
+      const from = own.image as ImageBitmap;
+      const canvas = document.createElement('canvas');
+      Object.assign(canvas, { width: from.width, height: from.height });
+      const pen = canvas.getContext('2d')!;
+      pen.drawImage(from, 0, 0);
+      const picture = flat(new CanvasTexture(canvas));
+      picture.channel = own.channel;
+      [picture.wrapS, picture.wrapT] = [own.wrapS, own.wrapT];
+      this.made = { own, picture, pen };
+      this.type();
+    }
+    return this.made.picture;
+  };
+
+  private type() {
+    if (!this.made) return;
+    const { pen, picture } = this.made;
+    const { area: [left, top, wide, high], high: long, under, form } = this.printer;
+    const [w, h] = [pen.canvas.width, pen.canvas.height];
+    const on = Math.floor(this.typed);
+    const foot = long - under;
+    pen.save();
+    pen.translate(left * w, top * h);
+    pen.scale((wide * w) / form.roll, (high * h) / long);
+    // The blank inches under the last line are drawn over and over further down the web: they stay.
+    drawForm(pen, form, 0, foot, foot - ((this.fed + on) * PITCH));
+    const most = Math.floor(foot / PITCH);
+    const rows = this.lines.slice(Math.max(0, on - most), on)
+      .flatMap((text, i, all) => (text.trim() ? [{ y: foot - (all.length - i) * PITCH, text: text.trimEnd().slice(0, form.columns) }] : []));
+    drawBlock(pen, { rows, high: foot }, form, (form.roll - form.line) / 2, 0, 0.5);
+    pen.restore();
+    picture.needsUpdate = true;
+    this.drawn = on;
+  }
+
+  show(id: string, printed: Printout, fresh: boolean) {
+    if (typeof printed !== 'string') return;
+    const lines = printed.replace(/\f/g, '\n').split('\n');
+    const grown = this.lines.length ? grownBy(this.lines, lines) : lines.length;
+    const waiting = this.lines.length - this.typed;
+    // The form is where it was, though the oldest lines are gone from the text.
+    const was = this.fed + this.lines.length;
+    this.lines = lines;
+    this.fed = was + grown - lines.length;
+    this.typed = fresh && !still() ? Math.max(0, lines.length - grown - waiting) : lines.length;
+    this.leaves = this.leavesOf(id, blocksOf(printed, this.printer.form));
+    this.type();
+    this.offer();
+  }
+
+  update(dt: number): boolean {
+    const left = this.lines.length - this.typed;
+    if (left <= 0) return false;
+    this.typed = Math.min(this.lines.length, this.typed + Math.max(LINES_S, left / CATCH_UP_S) * dt);
+    this.waited += dt;
+    if (Math.floor(this.typed) === this.drawn || (this.waited < DRAW_S && this.typed < this.lines.length)) return true;
+    this.waited = 0;
+    this.type();
+    return true;
+  }
+
+  clear() {
+    [this.lines, this.leaves, this.typed] = [[], [], 0];
+    this.offer();
+    this.made?.picture.dispose();
+    this.made = null;
+  }
+}
+
+export class Paperwork {
+  private papers: Paper[];
+
+  constructor(exact: ExactModels, private lend: Lend, redraw: () => void) {
+    this.papers = MACHINE_PRINTERS.map((printer) => (
+      printer.kind === 'console' ? new ConsolePaper(printer, exact, redraw) : new LoosePaper(printer, exact, redraw)));
+  }
+
+  private of(station: string) { return this.papers.find(({ printer }) => printer.station === station); }
+
+  furnish(place: Place) { for (const paper of this.papers) paper.furnish(place); }
+
+  /** What a station printed last; `fresh` when it comes out of the printer now. */
+  show(station: string, id: string, printed: Printout, fresh: boolean) { this.of(station)?.show(id, printed, fresh); }
+
+  clear(station: string) { this.of(station)?.clear(); }
+
+  take(machine: HallMachine | null): boolean {
+    return machine !== null && this.papers.some((paper) => paper.take(machine, this.lend, paper.printer.kind === 'console'));
+  }
+
+  update(dt: number): boolean {
+    let moved = false;
+    for (const paper of this.papers) moved = paper.update(dt) || moved;
+    return moved;
+  }
+
+  forget(place: Place) { for (const paper of this.papers) paper.forget(place); }
+
+  dispose() { for (const paper of this.papers) paper.dispose(); }
+}

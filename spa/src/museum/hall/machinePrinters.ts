@@ -1,0 +1,63 @@
+// The printers that belong to a machine and not to the office: which model prints for which station,
+// and on what paper. What they printed comes from /prints/<station> (docs/lab/MACHINE-PRINTERS.md).
+import { ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
+
+interface Common {
+  /** Whose printouts these are. */
+  station: string;
+  /** The machine of the hall that has the paper, and the model that stands with it if the paper is on that. */
+  machine: string;
+  joined?: string;
+  /** The stations whose users are told that their paper has come. */
+  users: string[];
+  form: Form;
+  /** Said to whoever sits at the machine, and to those who stand in the room. */
+  notes: [string, string];
+}
+/** Its mesh `paper` shows the end of a web that runs out of a slot, `out` long, so many inches a second. */
+export interface RollPrinter extends Common { kind: 'roll'; out: number; speed: number }
+/** Its mesh `paper` is the last sheet in a tray. */
+interface TrayPrinter extends Common { kind: 'tray' }
+/** A printing terminal: the machine's console, line by line. The paper is a part of the model's own
+ *  picture: `area` of it from the top left, as shares, `high` long, with the last line `under` above its foot. */
+export interface ConsolePrinter extends Common { kind: 'console'; joined: string; area: [number, number, number, number]; high: number; under: number }
+export type MachinePrinter = RollPrinter | TrayPrinter | ConsolePrinter;
+
+const inches = (millimetres: number) => (millimetres / 25.4) * 100;
+
+export const MACHINE_PRINTERS: MachinePrinter[] = [
+  {
+    kind: 'roll',
+    station: 'crayconsole',
+    machine: 'gould5000',
+    users: ['crayconsole', 'craystation'],
+    form: ROLL,
+    out: Math.round(inches(420)),
+    speed: 1200 / 60 / 6,
+    notes: ['Your printout is on the Gould printer by the wall', 'The CRAY is printing on the Gould printer'],
+  },
+  {
+    kind: 'console',
+    station: 'vax43bsd',
+    machine: 'vax43bsd',
+    joined: 'la120',
+    users: [],
+    form: WIDE_BARS,
+    area: [0, 0, 1, 1],
+    high: inches(387.4),
+    under: 100,
+    notes: ['', ''],
+  },
+  {
+    kind: 'console',
+    station: 'its',
+    machine: 'its',
+    joined: 'la36',
+    users: [],
+    form: WIDE_RULED,
+    area: [6 / 2048, 6 / 2048, 1776 / 2048, 1231 / 2048],
+    high: inches(262),
+    under: inches(28),
+    notes: ['', ''],
+  },
+];
