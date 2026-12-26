@@ -9,6 +9,9 @@ neither in this repo nor on any page. "Handbook" is the Sun System Handbook's pa
 |---|---|---|
 | Case size | Sun "Just the Facts", 2006; its 467 mm depth includes the thumbscrews, the body is 456 mm in the straight side photo | document + photo |
 | Front: door, buttons, ports, mesh, badge | Handbook, front zoom, measured in its pixels | photo |
+| Tone of the front mesh | silver, as bright as the frame round it: Handbook front zoom and a press photo of the front. It came out dark before, because the rear one of its two sheets was drawn over the front one | photo |
+| Blue of the badge | darker than first drawn, set beside the frame's grey in the same two photos | photo, tone in daylight ESTIMATED |
+| Label on the processor fan's hub | silver, blue AVC inside a ring: Handbook, left side open zoom, and a press photo of the open side. It was modelled before but faced away from the visitor; the small print round it is left out | photo |
 | Rear sheet, slots, screws, rivets, labels' places | Handbook, rear zoom | photo |
 | Fan guard: 12 by 12 square holes, 7.46 mm pitch, solid corner cells, white snaps | same photo | photo |
 | Fan and its Delta label | same photo; small print of the label is partly read, date left out | photo |

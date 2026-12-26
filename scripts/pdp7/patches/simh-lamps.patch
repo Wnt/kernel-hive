@@ -1,0 +1,277 @@
+diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
+--- a/PDP18B/pdp18b_cpu.c	2026-12-26 22:11:24
++++ b/PDP18B/pdp18b_cpu.c	2026-12-26 22:23:17
+@@ -573,6 +573,154 @@
+     NULL, NULL, NULL
+     };
+ 
++#if defined (PDP7) && !defined (_WIN32)
++
++/* The console's lamps for a front end outside the simulator (Kernel Hive, 2026)
++
++   PDP7_LAMPS names a file: a ring of samples of what the lamps of the operator
++   console and the indicator panel show, about 250 a second. The reader averages
++   the samples of one picture, as the filaments did.
++
++   A sample is one memory cycle of the machine (1.75 us), taken at its end, so
++   long instructions are met more often than short ones, as by the eye. The
++   cycles in between are counted, with a little irregularity against loops. */
++
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <unistd.h>
++
++#define LAMP_RING       64
++#define LAMP_WORDS      16
++#define LAMP_HZ         250
++#define LAMP_CPI        3 / 2                           /* cycles an instruction, about */
++
++typedef struct {
++    volatile uint32 head, pad;
++    t_uint64 w[LAMP_RING][LAMP_WORDS];
++    } LAMPS;
++
++extern UNIT tti_unit, ptr_unit, ptp_unit;
++
++static LAMPS *lamps = NULL;
++static int32 lamp_left = 0;                             /* cycles to the next sample */
++static int32 lamp_run = 0;
++static int32 lamp_state = LAMP_FETCH, lamp_ma = 0, lamp_mb = 0, lamp_ir = 0;
++
++/* The one place that says where a lamp is: word, lowest bit, its name in the
++   station's SH_REGISTER_LAMPS (first number = lowest bit), value */
++
++#define LAMP_TABLE(X) \
++    X (0, 0, "ac:17-0", LAC & DMASK) \
++    X (1, 0, "mb:17-0", lamp_mb & DMASK) \
++    X (2, 0, "mq:17-0", MQ & DMASK) \
++    X (3, 0, "pc:17-3", PC & 077777) \
++    X (4, 0, "ma:17-3", lamp_ma & 077777) \
++    X (5, 0, "ir:3-0", lamp_ir) \
++    X (6, 0, "link_0", (LAC & LINK) != 0) \
++    X (6, 1, "pie", ion != 0) \
++    X (6, 2, "run", lamp_run) \
++    X (6, 3, "fetch", lamp_state == LAMP_FETCH) \
++    X (6, 4, "defer", lamp_state == LAMP_DEFER) \
++    X (6, 5, "execute", lamp_state == LAMP_EXECUTE) \
++    X (6, 6, "break", lamp_state == LAMP_BREAK) \
++    X (6, 7, "extend", memm != 0) \
++    X (6, 8, "trap", usmd != 0) \
++    X (6, 9, "power", 1) \
++    X (7, 0, "ptr_buffer:17-0", ptr_unit.buf & DMASK) \
++    X (7, 18, "ptr_run", sim_is_active (&ptr_unit) != 0) \
++    X (7, 19, "ptr_flag", TST_INT (PTR) != 0) \
++    X (8, 0, "ptp_buffer:7-0", ptp_unit.buf & 0377) \
++    X (8, 8, "ptp_act", sim_is_active (&ptp_unit) != 0) \
++    X (8, 9, "ptp_flag", TST_INT (PTP) != 0) \
++    X (9, 0, "tt_buffer:7-0", tti_unit.buf & 0377) \
++    X (9, 8, "tt_flag", TST_INT (TTI) != 0)
++
++static void lamp_open (void)
++{
++static t_bool tried = FALSE;
++const char *name = getenv ("PDP7_LAMPS");
++int fd;
++
++if (tried)
++    return;
++tried = TRUE;
++if ((name == NULL) || (*name == 0))
++    return;
++fd = open (name, O_RDWR | O_CREAT, 0644);               /* not truncated: it may be mapped */
++if (fd >= 0) {
++    void *p = MAP_FAILED;
++    if (ftruncate (fd, sizeof (LAMPS)) == 0)
++        p = mmap (NULL, sizeof (LAMPS), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++    close (fd);
++    if (p != MAP_FAILED) {
++        lamps = (LAMPS *) p;
++        memset (p, 0, sizeof (LAMPS));
++        }
++    }
++if (lamps == NULL)
++    sim_printf ("CPU: cannot use PDP7_LAMPS\n");
++}
++
++static void lamp_sample (void)
++{
++static uint32 seed = 1;
++t_uint64 v[LAMP_WORDS] = { 0 };
++uint32 rate = sim_throt_rate ();
++
++#define LAMP_PUT(word, shift, name, value) v[word] |= ((t_uint64) (value)) << shift;
++LAMP_TABLE (LAMP_PUT)
++memcpy (lamps->w[lamps->head % LAMP_RING], v, sizeof (v));
++__sync_synchronize ();
++lamps->head++;
++seed = seed * 1103515245 + 12345;
++lamp_left = (int32) ((rate? rate: 300000) * LAMP_CPI / LAMP_HZ) + (int32) ((seed >> 16) & 63) - 32;
++}
++
++/* A memory cycle begins: the one before it is complete */
++
++void lamp_cycle (int32 state, int32 ma, int32 mb)
++{
++if (lamps == NULL)
++    return;
++if (--lamp_left <= 0)
++    lamp_sample ();
++lamp_state = state;
++lamp_ma = ma;
++lamp_mb = mb;
++if (state == LAMP_FETCH)
++    lamp_ir = (mb >> 14) & 017;
++else if (state == LAMP_BREAK)                           /* a break clears the IR */
++    lamp_ir = 0;
++}
++
++/* A write ends the cycle that read the word (auto-index, ISZ, break), or is one of its own */
++
++static void lamp_write (int32 ma, int32 mb, int32 cyc)
++{
++if ((ma == lamp_ma) && (lamp_state == LAMP_BREAK || lamp_state == (cyc == DF? LAMP_DEFER: LAMP_EXECUTE)))
++    lamp_mb = mb;
++else lamp_cycle (LAMP_EXECUTE, ma, mb);
++}
++
++static void lamp_start (void)
++{
++lamp_open ();
++lamp_run = 1;
++}
++
++static void lamp_halt (void)
++{
++lamp_run = 0;
++if (lamps != NULL)
++    lamp_sample ();
++}
++
++#else
++#define lamp_write(a,b,c)
++#define lamp_start()
++#define lamp_halt()
++#endif
++
+ t_stat sim_instr (void)
+ {
+ int32 api_int, api_usmd, skp;
+@@ -583,6 +731,7 @@
+ if (build_dev_tab ())                                   /* build, chk tables */
+     return SCPE_STOP;
+ PC = PC & AMASK;                                        /* clean variables */
++lamp_start ();
+ LAC = LAC & LACMASK;
+ MQ = MQ & DMASK;
+ reason = 0;
+@@ -621,6 +770,7 @@
+         memm = 1;                                       /* extend on */
+         emir_pending = trap_pending = 0;                /* emir, trap off */
+         usmd = usmd_buf = 0;                            /* user mode off */
++        lamp_cycle (LAMP_BREAK, 0, MB);
+         Write (0, MB, WR);                              /* save in 0 */
+         PC = 2;                                         /* fetch next from 2 */
+         }
+@@ -634,6 +784,7 @@
+         memm = 0;                                       /* extend off */
+         emir_pending = rest_pending = 0;                /* emir, restore off */
+         usmd = usmd_buf = 0;                            /* user mode off */
++        lamp_cycle (LAMP_BREAK, 0, MB);
+         Write (0, MB, WR);                              /* physical write */
+         PC = 1;                                         /* fetch next from 1 */
+         }
+@@ -1703,6 +1854,7 @@
+ 
+ /* Simulation halted */
+ 
++lamp_halt ();
+ iors = upd_iors ();                                     /* get IORS */
+ pcq_r->qptr = pcq_p;                                    /* update pc q ptr */
+ return reason;
+@@ -1765,12 +1917,14 @@
+ if (MEM_ADDR_OK (ma))
+     *dat = M[ma] & DMASK;
+ else *dat = 0;
++lamp_cycle ((cyc == FE)? LAMP_FETCH: ((cyc == DF)? LAMP_DEFER: LAMP_EXECUTE), ma, *dat);
+ return MM_OK;
+ }
+ 
+ t_stat Write (int32 ma, int32 dat, int32 cyc)
+ {
+ ma = ma & AMASK;
++lamp_write (ma, dat, cyc);
+ if (MEM_ADDR_OK (ma))
+     M[ma] = dat & DMASK;
+ return MM_OK;
+diff --color -u -r a/PDP18B/pdp18b_defs.h b/PDP18B/pdp18b_defs.h
+--- a/PDP18B/pdp18b_defs.h	2026-12-26 22:11:24
++++ b/PDP18B/pdp18b_defs.h	2026-12-26 22:11:24
+@@ -570,4 +570,16 @@
+ extern const char baud_to_asc[64];
+ extern const char fio_to_asc[64];
+ 
++/* The console's lamps for a front end (pdp18b_cpu.c) */
++
++#if defined (PDP7) && !defined (_WIN32)
++#define LAMP_FETCH      0
++#define LAMP_DEFER      1
++#define LAMP_EXECUTE    2
++#define LAMP_BREAK      3
++void lamp_cycle (int32 state, int32 ma, int32 mb);
++#else
++#define lamp_cycle(s,a,b)
++#endif
++
+ #endif
+diff --color -u -r a/PDP18B/pdp18b_rb.c b/PDP18B/pdp18b_rb.c
+--- a/PDP18B/pdp18b_rb.c	2026-12-26 22:11:24
++++ b/PDP18B/pdp18b_rb.c	2026-12-26 22:11:24
+@@ -264,6 +264,7 @@
+         }
+     else if (MEM_ADDR_OK (rb_ma))                       /* read, valid addr? */
+         M[rb_ma] = fbuf[rb_da];                         /* read word */
++    lamp_cycle (LAMP_BREAK, rb_ma, fbuf[rb_da]);
+     rb_wc = (rb_wc + 1) & 0177777;                      /* incr word count */
+         rb_ma = (rb_ma + 1) & AMASK;                    /* incr mem addr */
+     rb_da = rb_da + 1;                                  /* incr disk addr */
+diff --color -u -r a/PDP18B/pdp18b_stddev.c b/PDP18B/pdp18b_stddev.c
+--- a/PDP18B/pdp18b_stddev.c	2026-12-26 22:11:24
++++ b/PDP18B/pdp18b_stddev.c	2026-12-26 22:11:24
+@@ -451,6 +451,7 @@
+ #endif
+ if (clk_state) {                                        /* clock on? */
+     M[7] = (M[7] + 1) & DMASK;                          /* incr counter */
++    lamp_cycle (LAMP_BREAK, 7, M[7]);
+     if (M[7] == 0)                                      /* ovrflo? set flag */
+         SET_INT (CLK);
+     }
+diff --color -u -r a/sim_timer.c b/sim_timer.c
+--- a/sim_timer.c	2026-12-26 22:11:24
++++ b/sim_timer.c	2026-12-26 22:11:24
+@@ -2038,6 +2038,15 @@
+ _sim_timer_adjust_cal ();
+ }
+ 
++/* Instructions a second that the throttle asks for; 0: none */
++
++uint32 sim_throt_rate (void)
++{
++if (sim_throt_type != SIM_THROT_SPC)
++    return 0;
++return (uint32)((sim_throt_val * 1000.0) / sim_throt_sleep_time);
++}
++
+ /* Run through all timers and adjust the calibration for each */
+ /* one that is running to reflect the throttle rate */
+ static void _sim_timer_adjust_cal(void)
+diff --color -u -r a/sim_timer.h b/sim_timer.h
+--- a/sim_timer.h	2026-12-26 22:11:24
++++ b/sim_timer.h	2026-12-26 22:11:24
+@@ -130,6 +130,7 @@
+ void sim_throt_sched (void);
+ void sim_throt_cancel (void);
+ void sim_throt_retune (uint32 cps);
++uint32 sim_throt_rate (void);
+ uint32 sim_os_msec (void);
+ void sim_os_sleep (unsigned int sec);
+ uint32 sim_os_ms_sleep (unsigned int msec);

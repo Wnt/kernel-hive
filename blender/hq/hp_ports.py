@@ -201,20 +201,20 @@ def shear(pic, k):
     return pic.transform((w, pic.height), art.Image.AFFINE, (1, k, -k * pic.height, 0, 1, 0), art.Image.BICUBIC)
 
 
-def badge(model, logo, k=24, w=71.0, h=10.2):
+def badge(model, logo, k=26, w=66.2, h=9.2):
     """Raised plate: charcoal logo, the maker's name in a wide grotesque, VISUALIZE with its teal eye."""
     s = 2
     q = k * s
     im = art.Image.new("RGBA", (round(w * q), round(h * q)), (206, 205, 201, 255))
     d = art.ImageDraw.Draw(im)
     d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(120, 119, 115), width=round(0.22 * q))
-    pic = logo(round(6.9 * q), CHAR).resize((round(12.2 * q), round(6.9 * q)), art.Image.LANCZOS)
-    im.alpha_composite(pic, (round(2.4 * q), round(1.65 * q)))
+    pic = logo(round(5.7 * q), CHAR).resize((round(9.8 * q), round(5.7 * q)), art.Image.LANCZOS)
+    im.alpha_composite(pic, (round(2.0 * q), round(1.6 * q)))
     wide = "Helvetica:style=Bold"
-    for t, x, y, ww in (("HEWLETT", 16.4, 1.75, 21.6), ("PACKARD", 16.4, 5.25, 21.2)):
-        im.alpha_composite(mono(t, 2.9 * q, wide, CHAR, ww * q), (round(x * q), round(y * q)))
+    for t, x, y, ww in (("HEWLETT", 13.4, 1.85, 19.8), ("PACKARD", 13.4, 5.05, 19.9)):
+        im.alpha_composite(mono(t, 2.25 * q, wide, CHAR, ww * q), (round(x * q), round(y * q)))
     # VISUALIZE: slanted, a tall V, the Z an eye between two teal arcs
-    x, base, cap = 43.6, 4.95, 2.45
+    x, base, cap = 38.0, 4.15, 2.3
     for t, ww, hh in (("V", 3.5, 3.2), ("I", 0.62, cap), ("S", 2.3, cap), ("U", 2.4, cap), ("A", 2.8, cap),
                       ("L", 1.9, cap), ("I", 0.62, cap), ("*", 2.9, cap), ("E", 2.1, cap)):  # fmt: skip
         if t == "*":
@@ -229,13 +229,13 @@ def badge(model, logo, k=24, w=71.0, h=10.2):
             im.alpha_composite(g, (round(x * q), round((y if t != "V" else base - cap) * q)))
         x += ww + 0.42
     im.alpha_composite(
-        mono(model, 2.35 * q, "Helvetica Neue:style=Light", (112, 142, 148), 13.4 * q),
-        (round(50.4 * q), round(6.1 * q)),
+        mono(model, 2.0 * q, "Helvetica Neue:style=Light", (112, 142, 148), 12.8 * q),
+        (round(42.8 * q), round(5.2 * q)),
     )
     return im.resize((round(w * k), round(h * k)), art.Image.LANCZOS)
 
 
-def parisc(k=36, w=12.4, h=11.6):
+def parisc(k=28, w=17.0, h=15.9):
     """PA-RISC POWERED sticker: three white arches sweep out of a teal block."""
     n = 4
     q = k * n / 58.0  # traced in the photo's own units, 58 wide

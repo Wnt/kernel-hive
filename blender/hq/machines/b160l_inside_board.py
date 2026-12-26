@@ -185,21 +185,21 @@ def behind(k):
 
 def front(k):
     """Switches, volume control and jacks along the front edge."""
-    for x, c in ((65.6, "switch"), (118.8, "switch")):
+    for x, c in ((lay.POWER[0], "switch"), (lay.MUTE[0], "switch")):
         k.at(x, -194.4, ZB).box(8.4, 13, 9.6, c, z=0.3, taper=0.3)
         k.box(8.6, 4.4, 9.8, "alu", y=-8, z=0.2)
-        k.at(x, -207, ZB + 5.8).tube([(2.2, -2), (2.2, 5)], "tin", "y", 10)
-    k.at(141.8, -199, ZB).box(12, 9, 2.4, "black", z=0.1)
-    for x in (173.7, 189.0):
-        k.at(x, -198.6, ZB).box(11.6, 13, 9.4, "black", z=0.1, taper=0.2)
-        k.box(7.6, 10, 7.4, "black", y=-10.6, z=0.6, floor=True)
+        k.at(x, -207, ZB + 5.2).tube([(2.2, -2), (2.2, 5)], "tin", "y", 10)
+    k.at(lay.VOLUME[0], -199, ZB).box(12, 9, 2.4, "black", z=0.1)
+    for (x, _), body, low in zip(lay.JACKS, (179.2, 191.4), (0.6, 3.0), strict=True):  # the right one clears the case's wall
+        k.at(body, -198.6, ZB).box(11.6, 13, 9.4, "black", z=0.1, taper=0.2)
+        k.box(8.2 - low, 10, 8 - low, "black", x=x - body, y=-10.6, z=low, floor=True)
         k.box(4.4, 0.2, 3.6, "tin", y=6.6, z=3.6)
         k.box(4, 7, 0.06, "tin", x=1.6, z=9.5)
-    k.at(79, -200, ZB).box(6, 9, 6.6, "natural", z=0.1, taper=0.3)
-    k.at(79, -212.6, ZB + 5.6).box(5.4, 17.4, 1.2, "natural", floor=True)  # light guide to the lamp's window
-    for i in range(4):
-        k.at(92 + 4.2 * i, -201, ZB).box(2.2, 7, 6, "smdr", z=0.1)
-        k.at(92 + 4.2 * i, -212.6, ZB + 4.6).box(1.2, 17.4, 3.2, "natural", floor=True)  # and theirs
+    k.at(lay.POWER_LAMP[0], -200, ZB).box(6, 9, 6.6, "natural", z=0.1, taper=0.3)
+    k.at(lay.POWER_LAMP[0], -212.6, ZB + 4.2).box(5.4, 17.4, 1.2, "natural", floor=True)  # light guide to the lamp's window
+    for x in lay.STATUS.values():
+        k.at(x, -201, ZB).box(2.2, 7, 6, "smdr", z=0.1)
+        k.at(x, -212.6, ZB + 3.1).box(1.2, 17.4, 3.2, "natural", floor=True)  # and theirs
 
 
 def levers(k):
