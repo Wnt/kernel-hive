@@ -99,3 +99,16 @@ service manual of the MPF-II was found on the web (one search, December 2026; it
 
 The photos put the right rear screw post at about x 79 mm, y 221 mm and the right front one at x 78 mm; the closed model has x 60 and
 72 mm. The inside follows the closed model, so that screws and posts meet.
+
+## Lamps and parts that open
+
+`mpf2_live.py`.
+
+| Item | Place, look, meaning | Source | Kind |
+|---|---|---|---|
+| lamp_power | dome at the right end of the name on the lid; dark red when off, red when on: the computer has power | lit in A/14 and A/18, off in `kotelo-ylhaalta-logo-ritila-bd-04` | read; the camera turns the red to pink, hue by eye |
+| lamp_supply_0 | small dome beside the mark on the front of the PS-00A: the supply is on | lit in A/20 | read; hue as lamp_power |
+| lamp_monitor | red mark in key 1 of the television, `tv_fidelity14.py` | spectrum.sources.md | read |
+
+Nothing opens. The cartridge slot in the side is an open one, without flap or door (V side), and shows its socket. The model used to show
+both lamps lit; they are dark now, and the lamps of the kit light them.
