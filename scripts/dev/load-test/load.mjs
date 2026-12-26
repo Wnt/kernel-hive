@@ -9,16 +9,16 @@ const { values: ask } = parseArgs({ options: {
   host: { type: 'string', default: HOSTS[0] },
   token: { type: 'string' },
   watch: { type: 'string' },
-  kind: { type: 'string', default: 'pages' }, // pages: idle visitors; files: visitors who are loading the hall
+  kind: { type: 'string', default: 'pages' }, // pages: idle visitors; files: visitors who load the hall once
   steps: { type: 'string' },
-  secs: { type: 'string', default: '8' },
+  secs: { type: 'string' }, // a step's length; with files its longest
   'poll-secs': { type: 'string', default: '60' }, // how often an idle page asks /clientcmd; 5 before the change
-  'max-gb': { type: 'string', default: '2' },
+  'max-gb': { type: 'string', default: '4' },
   out: { type: 'string', default: 'load-test.json' },
 } });
-const LIMIT = { errors: 0.02, p95: ask.kind === 'files' ? 15_000 : 2_000 };
-const steps = (ask.steps ?? (ask.kind === 'files' ? '4,16,64,128,256,384' : '10,50,200,500,1000,2000')).split(',').map(Number);
-const secs = Number(ask.secs);
+const LIMIT = { errors: 0.02, p95: ask.kind === 'files' ? 60_000 : 2_000 };
+const steps = (ask.steps ?? (ask.kind === 'files' ? '16,64,128,192' : '10,50,200,500,1000,2000')).split(',').map(Number);
+const secs = Number(ask.secs ?? (ask.kind === 'files' ? 75 : 8));
 const pollSecs = Number(ask['poll-secs']);
 const maxBytes = Number(ask['max-gb']) * 1e9;
 
@@ -26,7 +26,7 @@ const fail = (why) => { console.error(`load-test: ${why}`); process.exit(2); };
 const copy = /^127\.0\.0\.1:\d+$/.test(ask.host); // a copy of the server on this computer
 if (!copy && !HOSTS.includes(ask.host)) fail(`only our own addresses: ${HOSTS.join(', ')}`);
 if (!ask.token || !ask.watch) fail('--token <file> and --watch http://<watcher> are needed');
-if (!['pages', 'files'].includes(ask.kind) || !(secs > 0 && secs <= 30) || !(pollSecs >= 1) || !(maxBytes > 0 && maxBytes <= 5e9)
+if (!['pages', 'files'].includes(ask.kind) || !(secs > 0 && secs <= 90) || !(pollSecs >= 1) || !(maxBytes > 0 && maxBytes <= 5e9)
   || !steps.length || steps.some((n) => !(n > 0 && n <= 3000))) fail('a step, a time or a size is out of range');
 if (statSync(ask.token).mode & 0o077) fail('the token file is readable by others: chmod 600');
 const headers = {
@@ -68,7 +68,7 @@ class Visitor {
       });
       let status = 0;
       const pieces = [];
-      request.setTimeout(20_000, () => { request.close(); end(0); });
+      request.setTimeout(ask.kind === 'files' ? 90_000 : 20_000, () => { request.close(); end(0); });
       request.on('response', (got) => {
         status = got[':status'];
         const cookie = got['set-cookie']?.find((c) => c.startsWith('osg_visit='));
@@ -90,9 +90,9 @@ const IDLE = [['/clientcmd?since=0&session=00000000&tile=', null, pollSecs], ['/
 
 async function live(visitor, until, note, files, going) {
   if (files) {
-    // As in a browser: many at once on one connection, until all have come; then the next visitor.
-    while (Date.now() < until && going()) await Promise.all(files.map(async (path) => note(await visitor.ask(path))));
-    return;
+    // As in a browser: all at once on one connection. True: this visitor got the whole hall.
+    const got = await Promise.all(files.map(async (path) => { const it = await visitor.ask(path); note(it); return it.status; }));
+    return got.every((status) => status === 200);
   }
   await Promise.all(IDLE.map(async ([path, body, every]) => {
     await sleep(Math.random() * every * 1000);
@@ -138,14 +138,23 @@ for (const n of steps) {
     const now = await watcher('/status').catch(() => ({ ok: false, why: 'the watcher is gone' }));
     if (!now.ok) stop(now.why);
   }, 1000);
-  for (const visitor of visitors) void live(visitor, until, note, ask.kind === 'files' ? files : null, going);
-  // The step is over when its time is; what is still on its way is cut off.
-  while (Date.now() < until && !stopped) await sleep(100);
+  const whole = []; // how long each visitor waited for the last file
+  let left = n;
+  for (const visitor of visitors) {
+    void live(visitor, until, note, ask.kind === 'files' ? files : null, going).then((all) => {
+      if (!going()) return;
+      left -= 1;
+      if (all) whole.push(Date.now() - began);
+    });
+  }
+  // The step is over when its time is, or all have the hall; what is still on its way is cut off.
+  while (Date.now() < until && left && !stopped) await sleep(100);
   clearInterval(guard);
   const took = (Date.now() - began) / 1000;
   const sorted = answers.toSorted((a, b) => a - b);
+  whole.sort((a, b) => a - b);
   results.push({
-    kind: ask.kind, visitors: n, secs: took, requests: answers.length, perSecond: +(answers.length / took).toFixed(1),
+    kind: ask.kind, visitors: n, ...(ask.kind === 'files' && { whole: whole.length, wholeP50: at(whole, 0.5), wholeLast: at(whole, 1) }), secs: took, requests: answers.length, perSecond: +(answers.length / took).toFixed(1),
     p50: at(sorted, 0.5), p95: at(sorted, 0.95), errors: { ...errors }, mbit: +((bytes - from) * 8 / 1e6 / took).toFixed(1),
   });
   console.log(JSON.stringify(results.at(-1)));

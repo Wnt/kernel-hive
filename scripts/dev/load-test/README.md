@@ -34,9 +34,11 @@ node load.mjs --token loadtest.token --watch http://<ct950>:8791 --kind files
 
 * `pages`: 10 to 2000 open pages that load the front page and its documents and go on asking as
   a page does. `--poll-secs` sets how often, to compare.
-* `files`: 4 to 384 simultaneous downloads of what a visitor loads first.
+* `files`: 16 to 192 visitors who come at the same moment and each load once what a visitor loads
+  first, 8 MB. `whole` is how many got all of it, `wholeP50` and `wholeLast` how long (ms) the middle
+  one and the last one waited.
 
-It stops at the first of: more than 2 % errors, a slow 95th percentile, `--max-gb` (2) downloaded,
+It stops at the first of: more than 2 % errors, a slow 95th percentile, `--max-gb` (4) downloaded,
 or the watcher's no. The watcher stops at 85 % CPU, 400 Mbit/s sent from home, 80 ms ping, a real
 visitor, or when labhost does not answer.
 
