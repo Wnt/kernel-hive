@@ -210,6 +210,7 @@ grep -qx 'DIAG8CMD DISABLE' "$BASE/work/tk5/conf/tk5.cnf" || {
 # TK5 runs local.rc when MVS and JES2 are up. The console holds ONE line: a second
 # one typed before MVS has read the first replaces it (MEASURED 2026-12-26), so
 # each has its pause, and all are typed twice, which changes nothing.
+# shellcheck disable=SC2016 # the dollar is JES2's
 {
   printf '%s\n' 'hao tgt HASP190.*PRINTER3' 'hao cmd /$SPRT3'
   for _ in 1 2; do
