@@ -96,14 +96,17 @@ def build(a, arts, fold=True):
         place(parts, AT)
         if fold:
             cbm.swatch(parts, arts["swatch"], m["print"])
+    live.tag("door_upper", *upper)
     live.tag("door_small", *small)
     live.tag("door_lower", *lower)
+    ears = [o for o in system if o.name.split(".")[0] == "ear"]  # the hinge brackets on the cabinet: what is left of the doors when all open
+    system = [o for o in system if o not in ears]
     working = live.controls({"doors": upper + small + lower, "system": system}, AT)
     y = AT[1]
     hinge = {"axis": (0, 0, 1)}
     return {
         "controls": working,
-        "groups": {"doors": [], "system": system},
+        "groups": {"doors": ears, "system": system},
         "ground": paint(m["blue"]), "far": lambda: far_solids(m), "noao": (),
         "far_size": 2048,
         "ao_size": {"doors": (2048, 2048), "system": (2048, 2048)},
