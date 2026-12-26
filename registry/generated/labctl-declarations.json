@@ -416,6 +416,24 @@
       "udp_port": 54087,
       "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c128/sta/golden.vsf. Publishes the VDC (80-column) canvas, not the VICII: x128 has two canvases and VICE_NATIVE_SHM_CHIP=VDC is what picks it. The CP/M disk is attached to drive 8 by the launcher's restore command block; the visitor boots it by typing BOOT."
     },
+    "c3700": {
+      "dir": "/data/vms/streamhost/stations/c3700",
+      "qmp": "/data/vms/streamhost/stations/c3700/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54255,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    },
     "c64": {
       "dir": "/data/vms/streamhost/stations/c64",
       "qmp": null,

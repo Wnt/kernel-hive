@@ -211,6 +211,7 @@ MANIFEST=(
   "g3aio          |tiles/g3aio.sh                                        |assets/g3aio             |retro       |~2h                                    |guided                       |the raw hard disk with Mac OS 8.1 and the school programs, the ROM and the settings files; hashes verified"
   "v120           |tiles/v120.sh                                         |streamhost/assets/v120   |licensed    |~1m                                    |supplied                     |v120-base.qcow2 (Solaris 9 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/v120.md"
   "p5550q         |tiles/p5550q.sh                                       |streamhost/assets/p5550q |licensed    |~1m                                    |supplied                     |p5550q-base.qcow2 (AIX 5.3 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/p5550q.md"
+  "c3700          |tiles/c3700.sh                                        |streamhost/assets/c3700  |licensed    |~1m                                    |supplied                     |c3700-base.qcow2 (HP-UX 11i v2 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/c3700.md"
   "proliant380    |tiles/proliant380.sh                                  |Proliant380              |retro       |~60m                                   |partial                      |disk.qcow2: Windows 2000 Server SP4, promoted to a domain controller, with a fictional company in its directory"
 )
 

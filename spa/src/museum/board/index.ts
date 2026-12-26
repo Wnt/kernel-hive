@@ -69,7 +69,7 @@ const STATIONS: [Board, string[]][] = [
   [LISA, ['lisa']],
   [EXTENDED_II, ['aux', 'macos753']],
   [APPLE_PRO, ['macos9', 'macosx']],
-  [HP_ENHANCED, ['hpuxvue']],
+  [HP_ENHANCED, ['hpuxvue', 'c3700']],
   [SGI_AT101, ['irix']],
   [SGI_INDY, ['indyr4400']],
   [SUN_TYPE_5, ['sunos414', 'v120']],

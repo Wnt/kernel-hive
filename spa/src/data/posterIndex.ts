@@ -72,6 +72,9 @@ const POSTER_INDEX = {
   "c128": {
     "hero": "/posters/c128/desktop.webp"
   },
+  "c3700": {
+    "hero": "/posters/c3700/desktop.webp"
+  },
   "c64": {
     "hero": "/posters/c64/desktop.webp"
   },

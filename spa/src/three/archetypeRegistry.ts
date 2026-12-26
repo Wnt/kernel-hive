@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (138 of the 140
+//    - transport   : how its LIVE framebuffer texture is obtained (139 of the 141
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 138 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 139 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -271,6 +271,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   g5:          { osId: 'g5', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#9AA3AD', eraLabel: '2005 · Mac OS X 10.4 Tiger — Power Mac G5', pointerRel: false },
   p5550q:      { osId: 'p5550q', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f93a8', eraLabel: '2005 · IBM System p5 550Q · AIX 5.3 and CDE', pointerRel: false },
   proliant380: { osId: 'proliant380', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#8c1d40', eraLabel: '2000 · Compaq · Windows 2000 Server' },
+  c3700:       { osId: 'c3700', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4a90a8', eraLabel: '2001 · hp workstation c3700 · HP-UX 11i v2 and CDE', pointerRel: false },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */
