@@ -37,7 +37,7 @@ def open_kit(a, arts):
     old = op.closed(machine.build(a, arts), "system")
     m = {q.name.split(".")[0]: q for q in pl.bpy.data.materials}
     m["inside"] = pl.material("indinside", "#ffffff", 0.5, tex=f"{a}/ind_inside.png")
-    m["zinc"] = pl.material("zinc", "#a0a4a3", 0.42, 0.4, normal=0.05, grain=a)
+    m["zinc"] = pl.material("zinc", "#9b9fa1", 0.4, 0.5, normal=0.05, speck=f"{a}/ind_zinc.png", grain=a)
     arts = arts | {"xt": arts["inside"]}
     was = {}
     for o in (o for objs in old.values() for o in objs):
@@ -182,7 +182,7 @@ def open_kit(a, arts):
         "The long sockets take four boards. The gold wall also keeps the air of the cards apart.",
         ao=mid,
     )
-    add("mainboard", "Processor board", was["main"] + boards.mainboard(m, arts), [go(10, 0, 0.12, 0, -35, 0), go(10, 0.12, 0.4, 0, 0, 107), go(10, 0.4, 0.8, 0, -410, 0), go(10, 0.8, 1, 0, 0, -58)],
+    add("mainboard", "Processor board", was["main"] + boards.mainboard(m, arts), [go(10, 0, 0.12, 0, -35, 0), go(10, 0.12, 0.4, 0, 0, 107), go(10, 0.4, 0.85, 0, -376, 0)],
         "Memory, network, disk bus, sound and every socket at the rear.", ao=big)  # fmt: skip
     add(
         "ram",

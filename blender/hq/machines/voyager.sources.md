@@ -1,6 +1,6 @@
 # Sun SPARCstation Voyager: what each detail is modelled from
 
-Code: `voyager.py`, `voyager_layout.py`, `voyager_case.py`, `voyager_rear.py`, `voyager_desk.py`, `voyager_art.py`, `voyager_screen.py`, `voyager_live.py`. Photos and manual pages are private references: nothing from them is in this repo.
+Code: `voyager.py`, `voyager_layout.py`, `voyager_case.py`, `voyager_rear.py`, `voyager_desk.py`, `voyager_art.py`, `voyager_screen.py`, `voyager_live.py`; opened: `voyager_open.py`, `voyager_units.py`, `voyager_boards.py`, `voyager_inlayout.py`, `voyager_inart.py`, `voyager_inprints.py`. Photos and manual pages are private references: nothing from them is in this repo.
 
 **Main reference:** the machine of photo A, with the 12-inch colour panel (its HotJava window is in colour in photo E) and the Sun Compact 1 keyboard. Folder `muut/kuvat/voyager/`:
 A = `pleonard-sparcstation-voyager-6319660621.jpg` (whole set), B = `pleonard-voyager-back-6319698215.jpg` (rear, cover off), C = `pleonard-sparcstation-voyager-6320196004.jpg` (front edge),
@@ -63,6 +63,31 @@ Code: `voyager_live.py`.
 | `button_card_0`, `button_card_1` | the two blue-grey buttons over the card slots 1 and 2: VR, VP, A | push out a PCMCIA card; here they only go in, the slots hold blanks | photo; travel of 3 mm ESTIMATE |
 
 The diskette slot between the slits is 86 mm long, scaled from photos, where a diskette is 90 mm wide: the outline in the cap is about 4 mm short. It is left as it was.
+
+## Inside
+
+Code: `voyager_open.py`. Short names: OS-nn = photos of an opened Voyager at https://oldsilicon.com/workstations/sparcstation-voyager/ (private reference, licence not stated); SM = service manual 801-3872-12; JF = Sun's "Just the Facts" for the Voyager.
+OS-04 is square-on from behind: 0.217 mm a pixel at a width of 1800; OS-23 is square-on from the front: 0.1663 mm a pixel in the crop used. Both are fitted to the closed model's case.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| Order of the steps, screws, clips | power supply, end caps, rear cover, display, front cover, bottom covers, disk, diskette drive, memory, converter, CPU board, small boards | SM chapters 7 to 10 | document; the ways the parts travel and where they lie are chosen for the display |
+| Battery pack | none as a part: it uses the same tunnel as the power supply, and the closed model has the supply | SM fig. 6-4, 6-5 | document |
+| Chassis | upright wall, tunnel with slots, three copper springs, pins | OS-23, OS-26 | front SCALED; depths, folds, hole sizes ESTIMATE |
+| CPU board | outline, chips, connectors, labels without dates and serial numbers | OS-04 | places SCALED; heights, edge connector, tracks, smallest parts, solder side ESTIMATE |
+| Processor | microSPARC-II, violet ceramic with black lid | OS-04; 60 MHz: JF | SCALED |
+| Memory card, its holder | 85.6 x 54 mm, 16 MB; up to 80 MB with two cards | OS-04; JF | SCALED |
+| DC/DC converter | board, plug, coloured leads | OS-04 | front SCALED; its other side ESTIMATE |
+| Card cage | tin box with copper springs | OS-04, closed model's slots | SCALED; inside ESTIMATE |
+| Video board | outline, violet drawing chip, Bt445, memory chips, two sockets of the flex cable | OS-23 | places SCALED; heights, tracks, solder side ESTIMATE |
+| Flex cable | shape and copper run | OS-23, OS-38, OS-07 | SCALED; its lower end ESTIMATE |
+| Speaker | octagonal, clipped to the wall | OS-23 | SCALED; depth and run of its leads ESTIMATE |
+| Hard disk | 2.5 inch, 340 MB, Toshiba, with ribbon cable and pull tab | OS-23, OS-05, OS-38; SM parts list | size of the kind of disk; label simplified |
+| Diskette drive | steel case, blank label | OS-23 | outline SCALED; depth ESTIMATE; the cable's hidden run is left out |
+| Power supply | aluminium case with holes, violet ends, ring, label's wording | OS-03, OS-21, OS-22 | SCALED; contact plate ESTIMATE |
+| Foot of the display | plate, plug, two captive screws, label | OS-11 | by eye; the plug's place ESTIMATE |
+| I/O board | ports from the closed model, brown socket for the CPU board | OS-04, OS-26 show its edge only | layout and socket's height ESTIMATE |
+| Infrared board | three clear lamps, black receiver, short cable | OS-23, OS-38 | outline and small parts ESTIMATE |
 
 ## Views that match a photo
 | view | photo |
