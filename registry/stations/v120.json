@@ -144,9 +144,9 @@
       "vga": "ati",
       "deviceSetSummary": [
         "/opt/qemu-lemu/bin/qemu-system-sparc64",
-        "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -m 512",
+        "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512",
         "-display dbus,p2p=on -audio none",
-        "-drive file=$D/v120-golden.qcow2 (overlay on assets/v120/v120-base.qcow2) -device ide-hd",
+        "-drive file=$D/disk.qcow2 (overlay on assets/v120/v120-base.qcow2) -device ide-hd",
         "-nic user,model=sunhme,hostname=sunfire,restrict=on",
         "-serial unix:$D/serial.sock",
         "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
@@ -154,7 +154,7 @@
       ],
       "launcherParity": {
         "status": "byte-identical",
-        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on labhost with this device set and this binary"
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set; romsize=16384 makes the RAM blocks of the two hosts equal"
       },
       "qemuBuild": {
         "prefix": "/opt/qemu-lemu",

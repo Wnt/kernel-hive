@@ -10,13 +10,14 @@
 # the Rage Pro back and converges on the daemon's target, over artistptr/1. While its
 # socket is connected nothing else may move the mouse.
 #
-# The checkpoint binds the page size of the host that took it (the option ROM's RAM
-# block): one taken on an arm64 Mac does not load here.
+# romsize=16384: the checkpoint was taken on an arm64 Mac, whose pages are 16 KB. QEMU rounds the
+# RAM block of the card option ROM to the page of the host, so with the default size (8 KB)
+# a checkpoint from there does not load here. The fixed size makes both sides equal.
 set -e
 D=/data/vms/streamhost/stations/v120
 L=/opt/qemu-lemu
 QEMU=$L/bin/qemu-system-sparc64
-DISK=$D/v120-golden.qcow2 # overlay on assets/v120/v120-base.qcow2
+DISK=$D/disk.qcow2 # overlay on assets/v120/v120-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock" "$D/ptr.sock"
@@ -28,7 +29,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
 nohup kh-emu-run v120 -- "$QEMU" -L "$L/share/qemu" \
   -name streamhost-v120 \
-  -M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -m 512 \
+  -M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512 \
   -prom-env output-device=screen:r1280x1024x76 \
   -display dbus,p2p=on -audio none \
   -drive file=$DISK,if=none,id=hd,format=qcow2,cache=writeback,aio=threads -device ide-hd,drive=hd,bus=ide.0,unit=0 \
