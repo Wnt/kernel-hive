@@ -35,8 +35,8 @@ def art(a):
 
 def materials(a):
     m = {
-        "mon": pl.material("mon", "#b9bcbf", 0.42, 0.25, normal=0.12, grain=a),
-        "back": pl.material("back", "#aeb0b2", 0.55, normal=0.35, grain=a),
+        "mon": pl.material("mon", "#a9acb4", 0.4, 0.4, normal=0.12, grain=a),
+        "back": pl.material("back", "#a6a8ac", 0.55, normal=0.35, grain=a),
         "stand": pl.material("stand", "#1d1e22", 0.4, normal=0.15, grain=a),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/p1130_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.45, tex=f"{a}/p1130_print.png"),
