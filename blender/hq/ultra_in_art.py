@@ -202,8 +202,9 @@ def fan_hub():
     im = Image.new("RGB", (240, 240), (196, 199, 202))
     d = ImageDraw.Draw(im)
     d.ellipse([14, 14, 226, 226], outline=(120, 124, 130), width=5)
-    d.text((120, 120), "AVC", font=art.font("Nimbus Sans:bold:italic", 88), fill=(46, 96, 158), anchor="mm")
-    return im
+    d.ellipse([56, 56, 184, 184], outline=(120, 124, 130), width=4)
+    d.text((120, 120), "AVC", font=art.font("Nimbus Sans:bold:italic", 50), fill=(46, 96, 158), anchor="mm")
+    return im.rotate(-90)  # it reads downwards in the Handbook's photo of the open side
 
 
 def dimm():
