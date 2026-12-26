@@ -6,6 +6,7 @@ import math
 import geo
 import keyboard as kb
 from hp_art import enhanced_keys
+from machines import dl380g9_live as live
 from machines.dl380g9_kit import X, block, disc, paint, sheet
 
 try:
@@ -167,7 +168,7 @@ def keyboard(m, arts):
             False,
             True,
         )
-        parts.append(paint(o, m, arts, "led" if i < 0 else "off"))
+        parts += live.tag("lamp_" + ("num", "caps", "scroll")[i + 1], paint(o, m, arts, "off"))
     parts.append(geo.cylinder("kboot", 3.0, KY1 - 2, KY1 + 7, "y", m["shell"], (0, 12), 12, 0.6))
     for s in (-1, 1):
         parts.append(block("kfoot", s * 200 - 16, s * 200 + 16, KY1 - 24, KY1 - 10, 0, 3, m["shell"], 0.8))

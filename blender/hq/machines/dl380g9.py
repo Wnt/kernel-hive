@@ -10,6 +10,7 @@ from machines import dl380g9_art_desk as art_desk
 from machines import dl380g9_case as case
 from machines import dl380g9_desk as desk
 from machines import dl380g9_front as front
+from machines import dl380g9_live as live
 from machines import dl380g9_monitor as monitor
 from machines import dl380g9_rear as rear
 from machines.dl380g9_kit import B, F, IO, SEAM, block, cord
@@ -134,8 +135,10 @@ def build(a, arts):
         ]
 
     ux, uy = AT_UNIT[:2]
+    groups = {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cords}
     return {
-        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cords},
+        "groups": groups,
+        "controls": live.controls(groups, live.LAMPS, live.PARTS),
         "glass": glass,
         "ground": paint(m["galv"]),
         "far": far,
