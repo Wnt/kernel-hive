@@ -1,0 +1,30 @@
+ШИФР 419999 ЗС5^
+ЛИСТ 0-37^
+ВРЕМЯ 30^
+EEВ1А3
+*NAME FORTRAN
+*NO LOAD LIST
+*FORTRAN
+      PROGRAM WAVE
+C     A WAVE THAT DIES AWAY, DRAWN BY THE LINE PRINTER.
+C     CHANGE THE NUMBERS AND RUN IT AGAIN.
+      DIMENSION LINE(100)
+      DATA IBL, IST, IAX /1H , 1H*, 1HI/
+      DECAY = 0.05
+      SPEED = 0.5
+      DO 30 N = 1, 26
+      DO 10 K = 1, 100
+   10 LINE(K) = IBL
+      LINE(50) = IAX
+      T = N - 1
+      Y = 45.0 * EXP(-DECAY * T) * COS(SPEED * T)
+      K = 50.5 + Y
+      LINE(K) = IST
+      PRINT 20, T, LINE
+   20 FORMAT (1X, F5.1, 2X, 100A1)
+   30 CONTINUE
+      STOP
+      END
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

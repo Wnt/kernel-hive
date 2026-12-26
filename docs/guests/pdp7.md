@@ -35,14 +35,20 @@ When the daemon stops the window, SIMH misses its heartbeat and stops itself.
 
 ## Load
 
-Measured on labhost:
+Measured on the station on labhost, no browser watching, percent of one core. The window draws 15 pictures a second and
+sends the X server only the rectangle that changed; before that it sent the whole paper or the whole tube each time.
 
-| | window, of one core | Xvfb | SIMH | instructions a second |
-|---|---|---|---|---|
-| Unix at the prompt | under 1 % | 0 % | 3 % | 1 153 000 |
-| Space Travel | 28 % | 4 % | 1 % | 294 000 |
+| | window | Xvfb | SIMH | daemon | all | before |
+|---|---|---|---|---|---|---|
+| Unix at the prompt | 0 | 0 | 3 | 0 | 3 | 4 |
+| the Teletype prints | 2 | 5 | 3 | 19 | 30 | 92 |
+| Space Travel, on the ground | 9 | 3 | 1 | 11 | 24 | 125 |
+| Space Travel, in flight | 9 | 6 | 1 | 24 | 41 | 121 |
 
-Memory (RSS): window 16 MB, Xvfb 12 MB, SIMH 9 MB.
+SIMH does 1 153 000 instructions a second in Unix and 294 000 in Space Travel, before and after.
+`PDP7_FPS` in the window's environment changes the 15.
+
+Memory (RSS): window 16 MB, Xvfb 20 MB, SIMH 9 MB.
 
 ## What does not work
 

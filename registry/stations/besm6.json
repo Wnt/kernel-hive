@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "besm6",
+  "era_year": 1968,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 104,
+        "prelude": "",
+        "value": {
+          "key": "besm6",
+          "script": "tiles/besm6.sh",
+          "outputDir": "BESM6",
+          "class": "mainframe",
+          "estimated": "~1m",
+          "automation": "full",
+          "produces": "assets/besm6/{bin/besm6,bin/glass,disks,decks,besm6.ini,boot_dispak.b6} — SIMH’s BESM-6, the window with the job, the terminal, the paper and the lamps, and the disk images of DISPAK; the container tree is that of perq",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/besm6",
+      "qmp": null,
+      "pointer_mode": "none",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54233,
+      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, with the job or the Videoton terminal, the line printer's paper, the operator's typewriter and the lamps. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
+    }
+  },
+  "render": {
+    "signalOrder": 131,
+    "stationsManifestOrder": 110,
+    "stationsManifestPrelude": "\n# besm6 — a BESM-6 (1968) with DISPAK, contained:\n# Xvfb + glass (the job, the terminal, the paper and the lamps) + SIMH.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 138,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: the BESM-6 with its desks and lamps",
+    "goldenOrder": 110
+  },
+  "stationDir": "besm6",
+  "lifecycle": "production",
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-26",
+    "reason": "Waits for the operator to open it, and to decide on the disk images and the font, whose licence is not stated (docs/guests/besm6.md). The machine runs at /os/besm6; in the 3D hall the model still stands without a station."
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54233,
+    "fps": 25,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "none",
+      "backend": "x11test",
+      "method": "none",
+      "absolute": false,
+      "present": false,
+      "device": "none — the museum’s window is driven with keys. The x11test backend is present for KEYS only (SH_X11TEST_KEYS=1).",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 233
+  },
+  "guestDoc": "docs/guests/besm6.md",
+  "credentialsRef": "guest/besm6",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "besm6",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_INPUT_BACKEND": "x11test",
+      "SH_AUDIO": "off",
+      "SH_CAPTURE": "x11",
+      "SH_X11_DISPLAY": ":233",
+      "SH_PORT": "54233",
+      "SH_FPS": "25",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/besm6/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/besm6/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/besm6/besm6_cmd"
+    },
+    "bringUpOrder": 138,
+    "x11": {
+      "display": ":233",
+      "geometry": "1280x960x24",
+      "capture": "x11",
+      "launcher": "streamhost/stations/besm6/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "besm6",
+        "--udp",
+        "54233",
+        "--x11",
+        "--x11-display",
+        ":233",
+        "--capture",
+        "x11",
+        "--pointer",
+        "none",
+        "--input-backend",
+        "x11test",
+        "--audio",
+        "off",
+        "--fps",
+        "25",
+        "--x11-runtime-file",
+        "$T/besm6/x11-runtime.sh",
+        "--aux-file",
+        "$T/besm6/nspawn-inner.sh",
+        "--env-append-file",
+        "$T/besm6/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/besm6/nspawn-inner.sh",
+        "streamhost/stations/besm6/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "mono-terminal",
+    "transport": "streamhost",
+    "accentColor": "#A8483C",
+    "eraLabel": "1968 · BESM-6 — the big computer of Soviet science"
+  },
+  "museum": {
+    "id": "besm6",
+    "displayName": "BESM-6",
+    "year": 1968,
+    "lineage": "BESM (1952) → BESM-6 (1968); operating system DISPAK",
+    "arch": "BESM-6 — 48-bit words, about a million operations a second, built with 60,000 transistors and 180,000 diodes",
+    "ramMB": 3,
+    "era": "1960s",
+    "accent": "#A8483C",
+    "eraSoftware": [
+      "DISPAK",
+      "Fortran",
+      "Pascal",
+      "Algol",
+      "the assemblers Madlen and Bemsh"
+    ],
+    "periodBrowser": "none — a machine of 1968",
+    "iconicApps": [
+      "Fortran on the line printer",
+      "Eight queens in Pascal",
+      "Fox and hounds",
+      "The Videoton-340 terminal"
+    ],
+    "blurb": "The big computer of Soviet science, designed in Moscow under Sergei Lebedev and built until 1987. This one runs DISPAK, an operating system written for it, from copies of its disks. Press a number: the job on the left is read from tape and runs, and the line printer lists it with its results. Change the program and press F2 to run it again. There is Fortran, Pascal, Algol and two assemblers, and at the terminal the machine plays fox and hounds. It speaks Russian; type the Latin letter that sounds alike. The lamps show the real registers. The picture around them, the example programs and the editor are the museum’s own, and the machine runs about four times as fast as the original.",
+    "notes": "See docs/guests/besm6.md."
+  },
+  "emulator": {
+    "family": "simh",
+    "version": "besm6/simh 9f456069 with scripts/besm6/patches/0001-lamps-for-a-front-end.patch, and the window scripts/besm6/glass",
+    "source": "github.com/besm6/simh, built by scripts/build-guests/tiles/besm6.sh; the disk images are those of github.com/besm6/besm6.github.io, licence not stated",
+    "driver": "besm6 (SIMH)"
+  },
+  "ui": "text-console",
+  "network": {
+    "status": "none",
+    "note": "No network plane and no retronet. The container has only a loopback, over which the window reaches the emulator’s terminal lines."
+  },
+  "reset": {
+    "stationDir": "besm6",
+    "pointer": "none",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "N/A — no pointing device; the exhibit publishes no pointer (stream.pointer.present=false).",
+    "keyboard": "PASS on the bench on labhost 2026-12-26, over XTEST before the station existed: 4 and Esc 2 ran the Algol and Fortran jobs, F2 ran the program of entry 7, NET answered the game in Russian letters and it drew its board and moved, VRE at the terminal printed the time; after a pause of 40 s Esc 3 ran the Pascal job.",
+    "fixture": "The menu with Fortran: a dying wave chosen, the program on the left, the reading of the tape and then the wave on the paper; the lamps flicker."
+  },
+  "notes": [
+    "The hall has had the exact model besm6 without a station since 2026-12. To open the station: decide on the rights (docs/guests/besm6.md), remove `listing`, and choose a picture for the hall."
+  ]
+}
