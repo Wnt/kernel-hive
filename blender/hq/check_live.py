@@ -52,11 +52,11 @@ def faults(j, wanted):
     parts = {n: a for n, a in nodes.items() if n.startswith(OPENS) and "open" in a}
     for name, about in lamps.items():
         yield from lamp_faults(name, about)
-        if "rides" in about and about["rides"] not in parts:
-            yield f"{name}: rides {about['rides']}, which is not there"
     for name, about in parts.items():
         yield from part_faults(name, about, parts)
     for name, about in nodes.items():
+        if about.get("rides", "") not in ("", *parts) or about.get("rides") == name:
+            yield f"{name}: rides {about['rides']}, which is not there"
         if "works" in about and (about["works"] not in parts or not any(about.get("press", ()))):
             yield f"{name}: works {about['works']}, which is not there, or has no press"
     if wanted is None:

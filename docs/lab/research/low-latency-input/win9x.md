@@ -543,7 +543,7 @@ Deliverable: paired candidate launcher+checkpoint backups and recovery evidence 
 - `docs/lab/research/low-latency-input/00-generic-plan.md` — architecture, binary record, language
   policy, capture and measurement contract.
 - `streamhost/guest-agents/win9x/README.md`, `warpnet.c`,
-  `warpwin-serial-altbuild.c` — actual agent/API/transport and current Win95-vs-Win98 split.
+  `warpcom.c` — actual agent/API/transport and current Win95-vs-Win98 split.
 - `streamhost/stations/win95/qemu-streamhost.sh`,
   `streamhost/stations/win98se/qemu-streamhost.sh` — exact pinned device sets.
 - `streamhost/stations/{win95,win98se}/golden-bake.sh` — current cold-capture/savevm flows.

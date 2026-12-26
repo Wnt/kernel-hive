@@ -1148,7 +1148,8 @@ def light_ring(kit, half, high, count, watts, lean=0.0):
 # How far a machine is turned from the front of its model. Cray's site planning manual (HR-0065, fig. 4-1)
 # calls the round side the rear: the front is the opening of the C with the name plate, seen a
 # little from the side as on Cray's own brochure, so that the coloured doors show too.
-TURNED = {"crayxmp": math.radians(180 + 25)}
+TURNED = {"crayxmp": math.radians(180 + 25),
+          "xerox8044": math.radians(40)}  # its left side, where the paper comes out, to the visitor
 
 
 def centrepiece(kit, helper, stops, key):
@@ -1273,13 +1274,14 @@ GIANTS_LOBBY = 4.7
 GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.1, -6.8, -0.12), (-1.75, -6.8, 0.12)]
 
 
+# What stands on the open floor at the side of one that is walked round: where, from it, and how turned.
+AT_SIDE = {"cdc6600": ("cdc501", 4.45, 0.7, -0.3)}  # its rug beside the other's, and a way past the wall
 # What belongs to one that is walked round but stands by the wall next to it, in one wide
 # hollow: the operators of a CRAY sat at terminals of their own. Each is a machine of its own.
 BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000")}
 SPREADS = {"gould5000": 0.25, "ibm3211": 0.12, "xerox8044": 0.3}  # metres kept free on both sides, where its panels go when it comes apart
 # And what belongs to one that stands by the wall itself: both get one hollow, in its place.
 WITH_IT = {"mvs38": ("ibm3211",), "star": ("xerox8044",)}
-TURNED = {"xerox8044": math.radians(40)}  # its left side, where the paper comes out, to the visitor
 DESK = 1.0
 # Those with a printer or a synthesizer on their table: never on the island, where there is no room for it.
 ON_TABLE = {"c64", "macsys1", "atarist", "perq"}
@@ -1294,7 +1296,10 @@ def room(kit, helper, era=2):
     keys = helper.keys(era)
     free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
     rows = [row for key in free if (row := tuple(k for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in keys))]
-    keys = [key for key in keys if key not in free and not any(key in row for row in rows)]
+    sides = {key: (other, *AT_SIDE[name][1:]) for key in free for other in keys
+             if (name := helper.by_key[key]["id"]) in AT_SIDE and helper.by_key[other]["id"] == AT_SIDE[name][0]}
+    apart = {*free, *(other for other, *_ in sides.values())}
+    keys = [key for key in keys if key not in apart and not any(key in row for row in rows)]
     pairs = {key: (key, *also) for key in keys
              if (also := tuple(k for k in WITH_IT.get(helper.by_key[key]["id"], ()) if k in keys))}
     keys = [key for key in keys if not any(key in pair[1:] for pair in pairs.values())]
@@ -1332,6 +1337,10 @@ def room(kit, helper, era=2):
     for key, (x, z, turn) in zip(free, GIANTS_AT if giants else [(0, plan.z * 0.36, 0)]):
         with kit.at(x, 0, z, turn):
             obstacles += centrepiece(kit, helper, stops, key)
+        if key in sides:
+            other, dx, dz, turned_by = sides[key]
+            with kit.at(x + dx, 0, z + dz, turned_by):
+                obstacles += centrepiece(kit, helper, stops, other)
     eye(kit, shell, 2.0, 3.88)
     size = plan.x / 5.1
     kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * size, 3.4 * size, 85 * size**2, (0.82, 0.92, 1))  # daylight under the pane

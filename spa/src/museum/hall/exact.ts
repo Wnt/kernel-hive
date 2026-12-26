@@ -396,7 +396,7 @@ export class ExactModels {
       // Its room may have been left meanwhile.
       if (!this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
       exact.sharp = sharp;
-      this.parts.prepare(near, exact.machine, this.isOn(exact));
+      this.parts.prepare(near, exact.machine, this.isOn(exact), exact.machine.hq);
       this.dress(exact, near);
       await this.warmed(near);
       if (this.closed || !this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }

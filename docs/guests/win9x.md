@@ -161,6 +161,12 @@ structural for an agent-driven pointer. What was tried and what is left:
   and a cold-boot golden for win95, and finding USER's cursor position in this
   image. Not started.
 
+### A cold start that stops at an empty teal desktop (2026-12-26)
+
+The pointer moves, but no icons and no taskbar come. Explorer waits; Ctrl+Alt+Del lists it alone.
+Esc out of that dialog set it going, and the desktop was there within half a minute. Seen twice while
+`palmpc` was made; other cold starts of the same disk came up by themselves. The cause is not known.
+
 ## What a visitor clicks on win98se (2026-12-23, LIVE)
 
 Every desktop icon, the Start menu's main entries, a DOS prompt and both browsers were

@@ -67,6 +67,12 @@ if [ ! -f "$MANIFEST" ]; then
   echo "reset: manifest not found: $MANIFEST" >&2
   exit 2
 fi
+# The PalmPilot and the PC of its HotSync cradle go back together after a sync: that
+# script runs this one again for each (KH_JOINT).
+JOINT="${KH_JOINT_RESET:-/data/kernel-hive/scripts/hotsync/joint_reset.py}"
+if [ -z "${KH_JOINT:-}" ] && [ -f "$JOINT" ] && python3 -I "$JOINT" has "$OSID"; then
+  exec python3 -I "$JOINT" reset "$OSID" "${BASH_SOURCE[0]}"
+fi
 
 # Pull this station's fields out of the manifest with python3 (always present here).
 read -r TILEDIR RESETMODE SNAP PVE_VMID POSTKEYS STATIONPATH STATIONENV < <(
