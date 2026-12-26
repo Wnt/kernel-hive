@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (137 of the 139
+//    - transport   : how its LIVE framebuffer texture is obtained (138 of the 140
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 137 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 138 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -270,6 +270,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   g3aio:       { osId: 'g3aio', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#7f9fb0', eraLabel: '1998 · Power Macintosh G3 All-in-One · Mac OS 8.1' },
   g5:          { osId: 'g5', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#9AA3AD', eraLabel: '2005 · Mac OS X 10.4 Tiger — Power Mac G5', pointerRel: false },
   p5550q:      { osId: 'p5550q', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f93a8', eraLabel: '2005 · IBM System p5 550Q · AIX 5.3 and CDE', pointerRel: false },
+  proliant380: { osId: 'proliant380', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#8c1d40', eraLabel: '2000 · Compaq · Windows 2000 Server' },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

@@ -1,0 +1,69 @@
+INTERNAL TELEPHONE LIST
+
+Philippa Garside            Managing Director             2001
+Rupert Tilney               Technical Director            2002
+Cordelia Pemberley          Sales Director                2003
+Victor Stannard             Finance Director              2004
+Olavi Karppa                Head of Engineering           2110
+Winifred Beckwith           Production Manager            2150
+Nathaniel Pasco             Export Sales Manager          2121
+Josephine Rudkin            Chief Accountant              2130
+Leonora Hathersage          IT Manager                    2015
+Margot Selwyn               Personnel Manager             2140
+Edwin Grimsdale             Field Service Manager         2122
+Jasper Marchbank            Senior Design Engineer        2111
+Sylvia Priddy               Draughtswoman                 2116
+Henrik Lindqvist            Firmware Engineer             2112
+Daniel Okoro                Test Engineer                 2113
+Miriam Fairclough           Mechanical Engineer           2114
+Torben Vesterby             Radio Engineer                2117
+Alice Quill                 Technical Author              2115
+Gabriela Sandoval           Firmware Engineer             2118
+Ian Thorley                 CAD Operator                  2119
+Kenneth Winnard             Systems Administrator         2016
+Beatrix Odell               Help Desk                     2017
+Yolanda Whitcombe           Sales Engineer                2123
+Roland Duxbury              Service Engineer              2170
+Stuart Hebblethwaite        Assembler                     2301
+Verity Yardley              Calibration Technician        2302
+Emrys Clutterbuck           Storekeeper                   2303
+Yvonne Verrall              Line Supervisor               2304
+Vaughan Abney               Quality Inspector             2305
+Wilfred Satterthwaite       Assembler                     2306
+Rufus Ormerod               Calibration Technician        2307
+Leonard Wigglesworth        Storekeeper                   2308
+Hester Umpleby              Line Supervisor               2309
+Joel Birtwhistle            Quality Inspector             2310
+Delphine Yeadon             Assembler                     2311
+Ulrich Blenkinsop           Calibration Technician        2312
+Keir Inskip                 Storekeeper                   2313
+Edith Ackroyd               Line Supervisor               2314
+Katrin Nuttall              Quality Inspector             2315
+Duncan Greenhalgh           Assembler                     2316
+Lorna Gathercole            Sales Representative          2317
+Winnie Quantock             Sales Administrator           2318
+Magnus Pickersgill          Export Clerk                  2319
+Rosalind Murgatroyd         Sales Representative          2320
+Petra Kettlewell            Sales Administrator           2321
+Agnes Illingworth           Export Clerk                  2322
+Howard Dunnock              Sales Representative          2323
+Freya Threlkeld             Sales Administrator           2324
+Sabine Fothergill           Export Clerk                  2325
+Nerys Ramsbottom            Accounts Clerk                2326
+Greta Unsworth              Payroll Clerk                 2327
+Tamsin Dewhirst             Buyer                         2328
+Oswin Lampeter              Accounts Clerk                2329
+Tobias Ravenscroft          Payroll Clerk                 2330
+Alasdair Wolstenholme       Buyer                         2331
+Ivor Entwistle              Personnel Officer             2332
+Gideon Featherstone         Training Coordinator          2333
+Barnaby Sidebottom          Personnel Officer             2334
+Cormac Micklethwait         Service Engineer              2335
+Nigel Ashburner             Service Coordinator           2336
+Juliet Cawthorne            Service Engineer              2337
+Percy Longstaff             Service Coordinator           2338
+Una Eastaway                Service Engineer              2339
+Fergus Postlethwaite        Service Coordinator           2340
+Celia Jessop                Service Engineer              2341
+Maureen Oglethorpe          Secretary to the Directors    2342
+Imogen Nettleship           Database Administrator        2343
