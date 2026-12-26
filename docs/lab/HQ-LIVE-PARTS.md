@@ -71,6 +71,14 @@ The console of the PDP-11/70 shows the processor that Open SIMH simulates inside
 read from the guest's memory, at addresses that the golden settles. After a new golden, print the line again with
 `scripts/dev/simh-panel.py <station> <simulator>`; with a stale one the panel stays dark or shows nonsense.
 
+A console that shows whole registers, such as the BESM-6's with its 545 lamps, gets one number for each register and not a
+word for each lamp: `"bits":{"acc":10}` lights `lamp_acc_1` and `lamp_acc_3`, for bit `n` of the number is the lamp
+`<register>_<n>`. The emulator writes its registers into a file as a ring of samples, whose layout `register_lamps.rs`
+gives; the station names the file in `SH_REGISTER_LAMPS_FILE` and says in `SH_REGISTER_LAMPS` which lamps each word
+lights, from the youngest bit to the oldest: `acc:1-48`, or `ac:17-0` for a machine of DEC that counts from the oldest.
+A name without numbers, `run`, is a single lamp, and `run+fetch+pc:17-3` puts several into one word, the youngest bit first. The file is read ten times a second while somebody watches, and only what
+has changed is sent.
+
 A device beside the machine that an emulator plays along with it writes its display into a file, which the station names in
 `SH_DISPLAY_TEXT` (`display_text.rs`): `mt32:20:mt32.lcd` is the MT-32 of the Atari ST. The text goes out with the lamps, and the
 hall writes it on the pane that the model names `lcd` (`hall/display.ts`).
@@ -91,6 +99,8 @@ Every lamp is a node of its own, also in a row of forty: the hall joins them int
 do not count against the 30 draws. Two machines in one set (a terminal and its host) have their own files, and so their own names.
 
 Parts that open begin with `tray_`, `door_`, `lid_`, `flap_` or `lever_`, buttons with `button_`; then the drive (`cd`, `fd0`, `fd1`) or the place.
+
+A button of the machine itself, such as the three keys of the BESM-6's desk, sends the machine a key while one sits at it: `spa/src/museum/buttonKeys.ts` has which.
 
 ## What must be behind it
 

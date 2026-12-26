@@ -42,6 +42,7 @@ mod ptr_grid;
 mod ptr_reckon;
 mod ram_abs;
 mod realtime_input;
+mod register_lamps;
 mod rel_bridge;
 mod session_ticket;
 mod signaling;
@@ -233,6 +234,8 @@ async fn main() -> Result<()> {
     };
     if cfg.capture_backend.is_qemu() {
         lamps::install(&cfg.qmp_sock, cap.main_conn.clone());
+    } else {
+        lamps::install_registers();
     }
     // Before the pauser: IdlePauser::new keeps session bookkeeping alive for it.
     auto_reset::install_from_env(&cfg.tile);
