@@ -234,6 +234,9 @@ const POSTER_INDEX = {
   "nt4": {
     "hero": "/posters/nt4/desktop.webp"
   },
+  "o2": {
+    "hero": "/posters/o2/desktop.webp"
+  },
   "oberon": {
     "hero": "/posters/oberon/desktop.webp"
   },

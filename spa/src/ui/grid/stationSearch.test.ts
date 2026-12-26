@@ -70,8 +70,8 @@ describe('the query has to survive being typed five different ways', () => {
     expect(hits(query).length).toBeGreaterThan(0);
   });
 
-  it('irix finds both Indys, tru64 finds exactly one machine', () => {
-    expect(hits('irix')).toEqual(['irix', 'indyr4400']);
+  it('irix finds both Indys and the O2, tru64 finds exactly one machine', () => {
+    expect(hits('irix')).toEqual(['irix', 'indyr4400', 'o2']);
     expect(hits('tru64')).toEqual(['tru64']);
   });
 
