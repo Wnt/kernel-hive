@@ -1,6 +1,6 @@
 # something to do on every machine: facts for release notes
 
-**What changed (26 December 2026):** 40 machines now offer a program of their era right
+**What changed (26 December 2026):** 48 machines now offer a program of their era right
 after a reset: a page to write on, or something to draw with, open or one double-click away.
 
 - The [Xerox Star](station:star) and the [Xerox 6085](station:daybreak) have a blank
@@ -17,6 +17,12 @@ after a reset: a page to write on, or something to draw with, open or one double
   processor too: Textcraft, KindWords and ProWrite.
 - The Amiga 500's pointer moves again. It had been stuck since 25 December.
 - [Oberon](station:oberon) has a letter and a picture open, and its paint panel beside them.
+- The [Apple IIGS](station:apple2gs) has AppleWorks GS of 1988: writing, painting and a
+  spreadsheet in one program.
+- [NEWS-OS](station:newsos), [Amiga UNIX](station:amix) and [OpenVMS](station:openvms) open
+  a text editor by themselves; Sony's machine has its bitmap painter beside it.
+- [PC/GEOS](station:pcgeos) shows GeoWrite and GeoDraw at once, [Debian 2.2](station:debian22)
+  has GIMP and Gnumeric on its panel, and Android and postmarketOS have a note to write on.
 - The Windows, Linux, BSD and Unix desktops show their editors and paint programs.
 - The paper guides of the Star, the 6085, the Lisa, Medley and Visi On say how to begin.
 

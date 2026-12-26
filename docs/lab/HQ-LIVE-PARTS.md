@@ -48,7 +48,7 @@ The name says what the lamp means, and that is how the hall finds its state:
 | `lamp_fd0`, `lamp_fd1` | the first and second diskette drive (also a Microdrive or a tape unit) |
 | `lamp_cd` | the CD or DVD drive |
 | `lamp_drive` | one lamp for all drives together |
-| `lamp_net` | traffic on the network |
+| `lamp_net` | traffic on the network, on a QEMU station with a tap; `net_0`, `socket`, `nic_active_0` and `lan_active_0` are the same, the port with the cable |
 | `lamp_caps`, `lamp_num`, `lamp_scroll` | the lock lamps of the keyboard, as the guest sets them |
 | `lamp_<own word>` | anything else, with a line in the list; `lamp_<word>_0`, `_1` ... for a row, from the left or from bit 0 |
 
