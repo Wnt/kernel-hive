@@ -31,8 +31,9 @@ SPLIT = smooth(
 )
 PANEL_L = smooth([f(*p) for p in ((33.5, 341), (33.5, 337), (34, 323), (36.5, 295), (42.3, 258), (49.2, 227), (53, 211), (59.3, 191), (68, 166), (74.7, 148.7),
                                   (88.5, 119), (91.7, 112), (104.5, 85), (116, 66.5), (129, 55), (142, 48.5), (156.6, 46.9), (174, 51), (194, 59), (205, 63))])  # fmt: skip
-ARM_Z = [f(0, z)[1] for z in (452, 360)]
-HINGE = (100.2, 40.0)  # x and y of the door's upright hinge line
+ARM_Z = [f(0, z)[1] for z in (452, 369)]
+HINGE = (103.5, 33.5)  # x and y of the door's hinge line at height 410; it leans back with the front
+LEAN = (0.0, 0.111, 1.0)
 OPEN = 8.4  # the frame lies this much behind the door's face
 CD = (f(38, 0)[0], f(186, 0)[0], f(0, 426.5)[1], f(0, 468.5)[1])
 
@@ -77,6 +78,10 @@ def door_line(gap):
     return chain(low, up, crown(xt, xl), z, r=3.0)
 
 
+def hinge_y(z):
+    return HINGE[1] + LEAN[1] * (z - 410)
+
+
 def behind(x, z):
     return front(x, z) + OPEN
 
@@ -104,17 +109,26 @@ def door(m, arts):
     out = [skin("door", door_line(0.15), front, m["red"], back=lambda x, z: front(x, z) + 7.8, r=1.6)]
     x, z = f(36.88, 373.08)
     out.append(on_front(m, arts, "word", 79.3, 10.03, x, z))
-    for zc in ARM_Z:  # goose-neck hinges: an arc round the hinge line, stowed in the slots
+    low = []  # towards the hinges the door's rear lower edge is cut back: it passes over the rising edge of the panel below
+    for x, up in ((10, 0.0), (30, 1.5), (70, 6.0), (101, 7.5)):
+        y, z = front(x, split(x, 0)) + 2.2, split(x, 0.1)
+        low.append([(x, y, z - 6), (x, y + 12, z - 6), (x, y + 12, z + up), (x, y, z + up)])
+    geo.cut(out[0], [geo.loft("c", low, None)], m["red"])
+    for zc in ARM_Z:
+        hy = hinge_y(zc)
+        # goose-neck hinge: an arc round the hinge line, stowed in the slot, and its root on the door
         loops = []
-        for i in range(9):
-            a = math.radians(92 + 106 * i / 8)
+        for i in range(11):
+            a = math.radians(96 + 10.4 * i)
             c, s = math.cos(a), math.sin(a)
             loops.append(
                 [
-                    (HINGE[0] + r * c, HINGE[1] + r * s, zc + q)
+                    (HINGE[0] + r * c, hy + r * s, zc + q)
                     for r, q in ((7.4, -5.8), (9.6, -5.8), (9.6, 5.8), (7.4, 5.8))
                 ]
             )
+        root = HINGE[0] - 9.0
+        loops.append([(x, front(x, zc) + 7.6, zc + q) for x, q in ((root + 2.2, -5.8), (root, -5.8), (root, 5.8), (root + 2.2, 5.8))])
         out.append(geo.loft("arm", loops, m["red"]))
     return out
 
@@ -172,7 +186,6 @@ def frame(m, arts):
     slots = [geo.box("c", (13, 60, 13.4), (xs + 2.4, 30, z - 6.7), None, 0) for z in ARM_Z]
     geo.cut(ob, [tool, *round_])
     geo.cut(ob, [scoop])
-    geo.cut(ob, slots)
     rows = []
     for (
         x,
@@ -206,7 +219,10 @@ def frame(m, arts):
         ]
         for lp in loops
     ]
-    parts.append(geo.loft("reveal", [*loops, *outer[::-1]], m["red"], closed=True))
+    reveal = geo.loft("reveal", [*loops, *outer[::-1]], m["red"], closed=True)
+    geo.cut(reveal, [geo.box("c", (13, 60, 13.4), (xs + 2.4, 30, z - 6.7), None, 0) for z in ARM_Z])
+    geo.cut(ob, slots)
+    parts.append(reveal)
     parts.append(ringed("dish", [(10.95, 0), (10.0, 0.5), (9.0, 1.8), (8.6, 3.4), (8.6, 6)], m["red"], xb, zb))
     parts.append(ringed("power", [(8.2, 5), (8.2, 0.9), (7.8, 0.4), (7.0, 0.15), (4, 0.3)], m["red"], xb, zb))
     parts.append(ringed("dish", [(4.45, 0), (3.9, 0.4), (3.2, 1.5), (3.0, 4.5)], m["red"], xr, zr, 20))
@@ -229,10 +245,11 @@ def frame(m, arts):
     )
     for z in ARM_Z:
         parts.append(geo.box("dark", (14.4, 0.6, 15), (xs + 2.4, 49.2, z - 7.5), m["void"], 0))
+        near = behind(xs + 9, z + 7) + 1.2  # just under the surface of the frame
         for dx in (-6.5, 6.5):
-            parts.append(geo.box("slotw", (0.8, 11, 13.6), (xs + 2.4 + dx * 1.05, 44, z - 6.8), m["red"], 0))
+            parts.append(geo.box("slotw", (0.8, 49.5 - near, 13.6), (xs + 2.4 + dx * 1.05, (49.5 + near) / 2, z - 6.8), m["red"], 0))
         for dz in (-7.4, 6.8):
-            parts.append(geo.box("slotw", (13.4, 11, 0.7), (xs + 2.4, 44, z + dz), m["red"], 0))
+            parts.append(geo.box("slotw", (13.4, 49.5 - near, 0.7), (xs + 2.4, (49.5 + near) / 2, z + dz), m["red"], 0))
     xl, zl = f(46.5, 471.4)
     parts.append(geo.box("latch", (12, 1.2, 2.0), (xl, behind(xl, zl) + 0.45, zl - 1), m["void"], 0))
     return parts
@@ -305,7 +322,9 @@ def lens(m, arts):
     plug = geo.prism(
         "lensback", [(y, 464), (BACK, 464), (BACK, H - 0.2), (y, z - 0.1)], "x", xa, xb, m["red"]
     )  # the red moulding goes on behind the bar
-    return [ob, geo.wrap_decal("p_lens", at, m["lensart"], arts["lens"][0], 2, 20), plug]
+    glow = geo.wrap_decal("p_lens", at, m["lensart"], arts["lens"][0], 1, 24)
+    glow["control"] = "lamp_power"  # the whole bar is lit
+    return [ob, glow, plug]
 
 
 ARRIS = ((-99.5, -102.0), (94.0, 96.5))  # x of the foot's front corners, low and high
@@ -408,7 +427,7 @@ def cdrom(m, arts):
     geo.cut(
         body,
         [
-            geo.box("c", (135, 6, tz1 - tz0), (xc, y, tz0), None, 0),
+            geo.box("c", (135, 40, tz1 - tz0), (xc, y, tz0), None, 0),
             geo.box("c", (13.5, 6, 4.8), (xv, y, zv - 2.4), None, 0.4, 1),
         ],
         m["shade"],
@@ -435,6 +454,9 @@ def cdrom(m, arts):
             arts["disc"][0],
         )
     )
+    for ob in out:
+        if name := {"tray": "tray_cd", "d_disc": "tray_cd", "eject": "button_cd", "lamp": "lamp_cd"}.get(ob.name.split(".")[0]):
+            ob["control"] = name
     out.append(
         geo.decal(
             "d_phones", 4.6, 5.2, (f(74.6, 0)[0], y - 0.05, zj), (1, 0, 0), (0, 0, 1), m["decal"], arts["phones"][0]

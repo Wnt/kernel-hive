@@ -101,7 +101,7 @@
  "o2": {"wave": 5, "lamps": ["power", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": "settled: the blue panel over the drive is no door, it is snapped on the front of the tray; power is yellow-green when the machine runs, red or amber on a fault; the 1600SW monitor is a model of its own (mon_1600sw)"},
  "octane": {"wave": 5, "lamps": ["power", "caps", "num", "scroll"], "opens": ["door_front", "door_arm"], "ask": ""},
  "onyx": {"wave": 5, "lamps": ["power"], "opens": ["door_upper", "door_lower"], "ask": ""},
- "fuel": {"wave": 5, "lamps": ["power", "caps", "num", "scroll"], "opens": ["door_front", "tray_cd"], "ask": ""},
+ "fuel": {"wave": 5, "lamps": ["power", "cd", "caps", "num", "scroll"], "opens": ["door_front", "tray_cd"], "ask": ""},
  "voyager": {"wave": 5, "lamps": ["power"], "opens": ["flap_fd0"], "ask": ""},
  "ultra45": {"wave": 5, "lamps": ["power", "hd", "caps", "num", "scroll", "compose"], "opens": [], "ask": "a slot drive"},
  "ultra80": {"wave": 5, "lamps": ["power", "monitor", "caps", "num", "scroll", "compose"], "opens": [], "ask": ""},
