@@ -88,7 +88,11 @@ boards. The hall does not play them yet, so they stay dark. The player: keep fiv
 each step light `(k + step) % 16` for every k of the set. Bands of four rows then run left and right in turn, as in the machine's own interleaved
 modes. Change one member of the set now and then for the random look. Which row belongs to which phase is an ESTIMATE.
 
-A lamp whose state nobody tells stays dark, but `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0`, `lsi_run`, `ready_<n>`, `addressing_22` and `<word>_power`, `_ready`, `_normal`, `_confidence_a<n>`
+The Connection Machine CM-2 has sixteen such nodes too, `leds_front_0` to `leds_front_7` and `leds_rear_0` to `leds_rear_7`, each with 64 lamps
+scattered over every door of its face. They are not played yet either. The player: every 100 to 250 ms switch each node on or off at random, half
+of them lit on average; all dark while the machine is off.
+
+A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0`, `lsi_run`, `ready_<n>`, `addressing_22` and `<word>_power`, `_ready`, `_normal`, `_confidence_a<n>`
 are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
 
 Every lamp is a node of its own, also in a row of forty: the hall joins them into one draw, so lamps

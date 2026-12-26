@@ -15,7 +15,7 @@ SWATCH = {
     "tantal_end": "#e6a75a", "canbrown": "#4a2229", "cantop": "#c9c9cb", "tape": "#d9c878", "cream": "#ddd6c2", "teal": "#1c8c74",
     "chipgrey": "#37383b", "metal": "#b9bbba", "label": "#e6e7e6", "yellow": "#e0b020", "blue_lb": "#2f7fd0", "slate": "#6e767c",
     "pipe": "#77706a", "red_hdr": "#b3242c", "nylon": "#e3e0d6", "star": "#2c2f31", "contact": "#cfc6a4", "bare": "#c8cac8",
-    "cangrey": "#7c7a76", "langrey": "#4d4a48", "pindull": "#43382a", "lamp": "#6c6a67", "hddbody": "#3a3533", "slate_dk": "#2c2c2f", "insert": "#1d1a24",
+    "cangrey": "#7c7a76", "langrey": "#4d4a48", "pindull": "#43382a", "lamp": "#4b4d4e", "hddbody": "#3a3533", "slate_dk": "#2c2c2f", "insert": "#1d1a24",
 }  # fmt: skip
 
 

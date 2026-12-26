@@ -59,7 +59,12 @@ def top(m, arts):
         [geo.box("c", (vw, 2.0, 12), (x + vw / 2, y + i * p, 248), None, 0) for x in xs for i in range(n)],
         m["dark"],
     )
-    out = [ob]
+    k = bits.Kit(arts["flat"])
+    for sy, sz in lay.LIDSCREWS:
+        x = -237.0  # just above the seam, where the skirt starts to lean
+        k.at(x + 0.1, sy, sz, 0, -90).tube([(4.2, 0.3), (3.6, 0.5)], "louvre", "z", 16)
+        k.tube([(2.7, 0.3), (2.7, 0.9), (1.9, 1.3)], "zinc", "z", 14)
+    out = [ob, k.make("top_screws", m["sheet"])]
     plate = on_slope(geo.box("badge", (bw, 2, bh), (0, 1, -bh / 2), m["case"], 0.6, 2), bx, bu, -1.2)
     y, z = slope(u, -1.8)
     a = math.radians(lay.SLOPE)
@@ -224,11 +229,15 @@ def rear(m, arts):
     k = bits.Kit(arts["flat"])
     k.at(0, y + 2.25, 0)
     for z0, n, hw in ((lay.CUT + 5, 17, 226), (lay.LEDGE + 3.5, 5, 218)):
-        k.box(2 * hw, 0.2, 5 * n - 2.5, "louvre", z=z0)
+        k.box(2 * hw, 0.2, 5 * n - 2.5, "groove", z=z0)  # shallow grooves in the moulding, not slots
         for i in range(n):
             k.box(2 * hw, 2.4, 2.4, "case", z=z0 + 5 * i, y=0.1)
     for x in (-150, 0, 150):
         k.box(3, 2.4, 82, "case", x=x, y=0.1, z=lay.CUT + 5)
+    for x, z in lay.REARSCREWS:
+        k.at(x, y + 2.3, z, rx=-90).tube([(7.0, 0), (7.0, 2.6), (6.6, 2.9), (4.2, 2.9)], "case", "z", 18)
+        k.tube([(4.2, 2.92), (3.6, 2.94)], "louvre", "z", 16)
+        k.tube([(2.9, 2.9), (2.9, 3.3), (2.0, 3.6)], "zinc", "z", 14)
     x0, x1 = lay.MANUAL[0] - 4, lay.MANUAL[1] + 4
     foot = [
         geo.box(

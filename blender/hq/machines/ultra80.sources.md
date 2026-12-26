@@ -40,6 +40,12 @@ Photos are private references, named here by path only.
 | Keyboard | Type 6, US UNIX layout, 19.05 mm pitch, Sun logo 35 mm wide | `muut/kuvat/sunoheis/type6-xah-*.jpg`, `type6-dex-835497.jpg` | SCALED; side profile, rear and underside ESTIMATE; PENDING: request 379 |
 | Mouse | three-button Crossbow, 118 x 64 mm | `type6-dex-835497.jpg` | shape SCALED; size and underside ESTIMATE; PENDING: request 378 |
 
+Second look, 26 December 2026, each against Sun's own photos (`kasikirja-*_front_zoom.jpg`, `naytto-prem-365-1399_*.jpg`): the seams of
+the lower bezel's intakes end at the crease and no longer cross the whole front; a dark rim stands behind the gap of each drive bay
+and of the power button, so that no pale chassis shows through as a line of light; the display's violet is a little lighter and duller;
+its swivel bowl has four rows of 17 air slots at the rear (rows and number SCALED from `naytto-prem-365-1399_rear.jpg`).
+The gaps of the drive bays are grey and not black, as in the front photo.
+
 ## View | photo
 
 | View | Photo |

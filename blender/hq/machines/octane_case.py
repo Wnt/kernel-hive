@@ -375,7 +375,7 @@ def back_roof(m, fine=True):
 
 def step_wall(m, door=False):
     """The little step between the strip's roof and the rest; its front end is the door's own edge."""
-    ys = lerp(-318, -280, 3) if door else lerp(-292, -193, 5)
+    ys = lerp(s.main(s.STEP, 402) + 3.5, -280, 3) if door else lerp(-292, -193, 5)
     low = 1 if door else 7
     g = [[(s.STEP - (0.45 if door else 0.3), y, s.roof(s.STEP, y, True) - low) for y in ys], [(s.STEP - (0.45 if door else 0.3), y, s.roof(s.STEP, y, False) - (0 if door else 0.3)) for y in ys]]
     return skin("door_step" if door else "bezel_step", [g], m["teal"], 0, 32, (-1, 0, 0))

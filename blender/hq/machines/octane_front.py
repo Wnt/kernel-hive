@@ -9,6 +9,7 @@ from parts import mark
 from machines import octane_case as case
 from machines import octane_shape as s
 
+INSET, ROUND, CORNER_X = 4.6, 4.0, 112.0  # what lies behind the door: how deep, its rounded edge, where its corner starts
 BACK = -281.0  # the recess's rear wall
 X0, X1 = -76.0, 77.0  # its sides
 TOP = 385.0
@@ -31,23 +32,28 @@ def recess(m, arts):
     f = s.inner
     out = []
     # band over the opening, with the roof's front strip behind the door's own
-    xs = case.lerp(s.STEP + 1.2, 126, 13)
-    zs = [TOP, 390, 396, 400.5]
-    band = [[(x, f(x, min(z, s.roof(x, -300, False) - 7)), min(z, s.roof(x, -300, False) - 5)) for x in xs] for z in zs]
+    xs = case.lerp(s.STEP - 0.5, CORNER_X, 13)  # as far as the rounded corner, whose section it shares there
+    level = [s.roof(x, -290, False) - INSET for x in xs]
+    band = [[(x, f(x, z), z) for x in xs] for z in (TOP, 388, 391)] + [[(x, f(x, z - ROUND), z - ROUND) for x, z in zip(xs, level, strict=True)]]
     roof = [band[-1]]
-    for q in (0.12, 0.5, 1.0):
-        roof.append([(x, p[1] + 2 + (s.door_back(max(x, s.STEP)) + 9 - p[1] - 2) * q, s.roof(x, p[1] + (s.door_back(max(x, s.STEP)) - p[1]) * q, False) - 4.2 + 1.5 * q) for x, p in zip(xs, band[-1], strict=True)])
-    band = case.skin("bezel_band", [band, roof], t, 2.5, 32, (0, -1, 0))
+    for a in (0.5, 1.05, math.pi / 2):
+        roof.append([(x, p[1] + ROUND * (1 - math.cos(a)), z - ROUND * (1 - math.sin(a))) for x, z, p in zip(xs, level, band[-1], strict=True)])
+    first = roof[-1]
+    for q in (0.4, 1.0):
+        ys = [p[1] + (s.door_back(max(x, s.STEP)) + 9 - p[1]) * q for x, p in zip(xs, first, strict=True)]
+        roof.append([(x, y, s.roof(x, y, False) - INSET + (1.5 * q if x < 100 else 0)) for x, y in zip(xs, ys, strict=True)])
+    band = case.skin("bezel_band", [band, roof], t, 2.5, 40, (0, -1, 0))
+    out.append(geo.box("bezel_strip_stop", (9, 24, 10), (s.STEP + 0.5, -276, 385), t, 0))  # closes the joint to the left strip
     geo.cut(band, [geo.box("s", (19.4, 40, 8.0), (32.5, -306, 390.0), None, 0.8, 1)], m["tealin"])
     out.append(band)
     out.append(geo.box("bezel_lock_pocket", (24, 1, 12), (32.5, -292, 388), m["black"], 0))
-    side = [[(x, f(x, z) + 0.15, z) for x in (s.STEP + 1.2, -84, X0 + 0.5)] for z in (345, 365, TOP + 1)]
+    side = [[(x, f(x, z) + 0.15, z) for x in (s.STEP + 1.2, -84, X0 + 0.2)] for z in (374, 380, TOP + 1)]
     out.append(case.skin("bezel_band", [side], t, 0, 32, (0, -1, 0)))
     # right of the opening: the front comes down to the arm's slot, the switches lie deeper
     low = case.lerp(ARM_TOP, TOP, 3)
-    out.append(case.skin("bezel_brow", [[[(x, f(x, z), z) for x in (X1, 90, 104, 118.5)] for z in low], [[(x, f(x, ARM_TOP) + d, ARM_TOP) for x in (X1, 90, 104, 118.5)] for d in (0, 14)]], t, 0, 32, (0, -1, 0)))
-    zj = case.lerp(s.BAR + 4, 386, 5)
-    g = [[(x, f(x, z), z) for x in (118.5, 126, 131)] + [(134.3, f(131, z) + 5, z), (134.6, s.side_seam(z) - 2, z)] for z in zj]
+    out.append(case.skin("bezel_brow", [[[(x, f(x, z), z) for x in (X1, 90, 104, CORNER_X)] for z in low], [[(x, f(x, ARM_TOP) + d, ARM_TOP) for x in (X1, 90, 104, 118.5)] for d in (0, 14)]], t, 0, 32, (0, -1, 0)))
+    zj = case.lerp(s.BAR + 4, ARM_TOP, 5)
+    g = [[(x, f(x, z), z) for x in (118.5, 126, 130.9)] + [(130.9 + ROUND * math.sin(a), f(130.9, z) + ROUND * (1 - math.cos(a)), z) for a in (0.5, 1.05, 1.57)] + [(134.9, s.side_seam(z) - 2, z)] for z in zj]
     out.append(case.skin("bezel_jamb", [g, [[(118.5, SWITCH + 3, z) for z in zj], [(118.5, f(118.5, z), z) for z in zj]]], t, 0, 32, (0.4, -1, 0)))
     out.append(corner(t))
     # walls of the opening
@@ -90,22 +96,29 @@ def recess(m, arts):
 
 def corner(mat):
     """The upper right corner behind the door: closed and rounded like the door's own, 4.6 mm inside it (DOOR)."""
-    inset, back = 4.6, -252.0
+    inset = INSET
+    back = [*[-242.0] * 4, -243.0, -244.5, -246.5, -249.0, -252.0, -252.0, -252.0]  # under the roof as far as the first slot
     turn = [math.pi / 2 - s.SLOPE, 1.12, 0.84, 0.58, 0.34, 0.15, 0.0]
 
     def rim(y):
         zr = s.roof(s.EDGE, y)
         cz, r = zr - s.R * math.cos(s.SLOPE), s.R - inset
         top = [(x, s.roof(x, y) - inset) for x in (112, 119)]
-        return [*top, *((s.W - s.R + r * math.cos(t), cz + r * math.sin(t)) for t in turn), (s.W - inset, 368), (s.W - inset, 344)]
+        return [*top, *((s.W - s.R + r * math.cos(t), cz + r * math.sin(t)) for t in turn), (s.W - inset, 368), (s.W - inset, ARM_TOP)]
 
-    first = [(x, s.inner(x, z) + 0.3, z) for x, z in rim(-290)]
+    def shrunk(d):  # the outline of the front, d mm inside the rim
+        return [(max(CORNER_X, x - d * u), z - d * v) for (x, z), (u, v) in zip(rim(-290), ways, strict=True)]
+
+    ways = [(0, 1), (0, 1), *((math.cos(t), math.sin(t)) for t in turn), (1, 0), (1, 0)]
+    # the face is a fan from the point where brow, jamb and corner meet, so that no two of them lie on each other
+    rows = [[(x, s.inner(x, z), z) for x, z in ((CORNER_X + (x - CORNER_X) * k, ARM_TOP + (z - ARM_TOP) * k) for x, z in shrunk(ROUND))] for k in (0.02, 0.35, 0.7)]
     core = [(x + (112 - x) * 0.8, z + (360 - z) * 0.8) for x, z in rim(-290)]
-    face = [(x, s.inner(x, z) + 0.3, z) for x, z in core]
-    rows = [face, first]
+    for a in (0, 0.5, 1.05, math.pi / 2):
+        rows.append([(x, s.inner(x, z) + ROUND * (1 - math.cos(a)), z) for x, z in shrunk(ROUND * (1 - math.sin(a)))])
+    first = rows[-1]
     for q in (0.12, 0.5, 1.0):
-        rows.append([(x, p[1] + (back - p[1]) * q, z) for p, (x, z) in zip(first, rim(-290 + 38 * q), strict=True)])
-    rows.append([(x, back, z) for x, z in core])
+        rows.append([(x, p[1] + (e - p[1]) * q, z) for p, e, (x, z) in zip(first, back, rim(-290 + 46 * q), strict=True)])
+    rows.append([(x, e, z) for e, (x, z) in zip(back, core, strict=True)])
     return case.skin("bezel_corner", [rows], mat, 0, 40, (0.5, -0.3, 1))
 
 

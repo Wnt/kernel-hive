@@ -26,7 +26,7 @@ def materials(a):
     """See-through sheets are drawn far to near by the middle of all that wears one material, so front and rear have their own."""
     ink, ink2 = f"{a}/c4_print.png", f"{a}/c4_in.png"
     m = {
-        "black": pl.material("black", BLACK, 0.5, grain=a, normal=0.16),
+        "black": pl.material("black", BLACK, 0.43, grain=a, normal=0.3),
         "print": pl.material("print", "#ffffff", 0.5, tex=ink),
         "in": pl.material("in", "#ffffff", 0.45, tex=ink2),
         "steel": pl.material("steel", "#b9babd", 0.3, 1.0),
