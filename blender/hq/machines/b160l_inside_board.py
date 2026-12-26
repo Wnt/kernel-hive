@@ -199,6 +199,7 @@ def front(k):
     k.at(79, -212.6, ZB + 5.6).box(5.4, 17.4, 1.2, "natural", floor=True)  # light guide to the lamp's window
     for i in range(4):
         k.at(92 + 4.2 * i, -201, ZB).box(2.2, 7, 6, "smdr", z=0.1)
+        k.at(92 + 4.2 * i, -212.6, ZB + 4.6).box(1.2, 17.4, 3.2, "natural", floor=True)  # and theirs
 
 
 def levers(k):

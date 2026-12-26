@@ -37,3 +37,21 @@ plus a curved face were fitted to them together. Seller photos and video frames 
 | Depth of the middle of the glass | 14 mm behind the bezel's face | just behind the bezel's sloping frame, as in the same frame | ESTIMATE |
 | Picture | 380 x 285 mm in a 388 x 302 mm opening | `sun-crt-ss4-nappaimisto-bA0wbeiHpWs-00m00s.jpg`: fills about 97 % of the opening each way; kept 4:3 like the picture | SCALED |
 | Unlit phosphor | #1c2120 | the glass in `sun-crt-etu`, #181d19 to #242827 | SCALED |
+
+## Lamps and parts that open
+
+Code: `machines/ss5_live.py`; the pieces are drawn in `sun.py` and `sun_ports.py`. "Service Manual" is 801-6396-11.
+
+| Lamp or part | Place and unlit look | Meaning and lit colour | Status |
+|---|---|---|---|
+| `lamp_power` | clear light guide in the gap under the lid's right front corner. Unlit it is dark see-through plastic: sales photos 366808285223/01 and 336896379328/02. It was drawn lit before | Service Manual, section 3.7 and figure 3-5: on when the system runs normally. Lit yellow-green in frames m9TKNoeuJEI 24m55s and 25m20s | place, both looks: photo; meaning: document |
+| `lamp_cd` | small window left of the eject button: sales photos 366808285223/04 and 336896379328/04 | the drive reads; green | place: photo; meaning and colour ESTIMATE |
+| No diskette lamp | the bezel has a slot, a finger notch and a small hole, no lamp: the same photos and 287536698725/01. The hole's use is not confirmed | the list had `fd0`: taken out | photo |
+| `lamp_monitor` | beside the power button under the screen | the monitor is on; green | ESTIMATE, as is the row of buttons |
+| `lamp_caps`, `lamp_num`, `lamp_scroll`, `lamp_compose` | round lens in the key's upper left part, dark when unlit: frame FLsMmtQOBzs 02m50s. The lens lies on the printed mark | Service Manual, section 3.1, names these four and shows faults with them at start-up | place: photo + document; lit colour green ESTIMATE |
+| `tray_cd` | the wide panel in the CD-ROM's bezel is the front of a tray, not a caddy door: the bezel has an eject button and an emergency hole, and sellers and an SGI hints page call the Toshiba XM-4101B tray loading, "not a caddy" | comes 122 mm out of the right side in 1.6 s | kind: photo + sellers' text; form of the tray, its dark grey, travel and time: ESTIMATE |
+| `button_cd` | the eject button right of the lamp | opens the tray | photo; travel of 0.8 mm ESTIMATE |
+| `flap_fd0` | black sprung flap behind the bezel's slot: sales photo 287536698725/03 of the Sony MPF720-4 shows the black shutter across the mouth, with its rod and coil spring at the upper left corner | swings inwards about its upper edge | flap and hinge side: photo; angle of 78 degrees and thickness ESTIMATE |
+
+The slot was 2.8 mm high, less than a diskette (3.3 mm). It is 4 mm now, after sales photo 366808285223/04, and its sloping
+lip has the bezel's colour as in that photo. The drive ejects by motor: the bezel has no button for it.

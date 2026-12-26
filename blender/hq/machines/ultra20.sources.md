@@ -42,3 +42,20 @@ neither in this repo nor on any page. "Handbook" is the Sun System Handbook's pa
 | Power cords | left out: no photo of the ones Sun supplied | MISSING |
 
 The Ultra 20 M2 has the same chassis but another motherboard. Only its chassis was compared.
+
+## Lamps and parts that open
+
+Code: `machines/ultra20_live.py`; the pieces are drawn in `ultra.py`. "Owner's Guide" is Sun's guide of the 24.1-inch LCD monitor.
+
+| Lamp or part | Place and unlit look | Meaning and lit colour | Status |
+|---|---|---|---|
+| `lamp_power` | the round "OK" lamp right of the power button; dark grey in Handbook, front zoom, and in two video frames of sister models that are off. It was drawn lit before | User Guide 819-2146, table 1-2: power LED; blinks in low-power mode. Green in the Handbook's front drawing | place, look, meaning: photo + document; shade of green ESTIMATE |
+| No disk lamp, no DVD lamp | the front has one lamp only (table 1-2 and the front photo). The drive's own lamp sits behind the silver bezel | the list had `hd` and `cd`: taken out | photo + document |
+| `lamp_monitor` | left of the display's power button: Handbook photo of the X7197A and Owner's Guide, figure 1-9 | Owner's Guide, page 12: green in use, amber in sleep mode | document; shades ESTIMATE |
+| `lamp_source_0`, `lamp_source_1` | small lamps under the figures 1 and 2 beside the SOURCE button, 10.1 and 17.3 mm from its middle: figure 1-9, scaled by the button spacing. The figures stood in their place before and are now 4 mm higher | Owner's Guide, page 11: green, 1 for the workstation, 2 for an external video source. Number 2 stays dark here | document; shade ESTIMATE |
+| `lamp_num`, `lamp_caps`, `lamp_scroll`, `lamp_compose` | in the strip above F5 to F12, in this order; dark dots in the seller photos and a video frame | the legends beside them | place: photo; lit colour green is an ESTIMATE, no photo of a lit one |
+| `lamp_mouse` | light window in the underside, a round hollow with a wedge towards the heel: seller photos of the 371-0788 from below | the red light of the optical sensor, on while the mouse has power | window: photo; its depth (4 mm) and the red are ESTIMATES |
+| `tray_cd` | the dark panel in the front opening is the front of the drive's own tray: press photo and a frame of the M2 show the DVD and CD marks on it. It has no flap. The sides of the opening are black, as in the Handbook photo | comes 122 mm out in 1.6 s | panel: photo; tray behind it (hollows of 121 and 82 mm, slot, slides) and the time: ESTIMATE, usual form of a half-height drive |
+| `button_cd` | the silver bar under the opening's right end; User Guide, page 2-4, calls it the eject button | pushes the drive's own button | photo + document; travel of 0.8 mm ESTIMATE |
+
+In the opened machine the front of the tray now comes out with the DVD drive, not with the bezel.
