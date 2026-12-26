@@ -32,10 +32,10 @@ SCALED = measured from a photo through a camera fitted to known points. d = dist
 | Floppy drive | 3.5 in, slot with flap whose middle is thicker and hangs lower, hollows sloping in above and under it, lamp, eject button | A 01, B 01 | SCALED; depth ESTIMATE |
 | Control block | reset and power buttons in dishes, two small lamps, badge | A 01; V 6NbnhbTsYHc 00m01s | SCALED; depth of the dishes ESTIMATE |
 | Badge P5-133 | 29.6 x 29.5, silver-grey, sloping letters with a gilt edge | A 01 | SCALED |
-| Badge G | 22.6 x 18.7, gold square | A 01 | SCALED |
-| Pentium sticker | 14.6 x 16.1, clear film printed in blue: hand-drawn letters in a swirl, sans "pentium" | A 01; drawing from V `logos/` 6NbnhbTsYHc 00m16s | size SCALED against the G badge (about 1 mm); drawn by hand |
+| Badge G | 24.9 x 24.3, pale gold square, three strokes with dark lines between them | A 01 through a camera solved again on 26 December 2026 from the drives, buttons and badge P5-133 (left over 1.5 pixels, focal length left free); the letter's proportions agree with V `logos/` 6NbnhbTsYHc 00m16s. The earlier 18.7 came from a camera that stood too high | SCALED |
+| Pentium sticker | 15.8 x 19.4, clear film printed in blue: hand-drawn letters in a swirl, sans "pentium" | A 01; drawing from V `logos/` 6NbnhbTsYHc 00m16s | size SCALED through the same camera (about 1 mm); drawn by hand |
 | Centre panel and side recesses | panel 101 wide, bowed; on both sides a broad, almost flat wing that falls away only close to the panel | A 01; V `case/` 6NbnhbTsYHc 00m01s, 00m16s | outline SCALED, kind of slope SEEN; depth (13.6 at the panel) ESTIMATE |
-| Plinth | raised bar 160 wide, 21 high, bowed front, the panel stands on it | top edge in A 01; shape from V 6NbnhbTsYHc 00m01s, 00m16s | SISTER UNIT, SCALED on it (answers request 78) |
+| Plinth | raised bar 160 wide, bowed front; its top 400.5 below the top of the case, where the panel ends | top edge in A 01, same camera, within 1.5 mm; shape, and that the bar runs down to the lower edge, from V 6NbnhbTsYHc 00m01s, 00m16s | top edge SCALED; lower part SISTER UNIT, ESTIMATE for this case (answers request 78) |
 | Cover | one shell over top and sides, joint 26.5 behind the front, four clip-on bumpers each side | A 04, 05; B | SCALED |
 | Front plate behind the moulding | field of holes above, raised grille with a field that runs on past it to the right, two lamps, switch stem, four slots, three screws; notched strips, blank covers and fillers stay on the chassis | B 01, 05 | kind, order SEEN; places SCALED about 6 mm; colours and small slots simplified |
 | How the cover comes off | straight back, 430 mm | no photo shows it in motion; B shows only the chassis | ESTIMATE |
@@ -53,7 +53,7 @@ SCALED = measured from a photo through a camera fitted to known points. d = dist
 | Printer | 25-way female D-sub on end, the row of 13 to the right | A 07 | kind, count, order, place SCALED; pin detail ESTIMATE (standard connector) |
 | Pins and contacts, all connectors | how many and in which rows: seen in A 07 and A 15. Size, depth, shape and metal of the pins: taken from the standard connector. The video frames do not resolve the pins, and no pin is taken from them | A 07, 15 | layout SEEN, detail ESTIMATE (standard connector) |
 | Port icons, letters A, B | drawn; direction of each checked beside A 07 | A 07 | SCALED |
-| Blank plate | seven sprung tabs | A 06, 07 | counted, SCALED |
+| Blank plate | seven sprung tabs; bare tinned steel like the port plate and the slot covers | A 06, 07, 15 | counted, SCALED; metal by eye |
 | Slots | seven, the first 281.9 below the top, pitch 20.32, port plate down to 268; graphics card in the third; the second cover has a raised oval, the others two fine ribs. In A the sixth has lost its cover: it is drawn closed | A 06, 15 | counted, SCALED |
 | Graphics card | 15-way VGA, S-VID OUT (rows of 4 and 3, key above), COMP OUT (yellow phono); it was in A and shows on its icon label | A 15 | kind, count, order, place SCALED; pin detail ESTIMATE (standard connector) |
 | Perforation | rows of 4 and 3 holes in turn | A 06, 15 | SCALED |

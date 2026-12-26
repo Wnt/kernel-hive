@@ -121,10 +121,10 @@ def io(m, arts):
     for u in (31.6, 49.8):
         out += upright(ports.dsub(m, arts, 9, 0, 0, y, None, True), X(u), T(136.4))
         out.append(geo.box("cutline", (11.6, 0.15, 31.6), (X(u), y - 0.02, T(136.4) - 15.8), m["dark"], 0))
-        out.append(geo.box("cutfill", (10.6, 0.25, 30.6), (X(u), y - 0.02, T(136.4) - 15.3), st, 0))
+        out.append(geo.box("cutfill", (11.1, 0.25, 31.1), (X(u), y - 0.02, T(136.4) - 15.55), st, 0))
     out += upright(ports.dsub(m, arts, 25, 0, 0, y, "db25", False), X(49.8), T(197.1))
     out.append(geo.box("cutline", (11.6, 0.15, 53.6), (X(49.8), y - 0.02, T(197.1) - 26.8), m["dark"], 0))
-    out.append(geo.box("cutfill", (10.6, 0.25, 52.6), (X(49.8), y - 0.02, T(197.1) - 26.3), st, 0))
+    out.append(geo.box("cutfill", (11.1, 0.25, 53.1), (X(49.8), y - 0.02, T(197.1) - 26.55), st, 0))
     for u in (31.9, 46.9):
         out += ports.minidin(m, arts, X(u), T(160.1), y, "minidin", 4.4, 0.9)
         for q in (45, 135) if u < 40 else (225, 315):  # spring fingers on the outer side of the socket

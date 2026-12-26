@@ -34,6 +34,8 @@ def logic(m, arts):
         k.label(f"sw{i + 1}", 27, 11, z=7.55)
     for a in lay.SOCKETS.values():
         port(k, a)
+    for run in lay.PATCH:
+        k.at().wire([(*b.mm(x, y), z) for x, y, z in run], 0.32, "wblue", 4)
     for x, y in ((836, 405), (498, 2286)):  # two crystals lying down
         k.at(*b.mm(x, y)).box(13, 11.4, 4.6, "crystal", z=0.4, taper=0.5)
     for x, y in ((370, 185), (485, 195)):

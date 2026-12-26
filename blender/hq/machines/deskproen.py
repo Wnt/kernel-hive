@@ -7,7 +7,7 @@ How the unit opens, in this order (the monitor stands on the lid, so it rises wi
                   modelled as one straight lift of 200 mm
   2 panel_front   the upper front moulding with its lining comes away forward: 110 mm, and 50 mm up to clear the keyboard
   3 panel_strip   the lower control strip is pulled straight forward, 50 mm
-The CD-ROM front stays with the chassis.
+The CD-RW front stays with the chassis.
 Lamps, CD tray and diskette flap work on the closed machine: deskproen_live.py.
 """
 

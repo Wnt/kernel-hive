@@ -1,6 +1,7 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, Mesh, PerspectiveCamera, ShaderMaterial, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { floorInSight, mirroringFloors, smoothNormals, underFloor } from './shine';
+import { floorInSight, mirroringFloors, underFloor } from './shine';
+import { smoothNormals } from './smooth';
 
 describe('what a floor mirrors', () => {
   const eye = new PerspectiveCamera(60, 1.5, 0.05, 250);
@@ -54,24 +55,24 @@ describe('a floor that mirrors', () => {
 
 describe('a surface cut apart by the baker', () => {
   /** Two sheets that meet along x = 0 with points of their own, the second leaning by `rise`. */
-  const sheets = (rise: number) => {
+  const sheets = async (rise: number) => {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array([
       0, 0, 0, 0, 0, 1, -1, 0, 0, 0, 0, 0, 1, rise, 0, 0, 0, 1,
     ]), 3));
     geometry.setIndex([0, 2, 1, 3, 5, 4]);
-    smoothNormals(geometry);
+    await smoothNormals(geometry);
     const { normal } = geometry.attributes;
     return [0, 3].map((i) => new Vector3().fromBufferAttribute(normal, i));
   };
 
-  it('is round again across the cut', () => {
-    const [left, right] = sheets(-0.3);
+  it('is round again across the cut', async () => {
+    const [left, right] = await sheets(-0.3);
     expect(left.distanceTo(right)).toBeLessThan(1e-6);
   });
 
-  it('keeps its sharp edges', () => {
-    const [left, right] = sheets(-3);
+  it('keeps its sharp edges', async () => {
+    const [left, right] = await sheets(-3);
     expect(left.distanceTo(right)).toBeGreaterThan(0.5);
   });
 });

@@ -14,6 +14,7 @@ No photo shows the rear, the underside of the display or its inside.
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
 | Front bezel | 390 x 257, corner radius 21, leaning back 15.7 degrees | P N D E S. The five photos give widths of 395, 388, 395, 374 and 340 (S is far away); 390 also holds the 385 mm logic board | SCALED |
+| Finish of the bezel | near black, fine grain | P N D E S | SEEN, shade by eye |
 | Light rim round the bezel | 10.8 | P N D | SCALED |
 | Housing | 411.6 wide, 410 deep, tilted 6.2 degrees; top of the display 351 above the desk | same poses | SCALED |
 | Seam round the housing | fine dark line 122 up the housing | S N E | SCALED |
@@ -61,7 +62,9 @@ No photo shows the rear, the underside of the display or its inside.
 | J6 | outline with two pads joined by a wire link, no plug fitted | B | read from the photo |
 | Tantalum capacitor by U82 | blue and orange, lying on its side | B | SCALED |
 | Processor | Z80 | file name of `PCB_2_MK3880.jpg` and the chip in it | read from the photo |
-| Traces of the logic board | general pattern, not the true routing | B | ESTIMATE |
+| Traces of the logic board | general pattern with upright bundles between the columns, not the true routing | B | ESTIMATE |
+| Frames printed round the capacitors and the empty places | white outlines, notch marks | B | places SCALED |
+| Two blue repair wires | thin, laid over the board | B | routes SCALED; the photo shows one board, others may differ |
 | Rear side of the logic board | solder rows under the chips | none | ESTIMATE |
 | Place of the logic board | upright at the rear, its tab in the foot | its size fits the housing, the tab fits the foot | ESTIMATE |
 | Tube, coil, neck socket, anode cup | usual parts of a 12 in monitor | none | ESTIMATE |

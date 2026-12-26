@@ -83,6 +83,11 @@ A device beside the machine that an emulator plays along with it writes its disp
 `SH_DISPLAY_TEXT` (`display_text.rs`): `mt32:20:mt32.lcd` is the MT-32 of the Atari ST. The text goes out with the lamps, and the
 hall writes it on the pane that the model names `lcd` (`hall/display.ts`).
 
+The light panels of the Connection Machine CM-5 are sixteen nodes, `led_0` to `led_15`; each holds one lamp in every row of all the
+boards. The hall does not play them yet, so they stay dark. The player: keep five or six of them lit, for example 0, 1, 3, 7, 8 and 12, and at
+each step light `(k + step) % 16` for every k of the set. Bands of four rows then run left and right in turn, as in the machine's own interleaved
+modes. Change one member of the set now and then for the random look. Which row belongs to which phase is an ESTIMATE.
+
 A lamp whose state nobody tells stays dark, but `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0`, `lsi_run`, `ready_<n>`, `addressing_22` and `<word>_power`, `_ready`, `_normal`, `_confidence_a<n>`
 are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
 
@@ -90,6 +95,8 @@ Every lamp is a node of its own, also in a row of forty: the hall joins them int
 do not count against the 30 draws. Two machines in one set (a terminal and its host) have their own files, and so their own names.
 
 Parts that open begin with `tray_`, `door_`, `lid_`, `flap_` or `lever_`, buttons with `button_`; then the drive (`cd`, `fd0`, `fd1`) or the place.
+
+A button of the machine itself, such as the three keys of the BESM-6's desk, sends the machine a key while one sits at it: `spa/src/museum/buttonKeys.ts` has which.
 
 ## What must be behind it
 
