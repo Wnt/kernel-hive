@@ -950,6 +950,12 @@ def wall_frame(shell, k):
     return foot, into, math.atan2(into[0], into[2])
 
 
+def spread(box, more):
+    """A box this much wider on both sides."""
+    (x0, *low), (x1, *high) = box
+    return (x0 - more, *low), (x1 + more, *high)
+
+
 def standing_row(kit, helper, stops, bay, keys):
     """Those of a row, with their backs in one line. The last one's card stands at the end."""
     edge = -bay.wide / 2 - 0.15
@@ -1224,6 +1230,7 @@ GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.1, -6.8,
 # What belongs to one that is walked round but stands by the wall next to it, in one wide
 # hollow: the operators of a CRAY sat at terminals of their own. Each is a machine of its own.
 BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000")}
+SPREADS = {"gould5000": 0.25}  # metres kept free on both sides, where its panels go when it comes apart
 BESIDE_AT = 3  # the hollow, counted from the way in, that the one before the door has at its side
 
 
@@ -1244,7 +1251,7 @@ def room(kit, helper, era=2):
         around = [one for key in around for one in (key, None)][:-1]
     around[BESIDE_AT:BESIDE_AT] = rows
     niches, lobby = len(around), GIANTS_LOBBY if giants else LOBBY
-    bays = [Bay(row=[helper.floor[helper.by_key[one]["id"]] for one in key]) if isinstance(key, tuple)
+    bays = [Bay(row=[spread(helper.floor[helper.by_key[one]["id"]], SPREADS.get(one, 0.0)) for one in key]) if isinstance(key, tuple)
             else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0))
             if key else Bay(bench=True) for key in around]
     plan = Plan(bays, GIANTS if giants else None)
