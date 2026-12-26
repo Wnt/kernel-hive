@@ -54,7 +54,7 @@ def materials(a):
         "ivory": pl.material("ivory", "#d0cab9", 0.55, normal=0.3, **g),
         "mbase": pl.material("mbase", "#b5aa99", 0.6, normal=0.4, **g),
         "key": pl.material("key", "#d0cec3", 0.55, tex=f"{a}/vp_keys.png"),
-        "keydark": pl.material("keydark", "#989689", 0.55, tex=f"{a}/vp_keys.png"),
+        "keydark": pl.material("keydark", "#918f84", 0.55, tex=f"{a}/vp_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/vp_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.55, tex=f"{a}/vp_plates.png"),
         "screen": pl.material("screen", "#414746", 0.1),
