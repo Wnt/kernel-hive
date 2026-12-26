@@ -123,6 +123,7 @@
  "p5550q": {"wave": 6, "lamps": ["power", "attention", "display_power", "hd_0", "hd_1", "hd_2", "hd_3", "locate_0", "locate_1", "locate_2", "locate_3", "tape", "tape_fault", "dvd", "supply_ac_0", "supply_ac_1", "supply_dc_0", "supply_dc_1", "link_0", "link_1", "link_2", "link_3", "net_0", "net_1", "net_2", "net_3", "slot_0", "slot_1", "slot_2", "slot_3", "slot_4"], "opens": ["door_front", "tray_dvd"], "ask": ""},
  "mon_t119": {"wave": 6, "lamps": ["monitor"], "opens": [], "ask": ""},
  "set_p5550q": {"wave": 6, "lamps": ["num", "caps", "scroll"], "opens": [], "ask": ""},
+ "ibmz14": {"wave": 6, "lamps": ["se1_power", "se2_power", "supply", "blower_normal"], "opens": ["door_front_z", "door_front_a", "door_rear_z", "door_rear_a"], "ask": "the console tray swings out too, but only in the version that comes apart: its glass is the screen, which stays in place"},
  "imagewriter": {"wave": 3, "lamps": ["power", "paper", "select"], "opens": ["lid_carrier", "lever_release"], "ask": ""},
  "lbpcx": {"wave": 2, "lamps": ["ready", "paper", "jam", "service_a", "service_b"], "opens": ["door_cartridge", "tray_paper"], "ask": "ready lit; flashing while it warms up or prints a test page"},
  "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""}
