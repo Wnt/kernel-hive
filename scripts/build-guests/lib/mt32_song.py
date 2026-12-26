@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""mt32_song.py IN.MID OUT.MID TITLE — a type 0 MIDI file as Master Tracks Pro wants it.
+"""Songs for the MT-32 of the atarist station, as Master Tracks Pro 3.6 wants them.
+
+    mt32_song.py split IN.MID OUT.MID TITLE    a type 0 MIDI file, a track a channel
+    mt32_song.py label SONG.MID SONG.MTS       names in the song that the program saved
 
 The files ripped from the Ultima Underworld games are one track of all channels at
 255 ticks a beat, with no time signature. Master Tracks Pro 3.6 (atarist) works at
 240 and shows a row a track, so: format 1, 240 ticks, a conductor track, then a
 track a channel, named after the sound of the MT-32 that it plays first (Owner's
 Manual, "Preset patches"). Notes, volumes, pans and programs stay as they are.
+
+The program's import leaves the names out, so `label` writes them, with channel and
+program, into the .MTS that it made of the file. In such a file a track is "TKnn" and
+its size (header 64 bytes); 8: the name, its length first, 32 bytes; 49: the channel;
+50: the program, both from 1 (seen in its own DEFAULT.MTS).
 """
 
 from __future__ import annotations
@@ -25,11 +33,11 @@ Echo_Bell Ice_Rain Oboe_2001 Echo_Pan DoctorSolo Schooldaze BellSinger SquareWav
 Str_Sect_1 Str_Sect_2 Str_Sect_3 Pizzicato Violin_1 Violin_2 Cello_1 Cello_2
 Contrabass Harp_1 Harp_2 Guitar_1 Guitar_2 Elec_Gtr_1 Elec_Gtr_2 Sitar
 Acou_Bass1 Acou_Bass2 Elec_Bass1 Elec_Bass2 Slap_Bass1 Slap_Bass2 Fretless_1 Fretless_2
-Flute_1 Flute_2 Piccolo_1 Piccolo_2 Recorder Pan_Pipes Sax_1 Sax_2
+Flute_1 Flute_2 Piccolo_1 Piccolo_2 Recorder Panpipes Sax_1 Sax_2
 Sax_3 Sax_4 Clarinet_1 Clarinet_2 Oboe Engl_Horn Bassoon Harmonica
 Trumpet_1 Trumpet_2 Trombone_1 Trombone_2 Fr_Horn_1 Fr_Horn_2 Tuba Brs_Sect_1
-Brs_Sect_2 Vibe_1 Vibe_2 Syn_Mallet Windbell Glock Tube_Bell Xylophone
-Marimba Koto Sho Shakuhachi Whistle_1 Whistle_2 Bottleblow Breathpipe
+Brs_Sect_2 Vibe_1 Vibe_2 Syn_Mallet Wind_Bell Glock Tube_Bell Xylophone
+Marimba Koto Sho Shakuhachi Whistle_1 Whistle_2 BottleBlow BreathPipe
 Timpani MelodicTom Deep_Snare Elec_Perc1 Elec_Perc2 Taiko Taiko_Rim Cymbal
 Castanets Triangle Orche_Hit Telephone Bird_Tweet OneNoteJam WaterBells JungleTune"""
 PATCHES = _PATCHES.split()
@@ -102,29 +110,56 @@ def _track(name: str, events: list[tuple[int, bytes]]) -> bytes:
     return b"MTrk" + len(body).to_bytes(4, "big") + body
 
 
+def _sounds(events: list[tuple[int, bytes]]) -> list[tuple[int, int, str]]:
+    """Channel, first program (both from 0) and name of all channels that play."""
+    found = []
+    for channel in range(16):
+        mine = [message for _, message in events if message[0] != 0xFF and message[0] & 15 == channel]
+        if any(message[0] >> 4 == 9 and message[2] for message in mine):
+            program = next((message[1] for message in mine if message[0] >> 4 == 0xC), 0)
+            found.append((channel, program, "Rhythm" if channel == RHYTHM else PATCHES[program].replace("_", " ")))
+    return found
+
+
 def split(data: bytes, title: str) -> bytes:
     ticks, events = read(data)
     events = [((tick * TICKS + ticks // 2) // ticks, message) for tick, message in events]
     conductor = [(0, b"\xff\x58\x04\x04\x02\x18\x08")] + [e for e in events if e[1][0] == 0xFF]
     tracks = [_track(title, conductor)]
-    for channel in range(16):
+    for channel, _, name in _sounds(events):
         mine = [e for e in events if e[1][0] != 0xFF and e[1][0] & 15 == channel]
-        if not any(message[0] >> 4 == 9 and message[2] for _, message in mine):
-            continue
-        first = next((message[1] for _, message in mine if message[0] >> 4 == 0xC), None)
-        name = "Rhythm" if channel == RHYTHM else PATCHES[first].replace("_", " ") if first is not None else "-"
         tracks.append(_track(name, mine))
     head = b"MThd\0\0\0\6\0\1" + len(tracks).to_bytes(2, "big") + TICKS.to_bytes(2, "big")
     return head + b"".join(tracks)
 
 
+def label(source: bytes, saved: bytes) -> bytes:
+    """`saved` with the names of the tracks that `split` made of `source`."""
+    out = bytearray(saved)
+    at = 0
+    for number, (channel, program, name) in enumerate(_sounds(read(source)[1]), 1):
+        at = out.find(b"TK%02d\0" % number, at)
+        if at < 0 or at + 64 > len(out):
+            raise SongError(f"no track {number} in the saved song")
+        out[at + 8 : at + 40] = bytes([len(name)]) + name.encode("ascii").ljust(31, b"\0")
+        out[at + 49] = channel + 1
+        out[at + 50] = 0 if channel == RHYTHM else program + 1
+        at += 64
+    return bytes(out)
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 4:
+    if len(argv) not in (4, 5) or argv[1] != ("label" if len(argv) == 4 else "split"):
         print(__doc__, file=sys.stderr)
         return 2
-    with open(argv[1], "rb") as f:
-        song = split(f.read(1_000_000), argv[3])
-    with open(argv[2], "wb") as f:
+    with open(argv[2], "rb") as f:
+        source = f.read(1_000_000)
+    if argv[1] == "label":
+        with open(argv[3], "rb") as f:
+            song = label(source, f.read(1_000_000))
+    else:
+        song = split(source, argv[4])
+    with open(argv[3], "wb") as f:
         f.write(song)
     return 0
 

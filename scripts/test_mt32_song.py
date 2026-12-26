@@ -42,6 +42,16 @@ class Mt32Song(unittest.TestCase):
         self.assertEqual(len(mt32_song.PATCHES), 128)
         self.assertTrue(all(len(name) <= 10 for name in mt32_song.PATCHES))
 
+    def test_names_in_a_saved_song(self):
+        saved = b"SCOR" + bytes(60) + b"".join(b"TK%02d" % n + bytes(3) + b"@" + bytes(56) for n in range(3))
+        out = mt32_song.label(song(TRACK), saved)
+        self.assertEqual(len(out), len(saved))
+        self.assertEqual(out[128 + 8 : 128 + 19], b"\x0aStr Sect 1")
+        self.assertEqual(out[128 + 49 : 128 + 51], b"\x02\x31")
+        self.assertEqual((out[192 + 8 : 192 + 15], out[192 + 49 : 192 + 51]), (b"\x06Rhythm", b"\x0a\0"))
+        with self.assertRaises(mt32_song.SongError):
+            mt32_song.label(song(TRACK), saved[:130])
+
     def test_what_is_not_such_a_file_is_refused(self):
         for data in (b"", b"RIFF" + bytes(40), song(TRACK, kind=1), song(TRACK, ticks=0x8000), song(b"\0\x40\x40")):
             with self.assertRaises(mt32_song.SongError):

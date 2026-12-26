@@ -37,7 +37,7 @@ fetch "$MUNT_URL" "$MUNT.tar.gz" "$MUNT_SHA"
 rm -rf "${work:?}/$HATARI" "${work:?}/$MUNT" "${work:?}/inst"
 tar -C "$work" -xf "$work/$HATARI.tar.bz2"
 tar -C "$work" -xf "$work/$MUNT.tar.gz"
-patch -d "$work/$HATARI" -p1 <"$here/0001-mt32-on-the-midi-port.patch"
+for change in "$here"/*.patch; do patch -d "$work/$HATARI" -p1 <"$change"; done
 cp "$here/mt32.c" "$work/$HATARI/src/mt32.c"
 cp "$here/mt32.h" "$work/$HATARI/src/includes/mt32.h"
 

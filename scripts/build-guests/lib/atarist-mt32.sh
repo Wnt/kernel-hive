@@ -75,9 +75,9 @@ for name in MTPRO36.PRG MTPRO.RSC MTPREFS.MTP MTPRO.TXT ABOUTMTP.TXT; do
   cp "$work/zip/mtpro36/MT_PRO/$name" "$music/"
 done
 cp "$assets/mtpro36.zip" "$work/root$MEDIA/ORIGINAL/"
-python3 -I "$here/mt32_song.py" "$work/zip/underworldmidi/01 Introduction.mid" "$music/UNDERWLD.MID" "UNDERWORLD"
-python3 -I "$here/mt32_song.py" "$work/zip/underworldmidi/08 Combat.mid" "$music/COMBAT.MID" "COMBAT"
-python3 -I "$here/mt32_song.py" "$work/zip/underworld2midi/01 Theme.mid" "$music/UNDERWL2.MID" "UNDERWORLD II"
+python3 -I "$here/mt32_song.py" split "$work/zip/underworldmidi/01 Introduction.mid" "$music/UNDERWLD.MID" "UNDERWORLD"
+python3 -I "$here/mt32_song.py" split "$work/zip/underworldmidi/08 Combat.mid" "$music/COMBAT.MID" "COMBAT"
+python3 -I "$here/mt32_song.py" split "$work/zip/underworld2midi/01 Theme.mid" "$music/UNDERWL2.MID" "UNDERWORLD II"
 for song in "$assets"/*.MTS; do
   [ -f "$song" ] && cp "$song" "$music/"
 done
@@ -97,6 +97,10 @@ nice -n15 tar -C "$work/root" --owner=0 --group=0 -cf - . |
       grep -q hatari-mt32 /etc/bridge/launch.sh || sed -i \
         's|^exec hatari |export HATARI_MT32_ROMS=/opt/bridge/mt32 HATARI_MT32_LCD=/dev/mt32-lcd\nexec /opt/bridge/mt32/hatari-mt32 |' \
         /etc/bridge/launch.sh
+      grep -q MTPRO36 $MEDIA/EMUDESK.INF || sed -i \
+        -e '/^#G .*GEMBENCH.PRG/a #G 06 FF C:\\\\APPS\\\\MTPRO\\\\MTPRO36.PRG@ *.MTS@ 105 @\r' \
+        -e '/^#X .*GEMBENCH.PRG/a #X 06 02 06 FF   C:\\\\APPS\\\\MTPRO\\\\MTPRO36.PRG@ MASTERTRACKS@\r' \
+        $MEDIA/EMUDESK.INF
       udevadm control --reload
       udevadm trigger --action=add --subsystem-match=pci --attr-match=device=0x1110
       udevadm settle

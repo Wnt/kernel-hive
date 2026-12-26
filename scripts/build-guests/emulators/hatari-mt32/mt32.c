@@ -46,7 +46,7 @@ const char Mt32_fileid[] = "Hatari mt32.c";
 #define CHUNK		512
 
 static mt32emu_context Synth;
-static volatile char *pLcd;
+static volatile char *pLcd;		/* it may be the memory of a device */
 static char LcdShown[LCD_BYTES];
 
 
@@ -211,5 +211,7 @@ void Mt32_Mix(int MixBufferIdx, int SamplesNbr)
 		}
 		SamplesNbr -= n;
 	}
+	/* Asking is what lets a synth with nothing left to sound stop computing */
+	mt32emu_is_active(Synth);
 	Mt32_UpdateLcd();
 }
