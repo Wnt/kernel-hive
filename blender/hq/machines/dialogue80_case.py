@@ -174,8 +174,17 @@ def panel(m, arts):
     return [faced(ob), faced(p)]
 
 
+SINK = 0.9  # mm
+
+
 def tube(m):
     made = geo.crt_face(264, 207, RADIUS, APEX, CW, lay.RASTER, m["screen"], m["tube"])
+    # The picture leaves a wide border here, and the page lays one coarse glass over both, which would cut into it:
+    # behind the picture's outline the border falls back a little more than the curve does.
+    w, h = lay.RASTER
+    for v in made[1].data.vertices:
+        out = max(abs(v.co.x) - w / 2, abs(v.co.z - CW) - h / 2, 0)
+        v.co.y += min(out / 10, 1) * SINK
     return [faced(geo.move(o, (CX, 0, 0))) for o in made]
 
 
