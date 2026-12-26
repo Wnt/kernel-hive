@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../data/SessionContext';
 import { useWalkinPlaneAvailable } from '../landing/heroAudience';
 import { stationPath } from '../landing/stationUrl';
+import { nowAt } from '../data/moved';
 import { useMuseum } from '../state/store';
 import type { RuntimeVMManifestEntry } from '../types';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
@@ -168,7 +169,7 @@ function Visit({ tour, onError }: {
   const resume = useRef(false);
 
   // The address bar is the source of truth, so reload and Back land on the spot.
-  const wanted = params.get('at') ?? ENTRANCE;
+  const wanted = nowAt(params.get('at') ?? ENTRANCE);
   const stop = stops.find(({ key }) => key === wanted)
     ?? stops.find(({ station }) => station === wanted) ?? stops[0];
   const first = useRef(stop);

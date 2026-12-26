@@ -167,8 +167,9 @@ phone the files of one); the room somebody walks to goes before them and stops t
 home line once; no outside CDN is used. Measured on 2026-12-26 with 128 visitors arriving at
 the same moment: all had the hall in 28 s with files from home (the middle one in 25), in 17 s
 (16) from the edge, which then sent 487 Mbit/s and home nothing. The edge's files are held to 350 Mbit/s,
-which leaves the rest to the machines' pictures. An idle page asks `/clientcmd` once a minute, and every
-five seconds at a machine. Measure with [`scripts/dev/load-test/`](../scripts/dev/load-test/README.md);
+which leaves the rest to the machines' pictures. An idle page asks `/clientcmd`, `/visit` and `/auth/state`
+at one moment once a minute (`spa/src/data/minute.ts`), so that it needs no connection in between;
+at a machine it asks `/clientcmd` every five seconds. Measure with [`scripts/dev/load-test/`](../scripts/dev/load-test/README.md);
 its requests stay out of the statistics.
 
 The same page shows how long work waits for the CPU, the disks and memory (Linux

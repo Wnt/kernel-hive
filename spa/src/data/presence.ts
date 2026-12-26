@@ -1,4 +1,5 @@
 import { clientClass } from '../analytics/intent';
+import { onMinute } from './minute';
 
 // An open page that is looked at says so once a minute, for the admins' visitor
 // counts (scripts/serve/visits.py). A page at a machine is counted by its turn too.
@@ -103,10 +104,10 @@ export function reportPresence(): () => void {
   beat();
   tellHall = beat;
   tellDone = gather;
-  const timer = window.setInterval(beat, BEAT_MS);
+  const endBeats = onMinute(() => beat());
   document.addEventListener('visibilitychange', look);
   return () => {
-    window.clearInterval(timer);
+    endBeats();
     window.clearTimeout(gathering);
     tellDone = () => { /* nobody listens any more */ };
     tellHall = () => { /* nobody listens any more */ };

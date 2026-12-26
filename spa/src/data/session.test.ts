@@ -72,6 +72,7 @@ describe('a collection that needs no account', () => {
 
   it('tells an open tab once when an account is needed again, and only on a clear answer', async () => {
     vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
     try {
       const answers = [
         jsonResponse({ authenticated: false, ...open }),
@@ -90,6 +91,7 @@ describe('a collection that needs no account', () => {
       expect(seen).toEqual([0, 0, 0, 0, 1, 1]);
     } finally {
       vi.useRealTimers();
+      vi.restoreAllMocks();
     }
   });
 });
