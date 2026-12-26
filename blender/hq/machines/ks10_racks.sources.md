@@ -66,6 +66,27 @@ ribbon cables, H317-E terminal panels, cable clamps, UL sticker (only the UL sti
 | ref_liittimet | `ref/muut-lahteet-2026-12-22/ks10/liittimet-kaapelipaneeli-corestore-6.jpg` (doors open: `auki`) |
 | ref_virta | `ref/muut-lahteet-2026-12-22/ks10/sisus-takaa-ovet-auki-6.jpg` (doors open: `auki`) |
 
+## Lamps and parts that open
+
+Everything is dark and shut in the model.
+
+| Lamp | Where | Lights when | Source |
+|---|---|---|---|
+| `lamp_state` | switch panel, 1 | shows the system's run state; driven by the 8080 console program | T1 4.1, fig. 4-1 |
+| `lamp_fault` | 2 | the console program has found a fault | T1 4.1, fig. 4-1 |
+| `lamp_power` | 3 | the power is on | T1 4.1, fig. 4-1 |
+| `lamp_remote` | 4 | the remote diagnosis line is enabled | T1 4.1, fig. 4-1 |
+
+All four have the same dark red lens in C1; no photo shows one lit, so the lit red is by eye. The two lamps of the 861C power control stay dark: they are behind the rear door,
+which opens only in the opened model.
+
+| Part | Opens | Room | Source |
+|---|---|---|---|
+| `door_front` | 110 degrees on its pins at the left | 647 wide, reaches 0.61 m in front of the cabinet and 0.21 m past its left side | C2, M1 4.6 |
+
+Behind the door, from the places of `ks10_racks_layout.py` and C2: the card cage and the option drawer's boards are drawn, frames, blower, the heap of flat cables and
+the console lines are plain shapes. The cables in the bay at the right are four plain ones (C2 shows a bundle): ESTIMATE.
+
 ## Inside
 
 **MUL** module utilization lists in M2 pp. 3-4.

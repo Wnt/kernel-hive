@@ -72,14 +72,17 @@ def open_kit(m, a, arts, unit):
     ports = [o for o in rear.ports_row(m, arts) if not o.name.startswith("back")]
     printer = [o for o in ports if middle(o)[0] > 30]
     ports = [o for o in ports if o not in printer]
-    fronts = front.drives(m, arts)
+    fronts = [o for o in front.drives(m, arts) if not o.name.startswith("fill_")]
     hdd_front = [o for o in fronts if o.name.startswith("blank35")]
-    fd_front = [o for o in fronts if o.name.startswith(("floppy", "eject"))]
+    fd_front = [o for o in fronts if o.name.startswith(("floppy", "eject", "fd"))]
     bay_front = [
         o for o in fronts if o.name.startswith("blank525")
     ]  # the filler strips are on the CD-ROM drive: its body is wider than the gap between them
     cd_front = [o for o in fronts if o not in (*hdd_front, *fd_front, *bay_front)]
     psu = [*rear.supply(m, arts), *rear.fan(m)]
+    chassis += lamps
+    for o in bpy.data.objects:  # the marks of rs6000_live are for the closed machine
+        o.pop("control", None)
     sw = arts["swatch"] | {"pit": arts["swatch"]["void"]}
     for group in (
         case,
@@ -100,7 +103,6 @@ def open_kit(m, a, arts, unit):
     own = {n: uv["s_" + n] for n in arts["swatch"]}  # these fronts need no print of their own: one draw less each
     for group in (fd_front, cd_front):
         cbm.swatch(group, own | {"steel": own["nickel"]}, m["bits"])
-    cbm.swatch([lamps], {"lamp": uv["lamp"]}, m["bits"])
     for group in (video, net, ports):
         merge(group, [(m["steelplate"], m["steel"])])
     sheet = m | {"galv": m["zinc"]}
@@ -110,7 +112,7 @@ def open_kit(m, a, arts, unit):
 
     k = drv.base_extra(*q)
     drv.lamp_lead(k)
-    base = [*chassis, *fixed, *printer, lamps, k.make("bits_base", m["bits"])]
+    base = [*chassis, *fixed, *printer, k.make("bits_base", m["bits"])]
     P, mv = op.Part, op.move  # noqa: N806
 
     def up(s, z, span=(0, 1)):
@@ -166,7 +168,7 @@ def open_kit(m, a, arts, unit):
     for o in list(bpy.data.objects):  # stand-ins of the closed machine would take the names of the parts
         if o not in kept:
             bpy.data.objects.remove(o)
-    return {"parts": parts, "steps": STEPS, "replaces": ["system", "lamps"], "cables": leads(), "at": unit}
+    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "cables": leads(), "at": unit}
 
 
 def leads():

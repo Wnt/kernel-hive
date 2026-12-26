@@ -13,7 +13,7 @@ The orange cap and header stay (how they are fixed is not shown in any picture).
 
 import commodore as cbm
 import geo
-from machines import ks10_case, ks10_rear, paint, place
+from machines import ks10_case, ks10_racks_live, ks10_rear, paint, place
 
 try:
     import bmesh
@@ -89,14 +89,16 @@ def cabinet(a, arts):
     cab = [*ks10_case.cap(m), *ks10_case.header(m, arts), *ks10_case.frame(m, arts), *ks10_case.feet(m),
            *ks10_rear.transition(m, arts), *ks10_rear.control(m, arts)]  # fmt: skip
     k = m["dark"]
-    cab += [geo.box("fill_front", (640, 188, 1360), (0, 194, 95), k, 0), geo.box("fill_cages", (440, 330, 900), (-60, 455, 320), k, 0),
+    cab += ks10_racks_live.inside(arts, a)  # behind the front door
+    cab += [geo.box("fill_cages", (440, 330, 900), (-60, 455, 320), k, 0),
             geo.box("fill_side", (0.6, 630, 1400), (-329.2, 385, 100), k, 0), geo.box("fill_side", (0.6, 630, 1400), (329.2, 385, 100), k, 0),
-            geo.box("fill_lid", (640, 650, 2), (0, 400, 1503), k, 0), geo.box("fill_duct", (400, 30, 136), (20, 46, 632), k, 0), geo.box("fill_top", (640, 200, 142), (0, 400, 1318), k, 0),
+            geo.box("fill_lid", (640, 650, 2), (0, 400, 1503), k, 0), geo.box("fill_top", (640, 200, 142), (0, 400, 1318), k, 0),
             geo.box("fill_shaft", (150, 618, 1), (246, 381, 91), k, 0)]  # the cable space has no floor: lit ground showed through the rear slots  # fmt: skip
     desk = table(m["table"], m["char"])
     line = ks10_rear.cable(m, CAB, JOINT, TABLE[3])
     for g in (front, back, left, right, cab):
         place(g, CAB)
+    ks10_racks_live.one_sheet(front, arts, a, CAB[1])
     for g in (front, back, left, right, cab, line, desk):
         cbm.swatch(g, arts["flat"], m["plain"])
 
@@ -126,7 +128,8 @@ def cabinet(a, arts):
         "panel_right": {**of, "parts": right, "pivot": put((340, 381, 790)), "move": (180, 0, 0), "order": 3},
     }
     return {
-        "groups": {"cabinet": cab, "table": desk, "cables": line}, "panels": panels, "far": far, "ground": paint(m["cream"]),
+        "groups": {"cabinet": cab, "table": desk, "cables": line}, "panels": panels, "far": far,
+        "controls": ks10_racks_live.controls(cab, front, put((*ks10_case.PIN, 700))), "ground": paint(m["cream"]),
         "bays": {"cabinet_low": (put((-278, 70, 320)), put((160, 660, 1180))), "cabinet_top": (put((-320, 100, 1340)), put((320, 660, 1460)))},
         "ao_size": {"cabinet": (2048, 2048), "cables": (1024, 1024), "table": (512, 512)}, "far_size": 2048,
     }  # fmt: skip

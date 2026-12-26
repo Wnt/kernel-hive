@@ -52,7 +52,12 @@ def outline(pts, n=7):
         c, e = [tuple(q[j] + (p[j] - q[j]) * 0.6 for j in (0, 1)) for q in (a, b)]
         for s in range(n + 1):
             t = s / n
-            out.append(tuple((1 - t) ** 3 * a[j] + 3 * (1 - t) ** 2 * t * c[j] + 3 * (1 - t) * t * t * e[j] + t**3 * b[j] for j in (0, 1)))
+            out.append(
+                tuple(
+                    (1 - t) ** 3 * a[j] + 3 * (1 - t) ** 2 * t * c[j] + 3 * (1 - t) * t * t * e[j] + t**3 * b[j]
+                    for j in (0, 1)
+                )
+            )
     return out
 
 
@@ -64,5 +69,7 @@ def mask(size, glyphs, x, y, cap, squeeze=1.0, x0=3.0):
     for g in glyphs:
         for i, path in enumerate(g):
             hole = i > 0 and g is not DESKPRO[3]
-            d.polygon([(x + (px - x0) * k * squeeze, y + (py - 10) * k) for px, py in outline(path)], fill=0 if hole else 255)
+            d.polygon(
+                [(x + (px - x0) * k * squeeze, y + (py - 10) * k) for px, py in outline(path)], fill=0 if hole else 255
+            )
     return im

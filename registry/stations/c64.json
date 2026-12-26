@@ -29,7 +29,7 @@
     "labctl": {
       "dir": "/data/vms/streamhost/stations/c64",
       "qmp": null,
-      "pointer_mode": "none",
+      "pointer_mode": "abs",
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
@@ -39,7 +39,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54114,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64/sta/golden.vsf. KEYBOARD-ONLY: the bridged station's COMM 1351 mouse is NOT wired on this path — vice_sock.rs and vicectl both lack a pointer verb — so drive GEOS with labctl type/key and read it with labctl shot."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64/sta/golden.vsf. The pointer is absolute (vicectl PTR into GEOS's own mouseXPos/mouseYPos, button = the emulated 1351's). A Commodore MPS-803 is device 4: its bytes go to emu/print.prn, kh-prints draws them."
     }
   },
   "render": {
@@ -60,17 +60,17 @@
     "audio": true,
     "touch": false,
     "pointer": {
-      "transport": "none",
-      "method": "none",
-      "absolute": false,
-      "present": false,
-      "device": "ioport-keyboard",
+      "transport": "abs",
+      "method": "vice-guestram-abswrite",
+      "absolute": true,
+      "present": true,
+      "device": "Commodore 1351 on control port 1",
       "scale": 1.0,
       "offset": [
         0,
         0
       ],
-      "backend": "vicesock"
+      "backend": "viceptr"
     },
     "slot": 114
   },
@@ -80,7 +80,7 @@
     "stationEnv": {
       "SH_STATION": "c64",
       "SH_STATION_RUNTIME": "x11",
-      "SH_INPUT_BACKEND": "vicesock",
+      "SH_INPUT_BACKEND": "viceptr",
       "SH_AUDIO": "on",
       "SH_CAPTURE": "shm",
       "SH_X11_DISPLAY": ":57",
@@ -114,9 +114,9 @@
         "--capture",
         "shm",
         "--pointer",
-        "none",
+        "abs",
         "--input-backend",
-        "vicesock",
+        "viceptr",
         "--audio",
         "on",
         "--fps",
@@ -165,7 +165,7 @@
       "the 1541 disk drive"
     ],
     "blurb": "A full windows-icons-menus desktop (GEOS) running on a 1 MHz, 64 KB home computer — the 8-bit era’s answer to the Macintosh.",
-    "notes": "Live streamhost tile. Emulator-in-captured-Linux BRIDGE tile: a captured Debian 12 kiosk runs VICE (x64sc) full-screen emulating a C64 that auto-boots the GEOS 2.0 deskTop; streamhost captures the Linux framebuffer + AC97 audio (the C64 SID routed through ALSA) exactly like every other tile. archetype beige-tower-crt (ideal: a bespoke C64 breadbin + 1541 + CRT). See streamhost/docs/BRIDGE.md. HOST-NATIVE SINCE 2026-08-17 (de-bridging campaign): VICE x64sc runs on the host, headless — no QEMU, no guest Debian, no X — and the scene is restored from a VICE checkpoint rather than a QEMU snapshot. ONE CAPABILITY IS NOT BACK YET: the bridged exhibit had a COMM 1351 mouse on control port 1, and the host-native input path has no pointer verb at all, so this station is KEYBOARD-ONLY for now and the registry declares pointer.present false. GEOS still runs; it is driven from the keyboard. Wiring the mouse is scoped follow-up work (the browser sends absolute coordinates, the 1351 is a proportional device VICE drives from relative host motion). The prose above still describes the retired bridge tile and is rewritten with the other nine."
+    "notes": "VICE's x64sc runs on the host, headless, and restores GEOS 2.0's deskTop from its own checkpoint, with a work disk in the 1541: geoWrite, geoPaint, the desk accessories and the fonts. The pointer is absolute (GEOS's own pointer variables; the button is the emulated 1351's). A Commodore MPS-803 is device 4, and what it prints comes out in the 3D hall. See docs/guests/c64.md."
   },
   "emulator": {
     "family": "VICE",
@@ -176,13 +176,13 @@
   "ui": "desktop",
   "reset": {
     "stationDir": "c64",
-    "pointer": "none",
+    "pointer": "abs",
     "touch": false,
     "resetMode": "relaunch",
     "snapshot": null,
-    "mouse": "N/A",
+    "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "C64 GEOS 2.0 deskTop, HOST-NATIVE: VICE 3.10.0's x64sc runs on the host, headless, with true drive emulation on drive 8 (-drive8truedrive -autostart-handle-tde), and publishes the emulated screen straight into the shm mapping at 768x544 (-VICIIdsize). resetMode=relaunch: the launcher restarts x64sc and restores sta/golden.vsf through the monitor's own playback file (-moncommands + -initbreak ready), with the same GEOS-1351.D64 re-attached via -8, because a snapshot stores the drive's state but not its media. THE ONLY IN-APPLICATION SCENE IN THE VICE WAVE: a cold boot reaches BASIC, not a deskTop, so this is the station that actually needed the checkpoint plane to work; restore verified live at 768x544 with 256429 lit / 258645 non-dominant / 315 colours, the bake's own numbers. KEYBOARD-ONLY as of 2026-08-17: the bridged station's COMM 1351 mouse is NOT wired on the host-native path (no pointer verb in vicectl or vice_sock.rs), so the mouse certification of 2026-07-16 no longer applies and wiring it is scoped follow-up work. The keyboard path was proven by typing PRINT 12+34 through vicectl into a cold-booted rig of this station's own binary and reading ' 46' off the shm framebuffer, because the live deskTop echoes no keystrokes and so cannot show a keyboard check itself. SID sound -> FIFO."
+    "fixture": "C64 GEOS 2.0 deskTop with the Work Disk open: VICE 3.10.0's x64sc on the host, headless, true drive emulation on drive 8, 768x544 (-VICIIdsize). resetMode=relaunch: the launcher restarts x64sc, restores sta/golden.vsf through the monitor's playback file, and puts a fresh copy of GEOS-WORK.D64 in the drive, because a snapshot stores the drive's state but not its media. The printer's file is made anew, so the last visitor's paper is taken away. SID sound -> FIFO."
   },
   "migrationExceptions": [
     "spa-pointer-rel"

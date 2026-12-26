@@ -28,6 +28,7 @@ in `blender/hq/panels.py` cuts them loose after the shade is baked. Millimetres,
 | `open` | what opening does: `move` in mm, or `axis` and `deg` about `at`, or both; `time` in seconds, as fast as the real one |
 | `behind` | what must be open first; the hall opens it by itself, and closes in the other order |
 | `works` | the part a button opens and closes; a part without a button is clicked itself |
+| `rides` | on a lamp: the part it sits on, such as `tray_cd`, so that it goes along with it |
 | `name` | short English name, the label of the part |
 
 In the file each of these nodes also names its group: `"of": "system"`. When an open unit replaces that group, they go away with it.
@@ -55,7 +56,17 @@ The state comes with the station's stream (`KIND_PARAMS` subtype 5, `streamhost/
 QEMU station from the operation counts of its drives, which `kh-emu-run` serves on `lamps.sock`, and from the lock lamps
 the guest sets; on a station whose emulator has a control socket of ours (VICE, FS-UAE) from the emulator itself, which
 answers the verb `LAMPS` with a line `EV LAMP fd0 1` for every change. An emulator without the verb leaves its lamps dark.
-A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `switch`, `ready`, `online`, `select`, `std`, `column` and `<word>_power`
+`heartbeat` goes on and off for as long as the machine is on.
+
+The columns of a BeBox, `load0_<n>` and `load1_<n>` from the lowest up, show how hard each processor of the QEMU guest
+works, on a station with `SH_LOAD_LAMPS=1` (`load_lamps.rs`). One processor lights one column.
+
+A MAME station names what lights its lamps in `SH_MAME_LAMPS` (`streamhost/streamhost/src/mame_lamps.rs`): values that
+the emulated machine holds, such as the motor line of a floppy drive, read over the control socket with mamectl's
+`ITEM`. Try a value first: while the machine reads a disk, `ITEM :fdc:0:35dd/0/m_mon` has to change. An emulator
+needs no new build for it, but only the first element of an array can be read.
+
+A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0` and `<word>_power`
 are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
 
 Every lamp is a node of its own, also in a row of forty: the hall joins them into one draw, so lamps

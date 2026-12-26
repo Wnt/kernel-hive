@@ -277,7 +277,7 @@ def ring_deck(k, rect, c, r, z, col, n=40):
         k.poly([a + i, b + i, *mid, b + j, a + j], col)
 
 
-def rl_body(k):
+def rl_body(k, rear=True):
     """RL02 without its cartridge cover: casting with the round well, spindle, head opening, service cover behind."""
     x0, x1, y0, y1, z0, z1 = lay.RL
     cx, cy, r = lay.RL_WELL
@@ -327,7 +327,8 @@ def rl_body(k):
     k.bar(cx - 34, cx + 34, h - 34, h - 22, floor + 40, floor + 46, "spindle")
     k.bar(x1 - 60, x1 - 30, h - 34, h - 12, deck, deck + 5, "psublack", "z-")  # latch
     k.bar(x0 - 2, x1 + 2, h + 1.5, y1, z1 - 20, z1, "rlsheet")
-    k.face_y("rl_rear", y1 + 0.3, x0 + 4, x1 - 4, z0 + 4, z1 - 24, True)
+    if rear:
+        k.face_y("rl_rear", y1 + 0.3, x0 + 4, x1 - 4, z0 + 4, z1 - 24, True)
     for s, x in ((-1, x0), (1, x1)):
         a, c = sorted((x, x + s * 5))
         k.bar(a, c, y0 + 6, y1 - 8, z0 + 100, z0 + 134, "steel")

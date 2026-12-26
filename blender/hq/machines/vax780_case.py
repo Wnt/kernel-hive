@@ -46,12 +46,7 @@ def materials(a):
     from machines import vax780_art
 
     for n, c in vax780_art.PLAIN.items():
-        m[n] = pl.material("p_" + n, "#%02x%02x%02x" % c, 0.45)
-    lit = pl.material("lit", "#178a42", 0.35)
-    p = lit.node_tree.nodes["Principled BSDF"]
-    p.inputs["Emission Color"].default_value = pl.srgb("#1fe060")
-    p.inputs["Emission Strength"].default_value = 0.22
-    m["lit"] = lit
+        m["p_void" if n == "void" else n] = pl.material("p_" + n, "#%02x%02x%02x" % c, 0.45)
     return m
 
 
@@ -335,10 +330,10 @@ def frame(m, arts, w, x0, x1, bare=False):
             out.append(slab("channel", x - 36, x + 36, ya if y > 400 else 45, yb, 30, BASE0 + 6, k, 2, 1))
             out.append(geo.cylinder("stem", 6, 14, 60, "z", m["steel"], (x, y), 8))
             prof = [(15, 0), (24, 3), (25, 12), (19, 19), (10, 22)]
-            loops = [[geo.Vector((x + r * math.cos(math.tau * i / 24), y + r * math.sin(math.tau * i / 24), h)) for i in range(24)] for r, h in prof]
+            loops = [[geo.Vector((x + r * math.cos(math.tau * i / 16), y + r * math.sin(math.tau * i / 16), h)) for i in range(16)] for r, h in prof]
             out.append(geo.loft("foot", loops, k))
         for y in (175, 590):
-            out.append(geo.cylinder("caster", 36, x - 14, x + 14, "x", m["rubber"], (y, 36), 28))
+            out.append(geo.cylinder("caster", 36, x - 14, x + 14, "x", m["rubber"], (y, 36), 20))
             out.append(slab("fork", x - 19, x + 19, y - 22, y + 22, 60, 68, m["steel"]))
             for d in (-19, 16):
                 out.append(slab("fork", x + d, x + d + 3, y - 14, y + 14, 26, 62, m["steel"]))
@@ -383,11 +378,11 @@ def controls(m, arts):
     for i, sx in enumerate(va.SWITCH):
         out += rocker(m, sx, zc - 1.5, y, i == 0)
     for n, lx in va.LAMPS:
-        on, z = n in ("RUN", "POWER"), zc + va.LAMP_Z
+        z = zc + va.LAMP_Z
         out.append(rod("lampring", 5.0, y - 0.25, y + 1, lx, z, m["ink"], 18))  # the dark line round the lens
-        prof = [(4.7, 0), (4.6, 2.9), (4.2, 3.5), (3.7, 3.5), (3.3, 3.0)]  # a cap with a rim and a flat, sunk face
-        loops = [[geo.Vector((lx + r * math.cos(math.tau * i / 18), y - d, z + r * math.sin(math.tau * i / 18))) for i in range(18)] for r, d in prof]
-        lens = geo.loft("lens", loops, m["lit"] if on else m["lens_red"])
+        prof = [(4.7, 0), (4.6, 3.0), (3.9, 3.5)]  # a cap with a rounded rim
+        loops = [[geo.Vector((lx + r * math.cos(math.tau * i / 12), y - d, z + r * math.sin(math.tau * i / 12))) for i in range(12)] for r, d in prof]
+        lens = geo.loft("lens_" + n.lower(), loops, m["lens_green" if n in ("RUN", "POWER") else "lens_red"], cap0=False)
         out.append(lens)
     k = va.KEY
     prof = [(10.4, -0.5), (10.3, 1.6), (8.9, 4.9), (8.3, 5.5), (7.6, 5.6), (7.1, 5.2), (6.9, 4.2)]  # turned collar round a sunk barrel

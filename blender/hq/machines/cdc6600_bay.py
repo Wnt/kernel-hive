@@ -41,10 +41,10 @@ def gauges(f, m, arts):
         if mark:
             out.append(print_at(f, m, arts, "fuse", s, z - 17, d - 1.4, *arts["size"]["fuse"]))
 
-    def lamp(px, py, mat):
+    def lamp(px, py, mat, name):
         s, z = sz(px, py)
         out.append(geo.cylinder("lamp", 6.8, d - 3, d + 1, "y", m["cd_dark"], (f.k * s, z), 8))
-        out.append(geo.cylinder("lamp", 4.8, d - 8, d - 2, "y", m[mat], (f.k * s, z), 8))
+        out.append(geo.cylinder("lens_" + name, 4.8, d - 8, d - 2, "y", m[mat], (f.k * s, z), 8))
 
     label("TEMPERATURE", 1055, 105)
     label("HIGH", 1040, 115)
@@ -52,8 +52,8 @@ def gauges(f, m, arts):
     for i in range(4):
         y = 129 + 29.3 * i
         label(f"CHASSIS   {i + 1}", 1003, y)
-        for x in (1040, 1072):
-            lamp(x, y, "cd_lamp")
+        for x, name in ((1040, "high"), (1072, "low")):
+            lamp(x, y, "cd_lamp", f"{name}_{i + 1}")
         for x in (1119, 1150, 1181):
             fuse(x, y, True)
     s0, z0 = sz(1197, 236)
@@ -65,7 +65,7 @@ def gauges(f, m, arts):
         fuse(978, y)
         label(a, 978, y - 13)
         label(b, 978, y + 14)
-    lamp(1214, 259, "cd_amber")
+    lamp(1214, 259, "cd_amber", "compressor")
     label("COMPRESSOR", 1214, 245)
     label("ON", 1214, 273)
     label("CONDENSER", 1092, 250)

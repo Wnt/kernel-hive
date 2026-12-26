@@ -233,10 +233,10 @@ def controls(m, s):
         out.append(ob)
         return ob
 
-    for x, y in pa.LAMPS:
+    for i, (x, y) in enumerate(pa.LAMPS):
         rod("ring", 4.6, x, y, 0, 1.2, m["cx_void"], 12)
-        rod("lens", 3.4, x, y, 1, 3.6, m["cx_lens"], 10, 0.6)
-        rod("glow", 1.3, x, y, 3.4, 4.0, m["cx_glow"], 6)
+        rod(f"lens_{i}", 3.4, x, y, 1, 3.6, m["cx_lens"], 10, 0.6)
+        rod(f"glow_{i}", 1.3, x, y, 3.4, 4.0, m["cx_glow"], 6)
     for x, y in pa.SWITCHES:
         rod("nut", 4.4, x, y, 0, 2.4, m["cx_bright"], 6)
         rod("neck", 2.9, x, y, 2, 6, m["cx_bright"], 8)

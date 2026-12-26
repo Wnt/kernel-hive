@@ -76,6 +76,16 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
   },
   {
     kind: 'roll',
+    station: 'cdc6600',
+    machine: 'cdc501',
+    users: ['cdc6600'],
+    form: FANFOLD,
+    out: Math.round(inches(325.5)),
+    speed: 1000 / 60 / 6,
+    notes: ['Your printout is on the 501 printer', 'The CDC 6600 is printing on its 501'],
+  },
+  {
+    kind: 'roll',
     station: 'c64',
     machine: 'c64',
     joined: 'mps803',

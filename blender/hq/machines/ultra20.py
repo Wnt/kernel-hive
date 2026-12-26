@@ -5,7 +5,7 @@ import ultra
 import ultra_art
 import ultra_open
 import ultra_ports as ports
-from machines import merge, paint, place
+from machines import merge, paint, place, ultra20_live
 
 
 def art(a):
@@ -62,8 +62,10 @@ def build(a, arts):
             *place(ultra.far_mouse(m), at_mouse, -6),
         ]
 
+    groups = {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cables}
     return {
-        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cables},
+        "groups": groups,
+        "controls": ultra20_live.gather(groups, ultra20_live.LAMPS | ultra20_live.PARTS),
         "glass": glass,
         "ground": paint(m["silver"]),
         "far": far,

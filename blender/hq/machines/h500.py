@@ -11,6 +11,7 @@ from machines import h500_closed as closed
 from machines import h500_desk as desk
 from machines import h500_desk_art
 from machines import h500_inside as inside
+from machines import h500_live as live
 from machines import h500_rear as rear
 from machines import h500_tray as tray
 from machines import paint, place
@@ -59,8 +60,10 @@ def build(a, arts):
             *place(desk.far_mouse(m), MOUSE, -4),
         ]
 
+    groups = {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": leads(m, arts)}
     return {
-        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": leads(m, arts)},
+        "groups": groups,
+        "controls": live.controls(groups, live.LAMPS),
         "glass": screen,
         "panels": {
             "panel_glass": {

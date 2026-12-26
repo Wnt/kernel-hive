@@ -16,11 +16,13 @@ interface About {
   name?: string;
   open?: { move?: Three; axis?: Three; deg?: number; time?: number };
   behind?: string;
+  /** The part that a lamp sits on. */
+  rides?: string;
   works?: string;
   press?: Three;
 }
 /** What the machine is doing now: whether it is on, and what its emulator tells of it. */
-export interface State { on: boolean; words: LampWords | null }
+export interface State { on: boolean; words: LampWords | null; beat?: boolean }
 
 /** The mesh that lights the lamps. */
 export const LIT_LAMPS = 'lit lamps';
@@ -28,7 +30,10 @@ const LAMP = /^lamp_(.+)$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
-const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|switch|ready|online|select|std|column|\w+_power)$/;
+const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|lan_link|switch|ready|online|select|std|column|mouse|source_0|\w+_power)$/;
+/** Goes on and off for as long as the machine runs. */
+const BEATS = 'heartbeat';
+const BEAT_S = 0.5;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
 /** Millimetres round a part, within which one still hits it. */
 const SLACK = 4;
@@ -46,12 +51,28 @@ const meshesOf = (node: Object3D) => {
 };
 
 /** Whether a lamp is lit, by its name without `lamp_`. */
-export function isLit(name: string, { on, words }: State): boolean {
+export function isLit(name: string, { on, words, beat = true }: State): boolean {
   if (!on) return false;
+  if (name === BEATS) return beat;
   if (STEADY.test(name)) return true;
   if (!words) return false;
   if (name === 'drive') return DRIVES.some((drive) => words.on.includes(drive));
   return words.on.includes(name === 'hd_0' ? 'hd' : name);
+}
+
+/** Puts copies of a model's lamps on another one of the same machine, whose own are painted on. */
+export function bringLamps(from: Object3D, to: Object3D) {
+  const machine = to.getObjectByName('machine') ?? to;
+  from.traverse((node) => {
+    if (!LAMP.test(node.name) || LAMP.test(node.parent?.name ?? '')) return;
+    const lamp = node.clone();
+    for (const mesh of meshesOf(lamp)) {
+      mesh.visible = true;
+      mesh.geometry = mesh.geometry.clone(); // that model may go away before this one
+      mesh.material = (mesh.material as Material).clone();
+    }
+    machine.add(lamp);
+  });
 }
 
 /**
@@ -113,6 +134,8 @@ class Lamps {
     }
   }
 
+  get beats() { return this.spans.some(({ name }) => name === BEATS); }
+
   /** Lights those that are lit now, and says whether that is any change. */
   show(state: State): boolean {
     const lit = this.spans.filter(({ name }) => isLit(name, state));
@@ -143,7 +166,8 @@ interface Part {
 /** The lamps and moving parts of one model. */
 class Live {
   private parts: Part[];
-  private lamps: Lamps | null;
+  /** Those that stay where they are, and those on each part that moves. */
+  private lamps: Lamps[];
 
   constructor(readonly model: Object3D) {
     model.updateMatrixWorld(true);
@@ -162,12 +186,31 @@ class Live {
     }).filter(({ about }) => about.open || about.press);
     // A lamp of two materials has children with names like its own.
     const lamps = named.filter(({ name, parent }) => LAMP.test(name) && !LAMP.test(parent?.name ?? ''));
-    this.lamps = lamps.length ? new Lamps(model, lamps) : null;
+    const on = new Map<Object3D, Object3D[]>();
+    for (const lamp of lamps) {
+      const part = this.node(read(lamp).rides ?? '');
+      part?.attach(lamp);
+      on.set(part ?? model, [...on.get(part ?? model) ?? [], lamp]);
+    }
+    this.lamps = [...on].map(([holder, some]) => new Lamps(holder, some));
   }
 
-  get empty() { return !this.parts.length && !this.lamps; }
+  get empty() { return !this.parts.length && !this.lamps.length; }
 
-  light(state: State) { return this.lamps?.show(state) ?? false; }
+  private state: State = { on: false, words: null };
+  private clock = 0;
+
+  light(state: State) {
+    this.state = state;
+    const now = { ...state, beat: this.clock < BEAT_S };
+    return this.lamps.map((lamps) => lamps.show(now)).includes(true);
+  }
+
+  private beat(dt: number) {
+    if (!this.lamps.some(({ beats }) => beats) || !this.state.on) return false;
+    this.clock = (this.clock + dt) % (2 * BEAT_S);
+    return this.light(this.state);
+  }
 
   node(id: string) { return this.parts.find((part) => part.id === id)?.node ?? null; }
 
@@ -227,7 +270,7 @@ class Live {
   }
 
   update(dt: number): boolean {
-    let moved = false;
+    let moved = this.beat(dt);
     for (const part of this.parts) {
       const { about, share, goal } = part;
       if (share === goal) continue;
@@ -269,6 +312,8 @@ export class LiveParts {
     live.light({ on, words });
     for (const drive of words?.open ?? []) live.set(drive, true);
   }
+
+  has(model: Object3D) { return this.made.has(model); }
 
   forget(model: Object3D) { this.made.delete(model); }
 

@@ -14,10 +14,12 @@ from machines.h500_holes import rear_quarter, side_patch, slot_cover, top_quarte
 
 WHITE = (228, 229, 232)
 BLACK = (68, 68, 72)
+PUMP = (21, 22, 25)  # the dark mirror on the pump; its mark is a shade lighter when it is off (cooler-krakenx52-13)
 SWATCH = {
     "void": "#050506", "dark": "#121214", "black": "#1b1b1e", "rubber": "#161618", "grey": "#47484c", "mid": "#77787c", "light": "#c6c8cc",
     "white": "#dcdde1", "gold": "#b8954a", "usb3": "#2457b4", "purple": "#4a2fb0", "copper": "#a4714a", "nickel": "#a9aaae",
     "pcb": "#17181b", "slot": "#26262a", "lime": "#59b24a", "amber": "#b98a2e",
+    "pump": "#%02x%02x%02x" % PUMP, "pumpmark": "#2b2c30",
 }  # fmt: skip
 
 # --- the NZXT mark, in units of its height; x runs right, y down
@@ -430,44 +432,17 @@ def psu_side():
     return b.done()
 
 
-# --- light: rings, memory bars, power ring (one emissive sheet) --------------------------
-
-
-def hue(t):
-    """The colour wheel of the photo's rings: 0..1 -> bright, slightly washed RGB."""
-    r = [0.5 + 0.5 * math.cos(2 * math.pi * (t - q)) for q in (0, 1 / 3, 2 / 3)]
-    return tuple(round(255 * (0.16 + 0.84 * x**0.8)) for x in r)
-
-
-RAMS = [(0.93, 0.86), (0.56, 0.42), (0.17, 0.10), (0.24, 0.13)]  # colours of the four sticks, top and bottom
+# --- lights: rings, memory bars, the pump's mirror, power ring: all unlit (h500_live.py has their colours) ---------------
 
 
 def glow_sheet():
-    at = art.Atlas(1024, 1024, bg=(0, 0, 0, 255), pad=4)
-    out = {}
-
-    def ramp(stops, n=512, h=24):
-        im = art.Image.new("RGB", (n, h))
-        d = art.ImageDraw.Draw(im)
-        for x in range(n):
-            t = x / (n - 1) * (len(stops) - 1)
-            i = min(int(t), len(stops) - 2)
-            a, b, f = stops[i], stops[i + 1], t - int(min(t, len(stops) - 2 + 1e-9) if t >= len(stops) - 1 else t)
-            f = t - i
-            d.line((x, 0, x, h), fill=tuple(round(p + (q - p) * f) for p, q in zip(a, b, strict=True)))
-        return im
-
-    pink, lilac, blue, sky, white = (232, 96, 214), (170, 140, 255), (60, 96, 255), (90, 200, 250), (214, 226, 250)
-    out["ring_rear"] = at.add(ramp([lilac, pink, lilac, white, blue, sky, blue, lilac, lilac]))
-    out["ring_top"] = at.add(ramp([lilac, blue, sky, blue, lilac, pink, lilac, blue, lilac]))
-    for i, (a, b) in enumerate(RAMS):
-        out[f"ram{i}"] = at.add(ramp([hue(a + (b - a) * q / 5) for q in range(6)]))
-    out["pwr"] = at.add(art.Image.new("RGB", (24, 24), (176, 184, 255)))
-    b = Board(80, 80, 6, (0, 0, 0, 255))
-    for i in range(180):  # the pump's ring: green at the upper left, violet, then red below
-        t = i / 180
-        b.ring(40, 40, 28.2, 1.3, hue(0.36 + 0.62 * ((t + 0.12) % 1)), -200 + 2 * i, -200 + 2 * i + 3)
-    b.mark(26.8, 36.6, 26.4, (240, 92, 56))
+    at = art.Atlas(512, 512, bg=(0, 0, 0, 255), pad=4)
+    milk = art.Image.new("RGB", (24, 24), (196, 197, 205))
+    out = {"ring_rear": at.add(milk), "ring_top": at.add(milk)}
+    for i in range(4):
+        out[f"ram{i}"] = at.add(milk)
+    out["pwr"] = at.add(art.Image.new("RGB", (24, 24), (112, 113, 119)))
+    b = Board(80, 80, 4, (*PUMP, 255))
     out["pump"] = at.add(b.done().convert("RGB"))
     return at.im, out
 

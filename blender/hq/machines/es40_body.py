@@ -10,6 +10,7 @@ import geo
 import ports as pt
 
 from machines import es40_front as front
+from machines import es40_live as live
 from machines import es40_rear as rear
 
 BACK = 704.0
@@ -179,9 +180,9 @@ def ocp(m, arts):
         out.append(geo.loft("dish", dish, m["ocpdark"], False, True))
         out.append(geo.loft("button", [geo.xz(pt.circle(r, 16, cx, zb), yy + d) for r, d in ((3.1, 0.3), (3.1, -1.4), (2.7, -2.1), (1.6, -2.5))], k, False, True))
         out.append(geo.decal("d_" + sign, 7.6, 7.6, (cx, yy - 0.16, zb - 10.4), (1, 0, 0), (0, 0, 1), m["decal"], arts["s_" + sign][0]))
-    for x, mat in ((-29.0, "lampoff"), (14.7, "lampoff")):
+    for x, what in ((-29.0, "lamp_power"), (14.7, "lamp_halt")):
         cx = OX + x
-        out.append(geo.cylinder("ocplamp", 1.5, bow(cx) - 0.7, bow(cx) + 1, "y", m[mat], (cx, zb - 0.6), 12, 0.3))
+        out += live.tag(what, geo.cylinder("ocplamp", 1.5, bow(cx) - 0.7, bow(cx) + 1, "y", m["lampoff"], (cx, zb - 0.6), 12, 0.3))
     out.append(geo.box("foot", (96, 1.0, 0.7), (OX, bow(OX) + 0.6, z1 - 99.5), k, 0.2, 1))
     # vent ribs on the right-hand side
     for i in range(11):
@@ -190,4 +191,5 @@ def ocp(m, arts):
     for q, w, d in ((-49, 5, 22), (-17, 5, 22), (-5.7, 5, 22), (5.7, 5, 22), (17, 5, 22), (49, 5, 22), (-41, 1.6, 9), (-28, 1.6, 9), (28, 1.6, 9), (41, 1.6, 9)):
         out.append(geo.box("vent", (w, d, 0.6), (OX + q, y + 32.5 - d / 2, z1 - 0.45), m["dark"], 0))
     lcd = geo.decal("ocp_display", 2 * lx, lt - lb, (OX + lo, y + 4.6, (lt + lb) / 2), (1, 0, 0), (0, 0, 1), m["lcd"], (0, 0, 1, 1))
+    live.tag("lamp_display_power", lcd)
     return out, lcd

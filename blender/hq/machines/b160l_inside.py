@@ -347,8 +347,8 @@ def grain_where_seen(grain=pl.grain_uv):
 def open_kit(m, arts, unit):
     grain_where_seen()
     uv, rects, br = arts["in_uv"], arts["in"], arts["boards"]
-    back = {o for obs in unit.values() for o in obs if o.name.startswith("fill_")}
-    u = {n: [o for o in obs if o not in back] for n, obs in unit.items() if n != "fill"}
+    back = {o for obs in unit.values() for o in obs if o.name.startswith("fill_")} | set(unit["fake"])
+    u = {n: [o for o in obs if o not in back] for n, obs in unit.items() if n not in ("fill", "fake")}
     for o in back:
         bpy.data.objects.remove(o)  # backing of the closed version; left in the scene it would shade the open one
     for g in u.values():

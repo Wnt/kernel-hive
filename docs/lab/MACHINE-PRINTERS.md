@@ -27,7 +27,8 @@ not trust. Bound every length, and allocate nothing by a number that comes from 
 
 ## Where a printout ends
 
-- **`idle`**: when nothing has come for some seconds.
+- **`idle`**: when nothing has come for some seconds, or after five minutes; `longest` gives a slow printer more.
+  A page renderer with `unfinished(data)` can say that a page is not done, as when a machine nobody looks at was stopped in it.
 - **`jobs`**: at the page a mainframe's JES2 prints after each job (`scripts/prints/jobs.py`). The printout has the
   job's name. A printer may stop in the middle of a job for as long as it likes. A job of more than
   4 MB is left out.

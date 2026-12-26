@@ -19,6 +19,7 @@ from commodore import swatch
 from machines import merge, paint, place, pdp1170_art, vt100
 from machines import pdp1170_front as pf
 from machines import pdp1170_rack as pr
+from machines import pdp1170_racks_live as live
 
 DESK = (-720.0, -960.0)  # middle of the table on the floor
 SPOT = (DESK[0], DESK[1] + 40, pr.TABLE[2])  # where the VT100's own desk frame lands
@@ -39,19 +40,11 @@ def materials(a):
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/pdp1170_decals.png", blend=True),
         "steel": pl.material("steel", "#b9b7b0", 0.35, 0.9),
         "void": pl.material("void", "#040404", 1.0),
-        "lamp": pl.material("lamp", "#a01004", 0.5),
     }
     m["paint"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
-    p = m["lamp"].node_tree.nodes["Principled BSDF"]
-    p.inputs["Specular IOR Level"].default_value = 0.05  # a white gleam turned them pink
-    p.inputs["Emission Color"].default_value = pl.srgb("#ff2a06")
-    p.inputs["Emission Strength"].default_value = 0.45
     for name, c in pdp1170_art.PLAIN.items():
-        m[name] = pl.material("p_" + name, "#%02x%02x%02x" % c, 0.4)
-    m["lit"] = pl.material("lit", "#e08c10", 0.5)  # the one key that glows
-    p = m["lit"].node_tree.nodes["Principled BSDF"]
-    p.inputs["Emission Color"].default_value = pl.srgb("#ffa010")
-    p.inputs["Emission Strength"].default_value = 0.7
+        if name not in m:
+            m[name] = pl.material("p_" + name, "#%02x%02x%02x" % c, 0.4)
     return m
 
 
@@ -186,7 +179,7 @@ def units(m, arts):
         "blank_top": rack(0, 30, pf.blank(m, ten)), "blank_cpu": rack(1, 18, pf.blank(m, five)),
         "cover": rack(1, 0, pf.cover(m)), "console": rack(1, 12, pf.console(m, arts)),
         "rl02_2": rack(0, 12, pf.rl02(m, arts, 2, badge=False)), "rl02_1": rack(0, 18, pf.rl02(m, arts, 1)),
-        "tu56": rack(0, 24, pf.tu56(m, arts)), "rl02_0": rack(1, 21, pf.rl02(m, arts, 0, lit=True)), "frame": [],
+        "tu56": rack(0, 24, pf.tu56(m, arts)), "rl02_0": [*rack(1, 21, pf.rl02(m, arts, 0, inside=False)), *live.drive(m, arts["plain"])], "frame": [],
     }  # fmt: skip
     lids, doors = [], []
     for i, x0 in enumerate(pr.LEFT):
@@ -216,9 +209,6 @@ def build(a, arts, desk_set=True):
         body.append(geo.box("fill_core", (400, 600, z1 - z0), (x0 + pr.PITCH / 2, 0, z0), v, 0))
     desk = place(pr.table(m), (*DESK, 0))
 
-    if not desk_set:  # the lit WRITE PROT key of unit 0 stands on its own: see pdp1170_racks.py
-        vt["glass"] = next(o for o in body if m["lit"] in o.data.materials[:])
-        body.remove(vt["glass"])
     own = [*body, *low, *midb, *topb, *cpub, *covers, *console, *desk, *(o for g in (*lids, *doors, *ends) for o in g)]
     uv = {"p_" + n: c for n, c in arts["plain"].items()}
     swatch(own, uv, m["paint"])
@@ -295,7 +285,7 @@ def build(a, arts, desk_set=True):
         "groups": {"racks": body, "console": [], "table": desk, **vt["groups"]},
         "panels": panels,
         "bays": {"cpu": ((60, -320, 100), (460, 320, 870)), "memory": ((-460, -320, 100), (-60, 320, 612)), **vt["bays"]},
-        "glass": vt["glass"], "ground": paint(m["black"]), "far": far, "noao": (),
+        "glass": vt.get("glass"), "controls": live.controls({"racks": body, "console": console}), "ground": paint(m["black"]), "far": far, "noao": (),
         "ao_size": {"racks": (2048, 2048), "console": (2048, 2048), "table": (512, 512), **vt["ao_size"]},
         "planar": vt["planar"],
     }  # fmt: skip

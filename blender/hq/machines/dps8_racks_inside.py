@@ -42,7 +42,7 @@ def control_box(m, arts, name, top, w, h):
         out += [geo.cylinder("collar", 11, FACE, FACE + 3, "y", m["cream"], (x, z), 18), geo.cylinder("button", 6.5, FACE + 2, FACE + 7, "y", m["void"], (x, z), 14)]
     for q in p["o"]:
         x, z = at(*q)
-        out.append(geo.cylinder("lens", 3.2, FACE, FACE + 2.6, "y", m["lampred"], (x, z), 10))
+        out.append(geo.cylinder("lens", 3.2, FACE, FACE + 2.6, "y", m["dimred"], (x, z), 10))
     for q in p["c"]:
         x, z = at(*q)
         out += [geo.cylinder("coax", 7.5, FACE, FACE + 9, "y", m["steel"], (x, z), 12), geo.cylinder("core", 4.2, FACE + 8, FACE + 9.4, "y", m["void"], (x, z), 8)]

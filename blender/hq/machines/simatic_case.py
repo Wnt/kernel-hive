@@ -270,7 +270,7 @@ def rear(m):
     x, z = CF
     plug = [(ring(0, 0, 2.75, 16), -3), (ring(0, 0, 2.75, 16), 1.6), (ring(0, 0, 2.3, 16), 2.4), (ring(0, 0, 1.2, 16), 2.7)]
     p.append(turned("plug", plug, m["black"], on_rear(x, z)))
-    p.append(turned("button", [(ring(0, 0, 1.3), 0), (ring(0, 0, 1.3), 0.7), (ring(0, 0, 0.9), 1.0)], m["alu"], on_rear(W - 24, 39.5)))
+    p.append(turned("button", [(ring(0, 0, 1.3), 0), (ring(0, 0, 1.3), 0.5), (ring(0, 0, 0.9), 0.75)], m["alu"], on_rear(W - 24, 39.5)))
     return p
 
 

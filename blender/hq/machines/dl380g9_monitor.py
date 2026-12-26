@@ -5,6 +5,7 @@ bezel's face, z = 0 the desk; the head hangs 110 mm above it and leans back 3 de
 import math
 
 import geo
+from machines import dl380g9_live as live
 from machines.dl380g9_kit import BACK, X, block, ink, paint, rect
 
 try:
@@ -102,6 +103,8 @@ def monitor(m, arts):
     for i in range(5):
         p.append(ink(m, arts, "key", 6, (152 + 16.5 * i, -0.1, -Q + 13), X))
     p.append(ink(m, arts, "pwr", 5, (240, -0.1, -Q + 13), X))
+    lens = geo.cylinder("mled", 0.95, -0.16, 0.1, "y", None, (246, -Q + 13), 12)
+    p += live.tag("lamp_monitor", paint(lens, m, arts, "ink"))
     recess(m, arts, p)
     # mount: raised square, swivel block
     y = rear_y(0)

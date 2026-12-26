@@ -29,7 +29,7 @@ def open_kit(a, arts):
     low, flap, cord = c["keyboard"], c["panel_flap"], c["cables"]
     for o in take(low, "keyboardplate"):  # stand-in of the closed model
         op.bpy.data.objects.remove(o)
-    lid = take(low, "kcover", "fin", "hingerod", "latch", "tray") + flap
+    lid = take(low, "kcover", "fin", "hingerod", "latch", "tray", "guide", "d_guide") + flap
     caps = [o for o in low if o.name.startswith(("caps", "space", "d_front"))]
     low = [o for o in low if o not in caps]
     m = metals(a)

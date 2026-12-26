@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchPacked, HallMissing, patiently } from './files';
+import { fetchPacked, HallMissing, patiently, pictureOf } from './files';
 
 describe('fetching the hall', () => {
   it('tries again when the line drops', async () => {
@@ -47,5 +47,14 @@ describe('a model several machines have', () => {
     await Promise.all([fetchPacked('hq/terminal.near.glb', signal), fetchPacked('hq/terminal.near.glb')]);
     expect(fetched).toHaveBeenCalledTimes(2);
     expect(fetched).toHaveBeenCalledWith(expect.any(String), { signal });
+  });
+});
+
+describe('the picture on a machine\'s glass', () => {
+  it('is what its screen shows, also on the printer, whose first poster is a drawing of itself', () => {
+    expect(pictureOf({ id: 'indyr4400' })).toMatch(/\/posters\/indyr4400\/desktop\.webp$/);
+    expect(pictureOf({ id: 'hpm477' })).toMatch(/\/posters\/hpm477\/panel\.webp$/);
+    expect(pictureOf({ id: 'o2', station: false })).toMatch(/\/posters\/irix\/desktop\.webp$/);
+    expect(pictureOf({ id: 'onyx', station: false })).toBeNull();
   });
 });

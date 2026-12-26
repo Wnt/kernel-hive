@@ -21,6 +21,7 @@ import pipeline as pl
 from machines import paint, place
 from machines import xdr6085_art as print_art
 from machines import xdr6085_kbd as kbd
+from machines import xdr6085_live as live
 from machines import xdr6085_monitor as mon
 from machines import xdr6085_rear as rear
 from machines import xdr6085_unit as unit
@@ -225,6 +226,7 @@ def build(a, arts):
 
     return {
         "groups": {"system": body, "monitor": parts, "keyboard": keys, "desk": desk, "cables": cords},
+        "controls": live.controls(body),
         "glass": glass, "ground": paint(m["ivory"]), "far": lambda: far_solids(m, a), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 2048), "desk": (1024, 1024), "cables": (512, 512)},
         "planar": {"keyboard": ("key", "keydark")},
