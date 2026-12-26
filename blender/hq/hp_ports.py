@@ -32,7 +32,8 @@ INK = (38, 38, 42)
 CHAR = (40, 43, 54)
 TEAL = (24, 142, 130)
 SWATCH = {
-    "dark": "#19191b", "black": "#101012", "gold": "#a8853c", "brass": "#b98a4c", "led": "#a6d420",
+    "dark": "#19191b", "black": "#101012", "gold": "#a8853c", "brass": "#b98a4c", "pwrlens": "#4b4a3a",
+    "statlens": "#24242c", "cdlens": "#3a352c", "monlens": "#3c4a3a", "keylens": "#33332e", "trayin": "#2b2b2d",
     "cable": "#a5a49e", "blue": "#2583b8", "strip": "#b9b8b4", "copper": "#c07a3a",
 }  # fmt: skip
 
