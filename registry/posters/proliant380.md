@@ -8,7 +8,7 @@ images:
     caption: Active Directory Users and Computers. The folder People holds the staff of an invented company, department by department.
   - src: /posters/proliant380/new-user.webp
     alt: The properties of a user account just made in the Visitors folder.
-    caption: A new account in the folder Visitors. This is the work an administrator did when somebody started on Monday.
+    caption: Vera Visitor has just got an account in the folder Visitors. This is the work an administrator did when somebody started on Monday.
 ---
 ## Origins
 
