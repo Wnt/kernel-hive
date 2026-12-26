@@ -2,14 +2,15 @@
 //! trays the guest has opened, which lock lamps it has lit on the keyboard. The 3D
 //! museum lights the lamps of its models by it (docs/lab/HQ-LIVE-PARTS.md).
 //!
-//! The words are those of the models: `hd`, `cd`, `fd0`, `fd1`, `caps`, `num`, `scroll`.
+//! The words are those of the models: `hd`, `cd`, `fd0`, `fd1`, `net`, `caps`, `num`, `scroll`.
 //! One JSON object goes out at the start of a session and again on every change:
 //!
-//!   {"by":"qemu","has":["caps","cd","hd","num","scroll"],"on":["hd"],"open":[]}
+//!   {"by":"qemu","has":["caps","cd","hd","net","num","scroll"],"on":["hd"],"open":[]}
 //!
 //! `has` is what this source can tell of at all; `by` is there because on some stations
 //! QEMU runs a Linux that runs the machine's real emulator, and then these are the
 //! drives of that Linux: the client drops them (spa museum/hall/live).
+//! `net` is there when the guest is on a tap (`net_lamp.rs`).
 //!
 //! QEMU counts the operations of each drive, so a lamp is lit when a count has moved
 //! since the last look. The counts come over a monitor of their own, `lamps.sock`
@@ -32,6 +33,7 @@ use tokio::sync::{watch, Notify};
 use crate::capture::{CONSOLE, I_KBD};
 use crate::display_text::DisplayText;
 use crate::load_lamps::Load;
+use crate::net_lamp::Net;
 use crate::simh_panel::Panel;
 
 /// As short as a lamp can flash and still be seen.
@@ -157,12 +159,14 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
         shared.watched().await;
         let mut drives = Drives::default();
         let mut load = Load::default();
+        let mut net = Net::default();
         let mut monitor = None;
         let mut look = 0u32;
         let mut last = std::time::Instant::now();
         while shared.tx.receiver_count() > 0 {
             if monitor.is_none() && look.is_multiple_of(RETRY_EVERY) {
                 monitor = Monitor::open(sock).await.ok();
+                net = Net::of(sock);
             }
             if let Some(m) = monitor.as_mut().filter(|_| with_load && !load.is_known()) {
                 if let Ok(answer) = m.ask("query-cpus-fast").await {
@@ -182,7 +186,8 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
                     load = Load::default();
                 }
             }
-            let words = words(&drives, &load, locks(conn.as_ref()).await);
+            let traffic = net.is_there().then(|| net.look());
+            let words = words(&drives, &load, traffic, locks(conn.as_ref()).await);
             shared.send(words);
             look = look.wrapping_add(1);
             tokio::time::sleep(LOOK).await;
@@ -232,7 +237,7 @@ async fn follow_panel(shared: &Shared, sock: &str, panel: &Panel) -> anyhow::Res
     Ok(())
 }
 
-fn words(drives: &Drives, load: &Load, locks: Option<u32>) -> String {
+fn words(drives: &Drives, load: &Load, traffic: Option<bool>, locks: Option<u32>) -> String {
     let mut has: BTreeSet<String> = drives
         .has
         .iter()
@@ -245,6 +250,12 @@ fn words(drives: &Drives, load: &Load, locks: Option<u32>) -> String {
         .map(ToString::to_string)
         .chain(load.on())
         .collect();
+    if let Some(lit) = traffic {
+        has.insert("net".to_string());
+        if lit {
+            on.insert("net".to_string());
+        }
+    }
     if let Some(bits) = locks {
         for (name, bit) in LOCKS {
             has.insert(name.to_string());
