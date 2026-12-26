@@ -140,6 +140,7 @@ from auth import audience, gate, operator_routes  # noqa: E402  (box-side /auth/
 from auth import routes as auth_routes  # noqa: E402
 from auth.service import AuthService  # noqa: E402
 from config import (  # noqa: E402
+    AUTH_PAGES,
     AUTH_STATE,
     BIND_IP,
     CERT,
@@ -216,11 +217,8 @@ class H(http_guard.GuardedHandler):
             # A browser typing the hostname in should land on a page it can act
             # on, not a bare 401 — and for a walk-in that page is the walk-in
             # landing, never the invited plane's login screen.
-            self.send_response(302)
-            self.send_header("Location", gate.landing_for(session_user))
-            self.send_header("Content-Length", "0")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
+            to = gate.landing_for(session_user, self.path)
+            self._send(302, "", "text/plain", cache=False, extra={"Location": to})
             return False
         # `session_user`, NOT `user`: a synthetic anonymous visitor is not a
         # signed-in one, and answering 403 to a caller who has never signed in
@@ -398,11 +396,14 @@ class H(http_guard.GuardedHandler):
                 return
             if CAPACITY.door.leads(path):  # the front page under another name (links.py)
                 return static_files.serve_static(self, "/")
+            # Firefox completes a typed /admin to /admin/, which the app would answer with the museum.
+            if path.endswith("/") and path.rstrip("/") in AUTH_PAGES:
+                return self._send(302, "", "text/plain", cache=False, extra={"Location": path.rstrip("/")})
             if not self._public_gate(path):
                 return
             if walkin_plane.dispatch(self, path, "GET", AUTH, hosts.origin(self.headers)):
                 return
-            if path in ("/login", "/admin", "/account", "/link") or path.startswith("/ui/"):
+            if path in AUTH_PAGES or path.startswith("/ui/"):
                 return static_files.serve_auth_ui(self, path)
 
         if STATIONS.refuses(self, path):
