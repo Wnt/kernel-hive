@@ -52,8 +52,10 @@ ledger.
 
 ## Emulator decision
 
-**LisaEm 2.0.0**, the upstream Linux AppImage, extracted and run as a plain
-X11 application. The alternative, MAME's `lisa2` driver (present in labhost's
+**LisaEm 2.0.0**, run as a plain X11 application: the upstream Linux AppImage
+extracted, with its `lisaem` binary replaced by one built from the same tag plus
+`scripts/build-guests/emulators/lisaem/*.patch`
+(`scripts/build-guests/emulators/build-lisaem.sh`). The alternative, MAME's `lisa2` driver (present in labhost's
 MAME 0.276), is dead by inspection: `-listslots`/`-listmedia lisa2` expose two
 Sony floppy drives and no ProFile, and the Office System installs and boots
 only from a ProFile. Not raced.
@@ -123,6 +125,22 @@ the launcher kills the container (nspawn pid, verified through
 LisaEm has no save state. The golden is the pristine archive.org image;
 nothing is baked from a running session, so a reset returns exactly the
 desktop LOS wrote at its last clean shutdown.
+
+## Idle pause
+
+The daemon SIGSTOPs LisaEm 60 s after the last visitor leaves. LisaEm paces the
+68000 against a host stopwatch that keeps running meanwhile, and upstream
+replays all the missed time on resume: flat out, in back-to-back timer slices
+that leave GTK no turn to deliver pointer motion or paint a frame. After an
+85-minute pause a visitor's arrow did not move for a whole 27 s visit although
+every motion event had reached the X server (2026-12-26).
+`0001-pointer-after-pause-and-bursts.patch` drops host time the 68000 fell behind
+by more than 400 ms instead. The symptom to recognise: `xdotool getmouselocation` follows,
+the Lisa's arrow does not, and `lisaem` uses 100 % of a core instead of ~22 %.
+
+The same patch drops the motion-hint mask wxGTK sets on its windows. With hints,
+moves that arrive bunched (a stalled mobile link delivers them that way) are lost
+behind the first one, and the arrow stopped there until the next move.
 
 ## Input
 

@@ -1,0 +1,51 @@
+diff --git a/src/host/wxui/lisaem_wx.cpp b/src/host/wxui/lisaem_wx.cpp
+index 035635b..7690e80 100644
+--- a/src/host/wxui/lisaem_wx.cpp
++++ b/src/host/wxui/lisaem_wx.cpp
+@@ -1715,7 +1715,17 @@ int LisaEmFrame::EmulateLoop(long idleentry)
+ 
+     while (now - idleentry < emulation_time && running) // don't stay in OnIdleEvent for too long, else UI gets unresponsive
+     {
+-      long cpuexecms = (long)((float)(cpu68k_clocks - cpu68k_reference) * clockfactor); // 68K CPU Execution in MS
++      long cpuexecms = (long)((double)(cpu68k_clocks - cpu68k_reference) * clockfactor); // 68K CPU Execution in MS
++
++      // Host time the 68K never got (a SIGSTOP/SIGCONT pause, a suspended host, a starved core) is
++      // dropped, not replayed: catching up runs the CPU flat out in back-to-back timer slices, and
++      // GTK delivers no motion and paints no frame until the whole gap has been emulated.
++      if (clockfactor > 0 && now - cpuexecms > 4 * emulation_time)
++      {
++        cpu68k_reference -= (XTIMER)((double)(now - cpuexecms) / clockfactor);
++        cpuexecms = now;
++      }
++
+       seek_mouse_event();
+ 
+       if (cpuexecms <= now) // balance 68K CPU execution vs host time to honor throttle
+@@ -6788,8 +6798,27 @@ extern "C" void lisa_rebooted(void)
+     // lisaram=NULL;
+ }
+ 
++#ifdef __WXGTK3__
++// Declared here because wx-config does not hand out the GDK include path.
++extern "C" int gdk_window_get_events(GdkWindow *window);
++extern "C" void gdk_window_set_events(GdkWindow *window, int event_mask);
++#endif
++
+ void LisaWin::OnMouseMove(wxMouseEvent &event)
+ {
++#ifdef __WXGTK3__
++    // wxGTK asks for motion HINTS: one motion, then none until its handler has asked for more. Moves
++    // that arrive bunched are dropped behind the first one, so the Lisa's arrow stops short of the
++    // pointer until it moves again. Take plain motion events; GDK still compresses them.
++    static GdkWindow *unhinted = NULL;
++    GdkWindow *drawing = GTKGetDrawingWindow();
++    if (drawing && drawing != unhinted)
++    {
++      const int GDK_HINT_BIT = 1 << 3; // GDK_POINTER_MOTION_HINT_MASK
++      gdk_window_set_events(drawing, gdk_window_get_events(drawing) & ~GDK_HINT_BIT);
++      unhinted = drawing;
++    }
++#endif
+     DCTYPE dc(this);
+     dc.SetUserScale(hidpi_scale, hidpi_scale);
+     wxString str;
