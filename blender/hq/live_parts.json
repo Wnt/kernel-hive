@@ -27,7 +27,7 @@
  "bebox": {"wave": 2, "lamps": ["load0_0..15", "load1_0..16", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": "two columns, load0_0 to load0_15 on the left and load1_0 to load1_16 on the right, from the bottom; they show the load of the two processors"},
  "rs6000": {"wave": 2, "lamps": ["power", "hd", "cd", "fd0", "caps", "num", "scroll"], "opens": ["door_front", "tray_cd", "flap_fd0"], "ask": "tray and flap behind door_front"},
  "ultra20": {"wave": 2, "lamps": ["power", "monitor", "source_0", "source_1", "caps", "num", "scroll", "compose", "mouse"], "opens": ["tray_cd"], "ask": ""},
- "ss5": {"wave": 2, "lamps": ["power", "cd", "fd0", "monitor", "caps", "num", "scroll", "compose"], "opens": ["tray_cd", "flap_fd0"], "ask": "tray or caddy"},
+ "ss5": {"wave": 2, "lamps": ["power", "cd", "monitor", "caps", "num", "scroll", "compose"], "opens": ["tray_cd", "flap_fd0"], "ask": ""},
  "b160l": {"wave": 2, "lamps": ["power", "hd", "cd", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": "the lamps of the front and what each means"},
  "h500": {"wave": 2, "lamps": ["power", "hd", "monitor", "caps", "num", "scroll"], "opens": [], "ask": "lamp_power is the ring of the button"},
  "c4000d": {"wave": 2, "lamps": ["power", "monitor", "caps"], "opens": [], "ask": ""},

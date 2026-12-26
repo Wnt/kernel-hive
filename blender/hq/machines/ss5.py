@@ -4,7 +4,7 @@ import geo
 import ports as pt
 import sun
 from commodore import swatch
-from machines import paint, place
+from machines import paint, place, ss5_live, ultra20_live
 from ss5_inside import open_art, open_kit
 
 __all__ = ["art", "build", "open_art", "open_kit"]
@@ -106,9 +106,11 @@ def build(a, arts):
 
     for g in (unit, mon, keys, mouse, pad, cables):
         swatch(g, arts["swatch"], m["print"])
+    groups = {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse + pad, "cables": cables}
+    hinge = tuple(a + b for a, b in zip(ss5_live.FLAP, (-60, 130, 0), strict=True))
     return {
-        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse + pad,
-                   "cables": cables},
+        "groups": groups,
+        "controls": ultra20_live.gather(groups, ss5_live.LAMPS | ss5_live.PARTS, {"flap_fd0": hinge}),
         "glass": glass, "ground": paint(m["cream"]), "far": far, "noao": ("cables",), "ao_size": {"mouse": (512, 512), "keyboard": (2048, 1024)},
         "planar": {"keyboard": ("key", "keymod")},
     }  # fmt: skip
