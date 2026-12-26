@@ -13,6 +13,7 @@ The bay is the bare steel box between the front wall and the rear panel.
 
 import geo
 import pipeline as pl
+import ports
 
 from machines import paint, place
 from machines import xpst_art as print_art
@@ -31,6 +32,7 @@ MOUSE = (372, -262, 0)
 
 
 def art(a):
+    print_art.zinc(a)
     return print_art.artwork(a)
 
 
@@ -41,11 +43,11 @@ def materials(a):
         "mon": pl.material("mon", "#d0cbbc", 0.6, normal=0.3, **g),
         "board": pl.material("board", "#d6d2c5", 0.55, normal=0.3, **g),
         "mwhite": pl.material("mwhite", "#dddad0", 0.42),
-        "steel": pl.material("steel", "#bcbcba", 0.42, 0.3, normal=0.12, **g),
+        "steel": pl.material("steel", "#c9c8c4", 0.42, 0.3, normal=0.12, speck=f"{a}/xpst_zinc.png", **g),
         "shiny": pl.material("shiny", "#c9c7bf", 0.3, 0.45),
         "cable": pl.material("cable", "#d2cdbe", 0.5),
         "key": pl.material("key", "#e2dfd6", 0.5, tex=f"{a}/xpst_keys.png"),
-        "keydark": pl.material("keydark", "#a5a199", 0.5, tex=f"{a}/xpst_keys.png"),
+        "keydark": pl.material("keydark", "#9d9b97", 0.5, tex=f"{a}/xpst_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/xpst_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.5, tex=f"{a}/xpst_plates.png"),
         "screen": pl.material("screen", "#1c2224", 0.12),
@@ -125,6 +127,22 @@ def plain_far(dark):
     for lp in ob.data.loops:
         if lp.vertex_index in mine:
             lay[lp.index].uv = dark
+    # dark discs close behind both fan guards: the bake's rays end before the depth of the case and returned the sheet's own tone
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    uv = bm.loops.layers.uv["art"]
+    slot = next(p.material_index for p in ob.data.polygons if p.vertices[0] in mine)  # the wires lie on the plate atlas
+    for (u, z), r in ((rear.FAN, 45.0), (rear.HUB, 45.0)):
+        ring = ports.circle(r, 32, rear.X(u) + TOWER[0], rear.Z(z))
+        f = bm.faces.new([bm.verts.new((x, rear.F - 2.2 + TOWER[1], zz)) for x, zz in ring])
+        f.normal_update()
+        if f.normal.y < 0:
+            f.normal_flip()
+        f.material_index = slot
+        for lp in f.loops:
+            lp[uv].uv = dark
+    bm.to_mesh(ob.data)
+    bm.free()
     ob = geo.bpy.data.objects["mouse"]
     mine = marked(ob, "near_only")
     bm = bmesh.new()
