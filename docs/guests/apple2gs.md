@@ -49,6 +49,11 @@ a relaunch with `-state golden` produced a framebuffer **byte-identical** to
 the cold-boot Finder desktop frame (33.8 s settle, throttled, real time) —
 `ImageChops.difference` bbox `None`.
 
+Recaptured 2026-12-26: the old golden was saved with HARDDISK selected, which
+the Finder draws inverted, so the icon was a black box. The new one is the same
+desktop after one click on its empty part (475630 bytes): no icon selected.
+A fresh start restores it with the pointer in the top left corner.
+
 ## Keyboard
 ADB via a **96-key keymap dumped from the machine's own `KEYDUMP`** over the
 `:macadb:KEY0..KEY7` ioports (125 fields seen) — not `apple2e`'s matrix; the
@@ -113,6 +118,21 @@ File menu (41769 changed pixels), `UP1` closes it.
 **Binary, golden and fixture move together** (AGENTS.md rule 6): the golden
 was recaptured on the ram-cursor binary. Rolling the pointer back means
 putting all three back.
+
+## Picture — dither merged as on Apple's monitor
+The Finder runs in the 640x200 Super Hi-Res mode, which is right for GS/OS. The
+mode has four pure colours per column; the Toolbox makes the rest (the light
+blue desktop, the calculator's dark red) by alternating two of them column by
+column. The AppleColor RGB monitor could not resolve single 640-mode columns
+and showed one flat colour. A digital frame keeps them, and the 1.45x
+nearest-neighbour scale to 1024x768 made uneven stripes of them, which the 3D
+hall's second scale made coarser still.
+
+`mame-apple2gs-dither-blend.patch` with `MAME_GS_DITHER_BLEND=1` draws an
+alternating stretch of four or more columns in its mean colour (linear light),
+and the pieces a glyph cuts off such a stretch. Other pixels are untouched, so
+text stays sharp. It has no save items: a golden restores on a binary with or
+without it.
 
 ## Retronet — OPEN, deliberately
 No in-guest TCP/IP stack, browser and IM client for GS/OS 6.0.1 was judged
