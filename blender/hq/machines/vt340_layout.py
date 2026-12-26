@@ -21,12 +21,11 @@ CANS = ((80.0, 97.0), (117.0, 97.0), (154.0, 97.0))
 VIDEO = (270.0, 178.0)
 VIDEO_AT = (-180.0, 205.0, 128.0)  # x of its solder side, front edge, lower edge
 
-# keyboard boards, both 17 x 7 keys big; twelve chips on the logic board as counted in the photos
+# keyboard boards, both 17 x 7 keys big; chips, resistors and leads of the logic board as in the photo of it opened out
 KEYS = (340.0, 146.0)
-KEY_CHIPS = [(x, y, n, 7.62) for x, y, n in ((40, 34, 16), (78, 34, 16), (116, 34, 14), (154, 34, 14), (196, 34, 16), (238, 34, 14),
-             (40, 84, 14), (78, 84, 14), (116, 84, 16), (154, 84, 24), (206, 84, 24), (250, 84, 14))]  # fmt: skip
-KEY_CHIPS = [(x, y, n, 15.24 if n == 24 else w) for x, y, n, w in KEY_CHIPS]
-KEY_RES = [(286 + 9 * (i % 5), 26 + 30 * (i // 5)) for i in range(15)]
+KEY_CHIPS = [(x, y, 14, 7.62) for x in (52, 108, 164) for y in (27, 61, 95, 129)]
+KEY_RES = [(326 - 4.7 * i, 118) for i in range(25)] + [(202 - 4.4 * i, 122) for i in range(6)] + [(88 - 5 * i, 112) for i in range(5)] + [(88 - 5 * i, 138) for i in range(3)] + [(84, 12)]
+KEY_LEADS = [(330 - 4.6 * i, 5.0) for i in range(28)]  # black leads to the switch board above, then a laced loom
 
 
 def logic(which):

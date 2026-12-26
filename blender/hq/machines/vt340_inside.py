@@ -106,6 +106,14 @@ def cage(m, br, uv, rects):
     for i in range(10):  # the bundle that hangs over the wiring in the factory photo
         x = -40 + i * 2.2
         lead.at().wire(smooth([(x, y0 - 0.5, 98), (x + 6, y0 - 9, 92), (x - 20 - i, y0 - 11, 66), (x - 66 - i * 2, y0 - 9, 42), (x - 96 - i * 2, y0 - 0.5, 34)], 5), 0.9, ("wwire", "wgrey", "wyellow", "wwire", "wblue")[i % 5], 5)
+    # loom from the backplane along the left rail to the video board, laced: no photo shows its way
+    for i, c_ in enumerate(("wred", "wwire", "wyellow", "wgreen", "wblue", "wgrey", "wblack")):
+        u, q = (1.5 * math.cos(i * 1.047), 1.5 * math.sin(i * 1.047)) if i < 6 else (0, 0)
+        way = [(-164 + i * 2, y0 - 0.3, 98), (-168, y0 - 5 + u, 100 + q), (-180.5 + u, y0 + 1, 104 + q), (-181 + u, 140, 104 + q), (-181 + u, 300, 100 + q), (-181 + u, 478, 104 + q), (-181 + u, 489 + q, 122), (-181 + u, 489 + q, 250)]
+        lead.at().wire(smooth(way, 5), 0.85, c_, 5)
+    for i in range(9):
+        lead.at(-181, 150 + i * 38, 103.4 - 1.6 * math.sin(math.pi * i / 8), 0, 0, 90).tube([(2.6, -0.8), (2.8, 0), (2.6, 0.8)], "lace", "z", 8)
+    lead.at(-181, 489, 250).box(8, 12, 22, "nylonold", taper=0.4)
     return [*out, lead.make("bits_cagewires", m["bits"])]
 
 
@@ -225,8 +233,12 @@ def key_unit(m, br, uv, rects):
         n = 1 if key.w < 100 else 3
         for i in range(n):
             x = vk.X0 + key.x + key.w * (i + 0.5) / n
-            k.at(x, -key.y - vk.U / 2, -22.4).box(15.4, 15.4, 10.5, "tile", taper=0.5)
-            k.box(6.4, 6.4, 6.8, "nylonold", z=10.5)
+            k.at(x, -key.y - vk.U / 2, -22.4).box(6.4, 6.4, 6.8, "black", z=10.5)
+    # black tiles fill the whole frame, also where no key stands
+    k.at(mid, 3.5 * vk.U, -22.4).box(17 * vk.U + 3, 7 * vk.U + 3, 9.7, "black")
+    for row in range(7):
+        for col in range(17):
+            k.at(vk.X0 + (col + 0.5) * vk.U, (row + 0.5) * vk.U, -12.7).box(18.5, 18.5, 0.8, "tile", taper=0.2)
     out = [board, k.make("bits_switches", m["bits"])]
     for v in (v0 + 1.4, v0 + h - 1.4):
         out.append(geo.box("keyrail", (w + 8, 2.0, 15), (mid, v, -21.6), m["gilt"], 0.3, 1))
@@ -243,13 +255,21 @@ def key_logic(m, br, uv, rects):
     w, h = lay.KEYS
     k = bits.Kit(uv, rects)
     for x, y, n, wd in lay.KEY_CHIPS:
-        k.at(x, -y).dip(n, wd, f"t{n}")
+        k.at(x, -y, 0, 90).dip(n, wd, f"t{n}")
     for x, y in lay.KEY_RES:
-        axial(k, x, -y, (6.4, 1.3, 11, "redres", True))
-    for x, y in ((24, 60), (62, 60), (100, 60), (180, 60), (222, 60), (270, 112)):
-        k.at(x, -y, 2).box(5.6, 2.4, 5, "terracotta", taper=0.5)
-    k.at(170, -8).box(92, 7, 9, "canblue", taper=0.4)
-    k.at(300, -118).axial(16, 3.8, 22, "canblue")
+        axial(k, x, -y, (8.0, 1.7, 13, "redres", True))
+    k.at(212, -134).axial(13, 3.4, 18, "zincs")
+    k.at(100, -120, 0.4).tube([(4.2, 0), (4.2, 5), (3.6, 5.6)], "silver", "z", 14)
+    for i, (x, y) in enumerate(lay.KEY_LEADS):  # cut from the board above, which lifts away
+        k.at().wire([(x, -y, 0), (x, -y, 3), (x + 0.5, -y - 1.5, 5.6), (x + (i % 3 - 1) * 0.6, -y - 4.5, 6.4)], 0.65, "black", 5)
+    ink = ("wred", "wwire", "wyellow", "wgreen", "wblue", "worange", "wblack")
+    for i, c_ in enumerate(ink):  # the laced loom along the edge
+        u, q = 0.95 * math.cos(i * 1.047), 0.95 * math.sin(i * 1.047)
+        if i == 6:
+            u = q = 0
+        k.at().wire(smooth([(200 - i, -5, 0), (196, -6 + u, 3 + q), (150, -5 + u, 2.8 + q), (104, -6 + u, 2.8 + q), (92 - i * 7, -7, 2.4), (84 - i * 7.5, -7, 0)], 4), 0.55, c_, 5)
+    for i in range(8):
+        k.at(190 - i * 12, -5.5, 2.9, 0, 90).tube([(1.75, -0.6), (1.9, 0), (1.75, 0.6)], "lace", "z", 8)
     for x in (6, w - 6):
         for y in (6, h - 6):
             k.at(x, -y, -9.6).tube([(3, 0), (3, 8), (2.6, 12)], "alucan", "z", 8)

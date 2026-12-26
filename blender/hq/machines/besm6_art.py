@@ -16,7 +16,7 @@ KC = 6.8  # on the card ends
 FLAT = {
     "bm_pale": ("#a4a8a1", 0.5, 0.0), "bm_grey": ("#5b5a5b", 0.55, 0.0), "bm_black": ("#1b1b1d", 0.45, 0.0), "bm_void": ("#0b0b0c", 0.9, 0.0),
     "bm_steel": ("#b9bab8", 0.3, 0.9), "bm_dull": ("#a3a4a0", 0.4, 0.25), "bm_card": ("#3b3b3d", 0.6, 0.2), "bm_mesh": ("#5b4029", 0.5, 0.3),
-    "bm_lens": ("#99949a", 0.12, 0.0), "bm_wood": ("#683719", 0.3, 0.0), "bm_edge": ("#46241a", 0.35, 0.0), "bm_red": ("#8d5a52", 0.6, 0.0), "bm_brass": ("#8a6a42", 0.4, 0.5),
+    "bm_lens": ("#99949a", 0.12, 0.0), "bm_wood": ("#683719", 0.3, 0.0), "bm_edge": ("#4a2d12", 0.35, 0.0), "bm_red": ("#8d5a52", 0.6, 0.0), "bm_brass": ("#8a6a42", 0.4, 0.5),
     "bm_g": ("#2c7a63", 0.4, 0.0), "bm_b": ("#1e5f9c", 0.4, 0.0), "bm_y": ("#d3c63c", 0.4, 0.0), "bm_o": ("#dd7a22", 0.4, 0.0),
     "bm_c": ("#e6d3b3", 0.4, 0.0), "bm_w": ("#ebe9e6", 0.4, 0.0), "bm_k": ("#222224", 0.4, 0.0), "bm_glint": ("#cfd2cc", 0.4, 0.0), "bm_seam": ("#4a4b48", 0.7, 0.0),
 }  # fmt: skip
@@ -182,8 +182,8 @@ def wood(w, h):
         for x in range(w):
             u = x + 6 * math.sin(y / 260) + 2 * math.sin(y / 90 + x / 60)
             v = sum(a * math.sin(u * f + p) for f, p, a in ph) / 5
-            k = 1 + 0.07 * v + 0.03 * math.sin(y / 97 + 2 * v) + r.uniform(-0.03, 0.03)
-            px[x, y] = tuple(max(0, min(255, round(c * k))) for c in (92, 50, 31))
+            k = 1 + 0.1 * v + 0.03 * math.sin(y / 97 + 2 * v) + r.uniform(-0.03, 0.03)
+            px[x, y] = tuple(max(0, min(255, round(c * k))) for c in (98, 50, 15))
     return im
 
 
