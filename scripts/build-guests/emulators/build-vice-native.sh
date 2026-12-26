@@ -94,7 +94,9 @@ die() {
 # read-only keyboard_keysym_shift_flags() to keyboard.c), and RESTORE as a level
 # of 2026-12-24 (it passes the EXCL gate while RUN/STOP is held, and waits until
 # the machine has seen RUN/STOP). PLUS4/gtk3_sym.vkm maps End to RUN/STOP.
-# LAMPS of 2026-12-26 tells the daemon when a drive's lamp is lit. VICE_SHM_CHIP lets a
+# LAMPS of 2026-12-26 tells the daemon when a drive's lamp is lit. PTR of the same
+# day puts GEOS's pointer where the visitor points, and the raw printer writes each
+# byte at once (docs/guests/c64.md). VICE_SHM_CHIP lets a
 # two-canvas machine (x128: VICII + VDC) CHOOSE the published chip instead of
 # racing for it.
 VICE_FORK_URL="${VICE_FORK_URL:-https://github.com/Wnt/vice.git}"
