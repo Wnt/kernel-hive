@@ -63,6 +63,7 @@ AIXRC2=(
 )
 # aixrc3, aixrc4: a display driver for the ES1000, so the firmware and the AIX boot banner
 # show on the screen. 640x480, 8 bits, the mode and palette of the JS21 SLOF driver.
+# shellcheck disable=SC2016 # Forth words, not shell variables
 AIXRC3=(
   'dev /pci@800000020000000/vga@0 7 4 config-w!'
   '0 0 2000010 1 " map-in" get-node parent $call-static value fb'
