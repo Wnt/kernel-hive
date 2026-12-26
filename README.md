@@ -158,36 +158,35 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/riscos3"><img src="spa/public/posters/riscos3/desktop.webp" width="150" alt="RISC OS 3.11"></a><br><sub>RISC OS 3.11 · 1992</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/aux"><img src="spa/public/posters/aux/desktop.webp" width="150" alt="A/UX 3.0.1"></a><br><sub>A/UX 3.0.1 · 1993</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/indyr4400"><img src="spa/public/posters/indyr4400/desktop.webp" width="150" alt="SGI Indy R4400"></a><br><sub>SGI Indy R4400 · 1993</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/irix"><img src="spa/public/posters/irix/desktop.webp" width="150" alt="SGI Indy"></a><br><sub>SGI Indy · 1993</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/pcgeos"><img src="spa/public/posters/pcgeos/desktop.webp" width="150" alt="PC/GEOS Ensemble"></a><br><sub>PC/GEOS Ensemble · 1993</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/win311"><img src="spa/public/posters/win311/desktop.webp" width="150" alt="Windows 3.11"></a><br><sub>Windows 3.11 · 1993</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/msdoswin1"><img src="spa/public/posters/msdoswin1/desktop.webp" width="150" alt="MS-DOS 6.22 + Windows 1.0"></a><br><sub>MS-DOS 6.22 + Windows 1.0 · 1994</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.fi/os/msdoswin1"><img src="spa/public/posters/msdoswin1/desktop.webp" width="150" alt="MS-DOS 6.22 + Windows 1.0"></a><br><sub>MS-DOS 6.22 + Windows 1.0 · 1994</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/sunos414"><img src="spa/public/posters/sunos414/desktop.webp" width="150" alt="SunOS 4.1.4 / OpenWindows"></a><br><sub>SunOS 4.1.4 / OpenWindows · 1994</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/fmtowns"><img src="spa/public/posters/fmtowns/desktop.webp" width="150" alt="FM TOWNS"></a><br><sub>FM TOWNS · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/magiccap"><img src="spa/public/posters/magiccap/desktop.webp" width="150" alt="Magic Cap for Windows"></a><br><sub>Magic Cap for Windows · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nextstep"><img src="spa/public/posters/nextstep/desktop.webp" width="150" alt="NeXTSTEP 3.3"></a><br><sub>NeXTSTEP 3.3 · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nt351"><img src="spa/public/posters/nt351/desktop.webp" width="150" alt="Windows NT 3.51"></a><br><sub>Windows NT 3.51 · 1995</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/win95"><img src="spa/public/posters/win95/desktop.webp" width="150" alt="Windows 95"></a><br><sub>Windows 95 · 1995</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.fi/os/win95"><img src="spa/public/posters/win95/desktop.webp" width="150" alt="Windows 95"></a><br><sub>Windows 95 · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/hpuxvue"><img src="spa/public/posters/hpuxvue/desktop.webp" width="150" alt="HP-UX 10.20 / HP VUE"></a><br><sub>HP-UX 10.20 / HP VUE · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/macos753"><img src="spa/public/posters/macos753/desktop.webp" width="150" alt="Mac OS 7.5.3"></a><br><sub>Mac OS 7.5.3 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nt4"><img src="spa/public/posters/nt4/desktop.webp" width="150" alt="Windows NT 4.0"></a><br><sub>Windows NT 4.0 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/os2warp"><img src="spa/public/posters/os2warp/desktop.webp" width="150" alt="OS/2 Warp 4"></a><br><sub>OS/2 Warp 4 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/minix2"><img src="spa/public/posters/minix2/desktop.webp" width="150" alt="Minix 2.0.4"></a><br><sub>Minix 2.0.4 · 1997</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/palmos"><img src="spa/public/posters/palmos/desktop.webp" width="150" alt="PalmPilot Professional (Palm OS 2.0)"></a><br><sub>PalmPilot Professional (Palm OS 2.0) · 1997</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.fi/os/palmos"><img src="spa/public/posters/palmos/desktop.webp" width="150" alt="PalmPilot Professional (Palm OS 2.0)"></a><br><sub>PalmPilot Professional (Palm OS 2.0) · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/slackware"><img src="spa/public/posters/slackware/desktop.webp" width="150" alt="Slackware 3.4"></a><br><sub>Slackware 3.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/datarover"><img src="spa/public/posters/datarover/desktop.webp" width="150" alt="General Magic DataRover 840"></a><br><sub>General Magic DataRover 840 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/rhapsody"><img src="spa/public/posters/rhapsody/desktop.webp" width="150" alt="Rhapsody DR2"></a><br><sub>Rhapsody DR2 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/aix432"><img src="spa/public/posters/aix432/desktop.webp" width="150" alt="IBM RS/6000 — AIX 4.3.3"></a><br><sub>IBM RS/6000 — AIX 4.3.3 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/netbsd14"><img src="spa/public/posters/netbsd14/desktop.webp" width="150" alt="NetBSD 1.4.1"></a><br><sub>NetBSD 1.4.1 · 1999</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/oberon"><img src="spa/public/posters/oberon/desktop.webp" width="150" alt="ETH Native Oberon 2.3.6"></a><br><sub>ETH Native Oberon 2.3.6 · 1999</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.fi/os/oberon"><img src="spa/public/posters/oberon/desktop.webp" width="150" alt="ETH Native Oberon 2.3.6"></a><br><sub>ETH Native Oberon 2.3.6 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/w2kalpha"><img src="spa/public/posters/w2kalpha/desktop.webp" width="150" alt="Windows 2000 for Alpha"></a><br><sub>Windows 2000 for Alpha · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/win98se"><img src="spa/public/posters/win98se/desktop.webp" width="150" alt="Windows 98 SE"></a><br><sub>Windows 98 SE · 1999</sub></td>
 </tr>
@@ -270,6 +269,7 @@ straight into the running system.
 
 
 
+
 ## Inside the museum
 
 <!-- museum-views:start -->
@@ -281,7 +281,7 @@ straight into the running system.
 
 *The collection, grouped by decade. Every thumbnail is the machine's live framebuffer.*
 
-<a href="https://kernelhive.fi/os/irix"><img src="docs/media/museum-exhibit-irix.webp" alt="Exhibit notes for the SGI Indy: year, lineage, architecture, iconic software, and the Indigo Magic Desktop with FSN" width="100%"></a>
+<a href="https://kernelhive.fi/os/indyr4400"><img src="docs/media/museum-exhibit-irix.webp" alt="Exhibit notes for the SGI Indy: year, lineage, architecture, iconic software, and the Indigo Magic Desktop with FSN" width="100%"></a>
 
 *Exhibit notes. Each machine carries its lineage, hardware, period software and a caption for what is on screen.*
 

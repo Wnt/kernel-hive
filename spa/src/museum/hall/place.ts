@@ -87,6 +87,8 @@ export interface TourPart {
 }
 export interface HallMachine extends TourMachine {
   floor: boolean;
+  /** Its station has left the lineup since the hall was baked: it is not shown. */
+  absent?: boolean;
   /** Metres it moves to its right and forward to come apart, as the table beside it is gone then and its
    *  parts need the middle of the hollow, and how far it turns: the side that opens comes to the visitor. */
   aside: [number, number, number];

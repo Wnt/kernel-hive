@@ -1,6 +1,7 @@
 // The light on a table was computed with its machine standing there. When the
 // machine comes apart, the piece of the light picture under it is exchanged for
-// one computed without the machine, and put back afterwards.
+// one computed without the machine, and put back afterwards. For a machine that
+// left the lineup since the light was computed it stays exchanged.
 import { Texture, Vector2, type WebGLRenderer } from 'three';
 import { fetchTexture } from './files';
 import { resized } from './lean';
@@ -13,10 +14,10 @@ interface Patch { at: Vector2; bare: Texture; stood: Texture }
 interface Piece { at: [number, number]; size: [number, number]; bare: Texture }
 
 /** Where the pieces of two machines overlap, each still has the other's shade. */
-async function lightest({ at: [x, y], size: [w, h], bare }: Piece, others: Piece[]) {
+async function lightest({ at: [x, y], size: [w, h] }: Omit<Piece, 'bare'>, first: ImageBitmap, others: Piece[]) {
   const canvas = new OffscreenCanvas(w, h);
   const draw = canvas.getContext('2d')!;
-  draw.drawImage(bare.image as ImageBitmap, 0, 0);
+  draw.drawImage(first, 0, 0);
   draw.globalCompositeOperation = 'lighten';
   for (const other of others) draw.drawImage(other.bare.image as ImageBitmap, other.at[0] - x, other.at[1] - y);
   const both = new Texture(await createImageBitmap(canvas, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
@@ -30,9 +31,10 @@ export class BareTable {
 
   constructor(private renderer: WebGLRenderer, private light: Texture) {}
 
-  static async load(renderer: WebGLRenderer, { spec, light }: Place, machines: HallMachine[]) {
+  static async load(renderer: WebGLRenderer, { spec, light, machines: all }: Place, machines: HallMachine[]) {
     const table = new BareTable(renderer, light);
-    const wanted = (spec.bare ?? []).filter((one) => machines.some(({ key }) => key === one.key));
+    const gone = new Set(all.filter(({ absent }) => absent).map(({ key }) => key));
+    const wanted = (spec.bare ?? []).filter((one) => gone.has(one.key) || machines.some(({ key }) => key === one.key));
     const { share } = light.userData as { share: number };
     const own = ([a, b]: [number, number]): [number, number] => [Math.round(a * share), Math.round(b * share)];
     const pieces = await Promise.all(wanted.map(async ({ key, file, at, size }) => {
@@ -44,11 +46,11 @@ export class BareTable {
       const { at: [x, y], size: [w, h] } = piece;
       const others = pieces.filter((one) => one.key !== piece.key && one.at[0] < x + w && x < one.at[0] + one.size[0]
         && one.at[1] < y + h && y < one.at[1] + one.size[1]);
-      const bare = others.length ? await lightest(piece, others) : piece.bare;
-      const stood = new Texture(await createImageBitmap(light.image as ImageBitmap, x, y, w, h, {
+      const bare = others.length ? await lightest(piece, piece.bare.image as ImageBitmap, others) : piece.bare;
+      const baked = await createImageBitmap(light.image as ImageBitmap, x, y, w, h, {
         premultiplyAlpha: 'none', colorSpaceConversion: 'none',
-      }));
-      stood.flipY = false;
+      });
+      const stood = await lightest(piece, baked, [piece, ...others].filter(({ key }) => gone.has(key)));
       return { at: new Vector2(x, y), bare, stood };
     }));
     return table;
