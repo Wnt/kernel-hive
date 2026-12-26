@@ -106,7 +106,7 @@
  "voyager": {"wave": 5, "lamps": ["power", "caps", "num", "scroll", "compose"], "opens": ["flap_fd0"], "ask": ""},
  "ultra45": {"wave": 5, "lamps": ["power", "net", "link", "net_1", "link_1", "monitor", "source_0", "source_1", "caps", "num", "scroll", "compose", "mouse"], "opens": [], "ask": "settled: a slot drive, no tray and no door; the fault lamp beside the power lamp is a dead lens (service manual, tables 1-2 and 8-1); net_1 and link_1 belong to the second, unused port"},
  "ultra80": {"wave": 5, "lamps": ["power", "monitor", "source_0", "source_1", "caps", "num", "scroll", "compose"], "opens": [], "ask": "settled: the three bays have blank covers, as in Sun's own photo, so nothing opens; power is the dot in the middle of the power button; source_<n> are the display's lamps for input 1 (13W3, in use) and 2 (HD15, dark here)"},
- "blade1000": {"wave": 5, "lamps": ["power", "cd", "card", "monitor", "caps", "num", "scroll", "compose"], "opens": ["tray_cd"], "ask": ""},
+ "blade1000": {"wave": 5, "lamps": ["power", "logo_power", "cd", "card", "monitor", "source_0", "source_1", "caps", "num", "scroll", "compose"], "opens": ["tray_cd"], "ask": "settled: power is the dot in the middle of the power button; logo_power is the Sun logo, lit from behind whenever the machine has power; card is the smart card reader's lamp, dark, since no card is put in; the middle bay is blank, so there is no diskette drive"},
  "g4cube": {"wave": 5, "lamps": ["power", "monitor", "caps", "num"], "opens": [], "ask": ""},
  "g5": {"wave": 5, "lamps": ["power", "monitor", "caps"], "opens": ["door_cd", "tray_cd"], "ask": ""},
  "la120": {"wave": 5, "lamps": ["online", "local", "altset", "spare", "cts", "dsr", "setup", "paper", "column"], "opens": ["lid_paper"], "ask": ""},

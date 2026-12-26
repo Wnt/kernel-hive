@@ -6,6 +6,7 @@ the grey drive bezel with DVD drive, blank bay and smart card reader. Places are
 import math
 
 import geo
+from machines import blade1000_live as live
 from machines import ultra80_bezel as bz
 from machines import ultra80_case as uc
 from parts import mark
@@ -34,6 +35,7 @@ def bzz(py):
 
 
 BAYS = [(-75.5, 75.5, 381.0, 426.0), (-75.0, 75.6, 328.0, 373.0), (-51.4, 51.8, 293.4, 319.0)]
+LOGO = 68.0, 0.2, 239.7  # width and middle of the Sun mark
 KNOCK = (-51.4, 51.8, 328.0, 355.4)
 
 
@@ -148,12 +150,6 @@ def lower(m):
 # --- drive bezel ------------------------------------------------------------
 
 
-def groove(ob, m, x0, x1, z0, z1, y, d=1.2, w=0.7):
-    """Fine dark outline cut into a face at y."""
-    for a, b, c, e in ((x0, x1, z0 - w, z0), (x0, x1, z1, z1 + w), (x0 - w, x0, z0 - w, z1 + w), (x1, x1 + w, z0 - w, z1 + w)):
-        geo.cut(ob, [uc.box("c", a, b, y - 3, y + d, c, e, None, 0)], m["dark"])
-
-
 def slab(m, at, bay, back, gap=0.8):
     """Upright front of a drive, `back` mm behind the bezel's face at its foot."""
     a, b, c, d = bay
@@ -165,14 +161,20 @@ def slab(m, at, bay, back, gap=0.8):
 
 def dvd(m, arts, at):
     ob, y, fill = slab(m, at, BAYS[0], 1.6)
-    groove(ob, m, bx(98.9), bx(387.5), bzz(110.4), bzz(72.0), y, w=0.9)
-    groove(ob, m, bx(336), bx(364.8), bzz(138.4), bzz(124.8), y, w=0.5)
+    x0, x1, z0, z1 = opening = (bx(98.9), bx(387.5), bzz(110.4), bzz(72.0))
+    tray, still = live.drawer(m, ob, opening, y)
+    pan, button = live.eject(m, ob, (bx(336), bx(364.8), bzz(138.4), bzz(124.8)), y)
+    geo.bpy.data.objects.remove(fill)
+    a, b, c, d = BAYS[0]
+    rim = bz.seal(m, y + 4.3, BAYS[0], (a + 0.9, b - 0.9, c + 0.9, d - 0.9))
+    strips = ((a - 1, b + 1, c - 1, z0 - 1.5), (a - 1, b + 1, z1 + 1.5, d + 1), (a - 1, x0 - 1.5, z0 - 1.5, z1 + 1.5), (x1 + 1.5, b + 1, z0 - 1.5, z1 + 1.5))
+    back = [geo.face("fill_bay", geo.xz([(p, r), (q, r), (q, s), (p, s)], y + 4.5), (0, -1, 0), m["dark"]) for p, q, r, s in strips]
     geo.cut(ob, [geo.cylinder("c", 0.8, y - 3, y + 3, "y", None, (bx(381), bzz(121.8)), 10)], m["dark"])
     led = uc.box("led", bx(303.5), bx(314), y - 0.3, y + 1, bzz(134.4), bzz(129.6), m["dark"], 0.2, 1)
-    out = [ob, fill, led]
-    for n, h, px, py in (("disc", 7.0, 124, 90.5), ("dvd", 8.2, 243, 90.5), ("eject", 3.4, 372.6, 131)):
-        out.append(mark(m, arts, n, h, (bx(px), y - 0.08, bzz(py))))
-    return out
+    signs = [mark(m, arts, n, h, (bx(px), y - 0.08, bzz(py))) for n, h, px, py in (("disc", 7.0, 124, 90.5), ("dvd", 8.2, 243, 90.5), ("eject", 3.4, 372.6, 131))]
+    live.tag("tray_cd", *signs[:2])
+    live.tag("lamp_cd", led)
+    return [ob, *tray, *still, *button, pan, *back, *rim, led, *signs]
 
 
 def reader(m, arts, at):
@@ -185,8 +187,12 @@ def reader(m, arts, at):
 
     geo.cut(ob, [geo.loft("c", [oval(18.3, 7.4, y - 1), oval(17.8, 7.0, y), oval(15.5, 5.4, y + 1.6), oval(11, 3, y + 2.4)], None)])
     geo.cut(ob, [uc.box("c", bx(183.2), bx(306), y - 3, y + 8, cz - 1.8, cz + 1.8, None, 0)], m["dark"])
+    a, b, c, d = BAYS[2]
+    rim = bz.seal(m, y + 4.3, BAYS[2], (a + 0.9, b - 0.9, c + 0.9, d - 0.9))
+    rim.append(uc.box("slotback", bx(183.2) - 2, bx(306) + 2, y + 4.02, y + 4.4, cz - 4, cz + 4, m["dark"], 0))
     lamp = geo.cylinder("led", 1.5, y - 0.4, y + 1, "y", m["dark"], (bx(192.2), bzz(307.8)), 14)
-    return [ob, fill, lamp, mark(m, arts, "cardin", 7.6, (bx(322.4), y - 0.08, bzz(322)))]
+    live.tag("lamp_card", lamp)
+    return [ob, fill, *rim, lamp, mark(m, arts, "cardin", 7.6, (bx(322.4), y - 0.08, bzz(322)))]
 
 
 def bezel(m, arts):
@@ -201,23 +207,29 @@ def bezel(m, arts):
     circ = [(math.cos(2 * math.pi * i / 32), math.sin(2 * math.pi * i / 32)) for i in range(32)]
     ring = [geo.xz([(px + r * c, pz + r * s) for c, s in circ], y + d) for r, d in ((6.0, 6), (6.0, 0.5), (5.5, 0.1), (3.4, 0.9), (1.2, 1.2))]
     out.append(geo.loft("button", ring, m["bezel"], False, True))
-    for n, r, d in (("fill_btn", 6.6, 6), ("fill_dot", 1.3, 1.1)):
-        out.append(geo.face(n, [(px + r * c, y + d, pz + r * s) for c, s in circ], (0, -1, 0), m["dark"]))
+    out.append(bz.button_seal(m, px, pz, y + 5.8))
+    s = uc.YF - 19.0  # dark behind the gap between the drive bezel's foot and the skin
+    out.append(geo.face("footseal", geo.xz([(-half, z0 - 6), (half, z0 - 6), (half, z0 - 0.1), (-half, z0 - 0.1)], s), (0, -1, 0), m["dark"]))
+    out.append(geo.face("fill_btn", [(px + 6.6 * c, y + 6, pz + 6.6 * s) for c, s in circ], (0, -1, 0), m["dark"]))
+    out += live.button_lamp(m, px, pz, y + 1.0)
     out.append(mark(m, arts, "i_power", 5.4, (px, at(bzz(351.6)) - 0.06, bzz(351.6))))
     x, z = bx(245.8), bzz(377.8)
     out.append(uc.box("tile", x - 24.5, x + 24.5, at(z) - 0.35, at(z) + 0.6, z - 5.2, z + 5.2, m["bezel"], 0.2, 1))
     out.append(mark({**m, "decal": m["print"]}, arts, "badge", 10.2, (x, at(z) - 0.45, z)))
     for x in (bx(130), bx(361)):
         out.append(uc.box("snap", x - 3.0, x + 3.0, uc.YF - 37.6, uc.YF - 20, z0 - 1.1, z0 + 0.4, m["bezel"], 0.3, 1))
-    out.append(bz.on_skin(sk, m, arts, "sun", 68.0, 0.2, 239.7))
+    out += live.logo(m, arts, sk, *LOGO)
     out.append(bz.on_skin(sk, m, arts, "driven", 24.0, 1.6, 49.8, 4, 3))
     xs = -sk.half(298)  # the slim grey plate let into the bezel's left flank
     out.append(uc.box("flank", xs - 0.3, xs + 1.5, uc.YF - 15.5, uc.YF - 7.0, 271, 326, m["bezel"], 0.3, 1))
     return out
 
 
-def far(m):
+def far(m, arts, at):
+    """`at`: place of the front on the desk."""
     sk = Skin(SPEC)
+    if "lamp_logo_power" in geo.bpy.data.objects:
+        live.flat_logo(m, arts, sk, *LOGO, at)
     loops = []
     for z in (8, 47, 100, 171, 235, 262, 330, 446):
         w = sk.half(z)
