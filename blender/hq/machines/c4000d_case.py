@@ -8,6 +8,7 @@ import math
 
 import geo
 import pipeline as pl
+from machines import c4000d_live as live
 from machines import c4000d_tray as tray_
 
 W, F, B, TOP = 115.0, -220.5, 220.5, 466.0
@@ -240,7 +241,7 @@ def roof(m, arts):
     )
     sw(out[-1], m, arts, "dark")
     up, ri = (0, 1, 0), (1, 0, 0)
-    out.append(geo.decal("power", 8, 8, (PORTS["power"], y, TOP - 0.24), ri, up, m["decal"], arts["power"][0]))
+    out += [sw(o, m, arts, "sign") for o in live.power_sign(PORTS["power"], y, TOP - 0.24, m["print"])]
     out.append(geo.decal("usbtop", 5.4, 12.4, (PORTS["usb"], y, TOP - 3.0), ri, up, m["print"], arts["usbtop"][0]))
     ring = [
         geo.xy(geo.rrect(w, h, q, 2, PORTS["usb"], y), z)
