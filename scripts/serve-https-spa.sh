@@ -135,13 +135,19 @@ deploy() {
   python3 "$REPO/scripts/dev/publish-hall.py" check --ssh "$SSH" || exit 1
   msg "deploying dist + server to $HOST:$SERVE_DIR"
   $SSH "mkdir -p $WEBROOT $HOST_PKI"
-  # Timestamped safety tar of the current webroot before replacing UI entries;
-  # keep the newest 3.
-  msg "backing up current webroot -> $SERVE_DIR/webroot-backup-<epoch>.tar.gz (keep 3)"
-  $SSH "if [ -n \"\$(ls -A $WEBROOT 2>/dev/null)\" ]; then \
-          tar czf $SERVE_DIR/webroot-backup-\$(date +%s).tar.gz --exclude=./hall -C $WEBROOT . && \
-          ls -1t $SERVE_DIR/webroot-backup-*.tar.gz 2>/dev/null | tail -n +4 | xargs -r rm -f; \
-        else echo '[serve-https] webroot empty, nothing to back up'; fi"
+  # Timestamped safety tar of what this deploy replaces: the top-level entries of
+  # dist/. The rest of the webroot (hall/, staging/, boot/) is left as it is, so a copy
+  # of it would only fill the pool. Keep the newest 3. The way back is
+  #   tar xzf webroot-ui-<epoch>.tar.gz -C webroot
+  # and the bundle in it finds its models, because a hall/<release> is never overwritten.
+  msg "backing up what is replaced -> $SERVE_DIR/webroot-ui-<epoch>.tar.gz (keep 3)"
+  (cd "$DIST" && find . -mindepth 1 -maxdepth 1 -print0) | $SSH "set -e; cd $WEBROOT; \
+    old=\$(mktemp); trap 'rm -f \"\$old\"' EXIT; \
+    while IFS= read -r -d '' name; do [ ! -e \"\$name\" ] || printf '%s\\0' \"\$name\"; done >\"\$old\"; \
+    if [ -s \"\$old\" ]; then \
+      tar czf $SERVE_DIR/webroot-ui-\$(date +%s).tar.gz --null -T \"\$old\"; \
+      ls -1t $SERVE_DIR/webroot-ui-*.tar.gz | tail -n +4 | xargs -r rm -f; \
+    else echo '[serve-https] nothing to back up'; fi"
   # Extract to a staging dir, then replace only top-level entries shipped by
   # dist/. Unrelated webroot content (notably boot/) remains untouched.
   #
