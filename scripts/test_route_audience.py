@@ -239,6 +239,16 @@ class TestTheCollection(unittest.TestCase):
             for who in ("open", ANON):
                 self.assertFalse(reaches(path, who), (path, who))
 
+    def test_a_moved_station_keeps_its_page_and_nothing_else(self):
+        moved = (ROOT / "spa" / "src" / "data" / "moved.ts").read_text()
+        pages = {f"/os/{old}" for old in re.findall(r"\['([a-z0-9-]+)', '[a-z0-9-]+'\]", moved)}
+        self.assertEqual(pages, audience.MOVED_PAGES)
+        self.assertFalse(reaches("/os/irix", "open"))
+        self.bind()
+        self.assertTrue(reaches("/os/irix", "open"))
+        for path in ("/signal/irix.json", "/webrtc/irix/offer", "/restore/irix", "/os/irix/x"):
+            self.assertFalse(reaches(path, "open"), path)
+
     def test_the_switch_is_asked_on_every_request(self):
         closed = self.reach()
         self.bind()
