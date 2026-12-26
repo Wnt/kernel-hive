@@ -3,7 +3,7 @@
  "dim8100": {"wave": 1, "lamps": ["power", "hd", "cd", "cd2", "fd0", "net", "link", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "tray_cd2"], "ask": "settled: the front has no door; cd is the upper drive, cd2 the lower one; diag_0..3 at the rear are all green on a machine that has started (yellow in fault codes); power is green, yellow on a fault; net is the yellow activity lamp of the network socket, link its other one, lit while connected (green 10, orange 100 Mb/s)"},
  "c64": {"wave": 1, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "door_monitor"], "ask": ""},
  "a500": {"wave": 1, "lamps": ["power", "fd0", "monitor"], "opens": ["door_monitor"], "ask": ""},
- "ibm5160": {"wave": 1, "lamps": ["fd0", "hd", "monitor"], "opens": ["lever_fd0"], "ask": "the door of the full-height drive hangs on its lever"},
+ "ibm5160": {"wave": 1, "lamps": ["fd0", "hd", "monitor"], "opens": ["lever_fd0"], "ask": "settled: the 5153 has a green power lamp, the 83-key keyboard no lamps, the system unit no power lamp; the load lever is the door in the middle of the diskette slot, it swings out and up"},
  "xpst": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": "settled: no front door; the diskette slot has a flap; diag_0..3 are A to D at the rear, all green on a machine that has started (yellow in fault codes)"},
 
  "a1000": {"wave": 2, "lamps": ["power", "fd0", "monitor", "caps"], "opens": ["flap_fd0", "door_monitor"], "ask": ""},
