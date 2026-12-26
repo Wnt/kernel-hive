@@ -8,6 +8,7 @@
 # Targets:
 #   make win9x      Win95/98SE  : i686-w64-mingw32-gcc  -> win9x/warpnet.exe
 #   make win9x-exec Win98SE     : same source, -DWARP_PORT=7788 -> win9x/warpnet7788.exe
+#   make win9x-serial palmpc  : win9x/warpcom.c, the pointer agent on a serial port
 #   make os2        OS/2 Warp   : OpenWatcom 1.9 wcl386 -> os2/WARPD.EXE
 #   make solaris    Solaris CDE : NO build (python2.6 runs in-guest) — validates only
 #   make ninefront  9front/Plan9: NO host build (6c/6l run in-guest) — prints recipe
@@ -34,9 +35,9 @@ MINGW    := i686-w64-mingw32-gcc
 W9FLAGS  := -O2 -s -mwindows -march=pentium -mtune=pentium -Wl,--no-insert-timestamp
 WCL386   := wcl386
 
-.PHONY: all check clean win9x win9x-exec win9x-swap os2 solaris ninefront
+.PHONY: all check clean win9x win9x-exec win9x-swap win9x-serial os2 solaris ninefront
 
-all: win9x win9x-exec win9x-swap os2 solaris ninefront
+all: win9x win9x-exec win9x-swap win9x-serial os2 solaris ninefront
 	@echo "== guest-agents: all buildable targets done =="
 
 # ---- Win95 / Win98SE : warpnet.exe -------------------------------------------
@@ -93,6 +94,10 @@ win9x-swap:
 	else \
 	  echo "[win9x-swap] MISSING toolchain: $(MINGW) (apt-get install -y gcc-mingw-w64-i686)"; \
 	fi
+
+# ---- Win95 : warpcom.exe (pointer agent on a serial port, for a PC with no network card) ----
+win9x-serial:
+	cd $(HERE)win9x && $(MINGW) $(W9FLAGS) -o warpcom.exe warpcom.c
 
 # ---- OS/2 Warp : WARPD.EXE (32-bit PM EXE) -----------------------------------
 # Proven: wcl386 -bt=os2 -l=os2v2_pm -fe=WARPD.EXE warpd_os2.c   (OpenWatcom 1.9)

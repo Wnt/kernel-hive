@@ -1,18 +1,12 @@
-/* warpwin.c - in-guest absolute-cursor agent for Windows 95 / 98 SE.
+/* warpcom.c - in-guest absolute-cursor agent for Windows 95 on a SERIAL port.
  *
- * KEPT FOR REFERENCE (serial-transport variant, never deployed): live win95 runs
- * SH_POINTER=warpd via warpnet.c over a TCP hostfwd, and live win98se runs
- * SH_POINTER=abs via usb-tablet under acpi=on — neither uses this file.
- * Original rationale: the win95 tile runs QEMU with usb=off and a PS/2 *relative*
- * mouse, so the QEMU absolute tablet is unavailable. This agent runs INSIDE the guest and
- * positions the Win32 system cursor directly with SetCursorPos(x,y) -- true
- * full-screen absolute positioning, immune to the relative-mouse limitation, the
- * Win9x analogue of the Solaris warpd XTEST/XWarpPointer agent.
+ * Station palmpc runs it: a PC with no network card, so warpnet.c (Winsock) has
+ * nothing to listen on. Its COM1 is the PalmPilot's cradle; this agent has COM2.
+ * It moves the cursor with SetCursorPos(x,y), which no mouse acceleration bends.
  *
- * Transport: reads newline-delimited ASCII commands from a serial port (COM1 by
- * default; QEMU -serial chardev socket). Serial needs zero guest TCP/IP config and
- * COM1 (16550 @ 0x3F8 IRQ4) always exists on a PC, so this is the simplest, most
- * robust legacy transport. Pass an arg "COM2" etc. to change the port.
+ * Transport: newline-delimited ASCII from the port named on the command line
+ * (COM1 when none is), a QEMU chardev socket that streamhost writes to
+ * (SH_WARPD_ADDR=unix:<path>). Windows must know the port: Add New Hardware.
  *
  * Protocol (guest pixels, 0..width / 0..height), identical to warpd.py:
  *   M x y        move cursor to (x,y)
@@ -23,7 +17,7 @@
  *   QUIT         exit
  *
  * Build (on the host, Debian):
- *   i686-w64-mingw32-gcc -O2 -s -mwindows -o warpwin.exe warpwin.c
+ *   make -C streamhost/guest-agents win9x-serial
  * -mwindows => GUI subsystem, so NO console/DOS box pops up in the guest.
  */
 
@@ -36,19 +30,6 @@
 #ifndef WHEEL_DELTA
 #define WHEEL_DELTA 120
 #endif
-
-static void logline(const char *s) {
-    /* Tiny append-only breadcrumb so we can confirm the agent launched and is
-     * parsing commands, visible offline via qemu-nbd. Best-effort; ignore errors. */
-    HANDLE h = CreateFileA("C:\\WARPWIN.LOG", GENERIC_WRITE, FILE_SHARE_READ, NULL,
-                           OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (h == INVALID_HANDLE_VALUE) return;
-    SetFilePointer(h, 0, NULL, FILE_END);
-    DWORD w;
-    WriteFile(h, s, lstrlenA(s), &w, NULL);
-    WriteFile(h, "\r\n", 2, &w, NULL);
-    CloseHandle(h);
-}
 
 static void press(int n)   { /* button down */
     if (n == 1)      mouse_event(MOUSEEVENTF_LEFTDOWN,   0, 0, 0, 0);
@@ -77,7 +58,7 @@ static void handle(char *line) {
     while (*p == ' ' || *p == '\t') p++;
     c = *p;
     if (c == 0) return;
-    if (c == 'Q' || c == 'q') { logline("QUIT"); ExitProcess(0); }
+    if (c == 'Q' || c == 'q') { ExitProcess(0); }
     /* parse up to three integers after the opcode using wsprintf's cousin sscanf-like
      * hand parse (no CRT sscanf dependency issues on Win9x). */
     int nums[3] = {0,0,0}; int ni = 0; int sign = 1; int have = 0; long val = 0;
@@ -118,7 +99,6 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
         /* allow "COM2" as first token */
         if ((cmd[0]=='C'||cmd[0]=='c') && (cmd[1]=='O'||cmd[1]=='o')) port = cmd;
     }
-    logline("warpwin start");
 
     HANDLE h;
     for (;;) {
@@ -127,7 +107,6 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
         if (h != INVALID_HANDLE_VALUE) break;
         Sleep(500);
     }
-    logline("port open");
 
     /* 115200 8N1. For a socket-backed QEMU chardev the baud is cosmetic (bytes flow
      * over the unix socket regardless), but set a sane line anyway. */
@@ -141,28 +120,25 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
         dcb.fInX = FALSE; dcb.fOutX = FALSE;
         SetCommState(h, &dcb);
     }
-    /* Responsive reads: return as soon as any byte is available, so each command is
-     * applied immediately with no polling delay. */
+    /* A read returns at once with what is there; the wait for more is WaitCommEvent,
+     * which sleeps in the driver. A guest that polls never lets its host core rest. */
     COMMTIMEOUTS to; ZeroMemory(&to, sizeof(to));
-    to.ReadIntervalTimeout = MAXDWORD;         /* return immediately with whatever is there */
-    to.ReadTotalTimeoutConstant = 0;
-    to.ReadTotalTimeoutMultiplier = 0;
+    to.ReadIntervalTimeout = MAXDWORD;
     SetCommTimeouts(h, &to);
     SetupComm(h, 4096, 4096);
     PurgeComm(h, PURGE_RXCLEAR | PURGE_TXCLEAR);
+    SetCommMask(h, EV_RXCHAR);
 
     char line[256]; int ll = 0;
     char rb[512];
     for (;;) {
         DWORD n = 0;
-        if (!ReadFile(h, rb, sizeof(rb), &n, NULL)) {
-            /* port error: try to reopen */
-            CloseHandle(h);
-            do { h = CreateFileA(port, GENERIC_READ|GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL); Sleep(200);} while (h==INVALID_HANDLE_VALUE);
-            SetCommTimeouts(h, &to);
+        if (!ReadFile(h, rb, sizeof(rb), &n, NULL)) { Sleep(200); continue; }
+        if (n == 0) {
+            DWORD ev = 0;
+            if (!WaitCommEvent(h, &ev, NULL)) Sleep(20);
             continue;
         }
-        if (n == 0) { Sleep(1); continue; } /* nothing yet; yield briefly */
         DWORD i;
         for (i = 0; i < n; i++) {
             char ch = rb[i];
@@ -171,7 +147,7 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
             } else if (ll < (int)sizeof(line) - 1) {
                 line[ll++] = ch;
             } else {
-                ll = 0; /* overflow guard */
+                ll = 0; /* longer than any command: drop it */
             }
         }
     }
