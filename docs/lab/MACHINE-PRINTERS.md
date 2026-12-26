@@ -51,4 +51,6 @@ printer with others has them stretched before. White is paper. 1,000 to 1,700 do
 
 `python3 -I scripts/prints/keeper.py --stations <folder> --out <folder>` runs against a clone's
 directory. `python3 -m unittest scripts/test_prints_keeper.py scripts/test_station_prints.py` are the tests.
+On a new host, once: `useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-prints`,
+then `systemctl enable --now kh-prints`. A new source file needs `systemctl restart kh-prints`.
 On labhost: `journalctl -u kh-prints`, `ls /run/kh-prints/*`.
