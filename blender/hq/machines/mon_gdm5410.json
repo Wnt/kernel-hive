@@ -1,0 +1,26 @@
+{
+ "name": "Display of the Sun Fire V120",
+ "part": true,
+ "stations": [],
+ "views": {
+  "yleis": [[0.95, 0.75, 1.5], [0.12, 0.22, -0.02], 30, 1400, 1200],
+  "edesta": [[0.216, 0.4, 1.9], [0.216, 0.27, 0], 20, 1300, 1100],
+  "takaa": [[-0.5, 0.8, -1.5], [0.0, 0.18, -0.15], 34, 1400, 1100],
+  "valo": [[0.216, 0.12, 0.5], [0.216, 0.07, 0.15], 22, 1300, 800],
+  "sovitin": [[-0.55, 0.25, -0.62], [-0.4, 0.03, -0.26], 28, 1300, 1000]
+ },
+ "page": {
+  "maker_year": "Sun Microsystems, about 2000",
+  "intro": "Sun's 21-inch FD Premium monitor, a Sony GDM-5410, with its lead to the Sun Fire V120.",
+  "dims": [
+   ["Display", "501 x 498 x 498 mm; picture 388 x 291 mm"],
+   ["Lead", "Fixed, 13W3, through Sun's adapter 530-2917 to HD15; the adapter's shape is an estimate"],
+   ["Left out", "The mains lead"]
+  ],
+  "cams": [
+   ["Overview", [0.95, 0.75, 1.5], [0.12, 0.22, -0.02], 30],
+   ["Front", [0.216, 0.4, 1.9], [0.216, 0.27, 0], 20],
+   ["Rear", [-0.5, 0.8, -1.5], [0.0, 0.18, -0.15], 34]
+  ]
+ }
+}
