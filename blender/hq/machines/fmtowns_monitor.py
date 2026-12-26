@@ -71,7 +71,7 @@ def monitor(m, arts):
     for name, x in (("e_turn", 62), ("e_sun", 90), ("e_half", 117)):
         out.append(on_face(m, arts, name, x, 11.0))
     out.append(on_face(m, arts, "e_oldfujitsu", -159, H - 23))
-    out.append(geo.loft("lamp", [geo.xz(ports.circle(r, 10, 141.4, 24.0), face_y(141) - q) for r, q in ((1.3, -0.4), (1.3, 0.3), (0.8, 0.6))], m["lampon"], False, True))
+    out.append(geo.loft("lamp", [geo.xz(ports.circle(r, 10, 141.4, 24.0), face_y(141) - q) for r, q in ((1.3, -0.4), (1.3, 0.3), (0.8, 0.6))], m["lampoff"], False, True))
     tilt = lambda pts, q: [Vector((x, face_y(x) - q, z)) for x, z in pts]  # noqa: E731
     st = lambda i: geo.rrect(28 - 2 * i, 9 - 2 * i, 4.2 - i, 4, 150, 14.6)  # noqa: E731
     out.append(geo.loft("button", [tilt(st(0), -0.4), tilt(st(0), 0.8), tilt(st(0.5), 1.4), tilt(st(1.4), 1.6)], m["dark"], False, True))

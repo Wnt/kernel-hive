@@ -19,6 +19,7 @@ from machines import paint, place
 from machines import sv328_art as prints
 from machines import sv328_case as case
 from machines import sv328_keys as keyboard
+from machines import sv328_live as live
 from machines import sv328_ports as ports
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
@@ -69,6 +70,7 @@ def build(a, arts):
     x, y, z = AT_PC
     rise = {"pivot": (x, y + 110, z + 35), "move": (0, 0, 110), "order": 1}
     return {
+        "controls": live.controls(top, keys, AT_PC) | tv.programme_lamp(screen, AT_TV),
         "groups": {"system": base, "keys": [], "monitor": screen, "psu": psu, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

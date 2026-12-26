@@ -10,6 +10,8 @@ import geo
 import pipeline as pl
 import ports
 
+from machines import fmtowns_live as live
+
 try:
     import bpy
     from mathutils import Vector
@@ -23,6 +25,8 @@ FS, RS = 31.0, 376.0  # joints of the top cover
 G = 0.28  # half a joint
 GP = 1.3  # wide joint round a side cover
 CDX, CDZ, RING, HUB = -1.7, 147.2, 52.5, 25.6
+DRIVES, DRIVE_Y = (271.1, 240.5), 10.6  # lower edges of the diskette drives 0 and 1, depth of their faces
+WELL = 25.2  # floor of the CD well
 
 
 # --- small helpers, used by all files of this machine -----------------------
@@ -163,8 +167,8 @@ def side(m, arts, s):
 # --- 3.5 inch drives ----------------------------------------------------------
 
 
-def drive(m):
-    """Front of a drive round its lower left corner, face at y 0, body behind it."""
+def drive(m, n):
+    """Front of drive `n` round its lower left corner, face at y 0, body behind it."""
     w, h = 101.6, 25.4
     ob = geo.box("bezel", (w, 9, h), (w / 2, 4.5, 0), m["drive"], 0.5, 2)
     cut = lambda x0, x1, z0, z1, d, mat="drive": geo.cut(ob, [geo.box("t", (x1 - x0, 2 * d, z1 - z0), ((x0 + x1) / 2, 0, z0), None, 0)], m[mat])  # noqa: E731
@@ -172,11 +176,9 @@ def drive(m):
     cut(33.0, 69.2, 10.9, 23.6, 1.8)
     # finger hollow below the slot: deep at the top, running out downwards
     geo.cut(ob, [geo.prism("t", [(-1, 11.6), (5.2, 11.6), (5.2, 10.4), (0.0, 1.9), (-1, 1.9)], "x", 33.0, 69.2, None)], m["drive"])
-    p = [ob, *[geo.prism("slit", [(x0, 11.35), (x1, 11.35), (x1, 12.3), (x0, 12.3)], "y", 0.9, 1.9, m["black"]) for x0, x1 in ((7, 33), (69.2, 94))],
-         geo.box("lip", (36.2, 2.4, 1.1), (51.1, 1.2, 19.3), m["drive"], 0.3, 1), geo.box("ledge", (36.2, 0.5, 0.7), (51.1, 1.7, 11.3), m["driveslot"], 0),
-         geo.box("eject", (11.4, 5, 6.4), (80.4, 1.3, 3.6), m["drive"], 0.5, 2), geo.box("ejectgap", (12.4, 0.3, 7.4), (80.4, -0.06, 3.1), m["driveslot"], 0),
-         geo.box("led", (5.4, 0.5, 2.7), (16.8, 0.0, 2.2), m["ledoff"], 0)]  # fmt: skip
-    p.append(geo.box("fill_drive", (w, 140, h - 1), (w / 2, 79, 0.5), m["void"], 0))
+    p = [ob, *live.drive_slot(m, ob, n), geo.box("lip", (36.2, 2.4, 1.1), (51.1, 1.2, 19.3), m["drive"], 0.3, 1), geo.box("ledge", (36.2, 0.5, 0.7), (51.1, 1.7, 11.3), m["driveslot"], 0),
+         geo.box(f"eject{n}", (11.4, 5, 6.4), (80.4, 1.3, 3.6), m["drive"], 0.5, 2), geo.box("ejectgap", (12.4, 0.3, 7.4), (80.4, -0.06, 3.1), m["driveslot"], 0),
+         geo.box(f"led{n}", (5.4, 0.5, 2.7), (16.8, 0.0, 2.2), m["ledoff"], 0)]  # fmt: skip
     return p
 
 
@@ -197,7 +199,7 @@ def front_up(m, arts, ob):
     for s, z in (("0", 285.0), ("1", 253.2)):
         p.append(dec(m, arts, "t_" + s, (51.4, dp + 0.05, z)))
     p.append(dec(m, arts, "fujitsu", (-53.6, -0.05, 307.9)))
-    return p, [geo.move(q, (-52.8, dp - 0.4, z)) for z in (271.1, 240.5) for q in drive(m)]
+    return p, [geo.move(q, (-52.8, DRIVE_Y, z)) for n, z in enumerate(DRIVES) for q in drive(m, n)]
 
 
 def door_outline(g=0.0):
@@ -218,8 +220,9 @@ def cd_bay(m, arts, ob):
     door = geo.prism("door", door_outline(), "y", 0.0, 3.0, m["body"])
     geo.cut(door, [geo.prism("t", circle(RING), "y", -2, 6, None)], m["body"])
     geo.bevel(door, 0.35, 1, 60)
+    live.dark_back(door, m["smoked"])
     ring = lambda q, y: geo.xz(circle(q), y)  # noqa: E731
-    p = [door]
+    p = [door, *live.door_inside(m)]
     p.append(geo.loft("hub", [ring(HUB, 3.0), ring(HUB, 0.35), ring(HUB - 0.35, 0.0)], m["body"], False, True))
     p.append(geo.loft("lens", [ring(RING + 0.3, 1.4), ring(RING - 0.4, 0.55), ring(HUB, 0.55)], m["smoke"], False, False))
     for d in pl.layer(p[-1].data, "art").data:
@@ -227,16 +230,17 @@ def cd_bay(m, arts, ob):
         d.uv = ((u0 + u1) / 2, (v0 + v1) / 2)
     geo.shade(p[-1], math.radians(60))
     p.append(dec(m, arts, "towns", (-1.9, -0.05, 146.6), w=41.4))
+    p[-1].name = "d_towns0"
     q = 46.6 + 4
     p.append(geo.decal("d_ring", q, q, (CDX + q / 2, 0.45, CDZ - q / 2), (1, 0, 0), (0, 0, 1), m["smoke"], arts["ring"][0]))  # one draw with the lens: ink stays on top
     p.append(dec(m, arts, "cd", (-45.4, -0.05, 87.6)))
     # behind the ring: black well, spindle and the laser sled of the open-door photo
-    well = [flip(geo.loft("well", [geo.xz(door_outline(-0.5), 3.1), geo.xz(door_outline(-0.5), 24)], m["black"], False, False)),
-            geo.face("wellfloor", [(x, 24, z) for x, z in door_outline(-0.5)], (0, -1, 0), m["black"])]  # fmt: skip
-    spin = [geo.xz(ports.circle(r, 16, CDX, CDZ), y) for r, y in ((17, 24), (17, 19), (14, 18), (14, 19.4), (7.4, 19.4), (7.4, 12), (5.5, 10.6), (2, 10.6))]
+    well = [flip(geo.loft("well", [geo.xz(door_outline(-0.25), 3.1), geo.xz(door_outline(-0.25), WELL)], m["black"], False, False)),
+            geo.face("wellfloor", [(x, WELL, z) for x, z in door_outline(-0.25)], (0, -1, 0), m["black"])]  # fmt: skip
+    spin = [geo.xz(ports.circle(r, 16, CDX, CDZ), y) for r, y in ((17, WELL), (17, 19), (14, 18), (14, 19.4), (7.4, 19.4), (7.4, 12), (5.5, 10.6), (2, 10.6))]
     sled = [(-20, -18), (6, -24), (36, -46), (44, -30), (22, 4), (14, 20), (-14, 20)]
-    well += [geo.loft("spindle", spin, m["dark"], False, True), geo.prism("sled", ports.at(sled, CDX, CDZ), "y", 20.6, 24, m["gdark"]),
-             geo.cylinder("laser", 3.0, 18.4, 21, "y", m["gsteel"], (CDX + 21, CDZ - 17), 16, 0.4)]  # fmt: skip
+    well += [geo.loft("spindle", spin, m["dark"], False, True), geo.prism("sled", ports.at(sled, CDX, CDZ), "y", 20.6, WELL, m["gdark"]),
+             geo.cylinder("laser", 3.0, 18.4, 21, "y", m["gsteel"], (CDX + 21, CDZ - 17), 16, 0.4), live.spring(m)]  # fmt: skip
     return p, well
 
 
@@ -259,15 +263,16 @@ def controls(m, arts, ob):
     wells = [stadium(36.4, 10.9, -4.2, 44.7, 8), stadium(31.4, 10.9, 41.2, 44.2, 8), bar]
     geo.cut(sheet, [geo.prism("t", q, "y", -3, 6, None) for q in wells], m["black"])
     p.append(sheet)
-    p.append(geo.box("level", (66, 0.6, 2.4), (14.6, 1.6, 60.4), m["lens"], 0))
-    p += [dec(m, arts, "cdwin", (-45.4, 0.0, 61.4)), pale("MIN", -26.1, 62.4), pale("MAX", 55.4, 60.9), pale("VOLUME", -4.4, 52.9), pale("POWER", 41.2, 52.1)]
+    p += [*live.level(m), *live.cd_window(m)]
+    p += [pale("MIN", -26.1, 62.4), pale("MAX", 55.4, 60.9), pale("VOLUME", -4.4, 52.9), pale("POWER", 41.2, 52.1)]
     p += [dec(m, arts, "tri", (-19.9, 0.0, 62.2)), dec(m, arts, "tri", (49.4, 0.0, 61.2), (-1, 0, 0), (0, 0, -1))]
-    p.append(geo.box("wellback", (84, 0.5, 14), (8, 4.6, 37.5), m["black"], 0))
+    p.append(geo.box("wellback", (94, 0.5, 14), (13, 5.15, 37.5), m["black"], 0))
     vol = button(m, 33.8, 8.4, -4.2, 44.7, "dark", 1.3)
     geo.cut(vol, [geo.box("t", (0.7, 6, 12), (-4.2, 0, 38), None, 0)])
     p += [vol, button(m, 28.8, 8.4, 41.2, 44.2, "dark", 1.3)]
+    p[-1].name = "powerkey"
     p += [dec(m, arts, "chev", (-12.4, -1.34, 44.7)), dec(m, arts, "chev", (4.0, -1.34, 44.7), (-1, 0, 0), (0, 0, -1))]
-    p.append(geo.loft("lamp", [geo.xz(ports.circle(r, 10, 30.7, 52.4), y) for r, y in ((1.15, 0.2), (1.15, -0.3), (0.7, -0.5))], m["lampon"], False, True))
+    p.append(geo.loft("lamp", [geo.xz(ports.circle(r, 10, 30.7, 52.4), y) for r, y in ((1.15, 0.2), (1.15, -0.3), (0.7, -0.5))], m["lampoff"], False, True))
     # sockets
     vents = [geo.rrect(1.15, 4.8, 0.2, 1, -60.4 + 2.14 * i, 32.3) for i in range(6)]
     holes += vents
@@ -285,10 +290,12 @@ def controls(m, arts, ob):
     for x, z in doors:
         holes.append(geo.rrect(26.6, 14.0, 0.8, 2, x, z))
         p.append(flip(geo.loft("portfunnel", [geo.xz(q, y) for q, y in ((geo.rrect(27.0, 14.4, 1.0, 2, x, z), -0.02), (geo.rrect(26.2, 13.6, 0.8, 2, x, z), 0.4), (geo.rrect(23.6, 10.2, 0.6, 2, x, z + 1.2), 3.6), (geo.rrect(23.6, 10.2, 0.6, 2, x, z + 1.2), 9))], m["body"], False, False)))
-    p.append(geo.box("flap", (23.4, 1.4, 10.0), (doors[0][0], 4.3, 10.3), m["flap"], 0.4, 1))
+    p.append(geo.box("padflap", (23.2, 1.4, 9.9), (doors[0][0], 4.3, 10.3), m["flap"], 0.4, 1))
+    p += live.pad_well(m, doors[0][0], 15.3)
     p.append(geo.box("flap", (23.4, 1.0, 10.0), (doors[1][0], 9.2, 10.3), m["black"], 0))
     geo.cut(ob, [geo.prism("t", q, "y", -6, 12, None) for q in holes], m["black"])
     p.append(geo.box("fill_front", (130, 0.6, 32), (0, 5.4, 5), m["black"], 0))
+    geo.cut(p[-1], [geo.box("t", (24.4, 9, 11), (doors[0][0], 5.4, 9.8), None, 0)], m["black"])
     return p
 
 
@@ -304,9 +311,8 @@ def top(m, arts, ob):
         geo.bevel(s, 1.25, 3, 30)
     geo.cut(ob, slots, m["groove"])
     gap = lambda name, w, d, r, x, y, g, deep: [geo.prism(name, geo.rrect(w + 2 * g, d + 2 * g, r + g, 4, x, y), "z", H - deep, H + 5, None)]  # noqa: E731
-    geo.cut(ob, gap("t", 36.8, 106, 4, -41.6, 286, 0.3, 1.2), m["groove"])
-    out.append(geo.prism("cardlid", geo.rrect(36.8, 106, 4, 4, -41.6, 286), "z", H - 1.6, H, m["body"]))
-    out.append(geo.box("notch", (13, 1.6, 0.3), (-41.6, 339.4, H - 0.2), m["void"], 0))
+    out += live.card_well(m, ob)
+    out.append(geo.box("notch", (13, 1.0, 0.3), (-41.6, 339.9, H - 0.2), m["void"], 0))
     # handle: a bar in a well; it pops up on two arms when pushed at its front end
     geo.cut(ob, gap("t", 29.6, 187, 4, 0.6, 198.6, 1.1, 20), m["black"])
     out.append(geo.box("handlewell", (40, 196, 1.5), (0.6, 198.6, H - 21.6), m["black"], 0))
@@ -365,13 +371,14 @@ def chassis(m):
     window frame under each side cover."""
     k = m["chassis"]
     out = [geo.box("bulkhead", (133.6, 1, 280), (0, 27.5, 20), k, 0)]
+    geo.cut(out[0], [geo.box("t", (94, 9, 9), (-2.1, 27.5, z + 10.7), None, 0) for z in DRIVES], k)
     outer, inner = geo.rrect(366, 280, 1, 1, 203, 160), geo.rrect(300, 240, 1, 1, 212, 161)
     for s in (-1, 1):
         a, b = s * 66.6, s * 67.2
         out.append(geo.loft("sideframe", [geo.yz(p, x) for p, x in ((outer, a), (outer, b), (inner, b), (inner, a))], k, False, False, True))
         out.append(geo.box("shelf", (0.8, 44, 60), (-2 + s * 52.0, 37.6 - 0.6, 240), k, 0))
     out += [geo.box("shelf", (104.8, 44, 0.8), (-2, 37, z), k, 0) for z in (239.4, 299.6)]
-    out.append(geo.box("wellring", (124, 2, 124), (-2, 26, 74), k, 0))
+    out.append(geo.box("wellring", (124, 1.2, 124), (-2, 26.2, 74), k, 0))
     return out
 
 

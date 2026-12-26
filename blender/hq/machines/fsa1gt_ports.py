@@ -8,6 +8,7 @@ import commodore
 import geo
 import ports
 from machines import fsa1gt_case as case
+from machines import fsa1gt_live as live
 from machines import tv_fidelity14 as tv
 from machines.fsa1gt_case import DISK, HALF, JOY, SLOT, WINDOW
 from parts import mark
@@ -111,6 +112,8 @@ def sides(m, arts):
     a, b, z = DISK
     p.append(geo.box("drivebox", (0.6, b - a + 3, 35.5), (201.0, (a + b) / 2, 3.0), m["base"], 0))  # front of the drive's metal box
     p.append(geo.box("driveback", (0.6, b - a + 3, 11), (201.0, (a + b) / 2, z - 5.5), m["void"], 0))
+    geo.cut(p[-1], [geo.box("t", (4, b - a + 0.6, 7.8), (201.0, (a + b) / 2, z - 3.6), None, 0)], m["void"])
+    p += live.slit(m)
     p.append(geo.box("shutter", (0.8, b - a - 1, 6.0), (202.3, (a + b) / 2, z - 2.4), m["flap"], 0.3, 1))
     return p
 

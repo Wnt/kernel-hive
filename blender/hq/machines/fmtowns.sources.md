@@ -1,6 +1,6 @@
 # Fujitsu FM TOWNS desk set: what each detail is modelled from
 
-Code: `fmtowns.py`, `fmtowns_tower.py`, `fmtowns_rear.py`, `fmtowns_monitor.py`, `fmtowns_input.py`, `fmtowns_cables.py`, `fmtowns_art.py`.
+Code: `fmtowns.py`, `fmtowns_live.py`, `fmtowns_tower.py`, `fmtowns_rear.py`, `fmtowns_monitor.py`, `fmtowns_input.py`, `fmtowns_cables.py`, `fmtowns_art.py`.
 Seller photos (`photos/...`) are private references for comparison only: neither in this repo nor on any page.
 Short names: A = `photos/336840707868` (the followed tower, every side), K = `photos/188936548570` (keyboard), M = `photos/147560267987` (mouse),
 F2 = `photos/900083449690` (the same model as A: underside and open case), F20 = `photos/285714860948`, `more/` (a 20F, shared parts only), N = private stills
@@ -26,15 +26,15 @@ No published size of the tower was found. Check of the scale: the 3.5 inch drive
 | Side slots | 6 of 2.7 x 14.6 mm on both sides, one 7 mm hole on the right | A/01, 08, 13 | SCALED |
 | Fujitsu mark | 17.4 mm, with the loop | A/03 | SCALED, redrawn |
 | Drive recess | funnel 128 x 65 to 108 x 58 mm, 11 mm deep, bar between, black strip with 0 and 1 | A/03, 04 | SCALED; depth ESTIMATE |
-| 3.5 inch drives | 101.6 x 25.4 mm: slit, shutter field, finger hollow, lamp, eject button | A/03 | SCALED; relief depths ESTIMATE |
+| 3.5 inch drives | 101.6 x 25.4 mm: slit under a sprung flap, finger hollow, lamp, eject button | A/03 | SCALED; relief depths ESTIMATE |
 | OPEN button | 12.4 mm in a 14.4 mm well | A/04 | SCALED |
 | CD door | 128 x 121 mm with an arch, smoked ring 105 mm, hub 51 mm, mark 41 mm | A/04 | SCALED |
 | Ring lettering | "FUJITSU PERSONAL COMPUTER" on the arc | A/04, F20/02 | SCALED, stand-in Nimbus Sans |
 | Compact Disc mark | 21.6 mm | A/04, F20 | SCALED, redrawn |
 | Behind the CD door | black well, round spindle, sled | F2/09, N | well and spindle confirmed, sizes ESTIMATE |
-| Level display and labels | field 129 x 34 mm; MIN, MAX, VOLUME, POWER; embossed CD window | A/04 | SCALED |
-| Volume and power buttons | split oval 34 x 8.4, oval 29 x 8.4 mm, green lamp | A/04 | SCALED |
-| Front sockets | keyboard mini-DIN, MIC and PHONES 3.5 mm, two PAD & MOUSE openings (left flap shut, right one open for the plug) | A/04, more/ | SCALED; pin layout of the round socket stand-in |
+| Level display and labels | field 129 x 34 mm; MIN, MAX, VOLUME, POWER; CD window | A/04 | SCALED |
+| Volume and power buttons | split oval 34 x 8.4, oval 29 x 8.4 mm | A/04 | SCALED |
+| Front sockets | keyboard mini-DIN, MIC and PHONES 3.5 mm, two PAD & MOUSE openings (left flap shut, right one pushed in for the mouse plug) | A/04, more/ | SCALED; pin layout of the round socket stand-in |
 | Top | 6 air slots 114 mm, folding handle 29.6 x 187 mm with PUSH, card lid 37 x 106 mm | A/05, 11 | SCALED; well depths ESTIMATE |
 | Underside | 20 air holes in two groups, moulded disc 20 mm, 3 slots, round front feet, oval rear feet, two square windows with bare metal | F2/07 | SCALED, about 3 mm; the sticker left out |
 | Open case | light grey sheet frame: bulkhead behind the front, drive box, a window frame under each side cover; the bay stays empty | F2/08, N | shape from photos, simplified; sizes ESTIMATE |
@@ -72,6 +72,27 @@ No published size of the tower was found. Check of the scale: the 3.5 inch drive
 | Display mains cord | goes into the outlet of the tower | MAN | plug shape ESTIMATE |
 | Tower mains plug | lies on the desk behind | none | ESTIMATE |
 | Desk arrangement | tower on the right of the display, 15 mm apart, keyboard in front, mouse on the right | DESK, N (four sets) | from photos; cord routes free |
+
+## Lamps and parts that open
+
+Code: `fmtowns_live.py`. LIT = two photos of a running 20F of the same case (`muut-lahteet-2026-12-22/fmtowns/pistoke-etu-liittimet-1.jpg` and `-2.jpg`: a disc being read,
+sound playing). DOOR2 = F2/09, the CD door of the followed model standing open. DOOR20 = `video-frames/fmtowns/drives/cd-luukku-auki-tQIolLW6oaw-05m10s.jpg` (20F, a disc in the door);
+ZYg 04m10 = the same door of a 2F from the front. The keyboard FMT-KB105 has **no lamps** (K/04, K/05, video pFvnROFlgCc 08m05).
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| `lamp_power` | round lens left of the word POWER, yellow-green when lit, dark green when off | A/04 (off), LIT | colour from LIT |
+| `lamp_cd` | the word CD under a bracket in the label sheet; faint lines when off, green while a disc is read | A/04 (off), LIT 1 | colour from LIT; size SCALED |
+| `lamp_level_0..9` | ten bars from MIN to MAX, seven green, three red: the sound level | LIT 2 (green bars), front board of a 20F (`sisus-etupaneeli-2.jpg`: 7 green, 3 red) | count from the 20F; the red when lit ESTIMATE |
+| `lamp_fd0`, `lamp_fd1` | window 5.4 x 2.7 mm in the front of each drive | A/03, 04: a dark reddish window when off | place SCALED; red when lit ESTIMATE, no photo of a lit one |
+| `lamp_monitor` | round lens over the display's button, green | LIT 1 and 2, `video-frames/fmtowns/monitor` | from the photos |
+| `door_cd` | the whole door tips forwards on its lower edge, 62 degrees, when OPEN is pressed; spring and toothed arm of a brake at the hinge | DOOR2, ZYg 04m10, DOOR20 | hinge and direction from the photos; angle SCALED, 8 degrees either way; 0.9 s ESTIMATE |
+| Inner side of the door | smoked moulding with a rim, disc clamp, four ledges for the disc | DOOR2 | shape from the photo; rim 10 mm deep and sizes ESTIMATE |
+| Behind the CD door | black well 25 mm deep, spindle, sled with its lens | DOOR2, ZYg 04m10 | depth ESTIMATE |
+| `flap_fd0`, `flap_fd1` | sprung dust flap 91 x 6 mm in the slot, swings inwards on its upper edge; rails, top plate and head behind it | A/03, 04 (flap shut); mechanism from no photo | mechanism ESTIMATE |
+| `flap_pad` | flap of the left PAD & MOUSE opening, swings inwards on its upper edge; nine-way connector with pins behind it | A/04 (shut), LIT (plugs in both) | hinge and depth ESTIMATE; the right flap stays pushed in, the mouse plug is there |
+| `lid_card` | lid of the memory card slot in the top cover; it tips up on its front edge | lid A/05; opening without its lid: ZYg 06m20, `kotelo-kylki-kahva-1.jpg`; slot `liittimet-kortti-1.jpg` (20F) | slot SCALED; hinge ESTIMATE (finger notch at the rear edge) |
+| `button_cd`, `button_power`, `button_fd0`, `button_fd1` | OPEN, POWER and the two eject buttons go in 0.8 to 2 mm | A/03, 04 | travel ESTIMATE |
 
 ## Inside
 
