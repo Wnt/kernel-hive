@@ -49,9 +49,10 @@ def materials(a):
         "plate": pl.material("plate", "#858a87", 0.5),
         "steel": pl.material("steel", "#c4c4c0", 0.3, 0.9),
         "gold": pl.material("gold", "#c9a85a", 0.35, 0.8),
-        "ocp": pl.material("ocp", "#566070", 0.62, normal=0.25, **g),
-        "ocpdark": pl.material("ocpdark", "#383c49", 0.6),
-        "drive": pl.material("drive", "#4e5866", 0.6, normal=0.2, **g),
+        "ocp": pl.material("ocp", "#566070", 0.55, normal=0.05, **g),
+        "ocpdark": pl.material("ocpdark", "#434a59", 0.6),
+        "ocplip": pl.material("ocplip", "#98a2b4", 0.5),  # edges that catch the light in CM 0622
+        "drive": pl.material("drive", "#4e5866", 0.6, normal=0.06, **g),
         "chrome": pl.material("chrome", "#eeeae2", 0.16, 1.0),
         "shade": pl.material("shade", "#465564", 0.6),
         "edge": pl.material("edge", "#28231e", 0.5),
