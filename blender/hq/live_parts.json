@@ -103,7 +103,7 @@
  "onyx": {"wave": 5, "lamps": ["power", "fault", "ac_1_normal", "dc_1_normal", "ac_2_normal", "dc_2_normal"], "opens": ["door_upper", "door_lower", "door_controller", "door_rear"], "ask": ""},
  "fuel": {"wave": 5, "lamps": ["power", "cd", "caps", "num", "scroll"], "opens": ["door_front", "tray_cd"], "ask": ""},
  "voyager": {"wave": 5, "lamps": ["power", "caps", "num", "scroll", "compose"], "opens": ["flap_fd0"], "ask": ""},
- "ultra45": {"wave": 5, "lamps": ["power", "hd", "caps", "num", "scroll", "compose"], "opens": [], "ask": "a slot drive"},
+ "ultra45": {"wave": 5, "lamps": ["power", "net", "link", "net_1", "link_1", "monitor", "source_0", "source_1", "caps", "num", "scroll", "compose", "mouse"], "opens": [], "ask": "settled: a slot drive, no tray and no door; the fault lamp beside the power lamp is a dead lens (service manual, tables 1-2 and 8-1); net_1 and link_1 belong to the second, unused port"},
  "ultra80": {"wave": 5, "lamps": ["power", "monitor", "caps", "num", "scroll", "compose"], "opens": [], "ask": ""},
  "blade1000": {"wave": 5, "lamps": ["power", "cd", "card", "monitor", "caps", "num", "scroll", "compose"], "opens": ["tray_cd"], "ask": ""},
  "g4cube": {"wave": 5, "lamps": ["power", "monitor", "caps", "num"], "opens": [], "ask": ""},

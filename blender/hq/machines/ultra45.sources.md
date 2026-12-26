@@ -1,6 +1,6 @@
 # Sun Ultra 45: what each detail is modelled from
 
-Code: `ultra45.py`, `ultra45_case.py`, `ultra45_rear.py`, `ultra45_art.py`; monitor, keyboard and mouse are imported unchanged from `ultra.py` (their rows are in `ultra20.sources.md`).
+Code: `ultra45.py`, `ultra45_case.py`, `ultra45_rear.py`, `ultra45_art.py`, `ultra45_live.py`; monitor, keyboard and mouse are imported unchanged from `ultra.py` (their rows are in `ultra20.sources.md`).
 "Handbook" is the Sun System Handbook's page of the machine: front zoom at 2.30 pixels a mm and rear zoom at 2.31, both straight on. "Service manual" is Sun 819-1892-12,
 "Installation Guide" 819-1891-11, "Just the Facts" Sun's sales document of 10 December 2007. "Unit photos" are OSnews' pictures of a used machine; the stickers on it are left out.
 The photos were looked at and measured; nothing of them is in this repo. MEASURED: a figure printed by Sun. SCALED: read off a photo or a drawing.
@@ -42,6 +42,23 @@ The photos were looked at and measured; nothing of them is in this repo. MEASURE
 | HD-15 plug, its thumbscrews, cable routes | | none found | ESTIMATE |
 
 Left out: serial and asset labels, the stickers of the used machine, approval numbers that cannot be read, the names pressed into the card's bracket, the power cords.
+
+## Lamps and parts that open
+
+Code: `ultra45_live.py`. SM = service manual 819-1892-12.
+
+| Lamp or part | Place and unlit look | Meaning and lit colour | Status |
+|---|---|---|---|
+| `lamp_power` | the lamp under the sign "OK", dark green when unlit: Handbook, front zoom | SM tables 1-2 and 8-1: green, on when the workstation is on, blinks in low-power mode | place, look, colour, meaning: photo + document; shade ESTIMATE |
+| The lamp under the triangle | dark amber lens: Handbook, front zoom | SM tables 1-2 and 8-1: fault LED, not functional. It never lights, so it is a plain lens and no `lamp_` | photo + document |
+| No disk lamp, no DVD lamp | SM table 1-2 lists every part of the front | the list had `hd`: taken out | document |
+| `lamp_link`, `lamp_net` | in the upper network socket (port 0): green below, amber above, beside the opening: Handbook, rear zoom | SM table 8-2: green link, amber activity | place and colours: photo + document; shades when lit ESTIMATE |
+| `lamp_link_1`, `lamp_net_1` | the same in the lower socket (port 1) | the second port, which nothing uses | as above |
+| `lamp_monitor`, `lamp_source_0`, `lamp_source_1`, `lamp_num`, `lamp_caps`, `lamp_scroll`, `lamp_compose`, `lamp_mouse` | the Ultra 20's display, Type 7 keyboard and mouse | see `ultra20.sources.md` | see there |
+| No tray | SM, specifications and table 1-2: "DVD-dual drive, slot loading"; the slot is seen in Handbook, front zoom, and unit photo 4 | the drive takes the disc through its slot | photo + document |
+| No door or flap | the front is one bezel with a fixed panel and a mesh: the same photos; the panel comes out only with the module (SM 4.3) | | photo + document |
+| `button_cd` | bar under the slot; SM table 1-2 calls it the eject button | ejects the disc; nothing of the drive moves | photo + document; travel 0.8 mm ESTIMATE |
+| `button_power` | round button left of the lamps | SM table 1-2 | photo + document; travel 0.8 mm ESTIMATE |
 
 ## Inside
 
