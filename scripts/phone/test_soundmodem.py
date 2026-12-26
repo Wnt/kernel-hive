@@ -195,6 +195,24 @@ class LostPageTest(unittest.TestCase):
         s.frame(MCF)
         self.assertTrue(s.done)
 
+    def test_a_lost_answer_to_the_test_signal(self):
+        """It greets and tests again, three times, and does not wait for ever."""
+        clock = Clock()
+        s = Sender(self.out, clock, Fax([Page(DCS, some_page())]))
+        s.frame(ANY_FAX)
+        for _ in range(3):
+            s.sent()
+            s.sent()
+            clock.t += 5
+            s.tick()
+            self.assertEqual(self.out.all[-1], DCS)
+            self.assertFalse(s.over)
+        s.sent()
+        s.sent()
+        clock.t += 5
+        s.tick()
+        self.assertTrue(s.over)
+
 
 class WhiteLineTest(unittest.TestCase):
     def test_nothing_follows_a_white_line(self):
