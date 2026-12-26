@@ -1127,6 +1127,11 @@ def cornice(kit, shell):
         kit.grid(name, part, tuple(part[0][m] + face * 50), crease=180, small=small)
     # The back of the lamps would light the wall inside the lip.
     kit.grid("dark", [ring(-0.08, 0.026), ring(0.11, 0.026)], "down", small=True)
+    # Over the way in there is no wall behind the lip: close its back, or that dark shows on the way through.
+    low, high = ring(*nose[0]), ring(*nose[-1])
+    door = shell.point(len(shell.seams) - 1, shell.seam(len(shell.seams) - 1, s), s)
+    over = np.linalg.norm((low - door)[:, [0, 2]], axis=1) < 1.7
+    kit.strip("shell", low[over], high[over], tuple(door * (3, 1, 3)))
     # Many short lamps: long ones would show over the lip where the wall bends, and leave cones on the vault.
     line = ring(0.07, 0.055)
     run = lengths(line)
