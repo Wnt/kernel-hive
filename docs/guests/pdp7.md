@@ -1,0 +1,62 @@
+# pdp7 guest
+
+The museum's DEC PDP-7 with the first Unix (1969) and Space Travel. In the 3D hall the exact model `pdp7` still
+stands without a station (see [Opening it](#opening-it)).
+
+- Slot / UDP / display: `232` / `54232` / `:232`; container uid base 2883584
+- What runs here: Xvfb 1440x1080, `pdp7-glass` (the window) and SIMH's `pdp7`, in a systemd-nspawn container without a network
+- Input: keys over XTEST; no pointer
+- Reset: relaunch from a fresh copy of the disk; the prompt stands on the paper in under 7 s
+- Builder: `scripts/build-guests/tiles/pdp7.sh`; assets `/data/vms/streamhost/assets/pdp7` (5 MB)
+- Credentials: the window logs in as `ken`, password `ken`, both of the pdp7-unix project
+- State: hidden (`listing` in the registry); `/os/pdp7` works for whoever has the address
+
+## The container's Debian tree is the CDC 6600's
+
+As for [`pdp1`](pdp1.md): `PDP7_ROOTFS` points at `assets/cdc6600/rootfs`, read-only under a throwaway overlay.
+**Do not remove or replace that tree without starting this station afterwards.** It needs `/usr/bin/Xvfb`, libX11,
+libutil and libm from it.
+
+## What is emulated
+
+- [Open SIMH](https://github.com/open-simh/simh) 87eb7d5e as a PDP-7 with 8K words, EAE and an RB09 disk.
+- [pdp7-unix](https://github.com/DoctorWkt/pdp7-unix) 555eb30: kernel, shell, editor, assembler and games from the scanned
+  listings in the archive of the Unix Heritage Society, with some commands written by the project.
+- `scripts/pdp7/patches/simh-graphic2.patch`: SIMH knows only the text of the GRAPHIC-2 display. The patch draws the
+  display list of a program too, after Bell Labs' memo on the device, and publishes the lines in shared memory.
+- `scripts/pdp7/glass`: the window. It starts SIMH, logs in, prints the paper, draws the scope and the card.
+- `scripts/pdp7/machine`: SIMH's script and the disk's layout, with `hello.b`, `make` and `notes` of the museum.
+
+`PDP7_CPS` is the Teletype's speed (30; a Model 33 did 10), `PDP7_KIPS` the thousands of instructions a second in Unix
+(1200; the real machine did about 300, an estimate from its 1.75 µs cycle). Space Travel always runs at 300.
+`PDP7_ZOOM` is the number of steps of scale taken at the start of the game, without which the Earth is a dot.
+
+When the daemon stops the window, SIMH misses its heartbeat and stops itself.
+
+## Load
+
+Measured on labhost:
+
+| | window, of one core | Xvfb | SIMH | instructions a second |
+|---|---|---|---|---|
+| Unix at the prompt | under 1 % | 0 % | 3 % | 1 153 000 |
+| Space Travel | 28 % | 4 % | 1 % | 294 000 |
+
+Memory (RSS): window 16 MB, Xvfb 12 MB, SIMH 9 MB.
+
+## What does not work
+
+- `dttt`, tic-tac-toe on the display, needs a light pen, which is not made.
+- There is no sound.
+- The kernel folds what the Teletype sends to lower case, so capitals cannot be typed into a file.
+- Keys typed while a command prints mix with its output on the paper, as on the real one.
+
+## Rights
+
+The README of pdp7-unix says that the rights to the scanned listings are Micro Focus', and the rest is GPL-3.0. The operator
+decides whether that is enough for a listed exhibit.
+
+## Opening it
+
+Decide the rights above, then remove `listing` from `registry/stations/pdp7.json`. The hall then takes the model for a
+station, and `/posters/pdp7/desktop.webp`, now a picture of the whole machine, has to become a picture of the screen.
