@@ -133,7 +133,7 @@ def build(a, arts):
     controls = {
         "lamp_power": {"of": "system", "parts": live.named(lid, "led"), "at": (x + 154.4, y + vic20_case.BADGE, z + vic20_case.ztop(vic20_case.BADGE) + 2), "on": "#ff2b1c"},
         **c2n.controls(rec, AT_REC),
-        **live.controls_1702(mon, AT_MON),
+        **live.controls_1702(mon, AT_MON, 40),
     }
     hinge = {"pivot": (x, y + c64.REAR, c64.PART), "axis": (1, 0, 0), "deg": -75, "order": 1}
     return {
