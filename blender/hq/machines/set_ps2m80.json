@@ -1,0 +1,81 @@
+{
+ "name": "Keyboard, mouse and leads of the PS/2 Model 80",
+ "stations": [],
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    1.5,
+    1.7,
+    1.2
+   ],
+   [
+    0.55,
+    0.75,
+    0
+   ],
+   34,
+   1400,
+   1100
+  ],
+  "nappis": [
+   [
+    0.65,
+    1.3,
+    0.95
+   ],
+   [
+    0.63,
+    0.72,
+    0.2
+   ],
+   34,
+   1400,
+   1000
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 1987",
+  "intro": "A Model M keyboard and a PS/2 mouse with their leads to the Model 80 on the floor.",
+  "dims": [
+   [
+    "Keyboard",
+    "IBM Model M"
+   ],
+   [
+    "Mouse",
+    "IBM PS/2 mouse, two buttons"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     1.5,
+     1.7,
+     1.2
+    ],
+    [
+     0.55,
+     0.75,
+     0
+    ],
+    34
+   ],
+   [
+    "Keyboard",
+    [
+     0.65,
+     1.3,
+     0.95
+    ],
+    [
+     0.63,
+     0.72,
+     0.2
+    ],
+    34
+   ]
+  ]
+ }
+}
