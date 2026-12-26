@@ -1,0 +1,18 @@
+; The museum's PDP-7 with the first Unix. Started by pdp7-glass in its work directory.
+set cpu 8k
+set cpu eae
+set tti unix
+; RB09 fixed-head disk. A word passes the head in 6.5 us, two instructions; SIMH assumes ten.
+set rb ena
+dep rb time 2
+att -q rb image.fs
+; Bell Labs GRAPHIC-2 display, published in shared memory (KH_G2_SHM)
+set g2in ena
+set lpt disa
+set drm disa
+set dt disa
+; Instructions between sleeps of 10 ms: quick until the log-in, then the window sets the speed.
+; The real one took 1.75 us a cycle, about two cycles an instruction: 300 a millisecond.
+set throttle 30000/10
+load /opt/pdp7/boot.rim 010000
+go

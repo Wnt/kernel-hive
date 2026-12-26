@@ -61,6 +61,8 @@ Measured on labhost at 30 frames a second, the machine's own time at 1.000 of re
 | Snowflake | 14 % | 2 % |
 | Expensive Typewriter | 11 % | |
 
+On the station the video costs more than the machine: with Spacewar! Xvfb takes 15 % and the daemon 20 % of a core.
+
 `PDP1_STATS=1` in the container's environment writes speed and load to `work/pdp1view.log` every five seconds.
 
 ## Opening it
