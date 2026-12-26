@@ -2,16 +2,16 @@
  "name": "Silicon Graphics Onyx",
  "views": {
   "plugi_mon": [[0.93, 0.95, -0.33], [0.985, 0.862, -0.17], 36, 1400, 1000],
-  "plugi_kuva": [[0.1, 0.78, -0.72], [0.017, 0.715, -0.53], 36, 1400, 1000, ["doors"]],
-  "plugi_nappis": [[0.03, 0.69, -0.7], [-0.05, 0.633, -0.53], 34, 1400, 1000, ["doors"]],
+  "plugi_kuva": [[0.1, 0.78, -0.72], [0.017, 0.715, -0.53], 36, 1400, 1000, ["door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"]],
+  "plugi_nappis": [[0.03, 0.69, -0.7], [-0.05, 0.633, -0.53], 34, 1400, 1000, ["door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"]],
   "plugi_vasen": [[0.72, 0.86, 0.24], [0.795, 0.738, 0.375], 36, 1400, 1000],
   "sarja": [[2.6, 1.9, 3.2], [0.62, 0.68, 0], 36, 1500, 1300],
   "sarjaedesta": [[0.65, 0.95, 5.2], [0.65, 0.78, 0], 24, 1500, 1300],
   "sarjataka": [[1.6, 1.7, -3.4], [0.6, 0.6, 0], 36, 1500, 1300],
   "sarjaylh": [[0.65, 5.6, 0.01], [0.65, 0, 0], 26, 1500, 1100],
   "lattia": [[0.95, 0.75, -1.6], [0.35, 0.1, -0.45], 38, 1500, 1100],
-  "plugit": [[0.06, 0.74, -0.98], [0.0, 0.67, -0.516], 30, 1500, 1000, ["doors"]],
-  "nousu": [[0.25, 0.5, -1.5], [0.05, 0.36, -0.55], 34, 1100, 1400, ["doors"]],
+  "plugit": [[0.06, 0.74, -0.98], [0.0, 0.67, -0.516], 30, 1500, 1000, ["door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"]],
+  "nousu": [[0.25, 0.5, -1.5], [0.05, 0.36, -0.55], 34, 1100, 1400, ["door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"]],
   "monplugi": [[0.8, 1.05, -0.75], [0.985, 0.86, -0.2], 30, 1400, 1000],
   "kaapinalta": [[0.25, 0.22, -1.15], [0.05, 0.12, -0.58], 34, 1500, 900],
   "yleis": [
@@ -136,7 +136,7 @@
    970,
    1294,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ],
    0.7
   ],
@@ -155,7 +155,7 @@
    1200,
    1600,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "ref_logo": [
@@ -263,7 +263,7 @@
    1900,
    900,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "ref_ir": [
@@ -281,7 +281,7 @@
    1900,
    800,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "ref_cc2": [
@@ -299,7 +299,7 @@
    1500,
    1400,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "cc2a": [
@@ -317,7 +317,7 @@
    1500,
    1200,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "cc2b": [
@@ -335,7 +335,7 @@
    1500,
    1200,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "ref_twist": [
@@ -353,7 +353,7 @@
    1300,
    1100,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "ref_power": [
@@ -371,7 +371,7 @@
    1600,
    900,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "ref_cc1": [
@@ -389,7 +389,7 @@
    1300,
    1300,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "auki": [
@@ -467,7 +467,7 @@
    1100,
    1100,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "ref_scsi": [
@@ -485,7 +485,7 @@
    1500,
    1200,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "sormet": [
@@ -503,7 +503,7 @@
    1500,
    1200,
    [
-    "doors"
+    "door_upper", "door_lower", "door_controller", "lamp_power", "lamp_fault", "door_rear"
    ]
   ],
   "aukiovi": [
