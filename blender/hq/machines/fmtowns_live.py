@@ -35,14 +35,15 @@ def band(pts, w):
 
 
 def cd_window(m):
-    """The word CD under its bracket: faint lines in the sheet until they light up."""
+    """The word CD in its frame: faint lines in the sheet until they light up."""
     x, z = -45.4, 61.4
     y0, y1 = 0.0, 0.3
     frame = [(-8.6, -2.6), (-8.6, 2.7), (8.6, 2.7), (8.6, -2.6), (8.0, -2.6), (8.0, 2.1), (-8.0, 2.1), (-8.0, -2.6)]
+    foot = [(-8.6, -2.6), (8.6, -2.6), (8.6, -3.2), (-8.6, -3.2)]
     arc = lambda a, b, n: [(math.cos(math.radians(a + (b - a) * i / n)), math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]  # noqa: E731
     c = [(-2.1 + 1.6 * p, 1.35 * q - 0.5) for p, q in arc(45, 315, 9)]
     d = [(0.7, 0.85), (0.7, -1.85), *((2.0 + 1.3 * p, 1.35 * q - 0.5) for p, q in arc(-90, 90, 6)), (0.95, 0.85)]
-    return [geo.prism("cdlamp", ports.at(q, x, z), "y", y0, y1, m["cdoff"]) for q in (frame, band(c, 0.5), band(d, 0.5))]
+    return [geo.prism("cdlamp", ports.at(q, x, z), "y", y0, y1, m["cdoff"]) for q in (frame, foot, band(c, 0.5), band(d, 0.5))]
 
 
 def level(m):

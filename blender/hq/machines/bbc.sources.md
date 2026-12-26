@@ -26,7 +26,7 @@ Photo folders (all under the reference store): `E1` = `ebay-2026-12-22/bbc-micro
 | Lamps `lamp_tape`, `lamp_caps`, `lamp_shift` | three red domes, 19 mm pitch, two-line names: cassette motor, caps lock, shift lock; dark red while off | WF, E2 03 rectified; caps lock lit red in X kotelo-kokonaan-bbcb-cub1431-01 | SCALED; lit shade by eye |
 | Clear strip | 373 x 30 mm, dark backing sheet, clear ends | WF, G1 | SCALED; height 3.5 ESTIMATE |
 | Speaker slots | 7, 3.5 x 18 mm, 6.45 pitch, round ends | E2 03, G1 | SCALED |
-| Lettering on strip | BRITISH BROADCASTING CORPORATION over MICROCOMPUTER SYSTEM, slab capitals, widths and heights from the photo | WF rectified, G1 | SCALED |
+| Lettering on strip | BRITISH BROADCASTING CORPORATION over MICROCOMPUTER SYSTEM, light slab capitals 2.15 and 2.8 mm high, the lower line a little heavier; widths from WF, heights and weight from a close photograph of a Model B from above (X) | WF rectified, G1 | SCALED |
 | Owl | 98 dots on a staggered 16 x 20 half-step grid, 14 x 17.2 mm | E1 02 and E2 03, dot by dot | MEASURED pattern, SCALED size |
 | Rear label | black film 291 x 47 mm, notched round two slots; lettering | WR rectified, E1 11 | SCALED |
 | Rear slots | 99 and 101 x 6.5 mm, above the label | WR, E1 10-11 | SCALED |
