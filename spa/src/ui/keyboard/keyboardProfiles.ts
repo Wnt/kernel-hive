@@ -495,6 +495,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // Dragon 32: BASIC only, but BREAK and CLEAR are real keys with no PC label,
   // so it takes its own two-button family rather than the generic rows.
   dragon32: 'dragon',
+  trs80m3: 'dragon', // BREAK is Esc and CLEAR is Home here too
   // Oric Atmos: a BASIC prompt and nothing else, and no key a PC keyboard
   // lacks — MAME maps the host's keys onto the Oric matrix by position, and the
   // Atmos layout is ASCII-shaped. Its two extra keys (FUNCT and the Oric's own

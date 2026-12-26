@@ -1,0 +1,2 @@
+SET *KI KI/DVR (TYPE)
+EDIT:1

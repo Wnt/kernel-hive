@@ -333,6 +333,19 @@ then `dl.php` — and another of which addresses its file by an opaque numeric i
 | `baller_sources.zip` (Ballerburg sources) | `63fb6c5aa14f4f912e4d5cff61f42fa35951932d0635b185e14da434212ed593` | 66 041 | same author site | **freely-fetchable-pinned** — same PD grant; shipped in the guest's `ORIGINAL/` folder alongside the binary |
 | `pacman_for_gem_0_25.zip` (Pacman for GEM 0.2.5) | `6f33a9e7371f9fb6bd635dd6d67250e1c5adc6c0b44b609e726e0fed84f5fe3e` | 177 423 | `atarimania.com/pgedump.awp?id=31902` — an opaque numeric id, not a filename | **abandonware-URL** — freeware; the original archive's own terms permit redistribution. Private exhibit, never committed |
 
+#### `atarist` — the Roland MT-32
+
+In `/data/vms/streamhost/assets/atarist/`, never committed; hashes are in `check-assets.sh` and
+`lib/atarist-mt32.sh`. `atarist-mt32.sh --fetch` gets the program and the songs.
+
+| file | size | source | class / terms |
+|---|---|---|---|
+| `mt32_ctrl.rom` (control 1.07), `mt32_pcm.rom` | 65 536, 524 288 | archive.org item `mt32.cm32.rom.sets` | **preservation-source** — Roland copyright. Private exhibit |
+| `mtpro36.zip` (Master Tracks Pro 3.6) | 207 565 | `exxosforum.co.uk/atari/mirror/tamw/` | **freely-fetchable-pinned** — released to Atari users by its owner GVOX |
+| `underworldmidi.zip`, `underworld2midi.zip` | 35 291, 37 034 | `oocities.org/ukcave/files/` | **abandonware-URL** — music of the two games (Origin). Private exhibit |
+| `*.MTS` | | the songs as saved by Master Tracks Pro, labelled by `mt32_song.py label` | as the songs |
+| `hatari-mt32` | | built by `emulators/build-hatari-mt32.sh` | GPLv2+, with libmt32emu (LGPL 2.1+) |
+
 ### `base-media` — the four blobs captured into the frozen bridge seed
 
 These are on **no host path**. They live inside

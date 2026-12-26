@@ -306,6 +306,12 @@ ROWS=(
   "req-file|atarist|Ballerburg (Eckhard Kruse, PD)|/data/vms/streamhost/stations/atarist/assets/atarist-apps/baller.zip|sha256:8bcb4214cc6a30c02413f73923cabcf65437b9294f6148f3018f01bac9115d45|freely-fetchable-pinned"
   "req-file|atarist|Ballerburg sources (Eckhard Kruse, PD)|/data/vms/streamhost/stations/atarist/assets/atarist-apps/baller_sources.zip|sha256:63fb6c5aa14f4f912e4d5cff61f42fa35951932d0635b185e14da434212ed593|freely-fetchable-pinned"
   "req-file|atarist|Pacman for GEM 0.2.5 (atarimania pgedump id=31902)|/data/vms/streamhost/stations/atarist/assets/atarist-apps/pacman_for_gem_0_25.zip|sha256:6f33a9e7371f9fb6bd635dd6d67250e1c5adc6c0b44b609e726e0fed84f5fe3e|abandonware-URL"
+  # -- atarist: the MT-32 on its MIDI port (docs/guests/atarist.md)
+  "req-file|atarist|Roland MT-32 control ROM 1.07 (archive.org mt32.cm32.rom.sets)|/data/vms/streamhost/assets/atarist/mt32_ctrl.rom|sha256:a73a06c23ed38370e58a11fb1b86f7ea4c547061a60d7aa62bae446235fd2dff|preservation-source"
+  "req-file|atarist|Roland MT-32 PCM ROM (archive.org mt32.cm32.rom.sets)|/data/vms/streamhost/assets/atarist/mt32_pcm.rom|sha256:d9164063f293410cf33f2f64cdcea6893b44723fe41938e07ec9aef58b406238|preservation-source"
+  "req-file|atarist|Master Tracks Pro 3.6 (atarist-mt32.sh --fetch)|/data/vms/streamhost/assets/atarist/mtpro36.zip|sha256:f6e08f4339399c6d7e79b3c14c4b8dae34e2c8c6063d0901187ad0f40f7f3b01|freely-fetchable-pinned"
+  "req-file|atarist|Ultima Underworld songs for the MT-32 (atarist-mt32.sh --fetch)|/data/vms/streamhost/assets/atarist/underworldmidi.zip|sha256:b39c29da390cfe73b1bcf8429d9acf4e567b733da85e2bd0067866e6bba97e5d|abandonware-URL"
+  "req-file|atarist|Ultima Underworld II songs for the MT-32 (atarist-mt32.sh --fetch)|/data/vms/streamhost/assets/atarist/underworld2midi.zip|sha256:c73402208fd0b1b2d2931b6b242431bcad5dffb9302f1652ec01805c6bbabe70|abandonware-URL"
   # -- c128: one file, one mirror (zimmers.net). c128.sh re-fetches when the host
   # copy is absent; the row exists so a dead mirror is discovered at preflight.
   "req-file|c128|Commodore CP/M 3.0 system disk for the C128 (Z80 side)|/data/vms/streamhost/stations/c128/media/cpm.d64|sha256:69159226bf1996d8fc8c8921f094cd03955c7a8b9ecf800069d1c369dc6e5a1d|preservation-source"

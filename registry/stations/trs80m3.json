@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "id": "trs80m3",
+  "era_year": 1980,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 103,
+        "prelude": "",
+        "value": {
+          "key": "trs80m3",
+          "script": "tiles/trs80m3.sh",
+          "outputDir": "native/trs80m3",
+          "class": "retro",
+          "estimated": "~6m",
+          "automation": "full",
+          "produces": "model3.rom and two diskettes, LDOS with the menu and the programs; the sources hash verified",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/trs80m3",
+      "qmp": null,
+      "pointer_mode": "none",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54252,
+      "notes": "HOST-NATIVE sdl2trs with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and drive lamps vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/trs80m3/x11-runtime.sh; reset=relaunch with fresh diskettes. F10 is the reset button of the machine."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 109,
+    "bindingOrder": 137,
+    "goldenOrder": 109,
+    "bringUpGroup": 6,
+    "signalOrder": 130,
+    "stationsManifestPrelude": "\n# trs80m3 — Tandy TRS-80 Model III (1980), host-native sdl2trs, LDOS 5.3.1. Keyboard only.\n",
+    "bindingPrelude": ""
+  },
+  "stationDir": "trs80m3",
+  "lifecycle": "production",
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54252,
+    "fps": 60,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "none",
+      "backend": "vicesock",
+      "method": "none",
+      "absolute": false,
+      "present": false,
+      "device": "ioport-keyboard",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 252
+  },
+  "guestDoc": "docs/guests/trs80m3.md",
+  "credentialsRef": "guest/trs80m3",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "trs80m3",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_INPUT_BACKEND": "vicesock",
+      "SH_AUDIO": "on",
+      "SH_CAPTURE": "shm",
+      "SH_X11_DISPLAY": ":252",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/trs80m3/trs80m3_cmd",
+      "SH_SHM_PATH": "/data/vms/streamhost/stations/trs80m3/fb.shm",
+      "SH_PORT": "54252",
+      "SH_FPS": "60",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/trs80m3/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/trs80m3/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "vmidLabel": 252,
+    "bringUpOrder": 137,
+    "x11": {
+      "display": ":252",
+      "geometry": "1024x768x32",
+      "capture": "shm",
+      "launcher": "streamhost/stations/trs80m3/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "trs80m3",
+        "--udp",
+        "54252",
+        "--x11",
+        "--x11-display",
+        ":252",
+        "--capture",
+        "shm",
+        "--pointer",
+        "none",
+        "--input-backend",
+        "vicesock",
+        "--audio",
+        "on",
+        "--fps",
+        "60",
+        "--x11-runtime-file",
+        "$T/trs80m3/x11-runtime.sh",
+        "--aux-file",
+        "$T/vice-native/us-layout.keysyms",
+        "--env-append-file",
+        "$T/trs80m3/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/vice-native/us-layout.keysyms",
+        "streamhost/stations/trs80m3/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "mono-terminal",
+    "transport": "streamhost",
+    "accentColor": "#dfe3ea",
+    "eraLabel": "1980 · Tandy Radio Shack · LDOS and BASIC"
+  },
+  "demoProgram": {
+    "label": "Type in a demo program",
+    "lines": [
+      "16",
+      "10 CLS",
+      "20 X=RND(128)-1:Y=RND(48)-1",
+      "30 SET(X,Y):SET(127-X,Y)",
+      "40 SET(X,47-Y):SET(127-X,47-Y)",
+      "50 GOTO 20"
+    ],
+    "runCommand": "RUN",
+    "perCharMs": 170
+  },
+  "museum": {
+    "id": "trs80m3",
+    "displayName": "TRS-80 Model III",
+    "year": 1980,
+    "lineage": "TRS-80 → Model III → Model 4",
+    "arch": "Zilog Z80, 2 MHz, 48 KB RAM",
+    "ramMB": 0,
+    "ramKB": 48,
+    "era": "1980s",
+    "accent": "#dfe3ea",
+    "eraSoftware": [
+      "TRSDOS, LDOS and NEWDOS/80",
+      "VisiCalc",
+      "Scripsit, Radio Shack's word processor",
+      "Dancing Demon by Leo Christopherson",
+      "The arcade games of the Cornsoft Group"
+    ],
+    "periodBrowser": "None: before the web",
+    "iconicApps": [
+      "Microsoft BASIC",
+      "LDOS",
+      "Dancing Demon",
+      "Scarfman"
+    ],
+    "blurb": "Radio Shack's computer in one silver-grey case: keyboard, white screen and two disk drives. Pick a game from the menu, open the text editor, or write a program in BASIC.",
+    "notes": "Type a number and press Enter. F10 is the reset button and brings the menu back; Esc is BREAK and Ctrl is CLEAR. Keyboard only. The games are shared with their owners' permission."
+  },
+  "emulator": {
+    "family": "SDLTRS",
+    "version": "1.2.36",
+    "source": "scripts/build-guests/emulators/build-sdl2trs.sh (sdl2trs dc27c824 with streamhost/sdl2trs-patches)",
+    "driver": "-model 3"
+  },
+  "ui": "home-computer",
+  "reset": {
+    "stationDir": "trs80m3",
+    "pointer": "none",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "N/A",
+    "keyboard": "Characters by keysym; Esc BREAK, Ctrl CLEAR, F10 reset button.",
+    "fixture": "The menu of the museum on LDOS 5.3.1, drive 0 LDOS, drive 1 programs; cold start with fresh copies of both diskettes."
+  },
+  "notes": [
+    "The ROM is Tandy's and Microsoft's and is not in the repo; docs/guests/trs80m3.md has the source of every file."
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New on 26 December 2026. It waits for the lead's word; drop this block to announce it.",
+    "since": "2026-12-26"
+  }
+}

@@ -151,6 +151,59 @@ exec hatari --tos /opt/bridge/media/etos1024k.img --machine st --monitor mono \
    Sound source = EmuTOS's **YM2149 keyclick** (one click per ST key) driven by QMP
    `send-key` (`/root/cdrv.py <qmp> key a`). See the AUDIO VERIFY block in atarist.sh.
 
+## The MT-32 on the MIDI port
+
+The ST was the first home computer with MIDI sockets, and a Roland MT-32 (1987) was what many had
+on them. Here one is on MIDI OUT, and its sound comes out of the station's own.
+
+**A visitor:** double-click MASTERTRACKS on the desktop (or F5), File > Open, a song, OK, then Play
+(or the space bar). The first click on a window at the back only brings it to the front, so the Play button
+may need a second one. Stop ends it. The songs are from *Ultima Underworld* I and II (Origin, 1992 and
+1993): written for the MT-32 and its factory sounds. A General MIDI song has the wrong sounds on it,
+which is why the program's own SKY.MTS is left out.
+
+| part | where |
+|---|---|
+| Hatari 2.5.0 with the synth in it (Munt's libmt32emu 2.7.2, LGPL 2.1+) | `emulators/build-hatari-mt32.sh`, `emulators/hatari-mt32/` |
+| ROMs (control 1.07, PCM), program, songs; never committed | `/data/vms/streamhost/assets/atarist/`, checked by `lib/atarist-mt32.sh` |
+| in the kiosk | `/opt/bridge/mt32/`, `C:\APPS\MTPRO`; the launcher before it is `/etc/bridge/launch.sh.no-mt32` |
+
+**Why inside Hatari.** Debian's Hatari can only write MIDI bytes to a file (`--midi-out`). A synth
+beside it would need the sound card shared (one more buffer) and would get a whole picture's worth of
+notes at once, because Hatari computes a frame and then sleeps. In the emulator the synth is rendered
+for the same samples as the YM2149, up to the CPU cycle of each byte. It is also part of the same
+process, so a checkpoint holds it whole: a restore brings back the quiet synth of the desktop, and a
+paused station is silent in the middle of a note and goes on with it. A reset of the ST sends the synth
+"all notes off". From the byte to the first sample of a snare is 0.4 ms; what the visitor waits for is
+Hatari's own buffer (2048 samples, 43 ms) and the stream, as for the YM2149.
+
+**Cost and dropouts.** Eight parts of chords take about 16 % of one labhost core, a synth with nothing
+left to sound 0.1 %. In a clone with the station's priority and cores a song had two gaps in 71 s (2 and
+10 ms). They are Hatari's: when it is late, `Audio_CallBack` fills up with silence. A clone in the idle
+class, short of CPU, has hundreds, so do not judge the sound there. `--sound-sync on` was not
+clearly better in that state and has not been tried at the station's priority.
+
+**Sound after an underrun.** SDL 2 gives up the sound card for good when it finds an underrun while waiting
+for it, and a kiosk was then silent until its next restart. `0002-sound-again-after-an-underrun.patch` opens
+it again. Debian's Hatari has this fault.
+
+**The display.** `mt32.lcd` in the station's directory: bytes 0-19 are the 20 characters, a newline, the
+MIDI MESSAGE lamp as `0` or `1`, a newline; the rest of the 1 MB is empty. Character 1 is the full block
+that marks a part that sounds; all others are ASCII. Hatari writes it when it changes. The file is the
+memory of an `ivshmem-plain` device of the kiosk's machine, which the checkpoint includes, so after a
+reset it shows the synth's display of that moment and not the last visitor's. It is all zero from a start
+until the restore, and keeps its last text while the station is stopped.
+
+What it shows is Munt's model of the first MT-32: `1 2 3 4 5 R |vol:100` with blocks for the parts that
+sound, a part's new sound for 1.3 s (`2|Strings|Str Sect 1`), a song's own message, or the error message
+of a damaged system exclusive message.
+
+**Sources.** *MT-32 Owner's Manual* (Roland, 1987) for the display, the parts (MIDI channels 2-9, rhythm
+on 10) and the 128 factory sounds; Munt's `Display.cpp` for the timing.
+Master Tracks Pro 3.6 (Passport Designs, 1990) was released to Atari users by its owner GVOX through
+Tim's Atari MIDI World, `https://www.exxosforum.co.uk/atari/mirror/tamw/mtpro.htm`. The songs:
+`https://www.oocities.org/ukcave/ultimamidi.html`; `lib/mt32_song.py` gives them a track a channel.
+
 ## Ports (assigned — CONFIRMED live 2026-07-08)
 - streamhost UDP (WebTransport): **54116**.
 - ssh hostfwd (host→guest :22, for `labctl exec` later): **127.0.0.1:5816**
