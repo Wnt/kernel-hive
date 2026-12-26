@@ -79,7 +79,8 @@ def keyboard(m, arts):
     for k in ks:  # stems, only where the clear wall lets them be seen
         cx, cy = k.x + k.w / 2, -(k.y + k.h / 2)
         if abs(cx) + k.w / 2 > -KX - 1 or abs(cy) > KY - u:
-            parts.append(lift(geo.box("kbd_stem", (8, 6, 6.6), (cx, cy, PAN[1]), m["white"], 0)))
+            tall = 4.0 if k is ks[-1] else 6.6  # room for the Media Eject key to go down
+            parts.append(lift(geo.box("kbd_stem", (8, 6, tall), (cx, cy, PAN[1]), m["white"], 0)))
     # housing of the ports: a white box from the pan down to the floor of the tray, its rear plate through the clear wall
     y = D / 2 - 0.4
     q = geo.rrect(277, 36, 6, 3, 0, y - 1.6 - 18)
@@ -90,8 +91,12 @@ def keyboard(m, arts):
         parts.append(pro._mark(m, arts, "usb", 4.4, (x * 0.56, y + 0.86, PORT_Z), (-1, 0, 0), (0, 0, 1)))
     parts += [slab, geo.cylinder("kbd_relief", 2.6, y - 2, y + 9, "y", m["cable"], (0, CORD[2]), 12, 0.6)]
     sculpt = {0: (1.6, 4), 1: (1.2, 4), 2: (0.4, 2), 3: (0.0, 0), 4: (0.2, -3)}
-    caps = kb.caps("caps_white", ks, {"a": m["keys"]}, arts["keys"]["white"], pro.TOPCUT, 9.8, 0.9, sculpt=sculpt, r_top=2.3, fine=True, seg=2, plain=True)
-    geo.move(caps, (0, 0, FOOT))
+    caps, eject = (
+        kb.caps(name, some, {"a": m["keys"]}, arts["keys"]["white"], pro.TOPCUT, 9.8, 0.9, sculpt=sculpt, r_top=2.3, fine=True, seg=2, plain=True)
+        for name, some in (("caps_white", ks[:-1]), ("caps_eject", ks[-1:]))  # Media Eject is the last of ga.keys()
+    )
+    for ob in (caps, eject):
+        geo.move(ob, (0, 0, FOOT))
     for k in ks:
         said = {q[-1] for q in (k.items or ()) if isinstance(q[-1], str)}
         cx, cy = k.x + k.w / 2, -(k.y + k.h / 2) + 0.9
@@ -103,6 +108,7 @@ def keyboard(m, arts):
             dot = geo.loft("kbd_dot", [geo.xy(ports.circle(r, 10), z) for r, z in ((0.75, -0.4), (0.7, 0.12), (0.4, 0.36))], m["k_white"], False, True)
             parts.append(lift(on_cap(caps, dot, cx, cy + 0.5)))
     lift(caps)
+    lift(eject)
     # underside: prints on the pan, seen through the clear floor; four pads and three screws in the floor
     for name, wide, v in (("mouse_apple", 7.4, -4), ("kbd_name", 24, -13), ("kbd_low", 74, -39)):
         up = geo.Vector((0, 1, (rise(v + 1) - rise(v - 1)) / 2))
@@ -111,7 +117,7 @@ def keyboard(m, arts):
         parts += [geo.cylinder("kbd_foot", 3.5, 0, 1.5, "z", m["pale"], (sx * 136, v), 14) for v in (-38, D / 2 - 8)]
     for x in (-213, 0, 213):
         parts.append(geo.cylinder("kbd_screw", 2.6, 0.7, 1.5, "z", m["steel"], (x, -38), 10))
-    return [*parts, case], [caps]  # the tray last: as the first of the joined parts it spoils the unwrapping of the shade map
+    return [*parts, case], [caps, eject]  # the tray last: as the first of the joined parts it spoils the unwrapping of the shade map
 
 
 def on_cap(caps, ob, x, y):

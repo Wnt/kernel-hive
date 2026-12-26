@@ -73,11 +73,11 @@ def of_front(name, x, y, z):
         return None
     if name == "blank":
         return "bracket"
-    return "drive" if name in ("drivefront", "shutter", "eject") or (name == "lamp" and x > 0) else "front"
+    return "drive" if name in ("drivefront", "shutter", "eject", "lampdrive") else "front"
 
 
 def of_tray(name, x, y, z):
-    if name in ("slotbox", "guide", "flap", "line", "d_slot1", "d_slot2"):
+    if name in ("slotbox", "guide", "flap1", "flap2", "line1", "line2", "d_slot1", "d_slot2"):
         return "slots"
     if name == "barscrew":
         return None  # they sit in other holes here, see frame.bar_extra

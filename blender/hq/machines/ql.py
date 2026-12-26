@@ -76,6 +76,24 @@ def far_small(m):
     return [*place(psu, AT_PSU), *place([ports.bx(-17, 17, 0, 44, 0.6, 6.4, c, 0, "f")], AT_CART, 14)]
 
 
+def controls(top, screen):
+    """The four lamps. The plates under the picture of the monitor are fixed, and the mouths of the Microdrives have no flaps."""
+    window = next(o for o in top if o.name.split(".")[0] == "window")
+    first, second = sorted((o for o in top if o.name.split(".")[0] == "lamp"), key=middle)
+    power = next(o for o in screen if o.name.split(".")[0] == "lamp")
+    return {
+        "lamp_power": {"of": "system", "parts": [window], "at": middle(window), "on": "#ffd52e"},
+        "lamp_fd0": {"of": "system", "parts": [first], "at": middle(first), "on": "#ff2a2a"},
+        "lamp_fd1": {"of": "system", "parts": [second], "at": middle(second), "on": "#ff2a2a"},
+        "lamp_monitor": {"of": "monitor", "parts": [power], "at": middle(power), "on": "#ff2a2a"},
+    }
+
+
+def middle(o):
+    v = [o.matrix_world @ q.co for q in o.data.vertices]
+    return tuple(sum(q[i] for q in v) / len(v) for i in range(3))
+
+
 def build(a, arts):
     m = materials(a)
     top = [*case.upper(m, arts), *case.drives(m)]  # what shows in the slots hangs in the housing
@@ -104,6 +122,7 @@ def build(a, arts):
     return {
         "groups": {"system": base, "keys": [], "monitor": screen, "psu": psu, "cables": wires},
         "glass": glass,
+        "controls": controls(top, screen),
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),

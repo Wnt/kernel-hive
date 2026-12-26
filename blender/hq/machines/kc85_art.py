@@ -11,7 +11,7 @@ INK, BROWN = (26, 26, 28), (92, 84, 72)
 PLASTIC, FOIL = (202, 198, 182), (172, 177, 178)
 # plain small parts sample a flat patch of the decal atlas each: fewer draws
 SWATCH = {"void": "#060607", "ink": "#1c1c1e", "black": "#17171a", "soft": "#242427", "cream": "#dcdacd", "tape": "#a9a8a2", "nickel": "#b4b2ab", "screw": "#8f8d86",
-          "green": "#2f6b52", "red": "#d6213a", "board": "#8c946a", "rubber": "#161617", "white": "#dcdcd6", "mask": "#74b265", "tin": "#a7aaa8", "strip": "#b9bab7"}  # fmt: skip
+          "green": "#2f6b52", "red": "#4a141c", "board": "#8c946a", "rubber": "#161617", "white": "#dcdcd6", "mask": "#74b265", "tin": "#a7aaa8", "strip": "#b9bab7"}  # fmt: skip
 
 P = 19.05  # key pitch
 KEYW, KEYH = 13.8, 9.2  # a key at its top

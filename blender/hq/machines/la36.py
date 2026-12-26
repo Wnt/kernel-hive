@@ -85,6 +85,7 @@ def build(a, arts):
     pivot = (0, 505 + AT[1], 778)
     return {
         "groups": {"terminal": machine, "keyboard": keys, "cables": cables},
+        "controls": la36_keys.controls(machine),
         "panels": {
             "panel_sheet": {"of": "terminal", "parts": high, "pivot": (0, 345 + AT[1], 849), "move": (0, 330, 160), "order": 1},
             "panel_cover": {"of": "terminal", "parts": lid, "pivot": pivot, "axis": (1, 0, 0), "deg": -78, "order": 2},

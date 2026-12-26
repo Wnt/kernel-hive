@@ -201,6 +201,7 @@ struct Shared {
     health: AtomicU8,
     counters: Counters,
     closed: AtomicBool,
+    lamps: crate::lamps::Told,
     /// `SH_MAMESOCK_PTR_GRID`, frozen at construction. None = state targets in
     /// surface pixels, exactly as before this knob existed.
     grid: Option<PtrGrid>,
@@ -247,6 +248,7 @@ impl MameSockSink {
             health: AtomicU8::new(HEALTH_STARTING),
             counters: Counters::default(),
             closed: AtomicBool::new(false),
+            lamps: crate::lamps::Told::new("mamectl"),
             grid,
             keymap,
             btn_hold,
@@ -570,6 +572,7 @@ async fn mamesock_task(path: String, shared: Arc<Shared>) {
         // Down between connections; drop both queues — unacked motion is never
         // replayed, the resync preamble re-establishes state instead.
         shared.health.store(HEALTH_DOWN, Ordering::Release);
+        shared.lamps.forget();
         {
             let mut p = shared.pending.lock().unwrap();
             p.ordered.clear();
@@ -615,6 +618,11 @@ async fn run_connection(
         Cmd::movea(cx, cy),
     ];
     edge_cmds(0, buttons, &mut preamble);
+    // Tell of the drives' lamps from now on. An older module answers ERR.
+    preamble.push(Cmd {
+        line: "LAMPS".to_string(),
+        paced: false,
+    });
     for cmd in preamble {
         if let Err(e) = send_cmd(wr, seq, cmd, &mut outstanding).await {
             eprintln!("[mamesock] resync write failed: {e}; reconnecting");
@@ -658,7 +666,11 @@ async fn run_connection(
             _ = tokio::time::sleep_until(held_until.unwrap_or_else(Instant::now)),
                     if held_until.is_some() => {}
             line = lines.next_line() => match line {
-                Ok(Some(line)) => on_reply(&line, &mut outstanding),
+                Ok(Some(line)) => {
+                    if !shared.lamps.hear(&line) {
+                        on_reply(&line, &mut outstanding);
+                    }
+                }
                 Ok(None) => {
                     eprintln!("[mamesock] module closed the socket; reconnecting");
                     return;

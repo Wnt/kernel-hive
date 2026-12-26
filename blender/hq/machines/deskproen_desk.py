@@ -11,6 +11,7 @@ import parts
 import ports
 
 from machines import deskproen_keyart as keyart
+from machines import deskproen_live as live
 from machines.deskproen_kit import cling, curve, ribbon, tree
 
 U = kb.U
@@ -133,6 +134,11 @@ def keyboard(m, arts):
         return geo.Vector((X0 + x, yy, deck(yy))) + nrm * 0.12
 
     out.append(cbm.plate(m, arts, "kbpanel", *keyart.PANEL, on(20.78 * U, 0.52 * U), (1, 0, 0), up))
+    side = geo.Vector((1, 0, 0))
+    for name, u in (("num", 9.6), ("caps", 33.5), ("scroll", 57.4)):  # lenses in the printed slots of the field
+        c = on(20.78 * U, 0.52 * U) + side * (u - keyart.PANEL[0] / 2) + up * (keyart.PANEL[1] / 2 - 14.75) + nrm * 0.1
+        rows = [[c + side * a + up * b + nrm * d for a, b in geo.rrect(3.6 - k, 1.1 - k, 0.5 - k / 2, 2)] for k, d in ((0, 0), (0.3, 0.25))]
+        out += live.tag("lamp_" + name, geo.loft("klamp", rows, m["kled"], False, True))
     out.append(parts.wide(m, arts, "kbwarn", keyart.WARN[0], on(16.9 * U, 3.92 * U), (1, 0, 0), up))
     for sx in (-1, 1):
         out.append(geo.box("kfoot", (26, 10, 1.6), (sx * 190, 16, -0.6), m["foot"], 0.4, 1))

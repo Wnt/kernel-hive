@@ -25,7 +25,7 @@ and reset is a relaunch from the pristine DASD volumes.
 ## Runtime and device set
 
 `conf/tk5.cnf` as TK5 ships it: `CPUMODEL 3033`, `ARCHLVL S/370`, `MAINSIZE 16`
-(MiB), `NUMCPU 1`; 3390/3380/3350 DASD under `dasd/`, a 3211 printer, a 3505
+(MiB), `NUMCPU 1`; 3390/3380/3350 DASD under `dasd/`, a 3211 printer (and two 1403s), a 3505
 reader, a 3525 punch, a 3420 tape, and local 3270s at `00C0`–`00C6`.
 
 Three environment values are set by the station and must not drift:
@@ -110,6 +110,49 @@ MVS38_TSO_PASS=... scripts/build-guests/tiles/mvs38.sh --secret
 
 With no such file the station still comes up and simply rests on the VTAM
 screen, saying so in the log — degraded, not broken.
+
+## Printing: the 3211
+
+A job's output comes out on the IBM 3211 line printer at device `002`, JES2's `PRINTER3`, which
+Hercules writes to `work/tk5/prt/prt002.txt`. `kh-prints` makes one printout of each job
+([`MACHINE-PRINTERS.md`](../lab/MACHINE-PRINTERS.md), `scripts/prints/jobs.py`).
+
+As TK5 ships it that printer is almost idle, so the launcher adds four lines to `scripts/local.rc`,
+TK5's own place for local commands, run when MVS and JES2 are up:
+
+| Printer | Device | TK5's class | Here |
+|---|---|---|---|
+| `PRINTER1` | `00E`, a 1403 | A: most jobs, and what TSO prints | drained (`$PPRT1`) |
+| `PRINTER2` | `00F`, a 1403 | Z: the system's own tasks | as it was |
+| `PRINTER3` | `002`, the 3211 | X | A and X (`$TPRT3,Q=AX`) |
+
+- **JES2 asks for an operator.** Its first job on a printer, and any with another form or train,
+  stops at `$HASP190 ... SETUP -- PRINTER3` until somebody types `$SPRT3`. A Hercules `hao` rule does.
+- **The operator's console holds one line.** A command typed before MVS has read the one before it
+  replaces it, without a message (2026-12-26: both of two were lost). Each has a pause, and all are
+  typed twice. The launcher warns in `mvs38.log` if JES2 did not answer.
+- **Class X waits.** The jobs in `SYS2.JCLLIB` with `MSGCLASS=X` run, but their output is held until
+  it is released; the A ones print at once.
+- **The system's own output** in class A (MF/1's reports, `STC` on the separator page) is left out.
+- **Region.** The `PRIM...` jobs ask for 9 MB of the machine's 16. The first one after a start may get
+  it; later ones end with `COMPLETION CODE - SYSTEM=822`. Their tables are also wider than the
+  132 columns of the paper. They are not for the paper guide.
+
+The paper is 14 7/8 by 11 inches, 66 lines (JES2 loads FCB `6`: 6 lines an inch, 66 a page, channel 1 on
+line 1). The 3211 prints 132 positions at ten to the inch and 2,000 lines a minute, on forms from 3 1/2 to
+18 3/4 inches wide (IBM GA24-3543-0, *3211 Printer and 3811 Control Unit Component Description*, 1970).
+
+### A job to print, from the ISPF menu
+
+1. `6`, Enter: the TSO command panel.
+2. `SUBMIT 'SYS2.JCLLIB(TESTRPG)'`, Enter. The screen says `JOB TESTRPG(JOB00001) SUBMITTED`.
+3. After ten to fifteen seconds eleven pages come out: the job's name in large letters, the JES2 log, the
+   job's cards, what each step used and cost, the RPG program with its tables, the linkage editor's map,
+   and on a page of its own what all that was for: `HELLO, WORLD`.
+4. For the next job, Enter until `===>` is empty: TSO says in between that the job has ended.
+
+`TESTWATF` in place of `TESTRPG` prints 60 pages of Waterloo FORTRAN tests in as short a time.
+`PRINTOFF 'SYS2.JCLLIB(CREDITS)'` prints any text without a job: here who made TK5.
 
 ## The terminal, and the keyboard
 

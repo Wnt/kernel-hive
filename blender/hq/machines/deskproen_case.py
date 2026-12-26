@@ -8,6 +8,7 @@ import geo
 import parts
 import ports
 
+from machines import deskproen_live as live
 from machines.deskproen_kit import cling, curve, tree
 
 W, D, H, FOOT = 317.5, 370.8, 90.4, 2.0
@@ -151,20 +152,19 @@ def diskette(m, arts):
     rim = [[geo.Vector((x, deck(z) + d, z)) if d < 9 else geo.Vector((x, 25.5, z)) for x, z in mouth(k)] for k, d in ((NICHE + 0.2, 0.05), (NICHE * 0.45, 1.3), (0, 4.2), (0, 9))]
     fr = geo.loft("fdniche", [[p[i] for i in range(1, len(p))] + [p[0]] for p in rim], m["shell"], False, False)
     out.append(fr)
-    out.append(geo.box("fill_fdslot", (FD[1] - 1, 1, 13), (FD[0], 25.5, 28), m["void"], 0))
-    out.append(geo.box("fill_fdflap", (95, 1, 8.8), (81.6, 19.5, 31.6), m["flap"], 0))
-    out.append(geo.cylinder("fdeject", 4.8, 0.2, 18, "y", m["button"], (116.5, 23.9), 18, 0.8))
+    out += live.behind_flap(m) + live.flap(m, bump)
+    out += live.tag("button_fd0", geo.cylinder("fdeject", 4.8, 0.2, 18, "y", m["button"], (116.5, 23.9), 18, 0.8))
     y = face(lx, (lz - z0) / (33.7 - z0))[1]
-    dome = [(ports.circle(2.35, 16), y + 2.4), (ports.circle(2.2, 16), y + 1.2), (ports.circle(1.6, 16), y + 0.5), (ports.circle(0.7, 16), y + 0.2)]
-    out.append(ports.turned("lamp", dome, m["led"], lx, lz, False, True))
+    dome = [(ports.circle(2.35, 12), y + 2.4), (ports.circle(2.0, 12), y + 0.9), (ports.circle(1.0, 12), y + 0.25)]
+    out += live.tag("lamp_fd0", ports.turned("lamp", dome, m["led"], lx, lz, False, True))
     return out
 
 
-def lamp(m, x, z, y, r=2.0):
+def lamp(m, name, x, z, y, r=2.0):
     """Green lamp, dark while off, in a round dish."""
     ring = [(ports.circle(r + 0.8, 18), y + 0.1), (ports.circle(r + 0.5, 18), y - 0.35), (ports.circle(r, 18), y - 0.2), (ports.circle(r - 0.1, 18), y + 1.6)]
-    dome = [(ports.circle(r - 0.1, 14), y + 1.4), (ports.circle(r * 0.8, 14), y + 0.7), (ports.circle(r * 0.35, 14), y + 0.35)]
-    return [ports.turned("lamprim", ring, m["shell"], x, z), ports.turned("lamp", dome, m["led"], x, z, False, True)]
+    dome = [(ports.circle(r - 0.1, 12), y + 1.4), (ports.circle(r * 0.8, 12), y + 0.7), (ports.circle(r * 0.35, 12), y + 0.35)]
+    return [ports.turned("lamprim", ring, m["shell"], x, z), *live.tag(name, ports.turned("lamp", dome, m["led"], x, z, False, True))]
 
 
 def strip(m, arts):
@@ -197,8 +197,8 @@ def strip(m, arts):
         out.append(cone)
         s = [(ports.circle(3.7, 24), yy + 2.9), (ports.circle(3.2, 24), yy + 2.3), (ports.circle(2.0, 24), yy + 2.4), (ports.circle(1.8, 24), yy + 3), (ports.circle(1.8, 24), yy + 8)]
         out.append(ports.turned("fjack", s, m["black"], x, z, False, True))
-    for x in (-101.4, -46.8):
-        out += lamp(m, x, 6.6, FRONT(6.6))
+    for name, x in (("lamp_power", -101.4), ("lamp_hd", -46.8)):
+        out += lamp(m, name, x, 6.6, FRONT(6.6))
     t = tree(ob)
     for n, x, z, w in (("ipower", -93.8, 6.4, 4.6), ("idisk", -54.7, 6.4, 4.6), ("imic", 7.4, 10.2, 4.4), ("iphones", 24.4, 10.4, 4.2), ("deskpro", 125.9, 5.6, 32.5)):
         out.append(cling(t, m, arts, n, w, (x, 0, z), (1, 0, 0), (0, 0, 1), (0, 1, 0), 1, 2))
@@ -210,9 +210,10 @@ def cdrom(m, arts):
     x0, z0, y = CD[0] - 74.3, CD[1], CD[2]
     up = z0 + 41.3
     face = geo.box("cdface", (148.6, 9, 41.3), (CD[0], y + 4.5, z0), m["drive"], 0.7, 2)
-    geo.cut(face, [geo.box("c", (136.6, 4, 21.6), (x0 + 73.7, y, up - 25.2), None, 0)], m["groove"])
+    geo.cut(face, [geo.box("c", (136.6, 40, 21.6), (x0 + 73.7, y, up - 25.2), None, 0)], m["groove"])
     geo.cut(face, [geo.box("c", (14.6, 6, 5.0), (x0 + 28.2, y, up - 36.2), None, 0)], m["drive"])
-    out = [face, geo.box("tray", (135.8, 3.2, 20.8), (x0 + 73.7, y + 1.4, up - 24.8), m["drive"], 0.8, 2)]
+    out = [face, *live.tag("tray_cd", geo.box("tray", (135.8, 3.2, 19.1), (x0 + 73.7, y + 1.4, up - 24.8), m["drive"], 0.8, 2))]
+    out += live.cd_tray(m, x0 + 73.7, y + 3.0, up - 25.2, y + 9.0)
     z = up - 33.4
     j = [(ports.circle(3.5, 20), y + 0.1), (ports.circle(3.1, 20), y - 0.4), (ports.circle(1.9, 20), y - 0.4), (ports.circle(1.8, 20), y + 1.5)]
     out.append(ports.turned("cdjack", j, m["black"], x0 + 8.6, z, False, True))
@@ -222,8 +223,8 @@ def cdrom(m, arts):
     wheel = geo.loft("wheel", [[geo.Vector(p) for p in lp] for lp in rim], m["drive"])
     geo.cut(wheel, [geo.box("c", (20, 20, 20), (x0 + 28.2, y + 12, z - 10), None, 0)])
     out.append(wheel)
-    out.append(geo.box("cdlamp", (6.4, 1.2, 2.4), (x0 + 49.6, y + 0.3, z - 1.2), m["led"], 0.3, 1))
-    out.append(geo.box("cdeject", (16, 5, 5.2), (x0 + 128.6, y + 0.6, z - 2.6), m["drive"], 1.6, 2))
+    out += live.tag("lamp_cd", geo.box("cdlamp", (6.4, 1.2, 2.4), (x0 + 49.6, y + 0.3, z - 1.2), m["led"], 0.3, 1))
+    out += live.tag("button_cd", geo.box("cdeject", (16, 5, 5.2), (x0 + 128.6, y + 0.6, z - 2.6), m["drive"], 1.6, 2))
     out.append(geo.cylinder("cdpin", 0.7, y - 0.05, y + 1, "y", m["void"], (x0 + 57, up - 28.2), 8))
     for name, x, zz, w in (("cd", 98, z, 11.5), ("ieject", 128.6, z + 5.0, 3.6), ("iphones", 8.6, z + 5.6, 3.6)):
         out.append(parts.wide(m, arts, name, w, (x0 + x, y - 0.08, zz)))

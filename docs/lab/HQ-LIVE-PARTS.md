@@ -51,6 +51,13 @@ The name says what the lamp means, and that is how the hall finds its state:
 | `lamp_caps`, `lamp_num`, `lamp_scroll` | the lock lamps of the keyboard, as the guest sets them |
 | `lamp_<own word>` | anything else, with a line in the list; `lamp_<word>_0`, `_1` ... for a row, from the left or from bit 0 |
 
+The state comes with the station's stream (`KIND_PARAMS` subtype 5, `streamhost/streamhost/src/lamps.rs`): on a
+QEMU station from the operation counts of its drives, which `kh-emu-run` serves on `lamps.sock`, and from the lock lamps
+the guest sets; on a station whose emulator has a control socket of ours (VICE, FS-UAE) from the emulator itself, which
+answers the verb `LAMPS` with a line `EV LAMP fd0 1` for every change. An emulator without the verb leaves its lamps dark.
+A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `switch`, `ready`, `online`, `select`, `std`, `column` and `<word>_power`
+are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
+
 Every lamp is a node of its own, also in a row of forty: the hall joins them into one draw, so lamps
 do not count against the 30 draws. Two machines in one set (a terminal and its host) have their own files, and so their own names.
 
@@ -68,6 +75,7 @@ Parts that open begin with `tray_`, `door_`, `lid_`, `flap_` or `lever_`, button
 - The budget grows by 3 000 triangles and by one draw for each part that opens.
 
 `python3 blender/hq/check_live.py <dir>/<machine>.near.glb` checks names and extras against this page and the list.
+`node blender/halls/live-check.mjs` lights and opens them in the hall itself, from a folder of models that nobody has published yet.
 
 ## The list
 

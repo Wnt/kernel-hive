@@ -136,7 +136,7 @@ def open_kit(a, arts):
                 x > 65
                 and lo < z < lo + 87
                 and y < kc.PANEL + 20
-                and n in ("drive", "slotrim", "door", "lug", "ring", "led")
+                and n in ("drive", "slotrim", "door", "doorlug", "stop", "ring", "ledfd0", "ledfd1")
             ),
         )
         for lo in (96, 10)
@@ -152,7 +152,7 @@ def open_kit(a, arts):
     panel = take(
         base,
         lambda n, x, y, z: (
-            y < kc.PANEL + 6 and n in ("panel", "bezel", "ring", "led", "t_a", "t_p", "t_b", "d_t_a", "d_t_p", "d_t_b")
+            y < kc.PANEL + 6 and n in ("panel", "bezel", "ring", "ledpower", "t_a", "t_p", "t_b", "d_t_a", "d_t_p", "d_t_b")
         ),
     )
     for o in drop:

@@ -13,16 +13,46 @@ const FONT = 'Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier N
 interface Row { y: number; text?: string; /** Where each black stretch begins, and how long it is. */ dots?: [number, number][] }
 export interface Block { rows: Row[]; high: number; picture?: ImageBitmap }
 
-/** A sheet to hold, cut from the paper in the proportions of the hall's. */
-export const sheetOf = ({ roll }: Form): [number, number] => [roll + 20, Math.round((roll + 20) * Math.SQRT2)];
+/** A sheet to hold, in the proportions of the hall's: cut from the paper, or two folded forms with
+ *  the fold between them, which are almost as high for their width. */
+export const sheetOf = ({ roll, page }: Form): [number, number] => (
+  page ? [Math.round(2 * page / Math.SQRT2), 2 * page] : [roll + 20, Math.round((roll + 20) * Math.SQRT2)]);
+/** Forms of one printout that can be looked at: a job may print thousands. */
+const MOST_FORMS = 80;
 
 function dotsOf(line: string, most: number): [number, number][] {
   return [...line.slice(0, most).matchAll(/\S+/g)].map((run) => [run.index ?? 0, run[0].length]);
 }
 
+/** Pages on folded forms, two in a block. The first line is half an inch under the fold; a page with more
+ *  lines than its form has goes on over the fold, as the printer would. */
+function formsOf(text: string, form: Form, high: number): Block[] {
+  const blocks: Block[] = [];
+  let used = 0;
+  for (const page of text.replace(/\r/g, '').split('\f')) {
+    const lines = page.trimEnd().split('\n');
+    if (!page.trim()) continue;
+    const begins = used;
+    for (const [i, line] of lines.entries()) {
+      const at = TOP + i * PITCH;
+      const on = begins + Math.floor((at + 1) / high);
+      if (on >= MOST_FORMS) return blocks;
+      const half = on % 2;
+      if (on >= used) {
+        if (!half) blocks.push({ rows: [], high: 0 });
+        blocks[blocks.length - 1].high = (half + 1) * high;
+        used = on + 1;
+      }
+      if (line.trim()) blocks[blocks.length - 1].rows.push({ y: half * high + at - (on - begins) * high, text: line.trimEnd().slice(0, form.columns) });
+    }
+  }
+  return blocks;
+}
+
 /** The pages with something on them, from the top of the paper down. A page the system filled goes on
  *  in the next one, as the picture of a job does that is longer than 50 lines: on a roll that is one piece. */
 export function blocksOf(text: string, form: Form): Block[] {
+  if (form.page) return formsOf(text, form, form.page);
   const blocks: Block[] = [];
   const room = sheetOf(form)[1] - 2 * TOP;
   const isDrawn = (line: string) => form.raster !== undefined && line.length > form.columns;
@@ -55,7 +85,8 @@ export const blocksFrom = (pictures: ImageBitmap[], { roll }: Form): Block[] => 
 /** The words of a page, for whoever cannot see it; a page of a picture has none worth reading out. */
 export function wordsOf({ rows }: Block): string {
   return rows.map(({ text }) => text?.trim().replace(/\s+/g, ' ') ?? '')
-    .filter((line) => (line.match(/[A-Za-z]/g)?.length ?? 0) > line.length / 3).join('. ');
+    // Nor has a line of a job's name in letters a hand high, or a row of dots.
+    .filter((line) => (line.match(/[A-Za-z]/g)?.length ?? 0) > line.length / 3 && !/(\S)\1{5}|^(\S)\2( \2\2)*$/.test(line)).join('. ');
 }
 
 /** Everything of a block at a place on the paper, on a pen whose unit is that of forms.ts. */
@@ -90,6 +121,9 @@ function canvasOf(wide: number, high: number) {
   return canvas.getContext('2d')!;
 }
 
+/** What is left blank between two blocks: the rows of folded forms have it in their places. */
+const between = ({ page }: Form) => (page ? 0 : TOP);
+
 /** One sheet to hold, so many pixels wide. */
 export function drawSheet(block: Block, form: Form, pixels: number): HTMLCanvasElement {
   const [wide, high] = sheetOf(form);
@@ -100,28 +134,28 @@ export function drawSheet(block: Block, form: Form, pixels: number): HTMLCanvasE
   pen.scale(scale, scale);
   pen.translate((wide - form.roll) / 2, 0);
   drawForm(pen, form, 0, high);
-  drawBlock(pen, block, form, (form.roll - form.line) / 2, block.picture ? Math.max(0, (high - block.high) / 2) : TOP);
+  drawBlock(pen, block, form, (form.roll - form.line) / 2, block.picture ? Math.max(0, (high - block.high) / 2) : between(form));
   return pen.canvas;
 }
 
 /** How much paper the blocks take, one below the other: always from hole to hole. */
-export const lengthOf = (blocks: Block[]) => (
-  Math.ceil(blocks.reduce((sum, { high }) => sum + high + TOP, 0) / (2 * STEP)) * 2 * STEP);
+export const lengthOf = (blocks: Block[], form: Form) => (
+  Math.ceil(blocks.reduce((sum, { high }) => sum + high + between(form), 0) / (2 * STEP)) * 2 * STEP);
 
 /** Everything one below the other as it comes out of the printer, after `before` of the paper that was out already. */
 export function drawRoll(blocks: Block[], form: Form, pixels: number, before: number, old: CanvasImageSource | null): HTMLCanvasElement {
   const scale = pixels / form.roll;
-  const long = before + lengthOf(blocks);
+  const long = before + lengthOf(blocks, form);
   const pen = canvasOf(pixels, Math.round(long * scale));
   pen.scale(scale, scale);
   if (old) pen.drawImage(old, 0, 0, form.roll, before);
   else drawForm(pen, form, 0, before, before);
   drawForm(pen, form, before, long);
-  let y = before + TOP / 2;
+  let y = before + between(form) / 2;
   for (const block of blocks) {
     // Seen from where one stands thin strokes would be gone.
     drawBlock(pen, block, form, (form.roll - form.line) / 2, y, 1.3);
-    y += block.high + TOP;
+    y += block.high + between(form);
   }
   return pen.canvas;
 }
