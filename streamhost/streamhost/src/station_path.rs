@@ -134,6 +134,38 @@ fn x11_real_socket(path: PathBuf) -> Result<PathBuf> {
     Ok(path)
 }
 
+/// How long one attempt to reach a guest over the network may take. A paused guest
+/// answers nothing, and the kernel spaces its own retries up to a minute apart: with
+/// no limit, a visitor who wakes the machine has a dead pointer until the next one.
+pub const GUEST_CONNECT_LIMIT: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// The TCP address of a display on another host (`10.0.0.5:0` is port 6000).
+fn x11_remote(display: &str) -> Option<(&str, u16)> {
+    let (host, rest) = display.rsplit_once(':')?;
+    if host.is_empty() || host.contains('/') || host == "unix" {
+        return None;
+    }
+    let number: u16 = rest.split('.').next()?.parse().ok()?;
+    Some((host, 6000u16.checked_add(number)?))
+}
+
+/// Reach a display on another host within `GUEST_CONNECT_LIMIT`, or fail so that
+/// the caller tries again. `x11rb::connect` itself has no limit.
+fn probe_remote_display(display: &str) -> Result<()> {
+    use std::net::ToSocketAddrs as _;
+    let Some(target) = x11_remote(display) else {
+        return Ok(());
+    };
+    let mut last = Error::new(ErrorKind::NotFound, "display host has no address");
+    for addr in target.to_socket_addrs()? {
+        match std::net::TcpStream::connect_timeout(&addr, GUEST_CONNECT_LIMIT) {
+            Ok(_) => return Ok(()),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
+}
+
 /// `x11rb::connect`, then the same check on the X server behind the display.
 /// A display that is not local (a guest's own X server over TCP) has no socket
 /// file and passes.
@@ -142,6 +174,7 @@ pub fn connect_x11(
 ) -> anyhow::Result<(x11rb::rust_connection::RustConnection, usize)> {
     use anyhow::Context as _;
     use std::os::fd::AsFd as _;
+    probe_remote_display(display)?;
     let (conn, screen) = x11rb::connect(Some(display))?;
     let fd = conn.stream().as_fd();
     if sockopt(fd, libc::SO_DOMAIN, 0i32)? == libc::AF_UNIX {
