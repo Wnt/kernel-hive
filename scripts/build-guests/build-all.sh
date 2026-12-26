@@ -208,6 +208,7 @@ MANIFEST=(
   "pdp7           |tiles/pdp7.sh                                         |PDP7              |mainframe   |~1m                                    |full                         |assets/pdp7/{bin/pdp7,bin/pdp7-glass,image.fs,boot.rim,unixv0.simh} — SIMH’s PDP-7 with the GRAPHIC-2 display, the window with the paper and the scope, and the disk of the first Unix; the container tree is that of cdc6600"
   "trs80m3        |tiles/trs80m3.sh                                      |native/trs80m3    |retro       |~6m                                    |full                         |model3.rom and two diskettes, LDOS with the menu and the programs; the sources hash verified"
   "besm6          |tiles/besm6.sh                                        |BESM6             |mainframe   |~1m                                    |full                         |assets/besm6/{bin/besm6,bin/glass,disks,decks,besm6.ini,boot_dispak.b6} — SIMH’s BESM-6, the window with the job, the terminal, the paper and the lamps, and the disk images of DISPAK; the container tree is that of perq"
+  "g3aio          |tiles/g3aio.sh                                        |assets/g3aio      |retro       |~2h                                    |guided                       |the raw hard disk with Mac OS 8.1 and the school programs, the ROM and the settings files; hashes verified"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters

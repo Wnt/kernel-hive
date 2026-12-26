@@ -1,0 +1,1151 @@
+diff --git a/core/headlessctl.cpp b/core/headlessctl.cpp
+new file mode 100644
+index 0000000..7960a37
+--- /dev/null
++++ b/core/headlessctl.cpp
+@@ -0,0 +1,630 @@
++#include <core/headlessctl.h>
++#include <core/hostevents.h>
++#include <core/memaccess.h>
++#include <cpu/ppc/ppcemu.h>
++#include <cpu/ppc/ppcmmu.h>
++#include <devices/common/adb/adbkeyboard.h>
++#include <loguru.hpp>
++
++#include <algorithm>
++#include <cerrno>
++#include <csignal>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <deque>
++#include <vector>
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <sys/socket.h>
++#include <sys/un.h>
++#include <unistd.h>
++
++namespace headless {
++
++static const char* env(const char* name) {
++    const char* s = std::getenv(name);
++    return s && *s ? s : nullptr;
++}
++
++static int env_int(const char* name, int normal) {
++    const char* s = env(name);
++    return s ? std::atoi(s) : normal;
++}
++
++bool kiosk() {
++    static const bool on = env("DPPC_KIOSK") != nullptr;
++    return on;
++}
++
++bool active() {
++    static const bool on = kiosk() || env("DPPC_CTL");
++    return on;
++}
++
++static bool is_ready = false;
++bool ready() { return is_ready; }
++
++void start_again(const char* why) {
++    std::fprintf(stderr, "kiosk: %s, starting again\n", why);
++    // never a busy loop, whatever is wrong
++    sleep(1);
++#ifdef __linux__
++    static char buf[65536];
++    static char* args[256];
++    int fd = open("/proc/self/cmdline", O_RDONLY | O_CLOEXEC);
++    ssize_t n = fd < 0 ? 0 : read(fd, buf, sizeof(buf) - 1);
++    int c = 0;
++    for (ssize_t i = 0; i < n && c < 255; i += std::strlen(buf + i) + 1)
++        args[c++] = buf + i;
++    if (c)
++        execv("/proc/self/exe", args);
++    std::perror("kiosk: exec");
++#endif
++    _exit(1);
++}
++
++/* ---- picture ---- */
++
++struct Shm {
++    uint32_t magic, version, w, h, stride, bpp;
++    uint64_t seq;
++    uint32_t x0, y0, x1, y1;
++    uint32_t ready, guest_ms, pad[2]; // ours; the reader skips them
++    uint32_t px[1];
++};
++static_assert(offsetof(Shm, px) == 64);
++
++static Shm* shm = nullptr;
++static int  canvas_w = 832, canvas_h = 624;
++static int  guest_w = 0, guest_h = 0;
++static std::vector<uint32_t> frame, cursor;
++static int  cur_w = 0, cur_h = 0;
++
++static void open_shm() {
++    static bool done = false;
++    if (done)
++        return;
++    done = true;
++    const char* path = env("DPPC_SHM");
++    if (!path)
++        return;
++    if (const char* s = env("DPPC_SHM_SIZE"))
++        std::sscanf(s, "%dx%d", &canvas_w, &canvas_h);
++    size_t size = 64 + size_t(canvas_w) * canvas_h * 4;
++    int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
++    if (fd < 0 || ftruncate(fd, size) != 0) {
++        std::perror("DPPC_SHM");
++        _exit(1);
++    }
++    void* m = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++    close(fd);
++    if (m == MAP_FAILED) {
++        std::perror("DPPC_SHM");
++        _exit(1);
++    }
++    shm = static_cast<Shm*>(m);
++    shm->version = 1;
++    shm->w       = canvas_w;
++    shm->h       = canvas_h;
++    shm->stride  = canvas_w * 4;
++    shm->bpp     = 32;
++    shm->seq    += shm->seq & 1; // the last run may have died inside a picture
++}
++
++/* Copy what differs, so that a still picture costs the reader nothing */
++static void publish() {
++    open_shm();
++    if (!shm)
++        return;
++    int w = std::min(guest_w, canvas_w), h = std::min(guest_h, canvas_h);
++    int left = (canvas_w - w) / 2, top = (canvas_h - h) / 2;
++    int first = -1, last = -1;
++    for (int y = 0; y < h; y++) {
++        if (std::memcmp(shm->px + size_t(top + y) * canvas_w + left, &frame[size_t(y) * guest_w], w * 4)) {
++            if (first < 0)
++                first = y;
++            last = y;
++        }
++    }
++    static int shown_w = 0, shown_h = 0;
++    bool mode = shown_w != w || shown_h != h || shm->magic == 0;
++    if (first < 0 && !mode)
++        return;
++    __atomic_store_n(&shm->seq, shm->seq + 1, __ATOMIC_RELEASE);
++    __atomic_thread_fence(__ATOMIC_SEQ_CST);
++    if (mode) {
++        std::memset(shm->px, 0, size_t(canvas_w) * canvas_h * 4);
++        first   = 0;
++        last    = h - 1;
++        shown_w = w;
++        shown_h = h;
++    }
++    for (int y = first; y <= last; y++)
++        std::memcpy(shm->px + size_t(top + y) * canvas_w + left, &frame[size_t(y) * guest_w], w * 4);
++    shm->x0 = 0;
++    shm->x1 = canvas_w;
++    shm->y0 = mode ? 0 : top + first;
++    shm->y1 = mode ? canvas_h : top + last + 1;
++    __atomic_store_n(&shm->seq, shm->seq + 1, __ATOMIC_RELEASE);
++    __atomic_store_n(&shm->magic, 0x31424649u, __ATOMIC_RELEASE);
++}
++
++void set_mode(int w, int h) {
++    if (w <= 0 || h <= 0)
++        return;
++    guest_w = w;
++    guest_h = h;
++    frame.assign(size_t(w) * h, 0);
++}
++
++void show_blank() {
++    std::fill(frame.begin(), frame.end(), 0);
++    publish();
++}
++
++void show(const Draw& convert_fb, const Draw& overlay, bool with_cursor, int cx, int cy) {
++    if (frame.empty())
++        return;
++    // the refresh is 75 Hz: every other picture will do
++    static bool odd = false;
++    odd = !odd;
++    if (odd && !env("DPPC_CTL"))
++        return;
++    auto dst = reinterpret_cast<uint8_t*>(frame.data());
++    convert_fb(dst, guest_w * 4);
++    if (overlay)
++        overlay(dst, guest_w * 4);
++    if (with_cursor) {
++        for (int y = std::max(0, -cy); y < cur_h && cy + y < guest_h; y++) {
++            for (int x = std::max(0, -cx); x < cur_w && cx + x < guest_w; x++) {
++                uint32_t s = cursor[size_t(y) * cur_w + x], a = s >> 24;
++                uint32_t& d = frame[size_t(cy + y) * guest_w + cx + x];
++                if (a == 255) {
++                    d = s;
++                } else if (a) {
++                    uint32_t out = 0;
++                    for (int k = 0; k < 24; k += 8)
++                        out |= (((s >> k & 255) * a + (d >> k & 255) * (255 - a)) / 255) << k;
++                    d = out;
++                }
++            }
++        }
++    }
++    publish();
++}
++
++void set_cursor(const Draw& draw, int w, int h) {
++    cur_w = w;
++    cur_h = h;
++    cursor.assign(size_t(w) * h, 0);
++    draw(reinterpret_cast<uint8_t*>(cursor.data()), w * 4);
++}
++
++static void write_shot(const std::string& path) {
++    std::string tmp = path + ".tmp";
++    FILE* f = std::fopen(tmp.c_str(), "wb");
++    if (!f)
++        return;
++    std::fprintf(f, "P6\n%d %d\n255\n", guest_w, guest_h);
++    for (uint32_t p : frame) {
++        uint8_t rgb[3] = {uint8_t(p >> 16), uint8_t(p >> 8), uint8_t(p)};
++        std::fwrite(rgb, 1, 3, f);
++    }
++    std::fclose(f);
++    std::rename(tmp.c_str(), path.c_str());
++}
++
++/* ---- the machine's keyboard and mouse ---- */
++
++static void adb_key(int code, bool down) {
++    KeyboardEvent ke{};
++    ke.key   = code;
++    ke.flags = down ? KEYBOARD_EVENT_DOWN : KEYBOARD_EVENT_UP;
++    EventManager::get_instance()->inject(ke);
++}
++
++static void adb_button(bool down) {
++    MouseEvent me{};
++    me.buttons_state = down ? 1 : 0;
++    me.flags = MOUSE_EVENT_BUTTON;
++    EventManager::get_instance()->inject(me);
++}
++
++static uint8_t* low_memory() {
++    // classic Mac OS keeps its globals in physical page 0 on Old World machines
++    return mmu_map_dma_mem(0, 0x1000, false).host_va;
++}
++
++/* Write MTemp and RawMouse, never Mouse, then flag CrsrNew = CrsrCouple: the next
++   vertical blank moves the arrow as if the mouse had */
++static void point_at(int x, int y) {
++    uint8_t* m = low_memory();
++    if (!m)
++        return;
++    uint32_t pt = uint32_t(y) << 16 | (uint32_t(x) & 0xFFFF);
++    WRITE_DWORD_BE_A(m + 0x828, pt);
++    WRITE_DWORD_BE_A(m + 0x82C, pt);
++    m[0x8CE] = m[0x8CF];
++}
++
++/* ---- vicectl/1 ---- */
++
++struct Edge {
++    unsigned long seq;
++    int  kind; // 0 key, 1 pointer with a button edge
++    int  a, b, buttons;
++};
++static int  lfd = -2, cfd = -1;
++static std::deque<Edge> todo;
++static std::deque<std::pair<int, uint64_t>> held; // ADB code, since when
++static uint64_t last_edge = 0;
++static int      button = 0;
++static bool     aimed  = false;
++
++static void say(const char* s) {
++    ssize_t len = std::strlen(s);
++    // a client that does not read its answers is dropped, never waited for
++    if (cfd >= 0 && write(cfd, s, len) != len) {
++        close(cfd);
++        cfd = -1;
++    }
++}
++
++static void answer(unsigned long seq, const char* what) {
++    char line[80];
++    std::snprintf(line, sizeof(line), "%lu %s\n", seq, what);
++    say(line);
++}
++
++/* X11 keysym to ADB code. The daemon sends the character of the US layout and the
++   Shift key as well, so both characters of a key name the same key. */
++static int adb_code(long sym) {
++    static const char plain[]   = "abcdefghijklmnopqrstuvwxyz1234567890-=[]\\;',./` ";
++    static const char shifted[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+{}|:\"<>?~ ";
++    static const uint8_t code[] = {
++        0x00, 0x0b, 0x08, 0x02, 0x0e, 0x03, 0x05, 0x04, 0x22, 0x26, 0x28, 0x25, 0x2e,
++        0x2d, 0x1f, 0x23, 0x0c, 0x0f, 0x01, 0x11, 0x20, 0x09, 0x0d, 0x07, 0x10, 0x06,
++        0x12, 0x13, 0x14, 0x15, 0x17, 0x16, 0x1a, 0x1c, 0x19, 0x1d, 0x1b, 0x18, 0x21,
++        0x1e, 0x2a, 0x29, 0x27, 0x2b, 0x2f, 0x2c, 0x32, 0x31};
++    static_assert(sizeof(plain) - 1 == sizeof(code) && sizeof(shifted) == sizeof(plain));
++    if (sym >= 0x20 && sym <= 0x7e) {
++        const char* p = std::strchr(plain, int(sym));
++        if (p)
++            return code[p - plain];
++        p = std::strchr(shifted, int(sym));
++        return p ? code[p - shifted] : -1;
++    }
++    if (sym >= 0xffb0 && sym <= 0xffb9) {
++        static const uint8_t pad[] = {0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5b, 0x5c};
++        return pad[sym - 0xffb0];
++    }
++    if (sym >= 0xffbe && sym <= 0xffc9) {
++        static const uint8_t fn[] = {0x7a, 0x78, 0x63, 0x76, 0x60, 0x61, 0x62, 0x64, 0x65, 0x6d, 0x67, 0x6f};
++        return fn[sym - 0xffbe];
++    }
++    switch (sym) {
++        case 0xff1b: return AdbKey_Escape;
++        case 0xff08: return AdbKey_Delete;
++        case 0xff09: return AdbKey_Tab;
++        case 0xff0d: return AdbKey_Return;
++        case 0xff8d: return AdbKey_KeypadEnter;
++        case 0xffff: return AdbKey_ForwardDelete;
++        case 0xff63: return AdbKey_Help;
++        case 0xff50: return AdbKey_Home;
++        case 0xff57: return AdbKey_End;
++        case 0xff55: return AdbKey_PageUp;
++        case 0xff56: return AdbKey_PageDown;
++        case 0xff51: return AdbKey_ArrowLeft;
++        case 0xff52: return AdbKey_ArrowUp;
++        case 0xff53: return AdbKey_ArrowRight;
++        case 0xff54: return AdbKey_ArrowDown;
++        case 0xffaa: return AdbKey_KeypadMultiply;
++        case 0xffab: return AdbKey_KeypadPlus;
++        case 0xffad: return AdbKey_KeypadMinus;
++        case 0xffae: return AdbKey_KeypadDecimal;
++        case 0xffaf: return AdbKey_KeypadDivide;
++        case 0xffe1: case 0xffe2: return AdbKey_Shift;
++        case 0xffe3: case 0xffe4: return AdbKey_Control;
++        case 0xffe5: return AdbKey_CapsLock;
++        case 0xffe9: case 0xffea: return AdbKey_Option;
++        case 0xffeb: case 0xffec: case 0xff67: return AdbKey_Command;
++        default: return -1; // the power key too
++    }
++}
++
++static void all_up() {
++    for (auto& k : held)
++        adb_key(k.first, false);
++    held.clear();
++    if (button)
++        adb_button(false);
++    button = 0;
++    aimed  = false;
++    // everything is answered, also what is dropped here
++    for (auto& e : todo)
++        answer(e.seq, "OK");
++    todo.clear();
++}
++
++/* Hand on what is due, in order. The machine asks its keyboard and mouse every
++   11 ms and its programs look less often. */
++static void feed() {
++    static const uint64_t hold = env_int("DPPC_KEY_HOLD", 45) * 1'000'000ull;
++    static const uint64_t gap  = env_int("DPPC_KEY_GAP", 15) * 1'000'000ull;
++    const uint64_t now = get_virt_time_ns();
++    while (!todo.empty()) {
++        Edge& e = todo.front();
++        if (e.kind == 1) {
++            if (!aimed) {
++                // first the place, then at least one vertical blank, then the button
++                point_at(e.a, e.b);
++                aimed     = true;
++                last_edge = now;
++                return;
++            }
++            if (now - last_edge < 34'000'000)
++                return;
++            aimed  = false;
++            button = e.buttons;
++            adb_button(button);
++            last_edge = now;
++        } else {
++            auto k = std::find_if(held.begin(), held.end(), [&](auto& h) { return h.first == e.a; });
++            bool modifier = e.a == AdbKey_Shift || e.a == AdbKey_Control || e.a == AdbKey_Command ||
++                            e.a == AdbKey_Option;
++            if (e.b && k == held.end()) {
++                if (now - last_edge < gap)
++                    return;
++                adb_key(e.a, true);
++                held.emplace_back(e.a, now);
++                last_edge = now;
++            } else if (!e.b && k != held.end()) {
++                if (now - k->second < hold || (modifier && now - last_edge < gap))
++                    return;
++                adb_key(e.a, false);
++                held.erase(k);
++                last_edge = now;
++            }
++        }
++        answer(e.seq, "OK");
++        todo.pop_front();
++    }
++}
++
++static void command(const char* s) {
++    unsigned long seq;
++    char verb[16];
++    if (std::sscanf(s, "%lu %15s", &seq, verb) != 2)
++        return;
++    int x, y, w, h, buttons, down;
++    long sym;
++    if (!std::strcmp(verb, "KEYCLEAR")) {
++        all_up();
++        answer(seq, "OK");
++    } else if (!std::strcmp(verb, "KEY") && std::sscanf(s, "%*u %*s %d %ld", &down, &sym) == 2) {
++        int code = adb_code(sym);
++        if (code < 0)
++            answer(seq, "ERR no such key");
++        else if (!is_ready)
++            answer(seq, "OK"); // a held key changes how a Macintosh starts
++        else if (todo.size() >= 1024)
++            answer(seq, "ERR full");
++        else
++            todo.push_back({seq, 0, code, down ? 1 : 0, 0});
++    } else if (!std::strcmp(verb, "PTR") &&
++               std::sscanf(s, "%*u %*s %d %d %d %d %d", &x, &y, &w, &h, &buttons) == 5 && w > 0 && h > 0) {
++        if (is_ready && guest_w) {
++            x = int(int64_t(x) * canvas_w / w) - (canvas_w - guest_w) / 2;
++            y = int(int64_t(y) * canvas_h / h) - (canvas_h - guest_h) / 2;
++            x = std::clamp(x, 0, guest_w - 1);
++            y = std::clamp(y, 0, guest_h - 1);
++            int want = button;
++            for (auto& e : todo)
++                if (e.kind == 1)
++                    want = e.buttons;
++            if ((buttons & 1) != want) {
++                if (todo.size() < 1024) {
++                    todo.push_back({seq, 1, x, y, buttons & 1});
++                    return;
++                }
++            } else if (!aimed) {
++                point_at(x, y);
++            }
++        }
++        answer(seq, "OK");
++    } else {
++        answer(seq, "ERR no such verb");
++    }
++}
++
++static int bind_unix(const char* path, int type) {
++    sockaddr_un sa{};
++    sa.sun_family = AF_UNIX;
++    if (std::strlen(path) >= sizeof(sa.sun_path))
++        return -1;
++    std::strcpy(sa.sun_path, path);
++    unlink(path);
++    int s = socket(AF_UNIX, type, 0);
++    if (s < 0 || bind(s, (sockaddr*)&sa, sizeof(sa)) < 0) {
++        std::perror(path);
++        _exit(1);
++    }
++    fcntl(s, F_SETFL, O_NONBLOCK);
++    fcntl(s, F_SETFD, FD_CLOEXEC);
++    return s;
++}
++
++static void poll_vicectl() {
++    static char buf[4096];
++    static int  len = 0;
++    if (lfd == -2) {
++        const char* path = env("DPPC_VICECTL");
++        lfd = path ? bind_unix(path, SOCK_STREAM) : -1;
++        if (lfd >= 0) {
++            std::signal(SIGPIPE, SIG_IGN);
++            listen(lfd, 1);
++        }
++    }
++    if (lfd < 0)
++        return;
++    // unpaced, the guest gets here thousands of times a second
++    static unsigned turn = 0;
++    int n = ++turn % (is_ready ? 8 : 64) ? -1 : accept(lfd, nullptr, nullptr);
++    if (n >= 0) {
++        all_up();
++        if (cfd >= 0)
++            close(cfd);
++        cfd = n;
++        len = 0;
++        fcntl(cfd, F_SETFL, O_NONBLOCK);
++        fcntl(cfd, F_SETFD, FD_CLOEXEC);
++        say("vicectl/1 dingusppc ptr=macos\n");
++    }
++    if (cfd >= 0) {
++        n = read(cfd, buf + len, sizeof(buf) - 1 - len);
++        if (n == 0) {
++            close(cfd);
++            cfd = -1;
++            all_up();
++        } else if (n > 0) {
++            len += n;
++            buf[len] = 0;
++            char *line = buf, *nl;
++            while ((nl = std::strchr(line, '\n'))) {
++                *nl = 0;
++                command(line);
++                line = nl + 1;
++            }
++            len -= int(line - buf);
++            std::memmove(buf, line, len);
++            if (len >= int(sizeof(buf)) - 1)
++                len = 0;
++        }
++    }
++    feed();
++}
++
++/* ---- the installer's socket ---- */
++
++static void set_pace(bool on, int factor) {
++    while (get_icnt_factor() < factor && factor <= 6)
++        increment_icnt_factor();
++    while (get_icnt_factor() > factor && factor >= 0)
++        decrement_icnt_factor();
++    g_pace = on;
++}
++
++static void poll_dgram() {
++    static int fd = env("DPPC_CTL") ? bind_unix(env("DPPC_CTL"), SOCK_DGRAM) : -1;
++    static int held_key = -1;
++    if (held_key >= 0) {
++        // keep a boot modifier down in the low-memory KeyMap across ADB resets
++        if (uint8_t* m = low_memory())
++            m[0x174 + (held_key >> 3)] |= 1 << (held_key & 7);
++    }
++    char s[512];
++    ssize_t n = fd < 0 ? -1 : recv(fd, s, sizeof(s) - 1, 0);
++    if (n <= 0)
++        return;
++    s[n] = 0;
++    s[std::strcspn(s, "\n")] = 0;
++    int a = 0, b = 0;
++    // one command per poll, so that the guest sees every transition
++    if (std::sscanf(s, "k %d %d", &a, &b) == 2) {
++        adb_key(a, b);
++    } else if (std::sscanf(s, "m %d %d", &a, &b) == 2) {
++        MouseEvent me{};
++        me.xrel  = a;
++        me.yrel  = b;
++        me.flags = MOUSE_EVENT_MOTION;
++        EventManager::get_instance()->inject(me);
++    } else if (std::sscanf(s, "b %d", &a) == 1) {
++        adb_button(a);
++    } else if (std::sscanf(s, "p %d %d", &a, &b) == 2) {
++        point_at(a, b);
++    } else if (!std::strncmp(s, "cd ", 3)) {
++        CdromImageEvent cd{};
++        cd.image_path = s + 3;
++        EventManager::get_instance()->post_cdrom_event(cd);
++    } else if (!std::strncmp(s, "shot ", 5)) {
++        write_shot(s + 5);
++    } else if (std::sscanf(s, "pace %d %d", &a, &b) == 2) {
++        set_pace(a, b);
++    } else if (std::sscanf(s, "hold %d", &a) == 1) {
++        uint8_t* m = low_memory();
++        if (held_key >= 0 && m)
++            m[0x174 + (held_key >> 3)] &= ~(1 << (held_key & 7));
++        held_key = a < 128 ? a : -1;
++    } else if (!std::strcmp(s, "q")) {
++        power_off(po_quit);
++    }
++}
++
++void poll() {
++    static const uint64_t boost = env_int("DPPC_BOOST_MS", 0) * 1'000'000ull;
++    if (!is_ready && get_virt_time_ns() >= boost) {
++        is_ready = true;
++        if (env("DPPC_PACE"))
++            set_pace(true, env_int("DPPC_PACE", 4));
++        std::fprintf(stderr, "kiosk: ready\n");
++    }
++    if (shm) {
++        shm->ready    = is_ready;
++        shm->guest_ms = uint32_t(get_virt_time_ns() / 1'000'000);
++    }
++    poll_dgram();
++    poll_vicectl();
++}
++
++/* ---- sound ---- */
++
++static int fifo_fd() {
++    static int fd = -2;
++    if (fd == -2) {
++        const char* path = env("DPPC_FIFO");
++        // both ways, so that it opens without a reader and never breaks
++        fd = path ? open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC) : -1;
++        if (path && fd < 0)
++            std::perror("DPPC_FIFO");
++    }
++    return fd;
++}
++
++bool sound() { return fifo_fd() >= 0; }
++
++void put_sound(const uint8_t* in, int frames, uint32_t rate) {
++    static std::vector<int16_t> out;
++    static uint32_t phase = 0;
++    static int16_t  last[2] = {0, 0};
++    if (!is_ready || !rate)
++        return;
++    out.clear();
++    // 40 ms in hand at the start of a sound, for a clock that sleeps unevenly
++    static uint64_t before = 0;
++    uint64_t t = get_virt_time_ns();
++    if (t - before > 150'000'000) {
++        static const char quiet[7680] = {};
++        (void)!write(fifo_fd(), quiet, sizeof(quiet));
++        last[0] = last[1] = 0;
++    }
++    before = t;
++    for (int i = 0; i < frames; i++, in += 4) {
++        int16_t now[2] = {int16_t(READ_WORD_BE_A(in)), int16_t(READ_WORD_BE_A(in + 2))};
++        // straight lines between samples; phase counts output steps in 1/48000 of input
++        while (phase < 48000) {
++            for (int c = 0; c < 2; c++)
++                out.push_back(int16_t(last[c] + (int64_t(now[c]) - last[c]) * phase / 48000));
++            phase += rate;
++        }
++        phase -= 48000;
++        last[0] = now[0];
++        last[1] = now[1];
++    }
++    // whole pictures of sound or nothing: a full pipe has no listener
++    size_t bytes = out.size() * 2;
++    if (bytes && bytes <= 4096)
++        (void)!write(fifo_fd(), out.data(), bytes);
++}
++
++} // namespace headless
+diff --git a/core/headlessctl.h b/core/headlessctl.h
+new file mode 100644
+index 0000000..eba10ca
+--- /dev/null
++++ b/core/headlessctl.h
+@@ -0,0 +1,45 @@
++/** @file Unattended exhibit without a window (Kernel Hive).
++
++    DPPC_KIOSK=1      no window, no host input, no debugger prompt; a guest that
++                      restarts, shuts down or crashes starts again from cold
++    DPPC_SHM=PATH     picture in Kernel Hive's IFB1 layout, DPPC_SHM_SIZE=WxH
++                      (default 832x624), smaller guest modes centred
++    DPPC_VICECTL=PATH unix stream socket, one client, vicectl/1 lines:
++                          SEQ KEY 0|1 KEYSYM    X11 keysym, decimal
++                          SEQ KEYCLEAR
++                          SEQ PTR X Y W H BUTTONS
++                      answered with "SEQ OK" or "SEQ ERR why"
++    DPPC_FIFO=PATH    sound, s16le stereo at 48 kHz
++    DPPC_PACE=N       tie the guest clock to the host's, 1000/2^N MIPS
++    DPPC_BOOST_MS=T   run unpaced, silent and deaf until this guest time
++    DPPC_CTL=PATH     for installing: unix datagram socket, one command each:
++                          k CODE 0|1   ADB key      m DX DY   relative motion
++                          p X Y        pointer      b 0|1     button
++                          hold CODE    pin a key at boot, 128 releases
++                          shot FILE    PPM          cd FILE   insert a CD
++                          pace 0|1 N   clock        q         quit
++ */
++#ifndef HEADLESS_CTL_H
++#define HEADLESS_CTL_H
++
++#include <cstdint>
++#include <functional>
++#include <string>
++
++namespace headless {
++bool active();
++bool kiosk();
++bool ready(); // the boost is over
++void poll();  // once per event poll of the machine, every 11 ms
++[[noreturn]] void start_again(const char* why);
++
++using Draw = std::function<void(uint8_t* dst_buf, int dst_pitch)>;
++void set_mode(int w, int h);
++void show_blank();
++void show(const Draw& convert_fb, const Draw& overlay, bool cursor, int cursor_x, int cursor_y);
++void set_cursor(const Draw& draw, int w, int h);
++
++bool sound();                                          // true: sound goes to DPPC_FIFO
++void put_sound(const uint8_t* be16_stereo, int frames, uint32_t rate);
++}
++#endif
+diff --git a/core/hostevents.h b/core/hostevents.h
+index 2d1ef8e..2cb2fda 100644
+--- a/core/hostevents.h
++++ b/core/hostevents.h
+@@ -146,6 +146,8 @@ public:
+     void poll_events();
+     void set_keyboard_locale(uint32_t keyboard_id);
+     void post_keyboard_state_events();
++    void inject(const KeyboardEvent& e) { _keyboard_signal.emit(e); }
++    void inject(const MouseEvent& e) { _mouse_signal.emit(e); }
+     void post_cdrom_event(CdromImageEvent& event) {
+         _cdrom_signal.emit(event);
+     }
+diff --git a/core/hostevents_sdl.cpp b/core/hostevents_sdl.cpp
+index 44eca41..4a4c845 100644
+--- a/core/hostevents_sdl.cpp
++++ b/core/hostevents_sdl.cpp
+@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ 
+ #include <core/hostevents.h>
+ #include <core/coresignal.h>
++#include <core/headlessctl.h>
+ #include <cpu/ppc/ppcemu.h>
+ #include <devices/common/adb/adbkeyboard.h>
+ #include <loguru.hpp>
+@@ -51,6 +52,12 @@ void EventManager::set_keyboard_locale(uint32_t keyboard_id) {
+ }
+ 
+ void EventManager::poll_events() {
++    if (headless::active()) {
++        headless::poll();
++        this->_post_signal.emit(); // the ADB bus looks for something to report
++        return;
++    }
++
+     SDL_Event event;
+ 
+     while (SDL_PollEvent(&event)) {
+diff --git a/cpu/ppc/ppcemu.h b/cpu/ppc/ppcemu.h
+index 4ce1d59..11df47e 100644
+--- a/cpu/ppc/ppcemu.h
++++ b/cpu/ppc/ppcemu.h
+@@ -736,6 +736,7 @@ extern int get_icnt_factor();
+ 
+ /* realtime clock control */
+ extern bool g_realtime;
++extern bool g_pace;
+ extern bool toggle_g_realtime();
+ 
+ /* force_cycle_counter_reload */
+diff --git a/cpu/ppc/ppcexec.cpp b/cpu/ppc/ppcexec.cpp
+index 8918f5b..d58958c 100644
+--- a/cpu/ppc/ppcexec.cpp
++++ b/cpu/ppc/ppcexec.cpp
+@@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++#include <thread>
+ #include <core/timermanager.h>
+ #include <loguru.hpp>
+ #include "ppcemu.h"
+@@ -93,8 +94,11 @@ void p_set_power_off_reason(const char* file, int line, Po_Cause new_reason) {
+     }
+ }
+ 
++extern volatile bool exec_timer;
++
+ void p_power_off(const char* file, int line, Po_Cause new_reason) {
+     power_on = false;
++    exec_timer = true; // the interpreter looks at power_on only with the timers
+     p_set_power_off_reason(file, line, new_reason);
+ }
+ 
+@@ -236,6 +240,11 @@ static PPCOpcode OpcodeGrabber[64 * 2048];
+     everything else is the same.*/
+ static PPCOpcode OpcodeGrabberNoFPU[64 * 2048];
+ 
++/** The modifier bits that a primary opcode looks at. Without it, a load or an
++    addi spreads over 2048 table entries by its displacement and the table takes
++    the whole first-level cache. */
++static uint16_t OpcodeModifierMask[64];
++
+ void ppc_msr_did_change(uint32_t old_msr_val, uint32_t new_msr_val, bool set_next_instruction_address) {
+     ppc_state.msr = new_msr_val;
+     if ((old_msr_val ^ new_msr_val) & MSR::FP) {
+@@ -335,7 +344,7 @@ void ppc_main_opcode(PPCOpcode *opcodeGrabber, uint32_t opcode)
+     irec->flags_after = 0;
+ #endif
+ 
+-    opcodeGrabber[(opcode >> 15 & 0x1F800) | (opcode & 0x7FF)](opcode);
++    opcodeGrabber[(opcode >> 15 & 0x1F800) | (opcode & OpcodeModifierMask[opcode >> 26])](opcode);
+ 
+ #ifdef LOG_INSTRUCTIONS
+     irec->flags_after = exec_flags | (exec_timer << 7) | 0x80000000;
+@@ -378,9 +387,41 @@ void set_virt_time_ns(uint64_t time_now)
+ 
+ static constexpr uint64_t TIMER_POLL_INTERVAL_NS = 500'000;
+ 
++/* Pace instruction-counted virtual time against the host clock, so that a fast
++   host neither runs the guest clock too quickly nor burns a whole core. */
++bool g_pace = false;
++
++static void pace_virtual_time()
++{
++    static bool     was_pacing = false;
++    static uint64_t virt_base, host_base;
++
++    if (!g_pace || g_realtime) {
++        was_pacing = false;
++        return;
++    }
++    uint64_t virt = get_virt_time_ns();
++    uint64_t host = cpu_now_ns();
++    if (!was_pacing || virt < virt_base) {
++        was_pacing = true;
++        virt_base  = virt;
++        host_base  = host;
++        return;
++    }
++    int64_t ahead = int64_t(virt - virt_base) - int64_t(host - host_base);
++    if (ahead > 1'000'000) {
++        std::this_thread::sleep_for(std::chrono::nanoseconds(ahead));
++    } else if (ahead < -50'000'000) {
++        // too slow a host, or it was suspended: do not try to catch up
++        virt_base = virt;
++        host_base = host;
++    }
++}
++
+ static uint64_t process_events()
+ {
+     exec_timer = false;
++    pace_virtual_time();
+     uint64_t next_ns = TimerManager::get_instance()->process_timers();
+     if (g_realtime) {
+         uint64_t time_now = get_virt_time_ns();
+@@ -462,6 +503,61 @@ static void ppc_exec_inner(uint32_t start_addr, uint32_t size)
+     PPCOpcode* opcode_grabber = ppc_opcode_grabber;
+     uint8_t* pc_real;
+ 
++    if (exec_type == main && endian == big_end) {
++        // The loop below without what never changes between two instructions: the
++        // program counter stays in a register and power_on goes with the timers.
++        uint32_t pc = ppc_state.pc;
++        bool stop = false;
++        while (!stop) {
++            if (pc >= eb_end) [[unlikely]] {
++                eb_start   = pc;
++                page_start = eb_start & PPC_PAGE_MASK;
++                eb_end     = page_start + PPC_PAGE_SIZE - 1;
++                exec_flags = 0;
++                pc_real    = mmu_translate_imem(eb_start ATPCP); // &pcp
++            }
++
++            opcode = ppc_read_instruction(pc_real);
++            ppc_main_opcode(opcode_grabber, opcode);
++            if (g_icycles++ >= max_cycles || exec_timer) [[unlikely]] {
++                max_cycles = process_events();
++                stop = !power_on; // leave once this instruction is accounted for
++            }
++
++            if (!exec_flags) [[likely]] {
++                pc += 4;
++                INCPC(4);
++                ppc_state.pc = pc;
++            } else {
++                if ((exec_flags & EXEF_SLEEP) && !(exec_flags & EXEF_EXCEPTION)) [[unlikely]] {
++                    while (power_on && (exec_flags & EXEF_SLEEP)) {
++                        max_cycles = process_events();
++                        if (!(exec_flags & EXEF_SLEEP))
++                            break;
++                        if (max_cycles > g_icycles)
++                            g_icycles = max_cycles;
++                        else
++                            g_icycles++;
++                    }
++                    stop = !power_on;
++                }
++                if (exec_flags & EXEF_OPC_DECODER) [[unlikely]]
++                    opcode_grabber = ppc_opcode_grabber;
++                eb_start = ppc_next_instruction_address;
++                if (!(exec_flags & EXEF_RFI) && (eb_start & PPC_PAGE_MASK) == page_start) [[likely]] {
++                    INCPC((int)eb_start - (int)pc);
++                } else {
++                    page_start = eb_start & PPC_PAGE_MASK;
++                    eb_end = page_start + PPC_PAGE_SIZE - 1;
++                    pc_real = mmu_translate_imem(eb_start ATPCP); // &pcp
++                }
++                ppc_state.pc = pc = eb_start;
++                exec_flags = 0;
++            }
++        }
++        return;
++    }
++
+     while (power_on) {
+         if (exec_type == debug)
+             if (ppc_state.pc >= start_addr && ppc_state.pc < start_addr + size)
+@@ -1010,6 +1106,19 @@ void initialize_ppc_opcode_table() {
+             OpcodeGrabberNoFPU[i] = OpcodeGrabber[i];
+         }
+     }
++
++    for (int op = 0; op < 64; op++) {
++        OpcodeModifierMask[op] = 0;
++        for (int bit = 1; bit < 2048; bit <<= 1) {
++            for (int mod = 0; mod < 2048; mod++) {
++                if (OpcodeGrabber[op << 11 | mod] != OpcodeGrabber[op << 11 | (mod ^ bit)] ||
++                    OpcodeGrabberNoFPU[op << 11 | mod] != OpcodeGrabberNoFPU[op << 11 | (mod ^ bit)]) {
++                    OpcodeModifierMask[op] |= bit;
++                    break;
++                }
++            }
++        }
++    }
+ }
+ 
+ void ppc_cpu_init(MemCtrlBase* mem_ctrl, uint32_t cpu_version, bool do_include_601, uint64_t tb_freq)
+diff --git a/debugger/debugger.cpp b/debugger/debugger.cpp
+index 4c4c5f1..93cedc3 100644
+--- a/debugger/debugger.cpp
++++ b/debugger/debugger.cpp
+@@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++#include <core/headlessctl.h>
+ #include <core/memaccess.h>
+ #include <core/timermanager.h>
+ #include <cpu/ppc/ppcdisasm.h>
+@@ -741,6 +742,8 @@ void DppcDebugger::enter_debugger() {
+             set_power_off_reason(po_quitting);
+             break;
+         }
++        if (headless::kiosk() && power_off_reason != po_starting_up)
++            headless::start_again("stopped");
+         power_on = true;
+ 
+         if (power_off_reason == po_starting_up) {
+diff --git a/devices/sound/soundserver_cubeb.cpp b/devices/sound/soundserver_cubeb.cpp
+index bcc8d32..7a68bed 100644
+--- a/devices/sound/soundserver_cubeb.cpp
++++ b/devices/sound/soundserver_cubeb.cpp
+@@ -24,6 +24,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ #endif // NOMINMAX
+ 
+ #include <core/endianswap.h>
++#include <core/headlessctl.h>
+ #include <core/timermanager.h>
+ #include <cpu/ppc/ppcemu.h>
+ #include <devices/common/dmacore.h>
+@@ -75,6 +76,8 @@ int SoundServer::start()
+ #endif
+ 
+     impl->status = SND_SERVER_DOWN;
++    if (headless::active())
++        return 0;
+ 
+     res = cubeb_init(&impl->cubeb_ctx, "Dingus sound server", NULL);
+     if (res != CUBEB_OK) {
+@@ -186,7 +189,24 @@ int SoundServer::open_out_stream(uint32_t sample_rate, DmaOutChannel *dma_ch)
+         }
+     };
+ 
+-    if (is_deterministic) {
++    if (headless::sound()) {
++        // 10 ms of the guest's clock at a time, which is tied to the host's
++        impl->deterministic_poll_cb = [dma_ch, sample_rate, rest = 0u](uint64_t, uint64_t) mutable {
++            rest += sample_rate;
++            uint32_t left = rest / 100 * 4;
++            rest %= 100;
++            while (left && dma_ch->is_out_active()) {
++                uint8_t *chunk;
++                uint32_t size;
++                if (dma_ch->pull_data(left, &size, &chunk) != DmaPullResult::MoreData || !size)
++                    break;
++                headless::put_sound(chunk, size / 4, sample_rate);
++                left -= std::min(size, left);
++            }
++        };
++    }
++
++    if (is_deterministic || headless::active()) {
+         impl->status = SND_STREAM_OPENED;
+         LOG_F(9, "Deterministic sound output callback set up.");
+         return 0;
+@@ -226,7 +246,7 @@ int SoundServer::open_out_stream(uint32_t sample_rate, DmaOutChannel *dma_ch)
+ 
+ int SoundServer::start_out_stream()
+ {
+-    if (is_deterministic) {
++    if (is_deterministic || headless::active()) {
+         // DMA can restart after a STOP command without closing the output
+         // stream; the timer may already be running.
+         if (!impl->deterministic_poll_timer.active) {
+diff --git a/devices/video/display_sdl.cpp b/devices/video/display_sdl.cpp
+index 8e73d64..4f6a24c 100644
+--- a/devices/video/display_sdl.cpp
++++ b/devices/video/display_sdl.cpp
+@@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++#include <core/headlessctl.h>
+ #include <devices/video/display.h>
+ #include <devices/video/videoctrl.h>
+ #include <SDL.h>
+@@ -91,6 +92,14 @@ Display::~Display() {
+ const double scale_step = std::pow(2.0, 1.0/8.0);
+ 
+ bool Display::configure(int width, int height) {
++    if (headless::active()) {
++        static bool first = true;
++        bool was_first = first;
++        first = false;
++        headless::set_mode(width, height);
++        return was_first;
++    }
++
+     bool is_initialization = false;
+ 
+     impl->display_w = width;
+@@ -283,6 +292,9 @@ void Display::configure_texture() {
+ }
+ 
+ void Display::handle_events(const WindowEvent& wnd_event) {
++    if (headless::active())
++        return;
++
+     switch (wnd_event.sub_type) {
+ 
+     case SDL_WINDOWEVENT_SIZE_CHANGED:
+@@ -461,6 +473,9 @@ void Display::update_window_title()
+ }
+ 
+ void Display::blank() {
++    if (headless::active())
++        return headless::show_blank();
++
+     SDL_SetRenderDrawColor(impl->renderer, 0, 0, 0, 255);
+     SDL_RenderClear(impl->renderer);
+     SDL_RenderPresent(impl->renderer);
+@@ -470,6 +485,9 @@ void Display::update(std::function<void(uint8_t *dst_buf, int dst_pitch)> conver
+                      std::function<void(uint8_t *dst_buf, int dst_pitch)> cursor_ovl_cb,
+                      bool draw_hw_cursor, int cursor_x, int cursor_y,
+                      bool fb_known_to_be_changed) {
++    if (headless::active())
++        return headless::show(convert_fb_cb, cursor_ovl_cb, draw_hw_cursor, cursor_x, cursor_y);
++
+     uint8_t*    dst_buf = nullptr;
+     int         dst_pitch;
+ 
+@@ -543,6 +561,9 @@ void Display::update_skipped() {
+ 
+ void Display::setup_hw_cursor(std::function<void(uint8_t *dst_buf, int dst_pitch)> draw_hw_cursor,
+                               int cursor_width, int cursor_height) {
++    if (headless::active())
++        return headless::set_cursor(draw_hw_cursor, cursor_width, cursor_height);
++
+     uint8_t*    dst_buf = nullptr;
+     int         dst_pitch;
+ 
+diff --git a/machines/machinegossamer.cpp b/machines/machinegossamer.cpp
+index 7f1b3f9..0de6700 100644
+--- a/machines/machinegossamer.cpp
++++ b/machines/machinegossamer.cpp
+@@ -125,6 +125,10 @@ public:
+         return Machine::create_with_id<MachineGossamer>("pmg3dt");
+     }
+ 
++    static std::unique_ptr<HWComponent> create_aio() {
++        return Machine::create_with_id<MachineGossamer>("pmg3aio");
++    }
++
+     static std::unique_ptr<HWComponent> create_tower() {
+         return Machine::create_with_id<MachineGossamer>("pmg3twr");
+     }
+@@ -143,7 +147,7 @@ int MachineGossamer::initialize(const std::string &id) {
+     uint16_t sys_reg = FDC_TYPE_SWIM3 | BURST_ROM_TRUE
+                         | (0x3F << PCI_A_PRSNT_POS) // pull up all PRSNT bits
+                         | (1 << PCM_PID_POS) // CPU/Cache speed ratio = 2:1
+-                        | AIO_PRSNT_FALSE // this machine is not All-in-one
++                        | (id == "pmg3aio" ? AIO_PRSNT_TRUE : AIO_PRSNT_FALSE)
+                         | (BUS_FREQ_66P82 << BUS_SPEED_POS) // set bus frequency
+                         | BOSE_PRSNT_FALSE; // this machine does not have Wings with Bose Module
+ 
+@@ -250,6 +254,11 @@ static const DeviceDescription MachineGossamerTower_descriptor = {
+     MachineGossamer::create_tower, pmg3twr_devices, gossamer_tower_settings
+ };
+ 
++static const DeviceDescription MachineGossamerAio_descriptor = {
++    MachineGossamer::create_aio, pmg3_devices, gossamer_tower_settings
++};
++
++REGISTER_DEVICE(MachineGossamerAio, MachineGossamerAio_descriptor);
+ REGISTER_DEVICE(MachineGossamerDesktop, MachineGossamerDesktop_descriptor);
+ REGISTER_DEVICE(MachineGossamerTower, MachineGossamerTower_descriptor);
+ 
+@@ -265,5 +274,12 @@ static const MachineDescription pmg3twr_descriptor = {
+     .machine_root = "MachineGossamerTower",
+ };
+ 
++static const MachineDescription pmg3aio_descriptor = {
++    .name = "pmg3aio",
++    .description = "Power Macintosh G3 (Beige) All-in-One",
++    .machine_root = "MachineGossamerAio",
++};
++
++REGISTER_MACHINE(pmg3aio, pmg3aio_descriptor);
+ REGISTER_MACHINE(pmg3dt, pmg3dt_descriptor);
+ REGISTER_MACHINE(pmg3twr, pmg3twr_descriptor);
+diff --git a/main.cpp b/main.cpp
+index 1123eea..0727c9f 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -22,6 +22,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ // The main runfile - main.cpp
+ // This is where the magic begins
+ 
++#include <core/headlessctl.h>
+ #include <core/hostevents.h>
+ #include <core/timermanager.h>
+ #include <cpu/ppc/ppcdisasm.h>
+@@ -357,6 +358,8 @@ int main(int argc, char** argv) {
+         // Make sure the reason for the failure is visible (it may have been
+         // sent to the logfile only).
+         cerr << message.preamble << message.indentation << message.prefix << message.message << endl;
++        if (headless::kiosk())
++            headless::start_again("fatal error");
+         set_power_off_reason(po_enter_debugger);
+         DppcDebugger::get_instance()->enter_debugger();
+ 
+@@ -381,6 +384,8 @@ int main(int argc, char** argv) {
+             env_vars,
+             deterministic_interactive,
+             profiling_interval_ms);
++        if (headless::kiosk())
++            headless::start_again("the machine was switched off or restarted");
+         if (power_off_reason == po_restarting) {
+             LOG_F(INFO, "Restarting...");
+             power_on = true;
+diff --git a/utils/imgfile_sdl.cpp b/utils/imgfile_sdl.cpp
+index 1073751..a3977bc 100644
+--- a/utils/imgfile_sdl.cpp
++++ b/utils/imgfile_sdl.cpp
+@@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++#include <cstdlib>
+ #include <utils/imgfile.h>
+ #include <loguru.hpp>
+ 
+@@ -268,7 +269,8 @@ private:
+ 
+ static std::unique_ptr<ImgFileBackend> make_imgfile_backend(const std::string &img_path) {
+     std::unique_ptr<ImgFileBackend> backend;
+-    if (is_deterministic) {
++    // DPPC_COW: guest writes stay in memory, the image file is never modified
++    if (is_deterministic || std::getenv("DPPC_COW")) {
+ #if DPPC_HAS_PRIVATE_MMAP
+         backend = std::make_unique<PrivateMmapBackend>();
+         if (backend->open(img_path))

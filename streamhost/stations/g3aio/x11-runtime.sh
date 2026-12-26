@@ -1,0 +1,97 @@
+#!/bin/bash
+# Power Macintosh G3 All-in-One: DingusPPC with our patch, no X server and no sound card. The name is the
+# daemon's launcher contract. Picture IFB1 -> fb.shm, keys and pointer vicectl/1 -> ctl.sock, sound -> FIFO.
+# The hard disk is mapped copy-on-write, so nothing a visitor does reaches the file and a relaunch is the reset.
+set -euo pipefail
+STATION="${SH_STATION:?SH_STATION not set, run under streamhost@<station>}"
+BASE="${G3AIO_BASE:-/data/vms/streamhost/stations/$STATION}"
+ASSETS="${G3AIO_ASSETS:-/data/vms/streamhost/assets/g3aio}"
+BIN="$ASSETS/bin/dingusppc"
+SHM="$BASE/fb.shm"
+CTL="$BASE/ctl.sock"
+FIFO="${SH_AUDIO_FIFO:-$BASE/audio.fifo}"
+PIDFILE="$BASE/g3.pid"
+
+for f in "$BIN" "$ASSETS/media/g3v3.rom" "$ASSETS/media/g3aio.img" "$ASSETS/media/nvram.bin" "$ASSETS/media/pram.bin"; do
+  [ -f "$f" ] || {
+    echo "g3aio: $f is missing, see docs/guests/g3aio.md" >&2
+    exit 1
+  }
+done
+
+ours() { # <pid>: is it this station's emulator?
+  [ -n "$1" ] && [ "$(readlink -f "/proc/$1/exe" 2>/dev/null)" = "$(readlink -f "$BIN")" ]
+}
+OLD="$(cat "$PIDFILE" 2>/dev/null || true)"
+if ours "$OLD"; then
+  kill -CONT "$OLD" 2>/dev/null || true
+  kill -TERM "$OLD" 2>/dev/null || true
+  for _ in $(seq 1 20); do
+    ours "$OLD" || break
+    sleep 0.1
+  done
+  if ours "$OLD"; then kill -KILL "$OLD" 2>/dev/null || true; fi
+fi
+rm -f -- "$PIDFILE" "$SHM" "$CTL"
+
+# The emulator's own directory: it sees $BASE/emu as $BASE. The machine's settings are fresh copies
+rm -rf -- "$BASE/emu"
+mkdir "$BASE/emu"
+cp "$ASSETS/media/nvram.bin" "$ASSETS/media/pram.bin" "$BASE/emu/"
+chmod u+w "$BASE/emu/"*
+
+[ -p "$FIFO" ] || { rm -f -- "$FIFO" && mkfifo -m 600 "$FIFO"; }
+if [ ! -f "$BASE/afifo-holder.pid" ] || ! kill -0 "$(cat "$BASE/afifo-holder.pid")" 2>/dev/null; then
+  # Holds the FIFO open, so that neither side ever waits for the other or gets SIGPIPE
+  sleep infinity 3<>"$FIFO" >/dev/null 2>&1 &
+  echo $! >"$BASE/afifo-holder.pid"
+fi
+
+# DPPC_KIOSK: no debugger prompt, and a Macintosh that is switched off starts again.
+# DPPC_BOOST_MS: until this time of its own clock it runs as fast as it can, deaf and silent; the desktop
+# is up at 31 s of that clock.
+export HOME="$BASE" SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+export DPPC_KIOSK=1 DPPC_COW=1 DPPC_SHM="$SHM" DPPC_VICECTL="$CTL" DPPC_FIFO="$FIFO"
+export DPPC_PACE="${G3AIO_PACE:-4}" DPPC_BOOST_MS="${G3AIO_BOOST_MS:-32000}"
+export DPPC_KEY_HOLD="${SH_KEY_MIN_HOLD_MS:-45}" DPPC_KEY_GAP="${SH_KEY_MIN_GAP_MS:-15}"
+unset DISPLAY
+ENVS=(--env HOME)
+for name in "${!DPPC_@}"; do ENVS+=(--env "$name"); done
+
+cd "$BASE"
+nohup kh-emu-run --dir "$BASE" --work --export fb.shm --export ctl.sock --rw "$FIFO" "${ENVS[@]}" \
+  "$STATION" -- "$BIN" --log-to-stderr --log-verbosity=-3 -m pmg3aio -b "$ASSETS/media/g3v3.rom" \
+  --hdd_img "$ASSETS/media/g3aio.img" --rambank1_size 128 --mon_id Multiscan15in --gfxmem_size 4 \
+  --start-date 1998-09-01 \
+  >"$BASE/g3.log" 2>&1 </dev/null &
+echo $! >"$PIDFILE"
+
+for _ in $(seq 1 60); do
+  [ -S "$CTL" ] && [ -s "$SHM" ] && break
+  sleep 0.25
+done
+echo "g3aio: pid=$(cat "$PIDFILE") shm=$SHM ctl=$CTL"
+
+# Standby: once the desktop is up nobody needs the machine to run until a visitor comes. The daemon
+# continues it. Stopped only between two pictures (an even count), or the daemon could not read one.
+word() { od -An -t "u$2" -j "$1" -N "$2" "$SHM" 2>/dev/null | tr -d ' '; }
+if [ "${SH_IDLE_PAUSE_SECS:-60}" != 0 ]; then
+  (
+    p="$(cat "$PIDFILE" 2>/dev/null || true)"
+    for _ in $(seq 1 300); do
+      ours "$p" || exit 0
+      [ "$(word 48 4)" = 1 ] && break # the emulator's "ready"
+      sleep 1
+    done
+    sleep "${G3AIO_STANDBY_DELAY_S:-3}"
+    for _ in $(seq 1 40); do
+      ours "$p" || exit 0
+      kill -STOP "$p"
+      sleep 0.05
+      n="$(word 24 8)"
+      [ -n "$n" ] && [ $((n % 2)) = 0 ] && exit 0
+      kill -CONT "$p"
+      sleep 0.01
+    done
+  ) >/dev/null 2>&1 &
+fi
