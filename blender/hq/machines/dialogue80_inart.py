@@ -12,7 +12,7 @@ from machines import dialogue80_art as da
 from machines import dialogue80_layout as lay
 from machines.ibm5160_open_art import COLOURS, mix, pack, tracks, words
 
-MASK, COPPER, SILK = (22, 92, 62), (86, 160, 124), (220, 226, 212)
+MASK, COPPER, SILK = (30, 80, 50), (104, 152, 124), (226, 230, 218)
 MORE = {
     "bluecap": (38, 112, 200), "bulb": (74, 80, 84), "coat": (30, 32, 34), "yokewire": (170, 92, 46), "collar": (222, 218, 204), "steelgrey": (150, 154, 156),
     "lam": (62, 64, 68), "tape": (212, 190, 96), "yellowcan": (226, 208, 48), "redcap2": (176, 78, 44), "purple": (112, 92, 170), "stem": (226, 222, 210),
@@ -46,12 +46,17 @@ def logic(b, back=False):
     pins = [*b.pins(), *lay.bare(b)]
     tracks(d, rng, pins, b.w, h, k, base, COPPER, 900)
     for u in (46, 98, 147, 189, 258, 336):  # the upright bundles between the columns of chips
-        for i in range(9):
-            d.line(
-                [((u + 1.4 * i - 5) * k, 30 * k), ((u + 1.4 * i - 5) * k, (h - 60 - 4 * i) * k)],
-                fill=mix(base, COPPER, 0.8),
-                width=3,
-            )
+        steps = [
+            (rng.uniform(60, h - 90), rng.choice((-2.54, 2.54))) for _ in range(3)
+        ]  # the bundle sidesteps together
+        for i in range(11):
+            x, pts = u + 1.27 * i - 6, [(u + 1.27 * i - 6, 30)]
+            for y, s in sorted(steps):
+                turn = y + (1.27 * i if s < 0 else -1.27 * i) * 0.4
+                pts += [(x, turn), (x + s, turn + 2.54)]
+                x += s
+            pts.append((x, h - 60 - 4 * i))
+            d.line([(a * k, b_ * k) for a, b_ in pts], fill=mix(base, COPPER, 0.85), width=3)
     for _ in range(620):
         x, y = rng.uniform(6, b.w - 6) * k, rng.uniform(8, h - 48) * k
         d.ellipse((x - 0.45 * k, y - 0.45 * k, x + 0.45 * k, y + 0.45 * k), fill=(160, 168, 158))
@@ -68,6 +73,19 @@ def logic(b, back=False):
         u, v = n * 0.635 + 1.4, wide / 2 - 1.1
         u, v = (u, v) if turn else (v, u)
         d.rectangle([(a - u) * k, (h - hh - v) * k, (a + u) * k, (h - hh + v) * k], outline=SILK, width=2)
+    for a, hh, turn, pins, wide in lay.empty(b):  # outline of an empty place, its notch to the left or up
+        u, v = pins * 1.27 + 0.4, wide - 2.6
+        box = (a - u / 2, hh + v / 2, a + u / 2, hh - v / 2) if turn else (a - v / 2, hh + u / 2, a + v / 2, hh - u / 2)
+        box = [box[0] * k, (h - box[1]) * k, box[2] * k, (h - box[3]) * k]
+        d.rectangle(box, outline=SILK, width=3)
+        x, y = (box[0], (box[1] + box[3]) / 2) if turn else ((box[0] + box[2]) / 2, box[1])
+        d.pieslice((x - 5, y - 5, x + 5, y + 5), *((-90, 90) if turn else (0, 180)), fill=SILK)
+    for x, y in lay.CAPS:  # each capacitor stands in a frame of its own
+        a, hh = b.mm(x, y)
+        u, v = (3.6, 9.0) if (x, y) in lay.CAPS_UP else (9.0, 3.6)
+        d.rectangle(
+            [(a - u / 2) * k, (h - hh - v / 2) * k, (a + u / 2) * k, (h - hh + v / 2) * k], outline=SILK, width=2
+        )
     for n, a in lay.SOCKETS.items():
         d.rectangle([(a - 28.6) * k, (h - 27) * k, (a + 28.6) * k, (h - 12) * k], outline=SILK, width=3)
         words(im, k, h, a - 27, 29, n, 1.9)
@@ -81,7 +99,7 @@ def logic(b, back=False):
     words(im, k, h, 194, 5.4, "AMPEX", 2.7, spec="Helvetica Neue:bold")
     words(im, k, h, 216, 5.4, "ASSY NO. 3504800", 2.4)
     pts = [(x * k, (h - y) * k) for x, y in lay.OUTLINE]
-    d.line([*pts, pts[0]], fill=(176, 172, 132), width=round(3.6 * k))  # bare laminate along the edge
+    d.line([*pts, pts[0]], fill=(176, 172, 132), width=round(8 * k))  # bare laminate along the edge
     return im
 
 
