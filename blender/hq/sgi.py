@@ -19,6 +19,7 @@ import math
 import geo
 import pipeline as pl
 import sgi_rear
+from machines.dim8100_live import tag
 from parts import connector, mark, wide
 from sgi_art import cube_paths
 
@@ -107,7 +108,7 @@ def cover(m, arts, wall=0.0):
     geo.cut(top, [geo.cylinder("s", 4.3, f - 5, f + 3, "y", None, (-172.7, 64.3), 28)], m["bluein"])
     geo.cut(top, [geo.box("s", (18, 5, 1.1), (-186.2, f, 63.8), None, 0)], m["bluein"])
     parts.append(geo.cylinder("pwr", 3.9, f + 0.3, f + 4, "y", m["black"], (-172.7, 64.3), 28, 0.4))
-    parts.append(geo.box("pled", (6, 2, 0.9), (-181, f + 1.2, 63.9), m["dark"], 0))
+    parts += tag("lamp_power", geo.box("pled", (6.6, 2, 1.0), (-182.4, f + 1.2, 63.85), m["dark"], 0))
     parts.append(geo.box("reset", (4.5, 2, 1.8), (-172.5, f + 1, 50.8), m["dark"], 0))
     for x, z, s in ((-121, 62.6, -1), (-106.6, 61.4, 1)):
 
@@ -118,11 +119,10 @@ def cover(m, arts, wall=0.0):
         well = geo.prism("s", tri(7.2), "y", f - 4, f + 2, None)
         geo.cut(top, [well], m["dark"])
         parts.append(geo.prism("tri", tri(6.1), "y", f - 1.3, f + 3, m["black"], 0.8, 2))
-    # floppy mouth in the right flank
+    # slot for a diskette drive in the right flank: open and dark, as this machine has no such drive
     fl = f + 63
     geo.cut(top, [geo.box("s", (16, 97, 3.6), (196.5, fl, 52.5), None, 0)], m["dark"])
     geo.cut(top, [geo.box("s", (13, 33, 9), (196.5, fl - 1, 51.0), None, 0)], m["dark"])
-    parts.append(geo.box("fd", (4, 86, 2.6), (191.5, fl, 53), m["black"], 0.3, 1))
     for y in (fl - 38, fl + 36):
         parts.append(geo.box("tick", (6, 2.2, 5), (199.6, y, seam(199, y) - 3), m["blue"], 0.6, 2))
     parts.append(geo.cylinder("dot", 0.9, 195, 202.7, "x", m["dark"], (fl + 28, 43), 10))
@@ -210,8 +210,9 @@ def monitor(m, arts):
     parts.append(geo.cylinder("rst", 1.5, yy - 0.15, yy + 1, "y", m["dark"], (at(297), zc), 12))
     for px, w, h in ((357, 5, 4), (797, 23, 4), (929, 16.4, 4), (996, 16.4, 4), (1117, 16.4, 4), (1184, 16.4, 4)):
         parts.append(geo.box("btn", (w, 5, h), (at(px), yy + 0.6, zc - h / 2 + 0.6), m["ivory"], 0.9, 2))
-    for px in (465, 513, 562, 612, 660, 1325, 1365):
-        parts.append(geo.box("led", (4.4, 1, 1.9), (at(px), yy + 0.3, zc), m["led" if px != 1325 else "dark"], 0.2, 1))
+    lamps = zip((465, 513, 562, 612, 660, 1325, 1365), (*(f"adjust_{i}" for i in range(5)), "saving", "monitor"), strict=True)
+    for px, what in lamps:
+        parts += tag("lamp_" + what, geo.box("led", (4.4, 1, 1.9), (at(px), yy + 0.3, zc), m["dark"], 0.2, 1))
     parts.append(geo.box("sp", (0.7, 1, 12), (at(1345), yy + 0.4, lo - 11), m["dark"], 0))
     for s, px in zip(("RESET", "CTRL", "C.TEMP", "CONV.", "GEOM.", "SIZE", "CENT.", "SELECT"),
                      (297, 357, 465, 513, 562, 612, 660, 797), strict=True):  # fmt: skip

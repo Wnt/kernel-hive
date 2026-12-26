@@ -34,3 +34,21 @@ named here by what they show and are neither in this repo nor on any page.
 | Picture tube: middle of the glass 8 mm behind the bezel's side edges | same frame | ESTIMATED |
 | Picture 314 x 235.5 mm in a 328 x 241 mm opening | `video-frames/indy/monitor/naytto-edesta-kokonaan-h8XmTiLuBGA-03m10s.jpg`: 96 % of the opening each way | photo |
 | Unlit phosphor #1c1b1e | border round the picture in the same frame and in `video-frames/indy/case/kokoonpano-edesta-h8XmTiLuBGA-19m20s.jpg` | photo |
+
+## Lamps and parts that open
+
+Code: `indy_live.py`. Everything stands dark. OG = Indy Workstation Owner's Guide 007-9804; NAPIT = `video-frames/indy/case/etupaneeli-napit-lahelta-*`;
+STRIP = `video-frames/indy/monitor/naytto-alaosa-kilpi-ja-saatimet-*` and `case/etupaneeli-virtanappi-*`; KB = `video-frames/indy/keyboard/granite-ylhaalta-ja-johto-*`.
+
+| Lamp | Place | Meaning | Unlit lens | Lit colour |
+|---|---|---|---|---|
+| `lamp_power` | a 6.6 mm piece of the light slot, just left of the power button: NAPIT | amber during the start-up tests, then green (OG p. 20), blinks green and amber while it shuts down (OG p. 34), red on a fault (OG chapter 7) | dark: `ebay-2026-12-22/sgi-indy/206677933757/02` | green SEEN lit in NAPIT; amber and red: OG, their tone ESTIMATE |
+| `lamp_monitor` | control strip, right of the joint, on the power button: STRIP | monitor on: OG p. 20 | near black: STRIP | green SEEN lit in STRIP |
+| `lamp_saving` | left of the same joint, after POWER SAVING | the printed name | near black: STRIP | amber ESTIMATE, as on other Sony monitors |
+| `lamp_adjust_0` to `_4` | over C.TEMP, CONV., GEOM., SIZE, CENT. | which adjustment SELECT has chosen: ESTIMATE from the names; dark in normal use, SEEN dark on a running monitor in STRIP | near black: STRIP (was green: corrected) | green ESTIMATE |
+| `lamp_num`, `lamp_caps`, `lamp_scroll` | under the names in the keyboard's lamp panel: KB | the lock keys | mid grey: KB, `etupaneeli-viistosti-*` (was dark green: corrected) | green: Num Lock SEEN lit in KB |
+
+| Part | Finding | Source | Status |
+|---|---|---|---|
+| Diskette drive | **this Indy has none.** The drive (a floptical) was an option for the upper bracket (OG p. 37 and chapter 5), and the upper bracket of this machine is empty. The slot in the right flank of the lid is there all the same, open, without a flap: one looks into the dark | `ebay-2026-12-22/sgi-indy/206677933757/03`, `366813316941/08` | SEEN; the black bar that filled the slot was wrong and is gone |
+| Other openings | none on the outside; the power, volume and reset buttons open nothing | NAPIT, OG p. 19 | SEEN |
