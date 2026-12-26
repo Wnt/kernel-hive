@@ -48,8 +48,7 @@ def materials(a):
         "dark": pl.material("dark", "#121212", 0.55),
         "void": pl.material("void", "#030303", 1.0),
         "rubber": pl.material("rubber", "#17171a", 0.5),
-        "grey": pl.material("grey", "#38383b", 0.45),
-        "cord": pl.material("cord", "#8b8577", 0.55),
+        "grey": pl.material("grey", "#4a4b4a", 0.45),
         "steel": pl.material("steel", "#b9b6ac", 0.36, 0.85),
         "desk": pl.material("desk", "#8f8d88", 0.6, normal=0.3, **g),
         "segment": pl.material("segment", "#3a0c0d", 0.4),  # of the four digits, dark
@@ -114,9 +113,9 @@ def cabling(m):
     parts.append(sk.wire("displaycable", [*away, *over(82, -206, 4.6, -210, 430), *climb(*p, 4.6, -330)[::-1]], 4.6, m["rubber"], 9, 6))
     p = plug("keyboard", 35, u.d_plug, False)
     k = add(KEYS, (-110, 205, 40))
-    q = DESK + 3.6
+    q = DESK + 4.2
     away = [(k[0], k[1] - 9, k[2]), (k[0], k[1] + 12, k[2] - 6), (k[0] - 14, k[1] + 34, q + 5), (-75, -62, q), (-128, 10, q), (-146, 170, q)]
-    parts.append(sk.wire("keyboardcable", [*away, *over(-152, -100, 3.6, -310, 452), *climb(*p, 3.6, -390)[::-1]], 3.6, m["cord"], 8, 6))
+    parts.append(sk.wire("keyboardcable", [*away, *over(-152, -100, 4.2, -310, 452), *climb(*p, 4.2, -390)[::-1]], 4.2, m["rubber"], 8, 6))
     x, y, z = plug("power", 16, u.gland)
     path = climb(x, y, z, 4.4, x + 60)[:-1]
     end = (-560.0, 482.0)
@@ -176,7 +175,7 @@ def build(a, arts):
             o = geo.box("f", ((x1 - x0) * k.U - 5, (r1 - r0) * k.U - 5, 8), ((x0 + x1) / 2 * k.U + k.X0, k.ROW0 - (r0 + r1) / 2 * k.U + 1, 0), c, 0)
             kbd.append(k.lay(o))
         place(kbd, KEYS)
-        rat = place([geo.hull("f", [(-32, -43, 0), (32, -43, 0), (28, 43, 0), (-28, 43, 0)], [(-23, -28, 33), (23, -28, 33), (21, 35, 37), (-21, 35, 37)], c)], MOUSE, TURN)
+        rat = place([geo.hull("f", [(-29, -42, 0), (29, -42, 0), (25, 42, 0), (-25, 42, 0)], [(-20, -27, 33), (20, -27, 33), (18.6, 34, 37), (-18.6, 34, 37)], c)], MOUSE, TURN)
         return [*body, *head, *kbd, *rat, *desk({"desk": c}, False)]
 
     def at(p):
