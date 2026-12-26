@@ -10,7 +10,9 @@ the docstring of `sun_ports.py`.
 | Case | Size | Service Manual 801-6396-11 | MEASURED |
 | Case | Rear panel, places of the ports | sales photo 366808285223/07, square on | MEASURED |
 | Case | Slot 1: empty, filler plate with two feet | sales photos 407374524036/11 and /15 | SCALED |
-| Case | Lavender front lip with three catches; power lamp in the lid corner. The drive fronts are described under "Lamps and parts that open" | frames of three different machines | SCALED |
+| Case | Lavender front plate, 23 mm high, its three catch holes behind the closed lid (they had shown under it) | lid off: `muut-ss5/sisus-edesta-popcorn-04.jpg`; lid on, no hole in sight: `kotelo-sivu-popcorn-02.jpg`, sales photo 366808285223/01 | SCALED, about 1.5 mm |
+| Keyboard | Lavender shoes under the front corners, 56 mm wide and 5 mm high (were small dark feet) | `muut-ss5/kotelo-edesta-kokonaisuus-popcorn-01.jpg`, frame FLsMmtQOBzs 02m05s | SCALED; depth ESTIMATE |
+| Case | Power lamp in the lid corner. The drive fronts are described under "Lamps and parts that open" | frames of three different machines | SCALED |
 | Case inside | Walls, notches, speaker, wire clips, air slots, front perforation | frames FLsMmtQOBzs 04m45s, m9TKNoeuJEI 06m20s, 06m30s and 10m40s, wRVXdr3ESqc 04m20s | SCALED by eye |
 | Main board | Every chip, socket, capacitor and header | two frames squared up by the board edges, within 0.7 mm of each other | MEASURED |
 | Main board | Order of memory, SBus, AFX and drive connectors | Sun Field Engineer Handbook board plan | checked |

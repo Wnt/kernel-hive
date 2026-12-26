@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "g3aio",
+  "era_year": 1998,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 105,
+        "prelude": "",
+        "value": {
+          "key": "g3aio",
+          "script": "tiles/g3aio.sh",
+          "outputDir": "assets/g3aio",
+          "class": "retro",
+          "estimated": "~2h",
+          "automation": "guided",
+          "produces": "the raw hard disk with Mac OS 8.1 and the school programs, the ROM and the settings files; hashes verified",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/g3aio",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54237,
+      "notes": "HOST-NATIVE DingusPPC with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/g3aio/x11-runtime.sh; reset=a fresh forked copy of the ready desktop through reset.sock; mame.pid keeps the golden state, g3.pid names the copy that runs. Super is Command, Alt is Option."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 111,
+    "bindingOrder": 140,
+    "goldenOrder": 111,
+    "bringUpGroup": 6,
+    "signalOrder": 132,
+    "stationsManifestPrelude": "\n# g3aio — Power Macintosh G3 All-in-One (1998), host-native DingusPPC, Mac OS 8.1 with school programs.\n",
+    "bindingPrelude": ""
+  },
+  "stationDir": "g3aio",
+  "lifecycle": "production",
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54237,
+    "fps": 60,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "viceptr",
+      "method": "vice-guestram-abswrite",
+      "absolute": true,
+      "present": true,
+      "device": "adb-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 237
+  },
+  "guestDoc": "docs/guests/g3aio.md",
+  "credentialsRef": "guest/g3aio",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "g3aio",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_INPUT_BACKEND": "viceptr",
+      "SH_AUDIO": "on",
+      "SH_CAPTURE": "shm",
+      "SH_X11_DISPLAY": ":237",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/g3aio/g3aio_cmd",
+      "SH_SHM_PATH": "/data/vms/streamhost/stations/g3aio/fb.shm",
+      "SH_PORT": "54237",
+      "SH_FPS": "60",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/g3aio/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/g3aio/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "vmidLabel": 237,
+    "bringUpOrder": 140,
+    "x11": {
+      "display": ":237",
+      "geometry": "832x624x32",
+      "capture": "shm",
+      "launcher": "streamhost/stations/g3aio/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "g3aio",
+        "--udp",
+        "54237",
+        "--x11",
+        "--x11-display",
+        ":237",
+        "--capture",
+        "shm",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "viceptr",
+        "--audio",
+        "on",
+        "--fps",
+        "60",
+        "--x11-runtime-file",
+        "$T/g3aio/x11-runtime.sh",
+        "--aux-file",
+        "$T/vice-native/us-layout.keysyms",
+        "--env-append-file",
+        "$T/g3aio/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/vice-native/us-layout.keysyms",
+        "streamhost/stations/g3aio/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "apple-studio",
+    "transport": "streamhost",
+    "accentColor": "#7f9fb0",
+    "eraLabel": "1998 · Power Macintosh G3 All-in-One · Mac OS 8.1"
+  },
+  "museum": {
+    "id": "g3aio",
+    "displayName": "Power Macintosh G3 All-in-One",
+    "year": 1998,
+    "lineage": "Classic Mac OS",
+    "arch": "PowerPC G3, 128 MB RAM",
+    "ramMB": 128,
+    "era": "1990s",
+    "accent": "#7f9fb0",
+    "eraSoftware": [
+      "ClarisWorks 5.0",
+      "Kid Pix Studio Deluxe",
+      "Number Munchers",
+      "The Oregon Trail",
+      "Mavis Beacon Teaches Typing",
+      "HyperCard stacks"
+    ],
+    "periodBrowser": "None here: this one is not on a network",
+    "iconicApps": [
+      "Finder",
+      "ClarisWorks",
+      "Kid Pix",
+      "Number Munchers",
+      "The Oregon Trail"
+    ],
+    "blurb": "The Mac that Apple sold only to schools, called the Molar Mac for its shape. Draw in Kid Pix, eat the right numbers in Number Munchers, or load a wagon for The Oregon Trail.",
+    "notes": "Double-click a picture on the desktop. Kid Pix is the one to try first. The Windows key, or Command on a Mac, is the Command key, and Alt is Option. Restore gives you a fresh desktop."
+  },
+  "emulator": {
+    "family": "DingusPPC",
+    "version": "82aa59be",
+    "source": "scripts/build-guests/emulators/build-dingusppc.sh (dingusppc 82aa59be with streamhost/dingusppc-patches)",
+    "driver": "-m pmg3aio"
+  },
+  "ui": "desktop",
+  "reset": {
+    "stationDir": "g3aio",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "PASS",
+    "keyboard": "PASS",
+    "fixture": "Mac OS 8.1 Finder with the aliases of six school programs; a fresh copy of the running machine at its ready desktop."
+  },
+  "notes": [
+    "The ROM and the software are not in the repo; docs/guests/g3aio.md has the source and hash of every file."
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New on 26 December 2026. It waits for the lead's word; drop this block to announce it.",
+    "since": "2026-12-26"
+  }
+}

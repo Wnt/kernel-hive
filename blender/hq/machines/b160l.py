@@ -10,7 +10,7 @@ import ports as pt
 from commodore import swatch
 from machines import b160l_case as bc
 from machines import b160l_rear as br
-from machines import b160l_live, paint, place, ultra20_live
+from machines import b160l_live, b160l_mouse, paint, place, ultra20_live
 
 
 AT_MON = (-52, -68, hp.H)
@@ -126,7 +126,7 @@ def build(a, arts):
     mon, glass = hp.monitor(m, arts)
     place([*mon, glass], at_mon)
     keys = place(hp.keyboard(m, arts), at_keys, 1.2)
-    mouse = place(hp.mouse(m, arts), at_mouse, -8)
+    mouse = place(b160l_mouse.mouse(m, arts), at_mouse, -8)
     cables = cords(m)
 
     def far():
@@ -134,7 +134,7 @@ def build(a, arts):
             *place(hp.far_unit(m), at_unit),
             *place(hp.far_monitor(m), at_mon),
             *place(hp.far_keyboard(m), at_keys, 1.2),
-            *place(hp.far_mouse(m), at_mouse, -8),
+            *place(b160l_mouse.far_mouse(m), at_mouse, -8),
         ]
 
     for g in (box, mon, keys, mouse, cables):

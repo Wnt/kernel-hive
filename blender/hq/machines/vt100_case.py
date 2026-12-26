@@ -26,10 +26,10 @@ def materials(a):
     g = {"grain": a}
     return {
         "case": pl.material("case", "#d8d0ba", 0.58, normal=0.75, **g),
-        "black": pl.material("black", "#35302d", 0.5, normal=0.8, **g),
-        "panel": pl.material("panel", "#323337", 0.52, normal=0.8, **g),
-        "key": pl.material("key", "#ffffff", 0.36, tex=f"{a}/vt100_keys.png"),
-        "step": pl.material("step", "#252527", 0.36),
+        "black": pl.material("black", "#35302d", 0.5, normal=0.6, **g),
+        "panel": pl.material("panel", "#323337", 0.52, normal=0.5, **g),
+        "key": pl.material("key", "#ffffff", 0.24, tex=f"{a}/vt100_keys.png"),
+        "step": pl.material("step", "#252527", 0.24),
         "dark": pl.material("dark", "#141414", 0.5),
         "void": pl.material("void", "#030303", 1.0),
         "matt": pl.material("matt", "#0d0d0e", 0.92),
@@ -38,10 +38,10 @@ def materials(a):
         "rubber": pl.material("rubber", "#1c1c1d", 0.42),
         "steel": pl.material("steel", "#c4c0b4", 0.33, 0.9),
         "gold": pl.material("gold", "#c9a24a", 0.35, 0.9),
-        "lampoff": pl.material("lampoff", "#3f2227", 0.4),
+        "lampoff": pl.material("lampoff", "#331f22", 0.3),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/vt100_decals.png", blend=True),
-        "screen": pl.material("screen", "#1c211f", 0.12),
-        "tube": pl.material("tube", "#262b29", 0.14),
+        "screen": pl.material("screen", "#29302d", 0.12),
+        "tube": pl.material("tube", "#2b322f", 0.14),
     }
 
 

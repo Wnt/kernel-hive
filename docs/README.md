@@ -155,6 +155,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/p5550q.md](guests/p5550q.md) | IBM System p5 550Q: AIX 5.3 with CDE on LEMU pseries, the Forth that mends its device tree, smitty and topas. Hidden. |
 | [guests/v120.md](guests/v120.md) | Sun Fire V120: Solaris 9 with CDE on LEMU (a QEMU branch with OpenBoot and Rage Pro), the kh-ptr pointer, the page-size trap of checkpoints from a Mac. Hidden. |
 | [guests/trs80m3.md](guests/trs80m3.md) | TRS-80 Model III: sdl2trs with our patch, LDOS 5.3.1, a menu of games; keys, lamps and sound without an X server. Hidden. |
+| [guests/g3aio.md](guests/g3aio.md) | Power Macintosh G3 All-in-One: DingusPPC with our patch, Mac OS 8.1 and school programs; picture, keys, pointer and sound without an X server. Hidden. |
 
 ## catalog/ — what the museum holds and could hold
 

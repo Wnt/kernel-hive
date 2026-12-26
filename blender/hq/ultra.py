@@ -51,6 +51,9 @@ def materials(a):
         "io": pl.material("io", "#bfc1c6", 0.5),
         "meshb": pl.material("meshb", "#5d5c5e", 0.5, 0.4, tex=f"{a}/u20_mesh.png", blend=True),
         "mesh": pl.material("mesh", "#cfcecb", 0.42, 0.35, tex=f"{a}/u20_mesh.png", blend=True),
+        # the supply's mesh has a material of its own: joined with the front one it pulled the middle of that surface
+        # backwards, and the viewer then drew the dark rear sheet over the silver front sheet
+        "meshp": pl.material("meshp", "#cfcecb", 0.42, 0.35, tex=f"{a}/u20_mesh.png", blend=True),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/u20_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.42, tex=f"{a}/u20_print.png"),
         "shell": pl.material("shell", "#929bb3", 0.38, 0.25, normal=0.07, **g),
@@ -67,7 +70,7 @@ def materials(a):
         "cable": pl.material("cable", "#a5a8a6", 0.5),
     }
     m["black"] = m["dark"]  # one draw call less
-    for k, c in (("mesh", "#b2b1b2"), ("meshb", "#b2b1b2")):  # the far version's average
+    for k, c in (("mesh", "#5d5d5f"), ("meshb", "#5d5d5f"), ("meshp", "#b2b1b2")):  # the far version's average
         m[k]["far"] = pl.srgb(c)[:3]
     return m
 
@@ -223,6 +226,9 @@ def front(m, arts, by):
     pts = [(mx0 - 1, mz0 - 1), (mx1 + 1, mz0 - 1), (mx1 + 1, mz1 + 1), (mx0 - 1, mz1 + 1)]
     p.append(mesh_sheet("meshb", pts, F + 4.1, m["meshb"]))
     p.append(mesh_sheet("mesh", pts, F + 3.2, m["mesh"]))
+    for ob in p[-2:]:  # both face the visitor: the far version's shade is measured on that side
+        if ob.data.polygons[0].normal.y > 0:
+            ob.data.flip_normals()
     # dim shapes behind it: fan shroud, drive cage, cables' shadow
     fake.append(block("cavity", mx0 - 1, mx1 + 1, mz0 - 1, mz1 + 1, F + 42, F + 44, m["dark"], 0, 1))
     fake.append(block("cage", -74, 40, 205, 290, F + 26, F + 43, m["dark"], 1, 1))
@@ -357,8 +363,8 @@ def power(m, arts, p, psu, y):
     q, edge = ports.chamfer(u, v, 28, 21, 1, 5), rx(70 + 123.4 / 3, 0)[0]
     psu = [*psu, (edge, z - 0.05), (u, z - 0.05), (u, q[0][1]), q[0], *q[:0:-1], (u + 0.1, q[0][1]), (u + 0.1, z + 0.05),
            (edge, z + 0.05)]  # fmt: skip
-    p.append(mesh_sheet("psub", psu, y - 0.9, m["mesh"], 4.08, True))
-    p.append(mesh_sheet("psu", psu, y, m["mesh"], 4.08, True))
+    p.append(mesh_sheet("psub", psu, y - 0.9, m["meshp"], 4.08, True))
+    p.append(mesh_sheet("psu", psu, y, m["meshp"], 4.08, True))
     x0, x1 = min(q[0] for q in psu), max(q[0] for q in psu)
     z0, z1 = min(q[1] for q in psu), max(q[1] for q in psu)
     p.append(block("psuin", x0, x1, z0, z1, B - 33, B - 30, m["dark"], 0, 1))
