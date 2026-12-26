@@ -144,7 +144,7 @@
     "displayName": "BESM-6",
     "year": 1968,
     "lineage": "BESM (1952) → BESM-6 (1968); operating system DISPAK",
-    "arch": "BESM-6 — 48-bit words, about a million operations a second, built with 60,000 transistors and 180,000 diodes; the emulator has 524,288 words of memory",
+    "arch": "BESM-6 — 48-bit words, about a million operations a second, built with 60,000 transistors and 180,000 diodes",
     "ramMB": 3,
     "era": "1960s",
     "accent": "#A8483C",
