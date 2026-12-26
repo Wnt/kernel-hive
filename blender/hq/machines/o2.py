@@ -10,11 +10,10 @@ How it comes apart, in this order. Everything but the lid, the door and the skin
   4 panel_bay2           cover of the second bay, 100 mm to the rear
   5 panel_av_module      rear plate and side sockets go together, 100 mm to the rear
   6 panel_lid            the dark top plate, lifts 440 mm, to stay clear above the skin
-  7 panel_door           the front of the CD tray, 90 mm forward
+  7 panel_door           the front of the CD tray, 90 mm forward (in near.glb it rides on the tray: o2_live.py)
   8 panel_skin           unclips and lifts 330 mm; the lid and the door are off by then
 """
 
-import math
 
 import commodore as cbm
 import geo
@@ -22,7 +21,7 @@ import pipeline as pl
 import ports
 import sgi_input
 
-from machines import o2_art, o2_case, o2_keys, o2_rear, paint, place
+from machines import o2_art, o2_case, o2_keys, o2_live, o2_rear, paint, place
 from machines.o2_inside import open_art, open_kit
 
 __all__ = ["art", "build", "open_art", "open_kit"]
@@ -128,9 +127,8 @@ def build(a, arts):
     system = plinth + [o2_case.badge(m, arts, plinth)] + o2_case.buttons(m, arts) + o2_case.slot_backs(m) + o2_rear.lock_bar(m, arts) + o2_rear.supply_metal(m)
     system.append(geo.box("fill_rear", (184, 1, 134), (-4.6, 104.5, 11), m["void"], 0))  # behind the joints between the rear plates
     system.append(geo.box("fill_rear", (166, 1, 97), (3.0, 104.5, 145), m["void"], 0))
-    # black behind the door's joint, falling back with the rounded top edge
-    inner = [geo.Vector((x + math.copysign(2, x), o2_case.front_y(x, z) + 6.5 + 14 * (max(0, z - 262) / 32.5) ** 2, min(z, 290))) for x, z in o2_case.DOOR]
-    system.append(geo.loft("fill_door", [inner, [geo.Vector((p.x, p.y + 1.5, p.z)) for p in inner]], m["void"]))
+    door += o2_live.tray(m)
+    system += o2_live.well(m)
     panels = {"module": module, "psu": psu, "disk": disk, "bay2": bay2, "av": av_all, "lid": lid, "door": door, "skin": skin}
     keyboard = place(o2_keys.keyboard(m, arts), *KEYS)
     mouse = place(sgi_input.mouse(m, arts), *MOUSE)
@@ -147,6 +145,7 @@ def build(a, arts):
     return {
         "groups": {"system": system, "keyboard": keyboard, "mouse": mouse, "cables": cables},
         "ground": paint(m["blue"]), "far": lambda: far(m), "noao": ("cables",), "far_size": 2048,
+        "controls": o2_live.controls([*system, *(o for obs in panels.values() for o in obs)], keyboard),
         "ao_size": {"system": (4096, 4096), "keyboard": (2048, 2048), "mouse": (512, 512)},
         "panels": {
             "panel_system_module": p("module", (43, 115, 126), (0, 130, 0), 1), "panel_psu": p("psu", (-24, 120, 194), (0, 100, 0), 2),

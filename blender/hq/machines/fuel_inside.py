@@ -192,7 +192,7 @@ def open_kit(a, arts):
             part.motions = [hinge(2, (tx + desk.PIVOT[0], ty + desk.PIVOT[1], 240), (0, 0, 1), desk.SWING, (0, 0.6)), move(2, (0, -60, 0), (0.6, 0.8))]
         if name == "door":
             hx, hy = front.HINGE
-            part.motions = [hinge(2, (tx + hx, ty + hy, 410), (0, 0, 1), desk.DOOR, (0.75, 1)), move(2, (0, -8, 0), (0.75, 0.85))]
+            part.motions = [hinge(2, (tx + hx, ty + hy, 410), front.LEAN, desk.DOOR, (0.75, 1)), move(2, (0, -8, 0), (0.75, 0.85))]
     if out:
         raise ValueError(f"parts without a row in INFO: {json.dumps(list(out))}")
     return {"parts": made, "steps": STEPS, "at": (0, 0, 0), "replaces": list(groups)}

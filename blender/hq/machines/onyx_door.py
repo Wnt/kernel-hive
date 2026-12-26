@@ -3,7 +3,7 @@ Heights are read from rack-ronyx.jpg with its camera solved on SGI's size."""
 
 import geo
 
-from machines.onyx_shape import W, belt, dee, hinge_door, holed, label, pan, plate, print_on, slab, tray
+from machines.onyx_shape import W, belt, dee, hinge_door, holed, label, plate, print_on, slab, tray
 
 UP_TOPS = (1494, 1459, 1425), (1178, 1145, 1111, 1078, 1045, 1011)  # upper edge of every opening, 16.5 mm high
 HINGES = (120, 765, 1010, 1520)  # heights of the four cast hinges
@@ -53,7 +53,7 @@ def upper(m, arts):
     top, low = ([(z - 16.5, z) for z in g] for g in UP_TOPS)
     out = [belt("door_upper", 945, low[-1][0], 3.5, p), belt("door_upper", low[0][1], top[-1][0], 3.5, p), belt("door_upper", top[0][1], 1575, 3.5, p, r=3)]
     out.append(handle(m, out[1], 80, 135, 1206, 1351))
-    out += [dee("door_upper_lid", 1571, 1574.8, 3.4, p), dee("door_upper_floor", 945.3, 949, 3.4, p), slab("door_upper_lip", -338, 338, 136, 139, 931.5, 946, p)]
+    out += [dee("door_upper_lid", 1571, 1574.8, 3.4, p), dee("door_upper_floor", 945.3, 949, 3.4, m["black"]), slab("door_upper_lip", -338, 338, 136, 139, 930.6, 946, m["black"])]  # black: the shade over the band while the door is shut
     out += louvres(m, "door_upper", low) + louvres(m, "door_upper", top) + foam(m, 945, 1575)
     out += hinge_door(m, -1, 1010) + hinge_door(m, -1, 1520)
     # behind the three top openings and the first of the lower group the photo is dark although bright sheet lies in line: something in the door covers them
@@ -77,12 +77,7 @@ def band(m, arts):
         return geo.xz([(b[1], b[2]), (b[1], b[3]), (b[0], b[3]), (b[0], b[2])], y)
 
     out.append(geo.loft("band_bezel", [ring(WINDOW, 33.2), ring(GLASS, 50)], m["foam"], False, False))
-    g = GLASS
-    out.append(geo.face("band_display", [(g[0], 49, g[2]), (g[1], 49, g[2]), (g[1], 49, g[3]), (g[0], 49, g[3])], (0, -1, 0), m["lcd"]))
-    # the system controller hangs behind the band, inside the door
-    out.append(pan("system_controller", -298, 300, 803, 924, 136, 82, m["chromate"], sign=1, t=1.2, r=1.5, corner=1.5))
-    out.append(slab("system_controller", -296, 298, 53.4, 54.6, 805, 922, m["chromate"]))
-    return out
+    return out  # the display behind the window belongs to the system controller: onyx_live.py
 
 
 def lower(m, arts):

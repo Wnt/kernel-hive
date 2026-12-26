@@ -49,6 +49,7 @@ def recess(m, arts):
     zj = case.lerp(s.BAR + 4, 386, 5)
     g = [[(x, f(x, z), z) for x in (118.5, 126, 131)] + [(134.3, f(131, z) + 5, z), (134.6, s.side_seam(z) - 2, z)] for z in zj]
     out.append(case.skin("bezel_jamb", [g, [[(118.5, SWITCH + 3, z) for z in zj], [(118.5, f(118.5, z), z) for z in zj]]], t, 0, 32, (0.4, -1, 0)))
+    out.append(corner(t))
     # walls of the opening
     edge = case.lerp(X0, X1, 8)
     out.append(case.skin("bezel_soffit", [[[(x, f(x, TOP), TOP) for x in edge], [(x, BACK, TOP) for x in edge]]], t, 0, 32, (0, 0, -1)))
@@ -85,6 +86,27 @@ def recess(m, arts):
     out.append(geo.box("bezel_shade", (114, 1, 47), (-6, BACK + 8, 242), m["black"], 0))  # it is black behind every opening
     out.append(geo.box("fill_vent", (112, 1, 97), (-6, BACK + 9, 289), m["black"], 0))
     return out
+
+
+def corner(mat):
+    """The upper right corner behind the door: closed and rounded like the door's own, 4.6 mm inside it (DOOR)."""
+    inset, back = 4.6, -252.0
+    turn = [math.pi / 2 - s.SLOPE, 1.12, 0.84, 0.58, 0.34, 0.15, 0.0]
+
+    def rim(y):
+        zr = s.roof(s.EDGE, y)
+        cz, r = zr - s.R * math.cos(s.SLOPE), s.R - inset
+        top = [(x, s.roof(x, y) - inset) for x in (112, 119)]
+        return [*top, *((s.W - s.R + r * math.cos(t), cz + r * math.sin(t)) for t in turn), (s.W - inset, 368), (s.W - inset, 344)]
+
+    first = [(x, s.inner(x, z) + 0.3, z) for x, z in rim(-290)]
+    core = [(x + (112 - x) * 0.8, z + (360 - z) * 0.8) for x, z in rim(-290)]
+    face = [(x, s.inner(x, z) + 0.3, z) for x, z in core]
+    rows = [face, first]
+    for q in (0.12, 0.5, 1.0):
+        rows.append([(x, p[1] + (back - p[1]) * q, z) for p, (x, z) in zip(first, rim(-290 + 38 * q), strict=True)])
+    rows.append([(x, back, z) for x, z in core])
+    return case.skin("bezel_corner", [rows], mat, 0, 40, (0.5, -0.3, 1))
 
 
 def lockbar(m):

@@ -26,6 +26,7 @@ from machines import onyx_art as print_art
 from machines import onyx_case as case
 from machines import onyx_door as door
 from machines import onyx_front as front
+from machines import onyx_live as live
 from machines import onyx_rear as rear
 from machines import paint, place
 
@@ -98,16 +99,18 @@ def far_solids(m):
 
 def build(a, arts):
     m = materials(a)
-    up, low, back = door.upper(m, arts), door.lower(m, arts), case.rear_door(m)
+    up, low, back = live.tag("door_upper", *door.upper(m, arts)), live.tag("door_lower", *door.lower(m, arts)), live.tag("door_rear", *case.rear_door(m))
+    low = [*low, *live.controller(m, arts)]
     left, right, top = case.skins(m, -1), case.skins(m, 1), case.top(m)
     c1 = front.cage1(m, arts)
     s1, s2, power = front.scsi(m, arts, 1, 550, 730), front.scsi(m, arts, 2, 360, 540), front.power(m, arts)
     c2 = rear.cover(m, arts, "cage2_io", 749, 1155) + rear.inserts(m, arts) + rear.cage2_ports(m, arts)
     c3 = rear.cover(m, arts, "cage3_cover", 201, 604)
     sheet, gfx, main, remote = rear.main_panels(m, arts)
-    fixed = case.frame(m) + case.fills(m) + front.blower(m, arts) + front.hinges(m)
-    fixed += rear.upper(m, arts) + rear.inlet(m, arts) + rear.hinges(m) + sheet
-    for parts in (up, low, back, *left, *right, top, c1, s1, s2, power, c2, c3, gfx, main, remote, fixed):
+    fixed = case.frame(m) + case.fills(m) + front.blower(m, arts)
+    fixed += rear.upper(m, arts) + rear.inlet(m, arts) + sheet
+    hung = front.hinges(m) + rear.hinges(m)  # the frame halves: they stay, and keep the group alive when every door is a control
+    for parts in (up, low, back, hung, *left, *right, top, c1, s1, s2, power, c2, c3, gfx, main, remote, fixed):
         place(parts, AT)
     y = AT[1]
     up_axis, x_axis = {"axis": (0, 0, 1)}, {"axis": (1, 0, 0)}
@@ -130,10 +133,11 @@ def build(a, arts):
         for i, parts in enumerate(side, 1):
             panels[f"panel_side_{name}_{i}"] = {"of": "system", "parts": parts, "pivot": (s * 335, 0, sum(case.SEAMS[i - 1 : i + 1]) / 2), "move": (s * 250, 0, 0), "order": 4}
     return {
-        "groups": {"doors": [], "system": fixed},
+        "groups": {"doors": hung, "system": fixed},
         "ground": paint(m["black"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
         "ao_size": {"doors": (2048, 2048), "system": (2048, 2048)},
         "panels": panels,
+        "controls": live.controls(AT, [*up, *low, *back], power),
         "bays": {"cage1": ((-215, y + 190, 755), (215, y + 640, 1150)), "cage2": ((-215, y + 660, 755), (215, y + 1095, 1150)), "cage3": ((-215, y + 660, 210), (215, y + 1095, 595))},
     }  # fmt: skip
 

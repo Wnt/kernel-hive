@@ -47,7 +47,7 @@ def cutter(x0, x1, y0, y1, z0, z1):
 def sort(c):
     """The closed machine's objects by real part."""
     out = {k: [] for k in ("chassis", "front_blower", "rear_blower", "psu", "lid_1", "lid_2")}
-    for o in c["system"]:
+    for o in [*c["system"], *c["doors"]]:  # "doors" keeps the frame halves of the hinges
         n = o.name.split(".")[0]
         x, y, z = middle(o)
         if n == "cage_middle":
