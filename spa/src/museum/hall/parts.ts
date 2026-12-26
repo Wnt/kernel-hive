@@ -40,6 +40,13 @@ const RUNS: Record<string, RegExp> = {
   star8010: /^mp_([0-6]|[7-9]|1[0-24-9]|2[1-6])$/,
   gt40: /^data_\d+$/,
 };
+/** One moment of a machine that no station runs, by the name of the model: the lamps that a photo of it at work shows lit. */
+const MOMENT: Record<string, RegExp> = {
+  elea9003: new RegExp(`^(${[
+    'mem_([35]|1[379]|2[59])|tempi_1|errori_13|varie_3|tel_[135]|caratteri_7|registri_(6|31|4[3457])',
+    'nastri_(3[7-9]|4[0-8])|verde_(21|23|36)|alim_([12567]|13)',
+  ].join('|')})$`),
+};
 /** Goes on and off for as long as the machine runs. */
 const BEATS = 'heartbeat';
 const BEAT_S = 0.5;
@@ -65,6 +72,7 @@ const meshesOf = (node: Object3D) => {
 
 /** Whether a lamp is lit, by its name without `lamp_`. */
 export function isLit(name: string, { on, words, beat = true, model = '' }: State): boolean {
+  if (MOMENT[model]?.test(name)) return true;
   if (!on) return false;
   if (name === BEATS) return beat;
   if (words?.has.includes(name)) return words.on.includes(name);

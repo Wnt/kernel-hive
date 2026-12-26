@@ -83,6 +83,14 @@ describe('the lamps on a model', () => {
     expect(isLit('run', { on: true, words: { ...said([]), has: ['run'] } })).toBe(false); // the machine knows better
   });
 
+  it('stand as in the photo on a machine that no station runs', () => {
+    const fields = { mem: 36, tempi: 24, errori: 24, varie: 12, tel: 5, tel_fol: 6, caratteri: 46, registri: 68, nastri: 48, verde: 48, ciano: 20, grigio: 48, p: 8, lime: 66, alim: 13 };
+    const names = Object.entries(fields).flatMap(([field, count]) => Array.from({ length: count }, (_, i) => `${field}_${i + 1}`));
+    const lit = (model: string) => names.filter((name) => isLit(name, { on: false, words: null, model }));
+    expect(lit('elea9003')).toHaveLength(41);
+    expect(lit('besm6')).toEqual([]);
+  });
+
   it('take the bit of a register that has their number', () => {
     const state = { on: true, words: { ...said([]), bits: { acc: 2 ** 48 + 2, brz1: 2 ** 31 } } };
     const names = ['acc_1', 'acc_2', 'acc_47', 'acc_48', 'brz1_31', 'brz1_1', 'rmr_1'];
