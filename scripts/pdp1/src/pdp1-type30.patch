@@ -1,0 +1,55 @@
+--- a/pdp1/pdp1.c
++++ b/pdp1/pdp1.c
+@@ -7,7 +7,11 @@
+ // PDP-1D but probably also on some C's?
+ #define LAILIA
+ // type 33 symbol generator for type 30G/H
++// -DTYPE30 leaves it out: a plain Type 30, whose dpy takes 50 us and has
++// the origin of its coordinates where bits 7 and 8 of the instruction say
++#ifndef TYPE30
+ #define SYMGEN
++#endif
+ 
+ #define B0 0400000
+ #define B1 0200000
+@@ -1650,6 +1654,7 @@
+ 			pdp->dbx |= AC>>8;
+ 			pdp->dby |= IO>>8;
+ 			pdp->dint |= (MB>>6)&7;
++			pdp->org = (MB>>9)&3;
+ 			pdp->dpy_defl_time = pdp->simtime + US(35);
+ 		}
+ 		break;
+@@ -1804,16 +1809,17 @@
+ 	}
+ }
+ 
+-int mapcoord(int x) {
++// org: the origin is at the edge, not in the middle
++int mapcoord(int x, int org) {
+ 	if(x & 01000) x++;
+-	return (x+01000)&01777;
++	return (x+(org ? 0 : 01000))&01777;
+ }
+ 
+ void
+ display(PDP1 *pdp, int xoff, int yoff, int i)
+ {
+-	int x = mapcoord(pdp->dbx) + xoff;
+-	int y = mapcoord(pdp->dby) + yoff;
++	int x = mapcoord(pdp->dbx, pdp->org&2) + xoff;
++	int y = mapcoord(pdp->dby, pdp->org&1) + yoff;
+ 	if(x < 0 || x > 1023 || y < 0 || y > 1023)
+ 		return;
+ 	// need to make sure dt field doesn't overflow cmd
+--- a/pdp1/pdp1.h
++++ b/pdp1/pdp1.h
+@@ -174,6 +174,8 @@
+ 	// spacewar controllers
+ 	int spcwar1;
+ 	int spcwar2;
++
++	int org;	// of the last dpy: 1 at the bottom, 2 at the left, 3 both
+ 
+ 	// Debug state, and it lives at the END of this struct on purpose:
+ 	// the out-of-tree shm patch memcpy's PDP1 into /dev/shm/pidp1 and
