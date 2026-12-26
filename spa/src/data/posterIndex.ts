@@ -294,6 +294,9 @@ const POSTER_INDEX = {
   "proliant380": {
     "hero": "/posters/proliant380/desktop.webp"
   },
+  "ps2m80": {
+    "hero": "/posters/ps2m80/desktop.webp"
+  },
   "qnx": {
     "hero": "/posters/qnx/desktop.webp"
   },

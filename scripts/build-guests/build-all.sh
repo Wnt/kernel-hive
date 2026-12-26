@@ -213,6 +213,7 @@ MANIFEST=(
   "p5550q         |tiles/p5550q.sh                                       |streamhost/assets/p5550q |licensed    |~1m                                    |supplied                     |p5550q-base.qcow2 (AIX 5.3 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/p5550q.md"
   "c3700          |tiles/c3700.sh                                        |streamhost/assets/c3700  |licensed    |~1m                                    |supplied                     |c3700-base.qcow2 (HP-UX 11i v2 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/c3700.md"
   "proliant380    |tiles/proliant380.sh                                  |Proliant380              |retro       |~60m                                   |partial                      |disk.qcow2: Windows 2000 Server SP4, promoted to a domain controller, with a fictional company in its directory"
+  "ps2m80         |tiles/ps2m80.sh                                       |native/ps2m80            |retro       |~1m                                    |gated                        |the disk image with OS/2 2.0 and DeScribe, its configuration and the ROMs, checked and laid out"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters
