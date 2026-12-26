@@ -2,7 +2,7 @@
 // at last are kept.
 import { CanvasTexture, SRGBColorSpace, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial, type Texture } from 'three';
 import { fetchTexture } from './files';
-import { TIGHT } from './lean';
+import { onceDrawn, TIGHT } from './lean';
 
 const KEPT = TIGHT ? 8 : 12;
 /** A page: a picture's own address, such as /posters/<station>/<page>.webp, or what draws it once
@@ -18,7 +18,8 @@ export class Pages {
   private shelf = new Map<Page, Promise<Texture | null>>();
   private wanted = new WeakMap<Paper, Page | null>();
 
-  constructor(private changed: () => void) {}
+  /** `once`: nothing is written on its pages later. */
+  constructor(private changed: () => void, private once = false) {}
 
   private async make(page: Page): Promise<Texture> {
     if (typeof page === 'string') return fetchTexture(page, { repeat: false, most: TIGHT ? 1200 : 2048 });
@@ -26,7 +27,7 @@ export class Pages {
     drawn.colorSpace = SRGBColorSpace;
     drawn.flipY = false; // as all pictures here
     drawn.anisotropy = 8;
-    return drawn;
+    return this.once ? onceDrawn(drawn) : drawn;
   }
 
   private get(url: Page) {

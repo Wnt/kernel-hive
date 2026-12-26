@@ -1,3 +1,4 @@
+import { yearOn } from './exhibits';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { publicAssetUrl } from '../data/publicAssetUrl';
 import type { EnrichedVM } from '../types';
@@ -24,7 +25,7 @@ export default function Finder({ tour, lineup, part, here, onRoom, onGo, onElsew
 }) {
   const [words, setWords] = useState('');
   const { inRooms, placeless } = useMemo(() => {
-    const row = (vm: EnrichedVM, stop: Stop | null): Row => ({ key: stop?.key ?? vm.id, vm, stop, year: vm.era_year ?? vm.year });
+    const row = (vm: EnrichedVM, stop: Stop | null): Row => ({ key: stop?.key ?? vm.id, vm, stop, year: yearOn(vm) });
     const known = new Map(lineup.map((vm) => [vm.id, vm]));
     const yearOf = (id: string) => known.get(id)?.era_year ?? known.get(id)?.year;
     const rows = tour.parts.flatMap((room, i) => inOrder(room, yearOf).flatMap((id) => {

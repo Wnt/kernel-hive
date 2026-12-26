@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import listed from '../../../blender/halls/exhibits.json';
 import type { Tour } from './hall/tour';
-import { brochureOf, EXHIBITS, exhibitRows } from './exhibits';
+import { brochureOf, EXHIBITS, exhibitRows, yearOn } from './exhibits';
 import { inShort } from './hall/paper';
 
 const tour = (machines: object[]) => ({ parts: [{ color: '#123456', machines }], stops: [], boards: [] }) as unknown as Tour;
@@ -16,6 +16,11 @@ describe('machines without a station', () => {
     expect(brochureOf(rows[0])?.doc.subtitle).toBe('1984 · Cray Research');
   });
 
+  it('say when a year is not known well, and still have a place among the years', () => {
+    const [row] = exhibitRows(tour([{ key: 'consul254', id: 'consul254', name: 'Consul 254', year: 1972, station: false }]));
+    expect([yearOn(row), row.era_year]).toEqual(['About 1972', 1972]);
+  });
+
   it('have words that fit on their cards', () => {
     for (const [id, { short }] of Object.entries(EXHIBITS)) expect(inShort(short), id).not.toBe('');
   });
@@ -27,6 +32,6 @@ describe('machines without a station', () => {
   });
 
   it('have the same year in the brochure as in their room', () => {
-    for (const { id, year } of listed) expect(EXHIBITS[id].facts[0][1], id).toMatch(new RegExp(`^${year}`));
+    for (const { id, year } of listed) expect(EXHIBITS[id].facts[0][1], id).toMatch(EXHIBITS[id].dated ? /^(Not known|Made from about)/ : new RegExp(`^${year}`));
   });
 });

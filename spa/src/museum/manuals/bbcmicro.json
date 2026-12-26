@@ -79,6 +79,46 @@
           ]
         }
       ]
+    },
+    {
+      "heading": "A letter and a sum",
+      "blocks": [
+        {
+          "p": "Offices and schools bought their programs as chips and pushed them into spare sockets. Two are in this machine. The first is the word processor Wordwise:"
+        },
+        {
+          "type": [
+            "*W."
+          ]
+        },
+        {
+          "steps": [
+            "It asks for Old text? Press N.",
+            "The menu appears. Press Esc, and write.",
+            "Press Esc again for the menu. 7 shows the page as it would be printed.",
+            "Type *BASIC in the menu to go back to the >."
+          ]
+        },
+        {
+          "p": "The second is the spreadsheet ViewSheet:"
+        },
+        {
+          "type": [
+            "*SHEET"
+          ]
+        },
+        {
+          "steps": [
+            "Press Esc. The sheet opens at A1.",
+            "Type 10 and Enter, then the down arrow. Type 20 and Enter, then the down arrow.",
+            "Type A1+A2 and Enter. It answers 30.",
+            "Press Esc and type *BASIC to leave."
+          ]
+        },
+        {
+          "note": "For small letters, press Caps Lock once."
+        }
+      ]
     }
   ]
 }

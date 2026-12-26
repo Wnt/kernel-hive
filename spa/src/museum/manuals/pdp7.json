@@ -1,0 +1,48 @@
+{
+  "title": "PDP-7",
+  "subtitle": "The first Unix, Bell Labs, 1969",
+  "pages": [
+    {
+      "heading": "Unix before it had a name",
+      "blocks": [
+        { "p": "You are logged in as Ken Thompson, who wrote this system. There is no screen for text: the Teletype types it on paper, in capitals only. Unix waits for you at the sign @. Give it these lines, one at a time, and let it finish typing before the next." },
+        { "type": ["ls", "cat notes", "date"] },
+        { "p": "The files s1.s to s8.s are Unix itself. The first of them goes on for a while; Esc stops it:" },
+        { "type": ["cat s1.s"] },
+        { "keys": [["Backspace", "Rubs out a letter, and types # for it"], ["Esc", "Stops a program"], ["Page Up", "Looks back on the paper"], ["F2", "The Teletype types faster, or slower again"]] },
+        { "note": "The clock starts at 1 January 1970 whenever the machine does." }
+      ]
+    },
+    {
+      "heading": "Fly to the Moon",
+      "blocks": [
+        { "p": "Thompson moved this game to the PDP-7 first, and then wrote the programs he missed. Those became Unix." },
+        { "type": ["st"] },
+        { "steps": ["The circle is the Earth. You stand on it, where the lines cross. L means landed.", "Hold Up for three seconds. You leave, and the Earth moves away.", "Hold Down to brake. If you hold it too long, you fall back and crash: CL. Then R puts you back on the ground.", "Press + a few times. Now a smaller circle is the whole Earth, and your engine pushes harder."] },
+        { "keys": [["Up, Down", "Push ahead, push back"], ["Left, Right", "Turn"], ["+ and -", "See farther, see closer"], ["R", "A new try after a crash"], ["Q", "Back to Unix"]] },
+        { "note": "The name at the lower left is the body that pulls you most. All nine planets are out there, with 22 moons." }
+      ]
+    },
+    {
+      "heading": "Change a program",
+      "blocks": [
+        { "p": "hello.b is written in B, the language that C grew from. The editor ed answers with the number of characters it read. It asks for nothing else, so just type:" },
+        { "type": ["ed", "r hello.b", "1,$p", "2s/he/ye/", "w hello.b", "q"] },
+        { "p": "The third line prints the program and the fourth puts ye in the place of he in line 2. Now have it compiled and put together, and run it. Wait for the @ in between." },
+        { "type": ["sh <make", "a.out"] },
+        { "note": "The machine says YELLO, WORLD! A program of 1969 is always called a.out: assembler output. Unix kept that name for decades." }
+      ]
+    },
+    {
+      "heading": "Two games on paper",
+      "blocks": [
+        { "p": "Moo: the machine thinks of four digits. Type your name, then y twice, and then guess." },
+        { "type": ["moo", "ann", "y", "y", "1234"] },
+        { "p": "BC=10 means one bull and no cow. A bull is a right digit in its right place, a cow a right digit in a wrong place. Four bulls win. Esc ends the game." },
+        { "p": "Tic-tac-toe in a cube of 4 by 4 by 4: four in a row win. Each move is three digits from 0 to 3. After MOVE type yours, and the machine answers with its own:" },
+        { "type": ["ttt", "111"] },
+        { "note": "The machine plays the cube well. Esc brings back the @." }
+      ]
+    }
+  ]
+}

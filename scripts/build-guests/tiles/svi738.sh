@@ -30,4 +30,11 @@ python3 "$HERE/../lib/svi738_disk.py" "$STAGING/media/cpm360.dsk" \
 printf '%s  %s\n' 5fa4b35a894410753ad2488e6bf044719ca6426d18750f9ec53a52cb2a2363ac \
   "$ASSETS/media/hive-cpm.dsk" | sha256sum -c -
 chmod 444 "$ASSETS/media/hive-cpm.dsk"
+# The station's disk: the same with Spectravideo's WordStar 3.30.
+fetch 'https://hansotten.file-hunter.com/uploads/files/dsk-Svi328MicroProBundle.zip' \
+  "$STAGING/media/micropro.zip" 50b69a05682c543772fa34a83fcf91b4fa6e13e9204ae0b7ea4fdf4a2233195b
+unzip -p "$STAGING/media/micropro.zip" SVWSMAIL.IMD >"$STAGING/media/SVWSMAIL.IMD"
+python3 "$HERE/../lib/svi_wordstar.py" svi738 "$ASSETS/media/hive-cpm.dsk" \
+  "$STAGING/media/SVWSMAIL.IMD" "$ASSETS/media/hive-wordstar.dsk"
+chmod 444 "$ASSETS/media/hive-wordstar.dsk"
 echo 'SVI-738 CP/M fixture ready; build-mame-native.sh svi738 builds the emulator.'

@@ -10,7 +10,7 @@ import { Keys } from './Keys';
 
 const PC = Object.fromEntries([
   'win311', 'win95', 'win2000', 'winxp', 'pcbsd', 'debian22', 'nt4', 'os213', 'nt351', 'win98se', 'beos', 'msdoswin1', 'openbsd', 'win11', 'sculpt',
-  'hpuxvue', 'irix', 'indyr4400',
+  'hpuxvue', 'c3700', 'irix', 'indyr4400',
 ].map((id) => [id, boardFor(id)!]));
 const VIC = boardFor('vic20')!;
 const HOME = [
