@@ -341,6 +341,7 @@ export const OS_FAMILY: Record<string, Family> = {
   w2kalpha: 'windows-es40', // W2K RC2 on Alpha — the same NT 5.0 Explorer shell as win2000
   v120: 'suncde', // Solaris 9 with CDE
   c3700: 'suncde', // HP-UX 11i v2 with CDE
+  p5550q: 'suncde', // AIX 5.3 with CDE
   hpuxvue: 'suncde', // HP VUE — the Motif desktop CDE was built from; the CDE chord set (F1 Help, edit chords) is VUE's too
   aix432: 'suncde', // AIX 4.3.3 runs CDE itself — the same Motif chord set VUE gave it
   sunos414: 'generic', // OpenWindows/OPEN LOOK, not CDE — cut/copy/paste are the Sun
