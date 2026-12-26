@@ -28,6 +28,8 @@ from pump import LINE_RATE, V21, Listener, Speaker
 NS = 1_000_000_000
 CUSHION = 144  # samples sent ahead, 20 ms: the emulator waits for each word it lacks
 TURN_NS = 75_000_000
+MS = 1_000_000
+CED_AT_NS, CED_NS = 200 * MS, 3000 * MS  # T.30: a short silence, then the answer tone
 HOOK_S = 2.0  # no samples for so long: it hung up, and is not just an emulator held up
 DIALLED_S = 1.5  # after the last digit
 RING_ON_S, RING_S, RING_FOR_S = 2.0, 6.0, 60.0
@@ -121,6 +123,7 @@ class SoundModem:
         self.outbox: list[Fax] = []
         self._cmds: list[str] = []
         self._since = 0.0
+        self._rang = 0  # when it began to ring, in the line's time
         # the machine's side
         self.inbox: list[Fax] = []
         self.offhook = False
@@ -290,7 +293,7 @@ class SoundModem:
         w = text.split()
         if text.startswith("state ") and text.endswith("-> ringback"):
             if self.call is None:
-                self.call, self._since = "ringing-in", self.clock()
+                self.call, self._since, self._rang = "ringing-in", self.clock(), t
                 self._note("a call comes in")
         elif text.startswith("answered in ring"):
             if self.call == "dialling":
@@ -355,6 +358,17 @@ class SoundModem:
         self.line_event(t, "call cleared: line lost")
         self._cmds = [c for c in self._cmds if " reach " in c]
 
+    def _answer(self) -> None:
+        """Computers take our first words as they come. The printer hears nothing of a call
+        before the 2100 Hz tone, and its line is through only at the time set here."""
+        self.call = "up"
+        ms = max(1, -(-(self.now - self._rang) // MS))
+        self._cmd(f"set answer-after-ms {ms}")
+        self._cmd("set answer connect")
+        tone = self._rang + ms * MS + CED_AT_NS
+        self._cmds += [f"at={tone} tone 2100 0 0 0", f"at={tone + CED_NS} tone off"]
+        self.line_end = tone + CED_NS
+
     # -- time --------------------------------------------------------------------------------------
     @guarded
     def tick(self, now: int) -> None:
@@ -366,8 +380,7 @@ class SoundModem:
             self.far.tick()
         late = wall - self._since
         if self.call == "ringing-in" and late > ANSWER_S:
-            self.call = "up"
-            self._cmd("set answer connect")
+            self._answer()
             self.far = Receiver(Far(self), lambda: self.now / NS, self.dis, self.number)
         elif self.call == "dialling" and late > CALL_S:
             self._cmd("hangup")

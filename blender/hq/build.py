@@ -91,17 +91,18 @@ def main():
     if not quick:
         opening = {d["of"] for d in controls.values() if "open" in d}
 
-        def shade(ob):
+        def shade(ob, state=""):
             draft = int(os.environ.get("HQ_DRAFT", "1"))
             size = [n // draft for n in kit.get("ao_size", {}).get(ob.name, (1024, 1024))]
             for o in groups:  # plugs must not black out the sockets: one may look at them unplugged
                 o.hide_render = o.name == "cables" and o is not ob
-            return pl.bake_ao(ob, f"{a}/{ob.name}_ao.png", size, floor=floor, under=kit.get("under", 40))
+            return pl.bake_ao(ob, f"{a}/{ob.name}_ao{state}.png", size, floor=floor, under=kit.get("under", 40))
 
         baked = [ob for ob in groups if ob.name not in kit.get("noao", ())]
         for ob in baked:
             pl.ao_unwrap(ob, planar=kit.get("planar", {}).get(ob.name, ()))
-        closed = {ob.name: shade(ob) for ob in baked if ob.name in opening}
+        # Under a file name of its own: an image takes its pixels from its file, and the second bake would replace them.
+        closed = {ob.name: shade(ob, "_shut") for ob in baked if ob.name in opening}
         shut = panels.apart(groups, controls)
         for ob in baked:
             img = shade(ob)

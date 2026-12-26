@@ -61,7 +61,7 @@ class PhoneBook(unittest.TestCase):
         self.assertEqual(len(names), len([m for m in self.cfg["modems"] if m.get("title")]))
 
     def test_a_printer_that_forgets_the_first_form_is_told_again(self):
-        book, posts = {}, []
+        book, posts, setup = {}, [], []
 
         class Page(BaseHTTPRequestHandler):
             def reply(self, text):
@@ -76,7 +76,13 @@ class PhoneBook(unittest.TestCase):
                     book[form["Entry_Num"][0]] = form["Fax_Number"][0]
                 self.reply("")
 
-            def do_GET(self):
+            def do_PUT(self):
+                setup.append(self.rfile.read(int(self.headers["Content-Length"])).decode())
+                self.reply("")
+
+            def do_GET(self):  # the set-up, too, is forgotten the first time
+                if self.path == "/DevMgmt/FaxConfigDyn.xml":
+                    return self.reply(setup[-1] if len(setup) > 1 else "SystemSetupComplete>false<")
                 self.reply(" ".join(book.values()))
 
             def log_message(self, *a):
@@ -89,11 +95,14 @@ class PhoneBook(unittest.TestCase):
         with unittest.mock.patch.object(phonebook.time, "sleep"):
             ok = phonebook.fill_printer(
                 [("Magic Cap", "555-0197"), ("OS/2 Warp", "555-0140")],
+                "4085550150",
                 f"http://127.0.0.1:{srv.server_port}",
                 10,
             )
         self.assertTrue(ok)
         self.assertEqual(book, {"1": "5550197", "2": "5550140"})
+        self.assertIn("<fax:SystemSetupComplete>true<", setup[-1])
+        self.assertIn("<dd:PhoneNumber>4085550150<", setup[-1])
 
     def test_a_redirect_is_not_followed(self):
         asked = []
@@ -106,7 +115,7 @@ class PhoneBook(unittest.TestCase):
                 self.send_header("Location", "/elsewhere")
                 self.end_headers()
 
-            do_POST = do_GET
+            do_PUT = do_POST = do_GET
 
             def log_message(self, *a):
                 pass
@@ -115,7 +124,9 @@ class PhoneBook(unittest.TestCase):
         self.addCleanup(srv.server_close)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.shutdown)
-        self.assertFalse(phonebook.fill_printer([("A", "555-0101")], f"http://127.0.0.1:{srv.server_port}", 0))
+        self.assertFalse(
+            phonebook.fill_printer([("A", "555-0101")], "4085550150", f"http://127.0.0.1:{srv.server_port}", 0)
+        )
         self.assertNotIn("/elsewhere", asked)
         self.assertTrue(asked)
 
