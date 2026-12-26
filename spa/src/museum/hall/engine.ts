@@ -232,7 +232,7 @@ export class Hall {
       if (this.closed) return;
       for (const board of this.boards) {
         const { label, color } = this.tour.parts[board.part];
-        const labels = inOrder(this.tour.parts[board.part], (id) => this.labels.get(id)?.year).map((id) => this.labels.get(id)!);
+        const labels = inOrder(this.tour.parts[board.part], (id) => this.labels.get(id)?.sorted ?? this.labels.get(id)?.year).map((id) => this.labels.get(id)!);
         printBoard(board, drawBoard(label, color ?? CRIMSON, labels));
       }
       this.redraw();

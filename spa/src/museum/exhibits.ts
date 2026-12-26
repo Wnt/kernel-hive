@@ -8,6 +8,8 @@ interface Exhibit {
   short: string;
   facts: [string, string][];
   story: string[];
+  /** Nobody we could ask knows when it came out: it stands among the machines it worked with. */
+  undated?: boolean;
 }
 
 export const EXHIBITS: Record<string, Exhibit> = {
@@ -82,6 +84,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
     ],
   },
   acpu128: {
+    undated: true,
     short: 'A Soviet drum printer: 128 characters to a line, in Russian and Latin letters.',
     facts: [
       ['Kind', 'Line printer with a type drum'],
@@ -97,6 +100,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
     ],
   },
   consul254: {
+    undated: true,
     short: 'An electric typewriter from Brno that a computer could type on.',
     facts: [
       ['Maker', 'Zbrojovka Brno, Czechoslovakia'],
@@ -362,13 +366,16 @@ export const EXHIBITS: Record<string, Exhibit> = {
   },
 };
 
+/** The year on a card and in a list. An undated one has a year only for its place among the others. */
+export const yearOn = ({ year, era_year }: EnrichedVM) => (year === 'Undated' ? year : era_year ?? year);
+
 /** The machines of the hall without a station, as rows of the lineup: a
  *  `showcase` is what nobody can drive. */
 export function exhibitRows(tour: Tour): EnrichedVM[] {
   const machines = new Map(tour.parts.flatMap((part) => part.machines
     .filter(({ station }) => station === false).map((machine) => [machine.id, { machine, accent: part.color }])));
   return [...machines.values()].map(({ machine: { id, name, year }, accent }) => ({
-    id, displayName: name, year, era_year: year, blurb: EXHIBITS[id]?.short ?? '',
+    id, displayName: name, year: EXHIBITS[id]?.undated ? 'Undated' : year, era_year: year, blurb: EXHIBITS[id]?.short ?? '',
     lineage: '', arch: '', accent: accent ?? '#94131a', era: '', eraLabel: '', eraSoftware: [], periodBrowser: '', iconicApps: [],
     order: 0, archetypeId: 'beige-tower-crt', transport: 'showcase',
   }));

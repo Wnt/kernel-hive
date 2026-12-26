@@ -2,7 +2,7 @@
 // rooms' entrances: the exhibition's own words, drawn on a canvas.
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
-export interface Label { name: string; machine?: string; year: number | string; blurb?: string }
+export interface Label { name: string; machine?: string; year: number | string; sorted?: number; blurb?: string }
 
 export const INK = '#251b19';
 export const SOFT = '#5f524c';

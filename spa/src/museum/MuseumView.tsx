@@ -12,7 +12,7 @@ import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
 import { WALKIN_OS_IDS } from '../walkin/fixture';
 import { FAX_GUIDES } from './faxGuides';
-import { brochureOf, exhibitRows } from './exhibits';
+import { brochureOf, exhibitRows, yearOn } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
 import { forgetAhead, onArriving } from './hall/ahead';
@@ -179,7 +179,7 @@ function Visit({ tour, onError }: {
 
   useEffect(() => {
     const labels = new Map(lineup.map((vm) => [vm.id, {
-      name: vm.displayName, year: vm.era_year ?? vm.year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
+      name: vm.displayName, year: yearOn(vm), sorted: vm.era_year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
     }]));
     let made: Hall;
     try {

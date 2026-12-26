@@ -1323,7 +1323,7 @@ def seat(kit):
 # The rows leave a way down the middle, past the one on it, and all along the wall.
 GIANTS = (8.2, 12.0)
 GIANTS_LOBBY = 4.7
-GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.1, -6.8, -0.12), (-1.75, -6.8, 0.12)]
+GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.7, -6.7, -0.12), (-2.45, -6.7, 0.12)]
 
 
 # Walked round, with a door that opens where its card would stand.
@@ -1332,8 +1332,9 @@ OPENS_WIDE = {"cdc501"}
 AT_SIDE = {"cdc6600": ("cdc501", 4.45, 0.7, -0.3)}  # its rug beside the other's, and a way past the wall
 # What belongs to one that is walked round but stands by the wall next to it, in one wide
 # hollow: the operators of a CRAY sat at terminals of their own. Each is a machine of its own.
-BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000")}
-SPREADS = {"gould5000": 0.25, "ibm3211": 0.12, "xerox8044": 0.3}  # metres kept free on both sides, where its panels go when it comes apart
+BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000"),
+          "besm6": ("acpu128", "consul254")}
+SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3}  # metres kept free on both sides, where its panels go when it comes apart
 # And what belongs to one that stands by the wall itself: both get one hollow, in its place.
 WITH_IT = {"mvs38": ("ibm3211",), "star": ("xerox8044",)}
 DESK = 1.0
@@ -1368,7 +1369,8 @@ def room(kit, helper, era=2):
         if len(free) > len(GIANTS_AT):
             raise ValueError(f"no place for {free[len(GIANTS_AT):]}")
         around = [one for key in around for one in (key, None)][:-1]
-    around[BESIDE_AT:BESIDE_AT] = rows
+    if rows:
+        around[BESIDE_AT:BESIDE_AT + giants] = rows  # among giants instead of a bench
     niches, lobby = len(around), GIANTS_LOBBY if giants else LOBBY
     bays = [Bay(row=[floor_box(helper, one) for one in key]) if isinstance(key, tuple)
             else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0),
