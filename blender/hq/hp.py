@@ -86,24 +86,34 @@ def wheel(m, x, y, z, r, h):
 
 # --- 20-inch monitor -------------------------------------------------------
 
-MW, MH, SEAM = 480.0, 412.0, 78.0
+MW, MH, SEAM = 480.0, 412.0, 148.0
+BOW = 1500.0  # the bezel is bowed sideways like the tube; radius, mm
 OPEN = (416.0, 316.0, 9.0)  # width, height, centre above the bezel's middle
 SCREEN = (386.0, 289.5)
 TUBE = (7.0, 1500.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/b160l.sources.md
 MZ, TILT, CHIN = 62.0, -3.0, -MH / 2
 
 
-def shell(seg, arc, w=MW, h=MH):
-    """Bezel loops from the glass outwards; front at y=0, +y is back."""
+def bowed(obs, w=1.0):
+    """Push things on the monitor's front back by the bow of the bezel at their x."""
+    for ob in obs:
+        for v in ob.data.vertices:
+            v.co.y += w * v.co.x**2 / (2 * BOW)
+    return obs
+
+
+def shell(seg, arc, w=MW, h=MH, n=8):
+    """Bezel loops from the glass outwards; front at y=0, +y is back. The bow fades out along the sides."""
     ow, oh, oz = OPEN
 
-    def lp(w, h, r, y, cz=0.0):
-        return geo.xz(geo.rrect(w, h, r, seg, 0, cz), y)
+    def lp(w, h, r, y, cz=0.0, n=n):
+        fade = min(1.0, max(0.0, 1 - (y - 25) / 90))
+        return [(x, y + fade * x * x / (2 * BOW), z) for x, z in geo.rrect_n(w, h, r, seg, n, 0, cz)]
 
-    loops = [lp(ow - 8, oh - 8, 8, 25, oz), lp(ow - 6, oh - 6, 7, 8, oz)]
-    loops += [lp(ow - 1.6, oh - 1.6, 5, 1.4, oz), lp(ow + 0.8, oh + 0.8, 5.5, 0, oz)]
-    for i, y in geo.edge_arc(9, arc):  # soft front edge, then sides that widen a little
-        loops.append(lp(w - 7 - 2 * i, h - 5 - 2 * i, max(13 - i * 0.6, 6), y))
+    loops = [lp(ow - 8, oh - 8, 2.5, 25, oz), lp(ow - 6, oh - 6, 2.5, 8, oz)]
+    loops += [lp(ow - 1.6, oh - 1.6, 3, 1.4, oz), lp(ow + 0.8, oh + 0.8, 3.5, 0, oz)]
+    for i, y in geo.edge_arc(5, arc):  # narrow rounded edge, then sides that widen a little
+        loops.append(lp(w - 5 - 2 * i, h - 4 - 2 * i, max(9 - i * 0.6, 6), y))
     return loops, lp
 
 
@@ -115,35 +125,36 @@ def tilted(ob):
 def monitor(m, arts):
     ow, oh, oz = OPEN
     loops, lp = shell(6, 4)
-    loops += [lp(MW, MH, 15, SEAM - 1), lp(MW - 2, MH - 2, 14, SEAM), lp(MW - 7, MH - 7, 12, SEAM)]
-    loops += [lp(MW - 7, MH - 7, 12, SEAM + 8)]
+    loops += [lp(MW, MH, 11, SEAM - 1), lp(MW - 2, MH - 2, 10, SEAM), lp(MW - 7, MH - 7, 9, SEAM)]
+    loops += [lp(MW - 7, MH - 7, 9, SEAM + 8)]
     bez = geo.loft("bezel", loops, m["mon"], False, False)
     geo.shade(bez, math.radians(26))
     # the glass runs on into the bezel's wall, so the two meet on the tube's own curve
     seal = [[geo.Vector((x, geo.tube_y(x, z, oz, *TUBE) + dy, z)) for x, z in geo.rrect_n(w, h, r, 4, 12, 0, oz)]
-            for w, h, r, dy in ((ow - 4, oh - 4, 5, -0.35), (ow - 12, oh - 11, 4, -0.35), (ow - 12.4, oh - 11.4, 4, 0.4))]  # black seal lying on the glass
+            for w, h, r, dy in ((ow - 4, oh - 4, 2, -0.35), (ow - 12, oh - 11, 2, -0.35), (ow - 12.4, oh - 11.4, 2, 0.4))]  # black seal lying on the glass
     p = [bez, geo.loft("gasket", seal, m["dark"], False, False)]
     glass, edge = geo.crt_face(ow - 3, oh - 3, TUBE[1], TUBE[0], oz, SCREEN, m["screen"], m["tube"], 12, vert=TUBE[2], corner=1.5)
     p.append(edge)
     prof = [
-        (SEAM + 2.5, 4, 0), (SEAM + 4, 1.5, 0), (SEAM + 7, 1, 0), (SEAM + 84, 7, 0),
-        (SEAM + 104, 22, -1), (335, 84, -8), (380, 104, -10), (478, 120, -12), (489, 125, -12), (493, 134, -12),
+        (SEAM + 2.5, 4, 0), (SEAM + 4, 1.5, 0), (SEAM + 7, 1, 0), (SEAM + 40, 5, 0),
+        (SEAM + 58, 18, -1), (335, 84, -8), (380, 104, -10), (478, 120, -12), (489, 125, -12), (493, 134, -12),
     ]  # fmt: skip
-    back = geo.loft("housing", [lp(MW - 2 * i, MH - 1.7 * i, 15 + i * 0.14, y, z) for y, i, z in prof], m["mon"])
+    back = geo.loft("housing", [lp(MW - 2 * i, MH - 1.7 * i, 11 + i * 0.17, y, z, 1) for y, i, z in prof], m["mon"])
     slots = []
     for i in range(30):
         x = (i - 14.5) * 9
         slots.append(geo.box("s", (3.6, 86, 60), (x, 250, 134), m["dark"], 0))
         if i < 22:
             for s in (-1, 1):
-                slots.append(geo.box("s", (80, 76, 3.4), (s * 192, 246, -84 + i * 8), m["dark"], 0))
+                slots.append(geo.box("s", (80, 76, 3.4), (s * 192, 258, -84 + i * 8), m["dark"], 0))
     geo.cut(back, slots, m["dark"])
     geo.shade(back, math.radians(28))
     p.append(back)
     p += chinbar(m, arts)
     u, v = -MW / 2 + 57, CHIN + 26
-    p.append(geo.box("bp", (63, 1.4, 14), (u, 0.2, v - 7), m["mon"], 0.4, 1))
-    p.append(geo.decal("bpf", 61.5, 12.6, (u, -0.75, v), (1, 0, 0), (0, 0, 1), m["print"], arts["bmon"][0]))
+    p.append(geo.box("bp", (63, 1.4, 14), (u, 0.45, v - 7), m["mon"], 0.4, 1))
+    p.append(geo.decal("bpf", 61.5, 12.6, (u, -0.5, v), (1, 0, 0), (0, 0, 1), m["print"], arts["bmon"][0]))
+    bowed(p[-2:])
     p += hpp.monitor_rear(m, arts, back)
     for ob in [*p, glass]:
         tilted(ob)
@@ -170,7 +181,7 @@ def chinbar(m, arts):
     x0, _, w, _ = MONBAR
     z0, z1 = CHIN - 20, CHIN + 6
     pts = [(12, z1), (6, CHIN - 3), (6, z0 + 2), (8, z0), (120, z0 + 6), (120, z1)]
-    bar = geo.prism("bar", pts, "x", x0, x0 + w, m["mon"])
+    bar = geo.loft("bar", [[(x0 + w * i / 12, a, b) for a, b in pts] for i in range(13)], m["mon"])
     geo.bevel(bar, 1.4, 2, 40)
     p, y = [bar], 6.0
 
@@ -186,8 +197,12 @@ def chinbar(m, arts):
         bit(a, b, c - 0.4, 4.6)
     bit(298, 338, CHIN - 17.6, 14, out=1.0)
     bit(302, 306, c - 0.4, 1.8, "monlens", 1.3, 0, "live_lamp_monitor")
-    p.append(mark(m, arts, "bar", MONBAR[3], (x0 + w / 2, y - 1.25, z0 + 4.4 + MONBAR[3] / 2)))
-    return p
+    u0, v0, u1, v1 = arts["bar"][0]
+    for i in range(13):  # the legends follow the bow in strips; no strip's middle lies on a hole, or the far version darkens it
+        r = (u0 + (u1 - u0) * i / 13, v0, u0 + (u1 - u0) * (i + 1) / 13, v1)
+        at = (x0 + w * (i + 0.5) / 13, y - 1.25, z0 + 4.4 + MONBAR[3] / 2)
+        p.append(geo.decal("d_bar", w / 13, MONBAR[3], at, (1, 0, 0), (0, 0, 1), m["decal"], r))
+    return bowed(p)
 
 
 # --- keyboard --------------------------------------------------------------
@@ -301,10 +316,11 @@ def far_unit(m):
 
 
 def far_monitor(m):
-    loops, lp = shell(2, 1)
-    loops += [lp(MW, MH, 15, SEAM), lp(MW - 14, MH - 12, 15, SEAM + 84), lp(MW - 168, MH - 143, 26, 335, -8)]
+    loops, lp = shell(2, 1, n=4)
+    loops += [lp(MW, MH, 11, SEAM), lp(MW - 10, MH - 8, 11, SEAM + 40), lp(MW - 168, MH - 143, 26, 335, -8)]
     loops += [lp(MW - 250, MH - 212, 30, 493, -12)]
-    p = [geo.loft("f", loops, m["mon"]), geo.box("f", (338, 112, 20), (0, 64, CHIN - 19), m["mon"], 0)]
+    bar = [(x, 7.5 + x * x / (2 * BOW)) for x in (-169, -85, 0, 85, 169)] + [(169, 120), (-169, 120)]
+    p = [geo.loft("f", loops, m["mon"]), geo.prism("f", bar, "z", CHIN - 19, CHIN + 1, m["mon"])]
     for o in p:
         geo.move(o, (0, 0, MZ + MH / 2), (TILT, 0, 0), (0, 150, CHIN))
     p.append(geo.prism("f", [(-150, 40), (0, 24), (150, 40), (150, 322), (-150, 322)], "z", 0, 23, m["mon"]))
