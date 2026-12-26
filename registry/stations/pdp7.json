@@ -183,7 +183,7 @@
     "resetMode": "relaunch",
     "snapshot": null,
     "mouse": "N/A — no pointing device; the exhibit publishes no pointer (stream.pointer.present=false).",
-    "keyboard": "PASS on the bench on labhost 2026-12-26, over XTEST before the station existed: ls printed the files, sh <make compiled hello.b and a.out printed HELLO, WORLD!; st started Space Travel, Up lifted the ship off the Earth, Left turned it, q returned to Unix and moo answered.",
+    "keyboard": "PASS on the hidden station 2026-12-26, through the daemon: sh <make compiled hello.b and a.out printed HELLO, WORLD!; st started Space Travel, Up lifted the ship off the Earth, Left turned it and q returned to Unix. ls and moo passed on the bench on labhost the same day.",
     "fixture": "The Teletype’s paper with LOGIN: KEN, PASSWORD: KEN and the prompt @; the scope with login:, and the card of commands."
   },
   "notes": [

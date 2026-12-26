@@ -1,0 +1,76 @@
+diff --git a/BESM6/besm6_cpu.c b/BESM6/besm6_cpu.c
+index f9814f50..fc629b45 100644
+--- a/BESM6/besm6_cpu.c
++++ b/BESM6/besm6_cpu.c
+@@ -2195,6 +2195,63 @@ t_stat sim_instr (void)
+     }
+ }
+ 
++#if !defined(_WIN32)
++/*
++ * Museum patch: the lamps for a front end outside the simulator.
++ * BESM6_LAMPS names a file; the registers the desks show are put into it
++ * as a ring of samples, one per timer tick (250 Hz of simulated time).
++ * The reader averages the samples of one picture, as a lamp's filament did.
++ */
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <unistd.h>
++
++#define LAMP_RING  64
++#define LAMP_WORDS 16
++struct lamps {
++    volatile uint32 head, pad;
++    t_uint64 w[LAMP_RING][LAMP_WORDS];
++};
++
++static void lamps_sample (void)
++{
++    static struct lamps *lp;
++    static int state;
++    t_uint64 *w;
++    int i;
++
++    if (state == 0) {
++        const char *name = getenv ("BESM6_LAMPS");
++        int fd;
++        state = 1;
++        if (! name)
++            return;
++        fd = open (name, O_RDWR | O_CREAT | O_TRUNC, 0644);
++        if (fd < 0)
++            return;
++        if (ftruncate (fd, sizeof (*lp)) == 0) {
++            lp = (struct lamps *) mmap (0, sizeof (*lp),
++                                        PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++            if (lp == MAP_FAILED)
++                lp = 0;
++        }
++        close (fd);
++    }
++    if (! lp)
++        return;
++    w = lp->w[lp->head % LAMP_RING];
++    for (i = 0; i < 8; ++i)
++        w[i] = BRZ[i];
++    w[8] = ACC;
++    w[9] = RMR;
++    w[10] = GRP;
++    w[11] = PC | (t_uint64) (IS_SUPERVISOR (RUU) ? 1 : 0) << 15;
++    lp->head++;
++}
++#else
++#define lamps_sample()
++#endif
++
+ /*
+  * A 250 Hz clock as per the original documentation,
+  * and matching the available software binaries.
+@@ -2208,6 +2265,7 @@ t_stat fast_clk (UNIT * this)
+ 
+     ++counter;
+     ++tty_counter;
++    lamps_sample ();
+ 
+     GRP |= GRP_TIMER;
+ 

@@ -206,6 +206,7 @@ MANIFEST=(
   "palmpc         |tiles/palmpc.sh                                       |PalmPC            |retro       |~40m                                   |guided                       |palmpc-golden.qcow2"
   "pdp1           |tiles/pdp1.sh                                         |PDP1              |mainframe   |~1m                                    |full                         |assets/pdp1/{bin/pdp1view,tapes,font.ttf} — the PiDP-1 project’s PDP-1 in one X11 window with the round tube, the typewriter and the console, and four paper tapes; the container tree is that of cdc6600"
   "pdp7           |tiles/pdp7.sh                                         |PDP7              |mainframe   |~1m                                    |full                         |assets/pdp7/{bin/pdp7,bin/pdp7-glass,image.fs,boot.rim,unixv0.simh} — SIMH’s PDP-7 with the GRAPHIC-2 display, the window with the paper and the scope, and the disk of the first Unix; the container tree is that of cdc6600"
+  "besm6          |tiles/besm6.sh                                        |BESM6             |mainframe   |~1m                                    |full                         |assets/besm6/{bin/besm6,bin/glass,disks,decks,besm6.ini,boot_dispak.b6} — SIMH’s BESM-6, the window with the job, the terminal, the paper and the lamps, and the disk images of DISPAK; the container tree is that of perq"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters

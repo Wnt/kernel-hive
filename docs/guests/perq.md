@@ -10,6 +10,8 @@ facts.
 
 - Public ID / tile directory: `perq`
 - Reserved slot / UDP port: `198` / `54198`
+- The container tree `assets/perq/rootfs` also carries [`besm6`](besm6.md), read-only: keep it in place, and
+  after a rebuild start that station too
 - Archetype: `beige-tower-crt`
 - Emulator: PERQemu 0.9.5, upstream release zip
   (`github.com/skeezicsb/PERQemu`, GPLv3), `perqemu0.95.zip`, 44 605 339 B,

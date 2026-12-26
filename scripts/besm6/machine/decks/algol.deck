@@ -1,0 +1,27 @@
+ШИФР 419999 ЗС5^
+ЛИСТ 0-37^
+ВРЕМЯ 30^
+EEВ1А3
+*NAME ALGOL
+*NO LOAD LIST
+*ALGOL
+'COMMENT' PRIME NUMBERS BY THE SIEVE OF ERATOSTHENES;
+'BEGIN'
+    'INTEGER' N, K, LIMIT;
+    LIMIT := 200;
+    'BEGIN'
+        'BOOLEAN' 'ARRAY' PRIME [2:LIMIT];
+        'FOR' N := 2 'STEP' 1 'UNTIL' LIMIT 'DO'
+            PRIME [N] := 'TRUE';
+        'FOR' N := 2 'STEP' 1 'UNTIL' LIMIT 'DO'
+            'IF' PRIME [N] 'THEN'
+                'FOR' K := N+N 'STEP' N 'UNTIL' LIMIT 'DO'
+                    PRIME [K] := 'FALSE';
+        'FOR' N := 2 'STEP' 1 'UNTIL' LIMIT 'DO'
+            'IF' PRIME [N] 'THEN' PRINT (N);
+    'END'
+'END'
+'EOP'
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

@@ -42,6 +42,8 @@ Measured on labhost:
 | Unix at the prompt | under 1 % | 0 % | 3 % | 1 153 000 |
 | Space Travel | 28 % | 4 % | 1 % | 294 000 |
 
+On the station in Space Travel, video on: window 27 %, Xvfb 23 %, daemon 73 %, SIMH 1 %.
+
 Memory (RSS): window 16 MB, Xvfb 12 MB, SIMH 9 MB.
 
 ## What does not work
