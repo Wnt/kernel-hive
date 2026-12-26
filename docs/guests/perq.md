@@ -92,6 +92,9 @@ needs a mouse-driven POS program on the framebuffer; **OPEN**.
 `user>Guest>letter.mss` is the museum's own manuscript, there to be changed and set
 (`mint`, `letter`, `p`, `n`, `n`; then `p` and Return three times, and Return for each page after that).
 
+Leave `dp` with `q`, `y`, Return. `3prose` on a name that does not exist ends in POS's
+`Debug? [No]` question (its own bug); Return answers it.
+
 **The disk is built, not saved.** `scripts/build-guests/lib/perq_text.py` copies the
 files, patches the login profile (search list and the `?` list) and links the programs,
 in about three seconds and with the same bytes every time. Under it:
