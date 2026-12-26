@@ -8,7 +8,8 @@ import math
 
 import geo
 from machines import gt40_art
-from machines.gt40_display import bare, corners, head, turned
+from machines import gt40_live as live
+from machines.gt40_display import bare, corners, head
 from parts import mark, wide
 
 BASE = 45.1  # underside of the console
@@ -100,7 +101,11 @@ def prints(m, arts):
     out.append(on("funcs", 9.6, (BANKS[16] + BANKS[20]) / 2, cz(286) - 4.8))
     out.append(on("dep", 9.6, BANKS[21], cz(286) - 4.8))
     out.append(on("run", 2.2, BANKS[20], cz(196) - 7))
-    out.append(turned("runled", ((1.7, face(cz(222) - 6) + 1), (1.7, face(cz(222) - 6) - 0.9), (1.0, face(cz(222) - 6) - 1.6)), (BANKS[20], cz(222) - 6), m["led"], n=10))
+    z = cz(222) - 6
+    out += live.spot("lamp_run", BANKS[20], face(z) - 0.1, z, TILT, m["panel"])
+    z = top - gt40_art.WINDOW
+    for i, name in enumerate(live.BITS):
+        out += live.spot(name, BANKS[15 - i], face(z) - 0.4, z, TILT, m["window"])
     a = arts["gt40"][1]
     out.append(on("gt40", 24.0 / a, cx(1866) + 14.5, cz(203) - 6.6))
     lw, lh = gt40_art.LOCK

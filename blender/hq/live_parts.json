@@ -75,7 +75,7 @@
  "vt100": {"wave": 4, "lamps": ["online", "local", "locked", "l1", "l2", "l3", "l4"], "opens": [], "ask": ""},
  "vip7801": {"wave": 4, "lamps": ["power", "dsr", "supply", "test"], "opens": [], "ask": ""},
  "ibm3033": {"wave": 4, "lamps": ["power"], "opens": ["flap_guide"], "ask": ""},
- "gt40": {"wave": 4, "lamps": ["run", "monitor", "keys_0..15"], "opens": [], "ask": "the glow behind the 16 windows"},
+ "gt40": {"wave": 4, "lamps": ["run", "monitor", "data_0..15"], "opens": [], "ask": "settled: red behind the smoked front, data_0 at the right; the manual calls the 16 undefined while the machine runs, in photos all glow; the keyboard has none"},
  "pdp1170_racks": {"wave": 4, "lamps": ["run", "pause", "master", "user", "super", "kernel", "data", "address_0..21", "data_0..15"], "opens": ["door_rl0"], "ask": "the console panel's real names; the RL drives' LOAD, READY, FAULT, WRITE PROT"},
  "vax780_racks": {"wave": 4, "lamps": ["power", "run", "attn", "remote"], "opens": ["door_cpu"], "ask": ""},
  "ks10_racks": {"wave": 4, "lamps": ["power", "fault", "state", "remote"], "opens": ["door_front"], "ask": ""},
