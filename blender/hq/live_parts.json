@@ -15,7 +15,7 @@
  "vic20": {"wave": 2, "lamps": ["power", "monitor", "tape"], "opens": ["lid_tape", "door_monitor"], "ask": ""},
  "pet2001": {"wave": 2, "lamps": [], "opens": ["lid_tape"], "ask": ""},
  "dc5800": {"wave": 2, "lamps": ["power", "hd", "cd", "card", "net", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": ""},
- "deskpro386": {"wave": 2, "lamps": ["power", "hd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0"], "ask": ""},
+ "deskpro386": {"wave": 2, "lamps": ["power", "hd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0"], "ask": "settled: one flap closes the whole slot; colours of hd, fd0 and the lock lamps are an ESTIMATE"},
  "deskproen": {"wave": 2, "lamps": ["power", "hd", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": ""},
  "dp2000": {"wave": 2, "lamps": ["power", "hd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0", "flap_monitor"], "ask": "settled: the flap over the monitor's buttons stands shut and opens forward and down; no CD drive"},
  "pc300pl": {"wave": 2, "lamps": ["power", "hd", "net", "cd", "fd0", "link", "socket", "monitor", "adjust_0..7", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": "settled: net is the LAN lamp of the front; link (green) and socket (yellow) are the two lamps of the network socket at the rear, link lit while connected, socket with the traffic (ESTIMATE, the manual names only the colours); adjust_0..7 are the eight selection lamps of the G42, off in normal use, one lit while its picture setting is chosen"},
