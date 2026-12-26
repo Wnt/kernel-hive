@@ -42,6 +42,7 @@ mod ram_abs;
 mod realtime_input;
 mod rel_bridge;
 mod session_ticket;
+mod simh_panel;
 mod signaling;
 mod sink_feed;
 #[cfg(test)]
