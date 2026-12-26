@@ -71,9 +71,11 @@ for name in mtpro36 underworldmidi underworld2midi; do
 done
 chmod -R u+rwX "$work/zip"
 # SKY and DEFAULT are for a General MIDI synth: on an MT-32 their sounds are wrong.
-for name in MTPRO36.PRG MTPRO.RSC MTPREFS.MTP MTPRO.TXT ABOUTMTP.TXT; do
+for name in MTPRO.RSC MTPREFS.MTP MTPRO.TXT ABOUTMTP.TXT; do
   cp "$work/zip/mtpro36/MT_PRO/$name" "$music/"
 done
+# The program as published often crashes while it starts; ORIGINAL keeps it as it was.
+python3 -I "$here/mtpro_patch.py" "$work/zip/mtpro36/MT_PRO/MTPRO36.PRG" "$music/MTPRO36.PRG"
 cp "$assets/mtpro36.zip" "$work/root$MEDIA/ORIGINAL/"
 python3 -I "$here/mt32_song.py" split "$work/zip/underworldmidi/01 Introduction.mid" "$music/UNDERWLD.MID" "UNDERWORLD"
 python3 -I "$here/mt32_song.py" split "$work/zip/underworldmidi/08 Combat.mid" "$music/COMBAT.MID" "COMBAT"
