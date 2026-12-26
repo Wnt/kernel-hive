@@ -266,7 +266,26 @@ class WalkinWiring(unittest.TestCase):
     def test_a_signed_out_browser_still_lands_on_login(self):
         _, _, resp = self.get("/fleet", accept="text/html")
         self.assertEqual(resp.status, 302)
-        self.assertEqual(resp.getheader("Location"), "/login")
+        self.assertEqual(resp.getheader("Location"), "/login?next=/fleet")
+
+    def test_the_login_page_learns_which_page_was_asked_for(self):
+        for asked, sent in (
+            ("/admin", "/login?next=/admin"),
+            ("/admin/visitors?a=1&b=2", "/login?next=/admin/visitors%3Fa%3D1%26b%3D2"),
+        ):
+            _, _, resp = self.get(asked, accept="text/html")
+            self.assertEqual((resp.status, resp.getheader("Location")), (302, sent))
+
+    def test_a_trailing_slash_leads_to_the_same_sign_in_page(self):
+        """Firefox completes a typed /admin to /admin/ once a page below it has been visited."""
+        for role in (None, "viewer", "admin"):
+            for path in ("/admin", "/account", "/login", "/link"):
+                _, _, resp = self.get(path + "/", role=role, accept="text/html")
+                self.assertEqual((resp.status, resp.getheader("Location")), (302, path), (role, path))
+        _, _, resp = self.get("/admin", role="admin", accept="text/html")
+        self.assertEqual(resp.status, 200)
+        _, _, resp = self.get("/admin", role="viewer", accept="text/html")
+        self.assertEqual((resp.status, resp.getheader("Location")), (302, "/"))
 
     def test_the_visitor_sign_in_switch_while_the_server_runs(self):
         """auth/collection.py: closed by default, opened and closed by an admin."""

@@ -35,7 +35,7 @@ def materials(a):
         "case": pl.material("case", "#c9c6bb", 0.6, normal=0.4, **g),
         "paint": pl.material("paint", "#c6c2b4", 0.52, normal=0.5, **g),
         "drive": pl.material("drive", "#c5c5bd", 0.58, normal=0.3, **g),
-        "galv": pl.material("galv", "#cdd2d3", 0.42, 0.35, speck=f"{a}/rs_zinc.png", grain=a, normal=0.12),
+        "galv": pl.material("galv", "#dde2e3", 0.38, 0.35, speck=f"{a}/rs_zinc.png", grain=a, normal=0.12),
         "steelplate": pl.material("steelplate", "#b6b8b6", 0.38, 0.7),
         "steel": pl.material("steel", "#cfcfcb", 0.27, 0.92),
         "grey": pl.material("grey", "#a3a8a8", 0.55, normal=0.2, **g),
@@ -111,7 +111,7 @@ def build(a, arts):
     controls = live.controls(groups | {"system": [*body, *door]}, UNIT, front.HINGE, front.BACK - 0.6)
     return {
         "groups": groups, "controls": controls, "ground": paint(m["case"]), "far": lambda: far_solids(m),
-        "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
+        "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (1024, 1024), "cables": (512, 512)},
         "planar": {"keyboard": ("key", "keydark")},
         "panels": {
             "panel_door": {"of": "system", "parts": door, "pivot": (hx, uy + hy, hz), "axis": (1, 0, 0), "deg": 88, "move": (0, -460, 0), "order": 1},

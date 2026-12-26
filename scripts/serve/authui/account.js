@@ -111,6 +111,6 @@ if (!supported()) {
   $('add-passkey').disabled = true;
 }
 refresh().catch((err) => {
-  if (String(err.message).includes('sign in')) location.href = '/login';
+  if (String(err.message).includes('sign in')) location.href = '/login?next=/account';
   else say(msg, err.message, 'err');
 });

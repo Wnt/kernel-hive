@@ -40,9 +40,10 @@ def materials(a):
     g = {"grain": a}
     m = {
         "case": pl.material("case", "#34363e", 0.52, normal=0.4, **g),
-        "silver": pl.material("silver", "#b3b5b9", 0.4, 0.35),
+        "silver": pl.material("silver", "#a9abaf", 0.42, 0.35, speck=f"{a}/dim_flake.png", **g, normal=0.06),  # paint with metal flakes
+        "mousesilver": pl.material("mousesilver", "#b3b5b9", 0.4, 0.35),
         "button": pl.material("button", "#6a6d73", 0.36, 0.4),
-        "mbutton": pl.material("mbutton", "#b2b3b7", 0.42, 0.1),
+        "mbutton": pl.material("mbutton", "#a3a5aa", 0.42, 0.1),
         "drive": pl.material("drive", "#2b2d33", 0.62, normal=0.15, **g),
         "sheet": pl.material("sheet", "#c6cecb", 0.45, 0.15),
         "zinc": pl.material("zinc", "#a3afac", 0.4, 0.3),
@@ -152,7 +153,7 @@ def build(a, arts):
     body = right + case.chassis(m) + case.foot(m) + front.drives(m, arts) + rear.rear(m, arts)
     screen_parts, glass = mon.monitor(m, arts)
     keys = kbd.keyboard(m, arts)
-    rat = mouse.mouse(m, arts)
+    rat = mouse.mouse(m | {"silver": m["mousesilver"]}, arts)
     place([*left, *face, *body], TOWER)
     place([*screen_parts, glass], MON)
     place(keys, KEYS)

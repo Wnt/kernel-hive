@@ -36,6 +36,7 @@ mod mame_input;
 mod mame_lamps;
 mod mame_sock;
 mod mga_ctl;
+mod net_lamp;
 mod probes;
 mod ptr_grid;
 mod ptr_reckon;

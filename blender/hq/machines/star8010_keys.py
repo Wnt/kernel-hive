@@ -174,13 +174,13 @@ def keyboard(m, arts):
 
 # --- mouse: own frame, the cable end is +y ------------------------------------------------
 
-MW, ML, MH = 64.0, 86.0, 36.0
+MW, ML, MH = 57.0, 84.0, 36.0
 
 
 def mouse(m):
     c = m["case"]
     foot = [(-MW / 2, -ML / 2), (MW / 2, -ML / 2), (MW / 2 - 4, ML / 2), (-MW / 2 + 4, ML / 2)]
-    top = [(-24, -30), (24, -30), (22, 35.5), (-22, 35.5)]
+    top = [(-21, -29), (21, -29), (19.6, 35.5), (-19.6, 35.5)]
 
     def outline(t, r, inset=0.0):
         """Foot (t 0) to top (t 1), corners rounded by r, drawn in by inset."""
@@ -202,9 +202,9 @@ def mouse(m):
     parts = [body]
     plate = [(v.x * 1.02, v.y * 1.02) for v in outline(0, 14)]
     parts.append(geo.prism("mouseplate", plate, "z", 1, 5.6, m["rubber"], 0.6, 1))
-    for x in (-10.4, 10.4):
+    for x in (-10.9, 10.9):
         ob = geo.loft("button", [geo.xy(geo.rrect(w, h, r, 4, x, 17), lambda px, py, z=z: tip(py) + z)
-                                 for w, h, r, z in ((13.4, 26, 4, -1.5), (13.4, 26, 4, 1.4), (12.6, 25.2, 3.7, 2.2), (10.6, 23.2, 3, 2.6))], m["grey"])  # fmt: skip
+                                 for w, h, r, z in ((12.4, 26, 4, -1.5), (12.4, 26, 4, 1.4), (11.6, 25.2, 3.7, 2.2), (9.6, 23.2, 3, 2.6))], m["grey"])  # fmt: skip
         parts.append(ob)
     return parts
 

@@ -7,8 +7,12 @@ import { TIGHT } from './lean';
 const KEPT = TIGHT ? 8 : 12;
 /** A page: a picture's own address, such as /posters/<station>/<page>.webp, or what draws it once
  *  somebody looks at it. The same page is always the same function. */
-export type Page = string | (() => HTMLCanvasElement | Promise<HTMLCanvasElement>);
+export type Page = string | Drawn;
+/** `of`: the address of the picture that is drawn on, where there is one. */
+export type Drawn = (() => HTMLCanvasElement | Promise<HTMLCanvasElement>) & { of?: string };
 export type Paper = Mesh & { material: MeshBasicMaterial | MeshStandardMaterial };
+
+const pictured = (page: Page) => (typeof page === 'string' ? page : page.of ?? page);
 
 export class Pages {
   private shelf = new Map<Page, Promise<Texture | null>>();
@@ -44,10 +48,33 @@ export class Pages {
 
   /** Prints a page on a sheet; null leaves the sheet white. */
   print(sheet: Paper, url: Page | null) {
-    if (this.wanted.get(sheet) === url) return;
+    const was = this.wanted.get(sheet);
+    if (was === url) return;
     this.wanted.set(sheet, url);
-    this.put(sheet, null);
+    // The same page with something written on it, or without: the one that is there will do until then.
+    if (!was || !url || pictured(was) !== pictured(url)) this.put(sheet, null);
     if (url) void this.get(url).then((picture) => { if (this.wanted.get(sheet) === url) this.put(sheet, picture); });
+  }
+
+  /** Draws on a page that is drawn here, once it is there. */
+  write(page: Drawn, draw: (context: CanvasRenderingContext2D) => void) {
+    void this.shelf.get(page)?.then((made) => {
+      const context = made && (made.image as HTMLCanvasElement).getContext('2d');
+      if (!context) return;
+      draw(context);
+      made.needsUpdate = true;
+      this.changed();
+    });
+  }
+
+  /** Draws a page anew, over what it looked like. */
+  redo(page: Drawn) {
+    void this.shelf.get(page)?.then(async (made) => {
+      if (!made) return;
+      made.image = await page();
+      made.needsUpdate = true;
+      this.changed();
+    });
   }
 
   private put({ material }: Paper, picture: Texture | null) {

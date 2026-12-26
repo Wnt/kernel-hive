@@ -78,7 +78,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
     story: [
       'The Star showed a page on its screen as it would look on paper, with real typefaces and drawings between the lines. That was only worth something with a printer that could do the same, and this was it.',
       'It did not belong to any one desk. The 8044 Print Server was three units: this printer, a processor in a box like the Star’s own, and a terminal. Every Star on the Ethernet could send its documents there, and people walked over to fetch them. Only the printer stands here.',
-      'The sheets come out face up in the bin in its left side.',
+      'It works. Copy a document onto the Laser icon of the Star, and the page comes out face up in the bin in its left side, where you can take it in hand.',
     ],
   },
   gould5000: {

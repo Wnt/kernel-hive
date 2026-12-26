@@ -21,6 +21,7 @@ class Adapter:
         self.last_release = 0.0
         self.motion_frame = None
         self.button_frame = None
+        self.leds = {}
 
     async def read_xml(self):
         parser = ET.XMLPullParser(["start", "end"])
@@ -34,6 +35,8 @@ class Adapter:
                     continue
                 if element.tag == "reply":
                     await self.replies.put((element.get("result"), element.text or ""))
+                if element.tag == "update" and element.get("type") == "led":
+                    self.leds[element.get("name")] = (element.text or "") == "on"
                 if element.tag in ("reply", "log", "update"):
                     element.clear()
                     root.remove(element)
@@ -192,6 +195,7 @@ class Adapter:
             await queue.put(None)
 
         receiver = asyncio.create_task(receive())
+        looks = False  # the daemon asks for the lamps over a connection of its own
         empty = object()
         pending = empty
         try:
@@ -201,6 +205,12 @@ class Adapter:
                 if line is None:
                     break
                 seq, parts = self.request(line)
+                if len(parts) == 2 and parts[0] == "ITEM":
+                    looks = True
+                    writer.write(f"{seq} OK v={int(self.leds.get(parts[1], False))}\n".encode())
+                    await writer.drain()
+                    continue
+                looks = False
                 if self.move_request(line):
                     # Only adjacent absolute motion is replaceable. Stop at
                     # every key/button edge: it must use its preceding target.
@@ -225,8 +235,9 @@ class Adapter:
         finally:
             receiver.cancel()
             await asyncio.gather(receiver, return_exceptions=True)
-            async with self.lock:
-                await self.release()
+            if not looks:
+                async with self.lock:
+                    await self.release()
             writer.close()
             await writer.wait_closed()
 
@@ -240,6 +251,8 @@ async def main():
     adapter = Adapter(process)
     xml = asyncio.create_task(adapter.read_xml())
     process.stdin.write(b"<openmsx-control>\n")
+    # The lamps of the machine, as openMSX lights them: caps, kana, pause, turbo, FDD.
+    await adapter.command("openmsx_update enable led")
     # Readiness is a command acknowledgement, never a guessed boot delay.
     await adapter.command("set pause false")
     if os.environ.get("MSX_PROFILE") == "view":
