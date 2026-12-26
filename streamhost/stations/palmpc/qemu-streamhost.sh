@@ -23,7 +23,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 nohup kh-emu-run palmpc -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-palmpc \
   -enable-kvm -m 256 -smp 1 \
-  -machine pc,acpi=off,usb=off,kernel-irqchip=off,accel=kvm -cpu pentium,-apic \
+  -machine pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm -cpu pentium,-apic \
   -rtc base=localtime \
   -boot c \
   -vga std \

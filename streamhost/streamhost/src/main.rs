@@ -19,6 +19,7 @@ mod capture;
 mod cert;
 mod clock;
 mod config;
+mod display_text;
 mod drive_ingress;
 mod encode;
 mod idle;
@@ -43,6 +44,7 @@ mod realtime_input;
 mod rel_bridge;
 mod session_ticket;
 mod signaling;
+mod simh_panel;
 mod sink_feed;
 #[cfg(test)]
 mod sink_mock;

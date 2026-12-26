@@ -255,8 +255,14 @@ const POSTER_INDEX = {
   "pcgeos": {
     "hero": "/posters/pcgeos/desktop.webp"
   },
+  "pdp1": {
+    "hero": "/posters/pdp1/desktop.webp"
+  },
   "pdp11": {
     "hero": "/posters/pdp11/desktop.webp"
+  },
+  "pdp7": {
+    "hero": "/posters/pdp7/desktop.webp"
   },
   "perq": {
     "hero": "/posters/perq/desktop.webp"
@@ -350,6 +356,9 @@ const POSTER_INDEX = {
   },
   "toaruos": {
     "hero": "/posters/toaruos/desktop.webp"
+  },
+  "trs80m3": {
+    "hero": "/posters/trs80m3/desktop.webp"
   },
   "tru64": {
     "hero": "/posters/tru64/desktop.webp"

@@ -330,6 +330,8 @@ export const OS_FAMILY: Record<string, Family> = {
   multics: 'multics',
   craystation: 'cray', crayconsole: 'cray', // words, commas and Enter; + and - page
   cdc6600: 'cray', // a period and Enter end every command of the Chippewa Operating System
+  pdp1: 'generic', // Spacewar! and three more tapes: letters and digits; the keys stand on the screen
+  pdp7: 'generic', // Unix of 1969 on a Teletype: no control characters; the card on the screen has the keys
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
   win95: 'windows', palmpc: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell
@@ -493,6 +495,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // Dragon 32: BASIC only, but BREAK and CLEAR are real keys with no PC label,
   // so it takes its own two-button family rather than the generic rows.
   dragon32: 'dragon',
+  trs80m3: 'dragon', // BREAK is Esc and CLEAR is Home here too
   // Oric Atmos: a BASIC prompt and nothing else, and no key a PC keyboard
   // lacks — MAME maps the host's keys onto the Oric matrix by position, and the
   // Atmos layout is ASCII-shaped. Its two extra keys (FUNCT and the Oric's own
