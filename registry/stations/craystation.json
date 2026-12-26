@@ -186,7 +186,7 @@
     "fixture": "STATUS on the operator station: the title CRAY SYSTEM STATUS, an empty queue and the clock running, the commands CLASS,ALL,ON, LIMIT,5 and STATUS at the bottom beside the > prompt."
   },
   "notes": [
-    "Built 2026-12-26 with crayconsole: two terminals of one Cray X-MP (docs/lab/CRAY-MACHINE.md). COS 1.17 is Cray's own software and nobody has given the museum leave to show it: the station starts as invited only (scripts/serve/auth/machines.py)."
+    "Built 2026-12-26 with crayconsole: two terminals of one Cray X-MP (docs/lab/CRAY-MACHINE.md). COS 1.17 is Cray's own software and no leave from Cray or HPE was found; the museum's owner opened the station to everyone knowing that."
   ],
   "demoProgram": {
     "label": "Run a job on a Cray and watch it go through the queue",

@@ -186,7 +186,7 @@
     "fixture": "The end of the I/O Subsystem's start on its kernel console: the last lines of the device list, IOP-0 KERNEL, VERSION 4.2.2, START COS_117 DEADSTART, START COMPLETE, STATION, and the cursor on an empty line (this console has no prompt)."
   },
   "notes": [
-    "Built 2026-12-26 with craystation: two terminals of one Cray X-MP (docs/lab/CRAY-MACHINE.md). COS 1.17 is Cray's own software and nobody has given the museum leave to show it: the station starts as invited only (scripts/serve/auth/machines.py)."
+    "Built 2026-12-26 with craystation: two terminals of one Cray X-MP (docs/lab/CRAY-MACHINE.md). COS 1.17 is Cray's own software and no leave from Cray or HPE was found; the museum's owner opened the station to everyone knowing that."
   ],
   "demoProgram": {
     "label": "Ask the I/O Subsystem what it is doing",

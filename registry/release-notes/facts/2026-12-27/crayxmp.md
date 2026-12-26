@@ -4,7 +4,7 @@
 station of the Cray Operating System) and `crayconsole` (the I/O Subsystem's console).
 Both show one running, emulated machine.
 
-**Since:** 26 December 2026, at /os/craystation and /os/crayconsole, for invited visitors.
+**Since:** 26 December 2026, at /os/craystation and /os/crayconsole.
 
 **What a visitor can do:** type `SUBMIT,JMANDEL`, watch the job in the queue, and see the
 Mandelbrot set come out of the line printer a few seconds later. On the other console,

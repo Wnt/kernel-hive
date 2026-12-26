@@ -56,6 +56,5 @@ One emulated machine, two terminals in the hall, one printer. The stations
 The simulator is under the H-Storm Non-Commercial License: use without financial gain, with the
 acknowledgment "This product includes H-Storm technology developed by Andras Tantos and Modular
 Circuits", which stands on both stations' cards. COS 1.17 is Cray's own. The images are public in
-the simulator's repository, but no leave from Cray or HPE was found. The two stations are therefore
-for invited visitors by default (`DEFAULTS` in `scripts/serve/auth/machines.py`); an admin opens
-them at `/admin/machines`.
+the simulator's repository, but no leave from Cray or HPE was found. The museum's owner was told so and
+opened both stations to everyone on 2026-12-26. An admin can close them at `/admin/machines`.
