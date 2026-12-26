@@ -51,8 +51,14 @@ the last two alone. To capture it anew: start with `MAME_NATIVE_BAKE=1`, wait fo
 put the pointer at guest 13,13, then `PAUSE`, `SAVEST golden`, `RESUME` on `ctl.sock`. The frame is
 pixel-identical to the checkpoint without a printer.
 
-**Checked on 2026-12-26** on a clone: MacPaint, all three qualities of MacWrite, a two-page letter, a full
-drawing, a print after 20 s of stopped processor, and Restore (1.2 s, file new and empty, paper gone).
+**Live since 2026-12-26.** Checked on a clone: MacPaint, all three qualities of MacWrite, a two-page letter, a
+full drawing, a print after 20 s of stopped processor. Checked live: a MacPaint and a MacWrite print, and
+Restore, which takes the paper away. Rollback: `mac128`, `station.env` and `golden.sta`, each beside the live file
+as `*.pre-imagewriter`; put all three back together.
+
+**Now and then a Restore takes 10 s instead of one.** MAME loads no savestate while one of its short timers
+is pending, and `LOADST` then answers "state did not load" (1 of 40 tries). The Restore falls back to a
+restart of the station, which ends in the same place.
 
 ## Keyboard (2026-10-04)
 

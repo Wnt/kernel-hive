@@ -53,6 +53,26 @@ describe('the keys on a model', () => {
     expect(phone().bed.ids).toEqual(['a', 'shift.l', 'k1', 'joy.u', 'joy.d', 'joy.l', 'joy.r', 'joy.c']);
   });
 
+  it('have the cradle\'s HotSync button among them, and no other button', () => {
+    const { model, node } = phone();
+    const machine = node('key_a').parent!.parent!;
+    const [sync, eject] = ['button_hotsync', 'button_eject'].map((name) => {
+      const button = new Mesh(new BoxGeometry(8, 2, 8), new MeshStandardMaterial());
+      button.name = name;
+      button.position.set(9, 4, name === 'button_eject' ? 60 : 30);
+      button.userData.hq = JSON.stringify({ press: [0, -0.8, 0], of: 'cables' });
+      return button;
+    });
+    machine.children.unshift(sync);
+    sync.parent = machine;
+    machine.add(eject);
+    const bed = KeyBed.of(model)!;
+    expect(bed.ids).toContain('hotsync');
+    expect(bed.ids).not.toContain('button.eject');
+    const down = new Ray(new Vector3(9, 300, 30).applyMatrix4(machine.matrixWorld), new Vector3(0, -1, 0));
+    expect(bed.at(down, 0.5)).toBe('hotsync');
+  });
+
   it('are found where they are', () => {
     const { bed, above } = phone();
     expect([0, 9, 18].map((x) => bed.at(above(x, 0), 0.5))).toEqual(['a', 'shift.l', 'k1']);

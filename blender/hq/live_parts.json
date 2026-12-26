@@ -44,7 +44,7 @@
  "nws3260": {"wave": 3, "lamps": ["power", "hd", "net", "board_0..3"], "opens": ["door_memory", "flap_fd0"], "ask": "settled: the drive has no lamp (the dark spot is its emergency eject hole) and no eject button; board_0..3 = LED0 to LED3 on the main board behind the memory door, red, a sign of a fault in the start-up tests: dark in normal use; colour of hd and net is an ESTIMATE"},
  "mon_mv540": {"wave": 3, "lamps": ["monitor"], "opens": [], "ask": "the display of the es40, the same model as in deskproen"},
  "set_es40": {"wave": 3, "lamps": ["num", "caps", "scroll"], "opens": [], "ask": "keyboard and mouse of the es40, the same models as in deskproen"},
- "es40": {"wave": 3, "lamps": ["power", "halt", "display_power", "cd", "fd0", "supply_0..2", "mains", "shelf_0..3", "fault_0..3"], "opens": ["door_small", "door_lower", "tray_cd"], "ask": "settled: display_power = the back light of the 16-character display; mains = the +5 V Auxiliary lamps of all three supplies; shelf and fault = activity and fault lamp of the four disks behind the lower door, dark in normal use of the station, as is halt; door_upper stays shut, for the small door hangs on it and the hall has no part that rides on another"},
+ "es40": {"wave": 3, "lamps": ["power", "halt", "display_power", "cd", "fd0", "supply_0..2", "mains", "shelf_0..3", "fault_0..3"], "opens": ["door_upper", "door_small", "door_lower", "tray_cd"], "ask": "settled: display_power = the back light of the 16-character display; mains = the +5 V Auxiliary lamps of all three supplies; shelf and fault = activity and fault lamp of the four disks behind the lower door, dark in normal use of the station, as is halt; door_small rides on door_upper; the four system disks behind door_upper have no lamps, none can be told in the photo"},
  "atarist": {"wave": 3, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0"], "ask": ""},
  "atari800xl": {"wave": 3, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "flap_cartridge", "flap_cartridge2"], "ask": ""},
  "arc310": {"wave": 3, "lamps": ["power", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_monitor"], "ask": ""},
@@ -109,6 +109,8 @@
  "elea9003": {"wave": 5, "lamps": [], "opens": ["door_tape"], "ask": "lamps of the desk, by field"},
  "mps803": {"wave": 3, "lamps": ["power"], "opens": ["lid_top", "flap_paper_l", "flap_paper_r"], "ask": ""},
  "xserve": {"wave": 6, "lamps": ["power", "lock", "uid_0", "uid_1", "cpu_a_0", "cpu_a_1", "cpu_a_2", "cpu_a_3", "cpu_a_4", "cpu_a_5", "cpu_a_6", "cpu_a_7", "cpu_b_0", "cpu_b_1", "cpu_b_2", "cpu_b_3", "cpu_b_4", "cpu_b_5", "cpu_b_6", "cpu_b_7", "ready_0", "ready_1", "ready_2", "hd_0", "hd_1", "hd_2", "link_0", "link_1", "link_2", "link_3", "net_0", "net_1", "supply", "monitor", "caps"], "opens": ["tray_hd0", "tray_hd1", "tray_hd2", "tray_tag"], "ask": ""},
+ "g3aio": {"wave": 6, "lamps": ["power", "cd", "num", "caps", "scroll"], "opens": ["tray_cd"], "ask": ""},
+ "trs80m3": {"wave": 6, "lamps": ["fd0", "fd1"], "opens": ["door_fd0", "door_fd1"], "ask": ""},
  "imagewriter": {"wave": 3, "lamps": ["power", "paper", "select"], "opens": ["lid_carrier", "lever_release"], "ask": ""},
  "lbpcx": {"wave": 2, "lamps": ["ready", "paper", "jam", "service_a", "service_b"], "opens": ["door_cartridge", "tray_paper"], "ask": "ready lit; flashing while it warms up or prints a test page"},
  "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""}

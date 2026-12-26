@@ -1,9 +1,8 @@
 """What works on the AlphaServer ES40: the lamps and the display of the control panel, the lamps of the drives and of the three power
-supplies, the small front door, the tray of the CD-ROM drive behind it, and the lower front door before the second shelf of disks
-(docs/lab/HQ-LIVE-PARTS.md). Sources: es40.sources.md, "Lamps and parts that open".
+supplies, the upper front door before the front plate and the system disks, the small door that hangs on it, the tray of the CD-ROM
+drive behind that, and the lower front door before the second shelf of disks (docs/lab/HQ-LIVE-PARTS.md). Sources: es40.sources.md, "Lamps and parts that open".
 
-The upper front door stays shut: the small door hangs on it, and the hall cannot yet carry one part that opens on another. In the
-machine it is locked with a key anyway, while the small door is the everyday way to the controls and the drives.
+The small door is the everyday way to the controls and the drives, so they need only that one open. It rides on the upper door.
 """
 
 import geo
@@ -15,6 +14,7 @@ from machines.presario5000_live import drive_tray
 GREEN = "#6fdc2e"
 AMBER = "#ffa31a"
 SMALL = "door_small"
+UPPER = "door_upper"
 
 ABOUT = {
     "lamp_power": {"on": GREEN},
@@ -26,13 +26,14 @@ ABOUT = {
     "lamp_mains": {"on": GREEN},
     **{f"lamp_shelf_{i}": {"on": GREEN} for i in range(4)},
     **{f"lamp_fault_{i}": {"on": AMBER} for i in range(4)},
-    SMALL: {"name": "Small front door", "open": {"axis": (0, 0, 1), "deg": 98, "time": 0.7}},
+    UPPER: {"name": "Upper front door", "open": {"axis": (0, 0, 1), "deg": -110, "time": 1.0}},
+    SMALL: {"name": "Small front door", "rides": UPPER, "open": {"axis": (0, 0, 1), "deg": 98, "time": 0.7}},
     "door_lower": {"name": "Lower front door", "open": {"axis": (0, 0, 1), "deg": -110, "time": 1.0}},
     "tray_cd": {"name": "CD-ROM tray", "open": {"move": (0, -122, 0), "time": 1.6}, "behind": SMALL},
     "button_cd": {"press": (0, 0.8, 0), "works": "tray_cd", "behind": SMALL},
     "button_fd0": {"press": (0, 1.2, 0), "behind": SMALL},
 }
-HINGES = {SMALL: (212.6, -54.0, 660), "door_lower": (-254.2, -0.3, 200)}
+HINGES = {UPPER: (-254.2, -0.3, 580), SMALL: (212.6, -54.0, 660), "door_lower": (-254.2, -0.3, 200)}
 
 
 def controls(groups, at):

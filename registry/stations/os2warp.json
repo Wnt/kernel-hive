@@ -251,7 +251,7 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "SKIP",
-    "fixture": "OS/2 Warp 4.52 Workplace Shell at 1024x768; no window holds keyboard focus so echo is state-dependent."
+    "fixture": "OS/2 Warp 4.52 Workplace Shell at 1024x768; no window holds keyboard focus so echo is state-dependent. System Editor on the desktop."
   },
   "migrationExceptions": [],
   "network": {

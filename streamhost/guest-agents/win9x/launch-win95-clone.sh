@@ -2,7 +2,7 @@
 # Isolated win95 clone for the warpnet absolute-cursor agent proving run (TCP variant).
 # COLD boot (no -loadvm) so WIN.INI load=C:\WARPNET.EXE fires and the agent starts.
 # M/P/R/B transport is warpd-over-TCP: hostfwd 127.0.0.1:57799 -> guest :7777 on the
-# user netdev (NO serial chardev here; the serial variant is warpwin-serial-altbuild.c).
+# user netdev (NO serial chardev here; the serial variant is warpcom.c).
 # Own qmp+pid.
 # Device set intentionally simplified for a headless clone (display none, no audio);
 # cold boot means it need not match the golden snapshot. Kill ONLY by this pidfile.

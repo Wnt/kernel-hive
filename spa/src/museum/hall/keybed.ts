@@ -25,6 +25,9 @@ const FEW = 4;
 /** What is left of the case before the front row when only the keys fill the picture, in millimetres. */
 const EDGE = 2.5;
 
+/** A key of the machine, or the one button beside it that its drawing has too: the HotSync button of the PalmPilot's cradle. */
+const KEY = /^key_|^button_(?=hotsync$)/;
+
 /** The ways of a stick, and the ends of their ids in the drawing. */
 const WAYS = { up: '.u', down: '.d', left: '.l', right: '.r' } as const;
 type Way = keyof typeof WAYS;
@@ -81,7 +84,7 @@ function capOf({ name, userData }: Object3D, [mesh, ...prints]: Mesh[], frame: M
   const box = new Box3().setFromBufferAttribute(mesh.geometry.attributes.position as never).applyMatrix4(own);
   const way = new Vector3(...press);
   return {
-    id: name.replace(/^key_/, '').replace(/_/g, '.'), mesh: mesh as Cap['mesh'], prints, press: way, tilt,
+    id: name.replace(KEY, '').replace(/_/g, '.'), mesh: mesh as Cap['mesh'], prints, press: way, tilt,
     at: mesh.position.clone(), turned: mesh.quaternion.clone(), box, middle: box.getCenter(new Vector3()),
     up: way.clone().normalize().negate(), still: null, color: null, depth: 0, goal: 0, due: 0, lean: { way: null, share: 0 },
   };
@@ -121,9 +124,9 @@ export class KeyBed {
   static of(model: Object3D): KeyBed | null {
     model.updateMatrixWorld(true);
     const nodes: Object3D[] = [];
-    model.traverse((node) => { if (node.name.startsWith('key_')) nodes.push(node); });
+    model.traverse((node) => { if (KEY.test(node.name)) nodes.push(node); });
     // The keys hang under empty nodes, all in the frame of the machine itself.
-    const home = nodes[0]?.parent?.parent;
+    const home = nodes.find(({ name }) => name.startsWith('key_'))?.parent?.parent;
     if (!home) return null;
     const frame = home.matrixWorld.clone().invert();
     const shapes = nodes.map(shapesOf);

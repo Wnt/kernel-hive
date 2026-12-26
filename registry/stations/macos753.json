@@ -193,7 +193,7 @@
     "snapshot": "golden",
     "mouse": "UNVERIFIED",
     "keyboard": "UNVERIFIED",
-    "fixture": "Quiet Mac OS 7.5.3 Finder desktop at 1152x870x8 (Apple 21-inch mode): Macintosh HD top-right, empty Trash bottom-right, no window open, nothing selected. Mouse tracking pinned to 'Very Slow', the only NON-accelerated setting Mac OS offers and therefore the only one under which 1:1 is reachable; double-click speed slowest so a click pair survives the stream. 32-bit addressing on (it defaults OFF, capping usable RAM at 8 MB of the 128) and disk cache raised from 32K to 7680K. loadvm restores in 0.32 s, framebuffer-identical to the baked scene."
+    "fixture": "Quiet Mac OS 7.5.3 Finder desktop at 1152x870x8 (Apple 21-inch mode): Macintosh HD top-right, empty Trash bottom-right, no window open, nothing selected. Mouse tracking pinned to 'Very Slow', the only NON-accelerated setting Mac OS offers and therefore the only one under which 1:1 is reachable; double-click speed slowest so a click pair survives the stream. 32-bit addressing on (it defaults OFF, capping usable RAM at 8 MB of the 128) and disk cache raised from 32K to 7680K. loadvm restores in 0.32 s, framebuffer-identical to the baked scene. AppleWorks 5 alias on the desktop."
   },
   "spa": {
     "archetypeId": "beige-tower-crt",

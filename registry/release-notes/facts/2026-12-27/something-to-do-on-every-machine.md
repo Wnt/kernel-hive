@@ -1,0 +1,17 @@
+# something to do on every machine: facts for release notes
+
+**What changed (26 December 2026):** 35 machines now offer a program of their era right
+after a reset: a page to write on, or something to draw with, open or one double-click away.
+
+- The [Xerox Star](station:star) and the [Xerox 6085](station:daybreak) have a blank
+  document open: type, and the words appear on the page. The 6085 has a spreadsheet too.
+- [Visi On](station:vision) got its applications back: Word, Calc and Graph of 1983.
+- The [Lisa](station:lisa) has a LisaWrite letter and a LisaDraw pad on its desktop.
+- [Interlisp Medley](station:medley) opens its word processor TEdit and its drawing
+  program Sketch.
+- [Mac OS 7.5.3](station:macos753) and [Mac OS 9](station:macos9) have AppleWorks 5, and
+  [BeOS](station:beos) has Gobe Productive, its own office suite.
+- The Windows, Linux, BSD and Unix desktops show their editors and paint programs.
+- The paper guides of the Star, the 6085, the Lisa, Medley and Visi On say how to begin.
+
+Sources: docs/lab/ERA-APPS.md.

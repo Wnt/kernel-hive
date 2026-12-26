@@ -63,6 +63,7 @@ would restore the old agent out of pre-inject RAM.
 |---------|---------|--------------------------------------|----------------------------------------------------|
 | win95   | warpd   | hostfwd `127.0.0.1:57791` → `:7777`  | `SH_POINTER=warpd` `SH_WARPD_ADDR=127.0.0.1:57791`  |
 | win98se | abs     | usb-tablet (no agent; `acpi=on`)     | `SH_POINTER=abs`                                    |
+| palmpc  | warpd   | COM2 socket (`warpcom.c`)            | `SH_WARPD_ADDR=unix:…/com2.sock`                    |
 
 On win95 the hostfwd is appended to the tile's EXISTING `-netdev user,id=n0` — a
 netdev backend property, NOT a `-device`, so the golden snapshot's device set still
@@ -107,8 +108,8 @@ needed. Full correction record: `docs/guests/win9x.md`.
 "Display adapter is not configured properly" wizard and/or run scandisk before
 the shell loads — dismiss and re-verify from screendumps before `savevm golden`.
 
-Other files: `warpwin-serial-altbuild.c` (serial-transport variant kept for
-reference; the TCP hostfwd path is what is deployed).
+`warpcom.c` (`make win9x-serial`) is the same pointer agent on a serial port, for a
+PC with no network card: station palmpc, `SH_WARPD_ADDR=unix:<its com2.sock>`.
 
 ## The UI agent (`khui.au3`, `khlib.au3`)
 

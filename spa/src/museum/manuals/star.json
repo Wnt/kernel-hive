@@ -3,6 +3,19 @@
   "subtitle": "ViewPoint 2.0 on the machine that invented the office desktop",
   "pages": [
     {
+      "heading": "Write a page",
+      "blocks": [
+        { "p": "A blank document is open and waiting. In 1981 a page on the screen that looks like the page on paper was a new thing to see in an office." },
+        { "steps": [
+          "Type. The words appear on the page.",
+          "Click a letter with the left button, then one further on with the right. The text between them turns dark: it is selected.",
+          "Press F8 for its option sheet, or F2 to delete it.",
+          "Click Save&Edit in the title bar to keep the page and go on writing."
+        ] },
+        { "note": "Click Close in the title bar to put the document away. It becomes the small sheet at the right edge." }
+      ]
+    },
+    {
       "heading": "Your new desk",
       "blocks": [
         { "p": "The grey field is a desktop, and the pictures on it are things: folders, documents, a printer. This is where that idea was first sold, in 1981. You point at a thing, and then say what to do with it by pressing a key. A double-click opens it too." },

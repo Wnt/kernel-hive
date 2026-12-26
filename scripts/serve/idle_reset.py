@@ -13,6 +13,8 @@ One machine at a time, the longest unused first, GAP_SECS apart, and none while 
 host's CPU is busy. Left alone are a machine that is out of use (WITHDRAWN) or stopped,
 since a reset would start it, and one that somebody drives from outside the gallery (a
 live wake lease). A machine that was paused is paused again by its daemon afterwards.
+The PalmPilot and its PC count as one machine after a sync: they are put back together
+(scripts/hotsync/joint_reset.py), an hour after the last use of either.
 
 Nothing is owed after a reboot of the host: every guest then starts from its golden. A
 restart of this service forgets only the count of failed tries.
@@ -34,6 +36,7 @@ IDLE_SECS = float(os.environ.get("OPS_IDLE_RESET_SECS", "3600"))  # 0 = off
 WAKE_DIR = Path(os.environ.get("OPS_WAKE_DIR", "/run/streamhost/wake"))
 STATIONS = Path(os.environ.get("OPS_STATIONS", "/data/vms/streamhost/stations"))
 LOG = Path(os.environ.get("OPS_IDLE_RESET_LOG", "/data/vms/streamhost/serve/idle-reset.log"))
+CABLE = Path(os.environ.get("OPS_CABLE", "/data/kernel-hive/scripts/hotsync/cable.json"))
 TICK_SECS = 15.0
 GAP_SECS = 20.0
 #: Below the load guard's own limit (90): resets give way before visitors do.
@@ -83,10 +86,13 @@ class IdleReset:
         """The machines to put back, the longest unused first."""
         now = self._clock()
         out = []
+        together = joined_stations()
         for station, port in self._stations().items():
             if port:
                 self._note_printer(station, port)
             last = _mtime(WAKE_DIR / f"{station}.input")
+            if last is not None and station in together:
+                last = max(_mtime(WAKE_DIR / f"{s}.input") or 0.0 for s in together)
             if last is None or now - last < self.idle or self._driven(station) or self._withdrawn(station):
                 continue
             use, tries, when = self._failed.get(station, (None, 0, 0.0))
@@ -184,6 +190,17 @@ class IdleReset:
             except Exception as exc:  # noqa: BLE001 - one bad round must not end the rest
                 _log(f"round: {type(exc).__name__}: {exc}")
                 self._sleep(60.0)
+
+
+def joined_stations() -> set[str]:
+    """The ends of the HotSync cable, while they hold the same visitor's memos."""
+    try:
+        cable = json.loads(CABLE.read_text())
+        if (Path(cable["state_dir"]) / "joined").exists():
+            return {end["station"] for end in cable["ends"].values()}
+    except (OSError, ValueError, KeyError):
+        pass
+    return set()
 
 
 def last_print(events) -> float | None:
