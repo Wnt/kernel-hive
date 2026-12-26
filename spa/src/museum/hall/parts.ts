@@ -9,6 +9,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LampWords } from '../../three/streamClient/lamps';
 import { Display, DISPLAY } from './display';
+import { panelOf, type Panel } from './lightPanels';
 import { asItIs } from './picture';
 
 type Three = [number, number, number];
@@ -23,11 +24,13 @@ interface About {
   press?: Three;
 }
 /** What the machine is doing now: whether it is on, and what its emulator tells of it. */
-export interface State { on: boolean; words: LampWords | null; beat?: boolean; model?: string }
+export interface State { on: boolean; words: LampWords | null; beat?: boolean; model?: string; panel?: Panel | null }
 
 /** The mesh that lights the lamps. */
 export const LIT_LAMPS = 'lit lamps';
 const LAMP = /^lamp_(.+)$/;
+/** What a door moves of itself: one press opens and shuts both. */
+const ARM = /_arm$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
@@ -64,9 +67,10 @@ const meshesOf = (node: Object3D) => {
 };
 
 /** Whether a lamp is lit, by its name without `lamp_`. */
-export function isLit(name: string, { on, words, beat = true, model = '' }: State): boolean {
+export function isLit(name: string, { on, words, beat = true, model = '', panel }: State): boolean {
   if (!on) return false;
   if (name === BEATS) return beat;
+  if (panel?.isLit(name)) return true;
   if (words?.has.includes(name)) return words.on.includes(name);
   if (STEADY.test(name) || RUNS[model]?.test(name)) return true;
   if (!words) return false;
@@ -189,6 +193,7 @@ class Live {
 
   constructor(readonly model: Object3D, private name: string) {
     model.updateMatrixWorld(true);
+    this.panel = panelOf(name);
     const named: Object3D[] = [];
     model.traverse((node) => { if (LAMP.test(node.name) || OPENS.test(node.name) || BUTTON.test(node.name)) named.push(node); });
     this.parts = named.filter(({ name }) => !LAMP.test(name)).map((node): Part => {
@@ -225,16 +230,19 @@ class Live {
 
   private state: State = { on: false, words: null };
   private clock = 0;
+  private panel: Panel | null;
 
   light(state: State) {
     this.state = state;
-    const now = { ...state, model: this.name, beat: this.clock < BEAT_S };
+    const now = { ...state, model: this.name, beat: this.clock < BEAT_S, panel: this.panel };
     const text = state.on ? state.words?.text ?? '' : '';
     return [this.display?.show(text), ...this.lamps.map((lamps) => lamps.show(now))].includes(true);
   }
 
   private beat(dt: number) {
-    if (!this.lamps.some(({ beats }) => beats) || !this.state.on) return false;
+    if (!this.state.on) return false;
+    if (this.panel) return this.panel.play(dt) && this.light(this.state);
+    if (!this.lamps.some(({ beats }) => beats)) return false;
     this.clock = (this.clock + dt) % (2 * BEAT_S);
     return this.light(this.state);
   }
@@ -263,6 +271,7 @@ class Live {
   /** What a click on a part moves: a button works another one. */
   private target(id: string) {
     const part = this.parts.find((one) => one.id === id);
+    if (part && ARM.test(id)) return this.parts.find((one) => one.id === part.about.behind) ?? part;
     return part?.about.works ? this.parts.find((one) => one.id === part.about.works) : part;
   }
 
@@ -279,12 +288,13 @@ class Live {
     if (target?.about.open) this.move(target, target.goal ? 0 : 1);
   }
 
-  /** What stands before a part is opened with it, and what is behind it shut. */
+  /** What stands before a part is opened with it, and what is behind it shut. A door takes its arm along. */
   private move(part: Part, goal: number) {
     part.goal = goal;
     for (const other of this.parts) {
       if (other.goal === goal) continue;
-      if (goal ? part.about.behind === other.id : other.about.behind === part.id) this.move(other, goal);
+      const after = other.about.behind === part.id;
+      if (goal ? part.about.behind === other.id || (after && ARM.test(other.id)) : after) this.move(other, goal);
     }
   }
 

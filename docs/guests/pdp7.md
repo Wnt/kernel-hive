@@ -74,3 +74,8 @@ The README of pdp7-unix says that the rights to the scanned listings are Micro F
 
 Listed since 26 December 2026. `/posters/pdp7/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
 machine. The model has no screen of its own yet, so the picture opens on a page.
+
+## Paper guide
+
+`spa/src/museum/manuals/pdp7.json`. Every step in it was tried on a copy of the machine on 26 December 2026.
+In Space Travel, R starts anew only after a crash.

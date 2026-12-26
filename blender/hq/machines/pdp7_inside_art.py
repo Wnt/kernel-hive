@@ -7,32 +7,25 @@ import inside_art as ia
 from art import Image, ImageDraw
 from machines import pdp7_inside_layout as lay
 
-SIZE = (3072, 2304)
+SIZE = (3072, 2752)
 BOARD, TRACK = (156, 152, 110), (132, 128, 90)  # laminate, and the conductors that shine through it
 TIN = (196, 188, 152)
 SERIES = {"B": "hblue", "R": "hred", "W": "hwhite", "G": "hgreen"}
 # colour, roughness, metalness
 METALS = {
-    "chromate": ((182, 156, 100), 0.4, 0.5), "chromlow": ((146, 122, 76), 0.45, 0.5), "alu": ((186, 187, 184), 0.42, 0.5), "aludark": ((120, 122, 122), 0.5, 0.5),
+    "chromate": ((182, 156, 100), 0.4, 0.5), "goldplate": ((188, 163, 108), 0.36, 0.5), "endplate": ((132, 127, 119), 0.5, 0.4), "chromlow": ((146, 122, 76), 0.45, 0.5), "alu": ((186, 187, 184), 0.42, 0.5), "aludark": ((120, 122, 122), 0.5, 0.5),
     "tin": ((200, 200, 194), 0.35, 0.6), "solder": ((205, 207, 204), 0.35, 0.6), "pin": ((186, 186, 180), 0.35, 0.6), "steel": ((132, 134, 134), 0.45, 0.6), "chrome": ((214, 214, 212), 0.25, 0.8),
 }  # fmt: skip
 PLAIN = {
-    "hblue": (42, 80, 148), "hred": (166, 32, 44), "hwhite": (222, 221, 212), "hgreen": (30, 112, 70), "edge": (150, 154, 112), "block": (38, 34, 32), "void": (14, 14, 15), "cover": (214, 212, 204),
+    "hblue": (42, 80, 148), "hred": (166, 32, 44), "hwhite": (222, 221, 212), "hgreen": (30, 112, 70), "edge": (150, 154, 112), "block": (38, 34, 32), "void": (14, 14, 15),
     "mica": (104, 22, 20), "discred": (198, 34, 32), "discorange": (196, 66, 34), "qyellow": (232, 196, 52), "qblack": (24, 24, 26), "resbrown": (110, 54, 34), "resblack": (28, 36, 44), "link": (112, 88, 62),
     "diode": (196, 160, 132), "band": (214, 112, 40), "flat": (112, 84, 54), "sleeve": (212, 206, 188), "lace": (60, 56, 48), "cable": (28, 28, 30), "doorblue": (88, 114, 132), "deep": (44, 46, 48),
     "wo": (206, 98, 34), "wr": (176, 34, 32), "wk": (30, 30, 32), "wb": (40, 68, 150), "wg": (38, 116, 66), "wy": (212, 180, 48), "ww": (206, 200, 184), "wbr": (104, 66, 40), "wgr": (126, 128, 128), "teal": (76, 128, 142),
     "filter": (92, 94, 88), "bake": (52, 32, 26), "trafo": (52, 50, 48),
 }  # fmt: skip
-WIRES = (
-    (206, 200, 184),
-    (206, 200, 184),
-    (150, 148, 140),
-    (40, 68, 150),
-    (176, 40, 34),
-    (30, 30, 32),
-    (206, 180, 70),
-    (70, 120, 84),
-)
+YELLOW = ((214, 182, 44), (196, 164, 40), (226, 200, 74), (176, 146, 38))  # the processor of the Oslo machine is wired in yellow
+OTHERS = ((150, 148, 140), (40, 40, 42), (206, 200, 184), (190, 80, 40))
+BRIGHT = ((206, 208, 206), (178, 180, 178), (228, 229, 226))  # bare tinned wire of its memory
 
 
 def canvas(w, h, bg, k):
@@ -41,42 +34,59 @@ def canvas(w, h, bg, k):
 
 
 def wiring(p, rows, k=3.2):
-    """The wiring side of mounting panel p from slot 1 to 32: connector blocks, pins, wires. The buses stand on top as real wires."""
+    """The wiring side of mounting panel p from slot 1 to 32: connector blocks, pins, wires. The buses stand on top as real wires.
+    As in the colour photograph of the open bay in Oslo: wires combed upright between the slots, in the memory bare and bright."""
     w, h = lay.PITCH * 32, lay.PANEL
-    im, d = canvas(w, h, (58, 52, 46), k)
+    im, d = canvas(w, h, (44, 40, 36), k)
     r = random.Random(100 + p)
-    for q in range(9):
-        x = q * 4 * lay.PITCH * k
-        d.line((x, 0, x, im.height), fill=(26, 24, 22), width=3)
+    memory = rows is None
     spots = []
     for low in range(2):
         mid = h * (0.75 if low else 0.25)
-        used = rows[low] if rows else [None] * 32
         for n in range(1, 33):
             for i in range(18):
                 x, z = lay.pin(n, i)
                 a, b = (x - lay.MX) * k, (mid - z) * k
-                d.rectangle((a - 4, b - 3, a + 4, b + 3), fill=(34, 30, 28))
-                if used[n - 1] or n % 3:
+                d.rectangle((a - 4, b - 3, a + 4, b + 3), fill=(28, 25, 23))
+                if memory or rows[low][n - 1] or n % 3:
                     spots.append((a, b))
     for x in (0.5, 0.0):  # rows of the panel meet in a dark joint
-        d.line((0, im.height * x, im.width, im.height * x), fill=(24, 22, 20), width=4)
-    # mostly short hops, some long ones along or across, as in DEC's photograph: a dense mat that leaves the pins free
-    for _ in range(1000):
+        d.line((0, im.height * x, im.width, im.height * x), fill=(20, 18, 17), width=4)
+
+    def line(path, ink, wide=2):
+        d.line([(x + 1, y + 2) for x, y in path], fill=(18, 16, 14), width=wide + 1)
+        d.line(path, fill=ink, width=wide)
+
+    def tone(inks, dark=0.45):
+        return ia.mix(r.choice(inks), (24, 20, 16), r.uniform(0, dark))
+
+    for _ in range(420):  # short hops from pin to pin, beneath
         a = r.choice(spots)
-        reach = r.choice((50, 50, 100, 240, 560))
-        b = r.choice(spots)
-        for _ in range(12):
-            if abs(a[0] - b[0]) + abs(a[1] - b[1]) < reach:
-                break
-            b = r.choice(spots)
-        ink = ia.mix(r.choice(WIRES), (20, 18, 16), r.uniform(0, 0.5))
-        if r.random() < 0.55:
-            path = [a, (a[0] + r.uniform(-8, 8), b[1] + r.uniform(-8, 8)), b]
-        else:
-            path = [a, b]
-        d.line([(x + 1, y + 2) for x, y in path], fill=(20, 18, 16), width=3)
-        d.line(path, fill=ink, width=2)
+        near = [q for q in r.sample(spots, 40) if abs(a[0] - q[0]) < 90 and abs(a[1] - q[1]) < 60]
+        if near:
+            line([a, near[0]], tone(BRIGHT if memory else (*YELLOW, *OTHERS, *OTHERS), 0.6))
+    for n in range(33):  # upright runs in the lanes between the slots
+        lane = n * lay.PITCH * k
+        for _ in range(3 if memory else 17):
+            x = lane + r.gauss(0, 7)
+            y0, y1 = sorted((r.uniform(0, im.height), r.uniform(0, im.height)))
+            if y1 - y0 < 60:
+                continue
+            line([(x - r.uniform(-9, 9), y0), (x, y0 + 9), (x + r.uniform(-3, 3), y1 - 9), (x + r.uniform(-9, 9), y1)], tone(OTHERS if memory or r.random() < 0.08 else YELLOW))
+    if memory:  # each pin is jumped to its neighbour: rows of bright steps
+        for low in range(2):
+            for i in range(0, 18, 2):
+                y = (h * (0.75 if low else 0.25) - lay.pin(1, i)[1]) * k
+                for n in range(32):
+                    if r.random() < 0.8:
+                        x = (lay.pin(n + 1, 0)[0] - lay.MX) * k
+                        line([(x, y + 3), (x + 9, y - 2), (x + 20, y - 3)], tone(BRIGHT, 0.3), 3)
+    else:
+        for y in (0.02, 0.5, 0.98):  # flat bundles along the panel
+            for i in range(7):
+                a, b = sorted((r.uniform(0, im.width), r.uniform(0, im.width)))
+                v = y * im.height + (i - 3) * 2.4
+                line([(a, v + 8), (a + 8, v), (b - 8, v + r.uniform(-3, 3)), (b, v + 8)], tone(YELLOW, 0.25))
     for a, b in spots:
         d.rectangle((a - 1.2, b - 2, a + 1.2, b + 2), fill=(204, 196, 160))
     return im
@@ -252,7 +262,7 @@ def draw(a):
     s = ((1.0, 61.0),)
     groups = [tuple((v - lay.BX) * lay.BS for v in g) for g in lay.FINGERS]
     pics = [
-        ("wires_a", wiring(4, (p["A"][2], p["B"][2]))), ("wires_b", wiring(5, (p["K"][2], p["L"][2]))),
+        ("wires_a", wiring(4, (p["A"][2], p["B"][2]))), ("wires_b", wiring(5, (p["K"][2], p["L"][2]))), ("wires_m", wiring(0, None)),
         ("b210_parts", board(lay.DOUBLE, 210, "parts", 8, groups, hero=True)), ("b210_solder", board(lay.DOUBLE, 210, "solder", 8, groups, hero=True).transpose(Image.FLIP_LEFT_RIGHT)),
         *((f"parts_{i}", board(lay.SINGLE, 300 + i, "parts", 4, s, dim=0.75)) for i in range(3)), ("solder_0", board(lay.SINGLE, 310, "solder", 4, s, dim=0.75).transpose(Image.FLIP_LEFT_RIGHT)),
         ("matrix", matrix()), ("socket", socket()), ("sockets", sockets()), ("ribbon", ribbon()), ("grille", mesh(430, 104, 2, (30, 30, 31), (74, 76, 76), 3.0)),

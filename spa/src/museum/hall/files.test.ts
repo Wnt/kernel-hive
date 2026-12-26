@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchPacked, HallMissing, patiently, pictureOf } from './files';
+import { fetchPacked, HallMissing, patiently, pictureOf, TextureShelf } from './files';
 
 describe('fetching the hall', () => {
   it('tries again when the line drops', async () => {
@@ -56,5 +56,31 @@ describe('the picture on a machine\'s glass', () => {
     expect(pictureOf({ id: 'hpm477' })).toMatch(/\/posters\/hpm477\/panel\.webp$/);
     expect(pictureOf({ id: 'o2', station: false })).toMatch(/\/posters\/irix\/desktop\.webp$/);
     expect(pictureOf({ id: 'onyx', station: false })).toBeNull();
+  });
+});
+
+describe('a picture several machines borrow', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('goes once the last of them has given it back, and is fetched anew after that', async () => {
+    const images: { width: number; height: number; close: ReturnType<typeof vi.fn> }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('a picture')));
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => {
+      const image = { width: 4, height: 3, close: vi.fn() };
+      images.push(image);
+      return image;
+    }));
+    const shelf = new TextureShelf();
+    const [one, other] = await Promise.all([shelf.lend('/posters/a.webp'), shelf.lend('/posters/a.webp')]);
+    expect(other).toBe(one);
+    const gone = vi.fn();
+    one.addEventListener('dispose', gone);
+    shelf.giveBack('/posters/a.webp');
+    await Promise.resolve();
+    expect(gone).not.toHaveBeenCalled();
+    shelf.giveBack('/posters/a.webp');
+    await vi.waitFor(() => expect(images[0].close).toHaveBeenCalledOnce());
+    expect(gone).toHaveBeenCalledOnce();
+    expect(await shelf.lend('/posters/a.webp')).not.toBe(one);
   });
 });

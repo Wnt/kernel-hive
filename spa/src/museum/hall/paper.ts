@@ -1,8 +1,9 @@
 // What is printed on the cards beside the machines and on the boards at the
 // rooms' entrances: the exhibition's own words, drawn on a canvas.
 import { CanvasTexture, SRGBColorSpace } from 'three';
+import { onceDrawn } from './lean';
 
-export interface Label { name: string; machine?: string; year: number | string; blurb?: string }
+export interface Label { name: string; machine?: string; year: number | string; sorted?: number; blurb?: string }
 
 export const INK = '#251b19';
 export const SOFT = '#5f524c';
@@ -23,7 +24,7 @@ export function sheet(width: number, height: number) {
 }
 
 function printed(pen: CanvasRenderingContext2D) {
-  const made = new CanvasTexture(pen.canvas);
+  const made = onceDrawn(new CanvasTexture(pen.canvas));
   made.colorSpace = SRGBColorSpace;
   made.flipY = false; // the cards' uvs start at the top left
   made.anisotropy = 16;

@@ -273,6 +273,26 @@ bought for. The builder types exactly this listing after the capture, runs it, a
 asserts the lit-pixel count — a listing full of `Mistake` errors would leave the
 screen a teletext banner and fail.
 
+## Wordwise and ViewSheet (2026-12-26)
+
+Two language ROMs sit in the free sideways sockets. The power-on screen is unchanged and
+BASIC still starts; `*W.` opens Wordwise and `*SHEET` opens ViewSheet. The paper guide has
+the keys.
+
+| Socket | ROM | Bytes | sha256 |
+|---|---|---|---|
+| `-rom2` | ViewSheet 1.0 (Acornsoft) `viewsheet.rom` | 16 384 | `b7888b41ee7fabb1c9c3aed8887213c622059782388a1f2b0487f757419c9826` |
+| `-rom3` | Wordwise 1.10 (Computer Concepts) `wordwise.rom` | 8 192 | `f5a63ce75b2ea40c29acb848dd9753ae04c30ae4c09e91ef0e5ec0fa8552628a` |
+
+Both come from the archive.org item `acorn-bbc-micro-complete-set-tosec`, archive
+"Applications - [BIN]", and live read-only in `assets/bbcmicro/mame-native/media/`.
+
+- Do not use `-rom1`: it replaces the disc interface's DNFS, and "Acorn DFS" leaves the
+  start screen.
+- In Wordwise, Esc changes between the menu and the text. `*BASIC` works in the menu only.
+- Quest Paint, the drawing program in the same item, is half a ROM (8 KB of 16 KB) and
+  shows a blank screen.
+
 ## The ARM angle
 
 The Acorn team that built this machine designed the ARM1 next, and the first

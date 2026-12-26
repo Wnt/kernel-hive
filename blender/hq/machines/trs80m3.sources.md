@@ -23,6 +23,8 @@ Shack Service Manual 26-1061/1062/1063 (archive.org, RadioShackTRS80ModelIIIServ
 | Power switch | black rocker with a white dot, under the right edge near the front | adam (underside) | SCALED |
 | Brightness and contrast | two thumbwheels under the left edge | adam (underside), SM | SCALED |
 | Connectors | card edges for I/O bus, printer and external drives and the RS-232 socket look down at the rear; cassette socket and mains cord on the rear plate | adam, SM | SCALED |
+| Edge contacts of the boards | tinned, light grey | adam-3081, adam-9875, adam-9950 | checked |
+| Colours | silver case with a smooth coat, dark grey moulding round darker keys | adam-9946, hcm-top, digibarn-1135 | SCALED |
 | Name plate and rating label | redrawn; serial number left blank | commons, adam | SCALED |
 | Mains lead | captive, black, US plug; its path on the desk | adam | ESTIMATE: length and path |
 

@@ -132,7 +132,7 @@ export class Manuals {
     }
     machine.holder.add(root);
     machine.holder.updateMatrixWorld(true);
-    const pages = new Pages(this.redraw);
+    const pages = new Pages(this.redraw, true);
     const loose = new LooseSheets(papers, pages, {
       desk: { lying: { at: [0, 1.2, 0], dip: 0, size: A5 }, most: MOST, untidy: 0.5, printed: 1, bound: true },
     }, (point, i, high) => { point[i + 1] = Math.max(point[i + 1], high); });

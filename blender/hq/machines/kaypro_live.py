@@ -24,7 +24,7 @@ def door(m):
 
 def throat(m, w):
     """Black behind the slots, and behind the door a well 48 mm deep with the clamp's crossbar and arms: they stand in for the
-    works of kaypro_drive.py, which take their place in the open machine. Two pale stops stand in the slots beside the door."""
+    works of kaypro_drive.py, which take their place in the open machine. Two brownish stops stand in the slots beside the door."""
     sheet = geo.box("throat", (w - 6, 1.0, 72), (0, 14.2, -30), m["void"], 0)
     geo.cut(sheet, [geo.box("s", (41.0, 6, 33.0), (0, 14.2, 5.6), None, 0)], m["void"])
     well = geo.box("fill_well", (45.0, 48.0, 38.0), (0, 38.6, 3.6), m["black"], 0)
@@ -32,7 +32,7 @@ def throat(m, w):
     out = [sheet, well, geo.box("fill_bar", (40.0, 7.0, 7.0), (0, 32.0, 7.2), m["ramp"], 0.6, 1)]
     out += [geo.box("fill_arm", (6.0, 25.5, 7.0), (s * 14.0, 47.8, 7.4), m["ramp"], 0.4, 1) for s in (-1, 1)]
     out.append(geo.cylinder("fill_cone", 9.0, 7.4, 20.0, "z", m["strap"], (0, 51.0), 18, 1.5))
-    out += [geo.box("stop", (3.4, 3.0, 4.0), (s * 24.4, 5.0, 4.0), m["cordgrey"], 0.3, 1) for s in (-1, 1)]
+    out += [geo.box("stop", (3.4, 3.0, 4.0), (s * 24.4, 5.0, 4.0), m["stop"], 0.3, 1) for s in (-1, 1)]
     return out
 
 

@@ -81,10 +81,10 @@ Only the left bay opens. F-77A = PDP-7 maintenance manual, 1966. The frames of t
 | --- | --- | --- | --- |
 | Contents of the bay | memory type 149 in four mounting panels, processor KA77A in six | F-77A figure 1-2, the figure 7-1 of the systems manual, module maps | MEASURED (order), SCALED (heights) |
 | Module places and types | every slot of rows A, B, H, J (memory) and A to N (processor), without the EAE option, whose slots stay empty | F-77A module maps | MEASURED |
-| Front of the logic | wiring side to the front, white cover two panels high over the memory stacks, grille at the bottom | DEC factory photograph of open bays (soemtron-pdp7a), F-77A text on access | SCALED |
-| Marginal check switches | four at the left of each panel, connector orange, red, black, blue, green | F-77A text | MEASURED (number, colours), ESTIMATE (size) |
+| Front of the logic | wiring side to the front, yellow passivated cover two panels high over the memory stacks, grille at the bottom | DEC factory photograph of open bays (soemtron-pdp7a), F-77A text on access; colour from the open bay of the Oslo machine (Commons, 2004) | SCALED; the Oslo bay has a second cover under the lower memory panel, left out because F-77A does not show it |
+| Marginal check switches | four at the left of each panel, connector orange, red, black, blue, green | F-77A text | MEASURED (number, colours); size and grey end plate SCALED from Oslo 2004 |
 | Bus bars | pins and slots of the processor buses | F-77A bus bar table | MEASURED |
-| Wires | routes, density, colours; the photograph is black and white | same photograph | ESTIMATE |
+| Wires | processor yellow, combed upright, with flat bundles along the panels; memory bare and bright | open bay of the Oslo machine (Commons, 2004) | SEEN; single routes ESTIMATE |
 | Handles | blade and flag, type number; red, white and blue | video frames of no. 129 | SCALED |
 | Green handles | G series; no G handle is seen in any picture | none | ESTIMATE |
 | B210, component side | places and kinds of parts, outline, contacts, eyelets | photograph of a B210 in the hand | SCALED |

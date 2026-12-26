@@ -67,11 +67,19 @@ The `classicmac` family: Super is Command, Alt is Option, Ctrl is Control, Inser
 
 On 26 December 2026, a Xeon D-2146NT with a load of 9 to 15:
 
-- Cold start to the ready desktop: 52 s, at the start of the service only. A restore: 0.02 s.
-- At `DPPC_PACE=4` the guest clock ran at 0.5 to 0.6 of the true speed. At 5 it keeps time (0.97 to 1.00) and takes a
-  whole core while somebody uses the machine; one step of rest halved that, and the shipped setting rests two steps.
-- Memory: 170 MB, and the pages that a visitor's copy changes.
-- Seen there: the desktop, a pencil line in Kid Pix through the given points, a line typed in ClarisWorks.
+- Cold start to the ready desktop: 48 to 52 s, at the start of the service only. A restore through `/restore/g3aio`:
+  0.29 s, and the stream stays up.
+- At `DPPC_PACE=4` the guest clock ran at 0.5 to 0.6 of the true speed. At 5 it keeps time. While somebody uses the
+  machine it takes nearly a whole core (94 %), with a still desktop 28 %, and without visitors the daemon stops it after
+  a minute.
+- Memory: 172 MB for the first process, and the pages that the running copy changes.
+- Seen through the daemon (`station-drive.py`): the arrow at the point asked for, a sentence typed in ClarisWorks, a game
+  of Number Munchers with a score, the fresh desktop after a restore. A pencil line in Kid Pix was seen in a rig, and
+  The Oregon Trail as far as the second day, and sound as a real waveform, on the build machine only.
+
+The daemon has to know the backend `viceptr`; `streamhost-6ce352ed` did not, and the service then fails at each start.
+
+Special > Sleep turns the screen black. A key wakes the machine; a click does not.
 
 ## Not there
 

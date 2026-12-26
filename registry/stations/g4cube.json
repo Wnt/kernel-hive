@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "id": "g4cube",
+  "era_year": 2001,
+  "stationDir": "g4cube",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": []
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/g4cube",
+      "qmp": "/data/vms/streamhost/stations/g4cube/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54235,
+      "notes": "Mac OS X 10.1 under TCG on mac99,via=cuda (ADB keyboard and mouse). Absolute pointer through kh-ramabs: while the daemon holds ptr.sock nothing else may move the mouse. Sound through screamer. No network. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 113,
+    "bindingOrder": 142,
+    "goldenOrder": 113,
+    "bringUpGroup": 8,
+    "signalOrder": 134,
+    "stationsManifestPrelude": "\n# g4cube (slot 235) — a Power Mac G4 Cube with Mac OS X 10.1 on QEMU mac99 under TCG,\n# from /opt/qemu-g4cube (the ppc fork plus the screamer sound chip). kh-ramabs pointer.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54235,
+    "fps": 30,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "ramabs",
+      "method": "qemu-guestram-abswrite",
+      "absolute": true,
+      "present": true,
+      "device": "adb-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 235
+  },
+  "guestDoc": "docs/guests/g4cube.md",
+  "credentialsRef": "guest/g4cube",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "g4cube",
+      "SH_QMP": "/data/vms/streamhost/stations/g4cube/qmp.sock",
+      "SH_PORT": "54235",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "on",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/g4cube/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/g4cube/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 142,
+    "vmidLabel": 235,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "g4cube",
+        "--vmid",
+        "235",
+        "--udp",
+        "54235",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "ramabs",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "on",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/g4cube/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/g4cube/station.env.fixture"
+      ],
+      "pointerRamAddress": {
+        "addr": "0x016724f0",
+        "layout": "point16be",
+        "derivedAgainstGolden": "2026-12-26",
+        "note": "Guest-physical address of the arrow in IOHIDSystem. It holds for this golden only: a re-bake means deriving it again (docs/guests/g4cube.md). kh-ramabs verifies it at connect and refuses every write if it is wrong."
+      },
+      "deviceSetId": "g4cube-mac99-cuda-g4-1024x768x32-screamer-ramabs",
+      "launcher": "streamhost/stations/g4cube/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/g4cube/station.env.fixture",
+      "binary": "/opt/qemu-g4cube/bin/qemu-system-ppc",
+      "machine": "mac99",
+      "accel": "tcg",
+      "cpu": "g4",
+      "memoryMB": 512,
+      "smp": 1,
+      "vga": "std",
+      "deviceSetSummary": [
+        "/opt/qemu-g4cube/bin/qemu-system-ppc",
+        "-name streamhost-g4cube",
+        "-accel tcg -m 512",
+        "-machine mac99,via=cuda -cpu g4",
+        "-g 1024x768x32",
+        "-display dbus,p2p=on,audiodev=snd0",
+        "-global screamer.audiodev=snd0 (patch 0022)",
+        "-nic none",
+        "-rtc base=utc,clock=vm",
+        "-drive file=$D/disk.qcow2,format=qcow2,cache=writeback,aio=threads",
+        "-loadvm golden -S (when the checkpoint exists)",
+        "-device kh-ramabs,layout=point16be",
+        "-qmp unix:$D/qmp.sock,server=on,wait=off -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher IS the deployed launcher; the golden holds screamer state, so only /opt/qemu-g4cube restores it"
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "g4cube",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "UNVERIFIED",
+    "keyboard": "UNVERIFIED",
+    "fixture": "Quiet Mac OS X 10.1 Aqua desktop at 1024x768 (Power Mac G4 Cube as mac99 under TCG, 512 MB): one Finder window on Applications in icon view, Macintosh HD top right, the Dock along the bottom with iTunes, iMovie, Chess, TextEdit, Stickies, JMineSweeper, Smell-O-Mints, Calc X, Terminal and System Preferences, cursor parked at (512,384). Account 'Visitor'/'visitor', no password. Sleep and screen saver Never, software update manual, no network."
+  },
+  "spa": {
+    "archetypeId": "apple-studio",
+    "transport": "streamhost",
+    "accentColor": "#7FA6C9",
+    "eraLabel": "2001 · Mac OS X 10.1 — Power Mac G4 Cube",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "g4cube",
+    "displayName": "Power Mac G4 Cube",
+    "year": 2001,
+    "lineage": "NeXTSTEP / Rhapsody -> Mac OS X",
+    "arch": "PowerPC G4 (Power Mac G4 Cube)",
+    "ramMB": 512,
+    "era": "2000s",
+    "accent": "#7FA6C9",
+    "eraSoftware": [
+      "iTunes",
+      "iMovie",
+      "Chess",
+      "TextEdit",
+      "Stickies",
+      "JMineSweeper",
+      "Smell-O-Mints",
+      "Calc X",
+      "Terminal"
+    ],
+    "periodBrowser": "Internet Explorer 5.1 for Mac",
+    "iconicApps": [
+      "iTunes",
+      "Dock",
+      "Chess",
+      "Terminal"
+    ],
+    "blurb": "An eight-inch computer hung in a block of clear plastic and cooled without a fan. Apple sold the Cube for one year. This one runs Mac OS X 10.1 of September 2001: glassy buttons, a Dock that swells under the pointer, and Unix underneath. Play the prelude in iTunes, or a game of chess.",
+    "notes": "See docs/guests/g4cube.md. The computer is QEMU’s generic Power Mac G4, not a model of the Cube’s own board: no 3D graphics card. The music is a recording synthesised for the museum."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.0.2",
+    "source": "github.com/Wnt/qemu 67f7e8b1e9 + streamhost/qemu-patches 0007 (point16be), 0013, 0015 to 0023, built to /opt/qemu-g4cube",
+    "driver": "mac99"
+  },
+  "ui": "desktop",
+  "network": {
+    "status": "none",
+    "note": "No network card: -nic none."
+  },
+  "notes": [
+    "The 3D hall has had the exact model g4cube since 2026-12. To open the station: remove `listing`."
+  ],
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-26",
+    "reason": "Waits for the 3D hall to connect the model and try it in a browser. The machine runs at /os/g4cube."
+  }
+}

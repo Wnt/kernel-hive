@@ -136,20 +136,20 @@ def disc(s, x, w, rings, col, n=24):
     s.dome(on(x, w), AXIS, rings, col, n)
 
 
-def pointer(s, x, w, turn, fat):
+def pointer(s, x, w, turn, fat, line):
     """Knob with a pointer on a brown skirt; `turn` in degrees from straight up the slope."""
     disc(s, x, w, ((8, 0), (7.6, 4), (0, 4)), "bm_brass", 12)
     a = math.radians(turn)
     c, k = math.cos(a), math.sin(a)
     r = 8.5 if fat else 5.5
-    out = [(-r, -9), (-r * 0.6, -12), (r * 0.6, -12), (r, -9), (r, 6), (2.2, 19), (-2.2, 19), (-r, 6)]
-    rows = [[on(x + p * c + q * k, w - (q * c - p * k), h) for p, q in [(p * f, q * f) for p, q in out]] for h, f in ((4, 1), (22, 0.92), (25, 0.8))]
+    out = [(-r, -6), (-r * 0.6, -9), (r * 0.6, -9), (r, -6), (r, 6), (2.6, 16), (-2.6, 16), (-r, 6)]
+    rows = [[on(x + p * c + q * k, w - (q * c - p * k), h) for p, q in [(p * f, q * f) for p, q in out]] for h, f in ((4, 1), (13, 0.95), (16, 0.75))]
     for u, v in zip(rows, rows[1:], strict=False):
         for i in range(8):
             s.quad([u[i], u[(i + 1) % 8], v[(i + 1) % 8], v[i]], "bm_black")
     s.poly(rows[2], [s.flat["bm_black"]] * 8)
-    tip = [(-0.7, 2), (0.7, 2), (0.7, 14), (-0.7, 14)]
-    s.quad([on(x + p * c + q * k, w - (q * c - p * k), 25.3) for p, q in tip], "bm_glint")
+    tip = [(-0.7, 2), (0.7, 2), (0.7, 11), (-0.7, 11)] if line else [(-1.3, -1.3), (1.3, -1.3), (1.3, 1.3), (-1.3, 1.3)]  # else its screw
+    s.quad([on(x + p * c + q * k, w - (q * c - p * k), 16.3) for p, q in tip], "bm_glint" if line else "bm_brass")
 
 
 def tall(s, x, w, r=11, h=42):
@@ -190,13 +190,13 @@ def meters(m, flat):
     for x, w, h in ((136, 118, 6), (186, 118, 6), (136, 168, 6), (186, 168, 6), (400, 119, 5), (466, 119, 5), (400, 185, 5), (466, 185, 5), (260, 43, 2.4), (218, 117, 2.4), (305, 118, 2.4)):
         s.dome(on(x, w, h), AXIS, ((4.4, 0), (3.6, 2.2), (0, 2.8)), "bm_steel", 12)
     for i, k in enumerate(prints.KNOBS):
-        pointer(s, k[0], prints.KNOB_W, (-52, -48, -52, -52, -50, -52, -50, -40, -48)[i], i in (0, 1, 2, 5, 8))
+        pointer(s, k[0], prints.KNOB_W, (-52, -48, -52, -52, -50, -52, -50, -40, -48)[i], i in (0, 1, 2, 5, 8), i == 6)
     for i in range(5):
         tall(s, -546 + 40.7 * i, 46, 11, 34)
     tall(s, -544, 225, 12, 38)
     tall(s, -492, 222, 12, 32)
     tall(s, -582, 230, 9, 16)
-    tall(s, 372, 95, 12, 29)
+    tall(s, 372, 95, 9.5, 24)
     disc(s, -470, 81, ((13, 0), (12, 2), (0, 2)), "bm_black", 16)
     disc(s, -427, 81, ((13, 0), (12, 2), (0, 2)), "bm_red", 16)
     out.append(raised("name", [(416, 52), (486, 52), (486, 38), (416, 38)], 0, 1.2, m["bm_dull"], 0.4))

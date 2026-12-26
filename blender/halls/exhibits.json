@@ -4,6 +4,8 @@
   {"id": "cdc6600", "name": "CDC 6600", "year": 1964, "open": true},
   {"id": "pdp7", "name": "DEC PDP-7", "year": 1964, "open": true},
   {"id": "besm6", "name": "BESM-6", "year": 1968, "open": true},
+  {"id": "acpu128", "name": "АЦПУ-128", "year": 1968},
+  {"id": "consul254", "name": "Consul 254", "year": 1972},
   {"id": "crayxmp", "name": "CRAY X-MP/48", "year": 1984, "open": true},
   {"id": "cdc501", "name": "CONTROL DATA 501", "year": 1964},
   {"id": "ibm3211", "name": "IBM 3211", "year": 1981},

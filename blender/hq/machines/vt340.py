@@ -41,6 +41,7 @@ def build(a, arts):
         out = [vt340_case.hood(m, False), vt340_case.front(m, False), vt340_rear.sheet(m, False),
                geo.box("f", (384, 2, 90), (0, vt340_case.LOWER_Y, 23), k, 0), geo.box("f", (384, 480, 2), (0, 285, 20), k, 0)]  # fmt: skip
         out += [geo.box("f", (20, 20, 20), (s * 173, y, 0), k, 0) for s in (-1, 1) for y in (42, 512)]
+        out += vt340_case.far_front(m)
         flat = [vt340_keys.cover(m, False), *vt340_keys.far_keys(k)]
         for ob in flat:
             vt340_keys.lay(ob)

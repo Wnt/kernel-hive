@@ -76,3 +76,7 @@ On the station the video costs more than the machine: with Spacewar! Xvfb takes 
 
 Listed since 26 December 2026. `/posters/pdp1/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
 machine. There are no buttons of its own for a phone yet.
+
+## Paper guide
+
+`spa/src/museum/manuals/pdp1.json`. Every step in it was tried on a copy of the machine on 26 December 2026.

@@ -172,12 +172,12 @@ export class ExactModels {
     const picture = pictureOf(machine);
     const [far, shared] = await Promise.all([
       fetchWhole(machine, 'far'),
-      picture ? this.shelf.get(picture, SMALL).catch(unlit) : null,
+      picture ? this.shelf.lend(picture, SMALL).catch(unlit) : null,
     ]).catch((error: unknown) => {
       console.warn('[museum]', error); // one missing model leaves the others standing
       return [null, null];
     });
-    if (!far) return;
+    if (!far) { if (picture) this.shelf.giveBack(picture); return; }
     // Several machines can have the same picture on, each its own part of it.
     const screen = machine.station === false && shared ? shared.clone() : shared;
     if (screen && screen !== shared) screen.needsUpdate = true;
@@ -210,6 +210,8 @@ export class ExactModels {
     exact.lit?.dispose();
     exact.sharp?.dispose();
     if (machine.station === false) exact.screen?.dispose(); // its own copy
+    const picture = pictureOf(machine);
+    if (picture) this.shelf.giveBack(picture);
   }
 
   /** Lets go of all machines of a room that is left. */

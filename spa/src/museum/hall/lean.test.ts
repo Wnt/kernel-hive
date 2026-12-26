@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fitted, pictured, roomsToLeave } from './lean';
+import { CanvasTexture } from 'three';
+import { fitted, onceDrawn, pictured, roomsToLeave } from './lean';
 
 describe('what a phone keeps of the hall', () => {
   it('makes a picture fit and keeps its shape', () => {
@@ -26,5 +27,15 @@ describe('what a phone keeps of the hall', () => {
   it('keeps the room one is in or on the way to, however far', () => {
     expect(roomsToLeave(rooms([1]), 2).sort()).toEqual([3, 4]);
     expect(roomsToLeave(rooms([1, 3, 4]), 2)).toEqual([2]);
+  });
+});
+
+describe('a picture that is drawn once', () => {
+  it('leaves no canvas behind on an iPhone, and stays whole elsewhere', () => {
+    const canvas = () => ({ width: 640, height: 1400 }) as HTMLCanvasElement;
+    const [here, there] = [onceDrawn(new CanvasTexture(canvas()), true), onceDrawn(new CanvasTexture(canvas()), false)];
+    here.onUpdate?.(here);
+    expect(here.image).toEqual({ width: 0, height: 0 });
+    expect(there.onUpdate).toBeNull();
   });
 });
