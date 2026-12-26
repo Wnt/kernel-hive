@@ -77,7 +77,7 @@ def materials(a):
 def kit(a, arts):
     from machines import cdc6600
 
-    shut = cdc6600.build(a, arts)
+    shut = cdc6600.build(a, arts, True)
     turns = {n: (d["pivot"], d["deg"]) for n, d in shut["panels"].items()}
     shut = op.closed(shut, "frame", "wires")
     for o in list(geo.bpy.data.materials):
@@ -249,8 +249,9 @@ def kit(a, arts):
     return {"parts": out, "steps": STEPS, "replaces": ["frame", "wires"], "cables": ends, "at": (0, 0, 0)}
 
 
+LENSES = [f"lens_{n}_{i}" for n in ("high", "low") for i in range(1, 5)] + ["lens_compressor"]
 OPEN_FACE = {
-    "post", "rail", "back", "side", "floor", "ceiling", "navy", "print", "fuse", "lamp", "plate", "gauge", "hand", "knob", "screw", "chassis", "wall", "dot", "block", "rod", "catch", "void",
+    "post", "rail", "back", "side", "floor", "ceiling", "navy", "print", "fuse", "lamp", *LENSES, "plate", "gauge", "hand", "knob", "screw", "chassis", "wall", "dot", "block", "rod", "catch", "void",
     "module", "can", "toggle", "pipe", "disc", "nut", "unit", "shelf", "bar", "latch", "control", "cap", "crank", "fin", "coil", "barrel", "head", "bolt", "foot", "washer", "spring", "beam",
     "starter", "gland",
 }  # fmt: skip

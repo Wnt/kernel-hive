@@ -13,7 +13,7 @@ FLAT = {
     "cx_frame": ("#443d44", 0.36, 0.85), "cx_black": ("#17171a", 0.6, 0.0), "cx_roof": ("#26262c", 0.5, 0.25), "cx_alu": ("#a2a3a3", 0.42, 0.7),
     "cx_bright": ("#cfcecc", 0.18, 1.0), "cx_box": ("#aaa8a2", 0.42, 0.7), "cx_copper": ("#8a5136", 0.36, 0.8), "cx_brass": ("#b8944a", 0.35, 0.8),
     "cx_red": ("#a32228", 0.5, 0.0), "cx_white": ("#dcdad2", 0.5, 0.0), "cx_wire": ("#17171a", 0.5, 0.0), "cx_foam": ("#1d1d20", 0.9, 0.0),
-    "cx_bar": ("#7d7b7c", 0.42, 0.6), "cx_void": ("#0a0a0b", 0.9, 0.0), "cx_lens": ("#6d0b11", 0.2, 0.0), "cx_glow": ("#e0222a", 0.3, 0.0), "cx_edge": ("#93a2a5", 0.2, 0.0), "cx_grey": ("#8d8f8f", 0.55, 0.3),
+    "cx_bar": ("#7d7b7c", 0.42, 0.6), "cx_void": ("#0a0a0b", 0.9, 0.0), "cx_lens": ("#6d0b11", 0.2, 0.0), "cx_glow": ("#4c0a0e", 0.3, 0.0), "cx_edge": ("#93a2a5", 0.2, 0.0), "cx_grey": ("#8d8f8f", 0.55, 0.3),
 }  # fmt: skip
 
 
@@ -94,6 +94,7 @@ def name_plate(w, h, k):
     return im.resize((round(w * k), round(h * k)), Image.LANCZOS)
 
 
+# "LPN" lamps, two to a processor: CPU 2 and CPU 0 above, CPU 3 and CPU 1 below
 LAMPS = [(x, y) for y in (41, 90) for x in (15.5, 28, 52.5, 66)]
 SWITCHES = [(23.7, 59), (60, 59), (97, 59), (124, 59), (169, 59), (208, 59), (253, 59), (281, 59), (23.7, 108), (60, 108), (169, 108), (208, 108)]
 KNOB = (272, 108)

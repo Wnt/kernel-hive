@@ -9,9 +9,9 @@ import art
 from machines import vt100_art
 
 try:
-    from PIL import ImageChops, ImageFilter
+    from PIL import ImageChops
 except ImportError:  # inside Blender only the tables below are used
-    ImageChops = ImageFilter = None
+    ImageChops = None
 
 HELV, HELVB, ROUND = "Helvetica", "Helvetica:bold", "Futura:medium"
 PANEL = (455.0, 156.0)  # the smoked acrylic of the console
@@ -28,11 +28,11 @@ PLAIN = {
     "lever": (62, 62, 60), "head": (222, 218, 208), "reel": (226, 221, 206), "load": (212, 176, 38),
     "ready": (226, 224, 216), "fault": (184, 28, 40), "key_red_edge": (222, 74, 84), "key_purple_edge": (142, 66, 112), "key_white_edge": (240, 238, 230), "pit": (5, 5, 6), "plate": (37, 37, 41), "table": (20, 20, 22),
     "cord_grey": (150, 150, 146), "cord_black": (24, 24, 25), "sheet": (70, 71, 70),
+    "gel": (40, 14, 15), "tapelamp": (28, 22, 29), "rlsheet": (70, 71, 70), "casting": (128, 130, 130), "well": (38, 39, 41), "spindle": (176, 176, 173),
+    "psublack": (24, 24, 25), "screw": (150, 150, 147), "steel": (170, 168, 162), "void": (4, 4, 4),
 }  # fmt: skip
 
-# what the photo of the machine running shows (LCM): lamps lit, and switches whose ridge is up
-LIT = {"status": (2, 3, 7, 9), "address": (6, 7, *range(9, 21)), "data": (6, 7, *range(9, 22)),
-       "parity": (0, 1), "space": ((0, 0),), "source": ((0, 0),)}  # fmt: skip
+# switches whose ridge is up in the photo of the machine running (LCM)
 RAISED = (2, 5, 8, 9, 11, 12, 17)
 
 
@@ -42,13 +42,13 @@ def bit(i):
 
 
 def lamps():
-    """Every lamp behind the panel: (x, y, lit)."""
-    out = [(164.3 + PITCH * i, LAMP_Y["status"], i in LIT["status"]) for i in range(12)]
-    out += [(bit(i), LAMP_Y["address"], i in LIT["address"]) for i in range(22)]
-    out += [(bit(i), LAMP_Y["data"], i in LIT["data"]) for i in range(6, 22)]
-    out += [(x, LAMP_Y["data"], i in LIT["parity"]) for i, x in enumerate((65.7, 79.8))]
-    out += [(x, y, (c, r) in LIT["space"]) for c, x in enumerate((351.6, 383)) for r, y in enumerate((35.4, 46.6, 57.8, 69))]
-    out += [(x, y, (c, r) in LIT["source"]) for c, x in enumerate((351.6, 383)) for r, y in enumerate((99, 110.3))]
+    """Every lamp behind the panel: (x, y), in the order of pdp1170_racks_live.CONSOLE."""
+    out = [(164.3 + PITCH * i, LAMP_Y["status"]) for i in range(12)]
+    out += [(bit(i), LAMP_Y["address"]) for i in range(22)]
+    out += [(bit(i), LAMP_Y["data"]) for i in range(6, 22)]
+    out += [(x, LAMP_Y["data"]) for x in (65.7, 79.8)]
+    out += [(x, y) for x in (351.6, 383) for y in (35.4, 46.6, 57.8, 69)]
+    out += [(x, y) for x in (351.6, 383) for y in (99, 110.3)]
     return out
 
 
@@ -228,15 +228,9 @@ def panel(ppm=8.8):
             s.text(up, x, 134.1, 1.75)
             for j, t in enumerate(low):
                 s.text(t, x, 143.2 + (j - 0.5 * (len(low) - 1)) * 2.7, 1.75)
-    # lamps: brown-red gels when dark, a glow round the lit ones (the bulb itself is geometry)
-    for x, y, on in lamps():
+    # lamps: brown-red gels, all dark; the part that lights is geometry
+    for x, y in lamps():
         s.box(x - 3.9, y - 3.9, x + 3.9, y + 3.9, GEL, 1.4)
-    glow = art.Image.new("L", s.im.size, 0)
-    g = art.ImageDraw.Draw(glow)
-    for x, y, on in lamps():
-        if on:
-            g.ellipse([v * s.k for v in (x - 5, y - 5, x + 5, y + 5)], fill=190)
-    s.im.paste((196, 24, 14, 255), (0, 0), glow.filter(ImageFilter.GaussianBlur(1.1 * s.k)))
     return s.done()
 
 
@@ -420,10 +414,11 @@ def artwork(a):
     for v, w in ((9.9, 4.4), (4.4, 9.9), (9.7, 9.5)):  # the small keyways
         s.box(v - 0.5, w - 0.5, v + 0.5, w + 0.5, (12, 12, 14), 0.2)
     add(dec, "key", s.done())
-    n = 160  # light of the lit key on the plastic round it
-    halo = art.Image.new("RGBA", (n, n), (255, 150, 20, 0))
-    halo.putalpha(art.Image.radial_gradient("L").resize((n, n)).point(lambda v: max(0, 170 - round(v * 1.36))))
-    add(dec, "halo", halo)
+    for n, words in (("tape_write", ["WRITE"]), ("tape_remote", ["REMOTE", "SELECT"])):  # shows only when the lamp behind it is lit
+        s = Sheet(12, 12, 16, (0, 0, 0, 0))
+        for i, w in enumerate(words):
+            s.text(w, 6, 6 + (i - (len(words) - 1) / 2) * 3.4, 1.75, (26, 14, 12))
+        add(dec, n, s.done())
     s = Sheet(3, 14, 20, (0, 0, 0, 0))  # pointer line on a knob
     s.d.line([(1.5 * s.k, 1.5 * s.k), (1.5 * s.k, 13.6 * s.k)], fill=WHITE, width=round(0.7 * s.k))
     s.d.ellipse([v * s.k for v in (0.3, 0.3, 2.7, 2.7)], fill=WHITE)

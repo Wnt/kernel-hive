@@ -18,6 +18,7 @@ CROSS_Y = 516.0  # the axis of the cross, behind the middle of the footprint
 CONSOLE_Y = CROSS_Y - 2801.0  # front tips of the console desk
 WINGS = (225, 315, 45, 135)  # directions; the first two flank the console
 OPEN = (1, "B")  # the face whose two doors are off, as in the Computer History Museum
+LIVE = (2, "B")  # the face whose wide door opens in the hall: clear of the console, toward the front right
 PLATE = (0, "A")  # the face with the name plate
 
 PLINTH = (75.0, 50.0)  # height, how far it stands back
@@ -34,7 +35,7 @@ FLAT = {
     "cd_alu": ("#a8a8a4", 0.36, 0.5), "cd_sign": ("#c9c4b6", 0.55, 0.1), "cd_black": ("#17171a", 0.55, 0.0), "cd_void": ("#08080a", 0.95, 0.0), "cd_frame": ("#d3d1c9", 0.5, 0.15),
     "cd_navy": ("#171826", 0.5, 0.0), "cd_plinth": ("#1b1a1a", 0.75, 0.0), "cd_dial": ("#1c1d20", 0.4, 0.1), "cd_copper": ("#8a5a40", 0.38, 0.6),
     "cd_brass": ("#a58a55", 0.36, 0.6), "cd_hose": ("#232427", 0.6, 0.0), "cd_box": ("#8f9a9f", 0.45, 0.0), "cd_steel": ("#8e8f90", 0.4, 0.75),
-    "cd_white": ("#e6e4dc", 0.45, 0.0), "cd_lamp": ("#5a0d14", 0.2, 0.0), "cd_red": ("#d0532c", 0.5, 0.0), "cd_amber": ("#b7a64a", 0.25, 0.0),
+    "cd_white": ("#e6e4dc", 0.45, 0.0), "cd_lamp": ("#5a0d14", 0.2, 0.0), "cd_red": ("#d0532c", 0.5, 0.0), "cd_amber": ("#8a7c38", 0.25, 0.0),
     "cd_plate": ("#6e2b1d", 0.5, 0.0), "cd_ivory": ("#cfc9a8", 0.3, 0.0), "cd_dark": ("#3a393b", 0.6, 0.0), "cd_bezel": ("#14151a", 0.42, 0.0),
     "cd_well": ("#0b0c10", 0.22, 0.0), "cd_key": ("#696b6e", 0.42, 0.0), "cd_iron": ("#1d1c1c", 0.5, 0.2), "cd_tan": ("#6d675e", 0.55, 0.2), "cd_roof": ("#9b9890", 0.6, 0.0),
 }  # fmt: skip

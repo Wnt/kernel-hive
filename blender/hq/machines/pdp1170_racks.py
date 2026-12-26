@@ -1,9 +1,7 @@
 """DEC PDP-11/70 without its terminal: the two racks and the empty table of pdp1170.py, same frame, same
 panels (steps 1-6 there). The VT100 is its own model, set on the table through "with" in the .json.
 
-The build wants one part as `glass`, kept out of the groups. There is no tube here, so a real part takes
-the place: the lit WRITE PROT key of disk unit 0, which glows by itself, needs no shading bake and moves
-with no panel. Nothing is added to the scene.
+Lamps and the cartridge cover that opens: pdp1170_racks_live.py.
 
 The opened version (`open_art`, `open_kit`): pdp1170_racks_inside.py."""
 
