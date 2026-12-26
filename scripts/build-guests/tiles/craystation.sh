@@ -108,7 +108,9 @@ if [ "$do_stage" = 1 ]; then
   # shellcheck disable=SC2029 # the paths are this script's
   tar -C "$OUT" -S --exclude=__pycache__ --exclude=./install -cf - . |
     ssh "$LAB" "set -e; umask 022; mkdir -p $ASSETS; cd $ASSETS; rm -rf bin lib python media; tar -xf - --no-same-owner
-      chmod -R a+rX bin lib python media; find bin lib media -type f -exec sha256sum {} + >MANIFEST.sha256; du -sh ."
+      chmod -R a+rX bin lib python media; find bin lib media -type f -exec sha256sum {} + >MANIFEST.sha256; du -sh .
+      getent passwd kh-cray >/dev/null || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-cray
+      install -d -o kh-cray -g kh-cray /data/vms/streamhost/crayxmp"
 fi
 
 if [ "$do_rootfs" = 1 ]; then
