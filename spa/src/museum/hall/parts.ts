@@ -27,7 +27,7 @@ const LAMP = /^lamp_(.+)$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
-const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|\w+_power)$/;
+const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|switch|\w+_power)$/;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
 /** Millimetres round a part, within which one still hits it. */
 const SLACK = 4;
