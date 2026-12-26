@@ -20,7 +20,7 @@ interface About {
   press?: Three;
 }
 /** What the machine is doing now: whether it is on, and what its emulator tells of it. */
-export interface State { on: boolean; words: LampWords | null }
+export interface State { on: boolean; words: LampWords | null; beat?: boolean }
 
 /** The mesh that lights the lamps. */
 export const LIT_LAMPS = 'lit lamps';
@@ -28,7 +28,10 @@ const LAMP = /^lamp_(.+)$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
-const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|switch|ready|online|select|std|column|\w+_power)$/;
+const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|switch|ready|online|select|std|column|mouse|source_0|\w+_power)$/;
+/** Goes on and off for as long as the machine runs. */
+const BEATS = 'heartbeat';
+const BEAT_S = 0.5;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
 /** Millimetres round a part, within which one still hits it. */
 const SLACK = 4;
@@ -46,8 +49,9 @@ const meshesOf = (node: Object3D) => {
 };
 
 /** Whether a lamp is lit, by its name without `lamp_`. */
-export function isLit(name: string, { on, words }: State): boolean {
+export function isLit(name: string, { on, words, beat = true }: State): boolean {
   if (!on) return false;
+  if (name === BEATS) return beat;
   if (STEADY.test(name)) return true;
   if (!words) return false;
   if (name === 'drive') return DRIVES.some((drive) => words.on.includes(drive));
@@ -128,6 +132,8 @@ class Lamps {
     }
   }
 
+  get beats() { return this.spans.some(({ name }) => name === BEATS); }
+
   /** Lights those that are lit now, and says whether that is any change. */
   show(state: State): boolean {
     const lit = this.spans.filter(({ name }) => isLit(name, state));
@@ -182,7 +188,19 @@ class Live {
 
   get empty() { return !this.parts.length && !this.lamps; }
 
-  light(state: State) { return this.lamps?.show(state) ?? false; }
+  private state: State = { on: false, words: null };
+  private clock = 0;
+
+  light(state: State) {
+    this.state = state;
+    return this.lamps?.show({ ...state, beat: this.clock < BEAT_S }) ?? false;
+  }
+
+  private beat(dt: number) {
+    if (!this.lamps?.beats || !this.state.on) return false;
+    this.clock = (this.clock + dt) % (2 * BEAT_S);
+    return this.light(this.state);
+  }
 
   node(id: string) { return this.parts.find((part) => part.id === id)?.node ?? null; }
 
@@ -242,7 +260,7 @@ class Live {
   }
 
   update(dt: number): boolean {
-    let moved = false;
+    let moved = this.beat(dt);
     for (const part of this.parts) {
       const { about, share, goal } = part;
       if (share === goal) continue;

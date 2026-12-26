@@ -68,6 +68,7 @@ describe('the lamps on a model', () => {
     const on = { on: true, words: said(['cd', 'caps']) };
     for (const name of ['power', 'monitor', 'drive_power', 'supply_1', 'diag_2', 'link', 'cd', 'caps', 'drive']) expect(isLit(name, on), name).toBe(true);
     for (const name of ['hd', 'num', 'fault']) expect(isLit(name, on), name).toBe(false);
+    expect([true, false].map((beat) => isLit('heartbeat', { ...on, beat }))).toEqual([true, false]);
     expect(isLit('power', { on: false, words: null })).toBe(false);
     expect(isLit('drive', { on: true, words: said([]) })).toBe(false);
   });
