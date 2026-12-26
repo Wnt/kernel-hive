@@ -100,7 +100,7 @@ def dip(u):
 
 def lens(k, y):
     """Outline of the diskette recess; k 0 on the face, 1 at the slot."""
-    n, up, low = 26, [], []
+    n, up, low = 40, [], []
     a, b = 149.7 + 5.5 * k, 254.2 - 5.0 * k
     end = 11.0 - 8.1 * k  # how far in the round ends reach
     for i in range(n + 1):
@@ -132,10 +132,10 @@ def bezel(m, arts):
     geo.cut(ob, on_face([geo.prism("s", geo.rrect(77.0, 20.0, 10.0, 9), "y", -5, 1.3, None)], 53.7, 99.2), k)
     seat = geo.prism("badgeseat", geo.rrect(75.4, 18.4, 9.2, 6), "y", -0.55, 1.4, k, 0.5, 2)
     plate = cbm.rounded(m, arts, "badge", 74, 17, 8.45, (0, -0.6, 0), (1, 0, 0), (0, 0, 1))
-    line = geo.face("badgeline", [(x, 1.2, z) for x, z in geo.rrect(76.9, 19.9, 9.9, 6)], (0, -1, 0), m["dark"])
+    line = geo.face("badgeline", [(x, 1.2, z) for x, z in geo.rrect(76.9, 19.9, 9.9, 6)], (0, -1, 0), m["groove"])
     out += on_face([seat, plate, line], 53.7, 99.2)
     # diskette recess and slot
-    geo.cut(ob, [geo.loft("s", [lens(0, -4), lens(0, 0), lens(0.12, 0.6), lens(0.5, 2.3), lens(0.86, 4.3), lens(1, 5.6), lens(1, 26.0)], None)], k)
+    geo.cut(ob, [geo.loft("s", [lens(0, -4), lens(0, 0), lens(0.08, 0.9), lens(0.42, 3.4), lens(0.84, 5.4), lens(1, 6.6), lens(1, 26.0)], None)], k)
     geo.cut(ob, [geo.prism("s", geo.rrect(17.4, 7.1, 3.5, 6, X(231), Z(92.4)), "y", 0, 30, None)], k)
 
     def shield(w, h):  # finger scoop under the eject button: a shield that ends in a rounded point
@@ -215,7 +215,10 @@ FLAP = (X(202), 18.6, Z(104.7))  # hinge line of the diskette flap
 
 def innards(m):
     """Stand-ins right behind the front: the diskette flap and the dark of the openings."""
-    door = live.tag("flap_fd0", geo.box("fill_door", (89.6, 1.2, 4.2), (X(202), 18.6, Z(101.2)), m["flap"], 0.4, 1))
+    # its middle hangs lower, down to the ledge and a little into the finger dip; a thin gap stays under the ends
+    low = [(157.2, 101.3), (173.6, 101.3), (173.6, 100.5), (185.5, 100.5), (190.5, 99.5), (213.0, 99.5), (218.0, 100.5), (230.0, 100.5), (230.0, 101.3), (246.8, 101.3)]
+    pts = [(X(u), Z(v)) for u, v in [*low, (246.8, 105.8), (157.2, 105.8)]]
+    door = live.tag("flap_fd0", geo.prism("fill_door", pts, "y", 18.0, 19.2, m["flap"], 0.25, 1))
     return [*door, *live.slot(m, X(154.6), X(249.8), Z(97.4), Z(106.4), 21.4, 90.0),
             geo.box("fill_gap", (146, 1.0, 5), (X(342), 19.0, Z(71.5)), m["void"], 0),
             geo.box("fill_dark", (100, 1.0, 6), (X(202), 22.4, Z(90)), m["void"], 0),
