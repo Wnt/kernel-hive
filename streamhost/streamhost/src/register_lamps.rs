@@ -1,7 +1,7 @@
 //! The registers that a machine's console shows in lamps, one for each bit.
 //!
 //! An emulator with such a console writes them into a file that it has mapped, as a ring
-//! of samples: a u32 `head`, a u32 of nothing, then 64 samples of 16 words of 64 bits,
+//! of samples: a u32 `head`, a u32 that is not for us, then 64 samples of 16 words of 64 bits,
 //! all of the youngest byte first. Sample `n` goes to place `n % 64`, and `head` is the
 //! number of samples written (scripts/besm6/patches). The station says where the file is,
 //! and which lamps each word lights, in the order of the words:
@@ -11,7 +11,9 @@
 //!
 //! `acc:1-48` has the lamp `acc_1` for its youngest bit and `acc_48` for its oldest. DEC
 //! counted from the oldest, so a register of the PDP-7 is `ac:17-0`. A name without
-//! numbers is one lamp, lit when the word is not 0; `-` passes over a word.
+//! numbers is one lamp, of the youngest bit. A word may hold several, the youngest first:
+//! `run+fetch+-+pc:17-3` has bit 0 for `run`, 1 for `fetch`, 2 for nobody and 15 more for
+//! `pc`. `-` alone passes over the word.
 //!
 //! A register goes out as one number, `"bits":{"acc":10}`, in which bit `n` is the lamp
 //! `acc_n`, whichever end the machine counts from: here `acc_1` and `acc_3` are lit.
@@ -57,6 +59,20 @@ impl Lamps {
         let (youngest, oldest): (u32, u32) = (youngest.parse().ok()?, oldest.parse().ok()?);
         (youngest.max(oldest) <= HIGHEST).then(|| Self::Row(name.to_string(), youngest, oldest))
     }
+
+    /// How many bits of the word they take.
+    fn width(&self) -> u32 {
+        match self {
+            Self::None | Self::One(_) => 1,
+            Self::Row(_, youngest, oldest) => youngest.abs_diff(*oldest) + 1,
+        }
+    }
+}
+
+/// The lamps of one word, the youngest first.
+fn parse_word(text: &str) -> Option<Vec<Lamps>> {
+    let lamps: Vec<_> = text.split('+').map(Lamps::parse).collect::<Option<_>>()?;
+    (lamps.iter().map(Lamps::width).sum::<u32>() <= u64::BITS).then_some(lamps)
 }
 
 /// The word as a number whose bit `n` is lamp `n`.
@@ -73,7 +89,7 @@ fn by_lamp(word: u64, youngest: u32, oldest: u32) -> u64 {
 #[derive(Debug, PartialEq)]
 pub struct Registers {
     file: String,
-    lamps: Vec<Lamps>,
+    words: Vec<Vec<Lamps>>,
 }
 
 impl Registers {
@@ -88,8 +104,8 @@ impl Registers {
     }
 
     fn parse(file: String, text: &str) -> Option<Self> {
-        let lamps: Vec<_> = text.split(',').map(Lamps::parse).collect::<Option<_>>()?;
-        (lamps.len() <= WORDS).then_some(Self { file, lamps })
+        let words: Vec<_> = text.split(',').map(parse_word).collect::<Option<_>>()?;
+        (words.len() <= WORDS).then_some(Self { file, words })
     }
 
     /// The newest sample, in the words of the lamps. The file is opened anew each time: a
@@ -110,19 +126,22 @@ impl Registers {
 
     fn words(&self, sample: &[u8; SAMPLE]) -> String {
         let (mut has, mut on, mut bits) = (vec![], vec![], BTreeMap::new());
-        for (lamps, word) in self.lamps.iter().zip(sample.as_chunks::<8>().0) {
-            let word = u64::from_le_bytes(*word);
-            match lamps {
-                Lamps::None => {}
-                Lamps::One(name) => {
-                    has.push(name);
-                    if word != 0 {
-                        on.push(name);
+        for (word, bytes) in self.words.iter().zip(sample.as_chunks::<8>().0) {
+            let mut rest = u64::from_le_bytes(*bytes);
+            for lamps in word {
+                match lamps {
+                    Lamps::None => {}
+                    Lamps::One(name) => {
+                        has.push(name);
+                        if rest & 1 == 1 {
+                            on.push(name);
+                        }
+                    }
+                    Lamps::Row(name, youngest, oldest) => {
+                        bits.insert(name, by_lamp(rest, *youngest, *oldest));
                     }
                 }
-                Lamps::Row(name, youngest, oldest) => {
-                    bits.insert(name, by_lamp(word, *youngest, *oldest));
-                }
+                rest = rest.checked_shr(lamps.width()).unwrap_or(0);
             }
         }
         json!({"by": "registers", "has": has, "on": on, "open": [], "bits": bits}).to_string()
@@ -153,6 +172,7 @@ mod tests {
         for no in ["", "acc:", "acc:1", "acc:1-60", "a b:1-2", "acc:1-48,"] {
             assert_eq!(registers(no), None, "{no}");
         }
+        assert_eq!(registers("a:1-48+b:1-17"), None, "65 bits");
         assert_eq!(registers(&["pc:1-16"; 17].join(",")), None);
     }
 
@@ -169,6 +189,18 @@ mod tests {
         assert_eq!(told["bits"], json!({"acc": 6, "ac": 1 << 17}));
         assert_eq!(told["on"], json!(["run"]));
         assert_eq!(told["has"], json!(["run", "halt"]));
+    }
+
+    #[test]
+    fn a_word_may_hold_several() {
+        let mut sample = [0; SAMPLE];
+        sample[..8].copy_from_slice(&(1u64 << 1 | 1 << 3 | 1 << 5 | 1 << 18).to_le_bytes());
+        let told = registers("run+fetch+-+pc:17-3+last")
+            .unwrap()
+            .words(&sample);
+        let told: Value = serde_json::from_str(&told).unwrap();
+        assert_eq!(told["on"], json!(["fetch", "last"]));
+        assert_eq!(told["bits"], json!({"pc": 1 << 17 | 1 << 15}));
     }
 
     #[test]

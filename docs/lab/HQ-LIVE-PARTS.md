@@ -76,7 +76,7 @@ word for each lamp: `"bits":{"acc":10}` lights `lamp_acc_1` and `lamp_acc_3`, fo
 `<register>_<n>`. The emulator writes its registers into a file as a ring of samples, whose layout `register_lamps.rs`
 gives; the station names the file in `SH_REGISTER_LAMPS_FILE` and says in `SH_REGISTER_LAMPS` which lamps each word
 lights, from the youngest bit to the oldest: `acc:1-48`, or `ac:17-0` for a machine of DEC that counts from the oldest.
-A name without numbers, `run`, is a single lamp. The file is read ten times a second while somebody watches, and only what
+A name without numbers, `run`, is a single lamp, and `run+fetch+pc:17-3` puts several into one word, the youngest bit first. The file is read ten times a second while somebody watches, and only what
 has changed is sent.
 
 A device beside the machine that an emulator plays along with it writes its display into a file, which the station names in
