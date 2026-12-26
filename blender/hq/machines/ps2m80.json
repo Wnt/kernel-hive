@@ -64,16 +64,16 @@
   ],
   "yleis": [
    [
-    -0.95,
-    0.95,
-    1.6
+    -1.05,
+    1.05,
+    1.75
    ],
    [
-    0.2,
-    0.42,
+    0.27,
+    0.5,
     0
    ],
-   36,
+   38,
    1400,
    1200
   ],
@@ -352,7 +352,7 @@
    ],
    [
     "Display",
-    "IBM 8513, 12-inch colour, for the 640 x 480 of the VGA on the system board. IBM listed the 8503, 8512, 8513 and 8514 for this machine."
+    "IBM 8514, 16-inch colour. It shows 1024 x 768 through the 8514/A card in slot 6, an option of 1987. IBM listed the 8503, 8512, 8513 and 8514 for this machine."
    ],
    [
     "Keyboard and mouse",
@@ -368,7 +368,7 @@
    ],
    [
     "Inside",
-    "The first system board of the Model 80, the ESDI disk adapter in slot 8, two memory cards of 1 MB and a 70 MB disk. Depths and heights are measured from a photo square to an open machine; the disk adapter and the memory card are drawn from photos of the same cards."
+    "The first system board of the Model 80, the ESDI disk adapter in slot 8, the 8514/A display adapter in slot 6, two memory cards of 1 MB and a 70 MB disk. Depths and heights are measured from a photo square to an open machine; the two adapters and the memory card are drawn from photos of the same cards."
    ],
    [
     "Estimates inside",

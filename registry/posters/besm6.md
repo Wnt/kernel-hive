@@ -38,6 +38,14 @@ program, its results and the bill for seconds and paper.
 
 The lamps show the real registers: the write buffers, the accumulator, the interrupts and the program counter.
 
-The operating system, the compilers and the game are the original ones, from copies of disks. The picture around
-them, the example programs and the editor are the museum's own, and the machine runs about four times as fast as
-the original.
+The operating system, the compilers and the game are the original ones, from copies of disks. The machine runs about
+four times as fast as the original.
+
+## Who made it
+
+- **DISPAK:** each listing it prints is signed with two institutes of the Soviet Academy of Sciences, the Lebedev Institute
+  of Precision Mechanics and Computer Technology and the Computing Centre. The system's description of 1988
+  was written by E. V. Golenkova and S. A. Lyubsky in the department of V. F. Tyurin.
+- **The disks and the manuals:** the BESM-6 community's archive, besm6.github.io.
+- **The machine:** the BESM-6 simulator by Leonid Broukhis and Serge Vakulenko, github.com/besm6/simh, built on SIMH.
+- **The museum's own:** the picture around them, the example programs and the editor.

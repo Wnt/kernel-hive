@@ -20,9 +20,10 @@ except ImportError:
 
 SILK = (212, 216, 196)
 # board: solder mask, copper under it, pixels a millimetre
-LOOK = {"main": ((56, 82, 36), (104, 134, 62), 6), "esdi": ((42, 60, 38), (92, 118, 76), 8), "mem": ((42, 24, 30), (72, 46, 52), 7)}  # fmt: skip
+LOOK = {"main": ((56, 82, 36), (104, 134, 62), 6), "esdi": ((42, 60, 38), (92, 118, 76), 8), "mem": ((42, 24, 30), (72, 46, 52), 7),
+        "x8514": ((46, 30, 33), (78, 56, 58), 7), "x8514m": ((46, 30, 33), (78, 56, 58), 6)}  # fmt: skip
 COLOURS = {
-    **COLOURS77, "pcbmain": (70, 96, 48), "pcbesdi": (52, 72, 44), "pcbmem": (44, 26, 32), "blueknob": (58, 150, 214), "blueknobdark": (38, 108, 168),
+    **COLOURS77, "pcbmain": (70, 96, 48), "pcbesdi": (52, 72, 44), "pcbmem": (44, 26, 32), "pcbvideo": (150, 140, 112), "blueknob": (58, 150, 214), "blueknobdark": (38, 108, 168),
     "cream": (206, 200, 184), "clip": (222, 219, 208), "psusteel": (158, 158, 152), "psudark": (98, 98, 94), "cage": (150, 142, 130), "cagedark": (104, 98, 88),
     "goldsteel": (188, 172, 132), "goldlow": (148, 132, 96), "diskblack": (24, 24, 25), "diskmid": (52, 50, 46), "redplug": (150, 44, 36), "wyellow": (228, 184, 44),
     "wblack": (24, 24, 25), "tant": (206, 108, 40), "tantlow": (196, 146, 40), "rustplate": (150, 88, 76), "copper": (186, 108, 58), "ribgrey": (150, 150, 148),
@@ -150,7 +151,7 @@ def fan(k=8, w=118):
 
 
 def artwork(a):
-    boards = {"main": lay.main(), "esdi": lay.esdi(), "mem": lay.mem()}
+    boards = {"main": lay.main(), "esdi": lay.esdi(), "mem": lay.mem(), "x8514": lay.video(), "x8514m": lay.video_memory()}
     pics = {}
     for n, b in boards.items():
         pics[n], pics[n + "_b"] = board(b), board(b, True)
