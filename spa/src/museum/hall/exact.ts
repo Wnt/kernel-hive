@@ -16,6 +16,8 @@ import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } fro
 import { wholeGlass } from './tube';
 
 export const DESK = 0.72;
+/** How much of the light falls back from the paper that lies out of a printer. */
+const PAPER_SHADE = 0.3;
 const NEAR = 6.5;
 const MOST = TIGHT ? 1 : LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
 const KEPT = TIGHT ? 1 : LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
@@ -229,7 +231,11 @@ export class ExactModels {
           glare = this.live.has(machine) ? 0.15 : 0.5;
         }
       }
-      if (part.name === 'paper') material.map = this.printed.get(machine) ?? material.map;
+      if (part.name === 'paper') {
+        material.map = this.printed.get(machine) ?? material.map;
+        // White under the lamps, and the print on it could not be seen.
+        material.color.setScalar(PAPER_SHADE);
+      }
       // Until the light has been caught a neighbour's will do, rather than none.
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? this.dark.texture;
       // The picture of the hall was drawn with its exposure in it.
@@ -351,6 +357,8 @@ export class ExactModels {
       await this.warmed(near);
       if (this.closed || !this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
       exact.near = near;
+      // What was printed or shown while it was being warmed up is not on it yet.
+      if (this.printed.has(exact.machine) || this.live.has(exact.machine)) this.dress(exact, near);
       exact.stand.add(near);
       near.updateMatrixWorld(true);
       this.changed();

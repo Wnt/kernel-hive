@@ -42,7 +42,7 @@ index edc2fe3..e7c7d79 100644
  		}
  		catch (boost::system::system_error &Ex) {
 diff --git a/simulator/sim_lib/cray_iop.h b/simulator/sim_lib/cray_iop.h
-index 31b3837..7eb595a 100644
+index 31b3837..213f0d8 100644
 --- a/simulator/sim_lib/cray_iop.h
 +++ b/simulator/sim_lib/cray_iop.h
 @@ -406,7 +406,7 @@ protected:
@@ -54,17 +54,18 @@ index 31b3837..7eb595a 100644
  		virtual size_t GetChannelIdx() const override { return 4; }
  		virtual void Tick() override;
  		virtual bool NeedsTick() override { return true; }
-@@ -419,6 +419,8 @@ protected:
+@@ -419,6 +419,9 @@ protected:
  		IopCpu_c &mParent;
  		uint64_t mTimerLimit;
  		uint64_t mClockFrequency;
 +		uint64_t Now();
 +		uint64_t mLost;
++		uint64_t mAsleep = 0;
  		uint64_t mLastIntTick;
  		uint32_t mTickCnt;
  		bool mInterrupt;
 diff --git a/simulator/sim_lib/cray_iop_built_in_channels.cpp b/simulator/sim_lib/cray_iop_built_in_channels.cpp
-index f9abb61..463f745 100644
+index f9abb61..b100237 100644
 --- a/simulator/sim_lib/cray_iop_built_in_channels.cpp
 +++ b/simulator/sim_lib/cray_iop_built_in_channels.cpp
 @@ -13,6 +13,13 @@
@@ -81,7 +82,7 @@ index f9abb61..463f745 100644
  
  IopInt_t IopCpu_c::ChannelIOR_c::DoIo(IopIoFunction_t aFunction, IopInt_t aData) {
  	if (aFunction != 010) {
-@@ -132,20 +139,34 @@ IopInt_t IopCpu_c::ChannelRTC_c::DoIo(IopIoFunction_t aFunction, IopInt_t aData)
+@@ -132,20 +139,40 @@ IopInt_t IopCpu_c::ChannelRTC_c::DoIo(IopIoFunction_t aFunction, IopInt_t aData)
  			mInterruptEnabled = true;
  		return 0;
  		case 010:
@@ -101,7 +102,13 @@ index f9abb61..463f745 100644
 +uint64_t IopCpu_c::ChannelRTC_c::Now() {
 +	uint64_t Real = TimeToTick(IopWallTime()) - mLost;
 +	if (Real - mLastIntTick > mClockFrequency / 4) {
-+		mLost += Real - mLastIntTick - mClockFrequency / 4;
++		uint64_t Lost = Real - mLastIntTick - mClockFrequency / 4;
++		mLost += Lost;
++		if (mLastIntTick != 0) { // not the time before the first interrupt after a master clear
++			mAsleep += Lost;
++			int64_t AsleepNs = int64_t(double(mAsleep) * 1e9 / mClockFrequency);
++			if (AsleepNs > gAsleepNs.load(std::memory_order_relaxed)) gAsleepNs.store(AsleepNs, std::memory_order_relaxed);
++		}
 +		Real = mLastIntTick + mClockFrequency / 4;
 +	}
 +	uint64_t Limit = mLastIntTick + mTimerLimit + 1;
@@ -203,9 +210,24 @@ index 804c91c..fb3f0c4 100644
  		case 000:
  			mLogger << setloglevel(LogLevel_IoActivity) << "DoIo function: CLEAR_CHANNEL (" << OctPrinter(aFunction) << ") data: " << OctPrinter(aData) << std::endl;
 diff --git a/simulator/sim_lib/iop_expander.cpp b/simulator/sim_lib/iop_expander.cpp
-index 06bfee5..efbb1d2 100644
+index 06bfee5..ab21e08 100644
 --- a/simulator/sim_lib/iop_expander.cpp
 +++ b/simulator/sim_lib/iop_expander.cpp
+@@ -621,12 +621,12 @@ void IopExpClockDevice_c::ProcessRequest() {
+ 		mResponse = "0\x0d";
+ 	} else if (mRequest == "ATRT") {
+ 		mLogger << setloglevel(LogLevel_IoActivity) << "Received RT" << std::endl;
+-		boost::local_time::local_date_time CurrentTime(boost::posix_time::second_clock::local_time(), boost::local_time::time_zone_ptr());
++		boost::local_time::local_date_time CurrentTime(boost::posix_time::second_clock::local_time() - boost::posix_time::seconds(gAsleepNs.load() / 1000000000), boost::local_time::time_zone_ptr());
+ 		auto Time = CurrentTime.local_time().time_of_day();
+ 		mResponse = (boost::format("%02d%02d%02d\x0d") % Time.hours() % Time.minutes() % Time.seconds()).str();
+ 	} else if (mRequest == "ATRD") {
+ 		mLogger << setloglevel(LogLevel_IoActivity) << "Received RD" << std::endl;
+-		boost::local_time::local_date_time CurrentTime(boost::posix_time::second_clock::local_time(), boost::local_time::time_zone_ptr());
++		boost::local_time::local_date_time CurrentTime(boost::posix_time::second_clock::local_time() - boost::posix_time::seconds(gAsleepNs.load() / 1000000000), boost::local_time::time_zone_ptr());
+ 		auto Date = CurrentTime.local_time().date().year_month_day();
+ 		uint16_t Year = Date.year;
+ 		// COS only accepts years between 1980 and 1999. So, we'll limit ourselves to that 20 year period
 @@ -1260,6 +1260,7 @@ void IopChannelExp_c::Setup(const Configuration_c &aConfig) {
  }
  
@@ -215,7 +237,7 @@ index 06bfee5..efbb1d2 100644
  	if ((aFunction != 005 && mActiveChannel < 0) || (mActiveChannel >= 0 && mActiveChannel < (int)mDevices.size() && mDevices[mActiveChannel] == nullptr)) {
  		mLogger << setloglevel(LogLevel_Warning) << "Issuing command " << OctPrinter(aFunction) << " to non-existent channel: " << OctPrinter(mActiveChannel) << std::endl;
 diff --git a/simulator/sim_lib/utils.h b/simulator/sim_lib/utils.h
-index 359fee0..90008e1 100644
+index 359fee0..ee20f16 100644
 --- a/simulator/sim_lib/utils.h
 +++ b/simulator/sim_lib/utils.h
 @@ -17,6 +17,8 @@
@@ -227,7 +249,7 @@ index 359fee0..90008e1 100644
  #include "exceptions.h"
  #include "config.h"
  
-@@ -41,6 +43,12 @@ typedef int16_t  AtomicInt16;
+@@ -41,6 +43,14 @@ typedef int16_t  AtomicInt16;
  static const bool MultiThreadedSupport = false;
  #endif // SINGLE_THREADED
  
@@ -235,6 +257,8 @@ index 359fee0..90008e1 100644
 +// The main loop rests between the interrupts of the clock when that was a while ago.
 +inline std::atomic<int64_t> gLastActivity{0};
 +inline int64_t KhNow() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
++// How long the machine has slept: its clocks do not know of it, so its day clock must not either.
++inline std::atomic<int64_t> gAsleepNs{0};
 +inline void KhActivity() { gLastActivity.store(KhNow(), std::memory_order_relaxed); }
 +
  #ifndef NO_ASSERTS

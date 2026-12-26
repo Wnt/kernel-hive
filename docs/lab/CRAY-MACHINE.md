@@ -35,6 +35,8 @@ One emulated machine, two terminals in the hall, one printer. The stations
   interrupts in ten were lost: the clock, all delays and the screens ran at a tenth of their
   speed. Now the counter waits at the next interrupt and late interrupts follow one another.
   Of a longer stop (a sleeping machine) only 250 ms are made up for, so its clock falls behind.
+  The day clock on the expander falls behind with it, or the kernel console warns of
+  `MAXIMUM DRIFT EXCEEDED` a minute after each sleep.
 - **The load.** The loop rests 0.9 ms after every 150 rounds when no key, sector or printed line
   has come for 2 s: a third of a core instead of a whole one. A job at work gets the whole core.
 - `clock_gettime` in place of three system calls for each reading of the time.

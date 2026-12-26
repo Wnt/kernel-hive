@@ -8,8 +8,8 @@ export const ROLL = 1100;
 const CELL = LINE / 132;
 /** Six lines to the inch. */
 const PITCH = 100 / 6;
-/** Characters the operating system puts on a page before it feeds the form. */
-const FULL = 50;
+/** So many lines are a full page, give or take a blank one: the operating system feeds the form after 50. */
+const FULL = 48;
 /** A sheet to hold, cut from the roll in the proportions of the hall's paper. */
 export const SHEET: [number, number] = [ROLL + 20, Math.round((ROLL + 20) * Math.SQRT2)];
 const [EDGE, TOP] = [(SHEET[0] - LINE) / 2, 50];
@@ -53,8 +53,9 @@ export function wordsOf({ rows }: Block): string {
     .filter((line) => (line.match(/[A-Za-z]/g)?.length ?? 0) > line.length / 3).join('. ');
 }
 
-function drawBlock(pen: CanvasRenderingContext2D, { rows }: Block, scale: number, x: number, y: number) {
+function drawBlock(pen: CanvasRenderingContext2D, { rows }: Block, scale: number, x: number, y: number, bold = 0) {
   pen.fillStyle = '#25232b';
+  [pen.strokeStyle, pen.lineWidth] = [pen.fillStyle, bold];
   pen.textBaseline = 'top';
   pen.font = FONT;
   const wide = CELL / pen.measureText('M').width;
@@ -62,6 +63,7 @@ function drawBlock(pen: CanvasRenderingContext2D, { rows }: Block, scale: number
     if (row.text) {
       pen.setTransform(scale * wide, 0, 0, scale, x * scale, (y + row.y) * scale);
       pen.fillText(row.text, 0, 1);
+      if (bold) pen.strokeText(row.text, 0, 1);
     }
     pen.setTransform(scale, 0, 0, scale, x * scale, (y + row.y) * scale);
     for (const [from, long] of row.dots ?? []) pen.fillRect(from, 0, long, 1.15);
@@ -93,7 +95,8 @@ export function drawRoll(blocks: Block[], pixels: number, before: number, old: C
   if (old) pen.drawImage(old, 0, 0, pixels, Math.round(before * scale));
   let y = before + TOP / 2;
   for (const block of blocks) {
-    drawBlock(pen, block, scale, (ROLL - LINE) / 2, y);
+    // Seen from where one stands thin strokes would be gone.
+    drawBlock(pen, block, scale, (ROLL - LINE) / 2, y, 1.3);
     y += block.high + TOP;
   }
   return pen.canvas;
