@@ -122,6 +122,8 @@ export class ExactModels {
    *  size as all others, for which the machines' shaders are made. */
   private dark: WebGLRenderTarget;
   private live = new Map<HallMachine, Texture>();
+  /** What lies printed on the paper of a printer that is a model without moving parts. */
+  private printed = new Map<HallMachine, Texture>();
   private closed = false;
   private caught = 0;
 
@@ -177,6 +179,7 @@ export class ExactModels {
     if (index < 0) return;
     const [exact] = this.all.splice(index, 1);
     this.live.delete(machine);
+    this.printed.delete(machine);
     exact.stop?.abort();
     this.dropKit(exact.stand);
     exact.lit?.dispose();
@@ -226,6 +229,7 @@ export class ExactModels {
           glare = this.live.has(machine) ? 0.15 : 0.5;
         }
       }
+      if (part.name === 'paper') material.map = this.printed.get(machine) ?? material.map;
       // Until the light has been caught a neighbour's will do, rather than none.
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? this.dark.texture;
       // The picture of the hall was drawn with its exposure in it.
@@ -255,6 +259,13 @@ export class ExactModels {
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (!exact) return;
     this.dressAll(exact);
+  }
+
+  /** Lays a picture on the paper that comes out of a machine. */
+  paper(machine: HallMachine, picture: Texture) {
+    this.printed.set(machine, picture);
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    if (exact) this.dressAll(exact);
   }
 
   /** The model that stands there now: the near one once it has arrived. */

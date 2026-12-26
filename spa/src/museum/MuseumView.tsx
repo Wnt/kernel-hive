@@ -15,6 +15,7 @@ import { FAX_GUIDES } from './faxGuides';
 import { brochureOf, exhibitRows } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
+import { GOULD } from './hall/gould';
 import { forgetAhead, onArriving } from './hall/ahead';
 import { HallMissing } from './hall/files';
 import { askForHall } from './hall/first';
@@ -30,6 +31,7 @@ import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
 import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
+import { useCrayPrints } from './useCrayPrints';
 import { usePrinters } from './usePrinters';
 import VisitPanel from './VisitPanel';
 import WalkinSeat from './WalkinSeat';
@@ -162,6 +164,9 @@ function Visit({ tour, onError }: {
     home: open && drives(printerVm) && tour.parts[state.part].machines.some(({ id }) => id === PRINTER_STATION),
     using: seat && seatVm?.print === 'client' && drives(printerVm) ? seat : null,
     nameOf,
+  });
+  const paper = useCrayPrints({
+    hall, open, here: tour.parts[state.part].machines.some(({ id }) => id === GOULD), part: state.part, using: seat?.station.startsWith('cray') ?? false,
   });
   const printerLeft = useRef(forget);
   useEffect(() => { printerLeft.current = forget; });
@@ -374,7 +379,7 @@ function Visit({ tour, onError }: {
   const units = thing?.kind === 'apart' ? machineOf(tour, thing.station)?.open?.length ?? 0 : 0;
   const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
   const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
-    : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}`
+    : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? (thing.station === GOULD ? 'Read the printout' : `How to use ${seenName}`)
       : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
   return (
     <div className={`museum${open ? '' : ' is-opening'}${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
@@ -429,7 +434,7 @@ function Visit({ tour, onError }: {
       {manual && hall.current && canvas.current && (
         <ManualReader hall={hall.current} canvas={canvas.current} part={manual.part} station={manual.station} onLeave={rise} />
       )}
-      {note && <p className="museum-pill is-low" role="status">{note}</p>}
+      {(note || paper) && <p className="museum-pill is-low" role="status">{note || paper}</p>}
       {seat && seatVm?.id === PRINTER_STATION && hall.current && canvas.current && (
         <PrinterSeat
           hall={hall.current}

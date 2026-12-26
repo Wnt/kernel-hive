@@ -11,6 +11,7 @@ import { solid } from './board';
 import { Bundle } from './bundle';
 import type { ExactModels } from './exact';
 import { patiently } from './files';
+import { Gould, GOULD } from './gould';
 import { FURNITURE } from './guest';
 import { TIGHT } from './lean';
 import { LooseSheets } from './loose';
@@ -19,7 +20,7 @@ import { Pages } from './pages';
 import { fontsReady } from './paper';
 import { gainOf, type HallMachine, type Place, type TourPart } from './place';
 import { tableLight } from './tableLight';
-import type { Leaf } from './sheet';
+import type { Leaf, Whereabouts } from './sheet';
 
 type Spot = { at: number[]; stand?: boolean };
 const SPOTS = spots as Record<string, Spot>;
@@ -79,6 +80,8 @@ function edgeShade() {
 export class Manuals {
   /** The guide in the visitor's hands. */
   readonly held: Bundle;
+  /** The CRAY's printer, whose paper one reads in the same way. */
+  readonly gould: Gould;
   private inHand: Pages;
   private piles = new Map<HallMachine, Pile>();
   private taken: Pile | null = null;
@@ -92,6 +95,7 @@ export class Manuals {
     this.inHand = new Pages(redraw);
     this.held = new Bundle(this.inHand);
     scene.add(this.held.group);
+    this.gould = new Gould(exact, this, redraw);
   }
 
   get open() { return this.held.open; }
@@ -99,6 +103,7 @@ export class Manuals {
 
   /** Lays the guides of a room on its desks; until somebody comes in they are blank. */
   furnish(place: Place, part: number, { file }: Pick<TourPart, 'file'>) {
+    this.gould.furnish(place);
     for (const machine of place.machines) {
       const spot = SPOTS[`${file}/${machine.key}`];
       if (!spot || !machine.holder.visible) continue;
@@ -184,6 +189,7 @@ export class Manuals {
 
   /** Takes a machine's guide in hand; false when there is none to be had, or it was put down before it came. */
   async take(machine: HallMachine | null, color: string): Promise<boolean> {
+    if (machine?.id === GOULD) return this.gould.take();
     this.asked += 1;
     const { asked } = this;
     const pile = machine && this.piles.get(machine);
@@ -199,13 +205,20 @@ export class Manuals {
     return true;
   }
 
+  /** Holds up papers that are no guide, such as the CRAY's printouts, from where they lie. */
+  lend(leaves: Leaf[], from: ReadonlyMap<string, Whereabouts>) {
+    this.putDown();
+    this.held.show(leaves, from);
+    this.redraw();
+  }
+
   /** Lets go of it, and it falls back on its desk. */
   putDown() {
     this.asked += 1;
-    if (!this.taken) return;
+    if (!this.open) return;
     // With the first page on top again.
     this.held.step(-this.held.at);
-    this.taken.loose.comeBack(this.held.places());
+    this.taken?.loose.comeBack(this.held.places());
     this.taken = null;
     this.held.show([]);
     this.inHand.dispose();
@@ -214,6 +227,7 @@ export class Manuals {
 
   update(dt: number): boolean {
     let moved = this.held.update(dt);
+    moved = this.gould.update(dt) || moved;
     for (const { loose } of this.piles.values()) moved = loose.update(dt) || moved;
     return moved;
   }
@@ -222,6 +236,7 @@ export class Manuals {
 
   /** The guides of a room that is left. */
   forget(place: Place) {
+    this.gould.forget(place);
     for (const machine of place.machines) {
       const pile = this.piles.get(machine);
       if (!pile) continue;
@@ -237,6 +252,7 @@ export class Manuals {
 
   dispose(places: Iterable<Place | null>) {
     for (const place of places) if (place) this.forget(place);
+    this.gould.dispose();
     this.held.dispose();
     this.inHand.dispose();
     this.scene.remove(this.held.group);

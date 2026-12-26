@@ -85,6 +85,8 @@ ROUTES = {
     "/restore/win95": VIEWER,
     "/mfp/hpm477/api/state": VIEWER,
     "/print-activity": VIEWER,
+    "/cray/prints": VIEWER,
+    "/cray/prints/1798283796165-JMANDEL": VIEWER,
     "/turn": VIEWER,
     "/visit": VIEWER,
     # -- the walk-in plane
@@ -165,6 +167,8 @@ GUEST = {
     "/restore/win95",
     "/mfp/hpm477/api/state",
     "/print-activity",
+    "/cray/prints",
+    "/cray/prints/1798283796165-JMANDEL",
     "/turn",
     "/visit",
     "/clientlog",

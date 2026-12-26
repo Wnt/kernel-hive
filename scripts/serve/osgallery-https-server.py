@@ -123,6 +123,7 @@ import loadtest  # noqa: E402  (our own load tests are not visitors)
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
 import ops_client  # noqa: E402  (what needs more rights than this process has)
+import cray_prints  # noqa: E402  (/cray/prints: what the Cray printed)
 import print_activity_route  # noqa: E402  (/print-activity: who is printing on hpm477)
 import restore  # noqa: E402
 import signal_route  # noqa: E402
@@ -425,6 +426,8 @@ class H(http_guard.GuardedHandler):
 
         if path.startswith("/mfp/"):
             return mfp_route.dispatch(self, path, "GET", AUTH, auth_routes.session_token, signal_route.load_tiles)
+        if path == cray_prints.PREFIX or path.startswith(cray_prints.PREFIX + "/"):
+            return cray_prints.dispatch(self, path, AUTH, auth_routes.session_token)
         if path == "/print-activity":
             qs = parse_qs(urlparse(self.path).query)
             return print_activity_route.dispatch(self, AUTH, auth_routes.session_token, qs, signal_route.load_tiles)

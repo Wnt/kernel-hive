@@ -75,6 +75,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Most printers of its day struck letters through a ribbon. This one has a row of fine points across the paper instead. They leave a pattern of charge on it, liquid toner sticks to the charge, and the line is there without a blow.',
       'Dots can form letters or a drawing, so it was a plotter as well. Gould’s advertisement of 1973 promised twice the speed of any other printer and plotter for small computers.',
       'Cray’s manual of 1984 names a Gould 5000, or a similar one from Calcomp, among the devices of the I/O Subsystem. That is why it stands here, next to the operators’ terminals.',
+      'It works. What the CRAY here prints comes out of it, and you can take the paper in hand. Send it the job JMANDEL from the operator station, and a picture of the Mandelbrot set lies here a few seconds later.',
     ],
   },
   voyager: {
