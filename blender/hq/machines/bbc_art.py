@@ -17,7 +17,7 @@ PPM = 11.0  # keycaps
 SWATCH = {"black": "#1b1b1d", "dark": "#141416", "void": "#060606", "socket": "#2b2b2d", "panel": "#202127",
           "grey": "#a9abab", "header": "#adb7c1", "pcb": "#1f6f58", "gold": "#b79a55", "lead": "#54565a", "bronze": "#2a2826", "cord": "#dcdad2", "plug": "#e4e2da", "red": "#b3221d",
           "brass": "#b08d4a", "ctrl": "#7d7468", "white": "#dedcd4", "acryl": "#565960", "backing": "#1a1b22",
-          "slotdeep": "#565248", "clear": "#34363d", "lampred": "#7c1512", "glassblack": "#0d0e10", "tin": "#a6a8a8"}  # fmt: skip
+          "slotdeep": "#565248", "clear": "#3d3f46", "clearlit": "#6a6e77", "slotwall": "#b9bec8", "lampred": "#7c1512", "glassblack": "#0d0e10", "tin": "#a6a8a8"}  # fmt: skip
 SYS = "/System/Library/Fonts/"
 FACES = {
     "helv": (SYS + "Helvetica.ttc", 0, "Nimbus Sans"),

@@ -96,3 +96,5 @@ same rule: looked at and measured, never used as a texture).
 | `lamp_power` | the small lamp in the last louvre: yellow-green when on, dark green when off | A/05 lit; W kotelo-edesta-ritila off | seen; unlit shade by eye |
 | `lamp_switch` | the on-off button is itself a lamp: white when off, orange when the Lisa is on ("Did the On-Off Button Light Up?", G) | A/02 lit; B/08 and V 7TOh_W6EUOc 02m15s off; G troubleshooting pages | seen |
 | Diskette slot | simply open, no flap and no lamp; the machine puts the diskette out itself. Dark well 50 mm deep behind it | A/05 | seen; depth ESTIMATE |
+
+Corrected 26 December 2026, small things: Rear badge lies at the bottom of a plain recess with no metal rim, from photo 117519128097/07; its depth, 1 mm, is an ESTIMATE.

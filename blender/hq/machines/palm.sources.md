@@ -108,3 +108,5 @@ The memory door is taken off earlier than in the teardown, where it stayed on th
 The front case from inside agrees with case/etukuori-sisalta-naytto-irti (smooth, three catches at the top). In the repair video the key mat stays in the front case; in the teardown and here it stays with the display.
 
 Missing photos: the board's front behind the display, the rear of the memory card.
+
+Corrected 26 December 2026, small things: Case and cradle slightly darker and more neutral, between the photos (840023339579, video frames); photos differ from grey to blue grey.

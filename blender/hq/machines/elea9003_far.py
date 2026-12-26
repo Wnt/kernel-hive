@@ -42,17 +42,19 @@ def unit(mat):
     w = tape.W
     F, D = tape.F, tape.D
     y = tape.DECK - 32
-    p = [(D / 2, tape.LOW), (D / 2, lay.H), (F, lay.H), (F, tape.Z1 - 37), (y, tape.Z1 - 37), (y, tape.Z0 + 43), (F, tape.Z0 + 43), (F, tape.Z0), tape.CTRL1, tape.CTRL0, (F + 14, 252), (F + 34, 252), (F + 34, tape.LOW)]
-    out = [geo.prism("unit", p, "x", -w / 2, w / 2, mat)]
-    for x0, x1 in ((-w / 2, -tape.G + 42), (tape.G - 30, w / 2)):  # the frame of the door before the recess
+    p = [(D / 2, tape.LOW), (D / 2, lay.H), (F, lay.H), (F, tape.Z1 - 37), (y, tape.Z1 - 37), (y, tape.Z0 + 43), (F, tape.Z0 + 43), (F, tape.Z0), tape.CTRL1, tape.CTRL0, (F + 14, tape.LOW)]
+    p[:2] = [(tape.STEP + 1, tape.LOW), (tape.STEP + 1, lay.H)]
+    out = [geo.prism("unit", p, "x", -tape.G, tape.G, mat)]
+    out.append(geo.box("body", (w, D / 2 - tape.STEP, lay.H - tape.LOW), (0, (D / 2 + tape.STEP) / 2, tape.LOW), mat, 0))
+    for x0, x1 in ((-tape.G, -tape.G + 42), (tape.G - 30, tape.G)):  # the frame of the door before the recess
         out.append(geo.box("stile", (x1 - x0, y - F + 1, tape.Z1 - tape.Z0 - 80), ((x0 + x1) / 2, (y + F) / 2, tape.Z0 + 43), mat, 0))
     c = [(-125, 1120), (-112, 1025), (-90, 1002), (80, 1002), (102, 1025), (115, 1120)]
     out.append(geo.prism("cover", c, "y", F + 27, y + 1, mat))
     for s in (-1, 1):
-        for y in (F + 70, D / 2 - 50):
-            out.append(geo.box("base", (70, 90, tape.LOW), (s * (w / 2 - 44), y, 0), mat, 0))
-    out.append(geo.box("plinth", (w - 60, 8, tape.LOW - 105), (0, F + 90, 105), mat, 0))
-    out.append(geo.box("grille", (2 * tape.G - 26, 14, 114), (0, F + 40, 132), mat, 0))
+        for y, deep in ((F + 208, 200), (D / 2 - 50, 90)):
+            out.append(geo.box("base", (70, deep, tape.LOW), (s * (w / 2 - 44), y, 0), mat, 0))
+    out.append(geo.box("plinth", (w - 60, 8, tape.LOW - 105), (0, F + 114, 105), mat, 0))
+    out.append(geo.box("grille", (2 * tape.G - 26, 14, 118), (0, F + 40, 132), mat, 0))
     return tape.placed(out)
 
 

@@ -108,6 +108,29 @@
           "note": "To change a line, type it again with the same number. The letters may lag behind your fingers; wait for them."
         }
       ]
+    },
+    {
+      "heading": "Twin, the editor",
+      "blocks": [
+        {
+          "p": "Acorn wrote its ARM software in this editor. Twin came with the board, and it can show two texts at once. At the > type:"
+        },
+        {
+          "type": [
+            "TWIN"
+          ]
+        },
+        {
+          "steps": [
+            "After a few seconds the screen is empty, with a bar at the bottom. Write.",
+            "Hold Shift and press F6. It asks for a New Mode: press D.",
+            "The top half now shows what every key does. Your text goes on below it."
+          ]
+        },
+        {
+          "note": "The keys f0 to f9 of the BBC are F1 to F10 here: always one more than the picture says. The Reset button brings BASIC back."
+        }
+      ]
     }
   ]
 }

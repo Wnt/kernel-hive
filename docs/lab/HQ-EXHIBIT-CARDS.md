@@ -1,0 +1,165 @@
+# Cards for the eight machines without a station
+
+Ready texts for `spa/src/museum/exhibits.ts` (`EXHIBITS`), one per model in `blender/hq/machines/`. All eight are models only:
+one looks at them and takes them apart. Each has a row in `blender/hq/live_parts.json`; `<id>.sources.md` tells what the shape is
+taken from and what is an estimate. "Open floor" is width x depth in metres with every part laid out, from the points of the open
+model; leave a way round it besides.
+
+| id | Year | Closed w x d x h (m) | Open floor w x d (m) | Beyond the closed outline (mm) |
+|---|---|---|---|---|
+| `cm2` | 1987 | 1.47 x 1.45 x 1.58 | 2.60 x 2.14 | left 552, right 578, front 690, up 259 |
+| `cm5` | 1991 | 5.08 x 1.91 x 2.18 | 6.14 x 2.27 | right 1056, back 365 |
+| `ibmz14` | 2017 | 1.57 x 1.86 x 2.02 | 2.50 x 3.23 | left 468, right 466, front 930, back 438 |
+| `symbolics3600`, with its table and console at the right | 1983 | cabinet 0.61 x 0.87 x 1.68 | about 2.66 x 2.24, the table's share estimated | cabinet: left 960, right 468, front 785, back 582 |
+| `indigo2`, on a table, with `mon_20d11` | 1993 | 1.09 x 0.73 | about 1.41 x 1.20 of table top | computer: left 317, right 12, front 333, back 132, up 458 |
+| `crayt3e` | 1995 | 2.29 x 2.92 x 1.99 | 3.97 x 3.54 | left 907, right 781, front 615 |
+| `deepblue` | 1997 | 2.05 x 1.14 x 2.01 | 2.45 x 2.90 | left 204, right 200, front 1132, back 620 |
+| `ibm7094`, with `cpu_ibm7094` and `tape_ibm7094` | 1962 | about 3.8 x 3.7 x 1.75 | about 4.7 x 5.0 | console: right 575, front 117, back 625; frame 7110: left 779, right 879, front 830, back 617; tape unit 3: right 860, front 697, back 1144 |
+
+## Texts
+
+```ts
+  cm2: {
+    short: 'A black cube of cubes with 65,536 very small processors. Its red lamps show them at work.',
+    facts: [
+      ['Year', '1987'],
+      ['Maker', 'Thinking Machines Corporation'],
+      ['Processors', 'Up to 65,536, each working on one bit at a time, sixteen on a chip'],
+      ['Lamps', '4,096, one for every chip of sixteen'],
+      ['Size', '1473 x 1448 x 1575 mm'],
+      ['Beside it', 'A front end computer, such as a Symbolics 3600, a VAX or a Sun, not shown here'],
+    ],
+    story: [
+      'Most supercomputers of the 1980s had a few very fast processors. The Connection Machine had tens of thousands of simple ones that all did the same thing at the same moment, each to its own piece of the data.',
+      'The case tells how it is put together. Tamiko Thiel, who led its design, made it a cube of cubes after the network inside, in which every chip is a corner of a cube of twelve dimensions.',
+      'The machine had no screen or keyboard of its own. One worked at another computer, which sent it its orders. A CM-2 is in the collection of the Museum of Modern Art in New York.',
+    ],
+  },
+  cm5: {
+    short: 'Three tall cabinets in a stepped row, with panels of red lamps down their fronts.',
+    facts: [
+      ['Year', '1991'],
+      ['Maker', 'Thinking Machines Corporation'],
+      ['Processors', 'SPARC processors, with vector processors beside them'],
+      ['Network', 'A fat tree: the links grow wider towards the trunk'],
+      ['Shown here', 'Two cabinets for processors and one for the network'],
+      ['Size', '5081 x 1909 x 2184 mm'],
+    ],
+    story: [
+      'The company’s earlier machines were made of tens of thousands of tiny processors that marched in step. For the CM-5, announced in November 1991, it turned to ordinary SPARC processors that could each go their own way.',
+      'Each cabinet stands a step behind its neighbour, so that the row runs like a bolt of lightning and every lamp panel can be seen from the front. This row follows the machine that stood at NASA’s Ames Research Center in 1993.',
+      'It was the last computer the company brought to market.',
+    ],
+  },
+  ibmz14: {
+    short: 'A mainframe the size of two wardrobes, built for records that must never be out of reach.',
+    facts: [
+      ['Year', '2017'],
+      ['Maker', 'IBM'],
+      ['Processors', 'Up to 170 cores for the customer, at 5.2 GHz'],
+      ['Memory', 'Up to 32 TB'],
+      ['Shown here', 'Two frames, cooled by their own radiator and air'],
+      ['Size', '1567 x 1862 x 2015 mm'],
+    ],
+    story: [
+      'IBM announced the z14 on 17 July 2017 with one promise above the others: it could keep all of a company’s data encrypted all the time, in store and on its way, without a change to the programs.',
+      'It belongs to the same family as the IBM 3033 in this museum, forty years on. A z14 had up to 170 processor cores for its owner’s work, and more that kept the machine itself going.',
+      'Open the doors to see how it is divided: four drawers of processors, five of cards for disks and networks, and at each side a row of batteries and power converters.',
+    ],
+  },
+  symbolics3600: {
+    short: 'A computer built to run one language, Lisp: as large as a refrigerator, for one person at one screen.',
+    facts: [
+      ['Year', '1983'],
+      ['Maker', 'Symbolics'],
+      ['Word', '36 bits, and 7 more to find errors'],
+      ['Keyboard', '88 keys, among them Hyper, Super and Meta'],
+      ['Size', 'Cabinet 610 x 864 x 1676 mm'],
+      ['System', 'Written in Lisp itself, later called Genera'],
+    ],
+    story: [
+      'Symbolics came out of the Artificial Intelligence Laboratory of MIT, where people had built computers of their own for the language Lisp. In the 3600 every word in memory carries a few bits that say what kind of thing it holds, so that the machine itself can check the work of the program.',
+      'Only the screen, the keyboard and the mouse stand on the desk. The cabinet beside it holds the processor, the disk and the tape drive.',
+      'Machines of this family also ran the first Connection Machines, which had no console of their own. And on 15 March 1985 the company registered symbolics.com, the first name on the internet that ends in .com.',
+    ],
+  },
+  indigo2: {
+    short: 'SGI’s desktop workstation of 1993, in its first, teal case.',
+    facts: [
+      ['Year', '1993'],
+      ['Maker', 'Silicon Graphics'],
+      ['Processor', 'MIPS R4000, R4400 or R4600; later R8000 and R10000'],
+      ['Graphics', 'Here XZ; later the IMPACT boards'],
+      ['System', 'IRIX'],
+    ],
+    story: [
+      'The Indigo2 stood between the small Indy and SGI’s cabinets: a case for the desk with room for larger graphics boards.',
+      'The first ones were teal, like this. The later models with IMPACT graphics came in purple. In 1997 SGI brought out the Octane, which stands in this museum too.',
+      'Behind the door in the front are the drives, and everything inside can be reached once the top is off.',
+    ],
+  },
+  crayt3e: {
+    short: 'Hundreds of processors in two tall cabinets, cooled by liquid that comes through red and blue hoses.',
+    facts: [
+      ['Year', '1995'],
+      ['Maker', 'Cray Research'],
+      ['Processors', 'DEC Alpha 21164; the design goes from 8 to 2,176 of them'],
+      ['Network', 'A torus in three dimensions'],
+      ['Shown here', 'Two cabinets, the size for up to 512 processors'],
+      ['Size', '2286 x 2921 x 1981 mm'],
+    ],
+    story: [
+      'The Cray X-MP in this museum has four processors, made by Cray itself. Eleven years after it the company built its largest machines from processors one could also buy in a workstation, and put its skill into the network that joins them.',
+      'Each processor is linked to its neighbours on six sides, and the links at the edges run round to the opposite side, so that the network has no edge at all. In 1998 a T3E with 1,480 processors was the first computer to pass a teraflop, a million million sums a second, in real scientific work.',
+      'The colours and the name plate follow mcurie, the T3E-900 of the NERSC computing centre in Berkeley, whose first two cabinets stood like this.',
+    ],
+  },
+  deepblue: {
+    short: 'The chess computer that beat world champion Garry Kasparov in a match in May 1997.',
+    facts: [
+      ['Year', '1997'],
+      ['Maker', 'IBM'],
+      ['Processors', '30 in an RS/6000 SP, with 480 chess chips'],
+      ['Speed', 'Up to 200 million positions a second'],
+      ['Result', '3½ to 2½ over six games'],
+      ['Size', '2048 x 1143 x 2007 mm'],
+    ],
+    story: [
+      'In February 1996 Kasparov lost the first game to Deep Blue but won the match. IBM’s team made the machine about twice as fast and came back in May 1997 to New York. This time the computer won, the first to beat a reigning world champion in a match.',
+      'It is an ordinary IBM computer of its day with an extraordinary addition. Each of its thirty nodes had sixteen chips that could do nothing but chess.',
+      'The machine was taken apart afterwards. One of its two frames is said to have gone to the National Museum of American History in Washington and the other to the Computer History Museum in California. They stand side by side here.',
+      'No photograph of the chess cards or of the open cabinet was found, so the cards, the rear and the colours inside are partly estimates.',
+    ],
+  },
+  ibm7094: {
+    short: 'IBM’s large scientific computer of the early 1960s, with transistors in place of vacuum tubes.',
+    facts: [
+      ['Year', '1962'],
+      ['Maker', 'IBM'],
+      ['Memory', '32,768 words of 36 bits, in magnetic cores'],
+      ['Speed', 'A memory cycle of 2 microseconds'],
+      ['Index registers', 'Seven; the 7090 before it had three'],
+      ['Shown here', 'The console, two of the main frames and three tape units'],
+    ],
+    story: [
+      'The 7094 came at the end of a line that began with the IBM 704 and its vacuum tubes. It could still run the older machines’ programs, and it could calculate with numbers of double length.',
+      'The operator sat at the console, where rows of lamps showed what was in the registers. Programs and results came and went on magnetic tape.',
+      'At MIT one of the first systems that let many people share one computer at the same time, CTSS, was developed on a 709, a 7090 and then a 7094. Its successor Multics is in this museum too.',
+      'The model follows a 7094 in a private collection. A complete machine had more frames than the two shown here.',
+    ],
+  },
+```
+
+## Where the words come from
+
+- **cm2**: year, April 1987: MIT course report on the company (courses.csail.mit.edu/6.972/TMC Corp.html). Processors, sixteen to a chip, Thiel's part, the
+  form after the twelve-dimensional network: her own paper (archive.aec.at/asset/1365683) and en.wikipedia.org/wiki/Connection_Machine, which also
+  names the MoMA's machine. Lamps and size: `cm2.sources.md`.
+- **cm5**: announced November 1991, the last product: the same MIT report. SPARC, vector units, fat tree: en.wikipedia.org/wiki/Connection_Machine. The row: `cm5.sources.md`.
+- **ibmz14**: date, cores, clock, memory: en.wikipedia.org/wiki/IBM_z14 and IBM's Redbook SG24-8450. Encryption without changes to programs: IBM's own FAQ on pervasive encryption (ibm.com/downloads/cas). Layout: `ibmz14.sources.md`.
+- **symbolics3600**: brochure of July 1983 and Technical Summary of February 1983 (`symbolics3600.sources.md`). Data type bits in every word: Moon, "Architecture of the Symbolics 3600" (1985), and en.wikipedia.org/wiki/Tagged_architecture. Released in 1983, MIT, front end of the
+  Connection Machines, first .com: en.wikipedia.org/wiki/Symbolics. (ed-thelen.org gives 1986 for the 3600; the maker's own brochure of 1983 settles it.)
+- **indigo2**: January 1993: archive.irixnet.org/sgistuff/hardware/systems/indigo2.html. (Wikipedia says 1992.) Colours and processors: tech-pubs.net/wiki, Indigo 2.
+- **crayt3e**: launched November 1995, Alpha, torus, 8 to 2,176 processors, 1,480 processors past a teraflop in 1998: en.wikipedia.org/wiki/Cray_T3E and HPE's history of Cray. Size and mcurie: `crayt3e.sources.md`.
+- **ibm7094**: first installed September 1962, index registers, memory, CTSS: en.wikipedia.org/wiki/IBM_7090. Memory cycle: Computer History Museum's timeline (tcm.computerhistory.org, chapter 41). The set: `ibm7094.sources.md`.
+- **deepblue**: nodes, chips: Campbell, Hoane, Hsu, "Deep Blue", Artificial Intelligence 134 (2002). Match, speed, both frames' homes: en.wikipedia.org/wiki/Deep_Blue_(chess_computer), history.com.

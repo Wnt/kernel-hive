@@ -30,11 +30,11 @@ Status: **production** (Tier 1, host-native MAME `kayproii`) — cpm22 wave, 202
   DIFFERENT device; always trust `-listxml` on the binary that will
   actually run).
 - Canonical output: `/data/vms/streamhost/assets/cpm22/mame-native/kayproii`
-  (binary), `/data/vms/streamhost/assets/cpm22/media/{cpm22-boot.td0,wordstar33.imd}`,
+  (binary), `/data/vms/streamhost/assets/cpm22/media/{cpm22-boot.td0,kaypro-office.imd}`,
   `/data/vms/streamhost/assets/cpm22/roms/`.
 - Emulator: MAME 0.289 (fleet pin), host-native (drawshm frames, ctlsock
   keys), no QEMU/QMP, no guest OS, no exec channel. Device set: `-bios 149c
-  -flop1 <cpm22-boot.td0> -flop2 <wordstar33.imd>`; no pointer, no audio, no
+  -flop1 <cpm22-boot.td0> -flop2 <kaypro-office.imd>`; no pointer, no audio, no
   network (the Kaypro II has no mouse port and this station ships no NIC).
 - Ready framebuffer: boots straight to the CP/M `A>` prompt with the boot
   floppy's own STANDARD/PRINTER software directory listing already visible
@@ -61,13 +61,30 @@ Status: **production** (Tier 1, host-native MAME `kayproii`) — cpm22 wave, 202
   station; no persistent guest state to roll back (immutable floppy media,
   relaunch resets to the golden savestate).
 
+## Drive B: the office disk (2026-12-26)
+
+`kaypro-office.imd` (sha256
+`d0ba3ebce89c337fc316772b385fc6fcfe4cfd1e0242e5c6f1d84482a2603862`) is the WordStar 3.3 disk with
+Perfect Calc 1.00 added. `scripts/build-guests/lib/kaypro_office_disk.py` composes it; the builder
+runs it. Both sources are in the TOSEC item (`WordStar v3.3 (1983)(MicroPro).zip`,
+`Perfect Calc v1.00 (1982)(Perfect Software).zip`). The WordStar disk as archived is full: saving a
+letter ended in "ERROR E12: Disk is full". So its installer (`WINSTALL.COM`, `WS.INS`) and a leftover
+`WS.$$$` are left out.
+
+- `b:`, then `ws letter.txt` opens the page; Ctrl+K X saves and leaves.
+- `pc` opens an empty sheet; Ctrl+N goes down a cell; Ctrl+X Ctrl+C leaves. `>` has no key on
+  this German CP/M, so Perfect Calc's go-to command cannot be used.
+- Perfect Calc's own lesson `TEACH.PC` is left out: it stood at "Reading TEACH.PC" for 25 s on a rig.
+
+Rollback: `station.env.bak-20261226-era-apps`; the old disk is still in the assets.
+
 ## Fresh media per start (2026-10-05)
 
 The station mounts per-start COPIES of immutable templates
 (`MAME_NATIVE_DISK_TEMPLATE`, mode 444, never handed to MAME): MAME opens its
 media read-write, and before this a visitor's saved file landed in the shared
 asset and outlived Restore. A start copies `cpm22-boot.td0` and
-`wordstar33.imd` to `stations/cpm22/media/`. Restore stays the in-process
+`kaypro-office.imd` to `stations/cpm22/media/`. Restore stays the in-process
 `LOADST golden`, but LOADST restores CPU, RAM and device registers, not media
 (a floppy's track data lives in the drive's memory, a hard disk is the file),
 so the Restore path pauses MAME, has the launcher's companion `media-hook.sh`
