@@ -109,7 +109,8 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
     const box = new Box3().setFromObject(sheet);
     const from = box.getCenter(new Vector3());
     if (last) from.y = box.max.y;
-    const at = new Matrix4().makeRotationY(Math.atan2(elements[8], elements[10]))
+    const turn = 'turned' in this.printer ? Math.PI : 0;
+    const at = new Matrix4().makeRotationY(Math.atan2(elements[8], elements[10]) + turn)
       .multiply(new Matrix4().makeRotationX(-Math.PI / 2)).setPosition(from);
     const on = last ? leaves.length - 1 : 0;
     lend(leaves, new Map([[leaves[on].key, { at, turned: false }]]), on);

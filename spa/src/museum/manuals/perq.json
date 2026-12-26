@@ -111,6 +111,14 @@
         },
         {
           "note": "The other editor, edit letter.mss, works with the mouse. Click a letter, press i, type, and press Insert when you are done. Then q, and u with Enter, saves and leaves."
+        },
+        {
+          "p": "The laser printer beside the PERQ is its own. To print a file as it is:"
+        },
+        {
+          "type": [
+            "cprint letter.mss"
+          ]
         }
       ]
     },
@@ -139,13 +147,17 @@
               "The next page"
             ],
             [
+              "Ctrl+Shift+P",
+              "Print what the screen shows"
+            ],
+            [
               "q, then q",
               "Leave the pages, then Mint"
             ]
           ]
         },
         {
-          "note": "@b(word) makes a word bold and @i(word) italic. Mint also brought a longer example along: answer demo1 in place of letter."
+          "note": "Ctrl+Shift+P prints from any program. If your browser takes those keys, use Caps Lock and Ctrl+P. In a letter, @b(word) makes a word bold and @i(word) italic. For a longer example, answer demo1 in place of letter."
         }
       ]
     }
