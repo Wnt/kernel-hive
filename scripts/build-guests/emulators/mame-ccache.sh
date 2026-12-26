@@ -67,7 +67,7 @@
 # builds exactly as it did before.
 #
 # USAGE (host-native build, no chroot — build-mame-atarist.sh):
-#     mame_ccache_prepare_host "$(bridge_mame_chroot_for trixie)/ccache" "$WORK"
+#     mame_ccache_prepare_host /var/cache/kh-ccache "$WORK"
 #     make ... "${MAME_MAKE_CC_ARGS[@]}"
 # It exports CCACHE_DIR/CCACHE_BASEDIR and sets MAME_MAKE_CC_ARGS in the caller's
 # shell — there is no heredoc to hand an env file to.
