@@ -13,7 +13,7 @@ model; leave a way round it besides.
 | `symbolics3600`, with its table and console at the right | 1983 | cabinet 0.61 x 0.87 x 1.68 | about 2.66 x 2.24, the table's share estimated | cabinet: left 960, right 468, front 785, back 582 |
 | `indigo2`, on a table, with `mon_20d11` | 1993 | 1.09 x 0.73 | about 1.41 x 1.20 of table top | computer: left 317, right 12, front 333, back 132, up 458 |
 | `crayt3e` | 1995 | 2.29 x 2.92 x 1.99 | 3.97 x 3.54 | left 907, right 781, front 615 |
-| `deepblue` | 1997 | 2.05 x 1.14 x 2.01 | 2.45 x 2.90 | left 204, right 200, front 1132, back 620 |
+| `deepblue` | 1997 | 2.05 x 1.14 x 2.01 | 2.42 x 2.90 | left 169, right 200, front 1132, back 620 |
 | `ibm7094`, with `cpu_ibm7094` and `tape_ibm7094` | 1962 | about 3.8 x 3.7 x 1.75 | about 4.7 x 5.0 | console: right 575, front 117, back 625; frame 7110: left 779, right 879, front 830, back 617; tape unit 3: right 860, front 697, back 1144 |
 
 ## Texts

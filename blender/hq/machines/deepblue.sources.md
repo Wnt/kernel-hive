@@ -47,14 +47,30 @@ PARTS = parts catalogue GA22-7378 (`ohje-sp_mim_v4.pdf`). Page = page of the PDF
 Opening angle of 112 degrees and the time: ESTIMATE.
 
 ## Inside
+No photograph of an open node, switch or chess card of Deep Blue was found, so the parts follow IBM's exploded views of exactly these models, and photographs and
+drawings of sister parts of the RS/6000 family. K files named `sisar-` come from the RS/6000 pages of ardent-tool.com. DBCHIP = `ohje-hotchips10.pdf`, the talk on
+the chess chip at Hot Chips 10. Tables of every board: deepblue_inlay.py.
+
 | What | Kind | Source |
 |---|---|---|
-| Thin node: places of fans, memory, Micro Channel slots, switch adapter, disks, supervisor and daughter card | SCALED | V3 41, 44 (figures 1-10, 1-12), read at 285 x 684; heights ESTIMATE |
-| Cover with six captive screws, order of taking apart | seen | V3 169 to 176; PARTS 72 to 76 |
-| Switch: tray that slides out of its shell, two supply cards, supervisor card, five fans, board with eight chips under heat sinks | SCALED roughly | PARTS 160 to 164, V3 315, 318 |
-| Power unit: three modules and a blank place, foam filter in its bracket | SCALED | PARTS 40, 42; V3 303, 304 |
-| Two chess cards, eight chips each | ESTIMATE | PAPER gives sixteen chips to a node on the Micro Channel bus; two cards of eight is from a search summary of Hsu, IEEE Micro 1999. No picture of the card was found: size, board and packages are ESTIMATE |
-| Pattern, small parts and colours of every board | ESTIMATE | the manuals have line drawings only |
+| Thin node: places of fans, memory, Micro Channel slots, switch adapter, disks, supervisor and power card | SCALED | V3 41, 44 (figures 1-10, 1-12), read at 285 x 684; heights ESTIMATE |
+| Its sheet metal: fan brackets, card guide with slotted fingers, isolators of fan 3, disk bracket, breaker with lamp card, card holders under the cover | seen | PARTS 72, 74, 76 (assemblies 26, 27) |
+| System board: all chips, connectors and their numbers | SCALED | K `sisar-397-planar.gif`, the board of the RS/6000 7012-397. It has the same P2SC processor, connector numbers and memory places as V3 44, so it stands in for the node's own board; small parts ESTIMATE |
+| Processor: P2SC at 120 MHz under a tall block of fins | seen | PAPER; PARTS 72; size of the fins ESTIMATE |
+| Memory card: eight leaning modules, three controllers | seen | PARTS 74 item 6; K `sisar-muisti-s5.gif`. Two cards in the node: ESTIMATE |
+| Disks, flat cable and supply | seen | PARTS 74 items 4, 7, 10; the drives are plain 3.5 inch drives with blank labels |
+| Supervisor card and its power card: connectors, blocks of fins, posts | SCALED | V3 44; PARTS 72 items 7, 9, 12; small chips ESTIMATE |
+| Ways of the leads in the node | ends seen, ways and colours ESTIMATE | PARTS 72, 74 |
+| Switch adapter: round cooler, two square modules, tall chip | seen | PARTS 74 item 9; the rest ESTIMATE |
+| Two chess cards, eight chips each | seen in a block diagram | DBCHIP page 8: two boards beside one P2SC; PAPER: sixteen chips to a node, on the Micro Channel bus |
+| Form of the chess card: length, holder, contacts, bracket, green and white print | sister part | K `sisar-foto-gxt2-etu.jpg`, `sisar-foto-gxt-etu.jpg`, `sisar-foto-scsi44-etu.jpg`, `sisar-foto-9k-taka.jpg`: long Micro Channel cards of the RS/6000 |
+| Package of the chess chip, order of the chips, the other chips of that card | ESTIMATE | the die is 14 x 14 (DBCHIP 18; CHM photograph of it); no picture of the card or the package. Searched: CHM and Smithsonian pages found by search, Wikimedia Commons, IBM history, IEEE Spectrum, chessprogramming.org (the last three missing or closed to robots), IBM Redbooks, livejournal, ardent-tool.com |
+| Switch: board with eight finned chips in a chevron, 34 cable connectors, three edge connectors, air baffle, two power cards, supervisor card, five fans on shock mounts, harness | SCALED | PARTS 160 to 164, V3 315, 318; small parts ESTIMATE |
+| Power unit: three modules with round grille, handle, breaker, two thumbscrews; blank fourth place; foam filter in its bracket | SCALED | PARTS 40, 42; V3 303 to 306 |
+| Bus bars and the blind connector behind a module, louvres of its side | ESTIMATE | hidden in every drawing |
+| Hoods of the cables behind the frame | ESTIMATE | V3 35, 78, 169 show where they end |
+| Colours: boards, contacts, brackets, sheet metal | sister parts | the photographs above; R `sisus-kehikot-3.jpg`, `sisus-muisti-1.jpg`, `sisus-emolevy-2.jpg` (R = `muut/kuvat/rs6000/`) |
+| Labels | left blank | nothing could be read or seen |
 | 126 million positions a second | MEASURED | PAPER: average of the searches longer than a minute in the match |
 
 ## Views beside photographs
