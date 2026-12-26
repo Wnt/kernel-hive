@@ -38,11 +38,11 @@ import { fitEvalEnvelope, safeSerializeEvalValue, thrownStack, thrownString } fr
 // The bundle id every lane that names a build reads — the /traces resource
 // envelope, this file's /clientlog batches, its snapshots. Not re-derived here.
 import { BUILD_ID } from '../analytics/build';
+import { onMinute } from '../data/minute';
 
 const FLUSH_MS = 5000;          // normal batching cadence
 const VERBOSE_FLUSH_MS = 1000;  // verbose mode lowers batching latency
-const POLL_MS = 5000;           // /clientcmd poll cadence at a machine, or while an operator is here
-const IDLE_POLL_MS = 60_000;    // and elsewhere: a full museum of idle pages is most of the server's work
+const POLL_MS = 5000;           // /clientcmd poll cadence at a machine, or while an operator is here; else once a minute
 const OPERATOR_MS = 600_000;    // an operator who sent a command is here for this long
 const MAX_DETAIL = 512;         // per-contract detail cap
 const MAX_PENDING = 200;        // drop-oldest bound so a failing POST can't grow RAM
@@ -338,8 +338,16 @@ export function initClientDebug(role?: string, opts: { poll?: boolean } = {}): v
   pollAllowed = opts.poll !== false;
   try {
     logClientEvent('session-start', describeEnvironment(null));
-    if (pollAllowed) startPoller(); // see `pollAllowed` above for who is excluded
+    if (pollAllowed) { // see `pollAllowed` above for who is excluded
+      startPoller();
+      // Elsewhere than at a machine: a full museum of idle pages is most of the server's work.
+      onMinute(() => { if (!pollDenied && !quickPolls()) startPoller(); });
+    }
   } catch { /* telemetry must never break app startup */ }
+}
+
+function quickPolls() {
+  return activeTile !== null || verbose || Date.now() < operatorUntil;
 }
 
 function startPoller() {
@@ -352,10 +360,7 @@ function startPoller() {
 function nextPoll() {
   window.clearTimeout(pollTimer);
   if (pollDenied) return;
-  const quick = activeTile !== null || verbose || Date.now() < operatorUntil;
-  // Spread out, so that pages opened together do not keep asking together.
-  const wait = quick ? POLL_MS : IDLE_POLL_MS * (0.8 + 0.4 * Math.random());
-  pollTimer = window.setTimeout(() => { void poll().finally(nextPoll); }, wait);
+  if (quickPolls()) pollTimer = window.setTimeout(startPoller, POLL_MS);
 }
 
 // Set only if the server tells us this tab may not poll at all — which now means

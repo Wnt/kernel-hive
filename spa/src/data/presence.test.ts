@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cameBy, cameFrom, did, hallOpened, reportPresence } from './presence';
 
-afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('presence', () => {
   it('names the site and nothing else of the address', () => {
@@ -48,6 +48,7 @@ describe('presence', () => {
 
   it('beats while the page is looked at, and names the site once', async () => {
     vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const sent: Array<Record<string, string>> = [];
     let look = () => {};
     const page = {
