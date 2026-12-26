@@ -123,7 +123,7 @@
         "/opt/qemu-g4cube/bin/qemu-system-ppc",
         "-name streamhost-g4cube",
         "-accel tcg -m 512",
-        "-M mac99,via=cuda -cpu g4",
+        "-machine mac99,via=cuda -cpu g4",
         "-g 1024x768x32",
         "-display dbus,p2p=on,audiodev=snd0",
         "-global screamer.audiodev=snd0 (patch 0022)",
