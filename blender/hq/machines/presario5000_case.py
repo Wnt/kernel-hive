@@ -12,6 +12,7 @@ import geo
 import pipeline as pl
 
 from machines import presario5000_art as print_art
+from machines import presario5000_live as live
 from machines import presario5000_shell as shell
 from machines.presario5000_shell import WINDOW, cast, full, rear_y, surface, unit
 
@@ -65,7 +66,12 @@ def glass(m):
     def three(p, dy=0.0):
         return geo.Vector((p[0], surface(*p) + dy, p[1]))
 
-    up, low, cu, cl = outline(1), outline(-1), (0.0, 271.6), (0.0, 78.0)
+    up, under, cu, cl = outline(1), outline(-1), (0.0, 271.6), (0.0, 78.0)
+    # the lid stops short of the frame, so that it can swing out; the store behind it reaches in under the frame
+    low = [cast(under, cl, unit(x, z, cl), 2.0) if z < seam(x) - 2 else (x, z) for x, z in under if z < seam(x) - 2 or abs(x) < 91.2]
+    top = seam(91.4) - gap
+    k = [i for i, (x, z) in enumerate(low) if z >= seam(x) - 2]  # the seam's own points; its two ends come to where the sides now are
+    low = [(math.copysign(91.4, low[i][0]), top) if i in (k[0], k[-1]) else p for i, p in enumerate(low)]
     # the opening for the drives, rolled softly inwards: width, height, corner, depth (None = the drives' own)
     rolls = [(168.0, 167.6, 11.0, 0.0), (161.4, 161.0, 8.0, 0.0), (156.6, 156.2, 5.6, 0.9), (153.6, 153.2, 4.0, 3.0), (152.2, 151.8, 3.2, 6.4), (150.0, 149.6, 2.6, None)]
     corner = geo.rrect(*rolls[1][:3], 4, *cu)
@@ -79,9 +85,14 @@ def glass(m):
         ring = [min((cast(poly, cu, d), o), key=lambda p: math.hypot(p[0] - cu[0], p[1] - cu[1])) for d, o in zip(dirs, outer, strict=True)]
         loops.append([geo.Vector((p[0], FACE + 1.4, p[1])) if dy is None else three(p, dy) for p in ring])
     fixed = map_print(geo.loft("window", loops, m["window"], False, False))
-    loops = [[three((cl[0] + (p[0] - cl[0]) * k, cl[1] + (p[1] - cl[1]) * k), dy) for p in low] for k, dy in ((1.0, 0.0), (0.78, 0), (0.45, 0))]
-    lid = map_print(geo.loft("lid", loops, m["window"], False, True))
-    return fixed, lid
+    loops = [[three((cl[0] + (p[0] - cl[0]) * k, cl[1] + (p[1] - cl[1]) * k), dy) for p in low] for k, dy in ((0.55, 2.0), (1.0, 2.0), (1.0, 0.0), (0.78, 0), (0.45, 0))]
+    lid = map_print(geo.loft("lid", loops, m["window"]))
+    lid.data.materials.append(m["void"])
+    n = len(low)
+    for f in lid.data.polygons:  # its cut edge, dark as the joint: loft makes its faces ring by ring
+        if n <= f.index < 2 * n:
+            f.material_index = 1
+    return fixed, lid, under
 
 
 def _inside(poly, x, z):
@@ -124,15 +135,21 @@ def controls(m, arts):
     out.append(geo.decal("d_power", 7.0, 7.0, (0, y - 4.32, z0), (1, 0, 0), (0, 0, 1), m["decal"], rect))
     q = surface(0, 182.6) - y
     out.append(geo.loft("lampring", [c(3.0, -2.62 + q, 182.6), c(2.0, -2.72 + q, 182.6)], m["dark"], False, False))
-    out.append(geo.cylinder("lamp", 2.0, y + q - 3.0, y + q - 2, "y", m["ledgreen"], (0, 182.6), 10))
+    out.append(geo.cylinder("lamp", 2.0, y + q - 3.0, y + q - 2, "y", m["led"], (0, 182.6), 10))
+    live.tag("lamp_power", out[-1])
     rect, asp = arts["hdd"]
     yy = surface(-23.4, 163.5)
+    # the disk lamp shines through the window from behind: unlit it cannot be told from the window
+    back = geo.xz(geo.rrect(6.4 * asp - 1.6, 4.6, 1.0, 2, -23.4, 163.5), yy - 0.45)
+    out += live.tag("lamp_hd", map_print(geo.face("hdlamp", back, (0, -1, 0), m["window"])))
     out.append(geo.decal("d_hdd", 6.4 * asp, 6.4, (-23.4, yy - 0.6, 163.5), (1, 0, 0), (0, 0, 1), m["decal"], rect))
     # the lid's catch: a little press stud and the notch above it
     y = surface(0, 134.5)
+    n = len(out)
     out.append(geo.cylinder("catch_gap", 5.3, y - 0.15, y + 1, "y", m["dark"], (0, 134.5), 22))
     out.append(geo.cylinder("catch", 4.8, y - 1.3, y + 1, "y", m["smoke"], (0, 134.5), 18))
     out.append(geo.box("catch_slot", (1.0, 1.0, 4.4), (0, y - 0.1, 139.6), m["dark"], 0))
+    live.tag("lid_store", *out[n:])
     return out
 
 
@@ -158,17 +175,18 @@ def badge(m, arts):
 
 
 def front(m, arts):
-    fixed, lid = glass(m)
-    out = [*shell.ring(m), *shell.hood(m, arts), shell.rear_moulding(m), fixed, lid, *controls(m, arts), *badge(m, arts), *shell.tab(m, arts)]
+    fixed, lid, under = glass(m)
+    live.tag("lid_store", lid)
+    out = [*shell.ring(m), *shell.hood(m, arts), shell.rear_moulding(m), fixed, lid, *controls(m, arts), *live.tag("lid_store", *badge(m, arts)), *shell.tab(m, arts)]
     # the black gap of the lid joint and the shelf under the lid
     pts = [(x, seam(x)) for x in [94 - 188 * i / 24 for i in range(25)]]
-    back = [[geo.Vector((x, surface(x, z) + 2.2, z - 2.5)), geo.Vector((x, surface(x, z) + 2.2, z + 2.5)), geo.Vector((x, surface(x, z) + 6, z + 2.5)), geo.Vector((x, surface(x, z) + 6, z - 2.5))]
+    back = [[geo.Vector((x, surface(x, z) + 2.6, z - 2.5)), geo.Vector((x, surface(x, z) + 2.6, z + 2.5)), geo.Vector((x, surface(x, z) + 6, z + 2.5)), geo.Vector((x, surface(x, z) + 6, z - 2.5))]
             for x, z in pts]  # fmt: skip
     out.append(geo.loft("joint_back", back, m["void"]))
     for s in (-1, 1):
-        out.append(geo.box("lid_hinge", (7, 3, 2.6), (s * 40, surface(40, 10) + 3.4, 6.4), m["smoke"], 0.4, 1))
-    # so that no light comes through the shell when it is on: the inner tray of the lid, plain
-    out.append(geo.box("lid_tray", (168, 1.2, 180), (0, -349, 8), m["cream"], 0))
+        out.append(geo.box("lid_hinge", (7, 3, 2.6), (s * 40, surface(40, 10) + 3.4, 6.4), m["smoke"], 0))
+    out += live.store(m, under, surface)
+    out += live.tag("lid_store", *live.spindle(m, surface(0, 78) + 2.0))
     return out
 
 

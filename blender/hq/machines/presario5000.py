@@ -9,8 +9,7 @@ How it opens, in this order:
                   and 18 mm up, which keeps it clear of the monitor and above the cords
   2 panel_front   the whole front moulding with its blue window, hood and lid is pulled straight forward, 190 mm;
                   the drives stay in the chassis
-The lid of the CD store below the power button is an object of its own (`lid`, hinged at its lower edge) but its store
-is not modelled, so it is not declared as a panel. Top and right side are one fixed sheet.
+Lamps, trays, flap, USB door and the lid of the CD store work on the closed machine: presario5000_live.py. Top and right side are one fixed sheet.
 """
 
 import commodore as cbm
@@ -24,6 +23,7 @@ from machines import presario5000_art as print_art
 from machines import presario5000_bays as drives
 from machines import presario5000_case as case
 from machines import presario5000_kbd as kbd
+from machines import presario5000_live as live
 from machines import presario5000_mouse as mouse
 from machines import presario5000_rear as rear
 
@@ -135,10 +135,12 @@ def build(a, arts):
     place([*parts, glass], MON)
     place(keys, KEYS)
     place(rat, MOUSE, MTURN)
+    hinges = {"flap_fd0": on_desk(*drives.FLAP), "door_usb": on_desk(*drives.DOOR), "lid_store": on_desk(*live.STORE_HINGE)}
+    works = live.controls({"system": [*body, *front], "monitor": parts, "keyboard": keys}, hinges, turn=geo.Matrix.Rotation(geo.math.radians(LEAN), 3, "X"))
     ux, uy, _uz = UNIT
     return {
         "groups": {"system": body, "monitor": parts, "keyboard": keys, "mouse": rat, "cables": cords},
-        "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "far_size": 2048, "under": 0, "noao": ("cables",),
+        "controls": works, "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "far_size": 2048, "under": 0, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "panel_front": (2048, 1024)},
         "planar": {"keyboard": ("key",)},
         "panels": {
