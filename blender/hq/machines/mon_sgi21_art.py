@@ -9,7 +9,7 @@ import sgi_art
 from machines import mon_20d11_art, onyx_art
 
 INK = mon_20d11_art.INK
-PATCH = {"dark": "#1a1b1d", "black": "#1d1e21", "ivory": "#c9cbc5", "steel": "#c4c4be", "gold": "#c99a34", "rim": "#6f6d66", "led": "#7a1c1c", "panel": "#a9a9a2"}
+PATCH = {"dark": "#1a1b1d", "black": "#1d1e21", "ivory": "#c9cbc5", "steel": "#c4c4be", "gold": "#c99a34", "rim": "#6f6d66", "led": "#5a1a1a", "panel": "#a9a9a2"}
 SIGNS = ("hpos", "hsize", "vpos", "vsize", "pin", "select", "bright", "contrast")
 
 

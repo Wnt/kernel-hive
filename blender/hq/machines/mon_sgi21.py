@@ -17,6 +17,8 @@ import sgi
 from parts import mark, wide
 
 from machines import mon_sgi21_art, paint
+from machines.dim8100_live import tag
+from machines.ibm_live import gather
 
 W, LOW, HIGH = 488.0, 58.0, 474.0  # front moulding: width, lowest and highest point (both at the middle)
 FRONT, REAR = -215.0, 319.0  # both at the middle
@@ -64,7 +66,7 @@ def materials(a):
         "black": pl.material("black", "#1d1e21", 0.5),
         "ivory": pl.material("ivory", "#c9cbc5", 0.4),
         "rim": pl.material("rim", "#6f6d66", 0.4),
-        "led": pl.material("led", "#7a1c1c", 0.3),
+        "led": pl.material("led", "#5a1a1a", 0.3),
         "gold": pl.material("gold", "#c99a34", 0.4),
         "panel": pl.material("panel", "#a9a9a2", 0.5),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/mon_sgi21_decals.png", blend=True),
@@ -132,7 +134,7 @@ def strip(m, arts):
         out += [key(x, 18, 3.2, row, "ivory"), key(x - 6.6, 3.8, 3.8, up - 1.9, "dark", "lamp", 0.35), ink(s, 7.4, x + 2.8, up)]
     for x, s in ((56.6, "minus"), (75.8, "plus")):
         out += [key(x, 18, 3.2, row, "ivory"), ink(s, 5.0, x, up)]
-    out += [key(105.5, 18, 3.2, row, "ivory"), ink("DEGAUSS", 3.4, 105.5, up), key(128.6, 3.4, 3.4, up - 1.7, "led", "lamp", 0.5)]
+    out += [key(105.5, 18, 3.2, row, "ivory"), ink("DEGAUSS", 3.4, 105.5, up), *tag("lamp_monitor", key(128.6, 3.4, 3.4, up - 1.7, "led", "lamp", 0.5))]
     out.append(key(150.5, 35, 17.6, lo + 1.7, "gran", "power", 1.6))
     out += [key(x, 0.7, 17.8, lo + 1.6, "dark", "strip_gap", 0.15) for x in (132.4, 168.6)]
     return out
@@ -239,7 +241,8 @@ def build(a, arts):
         return far(m)
 
     cbm.swatch(parts, arts["patch"], m["print"])
-    return {"groups": {"monitor": parts}, "glass": glass, "ground": paint(m["gran"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048)}, "far": shell}
+    groups = {"monitor": parts}
+    return {"groups": groups, "controls": gather(groups, {"lamp_monitor": {"on": "#ff3a22"}}, {}), "glass": glass, "ground": paint(m["gran"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048)}, "far": shell}
 
 
 def far(m):
