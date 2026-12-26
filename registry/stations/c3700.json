@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "id": "c3700",
+  "era_year": 2001,
+  "stationDir": "c3700",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 116,
+        "prelude": "",
+        "value": {
+          "key": "c3700",
+          "script": "tiles/c3700.sh",
+          "outputDir": "streamhost/assets/c3700",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "c3700-base.qcow2 (HP-UX 11i v2 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/c3700.md",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "c3700",
+      "value": {
+        "os": "HP-UX 11i v2 (LEMU C3700, HP 9000/785)",
+        "win": "qemu",
+        "mouse": "cde-desktop",
+        "kbd": "term:dtterm",
+        "kbd_reset": "Escape",
+        "kbd_note": "the Terminal window at the lower right has a root shell",
+        "audio_trigger": null,
+        "validated": false,
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Artist hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu. No network exec channel."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/c3700",
+      "qmp": "/data/vms/streamhost/stations/c3700/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54255,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 122,
+    "bindingOrder": 150,
+    "goldenOrder": 122,
+    "bringUpGroup": 7,
+    "signalOrder": 143,
+    "actionMapOrder": 67,
+    "stationsManifestPrelude": "\n# c3700 (slot 255): hp workstation c3700, HP-UX 11i v2 / CDE on LEMU C3700, TCG. Hidden.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54255,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "artistctl",
+      "method": "qemu-khptr-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "hp-relative-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 255
+  },
+  "guestDoc": "docs/guests/c3700.md",
+  "credentialsRef": "guest/c3700",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "c3700",
+      "SH_QMP": "/data/vms/streamhost/stations/c3700/qmp.sock",
+      "SH_PORT": "54255",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/c3700/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/c3700/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 150,
+    "vmidLabel": 255,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "c3700",
+        "--vmid",
+        "255",
+        "--udp",
+        "54255",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "artistctl",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/c3700/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/c3700/station.env.fixture"
+      ],
+      "deviceSetId": "c3700-lemu-artistpci-1280x1024",
+      "launcher": "streamhost/stations/c3700/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/c3700/station.env.fixture",
+      "binary": "/opt/qemu-lemu/bin/qemu-system-hppa",
+      "machine": "C3700",
+      "accel": "tcg",
+      "cpu": "PA-8700",
+      "memoryMB": 1024,
+      "smp": 1,
+      "vga": "artist-pci",
+      "deviceSetSummary": [
+        "/opt/qemu-lemu/bin/qemu-system-hppa",
+        "-M C3700 -accel tcg,thread=multi,tb-size=512 -smp 1 -m 1024",
+        "-display dbus,p2p=on -audio none",
+        "-drive if=scsi,bus=0,index=6,file=$D/disk.qcow2 (overlay on assets/c3700/c3700-base.qcow2)",
+        "-nic user,model=tulip,restrict=on -device artist-pci -boot c -boot menu=off",
+        "-serial unix:$D/serial.sock",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set, by a build that rounds RAM blocks to the page of the guest (docs/guests/c3700.md)"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-lemu",
+        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
+        "patches": [
+          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
+          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
+          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch"
+        ],
+        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
+        "binarySha256": "4abe256ae867c0b865406c2a20f504f533dbd950109796d76e526b8a9e0733df",
+        "note": "The installation of v120: github.com/tenox7/lemu, a QEMU 11.1.93 branch, cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "c3700",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "UNVERIFIED",
+    "keyboard": "UNVERIFIED",
+    "fixture": "HP-UX 11i v2 CDE desktop as root, 1280x1024 in 8 bits: System Administration Manager, Mozilla 1.7 on the local Apache page, top and a terminal"
+  },
+  "spa": {
+    "archetypeId": "sparc-pizzabox",
+    "transport": "streamhost",
+    "accentColor": "#4a90a8",
+    "eraLabel": "2001 · hp workstation c3700 · HP-UX 11i v2 and CDE",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "c3700",
+    "displayName": "hp workstation c3700",
+    "year": 2001,
+    "lineage": "HP-UX 9 → 10.20 → 11i",
+    "arch": "PA-8700, 64-bit PA-RISC",
+    "ramMB": 1024,
+    "era": "2000s",
+    "accent": "#4a90a8",
+    "eraSoftware": [
+      "HP-UX 11i v2",
+      "CDE, the Common Desktop Environment",
+      "SAM, the System Administration Manager",
+      "Mozilla 1.7",
+      "Java 1.4"
+    ],
+    "periodBrowser": "Mozilla 1.7",
+    "iconicApps": [
+      "SAM",
+      "CDE Front Panel",
+      "Mozilla",
+      "Java 2D Demo",
+      "dtterm"
+    ],
+    "blurb": "HP's own Unix on HP's own processor, with the CDE desktop that HP, IBM and Sun shared. SAM, a web browser, a process list and a terminal are open; the coffee cup on the front panel starts a Java show.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. No network: Mozilla shows the web server of the machine itself. For the desktop that came before CDE, see the HP with HP VUE."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu",
+    "driver": "C3700"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is a ready-made HP-UX 11i v2 installation, carried in by hand; docs/guests/c3700.md has its origin and hashes."
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New on 26 December 2026. It waits for the lead's look at the pictures and a test in the browser; drop this block to announce it.",
+    "since": "2026-12-26"
+  }
+}

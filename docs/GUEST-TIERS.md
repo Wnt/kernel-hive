@@ -100,7 +100,7 @@ the schema but used by no station**.
 
 ## Membership
 
-- **Tier 1 (46)** — `aix432 alpine android aros aux beos bootos chokanji
+- **Tier 1 (47)** — `aix432 alpine android aros aux beos bootos c3700 chokanji
   freebsd411 freedos
   haiku helenos hpuxvue kolibrios macos753 macos9 minix2 msdoswin1 ninefront
   nt351 nt4 olo os2warp os213 postmarketos qnx ravynos reactos redhat62 redstar2
