@@ -68,7 +68,7 @@ bay, both expansion slots empty, the built-in Radeon X1300 with Mini-DVI. No ser
 | link_2, link_3, net_0, net_1 | rear, in the corners of the sockets: link green, activity blue | UG p. 20 | stated |
 | supply | green; red without mains | UG p. 20 | stated |
 | monitor, caps | white; green | the products | ESTIMATE |
-| tray_hd0..2 | module slides 150 mm out; its lamps stay in the chassis and show through the two holes | EN; UG | travel ESTIMATE |
+| tray_hd0..2 | module slides 150 mm out; its two lamps go along with it | EN; UG | travel ESTIMATE |
 | tray_tag | tab slides 52 mm out | UG p. 8 | travel ESTIMATE |
 
 ## Inside

@@ -2,8 +2,8 @@
 Sources: ss5.sources.md, "Lamps and parts that open". Both drives look out of the machine's right side, so the drawer comes out in +x.
 
 The CD-ROM drive is Toshiba's slim XM-4101B, as in rs6000_live.py: its whole front, with jack, wheel and eject key, is the front
-of the drawer and slides out between two strips. The drawer itself is what one clicks. Its lamp cannot travel: the lens stands
-on a light rod behind its window (ESTIMATE). The drive is drawn looking to -y, x counted from the machine's front, then turned.
+of the drawer and slides out between two strips. The drawer itself is what one clicks. The lamp behind its
+window goes along. The drive is drawn looking to -y, x counted from the machine's front, then turned.
 """
 
 import math
@@ -16,7 +16,7 @@ from parts import mark
 GREEN = "#5fe03c"
 LAMPS = {
     "lamp_power": {"on": "#b4f02a"},
-    "lamp_cd": {"on": GREEN},
+    "lamp_cd": {"on": GREEN, "rides": "tray_cd"},
     "lamp_monitor": {"on": GREEN},
     "lamp_caps": {"on": GREEN},
     "lamp_num": {"on": GREEN},
@@ -101,11 +101,11 @@ def fakes(m, f):
     well = block("fill_well", a - 1.2, b + 1.2, 11.8, 162, c - 1.2, d + 1.2, dark)
     geo.cut(well, [block("s", a, b, 10, 160, c, d)], dark)
     x0, x1, z0, z1 = WINDOW
-    rod = block("fill_rod", x0 + 0.6, x1 - 0.6, 2.0, 160.5, z0 + 0.4, z1 - 0.4, m["wheel"])
+    seat = block("live_tray_cd", x0 + 0.1, x1 - 0.1, 2.0, 9, z0 + 0.1, z1 - 0.1, m["wheel"])  # of the lamp
     low = block("fill_well", 45.5, 141.0, 7.9, 109, 6.5, 24.0, dark)
     geo.cut(low, [block("s", 47.0, 139.5, 6, 107, 8, 22.5)], dark)
     joint = block("fill_joint", *STRIPS, 6, 12.5, 32.5, 36.5, dark)  # the dark line between the two drives
-    return turned([body, *hub, well, rod, low, joint], f)
+    return turned([body, *hub, seat, well, low, joint], f)
 
 
 def pocket(ob, f, mat):

@@ -19,8 +19,8 @@ def controls(lamps, modules, tag, led, caps):
     out = {n: lamp("system", [ob], colour(n)) for n, ob in lamps.items()}
     out["lamp_supply"]["red"] = RED
     for i, (parts, (ready, busy)) in enumerate(modules):
-        out[f"lamp_ready_{i}"] = {**lamp("system", [ready], GREEN), "red": RED, "amber": YELLOW}
-        out[f"lamp_hd_{i}"] = lamp("system", [busy], BLUE)
+        out[f"lamp_ready_{i}"] = {**lamp("system", [ready], GREEN), "red": RED, "amber": YELLOW, "rides": f"tray_hd{i}"}
+        out[f"lamp_hd_{i}"] = {**lamp("system", [busy], BLUE), "rides": f"tray_hd{i}"}
         plate = [o for o in parts if o.name.startswith("module_plate")]
         out[f"tray_hd{i}"] = {
             "of": "system",
