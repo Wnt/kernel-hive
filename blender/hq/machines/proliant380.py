@@ -40,6 +40,8 @@ def materials(a):
         "opal": pl.material("opal", "#dad7ce", 0.55, normal=0.2, **g),
         "lid": pl.material("lid", "#b4bab9", 0.5, 0.15, normal=0.12, **g),
         "galv": pl.material("galv", "#b9bcb8", 0.45, 0.3, normal=0.05, **g),
+        # the plates of the rear wall: pale in the photos of the supply, though they face away from the light
+        "zincrear": pl.material("zincrear", "#c3c7c5", 0.45, 0.2, normal=0.05, **g),
         "zinc": pl.material("zinc", "#b3b5b1", 0.45, 0.35, normal=0.05, **g),
         "silver": pl.material("silver", "#8f8c86", 0.42, 0.5, normal=0.1, **g),
         "steel": pl.material("steel", "#c9c9c6", 0.28, 0.9),
@@ -58,7 +60,7 @@ def materials(a):
 def server(m, arts):
     """(chassis with everything in it, lid) in the server's own frame."""
     moving, still = live.drawer(m, arts)
-    body = case.chassis(m) + front.front(m, arts) + drives.drives(m, arts) + rear.rear(m, arts) + moving + still
+    body = case.chassis(m) + front.front(m, arts) + drives.drives(m, arts) + rear.rear(m | {"galv": m["zincrear"], "zinc": m["zincrear"]}, arts) + moving + still
     return body, case.lid(m, arts)
 
 
