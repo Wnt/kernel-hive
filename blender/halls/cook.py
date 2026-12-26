@@ -762,9 +762,9 @@ def main():
         print(f"[{time.time() - started:5.0f}s]", *words, flush=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    exact = collection.exact_pieces(args.hq) if args.hq else {}
-    helper = (collection.Helper(args.out, exact, collection.boxes(args.hq), collection.standing(args.hq),
-                                collection.solid_parts(args.hq), collection.loose_ends(args.hq)) if args.hq
+    exact = collection.exact_pieces(args.hq, args.part == "aula") if args.hq else {}
+    helper = (collection.Helper(args.out, exact, collection.boxes(args.hq, args.part == "aula"), collection.standing(args.hq),
+                                collection.solid_parts(args.hq, args.part == "aula"), collection.loose_ends(args.hq)) if args.hq
               else collection.Helper(args.out))
     kit = Kit()
     concept = importlib.import_module(args.concept)

@@ -16,7 +16,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from collection import exact_models, lineup
+from collection import exact_models, joined, lineup
 from PIL import Image
 from rooms import on_floor, set_years
 
@@ -109,8 +109,8 @@ def main():
                 machine["hq"] = models[machine["id"]]["id"]
                 machine["machine"] = models[machine["id"]]["machine"]
                 used_models[machine["hq"]] = models[machine["id"]]
-                if "with" in models[machine["id"]]:
-                    machine["with"] = models[machine["id"]]["with"]
+                if beside := joined(machine["id"], models[machine["id"]], alone=not i):
+                    machine["with"] = [{key: other[key] for key in other if key not in ("stations", "extra")} for other in beside]
                     used_models |= {other["model"]: by_id[other["model"]] for other in machine["with"]}
                 units = openable(args.hq, machine["hq"])
                 units += joined_openable(args.hq, by_id, machine.get("with", ()))
