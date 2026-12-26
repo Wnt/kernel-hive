@@ -45,6 +45,14 @@ struct Shared {
     asked: Notify,
 }
 
+impl Shared {
+    async fn watched(&self) {
+        while self.tx.receiver_count() == 0 {
+            self.asked.notified().await;
+        }
+    }
+}
+
 static SHARED: OnceLock<Shared> = OnceLock::new();
 
 fn shared() -> &'static Shared {
@@ -70,6 +78,15 @@ pub fn subscribe() -> Option<watch::Receiver<String>> {
     rx.mark_changed();
     shared.asked.notify_one();
     Some(rx)
+}
+
+/// Returns when somebody watches the lamps.
+pub async fn watched() {
+    shared().watched().await;
+}
+
+pub fn is_watched() -> bool {
+    shared().tx.receiver_count() > 0
 }
 
 /// The lamps of an emulator that tells of them itself.
@@ -119,9 +136,7 @@ fn told(by: &str, lit: &BTreeMap<String, bool>) -> String {
 
 async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
     loop {
-        while shared.tx.receiver_count() == 0 {
-            shared.asked.notified().await;
-        }
+        shared.watched().await;
         let mut drives = Drives::default();
         let mut monitor = None;
         let mut look = 0u32;
