@@ -48,10 +48,12 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `svi738` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi738.md](../guests/svi738.md) |
 | `minix2` | `mined letter.txt`, the system's own editor | On the paper guide |
 | `xenix` | `vi letter.txt` | On the paper guide |
+| `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |
+| `armeval` | Paper guide: `TWIN` opens Acorn's editor | Added to the disc, [armeval.md](../guests/armeval.md) |
 
 `aix432` and `tru64` have the CDE Text Editor on the front panel, one click away.
 `domainos` is hidden from the floor and unstable, so it was left alone.
-Machines where nothing fits, and get no substitute: `gt40`, `bootos`, `sculpt`, `ravynos`, `hpm477`.
+Machines where nothing fits, and get no substitute: `gt40`, `bootos`, `sculpt`, `ravynos`, `hpm477`, `mpf2`.
 
 ## Traps when you prepare such a scene
 
