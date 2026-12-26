@@ -18,6 +18,7 @@ import pipeline as pl
 from commodore import swatch
 from machines import paint, place
 from machines import palm_art as prints
+from commodore_live import named
 from machines import palm_cradle as dock
 from machines import palm_unit as unit
 
@@ -108,6 +109,10 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
     keys = controls(body)
     t = math.radians(dock.TILT)
+    sync = named(stand, "sync", "d_sync")
+    co = [v.co for o in sync for v in o.data.vertices]
+    at = tuple((min(c[i] for c in co) + max(c[i] for c in co)) / 2 for i in range(3))
+    keys["button_hotsync"] = {"of": "cables", "parts": sync, "at": at, "press": (0, 0.8 * math.cos(t), -0.8 * math.sin(t)), "name": "HotSync button"}
     return {
         "controls": keys,
         "groups": {"system": body, "cables": stand},
