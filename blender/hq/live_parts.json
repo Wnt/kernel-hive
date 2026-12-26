@@ -1,6 +1,6 @@
 {
  "gateway": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "saving", "caps", "num", "scroll", "program"], "opens": ["tray_cd", "flap_fd0", "flap_monitor"], "ask": "settled: power is the right lamp of the control block, disk the left one; lamp_saving is the display's POWER SAVING lamp, off in normal use; lamp_program is the AnyKey's fourth lamp, lit only while a key is being programmed"},
- "dim8100": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "net", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_front"], "ask": "whether the front cover opens; the diagnostic lamps are all green on a machine that has started"},
+ "dim8100": {"wave": 1, "lamps": ["power", "hd", "cd", "cd2", "fd0", "net", "link", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "tray_cd2"], "ask": "settled: the front has no door; cd is the upper drive, cd2 the lower one; diag_0..3 at the rear are all green on a machine that has started (yellow in fault codes); power is green, yellow on a fault; net is the yellow activity lamp of the network socket, link its other one, lit while connected (green 10, orange 100 Mb/s)"},
  "c64": {"wave": 1, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "door_monitor"], "ask": ""},
  "a500": {"wave": 1, "lamps": ["power", "fd0", "monitor"], "opens": ["door_monitor"], "ask": ""},
  "ibm5160": {"wave": 1, "lamps": ["fd0", "hd", "monitor"], "opens": ["lever_fd0"], "ask": "the door of the full-height drive hangs on its lever"},
