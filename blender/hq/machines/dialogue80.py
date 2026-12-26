@@ -7,6 +7,7 @@ import geo
 import openable
 from machines import dialogue80_art, dialogue80_case, dialogue80_keys, paint, place
 from machines import dialogue80_layout as lay
+from machines import dialogue80_live as live
 from machines import dialogue80_open as opened
 
 KEYS = tuple(p + q for p, q in zip(lay.KEYS, lay.TERM, strict=True))
@@ -88,6 +89,7 @@ def build(a, arts):
 
     return {
         "groups": {"terminal": term, "keyboard": keys, "cables": [*rear, *lead]},
+        "controls": live.controls(keys),
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": (),
         "ao_size": {"terminal": (2048, 2048), "keyboard": (2048, 1024), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},

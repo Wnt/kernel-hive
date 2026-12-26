@@ -85,7 +85,7 @@
  "star8010": {"wave": 4, "lamps": ["mp_0..27"], "opens": ["flap_panel", "door_fd0"], "ask": "settled: mp are the 28 segments of the four red digits of the maintenance panel, seven for each digit from the left, in the order a to g; they show the MP code, 8000 on a machine that runs (0, 1, 2, 3, 4, 5, 6 and then a to f of the other three). The diskette drive has a door and a push bar (Shugart SA850), no lever; no lamp is seen on it"},
  "xdr6085": {"wave": 4, "lamps": ["power"], "opens": [], "ask": "settled: green, in a groove under the power switch; the display and the keyboard have no lamps; three red start-up lamps exist too (dark in use), but no source shows where"},
  "m477": {"wave": 4, "lamps": ["power", "net"], "opens": [], "ask": ""},
- "dialogue80": {"wave": 4, "lamps": [], "opens": [], "ask": "any lamps on the keyboard"},
+ "dialogue80": {"wave": 4, "lamps": ["caps"], "opens": [], "ask": "settled: a red window in the CAPS LOCK key, whose cap alone is open underneath; no other lamp on the keyboard or the display"},
  "crayxmp": {"wave": 4, "lamps": [], "opens": [], "ask": "lamps of the control panel"},
 
  "o2": {"wave": 5, "lamps": ["power"], "opens": ["door_cd", "tray_cd"], "ask": ""},
