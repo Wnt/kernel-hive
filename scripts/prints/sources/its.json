@@ -1,1 +1,1 @@
-{"file": "its/work/emulator.log", "cut": "log", "name": "CONSOLE"}
+{"file": "its/work/emulator.log", "cut": "log", "name": "CONSOLE", "drop": "^PDP-10 simulator |^/work/boot-|^%SIM-"}
