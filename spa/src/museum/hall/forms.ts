@@ -24,8 +24,8 @@ export const STEP = 50;
 /** A roll without holes, for 1,056 dots. */
 export const ROLL: Form = { line: 1056, columns: 132, roll: 1100, raster: true, paper: PAPER, ink: INK };
 /** 14 7/8 inches, 132 characters at ten to the inch. */
-export const WIDE_RULED: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, rules: '#c4cece', paper: '#e8e6da', ink: '#3a3648' };
-export const WIDE_BARS: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, bars: '#dde9e1', paper: '#eeeee8', ink: '#4c4c56' };
+export const WIDE_RULED: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, rules: '#c4cece', paper: '#e8e6da', ink: '#1c1926' };
+export const WIDE_BARS: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, bars: '#dde9e1', paper: '#eeeee8', ink: '#1e1e26' };
 
 /** 9 1/2 inches with the holes, 80 characters at ten to the inch. */
 export const NARROW: Form = { line: 800, columns: 80, roll: 950, holes: true, paper: PAPER, ink: INK };

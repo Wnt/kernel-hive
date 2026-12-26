@@ -260,7 +260,8 @@ class ConsolePaper extends Paper<ConsolePrinter> {
     const most = Math.floor(foot / PITCH);
     const rows = this.lines.slice(Math.max(0, on - most), on)
       .flatMap((text, i, all) => (text.trim() ? [{ y: foot - (all.length - i) * PITCH, text: text.trimEnd().slice(0, form.columns) }] : []));
-    drawBlock(pen, { rows, high: foot }, form, (form.roll - form.line) / 2, 0, 0.5);
+    // Two characters in, clear of the tractor; and as dark as seen from the visitor's place needs.
+    drawBlock(pen, { rows, high: foot }, form, (form.roll - form.line) / 2 + (2 * form.line) / form.columns, 0, 1.6);
     pen.restore();
     picture.needsUpdate = true;
     this.drawn = on;
