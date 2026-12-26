@@ -326,13 +326,13 @@ def open_kit(a, arts):
     tx, ty, tz = un.TIE
     cables = []
 
-    def cable(a, b, wires, r):
+    def cable(a, b, wires, r, **more):
         """A row of wires; a missing one (None) leaves its place empty, so the row is split there."""
         n = len(wires)
         for i, j in ((0, n),) if None not in wires else ((0, wires.index(None)), (wires.index(None) + 1, n)):
             shift = (i + j - n) / 2
             ends = [op.end(q[0], p(*[q[1][e] + q[3][e] * shift for e in range(3)]), q[2], q[3]) for q in (a, b)]
-            cables.append({"a": ends[0], "b": ends[1], "wires": wires[i:j], "r": r})
+            cables.append({"a": ends[0], "b": ends[1], "wires": wires[i:j], "r": r, **more})
 
     for j, row in enumerate(un.MAIN):
         s = j - 0.5
@@ -368,10 +368,11 @@ def open_kit(a, arts):
         0.72,
     )
     cable(
-        ("panel_board", (-6, -118, 97), (0, 0.6, -1), (1.2, 0, 0)),
-        ("connector_panel", (x0 - 13, yp, zp), (-1, 0, 0), (0, 1.3, 0)),
+        ("panel_board", (-6, -118, 97), (0.05, 0.56, -0.83), (1.2, 0, 0)),
+        ("connector_panel", (x0 - 13, yp, zp), (-0.81, -0.37, 0.46), (0, 1.3, 0)),
         flat[:10],
         0.7,
+        reach=[15, 35],
     )
     cable(
         ("speaker", (6, -119, 178), (0, 0.8, -0.5), (1.6, 0, 0)),
