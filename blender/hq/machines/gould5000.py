@@ -42,7 +42,7 @@ def materials(a):
     return {
         "case": pl.material("case", "#38393c", 0.55, normal=0.4, **g),
         "black": pl.material("black", "#1e1e20", 0.5, normal=0.6, **g),
-        "front": pl.material("front", "#b4b6b5", 0.55, normal=0.4, **g),
+        "front": pl.material("front", "#8b8d8c", 0.55, normal=0.4, **g),
         "bed": pl.material("bed", "#85868a", 0.42),
         "steel": pl.material("steel", "#b9bab8", 0.35, 0.9),
         "dark": pl.material("dark", "#101012", 0.7),

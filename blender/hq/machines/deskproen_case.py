@@ -206,27 +206,22 @@ def strip(m, arts):
 
 
 def cdrom(m, arts):
-    """Front of a 5.25-inch CD-ROM drive, 148.6 x 41.3: blank tray, headphone jack, volume wheel, lamp, eject."""
+    """Front of the CD-RW drive of unit F2, 148.6 x 41.3 (frame gq_pBDOTGX0 01m50s): printed disc mark on the tray, a pressed
+    one below it, lamp in a dish, pin hole, eject."""
     x0, z0, y = CD[0] - 74.3, CD[1], CD[2]
-    up = z0 + 41.3
+    tx = x0 + 75.2
     face = geo.box("cdface", (148.6, 9, 41.3), (CD[0], y + 4.5, z0), m["drive"], 0.7, 2)
-    geo.cut(face, [geo.box("c", (136.6, 40, 21.6), (x0 + 73.7, y, up - 25.2), None, 0)], m["groove"])
-    geo.cut(face, [geo.box("c", (14.6, 6, 5.0), (x0 + 28.2, y, up - 36.2), None, 0)], m["drive"])
-    out = [face, *live.tag("tray_cd", geo.box("tray", (135.8, 3.2, 19.1), (x0 + 73.7, y + 1.4, up - 24.8), m["drive"], 0.8, 2))]
-    out += live.cd_tray(m, x0 + 73.7, y + 3.0, up - 25.2, y + 9.0)
-    z = up - 33.4
-    j = [(ports.circle(3.5, 20), y + 0.1), (ports.circle(3.1, 20), y - 0.4), (ports.circle(1.9, 20), y - 0.4), (ports.circle(1.8, 20), y + 1.5)]
-    out.append(ports.turned("cdjack", j, m["black"], x0 + 8.6, z, False, True))
-    n = 28
-    rim = [[(x, y + 5.2 + (6.0 - (0.35 if i % 2 else 0)) * math.sin(2 * math.pi * i / n), z + (6.0 - (0.35 if i % 2 else 0)) * math.cos(2 * math.pi * i / n)) for i in range(n)]
-           for x in (x0 + 23.2, x0 + 33.2)]  # fmt: skip
-    wheel = geo.loft("wheel", [[geo.Vector(p) for p in lp] for lp in rim], m["drive"])
-    geo.cut(wheel, [geo.box("c", (20, 20, 20), (x0 + 28.2, y + 12, z - 10), None, 0)])
-    out.append(wheel)
-    out += live.tag("lamp_cd", geo.box("cdlamp", (6.4, 1.2, 2.4), (x0 + 49.6, y + 0.3, z - 1.2), m["led"], 0.3, 1))
-    out += live.tag("button_cd", geo.box("cdeject", (16, 5, 5.2), (x0 + 128.6, y + 0.6, z - 2.6), m["drive"], 1.6, 2))
-    out.append(geo.cylinder("cdpin", 0.7, y - 0.05, y + 1, "y", m["void"], (x0 + 57, up - 28.2), 8))
-    for name, x, zz, w in (("cd", 98, z, 11.5), ("ieject", 128.6, z + 5.0, 3.6), ("iphones", 8.6, z + 5.6, 3.6)):
+    geo.cut(face, [geo.prism("c", geo.rrect(135.6, 21.2, 1.6, 2, tx, z0 + 26.5), "y", y - 20, y + 20, None)], m["groove"])
+    lx, ex, z = x0 + 98.4, x0 + 132.1, z0 + 7.7
+    geo.cut(face, [geo.prism("c", geo.rrect(8.2, 4.4, 2.1, 4, lx, z), "y", y - 2, y + 0.9, None)], m["drive"])
+    geo.cut(face, [geo.prism("c", geo.rrect(15.6, 5.8, 2.0, 3, ex, z), "y", y - 2, y + 3, None)], m["groove"])
+    out = [face, *live.tag("tray_cd", geo.box("tray", (133.2, 3.2, 18.7), (tx, y + 1.4, z0 + 16.9), m["drive"], 0.8, 2))]
+    out += live.cd_tray(m, tx, y + 3.0, z0 + 15.9, y + 9.0)
+    out += live.tag("lamp_cd", geo.prism("cdlamp", geo.rrect(6.0, 2.3, 1.1, 3, lx, z), "y", y + 0.35, y + 1.5, m["led"]))
+    out += live.tag("button_cd", geo.box("cdeject", (14.8, 5, 5.0), (ex, y + 1.4, z - 2.5), m["drive"], 1.6, 2))
+    out.append(geo.cylinder("cdpin", 0.7, y - 0.05, y + 1, "y", m["void"], (x0 + 102.6, z0 + 13.3), 8))
+    out += live.tag("tray_cd", parts.wide(m, arts, "cdrw", 13.6, (x0 + 76.2, y - 0.28, z0 + 25.9)))
+    for name, x, zz, w in (("cd", 36.9, z0 + 8.3, 12.6), ("ieject", 132.1, z0 + 13.2, 3.6)):
         out.append(parts.wide(m, arts, name, w, (x0 + x, y - 0.08, zz)))
     return out
 

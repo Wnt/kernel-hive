@@ -82,7 +82,7 @@ ZYg 04m10 = the same door of a 2F from the front. The keyboard FMT-KB105 has **n
 | Item | Modelled | Source | Status |
 |---|---|---|---|
 | `lamp_power` | round lens left of the word POWER, yellow-green when lit, dark green when off | A/04 (off), LIT | colour from LIT |
-| `lamp_cd` | the word CD under a bracket in the label sheet; faint lines when off, green while a disc is read | A/04 (off), LIT 1 | colour from LIT; size SCALED |
+| `lamp_cd` | the word CD in a closed frame in the label sheet; faint lines when off, green while a disc is read | A/04 (off), LIT 1 | colour from LIT; size SCALED |
 | `lamp_level_0..9` | ten bars from MIN to MAX, seven green, three red: the sound level | LIT 2 (green bars), front board of a 20F (`sisus-etupaneeli-2.jpg`: 7 green, 3 red) | count from the 20F; the red when lit ESTIMATE |
 | `lamp_fd0`, `lamp_fd1` | window 5.4 x 2.7 mm in the front of each drive | A/03, 04: a dark reddish window when off | place SCALED; red when lit ESTIMATE, no photo of a lit one |
 | `lamp_monitor` | round lens over the display's button, green | LIT 1 and 2, `video-frames/fmtowns/monitor` | from the photos |

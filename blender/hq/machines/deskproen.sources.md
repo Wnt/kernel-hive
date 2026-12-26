@@ -26,7 +26,7 @@ U = `ebay-2026-12-22/compaq-deskpro-en/820000800004`, V = `ebay-2026-12-22/compa
 | Colours | off-white front, light lid, greyer pan and strip, pale zinc, orange voltage switch, light blue VGA socket | F2 01m50s, 02m05s, 03m00s; hw-refs/case-variants/pizzabox-e.jpg; the yellowed plastic of the listings is not copied | SCALED by eye |
 | Red COMPAQ and its hollow | 34 mm wide logo with its middle at 55 % of the height of the hollow, letters drawn as outlines | U/01, V/01, F2 01m50s | SCALED, height +/- 2 mm |
 | Diskette front | niche with sloping sides, the right one wider; slot with a dip in the lower lip and a rise in the upper edge at its middle, lamp, round button | F2 01m50s, 9.37 pixels to the mm from the width of the 5.25-inch drive; U/01 | SCALED; depth of the niche and of the roll below the lip ESTIMATE |
-| CD-ROM front | blank tray, headphone jack, volume wheel, lamp, disc mark, eject | sister model: Compaq drive of the wide Deskpro EN, ebay-2026-12-22/compaq-deskpro-en/178468110696/02. Both SFF units have later drives. 148.6 x 41.3 mm is the 5.25-inch half-height standard | SCALED, from a SISTER MODEL |
+| CD-RW front | 148.6 x 41.3 mm (5.25-inch half-height standard); tray 133 x 18.7 mm (19.4 in the frame, kept lower so that it clears the front's edge) with the printed COMPACT disc Recordable ReWritable mark, pressed disc mark, lamp in a dish, pin hole, eject | F2 01m50s, 7.46 pixels to the mm: the drive of the unit whose inside is modelled, label CED-8120B(M21). It replaces the CD-ROM front of a sister model | SCALED; pressing depths ESTIMATE |
 | Windows 2000 and Intel stickers | 19.3 x 28.9 and 19.7 x 23.4 mm; flag and lettering drawn from points read off the pictures, small type in Nimbus Sans | F2 01m50s; U/01 | SCALED |
 | Lower strip | power lamp and button, disk lamp, microphone and headphone jacks in 13 mm cones with signs, "Deskpro EN", seven openings underneath | F2 01m50s, 03m15s; U/01, 04; V/01 | SCALED |
 | Lid | sheet U; release buttons with a round dish on both sides, outline read off F2 02m05s; 13 x 10 round holes on the right only, printed on both sides of the sheet; pressed marks | F1 00m10s, F2 02m05s, 03m05s; U/06, 02, 03 | SCALED; height of the button ESTIMATE |
@@ -47,7 +47,7 @@ U = `ebay-2026-12-22/compaq-deskpro-en/820000800004`, V = `ebay-2026-12-22/compa
 | Keyboard and mouse plugs | purple and green mini-DIN | colours of the printed strip on the rear, V/10 | ESTIMATE; request 85, 86 closed, no photo in any source we may use |
 | Mains cords | left out on both machines | - | - |
 
-Left out as not part of the machine: owner and seller stickers, serial numbers, the later DVD drives, yellowing.
+Left out as not part of the machine: owner and seller stickers, serial numbers, the later drives of U and V, yellowing.
 The gallery photos posters/win2000/gallery/03 and 04 show a hard disk and an open interior, not this case, so the page has no photo.
 
 ## Inside
@@ -63,7 +63,7 @@ are named by their video. Frames are in video-frames/deskproen/ (`internals`, `p
 | Riser board | "SFF RISER BD. ASSY 010636-001", three PCI slots, edge connector, capacitors | F2 05m50s | SCALED |
 | Slot frame, drive cage, chassis inside | outline, slots, holes, spring latch, front hinge | F2 04m30s, 05m10s; khDXoXODpqw; tYIxP5Ndxp4 | SCALED; depth of flanges ESTIMATE |
 | Hard disk | Seagate Barracuda ATA III, ST320414A, 20 GB | F2 04m30s | SCALED on the 101.6 mm standard width |
-| CD-ROM drive | lid pressings and label, CED-8120B(M21) | F2 04m30s, squared up on the 146 mm width | SCALED |
+| CD-RW drive | lid pressings and label, CED-8120B(M21) | F2 04m30s, squared up on the 146 mm width | SCALED |
 | Diskette drive | body and front | F2 05m10s, `drives` | SCALED; label ESTIMATE |
 | Rear end of the diskette drive | cover cut short on one side, circuit board, head motor, power socket beside the flat-cable plug | khDXoXODpqw 03m25s shows the motor and the green board on this case; places from C/5588, 5589, a drive of the 1998 unit | SCALED, places from a SISTER MODEL |
 | Fan of the supply | two square flanges with the round barrel between them, screw points in the open corners, domed wire guard of five rings | F2 04m30s, 05m10s from above; C/5582, 5588, 5589 from the side: the 1998 supply has the same fan | SCALED |
@@ -72,7 +72,7 @@ are named by their video. Frames are in video-frames/deskproen/ (`internals`, `p
 | Flat cables, power leads | plugs, colours, pull tabs | F2 04m30s to 06m50s | SCALED; the exact folds ESTIMATE; the lead of the hood lock is a part of its own, its plug place ESTIMATE |
 | Cooler | frame, fan, lead with its red plug | F2 06m50s | SCALED from above; height and fins ESTIMATE |
 | Solder sides of both boards | pins at the places of the parts above | none | ESTIMATE |
-| Undersides of both drives, rear end of the CD-ROM drive | plain sheet, sockets in the usual order | none | ESTIMATE |
+| Undersides of both drives, rear end of the CD-RW drive | plain sheet, sockets in the usual order | none | ESTIMATE |
 | Order of the steps | hood, drives swung up, supply, slot frame, board | pictograms on the supply label, F2 04m05s to 06m50s | the last steps ESTIMATE |
 
 Left out: serial numbers, dates and bar code numbers of the single machines.
@@ -86,14 +86,14 @@ HOOD = label inside the hood, F `logos/` NB-2ROTBIxk 03m05s. SRG = service guide
 |---|---|---|---|
 | `lamp_power` | lower strip, left of the power button: F2 01m50s | HOOD: green, on = computer on; green, blinking = suspend; red = fault | green: HOOD, and SEEN lit in F1 01m00s; red: HOOD |
 | `lamp_hd` | lower strip, right of the button, beside the disk mark: F2 01m50s | SRG: "Flashes when an ATAPI device, such as the hard drive, is active" | green ESTIMATE |
-| `lamp_cd` | small window of the CD-ROM drive: `178468110696/02` (SISTER MODEL) | SRG: "CD-ROM Drive Busy Indicator" | green ESTIMATE |
+| `lamp_cd` | small window of the CD-RW drive: F2 01m50s | SRG: "CD-ROM Drive Busy Indicator" | green ESTIMATE |
 | `lamp_fd0` | round lamp under the diskette slot: F2 01m50s | SRG: "Diskette Drive Activity Light" | green ESTIMATE |
 | `lamp_monitor` | left of the MV540's power button: M/03 | power | yellow-green, SEEN lit in M/03 |
 | `lamp_num`, `lamp_caps`, `lamp_scroll` | the three slots of the keyboard's lamp field: C/5591 | the three locks; HOOD: they flash for faults | green: HOOD; tone ESTIMATE |
 
 | Part | How it opens | Source | Status |
 |---|---|---|---|
-| `tray_cd` | door and tray come 122 mm out in 1.6 s; `button_cd` goes in 1 mm. The door is 19.1 mm high, so that it clears the edge of the front above it; the slim gap over the door is seen in F2 01m50s, on another drive | SRG: "CD-ROM Eject Button" | tray, its colour, inside and travel ESTIMATE |
+| `tray_cd` | door and tray come 122 mm out in 1.6 s; `button_cd` goes in 1 mm. The door is 18.7 mm high, so that it clears the edge of the front above it; the slim gap over the door is seen in F2 01m50s | SRG: "CD-ROM Eject Button" | tray, its colour, inside and travel ESTIMATE |
 | `flap_fd0` | the brownish flap behind the slot turns inwards and up; a dark gap stays under it in the finger dip | flap and gap SEEN in F2 01m50s | way of turning and inside ESTIMATE |
 | `button_fd0` | goes in 2 mm, works no part | SRG: "Diskette Eject Button" | travel ESTIMATE |
 

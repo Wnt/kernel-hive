@@ -75,6 +75,15 @@ A device beside the machine that an emulator plays along with it writes its disp
 `SH_DISPLAY_TEXT` (`display_text.rs`): `mt32:20:mt32.lcd` is the MT-32 of the Atari ST. The text goes out with the lamps, and the
 hall writes it on the pane that the model names `lcd` (`hall/display.ts`).
 
+The light panels of the Connection Machine CM-5 are sixteen nodes, `led_0` to `led_15`; each holds one lamp in every row of all the
+boards. The hall does not play them yet, so they stay dark. The player: keep five or six of them lit, for example 0, 1, 3, 7, 8 and 12, and at
+each step light `(k + step) % 16` for every k of the set. Bands of four rows then run left and right in turn, as in the machine's own interleaved
+modes. Change one member of the set now and then for the random look. Which row belongs to which phase is an ESTIMATE.
+
+The Connection Machine CM-2 has sixteen such nodes too, `leds_front_0` to `leds_front_7` and `leds_rear_0` to `leds_rear_7`, each with 64 lamps
+scattered over every door of its face. They are not played yet either. The player: every 100 to 250 ms switch each node on or off at random, half
+of them lit on average; all dark while the machine is off.
+
 A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0`, `lsi_run`, `ready_<n>`, `addressing_22` and `<word>_power`, `_ready`, `_normal`, `_confidence_a<n>`
 are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
 

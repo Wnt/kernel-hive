@@ -187,7 +187,7 @@ def disk(m, arts):
 
 
 def cdrom(m, arts):
-    """CD-ROM drive behind its front: painted lid with its pressed marks, black plastic end with the sockets."""
+    """CD-RW drive behind its front: painted lid with its pressed marks, black plastic end with the sockets."""
     x, y, z = CD
     out = [geo.box("cdbody", (146, 181, 41.0), (x, y + 90.5, z), m["grey"], 0.6, 1)]
     k = Kit(arts)

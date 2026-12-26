@@ -79,7 +79,7 @@ def front(m, arts, i):
         (-186.2, 11),
         (-207.8, 11),
     ]
-    out.append(kit.paint(geo.prism("tab", tab, "z", 8.4, 17.9, m["print"], 0.5, 1), m, arts, "burgundy"))
+    out.append(kit.paint(geo.prism("tab", tab, "z", 8.4, 17.9, m["print"], 0.5, 1), m, arts, "tab"))
     out.append(kit.block("joint", -186.0, -183.2, 2.6, 12, 9.4, 16.8, k, 0.3))
     out.append(kit.block("label", -131.2, -100.0, FACE, 13, 8.3, 30.3, k, 0.5))
     out.append(kit.pic(m, arts, "drivelabel", -131.0, -100.2, 8.5, 30.1, FACE - 0.05))
@@ -96,6 +96,10 @@ def front(m, arts, i):
             arts["emboss"][0],
         )
     )
+    # row of air slots in the lever's top edge, under the window
+    for j in range(9):
+        x = -162.0 + j * 3.4
+        out.append(kit.block("d_vent", x, x + 1.7, 2.6, 6.0, 17.4, 18.0, m["dark"], 0))
     # block with the lamp window, bowed like the lever, the yellow label on its back
     a, b = MIDDLE
     top = [(a + (b - a) * j / 6, 3.4 - 5.2 * (j / 6) * (1 - j / 6)) for j in range(7)] + [(b, 41), (a, 41)]
@@ -145,4 +149,6 @@ def drives(m, arts):
         out += lift(front(m, arts, i), i)
     # dark behind the row
     out.append(kit.block("fill_bay", -209.5, -80.6, 48, 50, 5.5, 122, m["dark"]))
+    # wall of the drive cage beside the row; the open version has the whole cage instead
+    out.append(kit.block("fill_wall", -80.4, -79.6, 8, 48, 5.5, 122, m["galv"]))
     return out

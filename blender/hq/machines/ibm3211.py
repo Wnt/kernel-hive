@@ -36,9 +36,9 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     return {
-        "front": pl.material("front", "#2b2d31", 0.5, normal=0.25, **g),
+        "front": pl.material("front", "#26282c", 0.5, normal=0.25, **g),
         "white": pl.material("white", "#dcdcd6", 0.5, normal=0.25, **g),
-        "black": pl.material("black", "#202124", 0.45, normal=0.25, **g),
+        "black": pl.material("black", "#18191b", 0.45, normal=0.25, **g),
         "sheet": pl.material("sheet", "#ffffff", 0.7, tex=f"{a}/i32_sheet.png"),
         "decal": pl.material("decal", "#ffffff", 0.9, tex=f"{a}/i32_decals.png", blend=True),
         "paper": pl.material("paper", "#ffffff", 0.8, tex=f"{a}/i32_paper.png"),
@@ -135,7 +135,7 @@ def far(m):
         box(ix, lay.W - ix, iy, lay.D - iy, 0, lay.Z0, m["black"]),
     ]
     ry, rz, r = lay.ROLL
-    out.append(geo.cylinder("f", r, lay.PX1 - 4, 964, "x", m["sheet"], (ry, rz), 14))
+    out.append(geo.cylinder("f", r, lay.PX1 - 4, 1000, "x", m["sheet"], (ry, rz), 14))
     front = lay.SUPPLY  # the forms: supply with its sheet, pile with the sheet that comes down on it
     thick = [*front, (8.5, 122.0), (262.0, 122.0), (lay.PLANE + 5, 690.0)]
     y0, y1, z0, z1 = lay.PILE

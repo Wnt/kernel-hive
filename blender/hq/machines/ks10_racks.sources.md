@@ -110,7 +110,9 @@ C2 and C6 were scaled with fitted cameras (`ks10_racks_layout.py`); depths behin
 | Drawer from below | three units, four regulators | M1 fig. 5-4 | arrangement from the figure, sizes ESTIMATE |
 | H7130 power supply | 129 x 224 x 320, hung upside down on a hinge rod, plastic shield | C6, K5, T1 fig. 1-7 "swing mount" | SCALED; depth ESTIMATE; small print is grey lines |
 | H317-E panels | two, 16 plugs each | K3, K5, K6, T1 figs. 1-4, 1-7 | SCALED; depth place ESTIMATE |
-| Flat cables | heap of seven at the cage's left side, creased at different angles; five over the clamp bar; two down the right-hand bay; a blue one and a rolled grey one on the drawer's rear | C2, C6, K4 | place and look of the folds by eye; which cable goes where cannot be followed: ESTIMATE |
+| Flat cables | heap of five at the cage's left side in the four broad folds of C2, one more behind it; five over the clamp bar; two down the right-hand bay; a blue one and a rolled grey one on the drawer's rear | C2, C6, K4 | place and look of the folds by eye; which cable goes where cannot be followed: ESTIMATE |
+| Thick grey round cables at the rear | one from the lower clip across the front of the 861C to the foot of the right-hand post, 17 thick; two in a loop in the narrow bay, 19 and 15 | C6 | SCALED by the 861C; depths and ends ESTIMATE |
+| Rear end of the H7130 | bare aluminium, brighter than its broad side | C6 | by eye |
 | Console lines, coiled cord, ground wire | as seen | C2, C6 | routes simplified: ESTIMATE |
 | Clamp bar, slides, cable clips, cord guards | as seen | C2, C6 | SCALED; middle slide member ESTIMATE |
 | Order of opening | stabilizers before the drawer; drawer out and on end; power supply swings out | M1 ch. 5 | document; angles and travel ESTIMATE |

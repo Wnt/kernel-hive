@@ -39,14 +39,14 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "blue": pl.material("blue", "#304a63", 0.4, normal=0.07, **g),
+        "blue": pl.material("blue", "#284259", 0.4, normal=0.07, **g),
         "base": pl.material("base", "#272b37", 0.52, normal=0.16, **g),
-        "lid": pl.material("lid", "#232a37", 0.5, normal=0.14, **g),
+        "lid": pl.material("lid", "#1c222d", 0.5, normal=0.14, **g),
         "gran": pl.material("gran", "#c3c4bb", 0.55, speck=f"{a}/speck_gran.png", normal=0.2, **g),
         "key": pl.material("key", "#e4e5e2", 0.5, tex=f"{a}/o2_keys.png"),
         "keymod": pl.material("keymod", "#a4a9ae", 0.5, tex=f"{a}/o2_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.4, tex=f"{a}/o2_decals.png", blend=True),
-        "sheet": pl.material("sheet", "#ffffff", 0.5, tex=f"{a}/o2_sheet.png", shine=f"{a}/o2_shine.png"),
+        "sheet": pl.material("sheet", "#ffffff", 0.5, tex=f"{a}/o2_sheet.png", shine=f"{a}/o2_sheet_shine.png"),
         "print": None,
         "chrome": pl.material("chrome", "#e6e4de", 0.14, 1.0),
         "cable": pl.material("cable", "#a9aaa4", 0.55),
@@ -71,7 +71,7 @@ def leads(m):
         else:
             s += [(-50, y + 64, 3), (-138, y + 32, 3), (-158, -40, 3), (-150, -150, 3), (MOUSE[0][0] - AT[0] - 4, MOUSE[0][1] - AT[1] + 110, 4),
                   (MOUSE[0][0] - AT[0] + 6, MOUSE[0][1] - AT[1] + 62, 11)]  # fmt: skip
-        out.append(geo.tube("lead", s, 2.3, m["cable"], 6, 6))
+        out.append(geo.tube("lead", s, 2.3, m["cable"], 6, 9))
     # monitor lead in the flat panel adapter: black plug with two thumb buttons, thick black lead
     p = ports.grip("mdrplug", [(33, 9.5, 2, y + 4.4), (33, 9.5, 2, y + 20), (28, 9, 3, y + 26), (12, 9, 4, y + 31)] + ports.relief(9, y + 31, y + 46, 3, 7.4), m["cord"])
     out += o2_rear.upright([p], 47.9, 114.8)

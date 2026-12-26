@@ -1,5 +1,5 @@
 """The Deskpro EN SFF taken apart in the order of the pictures on its own power supply: hood, drives, power supply, card cage,
-board. The closed model gives the case, the CD-ROM front and all that shows at the rear; deskproen_boards.py and
+board. The closed model gives the case, the CD-RW front and all that shows at the rear; deskproen_boards.py and
 deskproen_units.py add the rest, set up as in the machine of video gq_pBDOTGX0. Sources: deskproen.sources.md, "Inside".
 """
 
@@ -242,7 +242,7 @@ def open_kit(a, arts):
     )
     add(
         "drive_cdrom",
-        "CD-ROM drive",
+        "CD-RW drive",
         units.cdrom(m, arts),
         [go(4, (0, 0, 75), 0.6, 1)],
         "Reads CDs. It is of the standard 5.25-inch size.",
@@ -270,7 +270,7 @@ def open_kit(a, arts):
     )
     add(
         "cable_cdrom",
-        "CD-ROM cable",
+        "CD-RW cable",
         units.cd_cable(m, arts),
         [out, back, go(4, (0, 230, 0), 0, 0.6), go(4, (45, 0, 0), 0.6, 1)],
         "Runs to the second channel on the board.",
@@ -292,7 +292,7 @@ def open_kit(a, arts):
         parent="drive_cage",
     )
     add("cable_power", "Drive power leads", units.drive_leads(m, arts), [up, go(3, (0, 0, 24), 0, 0.12), go(3, (0, 60, 40), 0.12, 0.35), turn(3, units.HINGE, ACROSS, -90, 0.35, 0.8), go(3, (150, -95, 70), 0.35, 0.8), go(5, (205, 45, -20), 0.65, 1)],
-        "One plug each for the hard disk and the CD-ROM drive.")  # fmt: skip
+        "One plug each for the hard disk and the CD-RW drive.")  # fmt: skip
     add(
         "cable_main",
         "Main power lead",

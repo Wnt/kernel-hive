@@ -40,7 +40,7 @@ def materials(a):
         "case": pl.material("case", "#cbc9bd", 0.58, normal=0.35, **g),
         "paint": pl.material("paint", "#d0d0c8", 0.5, normal=0.25, **g),
         "mon": pl.material("mon", "#d0ccbe", 0.56, normal=0.3, **g),
-        "shield": pl.material("shield", "#d9d5c9", 0.42, 0.35),
+        "shield": pl.material("shield", "#e2ded6", 0.34, 0.62),
         "steel": pl.material("steel", "#c2c2be", 0.32, 0.9),
         "key": pl.material("key", "#d6d2c5", 0.55, tex=f"{a}/gw_keys.png"),
         "keydark": pl.material("keydark", "#8f8e86", 0.55, tex=f"{a}/gw_keys.png"),

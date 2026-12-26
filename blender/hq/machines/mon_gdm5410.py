@@ -14,12 +14,11 @@ from machines import paint, place
 from machines import ultra80_art as ua
 from machines import ultra80_case as uc
 from machines import ultra80_desk as desk
+from machines import ultra80_live as live
 from machines import v120_layout as at
-from machines.dim8100_live import tag
 from machines.dl380g9_kit import cord
-from machines.ibm_live import gather
 
-GREEN = "#7be04c"
+LAMPS = ("lamp_monitor", "lamp_source_0", "lamp_source_1")
 LONG = 42.0  # the adapter: ESTIMATE, no picture of it was found
 
 
@@ -27,6 +26,7 @@ def art(a):
     decals, prints, _ = desk.artwork(a, usb=True)
     for n in ("kblogo", "lights"):
         del decals[n]
+    decals["osd"] = desk.controls(lamps=True)
     return ua.sheets(a, decals, prints, {"dark": ua.SWATCH["dark"]}, ("fan2",))
 
 
@@ -68,15 +68,13 @@ def lead(m):
 def build(a, arts):
     m = materials(a)
     parts, glass = desk.monitor(m, arts)
-    for ob in parts:
-        if ob.name.startswith("mlamp"):
-            tag("lamp_monitor", ob)
+    parts += live.monitor_lamps(m, parts)
     place([*parts, glass], at.MON)
     groups = {"monitor": parts, "cables": lead(m)}
     return {
         "groups": groups,
         "glass": glass,
-        "controls": gather({"monitor": parts}, {"lamp_monitor": {"on": GREEN}}, {}),
+        "controls": live.gather({"monitor": parts}, {n: d for n, d in live.DESK.items() if n in LAMPS}, {}),
         "ground": paint(m["mcase"]),
         "far": lambda: place(desk.far_monitor(m), at.MON),
         "far_size": 2048,

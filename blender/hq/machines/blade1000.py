@@ -4,6 +4,7 @@ import geo
 import ultra_ports as up
 from machines import blade1000_art, merge, paint, place
 from machines import blade1000_bezel as front
+from machines import blade1000_live as live
 from machines import blade1000_rear as ports
 from machines import ultra80 as u80
 from machines import ultra80_case as uc
@@ -29,6 +30,8 @@ def unit(m, arts):
     body = [*uc.chassis(m), *uc.rear_sheet(m, arts, cuts, ("fan1b", "fan2")), *uc.power_supply(m, arts), *col, *uc.stuffing(m)]
     body += rear.audio_card(m, arts) + rear.graphics_card(m, arts) + [rear.bracket(m, arts, i, (), "blank") for i in range(2, 7)]
     body += rear.sticker(m, arts)
+    core = next(ob for ob in body if ob.name.startswith("fill_core"))
+    live.make_room(core, [ob for ob in p["bezel"] if ob.name.startswith("fill_well")])
     body.append(mark(m, arts, "rating", 21.0, (uc.rx(140), uc.YB + 1.4, uc.rz(1122)), rear.RIGHT))
     return p, body
 
@@ -74,17 +77,19 @@ def build(a, arts):
     for parts in p.values():
         place(parts, AT_UNIT)
     mon, glass = desk.monitor(m, arts)
+    mon += live.monitor_lamps(m, mon)
     place([*mon, glass], AT_MON)
-    keys = place(desk.keyboard(m, arts, True), AT_KEYS)
+    keys = place([*desk.keyboard(m, arts, True), *live.key_lamps(m, arts)], AT_KEYS)
     mouse = place(desk.mouse(m, arts), AT_MOUSE, -8)
     merge(mouse, [(m["cord"], m["dark"])])
     leads = [*u80.monitor_lead(m, 540, 1), *u80.mains(m), *desk_leads(m, arts)]
     merge(leads, [(m["steel"], m["lead"])])
 
     def far():
-        return [*place([*uc.far(m), *place(front.far(m), (uc.XC, 0, 0))], AT_UNIT), *place(desk.far_monitor(m), AT_MON), *place(desk.far_keyboard(m), AT_KEYS), *place(desk.far_mouse(m), AT_MOUSE, -8)]
+        return [*place([*uc.far(m), *place(front.far(m, arts, (AT_UNIT[0] + uc.XC, *AT_UNIT[1:])), (uc.XC, 0, 0))], AT_UNIT), *place(desk.far_monitor(m), AT_MON), *place(desk.far_keyboard(m), AT_KEYS), *place(desk.far_mouse(m), AT_MOUSE, -8)]
 
     return {
+        "controls": live.controls({"system": p["bezel"], "monitor": mon, "keyboard": keys}),
         "groups": {"system": system, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": leads},
         "glass": glass,
         "ground": paint(m["cover"]),

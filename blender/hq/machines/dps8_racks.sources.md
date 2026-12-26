@@ -87,9 +87,11 @@ The figure is the CPU's; open-01 shows the same panel in an IOM, and the memory 
 |---|---|---|---|
 | `door_iom` | 115 degrees on its left edge, with the configuration panel | 476 wide, reaches 0.45 m in front and 0.2 m past the row's end | dwg-08, open-01 |
 | `door_mmu`, `door_cpu` | 90 degrees | reach 0.48 m in front | dwg-09, dwg-10 |
+| `door_iom_right`, `door_mmu_right` | 90 degrees on their right edge, after the left door | reach 0.48 m in front | open-02 for the inside of a right door; the angle is an ESTIMATE |
+| `door_cpu_right` | the same, 100 degrees, as in the opened cabinets; further it would cut into the end panel | as above | same |
 
-The right-hand front doors carry the operator's panels. A lamp cannot follow a moving part in the hall, so those doors stay shut there; they open in the opened model.
-For the same reason the small lamps of the SCU and syndrome panels, on the memory unit's left door, are drawn dark and are no lamps.
+The operator's panels hang on the right-hand front doors, and their eight lamps ride with them. The right door laps behind the left one, so the hall opens the left one first.
+The small lamps of the SCU and syndrome panels, on the memory unit's left door, are drawn dark and are no lamps.
 
 ## Inside
 

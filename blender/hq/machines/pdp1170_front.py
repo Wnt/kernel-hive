@@ -66,9 +66,9 @@ def cover(m):
 # --- RL02 disk drive --------------------------------------------------------------------
 
 
-def rl02(m, arts, unit, badge=True, inside=True):
-    """Cartridge drive with its unit plug: one pale front moulding with the pull and four keys, each a lamp. `inside` False:
-    without the plain body behind the front."""
+def rl02(m, arts, unit, badge=True):
+    """Cartridge drive with its unit plug: one pale front moulding with the pull and four keys, each a lamp. The drive behind
+    it: pdp1170_racks_live.drive."""
     d, top, cx, cz = -40.0, TEN, W / 2, TEN / 2
     front = shell("rl_front", W, TEN, 5, d, 0, m["cream"], cx, cz, 7)
 
@@ -93,11 +93,6 @@ def rl02(m, arts, unit, badge=True, inside=True):
     if badge:
         out.append(wide(m, arts, "digital_rl", 62, (68, d - 0.12, top - 150)))
         out.append(mark(m, arts, "rl02", 10.4, (120, d - 0.12, top - 149.4)))
-    if not inside:
-        return out
-    # the drive behind it, on its slides
-    out.append(geo.box("fill_drive", (440, 600, TEN - 12), (W / 2, 302, 3), m["sheet"], 2, 1))
-    out.append(geo.box("rl_lid", (444, 330, 5), (W / 2, 168, TEN - 10), m["sheet"], 2, 2))
     return out
 
 
