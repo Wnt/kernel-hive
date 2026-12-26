@@ -198,7 +198,7 @@ reboot is needed and the ICQ/retronet state survives.
    `C:\PRNSRC`. The UK guest layout types `\` with qcode `less`.
 5. Confirm the test page arrived in hpm477
    (`curl -s http://127.0.0.1:31477/api/pages`), then answer Yes. Close the
-   Printers window and the HiveBot greeting window, and run
+   Printers window, drag the HiveBot window clear of the icons, and run
    `labctl exec nt4 "rmdir /s /q C:\PRNSRC"`.
 6. Run
    `CPG_SETTLE=20 CPG_MASK="846,84,162x186 ICQ 2001b contact list…" checkpoint-guard recapture nt4`.
@@ -259,3 +259,11 @@ every other machine. Made by hand in the checkpoint on 2026-12-24.
   10.99.0.2). A rig with QEMU's own network hands out `.15`, which is tru64's, and no name
   server; the checkpoint keeps it. Cure: `ipconfig /release & ipconfig /renew`, then recapture
   (2026-12-25).
+
+## Start state: Paint and WordPad within reach
+
+The start state keeps the HiveBot chat window **open**, moved right of the icon columns
+(2026-12-26). A message always arrives within half a minute of a start, and a closed
+window opens again at the upper left, over the Paint and WordPad icons. So before a recapture drag its
+title bar to about 280,121; do not close it. Mask the contact
+list: `CPG_MASK="843,65,165x210 ICQ contact list"`.

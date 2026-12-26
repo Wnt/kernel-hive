@@ -246,7 +246,7 @@
     "snapshot": "golden",
     "mouse": "SKIP",
     "keyboard": "PASS",
-    "fixture": "Windows 2000 desktop at 1600x1200 True Color (VBEMP-NT/framebuf std VGA; software cursor now captured). Clean idle desktop, no open window."
+    "fixture": "Windows 2000 desktop at 1600x1200 True Color (VBEMP-NT/framebuf std VGA; software cursor now captured). The HiveBot chat window is open, clear of the desktop icons; WordPad and Paint are on the desktop."
   },
   "migrationExceptions": []
 }

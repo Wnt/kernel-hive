@@ -10,8 +10,8 @@ X, Y = (144, 806), (108, 1452)
 WHITE, BLACK = (196, 194, 186), (30, 28, 30)
 RED, ORANGE, PURPLE = (146, 46, 60), (184, 88, 44), (104, 82, 146)
 GREEN, YELLOW, BLUE, CREAM = (62, 112, 74), (206, 178, 48), (44, 92, 156), (222, 212, 180)
-PAIRS = {"purple": (PURPLE, (58, 44, 88)), "red": (RED, (78, 22, 34)), "white": (CREAM, (140, 132, 118)), "blue": (BLUE, (24, 48, 96)), "black": (WHITE, BLACK),
-         "orange": (ORANGE, (54, 30, 26))}  # fmt: skip
+PAIRS = {"purple": (PURPLE, (58, 44, 88)), "red": (RED, (78, 22, 34)), "white": ((206, 203, 194), (112, 107, 101)), "blue": (BLUE, (24, 48, 96)), "black": (WHITE, BLACK),
+         "orange": (ORANGE, (54, 30, 26)), "lilac": ((140, 118, 184), (92, 74, 136)), "rose": ((182, 84, 106), (112, 42, 60))}  # fmt: skip
 MODULES = [(202, 247), (333, 380), (465, 513), (599, 647), (730, 778)]
 PLUGS = (263, 286, 399, 416, 531, 548, 661, 681, 796)
 
@@ -98,7 +98,7 @@ def draw(k, runs=None, seed=6600):
         x1 = min(804, max(150, x + far))
         y1 = min(1394, max(500, y + rnd.uniform(-10, 120)))
         sag = rnd.uniform(4, 40)
-        pair([(x, y), ((x + x1) / 2, max(y, y1) + sag * 0.6), (x1, y1)], some("black", "black", "black", "orange", "purple", "red"), rnd.uniform(0.35, 0.62), 2.0)
+        pair([(x, y), ((x + x1) / 2, max(y, y1) + sag * 0.6), (x1, y1)], some("black", "black", "black", "black", "orange", "purple"), rnd.uniform(0.45, 0.8), 2.0)
     # leads out of the plugs of both rows, gathered below them
     for y0, reach in ((216, 74), (418, 90)):
         for x in PLUGS:
@@ -146,25 +146,41 @@ def draw(k, runs=None, seed=6600):
     for _ in range(110):
         x, y = rnd.uniform(260, 480), rnd.uniform(560, 900)
         pair([(x, y), (x + rnd.uniform(-16, 16), y + 180), (x + rnd.uniform(-30, 30), min(1390, y + rnd.uniform(320, 480)))], some("purple", "purple", "black"), rnd.uniform(0.55, 0.9), 2.2)
+    # red leads that loop along the right edge in the lower rows, photo KC
+    for _ in range(46):
+        y = rnd.uniform(960, 1360)
+        pair([(803, y), (rnd.uniform(782, 796), y + rnd.uniform(12, 26)), (802, y + rnd.uniform(30, 60))], some("red", "rose", "red"), rnd.uniform(0.75, 1), 1.9)
     # the bundles under the modelled ones
     for name, path, n, wide in runs or bundles():
         for _ in range(n):
-            j = [rnd.gauss(0, wide) for _ in path]
+            j = [rnd.gauss(0, wide * loose(i, len(path))) for i in range(len(path))]
             m = rnd.gauss(0, wide * 0.8)
-            pair([(x + m + v * 0.6, y + v * 0.8 - m * 0.4) for (x, y), v in zip(path, j, strict=True)], PAIRS.get(name, name), rnd.uniform(0.6, 1), 2.3)
+            g = [m * loose(i, len(path)) for i in range(len(path))]
+            pair([(x + u + v * 0.6, y + v * 0.8 - u * 0.4) for (x, y), v, u in zip(path, j, g, strict=True)], PAIRS.get(kin(name, rnd), name), rnd.uniform(0.6, 1), 2.3)
     return im.resize((round(W * k), round(HH * k)), art.Image.LANCZOS)
+
+
+def loose(i, n):
+    """A bundle is gathered where it starts and spreads on its way down."""
+    return 0.8 + 1.1 * i / max(1, n - 1)
+
+
+def kin(name, rnd):
+    """The strands of one bundle are not all of one shade."""
+    other = {"purple": "lilac", "red": "rose"}.get(name)
+    return other if other and rnd.random() < 0.4 else name
 
 
 def bundles():
     """(colour, path, number of pairs, half width)."""
     return [
         ("orange", [(200, 322), (300, 335), (420, 318), (470, 330)], 22, 7),
-        ("white", [(162, 182), (178, 300), (190, 430), (180, 620), (172, 800), (178, 1010)], 46, 11),
+        ("white", [(162, 182), (178, 300), (190, 430), (180, 620), (172, 800), (178, 1010)], 60, 11),
         ("white", [(214, 560), (240, 620), (300, 668), (430, 690)], 14, 4),
-        ("red", [(694, 322), (600, 326), (500, 330), (440, 344), (430, 460), (424, 600), (440, 720)], 30, 6),
-        ("red", [(694, 322), (706, 400), (712, 560), (716, 700), (736, 860)], 22, 6),
-        ("red", [(440, 720), (490, 800), (505, 900), (490, 1020)], 14, 6),
-        ("purple", [(604, 352), (606, 480), (612, 640), (622, 820), (636, 1000), (634, 1180), (612, 1330)], 60, 11),
+        ("red", [(694, 322), (600, 326), (500, 330), (440, 344), (430, 460), (424, 600), (440, 720)], 34, 9),
+        ("red", [(694, 322), (706, 400), (712, 560), (716, 700), (736, 860)], 24, 9),
+        ("red", [(440, 720), (490, 800), (505, 900), (490, 1020)], 18, 11),
+        ("purple", [(604, 352), (606, 480), (612, 640), (622, 820), (636, 1000), (634, 1180), (612, 1330)], 90, 15),
         ("blue", [(797, 366), (752, 396), (738, 450), (752, 516)], 12, 4),
     ]
 

@@ -36,7 +36,7 @@ def parts(f, m, arts):
     a, b, z0, z1 = 106.0, 545.0, 214.0, 1026.0
     t = 34.0
     out += [f.box("unit", s, d, z, grey, 1.2, 1) for s, z in (((a, a + t), (z0, z1)), ((b - t, b), (z0, z1)), ((a + t, b - t), (z1 - t, z1)), ((a + t, b - t), (z0, z0 + 42)))]
-    out.append(f.box("shelf", (a, b), (140, 420), (724, 746), grey))  # carries the condenser
+    out.append(f.box("shelf", (a, b), (140, 420), (730, 746), m["cd_iron"]))  # carries the condenser
     out.append(f.box("bar", (a, b), (380, 400), (1040, 1066), m["cd_iron"]))
     # latch on the cross rail
     s, z = at(1255, 110)
@@ -88,7 +88,7 @@ def parts(f, m, arts):
     go([(435, 1440, 175), (425, 1560, 165), (405, 1680, 152)], 165, 7, copper, 8, 3)
     go([(130, 1190, 140), (470, 1215, 128), (760, 1280, 128), (1010, 1390, 132), (1110, 1500, 150), (1140, 1650, 165)], 130, 6.5, hose, 8, 5)
     go([(420, 900, 160), (560, 1100, 140), (770, 1265, 136), (980, 1355, 138), (1190, 1560, 160)], 130, 5, hose, 7, 5)
-    go([(130, 1370, 190), (380, 1390, 180), (820, 1430, 176), (930, 1450, 176), (962, 1550, 190)], 180, 9, "cd_tan", 8, 5)
+    go([(130, 1370, 190), (380, 1390, 180), (820, 1430, 176), (930, 1450, 176), (962, 1550, 190)], 180, 9, copper, 8, 5)
     go([(945, 540, 330), (960, 900, 330), (990, 1300, 330), (1010, 1560, 300)], 330, 6, copper, 6, 3)
     # compressor: body, finned cylinder with its copper coil, head, foot on a spring
     s, z = at(330, 1680)
@@ -111,8 +111,15 @@ def parts(f, m, arts):
     out.append(geo.cylinder("washer", 21, z - 20, z - 14, "z", m["cd_dark"], (f.k * s, 172), 16, 1))
     coil = [(f.k * s + 13 * math.cos(g), 172 + 13 * math.sin(g), z - 22 - 40 * i / 24) for i, g in enumerate(math.radians(60 * v) for v in range(25))]
     out.append(geo.tube("spring", coil, 2.4, m["cd_steel"], 5, 1))
-    out.append(f.box("beam", (s - 60, s + 90), (150, 210), (z - 78, z - 62), m["cd_tan"], 2, 1))
-    out.append(f.box("beam", (a + 4, b - 4), (300, 360), (z0, z0 + 44), m["cd_tan"]))
+    # the beam under the spring runs aslant, from the front at the hinge side to the rear at the other
+    q = [(f.k * p, e) for p, e in ((s + 128, 126), (s + 72, 126), (s - 70, 262), (s - 14, 262))]
+    q = q if f.k > 0 else q[::-1]
+    out.append(geo.prism("beam", q[::-1], "z", z - 78, z - 62, m["cd_tan"], 1, 1))
+    out.append(f.box("beam", (a + 4, b - 4), (300, 360), (z0, z0 + 44), m["cd_iron"]))
+    # white marks on the two leads to the starter box
+    for x, y, e in ((560, 1228, 128), (900, 1335, 130), (1060, 1440, 141)):
+        p, h = at(x, y)
+        out.append(geo.box("mark", (5, 15, 15), (f.k * p, e, h - 7.5), m["cd_ivory"], 2, 1))
     # starter box
     s0, zb = at(1185, 2090)
     s1, zt = at(925, 1640)

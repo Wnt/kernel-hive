@@ -15,16 +15,17 @@ The cameras of P and of figure 2-17 were solved with the box of B. P then fits w
 | Item | Modelled | Source | Basis |
 |---|---|---|---|
 | Width, depth, height | 560 x 660 x 910 | B | MEASURED |
-| Top cover, slope of the console, dark seam | front edge 894, seam 834 to 842 | P | SCALED |
+| Top cover, slope of the console, dark seam | front edge 894, seam 834 to 842, black along its whole front | P | SCALED |
 | Front recess, grille of 25 slots, red panel | 464 x 346, 25 x 82, 400 x 174 | P | SCALED |
 | Depth of the recess | 55 | P, F 2-17 | ESTIMATE, the pictures do not fix it well |
 | Stepped hole, two cassettes, label fields | fronts 249 x 33 | P | SCALED |
+| Fronts of the cassettes | 1.5 proud of the red panel, black all round | P | SEEN; depth ESTIMATE |
 | Lever between the cassettes | turned aside, 78 wide | P | SCALED; F shows it upright |
 | Name strip | 110 x 15 | P | SCALED |
 | XEROX | letters of the museum's Star | P, brochure's masthead | same letter forms |
 | Console: window, ten keys, C, lamps, keys | places within 3 mm | P, F 2-17 | SCALED; right half from F |
 | Signs on the two keys, On Line, Off Line | as on the LN01 | S | ESTIMATE for this machine |
-| Key at the right end | blank | F, O | its print is not known |
+| Key at the right end | blank | F, O | P shows a light mark on it, too small to read |
 | Flip cards | six plain cards | P, F | words cannot be read, left out |
 | Toner cover in the top | joint lines | F 2-6, 2-8, 2-17 | SCALED roughly |
 | Opening of the output bin | 447 x 200, rounded | P | SCALED. F draws it 375 high |

@@ -6,7 +6,7 @@
   "build": {
     "rows": [
       {
-        "order": 105,
+        "order": 145,
         "prelude": "",
         "value": {
           "key": "proliant380",
@@ -62,14 +62,14 @@
     }
   },
   "render": {
-    "signalOrder": 132,
-    "stationsManifestOrder": 111,
+    "signalOrder": 145,
+    "stationsManifestOrder": 145,
     "stationsManifestPrelude": "\n# proliant380 (VMID 253) — Windows 2000 Server SP4 with Active Directory, for the Compaq ProLiant DL380. Isolated: no tap.\n",
     "bringUpGroup": 3,
-    "bindingOrder": 139,
+    "bindingOrder": 145,
     "bindingPrelude": "",
-    "goldenOrder": 111,
-    "actionMapOrder": 56
+    "goldenOrder": 145,
+    "actionMapOrder": 75
   },
   "stationDir": "proliant380",
   "lifecycle": "production",
@@ -184,7 +184,7 @@
       },
       "launcher": "streamhost/stations/proliant380/qemu-streamhost.sh"
     },
-    "bringUpOrder": 139
+    "bringUpOrder": 145
   },
   "spa": {
     "archetypeId": "beige-tower-crt",

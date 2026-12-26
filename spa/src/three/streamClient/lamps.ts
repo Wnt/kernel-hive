@@ -19,6 +19,8 @@ export interface LampWords {
   open: string[];
   /** What the display of a device beside the machine says. */
   text?: string;
+  /** Registers with a lamp for each bit: bit `n` of `acc` is the lamp `acc_n`. */
+  bits?: Record<string, number>;
 }
 type Listener = (words: LampWords) => void;
 
@@ -37,9 +39,11 @@ export function onLamps(endpoint: string, listener: Listener): () => void {
   };
 }
 
+const isBits = (bits: unknown) => bits === undefined
+  || (typeof bits === 'object' && bits !== null && Object.values(bits).every(Number.isSafeInteger));
 const isWords = (value: unknown): value is LampWords => {
   const words = value as Partial<LampWords> | null;
-  return typeof words?.by === 'string' && ['string', 'undefined'].includes(typeof words.text) && [words.has, words.on, words.open].every((list) => Array.isArray(list));
+  return typeof words?.by === 'string' && ['string', 'undefined'].includes(typeof words.text) && isBits(words.bits) && [words.has, words.on, words.open].every((list) => Array.isArray(list));
 };
 
 /** Reads a record of subtype 5 whose first two bytes have been read. */
