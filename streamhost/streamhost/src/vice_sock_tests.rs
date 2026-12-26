@@ -57,6 +57,13 @@ fn spawn_module_saying(
                 let Some((seq, verb)) = line.split_once(' ') else {
                     continue;
                 };
+                if verb == "LAMPS" {
+                    // An old module: the sink must live with the refusal.
+                    let _ = wr
+                        .write_all(format!("{seq} ERR badverb\n").as_bytes())
+                        .await;
+                    continue;
+                }
                 log.lock().unwrap().push(verb.to_string());
                 if wr
                     .write_all(format!("{seq} OK\n").as_bytes())
@@ -287,14 +294,14 @@ async fn a_pasted_burst_is_accepted_whole_and_written_in_order() {
         edges.len(),
         rejected.first()
     );
-    settle(&log, 1 + wire.len()).await;
+    settle(&log, 2 + wire.len()).await;
 
     assert_eq!(
         log.connections(),
         1,
         "the sink reconnected (and KEYCLEARed)"
     );
-    let mut want = vec!["KEYCLEAR".to_string()];
+    let mut want = vec!["KEYCLEAR".to_string(), "LAMPS".to_string()];
     want.extend(wire);
     assert_eq!(log.verbs(), want);
     let _ = std::fs::remove_dir_all(&dir);
@@ -329,10 +336,10 @@ async fn a_module_draining_a_long_backlog_is_not_declared_dead() {
         })
         .await;
     }
-    settle(&log, 1 + wire.len()).await;
+    settle(&log, 2 + wire.len()).await;
 
     assert_eq!(log.connections(), 1, "a busy module was declared dead");
-    let mut want = vec!["KEYCLEAR".to_string()];
+    let mut want = vec!["KEYCLEAR".to_string(), "LAMPS".to_string()];
     want.extend(wire);
     assert_eq!(log.verbs(), want);
     let _ = std::fs::remove_dir_all(&dir);
@@ -344,8 +351,8 @@ async fn a_module_draining_a_long_backlog_is_not_declared_dead() {
 #[tokio::test(start_paused = true)]
 async fn a_module_that_stops_acking_is_reconnected() {
     let (dir, listener) = crate::sink_mock::bind("vice-dead");
-    // KEYCLEAR + 10 edges acked, then silence on that connection.
-    let log = crate::sink_mock::spawn_paced_module(listener, BANNER, PACE, is_key, Some(11));
+    // KEYCLEAR, LAMPS + 10 edges acked, then silence on that connection.
+    let log = crate::sink_mock::spawn_paced_module(listener, BANNER, PACE, is_key, Some(12));
     let sink = ViceSockSink::new(
         dir.join("ctl.sock").to_str().unwrap().to_string(),
         write_map(&dir, MAP),

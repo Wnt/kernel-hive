@@ -10,6 +10,7 @@ import geo
 import pipeline as pl
 from parts import mark, wide
 
+from machines import pc300pl_live as live
 from machines.ibm5160_art import LOGO
 
 W, H, REAR = 450.0, 128.0, 433.0  # REAR + 16.5 of bezel bow = 450 deep
@@ -231,17 +232,19 @@ def floppy(m, arts):
     y = bow(-10) + 15
     parts = [ob, tub("fscoop", out, inn, y, k)]
     slot = [(-58.4, 96.2), (36, 96.2), (36, 106.2), (-58.4, 106.2)]
-    parts.append(geo.prism("fill_slot", slot, "y", y + 9, y + 10, m["void"]))
-    parts.append(geo.loft("fslot", [geo.xz(slot, y + 1), geo.xz(slot, y + 9)], m["dark"], False, False))
-    # a lip inside the slot: the drive's own shutter
-    parts.append(geo.box("fshutter", (92, 0.8, 6.0), (-11, y + 5, 99.6), m["dark"], 0))
+    back = geo.box("fill_slot", (94.4, 0.2, 10), (-11.2, FD_Y - 1.25, 96.2), m["void"], 0)
+    geo.cut(back, [geo.box("s", (90.2, 4, 4.0), (-13.1, FD_Y - 1.25, 99.2), None, 0)], m["void"])
+    parts.append(back)
+    parts.append(geo.loft("fslot", [geo.xz(slot, y + 1), geo.xz(slot, FD_Y - 1.15)], m["dark"], False, False))
+    # the shutter inside the slot: it hangs from its upper edge and gives way to the diskette
+    parts += live.tag("flap_fd0", geo.box("fshutter", (92, 0.8, 6.0), (-11, y + 5, 99.6), m["dark"], 0))
     # eject button in its dimple
     x, z = 17.0, 87.0
     f = bow(x)
     ring = [geo.xz([(x + r * math.cos(t), z + r * math.sin(t)) for t in (2 * math.pi * q / 24 for q in range(24))], y) for r, y in ((6.3, f - 0.12), (5.4, f + 0.5), (4.9, f + 1.4), (4.9, f + 2.2))]
     geo.cut(ob, [geo.cylinder("s", 6.25, f - 3, f + 6, "y", None, (x, z), 24)])
     parts.append(facing(geo.loft("fdimple", ring, k, False, True), (x, f - 10, z), True))
-    parts.append(geo.cylinder("feject", 4.6, f - 3.4, f + 2, "y", m["blue"], (x, z), 24, 0.7))
+    parts += live.tag("button_fd0", geo.cylinder("feject", 4.6, f - 3.4, f + 2, "y", m["blue"], (x, z), 24, 0.7))
     # lamp: a metal-rimmed hole on the scooped floor
     t = (88.0 - 81.5) / (96.6 - 81.5)
     c = geo.Vector((-40.6, bow(-40) * (1 - t) + y * t, 88.0))
@@ -250,6 +253,7 @@ def floppy(m, arts):
     for r, d, mat in ((2.3, 0.12, "pins"), (1.55, 0.2, "void")):
         pts = [c + nrm * d + geo.Vector((r * math.cos(a), 0, 0)) + up * r * math.sin(a) for a in (2 * math.pi * q / 16 for q in range(16))]
         parts.append(geo.face("flamp", pts, nrm, m[mat]))
+    live.tag("lamp_fd0", parts[-1])  # the hole inside the metal rim
     return parts + badge(m)
 
 
@@ -289,24 +293,30 @@ def cd_drive(m, arts):
     body = geo.box("cdface", (148, 6, 42.5), (x0 + 74, y + 3, z0), k, 0.6, 2)
     tray = geo.box("cdtray", (129.7, 3, 17.6), (132.5, y + 0.5, 97.8), k, 0.5, 2)
     gap = geo.box("cdgap", (130.6, 1, 18.5), (132.5, y + 0.35, 97.35), m["line"], 0)
-    out = [body, gap, tray]
+    live.hollow(body, y - 2, y + 9, m["dark"])
+    live.hollow(gap, y - 2, y + 3, m["dark"])
+    out = [body, gap, *live.tag("tray_cd", tray, *live.tray(m, y + 2.5)), *live.slides(m, y + 7)]
     out.append(geo.cylinder("cdphone", 3.3, y - 0.9, y + 1, "y", m["dark"], (77.6, 86.4), 20, 0.4))
     out.append(geo.cylinder("cdhole", 1.75, y - 0.95, y + 1, "y", m["void"], (77.6, 86.4), 14))
     out.append(geo.box("cdwslot", (13.4, 1, 5.0), (95, y + 0.4, 84.0), m["line"], 0))
     out.append(geo.cylinder("cdwheel", 5.6, 84.6, 88.2, "z", k, (95, y + 3.6), 26, 0.3))
-    out.append(geo.box("cdled", (5.0, 1, 1.9), (154.7, y + 0.3, 83.7), m["lampoff"], 0.2, 1))
+    out += live.tag("lamp_cd", geo.box("cdled", (5.0, 1, 1.9), (154.7, y + 0.3, 83.7), m["lampoff"], 0.2, 1))
     out.append(geo.cylinder("cdpin", 0.8, y - 0.06, y + 1, "y", m["void"], (158.4, 90.3), 10))
     for x in (170, 188):
         out.append(geo.box("cdbgap", (13.4, 1, 6.6), (x, y + 0.4, 80.8), m["line"], 0))
         out.append(geo.box("cdbtn", (12.2, 3, 5.4), (x, y - 0.3, 81.4), k, 0.5, 2))
+    live.tag("button_cd", out[-1])
     axes = ((1, 0, 0), (0, 0, 1))
-    out += [wide(m, arts, "x32", 10, (125.6, y - 1.06, 106.2), *axes), wide(m, arts, "max", 8.4, (136.6, y - 1.06, 105.8), *axes)]
+    prints = wide(m, arts, "x32", 10, (125.6, y - 1.06, 106.2), *axes), wide(m, arts, "max", 8.4, (136.6, y - 1.06, 105.8), *axes)
+    out += live.tag("tray_cd", *prints)
     out += [mark(m, arts, n, h, (x, y - 0.08, z)) for n, h, x, z in (("phones", 2.8, 77.6, 91.6), ("wedge", 2.2, 95, 91.0), ("skip", 2.0, 170, 90.6), ("eject", 2.0, 188, 90.6))]
     # plain bodies of the two drives; they stay in the chassis when the cover lifts off
-    out.append(geo.box("cdbody", (146, 194, 41), (x0 + 74, y + 6 + 97, z0 + 0.7), m["zinc"], 0.6, 1))
-    out.append(geo.box("fdbody", (101.6, 146, 25.4), (-14, FD_Y + 73, 86.2), m["zinc"], 0.6, 1))
-    out.append(geo.box("fdface", (101.6, 1.2, 25.0), (-14, FD_Y - 0.5, 86.4), m["collar"], 0.3, 1))
-    out.append(geo.box("fdslot", (92, 0.4, 4.0), (-14, FD_Y - 1.1, 99.2), m["void"], 0))
+    out.append(live.hollow(geo.box("cdbody", (146, 194, 41), (x0 + 74, y + 6 + 97, z0 + 0.7), m["zinc"], 0.6, 1), y - 2, y + 156, m["dark"]))
+    fd = [geo.box("fdbody", (101.6, 146, 25.4), (-14, FD_Y + 73, 86.2), m["zinc"], 0.6, 1)]
+    fd.append(geo.box("fdface", (101.6, 1.2, 25.0), (-14, FD_Y - 0.5, 86.4), m["collar"], 0.3, 1))
+    for ob in fd:  # the slot that takes the diskette
+        geo.cut(ob, [geo.box("s", (92, 64, 4.0), (-14, FD_Y + 30, 99.2), None, 0)], m["void"])
+    out += fd
     out.append(geo.box("fdeject", (9, 1.0, 6.0), (17, FD_Y - 1.4, 88), m["black"], 0.3, 1))
     out.append(wide(m, arts, "cd", 11, (131, y - 0.08, 85.4), *axes))
     return out
@@ -373,9 +383,9 @@ def controls(m, arts):
         out.append(geo.box("sign", (2.2, 1.6, 2.0), (sx + a, 0, 48.5 + b - 1.0), k, 0.3, 1))
     for p in ([(sx - 2.4, 48.5), (sx, 48.5)], [(sx + 1.8, 51), (sx, 51), (sx, 46), (sx + 1.8, 46)]):
         out.append(geo.pipe("sign", p, 0.4, -0.2, k, 6))
-    for z1 in (73.8, 61.3, 49.1):
+    for name, z1 in (("lamp_power", 73.8), ("lamp_hd", 61.3), ("lamp_net", 49.1)):
         out.append(geo.box("lampseat", (3.2, 2.2, 5.4), (-202.6, 1.9, z1 - 2.7), k, 0.4, 1))
-        out.append(geo.cylinder("lamp", 1.1, 0.72, 2, "y", m["void"], (-202.6, z1), 14))
+        out += live.tag(name, geo.cylinder("lamp", 1.1, 0.72, 2, "y", m["void"], (-202.6, z1), 14))
     out.append(geo.box("stickseat", (19.4, 2.0, 24.4), (212.0, 0.6, FOOT + 0.8), m["pins"], 0.2, 1))
     out.append(cbm.plate(m, arts, "intel", 19, 24, (212.0, -0.5, FOOT + 13.0)))
     return out

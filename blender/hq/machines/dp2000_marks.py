@@ -19,7 +19,7 @@ HN = "Helvetica Neue"
 NARROW, NARROWB = "Arial Narrow", "Arial Narrow:bold"
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#17181a", "void": "#050506", "black": "#1d1d1f", "socket": "#232427", "rubber": "#26262a", "red": "#8e2320",
-          "lamp": "#5dfa52", "off": "#2b2e2c", "button": "#35312d", "mbtn": "#8f8f89", "seam": "#5d5a52", "flap": "#c4bca6", "lens": "#9a9a94", "green": "#2f8a55",
+          "offgreen": "#253a1a", "off": "#2b2e2c", "klens": "#363a38", "well": "#121214", "wheel": "#5a5a58", "button": "#35312d", "mbtn": "#8f8f89", "seam": "#5d5a52", "flap": "#aca591", "lens": "#9a9a94", "green": "#2f8a55",
           "orange": "#c9803a", "cord": "#c9c5b6", "vcord": "#2a2a2b", "gold": "#b39a5a", "steel2": "#a9aaa8", "blue": "#2c5fc4",
           "pad": "#dacfae", "ball": "#26272a"}  # fmt: skip
 

@@ -9,6 +9,7 @@ import keyboard as kb
 import pipeline as pl
 from commodore import rounded
 from machines import svi728_art as prints
+from machines import svi728_live as live
 from parts import mark
 
 try:
@@ -98,6 +99,8 @@ def upper(m):
     bed = geo.box("bed", (118, 25, 4.8), (-12, 179.9, low - 5.4), m["case"], 0)
     for o in (ob, bed):
         geo.cut(o, [geo.loft("t", [under, [Vector(p) for p in wedge[1]], [Vector((x, y, z + 3)) for x, y, z in wedge[1]]], None)], m["case"])
+    for o in (ob, bed):
+        geo.cut(o, [live.hole()], m["case"])
     ys = [189.0 - 4.9 * i for i in range(8)]
     geo.cut(ob, [geo.box("t", (103.2, 2.5, 8), (102.1, y, low - 5.5), None, 0) for y in ys], m["case"])
     pads = []
@@ -118,7 +121,7 @@ def upper(m):
         louvre.append(geo.prism("slat", q, "x", 50.4, 151.0, m["slat"]))
         louvre.append(geo.decal("shade", 100.4, 0.7, (100.8, y + 0.95, low - 1.5), (1, 0, 0), UP, m["shade"], (0, 0, 0, 0)))
     geo.shade(ob, math.radians(32))
-    return [ob, bed, *pads, *louvre, geo.box("fill_dark", (110, 58, 0.4), (102, 178, low - 7.4), m["dim"], 0)]
+    return [ob, bed, live.door(m, low), *live.tub(m), *pads, *louvre, geo.box("fill_dark", (110, 58, 0.4), (102, 178, low - 7.4), m["dim"], 0)]
 
 
 def plates(m, arts):
@@ -235,8 +238,8 @@ def keyboard(m, arts):
     low += [tray("capsrear", -1.2, -0.25, 4, 4.18, h, q), tray("capsfront", -1.2, -0.25, 4.82, 5, h, q), tray("poweron", -1.2, 1.25, 6, 6, h, q, front=1.8)]
     low += [tray("blank", 11.25, 13.875, 6, 6, h, q, 1.0, front=1.6, rear=0.0), tray("divider", 13.5, 13.875, 1, 5, h, q, 1.0, front=0.0)]
     u = lambda x: prints.X0 + x * kb.U  # noqa: E731
-    for x, y in ((u(-1.2) + 9.0, 19.05 - 3.2), (u(-1.2) + 11.3, 1.0)):
-        low.append(geo.box("led", (5.0, 1.7, 0.5), (x, y, h - 0.2), m["ledred"], 0.2, 1))
+    for n, x, y in (("lampcaps", u(-1.2) + 9.0, 19.05 - 3.2), ("lamppower", u(-1.2) + 11.3, 1.0)):
+        low.append(geo.box(n, (5.0, 1.7, 0.5), (x, y, h - 0.2), m["ledred"], 0.2, 1))
     low.append(mark(m, arts, "power_on", 3.0, (u(-1.2) + 29.8, 1.0, h + 0.05), (1, 0, 0), UP))
     x0, x1, y0, y1 = OPEN
     c = math.cos(math.radians(TILT))

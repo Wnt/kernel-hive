@@ -12,6 +12,7 @@ talks to a machine, so a mistake here cannot disturb one. A source says:
               and one that comes within `idle` seconds of it is the same printout's next page
               "jobs": it ends with the page JES2 prints after a job, whose name it gets (jobs.py)
               "log": a console's paper, one text that grows; the last `lines` lines of it
+    longest   "idle" only: a printout ends after so many seconds, 300 if nothing is said
     as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files
     name      up to eight capitals, the second half of a printout's id
     drop      "log" only: a pattern for lines that are not the machine's own
@@ -44,7 +45,7 @@ KEPT = 10
 MOST = 4_000_000  # bytes of one printout
 #: A console's paper is written anew at most so often, and holds so many lines.
 LOG_S, LOG_LINES = 1.0, 200
-#: Longest that a printout may still be coming.
+#: Longest that a printout may still be coming, where the source says nothing.
 LONGEST_S = 300
 #: Files of a "pages" folder that are looked at.
 FILES = 2000
@@ -82,6 +83,7 @@ class Source:
         self.file = stations / spec["file"]
         self.cut, self.kind, self.name = spec["cut"], spec.get("as", "text"), spec["name"]
         self.idle = float(spec.get("idle", 2))
+        self.longest = float(spec.get("longest", LONGEST_S))
         self.lines = int(spec.get("lines", LOG_LINES))
         self.skip = spec.get("skip", "")
         self.drop = re.compile(spec["drop"]) if spec.get("drop") else None
@@ -139,7 +141,7 @@ class Source:
                 whole, self.data = jobs.cut(self.data, self.skip)
                 for name, paper in whole:
                     self.print(paper, name)
-        elif now - self.grew >= self.idle or now - self.began > LONGEST_S or len(self.data) >= MOST:
+        elif now - self.grew >= self.idle or now - self.began > self.longest or len(self.data) >= MOST:
             data, self.data = self.data, b""
             self.print(data)
 

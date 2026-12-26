@@ -16,7 +16,7 @@ HELV = "Helvetica Neue"
 
 SWATCH = {
     "dark": (20, 20, 21), "void": (6, 6, 6), "rubber": (27, 27, 28), "knob": (24, 25, 28), "tractor": (128, 123, 112),
-    "ledon": (255, 58, 40), "ledoff": (92, 20, 20), "copper": (122, 84, 66), "ribbon": (26, 23, 24), "sheet": (150, 146, 132), "inner": (84, 82, 78),
+    "ledoff": (66, 26, 27), "digitoff": (82, 20, 24), "copper": (122, 84, 66), "ribbon": (26, 23, 24), "sheet": (150, 146, 132), "inner": (84, 82, 78),
     "bulk": (226, 224, 214), "slot": (4, 4, 4),
 }  # fmt: skip
 
@@ -184,6 +184,7 @@ def setup(ppm=12):
 
 LED_X, LED_S, LED_PITCH = -65.4, 121.6, 15.3
 STRIP_X, STRIP_S = -115.0, 111.0  # lower left corner of the indicator strip
+DIGIT_X, DIGIT_S = -81.1, 121.8  # middle of the last digit of the number display
 
 
 def strip(ppm=11):
@@ -196,15 +197,11 @@ def strip(ppm=11):
         va.put(im, va.word(t, cap, ppm, c, "Helvetica Neue:medium"), x - STRIP_X, STRIP_S + h - s, ppm, a)
 
     d.rectangle(((-101.5 - STRIP_X) * ppm, (h - 14.4) * ppm, (-79.0 - STRIP_X) * ppm, (h - 7.2) * ppm), fill=(58, 6, 10, 255))
-    for i in range(4):  # four red digits behind their window: the baud rate of a console line
-        px, py = (-97.9 + 5.6 * i - STRIP_X) * ppm, (STRIP_S + h - 121.8) * ppm
+    for i in range(4):  # four dark digits behind their red window
+        px, py = (DIGIT_X + 5.6 * (i - 3) - STRIP_X) * ppm, (STRIP_S + h - DIGIT_S) * ppm
         a, b, t = 1.05 * ppm, 1.9 * ppm, max(2, round(0.42 * ppm))
-        seg = {"0": "abcdef", "3": "abcdg", "1": "bc", " ": ""}[" 300"[i]]
-        lines = {"a": (-a, -b, a, -b), "b": (a, -b, a, 0), "c": (a, 0, a, b), "d": (-a, b, a, b), "e": (-a, 0, -a, b),
-                 "f": (-a, -b, -a, 0), "g": (-a, 0, a, 0)}  # fmt: skip
-        for q in seg:
-            x0, y0, x1, y1 = lines[q]
-            d.line((px + x0, py + y0, px + x1, py + y1), fill=(255, 86, 76, 255), width=t)
+        for x0, y0, x1, y1 in ((-a, -b, a, -b), (a, -b, a, b), (-a, b, a, b), (-a, -b, -a, b), (-a, 0, a, 0)):
+            d.line((px + x0, py + y0, px + x1, py + y1), fill=(82, 20, 24, 255), width=t)
     for i, t in enumerate((("ON", "LINE"), ("", "LOCAL"), ("ALT CHAR", "SET"), ("", ""), ("", "CTS"), ("", "DSR"), ("", "SET UP"), ("PAPER", "OUT"))):
         for s, row in zip((130.4, 127.6), t, strict=True):
             if row:

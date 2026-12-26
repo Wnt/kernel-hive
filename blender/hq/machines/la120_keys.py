@@ -2,9 +2,24 @@
 
 import geo
 import keyboard as kb
+
+from commodore_live import named
 from machines import la120_art as la
 from machines import la120_case as case
+from machines.apple_live import lamp, middle
 from parts import mark
+
+
+LAMPS = ("online", "local", "altset", "spare", "cts", "dsr", "setup", "paper")  # from the left; the fourth has no legend
+
+
+def controls(upper, keyboard):
+    """Placed objects. The clear cover hinges on its two tabs and drops towards the user, as in la120_open.py."""
+    out = {"lamp_" + n: lamp("keyboard", named(keyboard, "led_" + n), "#ff2414") for n in (*LAMPS, "column")}
+    clear = named(upper, "cover", "cover_edge", "cover_tab", "cover_rib")
+    y, z = middle(named(upper, "cover_tab"))[1:]
+    return out | {"lid_paper": {"of": "terminal", "parts": clear, "at": (0, y - 5.0, z - 5.0), "name": "Clear cover over the paper",
+                                "open": {"axis": (1, 0, 0), "deg": 72, "move": (0, 0, 5), "time": 0.6}}}  # fmt: skip
 
 
 def block(u0, u1, v0, v1):
@@ -45,9 +60,11 @@ def panel(m, arts):
     ax = ((1, 0, 0), (0, 1, 0))
     parts = [ob, mark(m, arts, "strip", h, (cx, cs, -0.72), *ax), mark(m, arts, "setup", la.PLATES["setup"][1], (-217.5, 80, 0.08), *ax),
              mark(m, arts, "badge", la.PLATES["badge"][1], (215.5, 140.2, 0.08), *ax)]  # fmt: skip
-    for i in range(8):
+    for i, name in enumerate(LAMPS):  # 5 mm lamps behind the film of the strip: hardly seen while they are dark
         at = (la.LED_X + la.LED_PITCH * i, la.LED_S)
-        parts.append(geo.cylinder("led", 1.75, -0.8, 0.25, "z", m["ledon" if i == 0 else "ledoff"], at, 12))
+        parts.append(geo.cylinder("led_" + name, 2.5, -0.8, -0.66, "z", m["ledoff"], at, 16))
+    for ds in (-1, 1):  # the figure 1 in the last place of the number display
+        parts.append(geo.box("led_column", (0.45, 1.7, 0.1), (la.DIGIT_X + 0.95, la.DIGIT_S + ds * 0.95, -0.74), m["digitoff"], 0))
     parts.append(geo.box("keybed", (334, 122, 0.3), (0, 73, -2.9), m["dark"], 0))
     parts.append(geo.box("keybed", (84, 104, 0.3), (218, 82, -2.9), m["dark"], 0))
     return [case.tilt(o) for o in parts]

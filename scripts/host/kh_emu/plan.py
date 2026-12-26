@@ -99,7 +99,7 @@ def _join(options: dict[str, str]) -> str:
 class _Qemu:
     def __init__(self, plan: Plan, cwd: str) -> None:
         self.plan, self.cwd, self.out, self.count = plan, cwd, [plan.argv[0]], 0
-        self.kvm = False
+        self.kvm = self.lit = False
 
     def path(self, name: str) -> str:
         return os.path.normpath(os.path.join(self.cwd, name))
@@ -138,10 +138,21 @@ class _Qemu:
             options["host"] = options["host"] or "127.0.0.1"
         ident = f"khemu{self.count}"
         self.count += 1
-        chardev = ["-chardev", "socket," + _join({"id": ident, **self.socket(options)})]
+        chardev = ["-chardev", "socket," + _join({"id": ident, **self.socket(dict(options))})]
         if flag in {"-qmp", "-monitor"}:
-            return [*chardev, "-mon", f"chardev={ident},mode={'control' if flag == '-qmp' else 'readline'}"]
+            own = [*chardev, "-mon", f"chardev={ident},mode={'control' if flag == '-qmp' else 'readline'}"]
+            return own + (self.lamps(options["path"]) if flag == "-qmp" and "path" in options else [])
         return [*chardev, flag, f"chardev:{ident}"]
+
+    def lamps(self, qmp: str) -> list[str]:
+        """A second monitor beside the first: streamhost reads the drives' lamps there
+        (lamps.rs) and leaves the station's own monitor, which serves one client, free."""
+        if self.lit:
+            return []
+        self.lit = True
+        fd = self.plan.fd("unix", os.path.join(os.path.dirname(self.path(qmp)), "lamps.sock"))
+        chardev = f"socket,id=khemu-lamps,server=on,wait=off,fd={fd}"
+        return ["-chardev", chardev, "-mon", "chardev=khemu-lamps,mode=control"]
 
     def logfile(self, name: str) -> str:
         fd = self.plan.fd("log", self.path(name))

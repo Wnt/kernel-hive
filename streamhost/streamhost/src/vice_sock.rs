@@ -140,6 +140,14 @@ impl Cmd {
             paced: false,
         }
     }
+
+    /// `LAMPS`: tell of the drives' lamps from now on. An older module answers ERR.
+    fn lamps() -> Self {
+        Self {
+            line: "LAMPS".to_string(),
+            paced: false,
+        }
+    }
 }
 
 /// `PTR <x> <y> <w> <h> <buttons>`: a place in a picture w by h.
@@ -185,6 +193,7 @@ struct Shared {
     /// The station's backend is `viceptr`, and whether the module can do it.
     pointer: bool,
     module_pointer: AtomicBool,
+    lamps: crate::lamps::Told,
 }
 
 pub struct ViceSockSink {
@@ -205,6 +214,7 @@ impl ViceSockSink {
             warned_pointer: AtomicBool::new(false),
             pointer,
             module_pointer: AtomicBool::new(false),
+            lamps: crate::lamps::Told::new("vice"),
         });
         tokio::spawn(vicesock_task(path, shared.clone()));
         let log_shared = shared.clone();
@@ -459,6 +469,7 @@ async fn vicesock_task(path: String, shared: Arc<Shared>) {
             }
         }
         shared.health.store(HEALTH_DOWN, Ordering::Release);
+        shared.lamps.forget();
         {
             let mut p = shared.pending.lock().unwrap();
             p.ordered.clear();
@@ -492,9 +503,11 @@ async fn run_connection(
     shared.health.store(HEALTH_HEALTHY, Ordering::Release);
 
     let mut outstanding = AckLedger::default();
-    if let Err(e) = send_cmd(wr, seq, Cmd::keyclear(), &mut outstanding).await {
-        eprintln!("[vicesock] resync write failed: {e}; reconnecting");
-        return;
+    for cmd in [Cmd::keyclear(), Cmd::lamps()] {
+        if let Err(e) = send_cmd(wr, seq, cmd, &mut outstanding).await {
+            eprintln!("[vicesock] resync write failed: {e}; reconnecting");
+            return;
+        }
     }
 
     loop {
@@ -517,7 +530,11 @@ async fn run_connection(
         tokio::select! {
             _ = shared.notify.notified() => {}
             line = lines.next_line() => match line {
-                Ok(Some(line)) => on_reply(&line, &mut outstanding),
+                Ok(Some(line)) => {
+                    if !shared.lamps.hear(&line) {
+                        on_reply(&line, &mut outstanding);
+                    }
+                }
                 Ok(None) => {
                     eprintln!("[vicesock] module closed the socket; reconnecting");
                     return;

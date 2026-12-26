@@ -15,7 +15,7 @@ from machines.ibm5160_art import LOGO, csa, logo, sheet, ul, write
 INK, BEIGE, BLUE = (42, 42, 46), (196, 193, 178), (74, 82, 168)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#1a1b1d", "collar": "#47484c", "black": "#0c0c0d", "void": "#050506", "blue": "#5a57b6", "white": "#e4e1d6", "red": "#b3201c", "gold": "#b39a5a",
-          "green": "#54e04a", "cord": "#b4b2a8", "lilac": "#8f90a6", "rubber": "#1d1d1f", "greyknob": "#bcb9ab", "amber": "#c9b34a",
+          "unlit": "#27301f", "cord": "#b4b2a8", "lilac": "#8f90a6", "rubber": "#1d1d1f", "greyknob": "#bcb9ab", "amber": "#c9b34a",
           "drive": "#cfccbd", "enter": "#39457f", "stick": "#2f3fae", "line": "#77746a", "dimgreen": "#6f8f6c", "pins": "#a9a69a", "well": "#a5a192", "lampoff": "#8a8494", "knobwall": "#b9b6a8"}  # fmt: skip
 
 

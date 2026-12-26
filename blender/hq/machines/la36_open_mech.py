@@ -282,7 +282,7 @@ def control(m, arts):
     for i in range(8):
         k.at(la.CTRL_X + (i % 4) * la.CTRL_P, la.CTRL_V[i // 4], -31.4).box(13, 13, 5, "beige", taper=0.6)
     for i, x in enumerate(la.LAMPS):
-        k.at(x, 22, -31.4).tube([(2.6, 0), (2.6, 5), (1.4, 6)], "red" if i == 4 else "smdr", "z", 10)
+        k.at(x, 22, -31.4).tube([(2.6, 0), (2.6, 5), (1.4, 6)], "smdr", "z", 10)
         k.at(x, 12, -31.4).axial(6.4, 1.2, 10, "resist", n=6)
     k.at(-208, 87, -31.4).box(32, 12, 5.4, "black2", taper=0.4)
     k.at(-166, 76, -31.4).box(9, 30, 6, "berg", taper=0.4)

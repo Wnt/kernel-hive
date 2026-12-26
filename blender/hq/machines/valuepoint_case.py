@@ -10,11 +10,14 @@ import math
 import commodore as cbm
 import geo
 
+from machines import valuepoint_live as live
+
 W, D, H = 404.0, 420.0, 147.0  # outer size
 SEAM = 17.0  # the front moulding ends and the sheet cover begins
 SHELF0, SHELF1, FLOOR = 73.0, 90.0, 14.0  # the shelf climbs from z SHELF0 at y 0 to SHELF1 at the recess floor
 RIB = 25.5  # top of the bottom strip
 FACE = D - 2.0  # outer plane of the rear sheet
+FACE525, FACE35 = FLOOR - 1.0, FLOOR + 2.4  # depth of the two drive fronts
 UPPER, LOWER, FDD = (240.0, 386.5, 94.0, 137.0), (241.0, 389.0, 28.0, 71.0), (133.5, 230.0, 109.0, 134.0)
 
 
@@ -83,9 +86,9 @@ def controls(m, arts):
     out.append(geo.box("keyway", (3.6, 0.2, 1.7), (x + 2.8, y - 0.66, z - 0.75), m["void"], 0))
     for name, u, w, v in (("lock", 291.6, 9, 16.6), ("disk", 330.4, 8.2, 17.6), ("power", 346.3, 8.2, 17.6)):
         out.append(decal(m, arts, "vp_s_" + name, w, w, u, v, y - 0.1))
-    for u, name in ((330.4, "ledoff"), (346.3, "led")):
+    for u, name in ((330.4, "lamp_hd"), (346.3, "lamp_power")):
         out.append(slab(u - 3.4, u + 3.4, 7.8, 11.4, y - 0.05, y + 1, 0, m["void"], "lampgap"))
-        out.append(slab(u - 3.0, u + 3.0, 8.2, 11.0, y - 0.35, y + 1, 0, m[name], "lamp"))
+        out += live.tag(name, slab(u - 3.0, u + 3.0, 8.2, 11.0, y - 0.35, y + 1, 0, m["ledoff"], "lamp"))
     out.append(slab(360.7, 386.0, 6.6, 22.4, y - 0.06, y + 1, 0.8, m["void"], "butgap"))
     but = slab(361.3, 385.4, 7.2, 21.8, y - 3.0, y + 2, 1.0, m["button"], "button")
     geo.bevel(but, 0.6, 2)
@@ -119,8 +122,8 @@ def metal_body(ob, y, mat):
 
 
 def drive525(m):
-    """5.25 inch diskette drive: plate with one straight slot between two bevels, finger wells, lamp and turning lever."""
-    y, a = FLOOR - 1.0, m["beige"]
+    """5.25 inch diskette drive: plate with one straight slot between two bevels, finger wells, lamp and lever."""
+    y, a = FACE525, m["beige"]
     u0, u1, z0, z1 = UPPER
     ob = slab(u0 + 0.9, u1 - 0.9, z0 + 0.9, z1 - 0.9, y, y + 150, 0, a, "fd525")
     geo.cut(ob, [slab(u0 + 3, u1 - 3, z0 + 3, z1 - 3, y + 14, y + 200)])
@@ -133,18 +136,17 @@ def drive525(m):
         front = [(X(294.5), y - 1, near), (X(336), y - 1, near), (X(336), y - 1, far + s * 1.0), (X(294.5), y - 1, far + s * 1.0)]
         back = [(X(297), deep, near), (X(333.5), deep, near), (X(333.5), y + 0.6, far), (X(297), y + 0.6, far)]
         geo.cut(ob, [geo.hull("s", front, back, None)])
-    geo.cut(ob, [slab(245.4, 383.1, low, top, y - 2, y + 12)], m["void"])
-    lever = [(X(350.4), 114.4), (X(373.4), 114.4), (X(373.4), 125.4), (X(350.4), 125.4)]
+    geo.cut(ob, [slab(245.4, 383.1, low, top, y - 2, y + 15)], m["void"])
+    rest = live.notch(m, ob, y)
     metal_body(ob, y, m["zinc"])
-    lev = geo.prism("lever", lever, "y", y - 12.5, y + 1, a, 1.0, 2)
-    gap = slab(349.7, 374.1, 113.6, 126.2, y - 0.06, y + 0.4, 0, m["void"], "levgap")
+    way = live.mouth(m, (X(245.4), X(383.1), low, top), y + 13.6, y + 26.6)  # deeper, the far bake (40 mm) would lose the slot
     lamp = geo.cylinder("fdlamp", 1.6, y - 0.4, y + 1, "y", m["ledoff"], (X(275), 125.2), 14, 0.3)
-    return [ob, lev, gap, lamp]
+    return [ob, way, *rest, *live.lever(m, y), *live.tag("lamp_fd1", lamp)]
 
 
 def drive35(m):
     """3.5 inch diskette drive, deep in its opening: one flap over the full width, lower in the middle, and a sloped finger well."""
-    y, a = FLOOR + 2.4, m["beige"]
+    y, a = FACE35, m["beige"]
     u0, u1, z0, z1 = FDD
     ob = slab(u0 + 0.8, u1 - 0.8, z0 + 1.1, z1 - 0.9, y, y + 140, 0, a, "fd35")
     geo.cut(ob, [slab(u0 + 3, u1 - 3, z0 + 3, z1 - 3, y + 14, y + 200)])
@@ -157,13 +159,17 @@ def drive35(m):
     well = [[(X(p), y - 1, q) for p, q in ((172.6, 113.6), (202.4, 113.6), (202.4, 126), (172.6, 126))],
             [(X(p), yy, q) for p, q, yy in ((173.6, 114.2, y + 0.2), (201.6, 114.2, y + 0.2), (201.6, 126, y + 4.4), (178.2, 126, y + 4.4))]]  # fmt: skip
     geo.cut(ob, [geo.hull("s", *well, None)])
+    room = [(y + 1.8, 130.9), (y + 3.2, 130.9), (y + 3.2, 126.2), (y + 15, 126.2), (y + 15, 132.2), (y + 1.8, 132.2)]
+    geo.cut(ob, [geo.prism("s", room, "x", X(137.7), X(227.3), None)], m["void"])  # room for the flap, the way in
     metal_body(ob, y, m["zinc"])
-    edge = [(138, 128.0), (153.4, 128.0), (157.6, 126.5), (207.4, 126.5), (209.6, 128.0), (227, 128.0), (227, 131.1), (202.4, 131.1), (201.2, 132.9), (174.2, 132.9), (171.2, 131.1), (138, 131.1)]
+    edge = [(138, 128.0), (155.8, 128.0), (157.6, 126.5), (206.6, 126.5), (208.6, 128.0), (227, 128.0), (227, 131.1), (201.6, 131.1), (200.9, 132.9), (174.2, 132.9), (171.2, 131.1), (138, 131.1)]
     flap = geo.prism("flap", [(X(p), q) for p, q in edge], "y", y + 1.9, y + 3.2, a)
-    out = [ob, flap, slab(138, 227, 125.8, 130, y + 3.3, y + 3.5, 0, m["void"], "flapgap"), slab(147.6, 152.8, 115.2, 117.6, y - 0.05, y + 1, 0, m["void"], "fdlamp")]
+    lamp = slab(147.6, 152.8, 115.2, 117.6, y - 0.05, y + 1, 0, m["ledoff"], "fdlamp")
+    out = [ob, live.mouth(m, (X(137.6), X(226.5), 126.2, 130.6), y + 13.6, y + 46), *live.tag("flap_fd0", flap), *live.tag("lamp_fd0", lamp)]
     out.append(slab(u0 + 0.05, u1 - 0.05, z0 + 0.05, z1 - 0.05, y + 5.4, y + 6, 0, m["void"], "fill_fd35"))  # the dark gap round the drive
+    geo.cut(out[-1], [slab(137.7, 227.3, 126.2, 132.2, y + 4, y + 8)], m["void"])
     out.append(slab(202.6, 215.8, 111.3, 117.3, y - 0.05, y + 1, 0, m["void"], "ejgap"))
-    out.append(geo.box("eject", (12.2, 6, 5.0), (X(209.2), y + 0.4, 111.8), a, 0.4, 2))
+    out += live.tag("button_fd0", geo.box("eject", (12.2, 6, 5.0), (X(209.2), y + 0.4, 111.8), a, 0.4, 2))
     return out
 
 

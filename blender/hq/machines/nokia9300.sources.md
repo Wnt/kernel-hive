@@ -79,6 +79,12 @@ Picture 336908969689/01 is altered (keys and legends make no sense) and was not 
 | Tie round the coil | black, 10 mm wide | video cables | SCALED |
 | Rating label and screw beside the plug | type ACP-12E; maker's code and serial line left out | video cables/laturi-kilpi-pistoke | SCALED |
 
+## Lamps and parts that open
+
+Neither the phone nor its charger has a lamp, so none is made. While the battery is charged its bar scrolls on both displays and stops when it is full
+(guide, "Charging the battery"). No lamp is seen in 168803471213/01, /02 and /04 or in the videos cables/laturi-ja-johto, ports/alapaa-pop-port-laturi and
+case/suljettuna-edesta. The phone stands open; the battery cover is on its underside and comes off only in the open version.
+
 ## Inside
 
 The open machine is the RAE-6 with the main board 1BC_10. Document used as a reference for shapes and places only: "Nokia Customer Care, Service Manual RAE-6/RA-4", issue 1, 12/2004

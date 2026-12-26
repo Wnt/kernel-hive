@@ -52,6 +52,17 @@ Daves Vintage Apple Tech on the Apple Pro Speakers M7963. Plan positions of the 
 The museum shows the 15-inch Studio Display with the Apple Display Connector: Apple's own user guide pairs it with the Cube, and its service
 manual shows it from every side.
 
+## Lamps and parts that open
+
+Code: `g4cube_live.py`.
+
+| Name | What it is | Source | Kind |
+|---|---|---|---|
+| `lamp_power` | the printed power mark on top, 6.3 mm high, stands over a white window with the lamp under it; white while the machine is on, slow pulse asleep; two, three or four flashes = a fault in the self test | place and window V1 8:25, 9:35; "power-on light" and "LED cover" SERVICE; white and steady when on: owners' reports, macrumors.com threads 1213986 and 2421840 | SCALED; exact white ESTIMATE |
+| `lamp_monitor` | the power mark in the display's lower right corner; behind it a touch switch with the power LED | SD15 ("flash a repeating error code on the power LED", part "touch switches") | place SCALED; that the mark itself glows, and white as on the Cube, ESTIMATE |
+| `lamp_caps`, `lamp_num`, `button_eject` | as on the Power Mac G4's keyboard | `g4.sources.md` | as there |
+| Drive | no door and no tray: the disc drops through the open slot with its felt lips; the Media Eject key brings it up again | V1 5:00, H 1697 | nothing opens |
+
 ## Insides (`g4cube.open.glb`)
 
 Built by `g4cube_inside.py` (parts, steps), `g4cube_boards.py`, `g4cube_units.py`, `g4cube_layout.py` (tables), `g4cube_board_art.py` and `g4cube_inside_art.py`.
