@@ -5,7 +5,7 @@
 # Shipped and run by `scripts/dev/labrun`, so it lives on labhost only for the
 # length of one call. It never starts, stops, thaws or writes anything: every
 # QMP call is `query-status`, every capture passes resume=False, and the journal
-# is read with a bounded tail.
+# is only read.
 #
 #   fleet-rollout-probe.sh state              one JSON doc for the WHOLE fleet:
 #                                             unit states, guest run/pause state,
@@ -22,8 +22,8 @@
 # obvious answer and it is unusable here: it reads each tile's WHOLE boot
 # journal (`journalctl -b -o json`, ~21k lines, ~4 s per station), so a
 # fleet-wide preflight takes over ten minutes. Measured 2026-08-31. The same
-# facts come out of `query-status` (0.16 s for all 49 QMP tiles) plus a bounded
-# 400-line journal tail (0.065 s per station), which is what this does.
+# facts come out of `query-status` (0.16 s for all 49 QMP tiles) plus the journal's
+# session lines, newest first, up to the one that settles whether anybody is there.
 #
 # WHY resume=False. `labctl shot` calls the capture dispatcher with resume=True,
 # which issues `cont` on a paused guest. A rollout must not thaw a guest that
@@ -68,7 +68,7 @@ case "$MODE" in
 esac
 
 exec python3 - "$MODE" "$@" <<'PY'
-import json, os, subprocess, sys
+import json, os, subprocess, sys, threading
 
 sys.path.insert(0, "/usr/local/lib/labctl")
 from common import is_shm_tile, is_x11_tile, load_matrix, pause_pidfile, proc_stopped, shm_path  # noqa: E402
@@ -112,29 +112,48 @@ def guest_state(name, conf):
     return status, status == "paused"
 
 
-def session_activity(name):
-    """Is a visitor connected RIGHT NOW, from a bounded journal tail.
+SESSION_LINES = (
+    r"SESSION_ACCEPTED|SESSION_ENDED|WebRTC session lease (started|ended)|^\[streamhost\] tile=|-> guest paused"
+)
 
-    The daemon pairs SESSION_ACCEPTED with SESSION_ENDED, so counting both in the
-    window answers the question without replaying the whole invocation. Counting,
-    not the last of the two: one visitor leaving must not hide another who stays.
-    No session line in the window means nobody has connected recently; that is
-    reported as idle, and 'unknown' is never guessed as busy.
+
+def session_activity(name):
+    """Is a visitor connected RIGHT NOW, from the journal.
+
+    The daemon pairs SESSION_ACCEPTED with SESSION_ENDED. The journal is read from its
+    end backwards, session lines only, up to the first one that settles it: a start
+    without its end, or a line that says nobody was there. A visitor may have come an
+    hour ago, so no number of lines is enough to look at. None: the journal did not
+    answer, and nothing is known.
     """
-    argv = ["journalctl", "-u", "streamhost@%s.service" % name, "-n", "400", "--no-pager", "-o", "cat"]
+    argv = ["journalctl", "-u", "streamhost@%s.service" % name, "-r", "-g", SESSION_LINES, "--no-pager", "-o", "cat"]
     try:
-        r = subprocess.run(argv, capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.TimeoutExpired):
+        with subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as journal:
+            stop = threading.Timer(60, journal.kill)
+            stop.start()
+            busy = busy_from(journal.stdout)
+            if busy is None:  # the journal ended by itself, or was cut off
+                busy = None if journal.wait() < 0 else False
+            stop.cancel()
+            journal.kill()
+            return busy
+    except OSError:
         return None
-    live = 0
-    for line in r.stdout.splitlines():
-        if "SESSION_ACCEPTED" in line or "WebRTC session lease started" in line:
-            live += 1
-        elif "SESSION_ENDED" in line or "WebRTC session lease ended" in line:
-            live = max(0, live - 1)  # its start may predate the window
-        elif line.startswith("[streamhost] tile=") or "-> guest paused" in line:
-            live = 0  # a fresh invocation, or a daemon that saw no sessions for its grace
-    return live > 0
+
+
+def busy_from(newest_first):
+    """None when the lines end before they settle it."""
+    ended = 0
+    for line in newest_first:
+        if "SESSION_ENDED" in line or "lease ended" in line:
+            ended += 1
+        elif "SESSION_ACCEPTED" in line or "lease started" in line:
+            if not ended:
+                return True
+            ended -= 1
+        else:  # a fresh daemon, or one that saw no sessions for its grace
+            return False
+    return None
 
 
 def readiness(name):
