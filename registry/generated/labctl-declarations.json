@@ -740,6 +740,24 @@
       "udp_port": 54095,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
     },
+    "g4cube": {
+      "dir": "/data/vms/streamhost/stations/g4cube",
+      "qmp": "/data/vms/streamhost/stations/g4cube/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54235,
+      "notes": "Mac OS X 10.1 under TCG on mac99,via=cuda (ADB keyboard and mouse). Absolute pointer through kh-ramabs: while the daemon holds ptr.sock nothing else may move the mouse. Sound through screamer. No network. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+    },
     "gt40": {
       "dir": "/data/vms/streamhost/stations/gt40",
       "qmp": "/data/vms/streamhost/stations/gt40/qmp.sock",
