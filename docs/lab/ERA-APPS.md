@@ -51,6 +51,19 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |
 | `armeval` | Paper guide: `TWIN` opens Acorn's editor | Added to the disc, [armeval.md](../guests/armeval.md) |
 | `atari800xl` | The Last Word is the first line of the menu, Micro-Painter the third | On `hive.atr`, [atari800xl.md](../guests/atari800xl.md) |
+| `msdoswin1` | Write and Paint | |
+| `win311` | Word 6 | Esc closes "Tip of the Day" first, or the first keys open Help |
+| `os213` | System Editor | |
+| `rhapsody` | TextEdit | |
+| `reactos` | Notepad open | |
+| `aros` | Editor | |
+| `serenityos` | Text Editor | |
+| `symbos` | Notepad | |
+| `kolibrios` | Tinypad; click in its window before typing | |
+| `nokia9300` | Office > Documents | |
+| `alto` | `bravo` opens the editor in about 30 s | |
+| `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
+| `toaruos` | Terminal, then `bim letter.txt`; it has no graphical editor | |
 
 `aix432` and `tru64` have the CDE Text Editor on the front panel, one click away.
 `domainos` is hidden from the floor and unstable, so it was left alone.
