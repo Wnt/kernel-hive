@@ -8,7 +8,7 @@ model; leave a way round it besides.
 | id | Year | Closed w x d x h (m) | Open floor w x d (m) | Beyond the closed outline (mm) |
 |---|---|---|---|---|
 | `cm2` | 1987 | 1.47 x 1.45 x 1.58 | 2.60 x 2.14 | left 552, right 578, front 690, up 259 |
-| `cm5` | 1991 | 5.08 x 1.91 x 2.18 | 6.14 x 2.27 | right 1056, back 365 |
+| `cm5` | 1991 | 5.08 x 1.91 x 2.18 | 6.18 x 2.27 | right 1100, back 360 |
 | `ibmz14` | 2017 | 1.57 x 1.86 x 2.02 | 2.50 x 3.23 | left 468, right 466, front 930, back 438 |
 | `symbolics3600`, with its table and console at the right | 1983 | cabinet 0.61 x 0.87 x 1.68 | about 2.66 x 2.24, the table's share estimated | cabinet: left 960, right 468, front 785, back 582 |
 | `indigo2`, on a table, with `mon_20d11` | 1993 | 1.09 x 0.73 | about 1.41 x 1.20 of table top | computer: left 317, right 12, front 333, back 132, up 458 |
