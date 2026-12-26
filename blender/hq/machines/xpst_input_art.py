@@ -6,7 +6,7 @@ import keyboard as kb
 from machines.xpst_art import INK, Sheet
 
 SPEC = "Nimbus Sans"
-BIG, MID, SMALL, TINY = 3.35, 2.6, 1.95, 1.72
+BIG, MID, SMALL, TINY = 3.6, 3.0, 2.2, 1.85
 
 
 def shift(d, x, y, s, ink):
@@ -74,7 +74,7 @@ def under(d, x, y, s, ink):
 
 
 PICT = {"SHIFT": (shift, 2.4, 1.9, 3.2), "TAB": (tab, 1.9, 2.6, 3.2), "BKSP": (back, 1.9, 3.2, 6.6), "ENTER": (enter, 4.0, 13.6, 4.2),
-        "WIN": (winkey, 5.0, 1.0, 3.6), "MENU": (menu, 5.2, 1.0, 2.8)}  # fmt: skip
+        "WIN": (winkey, 4.6, 0.9, 4.6), "MENU": (menu, 5.0, 0.9, 3.3)}  # fmt: skip
 
 
 def legend(s):
