@@ -95,6 +95,12 @@ def build(a, arts):
     }  # fmt: skip
 
 
+def open_art(a):
+    from machines import symbolics3600_inart
+
+    return symbolics3600_inart.artwork(a)
+
+
 def open_kit(a, arts):
     from machines import symbolics3600_open
 
