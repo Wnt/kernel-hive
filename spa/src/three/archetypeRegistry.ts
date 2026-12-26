@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (134 of the 136
+//    - transport   : how its LIVE framebuffer texture is obtained (135 of the 137
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 134 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 135 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -267,6 +267,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   trs80m3:     { osId: 'trs80m3', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#dfe3ea', eraLabel: '1980 · Tandy Radio Shack · LDOS and BASIC' },
   besm6:       { osId: 'besm6', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#A8483C', eraLabel: '1968 · BESM-6 — the big computer of Soviet science' }, // ideal: the BESM-6 with its desks and lamps
   v120:        { osId: 'v120', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#594fbf', eraLabel: '2001 · Sun Fire V120 · Solaris 9 and CDE', pointerRel: false },
+  ps2m80:      { osId: 'ps2m80', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#4f7f86', eraLabel: '1987 · IBM PS/2 · OS/2 2.0 and the Workplace Shell' },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

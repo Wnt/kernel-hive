@@ -209,6 +209,7 @@ MANIFEST=(
   "trs80m3        |tiles/trs80m3.sh                                      |native/trs80m3         |retro       |~6m                                    |full                         |model3.rom and two diskettes, LDOS with the menu and the programs; the sources hash verified"
   "besm6          |tiles/besm6.sh                                        |BESM6                  |mainframe   |~1m                                    |full                         |assets/besm6/{bin/besm6,bin/glass,disks,decks,besm6.ini,boot_dispak.b6} — SIMH’s BESM-6, the window with the job, the terminal, the paper and the lamps, and the disk images of DISPAK; the container tree is that of perq"
   "v120           |tiles/v120.sh                                         |streamhost/assets/v120 |licensed    |~1m                                    |supplied                     |v120-base.qcow2 (Solaris 9 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/v120.md"
+  "ps2m80         |tiles/ps2m80.sh                                       |native/ps2m80          |retro       |~1m                                    |gated                        |the disk image with OS/2 2.0 and DeScribe, its configuration and the ROMs, checked and laid out"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters
