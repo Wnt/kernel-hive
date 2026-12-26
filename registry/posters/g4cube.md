@@ -9,9 +9,6 @@ images:
   - src: /posters/g4cube/aqua.webp
     alt: The blue desktop of Mac OS X 10.1 with a Finder window of programs and the Dock along the bottom
     caption: Mac OS X 10.1, as you find it here.
-  - src: /posters/g4cube/visualizer.webp
-    alt: iTunes with its visualizer, coloured light moving in a dark window
-    caption: The visualizer of iTunes, drawn from the music as it plays.
 ---
 ## Origins
 
@@ -31,7 +28,7 @@ under the pointer. Version 10.1 followed in September, much faster than the firs
 
 A Power Mac G4 with Mac OS X 10.1, at 1024 by 768 dots. There is no password and no network.
 
-- **iTunes.** Play the prelude, then click the flower at the lower right for the visualizer.
+- **iTunes.** Choose the prelude in the list and play it.
 - **The Dock.** Run the pointer slowly along it.
 - **Chess and JMineSweeper.** The computer plays black.
 - **Terminal.** Type `uname -a` and press Return. This is the Unix underneath.

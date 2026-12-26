@@ -35,7 +35,8 @@ follow the arrow and are only copies, among them the constant `0x1a8b4a4`: writi
 
 Installed from the retail CD, build 5G64, with the drivers and languages that are not needed left out. Set by hand:
 automatic login, Sleep and screen saver Never, software update manual, the Dock's programs, one Finder window on
-Applications in icon view, a synthesised prelude in iTunes. The guest clock runs on virtual time, so it stands still
+Applications in icon view, a synthesised prelude in iTunes. The prelude is an AIFF file:
+iTunes decodes an MP3 ahead as fast as it can, which held a whole core of labhost. The guest clock runs on virtual time, so it stands still
 while the station is paused.
 
 ## What does not work
