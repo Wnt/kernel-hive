@@ -185,7 +185,7 @@
     "snapshot": "golden",
     "mouse": "UNVERIFIED",
     "keyboard": "UNVERIFIED",
-    "fixture": "A/UX 3.0.1 desktop at 1152x870x8, root logged in: CommandShell (WELCOME TO A/UX banner, ls of /, root prompt) top-left, the Unix root '/' and MacPartition volumes top-right, Trash bottom-right. Mouse tracking pinned to Very Slow (trunc(0.75 px/unit), the bridge's exact-quantum regime); games, QuickTime, man pages and networking installed from /ARCHIVES. Baked with the A/UX disk at SCSI 0 only (no helper, no CD); loadvm restores framebuffer-identical (proven: dirty -> restore -> same md5)."
+    "fixture": "A/UX 3.0.1 desktop at 1152x870x8, root logged in: CommandShell (WELCOME TO A/UX banner, ls of /, root prompt) top-left, the Unix root '/' and MacPartition volumes top-right, Trash bottom-right. Mouse tracking pinned to Very Slow (trunc(0.75 px/unit), the bridge's exact-quantum regime); games, QuickTime, man pages and networking installed from /ARCHIVES. Baked with the A/UX disk at SCSI 0 only (no helper, no CD); loadvm restores framebuffer-identical (proven: dirty -> restore -> same md5). Text Editor alias on the desktop."
   },
   "spa": {
     "archetypeId": "beige-tower-crt",

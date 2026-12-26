@@ -22,6 +22,26 @@
       ]
     },
     {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "The Services window lists three programs: Word, Calc and Graph. A window has a line of words of its own at the bottom, and they work like the strip."
+        },
+        {
+          "steps": [
+            "Click start in the Services window, then click Word.",
+            "Wait about a minute, until it asks for a name.",
+            "Type Letter and press Enter. Wait again.",
+            "When the line of words is there, click create.",
+            "Type your letter."
+          ]
+        },
+        {
+          "note": "Calc, a spreadsheet, and Graph, which draws charts, start the same way. All of them take their time."
+        }
+      ]
+    },
+    {
       "heading": "The words on the strip",
       "blocks": [
         {

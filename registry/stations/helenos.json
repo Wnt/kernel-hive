@@ -265,7 +265,7 @@
     "snapshot": "golden",
     "mouse": "SKIP",
     "keyboard": "SKIP",
-    "fixture": "HelenOS mixed console/GUI; HW cursor uncaptured, no reliably-focused shell for echo."
+    "fixture": "HelenOS mixed console/GUI; HW cursor uncaptured, no reliably-focused shell for echo. Text Editor open."
   },
   "migrationExceptions": []
 }

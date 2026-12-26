@@ -46,6 +46,21 @@ done
   exit 1
 }
 
+# What a visitor finds open. The greet file loads INIT from LOGINDIR (= work/):
+# Sketch, Medley's drawing program, and an empty page of TEdit, its word
+# processor. PAGEHEIGHT 0 stops the Exec from waiting for a key when the loading
+# messages fill it; they are cleared afterwards. Regions are (left bottom width height); Sketch's menu adds 78 px.
+cat >"$WORK/INIT" <<'LISP'
+(DEFINE-FILE-INFO :PACKAGE "INTERLISP" :READTABLE "INTERLISP" :BASE 10)
+(CL:PUSH "{MEDLEY}<library>sketch>" DIRECTORIES)
+(PAGEHEIGHT 0)
+(FILESLOAD SKETCH)
+(CLEARW (TTYDISPLAYSTREAM))
+(SKETCH NIL '(12 20 450 330))
+(TEDIT NIL (CREATEW '(556 20 456 330) "Letter"))
+STOP
+LISP
+
 export DISPLAY="$DISP"
 cd "$WORK"
 # The argument shape is run-medley's: -g is the X window, -sc the Lisp

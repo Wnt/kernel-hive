@@ -30,6 +30,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0018 | `ui-absolute-pointer-when-any-tablet` | `macosx` — a visitor's pointer did not move when the guest had polled the built-in USB mouse last (not yet on the fork) |
 | 0019 | `vga-panning-buffer-follows-width` | every build — backport of upstream `3ecb483c` (v11.0.4): the VGA panning buffer always fits the current scanline |
 | 0020 | `vga-separate-text-geometry-cache` | every build — backport of upstream `fa6a6ab7` (v11.0.5): text mode keeps its own size cache and always matches the console surface |
+| 0021 | `kh-ramabs-retry-overtaken-readback` | `oberon` — kh-ramabs: when the guest overwrites the cursor position between our write and the read-back, try again instead of failing the probe, which left the pointer dead for the whole run |
 
 `0019` and `0020` belong in **every** QEMU a station runs. Drop them when the base
 version is v11.0.5 or newer. They change display code only: no vmstate, no device.
@@ -56,7 +57,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0021**. Add your row in the same commit that adds the patch, so the
+Next free: **0022**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 
