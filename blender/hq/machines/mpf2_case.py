@@ -175,7 +175,7 @@ def key_rim(m):
 def lamp(m):
     r = [(2.5, 26.5), (2.5, 30.2), (2.2, 31.2), (1.5, 31.95), (0.7, 32.3)]
     dome = [geo.xy([(76.4 + q * math.cos(math.pi * i / 9), 204.9 + q * math.sin(math.pi * i / 9)) for i in range(18)], z) for q, z in r]
-    return [geo.loft("lamp", dome, m["ledon"], False, True)]
+    return [geo.loft("lamp", dome, m["lampoff"], False, True)]
 
 
 def keys(m, arts):
