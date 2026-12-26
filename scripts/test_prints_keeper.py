@@ -139,6 +139,25 @@ class Keeper(unittest.TestCase):
             source.print(b"%d" % i)
         self.assertEqual(self.paper()[0], b"3")
 
+    def test_png_pages_are_made_anew_and_a_wrong_one_is_left_out(self):
+        from as_pages import pngs
+
+        good = png.png(3, [b"\x00\x80\xff"] * 2, bits=8)
+        extra = good[:33] + png._chunk(b"tEXt", b"who") + good[33:]
+        fifth = png.file(3, 2, 8, b"\x05abc\0abc")  # there is no fifth filter
+        wrong = [
+            png.png(8, [b"\xff"] * 2),  # one bit to a dot
+            png.png(1701, [bytes(1701)], bits=8),
+            png.file(3, 2, 8, bytes(9)),  # more dots than it says
+            png.file(3, 2, 8, bytes(7)),
+            good[:-20],
+            fifth,
+            pngs.MARK,
+        ]
+        self.assertEqual(pngs.pages(b"noise" + good + b"".join(wrong) + extra), [good, good])
+        self.assertEqual(pngs.pages(b""), [])
+        self.assertEqual(len(pngs.pages(good * 40)), pngs.MOST_PAGES)
+
     def test_a_line_printed_over_is_one_line(self):
         self.assertEqual(keeper.clean(b"TOTAL\r_____\nBOLD\rBOLD\r\n\rA\r  B\r\fEND\r"), "TOTAL\nBOLD\nA B\fEND")
         self.assertEqual(keeper.clean(b"_____\rTOTAL SUM"), "TOTAL SUM")

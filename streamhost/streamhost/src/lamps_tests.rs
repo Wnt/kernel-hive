@@ -47,8 +47,8 @@ fn a_lamp_is_lit_while_its_count_moves() {
     drives.activity(&stats(501, 2));
     assert!(drives.busy.is_empty());
     assert_eq!(
-        words(&drives, &Load::default(), Some(6)),
-        r#"{"by":"qemu","has":["caps","cd","hd","num","scroll"],"on":["caps","num"],"open":[]}"#
+        words(&drives, &Load::default(), Some(true), Some(6)),
+        r#"{"by":"qemu","has":["caps","cd","hd","net","num","scroll"],"on":["caps","net","num"],"open":[]}"#
     );
 }
 

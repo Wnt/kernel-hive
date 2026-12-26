@@ -25,6 +25,14 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `amiga` | KindWords 2.0 and Deluxe Paint III in the external drives | `tiles/amiga.sh --bake`, [amiga500.md](../guests/amiga500.md) |
 | `a1000` | Textcraft 1.0 and Deluxe Paint II in the external drives | [a1000.md](../guests/a1000.md) |
 | `a3000`, `amigaos35` | Deluxe Paint (IV and V) and ProWrite 3.2.1 on the desktop | `tiles/amiga-apps.py` |
+| `apple2gs` | Folder of AppleWorks GS 1.1 open in the Finder | `tiles/apple2gs-apps.py`, [apple2gs.md](../guests/apple2gs.md) |
+| `debian22` | GIMP, gnotepad+ and Gnumeric on the panel | From the potato CD, [debian22.md](../guests/debian22.md) |
+| `openvms` | Notepad open; Bitmap editor in FileView's Utilities menu | `DECW_FIXTURE.COM`, [openvms.md](../guests/openvms.md) |
+| `amix` | xedit open | `/etc/kh-xsession`, [amix.md](../guests/amix.md) |
+| `newsos` | Text Editor and Bitmap Editor open after the login `demo` | `~demo/.sxsession`, [newsos.md](../guests/newsos.md) |
+| `pcgeos` | World folder open: GeoWrite, GeoDraw, GeoCalc | |
+| `postmarketos` | Text Editor open on an empty document | |
+| `android` | Notes on the home screen | |
 | `beos` | Gobe Productive 2.0.1 | Installed in `/boot/apps`. Its first start builds a dictionary for about 6 minutes; later ones take 15 s |
 | `haiku` | StyledEdit and Icon-O-Matic | Links on the desktop |
 | `redhat62` | GIMP, Gnumeric and gedit on the panel | GIMP's first-run questions are answered |
@@ -38,6 +46,7 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `redstar2`, `redstar3` | Text editor and image editor; the office suite in Red Star 3's dock | |
 
 `aix432` and `tru64` have the CDE Text Editor on the front panel, one click away.
+`domainos` is hidden from the floor and unstable, so it was left alone.
 Machines where nothing fits, and get no substitute: `gt40`, `bootos`, `sculpt`, `ravynos`, `hpm477`.
 
 ## Traps when you prepare such a scene

@@ -312,7 +312,7 @@ class CapacityWiring(unittest.TestCase):
             self.assertEqual(self.page(path), front, path)
         self.assertEqual(self.page("/begin", "HEAD")[0], 200)
         for path in ("/notalink", "/begin/more", "/admin/begin"):
-            self.assertEqual((self.page(path)[0], self.page(path)[3]), (302, "/login"), path)
+            self.assertEqual((self.page(path)[0], self.page(path)[3]), (302, f"/login?next={path}"), path)
         self.assertEqual(self.call("/begin", {})[0], 401, "an address answers nothing but the page")
 
     def test_an_admin_adds_names_and_removes_addresses(self):

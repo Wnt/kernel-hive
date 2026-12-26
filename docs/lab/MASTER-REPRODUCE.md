@@ -127,7 +127,10 @@ architecture pick for the no-PLP bulk drive; the historical pre-wipe pool used *
 its tiny 83.5 G pool), `atime=off xattr=sa dnodesize=auto`, **caps ARC at 16 GiB**
 (persistent + live — the pre-wipe host had a wrong inherited 4 G cap), installs a weekly
 `zpool trim` timer, creates the datasets `vms` / `isos` (1M/zstd-1) / `backups` (zstd-3) /
-`pvcs` / **`gallery-guests`** (zstd — where Phase 4 lands the images), and registers the
+`pvcs` / **`gallery-guests`** (zstd — where Phase 4 lands the images) /
+`kh/*` (what the museum keeps outside `/data`, mounted at its ordinary path: `/opt`,
+`/usr/local/lib/streamhost`, `/root/.rustup`, `/root/.cargo`, `/var/cache/kh-ccache`;
+the root disk is 32 G and belongs to Proxmox), and registers the
 PVE storages **`data`** (zfspool: images+rootdir) and **`isos`** (dir). Idempotent; will
 not destroy an existing pool. ⚙️ Override `COMPRESSION=`, `ARC_MAX_GIB=`, `DEV=` as needed.
 

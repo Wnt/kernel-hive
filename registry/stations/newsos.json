@@ -195,6 +195,6 @@
     "snapshot": null,
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "NEWS-OS 4.1R on the NWS-3260 LCD (1120x780 mono) at the sxdm login (NEWS logo, 'NEWS-OS Release 4.1R (localhost)'); relaunch power-cycles the machine (no save state in the driver): Automatic Boot DIP + /fastboot -> login in ~90 s from a fresh copy of the installed disk. Keyboard PASS = ROM monitor, installer TUI and xterm answered typed text over ctlsock; mouse PASS = MOVEP/DOWN1/UP1 opened the sxsession Application menu and launched xterm, 1:1 after Xservers -a 1 -t 1 — all framebuffer-proven 2026-08-18. Operator eyeball pending."
+    "fixture": "NEWS-OS 4.1R on the NWS-3260 LCD (1120x780 mono) at the sxdm login (NEWS logo, 'NEWS-OS Release 4.1R (localhost)'); the login demo opens the NEWS Desk with Text Editor and Bitmap Editor; relaunch power-cycles the machine (no save state in the driver): Automatic Boot DIP + /fastboot -> login in ~90 s from a fresh copy of the installed disk. Keyboard PASS = ROM monitor, installer TUI and xterm answered typed text over ctlsock; mouse PASS = MOVEP/DOWN1/UP1 opened the sxsession Application menu and launched xterm, 1:1 after Xservers -a 1 -t 1 — all framebuffer-proven 2026-08-18. Operator eyeball pending."
   }
 }
