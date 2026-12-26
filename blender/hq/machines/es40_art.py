@@ -25,7 +25,7 @@ LOGO = [
 
 
 # plain paints of the closed model that share the picture of the prints, so that a part that opens takes fewer draws
-PAINT = {"shade": "#465564", "edge": "#28231e", "dark": "#17181a", "black": "#222326", "latch": "#7c2c2b", "teal": "#2fa58a", "lampoff": "#3b3c40"}
+PAINT = {"shade": "#465564", "edge": "#28231e", "dark": "#17181a", "black": "#222326", "latch": "#7c2c2b", "teal": "#2fa58a", "lampoff": "#3b3c40", "ocplip": "#98a2b4"}
 
 
 def rounded(p, seg=9):

@@ -182,7 +182,7 @@ def bezel(m):
     out.append(geo.box("fill_gap", (188, 1, 100), (0, -9, 156), m["black"], 0))
     for i in range(10):  # fins in the dark joint between the silver parts
         px = -85.5 + 19 * i
-        out.append(geo.box("fin", (1.2, 8, 7), (px, F(px, GAP) + 9, GAP - 5), m["silver"], 0))
+        out.append(geo.box("fin", (1.2, 8, 7), (px, F(px, GAP) + 15, GAP - 5), m["silver"], 0))  # well back: RG1 shows the joint dark, a flash (TORI) the fins
     for s in (-1, 1):  # dark line between the front and the covers
         out.append(geo.prism("jointline", case.section(s, 0.9) + case.section(s, 2.6)[::-1], "y", case.SEAM - 0.4, case.SEAM + 1.1, m["black"]))
     y = F(x, z)
