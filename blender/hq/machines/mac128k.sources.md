@@ -41,5 +41,5 @@ Built by `mac128k_inside.py` (parts, steps), `mac128k_chassis.py`, `mac128k_boar
 | Chassis | shelf with windows, flanks beside the logic board, rear edge with five holes, drive's hood; square to the leaning front like the drive and the tube | flank, its holes and slots from `298645026114/21.webp`; V H9dxJ7uNXOA 6:55, 7:00, 8:15, TiJTBwFGgXs 8:50 | flank SCALED; windows and rear edge by eye, about 5 mm |
 | Disk drive | Sony OA-D34V, 400 KB | V _OHPGy6Nu0 8:45-9:25, 21:30 | large parts seen, sizes ESTIMATE |
 | Picture tube | Samsung 9-inch, yoke, braid, labels | V H9dxJ7uNXOA 7:00, TiJTBwFGgXs 9:00 | outline by eye, length ESTIMATE; serial number left out |
-| Harness, leads, ribbon | routes and colours | V H9dxJ7uNXOA 7:00 | by eye |
+| Harness, leads, ribbon | routes and colours; the ferrite sleeve hangs beside the tall capacitors, 58 mm left of the middle (place ESTIMATE) | V H9dxJ7uNXOA 7:00 | by eye |
 | Inside of the rear case | plain walls | V gfLpYNmaSHA 0:00 | wall thickness ESTIMATE; the moulded signatures are not modelled |
