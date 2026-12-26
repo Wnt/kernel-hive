@@ -157,7 +157,7 @@ function renderInvites(invites) {
 
 async function refresh() {
   const state = await api('/auth/state');
-  if (!state.authenticated) return void (location.href = '/login');
+  if (!state.authenticated) return void (location.href = '/login?next=/admin');
   me = state.user;
   // This page is admin-only; a viewer who lands here belongs on their own
   // account page, which is where per-user passkeys live for every role.

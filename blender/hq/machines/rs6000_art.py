@@ -430,9 +430,9 @@ def zinc(path, size=1024, seed=40):
         n = np.fft.ifft2(f).real
         return n / n.std()
 
-    v = 0.9 + 0.014 * noise(6, 60, 1.0) + 0.02 * noise(50, 260, 0.4) + 0.012 * noise(30, 300, 0.3, 14)
+    v = 0.955 + 0.01 * noise(6, 60, 1.0) + 0.014 * noise(50, 260, 0.4) + 0.012 * noise(30, 300, 0.3, 14)
     patch = noise(3, 26, 0.9)  # pale oxide bloom in patches, a few of them dark
-    v = v - 0.035 + 0.075 * np.clip(patch - 0.55, 0, 1.3) - 0.05 * np.clip(-patch - 0.9, 0, 1.2)
+    v = v - 0.015 + 0.02 * np.clip(patch - 0.55, 0, 1.3) - 0.02 * np.clip(-patch - 0.9, 0, 1.2)
     g = np.clip(v, 0.55, 1)
     art.Image.fromarray((np.dstack([g, g * 1.0, g * 0.992]) * 255).astype("uint8")).save(path)
 

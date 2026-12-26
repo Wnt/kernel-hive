@@ -14,11 +14,14 @@ banner is the store's first record as well as the file's.
 
 from __future__ import annotations
 
+import threading
+
 import linecov
 import logs
 import logsink
 import probes
 import traces
+import traces_schema
 import usage
 import vitals
 from auth import routes as auth_routes
@@ -72,6 +75,7 @@ def build(instance: str):
     # tab has to be able to report what it did without holding an admin session.
     TRACES = traces.TraceStore(TRACES_DB)
     TRACES.prune(TRACE_RETENTION_DAYS)
+    threading.Thread(target=traces_schema.build_read_indexes, args=(TRACES_DB,), daemon=True).start()
     auth_routes.bind_traces(TRACES)
     # The correlated LOG lane: same posture as TRACES, one pillar over (serve/logs.py).
     # `logsink.bind` comes BEFORE the first line this process logs about itself, so

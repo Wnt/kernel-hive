@@ -4,7 +4,7 @@ import { Bundle } from './bundle';
 import { LooseSheets } from './loose';
 import type { Cloth } from './cloth';
 import type { Pages } from './pages';
-import { IN_BIN, ON_TABLE, outOfPrinter, SLOT_Z } from './printerParts';
+import { carried, IN_BIN, ON_GLASS, ON_TABLE, outOfPrinter, SLOT_Z } from './printerParts';
 import type { Leaf, Sheet } from './sheet';
 
 const pages = { print: vi.fn() } as unknown as Pages;
@@ -33,6 +33,26 @@ function bin() {
 }
 
 describe('sheets in the bin', () => {
+  it('are carried from the table before the printer or over it, not through it', () => {
+    const eye = { y: 0.6, z: 0.8 };
+    expect(carried('bin', { y: 100, z: 200 }, eye)).toBe(0);
+    expect(carried('pile', { y: 1, z: 397 }, eye)).toBe(0);
+    expect(carried('pile', { y: 460, z: 0 }, eye)).toBe(0);
+    for (const [y, z] of [[100, 300], [200, 200], [350, 60]]) {
+      const by = carried('pile', { y, z }, eye);
+      expect(z + eye.z * by >= 389.9 || y + eye.y * by >= 449.9).toBe(true);
+    }
+  });
+
+  it('lie on top of their pile once they were the last to be read', () => {
+    const { loose } = bin();
+    const [a, b, c] = [leaf('a'), leaf('b'), leaf('c')];
+    loose.lay({ bin: [], pile: [a, b, c] });
+    loose.raise('c');
+    loose.lay({ bin: [], pile: [a, b, c] });
+    expect(loose.asTaken([a, b, c]).map(({ key }) => key)).toEqual(['c', 'a', 'b']);
+  });
+
   it('are drawn out one by one and fall on the table', () => {
     const { loose, ray, root } = bin();
     const [one, two] = [leaf('one'), leaf('two')];
@@ -114,6 +134,35 @@ describe('papers put down', () => {
     // Taken up again, one reads the front.
     lift();
     expect(held.places().get('a')!.turned).toBe(false);
+  });
+});
+
+describe('the glass of the scanner', () => {
+  it('has a sheet on the side that was up, turned over on its way there and back', () => {
+    const root = new Group();
+    root.updateMatrixWorld(true);
+    const loose = new LooseSheets(root, pages, {
+      pile: { lying: ON_TABLE, most: 5, untidy: 0, printed: 2 }, glass: { lying: ON_GLASS, most: 1, untidy: 0, printed: 1, down: true, spin: Math.PI / 2 },
+    }, (at, i, high) => outOfPrinter(at, i, high, true));
+    const [a, b] = [leaf('a'), leaf('b')];
+    const { items } = loose as unknown as { items: Map<string, { sheet: Sheet }> };
+    const spread = () => {
+      const { at } = items.get('a')!.sheet.cloth;
+      const range = (k: number) => { const all = at.filter((_, i) => i % 3 === k); return Math.round(Math.max(...all) - Math.min(...all)); };
+      return [range(0), range(1), range(2)];
+    };
+    loose.lay({ pile: [a, b], glass: [] });
+    loose.lay({ pile: [b], glass: [a] });
+    let high = 0;
+    for (let i = 0; i < 20; i += 1) { loose.update(1 / 60); high = Math.max(high, ...items.get('a')!.sheet.cloth.at); }
+    expect(high).toBeLessThan(700);
+    expect(settle(loose)).toBeLessThan(2);
+    expect(loose.places().get('a')!.turned).toBe(true);
+    expect(spread()).toEqual([297, 0, 210]);
+    loose.lay({ pile: [a, b], glass: [] });
+    expect(settle(loose)).toBeLessThan(2.5);
+    expect(loose.places().get('a')!.turned).toBe(false);
+    expect(spread()).toEqual([210, 0, 297]);
   });
 });
 

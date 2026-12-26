@@ -75,11 +75,13 @@ X11 adds 6000 to the server number, producing destination port 6610. That
 address and port is the only thing the OpenVMS guest can dial: its user-mode
 network ends in a namespace with nothing but a loopback, whose port 6610 is
 `kh-emu-run --reach 6610`, the way to the bridge's Xorg. The
-procedure launches OpenVMS's `DECW$MWM`, `VUE$MASTER`, Calculator, Clock, and
-a positioned DECterm. VUE supplies the visible FileView desktop.
+procedure launches OpenVMS's `DECW$MWM`, `VUE$MASTER`, Calculator, Clock,
+Notepad (an empty page to type on) and a positioned DECterm. VUE supplies the visible
+FileView desktop; its Utilities menu has the Bitmap editor. DECpaint cannot run here: it
+wants an 8-bit PseudoColor display and says "Visual Not Supported" on the bridge's 24-bit one.
 
-The proven 2026 image contains the byte-identical procedure under its original
-lab name, `LEANX_FIXTURE.COM`; `DECW_FIXTURE.COM` is the stable repository and
+The image contains the byte-identical procedure under its original
+lab name, `SYS$MANAGER:LEANX_FIXTURE.COM`; `DECW_FIXTURE.COM` is the stable repository and
 future-capture name.
 
 The snapshot `leanx-preconnect` must be taken while:
@@ -103,6 +105,13 @@ A reproducible capture uses copies of both OpenVMS qcow2 files in a guarded
 Both qcow2 files are required because VMState spans the system disk and OVMF
 varstore. The production launcher refuses to start if `leanx-preconnect` is
 absent.
+
+To change the procedure without a new boot (done 2026-12-26 for Notepad): copy both files,
+start only the OpenVMS QEMU from the old snapshot, without the bridge. The session waits on
+the **VGA console**, not on the serial port, so type with `qmp-type.py`: Ctrl-Y stops the
+procedure, `CREATE` writes the new one, `@` starts it. Stop the machine about one second
+later, inside the first `WAIT`, and `savevm leanx-preconnect`. Backups of the older pair:
+`*.bak-20261226-era-apps` in the station directory.
 
 ## Launch and reset
 
@@ -131,7 +140,7 @@ connection.
 Promotion is gated in a unique production-mirror clone before any live file is
 changed. Framebuffer acceptance requires:
 
-- DECterm at a DCL `$` prompt plus Clock, Calculator, and FileView;
+- DECterm at a DCL `$` prompt plus Clock, Calculator, Notepad and FileView;
 - keyboard echo visible in DECterm;
 - cursor-local changes at 20%, 50%, and 80% of both axes;
 - a dirty marker removed by a cold restart, with all apps remapped;

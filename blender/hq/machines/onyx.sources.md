@@ -34,7 +34,7 @@ MEASURED = a figure given by the maker or a standard. SCALED = read from a photo
 | ONYX lettering | traced outlines, placed as on the rack | `tyo/onyx/ref/techpubs-Onyx_CB_HK.jpg` (deskside, the same lettering) and `rack-ronyx.jpg` | SCALED |
 | 10000 | figures drawn, places and size from the photo | `rack-ronyx.jpg` | SCALED, letter shape ESTIMATE |
 | Display window | 151 x 97 mm, frame sloping 10 mm in at the left, dark unlit display | `rack-ronyx.jpg`; 128 characters: guide | SCALED, depth ESTIMATE |
-| System controller | chromated box inside the lower door behind the band | `rack-rols.jpg`. SGI's drawing 2-3 shows it on the rack instead; the photo is followed. Its keys, key switch, lamps and grey cable are left out | SCALED |
+| System controller | box 598 x 121 mm behind the band, chromated back, black front; it swings with the door or on its own | back: `rack-rols.jpg`, where it hangs in the open door; front: guide fig. 2-3 and 2-14 (`piirros-rack-2-3.gif`, `piirros-rack-2-14.gif`), where it stands in the rack on hinges of its own. Its grey cable is left out | back SCALED, front see below |
 | Cube logo | 49 mm high, x -272, z 1338 | shape: `tyo/onyx/ref/techpubs-Onyx_CB_HK.jpg`; place: `rack-ronyx.jpg` | SCALED |
 | SiliconGraphics, Computer Systems | traced outlines, 128 and 80 mm wide | same two photos | SCALED |
 | Badge | purple, 70.5 x 15.5 mm, cube and "InfiniteReality" | place, size, colours `rack-ronyx.jpg`. The word is only 35 x 8 px there: read from its length, the descender at its right end and the source page. No clear photo of such a badge was found | place SCALED, wording inferred, letter shapes ESTIMATE |
@@ -86,9 +86,30 @@ MEASURED = a figure given by the maker or a standard. SCALED = read from a photo
 | ref_scsi | the SCSI boxes in `muut/onyx/rack-rols.jpg` |
 | ref_twist | `muut/onyx/rack-rtwist.jpg` |
 
+## Lamps and parts that open
+
+Code: `onyx_live.py`. Everything stands shut and dark. Guide = the owner's guide for the rack, chapters 1-3.
+
+| part | what it does | source | how sure |
+|---|---|---|---|
+| `door_upper`, `door_lower` | 110 degrees about the turning line of the cast hinges at the viewer's left, each alone | guide fig. 2-2, 2-3, 2-14; `rack-rols.jpg`, `rack-rcc1.jpg` | side and hinges from photos, angle SCALED from the drawings, turning line ESTIMATE |
+| `door_rear` | 110 degrees, hinges at the viewer's left seen from behind | guide fig. 2-4; `rack-rcc2io.jpg`, `rack-rcc3.jpg` | same |
+| `door_controller` (behind `door_lower`) | swings 110 degrees on the line of the door hinges | guide fig. 2-3 and 2-14 draw it standing in the rack, hinged at the left and with a screw at the right; `rack-rols.jpg` shows it swung out into the open door, chromated back to the viewer. Both states can be had | that it swings from the two sources together; line, angle and straps ESTIMATE |
+| controller's front: display, four keys, key switch, signs | does not work, drawn only | fig. 2-3 and 2-14 for places and signs, `desk-sysctrl.jpg` (the deskside machine) for the black front, grey keys, steel lock and white signs. The display keeps the place and colour it has in the door's window | places SCALED from the drawings on the window's place, sizes ESTIMATE; the sign for the manager position is a wrench only, the hand is left out |
+
+| lamp | place | meaning, colour | how sure |
+|---|---|---|---|
+| `lamp_power` (rides the controller) | right one of two over the keys, under the sun sign | green: the supply voltage has reached the system midplane (guide ch. 2 and 3) | place SCALED from fig. 2-3, shade of green ESTIMATE |
+| `lamp_fault` (rides the controller) | left one, under the flag sign | amber: lit while the controller tests itself after power comes on, then out (guide ch. 2 and 3); dark while the machine runs | same |
+| `lamp_ac_1_normal`, `lamp_ac_2_normal` | lower right corner of each supply, behind the mesh, left lamp | amber: mains level normal (guide ch. 2). Amber is right here, it is no warning | places from `rack-rols.jpg`; which of the pair is which ESTIMATE |
+| `lamp_dc_1_normal`, `lamp_dc_2_normal` | same, right lamp | green: output voltages normal (guide ch. 2) | same |
+
+The display is not lit: no picture of a lit one on a rack was found, and the guide names no backlight.
+With all doors shut no lamp can be seen, as on the real rack.
+
 ## Parts that come off
 
-`panel_door_upper`, `panel_door_lower` (with band, display and system controller), `panel_rear_door`, `panel_side_left_1`..`_4` and `panel_side_right_1`..`_4` (bottom to top), `panel_top`,
+`panel_door_upper`, `panel_door_lower` (with band and system controller), `panel_rear_door`, `panel_side_left_1`..`_4` and `panel_side_right_1`..`_4` (bottom to top), `panel_top`,
 `panel_cage1_cover`, `panel_cage2_io`, `panel_cage3_cover`, `panel_graphics_io`, `panel_main_io`, `panel_remote_control`, `panel_scsi_1` (upper), `panel_scsi_2`, `panel_power`.
 Bays: `cage1`, `cage2`, `cage3`. Stand-ins that drop out: `fill_core`, `fill_side`.
 

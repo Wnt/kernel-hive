@@ -137,6 +137,8 @@ boot_tile() {
     -display dbus,p2p=on,audiodev=snd0 \
     -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
     -usb -device usb-tablet \
+    -chardev file,id=prn,path="${TILE_DIR}/printer.png",append=on \
+    -device virtio-serial-pci,id=vs0,addr=0x10 -device virtserialport,bus=vs0.0,chardev=prn,name=printer \
     -netdev user,id=n0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 -device e1000,netdev=n0 \
     $LOADVM \
     -qmp unix:${QMP},server=on,wait=off -pidfile ${PID} \
@@ -152,6 +154,7 @@ boot_tile() {
 build_darkstar() {
   log "cloning + building Darkstar ${DARKSTAR_COMMIT:0:8} in the overlay ..."
   guest "cat > /tmp/pointer.patch" <"$(dirname "${BASH_SOURCE[0]}")/../patches/darkstar-absolute-pointer.patch"
+  guest "cat > /tmp/orders.patch" <"$(dirname "${BASH_SOURCE[0]}")/../patches/darkstar-orders.patch"
   guest "bash -s" <<REMOTE
 set -e
 M=${MEDIA_DIR}; mkdir -p "\$M"; cd "\$M"
@@ -161,7 +164,7 @@ fi
 cd Darkstar
 git fetch -q origin || true
 git checkout -qf ${DARKSTAR_COMMIT}
-git apply /tmp/pointer.patch
+git apply /tmp/pointer.patch /tmp/orders.patch
 nuget restore D.sln >/tmp/nuget.log 2>&1 || { tail -20 /tmp/nuget.log; exit 1; }
 xbuild /p:Configuration=Release D.sln >/tmp/xbuild.log 2>&1 || { tail -30 /tmp/xbuild.log; exit 1; }
 R=\$M/Darkstar/D/bin/Release
@@ -265,6 +268,11 @@ fi
 xsetroot -solid black 2>/dev/null || true
 xset -r 2>/dev/null || true
 cd /opt/star/Darkstar/D/bin/Release || exit 1
+# Darkstar connects to the Star's wire once, when it starts (/opt/star/xns).
+for _ in $(seq 1 60); do
+  (: </dev/tcp/127.0.0.1/3333) 2>/dev/null && break
+  sleep 1
+done
 mono ./Darkstar.exe -config /opt/star/run/star.cfg >/tmp/darkstar.log 2>&1 &
 DPID=$!
 for _ in $(seq 1 120); do
@@ -345,6 +353,16 @@ esac
 DRV
 }
 
+# ---- the Star's network and its laser printer (star-xns/) --------------------
+install_network() {
+  local built="${XNS_BUILD_DIR:-/data/vms/streamhost/assets/star-xns}"
+  log "building Dodo and fetching Xerox's printer fonts into $built ..."
+  "$(dirname "${BASH_SOURCE[0]}")/star-xns/build.sh" "$built"
+  guest "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openjdk-17-jre-headless ghostscript >>/tmp/apt.log 2>&1"
+  "$(dirname "${BASH_SOURCE[0]}")/star-xns/install.sh" "$built" \
+    ssh -i "$KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p "$SSH_PORT" root@127.0.0.1
+}
+
 # ---- main -------------------------------------------------------------------
 [ -f "$BRIDGE_BASE" ] || {
   echo "missing bridge base $BRIDGE_BASE (build it: lib/bridge-base.sh --suite <this tile's suite in registry/bridge-suites.json>)"
@@ -374,6 +392,7 @@ if ! qemu-img snapshot -l "$OVERLAY" 2>/dev/null | grep -qw golden; then
   build_darkstar
   fetch_media
   install_config
+  install_network
   # Disk checkpoint before the getty-restart below drives the guest; see
   # lib/bridge-coldboot. Needs the VM stopped, so stop this build's own
   # boot_tile() and cold-boot it again — the getty-restart still re-applies.
@@ -415,6 +434,8 @@ machine.
   7. The ICONIC ViewPoint user desktop: grey stipple, "NNNNN Free Disk Pages"
      with a Help button, and the Directory icon bottom-right.
   8. The software options and the Document Editor: docs/guests/star.md, "The scene".
+  9. The network software and the printer icon: docs/guests/star.md, "The network and
+     the laser printer".
 
 Then BAKE the golden with that desktop showing, and CHECK WHAT IT RESTORES INTO
 (a golden baked while the VM was stopped restores PAUSED, which looks perfect

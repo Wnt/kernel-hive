@@ -93,6 +93,18 @@ export async function getCredential(publicKey) {
   return payload;
 }
 
+/** Where to go once signed in: the page that was refused (`?next=`), or the front page.
+ *  Only ever an address of this same site, because anybody can write a link to /login. */
+export function afterSignIn(here = location) {
+  try {
+    const next = new URLSearchParams(here.search).get('next') || '/';
+    const to = new URL(next, here.origin);
+    return next.startsWith('/') && to.origin === here.origin ? to.href : '/';
+  } catch {
+    return '/';
+  }
+}
+
 /** What to say when a ceremony failed. Every passkey is bound to the museum's first address
  *  (scripts/serve/hosts.py); a browser that refuses to use it on another one is sent there. */
 export function sayFailure(el, err, publicKey, cancelled) {
@@ -103,7 +115,7 @@ export function sayFailure(el, err, publicKey, cancelled) {
   }
   say(el, 'This browser can use a passkey only at the museum\u2019s first address. ', 'err');
   const link = document.createElement('a');
-  link.href = `https://${home}/login`;
+  link.href = `https://${home}/login${location.search}`;
   link.textContent = `Sign in at ${home}`;
   el.append(link);
 }

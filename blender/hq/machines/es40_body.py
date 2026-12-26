@@ -152,7 +152,7 @@ def ocp(m, arts):
     out = [shell, fun]
     # name plate field, a shallow frame above and below
     zn = z1 - 11.2
-    def ridge(pts, w):
+    def ridge(pts, w, mat=k):
         """Raised line with sloping flanks, so that it catches the light; pts are (x, z), w its half width at the foot."""
         loops = []
         for n, (x, z) in enumerate(pts):
@@ -160,13 +160,13 @@ def ocp(m, arts):
             q = math.hypot(b[0] - a[0], b[1] - a[1])
             u, v = -(b[1] - a[1]) / q, (b[0] - a[0]) / q
             loops.append([geo.Vector((OX + x + u * h, bow(OX + x) - d, z + v * h)) for h, d in ((-w, -0.2), (-w * 0.85, 0.7), (-w * 0.6, 0.8), (w, -0.2))])
-        return geo.loft("rule", loops, k)
+        return geo.loft("rule", loops, mat)
 
     for z in (z1 - 4.6, z1 - 17.6):
         out.append(ridge([(-49.6, z), (-25, z), (0, z), (25, z), (49.6, z)], 1.1))
     for q in (-49, 49):
         out.append(ridge([(q, z1 - 17.6), (q, z1 - 4.6)], 1.1))
-    out.append(ridge([(x - OX, z - 0.5) for x, z in rim()[: n + 1]], 0.9))  # bright lip under the display
+    out.append(ridge([(x - OX, z - 0.5) for x, z in rim()[: n + 1]], 0.62, m["ocplip"]))  # bright lip under the display
     rect, asp = arts["name"]
     w = 89.0
     out.append(geo.wrap_decal("d_name", lambda a, b: geo.Vector((OX + a * w, bow(OX + a * w) - 0.1, zn + b * w / asp)), m["decal"], rect, 6, 1))
@@ -178,6 +178,8 @@ def ocp(m, arts):
         eye += [(-a, -b) for a, b in eye]
         dish = [geo.xz([(cx - 7.8 * r * a, zb + 3.4 * r * b) for a, b in eye], yy + d) for r, d in ((1.0, -0.06), (0.86, 0.1), (0.4, 0.3))]
         out.append(geo.loft("dish", dish, m["ocpdark"], False, True))
+        low = [(cx - OX + 6.6 * a / 5, zb - 3.4 * (1 - (abs(a) * 6.6 / 5 / 7.8)) ** 0.8 * (1 + 0.2 * abs(a) / 5)) for a in range(-5, 6)]
+        out.append(ridge(low, 0.36, m["ocplip"]))
         out.append(geo.loft("button", [geo.xz(pt.circle(r, 16, cx, zb), yy + d) for r, d in ((3.1, 0.3), (3.1, -1.4), (2.7, -2.1), (1.6, -2.5))], k, False, True))
         out.append(geo.decal("d_" + sign, 7.6, 7.6, (cx, yy - 0.16, zb - 10.4), (1, 0, 0), (0, 0, 1), m["decal"], arts["s_" + sign][0]))
     for x, what in ((-29.0, "lamp_power"), (14.7, "lamp_halt")):

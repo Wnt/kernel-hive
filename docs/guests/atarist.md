@@ -177,6 +177,11 @@ paused station is silent in the middle of a note and goes on with it. A reset of
 "all notes off". From the byte to the first sample of a snare is 0.4 ms; what the visitor waits for is
 Hatari's own buffer (2048 samples, 43 ms) and the stream, as for the YM2149.
 
+**The program is patched.** As published it crashed in 4 of 60 starts, with this Hatari and with
+Debian's: "Panic: Illegal Instruction, pc=00000030". It puts handlers behind four VDI vectors and stores the
+old vectors only after each call, so a timer tick in between jumps to address 0. `lib/mtpro_patch.py` sets
+the four variables to an `RTS` first. The archive in `C:\ORIGINAL` is unchanged.
+
 **Cost and dropouts.** Eight parts of chords take about 16 % of one labhost core, a synth with nothing
 left to sound 0.1 %. In a clone with the station's priority and cores a song had two gaps in 71 s (2 and
 10 ms). They are Hatari's: when it is late, `Audio_CallBack` fills up with silence. A clone in the idle
@@ -222,12 +227,12 @@ qemu-system-x86_64 -name streamhost-atarist -enable-kvm -m 1536 -smp 2 -cpu host
   -loadvm golden   # when the snapshot is present
   -qmp unix:qmp.sock,server=on,wait=off -pidfile qemu.pid
 ```
-Checkpoint capture/verify (HMP over QMP):
+Recapture the checkpoint only with the guard. It must see the screen change, and F5 opens Master Tracks Pro:
 ```
-python3 /root/qmp_hmp.py qmp.sock 'savevm golden'
-python3 /root/qmp_hmp.py qmp.sock 'loadvm golden'
-python3 /root/qmp_hmp.py qmp.sock 'info snapshots'
+CPG_DIRTY_CMD="labctl key atarist f5; sleep 9" checkpoint-guard recapture atarist
 ```
+With a golden present the launcher boots into it, so something installed and followed by a power-off is
+lost. Recapture before the restart, or start once without `-loadvm golden`.
 
 ## Deviations / caveats
 - **Overlay is larger than the c64 station's (~4.1 GB apparent vs 790 MB).** The
