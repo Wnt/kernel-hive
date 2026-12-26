@@ -1,0 +1,305 @@
+--- /dev/null
++++ b/hw-emu/harness/live/markup.py
+@@ -0,0 +1,126 @@
++#!/usr/bin/env python3
++"""A printed page somebody wrote on, as an original for the scanner (the front end's POST /api/lay).
++
++The page is one of the unit's own page images (<unit>/pages/pNNNNNN-cmyk.png), and what was written on it comes as
++strokes of one of two pens, never as a picture: compose() draws them on the page and lays that on white A4 at the
++library's 150 dpi (originals.py), as the PPM the scanner model reads and a PNG of the same beside it.
++
++    {"page": "p000003-cmyk.png", "marks": [{"pen": "ball" | "marker", "at": [x0, y0, x1, y1, ...]}, ...]}
++
++x and y are whole numbers 0..10000 across and down the page image. A pen is a round nib of PENS[pen][0] pixels of that
++image; ink never lightens paper and is no darker where a stroke crosses itself, just as the browser draws it
++(spa/src/museum/hall/ink.ts has the same nibs and colours). Pure Python (no numpy/PIL); run under python3 -I.
++"""
++import math
++import os
++import re
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++HARNESS = os.path.dirname(HERE)
++if HARNESS not in sys.path:
++    sys.path.insert(0, HARNESS)
++
++from lib import scanin, screen  # noqa: E402
++
++import originals  # noqa: E402
++
++PAGE = re.compile(r'(p\d{6,8})-cmyk\.png')
++FULL = 10000                      # x and y of the far corner
++PENS = {'ball': (2.8, (28, 52, 148)), 'marker': (13.0, (24, 24, 28))}
++SUB = 4                           # a nib is stamped at quarters of a pixel
++STEP = {'ball': 1.0, 'marker': 3.0}   # pixels from one stamp to the next
++COST = {'ball': 1, 'marker': 4}   # what a stamp takes of
++MOST = 40000                      # the ink for one page: seven metres with the ball, five with the marker (2-3 s)
++
++
++def _stamps(pen):
++    """{(fx, fy): [(dy, dx, bytes: the paper as this row of the nib leaves it), ...]} for every quarter of a pixel."""
++    wide, colour = PENS[pen]
++    r = wide / 2
++    out = {}
++    for fy in range(SUB):
++        for fx in range(SUB):
++            rows, reach = [], int(r) + 2
++            for dy in range(-reach, reach + 1):
++                cover = [max(0.0, min(1.0, r + 0.5 - math.hypot(dx - fx / SUB, dy - fy / SUB)))
++                         for dx in range(-reach, reach + 1)]
++                on = [i for i, c in enumerate(cover) if c]
++                if on:
++                    rows.append((dy, on[0] - reach, bytes(round(255 - (255 - ink) * c) for c in cover[on[0]:on[-1] + 1]
++                                                          for ink in colour)))
++            out[fx, fy] = rows
++    return out
++
++
++_NIBS = {}
++
++
++def places(at, w, h, step):
++    """The nib's places along a stroke, in pixels."""
++    pts = [(at[i] * w / FULL, at[i + 1] * h / FULL) for i in range(0, len(at), 2)]
++    yield pts[0]
++    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
++        n = max(1, math.ceil(math.hypot(x1 - x0, y1 - y0) / step))
++        for i in range(1, n + 1):
++            yield x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
++
++
++def check(marks):
++    """Raises ValueError unless marks is a list of strokes as above."""
++    if not isinstance(marks, list):
++        raise ValueError('marks: a list of strokes')
++    for m in marks:
++        if not isinstance(m, dict) or set(m) != {'pen', 'at'} or m['pen'] not in PENS:
++            raise ValueError('a stroke: {"pen": %s, "at": [...]}' % ' or '.join(map(repr, sorted(PENS))))
++        at = m['at']
++        if not isinstance(at, list) or not at or len(at) % 2 or \
++                any(type(v) is not int or not 0 <= v <= FULL for v in at):
++            raise ValueError('at: pairs of whole numbers 0..%d' % FULL)
++
++
++def draw(pix, w, h, marks):
++    """Writes the strokes on the RGB picture `pix` (a bytearray of w * h * 3)."""
++    left = MOST
++    for m in marks:
++        pen = m['pen']
++        nib = _NIBS.get(pen) or _NIBS.setdefault(pen, _stamps(pen))
++        for x, y in places(m['at'], w, h, STEP[pen]):
++            left -= COST[pen]
++            if left < 0:
++                raise ValueError('too much writing for one page')
++            qx, qy = round(x * SUB), round(y * SUB)
++            cx, cy = qx // SUB, qy // SUB
++            for dy, dx, row in nib[qx % SUB, qy % SUB]:
++                yy, x0 = cy + dy, cx + dx
++                if not 0 <= yy < h:
++                    continue
++                cut = max(0, -x0)
++                n = min(len(row) // 3, w - x0)
++                if n <= cut:
++                    continue
++                o = (yy * w + x0) * 3
++                pix[o + cut * 3:o + n * 3] = bytes(map(min, pix[o + cut * 3:o + n * 3], row[cut * 3:n * 3]))
++
++
++def compose(page_png, marks, ppm, png):
++    """The page with the strokes on it, in the middle of a white A4 sheet: ppm for the scanner, png to look at.
++    -> (w, h)"""
++    check(marks)
++    w, h, rgb = screen.read_png(page_png)
++    pix = bytearray(rgb)
++    draw(pix, w, h, marks)
++    aw, ah = originals.W, originals.H
++    if w > aw or h > ah:
++        raise ValueError('%s: %d x %d is larger than A4' % (os.path.basename(page_png), w, h))
++    left, top = (aw - w) // 2, (ah - h) // 2
++    white = b'\xff' * (aw * 3)
++    rows = [white] * top
++    before, after = white[:left * 3], white[:(aw - w - left) * 3]
++    rows += [before + pix[y * w * 3:(y + 1) * w * 3] + after for y in range(h)]
++    rows += [white] * (ah - h - top)
++    sheet = b''.join(rows)
++    scanin.write_pnm(ppm + '.tmp', aw, ah, sheet, True)
++    os.replace(ppm + '.tmp', ppm)
++    screen.write_png(png, aw, ah, sheet)
++    return aw, ah
+--- /dev/null
++++ b/hw-emu/harness/live/test_markup.py
+@@ -0,0 +1,59 @@
++#!/usr/bin/env python3
++"""markup.py on a page made here (no unit): python3 -I test_markup.py"""
++import os
++import sys
++import tempfile
++import unittest
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++
++import markup  # noqa: E402
++
++from lib import scanin, screen  # noqa: E402
++
++W, H = 1216, 1712
++
++
++class Markup(unittest.TestCase):
++    def setUp(self):
++        self.dir = tempfile.TemporaryDirectory()
++        self.addCleanup(self.dir.cleanup)
++        self.path = lambda name: os.path.join(self.dir.name, name)
++        rgb = bytearray(b'\xff' * (W * H * 3))
++        for y in range(800, 820):                       # a black bar in the middle of the page
++            rgb[y * W * 3:(y + 1) * W * 3] = bytes(W * 3)
++        screen.write_png(self.path('page.png'), W, H, bytes(rgb))
++
++    def compose(self, marks):
++        self.assertEqual(markup.compose(self.path('page.png'), marks, self.path('o.ppm'), self.path('o.png')), (1240, 1754))
++        w, h, ch, pix = scanin.read_pnm(self.path('o.ppm'))
++        self.assertEqual((w, h, ch, len(pix)), (1240, 1754, 3, 1240 * 1754 * 3))
++        self.assertEqual(screen.read_png(self.path('o.png'))[:2], (1240, 1754))
++        return lambda x, y: tuple(pix[((y + 21) * 1240 + x + 12) * 3:][:3])
++
++    def test_a_page_without_marks_lies_in_the_middle_of_the_sheet(self):
++        at = self.compose([])
++        self.assertEqual([at(0, 799), at(0, 800), at(1215, 819), at(0, 820)], [(255,) * 3, (0,) * 3, (0,) * 3, (255,) * 3])
++
++    def test_pens_write_in_their_colour_and_do_not_lighten_print(self):
++        at = self.compose([{'pen': 'marker', 'at': [5000, 1000, 5000, 9000]}, {'pen': 'ball', 'at': [1000, 1000, 9000, 1000]}])
++        self.assertEqual(at(608, 1000), markup.PENS['marker'][1])
++        self.assertEqual(at(300, 171), markup.PENS['ball'][1])
++        self.assertEqual(at(608, 810), (0, 0, 0))
++        self.assertEqual(at(608 + 9, 1000), (255,) * 3)
++
++    def test_a_stroke_over_the_edge_and_a_dot_in_the_corner(self):
++        at = self.compose([{'pen': 'marker', 'at': [0, 0]}, {'pen': 'marker', 'at': [10000, 10000, 9990, 10000]}])
++        self.assertEqual([at(0, 0), at(1215, 1711)], [markup.PENS['marker'][1]] * 2)
++
++    def test_refuses_what_is_no_writing(self):
++        for marks in ({}, [1], [{'pen': 'crayon', 'at': [1, 1]}], [{'pen': 'ball', 'at': []}], [{'pen': 'ball', 'at': [1]}],
++                      [{'pen': 'ball', 'at': [1, 10001]}], [{'pen': 'ball', 'at': [True, 1]}], [{'pen': 'ball'}],
++                      [{'pen': 'ball', 'at': [0, 0, 10000, 10000] * 40}]):
++            with self.assertRaises(ValueError):
++                markup.compose(self.path('page.png'), marks, self.path('o.ppm'), self.path('o.png'))
++        self.assertFalse(os.path.exists(self.path('o.ppm')))
++
++
++if __name__ == '__main__':
++    unittest.main()
+--- a/hw-emu/harness/live/ui/frontend.py
++++ b/hw-emu/harness/live/ui/frontend.py
+@@ -53,6 +53,10 @@
+   GET  /api/originals                 station: the library of generated originals (originals.py; no uploads), what
+                                       is on the glass and in the feeder; previews at /originals/<name>.png
+   POST /api/glass   {"original": name|null}   station: put a library document on the glass, or take it off
++  POST /api/lay     {"on": "glass"|"feeder", "front": SIDE, "back": SIDE}   station: a printed page, with what a pen
++                                      wrote on it (SIDE and the strokes: live/markup.py), laid on the glass or put behind
++                                      what is in the feeder. -> {"original": name, ...}; the name can lie on the glass
++                                      and in the feeder as a library document's can, and holds the page: sheet-N-pNNNNNN
+   POST /api/scan    {"dest": "browser", "source": "glass"|"feeder", "color": "color"|"grey", "res": 75|200|300,
+                      "duplex": false}  station: a pull scan (eSCL) kept by this front end
+                     {"dest": "copy"}   station: a copy made at the panel (Home, Copy, Start)
+@@ -102,6 +106,7 @@
+ import activity  # noqa: E402
+ import jobtap  # noqa: E402
+ import liveunit  # noqa: E402
++import markup  # noqa: E402
+ import originals  # noqa: E402
+ import scanpull  # noqa: E402
+ from lib import host, snmp  # noqa: E402
+@@ -140,6 +145,7 @@
+                 'm477.svg': ('m477.svg', 'image/svg+xml'), 'm477.json': ('m477.json', 'application/json'),
+                 'm477-logic.js': ('m477-logic.js', 'text/javascript; charset=utf-8'),
+                 'page.js': ('page.js', 'text/javascript; charset=utf-8')}
++LAID_KEEP = 60                          # written pages kept as originals, beside those in the scanner
+ FEEDER_MAX = 50                         # sheets the feeder's input tray holds
+ SCANPIPE, SCANMOTOR = '/machine/scanpipe', '/machine/scanmotor'
+ SCANS_KEEP = 20                         # scan-to-browser jobs kept (ui/scans/), the oldest go first
+@@ -567,6 +573,9 @@
+         self.scans_dir = os.path.join(self.dir, 'scans')
+         self._lib = None
+         self._lib_lock = threading.Lock()
++        self._lay_lock = threading.Lock()
++        self._laid_path = os.path.join(self.originals_dir, 'laid.json')
++        self._laid = (liveunit.read_json(self._laid_path) or {}).get('names') or []     # oldest first
+         self._scans_lock = threading.Lock()
+         self.scan_state = None
+         self._scan_proven = None            # the supervisor pid under which a pull scan has delivered an image
+@@ -857,6 +866,8 @@
+         for it in self.library()['items']:
+             if it['name'] == name:
+                 return it
++        if name in self._laid:
++            return {'name': name, 'title': 'A printed sheet', 'file': name + '.ppm', 'preview': name + '.png'}
+         raise FrontError('no original %r in the library (GET /api/originals lists them)' % (name,))
+ 
+     def _original_path(self, name, dpi):
+@@ -987,6 +998,56 @@
+         self.action('glass', original=name or None)
+         return {'glass': self.glass_view()}
+ 
++    def _compose(self, side):
++        """A side of a sheet ({"page": file, "marks": strokes}) as an original. -> its name."""
++        if not isinstance(side, dict) or set(side) - {'page', 'marks'}:
++            raise FrontError('a side: {"page": file, "marks": [...]}')
++        page = markup.PAGE.fullmatch(str(side.get('page')))
++        path = os.path.join(self.tray.pages_dir, page.group(0)) if page else None
++        if not path or not os.path.isfile(path):
++            raise FrontError('no such page image', 404)
++        with self._lib_lock:
++            last = int(self._laid[-1].split('-')[1]) if self._laid else 0
++            name = 'sheet-%d-%s' % (max(last + 1, int(time.time())), page.group(1))
++            os.makedirs(self.originals_dir, exist_ok=True)
++            base = os.path.join(self.originals_dir, name)
++            markup.compose(path, side.get('marks') or [], base + '.ppm', base + '.png')
++            used = {self.hw.get('glass')} | {d.get(k) for d in self.hw.get('feeder_docs') or [] for k in ('front', 'back')}
++            self._laid.append(name)
++            for old in [n for n in self._laid[:-LAID_KEEP] if n not in used]:
++                self._laid.remove(old)
++                for ext in ('.ppm', '.png'):
++                    try:
++                        os.unlink(os.path.join(self.originals_dir, old + ext))
++                    except OSError:
++                        pass
++            liveunit.write_json(self._laid_path, {'names': self._laid})
++        return name
++
++    def lay(self, on, front, back=None):
++        """A printed page on the glass (what lay there is taken off), or in the feeder behind the sheets in it."""
++        if on not in ('glass', 'feeder'):
++            raise FrontError('on: glass or feeder')
++        with self._lay_lock:                # two people at once: one after the other
++            self._need_originals()
++            moving = self.activity.view()['scanner']
++            job = self.scan_state or {}
++            if moving.get('carriage') or moving.get('feeder') or \
++                    (job.get('state') == 'running' and job.get('dest') == 'browser'):
++                raise FrontError('the scanner is running', 409)
++            if on == 'glass':
++                name = self._compose(front)
++                return dict(self.glass(name), original=name)
++            f = self.scanner_view().get('feeder') or {}
++            docs = f.get('documents') or []
++            docs = docs[max(0, len(docs) - int(f.get('sheets') or 0)):]     # those not fed yet
++            if len(docs) >= FEEDER_MAX:
++                raise FrontError('the feeder is full', 409)
++            new = {'front': self._compose(front)}
++            if back:
++                new['back'] = self._compose(back)
++            return dict(self.feeder(0, docs + [new]), original=new['front'])
++
+     def _feeder_docs(self, documents):
+         if not isinstance(documents, list) or not 1 <= len(documents) <= FEEDER_MAX:
+             raise FrontError('documents: a list of 1..%d originals' % FEEDER_MAX)
+@@ -1895,6 +1956,8 @@
+                 r = f.scan(j.get('dest'), j)
+             elif p == '/api/glass':                 # station: {"original": name} or {"original": null}
+                 r = f.glass(j.get('original'))
++            elif p == '/api/lay':                   # station: a printed page with what was written on it
++                r = f.lay(j.get('on'), j.get('front'), j.get('back'))
+             elif p == '/api/take':                  # track EM
+                 r = f.tray.take()
+                 f.action('take', pages=[x['serial'] for x in r['taken']])
