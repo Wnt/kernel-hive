@@ -51,6 +51,8 @@
  "mon_ps2m80": {"wave": 2, "lamps": ["monitor"], "opens": [], "ask": "the display of the ps2m80, the same 8513 as in valuepoint"},
  "set_ps2m80": {"wave": 2, "lamps": ["num", "caps", "scroll"], "opens": [], "ask": "keyboard and mouse of the ps2m80, the same models as in valuepoint"},
  "ps2m80": {"wave": 2, "lamps": ["power", "hd", "fd0", "fd1"], "opens": ["lever_power", "lever_handle"], "ask": "settled: both diskette lamps take the green of the ps2m77, an estimate; the left cover, the front panel and its clip-in fronts belong to the openable version"},
+ "mon_gdm5410": {"wave": 2, "lamps": ["monitor"], "opens": [], "ask": "the display of the v120, the same GDM-5410 as in ultra80 and blade1000"},
+ "v120": {"wave": 2, "lamps": ["power", "fault", "rear_power", "rear_fault", "link_0", "link_1", "cd", "num", "caps", "scroll", "compose"], "opens": ["tray_cd"], "ask": "settled from Sun's guides: power is green while the machine runs, fault (a spanner) amber, dark in normal use; rear_power and rear_fault repeat them at the right end of the rear; link_<n> is lit while Ethernet port n has a link, and they are dark, since no network cable stands in the sockets; cd is the drive's activity lamp; the disks have no lamps and are reached only without the bezel"},
  "atarist": {"wave": 3, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0"], "ask": ""},
  "atari800xl": {"wave": 3, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "flap_cartridge", "flap_cartridge2"], "ask": ""},
  "arc310": {"wave": 3, "lamps": ["power", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_monitor"], "ask": ""},
