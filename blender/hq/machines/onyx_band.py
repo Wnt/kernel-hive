@@ -95,7 +95,7 @@ def band(ppm):
 
     v, u = np.mgrid[0:h, 0:w].astype(float)
     u, v = u / S + U0, v / S + V0
-    rgb = np.zeros((h, w, 3)) + np.array((130, 88, 200.0))
+    rgb = np.zeros((h, w, 3)) + np.array((122, 88, 200.0))
     rgb = lay(rgb, (126, 98, 212), np.clip((u - 480) / 420, 0, 1) * 0.85)
     rgb = lay(rgb, (136, 106, 220), np.clip((u - 1440) / 160, 0, 1))
     # faint red flecks on the plain violet
@@ -134,15 +134,15 @@ def band(ppm):
     # the block of pink stone
     gem = arr(mask([GEM], blur=3.5))
     n = _noise(w, h, 50, 60, 16, 7) * 0.7 + _noise(w, h, 0, 9, 9, 8) * 0.45 + _noise(w, h, 0, 60, 60, 9) * 0.4
-    pink = np.array((222, 134, 236.0)) + np.array((14, -22, -14.0)) * n[..., None]
+    pink = np.array((222, 118, 234.0)) + np.array((16, -30, -16.0)) * n[..., None]
     edge = np.clip((u - 1900) / 120, 0, 1) * np.clip((270 - v) / 60, 0, 1)
     pink = lay(pink, (238, 108, 200), np.clip(edge * (0.45 + 0.4 * n), 0, 0.8))
     pink = lay(pink, (206, 146, 250), np.clip((1850 - u) / 60, 0, 1) * np.clip((v - 250) / 50, 0, 1))
     rgb = rgb + (pink - rgb) * gem[..., None]
     rgb = lay(rgb, (238, 72, 150), np.exp(-(((u - 2030) / 48) ** 2 + ((v - 340) / 15) ** 2)) * 0.95)
     # three light beams
-    for y0, y1, t0, t1, end, mid, tail in ((95, 134, 62, 160, 1850, (255, 118, 216), (216, 112, 206)), (195, 233, 168, 264, 1810, (126, 216, 198), (128, 178, 214)),
-                                           (297, 335, 276, 362, 1790, (170, 226, 252), (160, 170, 252))):  # fmt: skip
+    for y0, y1, t0, t1, end, mid, tail in ((95, 134, 62, 160, 1850, (255, 92, 212), (214, 98, 206)), (195, 233, 168, 264, 1810, (92, 214, 188), (112, 170, 216)),
+                                           (297, 335, 276, 362, 1790, (140, 212, 255), (146, 160, 252))):  # fmt: skip
         m = arr(mask([((1578, y0 + 3), (1590, y0), (1640, y0 - 6), (1750, t0), (end, t0 - 8), (end, t1 + 4), (1750, t1), (1640, y1 + 6), (1590, y1), (1578, y1 - 3))], blur=2.6))
         fade = np.clip((end - u) / (end - 1700), 0, 1) ** 0.9
         colour = np.zeros((h, w, 3)) + np.array(mid, float)
@@ -177,8 +177,8 @@ def band(ppm):
     let = arr(letters.filter(ImageFilter.GaussianBlur(2.2)).point(lambda k: min(255, max(0, (k - 96) * 4))))
     rgb = lay(rgb, INK, np.roll(np.roll(let, 6 * S // 1, 0), 5 * S, 1) * 0.9)
     rgb = lay(rgb, (252, 250, 255), let)
-    corner = Image.new("L", (w, h), 255)  # the band's right corners are rounded, about 6 mm
-    Draw(corner).rounded_rectangle((-60 * S, 0, w - 1, h - 1), 18 * S, fill=0)
+    corner = Image.new("L", (w, h), 255)  # the band's corners are rounded, about 6 mm
+    Draw(corner).rounded_rectangle((0, 0, w - 1, h - 1), 18 * S, fill=0)
     rgb = lay(rgb, (20, 19, 20), arr(corner))
     out = Image.fromarray(rgb.clip(0, 255).astype("uint8"))
     return out.resize((round(684 * ppm), round(132 * ppm)), Image.LANCZOS)

@@ -84,7 +84,7 @@ def sort(c):
 
 
 def open_kit(a, arts):
-    c = op.closed(onyx.build(a, arts), "system", "doors")
+    c = op.closed(onyx.build(a, arts, fold=False), "system", "doors")
     m = {x.name: x for x in op.bpy.data.materials}
     m["inside"] = pl.material("inside", "#ffffff", 0.5, tex=f"{a}/onyx_inside.png", shine=f"{a}/onyx_inside_shine.png")
     art = arts["onyx_inside"]
