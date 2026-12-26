@@ -6,7 +6,7 @@
   "build": {
     "rows": [
       {
-        "order": 103,
+        "order": 104,
         "prelude": "",
         "value": {
           "key": "besm6",
@@ -39,14 +39,14 @@
     }
   },
   "render": {
-    "signalOrder": 130,
-    "stationsManifestOrder": 109,
+    "signalOrder": 131,
+    "stationsManifestOrder": 110,
     "stationsManifestPrelude": "\n# besm6 — a BESM-6 (1968) with DISPAK, contained:\n# Xvfb + glass (the job, the terminal, the paper and the lamps) + SIMH.\n",
     "bringUpGroup": 8,
-    "bindingOrder": 137,
+    "bindingOrder": 138,
     "bindingPrelude": "",
     "bindingComment": "ideal: the BESM-6 with its desks and lamps",
-    "goldenOrder": 109
+    "goldenOrder": 110
   },
   "stationDir": "besm6",
   "lifecycle": "production",
@@ -95,7 +95,7 @@
       "SH_CERT_ROTATE_DAYS": "10",
       "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/besm6/besm6_cmd"
     },
-    "bringUpOrder": 137,
+    "bringUpOrder": 138,
     "x11": {
       "display": ":233",
       "geometry": "1280x960x24",
