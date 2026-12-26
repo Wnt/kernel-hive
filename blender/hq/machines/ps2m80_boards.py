@@ -85,6 +85,23 @@ def outline(b, bottom, tops=()):
     return [*p, (0, top)]
 
 
+def contacts(k, places):
+    """Gold fingers on both faces: (from, to, height, pitch, width)."""
+    for a0, a1, y, pitch, w in places:
+        count = int((a1 - a0 - 0.8) / pitch)
+        for i in range(count):
+            for z in (0.02, -1.66):
+                k.box(w, 7.0, 0.04, "goldfin", x=a0 + (i + 0.5) * (a1 - a0) / count, y=y, z=z, floor=True)
+
+
+def handles(k):
+    """Front handle: plate beside the board with its grip bent over, and the small one at the bracket."""
+    k.at(-8.6, 46, -4.0).box(17.2, 84, 7.4, "blueknob", taper=0.6, floor=True)
+    k.at(8, 90.0, -6.6).box(50, 3.0, 17.0, "blueknob", taper=0.4, floor=True)
+    k.at(281, 91.0, -5.0).box(18, 3.0, 12.0, "blueknob", taper=0.4, floor=True)
+    k.at(288, 81, -2.4).box(5, 16, 5.0, "blueknob", floor=True)
+
+
 def adapter(arts, n=8):
     """The disk adapter in slot n with its blue handles; its bracket is steel and stands apart."""
     b = lay.esdi()
@@ -92,21 +109,41 @@ def adapter(arts, n=8):
     sheet(k, b, outline(b, lay.EDGE, lay.TOPS), "pcbesdi")
     k.at()
     e0, k0, k1, e1 = lay.EDGE
-    for a0, a1, y in ((e0, k0, 4.0), (k1, e1, 4.0), *((p, q, b.h - 4.4) for p, q in lay.TOPS)):
-        count = int((a1 - a0 - 0.8) / (1.27 if y < 9 else 2.54))
-        w = 0.85 if y < 9 else 1.9
-        for i in range(count):
-            for z in (0.02, -1.66):
-                k.box(w, 7.0, 0.04, "goldfin", x=a0 + (i + 0.5) * (a1 - a0) / count, y=y, z=z, floor=True)
+    contacts(k, [(e0, k0, 4.0, 1.27, 0.85), (k1, e1, 4.0, 1.27, 0.85), *((p, q, b.h - 4.4, 2.54, 1.9) for p, q in lay.TOPS)])
     for c in b.chips:
         chip(k, c)
     small(k, b)
-    # front handle: plate beside the board with its grip bent over, and the small one at the bracket
-    k.at(-8.6, 46, -4.0).box(17.2, 84, 7.4, "blueknob", taper=0.6, floor=True)
-    k.at(8, 90.0, -6.6).box(50, 3.0, 17.0, "blueknob", taper=0.4, floor=True)
-    k.at(281, 91.0, -5.0).box(18, 3.0, 12.0, "blueknob", taper=0.4, floor=True)
-    k.at(288, 81, -2.4).box(5, 16, 5.0, "blueknob", floor=True)
+    handles(k)
     return k
+
+
+def display_adapter(arts, n, port_x):
+    """Display adapter 8514/A in slot n: board with four rows of contacts, its memory board upside down over it on four blue
+    sockets, and the body of the display socket behind the bracket at port_x."""
+    b, top = lay.video(), lay.video_memory()
+    place = (CARD_X, CARD_Y, lay.slot_h(n) + lay.LOW_Z)
+    k = Kit(arts, place, CARD)
+    edge = [(0, lay.FOOT)]
+    for a0, a1 in lay.TONGUES:
+        edge += [(a0, lay.FOOT), (a0, 0), (a1, 0), (a1, lay.FOOT)]
+    sheet(k, b, [*edge, (b.w, lay.FOOT), (b.w, b.h), (0, b.h)], "pcbvideo")
+    k.at()
+    contacts(k, [(a0, a1, 4.0, 1.27, 0.85) for a0, a1 in lay.TONGUES])
+    for c in b.chips:
+        chip(k, c)
+    small(k, b)
+    for x, y in lay.POSTS:
+        a, h = lay.v(x, y)
+        k.at(a, h, 0).box(5.4, 57.5, 2.6, "wblack")
+        k.box(5.6, 58.0, lay.STACK - 2.7, "blueknob", z=2.6)
+    k.at(284.5, CARD_X - port_x, 0).box(14.0, 31.0, 9.6, "wblack", taper=0.4)
+    handles(k)
+    end, low = lay.v(225, 0)[0], lay.FOOT - 2.6
+    u = Kit(arts, (CARD_X - low, CARD_Y + end, place[2] + lay.STACK), HUNG)
+    sheet(u, top, None, "pcbvideo")
+    for c in top.chips:
+        chip(u, c)
+    return k, u
 
 
 def memory(arts, i):

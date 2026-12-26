@@ -11,6 +11,8 @@ from rooms import room_of, year_of
 # one that is walked round and so stands on the open floor of its room, and "behind" for the
 # metres to keep free at the back of one whose rear opens.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
+# Hidden stations that have their place already: the page leaves them out until they are listed.
+COMING = set()
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 
 
@@ -118,6 +120,9 @@ def lineup():
     """Every station the gallery announces and the machines without one, oldest first. A showcase is only a poster."""
     manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))
     listed = [entry for entry in manifest["entries"] if entry.get("listed") is not False and entry["transport"] != "showcase"]
+    for station in COMING - {entry["id"] for entry in listed}:
+        entry = json.loads((REGISTRY.parents[1] / f"registry/stations/{station}.json").read_text())
+        listed.append({"id": station, "displayName": entry["museum"]["displayName"], "era_year": entry["era_year"], "order": 9999})
     listed += [{"id": e["id"], "displayName": e["name"], "era_year": e["year"], "order": 10000 + i}
                for i, e in enumerate(show().values())]
     return sorted(listed, key=lambda entry: (entry["era_year"], entry["order"]))

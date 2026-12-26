@@ -230,7 +230,9 @@ export FSUAE_NATIVE_CTL_SOCK="$CTL"
 [ "${FSUAE_NATIVE_SHM_TRACE:-0}" = 1 ] && export FSUAE_NATIVE_SHM_TRACE=1
 
 if [ "${#RUN[@]}" -gt 0 ]; then
-  for name in "${!FSUAE_NATIVE_@}"; do RUN+=(--env "$name"); done
+  # FS_UAE_* too: a station that loads a saved state needs FS_UAE_MOUSEHACK_ADDR,
+  # or its pointer does not move.
+  for name in "${!FSUAE_NATIVE_@}" "${!FS_UAE_@}"; do RUN+=(--env "$name"); done
   RUN+=("$TILE" --)
 fi
 

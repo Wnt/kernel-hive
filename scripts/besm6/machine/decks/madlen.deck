@@ -1,0 +1,22 @@
+ШИФР 419999 ЗС5^
+ЛИСТ 0-37^
+ВРЕМЯ 30^
+EEВ1А3
+*NAME MADLEN
+*NO LOAD LIST
+*ASSEMBLER
+ PROGRAM: ,NAME,
+C         EXTRACODE 64 PRINTS THE TEXT THAT INF POINTS TO
+          ,*64 , INF
+          ,CALL, STOP*
+ INF:     ,    , TEXT
+          ,    , TEXT
+          ,001 ,
+         8,    ,
+ TEXT:    ,GOST, 24H HELLO FROM THE BESM-6
+          ,GOST, 24H ПРИВЕТ ОТ БЭСМ-6
+          ,GOST, 6H'231'
+          ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

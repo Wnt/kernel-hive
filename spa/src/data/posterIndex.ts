@@ -63,6 +63,9 @@ const POSTER_INDEX = {
   "beos": {
     "hero": "/posters/beos/desktop.webp"
   },
+  "besm6": {
+    "hero": "/posters/besm6/desktop.webp"
+  },
   "bootos": {
     "hero": "/posters/bootos/desktop.webp"
   },
@@ -356,6 +359,9 @@ const POSTER_INDEX = {
   },
   "toaruos": {
     "hero": "/posters/toaruos/desktop.webp"
+  },
+  "trs80m3": {
+    "hero": "/posters/trs80m3/desktop.webp"
   },
   "tru64": {
     "hero": "/posters/tru64/desktop.webp"

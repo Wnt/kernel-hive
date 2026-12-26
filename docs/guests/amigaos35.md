@@ -19,6 +19,13 @@ is the daemon's completed `x11test` backend (XTEST abs motion + paced buttons
 > `aros` station (x86 AROS reimplementation). This is the END of the classic
 > line: the last 68k AmigaOS release of the 90s, on big-box AGA hardware.
 
+**On the desktop since 2026-12-26:** Deluxe Paint V 5.2 and ProWrite 3.2.1, put there by
+`scripts/build-guests/tiles/amiga-apps.py`; the golden before that is
+`disk/amigaos35-system.hdf.golden.bak-20261226-era-apps`. Wordworth 5 installs and starts too,
+but asks for a licence number that we do not have. Workbench 3.5 takes the tooltypes
+`CLIPART=` and `REXX=` in its icon for its own CLI and ARexx start modes and asks for
+command arguments; in parentheses they are ignored.
+
 ## Identity and source
 
 - Public ID / tile directory: `amigaos35`

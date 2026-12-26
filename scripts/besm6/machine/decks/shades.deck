@@ -1,0 +1,36 @@
+ШИФР 419999 ЗС5^
+ЛИСТ 0-37^
+ВРЕМЯ 30^
+EEВ1А3
+*NAME SHADES
+*NO LOAD LIST
+*FORTRAN
+      PROGRAM SHADES
+C     A PICTURE IN SHADES OF GREY. THE PRINTER STRIKES A LINE
+C     UP TO THREE TIMES WITHOUT MOVING THE PAPER.
+      DIMENSION L1(100), L2(100), L3(100), M1(8), M2(8), M3(8)
+      DATA M1 /1H , 1H., 1H-, 1H+, 1HX, 1HX, 1HH, 1HM/
+      DATA M2 /1H , 1H , 1H , 1H , 1H , 1H=, 1HX, 1HW/
+      DATA M3 /1H , 1H , 1H , 1H , 1H , 1H , 1H+, 1HO/
+      RINGS = 0.45
+      PRINT 60
+      DO 30 J = 1, 21
+      DO 20 K = 1, 100
+      X = (K - 50) * 0.6
+      Y = J - 11
+      R = SQRT(X * X + Y * Y)
+      I = 4.5 + 3.4 * COS(RINGS * R)
+      L1(K) = M1(I)
+      L2(K) = M2(I)
+   20 L3(K) = M3(I)
+      PRINT 40, L1
+      PRINT 50, L2
+   30 PRINT 50, L3
+   40 FORMAT (1H , 100A1)
+   60 FORMAT (1H1)
+   50 FORMAT (1H+, 100A1)
+      STOP
+      END
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

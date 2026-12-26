@@ -22,6 +22,24 @@
       ]
     },
     {
+      "heading": "Write and draw",
+      "blocks": [
+        {
+          "p": "A letter and a picture are open at the left. Rembrandt, the paint panel, is at the lower right."
+        },
+        {
+          "steps": [
+            "Type. The words appear in Letter.Text.",
+            "Point at the white sheet of Picture.Pict. Hold the middle button down and draw.",
+            "In the panel, middle click another tool: a line, a box, a circle."
+          ]
+        },
+        {
+          "note": "No middle button? Hold Ctrl and move the pointer. It does the same."
+        }
+      ]
+    },
+    {
       "heading": "Write your own menu",
       "blocks": [
         {

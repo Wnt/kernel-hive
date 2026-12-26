@@ -1,7 +1,7 @@
 # pdp7 guest
 
 The museum's DEC PDP-7 with the first Unix (1969) and Space Travel. In the 3D hall the exact model `pdp7` still
-stands without a station (see [Opening it](#opening-it)).
+stands for it, without a screen (see [In the hall](#in-the-hall)).
 
 - Slot / UDP / display: `232` / `54232` / `:232`; container uid base 2883584
 - What runs here: Xvfb 1440x1080, `pdp7-glass` (the window) and SIMH's `pdp7`, in a systemd-nspawn container without a network
@@ -9,7 +9,7 @@ stands without a station (see [Opening it](#opening-it)).
 - Reset: relaunch from a fresh copy of the disk; the prompt stands on the paper in under 7 s
 - Builder: `scripts/build-guests/tiles/pdp7.sh`; assets `/data/vms/streamhost/assets/pdp7` (5 MB)
 - Credentials: the window logs in as `ken`, password `ken`, both of the pdp7-unix project
-- State: hidden (`listing` in the registry); `/os/pdp7` works for whoever has the address
+- State: open to visitors, `/os/pdp7`
 
 ## The container's Debian tree is the CDC 6600's
 
@@ -35,14 +35,20 @@ When the daemon stops the window, SIMH misses its heartbeat and stops itself.
 
 ## Load
 
-Measured on labhost:
+Measured on the station on labhost, no browser watching, percent of one core. The window draws 15 pictures a second and
+sends the X server only the rectangle that changed; before that it sent the whole paper or the whole tube each time.
 
-| | window, of one core | Xvfb | SIMH | instructions a second |
-|---|---|---|---|---|
-| Unix at the prompt | under 1 % | 0 % | 3 % | 1 153 000 |
-| Space Travel | 28 % | 4 % | 1 % | 294 000 |
+| | window | Xvfb | SIMH | daemon | all | before |
+|---|---|---|---|---|---|---|
+| Unix at the prompt | 0 | 0 | 3 | 0 | 3 | 4 |
+| the Teletype prints | 2 | 5 | 3 | 19 | 30 | 92 |
+| Space Travel, on the ground | 9 | 3 | 1 | 11 | 24 | 125 |
+| Space Travel, in flight | 9 | 6 | 1 | 24 | 41 | 121 |
 
-Memory (RSS): window 16 MB, Xvfb 12 MB, SIMH 9 MB.
+SIMH does 1 153 000 instructions a second in Unix and 294 000 in Space Travel, before and after.
+`PDP7_FPS` in the window's environment changes the 15.
+
+Memory (RSS): window 16 MB, Xvfb 20 MB, SIMH 9 MB.
 
 ## What does not work
 
@@ -53,10 +59,9 @@ Memory (RSS): window 16 MB, Xvfb 12 MB, SIMH 9 MB.
 
 ## Rights
 
-The README of pdp7-unix says that the rights to the scanned listings are Micro Focus', and the rest is GPL-3.0. The operator
-decides whether that is enough for a listed exhibit.
+The README of pdp7-unix says that the rights to the scanned listings are Micro Focus', and the rest is GPL-3.0.
 
-## Opening it
+## In the hall
 
-Decide the rights above, then remove `listing` from `registry/stations/pdp7.json`. The hall then takes the model for a
-station, and `/posters/pdp7/desktop.webp`, now a picture of the whole machine, has to become a picture of the screen.
+Listed since 26 December 2026. `/posters/pdp7/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
+machine. The model has no screen of its own yet, so the picture opens on a page.

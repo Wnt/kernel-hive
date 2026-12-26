@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (131 of the 133
+//    - transport   : how its LIVE framebuffer texture is obtained (133 of the 135
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 131 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 133 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -264,6 +264,8 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   palmpc:      { osId: 'palmpc', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#5f7a6d', eraLabel: '1997 · Windows 95 — the PalmPilot\'s PC' },
   pdp1:        { osId: 'pdp1', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#3F9C6B', eraLabel: '1959 · DEC PDP-1 — Spacewar! on a round radar tube' }, // ideal: the PDP-1 with its Type 30 tube
   pdp7:        { osId: 'pdp7', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#B08A3E', eraLabel: '1964 · DEC PDP-7 — the machine Unix was born on' }, // ideal: the PDP-7 with its Teletype and display
+  trs80m3:     { osId: 'trs80m3', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#dfe3ea', eraLabel: '1980 · Tandy Radio Shack · LDOS and BASIC' },
+  besm6:       { osId: 'besm6', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#A8483C', eraLabel: '1968 · BESM-6 — the big computer of Soviet science' }, // ideal: the BESM-6 with its desks and lamps
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

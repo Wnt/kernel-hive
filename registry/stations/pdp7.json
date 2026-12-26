@@ -50,15 +50,10 @@
   },
   "stationDir": "pdp7",
   "lifecycle": "production",
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the operator to open it, and to decide on the rights to the listings of Unix (docs/guests/pdp7.md). The machine runs at /os/pdp7; in the 3D hall the model still stands without a station."
-  },
   "stream": {
     "transport": "streamhost",
     "udpPort": 54232,
-    "fps": 25,
+    "fps": 15,
     "audio": false,
     "touch": false,
     "pointer": {
@@ -87,7 +82,7 @@
       "SH_CAPTURE": "x11",
       "SH_X11_DISPLAY": ":232",
       "SH_PORT": "54232",
-      "SH_FPS": "25",
+      "SH_FPS": "15",
       "SH_HOST_IP": "192.0.2.10",
       "SH_ADVERTISE_HOST": "192.0.2.10",
       "SH_HASH_FILE": "/data/vms/streamhost/stations/pdp7/cert_hash_b64.txt",
@@ -119,7 +114,7 @@
         "--audio",
         "off",
         "--fps",
-        "25",
+        "15",
         "--x11-runtime-file",
         "$T/pdp7/x11-runtime.sh",
         "--aux-file",
@@ -183,7 +178,7 @@
     "resetMode": "relaunch",
     "snapshot": null,
     "mouse": "N/A — no pointing device; the exhibit publishes no pointer (stream.pointer.present=false).",
-    "keyboard": "PASS on the bench on labhost 2026-12-26, over XTEST before the station existed: ls printed the files, sh <make compiled hello.b and a.out printed HELLO, WORLD!; st started Space Travel, Up lifted the ship off the Earth, Left turned it, q returned to Unix and moo answered.",
+    "keyboard": "PASS on the hidden station 2026-12-26, through the daemon: sh <make compiled hello.b and a.out printed HELLO, WORLD!; st started Space Travel, Up lifted the ship off the Earth, Left turned it and q returned to Unix. ls and moo passed on the bench on labhost the same day.",
     "fixture": "The Teletype’s paper with LOGIN: KEN, PASSWORD: KEN and the prompt @; the scope with login:, and the card of commands."
   },
   "notes": [

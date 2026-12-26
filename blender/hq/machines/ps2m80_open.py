@@ -1,6 +1,6 @@
 """IBM PS/2 Model 80 type 8580-071 taken apart: the closed model gives the case, the fronts and all that shows at the rear;
 this file adds the insides and says how they move, in the order of the service manual's parts drawing. Fitted as sold
-with a second diskette drive: disk adapter in slot 8, two memory cards on the board, one 70 MB disk in the rear place.
+with a second diskette drive: disk adapter in slot 8, display adapter 8514/A in slot 6 (the slot with the video extension), two memory cards on the board, one 70 MB disk in the rear place.
 Sources, sizes and estimates: ps2m80.sources.md, "Inside".
 """
 
@@ -17,7 +17,7 @@ from machines import ps2m80_boards as pcb
 from machines.ps2m80_layout import AT
 
 STEPS = ["Unlock the left cover, loosen its two screws and take it off", "Lift out the speaker and battery unit", "Pull off the drive fronts and the front panel", "Unplug the cables", "Slide the diskette drives out to the front",
-         "Turn the four knobs, take the clamps and the hard disk off", "Pull the disk adapter and the memory cards", "Take out the supports of the drives", "Take out the power supply", "Lift out the system board"]  # fmt: skip
+         "Turn the four knobs, take the clamps and the hard disk off", "Pull the two adapters and the memory cards", "Take out the supports of the drives", "Take out the power supply", "Lift out the system board"]  # fmt: skip
 
 
 def open_art(a):
@@ -176,6 +176,14 @@ def open_kit(a, arts):
         bracket + made(pcb.adapter(arts), "esdi"),
         path(7, (0.1, (-12, -4, 0)), (0.5, (-218, 0, 0)), (0.4, STAY)),
         "Micro Channel card in slot 8. The blue handles are for the fingers.",
+        ao=(1024, 512),
+    )
+    add(
+        "card_8514",
+        "Display adapter 8514/A",
+        s["display_card"] + [o for i, kit in enumerate(pcb.display_adapter(arts, rear.CARD_SLOT, rear.CARD_PORT[0])) for o in made(kit, f"video{i}")],
+        path(7, (0.12, STAY), (0.1, (-12, -4, 0)), (0.5, (-268, 0, 0)), (0.28, STAY)),
+        "Two boards, the upper one holds the picture memory. It gives the 8514 display its 1024 x 768 dots.",
         ao=(1024, 512),
     )
     for i, w in enumerate(("Upper", "Lower")):

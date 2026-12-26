@@ -421,6 +421,19 @@ const DEMO_PROGRAMS = {
       20000
     ]
   },
+  "trs80m3": {
+    "label": "Type in a demo program",
+    "lines": [
+      "16",
+      "10 CLS",
+      "20 X=RND(128)-1:Y=RND(48)-1",
+      "30 SET(X,Y):SET(127-X,Y)",
+      "40 SET(X,47-Y):SET(127-X,47-Y)",
+      "50 GOTO 20"
+    ],
+    "runCommand": "RUN",
+    "perCharMs": 170
+  },
   "vax43bsd": {
     "label": "Log in as root (no password — it is 1986), then look around",
     "lines": [

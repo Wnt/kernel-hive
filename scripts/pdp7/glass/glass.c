@@ -236,6 +236,9 @@ typedef struct {
 static const tube_t small_tube = {PW + 14, 14, SIDE - 28}, large_tube = {6, 6, H - 12};
 static float *glow; /* light of the phosphor, H x H */
 static int glow_size;
+enum { CELLS = H / 32 + 1 };
+static unsigned char lit[CELLS][CELLS]; /* squares of 32 x 32 with light in them: the rest needs no work */
+static float decay = 0.72f;             /* what is left of the light after one picture */
 static uint32_t g2_seen;
 
 static void beam(float x0, float y0, float x1, float y1, float r, float a) {
@@ -255,6 +258,7 @@ static void beam(float x0, float y0, float x1, float y1, float r, float a) {
             float v = a * expf(-d * 0.9f);
             float *g = &glow[y * n + x];
             if (v > *g) *g = v;
+            lit[y >> 5][x >> 5] = 1;
         }
     }
 }
@@ -266,6 +270,7 @@ static void draw_display(const tube_t *t, double tm) {
     if (size != glow_size) {
         glow_size = size;
         memset(glow, 0, sizeof(float) * H * H);
+        memset(lit, 1, sizeof lit);
         g2_seen = 0;
         box(fb, W, t->x, t->y, t->size, t->size, 0x2c2d2b);
         box(fb, W, t->x + 3, t->y + 3, t->size - 6, t->size - 6, 0x151615);
@@ -287,7 +292,20 @@ static void draw_display(const tube_t *t, double tm) {
             break;
         }
     }
-    for (int i = 0; i < size * size; i++) glow[i] = glow[i] > 0.01f ? glow[i] * 0.72f : 0;
+    unsigned char was[CELLS][CELLS];
+    memcpy(was, lit, sizeof was);
+    for (int cy = 0; cy << 5 < size; cy++)
+        for (int cx = 0; cx << 5 < size; cx++) {
+            if (!lit[cy][cx]) continue;
+            int any = 0;
+            for (int y = cy << 5; y < (cy + 1) << 5 && y < size; y++)
+                for (int x = cx << 5; x < (cx + 1) << 5 && x < size; x++) {
+                    float *g = &glow[y * size + x];
+                    *g = *g > 0.01f ? *g * decay : 0;
+                    any |= *g > 0;
+                }
+            lit[cy][cx] = (unsigned char)any;
+        }
     float k = (float)(size - 28) / 1024, r = size > 600 ? 1.5f : 0.85f;
     int dark = fmod(tm, 1.0) > 0.6;
     for (uint32_t i = 0; i < n; i++) {
@@ -299,9 +317,11 @@ static void draw_display(const tube_t *t, double tm) {
         beam(14 + g->x0 * k, 14 + (1023 - g->y0) * k, 14 + g->x1 * k, 14 + (1023 - g->y1) * k, r + g->level * 0.12f,
              0.55f + g->level * 0.15f);
     }
-    for (int y = 0; y < size; y++) {
+    for (int c = 0; c < CELLS * size; c++) { /* row by row, square by square */
+        int y = c / CELLS, cx = c % CELLS;
+        if (!(was[y >> 5][cx] | lit[y >> 5][cx])) continue;
         uint32_t *o = &fb[(t->y + 12 + y) * W + t->x + 12];
-        for (int x = 0; x < size; x++) {
+        for (int x = cx << 5; x < (cx + 1) << 5 && x < size; x++) {
             float v = glow[y * size + x];
             int R = 12 + (int)(v * 175), G = 17 + (int)(v * 238), B = 16 + (int)(v * 190);
             o[x] = (uint32_t)((R > 255 ? 255 : R) << 16 | (G > 255 ? 255 : G) << 8 | (B > 255 ? 255 : B));
@@ -573,21 +593,38 @@ static void key(XKeyEvent *e, int press) {
 
 /* ------------------------------------------------------------------ main */
 
-static void show(int x, int y, int w, int h) { XPutImage(dpy, win, gc, img, x, y, x, y, (unsigned)w, (unsigned)h); }
+static uint32_t sent[W * H]; /* what the server has */
+
+/* Send what differs, as one rectangle: whoever watches the server then has one change to
+ * look at for each picture, and no larger than it is. */
+static void show(int all) {
+    int x0 = W, x1 = -1, y0 = H, y1 = -1;
+    for (int y = 0; y < H; y++) {
+        const uint32_t *n = &fb[y * W], *o = &sent[y * W];
+        if (!all && !memcmp(n, o, W * 4)) continue;
+        int a = 0, b = W - 1;
+        if (!all) {
+            while (n[a] == o[a]) a++;
+            while (n[b] == o[b]) b--;
+        }
+        x0 = a < x0 ? a : x0, x1 = b > x1 ? b : x1;
+        y0 = y < y0 ? y : y0, y1 = y;
+        memcpy(&sent[y * W], n, W * 4);
+    }
+    if (y1 >= 0) XPutImage(dpy, win, gc, img, x0, y0, x0, y0, (unsigned)(x1 - x0 + 1), (unsigned)(y1 - y0 + 1));
+}
 
 static void compose(int all) {
     if (!game) {
         if (all || paper_dirty) {
             for (int y = 0; y < BASE + 4; y++) memcpy(&fb[y * W], &paper[y * PW], PW * 4);
             mechanism();
-            show(0, 0, PW, H);
         }
         if (all) {
             box(fb, W, PW, 0, SIDE, H, 0x1a1917);
             glow_size = 0;
             card(PW + 14, SIDE, SIDE - 28, H - SIDE - 40, unix_card);
             status_line(PW + 14, H - 34, SIDE - 28);
-            show(PW, 0, SIDE, H);
         }
     } else {
         int x = H + 6, w = W - x - 8;
@@ -600,8 +637,6 @@ static void compose(int all) {
             int h = H - 476;
             for (int y = 0; y < h; y++) memcpy(&fb[(468 + y) * W + x], &paper[(BASE + 4 - h + y) * PW], (size_t)w * 4);
         }
-        if (all) show(0, 0, W, H);
-        else if (paper_dirty) show(x, 468, w, H - 476);
     }
     paper_dirty = 0;
 }
@@ -614,6 +649,10 @@ int main(int argc, char **argv) {
     a_sim = argv[1], a_script = argv[2], a_image = argv[3], a_work = argv[4];
     int slow_us = getenv("PDP7_CPS") ? 1000000 / atoi(getenv("PDP7_CPS")) : 33333;
     int kips = getenv("PDP7_KIPS") ? atoi(getenv("PDP7_KIPS")) : 1200;
+    int fps = getenv("PDP7_FPS") ? atoi(getenv("PDP7_FPS")) : 15; /* pictures a second */
+    fps = fps < 5 ? 5 : fps > 60 ? 60 : fps;
+    decay = powf(0.72f, 25.0f / (float)fps);
+    int settled = 14 * fps / 25 + 2; /* pictures until the glow of the last change is gone */
     int zoom = getenv("PDP7_ZOOM") ? atoi(getenv("PDP7_ZOOM")) : 7;
     signal(SIGTERM, on_signal);
     signal(SIGINT, on_signal);
@@ -634,7 +673,7 @@ int main(int argc, char **argv) {
     start_machine();
     paper_all();
 
-    double next_tube = 0;
+    double next = 0;
     while (!quit) {
         double t = now();
         struct pollfd p[2] = {{pty_fd, POLLIN, 0}, {ConnectionNumber(dpy), POLLIN, 0}};
@@ -700,24 +739,28 @@ int main(int argc, char **argv) {
         uint32_t page = 0;
         if (!game && (g2->lights & 02000)) page = fmod(t, 3.0) > 2.8 ? 02000 : 0; /* turn a full page of the scope */
         g2->buttons = game ? held_buttons | (tap_down ? taps[tap_out & 63] : 0) : page;
-        int all = layout_dirty;
-        layout_dirty = 0;
-        static int idle; /* refreshes since the scope's picture changed */
-        if (all || paper_dirty) compose(all);
-        if (all) idle = 0; /* the scope was wiped too */
-        if (t >= next_tube) {
+        if (t >= next) { /* everything that changed goes out together */
+            static int idle; /* pictures since the scope's last change */
             static uint32_t sum;
-            uint32_t s = g2->nseg * 31 + g2->text;
-            for (uint32_t i = 0; i < g2->nseg && i < KH_G2_MAXSEG; i += 3)
-                s = s * 33 + (uint32_t)(g2->seg[i].x1 * 7 + g2->seg[i].y1);
-            idle = s == sum ? idle + 1 : 0;
-            sum = s;
-            if (idle < 12 || game) { /* a still picture needs no drawing once its glow has settled */
-                const tube_t *u = game ? &large_tube : &small_tube;
-                draw_display(u, t);
-                show(u->x, u->y, u->size, u->size);
+            int all = layout_dirty;
+            layout_dirty = 0;
+            int changed = all || paper_dirty;
+            if (changed) compose(all);
+            uint32_t s = g2->nseg * 31 + g2->text, blinks = 0;
+            for (uint32_t i = 0; i < g2->nseg && i < KH_G2_MAXSEG; i++) {
+                const kh_seg *q = &g2->seg[i];
+                s = s * 33 + (uint32_t)(q->x0 * 5 + q->y0 * 3 + q->x1 * 7 + q->y1 + q->level * 11);
+                blinks |= q->blink;
             }
-            next_tube = t + 0.04;
+            if (blinks && fmod(t, 1.0) > 0.6) s++;
+            idle = s == sum && !all ? idle + 1 : 0;
+            sum = s;
+            if (idle < settled) { /* a still picture needs no drawing once its glow has settled */
+                draw_display(game ? &large_tube : &small_tube, t);
+                changed = 1;
+            }
+            if (changed) show(all);
+            next = t + 1.0 / fps - 0.004;
         }
         XFlush(dpy);
     }
