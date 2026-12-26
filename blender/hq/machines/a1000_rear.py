@@ -61,7 +61,7 @@ def dsub(m, pins, male, nuts=True):
     w, screws, flange, n = DSUB[pins]
     w -= 0 if male else 0.6
     h = 8.4 if male else 7.9
-    p = [geo.box("flange", (flange, 1.0, 12.5), (0, -0.5, -6.25), m["steel"], 0.4, 1)] if nuts else []
+    p = [geo.box("flange", (flange, 1.0, 12.5), (0, -0.5, -6.25), m["tin"], 0.4, 1)] if nuts else []
     ring = [(w + 0.9, h + 0.9, 0), (w + 0.9, h + 0.9, 5.4), (w + 0.4, h + 0.4, 5.9), (w - 0.4, h - 0.4, 5.9)] + ([(w - 0.4, h - 0.4, 1.0)] if male else [])
     p.append(geo.loft("shell", [geo.xz(dee(a, b), y) for a, b, y in ring], m["steel"], False, False))
     p.append(geo.loft("face", [geo.xz(dee(w - 0.5, h - 0.5), y) for y in (0.4, 1.2 if male else 5.7)], m["socket"], False, True))

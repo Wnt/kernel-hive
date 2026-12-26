@@ -13,7 +13,7 @@ BLUE = (52, 62, 130)
 LEG = (52, 58, 66)
 SWATCH = {
     "dark": "#141416", "gold": "#b08d3e", "white": "#dddddb", "red": "#c62a3c", "blank": "#7d7b74", "card": "#a9a69d",
-    "cable": "#c9c8c4", "led": "#5c7a52", "shade": "#8a918e", "black": "#17171a", "violet": "#5a5588",
+    "cable": "#c9c8c4", "led": "#5c7a52", "shade": "#8a918e", "black": "#17171a", "violet": "#5a5588", "lampkey": "#2c3a2e",
 }  # fmt: skip
 
 
@@ -386,7 +386,7 @@ def artwork(a):
     put("type", type_label())
     decals = {"sun": sun_mark.brand(360, BLUE), "side": pressed(), "driven": driven(), "crescent": crescent(), "groove": groove(), "rating": rating()}
     more, flat, keys = desk.artwork(a, usb=False)
-    decals |= more
+    decals |= more | {"osd": desk.controls(lamps=True)}
     prints |= flat
     decals |= {"i_" + n: legend(n, ink=(150, 158, 156) if n == "power" else LEG) for n in ICONS}
     return sheets(a, decals, prints) | {"type6": keys}

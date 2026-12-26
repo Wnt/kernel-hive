@@ -92,9 +92,11 @@ def plates(m, arts):
     out.append(ports.plate("hhole", c(1.8, 16), x, z, PF - 5, m["void"]))
     out.append(ports.plate("hback", c(7.5, 20), x, z, PF - 6.1, m["black"]))
     x, z = MONO
-    out.append(ports.turned("phono", [(c(5.9, 15), PF - 6), (c(5.9, 15), PF - 5), (c(4.15, 15), PF - 5), (c(4.15, 15), PF + 2.4), (c(3.8, 15), PF + 2.8), (c(3.35, 15), PF + 2.8), (c(3.35, 15), PF - 4)],
+    # its bright seat fills the hole just behind the plate, the insulator is pale
+    out.append(ports.turned("phono", [(c(6.1, 15), PF - 2), (c(6.1, 15), PF - 0.9), (c(4.15, 15), PF - 0.9), (c(4.15, 15), PF + 2.4), (c(3.8, 15), PF + 2.8), (c(3.35, 15), PF + 2.8), (c(3.35, 15), PF - 4)],
                             m["steel"], x, z, False, False))  # fmt: skip
-    out.append(ports.turned("phonoin", [(c(3.3, 12), PF + 1.8), (c(1.7, 12), PF + 1.8), (c(1.7, 12), PF - 3)], m["black"], x, z, False, True))
+    out.append(ports.turned("phonoin", [(c(3.3, 12), PF + 1.8), (c(1.7, 12), PF + 1.8), (c(1.7, 12), PF - 3)], m["white"], x, z, False, True))
+    out.append(ports.plate("phhole", c(1.75, 12), x, z, PF + 0.4, m["void"]))
     out.append(ports.plate("phback", c(7.5, 20), x, z, PF - 6.1, m["black"]))
     y = PF + 0.06
     for n, tx, tz, h in (("t_head", 139.0, 32.0, 0), ("t_ohm", 139.6, 28.0, 0), ("t_mono", 120.8, 12.9, 0), ("t_rgb", 93.2, 32.9, 0), ("t_rs", 43.4, 32.6, 0), ("t_par", -18.4, 31.6, 0)):
