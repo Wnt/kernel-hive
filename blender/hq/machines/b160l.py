@@ -10,7 +10,7 @@ import ports as pt
 from commodore import swatch
 from machines import b160l_case as bc
 from machines import b160l_rear as br
-from machines import paint, place
+from machines import b160l_live, paint, place, ultra20_live
 
 
 AT_MON = (-52, -68, hp.H)
@@ -85,6 +85,8 @@ def drop_unseen(obs, reach=900.0, n=64):
 
     vs, fs = [], []
     for o in obs:
+        if o.name.startswith("live_"):  # what they hide comes out when they open
+            continue
         k = len(vs)
         vs += [v.co.copy() for v in o.data.vertices]
         fs += [[k + i for i in p.vertices] for p in o.data.polygons]
@@ -95,7 +97,7 @@ def drop_unseen(obs, reach=900.0, n=64):
         r, t = math.sqrt(1 - z * z), i * 2.399963
         rays.append(Vector((r * math.cos(t), r * math.sin(t), z)))
     for o in obs:
-        if o.name.startswith(("d_", "badge", "parisc", "ctl", "fill", "led", "jack")):
+        if o.name.startswith(("d_", "badge", "parisc", "ctl", "fill", "live_", "jack")):
             continue
         bm = bmesh.new()
         bm.from_mesh(o.data)
@@ -137,8 +139,10 @@ def build(a, arts):
 
     for g in (box, mon, keys, mouse, cables):
         swatch(g, arts["swatch"], m["print"])
+    groups = {"system": box, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cables}
     return {
-        "groups": {"system": box, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cables},
+        "groups": groups,
+        "controls": ultra20_live.gather(groups, b160l_live.LAMPS | b160l_live.PARTS),
         "glass": glass,
         "ground": paint(m["case"]),
         "far": far,

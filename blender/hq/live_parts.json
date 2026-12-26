@@ -28,7 +28,7 @@
  "rs6000": {"wave": 2, "lamps": ["power", "hd", "cd", "fd0", "caps", "num", "scroll"], "opens": ["door_front", "tray_cd", "flap_fd0"], "ask": "tray and flap behind door_front"},
  "ultra20": {"wave": 2, "lamps": ["power", "monitor", "source_0", "source_1", "caps", "num", "scroll", "compose", "mouse"], "opens": ["tray_cd"], "ask": ""},
  "ss5": {"wave": 2, "lamps": ["power", "cd", "monitor", "caps", "num", "scroll", "compose"], "opens": ["tray_cd", "flap_fd0"], "ask": ""},
- "b160l": {"wave": 2, "lamps": ["power", "hd", "cd", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": "the lamps of the front and what each means"},
+ "b160l": {"wave": 2, "lamps": ["power", "heartbeat", "hd", "net_0", "net_1", "cd", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": ""},
  "h500": {"wave": 2, "lamps": ["power", "hd", "monitor", "caps", "num", "scroll"], "opens": [], "ask": "lamp_power is the ring of the button"},
  "c4000d": {"wave": 2, "lamps": ["power", "monitor", "caps"], "opens": [], "ask": ""},
  "x200": {"wave": 2, "lamps": ["power", "hd", "net", "battery", "mains", "caps", "num", "scroll", "think"], "opens": ["lid_screen"], "ask": "lamp_think is the ThinkLight; the lid shuts to a crack at most, or the picture is gone"},

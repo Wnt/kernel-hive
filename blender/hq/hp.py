@@ -174,8 +174,8 @@ def chinbar(m, arts):
     geo.bevel(bar, 1.4, 2, 40)
     p, y = [bar], 6.0
 
-    def bit(a, b, zz, h, mat="mon", out=1.6, bv=0.6):
-        p.append(geo.box("b", (b - a, 4, h), (x0 + (a + b) / 2, y + 2 - out, zz), m[mat], bv, 2))
+    def bit(a, b, zz, h, mat="mon", out=1.6, bv=0.6, name="b"):
+        p.append(geo.box(name, (b - a, 4, h), (x0 + (a + b) / 2, y + 2 - out, zz), m[mat], bv, 2))
 
     c = CHIN - 10
     p.append(geo.cylinder("rst", 1.4, y - 0.2, y + 1, "y", m["dark"], (x0 + 15, c + 2), 12))
@@ -185,7 +185,7 @@ def chinbar(m, arts):
     for a, b in ((134, 158), (173, 190.3), (190.7, 208), (224, 241.8), (242.2, 260)):
         bit(a, b, c - 0.4, 4.6)
     bit(298, 338, CHIN - 17.6, 14, out=1.0)
-    bit(302, 306, c - 0.4, 1.8, "led", 1.3, 0)
+    bit(302, 306, c - 0.4, 1.8, "monlens", 1.3, 0, "live_lamp_monitor")
     p.append(mark(m, arts, "bar", MONBAR[3], (x0 + w / 2, y - 1.25, z0 + 4.4 + MONBAR[3] / 2)))
     return p
 
@@ -194,6 +194,8 @@ def chinbar(m, arts):
 
 
 def keyboard(m, arts):
+    from machines import b160l_live
+
     keys, white = enhanced_keys(), arts["keys"]["white"]
     kb.assign(keys, arts["keys"])
     ox = -22.5 * kb.U / 2
@@ -232,12 +234,14 @@ def keyboard(m, arts):
     for g in groups.values():
         geo.cut(body, [kb.tilt_onto(kb.well(g, -9, 20), ang, yc, zc)], m["dark"])
     capo = kb.caps("caps", keys, {"a": m["key"]}, white, TOPCUT, 9.6, seg=2, skirt=False)
-    geo.move(capo, (0, 0, -4.4))
-    kb.tilt_onto(capo, ang, yc, zc)
+    lamps = b160l_live.key_lamps(capo, keys, m["keylens"])
+    for ob in (capo, *lamps):
+        geo.move(ob, (0, 0, -4.4))
+        kb.tilt_onto(ob, ang, yc, zc)
     up = (0, math.cos(math.radians(ang)), math.sin(math.radians(ang)))
     yy = yc + kb.U * 0.5 + 9
     tag = mark(m, arts, "kbtag", KBTAG[1], (ox + 20.5 * kb.U, yy, top(yy) + 0.25), (1, 0, 0), up)
-    return [body, low, gap, capo, tag]
+    return [body, low, gap, capo, tag, *lamps]
 
 
 # --- mouse -----------------------------------------------------------------
