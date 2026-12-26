@@ -207,7 +207,7 @@ def build(a, arts):
         (tx0, tx1, tz0, tz1), p, q = lay.TRAYS[i]
         controls[name] = {
             "of": "printer", "parts": parts[f"cassette_{i + 1}"], "at": ((tx0 + tx1) / 2, lay.TRAY_Y[0], (tz0 + tz1) / 2),
-            "name": f"Paper cassette, {p} 1/2 by {q} inches", "open": {"move": (0, -(250 - 40 * i), 0), "time": 0.9},
+            "name": f"Paper cassette, {p} 1/2 by {q} inches", "open": {"move": (0, -(250 - 40 * i), 0), "time": 0.9}, "behind": "door_front",
         }  # fmt: skip
     return {
         "groups": {"printer": body}, "glass": sheet, "ground": paint(m["dark"]), "far": lambda: far(m, arts), "controls": controls,
