@@ -42,6 +42,39 @@
       ]
     },
     {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "The editor is vi. It has two moods: in one the keys are commands, in the other they write."
+        },
+        {
+          "type": [
+            "vi letter.txt"
+          ]
+        },
+        {
+          "steps": [
+            "Press i. Now the keys write; Enter begins a new line.",
+            "Press Esc when the letter is ready.",
+            "Type :wq and press Enter. It is saved, and # is back."
+          ]
+        },
+        {
+          "type": [
+            "cat letter.txt"
+          ]
+        },
+        {
+          "keys": [
+            [
+              ":q!",
+              "After Esc: leave without saving"
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "heading": "Two people at one machine",
       "blocks": [
         {
@@ -80,10 +113,6 @@
             [
               "ps -ef",
               "What is running"
-            ],
-            [
-              "vi file",
-              "The editor; :q! leaves it"
             ]
           ]
         },

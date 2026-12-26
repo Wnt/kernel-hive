@@ -41,6 +41,42 @@
       ]
     },
     {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "MINIX has its own small screen editor, mined. Give it the name of your letter:"
+        },
+        {
+          "type": [
+            "mined letter.txt"
+          ]
+        },
+        {
+          "p": "An empty page opens. Just write; Enter begins a new line, and the arrow keys move about."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+W",
+              "Writes the letter to the disk"
+            ],
+            [
+              "Ctrl+X",
+              "Leaves the editor"
+            ],
+            [
+              "cat letter.txt",
+              "Shows the letter"
+            ],
+            [
+              "mined letter.txt",
+              "Opens it again"
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "heading": "Write a C program",
       "blocks": [
         {
@@ -79,14 +115,6 @@
             [
               "cd /usr/src",
               "Go there; cd alone goes home"
-            ],
-            [
-              "mined hello.c",
-              "The screen editor"
-            ],
-            [
-              "Ctrl+X in mined",
-              "Leaves the editor"
             ]
           ]
         }

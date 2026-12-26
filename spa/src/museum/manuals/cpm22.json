@@ -40,6 +40,53 @@
       ]
     },
     {
+      "heading": "Write a letter, work out a sum",
+      "blocks": [
+        {
+          "p": "The office programs are on drive B. WordStar was the word processor of its day:"
+        },
+        {
+          "type": [
+            "b:",
+            "ws letter.txt"
+          ]
+        },
+        {
+          "p": "An empty page opens. Write; the menu above it shows the commands. To save and leave, hold Ctrl and press K, then press X."
+        },
+        {
+          "p": "Perfect Calc is a spreadsheet. PC alone gives an empty sheet:"
+        },
+        {
+          "type": [
+            "pc"
+          ]
+        },
+        {
+          "p": "Type 12, press Enter, then Ctrl+N to go down. Type 30, Enter, Ctrl+N. Then =a1+a2 and Enter: it says 42."
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+X, Ctrl+C",
+              "Leaves Perfect Calc; it asks first"
+            ],
+            [
+              "ws letter.txt",
+              "Opens your letter again"
+            ],
+            [
+              "a:",
+              "Back to drive A"
+            ]
+          ]
+        },
+        {
+          "note": "Wait for B> before you type the next command; the disk drives take their time."
+        }
+      ]
+    },
+    {
       "heading": "Look inside a program",
       "blocks": [
         {
@@ -86,9 +133,6 @@
               "Deletes a file, at once"
             ]
           ]
-        },
-        {
-          "p": "WordStar, the word processor of its day, is on drive B: type b: and then ws. X at its opening menu leaves it."
         }
       ]
     }
