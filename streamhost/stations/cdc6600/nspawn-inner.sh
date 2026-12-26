@@ -22,4 +22,7 @@ done
 cd /work
 export DISPLAY="$DISP" KH_TUBE="${CDC_TUBE:-960}"
 # DtCyber's operator reads commands from stdin and ends the machine at its end of file.
-sleep infinity | /opt/cdc6600/bin/dtcyber >/work/dtcyber.log 2>&1
+sleep infinity | /opt/cdc6600/bin/dtcyber >/work/dtcyber.log 2>&1 &
+# bash takes a signal only between commands or in wait: without this a reset waits 10 s for the KILL.
+trap 'exit 0' TERM INT
+wait $!

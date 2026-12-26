@@ -55,7 +55,7 @@ one US Letter sheet, 215.9 x 279.4, u = 0 at the page's left (outer) edge, glTF 
 | `tray_paper`, `tray_paper2` | upper cassette 8 1/2 x 11, lower 8 1/2 x 14 | P, O | length and travel ESTIMATE |
 
 The window shows no other codes: the hall's contract has lamps of one colour, not digits. The cassettes pass through a hole in the door, so the door
-must not swing while a cassette is out.
+must not swing while a cassette is out. On the real machine they come out through the shut door; here `behind` has the hall open the door first, which keeps the two clear of each other.
 
 ## Inside
 

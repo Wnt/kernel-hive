@@ -13,4 +13,10 @@ fit it to POS G.7. The disk is now built by a script that writes the PERQ's own 
 system and links its programs from outside, checked word for word against the machine's
 own linker.
 
+**It prints:** the PERQ has its own Canon laser printer, 300 dots to the inch. `cprint` prints a
+file, and `Ctrl+Shift+P` prints whatever the screen shows, dot for dot, from any program. The
+driver is part of the operating system, so the system was built anew from outside with the
+printer in it, the way PERQ Systems' own installation script did it on the machine.
+(Not yet for visitors to see: the paper shows in the hall when the printer's model stands there.)
+
 Links: https://kernelhive.madekivi.fi/os/perq
