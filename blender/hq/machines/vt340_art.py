@@ -182,7 +182,7 @@ def lamp_plate(ppm=9.5):
 
     def words(s, x, q):
         for i, t in enumerate(s.split("|")):
-            put_at(word(t, 2.9, ppm, BLACK, "Helvetica", 0.82), x, q - 5.2 * i)
+            put_at(word(t, 2.9, ppm, BLACK, "Helvetica Neue:medium", 0.84), x, q - 5.2 * i)
 
     for (a, b), q in ((("MP|OFF", "PAR|ERR"), 186.0), (("PRINT", "SEND"), 154.5), (("ON|LINE", "OFF|LINE"), 123.4)):
         words(a, 116.6, q)
@@ -199,8 +199,8 @@ def lamp_plate(ppm=9.5):
         c, s = math.cos(i * math.pi / 4), math.sin(i * math.pi / 4)
         d.line([((cx + 2.0 * c) * k, (cy + 2.0 * s) * k), ((cx + 3.3 * c) * k, (cy + 3.3 * s) * k)], fill=(*BLACK, 255), width=round(0.4 * k))
     put_at(stretch("~", 1.5, 6.0, ppm, BLACK), 107.0, 67.0)
-    put_at(word("ON", 2.8, ppm, BLACK, "Helvetica", 0.82), 148.0, 78.4)
-    put_at(word("OFF", 2.8, ppm, BLACK, "Helvetica", 0.82), 148.6, 58.8)
+    put_at(word("ON", 2.8, ppm, BLACK, "Helvetica Neue:medium", 0.84), 148.0, 78.4)
+    put_at(word("OFF", 2.8, ppm, BLACK, "Helvetica Neue:medium", 0.84), 148.6, 58.8)
     # the button seen from the side: pressed in, and standing out
     x, y = at(148.0, 72.2)
     d.polygon([(a * k, b * k) for a, b in ((x - 4.6, y + 0.9), (x - 3.0, y - 0.8), (x + 3.0, y - 0.8), (x + 4.6, y + 0.9))], fill=(*BLACK, 255))

@@ -56,9 +56,11 @@ def materials(a):
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/g3aio_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.5, tex=f"{a}/g3aio_decals.png"),
         "milk": g3aio_milk.material(pl, a),
+        "glow": pl.material("glow", "#d3d0c8", 0.5),  # shallow hollows, free of the baked shade
         "screen": pl.material("screen", "#23282a", 0.1),
         "tube": pl.material("tube", "#23282a", 0.12),
     }
+    m["glow"]["noao"] = True
     return m
 
 
