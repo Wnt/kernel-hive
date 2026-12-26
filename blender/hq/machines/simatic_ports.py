@@ -7,6 +7,7 @@ import geo
 import ports
 
 from machines import simatic_case as case
+from machines import simatic_live as live
 
 try:
     import bpy
@@ -172,7 +173,8 @@ def lan(m):
         p.append(geo.loft("jack_mouth", [geo.xz(mouth, y) for y in (0.6, 11)], m["dark"], False, True))
         p.append(case.turned("jack_can", [(geo.rrect(17.3, 11.1, 0.4, 1), 0), (geo.rrect(17.3, 11.1, 0.4, 1), -16)], m["cangrey"], case.on_front(x, z + 0.3, 0.6), False, True))
         for s in (-1, 1):
-            p.append(geo.box("jack_led", (1.8, 1, 2.8), (x + s * 7.35, 0.9, z + 2.25), m["pipe"], 0.1, 1))
+            lens = geo.box("jack_led", (1.8, 1, 2.8), (x + s * 7.35, 0.9, z + 2.25), m["pipe"], 0.1, 1)
+            p += live.tag(f"lamp_lan_{'speed' if s < 0 else 'active'}_{LAN.index(x0)}", lens)
             p.append(geo.box("jack_tab", (1.5, 5, 0.3), (x + s * 5.2, 3.0, z + 2.1), m["nickel"], 0))
         for i in range(8):
             p.append(geo.hull("jack_pin", [(x + (i - 3.5) * 1.02 + a, y, zz) for a, y, zz in ((-0.2, 1.4, z - 4.5), (0.2, 1.4, z - 4.5), (0.2, 9, z - 1.8), (-0.2, 9, z - 1.8))],
@@ -222,11 +224,12 @@ def pe(m):
 
 
 def lamps(m):
-    """Four unlit light pipes, flat ended and slightly proud."""
+    """Four unlit light pipes, flat ended and slightly proud; the end is what lights."""
     p = []
-    for x, y in case.LEDS:
-        c = [(case.ring(0, 0, 1.55, 20), -4), (case.ring(0, 0, 1.55, 20), 0.45), (case.ring(0, 0, 1.4, 20), 0.6)]
-        p.append(case.turned("lamp", c, m["lamp"], case.on_top(x, y, case.H)))
+    for name, (x, y) in zip(live.STATUS, case.LEDS, strict=True):
+        at, wide = case.on_top(x, y, case.H), case.ring(0, 0, 1.55, 20)
+        p.append(case.turned("lamp", [(wide, -4), (wide, 0.45)], m["lamp"], at, False, False))
+        p += live.tag(name, case.turned("lamp", [(wide, 0.45), (case.ring(0, 0, 1.4, 20), 0.6)], m["lamp"], at, False, True))
     return p
 
 
