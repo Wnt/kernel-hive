@@ -246,6 +246,9 @@ const POSTER_INDEX = {
   "os2warp": {
     "hero": "/posters/os2warp/desktop.webp"
   },
+  "p5550q": {
+    "hero": "/posters/p5550q/desktop.webp"
+  },
   "palmos": {
     "hero": "/posters/palmos/desktop.webp"
   },
