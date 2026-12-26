@@ -12,5 +12,5 @@ export function pressButton(station: string, part: string, control: Pick<StreamC
   const key = KEYS[station]?.[part];
   if (!key || !control) return;
   control.sendKey(key, true);
-  window.setTimeout(() => control.sendKey(key, false), HOLD_MS);
+  setTimeout(() => control.sendKey(key, false), HOLD_MS);
 }
