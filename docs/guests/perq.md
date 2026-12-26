@@ -90,7 +90,7 @@ needs a mouse-driven POS program on the framebuffer; **OPEN**.
 | `dp` | DP 5.30, a drawing program; Mint can place its drawings | `g6mic.prqm` |
 
 `user>Guest>letter.mss` is the museum's own manuscript, there to be changed and set
-(`mint`, `letter`, `p`, `n`, `n`; then `p` and Return for each page).
+(`mint`, `letter`, `p`, `n`, `n`; then `p` and Return three times, and Return for each page after that).
 
 **The disk is built, not saved.** `scripts/build-guests/lib/perq_text.py` copies the
 files, patches the login profile (search list and the `?` list) and links the programs,

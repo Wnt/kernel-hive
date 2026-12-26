@@ -7,7 +7,7 @@ write plain text, and mark what each part of it is.
 Here are three things to try:
 
 @begin(enumerate)
-Change these words in the editor: type @t(edit letter.mss).
+Change these words in the editor: type @t(pepper letter.mss).
 
 Put a word in @i(italic) or in @b(bold).
 
