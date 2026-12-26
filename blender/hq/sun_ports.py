@@ -30,6 +30,7 @@ SWATCH = {
     "dark": "#1b1b1d", "socket": "#343437", "strip": "#b9b8b4", "led": "#2f4a35", "black": "#121214",
     "gold": "#a8853c", "white": "#d9d9d6", "cable": "#a9a498", "putty": "#b5ad9e", "wheel": "#a7a294",
     "shadow": "#8f897c", "button": "#828189",
+    "lamplens": "#50563f", "keylens": "#26282a", "trayin": "#2b2b2d",
 }  # fmt: skip
 
 
@@ -505,16 +506,16 @@ def drives(m, arts, f):
         return mark(m, arts, name, h, (x + out, f + y, z), front)
 
     cd = bit("cd", 17.8, 166.6, 24.0, 63.6, "lav", 0, 8, 0.7, 2)
-    geo.cut(cd, [geo.box("c", (3, 129.6, 17.8), (x, f + 92.4, 42.6), None, 0)], m["dark"])
+    geo.cut(cd, [geo.box("c", (20, 129.6, 17.8), (x, f + 92.4, 42.6), None, 0)], m["dark"])
     geo.cut(cd, [geo.box("c", (6, 15.2, 3.9), (x, f + 58.6, 31.8), None, 0)], m["dark"])
     geo.cut(cd, [geo.box("c", (3, 5.2, 2.6), (x, f + 122.8, 31.9), None, 0)], m["dark"])
-    geo.cut(cd, [geo.box("c", (3, 14.4, 6.8), (x, f + 141.2, 29.8), None, 0)], m["dark"])
+    geo.cut(cd, [geo.box("c", (9, 14.4, 6.8), (x, f + 141.2, 29.8), None, 0)], m["dark"])
     p = [
         cd,
-        bit("cdtray", 28.2, 156.6, 43.2, 59.8, "lav", 0.5, 3, 0.6, 2),
-        bit("cdbtn", 134.6, 147.8, 30.4, 36.0, "lav", 0.9, 3, 0.6, 2),
+        bit("live_tray_cd", 28.2, 156.6, 43.2, 59.8, "lav", 0.5, 3, 0.6, 2),
+        bit("live_button_cd", 134.6, 147.8, 30.4, 36.0, "lav", 0.9, 3, 0.6, 2),
     ]
-    p.append(bit("cdled", 120.6, 125.0, 32.2, 34.2, "led", -0.3, 2, 0.2))
+    p.append(bit("live_lamp_cd", 120.6, 125.0, 32.2, 34.2, "led", -0.3, 2, 0.2))
     n = 26
     gear = [((7.1 if i % 2 else 6.5) * c, (7.1 if i % 2 else 6.5) * q) for i, (c, q) in enumerate(pt.circle(1, 2 * n))]
     p.append(geo.prism("wheel", [(gx + x - 5.6, gy + f + 58.6) for gx, gy in gear], "z", 32.5, 35.0, m["lav"]))
@@ -524,23 +525,25 @@ def drives(m, arts, f):
     p += jk
     p.append(geo.decal("pinhole", 1.0, 1.0, (x + 0.05, f + 154.9, 37.1), front, (0, 0, 1), m["black"], (0, 0, 1, 1)))
     p += [
-        icon("i_cd", 6.4, 41.5, 51.5, 0.55),
         icon("i_eject", 2.3, 141.2, 38.8),
         icon("i_wedge", 2.3, 58.4, 38.6),
         icon("i_phones2", 3.4, 44.3, 34.3),
     ]
-    cdp, p = p, []
+    logo = icon("i_cd", 6.4, 41.5, 51.5, 0.55)
+    logo.name = "live_tray_cd"
+    cdp, p = [*p, logo], []
     fd = bit("fd", 17.8, 166.6, 3.2, 23.4, "lav", 0, 8, 0.7, 2)
-    slot = [(x + 1, 17.6), (x - 5, 17.6), (x - 5, 14.8), (x + 1, 11.6)]
-    geo.cut(fd, [_xz_prism(slot, f + 49.4, f + 140.6)], m["dark"])
-    geo.cut(fd, [_xz_prism([(x + 1, 18.8), (x - 4, 18.8), (x - 4, 8), (x + 1, 5.4)], f + 82.4, f + 108.5)])
-    p += [
+    # room for the flap from behind, the slot with its sloping lip, the finger notch, the small hole above the slot
+    geo.cut(
         fd,
-        bit("fdflap", 82.8, 108.1, 14.6, 18.6, "dark", -2.2, 2.4, 0.3),
-        bit("fdlip", 49.8, 140.2, 11.7, 14.4, "lav", -1.6, 2, 0.3),
-    ]
-    p.append(bit("fdeject", 128.6, 130.4, 17.0, 19.4, "dark", 0.3, 2, 0.4))
-    return cdp, p
+        [_xz_prism([(x - 9, 12.4), (x - 9, 20.9), (x - 5.4, 20.9), (x - 5.4, 12.4)], f + 48.6, f + 141.4)],
+        m["dark"],
+    )
+    geo.cut(fd, [_xz_prism([(x + 1, 19), (x - 5.5, 19), (x - 5.5, 15), (x + 1, 11.6)], f + 49.4, f + 140.6)])
+    notch = [(x + 1, 19.8), (x - 5.5, 19.8), (x - 5.5, 13.2), (x - 4.5, 13.2), (x - 4.5, 8), (x + 1, 5.4)]
+    geo.cut(fd, [_xz_prism(notch, f + 82.4, f + 108.5)])
+    geo.cut(fd, [geo.cylinder("c", 1.0, x - 5, x + 1, "x", None, (f + 129.5, 19.5), 12)], m["dark"])
+    return cdp, [fd, bit("live_flap_fd0", 49.2, 140.8, 13.0, 20.4, "dark", -5.8, 1.2, 0.3)]
 
 
 def _xz_prism(pts, y0, y1):

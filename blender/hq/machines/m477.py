@@ -16,6 +16,7 @@ import pipeline as pl
 
 from machines import m477_art as ma
 from machines import m477_case as case
+from machines import m477_live as live
 from machines import m477_rear as rear
 from machines import m477_top as top
 from machines import paint, place
@@ -149,8 +150,13 @@ def build(a, arts):
     def at(x, y, z):
         return (x + AT[0], y + AT[1], z)
 
+    mark = live.power_mark(case.F)
+    place(mark, AT)
+    controls = live.controls(body, mark)
     touch = loose(body, scanner)
+    touch["button_power"] += mark
     return {
+        "controls": controls,
         "groups": {"system": body, "scanner": scanner, "cables": cords, **touch},
         "glass": glass,
         "ground": paint(m["white"]),

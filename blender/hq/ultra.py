@@ -25,7 +25,8 @@ import pipeline as pl
 import ultra_ports as ports
 import sun
 from parts import mark
-from ultra_art import FRONT, IOLOW, IOTOP, LEDS, SLOTS, type7_keys
+from machines import ultra20_live as live
+from ultra_art import FRONT, IOLOW, IOTOP, LEDS, LEDX, SLOTS, type7_keys
 
 try:
     import bmesh
@@ -152,6 +153,7 @@ def shell(m, arts, p):
         p.append(block("rail", a - s * 0.6, b, z0, z0 + 14.8, y0, y1, m["silver"], 0.8, 2))
     p.append(block("floor", -xo + 5, xo - 5, z0 + 0.4, z0 + 10, y0, y1 - 1, m["galv"], 0.5, 1))
     p.append(block("core", -xo + 1.4, xo - 1.4, z0 + 9, H - 8, F + 60, B - 34, m["dark"], 0, 1))
+    geo.cut(p[-1], [block("h", -72, 72, 378, 411, F + 40, F + 190, None, 0, 1)])  # room for the DVD tray
     p.append(mark(m, arts, "side", 86, (-xo - 0.15, 0, 236), (0, -1, 0)))
 
 
@@ -167,7 +169,7 @@ def front(m, arts, by):
     mx0, mx1, mz0, mz1 = MESH
     mesh_hole = geo.prism("h", geo.rrect(mx1 - mx0, mz1 - mz0, 1.6, 3, 0, (mz0 + mz1) / 2), "y", F - 3, F + 40, None)
     geo.cut(slab, [mesh_hole])
-    geo.cut(slab, [hole(155, 146, 480, 199, 1.0)])
+    geo.cut(slab, [hole(155, 146, 480, 199, 1.0)], m["dark"])  # black sides, as in Sun's photo
     fire = []
     for a in (220, 268):
         (x0, z1), (x1, z0) = px(a, 264.6), px(a + 29, 281)
@@ -183,17 +185,24 @@ def front(m, arts, by):
     p.append(slab)
     # drive door behind its opening, eject bar, power button, status light
     (x0, z1), (x1, z0) = px(155, 146), px(480, 199)
-    fake.append(block("bay", x0 - 1, x1 + 1, z0 - 1, z1 + 1, F + 9, F + 16, m["dark"], 0, 1))
-    p.append(block("door", x0 + 2.6, x1 - 2.6, z0 + 1.6, z1 - 2.4, F + 5, F + 11, m["door"], 0.7, 2))
+    mats = {"tray": m["door"], "well": m["dark"], "wheel": m["steel"]}
+    moving, still = live.tray(
+        mats, (x0 + x1) / 2, F + 11, z0, F + 17
+    )  # only while closed: the opened machine has its drive
+    fake += [*moving, *still]
+    for a, b, c, d in ((x0 - 1, x0 + 2.4, z0, z1), (x1 - 2.4, x1 + 1, z0, z1), (x0, x1, z1 - 2.2, z1 + 1),
+                       (x0, x1, z0 - 1, z0 + 0.3)):  # fmt: skip
+        fake.append(block("fill_lip", a, b, c, d, F + 9, F + 18, m["dark"], 0, 1))
+    by["drive"].append(block("live_tray_cd", x0 + 2.6, x1 - 2.6, z0 + 1.6, z1 - 2.4, F + 5, F + 11, m["door"], 0.7, 2))
     (x0, z1), (x1, z0) = px(424, 216.5), px(481, 226)
-    ej = geo.prism("eject", geo.rrect(x1 - x0, z1 - z0, 1.9, 5, (x0 + x1) / 2, (z0 + z1) / 2), "y", F - 0.9, F + 8,
+    ej = geo.prism("live_button_cd", geo.rrect(x1 - x0, z1 - z0, 1.9, 5, (x0 + x1) / 2, (z0 + z1) / 2), "y", F - 0.9, F + 8,
                    m["silver"])  # fmt: skip
     geo.bevel(ej, 0.6, 2, 50)
     p.append(ej)
     cx, cz = px(168.5, 273)
     io.append(geo.cylinder("pwr", 3.4, F - 1.1, F + 8, "y", m["silver"], (cx, cz), 28, 0.6))
     cx, cz = px(195.5, 273)
-    io.append(paint(geo.cylinder("ok", 1.85, F + 0.1, F + 3, "y", None, (cx, cz), 18, 0.3), m, arts, "lime"))
+    io.append(paint(geo.cylinder("live_lamp_power", 1.85, F + 0.1, F + 3, "y", None, (cx, cz), 18), m, arts, "oklens"))
     for a in (220, 268):
         (x0, z1), (x1, z0) = px(a, 264.6), px(a + 29, 281)
         io.append(block("fw", x0 + 2.6, x1 - 3.4, z0 + 2.7, z1 - 2.7, F + 1.2, F + 9, m["door"], 0.3, 1))
@@ -591,7 +600,9 @@ def monitor(m, arts):
         x = sm(x, 0)[0]
         p.append(geo.cylinder("btn", r, -h, 2, "y", m["silver"], (x, z), 20, 0.7))
         p.append(geo.cylinder("ring", r + 0.7, -0.15, 1, "y", m["neck"], (x, z), 24))
-    p.append(paint(geo.cylinder("led", 1.3, -0.5, 1, "y", None, (sm(715, 0)[0], z), 10), m, arts, "led"))
+    for what, x, rad in (("monitor", 715, 1.3), ("source_0", 559, 0.8), ("source_1", 576, 0.8)):
+        lamp = geo.cylinder("live_lamp_" + what, rad, -0.5, 1, "y", None, (sm(x, 0)[0], z), 10)
+        p.append(paint(lamp, m, arts, "monlens"))
     p.append(mark(m, arts, "osd", 12, (0, -0.1, z)))
     # back: logo, mounting plate, rating label, connector block, cable clips
     p.append(mark(m, arts, "side", 60.4, (4, 64.3, top - 86), BACK))
@@ -769,6 +780,11 @@ def keyboard(m, arts):
     y = KY1 - 22.6
     p = [body, capo, mark(m, arts, "teal", 13.0, (1, KY1 - 9.6, top(KY1 - 9.6) + 0.15), X, up)]
     p.append(geo.decal("leds", *LEDS, (3, y, top(y) + 0.15), X, up, m["print"], arts["leds"][0]))
+    for what, x in LEDX.items():  # the lenses of the lock lamps stand in the strip
+        lamp = geo.cylinder("live_lamp_" + what, 0.9, -0.5, 0.3, "z", None, (3 - LEDS[0] / 2 + x, 0), 12)
+        for v in lamp.data.vertices:
+            v.co.y, v.co.z = v.co.y * up[1] - v.co.z * up[2] + y, v.co.z * up[1] + v.co.y * up[2] + top(y)
+        p.append(paint(lamp, m, arts, "kblens"))
     for x in (KPORT, -41):  # hub sockets in the back edge; the mouse uses one
         p.append(geo.box("kusb", (15, 1.6, 7), (x, KY1 - 2.2, 12), m["steel"], 0.4, 1))
         p.append(geo.box("kusbh", (13, 1.8, 5), (x, KY1 - 2.0, 13), m["dark"], 0, 1))
@@ -862,13 +878,40 @@ def drop(k, n=28):
     return out
 
 
+def optics(m, arts, rim):
+    """Underside with the window of the optical sensor: a round hollow with the lens, open to a wedge the light falls through."""
+    r, cy = 3.4, 3.4
+    arc = [math.radians(-30 + 240 * i / 12) for i in range(13)]
+    key = [(r * math.cos(t), cy + r * math.sin(t)) for t in arc] + [(-3.1, -5.5), (3.1, -5.5)]
+    bm = bmesh.new()
+    edges = []
+    for loop in (rim, [(x, y, 0.8) for x, y in key]):
+        vs = [bm.verts.new(q) for q in loop]
+        edges += [bm.edges.new(q) for q in zip(vs, vs[1:] + vs[:1], strict=True)]
+    bmesh.ops.triangle_fill(bm, use_beauty=True, edges=edges, normal=(0, 0, -1))
+    for f in bm.faces:
+        if f.normal.z > 0:
+            f.normal_flip()
+    me = bpy.data.meshes.new("munder")
+    bm.to_mesh(me)
+    bm.free()
+    under = bpy.data.objects.new("munder", me)
+    bpy.context.collection.objects.link(under)
+    me.materials.append(m["mlight"])
+    wall = geo.loft("mwell", [geo.xy(key, 0.8), geo.xy(key, 5.0)], m["dark"], False, True)
+    wall.data.flip_normals()  # seen from inside
+    wedge = [(-1.7, 2.4), (1.7, 2.4), (2.7, -5.1), (-2.7, -5.1)]
+    lamp = geo.prism("live_lamp_mouse", wedge, "z", 3.2, 4.0, None)
+    return [under, wall, paint(lamp, m, arts, "mouselens")]
+
+
 def mouse(m, arts):
     low = [geo.xy(egg(0.97), 0.8), geo.xy(egg(1.0), 1.8)]
     low += [
         geo.xy(egg(1.018), lambda x, y: 1.8 + (seam(y) - 1.8) * 0.4),
         geo.xy(egg(0.995), lambda x, y: seam(y) - 0.1),
     ]
-    base = geo.loft("mlow", low, m["mlight"], True, False)
+    base = geo.loft("mlow", low, m["mlight"], False, False)
     gap = [geo.xy(egg(0.995), lambda x, y: seam(y) - 0.1), geo.xy(egg(0.975), lambda x, y: seam(y) + 0.1),
            geo.xy(egg(0.975), lambda x, y: seam(y) + 0.6), geo.xy(egg(0.998), lambda x, y: seam(y) + 0.7)]  # fmt: skip
     groove = geo.loft("mgap", gap, m["dark"], False, False)
@@ -878,7 +921,7 @@ def mouse(m, arts):
     shell = geo.loft("mtop", ups, m["mouse"], False, True)
     for o in (base, groove, shell):
         geo.shade(o, math.radians(50))
-    p = [base, groove, shell]
+    p = [base, groove, shell, *optics(m, arts, low[0])]
 
     def lifted(k, h):
         return geo.xy(drop(k), lambda x, y: over(x, y) + 0.7 * min(1.0, math.hypot(x / 28, y / ML)) + h)

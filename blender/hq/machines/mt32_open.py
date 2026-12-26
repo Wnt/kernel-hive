@@ -26,7 +26,7 @@ RISE, CHIPS = 92, 46
 def open_kit(a, arts):
     shut = machine.build(a, arts)
     shut["groups"]["lcd"] = [shut.pop("glass")]
-    closed = op.closed(shut, "synth", "lcd")
+    closed = op.closed(shut, "synth", "lcd", "speakers")
     m = machine.materials(a) | mi.metals(a)
     body, lcd = closed["synth"], closed["lcd"]
     case_parts = {
@@ -85,6 +85,7 @@ def open_kit(a, arts):
         P("lcd_unit", "Display unit", new["display"], away, "panel_front", note="One line of 20 characters."),
         P("lcd", "Display", lcd, [], "lcd_unit", note="It shows the parts that play and the volume, or a message sent over MIDI."),
         P("sw_board", "Switch board", [*new["switches"], *case_parts["led"]], away, "panel_front", ao=(512, 512), note="Carries the ten key switches, the MIDI MESSAGE lamp and the volume control."),
+        P("speakers", "Speakers", closed["speakers"], ao=(1024, 1024), note="Two Fostex 6301 monitors, each with an amplifier of its own inside."),
         P("power_key", "Power key", case_parts["key"], [mv(4, (0, 42, 0))], note="It sits on the switch at the edge of the main board and has to come off first."),
         P("screws_midi", "Screws at the MIDI sockets", case_parts["screws"], [mv(4, (0, 52, 0))], note="They hold the three MIDI sockets to the rear wall."),
         P("screws_board", "Board screws", new["screws"], [mv(5, (0, 0, RISE + CHIPS + 44))], note="Seven of them, on bare copper, so that they ground the board."),
@@ -121,7 +122,7 @@ def open_kit(a, arts):
          "a": end("mainboard", bd.spot(x - 0.5, y, 9), (0, 0, 1), (0, 2.5, 0)), "b": end("sw_board", sw, back, (1.4, 0, 0))},
         {"wires": ["#b0302a", "#4a6ea0", "#d8d4cc"], "r": 0.6, "a": end("mainboard", bd.spot(235.5, 34, 3), (0, 0, 1), (0, 2.0, 0)), "b": end("regulator", (mi.INNER - 3.4, -16.0, 9.6), (0, 1, 0), (1.6, 0, 0))},
     ]  # fmt: skip
-    return {"parts": parts, "steps": STEPS, "replaces": ["synth", "lcd"], "at": (0, 0, 0), "cables": cables}
+    return {"parts": parts, "steps": STEPS, "replaces": ["synth", "lcd", "speakers"], "at": (0, 0, 0), "cables": cables}
 
 
 __all__ = ["open_art", "open_kit"]

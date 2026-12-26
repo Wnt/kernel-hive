@@ -98,6 +98,9 @@ control socket (`bell`: path, port, field).
   `stretched()` fills short lines up; without it the machine loses its place.
 - `pump.py` turns bits into sound and back with **libspandsp** (`libspandsp2t64` on labhost,
   through ctypes) and needs numpy. Only a sound line loads them.
+- **A gap in the sound costs the page.** The emulator waits up to a second for each word of the
+  exchange (`mame-datarover-phone-wait.patch`). With the driver's own 50 ms the modem heard silence
+  whenever the server was busy, and the calls broke at a different point each time.
 - Two sounds never overlap: a signal waits for the one before it, and 75 ms.
 
 ```json
