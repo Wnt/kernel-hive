@@ -401,7 +401,7 @@ def base(m, arts):
     geo.cut(ob, button_cuts())
     for q in (LAMP, RESET):
         geo.cut(ob, [geo.prism("c", dish_outline(*q[:3], 0.97), "y", -170, -118, None)])
-    cuts = [geo.prism("c", sliver(q, 2.6), "y", -165, -110, None) for q in SLOTS_F]
+    cuts = [geo.prism("c", sliver(q, 3.6), "y", -165, -110, None) for q in SLOTS_F]
     cuts += [geo.prism("c", sliver(q, 3.3), "x", -130, -80, None) for q in SLOTS_L]
     cuts += [geo.prism("c", sliver(q, 3.4), "x", 80, 130, None) for q in SLOTS_R]
     geo.cut(ob, cuts)
