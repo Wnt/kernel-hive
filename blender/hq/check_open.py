@@ -103,7 +103,12 @@ def check(path):
         bad.append(f"views in {machine}.json lack the open step: the one after which one sees inside")
     near = f"{os.path.dirname(os.path.abspath(path))}/{machine}.near.glb"
     if os.path.exists(near):
-        nb = boxes(load(near))
+        nj = load(near)
+        nb = boxes(nj)
+        for n in nj["nodes"]:  # lamps, doors and levers stand loose but belong to a group
+            group = json.loads(n.get("extras", {}).get("hq", "{}")).get("of")
+            if group in nb:
+                nb[group] = union([nb[group], nb[n["name"]]])
         lost = [g for g in root["replaces"] if g not in nb]
         bad += [f"replaces {g!r}: {machine}.near.glb has no such group" for g in lost]
         want = [nb[g] for g in root["replaces"] if g in nb and g not in ("cables", "screen")]

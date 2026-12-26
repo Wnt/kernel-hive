@@ -59,6 +59,25 @@ def tag_controls(controls, group):
                 ob.data.attributes.new("control", "INT", "FACE").data.foreach_set("value", [i] * len(ob.data.polygons))
 
 
+def apart(groups, controls, by=1000.0):
+    """Lift everything that opens clear of the machine while the shade is baked, so that what a shut door hides does not
+    come out black, nor the inside of the door. Call the function it returns to put it all back."""
+    lifted = []
+    for i, d in enumerate(controls.values(), 1):
+        ob = next(o for o in groups if o.name == d["of"])
+        if "open" in d:
+            faces = ob.data.attributes["control"].data
+            lifted.append((ob.data, sorted({v for p in ob.data.polygons if faces[p.index].value == i for v in p.vertices}), i * by))
+
+    def lift(sign):
+        for me, corners, z in lifted:
+            for v in corners:
+                me.vertices[v].co.z += sign * z
+
+    lift(1)
+    return lambda: lift(-1)
+
+
 def loosen(groups, controls):
     """Cut the controls loose from the joined and shaded groups: they keep their share of the shade map.
 
@@ -84,6 +103,8 @@ def loosen(groups, controls):
             about["open"] = {k: gl(opens[k]) for k in ("move", "axis") if k in opens} | {
                 k: opens[k] for k in ("deg", "time") if k in opens
             }
+        if about.keys() & {"on", "open", "works"}:
+            about["of"] = d["of"]  # what a unit that opens replaces goes away with it
         if about:
             p["hq"] = json.dumps(about)
         if home := d.get("under"):

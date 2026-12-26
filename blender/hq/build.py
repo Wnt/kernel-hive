@@ -89,6 +89,7 @@ def main():
         pl.order_layers(o, ("art",))  # its picture UV must be TEXCOORD_0
     floor = geo.box("floor", (4000, 4000, 2), (0, 0, -2.2), None, 0)
     if not quick:
+        shut = panels.apart(groups, controls)
         for ob in groups:
             if ob.name in kit.get("noao", ()):
                 continue
@@ -100,6 +101,7 @@ def main():
             img = pl.bake_ao(ob, f"{a}/{ob.name}_ao.png", size, floor=floor, under=kit.get("under", 40))
             pl.attach_ao(ob, img)
             print(f"[hq] ao {ob.name} {time.time() - t0:.1f}s", flush=True)
+        shut()
     for o in groups:
         o.hide_render = False
     count = {o.name: pl.tris(o) for o in [*groups, *glass]}

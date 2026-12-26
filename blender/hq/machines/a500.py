@@ -15,6 +15,7 @@ import math
 import geo
 import pipeline as pl
 from commodore import plate, swatch
+from commodore_live import named
 from machines import a500_art, a500_case, a500_keys, a500_monitor, a500_ports, paint, place
 from parts import mark
 
@@ -23,6 +24,7 @@ try:
 except ImportError:
     Vector = None
 
+LAMPS = ("ledpower", "leddrive")
 AT_BOX, AT_MON, AT_MOUSE = (0, -222, 0), (0, 22, 0), (318, -214, 0)
 
 
@@ -99,7 +101,10 @@ def computer(m, arts):
     base += rear(low, m, arts)
     geo.shade(up, math.radians(28))
     geo.shade(low, math.radians(28))
-    return [low, *lip, *base, *button, *fills, *more, *a500_case.core(m)], [up, *lid, *thumb], door, cover
+    # the lamps sit on the keyboard, under the slots of the lid
+    lamps = [o for o in lid if o.name.split(".")[0] in LAMPS]
+    lid = [o for o in lid if o not in lamps]
+    return [low, *lip, *base, *button, *fills, *more, *lamps, *a500_case.core(m)], [up, *lid, *thumb], door, cover
 
 
 # --- mouse -------------------------------------------------------------------
@@ -238,6 +243,11 @@ def far_mouse(m):
     return [geo.loft("f", lp, m["case"])]
 
 
+def place_on(s):
+    p = a500_case.on(209.4, s, -1)
+    return tuple(p[i] + AT_BOX[i] for i in range(3))
+
+
 def build(a, arts):
     m = materials(a)
     m["flat"] = m["plate"]
@@ -256,7 +266,13 @@ def build(a, arts):
         return [*place(far_box(m), AT_BOX), *place(a500_monitor.far(m), AT_MON), *place(far_mouse(m), AT_MOUSE, -8)]
 
     x, y, _ = AT_BOX
+    controls = {
+        "lamp_power": {"of": "system", "parts": named(base, "ledpower"), "at": place_on(142.3), "on": "#ff2b1c"},
+        "lamp_fd0": {"of": "system", "parts": named(base, "leddrive"), "at": place_on(134.0), "on": "#3fe86a"},
+        **a500_monitor.controls(mon, AT_MON),
+    }
     return {
+        "controls": controls,
         "groups": {"system": base, "keys": keys, "monitor": mon, "mouse": mou, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

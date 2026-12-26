@@ -526,6 +526,8 @@ def artwork(a, keys, top, front):
         put(s, ink_only(s, 3.0, ink))
     for s in ("VIDEO", "AUDIO", "POWER"):
         put("d" + s, ink_only(s, 3.6, dark))
+    for s in ("TINT", "COLOR", "BRIGHT", "CONTRAST", "H.POSITION", "V.HOLD", "VOLUME"):  # raised, in the colour of the case
+        put("k" + s, ink_only(s, 2.6, (134, 126, 114)))
     em = art.Image.new("RGBA", (240, 240), (120, 110, 94, 0))
     d = art.ImageDraw.Draw(em)
     d.rounded_rectangle((3, 3, 236, 236), 24, fill=(120, 110, 94, 46))

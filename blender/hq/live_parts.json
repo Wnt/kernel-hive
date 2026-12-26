@@ -1,8 +1,8 @@
 {
  "gateway": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "saving", "caps", "num", "scroll", "program"], "opens": ["tray_cd", "flap_fd0", "flap_monitor"], "ask": "settled: power is the right lamp of the control block, disk the left one; lamp_saving is the display's POWER SAVING lamp, off in normal use; lamp_program is the AnyKey's fourth lamp, lit only while a key is being programmed"},
  "dim8100": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "net", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_front"], "ask": "whether the front cover opens; the diagnostic lamps are all green on a machine that has started"},
- "c64": {"wave": 1, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0"], "ask": "1541: green is power, red is the drive"},
- "a500": {"wave": 1, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0", "door_monitor"], "ask": "colour of DRIVE when lit"},
+ "c64": {"wave": 1, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "door_monitor"], "ask": ""},
+ "a500": {"wave": 1, "lamps": ["power", "fd0", "monitor"], "opens": ["door_monitor"], "ask": ""},
  "ibm5160": {"wave": 1, "lamps": ["fd0", "hd", "monitor"], "opens": ["lever_fd0"], "ask": "the door of the full-height drive hangs on its lever"},
  "xpst": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": ""},
 
@@ -12,7 +12,7 @@
  "cbm8032": {"wave": 2, "lamps": ["fd0", "fd1", "drive_power"], "opens": ["flap_fd0", "flap_fd1"], "ask": "8050: the middle lamp is power and turns red for an error"},
  "cbm610": {"wave": 2, "lamps": ["power", "monitor"], "opens": [], "ask": ""},
  "plus4": {"wave": 2, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0"], "ask": ""},
- "vic20": {"wave": 2, "lamps": ["power", "monitor", "tape"], "opens": ["lid_tape"], "ask": "lamp_tape is SAVE"},
+ "vic20": {"wave": 2, "lamps": ["power", "monitor", "tape"], "opens": ["lid_tape", "door_monitor"], "ask": "lamp_tape is SAVE"},
  "pet2001": {"wave": 2, "lamps": [], "opens": ["lid_tape"], "ask": ""},
  "dc5800": {"wave": 2, "lamps": ["power", "hd", "cd", "card", "net", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": ""},
  "deskpro386": {"wave": 2, "lamps": ["power", "hd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0"], "ask": ""},
@@ -66,7 +66,7 @@
  "mpf2": {"wave": 3, "lamps": ["power", "supply_0", "monitor"], "opens": [], "ask": "whether the computer's own lamp is power"},
  "datarover": {"wave": 3, "lamps": [], "opens": ["door_bus"], "ask": "the Magic Bus door and the PC Card slots"},
  "nokia9300": {"wave": 3, "lamps": [], "opens": [], "ask": "whether the charging lamp shows"},
- "palm": {"wave": 3, "lamps": ["power"], "opens": [], "ask": "whether the green button lights"},
+ "palm": {"wave": 3, "lamps": [], "opens": [], "ask": ""},
 
  "vt100": {"wave": 4, "lamps": ["online", "local", "locked", "l1", "l2", "l3", "l4"], "opens": [], "ask": ""},
  "vip7801": {"wave": 4, "lamps": ["power", "dsr"], "opens": [], "ask": ""},
