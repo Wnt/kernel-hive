@@ -160,6 +160,31 @@ def probe(*args, timeout=300):
         die(f"probe returned no JSON: {r.stdout[:300]}")
 
 
+def machines_wait():
+    """Percent of the time the stations wanted a core that they stood waiting for one, over the
+    last minute on record: what the load guard shuts the museum by. None while it is not kept."""
+    r = ssh_lab(
+        "sqlite3 -readonly /data/vms/streamhost/serve/state/hostload.db "
+        "'SELECT machines_waited, machines_ran FROM load ORDER BY ts DESC LIMIT 2'"
+    )
+    try:
+        (waited, ran), (waited_was, ran_was) = ([float(n) for n in row.split("|")] for row in r.stdout.split())
+        return 100 * (waited - waited_was) / max(waited - waited_was + ran - ran_was, 1)
+    except ValueError:
+        return None
+
+
+def await_calm(limit):
+    """Restarts add load, and a full host turns visitors away: wait until there is room."""
+    for _ in range(60):
+        share = machines_wait()
+        if share is None or share < limit:
+            return
+        print(f"    stations wait {share:.0f} % of their time for a core; under {limit} % goes on", flush=True)
+        time.sleep(30)
+    die("the host was busy for half an hour: resume later")
+
+
 def read_canary_tile():
     """The tile named by build-deploy.sh's own verified-canary gate. Read, not
     assumed: the gate is `<artifact> <tile>`, and the tile is whoever
@@ -294,6 +319,8 @@ def resume_command(args, path):
         "--settle",
         str(args.settle),
     ]
+    if args.calm:
+        cmd += ["--calm", str(args.calm)]
     if args.mode != "restart":
         cmd += ["--mode", args.mode]
     return " ".join(cmd) + " --apply"
@@ -335,6 +362,7 @@ def parse_args(argv=None):
         action="store_true",
         help="do not make wave 1 a single station (default: it is, so a bad roll costs one exhibit)",
     )
+    p.add_argument("--calm", type=int, metavar="PCT", help="before each wave wait until stations wait less for a core")
     p.add_argument("--settle", type=int, default=45, help="seconds to settle after a wave is ready")
     p.add_argument("--readiness-timeout", type=int, default=180, help="seconds to wait for a wave's daemons to listen")
     p.add_argument("--min-nonblack", type=float, default=0.5, help="percent of non-black pixels a healthy frame needs")
@@ -475,6 +503,8 @@ def main(argv=None):
     step("applying")
     for n, wave in enumerate(waves, 1):
         print(f"\n  {BOLD}wave {n}/{len(waves)}: {' '.join(wave)}{OFF}")
+        if args.calm:
+            await_calm(args.calm)
         if not args.include_busy:
             wave, busy = split_busy(wave, probe("state", *wave)["tiles"])
             for station in busy:

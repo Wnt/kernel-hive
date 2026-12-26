@@ -81,6 +81,7 @@ mechanism:
 | wave size | `--wave-size`, default 4 | `--wave-size`, default 4 |
 | wave **order** | alphabetical | risk-ordered, cheapest mistake first |
 | settle between waves | none | `--settle`, default 45 s |
+| waiting for a calm host | none | `--calm 10`: before each wave, until the stations wait less than 10 % of their time for a core (the load guard shuts the museum by the same number) |
 | health gate | daemon `LISTENING` line | that **plus the framebuffer** |
 | skips | `--exclude` only | claims, stopped units, visitors, `--exclude` |
 | resumable | idempotent re-run | a state journal + `--resume` |
