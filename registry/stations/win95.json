@@ -271,7 +271,7 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "Windows 95 desktop; Notepad focused; Start-menu closed (Ctrl+Esc probe is a clean closed->open)."
+    "fixture": "Windows 95 desktop; Notepad focused; Start-menu closed (Ctrl+Esc probe is a clean closed->open). Word, Excel and Paint icons on the desktop."
   },
   "launchers": [
     {

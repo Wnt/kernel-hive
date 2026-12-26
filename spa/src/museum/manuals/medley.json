@@ -38,6 +38,25 @@
       ]
     },
     {
+      "heading": "Write and draw",
+      "blocks": [
+        {
+          "p": "Two more windows are open. Letter, at the lower right, is TEdit, the word processor. The one beside it is Sketch, for drawings."
+        },
+        {
+          "steps": [
+            "Click in the Letter window and type.",
+            "In the menu at the right edge of the drawing, click the picture of a box.",
+            "Press the left button in the drawing, drag, and let go. There is your box.",
+            "The shapes below it are lines, curves and circles."
+          ]
+        },
+        {
+          "note": "Click in the Exec again before you type Lisp. The keyboard belongs to the window you clicked last."
+        }
+      ]
+    },
+    {
       "heading": "Teach it something new",
       "blocks": [
         {

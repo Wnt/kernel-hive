@@ -58,7 +58,9 @@ def repo_facts(warn):
 
     def git(*args):
         try:
-            r = subprocess.run(["git", "-C", REPO, *args], capture_output=True, text=True, timeout=15)
+            r = subprocess.run(
+                ["git", "--no-optional-locks", "-C", REPO, *args], capture_output=True, text=True, timeout=15
+            )
         except (OSError, subprocess.TimeoutExpired):
             return None
         return r.stdout if r.returncode == 0 else None
