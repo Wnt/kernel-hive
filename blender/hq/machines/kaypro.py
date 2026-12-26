@@ -21,7 +21,7 @@ import geo
 import mac_rear
 import pipeline as pl
 
-from machines import kaypro_art, kaypro_case, kaypro_keys, kaypro_rear, paint
+from machines import kaypro_art, kaypro_case, kaypro_keys, kaypro_live, kaypro_rear, paint
 from machines.kaypro_open import open_art, open_kit  # noqa: F401
 
 DESK = 240.0  # y of the rear lower edge of the case
@@ -209,7 +209,7 @@ def build(a, arts):
     body = kaypro_case.floor(m) + kaypro_case.front(m, arts) + kaypro_case.drives(m) + kaypro_rear.rear(m, arts)
     glass, edge = kaypro_case.tube(m)
     body.append(edge)
-    body.append(geo.box("fill_core", (438, 280, 186), (0, -154, 8), m["void"], 0))
+    body.append(kaypro_live.core(m))
     tip([*hood, *body, glass])
     tray, keys = kaypro_keys.keyboard(m, arts)
     for ob in tray + keys:
@@ -220,7 +220,7 @@ def build(a, arts):
 
     def far():
         k = m["case"]
-        for n, c in (("dark", "#020202"), ("ramp", "#38393b"), ("door", "#2f3033"), ("front", "#28292b"), ("sheet", "#292a2c"), ("print", "#5c5c59"), ("cable", "#1d1e20"), ("grey", "#9a9d9f")):
+        for n, c in (("dark", "#020202"), ("ramp", "#38393b"), ("front", "#28292b"), ("sheet", "#292a2c"), ("print", "#5c5c59"), ("cable", "#1d1e20"), ("grey", "#9a9d9f")):
             m["p_" + n] = pl.material("p_" + n, c)
         low, high = far_cords(m, k)
         far_bake(high)
@@ -234,6 +234,7 @@ def build(a, arts):
             "panel_hood": {"of": "system", "parts": hood, "pivot": spot(0, 0, 0), "move": (0, 300 * SIN, 300 * COS), "order": 1},
             "panel_keyplate": {"of": "keyboard", "parts": keys, "pivot": (0, t, f + 62), "move": (0, 0, 90), "order": 2},
         },
+        "controls": kaypro_live.controls(body, keys, spot, kaypro_case.PANEL - 2.5),
         "bays": {"front": bay(-284, -206), "middle": bay(-206, -130), "rear": bay(-130, -66),
                  "keyboard": ((-222, t - 90, f + 2), (222, t - 16, f + 28))},
         "glass": glass,

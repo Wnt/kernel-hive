@@ -268,11 +268,45 @@ def fills(m):
     """Dark stand-ins behind the openings."""
     v = m["deep"]
     side = [(-79, 2.6), (69, 2.6), (69, 38), (56, 36), (-79, deck(-79) - 9)]
-    return [geo.prism("fill_room", side, "x", -249, 146, v), geo.box("fill_drive", (100.8, 150, 36.5), (200.8, 0, 4.4), v, 0),
+    return [geo.prism("fill_room", side, "x", -249, 146, v), *fill_drive(m),
             geo.box("fill_gap", (14, 12, 36), (149, 69.5, 4.4), v, 0),
             geo.box("fill_comb", (455, 1, 6), (0, 74, 37), v, 0),
             geo.box("fill_floor", (370, 11.6, 0.5), (-58, 75.0, 2.55), v, 0),  # also behind the stretches of wall, for a look in at an angle
             *(geo.box("fill_floor", (b - a + 0.4, 15.0, 0.5), ((a + b) / 2, 76.7, 2.6), v, 0) for a, b in OPENINGS)]  # fmt: skip
+
+
+DRIVE = (201, -D / 2 + 2.0, SPLIT + 0.1)
+PIN = (2.5, 26.0)  # y, z of the flap's hinge in the frame of `drive`
+
+
+def fill_drive(m):
+    """Stand-in for the drive, with the room for the disc behind the slot: 84 x 7.7 mm, 38 mm deep, the steel floor with the hub."""
+    x, y, z = DRIVE
+    ob = geo.box("fill_drive", (100.8, 150, 36.5), (200.8, 0, 4.4), m["deep"], 0)
+    geo.cut(ob, [geo.box("t", (84.0, 40.0, 7.7), (x + 0.2, y + 26.0, z + 19.3), None, 0)], m["void"])
+    out = [ob, geo.box("fill_plate", (76.0, 33.0, 0.6), (x + 0.2, y + 29.0, z + 19.32), m["chrome"], 0)]
+    out += [geo.box("fill_rail", (3.6, 34.0, 6.4), (x + 0.2 + s * 40.0, y + 28.6, z + 19.4), m["socket"], 0.3, 1) for s in (-1, 1)]
+    out.append(geo.cylinder("fill_hub", 9.0, z + 19.9, z + 21.4, "z", m["socket"], (x + 0.2, y + 38.0), 24, 0.4))
+    return out
+
+
+def controls(base, top, at):
+    """Lamps, eject button and flap; `at` is where the computer stands."""
+
+    def pick(obs, *names):
+        return [o for o in obs if o.name.split(".")[0] in names]
+
+    def on(x, y, z):
+        return (at[0] + x, at[1] + y, at[2] + z)
+
+    x, y, z = DRIVE
+    return {
+        "lamp_power": {"of": "system", "parts": pick(top, "lamp"), "at": on(112.2, 67.7, 43), "on": "#ff2438"},
+        "lamp_fd0": {"of": "system", "parts": pick(base, "led"), "at": on(x - 36.1, y, z + 3.4), "on": "#ff2438"},
+        "button_eject": {"of": "system", "parts": pick(base, "eject", "rib"), "at": on(x + 32.5, y - 2.4, z + 6.9), "name": "Eject button", "press": (0, 3.4, 0)},
+        "flap_fd0": {"of": "system", "parts": pick(base, "flap"), "at": on(x + 0.3, y + PIN[0], z + PIN[1]), "name": "Flap of the disc slot",
+                     "open": {"axis": (1, 0, 0), "deg": 84, "time": 0.25}},
+    }  # fmt: skip
 
 
 def drive(m):
@@ -288,7 +322,7 @@ def drive(m):
         return geo.prism("t", geo.rrect(p, q, r, 2, x, z), "y", a, b, None)
 
     f = geo.prism("driveface", geo.rrect(w, h, 0.4, 1, 0, h / 2), "y", 0, 9, k)
-    geo.cut(f, [hole(7, 91, 6.3, 14, -1, 7.5, 0.3)], m["void"])
+    geo.cut(f, [hole(7, 91, 6.3, 14, -1, 12, 0.3)], m["void"])
     geo.cut(f, [hole(31.9, 64.4, 2.9, 6.6, -1, 6, 0.3)], m["void"])
     x0, z0, p, q = at(32.4, 64.7, 13.6, 21)
     side = [(-1, z0 - q / 2), (1.1, z0 - q / 2), (1.1, z0 + q / 2), (-1, z0 + q / 2)]
@@ -301,6 +335,6 @@ def drive(m):
     x, z, p, q = at(9.4, 16, 28.1, 31.7)
     o.append(geo.box("led", (p, 1.6, q), (x, 0.7, z - q / 2), m["red"], 0.4, 1))
     x, z, p, q = at(71.9, 90.8, 22.9, 29.9)
-    o.append(geo.box("eject", (p, 8, q), (x, 1.6, z - q / 2), k, 0.7, 2))
+    o.append(geo.box("eject", (p, 5.4, q), (x, 0.3, z - q / 2), k, 0.7, 2))
     o += [geo.box("rib", (p - 2.4, 0.7, 0.55), (x, -2.55, z - q / 2 + 1.2 + i * 1.15), k, 0) for i in range(5)]
     return o

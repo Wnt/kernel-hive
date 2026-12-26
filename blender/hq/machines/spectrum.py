@@ -96,6 +96,7 @@ def build(a, arts):
     return {
         "groups": {"system": base, "keys": [], "monitor": screen, "psu": psu, "cables": wires},
         "glass": glass,
+        "controls": tv.programme_lamp(screen, AT_TV),
         "ground": paint(m["case"]),
         "far": far,
         "noao": ("cables",),

@@ -63,9 +63,13 @@ def build(a, arts):
         return [*place(case.far(m), AT_PC), *place(tv.far(m), AT_TV), *place(kbd.far(m), AT_KB)]
 
     x, y, z = AT_PC
+    red, green = (o for o in reversed(base) if o.name.split(".")[0] == "caps_led")
+    lamps = {n: {"of": "system", "parts": [o], "at": (x + case.LEDS[c][0], y + case.PF, z + case.LEDS[c][1]), "on": on}
+             for n, o, c, on in (("lamp_power", red, "red", "#ff2a2a"), ("lamp_system", green, "green", "#3dff7a"))}  # fmt: skip
     slide = {"of": "system", "move": (0, -60, 0), "order": 1}
     return {
         "groups": {"system": base, "keyboard": keys, "monitor": screen, "cables": wires},
+        "controls": lamps | tv.programme_lamp(screen, AT_TV),
         "glass": glass,
         "ground": paint(m["frame"]),
         "far": far,

@@ -62,7 +62,7 @@ CX40 joystick: left out.
 
 ## Television
 
-The set has no pilot lamp.
+The set has no pilot lamp of its own; the red mark in key 1, `lamp_monitor`, shows the chosen programme while it is on (see `spectrum.sources.md`).
 
 `tv_fidelity14.py`; its sources are listed in spectrum.sources.md.
 

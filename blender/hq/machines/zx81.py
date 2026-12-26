@@ -77,6 +77,7 @@ def build(a, arts):
     return {
         "groups": {"system": base, "ram": pack, "monitor": screen, "psu": psu, "cables": wires},
         "glass": glass,
+        "controls": tv.programme_lamp(screen, AT_TV),
         "ground": paint(m["case"]),
         "far": far,
         "far_size": 2048,  # so that FIDELITY and the legends stay legible
