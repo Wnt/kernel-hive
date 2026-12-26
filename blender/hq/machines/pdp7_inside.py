@@ -121,7 +121,7 @@ def panels(k, table_rows, stack=False):
         z1 = lay.panel_top(p)
         z0 = z1 - lay.PANEL
         for a, b in ((z1 - 5, z1 - 0.4), (z0 + 0.4, z0 + 5)):
-            k.bar(lay.RX0, lay.RX1, 24, lay.WIRE_Y + 4, a, b, "alu", "fbtu")
+            k.bar(lay.RX0, lay.RX1, 30, lay.WIRE_Y + 4, a, b, "block", "fbtu")
         k.bar(
             lay.MX,
             lay.RX1,
@@ -131,10 +131,10 @@ def panels(k, table_rows, stack=False):
             z1 - 5,
             "block",
             "fblr",
-            {"f": "wires_a" if p % 2 else "wires_b", "b": "sockets"},
+            {"f": "wires_m" if p < 4 else "wires_a" if p % 2 else "wires_b", "b": "sockets"},
         )
-        k.bar(lay.RX0, lay.MX - 2, 25, 28, z0 + 0.4, z1 - 0.4, "alu", "fblrtu")
-        k.bar(lay.MX - 5, lay.MX - 2, 28, lay.BLOCK_Y, z0 + 0.4, z1 - 0.4, "alu", "lr")
+        k.bar(lay.RX0, lay.MX - 2, 25, 28, z0 + 0.4, z1 - 0.4, "endplate", "fblrtu")
+        k.bar(lay.MX - 5, lay.MX - 2, 28, lay.BLOCK_Y, z0 + 0.4, z1 - 0.4, "endplate", "lr")
         for i in range(4):  # normal or marginal voltage, two for each row; all down, as in service
             x, z = lay.RX0 + 23, z1 - 24 - 28.5 * i
             k.round((x, 25, z), "y", [(4.6, 0), (4.6, -1.6), (2.6, -2.0)][::-1], "chrome", 8)
@@ -159,12 +159,13 @@ def buses(k):
 def loose(k, count=85):
     """Wires that stand off the mat, and laced bundles between the rows."""
     r = random.Random(7)
-    cols = ("ww", "ww", "ww", "wy", "wr", "wb", "wgr", "wk")
+    yellow = ("wy", "wy", "wy", "wy", "wy", "wy", "wy", "ww", "wgr", "wo")
     for p in (0, *range(3, 10)):
+        cols = yellow if p > 3 else ("tin", "tin", "tin", "wgr", "wk")
         for _ in range(count):
             low, n, i = r.randrange(2), r.randint(1, 32), r.randrange(18)
-            m = min(32, max(1, n + round(r.gauss(0, 6))))
-            low2, j = (low, r.randrange(18)) if r.random() < 0.75 else (1 - low, r.randrange(18))
+            m = min(32, max(1, n + round(r.gauss(0, 2))))
+            low2, j = (low, r.randrange(18)) if r.random() < 0.4 else (1 - low, r.randrange(18))
             (xa, za), (xb, zb) = lay.pin(n, i), lay.pin(m, j)
             if abs(xa - xb) + abs(za - zb) < 12:
                 continue
@@ -181,22 +182,17 @@ def loose(k, count=85):
                 r.choice(cols),
                 3,
             )
-        z = lay.panel_top(p) - lay.PANEL / 2
-        a, b = sorted(r.sample(range(2, 32), 2))
-        if b - a < 8:
-            a, b = 3, 29
-        for q, c in ((0, "ww"), (2.6, "wgr")):
-            k.wire(
-                [
-                    (lay.slot(a), 37, z + q),
-                    (lay.slot(a) + 6, 30, z + q),
-                    (lay.slot(b) - 6, 30, z + q),
-                    (lay.slot(b), 37, z + q),
-                ],
-                1.5,
-                c,
-                5,
-            )
+        # flat bundles along the panel, in the middle and over the joint with the next one
+        for z, wires in ((lay.panel_top(p) - lay.PANEL / 2, 3), (lay.panel_top(p) - lay.PANEL + (0 if p < 9 and p > 3 else 7), 4)):
+            for q in range(wires):
+                a, b = r.randint(1, 5), r.randint(24, 32)
+                h = z + (q - 1.5) * 2.3
+                k.wire(
+                    [(lay.slot(a), 37, h), (lay.slot(a) + 6, 29.5, h), (lay.slot(b) - 6, 29.5, h), (lay.slot(b), 37, h)],
+                    1.1,
+                    "wy" if p > 3 else "tin",
+                    4,
+                )
 
 
 def cables(k):

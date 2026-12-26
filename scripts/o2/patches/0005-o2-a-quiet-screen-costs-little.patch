@@ -1,0 +1,166 @@
+From 3759e9638717ad50f1b2b9bd3900bec27c749fb5 Mon Sep 17 00:00:00 2001
+From: kernel-hive <noreply@example.org>
+Date: Sat, 26 Dec 2026 21:56:10 +0200
+Subject: [PATCH] o2: a quiet screen costs little
+
+The display compared every frame of the O2 with the last one at the panel's
+rate. The rendering engine and GBE's registers now say when they changed
+something; a quiet screen is looked at ten times a second, for what the CPU
+draws in RAM by itself. IRIS_TIMER_SPIN_US sets how long the timer thread
+spins before a deadline: at 0 it only sleeps.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ iris-base/src/hptimer.rs |  6 +++++-
+ iris-crime/src/gbe.rs    | 13 ++++++++++++-
+ iris-env/src/vars.rs     |  1 +
+ src/ip32_machine.rs      | 34 +++++++++++++++++++++++++++++-----
+ 4 files changed, 47 insertions(+), 7 deletions(-)
+
+diff --git a/iris-base/src/hptimer.rs b/iris-base/src/hptimer.rs
+index c4dfc41d..31338de9 100644
+--- a/iris-base/src/hptimer.rs
++++ b/iris-base/src/hptimer.rs
+@@ -416,6 +416,10 @@ impl Drop for TimerInner {
+ 
+ /// The core loop tracking timeouts precisely.
+ fn timer_thread_loop(inner: Arc<Mutex<TimerManagerInner>>, new_timer_added: Arc<AtomicBool>, waiter: &Waiter) {
++    // With no spin a deadline is met as late as the host wakes a sleeper,
++    // some 60 us on Linux, and a quiet machine costs next to nothing.
++    let spin = iris_env::TIMER_SPIN_US.get().map_or(SPIN_MARGIN, |us| Duration::from_micros(us as u64));
++    let threshold = if spin.is_zero() { Duration::ZERO } else { SPIN_THRESHOLD.max(spin) };
+     loop {
+         let now = Instant::now();
+         let mut next_wakeup = None;
+@@ -544,7 +548,7 @@ fn timer_thread_loop(inner: Arc<Mutex<TimerManagerInner>>, new_timer_added: Arc<
+                 // a grid (Windows, 0.5 ms) may shorten the sleep to the grid
+                 // point before the deadline and leave the rest to the spin
+                 // (`Waiter::plan`), or ask for a spin outright.
+-                let request = if delay > SPIN_THRESHOLD { waiter.plan(delay - SPIN_MARGIN) } else { Duration::ZERO };
++                let request = if delay > threshold { waiter.plan(delay - spin) } else { Duration::ZERO };
+                 if !request.is_zero() {
+                     waiter.wait(request);
+                 } else {
+diff --git a/iris-crime/src/gbe.rs b/iris-crime/src/gbe.rs
+index 95f952a3..b36da800 100644
+--- a/iris-crime/src/gbe.rs
++++ b/iris-crime/src/gbe.rs
+@@ -276,9 +276,17 @@ pub struct Gbe {
+     irq: std::sync::OnceLock<[crate::irq::IrqLine; 4]>,
+     /// The annotated trace, shared with CRIME and its rendering engine.
+     pub tr: Arc<O2Trace>,
++    /// Register writes that changed something, for the display (`changes`).
++    changed: std::sync::atomic::AtomicU64,
+ }
+ 
+ impl Gbe {
++    /// Counts up whenever a write changes a register: the cursor, a colour
++    /// map, the mode.
++    pub fn changes(&self) -> u64 {
++        self.changed.load(std::sync::atomic::Ordering::Relaxed)
++    }
++
+     /// Wire the vertical-timing interrupts into CRIME.
+     pub fn connect_irq(&self, crime: Arc<dyn crate::irq::InterruptController>) {
+         let _ = self.irq.set(std::array::from_fn(|n| crate::irq::IrqLine::new(crime.clone(), 16 + n as u32)));
+@@ -348,7 +356,7 @@ impl Gbe {
+         // GPIO pins unconfigured (inputs), chip id 1.
+         r[(CTRLSTAT / 4) as usize] = 0x03ff_ffc1;
+         r[(VT_XY / 4) as usize] = VT_FREEZE;
+-        Self { s: Mutex::new(GbeState { r, t0: 0, reads: 0, vb: None, pending: Vec::new(), track: Default::default(), panel: crate::panel::Panel::from_env() }), now, probe: Mutex::new((None, String::new())), irq: std::sync::OnceLock::new(), tr: Arc::new(O2Trace::default()) }
++        Self { s: Mutex::new(GbeState { r, t0: 0, reads: 0, vb: None, pending: Vec::new(), track: Default::default(), panel: crate::panel::Panel::from_env() }), now, probe: Mutex::new((None, String::new())), irq: std::sync::OnceLock::new(), tr: Arc::new(O2Trace::default()), changed: Default::default() }
+     }
+ 
+     fn now(&self) -> u64 {
+@@ -480,6 +488,9 @@ impl Gbe {
+             s.reads = 0;
+         }
+         let glyph_changed = (CRS_GLYPH..CRS_GLYPH + 256).contains(&off) && s.r[i] != val;
++        if s.r[i] != val {
++            self.changed.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++        }
+         s.r[i] = val;
+         if off == I2CFP {
+             if let Some(p) = &mut s.panel {
+diff --git a/iris-env/src/vars.rs b/iris-env/src/vars.rs
+index 9005a58e..e6ed5ae8 100644
+--- a/iris-env/src/vars.rs
++++ b/iris-env/src/vars.rs
+@@ -24,6 +24,7 @@ vars! {
+     Flag IDLE = "IRIS_IDLE", Idle, true, "Park a CPU that spins in the guest's idle loop (0: never park; also `[debug] no_idle`, monitor `idle`)";
+     Int IDLE_SLICE_US = "IRIS_IDLE_SLICE_US", Idle, "Park length when every CPU idles, in us";
+     Int IDLE_PEER_US = "IRIS_IDLE_PEER_US", Idle, "Park length while another CPU runs, in us";
++    Int TIMER_SPIN_US = "IRIS_TIMER_SPIN_US", Idle, "How long the timer thread spins before a deadline, in us (default 50; 0: only sleep)";
+     Int IDLE_WARMUP_SECS = "IRIS_IDLE_WARMUP_SECS", Idle, "Seconds of boot before idle loops are learned";
+ 
+     // ---- Memory ----
+diff --git a/src/ip32_machine.rs b/src/ip32_machine.rs
+index 33f82ccf..7a28fd7c 100644
+--- a/src/ip32_machine.rs
++++ b/src/ip32_machine.rs
+@@ -842,8 +842,17 @@ pub struct O2Display {
+     irq_lines: Mutex<[Option<u32>; 4]>,
+     /// The machine is stopped: the guest's state is left alone.
+     paused: Arc<AtomicBool>,
++    /// What the rendering engine and GBE's registers had seen at the last
++    /// frame, and the frames since either moved or the picture changed.
++    seen: std::sync::atomic::AtomicU64,
++    quiet: std::sync::atomic::AtomicU32,
+ }
+ 
++/// Frames looked at in full rate after the last change, and after that one
++/// in how many (six: 10 Hz, for what the CPU itself draws in RAM).
++const QUIET_AFTER: u32 = 4;
++const QUIET_EVERY: u32 = 6;
++
+ /// The scan-out's side of the screen.
+ struct Scan {
+     /// The reader's view of RAM.
+@@ -865,17 +874,29 @@ impl O2Display {
+             scan: Mutex::new(Scan { window: bus.ram.window(), size: (0, 0), memo: Default::default(), black: false }),
+             bus,
+             status,
++            seen: Default::default(),
++            quiet: Default::default(),
+         }
+     }
+ }
+ 
+ impl crate::display::Head for O2Display {
+-    /// GBE scans RAM the CPU and the rendering engine write with no mark
+-    /// the display could test, so every frame is looked at while someone
+-    /// watches: the scan-out finds what changed (`compose` answers
+-    /// `Unchanged` when nothing did). Headless, nothing would see it.
++    /// GBE scans RAM the CPU and the rendering engine write. The engine and
++    /// GBE's own registers say when they changed something; the CPU's writes
++    /// leave no mark, so a quiet screen is still looked at a few times a
++    /// second, and at full rate again once `compose` finds a change.
++    /// Headless, nothing would see it.
+     fn changed(&self) -> bool {
+-        self.head.watched()
++        if !self.head.watched() {
++            return false;
++        }
++        let now = self.bus.crime.re.drawn.load(Ordering::Relaxed).wrapping_add(self.bus.gbe.changes() << 32);
++        if self.seen.swap(now, Ordering::Relaxed) != now {
++            self.quiet.store(0, Ordering::Relaxed);
++            return true;
++        }
++        let n = self.quiet.fetch_add(1, Ordering::Relaxed);
++        n < QUIET_AFTER || n % QUIET_EVERY == 0
+     }
+ 
+     /// The frame rate is the guest's: GBE's frame size at its dot clock.
+@@ -945,6 +966,9 @@ impl crate::display::Head for O2Display {
+         screen.width = w;
+         screen.height = h;
+         *size = (w, h);
++        if new {
++            self.quiet.store(0, Ordering::Relaxed);
++        }
+         if new { crate::display::Composed::Frame } else { crate::display::Composed::Unchanged }
+     }
+ }
+-- 
+2.56.1
+

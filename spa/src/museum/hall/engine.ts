@@ -33,6 +33,7 @@ import { Touch } from './touch';
 import { thingUnder } from './under';
 import { shut, veilOf, type Veil } from './veil';
 import { rush } from './turns';
+import { wallFar } from './wallFar';
 import { warm } from './warm';
 import { Visitor } from './visitor';
 
@@ -454,9 +455,7 @@ export class Hall {
   /** How far one gets from a point before a wall or a ceiling. */
   private clearance(from: Vector3, way: Vector3, far: number) {
     // What the machine itself stands on or in is not in the way.
-    const ray = new Raycaster(from, way, 0.5, far);
-    const walls = this.places.flatMap((place) => (place?.group.visible ? place.walls : []));
-    return ray.intersectObjects(walls, false)[0]?.distance ?? far;
+    return wallFar(this.places.flatMap((place) => (place?.group.visible ? place.walls : [])), from, way, 0.5, far);
   }
 
   /** What is there to open under a point of the page, or in the middle of the picture. */

@@ -37,7 +37,7 @@ Frame: middle of the console face, floor, millimetres.
 | Underside, foot plate | 52, 207 | V, O | SCALED |
 | Operator panel | 505 wide at the fold, 463 at the top, 464 at the foot; 242 + 58 along the slope | width F17 (19-7/8 in); rest V and O together | MEASURED, SCALED |
 | Lamps, switches, words | 119 lamps, 44 toggles, 8 levers | P and O, homography rms 0.7 mm | SCALED; words read |
-| Header | in-out half only, lamps 12.55 apart | O, words F17 fig. 5-3 | SCALED |
+| Header | in-out half only, lamps 12.55 apart | O, words F17 fig. 5-3; letters 3.2 high, a quarter of the lamp pitch | SCALED |
 | Tape reader | bins 1104-1277, 480 wide, 40 deep | V and O together, F17 fig. 5-7 | SCALED |
 | Punch slot | x 193-225; blue lining over the upper half, two chamfered guides and the end of a tape below | V, O, fig. 5-7; Commons, `PDP-1 paper tape punch and reader at CHM` | SCALED; depth ESTIMATE |
 | Shelf | 608 in front, 680 at the wall | V, O | SCALED |
@@ -124,7 +124,7 @@ Two units: `pdp1` (main frame and console) and `pdp1_display` (display table, wi
 | Operator panel | stays in place | no figure shows it off | not opened |
 | Cables in bay 11 | bundles from reader and lamps to bay 1 | F17 fig. 2-3, 5-8 | SCALED; hidden ends ESTIMATE |
 | Display: logic | three mounting panels 1A, 1B, 1C, round opening, green connector, S1 and S2, trimmers | T30 | SCALED; wiring as above |
-| Display: supplies | two plain plates with the maker's name, a grey unit with a handle | T30 | SCALED; bodies ESTIMATE. The dials of the grey unit are left out: it may not be original |
+| Display: supplies | two plain plates with the maker's name, a grey unit with a handle | T30 | SCALED; bodies ESTIMATE. The grey unit's pale control plate (red lamp, window, overload dial 0 to 100, push button, switch) is shown as the photo has it; it may be a later replacement. Words that cannot be read are strokes; the left half of the plate is outside the photo and left empty: ESTIMATE |
 | Display: module edges to the front | labels without numbers | no photo | ESTIMATE |
 | Display: how the sheets come off | front panels forward, rear sheet to the rear | T30 shows the rear without its sheet | front ESTIMATE |
 | Display: hood | stays closed | no photo of the tube bare | not opened |

@@ -65,7 +65,7 @@ def plate(m, uv, rects, f, w, h, name, tongues=(), edge="boardedge", back="b_sol
             for i in range(n):
                 for z in (low - 0.06, 0.02):
                     k.at(c + (i - (n - 1) / 2) * 2.54, -long / 2 + 0.4, z).box(
-                        1.6, long - 0.8, 0.04, "gold", floor=True
+                        1.6, long - 0.8, 0.04, "solder", floor=True
                     )
         out.append(k.make("bits_tongue", m["bits"]))
     return out
@@ -155,7 +155,7 @@ def fdc(m, uv, rects):
     k.at(-1.3, v, -THICK).box(2.6, lay.FDC_EDGE[1], THICK, "pcbback", floor=True)
     for i in range(17):
         for z in (-THICK - 0.06, 0.02):
-            k.at(1.4, v + (i - 8) * 2.54, z).box(7.6, 1.6, 0.04, "gold", floor=True)
+            k.at(1.4, v + (i - 8) * 2.54, z).box(7.6, 1.6, 0.04, "solder", floor=True)
     header(k, b.w - 4.0, b.h - lay.FDC_TOP[0] / b.py, lay.FDC_TOP[1])
     k.at(b.w - 4.0, b.h - lay.FDC_POWER / b.py).box(8.0, 10.6, 6.0, "molex", taper=0.4)
     screws(k, b.holes, b)

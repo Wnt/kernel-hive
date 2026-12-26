@@ -46,7 +46,9 @@ def body(m):
     geo.cut(ob, [geo.prism("c", geo.rrect(2 * rw, rh, (0.1, 12, 12, 0.1), 4, 0, 8 + rh / 2), "y", 170, 230, None)], m["inner"])
     base = taper(geo.box("case_base", (340, 420, 2.5), (0, 0, 11), m["metal"], 0), 6)
     feet = [geo.cylinder("case_foot", 11, 0, 11.5, "z", m["black"], (x, y), 14, 1.5) for x in (-140, 140) for y in (-170, 170)]
-    return [ob, base, *feet]
+    # closes the seam under the front of the hood
+    seal = geo.box("case_seal", (334, 1, 9), (0, -61.8, 111.2), m["dark"], 0)
+    return [ob, base, seal, *feet]
 
 
 def _block(name, less, m):
@@ -70,13 +72,20 @@ def _block(name, less, m):
     return geo._link(name, bm, m)
 
 
+def _arc(cx, cy, rx, ry, a0, a1, n=12):
+    """Part of an oval, degrees counted from the right, against the clock."""
+    t = [math.radians(a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+    return [(cx + rx * math.cos(q), cy + ry * math.sin(q)) for q in t]
+
+
+# strokes of the name in a field of 4.2 x 7: round, even letters
 LETTERS = {
-    "C": [[(4, 1.3), (3.2, 0), (0.8, 0), (0, 1), (0, 6), (0.8, 7), (3.2, 7), (4, 5.7)]],
-    "O": [[(0.8, 0), (3.4, 0), (4.2, 1), (4.2, 6), (3.4, 7), (0.8, 7), (0, 6), (0, 1), (0.8, 0)]],
-    "N": [[(0, 0), (0, 7), (4, 0), (4, 7)]],
-    "S": [[(0, 1.2), (0.8, 0), (3.4, 0), (4, 0.9), (4, 2.7), (3.4, 3.5), (0.7, 3.6), (0, 4.4), (0, 6.1), (0.8, 7), (3.2, 7), (4, 5.8)]],
-    "U": [[(0, 7), (0, 1), (0.8, 0), (3.4, 0), (4.2, 1), (4.2, 7)]],
-    "L": [[(0, 7), (0, 0), (3.8, 0)]],
+    "C": [_arc(2.2, 3.5, 2.2, 3.5, 48, 312)],
+    "O": [_arc(2.1, 3.5, 2.2, 3.5, 0, 360, 16)],
+    "N": [[(0, 0), (0, 7)], [(0, 6.6), (4.2, 0.4)], [(4.2, 0), (4.2, 7)]],
+    "S": [_arc(2.1, 5.2, 1.8, 1.8, 28, 250, 8) + _arc(2.1, 1.8, 2.0, 1.8, 70, -152, 8)],
+    "U": [[(0, 7), *_arc(2.1, 2.4, 2.1, 2.4, 180, 360), (4.2, 7)]],
+    "L": [[(0, 7), (0, 0), (3.6, 0)]],
 }
 
 
@@ -92,7 +101,7 @@ def hood(m, arts):
     for i, c in enumerate("CONSUL"):
         for line in LETTERS[c]:
             p = [((q[0] - 2.1) * 1.55, (q[1] - 3.5) * 1.12) for q in line]
-            o = geo.pipe("hood_letter", p, 0.95, 0, m["black"], 6, 1.4)
+            o = geo.pipe("hood_letter", p, 1.0, 0, m["dark"], 6, 1.4)
             z = 137
             geo.move(o, ((i - 2.5) * 21, a + (z - za) * math.tan(math.radians(lean)) - 0.6, z), (-lean, 0, 0))
             out.append(o)

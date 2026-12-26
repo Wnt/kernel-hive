@@ -72,8 +72,8 @@ def logic(k):
             low = 34 if name == "1C" and i < 2 else 0
             k.bar(290, 301, c - 5, c + 5, zt - li.BOX + 14 - low, zt - 16 - low * 1.4, "stripbrown", "x+ x-")
             k.front("stripbrown", 301.2, c - 5, c + 5, zt - li.BOX + 14 - low, zt - 16 - low * 1.4)
-        rk.wiring(k, Y, range(1, 26), zt, rng, 12, 18, ("white", "white", "wireyellow", "wireblue"))
-        for n in rng.sample(range(2, 24), 9):
+        rk.wiring(k, Y, range(1, 26), zt, rng, 16, 60, ("white", "white", "wireyellow", "wireblue"))
+        for n in rng.sample(range(2, 24), 13):
             rk.column(
                 k, Y(n) + 7.6, zt - li.BOX + 6, zt - rng.uniform(8, 50), rng, rng.choice(("bu_w", "bu_mix", "tw_wy"))
             )
@@ -130,6 +130,26 @@ def uprights(k):
         k.bar(100, 106, a, b, 252.5, 634, "post")
 
 
+def controls(k, x, y, z):
+    """Control plate of the lowest supply with its lamp, screw, window, overload dial, push button and switch; (y, z) is its upper left corner."""
+    k.front("controls", x, y, y + 388, z - 70, z)
+
+    def stand(u, v, prof, col, n=14):
+        k.m = Matrix.Translation((x, y + u, z - v)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+        k.tube(prof, col, "z", n)
+        k.m = Matrix.Identity(4)
+
+    stand(229, 22, [(5, 0), (5, 2)], "steel", 10)
+    stand(229, 22, [(3.8, 2), (3.8, 5), (2, 7)], "red", 10)
+    stand(235, 49, [(4.4, 0), (4, 2)], "steel", 10)
+    stand(346, 34, [(9.5, 0), (9.5, 17), (8.5, 19)], "aludark", 18)
+    stand(346, 34, [(7.6, 19), (7.6, 19.4)], "black", 14)
+    stand(325, 49, [(7, 0), (7, 4)], "alu")
+    stand(325, 49, [(8.5, 4), (8.5, 13), (6.5, 16)], "red")
+    stand(369, 50, [(6.5, 0), (6.5, 2), (4, 2.2), (4, 5)], "alu", 10)
+    k.wire([(x + 4, y + 369, z - 50), (x + 18, y + 365, z - 60)], 2.0, "white", 6)
+
+
 def supplies(k):
     """Two supplies with plain plates and one lower unit in dark grey; their bodies are in no picture."""
     for i, (zt, zb) in enumerate(((627.0, 511.0), (507.0, 393.0), (388.0, 274.0))):
@@ -143,9 +163,10 @@ def supplies(k):
                 k.screw_x(287, a + 6 if left else b - 6, z, 3, 1, "black")
         k.bar(92, 283, 40, 462, zb + 6, zt - 6, "plateback" if not dark else "frame")
         if dark:  # drawn handle at the right side
-            for z in (zt - 22, zb + 22):
-                k.bar(288, 316, 452, 460, z - 5, z + 5, "alu")
-            k.bar(308, 316, 452, 460, zb + 17, zt - 17, "alu")
+            for z in (zt - 12, zb + 12):
+                k.bar(288, 316, 447, 466, z - 5, z + 5, "alu")
+            k.bar(308, 316, 447, 466, zb + 7, zt - 7, "alu")
+            controls(k, 288.4, 57, zt - 24)
         else:
             u0, v0, u1, v1 = k.rects["supply"][0]
             e = 0.0015  # clear of the picture's edge

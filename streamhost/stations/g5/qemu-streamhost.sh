@@ -12,6 +12,7 @@
 # DISKS: disk before nvram, because savevm puts the RAM in the first image. The
 # nvram is qcow2: with a raw one savevm fails.
 # The checkpoint fixes two CPUs and 1024 MB.
+# -machine, not -M: with only -M the emitter puts a pc machine after -smp.
 set -e
 D=/data/vms/streamhost/stations/g5
 Q=/opt/qemu-g5
@@ -24,7 +25,7 @@ LOADVM=""
 nohup kh-emu-run g5 -- "$Q/bin/qemu-system-ppc64" -L "$Q/share/qemu" \
   -name streamhost-g5 \
   -accel tcg,thread=multi -m 1024 \
-  -M mac99,via=pmu -cpu 970fx -smp 2 \
+  -machine mac99,via=pmu -cpu 970fx -smp 2 \
   -bios "$Q/share/qemu/openbios-ppc64-g5" \
   -g 1680x1050x32 \
   -display dbus,p2p=on,audiodev=snd0 \
@@ -40,8 +41,13 @@ nohup kh-emu-run g5 -- "$Q/bin/qemu-system-ppc64" -L "$Q/share/qemu" \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &
+QPID=$!
 for _ in $(seq 1 40); do
   [ -S "$D/qmp.sock" ] && [ -f "$D/qemu.pid" ] && break
+  kill -0 "$QPID" 2>/dev/null || {
+    echo "station g5: QEMU ended at start, see $D/qemu.log" >&2
+    exit 1
+  }
   sleep 0.5
 done
 echo "station g5 qemu pid=$(cat "$D/qemu.pid" 2>/dev/null) qmp=$D/qmp.sock loadvm='${LOADVM:-<none: cold boot>}'"

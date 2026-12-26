@@ -34,9 +34,10 @@ def desk(p):
 def materials(a):
     g = {"grain": a}
     m = {
-        "case": pl.material("case", "#8b8d8c", 0.42, 0.25, normal=0.28, **g),
+        "case": pl.material("case", "#8b8d8c", 0.42, 0.25, normal=0.08, **g),
         "inner": pl.material("inner", "#777976", 0.6),
-        "bezel": pl.material("bezel", "#17181a", 0.6, normal=0.9, **g),
+        "bezel": pl.material("bezel", "#202123", 0.6, normal=0.9, **g),
+        "keybezel": pl.material("keybezel", "#303032", 0.62, normal=0.9, **g),
         "panel": pl.material("panel", "#1b1c1e", 0.62, normal=1.2, **g),
         "ramp": pl.material("ramp", "#232427", 0.62, normal=1.2, **g),
         "sheet": pl.material("sheet", "#292a2c", 0.8),
@@ -51,7 +52,7 @@ def materials(a):
     }
     for n, v in (("void", 0.0), ("dull", 0.05), ("sheet", 0.1)):
         m[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = v
-    for n in ("bezel", "panel", "ramp"):  # the grain map would make the textured black mouldings shine
+    for n in ("bezel", "keybezel", "panel", "ramp"):  # the grain map would make the textured black mouldings shine
         nt = m[n].node_tree
         socket = nt.nodes["Principled BSDF"].inputs["Roughness"]
         for link in list(socket.links):

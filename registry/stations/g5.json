@@ -116,7 +116,7 @@
         "/opt/qemu-g5/bin/qemu-system-ppc64",
         "-name streamhost-g5",
         "-accel tcg,thread=multi -m 1024",
-        "-M mac99,via=pmu -cpu 970fx -smp 2 -bios openbios-ppc64-g5",
+        "-machine mac99,via=pmu -cpu 970fx -smp 2 -bios openbios-ppc64-g5",
         "-g 1680x1050x32",
         "-display dbus,p2p=on,audiodev=snd0",
         "-global macio-newworld.audiodev=snd0",
