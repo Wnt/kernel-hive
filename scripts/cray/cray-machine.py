@@ -262,7 +262,8 @@ class Machine:
         t0 = time.time()
         kernel, station = self.by_name["kernel"], self.by_name["station"]
         try:
-            self.until(generation, lambda: "IOP-0 KERNEL" in kernel.text(), 120)
+            if not self.until(generation, lambda: "IOP-0 KERNEL" in kernel.text(), 60):
+                raise RuntimeError("the I/O Subsystem says nothing")
             self.quiet(generation, kernel, 2)
             self.command(generation, kernel, f"START COS_117 {self.a.mode}", "START COMPLETE", secs=60)
             self.command(generation, kernel, "STATION", "CRAY STATION", on=station)

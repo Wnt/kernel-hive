@@ -42,6 +42,9 @@ One emulated machine, two terminals in the hall, one printer. The stations
 ## Traps
 
 - All eight console ports must have a listener, or the simulator blocks on the one without.
+- The simulator takes the next free port when a console's is taken. A machine started anew at once
+  finds the ports of the old connections still held, so the patch lets it take them again. Without
+  that the consoles move to other numbers and the keeper talks to nobody (seen 2026-12-26).
 - The simulator does not end for a TERM. Its disks are a copy, so the keeper kills it.
 - The disks lack Cray's `CHARGES`, which every job calls at its end; without the empty one the
   jobs fetch, each printout ends in `JOB STEP ABORTED`.
