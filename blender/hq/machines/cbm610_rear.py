@@ -65,10 +65,11 @@ def rs232(m, x=147.6, z=20.4):
     tight = lambda q, y: geo.xz([(x + p * (1 - q / 20), z + r * (1 - q / 4.4)) for p, r in body], y)  # noqa: E731
     o.append(geo.loft("dshell", [tight(0, Y - 0.6), tight(0, Y + 5.0), tight(0.5, Y + 5.5)], m["black"]))
     geo.bevel(o[-1], 0.7, 2, 40)
+    o.append(geo.face("dface", tight(1.0, Y + 5.56), (0, 1, 0), m["dface"]))
     for n, zz in ((13, 1.42), (12, -1.42)):
         for i in range(n):
             px = x - (i - (n - 1) / 2) * 2.76
-            o.append(geo.face("pin", disc(0.62, px, z + zz, Y + 5.53, 8), (0, 1, 0), m["void"]))
+            o.append(geo.face("pin", disc(0.7, px, z + zz, Y + 5.62, 10), (0, 1, 0), m["void"]))
     for s in (-1, 1):
         o.append(turn("ear", [(2.5, -0.4), (2.5, 1.2), (1.6, 1.3), (1.6, 0.2)], x + s * 23.52, z, m["black"], 16, False))
         o.append(geo.face("earhole", disc(1.6, x + s * 23.52, z, Y + 0.4, 12), (0, 1, 0), m["void"]))

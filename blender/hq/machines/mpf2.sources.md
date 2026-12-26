@@ -112,3 +112,5 @@ The photos put the right rear screw post at about x 79 mm, y 221 mm and the righ
 
 Nothing opens. The cartridge slot in the side is an open one, without flap or door (V side), and shows its socket. The model used to show
 both lamps lit; they are dark now, and the lamps of the kit light them.
+
+Outer keyboard, corrected 26 December 2026: brick-red word strips and dark brown caps, SCALED from photo 366766746189/04.
