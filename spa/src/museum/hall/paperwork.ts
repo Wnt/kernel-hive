@@ -11,7 +11,7 @@ import { TIGHT } from './lean';
 import { MACHINE_PRINTERS, type ConsolePrinter, type MachinePrinter, type RollPrinter } from './machinePrinters';
 import type { HallMachine, Place } from './place';
 import {
-  blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, PITCH, sheetOf, wordsOf, type Block,
+  blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, penFor, PITCH, sheetOf, wordsOf, type Block,
 } from './printout';
 import type { Leaf, Whereabouts } from './sheet';
 
@@ -159,13 +159,11 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
   private lie(block: Block): Roll {
     const { form } = this.printer;
     const long = block.picture ? block.high : sheetOf(form)[1];
-    const canvas = document.createElement('canvas');
-    Object.assign(canvas, { width: FAR, height: Math.round((FAR * long) / form.roll) });
-    const pen = canvas.getContext('2d')!;
+    const pen = penFor(FAR, Math.round((FAR * long) / form.roll));
     pen.scale(FAR / form.roll, FAR / form.roll);
     drawForm(pen, form, 0, long);
     drawBlock(pen, block, form, (form.roll - form.line) / 2, block.picture ? 0 : STEP, 0.6);
-    return { picture: flat(new CanvasTexture(canvas)), long, at: long };
+    return { picture: flat(new CanvasTexture(pen.canvas)), long, at: long };
   }
 
   private runOut(all: Block[], { out, form, down }: RollPrinter, runs: boolean): Roll {
@@ -187,10 +185,9 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     const { picture: { image }, long } = this.roll;
     const from = image as HTMLCanvasElement;
     const dot = from.height / long;
-    const cut = document.createElement('canvas');
-    Object.assign(cut, { width: from.width, height: Math.round(out * dot) });
-    cut.getContext('2d')!.drawImage(from, 0, this.top(this.roll, this.printer) * dot, from.width, out * dot, 0, 0, cut.width, cut.height);
-    return cut;
+    const cut = penFor(from.width, Math.round(out * dot));
+    cut.drawImage(from, 0, this.top(this.roll, this.printer) * dot, from.width, out * dot, 0, 0, cut.canvas.width, cut.canvas.height);
+    return cut.canvas;
   }
 
   /** Moves the paper to where the printer is. */
