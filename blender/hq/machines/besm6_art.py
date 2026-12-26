@@ -29,6 +29,8 @@ WORDS = (
     ((0, -497, 14, 46, 1, "БС"), (0, 162, 14, 78, 1, "Б~С"), (1, -500, 14, 46, 0, "БС"), (1, 157, 14, 80, 0, "Б~С"), (2, 32, 13, 88, 1, "БЛУС"), (3, 20, 13, 88, 0, "БЛУС"), (3, -484, 14, 66, 1, "БСЛ")),
 )  # fmt: skip
 
+BITS = (29, 41)  # arithmetic unit, over the lowest cards: first place from the left, first number
+
 
 def rgb(h):
     return tuple(int(h[i : i + 2], 16) for i in (1, 3, 5))
@@ -60,7 +62,17 @@ def label_strip(cab, n, h, seed):
         y0 = j * rh
         i = 0
         while i < lay.SLOTS:
+            if (cab, n, j) == (2, 3, 1) and i == BITS[0]:  # bit numbers of the mantissa, read in a photo; thicker lines after every third
+                for c in range(BITS[1]):
+                    x, bit = (i + c) * p, BITS[1] - c
+                    d.line((x, y0 + 2, x, y0 + rh - 3), fill=line if bit % 3 == 0 or c == 0 else faint, width=3 if bit % 3 == 0 or c == 0 else 1)
+                    write(d, str(lay.SLOTS - i - c), x + p / 2, y0 + rh * 0.2, 2.5 * KS, (92, 82, 76))
+                    write(d, f"{bit}Р", x + p / 2, y0 + rh * 0.62, 3.2 * KS, (72, 62, 58), 0.14)
+                i += BITS[1]
+                continue
             span = min(r.choice((1, 1, 2, 3, 3, 4, 6, 9)), lay.SLOTS - i)
+            if (cab, n, j) == (2, 3, 1) and i < BITS[0]:
+                span = min(span, BITS[0] - i)
             x0, x1 = i * p, (i + span) * p
             d.rectangle((x0, y0 + 2, x1, y0 + rh - 3), outline=line if span > 1 else faint)
             clear = not any(abs((x0 + x1) / 2 / KS - w / 2 - q[1]) < q[3] / 2 + (x1 - x0) / 2 / KS for q in words)
@@ -83,18 +95,22 @@ def label_strip(cab, n, h, seed):
     return im
 
 
-def lens(d, x, y, r, lit):
+def lens(d, x, y, r):
     d.ellipse((x - r - 3, y - r - 3, x + r + 3, y + r + 3), fill=(20, 20, 21))
-    if lit:
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(214, 74, 22))
-        d.ellipse((x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6), fill=(255, 170, 84))
-    else:
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(88, 86, 80))
-        d.ellipse((x - r * 0.5, y - r * 0.6, x + r * 0.2, y), fill=(150, 148, 140))
+    d.ellipse((x - r, y - r, x + r, y + r), fill=(88, 86, 80))
+    d.ellipse((x - r * 0.5, y - r * 0.6, x + r * 0.2, y), fill=(150, 148, 140))
 
 
-def card(kind, seed, lit):
-    """End of one card: cast grey frame, notched above and below."""
+def loose_lens():
+    """The same dark lens for the lamps that are parts of their own (besm6_live.py)."""
+    im = Image.new("RGB", (32, 32), (88, 86, 80))
+    lens(ImageDraw.Draw(im), 15.5, 15.5, 15)
+    ImageDraw.Draw(im).rectangle((0, 0, 0, 0), fill=(88, 86, 80))
+    return im
+
+
+def card(kind, seed):
+    """End of one card: cast grey frame, notched above and below. All lamps are dark."""
     r = random.Random(seed)
     w, h = round(lay.CARD_W * KC), round(lay.CARD_H * KC)
     g = 54 + r.randint(-8, 10)
@@ -113,7 +129,7 @@ def card(kind, seed, lit):
         word = r.choice(("У", "У", "У", "УР", "УР", "УИП", "СМ"))
         write(d, word, cx, 12.6 * KC, 4.6 * KC, (205, 204, 198), 0.15, width=(3.2 if len(word) == 1 else 7.6) * KC)
         for i in range(4):
-            lens(d, cx, (22.3 + 31 * i) * KC, 2.2 * KC, i in lit)
+            lens(d, cx, lay.LENSES["U"][0][i] * KC, 2.2 * KC)
             y = (38 + 31 * i) * KC
             a, b = 4.9 * KC, 10 * KC
             tone = (116, 119, 119) if r.random() < 0.75 else (124, 116, 98)
@@ -127,8 +143,13 @@ def card(kind, seed, lit):
         d.ellipse((cx - 1.1 * KC, y - 1.1 * KC, cx + 1.1 * KC, y + 1.1 * KC), fill=(56, 56, 58))
     else:
         write(d, r.choice(("СМ", "УР", "У")), cx, 12.6 * KC, 4.6 * KC, (190, 189, 184), 0.15, width=7 * KC)
-        for i in range(9):
-            lens(d, cx, (24 + 13.2 * i) * KC, 1.5 * KC, i in lit)
+        for y0, y1 in ((17.4, 73), (79, 134.7)):  # two pale plates with four lamps and four small sockets each
+            d.rounded_rectangle((1.6 * KC, y0 * KC, 11.4 * KC, y1 * KC), 1.6 * KC, fill=(74 + g // 8, 81 + g // 8, 84 + g // 8), outline=(40, 41, 43), width=2)
+        for i, v in enumerate(lay.LENSES["P"][0]):
+            lens(d, cx, v * KC, 2 * KC)
+            y = (v - 6.4 if i < 4 else v + 6.6) * KC  # the sockets, numbered 4 to 1 in each plate
+            d.ellipse((cx - 1.1 * KC, y - 1.1 * KC, cx + 1.1 * KC, y + 1.1 * KC), fill=(42, 43, 45), outline=(120, 124, 124), width=2)
+            write(d, str(4 - i % 4), cx + 2.9 * KC, y, 1.7 * KC, (34, 35, 38), 0.2)
         y = 143 * KC
         d.ellipse((cx - 3.2 * KC, y - 3.2 * KC, cx + 3.2 * KC, y + 3.2 * KC), fill=(166, 166, 162), outline=(28, 28, 30), width=3)
         d.ellipse((cx - 1.9 * KC, y - 1.9 * KC, cx + 1.9 * KC, y + 1.9 * KC), fill=(30, 30, 32))
@@ -166,10 +187,6 @@ def wood(w, h):
     return im
 
 
-def lit_set(r, n, p):
-    return tuple(i for i in range(n) if r.random() < p)
-
-
 def artwork(a):
     sheet = Image.new("RGB", (SIZE, SIZE), (90, 90, 90))
     shine = Image.new("RGB", (SIZE, SIZE), (255, 140, 0))
@@ -189,14 +206,14 @@ def artwork(a):
             row.append(add(im, 2, y, 0.55))
             y += im.height + 3
         out["strips"].append(row)
-    r = random.Random(1967)
     x = 2
-    for kind, count, n, p in (("U", 26, 4, 0.3), ("P", 16, 9, 0.26)):
+    for kind, count, n in (("U", 26, 4), ("P", 16, 9)):
         for i in range(count):
-            im = card(kind, 100 * n + i, lit_set(r, n, p))
+            im = card(kind, 100 * n + i)
             out["cards"][kind].append(add(im, x, y, 0.5, 0.1, 0.5))
             x += im.width + 3
     y += im.height + 4
+    out["lens"] = add(loose_lens(), 3630, 1420, 0.5, 0.1)
     out["wood"] = add(wood(440, 1240), 3630, 2, 0.24, 0, 2)
     flat = {}
     for i, (n, (c, rough, metal)) in enumerate(FLAT.items()):

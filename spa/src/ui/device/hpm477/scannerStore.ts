@@ -11,7 +11,7 @@
 
 import {
   DEFAULT_SETTINGS, feederBody, glassBody, readLibrary, readScans, scanBody,
-  type FeederSheet, type Original, type Scan, type ScannerState, type ScanSettings, type ScanState,
+  type FeederSheet, type MarkedSide, type Original, type Scan, type ScannerState, type ScanSettings, type ScanState,
 } from './scanner';
 
 type ScannerDialog =
@@ -44,6 +44,8 @@ export interface ScannerPort {
   close: () => void;
   putOnGlass: (name: string | null) => Promise<boolean>;
   loadFeeder: (sheets: readonly FeederSheet[]) => Promise<boolean>;
+  /** Lays a printed sheet on the glass, or into the feeder behind those there, with what is written on it. */
+  lay: (on: 'glass' | 'feeder', front: MarkedSide, back?: MarkedSide) => Promise<boolean>;
   settle: (s: Partial<ScanSettings>) => void;
   scan: () => Promise<boolean>;
 }
@@ -53,6 +55,8 @@ export interface ScannerStore extends ScannerPort {
    *  time the scanner is ready it fetches the library and the scans kept. */
   setUnit: (scanner: ScannerState | null | undefined, scan: ScanState | null | undefined) => void;
 }
+
+const [LAY_TRIES, LAY_WAIT_MS] = [4, 1500];
 
 type Call = (path: string, init?: RequestInit) => Promise<Response>;
 
@@ -104,10 +108,14 @@ export function createScannerStore({ base, call, refresh }: { base: string; call
     } catch { /* asked again on the next load */ }
   };
 
-  const send = async (path: string, body: unknown): Promise<Response | null> => {
+  async function send(path: string, body: unknown): Promise<Response | null>;
+  /** `again`: a refusal because the scanner runs is no error yet. */
+  async function send(path: string, body: unknown, again: boolean): Promise<Response | 'busy' | null>;
+  async function send(path: string, body: unknown, again = false): Promise<Response | 'busy' | null> {
     set({ sending: true, error: null });
     try {
       const r = await call(path, json(body));
+      if (again && r.status === 409) return 'busy';
       if (!r.ok) {
         set({ sending: false, error: await why(r) });
         return null;
@@ -120,7 +128,7 @@ export function createScannerStore({ base, call, refresh }: { base: string; call
     } finally {
       refresh();
     }
-  };
+  }
 
   return {
     subscribe(onChange) {
@@ -177,6 +185,22 @@ export function createScannerStore({ base, call, refresh }: { base: string; call
         set({ feeder: [...sheets], settings: sheets.length ? { ...view.settings, source: 'feeder', duplex: two } : view.settings });
       }
       return !!r;
+    },
+    async lay(on, front, back) {
+      // The scanner takes nothing while it runs, and its carriage is a moment on its way back.
+      for (let left = LAY_TRIES; ; left -= 1) {
+        const r = await send('/api/lay', { on, front, ...(back && on === 'feeder' ? { back } : {}) }, left > 1);
+        if (r === 'busy') {
+          await new Promise((done) => { setTimeout(done, LAY_WAIT_MS); });
+          continue;
+        }
+        if (!r) return false;
+        const { original, feeder } = (await r.json()) as { original?: string; feeder?: { documents?: FeederSheet[] } };
+        if (on === 'glass' && original) set({ glass: original });
+        if (on === 'feeder' && feeder?.documents) set({ feeder: feeder.documents });
+        set({ settings: { ...view.settings, source: on, duplex: on === 'feeder' && Boolean(back) } });
+        return true;
+      }
     },
     settle(s) {
       set({ settings: { ...view.settings, ...s } });
