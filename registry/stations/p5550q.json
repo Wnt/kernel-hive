@@ -8,7 +8,7 @@
   "build": {
     "rows": [
       {
-        "order": 106,
+        "order": 147,
         "prelude": "",
         "value": {
           "key": "p5550q",
@@ -55,11 +55,11 @@
     }
   },
   "render": {
-    "stationsManifestOrder": 113,
-    "bindingOrder": 142,
-    "goldenOrder": 113,
+    "stationsManifestOrder": 147,
+    "bindingOrder": 152,
+    "goldenOrder": 147,
     "bringUpGroup": 7,
-    "signalOrder": 134,
+    "signalOrder": 147,
     "actionMapOrder": 57,
     "stationsManifestPrelude": "\n# p5550q (slot 250): IBM System p5 550Q's stand-in, AIX 5.3 / CDE on LEMU pseries, TCG. Hidden.\n",
     "bindingPrelude": ""
@@ -102,7 +102,7 @@
       "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/p5550q/signaling.json",
       "SH_CERT_ROTATE_DAYS": "10"
     },
-    "bringUpOrder": 142,
+    "bringUpOrder": 152,
     "vmidLabel": 250,
     "qemu": {
       "mode": "verbatim",

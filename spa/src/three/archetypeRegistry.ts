@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (140 of the 142
+//    - transport   : how its LIVE framebuffer texture is obtained (142 of the 144
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 140 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 142 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -269,10 +269,12 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   v120:        { osId: 'v120', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#594fbf', eraLabel: '2001 · Sun Fire V120 · Solaris 9 and CDE', pointerRel: false },
   g3aio:       { osId: 'g3aio', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#7f9fb0', eraLabel: '1998 · Power Macintosh G3 All-in-One · Mac OS 8.1' },
   g5:          { osId: 'g5', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#9AA3AD', eraLabel: '2005 · Mac OS X 10.4 Tiger — Power Mac G5', pointerRel: false },
-  p5550q:      { osId: 'p5550q', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f93a8', eraLabel: '2005 · IBM System p5 550Q · AIX 5.3 and CDE', pointerRel: false },
+  g4cube:      { osId: 'g4cube', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#7FA6C9', eraLabel: '2001 · Mac OS X 10.1 — Power Mac G4 Cube', pointerRel: false },
+  o2:          { osId: 'o2', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#2F6E93', eraLabel: '1996 · SGI O2 — IRIX 6.5' }, // ideal: the O2 with its 1600SW panel
   proliant380: { osId: 'proliant380', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#8c1d40', eraLabel: '2000 · Compaq · Windows 2000 Server' },
   c3700:       { osId: 'c3700', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4a90a8', eraLabel: '2001 · hp workstation c3700 · HP-UX 11i v2 and CDE', pointerRel: false },
   ps2m80:      { osId: 'ps2m80', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#4f7f86', eraLabel: '1987 · IBM PS/2 · OS/2 2.0 and the Workplace Shell' },
+  p5550q:      { osId: 'p5550q', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f93a8', eraLabel: '2005 · IBM System p5 550Q · AIX 5.3 and CDE', pointerRel: false },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

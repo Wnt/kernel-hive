@@ -362,6 +362,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // rather than a new family.
   macosx: 'classicmac',
   g5: 'classicmac',
+  g4cube: 'classicmac',
   // macsys1 gets its OWN family, not classicmac: the Macintosh 128K's M0110
   // keyboard has NO arrow keys (they arrive on the M0110A in 1986), no Esc, no
   // Ctrl and no function keys, so classicmac's base row would put five dead
@@ -442,6 +443,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // so it takes the generic Unix rows until an IRIX profile is worth writing.
   irix: 'generic',
   indyr4400: 'generic',
+  o2: 'generic', // the same IRIX desktop on the O2
   ninefront: 'plan9',
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving
   // a Unix shell, so the generic Unix rows apply.

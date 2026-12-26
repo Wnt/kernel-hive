@@ -776,6 +776,24 @@
       "udp_port": 54237,
       "notes": "HOST-NATIVE DingusPPC with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/g3aio/x11-runtime.sh; reset=a fresh forked copy of the ready desktop through reset.sock; mame.pid keeps the golden state, g3.pid names the copy that runs. Super is Command, Alt is Option."
     },
+    "g4cube": {
+      "dir": "/data/vms/streamhost/stations/g4cube",
+      "qmp": "/data/vms/streamhost/stations/g4cube/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54235,
+      "notes": "Mac OS X 10.1 under TCG on mac99,via=cuda (ADB keyboard and mouse). Absolute pointer through kh-ramabs: while the daemon holds ptr.sock nothing else may move the mouse. Sound through screamer. No network. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+    },
     "g5": {
       "dir": "/data/vms/streamhost/stations/g5",
       "qmp": "/data/vms/streamhost/stations/g5/qmp.sock",
@@ -1369,6 +1387,24 @@
       "console": "fb",
       "udp_port": 54089,
       "notes": "exec: labctl exec nt4 \"<cmd>\" runs a command through cmd.exe in the guest and captures its stdout (exec_kind warpd_e, host client /root/gexec.py, GEXEC_HOST=exec_host). The agent is C:\\WARPNET.EXE (streamhost/guest-agents/win9x/warpnet.c built -DWARP_PORT=7788), binding 0.0.0.0:7788; reached DIRECTLY over the retronet bridge at the guest IP 10.99.0.12:7788 (n0 is a tap on vmbr-rn, NOT slirp -- no hostfwd). It is RUNNING inside the golden and restarts from the All Users StartUp folder on a cold boot. Also true absolute vmmouse pointer. See docs/lab/retronet/ICQ-STATION-NT4.md."
+    },
+    "o2": {
+      "dir": "/data/vms/streamhost/stations/o2",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54234,
+      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's."
     },
     "oberon": {
       "dir": "/data/vms/streamhost/stations/oberon",
