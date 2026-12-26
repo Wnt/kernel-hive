@@ -252,11 +252,10 @@ ever shut down.
 
 ## The scene
 
-The checkpoint is captured at the **iconic ViewPoint user desktop**, not at the
-Workstation Administration console it first wakes into. That is the famous Star
-screen, and the 30-second interaction works from it: select the **Directory**
-icon, press **OPEN** (F7), and a real window lists `Workstation` and `Desktop`.
-**Help** → `--READ ME FIRST, How To Use Help` → **OPEN** shows a formatted document.
+The checkpoint is the user desktop with **Blank Document** open for editing and the caret on its
+page: letters typed appear at once. On the desktop lie a **Laser** printer, the document and the
+**Directory** (*OPEN* is F7).
+**Help** -> `--READ ME FIRST, How To Use Help` -> **OPEN** shows a formatted document.
 
 ### READ ME FIRST needs VP Document Editor, and that is a paid option
 
@@ -273,10 +272,7 @@ RUNNING, and Pilot refuses to run it until its software option has been bought:
    Editor` → *Run*. The header says `Loading...`, then `Starting...`; this takes
    ten minutes or more on a loaded server. The STATUS column must say RUNNING.
 
-Then *Close All*, a click on the empty desktop so that nothing is selected, and the
-pointer to the top-left corner. Letters change nothing on this screen, so
-`checkpoint-guard recapture star` needs a `CPG_DIRTY_CMD` that does, such as a
-click on Help; without one it refuses and leaves the old golden alone.
+The printer icon was copied from Directory -> Network -> `xerox3` -> `star` -> Printing.
 
 Idle auto-pause is **ON** (`SH_IDLE_PAUSE_SECS=60`, the fleet default; flipped
 2026-08-11 — registration shipped `0` for fear of pausing Darkstar
@@ -287,6 +283,45 @@ design: every `loadvm golden` resumes the kiosk clock from capture day, with
 Darkstar's TOD pinned by `star.cfg` at emulator start (see the time lock,
 above). Proven on a sandbox clone: 2- and 20-minute QMP stop soaks both resumed
 to the intact desktop with the Star cursor still answering.
+
+## The network and the laser printer
+
+A visitor types, presses **Close** (which also saves; the document stays selected), presses **COPY**
+(F4), clicks the **Laser** icon and presses **Start** in the sheet that opens. The page
+comes out of the printer in the hall. Any document of the Help folder prints the same way.
+
+| step | where |
+|---|---|
+| ViewPoint finds the printer in the Clearinghouse and sends Interpress over XNS | the Star |
+| Darkstar speaks the protocol of Dodo's network hub: `HostPacketInterfaceName = [[ Dodo-Nethub ]]` | `star.cfg` |
+| the hub, and the server on it: clearinghouse, time, printing (Dodo) | units `xns@hub`, `xns@dodo` in the kiosk |
+| Interpress to PostScript with Xerox's own `IPPROC.PS` and fonts, PostScript to PNG at 1275 by 1650 | Dodo, `laser` (Ghostscript) |
+| the pages leave the kiosk one after the other | `/dev/virtio-ports/printer`, `printer.png` in the station's directory |
+| the paper | `kh-prints`, `scripts/prints/sources/star.json` ([`MACHINE-PRINTERS.md`](../lab/MACHINE-PRINTERS.md)) |
+
+All of it is in the kiosk, on its loopback, so a reset brings back Dodo's queue, clock and
+connections together with the Star's. The server runs as user `xns` with no other right than the port.
+`scripts/build-guests/tiles/star-xns/`: `build.sh` fetches and builds, `install.sh` puts it into a
+running kiosk, `chs/` is the clearinghouse (domain `star`, organization `xerox3`).
+
+- **Darkstar connects once, when it starts.** Never restart `xns@hub` while it runs. `xns@dodo` may be.
+- **The clock.** A network workstation asks the network for the time. `run` lets Dodo say 1997-12-01,
+  as the time lock wants.
+- **A parallel port is too slow**: 220 microseconds of a core for a byte, minutes for ten pages.
+
+### The shipped disk has no network software
+
+It was installed as a *Standalone* workstation: no Network in the Directory, no printer icon.
+Xerox's Installer converts it, with three floppies of `8010_ViewPoint_2.0.6_2Q89.zip`
+(bitsavers, [`ASSETS-MANIFEST.md`](../lab/ASSETS-MANIFEST.md)):
+
+1. *Set Software Options* (below), product group **ViewPoint**: *Xerox ViewPoint* and *VP Netcom*, *Store
+   Options*. End the session, then `save` (see "Shutting down").
+2. `AltBootMode = Floppy` and `FloppyDriveImage = .../130P26301.IMD` (Installer) in `star.cfg`. Main menu
+   **4**, then **24**, *Convert RemoteCom or Standalone to NetCom Workstation*. It asks for
+   `130P26307.IMD` (NetCom) and `130P26306.IMD` (Essential Applications): give each with an order.
+3. It boots and stops at MP 7604, as it says it will. `save`, set `AltBootMode = Rigid`, start again.
+   There is no Set Time Utility any more; NEXT gives the logon sheet at once.
 
 ## Shutting down
 
@@ -300,9 +335,11 @@ BeginInvoke on a control until the window handle is created`; the process dies
 work was lost to this once.
 
 For the station it is mostly moot — the checkpoint is a QEMU RAM+device snapshot, so
-Darkstar never has to flush — but **any script that relies on the `.img` must
-drive `System → Exit`** and wait for the process to leave. On this station the System
-Menu is off-screen; slide the window to (0,0) first.
+Darkstar never has to flush — but **any script that relies on the `.img` must have it written**.
+The menu is no way to do it: `System → Exit` saves and then hangs when the network is on, and after
+a floppy was changed in the menu no key reaches the Star again. So Darkstar takes orders
+(`patches/darkstar-orders.patch`): as the user `bridge`, write one line to a file and move it to
+`/tmp/darkstar.order`: `save` writes the image and ends, `floppy PATH` changes the floppy.
 
 ## Rollback
 
