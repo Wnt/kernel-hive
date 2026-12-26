@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (127 of the 129
+//    - transport   : how its LIVE framebuffer texture is obtained (128 of the 130
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 127 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 128 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -260,6 +260,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   datarover:   { osId: 'datarover', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#5d6b4f', eraLabel: '1998 · DataRover 840 (Magic Cap 3.1)', pointerRel: false },
   craystation: { osId: 'craystation', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#4A7FA5', eraLabel: '1984 · Cray X-MP — feeding jobs to the fastest computer in the world' }, // ideal: an Ampex Dialogue 80 on a desk beside the CRAY X-MP/48
   crayconsole: { osId: 'crayconsole', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#4A7FA5', eraLabel: '1984 · Cray X-MP — the small computers that started the big one' }, // ideal: an Ampex Dialogue 80 on a desk beside the CRAY X-MP/48
+  cdc6600:     { osId: 'cdc6600', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#5E8C6A', eraLabel: '1964 · CDC 6600 — two round screens and the fastest computer in the world' }, // ideal: the CDC 6600 with its two-tube console
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */
