@@ -254,6 +254,7 @@ xsetroot -solid SteelBlue
   done
   xclock -bg LightYellow -fg black -hd black -hl red -geometry 120x120+860+30 2>/tmp/xclock.err &
   xcalc -bg gray85 -geometry +640+60 2>/tmp/xcalc.err &
+  xedit -geometry 486x270+20+440 2>/tmp/xedit.err &
   # focus follows the pointer (*pointerFocus). The xterm's frame covers BOTH
   # the origin (streamhost restates its (0,0) target on connect) and the
   # screen centre (where the X server starts the pointer), so the shell

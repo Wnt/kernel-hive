@@ -54,6 +54,25 @@ the Finder draws inverted, so the icon was a black box. The new one is the same
 desktop after one click on its empty part (475630 bytes): no icon selected.
 A fresh start restores it with the pointer in the top left corner.
 
+Recaptured again on 2026-12-26 with [AppleWorks GS](#appleworks-gs) on the disk and its
+folder window open: `golden.sta` 480249 bytes, sha256 `e7a8e061…`. The hard disk template
+and the savestate belong together: a new template needs a new savestate. Backups:
+`*.bak-20261226-era-apps` beside both files.
+
+## AppleWorks GS
+
+A visitor opens the word processor, the painting program or the spreadsheet with a
+double-click on **AppleWorks.GS**; its New window asks which. `scripts/build-guests/tiles/apple2gs-apps.py`
+writes AppleWorks GS 1.1 (1988) into the folder `/HARDDISK/AppleWorks` of a **copy** of the
+hard disk image, from four disk images of the archive.org items `e2gs_0901`, `_0902`,
+`_0903` and `_0955` (the script pins their sha256). Then boot the copy, open the folder,
+save the state, and install disk and state together.
+
+- The program is one forked ProDOS file. Common host tools drop the resource fork; the
+  script copies both.
+- AppleWorks GS wants a printer driver that exists. Without one, each document window opens
+  with a dialog; the script puts ImageWriter in `Printer.Setup`.
+
 ## Keyboard
 ADB via a **96-key keymap dumped from the machine's own `KEYDUMP`** over the
 `:macadb:KEY0..KEY7` ioports (125 fields seen) — not `apple2e`'s matrix; the
@@ -159,8 +178,8 @@ takes the service restart, which copies fresh media at its start: never a
 plain LOADST. Mechanism: `streamhost/stations/mame-native/x11-runtime.sh` and
 `media-hook.sh`.
 
-The template is the staged `System_Software_6.0.1_Harddisk_1989_Apple.2mg`
-byte for byte (sha256 `1586ac07…`); the live image had never been written.
+The template is Apple's `System_Software_6.0.1_Harddisk_1989_Apple.2mg` (sha256
+`1586ac07…`) with AppleWorks GS added; the installed one is sha256 `570b1656…`.
 
 **Proof.** Rig: `H`, Open-Apple-O, Open-Apple-N made an `untitled` folder (10
 items, image hash changed); Restore 350 ms, the golden frame pixel-identical,
