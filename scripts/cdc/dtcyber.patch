@@ -1,0 +1,163 @@
+diff --git a/main.c b/main.c
+index c309f3f..f789cce 100644
+--- a/main.c
++++ b/main.c
+@@ -36,6 +36,7 @@
+ #define DEBUG    0
+ 
+ #include <stdio.h>
++#include <time.h>
+ #include <stdlib.h>
+ #include <string.h>
+ #include <signal.h>
+@@ -86,6 +87,8 @@ extern int _isatty(int fd);
+ **  ---------------------------
+ */
+ static void emulate(void);
++static void pace(void);
++static void setClock(void);
+ static void INThandler(int);
+ static void waitTerminationMessage(void);
+ 
+@@ -693,6 +696,7 @@ static void emulate(void)
+         channelStep();
+ 
+         idleThrottle(cpus170);
++        pace();
+ 
+ #if CcCycleTime
+         cycleTime = rtcStopTimer();
+@@ -700,6 +704,74 @@ static void emulate(void)
+         }
+     }
+ 
++/*--------------------------------------------------------------------------
++**  Purpose:        The operator looks at the clock on the wall when the machine
++**                  has slept: words 30 and 31 of central memory are the time and
++**                  the date of the Chippewa system.
++**
++**  Parameters:     Name        Description.
++**
++**  Returns:        Nothing.
++**
++**------------------------------------------------------------------------*/
++static void setClock(void)
++    {
++    char       text[21];
++    time_t     wall = time(NULL);
++    struct tm *t    = localtime(&wall);
++    CpWord     word[2] = { 0, 0 };
++
++    if ((cpMem[030] & 077) != 057 || cpMem[031] == 0)
++        {
++        return; // the time has not been typed in yet
++        }
++    snprintf(text, sizeof(text), "%02d.%02d.%02d. %02d/%02d/%02d", t->tm_hour, t->tm_min, t->tm_sec, t->tm_year % 100, t->tm_mon + 1, t->tm_mday);
++    for (int i = 0; i < 9; i++)
++        {
++        word[0] = word[0] << 6 | asciiToCdc[(u8)text[i]];
++        word[1] = word[1] << 6 | asciiToCdc[(u8)text[i + 9]];
++        }
++    cpMem[030] = word[0];
++    cpMem[031] = word[1] << 6;
++    }
++
++/*--------------------------------------------------------------------------
++**  Purpose:        Keep the machine at its own speed: one major cycle of the
++**                  peripheral processors a microsecond, as "clock=1" counts them.
++**                  After a stop (SIGSTOP) the time that was slept is let go.
++**
++**  Parameters:     Name        Description.
++**
++**  Returns:        Nothing.
++**
++**------------------------------------------------------------------------*/
++static void pace(void)
++    {
++    static u64      due = 0;
++    struct timespec ts;
++    u64             now;
++
++    if ((cycles & 1023) != 0)
++        {
++        return;
++        }
++    clock_gettime(CLOCK_MONOTONIC, &ts);
++    now  = (u64)ts.tv_sec * 1000000 + (u64)ts.tv_nsec / 1000;
++    due += 1024;
++    if (now > due + 100000)
++        {
++        if (now > due + 2000000 && due > 1024)
++            {
++            setClock();
++            }
++        due = now;
++        }
++    if (due > now + 4000)
++        {
++        sleepUsec((u32)(due - now));
++        }
++    }
++
+ /*--------------------------------------------------------------------------
+ **  Purpose:        Wait to display shutdown message.
+ **
+diff --git a/mt607.c b/mt607.c
+index 7c188d5..c7184d1 100755
+--- a/mt607.c
++++ b/mt607.c
+@@ -345,6 +345,24 @@ static FcStatus mt607Func(PpWord funcCode)
+         if (recLen1 == 0)
+             {
+             activeDevice->recordLength = 0;
++
++            /*
++            **  A job tape ends in two tape marks. The one after the second is the
++            **  beginning again: nobody is here to mount the reel anew.
++            */
++            if (activeDevice->selectedUnit != 0)
++                {
++                activeChannel->status = St607FileMark;
++                len = (u32)fread(&recLen2, sizeof(recLen2), 1, activeDevice->fcb[activeDevice->selectedUnit]);
++                if (len == 1)
++                    {
++                    fseek(activeDevice->fcb[activeDevice->selectedUnit], -(long)sizeof(recLen2), SEEK_CUR);
++                    }
++                else
++                    {
++                    fseek(activeDevice->fcb[activeDevice->selectedUnit], 0, SEEK_SET);
++                    }
++                }
+ #if DEBUG
+             fprintf(mt607Log, "Tape mark\n");
+ #endif
+diff --git a/operator.c b/operator.c
+index 0eebd4f..d3f40e4 100644
+--- a/operator.c
++++ b/operator.c
+@@ -1992,6 +1992,7 @@ static void opHelpDumpMemory(void)
+ **
+ **------------------------------------------------------------------------*/
+ char opKeyIn           = 0;
++volatile bool opTyping = FALSE;
+ u32  opKeyInterval     = 250;
+ u32  opKeyWaitInterval = 100;
+ 
+@@ -2106,6 +2107,7 @@ static void opCmdEnterKeys(bool help, char *cmdParams)
+      *        the speccified amount of time
+      */
+     savedIdle = idle;   // temporarily disable CPU idle checking
++    opTyping  = TRUE;
+     idle      = FALSE;
+     opWaitKeyConsume(); // just in case
+     cp = keybuf;
+@@ -2151,7 +2153,8 @@ static void opCmdEnterKeys(bool help, char *cmdParams)
+         opKeyIn = '\r';
+         opWaitKeyConsume();
+         }
+-    idle = savedIdle;
++    idle     = savedIdle;
++    opTyping = FALSE;
+     }
+ 
+ static void opHelpEnterKeys(void)

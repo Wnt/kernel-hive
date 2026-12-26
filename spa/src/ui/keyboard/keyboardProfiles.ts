@@ -329,6 +329,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // given the BSD row would have no working way to correct a typo.
   multics: 'multics',
   craystation: 'cray', crayconsole: 'cray', // words, commas and Enter; + and - page
+  cdc6600: 'cray', // a period and Enter end every command of the Chippewa Operating System
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
   win95: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell

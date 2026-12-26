@@ -470,6 +470,24 @@
       "udp_port": 54109,
       "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/cbm8032/sta/golden.vsf."
     },
+    "cdc6600": {
+      "dir": "/data/vms/streamhost/stations/cdc6600",
+      "qmp": null,
+      "pointer_mode": "none",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54230,
+      "notes": "DtCyber with the Chippewa Operating System in an nspawn container (docs/guests/cdc6600.md): Xvfb and one 2:1 window, the console's left tube in the left half and its right tube in the right half. `labctl shot` reads the X root. mame.pid is dtcyber's host pid; the daemon SIGSTOPs it when nobody watches and it sets the machine's clock when it wakes. Reset=relaunch: a deadstart from tape on empty disks, about 5 s. What the guest prints: work/LP1612_C13."
+    },
     "chokanji": {
       "dir": "/data/vms/streamhost/stations/chokanji",
       "qmp": "/data/vms/streamhost/stations/chokanji/qmp.sock",
