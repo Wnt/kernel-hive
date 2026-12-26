@@ -290,11 +290,11 @@ box_sync_load_pairs() {
   box_sync_add_pair mobile-netem scripts/dev/mobile-netem.sh /usr/local/bin/mobile-netem scrub repo
   box_sync_add_pair amiga-coldboot-watch scripts/coldboot/amiga-coldboot-watch.sh /usr/local/bin/amiga-coldboot-watch.sh exact repo
   box_sync_add_pair amiga-coldboot-unit streamhost/deploy/amiga-coldboot-watch.service /etc/systemd/system/amiga-coldboot-watch.service exact repo daemon-reload
-  # openvms is the one station whose ExecStartPre boots a second VM (its Debian
-  # Xorg bridge) before the guest, so it needs a longer start backstop than the
-  # shared template gives the others. A drop-in, not a template edit: see the .conf.
+  # Drop-ins, not template edits: each .conf says why. openvms boots a second VM
+  # (its Debian Xorg bridge) before the guest and needs a longer start backstop.
   box_sync_add_pair openvms-start-timeout streamhost/deploy/streamhost@openvms.service.d/start-timeout.conf /etc/systemd/system/streamhost@openvms.service.d/start-timeout.conf exact repo daemon-reload
   box_sync_add_pair g5-start-limit streamhost/deploy/streamhost@g5.service.d/start-limit.conf /etc/systemd/system/streamhost@g5.service.d/start-limit.conf exact repo daemon-reload
+  box_sync_add_pair o2-start-limit streamhost/deploy/streamhost@o2.service.d/start-limit.conf /etc/systemd/system/streamhost@o2.service.d/start-limit.conf exact repo daemon-reload
   box_sync_add_pair sailfish-seriald-unit streamhost/deploy/seriald-sailfishos.service /etc/systemd/system/seriald-sailfishos.service exact repo daemon-reload
   box_sync_add_pair sailfish-seriald streamhost/stations/sailfishos/seriald.py "$BOX_ROOT/stations/sailfishos/seriald.py" exact repo
   # Per-station network-link helper pairs live in their own file — this one hit
