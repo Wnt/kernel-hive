@@ -14,11 +14,13 @@ facts.
 - Emulator: PERQemu 0.9.5, upstream release zip
   (`github.com/skeezicsb/PERQemu`, GPLv3), `perqemu0.95.zip`, 44 605 339 B,
   sha256 `0df4f0c481712741a15ddde48fa3e5fa2eab134d78771bc17969b70c082460de`
-- Disk: `Disks/g7.prqm`, bundled in the same release zip
+- Disk: `Disks/g7text.prqm`, built from the release's `g7.prqm` with document
+  software from its `f1.prqm` and `g6mic.prqm` — see
+  [Documents](#documents--two-editors-mint-3prose-dp)
 
 ## Build and device set
 
-- Builder: `scripts/build-guests/tiles/perq.sh` (`--fetch`, `--rootfs`, `--prove`)
+- Builder: `scripts/build-guests/tiles/perq.sh` (`--fetch`, `--disk`, `--rootfs`, `--prove`)
 - Machine: PERQ-1A, 16K CPU, 2 MB, CIO + OIO (Link/Ether/Tape), Portrait
   display, **Kriz tablet**, floppy + 14-inch Shugart + QIC tape
 - X display `:98`, Xvfb root **768x1048x24** inside the container; the PERQ's
@@ -77,11 +79,49 @@ at (384, 524) on the POS shell produce `changed=0` from
 button path — POS's shell prompt simply has nothing to click. A click proof
 needs a mouse-driven POS program on the framebuffer; **OPEN**.
 
+## Documents — two editors, Mint, 3Prose, DP
+
+| command | what | from |
+|---|---|---|
+| `edit file` | the PERQ Editor: click a character, `i`, type, `Insert`; `q` then `u` + Return saves | G.7 as distributed |
+| `pepper file` | Pepper, Emacs-like: typing inserts at once, `Ctrl+X Ctrl+S` saves, `Ctrl+X Ctrl+F` leaves | G.7 as distributed |
+| `mint` | Mint 2B(7), Peter Hibbard (CMU): sets a Scribe-like manuscript in proportional type and shows whole pages | `f1.prqm`, `extra>utils>Mint>` |
+| `3prose file` | 3Prose 2.6 (PERQ Systems, 1983): formats `file.Prose` as plain text into `file.Doc` | `g6mic.prqm` |
+| `dp` | DP 5.30, a drawing program; Mint can place its drawings | `g6mic.prqm` |
+
+`user>Guest>letter.mss` is the museum's own manuscript, there to be changed and set
+(`mint`, `letter`, `p`, `n`, `n`; then `p` and Return for each page).
+
+**The disk is built, not saved.** `scripts/build-guests/lib/perq_text.py` copies the
+files, patches the login profile (search list and the `?` list) and links the programs,
+in about three seconds and with the same bytes every time. Under it:
+
+- `lib/posfs.py` reads and writes POS file systems in `.prqm` images. On its own it is
+  the way to put any file on this machine, which has no network and no shared folder.
+- `lib/poslink.py` is POS G's `link`. A `.RUN` file holds disk addresses, so it belongs to
+  one disk; linking Mint inside the guest takes minutes. Its output was compared with the
+  guest's own for 3Prose, DP and Mint (65, 96 and 162 modules): equal, word for word.
+
+**Mint is a POS F program running on POS G.** Only compiled modules survive. The Q-code
+of G is a superset of what Mint uses, so the version byte is all that changes there. Three
+system modules changed their interface, and `MINT_EDITS` in `perq_text.py` lists every
+edit: `IO_Unit` routine numbers moved by one, `Screen` got new variables in front of
+`SScreenP`, and window titles grew from 80 to 255 characters. Without them Mint stops with
+`BADWNUM in SCREEN`. **`Ctrl+Shift+D` is the way into any such failure**: POS prints the
+call stack with routine names and can continue.
+
+Mint reads 162 modules at start, which looks like a hang: nothing moves for a minute or
+more. `demo1` reports one error, a Greek font that its own setup never defined.
+
+Not done: paper. PERQemu emulates the Canon laser printer of the PERQ (OIO option, pages
+as PNG or TIFF), and `g6mic.prqm` has PERQ Systems' `CPrint`, so a way to the museum's
+printer exists, but nobody has tried it.
+
 ## Golden, reset, and rollback
 
 - `SH_RESET_MODE=relaunch`. PERQemu 0.9.5 has **no save state** (`Settings`
   offers autosave of media only; there is no `loadvm` equivalent), so the
-  golden IS the pristine `g7.prqm` plus the boot script, and a reset is a cold
+  golden IS the pristine `g7text.prqm` plus the boot script, and a reset is a cold
   boot of a fresh copy.
 - **A relaunch now lands on the golden SCENE, not a login prompt.** POS G.7
   comes up at `Enter time as HH:MM or full date:` and then `Please enter your

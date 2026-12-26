@@ -6,12 +6,15 @@
 # `accent` station). PERQemu is a stock host application, so it runs inside a
 # systemd-nspawn container on the lisa/medley shape
 # (streamhost/stations/perq/x11-runtime.sh); this builder produces the two
-# things that launcher needs, ONE combination:
+# things that launcher needs, ONE combination, and the disk the station boots:
 #
 #   $OUT/perqemu/    the upstream release tree, verified byte-for-byte
 #                     (PERQemu.exe + DLLs, PROM/, Conf/, Resources/, Disks/)
 #   $OUT/rootfs/     a debootstrap trixie container root with Mono + SDL2 +
 #                     Xvfb + the audit tools, uid-shifted ONCE to $UIDBASE
+#   $OUT/perqemu/Disks/g7text.prqm
+#                     g7.prqm plus Mint, 3Prose, DP and the visitors' letter
+#                     (lib/perq_text.py; only `perq` uses it, not `accent`)
 #
 # Three walls the first lead paid for (full account: docs/lab/PERQ-WAVE.md):
 #   1. Do NOT source-build SDL2-CS. The upstream 0.9.5 RELEASE ZIP already
@@ -27,8 +30,9 @@
 #
 # Usage:
 #   scripts/build-guests/tiles/perq.sh --fetch          # stage the release
+#   scripts/build-guests/tiles/perq.sh --disk           # build Disks/g7text.prqm
 #   scripts/build-guests/tiles/perq.sh --rootfs         # build the container root
-#   scripts/build-guests/tiles/perq.sh --fetch --rootfs # both
+#   scripts/build-guests/tiles/perq.sh --fetch --disk --rootfs # all three
 #   scripts/build-guests/tiles/perq.sh --fetch --rootfs --prove   # + boot proof
 #
 # Env overrides: ASSETS (local fetch cache), OUT (station asset tree),
@@ -58,11 +62,13 @@ PROVE_DISPLAY="${PROVE_DISPLAY:-:198}"
 PROVE_DISK="${PROVE_DISK:-g7.prqm}"
 
 FETCH=0
+DO_DISK=0
 DO_ROOTFS=0
 PROVE=0
 for a in "$@"; do
   case "$a" in
     --fetch) FETCH=1 ;;
+    --disk) DO_DISK=1 ;;
     --rootfs) DO_ROOTFS=1 ;;
     --prove) PROVE=1 ;;
     *)
@@ -112,6 +118,19 @@ stage() {
   chmod -R a+rX "$OUT/perqemu"
   (cd "$ASSETS" && sha256sum "$REL_ZIP" >MANIFEST.sha256)
   log "staged $OUT/perqemu (PERQemu.exe + PROM/ Conf/ Resources/ Disks/)"
+}
+
+# ---------------------------------------------------------------------------
+# --disk: POS G.7 plus the document software from the release's other disks
+# ---------------------------------------------------------------------------
+build_disk() {
+  local here disks="$OUT/perqemu/Disks"
+  here="$(cd "$(dirname "$0")" && pwd)"
+  python3 "$here/../lib/perq_text.py" "$disks" \
+    "$here/../../../streamhost/stations/perq/disk" "$disks/g7text.prqm.new"
+  chmod 0644 "$disks/g7text.prqm.new"
+  mv "$disks/g7text.prqm.new" "$disks/g7text.prqm"
+  log "built $disks/g7text.prqm"
 }
 
 # ---------------------------------------------------------------------------
@@ -252,12 +271,15 @@ prove() {
   echo "$pwork"
 }
 
-if [ "$FETCH" = 0 ] && [ "$DO_ROOTFS" = 0 ] && [ "$PROVE" = 0 ]; then
-  log "nothing to do — pass --fetch, --rootfs and/or --prove"
+if [ "$FETCH" = 0 ] && [ "$DO_DISK" = 0 ] && [ "$DO_ROOTFS" = 0 ] && [ "$PROVE" = 0 ]; then
+  log "nothing to do — pass --fetch, --disk, --rootfs and/or --prove"
   exit 2
 fi
 if [ "$FETCH" = 1 ]; then
   stage
+fi
+if [ "$DO_DISK" = 1 ]; then
+  build_disk
 fi
 if [ "$DO_ROOTFS" = 1 ]; then
   build_rootfs
