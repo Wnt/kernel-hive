@@ -8,8 +8,9 @@
  * lives and dies by "a box deploy must be seen on the very next load", so hashed
  * JS/CSS, the rendered JSON manifests, the /clientlog POST and the live
  * WebTransport/WebCodecs media all go straight to the network, untouched — the
- * worker only ever handles top-level navigations, and even those it fetches
- * fresh first. The tiny cache holds a single copy of the last HTML shell, served
+ * worker only ever answers top-level navigations itself, and even those it
+ * fetches fresh first (Safari's files with a versioned name pass through it, see
+ * KEPT_BY_BROWSER). The tiny cache holds a single copy of the last HTML shell, served
  * ONLY when the device is fully offline (the gallery cannot stream offline
  * anyway; this just avoids a blank page).
  *
@@ -51,6 +52,21 @@ const BUILD_ID = (() => {
 const SHELL_CACHE = `kh-shell-${BUILD_ID}`;
 const SHELL_KEY = 'kh-app-shell';
 
+/* Files whose name changes with their content; the browser's own cache keeps them.
+ * WebKit does not look there for a page whose worker has a fetch handler that
+ * leaves the request alone: a returning Safari visitor then loads the whole hall
+ * again. Handed on by the worker, the same request does find the cache. Other
+ * browsers need no such detour. (Chrome on an iPhone is WebKit too: "CriOS/".) */
+const KEPT_BY_BROWSER = /^\/(hall|assets|posters)\//;
+const AGENT = self.navigator?.userAgent ?? '';
+const WEBKIT = /AppleWebKit\//.test(AGENT) && !/(Chrome|Chromium)\//.test(AGENT);
+
+function passesThrough(req) {
+  if (!WEBKIT || req.method !== 'GET' || req.headers.has('range')) return false;
+  const url = new URL(req.url);
+  return url.origin === self.location.origin && KEPT_BY_BROWSER.test(url.pathname);
+}
+
 self.addEventListener('install', (event) => {
   // Take over as soon as installed rather than waiting for every tab to close,
   // so a returning visitor is controlled on the next load.
@@ -84,10 +100,13 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  // Only top-level navigations are ever handled here. Everything else — hashed
+  // Only top-level navigations are ever answered here. Everything else — hashed
   // assets, JSON documents, POSTs, media transport — is left to the network so
   // this worker can never serve a stale byte.
-  if (req.mode !== 'navigate') return;
+  if (req.mode !== 'navigate') {
+    if (passesThrough(req)) event.respondWith(fetch(req));
+    return;
+  }
   event.respondWith(
     (async () => {
       try {

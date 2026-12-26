@@ -15,7 +15,7 @@ import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
 import { restAhead, wallsAhead } from './first';
 import { LEAN, roomsToLeave, TIGHT } from './lean';
-import { RoomsAhead } from './nextRoom';
+import { hurries, RoomsAhead } from './nextRoom';
 import { Loupe } from './loupe';
 import { Manuals } from './manuals';
 import { Outline } from './outline';
@@ -572,7 +572,7 @@ export class Hall {
     const spec = places[0]?.spec;
     if (spec) this.sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
     for (const i of this.spare(part)) this.leave(i);
-    this.exact.update(this.camera.position);
+    this.exact.update(this.camera.position, hurries(this.coming, places, this.veils, visitor.at, this.goal?.part));
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
     if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();
