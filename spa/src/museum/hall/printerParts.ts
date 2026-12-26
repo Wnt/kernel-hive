@@ -133,7 +133,7 @@ export function outOfPrinter(at: Float32Array, i: number, high: number, glass = 
 /** How much nearer to the eye a sheet from the table is carried at a point: until all of it is before the
  *  printer or over its lid, whichever is less, or it would crumple at the front. One from the bin comes
  *  out under the scanner, and is left alone. */
-export function carried(pile: string, { y, z }: XYZ, eye: XYZ) {
+export function carried(pile: 'bin' | 'pile' | 'glass', { y, z }: XYZ, eye: XYZ) {
   if (pile !== 'pile') return 0;
   const until = (short: number, by: number) => (short <= 0 ? 0 : by > 0.05 ? short / by : Infinity);
   return Math.min(500, until(390 - z, eye.z), until(450 - y, eye.y));
