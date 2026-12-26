@@ -319,6 +319,7 @@ missing feature.
 | `win11` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | — |
 | `win2000` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | warpd_e |
 | `win311` | 1 direct-QEMU | tcg | `warpd-agent` | warpd | — | on | 30 | — |
+| `palmpc` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | — |
 | `win95` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | warpd_e |
 | `win98se` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | warpd_e |
 | `winxp` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | — |

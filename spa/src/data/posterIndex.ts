@@ -246,6 +246,9 @@ const POSTER_INDEX = {
   "palmos": {
     "hero": "/posters/palmos/desktop.webp"
   },
+  "palmpc": {
+    "hero": "/posters/palmpc/desktop.webp"
+  },
   "pcbsd": {
     "hero": "/posters/pcbsd/desktop.webp"
   },
