@@ -67,3 +67,15 @@ export class BareTable {
     for (const { bare, stood } of this.patches) { bare.dispose(); stood.dispose(); }
   }
 }
+
+/** Machines that are not in the lineup do not stand in the room, nor does their shadow. */
+export async function leaveOut(renderer: WebGLRenderer, place: Place, left: (machine: HallMachine) => boolean, closed: () => boolean) {
+  for (const machine of place.machines) {
+    machine.absent = left(machine);
+    machine.holder.visible = !machine.absent;
+  }
+  const absent = place.machines.filter((machine) => machine.absent);
+  if (!absent.length) return;
+  const table = await BareTable.load(renderer, place, absent).catch(() => null);
+  if (!closed()) table?.show(true);
+}

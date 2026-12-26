@@ -6,7 +6,7 @@ import {
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
 import { Bench } from './bench';
-import { BareTable } from './bare';
+import { BareTable, leaveOut } from './bare';
 import { printBoard, standBoard, type StandingBoard } from './board';
 import { TextureShelf } from './files';
 import { Glass } from './glass';
@@ -159,15 +159,7 @@ export class Hall {
 
   private fetchPart(index: number): Promise<void> {
     this.coming[index] ??= (index ? this.rooms.walls(index) : Promise.resolve()).then(() => buildPlace(this.tour.parts[index], this.shelf)).then(async (place) => {
-      for (const machine of place.machines) {
-        machine.absent = !this.labels.has(machine.id);
-        machine.holder.visible = !machine.absent;
-      }
-      const absent = place.machines.filter((machine) => machine.absent);
-      if (absent.length) {
-        const table = await BareTable.load(this.renderer, place, absent).catch(() => null);
-        if (!this.closed) table?.show(true);
-      }
+      await leaveOut(this.renderer, place, (machine) => !this.labels.has(machine.id), () => this.closed);
       const ready = () => warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
       const veil = this.veils[index];
       veil?.show(null);
