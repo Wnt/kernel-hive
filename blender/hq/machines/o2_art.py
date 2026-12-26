@@ -116,10 +116,10 @@ def av_sign(kind, ink):
 def keyplate():
     """The pale plate over the number pad: Silicon [cube] Graphics and three lock signs."""
     k, w, h = 16, 75, 20
-    ink = (62, 66, 74)
+    ink = (50, 54, 62)
     im = art.Image.new("RGBA", (w * k, h * k), (205, 210, 218, 255))
     y = round(7.4 * k)
-    a, b, c = wordmark("Silicon", 78, ink), cube_flat(round(9.4 * k), ink), wordmark("Graphics", 78, ink)
+    a, b, c = wordmark("Silicon", 74, ink, "Bold", 0.05), cube_flat(round(9.4 * k), ink), wordmark("Graphics", 74, ink, "Bold", 0.05)
     mid = round(37.6 * k)
     im.alpha_composite(b, (mid - b.width // 2, y - b.height // 2))
     im.alpha_composite(a, (mid - b.width // 2 - a.width - 12, y - a.height // 2))
@@ -247,8 +247,8 @@ def artwork(a):
     solid("barcode", barcode(), 0.5)
     solid("keyplate", keyplate(), 0.4)
     sheet.im.convert("RGB").save(f"{a}/o2_sheet.png")
-    shine.resize((1024, 512), art.Image.BOX).save(f"{a}/o2_shine.png")
+    shine.resize((1024, 512), art.Image.BOX).save(f"{a}/o2_sheet_shine.png")  # o2_shine.png belongs to the insides
     specks(f"{a}/speck_gran.png", (226, 226, 226), [(96, 104, 128), (120, 118, 116), (80, 84, 110)],
            [(255, 255, 255), (250, 250, 240)], seed=9)  # fmt: skip
-    out["keys"] = kb.legends(o2_keys.layout(), f"{a}/o2_keys.png", (58, 60, 66), "Nimbus Sans", TOPCUT)
+    out["keys"] = kb.legends(o2_keys.layout(), f"{a}/o2_keys.png", (40, 42, 48), "Helvetica Neue:style=Medium", TOPCUT)
     return out

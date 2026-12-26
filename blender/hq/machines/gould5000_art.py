@@ -119,7 +119,7 @@ def outline(w, h, k=8):
 
 
 # colour patches of the print sheet
-FLAT = {"black": (26, 26, 28), "key": (58, 58, 61), "keylow": (44, 44, 47), "lit": (190, 188, 178), "half": (122, 121, 117), "ridge": (134, 133, 128),
+FLAT = {"black": (26, 26, 28), "key": (58, 58, 61), "keylow": (44, 44, 47), "lit": (158, 157, 150), "half": (92, 92, 90), "ridge": (138, 137, 132),
         "slit": (12, 12, 13), "paper": (238, 236, 226), "tyre": (34, 34, 36), "zinc": (148, 149, 147)}  # fmt: skip
 
 

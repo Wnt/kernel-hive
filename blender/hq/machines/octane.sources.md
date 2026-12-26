@@ -41,7 +41,7 @@ OG = Octane Workstation Owner's Guide 007-3435 (figures and chapter 7).
 | Keyboard | RT6856T, SGI 062-0002-001, granite; 101 keys, panel with three lamps | T/fuel-set/k1-k4, ss-key-granite | SCALED on the 19.05 mm key pitch; side profile ESTIMATE |
 | Mouse | oval, three buttons with a soft hollow in each, blunt front, button line bowed towards the lead, 66 x 114 mm | VF, T/fuel-set/ss-key-granite, Commons "Octane and SGI CRT monitor" (three Octane sets) | SCALED; height 34 mm ESTIMATE. The speckled mouse with round dimples in the video frames (part 063-0001-001, family S100) is another model |
 | Monitor lead | granite 13W3 lead with ferrite; route on the desk | VR, OG fig. 1-3 | SCALED; route ESTIMATE |
-| Colours | teal #245a67, base #424b52 | FS90, FRONT, SIDE, BACK, CF, CO | ESTIMATE between flash and daylight photos |
+| Colours | teal #195968, inside the recess #17505c, power button #1b5356, base #424b52 | FS90, FRONT, SIDE, BACK, CF, CO; the middle of the front is 0,90,112 in FRONT and 0,103,119 in VF | ESTIMATE between flash and daylight photos |
 
 ## Reference views
 
@@ -70,7 +70,7 @@ Written in `octane_live.py`, for docs/lab/HQ-LIVE-PARTS.md. OG = Octane Workstat
 | their colour | yellow-green `#d9f23a` | LOCK (Num Lock lit) | SCALED; the others the same, ESTIMATE |
 | door_front | turns 72 degrees to the right and moves out 20 mm | DOOR: its near edge and outline solved with the photo's camera | angle SCALED +-5 degrees; the real one stands about 70 mm farther back, but its way there is not known: ESTIMATE |
 | door_arm | the grey arm turns 155 degrees; in the hall it follows as a second step, on the real one together with the door | DOOR, RECESS; folded place ESTIMATE as above | SCALED |
-| bezel_corner | the closed, rounded upper right corner behind the door | DOOR, RECESS | SCALED, 4.6 mm step ESTIMATE |
+| bezel_corner | the closed, rounded upper right corner behind the door; one surface with the band over the bays, the brow and the jamb, edge radius 4 mm | DOOR, RECESS | SCALED, 4.6 mm step ESTIMATE |
 
 ## Parts that come off
 

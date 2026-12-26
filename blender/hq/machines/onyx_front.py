@@ -31,7 +31,7 @@ def blower(m, arts):
 
 
 def cage1(m, arts):
-    c = m["zinc"]
+    c = m["chromate"]
     out = [pan("cage1_cover", -219, 220, 750, 1155, P - 4, 12, c, r=1.5)]
     out.append(slab("cage1_vent", -76, 205, P - 4.5, P - 3.6, 902, 928, m["meshz"]))
     out.append(geo.cylinder("cage1_hinge", 3, -219, 220, "x", m["steel"], (P - 3, 747), 10))

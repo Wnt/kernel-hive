@@ -36,7 +36,7 @@ def materials(a):
     g = {"grain": a}
     m = {
         "cover": pl.material("cover", "#ffffff", 0.5, tex=f"{a}/si_cover.png", normal=0.12, **g),
-        "zinc": pl.material("zinc", "#aab3b2", 0.42, 0.6, speck=f"{a}/si_zinc.png", normal=0.04, **g),
+        "zinc": pl.material("zinc", "#b2b9b9", 0.42, 0.48, speck=f"{a}/si_zinc.png", normal=0.04, **g),
         "bluezinc": pl.material("bluezinc", "#969ea6", 0.42, 0.55),
         "alu": pl.material("alu", "#b9bab8", 0.5, 0.5, normal=0.1, **g),
         "steel": pl.material("steel", "#c4c5c1", 0.34, 0.85),

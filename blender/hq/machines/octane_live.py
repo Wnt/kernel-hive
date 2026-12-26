@@ -39,7 +39,7 @@ def glow(m):
 
     edge = strip("light_edge", (-1, [min(h, 0.75) for h in high]), (1, [min(h, 0.75) for h in high]), 0.47, m["bar"])
     lines = [strip("light_line", (q, [0.75] * len(xs)), (q, [max(h, 0.75) for h in high]), 0.27, m["clear"]) for q in (-1, 1)]
-    z = b + 1.12
+    z = b + 1.105
     near = [(x, s.main(x, b) + 1.7, z) for x in (mid - 17, mid - 8, mid, mid + 8, mid + 17)]
     far = [(x, s.main(x, b) + 1.7 + front.ledge(x) * k, z) for x, k in ((mid + 11, 0.32), (mid + 4, 0.5), (mid - 4, 0.5), (mid - 11, 0.32))]
     top = geo.face("light_top", near + far, (0, 0, 1), m["clear"])

@@ -5,6 +5,7 @@ import math
 
 import geo
 from machines import pdp7_layout as lay
+from machines import pdp7_live as live
 
 
 def slab(name, x0, x1, y0, y1, z0, z1, mat, r=0.0, seg=2):
@@ -47,13 +48,14 @@ def stick(name, a, b, ra, rb, mat, n=6, tip=0.6):
     return geo.loft(name, loops, mat, False, True)
 
 
-def lamp(m, x, z, y, lit, r=4.1):
-    ob = turned("lamp", [(r, y), (r * 0.86, y - 0.9), (r * 0.45, y - 1.5)], m["p7_lit" if lit else "p7_unlit"], x, z, 8)
-    return ob
+def lamp(m, x, z, y, name, r=4.1):
+    """Lens, unlit: the hall lights it by its name."""
+    ob = turned("lamp", [(r, y), (r * 0.74, y - 1.3)], m["p7_unlit"], x, z, 10)
+    return live.mark(f"lamp_{name}", ob)[0]
 
 
-def toggle(m, x, z, y, up, side=0.0, k=1.0):
-    """Bat-handle switch with its ring nut."""
+def toggle(m, x, z, y, up, side=0.0, k=1.0, name=None):
+    """Bat-handle switch with its ring nut; one with a name can be thrown."""
     out = [
         turned("nut", [(4.3 * k, y), (4.3 * k, y - 1.2), (3.0 * k, y - 1.5), (2.6 * k, y - 4)], m["p7_chrome"], x, z, 8)
     ]
@@ -63,6 +65,8 @@ def toggle(m, x, z, y, up, side=0.0, k=1.0):
             "bat", (x, y - 3.4, z), (x + side * 9 * k, y - 14.5 * k, z + dz * 12 * k), 1.15 * k, 1.9 * k, m["p7_chrome"]
         )
     )
+    if name:
+        live.mark(f"lever_{name}", out[1])
     return out
 
 
@@ -87,14 +91,14 @@ def console(m, arts):
         u, v = lay.con(*p)
         return u, -v
 
-    for row in lay.LAMPS:
-        out += [lamp(m, *at(p), y, bit == "1") for p, bit in lay.spots(row)]
+    for row, names in zip(lay.LAMPS, live.CONSOLE, strict=True):
+        out += [lamp(m, *at(p), y, n) for (p, _), n in zip(lay.spots(row), names, strict=True)]
     for row in lay.SWITCHES:
         for p, bit in lay.spots(row):
             out += toggle(m, *at(p), y, bit == "1")
-    for x, z, _, up, lit in lay.PAIRS:
-        out += toggle(m, *at((x + 19, z)), y, bool(up))
-        if lit is None:  # the FEED button
+    for x, z, _, up, name in lay.PAIRS:
+        out += toggle(m, *at((x + 19, z)), y, bool(up), name=None if up else name)
+        if name == "punch":  # the FEED button
             u, v = at((x + 58, z))
             out.append(
                 turned(
@@ -107,7 +111,7 @@ def console(m, arts):
                 )
             )
         else:
-            out.append(lamp(m, *at((x + 58, z)), y, bool(lit)))
+            out.append(lamp(m, *at((x + 58, z)), y, name))
     for x, _ in lay.KEYS:
         u, v = at((x, lay.KEY_Y))
         out.append(
@@ -174,15 +178,15 @@ def reader(m, arts):
     out.append(printed(plate, m["print"], arts["power_on"], -119, -54, mid + 1.5, mid + 96))
     out.append(slab("reader_body", -118, 122, y + 27, y + 92, mid + 1.5, mid + 95, m["p7_cream"], 2))
     out.append(slab("reader_cover", -52, 124, y - 1, y + 90, mid + 2, mid + 90, m["p7_cream"], 4, 3))
-    out += toggle(m, -84, mid + 60, y + 22, False)
+    out += toggle(m, -84, mid + 60, y + 22, False, name="reader_power")
     out.append(
         turned(
             "window", [(18, y - 0.8), (18, y - 1.8), (16.8, y - 2.2), (16.4, y - 1.5)], m["p7_black"], 12, mid + 50, 28
         )
     )
     # READY/LOAD lever: a bright shaft out of the slit and a pointed handle that leans to the right
-    out.append(stick("shaft", (16, y + 4, mid + 6), (16, y - 12, mid + 6), 3.2, 3.2, m["p7_chrome"], 10))
-    out.append(geo.loft("lever", _lever(16, y - 10, mid + 6), m["p7_edge"]))
+    shaft = stick("shaft", (16, y + 4, mid + 6), (16, y - 12, mid + 6), 3.2, 3.2, m["p7_chrome"], live.FOOT)
+    out += live.mark("lever_reader_load", shaft, geo.loft("lever", _lever(16, y - 10, mid + 6), m["p7_edge"]))
     return out
 
 
@@ -359,9 +363,9 @@ def indicator(m, arts):
     w, h = lay.IND
     out = [slab("indicator", -w / 2, w / 2, 0, 12, 0, h, m["p7_alu"], 1.0, 2)]
     printed(out[0], m["print"], arts["indicator"], -w / 2, w / 2, 0, h)
-    for row in lay.ILAMPS:
-        for p, bit in lay.spots(row):
+    for row, names in zip(lay.ILAMPS, live.INDICATOR, strict=True):
+        for (p, _), n in zip(lay.spots(row), names, strict=True):
             u, v = lay.ind(*p)
-            out.append(lamp(m, u, h - v, -0.15, bit == "1"))
+            out.append(lamp(m, u, h - v, -0.15, n))
     out += [screw(m, s * (w / 2 - 14), 20, -0.15) for s in (-1, 1)]
     return out

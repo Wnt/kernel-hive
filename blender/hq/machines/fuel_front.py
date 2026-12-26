@@ -147,8 +147,8 @@ def frame(m, arts):
 
     def rect(t):
         k = 1 - math.cos(math.pi / 2 * t)
-        a, b, c, d = x0 - 0.4 * k, x1 + 13.5 * k, z0 - 12.5 * k, z1 + 1.6 * k
-        return geo.rrect_n(b - a, d - c, 1.5 + 5 * k, 3, 5, (a + b) / 2, (c + d) / 2)
+        a, b, c, d = x0 - 0.4 * k, x1 + 14.0 * k, z0 - 14.6 * k, z1 + 1.6 * k
+        return geo.rrect_n(b - a, d - c, 1.5 + 7.5 * k, 3, 5, (a + b) / 2, (c + d) / 2)
 
     tool = geo.prism("c", rect(1), "y", 0, 80, None)
     # scoop: a sloping cut behind the door's upper edge, dying out to the right both in depth and in width
@@ -209,9 +209,8 @@ def frame(m, arts):
         )
     parts.append(geo.loft("scoop", rows, m["red"]))
     loops = []
-    for i in range(5):
-        t = i / 4
-        loops.append([(x, 49.4 + (behind(x, z) + 0.05 - 49.4) * math.sin(math.pi / 2 * t), z) for x, z in rect(t)])
+    for t in (0, 0.22, 0.44, 0.64, 0.82, 0.94, 1):  # close together at the rim, so that the roll runs into the face without a line
+        loops.append([(x, 49.4 + (behind(x, z) + 0.03 - 49.4) * math.sin(math.pi / 2 * t), z) for x, z in rect(t)])
     outer = [
         [
             (x + math.copysign(1.4, x - (x0 + x1) / 2), y + 0.9, z + math.copysign(1.4, z - (z0 + z1) / 2))
@@ -223,12 +222,11 @@ def frame(m, arts):
     geo.cut(reveal, [geo.box("c", (13, 60, 13.4), (xs + 2.4, 30, z - 6.7), None, 0) for z in ARM_Z])
     geo.cut(ob, slots)
     parts.append(reveal)
-    parts.append(ringed("dish", [(10.95, 0), (10.0, 0.5), (9.0, 1.8), (8.6, 3.4), (8.6, 6)], m["red"], xb, zb))
-    parts.append(ringed("power", [(8.2, 5), (8.2, 0.9), (7.8, 0.4), (7.0, 0.15), (4, 0.3)], m["red"], xb, zb))
-    parts.append(ringed("dish", [(4.45, 0), (3.9, 0.4), (3.2, 1.5), (3.0, 4.5)], m["red"], xr, zr, 20))
-    parts.append(ringed("reset", [(2.7, 4), (2.7, 1.9), (2.3, 1.6)], m["red"], xr, zr, 16))
-    parts.append(ringed("nmi", [(1.95, 0), (1.6, 0.4), (1.5, 5)], m["red"], xn, zn, 14))
-    parts.append(geo.box("dark", (3, 0.4, 3), (xn, behind(xn, zn) + 4.4, zn - 1.5), m["void"], 0))
+    parts.append(ringed("dish", [(10.95, 0), (10.2, 0.25), (9.2, 1.0), (8.4, 1.7), (8.32, 3.2)], m["red"], xb, zb, 28))
+    parts.append(ringed("power", [(8.24, 3.1), (8.2, 0.7), (7.7, 0.2), (6.8, -0.05), (4, 0.05)], m["red"], xb, zb))
+    parts.append(ringed("dish", [(4.45, 0), (3.9, 0.35), (3.2, 1.2), (2.85, 1.7), (2.8, 3.0)], m["red"], xr, zr, 28))
+    parts.append(ringed("reset", [(2.75, 2.9), (2.7, 1.5), (2.2, 1.2)], m["red"], xr, zr, 16))
+    parts.append(ringed("nmi", [(1.95, 0), (1.6, 0.4), (1.5, 1.7)], m["red"], xn, zn, 28))
     tilt = -math.degrees(2 * (zb - 195) / 3750)
     s = math.radians(tilt)
     parts.append(
@@ -236,7 +234,7 @@ def frame(m, arts):
             "d_power",
             7.6,
             7.6,
-            (xb, behind(xb, zb) + 0.12, zb),
+            (xb, behind(xb, zb) - 0.12, zb),
             (1, 2 * xb / 788, 0),
             (0, -math.sin(s), math.cos(s)),
             m["decal"],
