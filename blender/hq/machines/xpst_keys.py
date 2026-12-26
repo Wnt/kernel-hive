@@ -13,6 +13,7 @@ import ports
 from commodore import rounded
 
 from machines import xpst_input_art as print_art
+from machines import xpst_live as live
 
 U = kb.U
 CW, CD, NOSE = 462.0, 167.0, 15.0
@@ -272,6 +273,10 @@ def keyboard(m, arts):
     out.append(geo.decal("d_qk", 24.6, 24.6 / asp, on_top(x0 + 45 + 12.3, 68.0), (1, 0, 0), up, m["decal"], r))
     x = PAD + 2 * U - FIELD / 2
     out.append(rounded(m, arts, "leds", 77, 23, 3, on_top(x, 53.5, 0.1), (1, 0, 0), up))
+    for i, n in enumerate(("num", "caps", "scroll")):  # a flat bar over its printed place, 0.3 mm proud
+        ob = geo.box("kled", (3.0, 0.9, 0.5), (0, 0, -0.2), m["ledoff"], 0.12, 1)
+        geo.move(ob, (0, 0, 0), (SLOPE, 0, 0))
+        out += live.tag("lamp_" + n, geo.move(ob, on_top(x - 29.6 + 25.4 * i, 53.5 + 5.9)))
     p = geo.rrect(77.4, 23.4, 3.2, 3)
     out.append(geo.tube("lrim", [on_top(x + a, 53.5 + b, 0) for a, b in [*p, p[0]]], 0.28, m["groove"], 4, 1))
     out += underside(m, arts)

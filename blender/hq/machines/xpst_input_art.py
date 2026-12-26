@@ -133,7 +133,7 @@ def led_panel():
     s = Sheet(77, 23, 16, (214, 211, 203))
     for i, t in enumerate(("Num", "Caps", "Scroll")):
         x = 6.6 + 25.4 * i
-        s.rect(x + 0.6, 5.0, x + 4.0, 6.2, (188, 206, 96) if i == 0 else (112, 110, 104))
+        s.rect(x + 0.6, 5.0, x + 4.0, 6.2, (112, 110, 104))
         s.text(x - 1.6, 11.8, 2.9, t, "Nimbus Sans:bold", INK, wide=1.12)
         s.text(x - 1.6, 15.8, 2.9, "Lock", "Nimbus Sans:bold", INK, wide=1.12)
     return s.done()
