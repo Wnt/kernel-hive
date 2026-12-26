@@ -358,8 +358,8 @@ export const lightOf = (part: Pick<TourPart, 'file' | 'lightWidth'>) => forPhone
 /** The pictures all rooms share. */
 export const atlasOf = (part: Pick<TourPart, 'lightWidth'>) => forPhone(part, 'atlas.webp');
 
-/** The Onyx lays its boards out wider than its hollow is at the back: it comes to
- *  the middle and forward, to where the walls open. */
+/** How far to the right and forward those come that lay their parts out wider or
+ *  deeper than their hollow is at the back: to where the walls open. */
 const ROOM_APART: Record<string, [number, number]> = { onyx: [0.9, 0.35] };
 
 /** How far to the right and forward a machine moves to come apart, and turns. One that has a table
@@ -370,8 +370,8 @@ export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'w
   const own = ([x, z]: number[]) => [
     (x - matrix[12]) * matrix[0] + (z - matrix[14]) * matrix[2], (x - matrix[12]) * matrix[8] + (z - matrix[14]) * matrix[10],
   ];
+  if (ROOM_APART[key]) return [...ROOM_APART[key], 0];
   if (joined.some(({ model }) => model.startsWith('table_'))) {
-    if (ROOM_APART[key]) return [...ROOM_APART[key], 0];
     return [stop ? own(stop.stand)[0] : 0, 0, 0];
   }
   if (!stop) return [0, 0, 0];
