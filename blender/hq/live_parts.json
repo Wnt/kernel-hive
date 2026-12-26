@@ -129,5 +129,6 @@
  "ibmz14": {"wave": 6, "lamps": ["se1_power", "se2_power", "supply", "blower_normal"], "opens": ["door_front_z", "door_front_a", "door_rear_z", "door_rear_a"], "ask": "the console tray swings out too, but only in the version that comes apart: its glass is the screen, which stays in place"},
  "imagewriter": {"wave": 3, "lamps": ["power", "paper", "select"], "opens": ["lid_carrier", "lever_release"], "ask": ""},
  "lbpcx": {"wave": 2, "lamps": ["ready", "paper", "jam", "service_a", "service_b"], "opens": ["door_cartridge", "tray_paper"], "ask": "ready lit; flashing while it warms up or prints a test page"},
- "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""}
+ "mt32": {"wave": 3, "lamps": ["midi", "speaker_left", "speaker_right"], "opens": [], "ask": ""},
+ "cm5": {"wave": 2, "lamps": ["led_0..15"], "opens": ["door_power_0", "door_power_1", "door_power_2"], "ask": "settled: 2048 red lamps a cabinet, four boards of 32 rows of 16; every node lights one lamp in every row of all twelve boards, so a set of about a quarter to a half of the nodes makes a pattern, and the same set with every number one higher is that pattern moved one lamp on, to the right and to the left in turn in bands of four rows (the machine's interleaved patterns); all sixteen: all lamps on"}
 }
