@@ -30,7 +30,7 @@ Double-click a picture to open it.
 - **ClarisWorks** is for writing, drawing and sums. Press Enter for an empty page and type.
 - **Mavis Beacon** teaches you to type, and **Stack Player** opens HyperCard stacks.
 
-The **Windows key** (**Command** on a Mac keyboard) is the Command key: with Q it closes a program. Nothing you do is kept. **Restore** gives you a fresh desktop.
+The **Windows key** (**Command** on a Mac keyboard) is the Command key: with Q it closes a program. If you choose *Sleep* and the screen goes black, press a key. Nothing you do is kept. **Restore** gives you a fresh desktop.
 
 ## Legacy
 

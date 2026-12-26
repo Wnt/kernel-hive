@@ -1,0 +1,16 @@
+[DCInstall]
+ReplicaOrNewDomain=Domain
+TreeOrChild=Tree
+CreateOrJoin=Create
+NewDomainDNSName=aldermoor.local
+DNSOnNetwork=No
+DomainNetbiosName=ALDERMOOR
+AutoConfigDNS=Yes
+AllowAnonymousAccess=No
+DatabasePath=C:\WINNT\NTDS
+LogPath=C:\WINNT\NTDS
+SYSVOLPath=C:\WINNT\SYSVOL
+SiteName=Aldermoor-HQ
+SafeModeAdminPassword=@@ADMIN_PASSWORD@@
+AdministratorPassword=@@ADMIN_PASSWORD@@
+RebootOnSuccess=Yes

@@ -72,6 +72,9 @@ const POSTER_INDEX = {
   "c128": {
     "hero": "/posters/c128/desktop.webp"
   },
+  "c3700": {
+    "hero": "/posters/c3700/desktop.webp"
+  },
   "c64": {
     "hero": "/posters/c64/desktop.webp"
   },
@@ -258,6 +261,9 @@ const POSTER_INDEX = {
   "os2warp": {
     "hero": "/posters/os2warp/desktop.webp"
   },
+  "p5550q": {
+    "hero": "/posters/p5550q/desktop.webp"
+  },
   "palmos": {
     "hero": "/posters/palmos/desktop.webp"
   },
@@ -290,6 +296,12 @@ const POSTER_INDEX = {
   },
   "postmarketos": {
     "hero": "/posters/postmarketos/desktop.webp"
+  },
+  "proliant380": {
+    "hero": "/posters/proliant380/desktop.webp"
+  },
+  "ps2m80": {
+    "hero": "/posters/ps2m80/desktop.webp"
   },
   "qnx": {
     "hero": "/posters/qnx/desktop.webp"

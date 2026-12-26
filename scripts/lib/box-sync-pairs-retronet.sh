@@ -93,4 +93,6 @@ box_sync_add_retronet_pairs() {
     emu_file=${emu_file##*/}
     box_sync_add_pair "kh-emu-${emu_file%.py}" "scripts/host/kh_emu/$emu_file" "/usr/local/lib/kh-emu/kh_emu/$emu_file" exact repo
   done
+  # Not a network link: it is here because box-sync-pairs.sh is at the line cap.
+  box_sync_add_pair g4cube-start-limit streamhost/deploy/streamhost@g4cube.service.d/start-limit.conf /etc/systemd/system/streamhost@g4cube.service.d/start-limit.conf exact repo daemon-reload
 }

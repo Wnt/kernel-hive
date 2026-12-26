@@ -334,12 +334,14 @@ export const OS_FAMILY: Record<string, Family> = {
   pdp7: 'generic', // Unix of 1969 on a Teletype: no control characters; the card on the screen has the keys
   besm6: 'generic', // a menu of numbers, F2, Tab and Esc; the window names its keys
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
-  win95: 'windows', palmpc: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
+  win95: 'windows', palmpc: 'windows', win98se: 'windows', win2000: 'windows', proliant380: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell
   nt4: 'windows', // Explorer shell — Win95-era shortcuts apply
   win11: 'windows', // Same Explorer shortcut family; Fluent chrome, not new chords
   w2kalpha: 'windows-es40', // W2K RC2 on Alpha — the same NT 5.0 Explorer shell as win2000
   v120: 'suncde', // Solaris 9 with CDE
+  c3700: 'suncde', // HP-UX 11i v2 with CDE
+  p5550q: 'suncde', // AIX 5.3 with CDE
   hpuxvue: 'suncde', // HP VUE — the Motif desktop CDE was built from; the CDE chord set (F1 Help, edit chords) is VUE's too
   aix432: 'suncde', // AIX 4.3.3 runs CDE itself — the same Motif chord set VUE gave it
   sunos414: 'generic', // OpenWindows/OPEN LOOK, not CDE — cut/copy/paste are the Sun
@@ -434,6 +436,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // OS/2 1.3 Presentation Manager: the same OS/2 chord set as Warp — a plain
   // 101-key PC board, Ctrl+Esc for the task list, Alt+Esc to cycle windows.
   os213: 'os2',
+  ps2m80: 'os2',
   solaris: 'suncde',
   // IRIX 6.5 under 4Dwm. Motif-derived like CDE, but the suncde profile's rows
   // are CDE's own (Help on F1, the CDE edit chords) rather than Indigo Magic's,

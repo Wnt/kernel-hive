@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "id": "proliant380",
+  "era_year": 2000,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 145,
+        "prelude": "",
+        "value": {
+          "key": "proliant380",
+          "script": "tiles/proliant380.sh",
+          "outputDir": "Proliant380",
+          "class": "retro",
+          "estimated": "~60m",
+          "automation": "partial",
+          "produces": "disk.qcow2: Windows 2000 Server SP4, promoted to a domain controller, with a fictional company in its directory",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "proliant380",
+      "value": {
+        "os": "Windows 2000 Server",
+        "win": "qemu",
+        "mouse": {
+          "a": [
+            400,
+            137
+          ],
+          "b": [
+            105,
+            362
+          ]
+        },
+        "kbd": "super",
+        "kbd_reset": "Escape",
+        "kbd_note": "Super opens Start menu",
+        "audio_trigger": "none",
+        "validated": true,
+        "note": "1024x768x16, Cirrus 5446 with the inbox driver; no sound card"
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/proliant380",
+      "qmp": "/data/vms/streamhost/stations/proliant380/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54253,
+      "notes": "Windows 2000 Server domain controller on KVM, isolated: restrict=on network, no tap, no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine."
+    }
+  },
+  "render": {
+    "signalOrder": 145,
+    "stationsManifestOrder": 145,
+    "stationsManifestPrelude": "\n# proliant380 (VMID 253) — Windows 2000 Server SP4 with Active Directory, for the Compaq ProLiant DL380. Isolated: no tap.\n",
+    "bringUpGroup": 3,
+    "bindingOrder": 145,
+    "bindingPrelude": "",
+    "goldenOrder": 145,
+    "actionMapOrder": 75
+  },
+  "stationDir": "proliant380",
+  "lifecycle": "production",
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54253,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "method": "qemu-usb-tablet",
+      "absolute": true,
+      "present": true,
+      "device": "usb-tablet",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 253
+  },
+  "guestDoc": "docs/guests/proliant380.md",
+  "credentialsRef": "guest/proliant380",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "proliant380",
+      "SH_QMP": "/data/vms/streamhost/stations/proliant380/qmp.sock",
+      "SH_PORT": "54253",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_POINTER": "abs",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/proliant380/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/proliant380/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "vmidLabel": 253,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "proliant380",
+        "--vmid",
+        "253",
+        "--udp",
+        "54253",
+        "--pointer",
+        "abs",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/proliant380/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/proliant380/station.env.fixture"
+      ],
+      "deviceSetId": "proliant380-cirrus-1024",
+      "machine": "pc-i440fx-11.0",
+      "cpu": "pentium3",
+      "vga": "cirrus",
+      "memoryMB": 512,
+      "smp": 1,
+      "accel": "kvm",
+      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "deviceSetSummary": [
+        "-name streamhost-proliant380",
+        "-enable-kvm -m 512 -smp 1",
+        "-machine pc-i440fx-11.0 -cpu pentium3",
+        "-rtc base=2001-03-16T10:00:00,clock=vm",
+        "-boot c",
+        "-vga cirrus",
+        "-display dbus,p2p=on",
+        "-usb -device usb-tablet",
+        "-drive file=/data/vms/streamhost/stations/proliant380/disk.qcow2,format=qcow2,if=ide,index=0,discard=unmap,detect-zeroes=unmap",
+        "-netdev user,id=n0,restrict=on -device rtl8139,netdev=n0",
+        "-chardev socket,id=com1,path=$B/com1.sock,server=on,wait=off -serial chardev:com1",
+        "-qmp unix:/data/vms/streamhost/stations/proliant380/qmp.sock,server=on,wait=off",
+        "-pidfile /data/vms/streamhost/stations/proliant380/qemu.pid"
+      ],
+      "envFixture": "streamhost/stations/proliant380/station.env.fixture",
+      "sourceDeviceSet": {
+        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "machine": "pc-i440fx-11.0",
+        "accel": "kvm",
+        "cpu": "pentium3",
+        "memoryMB": 512,
+        "smp": 1,
+        "vga": "cirrus",
+        "deviceSetSummary": [
+          "-name streamhost-proliant380",
+          "-enable-kvm -m 512 -smp 1",
+          "-machine pc-i440fx-11.0 -cpu pentium3",
+          "-rtc base=2001-03-16T10:00:00,clock=vm",
+          "-boot c",
+          "-vga cirrus",
+          "-display dbus,p2p=on",
+          "-usb -device usb-tablet",
+          "-drive file=/data/vms/streamhost/stations/proliant380/disk.qcow2,format=qcow2,if=ide,index=0,discard=unmap,detect-zeroes=unmap",
+          "-netdev user,id=n0,restrict=on -device rtl8139,netdev=n0",
+          "-chardev socket,id=com1,path=$B/com1.sock,server=on,wait=off -serial chardev:com1",
+          "-qmp unix:/data/vms/streamhost/stations/proliant380/qmp.sock,server=on,wait=off",
+          "-pidfile /data/vms/streamhost/stations/proliant380/qemu.pid"
+        ]
+      },
+      "launcherParity": {
+        "status": "semantic-identical",
+        "reason": "in-repo launcher streamhost/stations/proliant380/qemu-streamhost.sh is the deployed verbatim launcher; the golden was made with it"
+      },
+      "launcher": "streamhost/stations/proliant380/qemu-streamhost.sh"
+    },
+    "bringUpOrder": 145
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#8c1d40",
+    "eraLabel": "2000 · Compaq · Windows 2000 Server"
+  },
+  "museum": {
+    "id": "proliant380",
+    "displayName": "Compaq ProLiant DL380",
+    "year": 2000,
+    "lineage": "Windows NT 5.0",
+    "arch": "Intel Pentium III, i386",
+    "ramMB": 512,
+    "era": "2000s",
+    "accent": "#8c1d40",
+    "eraSoftware": [
+      "Windows 2000 Server",
+      "Active Directory",
+      "Microsoft Exchange 2000",
+      "Microsoft SQL Server 2000"
+    ],
+    "periodBrowser": "Internet Explorer 5",
+    "iconicApps": [
+      "Active Directory Users and Computers",
+      "DNS",
+      "Event Viewer",
+      "Performance Monitor"
+    ],
+    "blurb": "The office server: Windows 2000 Server with Active Directory, the address book and the door key of a whole company. Browse the staff of Aldermoor Instruments and create a user account for yourself.",
+    "notes": "The company is invented. Open People, right-click Visitors, then New and User to make your own account. Everything goes back when the machine is reset. The emulator is an ordinary PC, not Compaq's hardware."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.0.2",
+    "source": "pve-qemu-kvm 11.0.2-1 (host package; machine types pc-*-11.0)"
+  },
+  "ui": "desktop",
+  "reset": {
+    "stationDir": "proliant380",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "PASS",
+    "keyboard": "PASS",
+    "fixture": "Active Directory Users and Computers maximised, aldermoor.local open at People with nine departments; Administrator signed in; no other window."
+  },
+  "migrationExceptions": [],
+  "notes": [
+    "All people and the company in the directory are invented.",
+    "No Windows media, key or password is in the repo; docs/guests/proliant380.md has the source of the disc."
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New station, landed hidden: the lead's hall chain tests it in a browser and lists it.",
+    "since": "2026-12-26"
+  }
+}

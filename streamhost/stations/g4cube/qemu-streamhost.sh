@@ -35,7 +35,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 nohup kh-emu-run g4cube -- "$Q/bin/qemu-system-ppc" -L "$Q/share/qemu" \
   -name streamhost-g4cube \
   -accel tcg -m 512 \
-  -M mac99,via=cuda -cpu g4 \
+  -machine mac99,via=cuda -cpu g4 \
   -g 1024x768x32 \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
@@ -49,8 +49,13 @@ nohup kh-emu-run g4cube -- "$Q/bin/qemu-system-ppc" -L "$Q/share/qemu" \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &
+QPID=$!
 for _ in $(seq 1 40); do
   [ -S "$D/qmp.sock" ] && [ -f "$D/qemu.pid" ] && break
+  kill -0 "$QPID" 2>/dev/null || {
+    echo "g4cube: the emulator died at start, see $D/qemu.log" >&2
+    exit 1
+  }
   sleep 0.5
 done
 echo "station g4cube qemu pid=$(cat "$D/qemu.pid" 2>/dev/null) qmp=$D/qmp.sock loadvm='${LOADVM:-<none: cold boot>}'"
