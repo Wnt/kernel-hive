@@ -141,7 +141,12 @@ def mem():
 # --- display adapter 8514/A: from a photo square to its two boards, 7.53 pixels a millimetre -------------------
 
 VIDEO, VIDEO_MEM = (292.0, 88.5), (274.6, 82.0)
-TONGUES = ((165.1, 179.3), (181.5, 239.7), (242.4, 255.0), (268.9, 281.5))  # its contacts; the last is the video extension
+TONGUES = (
+    (165.1, 179.3),
+    (181.5, 239.7),
+    (242.4, 255.0),
+    (268.9, 281.5),
+)  # its contacts; the last is the video extension
 STACK = 11.0  # from the face of the lower board to that of the upper one
 POSTS = ((492, 1072), (903, 1072), (1818, 1080), (2250, 1000))  # the four plugs between the boards
 
@@ -183,10 +188,22 @@ def video_memory():
         return (x - 225) / 7.53, (625 - y) / 7.53
 
     ram = "JAPAN/HM53461P-12"
-    for y, xs in ((148, (318, 408, 556, 652, 748, 966, 1064, 1163, 1265, 1360, 1655, 1760, 1885, 1985, 2080, 2175)), (480, (310, 402, 545, 640, 735, 960, 1058, 1155, 1257, 1355, 1647, 1750, 1887, 1987, 2080, 2175))):
+    for y, xs in (
+        (148, (318, 408, 556, 652, 748, 966, 1064, 1163, 1265, 1360, 1655, 1760, 1885, 1985, 2080, 2175)),
+        (480, (310, 402, 545, 640, 735, 960, 1058, 1155, 1257, 1355, 1647, 1750, 1887, 1987, 2080, 2175)),
+    ):
         for x in xs:
             b.chip(f"U{len(b.chips) + 1}", *place(x, y), 8.4, 30.5, (12, 0), ram, 0.7, 4.0, turn=90, pitch=2.54)
-    dips(b, place, [(1447, 130, 10, "SN74ALS374N"), (1567, 130, 10, "SN74ALS374N"), (1447, 500, 10, "SN74ALS374N"), (1567, 505, 10, "SN74ALS374N")])
+    dips(
+        b,
+        place,
+        [
+            (1447, 130, 10, "SN74ALS374N"),
+            (1567, 130, 10, "SN74ALS374N"),
+            (1447, 500, 10, "SN74ALS374N"),
+            (1567, 505, 10, "SN74ALS374N"),
+        ],
+    )
     for x, n, top in ((765, 7, "74F10N"), (1005, 7, "74F08N"), (1250, 10, "© 1987 IBM"), (1693, 7, "74F10N")):
         b.chip(f"U{len(b.chips) + 1}", *place(x, 308), n * 2.54 + 1.4, 6.4, (0, n), top, 0.7, 4.0, turn=0, pitch=2.54)
     b.holes = [(4.6, 78.0, 1.6), (270.0, 4.0, 1.6)]

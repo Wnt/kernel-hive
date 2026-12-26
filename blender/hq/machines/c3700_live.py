@@ -34,7 +34,7 @@ def tray(m):
     """What slides out: door, tray with its two steps for a disc, slot of the laser from the hub to the rear."""
     x0, x1, z0, z1 = lay.DOOR
     door = kit.sheet(
-        "cddoor", kit.rect(x0 + 0.4, x1 - 0.4, z0 + 0.4, z1 - 0.4, 0.6, 2), [], Y - 0.7, Y + 3.0, m["beige"], back=True
+        "cddoor", kit.rect(x0 + 0.6, x1 - 0.6, z0 + 0.6, z1 - 0.7, 0.6, 2), [], Y - 0.7, Y + 3.0, m["beige"], back=True
     )
     mid, top, cy = (x0 + x1) / 2, z0 + 9.6, Y + 3 + 66.0
     t = m["tray"]

@@ -72,7 +72,7 @@ const STATIONS: [Board, string[]][] = [
   [HP_ENHANCED, ['hpuxvue']],
   [SGI_AT101, ['irix']],
   [SGI_INDY, ['indyr4400']],
-  [SUN_TYPE_5, ['sunos414']],
+  [SUN_TYPE_5, ['sunos414', 'v120']],
   [SUN_TYPE_7, ['solaris']],
   [NEXT, ['nextstep']],
   [NEWS, ['newsos']],

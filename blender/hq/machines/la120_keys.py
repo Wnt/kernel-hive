@@ -79,7 +79,7 @@ def keys(m, arts):
     sculpt = {-2: (1.6, 3), -1: (0.9, 1), 0: (0.2, -3), 1: (0.0, -6), 2: (0.2, -8), 3: (-1.0, -6)}
     mats = {"a": m["key"]}
     up = kb.caps("caps", ks, mats, white, la.TOPCUT, 13.0, 0.6, sculpt, 1.7, True, 2)
-    down = kb.caps("caps_low", low, mats, white, (3.0, 5.0), 7.5, 0.4, sculpt, 1.0, False, 1, True, True)
+    down = kb.caps("caps_low", low, mats, white, (0.9, 5.0), 7.5, 0.4, sculpt, 1.0, False, 1, True, True)
     return [case.tilt(geo.move(o, (0, 0, -4))) for o in (up, down)]
 
 

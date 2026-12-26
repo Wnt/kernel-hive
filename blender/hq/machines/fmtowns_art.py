@@ -18,7 +18,7 @@ CAP = {"g": (88, 88, 86), "k": (36, 37, 39)}
 SWATCH = {
     "smooth": "#5b5d63", "groove": "#1c1d1f", "dark": "#232427", "black": "#0e0e10", "void": "#050506", "drive": "#5a584e", "driveslot": "#2c2a25",
     "zinc": "#bcbdbc", "chassis": "#8f9493", "cream": "#d9cf9e", "red": "#a3202a", "brass": "#8f7d55", "flap": "#55554c", "blue": "#5b76b8", "lens": "#0d1410",
-    "ledoff": "#4a2a26", "white": "#c9cac8", "mouse": "#63635f", "mouseplug": "#595d60", "gliss": "#a9abb2", "feet": "#34363a",
+    "ledoff": "#3a3836", "white": "#c9cac8", "mouse": "#63635f", "mouseplug": "#595d60", "gliss": "#a9abb2", "feet": "#34363a",
 }  # fmt: skip
 GLOSSY = {"gblack": "#08080a", "gdark": "#1b1c1f", "lampoff": "#2f5233", "levoff": "#2d3430", "cdoff": "#3b423d", "smoked": "#1c1817", "gsteel": "#8f8d86"}
 SS = 3

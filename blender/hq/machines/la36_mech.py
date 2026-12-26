@@ -7,6 +7,7 @@ import geo
 import pipeline as pl
 from machines import la36_art as la
 from machines.la36_case import BASE, REAR, SHAFT, slab
+from parts import mark
 
 try:
     import bmesh
@@ -19,52 +20,49 @@ LEFT, RIGHT = -243.0, 250.0  # side plates
 PIN = -185.0  # left feed pins, 2 1/8 in from the plate
 PAPER_X = (PIN - 6.35, PIN - 6.35 + la.FORM)
 FACE = 326.0  # front of the tractor covers
+TRACTOR = (842.7, 774.0, 834.5, -8.8, 29.4)  # cover: top, foot, shoulder; inner and outer edge from the pins
 
 
 def disc(name, r, z0, z1, x, y, mat, n=24, edge=0):
     return geo.cylinder(name, r, z0, z1, "z", mat, (x, y), n, edge)
 
 
-def tractor(m, x, s):
-    """Pins at `x`; `s` = +1 when the wide side of its cover points to the right."""
-    st, k = m["steel"], m["ink"]
+def tractor(m, arts, x, s):
+    """Pins at `x`; `s` = +1 when the wide side of its cover points to the right. The cover is one bent sheet, chromated yellow
+    and hammered: its inner edge is folded back towards the paper, its outer shoulder is notched."""
+    st, k, gold = m["steel"], m["ink"], m["gold"]
     a, b = sorted((x - s * 14, x + s * 31))
-    z0, z1 = 774.0, 848.0
-    pts = [(a + 3, z0), (b - 3, z0), (b, z0 + 4), (b, z1 - 12), (b - 6, z1), (a + 5, z1), (a, z1 - 14), (a, z0 + 4)]
-    if s < 0:
-        pts = [
-            (a + b - q, z)
-            for q, z in reversed(
-                [
-                    (a + 3, z0),
-                    (b - 3, z0),
-                    (b, z0 + 4),
-                    (b, z1 - 12),
-                    (b - 6, z1),
-                    (a + 5, z1),
-                    (a, z1 - 14),
-                    (a, z0 + 4),
-                ]
-            )
-        ]
-    face = geo.prism("tractor", pts, "y", FACE, FACE + 1.6, st)
-    slot = geo.prism("s", geo.rrect(5.2, 38, 2.5, 4, x, 803), "y", FACE - 5, FACE + 5, None)
+    top, low, step, inner, outer = TRACTOR
+    nose = [(outer, step - 2.6), (outer - 1.4, step - 0.4), (outer - 4.6, step + 0.4), (outer - 7.6, step - 0.8)]
+    line = [(inner, low), (outer, low), *nose, (outer - 10, step - 1), (outer - 10, top - 1.8), (outer - 11.8, top), (inner, top)]
+    pts = [(x + s * q, z) for q, z in (line if s > 0 else reversed(line))]
+    face = geo.prism("tractor", pts, "y", FACE, FACE + 1.4, gold)
+    slot = geo.prism("s", geo.rrect(5.3, 38, 2.6, 4, x, 802.7), "y", FACE - 5, FACE + 5, None)
     geo.cut(face, [slot], m["dark"])
-    parts = [face]
-    parts.append(slab("tractorback", x - 2.4, x + 2.4, FACE + 1.9, FACE + 2.4, 780, 826, m["dark"]))
+    mid = (top + low) / 2
+    edge = [(low, -13.0), (mid - 12, -16.0), (mid + 12, -16.0), (top - 7, -14.2), (top - 1, -11.5)]
+    fold = [[geo.Vector((x + s * inner, FACE + 0.2, z)), geo.Vector((x + s * q, FACE + 7, z)), geo.Vector((x + s * (q + 1.3), FACE + 7.6, z)), geo.Vector((x + s * (inner + 1.3), FACE + 1.4, z))] for z, q in edge]
+    if s < 0:
+        fold = [q[::-1] for q in fold]
+    parts = [face, geo.loft("tractor", fold, m["goldfold"])]
+    print_ = mark(m, arts, "tractor" if s > 0 else "tractor2", top - low, (x + s * (inner + outer) / 2, FACE - 0.12, mid))
+    print_.name = "tractorface"
+    parts.append(print_)
+    # seen through the slot: the edge of the paper, its holes dark round the pins
+    parts.append(slab("tractorback", x - 3.2, x + 3.2, FACE + 1.9, FACE + 2.4, 780, 826, m["white"]))
     for i in range(3):
-        parts.append(geo.cylinder("pin", 1.6, FACE + 0.2, FACE + 4, "y", m["white"], (x, 790 + 12.7 * i), 8))
-    for z in (781, 839):
-        parts.append(geo.cylinder("tscrew", 3.2, FACE - 1.3, FACE + 0.5, "y", m["zinc"], (x, z), 10))
+        parts.append(geo.cylinder("pin", 1.9, FACE + 0.9, FACE + 4, "y", m["dark"], (x, 790 + 12.7 * i), 10))
+    parts.append(geo.cylinder("tscrew", 3.4, FACE - 0.9, FACE + 0.5, "y", m["zinc"], (x + s, 836), 12))
+    parts.append(geo.cylinder("tscrew", 1.7, FACE - 1.0, FACE + 0.5, "y", m["dark"], (x + s, 836), 6))
     lo, hi = sorted((x + s * 9, x + s * 29))
-    parts.append(slab("tbody", lo, hi, FACE + 6, FACE + 30, 776, 838, k, 2, 2))
+    parts.append(slab("tbody", lo, hi, FACE + 6, FACE + 30, 776, 832.5, k, 2, 2))
     parts.append(geo.cylinder("tbush", 11, hi if s > 0 else lo - 4, hi + 4 if s > 0 else lo, "x", m["zinc"], SHAFT, 16))
     side = b if s > 0 else a
     q = side + s * 4
     if s < 0:  # only the right one is moved by hand
         return parts
-    parts.append(geo.cylinder("tstalk", 2, 786, 842, "z", st, (q, FACE + 5.5), 8))
-    parts.append(geo.cylinder("tknob", 6, 837, 850.5, "z", k, (q, FACE + 5.5), 16, 1.0))
+    parts.append(geo.cylinder("tstalk", 2.6, 778, 842, "z", st, (q, FACE + 5.5), 8))
+    parts.append(geo.cylinder("tknob", 6, 838, 854, "z", k, (q, FACE + 5.5), 16, 1.0))
     clamp = sorted((side, side + s * 9))
     parts.append(slab("tclamp", clamp[0], clamp[1], FACE - 2, FACE + 26, 779, 788, st, 1.2, 1))
     return parts

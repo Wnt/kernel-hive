@@ -47,6 +47,8 @@ const BEATS = 'heartbeat';
 const BEAT_S = 0.5;
 /** The lamp of the port that the network cable is in. */
 const TRAFFIC = /^(net_0|socket|(nic|lan)_active(_0)?)$/;
+/** A lamp for one bit of a register. */
+const BIT = /^(.+)_(\d+)$/;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
 /** Millimetres round a part, within which one still hits it. */
 const SLACK = 4;
@@ -67,9 +69,13 @@ const meshesOf = (node: Object3D) => {
 export function isLit(name: string, { on, words, beat = true, model = '' }: State): boolean {
   if (!on) return false;
   if (name === BEATS) return beat;
+  if (words?.has.includes(name)) return words.on.includes(name);
   if (STEADY.test(name) || RUNS[model]?.test(name)) return true;
   if (!words) return false;
   if (name === 'drive') return DRIVES.some((drive) => words.on.includes(drive));
+  const [, register, bit] = BIT.exec(name) ?? [];
+  const value = words.bits?.[register];
+  if (value !== undefined) return Math.floor(value / 2 ** Number(bit)) % 2 === 1; // more bits than >> takes
   return words.on.includes(name === 'hd_0' ? 'hd' : TRAFFIC.test(name) ? 'net' : name);
 }
 
@@ -119,7 +125,7 @@ class Lamps {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
     geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
-    geometry.setIndex(new BufferAttribute(new Uint16Array(points.length / 3), 1));
+    geometry.setIndex(new BufferAttribute(new (points.length / 3 > 0xffff ? Uint32Array : Uint16Array)(points.length / 3), 1));
     geometry.setDrawRange(0, 0);
     this.mesh = new Mesh(geometry, new MeshBasicMaterial({
       vertexColors: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,

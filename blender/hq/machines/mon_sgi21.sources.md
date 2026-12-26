@@ -36,3 +36,7 @@ Left out: mains cord, type plate (no source shows one).
 | ref_iso, ref_isorear, ref_rear | tyo/set_onyx/ref/guide-3-x.21.in.monitor.connex.gif (by eye) |
 
 Socket for the video lead: x -39.8, y 286, z 144.4 mm from the middle of the foot (z up, front -y).
+
+## Lamps
+
+`lamp_monitor`: the lamp between DEGAUSS and POWER, red in F2 (SCALED); dark red when off, ESTIMATE. Nothing opens. The eight lamps beside the signs show which control is chosen and stay dark.

@@ -402,8 +402,8 @@ def edge_slot(n, w, h):
     return contacts(w, h, n, 3.96, (30, 28, 30), h * 0.42, (190, 150, 84), 9)
 
 
-def chrome(path, size=512):
-    """Yellow-chromated zinc: gold with drifting green and pink; repeats."""
+def chrome(path, size=512, drift=1.0):
+    """Yellow-chromated zinc: gold with drifting green and pink (`drift`: how strong); repeats."""
     r = random.Random(21)
     waves = [(r.randint(-3, 3), r.randint(-3, 3), r.uniform(0, 6.3), r.uniform(0.5, 1)) for _ in range(7)]
     waves2 = [(r.randint(-4, 4), r.randint(-4, 4), r.uniform(0, 6.3), r.uniform(0.4, 1)) for _ in range(7)]
@@ -416,8 +416,8 @@ def chrome(path, size=512):
             s = sum(a * math.sin((i * x + j * y) * q + p) for i, j, p, a in waves) / 3.2
             t = sum(a * math.sin((i * x + j * y) * q + p) for i, j, p, a in waves2) / 3.2
             base = (212, 194, 146)
-            c = mix(base, (170, 188, 128) if s > 0 else (222, 160, 148), min(1, abs(s)) * 0.34)
-            c = mix(c, (226, 206, 150) if t > 0 else (176, 150, 96), min(1, abs(t)) * 0.22)
+            c = mix(base, (170, 188, 128) if s > 0 else (222, 160, 148), min(1, abs(s)) * 0.34 * drift)
+            c = mix(c, (226, 206, 150) if t > 0 else (176, 150, 96), min(1, abs(t)) * 0.22 * drift)
             px.append(c)
     im.putdata(px)
     im = im.resize((size, size), art.Image.BICUBIC)
@@ -456,7 +456,7 @@ def shelf(path):
 
 
 def open_art(a):
-    chrome(f"{a}/vt100_chrome.png")
+    chrome(f"{a}/vt100_chrome.png", drift=0.4)
     shelf(f"{a}/vt100_perf.png")
     pics, seen = [], set()
     for q in (*lay.CHIPS, *lay.AVO):

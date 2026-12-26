@@ -13,7 +13,7 @@ from machines.ibm5160_open_art import COLOURS, pack
 
 INK, PALE = (24, 24, 26), (226, 226, 220)
 OWN = {
-    "cap": (192, 190, 180), "bezel": (150, 151, 150), "line": (190, 192, 190), "plate": (214, 214, 208), "black": (30, 31, 33), "bay": (20, 20, 22),
+    "cap": (236, 235, 229), "bezel": (158, 160, 160), "line": (146, 149, 149), "plate": (232, 232, 227), "black": (30, 31, 33), "bay": (20, 20, 22),
     "crackle": (38, 39, 42), "card": (188, 164, 112), "pellet": (60, 104, 124), "pellet2": (168, 74, 48), "chassis": (156, 158, 154), "tape": (222, 214, 190),
 }  # fmt: skip
 
@@ -83,8 +83,8 @@ def plate(k=10, ss=3):
     at = dict(zip(range(12), (13.7, 23.8, 33.6, 42.4, 51.1, 60.8, 72.0, 0, 85.1, 93.9, 103.6, 112.5), strict=True))
     for i, c in enumerate("CONTROL DATA"):
         write(d, c, 0, 8.2, 11.8, q, PALE, w=0.6 if c in "ACONRD" else 0.53, t=0.2, x0=at[i])
-    write(d, "PRINTER", 155.5, 11.6, 4.8, q, (70, 70, 70), w=0.6, gap=0.3, t=0.17)
-    write(d, "501", 205.5, 9.6, 9.0, q, (60, 60, 60), w=0.52, gap=0.36, t=0.14)
+    write(d, "PRINTER", 155.5, 11.6, 4.8, q, (44, 44, 46), w=0.6, gap=0.3, t=0.17)
+    write(d, "501", 205.5, 9.6, 9.0, q, (40, 40, 42), w=0.52, gap=0.36, t=0.14)
     return smaller(im, ss)
 
 
@@ -99,7 +99,7 @@ def legend(text, w, h, k=16, ss=3):
     rows = text.split("|")
     for i, s in enumerate(rows):
         write(
-            d, s, w / 2, h * 0.56 - 1.9 + (i - (len(rows) - 1) / 2) * 6.6, 3.9, q, (*INK, 255), w=0.5, gap=0.29, t=0.165
+            d, s, w / 2, h * 0.53 - 2.35 + (i - (len(rows) - 1) / 2) * 7.4, 4.7, q, (*INK, 255), w=0.46, gap=0.25, t=0.15
         )
     return smaller(im, ss)
 

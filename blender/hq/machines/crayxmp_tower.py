@@ -258,7 +258,7 @@ def open_column(m, arts):
     for i in range(4):
         h = STACKH / 4
         out.append(geo.decal("print", 256, h, (0, y, z0 + h * (i + 0.5)), (1, 0, 0), (0, 0, 1), m["print"], arts["stack"]))
-    out.append(geo.box("head", (256, 3, lay.DOOR[1] - 10 - z1), (0, y - 0.5, z1), m["cx_alu"], 0))
+    out.append(geo.box("head", (256, 3, lay.DOOR[1] - 10 - z1), (0, y - 0.5, z1), m["cx_grey"], 0))
     out.append(geo.box("sill", (256, 14, 26), (0, y - 2, z0 - 28), m["cx_black"], 1, 1))
     out.append(geo.box("sill", (256, 3, z0 - lay.DOOR[0]), (0, y + 1, lay.DOOR[0]), m["cx_alu"], 0))
     out.append(geo.box("tab", (74, 5, 12), (0, y - 4, lay.DOOR[1] - 30), m["cx_black"], 1, 1))
@@ -269,16 +269,20 @@ def open_column(m, arts):
     for i in range(lay.MODULES):
         for j in (0, 1):
             z = z0 + (i + 0.5 * j + 0.25) * p
-            bars.append((-78, 48, y - 15, y, z - 1.9, z + 1.9))
-            for x, k in ((-117.5, i * 7 + j * 3), (82, i * 5 + j * 4 + 1)):
-                if k % 11 not in (2, 5, 9):
-                    plugs.append((x + k % 3, x + 8 + k % 4, y - 3 - k % 3, y, z - 1.8, z + 1.8))
-            d = 4.4 * math.sin(i * 0.9 + 2 * math.sin(i * 0.31))
-            wires.append([(51, y - 9, z), (59, y - 15, z + d * 0.7), (68, y - 14, z + d), (80, y - 6, z)])
+            bars.append((-78, 46, y - 15, y, z - 1.7, z + 1.7))
+            for x, k in ((-115, i * 7 + j * 3), (79, i * 5 + j * 4 + 1)):
+                if k % 11 not in (2, 9):  # soft red sleeves of uneven length, photo 241
+                    plugs.append((x + k % 4, x + 15 + k * 3 % 7, y - 3 - k % 5, y, z - 2.6, z + 2.4))
+            d = 2.6 * math.sin(i * 0.9 + 2 * math.sin(i * 0.31))
+            wires.append([(55, y - 10, z + 0.6), (61, y - 16, z - 3.4 + d * 0.5), (69, y - 17, z - 5.0 + d), (76, y - 12, z - 2.2 + d), (82, y - 6, z + 1.2)])
+    # two dark cords tie the plates together from top to bottom; in short lengths, for the shade map
+    cut = STACKH / 24
+    cords = [(x - 1, x + 1, y - 16.6, y - 15.2, z0 + cut * i, z0 + cut * (i + 1)) for x in (-38, 14) for i in range(24)]
+    out.append(slabs("cords", cords, m["cx_wire"]))
     out.append(slabs("bars", bars, m["cx_bar"]))
     out.append(slabs("plugs", plugs, m["cx_red"]))
     for w, c in ((wires, "cx_white"),):
-        out.append(ribbons("wires", w, 1.7, m[c]))
+        out.append(ribbons("wires", w, 1.25, m[c]))
     return out
 
 

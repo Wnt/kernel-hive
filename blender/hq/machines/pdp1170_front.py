@@ -128,7 +128,7 @@ def hub(m, x, z, y, turn, r=37.5):
 
 def reel(m, arts, x, z, y):
     """DECtape reel, 104 mm: a plain ring with the maker's name pressed in."""
-    n = 40
+    n = 64
     prof = [(33.5, 0), (33.5, -17), (34.5, -18), (50.6, -18), (52, -16.6), (52, -12), (49.5, -11), (49.5, -7), (52, -6), (52, 0)]
     loops = [[geo.Vector((x + r * math.cos(2 * math.pi * i / n), y + d, z + r * math.sin(2 * math.pi * i / n))) for i in range(n)] for r, d in prof]
     # the print is a ring too: a square one would cover the hole in the far version

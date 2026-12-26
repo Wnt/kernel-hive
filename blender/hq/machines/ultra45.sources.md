@@ -43,6 +43,11 @@ The photos were looked at and measured; nothing of them is in this repo. MEASURE
 
 Left out: serial and asset labels, the stickers of the used machine, approval numbers that cannot be read, the names pressed into the card's bracket, the power cords.
 
+Second look, 26 December 2026, each against the Handbook's front zoom: behind the front mesh all is dark now, with five faint lines
+where the drive carriers and the bay's floor end (four grey blocks before); the eject bar and the power button lie close in the panel,
+without a black ring; the unlit lamps and the "Ultra 45" plate are darker, the letters of the badge less white.
+The far version has a sheet of 2048 px and a front mesh as dark as the near one looks from the same place.
+
 ## Lamps and parts that open
 
 Code: `ultra45_live.py`. SM = service manual 819-1892-12.

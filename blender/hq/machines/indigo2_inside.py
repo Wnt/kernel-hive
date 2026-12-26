@@ -84,7 +84,8 @@ def chassis(m, arts):
     for z in (95.0, 40.0):
         pic(k, "plugplate", (155.6, PLUGS - 0.1, z), X, Z, 114, 34)
         socket(k, 155.6, PLUGS, z)
-    k.at(-121.7, BOX[2], 58.4).box(5, 0.6, 5, "slot")
+    k.at(-121.7, BOX[2], 58.4).tube([(3.6, 0.2), (3.6, -0.8), (2.2, -1.0)], "slot", "y", 16)
+    k.at(-121.7, BOX[2], 58.4).tube([(2.2, -0.9), (1.6, -1.9), (0.3, -2.3)], "ivoryd", "y", 12)
     for x, z in ((-120.0, 98.0), (92.0, 85.0), (92.0, 115.0)):
         k.at(x, FRONT - (3.4 if x < 0 else 0.6), z).box(2.6, 0.6, 2.6, "steeld", floor=True)
     return [*out, k.make("bits_chassis", m["inside"])]

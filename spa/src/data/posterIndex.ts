@@ -126,6 +126,12 @@ const POSTER_INDEX = {
   "freedos": {
     "hero": "/posters/freedos/desktop.webp"
   },
+  "g3aio": {
+    "hero": "/posters/g3aio/desktop.webp"
+  },
+  "g5": {
+    "hero": "/posters/g5/desktop.webp"
+  },
   "gt40": {
     "hero": "/posters/gt40/desktop.webp"
   },
@@ -368,6 +374,9 @@ const POSTER_INDEX = {
   },
   "ubuntu": {
     "hero": "/posters/ubuntu/desktop.webp"
+  },
+  "v120": {
+    "hero": "/posters/v120/desktop.webp"
   },
   "vax43bsd": {
     "hero": "/posters/vax43bsd/desktop.webp"

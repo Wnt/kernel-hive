@@ -16,12 +16,13 @@ SWATCH = {
     "steel": (176, 178, 178),
     "edge": (18, 19, 20),
 }
-LOGO = (92, 112, 158)
+LOGO = (112, 128, 166)
 
 
 def tile(k=20):
-    im, d, s = canvas(23, 14, LOGO, k)
-    im.alpha_composite(hp_mark(round(12.6 * s), (226, 230, 236), LOGO), (round(5.2 * s), round(0.7 * s)))
+    """The maker's mark: the strokes of h and p run out through the upper and lower edge of the tile."""
+    im, _, s = canvas(23, 14, LOGO, k)
+    im.alpha_composite(hp_mark(round(14.0 * s), (226, 230, 236), LOGO), (round(4.5 * s), 0))
     return done(im)
 
 

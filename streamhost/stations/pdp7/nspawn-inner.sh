@@ -20,6 +20,8 @@ done
 
 cd /work
 export DISPLAY="$DISP"
+# SIMH writes the registers here for the lamps of the 3D model: work/lamps.bin of the station.
+export PDP7_LAMPS=/work/lamps.bin
 /opt/pdp7/bin/pdp7-glass /opt/pdp7/bin/pdp7 /opt/pdp7/unixv0.simh /opt/pdp7/image.fs /work >/work/glass.log 2>&1 &
 # bash takes a signal only between commands or in wait: without this a reset waits 10 s for the KILL.
 trap 'exit 0' TERM INT

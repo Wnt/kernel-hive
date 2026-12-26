@@ -1,6 +1,6 @@
 """Where everything sits inside the Indigo2. The three slot boards and the processor module are read from straight photos of the loose
 boards, squared up: millimetres from the left edge (front of the machine; for the module its rear) and from the top edge of the photo.
-Sheet metal: photo of the open machine, camera solved. The processor board has no photo of its own: its chips are ESTIMATES.
+Sheet metal: photo of the open machine, camera solved. The processor board has no photo of its own: see MAINCHIPS.
 """
 
 import random
@@ -115,10 +115,42 @@ MOD_HOLES = [(96, 30), (96, 95)]
 # processor board in the machine's own x and y; its upper face at MAIN_Z
 MAIN = (-208.0, -158.0, 84.0, 217.0)
 MAIN_Z = 14.0
-SIMM_Y = [19.0 + 8.0 * i for i in range(12)]
+SIMM_Y = [160.4 - 12.4 * i for i in range(12)]  # bank A at the rear, bank C under the drive tray
 SIMM_X = (-60.0, 48.0)
-FITTED = (0, 1, 2, 3)
-MAINCHIPS = [(-160, 60, 34, 34), (-160, 12, 34, 34), (-120, 130, 28, 28), (-170, 120, 28, 28), (-40, 150, 24, 24), (20, 150, 24, 24), (-150, -60, 28, 28), (-110, -40, 20, 20), (-190, 170, 18, 18), (-110, 176, 14, 14), (66, 120, 12, 18), (66, 60, 12, 18), (66, 20, 12, 18), (-185, -40, 14, 22), (-185, -80, 14, 22), (-130, -110, 12, 22), (-150, -110, 12, 22), (-170, -110, 12, 22), (50, 176, 12, 8), (-10, 176, 12, 8), (-60, 176, 12, 8), (-84, 90, 10, 22), (-84, 60, 10, 22)]  # fmt: skip
+FITTED = (8, 9, 10, 11)  # the guide fills bank C first
+# Rows of the later sister board (IP28), read from photos of the opened machine; the three large ones also from figure 8-38 of the guide.
+MAINCHIPS = [
+    (-98, 186, 14, 13, "asic"),
+    (-117, 182, 18, 18, "adaptec"),
+    (-106, 153, 27, 27, "intel_a"),
+    (-106, 119, 32, 32, "intel_b"),
+    (-106, 82, 32, 32, "intel_b"),
+    (-137, 58, 32, 32, "intel_c"),
+    (-124, 10, 34, 34, "lsi_eiu"),
+    (-95.6, 6, 12, 12, "asic"),
+    (-112, 57, 9, 14, "asic"),
+    (-148, 84, 8, 13, "asic"),
+    (25, -112, 38, 38, "asic"),
+    (-20, 174, 13, 13, "level"),
+    (4, 174, 13, 13, "maxim"),
+    (32, 177, 23, 23, "asic"),
+    (-28, 187, 13, 8, "asic"),
+    (-12, 187, 13, 8, "asic"),
+]
+MAINCHIPS += [(x, 173, 10, 6, "soic") for x in (-67, -54, -41)]
+MAINCHIPS += [(x, y, 7, 11, "soic") for x in (-172, -190) for y in (92, 74, 56, 38, 20, 2, -16, -34)]
+MAINCHIPS += [(x, -76, 14, 22, "asic") for x in (-190, -160, -130)] + [
+    (x, -40, 7, 11, "soic") for x in (-150, -134, -118)
+]
+MAINCHIPS += [(x, y, 11, 7, "soic") for x in (-36, -14, 8, 30) for y in (-76, -52, -28)]
+MAIN_CANS = [(-94, 52, 8, 11), (-94, 37, 8, 11), (-94, 22, 8, 11), (-128, 34.5, 11, 8)]
+MAIN_PROMS = [(-132, 106), (-132, 92)]
+MAIN_COILS = [(-148, 104), (-159, 104)]
+MAIN_TANTS = [(-156, 30), (-150, 18), (-158, 6), (-148, -8), (-104, -20)]
+MAIN_BLUES = [(-110, y) for y in (38.0, 41.4, 44.8)]
+CLOCK = (-55.0, 189.0, 37.0, 15.0)  # clock chip with its battery, on the photo of the sister board
+AUDIO = (-206.0, 117.0, -129.0, 197.0)  # small board on top of the processor board, by the audio jacks
+AUDIO_Z = 9.0
 
 # backplane, seen from the slot boards: a runs to the front from BP_Y, height from BP_Z
 BP_X, BP_Y, BP_Z = -83.6, 192.0, 13.0
@@ -171,5 +203,18 @@ def small(name):
 
 def main_small():
     """Small parts of the processor board, y upwards in the machine's frame."""
-    keep = [*MAINCHIPS, (-6, 63, 116, 100), (-84, 40, 12, 310), (-10, 205, 180, 22), (-150, 208, 110, 16)]
-    return scatter("main", keep, (MAIN[0] + 6, MAIN[1] + 38, MAIN[2] - 5, MAIN[3] - 6), 170)
+    keep = [q[:4] for q in (*MAINCHIPS, *MAIN_CANS, CLOCK)] + [
+        (-6, 92, 122, 152),
+        (-84, 40, 12, 310),
+        (-10, 205, 180, 22),
+    ]
+    keep += [
+        (-150, 208, 110, 16),
+        (-167, 157, 80, 84),
+        (-72, 100, 10, 80),
+        (32, 194, 46, 10),
+        (-110, 41, 22, 12),
+        (54, -94, 12, 110),
+    ]
+    keep += [(x, y, 12, 14) for x, y in (*MAIN_PROMS, *MAIN_COILS, *MAIN_TANTS)]
+    return scatter("main", keep, (MAIN[0] + 6, MAIN[1] + 38, MAIN[2] - 5, MAIN[3] - 6), 230)

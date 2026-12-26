@@ -31,7 +31,7 @@ def materials(a):
         "shell": pl.material("shell", "#b9b4a4", 0.65),
         "rust": pl.material("rust", "#875d52", 0.6, normal=0.3, **g),
         "steel": pl.material("steel", "#c6c7c4", 0.3, 0.9),
-        "plated": pl.material("plated", "#77747a", 0.34, 0.75),
+        "plated": pl.material("plated", "#8d8488", 0.3, 0.5),
         "gold": pl.material("gold", "#b7995a", 0.35, 0.8),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/ps2m80_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=plates),

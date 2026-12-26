@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (133 of the 135
+//    - transport   : how its LIVE framebuffer texture is obtained (136 of the 138
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 133 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 136 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -266,6 +266,9 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   pdp7:        { osId: 'pdp7', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#B08A3E', eraLabel: '1964 · DEC PDP-7 — the machine Unix was born on' }, // ideal: the PDP-7 with its Teletype and display
   trs80m3:     { osId: 'trs80m3', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#dfe3ea', eraLabel: '1980 · Tandy Radio Shack · LDOS and BASIC' },
   besm6:       { osId: 'besm6', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#A8483C', eraLabel: '1968 · BESM-6 — the big computer of Soviet science' }, // ideal: the BESM-6 with its desks and lamps
+  v120:        { osId: 'v120', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#594fbf', eraLabel: '2001 · Sun Fire V120 · Solaris 9 and CDE', pointerRel: false },
+  g3aio:       { osId: 'g3aio', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#7f9fb0', eraLabel: '1998 · Power Macintosh G3 All-in-One · Mac OS 8.1' },
+  g5:          { osId: 'g5', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#9AA3AD', eraLabel: '2005 · Mac OS X 10.4 Tiger — Power Mac G5', pointerRel: false },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */
