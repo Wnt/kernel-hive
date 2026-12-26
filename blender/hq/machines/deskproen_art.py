@@ -14,7 +14,7 @@ from machines import deskproen_badges as badges
 RED, GREY = (190, 38, 32), (72, 76, 80)
 SEMI, SEMI_I, SANS, SANS_B = "Lato:semibold", "Lato:semibold:italic", "Nimbus Sans", "Nimbus Sans:bold"
 SWATCH = {"dark": "#17181a", "black": "#1b1c1f", "void": "#070708", "gold": "#b39a5a", "led": "#2c352c", "ledon": "#9cff3a",
-          "salmon": "#cf9a86", "switch": "#d97a62", "flap": "#5f584b", "tray": "#2c2d2f", "well": "#121214", "kled": "#70706e", "green": "#1d8a4c", "groove": "#8d8d86", "plugblue": "#1f45a8", "vcable": "#d6d5cf", "cable": "#d2cec4",
+          "salmon": "#cf9a86", "switch": "#d97a62", "flap": "#746b5e", "tray": "#2c2d2f", "well": "#121214", "kled": "#70706e", "green": "#1d8a4c", "groove": "#8d8d86", "plugblue": "#1f45a8", "vcable": "#d6d5cf", "cable": "#d2cec4",
           "purple": "#6d5a94", "mint": "#2f8f63", "wheel": "#8b8c8b", "foot": "#a39c90", "ball": "#6f7374", "button": "#dcdbd3", "under": "#8f918f", "pad": "#9c9e8d"}  # fmt: skip
 
 # corner lists: x, y and the radius of the corner, on a 1410 x 205 field, y down
@@ -169,6 +169,26 @@ def cd_mark():
     p.line([(9.2, 4.4), (6.9, 4.4), (6.9, 5.9), (9.0, 5.9), (9.0, 7.6), (6.5, 7.6)], 0.8, w)
     p.line([(13.2, 4.4), (10.6, 4.4), (10.6, 7.6), (13.2, 7.6)], 0.8, w)
     return p.mask()
+
+
+def cdrw_mark():
+    """The printed mark on the tray of the CD-RW drive: outlined disc letters over the words Recordable and ReWritable."""
+    from PIL import ImageChops, ImageFilter
+
+    ink = (92, 96, 100, 255)
+    big, k = cd_mark().resize((14 * 60, 9 * 60), art.Image.LANCZOS), 60
+    rim = ImageChops.subtract(big.filter(ImageFilter.MaxFilter(7)), big.filter(ImageFilter.MinFilter(11)))
+    rim.paste(big.crop((0, 0, 14 * k, round(2.2 * k))), (0, 0))
+    rim.paste(0, (0, 0, round(3.2 * k), round(2.2 * k)))
+    letters = art.Image.new("RGBA", big.size, ink[:3])
+    letters.putalpha(rim)
+    p = Pad(13.6, 12.6, 22)
+    p.box(0.15, 7.6, 13.3, 4.8, 0.7, None, ink, 0.22)
+    p.box(0.15, 7.6, 13.3, 2.5, 0.5, (74, 78, 80, 255))
+    p.text("Recordable", 6.8, 9.6, 1.35, SANS, (232, 232, 226, 255), "ms", 11.8)
+    p.text("ReWritable", 6.8, 11.85, 1.35, SANS, ink, "ms", 11.8)
+    p.paste(letters, 0.3, -0.3, 13.0)
+    return p.done()
 
 
 def psu_label():
@@ -569,6 +589,7 @@ def artwork(a):
     put("v230", art.text("230", SANS_B, 90, (244, 226, 220)))
     put("usbpins", usb_pins())
     put("cd", embossed(cd_mark(), 2))
+    put("cdrw", cdrw_mark())
     put("caution", embossed(caution(), 2))
     put("jacksigns", embossed(jack_signs(), 2))
     put("earth", embossed(earth(), 2))

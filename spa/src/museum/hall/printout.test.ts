@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MACHINE_PRINTERS } from './machinePrinters';
-import { FANFOLD, ROLL, WIDE_BARS } from './forms';
+import { FANFOLD, FANFOLD_128, ROLL, WIDE_BARS } from './forms';
 import { grownBy } from './paperwork';
 import { blocksOf as cut, lengthOf, sheetOf, wordsOf } from './printout';
 
@@ -72,6 +72,13 @@ describe('folded forms', () => {
     expect(rows).toHaveLength(70);
     expect(rows[63].y).toBeCloseTo(1100);
     rows.forEach(({ y }, i) => expect(y).toBeCloseTo(50 + i * (100 / 6)));
+  });
+
+  it('of twelve inches have 72 lines, and Russian is read out too', () => {
+    const [{ rows, high }] = cut(`КОНЕЦ РАБОТЫ\n${lines(70)}`, FANFOLD_128);
+    expect([rows.length, high]).toEqual([71, 2400]);
+    expect(rows[69].y).toBeCloseTo(1200);
+    expect(wordsOf(cut('  ИТМ И ВТ  ИМ. ЛЕБЕДЕВА', FANFOLD_128)[0])).toBe('ИТМ И ВТ ИМ. ЛЕБЕДЕВА');
   });
 
   it('do not go on without end', () => {

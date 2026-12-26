@@ -58,7 +58,7 @@ def folded(k, pts, y, w=51.0, step=-0.6, plain=None):
         for j in range(7):  # between two creases one edge bellies out more than the other: that catches the light
             t = j / 6
             deep, belly = y + step * (i + t), 4 * t * (1 - t)
-            lift = (4.2, 0.6) if i % 2 else (0.6, 4.2)
+            lift = (6.0, 1.0) if i % 2 else (1.0, 6.0)
             rows.append(
                 k._add(
                     [
@@ -87,15 +87,15 @@ def spot(px, py, y=48.0):
     return lay.front(px, py + 1326.4, y)
 
 
+LAYER = 5.0  # from one flat cable of the heap to the next one in front of it
+
 # Plug (slot, height) or None, then the creases as pixels of C2, then where it goes round the cage's left side: how far
-# out, how much it climbs there. From the board outwards.
+# out, how much it climbs there, and whether it lies on edge or flat. From the board outwards. Four broad folds, as C2 shows them.
 HEAP = (
-    (None, ((262, 420), (268, 600), (455, 660), (345, 905), (560, 985)), None),
-    ((25, 500), ((527, 737), (625, 737), (590, 585), (440, 690), (545, 940), (290, 900)), (0, 60)),
-    ((16, 446), ((821, 868), (715, 868), (690, 690), (545, 700), (520, 925), (290, 965)), (4, 40)),
-    ((19, 520), ((745, 688), (655, 688), (690, 885), (290, 770)), (8, 34)),
-    ((16, 588), ((821, 523), (742, 523), (785, 755), (560, 700), (490, 905), (290, 890)), (12, 80)),
-    ((19, 430), ((745, 907), (640, 907), (610, 1110), (290, 960)), (16, 16)),
+    (None, ((258, 404), (288, 626), (577, 596), (517, 800)), None),
+    ((19, 588), ((745, 523), (669, 523), (707, 745), (290, 815)), (0, 60, "edge")),
+    ((16, 588), ((821, 523), (739, 523), (769, 790), (421, 891), (294, 644)), (6, 70, "flat")),
+    ((16, 446), ((821, 868), (577, 868), (625, 1029), (290, 945)), (12, 40, "edge")),
 )
 
 
@@ -109,9 +109,13 @@ def cage_cables(k):
             x, z = s(plug[0]) + 7, plug[1]
             bar(k, x - 4, x + 4, f - 9, f + 6, z - 29, z + 29, "plugblue")
             pts[0], pts[1] = (x, z), (pts[1][0], z)
-        start, (e, d, n) = folded(k, pts, f - 2.5 - 3.9 * i)
+        start, (e, d, n) = folded(k, pts, f - 2.5 - LAYER * i)
         if wrap:
-            out, rise = wrap
+            out, rise, how = wrap
+            if how == "flat":  # goes on upwards and bends back over beside the cage
+                way = [(e.x - 9, f + 6, e.z + 30), (e.x - 14, f + 70, e.z + rise), (e.x - 16, f + 190, e.z + rise * 1.6)]
+                lead_on(k, (e, d, n), way, [n if n.x > 0 else -n, SIDE, SIDE])
+                continue
             q = xl - 40 - out
             lead_on(
                 k,
