@@ -296,7 +296,7 @@ def objects(a, arts):
     )
     base += take(c["panel_memory"], "d_i_s")  # the marks beside the cover are printed on the case
     cover, bezel = inlid.split(take(top, "lidshell")[0], w)
-    outer = take(top, "d_lidlights", "d_lenovo_lid", "p_badge", "d_lit_lid", "feed")
+    outer = take(top, "d_lidlights", "d_lenovo_lid", "p_badge", "lidsymbol", "feed")
     edge = take(top, "panel_edge")
     obs = {
         "battery": c["panel_battery"],

@@ -13,6 +13,7 @@ import art
 import ports
 
 from machines import x200_keys as keys
+from machines import x200_live as live
 from machines import x200_marks as mk
 from machines.x200_marks import WHITE, clear
 
@@ -25,10 +26,10 @@ SANS, BOLD, NARROW, NBOLD, CJK = (
 )
 BLACK = (35, 35, 38)
 PRINT = (196, 198, 200)
-GREEN, OFF = (24, 255, 10), (112, 114, 118)
+OFF, OFFLID = (112, 114, 118), (92, 94, 98)
 SWATCH = {"dark": "#141416", "void": "#060607", "trayc": "#1b1c1e", "rubber": "#2c2d30", "socket": "#1a1b1d", "gold": "#b99648", "silver": "#c3c5c8", "copper": "#7d4a2c",
           "blue": "#2f6fa8", "teal": "#2f8fb0", "pink": "#b8665f", "yellow": "#b8952e", "green": "#2b7a3c", "board": "#1f7a4a", "grey": "#77797d", "plug": "#5d5f64", "spring": "#9a9a92",
-          "white": "#d9d8d2", "brass": "#a98a4a", "usbw": "#c9c5b8", "cardc": "#26272a", "cordc": "#1a1a1c", "lens": "#8f9490", "sensor": "#5c2c12"}  # fmt: skip
+          "white": "#d9d8d2", "brass": "#a98a4a", "usbw": "#c9c5b8", "cardc": "#26272a", "cordc": "#1a1a1c", "lens": "#8f9490", "sensor": "#5c2c12", "off": "#707276", "offlid": "#5c5e62"}  # fmt: skip
 
 
 def bars(s, x0, y0, x1, y1, ink, seed=3):
@@ -402,32 +403,20 @@ def grid(w, h, draw, k=30, ink=WHITE):
     return s.done()
 
 
-def bold(pic, on):
-    """Lit symbols glow a little over their edges: the photos show them fuller than the unlit ones."""
-    return pic.filter(ImageFilter.MaxFilter(5)) if on else pic
+def lights():
+    """The ten symbols over the hinge, unlit; the lamps (x200_live.py) are the same symbols cut out."""
+    s = clear(52, 6.5, 30, OFF)
+    for _, x, f in live.BAR:
+        f(s, x - live.MIDDLE + 26, 3.25, live.SIZE, OFF)
+    return s.done()
 
 
-def lights(lit):
-    """The ten symbols over the hinge; lit as with the charger plugged in and the radio on."""
-    s = clear(52, 6.5, 30, GREEN if lit else OFF)
-    y = 3.25
-    for x, f, on in ((113, mk.antenna, 1), (118.2, mk.bluetooth, 0), (123.4, mk.mast, 0), (140.2, mk.disk, 0), (145.2, mk.power, 1), (149.8, mk.battery, 1),
-                     (154.6, mk.mains, 1), (159.4, mk.moon, 0)):  # fmt: skip
-        if on == lit:
-            f(s, x - 110, y, 2.75, GREEN if on else OFF)
-    for x, t in () if lit else ((130.6, "1"), (135.4, "A")):
-        mk.padlock(s, x - 110, y, 2.6, OFF, t)
-    return bold(s.done(), lit)
-
-
-def lidlights(lit):
-    s = clear(25.4, 7.4, 30, GREEN if lit else OFF)
-    if not lit:
-        s.rect(0.2, 0.2, 25.2, 7.2, t=0.35, line=(92, 94, 98), r=3.5)
-    for x, f, c in ((9.6, mk.battery, GREEN), (15.4, mk.mains, GREEN), (21.0, mk.moon, OFF)):
-        if (c == GREEN) == bool(lit):
-            f(s, x, 3.7, 3.0, c)
-    return bold(s.done(), lit)
+def lidlights():
+    s = clear(25.4, 7.4, 30, OFF)
+    s.rect(0.2, 0.2, 25.2, 7.2, t=0.35, line=(92, 94, 98), r=3.5)
+    for _, x, f in live.LID:
+        f(s, x, live.WINDOW[1], 3.0, OFFLID)
+    return s.done()
 
 
 def under_icons(s, x, y, what, way):
@@ -477,14 +466,7 @@ def artwork(a):
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.convert("RGB").save(f"{a}/x200_plates.png")
 
-    g = [("lights", lights(0)), ("lidlights", lidlights(0))]
-    # the lit symbols are prints of their own, cut close, so that they cover none of the others
-    for n, x0, x1, y0, y1, pic in (
-        ("lit_radio", 0.8, 5.4, 1.0, 5.5, lights(1)),
-        ("lit_power", 32.8, 47.2, 1.0, 5.5, lights(1)),
-        ("lit_lid", 7.4, 17.6, 1.5, 5.9, lidlights(1)),
-    ):
-        g.append((n, pic.crop(tuple(round(q * 30) for q in (x0, y0, x1, y1)))))
+    g = [("lights", lights()), ("lidlights", lidlights())]
     g.append(("lenovo_strip", grid(21, 4.4, lambda s: mk.lenovo(s, 0.5, 4.0, 20))))
     g.append(
         (
