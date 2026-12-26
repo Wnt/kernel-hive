@@ -5,51 +5,32 @@ import openable as op
 import pipeline as pl
 
 from machines import ibmz14 as closed
+from machines import ibmz14_incard as cards
+from machines import ibmz14_incool as cool
+from machines import ibmz14_incpc as cpc
 from machines import ibmz14_inside as inn
 from machines import ibmz14_layout as lay
 from machines import ibmz14_live as live
-from machines.ibmz14_shape import Sheet
 
-STEPS = ["Open the front doors", "Swing out the console", "Slide out a server, a battery and a power converter", "Slide out an I/O drawer and one of its cards",
-         "Unplug and slide out a processor drawer", "Lift out the water line, a processor module and a memory module", "Uncouple the hoses and pull out a pump",
-         "Open the rear doors", "Pull out a blower of the radiator"]  # fmt: skip
+STEPS = ["Open the front doors", "Swing out the console", "Slide out a server, a battery and a power converter", "Open the rear doors",
+         "Pull out a blower of the radiator", "Uncouple the hoses and pull out a pump", "Slide out an I/O drawer and two of its cards",
+         "Unplug and slide out a processor drawer", "Take off its covers and lift out the water line",
+         "Take out a processor module, memory and cards"]  # fmt: skip
 D = lay.RECESS
 AX, ZX = lay.FRAMES["a"], lay.FRAMES["z"]
 OWN = {
     "server_0": "server",
     "battery_a": "battery",
     "converter_0": "converter",
-    "io_0": "io_drawer",
-    "cpc_0": "cpu_drawer",
+    "io_0": "drop",  # both fronts are drawn again, without the cards that come out
+    "cpc_0": "drop",
     "cpc_cords": "cpu_cords",
     "pump_0": "pump",
     "pump_hoses": "pump_hoses",
     "blower_2": "blower",
 }
-CARD = 6  # the I/O card that comes out
-
-
-def manifold(s, z):
-    """Water line of the processor drawer: a square pipe across it, a bent feed, and a short hose to both ends of every cold plate."""
-    d = D + 14
-    top = z + 128
-    s.block(52, 696, d + inn.MANIFOLD[0], d + inn.MANIFOLD[1], top, top + 18, "zx_steel")
-    for x in inn.CP:
-        for q, y in ((-1, 14), (1, 86)):
-            s.cord(
-                [
-                    (x + 14, d + inn.CP_D[0] + y, z + 88),
-                    (x + 14, d + inn.CP_D[0] + y + 4, z + 112),
-                    (x + 18 + q * 6, d + 490, z + 130),
-                    (x + 18 + q * 6, d + 522, z + 136),
-                ],
-                5,
-                "zx_cord",
-                6,
-                4,
-            )
-    s.wire([(607, d + 522, top + 9), (607, d + 420, top + 22), (590, d + 262, top + 20)], 8, "zx_steel", 8)
-    s.wire([(641, d + 522, top + 9), (641, d + 262, top + 20)], 8, "zx_steel", 8)
+OUT = 920  # how far the processor drawer comes out
+SHOW = lay.Y0 - 470  # depth at which the parts taken out stand, their faces to the visitor
 
 
 def build(a, arts):
@@ -61,6 +42,9 @@ def build(a, arts):
     m["inside"] = pl.material(
         "inside", "#ffffff", 0.5, tex=f"{a}/ibmz14_inside.png", shine=f"{a}/ibmz14_inside_shine.png"
     )
+    for im in op.bpy.data.images:  # half the size is enough for the gloss of the fronts here, and saves a download
+        if im.name.startswith("ibmz14_shine"):
+            im.scale(im.size[0] // 2, im.size[1] // 2)
     parts = []
 
     doors = {n: [] for n in live.HINGES}
@@ -77,15 +61,20 @@ def build(a, arts):
         if o not in keep:
             op.bpy.data.objects.remove(o)
 
+    sheet_of = lambda d, n: d.setdefault(n, closed.Sheet(arts))  # noqa: E731
     made, sheet = closed.grouped(
         arts,
         lambda key, group: (
             OWN.get(key) or ("console" if group == "console" else "cords" if group == "wires" else "rest")
         ),
     )
-    closed.stock(sheet, (CARD,))
+    closed.stock(sheet)
     closed.wires(sheet)
+    made.pop("drop")
     new = {}
+
+    def own(name):
+        return sheet_of(made, name)
 
     def inner(name, frame, rear=False):
         s = new.setdefault(name, inn.Inner(arts))
@@ -104,16 +93,15 @@ def build(a, arts):
     inn.body(s, lay.PCIE_A[0] + 1, lay.PCIE_A[0] + 615, lay.PCIE_A[1] + 1, lay.PCIE_A[1] + 288, d0=D + 70)
     for z in lay.CPC_Z[1:]:
         inn.body(s, lay.CPC_X + 1, lay.CPC_X + 655, z + 1, z + 172, deep=560)
-    x = lay.PUMPS[1]
-    inn.body(s, x + 1, x + 151, 161, 734, d0=D + 126, deep=300)
-    s.block(40, 700, 700, 706, 760, 1980, "in_dark")
+    cool.pump(s, lay.PUMPS[1])
+    s.block(40, 700, 800, 806, 760, 1980, "in_dark")
     s = inner("rest", "z")
     s.block(40, 700, 700, 706, 110, 1980, "in_dark")
     s = inner("rest", "a", True)
     for i in (0, 1):
         x, z = lay.MDAS[i]
         inn.body(s, x + 1, x + 299, z + 1, z + 239, deep=150)
-    inn.radiator(inner("radiator", "a", True))
+    cool.radiator(inner("radiator", "a", True))
 
     inn.body(inner("server", "a"), lay.SE_AT[0] + 1, 679, lay.SE_AT[1] + 44, lay.SE_AT[1] + 87)
     z = lay.BATTERIES["a"][0]
@@ -121,36 +109,26 @@ def build(a, arts):
     z = lay.BPR_Z[0]
     inn.body(inner("converter", "z"), 102, 592, z + 1, z + 55, "top", deep=440)
     z = lay.PCIE_Z[0]
-    dark = made["io_drawer"].face("z")
-    x = lay.CARDS[CARD]
-    dark.block(x - 1, x + 23, D + 300, D + 302, z + 16, z + 212, "zx_void")
+    cards.front(own)
     inn.body(inner("io_drawer", "z"), lay.PCIE_X + 1, lay.PCIE_X + 615, z + 1, z + 288, d0=D + 70)
+    cards.slots(new["io_drawer"])
+    cards.ficon(inner("io_card", "z"))
+    cards.crypto(inner("crypto_card", "z"))
     z = lay.CPC_Z[0]
-    inn.drawer(inner("cpu_drawer", "a"), z)
-    inn.module(inner("cpu", "a"), inn.CP[-2], z)
-    inn.memory(inner("memory", "a"), inn.DIMMS[12], z)
-    water = Sheet(arts)
-    manifold(water.face("a"), z)
-    made["water"] = water
-    inn.body(inner("pump", "a"), 157, 307, 161, 734, d0=D + 126, deep=300)
-    x, z = lay.MDAS[2]
-    inn.body(inner("blower", "a", True), x + 1, x + 299, z + 1, z + 239, deep=150)
-    card = made["io_card"] = Sheet(arts)
-    slot = lay.CARDS[CARD] - lay.PCIE_X
-    zc, back = lay.PCIE_Z[0], D + 26
-    card.face("z")
-    for p, q, r, t, e in ((0, 34, 22, 194, 26), (1, 20, 21, 31, 33), (1, 196, 21, 207, 33)):
-        x = lay.PCIE_X + slot
-        card.proud(
-            x + p - 0.3,
-            x + r + 0.3,
-            zc + q,
-            zc + t,
-            back - e,
-            back - (2 if q == 34 else 20),
-            card.bit("pcie", lay.PCIE, (slot + p, q, slot + r, t)),
-        )
-    inn.card(inner("io_card", "z"), CARD, zc)
+    cpc.front(own)
+    cpc.drawer(inner("cpu_drawer", "a"), z)
+    cpc.cpu(inner("cpu", "a"), z)
+    cpc.cpu_cap(inner("cpu_cap", "a"), z)
+    cpc.sc_sink(inner("sc_sink", "a"), z)
+    cpc.memory(cpc.frame(inner("memory", "a"), z), cpc.BANKS[cpc.OUT_DIMM])
+    cpc.pol(cpc.frame(inner("regulator", "a"), z), cpc.POLS[cpc.OUT_POL], True)
+    cpc.water(inner("water", "a"), z)
+    cpc.cover(inner("fan_cover", "a"), z)
+    cpc.lid(inner("drawer_cover", "a"), z)
+    cpc.loose_card(inner("fanout", "a"), z, "fanout")
+    cpc.loose_card(inner("fsp", "a"), z, "fsp")
+    cool.pump(inner("pump", "a"), lay.PUMPS[0])
+    cool.blower(inner("blower", "a", True), *lay.MDAS[2])
 
     def obs(name):
         out = [s[name].make(name, m[mat]) for s, mat in ((made, "z14_print"), (new, "inside")) if name in s]
@@ -160,6 +138,25 @@ def build(a, arts):
         parts.append(op.Part(pid, name, objs, list(motions), note=note, **kw))
 
     go = lambda step, by, a=0, b=1: op.move(step, by, span=(a, b))  # noqa: E731
+
+    def carry(step, at, to, legs, turn=None, dy=0, tilt=0):
+        """Takes a part whose middle is `at` to the place `to`: legs are (from, to, axes), each doing what is left along its axes; an
+        axis with a number stops short by it. `turn` = (axis, degrees, from, to) about its own middle; `dy` is where the parent went."""
+        left, out = [q - p for p, q in zip(at, (to[0], to[1] + dy, to[2]))], []
+        for a, b, axes in legs:
+            by = [0.0, 0.0, 0.0]
+            for k, short in axes.items():
+                by[k] = left[k] - short
+                left[k] = short
+            out.append(op.move(step, tuple(by), span=(a, b)))
+        if turn:  # `tilt`: it also leans back, its face up to the visitor
+            both = [(turn[0], turn[1])] + ([((1, 0, 0), -tilt)] if tilt else [])
+            out.append(op.turn(step, at, *both, span=(turn[2], turn[3])))
+        return out
+
+    X, Y, Z = 0, 1, 2
+    ca = lay.CPC_Z[0]
+    inside = lambda x, y, z: (AX + x, lay.Y0 + D + 14 + y, ca + z)  # noqa: E731
     big, mid = (1024, 1024), (512, 512)
 
     def door(pid, name, step, note, a=0.0, b=1.0, deg=None):
@@ -178,7 +175,7 @@ def build(a, arts):
         "Two frames",
         rest + obs("rest"),
         note="The left frame, Z, holds the power and the input and output. The right one, A, holds the processors and their cooling.",
-        ao=(2048, 2048),
+        ao=(1536, 1536),
     )
     door("door_front_z", "Front door, frame Z", 1, "The blue mesh between the plates lets the cooling air in.", 0, 0.8)
     door("door_front_a", "Front door, frame A", 1, "The same relief as on the other door, with IBM's mark.", 0.2, 1)
@@ -215,83 +212,98 @@ def build(a, arts):
         [go(3, (0, -360, 0), 0.5, 1)],
         "One of six. They turn the mains into direct current for both frames.",
     )
+    card_at = lambda i: (ZX + lay.CARDS[i] + 10, lay.Y0 + D + 8 + 199, lay.PCIE_Z[0] + 114)  # noqa: E731
+    aside = (0, 0, 1)
     add(
         "io_drawer",
         "PCIe I/O drawer",
         obs("io_drawer"),
-        [go(4, (0, -430, 0), 0, 0.6)],
+        [go(7, (0, -430, 0), 0, 0.35)],
         "Thirty-two cards fit in it, sixteen at the front and sixteen at the rear.",
         ao=mid,
     )
-    add(
-        "io_card",
-        "I/O card",
-        obs("io_card"),
-        [go(4, (0, -230, 0), 0.6, 1)],
-        "It can be changed while the machine runs.",
-        parent="io_drawer",
-    )
-    add("cpu_cords", "Cords of the processor drawer", obs("cpu_cords"), [go(5, (0, -1150, 0), 0, 0.3), op.hinge(5, (0, lay.Y0 + 30, 1380), (1, 0, 0), -90, (0.25, 0.45)), go(5, (0, 0, -1310), 0.3, 0.55)],
+    for pid, name, slot, z, t, note in (
+        ("io_card", "I/O card", cards.FICON, 716, 0.3, "A FICON Express16S+ card with two optical ports for disks and tapes. It can be changed while the machine runs."),
+        ("crypto_card", "Crypto Express card", cards.CRYPTO, 905, 0.45, "A small adapter on a carrier board. It keeps the keys of a bank and wipes them if someone tampers with it."),
+    ):  # fmt: skip
+        at = card_at(slot)
+        legs = [
+            (t, t + 0.2, {Y: 80}),
+            (t + 0.2, t + 0.35, {Z: 0}),
+            (t + 0.35, t + 0.5, {X: 0}),
+            (t + 0.45, t + 0.55, {Y: 0}),
+        ]
+        add(pid, name, obs(pid), carry(7, at, (-470, SHOW - 30, z), legs, (aside, -90, t + 0.35, t + 0.47), 430, 33), note, parent="io_drawer", ao=(384, 384))  # fmt: skip
+    add("cpu_cords", "Cords of the processor drawer", obs("cpu_cords"), [go(8, (0, -1150, 0), 0, 0.3), op.hinge(8, (0, lay.Y0 + 30, 1380), (1, 0, 0), -90, (0.25, 0.45)), go(8, (0, 0, -1310), 0.3, 0.55)],
         "Links to the other drawers, to the I/O drawers and to the water.")  # fmt: skip
     add(
         "cpu_drawer",
         "Processor drawer",
         obs("cpu_drawer"),
-        [go(5, (0, -800, 0), 0.45, 1)],
+        [go(8, (0, -OUT, 0), 0.45, 1)],
         "One of four. Each holds up to six processor modules, a storage controller and 25 memory modules.",
         ao=big,
     )
-    add(
-        "water",
-        "Water line of the drawer",
-        obs("water"),
-        [go(6, (0, 0, 330), 0, 0.45)],
-        "Water runs through a cold plate on every processor module.",
-        parent="cpu_drawer",
-    )
-    add(
-        "cpu",
-        "Processor module with cold plate",
-        obs("cpu"),
-        [go(6, (0, 0, 190), 0.4, 0.8)],
-        "Ten cores at 5.2 GHz on one chip.",
-        parent="cpu_drawer",
-    )
-    add(
-        "memory",
-        "Memory module",
-        obs("memory"),
-        [go(6, (0, 0, 175), 0.6, 1)],
-        "Memory works in groups of five modules, so that a failed one loses nothing.",
-        parent="cpu_drawer",
-    )
+    flat, up = (1, 0, 0), {"parent": "cpu_drawer"}
+    at = inside(374, 482, 168)
+    add("drawer_cover", "Top cover of the drawer", obs("drawer_cover"),
+        carry(9, at, (-430, lay.Y0 - 300, 236), [(0, 0.08, {Z: -1234}), (0.08, 0.25, {Y: 750}), (0.28, 0.45, {Z: 0, X: 0}), (0.45, 0.55, {Y: 0})], (flat, 90, 0.2, 0.3), OUT),
+        "A plain steel sheet; the air of the drawer has to flow along the memory.", **up)  # fmt: skip
+    at = inside(298, 110, 166)
+    add("fan_cover", "Cover over the fanout cards", obs("fan_cover"),
+        carry(9, at, (-380, lay.Y0 - 210, 1325), [(0.25, 0.32, {Z: -173}), (0.32, 0.48, {X: 0}), (0.45, 0.53, {Y: 0}), (0.53, 0.6, {Z: 0})], None, OUT),
+        "One field of holes for each card lets the cooling air through.", **up)  # fmt: skip
+    at = inside(371, 537, 100)
+    add("water", "Water line of the drawer", obs("water"),
+        carry(9, at, (AX + 371, lay.Y0 - 62, 1626), [(0.5, 0.7, {Z: 0}), (0.85, 1, {Y: 0})], (flat, 90, 0.7, 0.87), OUT),
+        "Water runs through a cold plate on every processor module; black hoses link the plates to one pipe across the drawer.", ao=mid, **up)  # fmt: skip
+    at = inside(cpc.CP[cpc.OUT_CPU], 422, 58)
+    add("cpu", "Processor module with cold plate", obs("cpu"),
+        carry(10, at, (-190, SHOW, 1430), [(0.4, 0.55, {Z: -70}), (0.55, 0.77, {X: 0}), (0.77, 0.9, {Y: 0, Z: 0})], (flat, 90, 0.65, 0.8), OUT),
+        "Ten cores at 5.2 GHz on one chip.", **up)  # fmt: skip
+    at = inside(cpc.CP[cpc.OUT_CAP], 419, 37)
+    add("cpu_cap", "Thermal cap of a processor module", obs("cpu_cap"),
+        carry(10, at, (-190, SHOW, 1600), [(0.35, 0.52, {Z: 0}), (0.52, 0.72, {X: 0}), (0.8, 0.9, {Y: 0})], (flat, 90, 0.6, 0.72), OUT),
+        "It carries the heat of the bare chip, 25 by 28 mm, up to the cold plate.", **up)  # fmt: skip
+    add("sc_sink", "Heat sink of the storage controller", obs("sc_sink"), carry(10, inside(*cpc.SC, 82), (-190, SHOW, 1730), [(0, 0.2, {Z: 0}), (0.2, 0.42, {X: 0}), (0.4, 0.55, {Y: 0})], None, OUT),
+        "The chip that links the processors and holds 672 MB of cache is cooled by air, not by water.", **up)  # fmt: skip
+
+    def side(t):
+        return aside, -90, t + 0.3, t + 0.45
+
+    def rise(t):
+        return [(t, t + 0.18, {Z: 0}), (t + 0.18, t + 0.32, {Y: 0}), (t + 0.3, t + 0.55, {X: 0})]
+
+    at = inside(cpc.BANKS[cpc.OUT_DIMM], 581, 81)
+    add("memory", "Memory module", obs("memory"), carry(10, at, (-655, SHOW, 1622), rise(0.05), side(0.05), OUT, 33),
+        "Memory works in groups of five modules, so that a failed one loses nothing.", **up)  # fmt: skip
+    at = inside(cpc.POLS[cpc.OUT_POL], 581, 84)
+    add("regulator", "Voltage regulator card", obs("regulator"), carry(10, at, (-400, SHOW, 1622), rise(0.35), side(0.35), OUT, 33),
+        "Ten of them stand between the memory modules and make the low voltages right beside the chips.", **up)  # fmt: skip
+    for pid, name, x, to, t, note in (
+        ("fsp", "Service processor card", 91 + 5, -655, 0, "It switches the drawer's supplies on and watches over them. There are two, in case one fails."),
+        ("fanout", "PCIe fanout card", lay.FANOUT[cpc.FAN_OUT] + 5, -400, 0.12, "A cable from its socket feeds an I/O drawer."),
+    ):  # fmt: skip
+        at = inside(x + 8, 98, 102)
+        legs = [(t, t + 0.18, {Y: SHOW + OUT - at[Y] + 250}), (t + 0.18, t + 0.26, {Z: 0}), (t + 0.26, t + 0.5, {X: 0}), (t + 0.5, t + 0.6, {Y: 0})]  # fmt: skip
+        add(pid, name, obs(pid), carry(10, at, (to, SHOW, 1440), legs, (aside, -90, t + 0.28, t + 0.42), OUT, 33), note, **up)  # fmt: skip
     add(
         "pump_hoses",
         "Hoses of the pump",
         obs("pump_hoses"),
-        [go(7, (0, -760, 0), 0, 0.4)],
+        [
+            go(6, (0, -760, 0), 0, 0.3),
+            op.hinge(6, (0, -532, 452), (1, 0, 0), -90, (0.25, 0.4)),
+            go(6, (0, 0, -376), 0.3, 0.45),
+        ],
         "Blue quick couplings join them to the pump.",
     )
-    add(
-        "pump",
-        "Radiator pump",
-        obs("pump"),
-        [go(7, (0, -480, 0), 0.4, 1)],
-        "Two pumps push the water round; one is enough.",
-        ao=mid,
-    )
-    door("door_rear_z", "Rear door, frame Z", 8, "Its louvres turn the warm air away.", 0, 0.6)
+    add("pump", "Radiator pump", obs("pump"), [go(6, (0, -480, 0), 0.45, 1)], "Two pumps push the water round; one is enough.", ao=mid)  # fmt: skip
+    door("door_rear_z", "Rear door, frame Z", 4, "Its louvres turn the warm air away.", 0, 0.6)
     door(
-        "door_rear_a", "Rear door, frame A", 8, "It can be hung either way up, to blow the air up or down.", 0.4, 1, 112
+        "door_rear_a", "Rear door, frame A", 4, "It can be hung either way up, to blow the air up or down.", 0.4, 1, 112
     )
-    add(
-        "blower",
-        "Radiator blower",
-        obs("blower"),
-        [go(9, (0, 420, 0))],
-        "It pulls room air through the radiator.",
-        ao=mid,
-    )
+    add("blower", "Radiator blower", obs("blower"), [go(5, (0, 420, 0))], "Its wheel pulls room air through the radiator.", ao=mid)  # fmt: skip
     add("radiator", "Radiator", obs("radiator"), note="The heat of the processors leaves the water here.")
     return {
         "parts": parts,
