@@ -19,6 +19,7 @@ import type { Leaf, Whereabouts } from './sheet';
 const PAPER = 'paper';
 const [NEAR, FAR] = TIGHT ? [1000, 420] : [1680, 700];
 const MOST = 4096;
+const RUN_OUT = 4;
 /** A console types so many lines a second, or faster when much is waiting, and is drawn anew so often. */
 const [LINES_S, CATCH_UP_S, DRAW_S] = [6, 4, 0.2];
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -166,9 +167,11 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     return { picture: flat(new CanvasTexture(canvas)), long, at: long };
   }
 
-  private runOut(blocks: Block[], { out, form }: RollPrinter, runs: boolean): Roll {
+  private runOut(all: Block[], { out, form }: RollPrinter, runs: boolean): Roll {
+    // Of many forms one sees the last come out; the others would leave the picture too few dots.
+    const blocks = form.page ? all.slice(-RUN_OUT) : all;
     // No picture may be longer than a graphics card takes.
-    const long = out + lengthOf(blocks);
+    const long = out + lengthOf(blocks, form);
     const wide = Math.min(FAR, Math.floor((MOST * form.roll) / long));
     const picture = flat(new CanvasTexture(drawRoll(blocks, form, wide, out, this.tail(out))));
     return { picture, long, at: runs ? out : long };

@@ -13,6 +13,8 @@ export interface Form {
   /** The colour of the bars that lead the eye, half an inch high, or of thin rules so far apart. */
   bars?: string;
   rules?: string;
+  /** A form is so long, and folded there: a page begins on a form of its own. */
+  page?: number;
   paper: string;
   ink: string;
 }
@@ -26,8 +28,11 @@ export const ROLL: Form = { line: 1056, columns: 132, roll: 1100, raster: true, 
 /** 14 7/8 inches, 132 characters at ten to the inch. */
 export const WIDE_RULED: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, rules: '#c4cece', paper: '#e8e6da', ink: '#3a3648' };
 export const WIDE_BARS: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, bars: '#dde9e1', paper: '#eeeee8', ink: '#4c4c56' };
+/** Fan-fold of a line printer: 14 7/8 by 11 inches, 66 lines. */
+export const FANFOLD: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, bars: '#cfe3d3', page: 1100, paper: '#f3f2ea', ink: '#33333c' };
 
-/** Lays blank paper from one height to another. Holes and bars go by `STEP` from `from` + `phase` on. */
+/** Lays blank paper from one height to another. Holes and bars go by `STEP` from `from` + `phase` on,
+ *  and so do the folds. */
 export function drawForm(pen: CanvasRenderingContext2D, form: Form, from: number, to: number, phase = 0) {
   pen.save();
   pen.beginPath();
@@ -53,6 +58,10 @@ export function drawForm(pen: CanvasRenderingContext2D, form: Form, from: number
       pen.arc(x, y + STEP / 2, 7.9, 0, 2 * Math.PI);
       pen.fill();
     }
+  }
+  if (form.page) {
+    pen.fillStyle = '#b9b6aa';
+    for (let y = from + (phase % form.page); y < to; y += form.page) pen.fillRect(0, y - 0.8, form.roll, 1.6);
   }
   pen.restore();
 }

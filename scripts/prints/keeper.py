@@ -8,10 +8,12 @@ talks to a machine, so a mistake here cannot disturb one. A source says:
 
     file      path below the stations' directory
     cut       "idle": a printout ends when nothing has come for `idle` seconds
+              "jobs": it ends with the page JES2 prints after a job, whose name it gets (jobs.py)
               "log": a console's paper, one text that grows; the last `lines` lines of it
     as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files
     name      up to eight capitals, the second half of a printout's id
     drop      "log" only: a pattern for lines that are not the machine's own
+    skip      "jobs" only: kinds of job that are not a visitor's, such as "STC"
 
 A file that shrank or was made anew means the machine was reset: its paper is taken away,
 as one visitor's letters are not the next one's business.
@@ -30,6 +32,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves it out
+import jobs  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 POLL_S = 0.4
 KEPT = 10
@@ -38,12 +43,26 @@ MOST = 4_000_000  # bytes of one printout
 LOG_S, LOG_LINES = 1.0, 200
 #: Longest that a printout may still be coming.
 LONGEST_S = 300
+_LINE = re.compile(r"[^\n\f]+")
 _NOT_PAPER = re.compile(r"[^\n\f\x20-\x7e\xa0-\xff]")
 
 
 def clean(raw: bytes) -> str:
-    """Text without bells, returns and nulls."""
-    return _NOT_PAPER.sub("", raw.decode("latin-1").expandtabs(8))
+    """Text without bells and nulls. What a return brings to the same line lies over it."""
+    text = raw.decode("latin-1").expandtabs(8)
+    return _NOT_PAPER.sub("", _LINE.sub(overstruck, text) if "\r" in text else text)
+
+
+def overstruck(line: re.Match) -> str:
+    """A line printed over: twice the same is one, and an underline goes under what is there."""
+    first, *over = line[0].split("\r")
+    row = list(first)
+    for text in over:
+        for i, sign in enumerate(text[: len(row)]):
+            if sign != " " and (sign != "_" or row[i] == " "):
+                row[i] = sign
+        row.extend(text[len(row) :])
+    return "".join(row)
 
 
 class Source:
@@ -53,6 +72,7 @@ class Source:
         self.cut, self.kind, self.name = spec["cut"], spec.get("as", "text"), spec["name"]
         self.idle = float(spec.get("idle", 2))
         self.lines = int(spec.get("lines", LOG_LINES))
+        self.skip = spec.get("skip", "")
         self.drop = re.compile(spec["drop"]) if spec.get("drop") else None
         self.inode, self.at = None, 0
         self.data = b""
@@ -84,7 +104,7 @@ class Source:
         known = self.inode is not None
         self.inode, self.data = seen.st_ino, b""
         # What a printer got before this service started was shown then; a console goes on from its text.
-        self.at = seen.st_size if not known and self.cut == "idle" else 0
+        self.at = seen.st_size if not known and self.cut != "log" else 0
         if known:
             self.clear()
 
@@ -101,6 +121,12 @@ class Source:
             if self.fresh and now - self.wrote >= LOG_S:
                 self.wrote, self.fresh = now, False
                 self.lay(self.log().encode("latin-1"), keep=2)
+        elif self.cut == "jobs":
+            if self.fresh:
+                self.fresh = False
+                whole, self.data = jobs.cut(self.data, self.skip)
+                for name, paper in whole:
+                    self.print(paper, name)
         elif now - self.grew >= self.idle or now - self.began > LONGEST_S or len(self.data) >= MOST:
             data, self.data = self.data, b""
             self.print(data)
@@ -112,11 +138,11 @@ class Source:
         self.data = self.data[-200_000:]
         return "\n".join(lines[-self.lines :])
 
-    def print(self, data: bytes):
+    def print(self, data: bytes, name: str = ""):
         if self.kind == "text":
             text = clean(data)
             if text.strip():
-                self.lay(text.encode("latin-1"))
+                self.lay(text.encode("latin-1"), name=name)
             return
         try:
             pages = importlib.import_module(f"as_pages.{self.kind}").pages(data)
@@ -126,12 +152,12 @@ class Source:
         if pages:
             self.lay(pages)
 
-    def lay(self, paper: bytes | list[bytes], keep=KEPT):
+    def lay(self, paper: bytes | list[bytes], keep=KEPT, name: str = ""):
         """Puts a finished printout where it is served from, all of it at once."""
         self.out.mkdir(parents=True, exist_ok=True)
         # Two in one millisecond, or a clock set back, must not change their order.
         self.last = max(self.last + 1, int(time.time() * 1000))
-        name = f"{self.last}-{self.name}"
+        name = f"{self.last}-{name or self.name}"
         half = self.out / f".{name}"
         if isinstance(paper, bytes):
             name += ".txt"
@@ -169,7 +195,6 @@ def main():
     parser.add_argument("--stations", type=Path, default=Path("/data/vms/streamhost/stations"))
     parser.add_argument("--out", type=Path, default=Path("/run/kh-prints"))
     options = parser.parse_args()
-    sys.path.insert(0, str(HERE))  # python -I leaves it out
     watched = sources(options.sources, options.stations, options.out)
     for source in watched:
         source.clear()

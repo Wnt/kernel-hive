@@ -108,10 +108,44 @@ class Keeper(unittest.TestCase):
             source.print(b"%d" % i)
         self.assertEqual(self.paper()[0], b"3")
 
+    def test_a_line_printed_over_is_one_line(self):
+        self.assertEqual(keeper.clean(b"TOTAL\r_____\nBOLD\rBOLD\r\n\rA\r  B\r\fEND\r"), "TOTAL\nBOLD\nA B\fEND")
+        self.assertEqual(keeper.clean(b"_____\rTOTAL SUM"), "TOTAL SUM")
+
+    def job(self, name: str, number=1, kind="JOB", text="RESULT\n"):
+        def page(what):
+            line = f"****A {what} {kind} {number:4}  {name:8}  A TITLE    ROOM  2.30.04 PM  PRINTER3 {what}  A****\n"
+            return f"  BIG LETTERS\n\n{line * 4}"
+
+        return f"{page(' START')}\f{text}\r\f{page('  END ')}\f".encode()
+
+    def test_jobs_are_cut_at_their_separator_pages(self):
+        source = self.source(cut="jobs", skip="STC")
+        whole = self.job("PRIMES#1") + self.job("MF1", 2, "STC") + self.job("HERC01", 3, "TSU")
+        self.send(whole[:-30])
+        source.look(1)
+        self.send(whole[-30:])
+        source.look(900)  # a printer may be stopped for as long as it likes
+        [first, second] = sorted((self.root / "out" / "vax").iterdir())
+        self.assertTrue(first.name.endswith("-PRIMES$1.txt"))
+        self.assertTrue(second.name.endswith("-HERC01.txt"))
+        self.assertEqual(first.read_bytes().count(b"\f"), 3)
+        self.assertTrue(second.read_bytes().startswith(b"  BIG LETTERS\n"))
+        self.assertIn(b"\fRESULT\n\f", second.read_bytes())
+
+    def test_a_job_whose_beginning_was_not_seen_is_left_out(self):
+        old, seen = self.job("PRIMES").split(b"RESULT")
+        self.send(old)
+        source = self.source(cut="jobs")
+        self.send(b"RESULT" + seen + self.job("NEXT", 2))
+        source.look(1)
+        [only] = (self.root / "out" / "vax").iterdir()
+        self.assertTrue(only.name.endswith("-NEXT.txt"))
+
     def test_the_repository_s_own_sources_are_sound(self):
         for source in keeper.sources(ROOT / "scripts" / "prints" / "sources", self.root, self.root):
             self.assertRegex(source.name, r"\A[A-Z0-9]{1,8}\Z")
-            self.assertIn(source.cut, ("idle", "log"))
+            self.assertIn(source.cut, ("idle", "jobs", "log"))
 
 
 if __name__ == "__main__":

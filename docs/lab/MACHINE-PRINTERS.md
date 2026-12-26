@@ -25,6 +25,16 @@ The service talks to no machine and has one right, to read. What it reads was wr
 guest a stranger may be sitting at: no link is followed, and a page renderer gets bytes it must
 not trust. Bound every length, and allocate nothing by a number that comes from the data.
 
+## Where a printout ends
+
+- **`idle`**: when nothing has come for some seconds.
+- **`jobs`**: at the page a mainframe's JES2 prints after each job (`scripts/prints/jobs.py`). The printout has the
+  job's name. A printer may stop in the middle of a job for as long as it likes. A job of more than
+  4 MB is left out.
+- **`log`**: never, as it is a console's paper.
+
+A line that was printed over, after a return without a line feed, is laid together as one.
+
 ## Three kinds of paper
 
 - **`roll`**: paper that runs out of a slot. The model has a mesh `paper`, `out` millimetres of it.
@@ -32,6 +42,11 @@ not trust. Bound every length, and allocate nothing by a number that comes from 
 - **`console`**: a printing terminal that is the machine's console. The source is a `log`: one text
   that grows. The lines are typed on the model's own picture of paper (material `terminal.paper`), so
   such a model needs no change; `area` says where on that picture the printed sheet is.
+
+**Folded forms.** `FANFOLD` in `forms.ts` is a line printer's paper, 14 7/8 by 11 inches: a form has a `page`
+length, a form feed goes to the next fold, a page of more than 66 lines goes on over it. In the hand
+a sheet is two forms with the fold between them. Of a long job the last eight forms are seen coming
+out, and the first 80 can be read.
 
 ## What a model needs
 
