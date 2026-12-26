@@ -45,6 +45,7 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `sunos414`, `hpuxvue`, `qnx`, `helenos` | The system's text editor open | |
 | `redstar2`, `redstar3` | Text editor and image editor; the office suite in Red Star 3's dock | |
 | `cpm22` | WordStar 3.3 and Perfect Calc on drive B: `b:`, `ws letter.txt`, `pc` | `lib/kaypro_office_disk.py`, [cpm22.md](../guests/cpm22.md) |
+| `svi328cpm` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi328cpm.md](../guests/svi328cpm.md) |
 | `svi738` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi738.md](../guests/svi738.md) |
 | `minix2` | `mined letter.txt`, the system's own editor | On the paper guide |
 | `xenix` | `vi letter.txt` | On the paper guide |

@@ -30,7 +30,20 @@ keyboard mamesock, audio SDL→FIFO. This station has no pointer or RetroNet.
 `MAME_NATIVE_CHECKPOINT=0`, reset mode relaunch. The shared launcher's
 immutable disk template is copied to writable `session.imd` before each
 start, so RAM and disk changes are discarded together. No state file is
-shipped. Both drives remain in the device set; drive B starts empty.
+shipped. Both drives remain in the device set.
+
+## WordStar (2026-12-26)
+
+Drive A holds `hive-wordstar.imd` (sha256
+`e6d24150ef80a6ff8961d6e0c9681eac04cc7b74191bd05d3002c267953a4954`): the composed disk below plus
+Spectravideo's own WordStar 3.30 (`SVWSMAIL.IMD`). Five assembler sources of the system disk are left
+out to make room. Drive B holds Spectravideo's CalcStar disk (`SVCSTAR.IMD`); the archived image lacks
+the `IMD ` signature and MAME refuses it, so the builder writes one in front. Both come from
+<https://hansotten.file-hunter.com/uploads/files/dsk-Svi328MicroProBundle.zip> (sha256
+`50b69a05682c543772fa34a83fcf91b4fa6e13e9204ae0b7ea4fdf4a2233195b`).
+
+`WS LETTER.TXT` opens a page after about half a minute; Ctrl+K X saves and leaves.
+CalcStar does not run here: the disk lists, but `CS` returns to `B>` at once. The guide does not name it.
 
 ## Disk composition and acquisition
 
