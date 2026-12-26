@@ -67,6 +67,9 @@ GUEST_PATHS = frozenset(
 )
 #: `/walkin/play/<os>` is a published address; the app sends it on to `/os/<os>`.
 GUEST_PREFIXES = ("/walkin/play/",)
+#: The page of a station whose place another one took: the app sends it on to the
+#: successor (spa/src/data/moved.ts). The page only, not the old station's stream.
+MOVED_PAGES = frozenset({"/os/irix"})
 
 # One station's stream: its page, its signalling document and its WebRTC offer.
 # The index of all of them is not one station's.
@@ -133,7 +136,7 @@ class Collection:
     def allows(self, path: str) -> bool:
         if not self._is_open():
             return False
-        if path in GUEST_PATHS or path.startswith(GUEST_PREFIXES):
+        if path in GUEST_PATHS or path in MOVED_PAGES or path.startswith(GUEST_PREFIXES):
             return True
         extra = _STATION_EXTRA.fullmatch(path)
         station = extra.group(extra.lastindex) if extra else station_of(path)
