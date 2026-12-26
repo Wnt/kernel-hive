@@ -58,3 +58,20 @@ export function darkOutside(material: MeshStandardMaterial) {
   };
   material.customProgramCacheKey = () => 'dark outside';
 }
+
+/** As bright as a lamp may be in smooth glass. A flat panel that leans back mirrors the one above
+ *  it from edge to edge, and with a lamp's own light nothing on the panel could be read. */
+const CALM = `#include <lights_fragment_maps>
+#if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)
+  radiance = min(radiance, vec3(2.5));
+#endif`;
+export function calmLamps(material: MeshStandardMaterial) {
+  const { onBeforeCompile } = material;
+  const key = material.customProgramCacheKey();
+  if (key.startsWith('calm')) return;
+  material.onBeforeCompile = (shader, renderer) => {
+    onBeforeCompile.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>', CALM);
+  };
+  material.customProgramCacheKey = () => `calm ${key}`;
+}
