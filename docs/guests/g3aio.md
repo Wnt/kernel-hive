@@ -49,6 +49,8 @@ printer, Ethernet, Iomega and UDF extensions went off in the same hunt and may n
 - **Clock**: the guest counts instructions, and the patch holds that count to the host's clock. `DPPC_PACE=4` is 62.5
   million instructions a second, 3 is twice that. Until the guest's clock says 32 s it runs as fast as it can and is
   black, deaf and silent; the desktop is up at 31 s.
+- **Rest**: Mac OS 8 never sleeps, so its idle desktop costs as much as a busy one. With no input, no sound and a still
+  picture the guest gets a quarter of its instructions a second, and its clock keeps the true time (`DPPC_REST`).
 - **Speed**: the opcode table is looked up with the bits that matter only, so that it fits the first-level cache, and
   the inner loop keeps the program counter in a register.
 - **Disk**: mapped copy-on-write. Nothing a visitor does reaches the file.

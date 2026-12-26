@@ -1,9 +1,9 @@
 diff --git a/core/headlessctl.cpp b/core/headlessctl.cpp
 new file mode 100644
-index 0000000..7960a37
+index 0000000..d7fcccb
 --- /dev/null
 +++ b/core/headlessctl.cpp
-@@ -0,0 +1,630 @@
+@@ -0,0 +1,650 @@
 +#include <core/headlessctl.h>
 +#include <core/hostevents.h>
 +#include <core/memaccess.h>
@@ -118,6 +118,15 @@ index 0000000..7960a37
 +    shm->seq    += shm->seq & 1; // the last run may have died inside a picture
 +}
 +
++/* Mac OS 8 never sleeps: an idle desktop costs as much as a busy one. So with no
++   input, no sound and a still picture the guest gets a quarter of its
++   instructions a second. Its clock keeps the true time. */
++static uint64_t busy_until = 0;
++
++static void busy(int seconds) {
++    busy_until = std::max<uint64_t>(busy_until, get_virt_time_ns() + seconds * 1'000'000'000ull);
++}
++
 +/* Copy what differs, so that a still picture costs the reader nothing */
 +static void publish() {
 +    open_shm();
@@ -133,6 +142,8 @@ index 0000000..7960a37
 +            last = y;
 +        }
 +    }
++    if (last - first > 24)
++        busy(4); // more than a blinking caret or the clock of the menu bar
 +    static int shown_w = 0, shown_h = 0;
 +    bool mode = shown_w != w || shown_h != h || shm->magic == 0;
 +    if (first < 0 && !mode)
@@ -417,7 +428,7 @@ index 0000000..7960a37
 +        else if (todo.size() >= 1024)
 +            answer(seq, "ERR full");
 +        else
-+            todo.push_back({seq, 0, code, down ? 1 : 0, 0});
++            busy(20), todo.push_back({seq, 0, code, down ? 1 : 0, 0});
 +    } else if (!std::strcmp(verb, "PTR") &&
 +               std::sscanf(s, "%*u %*s %d %d %d %d %d", &x, &y, &w, &h, &buttons) == 5 && w > 0 && h > 0) {
 +        if (is_ready && guest_w) {
@@ -425,6 +436,7 @@ index 0000000..7960a37
 +            y = int(int64_t(y) * canvas_h / h) - (canvas_h - guest_h) / 2;
 +            x = std::clamp(x, 0, guest_w - 1);
 +            y = std::clamp(y, 0, guest_h - 1);
++            busy((buttons & 1) || button ? 20 : 4);
 +            int want = button;
 +            for (auto& e : todo)
 +                if (e.kind == 1)
@@ -575,6 +587,12 @@ index 0000000..7960a37
 +            set_pace(true, env_int("DPPC_PACE", 4));
 +        std::fprintf(stderr, "kiosk: ready\n");
 +    }
++    if (is_ready && g_pace && env("DPPC_KIOSK")) {
++        static const int full = env_int("DPPC_PACE", 4), rest = full + env_int("DPPC_REST", 2);
++        int want = get_virt_time_ns() < busy_until ? full : rest;
++        if (want != get_icnt_factor())
++            set_pace(true, want);
++    }
 +    if (shm) {
 +        shm->ready    = is_ready;
 +        shm->guest_ms = uint32_t(get_virt_time_ns() / 1'000'000);
@@ -627,6 +645,8 @@ index 0000000..7960a37
 +        last[0] = now[0];
 +        last[1] = now[1];
 +    }
++    if (std::any_of(out.begin(), out.end(), [](int16_t v) { return v > 64 || v < -64; }))
++        busy(4);
 +    // whole pictures of sound or nothing: a full pipe has no listener
 +    size_t bytes = out.size() * 2;
 +    if (bytes && bytes <= 4096)
