@@ -54,6 +54,21 @@ export function isLit(name: string, { on, words }: State): boolean {
   return words.on.includes(name === 'hd_0' ? 'hd' : name);
 }
 
+/** Puts copies of a model's lamps on another one of the same machine, whose own are painted on. */
+export function bringLamps(from: Object3D, to: Object3D) {
+  const machine = to.getObjectByName('machine') ?? to;
+  from.traverse((node) => {
+    if (!LAMP.test(node.name) || LAMP.test(node.parent?.name ?? '')) return;
+    const lamp = node.clone();
+    for (const mesh of meshesOf(lamp)) {
+      mesh.visible = true;
+      mesh.geometry = mesh.geometry.clone(); // that model may go away before this one
+      mesh.material = (mesh.material as Material).clone();
+    }
+    machine.add(lamp);
+  });
+}
+
 /**
  * One drawing over the lamps, of whichever of them are lit. A lit lamp has the colour that its
  * photo gives, in a bright room and in a dark one: as light of the room it would fade to white.
@@ -269,6 +284,8 @@ export class LiveParts {
     live.light({ on, words });
     for (const drive of words?.open ?? []) live.set(drive, true);
   }
+
+  has(model: Object3D) { return this.made.has(model); }
 
   forget(model: Object3D) { this.made.delete(model); }
 

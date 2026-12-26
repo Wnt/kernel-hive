@@ -72,6 +72,18 @@ pub fn subscribe() -> Option<watch::Receiver<String>> {
     Some(rx)
 }
 
+/// Returns when somebody watches the lamps.
+pub async fn watched() {
+    let shared = shared();
+    while shared.tx.receiver_count() == 0 {
+        shared.asked.notified().await;
+    }
+}
+
+pub fn is_watched() -> bool {
+    shared().tx.receiver_count() > 0
+}
+
 /// The lamps of an emulator that tells of them itself.
 pub struct Told {
     by: &'static str,
@@ -119,9 +131,7 @@ fn told(by: &str, lit: &BTreeMap<String, bool>) -> String {
 
 async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
     loop {
-        while shared.tx.receiver_count() == 0 {
-            shared.asked.notified().await;
-        }
+        watched().await;
         let mut drives = Drives::default();
         let mut monitor = None;
         let mut look = 0u32;

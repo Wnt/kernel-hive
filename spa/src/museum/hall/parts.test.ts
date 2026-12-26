@@ -1,7 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Ray, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { LampWords } from '../../three/streamClient/lamps';
-import { isLit, LiveParts, LIT_LAMPS } from './parts';
+import { bringLamps, isLit, LiveParts, LIT_LAMPS } from './parts';
 
 const said = (on: string[], open: string[] = []): LampWords => ({ by: 'qemu', has: ['hd', 'cd', 'caps'], on, open });
 
@@ -70,6 +70,21 @@ describe('the lamps on a model', () => {
     for (const name of ['hd', 'num', 'fault']) expect(isLit(name, on), name).toBe(false);
     expect(isLit('power', { on: false, words: null })).toBe(false);
     expect(isLit('drive', { on: true, words: said([]) })).toBe(false);
+  });
+});
+
+describe('a model that takes the place of another', () => {
+  it('has the lamps of that one, and keeps them when it goes', () => {
+    const { model, parts, whose } = tower();
+    const other = new Group();
+    const machine = new Group();
+    machine.name = 'machine';
+    other.add(machine);
+    bringLamps(model, other);
+    expect(machine.children.map(({ name, visible }) => [name, visible])).toEqual([['lamp_power', true], ['lamp_hd', true]]);
+    expect((machine.children[0] as Mesh).geometry).not.toBe((model.getObjectByName('lamp_power') as Mesh).geometry);
+    parts.prepare(other, whose, true);
+    expect((other.getObjectByName(LIT_LAMPS) as Mesh).geometry.drawRange.count).toBe(36);
   });
 });
 
