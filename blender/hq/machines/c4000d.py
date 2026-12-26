@@ -7,6 +7,7 @@ from machines import c4000d_case as case
 from machines import c4000d_far as low
 from machines import c4000d_in as inside
 from machines import c4000d_k380 as k380
+from machines import c4000d_live as live
 from machines import c4000d_rear as rear
 from machines import h500_desk as desk
 
@@ -46,8 +47,10 @@ def build(a, arts):
             *place(desk.far_mouse(m), MOUSE, -5),
         ]
 
+    groups = {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": leads(m, arts)}
     return {
-        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": leads(m, arts)},
+        "groups": groups,
+        "controls": live.controls(groups, live.LAMPS),
         "glass": screen,
         "panels": {
             "panel_glass": {

@@ -10,6 +10,7 @@ import math
 import geo
 from machines import h500_art as art_
 from machines import h500_layout as lay
+from machines import h500_live as live
 from machines import h500_tray as tray
 import pipeline as pl
 import ultra_ports as up
@@ -114,7 +115,8 @@ def fan(m, arts, light, hub, blades=9, frame_only=False):
     if light:
         rows = ((59.8, -5.4), (59.8, -0.8), (58.6, 0), (56.7, 0), (55.6, -5.4))
         g = geo.loft("fg", [circ(*q) for q in rows], m["glow"], False, False)
-        out.append(glow(g, arts, light, lambda c: (math.atan2(c.y, c.x) / (2 * math.pi)) % 1.0))
+        glow(g, arts, light, lambda c: (math.atan2(c.y, c.x) / (2 * math.pi)) % 1.0)
+        out += live.fan_ring(g, "rearfan" if light == "ring_rear" else "topfan")
     out.append(lathe("fh", [(20.5, -25), (20.5, -5), (18.5, -3.5)], "z", k, (0, 0), 20, True, True))
     if hub:
         out.append(
@@ -184,7 +186,8 @@ def board(m, arts):
             for v in ob.data.vertices:
                 v.co.y = y + (v.co.y - y) * (slim if v.co.x > x else 1)
         out.append(stick)
-        out.append(glow(g, arts, f"ram{i}", lambda c: min(1, max(0, (mid + 61 - c.z) / 122))))
+        glow(g, arts, f"ram{i}", lambda c: min(1, max(0, (mid + 61 - c.z) / 122)))
+        out += live.stick(g, i, mid + 61, 122)
     # 24-pin and processor power leads
     p = P(968, 560, 58)
     out.append(tint(geo.box("atx", (22, 11, 50), (52, p.y, p.z - 25), k, 0.6, 1), m, arts, "black"))
@@ -361,6 +364,7 @@ def cooler(m, arts):
     x = 22.6
     cap = disc(m, arts, "g_pump", 38.2, "x", x, c, "glow", LEFT, FWD, (0, 0, 1), 39.0)
     out.append(cap)
+    out += live.pump(x - 0.06, c, lambda o: tint(o, m, arts, "pump"), lambda o: tint(o, m, arts, "pumpmark"))
     out.append(
         tint(
             lathe(

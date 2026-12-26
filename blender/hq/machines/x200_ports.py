@@ -10,6 +10,8 @@ import geo
 import ports as std
 from parts import mark
 
+from machines import x200_live as live
+
 HW = 147.5
 
 
@@ -126,8 +128,10 @@ def left_side(m, arts):
         out.append(std.turned("nut", [(std.circle(q, 20, -2 + f * 12.5, -12.5), HW + y) for q, y in s], m["metal"]))
         out.append(std.plate("nuthole", std.circle(1.5, 14), -2 + f * 12.5, -12.5, HW - 1.6, m["void"]))
     out += std.rj45(m, -31.5, -11.7, HW - 1.0, 13.6, 10.6, "socket", True) + fringe(m, -31.5, -11.9, 13.4, 10.0, False)
-    for s, c in ((-1, "green"), (1, "yellow")):
-        out.append(geo.box("led", (2.2, 1.0, 1.3), (-31.5 + s * 5.0, HW - 0.9, -7.9), m[c], 0.2, 1))
+    for s, c, n in ((-1, "green", "link"), (1, "yellow", "active")):
+        out += live.tag(
+            f"lamp_lan_{n}", geo.box("led", (2.2, 1.0, 1.3), (-31.5 + s * 5.0, HW - 0.9, -7.9), m[c], 0.2, 1)
+        )
     # ExpressCard bay with its dummy, ribbed towards the front, and the eject button in the corner
     out.append(geo.box("dummy", (53.0, 1.2, 4.8), (-68, HW - 1.05, -7.9), m["black"], 0.3, 1))
     for i in range(6):
