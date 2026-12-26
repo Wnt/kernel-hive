@@ -1,7 +1,7 @@
 {
  "gateway": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0", "flap_monitor"], "ask": "which of the two lamps in the control block is power, which disk; the keyboard's fourth lamp (programmable keys)"},
  "dim8100": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "net", "diag_0..3", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_front"], "ask": "whether the front cover opens; the diagnostic lamps are all green on a machine that has started"},
- "c64": {"wave": 1, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0"], "ask": "1541: green is power, red is the drive"},
+ "c64": {"wave": 1, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "door_monitor"], "ask": ""},
  "a500": {"wave": 1, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0", "door_monitor"], "ask": "colour of DRIVE when lit"},
  "ibm5160": {"wave": 1, "lamps": ["fd0", "hd", "monitor"], "opens": ["lever_fd0"], "ask": "the door of the full-height drive hangs on its lever"},
  "xpst": {"wave": 1, "lamps": ["power", "hd", "cd", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": ""},

@@ -16,6 +16,7 @@ import math
 
 import c64_art as print_art
 import commodore as cbm
+import commodore_live as live
 import geo
 import pipeline as pl
 
@@ -593,6 +594,9 @@ def c64(a, arts):
     place([*mon, glass], AT_MON)
     drive = place(cbm.drive1541(m, arts), AT_DRIVE)
     cables = cbm.cables(m, AT_C64, AT_MON, AT_DRIVE)
+    lamp = (AT_C64[0] + 154.6, AT_C64[1] + 76.9, ztop(76.9) + 3)
+    controls = {"lamp_power": {"of": "computer", "parts": live.named(unit, "led"), "at": lamp, "on": "#ff2a18"},
+                **live.controls_1702(mon, AT_MON), **live.controls_1541(drive, AT_DRIVE)}  # fmt: skip
 
     def far():
         mat = m["case"]
@@ -626,7 +630,7 @@ def c64(a, arts):
     return {
         "groups": {"computer": unit, "keys": caps, "monitor": mon, "drive": drive, "cables": cables},
         "glass": glass, "ground": base, "far": far, "noao": ("cables",),
-        "under": UNDER,
+        "under": UNDER, "controls": controls,
         "ao_size": {"keys": (2048, 1024), "computer": (2048, 2048), "monitor": (1024, 1024)},
         "planar": {"keys": ("key",)},
     }  # fmt: skip

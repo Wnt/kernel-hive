@@ -6,12 +6,13 @@ SECONDARY  1541: 97 H x 200 W x 374 D mm (c64-wiki, Wikipedia).
 SCALED     1702 front from Commons "Commodore 1702 (made by JVC) front.jpg", rear from
            "... back.jpg", flanks and top from "Commodore 1702 Video Monitor.jpg".
            1541 from "Commodore-64-1541-Floppy-Drive-01/02.jpg" and
-           "Commodore64 fdd1541 back.jpg".
+           "Commodore64 fdd1541 back.jpg". Lamps, latch and the door of the 1702: commodore_live.py.
 ESTIMATED  1702 depth split between cream shell and dark back, all depths of relief.
 """
 
 import math
 
+import commodore_live as live
 import geo
 import pipeline as pl
 from parts import mark
@@ -53,6 +54,7 @@ def materials(a):
         "red": pl.material("red", "#8c1d18", 0.3),
         "white": pl.material("white", "#d8d6cf", 0.4),
         "green": pl.material("green", "#1d6b35", 0.2),
+        "lens": pl.material("lens", "#4b473e", 0.3),
     }
 
 
@@ -222,7 +224,7 @@ def monitor1702(m, arts, signal="rear"):
     parts.append(bez)
     glass, edge = geo.crt_face(292, 226, 570, 38, gz, RASTER, m["screen"], m["tube"])
     parts.append(edge)
-    parts += chin(m, arts, oz)
+    parts += live.chin(m, arts, oz)
     parts += body(m, oz)
     parts += rear1702(m, arts, oz, signal)
     parts.append(geo.box("base", (342, 200, 8), (0, 126, oz - 4.5), m["mon"], 1.5, 2))
@@ -231,37 +233,6 @@ def monitor1702(m, arts, signal="rear"):
         for y in (40, 330):
             parts.append(geo.cylinder("foot", 9, 0, 4, "z", m["dark"], (sx * 132, y), 18))
     return parts, glass
-
-
-def chin(m, arts, oz):
-    p, h = [], MW / 2 - 2
-    up = [(42, 62.6 + oz), (11, 62.6 + oz), (5, 39.5 + oz), (2.4, 38 + oz), (2.4, 37 + oz), (42, 37 + oz)]
-    p.append(geo.prism("strip", up, "x", -h, h, m["mon"], 0.7, 2))
-    low = [(42, 36.2 + oz), (2.0, 36.2 + oz), (2.0, 13 + oz), (5.5, 9.5 + oz), (42, 9.5 + oz)]
-    p.append(geo.prism("door", low, "x", -h, 117.4, m["mon"], 0.7, 2))
-    p.append(geo.prism("jacks", low, "x", 118.4, h, m["mon"], 0.7, 2))
-    p.append(geo.box("gap", (2 * h - 4, 26, 50), (0, 27, 11 + oz), m["monline"], 0))
-    # badge block stands proud of the leaning strip
-    x0, x1 = -61.5, 53.5
-    p.append(geo.box("bb", (x1 - x0 + 1.4, 16, 18.8), ((x0 + x1) / 2, 11.4, 43.4 + oz), m["mon"], 0.5, 2))
-    p.append(plate(m, arts, "b1702", x1 - x0, 17.6, ((x0 + x1) / 2, 3.3, 52.8 + oz)))
-    lean = Vector((0, 6, 23.1)).normalized()
-    n = Vector((0, -lean.z, lean.y))
-
-    def on(x, z, d=0.0):
-        return Vector((x, 5 + (z - 39.5) * 6 / 23.1, z + oz)) + n * d
-
-    tag = geo.box("tag", (60.6, 1.2, 13), (0, 0, -6.5), m["mon"], 0.4, 2)
-    geo.move(tag, on(118.8, 53.4, 0.2), (-14.5, 0, 0))
-    p.append(tag)
-    p.append(mark(m, arts, "m1702", 12.2, on(118.8, 53.4, 0.95), (1, 0, 0), lean))
-    btn = geo.box("btn", (15.4, 9, 11.4), (0, 0, -5.7), m["monline"], 0.8, 2)
-    p.append(geo.move(btn, on(163.4, 52.6, 0), (-14.5, 0, 0)))
-    p.append(mark(m, arts, "dPOWER", 2.7, on(160, 43.2, 0.12), (1, 0, 0), lean))
-    for x, c, s in ((131.6, "yellow", "dVIDEO"), (150.4, "white", "dAUDIO")):
-        p += rca(m, x, 26.5 + oz, 1.9, -1, c, 6.6)
-        p.append(mark(m, arts, s, 2.7, (x, 1.9, 16.4 + oz)))
-    return p
 
 
 def body(m, oz):
@@ -484,11 +455,11 @@ def front1541(m, arts, f, hull):
     geo.shade(face, math.radians(28))
     p.append(face)
     p.append(geo.box("busy", (6.6, 1.2, 1.9), (x + 29.5, y0 + 2.4, z0 + 5.2), m["red"], 0.2, 1))
-    # latch: round hub with a paddle to the right
+    # latch, shut: round hub with a paddle that hangs down across the slot
     hub = (x + 38.5, z0 + 35.0)
     p.append(geo.cylinder("hub", 6.3, y0 - 14, y0 + 4, "y", m["brown"], hub, 32, 0.8))
-    pad = [(y0 + 3, hub[1] - 4.2), (y0 + 3, hub[1] + 3.6), (y0 - 13, hub[1] - 0.6), (y0 - 13, hub[1] - 4.2)]
-    p.append(geo.prism("paddle", pad, "x", hub[0] + 3, x + 71, m["brown"], 0.6, 2))
+    pad = [(hub[0] - 4.2, y0 + 1.1), (hub[0] + 3.6, y0 + 1.1), (hub[0] - 0.6, y0 - 13), (hub[0] - 4.2, y0 - 13)]
+    p.append(geo.prism("paddle", pad, "z", z0 + 5.6, hub[1] - 3, m["brown"], 0.6, 2))
     c = (-88.0, 28.0)
     yl = f + 0.7
     p.append(geo.cylinder("ledr", 4.2, yl, yl + 5, "y", m["black"], c, 22, 0.0))
@@ -562,12 +533,12 @@ def cables(m, c, mon, d):
     p += din_plug(m, ser, rear, 19.5) + din_plug(m, av, rear, 19.5)
     dy, dx = d[1] + DD / 2 - 6.4, d[0] - 27
     p += din_plug(m, dx, dy, 75.7)
-    p.append(geo.tube("serial", [(ser, rear + 33, 19.5), (ser + 2, rear + 40, 12), (ser + 60, rear + 47, 3.4), (ser + 170, rear + 40, 3.4),
+    p.append(geo.tube("serial", [(ser, rear + 33, 19.5), (ser + 3, rear + 36, 9), (ser + 60, rear + 47, 3.4), (ser + 170, rear + 40, 3.4),
                                  (c[0] + 212, c[1] + 142, 3.4), (c[0] + 214, 60, 3.4), (c[0] + 214, 250, 3.4), (c[0] + 236, 330, 8),
                                  (dx, dy + 64, 48), (dx, dy + 34, 75.7)], 3.0, m["cable"], 6, 7))  # fmt: skip
     my, mx = mon[1] + 373.5, mon[0] + 137
     mid = Vector((c[0] + 205, mon[1] + 440, 40))
-    p.append(geo.tube("av", [(av, rear + 33, 19.5), (av + 4, rear + 41, 11), (av + 70, rear + 45, 3), (c[0] + 190, c[1] + 134, 3),
+    p.append(geo.tube("av", [(av, rear + 33, 19.5), (av + 4, rear + 36, 8), (av + 70, rear + 45, 3), (c[0] + 190, c[1] + 134, 3),
                              (c[0] + 203, 30, 3), (c[0] + 203, 260, 3), (c[0] + 206, mon[1] + 420, 5), tuple(mid)], 2.6, m["cable"], 6, 7))  # fmt: skip
     for px, z, c in ((1.6, 264, "white"), (18.3, 228, "yellow"), (-15.1, 228, "red")):
         at = Vector((mx + px, my, z + 7))
