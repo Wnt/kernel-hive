@@ -34,6 +34,7 @@
  "x200": {"wave": 2, "lamps": ["power", "hd", "net", "battery", "mains", "caps", "num", "scroll", "think"], "opens": ["lid_screen"], "ask": "lamp_think is the ThinkLight; the lid shuts to a crack at most, or the picture is gone"},
  "dl380g9": {"wave": 2, "lamps": ["power", "health", "net", "uid", "hd_0", "supply_0..1", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": "one lamp_hd_<n> for each disk"},
  "simatic": {"wave": 2, "lamps": ["power", "wd", "sf", "run"], "opens": [], "ask": ""},
+ "ibm3211": {"wave": 2, "lamps": ["power", "vacuum", "platen", "carriage_stop", "end_of_form", "print_check", "carriage_check", "form_check", "ribbon_check", "check_reset", "carriage_restore", "stacker", "printer_ready"], "opens": ["lid_cover", "door_forms"], "ask": "the colours of the lights: only PRINTER READY is seen lit, in black and white"},
 
  "indy": {"wave": 3, "lamps": ["power", "fd0", "monitor", "caps", "num", "scroll"], "opens": ["flap_fd0"], "ask": "whether this Indy has the diskette drive"},
  "next": {"wave": 3, "lamps": ["power", "monitor"], "opens": ["flap_fd0"], "ask": ""},
