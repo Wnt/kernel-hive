@@ -18,10 +18,13 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 |---|---|---|---|
 | Case | 196 W x 360 H x 396 D mm | SS Physical 11 | MEASURED |
 | Drive bezels | 166.00 x 50.2, edge 5.00 thick, front bowed 6 mm in the middle, corner 2.5, edge 1.25 | DN Foldouts 5 and 6 | MEASURED |
-| CD slot (caddy) | 133 x 11.2 inside, ends flare to 145, lower edge 21.6 from the bottom, LED hole 2 mm at 13.97 / 9.13; dust door nearly in the case colour closes it; thumb hollow runs out at the door | DN Foldout 6; V/case/q800-etu-ylaosa, V/drives/applecd300i-luukku | MEASURED; flare and thumb hollow SCALED; door emblem simplified |
-| Floppy slot (auto-inject) | 93 x 7 inside, ends flare to 112, scoop below, LED hole in the right flare | DN Fig 1-5; V/case/q800-etu-ylaosa | SCALED |
+| CD slot (caddy) | 133 x 11.2 inside, ends flare to 145, lower edge 21.6 from the bottom, 2 mm hole at 13.97 / 9.13 for a paper clip; dust door nearly in the case colour closes it; thumb hollow runs out at the door | DN Foldout 6; V/case/q800-etu-ylaosa, V/drives/applecd300i-luukku | MEASURED; flare and thumb hollow SCALED; door emblem simplified |
+| Floppy slot (auto-inject) | 93 x 7 inside, ends flare to 112, scoop below, paper-clip hole in the right flare; no flap, one looks into the drive | DN Fig 1-5; V/case/q800-etu-ylaosa | SCALED |
 | Lower panel, right strip | 195 high panel; strip 30 wide, set back 8 | E-840/01 rectified, E-800/01 | SCALED |
-| Power LED, two buttons | green LED 287 high; interrupt 69, reset 45 high, 6 mm in 11 mm rings | G, E-800/01, DN Fig 1-5 | SCALED; button marks ESTIMATE |
+| Dust door, `door_cd` | swings inwards on its upper edge when a caddy is pushed in | open slot with a caddy in it: V/case/q800-etu-cd, V/drives/applecd300i-luukku | seen; hinge, 86 degrees and 0.4 s ESTIMATE |
+| Behind the dust door | dark throat 60 deep, five metal fingers in the floor, a guide on each side | V/drives/pm8100-asemat-edesta (same drive without its bezel) | fingers SCALED by eye, depth ESTIMATE |
+| Drive lamps | none: both small holes stay dark with the machine on and a caddy going in; the hole of the later AppleCD 300i Plus in the same place is for a paper clip | V/case/q800-etu-cd and q800-etu-valo; AppleCD 300i Plus manual 1994 (vintageapple.org), "Problems using CD-ROM discs" | seen |
+| Power LED, two buttons | `lamp_power`, green when lit (V/case/q800-etu-cd), dark hole when off (q800-etu-ylaosa), 287 high; interrupt 69, reset 45 high, 6 mm in 11 mm rings | G, E-800/01, DN Fig 1-5 | SCALED; button marks ESTIMATE |
 | Badge | rainbow apple about 0.41 of the word's width in height; words 25.4 and 23.1 wide, baselines 5.6 apart; the apple is drawn flat, the original is a moulded inlay | E-800/01 (sizes, spacing), E-840/02 (outlines), V/logos/q800-kilpi | SCALED, traced |
 | Cover | 1 mm sheet, y 17 to 372; 4 bulges 60 wide, 14 deep, 139 high; folded rear edge 9 mm deep (depth ESTIMATE) | E-840/12, 08, 09; V/internals/q800-kuori-tyhja | SCALED, bulge depth ESTIMATE |
 | Side louvres | 9 rows x 27 slots, 9.6 x 1.6, pitch 12.4 x 6.06 | E-840/12 counted | SCALED |
@@ -48,7 +51,7 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Tube | cylinder of radius 940 mm, straight up and down; picture 320 x 236 | curve of the picture's top and bottom edges in E-disp/01 | SCALED |
 | Rear box | 350 to 360 wide, 264 high, rear bowed 21 | E-disp/04 to 07 | SCALED |
 | Cooling grooves | flanks 9 open, 6 blind, 9 open; rear 9; top 33 | counted E-disp/05, 06, 07 | SCALED |
-| Controls | two swellings in the chin's own skin (contrast, brightness) that run out to nothing and dip below its lower edge, wheels behind them, power bar, LED bar, rainbow apple | E-disp/01, 02, 03 | SCALED, height of the swellings ESTIMATE |
+| Controls | two swellings in the chin's own skin (contrast, brightness) that run out to nothing and dip below its lower edge, wheels behind them, power bar, LED bar (`lamp_monitor`, green when lit), rainbow apple | E-disp/01 (lit), 02, 03 | SCALED, height of the swellings ESTIMATE |
 | Mains inlet | C14 upright, earth to the right, screw, wave mark | E-disp/06 | SCALED |
 | Video lead | fixed, 9 mm, leaves through a split cover; DA-15 male plug with long thumbscrews | E-disp/06, 02 | SCALED |
 | Rating label | 151 x 92, M1298 | E-disp/06, 08 | SCALED |
@@ -65,7 +68,7 @@ The rear panel drawing in SS shows the 840AV order of ports and was not used; th
 | Keyboard | 474 W x 195 D x 41 H mm, 19 at the front | support.apple.com specification | MEASURED |
 | Key layout | 105 keys, 19.05 pitch, groups placed | E-kbd/01 rectified | SCALED |
 | Legends | condensed oblique (Univers 57 Oblique on the original), size and weight compared with the photo | E-kbd/01, 02 | drawn, near font |
-| Apple mark, lock lights, power key | | E-kbd/01 to 04 | SCALED |
+| Apple mark, lock lights, power key | `lamp_num`, `lamp_caps`, `lamp_scroll`: green when lit (parts list of ifixit.com, teardown 42138), exact shade ESTIMATE | E-kbd/01 to 04 | SCALED |
 | Bus sockets | one mini-DIN-4 at each end near the rear | E-kbd/07, GA | SCALED, height and recess ESTIMATE |
 | Leads | coiled keyboard lead, straight mouse lead, plug 11 mm wide with ribs and bus mark | E-kbd/05, 09, 10 | SCALED |
 | Mouse | 108 x 63 x 32 mm, button seam 32 from the front | Computer History Museum catalogue; E-kbd/05, 06 | MEASURED, form SCALED |

@@ -61,7 +61,7 @@ Parts that open begin with `tray_`, `door_`, `lid_`, `flap_` or `lever_`, button
 - A tray or door leaves a **real opening**: 25 mm deep at least, dark walls, and no hole through which one sees the empty case. A CD tray is a whole tray with its hollow for the disc,
   at least 120 mm long, that is wholly inside the machine when shut; there it may stand in a `fill_` block, which nobody sees.
 - Nothing may pass through anything else on the way, the table and the monitor's foot included.
-- The shade is baked with everything that opens lifted away (`panels.apart`), so the inside is lit as in an open machine.
+- The shade is baked with everything that opens lifted away (`panels.apart`), so the inside is lit as in an open machine. The outside keeps the shade of the shut machine (`panels.blend`).
 - The inside is drawn from a photo of the drive when it is open. Without one: ESTIMATE in the source table.
 - `<machine>.open.glb` stays as it is: the hall shuts everything before a machine is taken apart, so it must agree with the shut state.
 - Colours of lit lamps, their places and meanings each get a line in `<machine>.sources.md`; a guess is an ESTIMATE there.

@@ -34,7 +34,10 @@ def drive(m, arts):
     slot = geo.prism("slot", [(-2, SEAM - 3.6), (3.2, SEAM - 1.6), (9, SEAM - 1.6), (9, SEAM + 1.4), (-2, SEAM + 1.4)], "x", -47, 46.4, None)
     geo.cut(low, [slot], k)
     geo.cut(top, [geo.box("slot", (93.4, 9, 1.8), (-0.3, 2.5, SEAM + 0.1), None, 0)], k)
-    p.append(geo.box("mouth", (93.2, 1, 5), (-0.3, 4.4, SEAM - 2), m["void"], 0))
+    # simply open: no flap; dark inside, 34 mm deep. The eject key has a pocket to move in
+    for ob, z, h in ((low, SEAM - 1.7, 3.0), (top, SEAM - 0.6, 2.6)):
+        geo.cut(ob, [geo.box("well", (92.6, 31, h), (-0.3, 18.5, z), None, 0), geo.box("pocket", (11.4, 12, h + (2.2 if ob is low else -0.1)), (55.2, 4, z - (2.2 if ob is low else 0)), None, 0)], m["void"])
+    p.append(geo.box("mouth", (94, 1, 5), (-0.3, 34.2, SEAM - 2.2), m["void"], 0))
     p.append(geo.box("tab", (6.2, 4, 5.8), (-50.4, 1.94, SEAM - 3.4), k, 0.3, 1))
     p.append(mark(m, arts, "drv_one", 3.4, (-50.4, -0.13, SEAM - 0.4)))
     p.append(geo.box("eject", (10.8, 7.6, 5.2), (55.2, 2.3, SEAM - 3.6), k, 0.9, 2))

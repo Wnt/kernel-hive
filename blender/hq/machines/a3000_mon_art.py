@@ -1,5 +1,7 @@
 """Prints of the Commodore 1950 display: rating plate, stickers, the lamps on its flank, the air holes and the raised words of its rear."""
 
+import math
+
 import art
 
 from machines.a3000_art import INK, Sheet, commodore, moulded, wide
@@ -98,11 +100,43 @@ def lamps(k=30):
 
     for t, y, w in (("TEXT", 0.3, 6.6), ("TTL", 11.2, 4.6)):
         field(0.2, y, 7.6, y + 4.3)
-        d.rectangle((1.4 * k, (y + 0.9) * k, 6.5 * k, (y + 3.2) * k), fill=(34, 74, 58, 255))
-        d.rectangle((1.4 * k, (y + 0.9) * k, 6.5 * k, (y + 1.3) * k), fill=(12, 26, 20, 255))
         field(9.2, y, 21.8, y + 4.3)
         p = moulded(wide(t, w * k, 2.1 * k, bold=True), 5)
         im.alpha_composite(p, (round(15.5 * k - p.width / 2), round((y + 2.15) * k - p.height / 2)))
+    return im
+
+
+def door_words(k=20):
+    """Raised words on the inner side of the control door, 26 x 70 mm: two switches, six knobs."""
+    im = art.Image.new("RGBA", (26 * k, 70 * k), (120, 116, 104, 0))
+    d = art.ImageDraw.Draw(im)
+    grey, pale = (92, 87, 76, 230), (240, 238, 228, 200)
+
+    def word(t, x, y, w):
+        p = moulded(wide(t, w * k, 2.2 * k), 5)
+        im.alpha_composite(p, (round(x * k - p.width / 2), round(y * k - p.height / 2)))
+
+    def ring(x, y, r):
+        for q, c in ((0.18, pale), (0.0, grey)):
+            d.ellipse(((x - r + q) * k, (y - r + q) * k, (x + r + q) * k, (y + r + q) * k), outline=c, width=round(0.3 * k))
+
+    for y, t, w in ((7.4, "TEXT", 5.4), (17.4, "H.SIZE", 7.0)):
+        word("ON", 4.0, y, 2.8)
+        word("OFF", 19.4, y, 4.0)
+        for q, c in ((0.18, pale), (0.0, grey)):
+            d.rectangle(((8.4 + q) * k, (y - 1.4 + q) * k, (15.6 + q) * k, (y + 1.4 + q) * k), outline=c, width=round(0.3 * k))
+        d.rectangle((9.0 * k, (y - 0.9) * k, 10.6 * k, (y + 0.9) * k), outline=grey, width=round(0.25 * k))
+        word(t, 12, y + 3.6, w)
+    for y, a, b in ((30.4, "CONT.", "BRIGHT"), (46.6, "V.CENTER", "V.SIZE"), (62.6, "H.CENTER", "V.HOLD")):
+        for x, t in ((6.6, a), (19.0, b)):
+            ring(x, y, 0.8)
+            word(t, x, y + 3.6, 1.25 * len(t))
+    ring(6.6, 38.6, 1.7)
+    d.line((6.6 * k, 37.0 * k, 6.6 * k, 40.2 * k), fill=grey, width=round(0.3 * k))
+    ring(19.0, 38.6, 1.1)
+    for i in range(8):
+        c, s = math.cos(i * math.pi / 4), math.sin(i * math.pi / 4)
+        d.line([((19 + r * c) * k, (38.6 + r * s) * k) for r in (1.6, 2.3)], fill=grey, width=round(0.3 * k))
     return im
 
 
@@ -132,5 +166,6 @@ def add(put, dt, k=20):
     put("mfactory", factory())
     put("mholes", holes(), dt)
     put("mlamps", lamps(), dt)
+    put("mdoor", door_words(), dt)
     for n, s, w in (("mttl", "TTL", 6), ("manalog", "ANALOG", 13), ("macin", "AC IN", 8.8)):
         put(n, moulded(wide(s, w * k, 2.8 * k), 5), dt)

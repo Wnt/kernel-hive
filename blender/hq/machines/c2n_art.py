@@ -112,32 +112,23 @@ def strip():
 
 
 def window():
-    """What shows through the smoked door: ribs at both ends, spindles, label field, AUTO STOP."""
-    w, h = WINDOW
-    im, d, k = plate(w, h, (44, 40, 41), 9)
-    for i in range(round(h)):  # a little lighter toward the front, as in the photo
-        c = 38 + round(16 * i / h)
-        d.rectangle((0, i * k, w * k, (i + 1.1) * k), fill=(c, c - 1, c))
+    """The smoked pane of the lid, half clear: ribs at both ends, the bent line of the holder, AUTO STOP. The cassette well shows through."""
+    w, h, k = *WINDOW, 9
+    im = art.Image.new("RGBA", (w_px := round(w * k), h_px := round(h * k)), (26, 24, 28, 0))
+    im.putalpha(art.Image.linear_gradient("L").resize((w_px, h_px)).point(lambda v: 168 - v // 7))  # a little lighter toward the front
+    d = art.ImageDraw.Draw(im)
     for x0, x1 in ((0, 7.6), (w - 7.6, w)):
-        d.rectangle((x0 * k, 0, x1 * k, h * k), fill=(20, 20, 26))
+        d.rectangle((x0 * k, 0, x1 * k, h * k), fill=(20, 20, 26, 235))
         for i in range(43):
             y = 6.0 + i * 0.95
-            d.rectangle((x0 * k, y * k, x1 * k, (y + 0.42) * k), fill=(50, 50, 60))
-    for x in (9.6, w - 13.4):
-        d.rounded_rectangle((x * k, 16 * k, (x + 3.8) * k, 42 * k), 1.2 * k, fill=(17, 16, 17))
-    d.rounded_rectangle((50.4 * k, 1.8 * k, 57.6 * k, 7.6 * k), 1.6 * k, fill=(24, 22, 23))
-    d.rectangle((43.8 * k, 18.2 * k, 66.4 * k, 34.8 * k), fill=(62, 59, 67), outline=(28, 26, 28), width=round(0.25 * k))
-    for x in (34.9, 75.1):
-        d.ellipse(((x - 5.8) * k, 21.2 * k, (x + 5.8) * k, 32.8 * k), fill=(12, 11, 12))
-        d.ellipse(((x - 2.4) * k, 23.4 * k, (x + 2.4) * k, 28.2 * k), fill=(34, 32, 33))
-        d.ellipse(((x - 0.9) * k, 23.9 * k, (x + 0.7) * k, 25.5 * k), fill=(110, 108, 108))
-    d.line([(q[0] * k, q[1] * k) for q in ((23, 50.4), (24, 44.2), (86, 44.2), (87, 50.4))], fill=(22, 20, 21), width=round(0.4 * k))
-    ink = (226, 224, 220)
+            d.rectangle((x0 * k, y * k, x1 * k, (y + 0.42) * k), fill=(58, 58, 68, 240))
+    d.line([(q[0] * k, q[1] * k) for q in ((23, 50.4), (24, 44.2), (86, 44.2), (87, 50.4))], fill=(16, 15, 17, 220), width=round(0.4 * k))
+    ink = (226, 224, 220, 255)
     tip = [(48.0, 40.2), (56.6, 40.2), (56.6, 39.0), (63.2, 42.6), (48.0, 42.6)]
     d.line([(a * k, b * k) for a, b in [*tip, tip[0]]], fill=ink, width=round(0.36 * k), joint="curve")
     word(d, 41.6 * k, 46.7 * k, 11.8 * k, "AUTO", ink, 2.5 * k, 0.01)
     word(d, 56.6 * k, 46.7 * k, 11.8 * k, "STOP", ink, 2.5 * k, 0.01)
-    return done(im)
+    return im
 
 
 def digits():

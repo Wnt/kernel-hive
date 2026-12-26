@@ -3,7 +3,7 @@
 Outside size from the service manual. Everything else is off photos: two straight ones (front, rear) and three oblique ones whose
 cameras were solved together on the 370 x 360 x 385 mm outline, to about 3 mm. In plan the front is bowed: its corners lie 14.7 mm behind
 the middle. Behind the seam a collar runs straight and then draws in; from it comes the body, a box with a sloping roof
-that carries the air holes. The right flank has the TEXT and TTL lamps and the door over the eight controls (closed here).
+that carries the air holes. The right flank has the TEXT and TTL lamps and the door over the eight controls (a3000_live.py).
 The display stands level; on the photographed set it leans back 5 degrees on its foot.
 """
 
@@ -14,6 +14,7 @@ import ports
 from commodore import bowed, plate
 from parts import mark
 
+from machines import a3000_live as live
 from machines.a3000_mon_art import HOLES
 
 W, H, D = 370.0, 360.0, 385.0
@@ -130,7 +131,7 @@ def front(m, arts):
     )
     out.append(on_front(m, arts, "mark", "modes", 7.6, 63.4, 73.7, 0.25))
     out.append(on_front(m, arts, "mark", "onoff", 5.0, 117.5, 73.9, 0.08))
-    out += bend([geo.box("mled", (4.4, 1.4, 1.4), (130.4, 0.55, 73.5), m["green"], 0.2, 1)])
+    out += bend([geo.box("mled", (4.4, 1.4, 1.4), (130.4, 0.55, 73.5), m["dark"], 0.2, 1)])
     for x in (57.5, 63.5, 69.7, 75.9):
         out += bend([geo.box("mdot", (0.7, 0.6, 0.9), (x, 1.4, 61.4), m["dark"], 0)])
     return out, glass
@@ -172,8 +173,7 @@ def collar(m, arts):
 
     ob = geo.loft("mcollar", [lp(184, 55, 359, 5, SEAM), lp(185, 54, 360, 6, SEAM + 1), lp(185, 57, 358.8, 6, BEND), lp(170.4, 56.2, 355.6, 6, 146), lp(168.8, 57.8, 354.2, 5, 147.5), lp(165.5, 61, 350.8, 4, 148.2)], k)  # fmt: skip
     geo.cut(ob, [groove(50, 136, 200, 315, 5)], m["cable"])
-    geo.cut(ob, [groove(84, 131.8, 204.6, 288.6, 3.5, 1.3)], m["cable"])
-    geo.cut(ob, [geo.box("s", (6, 9.2, 11.8), (185, 88.9, 241), None, 0)], m["groove"])
+    live.opening(ob, k)
     out = [
         ob,
         geo.loft(
@@ -184,7 +184,7 @@ def collar(m, arts):
             False,
         ),
     ]
-    out.append(geo.box("mlatch", (3.0, 4.4, 10.8), (183.2, 89.0, 241.5), k, 0.6, 1))
+    out += [*live.bay(m), *live.display_door(m, arts), *live.flank_lamps(m)]
     out.append(mark(m, arts, "mlamps", 16, (185.1, 99.2, 301.5), (0, 1, 0)))
     return out
 
