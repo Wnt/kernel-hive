@@ -1,0 +1,63 @@
+{
+  "title": "Atari 800XL",
+  "subtitle": "A disk full of programs, 1983",
+  "pages": [
+    {
+      "heading": "Write something",
+      "blocks": [
+        {
+          "p": "The screen lists what is on the disk. The bright bar lies on LASTWORD.XEX, a word processor."
+        },
+        {
+          "steps": [
+            "Press Enter. The drive needs about half a minute.",
+            "When the page opens, write."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Up and down arrows",
+              "Move the bar in the list"
+            ],
+            [
+              "Enter",
+              "Starts the program under it"
+            ],
+            [
+              "Left Alt",
+              "The red button of the joystick"
+            ],
+            [
+              "Reset button",
+              "Back to the list"
+            ]
+          ]
+        },
+        {
+          "note": "RIVRRAID.XEX and STARRAID.XEX are games: River Raid and Star Raiders. The arrow keys are the joystick."
+        }
+      ]
+    },
+    {
+      "heading": "Paint with a joystick",
+      "blocks": [
+        {
+          "p": "Micro-Painter turned this machine into a paint box in 1982."
+        },
+        {
+          "steps": [
+            "Move the bar to MICROPNT.XEX with the down arrow, and press Enter.",
+            "At the title press F1, the START key. Press Enter to leave the list of options.",
+            "The arrow keys move the cross.",
+            "F2, the SELECT key, changes the letter in the corner: F fills, D draws, L makes straight lines.",
+            "Press F2 until it says D. Hold Left Alt and move with the arrows: that draws."
+          ]
+        },
+        {
+          "note": "Loading and saving pictures does not work here: this small disk system only starts programs."
+        }
+      ]
+    }
+  ]
+}
