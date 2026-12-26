@@ -1,7 +1,7 @@
 // What a phone keeps of the hall. Its graphics memory is the system's own, and
 // Android stops programs when that runs out: first the screen recorder, then the
 // page itself. So a phone gets smaller pictures and lets go of what is out of sight.
-import { ImageBitmapLoader, Mesh, type Material, type Object3D, type Texture, type WebGLRenderer } from 'three';
+import { ImageBitmapLoader, Mesh, type CanvasTexture, type Material, type Object3D, type Texture, type WebGLRenderer } from 'three';
 import type { Answer, Ask } from './shrink.worker';
 import type { GLTFLoaderPlugin, GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -137,6 +137,13 @@ export function keepOnCard(root: Object3D, renderer: WebGLRenderer) {
   // Several textures can share one image, so none is closed before all are there.
   for (const texture of pictures) renderer.initTexture(texture);
   for (const texture of pictures) (texture.image as ImageBitmap).close();
+}
+
+/** For a picture that is drawn once and never again: when it is on the graphics card, the canvas
+ *  gives its memory back. Safari holds a canvas for the page and for the card's program both. */
+export function onceDrawn<T extends CanvasTexture>(texture: T, tight = TIGHT): T {
+  if (tight) texture.onUpdate = () => Object.assign(texture.image as HTMLCanvasElement, { width: 0, height: 0 });
+  return texture;
 }
 
 /** The rooms to let go of: all but the one the visitor is in or on the way to, and the
