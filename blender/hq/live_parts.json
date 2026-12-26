@@ -51,6 +51,7 @@
  "mon_20d11": {"wave": 2, "lamps": ["monitor"], "opens": [], "ask": "the display of the octane; which mark on the strip is the lamp, and its green, are estimates"},
  "mon_sgi21": {"wave": 2, "lamps": ["monitor"], "opens": [], "ask": "the display of the onyx; the lamp beside the power button is red in the owner's guide"},
  "mon_gdm5411": {"wave": 2, "lamps": ["monitor"], "opens": [], "ask": "the display of the fuel; green in use, amber in power saving"},
+ "mon_l1950g": {"wave": 2, "lamps": ["monitor"], "opens": [], "ask": "the display of the simatic, the same model as in dc5800; green in use, amber asleep"},
  "mon_p1130": {"wave": 2, "lamps": ["monitor"], "opens": [], "ask": "the display of the c3700"},
  "c3700": {"wave": 2, "lamps": ["display", "cd", "link", "net", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": "settled: display = the back light of the 2 x 16 character LCD, lit whenever the machine runs, its text is not drawn; cd = the lamp of the DVD-ROM drive; link and net are the two lamps of the network socket at the rear, which of them is which is an ESTIMATE; the panels and disks belong to the openable version"},
  "mon_ps2m80": {"wave": 2, "lamps": ["monitor"], "opens": [], "ask": "the display of the ps2m80, an 8514; its lamp is lit green in the photographs of 1987"},
