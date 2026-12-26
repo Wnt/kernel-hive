@@ -15,6 +15,7 @@ X, DEEP = 145.3, 4.7
 
 def drives(m):
     """Both fronts, each a list of its own: [drive 0, drive 1]."""
+    m = {**m, "cordgrey": m["stop"]}  # the stops in the slots are plain grey here
     return [
         [tc.onface(geo.move(p, (X, DEEP, u))) for p in kaypro_case.drive(m, f"ledfd{i}")] for i, u in enumerate(MIDDLES)
     ]

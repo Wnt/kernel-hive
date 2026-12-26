@@ -78,13 +78,16 @@ def both(half):
     return [(-x, y) for x, y in reversed(half[1:])] + list(half)
 
 
+# heights of the points along the joint of bezel and side: both use the same, or the joint gapes
+ZS = [196.0, 201, 214, 230, 255, 285, 315, 345, 360, 375, 390, 405, 418, 430, 439, 446]
+
+
 def bezel(m, arts):
     top = f.seam(464) + 1
     rows = []
-    zs = [196.0, 201, 214, 230, 255, 285, 315, 345, 375, 405, 430, 446]
     n = len(both(f.plan(300, f.seam(300))))
     end = f.lid_side(top)
-    for z in zs:
+    for z in ZS:
         rows.append([Vector((x, y, z)) for x, y in both(f.plan(z, f.seam(z)))])
     last = rows[-1]
     span = last[-1].x
@@ -147,7 +150,7 @@ def tube(m):
     return geo.crt_face(GLASS[0] + 4, GLASS[1] + 4, RADIUS, APEX, CZ, RASTER, m["screen"], m["tube"], 14, 1.0, 5.0)
 
 
-YS = [44, 58, 72, 86, 96, 99, 107, 122, 145, 178, 218, 262, 300, 330, 352, 376, 396, 408, 416, 423, 429, 434]
+YS = [44, 62, 72, 86, 96, 99, 107, 122, 145, 178, 218, 262, 300, 330, 352, 376, 396, 408, 416, 423, 429, 434]
 
 
 def flank(m, s):
@@ -161,11 +164,11 @@ def flank(m, s):
             lo + (sc - lo) * 0.5,
             sc - min(1.6, (sc - lo) * 0.2),
             sc,
-            *(sc + (hi - sc) * t for t in (0.04, 0.16, 0.3, 0.45, 0.6, 0.74, 0.86, 0.95, 1.0)),
+            *(sc + (hi - sc) * t for t in (0.04, 0.16, *((z - SC[0][1]) / (f.wave(YS[0]) - SC[0][1]) for z in (ZS[0], *ZS[2:])), 1.0)),
         ]
         row = []
         for k, z in enumerate(zs):
-            y = max(y0, f.seam(z) + 0.6) if y0 < 70 else y0
+            y = f.seam(z) + 0.35 if y0 == YS[0] else y0
             deep = (0.5 * (sc - z) + 2.2 * min(1, (sc - lo) / 12)) if 98 < y0 < 350 and k < 3 else 0.0
             row.append(Vector((s * (f.side(y, z) - deep), y, z)))
         rows.append(row)
@@ -176,8 +179,9 @@ def flank(m, s):
 SC = [(44, 78.0), (96, 80.0), *f.SCOOP[1:], (352, 98.4), (434, 98.6)]
 
 
-def hollow(m, s):
-    """The long drop-shaped groove near the front edge of each side: walls and floor, a hair clear of the paint."""
+def hollow(m, s, cast):
+    """The long drop-shaped groove near the front edge of each side: walls and floor. Its rim lies on the moulding itself (`cast`),
+    or a dark line would open between the two."""
     pts, n = [], 9
     z0, z1 = 307.0, 439.0
     for i in range(n + 1):  # front edge upwards, rear edge down
@@ -195,11 +199,11 @@ def hollow(m, s):
                 * math.sin(math.pi * min(1, 0.14 + 0.86 * min(t * 9, (1 - t) * 14, 1)) / 2)
             )
             y = 76.5 - 9.0 * t + e * half
-            out.append(Vector((s * (f.side(y, z) - deep), y, z)))
+            out.append(Vector((cast((s * 260, y, z), 0)[0] - s * deep, y, z)))
         return out
 
     return geo.loft(
-        "groove", [ring(1.12, -0.05), ring(1.0, 0.25), ring(0.86, 2.4), ring(0.5, 3.6)], m["case"], False, True
+        "groove", [ring(1.2, -0.03), ring(1.04, 0.05), ring(0.9, 0.9), ring(0.68, 1.9), ring(0.3, 2.4)], m["glow"], False, True
     ), geo.loft("c", [ring(1.04, -4), ring(1.04, 9)], None)
 
 
@@ -207,8 +211,8 @@ def flanks(m, arts):
     p = []
     for s in (-1, 1):
         ob = flank(m, s)
-        drop, tool = hollow(m, s)
         cast = caster(ob, (-s, 0, 0))
+        drop, tool = hollow(m, s, cast)
         geo.cut(ob, [tool], m["case"])
         p += [ob, drop]
         # the big apple is a window of smoke-grey plastic, set flush

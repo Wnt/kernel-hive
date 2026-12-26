@@ -28,7 +28,7 @@ def wells(g=1.4):
 def moulding(m):
     """Black bezel: a flat border, a step up to the field, wells, the sunk seat of the reset button, a thin line round the
     right-hand end."""
-    b = m["bezel"]
+    b = m["keybezel"]
     v0, v1 = 0.3, 123.4
     plate = geo.prism("keybezel", geo.rrect(437, v1 - v0, 5, 3, 0, (v0 + v1) / 2), "z", BASE - 2.5, BASE, b)
     x0, x1, y0, y1 = -205.5, 205.5, 5.0, 119.5
@@ -101,9 +101,9 @@ def caps(m, arts):
     x0, x1, v0, v1 = SPACE
     prof = [
         (v0, FOOT),
-        (v0 + 0.6, 0.0),
-        (v0 + 4.2, 4.6),
-        (v0 + 5.4, 5.3),
+        (v0 + 0.8, 0.0),
+        (v0 + 2.2, 4.4),
+        (v0 + 3.2, 5.3),
         (v0 + 10.6, 4.8),
         (v1 - 2.6, 5.8),
         (v1 - 1.8, 5.2),
