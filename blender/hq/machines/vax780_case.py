@@ -223,17 +223,24 @@ def latch(m, x, z):
     loops = [geo.xz(geo.rrect(w - 2 * i, h - 2 * i, max(3 - i, 0.6), 2, x, z), y - d) for i, d in ((0, 0), (0, 1.0), (0.6, 1.6), (4, 1.6), (4, -5))]
     out.append(geo.loft("latch", loops, s, cap0=False, cap1=False))
     out.append(slab("latchwell", x - w / 2 + 3, x + w / 2 - 3, y - 0.5, y + 1, z - h / 2 + 3, z + h / 2 - 3, m["matt"]))
-    prof = [(y + 3, z + 27), (y - 0.6, z + 25.5), (y - 1.4, z + 22), (y - 1.4, z + 8), (y - 0.8, z - h / 2 + 5), (y + 3, z - h / 2 + 4.5)]
-    lever = geo.prism("lever", prof, "x", x - 9.5, x + 9.5, s)
-    geo.bevel(lever, 0.8, 1, 40)
-    out.append(lever)
-    out.append(slab("lever", x - 12, x + 12, y - 0.9, y + 3, z - h / 2 + 4.6, z + 12, s, 0.8, 1))
+    # one flat plate that fills the frame, its narrower tongue at the top: only the U round the tongue is dark
+    prof = [(y + 3, z + 28), (y - 0.6, z + 27), (y - 1.4, z + 24), (y - 1.4, z + 6), (y + 3, z + 6)]
+    out.append(geo.prism("lever", prof, "x", x - 10, x + 10, s))
+    out.append(slab("lever", x - 12.7, x + 12.7, y - 1.4, y + 3, z - h / 2 + 4.0, z + 8, s, 0.8, 1))
     return out
 
 
 def lock(m, arts, x, z, y=DOOR_Y, sgn=1):
     out = [rod("lock", 11, y - 2.4, y + 1, x, z, m["steel"], 28, 1.2), rod("lock", 7.4, y - 3.6, y, x, z, m["steel"], 24, 0.6)]
-    out.append(mark(m, arts, "lock", 20, (x, y - 3.75, z)))
+    # its face is round like the plug: a square picture would show its corners
+    (u0, v0, u1, v1), _ = arts["lock"]
+    ring = [(x + 7.2 * math.cos(math.tau * i / 24), z + 7.2 * math.sin(math.tau * i / 24)) for i in range(24)]
+    face = geo.face("d_lock", [(a, y - 3.75, b) for a, b in ring], (0, -1, 0), m["decal"])
+    uv, me = pl.layer(face.data, "art").data, face.data
+    for lp in me.loops:
+        a, _, b = me.vertices[lp.vertex_index].co
+        uv[lp.index].uv = (u0 + (u1 - u0) * (0.5 + (a - x) / 20), v0 + (v1 - v0) * (0.5 + (b - z) / 20))
+    out.append(face)
     return out
 
 

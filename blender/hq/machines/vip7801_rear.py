@@ -108,9 +108,14 @@ def name(m):
 
 
 def funnel(m, box, inner, deep):
-    """Sloping walls from an opening in the face down to a plate `deep` behind it."""
+    """Walls rolled over from an opening in the face down to a plate `deep` behind it."""
     a, b = rect(*box, 5, 4), rect(*inner, 2, 4)
-    return geo.loft("funnel", [patch(rect(*box, 5, 4, -0.2), -0.6), patch(a, -0.5), patch(b, -deep), patch(rect(*inner, 2, 4, -1.5), -deep - 1), patch(rect(*box, 5, 4, -1.5), -4)],
+
+    def way(t):
+        return [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in zip(a, b, strict=True)]
+
+    roll = [patch(way(t), -0.5 - (deep - 0.5) * d) for t, d in ((0.22, 0.03), (0.44, 0.12), (0.64, 0.29), (0.82, 0.56), (0.94, 0.84))]
+    return geo.loft("funnel", [patch(rect(*box, 5, 4, -0.2), -0.6), patch(a, -0.5), *roll, patch(b, -deep), patch(rect(*inner, 2, 4, -1.5), -deep - 1), patch(rect(*box, 5, 4, -1.5), -4)],
                     m["rear"], closed=True)  # fmt: skip
 
 
@@ -123,10 +128,15 @@ def power(m, arts):
     # rocker, pressed in at the top (on)
     prof = [
         (yb - 1, 190.4),
-        (yb + 3.0, 190.4),
-        (yb + 4.2, 176.5),
-        (yb + 9.0, 164.0),
-        (yb + 8.0, 162.6),
+        (yb + 3.4, 190.4),
+        (yb + 2.6, 184.5),
+        (yb + 2.7, 179.5),
+        (yb + 3.8, 175.0),
+        (yb + 6.2, 170.8),
+        (yb + 8.4, 167.6),
+        (yb + 9.2, 165.0),
+        (yb + 8.6, 163.2),
+        (yb + 7.0, 162.6),
         (yb - 1, 162.6),
     ]
     parts.append(geo.prism("rocker", prof, "x", 137.6, 171.0, m["red"], 0.7, 2))
@@ -164,7 +174,7 @@ def power(m, arts):
     )
     parts.append(geo.box("inback", (22, 1, 26), (CX, yb - 14, CZ - 13), m["void"], 0))
     for x, z in ((CX - 4.5, CZ), (CX + 4, CZ - 7), (CX + 4, CZ + 7)):
-        parts.append(geo.box("pin", (4.0, 12, 2.0), (x, yb - 8, z - 1), m["steel"], 0.4, 1))
+        parts.append(geo.box("pin", (4.0, 9, 2.0), (x, yb - 9.5, z - 1), m["steel"], 0.4, 1))
     parts.append(mark(m, arts, "volt", 3.3, (132.0, yb + 0.12, 103.6), LEFT))
     bail = [(171.0, 127.5), (170.0, 100.4), (124.6, 100.4), (123.6, 127.5)]
     parts.append(geo.tube("bail", [(x, yb + 2.0, z) for x, z in (bail[0], (170.6, 112), (169.4, 101.6), (165, 99.4), (147, 99.4), (129.6, 99.4), (125.2, 101.6), (124, 112), bail[3])],
@@ -243,7 +253,7 @@ def tray(m, arts):
     out.append(geo.box("slide", (6.0, 2.4, 3.4), (138.8, y + 0.8, 31.5), m["cord"], 0.3, 1))
     out.append(geo.cylinder("lamphole", 2.0, y, y + 0.1, "y", m["void"], (119.6, 28.2), 14))
     out.append(geo.cylinder("lamptest", 1.4, y + 0.05, y + 0.25, "y", m["redoff"], (119.6, 28.2), 12))
-    out += dsub(m, arts, J1, 39.8, 47.04, None)
+    out += dsub(m, arts, J1, 39.8, 47.04, ("pins25", 25))
     out += dsub(m, arts, J2, 26.0, 33.32, ("pins15", 15))
     out += dsub(m, arts, J3, 39.8, 47.04, ("holes25", 25))
     for n, w, x in (("j1", "kbd", J1), ("j2", "prt", J2), ("j3", "dat", J3)):

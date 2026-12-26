@@ -153,7 +153,7 @@ def ribs(path, size=1024, n=100):
     v /= np.linalg.norm(v, axis=1, keepdims=True)
     row = ((v * 0.5 + 0.5) * 255).round().astype("uint8")
     art.Image.fromarray(np.repeat(row[None], 16, 0)).save(f"{path}/grain_n.png")
-    art.Image.new("RGB", (16, 16), (255, 128, 0)).save(f"{path}/grain_r.png")
+    art.Image.new("RGB", (16, 16), (255, 230, 0)).save(f"{path}/grain_r.png")
 
 
 def badge_tick():

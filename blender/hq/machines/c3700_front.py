@@ -9,11 +9,12 @@ import geo
 
 from machines import c3700_layout as lay
 from machines import dl380g9_kit as kit
-from machines.c3700_kit import bend, blind, bowed, film, strip
+from machines.c3700_kit import bend, blind, bowed, film, steps, strip
 from machines.c3700_layout import FACE, HALF, bow, seam
 from machines.dim8100_live import tag
 
 RIGHT, UP, BACK = (1, 0, 0), (0, 0, 1), (0, 1, 0)
+SOFT = 9.0  # height of that curve
 
 
 def hole(at, r=0.0, seg=2):
@@ -21,8 +22,9 @@ def hole(at, r=0.0, seg=2):
 
 
 def slope(x, z):
-    """Depth of the control panel: it leans back and comes out to the face at its lower edge."""
-    return bow(x) + (z - lay.CONTROL[2]) * lay.LEAN
+    """Depth of the control panel: it leans back, and below the display it runs out into the face in a soft curve."""
+    t = z - lay.CONTROL[2]
+    return bow(x) + lay.LEAN * (t * t / (2 * SOFT) if t < SOFT else t - SOFT / 2)
 
 
 def shell(m, arts):
@@ -142,7 +144,7 @@ def frame(m, arts):
         kit.sheet("pillar", kit.rect(*lay.PILLAR, 0.4, 1), [], y, y + 9, b),
         kit.sheet("lockface", kit.rect(*lay.LOCK, 0.4, 1), [kit.disc(kx, kz, kr, 28)], y, y + 9, b),
         kit.sheet("strip", kit.rect(*lay.STRIP, 0.4, 1), [], y - 0.4, y + 9, b),
-        kit.sheet("blank", kit.rect(*lay.BLANK, 0.8, 2), [], y - 0.5, y + 9, m["beige"]),
+        kit.sheet("blank", kit.rect(*lay.BLANK, 0.8, 2), [], y - 0.5, y + 9, m["cdblank"]),
         kit.sheet("vent", kit.rect(*lay.VENT, 0.4, 1), [kit.rect(*q) for q in lay.VENTS], y, y + 9, b),
     ]
     out += [blind("ventlip", q, b, lambda x: y, 0.42, 6, 2.2) for q in lay.VENTS]
@@ -202,6 +204,7 @@ def control(m, arts):
         kit.rect(g[0] - 0.7, g[1] + 0.7, g[2] - 0.7, g[3] + 0.7),
     ]
     ob = kit.sheet("control", kit.rect(x0, x1, z0, top), holes, 0, 6.0, k, rim=False)
+    steps(ob, [z0 + SOFT * i / 4 for i in range(1, 5)])
     out = [bend(ob, slope)]
     n = 10
     rows = [
@@ -264,7 +267,7 @@ def unit(m, arts):
     )
     out += tag("lamp_display", lens)
     out.append(kit.block("fill_holder", b[0] - 3, g[1] + 3, 6.0, 7.0, 370.5, 395.0, m["dark"]))
-    return lean(out, -3.4)
+    return lean(out, -3.4 - lay.LEAN * SOFT / 2)
 
 
 def dark(m):

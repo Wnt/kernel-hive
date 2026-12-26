@@ -196,7 +196,8 @@ def slot_cover(m, n):
     z = slot_z(n)
     y = COVER_Y
     out = [block("slotcover", (52, 149), (y - 1.0, y), (z - 18.6, z + 0.4), m["plated"])]
-    out.append(block("slotcover", (56, 136), (y, y + 1.6), (z - 17.9, z - 15.4), m["steel"], 0.3))
+    out.append(block("slotcover", (56, 136), (y, y + 1.2), (z - 17.9, z - 16.6), m["plated"], 0.3))
+    out += [block("slotcover", (52, 55.6), (y, y + 0.1), (z - q - 2.4, z - q), m["void"]) for q in (3.4, 10.6)]
     return out + thumbscrew(m, n)
 
 

@@ -38,14 +38,20 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "black": pl.material("black", "#2a2b2e", 0.62, normal=0.1, **g),
-        "metal": pl.material("metal", "#b9bab8", 0.36, 0.85, normal=0.1, **g),
+        "black": pl.material("black", "#28292c", 0.62, normal=0.1, **g),
+        "metal": pl.material("metal", "#c6c7c4", 0.4, 0.5, normal=0.1, **g),
         "key": pl.material("key", "#ffffff", 0.55, tex=f"{a}/x200_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/x200_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=f"{a}/x200_plates.png"),
         "screen": pl.material("screen", "#15171a", 0.55),
         "panel": pl.material("panel", "#0d0e10", 0.55),
     }
+    # the mottle caps the roughness at 0.5 in the mean, which made the matt rubber paint shine grey from the front
+    nt = m["black"].node_tree
+    rough = nt.nodes["Principled BSDF"].inputs["Roughness"]
+    for link in list(rough.links):
+        nt.links.remove(link)
+    rough.default_value = 0.74
     m["steel"], m["print"] = m["metal"], m["plate"]
     for n, c in {**print_art.SWATCH, "label": "#232326"}.items():
         m[n] = pl.material(n, c, 0.5)

@@ -18,7 +18,7 @@ The board was squared up on its outline and its connectors, and every part read 
 | Outline: bowed front, step at the battery end | as traced | P01, P11, P12 | SCALED |
 | Picture | 480 x 320 dots, 105.3 x 70.2 mm | dots published; size from P01 | MEASURED / SCALED |
 | OPTION buttons, MIC and speaker holes, finger hollow, reset | in place | P01, P12, V1202 230226 | SCALED |
-| Rabbit in the hat, lettering | traced as strokes; Nimbus Sans stands for the real type | P01, V1202 230226 | SCALED |
+| Rabbit in the hat, lettering | traced as strokes, dim teal as in P04; Nimbus Sans stands for the real type | P01, V1202 230226 | SCALED |
 | Rear wall: DC 12V, PHONES, TEL LINE, BACK LIGHT | in place | P09, V1121 110643 | SCALED |
 | Right end: PC CARD, Magic Bus door, eject buttons | in place | P10, V1121 110652 | SCALED |
 | Left end: contrast wheel, power slide | in place | P08 | SCALED |

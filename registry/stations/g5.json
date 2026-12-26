@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "id": "g5",
+  "era_year": 2005,
+  "stationDir": "g5",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": []
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/g5",
+      "qmp": "/data/vms/streamhost/stations/g5/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54236,
+      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. No network. Reset is loadvm golden; a warm restart from the guest is not tried."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 112,
+    "bindingOrder": 141,
+    "goldenOrder": 112,
+    "bringUpGroup": 8,
+    "signalOrder": 133,
+    "stationsManifestPrelude": "\n# g5 (slot 236) — a Power Mac G5 with Mac OS X 10.4 Tiger under TCG, two processors,\n# from /opt/qemu-g5 (cat7's G5 machine). True absolute pointer (usb-tablet).\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54236,
+    "fps": 30,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "dbus-abs",
+      "method": "qemu-usb-tablet",
+      "absolute": true,
+      "present": true,
+      "device": "usb-tablet",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 236
+  },
+  "guestDoc": "docs/guests/g5.md",
+  "credentialsRef": "guest/g5",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "g5",
+      "SH_QMP": "/data/vms/streamhost/stations/g5/qmp.sock",
+      "SH_PORT": "54236",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "on",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/g5/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/g5/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10",
+      "SH_INPUT_BACKEND": "dbus-abs"
+    },
+    "bringUpOrder": 141,
+    "vmidLabel": 236,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "g5",
+        "--vmid",
+        "236",
+        "--udp",
+        "54236",
+        "--pointer",
+        "abs",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "on",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/g5/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/g5/station.env.fixture"
+      ],
+      "deviceSetId": "g5-u3-k2-970fx2-1680x1050x32-usbtablet",
+      "launcher": "streamhost/stations/g5/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/g5/station.env.fixture",
+      "binary": "/opt/qemu-g5/bin/qemu-system-ppc64",
+      "machine": "mac99",
+      "accel": "tcg",
+      "cpu": "970fx",
+      "memoryMB": 1024,
+      "smp": 2,
+      "vga": "std",
+      "deviceSetSummary": [
+        "/opt/qemu-g5/bin/qemu-system-ppc64",
+        "-name streamhost-g5",
+        "-accel tcg,thread=multi -m 1024",
+        "-M mac99,via=pmu -cpu 970fx -smp 2 -bios openbios-ppc64-g5",
+        "-g 1680x1050x32",
+        "-display dbus,p2p=on,audiodev=snd0",
+        "-global macio-newworld.audiodev=snd0",
+        "-nic none",
+        "-device usb-tablet,bus=usb-bus.1",
+        "-rtc base=2005-06-01T10:00:00,clock=vm",
+        "-drive file=$D/disk.qcow2 on sata.0, then file=$D/nvram.qcow2,if=mtd",
+        "-loadvm golden -S (when the checkpoint exists)",
+        "-qmp unix:$D/qmp.sock,server=on,wait=off -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher IS the deployed launcher; the golden holds the state of the U3 bridge and the K2 sound, so only /opt/qemu-g5 restores it"
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "g5",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "UNVERIFIED",
+    "keyboard": "UNVERIFIED",
+    "fixture": "Quiet Mac OS X 10.4 Tiger Aqua desktop at 1680x1050 (Power Mac G5 with two processors under TCG, 1024 MB): no window open, Macintosh HD top right, the Dock along the bottom with Finder, Dashboard, TextEdit, Preview, AbiWord, VLC, NetHack, SuperTux, Calculator, Terminal, System Preferences and iTunes, cursor parked at (840,525). Account 'Visitor'/'visitor', no password. Sleep and screen saver Never, software update manual, no network."
+  },
+  "spa": {
+    "archetypeId": "apple-studio",
+    "transport": "streamhost",
+    "accentColor": "#9AA3AD",
+    "eraLabel": "2005 · Mac OS X 10.4 Tiger — Power Mac G5",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "g5",
+    "displayName": "Power Mac G5",
+    "year": 2005,
+    "lineage": "NeXTSTEP / Rhapsody -> Mac OS X",
+    "arch": "PowerPC 970FX (Power Mac G5)",
+    "ramMB": 1024,
+    "era": "2000s",
+    "accent": "#9AA3AD",
+    "eraSoftware": [
+      "iTunes",
+      "Dashboard",
+      "AbiWord",
+      "NetHack",
+      "SuperTux",
+      "VLC",
+      "Calculator",
+      "Terminal"
+    ],
+    "periodBrowser": "Safari 2",
+    "iconicApps": [
+      "iTunes",
+      "Dashboard",
+      "AbiWord",
+      "Terminal"
+    ],
+    "blurb": "A 64-bit Mac in an aluminium tower that breathes through its whole front. This one has two processors and runs Mac OS X 10.4 Tiger of 2005. Press F12 for the Dashboard, write a page in AbiWord, or play SuperTux. Programs open slowly: allow about fifteen seconds.",
+    "notes": "See docs/guests/g5.md. No 3D graphics card. The music in iTunes was synthesised for the museum."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.50",
+    "source": "github.com/cat7/qemu G5-openbios 150751b9a4 + streamhost/qemu-patches/g5-cat7, built to /opt/qemu-g5",
+    "driver": "mac99"
+  },
+  "ui": "desktop",
+  "network": {
+    "status": "none",
+    "note": "No network card: -nic none."
+  },
+  "notes": [
+    "The 3D hall has had the exact model g5 since 2026-12. To open the station: remove `listing`."
+  ],
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-26",
+    "reason": "Waits for the 3D hall to connect the model. The machine runs at /os/g5."
+  }
+}
