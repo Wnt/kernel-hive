@@ -27,6 +27,11 @@ export const ROLL: Form = { line: 1056, columns: 132, roll: 1100, raster: true, 
 export const WIDE_RULED: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, rules: '#c4cece', paper: '#e8e6da', ink: '#3a3648' };
 export const WIDE_BARS: Form = { line: 1320, columns: 132, roll: 1487.5, holes: true, bars: '#dde9e1', paper: '#eeeee8', ink: '#4c4c56' };
 
+/** 9 1/2 inches with the holes, 80 characters at ten to the inch. */
+export const NARROW: Form = { line: 800, columns: 80, roll: 950, holes: true, paper: PAPER, ink: INK };
+/** A cut sheet, letter size. */
+export const LETTER: Form = { line: 750, columns: 75, roll: 850, paper: '#fbfaf6', ink: '#1f1d22' };
+
 /** Lays blank paper from one height to another. Holes and bars go by `STEP` from `from` + `phase` on. */
 export function drawForm(pen: CanvasRenderingContext2D, form: Form, from: number, to: number, phase = 0) {
   pen.save();
