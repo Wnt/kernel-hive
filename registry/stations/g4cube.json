@@ -27,7 +27,7 @@
   },
   "render": {
     "stationsManifestOrder": 112,
-    "bindingOrder": 140,
+    "bindingOrder": 141,
     "goldenOrder": 112,
     "bringUpGroup": 8,
     "signalOrder": 133,
@@ -73,7 +73,7 @@
       "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/g4cube/signaling.json",
       "SH_CERT_ROTATE_DAYS": "10"
     },
-    "bringUpOrder": 140,
+    "bringUpOrder": 141,
     "vmidLabel": 235,
     "qemu": {
       "mode": "verbatim",
