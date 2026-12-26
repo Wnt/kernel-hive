@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "pdp7",
+  "era_year": 1964,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 102,
+        "prelude": "",
+        "value": {
+          "key": "pdp7",
+          "script": "tiles/pdp7.sh",
+          "outputDir": "PDP7",
+          "class": "mainframe",
+          "estimated": "~1m",
+          "automation": "full",
+          "produces": "assets/pdp7/{bin/pdp7,bin/pdp7-glass,image.fs,boot.rim,unixv0.simh} — SIMH’s PDP-7 with the GRAPHIC-2 display, the window with the paper and the scope, and the disk of the first Unix; the container tree is that of cdc6600",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/pdp7",
+      "qmp": null,
+      "pointer_mode": "none",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54232,
+      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper, the GRAPHIC-2 scope and a card of commands. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
+    }
+  },
+  "render": {
+    "signalOrder": 129,
+    "stationsManifestOrder": 108,
+    "stationsManifestPrelude": "\n# pdp7 — a DEC PDP-7 (1964) with the first Unix and Space Travel, contained:\n# Xvfb + pdp7-glass (the Teletype's paper and the scope) + SIMH.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 136,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: the PDP-7 with its Teletype and display",
+    "goldenOrder": 108
+  },
+  "stationDir": "pdp7",
+  "lifecycle": "production",
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-26",
+    "reason": "Waits for the operator to open it, and to decide on the rights to the listings of Unix (docs/guests/pdp7.md). The machine runs at /os/pdp7; in the 3D hall the model still stands without a station."
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54232,
+    "fps": 25,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "none",
+      "backend": "x11test",
+      "method": "none",
+      "absolute": false,
+      "present": false,
+      "device": "none — a Teletype and a display with push buttons. The x11test backend is present for KEYS only (SH_X11TEST_KEYS=1).",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 232
+  },
+  "guestDoc": "docs/guests/pdp7.md",
+  "credentialsRef": "guest/pdp7",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "pdp7",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_INPUT_BACKEND": "x11test",
+      "SH_AUDIO": "off",
+      "SH_CAPTURE": "x11",
+      "SH_X11_DISPLAY": ":232",
+      "SH_PORT": "54232",
+      "SH_FPS": "25",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/pdp7/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/pdp7/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/pdp7/pdp7_cmd"
+    },
+    "bringUpOrder": 136,
+    "x11": {
+      "display": ":232",
+      "geometry": "1440x1080x24",
+      "capture": "x11",
+      "launcher": "streamhost/stations/pdp7/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "pdp7",
+        "--udp",
+        "54232",
+        "--x11",
+        "--x11-display",
+        ":232",
+        "--capture",
+        "x11",
+        "--pointer",
+        "none",
+        "--input-backend",
+        "x11test",
+        "--audio",
+        "off",
+        "--fps",
+        "25",
+        "--x11-runtime-file",
+        "$T/pdp7/x11-runtime.sh",
+        "--aux-file",
+        "$T/pdp7/nspawn-inner.sh",
+        "--env-append-file",
+        "$T/pdp7/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/pdp7/nspawn-inner.sh",
+        "streamhost/stations/pdp7/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "mono-terminal",
+    "transport": "streamhost",
+    "accentColor": "#B08A3E",
+    "eraLabel": "1964 · DEC PDP-7 — the machine Unix was born on"
+  },
+  "museum": {
+    "id": "pdp7",
+    "displayName": "DEC PDP-7",
+    "year": 1964,
+    "lineage": "PDP-1 (1959) → PDP-4 (1962) → PDP-7 (1964) → PDP-9 (1966); Unix of 1969 → Unix on the PDP-11 (1970)",
+    "arch": "DEC PDP-7 — 18-bit words and a memory cycle of 1.75 µs; 8,192 words of memory, a fixed-head disk, a Teletype and Bell Labs’ GRAPHIC-2 display",
+    "ramMB": 0,
+    "ramKB": 18,
+    "era": "1960s",
+    "accent": "#B08A3E",
+    "eraSoftware": [
+      "Unix of 1969",
+      "ed, the editor",
+      "as, the assembler",
+      "Space Travel"
+    ],
+    "periodBrowser": "none — a machine of 1964, five years older than the ARPANET",
+    "iconicApps": [
+      "ls",
+      "ed",
+      "Space Travel",
+      "moo"
+    ],
+    "blurb": "In 1969 Ken Thompson wrote the first Unix on a PDP-7 that was little used. This is that system, brought back from printed listings, and you are logged in as him. What you type is printed on the paper of a Teletype, in capitals, because it had no others. Type ls to see the files, or st to play Space Travel, the game he moved to this machine first: the arrows fly the ship, + and - change the scale, and Q returns to Unix. The Teletype here prints three times as fast as the real one, and Unix runs four times as fast. Space Travel runs at about the speed of the real machine.",
+    "notes": "See docs/guests/pdp7.md. The kernel, the shell, the editor, the assembler and the games come from scanned listings in the archive of the Unix Heritage Society; the pdp7-unix project typed them in and wrote a few small commands of its own. Its B compiler is from 2016."
+  },
+  "emulator": {
+    "family": "simh",
+    "version": "Open SIMH 87eb7d5e with scripts/pdp7/patches/simh-graphic2.patch, and the window scripts/pdp7/glass",
+    "source": "github.com/open-simh/simh (MIT-style licence) and github.com/DoctorWkt/pdp7-unix 555eb30, built by scripts/build-guests/tiles/pdp7.sh",
+    "driver": "pdp7 (SIMH)"
+  },
+  "ui": "text-console",
+  "network": {
+    "status": "none",
+    "note": "No network plane and no retronet: the machine is older than any network it could join. The container has only a loopback."
+  },
+  "reset": {
+    "stationDir": "pdp7",
+    "pointer": "none",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "N/A — no pointing device; the exhibit publishes no pointer (stream.pointer.present=false).",
+    "keyboard": "PASS on the bench on labhost 2026-12-26, over XTEST before the station existed: ls printed the files, sh <make compiled hello.b and a.out printed HELLO, WORLD!; st started Space Travel, Up lifted the ship off the Earth, Left turned it, q returned to Unix and moo answered.",
+    "fixture": "The Teletype’s paper with LOGIN: KEN, PASSWORD: KEN and the prompt @; the scope with login:, and the card of commands."
+  },
+  "notes": [
+    "The hall has had the exact model pdp7 without a station since 2026-12. To open the station: decide on the rights (docs/guests/pdp7.md), remove `listing`, and give the display of the model its picture."
+  ]
+}
