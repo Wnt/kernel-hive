@@ -37,7 +37,7 @@ def low_edge(x):
 
 def plinth(x):
     """Top of the plinth across the foot."""
-    return FOOT + 21.0
+    return T(400.5)
 
 
 def swell(x):
@@ -157,14 +157,14 @@ def bezel(m, arts):
         out += mark(name, lens("lens", 1.6, x, zb, 4, m["led"], 5.5))
     geo.cut(ob, [geo.box("s", (30.0, 1.0, 29.9), (0.6, 0, T(198.2)), None, 0)], mat)
     out.append(plate(m, arts, "p5133", 29.6, 29.5, (0.6, 0.3, T(183.25))))
-    geo.cut(ob, [geo.box("s", (23.0, 1.0, 19.1), (0.6, 2.4, plinth(0) + 13.3), None, 0)], mat)
-    out.append(plate(m, arts, "gbadge", 22.6, 18.7, (0.6, 2.82, plinth(0) + 22.85)))
-    x, zz = -32.7, plinth(0) + 9.6
-    rect, asp = arts["pentium"]
+    geo.cut(ob, [geo.box("s", (25.3, 1.0, 24.7), (0.1, 2.4, T(385.6)), None, 0)], mat)
+    out.append(plate(m, arts, "gbadge", 24.9, 24.3, (0.1, 2.82, T(373.25))))
+    x, zz = -38.0, plinth(0) + 10.4
+    rect, _ = arts["pentium"]
     out.append(
         geo.wrap_decal(
             "d_pentium",
-            lambda u, v: geo.Vector((x + 14.6 * u, swell(x + 14.6 * u) - 0.08, zz + 14.6 / asp * v)),
+            lambda u, v: geo.Vector((x + 15.8 * u, swell(x + 15.8 * u) - 0.08, zz + 19.4 * v)),
             m["decal"],
             rect,
             6,

@@ -524,16 +524,16 @@
   ],
   "ref_etu": [
    [
-    0.3229,
-    0.5761,
-    0.7946
+    0.3126,
+    0.3477,
+    0.5621
    ],
    [
-    0.3252,
-    0.3022,
-    0.2608
+    0.3306,
+    0.2392,
+    0.0744
    ],
-   31.3,
+   55.0,
    1400,
    1050,
    [
@@ -541,7 +541,8 @@
     "keyboard",
     "mouse",
     "cables"
-   ]
+   ],
+   1.05
   ],
   "ref_taka": [
    [
@@ -891,7 +892,7 @@
   "dims": [
    [
     "Computer",
-    "178 x 433 x 417 mm (width, height, depth), scaled from photos of a P5-133 (model BATC) by its drive fronts and slot pitch. The plinth at the foot is shaped after a second P5-133 in a taller case. Depths of the front's recesses are estimates."
+    "178 x 433 x 417 mm (width, height, depth), scaled from photos of a P5-133 (model BATC) by its drive fronts and slot pitch. The top edge of the plinth is read off the front photo; the rest of it is shaped after a second P5-133 in a taller case. Depths of the front's recesses are estimates."
    ],
    [
     "Ports",

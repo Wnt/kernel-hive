@@ -344,12 +344,21 @@ def spread(s, font, width):
     return out
 
 
-def outlines(letters, font, cap, eps=0.03, k=40):
-    """Text as outlines in mm (outer ones and holes): letters = (sign, left end, right end), base line at 0."""
-    out = []
+def outlines(letters, font, cap, eps=0.03, k=40, thin=0):
+    """Text as outlines in mm (outer ones and holes): letters = (sign, left end, right end), base line at 0.
+    thin: pixels taken off every edge, the outer size kept, for strokes lighter than the font's."""
+    from PIL import ImageFilter
+
+    out, t = [], thin / k
     for s, a, b in letters:
-        pic, under = ink(s, font, cap, (0, 0, 0), k, b - a, True)
+        a, b = a - t, b + t
+        pic, under = ink(s, font, cap + 2 * t, (0, 0, 0), k, b - a, True)
+        under -= t
         al = pic.getchannel("A")
+        if thin:
+            wide = art.Image.new("L", (al.width + 2, al.height + 2), 0)  # an empty rim, so that the outer edges move too
+            wide.paste(al, (1, 1))
+            al = wide.filter(ImageFilter.MinFilter(2 * thin + 1)).crop((1, 1, al.width + 1, al.height + 1))
         px, (w, h) = al.load(), al.size
         for p in trace(lambda x, y: 0 <= x < w and 0 <= y < h and px[x, y] > 127, w, h):
             far = max(range(len(p)), key=lambda i: (p[i][0] - p[0][0]) ** 2 + (p[i][1] - p[0][1]) ** 2)
@@ -491,7 +500,7 @@ def artwork(a, tv, tvswatch):
     out["sinclair"] = sinclair(76.9)
     out["sinclair_ram"] = sinclair(33.9)
     out["sinclair_psu"] = sinclair(48.6)
-    out["zx81"] = outlines([("Z", 0.0, 6.7), ("X", 7.5, 14.6), ("8", 15.1, 21.6), ("I", 22.85, 24.6)], "bold", 8.15)
+    out["zx81"] = outlines([("Z", 0.0, 6.7), ("X", 7.5, 14.6), ("8", 15.1, 21.6), ("I", 22.95, 24.5)], "bold", 8.15, thin=4)
     out["ram16"] = outlines(spread("ZX I6K RAM", "bold", 21.7), "bold", 2.75, 0.012, 100)  # the 1 is a plain bar, as on the case
     out["psutext"] = outlines(spread("ZX POWER SUPPLY", "med", 35.2), "med", 2.9, 0.012, 100)
     return out

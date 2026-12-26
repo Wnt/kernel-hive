@@ -35,7 +35,7 @@ def materials(a):
         "drive": pl.material("drive", "#c6bda1", 0.5, normal=0.05, **g),
         "blue": pl.material("blue", "#283056", 0.55, normal=0.3, **g),
         "hammer": pl.material("hammer", "#283056", 0.42, normal=1.5, **g),
-        "navy": pl.material("navy", "#20273d", 0.5, normal=0.03, **g),
+        "navy": pl.material("navy", "#18233c", 0.55, normal=0.03, **g),
         "inwall": pl.material("inwall", "#283056", 0.95, normal=0.3, **g),
         "copper": pl.material("copper", "#966c55", 0.38, 0.8),
         "bezel": pl.material("bezel", "#434a60", 0.6, normal=0.5, **g),

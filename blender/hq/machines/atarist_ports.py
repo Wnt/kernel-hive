@@ -46,7 +46,7 @@ def dsub(m, arts, name, x, z, w, screw, nuts):
     """Rear D connector: steel flange, shell, face; `screw` is the spacing of its two holes."""
     y = REAR - 2.9
     face = dee(x, z, w)
-    out = [block("flange", x - screw / 2 - 4.2, x + screw / 2 + 4.2, y - 1, y, z - 6.2, z + 6.2, m["steel"]),
+    out = [block("flange", x - screw / 2 - 4.2, x + screw / 2 + 4.2, y - 1, y, z - 6.2, z + 6.2, m["under_galv"]),  # tin: no baked shade, which turned it black in its recess
            shell(m, face, 0.6, y - 0.2, REAR + 2.6, 5.5)]  # fmt: skip
     deep = REAR - 2.6 if name == "db25m" else REAR + 2.2
     out.append(pic(m, arts, name, geo.xz(face, deep), (x, deep, z), (-1, 0, 0), (0, 0, 1), "underprint"))

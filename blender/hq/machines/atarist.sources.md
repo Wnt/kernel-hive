@@ -24,7 +24,7 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Lamps `lamp_power`, `lamp_fd0` | slanted 10.5 x 1.8 mm slots: power (deck, lower left), drive (strip, right) with a moulded disk mark; dark while off, both red when lit | places A 01-03, C 03; power lit red ebay-2026-12-22/atarist-osat/178528218824/01; red of the drive lamp A 03 | SCALED; shades ESTIMATE. Other units have a green power lamp and an orange drive lamp (groups.google.com, comp.sys.atari.st) |
 | Modem | DB-25 male, 2 jack nuts, window 54.5 x 14.5 mm | A 12, 15 rectified; L liittimet-takaa-1040stf | SCALED |
 | Printer | DB-25 female, 2 jack nuts, window 54.5 x 14.5 mm | A 12, 15; L liittimet-takaa-1040stf | SCALED |
-| Hard Disk | DB-19 female (10 + 9), plain flange holes, window 47 x 14 mm | A 12, 14 | SCALED |
+| Hard Disk | DB-19 female (10 + 9), plain flange holes, window 47 x 14 mm; bright tin flanges, blue-grey face with black holes | A 12, 14 | SCALED |
 | Floppy Disk | 14-pin DIN socket, 21.5 mm opening | A 12, 14; L liittimet-takaa-1040stf | SCALED |
 | Monitor | 13-pin DIN socket (4 + 4 + 4 + 1), 18 mm opening | A 11; L liittimet-takaa-1040stf | SCALED |
 | Mains switch | black rocker in a 29 x 8.5 mm slot, white dot, O and I moulded beneath | A 11, 17 | SCALED |

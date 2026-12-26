@@ -72,7 +72,7 @@ class Skin:
                 if z < z0:
                     k = 0.0  # below the drive bezel the hollow is so shallow that it is only a printed shade
                 else:
-                    k = (b - abs(x)) / max(1.0, b - bw + 3)
+                    k = (b - abs(x)) / max(1.0, b - bw + 3) * min(1.0, max(0.0, (z - z0 - 4) / 9))  # it starts behind the drive bezel
                 f -= self.s.get("deep", 7.0) * min(1.0, max(0.0, k))
         return f
 
@@ -154,8 +154,9 @@ def band(sk, m, name, top, low, first, last):
             if top:  # below the wave the skin starts a step further back and comes out again
                 step = s.get("step", 2.4) * max(0.0, 1 - (x / top[4]) ** 2) if abs(x) < top[4] else 0.0
                 y += step * max(0.0, 1 - (zt - z) / 13.0) ** 2
-            if top and j == 0 and abs(x) >= w_lens:  # tucked behind the skin above, so that no gap opens
-                y, z = y + 0.25, z + 0.6
+            if top and j == 0 and w_lens <= abs(x) < top[4]:  # tucked behind the skin above, so that no gap opens; past the crease the two meet
+                k = min(1.0, step / 0.3)
+                y, z = y + 0.25 * k, z + 0.6 * k
             line.append(geo.Vector((x, y, z)))
         grid.append(line)
     bm = geo.bmesh.new()
@@ -283,11 +284,30 @@ def drive_box(m, half, z0, z1, y_top, y_low, bays, r=2.2):
     return ob, at
 
 
+def seal(m, y, bay, inner, name="bayseal"):
+    """Dark rim behind the gap round something that fills an opening `bay`, down to the outline `inner`: also a machine whose front is
+    lifted off shows no light line there. y: its depth, a number or a function of z."""
+    a, b, c, d = (q + s for q, s in zip(bay, (-1.5, 1.5, -1.5, 1.5), strict=True))
+    e, f, g, h = inner
+    at = y if callable(y) else lambda z: y
+    out = []
+    for p, q, r, s in ((a, b, c, g), (a, b, h, d), (a, e, g, h), (f, b, g, h)):
+        out.append(geo.face(name, [(p, at(r), r), (q, at(r), r), (q, at(s), s), (p, at(s), s)], (0, -1, 0), m["shade"]))
+    return out
+
+
+def button_seal(m, x, z, y):
+    """The same behind the round gap of the power button, its middle at (x, z)."""
+    c = [(math.cos(2 * math.pi * i / 24), math.sin(2 * math.pi * i / 24)) for i in range(24)]
+    return geo.loft("btnseal", [geo.xz([(x + r * p, z + r * q) for p, q in c], y) for r in (8.0, 5.0)], m["shade"], False, False)
+
+
 def blank_bay(m, at, bay, inner=None, gap=0.45):
     """Filler panel of a bay; `inner` outlines the knock-out for a narrower drive as a fine groove."""
     a, b, c, d = bay
     pts = [(a + gap, c + gap), (b - gap, c + gap), (b - gap, d - gap), (a + gap, d - gap)]
     out = [geo.hull("filler", [(x, at(z) + 0.25, z) for x, z in pts], [(x, at(z) + 2.6, z) for x, z in pts], m["bezel"], 0.3, 1)]
+    out += seal(m, lambda z: at(z) + 2.7, bay, (a + 2, b - 2, c + 2, d - 2))
     back = [(a - 1, c - 1), (b + 1, c - 1), (b + 1, d + 1), (a - 1, d + 1)]
     out.append(geo.face("fill_bay", [(x, at(z) + 5.0, z) for x, z in back], (0, -1, 0), m["dark"]))
     if inner:

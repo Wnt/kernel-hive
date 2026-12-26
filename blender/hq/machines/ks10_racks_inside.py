@@ -198,6 +198,20 @@ def rack_bits(k):
     )
 
 
+def grey_lines(k):
+    """The thick grey round cables at the rear (C6): one from the lower clip down across the backplane and the front of the
+    power control to the foot of the right-hand post, two more that hang in a loop in the narrow bay. Their ends lie on the floor pan: where they go is not seen."""
+    b, rx, z = ks10_case.RACK_BACK, lay.RX, ks10_rear.CTL_Z
+    y = ks10_rear.CTL_Y + 10
+    long = [(344, 496, -128), (346, 506, 60), (346, 526, 215), (346, b - 130, 250), (318, b - 70, 226), (275, b - 34, 194), (238, b - 14, 178), (205, b - 2, 158), (154, b + 22, 97), (93, y - 6, 24),
+            (39, y, -36), (-34, y, -79), (-100, y - 1, -101), (-160, y - 16, -106), (-190, y - 60, -104)]  # fmt: skip
+    cable(k.at(), [(rx + u, q, z + v) for u, q, v in long], 8.5, "cablegrey", 10, 5)
+    for u, r, q, top in ((0, 9.5, b - 44, 150), (24, 7.5, b - 74, 214)):
+        loop = [(330 - u * 0.4, 492 + u, -128), (332, 500 + u, 40), (326, q - 110, top + 14), (306 + u, q - 40, top + 6), (292 + u, q + 2, 90), (291 + u, q, 10), (300 + u, q - 8, -44), (322 + u * 0.6, q - 24, -66),
+                (340, q - 70, -80), (340, 530, -124), (338, 492, -128)]  # fmt: skip
+        cable(k.at(), [(rx + a, c, z + v) for a, c, v in loop], r, "cablegrey", 9, 5)
+
+
 def gold_rails(m):
     """Yellow zinc like the frame: the rail under the drawer, and the angles that carry the terminal panels."""
     f, b, rx, x, g = lay.FACE, ks10_case.RACK_BACK, lay.RX, lay.PANEL_X, m["gold"]
@@ -359,7 +373,7 @@ def open_kit(a, arts):
         P("base", "Cabinet frame", plain(base), ao=(1536, 1536),
           note="Steel rack with a yellow zinc finish. The orange header with the operator's switches stays on it."),
         # thin things would be smaller than a dot of the shade maps and come out black: they are parts without one
-        P("rack_fittings", "Terminal panels, clamps and slides", kit("rack", rack_bits, panels317, rib.bay_cables), parent="base",
+        P("rack_fittings", "Terminal panels, clamps and slides", kit("rack", rack_bits, grey_lines, panels317, rib.bay_cables), parent="base",
           note="The two gold-edged H317-E panels take 32 terminal lines."),
         P("panel_frontdoor", "Front door", plain(ks10_case.front_door(m)), [hinge(1, (*ks10_case.PIN, 700), (0, 0, 1), -90)], ao=(1024, 1024),
           note="A quarter turn with a hexagon key opens it. The foam frame leads air from the slots to the card cage."),
@@ -406,7 +420,13 @@ def open_kit(a, arts):
         "#1b1b1d",
         "#be2420",
         "#e6e4dc",
+        "#1b1b1d",
+        "#be2420",
+        "#2a5fae",
+        "#be2420",
+        "#1b1b1d",
+        "#c06a28",
     ]
-    cables = [{"wires": loom, "r": 1.8, "a": op.end("cardcage", (lay.CAGE[0] + 16, lay.FACE + 330, 722), (-1, 0.4, 0.2), (0, 2.6, 2.4)),
+    cables = [{"wires": loom, "r": 2.3, "a": op.end("cardcage", (lay.CAGE[0] + 16, lay.FACE + 330, 722), (-1, 0.4, 0.2), (0, 2.6, 2.4)),
                "b": op.end("psu", (x0 + 12, y1 - 66, z1 + 12), (-0.7, 0.2, 0.7), (0, 3.4, 0))}]  # fmt: skip
     return {"parts": parts, "steps": STEPS, "replaces": ["cabinet"], "cables": cables, "at": ks10.CAB}

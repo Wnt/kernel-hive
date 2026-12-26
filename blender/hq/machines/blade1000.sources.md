@@ -60,6 +60,30 @@ Photos are private references, named here by path only.
 | ref_nappaimet | `muut/kuvat/sunoheis/type6-dex-835497.jpg` |
 | ref_numerot | `muut/kuvat/sunoheis/type6-xah-numpad.jpg` |
 
+## Lamps and parts that open
+
+Code: `blade1000_live.py`; the power button's lamp and the display's come from `ultra80_live.py`, the lenses on the keyboard from `v120_live.py`.
+
+| Lamp | Place | Meaning and source | Lit colour | Status |
+|---|---|---|---|---|
+| `lamp_power` | the dot in the middle of the power button, 2.6 mm across | service manual 816-3217, figure 1-2 no. 6 "Power indicator LED" and table 4-1: on, full power; blinking, lowest power; off, no power or starting | green: `massa/ref/video-frames/blade1000/logos/etulevy-valologo-HeGkXMd-WjE-01m50s.jpg` | SEEN |
+| `lamp_logo_power` | the Sun logo itself, diamond and words | the same manual, figure 1-2 no. 7 "Back-lit Sun logo" and section 4.2: shows only that the machine has power | white with a touch of blue: the same frame, `logo-valaistu-edesta-xq8BH4ZQiac-01m30s.jpg`, `logo-valaistu-GY8gkRLH-7M-00m05s.jpg` | SEEN |
+| `lamp_cd` | DVD drive, left of the button | the drive is at work ("Busy Light" in the manual of Toshiba's SD-M1401, a SCSI DVD drive of the time; the make of this drive is not known) | green ESTIMATE | place SCALED |
+| `lamp_card` | smart card reader, above the left end of the slot | that it is a lamp: Sun's replacement guide 816-5326 speaks of the reader's LED. Dark, since no card is put in | green ESTIMATE | place SCALED |
+| `lamp_monitor` | display, over the bow of the power switch | GDM-5410 manual, page 5: green when on, flashing green and amber or amber in power saving | green, amber | document; shades ESTIMATE |
+| `lamp_source_0`, `lamp_source_1` | display, to the right of the input button, 121.0 and 110.6 mm left of the middle, level with the buttons | GDM-5410 manual, page 5, "1 (13W3) / 2 (HD15) indicators": the chosen input. The set uses 1; 2 stays dark | green ESTIMATE, the manual gives no colour | places SCALED from `muut/kuvat/sunoheis/naytto-prem-365-1399_front.jpg` |
+| `lamp_num`, `lamp_caps`, `lamp_scroll`, `lamp_compose` | keyboard, over the four windows of the strip | the lock lamps and Compose; the service manual's keyboard LED table uses the same four | green: Caps Lock is lit in `muut/kuvat/sunoheis/type6-xah-top.jpg` | places SCALED; shade ESTIMATE |
+
+| Part | Motion | Source | Status |
+|---|---|---|---|
+| `tray_cd` | the drawer's front, 131 x 17.5 mm, slides out 122 mm with the tray | front: `kasikirja-SunBlade1000_front_zoom.jpg`, `etulevy-valologo-HeGkXMd-WjE-01m50s.jpg` | front SCALED; stroke, time, tray and the box behind it ESTIMATE (the shape is that of the Dimension 8100) |
+| `button_cd` | pressed 0.8 mm, opens the drawer | same: a bar with a round back that stands a little proud | outline SCALED, height of 1.2 mm ESTIMATE |
+
+Not made to open: the middle bay has a blank cover, so there is no diskette drive; the card reader is a plain slot.
+
+Corrected on the way, each from a photo: the DVD drive's button was only an outline and is a raised bar now; the display's input lamps and the
+ends of the keyboard's case as in `ultra80.sources.md`.
+
 ## Inside
 
 Drawn by `blade1000_open.py` (parts, steps, motions), `blade1000_boards.py` (boards, shroud, modules, cables, drives), `blade1000_layout.py`

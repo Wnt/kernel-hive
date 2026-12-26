@@ -17,7 +17,9 @@ from machines import voyager_art as va
 from machines import voyager_case as vc
 from machines import voyager_desk as vd
 from machines import voyager_layout as L
+from machines import voyager_live as vl
 from machines import voyager_rear as vr
+from machines.ultra20_live import gather
 
 
 def art(a):
@@ -85,8 +87,9 @@ def build(a, arts):
     def off(parts, move, order):
         return {"of": "system", "parts": parts, "pivot": (0, 0, 0), "move": move, "order": order}
 
+    groups = {"system": unit, "monitor": [*screen, glass[1]], "keyboard": keys, "mouse": mouse, "cables": cables}
     return {
-        "groups": {"system": unit, "monitor": [*screen, glass[1]], "keyboard": keys, "mouse": mouse, "cables": cables},
+        "groups": groups, "controls": gather(groups, vl.TABLE, {"flap_fd0": vl.HINGE}),
         "glass": glass[0], "ground": paint(m["cream"]), "far": lambda: far(m), "far_size": 2048, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "mouse": (512, 512), "keyboard": (2048, 1024)},
         "planar": {"keyboard": ("key", "keymod")},

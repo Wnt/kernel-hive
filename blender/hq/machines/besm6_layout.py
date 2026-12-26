@@ -14,6 +14,8 @@ STRIPS = ((1801, 1838), (1577, 1631), (1350, 1402), (1124, 1176), (953, 968))
 STRIP_Y, CARD_Y, CARD_BACK = 60, 72, 262
 CARD_FOOT = (1638, 1412, 1186, 969)
 CARD_H, PITCH, CARD_W, SLOTS = 153, 15.0, 13.0, 75
+# lamps on the end of a card: depths below its top edge, radius
+LENSES = {"U": (tuple(22.3 + 31 * i for i in range(4)), 2.2), "P": ((28.7, 41.7, 54.7, 67.7, 83.0, 96.3, 109.7, 122.7), 2.0)}
 # the desk: depth, height of the front edge, its lower corners
 YP, ZP = 324.5, 800
 A = math.atan2(SILL - ZP, YP)
@@ -46,9 +48,10 @@ def runs(text):
     return out
 
 
-# Cards from the left: U with four sockets, P with a column of small lamps, . an empty slot. Counted on the rectified overview.
+# Cards from the left: U with four sockets, P with eight lamps, . an empty slot. Counted on the rectified overview;
+# BRUS again with the Moscow machine beside it: its lower P rows are two half words with an empty place between them, and two more places.
 CARDS = (
-    (".16 P26 U23 .8 U2", "P23 .1 P11 U32 .6 U2", "P23 .1 P11 U37 .2 U1", "P30 U38 .5 U2"),
+    (".16 P33 U16 .8 U2", "P24 .1 P26 U16 .6 U2", "P24 .1 P26 U21 .2 U1", "U68 .5 U2"),
     ("P1 .1 P1 .1 P1 .1 P14 .1 U9 .1 P12 .1 P13 U10 .1 U3 .2 U2", "P1 .1 P15 U20 .1 U1 .1 U13 .2 U15 .2 U1 .2", "P1 .1 P1 .1 U68 .1 U2", "U24 P15 .1 P7 U28"),
     ("P9 U21 .2 U5 .36 P2", "U21 .1 U1 .1 U51", "U75", "U75"),
     ("U20 .1 P25 U29", "U63 .1 U1 .1 U9", "U32 P16 U16 .1 U3 .3 U4", "U1 .1 P14 U28 P2 .2 P9 .1 U9 .1 P7"),

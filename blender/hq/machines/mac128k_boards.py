@@ -259,7 +259,7 @@ def harness(m, arts, plug):
     k = loose(arts)
     k.at(x, y - 1, z + 4)
     k.box(5.4, 40, 11, "white", taper=0.4)
-    k.at(-80, 186, 84, ry=30)
+    k.at(-58, 187, 84, ry=-6)  # beside the two capacitors of the analog board, which reach to x = -72.5
     k.tube([(5, -14), (8, -13.6), (8, 13.6), (5, 14)], "sleeve", n=20)
     k.at()
     out = [k.make("bits", m["print"])]
@@ -270,7 +270,7 @@ def harness(m, arts, plug):
     k.box(9, 5, 36, "white", 0, -1, -18)
     k.at()
     top = [(-94, *apple.leaned(183.5, 224)), (-84, *apple.leaned(184, 194))]
-    down = [*top, (-84, 190, 126), (-80, 186, 84), (x - 8, y, 60), (x, y - 1, z + 14)]
+    down = [*top, (-65, 190, 126), (-58, 187, 84), (x - 4, y, 60), (x, y - 1, z + 14)]
     out += bundle(down, ("rwire", "ywire", "orangelead", "nwire", "kwire", "gwire"), m, arts, 0.8, 1.5, (0.2, 1, 0.3))
     yoke = [(-94, 119.5, 216), (-76, 119, 224), (-56, 121, 230), (-34, 123, 231), (-29, 118, 232.5)]
     yoke = bundle(yoke, ("gwire", "ywire", "bwire", "rwire"), m, arts, 0.9, 1.7, (0, 1, 0.4))

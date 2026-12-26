@@ -27,7 +27,7 @@ on the upper side and 1.5 mm on the rear and the underside. The key pitch itself
 | Badge ORIC ATMOS 48K | 34.6 x 17.1 mm sticker in a sunk field, drawn in the units of a straight photo | `photos/377730154798/02`, `more/logo-qb.jpg` (the shop's sticker on that one is left out) | SCALED |
 | Names behind the deck | POWER, EXPANSION, PRINTER, TAPE, RGB, UHF, raised, black, 2.6 mm | order and places `photos/327345129587/01`; size `photos/377730154798/02` | SCALED; relief 0.7 mm ESTIMATE |
 | UHF | phono socket on the tin box of the modulator, opening 11.7 mm wide with a round foot | `photos/377708752974/07`, `gallery/05`, `open-sources/kotelo-takaa-1.jpg` | SCALED; how far it stands out ESTIMATE |
-| RGB | DIN, 5 contacts over 180 degrees in slots that point to the middle, ring groove, key way down | `video/ports/takaa-din-VITjzm-3xpo-07m45s.jpg`, `more/liittimet-din-levylla-qb.jpg`, `photos/377708752974/07`, `gallery/05` | SCALED |
+| RGB | DIN, 5 contacts over 180 degrees in broad slots that point to the middle, ring groove, key way down | `video/ports/takaa-din-VITjzm-3xpo-07m45s.jpg`, `more/liittimet-din-levylla-qb.jpg`, `photos/377708752974/07`, `gallery/05` | SCALED |
 | TAPE | DIN, 7 contacts 45 degrees apart, key way down | same | SCALED |
 | PRINTER | shrouded header, 2 x 10 pins, slot in the lower wall | same, pins counted in `photos/377708752974/07` | pitch 2.54 mm (standard) |
 | EXPANSION | shrouded header, 2 x 17 pins, slot in the lower wall | same | pitch 2.54 mm (standard) |

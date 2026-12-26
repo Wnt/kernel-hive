@@ -329,7 +329,7 @@ def sockets(rows, w, h, k=20):
     im, d, k = sheet(w, h, (26, 30, 38), k)
     for j, n in enumerate(rows):
         for i in range(n):
-            x, y = w / 2 + (i - (n - 1) / 2) * 2.77, h / 2 + (j - 0.5) * 2.84
+            x, y = w / 2 + (i - (n - 1) / 2) * 2.77, h / 2 + (j - (len(rows) - 1) / 2) * 2.84
             for r, c in ((0.95, (52, 58, 68)), (0.74, (3, 3, 4)), (0.3, (130, 96, 50))):
                 d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=c)
     return done(im)
@@ -379,6 +379,7 @@ def artwork(a):
     put("da15", sockets((8, 7), 23.7, 7.0))
     put("db25", sockets((13, 12), 37.4, 7.0))
     put("dc37", sockets((19, 18), 53.9, 7.0))
+    put("dd50", sockets((17, 16, 17), 51.5, 9.9))
     out["swatch"] = {}
     for n, c in SWATCH.items():
         r = at.add(art.Image.new("RGB", (18, 18), c))

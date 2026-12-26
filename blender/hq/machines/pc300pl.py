@@ -41,9 +41,9 @@ def materials(a):
     m = {
         "cream": pl.material("cream", "#c9c6b6", 0.6, normal=0.4, **g),
         "mon": pl.material("mon", "#c9c6b8", 0.58, normal=0.3, **g),
-        "bar": pl.material("bar", "#5653b0", 0.55, normal=0.3, **g),
-        "zinc": pl.material("zinc", "#a0a3a7", 0.48, 0.1),
-        "tin": pl.material("tin", "#f4f4ee", 0.26, 0.3),
+        "bar": pl.material("bar", "#5a5fa8", 0.55, normal=0.3, **g),
+        "zinc": pl.material("zinc", "#b0b2b2", 0.48, 0.1),
+        "tin": pl.material("tin", "#e2ded6", 0.32, 0.62),
         "steel": pl.material("steel", "#d8d8d4", 0.36, 0.35),
         "key": pl.material("key", "#d6d3c6", 0.55, tex=f"{a}/pc_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/pc_decals.png", blend=True),

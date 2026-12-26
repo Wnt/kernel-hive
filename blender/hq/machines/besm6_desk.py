@@ -5,6 +5,7 @@ import math
 import geo
 from machines import besm6_keys as keys
 from machines import besm6_layout as lay
+from machines import besm6_live as live
 from machines import besm6_prints as prints
 from machines.besm6_layout import on
 from machines.besm6_mesh import Sheet
@@ -80,8 +81,8 @@ def handles(m, i):
     return out
 
 
-def caps(m, arts):
-    """Every key and lamp of the four desks: a list of meshes, one a desk."""
+def caps(m, arts, loose=None):
+    """Every key and lamp of the four desks: a list of meshes, one a desk. Into the dict `loose` go those that work, as name: (desk, mesh, place)."""
     sheets = [Sheet(arts["flat"]) for _ in range(4)]
     b, half = 7.6, keys.DEPTH / 2
     for desk, x, w, colour, word, up in keys.table():
@@ -93,15 +94,25 @@ def caps(m, arts):
             return [on(x - r, w + half - b + r, z), on(x + r, w + half - b + r, z), on(x + r, w - half + b - r, z), on(x - r, w - half + b - r, z)]
 
         rows = [ring(b - 0.2, 0), ring(b - 0.2, h), ring(b, h), ring(b, h + 3.4), ring(b - 1.5, h + 5.4)]
+        own = Sheet(arts["flat"]) if loose is not None and desk == 1 and (x, w + half) in live.KEYS else None
         for n, col in ((0, "bm_k"), (2, "bm_" + colour), (3, "bm_" + colour)):
             if n == 0 and not up:
                 continue
             for k in range(4):
                 a, c = rows[n], rows[n + 1]
-                s.quad([a[k], a[(k + 1) % 4], c[(k + 1) % 4], c[k]], col)
-        s.quad(rows[4], arts["caps"][colour + word])
+                (own if own and n else s).quad([a[k], a[(k + 1) % 4], c[(k + 1) % 4], c[k]], col)
+        (own or s).quad(rows[4], arts["caps"][colour + word])
+        if own:
+            loose[live.KEYS[x, w + half][0]] = (desk, own.object("cap", m["print"]), on(x, w, h))
     for desk, x, w in keys.lamps():
-        sheets[desk].dome(on(x, w), AXIS, ((5.6, 0), (5.2, 1), (4.8, 1.1), (4.3, 2.8), (2.5, 4.2), (0, 4.6)), ("bm_brass", "bm_dull", "bm_lens", "bm_lens", "bm_lens"), 12)
+        rim, glass = ((5.6, 0), (5.2, 1), (4.8, 1.1)), ((4.8, 1.1), (4.3, 2.8), (2.5, 4.2), (0, 4.6))
+        s = sheets[desk]
+        s.dome(on(x, w), AXIS, rim, ("bm_brass", "bm_dull"), 12)
+        if loose is not None and (desk, x, w) == live.POWER:
+            s = Sheet(arts["flat"])
+        s.dome(on(x, w), AXIS, glass, "bm_lens", 12)
+        if s is not sheets[desk]:
+            loose["lamp_power"] = (desk, s.object("lens", m["print"]), on(x, w, 3))
     return [s.object("caps", m["print"]) for s in sheets]
 
 

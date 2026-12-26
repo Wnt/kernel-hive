@@ -21,7 +21,7 @@ SWATCH = {
     "slate": "#46596e", "foot": "#a9b3b6", "green": "#33503a", "amber": "#574a30", "pink": "#d0707c", "lime": "#a4c860", "out": "#a9cf98",
     "in": "#7e9edb", "pale": "#c9ccc9", "black": "#141315", "dim": "#38383b", "dimmer": "#232326", "coil": "#6e4526",
     "coilblue": "#2c4d74", "grey": "#77797c", "contact": "#9a7b45", "screw": "#8f9091", "zip": "#7ac143", "disc": "#5a6277",
-    "vgab": "#3a68b8", "label": "#dfe0de", "tongue": "#2a2a2d",
+    "vgab": "#3a68b8", "label": "#dfe0de", "tongue": "#2a2a2d", "lanamber": "#b09e54", "langreen": "#48805c",
 }  # fmt: skip
 
 
