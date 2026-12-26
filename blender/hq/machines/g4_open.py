@@ -196,7 +196,10 @@ def open_kit(a, arts):
         "Steel frame with the rear, the top and the feet. Two bays for hard disks are empty.",
         ao=(2048, 1024),
     )
-    add("panel_door", "Side door", door + cs.door_inside(m, arts) + cs.airport_holder(m, arts), [op.hinge(1, (UX + ax, UY, az), (0, 1, 0), 90), mv(1, (1.5, 2.8, 0), (0, 0.12)), mv(1, (-1.5, -2.8, 0), (0.4, 0.5))],
+    # the curled lower edge of the door would turn up into the case: the hinge comes out 10 mm with it, a little more half way
+    out = [mv(1, (10, 0, 0), (0, 0.25)), mv(1, (3, 0, 0), (0.4, 0.55)), mv(1, (-3, 0, 0), (0.85, 1))]
+    add("hinge", "Hinge of the side door", cs.hinge(m, arts), out, "A long steel hinge. The flat cable of the DVD-ROM drive runs under it.", rests=("chassis", "panel_door"))
+    add("panel_door", "Side door", door + cs.door_inside(m, arts) + cs.airport_holder(m, arts), [op.hinge(1, (UX + ax, UY, az), (0, 1, 0), 90), mv(1, (1.5, 2.8, 0), (0, 0.12)), mv(1, (-1.5, -2.8, 0), (0.4, 0.5)), *out],
         "Turns down on a hinge along its lower edge. The main board is on its inside, beside a holder for an AirPort card.", ao=(1024, 1024), planar=(), rests=("chassis",))  # fmt: skip
     add(
         "panel_left",
@@ -254,9 +257,11 @@ def open_kit(a, arts):
         parent="bay_drives",
     )
 
-    # the fan first tips and goes back a little, clear of the front panel board beside it
-    fan = [mv(5, (0, 12, 0), (0, 0.012)), op.hinge(5, (250, 100, 150), (0, 0, 1), -3, (0, 0.012)), mv(5, (95, 0, 0), (0.012, 0.0483)), op.hinge(5, (345, 100, 208), (0, 0, 1), 3, (0.06, 0.12))]
-    fan += route(5, (0, 0, 58), (110, 0, 0), (0, -427, 0), (-645, 0, 0), (0, 0, -152), t0=0.0483, t1=0.75)
+    # the fan first swings out at the rear about its front edge, then goes back, clear of the front panel board beside it
+    edge = ((235, -63, 100), (0, 0, 1))
+    fan = [op.hinge(5, *edge, -16, (0, 0.05)), mv(5, (0, 18.5, 0), (0.045, 0.06)), mv(5, (95, 0, 0), (0.06, 0.1)), mv(5, (0, 0, 58), (0.1, 0.13)),
+           op.hinge(5, *edge, 16, (0.13, 0.18)), mv(5, (110, 0, 0), (0.13, 0.18)), mv(5, (0, -434, 0), (0.18, 0.37)),
+           mv(5, (-645, 0, 0), (0.37, 0.6734)), mv(5, (0, 0, -152), (0.6734, 0.75))]  # fmt: skip
     add(
         "fan",
         "Main fan",
