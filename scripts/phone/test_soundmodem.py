@@ -300,8 +300,15 @@ class LineTest(unittest.TestCase):
         clock.t += 5
         self.line.modem.tick(0)
         self.ex.pump(self.line)
-        self.assertTrue(any("set answer connect" in c for c in self.unit.sent))
-        self.assertIn(ANY_FAX.hex(), self.unit.sent[-1])
+        sent = self.unit.sent
+        connect = next(i for i, c in enumerate(sent) if "set answer connect" in c)
+        self.assertIn("set answer-after-ms", sent[connect - 1])
+        self.assertIn("tone 2100", sent[connect + 1])  # without it the printer never listens
+        self.assertIn("tone off", sent[connect + 2])
+        self.assertIn(ANY_FAX.hex(), sent[-1])
+        at = [int(c.split()[0][3:]) for c in (sent[connect + 1], sent[connect + 2], sent[-1])]
+        self.assertGreaterEqual(at[1] - at[0], 2_600_000_000)
+        self.assertGreater(at[2], at[1])
         self.unit_says(OFF, "tx on v21 hdlc=1 cts=0", "tx frame " + DCS.hex(), "tx off v21")
         self.unit_says("tx on v29-9600 hdlc=0 cts=0")
         self.line.modem.unit_data(bytes(1800), 0)
