@@ -53,7 +53,8 @@ Two more pictures (/02, /04) were fitted together with /01: height to width is 1
 | Back plate | 78 mm wide, crowned, 97 mm up the slope at its corners, two lines near each edge, rib down the middle | same, /04 (box) | SCALED; 4 mm thick ESTIMATE |
 | Foot on the desk | one piece with the plate; ends 92 mm from the front, wedge 5 mm thick at the cup and 9 mm at the rear | case/hotsync-telakka-edesta, box picture in /04 | SCALED; 87 to 98 mm, tied to the lean |
 | Connector | ten sprung contacts, housing with cut corners, pale strip on its top edge and pale board edges beside it | /02; ports/hotsync-telakka-nastat, ports/telakan-liitin | SCALED; hidden while the handheld stands in it; the wavy inner ledge is left out |
-| HotSync button | 8.4 mm, two chasing arrows | /02 | SCALED |
+| HotSync button | 8.4 mm, two chasing arrows; a part of its own, `button_hotsync`, that goes in 0.8 mm | /02 | SCALED; travel ESTIMATE |
+| Lamps | none on the handheld or the cradle | /02, case/ and ports/ frames | seen |
 | Cable exit | behind the plate, near its middle; it rises and bends in a free arc | cables/hotsync-telakka-ja-db9, ports/telakan-liitin | place across SCALED (8 mm either way); height and sleeve ESTIMATE, the hole is hidden |
 | Underside, rear of the plate | plain | no photo | ESTIMATE |
 | Cable | 4.8 mm thick, dark grey; run on the desk free | /03 | SCALED; the run is free |

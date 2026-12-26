@@ -259,9 +259,10 @@ def deck(up, m):
 def upper_details(up, m, arts):
     p = []
     geo.cut(up, [tilted(geo.box("seam", (W + 10, 0.9, 6), (0, 149.4, -0.9), None, 0))], m["groove"])
-    for s, name, col in ((142.3, "PWR", "lamp"), (134.0, "DRV", "dim")):
+    for s, name, bar in ((142.3, "PWR", "ledpower"), (134.0, "DRV", "leddrive")):
         geo.cut(up, [tilted(geo.box("led", (16.5, 2.4, 9), (209.4, s, -6), None, 0))], m["ledslot"])
-        p.append(tilted(geo.box("lamp", (17.5, 3.4, 2), (209.4, s, -2.9), m[col], 0)))  # it fills the slot from below
+        # it fills the slot from below, and goes to the bottom half: see `computer` in a500.py
+        p.append(tilted(geo.box(bar, (17.5, 3.4, 2), (209.4, s, -2.9), m["dim"], 0)))
         w = 3.95 * arts[name][1]
         p.append(mark(m, arts, name, 3.95, on(199.6 - w / 2, s - 0.1, 0.06), (1, 0, 0), UP))
     geo.cut(up, [tilted(geo.prism("seat", geo.rrect(15.8, 15.6, 1.1, 2, 210.1, 163.6), "z", -0.5, 3, None))], m["groove"])

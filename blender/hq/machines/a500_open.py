@@ -328,6 +328,9 @@ def open_kit(a, arts):
             geo.move(o, (0, -AT[1], 0))
     m, uv, rects = materials(a), arts["in_uv"], arts["in"]
     m["plate"], m["flat"] = (next(x for o in c["system"] for x in o.data.materials if x.name.startswith("flat")),) * 2
+    lamps = named(c["system"], *a500.LAMPS)  # they stay with the top case, whose slots they fill
+    c["system"] = [o for o in c["system"] if o not in lamps]
+    c["panel_lid"] += lamps
     s = sort_base(c["system"])
     light_rim(
         s["case"],

@@ -9,6 +9,7 @@ import math
 import geo
 import pipeline as pl
 from commodore import paint, plate, rca
+from commodore_live import named
 from machines import a500_ports as ports
 from parts import mark
 
@@ -25,6 +26,10 @@ R, APEX = 540.0, 5.0  # radius of the glass and depth of its middle
 FOLD = 28.0  # below this line the front is cut back
 REAR = 346.0
 GZ = 191.0  # middle of the picture
+BAY = (-157.9, 77.1, 7.4, 27.6)  # opening behind the control door
+BACK = 33.0  # y of the wall with the knobs
+KNOBS = {-131.0: "VOLUME", -55.0: "COLOR", -31.0: "CONTRAST", -7.0: "BRIGHTNESS", 17.0: "H PHASE"}
+GREEN = -107.0
 
 
 def bow(x):
@@ -45,7 +50,7 @@ def lean(z):
     return 15.5 * max(0, (FOLD - z) / (FOLD - Z0))
 
 
-def split(ob, cuts, hole=None, fold=False):
+def split(ob, cuts, hole=None, fold=False, reach=20):
     """Cut lines into a front: `cuts` are (axis, place); the faces inside `hole` (x0, x1, z0, z1) go away."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
@@ -55,7 +60,7 @@ def split(ob, cuts, hole=None, fold=False):
         bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=co, plane_no=no, dist=1e-4)
     if hole:
         x0, x1, z0, z1 = hole
-        gone = [f for f in bm.faces for c in [f.calc_center_median()] if x0 < c.x < x1 and z0 < c.z < z1 and c.y < 20]
+        gone = [f for f in bm.faces for c in [f.calc_center_median()] if x0 < c.x < x1 and z0 < c.z < z1 and c.y < reach]
         bmesh.ops.delete(bm, geom=gone, context="FACES")
     if fold:
         for v in bm.verts:
@@ -121,6 +126,7 @@ def face(m, arts):
     x0, x1, top = -157.5, 76.5, 27.2
     notch = (x0, x0 + 31, top + 0.45, 34.6)
     split(frame, [(2, FOLD), (2, notch[2]), (2, notch[3]), (0, notch[0]), (0, notch[1])], notch, True)
+    split(frame, [(0, BAY[0]), (0, BAY[1]), (2, BAY[2]), (2, BAY[3])], BAY, reach=30)
     geo.shade(frame, math.radians(26))
     p.append(frame)
     p.append(pocket("notch", *notch, lambda x, z: bow(x) + lean(z), lambda x: bow(x) + 4.6, m["mcase"]))
@@ -151,15 +157,52 @@ def face(m, arts):
         geo.shade(ob, math.radians(20))
         return ob
 
-    p.append(strip("line", x0 - 0.4, x1 + 0.6, 7.4, top + 0.4, m["void"], 0.2, 12))
+    p += adjusters(m, arts)
     p.append(strip("door", x0, x1, 7.6, top, m["mcase"], 0.4, 12))
-    p.append(strip("lamp", 148.6, 163, 39.6, 41.2, m["lamp"], 0.2, 2))
+    p.append(strip("lamp", 148.6, 163, 39.6, 41.2, m["dim"], 0.2, 2))
     p.append(strip("bgap", 133.4, 163.2, 20.8, 34.4, m["void"], 0.14, 3))
     p.append(strip("button", 133.9, 162.7, 21.3, 33.9, m["mcase"], 0.6, 3))
     x = 148.3
     a = math.degrees(math.atan2(bow(162) - bow(134), 28))
     p.append(geo.move(mark(m, arts, "BTN", 3.2, (0, 0, 0)), (x, bow(x) - 0.72, 31.4), (0, 0, a)))
     return p
+
+
+def adjusters(m, arts):
+    """What the door hides: a bay with four turning knobs for the picture, one for the sound and the switch for a green picture."""
+
+    def face(x, z):
+        return bow(x) + lean(z)
+
+    ring = [[Vector((x, face(x, z) + d, z)) for x, z in bay_rim()] for d in (0, 1.4)]
+    p = [geo.loft("rim", ring, m["mgroove"], False, False)]
+    p.append(pocket("bay", *BAY, lambda x, z: face(x, z) + 1.4, lambda _x: BACK, m["mcase"], 12))
+    for x, text in KNOBS.items():
+        p.append(geo.cylinder("collar", 6.4, BACK - 0.5, BACK + 1, "y", m["mgroove"], (x, 14.4), 24))
+        body = [(5.2 * math.cos(math.pi * i / 18) * (1 - 0.06 * (i % 2)), 5.2 * math.sin(math.pi * i / 18) * (1 - 0.06 * (i % 2))) for i in range(36)]
+        p.append(geo.prism("turn", [(x + a, 14.4 + b) for a, b in body], "y", BACK - 6.5, BACK, m["button"], 0.4, 1))
+        p.append(mark(m, arts, "a" + text, 1.7, (x, BACK - 0.07, 23.4)))
+    x = GREEN
+    p.append(geo.box("slot", (5, 0.6, 9.6), (x, BACK - 0.1, 9.6), m["void"], 0))
+    p.append(geo.box("slide", (4.2, 4, 4.4), (x, BACK - 1.8, 14.2), m["black"], 0.4, 1))
+    p.append(mark(m, arts, "aGREEN", 1.7, (x, BACK - 0.07, 23.4)))
+    return p
+
+
+def bay_rim(n=12):
+    x0, x1, z0, z1 = BAY
+    xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
+    return [(x, z0) for x in xs] + [(x, z1) for x in reversed(xs)]
+
+
+def controls(parts, at):
+    """The lamp and the door of a placed monitor whose group is called "monitor"."""
+    y, z = lean(7.6), 7.6
+    return {
+        "lamp_monitor": {"of": "monitor", "parts": named(parts, "lamp"), "at": (at[0] + 155.8, at[1] + bow(155.8), at[2] + 40.4), "on": "#ff3a24"},
+        "door_monitor": {"of": "monitor", "parts": named(parts, "door"), "at": (at[0], at[1] + y, at[2] + z),
+                         "name": "Door over the picture controls", "open": {"axis": (1, 0, 0), "deg": 56, "time": 0.5}},
+    }  # fmt: skip
 
 
 # --- body --------------------------------------------------------------------
