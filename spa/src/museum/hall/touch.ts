@@ -9,6 +9,8 @@ import { REACH } from './under';
 
 /** Metres that the simple model, which tells what is in the way, may be thicker than the exact one. */
 const THICK = 0.012;
+/** And for a part behind a flap: the simple model has that shut, and it can bulge. */
+const DEEP = 0.08;
 
 export class Touch {
   constructor(
@@ -22,7 +24,7 @@ export class Touch {
   private on(machine: HallMachine, ray: Ray) {
     const model = this.exact.model(machine);
     const hit = model?.visible && machine.holder.visible ? this.exact.parts.hit(model, ray) : null;
-    return model && hit && hit.distance < REACH.part && hit.distance < this.exact.reaches(machine, ray) + THICK ? { ...hit, model } : null;
+    return model && hit && hit.distance < REACH.part && hit.distance < this.exact.reaches(machine, ray) + (hit.deep ? DEEP : THICK) ? { ...hit, model } : null;
   }
 
   /** What a click on a machine or beside it opens or shuts, before anything else there is to open. */

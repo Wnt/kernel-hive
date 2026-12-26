@@ -103,6 +103,14 @@ describe('what opens on a model', () => {
     expect(parts.hit(model, front(0, 100))!.distance).toBeCloseTo(0.784);
   });
 
+  it('is hit on a flap that lies within the box of the door it sits on', () => {
+    const { model, parts, front } = tower();
+    const door = model.getObjectByName('door_front') as Mesh;
+    door.geometry.scale(1, 1, 8);
+    expect(parts.hit(model, front(0, 100))?.id).toBe('door_front');
+    expect(parts.hit(model, front(-60, 110))?.id).toBe('flap_door');
+  });
+
   it('opens what is before it first, and shuts in the other order', () => {
     const { model, parts, node, wait } = tower();
     const at = () => [Math.round(node('tray_cd').position.z), Math.round((node('door_front').rotation.y * 180) / Math.PI)];

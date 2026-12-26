@@ -228,18 +228,23 @@ class Live {
 
   node(id: string) { return this.parts.find((part) => part.id === id)?.node ?? null; }
 
-  /** The part a ray hits first, and how far away. */
-  hit(ray: Ray): { id: string; distance: number } | null {
+  /** The part a ray hits first, how far away, and whether something opens before it. */
+  hit(ray: Ray): { id: string; distance: number; deep: boolean } | null {
     const local = new Ray();
     const spot = new Vector3();
-    let best: { id: string; distance: number } | null = null;
-    for (const { id, node, box } of this.parts) {
+    const hits: { about: About; id: string; distance: number }[] = [];
+    for (const { id, node, box, about } of this.parts) {
       local.copy(ray).applyMatrix4(new Matrix4().copy(node.matrixWorld).invert());
-      if (!local.intersectBox(box, spot)) continue;
-      const distance = spot.applyMatrix4(node.matrixWorld).distanceTo(ray.origin);
-      if (distance < (best?.distance ?? Infinity)) best = { id, distance };
+      if (local.intersectBox(box, spot)) hits.push({ about, id, distance: spot.applyMatrix4(node.matrixWorld).distanceTo(ray.origin) });
     }
-    return best;
+    if (!hits.length) return null;
+    hits.sort((a, b) => a.distance - b.distance);
+    const [first] = hits;
+    // The box of a bulging door holds the flap in it, and what one reaches through that when it is open.
+    const { id, distance, about: { behind } } = hits.find(({ about }) => about.rides === first.id)
+      ?? hits.find(({ about }) => this.parts.some((flap) => flap.id === about.behind && flap.share === 1 && flap.about.rides === first.id))
+      ?? first;
+    return { id, distance, deep: behind !== undefined };
   }
 
   /** What a click on a part moves: a button works another one. */
