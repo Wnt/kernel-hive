@@ -33,7 +33,7 @@ def materials(a):
     m = {
         "cream": pl.material("cream", "#dad6ca", 0.52, normal=0.7, **g),
         "black": pl.material("black", "#1b1b1e", 0.62, normal=1.0, **g),
-        "bezel": pl.material("bezel", "#3a3939", 0.5, normal=0.8, **g),
+        "bezel": pl.material("bezel", "#353539", 0.5, normal=0.8, **g),
         "steel": pl.material("steel", "#d6d3c9", 0.32, 0.8),
         "plain": pl.material("plain", "#ffffff", 0.48, tex=f"{a}/la36_plain.png"),
         "key": pl.material("key", "#ffffff", 0.36, tex=f"{a}/la36_keys.png"),
@@ -175,6 +175,9 @@ def window(m, arts):
         parts.append(geo.prism("window", [(foot[0] + 1, foot[1] + 4), (top[0], top[1]), (326, 851), (298, 792)], "x", x, x + 2.4, w))
     for x in (-112, -5.2, 100):
         parts.append(geo.prism("window", [(foot[0] - t, foot[1] + 3), (top[0] - t, top[1] + t), back, (back[0], back[1] + t + 1.6), (top[0] - t - 1.4, top[1] + t + 1.6), (foot[0] - t - 1.6, foot[1] + 3)], "x", x - 0.7, x + 0.7, w))
+    # polished edges and the bend, where the clear sheet shows as a bright line
+    for half, y, z in ((221, foot[0] - 1.2, foot[1] + 0.6), (221, 258, 785.5), (229.5, top[0] - 1.6, top[1] + 1.2), (228, back[0], back[1] + 1.3)):
+        parts.append(slab("window", -half, half - 1.5, y - 0.7, y + 0.7, z - 0.7, z + 0.9, w))
     for x in (-238, 233):
         parts.append(slab("window", x - 5, x + 5, 281, 293, 784, 794, w, 1.5, 2))
     for ob in parts:

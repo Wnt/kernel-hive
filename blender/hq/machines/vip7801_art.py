@@ -10,9 +10,9 @@ import keyboard as kb
 
 U = kb.U
 TOPCUT = (6.0, 5.4)
-GOLD, WHITE = (232, 217, 172), (226, 226, 220)
+GOLD, WHITE = (228, 207, 152), (226, 226, 220)
 TONES = {"a": ((222, 218, 206), (34, 34, 38)), "b": ((92, 93, 95), (232, 230, 222)), "c": ((34, 36, 42), (232, 230, 222)),
-         "r": ((150, 26, 42), (236, 226, 218))}  # fmt: skip
+         "r": ((124, 22, 36), (236, 226, 218))}  # fmt: skip
 HELV, BOLD, NARROW, OBLIQUE = (
     "Helvetica",
     "Helvetica Neue:style=Medium",

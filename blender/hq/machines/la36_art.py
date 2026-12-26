@@ -2,6 +2,7 @@
 See la36.sources.md for what each was read from. The dialogue on the paper is OURS."""
 
 import math
+import random
 
 import art
 import keyboard as kb
@@ -23,7 +24,7 @@ CONTROL = (-250.0, 0.0, 90.0, 111.6)  # x, v, width, height of the printed left 
 FORM = 377.8  # paper 14 7/8 in wide
 BLANK, PRINTED = 152.4, 262.0  # mm of paper in the two pictures
 FLAT = {
-    "l_ink": (22, 22, 24), "l_dark": (12, 12, 13), "l_rubber": (28, 28, 30), "l_red": (214, 34, 22), "l_lampoff": (62, 17, 16),
+    "l_ink": (22, 22, 24), "l_dark": (12, 12, 13), "l_rubber": (28, 28, 30), "l_red": (214, 34, 22), "l_lampoff": (44, 13, 13), "l_gold": (138, 121, 79), "l_goldfold": (96, 78, 50),
     "l_zinc": (118, 116, 110), "l_card": (214, 210, 196), "l_grey": (112, 113, 114), "l_green": (72, 112, 84), "l_white": (216, 214, 205),
     "l_sheet": (232, 231, 223), "l_prong": (168, 140, 84), "l_cap": CAPBG,
 }  # fmt: skip
@@ -234,6 +235,26 @@ def scale(ppm=8):
     return im
 
 
+def tractor(s, ppm=9):
+    """Cover of a paper tractor: hammered, yellow-chromated sheet, mottled as in the photo. `s` = +1 for the right one."""
+    top, low, step, inner, outer = (842.7, 774.0, 834.5, -8.8, 29.4)
+    w, h = outer - inner, top - low
+    im = va.canvas(w, h, ppm, (138, 121, 79, 255))
+    d = art.ImageDraw.Draw(im)
+    rnd = random.Random(36)
+    for _ in range(3400):
+        x, y, a, r = rnd.random() * w, rnd.random() * h, rnd.random() * 3.1416, rnd.uniform(0.2, 0.75)
+        c = rnd.choice(((84, 74, 46), (104, 92, 60), (170, 152, 106), (190, 174, 130), (118, 102, 66), (62, 56, 40), (62, 56, 40)))
+        q = (r * math.cos(a), r * math.sin(a))
+        d.line([((x - q[0]) * ppm, (y - q[1]) * ppm), ((x + q[0]) * ppm, (y + q[1]) * ppm)], fill=(*c, 255), width=rnd.choice((2, 2, 3)))
+    clear = (138, 121, 79, 0)
+    d.rectangle(((w - 10.2) * ppm, -1, w * ppm + 1, (top - step + 3) * ppm), fill=clear)
+    x, z = -inner, top - 802.7
+    d.rounded_rectangle(((x - 2.75) * ppm, (z - 19.1) * ppm, (x + 2.75) * ppm, (z + 19.1) * ppm), 2.7 * ppm, fill=clear)
+    d.rectangle(((w - 11.9) * ppm, -1, (w - 9) * ppm, 1.9 * ppm), fill=clear)
+    return im if s > 0 else im.transpose(art.Image.FLIP_LEFT_RIGHT)
+
+
 def rating(ppm=11):
     """Plate on the rear door; model and mains from the manual, the serial number left blank on purpose."""
     im = va.canvas(96, 40, ppm, (*SILVER, 255))
@@ -342,7 +363,7 @@ def plain(path):
 def artwork(a):
     at = art.Atlas(4096, 2048)
     out = {}
-    for n, pic in (("badge", badge()), ("control", control()), ("fuse1", fuse1()), ("fuse2", fuse2()), ("scale", scale()), ("rating", rating())):
+    for n, pic in (("badge", badge()), ("control", control()), ("tractor", tractor(1)), ("tractor2", tractor(-1)), ("fuse1", fuse1()), ("fuse2", fuse2()), ("scale", scale()), ("rating", rating())):
         out[n] = (at.add(pic), pic.width / pic.height)
     at.im.save(f"{a}/la36_decals.png")
     clear = art.Image.new("RGBA", (32, 16), (214, 222, 226, 26))
