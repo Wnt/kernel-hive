@@ -8,6 +8,7 @@ import math
 
 import geo
 from commodore import plate
+from machines import a3000_live as live
 from parts import mark
 
 W, D, H = 368.0, 394.0, 121.0  # 14 1/2 x 15 1/2 x 4 3/4 in
@@ -119,10 +120,11 @@ def bezel(m, arts):
     geo.cut(tray, [geo.box("s", (5.6, 30, 1.3), (u(s + 9.4), 6, 61.4), None, 0) for s in DRIVES], m["void"])
     geo.cut(tray, [geo.box("s", (10.2, 30, 2.3), (u(x), 10, 76.2), None, 0) for x in (31, 61.2)], cream)
     # grooves at the ends of the two raised pads
+    lenses = [live.drive_lens(m, u(s + 9.4), slope(62) + 1.5) for s in DRIVES]
     side = [(slope(73.6) - 2, 73.6), (slope(73.6) + 0.9, 73.6), (slope(57) + 0.9, 57.0), (slope(57) - 2, 57.0)]
     geo.cut(tray, [geo.prism("s", side, "x", x, x + 0.9, None) for x in (x0 + 0.9, x1 - 1.8)], cream)
     geo.shade(tray, math.radians(20))
-    out = [ob, *nook, tray, *ends]
+    out = [ob, *nook, tray, *ends, *lenses]
     for s in DRIVES:  # finger notch above and below the slot
         a, b = u(s + 31), u(s + 61)
         out.append(geo.prism("lip", [(7.2, 86.4), (10.0, 80.4), (12.2, 80.4), (12.2, 86.4)], "x", a, b, cream, 0.3, 1))
@@ -223,10 +225,10 @@ def side_screws(m, arts, s):
     return out
 
 
-def drive(m):
+def drive(m, i):
     """What shows of one 3.5 in drive through the front: eject button, disk well, spindle hub. Origin at the left end of its slot."""
     a = []
-    a.append(geo.box("fill_eject", (23.4, 9, 5.8), (79.6, 5.0, 62.6), m["cream"], 0.6, 2))
+    a.append(geo.box(f"eject{i}", (23.4, 7.2, 5.8), (79.6, 4.1, 62.6), m["cream"], 0.6, 2))
     # the well: five dark walls, taken out when the case opens
     z0, z1 = 66.6, 86.0
     f, r = (
@@ -247,11 +249,11 @@ def drive(m):
 
 def drives(m, arts):
     out = []
-    for s in DRIVES:
-        for p in drive(m):
+    for i, s in enumerate(DRIVES):
+        for p in drive(m, i):
             out.append(geo.move(p, (u(s), 0, 0)))
-    for x, c in ((31, "green"), (61.2, "led")):  # lenses of the lamps
-        out.append(geo.box("led", (9.7, 6, 1.9), (u(x), 13.6, 76.4), m[c], 0.2, 1))
+    for x, n in ((31, "ledpower"), (61.2, "ledhd")):  # lenses of the lamps
+        out.append(geo.box(n, (9.7, 6, 1.9), (u(x), 13.6, 76.4), m["led"], 0.2, 1))
     # steel plate at the front of the tray that carries the lamps
     a, b = u(12), u(150)
     out.append(geo.box("lampplate", (b - a, 1, 42.4), ((a + b) / 2, 17.2, 39.6), m["galv"], 0))

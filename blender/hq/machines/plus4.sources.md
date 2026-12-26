@@ -22,7 +22,7 @@ The rear and the rating plate follow one unit, 267855432066.
 | Graphic symbols on the key fronts | 31 pairs, the set of `c128_symbols.py`, compared key by key; suits, disc and ring free of a box on this machine; script pi beside a line arrow | 267855432066/02; 128023601928/01 | SCALED; checker dots simplified |
 | Function keys | four, 33 x 5.5 mm, grey: F1/F4, F2/F5, F3/F6, HELP/F7 | 267855432066/01, /02 | SCALED; travel above the deck ESTIMATE |
 | Cursor keys | four arrows, tips 17 mm from the centre | 267855432066/01 | SCALED; height ESTIMATE |
-| Power light | red window 6.6 x 2.3 mm, front left | 267855432066/01; lit: 860184880762/12 | SCALED |
+| Power light | red window 6.6 x 2.3 mm, front left; `lamp_power`, dark red when off, red with a touch of pink when lit | 267855432066/01 (off); 860184880762/12 (lit) | SCALED |
 | Name strip | 145 x 10.5 mm, sunk, C= commodore, 37 stripes, plus/4 in lighter letters than on the rating plate | 267855432066/01; 267875797911/01; 267810772787/01 | SCALED, stripes counted |
 | Mark "plus/4", emblem | drawn outlines | 267855432066/12 | SCALED |
 | Rating plate | 50 x 50 mm, white, number left blank | 267855432066/12, place from /10 | SCALED |
@@ -53,7 +53,8 @@ The rear and the rating plate follow one unit, 267855432066.
 | Name strip | C= commodore, 41 stripes, 1551 | ch-32124-105735 | SCALED, stripes counted |
 | Mechanism front | 149 x 43 mm, round latch with lever | ch-32124-105735 | SCALED; depths ESTIMATE |
 | Underside | 20 and 21 rows of three slots, round knob between them; drawn, not cut | 257830355491/13; 168939079813/04 | SCALED, counted; rows ESTIMATE near the feet |
-| Lights | green power, red drive | ch-32124-105735 | SCALED |
+| Lights | `lamp_drive_power` green, `lamp_fd0` red, in use or, flashing, an error | ch-32124-105735 (off); 1551 user's guide (ftp.funet.fi): "red LED light: active", "green LED light: power on" | SCALED; shades when lit ESTIMATE, those of the 1541 |
+| Lever | `lever_fd0` turns a quarter counter-clockwise until it is level with the slot; shown shut, pointing down; no flap in the slot | the same guide | read; time 0.25 s ESTIMATE |
 | Switch, mains inlet, fuse, cable outlet | rocker in a frame marked I-on and O-off, IEC C14, bayonet holder, strain relief | ch-32124-119799 | SCALED |
 | Rating plate, warning, radio label | text; number left blank | ch-32124-119799 | SCALED |
 | Emblem on top | sunk square, 28 mm | `video-frames/plus4/drives/1551-ylhaalta-*`; 257830355491/04 | SCALED |
@@ -67,7 +68,7 @@ The rear and the rating plate follow one unit, 267855432066.
 
 | Item | Modelled | Source | Basis |
 |---|---|---|---|
-| 1702 | `commodore.py`, unchanged | see `c64.sources.md` | |
+| 1702 | `commodore.py`, unchanged; `lamp_monitor` and `door_monitor` as in the C64 set | see `c64.sources.md` | |
 | Video lead | 8-pin DIN to three phono plugs, plug shapes of `commodore.py` | `video-frames/plus4/cables/videojohto-tarvike-din8-*` (aftermarket, pins only); no original lead found | plug shell and run ESTIMATE |
 | Power supply | not modelled | | |
 

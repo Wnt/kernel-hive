@@ -78,6 +78,21 @@ def apart(groups, controls, by=1000.0):
     return lambda: lift(-1)
 
 
+def blend(img, shut):
+    """The shade with everything open, `img`, only where the shut machine is all but black (behind doors, inside of lids);
+    the outside keeps the shade it has when `shut`, so that a door is no lighter than the case round it."""
+    import numpy as np
+
+    a, b = (np.empty(len(i.pixels), np.float32) for i in (img, shut))
+    img.pixels.foreach_get(a)
+    shut.pixels.foreach_get(b)
+    part = np.clip((b / np.maximum(a, 0.02) - 0.25) / 0.25, 0, 1)
+    img.pixels.foreach_set(a + (b - a) * part)
+    img.update()
+    img.save()
+    bpy.data.images.remove(shut)
+
+
 def loosen(groups, controls):
     """Cut the controls loose from the joined and shaded groups: they keep their share of the shade map.
 
@@ -103,7 +118,7 @@ def loosen(groups, controls):
             about["open"] = {k: gl(opens[k]) for k in ("move", "axis") if k in opens} | {
                 k: opens[k] for k in ("deg", "time") if k in opens
             }
-        if about.keys() & {"on", "open", "works"}:
+        if about.keys() & {"on", "open", "works"} or name.startswith("button_"):
             about["of"] = d["of"]  # what a unit that opens replaces goes away with it
         if about:
             p["hq"] = json.dumps(about)

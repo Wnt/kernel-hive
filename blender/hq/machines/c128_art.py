@@ -19,7 +19,7 @@ BADGE, WHITE = (160, 154, 146), (240, 239, 233)
 PPM = 10.5
 SWATCH = {"black": "#1c1c1d", "dark": "#1b1918", "void": "#070707", "socket": "#5a5a5d", "groove": "#a19b8d", "seam": "#5c574d", "steelgrey": "#8d8d8b",
           "pcb": "#26402f", "gold": "#c0aa70", "cable": "#c3beb2", "reset": "#8f8f8b", "taupe": "#a39d92", "ledoff": "#3d423f", "ledgreen": "#6d7f76",
-          "ledred": "#d8271d", "bezel": "#8d887e", "bezelin": "#6f6a62", "foot": "#bcb5a6", "grey": "#77746d", "red": "#a01d18", "yellow": "#c9a52c", "white": "#d8d6cf",
+          "ledred": "#47403d", "ledmon": "#5e2b28", "bezel": "#8d887e", "bezelin": "#6f6a62", "foot": "#bcb5a6", "grey": "#77746d", "red": "#a01d18", "yellow": "#c9a52c", "white": "#d8d6cf",
           "tin": "#a9aaa8", "gap": "#3b3833"}  # fmt: skip
 
 
@@ -388,6 +388,8 @@ def artwork(a, keys, top, front):
     put("badgemon", badge_mon())
     put("model1902", ink([(1, 2.2, 31, 2.9, "VIDEO MONITOR"), (1, 6.4, 27.4, 2.9, "MODEL  1902A")], 33, 8.6))
     put("monpower", ink([(0.6, 1.4, 9.4, 2.0, "POWER")], 10.6, 2.8))
+    for s in ("tint", "brightness", "contrast", "color", "sharpness", "volume", "rgb", "green"):  # behind the door of the 1902A
+        put("c" + s, ink([(0.3, 1.1, 1.5 * len(s), 1.8, s)], 1.5 * len(s) + 0.6, 2.2, (40, 38, 36), fat=0.03))
     put("mouselabel", label_mouse())
     put("mousecover", mouse_cover())
     for s, w in RAISED.items():

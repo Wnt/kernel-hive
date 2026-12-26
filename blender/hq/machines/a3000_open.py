@@ -153,6 +153,9 @@ def side_threads(k, s):
 
 def open_kit(a, arts):
     c = op.closed(a3000.build(a, arts), "system")
+    for o in [o for o in c["system"] if o.name.startswith("eject")]:  # the drives bring their own fronts
+        c["system"].remove(o)
+        geo.bpy.data.objects.remove(o)
     for obs in c.values():
         for o in obs:
             geo.move(o, (0, -AT[1], 0))

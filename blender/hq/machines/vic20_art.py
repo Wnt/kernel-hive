@@ -274,6 +274,8 @@ def artwork(a, keys, top, front):
     dark, ink = (44, 40, 38), (152, 158, 166)
     for s in ("VIDEO", "AUDIO", "POWER"):
         put("d" + s, ink_only(s, 3.6, dark))
+    for s in ("TINT", "COLOR", "BRIGHT", "CONTRAST", "H.POSITION", "V.HOLD", "VOLUME"):  # behind the door of the 1702
+        put("k" + s, ink_only(s, 2.6, (134, 126, 114)))
     for s in ("CONTROL", "PORT", "OFF", "ON", "9V", "AC"):
         put("p" + s, ink_only(s, 4.4, ink))
     for n, s in (("pins15", "1  2  3  4  5"), ("pins69", "6  7  8  9")):

@@ -138,7 +138,7 @@ def upper(m, arts):
         out.append(fin(k, x, prof))
     out.append(geo.move(plate(flat(m), arts, "badge4", 145, 11, (0, 0, -0.55), (1, 0, 0), (0, 1, 0)), (bx, by, deck(by)), (tilt, 0, 0)))
     out.append(geo.move(geo.box("fill_vent", (292, 38, 1), (0, 177, 0), m["black"], 0), (0, 0, 40.5)))
-    lamp = geo.box("lamp", (6.3, 2.0, 5), (-134.6, 27.2, field(27.2) - 5.7), m["lit4"], 0)
+    lamp = geo.box("lamp", (6.3, 2.0, 5), (-134.6, 27.2, field(27.2) - 5.7), m["lamp4"], 0)
     out.append(lamp)
     for sx in (-1, 1):  # two hooks on the front seam
         out.append(geo.box("hook", (10, 1.6, 2.2), (sx * 48.5, 3.9, part(4) + 6.6), k, 0.3, 1))

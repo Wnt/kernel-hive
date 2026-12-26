@@ -57,7 +57,7 @@ def key_list():
     tab = [("line", 0, 0, 0.42, [(1.3, 2.2), (1.3, 5.2)]), ("arrow", 12.0, 3.7, 10.4, "l"), ("line", 0, 0, 0.42, [(12.4, 6.6), (12.4, 9.6)]), ("arrow", 1.6, 8.1, 10.4, "r")]
     add(2, 0, [(1.75, tab), *((1, letter(c)) for c in "QWERTZUIOPÜ"), (1, pair("*", "+"))])
     add(2, 15, [(1, small("HELP", 3.4))])
-    caps_ = [("dot", 1.9, 1.8, 1.3, None), ("t", 1.0, 6.9, 2.1, "CAPS"), ("t", 1.0, 9.8, 2.1, "LOCK")]
+    caps_ = [("t", 1.0, 6.9, 2.1, "CAPS"), ("t", 1.0, 9.8, 2.1, "LOCK")]
     add(3, 0, [(1, small("CTRL", 1.0)), (1, caps_), *((1, letter(c)) for c in "ASDFGHJKLÖÄ"), (1, pair("'", "#"))])
     add(3, 14, [(1, [("line", 0, 0, 0.45, [(12.0, 4.2), (12.0, 8.0), (6, 8.0)]), ("arrow", 9, 8.0, 6.2, "l")])], kind=RET)
     out[-1]["h"] = 2 * U
@@ -241,8 +241,21 @@ def under(m, arts):
     return out
 
 
+LENS = (X0 + U + SIDE + 1.9, S5 + 2 * U + U / 2 - BACK - 1.8)  # lamp in the CAPS LOCK key
+
+
+def lens(m):
+    return plane(geo.cylinder("caplamp", 1.05, TOP - 1.2, TOP - 0.02, "z", m["caplens"], LENS, 16))
+
+
+def controls(parts, at):
+    """The lamp in the CAPS LOCK key of a placed keyboard."""
+    x, s = LENS
+    return {"lamp_caps": {"of": "keyboard", "parts": [o for o in parts if o.name.split(".")[0] == "caplamp"], "at": (at[0] + x, at[1] + s, at[2] + FRONT_Z + s * SLOPE + TOP), "on": "#ff3222"}}
+
+
 def keyboard(m, arts):
-    return [*body(m, arts), *under(m, arts), *caps(m, arts)]
+    return [*body(m, arts), *under(m, arts), *caps(m, arts), lens(m)]
 
 
 def far(mat):
