@@ -15,9 +15,10 @@ import ports as pt
 from hp import B, F, H, W, face, plan, ring24, wheel, wrap
 from hp_art import CTRL
 from machines import b160l_live
+from machines.b160l_layout import JACKS, MUTE, POWER, POWER_LAMP, STATUS, VOLUME
 from parts import mark
 
-SPLIT, GL = 17.0, -209.0  # joint of grille and bezel, left end of the grille
+SPLIT, GL = 32.0, -209.0  # joint of grille and bezel, left end of the grille
 WELL = (50.0, 202.0, 30.9, 87.4)  # opening for the drives: x0, x1, z0, z1
 WALL, SHEET = 2.6, 1.6
 BACK = B - 1.0  # rear edge of the side walls
@@ -36,13 +37,14 @@ def shell(m):
     band = slab(m, "band", [(190, F + 28.6), (W / 2, F + 28.6), (W / 2, B - 6), (190, B - 6)], 17, 93, 1.4)
     lid = slab(m, "lid", plan(-W / 2, 203, 13, B), 95, H, 3.2, 4)
     s = SHEET
-    room = [(-W / 2 + s, 5 + s), (200 - s, 5 + s), (200 - s, 17 + s), (W / 2 - s, 17 + s), (W / 2 - s, 93 - s)]
+    # the corner below the band is bent round, not square: the microphone jack passes it when the case slides off
+    room = [(-W / 2 + s, 5 + s), (200 - s, 5 + s), (200 - s, 16.5), (200.5, 17 + s), (W / 2 - s, 17 + s), (W / 2 - s, 93 - s)]
     room += [(200 - s, 93 - s), (200 - s, 97), (-W / 2 + s, 97)]
     for ob in (body, band):
         geo.cut(ob, [geo.prism("c", room, "y", F + 25 + s + (3.6 if ob is band else 0), B + 20, None)])
     # windows of the front bulkhead, behind the grille and behind the bezel
-    geo.cut(body, [geo.box("c", (218, 20, 81), (-97, F + 25, 8), None, 0)])
-    geo.cut(body, [geo.box("c", (190, 20, 81), (115, F + 25, 8), None, 0)])
+    geo.cut(body, [geo.box("c", (233, 20, 81), (-89.5, F + 25, 8), None, 0)])
+    geo.cut(body, [geo.box("c", (175, 20, 81), (122.5, F + 25, 8), None, 0)])
     geo.cut(band, [geo.box("c", (40, 20, 70.8), (198.8, F + 28, 18.6), None, 0)])
     geo.cut(lid, [geo.prism("c", plan(-W / 2 + s, 203 - s, 13 + s, B + 20), "z", 80, H - s, None)])
     # folded rim round the open end, so that the tray's rear plate closes it with a thin joint (hBn5U5xAd3Y 12m45s)
@@ -50,21 +52,28 @@ def shell(m):
     return [body, band, lid, rim]
 
 
+def slat_plan():
+    """Bowed front, the left end rounded and drawn in by 7 mm towards the back."""
+    pts = plan(GL + 4, SPLIT - 0.5, 0, F + 24)[:-1]
+    y = face(GL)
+    return [*pts, (GL + 7, F + 24), (GL + 0.4, y + 5.4), (GL, y + 3.4), (GL + 0.7, y + 1.4), (GL + 2.2, y + 0.2)]
+
+
 def grille(m, arts):
-    pitch, gap, top, p = 8.05, 3.7, 85.9, []
+    pitch, gap, top, p = 8.5, 3.5, 87.05, []
     lo = 5.0
     for i in range(11):
         z1 = 93.0 if i == 0 else top - gap / 2 - (i - 1) * pitch
         z0 = lo if i == 10 else top + gap / 2 - i * pitch
-        p.append(slab(m, "slat", plan(GL, SPLIT - 0.5, 0, F + 24), z0, z1, 0.8 if i else 1.6))
-    p.append(slab(m, "post", plan(GL + 3, GL + 14, 3.5, F + 24, 2), 6, 92, 0.3, 1))
-    for a in (-150, -92, -35):  # ribs seen through the slots
-        p.append(slab(m, "rib", plan(a, a + 2.5, 3, F + 24, 1), 6, 92, 0.2, 1))
-    p.append(geo.prism("fill_deep", plan(GL + 13, SPLIT - 1, 3.6, F + 24.5), "z", 6, 92, m["dark"]))
-    p.append(slab(m, "bfill", plan(GL + 13, -118, -0.05, F + 20, 4), 71.7, 84.0, 0.4, 1))
-    p.extend(wrap("badge", -193.0, -122.0, 72.75, 82.95, m["print"], arts["bunit"][0], 0.35, 4))
-    at = (-215.9, F + 24.9, 82)
-    p.append(geo.decal("parisc", 12.4, 11.6, at, (1, 0, 0), (0, 0, 1), m["print"], arts["parisc"][0]))
+        p.append(slab(m, "slat", slat_plan(), z0, z1, 0.8 if i else 1.6))
+    p.append(slab(m, "post", plan(GL + 5, GL + 13, 3.5, F + 24, 2), 6, 92, 0.3, 1))
+    for a in (-146, -87, -28):  # ribs deep in the slots: c61
+        p.append(slab(m, "rib", plan(a, a + 2, 9, F + 24, 1), 6, 92, 0.2, 1))
+    p.append(geo.prism("fill_deep", plan(GL + 12.6, SPLIT - 1, 10, F + 24.5), "z", 6, 92, m["dark"]))
+    p.append(slab(m, "bfill", plan(GL + 11.6, -124, -0.05, F + 20, 4), 73.0, 84.4, 0.4, 1))
+    p.extend(wrap("badge", -193.6, -127.4, 74.6, 83.8, m["print"], arts["bunit"][0], 0.35, 4))
+    at = (-211.6, F + 24.9, 86.1)
+    p.append(geo.decal("parisc", 17.0, 15.9, at, (1, 0, 0), (0, 0, 1), m["print"], arts["parisc"][0]))
     return p
 
 
@@ -101,12 +110,12 @@ def bezel(m, arts):
     )
     holes = [
         geo.cylinder("h", r, F - 3, F + 14, "y", None, (x, z), 20)
-        for x, z, r in ((65.6, 22, 5.6), (118.8, 22, 4.2), (173.7, 20.4, 3.4), (189, 20, 3.4))
+        for x, z, r in ((*POWER, 6.2), (*MUTE, 4.6), *((*j, 3.4) for j in JACKS))
     ]
-    holes += [geo.box("h", (1.7, 20, 4.8), (x, F + 5, 19.6), None, 0) for x in (92, 96.2, 100.4, 104.6)]
+    holes += [geo.box("h", (1.7, 20, 4.8), (x, F + 5, 18.1), None, 0) for x in STATUS.values()]
     holes += [
-        geo.box("h", (6.4, 20, 1.7), (79, F + 5, 21.6), None, 0),
-        geo.box("h", (26.4, 20, 6.2), (141.8, F + 5, 18.6), None, 0),
+        geo.box("h", (7.4, 20, 1.6), (POWER_LAMP[0], F + 5, POWER_LAMP[1] - 0.8), None, 0),
+        geo.box("h", (26.0, 20, 5.4), (VOLUME[0], F + 5, VOLUME[1] - 2.7), None, 0),
     ]
     geo.cut(bz, holes, m["dark"])
     p = [bz, frame]
@@ -155,7 +164,7 @@ def cd_front(m, arts):
     p.append(bit(m, "wslot", 14.2, 4.4, dx + 30.6, dt - 33.0, 10.7, "dark", 0.2, 2))
     p.append(wheel(m, dx + 37.7, F + 17.6, dt - 32.6, 8.6, 3.6))
     p.append(bit(m, "live_lamp_cd", 5, 3.0, dx + 97.4, dt - 33.0, 10.6, "cdlens", 0.2, 2))
-    p.append(bit(m, "live_button_cd", 14, 6.0, dx + 112, dt - 37, 9.4, "blank", 0.7, 4))
+    p.append(bit(m, "live_button_cd", 14, 6.0, dx + 112, dt - 37, 9.4, "drive", 0.7, 4))
     p.append(mark(m, arts, "eject", 2.8, (dx + 119, F + 10.8, dt - 28.4)))
     return p
 
@@ -163,13 +172,13 @@ def cd_front(m, arts):
 def knobs(m):
     """Controls that stand on the main board and reach through the bezel's lip."""
     p = [
-        geo.cylinder("pwr", 5.0, face(65.6) - 1.4, F + 18, "y", m["case"], (65.6, 22), 28, 0.8),
-        geo.cylinder("mute", 3.7, face(118.8) - 1.6, F + 18, "y", m["blank"], (118.8, 22), 22, 0.7),
-        geo.box("live_lamp_power", (5.8, 3, 1.3), (79, face(79) + 2.2, 21.8), m["pwrlens"], 0.2, 1),
+        geo.cylinder("pwr", 5.8, face(POWER[0]) - 1.4, F + 18, "y", m["case"], POWER, 28, 0.8),
+        geo.cylinder("mute", 4.1, face(MUTE[0]) - 1.6, F + 18, "y", m["blank"], MUTE, 22, 0.7),
+        geo.box("live_lamp_power", (7.0, 3, 1.2), (POWER_LAMP[0], face(POWER_LAMP[0]) + 2.2, POWER_LAMP[1] - 0.6), m["pwrlens"], 0.2, 1),
         *b160l_live.status(m),
-        wheel(m, 141.8, face(141.8) + 11.6, 19.3, 15.0, 4.8),
+        wheel(m, VOLUME[0], face(VOLUME[0]) + 16.8, VOLUME[1] - 2.2, 18.4, 4.4),
     ]
-    for x, z in ((173.7, 20.4), (189, 20)):
+    for x, z in JACKS:
         y0 = face(x)
         ring = [geo.xz([(x + r * math.cos(t), z + r * math.sin(t)) for t in ring24()], y0 + dy)
                 for r, dy in ((3.3, 3.6), (3.2, -0.3), (2.2, -0.3), (1.9, 0.8), (1.7, 6))]  # fmt: skip

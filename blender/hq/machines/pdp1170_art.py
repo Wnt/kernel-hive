@@ -314,15 +314,15 @@ def grille(w, h, n, tiers, ppm=5):
 
 
 def fan_guard(ppm=4):
-    """Wire guard of the roof fan, 250 mm: rings and spokes, see-through between them."""
+    """Wire guard of the roof fan, 250 mm: rings and spokes, see-through between them; it hangs in the dark of the rack."""
     n = 250 * ppm
-    im = art.Image.new("RGBA", (n, n), (216, 213, 204, 0))
+    im = art.Image.new("RGBA", (n, n), (118, 115, 106, 0))
     d = art.ImageDraw.Draw(im)
     for r in range(36, 125, 5):
-        d.ellipse([(125 - r) * ppm, (125 - r) * ppm, (125 + r) * ppm, (125 + r) * ppm], outline=(216, 213, 204, 255), width=round(2.1 * ppm))
+        d.ellipse([(125 - r) * ppm, (125 - r) * ppm, (125 + r) * ppm, (125 + r) * ppm], outline=(118, 115, 106, 255), width=round(2.1 * ppm))
     for a in range(0, 360, 60):
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        d.line([((125 + 34 * c) * ppm, (125 + 34 * s) * ppm), ((125 + 123 * c) * ppm, (125 + 123 * s) * ppm)], fill=(216, 213, 204, 255), width=round(2.4 * ppm))
+        d.line([((125 + 34 * c) * ppm, (125 + 34 * s) * ppm), ((125 + 123 * c) * ppm, (125 + 123 * s) * ppm)], fill=(118, 115, 106, 255), width=round(2.4 * ppm))
     return im
 
 

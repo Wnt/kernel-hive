@@ -5,10 +5,12 @@ import math
 import art
 import hp_ports as hpp
 import keyboard as kb
+from machines.b160l_layout import STATUS
 
 GREY, INK = (98, 96, 92), (38, 38, 42)
+MOULDED = (150, 146, 134)  # letters that only stand out of the plastic: c44, c02
 NAVY, MAROON = (44, 48, 68), (92, 38, 48)
-CTRL = (50.0, 7.0, 154.0, 23.0)  # x, z, width, height of the control legends, mm
+CTRL = (50.0, 7.0, 158.0, 23.0)  # x, z, width, height of the control legends, mm
 MONBAR = (-176.0, 0.0, 340.0, 13.0)  # left end, -, width, legend height
 KBTAG = (76.0, 17.0)
 TOPCUT = (6.6, 5.0)
@@ -97,23 +99,23 @@ def controls():
         (u, v), q = P(x, z), r * k
         d.arc((u - q, v - q, u + q, v + q), a, b, fill=c, width=round(t * k))
 
-    for n, x in zip("4321", (92, 96.2, 100.4, 104.6), strict=True):
-        txt(n, x, 27.6, 1.7)
-    txt("Mute", 118.8, 27.7, 1.7)
-    txt("Volume", 141.8, 27.2, 1.7)
-    txt("Audio", 181.4, 26.8, 1.7)
-    ln((168, 25.4), (168, 26.8), (177.4, 26.8))
-    ln((185.4, 26.8), (194.6, 26.8), (194.6, 25.4))
-    txt("Headset", 175, 13.6, 1.7)
-    txt("Mic", 188, 13.2, 1.7)
-    circ(166.6, 14, 1.6, 150, 390)
-    d.ellipse((*P(164.6, 14), *P(165.6, 11.8)), fill=c)
-    d.ellipse((*P(167.6, 14), *P(168.6, 11.8)), fill=c)
-    d.ellipse((*P(191.6, 15.6), *P(193.4, 13)), outline=c, width=3)
-    circ(192.5, 14, 1.7, 0, 180)
-    ln((192.5, 12.3), (192.5, 11), (191.2, 11), (193.8, 11))
+    for n, x in zip("4321", STATUS.values(), strict=True):
+        txt(n, x, 26.5, 1.7)
+    txt("Mute", 123.7, 26.6, 1.7)
+    txt("Volume", 148.3, 26.6, 1.7)
+    txt("Audio", 188.8, 26.7, 1.7)
+    ln((175.1, 25.2), (175.1, 26.8), (184.4, 26.8))
+    ln((193.2, 26.8), (203.1, 26.8), (203.1, 25.2))
+    txt("Headset", 183, 12.4, 1.7)
+    txt("Mic", 197.7, 12.3, 1.7)
+    circ(174.7, 12.8, 1.6, 150, 390)
+    d.ellipse((*P(172.7, 12.8), *P(173.7, 10.6)), fill=c)
+    d.ellipse((*P(175.7, 12.8), *P(176.7, 10.6)), fill=c)
+    d.ellipse((*P(202.1, 14.4), *P(203.9, 11.8)), outline=c, width=3)
+    circ(203, 12.8, 1.7, 0, 180)
+    ln((203, 11.1), (203, 9.8), (201.7, 9.8), (204.3, 9.8))
     # power off / on: a pushbutton out and in
-    for x, up in ((58, 1.6), (72.6, 0)):
+    for x, up in ((53.8, 1.6), (72.6, 0)):
         ln((x - 2, 11), (x + 2, 11))
         ln((x - 1, 11), (x - 1, 11.8), (x + 1, 11.8), (x + 1, 11))
         if up:
@@ -122,23 +124,24 @@ def controls():
         else:
             ln((x, 13.4), (x, 15.8))
     # heart, diamond (bus), out and in arrows (LAN)
-    circ(91.2, 15.2, 0.9, 170, 370)
-    circ(92.8, 15.2, 0.9, 170, 370)
-    ln((90.3, 15), (92, 12.8), (93.7, 15))
-    ln((96.2, 16.2), (98, 14.5), (96.2, 12.8), (94.4, 14.5), (96.2, 16.2))
-    for x, s in ((100.4, 1), (104.6, -1)):
-        ln((x, 13), (x, 16.2))
-        t = 16.2 if s > 0 else 13
+    hx, dx, out, back = STATUS.values()
+    circ(hx - 0.8, 14.3, 0.9, 170, 370)
+    circ(hx + 0.8, 14.3, 0.9, 170, 370)
+    ln((hx - 1.7, 14.1), (hx, 11.7), (hx + 1.7, 14.1))
+    ln((dx, 15.1), (dx + 1.8, 13.4), (dx, 11.7), (dx - 1.8, 13.4), (dx, 15.1))
+    for x, s in ((out, 1), (back, -1)):
+        ln((x, 11.9), (x, 15.1))
+        t = 15.1 if s > 0 else 11.9
         ln((x - 1, t - s), (x, t), (x + 1, t - s))
     for i in range(7):
-        ln((99 + i * 1.1, 11.9), (99.5 + i * 1.1, 11.9))
+        ln((101.5 + i * 1.3, 11.0), (102.1 + i * 1.3, 11.0))
     # speaker, level wedge
-    for x, z in ((117.8, 14.4), (134, 13.6)):
+    for x, z in ((122.7, 13.2), (139.2, 13.2)):
         d.polygon([P(x, z - 0.6), P(x + 0.8, z - 0.6), P(x + 2, z - 1.6), P(x + 2, z + 1.6), P(x + 0.8, z + 0.6),
                    P(x, z + 0.6)], fill=c)  # fmt: skip
-    circ(135.6, 13.6, 1.5, -45, 45)
-    circ(135.6, 13.6, 2.5, -45, 45)
-    d.polygon([P(144, 12.8), P(151.6, 12.8), P(151.6, 14.4)], fill=c)
+    circ(140.8, 13.2, 1.5, -45, 45)
+    circ(140.8, 13.2, 2.5, -45, 45)
+    d.polygon([P(148.8, 12.3), P(157, 12.3), P(157, 13.9)], fill=c)
     return im
 
 
@@ -149,10 +152,10 @@ def monitor_bar():
     f = art.font(BOLD, 1.75 * k * 1.36)
     for s, x in (("RESET", 15), ("CTRL", 30.4), ("C.TEMP", 58), ("CONV", 71), ("GEOM", 84), ("SIZE", 97),
                  ("CENT", 110), ("SELECT", 146)):  # fmt: skip
-        d.text((x * k, 1.6 * k), s, font=f, fill=(*GREY, 255), anchor="mt")
-    d.text((279 * k, 5.6 * k), "POWER\nSAVING", font=f, fill=(*GREY, 255), anchor="mm", align="center")
+        d.text((x * k, 9.8 * k), s, font=f, fill=(*MOULDED, 255), anchor="mt")
+    d.text((279 * k, 5.6 * k), "POWER\nSAVING", font=f, fill=(*MOULDED, 255), anchor="mm", align="center")
     for x in (190.5, 242):
-        d.ellipse(((x - 1) * k, 1.6 * k, (x + 1) * k, 3.6 * k), outline=(*GREY, 255), width=2)
+        d.ellipse(((x - 1) * k, 10.2 * k, (x + 1) * k, 12.2 * k), outline=(*MOULDED, 255), width=2)
     x, y = 324 * k, 5.8 * k
     d.arc((x - 9, y - 9, x + 9, y + 9), -50, 230, fill=(*GREY, 255), width=3)
     d.line((x, y - 12, x, y - 1), fill=(*GREY, 255), width=3)

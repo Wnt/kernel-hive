@@ -6,6 +6,7 @@ import geo
 from hp import F, face
 from hp_art import TOPCUT
 from machines import ultra20_live
+from machines.b160l_layout import STATUS
 
 AMBER, GREEN = "#ff6a1c", "#4fe04a"
 LAMPS = {
@@ -24,14 +25,13 @@ PARTS = {
     "tray_cd": {"name": "CD tray", "open": {"move": (0, -122, 0), "time": 1.6}},
     "button_cd": {"press": (0, 0.8, 0), "works": "tray_cd"},
 }
-STATUS = {"heartbeat": 92, "hd": 96.2, "net_0": 100.4, "net_1": 104.6}  # LED 4, 3, 2, 1: x of their windows
 KEYS = {"Caps Lock": ("caps", 2.7, 6.3), "Num\nLock": ("num", 2.0, 2.3), "Scroll\nLock": ("scroll", 2.0, 2.3)}
 
 
 def status(m):
     """Lenses in the four upright windows beside the power lamp."""
     return [
-        geo.box(f"live_lamp_{n}", (1.5, 3, 4.6), (x, face(x) + 2.2, 19.7), m["statlens"], 0.2, 1)
+        geo.box(f"live_lamp_{n}", (1.5, 3, 4.6), (x, face(x) + 2.2, 18.2), m["statlens"], 0.2, 1)
         for n, x in STATUS.items()
     ]
 
