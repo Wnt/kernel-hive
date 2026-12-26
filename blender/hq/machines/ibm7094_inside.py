@@ -1,5 +1,7 @@
 """What stands inside the 7151 console. The front half is after a photo of the console without its kick plate; the marginal check panel after the
-manual's text and drawing; the card gates at the rear are known from the plan only. Depths are ESTIMATE everywhere."""
+manual's text and drawing; the gates at the rear are in ibm7094_gates. Depths are ESTIMATE everywhere."""
+
+import random
 
 from machines import ibm7094_layout as lay
 from machines.ibm7094_case import desk
@@ -18,8 +20,17 @@ def relay_gate(arts, mat):
     k.at()
     for z in (z0 + 12, z1 - 14):
         k.slab(x0 - 6, x1 + 6, 0, 6, z, z + 4, "frame")
+    rnd = random.Random(5)
     for i in range(5):
         z = z1 - 8 - 89 * i - 26
+        for j in range(34):  # comb of leads from the pins into the bundle
+            u, d = x0 + 18 + 9.8 * j, rnd.choice((-18, -30, -42, 16))
+            k.wire(
+                [(u, 5, z + d), (u + 2, -5, z + d * 0.6), (u + 9, -5, z + 1)],
+                1,
+                rnd.choice(("yellow", "yellow", "wirered")) if j % 9 == 0 else "yellow",
+                3,
+            )
         k.wire([(x0 + 14, 1, z), (x0 + 130, -3, z + 6), (x1 - 60, -3, z - 3), (x1 - 14, -4, z - 22)], 6, "yellow", 6)
     k.wire([(x1 - 10, -2, z1 - 34), (x1 - 6, -4, 400), (x1 - 9, -4, 250), (x1 - 4, -2, z0 + 8)], 11, "yellow", 8)
     return [k.out("relay_gate")]
@@ -39,10 +50,46 @@ def power(arts, mat):
             x = 180 + 62 * i + 14 * r
             k.at(x, 0, z).tube([(20, 6), (23, 9), (23, 60)], "can", "y", 16)
             k.tube([(5, 1), (5, 6)], "steel", "y", 8)
+            k.at()
+            c = ("wirered", "wireblue", "yellow", "black")[(i + r) % 4]
+            u = 180 + 62 * i + 14 * r
+            k.wire([(u - 7, 4, z), (u - 14, -8, z + 24), (u + 20, -10, z + 40), (u + 48, 2, z + 6)], 1.8, c, 5)
     k.at()
+    rnd = random.Random(9)
+    for r in range(4):  # small parts that stand out of the rows
+        for i in range(24):
+            u, v = x0 + 26 + 30 * i, 566 - 56 * r
+            if rnd.random() < 0.8:
+                k.at(u, 52, v).tube(
+                    [(4.5, -11), (4.5, 11)], rnd.choice(("coil", "can", "black", "brown", "relay")), "x", 8
+                )
+            k.at()
+        k.slab(x0 + 6, x1 - 6, 50, 60, 540 - 56 * r, 543 - 56 * r, "can")
+    for i, c in enumerate(("yellow", "wirered", "wireblue", "yellow", "black")):
+        k.wire(
+            [
+                (x0 + 4, -4 + 5 * i, 300),
+                (x0 + 30, -8 + 5 * i, 200 - 6 * i),
+                (180, -4 + 4 * i, 166 - 5 * i),
+                (420, -8 + 4 * i, 160 - 5 * i),
+                (600, 0 + 4 * i, 172 - 5 * i),
+                (650, 20, 330),
+            ],
+            4,
+            c,
+            6,
+        )
     k.slab(x0, x1, 68, 190, 130, 142, "frame")
-    for i in range(4):
-        k.slab(-10 + 170 * i, 110 + 170 * i, 78, 180, 142, 260, "relay" if i % 2 else "coil", 6)
+    for i in range(4):  # transformers: core at both ends, winding between
+        a = -10 + 170 * i
+        for x in (a, a + 98):
+            k.slab(x, x + 22, 78, 180, 142, 260, "relay", 1)
+        k.slab(a + 22, a + 98, 100, 158, 142, 164, "relay")
+        k.slab(a + 22, a + 98, 100, 158, 238, 260, "relay")
+        k.slab(a + 26, a + 94, 84, 174, 164, 238, "coil", 5)
+        for x in (a + 11, a + 109):
+            for y in (90, 168):
+                k.slab(x - 4, x + 4, y - 4, y + 4, 260, 265, "can", 1)
     k.at(545, 20, 0).tube([(17, 130), (17, 590)], "can", "z", 16)
     k.at()
     for col, x in (("yellow", 610), ("wirered", 622), ("wireblue", 634)):
@@ -71,27 +118,6 @@ def loom(arts, mat):
             6,
         )
     return [k.out("loom")]
-
-
-def card_gates(arts, mat):
-    """Eight card gates side by side behind the rear doors."""
-    k = K(arts["in"], mat)
-    z0, z1 = lay.GATE_Z[0] + 14, lay.GATE_Z[1] - 24
-    for i in range(lay.GATES):
-        x = W - 42 - lay.GATE_W * (i + 0.5)
-        k.at(x)
-        for a, b in ((-83, -77), (77, 83)):
-            k.slab(a, b, 330, 480, z0, z1, "gate")
-        k.slab(-77, 77, 330, 336, z0, z1, "relay")
-        for z in (z0, (z0 + z1) / 2 - 3, z1 - 6):
-            k.slab(-77, 77, 336, 480, z, z + 6, "gate")
-        for z in (z0 + 6, (z0 + z1) / 2 + 3):
-            h = (z1 - z0) / 2 - 9
-            k.on((x, 470, z + h / 2), (-1, 0, 0))
-            k.label("cube", 154, h)
-            k.at(x)
-    k.at()
-    return [k.out("card_gates")]
 
 
 def marginal(arts, mat):
