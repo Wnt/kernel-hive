@@ -21,6 +21,7 @@ import { Paperwork } from './paperwork';
 import { gainOf, type HallMachine, type Place, type TourPart } from './place';
 import { tableLight } from './tableLight';
 import type { Leaf, Whereabouts } from './sheet';
+import { inLine } from './turns';
 
 type Spot = { at: number[]; stand?: boolean };
 const SPOTS = spots as Record<string, Spot>;
@@ -101,39 +102,44 @@ export class Manuals {
   get open() { return this.held.open; }
   get stations() { return Object.keys(FILES).map((path) => path.replace(/^.*\/|\.json$/g, '')); }
 
-  /** Lays the guides of a room on its desks; until somebody comes in they are blank. */
-  furnish(place: Place, part: number, { file }: Pick<TourPart, 'file'>) {
+  /** Lays the guides of a room on its desks, one after another; until somebody comes in they are blank. */
+  async furnish(place: Place, part: number, { file }: Pick<TourPart, 'file'>, atOnce = false) {
     this.paperwork.furnish(place);
     for (const machine of place.machines) {
       const spot = SPOTS[`${file}/${machine.key}`];
-      if (!spot || !machine.holder.visible) continue;
-      const { at: [x, y, z, turn] } = spot;
-      const root = new Group();
-      root.name = FURNITURE;
-      root.position.set(x, y, z);
-      root.rotation.y = turn;
-      const target = new Mesh(new BoxGeometry(0.19, 0.05, 0.25));
-      target.visible = false;
-      const papers = new Group();
-      papers.scale.setScalar(0.001);
-      root.add(target, papers);
-      if (spot.stand) root.add(stand(y, gainOf(place.spec)));
-      else {
-        const under = this.shade.clone();
-        under.position.y = 0.0007;
-        root.add(under);
-      }
-      machine.holder.add(root);
-      machine.holder.updateMatrixWorld(true);
-      const pages = new Pages(this.redraw);
-      const loose = new LooseSheets(papers, pages, {
-        desk: { lying: { at: [0, 1.2, 0], dip: 0, size: A5 }, most: MOST, untidy: 0.5, printed: 1, bound: true },
-      }, (point, i, high) => { point[i + 1] = Math.max(point[i + 1], high); });
-      const pile = { machine, part, root, loose, pages, light: tableLight(place, root) };
-      this.piles.set(machine, pile);
-      this.offer(pile);
-      this.lay(pile, [0, 1].map((i) => this.leafOf(machine, i)));
+      if (!spot || machine.absent) continue;
+      if (atOnce) this.furnishOne(place, part, machine, spot);
+      else await inLine(() => this.furnishOne(place, part, machine, spot));
     }
+  }
+
+  private furnishOne(place: Place, part: number, machine: HallMachine, spot: Spot) {
+    const { at: [x, y, z, turn] } = spot;
+    const root = new Group();
+    root.name = FURNITURE;
+    root.position.set(x, y, z);
+    root.rotation.y = turn;
+    const target = new Mesh(new BoxGeometry(0.19, 0.05, 0.25));
+    target.visible = false;
+    const papers = new Group();
+    papers.scale.setScalar(0.001);
+    root.add(target, papers);
+    if (spot.stand) root.add(stand(y, gainOf(place.spec)));
+    else {
+      const under = this.shade.clone();
+      under.position.y = 0.0007;
+      root.add(under);
+    }
+    machine.holder.add(root);
+    machine.holder.updateMatrixWorld(true);
+    const pages = new Pages(this.redraw);
+    const loose = new LooseSheets(papers, pages, {
+      desk: { lying: { at: [0, 1.2, 0], dip: 0, size: A5 }, most: MOST, untidy: 0.5, printed: 1, bound: true },
+    }, (point, i, high) => { point[i + 1] = Math.max(point[i + 1], high); });
+    const pile = { machine, part, root, loose, pages, light: tableLight(place, root) };
+    this.piles.set(machine, pile);
+    this.offer(pile);
+    this.lay(pile, [0, 1].map((i) => this.leafOf(machine, i)));
   }
 
   /** Puts away the guides of some machines, for a visitor whom they would tell of what does not work. */
