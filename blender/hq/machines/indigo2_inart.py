@@ -39,6 +39,8 @@ CHIPS = {
     "lsi_ab1": (("L1A7961", "AB1 REVB", "SGI-ISD-1993"), 180, "lsi"), "lsi_cc1": (("L1A7741", "CC1 REV A", "SGI-ISD-1993"), 180, "lsi"), "amcc": (("Q24008", "SGI CB1", "HONG KONG"), 180, "AMCC"), "bt457": (("Bt457KPJ135", "RAMDAC"), 0, "Bt"),
     "bt": (("Bt438KPJ",), 90, "Bt"), "philips": (("SAA 7199B WP", "(C)PHILIPS 1992"), 0, "PHILIPS"), "philips2": (("SAA 7191B WP", "(C)PHILIPS 1993"), 90, "PHILIPS"), "toshiba": (("TOSHIBA", "TC528257J-80"), 180, ""), "dram": (("TOSHIBA", "JAPAN"), 270, ""),
     "dram2": (("MT4C4001JDJ",), 180, ""), "vram": (("V53C664AK80",), 90, ""), "sram": (("CY7C191",), 90, ""), "soic": (("",), 0, ""), "samsung": (("KM718BV87J-12", "KOREA"), 180, "SEC"), "idt": (("71215", "S10PF"), 90, "IDT"), "asic": (("",), 0, ""),
+    "adaptec": (("AIC-33C93BL",), 270, "adaptec"), "intel_a": (("N82353DT",), 90, "intel"), "intel_b": (("S82352DT", "HONG KONG"), 0, "intel"), "intel_c": (("N82357",), 90, "intel"), "lsi_eiu": (("L1A9160", "EIU1 REVA", "SGI-ISD-1993", "KOREA"), 90, "lsi"),
+    "level": (("LXT907PC",), 270, "LEVEL ONE"), "maxim": (("MAX235",), 270, "MAXIM"), "codec": (("CX4216-XL6",), 90, "CRYSTAL"),
 }  # fmt: skip
 
 
@@ -186,15 +188,63 @@ def mainboard():
         (((-150, 60), (-40, 20), 30), ((-30, 140), (-140, 100), 30), ((20, 20), (-40, -120), 40)),
     )
     s.vias((x0 + 4, y0 + 4, x1 - 4, y1 - 4), 1500, rng, (120, 160, 150))
-    for x, y, w, h in ly.MAINCHIPS:
+    for x, y, w, h, _ in ly.MAINCHIPS:
         s.rect(x, y, w + 2.4, h + 2.4, None, SILK, 2)
     paste(s, SEA, ly.main_small(), rng, 0.3, 1)
     for y in ly.SIMM_Y:
-        s.rect((ly.SIMM_X[0] + ly.SIMM_X[1]) / 2, y, 110, 7.0, None, mix(SEA, SILK, 0.7), 1)
-    cube(s, -174, 92, 8)
-    s.text(-150, 93.5, "SiliconGraphics", 4.6, SILK, PB)
-    s.text(-154, 88, "Computer Systems", 3.0, SILK, P)
+        s.rect((ly.SIMM_X[0] + ly.SIMM_X[1]) / 2, y, 118, 7.4, None, mix(SEA, SILK, 0.7), 1)
+    cube(s, -72, 132, 8, SILK, -90)
+    s.text(-71.4, 100, "SiliconGraphics", 6.0, SILK, PB, -90)
+    s.text(-77.0, 108, "Computer Systems", 3.4, SILK, P, -90)
+    for i, n in enumerate("ABC"):
+        s.text(-66.4, ly.SIMM_Y[4 * i] - 4, n, 3.0, SILK, PB, -90)
     return s.im
+
+
+def audio():
+    """Small board with the two sound converters; the big place in its middle was left empty in the factory."""
+    x0, y0, x1, y1 = ly.AUDIO
+    w, h = x1 - x0, y1 - y0
+    s, rng = ground("audio", w, h, 4.0, SEA, (50, 116, 110), "a", 0.7)
+    for i in range(4):
+        for j in range(30):
+            s.ring(6 + 2.2 * j, -(h - 3 - 2.2 * i), 0.6, (196, 198, 186))
+    s.rect(50, -46, 24, 24, None, (170, 176, 164), 10)
+    s.rect(50, -46, 30, 30, None, SILK, 2)
+    s.ring(50, -46, 6, (30, 62, 60))
+    keep = [
+        (50, 46, 32, 32),
+        (56, 17, 18, 18),
+        (34, 17, 18, 18),
+        (w / 2, h - 6, w, 12),
+        (74, 40, 6, 60),
+        (20, 3, 40, 8),
+    ]
+    paste(s, SEA, ly.scatter("audio", keep, (4, 5, 72, 66), 70), rng, 0.4)
+    return s.im
+
+
+def chromate(w=120, h=60, k=4):
+    """Yellow chromate on steel: olive gold that shimmers in pink and green."""
+    rng = random.Random(9)
+    im = Image.new("RGB", (12, 6))
+    tones = ((154, 138, 86), (150, 136, 82), (142, 136, 86), (156, 133, 95), (148, 130, 80), (138, 124, 76))
+    im.putdata([rng.choice(tones) for _ in range(72)])
+    return im.resize((w * k, h * k), Image.Resampling.BICUBIC)
+
+
+def zinc(path, seed=5):
+    """Cloudy grey of galvanised sheet with fine scratches along the rolling, tileable; 180 mm wide."""
+    import numpy as np
+
+    rng, n = np.random.default_rng(seed), 512
+    u, v = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n)
+    r = np.hypot(u, v)
+    total = np.zeros((n, n))
+    for keep, amp in (((r > 3) & (r < 22), 3.4), ((r > 22) & (r < 120), 1.6), ((abs(u) < 8) & (abs(v) > 30), 1.6)):
+        q = np.fft.ifft2(np.fft.fft2(rng.standard_normal((n, n))) * keep / np.maximum(r, 1) ** 0.6).real
+        total += amp * q / q.std()
+    Image.fromarray(np.clip(236 + total, 0, 255).astype("uint8")).convert("RGB").save(path)
 
 
 def backplane():
@@ -253,6 +303,8 @@ def artwork(a):
         "module": module(),
         "module_b": back(ly.MW, ly.MH, 1.8, SEADEEP, (44, 110, 102), "module"),
         "main": mainboard(),
+        "audio": audio(),
+        "audio_b": back(ly.AUDIO[2] - ly.AUDIO[0], ly.AUDIO[3] - ly.AUDIO[1], 1.6, SEADEEP, (44, 110, 102), "audio"),
         "main_b": back(x1 - x0, y1 - y0, 1.6, SEADEEP, (44, 110, 102), "main"),
     }
     pics |= {
@@ -284,20 +336,20 @@ def artwork(a):
         "flex": flex(60, 60),
         "ribbon": ribbon(),
         "prom": prom(),
+        "chromate": chromate(),
     }
     pics |= {
         "bus": connector(134, 8, "buscol", "plugc", 60),
         "gio": connector(112, 8, "plug", "steeld", 60),
         "white": connector(110, 7.4, "ivory", "gold", 60),
-        "simmslot": connector(108, 5.4, "ivory", "gold", 50),
+        "simmslot": connector(108, 5.4, "sblack", "gold", 60),
     }
     pics |= {f"legs{n}": legs(n) for n in (8, 14, 20, 30, 40)}
-    for lot in (ly.GR5, ly.VB2, ly.VIDEO, ly.MOD):
+    codecs = [(0, 0, 18, 18, "codec")]
+    for lot in (ly.GR5, ly.VB2, ly.VIDEO, ly.MOD, ly.MAINCHIPS, codecs):
         for _, _, w, h, name in lot:
             if name != "prom" and key(name, w, h) not in pics:
                 pics[key(name, w, h)] = chip(name, w, h, 5 if w > 20 else 8)
-    for _, _, w, h in ly.MAINCHIPS:
-        pics.setdefault(key("asic", w, h), chip("asic", w, h, 5))
     pics |= {"c:" + n: Image.new("RGB", (14, 14), c) for n, c in COLOURS.items()}
     w = 2048
     at, used = pack(pics, w, 8000)
@@ -312,6 +364,7 @@ def artwork(a):
             patch[n[2:]] = [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]
         else:
             rects[n] = [r, p.width / p.height]
+    zinc(f"{a}/ind_zinc.png")
     im.save(f"{a}/ind_inside.png")
     print("[hq] ind_inside", w, h)
     return {"rects": rects, "patch": patch}
