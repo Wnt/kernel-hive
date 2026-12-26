@@ -64,7 +64,7 @@ def openable(hq, model):
 def joined_openable(hq, by_id, joined):
     """The same of a terminal or a printer that stands with a machine, and where it stands."""
     return [
-        {**unit, "name": unit["name"] if i else by_id[other["model"]]["machine"],
+        {**unit, "name": unit["name"] if i or other.get("extra") else by_id[other["model"]]["machine"],
          "joined": other["model"], "pos": other["pos"], "rotY": other["rotY"]}
         for other in joined
         for i, unit in enumerate(openable(hq, other["model"]))
@@ -109,11 +109,12 @@ def main():
                 machine["hq"] = models[machine["id"]]["id"]
                 machine["machine"] = models[machine["id"]]["machine"]
                 used_models[machine["hq"]] = models[machine["id"]]
-                if beside := joined(machine["id"], models[machine["id"]], alone=not i):
+                beside = joined(machine["id"], models[machine["id"]], alone=not i)
+                if beside:
                     machine["with"] = [{key: other[key] for key in other if key not in ("stations", "extra")} for other in beside]
                     used_models |= {other["model"]: by_id[other["model"]] for other in machine["with"]}
                 units = openable(args.hq, machine["hq"])
-                units += joined_openable(args.hq, by_id, machine.get("with", ()))
+                units += joined_openable(args.hq, by_id, beside)
                 if units:
                     machine["open"] = units
         parts.append({"file": name, "label": label, "color": spec["materials"].get("era", {}).get("color"),

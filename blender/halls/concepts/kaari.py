@@ -510,7 +510,7 @@ def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
     if taken(helper, key) > 0.8:  # both in the middle, but for the card on their right
         (x0, _, _), (x1, _, _) = helper.boxes[station]
         aside = -(x0 + x1) / 2 - 0.09
-        helper.cards[key] = ((x1 + 0.12, 0.0, 0.16), 0.0)
+        helper.cards[key] = ((x1 + 0.12, 0.72, 0.16), 0.0)
     x += aside
     if wall is not None and ends:  # its leads must come down before the wall behind, if there is room in front
         z += max(0.0, min(wall + 0.07 - z - min(b for _, b in ends), 0.42 - z - helper.boxes[station][1][2]))
@@ -1008,9 +1008,11 @@ def standing(kit, helper, stops, bay, key, aside=0.12):
     (x0, _, z0), (x1, y1, z1) = bay.box
     x, z = -(x0 + x1) / 2 - 0.15, 0.08 - bay.deep - z0 + bay.behind
     side, front = bay.wide / 2 + aside, min(z + z1, 0.4) - 0.05
-    # Measured from the foot of the machine, which a table lifts and the floor does not.
-    helper.cards[key] = ((side - x, 0.92 + (0.72 if helper.by_key[key]["id"] in helper.floor else -0.72), front - z), 0.0)
     station = helper.by_key[key]["id"]
+    # In the machine's own coordinates: those of one on the floor begin 0.72 m under it.
+    turn, y = (TURNED.get(station, 0.0), 1.64) if station in helper.floor else (0.0, 0.92)
+    c, s = math.cos(turn), math.sin(turn)
+    helper.cards[key] = ((c * (side - x) - s * (front - z), y, s * (side - x) + c * (front - z)), -turn)
     if station in helper.floor:
         helper.machine(kit, key, x, 0.0, z, TURNED.get(station, 0.0))
     else:
