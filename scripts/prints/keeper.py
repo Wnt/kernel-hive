@@ -12,6 +12,7 @@ talks to a machine, so a mistake here cannot disturb one. A source says:
     as        "text", or the name of a module in as_pages/ whose pages(data) gives PNG files
     name      up to eight capitals, the second half of a printout's id
     drop      "log" only: a pattern for lines that are not the machine's own
+    carriage  true when the first column of a line moves the paper and is not printed
 
 A file that shrank or was made anew means the machine was reset: its paper is taken away,
 as one visitor's letters are not the next one's business.
@@ -46,6 +47,12 @@ def clean(raw: bytes) -> str:
     return _NOT_PAPER.sub("", raw.decode("latin-1").expandtabs(8))
 
 
+def carried(text: str) -> str:
+    """Lines whose first column moved the paper: 1 to a new page, 0 and - past one line and two."""
+    before = {"1": "\f", "0": "\n", "-": "\n\n"}
+    return "\n".join(before.get(line[:1], "") + line[1:] for line in text.split("\n"))
+
+
 class Source:
     def __init__(self, station: str, spec: dict, stations: Path, out: Path):
         self.station, self.out = station, out / station
@@ -54,6 +61,7 @@ class Source:
         self.idle = float(spec.get("idle", 2))
         self.lines = int(spec.get("lines", LOG_LINES))
         self.drop = re.compile(spec["drop"]) if spec.get("drop") else None
+        self.carriage = bool(spec.get("carriage"))
         self.inode, self.at = None, 0
         self.data = b""
         self.began = self.grew = 0.0
@@ -115,6 +123,8 @@ class Source:
     def print(self, data: bytes):
         if self.kind == "text":
             text = clean(data)
+            if self.carriage:
+                text = carried(text)
             if text.strip():
                 self.lay(text.encode("latin-1"))
             return
