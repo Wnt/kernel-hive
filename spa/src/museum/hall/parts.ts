@@ -28,6 +28,8 @@ export interface State { on: boolean; words: LampWords | null; beat?: boolean; m
 /** The mesh that lights the lamps. */
 export const LIT_LAMPS = 'lit lamps';
 const LAMP = /^lamp_(.+)$/;
+/** What a door moves of itself: one press opens and shuts both. */
+const ARM = /_arm$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
@@ -255,6 +257,7 @@ class Live {
   /** What a click on a part moves: a button works another one. */
   private target(id: string) {
     const part = this.parts.find((one) => one.id === id);
+    if (part && ARM.test(id)) return this.parts.find((one) => one.id === part.about.behind) ?? part;
     return part?.about.works ? this.parts.find((one) => one.id === part.about.works) : part;
   }
 
@@ -271,12 +274,13 @@ class Live {
     if (target?.about.open) this.move(target, target.goal ? 0 : 1);
   }
 
-  /** What stands before a part is opened with it, and what is behind it shut. */
+  /** What stands before a part is opened with it, and what is behind it shut. A door takes its arm along. */
   private move(part: Part, goal: number) {
     part.goal = goal;
     for (const other of this.parts) {
       if (other.goal === goal) continue;
-      if (goal ? part.about.behind === other.id : other.about.behind === part.id) this.move(other, goal);
+      const after = other.about.behind === part.id;
+      if (goal ? part.about.behind === other.id || (after && ARM.test(other.id)) : after) this.move(other, goal);
     }
   }
 

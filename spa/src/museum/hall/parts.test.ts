@@ -23,6 +23,7 @@ function tower(words: LampWords | null = null) {
   add('lamp_hd', [10, 50, 200], [4, 4, 1], { on: '#ff0000' }, flat);
   add('door_front', [0, 100, 210], [150, 60, 4], { name: 'Front door', open: { axis: [0, 1, 0], deg: 90, time: 0.5 } });
   add('tray_cd', [0, 100, 200], [130, 10, 2], { name: 'CD-ROM tray', open: { move: [0, 0, 118], time: 1 }, behind: 'door_front' });
+  add('door_arm', [70, 100, 205], [4, 4, 4], { name: 'Arm of the door', open: { axis: [0, 1, 0], deg: 155, time: 0.5 }, behind: 'door_front' });
   add('flap_door', [-60, 110, 213], [10, 10, 1], { name: 'Flap', open: { axis: [1, 0, 0], deg: 90, time: 0.5 }, rides: 'door_front' });
   add('lamp_cd', [50, 100, 202], [2, 2, 1], { on: '#0000ff', rides: 'tray_cd' });
   add('button_cd', [60, 20, 201], [10, 5, 2], { press: [0, 0, -1.2], works: 'tray_cd' });
@@ -180,5 +181,17 @@ describe('what opens on a model', () => {
     wait(2);
     parts.shut(whose);
     expect(node('tray_cd').position.z).toBe(200);
+  });
+
+  it('a door and its arm move with one press on either', () => {
+    const { parts, whose, node, wait } = tower();
+    const turned = () => ['door_front', 'door_arm'].map((name) => Math.round((2 * Math.acos(Math.min(1, node(name).quaternion.w)) * 180) / Math.PI));
+    const { live } = [...(parts as unknown as { made: Map<unknown, { machine: object; live: { click(id: string): void } }> }).made.values()].find(({ machine }) => machine === whose)!;
+    live.click('door_front');
+    wait(2);
+    expect(turned()).toEqual([90, 155]);
+    live.click('door_arm');
+    wait(2);
+    expect(turned()).toEqual([0, 0]);
   });
 });
