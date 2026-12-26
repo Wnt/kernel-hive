@@ -87,6 +87,12 @@ const POSTER_INDEX = {
   "cpm22": {
     "hero": "/posters/cpm22/desktop.webp"
   },
+  "crayconsole": {
+    "hero": "/posters/crayconsole/desktop.webp"
+  },
+  "craystation": {
+    "hero": "/posters/craystation/desktop.webp"
+  },
   "datarover": {
     "hero": "/posters/datarover/desktop.webp"
   },

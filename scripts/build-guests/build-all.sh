@@ -200,6 +200,8 @@ MANIFEST=(
 #   environment + exhibit settings -> login -> scene -> golden.
   "olo            |tiles/olo.sh                                          |Olo               |fast        |~10-15m                                |full                         |olo.qcow2 (system disk + golden)"
   "datarover      |tiles/datarover.sh                                    |native/datarover  |retro       |~60m                                   |full                         |datarover: the DataRover 840 ROM (Magic Cap 3.1.2) checked, and the datarover840 emulator from ddanila/mame via emulators/build-mame-native.sh"
+  "craystation    |tiles/craystation.sh                                  |CRAYXMP           |terminal    |~10m                                   |full                         |assets/crayxmp/{bin/cray_sim,lib,python,media,rootfs} — the patched Cray X-MP simulator, its libraries, the disks of a finished COS 1.17 installation, and the terminals' container tree; one set for craystation and crayconsole"
+  "crayconsole    |tiles/crayconsole.sh                                  |CRAYXMP           |terminal    |~10m                                   |full                         |assets/crayxmp/{bin/cray_sim,lib,python,media,rootfs} — the patched Cray X-MP simulator, its libraries, the disks of a finished COS 1.17 installation, and the terminals' container tree; one set for craystation and crayconsole"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters

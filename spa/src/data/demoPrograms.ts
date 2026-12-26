@@ -83,6 +83,24 @@ const DEMO_PROGRAMS = {
     "runCommand": "run",
     "perCharMs": 170
   },
+  "crayconsole": {
+    "label": "Ask the I/O Subsystem what it is doing",
+    "lines": [
+      "HELP",
+      "CONFIG"
+    ],
+    "runCommand": "GETIME",
+    "perCharMs": 80
+  },
+  "craystation": {
+    "label": "Run a job on a Cray and watch it go through the queue",
+    "lines": [
+      "SUBMIT,JMANDEL",
+      "STATUS"
+    ],
+    "runCommand": "SUBMIT,JAUDIT",
+    "perCharMs": 80
+  },
   "debian22": {
     "label": "Ask potato who it is",
     "lines": [

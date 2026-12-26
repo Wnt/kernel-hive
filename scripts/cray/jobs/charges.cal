@@ -1,0 +1,10 @@
+         TITLE     'CHARGES'
+         IDENT     CHARGES
+         COMMENT   'CHARGES - The real one is not on these disks'
+         ENTRY     CHARGES
+         START     CHARGES
+CHARGES  SECTION   MIXED
+CHARGES  =         *
+         ENDP
+         SECTION   *
+         END
