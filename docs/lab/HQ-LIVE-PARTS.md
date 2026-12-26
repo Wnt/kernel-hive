@@ -28,6 +28,7 @@ in `blender/hq/panels.py` cuts them loose after the shade is baked. Millimetres,
 | `open` | what opening does: `move` in mm, or `axis` and `deg` about `at`, or both; `time` in seconds, as fast as the real one |
 | `behind` | what must be open first; the hall opens it by itself, and closes in the other order |
 | `works` | the part a button opens and closes; a part without a button is clicked itself |
+| `rides` | on a lamp: the part it sits on, such as `tray_cd`, so that it goes along with it |
 | `name` | short English name, the label of the part |
 
 In the file each of these nodes also names its group: `"of": "system"`. When an open unit replaces that group, they go away with it.
@@ -65,7 +66,7 @@ the emulated machine holds, such as the motor line of a floppy drive, read over 
 `ITEM`. Try a value first: while the machine reads a disk, `ITEM :fdc:0:35dd/0/m_mon` has to change. An emulator
 needs no new build for it, but only the first element of an array can be read.
 
-A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0` and `<word>_power`
+A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0` and `<word>_power`
 are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
 
 Every lamp is a node of its own, also in a row of forty: the hall joins them into one draw, so lamps
