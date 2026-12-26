@@ -11,7 +11,7 @@ import art
 
 IVORY, BROWN, SILK, KEYBG, KEYINK = (232, 226, 210), (112, 84, 72), (206, 214, 200), (75, 82, 82), (232, 233, 228)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
-SWATCH = {"void": "#050505", "socket": "#17181b", "gold": "#a8813f", "olive": "#9c9150", "zinc": "#aeb0b0", "iron": "#4a4644", "pcb": "#2e4e34", "orange": "#e0521f",
+SWATCH = {"void": "#050505", "socket": "#17181b", "gold": "#a8813f", "olive": "#9c9150", "zinc": "#aeb0b0", "iron": "#4a4644", "pcb": "#2e4e34", "orange": "#b4431b", "lensred": "#4a1719",
           "cable": "#4d2e24", "cord": "#1a1a1c", "wire": "#3c4148", "pencord": "#7f7b75", "hood": "#1c1e22", "pen": "#33231d", "latch": "#43484b", "fan": "#a59b80", "pink": "#94503f", "red": "#5a201b"}  # fmt: skip
 SS = 3
 

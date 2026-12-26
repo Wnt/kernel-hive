@@ -54,6 +54,28 @@ class Keeper(unittest.TestCase):
         source.look(8)
         self.assertEqual(self.paper(), [b"ONE\nTWO\f", b"NEXT"])
 
+    def test_a_slow_printer_may_take_longer(self):
+        slow, usual = self.source(idle=12, longest=3600), self.source(idle=12)
+        for now in range(10, 330, 10):
+            self.send(b"LINE\n")
+            slow.look(now)
+        self.assertEqual(self.paper(), [])
+        slow.look(340)
+        [whole] = self.paper()
+        self.assertEqual(whole.count(b"LINE"), 32)
+        self.assertEqual(usual.longest, keeper.LONGEST_S)
+
+    def test_a_page_the_machine_stopped_in_is_waited_for(self):
+        source = self.source(idle=12, longest=3600, **{"as": "mps803"})
+        self.send(b"\x0f\x08\xff\r\x0f\x08\xff")
+        source.look(1)
+        source.look(1000)
+        self.assertFalse((self.root / "out").exists())
+        self.send(b"\xff\r\n\x0f")
+        source.look(1001)
+        source.look(1014)
+        self.assertEqual(len(list((self.root / "out" / "vax").iterdir())), 1)
+
     def test_a_carriage_control_moves_the_paper_and_is_not_printed(self):
         source = self.source(carriage=True)
         self.send(b"1TITLE\n 1965\n0NEXT\n-LAST\n")

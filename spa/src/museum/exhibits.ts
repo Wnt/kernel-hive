@@ -47,6 +47,24 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'No photograph of the inside was found for this model. Train, hammers, ribbon and tractors are named in IBM’s description of 1970, but their shapes here are estimates.',
     ],
   },
+  cdc501: {
+    short: 'The line printer of the CDC 6600’s day: a turning drum, 136 hammers and 1,000 lines a minute.',
+    facts: [
+      ['Year', '1964, with the CDC 6600'],
+      ['Maker', 'Control Data Corporation'],
+      ['Kind', 'Impact line printer with a drum'],
+      ['Speed', '1,000 lines a minute'],
+      ['Line', '136 characters, 64 kinds'],
+      ['Paper', 'Fan-fold, here 14 7/8 inches wide'],
+      ['Size', '1080 x 673 x 1298 mm'],
+    ],
+    story: [
+      'Every character stands on the drum 136 times, once for each place on the line. The drum never stops. A hammer behind the paper strikes as the right character goes past, so in one turn of the drum the whole line is there.',
+      'The ribbon is as wide as the paper and runs between it and the drum. The printed forms leave at the back and fold themselves into a pile.',
+      'It works. When a job on the CDC 6600 beside it ends, its listing comes out here, and you can take the paper in hand. The job BUBBLE prints the photograph from its screen.',
+      'No photograph shows every part of the inside. The drum, the hammers and the ribbon follow Control Data’s manual, but some of their shapes and places here are estimates.',
+    ],
+  },
   xerox8044: {
     short: 'The laser printer of the Xerox Star’s network. All the Stars in an office could send pages to it.',
     facts: [

@@ -82,7 +82,7 @@ def key_face(w, h, s, tone):
     if "=" in s and len(s) > 3:
         d.rectangle((2.0 * k, 6.85 * k, (w - 2.0) * k, 7.05 * k), fill=CREAM)
     if s == "CAPS//LOCK":  # window over the lamp
-        d.rectangle((4.6 * k, 6.0 * k, (w - 4.6) * k, 8.0 * k), fill=(52, 20, 18))
+        d.rectangle((w / 2 * k - 2.45 * k, h / 2 * k - 1.25 * k, w / 2 * k + 2.45 * k, h / 2 * k + 1.25 * k), fill=(52, 20, 18))
     return im.resize((round(w * PPM), round(h * PPM)), art.Image.LANCZOS)
 
 
