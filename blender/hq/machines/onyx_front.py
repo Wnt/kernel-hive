@@ -78,8 +78,10 @@ def power(m, arts):
     # screws, each where rack-rols.jpg shows it: captive ones with washers, then plain ones
     for a, b in ((-80.4, 288.6), (21.1, 287.6), (-40.6, 267.7), (19.1, 267.3), (-85.7, 249.9), (-86.2, 184.4), (26.7, 174.6), (-88.1, 85.3), (25.8, 100.6), (-31.0, 66.4), (60.1, 287.5), (159.9, 287.8), (99.1, 268.4), (158.3, 267.3), (54.3, 251.0), (52.7, 182.8), (165.6, 174.1), (52.5, 84.8), (165.2, 100.0), (108.8, 65.8), (-222.5, 286.7), (-119.6, 287.5)):
         out += captive(m, arts, a, b, y - (1.6 if a > -100 else 0), r=6.4, n=10)
-    for u in (737, 757, 1013, 1035):
-        out.append(geo.cylinder("switcher_led", 3.4, y - 2.8, y - 2.2, "y", m["black"], (x(u), z(1812)), 14))
+    for u, name in ((737, "ac_1"), (757, "dc_1"), (1013, "ac_2"), (1035, "dc_2")):
+        lens = geo.cylinder("switcher_led", 3.4, y - 2.8, y - 2.2, "y", m["black"], (x(u), z(1812)), 14)
+        lens["control"] = f"lamp_{name}_normal"
+        out.append(lens)
     # mains switch on its own plate
     a, b, c, d = x(1085), x(1170), z(1638), z(1520)
     out += [plate("power_switch_plate", a, b, c, d, y - 1.4, y, 3, m["grey"]), slab("power_switch", x(1110), x(1148), y - 5, y - 1, z(1600), z(1528), m["black"], 1)]

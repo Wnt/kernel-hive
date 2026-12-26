@@ -112,7 +112,9 @@ def keyboard(m, arts):
     for i, n in enumerate(("num", "caps", "scroll")):
         x, y = X0 + print_art.NUM + 19.0 + 19.7 * i, Y0 + 20.4
         on("lamp_" + n, 5.7, x, Y0 + 11.8)
-        out.append(geo.loft("kblamp", [geo.xy([(x + 3.9 * math.cos(t), y + 1.75 * math.sin(t)) for t in turn], lambda px, py, q=q: lid(py) + q) for q in (-0.3, 0.12)], m["dark"], False, True))
+        lens = geo.loft("kblamp", [geo.xy([(x + 3.9 * math.cos(t), y + 1.75 * math.sin(t)) for t in turn], lambda px, py, q=q: lid(py) + q) for q in (-0.3, 0.12)], m["dark"], False, True)
+        lens["control"] = "lamp_" + n
+        out.append(lens)
     out.append(geo.decal("p_kb_label", 62, 34.5, (0, 5, 1.45), (-1, 0, 0), (0, 1, 0), m["print"], arts["kb_label"][0]))
     for s in (-1, 1):
         for y in (F + 14, 58):
