@@ -140,7 +140,7 @@ def spacebar(m, blank):
     return ob
 
 
-GLOSS = ("glassblack", "backing", "clear", "acryl", "lampred")  # shiny plastics; all other swatches are satin
+GLOSS = ("glassblack", "backing", "clear", "clearlit", "slotwall", "acryl", "lampred")  # shiny plastics; all other swatches are satin
 
 
 def materials(a):

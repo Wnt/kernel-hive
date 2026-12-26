@@ -43,3 +43,5 @@ Built by `mac128k_inside.py` (parts, steps), `mac128k_chassis.py`, `mac128k_boar
 | Picture tube | Samsung 9-inch, yoke, braid, labels | V H9dxJ7uNXOA 7:00, TiJTBwFGgXs 9:00 | outline by eye, length ESTIMATE; serial number left out |
 | Harness, leads, ribbon | routes and colours; the ferrite sleeve hangs beside the tall capacitors, 58 mm left of the middle (place ESTIMATE) | V H9dxJ7uNXOA 7:00 | by eye |
 | Inside of the rear case | plain walls | V gfLpYNmaSHA 0:00 | wall thickness ESTIMATE; the moulded signatures are not modelled |
+
+Corrected 26 December 2026, small things: Bed of the front badge has rounded corners, radius 1.6 mm, SCALED from photo 137845815473/01.

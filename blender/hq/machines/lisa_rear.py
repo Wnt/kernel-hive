@@ -68,10 +68,10 @@ def panel(m, arts):
     geo.cut(parts[-1], [geo.cylinder("s", 3.4, D - 12, D, "y", None, (U(435.7), V(v)), 14) for v in (58.0, 78.4)], c)
     parts.append(mark(m, arts, "i_sun", 9.0, (U(447.6), D + 0.08, V(58.6)), LF))
     parts.append(mark(m, arts, "i_focus", 9.0, (U(447.6), D + 0.08, V(78.8)), LF))
-    # badge
+    # badge at the bottom of a shallow recess
     bx, bz = U(229.2), V(69.0)
-    parts.append(geo.prism("badge", geo.rrect(18.4, 17.2, 1.8, 4, bx, bz), "y", D - 0.5, D + 0.7, m["steel"], 0.25, 2))
-    parts.append(mark(m, arts, "rear", 16.8, (bx, D + 0.76, bz), LF))
+    geo.cut(ob, [geo.prism("s", geo.rrect(18.2, 17.2, 1.4, 4, bx, bz), "y", D - 1.0, D + 3, None)], c)
+    parts.append(mark(m, arts, "rear", 17.2, (bx, D - 0.94, bz), LF))
     # captive thumbscrews: collar, knurled barrel, turned end
     for u in (105.0, 353.6):
         x, z = U(u), V(10.4)

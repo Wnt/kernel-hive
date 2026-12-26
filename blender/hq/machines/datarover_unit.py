@@ -110,7 +110,7 @@ def face(m, case):
 
 def options(m):
     """The two buttons; the left one is part of the pointing: with it pressed a tap means something else."""
-    return {n: [turned(n, x, y, ((5.0, -4.2), (5.0, 0.15), (4.88, 0.42), (4.6, 0.6), (3.6, 0.76), (2.0, 0.86), (0.6, 0.9)), m["button"], 36)] for n, (x, y) in lay.OPTIONS.items()}
+    return {n: [turned(n, x, y, ((5.0, -3.9), (5.0, 0.15), (4.88, 0.42), (4.6, 0.6), (3.6, 0.76), (2.0, 0.86), (0.6, 0.9)), m["button"], 36)] for n, (x, y) in lay.OPTIONS.items()}
 
 
 def flat_mark(m, arts, name, x0, y1, w, z=0.03):

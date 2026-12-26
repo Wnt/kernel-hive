@@ -13,6 +13,7 @@ SLOPE = math.atan2(JOIN - DESK[1], -DESK[0])
 PANEL = (-360.0, 1544.0, 40, 31)  # left, top, columns, rows
 DOOR = (376.0, 970.0, 1560.0)  # half width, bottom and top of the frame round the tiles
 KEYS = (20, 14)
+DESK_CAP = 6.75  # radius of the round caps of the desk
 KB = (-134.0, -428.0, 198.5)  # rear and front edge of the frame of the desk keyboard along the desk, half its width
 CAB = (BACK + 4, BACK + 4 + 1310)  # y of the cabinet behind the console
 WING = 308.0  # thickness of a wing
@@ -39,8 +40,8 @@ def key(c, r):
 
 
 # colours of the tiles
-WHITE, LIGHT, DARK, GOV, GREEN, BLACK = "#c9c6be", "#a3a19e", "#6f6e6d", "#77777f", "#142724", "#0c0c0e"
-CYAN, YELLOW, LIME, GREY, RED = "#56a5b4", "#d2ae0a", "#a5ae1d", "#807e7f", "#571425"
+WHITE, LIGHT, DARK, GOV, GREEN, BLACK = "#c9c6be", "#84817d", "#6f6e6d", "#58585c", "#142724", "#0c0c0e"
+CYAN, YELLOW, LIME, GREY, ASH, RED = "#56a5b4", "#d2ae0a", "#a5ae1d", "#807e7f", "#49494a", "#40161f"
 
 
 def fields():
@@ -49,15 +50,15 @@ def fields():
     out += [(22, 0, 2, 1, WHITE), (22, 1, 2, 6, LIGHT), (25, 0, 1, 1, WHITE), (25, 1, 1, 6, GREY)]
     out += [(0, 7, 8, 1, WHITE), (0, 8, 8, 9, LIGHT), (9, 7, 15, 1, WHITE), (9, 8, 15, 9, GOV), (25, 7, 1, 1, WHITE), (25, 8, 1, 9, LIGHT)]
     out += [(27, 0, 13, 1, WHITE), (27, 1, 13, 4, GREEN), (27, 5, 13, 1, WHITE), (27, 6, 13, 5, GREEN)]
-    out += [(27, 12, 13, 5, CYAN), (29, 12, 10, 4, YELLOW), (18, 18, 8, 7, GREY), (18, 25, 8, 1, WHITE), (27, 18, 13, 8, LIME), (0, 27, 40, 4, GREY)]
+    out += [(27, 12, 13, 5, CYAN), (29, 12, 10, 4, YELLOW), (18, 18, 8, 7, GREY), (18, 25, 8, 1, WHITE), (27, 18, 13, 8, LIME), (0, 27, 40, 4, ASH)]
     for i in range(8):
         out += [(1 + 5 * i, 27, 3, 3, RED), (1 + 5 * i, 30, 3, 1, WHITE)]
     return out
 
 
 def buttons():
-    """{(column, row): (legend, kind)}; kinds: k a lamp cap that is off, d a darker one, y a yellowed one, w a white cap,
-    L a lit one, H one lit on a part. The two-letter legends of the first four fields are read from small photos: ESTIMATE."""
+    """{(column, row): (legend, kind)}; kinds: k a lamp, d a darker one, y a yellowed one, all off, and w a white push button.
+    The two-letter legends of the first four fields are read from small photos: ESTIMATE."""
     b = {}
 
     def put(c, r, words, kind="k"):
@@ -106,12 +107,6 @@ def buttons():
         put(c, 27, ["_", None, "_"] if i == 2 else [None, "_"])
     put(9, 27, ["P", "I"])
     put(9, 28, ["A", "_"])
-    lit = [(2, 1), (4, 1), (0, 3), (4, 3), (0, 4), (0, 5), (4, 5), (7, 1), (17, 4), (22, 2), (25, 2), (25, 4), (25, 6), (7, 8), (15, 8), (14, 10), (14, 11)]
-    lit += [(15, 11), (17, 11)] + [(28 + i, 4) for i in range(12)] + [(36, 7), (38, 7), (39, 8), (2, 27), (7, 27), (10, 28), (11, 27), (22 - 5, 27)]
-    for at in lit:
-        b[at] = (b[at][0], "L")
-    for at in ((13, 11), (13, 27)):
-        b[at] = (b[at][0], "H")
     for at in ((32, 2), (31, 3), (38, 3), (20, 20), (32, 20), (5, 14), (17, 5), (22, 5), (35, 21), (30, 7)):
         b[at] = (b[at][0], "d")
     for at in ((18, 18), (28, 9), (29, 8), (30, 1), (20, 19), (5, 15), (1, 14), (3, 14)):
@@ -120,7 +115,7 @@ def buttons():
 
 
 SYMBOLS = ("0123456789~+#/-÷", "ØABCDEFGHIδ=α%,γ", "ƐJKLMNOPQR*(β$ηπ", "·STUVWXYZ'Θ|)?&⌧")
-LILAC, KLIME, CREAM, ORANGE, KCYAN, KGREY, TEAL = "#b9bccb", "#c3c234", "#d9d3bd", "#dc9d73", "#6db6b8", "#77797c", "#1d5650"
+LILAC, KLIME, CREAM, ORANGE, KCYAN, KGREY, TEAL = "#b9bccb", "#c3c234", "#d9d3bd", "#dc9d73", "#6db6b8", "#68696a", "#1d5650"
 CLEAR = "#a39c8e"  # the light tiles under the character keys
 
 

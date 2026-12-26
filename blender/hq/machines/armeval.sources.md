@@ -61,3 +61,5 @@ photo without the memory card, scaled by the pin pitch of the 40-pin chip and th
 ## Order of the steps
 
 Lid screws and board screws: SM 4 (same case). The memory card, clamp and socketed chips: HR and S 1269 to 1273. How the supply comes out is worked out from the photos (ESTIMATE).
+
+Corrected 26 December 2026, small things: The computer follows bbc.py: clear strip corrected there; screw heads drawn with fewer hidden faces.

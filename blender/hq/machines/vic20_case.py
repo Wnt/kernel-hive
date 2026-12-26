@@ -12,9 +12,10 @@ import commodore as cbm
 import geo
 
 try:
+    import bmesh
     from mathutils import Matrix, Vector
 except ImportError:
-    Matrix = Vector = None
+    bmesh = Matrix = Vector = None
 
 U, W, PART, FRONT, REAR, GAP, WALL = c64.U, c64.W, c64.PART, c64.FRONT, c64.REAR, c64.GAP, c64.WALL
 FLOOR = 3.0  # underside of the case above the desk
@@ -29,6 +30,16 @@ LONG = ((99.4, 170.0), (16.2, 86.0), (-85.0, -16.2), (-168.0, -98.0))
 SCREWS = ((189.6, -89.0), (0.4, -89.0), (-186.6, -89.6))
 FEET = ((169.4, 73.8), (-169.6, 71.0), (170.4, -67.0), (-169.6, -68.0))
 KNOBS = ((187.6, 92.6), (-16.0, 78.2), (-107.0, 77.6), (-188.0, 77.0), (99.6, -16.0), (189.4, -73.0), (4.8, -73.4), (-187.0, -75.2))
+
+
+def unbacked(ob, out):
+    """Drop what faces away from `out`: the back and the hidden bevel of a part that sits on, or in, a wall."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.dot(Vector(out)) < -0.1], context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
 
 
 def ztop(y):
@@ -140,7 +151,7 @@ def lamp(m):
     """Power light in its black clip."""
     x, y = 154.4, BADGE
     z = ztop(y)
-    p = [geo.cylinder("ledclip", 3.6, z - 1, z + 1.3, "z", m["black"], (x, y), 20, 0.5)]
+    p = [unbacked(geo.cylinder("ledclip", 3.6, z - 1, z + 1.3, "z", m["black"], (x, y), 20, 0.5), (0, 0, 1))]
     dome = [geo.xy([(x + q * math.cos(math.tau * i / 16), y + q * math.sin(math.tau * i / 16)) for i in range(16)], z + 1.2 + e)
             for q, e in ((2.5, 0), (2.5, 0.7), (2.1, 1.8), (1.3, 2.5), (0.4, 2.8))]  # fmt: skip
     return [*p, geo.loft("led", dome, m["led"])]
@@ -176,12 +187,14 @@ def underside(m, arts, low):
     p.append(cbm.rounded(m, arts, "ratingvic", 45, 35.4, 2.6, (-1.0, 1.7, FLOOR - 0.01), (-1, 0, 0), (0, 1, 0)))
     for x, y in SCREWS:
         p.append(geo.cylinder("boss", 6.0, 7.0, 16, "z", m["case"], (x, y), 14))
-        p.append(geo.cylinder("screw", 3.4, 4.7, 7.2, "z", m["screw"], (x, y), 14, 0.5))
+        head = [geo.xy([(x + q * math.cos(math.tau * i / 14), y + q * math.sin(math.tau * i / 14)) for i in range(14)], z)
+                for q, z in ((2.9, 4.7), (3.25, 4.85), (3.4, 5.2), (3.4, 7.2))]  # fmt: skip
+        p.append(geo.loft("screw", head, m["screw"]))  # its upper edge is out of sight: no bevel there
         for w, h in ((3.6, 0.8), (0.8, 3.6)):
             p.append(geo.decal("cross", w, h, (x, y, 4.66), (-1, 0, 0), (0, 1, 0), m["void"], (0, 0, 0, 0)))
     for x, y in FEET:
-        p.append(geo.cylinder("footring", 8.9, 1.1, FLOOR + 0.6, "z", m["case"], (x, y), 16))
-        p.append(geo.cylinder("foot", 6.3, 0, 2.0, "z", m["dark"], (x, y), 16, 0.5))
+        for q in (geo.cylinder("footring", 8.9, 1.1, FLOOR + 0.6, "z", m["case"], (x, y), 16), geo.cylinder("foot", 6.3, 0, 2.0, "z", m["dark"], (x, y), 16, 0.5)):
+            p.append(unbacked(q, (0, 0, -1)))
     for x, y in KNOBS:
         rings = [geo.xy([(x + q * math.cos(math.tau * i / 10), y + q * math.sin(math.tau * i / 10)) for i in range(10)], z)
                  for q, z in ((2.7, FLOOR + 0.6), (2.7, FLOOR - 0.6), (1.9, FLOOR - 1.3))]  # fmt: skip

@@ -1,5 +1,5 @@
 {
-  "version": "e0d75bf33cc9",
+  "version": "4634716ffdc0",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -82,8 +82,8 @@
       "sha256": "d95f6131eca67405a023ca9ab84bef8aaa5c7996303c9185a587e65000aa5b34"
     },
     "hq/acpu128.near.glb.gz": {
-      "size": 757133,
-      "sha256": "2d34d491d3ffadc162ddf60e4419f570e65ef534eae4415cc47ef1f1c2eb79ad"
+      "size": 768061,
+      "sha256": "5208315167be75252d0afabe6590bbd231eeeec51d473af4b0f3cc5922fc8b5a"
     },
     "hq/acpu128.open.glb.gz": {
       "size": 683407,
@@ -322,8 +322,8 @@
       "sha256": "18c23fecb7d34015a98fbf19eed9b7c92c91751d801fb7cab8bd5a2e685a764f"
     },
     "hq/consul254.near.glb.gz": {
-      "size": 850295,
-      "sha256": "74dfe107753d77eeb25f15cf349fed5aafa52867e40d0a7fde92437fa4aec82d"
+      "size": 875008,
+      "sha256": "91637fedf2c9ea4e8bab072d2d68e1a449e0609ed1a3dba8b2b92533921eb2cc"
     },
     "hq/consul254.open.glb.gz": {
       "size": 685654,
@@ -906,8 +906,8 @@
       "sha256": "6d441c525ab2a332f4c06a3643f9e323221307ffbbb0708d6823328d5a4721b8"
     },
     "hq/mps803.near.glb.gz": {
-      "size": 551925,
-      "sha256": "75f5a09b29e8576c9baab3b61416f42754020a170f25c3ba12612529c4b88908"
+      "size": 562617,
+      "sha256": "2e81a0a9e98a107c07d48a468f0fd0674bd1deb838cf5c73924f09e6c3b9640d"
     },
     "hq/mps803.open.glb.gz": {
       "size": 1001769,
