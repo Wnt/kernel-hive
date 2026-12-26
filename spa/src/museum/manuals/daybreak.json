@@ -3,10 +3,32 @@
   "subtitle": "ViewPoint 2.0.5, the Star's faster and cheaper successor",
   "pages": [
     {
+      "heading": "Write a page",
+      "blocks": [
+        {
+          "p": "A blank document is open and waiting. This is what the 6085 was made for: you see the page as the laser printer will print it."
+        },
+        {
+          "steps": [
+            "Type. The words appear on the page.",
+            "Click further down in your text to go on from there.",
+            "Click Save&Edit in the title bar to keep the page and go on writing.",
+            "Click Close to put it away."
+          ]
+        },
+        {
+          "p": "Blank Spreadsheet, on the right, is for numbers. Click it and press Ctrl+O, which stands for the key OPEN of the real keyboard."
+        },
+        {
+          "note": "Want another page? Click Blank Document, press Ctrl+C, then click on the grey desktop. The copy lands there."
+        }
+      ]
+    },
+    {
       "heading": "Point, then say what",
       "blocks": [
         {
-          "p": "You are looking at a desktop with one thing on it: a file drawer called Directory. You select a thing with the mouse, then press the key that says what to do with it."
+          "p": "You are looking at a desktop with paper on it and, bottom right, a file drawer called Directory. You select a thing with the mouse, then press the key that says what to do with it."
         },
         {
           "steps": [
@@ -53,23 +75,6 @@
         },
         {
           "p": "The left button selects. The right button stretches the selection to where you click. Messages and questions appear in the line at the top of the screen."
-        }
-      ]
-    },
-    {
-      "heading": "Write a page",
-      "blocks": [
-        {
-          "p": "Nothing is made from nothing here: you copy a blank one."
-        },
-        {
-          "steps": [
-            "Open Directory, then Workstation, then Basic Icons.",
-            "Click Blank Document. Press Ctrl+C, then click on the grey desktop. The copy lands there.",
-            "Press Ctrl+O. An empty page opens.",
-            "Click Edit in its title bar, click in the page, and type.",
-            "Click Save when you are done."
-          ]
         },
         {
           "note": "The Star next to the older machines in this museum runs the same software. Compare the speed."

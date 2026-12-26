@@ -107,7 +107,7 @@ def open_kit(a, arts):
     m["inside"] = pl.material("inside", "#ffffff", 0.52, tex=f"{a}/es40_inside.png")
     art = arts["es40_inside"]
     patch = {k: art["xt"]["patch"][k] for k in FOLD}
-    s = sort(c["system"])
+    s = sort(c["system"] + c["doors"])
     openings(s["chassis"])
     new = {
         "chassis": unit.inner(m, art), "fan56": unit.fans_system(m, art), "fan12": unit.fans_pci(m, art), "fan34": unit.fans_supply(m, art),
