@@ -15,7 +15,7 @@ SANS, SANSB = "Helvetica Neue", "Helvetica Neue:bold"
 CREAM = "#d5cdb3"
 SWATCH = {"void": (7, 7, 8), "black": (24, 24, 26), "socket": (34, 34, 37), "rubber": (22, 22, 23), "cord": (27, 27, 28),
           "gold": (176, 142, 72), "tin": (150, 152, 152), "pin": (104, 102, 95), "steel": (170, 172, 172), "board": (38, 62, 46), "ivory": (222, 218, 205),
-          "led": (196, 28, 40), "red": (120, 22, 24), "umber": (19, 16, 15)}  # fmt: skip
+          "led": (112, 26, 28), "red": (120, 22, 24), "umber": (19, 16, 15)}  # fmt: skip
 
 # what lies deep in the sockets: matt, and left out of the baked shade, which swallowed it
 INLAY = {"pit": (4, 4, 5), "shell": (21, 21, 23), "insert": (72, 72, 76), "bright": (142, 139, 130), "cone": (177, 170, 150)}
@@ -226,19 +226,6 @@ def label1050(k=8.5):
     return im
 
 
-def glow(k=14.0):
-    """The red light as it shines through the smoked strip: a bright middle that fades out."""
-    n = round(6.4 * k)
-    im = art.Image.new("RGBA", (n, n), (226, 34, 44, 0))
-    px = im.load()
-    for y in range(n):
-        for x in range(n):
-            r = 2 * ((x - n / 2 + 0.5) ** 2 + (y - n / 2 + 0.5) ** 2) ** 0.5 / n
-            v = 1 / (1 + (r / 0.5) ** 5) * max(0.0, 1 - r**4)
-            px[x, y] = (226, 34 + round(40 * max(0, 1 - 2.6 * r)), 44 + round(30 * max(0, 1 - 2.6 * r)), round(235 * v))
-    return im
-
-
 def tab1050():
     """OFF POWER ON over the switch of the drive, raised in the brown plastic."""
     return sunk([("OFF", 1.9, 3.6, 2.7, 6.6), ("POWER", 1.9, 17.4, 2.7, 13.6), ("ON", 1.9, 31.6, 2.7, 5.4)], 36, 3.4, dark=(12, 10, 8), light=(128, 112, 98), strong=1.2)
@@ -360,7 +347,6 @@ def artwork(a, tv, tv_swatch):
     pics["underlabel"] = (underlabel(), 46.0)
     pics["tab1050"] = (tab1050(), 3.4)
     pics["label1050"] = (label1050(), 52.5)
-    pics["glow"] = (glow(), 6.4)
     for n, (rows, w, h, *ln) in PRESSED.items():
         pics[n] = (sunk(rows, w, h, 20.0, lines=ln[0] if ln else ()), h)
     for n, (s, w, h, ln) in RAISED.items():

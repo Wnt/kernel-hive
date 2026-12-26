@@ -16,6 +16,7 @@ import commodore as cbm
 import geo
 import panels
 import pipeline as pl
+from commodore_live import named
 
 from machines import next_art, next_bits, next_kbd, next_monitor, next_slab, next_sound, paint, place
 from machines.next_inside import open_art, open_kit
@@ -195,6 +196,8 @@ def build(a, arts):
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl((0, 0, UP), 0.001)
     return {
+        # one lamp in two windows: both Shift keys show the Alpha Lock together. The slab and the display have no lamp
+        "controls": {"lamp_caps": {"of": "keyboard", "parts": named(keys, "shiftlamp"), "at": at(KEYS, (0, 0, 20)), "on": "#4dff6a"}},
         "groups": {"system": body, "monitor": [], "soundbox": box, "keyboard": keys, "mouse": mouse, "cables": cords},
         "glass": glass, "ground": paint(m["case"]), "far": lambda: far_parts(m), "noao": (), "far_size": 1536,
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "soundbox": (1024, 1024), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
