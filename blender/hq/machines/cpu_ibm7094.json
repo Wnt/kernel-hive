@@ -96,7 +96,7 @@
    ],
    [
     "Estimates",
-    "The cards and wires in the gates, the blowers and the rear. The legends of all caps but POWER cannot be read in our photos, so those caps are blank."
+    "The run of the wires, which connectors are in use, and the power distribution behind the tail gates. The legends of all caps but POWER cannot be read in our photos, so those caps are blank."
    ]
   ],
   "cams": [
@@ -198,16 +198,42 @@
      ],
      40
     ],
-    "10": [
+    "8": [
      [
-      3.6,
-      3.0,
-      5.6
+      -0.3,
+      1.4,
+      -3.8
      ],
      [
-      0.4,
-      0.8,
-      0.1
+      0.375,
+      0.9,
+      -0.8
+     ],
+     36
+    ],
+    "9": [
+     [
+      0.5,
+      1.55,
+      -3.1
+     ],
+     [
+      0.3,
+      0.95,
+      -0.7
+     ],
+     40
+    ],
+    "11": [
+     [
+      0.45,
+      1.7,
+      -4.1
+     ],
+     [
+      0.42,
+      0.95,
+      -0.6
      ],
      42
     ]
