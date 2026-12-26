@@ -17,7 +17,7 @@ import { EDIT_NAV, prtsc, SCRLK, PAUSE, BREAK, ALT_PRTSC, withoutPause } from '.
 export type PcFamily =
   | 'generic' | 'linux-tty' | 'windows' | 'win3x' | 'dos' | 'os2' | 'xenix'
   | 'suncde' | 'plan9' | 'android' | 'c64' | 'plus4' | 'c128'
-  | 'pet' | 'petbusiness' | 'zx81' | 'dragon' | 'its' | 'bsd-tty' | 'tn3270'
+  | 'pet' | 'petbusiness' | 'zx81' | 'dragon' | 'trs80m3' | 'its' | 'bsd-tty' | 'tn3270'
   | 'multics' | 'cray' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // Windows 95 onward. Print Screen copies the whole screen to the clipboard and
@@ -582,6 +582,17 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
       tap('break', 'Break', XK.Escape, { hint: 'BREAK — stops a running BASIC program' }),
       tap('clear', 'Clear', XK.Home, { hint: 'CLEAR — clears the screen' }),
       tap('ret', '⏎', XK.Return),
+      ...ARROWS,
+    ]],
+  },
+  // The TRS-80 Model III is the same with its orange reset button, which brings the menu back.
+  trs80m3: {
+    family: 'trs80m3',
+    rows: [[
+      tap('break', 'Break', XK.Escape, { hint: 'BREAK — stops a running BASIC program' }),
+      tap('clear', 'Clear', XK.Home, { hint: 'CLEAR — clears the screen' }),
+      tap('ret', '⏎', XK.Return),
+      tap('reset', 'Reset', F(10), { hint: 'The orange reset button — back to the menu' }),
       ...ARROWS,
     ]],
   },

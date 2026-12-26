@@ -527,7 +527,7 @@ def shared(kit, helper, stops, key, x, z):
     """Two machines at one table 0.72 m high, and the two places to look at them from."""
     _, right, left, lead = SHARES[helper.by_key[key]["id"]]
     other = partner(helper, key)
-    for one, at, card, turn, away, high in ((key, right, 0.25, 0.0, 0.75, 0.06), (other, left, -0.42, 0.7, 1.2, 0.16)):
+    for one, at, card, turn, away, high in ((key, right, 0.25, 0.0, 1.2, 0.06), (other, left, -0.42, 0.7, 1.2, 0.16)):
         helper.cards[one] = ((card, 0.72, 0.0), turn)
         helper.machine(kit, one, x + at, 0.72, z, 0.0)
         with kit.at(x + at, 0, z):
