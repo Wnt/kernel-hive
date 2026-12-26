@@ -32,12 +32,13 @@ const unit = {
 };
 const own = { source: 'network', station: FROM, job: 7, proto: 'raw', name: 'letter.doc' };
 let tray = [
-  { serial: 1, run: 1, sheet: 1, image: 'one', source: 'local', job: 5 },
-  { serial: 2, run: 1, sheet: 2, image: 'two', duplex: true, face: 'front', source: 'copy', job: 6 },
-  { serial: 3, run: 1, sheet: 2, image: 'back', duplex: true, face: 'back', source: 'copy', job: 6 },
+  { serial: 1, run: 1, sheet: 1, image: 'p000001-cmyk.png', source: 'local', job: 5 },
+  { serial: 2, run: 1, sheet: 2, image: 'p000002-cmyk.png', duplex: true, face: 'front', source: 'copy', job: 6 },
+  { serial: 3, run: 1, sheet: 2, image: 'p000003-cmyk.png', duplex: true, face: 'back', source: 'copy', job: 6 },
 ];
 let jobs = [];
 const calls = [];
+const laid = [];
 const act = {
   door: ({ name, open }) => { unit.engine.doors[name] = open; unit.hw.doors[name] = open; if (name === 'front' && open) unit.hw.paper[1] = 0; },
   tray: ({ out: is }) => { unit.engine.tray2_out = is; unit.hw.tray2_out = is; },
@@ -45,6 +46,14 @@ const act = {
   phone: ({ cord }) => { unit.hw.cord = cord; },
   power: ({ on }) => { unit.power = on ? 'on' : 'off'; },
   glass: ({ original }) => { unit.scanner.glass.original = original; },
+  lay: ({ on, front, back }) => {
+    laid.push({ on, front, back });
+    const name = `sheet-1735212345-${front.page.slice(0, 7)}`;
+    if (on === 'glass') { unit.scanner.glass.original = name; return { original: name, glass: unit.scanner.glass }; }
+    const documents = [...unit.scanner.feeder.documents, { front: name }];
+    unit.scanner.feeder = { sheets: documents.length, loaded: true, documents };
+    return { feeder: unit.scanner.feeder };
+  },
   feeder: ({ documents = [] }) => {
     unit.scanner.feeder = { sheets: documents.length, loaded: documents.length > 0, documents: documents.map((one) => (typeof one === 'string' ? { front: one } : one)) };
   },
@@ -54,7 +63,7 @@ const json = (route, body) => route.fulfill({ contentType: 'application/json', b
 await context.route('**/mfp/hpm477/**', (route) => {
   const request = route.request();
   const path = new URL(request.url()).pathname.replace(/^.*\/mfp\/hpm477/, '');
-  if (path.startsWith('/pages/')) return route.fulfill({ contentType: 'image/png', body: sheets[path.slice(7)] });
+  if (path.startsWith('/pages/')) return route.fulfill({ contentType: 'image/png', body: sheets[{ 2: 'two', 3: 'back' }[Number(path.slice(8, 14))] ?? 'one'] });
   if (path.startsWith('/originals/')) return route.fulfill({ contentType: 'image/png', body: sheets.two });
   if (path === '/api/originals') return json(route, { items: ['chart', 'letter', 'table'].map((name) => ({ name, title: name })) });
   if (path === '/api/pages') return json(route, { tray });
@@ -113,6 +122,58 @@ const use = async (name, point, asked, node) => {
   await wait(2600);
   if (asked) check(`${name}: ${calls.slice(before).join(', ') || 'nothing asked'}`, calls.slice(before).some((call) => call.startsWith(asked)));
   await shoot(name);
+};
+/** Where on the page a point of the sheet in hand is, in millimetres from its middle. */
+const onSheet = (x, y) => page.evaluate(([mx, my]) => {
+  const hall = window.__museumHall;
+  const spot = hall.printers.rig.held.desk.localToWorld(hall.camera.position.clone().set(mx, my, 0)).project(hall.camera);
+  return [((spot.x + 1) / 2) * innerWidth, ((1 - spot.y) / 2) * innerHeight];
+}, [x, y]);
+const lies = () => page.evaluate(() => { const { loose } = window.__museumHall.printers.rig; return ['bin', 'pile', 'glass'].map((pile) => loose.shapesOf(pile).length).join(); });
+const penInHand = () => page.evaluate(() => window.__museumHall.printers.rig.writer.pen);
+/** Writes on the top sheet with both pens, carries it to the glass and off it, and another into the feeder. */
+const writeAndScan = async () => {
+  await press(await at([64, 5, 340]));
+  await wait(1800);
+  check(`the ballpoint is in hand: ${await penInHand()}`, await penInHand() === 'ball');
+  await shoot('pen-in-hand');
+  const line = async (points, name) => {
+    for (let i = 1; i < points.length; i += 1) await drag(await onSheet(...points[i - 1]), await onSheet(...points[i]), i === 1 ? name : undefined);
+  };
+  await line([[-60, 60], [-20, 20], [50, 90]], 'ballpoint');
+  await shoot('ballpoint-wrote');
+  const under = await page.evaluate(() => window.__museumHall.printers.rig.held.under);
+  check(`the pens lie ${under ? 'under' : 'beside'} the sheet`, under === height > width);
+  await press(await onSheet(...(under ? [50, -172] : [155, 0])));
+  await wait(700);
+  check(`the marker is in hand: ${await penInHand()}`, await penInHand() === 'marker');
+  await line([[-70, -40], [70, -40]], 'marker');
+  await wait(400);
+  await shoot('marker-wrote');
+  await press(await onSheet(...(under ? [50, -172] : [155, 0])));
+  await wait(500);
+  check('the marker is put back', await penInHand() === null);
+  await page.keyboard.press('Escape');
+  await wait(2200);
+  await shoot('written-pile');
+  await use('lid-up-again', [180, 380, 90]);
+  const [from, glass] = [await at([-70, 4, 420]), await at([40, 354, -20])];
+  await drag(from, glass, 'to-the-glass');
+  await wait(2600);
+  await shoot('on-the-glass');
+  const { on, front } = laid.at(-1) ?? {};
+  const pens = front?.marks.map(({ pen }) => pen).join();
+  check(`laid on the glass with what was written: ${on} ${front?.page} ${pens}`, on === 'glass' && pens === 'ball,ball,marker');
+  check(`one on the glass, one on the table: ${await lies()}`, await lies() === '0,1,1');
+  await use('off-the-glass', [40, 354, -20], 'glass {"original":null}');
+  await wait(600);
+  check(`both on the table again: ${await lies()}`, await lies() === '0,2,0');
+  await use('lid-down-again', [180, 380, 90], null, 'panel_scanner_lid');
+  await drag(await at([-70, 4, 420]), await at([30, 412, -60]), 'to-the-feeder');
+  await wait(2200);
+  await shoot('in-the-feeder');
+  check(`in the feeder: ${laid.at(-1)?.on}, ${await lies()}`, laid.at(-1)?.on === 'feeder' && await lies() === '0,1,0');
+  await use('feeder-out', [30, 412, -100], 'feeder {"sheets":0}');
 };
 const seated = () => page.evaluate(() => window.__museumHall.seat.settled);
 const view = () => page.evaluate(() => window.__museumHall.printers.rig?.view);
@@ -203,6 +264,7 @@ if (process.env.ONLY !== 'guest') {
   await wait(1800);
   await shoot('pile');
   check(`they lie on the table again: ${await papers()}`, String(await papers()) === '0,2');
+  await writeAndScan();
   if (!touch) {
     await page.mouse.move(width * 0.5, height * 0.6);
     await page.mouse.down();
@@ -224,7 +286,7 @@ await go(FROM);
 await sit();
 check(`at ${FROM}`, await seated());
 await wait(4000);
-tray = [...tray, { serial: 9, run: 1, sheet: 9, image: 'one', ...own }];
+tray = [...tray, { serial: 9, run: 1, sheet: 9, image: 'p000009-cmyk.png', ...own }];
 jobs = [{ key: '2026-12-23T08:00:00#7', state: 'done', proto: 'raw', sides: 1, pages: 1, opened: null }];
 await wait(5500);
 await shoot('printed');

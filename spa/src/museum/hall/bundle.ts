@@ -49,7 +49,11 @@ export class Bundle {
   at = 0;
   /** The side of the top sheet that is up. */
   side = 0;
-  private desk = new Group();
+  /** What is before the eyes, in the millimetres of the top sheet from its middle. */
+  readonly desk = new Group();
+  /** Room for what lies beside the papers, in millimetres; where it is found is `under` them or to their right. */
+  beside: { right: number; below: number } | null = null;
+  under = false;
   private shown = 0;
   private dark = new Mesh(new PlaneGeometry(20, 20), new MeshBasicMaterial({
     color: '#120d0a', transparent: true, depthTest: false, toneMapped: false,
@@ -102,6 +106,15 @@ export class Bundle {
     }
     this.group.visible = this.open;
     this.deal();
+  }
+
+  /** Whether the top sheet lies flat before the eyes, to be written on. */
+  get lies() { return this.open && !this.fresh && (this.slotOf(this.at)?.rests ?? false); }
+
+  /** The top sheet has got other pages. */
+  change(leaf: Leaf) {
+    this.leaves = this.leaves.map((old, i) => (i === this.at ? leaf : old));
+    this.slotOf(this.at)?.sheet.print(this.pages, leaf);
   }
 
   /** So many sheets on; at either end of the bundle nothing happens. */
@@ -238,8 +251,13 @@ export class Bundle {
   hold(camera: PerspectiveCamera) {
     if (!this.open || !this.group.parent) return;
     const tall = 2 * FAR * Math.tan((camera.fov * Math.PI) / 360);
-    const high = Math.min(tall * 0.94, (tall * camera.aspect * 0.92 * HIGH) / WIDE);
-    this.desk.scale.setScalar(high / HIGH);
+    // A millimetre of paper is as large as the page has room for, with what lies to the right of it or under it.
+    const fits = (right: number, below: number) => Math.min((tall * 0.94) / (HIGH + below), (tall * camera.aspect * 0.92) / (WIDE + right));
+    const { right, below } = this.beside ?? { right: 0, below: 0 };
+    this.under = fits(0, below) > fits(2 * right, 0);
+    const scale = this.under ? fits(0, below) : fits(2 * right, 0);
+    this.desk.scale.setScalar(scale);
+    this.desk.position.y = this.under ? (scale * below) / 2 : 0;
     this.dark.material.opacity = 0.78 * smooth(this.shown);
     this.group.parent.updateWorldMatrix(true, false);
     this.group.matrix.copy(this.group.parent.matrixWorld).invert().multiply(camera.matrixWorld);
@@ -272,7 +290,8 @@ export class Bundle {
       // Those put aside go back over the rest, and those no longer there to see with them.
       const slot = this.slotOf(Math.max(i, this.at - BEFORE));
       if (!slot) continue;
-      const over = i < this.at ? OVER + (this.at - 1 - i) * 10 : 0;
+      // The one that was read last lies on top of them all.
+      const over = i < this.at ? OVER + (this.at - 1 - i) * 10 : this.at ? OVER + this.at * 10 : 0;
       found.set(this.leaves[i].key, {
         at: matrixWorld.clone().multiply(new Matrix4().makeTranslation(0, 0, over)).multiply(this.home(slot)), turned: slot.turned > 0.5,
       });
@@ -290,7 +309,7 @@ export class Bundle {
 
   // --- the hand --------------------------------------------------------------------
   /** Where a ray in the hall meets the desk. */
-  private spot(ray: Ray): Vector3 {
+  spot(ray: Ray): Vector3 {
     const { origin, direction } = ray.clone().applyMatrix4(this.desk.matrixWorld.clone().invert());
     return origin.addScaledVector(direction, -origin.z / direction.z);
   }

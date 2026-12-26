@@ -2,13 +2,15 @@
 // the printer says (m477Flags of its station page), and a ray finds what of it
 // one can use.
 import {
-  Box3, BoxGeometry, CatmullRomCurve3, Mesh, MeshBasicMaterial, MeshStandardMaterial, TubeGeometry, Vector3,
-  type Object3D, type PerspectiveCamera, type Raycaster,
+  Box3, BoxGeometry, CatmullRomCurve3, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, TubeGeometry, Vector3,
+  type Object3D, type PerspectiveCamera, type Ray,
 } from 'three';
 import { Bundle } from './bundle';
+import type { Ink } from './ink';
 import { Joint } from './joint';
 import { LooseSheets } from './loose';
-import { Pages, type Paper } from './pages';
+import { Pages, type Page, type Paper } from './pages';
+import { disposePen, PEN_NAMES, penOnTable, Writer } from './pens';
 import {
   IN_BIN, IN_FEEDER, IN_TRAY_1, IN_TRAY_2, JAMMED, JOINTS, LINE_JACK, ON_GLASS, ON_TABLE, PANEL_VIEW, SPOTS,
   outOfPrinter, SLOT_Z, type JointName, type Placed, type Spot, type Three,
@@ -19,6 +21,8 @@ import { sheetShape, type Leaf } from './sheet';
 const MOST_IN_BIN = 6;
 const MOST_ON_TABLE = 5;
 const BIN = SPOTS.find(({ name }) => name === 'bin')!;
+const GLASS = SPOTS.find(({ name }) => name === 'glass')!;
+const FEEDER = SPOTS.find(({ name }) => name === 'feeder')!;
 const BEHIND = 0.35; // turned this far, the leads to the wall would sweep the table
 
 export interface PrinterState {
@@ -27,9 +31,13 @@ export interface PrinterState {
   bin: Leaf[];
   /** Taken out of the bin and lying on the table. */
   taken: Leaf[];
-  /** Pictures of the documents to copy or scan. */
-  feeder: string | null;
+  /** What lies on the glass of the scanner. */
+  glass: Leaf[];
+  /** The picture of the first sheet in the feeder. */
+  feeder: Page | null;
 }
+/** Where a sheet can be put to be copied, scanned or faxed. */
+export type Scanned = 'glass' | 'feeder';
 
 export type View = 'whole' | 'panel';
 const quarter = Math.PI / 2;
@@ -38,8 +46,11 @@ export class PrinterRig {
   view: View = 'whole';
   /** The papers in the visitor's hands. */
   readonly held: Bundle;
-  /** Those in the bin and on the table. */
-  readonly loose: LooseSheets<'bin' | 'pile'>;
+  /** The pens beside them. */
+  readonly writer: Writer;
+  /** Those in the bin, on the table and on the glass. */
+  readonly loose: LooseSheets<'bin' | 'pile' | 'glass'>;
+  private pens = new Map(PEN_NAMES.map((name) => [name as string, penOnTable(name)]));
   private root: Object3D;
   private joints = new Map<JointName, Joint>();
   private spots: { spot: Spot; target: Mesh; frame: Mesh }[] = [];
@@ -56,14 +67,17 @@ export class PrinterRig {
   private rest: number;
 
   /** `guest`: it came beside a machine, on a small table with a sign and no leads to the wall. */
-  constructor(readonly scene: Object3D, private redraw: () => void, private guest = false) {
+  constructor(readonly scene: Object3D, private redraw: () => void, ink: Ink, private guest = false) {
     this.root = scene.getObjectByName('machine') ?? scene;
     this.rest = scene.rotation.y;
     this.pages = new Pages(redraw);
     this.held = new Bundle(this.pages);
+    this.writer = new Writer(this.held, this.pages, ink, redraw);
     this.loose = new LooseSheets(this.root, this.pages, {
       bin: { lying: IN_BIN, most: MOST_IN_BIN, untidy: 0.35, printed: 2 }, pile: { lying: ON_TABLE, most: MOST_ON_TABLE, untidy: 1, printed: 2 },
-    }, outOfPrinter, SLOT_Z);
+      glass: { lying: ON_GLASS, most: 1, untidy: 0.2, printed: 1, down: true, spin: quarter },
+    }, (at, i, high) => outOfPrinter(at, i, high, Boolean(this.flags.lidOpen)), SLOT_Z);
+    this.root.add(...this.pens.values());
     scene.updateMatrixWorld(true);
     for (const [name, { node, travel, speed }] of Object.entries(JOINTS)) {
       const found = this.root.getObjectByName(node);
@@ -72,7 +86,7 @@ export class PrinterRig {
     for (const spot of SPOTS) this.spots.push(this.stake(spot));
     this.feeder = this.sheet(IN_FEEDER);
     this.plain = {
-      glassDoc: this.sheet(ON_GLASS), tray2Paper: this.sheet(IN_TRAY_2), doorTray1: this.sheet(IN_TRAY_1),
+      tray2Paper: this.sheet(IN_TRAY_2), doorTray1: this.sheet(IN_TRAY_1),
       ...Object.fromEntries(Object.entries(JAMMED).map(([flag, lying]) => [flag, this.sheet(lying)])),
     };
     this.cord = this.phoneCord();
@@ -138,7 +152,7 @@ export class PrinterRig {
     return cord;
   }
 
-  show({ flags, bin, taken, feeder }: PrinterState) {
+  show({ flags, bin, taken, glass, feeder }: PrinterState) {
     this.flags = flags;
     const aim = (name: JointName, open: boolean) => { const joint = this.joints.get(name); if (joint) joint.goal = Number(open); };
     aim('inner', Boolean(flags.doorOpen));
@@ -149,7 +163,7 @@ export class PrinterRig {
     // A sheet that comes while one watches slides out; those there already just lie there.
     const comes = this.newest !== undefined && top !== this.newest && !this.held.open;
     this.newest = top;
-    this.loose.lay({ bin, pile: taken }, comes ? top : null);
+    this.loose.lay({ bin, pile: taken, glass }, comes ? top : null);
     this.feeder.visible = feeder !== null || Boolean(flags.feederDocDown || flags.feederDocUp);
     this.pages.print(this.feeder, feeder);
     for (const [flag, paper] of Object.entries(this.plain)) paper.visible = flag !== 'doorTray1' && Boolean(flags[flag]);
@@ -157,17 +171,22 @@ export class PrinterRig {
   }
 
   /** Takes papers in hand to read or choose from, in the order they lie here; those that lay
-   *  here are gone from there. Gives the one on top. */
-  pickUp(papers: Leaf[]): Leaf {
+   *  here are gone from there. Gives the one on top. `pens`: there are pens beside them to write with. */
+  pickUp(papers: Leaf[], pens = false): Leaf {
     const leaves = this.loose.asTaken(papers);
+    this.writer.show(pens);
+    for (const pen of this.pens.values()) pen.visible = !pens;
     this.held.show(leaves, this.loose.places());
     this.loose.hide(leaves.map(({ key }) => key));
     this.redraw();
     return leaves[0];
   }
 
-  /** Lets go of them, and they fall back on their pile. */
+  /** Lets go of them, and they fall back on their pile, the one that was read last on top. */
   putDown() {
+    if (this.held.leaf) this.loose.raise(this.held.leaf.key);
+    this.writer.show(false);
+    for (const pen of this.pens.values()) pen.visible = true;
     this.loose.comeBack(this.held.places());
     this.held.show([]);
     this.redraw();
@@ -203,6 +222,7 @@ export class PrinterRig {
   update(dt: number): boolean {
     this.unfold();
     let moved = this.held.update(dt);
+    moved = this.writer.update(dt) || moved;
     moved = this.loose.update(dt) || moved;
     for (const joint of this.joints.values()) moved = joint.update(dt) || moved;
     if (this.yaw.now !== this.yaw.goal) {
@@ -237,7 +257,7 @@ export class PrinterRig {
       return;
     }
     const { flags } = this;
-    const reach = new Box3(new Vector3(-215, 0, -236), new Vector3(215, flags.lidOpen ? 735 : 415, 240));
+    const reach = new Box3(new Vector3(-215, 0, -236), new Vector3(215, flags.lidOpen ? 735 : 415, 416)); // the pens too
     if (this.guest) reach.max.set(370, reach.max.y, 525); // its sign too
     if (flags.tray2Out) reach.max.z = Math.max(reach.max.z, 455);
     if (flags.doorOpen) reach.max.z = Math.max(reach.max.z, 420);
@@ -258,12 +278,26 @@ export class PrinterRig {
     for (const { spot, target } of this.spots) if (!spot.when || this.flags[spot.when]) there.set(target, spot);
     const [found] = ray.intersectObjects([...there.keys()], false);
     const sheet = this.loose.hit(ray);
-    if (sheet && sheet.distance < (found?.distance ?? Infinity) + 0.02) return sheet.pile === 'pile' ? 'pile' : BIN;
+    if (sheet && sheet.distance < (found?.distance ?? Infinity) + 0.02) return sheet.pile === 'pile' ? 'pile' : sheet.pile === 'glass' ? GLASS : BIN;
     return found ? there.get(found.object)! : null;
   }
 
+  /** Where the sheet in the hand goes if it is let go of here: on the glass while the lid is up, or into
+   *  the feeder on the lid while that is shut. */
+  scannerUnder({ origin, direction }: Ray): Spot | null {
+    const { lidOpen } = this.flags;
+    const [found] = new Raycaster(origin, direction).intersectObjects(this.spots.map(({ target }) => target), false);
+    const spot = this.spots.find(({ target }) => target === found?.object)?.spot;
+    if (!spot || !['glass', 'feeder', 'lid'].includes(spot.name)) return null;
+    return lidOpen ? GLASS : FEEDER;
+  }
+
+  /** What lies there with a light of its own. */
+  get things(): Object3D[] { return [...this.loose.sheets, ...this.pens.values()]; }
+
   /** What to draw a line round for a spot. */
   shapeOf(aimed: Spot | 'pile'): Object3D[] {
+    if (aimed !== 'pile' && this.pens.has(aimed.name)) return [this.pens.get(aimed.name)!];
     if (aimed === 'pile') return this.loose.shapesOf('pile');
     if (aimed === BIN && this.loose.shapesOf('bin').length) return this.loose.shapesOf('bin');
     const joint = aimed.on && !['feeder', 'paper2'].includes(aimed.name) ? this.joints.get(aimed.on) : undefined;
@@ -279,6 +313,8 @@ export class PrinterRig {
 
   dispose() {
     this.pages.dispose();
+    this.writer.dispose();
+    for (const pen of this.pens.values()) disposePen(pen);
     this.held.dispose();
     this.loose.dispose();
   }

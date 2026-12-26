@@ -1,5 +1,7 @@
 import type { StreamControlHandle } from '../three/useStreamControl';
 import type { Hall } from './hall/engine';
+import type { PenName } from './hall/ink';
+import type { Scanned } from './hall/printer';
 import type { Aimed } from './hall/printers';
 import { pinch, wheelZoom } from './input';
 
@@ -15,8 +17,9 @@ const FINGER_PULL_PX = 56;
 const HOVER_MS = 40;
 
 type Point = [number, number];
-/** What is under a point of the page: the live panel, a place on the printer, a held sheet or nothing. */
-export type Under = { on: 'glass' } | { on: 'printer'; aimed: Aimed } | { on: 'sheet'; index: number } | { on: 'room' };
+/** What is under a point of the page: the live panel, a place on the printer, a held sheet, what one writes
+ *  on with the pen in hand, a pen beside it or nothing. */
+export type Under = { on: 'glass' } | { on: 'printer'; aimed: Aimed } | { on: 'sheet'; index: number } | { on: 'page' } | { on: 'pen'; pen: PenName } | { on: 'room' };
 
 export interface Asked {
   control: StreamControlHandle | null;
@@ -28,6 +31,10 @@ export interface Asked {
   onHover: (under: Under) => void;
   /** A sheet was drawn out of the bin. */
   onPull: (key: string) => void;
+  /** One was carried to the scanner, with this side up. */
+  onLay: (key: string, on: Scanned, side: number) => void;
+  /** What lay on the glass was drawn off it. */
+  onLift: () => void;
   /** A sheet further on, or back. */
   onStep: (by: number) => void;
   onTurn: () => void;
@@ -45,6 +52,10 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
   const underAt = (at: Point): Under => {
     const { sheets, touches } = ask();
     if (sheets) {
+      const ray = hall.rayAt(at);
+      const pen = rig()?.writer.at(ray);
+      if (pen) return { on: 'pen', pen };
+      if (rig()?.writer.over(ray)) return { on: 'page' };
       const index = hall.sheetAt(at);
       return index === null ? { on: 'room' } : { on: 'sheet', index };
     }
@@ -85,6 +96,8 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
   let pinching = false;
   /** `holds`: what it moves once it has gone further than a click. */
   let grip: { id: number; from: Point; at: Point; far: number; holds?: 'papers' | 'sheet' | 'view' } | null = null;
+  /** The finger or the mouse that writes. */
+  let writing: number | null = null;
   const paperless = () => {
     rig()?.held.letGo();
     rig()?.loose.letGo();
@@ -115,11 +128,18 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
         // The first finger was no press after all, or is let go of.
         touchUp();
         paperless();
+        if (writing !== null) rig()?.writer.undo();
+        writing = null;
         [grip, pinching] = [null, true];
         return;
       }
     }
-    if (touching || grip) return;
+    if (touching || grip || writing !== null) return;
+    if (ask().sheets && !rig()?.writer.at(hall.rayAt(at)) && rig()?.writer.write(hall.rayAt(at))) {
+      writing = event.pointerId;
+      canvas.dataset.over = 'page';
+      return;
+    }
     const spot = underAt(at).on === 'glass' ? panelAt(at) : null;
     if (!spot) {
       grip = { id: event.pointerId, from: at, at, far: 0 };
@@ -148,6 +168,12 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       if (touching.down) ask().control?.sendMouseMove(spot.x, spot.y);
       return;
     }
+    if (writing === event.pointerId) {
+      // A quick hand goes far between two pictures, and its line should be round all the same.
+      const all = event.getCoalescedEvents?.() ?? [];
+      for (const { clientX, clientY } of all.length ? all : [event]) rig()?.writer.go(hall.rayAt([clientX, clientY]));
+      return;
+    }
     if (grip?.id === event.pointerId) {
       const [dx, dy] = [to[0] - grip.at[0], to[1] - grip.at[1]];
       const from = grip.at;
@@ -157,13 +183,18 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       const { sheets, touches } = ask();
       grip.holds ??= take(grip.from);
       if (grip.holds === 'papers') rig()?.held.drag(hall.rayAt(to));
-      else if (grip.holds === 'sheet') rig()?.loose.drag(hall.rayAt(to));
+      else if (grip.holds === 'sheet') {
+        const ray = hall.rayAt(to);
+        rig()?.loose.drag(ray);
+        hall.printers.aim(rig()?.scannerUnder(ray) ?? null);
+      }
       else if (hall.enlarged) hall.zoom(1, from, to);
       else if (!sheets && !touches) rig()?.turn(dx, dy);
       return;
     }
     if (event.pointerType === 'touch' || event.timeStamp - hoveredAt < HOVER_MS || !hall.seat.settled) return;
     hoveredAt = event.timeStamp;
+    rig()?.writer.hover(hall.rayAt(to));
     ask().onHover(underAt(to));
   }, { signal });
 
@@ -179,6 +210,11 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       touchUp(short);
       return;
     }
+    if (writing === event.pointerId) {
+      writing = null;
+      rig()?.writer.lift(event.pointerType !== 'touch');
+      return;
+    }
     if (grip?.id !== event.pointerId) return;
     const { far, from, at, holds } = grip;
     grip = null;
@@ -188,9 +224,15 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       const by = rig()?.held.letGo();
       if (by) ask().onStep(by);
     } else if (holds === 'sheet') {
+      const side = Number(rig()?.loose.inHand?.turned ?? false);
       const sheet = rig()?.loose.letGo();
+      const over = rig()?.scannerUnder(hall.rayAt(at))?.name as Scanned | undefined;
+      hall.printers.aim(null);
       const gone = event.pointerType !== 'touch' || Math.hypot(at[0] - from[0], at[1] - from[1]) >= FINGER_PULL_PX;
-      if (sheet?.pile === 'bin' && sheet.far > PULL && gone) ask().onPull(sheet.key);
+      if (!sheet || sheet.far <= PULL || !gone) return;
+      if (sheet.pile === 'glass') { if (!over) ask().onLift(); }
+      else if (over) ask().onLay(sheet.key, over, side);
+      else if (sheet.pile === 'bin') ask().onPull(sheet.key);
     }
   };
   canvas.addEventListener('pointerup', lift, { signal });
@@ -226,7 +268,8 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
   const letGo = () => {
     touchUp();
     paperless();
-    [grip, pinching] = [null, false];
+    rig()?.writer.lift();
+    [grip, pinching, writing] = [null, false, null];
     fingers.clear();
   };
   window.addEventListener('blur', letGo, { signal });

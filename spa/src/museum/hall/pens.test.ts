@@ -1,0 +1,97 @@
+import { Group, PerspectiveCamera, Ray, Vector3 } from 'three';
+import { describe, expect, it, vi } from 'vitest';
+import { Bundle } from './bundle';
+import { Ink, thin, type Stroke } from './ink';
+import type { Pages } from './pages';
+import { Writer } from './pens';
+
+const URL = '/mfp/hpm477/pages/p000012-cmyk.png';
+const none = () => ({ print: vi.fn(), write: vi.fn(), redo: vi.fn() }) as unknown as Pages;
+
+describe('what is written on a page', () => {
+  it('is kept by the name the printer has for the page, and the page is drawn from then on', () => {
+    const [ink, pages] = [new Ink(), none()];
+    expect(ink.pageOf(URL)).toBe(URL);
+    ink.begin(pages, URL, 'ball', 1000, 2000);
+    ink.go(pages, 3000.4, 2000);
+    ink.end();
+    expect(ink.marksOn(URL)).toEqual({ page: 'p000012-cmyk.png', marks: [{ pen: 'ball', at: [1000, 2000, 3000, 2000] }] });
+    expect(ink.pageOf(URL)).toBe(ink.toWrite(URL));
+    expect(ink.toWrite(ink.pageOf(URL))).toBe(ink.pageOf(URL));
+    ink.begin(pages, ink.pageOf(URL), 'marker', 10, 10);
+    ink.undo(pages);
+    expect(ink.marksOn(URL).marks).toHaveLength(1);
+    ink.keep(new Set());
+    expect(ink.pageOf(URL)).toBe(URL);
+  });
+
+  it('is no longer than what the printer takes, and the pen writes no more after that', () => {
+    const [ink, pages] = [new Ink(), none()];
+    for (let i = 0; i < 400; i += 1) {
+      ink.begin(pages, URL, 'marker', 0, i * 20);
+      for (let x = 1; x <= 20; x += 1) ink.go(pages, x * 500, i * 20 + (x % 2) * 60);
+      ink.end();
+    }
+    const { marks } = ink.marksOn(URL);
+    const long = marks.reduce((sum, { at }) => sum + at.reduce((far, _, i) => (i % 2 || !i ? far : far + Math.hypot((at[i] - at[i - 2]) * 0.1216, (at[i + 1] - at[i - 1]) * 0.1712)), 0), 0);
+    expect(marks.length).toBeLessThan(400);
+    expect((long / 3) * 4).toBeLessThan(40000);
+  });
+
+  it('leaves out the points a straight line can do without, and keeps a bend', () => {
+    expect(thin([0, 0, 100, 1, 200, 0, 300, 0])).toEqual([0, 0, 300, 0]);
+    expect(thin([0, 0, 200, 0, 200, 200])).toEqual([0, 0, 200, 0, 200, 200]);
+    expect(thin([5, 5])).toEqual([5, 5]);
+  });
+});
+
+describe.each([['a desk', 1.6, false], ['a phone', 0.46, true]] as const)('the pens on %s', (_, aspect, under) => {
+  const camera = new PerspectiveCamera(36, aspect, 0.05, 50);
+  camera.updateMatrixWorld(true);
+  function table() {
+    const [pages, ink] = [none(), new Ink()];
+    const held = new Bundle(pages);
+    const writer = new Writer(held, pages, ink, () => {});
+    new Group().add(held.group);
+    writer.show(true);
+    held.show([{ key: '1:1', pages: [URL, `${URL}2`], words: 'one' }]);
+    const settle = () => { for (let i = 0; i < 200; i += 1) { held.hold(camera); held.update(1 / 60); writer.update(1 / 60); } };
+    settle();
+    /** The ray through a point of the desk, in millimetres from the middle of the sheet. */
+    const ray = (x: number, y: number) => new Ray(new Vector3(), held.desk.localToWorld(new Vector3(x, y, 0)).normalize());
+    return { held, writer, ink, ray, settle };
+  }
+
+  it('lie in sight beside the sheet or under it, apart from each other', () => {
+    const { held, writer, ray } = table();
+    expect(held.under).toBe(under);
+    const spots = under ? [[-60, -172], [50, -172]] : [[129, 0], [155, 0]];
+    expect(spots.map(([x, y]) => writer.at(ray(x, y)))).toEqual(['ball', 'marker']);
+    for (const [x, y] of [...spots, [0, 148], [-105, 0], [105, 0]]) {
+      const seen = held.desk.localToWorld(new Vector3(x, y, 0)).project(camera);
+      expect(Math.max(Math.abs(seen.x), Math.abs(seen.y))).toBeLessThan(1);
+    }
+    expect(writer.at(ray(0, 0))).toBeNull();
+  });
+
+  it('write where they are put down, not beyond the edge, and only while one is in hand', () => {
+    const { held, writer, ink, ray, settle } = table();
+    expect(writer.write(ray(0, 0))).toBe(false);
+    writer.take('ball');
+    expect(writer.write(ray(0, 0))).toBe(true);
+    for (const x of [50, 104, 120, 104, 50]) writer.go(ray(x, 0));
+    writer.lift();
+    const marks = (url: string): Stroke[] => ink.marksOn(url).marks;
+    expect(marks(URL)).toHaveLength(2);
+    expect(marks(URL)[0].at.slice(0, 2)).toEqual([5000, 5000]);
+    expect(Math.max(...marks(URL).flatMap(({ at }) => at))).toBeLessThanOrEqual(10000);
+    // On its other side from the left again.
+    held.turn();
+    settle();
+    expect(writer.write(ray(-52.5, 74.25))).toBe(true);
+    writer.lift();
+    expect(marks(`${URL}2`)[0].at).toEqual([2500, 2500]);
+    writer.take('ball');
+    expect(writer.pen).toBeNull();
+  });
+});

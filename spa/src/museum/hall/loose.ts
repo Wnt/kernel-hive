@@ -1,7 +1,7 @@
 // Loose sheets that lie in piles: in the printer's bin or on a table. A hand lifts
 // one off its pile, and let go of it falls back or onto another. Millimetres in
 // the space of the thing they lie on. At rest they are not worked out at all.
-import { MeshStandardMaterial, Matrix4, Plane, Raycaster, Vector3, type Object3D, type Ray } from 'three';
+import { MeshStandardMaterial, Matrix4, Plane, Quaternion, Raycaster, Vector3, type Object3D, type Ray } from 'three';
 import type { Forces } from './cloth';
 import type { Pages } from './pages';
 import { rigid, Sheet, type Leaf, type Whereabouts } from './sheet';
@@ -11,8 +11,9 @@ export interface Lying { at: [number, number, number]; dip: number; size: [numbe
 /** Where a pile lies, how many sheets of it are there to see, how untidy it is (0 to 1), and how
  *  many from the top down are printed while they lie there: the others are white, and their
  *  pictures are not fetched before they are taken in hand. A pile that is `bound` is one
- *  document: its first page is on top, however its leaves came. */
-export interface Spread { lying: Lying; most: number; untidy: number; printed: number; bound?: boolean }
+ *  document: its first page is on top, however its leaves came. On a `down` one a sheet lies on
+ *  the side that was up before, as on the glass of a scanner, `spin` turned to its left. */
+export interface Spread { lying: Lying; most: number; untidy: number; printed: number; bound?: boolean; down?: boolean; spin?: number }
 
 const THICK = 0.6; // mm from one sheet of a pile to the next
 const FEED_S = 1.1;
@@ -24,6 +25,8 @@ const APART = 6;
 const DRAWN = 2;
 /** How eagerly a sheet goes along with the hand that holds it, per second. */
 const ALONG = 24;
+/** A sheet that is laid on its other side is turned over so long, and lifted so high for it. */
+const [FLIP_S, FLIP_UP] = [0.75, 140];
 const quarter = Math.PI / 2;
 const turnedOver = new Matrix4().makeRotationY(Math.PI);
 const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,6 +50,10 @@ interface Item<Pile extends string> {
   since: number;
   /** The pile it is on its way from, and which points of it are off that already. */
   left?: { pile: Pile; off: Uint8Array };
+  /** Where the hand let go of it. */
+  carried?: Matrix4;
+  /** Where it was when it began to be turned over on its way. */
+  flips?: Matrix4;
 }
 
 export class LooseSheets<Pile extends string> {
@@ -98,22 +105,25 @@ export class LooseSheets<Pile extends string> {
   }
 
   private put(leaf: Leaf, pile: Pile, order: number, fed: boolean, printed: boolean) {
-    const { lying: { at: [x, y, z], dip, size }, untidy } = this.spreads[pile];
+    const { lying: { at: [x, y, z], dip, size }, untidy, down = false, spin = 0 } = this.spreads[pile];
     const odd = (salt: number) => oddOf(leaf.key, salt) * untidy;
     const known = this.items.get(leaf.key);
-    const home = new Matrix4().makeRotationX(dip - quarter).multiply(new Matrix4().makeRotationZ(odd(1) * 0.05))
+    const home = new Matrix4().makeRotationX(dip - quarter).multiply(new Matrix4().makeRotationZ(odd(1) * 0.05 + spin))
       .setPosition(x + odd(2) * 5, y + order * THICK, z + odd(3) * 5);
-    if (known?.turned) home.multiply(turnedOver);
+    const over = known !== undefined && down !== Boolean(this.spreads[known.pile].down);
+    const turned = known ? known.turned !== over : down;
+    if (turned) home.multiply(turnedOver);
     const high = order * THICK;
     if (known) {
       const moves = known.pile !== pile;
       if (moves) known.left = { pile: known.pile, off: new Uint8Array(known.sheet.cloth.at.length / 3) };
-      Object.assign(known, { leaf, pile, home, high });
+      if (over) [known.flips, known.left] = [known.does === 'fall' && known.carried ? known.carried : known.home, undefined];
+      Object.assign(known, { leaf, pile, home, high, turned });
       if (moves && known.does !== 'hang') this.drop(known);
       if (known.does === 'lie') this.rest(known);
     } else {
       const sheet = new Sheet(size, this.paper);
-      const item: Item<Pile> = { leaf, pile, sheet, home, high, turned: false, does: 'lie', since: 0 };
+      const item: Item<Pile> = { leaf, pile, sheet, home, high, turned, does: 'lie', since: 0 };
       this.items.set(leaf.key, item);
       this.root.add(sheet.group);
       sheet.group.updateMatrixWorld(true);
@@ -137,7 +147,7 @@ export class LooseSheets<Pile extends string> {
 
   private rest(item: Item<Pile>) {
     item.does = 'lie';
-    item.left = undefined;
+    [item.left, item.flips] = [undefined, undefined];
     item.sheet.cloth.lay(item.home);
     item.sheet.write();
   }
@@ -153,6 +163,13 @@ export class LooseSheets<Pile extends string> {
     const { elements: m } = home;
     const up = 14;
     return home.clone().setPosition(m[12] + m[4] * back + m[8] * up, m[13] + m[5] * back + m[9] * up, m[14] + m[6] * back + m[10] * up);
+  }
+
+  /** A sheet comes to lie on top of its pile the next time they are laid. */
+  raise(key: string) {
+    for (const [pile, order] of this.orders) {
+      if (order.includes(key)) this.orders.set(pile, [key, ...order.filter((other) => other !== key)]);
+    }
   }
 
   /** Those in a visitor's hands are not here. */
@@ -172,7 +189,7 @@ export class LooseSheets<Pile extends string> {
       item.turned = at.turned;
       item.sheet.cloth.lay(rigid(into.clone().multiply(at.at)));
       item.sheet.write();
-      item.left = undefined;
+      [item.left, item.flips] = [undefined, undefined];
       this.drop(item);
     }
     this.hide([]);
@@ -228,6 +245,12 @@ export class LooseSheets<Pile extends string> {
     grip.item.sheet.cloth.drag(grip.at.copy(to));
   }
 
+  /** The sheet in the hand, and whether its printed side is down. */
+  get inHand(): { key: string; pile: Pile; turned: boolean } | null {
+    const { item } = this.grip ?? {};
+    return item ? { key: item.leaf.key, pile: item.pile, turned: item.turned } : null;
+  }
+
   /** Lets go of it, and says which sheet it was, from which pile, and how far it was carried. */
   letGo(): { key: string; pile: Pile; far: number } | null {
     const { grip } = this;
@@ -235,6 +258,7 @@ export class LooseSheets<Pile extends string> {
     const { item, from, at } = grip;
     this.grip = null;
     item.sheet.cloth.letGo();
+    [item.carried, item.flips] = [this.whither(item, from, at), undefined];
     this.drop(item);
     return { key: item.leaf.key, pile: item.pile, far: from.distanceTo(at) };
   }
@@ -255,18 +279,19 @@ export class LooseSheets<Pile extends string> {
       }
       moved = true;
       item.since += dt;
+      if (item.flips && item.since > FLIP_S) [item.flips, item.since] = [undefined, 0.6];
       const { since, sheet, high } = item;
       const forces = this.forces(item);
-      const { speed, off } = sheet.cloth.update(dt, { ...forces, solid: (at, i) => this.solid(at, i, high) });
+      const { speed, off } = sheet.cloth.update(dt, { ...forces, solid: item.flips ? undefined : (at, i) => this.solid(at, i, high) });
       const below = under[item.pile];
-      if (below) {
+      if (below && !item.flips) {
         const gap = item.does === 'fall' ? APART + (high - below.high - APART) * settling(since) : item.does === 'hang' ? DRAWN : THICK;
         sheet.cloth.stayOver(below.sheet.cloth, gap, { under: below.turned });
       }
       if (item.does !== 'hang') under[item.pile] = item;
       this.passOver(item, tops);
       if (item.does === 'feed' && since > FEED_S) this.drop(item);
-      else if (item.does === 'fall' && ((off < 1 && speed < 40) || since > FALL_S)) this.rest(item);
+      else if (item.does === 'fall' && !item.flips && ((off < 1 && speed < 40) || since > FALL_S)) this.rest(item);
       sheet.write();
     }
     return moved;
@@ -283,14 +308,30 @@ export class LooseSheets<Pile extends string> {
     }
   }
 
+  /** Where the hand has brought a sheet, all of it as far as the point it is held at. */
+  private whither({ home }: Item<Pile>, from: Vector3, at: Vector3) { return new Matrix4().makeTranslation(at.clone().sub(from)).multiply(home); }
+
+  /** On its way over to its other side, lifted so that it does not turn through what it lies on. */
+  private flipping({ home, since }: Item<Pile>, from: Matrix4) {
+    const k = Math.min(1, since / (FLIP_S - 0.1));
+    const along = k * k * (3 - 2 * k);
+    const [start, end] = [new Vector3().setFromMatrixPosition(from), new Vector3().setFromMatrixPosition(home)];
+    const at = start.clone().lerp(end, along);
+    // High up while it passes over the printer.
+    const [low, high] = [Math.min(start.y, end.y), Math.max(start.y, end.y)];
+    const share = end.y > start.y ? along : 1 - along;
+    at.y = low + (high - low) * Math.min(1, share * 2.5) + Math.sin(along * Math.PI) * FLIP_UP + 4;
+    return new Matrix4().makeRotationFromQuaternion(new Quaternion().setFromRotationMatrix(from).slerp(new Quaternion().setFromRotationMatrix(home), along)).setPosition(at);
+  }
+
   private forces(item: Item<Pile>): Forces {
     const { does, since, home } = item;
     const falls = { gravity: 9810, air: 7 };
     if (does === 'hang') {
       // The whole of it goes the way the hand goes, or it would fold when it is pushed.
-      const by = this.grip ? this.grip.at.clone().sub(this.grip.from) : new Vector3();
-      return { home: new Matrix4().makeTranslation(by).multiply(home), pull: () => ALONG, lift: 0, ...falls };
+      return { home: this.grip ? this.whither(item, this.grip.from, this.grip.at) : home, pull: () => ALONG, lift: 0, ...falls };
     }
+    if (item.flips) return { home: this.flipping(item, item.flips), pull: () => 34, gravity: 0, air: 0 };
     if (does === 'fall') {
       const eager = Math.min(24, 5 + since * 9);
       // Once it lies there it is laid straight, and its corners stand up again.
