@@ -11,8 +11,9 @@ import { ATLAS_SIZE, BAKED_SIZE, LEAN, TIGHT } from './lean';
 import { cardButtonShares } from './paper';
 import type { Place as Placement, Walk } from './ground';
 import {
-  finishOf, finishUniforms, SHINE_FRAGMENT, SHINE_VERTEX, SHINE_VERTEX_MAIN, shineUniforms, smoothNormals,
+  finishOf, finishUniforms, SHINE_FRAGMENT, SHINE_VERTEX, SHINE_VERTEX_MAIN, shineUniforms,
 } from './shine';
+import { smoothNormals } from './smooth';
 
 interface Packed { offset: number; low: number[]; step: number[] }
 interface PackedExhibit { offset: number; vertices: number; triangles: number; light: number }

@@ -86,7 +86,7 @@ export const blocksFrom = (pictures: ImageBitmap[], { roll }: Form): Block[] => 
 export function wordsOf({ rows }: Block): string {
   return rows.map(({ text }) => text?.trim().replace(/\s+/g, ' ') ?? '')
     // Nor has a line of a job's name in letters a hand high, or a row of dots.
-    .filter((line) => (line.match(/[A-Za-z]/g)?.length ?? 0) > line.length / 3 && !/(\S)\1{5}|^(\S)\2( \2\2)*$/.test(line)).join('. ');
+    .filter((line) => (line.match(/\p{L}/gu)?.length ?? 0) > line.length / 3 && !/(\S)\1{5}|^(\S)\2( \2\2)*$/.test(line)).join('. ');
 }
 
 /** Everything of a block at a place on the paper, on a pen whose unit is that of forms.ts. */
@@ -142,16 +142,19 @@ export function drawSheet(block: Block, form: Form, pixels: number): HTMLCanvasE
 export const lengthOf = (blocks: Block[], form: Form) => (
   Math.ceil(blocks.reduce((sum, { high }) => sum + high + between(form), 0) / (2 * STEP)) * 2 * STEP);
 
-/** Everything one below the other as it comes out of the printer, after `before` of the paper that was out already. */
-export function drawRoll(blocks: Block[], form: Form, pixels: number, before: number, old: CanvasImageSource | null): HTMLCanvasElement {
+/** Everything one below the other as it comes out of the printer, after `before` of the paper that was out
+ *  already, or above it where the paper comes out `down`. */
+export function drawRoll(blocks: Block[], form: Form, pixels: number, before: number, old: CanvasImageSource | null, down = false): HTMLCanvasElement {
   const scale = pixels / form.roll;
-  const long = before + lengthOf(blocks, form);
+  const fresh = lengthOf(blocks, form);
+  const long = before + fresh;
+  const [first, was] = down ? [0, fresh] : [before, 0];
   const pen = canvasOf(pixels, Math.round(long * scale));
   pen.scale(scale, scale);
-  if (old) pen.drawImage(old, 0, 0, form.roll, before);
-  else drawForm(pen, form, 0, before, before);
-  drawForm(pen, form, before, long);
-  let y = before + between(form) / 2;
+  if (old) pen.drawImage(old, 0, was, form.roll, before);
+  else drawForm(pen, form, was, was + before, down ? 0 : before);
+  drawForm(pen, form, first, first + fresh);
+  let y = first + between(form) / 2;
   for (const block of blocks) {
     // Seen from where one stands thin strokes would be gone.
     drawBlock(pen, block, form, (form.roll - form.line) / 2, y, 1.3);

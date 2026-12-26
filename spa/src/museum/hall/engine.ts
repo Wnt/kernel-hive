@@ -14,7 +14,7 @@ import { Ground } from './ground';
 import { KeyBeds } from './keybed';
 import type { KitPart } from './kit';
 import { restAhead, wallsAhead } from './first';
-import { LEAN, roomsToLeave, TIGHT } from './lean';
+import { LEAN, PLAIN, roomsToLeave, TIGHT } from './lean';
 import { hurries, RoomsAhead } from './nextRoom';
 import { Loupe } from './loupe';
 import { Manuals } from './manuals';
@@ -32,6 +32,7 @@ import { inOrder, type Stop, type Thing, type Tour } from './tour';
 import { Touch } from './touch';
 import { thingUnder } from './under';
 import { shut, veilOf, type Veil } from './veil';
+import { rush } from './turns';
 import { warm } from './warm';
 import { Visitor } from './visitor';
 
@@ -112,9 +113,11 @@ export class Hall {
     private labels: ReadonlyMap<string, Label>,
     private events: Events,
   ) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new WebGLRenderer({ canvas, antialias: PLAIN, // else edges are smooth before (film.ts)
+       powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
     this.renderer.localClippingEnabled = true;
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV; // to ask waits for each shader
     this.darkroom = new Darkroom(this.renderer, (draw) => this.exact.plainly(draw));
     this.scene.add(this.sky);
     const warmed = (root: Object3D) => {
@@ -156,25 +159,28 @@ export class Hall {
     const place = this.places[stop.part];
     if (place) this.exact.light(place);
     this.visitor.stand(stop.at, this.viewAt(stop));
+    this.visitor.place(this.camera);
+    this.camera.updateMatrixWorld();
+    this.darkroom.prime(this.scene, this.camera);
     this.renderer.setAnimationLoop((now) => this.frame(now));
   }
 
   private fetchPart(index: number): Promise<void> {
     this.coming[index] ??= (index ? this.rooms.walls(index) : Promise.resolve()).then(() => buildPlace(this.tour.parts[index], this.shelf)).then(async (place) => {
       await leaveOut(this.renderer, place, (machine) => !this.labels.has(machine.id), () => this.closed);
-      const ready = () => warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
+      const ready = () => warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed, !this.places[0]);
       const veil = this.veils[index];
       veil?.show(null);
       const early = !this.closed && veil ? showShell(place, veil, this.scene, ready, () => this.redraw()) : null;
       if (!this.closed) await this.exact.add(place).catch((error: unknown) => { early?.undo(); throw error; });
       await early?.shown;
+      if (!this.closed) await this.manuals.furnish(place, index, this.tour.parts[index], !this.places[0]);
       await ready();
+      if (!this.closed) this.scene.add(place.group);
+      await this.exact.surround(place, !this.places[0]);
       if (this.closed) { disposeTree(place.group); return; }
       early?.furnished();
-      this.scene.add(place.group);
       this.places[index] = place;
-      this.manuals.furnish(place, index, this.tour.parts[index]);
-      this.exact.surround(place);
       this.darkroom.open(place, !index);
       if (veil) this.scene.remove(veil);
       if (!index) this.standBoards(place);
@@ -548,7 +554,9 @@ export class Hall {
       void this.printCards(part, places[part]!);
       void this.manuals.print(part, this.tour.parts[part].color ?? CRIMSON, this.farFrom(), () => !this.closed && this.printedPart === part);
     }
-    if (!moving && !this.dirty) return;
+    const idle = !moving && !this.dirty;
+    this.exact.lightNext(this.camera.position, idle);
+    if (idle) { rush(true); return; }
     this.dirty = moving;
     visitor.place(this.camera);
     this.bench.place(this.camera);
@@ -562,7 +570,7 @@ export class Hall {
     const spec = places[0]?.spec;
     if (spec) this.sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
     for (const i of this.spare(part)) this.leave(i);
-    this.exact.update(this.camera.position, hurries(this.coming, places, this.veils, visitor.at, this.goal?.part));
+    this.exact.update(this.camera.position, rush(hurries(this.coming, places, this.veils, visitor.at, this.goal?.part)));
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
     if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();

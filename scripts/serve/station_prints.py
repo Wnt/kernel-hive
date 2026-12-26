@@ -4,7 +4,7 @@ The 3D hall shows it on the printer that stands with the machine
 (spa/src/museum/hall/paperwork.ts). A printout is one entry of the station's folder,
 named `<ms>-<NAME>`: a text file `.txt`, or a folder of pages `1.png`, `2.png`...
 The Cray's keeper writes its own (scripts/cray/cray-machine.py), those of all other
-machines come from scripts/prints/keeper.py.
+machines come from scripts/prints/keeper.py. A machine's second printer is <station>.<printer>.
 
     /prints/<station>             {"prints": [{"id": "1798283796165-JMANDEL", "size": 165145},
                                               {"id": "1798283796999-LETTER", "pages": 2}]}, oldest first
@@ -41,7 +41,7 @@ LIST_S = 0.7
 SIZE_MAX = 4_000_000  # a job that prints on and on
 #: A room can have several printers, and each is asked every three seconds.
 LIMIT = (6.0, 30.0)
-_PATH = re.compile(r"/prints/([a-z0-9][a-z0-9-]*)(?:/([0-9]{13}-[A-Z0-9$%@]{1,8})(?:/([1-9][0-9]?))?)?")
+_PATH = re.compile(r"/prints/([a-z0-9][a-z0-9-]*(?:\.[a-z0-9]+)?)(?:/([0-9]{13}-[A-Z0-9$%@]{1,8})(?:/([1-9][0-9]?))?)?")
 _ID = re.compile(r"[0-9]{13}-[A-Z0-9$%@]{1,8}")
 
 mfp_route.LIMITS.setdefault("station-prints", LIMIT)
@@ -86,6 +86,16 @@ def prints(station: str) -> list[dict]:
         return found
 
 
+def _text(body: bytes) -> str:
+    """The keeper writes UTF-8, the Cray's latin-1: that has a character for every byte, so nothing
+    a job printed is an error."""
+    try:
+        return body.decode()
+    except UnicodeDecodeError as error:
+        cut = error.reason == "unexpected end of data" and len(body) == SIZE_MAX
+        return body[: error.start].decode() if cut else body.decode("latin-1")
+
+
 def _send(handler, body, ctype, kept=False):
     packed = ctype != "image/png" and "gzip" in (handler.headers.get("Accept-Encoding") or "")
     if packed:
@@ -124,5 +134,4 @@ def dispatch(handler, path, auth, session_token, buckets=None):
         return mfp_route._reply(handler, 404, {"error": "no such printout"})
     if page:
         return _send(handler, body, "image/png", kept=True)
-    # latin-1 has a character for every byte, so nothing a job printed is an error.
-    return _send(handler, body.decode("latin-1").encode(), "text/plain; charset=utf-8", kept=True)
+    return _send(handler, _text(body).encode(), "text/plain; charset=utf-8", kept=True)

@@ -1,9 +1,9 @@
 // The printers that belong to a machine and not to the office: which model prints for which station,
 // and on what paper. What they printed comes from /prints/<station> (docs/lab/MACHINE-PRINTERS.md).
-import { FANFOLD, LETTER, NARROW, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
+import { A4_WIDE, FANFOLD, FANFOLD_128, LETTER, NARROW, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
 
 interface Common {
-  /** Whose printouts these are. */
+  /** Whose printouts these are: `<station>`, or `<station>.<printer>` for a machine's second printer. */
   station: string;
   /** The machine of the hall that has the paper, and the model that stands with it if the paper is on that. */
   machine: string;
@@ -15,16 +15,23 @@ interface Common {
   notes: [string, string];
 }
 /** Its mesh `paper` shows the end of a web that runs out of a slot, `out` long, so many inches a second. */
-export interface RollPrinter extends Common { kind: 'roll'; out: number; speed: number }
+export interface RollPrinter extends Common {
+  kind: 'roll';
+  out: number;
+  speed: number;
+  /** The paper hangs from the slot, with the top of a page at it. */
+  down?: true;
+}
 /** Its mesh `paper` is the last sheet in a tray. */
 interface TrayPrinter extends Common {
   kind: 'tray';
   /** The top of a page comes out first and lies nearest to who stands in front. */
   turned?: true;
 }
-/** A printing terminal: the machine's console, line by line. The paper is a part of the model's own
- *  picture: `area` of it from the top left, as shares, `high` long, with the last line `under` above its foot. */
-export interface ConsolePrinter extends Common { kind: 'console'; joined: string; area: [number, number, number, number]; high: number; under: number }
+/** A printing terminal: the machine's console, line by line. The paper is `high` long, with the last line
+ *  `under` above its foot. It is the machine's mesh `paper`, or a part of the picture of the model that stands
+ *  with it: `area` of that from the top left, as shares. */
+export interface ConsolePrinter extends Common { kind: 'console'; area?: [number, number, number, number]; high: number; under: number }
 export type MachinePrinter = RollPrinter | TrayPrinter | ConsolePrinter;
 
 const inches = (millimetres: number) => (millimetres / 25.4) * 100;
@@ -83,6 +90,27 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(325.5)),
     speed: 1000 / 60 / 6,
     notes: ['Your printout is on the 501 printer', 'The CDC 6600 is printing on its 501'],
+  },
+  {
+    kind: 'roll',
+    station: 'besm6',
+    machine: 'acpu128',
+    users: ['besm6'],
+    form: FANFOLD_128,
+    out: Math.round(inches(428)),
+    speed: 1.2,
+    down: true,
+    notes: ['Your listing is on the АЦПУ-128 printer', 'The BESM-6 is printing on its АЦПУ-128'],
+  },
+  {
+    kind: 'console',
+    station: 'besm6.consul',
+    machine: 'consul254',
+    users: [],
+    form: A4_WIDE,
+    high: inches(223),
+    under: 12,
+    notes: ['', ''],
   },
   {
     kind: 'roll',
