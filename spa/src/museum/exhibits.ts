@@ -87,6 +87,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
     undated: true,
     short: 'A Soviet drum printer: 128 characters to a line, in Russian and Latin letters.',
     facts: [
+      ['Year', 'Not known to us; the BESM-6 is from 1968'],
       ['Kind', 'Line printer with a type drum'],
       ['Version', 'АЦПУ-128-3М'],
       ['Line', '128 characters'],
@@ -103,6 +104,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
     undated: true,
     short: 'An electric typewriter from Brno that a computer could type on.',
     facts: [
+      ['Year', 'Not known to us; the BESM-6 is from 1968'],
       ['Maker', 'Zbrojovka Brno, Czechoslovakia'],
       ['Kind', 'Electric typewriter for input and output'],
       ['Letters', 'Russian and Latin'],

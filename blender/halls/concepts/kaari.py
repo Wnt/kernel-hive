@@ -1222,7 +1222,7 @@ def centrepiece(kit, helper, stops, key):
     high, half = max(y1 + 0.75, 2.75), max(0.8, r * 0.62)
     light_ring(kit, half, high, 10, 48)
     # From where all of a wide one fits in the picture, and the card beside one to look into.
-    away = 2.6 if turn else max(1.9, 0.6 * (x1 - x0))
+    away = 2.6 if turn else min(2.65, max(1.9, 0.6 * (x1 - x0)))
     stand, look = kit.place([(0.25, 0, front + away), (0, 0.55 * y1, 0)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
@@ -1323,7 +1323,7 @@ def seat(kit):
 # The rows leave a way down the middle, past the one on it, and all along the wall.
 GIANTS = (8.2, 12.0)
 GIANTS_LOBBY = 4.7
-GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.7, -6.7, -0.12), (-2.45, -6.7, 0.12)]
+GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.8, -6.7, -0.12), (-2.7, -6.85, 0.12)]
 
 
 # Walked round, with a door that opens where its card would stand.
@@ -1340,7 +1340,7 @@ WITH_IT = {"mvs38": ("ibm3211",), "star": ("xerox8044",)}
 DESK = 1.0
 # Those with a printer or a synthesizer on their table: never on the island, where there is no room for it.
 ON_TABLE = {"c64", "macsys1", "atarist", "perq", "palmos"}
-BESIDE_AT = 3  # the hollow, counted from the way in, that the one before the door has at its side
+BESIDE_AT = {"crayxmp": 3, "besm6": 5}  # the hollow, counted from the way in, that it has behind it or at its side
 
 
 def room(kit, helper, era=2):
@@ -1350,12 +1350,12 @@ def room(kit, helper, era=2):
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
     free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
-    rows = [row for key in free if (row := tuple(k for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in keys))]
+    rows = {k for key in free for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in keys}
     sides = {key: (other, *AT_SIDE[name][1:]) for key in free for other in keys
              if (name := helper.by_key[key]["id"]) in AT_SIDE and helper.by_key[other]["id"] == AT_SIDE[name][0]}
     apart = {*free, *(other for other, *_ in sides.values())}
     apart |= {partner(helper, key) for key in keys} - {None}
-    keys = [key for key in keys if key not in apart and not any(key in row for row in rows)]
+    keys = [key for key in keys if key not in apart | rows]
     pairs = {key: (key, *also) for key in keys
              if (also := tuple(k for k in WITH_IT.get(helper.by_key[key]["id"], ()) if k in keys))}
     keys = [key for key in keys if not any(key in pair[1:] for pair in pairs.values())]
@@ -1369,8 +1369,10 @@ def room(kit, helper, era=2):
         if len(free) > len(GIANTS_AT):
             raise ValueError(f"no place for {free[len(GIANTS_AT):]}")
         around = [one for key in around for one in (key, None)][:-1]
-    if rows:
-        around[BESIDE_AT:BESIDE_AT + giants] = rows  # among giants instead of a bench
+    for key in free:
+        if (row := tuple(k for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in rows)):
+            at = BESIDE_AT[helper.by_key[key]["id"]]
+            around[at:at + giants] = [row]  # among giants instead of a bench
     niches, lobby = len(around), GIANTS_LOBBY if giants else LOBBY
     bays = [Bay(row=[floor_box(helper, one) for one in key]) if isinstance(key, tuple)
             else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0),
