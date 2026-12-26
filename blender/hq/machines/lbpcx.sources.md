@@ -26,7 +26,8 @@ The LBP-8 has keys and a slot for font cartridges on its panel; the LBP-CX has a
 | Rear slats | pitch 5 mm | SM figure 1-4 | SCALED, pitch ESTIMATE |
 | Print tray | slope 13 degrees, 219 mm | four photos agree; figure 1-6 draws it steeper; the photos were followed | SCALED |
 | Plate at the right of the lamps | blank | SM figure 1-3 | SCALED |
-| Interface socket and cable | 37-way, DC-37S on the printer, DC-37P on the cable | VI | shell MEASURED (standard), hood ESTIMATE |
+| Interface socket and the cable's plug in it | 37-way, DC-37S on the printer, DC-37P on the cable | VI | shell MEASURED (standard), hood ESTIMATE |
+| The cable's plug for the PERQ | 25-way, with pins; it meets the joint drawn in `perq.py` | PQ `Docs/LaserCanon.txt` ("Physical connection to the printer is through a 25-pin to 37-pin cable", with a table of the pins) | number of ways SEEN in the text, shell MEASURED (standard); that this end has pins, the hood and the gold are ESTIMATE |
 | Cord | 115 V, three-pin plug | SM page 1-2 | plug's shape ESTIMATE |
 | Colours | light warm grey, dark brown-black trays | all pictures are black and white | ESTIMATE |
 | Under side, feet | | figure 1-6 shows the height | places ESTIMATE |
@@ -78,3 +79,11 @@ so this move is in the opened model only.
 | Lift of the upper body, 32 degrees; hinge at y 165, z 146 | SM figure 1-6 | ESTIMATE |
 
 Order of the steps: SM chapter 4. Changed: the units of the lower body come out before the upper body is lowered again.
+
+## Checked again on 26 December 2026
+
+| Detail | Now | Source | Status |
+|---|---|---|---|
+| Rear panel | the slats are shallow grooves in the panel's own colour, not dark openings | SM figures 1-4, 4-2 and 4-3 | SEEN, depth ESTIMATE |
+| Four screws of the rear panel | two in the upper strip, two below | SM figure 4-2 | number SEEN, places to about 15 mm |
+| Two screws of the top cover on the left side | near its front and rear ends | SM figures 1-4 and 4-3 | SCALED to about 10 mm |

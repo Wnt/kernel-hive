@@ -44,6 +44,8 @@ RIBS = (-126.0, 4, 60.0, 68.0, 12, 5.0, 38.0, 74.0)  # right side: y, groups, wi
 DIAL = (8.3, 174.6, 10.8)
 TEST = (184.6, 175.0, 6.5)
 SCREWS = ((160.0, 174.5), (-143.9, 175.0))
+LIDSCREWS = ((150.0, 236.0), (-165.0, 236.0))  # of the top cover, in its skirt on the left
+REARSCREWS = ((-212.0, 270.0), (212.0, 270.0), (-186.0, 196.0), (186.0, 196.0))  # of the rear panel: x z
 GRILLE = (33.0, 143.0, 153.6, 195.0, 3, 8)  # left panel
 
 # trays and paper
