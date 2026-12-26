@@ -113,7 +113,11 @@ async fn substitutes_the_shift_level_and_releases_what_it_pressed() {
     spawn_module(listener, log.clone(), None);
     let map = write_map(&dir, MAP);
 
-    let sink = ViceSockSink::new(dir.join("ctl.sock").to_str().unwrap().to_string(), map, false);
+    let sink = ViceSockSink::new(
+        dir.join("ctl.sock").to_str().unwrap().to_string(),
+        map,
+        false,
+    );
     wait_until("healthy after banner", || {
         sink.health() == SinkHealth::Healthy
     })
@@ -181,7 +185,11 @@ async fn reconnect_clears_and_never_replays_a_held_key() {
     spawn_module(listener, log.clone(), Some(2)); // KEYCLEAR + one KEY
     let map = write_map(&dir, MAP);
 
-    let sink = ViceSockSink::new(dir.join("ctl.sock").to_str().unwrap().to_string(), map, false);
+    let sink = ViceSockSink::new(
+        dir.join("ctl.sock").to_str().unwrap().to_string(),
+        map,
+        false,
+    );
     wait_until("healthy", || sink.health() == SinkHealth::Healthy).await;
     sink.try_key(key(1, 0x1e, true, 0)).unwrap(); // 'a' pressed and HELD
     wait_until("first key on the wire", || log.lock().unwrap().len() >= 2).await;
@@ -413,7 +421,11 @@ async fn a_pointer_goes_out_only_to_a_module_that_has_one() {
         ordered,
     };
     for (tag, banner, has) in [
-        ("ptr", &b"vicectl/1 machine=C64SC keys=132 ptr=geos\n"[..], true),
+        (
+            "ptr",
+            &b"vicectl/1 machine=C64SC keys=132 ptr=geos\n"[..],
+            true,
+        ),
         ("noptr", BANNER, false),
     ] {
         let (dir, listener) = bind(tag);

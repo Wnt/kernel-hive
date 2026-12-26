@@ -262,8 +262,10 @@ impl InputRouter {
     /// classic QEMU/dbus keyboard path (see input.rs). The matrix sinks always
     /// do; x11test only when SH_X11TEST_KEYS armed its keyboard.
     pub fn routes_keys(&self, cfg: &Config) -> bool {
-        matches!(self.backend(), "mamecmd" | "mamesock" | "vicesock" | "viceptr")
-            || (self.backend() == "x11test" && cfg.x11test.keys)
+        matches!(
+            self.backend(),
+            "mamecmd" | "mamesock" | "vicesock" | "viceptr"
+        ) || (self.backend() == "x11test" && cfg.x11test.keys)
     }
 
     /// True when a type=2 button EDGE routes to this sink — position and edge

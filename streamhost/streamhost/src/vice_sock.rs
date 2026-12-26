@@ -154,10 +154,7 @@ impl Cmd {
 impl Cmd {
     fn ptr(p: &PointerAbs) -> Self {
         Self {
-            line: format!(
-                "PTR {} {} {} {} {}",
-                p.x, p.y, p.width, p.height, p.buttons
-            ),
+            line: format!("PTR {} {} {} {} {}", p.x, p.y, p.width, p.height, p.buttons),
             paced: false,
         }
     }

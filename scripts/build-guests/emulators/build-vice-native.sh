@@ -99,7 +99,7 @@ die() {
 # racing for it.
 VICE_FORK_URL="${VICE_FORK_URL:-https://github.com/Wnt/vice.git}"
 VICE_FORK_BRANCH=kernel-hive/integrated
-VICE_FORK_PIN=efb467c222318c2ee1d8f7610734006f32766366
+VICE_FORK_PIN=b97ce3c6809ff7fcc43f5ae7931a6d1e34daab1d
 SUBMODULE="$REPO_ROOT/third_party/vice-kernel-hive"
 
 # ---------------------------------------------------------------------------
