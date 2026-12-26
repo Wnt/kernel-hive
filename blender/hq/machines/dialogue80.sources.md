@@ -37,7 +37,7 @@ No photo shows the rear, the underside of the display or its inside.
 | Keyboard lead | round, dark, into the front of the foot | P shows it going there; exact place | ESTIMATE |
 | Mains cord and RS-232 lead | C13 plug, DB-25 hood; both dive 36 mm below the desk top, through the desk's cable hole | no photo | ESTIMATE |
 | Colour of the picture | white | Datapro report: white P4 phosphor standard, green or amber an option; E shows blue-white | read; Cray's choice is not proved |
-| Picture on the screen | login text of the museum's ITS, white on black | stand-in until there is a picture of the X-MP's console | stand-in |
+| Picture on the screen | the X-MP's I/O Subsystem console, white on black | `spa/public/posters/crayconsole/desktop.webp`, from the museum's own emulator | the tube's P4 phosphor is white |
 
 ## Inside
 
