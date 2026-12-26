@@ -51,6 +51,16 @@ describe('the glass of a picture tube', () => {
     expect(cross).toBeGreaterThan(0);
   });
 
+  it('stays before the curve of the glass between its points too', () => {
+    const { root, screen } = model();
+    wholeGlass(root, 'none of the measured', false);
+    const { index, attributes: { position } } = screen.geometry;
+    for (let i = 0; i < index!.count; i += 3) {
+      const [x, y, z] = [0, 1, 2].map((k) => [0, 1, 2].reduce((sum, j) => sum + position.getComponent(index!.getX(i + j), k), 0) * (1000 / 3));
+      expect(z + (x * x + (y - 300) ** 2) / 2 / 540).toBeGreaterThan(0.2);
+    }
+  });
+
   it('has a picture as large as was measured', () => {
     const { root, screen } = model();
     wholeGlass(root, 'vip7801', false);

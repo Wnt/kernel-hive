@@ -13,6 +13,8 @@ export type Tube = [wide: number, high: number, radius: number, apex: number, cz
 type Edges = [number, number, number, number];
 
 const CELLS = 14;
+/** Pieces of the border beside the picture: one straight piece sinks behind the model's own curved glass. */
+const RIM = 4;
 /** In front of the model's own glass, which stays there. */
 const BEFORE = 0.3;
 const BEFORE_FAR = 1;
@@ -48,7 +50,8 @@ export function frameOf(mesh: Mesh, tube: Tube): Matrix4 | null {
 /** From one edge of the glass to the other, with the edges of the picture among the steps. */
 function steps(low: number, high: number, half: number, cells: number) {
   const inner = Array.from({ length: cells + 1 }, (_, i) => low + ((high - low) * i) / cells);
-  return [...(low > -half ? [-half] : []), ...inner, ...(high < half ? [half] : [])];
+  const rim = (from: number, to: number) => Array.from({ length: RIM }, (_, i) => from + ((to - from) * i) / RIM);
+  return [...(low > -half ? rim(-half, low) : []), ...inner, ...(high < half ? rim(half, high).reverse() : [])];
 }
 
 /** The whole glass as one surface; its uvs go on past 0 and 1 where the picture ends. */
