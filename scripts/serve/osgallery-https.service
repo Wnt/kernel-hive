@@ -77,7 +77,7 @@ Environment=PUBLIC_BIND=127.0.0.1
 Environment=PUBLIC_HOST=kernelhive.fi
 Environment=PASSKEY_HOST=gallery.example.com
 Environment=PUBLIC_ALIASES=kernelhive.net,kernelhive.org
-Environment=OLD_HOST_MOVES=0
+Environment=OLD_HOST_MOVES=1
 Environment=AUTH_STATE=/data/vms/streamhost/serve/state/auth-state.json
 Environment=USAGE_STATS=/data/vms/streamhost/serve/state/usage-stats.json
 Environment=ANALYTICS_DB=/data/vms/streamhost/serve/state/analytics.db

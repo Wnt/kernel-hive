@@ -74,7 +74,7 @@ describe('inputAck', () => {
   });
   it('does not break a session that has no other path left', () => {
     const drop = { why: 'closed: x', restore: false, visible: true, online: true };
-    route.transportRoute.lost(drop, 0); route.transportRoute.lost(drop, 1); route.transportRoute.fallbackFailed();
+    route.transportRoute.opened(); route.transportRoute.lost(drop, 0); route.transportRoute.lost(drop, 1); route.transportRoute.fallbackFailed();
     const client = stand();
     ack.inputOpened(as(client));
     ack.inputAcked(as(client), 0);

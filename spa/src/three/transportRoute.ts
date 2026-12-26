@@ -19,10 +19,16 @@
 //  device is offline, where every path would have dropped.
 //
 //  ONE loss is enough when the daemon says that this browser's keys and clicks
-//  do not reach it (streamClient/inputAck.ts).
+//  do not reach it (streamClient/inputAck.ts), or when the server's streams stop
+//  while its datagrams still come (streamClient/serverStreams.ts).
+//
+//  A PAGE THAT NEVER HAD A SESSION also moves: after two attempts that would not
+//  open, or one with no answer. Its network, a proxy or the browser may refuse
+//  WebTransport and still let WebRTC through. Once one has opened, a refusal is
+//  the machine's and counts for nothing.
 // ============================================================================
 
-import { CLOSED_PREFIX, INPUT_LOST } from './streamClient/closeReason';
+import { CLOSED_PREFIX, INPUT_LOST, NO_ANSWER, STREAMS_STOPPED, UNOPENED_PREFIX } from './streamClient/closeReason';
 
 /** This many drops … */
 const DROPS = 2;
@@ -42,6 +48,7 @@ export interface Loss {
 export class TransportRoute {
   private state: 'primary' | 'fallback' | 'primary-for-good' = 'primary';
   private drops: number[] = [];
+  private everOpened = false;
 
   /** True while repeated drops have moved this page to the fallback. */
   get moved(): boolean { return this.state === 'fallback'; }
@@ -49,12 +56,21 @@ export class TransportRoute {
   /** The page may still leave the primary path. */
   get canMove(): boolean { return this.state === 'primary'; }
 
+  /** No session has opened yet, and there is another path. */
+  get untried(): boolean { return this.canMove && !this.everOpened; }
+
+  /** A session opened: attempts that did not are forgotten. */
+  opened() {
+    if (!this.everOpened) this.drops = [];
+    this.everOpened = true;
+  }
+
   /** Records a lost session; true when this one moves the page. */
   lost({ why, restore, visible, online }: Loss, now = performance.now()): boolean {
     if (this.state !== 'primary') return false;
     if (restore || !visible || !online) return false;
-    if (why === INPUT_LOST) { this.state = 'fallback'; return true; }
-    if (!why.startsWith(CLOSED_PREFIX)) return false;
+    if (why === INPUT_LOST || why === STREAMS_STOPPED || (why === NO_ANSWER && !this.everOpened)) { this.state = 'fallback'; return true; }
+    if (!why.startsWith(this.everOpened ? CLOSED_PREFIX : UNOPENED_PREFIX)) return false;
     this.drops = [...this.drops.filter((at) => now - at < WINDOW_MS), now];
     if (this.drops.length < DROPS) return false;
     this.state = 'fallback';

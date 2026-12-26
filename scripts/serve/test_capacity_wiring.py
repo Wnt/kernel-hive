@@ -20,6 +20,7 @@ import time
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -133,6 +134,22 @@ class CapacityWiring(unittest.TestCase):
             return resp.status, json.loads(raw)
         except ValueError:
             return resp.status, raw
+
+    def test_the_first_address_keeps_who_is_signed_in(self):
+        hosts = self.server.hosts
+        first = "first.example.com"
+        with mock.patch.object(hosts, "PASSKEY_HOST", first), mock.patch.object(hosts, "OLD_HOST_MOVES", True):
+            for who, sent in ((None, 302), ("admin", None), ("viewer", None)):
+                conn = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=10)
+                headers = {"Host": first, "Accept": "text/html"}
+                if who:
+                    headers["Cookie"] = f"osg_session={self.tokens[who]}"
+                conn.request("GET", "/look?a=1", None, headers)
+                resp = conn.getresponse()
+                there = resp.getheader("Location") or ""
+                conn.close()
+                self.assertEqual(there, f"{ORIGIN}/look?a=1&came={first}" if sent else "", who)
+                self.assertEqual(resp.status == 302, bool(sent), who)
 
     def switch(self, **asked):
         status, doc = self.call("/auth/capacity/limits", asked, "admin")

@@ -1,13 +1,12 @@
-// Transport egress: SERVER->CLIENT uni-stream framing. One access unit / packet
-// / params record per unidirectional QUIC stream, each led by the 1-byte KIND
-// prefix the client routes on (see the module doc in `mod.rs`). Split out of the
-// session core as a pure framing seam — byte-for-byte identical to the inline
-// version; only the enclosing module changed.
+// Transport egress: SERVER->CLIENT record framing. One access unit / packet /
+// params record per `Wire::send` (wire.rs), each led by the 1-byte KIND prefix the client routes on (see the module doc in `mod.rs`).
 
 use anyhow::Result;
 
 use crate::encode::PublishedParams;
 use crate::trace::Ctx;
+
+use super::wire::Wire;
 
 const KIND_VIDEO: u8 = 1;
 const KIND_AUDIO: u8 = 2;
@@ -40,60 +39,36 @@ fn frame_video_au(au: &crate::encode::Au, wire_id: u32) -> Vec<u8> {
     buf
 }
 
-pub(super) async fn send_au(
-    conn: &wtransport::Connection,
-    au: &crate::encode::Au,
-    wire_id: u32,
-) -> Result<()> {
+pub(super) async fn send_au(wire: &Wire, au: &crate::encode::Au, wire_id: u32) -> Result<()> {
     let vt = super::video_trace();
     let buf = frame_video_au(au, wire_id);
     if vt {
         eprintln!(
-            "[vtrace] send_au f={wire_id} (enc {}) opening uni",
-            au.frame_id
-        );
-    }
-    let pending = conn.open_uni().await?;
-    if vt {
-        eprintln!("[vtrace] send_au f={wire_id} open_uni ok, awaiting grant");
-    }
-    let mut stream = pending.await?;
-    if vt {
-        eprintln!(
-            "[vtrace] send_au f={wire_id} stream granted, writing {}",
+            "[vtrace] send_au f={wire_id} (enc {}) writing {}",
+            au.frame_id,
             buf.len()
         );
     }
-    stream.write_all(&buf).await?;
-    stream.finish().await?;
+    wire.send(&buf).await?;
     if vt {
         eprintln!("[vtrace] send_au f={wire_id} finished");
     }
     Ok(())
 }
 
-pub(super) async fn send_audio(
-    conn: &wtransport::Connection,
-    pkt: &crate::audio::AudioPacket,
-) -> Result<()> {
+pub(super) async fn send_audio(wire: &Wire, pkt: &crate::audio::AudioPacket) -> Result<()> {
     let mut buf = Vec::with_capacity(9 + pkt.data.len());
     buf.push(KIND_AUDIO);
     buf.extend_from_slice(&pkt.seq.to_le_bytes());
     buf.extend_from_slice(&pkt.ts_us.to_le_bytes());
     buf.extend_from_slice(&pkt.data);
-    let mut stream = conn.open_uni().await?.await?;
-    stream.write_all(&buf).await?;
-    stream.finish().await?;
-    Ok(())
+    wire.send(&buf).await
 }
 
 /// KIND_PARAMS subtype 1 — encoder-params (SECTION 3.2), 22 bytes, little-endian
 /// (the original 18-byte record + a 4-byte native-geometry tail). Pushed at connect
 /// and on every tier change / first-SPS refinement.
-pub(super) async fn send_params_encoder(
-    conn: &wtransport::Connection,
-    p: &PublishedParams,
-) -> Result<()> {
+pub(super) async fn send_params_encoder(wire: &Wire, p: &PublishedParams) -> Result<()> {
     let mut buf = Vec::with_capacity(22);
     buf.push(KIND_PARAMS);
     buf.push(1u8); // subtype
@@ -114,10 +89,7 @@ pub(super) async fn send_params_encoder(
     // older UI that reads only the fixed record ignores the tail harmlessly.
     buf.extend_from_slice(&p.native_width.to_le_bytes());
     buf.extend_from_slice(&p.native_height.to_le_bytes());
-    let mut stream = conn.open_uni().await?.await?;
-    stream.write_all(&buf).await?;
-    stream.finish().await?;
-    Ok(())
+    wire.send(&buf).await
 }
 
 /// KIND_PARAMS subtype 2 — server-stats for the HUD (SECTION 3.2), 32 bytes,
@@ -133,7 +105,7 @@ pub(super) async fn send_params_encoder(
 /// backlog skip stops masquerading as network loss in the banner and the report.
 #[allow(clippy::too_many_arguments)]
 pub(super) async fn send_params_stats(
-    conn: &wtransport::Connection,
+    wire: &Wire,
     p: &PublishedParams,
     measured_send_kbps: u32,
     path_rtt_us: u32,
@@ -160,19 +132,13 @@ pub(super) async fn send_params_stats(
     buf.push(overall_score);
     buf.push(0xFFu8); // qp — never wired; 0xFF = "unknown" to the HUD (see fn doc)
     buf.extend_from_slice(&skipped_frames.to_le_bytes()); // L-1 tail (append-only)
-    let mut stream = conn.open_uni().await?.await?;
-    stream.write_all(&buf).await?;
-    stream.finish().await?;
-    Ok(())
+    wire.send(&buf).await
 }
 
 /// KIND_PARAMS subtype 4 — which of the client's input streams have arrived, one
 /// bit per ICLASS_* tag (input_ack.rs). An older client drains the subtype.
-pub(super) async fn send_params_input(conn: &wtransport::Connection, bits: u8) -> Result<()> {
-    let mut stream = conn.open_uni().await?.await?;
-    stream.write_all(&[KIND_PARAMS, 4u8, bits]).await?;
-    stream.finish().await?;
-    Ok(())
+pub(super) async fn send_params_input(wire: &Wire, bits: u8) -> Result<()> {
+    wire.send(&[KIND_PARAMS, 4u8, bits]).await
 }
 
 /// KIND_PARAMS subtype 3 — sampled-input frame-trace mark (the return-path
@@ -206,13 +172,9 @@ pub(super) async fn send_params_input(conn: &wtransport::Connection, bits: u8) -
 /// WHY SPAWNED rather than awaited inline in the egress loop: this stream is
 /// allowed to be slow or to fail without slowing or failing the video AU it
 /// describes — the mark is a bonus fact about a frame that is already on its
-/// way, never a gate on sending it. `conn` is owned (cloned by the caller)
+/// way, never a gate on sending it. `wire` is owned (cloned by the caller)
 /// so the task outlives the call that spawned it.
-pub(super) fn spawn_frame_mark(
-    conn: std::sync::Arc<wtransport::Connection>,
-    ctx: Ctx,
-    frame_id: u32,
-) {
+pub(super) fn spawn_frame_mark(wire: std::sync::Arc<Wire>, ctx: Ctx, frame_id: u32) {
     tokio::spawn(async move {
         let mut buf = Vec::with_capacity(30);
         buf.push(KIND_PARAMS);
@@ -220,14 +182,7 @@ pub(super) fn spawn_frame_mark(
         buf.extend_from_slice(&frame_id.to_le_bytes());
         buf.extend_from_slice(&ctx.trace.to_be_bytes());
         buf.extend_from_slice(&ctx.span.to_be_bytes());
-        let Ok(pending) = conn.open_uni().await else {
-            return;
-        };
-        let Ok(mut stream) = pending.await else {
-            return;
-        };
-        let _ = stream.write_all(&buf).await;
-        let _ = stream.finish().await;
+        let _ = wire.send(&buf).await;
     });
 }
 

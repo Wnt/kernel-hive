@@ -56,6 +56,7 @@ mod input_bench;
 mod input_stream;
 mod join_gate;
 mod session_end;
+mod wire;
 
 use backlog::{session_backlog, BacklogGate, RelayVerdict};
 use datagram::{spawn_datagram_plane, DatagramCtx};
@@ -293,7 +294,9 @@ async fn handle_session(
     // a ROOT rather than a fabricated child (contract §7). The ticket half of
     // the path is never read here and never reaches a span.
     let trace_parent = crate::trace::context::from_wt_path(req.path());
+    let path = req.path().to_string();
     let conn = Arc::new(req.accept().await?);
+    let wire = wire::Wire::new(conn.clone(), &path);
     let accepted_at = Instant::now();
     crate::probes::probe!(TRANSPORT_WT_SESSION);
     let (strace, mut session_span) = crate::trace_session::begin(
@@ -413,7 +416,7 @@ async fn handle_session(
         spawn_bi_readers(conn.clone(), input_ctx.clone(), strace.clone());
     }
 
-    let input_ack = input_ack::InputAck::new(conn.clone());
+    let input_ack = input_ack::InputAck::new(wire.clone());
     // PER-TYPE reliable input (HOL avoidance): the client opens ONE
     // unidirectional reliable stream PER input class (ICLASS_KEY/BUTTON/
     // WHEEL/CONTROL), each a retransmit-isolated class so one can't stall
@@ -424,13 +427,13 @@ async fn handle_session(
 
     // ---- audio: one Opus packet per uni-stream (kind=2) ----
     if let Some(audio) = audio {
-        let conn = conn.clone();
+        let wire = wire.clone();
         let mut arx = audio.tx.subscribe();
         tokio::spawn(async move {
             loop {
                 match arx.recv().await {
                     Ok(pkt) => {
-                        if send_audio(&conn, &pkt).await.is_err() {
+                        if send_audio(&wire, &pkt).await.is_err() {
                             break;
                         }
                     }
@@ -455,7 +458,7 @@ async fn handle_session(
     // on every ABR tier restart, and on first-SPS refinement. Push subtype-1 on
     // each change so the client keeps its VideoDecoder codec string in sync.
     {
-        let conn = conn.clone();
+        let wire = wire.clone();
         let enc = enc.clone();
         tokio::spawn(async move {
             let mut last_gen = u64::MAX;
@@ -463,7 +466,7 @@ async fn handle_session(
                 let g = enc.params_gen();
                 if g != last_gen {
                     last_gen = g;
-                    if send_params_encoder(&conn, &enc.params()).await.is_err() {
+                    if send_params_encoder(&wire, &enc.params()).await.is_err() {
                         break;
                     }
                 }
@@ -475,6 +478,7 @@ async fn handle_session(
     // ---- SERVER->CLIENT server-stats for the HUD (KIND_PARAMS subtype 2, 1 Hz) ----
     {
         let conn = conn.clone();
+        let wire = wire.clone();
         let enc = enc.clone();
         let abr = abr.clone();
         let tx_bytes = tx_bytes.clone();
@@ -495,7 +499,7 @@ async fn handle_session(
                 let skipped = skip_count.load(Ordering::Relaxed).min(u32::MAX as u64) as u32;
                 let p = enc.params();
                 if send_params_stats(
-                    &conn,
+                    &wire,
                     &p,
                     send_kbps,
                     path_rtt_us,
@@ -567,7 +571,7 @@ async fn handle_session(
     // them to 0 mid-session.
     let mut last_sent_id: u32 = 0;
     if let Some(k) = primed {
-        let r = send_au(&conn, &k, out_id).await;
+        let r = send_au(&wire, &k, out_id).await;
         if vt {
             eprintln!(
                 "[vtrace] primed key f={out_id} (enc {}) sent ok={}",
@@ -687,7 +691,7 @@ async fn handle_session(
                 // Sampled-input EFFECT, half 1 of 2: one relaxed load unless a
                 // sampled edge is pending (input_trace.rs / trace_session.rs).
                 strace.effect_encoded(out_id, au.is_key, au.encode_us);
-                let r = send_au(&conn, &au, out_id).await;
+                let r = send_au(&wire, &au, out_id).await;
                 if vt {
                     eprintln!(
                         "[vtrace] sent f={out_id} (enc {}) ok={}",
@@ -718,7 +722,7 @@ async fn handle_session(
                 // video AU wait on it.
                 // The mark names the id the CLIENT will see, not the encoder's.
                 if let Some(effect_ctx) = strace.effect_sent(out_id, au.data.len()) {
-                    egress::spawn_frame_mark(conn.clone(), effect_ctx, out_id);
+                    egress::spawn_frame_mark(wire.clone(), effect_ctx, out_id);
                 }
                 last_sent_id = out_id;
                 out_id = out_id.wrapping_add(1);
@@ -748,7 +752,8 @@ async fn handle_session(
     // Not awaited to the end: a connection that still stands has no reason yet.
     let closed = tokio::time::timeout(Duration::from_millis(50), conn.closed()).await;
     eprintln!(
-        "[transport] SESSION_ENDED {}",
+        "[transport] SESSION_ENDED {} {}",
+        wire.describe(),
         session_end::describe(
             send_error.as_ref(),
             closed.as_ref().ok(),
