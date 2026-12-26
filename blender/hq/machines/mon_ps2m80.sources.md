@@ -17,8 +17,8 @@ SCALED: read from the three BY pictures with one shape and three solved cameras,
 | Hood, step, lower rear part, sloping underside | high part 136 mm deep, step down of 54 mm, underside rising from 167 mm on | BY cover, page 101 | SCALED. The photographs fix the depth weakly, so 412 mm is from SP |
 | Draw-in of the flanks to 344 mm at the rear | | BY, together with the depth of SP | SCALED, uncertain by about 10 mm |
 | Joint round the hood | 78 mm behind the front | seen on the smaller sister display on the BY cover | ESTIMATE |
-| Badge | oval, top left, light on grey | BY, place and outline | SCALED; its small lines are not readable and are taken from the 8513, ESTIMATE |
-| Grey of the surround | darker than on the 8513 | BY | by eye |
+| Badge | oval, top left, only a little lighter than the grey | BY, place and outline | SCALED; its small lines are not readable and are taken from the 8513, ESTIMATE |
+| Grey of the surround | darker than on the 8513, neutral | BY: 0.7 of the case on the cover, about 0.55 on page 102; the model lies between | by eye |
 | Tilt | 5 degrees back | BY page 102: 5.4 against the desk | SCALED |
 | Controls | on/off, contrast and brightness in one sunk field, right flank | SP: at the side. BY shows none on the front, the left flank or the hood | side by elimination; form, order and exact place ESTIMATE after the 8513 |
 | Rear face | mains inlet, clamp of the lead, empty label field | no picture found | ESTIMATE after the 8513. The label is left empty: its wording is not known |
