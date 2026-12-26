@@ -3,6 +3,8 @@
 MEASURED   350 W x 320 H x 387 D mm, 13 in 90 degree tube (user's guide, page 7).
 SCALED     front from the square cover picture of the guide and a photo of a lit monitor; rear
            from the guide's rear drawing on page 5, with every control in its place.
+DOOR       the knobs and switches behind it: the guide's front drawing on page 4 and a photo of a lit monitor with the door down,
+           which agree within 1 mm; their depth, the length of the knobs and the thickness of the door are ESTIMATED.
 ESTIMATED  depth of the frame, where the top bends down, depth of the tub, colours of the rear,
            glass radius (13 in tube of its time: 570 mm).
 Material keys: mon, bezel, gap, groove, seam, void, socket, black, steel, tin, plate, decal, screen, tube.
@@ -13,6 +15,7 @@ import math
 import commodore as cbm
 import geo
 import pipeline as pl
+from commodore_live import named
 from parts import mark
 
 try:
@@ -29,6 +32,12 @@ APEX, RADIUS = 27.0, 570.0
 BEND, REARTOP = 312.0, 266.0  # the top turns down at y = BEND and meets the rear face at REARTOP
 BASE = 21.0
 FY = 46.0  # depth of the front moulding
+CHIN = 49.0  # top of the strip under the picture
+DOOR = (-53.8, 118.6)
+HINGE = (2.6, BASE + 0.8)  # y, z
+BACK = 29.0  # y of the panel behind the door
+KNOBS = {-35.4: "tint", -13.4: "brightness", 8.8: "contrast", 31.1: "color", 53.4: "sharpness", 75.0: "volume"}
+SWITCHES = {87.8: "rgb", 98.0: "green"}
 
 
 def rx(px):
@@ -96,18 +105,63 @@ def _front(m, arts):
 
 def _chin(m, arts):
     """Strip under the picture: badge, the door of the controls with the model name, mains button."""
-    p, za, zb = [], BASE, 49.0
+    p, za, zb = [], BASE, CHIN
     side = [(FY, zb), (1.8, zb), (0.6, zb - 0.6), (0.6, za + 1.2), (1.8, za), (FY, za)]
-    for a, b in ((-W / 2, -54.6), (-53.8, 118.6), (141.4, W / 2)):
+    for a, b in ((-W / 2, -54.6), (141.4, W / 2)):
         p.append(geo.prism("chin", side, "x", a, b, m["mon"], 0.5, 2))
-    p.append(geo.box("chingap", (W - 3, FY - 5, zb - za + 0.6), (0, 4 + (FY - 5) / 2, za + 0.4), m["gap"], 0))
+    gap = geo.box("chingap", (W - 3, FY - 5, zb - za + 0.6), (0, 4 + (FY - 5) / 2, za + 0.4), m["gap"], 0)
+    p += [gap, *_door(m), *_controls(m, arts, gap)]
     btn = [(12, zb - 0.6), (1.4, zb - 0.6), (0.2, zb - 1.4), (0.2, za + 1.6), (1.2, za + 0.8), (12, za + 0.8)]
     p.append(geo.prism("button", btn, "x", 119.4, 140.6, m["mon"], 0.6, 2))
-    p.append(geo.box("led", (4.6, 1.2, 2.6), (130, -0.3, 40.6), m["ledred"], 0.3, 1))
+    p.append(geo.box("lampmon", (4.6, 1.2, 2.6), (130, -0.3, 40.6), m["ledmon"], 0.3, 1))
     p.append(mark(m, arts, "monpower", 2.4, (130, 0.12, 30.6)))
     p.append(cbm.plate(m, arts, "badgemon", 43.5, 9.3, (-144.8, 0.5, 31.8)))
     p.append(mark(m, arts, "model1902", 9.6, (91.5, 0.5, 34.0)))
     return p
+
+
+def _door(m):
+    """The door over the controls: a shallow tray that falls forward on its lower edge, with a cheek at each end."""
+    za, zb, (a, b) = BASE, CHIN, DOOR
+    skin = [(3.8, zb), (1.8, zb), (0.6, zb - 0.6), (0.6, za + 1.2), (1.8, za), (3.8, za), (3.8, za + 1.8), (2.6, za + 2.6), (2.6, zb - 2), (3.8, zb - 2)]
+    out = [geo.prism("door", skin, "x", a, b, m["mon"], 0.4, 2)]
+    y, z = HINGE
+    r = 23.0
+    fan = [(2.2, za + 2.4), (y + r * 0.96, za + 2.4), *((y + r * math.cos(t * math.pi / 16), z + r * math.sin(t * math.pi / 16)) for t in range(2, 8)), (2.2, z + r)]
+    for x in (a + 2.4, b - 4.0):
+        out.append(geo.prism("doorcheek", fan, "x", x, x + 1.6, m["mon"], 0.3, 1))
+    return out
+
+
+def _controls(m, arts, gap):
+    """What the door hides: six knobs, two switches and their names, at the back of a bay cut into the strip."""
+    a, b = DOOR
+    lo, hi = BASE + 1.8, CHIN - 0.6
+    geo.cut(gap, [geo.box("bay", (b - a - 1.6, BACK + 4, hi - lo), ((a + b) / 2, (BACK - 4) / 2, lo), None, 0)], m["mon"])
+    p, z, up = [], 32.4, (0, 0, 1)
+    for x, text in KNOBS.items():
+        p.append(geo.cylinder("knobring", 4.4, BACK - 0.5, BACK + 1, "y", m["groove"], (x, z), 20))
+        rim = [(3.2 * (1 - 0.07 * (i % 2)), math.tau * i / 28) for i in range(28)]
+        p.append(geo.prism("knob", [(x + r * math.cos(t), z + r * math.sin(t)) for r, t in rim], "y", BACK - 14, BACK, m["black"], 0.4, 1))
+        p.append(mark(m, arts, "c" + text, 2.2, (x, BACK - 0.07, z - 7.6), (1, 0, 0), up))
+    for x, text in SWITCHES.items():
+        p.append(geo.box("swrim", (7.6, 1.5, 11.2), (x, BACK, z - 5.6), m["groove"], 0))
+        out = 12 if text == "rgb" else 9  # the computer's 80 columns: the RGB button stands out
+        p.append(geo.box("swbtn", (6.4, out, 9.6), (x, BACK - out / 2, z - 4.8), m["black"], 0.8, 2))
+        p.append(mark(m, arts, "c" + text, 2.2, (x, BACK - 0.07, z - 7.6), (1, 0, 0), up))
+    return p
+
+
+def controls(parts, at):
+    """The lamp and the door of a placed monitor whose group is called "monitor"."""
+    y, z = HINGE
+    x = (DOOR[0] + DOOR[1]) / 2
+    door = [*named(parts, "door", "doorcheek"), *[o for o in parts if o.name.split(".")[0] == "d_model1902"]]
+    return {
+        "lamp_monitor": {"of": "monitor", "parts": named(parts, "lampmon"), "at": (at[0] + 130, at[1] - 0.3, at[2] + 41.9), "on": "#ff3340"},
+        "door_monitor": {"of": "monitor", "parts": door, "at": (at[0] + x, at[1] + y, at[2] + z),
+                         "name": "Door over the picture controls", "open": {"axis": (1, 0, 0), "deg": 88, "time": 0.6}},
+    }  # fmt: skip
 
 
 def _body(m):

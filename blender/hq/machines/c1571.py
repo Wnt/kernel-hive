@@ -2,6 +2,8 @@
 
 SECONDARY  216 W x 76 H x 346 D mm (c64-wiki). SCALED from the straight front view Commons
 "Commodore 1570 1571 DSCF0163.JPG" (Museo8bits, CC BY-SA 3.0) and top, rear and underside views.
+GUIDE      1570/1571 user's guide: red lamp = power, green lamp = drive in use (flashing = error); the lever turns a quarter
+           counter-clockwise to open, until it lies along the slot.
 Material keys: case, void, groove, seam, steel, socket, black, foot, ledred, ledoff, plate, decal.
 """
 
@@ -9,6 +11,7 @@ import math
 
 import commodore as cbm
 import geo
+from commodore_live import named
 from parts import mark, wide
 
 try:
@@ -99,7 +102,7 @@ def _front(m, arts):
     geo.shade(face, math.radians(28))
     p.append(face)
     for x, c, s in ((-89.3, "ledred", "dPOWER"), (-68.4, "ledoff", "dDRIVE")):
-        p.append(geo.box("led", (15.6, 1.2, 2.6), (x, F + 0.95, SLOT - 1.45), m[c], 0.2, 1))
+        p.append(geo.box("lamp" + s, (15.6, 1.2, 2.6), (x, F + 0.95, SLOT - 1.45), m[c], 0.2, 1))
         p.append(wide(m, arts, s, 14.8 if s == "dPOWER" else 13.9, (x, F - 0.06, SLOT - 6.2)))
     # lever shown closed: a flat bar with a thicker pad at its lower end
     x = -20.1
@@ -137,6 +140,17 @@ def _rear(m, arts):
     return p
 
 
+def controls(parts, at):
+    """The two lamps and the lever of a placed drive whose group is called "drive"."""
+    x, y, z = at
+    return {
+        "lamp_drive_power": {"of": "drive", "parts": named(parts, "lampdPOWER"), "at": (x - 89.3, y + F + 0.4, z + SLOT), "on": "#ff2b1c"},
+        "lamp_fd0": {"of": "drive", "parts": named(parts, "lampdDRIVE"), "at": (x - 68.4, y + F + 0.4, z + SLOT), "on": "#46f070"},
+        "lever_fd0": {"of": "drive", "parts": named(parts, "lever", "shaft", "pad"), "at": (x - 20.1, y + F - 3.8, z + 62.0),
+                      "name": "Disk drive lever", "open": {"axis": (0, -1, 0), "deg": 90, "time": 0.25}},
+    }  # fmt: skip
+
+
 def far(m):
     k = m["case"]
     # the finger notch is modelled here too, or the bake sees into the slot
@@ -150,4 +164,4 @@ def _far(w, y):
     return geo.xz([(w / 2, LOW), (w / 2, H), (-w / 2, H), (-w / 2, LOW)], y)
 
 
-__all__ = ["B", "SERIAL", "drive", "far", "Vector"]
+__all__ = ["B", "SERIAL", "controls", "drive", "far", "Vector"]
