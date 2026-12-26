@@ -245,7 +245,7 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "Windows NT 4.0 Workstation SP6a; Administrator auto-logon; clean idle accelerated Cirrus 1024x768x65536-color desktop; pointer parked lower-right."
+    "fixture": "Windows NT 4.0 Workstation SP6a; Administrator auto-logon; accelerated Cirrus 1024x768x65536-color desktop, the HiveBot chat window open clear of the icons, Paint and WordPad on the desktop; pointer parked lower-right."
   },
   "notes": [
     "production slot 89/UDP 54089; streamhost transport at 30 fps, audio off",

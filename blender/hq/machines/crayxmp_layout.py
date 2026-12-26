@@ -13,7 +13,7 @@ H = 1956.0
 DOOR = (449.0, 1956.0)
 SAG = 14.0  # the doors are hollow
 RAIL, SIDE = 17.0, 18.0  # door frame
-SEAT, CROWN, LIP, SKIRT = 446.0, 36.0, 408.0, 33.0  # seams of the seat, height of its crown over them, underside of the lid, black foot
+SEAT, CROWN, LIP, SKIRT = 446.0, 36.0, 423.0, 33.0  # seams of the seat, height of its crown over them, underside of the lid, black foot
 
 COLS = "BYBYBOYBYBYB"  # doors from phi = -135: blue, yellow, open
 OPEN = COLS.index("O")

@@ -169,7 +169,7 @@ def bezel(m):
     out.append(geo.box("rim", (2 * (h - w) - 0.5, 34, 5), (0, 20, 0), a, 0.8, 1))
     z, d, _ = PANEL
     i = h - w - 0.2
-    out.append(geo.hull("ledge", [(-i, 6, 5), (i, 6, 5), (i, 40, 5), (-i, 40, 5)], [(-i, d - 1, z + 1), (i, d - 1, z + 1), (i, d + 20, z + 1), (-i, d + 20, z + 1)], k))
+    out.append(geo.hull("ledge", [(-i, 6, 5), (i, 6, 5), (i, 40, 5), (-i, 40, 5)], [(-i, d - 1, z + 1), (i, d - 1, z + 1), (i, d + 20, z + 1), (-i, d + 20, z + 1)], m["cd_ledge"]))
     on_face(out)
     # the panel
     top = FACE - w - z + 1.5
