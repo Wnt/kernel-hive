@@ -394,5 +394,12 @@ def open_kit(a, arts):
         "Keeps the network address and the host number.",
         parent="mainboard",
     )
-    add("battery", "Battery", board.battery(m, arts), off(0.5, 1, 45, 230), "Keeps the clock running.", parent="mainboard")
+    add(
+        "battery",
+        "Battery",
+        board.battery(m, arts),
+        off(0.5, 1, 45, 230),
+        "Keeps the clock running.",
+        parent="mainboard",
+    )
     return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0), "motions": ROOT}

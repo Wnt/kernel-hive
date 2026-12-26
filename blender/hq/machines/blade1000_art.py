@@ -184,10 +184,10 @@ def artwork(a):
     put("usb2", dual_usb())
     put("fw", firewire())
     put("fc", fibre())
-    decals = {"sun": sun_mark.brand(360, GREY), "side": ua.pressed(), "driven": ua.driven(ink=(236, 240, 250)), "rating": ua.rating()}
+    decals = {"sun": sun_mark.brand(360, GREY), "logo": art.Image.new("RGBA", (64, 64), (*GREY, 255)), "side": ua.pressed(), "driven": ua.driven(ink=(236, 240, 250)), "rating": ua.rating()}
     decals |= {"disc": disc(), "dvd": dvd(), "eject": small("eject"), "cardin": small("card"), "fr_usb": frame("usb"), "fr_fw": frame("fw"), "i_fc": loop_sign()}
     more, flat, keys = desk.artwork(a, usb=True)
-    decals |= more
+    decals |= more | {"osd": desk.controls(lamps=True)}
     prints |= flat
     decals |= {"i_" + n: ua.legend(n, ink=(104, 116, 122) if n == "power" else ua.LEG) for n in ua.ICONS if n not in ("kbd", "slash")}
     return ua.sheets(a, decals, prints, SWATCH, ("psu1", "psu2", "psu3", "fan1b", "fan2")) | {"type6": keys}

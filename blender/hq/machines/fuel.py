@@ -52,7 +52,7 @@ def materials(a):
     g = {"grain": a}
     sheet = f"{a}/fuel_plates.png"
     m = {
-        "red": pl.material("red", "#9c2c39", 0.6, normal=0.2, **g),
+        "red": pl.material("red", "#8f2734", 0.6, normal=0.2, **g),
         "panel": pl.material("panel", "#9a3150", 0.6, normal=0.18, **g),
         "kbd": pl.material("kbd", "#45474b", 0.56, normal=0.2, **g),
         "slate": pl.material("slate", "#4b4e58", 0.56, normal=0.2, **g),

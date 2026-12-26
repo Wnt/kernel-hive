@@ -21,7 +21,7 @@ G_OUT = [(330, 693), (212, 848), (290, 962), (420, 962), (458, 805)]
 G_IN = [(428, 693), (302, 855), (338, 895), (363, 895), (382, 805)]
 
 
-def mark(px, gold=GOLD, line=None):
+def mark(px, gold=GOLD, line=None, gap=0.035):
     """The G of three parallel strokes, px high, on a clear ground."""
     ss, k = 4, px / 269.0
     w = round(246 * k)
@@ -35,7 +35,7 @@ def mark(px, gold=GOLD, line=None):
         ]
 
     for i in range(3):
-        a, b = at(i / 3 + (0.035 if i else 0)), at((i + 1) / 3 - (0.035 if i < 2 else 0))
+        a, b = at(i / 3 + (gap if i else 0)), at((i + 1) / 3 - (gap if i < 2 else 0))
         d.polygon([*a, *b[::-1]], fill=(*gold, 255))
         if line:
             d.line(a, fill=(*line, 255), width=ss * 2)
@@ -130,13 +130,13 @@ def model_badge():
 
 def gold_badge():
     k = 24
-    im = art.Image.new("RGBA", (round(22.6 * k), round(18.7 * k)), (148, 130, 82, 255))
+    im = art.Image.new("RGBA", (round(24.9 * k), round(24.3 * k)), (186, 176, 134, 255))
     d = art.ImageDraw.Draw(im)
-    d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(120, 104, 64), width=round(0.4 * k))
-    h = round(15.6 * k)
-    low, top = mark(h, (70, 58, 30)), mark(h, (214, 196, 140))
-    x, y = (im.width - top.width) // 2, round(1.5 * k)
-    im.alpha_composite(low, (x + 9, y + 9))
+    d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(112, 103, 70), width=round(0.35 * k))
+    h = round(20.0 * k)
+    low, top = mark(h, (92, 84, 50)), mark(h, (232, 222, 182), gap=0.055)
+    x, y = (im.width - top.width) // 2, round(2.0 * k)
+    im.alpha_composite(low, (x + 11, y + 9))
     im.alpha_composite(top, (x, y))
     return im
 
@@ -149,7 +149,7 @@ HAND = {"i": ([(0, 0), (0, 1)], [(0, 1.38), (0, 1.42)]), "n": ([(0, 0), (0, 1)],
 
 
 def pentium():
-    """The intel inside / pentium sticker, 14.6 x 16.1 mm, traced from A 01 and V 6NbnhbTsYHc 00m16s: blue ink on clear film.
+    """The intel inside / pentium sticker, 15.8 x 19.4 mm on the machine, traced from A 01 and V 6NbnhbTsYHc 00m16s: blue ink on clear film.
     Coordinates are those of the enlarged photo, 40 to the millimetre."""
     k, blue = 0.7, (32, 92, 146)
     im = art.Image.new("RGBA", (round(585 * k), round(645 * k)), (*blue, 0))

@@ -20,11 +20,24 @@ from machines.ibm_live import gather
 from machines.ps2m80_layout import AT as TOWER
 from machines.set_ps2m80 import plugged, seat, table_top
 
+BADGE = (112, 116, 112)
 MON_AT = (10.0, -74.0)  # on the table, from its middle
 
 
 def art(a):
-    return print_art.artwork(a)
+    """The art of the ValuePoint, with the badge toned down: in the photographs it hardly stands out from the grey."""
+    from PIL import Image
+
+    out = print_art.artwork(a)
+    path = f"{a}/vp_plates.png"
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    u0, v0, u1, v1 = out["vp_mbadge"][0]
+    box = (int(u0 * w), int((1 - v1) * h), int(u1 * w) + 1, int((1 - v0) * h) + 1)
+    piece = im.crop(box)
+    im.paste(Image.blend(piece, Image.new("RGB", piece.size, BADGE), 0.6), box[:2])
+    im.save(path)
+    return out
 
 
 def lead(m, at):
@@ -40,7 +53,7 @@ def lead(m, at):
 
 def build(a, arts):
     m = vp.materials(a)
-    m["greige"] = pl.material("greige", "#74776d", 0.62, normal=0.4, grain=a)  # darker than on the 8513 in all photographs
+    m["greige"] = pl.material("greige", "#6d6e69", 0.62, normal=0.4, grain=a)  # darker than on the 8513 in all photographs
     at = seat()
     mon_at = geo.Vector((at.x + MON_AT[0], at.y + MON_AT[1], at.z + table.H))
     parts, glass = mon.monitor(m, arts)

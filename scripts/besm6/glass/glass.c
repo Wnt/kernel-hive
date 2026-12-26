@@ -183,7 +183,7 @@ static void line_pump (struct line *l, double t, double gap)
 
 /* ------------------------------------------------------------ the simulator */
 
-struct lamps { volatile uint32_t head, pad; uint64_t w[64][16]; };
+struct lamps { volatile uint32_t head, request; uint64_t w[64][16]; };
 static struct lamps *lamps;
 static float glow[11][48], glow_pc[16];
 static uint32_t lamps_seen;
@@ -252,11 +252,11 @@ static int lamps_poll (void)
 
     if (! lamps) {
         struct stat st;
-        int fd = open ("lamps.bin", O_RDONLY);
+        int fd = open ("lamps.bin", O_RDWR);
         if (fd < 0)
             return 0;
         if (fstat (fd, &st) == 0 && st.st_size >= (off_t) sizeof *lamps) {
-            lamps = mmap (0, sizeof *lamps, PROT_READ, MAP_SHARED, fd, 0);
+            lamps = mmap (0, sizeof *lamps, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
             if (lamps == MAP_FAILED)
                 lamps = NULL;
         }
@@ -463,8 +463,23 @@ static void oper_feed (void)
     ox = 0;
 }
 
+/* What it types, from the start of DISPAK on: the typewriter in the 3D hall shows it. */
+static FILE *oper_paper;
+
+static void oper_type (int c)
+{
+    if (! oper_paper || (c < ' ' && c != '\n' && c != '\r'))
+        return;
+    if (c < 0x80) fputc (c, oper_paper);
+    else if (c < 0x800) fprintf (oper_paper, "%c%c", 0xC0 | c >> 6, 0x80 | (c & 63));
+    else fprintf (oper_paper, "%c%c%c", 0xE0 | c >> 12, 0x80 | (c >> 6 & 63), 0x80 | (c & 63));
+    if (c == '\n')
+        fflush (oper_paper);
+}
+
 static void oper_put (int c)
 {
+    oper_type (c);
     if (c == '\r') { ox = 0; return; }
     if (c == '\n') {
         memcpy (ow, ol, sizeof ow);
@@ -726,6 +741,33 @@ static void on_text (const char *s)
     }
 }
 
+/* The keys of the desk that work: the clock generator on and off, all to zero, a request. */
+static double halted, halt_next;                /* since when the generator is off */
+
+static void generator (double t)
+{
+    if (cpu_pid <= 0)
+        return;
+    if (halted) {                               /* no time has passed for the machine */
+        double lost = t - halted;
+        started += lost;
+        job_t += lost;
+        op_t += lost;
+        user_t += lost;
+        kill (cpu_pid, SIGCONT);
+        halted = 0;
+    } else
+        halted = t;
+    halt_next = 0;
+}
+
+static void to_zero (void)
+{
+    if (cpu_pid > 0)
+        kill (cpu_pid, SIGKILL);                /* step() loads DISPAK again */
+    halted = 0;
+}
+
 static void on_key (SDL_Keycode k, int mod)
 {
     int last = paper_shown - PAPER_ROWS;
@@ -752,6 +794,16 @@ static void on_key (SDL_Keycode k, int mod)
     case SDLK_F2:
         show = focus = EDIT;
         run_job ();
+        return;
+    case SDLK_F5:
+        generator (now ());
+        return;
+    case SDLK_F6:
+        to_zero ();
+        return;
+    case SDLK_F7:
+        if (lamps && state == READY)
+            lamps->request = 1;                 /* the emulator takes it and clears it */
         return;
     case SDLK_TAB:
         if (focus != MENU)
@@ -809,6 +861,16 @@ static void step (double t)
         fprintf (stderr, "glass: besm6 ended, status %x\n", st);
         cpu_pid = 0;
     }
+    if (halted && cpu_pid > 0) {
+        if (t - halted > 60) {                  /* whoever turned it off has gone */
+            generator (t);
+            dirty = 1;
+        } else if (t >= halt_next) {            /* a pause of the station ends with a CONT */
+            kill (cpu_pid, SIGSTOP);
+            halt_next = t + 0.5;
+        }
+        return;
+    }
     /* A start that says nothing in 25 s has failed; try again. */
     if (cpu_pid > 0 && state != READY && t - started > 25) {
         fprintf (stderr, "glass: no answer from DISPAK, starting again\n");
@@ -826,8 +888,13 @@ static void step (double t)
         term_clear ();
         memset (op, 0, sizeof op);
         on = ox = 0;
+        if (oper_paper)
+            fclose (oper_paper);
+        oper_paper = NULL;
+        unlink ("consul.txt");
         state = DOWN;
         user_ready = game_on = leaving = 0;
+        halted = 0;
         if (job != J_NONE)
             job = J_WAIT;
         cpu_start ();
@@ -864,6 +931,7 @@ static void step (double t)
     if (state == BOOT && op_quiet && t - op_t > 0.15 && line_open (&sim) && line_open (&user)) {
         state = READY;
         memset (op, 0, sizeof op);              /* noise from before the clock settled */
+        oper_paper = fopen ("consul.txt", "w");
         type_text (&oper, "ДАЙ А0\r");         /* give the machine printer 0 */
         user_t = t;
         fprintf (stderr, "glass: DISPAK is up %.1f s after the start\n", t - started);
@@ -1141,7 +1209,8 @@ static void draw (double t)
     draw_paper ();
     draw_menu ();
     rect (0, H - 24, W, 24, 0x3A3222);
-    text (12, H - 20, 0xF0E0B0, "%s", help[focus]);
+    text (12, H - 20, 0xF0E0B0, "%s", halted ? "The clock generator is off: F5 turns it on again" : help[focus]);
+    text (W - 316, H - 20, 0xC8B888, "F5 generator  F6 to zero  F7 request");
 }
 
 int main (int argc, char **argv)

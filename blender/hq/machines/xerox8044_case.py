@@ -108,7 +108,9 @@ def top(m, arts):
             top="card" if i == 5 else None,
             floor=True,
         )
-    out = [lid, k.make("top_console", m["sheet"])]
+    # the seam under the cover is black to its full length in P, so a dark return stands behind its edge
+    rim = slab("top_return", (-W + 3.5, W - 3.5), (-D + 3.5, lay.DOOR_BACK), (lay.DOOR_TOP + 0.6, lay.LID + 1), m["dark"])
+    out = [lid, rim, k.make("top_console", m["sheet"])]
     live = {}
     for name, (x, y) in lay.LAMPS.items():
         k = Kit(arts)
@@ -431,7 +433,7 @@ def cassette(m, arts, i):
     n = k._add([(*q, zt) for q in c])
     k.poly([n, n + 1, n + 2, n + 3], "stackpaper")
     plate(k, (xm - 30, xm + 30), (r - 4, r - 1.5), (z0 + 3, z1 - 5), "steelgrey")
-    plate(k, (x0 + 2, x1 - 2), (ya, y0 + 112), (z1 - 3, z1 - 1.5), "black")  # lid over the front end
+    plate(k, (x0 + 2, x1 - 2), (ya, y0 + 112), (z1 - 3, z1 - 1.5), "seam")  # lid over the front end
     for s in (-1, 1):  # corner snubbers that hold the sheets down
         plate(k, (xm + s * (p - 9) - 10, xm + s * (p - 9) + 10), (yb - 14, yb + 2), (zt + 0.4, zt + 1.4), "steelgrey")
     return [painted(front, arts, "red", m["sheet"]), k.make("cassette_body", m["sheet"])]
@@ -451,7 +453,7 @@ def frontplate(m, arts):
     ]
     hole = [cx[0], (-134, 440), (-81, 440), (-81, 381), (191, 381), (191, 432), (140, 432), cx[3]]
     wide = [
-        (x + (-4 if x < 0 else 4), z + (4 if z > 435 else -4)) for x, z in hole
+        (x + (-4 if x < 0 else 4), z + (4 if z > 480 or z == 432 else -4)) for x, z in hole
     ]  # the black field below hides the edge of the plate
     geo.cut(ob, [geo.prism("c", wide, "y", f - 9, f + 9, None)])
     z0 += 4  # a bridge of plate stays between cassettes and engine

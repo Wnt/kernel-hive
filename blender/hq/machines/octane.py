@@ -35,14 +35,14 @@ def materials(a):
     g = {"grain": a}
     gran = f"{a}/speck_gran.png"
     m = {
-        "teal": pl.material("teal", "#245a67", 0.46, normal=0.28, **g),
-        "tealin": pl.material("teal_in", "#1f525c", 0.5),
-        "blank": pl.material("blank", "#1f505c", 0.45),
-        "button": pl.material("button", "#245a67", 0.4),
+        "teal": pl.material("teal", "#195968", 0.44, normal=0.2, **g),
+        "tealin": pl.material("teal_in", "#17505c", 0.5),
+        "blank": pl.material("blank", "#164d5a", 0.45),
+        "button": pl.material("button", "#1b5356", 0.46),
         "base": pl.material("base", "#424b52", 0.5, **g),
         "cast": pl.material("cast", "#b4b8b7", 0.55, 0.25, speck=f"{a}/octane_cast.png"),
         "sheet": pl.material("sheet", "#cdd0d0", 0.36, 0.5, speck=f"{a}/octane_zinc.png"),
-        "gilt": pl.material("gilt", "#cbc7b9", 0.34, 0.5, speck=f"{a}/octane_gilt.png"),
+        "gilt": pl.material("gilt", "#cbcac4", 0.34, 0.5, speck=f"{a}/octane_gilt.png"),
         "zinc": pl.material("zinc", "#cbc9c1", 0.4, 0.5),
         "steel": pl.material("steel", "#cfcfca", 0.28, 0.9),
         "nickel": pl.material("nickel", "#cdc8bd", 0.32, 0.8),

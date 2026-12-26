@@ -74,7 +74,7 @@ def kit(a, arts, closed):
         P("panel_top", "Top cover", [*lid, *new["lid"]], [op.hinge(2, at(0, 438, lay.Z1), (1, 0, 0), -90)], ao=(1024, 1024),
           note="The printout slides to the rear over its sunk bed. Three rocker switches sit at the right front corner."),
         P("panel_front", "Front panel", [*front, *new["door"]], [op.hinge(4, at(0, lay.FACE, lay.Z0 + 1.5), (1, 0, 0), 90, (0, 0.85)), mv(4, (0, 0, -84), (0.85, 1))],
-          ao=(1024, 1024), note="It carries Gould's mark and the model number. The light front follows the figure in Cray's manual, its exact shade is our estimate."),
+          ao=(1024, 1024), note="It carries Gould's mark and the model number. Its grey lies between Gould's advertisement and the figure in Cray's manual, so the exact shade is our estimate."),
         P("panel_fascia", "Fascia", fascia, [mv(5, (0, -725, 0), (0, 0.6)), mv(5, (0, 0, -806), (0.6, 1))], note="Black, with a recessed pull."),
         P("panel_left", "Left side panel", [*left, *new["left"]], [mv(6, (-ASIDE, 0, 0))], ao=(512, 512), note="The side panels stand a little proud of the front and the top. Dark as in Cray's figure; the exact shade is our estimate."),
         P("panel_right", "Right side panel", [*right, *new["right"]], [mv(6, (ASIDE, 0, 0))], ao=(512, 512), note="Same as the left one."),

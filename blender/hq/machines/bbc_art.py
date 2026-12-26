@@ -204,9 +204,9 @@ def keytop(w, h, label, bg):
 # --- printed lines ------------------------------------------------------------
 
 
-def words(runs, cap, k, ink, width=None, track=0.0, lead=1.5, align="l", keep=False):
+def words(runs, cap, k, ink, width=None, track=0.0, lead=1.5, align="l", keep=False, fat=0.0):
     """Lines of runs [(face, text), ...] with cap height `cap` mm; `width` mm sets the
-    printed width, by scaling, or with `keep` by stretching at the same height."""
+    printed width, by scaling, or with `keep` by stretching at the same height. fat: mm added round every stroke."""
     ss = 3
     kk = k * ss
     f = {n: face(n, 100) for ln in runs for n, _ in ln}
@@ -224,7 +224,7 @@ def words(runs, cap, k, ink, width=None, track=0.0, lead=1.5, align="l", keep=Fa
         x = pad + {"l": 0, "c": (wide - length(ln)) / 2, "r": wide - length(ln)}[align]
         for n, s in ln:
             for c in s if track else (s,):
-                d.text((x, pad + cap * 1.3 * kk + i * step), c, font=f[n], fill=255, anchor="ls")
+                d.text((x, pad + cap * 1.3 * kk + i * step), c, font=f[n], fill=255, anchor="ls", stroke_width=round(fat * kk))
                 x += f[n].getlength(c) + track * kk * len(c)
     box = im.getbbox()
     im = im.crop((max(0, box[0] - ss), max(0, box[1] - ss), box[2] + ss, box[3] + ss))
@@ -314,8 +314,8 @@ def artwork(a, keys, top):
 
     k = 24
     put("owl", owl(k, CREAM), k)
-    put("bbc1", words([[("slab", "BRITISH BROADCASTING CORPORATION")]], 2.75, k, CREAM, 59.0, 0.05, keep=True), k)
-    put("bbc2", words([[("slabb", "MICROCOMPUTER SYSTEM")]], 3.7, k, CREAM, 59.2, 0.08, keep=True), k)
+    put("bbc1", words([[("slab", "BRITISH BROADCASTING CORPORATION")]], 2.15, k, CREAM, 59.0, 0.05, keep=True), k)
+    put("bbc2", words([[("slab", "MICROCOMPUTER SYSTEM")]], 2.8, k, CREAM, 59.2, 0.08, keep=True, fat=0.055), k)
     put("badge", cub(0.5, CUBK, (176, 172, 164)))
     k = 16
     put("rating", rating(10).convert("RGBA"), 10)

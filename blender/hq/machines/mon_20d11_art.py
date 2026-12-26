@@ -157,5 +157,5 @@ def artwork(a):
         q = sh.add(art.Image.new("RGBA", (10, 10), (*bytes.fromhex(col[1:]), 255)))
         out["patch"][name] = ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2)
     sh.im.convert("RGB").save(f"{a}/mon_20d11_print.png")
-    sgi_art.specks(f"{a}/speck_gran.png", (226, 226, 226), [(96, 104, 128), (120, 118, 116), (80, 84, 110)], [(255, 255, 255), (250, 250, 240)], seed=9)
+    sgi_art.specks(f"{a}/speck_gran.png", (226, 226, 226), [(118, 124, 142), (136, 134, 132), (104, 108, 128)], [(255, 255, 255), (250, 250, 240)], seed=9)
     return out

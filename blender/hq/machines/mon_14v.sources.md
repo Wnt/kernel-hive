@@ -20,10 +20,10 @@ was solved from the grid (1.0 to 1.2 px), then the case from the three photos at
 | Badge | capsule 27.9 x 20.1 mm, IBM climbing 34 degrees, dark line round it | F and close-up | SCALED; logo drawn anew |
 | Control flap | 178 x 38 mm, closed, finger hollow of 6.6 mm radius, "14 V" | F | SCALED; hollow 1.5 mm deep ESTIMATE; stand-in condensed Helvetica |
 | Controls behind the flap | not modelled | the CRT Database mentions the panel, no photo shows it open | left out |
-| Power key, lamp, mark | key 18.6 x 18.9 mm with a hollow, slot 6.2 x 2.7 mm, ring with a bar | F | SCALED; depths ESTIMATE. The lamp is off in F, its colour is not known, so it stays dark |
+| Power key, lamp, mark | key 18.6 x 18.9 mm with a hollow, slot 6.2 x 2.7 mm, ring with a bar | F | SCALED; depths ESTIMATE. The lamp is off in F and dark in the model; lit it is green, ESTIMATE |
 | Collar behind the front | 361 mm wide, y 27 to 143 mm | S, R | SCALED; the soft hollow where the body meets it is left out |
 | Body | 302 mm wide at the collar, 270 at the rear, underside rising 14 degrees | S, R | SCALED; left side mirrored from the right |
-| Raised duct | level grille with 22 slots, sloping grille with 13 blades | R, S | SCALED; depth of the slots ESTIMATE |
+| Raised duct | level grille with 22 slots, sloping grille with 13 broad blades and narrow slots | R, S | SCALED; depth of the slots and lean of the blades (25 degrees to the slope) ESTIMATE |
 | Side grilles | 30 slots each, pitch 6.4 mm | R, S | SCALED; depth ESTIMATE |
 | Bulges beside the duct | half ellipse 302 mm wide, 70 mm high | R, S | SCALED |
 | Small hole | 3.4 mm, right side as seen from behind | S, R | SCALED; whether the other side has one is not known |
@@ -41,3 +41,7 @@ was solved from the grid (1.0 to 1.2 px), then the case from the three photos at
 | `ref_rear` | `monitor-14V-rear-01-angled-crtdatabase.jpg` |
 
 The photographed head rests on its lower edge, leaning about 1 degree; the model stands upright, so the three views agree to a few millimetres only.
+
+## Lamps
+
+`lamp_monitor`: the lens in the slot beside the power key. Place F, SCALED; no picture shows it lit, the green is an ESTIMATE. Nothing opens.

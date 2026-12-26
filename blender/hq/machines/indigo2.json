@@ -1,0 +1,58 @@
+{
+  "name": "Silicon Graphics Indigo2",
+  "stations": [],
+  "with": [{"model": "mon_20d11", "pos": [0.262, 0, -0.04], "rotY": 0, "screen": true}],
+  "views": {
+    "yleis": [[-0.55, 0.8, 1.75], [0.03, 0.17, 0], 34, 1600, 1100],
+    "edesta": [[-0.262, 0.15, 2.63], [-0.262, 0.06, 0.19], 13, 1600, 700],
+    "f_viisto": [[-0.662, 0.4, 0.98], [-0.262, 0.05, 0.03], 32, 1600, 1000],
+    "oikea": [[0.588, 0.42, 0.88], [-0.212, 0.06, 0.03], 30, 1500, 1000],
+    "vasen": [[-1.112, 0.36, 0.78], [-0.312, 0.06, 0.03], 30, 1500, 1000],
+    "kylki": [[2.138, 0.1, -0.05], [-0.262, 0.08, -0.05], 14, 1500, 700],
+    "takaa": [[-0.262, 0.12, -2.37], [-0.262, 0.065, -0.27], 13, 1600, 700, ["cables"]],
+    "takaviisto": [[0.55, 0.75, -1.6], [0.03, 0.17, 0], 36, 1600, 1100],
+    "f_ovi": [[-0.362, 0.36, 0.78], [-0.212, 0.07, 0.19], 34, 1600, 1000],
+    "f_asemat": [[-0.202, 0.19, 0.63], [-0.202, 0.09, 0.18], 32, 1600, 900],
+    "f_cd": [[-0.262, 0.16, 0.45], [-0.262, 0.095, 0.18], 30, 1600, 900],
+    "f_nappi": [[-0.322, 0.15, 0.39], [-0.337, 0.092, 0.18], 26, 1300, 1000],
+    "f_merkki": [[-0.427, 0.13, 0.45], [-0.427, 0.09, 0.19], 24, 1500, 900],
+    "f_nimi": [[-0.092, 0.13, 0.49], [-0.092, 0.09, 0.19], 26, 1500, 900],
+    "f_xz": [[-0.072, 0.06, 0.35], [-0.057, 0.03, 0.19], 24, 1300, 900],
+    "f_valo": [[-0.402, 0.09, 0.37], [-0.382, 0.062, 0.19], 24, 1300, 900],
+    "r_virta": [[-0.112, 0.12, -0.69], [-0.112, 0.062, -0.26], 24, 1500, 1100, ["cables"]],
+    "r_portit": [[-0.232, 0.12, -0.65], [-0.232, 0.06, -0.26], 22, 1600, 1000, ["cables"]],
+    "r_kortit": [[-0.392, 0.12, -0.65], [-0.392, 0.062, -0.26], 22, 1600, 1000, ["cables"]],
+    "r_kaapelit": [[-0.5, 0.5, -1.1], [-0.05, 0.1, -0.3], 36, 1500, 1100],
+    "ylhaalta": [[-0.262, 2.4, 0.13], [-0.262, 0.0, 0.1299], 22, 1200, 1200],
+    "nappis": [[0.262, 0.45, 0.865], [0.262, 0.02, 0.335], 38, 1600, 900],
+    "hiiri": [[0.682, 0.22, 0.625], [0.552, 0.02, 0.345], 30, 1400, 1000],
+    "ref_suljettu": [[-0.2299, 0.3101, 0.8562], [-0.2674, 0.0533, -0.0056], 26.73, 1600, 1062],
+    "ref_ovi": [[-0.2443, 0.3174, 0.8058], [-0.2683, 0.0417, -0.0506], 29.03, 1600, 1062],
+    "ref_takaa": [[-0.2611, 0.3165, -0.8947], [-0.2615, 0.0508, -0.0349], 28.87, 1600, 1062, ["cables"]]
+  },
+  "page": {
+    "maker_year": "Silicon Graphics, 1993",
+    "intro": "SGI's desktop workstation of 1993 in its first, teal case, here with a MIPS R4600 processor and XZ graphics, SGI's 20-inch display, granite keyboard and mouse.",
+    "dims": [
+      ["Computer", "470 x 466 x 127 mm, wide x deep x high, measured from photos solved with SGI's own 18.5 x 18.5 x 5 in"],
+      ["Front, rear and drive bay", "Measured from photos of one teal machine, each camera solved from the corners of the case"],
+      ["Monitor", "SGI's 20-inch display GDM-20D11, beside the computer so that the cover can open"],
+      ["Keyboard and mouse", "SGI's granite AT-101 keyboard and mouse, as on the museum's Indy"],
+      ["Door and drives", "The drive door tips down as SGI's owner's guide shows; the CD tray slides out behind it"],
+      ["Estimates", "Colour of the CD drive's lamp, length of its tray, the feet, the course of the leads"],
+      ["Left out", "Mains cords, serial numbers, bar codes with content"],
+      ["Inside", "The machine on the photos: R4600 module, two-board XZ graphics, Indigo2 Video, two disks, CD-ROM. The order of taking apart follows SGI's owner's guide, chapter 8"],
+      ["Estimates inside", "Chips of the processor board, the smallest parts and tracks, the hidden side of the backplane, body of the power supply, the course of the cables"]
+    ],
+    "cams": [
+      ["Overview", [-0.55, 0.8, 1.75], [0.03, 0.17, 0], 34],
+      ["Front", [-0.62, 0.42, 0.95], [-0.262, 0.06, 0.0], 30],
+      ["Drive bay", [-0.2, 0.16, 0.62], [-0.2, 0.09, 0.18], 24],
+      ["Back", [0.55, 0.75, -1.6], [0.03, 0.17, 0], 36],
+      ["Computer rear", [-0.262, 0.07, -1.6], [-0.262, 0.065, -0.27], 18],
+      ["Connectors", [-0.1, 0.18, -0.65], [-0.25, 0.06, -0.27], 26],
+      ["Keyboard", [0.262, 0.45, 0.95], [0.262, 0.02, 0.35], 38]
+    ]
+  },
+  "open": [{"unit": "indigo2", "name": "Computer", "views": {"0": [[-0.55, 0.8, 1.75], [0.03, 0.17, 0]], "3": [[-1.0, 0.85, 1.6], [-0.3, 0.15, 0.05]], "10": [[-1.1, 1.0, 1.7], [-0.3, 0.2, 0.02]]}}]
+}

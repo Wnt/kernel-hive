@@ -164,8 +164,8 @@ def build(a, arts, opened=False):
         for obs in (fixed, *doors.values()):
             cbm.swatch([o for o in obs if o.name.split(".")[0] in case.INKED], arts["flat"], m["lettering"])
             cbm.swatch(obs, arts["flat"], m["print"])
-            if obs is doors["front", -1] and not opened:
-                live.one_sheet(obs, a, arts["flat"])
+            if obs in (doors["front", -1], doors["front", 1]) and not opened:
+                live.one_sheet(obs, a, arts["flat"], obs is doors["front", -1] or unit != "cpu")
             place(obs, (x, MID, 0))
         for (face, s), obs in doors.items():
             outer = x and (x > 0) == (s > 0)

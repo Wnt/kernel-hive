@@ -254,7 +254,7 @@ def supply_metal(m):
     out = [geo.box("fill_psu", (110, 1, 92), (-24.5, 112.4, 148.4), m["void"], 0)]
     for i in range(11):
         for a, b in ((24.5, 11), (7, -27.4), (-31.6, -46)):
-            out.append(geo.box("fill_psuslat", (a - b, 1, 3.0), ((a + b) / 2, 113.4, 150.0 + 7.3 * i), m["zinc"], 0))
+            out.append(geo.box("fill_psuslat", (a - b, 1, 2.4), ((a + b) / 2, 113.4, 150.0 + 7.3 * i), m["cool"], 0))
     return out
 
 

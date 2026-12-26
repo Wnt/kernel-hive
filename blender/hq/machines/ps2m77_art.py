@@ -14,8 +14,8 @@ from machines import valuepoint_art as vpa
 from machines.ibm5160_art import LOGO, sheet
 
 INK = (52, 52, 54)
-SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#1d1e21", "dblue": "#395f8c", "bowl": "#737378", "foot": "#aeaeb2", "cable": "#c9c5b6", "kcable": "#98948a", "mbase": "#c3bcac", "blank": "#a7a69f", "blue": "#1b72b0", "eject": "#1f7486",
-          "pale": "#d3d1c8", "badge": "#a19e96", "dbadge": "#7f776d", "lock": "#9b9d9d", "louvre": "#6d685a", "green": "#4fd05a", "lampoff": "#3a3424", "gold": "#b39a5a", "white": "#dddcd4",
+SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#1d1e21", "dblue": "#395f8c", "bowl": "#737378", "foot": "#aeaeb2", "cable": "#c9c5b6", "kcable": "#98948a", "mbase": "#c3bcac", "blank": "#a7a69f", "blue": "#176aa6", "eject": "#1f7486",
+          "pale": "#d3d1c8", "badge": "#9c998d", "dbadge": "#7f776d", "lock": "#9b9d9d", "louvre": "#6d685a", "green": "#4fd05a", "lampoff": "#2d302b", "gold": "#b39a5a", "white": "#dddcd4",
           "screwblack": "#232325", "red": "#8f2320", "fan": "#141416",
           "board": "#8f7f52", "cordblack": "#1a1a1c", "gap": "#3f3c33"}  # fmt: skip
 K = 18  # pixels a millimetre of the embossed marks

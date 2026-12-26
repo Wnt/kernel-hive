@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -14,8 +15,16 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "serve"))
 
+for _name in ("WEBROOT", "SIGNAL_CONFIG", "CERT", "KEY"):
+    os.environ.setdefault(_name, "unused-in-tests")
+
 import mfp_route  # noqa: E402
 import station_prints  # noqa: E402
+
+try:
+    import station_access
+except ModuleNotFoundError:  # it needs fido2, which only the server's own environment has
+    station_access = None
 
 
 class Asked:
@@ -70,6 +79,23 @@ class Prints(unittest.TestCase):
         packed = self.ask("/prints/crayconsole/1798283796111-JMANDEL", headers={"Accept-Encoding": "gzip"})
         self.assertEqual(plain.wfile.getvalue().decode(), "ä page\f")
         self.assertEqual(gzip.decompress(packed.wfile.getvalue()), plain.wfile.getvalue())
+
+    def test_a_second_printer_and_russian(self):
+        paper = self.folder / "besm6.consul"
+        paper.mkdir()
+        (paper / "1798283796200-CONSUL.txt").write_bytes("ДАЙ А0".encode())
+        with mock.patch.object(station_prints, "ROOT", str(self.folder)):
+            answer = self.ask("/prints/besm6.consul/1798283796200-CONSUL")
+        self.assertEqual(answer.wfile.getvalue().decode(), "ДАЙ А0")
+        self.assertEqual(self.ask("/prints/..").code, 404)
+        with mock.patch.object(station_prints, "SIZE_MAX", 5):
+            self.assertEqual(station_prints._text("ДАЙ".encode()[:5]), "ДА")
+
+    @unittest.skipUnless(station_access, "no fido2 here")
+    def test_a_closed_machine_keeps_the_paper_of_both_its_printers(self):
+        for path in ("/prints/besm6", "/prints/besm6.consul", "/prints/besm6.consul/1798283796200-CONSUL"):
+            use = station_access._USES.fullmatch(path)
+            self.assertEqual(use.group(use.lastindex), "besm6", path)
 
     def test_pages_are_pictures(self):
         pages = self.folder / "c64" / "1798283796200-MPS803"

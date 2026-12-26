@@ -30,9 +30,9 @@ def din(m, at, angles, w):
         t = math.radians(a - 90)
         c, s = math.cos(t), math.sin(t)
         q = lambda r, h: (x + r * c - h * s, z + r * s + h * c)  # noqa: E731
-        slot = [q(3.4, -0.35), q(5.0, -0.85), q(6.0, -0.55), q(6.0, 0.55), q(5.0, 0.85), q(3.4, 0.35)]
+        slot = [q(3.1, -0.55), q(4.6, -1.0), q(6.1, -0.8), q(6.1, 0.8), q(4.6, 1.0), q(3.1, 0.55)]
         p.append(geo.face("slot", geo.xz(slot, FACE + 0.06), (0, 1, 0), m["void"]))
-        p.append(geo.face("contact", geo.xz([q(4.3, -0.12), q(5.4, -0.12), q(5.4, 0.12), q(4.3, 0.12)], FACE + 0.1), (0, 1, 0), m["glint"]))
+        p.append(geo.face("contact", geo.xz([q(4.0, -0.2), q(5.3, -0.2), q(5.3, 0.2), q(4.0, 0.2)], FACE + 0.1), (0, 1, 0), m["glint"]))
     return p
 
 

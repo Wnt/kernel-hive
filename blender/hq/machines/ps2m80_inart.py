@@ -25,7 +25,7 @@ LOOK = {"main": ((56, 82, 36), (104, 134, 62), 6), "esdi": ((42, 60, 38), (92, 1
 COLOURS = {
     **COLOURS77, "pcbmain": (70, 96, 48), "pcbesdi": (52, 72, 44), "pcbmem": (44, 26, 32), "pcbvideo": (150, 140, 112), "blueknob": (58, 150, 214), "blueknobdark": (38, 108, 168),
     "cream": (206, 200, 184), "clip": (222, 219, 208), "psusteel": (158, 158, 152), "psudark": (98, 98, 94), "cage": (150, 142, 130), "cagedark": (104, 98, 88),
-    "goldsteel": (188, 172, 132), "goldlow": (148, 132, 96), "diskblack": (24, 24, 25), "diskmid": (52, 50, 46), "redplug": (150, 44, 36), "wyellow": (228, 184, 44),
+    "goldsteel": (200, 190, 162), "goldlow": (148, 132, 96), "diskblack": (24, 24, 25), "diskmid": (52, 50, 46), "redplug": (150, 44, 36), "wyellow": (228, 184, 44),
     "wblack": (24, 24, 25), "tant": (206, 108, 40), "tantlow": (196, 146, 40), "rustplate": (150, 88, 76), "copper": (186, 108, 58), "ribgrey": (150, 150, 148),
     "foam": (40, 40, 42), "steelgrey": (142, 144, 142), "phenolic": (142, 82, 70), "brassring": (150, 128, 78),
 }  # fmt: skip
@@ -151,7 +151,13 @@ def fan(k=8, w=118):
 
 
 def artwork(a):
-    boards = {"main": lay.main(), "esdi": lay.esdi(), "mem": lay.mem(), "x8514": lay.video(), "x8514m": lay.video_memory()}
+    boards = {
+        "main": lay.main(),
+        "esdi": lay.esdi(),
+        "mem": lay.mem(),
+        "x8514": lay.video(),
+        "x8514m": lay.video_memory(),
+    }
     pics = {}
     for n, b in boards.items():
         pics[n], pics[n + "_b"] = board(b), board(b, True)

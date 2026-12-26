@@ -2,6 +2,8 @@
  "name": "SGI Indy",
  "screen": "spa/public/posters/irix/desktop.webp",
  "views": {
+  "ref_naytontaka": [[-0.06, 0.24, -1.0], [-0.06, 0.205, -0.35], 24, 1600, 900, ["cables", "mouse"]],
+  "ref_hiiri": [[0.235, 0.3, 0.4], [0.262, 0.02, 0.215], 20, 1100, 900],
   "yleis": [
    [
     -0.24,
@@ -370,7 +372,7 @@
    ],
    [
     "Mouse",
-    "63 × 112 mm, an estimate. Shape from photos of the real mouse"
+    "67 × 106 mm, worked out from photos of the real mouse. Its height is an estimate"
    ],
    [
     "IndyCam",
@@ -378,7 +380,7 @@
    ],
    [
     "Monitor rating plate",
-    "Text and layout are estimates; no readable photo was found"
+    "Text and layout read from a photo of the back. Serial number, date and bar code are left out"
    ],
    [
     "Screen picture",

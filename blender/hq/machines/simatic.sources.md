@@ -128,3 +128,11 @@ Known gap of the closed model that shows here: the top frame's window has no not
 | avoin_ylhaalta (case file, `auki`) | pilvi-refs/simatic/inside-07-board-overall-oi-p115.jpg (turned half round) |
 
 ref_front01 and ref_top01 roll the camera, because the photos show the unit upright and upside down.
+
+## Checked again on 26 December 2026
+
+| Detail | Now | Source | Status |
+|---|---|---|---|
+| Unlit status lamps | dark grey, without the earlier pink tone | photo of the lamps (`leds-01`) | tone by eye, ESTIMATE |
+| Zinc of the case | a little lighter and less metallic | `ipc427c-paalta`, `ipc427c-pysty` frames | tone by eye, ESTIMATE |
+| Keyboard, mouse and display | silver and black follow the HP dc5800 set | see `dc5800.sources.md` | tone by eye, ESTIMATE |

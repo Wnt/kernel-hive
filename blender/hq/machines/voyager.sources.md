@@ -1,6 +1,6 @@
 # Sun SPARCstation Voyager: what each detail is modelled from
 
-Code: `voyager.py`, `voyager_layout.py`, `voyager_case.py`, `voyager_rear.py`, `voyager_desk.py`, `voyager_art.py`, `voyager_screen.py`. Photos and manual pages are private references: nothing from them is in this repo.
+Code: `voyager.py`, `voyager_layout.py`, `voyager_case.py`, `voyager_rear.py`, `voyager_desk.py`, `voyager_art.py`, `voyager_screen.py`, `voyager_live.py`. Photos and manual pages are private references: nothing from them is in this repo.
 
 **Main reference:** the machine of photo A, with the 12-inch colour panel (its HotJava window is in colour in photo E) and the Sun Compact 1 keyboard. Folder `muut/kuvat/voyager/`:
 A = `pleonard-sparcstation-voyager-6319660621.jpg` (whole set), B = `pleonard-voyager-back-6319698215.jpg` (rear, cover off), C = `pleonard-sparcstation-voyager-6320196004.jpg` (front edge),
@@ -18,14 +18,14 @@ MEASURED = printed in the manual or a connector standard; SCALED = measured in a
 | Base | 45.5 mm high; front half 62.5 mm deep, seam to the door 5 mm from the left end | SM fig. 1-5 (45.4), A | SCALED |
 | Slots in the base's top | 34, 7.45 mm apart, y 24-52 mm from the front | A squared up; rear end of the slots from SM fig. 7-9 | SCALED |
 | Lip under the front edge | 242 mm long, 5 mm high, running back at an angle | A, C | SCALED |
-| Lamp and infrared window | lamp 2.2 x 6 mm, upper half lit; window 30 mm on the front, round the corner, 4.8 mm high | C, A | SCALED |
+| Lamp and infrared window | lamp 2.2 x 6 mm, drawn dark; window 30 mm on the front, round the corner, 4.8 mm high | C, A | SCALED |
 | "SPARCstation", "Voyager" | 43.5 and 26.8 mm wide, dark violet print | A (places, widths), C (letters of "Voyager": Futura) | SCALED; SPARCstation's letters are those of the SPARCstation 5 badge, A is too blurred to prove more than its length |
 | Wings, recess, ribbed face | recess 229 mm wide, 9 mm deep, shelf at 167 mm | SM fig. 7-9, C | SCALED |
 | Slots of the ribbed face | 30, 7.6 mm apart, 2.4 mm wide, a cross bar 13 mm above their feet | C, SM fig. 7-9 | SCALED (count +-2) |
 | Right cap | to the desk; 53.9 mm deep; diskette slot, card opening with sloping walls and a ledge sunk 4.6 mm | A squared up, SM fig. 7-4, VR | SCALED; depth of the ledge ESTIMATE |
 | Rubber plugs of the right cap | two, 12 x 13 mm, flush, a faint line round them, a little glossier than the case | A (both in place), SM fig. 7-4 | SCALED |
 | Screw pockets under the plugs | sloping walls, the longest at the bottom, a cross-head screw in a dark hole; hidden until the plug (`capplug`) is taken out | VR, VP: that unit has lost its plugs; SM fig. 7-4 | place and outline SCALED, depth ESTIMATE |
-| Diskette flap, card blanks, eject buttons | light flap with a dark slit along its front edge, wider at the top; two light card blanks, bowed, with a raised band; two blue-grey buttons; the cage and drive body behind them are plain blocks (SM fig. 7-4), ESTIMATE; "1 \| 2" above them | VR, VP; A shows the same buttons, blanks and sign | SCALED; depths ESTIMATE |
+| Diskette flap, card blanks, eject buttons | light flap with a dark slit along its front edge, wider at the top; two light card blanks, bowed, with a raised band; two blue-grey buttons; the cage and drive body behind them are plain blocks (SM fig. 7-4), ESTIMATE, the drive with a real slot; "1 \| 2" above them | VR, VP; A shows the same buttons, blanks and sign | SCALED; depths ESTIMATE |
 | Left cap | to the base; recess 94 mm high with four 3.5 mm jacks at 126, 110, 86.5 and 70.5 mm, one rubber plug | SM fig. 1-1, 7-1, 7-3; jack kinds SM appendix B | SCALED from drawings, PENDING 364, 393 |
 | Power supply door | takes the whole left end up to the seam behind the cap, mains inlet, arrow and marks | SM fig. 7-1, 6-3; its front edge A | SCALED from drawings; the inlet's two pins after SM fig. 1-1; PENDING 364, 393 |
 | Rear cover | 328 mm wide, stands 8 mm above the caps and 11.6 mm behind them; 61 slots, 5.3 mm apart, running over its top edge; light inside | VT (slots counted on the squared-up top), VS (rear face, the slots turning over the edge), VR (fit against the right cap), A | SCALED, count +-1; the foot of the rear face and the fit at the left cap from SM fig. 6-3 only |
@@ -48,6 +48,21 @@ MEASURED = printed in the manual or a connector standard; SCALED = measured in a
 | Not a Type 5 | no number pad, Num Lock and Alt Graph in the main block, 7.25-unit space bar, narrower side keys; only the four icons of the media keys are taken from `sun.py` | A against `sun.type5_keys` | - |
 | Mouse | 65 x 99 mm, highest at the back and falling to the buttons, three buttons 21.5 mm apart, two-tone with a seam | A squared up | SCALED; height ESTIMATE |
 | Cords | keyboard cord to the keyboard port, mouse cord to the keyboard, mains cord to the door | A, SM fig. 6-3 | routes ESTIMATE; plugs in the keyboard's rear edge ESTIMATE (A shows a cord there, no plug), PENDING 365, 394 |
+
+## Lamps and parts that open
+
+Code: `voyager_live.py`.
+
+| Lamp or part | Place and unlit look | Meaning and lit colour | Status |
+|---|---|---|---|
+| `lamp_power` | upper half of the upright lens left of the infrared window. It was drawn lit before; dark now, like its lower half: the lens is a dark mark in the video frame `logos/etulogo-ja-jalusta` | SM page 20 and fig. 3-2: stays lit while the system runs normally. C shows it lit yellow-green in its upper half | place, lit look, meaning: photo + document; shade of the dark lens ESTIMATE |
+| `lamp_caps`, `lamp_num`, `lamp_scroll`, `lamp_compose` | a round lens in each of the four keys, dark when unlit: A shows the dots above the legends of Num Lock, Compose, Caps Lock and Scroll Lock | SM fig. 3-3 and table 3-1 name these four lamps of the Compact 1; Caps Lock flashes during the start-up test | place: photo + document; lit colour green ESTIMATE, no photo of a lit one |
+| No other lamp | SM names no lamp for the disk, the diskette, the battery, the display or the card slots, and no photo shows one. The lamp in its fault table sits on the power supply, behind the door | | document + photo |
+| `flap_fd0` | the light strip between the dark slits in the right cap: VR, VP | swings in about its rear edge: the slit is open along the whole front edge, but at the rear edge only near the two ends | flap and slits: photo; hinge side concluded from the slits; angle 82 degrees, time, thickness 1.4 mm, dark lip behind the front slit and the rails inside ESTIMATE |
+| No eject button for the diskette | none in VR, VP or A | | photo + document: SM table B-14 has a line "Eject" from the computer to the drive, so the flap itself is clicked |
+| `button_card_0`, `button_card_1` | the two blue-grey buttons over the card slots 1 and 2: VR, VP, A | push out a PCMCIA card; here they only go in, the slots hold blanks | photo; travel of 3 mm ESTIMATE |
+
+The diskette slot between the slits is 86 mm long, scaled from photos, where a diskette is 90 mm wide: the outline in the cap is about 4 mm short. It is left as it was.
 
 ## Views that match a photo
 | view | photo |

@@ -18,6 +18,8 @@ from parts import mark, wide
 
 from machines import mon_20d11_art, paint
 from machines import octane_case as case
+from machines.dim8100_live import tag
+from machines.ibm_live import gather
 
 W, H, LOW = 470.0, 405.0, 64.0  # front moulding and its lower edge
 FRONT, SHELL, REAR = -190.0, -62.0, 308.0
@@ -36,7 +38,7 @@ def bow(x):
 def materials(a):
     g = {"grain": a}
     return {
-        "gran": pl.material("granite", "#b3b3ab", 0.56, speck=f"{a}/speck_gran.png", **g),
+        "gran": pl.material("granite", "#b6b5b0", 0.56, speck=f"{a}/speck_gran.png", **g),
         "screen": pl.material("screen", "#14181c", 0.1),
         "tube": pl.material("tube", "#1c1b1e", 0.1),
         "chrome": pl.material("brass", "#ab9450", 0.3, 0.8),
@@ -80,19 +82,26 @@ def front(m, arts):
     out.append(wide(m, arts, "graphics", 43.0, (33.0, f + bow(33) - 0.5, z)))
     # control strip hanging under the front
     x0, x1 = -162.0, 156.0
-    prof = [(f + 7, LOW + 8), (f + 7, LOW - 13), (f + 11, LOW - 18), (f + 90, LOW - 20), (f + 90, LOW + 8)]
-    st = geo.prism("strip", prof, "x", x0, x1, m["gran"])
-    geo.bevel(st, 1.8, 2, 40)
+    # it lies just behind the lower edge of the moulding and follows its bow (F)
+    xs = [x0 + (x1 - x0) * i / 14 for i in range(15)]
+
+    def y(x):
+        return f + 3.0 + bow(x)
+
+    lower = [[(x, y(x) + d, LOW - z) for x in xs] + [(x1, f + 90, LOW - z), (x0, f + 90, LOW - z)] for d, z in ((3.0, 19.0), (0.8, 18.2), (0, 16.4), (0, -4.0))]
+    st = geo.loft("strip", [[geo.Vector(p) for p in q] for q in lower], m["gran"])
+    geo.shade(st, math.radians(35))
     out.append(st)
-    y = f + 7
-    out.append(geo.box("strip_gap", (0.7, 1, 15), (111.5, y + 0.4, LOW - 13.5), m["dark"], 0))
-    out.append(geo.box("strip_gap", (0.7, 1, 15), (-108, y + 0.4, LOW - 13.5), m["dark"], 0))
-    out.append(geo.box("power", (15, 5, 9.5), (140, y + 1.2, LOW - 11.5), m["gran"], 1.0, 2))
-    out.append(mark(m, arts, "power", 5.5, (140, y - 1.42, LOW - 6.8)))
+    out.append(geo.box("strip_gap", (0.5, 1, 16), (111.5, y(111.5) + 0.42, LOW - 17), m["rim"], 0))
+    out.append(geo.box("strip_gap", (0.5, 1, 16), (-108, y(108) + 0.42, LOW - 17), m["rim"], 0))
+    out.append(geo.box("power", (15, 5, 9.5), (140, y(140) + 1.2, LOW - 13.5), m["gran"], 1.0, 2))
+    out.append(mark(m, arts, "power", 5.5, (140, y(140) - 1.5, LOW - 8.8)))
     for x, dz in ((107, 0), (116, 0), (96, -2.7)):  # a lamp each side of the dividing line, a third mark lower (F)
-        out.append(geo.box("lamp", (4, 1, 2.0), (x, y + 0.3, LOW - 7.8 + dz), m["dark"], 0.2, 1))
+        out.append(geo.box("lamp", (4, 1, 1.7), (x, y(x) + 0.3, LOW - 8.2 + dz), m["rim"], 0.2, 1))
+        if x == 116:  # which mark is the lamp of the power is an ESTIMATE: the one beside its button
+            tag("lamp_monitor", out[-1])
     for x in (58.4, 73.4):
-        out.append(geo.box("button", (14, 4, 4), (x, y + 1.0, LOW - 8.8), m["ivory"], 0.8, 2))
+        out.append(geo.box("button", (14, 4, 4), (x, y(x) + 1.0, LOW - 9.6), m["ivory"], 0.8, 2))
     return out, glass
 
 
@@ -221,7 +230,8 @@ def build(a, arts):
     geo.one_surface([glass, edge, border])
     bpy.context.collection.objects.unlink(border)  # the far shell takes it in
     cbm.swatch(parts, {**arts["patch"], "steel_p": arts["patch"]["steel"]}, m["print"])
-    return {"groups": {"monitor": parts}, "glass": glass, "ground": paint(m["gran"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048)}, "far": lambda: [*far(m), linked(border)]}
+    groups = {"monitor": parts}
+    return {"groups": groups, "controls": gather(groups, {"lamp_monitor": {"on": "#63e04c"}}, {}), "glass": glass, "ground": paint(m["gran"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048)}, "far": lambda: [*far(m), linked(border)]}
 
 
 def far(m):

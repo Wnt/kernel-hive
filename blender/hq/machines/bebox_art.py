@@ -12,7 +12,7 @@ import art
 import ports
 
 SWATCH = {"dark": "#17181b", "void": "#050506", "black": "#1d1e21", "gold": "#b9a265", "white": "#d8d6cc", "red": "#a82430",
-          "rubber": "#26262a", "brass": "#c2a24e", "board": "#2f6b45", "lampoff": "#4b4a3e", "strip": "#343630", "tray": "#3b3a37", "well": "#151516", "wheel": "#2b2b2d", "darkscrew": "#43454b", "rcacream": "#e4dcc2", "fanframe": "#b89d78", "blade": "#38231f", "groove": "#8f8c7d", "cord": "#c9c3b1", "cable": "#c6c2b0", "hood": "#b9b5a4", "mcord": "#b7b4a2", "seam": "#6a6557", "wellk": "#2a2926", "keyled": "#39452f", "bpanel": "#2c3349"}  # fmt: skip
+          "rubber": "#26262a", "brass": "#c2a24e", "board": "#2f6b45", "lampoff": "#4b4a3e", "strip": "#4a514e", "tray": "#3b3a37", "well": "#151516", "wheel": "#2b2b2d", "darkscrew": "#43454b", "rcacream": "#e4dcc2", "fanframe": "#b89d78", "blade": "#38231f", "groove": "#8f8c7d", "cord": "#c9c3b1", "cable": "#c6c2b0", "hood": "#b9b5a4", "mcord": "#b7b4a2", "seam": "#6a6557", "wellk": "#2a2926", "keyled": "#39452f", "bpanel": "#2c3349"}  # fmt: skip
 CORNERS = ((136, 62), (1316, 118), (1306, 1400), (130, 1356))  # badge, clockwise from the top left
 B_OUT = [(225, 306), (230, 299), (380, 303), (480, 308), (560, 316), (625, 332), (680, 362), (718, 402), (738, 450), (743, 495), (736, 545), (712, 590),
          (675, 620), (620, 643), (680, 670), (730, 706), (760, 750), (773, 810), (768, 870), (745, 925), (700, 965), (640, 990), (580, 1002), (520, 1005),
@@ -53,7 +53,7 @@ D_STROKES = [
     [(2679, 107), (2682, 97.5), (2683, 97.5), (2686, 107)], [(2680, 104), (2685, 104)], [(2698, 98.5), (2694, 97), (2690, 98), (2689, 102), (2690, 106), (2694, 107.5), (2698, 106)],
     [(2701, 97.5), (2709, 97.5)], [(2705, 97.5), (2705, 107)]]  # fmt: skip
 DISC = (11.2, 6.2)  # picture size, mm; the mark is 10.2 wide on the production drive
-BLUE, RED = (16, 52, 124), (182, 34, 36)
+BLUE, RED = (12, 42, 112), (178, 24, 28)
 
 
 def smooth(p, turn=50):

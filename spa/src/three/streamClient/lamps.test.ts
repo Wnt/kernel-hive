@@ -42,7 +42,7 @@ describe('the lamps of a machine', () => {
   it('stay as they are when the words make no sense', async () => {
     const heard = vi.fn();
     onLamps('/s/b', heard);
-    for (const odd of ['{', 'null', '{"by":"qemu"}']) await readLamps(client('/s/b'), record(0, odd));
+    for (const odd of ['{', 'null', '{"by":"qemu"}', { ...words(), bits: { acc: '1' } }]) await readLamps(client('/s/b'), record(0, odd));
     await readLamps(client('/s/b'), ByteReader.of(new Uint8Array(2)));
     expect(heard).not.toHaveBeenCalled();
   });

@@ -1,6 +1,7 @@
 """DEC PDP-1 (Digital Equipment Corporation, 1959), as the restored machine stands in the Computer History Museum: the main frame of four
 bays with the console at its end, the console typewriter on its table, the Type 30 display with light pen on the table that holds its
-electronics. Built in the frame of pdp1_layout and shifted at the end. Sizes: pdp1.sources.md. The tube is dark: no emulator runs here.
+electronics. Built in the frame of pdp1_layout and shifted at the end. Sizes: pdp1.sources.md. The tube is dark: the picture comes from the station.
+The lamps, all dark, and the switches that can be thrown: pdp1_live.py.
 
 How the closed model's panels open (how they are held is an ESTIMATE unless said). The opened versions with their insides:
 pdp1_inside.py for the computer, pdp1_display_inside.py for the display table.
@@ -21,6 +22,7 @@ from machines import pdp1_desk as desk
 from machines import pdp1_far as distant
 from machines import pdp1_frame as frame
 from machines import pdp1_layout as lay
+from machines import pdp1_live as live
 from machines import pdp1_typewriter as tw
 
 try:
@@ -96,7 +98,10 @@ def build(a, arts):
     x, y = lay.DTABLE["at"]
     bays["electronics"] = ((x + 100, y + 195, 270), (x + 1170, y + 780, 610))
     bays = {k: tuple(tuple(a + b for a, b in zip(c, s, strict=True)) for c in v) for k, v in bays.items()}
+    slope = (0.0, lay.B[0] - lay.A[0], lay.B[1] - lay.A[1])
+    parts = [o for p in panels.values() if p["of"] == "console" for o in p["parts"]]
     return {
+        "controls": live.controls({"console": [*groups["console"], *parts]}, slope),
         "groups": groups, "glass": glass, "panels": panels, "bays": bays, "ground": paint(m["blue"]), "far": lambda: far(m), "far_size": 2048,
         "ao_size": {"frame": (2048, 2048), "console": (2048, 2048), "desk": (1024, 1024), "typewriter": (1024, 1024), "display": (1024, 1024)},
     }  # fmt: skip

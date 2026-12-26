@@ -134,7 +134,7 @@ def small_parts(k):
         k.tube([(2.7, 1.1), (3.1, 1.4), (3.1, 5.0), (2.8, 5.5)], "captop", "z", 14)
         k.box(1.6, 3.8, 0.05, "black", x=-1.7, z=5.5)
     for x, y, dia, h in lay.CANS:
-        at(x, y).can(dia, h, "bluecan" if dia > 6 or y > 100 else "black")
+        at(x, y).can(dia, h, "bluecan")
     for x, y in lay.TANTS:
         at(x, y)
         tant(k, 6.8, 4.0, 2.8)

@@ -3,6 +3,8 @@ Places follow the handbook's figures 3-5 and 4-18 and the photo of an open c3700
 photo with the front panel off and are estimates where that shows nothing. Sources: c3700.sources.md, "Inside".
 """
 
+import math
+
 import geo
 
 from machines import c3700_inlayout as ly
@@ -277,7 +279,12 @@ def card_fan(m, arts):
     k.at(0, 0, -1.0, 0, 0, 180).tube(
         [(38.0, 0), (38.0, 4.0), (35.0, 5.0), (31.0, 3.6), (12.0, -4.0), (11.0, -2.0), (0.5, 0.6)], "cone", "z", 32
     )
-    return [*out, k.make("bits_cfan", m["inside"])]
+    ob = k.make("bits_cfan", m["inside"])
+    for v in ob.data.vertices:  # the frame of this fan is hidden in the round tube
+        r = math.hypot(v.co.x - cx, v.co.z - cz)
+        if r > 38.8:
+            v.co.x, v.co.z = cx + (v.co.x - cx) * 38.8 / r, cz + (v.co.z - cz) * 38.8 / r
+    return [*out, ob]
 
 
 def retainer(m, arts):

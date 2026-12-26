@@ -83,7 +83,7 @@ def ground(a):
         c = px[int(v * h), int(u * w), :3]
         return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in map(float, c)]
 
-    for ob in [o for o in root.children if o.name.split(".")[0] in ("racks", "console", "table")]:
+    for ob in [o for o in root.children if o.name.split(".")[0] in ("racks", "console", "table", "tray_rl0", "tray_rl1", "tray_rl2")]:
         me = ob.data
         blend = {i for i, x in enumerate(me.materials) if x.blend_method == "BLEND"}
         col = me.color_attributes.new("ground", "FLOAT_COLOR", "CORNER")
@@ -104,7 +104,7 @@ def ground(a):
     bpy.context.view_layer.update()
 
 
-RL02 = ((0, 12), (0, 18), (1, 21))  # rack and lowest rack unit of the three disk drives
+RL02 = ((1, 21), (0, 18), (0, 12))  # rack and lowest rack unit of disk drives 0, 1 and 2
 SLOT = (52, 427, 3.2)  # far version: the row of openings in the pull as one line, left, right, height
 
 
@@ -118,13 +118,14 @@ def slots():
     size = root.scale[:]
     root.scale = (1, 1, 1)
     bpy.context.view_layer.update()
-    ob = next(o for o in root.children if o.name.split(".")[0] == "racks")
-    me, mw = ob.data, ob.matrix_world.copy()
-    back, f = mw.inverted(), pr.FACE
-    me.materials.append(pl.material("far_slot", "#4a4844", 1.0))
-    void = {i for i, x in enumerate(me.materials) if "void" in x.name.split(".")}
-    at = [mw @ v.co for v in me.vertices]
-    for i, k in RL02:
+    f, dark = pr.FACE, pl.material("far_slot", "#4a4844", 1.0)
+    for unit, (i, k) in enumerate(RL02):
+        ob = next(o for o in root.children if o.name.split(".")[0] == f"tray_rl{unit}")
+        me, mw = ob.data, ob.matrix_world.copy()
+        back = mw.inverted()
+        me.materials.append(dark)
+        void = {n for n, x in enumerate(me.materials) if "void" in x.name.split(".")}
+        at = [mw @ v.co for v in me.vertices]
         x0, z0 = pr.LEFT[i] + (pr.PITCH - pf.W) / 2, pr.RACK0 + k * pf.U + 0.6 + pf.TEN
         mid = x0 + 238
         long = set()
@@ -143,9 +144,9 @@ def slots():
                     p.y = f + 6
                 elif f - 14.1 < p.y < f - 12.3:
                     p.y -= 3
-    for v, p in zip(me.vertices, at, strict=True):
-        v.co = back @ p
-    me.update()
+        for v, p in zip(me.vertices, at, strict=True):
+            v.co = back @ p
+        me.update()
     root.scale = size
     bpy.context.view_layer.update()
 
@@ -178,8 +179,9 @@ def units(m, arts):
         "blank_low": rack(0, 0, pf.blank(m, ten)), "blank_mid": rack(0, 6, pf.blank(m, ten)),
         "blank_top": rack(0, 30, pf.blank(m, ten)), "blank_cpu": rack(1, 18, pf.blank(m, five)),
         "cover": rack(1, 0, pf.cover(m)), "console": rack(1, 12, pf.console(m, arts)),
-        "rl02_2": rack(0, 12, pf.rl02(m, arts, 2, badge=False)), "rl02_1": rack(0, 18, pf.rl02(m, arts, 1)),
-        "tu56": rack(0, 24, pf.tu56(m, arts)), "rl02_0": [*rack(1, 21, pf.rl02(m, arts, 0, inside=False)), *live.drive(m, arts["plain"])], "frame": [],
+        "rl02_2": live.drive(m, arts["plain"], 2, rack(0, 12, pf.rl02(m, arts, 2, badge=False))),
+        "rl02_1": live.drive(m, arts["plain"], 1, rack(0, 18, pf.rl02(m, arts, 1))),
+        "tu56": rack(0, 24, pf.tu56(m, arts)), "rl02_0": live.drive(m, arts["plain"], 0, rack(1, 21, pf.rl02(m, arts, 0))), "frame": live.bays(m, arts["plain"]),
     }  # fmt: skip
     lids, doors = [], []
     for i, x0 in enumerate(pr.LEFT):
@@ -205,7 +207,8 @@ def build(a, arts, desk_set=True):
     covers, console = unit.pop("cover"), unit.pop("console")
     body = [o for obs in unit.values() for o in obs]
     u, v = pf.U, m["void"]
-    for x0, z0, z1 in ((pr.LEFT[0], 96, 1680), (pr.LEFT[1], 96, 1010)):  # black behind the fronts
+    # black behind the fronts, but for the places of the two drives in the left rack
+    for x0, z0, z1 in ((pr.LEFT[0], 96, 621), (pr.LEFT[0], 1157, 1680), (pr.LEFT[1], 96, 1010)):
         body.append(geo.box("fill_core", (400, 600, z1 - z0), (x0 + pr.PITCH / 2, 0, z0), v, 0))
     desk = place(pr.table(m), (*DESK, 0))
 

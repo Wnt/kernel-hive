@@ -108,8 +108,22 @@ def specks(path, base, dark, light, n=1024, mm=180.0, seed=3, dens=1.0):
     im.resize((n, n), art.Image.LANCZOS).save(path)
 
 
-def wordmark(s, px, ink):
-    return art.text(s, "Nimbus Sans Narrow:bold:oblique", px, ink, squeeze=1.06)
+def wordmark(s, px, ink, weight="Black", track=0.0):
+    """Silicon Graphics lettering: a heavy condensed grotesque, slanted 11 degrees. The one-word mark is set tight and black;
+    the two words on the monitors are lighter and wider spaced (`weight="Bold", track=0.05`). `track` is a share of `px`."""
+    f = art.font(f"Helvetica Neue:style=Condensed {weight}", px * 3)
+    im = art.Image.new("L", (round(f.getlength(s) + (2 + len(s) * track) * px * 3), px * 4), 0)
+    d, x = art.ImageDraw.Draw(im), px * 1.5
+    for i, c in enumerate(s):
+        d.text((x, px * 3), c, font=f, fill=255, anchor="ls")
+        x += f.getlength(s[i : i + 2]) - f.getlength(s[i + 1 : i + 2]) + track * px * 3
+    im = im.transform(im.size, art.Image.Transform.AFFINE, (1, 0.2, -0.6 * px, 0, 1, 0), art.Image.Resampling.BICUBIC)
+    x0, y0, x1, y1 = im.getbbox()
+    im = im.crop((x0 - 18, y0 - 18, x1 + 18, y1 + 18))
+    im = im.resize((im.width // 3, im.height // 3), art.Image.LANCZOS)
+    out = art.Image.new("RGBA", im.size, (*ink, 0))
+    out.putalpha(im)
+    return out
 
 
 def rear_icon(kind, px=64):
@@ -254,21 +268,83 @@ def faces():
 
 
 def type_plate():
-    """Monitor's rating plate. Layout ESTIMATED: no legible photo; only facts printed."""
-    im = art.Image.new("RGBA", (624, 180), (226, 224, 214, 255))
+    """The monitor's rating plate, line for line as in the straight photo of a GDM-17E11's back; ten pixels a millimetre."""
+    im = art.Image.new("RGBA", (1710, 480), (196, 196, 182, 255))
     d = art.ImageDraw.Draw(im)
-    d.rectangle((3, 3, 620, 176), outline=INK, width=2)
-    rows = (("COLOR GRAPHIC DISPLAY", 30, 16), ("MODEL NO.  GDM-17E11", 26, 56), ("SONY CORPORATION", 22, 96),
-            ("MADE IN JAPAN", 22, 126))  # fmt: skip
-    for s, px, y in rows:
-        d.text((20, y), s, font=art.font("Nimbus Sans", px), fill=(*INK, 255))
-    d.rectangle((440, 90, 600, 160), outline=INK, width=2)
+
+    def t(x, y, s, px, spec="Nimbus Sans"):
+        d.text((x - 40, y - 18), s, font=art.font(spec, px), fill=(*INK, 255), anchor="lm")
+
+    def ring(box, w=4, r=8):
+        d.rounded_rectangle([box[0] - 40, box[1] - 18, box[2] - 40, box[3] - 18], radius=r, outline=INK, width=w)
+
+    d.rectangle((14, 78, 1698, 82), fill=INK)
+    ring((76, 110, 435, 255))
+    ring((448, 110, 803, 255))
+    ring((818, 113, 890, 166), 3, 10)
+    ring((824, 119, 884, 160), 3, 8)
+    ring((492, 168, 647, 242), 3, 12)
+    rows = [
+        (78, 50, "MODEL : GDM-17E11", 28), (78, 79, "COLOR GRAPHIC DISPLAY", 28), (84, 133, "100-120V    50/60Hz   2.7A", 27),
+        (457, 133, "220-240V    50-60Hz  1.5A", 27), (194, 164, "LISTED 13C1", 17), (194, 181, "INFORMATION", 17),
+        (194, 198, "TECHNOLOGY", 17), (194, 215, "EQUIPMENT", 17), (122, 236, "E73362", 15), (322, 236, "LR56035", 15),
+        (575, 199, "ERGONOMIE", 12), (575, 211, "GEPRÜFT", 12), (832, 140, "VCCI", 22),
+        (88, 283, "FCC ID : INZ17E11", 20), (88, 308, "This device complies with Part 15 of the FCC rules.", 20),
+        (88, 332, "Operation is subject to the following two conditions:(1)", 20),
+        (88, 356, "this device may not cause harmful interference, and (2)", 20),
+        (88, 380, "this device must accept any interference received,", 20),
+        (88, 404, "including interference that may cause undesired operation.", 20), (90, 452, "MANUFACTURED BY SONY CORP.", 20),
+        (1018, 128, "Product complies with DHHS Rules-21CFR-Subchapter", 20), (1018, 152, "J-applicable at date of manufacture.", 20),
+        (1018, 176, "SONY CORPORATION", 21), (1018, 201, "7-35 Kitashinagawa 6-chome, Shinagawa-ku, Tokyo, 141 Japan", 16),
+        (1018, 232, "INY MANUFACTURED :", 20), (1018, 275, "Product complies with radiation emitting devices", 20),
+        (1018, 299, "regulations applicable at date of manufacture.", 20), (1018, 323, "Ichinomiya, Japan", 20),
+        (1552, 321, "SCC-G28S-A", 20), (1712, 319, "K", 17), (1018, 375, "Die in diesem Gerät entstehenden Röntgenstrahlen werden durch", 20),
+        (1018, 398, "die eigensichere Kathodenstrahlröhre ausreichend abgeschirmt.", 20), (1018, 452, "MADE IN JAPAN", 20),
+        (1018, 480, "FABRIQUE AU JAPON", 20), (1595, 479, "4-041-633-41", 21),
+    ]  # fmt: skip
+    for row in rows:
+        t(*row)
+    ring((1709, 308, 1730, 330), 2, 0)
+    for x in (202, 584):  # the sign for alternating current
+        d.arc((x - 40, 105, x - 22, 124), 180, 360, fill=INK, width=3)
+        d.arc((x - 24, 105, x - 6, 124), 0, 180, fill=INK, width=3)
+    d.ellipse((78, 139, 138, 199), outline=INK, width=5)
+    t(133, 184, "U", 30, "Nimbus Sans:bold")
+    t(150, 194, "L", 30, "Nimbus Sans:bold")
+    d.arc((283, 141, 339, 203), 40, 320, fill=INK, width=6)
+    t(333, 190, "SA", 34, "Nimbus Sans Narrow:bold")
+    d.polygon([(468, 199), (491, 159), (515, 199)], outline=INK, width=6)
+    d.line((528, 150, 528, 224), fill=INK, width=2)
+    d.ellipse((625, 152, 717, 224), fill=INK)
+    d.text((671, 191), "GS", font=art.font("Nimbus Sans:bold", 50), fill=(196, 196, 182, 255), anchor="mm")
     return im
+
+
+def caution_label():
+    """Yellow sticker at the foot of the monitor's back, from the same photo."""
+    im = art.Image.new("RGBA", (496, 148), (226, 220, 28, 255))
+    d = art.ImageDraw.Draw(im)
+    for i, s in enumerate(("CAUTION:See Instruction Manual", "for proper selection of the Power", "Supply Cord.")):
+        d.text((20, 36 + 38 * i), s, font=art.font("Nimbus Sans Narrow", 35), fill=(*INK, 255), anchor="lm")
+    d.polygon([(220, 118), (244, 104), (268, 118), (244, 132)], outline=INK, width=3)
+    d.text((302, 122), "4-033-056-02", font=art.font("Nimbus Sans", 25), fill=(*INK, 255), anchor="lm")
+    return im
+
+
+def slot_row(n=67, w=1640, h=32):
+    """The row of slots over the monitor's sockets: upright in the middle, leaning outwards to both ends."""
+    im = art.Image.new("RGBA", (w * 2, h * 2), (60, 58, 54, 0))
+    d = art.ImageDraw.Draw(im)
+    for i in range(n):
+        u = 2 * i / (n - 1) - 1
+        x, lean = w + u * (w - 46), -30 * u
+        d.polygon([(x + lean - 15, 0), (x + lean + 13, 0), (x - lean + 13, 2 * h), (x - lean - 15, 2 * h)], fill=(30, 29, 28, 255))
+    return im.resize((w, h), art.Image.LANCZOS)
 
 
 def artwork(a):
     white = (236, 238, 238)
-    at = art.Atlas(2048, 1536)
+    at = art.Atlas(2048, 2048)
     out = {}
 
     def put(name, pic):
@@ -286,8 +362,8 @@ def artwork(a):
     put("indy", pic)
     put("sgw", wordmark("SiliconGraphics", 120, white))
     put("sgk", wordmark("SiliconGraphics", 120, INK))
-    put("silicon", wordmark("Silicon", 110, INK))
-    put("graphics", wordmark("Graphics", 110, INK))
+    put("silicon", wordmark("Silicon", 110, INK, "Bold", 0.05))
+    put("graphics", wordmark("Graphics", 110, INK, "Bold", 0.05))
     put("cube", cube_flat(220, INK))
     for k in REAR_ICONS:
         put("r_" + k, rear_icon(k))
@@ -321,12 +397,14 @@ def artwork(a):
     d.line((510, 3, 556, 3, 556, 60), fill=(*INK, 255), width=5)
     put("corners", im)
     put("type", type_plate())
+    put("caution", caution_label())
+    put("slots", slot_row())
     at.im.save(f"{a}/sgi_decals.png")
     specks(f"{a}/speck_blue.png", (165, 165, 165), [(66, 40, 110), (52, 56, 84), (70, 62, 104)],
            [(255, 255, 235), (215, 255, 240)], seed=5, dens=1.5)  # fmt: skip
     specks(f"{a}/speck_gran.png", (226, 226, 226), [(96, 104, 128), (120, 118, 116), (80, 84, 110)],
            [(255, 255, 255), (250, 250, 240)], seed=9)  # fmt: skip
-    out["at101"] = kb.legends(at101_keys(), f"{a}/at101.png", (74, 74, 84), "Nimbus Sans:italic", TOPCUT)
+    out["at101"] = kb.legends(at101_keys(), f"{a}/at101.png", (38, 40, 48), "Helvetica Neue:style=Medium Italic", TOPCUT)
     return out
 
 

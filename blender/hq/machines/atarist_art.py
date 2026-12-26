@@ -397,6 +397,9 @@ def mouse_label(k):
 # --- connector faces, seen by the user of the port ---------------------------------------
 
 
+SOCKETFACE = (66, 68, 76)  # blue-grey insulator of the two sockets
+
+
 def dsub(k, w, h, rows, male, dark=(30, 30, 33), pitch=2.77):
     """Face of a D connector: rows = pins above and below; pins gold or holes black."""
     kk = k * SS
@@ -405,7 +408,7 @@ def dsub(k, w, h, rows, male, dark=(30, 30, 33), pitch=2.77):
     for n, y in zip(rows, (-1.42, 1.42), strict=True):
         for i in range(n):
             cx, cy = (w / 2 + (i - (n - 1) / 2) * pitch) * kk, (h / 2 + y) * kk
-            for r, c in ((0.72, (44, 42, 40)), (0.5, (196, 186, 150)), (0.24, (236, 230, 206))) if male else ((0.72, (62, 62, 66)), (0.56, (5, 5, 6))):
+            for r, c in ((0.72, (44, 42, 40)), (0.5, (196, 186, 150)), (0.24, (236, 230, 206))) if male else ((0.92, (84, 86, 94)), (0.8, (5, 5, 6))):
                 d.ellipse((cx - r * kk, cy - r * kk, cx + r * kk, cy + r * kk), fill=c)
     return small(im)
 
@@ -540,8 +543,8 @@ def artwork(a, keys, size):
     for s in ("Brightness", "Contrast", "On/Volume"):
         put("w_" + s, inked(small(textmask(s, 2.3, k)), (232, 231, 224)), k)
     put("db25m", dsub(12, 38.4, 7.9, (13, 12), True), 12)
-    put("db25f", dsub(12, 38.4, 7.9, (13, 12), False), 12)
-    put("db19f", dsub(12, 30.1, 7.9, (10, 9), False), 12)
+    put("db25f", dsub(12, 38.4, 7.9, (13, 12), False, SOCKETFACE), 12)
+    put("db19f", dsub(12, 30.1, 7.9, (10, 9), False, SOCKETFACE), 12)
     put("db9f", dsub(14, 16.3, 7.6, (5, 4), False, (112, 108, 98)), 14)
     put("din5", dinface(14, 6.1, 5), 14)
     put("din13", dinface(14, 6.1, 13), 14)
