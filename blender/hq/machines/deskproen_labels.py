@@ -285,7 +285,7 @@ def supply_side(k=10):
 
 
 def cd_label(k=8):
-    """Label on the lid of the CD-ROM drive, 97.6 x 76.6 mm, after frame gq_pBDOTGX0 04m30s. The bar code number and the month of
+    """Label on the lid of the CD-RW drive, 97.6 x 76.6 mm, after frame gq_pBDOTGX0 04m30s. The bar code number and the month of
     that one drive are left out; the Korean approval text, unreadable there, stands as thin lines."""
     p = Draft(0, 0, 97.6, 76.6, k, (236, 238, 238))
     at = lambda x, y: ((x - 243) * 0.1446, (728 - y) * 0.1446)  # noqa: E731  pixels of the squared-up frame

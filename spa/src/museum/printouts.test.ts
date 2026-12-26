@@ -3,7 +3,7 @@ import { m477PortFlags } from '../ui/device/hpm477/hardware';
 import type { M477State } from '../ui/device/hpm477/logic';
 import { groupSheets } from '../ui/device/hpm477/sheets';
 import { SPOTS } from './hall/printerParts';
-import { callsOf, jobOf, leafOf, offerOf, sheetsFrom } from './printouts';
+import { callsOf, jobOf, leafOf, offerOf, onScanner, sheetsFrom, type Going } from './printouts';
 
 const running = (hw = {}, engine = {}) => m477PortFlags({ phase: 'ready', power: 'on', responsive: true, hw, engine, scanner: { models: true } } as M477State, null, {});
 const spot = (name: string) => SPOTS.find((one) => one.name === name)?.parts;
@@ -52,5 +52,30 @@ describe('whose sheets they are', () => {
     const leaf = leafOf(sheets[1], () => 'IRIX');
     expect(leaf.words).toContain('IRIX');
     expect(leaf.pages).toEqual(['/mfp/hpm477/pages/c.png']);
+  });
+});
+
+describe('what lies on the scanner', () => {
+  const sheets = groupSheets([
+    { serial: 1, image: 'p000001-cmyk.png' }, { serial: 2, image: 'p000002-cmyk.png' }, { serial: 12, image: 'p000012-cmyk.png' },
+  ], '/mfp/hpm477');
+  const going = (...all: [string, Going][]) => new Map(all);
+
+  it('is found among the sheets by the page it was made of', () => {
+    const { on, other } = onScanner(sheets, 'sheet-1735212345-p000012', [{ front: 'sheet-1735212346-p000001' }, { front: 'letter' }]);
+    expect([...on]).toEqual([['p1', 'feeder'], ['p12', 'glass']]);
+    expect(other).toBeNull();
+  });
+
+  it('is something else when it is a document, or a sheet that is gone from the list', () => {
+    expect(onScanner(sheets, 'letter', [])).toEqual({ on: new Map(), other: 'letter' });
+    expect(onScanner(sheets, 'sheet-1-p000099', []).other).toBe('sheet-1-p000099');
+    expect(onScanner(sheets, 'letter', [], going(['letter', 'pile'])).other).toBeNull();
+  });
+
+  it('is what the visitor has just put there, before the printer says so', () => {
+    expect([...onScanner(sheets, 'sheet-1-p000001', [], going(['p2', 'glass'])).on]).toEqual([['p2', 'glass']]);
+    expect(onScanner(sheets, 'letter', [], going(['p2', 'glass']))).toEqual({ on: new Map([['p2', 'glass']]), other: null });
+    expect(onScanner(sheets, 'sheet-1-p000001', [], going(['p1', 'pile']))).toEqual({ on: new Map(), other: null });
   });
 });

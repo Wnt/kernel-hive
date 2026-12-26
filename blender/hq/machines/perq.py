@@ -32,6 +32,7 @@ UNIT = (-370.0, -330.0, 0.0)
 MON = (45.0, -80.0, 0.0)
 KEYS = (45.0, -330.0, 0.0)
 TAB = (455.0, -128.0, 0.0)
+PRINTER = (747.0, 596.3, 7.8)  # where the plug of the printer beside it lies (`with` in perq.json, `video_cable` in lbpcx_feed.py)
 
 
 def art(a):
@@ -53,7 +54,7 @@ def materials(a):
     m = {
         "cream": pl.material("cream", "#d9d0bd", 0.55, normal=0.3, **g),
         "white": pl.material("white", "#cfc7b8", 0.5, normal=0.16, **g),
-        "brown": pl.material("brown", "#635147", 0.58, normal=0.42, **g),
+        "brown": pl.material("brown", "#675143", 0.58, normal=0.42, **g),
         "taupe": pl.material("taupe", "#8a7e71", 0.55, normal=0.3, **g),
         "black": pl.material("black", "#1b1d20", 0.5, normal=0.2, **g),
         "drive": pl.material("drive", "#0d1216", 0.58, normal=0.2, **g),
@@ -100,7 +101,7 @@ def bend(pts, r=55.0, step=12.0):
 
 
 def cables(m):
-    """Display, keyboard and tablet cords to the backplane, mains cord behind the cabinet."""
+    """Display, keyboard, tablet and printer cords to the backplane, mains cord behind the cabinet."""
     out = []
     back = UNIT[1] + case.D
 
@@ -111,7 +112,8 @@ def cables(m):
         x, y = x + UNIT[0], y + UNIT[1]
         low = rad + 0.4
         sill = rear.CABLES[2] + rad + 2
-        end = [(x, back + lane, low), (x, back + lane - 34, low + (0 if lane < 60 else 7)), (x, back + 6, sill), (x, y + 12, sill + 1), (x, y, z)]
+        lift = (back + lane - 34, low + 7) if lane < 150 else (back + 150, low + 11)  # the outermost cord passes over the lanes of the others
+        end = [(x, back + lane, low), (x, *lift), (x, back + 6, sill), (x, y + 12, sill + 1), (x, y, z)]
         out.append(geo.tube("cord", bend([*start, (start[-1][0], back + lane, low), *end]), rad, m["cable"], 8, 1))
 
     plug, p = mon.cable_plug(m)
@@ -123,6 +125,9 @@ def cables(m):
     data("J3", 15, 3.0, [(x, y, z), (x, y + 16, z), (x + 14, y + 40, 3.4), (side, y + 72, 3.4)], 106)
     x, y, z = at(TAB, desk.TCORD)
     data("J2", 9, 2.6, [(x, y, z), (x, y + 24, z), (x, y + 56, 3.0)], 134)
+    x, y, z = PRINTER
+    out += [geo.move(o, PRINTER) for o in rear.printer_joint(m)]
+    data("J1", 50, 4.2, [(x, y + 49, z), (x, y + 76, 5.0), (x - 90, y + 70, 4.6)], 200)
     parts, (x, y, z) = rear.mains_plug(m)
     out += place(parts, UNIT)
     x, y = x + UNIT[0], y + UNIT[1]

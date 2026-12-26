@@ -12,8 +12,8 @@ from machines.dl380g9_art import canvas, done, write
 RED, GREY = (200, 44, 52), (132, 134, 138)
 SANS, SANSB = "Nimbus Sans", "Nimbus Sans:bold"
 SWATCH = {
-    "burgundy": (100, 28, 54), "field": (178, 181, 190), "well": (24, 25, 30), "spring": (150, 148, 136), "lampoff": (52, 70, 54),
-    "diskoff": (62, 66, 76), "supplyoff": (30, 66, 44), "button": (96, 104, 124), "rim": (72, 80, 98), "teal": (118, 190, 176), "mint": (116, 176, 108),
+    "burgundy": (112, 32, 62), "tab": (84, 28, 42), "field": (150, 156, 163), "well": (24, 25, 30), "spring": (150, 148, 136), "lampoff": (52, 70, 54),
+    "diskoff": (46, 49, 57), "supplyoff": (30, 66, 44), "button": (96, 104, 124), "rim": (72, 80, 98), "teal": (118, 190, 176), "mint": (116, 176, 108),
     "purple": (112, 92, 156), "blue": (40, 78, 164), "wine": (134, 40, 82), "sea": (38, 142, 138), "ivory": (226, 214, 186), "blade": (34, 34, 38),
     "shadow": (12, 12, 13), "cdlamp": (74, 92, 66), "inset": (196, 193, 184),
 }  # fmt: skip
@@ -49,7 +49,7 @@ def proliant(k=16, ss=3, slant=0.24, stroke=1.35, gap=1.5):
 def drive_label():
     """Front field of an 18.2 GB Wide Ultra2 drive: pale field, blue line, white print on black. 30.9 x 21.9 mm."""
     im, d, s = canvas(30.9, 21.9, (22, 24, 31))
-    d.rectangle((1.0 * s, 1.0 * s, 29.9 * s, 11.8 * s), fill=(178, 181, 190))
+    d.rectangle((1.0 * s, 1.0 * s, 29.9 * s, 11.8 * s), fill=(150, 156, 163))
     d.rectangle((1.0 * s, 11.8 * s, 29.9 * s, 12.7 * s), fill=(58, 88, 190))
     im = done(im)
     k = im.width / 30.9
@@ -103,11 +103,11 @@ def lever():
 
 def spring():
     """Row of contact springs behind the drive's front. 83 x 5.2 mm."""
-    im, d, s = canvas(83, 5.2, (168, 164, 148), 10)
+    im, d, s = canvas(83, 5.2, (30, 30, 33), 10)
     for i in range(13):
         x = 3.2 + i * 6.4
-        d.rectangle(((x + 2.4) * s, 0, (x + 3.3) * s, 5.2 * s), fill=(30, 30, 32))
-        d.ellipse(((x - 1.4) * s, 1.4 * s, (x + 1.0) * s, 3.8 * s), fill=(40, 40, 42))
+        for a, b, c in ((0, 1.2, (126, 122, 108)), (1.2, 2.5, (196, 191, 172)), (2.5, 5.2, (158, 153, 136))):
+            d.rectangle(((x - 2.1) * s, a * s, (x + 2.1) * s, b * s), fill=c)
     return done(im)
 
 

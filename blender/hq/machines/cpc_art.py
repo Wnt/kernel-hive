@@ -13,7 +13,7 @@ WHITE, SLATE, BLACK = (226, 228, 226), (44, 49, 58), (17, 18, 20)
 CAP, INK = (198, 196, 185), (38, 40, 46)
 RED, GREEN, BLUE = (196, 38, 52), (30, 142, 62), (30, 92, 172)
 SQUEEZE = "Helvetica Neue:style=Condensed Black"  # drawn leaning, see `lean`
-SANS, BOLD = "Helvetica Neue:medium", "Helvetica Neue:bold"
+SANS, BOLD, THIN = "Helvetica Neue:medium", "Helvetica Neue:bold", "Helvetica Neue:regular"
 KPPM = 9.0
 SWATCH = {"void": "#050506", "socket": "#1b1c1e", "gold": "#b8a878", "pcb": "#4c4a33", "red": "#5e2a38", "lamp": "#6b2531", "cable": "#3b3f44",
           "groove": "#141517", "slot": "#1b1c1f", "rubber": "#26272a", "brass": "#a98048", "chrome": "#a9abac", "plug": "#2a2d31"}  # fmt: skip
@@ -148,7 +148,7 @@ def drive_label():
     lean(im, 53.6, 12.6, 14, "DISC", 5.3, WHITE, k)
     lean(im, 69.0, 12.6, 17.4, "DRIVE", 5.3, WHITE, k)
     rule(17.6, RED, 0.75)
-    fitted(im, 33.4, 24.8, 28.6, "KEY NUMBERS", SANS, 3.1, WHITE, k)
+    fitted(im, 33.4, 24.8, 28.6, "KEY NUMBERS", THIN, 3.1, WHITE, k)
     wave = []
     n = 47
     for i in range(n):  # a row of small battlements
@@ -157,7 +157,7 @@ def drive_label():
     d.line([(a * k, b * k) for a, b in wave], fill=WHITE, width=round(0.28 * k), joint="curve")
     rule(31.8, WHITE, 0.45)
     x0, y0, u, v = 9.8, 35.1, 75.8 / 18, 20.6 / 5
-    ln = round(0.32 * k)
+    ln = round(0.24 * k)
     for r, line in enumerate(KEYNUM):
         x = x0
         for w, num in line:
@@ -176,16 +176,16 @@ def drive_label():
     rule(65.8, GREEN, 0.7)
     d.rectangle((7.1 * k, 73.2 * k, 88.2 * k, 116.0 * k), outline=WHITE, width=round(0.45 * k))
     rule(78.9, WHITE, 0.4, 7.1, 88.2)
-    fitted(im, 23.0, 77.7, 49.2, "MASTER COLOUR CHART", SANS, 3.0, WHITE, k)
+    fitted(im, 23.0, 77.7, 49.2, "MASTER COLOUR CHART", THIN, 3.0, WHITE, k)
     for x in (34.0, 61.1):
         d.line((x * k, 78.9 * k, x * k, 116 * k), fill=WHITE, width=round(0.4 * k))
     for i, c in enumerate(COLOURS):
         col, r = divmod(i, 9)
         x, y = (8.1, 35.2, 62.2)[col], 82.4 + r * 3.97
         for s, q in ((str(i), 0), (c, (3.0, 3.6, 3.7)[col])):
-            f = art.font(SANS, 2.0 / 0.72 * k)
+            f = art.font(THIN, 2.0 / 0.72 * k)
             w = f.getlength(s) / k * 0.8
-            fitted(im, x + q, y, w, s, SANS, 2.0, WHITE, k)
+            fitted(im, x + q, y, w, s, THIN, 2.0, WHITE, k)
     rule(120.5, BLUE, 1.0)
     lean(im, 62.2, 130.9, 24.2, "CPC6128", 5.3, WHITE, k)
     return done(im)

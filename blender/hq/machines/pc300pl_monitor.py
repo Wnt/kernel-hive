@@ -191,8 +191,8 @@ def vents(m, cells):
 
 
 LABEL = (-62.0, 98.0, 74.0, 118.0)  # recess for the rating label: x0, x1, z0, z1 over the head's foot
-CORDS = (28.0, 98.0, 40.0, 74.0)
-MAINS, VIDEO = (78.0, 55.0), (48.0, 55.0)  # x, z over the foot
+CORDS = (0.0, 98.0, 40.0, 74.0)  # ends under the rule between the label's middle and right columns (M/04)
+MAINS, VIDEO = (50.0, 55.0), (21.0, 55.0)  # x, z over the foot
 
 
 def rear(m, arts):
@@ -216,7 +216,7 @@ def rear(m, arts):
         ring = ports.circle(r, 12, x, z + h)
         out.append(geo.loft("collar", [geo.xz(ring, y1 - 17.6), geo.xz(ring, y1 - 9)], m["cord"], False, True))
         geo.shade(out[-1], math.radians(40))
-    out.append(mark(m, arts, "hipot", 9, (52, y1 - 8.2, z + 20), (-1, 0, 0), (0, 0.4, 1)))
+    out.append(mark(m, arts, "hipot", 9, (23, y1 - 8.2, z + 20), (-1, 0, 0), (0, 0.4, 1)))
     cells = []
     f = y1 - 1.95
     for x in xl:

@@ -84,7 +84,7 @@ def front(m, arts):
     out = [ob]
     # surround: flat band, then a steep wall back to the glass, whose face it follows
     t = m["trim"]
-    a = bow(SUR[0] - 2.2, SUR[1] - 2.2, 5.0, 0.4, 3.6, 1.3)
+    a = bow(SUR[0] - 1.2, SUR[1] - 1.2, 5.4, 0.4, 3.6, 1.3)
     deep = bow(SEEN[0], SEEN[1], 3, *BOW)
 
     def out_by(g, y):
@@ -98,7 +98,7 @@ def front(m, arts):
         [
             [p + geo.Vector((0, 8, 0)) for p in a],
             [p + geo.Vector((0, 0.4, 0)) for p in a],
-            bow(SUR[0] - 3.0, SUR[1] - 3.0, 4.6, 0.4, 3.6, 1.3),
+            bow(SUR[0] - 2.2, SUR[1] - 2.2, 5.0, 0.4, 3.6, 1.3),
             *ridge,
             lip,
             behind,
@@ -133,14 +133,14 @@ def front(m, arts):
     out += switch(m, arts)
     for n, x, w in (("s_sun", 36.5, 8), ("s_contrast", 78.5, 6)):
         out.append(geo.decal("sign", w, w, (x, -0.05, Z(17.2)), (1, 0, 0), (0, 0, 1), m["decal"], arts[n][0]))
-    # two wheels in a shallow notch under the edge, seen only as flat arcs
+    # two milled wheels in a shallow notch under the edge: from the front only the lowest millimetre of each shows
     geo.cut(ob, [geo.box("s", (80.4, 40, 4), (57.2, 5, Z(-2.2)), None, 0)], k)
-    for x, y, low in ((36.5, 8.5, 2.9), (78.5, 13.5, 0.9)):
+    for x, y, low in ((32.0, 12.5, 0.5), (78.0, 12.5, 1.5)):
         arc = [
-            (x + 35 * math.sin(a), Z(35 - low - 35 * math.cos(a)))
-            for a in (math.radians(-36 + 4 * i) for i in range(19))
+            (x + r * math.sin(a), Z(35 - low - r * math.cos(a)))
+            for r, a in ((35 - 0.7 * (i % 2), math.radians(-23 + i)) for i in range(47))
         ]
-        out.append(geo.prism("wheel", arc, "y", y - 2, y + 2, k))
+        out.append(geo.prism("wheel", arc, "y", y - 2.5, y + 2.5, m["trim"]))
     return out, glass, rim
 
 
@@ -210,9 +210,12 @@ def body(m, arts):
 def rear(m, arts, h):
     """Four groups of nine ribbed channels with their holes, the label, the strip with inlet and cable hole."""
     k, out, y = m["mon"], [], D
-    pitch, z0 = 6.62, 147.0
-    xs = [g * 72.6 + (i - 4) * pitch for g in (-1.5, -0.5, 0.5, 1.5) for i in range(9)]
-    geo.cut(h, [geo.box("s", (4.0, 4.4, 88), (x, y, Z(z0)), None, 0) for x in xs], k)
+    pitch, z0 = 6.6, 147.0
+    xs = [(g * 11 + i - 4) * pitch for g in (-1.5, -0.5, 0.5, 1.5) for i in range(9)]
+    blind = [
+        (g * 11 + i) * pitch for g in (-1, 0, 1) for i in (-0.5, 0.5)
+    ]  # two channels without holes between the groups
+    geo.cut(h, [geo.box("s", (4.0, 4.4, 88), (x, y, Z(z0)), None, 0) for x in xs + blind], k)
     geo.cut(
         h,
         [geo.box("s", (2.6, 14, 3.8), (x, y, Z(z0 + 2.0 + 12.4 * j)), None, 0) for x in xs for j in range(7)],

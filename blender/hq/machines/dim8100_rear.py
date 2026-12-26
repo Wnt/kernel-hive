@@ -88,6 +88,7 @@ def io(m, arts):
     for q in de9:
         if q.name.startswith("dface"):
             q.data.materials[0] = m["teal"]
+            geo.move(q, (0, 0.6, 0))  # in front of the flange
     out += upright(de9, 80.3, 325.7, -90)
     for x, name in ((79.0, "ps2v"), (63.7, "ps2g")):
         out += ps2(m, arts, x, 230.5, y, name)

@@ -4,13 +4,12 @@ Sources: deskpro386.sources.md, "Inside".
 """
 
 import art
-
 from machines import deskpro386_layout as lay
 from machines import deskpro386_mark as mark
 from machines.gateway_labels import HEAVY, SANS, Draft
 
 Image, ImageDraw = art.Image, art.ImageDraw
-INK = (38, 38, 40)
+INK = (24, 24, 26)
 
 
 def left(p, a, h, s, mm, ink=INK, spec=SANS):
@@ -33,6 +32,8 @@ def chips():
 
 def system_label(k=8):
     """Drawing of the board and table of its switches: 170 x 109 mm on the plate over the diskette drive. The photo has SWTCH."""
+    from PIL import ImageFilter
+
     p = Draft(0, 0, 170, 109, k, (232, 231, 226))
     x0, y0, x1, y1 = *p.xy(4.5, 104.5), *p.xy(165.5, 4)
     p.d.rounded_rectangle((x0, y0, x1, y1), 7 * k, outline=INK, width=2)
@@ -107,7 +108,9 @@ def system_label(k=8):
     logo = mark.mask(p.im.size, mark.COMPAQ, x, y, 3.2 * k)
     p.im.paste(Image.new("RGB", p.im.size, INK), (0, 0), logo)
     p.d.line((*p.xy(113, 6.8), *p.xy(155, 6.8)), fill=INK, width=5)
-    return p.im
+    return Image.blend(
+        p.im, p.im.filter(ImageFilter.MinFilter(3)), 0.8
+    )  # the print of the photo is heavier than the font
 
 
 def bars(p, rng, a, h, w, n, step, t, ink):

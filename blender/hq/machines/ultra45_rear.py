@@ -9,6 +9,7 @@ import math
 import geo
 import ultra
 import ultra_ports as ports
+from machines import ultra45_live as live
 from machines.ultra45_case import B, H, XO, block, layers, paint, pierced, rect
 
 PANEL = B - 3.0  # plane of the pierced panel, inside the folded rim
@@ -241,7 +242,11 @@ def network(m, arts, x, z, y):
     """Shielded double RJ45 housing."""
     a, b = rect(x - 7.7, x + 7.7, z - 16.8, z + 16.8), rect(x - 6.8, x + 6.8, z - 15.3, z + 15.3)
     loops = [geo.xz(a, y - 0.5), geo.xz(a, y + 1.5), geo.xz(b, y + 1.5), geo.xz(b, y + 0.7)]
-    return [geo.loft("rj", loops, m["steel"], False, False), ports.plate(m, arts, "rj2", b, y + 0.75)]
+    p = [geo.loft("rj", loops, m["steel"], False, False), ports.plate(m, arts, "rj2", b, y + 0.75)]
+    for what, colour, dz in live.NETWORK:
+        lens = block("live_lamp_" + what, x - 5.95, x - 3.25, y + 0.6, y + 0.95, z + dz - 1.35, z + dz + 1.35, None)
+        p.append(paint(lens, m, arts, colour))
+    return p
 
 
 def cards(m, arts):

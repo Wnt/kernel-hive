@@ -217,20 +217,20 @@ def media(m, arts, legends):
     p.append(geo.loft("lip", [ring(0, 1.2), ring(0, 0.2), ring(0.35, -0.15), ring(0.7, 0.0), ring(0.95, 1.2), ring(0.95, 5)],
                       m["silver"], False, False))  # fmt: skip
     p.append(geo.loft("slit", [ring(0.95, 4.4)], m["dark"], True, False))
-    ej = geo.prism("eject", rect(*eject, 1.55, 4), "y", y - 1.0, y + 4, m["silver"])
+    ej = geo.prism("live_button_cd", rect(*eject, 1.55, 4), "y", y - 1.0, y + 4, m["silver"])
     geo.bevel(ej, 0.5, 2, 50)
     p.append(ej)
     p.append(
         geo.loft(
-            "power",
+            "live_button_power",
             [geo.xz(circle(CTRL["power"], CZ, r, 28), y + q) for r, q in ((3.6, 1.5), (3.6, -0.6), (3.15, -1.1))],
             m["silver"],
             False,
             True,
         )
     )
-    for k, c in (("ok", "green"), ("fault", "amber")):
-        p.append(paint(geo.cylinder(k, 2.1, y + 0.15, y + 4, "y", None, (CTRL[k], CZ), 18, 0.35), m, arts, c))
+    for k, name, c in (("ok", "live_lamp_power", "green"), ("fault", "fault", "amber")):
+        p.append(paint(geo.cylinder(name, 2.1, y + 0.15, y + 4, "y", None, (CTRL[k], CZ), 18, 0.35), m, arts, c))
     for x in CTRL["usb"]:
         out, inn = (
             rect(x - 7.05, x + 7.05, CZ - 2.95, CZ + 2.95, 0.3, 1),
