@@ -34,7 +34,7 @@
         "kbd_reset": "Escape",
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
-        "validated": false,
+        "validated": true,
         "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu. No network exec channel."
       }
     },
@@ -164,10 +164,11 @@
           "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
           "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
           "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
-          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch"
+          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch",
+          "streamhost/qemu-patches/lemu/0007-rage-pro-redraw-only-what-changed.patch"
         ],
         "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
-        "binarySha256": "1d010910aa80a0e32704f007f5454376d1f60ed67b3177e30cd93ba7eea9b9a4",
+        "binarySha256": "3dc31d2865d33e1575238905ac309e4b17aec915ba9a7af42f68a665f29441a1",
         "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. The installed binary was cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
       }
     }
@@ -178,8 +179,8 @@
     "touch": false,
     "resetMode": "loadvm",
     "snapshot": "golden",
-    "mouse": "UNVERIFIED",
-    "keyboard": "UNVERIFIED",
+    "mouse": "PASS on the hidden station 2026-12-26, through the daemon (artistctl -> kh-ptr): targets 200,200 and 1000,300 on the framebuffer, a click in the terminal took the focus. Not yet tried from a browser.",
+    "keyboard": "PASS on the hidden station 2026-12-26, through the daemon: uname -a; dtcalc & typed in the terminal opened the calculator. Not yet tried from a browser.",
     "fixture": "Solaris 9 CDE desktop as root, 1280x1024 in 24 bits: Solaris Management Console, Firefox 2 on the local Apache page, prstat and a terminal"
   },
   "spa": {

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "p5550q",
+  "era_year": 2005,
+  "stationDir": "p5550q",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 147,
+        "prelude": "",
+        "value": {
+          "key": "p5550q",
+          "script": "tiles/p5550q.sh",
+          "outputDir": "streamhost/assets/p5550q",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "p5550q-base.qcow2 (AIX 5.3 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/p5550q.md",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "p5550q",
+      "value": {
+        "os": "AIX 5.3 TL12 (LEMU pseries, POWER7 in POWER6 mode)",
+        "win": "qemu",
+        "mouse": "cde-desktop",
+        "kbd": "term:dtterm",
+        "kbd_reset": "Escape",
+        "kbd_note": "the Terminal window at the lower right has a root shell",
+        "audio_trigger": null,
+        "validated": false,
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the ES1000 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu. No network exec channel."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/p5550q",
+      "qmp": "/data/vms/streamhost/stations/p5550q/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54250,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 147,
+    "bindingOrder": 152,
+    "goldenOrder": 147,
+    "bringUpGroup": 7,
+    "signalOrder": 147,
+    "actionMapOrder": 57,
+    "stationsManifestPrelude": "\n# p5550q (slot 250): IBM System p5 550Q's stand-in, AIX 5.3 / CDE on LEMU pseries, TCG. Hidden.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54250,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "artistctl",
+      "method": "qemu-khptr-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "usb-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 250
+  },
+  "guestDoc": "docs/guests/p5550q.md",
+  "credentialsRef": "guest/p5550q",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "p5550q",
+      "SH_QMP": "/data/vms/streamhost/stations/p5550q/qmp.sock",
+      "SH_PORT": "54250",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/p5550q/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/p5550q/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 152,
+    "vmidLabel": 250,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "p5550q",
+        "--vmid",
+        "250",
+        "--udp",
+        "54250",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "artistctl",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/p5550q/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/p5550q/station.env.fixture"
+      ],
+      "deviceSetId": "p5550q-lemu-pseries-es1000-1280x1024",
+      "launcher": "streamhost/stations/p5550q/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/p5550q/station.env.fixture",
+      "binary": "/opt/qemu-lemu/bin/qemu-system-ppc64",
+      "machine": "pseries",
+      "accel": "tcg",
+      "cpu": "power7_v2.3",
+      "memoryMB": 1024,
+      "smp": 1,
+      "vga": "none",
+      "deviceSetSummary": [
+        "/opt/qemu-lemu/bin/qemu-system-ppc64",
+        "-M pseries,ic-mode=xics,usb=off,max-cpu-compat=power6,cap-hpt-max-page-size=16M -cpu power7_v2.3 -smp 1 -m 1G",
+        "-display dbus,p2p=on -audio none -vga none",
+        "nvramrc with device-tree fixes and an ES1000 firmware driver (in the launcher)",
+        "two spapr-vscsi buses: an empty CD drive, and -drive file=$D/disk.qcow2 (overlay on assets/p5550q/p5550q-base.qcow2)",
+        "-device ati-vga,model=es1000,romfile=,addr=0,guest_hwcursor=true",
+        "-device nec-usb-ohci,addr=1 with usb-kbd and usb-mouse",
+        "-nic user,model=spapr-vlan,restrict=on",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0,gain-x100=50,knee=65,knee-gain-x100=800 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set, and loads on labhost"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-lemu",
+        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
+        "patches": [
+          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
+          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
+          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch"
+        ],
+        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
+        "binarySha256": "dcf7859970cd96ed53ab2314bb4c9ecac9d07689eb434eb1a3d031656f5c2bf9",
+        "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. The installed binary was cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "p5550q",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "UNVERIFIED",
+    "keyboard": "UNVERIFIED",
+    "fixture": "AIX 5.3 CDE desktop as root, 1280x1024: Web-based System Manager, Firefox 2 on the local AIX commands reference, vmstat and a terminal"
+  },
+  "spa": {
+    "archetypeId": "sparc-pizzabox",
+    "transport": "streamhost",
+    "accentColor": "#4f93a8",
+    "eraLabel": "2005 · IBM System p5 550Q · AIX 5.3 and CDE",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "p5550q",
+    "displayName": "IBM System p5 550Q",
+    "year": 2005,
+    "lineage": "RS/6000 → pSeries → System p5 → Power Systems",
+    "arch": "POWER, 64-bit",
+    "ramMB": 1024,
+    "era": "2000s",
+    "accent": "#4f93a8",
+    "eraSoftware": [
+      "AIX 5.3",
+      "CDE, the Common Desktop Environment",
+      "Web-based System Manager",
+      "SMIT",
+      "Firefox 2"
+    ],
+    "periodBrowser": "Firefox 2",
+    "iconicApps": [
+      "Web-based System Manager",
+      "CDE Front Panel",
+      "smitty",
+      "Firefox",
+      "dtterm"
+    ],
+    "blurb": "IBM's black tower for the back office, with AIX 5.3 and the CDE desktop. The System Manager, a web browser with IBM's book of commands, a running vmstat and a terminal are already open.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is a general IBM pSeries, not the p5 550Q itself. No network: Firefox shows the manual on the machine's own disk."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu",
+    "driver": "pseries"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is a ready-made AIX 5.3 installation, carried in by hand; docs/guests/p5550q.md has its origin and hashes."
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New on 26 December 2026. It waits for the lead's look at the pictures and a test in the browser; drop this block to announce it.",
+    "since": "2026-12-26"
+  }
+}
