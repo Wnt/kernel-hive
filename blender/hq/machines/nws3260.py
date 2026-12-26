@@ -45,7 +45,7 @@ def materials(a):
     g = {"grain": f"{a}/nws_grain"}
     m = {
         "shell": pl.material("shell", "#626467", 0.62, normal=0.1, **g),
-        "mshell": pl.material("mshell", "#4c4c47", 0.66, normal=0.14, **g),
+        "mshell": pl.material("mshell", "#50514c", 0.66, normal=0.14, **g),
         "zinc": pl.material("zinc", "#b9b4a7", 0.42, 0.6),
         "steel": pl.material("steel", "#c2c3c0", 0.32, 0.9),
         "key": pl.material("key", "#d9d8d1", 0.55, tex=f"{a}/nws_keys.png"),

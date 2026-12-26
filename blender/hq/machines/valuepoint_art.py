@@ -10,12 +10,15 @@ import random
 
 import art
 
+from machines.deskpro386_art import Sheet
+from machines.deskpro386_art import gs_mark as solid_gs
+
 INK, PAPER, BLUE = (30, 31, 35), (222, 221, 212), (42, 56, 114)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"black": "#1d1e21", "void": "#070708", "dark": "#2a2b2e", "socket": "#222326", "teal": "#2f4650", "red": "#b5231f", "ledoff": "#26282a",
           "green": "#8fd43c", "gold": "#b7995a", "rubber": "#3a3936", "thumb": "#6b3a2f", "vcable": "#4a4f52", "kcable": "#777262", "mcable": "#c9c3b4",
           "beige": "#cbbf9c", "beigelow": "#a89d7c", "button": "#dedbd0", "blank": "#a7a69f", "wire": "#8f3a34", "floor": "#c9c3b0", "led": "#9adf3e",
-          "mseat": "#878a81", "joint": "#8c7e6b", "tin": "#f1f2ef", "lockface": "#a6aaac", "bar": "#6c675a"}  # fmt: skip
+          "mseat": "#878a81", "joint": "#8c7e6b", "tin": "#f1f2ef", "lockface": "#a6aaac", "bar": "#a39d8c"}  # fmt: skip
 
 # bar by bar: (x at top left, x at top right, x at bottom right, x at bottom left)
 _I = [[(0, 173, 173, 0)]] * 2 + [[(43, 131, 131, 43)]] * 4 + [[(0, 173, 173, 0)]] * 2
@@ -279,8 +282,9 @@ def label_8513():
     fitted(im, k, (32.4, 16.2, 45.4, 27.0), "TÜV", 0.16, heavy=13)
     write(d, k, 34.6, 29.3, 1.8, "RHEINLAND", "Nimbus Sans:bold")
     d.rounded_rectangle((47.6 * k, 16.4 * k, 62.6 * k, 30.4 * k), 3 * k, outline=(120, 116, 100), width=round(0.2 * k))
-    write(d, k, 47.8, 29.4, 11.6, "G", "Nimbus Sans:bold")
-    write(d, k, 54.4, 25.4, 11.6, "S", "Nimbus Sans:bold")
+    mark = Sheet(16, 14, k, (214, 205, 180))
+    solid_gs(mark, 1.2, 0.4, 0.113)
+    im.paste(mark.im.crop((0, 0, 14 * mark.k, 12 * mark.k)).resize((14 * k, 12 * k), art.Image.LANCZOS), (round(48.2 * k), round(17.4 * k)))
     for i, t in enumerate(("S", "D", "N", "FI")):
         ringed(d, k, 34.8 + 8.35 * i, 33.4, 2.45, t, 3.0)
     write(d, k, 1.8, 40.4, 2.85, "DESIGN PROTECTION APPLIED FOR")
