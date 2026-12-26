@@ -164,9 +164,12 @@ line has `one_page` and the exchange passes on "that was the last page". Without
    Import, Other Address Book), and `EFAXGTK`, which is `~/.efax-gtk_addressbook`. Microsoft Fax on 95 and 98 has no import: type the entries
    once (Address Book, New Entry, Fax) and copy the `.pab` file to the other one. Mail in
    3.11 has none either: Mail, Address Book, New, Microsoft At Work Fax.
-   The printer needs nothing: its launcher writes the book through the printer's web page
-   after every start (`phonebook.py --printer`, unit `kh-hpm477-phonebook`), so neither its
-   seed nor its checkpoint knows the names.
+   The printer needs nothing: after every start its launcher marks the fax as set up, so its
+   Fax button opens the number pad and not HP's wizard, and writes the book through the
+   printer's web page (`phonebook.py --printer`, unit `kh-hpm477-phonebook`). Neither its
+   seed nor its checkpoint knows of either.
+   A line that answers without a modem of its own (`kind: sound`) must send the 2100 Hz answer
+   tone: the printer hears nothing before it, computers do not mind.
 4. Leave the fax program running in the checkpoint. Microsoft Fax answers only while the
    Inbox is open (Mail in 3.11, minimised is enough), FaxWorks only while its window exists (minimised is enough) and after
    Fax, Receive, All calls. The Windows 2000 and XP services need no window.
