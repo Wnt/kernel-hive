@@ -275,7 +275,7 @@ def hood(m, arts):
     def lay(k, lift):
         return [cap_at(x, y, lift) if y < cap_point(x, 1).y else geo.Vector((x, y, cap_point(x, 1).z + lift)) for x, y in plan(k)]
 
-    out.append(geo.loft("hood_gap", [lay(1.045, 0.05), lay(0.97, 0.12)], m["dark"], False, False))
+    out.append(geo.loft("hood_gap", [lay(1.02, 0.05), lay(0.97, 0.12)], m["dark"], False, False))
     base = [geo.Vector((x, y, 368.4)) for x, y in plan(1.0)]
     out.append(geo.loft("hood_tongue", [base, lay(1.0, 0.0), lay(0.985, 0.9), lay(0.94, 1.5), lay(0.85, 1.7), lay(0.45, 1.7)], m["tongue"], False, True))
     rect, asp = arts["tongueq"]

@@ -246,7 +246,7 @@ def _dplate(m, x, z, w, h, screws, y):
         right = [(half, -w / 2 - d), (half, -r), *ear, (half, r), (half, w / 2 + d)]
         return [*right, *((-a, -b) for a, b in right)]
 
-    gap = geo.face("dgap", [(a, 0.08, b) for a, b in cut(0.6)], (0, 1, 0), m["void"])
+    gap = geo.face("dgap", [(a, 0.08, b) for a, b in cut(0.1)], (0, 1, 0), m["void"])
     flange = geo.prism("dflange", cut(-0.5), "y", 0.0, 0.35, m["steel"])
     out = [gap, flange]
     c = ports.circle
@@ -270,7 +270,7 @@ def slots(m, arts):
     """Four card slots behind their frame; the graphics card is in the second, the others are closed."""
     out = [geo.box("slot_back", (112, 0.8, 91), (21.5, -9.4, 17), m["galv"], 0)]
     for n, z in enumerate(SLOTS):
-        out.append(geo.box("bracket", (102, 0.9, 13.6), (16.4, -8.0, z - 6.8), m["cover"], 0.3, 1))
+        out.append(geo.box("bracket", (102, 0.9, 13.6), (16.4, -8.0, z - 6.8), m["steel"], 0.3, 1))
         out += [geo.box("tab_slot", (5.6, 0.3, 10.5), (73.0, -8.9, z - 5.5), m["void"], 0), geo.box("tab_leg", (1.6, 1.0, 7.6), (72.8, -8.7, z - 4.0), m["galv"], 0)]
         if n < 3:
             out.append(geo.prism("slot_rib", geo.rrect(86, 3.0, 1.5, 2, 23.4, z - 10.0), "y", -9.2, -7.2, m["galv"]))
