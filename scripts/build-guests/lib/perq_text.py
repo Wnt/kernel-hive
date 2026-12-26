@@ -26,6 +26,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import posboot
 import posfs
 import poslink
 
@@ -43,10 +44,15 @@ MINT_SKIP = re.compile(
 APPS_FROM = ("boot>prose>", "boot>dp>")
 APPS = ["3Prose.seg", "DP.Seg", "DPHelp", "DP.Commands", "Circle.Bin"]
 APPS += [f"{n}.SEG" for n in ("PopWindow", "FindSymbols", "AllocSupport", "Magnifier", "PressSupport")]
+# The Canon laser printer: CPrint for text, ScreenDump for what the screen shows
+APPS += ["CIOCX.Bin", "CIOSidCX.Bin", "Can40.Kst", "Can40p.Kst", "FGO.Kst"]
+APPS += ["CPrint.seg", "ModCPrint.seg", "CPrintSwitch.Seg", "Canon.seg", "CanonBlock.seg", "CanonUtils.seg"]
+APPS += ["EServeDefs.Seg", "InFile.Seg", "ScreenDump.Seg"]
+PRINTER = "SIDCX.seg"
 
 PROFILE = "boot>Default.Profile"
 PROFILE_LINES = [
-    (b"#Login", f"    /SetSearch=sys:{APPS_TO} /SetSearch=sys:{MINT_TO}\r\n"),
+    (b"#Login", f"    /SetSearch=sys:{APPS_TO} /SetSearch=sys:{MINT_TO}\r\n#SID CanonCX\r\n"),
     (
         b"EDIT [file]",
         """run' PEPPER    F F 8  PEPPER [file]        Edit -file- with word wrap and windows\r
@@ -157,7 +163,20 @@ def main(argv):
     for name, fid in listing(g6, "boot>"):
         if name in APPS:
             disk.put(APPS_TO + name, g6.read(fid))
-    for folder, program, run in ((MINT_TO, "mint.scr", "mint"), (APPS_TO, "3Prose", "3Prose"), (APPS_TO, "DP", "DP")):
+        if name == PRINTER:
+            disk.put("boot>SIDCX.SEG", g6.read(fid))
+    system = posboot.System(posboot.read(disk, posboot.SYSTEM_RUN))
+    for module in ("SIDCX", "AlignMemory"):
+        system.install(disk, "sys:boot>" + module)
+    system.bind()
+    posboot.install(disk, system)
+    for folder, program, run in (
+        (MINT_TO, "mint.scr", "mint"),
+        (APPS_TO, "3Prose", "3Prose"),
+        (APPS_TO, "DP", "DP"),
+        (APPS_TO, "CPrint", "CPrint"),
+        (APPS_TO, "ScreenDump", "ScreenDump"),
+    ):
         disk.put(f"{folder}{run}.RUN", poslink.Linker(disk, folder).link(program))
     _, folder, name, _ = disk.resolve(PROFILE)
     disk.put(PROFILE, profile(disk.read(disk.find(folder, name)[0])))

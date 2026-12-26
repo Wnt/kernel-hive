@@ -109,6 +109,9 @@ chmod u+rw "$WD/Disks/$DISK"
 # Accent boot from the shared s6lisp disk.
 {
   cat <<CFG
+settings canon resolution 300
+settings canon output format png
+settings canon paper size usletter
 configure
 default
 name perq
@@ -123,6 +126,7 @@ option board OIO
 option add Link
 option add Ether
 option add Tape
+option add Canon
 drive 0 Floppy
 drive 1 Disk14Inch Disks/$DISK
 drive 2 Unused
