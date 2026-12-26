@@ -37,13 +37,18 @@ def crown(y):
 
 def mouse(m, arts):
     """A block with one curved palm end, its button end cut off by a flat slope that meets the top in a crisp crease."""
+
     def lp(d, z):
         return geo.xy(outline(d), z)
 
     def top(d, a):
         return [geo.Vector((x, y, crown(y) - a)) for x, y in outline(d)]
 
-    ob = geo.loft("mouse", [lp(1.2, 0.5), lp(0.3, 1.6), lp(0, 4), *[top(3.6 + i, a) for i, a in reversed(geo.edge_arc(2.4, 4))]], m["mscase"])
+    ob = geo.loft(
+        "mouse",
+        [lp(1.2, 0.5), lp(0.3, 1.6), lp(0, 4), *[top(3.6 + i, a) for i, a in reversed(geo.edge_arc(2.4, 4))]],
+        m["mscase"],
+    )
     a, b = geo.Vector((0, 30.0, crown(30))), geo.Vector((0, 52.6, 3.0))
     run, mid = (a - b).normalized(), a.lerp(b, 0.47)
     n = geo.Vector((0, -run.z, run.y))
@@ -54,13 +59,27 @@ def mouse(m, arts):
     geo.shade(ob, math.radians(32))
     out = [ob]
     for s in (-1, 1):
+
         def lay(w, h, r, up, s=s):
             return [mid + geo.Vector((s * 9.4 + x, 0, 0)) + run * y + n * up for x, y in geo.rrect(w, h, r, 5)]
 
-        out.append(geo.loft("button", [lay(11.8 - 2 * i, 20.5 - 2 * i, 2.8 - i * 0.6, h) for i, h in ((0, -2), (0, 1.3), (0.4, 2.0), (1.1, 2.4), (2.2, 2.55))], m["msgreen"], False, True))
+        out.append(
+            geo.loft(
+                "button",
+                [
+                    lay(11.8 - 2 * i, 20.5 - 2 * i, 2.8 - i * 0.6, h)
+                    for i, h in ((0, -2), (0, 1.3), (0.4, 2.0), (1.1, 2.4), (2.2, 2.55))
+                ],
+                m["msgreen"],
+                False,
+                True,
+            )
+        )
         out.append(geo.loft("bgap", [lay(12.7, 21.4, 3.2, h) for h in (-1, 0.1)], m["void"], False, True))
     rect, asp = arts["ms"]
-    out.append(geo.decal("sign", 21, 21 / asp, (-9, -33.5, crown(-33.5) + 0.08), (1, 0, 0), (0, 1, 0.05), m["decal"], rect))
+    out.append(
+        geo.decal("sign", 21, 21 / asp, (-9, -33.5, crown(-33.5) + 0.08), (1, 0, 0), (0, 1, 0.05), m["decal"], rect)
+    )
     hole = [geo.Vector((x, 0, 0)) + b + run * (5.2 + y) + n * 0.12 for x, y in ports.circle(3.0, 20)]
     out.append(geo.loft("chole", [[p - n for p in hole], hole], m["void"], False, True))
     return out
@@ -74,7 +93,12 @@ def sleeve(m, mat, x, z, y0, y1, d0, d1, ribs):
     st, step = [], (y1 - y0) / ribs
     for i in range(ribs):
         r, y = (d0 + (d1 - d0) * i / ribs) / 2, y0 + i * step
-        st += [(ports.circle(r, 16), y), (ports.circle(r, 16), y + step * 0.62), (ports.circle(r - 0.9, 16), y + step * 0.66), (ports.circle(r - 0.9, 16), y + step)]
+        st += [
+            (ports.circle(r, 16), y),
+            (ports.circle(r, 16), y + step * 0.62),
+            (ports.circle(r - 0.9, 16), y + step * 0.66),
+            (ports.circle(r - 0.9, 16), y + step),
+        ]
     ob = ports.turned("relief", st, m[mat], x, z, False, True)
     geo.shade(ob, math.radians(40))
     return ob
@@ -89,14 +113,32 @@ def body(m, name, mat, x, z, st):
 
 def ps2_plug(m, x, z, y):
     """Cord leaves at y + 30."""
-    st = [(10.4, 10.4, 5.19, y), (10.4, 10.4, 5.19, y + 3.5), (12.4, 11.4, 4, y + 4.1), (12.4, 11.4, 4, y + 20), (10.6, 9.8, 4, y + 21)]
+    st = [
+        (10.4, 10.4, 5.19, y),
+        (10.4, 10.4, 5.19, y + 3.5),
+        (12.4, 11.4, 4, y + 4.1),
+        (12.4, 11.4, 4, y + 20),
+        (10.6, 9.8, 4, y + 21),
+    ]
     return [body(m, "mdplug", "cord", x, z, st), sleeve(m, "cord", x, z, y + 20.8, y + 30, 8, 6.4, 3)]
 
 
 def video_plug(m, x, z, y):
     """Cord leaves at y + 54."""
-    out = [body(m, "dplug", "cable", x, z, [(30, 14, 1.6, y + 5.6), (31, 15, 2.2, y + 6.4), (31, 15, 2.2, y + 35.5), (28, 13, 3, y + 38)])]
-    out += [sleeve(m, "cable", x, z, y + 37.5, y + 54, 12.4, 9.4, 4), geo.box("dnose", (15.2, 5.6, 7.0), (x, y + 2.9, z - 3.5), m["steel"], 0.6, 1)]
+    out = [
+        body(
+            m,
+            "dplug",
+            "cable",
+            x,
+            z,
+            [(30, 14, 1.6, y + 5.6), (31, 15, 2.2, y + 6.4), (31, 15, 2.2, y + 35.5), (28, 13, 3, y + 38)],
+        )
+    ]
+    out += [
+        sleeve(m, "cable", x, z, y + 37.5, y + 54, 12.4, 9.4, 4),
+        geo.box("dnose", (15.2, 5.6, 7.0), (x, y + 2.9, z - 3.5), m["steel"], 0.6, 1),
+    ]
     for s in (-1, 1):
         t = [(ports.circle(r, 16), y + d) for r, d in ((2.4, 37), (2.4, 49.4), (1.8, 50))]
         out.append(ports.turned("dthumb", t, m["cable"], x + s * 12.5, z, False, True))
@@ -105,10 +147,22 @@ def video_plug(m, x, z, y):
 
 def mouse_plug(m, x, y, z):
     """The mouse's flat DB-25 hood on a slim DB-25 to DE-9 adapter, long enough to hold the hood behind the video plug. Cord leaves at y + 113."""
-    s = [(30, 12.4, 2, y + 5.8), (31, 13, 2.4, y + 6.6), (31, 13, 2.4, y + 55), (53, 14, 2.4, y + 64), (53, 14, 2.4, y + 68)]
+    s = [
+        (30, 12.4, 2, y + 5.8),
+        (31, 13, 2.4, y + 6.6),
+        (31, 13, 2.4, y + 55),
+        (53, 14, 2.4, y + 64),
+        (53, 14, 2.4, y + 68),
+    ]
     nose = geo.box("dnose", (15.2, 5.8, 7), (x, y + 3, z - 3.5), m["steel"], 0.6, 1)
     rim = geo.box("dnose", (53, 2.4, 12.4), (x, y + 69.2, z - 6.2), m["steel"], 0.6, 1)
-    hood = [(53.2, 14.2, 1.6, y + 70.4), (54, 15, 2, y + 71), (54, 15, 2, y + 103), (54, 12, 2, y + 112), (52.6, 10.6, 1.6, y + 113)]
+    hood = [
+        (53.2, 14.2, 1.6, y + 70.4),
+        (54, 15, 2, y + 71),
+        (54, 15, 2, y + 103),
+        (54, 12, 2, y + 112),
+        (52.6, 10.6, 1.6, y + 113),
+    ]
     return [body(m, "adapter", "hood", x, z, s), nose, rim, body(m, "mshood", "mscase", x, z, hood)]
 
 
@@ -151,5 +205,8 @@ def far(mat):
         p = outline(d, 3)
         return p[:3] + p[6:23:4] + p[-3:]
 
-    lps = [[(x, min(y, e), z if z < 9 else crown(min(y, e))) for x, y in half(d, z)] for d, z, e in ((0, 0.5, 53), (3.6, 30, 30), (5, 30, 30))]
+    lps = [
+        [(x, min(y, e), z if z < 9 else crown(min(y, e))) for x, y in half(d, z)]
+        for d, z, e in ((0, 0.5, 53), (3.6, 30, 30), (5, 30, 30))
+    ]
     return [geo.loft("f", [[geo.Vector(p) for p in lp] for lp in lps], mat, False)]

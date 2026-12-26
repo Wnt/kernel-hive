@@ -13,11 +13,11 @@ import geo
 import keyboard as kb
 import ports
 
-from machines import place
+from machines import ibm_live, place
 from machines import rs6000_art as print_art
 from machines import valuepoint_modelm as kbd
 
-KEYS = (-300, -392, 0)
+KEYS = (-345, -392, 0)  # clear of the front door when it lies open
 MOUSE = (62, -400, 0)
 GREEN, BROWN = (40, 130, 92), (122, 88, 92)
 SWATCH = {
@@ -115,7 +115,7 @@ def keyboard(m, arts):
         parts = kbd.keyboard(m, arts)
     finally:
         kb.caps, kbd.keys = caps, plain
-    return [p for p in parts if not p.name.startswith(("p_vp_klabel", "kslit"))]
+    return [p for p in parts if not p.name.startswith(("p_vp_klabel", "kslit"))] + ibm_live.lock_lamps(m, arts)
 
 
 # --- mouse ------------------------------------------------------------------

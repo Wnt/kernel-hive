@@ -11,6 +11,7 @@ import keyboard as kb
 import ports
 
 from machines import deskpro386_art as print_art
+from machines import deskpro386_live as live
 from machines import deskpro386_unit as unit
 
 U = kb.U
@@ -51,7 +52,9 @@ def keys():
                            (NAV, ("Stamp", "Bloc|Scorr", "Pause"), "dark")):  # fmt: skip
         wells.append(run(x, 0, ["w:" + n for n in names], 1.0, tone, FY)[1])
     a = len(caps)
-    x, _ = run(X0, 0, ("¦\n\\", "!\n1", '"\n2', "£\n3", "$\n4", "%\n5", "&\n6", "/\n7", "(\n8", ")\n9", "=\n0", "?\n'", "^\nì"))
+    x, _ = run(
+        X0, 0, ("¦\n\\", "!\n1", '"\n2', "£\n3", "$\n4", "%\n5", "&\n6", "/\n7", "(\n8", ")\n9", "=\n0", "?\n'", "^\nì")
+    )
     add(x, 0, "BKSP", 2, "dark")
     x = add(X0, 1, "TAB", 1.5, "dark")
     x, _ = run(x, 1, (*"QWERTYUIOP", "é\nè", "*\n+"))
@@ -64,7 +67,12 @@ def keys():
     x, _ = run(x, 3, (">\n<", *"ZXCVBNM", ";\n,", ":\n.", "—\n-"))
     add(x, 3, "SHIFT", 2.75, "dark")
     e = [0, 1.5, 2.5, 12.5, 13.5, 15]
-    wells.append([(X0 + e[i] * U, r * U) for i, r in ((0, 0), (5, 0), (5, 5), (4, 5), (4, 4), (3, 4), (3, 5), (2, 5), (2, 4), (1, 4), (1, 5), (0, 5))])
+    wells.append(
+        [
+            (X0 + e[i] * U, r * U)
+            for i, r in ((0, 0), (5, 0), (5, 5), (4, 5), (4, 4), (3, 4), (3, 5), (2, 5), (2, 4), (1, 4), (1, 5), (0, 5))
+        ]
+    )
     for x, s, w in ((0, "w:Ctrl", 1.5), (2.5, "w:Alt", 1.5), (4, "", 7), (11, "w:Alt Gr", 1.5), (13.5, "w:Ctrl", 1.5)):
         add(X0 + x * U, 4, s, w, "dark" if s else "light")
     caps[-3].dish = 0
@@ -115,21 +123,47 @@ def notched(pts, g=0.25):
 def case(m, wells):
     def lp(i, z=None, a=0.0):
         """Outline drawn in by i, flat at height z or a below the sloping top."""
-        return [geo.Vector((px, py, ztop(py) - a if z is None else z)) for px, py in geo.rrect(CW - 2 * i, CD - 2 * i, 3.2 - i * 0.7, 5)]
+        return [
+            geo.Vector((px, py, ztop(py) - a if z is None else z))
+            for px, py in geo.rrect(CW - 2 * i, CD - 2 * i, 3.2 - i * 0.7, 5)
+        ]
 
     ob = geo.loft("kcase", [lp(1, 0), lp(0, 1), *[lp(i, None, a) for i, a in reversed(geo.edge_arc(2.4, 4))]], m["mon"])
 
     def tray(x0, x1, y0, y1, r, deep):
         lps = []
         for g, d in ((0.5, 3), (0.5, 0), (0, -deep)):
-            lps.append([on(px, py, d) for px, py in geo.rrect(x1 - x0 + 2 * g, y1 - y0 + 2 * g, r + g, 3, (x0 + x1) / 2, (y0 + y1) / 2)])
+            lps.append(
+                [
+                    on(px, py, d)
+                    for px, py in geo.rrect(x1 - x0 + 2 * g, y1 - y0 + 2 * g, r + g, 3, (x0 + x1) / 2, (y0 + y1) / 2)
+                ]
+            )
         return geo.loft("s", lps, None)
 
     x, y = 182.0, KY + 29.6
-    geo.cut(ob, [geo.loft("s", [[on(px, py, d) for px, py in geo.rrect(60 + 2 * g, 20 + 2 * g, 9.9 + g, 7, x, y)] for g, d in ((0.5, 3), (0.5, 0), (0, -0.9), (-0.6, -1.4))], None)], m["mon"])
+    geo.cut(
+        ob,
+        [
+            geo.loft(
+                "s",
+                [
+                    [on(px, py, d) for px, py in geo.rrect(60 + 2 * g, 20 + 2 * g, 9.9 + g, 7, x, y)]
+                    for g, d in ((0.5, 3), (0.5, 0), (0, -0.9), (-0.6, -1.4))
+                ],
+                None,
+            )
+        ],
+        m["mon"],
+    )
     # shallow troughs with a moulded edge round each block of keys, then the wells themselves
     top, low = KY - FY, KY - 5 * U
-    for x0, x1, y0, y1 in ((X0, NAV + 3 * U, top - U, top), (X0, X0 + 15 * U, low, KY), (NAV, NAV + 3 * U, KY - 2 * U, KY), (PAD, PAD + 4 * U, low, KY)):
+    for x0, x1, y0, y1 in (
+        (X0, NAV + 3 * U, top - U, top),
+        (X0, X0 + 15 * U, low, KY),
+        (NAV, NAV + 3 * U, KY - 2 * U, KY),
+        (PAD, PAD + 4 * U, low, KY),
+    ):
         geo.cut(ob, [tray(x0 - 0.7, x1 + 0.7, y0 - 0.7, y1 + 0.7, 1.4, 1.0)], m["mon"])
     for w in wells:
         geo.cut(ob, [seat(kb.well(w, -5.0, 30, 0.25, 1.0) if isinstance(w[0], kb.Key) else notched(w))], m["dark"])
@@ -149,12 +183,25 @@ def keyboard(m, arts):
     ob, (bx, by) = case(m, wells)
     out = [ob, seat(low), seat(top)]
     up = geo.Vector((0, 1, math.tan(math.radians(SLOPE)))).normalized()
-    ins = geo.loft("kbadge", [[on(px, py, d) for px, py in geo.rrect(55 - 2 * i, 14.6 - 2 * i, 7.2 - i, 7, bx, by)] for i, d in ((0, -2), (0, -0.7), (0.4, -0.4))], m["mon"], False, True)
+    ins = geo.loft(
+        "kbadge",
+        [
+            [on(px, py, d) for px, py in geo.rrect(55 - 2 * i, 14.6 - 2 * i, 7.2 - i, 7, bx, by)]
+            for i, d in ((0, -2), (0, -0.7), (0.4, -0.4))
+        ],
+        m["mon"],
+        False,
+        True,
+    )
     out += [ins, cbm.rounded(m | {"plate": m["badge"]}, arts, "small", 54, 13.8, 6.8, on(bx, by, -0.33), (1, 0, 0), up)]
     # lamps: on the step of Caps Lock, and in the caps of Num Lock and Scroll Lock
-    for x, y, h in ((X0 + 1.58 * U, 2.62 * U, 7.6), (NAV + 1.72 * U, FY + 4.6, 15.3), (PAD + 0.78 * U, 4.6, 15.3)):
-        o = geo.join([geo.cylinder("lampring", 1.9, h - 2, h + 0.25, "z", m["dark"], (x, -y), 14), geo.cylinder("lamp", 1.3, h - 1, h + 0.4, "z", m["led"], (x, -y), 10)], "klamp")
-        out.append(seat(o))
+    for n, x, y, h in (
+        ("caps", X0 + 1.58 * U, 2.62 * U, 7.6),
+        ("scroll", NAV + 1.72 * U, FY + 4.6, 15.3),
+        ("num", PAD + 0.78 * U, 4.6, 15.3),
+    ):
+        out.append(seat(geo.cylinder("lampring", 1.9, h - 2, h + 0.25, "z", m["dark"], (x, -y), 14)))
+        out += live.tag("lamp_" + n, seat(geo.cylinder("klamp", 1.3, h - 1, h + 0.4, "z", m["led"], (x, -y), 10)))
     # legends on the front faces of the caps
     for n, x, y in (("f_[", X0 + 11.5 * U, 1), ("f_]", X0 + 12.5 * U, 1), ("f_@", X0 + 10.75 * U, 2), ("f_#", X0 + 11.75 * U, 2),
                     ("f_R Sist", NAV, None), ("f_Inter", NAV + 2 * U, None)):  # fmt: skip
@@ -178,11 +225,24 @@ CORD = (-60.0, CD / 2, 14.0)  # where the cord leaves the rear edge
 
 
 def far(mat):
-    pts = [(-CD / 2, 0), (-CD / 2, ztop(-CD / 2) - 1), (-CD / 2 + 1, ztop(-CD / 2)), (CD / 2 - 1, ztop(CD / 2) - 0.1), (CD / 2, ztop(CD / 2) - 1), (CD / 2, 0)]
+    pts = [
+        (-CD / 2, 0),
+        (-CD / 2, ztop(-CD / 2) - 1),
+        (-CD / 2 + 1, ztop(-CD / 2)),
+        (CD / 2 - 1, ztop(CD / 2) - 0.1),
+        (CD / 2, ztop(CD / 2) - 1),
+        (CD / 2, 0),
+    ]
     ob = geo.prism("f", pts, "x", -CW / 2, CW / 2, mat)
     a, b = KY - 5 * U, KY
     out = [unit.shed(ob, lambda c, v: v.z < -0.9)]
-    for x0, x1, y0, y1 in ((X0, X0 + 15 * U, a, b), (PAD, PAD + 4 * U, a, b), (NAV, NAV + 3 * U, b - 2 * U, b), (NAV, NAV + 3 * U, a, a + U), (X0, NAV + 3 * U, b - FY - U, b - FY)):
+    for x0, x1, y0, y1 in (
+        (X0, X0 + 15 * U, a, b),
+        (PAD, PAD + 4 * U, a, b),
+        (NAV, NAV + 3 * U, b - 2 * U, b),
+        (NAV, NAV + 3 * U, a, a + U),
+        (X0, NAV + 3 * U, b - FY - U, b - FY),
+    ):
         p = [(y0, ztop(y0) - 3), (y0 + 1.5, ztop(y0) + 8), (y1 - 2, ztop(y1) + 7.6), (y1, ztop(y1) - 3)]
         out.append(unit.shed(geo.prism("f", p, "x", x0, x1, mat), lambda c, v: v.z < -0.9))
     return out

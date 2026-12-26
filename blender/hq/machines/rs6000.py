@@ -1,7 +1,7 @@
 """IBM RS/6000 7020-40P (1994) for the station aix432: system unit, keyboard, three-button mouse and their leads
 (rs6000_input.py). Desk frame: origin at the desk-top centre, front -Y, millimetres. The monitor beside it is a
-model of its own, mon_14v; its signal lead belongs to this one and ends where MONITOR puts it. The kit still wants a `glass`: that is the pair of
-status lamps, named `lamps`, so the viewer finds no `screen` to put the station's picture on.
+model of its own, mon_14v; its signal lead belongs to this one and ends where MONITOR puts it. There is no `glass`: this set has no picture of its own.
+Its lamps and what opens on the closed machine: rs6000_live.py.
 
 How the unit opens, in this order:
   1 panel_door     the drop-down door swings 88 degrees forward about its lower edge
@@ -18,6 +18,7 @@ from machines import paint, place
 from machines import rs6000_art as print_art
 from machines import rs6000_front as front
 from machines import rs6000_input as desk
+from machines import rs6000_live as live
 from machines import rs6000_rear as rear
 
 UNIT = (0, -223.5, 0)
@@ -42,8 +43,9 @@ def materials(a):
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/rs_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/rs_plates.png"),
         "pit": pl.material("pit", "#0c0c0d", 1.0),
-        "lamp": pl.material("lamp", "#9fd343", 0.35),
+        "shadow": pl.material("shadow", "#0c0c0d", 1.0),
     }
+    m["shadow"].use_backface_culling = True  # seen from the front only, see front.door
     for n, c in print_art.SWATCH.items():  # all end up in `print`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
     m["black"], m["lampoff"] = m["void"], m["lamp_off"]
@@ -57,7 +59,8 @@ def seams():
     import bpy
 
     me = bpy.data.objects["system"].data
-    dark = [x.name.split(".")[1] for x in me.materials].index("badge")  # named system.<material> by now
+    me.materials.append(next(x for x in bpy.data.objects[live.DOOR].data.materials if "badge" in x.name))
+    dark = len(me.materials) - 1
     bm = bmesh.new()
     bm.from_mesh(me)
     y, h = UNIT[1], front.H
@@ -86,7 +89,7 @@ def far_solids(m):
 def build(a, arts):
     m = materials(a)
     case = front.bezel(m, arts) + front.cover(m)
-    door = front.door(m, arts)
+    door = live.tag(live.DOOR, *front.door(m, arts))
     panel = rear.panel(m, arts)
     body = (
         rear.chassis(m)
@@ -98,14 +101,16 @@ def build(a, arts):
     )
     # the two outer screws hold the cover; hexscrew returns three objects each, the panel comes first
     screws, body = [*panel[1:4], *panel[7:10]], [panel[0], *panel[4:7], *panel[10:], *body]
-    glass = front.lamps(m)
+    body += front.lamps(m)
     for group in (case, door, screws, body):
         cbm.swatch(group, arts["swatch"], m["print"])
-    place([*case, *door, *screws, *body, glass], UNIT)
+    place([*case, *door, *screws, *body], UNIT)
     uy = UNIT[1]
     hx, hy, hz = front.HINGE
+    groups = {"system": body, **desk.everything(a, arts, UNIT, rear, MONITOR)}
+    controls = live.controls(groups | {"system": [*body, *door]}, UNIT, front.HINGE, front.BACK - 0.6)
     return {
-        "groups": {"system": body, **desk.everything(a, arts, UNIT, rear, MONITOR)}, "glass": glass, "ground": paint(m["case"]), "far": lambda: far_solids(m),
+        "groups": groups, "controls": controls, "ground": paint(m["case"]), "far": lambda: far_solids(m),
         "ao_size": {"system": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key", "keydark")},
         "panels": {

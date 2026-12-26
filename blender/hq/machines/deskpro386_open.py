@@ -75,7 +75,10 @@ def unplug(to, first, up, a, b):
     """A cable of step 4: off its header, straight up, over and down to where it lies."""
     mid = a + (b - a) * 0.3
     over = [t - f for t, f in zip(to, first[:2], strict=True)]
-    return [slide(4, first, a, mid), *carry(4, up - first[2], (*over, -18 - up), mid, b)]  # ends 18 mm below the closed place
+    return [
+        slide(4, first, a, mid),
+        *carry(4, up - first[2], (*over, -18 - up), mid, b),
+    ]  # ends 18 mm below the closed place
 
 
 def lift_bracket():

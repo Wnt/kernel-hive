@@ -572,7 +572,9 @@ def video_card(back=False):
         for x, y, a, b in ((14, 60, 32, 10), (54, 44, 40, 15), (24, 74, 34, 6)):
             d.rectangle((x * k, (h - y - b) * k, (x + a) * k, (h - y) * k), fill=(222, 220, 208))
             for j in range(2, round(b) - 1, 2):
-                d.line(((x + 2) * k, (h - y - j) * k, (x + a * 0.8) * k, (h - y - j) * k), fill=(120, 120, 116), width=2)
+                d.line(
+                    ((x + 2) * k, (h - y - j) * k, (x + a * 0.8) * k, (h - y - j) * k), fill=(120, 120, 116), width=2
+                )
     return im.transpose(Image.FLIP_LEFT_RIGHT) if back else im
 
 
