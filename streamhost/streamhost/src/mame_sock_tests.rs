@@ -52,6 +52,13 @@ fn spawn_module(listener: UnixListener, log: Arc<Mutex<Vec<String>>>, drop_after
                 let Some((seq, verb)) = line.split_once(' ') else {
                     continue;
                 };
+                if verb == "LAMPS" {
+                    // An old module: the sink must live with the refusal.
+                    let _ = wr
+                        .write_all(format!("{seq} ERR badverb\n").as_bytes())
+                        .await;
+                    continue;
+                }
                 log.lock().unwrap().push(verb.to_string());
                 if wr
                     .write_all(format!("{seq} OK\n").as_bytes())
@@ -338,7 +345,7 @@ fn listing() -> (Vec<KeyEvent>, Vec<String>) {
     paste(&"aacc__a-_\n".repeat(15))
 }
 
-const PREAMBLE: [&str; 4] = ["UP1", "UP2", "UP3", "MOVEA 0 0"];
+const PREAMBLE: [&str; 5] = ["UP1", "UP2", "UP3", "MOVEA 0 0", "LAMPS"];
 
 async fn settle(log: &crate::sink_mock::ModuleLog, want_acks: usize) {
     crate::sink_mock::wait_until("every edge acked (or a reconnect)", PACE * 2000, || {

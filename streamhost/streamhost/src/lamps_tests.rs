@@ -119,3 +119,20 @@ async fn asks_only_while_watched() {
     task.abort();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn an_emulator_tells_of_its_own_lamps() {
+    let vice = Told::new("vice");
+    assert!(vice.hear("EV LAMP fd0 1"));
+    assert!(vice.hear("EV LAMP fd1 0"));
+    assert!(!vice.hear("7 OK"));
+    assert!(!vice.hear("EV MOVEA done"));
+    let words = told(vice.by, &vice.lit.lock().unwrap());
+    let words: Value = serde_json::from_str(&words).unwrap();
+    assert_eq!(
+        words,
+        json!({"by": "vice", "has": ["fd0", "fd1"], "on": ["fd0"], "open": []})
+    );
+    vice.forget();
+    assert!(vice.lit.lock().unwrap().is_empty());
+}

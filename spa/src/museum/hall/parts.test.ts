@@ -65,7 +65,7 @@ describe('the lamps on a model', () => {
 
   it('have the meanings of their names', () => {
     const on = { on: true, words: said(['cd', 'caps']) };
-    for (const name of ['power', 'monitor', 'drive_power', 'supply_1', 'cd', 'caps', 'drive']) expect(isLit(name, on), name).toBe(true);
+    for (const name of ['power', 'monitor', 'drive_power', 'supply_1', 'diag_2', 'link', 'cd', 'caps', 'drive']) expect(isLit(name, on), name).toBe(true);
     for (const name of ['hd', 'num', 'fault']) expect(isLit(name, on), name).toBe(false);
     expect(isLit('power', { on: false, words: null })).toBe(false);
     expect(isLit('drive', { on: true, words: said([]) })).toBe(false);

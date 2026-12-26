@@ -15,9 +15,13 @@
 //! since the last look. The counts come over a monitor of their own, `lamps.sock`
 //! beside `qmp.sock` (kh-emu-run adds it): a monitor serves one client, and `qmp.sock`
 //! is taken by whoever drives the station. Nothing is asked while nobody watches.
+//!
+//! An emulator with a control socket of ours says it itself instead, one line per
+//! change: `EV LAMP fd0 1` (vicectl's `LAMPS` verb). Its input backend hands the lines
+//! to `Told`.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 use serde_json::{json, Value};
@@ -43,12 +47,16 @@ struct Shared {
 
 static SHARED: OnceLock<Shared> = OnceLock::new();
 
-/// Start watching this station's QEMU. `conn` is its display connection.
-pub fn install(qmp_sock: &str, conn: Option<zbus::Connection>) {
-    let shared = SHARED.get_or_init(|| Shared {
+fn shared() -> &'static Shared {
+    SHARED.get_or_init(|| Shared {
         tx: watch::channel(String::new()).0,
         asked: Notify::new(),
-    });
+    })
+}
+
+/// Start watching this station's QEMU. `conn` is its display connection.
+pub fn install(qmp_sock: &str, conn: Option<zbus::Connection>) {
+    let shared = shared();
     let sock = std::path::Path::new(qmp_sock).with_file_name("lamps.sock");
     tokio::spawn(async move {
         run(shared, &sock.to_string_lossy(), conn).await;
@@ -62,6 +70,51 @@ pub fn subscribe() -> Option<watch::Receiver<String>> {
     rx.mark_changed();
     shared.asked.notify_one();
     Some(rx)
+}
+
+/// The lamps of an emulator that tells of them itself.
+pub struct Told {
+    by: &'static str,
+    lit: Mutex<BTreeMap<String, bool>>,
+}
+
+impl Told {
+    pub fn new(by: &'static str) -> Self {
+        shared();
+        Self {
+            by,
+            lit: Mutex::default(),
+        }
+    }
+
+    /// Takes in a line of the control socket; false when it is not about a lamp.
+    pub fn hear(&self, line: &str) -> bool {
+        let Some((word, state)) = line
+            .strip_prefix("EV LAMP ")
+            .and_then(|rest| rest.split_once(' '))
+        else {
+            return false;
+        };
+        let mut lit = self.lit.lock().unwrap();
+        lit.insert(word.to_string(), state == "1");
+        shared().tx.send_replace(told(self.by, &lit));
+        true
+    }
+
+    /// The emulator is gone, and with it what it said.
+    pub fn forget(&self) {
+        let mut lit = self.lit.lock().unwrap();
+        if !lit.is_empty() {
+            lit.clear();
+            shared().tx.send_replace(told(self.by, &lit));
+        }
+    }
+}
+
+fn told(by: &str, lit: &BTreeMap<String, bool>) -> String {
+    let has: Vec<_> = lit.keys().collect();
+    let on: Vec<_> = lit.iter().filter(|(_, on)| **on).map(|(w, _)| w).collect();
+    json!({"by": by, "has": has, "on": on, "open": []}).to_string()
 }
 
 async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {

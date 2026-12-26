@@ -26,8 +26,8 @@ export const LIT_LAMPS = 'lit lamps';
 const LAMP = /^lamp_(.+)$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
-/** Lamps that are lit as long as the machine is on. */
-const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|\w+_power)$/;
+/** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
+const STEADY = /^(power|monitor|mains|run|supply(_\d+)?|diag_\d+|link|\w+_power)$/;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
 /** Millimetres round a part, within which one still hits it. */
 const SLACK = 4;
@@ -50,7 +50,7 @@ export function isLit(name: string, { on, words }: State): boolean {
   if (STEADY.test(name)) return true;
   if (!words) return false;
   if (name === 'drive') return DRIVES.some((drive) => words.on.includes(drive));
-  return words.on.includes(name);
+  return words.on.includes(name === 'hd_0' ? 'hd' : name);
 }
 
 /** One drawing that adds light on top of the lamps, whichever of them are lit. */
