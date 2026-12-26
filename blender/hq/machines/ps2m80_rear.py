@@ -26,11 +26,15 @@ WINDOW = (50.0, 150.0, 23.0, 195.0)  # of the card slots
 PITCH = 21.25
 SLOT_TOP = 195.0
 COVER_Y = D - 12.0  # face of the metal slot covers
+CARD_SLOT = 6  # the 8514/A display adapter: the slot with the video extension
 
 
 def slot_z(n):
     """Upper edge of slot n; 8 is the top one."""
     return SLOT_TOP - PITCH * (8 - n)
+
+
+CARD_PORT = (87.0, COVER_Y, slot_z(CARD_SLOT) - 7.2)  # its display socket, lying flat
 
 
 def turned_on_side(parts, x, z):
@@ -194,6 +198,19 @@ def slot_cover(m, n):
     out = [block("slotcover", (52, 149), (y - 1.0, y), (z - 18.6, z + 0.4), m["plated"])]
     out.append(block("slotcover", (56, 136), (y, y + 1.6), (z - 17.9, z - 15.4), m["steel"], 0.3))
     return out + thumbscrew(m, n)
+
+
+def card_bracket(m, arts):
+    """Bracket of the 8514/A adapter with the socket of the display."""
+    x, y, z = CARD_PORT
+    out = slot_cover(m, CARD_SLOT)
+    for o in out[:2]:
+        o.name = "cardplate"
+    out += [block("cardplate", (x - 17.5, x + 17.5), (y, y + 0.8), (z - 6.9, z + 6.9), m["steel"], 0.3)]
+    port = ports.dsub(m, arts, 9, x, z, y + 0.6, "m8_hd15")
+    for o in port:
+        o.name = "cardport"
+    return out + port
 
 
 def thumbscrew(m, n):

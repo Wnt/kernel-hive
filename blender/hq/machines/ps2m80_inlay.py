@@ -4,6 +4,7 @@ towards the viewer.
   main  system board of the 16 MHz machines: a from the rear edge to the front, h from its lower edge
   esdi  "ESDI Hard Disk Attachment": a from its blue handle at the front to the bracket at the rear, h from the contacts
   mem   memory card of 1 MB: a from the rear to the front, h from its connector outwards
+  x8514, x8514m  display adapter 8514/A, frame as esdi, and the memory board that hangs over it: a from the rear, h upwards
 Sources and what is estimated: ps2m80.sources.md, "Inside".
 """
 
@@ -12,7 +13,7 @@ from machines.ps2m77_layout import Board
 MAIN = (290.0, 400.0)
 REAR_Y, LOW_Z = 468.0, 28.0  # machine frame: rear and lower edge of the system board
 # card slots 1 to 8: contacts (from, to) along a; 1, 2 and 4 take 32 bits, 6 has the video extension
-SLOTS = {1: (37, 157), 2: (37, 157), 3: (41, 118), 4: (37, 157), 5: (41, 118), 6: (28, 118), 7: (41, 118), 8: (41, 118)}
+SLOTS = {1: (37, 157), 2: (37, 157), 3: (41, 118), 4: (37, 157), 5: (41, 118), 6: (9, 118), 7: (41, 118), 8: (41, 118)}
 POWER = (93.5, 386.0)
 MEMORY = (73.0, (368.0, 353.0))  # middle along a; both sockets
 FLOPPY = (277.0, 377.0)
@@ -134,4 +135,59 @@ def mem():
         b.bit("elco", a, h - 10.4, 0, c="tantlow")
     b.text = [(4.5, 84, "1MB", 2.6, 90)]
     b.holes = [(7, 101, 1.8), (91, 101, 1.8)]
+    return b
+
+
+# --- display adapter 8514/A: from a photo square to its two boards, 7.53 pixels a millimetre -------------------
+
+VIDEO, VIDEO_MEM = (292.0, 88.5), (274.6, 82.0)
+TONGUES = ((165.1, 179.3), (181.5, 239.7), (242.4, 255.0), (268.9, 281.5))  # its contacts; the last is the video extension
+STACK = 11.0  # from the face of the lower board to that of the upper one
+POSTS = ((492, 1072), (903, 1072), (1818, 1080), (2250, 1000))  # the four plugs between the boards
+
+
+def v(x, y):
+    return (2295 - x) / 7.53, (y - 640) / 7.53
+
+
+def dips(b, place, rows):
+    """Upright DIPs: x, y, pins on a side, print."""
+    for x, y, n, top in rows:
+        b.chip(f"U{len(b.chips) + 1}", *place(x, y), 6.4, n * 2.54 + 1.4, (n, 0), top, 0.7, 4.0, turn=90, pitch=2.54)
+
+
+def video():
+    b = Board("x8514", *VIDEO)
+    for x, y in ((682, 955), (1587, 938)):
+        b.chip("", *v(x, y), 38.2, 38.2, (0, 0), "", 0.0, 5.0, "metal", 0)
+    b.chip("U1", *v(300, 848), 37.0, 13.8, (0, 14), "75X8070/© IBM 87", 0.7, 4.6, "label", 180, 2.54)
+    b.chip("U2", *v(667, 1215), 37.0, 13.8, (0, 14), "IMSG171P-50", 0.7, 4.2, "chip", 0, 2.54)
+    dips(b, v, [(430, 1033, 10, "DM74ALS245AN"), (977, 1015, 10, "74F374N"), (1077, 867, 7, "74F32N"), (1075, 1035, 8, "74F258N"), (1175, 862, 10, "DM74ALS245AN"), (1175, 1045, 7, "74F32N"),
+                (1272, 867, 7, "74F04N"), (1270, 1045, 7, "74F74N"), (1352, 965, 7, "74F04N"), (1918, 862, 10, "DM74ALS374N"), (1915, 1045, 7, "74F10N"), (2053, 900, 10, "DM74ALS374N"),
+                (320, 1212, 7, "LM339N"), (413, 1212, 7, "74LS125AN"), (955, 1212, 8, "74F257N"), (1030, 1212, 8, "74F257N"), (1910, 1212, 8, "74F175N"), (2050, 1218, 7, "74S51N")])  # fmt: skip
+    dips(b, v, [(x, 1212, 8, "74F195N") for x in (1112, 1193, 1272, 1370, 1466, 1545, 1643, 1735)])
+    for x, y in ((2145, 1025), (2140, 1212)):
+        b.chip("", *v(x, y), 13.0, 20.0, (0, 0), "", 0.0, 5.0, "osc", 0)
+    for x, y in ((990, 828), (1025, 1080), (1225, 1062), (1380, 1080), (1773, 1080), (1990, 890), (2145, 890), (2065, 1082), (1320, 1258), (1418, 1258), (1690, 1258), (1865, 1258), (1980, 1258),
+                 (2205, 1255), (365, 1195), (272, 1250), (853, 1120)):  # fmt: skip
+        b.bit("smd", *v(x, y), 90, w=4.6, d=2.4, c="tantlow")
+    for x, y in ((838, 1068), (830, 1185)):
+        b.bit("elco", *v(x, y), 0, c="tant")
+    return b
+
+
+def video_memory():
+    b = Board("x8514m", *VIDEO_MEM)
+
+    def place(x, y):
+        return (x - 225) / 7.53, (625 - y) / 7.53
+
+    ram = "JAPAN/HM53461P-12"
+    for y, xs in ((148, (318, 408, 556, 652, 748, 966, 1064, 1163, 1265, 1360, 1655, 1760, 1885, 1985, 2080, 2175)), (480, (310, 402, 545, 640, 735, 960, 1058, 1155, 1257, 1355, 1647, 1750, 1887, 1987, 2080, 2175))):
+        for x in xs:
+            b.chip(f"U{len(b.chips) + 1}", *place(x, y), 8.4, 30.5, (12, 0), ram, 0.7, 4.0, turn=90, pitch=2.54)
+    dips(b, place, [(1447, 130, 10, "SN74ALS374N"), (1567, 130, 10, "SN74ALS374N"), (1447, 500, 10, "SN74ALS374N"), (1567, 505, 10, "SN74ALS374N")])
+    for x, n, top in ((765, 7, "74F10N"), (1005, 7, "74F08N"), (1250, 10, "© 1987 IBM"), (1693, 7, "74F10N")):
+        b.chip(f"U{len(b.chips) + 1}", *place(x, 308), n * 2.54 + 1.4, 6.4, (0, n), top, 0.7, 4.0, turn=0, pitch=2.54)
+    b.holes = [(4.6, 78.0, 1.6), (270.0, 4.0, 1.6)]
     return b

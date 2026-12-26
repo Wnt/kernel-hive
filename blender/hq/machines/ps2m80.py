@@ -53,7 +53,8 @@ def pieces(m, arts):
         + rear.labels(m, arts)
         + rear.moulded(m, arts),
     }
-    out["slots"] = rear.ribs(m) + [p for n in range(1, 9) for p in rear.slot_cover(m, n)]
+    out["slots"] = rear.ribs(m) + [p for n in range(1, 9) if n != rear.CARD_SLOT for p in rear.slot_cover(m, n)]
+    out["display_card"] = rear.card_bracket(m, arts)
     out["handle"] = case.handle(m)
     out["feet"] = case.foot(m, True) + case.foot(m, False)
     out["cover"] = case.cover(m, arts)

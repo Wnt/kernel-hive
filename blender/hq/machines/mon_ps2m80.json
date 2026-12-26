@@ -47,15 +47,98 @@
    34,
    1300,
    1300
+  ],
+  "ref_by0": [
+   [
+    0.9937,
+    1.2222,
+    1.7709
+   ],
+   [
+    0.7364,
+    0.9773,
+    0.0164
+   ],
+   15.194,
+   1490,
+   1200
+  ],
+  "ref_by1": [
+   [
+    -0.4177,
+    0.8501,
+    3.4663
+   ],
+   [
+    0.9955,
+    0.8516,
+    0.2024
+   ],
+   11.561,
+   1920,
+   1040
+  ],
+  "ref_by2": [
+   [
+    -0.3352,
+    0.848,
+    3.1666
+   ],
+   [
+    0.904,
+    0.7719,
+    0.1673
+   ],
+   12.706,
+   1400,
+   880
+  ],
+  "ohjaimet": [
+   [
+    1.45,
+    1.05,
+    -0.15
+   ],
+   [
+    0.82,
+    0.93,
+    -0.1
+   ],
+   14,
+   1300,
+   900
+  ],
+  "ala": [
+   [
+    1.1,
+    0.86,
+    1.1
+   ],
+   [
+    0.64,
+    0.8,
+    -0.05
+   ],
+   18,
+   1300,
+   900
   ]
  },
  "page": {
   "maker_year": "IBM, 1987",
-  "intro": "IBM's 8513 colour display for the PS/2, with its lead to the Model 80 on the floor.",
+  "intro": "IBM's 8514 colour display of 1987, the large one of the PS/2 family, with its lead to the 8514/A card in the Model 80 on the floor.",
   "dims": [
    [
     "Display",
-    "IBM 8513, 12-inch colour, 640 x 480 (VGA)"
+    "IBM 8514, 16-inch colour, 1024 x 768 with the 8514/A card, 640 x 480 (VGA)"
+   ],
+   [
+    "Size",
+    "400 x 415 x 360 mm with its stand"
+   ],
+   [
+    "Picture",
+    "283 x 212 mm"
    ],
    [
     "Left out",
