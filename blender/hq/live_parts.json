@@ -28,7 +28,7 @@
  "mon_bebox": {"wave": 2, "lamps": ["monitor", "saving"], "opens": ["flap_monitor"], "ask": "the display of the bebox set, the same model as in gateway"},
  "rs6000": {"wave": 2, "lamps": ["power", "hd", "cd", "fd0", "caps", "num", "scroll"], "opens": ["door_front", "tray_cd", "flap_fd0"], "ask": "settled: tray and flap are behind door_front; the whole front of the CD-ROM drive (Toshiba XM-4101B) slides out as the drawer, so its eject key travels with it and has no node of its own; colours of cd and fd0 are an ESTIMATE"},
  "ultra20": {"wave": 2, "lamps": ["power", "monitor", "source_0", "source_1", "caps", "num", "scroll", "compose", "mouse"], "opens": ["tray_cd"], "ask": ""},
- "ss5": {"wave": 2, "lamps": ["power", "cd", "monitor", "caps", "num", "scroll", "compose"], "opens": ["tray_cd", "flap_fd0"], "ask": ""},
+ "ss5": {"wave": 2, "lamps": ["power", "cd", "monitor", "caps", "num", "scroll", "compose"], "opens": ["tray_cd", "flap_fd0"], "ask": "settled: the whole front of the CD-ROM drive (Toshiba XM-4101B) slides out as the drawer, so its eject key travels with it and has no node of its own"},
  "b160l": {"wave": 2, "lamps": ["power", "heartbeat", "hd", "net_0", "net_1", "cd", "monitor", "caps", "num", "scroll"], "opens": ["tray_cd"], "ask": ""},
  "h500": {"wave": 2, "lamps": ["power", "hd", "monitor", "caps", "num", "scroll"], "opens": [], "ask": "lamp_power is the ring of the button"},
  "c4000d": {"wave": 2, "lamps": ["power", "monitor", "caps"], "opens": [], "ask": ""},

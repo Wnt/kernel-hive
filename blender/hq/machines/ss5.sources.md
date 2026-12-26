@@ -10,7 +10,7 @@ the docstring of `sun_ports.py`.
 | Case | Size | Service Manual 801-6396-11 | MEASURED |
 | Case | Rear panel, places of the ports | sales photo 366808285223/07, square on | MEASURED |
 | Case | Slot 1: empty, filler plate with two feet | sales photos 407374524036/11 and /15 | SCALED |
-| Case | Drive bezels lavender like the case; lavender front lip with three catches; green power lamp in the lid corner | frames of three different machines | SCALED |
+| Case | Lavender front lip with three catches; power lamp in the lid corner. The drive fronts are described under "Lamps and parts that open" | frames of three different machines | SCALED |
 | Case inside | Walls, notches, speaker, wire clips, air slots, front perforation | frames FLsMmtQOBzs 04m45s, m9TKNoeuJEI 06m20s, 06m30s and 10m40s, wRVXdr3ESqc 04m20s | SCALED by eye |
 | Main board | Every chip, socket, capacitor and header | two frames squared up by the board edges, within 0.7 mm of each other | MEASURED |
 | Main board | Order of memory, SBus, AFX and drive connectors | Sun Field Engineer Handbook board plan | checked |
@@ -19,6 +19,7 @@ the docstring of `sun_ports.py`.
 | Drive bracket | Clear plastic frame, blue rollers | sales photos 165139958288/01 to /08 | SCALED |
 | Power supply | Fan grids, vents, plate | sales photos 167728737862/01 to /03, frame FLsMmtQOBzs 04m40s | SCALED |
 | Cables | Colours, ties, plugs | frames and two inside photos | SCALED by eye |
+| Case colour | Grey of corners, grilles and rear, lighter and less blue than drawn at first | corner against front and white paper in the sales photos 366808285223/01 and 336896379328/01 | MEASURED from photos, tone in daylight ESTIMATE |
 | Boards | Heights of the parts, undersides, small values printed on parts | none | ESTIMATED |
 | Case inside | Sheet thickness, drive backplane behind its connector | none | ESTIMATED |
 | Floppy drive | Body below its top plate | none | ESTIMATED |
@@ -45,13 +46,21 @@ Code: `machines/ss5_live.py`; the pieces are drawn in `sun.py` and `sun_ports.py
 | Lamp or part | Place and unlit look | Meaning and lit colour | Status |
 |---|---|---|---|
 | `lamp_power` | clear light guide in the gap under the lid's right front corner. Unlit it is dark see-through plastic: sales photos 366808285223/01 and 336896379328/02. It was drawn lit before | Service Manual, section 3.7 and figure 3-5: on when the system runs normally. Lit yellow-green in frames m9TKNoeuJEI 24m55s and 25m20s | place, both looks: photo; meaning: document |
-| `lamp_cd` | small window left of the eject button: sales photos 366808285223/04 and 336896379328/04 | the drive reads; green | place: photo; meaning and colour ESTIMATE |
-| No diskette lamp | the bezel has a slot, a finger notch and a small hole, no lamp: the same photos and 287536698725/01. The hole's use is not confirmed | the list had `fd0`: taken out | photo |
+| `lamp_cd` | dark window left of the eject key: S5-110 | the drive reads; green | place: photo; meaning and colour ESTIMATE. In the real drive it travels with the drawer; here it stands still on a light rod behind its window: ESTIMATE |
+| No diskette lamp | the grey front has a slot, a finger notch and a small round hole, no lamp: S5-110. The hole's use is not confirmed | the list had `fd0`: taken out | photo |
 | `lamp_monitor` | beside the power button under the screen | the monitor is on; green | ESTIMATE, as is the row of buttons |
 | `lamp_caps`, `lamp_num`, `lamp_scroll`, `lamp_compose` | round lens in the key's upper left part, dark when unlit: frame FLsMmtQOBzs 02m50s. The lens lies on the printed mark | Service Manual, section 3.1, names these four and shows faults with them at start-up | place: photo + document; lit colour green ESTIMATE |
-| `tray_cd` | the wide panel in the CD-ROM's bezel is the front of a tray, not a caddy door: the bezel has an eject button and an emergency hole, and sellers and an SGI hints page call the Toshiba XM-4101B tray loading, "not a caddy" | comes 122 mm out of the right side in 1.6 s | kind: photo + sellers' text; form of the tray, its dark grey, travel and time: ESTIMATE |
-| `button_cd` | the eject button right of the lamp | opens the tray | photo; travel of 0.8 mm ESTIMATE |
+| `tray_cd` | the whole beige front, with jack, wheel and eject key, is the front of the drawer between two narrow fixed strips: S5-110 shows one plain face without a joint, a dealer's picture of the same drive (`muut/kuvat/rs6000/sisar-xm4101b-rg-1.jpg`) the strips. Sellers list it as tray load | comes 130 mm out of the right side in 1.2 s; it is clicked itself, the key has no node of its own | face: photo; that all of it travels is concluded from the photos; body, disc hollow, hub, laser, travel and time ESTIMATE, as in `rs6000_live.py` |
 | `flap_fd0` | black sprung flap behind the bezel's slot: sales photo 287536698725/03 of the Sony MPF720-4 shows the black shutter across the mouth, with its rod and coil spring at the upper left corner | swings inwards about its upper edge | flap and hinge side: photo; angle of 78 degrees and thickness ESTIMATE |
 
-The slot was 2.8 mm high, less than a diskette (3.3 mm). It is 4 mm now, after sales photo 366808285223/04, and its sloping
-lip has the bezel's colour as in that photo. The drive ejects by motor: the bezel has no button for it.
+"S5-110" is sales photo 336896379328/04, a machine with the same service code as ours (/08); the label on top of its CD-ROM drive
+reads XM-4101B (/05).
+
+| Drive fronts | Modelled | Source | Status |
+|---|---|---|---|
+| CD-ROM drive | slim, 25.6 mm of face in sight, the lid's beige; jack, wheel, lamp, key and hole at the photo's places | S5-110, scaled by the 148.8 mm width of the bay | SCALED, about 1 mm; width of the strips (4.6 mm) ESTIMATE |
+| Diskette drive | 30.1 mm high front in the case's grey, slot 4.2 mm high, finger notch, round hole under the slot's right end | S5-110 | SCALED, about 1 mm |
+
+Before this the fronts followed 366808285223/04, an S5-170: that one has a taller CD-ROM drive with a tray panel and "disc" mark
+of its own, and a beige diskette front 20 mm high. The two were mixed here with the XM-4101B's label and the S5-110's code.
+In the opened machine the CD-ROM drive's body is now 25.6 mm high, and the plug of the drive cable sits 11.4 mm higher (ESTIMATE).
