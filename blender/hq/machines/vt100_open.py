@@ -123,8 +123,8 @@ def terminal(a, arts, closed, term):
     cables = [
         {"wires": list(vi.HARNESS), "r": 1.0, "a": end("connector_main", (lay.FACE_X - 6, 61.5, 104), (-1, 0.02, 0), (0, 0, -4.2)),
          "b": end("chassis", (vi.X1 + 2, vi.Y0 - 1, 104.3), (1, -0.2, 0), (0, 0, -4.2))},
-        {"wires": list(lead), "r": 1.0, "a": end("connector_flyback", (jx - 11.5, jy, jz), (-1, 0, 0.1), (0, 3.4, 0)),
-         "b": end("flyback", (f[0] - 5, f[1] + 27, f[2] - 45), (0.8, -0.1, -1), (0, 0.6, 2.2))},
+        {"wires": list(lead), "r": 1.0, "a": end("connector_flyback", (jx - 11.5, jy, jz), (-0.992, 0.018, 0.123), (0, 3.4, 0)),
+         "b": end("flyback", (f[0] - 5, f[1] + 27, f[2] - 45), (0.67, -0.026, -0.742), (0, 0.6, 2.2)), "reach": [109, 58]},
         {"wires": ["#c23430"], "r": 2.2, "a": end("connector_anode", ax(110.7, -24, 108.5), (-1, 0.55, 0), (0, 0, 0)),
          "b": end("flyback", (f[0] + 20, f[1] - 36, f[2] - 6), (0.25, -1, 0.15), (0, 0, 0))},
         {"wires": ["#1d1d1f", "#b0302a", "#2f7a4a", "#d2b232", "#4a5ea0"], "r": 0.95, "a": end("connector_neck", ax(262), (0, 0.8, -0.6), (3, 0, 0)),

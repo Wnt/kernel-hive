@@ -120,7 +120,7 @@ def _arc(cx, cy, r, a, b, n=20):
     return [(cx + r * math.cos(q), cy + r * math.sin(q)) for q in t]
 
 
-def outline_word(s, w, k, pen=0.34, line=0.085, gap=0.46):
+def outline_word(s, w, k, pen=0.34, line=0.1, gap=0.46):
     """Double-line letters: the pen path drawn dark, then again narrower in the colour of the plate."""
     shapes = dict(GLYPH)
     shapes["w"] = (1.44, [[(0, 1), *_arc(0.36, 0.36, 0.36, 180, 360), (0.72, 1)], [(0.72, 0.36), *_arc(1.08, 0.36, 0.36, 180, 360), (1.44, 1)]])
@@ -128,7 +128,7 @@ def outline_word(s, w, k, pen=0.34, line=0.085, gap=0.46):
     u = w * k / total
     im = art.Image.new("RGBA", (round(w * k), round(2.3 * u)), (0, 0, 0, 0))
     d = art.ImageDraw.Draw(im)
-    for wide, col in ((pen, (52, 54, 60, 255)), (pen - 2 * line, (*SILVER, 255))):
+    for wide, col in ((pen, (20, 21, 26, 255)), (pen - 2 * line, (*SILVER, 255))):
         x = pen / 2
         for c in s:
             for st in shapes[c][1]:
@@ -149,10 +149,10 @@ def badge(ppm=14):
     logo = va.digital(round(h * k), (20, 21, 26), (188, 192, 196))
     logo = logo.resize((round(0.388 * BADGE[0] * k), round(h * k)), art.Image.LANCZOS)
     im.alpha_composite(logo, (0, 0))
-    w = outline_word("decwriter", 0.37 * BADGE[0], k)
-    im.alpha_composite(w, (round(0.445 * BADGE[0] * k), round(9.9 * k - 1.77 * w.height / 2.3)))
+    w = outline_word("decwriter", 0.408 * BADGE[0], k)
+    im.alpha_composite(w, (round(0.447 * BADGE[0] * k), round(9.9 * k - 1.77 * w.height / 2.3)))
     dark = (22, 23, 28, 255)
-    x0, x1, y0, y1 = 0.842 * BADGE[0], 0.93 * BADGE[0], 4.2, 9.8
+    x0, x1, y0, y1 = 0.862 * BADGE[0], 0.945 * BADGE[0], 4.2, 9.8
     for y in (y0, y1 - 1.15):
         d.rectangle((x0 * k, y * k, x1 * k, (y + 1.15) * k), fill=dark)
     for f in (0.3, 0.7):

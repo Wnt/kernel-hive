@@ -7,13 +7,13 @@ import art
 from c64_art import petscii
 from machines import cbm610_keys as keys
 
-BLUE, RED, INK = (16, 122, 190), (190, 40, 44), (30, 27, 32)
+BLUE, RED, INK = (10, 104, 168), (166, 28, 30), (30, 27, 32)
 WHITE = (226, 226, 222)
 LIGHT, DARK = (172, 165, 150), (122, 114, 104)  # key plastics
 LIGHT_SIDE, DARK_SIDE = (138, 130, 116), (98, 90, 81)
 LEGEND = (44, 40, 38)
 PPM = 9.0
-SWATCH = {"void": "#060606", "black": "#1b1a1b", "socket": "#2c2b2c", "fusecap": "#3b393a", "rubber": "#1c1c1e", "pcb": "#27503c", "gold": "#a98f58",
+SWATCH = {"void": "#060606", "black": "#1b1a1b", "socket": "#2c2b2c", "dface": "#565556", "fusecap": "#3b393a", "rubber": "#1c1c1e", "pcb": "#27503c", "gold": "#a98f58",
           "shield": "#5f635b", "red": "#b5232b", "ledred": "#64141a", "cable": "#1c1c1d", "white": "#d8d6cf", "yellow": "#c9a52c", "knob": "#4a4540",
           "steelgrey": "#9a9b98", "ledgreen": "#55714d"}  # fmt: skip
 

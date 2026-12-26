@@ -6,7 +6,7 @@ import math
 import art
 from machines.palm_art import Sheet, face
 
-WHITE, TEAL, GROUND = (226, 228, 226), (30, 158, 184), (66, 66, 62)
+WHITE, TEAL, GROUND = (226, 228, 226), (26, 112, 124), (66, 66, 62)
 SANS, BOLD, NARROW = "Nimbus Sans", "Nimbus Sans:bold", "Nimbus Sans Narrow"
 SWATCH = {"void": "#070708", "grey": "#8b8d8c", "white": "#d9d6c8", "steel": "#a4a5a3", "screw": "#1c1c1e", "rubber": "#232426", "jack": "#26272a", "gold": "#b08a46",
           "wheel": "#7b7d7b", "flap": "#3f3f3d", "door": "#474846"}  # fmt: skip
@@ -179,7 +179,7 @@ def cavity():
 
 def artwork(a):
     logo = Sheet(0, 0, 8.8, 10.4, 40)
-    rabbit(logo, 0.3, 0.25, 9.9, (*TEAL, 255))
+    rabbit(logo, 0.3, 0.25, 9.9, (*TEAL, 255), 0.34)
     pics = {
         "rabbit": logo.done(), "rover": cover_name(), "label": label(), "slots": slots(), "lock": lock(), "handset": handset(), "reset": reset(), "arrows": arrows(), "chevron": chevron(), "cavity": cavity(),
         "main": battery("MAIN"), "backup": battery("BACKUP"),
