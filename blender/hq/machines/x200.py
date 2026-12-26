@@ -22,6 +22,7 @@ from machines import x200_case as case
 from machines import x200_charger as mains
 from machines import x200_keys as keys
 from machines import x200_lid as lid
+from machines import x200_live as live
 from machines import x200_ports as port
 
 TILT, LIFT = 2.09, 21.55  # the pack and the rear feet lift the back
@@ -32,15 +33,6 @@ SCHUKO = (-502, 96, 252)
 
 def art(a):
     return print_art.artwork(a)
-
-
-def lamp(a):
-    """The lit symbols: the same print, with some light of its own."""
-    mat = pl.material("lamp", "#042a02", 0.95, tex=f"{a}/x200_decals.png", blend=True)
-    q = mat.node_tree.nodes["Principled BSDF"]
-    q.inputs["Emission Color"].default_value = pl.srgb("#06ff02")
-    q.inputs["Emission Strength"].default_value = 0.42  # more would bleach to a pale green on the screen
-    return mat
 
 
 def materials(a):
@@ -54,7 +46,6 @@ def materials(a):
         "screen": pl.material("screen", "#15171a", 0.55),
         "panel": pl.material("panel", "#0d0e10", 0.55),
     }
-    m["lamp"] = lamp(a)
     m["steel"], m["print"] = m["metal"], m["plate"]
     for n, c in {**print_art.SWATCH, "label": "#232326"}.items():
         m[n] = pl.material(n, c, 0.5)
@@ -174,9 +165,10 @@ def build(a, arts):
     cords = [*seat, *mains.leads(m, *ends())[0]]
     for group in (brick, cords):
         cbm.swatch(group, arts["swatch"] | {"label": arts["swatch"]["trayc"]}, m["plate"])
+    groups = {"base": [*base], "lid": top, "keyboard": [], "battery": [], "charger": brick, "cables": cords}
     return {
-        "groups": {"base": [*base], "lid": top, "keyboard": [], "battery": [], "charger": brick, "cables": cords},
-        "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "far_extra": lambda: stand(lid.opened([geo.join(lid.lamps(m, arts, -1.0, lid.BACK + 0.25), "lamps")])), "noao": (), "far_cables": True, "far_size": 1536,
+        "groups": groups, "controls": live.controls(groups, live.LAMPS),
+        "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "noao": (), "far_cables": True, "far_size": 1536,
         "ao_size": {"base": (2048, 2048), "lid": (2048, 1024), "keyboard": (2048, 1024), "battery": (1024, 512), "charger": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {

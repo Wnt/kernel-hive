@@ -11,6 +11,8 @@ from rooms import room_of, year_of
 # one that is walked round and so stands on the open floor of its room, and "behind" for the
 # metres to keep free at the back of one whose rear opens.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
+# Hidden stations that have their place already: the page leaves them out until they are listed.
+COMING = set()
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 
 
@@ -33,14 +35,22 @@ def show():
     return {entry["id"]: entry for entry in json.loads(EXHIBITS.read_text())}
 
 
-def exact_pieces(folder):
+def joined(station, model, alone=False):
+    """The models that stand with a station's machine. One can be for some of the stations only:
+    "stations" beside its place names them. alone: in the entrance hall, where an "extra", such
+    as a printer, has no place; it stands in the machine's own room."""
+    return [other for other in model.get("with", ()) if station in other.get("stations", [station])
+            and not (alone and other.get("extra"))]
+
+
+def exact_pieces(folder, alone=False):
     """Station id -> the far files its exact machine is put together from, each
     with its place: [(path, 4 x 4 frame in the machine's own coordinates)]."""
     models = {model["id"]: model for model in json.loads((folder / "manifest.json").read_text())["machines"]}
     pieces = {}
     for station, model in exact_models(folder).items():
         pieces[station] = [(folder / model["far"], np.eye(4))]
-        for other in model.get("with", ()):
+        for other in joined(station, model, alone):
             c, s = np.cos(other["rotY"]), np.sin(other["rotY"])
             frame = np.array([[c, 0, s, 0], [0, 1, 0, 0], [-s, 0, c, 0], [0, 0, 0, 1.0]])
             frame[:3, 3] = other["pos"]
@@ -48,12 +58,12 @@ def exact_pieces(folder):
     return pieces
 
 
-def boxes(folder):
+def boxes(folder, alone=False):
     """Station id -> the two corners of its exact machine's box, with all that belongs to it."""
     models = {model["id"]: model for model in json.loads((folder / "manifest.json").read_text())["machines"]}
     found = {}
     for station, model in exact_models(folder).items():
-        parts = [np.array(model["box_m"]), *(beside(models[other["model"]]["box_m"], other) for other in model.get("with", ()))]
+        parts = [np.array(model["box_m"]), *(beside(models[other["model"]]["box_m"], other) for other in joined(station, model, alone))]
         found[station] = np.array([np.min(parts, axis=(0, 1)), np.max(parts, axis=(0, 1))]).tolist()
     return found
 
@@ -66,7 +76,7 @@ def beside(box, other):
     return np.array([turned.min(0), turned.max(0)])
 
 
-def solid_parts(folder):
+def solid_parts(folder, alone=False):
     """Station id -> the boxes of the parts of its exact machine that can hide a card."""
     models = {model["id"]: model for model in json.loads((folder / "manifest.json").read_text())["machines"]}
 
@@ -78,7 +88,7 @@ def solid_parts(folder):
     found = {}
     for station, model in exact_models(folder).items():
         found[station] = list(parts(model))
-        for other in model.get("with", ()):
+        for other in joined(station, model, alone):
             found[station] += [beside(box, other) for box in parts(models[other["model"]])]
     return found
 
@@ -110,6 +120,9 @@ def lineup():
     """Every station the gallery announces and the machines without one, oldest first. A showcase is only a poster."""
     manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))
     listed = [entry for entry in manifest["entries"] if entry.get("listed") is not False and entry["transport"] != "showcase"]
+    for station in COMING - {entry["id"] for entry in listed}:
+        entry = json.loads((REGISTRY.parents[1] / f"registry/stations/{station}.json").read_text())
+        listed.append({"id": station, "displayName": entry["museum"]["displayName"], "era_year": entry["era_year"], "order": 9999})
     listed += [{"id": e["id"], "displayName": e["name"], "era_year": e["year"], "order": 10000 + i}
                for i, e in enumerate(show().values())]
     return sorted(listed, key=lambda entry: (entry["era_year"], entry["order"]))

@@ -201,7 +201,7 @@ box_sync_load_pairs() {
   # must be is the weakness: see the tree loop for auth/authui/walkin.
   for name in clientcmd.sh osgallery-https-server.py reset-tile.sh install-https-service.sh \
     config.py hosts.py loadtest.py capacity.py links.py station_access.py turns.py visits.py visit_report.py visit_feeds.py deeds.py outside.py lab_events.py hostload.py http_guard.py clientip.py geo.py static_files.py webrtc.py clientlog.py clientcmd.py restore.py signal_route.py ops_client.py ops_protocol.py ops_server.py idle_reset.py station_docs.py kh-gallery-prepare.sh \
-    usage.py walkin_plane.py mfp_route.py mfp_events.py mfp_state_cache.py mfp_activity.py print_activity_route.py station_prints.py print_senders.py deploy_hint.py analytics.py probes.py linecov.py telemetry_routes.py telemetry_stores.py traces.py traces_schema.py traces_policy.py traces_otlp.py otlp_resource.py telemetry_paths.py tracecontext.py \
+    usage.py walkin_plane.py mfp_route.py mfp_bodies.py mfp_events.py mfp_state_cache.py mfp_activity.py print_activity_route.py station_prints.py print_senders.py deploy_hint.py analytics.py probes.py linecov.py telemetry_routes.py telemetry_stores.py traces.py traces_schema.py traces_policy.py traces_otlp.py otlp_resource.py telemetry_paths.py tracecontext.py \
     tracing.py tracing_http.py \
     logs.py logs_schema.py logs_otlp.py logs_read.py logsink.py \
     vitals.py vitals_schema.py vitals_otlp.py vitals_read.py; do
@@ -274,9 +274,9 @@ box_sync_load_pairs() {
   # Landing this installs the units; ENABLING them is the operator's decision.
   box_sync_add_pair kh-trace-ship-unit scripts/observability/kh-trace-ship.service /etc/systemd/system/kh-trace-ship.service exact repo daemon-reload
   box_sync_add_pair kh-trace-ship-timer scripts/observability/kh-trace-ship.timer /etc/systemd/system/kh-trace-ship.timer exact repo daemon-reload
-  box_sync_add_pair kh-phone-unit scripts/phone/kh-phone.service /etc/systemd/system/kh-phone.service exact repo daemon-reload
-  box_sync_add_pair kh-cray-unit scripts/cray/kh-cray.service /etc/systemd/system/kh-cray.service exact repo daemon-reload
-  box_sync_add_pair kh-prints-unit scripts/prints/kh-prints.service /etc/systemd/system/kh-prints.service exact repo daemon-reload
+  for name in phone hotsync cray prints; do
+    box_sync_add_pair "kh-$name-unit" "scripts/$name/kh-$name.service" "/etc/systemd/system/kh-$name.service" exact repo daemon-reload
+  done
   box_sync_add_pair solaris-cdrv streamhost/guest-agents/solaris/cdrv.py /root/cdrv.py exact repo
   box_sync_add_pair solaris-gexec streamhost/guest-agents/solaris/gexec.py /root/gexec.py exact repo
   box_sync_add_pair irix-irixexec streamhost/guest-agents/irix/irixexec.py /root/irixexec.py exact repo

@@ -1,0 +1,657 @@
+The PalmPilot's serial port, and the cradle with its HotSync button (MAME 0.289).
+Goes on top of mame-mc68328-palm.patch.
+
+UART: the MC68328's registers were there with nothing behind them. Now it has its two 8-byte FIFOs,
+the eight interrupt sources, the baud rate, RTS and CTS, and the loopback Palm OS opens the port
+with. Palm OS reads the status byte of URX by itself and then the word: only the word takes the
+character. Source: MC68328 User's Manual (Motorola, 12/9/97), section 11. Characters go in and out
+whole, each after the time its bits take.
+
+/IRQ1: the cradle's button. ICR was written as a byte, so its polarity and edge bits were lost.
+Palm OS takes the edge, makes the pin level-sensitive to debounce it and to wait for its release,
+and reads the button and the modem's pin in port M while they are not GPIOs.
+
+The cradle: `-bitbanger <file or socket>` is its cable; input CRADLE, "HotSync", is its button.
+
+The machine has new state: a savestate from before this patch does not load.
+
+--- a/src/devices/machine/mc68328.cpp
++++ b/src/devices/machine/mc68328.cpp
+@@ -54,6 +54,7 @@
+ 	, m_pwm(nullptr)
+ 	, m_rtc(nullptr)
+ 	, m_spim(nullptr)
++	, m_uart_tx(nullptr)
+ 	, m_out_port_a_cb(*this)
+ 	, m_out_port_b_cb(*this)
+ 	, m_out_port_c_cb(*this)
+@@ -71,6 +72,8 @@
+ 	, m_out_pwm_cb(*this)
+ 	, m_out_spim_cb(*this)
+ 	, m_in_spim_cb(*this, 0)
++	, m_out_uart_tx_cb(*this)
++	, m_out_uart_rts_cb(*this)
+ 	, m_out_flm_cb(*this)
+ 	, m_out_llp_cb(*this)
+ 	, m_out_lsclk_cb(*this)
+@@ -345,8 +348,14 @@
+ 	m_pwm = timer_alloc(FUNC(mc68328_base_device::pwm_tick), this);
+ 	m_rtc = timer_alloc(FUNC(mc68328_base_device::rtc_tick), this);
+ 	m_spim = timer_alloc(FUNC(mc68328_base_device::spim_tick), this);
++	m_uart_tx = timer_alloc(FUNC(mc68328_base_device::uart_tx_tick), this);
+ 	m_lcd_scan = timer_alloc(FUNC(mc68328_base_device::lcd_scan_tick), this);
+ 
++	// The pins that other devices drive keep their level through a reset.
++	m_uart_cts = 0;
++	m_irq1_driven = false;
++	m_irq1_pin = 1;
++
+ 	m_lcd_line_buffer = std::make_unique<u16[]>(LCD_LINE_WORDS);
+ 
+ 	register_state_save();
+@@ -449,6 +458,17 @@
+ 	m_urx = 0x0000;
+ 	m_utx = 0x0000;
+ 	m_umisc = 0x0000;
++	std::fill(std::begin(m_uart_rx_fifo), std::end(m_uart_rx_fifo), 0);
++	std::fill(std::begin(m_uart_tx_fifo), std::end(m_uart_tx_fifo), 0);
++	m_uart_rx_count = 0;
++	m_uart_tx_count = 0;
++	m_uart_tx_shift = 0;
++	m_uart_tx_busy = false;
++	m_uart_rts = 1;
++	m_uart_tx->adjust(attotime::never);
++
++	m_irq1_active = false;
++	m_irq1_latch = false;
+ 
+ 	m_lssa = 0x00000000;
+ 	m_lssa_end = 0x00000000;
+@@ -633,6 +653,19 @@
+ 	save_item(NAME(m_urx));
+ 	save_item(NAME(m_utx));
+ 	save_item(NAME(m_umisc));
++	save_item(NAME(m_uart_rx_fifo));
++	save_item(NAME(m_uart_rx_count));
++	save_item(NAME(m_uart_tx_fifo));
++	save_item(NAME(m_uart_tx_count));
++	save_item(NAME(m_uart_tx_shift));
++	save_item(NAME(m_uart_tx_busy));
++	save_item(NAME(m_uart_cts));
++	save_item(NAME(m_uart_rts));
++
++	save_item(NAME(m_irq1_driven));
++	save_item(NAME(m_irq1_active));
++	save_item(NAME(m_irq1_latch));
++	save_item(NAME(m_irq1_pin));
+ 
+ 	save_item(NAME(m_lssa));
+ 	save_item(NAME(m_lssa_end));
+@@ -1246,6 +1279,35 @@
+ 	set_interrupt_line(INT_IRQ5, state);
+ }
+ 
++void mc68328_base_device::irq1_w(int state)
++{
++	m_irq1_driven = true;
++	m_irq1_pin = state ? 1 : 0;
++	update_irq1(true);
++}
++
++// Palm OS debounces the button by making /IRQ1 level-sensitive for a while, and waits for its release so too.
++void mc68328_base_device::update_irq1(bool edge_counts)
++{
++	if (!m_irq1_driven)
++	{
++		return;
++	}
++
++	const bool was_active = m_irq1_active;
++	m_irq1_active = (m_irq1_pin != 0) == ((m_icr & ICR_POL1) != 0);
++	if (!(m_icr & ICR_ET1))
++	{
++		m_irq1_latch = false;
++		set_interrupt_line(INT_IRQ1, m_irq1_active ? 1 : 0);
++	}
++	else
++	{
++		m_irq1_latch = m_irq1_latch || (edge_counts && m_irq1_active && !was_active);
++		set_interrupt_line(INT_IRQ1, m_irq1_latch ? 1 : 0);
++	}
++}
++
+ u8 mc68328_base_device::irq_callback(offs_t offset)
+ {
+ 	return m_ivr | offset;
+@@ -1264,10 +1326,11 @@
+ 	return m_ivr;
+ }
+ 
+-void mc68328_base_device::icr_w(u8 data) // 0x302
++void mc68328_base_device::icr_w(offs_t offset, u16 data, u16 mem_mask) // 0x302
+ {
+-	LOGMASKED(LOG_INTS, "%s: icr_w: ICR = %02x\n", machine().describe_context(), data);
+-	m_icr = data;
++	LOGMASKED(LOG_INTS, "%s: icr_w: ICR = %04x & %04x\n", machine().describe_context(), data, mem_mask);
++	COMBINE_DATA(&m_icr);
++	update_irq1(false);
+ }
+ 
+ u16 mc68328_base_device::icr_r() // 0x302
+@@ -1338,9 +1401,10 @@
+ {
+ 	LOGMASKED(LOG_INTS, "%s: isr_msw_w: ISR(MSW) = %04x\n", machine().describe_context(), data);
+ 	// Clear edge-triggered IRQ1
+-	if ((m_icr & ICR_ET1) == ICR_ET1 && ((data << 16) & INT_IRQ1_MASK) == INT_IRQ1_MASK)
++	if ((m_icr & ICR_ET1) == ICR_ET1 && (((data & mem_mask) << 16) & INT_IRQ1_MASK) == INT_IRQ1_MASK)
+ 	{
+-		m_gisr &= ~INT_IRQ1_MASK;
++		m_irq1_latch = false;
++		set_interrupt_line(INT_IRQ1, 0);
+ 	}
+ 
+ 	// Clear edge-triggered IRQ2
+@@ -2205,20 +2269,14 @@
+ 	u8 data = 0;
+ 	for (int i = 0; i < 8; i++)
+ 	{
+-		if (BIT(m_pmsel, i))
++		// As on port C: Palm OS reads the button of its cradle here while the pin is /IRQ1.
++		if (!BIT(m_pmdir, i) && !m_in_port_m_cb[i].isunset())
+ 		{
+-			if (BIT(m_pmdir, i))
+-			{
+-				data |= m_pmdata & (1 << i);
+-			}
+-			else if (!m_in_port_m_cb[i].isunset())
+-			{
+-				data |= m_in_port_m_cb[i]() << i;
+-			}
+-			else
+-			{
+-				data |= m_pmpuen & (1 << i);
+-			}
++			data |= m_in_port_m_cb[i]() << i;
++		}
++		else if (BIT(m_pmsel, i))
++		{
++			data |= (BIT(m_pmdir, i) ? m_pmdata : m_pmpuen) & (1 << i);
+ 		}
+ 	}
+ 	LOGMASKED(LOG_GPIO_M, "%s: pmdata_r: PMDATA: %02x\n", machine().describe_context(), data);
+@@ -2978,10 +3036,134 @@
+ //  UART hardware
+ //-------------------------------------------------
+ 
++// Section 11 of the MC68328 User's Manual. Not here: the infra-red pulses, parity and framing
++// errors (whole characters have none), and a baud rate clocked from the GPIO pin.
++
++attotime mc68328_base_device::uart_char_time() const
++{
++	const u32 bits = 1 + (BIT(m_ustcnt, 8) ? 8 : 7) + (BIT(m_ustcnt, 11) ? 1 : 0) + (BIT(m_ustcnt, 9) ? 2 : 1);
++	const u32 divider = (65 - (m_ubaud & UBAUD_PRESCALER)) << ((m_ubaud & UBAUD_DIVIDE) >> 8);
++	const u32 oversample = (m_ustcnt & USTCNT_RX_CLK_CONT) ? 1 : 16;
++	return attotime::from_ticks(u64(bits) * divider * oversample, clock());
++}
++
++// The interrupt line is the OR of the eight sources, and RTS follows the receive FIFO.
++void mc68328_base_device::uart_update()
++{
++	u16 pending = 0;
++	if (m_ustcnt & USTCNT_UART_EN)
++	{
++		if (m_ustcnt & USTCNT_TX_EN)
++		{
++			pending |= (m_uart_tx_count < UART_FIFO_SIZE) ? USTCNT_TX_AVAIL_EN : 0;
++			pending |= (m_uart_tx_count < UART_FIFO_HALF) ? USTCNT_TX_HALF_EN : 0;
++			pending |= (m_uart_tx_count == 0) ? USTCNT_TX_EMPTY_EN : 0;
++		}
++		pending |= (m_uart_rx_count > 0) ? USTCNT_RX_RDY_EN : 0;
++		pending |= (m_uart_rx_count >= UART_FIFO_HALF) ? USTCNT_RX_HALF_EN : 0;
++		pending |= (m_uart_rx_count >= UART_FIFO_SIZE - 1) ? USTCNT_RX_FULL_EN : 0;
++		pending |= (m_utx & UTX_CTS_DELTA) ? USTCNT_CTS_DELTA_EN : 0;
++		pending |= (m_ubaud & UBAUD_GPIO_DELTA) ? USTCNT_GPIO_DELTA_EN : 0;
++	}
++	set_interrupt_line(INT_UART, (pending & m_ustcnt) ? 1 : 0);
++
++	u8 rts = 1;
++	if (m_umisc & UMISC_RTS_CONT)
++	{
++		rts = (uart_rx_enabled() && m_uart_rx_count < UART_FIFO_SIZE - 1) ? 0 : 1;
++	}
++	else if (m_umisc & UMISC_RTS)
++	{
++		rts = 0;
++	}
++	if (rts != m_uart_rts)
++	{
++		m_uart_rts = rts;
++		m_out_uart_rts_cb(rts);
++	}
++}
++
++void mc68328_base_device::uart_start_tx()
++{
++	if (m_uart_tx_busy || m_uart_tx_count == 0 || (m_utx & UTX_SEND_BREAK) || (m_uart_cts && !(m_utx & UTX_IGNORE_CTS)))
++	{
++		return;
++	}
++	m_uart_tx_shift = m_uart_tx_fifo[0];
++	m_uart_tx_count--;
++	std::copy_n(&m_uart_tx_fifo[1], m_uart_tx_count, &m_uart_tx_fifo[0]);
++	m_uart_tx_busy = true;
++	m_uart_tx->adjust(uart_char_time());
++}
++
++// The character in the shift register is always finished, also when the transmitter was turned off.
++TIMER_CALLBACK_MEMBER(mc68328_base_device::uart_tx_tick)
++{
++	m_uart_tx_busy = false;
++	LOGMASKED(LOG_UART, "%s: uart sent %02x\n", machine().describe_context(), m_uart_tx_shift);
++	m_out_uart_tx_cb(m_uart_tx_shift);
++	if (m_umisc & UMISC_LOOP)
++	{
++		uart_receive(m_uart_tx_shift);
++	}
++	uart_start_tx();
++	uart_update();
++}
++
++void mc68328_base_device::uart_receive(u8 data)
++{
++	if (!uart_rx_enabled())
++	{
++		return;
++	}
++	if (!(m_ustcnt & USTCNT_8_7))
++	{
++		data &= 0x7f;
++	}
++	if (m_uart_rx_count == UART_FIFO_SIZE)
++	{
++		m_uart_rx_fifo[UART_FIFO_SIZE - 1] = data | URX_OVRUN;
++	}
++	else
++	{
++		m_uart_rx_fifo[m_uart_rx_count++] = data;
++	}
++	uart_update();
++}
++
++void mc68328_base_device::uart_rx_w(u8 data)
++{
++	if (!(m_umisc & UMISC_LOOP))
++	{
++		uart_receive(data);
++	}
++}
++
++void mc68328_base_device::uart_cts_w(int state)
++{
++	const u8 cts = state ? 1 : 0;
++	if (cts != m_uart_cts)
++	{
++		m_uart_cts = cts;
++		m_utx |= UTX_CTS_DELTA;
++		uart_start_tx();
++		uart_update();
++	}
++}
++
+ void mc68328_base_device::ustcnt_w(u16 data) // 0x900
+ {
+ 	LOGMASKED(LOG_UART, "%s: ustcnt_w: USTCNT = %04x\n", machine().describe_context(), data);
+ 	m_ustcnt = data;
++	if (!uart_rx_enabled())
++	{
++		m_uart_rx_count = 0;
++	}
++	if ((m_ustcnt & (USTCNT_UART_EN | USTCNT_TX_EN)) != (USTCNT_UART_EN | USTCNT_TX_EN))
++	{
++		m_uart_tx_count = 0;
++	}
++	uart_update();
+ }
+ 
+ u16 mc68328_base_device::ustcnt_r() // 0x900
+@@ -2994,6 +3176,7 @@
+ {
+ 	LOGMASKED(LOG_UART, "%s: ubaud_w: UBAUD = %04x\n", machine().describe_context(), data);
+ 	m_ubaud = data;
++	uart_update();
+ }
+ 
+ u16 mc68328_base_device::ubaud_r() // 0x902
+@@ -3004,31 +3187,63 @@
+ 
+ void mc68328_base_device::urx_w(u16 data) // 0x904
+ {
+-	LOGMASKED(LOG_UART, "%s: urx_w: URX = %04x (Not Yet Implemented)\n", machine().describe_context(), data);
++	LOGMASKED(LOG_UART, "%s: urx_w: URX = %04x (Ignored)\n", machine().describe_context(), data);
+ }
+ 
+-u16 mc68328_base_device::urx_r() // 0x904
++u16 mc68328_base_device::urx_r(offs_t offset, u16 mem_mask) // 0x904
+ {
+-	LOGMASKED(LOG_UART, "%s: urx_r: URX: %04x\n", machine().describe_context(), m_urx);
+-	return m_urx;
++	u16 data = m_urx;
++	if (m_uart_rx_count > 0)
++	{
++		data = m_uart_rx_fifo[0] | URX_DATA_READY;
++		data |= (m_uart_rx_count >= UART_FIFO_HALF) ? URX_FIFO_HALF : 0;
++		data |= (m_uart_rx_count >= UART_FIFO_SIZE - 1) ? URX_FIFO_FULL : 0;
++
++		// Palm OS looks at the status byte by itself, then reads the word: only that takes the character.
++		if (ACCESSING_BITS_0_7 && !machine().side_effects_disabled())
++		{
++			m_urx = m_uart_rx_fifo[0];
++			m_uart_rx_count--;
++			std::copy_n(&m_uart_rx_fifo[1], m_uart_rx_count, &m_uart_rx_fifo[0]);
++			uart_update();
++		}
++	}
++	LOGMASKED(LOG_UART, "%s: urx_r: URX: %04x & %04x\n", machine().describe_context(), data, mem_mask);
++	return data;
+ }
+ 
+-void mc68328_base_device::utx_w(u16 data) // 0x906
++void mc68328_base_device::utx_w(offs_t offset, u16 data, u16 mem_mask) // 0x906
+ {
+-	LOGMASKED(LOG_UART, "%s: utx_w: UTX = %04x (Not Yet Implemented)\n", machine().describe_context(), data);
++	LOGMASKED(LOG_UART, "%s: utx_w: UTX = %04x & %04x\n", machine().describe_context(), data, mem_mask);
++	if (ACCESSING_BITS_8_15)
++	{
++		m_utx = data & (UTX_SEND_BREAK | UTX_IGNORE_CTS | UTX_CTS_DELTA);
++	}
++	if (ACCESSING_BITS_0_7 && (m_ustcnt & (USTCNT_UART_EN | USTCNT_TX_EN)) == (USTCNT_UART_EN | USTCNT_TX_EN)
++		&& m_uart_tx_count < UART_FIFO_SIZE)
++	{
++		m_uart_tx_fifo[m_uart_tx_count++] = (m_ustcnt & USTCNT_8_7) ? u8(data) : (data & 0x7f);
++	}
++	uart_start_tx();
++	uart_update();
+ }
+ 
+ u16 mc68328_base_device::utx_r() // 0x906
+ {
+-	u16 data = m_utx | UTX_FIFO_EMPTY | UTX_FIFO_HALF | UTX_TX_AVAIL;
++	u16 data = m_utx;
++	data |= m_uart_cts ? UTX_CTS_STATUS : 0;
++	data |= (m_uart_tx_count == 0) ? UTX_FIFO_EMPTY : 0;
++	data |= (m_uart_tx_count < UART_FIFO_HALF) ? UTX_FIFO_HALF : 0;
++	data |= (m_uart_tx_count < UART_FIFO_SIZE) ? UTX_TX_AVAIL : 0;
+ 	LOGMASKED(LOG_UART, "%s: utx_r: UTX: %04x\n", machine().describe_context(), data);
+ 	return data;
+ }
+ 
+ void mc68328_base_device::umisc_w(u16 data) // 0x908
+ {
+-	LOGMASKED(LOG_UART, "%s: umisc_w: UMISC = %04x (Not Yet Implemented)\n", machine().describe_context(), data);
++	LOGMASKED(LOG_UART, "%s: umisc_w: UMISC = %04x\n", machine().describe_context(), data);
+ 	m_umisc = data;
++	uart_update();
+ }
+ 
+ u16 mc68328_base_device::umisc_r() // 0x908
+--- a/src/devices/machine/mc68328.h
++++ b/src/devices/machine/mc68328.h
+@@ -137,6 +137,16 @@
+ 	}
+ 
+ 	void irq5_w(int state);
++	void irq1_w(int state); // the level of the /IRQ1 pin; ICR picks its polarity and edge
++
++	// The UART hands over whole characters, each after the time its bits take at the baud rate,
++	// so the far end of the cable needs no baud rate of its own.
++	auto out_uart_tx() { return m_out_uart_tx_cb.bind(); }
++	auto out_uart_rts() { return m_out_uart_rts_cb.bind(); } // active low
++	void uart_rx_w(u8 data);
++	void uart_cts_w(int state); // active low
++	bool uart_rx_enabled() const { return (m_ustcnt & (USTCNT_UART_EN | USTCNT_RX_EN)) == (USTCNT_UART_EN | USTCNT_RX_EN); }
++	attotime uart_char_time() const;
+ 
+ protected:
+ 	mc68328_base_device(const machine_config &mconfig, device_type type, const char *tag, device_t *owner, u32 clock);
+@@ -297,7 +307,7 @@
+ 	static constexpr u16 USTCNT_RX_EN            = 0x4000;
+ 	static constexpr u16 USTCNT_UART_EN          = 0x8000;
+ 
+-	static constexpr u16 UBAUD_PRESCALER         = 0x00ff;
++	static constexpr u16 UBAUD_PRESCALER         = 0x003f;
+ 	static constexpr u16 UBAUD_DIVIDE            = 0x0700;
+ 	static constexpr u16 UBAUD_DIVIDE_1          = 0x0000;
+ 	static constexpr u16 UBAUD_DIVIDE_2          = 0x0100;
+@@ -444,7 +454,7 @@
+ 	void pllfsr_w(u16 data);
+ 	void pctlr_w(u8 data);
+ 	void ivr_w(u8 data);
+-	void icr_w(u8 data);
++	void icr_w(offs_t offset, u16 data, u16 mem_mask = ~0);
+ 	void imr_msw_w(offs_t offset, u16 data, u16 mem_mask);
+ 	void imr_lsw_w(offs_t offset, u16 data, u16 mem_mask);
+ 	void isr_msw_w(offs_t offset, u16 data, u16 mem_mask);
+@@ -494,7 +504,7 @@
+ 	void ustcnt_w(u16 data);
+ 	void ubaud_w(u16 data);
+ 	void urx_w(u16 data);
+-	void utx_w(u16 data);
++	void utx_w(offs_t offset, u16 data, u16 mem_mask = ~0);
+ 	void umisc_w(u16 data);
+ 
+ 	void lssa_msw_w(offs_t offset, u16 data, u16 mem_mask);
+@@ -584,7 +594,7 @@
+ 
+ 	u16 ustcnt_r();
+ 	u16 ubaud_r();
+-	u16 urx_r();
++	u16 urx_r(offs_t offset, u16 mem_mask = ~0);
+ 	u16 utx_r();
+ 	u16 umisc_r();
+ 
+@@ -702,6 +712,22 @@
+ 	u16  m_utx;         // UART TX Register
+ 	u16  m_umisc;       // UART Misc Register
+ 
++	static constexpr u32 UART_FIFO_SIZE = 8;
++	static constexpr u32 UART_FIFO_HALF = 4;
++	u16  m_uart_rx_fifo[UART_FIFO_SIZE]; // the character and its status bits, the oldest first
++	u8   m_uart_rx_count;
++	u8   m_uart_tx_fifo[UART_FIFO_SIZE];
++	u8   m_uart_tx_count;
++	u8   m_uart_tx_shift;
++	bool m_uart_tx_busy;
++	u8   m_uart_cts;
++	u8   m_uart_rts;
++
++	bool m_irq1_driven; // something is connected to /IRQ1
++	bool m_irq1_active;
++	bool m_irq1_latch;
++	u8   m_irq1_pin;
++
+ 	// $(FF)FFFA00
+ 	u32  m_lssa;        // Screen Starting Address Register
+ 	u32  m_lssa_end;    // Screen Starting Address Register, buffer end address (not memory-mapped)
+@@ -737,6 +763,12 @@
+ 
+ 	void update_interrupts(u32 changed_mask);
+ 	void set_interrupt_line(u32 line, u32 active);
++	void update_irq1(bool edge_counts);
++
++	void uart_update();
++	void uart_start_tx();
++	void uart_receive(u8 data);
++	TIMER_CALLBACK_MEMBER(uart_tx_tick);
+ 	virtual u32 get_irq_mask_for_level(int level) = 0;
+ 	virtual int get_irq_level_for_mask(u32 level) = 0;
+ 
+@@ -770,6 +802,7 @@
+ 	emu_timer *m_pwm;
+ 	emu_timer *m_rtc;
+ 	emu_timer *m_spim;
++	emu_timer *m_uart_tx;
+ 
+ 	emu_timer *m_lcd_scan;
+ 	bool m_lcd_first_line;
+@@ -801,6 +834,9 @@
+ 	devcb_write_line m_out_spim_cb;
+ 	devcb_read_line  m_in_spim_cb;
+ 
++	devcb_write8     m_out_uart_tx_cb;
++	devcb_write_line m_out_uart_rts_cb;
++
+ 	devcb_write_line m_out_flm_cb;
+ 	devcb_write_line m_out_llp_cb;
+ 	devcb_write_line m_out_lsclk_cb;
+--- a/src/mame/palm/palm.cpp
++++ b/src/mame/palm/palm.cpp
+@@ -13,6 +13,7 @@
+ 
+ #include "emu.h"
+ #include "cpu/m68000/m68000.h"
++#include "imagedev/bitbngr.h"
+ #include "machine/mc68328.h"
+ #include "machine/ram.h"
+ #include "sound/dac.h"
+@@ -69,6 +70,8 @@
+ 		: palm_base_state(mconfig, type, tag)
+ 		, m_lcdctrl(*this, "lcdctrl")
+ 		, m_io_portd(*this, "PORTD")
++		, m_io_cradle(*this, "CRADLE")
++		, m_cable(*this, "cradle")
+ 	{ }
+ 
+ 	void palmiii(machine_config &config);
+@@ -79,6 +82,7 @@
+ 	void pilot5k(machine_config &config);
+ 
+ 	DECLARE_INPUT_CHANGED_MEMBER(button_check);
++	DECLARE_INPUT_CHANGED_MEMBER(cradle_check);
+ 
+ protected:
+ 	virtual void machine_start() override ATTR_COLD;
+@@ -107,8 +111,23 @@
+ 		PORTF_ADC_CSN_BIT       = 7
+ 	};
+ 
++	static constexpr u32 CABLE_IDLE_HZ = 50;
++
+ 	required_device<mc68328_lcd_device> m_lcdctrl;
+ 	required_ioport m_io_portd;
++	required_ioport m_io_cradle;
++	required_device<bitbanger_device> m_cable;
++
++	virtual void device_post_load() override;
++	void cable_tx(u8 data);
++	void cable_rts_w(int state);
++	TIMER_CALLBACK_MEMBER(cable_tick);
++
++	emu_timer *m_cable_timer = nullptr;
++	u8 m_cable_rts = 1;
++	u8 m_cable_buffer[256];
++	u32 m_cable_count = 0;
++	u32 m_cable_index = 0;
+ 
+ 	u8 m_port_f_latch;
+ 	bool m_adc_csn;
+@@ -240,6 +259,10 @@
+ 	address_space &space = m_maincpu->space(AS_PROGRAM);
+ 	space.install_ram(0x000000, m_ram->size() - 1, m_ram->pointer());
+ 
++	m_cable_timer = timer_alloc(FUNC(palm_state::cable_tick), this);
++	m_cable_timer->adjust(attotime::from_hz(CABLE_IDLE_HZ));
++	save_item(NAME(m_cable_rts));
++
+ 	//save_item(NAME(m_port_f_latch));
+ 	save_item(NAME(m_adc_csn));
+ 	save_item(NAME(m_adc_vcc_x));
+@@ -257,6 +280,55 @@
+ 	m_adc_gnd_x = false;
+ 	m_adc_vcc_y = false;
+ 	m_adc_gnd_y = false;
++
++	m_cable_rts = 1;
++	m_maincpu->irq1_w(BIT(m_io_cradle->read(), 0));
++}
++
++// The button of the HotSync cradle pulls /IRQ1 low.
++INPUT_CHANGED_MEMBER(palm_state::cradle_check)
++{
++	m_maincpu->irq1_w(BIT(m_io_cradle->read(), 0));
++}
++
++// The cradle's cable is a stream of bytes (-bitbanger), one character at a time at the speed the
++// Palm's own port is set to: HotSync starts at 9600 baud and goes up, and the far end has no baud rate
++// to change. Nothing is lost while RTS says wait. What comes while the port is closed is lost, as it is
++// on a real one, so no rest of an earlier visitor's HotSync is waiting for the next.
++void palm_state::cable_tx(u8 data)
++{
++	m_cable->output(data);
++}
++
++void palm_state::cable_rts_w(int state)
++{
++	m_cable_rts = state;
++}
++
++TIMER_CALLBACK_MEMBER(palm_state::cable_tick)
++{
++	const bool open = m_maincpu->uart_rx_enabled();
++	if (!open)
++	{
++		m_cable_index = m_cable_count = 0;
++	}
++	if (m_cable_index == m_cable_count)
++	{
++		m_cable_index = 0;
++		m_cable_count = m_cable->input(m_cable_buffer, sizeof(m_cable_buffer));
++	}
++	if (open && !m_cable_rts && m_cable_index < m_cable_count)
++	{
++		m_maincpu->uart_rx_w(m_cable_buffer[m_cable_index++]);
++	}
++	m_cable_timer->adjust(open ? m_maincpu->uart_char_time() : attotime::from_hz(CABLE_IDLE_HZ));
++}
++
++void palm_state::device_post_load()
++{
++	palm_base_state::device_post_load();
++
++	m_cable_index = m_cable_count = 0;
+ }
+ 
+ u32 palm_state::screen_update(screen_device &screen, bitmap_rgb32 &bitmap, const rectangle &cliprect)
+@@ -534,6 +606,10 @@
+ 	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("Button 3") PORT_CODE(KEYCODE_J)   PORT_CHANGED_MEMBER(DEVICE_SELF, FUNC(palm_state::button_check), 5)
+ 	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON8) PORT_NAME("Button 4") PORT_CODE(KEYCODE_K)   PORT_CHANGED_MEMBER(DEVICE_SELF, FUNC(palm_state::button_check), 6)
+ 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_UNUSED)
++
++	PORT_START("CRADLE")
++	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON9) PORT_NAME("HotSync") PORT_CODE(KEYCODE_S)   PORT_CHANGED_MEMBER(DEVICE_SELF, FUNC(palm_state::cradle_check), 0)
++	PORT_BIT(0xfe, IP_ACTIVE_HIGH, IPT_UNUSED)
+ INPUT_PORTS_END
+ 
+ static INPUT_PORTS_START(palmiiic)
+@@ -586,7 +662,7 @@
+ void palm_state::palm_base(machine_config &config)
+ {
+ 	/* basic machine hardware */
+-	MC68328(config, m_maincpu, 32768*506);        /* 16.580608 MHz */
++	mc68328_device &maincpu(MC68328(config, m_maincpu, 32768*506));        /* 16.580608 MHz */
+ 	m_maincpu->set_addrmap(AS_PROGRAM, &palm_state::mem_map);
+ 	m_maincpu->set_dasm_override(FUNC(palm_state::dasm_override));
+ 
+@@ -607,6 +683,13 @@
+ 	m_maincpu->in_port_d<6>().set_ioport(m_io_portd).bit(6);
+ 	m_maincpu->in_port_d<7>().set_ioport(m_io_portd).bit(7);
+ 
++	maincpu.in_port_m<5>().set_ioport(m_io_cradle).bit(0); // Active-low, the cradle's HotSync button
++	maincpu.in_port_m<7>().set_constant(1); // Active-low, a modem in place of the cradle
++
++	m_maincpu->out_uart_tx().set(FUNC(palm_state::cable_tx));
++	m_maincpu->out_uart_rts().set(FUNC(palm_state::cable_rts_w));
++	BITBANGER(config, m_cable, 0);
++
+ 	m_maincpu->out_pwm().set("dac", FUNC(dac_bit_interface::write));
+ 	m_maincpu->in_spim().set(FUNC(palm_state::spi_from_hw));
+ 

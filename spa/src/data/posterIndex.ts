@@ -63,6 +63,9 @@ const POSTER_INDEX = {
   "beos": {
     "hero": "/posters/beos/desktop.webp"
   },
+  "besm6": {
+    "hero": "/posters/besm6/desktop.webp"
+  },
   "bootos": {
     "hero": "/posters/bootos/desktop.webp"
   },
@@ -80,6 +83,9 @@ const POSTER_INDEX = {
   },
   "cbm8032": {
     "hero": "/posters/cbm8032/desktop.webp"
+  },
+  "cdc6600": {
+    "hero": "/posters/cdc6600/desktop.webp"
   },
   "chokanji": {
     "hero": "/posters/chokanji/desktop.webp"
@@ -243,14 +249,23 @@ const POSTER_INDEX = {
   "palmos": {
     "hero": "/posters/palmos/desktop.webp"
   },
+  "palmpc": {
+    "hero": "/posters/palmpc/desktop.webp"
+  },
   "pcbsd": {
     "hero": "/posters/pcbsd/desktop.webp"
   },
   "pcgeos": {
     "hero": "/posters/pcgeos/desktop.webp"
   },
+  "pdp1": {
+    "hero": "/posters/pdp1/desktop.webp"
+  },
   "pdp11": {
     "hero": "/posters/pdp11/desktop.webp"
+  },
+  "pdp7": {
+    "hero": "/posters/pdp7/desktop.webp"
   },
   "perq": {
     "hero": "/posters/perq/desktop.webp"
@@ -344,6 +359,9 @@ const POSTER_INDEX = {
   },
   "toaruos": {
     "hero": "/posters/toaruos/desktop.webp"
+  },
+  "trs80m3": {
+    "hero": "/posters/trs80m3/desktop.webp"
   },
   "tru64": {
     "hero": "/posters/tru64/desktop.webp"

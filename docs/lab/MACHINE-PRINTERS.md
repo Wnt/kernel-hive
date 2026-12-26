@@ -25,13 +25,30 @@ The service talks to no machine and has one right, to read. What it reads was wr
 guest a stranger may be sitting at: no link is followed, and a page renderer gets bytes it must
 not trust. Bound every length, and allocate nothing by a number that comes from the data.
 
+## Where a printout ends
+
+- **`idle`**: when nothing has come for some seconds, or after five minutes; `longest` gives a slow printer more.
+  A page renderer with `unfinished(data)` can say that a page is not done, as when a machine nobody looks at was stopped in it.
+- **`jobs`**: at the page a mainframe's JES2 prints after each job (`scripts/prints/jobs.py`). The printout has the
+  job's name. A printer may stop in the middle of a job for as long as it likes. A job of more than
+  4 MB is left out.
+- **`log`**: never, as it is a console's paper.
+
+A line that was printed over, after a return without a line feed, is laid together as one.
+
 ## Three kinds of paper
 
 - **`roll`**: paper that runs out of a slot. The model has a mesh `paper`, `out` millimetres of it.
-- **`tray`**: the last sheet lies in a tray, on a mesh `paper`.
+- **`tray`**: the last sheet lies in a tray, on a mesh `paper`. A page that comes out top first lies
+  upside down for who stands in front; its row says `turned`, and it turns on its way into the hand.
 - **`console`**: a printing terminal that is the machine's console. The source is a `log`: one text
   that grows. The lines are typed on the model's own picture of paper (material `terminal.paper`), so
   such a model needs no change; `area` says where on that picture the printed sheet is.
+
+**Folded forms.** `FANFOLD` in `forms.ts` is a line printer's paper, 14 7/8 by 11 inches: a form has a `page`
+length, a form feed goes to the next fold, a page of more than 66 lines goes on over it. In the hand
+a sheet is two forms with the fold between them. Of a long job the last eight forms are seen coming
+out, and the first 80 can be read.
 
 ## What a model needs
 
@@ -47,8 +64,19 @@ code draws them. Its width is that of the whole form, pin holes included.
 other library). A page is as wide as the whole paper, not as the printed line, and its dots are square: a
 printer with others has them stretched before. White is paper. 1,000 to 1,700 dots across are enough.
 
+An emulator that writes a file a page has `"cut": "pages"`, and `file` is the folder: a page is
+laid out at once, and those that follow within `idle` seconds join it.
+
+A guest that draws its pages itself sends PNG files one after the other (`"as": "pngs"`, the Star):
+greys, at most 1700 by 2200. Each is unpacked, checked and made anew; a wrong one is left out.
+
+A station that is reset by `loadvm` keeps its emulator, and so its file. `SH_RESET_EMPTY=<file>` in
+`station.env` makes `reset-tile.sh` empty it; the emulator must write with `append=on`.
+
 ## Try it
 
 `python3 -I scripts/prints/keeper.py --stations <folder> --out <folder>` runs against a clone's
 directory. `python3 -m unittest scripts/test_prints_keeper.py scripts/test_station_prints.py` are the tests.
+On a new host, once: `useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-prints`,
+then `systemctl enable --now kh-prints`. A new source file needs `systemctl restart kh-prints`.
 On labhost: `journalctl -u kh-prints`, `ls /run/kh-prints/*`.

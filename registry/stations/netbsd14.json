@@ -233,7 +233,7 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "NetBSD 1.4.1 twm desktop (XFree86 3.3.3.1 SVGA on the Cirrus GD5446, 1024x768x8, custom KHMIN kernel): xterm 'NetBSD 1.4.1' 80x28 at the origin holding a root shell, Calculator at (640,80), xclock top-right, and the two retronet windows on the bottom row \u2014 'ICQ - mICQ' 80x20 at (0,430) showing mICQ 0.4.12 signed in as UIN 17600 with HiveBot online in the contact list, and 'Web Browser - Lynx' 80x20 at (510,430) rendering http://search.retronet/. The golden carries xhost +10.0.2.2 so the x11warp pointer works on every restore (proven 2026-09-03: scene 5.9 s after launch+cont, X handshake 1.0 s; mICQ signs back on unattended ~45 s after a restore whose OSCAR session the gateway had already reaped)."
+    "fixture": "NetBSD 1.4.1 twm desktop (XFree86 3.3.3.1 SVGA on the Cirrus GD5446, 1024x768x8, custom KHMIN kernel): xterm 'NetBSD 1.4.1' 80x28 at the origin holding a root shell, Calculator at (640,80), xclock top-right, and the two retronet windows on the bottom row \u2014 'ICQ - mICQ' 80x20 at (0,430) showing mICQ 0.4.12 signed in as UIN 17600 with HiveBot online in the contact list, and 'Web Browser - Lynx' 80x20 at (510,430) rendering http://search.retronet/. The golden carries xhost +10.0.2.2 so the x11warp pointer works on every restore (proven 2026-09-03: scene 5.9 s after launch+cont, X handshake 1.0 s; mICQ signs back on unattended ~45 s after a restore whose OSCAR session the gateway had already reaped). xedit open on letter.txt."
   },
   "migrationExceptions": [],
   "notes": [

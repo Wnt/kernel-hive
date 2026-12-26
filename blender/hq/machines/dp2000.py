@@ -7,6 +7,7 @@ How the unit opens, in this order. No travel passes through the keyboard, a cord
   2 panel_screws   two thumbscrews at the rear come out backwards, 45 mm
   3 panel_cover    sheet cover, up and a little back (the real one slides back first; the cords lie there)
   4 panel_bezel    front moulding with its button, blanks and badge, forward and up over the keyboard
+Lamps, diskette flap and the display's button flap work on the closed machine: dp2000_live.py.
 """
 
 import sys
@@ -19,6 +20,7 @@ import ports
 
 from machines import dp2000_art as print_art
 from machines import dp2000_kbd as kbd
+from machines import dp2000_live as live
 from machines import dp2000_monitor as mon
 from machines import dp2000_mouse as rodent
 from machines import dp2000_rear as rear
@@ -127,6 +129,11 @@ def hide_seams(m, arts):
     bm.from_mesh(me)
     mark = [f for f in bm.faces if f.material_index == ink and f.calc_center_median().y < UNIT[1] + 30 and abs(f.calc_center_median().x - x) < 5 and abs(f.calc_center_median().z - z) < 5]
     bmesh.ops.delete(bm, geom=mark, context="FACES")
+    # the box behind the diskette flap is too deep for the far bake: the dark plate below it grows up behind the flap
+    at = UNIT[0] + unit.X(202), UNIT[1] + 22.4, unit.Z(96)
+    for v in bm.verts:
+        if abs(abs(v.co.x - at[0]) - 50) < 0.1 and abs(v.co.y - at[1]) < 0.6 and abs(v.co.z - at[2]) < 0.1:
+            v.co.z += 12
     bm.to_mesh(me)
     bm.free()
     me = bpy.data.objects["cables"].data
@@ -167,6 +174,9 @@ def build(a, arts):
     place([*parts, glass], MON)
     place(keys, KEYS)
     place(rat, MOUSE, MTURN)
+    on_desk = lambda p, at: tuple(a + b for a, b in zip(p, at, strict=True))  # noqa: E731
+    hinges = {"flap_fd0": on_desk(unit.FLAP, UNIT), "flap_monitor": on_desk(mon.FLAP, MON)}
+    works = live.works({"system": [*front, *body], "monitor": parts, "keyboard": keys}, hinges)
     uy = UNIT[1]
     off = {"pivot": (0, MON[1] + 114, MON[2]), "move": LIFT, "order": 1}
     if "--case" in sys.argv:  # the picture belongs to a panel too: it rides with the display
@@ -176,7 +186,7 @@ def build(a, arts):
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(LIFT, 0.001)
     return {
         "groups": {"system": body, "monitor": [], "keyboard": keys, "mouse": rat, "cables": cords},
-        "glass": glass, "ground": paint(m["bezel"]), "far": lambda: far_solids(m, arts), "noao": (),
+        "controls": works, "glass": glass, "ground": paint(m["bezel"]), "far": lambda: far_solids(m, arts), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {

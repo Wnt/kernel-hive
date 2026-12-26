@@ -9,6 +9,7 @@ import math
 import commodore as cbm
 import geo
 import ports
+from machines.ibm_live import tag
 from machines.pc300pl_case import facing
 from parts import mark
 
@@ -36,6 +37,9 @@ def tray(m):
     side = geo.box("tside", (1.0, d, TOP_L - BASE), (X0 + 0.5, 26 + d / 2, BASE), k, 0)
     out += [side, geo.box("tside", (1.0, d, TOP - BASE), (X1 - 0.5, 26 + d / 2, BASE), k, 0)]
     out.append(geo.box("tfront", (X1 - X0, 1.0, TOP_L - BASE), ((X0 + X1) / 2, 26.5, BASE), k, 0))
+    # the drives stand in openings of the front sheet
+    holes = [geo.box("s", (146.4, 9, 60), (135, 26.5, 75.4), None, 0), geo.box("s", (102, 9, 25.8), (-14, 26.5, 86.0), None, 0)]
+    geo.cut(out[-1], holes)
     for x in (-142, 153):
         for y in (77, 385):
             ring = [geo.xy(ports.circle(r, 16, x, y), z) for r, z in ((19, BASE - 0.05), (15, BASE + 0.7), (13, BASE + 0.75))]
@@ -273,8 +277,8 @@ def ethernet(m, x, z, y):
     out.append(body)
     out += [geo.box("rjc", (0.5, 3, 0.4), (x + (i - 3.5) * 1.15, y - 6.5, z - 4.8), m["pins"], 0) for i in range(8)]
     out.append(geo.box("rjlip", (13.2, 0.6, 1.8), (x, y + 0.3, z - 6.6), st, 0.1, 1))
-    for s, c in ((1, "amber"), (-1, "dimgreen")):  # +X is the viewer's left
-        out.append(geo.box("rjled", (3.0, 1.0, 2.3), (x + s * 4.9, y + 0.1, z + 3.8), m[c], 0.2, 1))
+    for s, c, name in ((1, "amber", "lamp_socket"), (-1, "dimgreen", "lamp_link")):  # +X is the viewer's left
+        out += tag(name, geo.box("rjled", (3.0, 1.0, 2.3), (x + s * 4.9, y + 0.1, z + 3.8), m[c], 0.2, 1))
     return out
 
 

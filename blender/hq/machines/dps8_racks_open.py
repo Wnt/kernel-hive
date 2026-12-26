@@ -62,7 +62,7 @@ def fold(obs, m, flat, solid):
 def open_kit(a, arts):
     from machines import dps8_racks
 
-    kit = dps8_racks.build(a, arts)
+    kit = dps8_racks.build(a, arts, True)
     turns = {n: (d["pivot"], d["deg"]) for n, d in kit["panels"].items() if "deg" in d}
     units = [u for u, *_ in lay.CABINETS]
     shut = op.closed(kit, *units)

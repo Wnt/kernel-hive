@@ -61,11 +61,15 @@ BACK = {
 }
 DRIVE = {
     "ddoor",
+    "dface",
+    "dfaceback",
+    "dguide",
+    "dlug",
+    "dlens",
     "dbody",
     "dcheek",
     "dhead",
     "dgroove",
-    "dnotch",
     "dsill",
     "dlatch",
     "dtab",

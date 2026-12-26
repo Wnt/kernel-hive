@@ -113,8 +113,11 @@ def check(path):
         bad += [f"replaces {g!r}: {machine}.near.glb has no such group" for g in lost]
         want = [nb[g] for g in root["replaces"] if g in nb and g not in ("cables", "screen")]
         if want:
-            a, b = union(want), union([v for k, v in boxes(j).items() if not k.startswith("cable_")])
-            off = max(abs(a[m][k] - b[m][k]) * 1000 for m in (0, 1) for k in range(3))
+            a, parts = union(want), boxes(j)
+            case = [v for k, v in parts.items() if not k.startswith("cable_")]
+            # A lead is left out, or counted where the near group holds it too (the Tube cable of armeval).
+            tries = [union(case)] + [union([*case, v]) for k, v in parts.items() if k.startswith("cable_")]
+            off, b = min((max(abs(a[m][k] - b[m][k]) * 1000 for m in (0, 1) for k in range(3)), b) for b in tries)
             size["off near mm"] = round(off, 1)
             if off > 4:
                 bad.append(f"at step 0 the box differs from the near groups by {off:.0f} mm: {a} / {b}")

@@ -1,0 +1,474 @@
+{
+ "name": "IBM System p5 550Q",
+ "screen": "blender/hq/machines/mon_t119_screen.webp",
+ "views": {
+  "sarja": [
+   [
+    1.5,
+    1.65,
+    2.35
+   ],
+   [
+    0.42,
+    0.5,
+    0
+   ],
+   30,
+   1500,
+   1200
+  ],
+  "sarja_edesta": [
+   [
+    0.48,
+    0.75,
+    4.0
+   ],
+   [
+    0.48,
+    0.55,
+    0
+   ],
+   22,
+   1500,
+   1200
+  ],
+  "sarja_ylh": [
+   [
+    0.48,
+    4.0,
+    0.02
+   ],
+   [
+    0.48,
+    0,
+    0.0
+   ],
+   24,
+   1500,
+   1100
+  ],
+  "sarja_taka": [
+   [
+    1.2,
+    1.5,
+    -2.3
+   ],
+   [
+    0.42,
+    0.55,
+    -0.1
+   ],
+   32,
+   1500,
+   1200
+  ],
+  "s_portit": [
+   [
+    0.25,
+    0.55,
+    -0.95
+   ],
+   [
+    0.06,
+    0.33,
+    -0.36
+   ],
+   30,
+   1500,
+   1200
+  ],
+  "s_nayttoliitin": [
+   [
+    0.45,
+    0.95,
+    -0.75
+   ],
+   [
+    0.6,
+    0.82,
+    -0.15
+   ],
+   30,
+   1500,
+   1100
+  ],
+  "s_poyta": [
+   [
+    0.72,
+    1.4,
+    1.1
+   ],
+   [
+    0.72,
+    0.78,
+    0.05
+   ],
+   34,
+   1500,
+   1200
+  ],
+  "yleis": [
+   [
+    1.0,
+    0.85,
+    1.35
+   ],
+   [
+    0,
+    0.26,
+    0
+   ],
+   28,
+   1300,
+   1200
+  ],
+  "ref_kiinni": [
+   [
+    0.62,
+    0.85,
+    1.75
+   ],
+   [
+    0,
+    0.262,
+    0.05
+   ],
+   20,
+   1100,
+   1500
+  ],
+  "ref_auki": [
+   [
+    0.75,
+    0.9,
+    1.15
+   ],
+   [
+    0,
+    0.3,
+    0.2
+   ],
+   28,
+   1300,
+   1300
+  ],
+  "edesta": [
+   [
+    0,
+    0.28,
+    2.6
+   ],
+   [
+    0,
+    0.265,
+    0
+   ],
+   13.5,
+   900,
+   1500
+  ],
+  "kylki": [
+   [
+    2.8,
+    0.3,
+    0
+   ],
+   [
+    0,
+    0.265,
+    0
+   ],
+   18,
+   1500,
+   1100
+  ],
+  "vasen": [
+   [
+    -1.3,
+    0.8,
+    -1.1
+   ],
+   [
+    0,
+    0.26,
+    0
+   ],
+   28,
+   1300,
+   1200
+  ],
+  "takaa": [
+   [
+    0,
+    0.28,
+    -2.6
+   ],
+   [
+    0,
+    0.265,
+    0
+   ],
+   13.5,
+   900,
+   1500
+  ],
+  "takaviisto": [
+   [
+    0.5,
+    0.6,
+    -1.25
+   ],
+   [
+    0,
+    0.27,
+    -0.33
+   ],
+   26,
+   1300,
+   1400
+  ],
+  "portit": [
+   [
+    0.12,
+    0.42,
+    -0.8
+   ],
+   [
+    0.04,
+    0.37,
+    -0.31
+   ],
+   24,
+   1400,
+   1100
+  ],
+  "paneeli": [
+   [
+    -0.02,
+    0.56,
+    0.72
+   ],
+   [
+    0.0,
+    0.49,
+    0.34
+   ],
+   20,
+   1500,
+   900
+  ],
+  "asemat": [
+   [
+    0.1,
+    0.44,
+    0.8
+   ],
+   [
+    -0.0,
+    0.36,
+    0.34
+   ],
+   26,
+   1300,
+   1300
+  ],
+  "levyt": [
+   [
+    0.12,
+    0.3,
+    0.85
+   ],
+   [
+    0.0,
+    0.16,
+    0.34
+   ],
+   26,
+   1300,
+   1300
+  ],
+  "jalka": [
+   [
+    -0.2,
+    0.3,
+    0.95
+   ],
+   [
+    -0.02,
+    0.09,
+    0.38
+   ],
+   22,
+   1400,
+   1100
+  ],
+  "ovisisa": [
+   [
+    -0.5,
+    0.6,
+    1.2
+   ],
+   [
+    0.1,
+    0.27,
+    0.42
+   ],
+   30,
+   1300,
+   1300
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 2005",
+  "intro": "A deskside server and technical workstation with a quad-core POWER5+ processor module, running AIX 5L. The tower stands on the floor beside a table with an IBM T119 display, keyboard and mouse; the table and its place are our own arrangement.",
+  "dims": [
+   [
+    "Tower",
+    "201 x 533 x 779 mm (width, height, depth), foot plate about 309 mm wide"
+   ],
+   [
+    "Weight",
+    "62 kg"
+   ],
+   [
+    "Display",
+    "IBM T119, 19 inches, 1280 x 1024"
+   ],
+   [
+    "Desk set",
+    "Table 900 x 700 x 720 mm (our own choice), IBM USB keyboard and 3-button optical mouse"
+   ],
+   [
+    "Front",
+    "Scaled from photos of two sister machines in the same cabinet; the panel, its type label and the four disks after photos of this model."
+   ],
+   [
+    "Rear",
+    "Places from IBM's own line drawing of the tower's rear. No photo of it was found, so the look of the sheets and the sockets is an estimate."
+   ],
+   [
+    "Inside",
+    "One of two processor cards, four fans, two power supplies, a graphics card, a tape drive, a DVD drive and four of eight disks. Places from IBM's drawings; the power supply and the processor card follow photos of real ones."
+   ],
+   [
+    "Estimates inside",
+    "The small parts and the tracks on every board, the sheet metal, the graphics card, the backs of the drives and the disk backplane. No photo of the tower with its cover off was found."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     1.0,
+     0.85,
+     1.35
+    ],
+    [
+     0,
+     0.26,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.35,
+     1.7
+    ],
+    [
+     0,
+     0.265,
+     0
+    ]
+   ],
+   [
+    "Rear",
+    [
+     0.5,
+     0.6,
+     -1.25
+    ],
+    [
+     0,
+     0.27,
+     -0.33
+    ]
+   ]
+  ]
+ },
+ "with": [
+  {
+   "model": "table_es40",
+   "pos": [
+    0.7,
+    0.0,
+    0.0
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "mon_t119",
+   "pos": [
+    0.68,
+    0.72,
+    -0.13
+   ],
+   "rotY": 0,
+   "screen": true
+  },
+  {
+   "model": "set_p5550q",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotY": 0
+  }
+ ],
+ "open": [
+  {
+   "unit": "p5550q",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -1.05,
+      1.0,
+      1.55
+     ],
+     [
+      0,
+      0.26,
+      0
+     ]
+    ],
+    "2": [
+     [
+      -1.75,
+      1.2,
+      2.0
+     ],
+     [
+      -0.12,
+      0.24,
+      0.0
+     ]
+    ],
+    "9": [
+     [
+      -1.95,
+      1.4,
+      1.9
+     ],
+     [
+      -0.27,
+      0.27,
+      -0.03
+     ]
+    ]
+   }
+  }
+ ]
+}

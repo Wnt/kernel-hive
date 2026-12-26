@@ -23,7 +23,7 @@ for doc in docs["posters"].values():
     doc["images"] = [image for image in doc["images"] if image["src"] == doc.get("hero")]
     doc["blocks"] = [block for block in doc["blocks"] if block["kind"] != "image"]
 json.dump(docs, sys.stdout)' >"$out/poster-docs.json"
-(cd spa/public && find posters \( -name desktop.webp -o -name screen.webp \) -print0 | xargs -0 cp --parents -t "$out")
+(cd spa/public && find posters \( -name desktop.webp -o -name screen.webp -o -path "*/hpm477/panel.webp" \) -print0 | xargs -0 cp --parents -t "$out")
 mkdir -p "$out/hall/$version"
 cp -r "$hall/." "$out/hall/$version/"
 find "$out/hall" -name '*.gz' -exec mv {} {}.bin \;

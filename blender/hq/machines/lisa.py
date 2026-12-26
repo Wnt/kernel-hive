@@ -17,6 +17,7 @@ lower one behind the feet.
 
 import geo
 from machines import lisa_art, lisa_case, lisa_desk, lisa_rear, paint, place
+from machines.apple_live import lamp
 from machines.lisa_inside import open_art, open_kit
 
 __all__ = ["art", "build", "open_art", "open_kit"]
@@ -30,6 +31,7 @@ def art(a):
 
 def build(a, arts):
     import commodore
+    from commodore_live import named
 
     m = lisa_case.materials(a)
     fixed, front, cover, glass = lisa_case.cabinet(m, arts)
@@ -82,6 +84,10 @@ def build(a, arts):
     n = next(i for i, o in enumerate(cords) if o.name.startswith("kc1")) + 1  # the keyboard's cord comes first
     unplug = {"pivot": port, "move": (0, 300, 0), "order": 1}
     return {
+        "controls": {
+            "lamp_power": lamp("system", named(front, "led"), "#8cf01c"),
+            "lamp_switch": lamp("system", named(fixed, "btn"), "#ff9d58"),
+        },
         "groups": {"system": fixed, "keyboard": keys, "mouse": [], "cables": cords[:n]},
         "panels": {
             "panel_mouse": {"of": "mouse", "parts": mouse, **unplug},

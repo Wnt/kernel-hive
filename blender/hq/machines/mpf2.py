@@ -21,6 +21,7 @@ from commodore import swatch
 from machines import mpf2_art as prints
 from machines import mpf2_case as case
 from machines import mpf2_desk as desk
+from machines import mpf2_live as live
 from machines import paint, place
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
@@ -77,6 +78,7 @@ def build(a, arts):
     x, y, z = AT_PC
     mid = (x, y + 125, z + case.SEAM)
     return {
+        "controls": live.controls(top, psu) | tv.programme_lamp(screen, AT_TV),
         "groups": {"system": base, "keys": [], "keyboard": kbd, "monitor": screen, "psu": psu, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

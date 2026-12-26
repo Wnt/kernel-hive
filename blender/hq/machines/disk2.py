@@ -19,6 +19,7 @@ except ImportError:
 
 W, D, H, FOOT = 155.0, 220.0, 96.0, 3.0
 SLOTS = [113.6 + 10.22 * i for i in range(9)]
+HINGE = (16.6, 71.5)  # y, z of the door's axle: it sits deep, so the open door lies half inside the drive
 CORD = (-52.2, D - 12.0, 91.5)  # where the ribbon leaves, middle of its width
 
 
@@ -156,12 +157,19 @@ def front(m, arts, number):
     curve = [(f + 0.3, 25), (f + 6, 26.4), (f + 12, 30), (f + 17, 35.6), (f + 20, 42)]
     p.append(geo.prism("ramp", [*curve, (f + 24, 42), (f + 24, 23.6), (f + 0.3, 23.6)], "x", -20.4, 18.6, m["bface"]))
     for x0, x1 in ((-22.4, -20.4), (18.6, 20.6)):
-        p.append(geo.box("jamb", (x1 - x0, 11.6, 27), ((x0 + x1) / 2, f + 18.4, 24), m["black"], 0))
+        p.append(geo.box("jamb", (x1 - x0, 11.6, 69), ((x0 + x1) / 2, f + 18.4, 24), m["black"], 0))
     p.append(geo.box("throat", (44, 1, 30), (-0.9, f + 24.5, 24), m["void"], 0))
     # door, hinged at the top, with the crease that runs on from the face
-    door = [(f + 6, 88.4), (f - 0.5, 88.4), (f - 0.5, 66.6), (f - 1.5, 65.8), (f - 1.5, 51.2), (f - 0.8, 50.4), (f + 6, 50.4)]
+    door = [(f + 6, 88.4), (f + 0.4, 88.4), (f - 0.5, 87.5), (f - 0.5, 66.6), (f - 1.5, 65.8), (f - 1.5, 51.2), (f - 0.8, 50.4), (f + 6, 50.4)]
     geo.cut(face, [geo.box("s", (40.2, 5, 40), (-0.9, f + 0.9, 49.6), None, 0)], m["void"])
+    room = geo.cylinder("s", 22.7, -21, 19.2, "x", None, HINGE, 48)  # what the door sweeps as it turns
+    geo.cut(face, [geo.box("s", (40.2, 30, 38.9), (-0.9, f + 10, 49.6), None, 0)], m["void"])
+    geo.cut(face, [room], m["void"])
     p.append(geo.prism("door", door, "x", -20.0, 18.2, m["bface"], 0.5, 2))
+    hy, hz = HINGE
+    for x0, x1 in ((-19.4, -17.6), (15.8, 17.6)):  # the arms that carry it
+        p.append(geo.prism("doorarm", [(f + 5, 61), (hy + 3, 67), (hy + 4, 75), (f + 5, 84)], "x", x0, x1, m["black"]))
+    p += [geo.cylinder("doorarm", 1.5, x0, x1, "x", m["groove"], (hy, hz), 8) for x0, x1 in ((-20.0, -17.0), (15.2, 18.2))]
     for cx in (-26.4, 25.2):  # disk guides seen through the slot
         p.append(geo.box("guide", (4.6, 3, 2.6), (cx, f + 6.0, 58.0), m["bface"], 0.3, 1))
     led = [(q, y) for q, y in ((3.2, f + 0.2), (3.2, f - 0.5), (2.9, f - 0.9), (2.4, f - 0.9), (2.3, f + 0.4))]
@@ -206,5 +214,10 @@ def screws(m):
 
 
 def drive(m, arts, number):
-    fill = [geo.box("fill_drive", (147, 176, 82), (0, 118, 6.4), m["void"], 0)]
+    """The dark well behind the door shows the ends of the load arm and the bed: seen from above in 128254413416/03, depth ESTIMATE."""
+    fill = [geo.box("fill_drive", (147, 176, 86.6), (0, 118, 6.4), m["void"], 0)]
+    geo.cut(fill[0], [geo.box("s", (39, 50, 38), (-0.9, 45, 54), None, 0)], m["void"])
+    fill.append(geo.box("fill_roof", (43, 17, 0.4), (-0.9, 21.6, 94.1), m["void"], 0))
+    fill.append(geo.box("fill_bed", (38.8, 34, 1.4), (-0.9, 52.8, 54), m["groove"], 0))
+    fill += [geo.box("fill_arm", (3.2, 34, 5), (x - 0.9, 52.9, 66), m["groove"], 0.4, 1) for x in (-9.4, 9.4)]
     return {"cover": [cover(m), *screws(m)], "front": front(m, arts, number), "base": [*base(m, arts), *fill]}

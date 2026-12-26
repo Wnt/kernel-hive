@@ -1,0 +1,32 @@
+[Unit]
+Description=kernel-hive: the serial cable from the PalmPilot's HotSync cradle to its PC
+Documentation=file:///data/kernel-hive/docs/guests/palmos.md
+RequiresMountsFor=/data/kernel-hive
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# Two processes, as kh-phone.service has them (scripts/phone/door.py): the one that carries
+# what the guests wrote is the user kh-hotsync with no rights, its parent opens the two
+# sockets cable.json names and touches the two wake leases.
+ExecStartPre=+/bin/sh -c 'getent passwd kh-hotsync >/dev/null || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-hotsync'
+# "joined" and "cut" are kept here over a restart of this service. After a boot both machines
+# start from their goldens and the directory is empty, which is right.
+ExecStartPre=+/usr/bin/install -d -o kh-hotsync -g kh-hotsync -m 755 /run/streamhost/hotsync
+ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/hotsync/cable.py --config /data/kernel-hive/scripts/hotsync/cable.json --user kh-hotsync
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_SETUID CAP_SETGID
+Restart=always
+RestartSec=2
+RestrictAddressFamilies=AF_UNIX
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+RuntimeDirectory=streamhost
+RuntimeDirectoryPreserve=yes
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=64M
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

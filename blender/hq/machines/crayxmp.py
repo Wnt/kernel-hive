@@ -19,6 +19,7 @@ from machines import crayxmp_bench as bench
 from machines import crayxmp_far as distant
 from machines import crayxmp_inside_art as inside_art
 from machines import crayxmp_layout as lay
+from machines import crayxmp_live as live
 from machines import crayxmp_tower as tower
 from machines import crayxmp_wedge as wedge
 from machines import paint
@@ -98,7 +99,7 @@ def build(a, arts):
     glass = geo.join(panes, "clear")
     glass.hide_render = True  # must neither shade nor hide what lies behind it in the bakes
     return {
-        "groups": {"tower": fixed, "bench": seats, "wedge": power, "wires": wires}, "noao": ("wires",), "glass": glass, "panels": panels,
+        "groups": {"tower": fixed, "bench": seats, "wedge": power, "wires": wires}, "noao": ("wires",), "glass": glass, "panels": panels, "controls": live.controls(panels["panel_end_right"]["parts"]),
         "bays": {"column": ((470, 15, 500), (690, 150, 1900)), "bench": ((820, 20, 40), (1180, 300, 380))},
         "ground": paint(m["cx_frame"]), "far": lambda: far(m), "far_size": 2048,
         "ao_size": {"tower": (2048, 2048), "bench": (1024, 1024), "wedge": (1024, 1024)},

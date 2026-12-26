@@ -201,6 +201,12 @@ describe('sendKeyEvent — nothing a visitor pressed stays down', () => {
     expect(run([['CapsLock', 'CapsLock', true]]).scancodes).toEqual(press);
     expect(run([['CapsLock', 'CapsLock', false]]).scancodes).toEqual(press);
   });
+
+  it("a PC's Caps Lock, which goes down and comes up like any key: one press", () => {
+    vi.stubGlobal('navigator', { platform: 'Linux x86_64' });
+    expect(run([['CapsLock', 'CapsLock', true], ['CapsLock', 'CapsLock', false]]).scancodes)
+      .toEqual([{ code: 0x3a, down: true }, { code: 0x3a, down: false }]);
+  });
 });
 
 describe('station.key.orphanedRelease probe', () => {

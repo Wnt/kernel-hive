@@ -434,6 +434,8 @@ machine.
   7. The ICONIC ViewPoint user desktop: grey stipple, "NNNNN Free Disk Pages"
      with a Help button, and the Directory icon bottom-right.
   8. The software options and the Document Editor: docs/guests/star.md, "The scene".
+  9. The network software and the printer icon: docs/guests/star.md, "The network and
+     the laser printer".
 
 Then BAKE the golden with that desktop showing, and CHECK WHAT IT RESTORES INTO
 (a golden baked while the VM was stopped restores PAUSED, which looks perfect

@@ -249,6 +249,11 @@ pub enum InputBackend {
     /// Single-injector rule: the station must then NOT be driven through VICE's
     /// binary monitor.
     ViceSock,
+    /// `ViceSock` with a pointer: the module's `PTR` verb puts the visitor's
+    /// pointer where the guest system keeps its own (`c64`, GEOS), and the
+    /// button is the emulated mouse's. The station's launcher must set
+    /// `VICE_CTL_PTR`. Never inferred — only via `SH_INPUT_BACKEND=viceptr`.
+    VicePtr,
     /// Native `mgaptr/1` route for `aix432`: the fleet's second CLOSED-LOOP
     /// pointer, and the first one inside QEMU. AIX's GXT130P X server drives
     /// the emulated Matrox HARDWARE cursor, so the guest writes the pointer
@@ -310,6 +315,7 @@ impl InputBackend {
             Self::MameCmd => "mamecmd",
             Self::MameSock => "mamesock",
             Self::ViceSock => "vicesock",
+            Self::VicePtr => "viceptr",
             Self::MgaCtl => "mgactl",
             Self::ArtistCtl => "artistctl",
             Self::RamAbs => "ramabs",
@@ -325,8 +331,7 @@ impl InputBackend {
     /// Transport selection itself is reported by `as_str()`.
     pub fn pointer_mode(self) -> &'static str {
         match self {
-            // Keyboard-only, exactly like a `pointer: none` station: the
-            // vicesock sink has no pointer verb at all.
+            // Keyboard-only, exactly like a `pointer: none` station.
             Self::Disabled | Self::ViceSock => "none",
             Self::DbusRel => "rel",
             Self::Warpd => "warpd",
@@ -335,6 +340,7 @@ impl InputBackend {
             | Self::X11Test
             | Self::MameCmd
             | Self::MameSock
+            | Self::VicePtr
             | Self::MgaCtl
             | Self::ArtistCtl
             | Self::RamAbs
@@ -370,6 +376,7 @@ pub(super) fn parse_input_backend(legacy_pointer: &str, backend: Option<&str>) -
         Some(v) if v.eq_ignore_ascii_case("mamecmd") => InputBackend::MameCmd,
         Some(v) if v.eq_ignore_ascii_case("mamesock") => InputBackend::MameSock,
         Some(v) if v.eq_ignore_ascii_case("vicesock") => InputBackend::ViceSock,
+        Some(v) if v.eq_ignore_ascii_case("viceptr") => InputBackend::VicePtr,
         Some(v) if v.eq_ignore_ascii_case("mgactl") => InputBackend::MgaCtl,
         Some(v) if v.eq_ignore_ascii_case("artistctl") => InputBackend::ArtistCtl,
         Some(v) if v.eq_ignore_ascii_case("ramabs") => InputBackend::RamAbs,
@@ -379,7 +386,7 @@ pub(super) fn parse_input_backend(legacy_pointer: &str, backend: Option<&str>) -
             "invalid legacy input combination SH_POINTER=warpd + SH_INPUT_BACKEND=dbus; use SH_INPUT_BACKEND=dbus-abs|dbus-rel|warpd|gallery-hid"
         ),
         Some(v) => panic!(
-            "invalid SH_INPUT_BACKEND={v:?}; expected disabled|dbus-abs|dbus-rel|warpd|gallery-hid|x11test|mamecmd|mamesock|vicesock|mgactl|artistctl|ramabs|x11warp (legacy dbus also accepted with SH_POINTER=abs|rel)"
+            "invalid SH_INPUT_BACKEND={v:?}; expected disabled|dbus-abs|dbus-rel|warpd|gallery-hid|x11test|mamecmd|mamesock|vicesock|viceptr|mgactl|artistctl|ramabs|x11warp (legacy dbus also accepted with SH_POINTER=abs|rel)"
         ),
         None => legacy_pointer,
     }
@@ -513,6 +520,11 @@ mod tests {
             InputBackend::RamAbs
         );
         assert_eq!(InputBackend::ViceSock.pointer_mode(), "none");
+        assert_eq!(
+            parse_input_backend("abs", Some("viceptr")),
+            InputBackend::VicePtr
+        );
+        assert_eq!(InputBackend::VicePtr.pointer_mode(), "abs");
         assert_eq!(InputBackend::ArtistCtl.pointer_mode(), "abs");
         assert_eq!(InputBackend::RamAbs.pointer_mode(), "abs");
         assert_eq!(

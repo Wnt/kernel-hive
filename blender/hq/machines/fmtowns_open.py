@@ -29,8 +29,8 @@ FAKE = (
 )
 MAINS = ("outlet", "grommet", "cordplate", "cord", "blade")
 REAR = ("rear", "slotplate", "springstrip", "notch", "tab", "rim")
-CD = ("well", "wellfloor", "spindle", "sled", "laser")
-DRIVE = ("bezel", "slit", "lip", "ledge", "eject", "ejectgap", "led")
+CD = ("well", "wellfloor", "spindle", "sled", "laser", "spring")
+DRIVE = ("bezel", "slit", "lip", "ledge", "eject0", "eject1", "ejectgap", "led0", "led1", "dflap0", "dflap1")
 BASE = ("bottom", "foot", "vent", "disc", "window")
 
 

@@ -28,6 +28,7 @@ in `blender/hq/panels.py` cuts them loose after the shade is baked. Millimetres,
 | `open` | what opening does: `move` in mm, or `axis` and `deg` about `at`, or both; `time` in seconds, as fast as the real one |
 | `behind` | what must be open first; the hall opens it by itself, and closes in the other order |
 | `works` | the part a button opens and closes; a part without a button is clicked itself |
+| `rides` | on a lamp or a part: the part it sits on, such as `tray_cd`, so that it goes along with it |
 | `name` | short English name, the label of the part |
 
 In the file each of these nodes also names its group: `"of": "system"`. When an open unit replaces that group, they go away with it.
@@ -51,6 +52,32 @@ The name says what the lamp means, and that is how the hall finds its state:
 | `lamp_caps`, `lamp_num`, `lamp_scroll` | the lock lamps of the keyboard, as the guest sets them |
 | `lamp_<own word>` | anything else, with a line in the list; `lamp_<word>_0`, `_1` ... for a row, from the left or from bit 0 |
 
+The state comes with the station's stream (`KIND_PARAMS` subtype 5, `streamhost/streamhost/src/lamps.rs`): on a
+QEMU station from the operation counts of its drives, which `kh-emu-run` serves on `lamps.sock`, and from the lock lamps
+the guest sets; on a station whose emulator has a control socket of ours (VICE, FS-UAE) from the emulator itself, which
+answers the verb `LAMPS` with a line `EV LAMP fd0 1` for every change. An emulator without the verb leaves its lamps dark.
+`heartbeat` goes on and off for as long as the machine is on.
+
+The columns of a BeBox, `load0_<n>` and `load1_<n>` from the lowest up, show how hard each processor of the QEMU guest
+works, on a station with `SH_LOAD_LAMPS=1` (`load_lamps.rs`). One processor lights one column.
+
+A MAME station names what lights its lamps in `SH_MAME_LAMPS` (`streamhost/streamhost/src/mame_lamps.rs`): values that
+the emulated machine holds, such as the motor line of a floppy drive, read over the control socket with mamectl's
+`ITEM`. Try a value first: while the machine reads a disk, `ITEM :fdc:0:35dd/0/m_mon` has to change. An emulator
+needs no new build for it, but only the first element of an array can be read.
+
+The console of the PDP-11/70 shows the processor that Open SIMH simulates inside the QEMU guest: `run`, `master`,
+`kernel`, `super`, `user`, `address_<n>` and `data_<n>`, on a station with `SH_SIMH_PANEL` (`simh_panel.rs`). They are
+read from the guest's memory, at addresses that the golden settles. After a new golden, print the line again with
+`scripts/dev/simh-panel.py <station> <simulator>`; with a stale one the panel stays dark or shows nonsense.
+
+A device beside the machine that an emulator plays along with it writes its display into a file, which the station names in
+`SH_DISPLAY_TEXT` (`display_text.rs`): `mt32:20:mt32.lcd` is the MT-32 of the Atari ST. The text goes out with the lamps, and the
+hall writes it on the pane that the model names `lcd` (`hall/display.ts`).
+
+A lamp whose state nobody tells stays dark; `power`, `monitor`, `mains`, `run`, `supply`, `diag_<n>`, `link`, `lan_link`, `switch`, `ready`, `online`, `select`, `std`, `column`, `mouse`, `source_0`, `lsi_run`, `ready_<n>`, `addressing_22` and `<word>_power`, `_ready`, `_normal`, `_confidence_a<n>`
+are lit while the machine is on. `hd_0`, the first of a row of disks, is the station's `hd`. The hall's side is `spa/src/museum/hall/parts.ts` and `touch.ts`.
+
 Every lamp is a node of its own, also in a row of forty: the hall joins them into one draw, so lamps
 do not count against the 30 draws. Two machines in one set (a terminal and its host) have their own files, and so their own names.
 
@@ -61,13 +88,14 @@ Parts that open begin with `tray_`, `door_`, `lid_`, `flap_` or `lever_`, button
 - A tray or door leaves a **real opening**: 25 mm deep at least, dark walls, and no hole through which one sees the empty case. A CD tray is a whole tray with its hollow for the disc,
   at least 120 mm long, that is wholly inside the machine when shut; there it may stand in a `fill_` block, which nobody sees.
 - Nothing may pass through anything else on the way, the table and the monitor's foot included.
-- The shade is baked with everything that opens lifted away (`panels.apart`), so the inside is lit as in an open machine.
+- The shade is baked with everything that opens lifted away (`panels.apart`), so the inside is lit as in an open machine. The outside keeps the shade of the shut machine (`panels.blend`).
 - The inside is drawn from a photo of the drive when it is open. Without one: ESTIMATE in the source table.
 - `<machine>.open.glb` stays as it is: the hall shuts everything before a machine is taken apart, so it must agree with the shut state.
 - Colours of lit lamps, their places and meanings each get a line in `<machine>.sources.md`; a guess is an ESTIMATE there.
 - The budget grows by 3 000 triangles and by one draw for each part that opens.
 
 `python3 blender/hq/check_live.py <dir>/<machine>.near.glb` checks names and extras against this page and the list.
+`node blender/halls/live-check.mjs` lights and opens them in the hall itself, from a folder of models that nobody has published yet.
 
 ## The list
 

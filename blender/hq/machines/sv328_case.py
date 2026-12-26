@@ -6,6 +6,7 @@ import math
 
 import geo
 from commodore import rounded
+from machines import sv328_live as live
 from parts import mark
 
 try:
@@ -143,7 +144,10 @@ def upper(m, arts):
     hollow = upper_mass(None, WALL)
     geo.cut(hollow, [geo.box("t", (x1 - x0 + 5, 90, 30), ((x0 + x1) / 2, 180, 59.0), None, 0)])
     geo.cut(ob, [hollow])
+    geo.cut(ob, [live.hole()], m["case"])  # under the cartridge door
     parts = [ob, geo.box("fill_dark", (386, 58, 0.6), (0, 181, 52.0), m["void"], 0), geo.box("fill_dark", (386, 18, 0.5), (0, 144, 50.6), m["void"], 0)]
+    geo.cut(parts[1], [live.hole(0.6)], m["void"])
+    parts += [live.door(m), *live.shaft(m)]
     parts += marks(m, arts)
     return parts
 

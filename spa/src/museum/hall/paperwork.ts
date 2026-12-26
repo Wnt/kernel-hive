@@ -19,6 +19,7 @@ import type { Leaf, Whereabouts } from './sheet';
 const PAPER = 'paper';
 const [NEAR, FAR] = TIGHT ? [1000, 420] : [1680, 700];
 const MOST = 4096;
+const RUN_OUT = 4;
 /** A console types so many lines a second, or faster when much is waiting, and is drawn anew so often. */
 const [LINES_S, CATCH_UP_S, DRAW_S] = [6, 4, 0.2];
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,7 +110,8 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
     const box = new Box3().setFromObject(sheet);
     const from = box.getCenter(new Vector3());
     if (last) from.y = box.max.y;
-    const at = new Matrix4().makeRotationY(Math.atan2(elements[8], elements[10]))
+    const turn = 'turned' in this.printer ? Math.PI : 0;
+    const at = new Matrix4().makeRotationY(Math.atan2(elements[8], elements[10]) + turn)
       .multiply(new Matrix4().makeRotationX(-Math.PI / 2)).setPosition(from);
     const on = last ? leaves.length - 1 : 0;
     lend(leaves, new Map([[leaves[on].key, { at, turned: false }]]), on);
@@ -166,9 +168,11 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     return { picture: flat(new CanvasTexture(canvas)), long, at: long };
   }
 
-  private runOut(blocks: Block[], { out, form }: RollPrinter, runs: boolean): Roll {
+  private runOut(all: Block[], { out, form }: RollPrinter, runs: boolean): Roll {
+    // Of many forms one sees the last come out; the others would leave the picture too few dots.
+    const blocks = form.page ? all.slice(-RUN_OUT) : all;
     // No picture may be longer than a graphics card takes.
-    const long = out + lengthOf(blocks);
+    const long = out + lengthOf(blocks, form);
     const wide = Math.min(FAR, Math.floor((MOST * form.roll) / long));
     const picture = flat(new CanvasTexture(drawRoll(blocks, form, wide, out, this.tail(out))));
     return { picture, long, at: runs ? out : long };
@@ -260,7 +264,8 @@ class ConsolePaper extends Paper<ConsolePrinter> {
     const most = Math.floor(foot / PITCH);
     const rows = this.lines.slice(Math.max(0, on - most), on)
       .flatMap((text, i, all) => (text.trim() ? [{ y: foot - (all.length - i) * PITCH, text: text.trimEnd().slice(0, form.columns) }] : []));
-    drawBlock(pen, { rows, high: foot }, form, (form.roll - form.line) / 2, 0, 0.5);
+    // Two characters in, clear of the tractor; and as dark as seen from the visitor's place needs.
+    drawBlock(pen, { rows, high: foot }, form, (form.roll - form.line) / 2 + (2 * form.line) / form.columns, 0, 1.6);
     pen.restore();
     picture.needsUpdate = true;
     this.drawn = on;

@@ -122,9 +122,18 @@ window's "Select Defaults" panel has a "Start Up From: Profile" checkbox that
 would write the PRAM and remove the click — OPEN). `SH_RESET_MODE=relaunch`:
 the launcher kills the container (nspawn pid, verified through
 `/proc/<pid>/exe`), copies `disk/lisa-profile.dc42.golden` fresh and cold-boots.
-LisaEm has no save state. The golden is the pristine archive.org image;
-nothing is baked from a running session, so a reset returns exactly the
-desktop LOS wrote at its last clean shutdown.
+LisaEm has no save state: a reset returns the desktop LOS wrote at its last clean
+shutdown.
+
+The golden is the archive.org image with two things put on its desktop
+(2026-12-26): a LisaWrite sheet called "Letter" and a LisaDraw pad, sha256
+`a5e78dfc5edcf73703f951e7583f10370c7dac8ca76e9ff583fd42ff8de7138b`. The untouched
+image, which `tiles/lisa.sh` still fetches and checks, is beside it as
+`disk/lisa-profile.dc42.golden.bak-20261226-era-apps`. To change the desktop: arrange
+it on the running station, then shut the Lisa down cleanly. LisaEm's menu bar lies
+above the visible screen: move its window to 0,0 with `xdotool` inside the
+container's display, open the Key menu and choose Power Button. When the Lisa is off, copy
+`work/profile.dc42` over the golden.
 
 ## Idle pause
 

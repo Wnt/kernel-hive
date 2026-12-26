@@ -35,6 +35,8 @@ function sit({ rel = false } = {}) {
     screenAt: ([x, y]: number[], nearest: boolean) => (y < 300 || nearest ? [x / 400, Math.min(1, y / 300)] : null),
   } as unknown as Hall;
   const onKeyboard = vi.fn();
+  /** A drive beside the screen, on the left. */
+  const hand = { at: ([x, y]: number[]) => (y > 300 && x < 20 ? 'tray_cd' : null), click: vi.fn() };
   const [pressed, spot] = [new Set<number>(), { current: null as Vec2 | null }];
   let touch!: TouchControl;
   function Probe() {
@@ -46,7 +48,7 @@ function sit({ rel = false } = {}) {
   }
   act(() => { create(createElement(Probe)); });
   const stop = listenAtSeat(canvas, hall, { touch, pressed, spot }, () => ({
-    control, paused: asked.paused, onInput: () => {}, onHold: () => {}, onLeave, onKeyboard, keys: null,
+    control, paused: asked.paused, onInput: () => {}, onHold: () => {}, onLeave, onKeyboard, hand, keys: null,
   }));
   const fire = (type: string, x: number, y: number, more: Partial<PointerEvent> = {}) => act(() => {
     const event = Object.assign(new Event(type, { cancelable: true }), {
@@ -65,12 +67,22 @@ function sit({ rel = false } = {}) {
   const key = (type: string, code: string) => {
     window.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { key: code, code }));
   };
-  return { asked, key, fire, tap, sent, zoom, onLeave, onKeyboard, stop, pressed, touch: () => touch };
+  return { asked, key, fire, tap, sent, zoom, onLeave, onKeyboard, hand, stop, pressed, touch: () => touch };
 }
 
 describe('at a machine in the hall', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('a click on a drive opens it, and one beside it gets up', () => {
+    const { tap, hand, onLeave } = sit();
+    tap(10, 400, { pointerType: 'mouse' });
+    tap(10, 700);
+    expect(hand.click.mock.calls).toEqual([['tray_cd'], ['tray_cd']]);
+    expect(onLeave).not.toHaveBeenCalled();
+    tap(100, 400);
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
 
   it('a finger moves the pointer by as much as it moves itself, and a tap clicks there', () => {
     const { fire, tap, sent } = sit();

@@ -21,6 +21,7 @@ from machines import paint, place
 from machines import pc300pl_art as print_art
 from machines import pc300pl_case as case
 from machines import pc300pl_input as inp
+from machines import pc300pl_live as live
 from machines import pc300pl_monitor as mon
 from machines import pc300pl_rear as rear
 
@@ -175,7 +176,9 @@ def build(a, arts):
     m = materials(a)
     cover = case.plastic(m, arts)
     body = rear.metal(m, arts) + case.cd_drive(m, arts)
-    body.append(geo.box("fill_core", (424, 356, 100), (0, 212, 5), m["void"], 0))
+    core = geo.box("fill_core", (424, 356, 100), (0, 212, 5), m["void"], 0)
+    geo.cut(core, [geo.box("s", (140, 160, 20), (132.5, 90, 96), None, 0)], m["void"])  # room for the CD tray
+    body.append(core)
     parts, glass = mon.monitor(m, arts)
     keys, rat, (cords, video) = inp.keyboard(m, arts), inp.mouse(m, arts), cables(m)
     for group in (cover, body, parts, keys, rat, cords, video):
@@ -198,6 +201,7 @@ def build(a, arts):
             "panel_monitor": {"of": "monitor", "parts": parts if opens else parts[:-1], **up},
             "panel_cords": {"of": "cables", "parts": video, **up},
         },
+        "controls": live.controls({"system": [*body, *cover], "monitor": parts, "keyboard": keys}, UNIT),
         # the drives fill the front right: free room behind them and to their left
         "bays": {"system": ((-214, uy + 215, 6), (214, uy + 380, 110)), "board": ((-214, uy + 32, 6), (-72, uy + 215, 110))},
     }  # fmt: skip

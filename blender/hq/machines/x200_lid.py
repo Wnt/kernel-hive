@@ -12,6 +12,8 @@ import math
 import geo
 from parts import mark
 
+from machines import x200_live as live
+
 HW, HD = 147.5, 105.0
 PIVOT = (0.0, 5.6, -100.5)  # hinge axis in this frame
 HINGE = (0.0, 100.5, 5.6)  # the same axis in the machine frame
@@ -170,26 +172,28 @@ def strip(m, arts):
     return out
 
 
-def lamps(m, arts, front, back):
-    """The lit symbols on the bar (at depth `front`) and in the cover's window (at `back`)."""
-    ink, out = {"decal": m["lamp"]}, []
-    for n, px in (("lit_radio", 113.1), ("lit_power", 150.0)):
-        x, z = P(px, 178.7)
-        out.append(mark(ink, arts, n, 4.5, (x, front, z)))
-    x, z = B(160.6, 5.0)
+def lamps(m, front, back):
+    """The symbols as lamps: on the bar at depth `front`, the three of the cover's window at `back`."""
+    (cx, cz), (bx, bz) = P(live.MIDDLE, 178.7), B(160.6, 5.0)
     k = 7.0 / 7.4  # the window is drawn a little smaller than its picture
-    out.append(mark(ink, arts, "lit_lid", 4.4 * k, (x - 0.2 * k, back, z), (1, 0, 0), (0, 0, -1)))
-    return out
+
+    def on_bar(x, y):
+        return (cx + x - live.MIDDLE, front, cz - y)
+
+    def on_cover(x, y):
+        return (bx + (x - live.WINDOW[0]) * k, back, bz + (y - live.WINDOW[1]) * k)
+
+    return live.symbols(on_bar, m["off"], (0, -1, 0)) + live.symbols(on_cover, m["offlid"], (0, 1, 0), True)
 
 
 def display(m, arts):
     """Parts of the lid and the glass, still standing upright."""
-    out = [shell(m), lip(m), *hooks(m), *strip(m, arts), *lamps(m, arts, -0.79, BACK + 0.09)]
+    out = [shell(m), lip(m), *hooks(m), *strip(m, arts), *lamps(m, -0.79, BACK + 0.09)]
     x, z = P(66.6, -8.4)
     out.append(mark(m, arts, "ultra", 4.1, (x, FACE - 0.07, z)))
     x, _ = P(131, 0)
     out.append(mark(m, arts, "rays", 1.7, (x, -1.98, 98.0)))
-    out.append(geo.box("light", (10.6, 0.3, 0.5), (x, -1.0, 103.0), m["grey"], 0, 1))
+    out += live.tag("lamp_think", geo.box("light", (10.6, 0.3, 0.5), (x, -1.0, 103.0), m["grey"], 0, 1))
     for px, py in ((-12, 174), (272.6, 173.4)):
         x, z = P(px, py)
         out.append(geo.cylinder("stop", 2.6, FACE - 0.6, FACE + 0.4, "y", m["rubber"], (x, z), 20, 0.25))

@@ -16,13 +16,14 @@ export const addressOf = (name: string) => `${base}${version}/${name}`;
 export const addressOfPacked = (name: string) => addressOf(`${name}${packed}`);
 /** Some pictures are the hall's own, others are the museum's. */
 export const addressOfPicture = (name: string) => (/^(\/|blob:)|\/(posters|mfp)\//.test(name) ? name : addressOf(name));
-const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/desktop.webp`);
+/** Stations whose first poster shows the machine itself, not what is on its screen. */
+const SCREENS: Record<string, string> = { hpm477: 'panel' };
+const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/${SCREENS[station] ?? 'desktop'}.webp`);
 
 /** What stands on the glass of machines without a station: a station's picture
  *  that fits, or one drawn for the machine. The others are switched off. */
 const LIT: Record<string, string> = {
   voyager: 'voyager/screen',
-  cdc6600: 'cdc6600/screen',
   ultra80: 'solaris/desktop',
   blade1000: 'solaris/desktop',
   ultra45: 'solaris/desktop',

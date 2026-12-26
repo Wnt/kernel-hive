@@ -1,0 +1,16 @@
+Wait for the far end's sound for up to a second, not 50 ms. The museum's telephone exchange is one
+program among a hundred machines, and on a busy server it answers later than that now and then.
+Each time the modem heard silence instead, and one gap spoils a fax page. The machine only stands
+still while it waits, and only during a call: a line with nobody on it is given up after four.
+
+--- a/src/mame/skeleton/datarover.cpp
++++ b/src/mame/skeleton/datarover.cpp
+@@ -2861,7 +2861,7 @@
+ 	// refill its queue instead of preserving a permanent stream offset.
+ 	std::array<u8, 1'024> input;
+ 	auto const deadline =
+-			std::chrono::steady_clock::now() + std::chrono::milliseconds(50);
++			std::chrono::steady_clock::now() + std::chrono::milliseconds(1'000);
+ 	do
+ 	{
+ 		// Keep socket reads large enough to bypass core_file read-ahead. The

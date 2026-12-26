@@ -17,6 +17,7 @@ How it comes apart, in this order:
   7 panel_pci_cover    160 mm out to the right
 """
 
+import commodore as cbm
 import geo
 import pipeline as pl
 
@@ -24,6 +25,7 @@ from machines import es40_art as print_art
 from machines import es40_body as body
 from machines import es40_cage as cage
 from machines import es40_front as front
+from machines import es40_live as live
 from machines import es40_rear as rear
 from machines import paint, place
 
@@ -61,7 +63,7 @@ def materials(a):
         "amber": pl.material("amber", "#8a6526", 0.3),
         "latch": pl.material("latch", "#7c2c2b", 0.45),
         "teal": pl.material("teal", "#2fa58a", 0.6),
-        "lcd": pl.material("lcd", "#419c12", 0.25),
+        "lcd": pl.material("lcd", "#46532f", 0.25),
     }
     for k in ("ocp", "ocpdark"):  # shade baked behind the closed door would leave the panel black
         m[k]["noao"] = 1
@@ -77,7 +79,8 @@ def far_solids(m):
     return place([*front.far(b), box], AT)
 
 
-def build(a, arts):
+def build(a, arts, fold=True):
+    """`fold`: put the plain paints of the closed model into the picture of the prints; the open version has a picture of its own."""
     m = materials(a)
     small, upper, lower = front.small_door(m, arts), front.upper_door(m, arts), front.lower_door(m)
     top, right = body.top_panel(m), body.right_panel(m)
@@ -91,10 +94,19 @@ def build(a, arts):
     system = box + panel + [lcd] + back
     for parts in (small, upper, lower, top, right, fan, card, pci, system):
         place(parts, AT)
+        if fold:
+            cbm.swatch(parts, arts["swatch"], m["print"])
+    live.tag("door_upper", *upper)
+    live.tag("door_small", *small)
+    live.tag("door_lower", *lower)
+    ears = [o for o in system if o.name.split(".")[0] == "ear"]  # the hinge brackets on the cabinet: what is left of the doors when all open
+    system = [o for o in system if o not in ears]
+    working = live.controls({"doors": upper + small + lower, "system": system}, AT)
     y = AT[1]
     hinge = {"axis": (0, 0, 1)}
     return {
-        "groups": {"doors": [], "system": system},
+        "controls": working,
+        "groups": {"doors": ears, "system": system},
         "ground": paint(m["blue"]), "far": lambda: far_solids(m), "noao": (),
         "far_size": 2048,
         "ao_size": {"doors": (2048, 2048), "system": (2048, 2048)},

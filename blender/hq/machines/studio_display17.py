@@ -30,7 +30,7 @@ CZL, CXL = 183.0, (80, -28)  # middle of the label strip and of its two wells
 CABLE = (-28.0, 372.0, 183.0)  # the captive video cable leaves here, straight back
 
 SWATCH = {"sd_white": "#afb5bc", "sd_edge": "#b4bac2", "sd_graph": "#4a5664", "sd_mask": "#0e0f11", "sd_leg": "#cbcfd2",
-          "sd_pit": "#8f9496", "sd_cord": "#b8b9b0", "sd_ferrite": "#8f9293", "sd_lamp": "#d6e3d2", "sd_black": "#16171a"}  # fmt: skip
+          "sd_pit": "#8f9496", "sd_cord": "#b8b9b0", "sd_ferrite": "#8f9293", "sd_lamp": "#a3aeb3", "sd_black": "#16171a"}  # fmt: skip
 
 
 # --- art stage ---------------------------------------------------------------

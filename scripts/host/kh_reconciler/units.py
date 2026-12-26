@@ -51,6 +51,8 @@ HOST_TOOLS = (
     re.compile(r"^scripts/observability/"),
     # The museum's telephone exchange: one service for every station with a modem.
     re.compile(r"^scripts/phone/"),
+    # Other services between stations: a serial cable, a printer, a terminal line.
+    re.compile(r"^scripts/(hotsync|cray|prints)/"),
     # The neighbour entries of the retronet services labhost dials: one unit for the box.
     re.compile(r"^scripts/retronet/retronet-neigh\.service$"),
     # The walk-in plane's per-clone helpers in /usr/local/sbin.

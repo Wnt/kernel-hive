@@ -5,8 +5,10 @@ Its fixed video cable is left out, the ribbed boot stays. Desk frame: origin at 
 import commodore as cbm
 
 from machines import deskproen as source
+from machines import deskproen_live as live
 from machines import deskproen_mv540 as mon
 from machines import paint, place
+from machines.ibm_live import gather
 
 FOOT = (0, -125, 0)  # moves the middle of the foot to the origin
 
@@ -21,6 +23,7 @@ def build(a, arts):
     cbm.swatch(parts, arts["swatch"], m["plate"])
     place([*parts, glass], FOOT)
     return {
+        "controls": gather({"monitor": parts}, {"lamp_monitor": live.LAMPS["lamp_monitor"]}, {}),
         "groups": {"monitor": parts}, "glass": glass, "ground": paint(m["mon"]), "noao": (), "far_size": 2048, "ao_size": {"monitor": (2048, 2048)},
         "far": lambda: place(mon.far(m["mon"], True), FOOT),
     }  # fmt: skip

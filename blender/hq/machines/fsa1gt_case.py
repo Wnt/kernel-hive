@@ -11,6 +11,7 @@ import math
 import geo
 from commodore import rounded
 from machines import fsa1gt_art as prints
+from machines import fsa1gt_live as live
 from parts import mark
 
 try:
@@ -316,6 +317,7 @@ def strip(m, arts):
     x0, v0, x1, v1 = prints.LENS_AT
     z = 1.86
     q.append(geo.decal("p_lens", x1 - x0, v1 - v0, ((x0 + x1) / 2, (v0 + v1) / 2, z), (1, 0, 0), (0, 1, 0), m["window"], arts["lens"][0]))
+    q += live.lenses(m, z)
     q.append(geo.cylinder("mic", 0.8, 1.6, 1.9, "z", m["void"], (69.6, 21.2), 10))
     q.append(mark(m, arts, "gt", 20.0, (prints.GT_ORIGIN[0] + 35, prints.GT_ORIGIN[1] + 10, 0.1), (1, 0, 0), (0, 1, 0)))
     a, b, c, d = prints.PANEL_AT
@@ -369,6 +371,7 @@ def rear(m):
     inner = [(120, 3), (120, 61.6), (181, 61.6), (183, 57.4), (202.0, 57.4), (202.0, 3)]
     geo.cut(ob, [prism(inner, LEFT + 2.5, RIGHT - 2.5)], m["case"])
     geo.cut(ob, [box(RIGHT - 6, RIGHT + 4, 141.4, 202.0, 3, 57)], m["case"])  # open to the room behind the disk slot
+    geo.cut(ob, [live.room()], m["case"])
     gap = [(184.2, 70), (184.2, 60.2), (204.6, 60.2), (212, 60.2), (212, 70)]
     xs = [GAP0 + i * PITCH for i in range(24)]
     geo.cut(ob, [prism(gap, x - GAP_W / 2, x + GAP_W / 2) for x in xs], m["case"])
@@ -401,6 +404,7 @@ def rear(m):
     for t in side_tools():
         geo.cut(pl, [t], m["case"])
     geo.cut(pl, [box(RIGHT - 8, PLATE - 3.4, 129, 202.5, 3, 57)], m["case"])
+    geo.cut(pl, [box(PLATE - 9, PLATE + 1, 165.6, 178.4, 31.6, 38.4)], m["void"])  # way for the eject button
     geo.cut(pl, [port_gap(JOY[1], RIGHT - 8, PLATE + 4, 22.0)], m["case"])
     p.append(pl)
     return p
@@ -424,7 +428,7 @@ def door(m):
 def lid_marks(m, arts):
     r, u = (1, 0, 0), (0, 1, 0)
     z = TOP + 0.06
-    return [mark(m, arts, "lidR", 15.4, (47.0 + 47.5, 160.0, z), r, u), mark(m, arts, "lidL", 16.0, (-153.4 + 23.5, 161.4, z), r, u), mark(m, arts, "fdd", 14.4, (170.2, 160.8, z), r, u)]
+    return [mark(m, arts, "lidR", 15.4, (47.0 + 47.5, 160.0, z), r, u), mark(m, arts, "lidL", 16.0, (-154.2 + 23.5, 161.4, z), r, u), mark(m, arts, "fdd", 14.4, (170.2, 160.8, z), r, u)]
 
 
 # --- lower half ----------------------------------------------------------------------------------------

@@ -3,21 +3,25 @@
 // picture of the baked hall taken from where the machine stands, lamps included.
 import {
   Color, CubeCamera, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PlaneGeometry, PMREMGenerator, Scene, SphereGeometry, Vector3, WebGLCubeRenderTarget,
-  type Object3D, type Texture, type WebGLRenderer, type WebGLRenderTarget,
+  PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector3, WebGLCubeRenderTarget,
+  type Object3D, type Ray, type Texture, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
-import { darkOutside, partOn } from './fit';
+import { calmLamps, darkOutside, partOn } from './fit';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
+import type { LampWords } from '../../three/streamClient/lamps';
+import { bringLamps, LiveParts } from './parts';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 import { wholeGlass } from './tube';
 
 export const DESK = 0.72;
 /** How much of the light falls back from the paper that lies out of a printer. */
 const PAPER_SHADE = 0.3;
+/** As light as a tube's glass may be behind its picture. */
+const PALE = 0.05;
 const NEAR = 6.5;
 const MOST = TIGHT ? 1 : LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
 const KEPT = TIGHT ? 1 : LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
@@ -91,6 +95,9 @@ async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' |
   return whole;
 }
 
+/** Glass and glossy plastic, in which one sees the lamps and not only their shine. */
+const SMOOTH = 0.1;
+
 function lampMesh({ at, facing, size, radius, watts, color }: Lamp, gain: number) {
   // Watts to radiance: an even emitter sends pi x radiance from each square metre.
   const [w, h] = size ?? [0.1, 0.1];
@@ -124,6 +131,8 @@ const unlit = (error: unknown) => {
 
 export class ExactModels {
   readonly all: Exact[] = [];
+  /** The lamps and drives of the near models. */
+  readonly parts = new LiveParts();
   private pmrem: PMREMGenerator;
   /** Light for a machine before any has been caught: none, but in a picture of the same
    *  size as all others, for which the machines' shaders are made. */
@@ -210,10 +219,18 @@ export class ExactModels {
     exact.standIn = model;
     if (model) {
       exact.stand.add(model);
-      this.dress(exact, model);
       model.updateMatrixWorld(true);
+      if (exact.near instanceof Object) this.lightStandIn(exact, exact.near as Object3D, model);
+      this.dress(exact, model);
     }
     this.changed();
+  }
+
+  /** The model with moving parts has no lamps of its own. */
+  private lightStandIn(exact: Exact, near: Object3D, model: Object3D) {
+    if (this.parts.has(model)) return;
+    bringLamps(near, model);
+    this.parts.prepare(model, exact.machine, this.isOn(exact));
   }
 
   /** `parts`: one that is taken apart, whose paper is its own. */
@@ -229,6 +246,9 @@ export class ExactModels {
         if (picture) {
           const [left, top, width, height] = partOn(machine.id, picture);
           darkOutside(material);
+          // The PDP-1's phosphor is pale in daylight, and thin dots of light would drown in it.
+          const pale = Math.max(...material.color.toArray());
+          if (pale > PALE) material.color.multiplyScalar(PALE / pale);
           picture.offset.set(left, top);
           picture.repeat.set(width, height);
           material.emissive.set('#fff');
@@ -247,6 +267,7 @@ export class ExactModels {
         // White under the lamps, and the print on it could not be seen.
         if (part.name === 'paper') material.color.setScalar(PAPER_SHADE);
       }
+      if (material.roughness < SMOOTH) calmLamps(material);
       // Until the light has been caught a neighbour's will do, rather than none.
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? this.dark.texture;
       // The picture of the hall was drawn with its exposure in it.
@@ -276,6 +297,21 @@ export class ExactModels {
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (!exact) return;
     this.dressAll(exact);
+  }
+
+  /** Whether a machine is on: a poster without a picture is not. */
+  private isOn({ machine, screen }: Exact) { return machine.station !== false || screen !== null; }
+
+  /** Lights its lamps by what it says; says whether anything looks different. */
+  tell(machine: HallMachine, words: LampWords | null) {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    return exact ? this.parts.tell(machine, this.isOn(exact), words) : false;
+  }
+
+  /** How far a ray gets before it meets a machine as it stands from afar. */
+  reaches(machine: HallMachine, { origin, direction }: Ray) {
+    const shape = this.shape(machine);
+    return (shape && new Raycaster(origin, direction).intersectObject(shape, true)[0]?.distance) ?? Infinity;
   }
 
   /** Lays a picture on the paper that comes out of a machine, or with null leaves it blank. */
@@ -325,7 +361,7 @@ export class ExactModels {
     for (const exact of this.all) {
       const wanted = nearest.includes(exact);
       if (hurry) exact.stop?.abort();
-      else if (wanted && !exact.near && !exact.standIn) this.fetchNear(exact);
+      else if (wanted && !exact.near && !(exact.standIn && this.parts.has(exact.standIn))) this.fetchNear(exact);
       const near = exact.near instanceof Object ? exact.near : null;
       for (const { model } of exact.machine.with ?? []) {
         for (const whole of [exact.far, near]) {
@@ -365,10 +401,15 @@ export class ExactModels {
       // Its room may have been left meanwhile.
       if (!this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
       exact.sharp = sharp;
+      this.parts.prepare(near, exact.machine, this.isOn(exact), exact.machine.hq);
       this.dress(exact, near);
       await this.warmed(near);
       if (this.closed || !this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
       exact.near = near;
+      if (exact.standIn) {
+        this.lightStandIn(exact, near, exact.standIn);
+        this.dress(exact, exact.standIn);
+      }
       // What was printed or shown while it was being warmed up is not on it yet.
       if (this.printed.has(exact.machine) || this.live.has(exact.machine)) this.dress(exact, near);
       exact.stand.add(near);
@@ -420,6 +461,7 @@ export class ExactModels {
   }
 
   dropKit(kit: Object3D) {
+    this.parts.forget(kit);
     kit.traverse((part) => {
       // The hall's light and the picture on the glass are shared with others.
       if (part instanceof Mesh && part.material instanceof MeshStandardMaterial) {

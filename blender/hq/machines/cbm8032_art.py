@@ -9,7 +9,7 @@ from c64_art import _arc, done, face, plate
 SILVER, INK, PAPER = (226, 227, 226), (40, 39, 46), (221, 219, 222)
 KEY, LEGEND = (31, 32, 36), (226, 226, 224)
 SWATCH = {"void": "#050505", "dark": "#17171a", "gold": "#94835c", "pcb": "#56605a", "ivory": "#d9d5c4", "white": "#d8d6d0",
-          "led": "#3a8f80", "power": "#c6e81e", "inner": "#6d6a66", "alu": "#8f8d90", "blade": "#5c5a5e", "edge": "#8a8470", "teal": "#1c8f7c", "hood": "#8e8d86", "beige": "#a9a390", "lead": "#85837a", "foot": "#76726c"}  # fmt: skip
+          "led": "#3a8f80", "power": "#76564a", "inner": "#6d6a66", "alu": "#8f8d90", "blade": "#5c5a5e", "edge": "#8a8470", "teal": "#1c8f7c", "hood": "#8e8d86", "beige": "#a9a390", "lead": "#85837a", "foot": "#76726c"}  # fmt: skip
 
 
 def text(d, k, x, y, size, t, ink=INK, anchor="ls", font="BarlowSemi-Medium.ttf", fat=0.0):

@@ -8,6 +8,7 @@ How the unit opens, in this order (the monitor stands on the lid, so it rises wi
   2 panel_front   the upper front moulding with its lining comes away forward: 110 mm, and 50 mm up to clear the keyboard
   3 panel_strip   the lower control strip is pulled straight forward, 50 mm
 The CD-ROM front stays with the chassis.
+Lamps, CD tray and diskette flap work on the closed machine: deskproen_live.py.
 """
 
 import math
@@ -22,6 +23,7 @@ import ports
 from machines import deskproen_art as print_art
 from machines import deskproen_case as case
 from machines import deskproen_desk as desk
+from machines import deskproen_live as live
 from machines import deskproen_mv540 as mon
 from machines import deskproen_rear as rear
 from machines import paint, place
@@ -119,7 +121,9 @@ def build(a, arts):
     m = materials(a)
     lid, front, strip = case.lid(m, arts), case.upper(m, arts), case.strip(m, arts)
     body = case.pan(m, arts) + case.cdrom(m, arts) + rear.rear(m, arts)
-    body.append(geo.box("fill_core", (296, 300, 78), (0, 180, 4), m["void"], 0))
+    core = geo.box("fill_core", (296, 300, 78), (0, 180, 4), m["void"], 0)
+    geo.cut(core, [geo.box("c", (164, 190, 90), (62, 104, 12), None, 0)], m["void"])  # room for the drives that open
+    body.append(core)
     screen, glass, end, way = mon.monitor(m, arts)
     keys, mouse, (cords, video) = desk.keyboard(m, arts), desk.mouse(m, arts), cables(m, end, way)
     for group in (lid, front, strip, body, screen, keys, mouse, cords, video):
@@ -129,6 +133,7 @@ def build(a, arts):
     place(keys, KEYS)
     place(mouse, MOUSE, MTURN)
     ux, uy, uz = UNIT
+    works = live.works({"system": [*lid, *front, *strip, *body], "monitor": screen, "keyboard": keys}, UNIT)
     # near and far need the border of the tube in `groups`; the case that opens carries it on the panel
     opens, edge = "--case" in sys.argv, screen[0]
     if opens:
@@ -137,7 +142,7 @@ def build(a, arts):
     up = {"pivot": (ux, uy + 200, uz + 60), "move": LIFT, "order": 1}
     return {
         "groups": {"system": body, "monitor": [] if opens else [edge], "keyboard": keys, "mouse": mouse, "cables": cords},
-        "glass": glass, "ground": paint(m["shell"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
+        "controls": works, "glass": glass, "ground": paint(m["shell"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (1024, 1024)},
         "planar": {"keyboard": ("key",)},
         "panels": {

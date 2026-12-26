@@ -1,0 +1,56 @@
+# Something to do on every machine
+
+A visitor must reach a program of the machine's era at once: a word processor, a drawing
+program or an office package, open or one double-click away. Command-line machines and home
+computers have it on their paper guide instead (`spa/src/museum/manuals/`).
+
+Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the start state.
+
+| Station | What the start state offers | How it got there |
+|---|---|---|
+| `daybreak` | Blank Document open for typing, Blank Spreadsheet on the desktop | Copies from Basic Icons. Not the canvas (VP Free-Hand Drawing): under Dwarf a filled rectangle stops the machine at MP 0915 |
+| `star` | Blank Document open for typing | Copy from Basic Icons |
+| `lisa` | LisaWrite sheet "Letter", LisaDraw pad | [lisa.md](../guests/lisa.md) |
+| `vision` | Visi On Word, Calc and Graph in Services | [vision.md](../guests/vision.md) |
+| `medley` | TEdit "Letter" and a Sketch window open | [medley.md](../guests/medley.md) |
+| `macos753`, `macos9` | AppleWorks 5.0.3 | Installed from the retail installer; alias on the desktop |
+| `aux` | Text Editor | Alias of `/Applications/TextEditor` |
+| `macosx` | TextEdit in the Dock | |
+| `win95` | Word, Excel and Paint icons | Office 97 was on the disk already |
+| `win98se`, `win2000`, `winxp`, `nt4`, `w2kalpha` | WordPad and Paint icons | Shortcuts to the system's own programs |
+| `nt351` | Accessories and Main groups tiled, with Write and Paintbrush | |
+| `win11` | Notepad and Paint icons | The icon must point at the exe in the AppX package, or it is a blank sheet |
+| `os2warp` | System Editor (EPM) on the desktop | |
+| `oberon` | Letter, picture and paint panel open | [oberon.md](../guests/oberon.md) |
+| `amiga` | KindWords 2.0 and Deluxe Paint III in the external drives | `tiles/amiga.sh --bake`, [amiga500.md](../guests/amiga500.md) |
+| `a1000` | Textcraft 1.0 and Deluxe Paint II in the external drives | [a1000.md](../guests/a1000.md) |
+| `a3000`, `amigaos35` | Deluxe Paint (IV and V) and ProWrite 3.2.1 on the desktop | `tiles/amiga-apps.py` |
+| `beos` | Gobe Productive 2.0.1 | Installed in `/boot/apps`. Its first start builds a dictionary for about 6 minutes; later ones take 15 s |
+| `haiku` | StyledEdit and Icon-O-Matic | Links on the desktop |
+| `redhat62` | GIMP, Gnumeric and gedit on the panel | GIMP's first-run questions are answered |
+| `suse64` | KPaint, KEdit and GIMP on the desktop | |
+| `slackware` | xpaint and xedit in the button bar | |
+| `ubuntu` | OpenOffice.org Writer open | |
+| `freebsd411`, `pcbsd` | KWrite and KolourPaint on the desktop | |
+| `openbsd`, `netbsd14` | xedit open on `letter.txt` | |
+| `solaris` | Text Editor and Icon Editor open | The chat window is open too: when it pops up later it takes the keyboard |
+| `sunos414`, `hpuxvue`, `qnx`, `helenos` | The system's text editor open | |
+| `redstar2`, `redstar3` | Text editor and image editor; the office suite in Red Star 3's dock | |
+
+`aix432` and `tru64` have the CDE Text Editor on the front panel, one click away.
+Machines where nothing fits, and get no substitute: `gt40`, `bootos`, `sculpt`, `ravynos`, `hpm477`.
+
+## Traps when you prepare such a scene
+
+- **Look at a frame before the recapture.** A crash dialog went into Haiku's golden once.
+- An idle picture must stand still, and typing must change it, or `checkpoint-guard` refuses
+  (exit 7). Give it a visible action with `CPG_DIRTY_CMD`.
+- Old Macs miss a quick click, and BeOS, OS/2 and Red Star miss a quick drag. Hold the button
+  120 ms or more, and move in steps of about 300 ms.
+- ClarisWorks 4's installer fails on 7.5.3 ("The software was unsuccessfully installed").
+  AppleWorks 5.0.3 installs. Choose Quit at its end, not Restart: a warm restart hangs.
+- An FS-UAE test rig needs its Kickstart file outside the rig's own directory. The
+  confined emulator cannot see one inside, and boots its built-in AROS ROM without a word.
+- Floppy Amigas load a window's icons one by one. A double-click before the drive stops is lost.
+- Windows 11 has a UK keyboard layout: type `powershell -enc <base64>` in the Run dialog.
+- A program left open must not work while idle. Check the emulator's CPU use after a minute.

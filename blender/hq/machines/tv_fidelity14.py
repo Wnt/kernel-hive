@@ -291,6 +291,19 @@ def controls(m, arts):
     return out
 
 
+def programme_lamp(parts, at, group="monitor"):
+    """`lamp_monitor` for a kit's "controls": the red mark in key 1, lit while the set is on and that programme is chosen (every photo
+    with a red mark shows a running set, and only the chosen key has one). Gives the mark a dark lens; call it after `swatch`."""
+    flag = next(o for o in parts if o.name.split(".")[0] == "flag")
+    flag.data.materials.clear()
+    flag.data.materials.append(pl.material("tvlens", "#4d1219", 0.35))
+    flag.data.polygons.foreach_set("material_index", [0] * len(flag.data.polygons))
+    p = leaning([geo.box("s", (1, 1, 1), (SLOTS[0], 0.7, -19.8), None, 0)])[0]  # the middle of its face
+    v = sum((c.co for c in p.data.vertices), Vector()) / 8 + Vector(at)
+    bpy.data.objects.remove(p)
+    return {"lamp_monitor": {"of": group, "parts": [flag], "at": tuple(v), "on": "#ff2436"}}
+
+
 # --- back cover ------------------------------------------------------------------
 
 EDGE1, EDGE2 = (206.0, 309.5), (318.0, 262.8)  # lower rear edges of the two sloping tops (y, z)

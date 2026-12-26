@@ -14,7 +14,7 @@ panel_flap (keyboard): press the black latch; the flap over the Problem Determin
 
 import geo
 from commodore import swatch
-from machines import ibm3033_art, ibm3033_case, ibm3033_keys, ibm3033_ports, paint, place
+from machines import ibm3033_art, ibm3033_case, ibm3033_keys, ibm3033_live, ibm3033_ports, paint, place
 
 TERM, KEYS = (0.0, -145.0, 0.0), (0.0, -388.0, 0.0)
 
@@ -97,6 +97,7 @@ def build(a, arts):
             "panel_rear": {"of": "terminal", "parts": plate, "pivot": (0, y0 + 480, 70), "move": (0, 90, 0), "order": 1},
             "panel_flap": {"of": "keyboard", "parts": flap, "pivot": (0, KEYS[1] + 8.5, 12), "axis": (1, 0, 0), "deg": 75, "order": 1},
         },
+        "controls": ibm3033_live.controls(system, flap, KEYS),
         "bays": {"terminal": ((-160, y0 + 240, 30), (160, y0 + 440, 400))},
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": (), "far_size": 2048,
         "ao_size": {"terminal": (2048, 2048), "keyboard": (2048, 1024), "cables": (512, 512)},

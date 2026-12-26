@@ -143,7 +143,7 @@ def sort(objs):
                 key = "dvd"
             elif x < -77.4 and abs(x) < 216 and not n.startswith("ear"):
                 key = "media"
-            elif 60 < x < 160 and n in ("cframe", "cshade", "d_weave", "clever", "glint", "ctop", "clabel", "d_ring", "cring", "cfoot", "cbutton", "cgap"):  # fmt: skip
+            elif 60 < x < 160 and n in ("cframe", "cshade", "d_weave", "clever", "glint", "ctop", "clabel", "d_ring", "dsign", "dring", "cring", "cfoot", "cbutton", "cgap"):  # fmt: skip
                 key = f"drive{round((x - 69.8) / 16.42)}"
         out[key].append(o)
     return out

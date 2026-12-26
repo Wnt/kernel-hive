@@ -1,0 +1,483 @@
+{
+ "name": "CONTROL DATA 501 Line Printer",
+ "views": {
+  "yleis": [
+   [
+    -1.9,
+    1.9,
+    3.0
+   ],
+   [
+    0,
+    0.64,
+    0
+   ],
+   32,
+   1400,
+   1200
+  ],
+  "edesta": [
+   [
+    0,
+    0.68,
+    6.5
+   ],
+   [
+    0,
+    0.66,
+    0
+   ],
+   14,
+   1300,
+   1500
+  ],
+  "kylki": [
+   [
+    -6.5,
+    0.7,
+    0
+   ],
+   [
+    0,
+    0.66,
+    0
+   ],
+   14,
+   1300,
+   1500
+  ],
+  "takaa": [
+   [
+    1.7,
+    1.9,
+    -3.0
+   ],
+   [
+    0,
+    0.68,
+    0
+   ],
+   32,
+   1400,
+   1200
+  ],
+  "ylh": [
+   [
+    0,
+    5.5,
+    0.01
+   ],
+   [
+    0,
+    1.2,
+    0
+   ],
+   18,
+   1300,
+   1300
+  ],
+  "nappi": [
+   [
+    0.38,
+    1.36,
+    1.0
+   ],
+   [
+    0.377,
+    1.255,
+    0.5
+   ],
+   20,
+   1300,
+   900
+  ],
+  "kyltti": [
+   [
+    -0.374,
+    1.29,
+    0.95
+   ],
+   [
+    -0.374,
+    1.257,
+    0.5
+   ],
+   20,
+   1400,
+   500
+  ],
+  "paperi": [
+   [
+    -0.008,
+    1.95,
+    0.25
+   ],
+   [
+    -0.008,
+    1.2,
+    -0.32
+   ],
+   34,
+   1200,
+   1200
+  ],
+  "silma": [
+   [
+    0,
+    1.6,
+    1.9
+   ],
+   [
+    0,
+    1.2,
+    -0.2
+   ],
+   32,
+   1300,
+   900
+  ],
+  "ref_fig10": [
+   [
+    -0.6659,
+    1.4472,
+    2.8679
+   ],
+   [
+    -0.1575,
+    1.414,
+    0.9339
+   ],
+   65.06,
+   1391,
+   2867,
+   [],
+   2.88
+  ],
+  "ref_lcm1": [
+   [
+    2.1057,
+    1.4131,
+    2.3479
+   ],
+   [
+    0.7703,
+    1.1967,
+    0.8748
+   ],
+   46.72,
+   2144,
+   1424,
+   [],
+   2.17
+  ],
+  "ref_lcm2": [
+   [
+    -3.2375,
+    1.3964,
+    2.8471
+   ],
+   [
+    -1.8739,
+    1.1938,
+    1.3981
+   ],
+   46.71,
+   2144,
+   1424,
+   [],
+   1.0
+  ]
+ },
+ "paper_out": {
+  "pos": [
+   -0.008,
+   1.2645,
+   -0.1645
+  ],
+  "width": 0.3778,
+  "dir": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "page": {
+  "maker_year": "Control Data Corporation, 1964",
+  "intro": "A drum printer for Control Data's large computers: 1000 lines a minute, 136 columns, 64 characters. It is shown with the light header of the photo in Control Data's own manual. The listings come out at the rear, print side up.",
+  "dims": [
+   [
+    "Cabinet",
+    "1080 × 673 × 1298 mm (42.5 × 26.5 × 51.1 in), published by Control Data. Two museum photos and the manual's photo agree with it."
+   ],
+   [
+    "Stacker",
+    "It stands out 332 mm behind the cabinet, 1005 mm in all. Measured from two photos taken at an angle, so probable, not exact."
+   ],
+   [
+    "Paper",
+    "377.8 mm wide, 14 7/8 inches, 11 inches from fold to fold. The size of the form is an estimate."
+   ],
+   [
+    "Buttons and plate",
+    "Places and size from photos. The words are those of the manual."
+   ],
+   [
+    "Colours",
+    "The manual's photo is black and white. The light colour follows a museum machine and the CDC 6600. White light in the buttons is an estimate."
+   ],
+   [
+    "Inside",
+    "The front of the mechanism follows a photo in the manual: drum housing with its slot, tractors, shafts, the blocks with their knobs. The format tape reader follows another photo there."
+   ],
+   [
+    "Estimates inside",
+    "Hammer bank, ribbon rolls, paper supply, motors, power supply and card chassis: their form and place, and the paths all parts take. Also the hinge sides of the doors."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -1.9,
+     1.9,
+     3.0
+    ],
+    [
+     0,
+     0.64,
+     0
+    ]
+   ],
+   [
+    "Printout",
+    [
+     -0.008,
+     1.95,
+     0.25
+    ],
+    [
+     -0.008,
+     1.2,
+     -0.32
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.9,
+     3.4
+    ],
+    [
+     0,
+     0.66,
+     0
+    ]
+   ],
+   [
+    "Buttons",
+    [
+     0.38,
+     1.4,
+     1.15
+    ],
+    [
+     0.377,
+     1.255,
+     0.5
+    ]
+   ],
+   [
+    "Name plate",
+    [
+     -0.374,
+     1.32,
+     1.0
+    ],
+    [
+     -0.374,
+     1.257,
+     0.5
+    ]
+   ],
+   [
+    "From above",
+    [
+     -0.5,
+     2.7,
+     1.2
+    ],
+    [
+     0,
+     1.2,
+     0
+    ]
+   ],
+   [
+    "Rear",
+    [
+     1.7,
+     1.9,
+     -3.0
+    ],
+    [
+     0,
+     0.68,
+     0
+    ]
+   ]
+  ]
+ },
+ "open": [
+  {
+   "unit": "cdc501",
+   "name": "Line printer",
+   "views": {
+    "0": [
+     [
+      -2.2,
+      2.0,
+      3.4
+     ],
+     [
+      0,
+      0.7,
+      0.1
+     ]
+    ],
+    "1": [
+     [
+      -1.0,
+      1.6,
+      3.3
+     ],
+     [
+      0,
+      0.75,
+      0.2
+     ]
+    ],
+    "2": [
+     [
+      -1.9,
+      1.9,
+      3.4
+     ],
+     [
+      0,
+      0.7,
+      0.4
+     ]
+    ],
+    "4": [
+     [
+      -2.6,
+      2.5,
+      4.4
+     ],
+     [
+      0,
+      1.0,
+      0.2
+     ]
+    ],
+    "5": [
+     [
+      -1.2,
+      2.2,
+      2.6
+     ],
+     [
+      0,
+      1.1,
+      0.3
+     ]
+    ],
+    "6": [
+     [
+      -1.6,
+      2.2,
+      3.0
+     ],
+     [
+      0,
+      1.2,
+      0.3
+     ]
+    ],
+    "7": [
+     [
+      -1.7,
+      2.5,
+      2.9
+     ],
+     [
+      0,
+      1.3,
+      0.1
+     ]
+    ],
+    "8": [
+     [
+      -1.8,
+      2.2,
+      3.2
+     ],
+     [
+      0,
+      1.0,
+      0.4
+     ]
+    ],
+    "9": [
+     [
+      -1.5,
+      2.2,
+      2.6
+     ],
+     [
+      0,
+      1.3,
+      0.3
+     ]
+    ],
+    "10": [
+     [
+      -1.4,
+      2.1,
+      2.8
+     ],
+     [
+      0,
+      1.0,
+      0.5
+     ]
+    ],
+    "11": [
+     [
+      -2.8,
+      2.5,
+      4.4
+     ],
+     [
+      0,
+      0.95,
+      0.2
+     ]
+    ],
+    "12": [
+     [
+      -2.6,
+      2.5,
+      4.4
+     ],
+     [
+      0,
+      0.95,
+      0.2
+     ]
+    ]
+   }
+  }
+ ]
+}

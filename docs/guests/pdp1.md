@@ -1,0 +1,71 @@
+# pdp1 guest
+
+The museum's DEC PDP-1: the processor of the PiDP-1 project and four paper tapes, seen on the round tube of
+the Type 30 display. In the 3D hall the exact model `pdp1` stands for it (see [In the hall](#in-the-hall)).
+
+- Slot / UDP / display: `231` / `54231` / `:231`; container uid base 2818048
+- What runs here: Xvfb 1088x1088 and `pdp1view`, in a systemd-nspawn container without a network
+- Input: keys and an absolute pointer over XTEST
+- Reset: relaunch, under a second to the window
+- Builder: `scripts/build-guests/tiles/pdp1.sh`; assets `/data/vms/streamhost/assets/pdp1` (0.5 MB)
+- Credentials: none
+- State: open to visitors, `/os/pdp1`
+
+## The container's Debian tree is the CDC 6600's
+
+`PDP1_ROOTFS` points at `assets/cdc6600/rootfs`, which spares 363 MB of disk. nspawn puts a throwaway
+overlay over it, so nothing is written there and no owner changes. The tree's files belong to the CDC 6600's block
+of uids; this container has a block of its own, so to it they are nobody's and it reads what all may read. That is
+enough for Xvfb and the libraries (libX11, libXext, libfreetype, libpng16).
+
+**Do not remove or replace that tree without starting this station afterwards.** `pdp1` needs from it
+`/usr/bin/Xvfb` and those libraries.
+
+## What is emulated
+
+[PiDP-1](https://github.com/obsolescence/pidp1) (Angelo Papenhoff's processor, MIT licence), commit 47fec76c. The
+project's own set-up is several processes with network ports, OpenGL and a front panel. Here
+`scripts/pdp1/src/pdp1view.c` is all of that in one process and one X11 window: tube, typewriter, console.
+`pdp1-type30.patch` gives the machine a plain Type 30 display, 50 µs a dot, where upstream assumes the character
+generator Type 33 (Snowflake stops at it).
+
+The window is 1088x1088: the glass one sees in the hood, 251 mm, of which the raster of 1024x1024 dots takes 235.
+One dot is one pixel. Colours and decay are those of the project's p7sim; the brightness is the museum's choice.
+
+## Keys
+
+| key | what happens |
+|---|---|
+| `1` `2` `3` `4` | Spacewar!, Minskytron, Snowflake, Expensive Typewriter (there: F1 to F4) |
+| A D W S, Q | the Needle turns, thrusts, fires; hyperspace |
+| J L I K or arrows, U | the Wedge |
+| space | Minskytron: new switches. Snowflake: sense switch 2 |
+| C | the console, whose switches answer the pointer |
+| Esc | the menu |
+
+In Expensive Typewriter: `w` Enter writes the text, `a` Enter adds lines until Enter and Backspace, `2l` one line,
+`2d` deletes it, `2c` changes it, `k` clears all.
+
+A tape is read at full speed, in 0.2 to 0.7 s; READ IN on the console reads it at the real 400 characters a second.
+The tape `minskytron.rim` is the one of the submodule blincolnlights; the one in PiDP-1's `tapes/` has no program
+at its start address.
+
+## Load
+
+Measured on labhost at 30 frames a second, the machine's own time at 1.000 of real time in all four:
+
+| | pdp1view, of one core | Xvfb |
+|---|---|---|
+| Spacewar! | 6 % | 1 % |
+| Minskytron | 21 %; with the console 25 % | 3 % |
+| Snowflake | 14 % | 2 % |
+| Expensive Typewriter | 11 % | |
+
+On the station the video costs more than the machine: with Spacewar! Xvfb takes 15 % and the daemon 20 % of a core.
+
+`PDP1_STATS=1` in the container's environment writes speed and load to `work/pdp1view.log` every five seconds.
+
+## In the hall
+
+Listed since 26 December 2026. `/posters/pdp1/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
+machine. There are no buttons of its own for a phone yet.

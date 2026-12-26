@@ -4,6 +4,11 @@ import math
 
 import geo
 
+try:
+    import bpy
+except ImportError:
+    bpy = None
+
 from machines import ibm5160_layout as lay
 from machines import ibm5160_rear as rear
 from machines import ibm5160_unit as unit
@@ -106,10 +111,13 @@ def power_leads(m, arts):
 
 def front_of(m, arts, which):
     """A drive front of the closed model, where it stands there."""
-    f, u = {"fd": (unit.diskette, 160.5), "hd": (unit.fixed_disk, 316.5)}[which]
-    obs = f(m, arts)
-    for p in obs:
-        geo.move(p, (unit.U0 + u, 34.2, 36.6))
+    f, at = {"fd": (unit.diskette, unit.FD), "hd": (unit.fixed_disk, unit.HD)}[which]
+    obs = []
+    for p in f(m, arts):
+        if p.name.startswith("fill_"):  # the drive itself stands there
+            bpy.data.objects.remove(p)
+        else:
+            obs.append(geo.move(p, at))
     return obs
 
 

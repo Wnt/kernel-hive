@@ -175,12 +175,27 @@ def cut_slots(ob, xs, mat, w):
     geo.cut(ob, tools, mat)
 
 
+LAMPS = {"lamptape": -131.5, "lampcaps": -112.2, "lampshift": -92.0}
+
+
+def controls(parts, screen, at_pc, at_mon):
+    """The three lamps of the keyboard, cassette motor, caps lock and shift lock, and the lamp of the Cub."""
+    from commodore_live import named
+
+    out = {}
+    for n, x in LAMPS.items():
+        p = on_panel(x, 19.5, 2.2)
+        out["lamp_" + n[4:]] = {"of": "computer", "parts": named(parts, n), "at": tuple(a + b for a, b in zip(at_pc, p, strict=True)), "on": "#ff3324"}
+    out["lamp_monitor"] = {"of": "monitor", "parts": named(screen, "lamp"), "at": tuple(a + b for a, b in zip(at_mon, (121, -36.2, 7.4), strict=True)), "on": "#ff2c30"}
+    return out
+
+
 def lamps(m):
     out = []
-    for x in (-131.5, -112.2, -92.0):
+    for n, x in LAMPS.items():
         rings = [geo.xy([(x + q * math.cos(2 * math.pi * i / 16), 19.5 / COS + q * math.sin(2 * math.pi * i / 16)) for i in range(16)], z)
                  for q, z in ((2.4, -6), (2.4, 0.5), (2.1, 1.4), (1.4, 2.0), (0.5, 2.25))]  # fmt: skip
-        out.append(tilted(geo.loft("lamp", rings, m["lampred"])))
+        out.append(tilted(geo.loft(n, rings, m["lampred"])))
     return out
 
 

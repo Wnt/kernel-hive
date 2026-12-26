@@ -55,6 +55,8 @@ def faults(j, wanted):
     for name, about in parts.items():
         yield from part_faults(name, about, parts)
     for name, about in nodes.items():
+        if about.get("rides", "") not in ("", *parts) or about.get("rides") == name:
+            yield f"{name}: rides {about['rides']}, which is not there"
         if "works" in about and (about["works"] not in parts or not any(about.get("press", ()))):
             yield f"{name}: works {about['works']}, which is not there, or has no press"
     if wanted is None:

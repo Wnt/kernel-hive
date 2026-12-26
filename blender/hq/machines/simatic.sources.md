@@ -63,6 +63,29 @@ MEASURED = read from the vector drawing or a dimension; SCALED = from a squared-
 | Monitor shown beside the box | HP L1950g of 2008, `mon_l1950g`, at (-432, 0, -60) mm, turned 0.2 rad | `dc5800.sources.md` | a stand-in of the period chosen for the hall, NOT a documented monitor of the box, which has no screen of its own |
 | Keyboard, mouse, video and USB leads | a stand-in set of its own unit, `set_simatic`, standing with the box; the box itself is unchanged | `set_simatic.sources.md` | see there |
 
+## Lamps and parts that open
+
+Code: `simatic_live.py`. All lamps are dark in the model; the hall lights them. Pages are those of the IPC427C manual.
+
+| Lamp | Place | Meaning (manual) | Colour when lit |
+|---|---|---|---|
+| `lamp_power` | PWR, left pair, by the cover | p. 23: supply voltage available | green |
+| `lamp_wd` | WD, in front of it | p. 23: watchdog running green, time expired red, off when not used | green, red |
+| `lamp_sf` | SF (also user lamp L1), right pair, by the cover | p. 23: group error, set by a controller program | red |
+| `lamp_run_stop` | RUN/STOP (also L2), in front of it | p. 23: RUN green, STOP yellow, set by a controller program | green, yellow |
+| `lamp_lan_speed_0`, `_1` | network sockets, left window (LED 1) | p. 118, 119: off 10, green 100, orange 1000 Mbit/s | green, orange |
+| `lamp_lan_active_0`, `_1` | right window (LED 2) | p. 118, 119: connected, flashing with traffic | yellow |
+
+The colours are the manual's words; the exact shades are ESTIMATE, no photo shows a lamp lit. No network cable is modelled, and the station runs no controller
+program, so only PWR has a reason to be lit.
+
+| Part | How it opens | Source |
+|---|---|---|
+| `door_card` | the slotted plate over the CompactFlash slot turns 180 degrees counter-clockwise, seen from behind, round the black plug, without tools; behind it the socket of the closed model | manual p. 70, man/top-01, top-02 |
+
+The small bright button beside the plug was made 0.25 mm lower, so that the plate passes over it. Time of the turn: ESTIMATE.
+The box has no disc drive to the outside. The battery cover, the cover and the rear panel need tools and stay shut here.
+
 ## Inside
 
 The open version (`simatic_open.py`, `simatic_boards.py`, `simatic_layout.py`, `simatic_inart.py`) replaces the simplified inside of the closed model.

@@ -80,6 +80,56 @@ def rise(v):
     return 1.2 + (v - 19.0) * 12.9 / 87.0
 
 
+SLOPE = math.atan2(12.9, 87.0)
+LID_V, LID_T = 57.6, 2.6  # middle of the lid down the deck, and its thickness under the surface
+FLOOR = -26.0  # floor of the well under the plane of the lid
+
+
+def plane(v, h=0.0, x=0.0):
+    """Point on the slope of the cassette unit, `h` over it."""
+    return Vector((x, -v, rise(v))) + Vector((0, math.sin(SLOPE), math.cos(SLOPE))) * h
+
+
+def slab(name, w, d, h0, h1, mat, cy=0.0, r=0.6, cx=0.0):
+    """Plate parallel to the lid, placed from the middle of the lid; `cy` up the slope."""
+    c, up, nor = plane(LID_V), Vector((0, math.cos(SLOPE), -math.sin(SLOPE))), Vector((0, math.sin(SLOPE), math.cos(SLOPE)))
+    return geo.loft(name, [[c + Vector((x, 0, 0)) + up * y + nor * h for x, y in geo.rrect(w, d, r, 3, cx, cy)] for h in (h0, h1)], mat)
+
+
+def well():
+    """Cutter for the room the lid closes; the open machine cuts its deeper body with the same one."""
+    return slab("c", 110.5, 64.6, FLOOR, 6, None, 1.0, 1.5)
+
+
+def turned(name, x, y, rings, mat, n=16):
+    """Turned part that stands square to the lid: rings of (radius, height over the plane of the lid)."""
+    c, up, nor = plane(LID_V), Vector((0, math.cos(SLOPE), -math.sin(SLOPE))), Vector((0, math.sin(SLOPE), math.cos(SLOPE)))
+    ang = [2 * math.pi * q / n for q in range(n)]
+    return geo.loft(name, [[c + Vector((x + r * math.cos(t), 0, 0)) + up * (y + r * math.sin(t)) + nor * h for t in ang] for r, h in rings], mat)
+
+
+def deck_plate(m):
+    """What lies in the well: the two hubs, the paper sticker, and at the front the heads, the pinch roller and the capstan."""
+    o = []
+    for x in (-21, 21):
+        o.append(turned("hubfoot", x, 1.8, [(9, FLOOR - 0.5), (9, FLOOR + 3), (7.6, FLOOR + 4)], m["black"], 20))
+        o.append(turned("spindle", x, 1.8, [(3.6, FLOOR + 3), (3.6, FLOOR + 13), (2.4, FLOOR + 14.5)], m["black"], 12))
+        o.append(turned("spindle", x, 1.8, [(1.2, FLOOR + 14), (1.2, FLOOR + 16)], m["steel"], 8))
+        for q in range(3):
+            t = 2 * math.pi * q / 3 + 0.5
+            o.append(slab("spindle", 1.5, 1.5, FLOOR + 3.5, FLOOR + 12, m["black"], 1.8 + 4 * math.sin(t), 0.3, x + 4 * math.cos(t)))
+    o.append(slab("sticker", 22, 10.5, FLOOR - 0.2, FLOOR + 0.15, m["sticker"], 17.0, 0.3, 2))
+    o.append(slab("headplate", 78, 8.5, FLOOR - 0.5, FLOOR + 5, m["steel"], -26.2, 0.6))
+    o.append(slab("head", 13, 8, FLOOR + 4, FLOOR + 15, m["steel"], -25.5, 1.2))
+    o.append(slab("head", 8, 7, FLOOR + 4, FLOOR + 14, m["black"], -25.8, 0.8, -21))
+    o.append(turned("roller", 24, -25.2, [(5.4, FLOOR + 5.5), (5.4, FLOOR + 14)], m["rubber"], 16))
+    o.append(turned("roller", 24, -25.2, [(1.4, FLOOR + 4), (1.4, FLOOR + 16)], m["steel"], 8))
+    o.append(turned("driveshaft", 24, -18.2, [(1.1, FLOOR - 0.5), (1.1, FLOOR + 17)], m["steel"], 8))
+    for x in (-43, 43):
+        o.append(turned("locator", x, -20, [(1.9, FLOOR - 0.5), (1.9, FLOOR + 10), (1.0, FLOOR + 12)], m["black"], 10))
+    return o
+
+
 def cassette(m, arts):
     """Built round its own centre line (x = 0) and moved to CX at the end."""
     v0, v1 = CASS[2] + 0.3, CASS[3] - 0.3
@@ -93,12 +143,12 @@ def cassette(m, arts):
     pts = [(-114.5, 1), (-114.5, 12.9), (-116, 13.9), (-164.6, 12.6), (-165.6, 11.6), (-165.6, 1)]
     bank = geo.prism("bank", pts, "x", -60.6, 62.0, m["black"], 0.8, 2)
     for ob in (body, bank):
-        geo.cut(ob, [geo.box("c", (95.6, 50, 20), (-7.6, -147.6, 1.6), None, 0)], m["dark"])
+        geo.cut(ob, [geo.box("c", (95.6, 50, 24), (-7.6, -147.6, -2.4), None, 0)], m["dark"])  # room for a pressed key
     o = [body, bank]
     for i in range(5):
         x = -55.0 + 18.8 * (i + 0.5) + 0.2
         pts = [(-123.6, 3), (-123.6, 13.6), (-125.0, 14.4), (-154.6, 16.4), (-156.4, 15.0), (-157.2, 5.2), (-153, 3)]
-        k = geo.prism("casskey", pts, "x", x - 9.1, x + 9.1, m["key_black"], 0.55, 2)
+        k = geo.prism(f"casskey{i}", pts, "x", x - 9.1, x + 9.1, m["key_black"], 0.55, 2)
         o.append(k)
         for a in range(4):
             for b in range(4):
@@ -106,26 +156,17 @@ def cassette(m, arts):
                 h = 14.4 + (v - 125.0) * 2.0 / 29.6
                 dx = x + (a - 1.5) * 3.1 - 0.6
                 ring = lambda r, z, dx=dx, v=v: [Vector((dx + r * math.cos(t), -v + r * math.sin(t), z)) for t in [math.pi / 3 * q for q in range(6)]]  # noqa: E731
-                o.append(geo.loft("dot", [ring(1.05, h - 0.1), ring(0.75, h + 0.5), ring(0.3, h + 0.7)], m["key_black"], False))
+                o.append(geo.loft(f"cassdot{i}", [ring(1.05, h - 0.1), ring(0.75, h + 0.5), ring(0.3, h + 0.7)], m["key_black"], False))
     o.append(geo.box("cassbar", (95.4, 5.4, 3.6), (-7.6, -164.0, 1.2), m["black"], 0.6, 1))
-    # lid: printed plate on the slope with the window sunk through it
+    # lid: printed plate on the slope with the window through it, over the well for the cassette
     s = math.atan2(12.9, 87.0)
     up, nor = Vector((0, math.cos(s), -math.sin(s))), Vector((0, math.sin(s), math.cos(s)))
-
-    def on(v, h=0.0, x=0.0):
-        return Vector((x, -v, rise(v))) + nor * h
-
-    c = on(57.6)
-    pts = geo.rrect(117, 70, 2.4, 3, 0, 1.0)
-    lid = geo.loft("lid", [[c + Vector((x, 0, 0)) + up * y + nor * h for x, y in pts] for h in (-0.4, 0.45)], m["gloss"])
-    wx, wy = geo.rrect(75.6, 34.8, 2.4, 3), 3.2 + 0.6
-    tool = geo.loft("c", [[c + Vector((x, 0, 0)) + up * (y + wy) + nor * h for x, y in wx] for h in (-8.0, 4)], None)
-    for ob in (body, lid):
-        t = tool.copy()
-        t.data = tool.data.copy()
-        bpy.context.collection.objects.link(t)
-        geo.cut(ob, [t], m["dark"])
-    bpy.data.objects.remove(tool)
+    c = plane(LID_V)
+    lid = slab("lid", 117, 70, -LID_T, 0.45, m["gloss"], 1.0, 2.4)
+    wy = 3.2 + 0.6
+    geo.cut(body, [slab("c", 117.7, 70.7, -LID_T - 0.2, 6, None, 1.0, 2.7)], m["black"])
+    geo.cut(body, [well()], m["black"])
+    geo.cut(lid, [slab("c", 75.6, 34.8, -9, 4, None, wy, 2.4)])
     lay = lid.data.uv_layers.new(name="art").data
     u0, v0_, u1, v1_ = arts["lid"][0]
     for p in lid.data.polygons:
@@ -135,21 +176,40 @@ def cassette(m, arts):
             flat = p.normal.dot(nor) > 0.9
             lay[li].uv = (u0 + (u1 - u0) * a, v0_ + (v1_ - v0_) * b) if flat else (u0 + 0.0008, v0_ + 0.0008)
     o.append(lid)
-    # in the window: two spindle ends, the paper sticker, and the smoked pane
+    # two rails under the lid press on the cassette
+    o += [slab("lidrail", 5, 46, -LID_T - 3, -LID_T + 0.2, m["gloss"], 0, 0.8, x) for x in (-46, 46)]
+    for r in o[-2:]:
+        for li in r.data.uv_layers.new(name="art").data:
+            li.uv = (u0 + 0.0008, v0_ + 0.0008)
+    o += deck_plate(m)
     w = c + up * wy
-    for x in (-21, 21):
-        a = w + Vector((x, 0, 0)) + up * -2
-        o.append(geo.loft("spindle", [[a + Vector((math.cos(t) * r, 0, 0)) + up * math.sin(t) * r + nor * h for t in [math.pi / 5 * q for q in range(10)]]
-                                      for r, h in ((2.0, -8.2), (2.0, -6.2), (0.9, -5.4))], m["ivory"]))  # fmt: skip
-    st = [w + Vector((x, 0, 0)) + up * y + nor * -7.8 for x, y in ((-9, -15.5), (13, -15.5), (13, -5), (-9, -5))]
-    o.append(geo.loft("sticker", [st, [p + nor * 0.2 for p in st]], m["sticker"]))
-    pane = geo.loft("pane", [[w + Vector((x, 0, 0)) + up * y + nor * -2.2 for x, y in geo.rrect(75.8, 35, 2.4, 3)]] * 2, m["smoke"], False, False)
-    bpy.data.objects.remove(pane)
     pane = commodore.rounded({"plate": m["smoke"]}, {"x": ((0, 0, 1, 1), 1)}, "x", 75.8, 35, 2.4, w + nor * -2.2, (1, 0, 0), up)
+    pane.name = "lidpane"
     o.append(pane)
-    o.append(commodore.rounded(m, arts, "controls", 120.2, 15.3, 1.2, on(100.4, 0.12, -0.6), (1, 0, 0), up))
-    # shallow groove between lid and strip, and the hinge line at the rear
-    o.append(geo.box("under", (124, 140, 23), (0, -93.5, -28.5), m["black"], 3, 2))
+    o.append(commodore.rounded(m, arts, "controls", 120.2, 15.3, 1.2, plane(100.4, 0.12, -0.6), (1, 0, 0), up))
+    under = geo.box("under", (124, 140, 23), (0, -93.5, -28.5), m["black"], 3, 2)
+    geo.cut(under, [well()], m["black"])
+    o.append(under)
     for ob in o:
         geo.move(ob, (CX, 0, 0))
     return o
+
+
+KEYS = ("record", "rewind", "forward", "play", "stop")
+
+
+def controls(parts):
+    """The lid and the five keys of the recorder, on the desk. The last key, STOP and EJECT, lets the lid spring up."""
+    from machines.pet2001_open import slope
+
+    def named(*names):
+        return [o for o in parts if o.name.split(".")[0] in names]
+
+    edge = plane(LID_V - 36.4 * math.cos(SLOPE), 0.45)
+    out = {"lid_tape": {"of": "deck", "parts": named("lid", "lidrail", "lidpane"), "at": slope((CX, edge.y, edge.z)), "name": "Cassette lid",
+                        "open": {"axis": (-1, 0, 0), "deg": 62, "time": 0.35}}}  # fmt: skip
+    for i, word in enumerate(KEYS):
+        out[f"button_{word}"] = {"of": "deck", "parts": named(f"casskey{i}", f"cassdot{i}"), "press": slope((0, 0, -3.5), True),
+                                 "at": slope((CX - 55.0 + 18.8 * (i + 0.5) + 0.2, -140, 14))}  # fmt: skip
+    out["button_stop"]["works"] = "lid_tape"
+    return out

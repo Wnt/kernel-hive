@@ -1,0 +1,184 @@
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Ray, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import type { LampWords } from '../../three/streamClient/lamps';
+import { bringLamps, isLit, LiveParts, LIT_LAMPS } from './parts';
+
+const said = (on: string[], open: string[] = []): LampWords => ({ by: 'qemu', has: ['hd', 'cd', 'caps'], on, open });
+
+/** A small tower as blender/hq makes them, in millimetres: two lamps, a door, a tray behind it and the button of the tray. */
+function tower(words: LampWords | null = null) {
+  const model = new Group();
+  const machine = new Group();
+  machine.scale.setScalar(0.001);
+  const flat = new MeshStandardMaterial();
+  const add = (name: string, at: [number, number, number], size: [number, number, number], hq: object, material = new MeshStandardMaterial()) => {
+    const mesh = new Mesh(new BoxGeometry(...size), material);
+    mesh.name = name;
+    mesh.position.set(...at);
+    mesh.userData.hq = JSON.stringify(hq);
+    machine.add(mesh);
+    return mesh;
+  };
+  add('lamp_power', [0, 50, 200], [4, 4, 1], { on: '#00ff00' }, flat);
+  add('lamp_hd', [10, 50, 200], [4, 4, 1], { on: '#ff0000' }, flat);
+  add('door_front', [0, 100, 210], [150, 60, 4], { name: 'Front door', open: { axis: [0, 1, 0], deg: 90, time: 0.5 } });
+  add('tray_cd', [0, 100, 200], [130, 10, 2], { name: 'CD-ROM tray', open: { move: [0, 0, 118], time: 1 }, behind: 'door_front' });
+  add('flap_door', [-60, 110, 213], [10, 10, 1], { name: 'Flap', open: { axis: [1, 0, 0], deg: 90, time: 0.5 }, rides: 'door_front' });
+  add('lamp_cd', [50, 100, 202], [2, 2, 1], { on: '#0000ff', rides: 'tray_cd' });
+  add('button_cd', [60, 20, 201], [10, 5, 2], { press: [0, 0, -1.2], works: 'tray_cd' });
+  model.add(machine);
+  model.position.set(2, 0.7, -1);
+  model.rotation.y = 0.6;
+  const parts = new LiveParts();
+  const whose = {};
+  parts.tell(whose, true, words);
+  parts.prepare(model, whose, true);
+  model.updateMatrixWorld(true);
+  const lit = () => {
+    const { index, drawRange, attributes: { color } } = (model.children.find(({ name }) => name === LIT_LAMPS) as Mesh).geometry;
+    const drawn = [...index!.array].slice(0, drawRange.count);
+    return [0, 36].map((corner) => (drawn.includes(corner) ? [color.getX(corner), color.getY(corner)] : null));
+  };
+  const node = (name: string) => model.getObjectByName(name)!;
+  /** From the front, straight at a point given in millimetres. */
+  const front = (x: number, y: number) => new Ray(
+    new Vector3(x, y, 1000).applyMatrix4(machine.matrixWorld), new Vector3(0, 0, -1).transformDirection(machine.matrixWorld),
+  );
+  const wait = (seconds: number) => { for (let t = 0; t < seconds; t += 0.05) parts.update(0.05); };
+  return { model, parts, whose, lit, node, front, wait };
+}
+
+describe('the lamps on a model', () => {
+  it('are lit by what the machine does', () => {
+    const { parts, whose, lit } = tower();
+    expect(lit()).toEqual([[0, 1], null]);
+    expect(parts.tell(whose, true, said(['hd']))).toBe(true);
+    expect(lit()).toEqual([[0, 1], [1, 0]]);
+    expect(parts.tell(whose, true, said(['hd', 'num']))).toBe(false);
+    parts.tell(whose, true, null);
+    expect(lit()).toEqual([[0, 1], null]);
+  });
+
+  it('are right on a model that comes after the words', () => {
+    const { lit, wait, node } = tower(said(['hd'], ['cd']));
+    expect(lit()[1]).toEqual([1, 0]);
+    wait(2);
+    expect(node('tray_cd').position.z).toBeCloseTo(318);
+  });
+
+  it('have the meanings of their names', () => {
+    const on = { on: true, words: said(['cd', 'caps']) };
+    for (const name of ['power', 'monitor', 'drive_power', 'supply_1', 'diag_2', 'link', 'cd', 'caps', 'drive']) expect(isLit(name, on), name).toBe(true);
+    for (const name of ['hd', 'num', 'fault']) expect(isLit(name, on), name).toBe(false);
+    expect([true, false].map((beat) => isLit('heartbeat', { ...on, beat }))).toEqual([true, false]);
+    for (const name of ['ready_2', 'iom_ready', 'mmu_confidence_a4', 'lsi_run']) expect(isLit(name, on), name).toBe(true);
+    expect(isLit('iom_power_off', on)).toBe(false);
+    const code = Array.from({ length: 28 }, (_, i) => i).filter((i) => !isLit(`mp_${i}`, { ...on, model: 'star8010' }));
+    expect(code).toEqual([13, 20, 27]); // the middle bars of the three noughts
+    expect(isLit('power', { on: false, words: null })).toBe(false);
+    expect(isLit('drive', { on: true, words: said([]) })).toBe(false);
+  });
+});
+
+describe('a model that takes the place of another', () => {
+  it('has the lamps of that one, and keeps them when it goes', () => {
+    const { model, parts, whose } = tower();
+    const other = new Group();
+    const machine = new Group();
+    machine.name = 'machine';
+    other.add(machine);
+    bringLamps(model, other);
+    expect(machine.children.map(({ name, visible }) => [name, visible])).toEqual([['lamp_power', true], ['lamp_hd', true], ['lamp_cd', true]]);
+    expect((machine.children[0] as Mesh).geometry).not.toBe((model.getObjectByName('lamp_power') as Mesh).geometry);
+    parts.prepare(other, whose, true);
+    expect((other.getObjectByName(LIT_LAMPS) as Mesh).geometry.drawRange.count).toBe(36);
+  });
+});
+
+describe('what opens on a model', () => {
+  it('is hit where it is, the nearest first', () => {
+    const { model, parts, front } = tower();
+    expect([[0, 100], [60, 20], [60, 26], [0, 0]].map(([x, y]) => parts.hit(model, front(x, y))?.id))
+      .toEqual(['door_front', 'button_cd', 'button_cd', undefined]);
+    expect(parts.hit(model, front(0, 100))!.distance).toBeCloseTo(0.784);
+  });
+
+  it('is hit on a flap that lies within the box of the door it sits on', () => {
+    const { model, parts, front } = tower();
+    const door = model.getObjectByName('door_front') as Mesh;
+    door.geometry.scale(1, 1, 8);
+    expect(parts.hit(model, front(0, 100))?.id).toBe('door_front');
+    expect(parts.hit(model, front(-60, 110))?.id).toBe('flap_door');
+  });
+
+  it('opens what is before it first, and shuts in the other order', () => {
+    const { model, parts, node, wait } = tower();
+    const at = () => [Math.round(node('tray_cd').position.z), Math.round((node('door_front').rotation.y * 180) / Math.PI)];
+    expect(parts.about(model, 'button_cd')).toEqual({ name: 'CD-ROM tray', open: true, moves: true });
+    parts.click(model, 'button_cd');
+    wait(0.3);
+    expect(at()[0]).toBe(200);
+    expect(at()[1]).toBeGreaterThan(20);
+    wait(2);
+    expect(at()).toEqual([318, 90]);
+    expect(parts.about(model, 'tray_cd')).toEqual({ name: 'CD-ROM tray', open: false, moves: true });
+    parts.click(model, 'door_front');
+    wait(0.3);
+    expect(at()[1]).toBe(90);
+    wait(2);
+    expect(at()).toEqual([200, 0]);
+    expect(parts.update(0.05)).toBe(false);
+  });
+
+  it('takes the lamps on it along', () => {
+    const { model, parts, whose, node, wait } = tower(said(['cd']));
+    const lamps = node('tray_cd').getObjectByName(LIT_LAMPS) as Mesh;
+    expect(lamps.geometry.drawRange.count).toBe(36);
+    const middle = () => { lamps.geometry.computeBoundingBox(); return lamps.localToWorld(lamps.geometry.boundingBox!.getCenter(new Vector3())); };
+    const before = middle();
+    parts.click(model, 'tray_cd');
+    wait(3);
+    expect(middle().distanceTo(before)).toBeCloseTo(0.118);
+    parts.tell(whose, true, null);
+    expect(lamps.geometry.drawRange.count).toBe(0);
+  });
+
+  it('goes along with the part it hangs on', () => {
+    const { model, parts, node, front, wait } = tower();
+    parts.click(model, 'door_front');
+    wait(1);
+    const flap = node('flap_door');
+    expect(flap.parent).toBe(node('door_front'));
+    const open = flap.getWorldPosition(new Vector3());
+    parts.click(model, 'door_front');
+    wait(1);
+    expect(flap.getWorldPosition(new Vector3()).distanceTo(open)).toBeGreaterThan(0.05);
+    expect(parts.hit(model, front(-60, 110))?.id).toBe('flap_door');
+  });
+
+  it('comes up again when it is a button', () => {
+    const { model, parts, node, wait } = tower();
+    parts.click(model, 'button_cd');
+    parts.update(0.06);
+    expect(node('button_cd').position.z).toBeLessThan(201);
+    wait(1);
+    expect(node('button_cd').position.z).toBe(201);
+  });
+
+  it('moves with the machine, which leaves alone what the visitor did', () => {
+    const { model, parts, whose, node, wait } = tower();
+    parts.click(model, 'tray_cd');
+    wait(2);
+    parts.tell(whose, true, said(['hd']));
+    wait(2);
+    expect(node('tray_cd').position.z).toBeCloseTo(318);
+    parts.tell(whose, true, said([], ['cd']));
+    parts.tell(whose, true, said([]));
+    wait(2);
+    expect(node('tray_cd').position.z).toBeCloseTo(200);
+    parts.click(model, 'tray_cd');
+    wait(2);
+    parts.shut(whose);
+    expect(node('tray_cd').position.z).toBe(200);
+  });
+});

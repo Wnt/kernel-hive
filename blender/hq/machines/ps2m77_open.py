@@ -40,7 +40,7 @@ def path(step, *moves):
 
 FAN = ("guard", "duct", "fanplate", "hub", "blade", "inlet", "vswitch", "vslider", "d_volt")
 PORTS = ("portplate", "portlip")
-DRIVE = ("fdfront", "ejwell", "eject", "d_mb288", "ejlip", "fdlamp")
+DRIVE = ("fdfront", "ejwell", "eject", "d_mb288", "ejlip", "fdlamp", "fdflap")
 PANEL = ("strip", "cpanel", "lampsill", "lamp", "d_i_disk", "d_i_power", "button")
 
 

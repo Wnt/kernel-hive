@@ -115,6 +115,9 @@ class Above {
   }
 }
 
+// Where a lead that the room itself has runs over the table of one: kaari.py's SHARES.
+const LEADS = { palmpc: [[0.55, 0.088], [0.515, 0.107], [0.47, 0.108], [0.435, 0.085], [0.42, 0.04], [0.415, -0.04], [0.41, -0.13], [0.385, -0.23], [0.32, -0.31]] };
+
 /** The level faces of a room's own furniture that may be a table, in the room's metres. */
 function tabletops(raw, { meshes }) {
   const faces = [];
@@ -131,12 +134,18 @@ function tabletops(raw, { meshes }) {
   return faces;
 }
 
-async function lookAt({ hq, with: joined = [] }, floor) {
+/** `others`: the models that share the table, each with its place; `papers`: where guides lie on it already; `leads`: points along a lead. */
+async function lookAt({ hq, with: joined = [] }, floor, others = [], papers = [], leads = []) {
   const whole = await shape(hq);
   for (const { model, pos, rotY } of joined) {
     const other = await shape(model);
     other.position.set(...pos);
     other.rotation.y = rotY;
+    whole.add(other);
+  }
+  for (const { model, place } of others) {
+    const other = await shape(model);
+    other.applyMatrix4(place);
     whole.add(other);
   }
   whole.updateMatrixWorld(true);
@@ -157,6 +166,8 @@ async function lookAt({ hq, with: joined = [] }, floor) {
     for (let x = x0; x <= x1; x += CELL / 2) for (let z = z0; z <= z1; z += CELL / 2) above.raise(x, 1, z);
   };
   for (const [x, z] of HOLES[hq] ?? []) block([x - 0.035, x + 0.035], [z - 0.035, z + 0.035]);
+  for (const [x, , z] of papers) block([x - 0.08, x + 0.08], [z - 0.11, z + 0.11]);
+  for (const [x, , z] of leads) block([x - 0.03, x + 0.03], [z - 0.03, z + 0.03]);
   return { above, xs: floor ? xs : [-0.85, 0.85], zs: floor ? zs : [-0.55, 0.55] };
 }
 
@@ -262,8 +273,15 @@ for (const part of JSON.parse(read('tour.json')).parts) {
     const { stand } = part.walk.stops.find(({ key }) => key === about.key);
     const eye = own(new Vector3(stand[0], EYE, stand[1]));
     const card = baked.card ? cardOf(raw, baked.card, spec.scale) : null;
-    const name = JSON.stringify([about.hq, about.with, floor]);
-    if (!looks.has(name)) looks.set(name, await lookAt(about, floor));
+    const near = spec.machines.flatMap((other, k) => {
+      const place = inwards.clone().multiply(new Matrix4().fromArray(other.matrix));
+      return k === i || floor || other.floor || !part.machines[k].hq || new Vector3().setFromMatrixPosition(place).length() > 0.7
+        ? [] : [{ model: part.machines[k].hq, place, at: (checking ? now : spots)[`${part.file}/${part.machines[k].key}`]?.at }];
+    });
+    const leads = (LEADS[about.id] ?? []).map(([x, z]) => [x, 0, z]);
+    const papers = near.filter(({ at }) => at).map(({ at, place }) => new Vector3(at[0], 0, at[2]).applyMatrix4(place).toArray());
+    const name = JSON.stringify([about.hq, about.with, floor, near.length && about.key]);
+    if (!looks.has(name)) looks.set(name, await lookAt(about, floor, near, papers, leads));
     const view = looks.get(name);
     view.above.table.fill(0);
     for (const one of table) view.above.triangle(...one, view.above.lay);

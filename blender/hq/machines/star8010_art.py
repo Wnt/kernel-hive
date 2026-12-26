@@ -93,29 +93,9 @@ def plate(w, h, cap, x, base, ground, ink, ppm=20):
 
 # --- maintenance panel --------------------------------------------------------------
 
-SEG = {"8": "abcdefg", "0": "abcdef"}
-
-
-def digits(s, h, ppm):
-    """Seven-segment red digits behind a dark red window: (len*pitch) x h mm."""
-    w = 54.0
-    k = ppm * 4
-    im = art.Image.new("RGB", (round(w * k), round(h * k)), (34, 5, 6))
-    d = art.ImageDraw.Draw(im)
-    dh, dw, pen, pitch = 11.0, 7.4, 1.5, 11.6
-    x0, y0 = (w - 3 * pitch - dw) / 2, (h - dh) / 2
-    for i, c in enumerate(s):
-        x = x0 + i * pitch
-        at = {"a": (0, 0, dw, 0), "b": (dw, 0, dw, dh / 2), "c": (dw, dh / 2, dw, dh), "d": (0, dh, dw, dh),
-              "e": (0, dh / 2, 0, dh), "f": (0, 0, 0, dh / 2), "g": (0, dh / 2, dw, dh / 2)}  # fmt: skip
-        for n in SEG[c]:
-            a, b, p, q = at[n]
-            ln = math.dist((a, b), (p, q))
-            ux, uy = (p - a) / ln, (q - b) / ln
-            g = 1.0  # gap at the ends of a segment
-            d.line([((x + a + ux * g) * k, (y0 + b + uy * g) * k), ((x + p - ux * g) * k, (y0 + q - uy * g) * k)],
-                   fill=(255, 46, 36), width=round(pen * k))  # fmt: skip
-    return im.resize((round(w * ppm), round(h * ppm)), art.Image.LANCZOS)
+def window(ppm):
+    """The dark red window of the four digits, 54 x 19 mm; the digits are solid, see star8010_live.segments."""
+    return art.Image.new("RGB", (round(54 * ppm), round(19 * ppm)), (34, 5, 6))
 
 
 LABEL = (120.0, 9.0)  # mm; words at these places from its left end
@@ -276,7 +256,7 @@ def artwork(a):
     # the display's strip; the cabinet has the same one
     add("plate", plate(101, 13.6, 7.8, 17.3, 11.0, (68, 59, 47), (205, 197, 186), 18))
     add("kplate", plate(66, 10, 6.0, 9.2, 8.0, (103, 96, 84), (224, 219, 211), 22))
-    add("digits", digits("8000", 19, 18).convert("RGBA"))
+    add("digits", window(4).convert("RGBA"))
     add("label", label().convert("RGBA"))
     at.im.save(f"{a}/star8010_decals.png")
     out["keys"] = key_atlas(f"{a}/star8010_keys.png")

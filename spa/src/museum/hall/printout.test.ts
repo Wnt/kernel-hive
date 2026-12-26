@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MACHINE_PRINTERS } from './machinePrinters';
-import { ROLL, WIDE_BARS } from './forms';
+import { FANFOLD, ROLL, WIDE_BARS } from './forms';
 import { grownBy } from './paperwork';
 import { blocksOf as cut, lengthOf, sheetOf, wordsOf } from './printout';
 
@@ -46,12 +46,41 @@ describe('paper of other printers', () => {
   });
 
   it('is fed from hole to hole', () => {
-    expect(lengthOf(blocksOf(lines(7))) % 100).toBe(0);
+    expect(lengthOf(blocksOf(lines(7)), ROLL) % 100).toBe(0);
   });
 
   it('comes from one printer a machine', () => {
     expect(new Set(MACHINE_PRINTERS.map(({ machine }) => machine)).size).toBe(MACHINE_PRINTERS.length);
     expect(new Set(MACHINE_PRINTERS.map(({ station }) => station)).size).toBe(MACHINE_PRINTERS.length);
+  });
+});
+
+describe('folded forms', () => {
+  const forms = (text: string) => cut(text, FANFOLD);
+
+  it('begin a page at the top of the next form, two to a sheet, however few lines it has', () => {
+    const blocks = forms(`${lines(60, 'A')}\n\f${lines(3, 'B')}\n\fC\n\f`);
+    expect(blocks.map(({ high }) => high)).toEqual([2200, 1100]);
+    expect(blocks[0].rows[60]).toEqual({ y: 1150, text: 'B 0' });
+    expect(blocks[1].rows).toEqual([{ y: 50, text: 'C' }]);
+    expect(lengthOf(blocks, FANFOLD)).toBe(3 * 1100);
+  });
+
+  it('have 66 lines, and a page that is longer goes on over the fold', () => {
+    const [{ rows, high }] = forms(lines(70));
+    expect(high).toBe(2200);
+    expect(rows).toHaveLength(70);
+    expect(rows[63].y).toBeCloseTo(1100);
+    rows.forEach(({ y }, i) => expect(y).toBeCloseTo(50 + i * (100 / 6)));
+  });
+
+  it('do not go on without end', () => {
+    expect(forms('X\n\f'.repeat(5000))).toHaveLength(40);
+    expect(forms('X\n'.repeat(100000))).toHaveLength(40);
+  });
+
+  it('are read out without the letters a hand high', () => {
+    expect(wordsOf(forms('  PPPPPPPPP  RRRRRRRRR\n PP    PP\n**** START JOB 1 PRIMES\n')[0])).toBe('**** START JOB 1 PRIMES');
   });
 });
 

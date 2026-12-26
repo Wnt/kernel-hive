@@ -1,0 +1,56 @@
+From: Kernel Hive lab <lab@localhost>
+Subject: [PATCH] kh-ramabs: a read-back the guest overtook is not a lost write
+
+kh_write_point stores the pointer and loads it straight back, to tell guest
+RAM from an address with nothing behind it. The guest runs meanwhile. When it
+added the previous nudge between the store and the load, one mismatch marked
+the address as unusable, and every move and click was refused from then on,
+through restores too: dragging in Oberon's paint program killed the pointer
+until the station was restarted. Repeat the store and load before deciding.
+---
+--- a/hw/misc/kh-ramabs.c
++++ b/hw/misc/kh-ramabs.c
+@@ -108,6 +108,7 @@
+ #define RX_MAX          256
+ #define TX_MAX          512
+ #define PUBLISH_TRIES   6      /* re-issues before a target is given up on */
++#define WRITE_TRIES     64     /* read-back mismatches before it is no RAM  */
+ #define PROBE_TRIES     8      /* verification attempts before failing closed */
+ 
+ /*
+@@ -369,7 +370,7 @@
+  * find it exactly where it wanted it, and declare the address good. Proving the
+  * write landed is the half of verification that a probe cannot supply.
+  */
+-static bool kh_write_point(KhRamAbsState *s, int x, int y)
++static bool kh_write_point_once(KhRamAbsState *s, int x, int y)
+ {
+     int rx, ry;
+ 
+@@ -395,6 +396,26 @@
+     return rx == x && ry == y;
+ }
+ 
++/*
++ * One mismatch is not a verdict. The guest runs on its own thread and owns this
++ * coordinate too: when it adds a mouse packet between our store and our load,
++ * the read-back is the guest's value, not a lost write. That happens in any
++ * tracking loop that polls the mouse without pause (Oberon's drag loops), and
++ * taking it for "not guest RAM" left the station without a pointer for good.
++ * Memory that is not there fails every try.
++ */
++static bool kh_write_point(KhRamAbsState *s, int x, int y)
++{
++    int i;
++
++    for (i = 0; i < WRITE_TRIES; i++) {
++        if (kh_write_point_once(s, x, y)) {
++            return true;
++        }
++    }
++    return false;
++}
++
+ static bool kh_onscreen(KhRamAbsState *s, int x, int y)
+ {
+     return x >= 0 && y >= 0 && x < (int)s->width && y < (int)s->height;

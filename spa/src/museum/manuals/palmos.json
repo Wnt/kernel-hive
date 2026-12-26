@@ -1,0 +1,42 @@
+{
+  "title": "PalmPilot Professional",
+  "subtitle": "Palm OS 2.0, in its HotSync cradle",
+  "pages": [
+    {
+      "heading": "Write something down",
+      "blocks": [
+        {"p": "Your pointer is the pen. Tap a picture to start its program. The four round buttons start Date Book, Address Book, To Do List and Memo Pad."},
+        {"steps": [
+          "Press the round button on the right: Memo Pad.",
+          "Tap New.",
+          "Tap abc, at the bottom left of the writing area. A keyboard opens.",
+          "Type a line. Tap Done, and Done once more."
+        ]},
+        {"p": "Or write as people did, one letter over the other on the left half of the writing area. These strokes are Graffiti:"},
+        {"keys": [
+          ["A", "Up and down again, with no bar"],
+          ["L", "Down, then right"],
+          ["O", "A circle"],
+          ["T", "Right, then down"],
+          ["Space", "A line to the right"],
+          ["Delete", "A line to the left"]
+        ]}
+      ]
+    },
+    {
+      "heading": "Press the button on the cradle",
+      "blocks": [
+        {"p": "The cradle's cable goes to a Windows 95 PC. One button makes the two agree."},
+        {"steps": [
+          "Press the HotSync button on the cradle, the one with two arrows. On your keyboard it is F9.",
+          "Wait for HotSync complete. It takes 10 to 40 seconds.",
+          "Go to the PalmPilot's PC: your memo is in its list.",
+          "Click New there, type a line, and press the cradle's button again.",
+          "Press Memo Pad on the PalmPilot: the line is in your pocket."
+        ]},
+        {"p": "Appointments, addresses and things to do go the same way."},
+        {"note": "If nothing happens, press Memo Pad and then the cradle's button. Restore puts back both machines, so nobody finds your notes."}
+      ]
+    }
+  ]
+}

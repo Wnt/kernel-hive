@@ -13,7 +13,7 @@ panel_keytop: release the two fasteners at the rear of the keyboard, lift its up
 import pipeline as pl
 
 import geo
-from machines import merge, paint, place, star8010_art, star8010_crt, star8010_keys, star8010_unit
+from machines import merge, paint, place, star8010_art, star8010_crt, star8010_keys, star8010_live, star8010_unit
 
 TABLE = (-250.0, 650.0, -345.0, 400.0)  # x and y ends of the desk
 DESK = 730.0  # height of its top, an ordinary desk
@@ -52,6 +52,7 @@ def materials(a):
         "cord": pl.material("cord", "#8b8577", 0.55),
         "steel": pl.material("steel", "#b9b6ac", 0.36, 0.85),
         "desk": pl.material("desk", "#8f8d88", 0.6, normal=0.3, **g),
+        "segment": pl.material("segment", "#3a0c0d", 0.4),  # of the four digits, dark
         "key": pl.material("key", "#ffffff", 0.33, tex=f"{a}/star8010_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.6, tex=f"{a}/star8010_decals.png", blend=True),
         "screen": pl.material("screen", "#202624", 0.12),
@@ -153,7 +154,7 @@ def build(a, arts):
                 u.slab((-w, w), (118, 478), (16, u.FOOT), 0, c, "f")]
         geo.cut(body[0], [u.window(-20, u.IN)], c)
         body += [u.slab((x - 19, x + 19), (y - 25, y + 25), (0, 58), 0, c, "f") for x in (-118, 118) for y in (62, 508)]
-        body.append(u.slab((-111, 111), (-20, 14), (408, 411), 0, c, "f"))
+        body.append(u.slab((-108, 108), (u.IN - 15.6, u.IN), (513.5, 520), 0, c, "f"))  # ledge of the drive's door
         place(body, UNIT)
 
         def r(w, h, y, dz=0.0, rad=20):
@@ -195,6 +196,7 @@ def build(a, arts):
             "panel_right": panel(panels["panel_right"], at((152, 280, 590)), (130, 0, 0), 4),
             "panel_keytop": panel(lid, add(KEYS, (0, 100, 30)), (0, 0, 80), 1, "keyboard"),
         },
+        "controls": star8010_live.controls(unit, UNIT, (0, star8010_unit.PANEL_IN, star8010_unit.HINGE), (0, star8010_unit.IN + 1, 492)),
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": (),
         "ao_size": {"processor": (2048, 2048), "display": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512), "desk": (1024, 1024)},
         "planar": {"keyboard": ("key",)},

@@ -159,6 +159,9 @@ PY
   "$XDFTOOL" "$HDF" write "$S/$c" "$c"
 done
 
+# --- Deluxe Paint IV and ProWrite, left out on the desktop --------------------
+XDFTOOL="$XDFTOOL" python3 "$(dirname "$0")/amiga-apps.py" a3000 "$HDF" "$ASSETS"
+
 cp "$ASSETS/$ROM_NAME" "$WORK/kick204.a3000.rom"
 
 log "assembled $HDF"

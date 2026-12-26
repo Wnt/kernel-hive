@@ -204,6 +204,7 @@ class Sender:
         self._next: list = []  # what follows when our signal ends
         self._question, self._asks, self._since = [], 0, None
         self._failed = 0
+        self._training = False  # it has yet to say whether the test signal was good
         self._heard = clock()
 
     def _begin(self) -> None:
@@ -212,7 +213,7 @@ class Sender:
         mod = self._mod or dcs_mod(page.dcs)
         if not can(self._dis, mod):
             mod = next(m for m in SLOWER if can(self._dis, m) and rate_of(m) <= rate_of(mod) or m == SLOWER[-1])
-        self._mod, self._since = mod, None
+        self._mod, self._since, self._training = mod, None, True
         self._next = [lambda: self.out.fast(mod, False, bytes(rate_of(mod) * 3 // 16))]
         self.out.expect("", False)
         self.out.frames([f for f in (self.fax.sender, with_line_ms(with_mod(page.dcs, mod), line_ms(self._dis))) if f])
@@ -221,7 +222,7 @@ class Sender:
         last = self.at == len(self.fax.pages) - 1
         same = not last and self.fax.pages[self.at + 1].dcs == self.fax.pages[self.at].dcs
         self._question = [bytes((0xFF, 0x13, EOP | 1 if last else MPS | 1 if same else EOM | 1))]
-        self._asks, self._since = 0, None
+        self._asks, self._since, self._training = 0, None, False
         self._next = [self._ask]
         self.out.fast(self._mod, True, stretched(self.fax.pages[self.at].data, self._mod, line_ms(self._dis)))
 
@@ -292,5 +293,11 @@ class Sender:
                 self._ask()
             else:
                 self._goodbye()
+        elif self._training and self._since is not None and now - self._since > self.patience:
+            self._failed += 1  # it did not hear us, or we did not hear its answer
+            if self._failed > TRIES:
+                self._goodbye()
+            else:
+                self._begin()
         elif not self._asks and not self._next and now - self._heard > GIVE_UP_S + 60:
             self._goodbye()

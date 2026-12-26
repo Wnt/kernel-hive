@@ -21,9 +21,14 @@ settles request 147. V also settles request 149, and request 150 but for the wor
 | Cap shape | cylinder dished side to side out to the front edge, 10.4 mm high; RETURN with a ledge at its upper left, same grey, 2 mm lower | F side close-up, F 04, V `keyboard/nappaimisto-nimikilpi`, `open-sources-2026-12-22/cpc/nappaimisto-viisto-museo-1.jpg` | SCALED, height ESTIMATE |
 | Legends | shifted sign above, words in small capitals, slashed 0 also on f0, italic f | gallery 01, museum photo as above; read key by key | SCALED |
 | Name plate | 121 x 13.2 mm, solid AMSTRAD letters, "128k Colour Personal Computer" | gallery 01; letter shapes traced from the service manual cover | SCALED; square-on close-up PENDING request 148 |
-| Colour plate and lamp | 35 x 13 mm, red, green and blue bars, "ON", red lamp 6.5 x 3.2 mm | gallery 01, 02 | SCALED |
+| Colour plate and lamp | 35 x 13 mm, red, green and blue bars, "ON", red lens 6.5 x 3.2 mm, dark while off (`lamp_power`) | gallery 01, 02; lit: F 10 ("marche" on the French unit); off: `open-sources-2026-12-22/cpc/muu-levyasema-fnappaimet-1.jpg` | SCALED; lit colour #ff2438 by eye |
 | Drive label | 95 x 139 mm, key numbers and master colour chart (27 colours), CPC6128 | British close-up from computinghistory.org.uk in `open-sources-2026-12-22/cpc/`, gallery 01 | SCALED; text read letter by letter |
 | 3-inch drive front | slot 84 x 7.7 mm with flap, finger notch and pad, lamp, ribbed eject button | F and S drive close-ups | SCALED |
+| Drive lamp `lamp_fd0` | red lens 6.6 x 3.6 mm at the lower left; lit while the disc is read or written | user manual, chapter 1 page 14 (archive.org, amstrad-cpc-6128-user-manual); unlit: S 05 | SCALED; no photo shows it lit, colour as the ON lamp: ESTIMATE |
+| Flap `flap_fd0` | shut in the model as in S 05; swings inwards on its upper edge, 84 degrees in 0.25 s | S 05 (shut), F 06 (a disc in the slot, the flap out of sight) | shut state SCALED; hinge, angle and time ESTIMATE |
+| Behind the flap | room 38 mm deep with a steel floor, two black rails and the hub | drive from above, V `drives/3-tuuman-asema-irti` | ESTIMATE; in the opened machine the works of `cpc_opendrive.py` stand there |
+| Eject button | goes in 3.4 mm; it frees the disc and opens nothing | user manual, same page | travel ESTIMATE |
+| Monitor lamp | none | M, N, V `monitor/*`, `logos/ctm644-alalista*` show no lamp | - |
 | Printer edge connector | 17 contacts a side, 2.54 mm pitch, x -199.5 | F rear close-up, gallery 04; place from S | SCALED |
 | Expansion edge connector | 25 contacts a side, 2.54 mm pitch, x -115 | same | SCALED |
 | Disc drive 2 edge connector | 17 contacts a side, x +21 | same | SCALED |

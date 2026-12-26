@@ -13,6 +13,7 @@ import ultra_ports as up
 from parts import mark, wide
 
 from machines import dc5800_front as front
+from machines.dc5800_live import tag
 
 W, H, T = 414.0, 347.0, 58.0
 TOPZ = 440.0
@@ -109,7 +110,7 @@ def controls(m, arts):
         out.append(geo.prism("gap", ports.rounded([(x0, LOW + 0.9), (x1, LOW + 0.9), (x1, LOW + 9.0), (x0, LOW + 9.0)], 0.9, 2), "y", -0.05, 1.0, m["ledgrey"]))
         out.append(geo.prism("button", ports.rounded([(x0 + 0.4, LOW + 0.9), (x1 - 0.4, LOW + 0.9), (x1 - 0.4, LOW + 8.5), (x0 + 0.4, LOW + 8.5)], 0.8, 2), "y", -0.45, 0.8, m["bezel"], 0.25, 1))
         out.append(mark(m, arts, sign, 5.4, (c, -0.52, LOW + 4.8)))
-    out.append(geo.cylinder("lamp", 0.9, -0.12, 0.6, "y", m["dark"], (153.5, LOW + 5), 10))
+    out += tag("lamp_monitor", geo.cylinder("lamp", 0.9, -0.12, 0.6, "y", m["dark"], (153.5, LOW + 5), 10))
     return out
 
 

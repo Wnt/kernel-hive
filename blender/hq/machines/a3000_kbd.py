@@ -14,6 +14,7 @@ from commodore import plate
 from parts import mark
 
 from machines import a3000_art as print_art
+from machines import a3000_live as live
 
 U = kb.U
 W, D = 490.0, 178.0
@@ -276,6 +277,7 @@ def keyboard(m, arts):
     caps = kb.caps("caps", keys, mats, arts["keys"]["white"], TOP, HIGH, 0.9, sculpt, 1.7, True, 2)
     parts = [caps, *enter(m, arts["keys"]), *low_legends(m, arts)]
     out = [seat(geo.move(p, (0, 0, -2.2))) for p in parts]
+    out.append(live.caps_lens(m, X0, MAIN + 2 * U, U, TOP, HIGH, seat))
     out += case(m)
     logo = mark(m, arts, "kbd", 12.0, (W / 2 - 41, 12.6, 2.03), (1, 0, 0), (0, 1, 0.0273))
     out.append(seat(logo))

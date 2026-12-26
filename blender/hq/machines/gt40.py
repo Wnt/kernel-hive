@@ -18,6 +18,7 @@ Distances are ours. Bay: the whole chassis between floor, roof, front and rear p
 import openable
 import pipeline as pl
 from machines import gt40_art, gt40_cpu, gt40_desk, gt40_display, gt40_inside_art, gt40_open, paint, place
+from machines import gt40_live as live
 
 AT = (-150.0, -190.0, 0.0)
 
@@ -42,6 +43,7 @@ def materials(a):
         "mask": pl.material("mask", "#17181c", 0.52, normal=0.3, **g),
         "black": pl.material("black", "#232324", 0.55, normal=0.6, **g),
         "panel": pl.material("panel", "#08090b", 0.6),
+        "window": pl.material("window", "#280d0a", 0.45),
         "kgrey": pl.material("kgrey", "#454645", 0.6, normal=0.7, **g),
         "alu": pl.material("alu", "#cbcac3", 0.45, 0.25),
         "steel": pl.material("steel", "#cfccc2", 0.3, 0.9),
@@ -51,7 +53,7 @@ def materials(a):
         "screen": pl.material("screen", "#2c3127", 0.12),
         "tube": pl.material("tube", "#2c3127", 0.13),
     }
-    for n, level in (("panel", 0.2), ("decal", 0.15), ("mask", 0.35)):  # matt inks and mouldings: no grey haze on black
+    for n, level in (("panel", 0.2), ("decal", 0.15), ("window", 0.15), ("mask", 0.35)):  # matt inks and mouldings: no grey haze on black
         m[n].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = level
     for n, c in gt40_art.SWATCH.items():
         m[n] = pl.material(n, "#{:02x}{:02x}{:02x}".format(*c), 0.45)
@@ -92,6 +94,7 @@ def build(a, arts):
             "panel_pen": {"of": "display", "parts": pen, "pivot": (x + 152, y, 290), "move": (0, -260, 0), "order": 3},
             "panel_pencord": {"of": "cables", "parts": lead, "pivot": (x + 152, y, 100), "move": (0, -260, 0), "order": 3},
         },
+        "controls": live.controls(display, console),
         "bays": {"system": shift(gt40_cpu.BAY)},
         "glass": glass,
         "ground": paint(m["case"]),

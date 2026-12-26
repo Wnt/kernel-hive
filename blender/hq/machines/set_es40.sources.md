@@ -19,3 +19,5 @@ MEASURED = a document or standard gives the number. SCALED = read off a photo or
 | Mains cords | left out | - | - |
 
 The far version holds the keyboard and the mouse only; the leads are left out of it.
+
+The lock lamps `lamp_num`, `lamp_caps` and `lamp_scroll` are those of the Deskpro EN's keyboard: `deskproen.sources.md`, "Lamps and parts that open".

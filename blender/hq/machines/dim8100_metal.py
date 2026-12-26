@@ -189,6 +189,7 @@ def fan(k):
 def optical(k, top, label):
     z0, z1 = top - 41.0, top
     k.bx(-73, 73, -7, 182, z0, z1, "lid", yp="cd_rear")
+    k.bx(-68, 68, -7.6, -7, z0 + 18, z0 + 41, "black")  # what shows round the tray's door
     k.bx(-73.4, 73.4, 6, 176, z1 - 3, z1 + 0.3, "lid")
     k.quad([(-56, 8, z1 + 0.4), (56, 8, z1 + 0.4), (56, 70, z1 + 0.4), (-56, 70, z1 + 0.4)], label)
     k.quad([(-31, 112, z1 + 0.4), (31, 112, z1 + 0.4), (31, 150, z1 + 0.4), (-31, 150, z1 + 0.4)], "laser")

@@ -130,7 +130,9 @@ the hashed inputs:
 4. Answer the installer: VisiCorp mouse **Model M1**, on **COM1**; acknowledge the
    write-protect prompt with a space; let it copy.
 5. When it asks for disk 2, swap through the PCE monitor FIFO:
-   `di 0 /work/VOAPP2.psi`. When it asks for disk 1 back: `di 0 /work/VOAPP1.psi`.
+   `m disk.eject "0"`, `m disk.id "0"`, `m disk.insert "/work/VOAPP2.psi"`, `g`.
+   When it asks for disk 1 back, the same with `VOAPP1.psi`. Send SIGINT first to reach
+   the monitor.
    (The monitor writes the `.psi` back on each eject — this is why the images are
    in the writable bind.)
 6. `VISION` at `C:\>` to confirm, then keep the resulting `hd0.pbi`.

@@ -41,8 +41,8 @@ export type Family =
   | 'generic' | 'linux-tty' | 'windows' | 'win3x' | 'dos' | 'os2' | 'xenix'
   | 'suncde' | 'plan9' | 'android' | 'c64' | 'plus4' | 'c128'
   | 'pet' | 'petbusiness' | 'appleii' | 'atarist' | 'amiga'
-  | 'zxspectrum' | 'samcoupe' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
-  | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
+  | 'zxspectrum' | 'samcoupe' | 'zx81' | 'dragon' | 'trs80m3' | 'kc854' | 'sinclairql'
+  | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'trs80m3' | 'kc854' | 'sinclairql'
   | 'bbcmicro' | 'armeval' | 'alto' | 'xerox-dwarf' | 'xerox-star'
   | 'classicmac' | 'classicmac128' | 'applegs' | 'its' | 'bsd-tty' | 'tn3270'
   | 'multics' | 'cray' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
@@ -329,8 +329,12 @@ export const OS_FAMILY: Record<string, Family> = {
   // given the BSD row would have no working way to correct a typo.
   multics: 'multics',
   craystation: 'cray', crayconsole: 'cray', // words, commas and Enter; + and - page
+  cdc6600: 'cray', // a period and Enter end every command of the Chippewa Operating System
+  pdp1: 'generic', // Spacewar! and three more tapes: letters and digits; the keys stand on the screen
+  pdp7: 'generic', // Unix of 1969 on a Teletype: no control characters; the card on the screen has the keys
+  besm6: 'generic', // a menu of numbers, F2, Tab and Esc; the window names its keys
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
-  win95: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
+  win95: 'windows', palmpc: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell
   nt4: 'windows', // Explorer shell — Win95-era shortcuts apply
   win11: 'windows', // Same Explorer shortcut family; Fluent chrome, not new chords
@@ -492,6 +496,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // Dragon 32: BASIC only, but BREAK and CLEAR are real keys with no PC label,
   // so it takes its own two-button family rather than the generic rows.
   dragon32: 'dragon',
+  trs80m3: 'trs80m3',
   // Oric Atmos: a BASIC prompt and nothing else, and no key a PC keyboard
   // lacks — MAME maps the host's keys onto the Oric matrix by position, and the
   // Atmos layout is ASCII-shaped. Its two extra keys (FUNCT and the Oric's own

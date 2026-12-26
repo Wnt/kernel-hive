@@ -8,7 +8,7 @@ StartLimitIntervalSec=0
 [Service]
 Type=simple
 # A user of its own, whose one right is to read: the stations' directories are root's.
-ExecStartPre=+/bin/sh -c 'getent passwd kh-prints >/dev/null || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-prints'
+# It must exist before the first start (docs/lab/MACHINE-PRINTERS.md).
 User=kh-prints
 Group=kh-prints
 AmbientCapabilities=CAP_DAC_READ_SEARCH

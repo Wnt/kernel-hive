@@ -16,6 +16,7 @@ Y0, FEET = -179.0, 6.0
 T, FB, R, RB = (167.7, 0.0, 159.5), (177.5, -5.8, 35.2), (177.6, 358.7, 143.8), (190.4, 347.6, 31.6)  # right half: front, rear
 PR = 349.7
 FEET_AT = ((-98, 48.5), (98, 48.5), (-125.6, 301), (125.6, 301))
+TRAVEL = 14.0  # of the door latch
 SOCKET, INLET = (96.5, 357.6, 120.6), (-92.4, PR + 3.0, 29.0)
 
 
@@ -128,7 +129,8 @@ def strip(m, arts):
 
 
 def unit(m, arts, x, name):
-    """One drive face, built round x = 0 at its left edge: slot across, latch window with its flap, lamp, number."""
+    """One drive face, built round x = 0 at its left edge: slot across, latch window with its flap, lamp, number. The flap is
+    pressed down behind the sill of the window, as with a diskette clamped; open, it stands TRAVEL higher."""
     f = -3.0  # stands proud of the pillar between the drives
     a = geo.box("face", (140, 9, 60.5), (70, f + 4.5, 33.1), m["bezel"], 0.9, 2)
     b = geo.box("face", (139, 8, 19.4), (70, f + 5.0, 13.6), m["bezel"], 0.9, 2)
@@ -139,6 +141,9 @@ def unit(m, arts, x, name):
     geo.cut(a, [tool(134.4, 7.0, 69.0, 71.0, f + 3.0, f + 3.8, 1.5)])
     geo.cut(a, [geo.box("c", (131, 20, 3.4), (69, f + 5, 69.3), None, 0)], m["void"])
     geo.cut(a, [tool(46.6, 50.0, 69.4, 63.0, f + 2.0, f + 12, 1.2)], m["dark"])
+    for ob in (a, b):  # room for the flap behind the sill
+        geo.cut(ob, [geo.box("c", (46.6, 20, 40), (69.4, f + 12.1, 22), None, 0)], m["dark"])
+
     def cross(e, y):  # slot and window in one outline, e larger all round
         x, z = (1.8 - e, 46.1 - e, 92.7 + e, 136.2 + e), (38.0 - e, 67.5 - e, 74.5 + e, 88.0 + e)
         return geo.xz([(x[0], z[1]), (x[1], z[1]), (x[1], z[0]), (x[2], z[0]), (x[2], z[1]), (x[3], z[1]),
@@ -149,15 +154,29 @@ def unit(m, arts, x, name):
     # the window: roof slope above, the pressed flap below, black between them
     w0, w1 = 46.2, 92.6
     o.append(geo.prism("roof", [(f + 2.6, 88.4), (f + 12, 88.4), (f + 12, 72.5), (f + 8.8, 72.5)], "x", w0, w1, m["black"]))
-    o.append(geo.box("fill_gap", (47, 0.5, 40), (69.4, f + 13, 50), m["void"], 0))
-    o.append(geo.prism("flap", [(f + 2.4, 39.4), (f + 2.4, 41.2), (f + 3.6, 43.2), (f + 4.2, 57.0), (f + 2.4, 58.6), (f + 3.2, 60.2), (f + 12, 66.6), (f + 12, 39.4)],
+    o += works(m, f + 14)
+    o.append(geo.prism("flap_" + name, [(q, z - TRAVEL) for q, z in ((f + 2.4, 39.4), (f + 2.4, 41.2), (f + 3.6, 43.2), (f + 4.2, 57.0), (f + 2.4, 58.6), (f + 3.2, 60.2), (f + 12, 66.6), (f + 12, 39.4))],
                        "x", w0 + 1.6, w1 - 1.4, m["dark"], 0.4, 1))  # fmt: skip
     lx, lz = 108.8, 84.6
     o.append(front_lathe("lamprim", [(3.6, f + 0.4), (3.6, f - 0.5), (2.9, f - 0.8), (2.6, f - 0.5)], lx, lz, m["black"], 16))
-    o.append(front_lathe("lamp", [(2.6, f + 0.2), (2.5, f - 1.2), (1.6, f - 2.0), (0.6, f - 2.3)], lx, lz, m["led"], 14))
+    o.append(front_lathe("lamp_" + name, [(2.6, f + 0.2), (2.5, f - 1.2), (1.6, f - 2.0), (0.6, f - 2.3)], lx, lz, m["led"], 14))
     o.append(geo.decal("p_" + name, 21.5, 6.84, (105.8, f - 0.06, 60.0), (1, 0, 0), (0, 0, 1), m["plate"], arts[name][0]))
     for ob in o:
         geo.move(ob, (x, 0, 0))
+    return o
+
+
+def works(m, y):
+    """What shows through the slot and the window: the plate the disk slides on, its guides, the hub and the cone over it,
+    the head carriage and the roof of the chassis. The disk goes in at z 71."""
+    o = [geo.box("deckplate", (133, 62, 2), (70, y + 30, 65), m["black"], 0), geo.box("roofplate", (133, 66, 1.5), (70, y + 32, 89), m["black"], 0)]
+    for x in (5.6, 134.4):
+        o.append(geo.box("guide", (4, 58, 9), (x, y + 31, 67), m["dark"], 0.4, 1))
+    o.append(geo.cylinder("hub", 15.5, 66.5, 68.6, "z", m["steel"], (69.4, y + 44), 24, 0.5))
+    o.append(geo.cylinder("hub", 9.5, 68, 69, "z", m["dark"], (69.4, y + 44), 20))
+    o.append(geo.loft("cone", [geo.xy([(69.4 + r * _c(i), y + 44 + r * _s(i)) for i in range(14)], z) for r, z in ((7, 74.5), (13, 78), (14, 84))], m["inner"]))
+    o.append(geo.box("arm", (26, 60, 3), (69.4, y + 34, 84), m["alu"], 0.4, 1))
+    o.append(geo.box("arm", (44, 1.4, 11), (69.4, y + 1.5, 77.5), m["black"], 0.3, 1))
     return o
 
 
@@ -238,7 +257,7 @@ def pan(m):
     fascia = geo.box("fascia", (327, 7, 97.4), (0, 5.4, 0.2), m["pan"], 0.6, 1)
     for x in (-76.0, 83.7):  # the two drives stand in openings
         geo.cut(fascia, [geo.box("c", (138, 20, 79), (x, 5, 14.2), None, 0)], m["dark"])
-        geo.cut(ob, [geo.box("c", (137, 40, 90), (x, 0, 14.6), None, 0)], m["void"])
+        geo.cut(ob, [geo.box("c", (137, 168, 90), (x, 0, 14.6), None, 0)], m["dark"])
     return [ob, fascia]
 
 
@@ -293,6 +312,23 @@ def drive(m, arts):
     o += unit(m, arts, -146.0, "drive1") + unit(m, arts, 13.7, "drive0")
     o.append(front_lathe("powerlamp", [(2.7, 2.2), (2.6, 0.6), (1.7, -0.3), (0.6, -0.6)], 2.9, 80.8, m["power"], 14))
     return place(o)
+
+
+def controls(parts, dx):
+    """The three lamps and the two door latches of a placed drive whose group is called "drive"."""
+
+    def of(name):
+        return {"of": "drive", "parts": [o for o in parts if o.name.split(".")[0] == name]}
+
+    def at(x, y, z):
+        return (x + dx, y + Y0, z + FEET)
+
+    out = {"lamp_drive_power": of("powerlamp") | {"at": at(2.9, 1, 80.8), "on": "#c6f01e", "red": "#ff2a1a"}}
+    for name, x in (("drive0", 13.7), ("drive1", -146.0)):
+        k = "fd" + name[-1]
+        out["lamp_" + k] = of("lamp_" + name) | {"at": at(x + 108.8, -4, 84.6), "on": "#34f08a"}
+        out["flap_" + k] = of("flap_" + name) | {"at": at(x + 69.4, 0, 45), "name": "Door latch of drive " + name[-1], "open": {"move": (0, 0, TRAVEL), "time": 0.15}}
+    return out
 
 
 def place(obs, dx=0.0):

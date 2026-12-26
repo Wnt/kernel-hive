@@ -11,6 +11,7 @@ import keyboard as kb
 from parts import mark, wide
 
 from machines import pc300pl_legends as prints
+from machines.ibm_live import tag
 from machines.pc300pl_case import slab, trim
 
 U = kb.U
@@ -150,9 +151,9 @@ def keyboard(m, arts):
         return geo.Vector((x, y, ztop(y))) + n * 0.12
 
     out.append(wide(m, arts, "logo_key", 24.5, on(-165.4, 71.6) + n * 0.1, (1, 0, 0), up))
-    for i, x in enumerate((150.0, 168.6, 187.0)):
+    for i, (name, x) in enumerate((("lamp_num", 150.0), ("lamp_caps", 168.6), ("lamp_scroll", 187.0))):
         c = geo.cylinder("kled", 1.5, -0.3, 0.45, "z", m["dimgreen"], (0, 0), 12)
-        out.append(geo.move(c, (x, 46.4, ztop(46.4)), (SLOPE, 0, 0)))
+        out += tag(name, geo.move(c, (x, 46.4, ztop(46.4)), (SLOPE, 0, 0)))
         out.append(mark(m, arts, f"led{i}", 7.2, on(x + 2.2, 38.6), (1, 0, 0), up))
     for i in range(4):  # level grooves along the rear edge
         z = 8.5 + 4.6 * i

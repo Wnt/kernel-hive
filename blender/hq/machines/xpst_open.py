@@ -41,7 +41,7 @@ OPTICAL = (
     "d_wedge",
     "d_eject",
 )
-PORTS = ("shroud", "sock", "sockf", "usb", "usbf", "tongue", "jack", "pin", "dshell", "dface", "ajack", "ahole")
+PORTS = ("diag", "shroud", "sock", "sockf", "usb", "usbf", "tongue", "jack", "pin", "dshell", "dface", "ajack", "ahole")
 
 
 def open_art(a):
