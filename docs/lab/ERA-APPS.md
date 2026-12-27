@@ -65,8 +65,15 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `symbos` | Notepad | |
 | `kolibrios` | Tinypad; click in its window before typing | |
 | `nokia9300` | Office > Documents | |
-| `alto` | `bravo` opens the editor in about 30 s | |
+| `alto` | `bravo` opens the editor in about 30 s; `draw`: click points with the left button, Esc draws the curve | |
 | `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
+| `fmtowns` | Text editor (テキスト編集) with an empty floppy in drive A: | On the paper guide; the floppy is `tiles/fmtowns.sh`, [fmtowns.md](../guests/fmtowns.md) |
+| `apple2` | geoWrite and geoPaint in their folders | The pointer and the emulator needed a repair, [apple2.md](../guests/apple2.md) |
+| `apple2e` | AppleWorks: `1`, Return twice, 3 for a letter | Dazzle Draw opens too, but the station has no pointer to draw with |
+| `riscos3` | !Draw and !Paint | |
+| `chokanji` | Writing paper: double-click, 設定, type | |
+| `magiccap` | Notebook on the desk | |
+| `msxturbor` | 道具 menu: PAINT, and TED for text | |
 | `tinycore` | Editor in the dock | The pointer needed a repair first, [tinycore.md](../guests/tinycore.md) |
 | `toaruos` | Terminal, then `bim letter.txt`; it has no graphical editor | |
 | `zxspectrum` | Power-on screen; RUN opens a menu: Tasword Two and The Artist | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |

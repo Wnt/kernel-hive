@@ -1194,8 +1194,9 @@ emit domainos \
 emit fmtowns \
   --tile fmtowns --udp 54196 --x11 --x11-display :96 --capture shm --pointer \
   abs --input-backend mamesock --audio on --fps 60 --x11-runtime-file \
-  "$T/mame-native/x11-runtime.sh" --aux-file "$T/fmtowns/fmtowns.keymap" \
-  --env-append-file "$T/fmtowns/station.env.fixture"
+  "$T/mame-native/x11-runtime.sh" --aux-file "$T/mame-native/media-hook.sh" \
+  --aux-file "$T/fmtowns/fmtowns.keymap" --env-append-file \
+  "$T/fmtowns/station.env.fixture"
 
 # magiccap (VMID 197) — General Magic's Magic Cap for Windows, pre-release build 327, run as a Windows application inside the win98se-class guest.
 emit magiccap \
