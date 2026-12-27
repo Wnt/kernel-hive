@@ -3,7 +3,7 @@
 // paper lies in the middle of it, as large as goes: two folded forms fill a sheet almost to its edges.
 import type { Page } from './pages';
 
-export const [WIDE, HIGH] = [1240, 1754];
+const [WIDE, HIGH] = [1240, 1754];
 
 /** Where a picture lies on the sheet, no larger than it is wide or high. */
 export function placeOf(wide: number, high: number): [x: number, y: number, wide: number, high: number] {
