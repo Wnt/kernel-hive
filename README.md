@@ -237,7 +237,10 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/nokia9300"><img src="spa/public/posters/nokia9300/desktop.webp" width="150" alt="Nokia 9300 Communicator"></a><br><sub>Nokia 9300 Communicator · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/p5550q"><img src="spa/public/posters/p5550q/desktop.webp" width="150" alt="IBM System p5 550Q"></a><br><sub>IBM System p5 550Q · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/solaris"><img src="spa/public/posters/solaris/desktop.webp" width="150" alt="Solaris CDE"></a><br><sub>Solaris CDE · 2005</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/ultra45"><img src="spa/public/posters/ultra45/desktop.webp" width="150" alt="Sun Ultra 45"></a><br><sub>Sun Ultra 45 · 2006</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/pcbsd"><img src="spa/public/posters/pcbsd/desktop.webp" width="150" alt="PC-BSD 1.5.1"></a><br><sub>PC-BSD 1.5.1 · 2008</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/redstar2"><img src="spa/public/posters/redstar2/desktop.webp" width="150" alt="Red Star OS 2.0"></a><br><sub>Red Star OS 2.0 · 2009</sub></td>
 </tr>
 </table>
@@ -285,6 +288,9 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
+
+
+
 
 
 
