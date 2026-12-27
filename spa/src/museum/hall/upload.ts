@@ -40,16 +40,16 @@ export class Uploads {
 
   private known(texture: Texture) { return this.renderer.properties.get(texture) as Known; }
 
-  /** `stopped`: nobody needs it any more. */
-  send(texture: Texture, stopped: () => boolean): Promise<void> {
+  /** `stopped`: nobody needs it any more. `waited`: a visitor waits for it. */
+  send(texture: Texture, stopped: () => boolean, waited = false): Promise<void> {
     const known = this.coming.get(texture);
     if (known) return known;
     const { renderer } = this;
     const image = texture.image as unknown;
     // One that lets go of its image once it is sent has to go whole, and a phone has no room for a second copy.
     if (LEAN || !(image instanceof ImageBitmap) || image.width * image.height <= SMALL || texture.onUpdate || texture.flipY
-      || this.known(texture).__version === texture.version) return inLine(() => { if (!stopped()) renderer.initTexture(texture); });
-    const sent = this.inPieces(texture, image, stopped).finally(() => this.coming.delete(texture));
+      || this.known(texture).__version === texture.version) return inLine(() => { if (!stopped()) renderer.initTexture(texture); }, false, waited);
+    const sent = this.inPieces(texture, image, stopped, waited).finally(() => this.coming.delete(texture));
     this.coming.set(texture, sent);
     return sent;
   }
@@ -61,7 +61,7 @@ export class Uploads {
     texture.source.dataReady = true;
   }
 
-  private async inPieces(texture: Texture, image: ImageBitmap, stopped: () => boolean) {
+  private async inPieces(texture: Texture, image: ImageBitmap, stopped: () => boolean, waited: boolean) {
     const colours = texture.colorSpace === SRGBColorSpace;
     // Chrome on a Mac takes eight times as long for a picture in sRGB. It goes over as plain numbers,
     // and the card itself writes them into the picture; not a bit of it differs.
@@ -69,12 +69,12 @@ export class Uploads {
     const { generateMipmaps } = texture;
     if (colours) Object.assign(raw, { generateMipmaps: false, flipY: false, version: 1 });
     try {
-      await inLine(() => this.reserve(raw));
+      await inLine(() => this.reserve(raw), false, waited);
       for (const [left, top, right, bottom] of piecesOf(image.width, image.height)) {
         await inLine(() => {
           if (stopped()) return;
           this.piece(raw, image, [left, top, right, bottom]);
-        }, true);
+        }, true, waited);
         if (stopped()) return;
       }
       await inLine(() => {
@@ -85,7 +85,7 @@ export class Uploads {
         }
         // The smaller copies are made from the whole picture.
         if (generateMipmaps) this.renderer.getContext().generateMipmap(this.bind(texture));
-      }, true);
+      }, true, waited);
     } finally {
       if (colours) raw.dispose();
     }

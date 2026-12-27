@@ -21,6 +21,15 @@ describe('work between the frames', () => {
     expect(at[3] - at[2]).toBeGreaterThan(8);
   });
 
+  it('does first what a visitor waits for', async () => {
+    const did: string[] = [];
+    await Promise.all([
+      ...[1, 2, 3].map(() => inLine(() => { did.push('ahead'); }, true)),
+      ...[1, 2, 3].map(() => inLine(() => { did.push('asked'); }, true, true)),
+    ]);
+    expect(did).toEqual(['asked', 'asked', 'asked', 'ahead', 'ahead', 'ahead']);
+  });
+
   it('goes on after a step that failed', async () => {
     await expect(inLine(() => { throw new Error('no'); })).rejects.toThrow('no');
     await expect(inLine(() => {})).resolves.toBeUndefined();
