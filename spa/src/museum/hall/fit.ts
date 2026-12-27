@@ -22,7 +22,7 @@ const GLASS: Record<string, number> = {
   // HP's 19-inch monitor of 2008, 5:4.
   pcbsd: 1.2475, redstar2: 1.2475, redstar3: 1.2475, templeos: 1.2475, toaruos: 1.2475, alpine: 1.2475,
   qnx: 1.2475, // the same panel on SIMATIC's
-  sculpt: 16 / 9, ninefront: 1.6,
+  sculpt: 16 / 9, ninefront: 1.6, ultra45: 1.6,
 };
 
 type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement | HTMLVideoElement;
