@@ -1348,7 +1348,7 @@ AT_SIDE = {"cdc6600": ("cdc501", 4.45, 0.7, -0.3)}  # its rug beside the other's
 BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000"),
           "besm6": ("acpu128", "consul254")}
 SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3, "cm2": 0.3, "ibmz14": 0.25,
-           "crayt3e": 0.5, "symbolics3600": 0.4}  # metres kept free on both sides, where its panels go when it comes apart
+           "crayt3e": 0.5, "symbolics3600": 0.4, "deepblue": 0.2}  # metres kept free on both sides, where its panels go when it comes apart
 # And what belongs to one that stands by the wall itself: both get one hollow, in its place.
 WITH_IT = {"mvs38": ("ibm3211",), "star": ("xerox8044",)}
 DESK = 1.0
