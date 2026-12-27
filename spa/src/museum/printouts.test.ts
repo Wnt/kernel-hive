@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { m477PortFlags } from '../ui/device/hpm477/hardware';
 import type { M477State } from '../ui/device/hpm477/logic';
 import { groupSheets } from '../ui/device/hpm477/sheets';
 import { SPOTS } from './hall/printerParts';
-import { callsOf, jobOf, leafOf, offerOf, onScanner, sheetsFrom, type Going } from './printouts';
+import { callsOf, jobOf, leafOf, offerOf, onScanner, refusalOf, sheetsFrom, type Going } from './printouts';
 
 const running = (hw = {}, engine = {}) => m477PortFlags({ phase: 'ready', power: 'on', responsive: true, hw, engine, scanner: { models: true } } as M477State, null, {});
 const spot = (name: string) => SPOTS.find((one) => one.name === name)?.parts;
@@ -77,5 +77,20 @@ describe('what lies on the scanner', () => {
     expect([...onScanner(sheets, 'sheet-1-p000001', [], going(['p2', 'glass'])).on]).toEqual([['p2', 'glass']]);
     expect(onScanner(sheets, 'letter', [], going(['p2', 'glass']))).toEqual({ on: new Map([['p2', 'glass']]), other: null });
     expect(onScanner(sheets, 'sheet-1-p000001', [], going(['p1', 'pile']))).toEqual({ on: new Map(), other: null });
+  });
+});
+
+describe('a sheet the scanner will not have', () => {
+  it('is spoken of without the names of files or the insides of the printer', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue();
+    expect(refusalOf(null)).toBe('The scanner is busy');
+    expect(refusalOf('the feeder is full')).toBe('The feeder is full');
+    expect(refusalOf('too much writing for one page')).toBe('There is too much written on this sheet');
+    expect(warn).not.toHaveBeenCalled();
+    for (const said of ['p000001-cmyk.png: 1280 x 1600 is larger than A4', 'original sheet-1-p000001 at 150 dpi: no', 'no such page image']) {
+      expect(refusalOf(said)).toBe('The scanner did not take the sheet');
+    }
+    expect(warn).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
   });
 });
