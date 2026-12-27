@@ -44,6 +44,7 @@ def materials(a):
         "zincr": flat("zincr", "#eceff2", 0.3, 0.45, speck=f"{a}/onyx_zinc.png"),
         "plate": flat("plate", "#e4e4de", 0.4, 0.2),
         "meshz": flat("meshz", "#c8cac8", 0.45, 0.3, speck=f"{a}/onyx_mesh.png"),
+        "meshd": flat("meshd", "#4b4c4e", 0.5, 0.2, speck=f"{a}/onyx_mesh.png"),
         "steel": flat("steel", "#c6c6c2", 0.3, 0.8),
         "alu": flat("alu", "#c2c1bf", 0.5, 0.4),
         "gold": flat("gold", "#b98f4c", 0.35, 0.7),
@@ -103,3 +104,6 @@ def build(a, arts):
     cbm.swatch([o for o in everything if not str(o.get("control", "")).startswith("lamp_")], arts["patch"], m["print"])
     return {"groups": {"doors": [*doors, *hung], "system": fixed}, "ground": paint(m["black"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
             "ao_size": {"doors": (1024, 1024), "system": (2048, 2048)}, "controls": live.controls(AT, doors, fixed)}  # fmt: skip
+
+
+from machines.onyx2_open import open_art, open_kit  # noqa: E402, F401

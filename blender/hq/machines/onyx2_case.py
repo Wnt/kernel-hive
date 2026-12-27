@@ -101,7 +101,7 @@ def frame(m):
     out = [slab("base", -344, 344, 80, 940, 20, 32, m["edge"], 1, 1)]
     for s in (-1, 1):
         out += [slab("base_rail", s * 352, s * 364, 150, 880, 8, 46, k, 2, 1)]
-        out.append(geo.prism("foot", corner(s, False), "z", 0, FOOT, k, 3, 2))
+        out.append(geo.prism("foot", corner(s, False), "z", 0, FOOT if s < 0 else DOOR[1] - 1, k, 3, 2))  # the door hangs over the right one
         out.append(geo.prism("foot", corner(s, True), "z", 0, FOOT, k, 3, 2))
         for y0 in (190, 868):  # rails
             out += [slab("rail", s * 226, s * 252, y0, y0 + 3, 32, 1780, m["zinc"]), slab("rail", s * 250, s * 253, y0, y0 + 34, 32, 1780, m["zinc"])]

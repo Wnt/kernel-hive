@@ -38,7 +38,7 @@ def controller(m, arts, n, x0, x1, z0, z1, d):
     for name, x, z in (("dc", 0.18, 106), ("fan", 0.18, 98), ("temp", 0.62, 106), ("hot", 0.62, 98)):
         led = geo.cylinder("msc_led", 1.9, d - 0.9, d, "y", m["dark"], (x0 + (x1 - x0) * x, z0 + z * k), 10)
         if name == "dc":
-            out += tag(f"lamp_msc_{n}", led)
+            out += tag("lamp_power" if n == 1 else "lamp_power_2", led)
         else:
             out.append(led)
     return out
@@ -73,11 +73,11 @@ def console(m, arts):
     xe, d = -238, 14
     rings = []
     for ins, z in ((9, 1055), (3, 1057), (1, 1062), (-1, 1100), (-1, 1140), (1, 1178), (3, 1184), (26, 1196), (34, 1197)):
-        out, inn = quarter(ins, xe, 92, step=40), quarter(44, xe, 92, step=40)
+        out, inn = quarter(ins, xe, 92, step=40), quarter(33, xe, 92, step=40)
         n = min(len(out), len(inn))
         rings.append([(x, y + d, z) for x, y in out[:n] + inn[:n][::-1]])
     body = geo.loft("band", rings, p)
-    parts = [body, wall("band_shadow", -290, 236, 1197, 1214, 78, 82, m["dark"], 0)]
+    parts = [body]
     lo = [(-221, 13, 1044), (113, 9, 1044), (113, 60, 1044), (-221, 60, 1044)]
     hi = [(-214, 26, 1190), (107, 20, 1190), (107, 60, 1190), (-214, 60, 1190)]
     lo, hi = ([(x, y - 9, z) for x, y, z in q] for q in (lo, hi))
@@ -149,7 +149,7 @@ def connector_cover(m):
     def ring(i, dz):
         return [(156 + i * 0.4, 96), (156 + i * 0.4, 66 + i), (164 + i * 0.5, 50 + i), (180, 43 + i), (205, 43 + i), (222, 47 + i), (237, 53 + i), (237, 96)]
 
-    st = [(30, 165), (3, 176), (0, 182), (0, 714), (2, 722), (34, 737)]
+    st = [(30, 197), (3, 204), (0, 210), (0, 714), (2, 722), (34, 737)]
     return [geo.loft("connector_cover", [geo.xy(ring(i, z), z) for i, z in st], p)]
 
 
@@ -157,7 +157,7 @@ def foot_cover(m):
     p = m["band"]
     rings = []
     for ins, z in ((8, 45), (3, 47), (0, 54), (-1, 110), (0, 162), (3, 168), (30, 194), (36, 196)):
-        out, inn = quarter(ins, -238, 92, step=40), quarter(46, -238, 92, step=40)
+        out, inn = quarter(ins, -238, 92, step=40), quarter(33, -238, 92, step=40)
         n = min(len(out), len(inn))
         rings.append([(x, y + 14, z) for x, y in out[:n] + inn[:n][::-1]])
     return [geo.loft("foot_cover", rings, p)]
@@ -165,11 +165,12 @@ def foot_cover(m):
 
 def behind(m, arts):
     """What shows through grilles and behind the two small doors."""
-    out = [slab("vent_sheet", -236, 224, 152, 154, 1600, 1768, m["meshz"]), slab("vent_sheet", -262, 238, 154, 156, 1190, 1600, m["zinc"])]
-    out += [slab("vent_frame", -250, -236, 148, 154, 1600, 1768, m["zinc"]), slab("vent_frame", 224, 238, 148, 154, 1600, 1768, m["zinc"])]
+    out = [slab("vent_sheet", -236, 224, 152, 154, 1600, 1768, m["meshd"]), slab("vent_sheet", -262, 238, 154, 156, 1190, 1600, m["zinc"])]
+    out += [slab("vent_frame", -250, -236, 148, 154, 1600, 1768, m["dark"]), slab("vent_frame", 224, 238, 148, 154, 1600, 1768, m["dark"])]
+    out.append(wall("band_shadow", -290, 236, 1197, 1214, 78, 82, m["dark"], 0))
     out += controller(m, arts, 1, *MSC, 1603, 1740, F + 34)
     d = F + 38
-    out += [slab("bay", -262, 152, d + 24, d + 90, 604, 748, m["black"]), slab("bay", -262, 150, F + 12, d + 90, 604, 612, m["cover"]), slab("bay", -262, 150, F + 12, d + 90, 742, 748, m["cover"]), slab("bay", -262, -224, d - 4, d + 30, 612, 742, m["cover"], 1, 1)]
+    out += [slab("bay", -262, 152, d + 24, d + 90, 604, 748, m["black"]), slab("bay", -262, 150, F + 32, d + 90, 604, 612, m["cover"]), slab("bay", -262, 150, F + 32, d + 90, 742, 748, m["cover"]), slab("bay", -262, -224, d - 4, d + 30, 612, 742, m["cover"], 1, 1)]
     return out
 
 

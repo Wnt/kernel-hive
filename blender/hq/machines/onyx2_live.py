@@ -8,8 +8,8 @@ PARTS = {
     "door_front": {"name": "Front door", "open": {"axis": (0, 0, 1), "deg": 118, "time": 1.2}},
     "door_graphics": {"name": "Controller door of the graphics module", "open": {"axis": (0, 0, 1), "deg": -105, "time": 0.8}},
     "door_drives": {"name": "Drive door of the compute module", "open": {"axis": (0, 0, 1), "deg": -105, "time": 0.8}},
-    "lamp_msc_1": {"on": GREEN},
-    "lamp_msc_2": {"on": GREEN},
+    "lamp_power": {"on": GREEN},
+    "lamp_power_2": {"on": GREEN},
     "lamp_node": {"on": AMBER},
     "lamp_net": {"on": GREEN},
 }
