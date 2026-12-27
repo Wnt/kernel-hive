@@ -140,7 +140,7 @@ def spacebar(m, blank):
     return ob
 
 
-GLOSS = ("glassblack", "backing", "clear", "acryl", "lampred")  # shiny plastics; all other swatches are satin
+GLOSS = ("glassblack", "backing", "clear", "clearlit", "slotwall", "acryl", "lampred")  # shiny plastics; all other swatches are satin
 
 
 def materials(a):
@@ -157,7 +157,7 @@ def materials(a):
         "cabline": pl.material("cabline", "#8f8c80", 0.7),
         "bezel": pl.material("bezel", "#3b322c", 0.55, normal=0.2, **g),
         "cable": pl.material("cable", "#1d1d1e", 0.5),
-        "lampon": pl.material("lampon", "#c4231c", 0.25),
+        "lampon": pl.material("lampon", "#74191a", 0.25),
         "screen": pl.material("screen", "#2a2c2e", 0.12),
         "tube": pl.material("tube", "#2a2c2e", 0.12),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=atlas, blend=True),
@@ -221,6 +221,7 @@ def build(a, arts):
 
     x, y, z = AT_PC
     return {
+        "controls": case.controls(rest, mon, AT_PC, AT_MON),
         "groups": {"computer": rest, "keys": caps, "monitor": mon, "cables": leads},
         "glass": glass, "ground": paint(m["case"]), "far": far, "noao": ("cables",),
         "ao_size": {"keys": (2048, 1024), "computer": (2048, 2048), "monitor": (1024, 1024)},

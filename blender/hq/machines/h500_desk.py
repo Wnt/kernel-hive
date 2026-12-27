@@ -8,6 +8,7 @@ import geo
 import pipeline as pl
 import ultra_ports as up
 from machines import h500_desk_art as pic
+from machines.h500_live import tag
 from machines.h500_case import flat, lathe, picture, rect, ring, tint
 
 BACK, UP = (-1, 0, 0), (0, 0, 1)
@@ -20,7 +21,7 @@ def materials(a, m):
         "screen": pl.material("screen", "#101214", 0.3),
         "tube": pl.material("tube", "#101214", 0.3),
         "keys": pl.material("keys", "#ffffff", 0.48, tex=f"{a}/h500_keys.png"),
-        "mtop": pl.material("mtop", "#3b3c42", 0.32, 0.1),
+        "mtop": pl.material("mtop", "#3a3c40", 0.44),
     }
     return m
 
@@ -82,6 +83,8 @@ def monitor(m, arts):
     p.append(picture(m, arts, "hpwhite", 13, 13, (0, -0.07, LIFT + 15.5), (1, 0, 0), UP, "decal"))
     p.append(picture(m, arts, "mword", 34, 4, (-MW / 2 + 34, -0.07, LIFT + 14), (1, 0, 0), UP, "decal"))
     p.append(picture(m, arts, "mbtn", 76, 9, (MW / 2 - 60, -0.07, LIFT + 12), (1, 0, 0), UP, "decal"))
+    lamp = lathe("mled", [(0.95, -0.16), (0.95, 0.1)], "y", m["mshell"], (MW / 2 - 28.6, LIFT + 12.1), 12, True, False)
+    p += tag("lamp_monitor", tint(lamp, m, arts, "dark"))
     # slot line near the top, on the sloping part of the back
     top = LIFT + MH
     zv = top - 41
@@ -242,6 +245,10 @@ def keyboard(m, arts):
             for q in lay:
                 q.uv = (0.5, 0.88)
             out.append(f)
+    for x, name in ((1493, "num"), (1569, "caps"), (1646, "scroll")):
+        c = ((x - pic.KX) / pic.PX - KW / 2, KD / 2 - (102 - pic.KY) / pic.PX)
+        lens = geo.face("klamp", geo.xy(ring(0.5, 12, *c), lambda a, b: deck(b) + 0.05), UP, m["keys"])
+        out += tag("lamp_" + name, tint(lens, m, arts, "dark"))
     return out
 
 
@@ -319,7 +326,7 @@ HIGH = [
 def mpoint(t, s):
     """Point of the shell: t from the front, s from -1 to 1 across."""
     w, h = smooth(OUT, t), smooth(HIGH, t)
-    edge = 9.0 + 3.0 * math.sin(math.pi * t)
+    edge = 9.0 + 14.5 * math.sin(math.pi * t)  # the seam arches: the side is tallest in the middle
     z = edge + (h - edge) * (1 - abs(s) ** 2.7)
     return geo.Vector((s * w * MWD, ML / 2 - t * ML, z))
 
@@ -499,15 +506,31 @@ def mouse(m, arts):
     def low(k, z):
         return [geo.Vector((p.x * k, p.y * k, z(p.z) if callable(z) else z)) for p in rim]
 
+    # a tall wall that draws in towards the base, and the black strip between it and the lid
     side = geo.loft(
         "mside",
-        [low(0.90, 0.6), low(0.96, 1.4), low(1.02, 4.5), low(1.03, lambda z: z - 2.6), low(1.0, lambda z: z + 0.05)],
-        m["print"],
+        [
+            low(0.86, 0.6),
+            low(0.90, 1.2),
+            low(0.945, 3.0),
+            low(0.975, lambda z: 3.0 + (z - 5.4) * 0.45),
+            low(0.995, lambda z: z - 2.4),
+            low(0.985, lambda z: z - 2.0),
+        ],
+        m["mtop"],
         True,
         False,
     )
-    geo.shade(side, math.radians(60))
-    out = [top, tint(side, m, arts, "black")]
+    strip = geo.loft(
+        "mstrip",
+        [low(0.985, lambda z: z - 2.1), low(0.975, lambda z: z - 0.6), low(0.998, lambda z: z + 0.05)],
+        m["print"],
+        False,
+        False,
+    )
+    for ob in (side, strip):
+        geo.shade(ob, math.radians(60))
+    out = [top, side, tint(strip, m, arts, "black")]
 
     # the wheel in its well, the seam before and behind it
     out += mwheel(m, arts)

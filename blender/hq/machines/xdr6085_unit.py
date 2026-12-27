@@ -7,6 +7,7 @@ Heights are those read off the front photo with its camera solved. Sources: xdr6
 import math
 
 import geo
+from machines import xdr6085_live as live
 
 W, D, H = 241.0, 310.0, 533.0  # body; the base rail stands 7 mm in front of it
 BASE_W, RAIL_Y = 297.0, -7.0
@@ -110,12 +111,10 @@ def switch_module(m, arts):
     sx, sz = xm + 2.2, 508.9
     geo.cut(mid, [geo.box("s", (25.4, 24, 19.2), (sx, 0, sz - 9.6), None, 0.8, 2)], m["pit"])
     low = block("modlow", 475.8, 498.0)
-    geo.cut(low, [geo.box("s", (w - 6, 5, 1.0), (xm + 1, 0, z), None, 0) for z in (493.9, 490.0)], m["seam"])
+    geo.cut(low, [geo.box("s", (w - 6, 5, 1.6), (xm + 1, 0, z), None, 0) for z in (493.6, 489.7)], m["seam"])
     geo.cut(low, [geo.box("s", (11.4, 5, 7.0), (x1 - 8.3, 0, 479.4), None, 0.6, 1)], m["pit"])
-    lx, lz = xm + 5.6, 494.3  # the green power light, lit, in the upper of the two grooves
-    geo.cut(low, [geo.box("s", (8.0, 5, 4.8), (lx, 0, lz - 2.4), None, 0.4, 1)], m["pit"])
-    light = geo.box("powerlight", (7.0, 4, 3.8), (lx, 1.8, lz - 1.9), m["lit"], 0.5, 2)
-    out = [light, geo.box("modback", (w + 8, 3, 54), (xm, 25.6, 476), m["pit"], 0), top, mid, low]
+    light = live.lens(m, xm + 5.6, 494.4)  # in the upper of the two grooves
+    out = [*light, geo.box("modback", (w + 8, 3, 54), (xm, 25.6, 476), m["pit"], 0), top, mid, low]
     # rocker: frame, then a paddle pressed in at its upper half (on)
     fr = geo.box("rframe", (25.0, 3.4, 18.8), (sx, 0.7, sz - 9.4), m["black"], 0.5, 2)
     geo.cut(fr, [geo.box("s", (20.4, 9, 14.6), (sx, 0, sz - 7.3), None, 0.5, 1)], m["pit"])

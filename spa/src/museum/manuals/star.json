@@ -3,6 +3,31 @@
   "subtitle": "ViewPoint 2.0 on the machine that invented the office desktop",
   "pages": [
     {
+      "heading": "Write a page",
+      "blocks": [
+        { "p": "A blank document is open and waiting. In 1981 a page on the screen that looks like the page on paper was a new thing to see in an office." },
+        { "steps": [
+          "Type. The words appear on the page.",
+          "Click a letter with the left button, then one further on with the right. The text between them turns dark: it is selected.",
+          "Press F8 for its option sheet, or F2 to delete it.",
+          "Click Save&Edit in the title bar to keep the page and go on writing."
+        ] },
+        { "note": "Click Close in the title bar to put the document away. It becomes the small sheet at the right edge." }
+      ]
+    },
+    {
+      "heading": "Print it",
+      "blocks": [
+        { "p": "The Laser icon at the lower right is the big Xerox printer that stands in this room. The Star sends pages to it over its Ethernet. To print, you copy the paper onto the printer." },
+        { "steps": [
+          "Click Close in the title bar. Your page is kept, and its small sheet at the right is selected.",
+          "Press F4, the COPY key, and click the Laser icon.",
+          "Click Start in the sheet that opens."
+        ] },
+        { "p": "Some seconds later the page lies in the tray at the left side of the printer. Go there and take it in your hand." }
+      ]
+    },
+    {
       "heading": "Your new desk",
       "blocks": [
         { "p": "The grey field is a desktop, and the pictures on it are things: folders, documents, a printer. This is where that idea was first sold, in 1981. You point at a thing, and then say what to do with it by pressing a key. A double-click opens it too." },
@@ -28,19 +53,7 @@
           ["Home", "NEXT field in a form"]
         ] },
         { "p": "The left mouse button selects. The right one adjusts: click it further on to stretch the selection up to there." },
-        { "note": "Try it: click Help, select CUSP Buttons, press F4 and click the empty grey desktop. The paper is now yours." }
-      ]
-    },
-    {
-      "heading": "Something to read",
-      "blocks": [
-        { "steps": [
-          "Click Help in the top right corner of the screen.",
-          "Click \"--READ ME FIRST, How To Use Help\" in the list.",
-          "Press F7. The document opens in the same window."
-        ] },
-        { "p": "It looks like a printed page, with its fonts and margins, because that is the point: what you see is what the laser printer would give you. In 1981 other office machines showed green letters and codes." },
-        { "note": "The + at the window's right edge turns to the next page, the - turns back. Close in the title bar takes you to the list again." }
+        { "note": "Something to read: click Help in the top right corner, select a paper in the list and press F7. With F4 and a click on the Laser icon it is printed as well." }
       ]
     }
   ]

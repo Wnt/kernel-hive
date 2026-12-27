@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "id": "v120",
+  "era_year": 2001,
+  "stationDir": "v120",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 105,
+        "prelude": "",
+        "value": {
+          "key": "v120",
+          "script": "tiles/v120.sh",
+          "outputDir": "streamhost/assets/v120",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "v120-base.qcow2 (Solaris 9 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/v120.md",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "v120",
+      "value": {
+        "os": "Solaris 9 (LEMU sun4u, Sun Ultra 5/10)",
+        "win": "qemu",
+        "mouse": "cde-desktop",
+        "kbd": "term:dtterm",
+        "kbd_reset": "Escape",
+        "kbd_note": "the Terminal window at the lower right has a root shell",
+        "audio_trigger": null,
+        "validated": true,
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu. No network exec channel."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/v120",
+      "qmp": "/data/vms/streamhost/stations/v120/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54254,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 111,
+    "bindingOrder": 139,
+    "goldenOrder": 111,
+    "bringUpGroup": 7,
+    "signalOrder": 132,
+    "actionMapOrder": 56,
+    "stationsManifestPrelude": "\n# v120 (slot 254): Sun Fire V120's stand-in, Solaris 9 / CDE on LEMU sun4u (Ultra 5/10), TCG. Hidden.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54254,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "artistctl",
+      "method": "qemu-khptr-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "sun-serial-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 254
+  },
+  "guestDoc": "docs/guests/v120.md",
+  "credentialsRef": "guest/v120",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "v120",
+      "SH_QMP": "/data/vms/streamhost/stations/v120/qmp.sock",
+      "SH_PORT": "54254",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/v120/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/v120/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 139,
+    "vmidLabel": 254,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "v120",
+        "--vmid",
+        "254",
+        "--udp",
+        "54254",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "artistctl",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/v120/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/v120/station.env.fixture"
+      ],
+      "deviceSetId": "v120-lemu-sun4u-ragepro-1280x1024",
+      "launcher": "streamhost/stations/v120/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/v120/station.env.fixture",
+      "binary": "/opt/qemu-lemu/bin/qemu-system-sparc64",
+      "machine": "sun4u",
+      "accel": "tcg",
+      "cpu": "TI UltraSparc IIi",
+      "memoryMB": 512,
+      "smp": 1,
+      "vga": "ati",
+      "deviceSetSummary": [
+        "/opt/qemu-lemu/bin/qemu-system-sparc64",
+        "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512",
+        "-display dbus,p2p=on -audio none",
+        "-drive file=$D/disk.qcow2 (overlay on assets/v120/v120-base.qcow2) -device ide-hd",
+        "-nic user,model=sunhme,hostname=sunfire,restrict=on",
+        "-serial unix:$D/serial.sock",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set; romsize=16384 makes the RAM blocks of the two hosts equal"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-lemu",
+        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
+        "patches": [
+          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
+          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
+          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch",
+          "streamhost/qemu-patches/lemu/0007-rage-pro-redraw-only-what-changed.patch"
+        ],
+        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
+        "binarySha256": "3dc31d2865d33e1575238905ac309e4b17aec915ba9a7af42f68a665f29441a1",
+        "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. The installed binary was cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "v120",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "PASS on the hidden station 2026-12-26, through the daemon (artistctl -> kh-ptr): targets 200,200 and 1000,300 on the framebuffer, a click in the terminal took the focus. Not yet tried from a browser.",
+    "keyboard": "PASS on the hidden station 2026-12-26, through the daemon: uname -a; dtcalc & typed in the terminal opened the calculator. Not yet tried from a browser.",
+    "fixture": "Solaris 9 CDE desktop as root, 1280x1024 in 24 bits: Solaris Management Console, Firefox 2 on the local Apache page, prstat and a terminal"
+  },
+  "spa": {
+    "archetypeId": "sparc-pizzabox",
+    "transport": "streamhost",
+    "accentColor": "#594fbf",
+    "eraLabel": "2001 · Sun Fire V120 · Solaris 9 and CDE",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "v120",
+    "displayName": "Sun Fire V120",
+    "year": 2001,
+    "lineage": "SunOS → Solaris 2 → Solaris 9",
+    "arch": "UltraSPARC-IIi, 64-bit SPARC",
+    "ramMB": 512,
+    "era": "2000s",
+    "accent": "#594fbf",
+    "eraSoftware": [
+      "Solaris 9",
+      "CDE, the Common Desktop Environment",
+      "Solaris Management Console",
+      "Apache",
+      "Firefox 2"
+    ],
+    "periodBrowser": "Firefox 2",
+    "iconicApps": [
+      "Solaris Management Console",
+      "CDE Front Panel",
+      "Firefox",
+      "prstat",
+      "dtterm"
+    ],
+    "blurb": "A flat Sun server for the rack, here with a screen and the CDE desktop of Solaris 9. The management console, a web browser, a process list and a terminal are already open.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is a Sun Ultra 5/10, a workstation with the same family of processor. No network: Firefox shows the web server of the machine itself."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu",
+    "driver": "sun4u"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is a ready-made Solaris 9 installation, carried in by hand; docs/guests/v120.md has its origin and hashes."
+  ]
+}

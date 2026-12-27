@@ -71,6 +71,7 @@
 .museum.is-seated canvas[data-over='screen'] { cursor: crosshair; }
 .museum.is-seated canvas[data-over='part'] { cursor: pointer; }
 .museum.is-seated canvas[data-over='case'] { cursor: grab; }
+.museum.is-seated canvas[data-over='page'] { cursor: none; }
 .museum.is-seated canvas[data-over='key'] { cursor: pointer; }
 .museum.is-seated canvas[data-over='machine'] { cursor: default; }
 .museum-pill {

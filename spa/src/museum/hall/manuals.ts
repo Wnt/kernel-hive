@@ -17,9 +17,11 @@ import { LooseSheets } from './loose';
 import { drawManual, wordsOf, type Manual } from './manualPage';
 import { Pages } from './pages';
 import { fontsReady } from './paper';
+import { Paperwork } from './paperwork';
 import { gainOf, type HallMachine, type Place, type TourPart } from './place';
 import { tableLight } from './tableLight';
-import type { Leaf } from './sheet';
+import type { Leaf, Whereabouts } from './sheet';
+import { inLine } from './turns';
 
 type Spot = { at: number[]; stand?: boolean };
 const SPOTS = spots as Record<string, Spot>;
@@ -79,6 +81,8 @@ function edgeShade() {
 export class Manuals {
   /** The guide in the visitor's hands. */
   readonly held: Bundle;
+  /** What the machines' own printers printed, which one reads in the same way. */
+  readonly paperwork: Paperwork;
   private inHand: Pages;
   private piles = new Map<HallMachine, Pile>();
   private taken: Pile | null = null;
@@ -92,43 +96,50 @@ export class Manuals {
     this.inHand = new Pages(redraw);
     this.held = new Bundle(this.inHand);
     scene.add(this.held.group);
+    this.paperwork = new Paperwork(exact, (...papers) => this.lend(...papers), redraw);
   }
 
   get open() { return this.held.open; }
   get stations() { return Object.keys(FILES).map((path) => path.replace(/^.*\/|\.json$/g, '')); }
 
-  /** Lays the guides of a room on its desks; until somebody comes in they are blank. */
-  furnish(place: Place, part: number, { file }: Pick<TourPart, 'file'>) {
+  /** Lays the guides of a room on its desks, one after another; until somebody comes in they are blank. */
+  async furnish(place: Place, part: number, { file }: Pick<TourPart, 'file'>, atOnce = false) {
+    this.paperwork.furnish(place);
     for (const machine of place.machines) {
       const spot = SPOTS[`${file}/${machine.key}`];
-      if (!spot || !machine.holder.visible) continue;
-      const { at: [x, y, z, turn] } = spot;
-      const root = new Group();
-      root.name = FURNITURE;
-      root.position.set(x, y, z);
-      root.rotation.y = turn;
-      const target = new Mesh(new BoxGeometry(0.19, 0.05, 0.25));
-      target.visible = false;
-      const papers = new Group();
-      papers.scale.setScalar(0.001);
-      root.add(target, papers);
-      if (spot.stand) root.add(stand(y, gainOf(place.spec)));
-      else {
-        const under = this.shade.clone();
-        under.position.y = 0.0007;
-        root.add(under);
-      }
-      machine.holder.add(root);
-      machine.holder.updateMatrixWorld(true);
-      const pages = new Pages(this.redraw);
-      const loose = new LooseSheets(papers, pages, {
-        desk: { lying: { at: [0, 1.2, 0], dip: 0, size: A5 }, most: MOST, untidy: 0.5, printed: 1, bound: true },
-      }, (point, i, high) => { point[i + 1] = Math.max(point[i + 1], high); });
-      const pile = { machine, part, root, loose, pages, light: tableLight(place, root) };
-      this.piles.set(machine, pile);
-      this.offer(pile);
-      this.lay(pile, [0, 1].map((i) => this.leafOf(machine, i)));
+      if (!spot || machine.absent) continue;
+      if (atOnce) this.furnishOne(place, part, machine, spot);
+      else await inLine(() => this.furnishOne(place, part, machine, spot));
     }
+  }
+
+  private furnishOne(place: Place, part: number, machine: HallMachine, spot: Spot) {
+    const { at: [x, y, z, turn] } = spot;
+    const root = new Group();
+    root.name = FURNITURE;
+    root.position.set(x, y, z);
+    root.rotation.y = turn;
+    const target = new Mesh(new BoxGeometry(0.19, 0.05, 0.25));
+    target.visible = false;
+    const papers = new Group();
+    papers.scale.setScalar(0.001);
+    root.add(target, papers);
+    if (spot.stand) root.add(stand(y, gainOf(place.spec)));
+    else {
+      const under = this.shade.clone();
+      under.position.y = 0.0007;
+      root.add(under);
+    }
+    machine.holder.add(root);
+    machine.holder.updateMatrixWorld(true);
+    const pages = new Pages(this.redraw, true);
+    const loose = new LooseSheets(papers, pages, {
+      desk: { lying: { at: [0, 1.2, 0], dip: 0, size: A5 }, most: MOST, untidy: 0.5, printed: 1, bound: true },
+    }, (point, i, high) => { point[i + 1] = Math.max(point[i + 1], high); });
+    const pile = { machine, part, root, loose, pages, light: tableLight(place, root) };
+    this.piles.set(machine, pile);
+    this.offer(pile);
+    this.lay(pile, [0, 1].map((i) => this.leafOf(machine, i)));
   }
 
   /** Puts away the guides of some machines, for a visitor whom they would tell of what does not work. */
@@ -199,13 +210,21 @@ export class Manuals {
     return true;
   }
 
+  /** Holds up papers that are no guide, such as the CRAY's printouts, from where they lie, open at one of them. */
+  private lend(leaves: Leaf[], from: ReadonlyMap<string, Whereabouts>, at = 0) {
+    this.putDown();
+    this.held.show(leaves, from);
+    this.held.step(at);
+    this.redraw();
+  }
+
   /** Lets go of it, and it falls back on its desk. */
   putDown() {
     this.asked += 1;
-    if (!this.taken) return;
+    if (!this.open) return;
     // With the first page on top again.
     this.held.step(-this.held.at);
-    this.taken.loose.comeBack(this.held.places());
+    this.taken?.loose.comeBack(this.held.places());
     this.taken = null;
     this.held.show([]);
     this.inHand.dispose();
@@ -214,6 +233,7 @@ export class Manuals {
 
   update(dt: number): boolean {
     let moved = this.held.update(dt);
+    moved = this.paperwork.update(dt) || moved;
     for (const { loose } of this.piles.values()) moved = loose.update(dt) || moved;
     return moved;
   }
@@ -222,6 +242,7 @@ export class Manuals {
 
   /** The guides of a room that is left. */
   forget(place: Place) {
+    this.paperwork.forget(place);
     for (const machine of place.machines) {
       const pile = this.piles.get(machine);
       if (!pile) continue;
@@ -237,6 +258,7 @@ export class Manuals {
 
   dispose(places: Iterable<Place | null>) {
     for (const place of places) if (place) this.forget(place);
+    this.paperwork.dispose();
     this.held.dispose();
     this.inHand.dispose();
     this.scene.remove(this.held.group);

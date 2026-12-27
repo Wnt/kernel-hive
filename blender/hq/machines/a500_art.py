@@ -9,7 +9,7 @@ import math
 import art
 from c64_art import face, word
 
-INK, PLATE = (34, 38, 47), (150, 141, 126)
+INK, PLATE = (34, 38, 47), (114, 105, 99)
 WHITE, GREY = (213, 204, 186), (143, 136, 126)  # the two keycap plastics
 PPM = 9.0
 SWATCH = {"black": "#1c1c1d", "void": "#060606", "socket": "#2b2b2d", "groove": "#8f8676", "red": "#9c2420",
@@ -95,6 +95,15 @@ def legend(s, h, w=None, font="Michroma.ttf", raised=False, k=16):
         fit(d, 0.6 * q, (h + 0.6) * q, (n - 1.2) * q, s, 255, h * q, font, round(0.02 * h * q))
 
     return pressed(draw, n, h + 1.2, k, raised)
+
+
+def printed(s, h, font, k=16):
+    """Plain dark print, in a picture of the same size as that of `legend`."""
+    f = font_of(font, h / 0.72 * 100)
+    n = f.getbbox(s)[2] / 100 + 1.2
+    im = art.Image.new("RGBA", (round(n * k) * 3, round((h + 1.2) * k) * 3), (*INK, 0))
+    fit(art.ImageDraw.Draw(im), 0.6 * k * 3, (h + 0.6) * k * 3, (n - 1.2) * k * 3, s, (*INK, 255), h * k * 3, font)
+    return im.resize((im.width // 3, im.height // 3), art.Image.LANCZOS)
 
 
 def badge_case():
@@ -316,6 +325,7 @@ def front_art(key, w=13.4, h=4.6):
 
 PORTS = {"1 JOYSTICK": 20.3, "2 JOYSTICK": 20.7, "R AUDIO": 14.9, "L AUDIO": 13.8, "DISK DRIVE": 20.3, "SERIAL PORT": 23.2,
          "PARALLEL PORT": 26.8, "POWER": 12, "RGB-VIDEO": 16.1, "MONO": 8.8}  # fmt: skip
+ADJUST = ("VOLUME", "GREEN", "COLOR", "CONTRAST", "BRIGHTNESS", "H PHASE")
 MONITOR = ("RIGHT", "LEFT", "VIDEO", "CHROMA", "RGB MODE", "DIGITAL", "ANALOG", "RGB INPUT", "V-HEIGHT")
 
 
@@ -334,8 +344,10 @@ def artwork(a, keys, size):
     for s, w in (("PWR", 12.8), ("DRV", 10.4)):
         put(s, legend({"PWR": "POWER", "DRV": "DRIVE"}[s], 2.75, w, "Nimbus Sans"))
     put("BTN", legend("POWER", 2.0, 11, k=18))
+    for s in ADJUST:
+        put("a" + s, legend(s, 1.25, None, "Nimbus Sans", k=18))
     for s in MONITOR:
-        put("m" + s, legend(s, 2.3, None, BAR, True))
+        put("m" + s, printed(s, 2.3, BAR))
 
     def em(d, k):
         emblem(d, 0.9 * k, 1.2 * k, 6.6 * k, 255)

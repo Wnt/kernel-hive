@@ -40,9 +40,10 @@
 //! the oldest edge has waited in it — `sink_feed` has the incident that made
 //! that the rule, and why the hand-off queue is sized as it is.
 //!
-//! KEYBOARD ONLY. All seven VICE stations are `pointer: none` today; pointer
-//! records are rejected rather than silently invented. The `c64` GEOS pointer
-//! is the last station of the wave and gets its verb when it is measured.
+//! POINTER. As the `vicesock` backend this is keyboard only: pointer records
+//! are rejected rather than silently invented. As `viceptr` (`c64`, GEOS) they go
+//! out as `PTR x y w h buttons`, if the module's banner says `ptr=`. The module
+//! puts the place where GEOS keeps it, so nothing here counts steps.
 //!
 //! Single-injector rule (BINDING, inherited): a station launched with
 //! `VICE_CTL_SOCK` must not also be driven through VICE's binary monitor —
@@ -139,11 +140,32 @@ impl Cmd {
             paced: false,
         }
     }
+
+    /// `LAMPS`: tell of the drives' lamps from now on. An older module answers ERR.
+    fn lamps() -> Self {
+        Self {
+            line: "LAMPS".to_string(),
+            paced: false,
+        }
+    }
+}
+
+/// `PTR <x> <y> <w> <h> <buttons>`: a place in a picture w by h.
+impl Cmd {
+    fn ptr(p: &PointerAbs) -> Self {
+        Self {
+            line: format!("PTR {} {} {} {} {}", p.x, p.y, p.width, p.height, p.buttons),
+            paced: false,
+        }
+    }
 }
 
 #[derive(Default)]
 struct Pending {
     ordered: VecDeque<Cmd>,
+    /// The newest move nothing has been sent for yet; a later one replaces it.
+    /// A button edge carries its own place and makes it void.
+    latest_move: Option<Cmd>,
     /// scancode -> the keysym its PRESS went out with. A release must repeat
     /// that keysym even if the visitor let Shift go first, or the emulated
     /// matrix keeps the key down forever.
@@ -165,6 +187,10 @@ struct Shared {
     keymap: Arc<ViceKeyMap>,
     /// One-shot log for a pointer record on a keyboard-only station.
     warned_pointer: AtomicBool,
+    /// The station's backend is `viceptr`, and whether the module can do it.
+    pointer: bool,
+    module_pointer: AtomicBool,
+    lamps: crate::lamps::Told,
 }
 
 pub struct ViceSockSink {
@@ -172,7 +198,7 @@ pub struct ViceSockSink {
 }
 
 impl ViceSockSink {
-    pub fn new(path: String, keymap: Arc<ViceKeyMap>) -> Arc<Self> {
+    pub fn new(path: String, keymap: Arc<ViceKeyMap>, pointer: bool) -> Arc<Self> {
         eprintln!("[input-router] vicesock sink socket={path}");
         let shared = Arc::new(Shared {
             pending: Mutex::new(Pending::default()),
@@ -183,6 +209,9 @@ impl ViceSockSink {
             closed: AtomicBool::new(false),
             keymap,
             warned_pointer: AtomicBool::new(false),
+            pointer,
+            module_pointer: AtomicBool::new(false),
+            lamps: crate::lamps::Told::new("vice"),
         });
         tokio::spawn(vicesock_task(path, shared.clone()));
         let log_shared = shared.clone();
@@ -213,14 +242,44 @@ impl ViceSockSink {
 }
 
 impl RealtimeInputSink for ViceSockSink {
-    /// Keyboard-only exhibit: a pointer record is REJECTED, never turned into
-    /// some invented joyport motion. Logged once so the rejection is visible
-    /// without a per-sample storm.
-    fn try_pointer_abs(&self, _event: PointerAbs) -> Result<AcceptedSeq, Reject> {
-        if !self.shared.warned_pointer.swap(true, Ordering::Relaxed) {
-            eprintln!("[vicesock] pointer record on a keyboard-only station — rejected");
+    /// A keyboard-only exhibit REJECTS a pointer record, and so does one whose
+    /// module has no `PTR`; it is never turned into some invented joyport
+    /// motion. Logged once so the rejection is visible without a storm.
+    fn try_pointer_abs(&self, event: PointerAbs) -> Result<AcceptedSeq, Reject> {
+        if self.shared.pointer && self.health() != SinkHealth::Healthy {
+            self.shared
+                .counters
+                .backend_down
+                .fetch_add(1, Ordering::Relaxed);
+            return Err(Reject::BackendDown);
         }
-        Err(Reject::Unsupported)
+        if !self.shared.pointer || !self.shared.module_pointer.load(Ordering::Acquire) {
+            if !self.shared.warned_pointer.swap(true, Ordering::Relaxed) {
+                eprintln!("[vicesock] pointer record on a keyboard-only station — rejected");
+            }
+            return Err(Reject::Unsupported);
+        }
+        let mut p = self.lock_pending();
+        if event.ordered {
+            if p.ordered.len() + 1 > ORDERED_CAPACITY {
+                self.shared
+                    .counters
+                    .overflow
+                    .fetch_add(1, Ordering::Relaxed);
+                return Err(Reject::Overflow);
+            }
+            p.latest_move = None;
+            p.ordered.push_back(Cmd::ptr(&event));
+        } else {
+            p.latest_move = Some(Cmd::ptr(&event));
+        }
+        self.shared
+            .counters
+            .accepted
+            .fetch_add(1, Ordering::Relaxed);
+        drop(p);
+        self.shared.notify.notify_one();
+        Ok(AcceptedSeq(event.seq))
     }
 
     fn try_key(&self, event: KeyEvent) -> Result<AcceptedSeq, Reject> {
@@ -293,7 +352,11 @@ impl RealtimeInputSink for ViceSockSink {
     }
 
     fn backend_name(&self) -> &'static str {
-        "vicesock"
+        if self.shared.pointer {
+            "viceptr"
+        } else {
+            "vicesock"
+        }
     }
 
     fn room(&self) -> Option<&Notify> {
@@ -358,7 +421,7 @@ type ModuleLines = Lines<BufReader<OwnedReadHalf>>;
 /// Connect and verify the module's banner. It must arrive within 1 s and name
 /// `vicectl/1`; the optional `HELLO ` prefix is accepted so the banner reads the
 /// same whichever of the two sibling modules is on the other end.
-async fn connect_vicectl(path: &str) -> std::io::Result<(ModuleLines, OwnedWriteHalf)> {
+async fn connect_vicectl(path: &str) -> std::io::Result<(ModuleLines, OwnedWriteHalf, bool)> {
     let stream = tokio::time::timeout(Duration::from_secs(1), crate::station_path::connect(path))
         .await
         .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "connect timeout"))??;
@@ -377,7 +440,8 @@ async fn connect_vicectl(path: &str) -> std::io::Result<(ModuleLines, OwnedWrite
         ));
     }
     eprintln!("[vicesock] banner: {hello}");
-    Ok((lines, wr))
+    let pointer = hello.contains(" ptr=");
+    Ok((lines, wr, pointer))
 }
 
 fn banner_ok(line: &str) -> bool {
@@ -391,7 +455,8 @@ async fn vicesock_task(path: String, shared: Arc<Shared>) {
     while !shared.closed.load(Ordering::Acquire) {
         shared.health.store(HEALTH_STARTING, Ordering::Release);
         match connect_vicectl(&path).await {
-            Ok((mut lines, mut wr)) => {
+            Ok((mut lines, mut wr, pointer)) => {
+                shared.module_pointer.store(pointer, Ordering::Release);
                 eprintln!("[vicesock] connected, banner verified {path}");
                 backoff_ms = 50;
                 run_connection(&shared, &mut lines, &mut wr, &mut seq).await;
@@ -401,9 +466,11 @@ async fn vicesock_task(path: String, shared: Arc<Shared>) {
             }
         }
         shared.health.store(HEALTH_DOWN, Ordering::Release);
+        shared.lamps.forget();
         {
             let mut p = shared.pending.lock().unwrap();
             p.ordered.clear();
+            p.latest_move = None;
             p.held.clear();
         }
         // A key waiting for room re-offers now and is refused as BackendDown,
@@ -427,21 +494,24 @@ async fn run_connection(
     {
         let mut p = shared.pending.lock().unwrap();
         p.ordered.clear();
+        p.latest_move = None;
         p.held.clear();
     }
     shared.health.store(HEALTH_HEALTHY, Ordering::Release);
 
     let mut outstanding = AckLedger::default();
-    if let Err(e) = send_cmd(wr, seq, Cmd::keyclear(), &mut outstanding).await {
-        eprintln!("[vicesock] resync write failed: {e}; reconnecting");
-        return;
+    for cmd in [Cmd::keyclear(), Cmd::lamps()] {
+        if let Err(e) = send_cmd(wr, seq, cmd, &mut outstanding).await {
+            eprintln!("[vicesock] resync write failed: {e}; reconnecting");
+            return;
+        }
     }
 
     loop {
         loop {
             let next = {
                 let mut p = shared.pending.lock().unwrap();
-                p.ordered.pop_front()
+                p.ordered.pop_front().or_else(|| p.latest_move.take())
             };
             let Some(cmd) = next else { break };
             if let Err(e) = send_cmd(wr, seq, cmd, &mut outstanding).await {
@@ -457,7 +527,11 @@ async fn run_connection(
         tokio::select! {
             _ = shared.notify.notified() => {}
             line = lines.next_line() => match line {
-                Ok(Some(line)) => on_reply(&line, &mut outstanding),
+                Ok(Some(line)) => {
+                    if !shared.lamps.hear(&line) {
+                        on_reply(&line, &mut outstanding);
+                    }
+                }
                 Ok(None) => {
                     eprintln!("[vicesock] module closed the socket; reconnecting");
                     return;

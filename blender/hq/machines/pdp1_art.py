@@ -16,7 +16,7 @@ FLAT = {
     "pd_panel": (PANEL, 0.42, 0.0), "pd_header": (HEADER, 0.45, 0.0), "pd_frame": ("#8f918c", 0.42, 0.45), "pd_light": ("#c9c8c0", 0.4, 0.3), "pd_kick": ("#6d6f6d", 0.5, 0.1),
     "pd_top": ("#55585a", 0.5, 0.2), "pd_shelf": ("#a9a8a1", 0.4, 0.0), "pd_edge": ("#85857f", 0.5, 0.0), "pd_leg": ("#434d4c", 0.45, 0.1), "pd_foot": ("#858883", 0.5, 0.2),
     "pd_alu": ("#b9b8b2", 0.34, 0.6), "pd_alu2": ("#a3a29d", 0.38, 0.6), "pd_chrome": ("#d6d6d3", 0.14, 0.7), "pd_steel": ("#b4b5b2", 0.28, 0.6), "pd_brass": ("#c2ad78", 0.25, 0.9),
-    "pd_black": ("#1b1b1d", 0.5, 0.0), "pd_void": ("#0b0b0c", 0.9, 0.0), "pd_lamp": ("#d5d0a6", 0.35, 0.0), "pd_lit": ("#ffb14a", 0.3, 0.0), "pd_lithot": ("#ffd88a", 0.3, 0.0),
+    "pd_black": ("#1b1b1d", 0.5, 0.0), "pd_void": ("#0b0b0c", 0.9, 0.0), "pd_lamp": ("#7c7750", 0.35, 0.0),
     "pd_red": ("#b52a26", 0.45, 0.0), "pd_rack": ("#1f74b0", 0.35, 0.0), "pd_tape": ("#d3c263", 0.8, 0.0), "pd_tape2": ("#bdb99f", 0.8, 0.0), "pd_paper": ("#e9e7de", 0.8, 0.0),
     "pd_key": ("#67645e", 0.42, 0.0), "pd_deck": ("#c8c3b5", 0.6, 0.0), "pd_tan": ("#a08b72", 0.5, 0.0), "pd_knob": ("#7d7d7a", 0.5, 0.0), "pd_red2": ("#7d1d1b", 0.8, 0.0), "pd_seam": ("#232a30", 0.8, 0.0), "pd_door2": ("#2b4a63", 0.45, 0.0),
     "pd_rubber": ("#161617", 0.55, 0.0), "pd_post": ("#b4b4ae", 0.5, 0.2),
@@ -31,15 +31,15 @@ def font(name, px):
     return art.ImageFont.truetype(f"{FONTS}/{name}", max(4, round(px)))
 
 
-def spaced(d, x, y, s, cap, width, ink, k, anchor="m", face="Barlow-Medium.ttf"):
+def spaced(d, x, y, s, cap, width, ink, k, anchor="m", face="Barlow-Medium.ttf", gap=0.27, bold=0):
     """`s` in capitals `cap` mm high, tracked out to `width` mm (None: a plain gap); (x, y) mm is the middle or the left end of the line's middle."""
     f = font(face, cap * k / 0.7)
     w = [f.getlength(c) for c in s]
-    gap = 0.27 * cap * k if width is None else (width * k - sum(w)) / max(1, len(s) - 1)
+    gap = gap * cap * k if width is None else (width * k - sum(w)) / max(1, len(s) - 1)
     total = sum(w) + gap * (len(s) - 1)
     px = x * k - (total / 2 if anchor == "m" else 0)
     for c, a in zip(s, w, strict=True):
-        d.text((px, y * k), c, font=f, fill=ink, anchor="lm")
+        d.text((px, y * k), c, font=f, fill=ink, anchor="lm", stroke_width=bold)
         px += a + gap
 
 
@@ -77,15 +77,15 @@ def operator(k):
         if ext:
             bracket(d, edge(2) + 0.2, edge(6) - 1.0, v, [edge(3)], q)
             bracket(d, edge(6) + 0.8, edge(18) + 1.3, v, [edge(i) for i in (9, 12, 15)], q)
-            spaced(d, edge(4), y, "EXTENSION", 2.5, 27.5, INK, q)
+            spaced(d, edge(4), y, "EXTENSION", 2.9, 27.5, INK, q)
             spaced(
-                d, edge(12) - (0 if name != "ad" else -1), y, left, 2.5, {"pc": 48.4, "ma": 47, "ad": 23}[name], INK, q
+                d, edge(12) - (0 if name != "ad" else -1), y, left, 2.9, {"pc": 48.4, "ma": 47, "ad": 23}[name], INK, q
             )
             if name == "ad":
-                spaced(d, c0 + 1.5, y, "EXTEND", 2.5, 18.8, INK, q)
+                spaced(d, c0 + 1.5, y, "EXTEND", 2.9, 18.8, INK, q)
         else:
             bracket(d, edge(0), edge(18) + 1.3, v, [edge(i) for i in (3, 6, 9, 12, 15)], q)
-            spaced(d, edge(9) + 1.0, y, left, 2.5, {"mb": 42.8, "ac": 37, "io": 21, "tw": 28.5}[name], INK, q)
+            spaced(d, edge(9) + 1.0, y, left, 2.9, {"mb": 42.8, "ac": 37, "io": 21, "tw": 28.5}[name], INK, q)
     for x in (34.0, 106.4):
         d.rectangle(((x + ox - 0.8) * q, 50.5 * q, (x + ox + 0.8) * q, 201 * q), fill=INK)
     for v, s in zip(
@@ -107,17 +107,17 @@ def operator(k):
         ),
         strict=True,
     ):
-        spaced(d, 58.3 + ox, v, s, 2.6, None, INK, q, "l")
+        spaced(d, 58.3 + ox, v, s, 2.9, None, INK, q, "l")
     for v, s in ((49.0, "POWER"), (61.4, "SINGLE STEP"), (74.2, "SINGLE INST.")):
-        spaced(d, 152.7 + ox, v - 0.8, s, 2.6, None, INK, q, "l")
+        spaced(d, 152.7 + ox, v - 0.8, s, 2.9, None, INK, q, "l")
     for v in (87.0, 141.4):
         d.rectangle(((123.4 + ox) * q, (v - 0.55) * q, (187.3 + ox) * q, (v + 0.55) * q), fill=INK)
-    spaced(d, 155 + ox, 95.7, "SENSE SWITCHES", 2.6, 45, INK, q)
-    spaced(d, 155.9 + ox, 149.0, "PROGRAM FLAGS", 2.6, 43, INK, q)
-    spaced(d, 150.1 + ox, 178.0, "INSTRUCTION", 2.6, 33.4, INK, q)
+    spaced(d, 155 + ox, 95.7, "SENSE SWITCHES", 2.9, 45, INK, q)
+    spaced(d, 155.9 + ox, 149.0, "PROGRAM FLAGS", 2.9, 43, INK, q)
+    spaced(d, 150.1 + ox, 178.0, "INSTRUCTION", 2.9, 33.4, INK, q)
     for i, x in enumerate(lay.RIGHT_X):
         for v in (132.5, 167.7):
-            spaced(d, x + 0.5 + ox, v, str(i + 1), 2.5, None, INK, q)
+            spaced(d, x + 0.5 + ox, v, str(i + 1), 2.9, None, INK, q)
     bracket(d, 117.5 + ox, 182.0 + ox, 183.0, [155.2 + ox], q)
     return im.resize((round(w * k), round(h * k)), Image.LANCZOS)
 
@@ -129,7 +129,7 @@ def ledge(k):
     im = Image.new("RGB", (round(w * q), round(h * q)), rgb(PANEL))
     d = art.ImageDraw.Draw(im)
     for x, s in lay.LEDGE:
-        spaced(d, x + lay.WB + (1.5 if x < 100 else 0.2), lay.LEDGE_TEXT, s, 2.5, None, INK, q)
+        spaced(d, x + lay.WB + (1.5 if x < 100 else 0.2), lay.LEDGE_TEXT, s, 2.9, None, INK, q)
     return im.resize((round(w * k), round(h * k)), Image.LANCZOS)
 
 
@@ -160,15 +160,16 @@ def header(k):
     d = art.ImageDraw.Draw(im)
     a, b, c, e = header_lamps()
     X, Y = lambda x: x - x0, lambda z: z1 - z  # noqa: E731
-    t = 1.75
+    t = 3.2  # in photo O a letter is a quarter of the lamp pitch high
+    small = {"gap": 0.17, "face": "BarlowSemi-Medium.ttf", "bold": 1}
 
-    def under(pts, names, dz=6.6):
+    def under(pts, names, dz=8.6):
         for (x, z), s in zip(pts, names, strict=True):
-            spaced(d, X(x), Y(z - dz), s, t, None, INK, q)
+            spaced(d, X(x), Y(z - dz), s, t, None, INK, q, **small)
 
     def over(s, u0, u1, z):
         bracket(d, X(u0), X(u1), Y(z + 7.2), [], q, 2.6)
-        spaced(d, X((u0 + u1) / 2), Y(z + 10.2), s, t + 0.1, None, INK, q)
+        spaced(d, X((u0 + u1) / 2), Y(z + 11.2), s, t, None, INK, q, **small)
 
     over("TAPE READER", a[0][0] - 6, a[-1][0] + 6, a[0][1])
     under(a, [str(i) for i in range(18)])
@@ -291,7 +292,7 @@ def keycap(w, h, items, k, ink, ground):
         sign(d, items[1], x, y, 4.2, q, ink)
     elif items[0] == "2":
         sign(d, items[1], x, y - 2.5, 2.8, q, ink)
-        sign(d, items[2], x, y + 2.3, 2.9, q, ink)
+        sign(d, items[2], x, y + 2.3, 2.6, q, ink)
     else:  # ("S", way): the shift arrow points to -1 up or 1 down
         rows = ("SHIFT",) if items[0] == "S" else items[1:]
         for i, r in enumerate(rows):
@@ -313,6 +314,7 @@ def artwork(a):
     out = {}
 
     def add(n, im, x, y, rough, metal):
+        sheet.paste(im.resize((im.width + 4, im.height + 4)), (x - 2, y - 2))  # margin, so that no edge line shows from afar
         sheet.paste(im, (x, y))
         shine.paste((255, round(rough * 255), round(metal * 255)), (x, y, x + im.width, y + im.height))
         e = 1.2  # a hair inside the picture, so that no neighbour shines in

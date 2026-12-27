@@ -103,32 +103,25 @@ def round_word(s, width, ppm, pen, gap, colors):
 
 GRID = (222.8, 23.0)  # x from the left edge of cell 15; y from the top line of the upper row
 PITCH = 13.93
+WINDOW = 8.75  # from the top line down to the middle of the lamp windows
 GROUPS = ((0, 1), (1, 4), (4, 7), (7, 10), (10, 13), (13, 16))
 
 
 def grid(ppm=9.0):
     """ADDRESS/DATA: word, the row of dark lamp windows, the row of numbered cells."""
-    from PIL import ImageFilter
-
     im = canvas(GRID[0], GRID[1], ppm)
     d = art.ImageDraw.Draw(im)
     x0, t, m, b = 0.4, 4.4, 13.1, 22.4
     line = round(0.55 * ppm)
     put(im, fit(word("ADDRESS/DATA", 2.3, ppm, GOLD), 27, ppm), GRID[0] / 2, 1.6, ppm, "c")
-    lit = art.Image.new("RGBA", im.size, (0, 0, 0, 0))
-    glow = art.ImageDraw.Draw(lit)
     for i in range(16):
         light = i in (1, 2, 3, 7, 8, 9, 13, 14, 15)
         x = x0 + i * PITCH * 0.995
         w = PITCH * 0.995
         d.rectangle((x * ppm, m * ppm, (x + w) * ppm, b * ppm), fill=(*(TILE if light else (17, 16, 17)), 255), outline=(*GOLD, 255), width=2)
         put(im, word(str(15 - i), 2.4, ppm, PALE), x + w / 2, (m + b) / 2 - 0.4, ppm, "c")
-        # the smoked window with the lamp of this bit shining behind it
+        # the smoked window; the lamp of this bit is in gt40_live
         d.rectangle((x * ppm, t * ppm, (x + w) * ppm, m * ppm), fill=(40, 13, 10, 255))
-        for r, c in ((4.6, (74, 16, 11)), (3.3, (120, 20, 13)), (2.2, (186, 30, 18)), (1.2, (232, 62, 34))):
-            q, z = (x + w / 2) * ppm, (t + m) / 2 * ppm
-            glow.ellipse((q - r * 1.25 * ppm, z - r * 0.72 * ppm, q + r * 1.25 * ppm, z + r * 0.72 * ppm), fill=(*c, 255))
-    im.alpha_composite(lit.filter(ImageFilter.GaussianBlur(0.5 * ppm)))
     for a, c in GROUPS:
         w = PITCH * 0.995
         d.rectangle(((x0 + a * w) * ppm, t * ppm, (x0 + c * w) * ppm, m * ppm), outline=(*GOLD, 255), width=line)
@@ -244,10 +237,14 @@ def rating(maker, model, w, h, ppm=13):
 
 
 def power_label(ppm=14):
-    """Only the line that can be read in the rear photo; two smaller ones under it cannot."""
-    im = canvas(23, 4, ppm)
+    """The line that can be read in the rear photo; the two smaller ones under it cannot and are strokes."""
+    im = canvas(23, 9, ppm)
     c = (206, 205, 198)
     put(im, word("power control", 2.4, ppm, c, "Helvetica:bold"), 0.3, 1.9, ppm)
+    d = art.ImageDraw.Draw(im)
+    for y in (5.3, 7.9):
+        for a, b in ((0.4, 4.6), (5.6, 7.4), (12.5, 16.4)):
+            d.rectangle([q * ppm for q in (a, y - 0.45, b, y + 0.45)], fill=(150, 149, 143))
     return im
 
 
@@ -401,7 +398,7 @@ def keytop(leg, w, h, ppm):
 
 SWATCH = {
     "dark": (22, 22, 23), "void": (4, 4, 4), "cord": (24, 24, 25), "grey": (150, 149, 144), "ring": (196, 194, 186), "knob": (24, 24, 25),
-    "lens": (206, 26, 20), "led": (214, 34, 22), "bake": (30, 28, 27), "sw": (222, 217, 202), "green": (52, 92, 66), "brass": (176, 146, 78),
+    "lens": (96, 14, 26), "bake": (30, 28, 27), "sw": (222, 217, 202), "green": (52, 92, 66), "brass": (176, 146, 78),
     "red": (150, 40, 30), "tag": (214, 212, 204), "tab": (226, 223, 212), "wire": (166, 164, 156), "gap": (12, 12, 12),
     "hood": (84, 83, 80), "ochre": (92, 74, 22), "sleeve": (18, 18, 19),
 }  # fmt: skip

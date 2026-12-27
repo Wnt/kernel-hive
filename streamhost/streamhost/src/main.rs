@@ -19,6 +19,7 @@ mod capture;
 mod cert;
 mod clock;
 mod config;
+mod display_text;
 mod drive_ingress;
 mod encode;
 mod idle;
@@ -28,18 +29,24 @@ mod input_trace;
 mod key_quirks;
 mod key_roster;
 mod key_state;
+mod lamps;
 mod last_input;
+mod load_lamps;
 mod mame_input;
+mod mame_lamps;
 mod mame_sock;
 mod mga_ctl;
+mod net_lamp;
 mod probes;
 mod ptr_grid;
 mod ptr_reckon;
 mod ram_abs;
 mod realtime_input;
+mod register_lamps;
 mod rel_bridge;
 mod session_ticket;
 mod signaling;
+mod simh_panel;
 mod sink_feed;
 #[cfg(test)]
 mod sink_mock;
@@ -225,6 +232,11 @@ async fn main() -> Result<()> {
                 proc_match: cfg.idle_pause_proc_match.clone(),
             })
     };
+    if cfg.capture_backend.is_qemu() {
+        lamps::install(&cfg.qmp_sock, cap.main_conn.clone());
+    } else {
+        lamps::install_registers();
+    }
     // Before the pauser: IdlePauser::new keeps session bookkeeping alive for it.
     auto_reset::install_from_env(&cfg.tile);
     last_input::install(&cfg.tile);

@@ -490,7 +490,7 @@ def open_kit(a, arts):
         swatch(obs, {"void": sw["void"]}, bpy.data.materials["deep"])
 
     case_screws, panel_screws = split_screws(m, uv, base)
-    faces = take(base, "dflange", "dshell", "pin", "ear", "earhole", "dingroove", "dinface", "dinpins")
+    faces = take(base, "dflange", "dshell", "dface", "pin", "ear", "earhole", "dingroove", "dinface", "dinpins")
     tray = take(base, "shell_tray", "seamline", "foot", "p_warn")
     ic = pcb.chips(m, uv, rects)
     logic = ic.pop("")

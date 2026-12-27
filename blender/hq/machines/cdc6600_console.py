@@ -106,7 +106,7 @@ def base(m):
             c = (s * (x - 44 if y < 700 else 548), y)
             out.append(geo.box("foot", (30, 30, z - 24), (*c, 26), m["cd_steel"], 0))
             out.append(geo.cylinder("foot", 9, 12, 28, "z", m["cd_steel"], c, 8))
-            out.append(geo.cylinder("foot", 21, 0, 14, "z", m["cd_steel"], c, 12, 2))
+            out.append(geo.cylinder("foot", 21, 0, 14, "z", m["cd_steel"], c, 12))
         for q in (170, 460):  # hinge blocks of the rear doors
             out.append(geo.box("hinge", (20, 16, 44), (s * 593, y1 - 6, z + q), m["cd_steel"], 1.5, 1))
         out.append(geo.box("bottom", (w - 6, 740, 3), (s * (x - w / 2), y0 + 380, z), g, 0))
@@ -169,7 +169,7 @@ def bezel(m):
     out.append(geo.box("rim", (2 * (h - w) - 0.5, 34, 5), (0, 20, 0), a, 0.8, 1))
     z, d, _ = PANEL
     i = h - w - 0.2
-    out.append(geo.hull("ledge", [(-i, 6, 5), (i, 6, 5), (i, 40, 5), (-i, 40, 5)], [(-i, d - 1, z + 1), (i, d - 1, z + 1), (i, d + 20, z + 1), (-i, d + 20, z + 1)], k))
+    out.append(geo.hull("ledge", [(-i, 6, 5), (i, 6, 5), (i, 40, 5), (-i, 40, 5)], [(-i, d - 1, z + 1), (i, d - 1, z + 1), (i, d + 20, z + 1), (-i, d + 20, z + 1)], m["cd_ledge"]))
     on_face(out)
     # the panel
     top = FACE - w - z + 1.5

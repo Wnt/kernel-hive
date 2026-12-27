@@ -20,6 +20,7 @@ photo without the memory card, scaled by the pin pitch of the 40-pin chip and th
 | Name plate | 162 x 27.5 mm, dark blue, across the bend of the lid; Acorn word and mark, "The ARM Evaluation System" in a bold Bodoni | S 1263, CH | SCALED; typeface the nearest free match |
 | Rear film | 168 x 39.6 mm, black; every word on it | S 1265 | SCALED |
 | Switch, fuse holder, cord | 28 x 32 mm rocker, 15 mm fuse cap, white cord through a round grommet | S 1265 | SCALED |
+| Lamps | none on this box; the lamps of the set are those of the computer and the Cub, see bbc.sources.md | S 1265 and the pictures of the board show none | seen |
 | Rear slots in the lid | two, 62 x 3.4 mm | S 1265 | SCALED |
 | Rear recess | 87 x 9.5 x 16 mm, 19 slits | S 1265, S 1267 | SCALED; depth ESTIMATE |
 | Underside | four feet, six holes, 12 slots, 84 x 60 mm opening, one lid screw | S 1267 rectified | SCALED, +-2 mm |
@@ -60,3 +61,5 @@ photo without the memory card, scaled by the pin pitch of the 40-pin chip and th
 ## Order of the steps
 
 Lid screws and board screws: SM 4 (same case). The memory card, clamp and socketed chips: HR and S 1269 to 1273. How the supply comes out is worked out from the photos (ESTIMATE).
+
+Corrected 26 December 2026, small things: The computer follows bbc.py: clear strip corrected there; screw heads drawn with fewer hidden faces.

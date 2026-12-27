@@ -1,5 +1,6 @@
 """The visitor counts of serve/visits.py."""
 
+import os
 import sqlite3
 import sys
 import tempfile
@@ -7,8 +8,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "serve"))
-import deeds
-import visits
+for _name in ("WEBROOT", "SIGNAL_CONFIG", "CERT", "KEY"):
+    os.environ.setdefault(_name, "unused-in-tests")
+
+import deeds  # noqa: E402
+import visits  # noqa: E402
 
 T0 = 1_800_000_000
 WHO = {"kind": "visitor", "country": "FI", "device": "phone"}
@@ -87,12 +91,21 @@ class VisitsTest(unittest.TestCase):
             db.commit()
             db.close()
             for _ in range(2):
-                self.v = visits.Visits(path, clock=lambda: self.now)
+                self.v = visits.Visits(path, clock=lambda: self.now, before="gallery.example.com")
                 self.beat("a", 1, via="begin", hall=True)
                 got = self.v.report(6, {"begin": "Short"})
                 self.assertEqual(self.steps(got, link="begin"), [1, 1, 0, 0])
                 self.assertEqual(self.steps(got, site="youtube.com"), [1, 0, 0, 0])
+                self.assertIn({"name": "gallery.example.com", "visitors": 1}, got["hosts"])
                 self.v._db.close()
+
+    def test_which_of_the_museums_addresses_they_came_by(self):
+        self.beat("a", host="museum.example.com")
+        self.beat("b", host="museum.example.com")
+        self.beat("b", 1, host="museum.example.com", came="museum.example.net")
+        self.beat("b", 60, host="museum.example.com")
+        got = self.v.report(6)["hosts"]
+        self.assertEqual(got, [{"name": n, "visitors": 1} for n in ("museum.example.com", "museum.example.net")])
 
     def test_a_pause_makes_a_new_visit_of_the_same_visitor(self):
         self.beat("a", source="youtube.com")

@@ -17,8 +17,8 @@ import { EDIT_NAV, prtsc, SCRLK, PAUSE, BREAK, ALT_PRTSC, withoutPause } from '.
 export type PcFamily =
   | 'generic' | 'linux-tty' | 'windows' | 'win3x' | 'dos' | 'os2' | 'xenix'
   | 'suncde' | 'plan9' | 'android' | 'c64' | 'plus4' | 'c128'
-  | 'pet' | 'petbusiness' | 'zx81' | 'dragon' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
+  | 'pet' | 'petbusiness' | 'zx81' | 'dragon' | 'trs80m3' | 'its' | 'bsd-tty' | 'tn3270'
+  | 'multics' | 'cray' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // Windows 95 onward. Print Screen copies the whole screen to the clipboard and
 // Alt+PrtSc the active window — Paint's Edit → Paste shows either. The Win and
@@ -298,6 +298,25 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
       [ch('*'), ch('='), ch('"'), ch('-'), ch('_'), ch('.'), ch('$')],
     ],
   },
+  // The operator's terminals of the Cray X-MP. A command is words with commas,
+  // + and - turn the pages of a display, and the / commands belong to interactive COS.
+  cray: {
+    family: 'cray',
+    rows: [
+      [
+        tap('ret', '⏎', XK.Return),
+        ch(','),
+        ch('+'),
+        ch('-'),
+        ch('/'),
+        ch('.'),
+      ],
+      MODS,
+    ],
+    moreRows: [
+      [tap('space', 'Space', 0x20, { repeat: true, wide: true }), ch('='), ch('_'), ch('$'), ch('*')],
+    ],
+  },
 
   // SCO Xenix 386 2.3.4 — the linux-tty rows (this is the System V console the
   // Linux one was modelled on) plus Multiscreen, the feature the exhibit is
@@ -563,6 +582,17 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
       tap('break', 'Break', XK.Escape, { hint: 'BREAK — stops a running BASIC program' }),
       tap('clear', 'Clear', XK.Home, { hint: 'CLEAR — clears the screen' }),
       tap('ret', '⏎', XK.Return),
+      ...ARROWS,
+    ]],
+  },
+  // The TRS-80 Model III is the same with its orange reset button, which brings the menu back.
+  trs80m3: {
+    family: 'trs80m3',
+    rows: [[
+      tap('break', 'Break', XK.Escape, { hint: 'BREAK — stops a running BASIC program' }),
+      tap('clear', 'Clear', XK.Home, { hint: 'CLEAR — clears the screen' }),
+      tap('ret', '⏎', XK.Return),
+      tap('reset', 'Reset', F(10), { hint: 'The orange reset button — back to the menu' }),
       ...ARROWS,
     ]],
   },

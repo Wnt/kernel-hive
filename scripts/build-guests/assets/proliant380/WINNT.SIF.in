@@ -1,0 +1,66 @@
+[Data]
+    AutoPartition=1
+    MsDosInitiated=0
+    UnattendedInstall=Yes
+
+[Unattended]
+    UnattendMode=FullUnattended
+    OemSkipEula=Yes
+    OemPreinstall=No
+    TargetPath=\WINNT
+    FileSystem=ConvertNTFS
+    Repartition=Yes
+    WaitForReboot=No
+    DriverSigningPolicy=Ignore
+    NonDriverSigningPolicy=Ignore
+
+[GuiUnattended]
+    AdminPassword="@@ADMIN_PASSWORD@@"
+    OEMSkipRegional=1
+    TimeZone=85
+    OemSkipWelcome=1
+    AutoLogon=Yes
+    AutoLogonCount=1
+
+[UserData]
+    FullName="Aldermoor Instruments"
+    OrgName="Aldermoor Instruments"
+    ComputerName="ALDDC01"
+
+[LicenseFilePrintData]
+    AutoMode=PerServer
+    AutoUsers=50
+
+[Display]
+    BitsPerPel=16
+    Xresolution=1024
+    Yresolution=768
+    Vrefresh=60
+
+[Identification]
+    JoinWorkgroup=ALDERMOOR
+
+[Components]
+    iis_common=Off
+    iis_inetmgr=Off
+    iis_www=Off
+    iis_smtp=Off
+    iis_doc=Off
+    iis_htmla=Off
+    fp_extensions=Off
+    indexsrv_system=Off
+
+[Networking]
+    InstallDefaultComponents=Yes
+
+[NetOptionalComponents]
+    DNS=1
+
+[RegionalSettings]
+    LanguageGroup=1
+    SystemLocale=00000409
+    UserLocale=00000409
+    InputLocale=0409:00000409
+
+[GuiRunOnce]
+    Command0="cmd /c E:\STEP1.CMD"

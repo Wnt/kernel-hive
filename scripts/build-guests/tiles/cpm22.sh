@@ -102,6 +102,7 @@ TOSEC_SHA256="c0da43cd9fd4aeb91b78e2374582cbad80f663722db976c65a0e3535e799db17"
 TOSEC_FILE="Kaypro_II_TOSEC_2012_04_23.zip"
 CPM_MEMBER="Kaypro II [TOSEC]/Kaypro II - Operating Systems - [IMD] (TOSEC 2012-02-27)/CP-M 2.2 Boot Disk (19xx)(Digital Research)(DE).zip"
 WS_MEMBER="Kaypro II [TOSEC]/Kaypro II - Applications (TOSEC 2012-02-27)/WordStar v3.3 (1983)(MicroPro).zip"
+PC_MEMBER="Kaypro II [TOSEC]/Kaypro II - Applications (TOSEC 2012-02-27)/Perfect Calc v1.00 (1982)(Perfect Software).zip"
 
 # ------------------------------------------------------------------- roms --
 # Board 81-110 BIOS. The DEFAULT bios (81-149.u47, CRC 28264bc1, no letter
@@ -134,12 +135,17 @@ mkdir -p "$WORK/tosec-extract"
 unzip -oq "$WORK/$TOSEC_FILE" -d "$WORK/tosec-extract"
 unzip -oq "$WORK/tosec-extract/$CPM_MEMBER" -d "$WORK/cpm-extract"
 unzip -oq "$WORK/tosec-extract/$WS_MEMBER" -d "$WORK/ws-extract"
+unzip -oq "$WORK/tosec-extract/$PC_MEMBER" -d "$WORK/pc-extract"
 CPM_TD0="$(find "$WORK/cpm-extract" -iname '*.td0' | head -1)"
 WS_IMD="$(find "$WORK/ws-extract" -iname '*.imd' | head -1)"
+PC_IMD="$(find "$WORK/pc-extract" -iname '*.imd' | head -1)"
+[[ -n "$PC_IMD" ]] || die "Perfect Calc .imd missing from the TOSEC extract"
 [[ -n "$CPM_TD0" ]] || die "CP/M boot disk .td0 missing from the TOSEC extract"
 [[ -n "$WS_IMD" ]] || die "WordStar .imd missing from the TOSEC extract"
 cp -f "$CPM_TD0" "$STAGE_DIR/cpm22-boot.td0"
 cp -f "$WS_IMD" "$STAGE_DIR/wordstar33.imd"
+# Drive B: WordStar with room to save a letter, and Perfect Calc.
+python3 "$HERE/../lib/kaypro_office_disk.py" "$WS_IMD" "$PC_IMD" "$STAGE_DIR/kaypro-office.imd"
 
 fetch_pinned "$ROM_149C_URL" "$ROM_149C_SHA256" "$ROM_DIR/81-149c.rom"
 fetch_pinned "$ROM_146A_URL" "$ROM_146A_SHA256" "$ROM_DIR/81-146a.rom"

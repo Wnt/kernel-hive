@@ -120,7 +120,7 @@ def lathe(name, prof, x, y, mat, n=20):
     return geo.loft(name, rings, mat)
 
 
-def thread(name, r, x, y, z0, z1, mat, pitch=4.2, n=8):
+def thread(name, r, x, y, z0, z1, mat, pitch=9.0, n=6):
     k = max(2, round((z1 - z0) / pitch * 2))
     return lathe(name, [(r if i % 2 else r * 0.88, z0 + (z1 - z0) * i / k) for i in range(k + 1)], x, y, mat, n)
 

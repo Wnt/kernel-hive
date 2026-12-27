@@ -7,6 +7,8 @@ import commodore as cbm
 from machines import dc5800_lcd as mon
 from machines import dc5800 as source
 from machines import paint, place
+from machines.dc5800_live import LAMPS
+from machines.ibm_live import gather
 
 FOOT = (0, -90, 0)  # moves the middle of the foot to the origin
 
@@ -36,7 +38,9 @@ def build(a, arts):
             drop_empty(p)
     cbm.swatch(parts, arts["swatch"], m["plate"])
     place([*parts, glass], FOOT)
+    groups = {"monitor": parts}
+    lamp = {"lamp_monitor": LAMPS["lamp_monitor"]}
     return {
-        "groups": {"monitor": parts}, "glass": glass, "ground": paint(m["mon"]), "noao": (), "ao_size": {"monitor": (2048, 2048)},
+        "groups": groups, "controls": gather(groups, lamp, {}), "glass": glass, "ground": paint(m["mon"]), "noao": (), "ao_size": {"monitor": (2048, 2048)},
         "far": lambda: place(mon.far(m["mon"]), FOOT),
     }  # fmt: skip

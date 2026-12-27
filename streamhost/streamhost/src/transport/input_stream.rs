@@ -12,6 +12,8 @@ use crate::input;
 use crate::input_trace;
 use crate::trace_session::SessionTrace;
 
+use super::input_ack::InputAck;
+
 /// The per-session bundle every reliable-input reader needs. Cloning one
 /// value instead of five separately (cap/cfg/mouse/keys/router) is why this
 /// exists: the legacy bidi and per-type uni acceptors below each spawn one
@@ -49,7 +51,7 @@ fn input_class_name(tag: u8) -> &'static str {
 
 /// Drain a client-opened reliable input stream, dispatching every length-prefixed
 /// record to input::handle in stream order. Shared by the legacy bidi loop and the
-/// per-type uni loop. When `has_tag` is set (per-type uni streams), the very first
+/// per-type uni loop. When `ack` is given (per-type uni streams), the very first
 /// byte of the stream is consumed as the 1-byte input-CLASS tag before the record
 /// framing begins; the legacy bidi framing has no such prefix. Records are
 /// self-describing (rec[0] is the input type), so the tag is only used to name the
@@ -57,7 +59,7 @@ fn input_class_name(tag: u8) -> &'static str {
 pub(super) async fn drain_input_stream(
     mut recv: wtransport::RecvStream,
     ctx: &SessionInputCtx,
-    has_tag: bool,
+    ack: Option<&Arc<InputAck>>,
     strace: &Arc<SessionTrace>,
 ) {
     let SessionInputCtx {
@@ -70,9 +72,9 @@ pub(super) async fn drain_input_stream(
     let input_router = input_router.as_ref();
     let mut buf: Vec<u8> = Vec::new();
     let mut tmp = [0u8; 4096];
-    let mut tag_pending = has_tag;
+    let mut tag_pending = ack.is_some();
     // Named for the span; the legacy single-bidi framing has no tag to name.
-    let mut class: &'static str = if has_tag { "unknown" } else { "reliable" };
+    let mut class: &'static str = if ack.is_some() { "unknown" } else { "reliable" };
     while let Ok(Some(n)) = recv.read(&mut tmp).await {
         buf.extend_from_slice(&tmp[..n]);
         // Consume the leading class tag exactly once (per-type streams only).
@@ -80,6 +82,9 @@ pub(super) async fn drain_input_stream(
             let tag = buf.remove(0);
             tag_pending = false;
             class = input_class_name(tag);
+            if let Some(ack) = ack {
+                ack.arrived(tag);
+            }
             eprintln!("[input] class stream tag={tag} ({})", input_class_name(tag));
         }
         loop {
@@ -121,7 +126,7 @@ pub(super) async fn drain_input_stream(
 }
 
 /// Spawn the LEGACY single-bidi acceptor: one reader task per client-opened
-/// bidi stream, `has_tag=false` (no leading class byte on this framing).
+/// bidi stream, `ack=None` (no leading class byte on this framing).
 /// Kept running unconditionally so an old UI still drives input; a client
 /// that only opens per-type uni streams simply never opens a bidi, so this
 /// loop idles harmlessly.
@@ -134,25 +139,28 @@ pub(super) fn spawn_bi_readers(
         while let Ok((_send, recv)) = conn.accept_bi().await {
             let ctx = ctx.clone();
             let st = strace.clone();
-            tokio::spawn(async move { drain_input_stream(recv, &ctx, false, &st).await });
+            tokio::spawn(async move { drain_input_stream(recv, &ctx, None, &st).await });
         }
     });
 }
 
 /// Spawn the PER-TYPE (HOL-avoidance) acceptor: one reader task per
-/// client-opened unidirectional class stream, `has_tag=true` (the first
-/// byte is the ICLASS_* tag). Always on — the shipped UI opens these
+/// client-opened unidirectional class stream, `ack` given (the first
+/// byte is the ICLASS_* tag, and the client is told that it arrived). Always on — the shipped UI opens these
 /// unconditionally.
 pub(super) fn spawn_uni_readers(
     conn: Arc<wtransport::Connection>,
     ctx: SessionInputCtx,
+    ack: Arc<InputAck>,
     strace: Arc<SessionTrace>,
 ) {
+    ack.announce();
     tokio::spawn(async move {
         while let Ok(recv) = conn.accept_uni().await {
             let ctx = ctx.clone();
             let st = strace.clone();
-            tokio::spawn(async move { drain_input_stream(recv, &ctx, true, &st).await });
+            let ack = ack.clone();
+            tokio::spawn(async move { drain_input_stream(recv, &ctx, Some(&ack), &st).await });
         }
     });
 }

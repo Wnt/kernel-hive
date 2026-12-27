@@ -17,8 +17,8 @@ from machines import deskpro386_mark as mark
 
 INK = (30, 30, 33)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
-SWATCH = {"dark": "#1b1c1e", "void": "#070708", "black": "#141416", "gold": "#b79f5e", "led": "#4a4c50", "green": "#8fdc2e",
-          "rubber": "#1a1b1e", "rocker": "#a9a69a", "cable": "#24272e", "cord": "#b9b4a6", "hood": "#2a2d33", "msgreen": "#0f6b57",
+SWATCH = {"dark": "#1b1c1e", "void": "#070708", "black": "#141416", "gold": "#b79f5e", "led": "#4a4c50", "well": "#131314", "wheel": "#2b2b2d",
+          "rubber": "#1a1b1e", "rocker": "#9f9d92", "cable": "#24272e", "cord": "#b9b4a6", "hood": "#2a2d33", "msgreen": "#0f6b57",
           "fanlabel": "#c9b51f", "mscase": "#cdc3a6", "mscord": "#1d1f22", "keyway": "#6b5a35", "lockring": "#5d6163", "rust": "#97816a"}  # fmt: skip
 
 
@@ -48,7 +48,9 @@ class Sheet:
 
     def ring(self, x, y, r, w, ink=INK, fill=None):
         k = self.k
-        self.d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), outline=ink, width=max(1, round(w * k)), fill=fill)
+        self.d.ellipse(
+            ((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), outline=ink, width=max(1, round(w * k)), fill=fill
+        )
 
     def arc(self, x, y, r, a, b, w, ink=INK):
         k = self.k
@@ -56,7 +58,9 @@ class Sheet:
 
     def rect(self, x0, y0, x1, y1, fill=None, ink=None, w=0.2, r=0.0):
         k = self.k
-        self.d.rounded_rectangle((x0 * k, y0 * k, x1 * k, y1 * k), r * k, fill=fill, outline=ink, width=max(1, round(w * k)))
+        self.d.rounded_rectangle(
+            (x0 * k, y0 * k, x1 * k, y1 * k), r * k, fill=fill, outline=ink, width=max(1, round(w * k))
+        )
 
     def done(self):
         return self.im.resize((self.im.width // 2, self.im.height // 2), art.Image.LANCZOS)
@@ -103,7 +107,11 @@ def badge_unit():
     k = s.k
     names = mark.mask(s.im.size, mark.DESKPRO, 7.2 * k, 12.0 * k, 5.0 * k, 0.905, 8)
     inner = names.filter(ImageFilter.MinFilter(2 * round(0.24 * k) + 1))
-    for m in (names, mark.mask(s.im.size, mark.NUMBER, 7.2 * k, 12.0 * k, 5.0 * k, 0.905, 8), mark.mask(s.im.size, mark.COMPAQ, 39.0 * k, 2.8 * k, 5.2 * k, 1.09)):
+    for m in (
+        names,
+        mark.mask(s.im.size, mark.NUMBER, 7.2 * k, 12.0 * k, 5.0 * k, 0.905, 8),
+        mark.mask(s.im.size, mark.COMPAQ, 39.0 * k, 2.8 * k, 5.2 * k, 1.09),
+    ):
         relief(s, m, (152, 150, 145), (236, 234, 230), (92, 88, 82), 0.13)
     s.im.paste((190, 189, 186), (0, 0), inner)
     stripe(s, 10.4, 68.8, 9.0, 10.6)
@@ -142,7 +150,9 @@ def sign_keyboard(s):
     s.rect(0.6, 0.6, 12.4, 6.6, ink=W, w=0.45, r=0.6)
     for r in range(3):
         for i in range(10 - r % 2):
-            s.rect(1.6 + i * 1.02 + 0.5 * (r % 2), 1.5 + r * 1.15, 2.2 + i * 1.02 + 0.5 * (r % 2), 2.1 + r * 1.15, fill=W)
+            s.rect(
+                1.6 + i * 1.02 + 0.5 * (r % 2), 1.5 + r * 1.15, 2.2 + i * 1.02 + 0.5 * (r % 2), 2.1 + r * 1.15, fill=W
+            )
     s.rect(3.4, 5.1, 9.6, 5.6, fill=W)
 
 
@@ -200,7 +210,9 @@ def sign_sun(s):
     s.ring(4, 4, 1.7, 0.45, W)
     for i in range(12):
         a = math.pi * i / 6
-        s.line([(4 + 2.5 * math.cos(a), 4 + 2.5 * math.sin(a)), (4 + 3.4 * math.cos(a), 4 + 3.4 * math.sin(a))], 0.45, W)
+        s.line(
+            [(4 + 2.5 * math.cos(a), 4 + 2.5 * math.sin(a)), (4 + 3.4 * math.cos(a), 4 + 3.4 * math.sin(a))], 0.45, W
+        )
 
 
 def sign_contrast(s):
@@ -281,11 +293,15 @@ def approval(s, x, y, r, v):
 
 def gs_mark(s, x, y, k):
     """The solid "GS" of the safety mark, two fat hooks in one piece (M/15); unit: 1/100 of the box's height."""
+
     def fat(pts, w):
         s.line([(x + a * k, y + b * k) for a, b in pts], w * k)
 
     def arc(cx, cy, r, a, b, n=14):
-        return [(cx + r * math.cos(math.radians(a + (b - a) * i / n)), cy + r * math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]
+        return [
+            (cx + r * math.cos(math.radians(a + (b - a) * i / n)), cy + r * math.sin(math.radians(a + (b - a) * i / n)))
+            for i in range(n + 1)
+        ]
 
     fat([(51, 40), *arc(39, 61, 21, -80, -270)[0:], (52, 82)], 21)
     fat([(47, 56), (47, 92)], 16)
@@ -376,7 +392,14 @@ def label_monitor():
     t(180, 438, 1.45, "220-240V~   0.6A   50 Hz")
     t(182, 466, 0.95, "118528-001")
     t(567, 380, 1.45, "Reduced Emissions Product:", font="Nimbus Sans:bold")
-    for i, v in enumerate(("Complies with the emissions", "recommendations of the Swedish", "MPR 1990 documents (Includes", "SSI guidelines).")):
+    for i, v in enumerate(
+        (
+            "Complies with the emissions",
+            "recommendations of the Swedish",
+            "MPR 1990 documents (Includes",
+            "SSI guidelines).",
+        )
+    ):
         t(567, 399 + i * 18.4, 1.45, v)
     for y, v in ((287, "S"), (344, "D"), (399, "N"), (453, "FI")):
         approval(s, (941 - 135) * k, (y - 200) * k, 3.1, v)
@@ -490,11 +513,23 @@ def legend(s):
     if not s:
         return ()
     if s == "TAB":
-        return (tip(18.2, 5.4, "l", 4.0), strokes(16.0, 3.6, [[(0, 0), (0, 3.6)]]), tip(18.2, 10.0, "r", 4.0), strokes(20.4, 8.2, [[(0, 0), (0, 3.6)]]))
+        return (
+            tip(18.2, 5.4, "l", 4.0),
+            strokes(16.0, 3.6, [[(0, 0), (0, 3.6)]]),
+            tip(18.2, 10.0, "r", 4.0),
+            strokes(20.4, 8.2, [[(0, 0), (0, 3.6)]]),
+        )
     if s == "CAPS":
         ring = [(2.0 + 1.75 * math.cos(math.pi * i / 12), 3.4 + 2.0 * math.sin(math.pi * i / 12)) for i in range(25)]
         bow = [(2.0 + 1.0 * math.cos(math.pi * i / 8), 1.6 - 1.4 * math.sin(math.pi * i / 8)) for i in range(9)]
-        return (strokes(1.0, 4.2, [ring, bow, [(1.2, 2.5), (2.8, 2.5)], [(2.0, 2.5), (2.0, 4.5)], [(1.2, 4.5), (2.8, 4.5)]], 0.36),)
+        return (
+            strokes(
+                1.0,
+                4.2,
+                [ring, bow, [(1.2, 2.5), (2.8, 2.5)], [(2.0, 2.5), (2.0, 4.5)], [(1.2, 4.5), (2.8, 4.5)]],
+                0.36,
+            ),
+        )
     if s == "SHIFT":
         return (strokes(1.0, 4.6, SHIFT),)
     if s == "BKSP":
@@ -579,5 +614,7 @@ def artwork(a):
 
     from machines import deskpro386_kbd
 
-    out["keys"] = kb.legends(deskpro386_kbd.layout(), f"{a}/dp_keys.png", (34, 33, 32), BIG, deskpro386_kbd.TOP, 7.8, (2048, 1024))
+    out["keys"] = kb.legends(
+        deskpro386_kbd.layout(), f"{a}/dp_keys.png", (34, 33, 32), BIG, deskpro386_kbd.TOP, 7.8, (2048, 1024)
+    )
     return out

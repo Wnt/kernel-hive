@@ -8,7 +8,7 @@
 // the server decides from the code itself that this one adds a passkey to an
 // existing account rather than creating one.
 
-import { api, createCredential, say, supported } from '/ui/common.js';
+import { api, createCredential, say, sayFailure, supported } from '/ui/common.js';
 
 const $ = (id) => document.getElementById(id);
 const msg = $('msg');
@@ -79,7 +79,7 @@ $('link').addEventListener('click', async () => {
     await api('/auth/redeem/finish', { ceremonyId: pending.ceremonyId, credential });
     location.href = '/';
   } catch (err) {
-    say(msg, err.name === 'NotAllowedError' ? 'Passkey creation was cancelled.' : err.message, 'err');
+    sayFailure(msg, err, pending.publicKey, 'Passkey creation was cancelled.');
     $('link').disabled = false;
   }
 });

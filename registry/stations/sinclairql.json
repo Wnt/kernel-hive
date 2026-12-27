@@ -120,11 +120,14 @@
         "--x11-runtime-file",
         "$T/mame-native/x11-runtime.sh",
         "--aux-file",
+        "$T/mame-native/media-hook.sh",
+        "--aux-file",
         "$T/sinclairql/sinclairql.keymap",
         "--env-append-file",
         "$T/sinclairql/station.env.fixture"
       ],
       "auxFiles": [
+        "streamhost/stations/mame-native/media-hook.sh",
         "streamhost/stations/sinclairql/sinclairql.keymap",
         "streamhost/stations/sinclairql/station.env.fixture"
       ]
@@ -202,6 +205,6 @@
     "snapshot": null,
     "mouse": "N/A",
     "keyboard": "PASS",
-    "fixture": "Sinclair QL 80-column MONITOR-mode SuperBASIC screen (white window #2, red window #1, empty black command window) in MAME's `ql` driver at an exact 2x3 scale on a 1024x768 X root; golden INTERNAL snapshot restores it. No post-restore keys. The two keystrokes that reach it — a letter to clear MAME's imperfect-dump warning and F1 to answer the QL's monitor/TV chooser — happen once, during the bake, and the fixture is asserted to carry no typed text (a clean command window has exactly zero green pixels). Keyboard proved after the bake against the restored fixture: PRINT 7 at the tile's production pacing echoed in the command window, then loadvm restored the empty one."
+    "fixture": "Sinclair QL 80-column MONITOR-mode SuperBASIC screen (white window #2, red window #1, empty black command window) in MAME's `ql` driver at an exact 2x3 scale on a 1024x768 X root; golden INTERNAL snapshot restores it. Since 2026-12-26 Psion Quill (mdv1_) and Easel (mdv2_) are in the Microdrives, and the golden was made again with them. No post-restore keys. The two keystrokes that reach it — a letter to clear MAME's imperfect-dump warning and F1 to answer the QL's monitor/TV chooser — happen once, during the bake, and the fixture is asserted to carry no typed text (a clean command window has exactly zero green pixels). Keyboard proved after the bake against the restored fixture: PRINT 7 at the tile's production pacing echoed in the command window, then loadvm restored the empty one."
   }
 }

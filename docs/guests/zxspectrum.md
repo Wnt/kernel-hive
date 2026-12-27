@@ -242,3 +242,35 @@ hand. To rebuild from the frozen seed:
 `ssh lab 'systemctl stop streamhost@zxspectrum && bash /path/to/zxspectrum.sh --force'`.
 Any change to the launcher, to the X geometry or to the MAME argv invalidates
 the checkpoint and requires a recapture.
+
+## The programs on the disk
+
+An Opus Discovery disk unit is attached (MAME `-exp opus`), and its disk holds Tasword Two (Tasman, 1983)
+and The Artist (Softechnics, 1985), a drawing program. On a machine that was just switched on, `RUN` loads
+the file `run`, a small menu: `1` opens Tasword, `2` The Artist. The start screen is unchanged. Each start gets a fresh copy of the disk.
+
+MAME's Interface 1 has no working Microdrive, and a visitor cannot press Play on a cassette recorder;
+the Discovery is the disk system for which MAME has all the parts.
+
+| Artifact | sha256 |
+|---|---|
+| `opus-22.rom`, from `spectrum_opus.zip` in archive.org's `MAME_0.224_ROMs_merged` | `0a658b83257db99370f086f8ec57a5c9108ffc846e6fe567f262b63befc85dc9` |
+| `Tasword 2 (1983)(Tasman Software).tap`, archive.org `Sinclair_ZX_Spectrum_TOSEC_2012_04_23` | `e9c7159c2319ef1c31059879635f37d99e681567e3731b2d9042ca88df9dcec0` |
+| `Artist, The (1985)(Softechnics).tzx`, the same TOSEC set | `29071f39fa4804be948ca72ee9b2b8e379d7c747c204568ff41ef00cf11ee94f` |
+| `apps-blank.opd`: an empty 180 KB disk (184 320 bytes of E5h) after `FORMAT 1;"apps"` on this machine | `329f2a3d559b689b0624e3feb3c8808d8206ce8a1da8be4a3129e4e94226fa2b` |
+| `apps.opd`, the composed disk | `b0e14d79722dd9f8494a03b9724f3e11a664029fc2033c8e3fa6aeb88637ec6f` |
+
+Rebuild: `scripts/build-guests/tiles/zxspectrum-disk.py <apps-blank.opd> <tasword.tap> <artist.tzx> apps.opd`, then
+install it as `/data/vms/streamhost/assets/zxspectrum/media/apps.opd` with mode 444. The BASIC parts of
+both programs get disk commands instead of tape commands, as Tasword's manual told Microdrive owners to do.
+
+- A directory entry counts blocks from the sector **after** the boot sector: block 7 is image sector 8.
+  One sector off gives `8 End of file` although `CAT 1` looks right.
+- The Artist: Q, S, R and T move the pen up, down, left and right, and Space brings the cross to the pen.
+  SYMBOL SHIFT pressed alone changes the bottom menu: tools, then shapes, then colours. Line, box and
+  circle go from the cross to the pen.
+- The Artist draws freehand while C is held with a direction key. That does not work here:
+  `MAME_CTL_KEY_EXCL=:LINE` lets one key of the matrix down at a time, and the program does not follow
+  the arrow keys (the Kempston port) reliably.
+- The Art Studio (Rainbird, 1985) asks for its Lenslok lens at the start, so the copies with that
+  protection are no use to a visitor.

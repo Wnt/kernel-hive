@@ -12,7 +12,7 @@ import art
 import ports
 
 SWATCH = {"dark": "#17181b", "void": "#050506", "black": "#1d1e21", "gold": "#b9a265", "white": "#d8d6cc", "red": "#a82430",
-          "rubber": "#26262a", "brass": "#c2a24e", "board": "#2f6b45", "lampoff": "#4b4a3e", "darkscrew": "#43454b", "rcacream": "#e4dcc2", "fanframe": "#b89d78", "blade": "#38231f", "groove": "#8f8c7d", "cord": "#c9c3b1", "cable": "#c6c2b0", "hood": "#b9b5a4", "mcord": "#b7b4a2", "seam": "#6a6557", "wellk": "#2a2926", "keyled": "#39452f", "bpanel": "#2c3349"}  # fmt: skip
+          "rubber": "#26262a", "brass": "#c2a24e", "board": "#2f6b45", "lampoff": "#4b4a3e", "strip": "#4a514e", "tray": "#3b3a37", "well": "#151516", "wheel": "#2b2b2d", "darkscrew": "#43454b", "rcacream": "#e4dcc2", "fanframe": "#b89d78", "blade": "#38231f", "groove": "#8f8c7d", "cord": "#c9c3b1", "cable": "#c6c2b0", "hood": "#b9b5a4", "mcord": "#b7b4a2", "seam": "#6a6557", "wellk": "#2a2926", "keyled": "#39452f", "bpanel": "#2c3349"}  # fmt: skip
 CORNERS = ((136, 62), (1316, 118), (1306, 1400), (130, 1356))  # badge, clockwise from the top left
 B_OUT = [(225, 306), (230, 299), (380, 303), (480, 308), (560, 316), (625, 332), (680, 362), (718, 402), (738, 450), (743, 495), (736, 545), (712, 590),
          (675, 620), (620, 643), (680, 670), (730, 706), (760, 750), (773, 810), (768, 870), (745, 925), (700, 965), (640, 990), (580, 1002), (520, 1005),
@@ -22,7 +22,9 @@ B_IN = [[(410, 385), (412, 362), (420, 348), (434, 340), (455, 338), (510, 342),
 E_OUT = [(1190, 743), (1186, 690), (1167, 635), (1132, 586), (1085, 552), (1030, 537), (980, 538), (925, 558), (875, 602), (838, 665), (817, 740), (813, 820), (825, 895),
          (855, 960), (900, 1010), (955, 1035), (1010, 1040), (1065, 1030), (1115, 1000), (1160, 950), (1190, 905), (1211, 862), (1200, 855), (1185, 857), (1160, 890),
          (1130, 925), (1085, 952), (1040, 958), (1000, 950), (950, 915), (915, 860), (895, 795), (888, 732)]  # fmt: skip
-E_IN = [[(893, 690), (905, 650), (930, 610), (965, 585), (1000, 580), (1040, 590), (1068, 620), (1083, 665), (1085, 697)]]
+E_IN = [
+    [(893, 690), (905, 650), (930, 610), (965, 585), (1000, 580), (1040, 590), (1068, 620), (1083, 665), (1085, 697)]
+]
 BAR = [[(208, 1028), (805, 1045), (803, 1173), (207, 1150)], [(805, 1045), (1218, 1060), (1218, 1186), (803, 1173)]]
 # outlined mark sunk into the port bezel, pixels of a close-up (8.6 to the millimetre): wider and lower than the badge
 M_LINES = [
@@ -51,7 +53,7 @@ D_STROKES = [
     [(2679, 107), (2682, 97.5), (2683, 97.5), (2686, 107)], [(2680, 104), (2685, 104)], [(2698, 98.5), (2694, 97), (2690, 98), (2689, 102), (2690, 106), (2694, 107.5), (2698, 106)],
     [(2701, 97.5), (2709, 97.5)], [(2705, 97.5), (2705, 107)]]  # fmt: skip
 DISC = (11.2, 6.2)  # picture size, mm; the mark is 10.2 wide on the production drive
-BLUE, RED = (16, 52, 124), (182, 34, 36)
+BLUE, RED = (12, 42, 112), (178, 24, 28)
 
 
 def smooth(p, turn=50):
@@ -68,7 +70,18 @@ def smooth(p, turn=50):
         a, d = (b if corner(i) else a), (c if corner((i + 1) % n) else d)
         for s in range(6):
             t = s / 6
-            out.append(tuple(0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t**3) for k in (0, 1)))
+            out.append(
+                tuple(
+                    0.5
+                    * (
+                        2 * b[k]
+                        + (c[k] - a[k]) * t
+                        + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t
+                        + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t**3
+                    )
+                    for k in (0, 1)
+                )
+            )
     return out
 
 
@@ -114,7 +127,13 @@ def badge():
             hole(smooth(q))
     poly(BAR[0], BLUE)
     poly(BAR[1], RED)
-    d.text((straight([(1130, 1150)])[0][0] * im.width, straight([(1130, 1150)])[0][1] * im.height), "TM", font=art.font("Nimbus Roman:bold", 2.05 * k), fill=(226, 224, 220), anchor="ms")
+    d.text(
+        (straight([(1130, 1150)])[0][0] * im.width, straight([(1130, 1150)])[0][1] * im.height),
+        "TM",
+        font=art.font("Nimbus Roman:bold", 2.05 * k),
+        fill=(226, 224, 220),
+        anchor="ms",
+    )
     return im.resize((im.width // 2, im.height // 2), art.Image.LANCZOS)
 
 
@@ -140,7 +159,11 @@ def relief(draw, w, h, k=20):
 def word(s, cap=2.2):
     f = art.font("Nimbus Sans", cap / 0.72 * 40)
     w = f.getlength(s) / 40 + 1.2
-    return relief(lambda d, k, m: d.text((m.width / 2, m.height / 2 + cap * k / 2), s, font=f, fill=255, anchor="ms"), w, cap + 1.6)
+    return relief(
+        lambda d, k, m: d.text((m.width / 2, m.height / 2 + cap * k / 2), s, font=f, fill=255, anchor="ms"),
+        w,
+        cap + 1.6,
+    )
 
 
 def bemark():
@@ -148,7 +171,10 @@ def bemark():
 
     def draw(d, k, m):
         for p in M_LINES:
-            q = [((x - 1628) / 8.6 * k + m.width / 2, (y - 714) / 8.6 * k + m.height / 2) for x, y in (smooth(p) if len(p) > 4 else p)]
+            q = [
+                ((x - 1628) / 8.6 * k + m.width / 2, (y - 714) / 8.6 * k + m.height / 2)
+                for x, y in (smooth(p) if len(p) > 4 else p)
+            ]
             d.line([*q, q[0], q[1]], fill=255, width=round(0.36 * k), joint="curve")
 
     return relief(draw, *BEMARK)
@@ -173,7 +199,12 @@ def disc_mark():
     d = art.ImageDraw.Draw(m)
     s = 10.2 / 125 * k
     for p, wide in [(q, 0.24) for q in ([*smooth(p, 80), p[0]] for p in D_LINES)] + [(p, 0.2) for p in D_STROKES]:
-        d.line([((x - 2647) * s + m.width / 2, (y - 129) * s + m.height / 2) for x, y in p], fill=255, width=round(wide * k), joint="curve")
+        d.line(
+            [((x - 2647) * s + m.width / 2, (y - 129) * s + m.height / 2) for x, y in p],
+            fill=255,
+            width=round(wide * k),
+            joint="curve",
+        )
     return proud(m, k)
 
 
@@ -255,26 +286,6 @@ def label():
     return im.resize((im.width // 2, im.height // 2), art.Image.LANCZOS)
 
 
-def leds():
-    """Two load bars side by side behind clear strips, 4 x 150 mm at 20 px/mm, left one first: 16 cells each and
-    a 17th, amber, at the bottom of the right one."""
-    k, w, h = 20, 4.0, 150.0
-    im = art.Image.new("RGB", (round(2 * w * k), round(h * k)), (52, 54, 48))
-    d = art.ImageDraw.Draw(im)
-    for side, first in ((0, 9), (1, 7)):  # first lit cell from the top
-        x0 = side * w * k
-        for i in range(16 + side):
-            zc = 12.75 + 8.3 * i  # from the top
-            for y in range(round((zc - 4.15) * k), min(im.height, round((zc + 4.15) * k))):
-                q = max(0.0, 1 - abs(y / k - zc) / 4.15)
-                c = (52 + 8 * q, 54 + 8 * q, 48 + 6 * q)
-                if i >= first:
-                    hot = q**0.7
-                    c = (235, 120 + 70 * hot, 0) if i == 16 else (84 + 58 * hot, 176 + 48 * hot, 0)
-                d.line((x0, y, x0 + w * k - 1, y), fill=tuple(int(v) for v in c))
-    return im
-
-
 def zinc():
     """Tile of galvanised steel: fine crystals."""
     rnd = random.Random(17)
@@ -299,7 +310,16 @@ def din_face(key="l"):
         x, y = c + 3.9 * ux, c + 3.9 * uy
         for ln, wd, ink in ((1.55, 0.86, (108, 109, 115)), (1.4, 0.7, (4, 4, 5))):  # slits that point at the middle
             ring = [2 * math.pi * i / 24 for i in range(24)]
-            g.polygon([((x + ux * ln * math.cos(t) - uy * wd * math.sin(t)) * k, (y + uy * ln * math.cos(t) + ux * wd * math.sin(t)) * k) for t in ring], fill=ink)
+            g.polygon(
+                [
+                    (
+                        (x + ux * ln * math.cos(t) - uy * wd * math.sin(t)) * k,
+                        (y + uy * ln * math.cos(t) + ux * wd * math.sin(t)) * k,
+                    )
+                    for t in ring
+                ],
+                fill=ink,
+            )
     disc(1.2, (8, 8, 9))
     x = c - s * 5.3
     g.rectangle(((x - 1.0) * k, (c - 1.15) * k, (x + 1.0) * k, (c + 1.15) * k), fill=(5, 5, 6))
@@ -312,13 +332,21 @@ def small_din(holes, slots):
     im = art.Image.new("RGB", (576, 576), (12, 12, 14))
     g = art.ImageDraw.Draw(im)
     for i in range(8):
-        g.arc(((c - 4.35) * k, (c - 4.35) * k, (c + 4.35) * k, (c + 4.35) * k), 45 * i + 7, 45 * i + 38, fill=(196, 193, 184), width=round(0.34 * k))
+        g.arc(
+            ((c - 4.35) * k, (c - 4.35) * k, (c + 4.35) * k, (c + 4.35) * k),
+            45 * i + 7,
+            45 * i + 38,
+            fill=(196, 193, 184),
+            width=round(0.34 * k),
+        )
     g.ellipse(((c - 3.4) * k, (c - 3.4) * k, (c + 3.4) * k, (c + 3.4) * k), fill=(66, 66, 69))
     for x, z in holes:
         for r, dz, ink in ((0.68, 0.1, (104, 104, 108)), (0.56, 0, (4, 4, 5))):
             g.ellipse(((c + x - r) * k, (c - z + dz - r) * k, (c + x + r) * k, (c - z + dz + r) * k), fill=ink)
     for x, z, w, h in slots:
-        g.rectangle(((c + x - w / 2) * k, (c - z - h / 2) * k, (c + x + w / 2) * k, (c - z + h / 2) * k), fill=(4, 4, 5))
+        g.rectangle(
+            ((c + x - w / 2) * k, (c - z - h / 2) * k, (c + x + w / 2) * k, (c - z + h / 2) * k), fill=(4, 4, 5)
+        )
     return im.resize((288, 288), art.Image.LANCZOS)
 
 
@@ -387,14 +415,24 @@ def artwork(a):
     put("badge", badge())
     for n, w in ((37, 55.8), (25, 39.3), (15, 25.6)):
         put(f"d{n}", ports.face_art(w, 8.7, ports.rows(n), bg=(46, 47, 51)))
-    put("minidin", small_din([(-2.3, 1.3), (2.3, 1.3), (-2.3, -0.7), (2.3, -0.7)], [(0, -2.5, 2.4, 1.3), (0, 3.2, 1.9, 0.9)]))
-    put("mouse", small_din([(-1.9, 1.6), (1.9, 1.6), (-2.4, -0.2), (2.4, -0.2), (-1.1, -2.2), (1.1, -2.2)], [(0, 1.3, 1.3, 2.0)]))
+    put(
+        "minidin",
+        small_din([(-2.3, 1.3), (2.3, 1.3), (-2.3, -0.7), (2.3, -0.7)], [(0, -2.5, 2.4, 1.3), (0, 3.2, 1.9, 0.9)]),
+    )
+    put(
+        "mouse",
+        small_din(
+            [(-1.9, 1.6), (1.9, 1.6), (-2.4, -0.2), (2.4, -0.2), (-1.1, -2.2), (1.1, -2.2)], [(0, 1.3, 1.3, 2.0)]
+        ),
+    )
     put("scsi", scsi())
     put("vga", vga_face(17.3, 8.7))
     v = art.Image.new("RGB", (15 * 20, 8 * 20), (172, 32, 44))  # selector: red, "230" reading upwards
     art.ImageDraw.Draw(v).rectangle((70, 0, 112, 160), fill=(120, 20, 30))
     t = art.Image.new("RGB", (150, 90), (172, 32, 44))
-    art.ImageDraw.Draw(t).text((75, 74), "230", font=art.font("Nimbus Sans:bold", 78), fill=(226, 206, 204), anchor="ms")
+    art.ImageDraw.Draw(t).text(
+        (75, 74), "230", font=art.font("Nimbus Sans:bold", 78), fill=(226, 206, 204), anchor="ms"
+    )
     v.paste(t.rotate(90, expand=True), (150, 5))
     put("v230", v)
     out["swatch"] = {}
@@ -421,7 +459,8 @@ def artwork(a):
 
     from machines import bebox_desk
 
-    out["keys"] = kb.legends(bebox_desk.keys(), f"{a}/be_keys.png", (58, 57, 54), "Helvetica", bebox_desk.TOP, 9.0, (2048, 1536))
+    out["keys"] = kb.legends(
+        bebox_desk.keys(), f"{a}/be_keys.png", (58, 57, 54), "Helvetica", bebox_desk.TOP, 9.0, (2048, 1536)
+    )
     zinc().save(f"{a}/be_zinc.png")
-    leds().save(f"{a}/be_leds.png")
     return out

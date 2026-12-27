@@ -181,6 +181,6 @@
     "snapshot": null,
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "Workbench 1.3 desktop, 640x512: RAM DISK and Workbench1.3 icons at the right, no windows open. resetMode=relaunch: the launcher copies the golden floppy to work/ and FS-UAE restores the paired savestate, desktop in ~1 s. Pointer 1:1 at six measured points; double-click opens the disk, right button pulls the menu, Shell takes typed commands (2026-12-23)."
+    "fixture": "Workbench 1.3 desktop, 640x512: RAM DISK, Workbench1.3, KindWords and DeluxePaintIII disk icons at the right, no windows open. resetMode=relaunch: the launcher copies the golden floppies to work/ and FS-UAE restores the paired savestate, desktop in ~1 s. Pointer 1:1 at six measured points; double-click opens the disk, right button pulls the menu, Shell takes typed commands (2026-12-23)."
   }
 }

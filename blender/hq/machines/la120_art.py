@@ -7,16 +7,17 @@ import art
 import keyboard as kb
 from machines import vt100_art as va
 from machines import vt100_font as vf
+from machines import vax780_art as vax
 
 INK, WHITE, CAPBG = (30, 30, 32), (226, 226, 220), (22, 22, 24)
 PLATE = (44, 45, 48)
-RED = (188, 44, 56)
+RED = (192, 54, 50)
 TOPCUT = (5.75, 7.05)  # how much narrower a cap top is than its pitch
 HELV = "Helvetica Neue"
 
 SWATCH = {
     "dark": (20, 20, 21), "void": (6, 6, 6), "rubber": (27, 27, 28), "knob": (24, 25, 28), "tractor": (128, 123, 112),
-    "ledon": (255, 58, 40), "ledoff": (92, 20, 20), "copper": (122, 84, 66), "ribbon": (26, 23, 24), "sheet": (150, 146, 132), "inner": (84, 82, 78),
+    "ledoff": (66, 26, 27), "digitoff": (82, 20, 24), "copper": (122, 84, 66), "ribbon": (26, 23, 24), "sheet": (150, 146, 132), "inner": (84, 82, 78),
     "bulk": (226, 224, 214), "slot": (4, 4, 4),
 }  # fmt: skip
 
@@ -32,7 +33,7 @@ PAD_U = 5.5 + 193.4 / kb.U  # column of the first keypad key
 
 
 def keys():
-    """(caps, low steps beside CAPS LOCK and the two SHIFTs)."""
+    """(caps, low ledges beside CAPS LOCK and the two SHIFTs)."""
     out, low = [], []
 
     def add(u, v, w=1.0, items=(), h=1.0, notch=None, dish=0.8, to=None):
@@ -96,10 +97,10 @@ def keys():
     add(p + 0.5, 2, 2, one("0"))
     add(p + 2, 2, 1, one("."))
     add(p + 3, 1.5, 1, words("ENTER", cap=1.9), 2)
-    add(-0.5, 1, 0.5, to=low, dish=0)
-    for u in (-0.75, 11.25):  # the raised SHIFT caps stand between two low steps
-        add(u - 0.75, 2, 0.5, to=low, dish=0)
-        add(u + 0.75, 2, 0.5, to=low, dish=0)
+    add(-0.53, 1, 0.56, to=low, dish=0)  # stepped caps: a low ledge at the right of CAPS LOCK
+    for u in (-0.75, 11.25):  # and at both sides of each SHIFT, reaching to the foot of the raised part
+        add(u - 0.72, 2, 0.56, to=low, dish=0)
+        add(u + 0.72, 2, 0.56, to=low, dish=0)
     return out, low
 
 
@@ -184,6 +185,7 @@ def setup(ppm=12):
 
 LED_X, LED_S, LED_PITCH = -65.4, 121.6, 15.3
 STRIP_X, STRIP_S = -115.0, 111.0  # lower left corner of the indicator strip
+DIGIT_X, DIGIT_S = -81.1, 121.8  # middle of the last digit of the number display
 
 
 def strip(ppm=11):
@@ -196,15 +198,11 @@ def strip(ppm=11):
         va.put(im, va.word(t, cap, ppm, c, "Helvetica Neue:medium"), x - STRIP_X, STRIP_S + h - s, ppm, a)
 
     d.rectangle(((-101.5 - STRIP_X) * ppm, (h - 14.4) * ppm, (-79.0 - STRIP_X) * ppm, (h - 7.2) * ppm), fill=(58, 6, 10, 255))
-    for i in range(4):  # four red digits behind their window: the baud rate of a console line
-        px, py = (-97.9 + 5.6 * i - STRIP_X) * ppm, (STRIP_S + h - 121.8) * ppm
+    for i in range(4):  # four dark digits behind their red window
+        px, py = (DIGIT_X + 5.6 * (i - 3) - STRIP_X) * ppm, (STRIP_S + h - DIGIT_S) * ppm
         a, b, t = 1.05 * ppm, 1.9 * ppm, max(2, round(0.42 * ppm))
-        seg = {"0": "abcdef", "3": "abcdg", "1": "bc", " ": ""}[" 300"[i]]
-        lines = {"a": (-a, -b, a, -b), "b": (a, -b, a, 0), "c": (a, 0, a, b), "d": (-a, b, a, b), "e": (-a, 0, -a, b),
-                 "f": (-a, -b, -a, 0), "g": (-a, 0, a, 0)}  # fmt: skip
-        for q in seg:
-            x0, y0, x1, y1 = lines[q]
-            d.line((px + x0, py + y0, px + x1, py + y1), fill=(255, 86, 76, 255), width=t)
+        for x0, y0, x1, y1 in ((-a, -b, a, -b), (a, -b, a, b), (-a, b, a, b), (-a, -b, -a, b), (-a, 0, a, 0)):
+            d.line((px + x0, py + y0, px + x1, py + y1), fill=(82, 20, 24, 255), width=t)
     for i, t in enumerate((("ON", "LINE"), ("", "LOCAL"), ("ALT CHAR", "SET"), ("", ""), ("", "CTS"), ("", "DSR"), ("", "SET UP"), ("PAPER", "OUT"))):
         for s, row in zip((130.4, 127.6), t, strict=True):
             if row:
@@ -224,15 +222,38 @@ def strip(ppm=11):
     return im
 
 
+# "DECWRITER III" in round geometric capitals: strokes, x along the line, y down from the top of the capitals (34 high, 273 long)
+DECWRITER = (
+    [(2, 2), (13, 2), *((13 + 15 * math.sin(a / 8 * math.pi), 17 - 15 * math.cos(a / 8 * math.pi)) for a in range(9)), (2, 32), (2, 2)],
+    [(52, 2), (37, 2), (37, 32), (52, 32)], [(37, 17), (51, 17)],
+    [(73 + 15.5 * math.cos(math.radians(a)), 17 + 15.5 * math.sin(math.radians(a))) for a in range(-42, -319, -12)],
+    [(91, 2), (100, 32), (109.5, 4), (119, 32), (128, 2)],
+    *([(x, 32), (x, 2), (x + 9, 2), *((x + 9 + 8 * math.sin(a / 6 * math.pi), 10 - 8 * math.cos(a / 6 * math.pi)) for a in range(7)), (x, 18)]
+      for x in (135, 210)),
+    [(144, 18), (153, 32)], [(219, 18), (228, 32)],
+    [(160, 2), (160, 32)], [(165, 2), (185, 2)], [(175, 2), (175, 32)],
+    [(204, 2), (190, 2), (190, 32), (204, 32)], [(190, 17), (203, 17)],
+    [(247, 2), (247, 32)], [(259, 2), (259, 32)], [(271, 2), (271, 32)],
+)  # fmt: skip
+
+
+def decwriter(length, ppm, pen=4.6):
+    k = length * ppm / 273 * 4
+    im = art.Image.new("RGBA", (round(273 * k), round(34 * k)), (*RED, 0))
+    d = art.ImageDraw.Draw(im)
+    for line in DECWRITER:
+        d.line([(x * k, y * k) for x, y in line], fill=(*RED, 255), width=round(pen * k), joint="curve")
+    return im.resize((im.width // 4, im.height // 4), art.Image.LANCZOS)
+
+
 def badge(ppm=18):
     w, h = PLATES["badge"]
     im = va.canvas(w, h, ppm)
     d = art.ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 1.2 * ppm, fill=(26, 26, 28, 255), outline=(52, 53, 56, 255), width=3)
-    logo = va.digital(round(8.0 * ppm), (228, 230, 230), (24, 24, 24)).resize((round(29.6 * ppm), round(8.0 * ppm)), art.Image.LANCZOS)
+    logo = vax.digital(ppm).resize((round(29.6 * ppm), round(8.0 * ppm)), art.Image.LANCZOS)
     im.alpha_composite(logo, (round(4.0 * ppm), round(1.5 * ppm)))
-    t = va.word("DECWRITER III", 4.7, ppm, RED, "Helvetica Neue:light")
-    t = t.resize((round(37.4 * ppm), t.height), art.Image.LANCZOS)
+    t = decwriter(37.4, ppm)
     va.put(im, t, 35.4, h / 2, ppm)
     return im
 

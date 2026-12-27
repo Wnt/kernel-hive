@@ -10,6 +10,7 @@ import math
 import art
 import geo
 import pipeline as pl
+from machines.h500_live import tag
 
 KW, KD = 279.0, 124.0  # Logitech; 16 mm high at the rear, keys included
 PX, KX, KY = 11.40, 35.0, 8.0
@@ -23,6 +24,7 @@ CASE, KEY, INK, DIM, YELLOW, GAP = (
     (9, 10, 12),
 )
 ROWS = ((163, 273), (302, 492), (508, 698), (715, 905), (921, 1111), (1141, 1334))
+LIGHTS, LIGHT_Y = (413, 613, 815), 103  # the three channel lights
 P = 206.9  # pitch of the round keys
 
 
@@ -370,8 +372,8 @@ def picture(a):
         b.pill(l + 0.7, t + 0.7, r - 0.7, d - 0.7, YELLOW if s[:2] in ("1:", "2:", "3:") else KEY)
     for x0, y0, x1, y1, s in keys():
         legend(b, *mm(x0, y0), *mm(x1, y1), s)
-    for x in (413, 613, 815):
-        cx, cy = mm(x, 103)
+    for x in LIGHTS:
+        cx, cy = mm(x, LIGHT_Y)
         b.pill(cx - 1.05, cy - 0.5, cx + 1.05, cy + 0.5, (146, 164, 178))
     x, y = mm(1503, 112)
     wordmark(b, x, y, 239 / PX)
@@ -454,6 +456,16 @@ def keyboard(k):
             lay[v.index].uv = q.x / KW + 0.5, q.y / KD + 0.5
         out.append(cap)
         geo.shade(out[-1], math.radians(42))
+    for i, x in enumerate(LIGHTS):
+        cx, cy = mm(x, LIGHT_Y)
+        cx, cy = cx - KW / 2, KD / 2 - cy
+        lens = geo.face(
+            "light",
+            geo.xy(stadium(cx - 1.05, cy - 0.5, cx + 1.05, cy + 0.5, 6), lambda x, y: deck(y) + 0.05),
+            (0, 0, 1),
+            k,
+        )
+        out += tag(f"lamp_channel_{i}", worn(lens))
     # rear battery hump, feet, the switch on the left edge
     prof = [
         (KD / 2 - 24, 2.6),

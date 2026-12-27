@@ -15,6 +15,7 @@ import functools
 import math
 
 import numpy as np
+from collection import beside
 
 COPPER_EDGE = 0.022
 ROWS = 40  # points up each side of an opening
@@ -399,6 +400,7 @@ def materials(kit):
     kit.material("seat", "#a3161c", "room/carpet-albedo.jpg", 0.7)
     kit.material("copper", "#b8703c", gloss=0.3)
     kit.material("dark", "#2a2320", fine=0.3)
+    kit.material("putty", "#77766c", fine=0.05)
     kit.material("leaf", "#5f7a45", fine=0.3)
     kit.material("bark", "#5a4636")
     kit.material("shade", "#ece7dd")
@@ -495,11 +497,72 @@ ASIDE = {"fmtowns": -0.12, "beos": -0.24, "aix432": 0.1}
 PLUGS = {"armeval"}
 
 
+# Metres on the left of a machine for its paper guide, where the rest of the table is full.
+PAPERS = {"atarist": 0.2}
+
+
+def taken(helper, key):
+    """The width of a machine with what stands beside it on its table."""
+    station = helper.by_key[key]["id"]
+    if partner(helper, key):
+        return SHARED
+    return helper.boxes[station][1][0] - helper.boxes[station][0][0] + PAPERS.get(station, 0.0) if station in ON_TABLE and station in helper.boxes else 0.0
+
+
+# Two machines at one table, with a card at either end: station -> (the other, metres to the right
+# of the middle for both, and the lead between them, from the one's plug to behind the other).
+SHARES = {"palmos": ("palmpc", 0.345, -0.175,
+                     [(0.047, 0.068), (0.03, 0.088), (-0.005, 0.107), (-0.05, 0.108), (-0.085, 0.085), (-0.1, 0.04),
+                      (-0.105, -0.04), (-0.11, -0.13), (-0.135, -0.23), (-0.2, -0.31), (-0.29, -0.35), (-0.4, -0.355)])}
+SHARED = 1.45
+
+
+def partner(helper, key):
+    """The key of the machine that stands at the same table, if both are here."""
+    other = SHARES.get(helper.by_key[key]["id"], (None,))[0]
+    return next((k for k in helper.keys(helper.by_key[key]["room"]) if helper.by_key[k]["id"] == other), None)
+
+
+def shared(kit, helper, stops, key, x, z):
+    """Two machines at one table 0.72 m high, and the two places to look at them from."""
+    _, right, left, lead = SHARES[helper.by_key[key]["id"]]
+    other = partner(helper, key)
+    for one, at, card, turn, away, high in ((key, right, 0.25, 0.0, 1.2, 0.06), (other, left, -0.42, 0.7, 1.2, 0.16)):
+        helper.cards[one] = ((card, 0.72, 0.0), turn)
+        helper.machine(kit, one, x + at, 0.72, z, 0.0)
+        with kit.at(x + at, 0, z):
+            stand, look = kit.place([(0, 0, away), (0, 0.72 + high, 0)])
+            facing = kit.turn((0, 0, 1))
+        stops.append({"key": one, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
+                      "look": look.tolist()})
+    points = np.array(lead)
+    t = np.linspace(0, len(points) - 1, 8 * (len(points) - 1) + 1)
+    line = np.column_stack([np.interp(t, range(len(points)), points[:, i]) for i in (0, 1)])
+    for _ in range(12):  # no corners
+        line[1:-1] = (line[:-2] + 2 * line[1:-1] + line[2:]) / 4
+    height = 0.7228 + 0.004 * np.clip(1 - np.arange(len(line)) / 8, 0, 1)
+    with kit.at(x + right, 0, z):
+        pipe(kit, "putty", np.column_stack([line[:, 0], height, line[:, 1]]), 0.0024)
+        plug = unit(line[4] - line[0])
+        with kit.at(*np.insert(line[0], 1, 0.0), math.atan2(plug[0], plug[1])):
+            kit.box("putty", 0, 0.7275, 0.012, 0.031, 0.013, 0.03, big=False)
+
+
 def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
     """A machine on a top 0.72 m high, and the place to look at it from. wall: the z of one behind it."""
     station = helper.by_key[key]["id"]
+    if partner(helper, key):
+        shared(kit, helper, stops, key, x, z)
+        return
     ends = helper.ends.get(station, [])
     aside = ASIDE.get(station, 0.0)
+    middle, eye = -aside, -aside
+    if taken(helper, key) > 0.8:  # both in the middle, but for the card on their right
+        (x0, _, _), (x1, _, _) = helper.boxes[station]
+        x0 -= PAPERS.get(station, 0.0)
+        aside = -(x0 + x1) / 2 - 0.09
+        middle, eye = 0.0, -aside / 2  # the machine itself is looked at, so that a narrow screen has it in sight
+        helper.cards[key] = ((x1 + 0.12, 0.72, 0.16), 0.0)
     x += aside
     if wall is not None and ends:  # its leads must come down before the wall behind, if there is room in front
         z += max(0.0, min(wall + 0.07 - z - min(b for _, b in ends), 0.42 - z - helper.boxes[station][1][2]))
@@ -509,7 +572,7 @@ def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
             if station not in PLUGS and (wall is None or z + b > wall + 0.03):
                 turned(kit, "dark", [(0.031, 0.72), (0.031, 0.727), (0.024, 0.733), (0.012, 0.736), (0, 0.736)], a, b,
                        sides=28)
-        stand, look = kit.place([(-aside, 0, away), (-aside, 0.72 + (0.2 if key in TALL else 0.12), 0)])
+        stand, look = kit.place([(eye, 0, away), (middle, 0.72 + (0.2 if key in TALL else 0.12), 0)])
         facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist()})
@@ -850,20 +913,29 @@ LOBBY = 2.7  # from the wall to the end of the way in
 GROUNDS = ["#5b4a3d", "#5d4a45", "#1c6489", "#2a6456", "#4d4a76", "#33587c", "#6a5a41", "#3f474f"]
 
 
+ROW_GAP = 0.36  # between two of a row, for the card of the first
 PITCH, TIGHT = 2.65, 2.28  # metres of wall to a niche, and in a room with many
 
 
 class Bay:
     """How wide, high and deep the hollow for one machine is. Those that stand on the
     floor get as much as they need and no table; their fronts come out of the wall.
-    behind: metres kept free at the back of one whose rear opens. A bench holds no machine."""
+    behind: metres kept free at the back of one whose rear opens. A bench holds no machine.
+    row: the boxes of several that stand side by side, each with the stand of its card on its right.
+    table: metres that a machine and what stands with it on its table take."""
 
-    def __init__(self, box=None, many=False, behind=0.0, bench=False):
-        self.box, self.behind, self.bench = box, behind, bench
+    def __init__(self, box=None, many=False, behind=0.0, bench=False, row=(), table=0.0):
+        if row:
+            wide = sum(high[0] - low[0] for low, high in row) + ROW_GAP * (len(row) - 1)
+            box = ((-wide / 2, 0.0, min(low[2] for low, _ in row)), (wide / 2, *np.max([high for _, high in row], axis=0)[1:]))
+        self.box, self.behind, self.bench, self.row = box, behind, bench, row
         self.half, self.high, self.deep, self.square = 0.92, 2.12, 0.62, 3.2
         self.pitch = TIGHT if many else PITCH
         if bench:
             self.half, self.pitch = 1.5, 3.9
+        if table > 1.4:  # more than the usual hollow holds with a card
+            self.half = table / 2 + 0.36
+            self.square, self.pitch = 5, max(self.pitch, 2 * self.half + 0.45)
         if box:
             (x0, _, z0), (x1, _, z1) = box
             self.wide = x1 - x0
@@ -945,17 +1017,65 @@ def wall_frame(shell, k):
     return foot, into, math.atan2(into[0], into[2])
 
 
-def standing(kit, helper, stops, bay, key):
+def spread(box, more):
+    """A box this much wider on both sides."""
+    (x0, *low), (x1, *high) = box
+    return (x0 - more, *low), (x1 + more, *high)
+
+
+def floor_box(helper, key):
+    """What a machine takes up in a row by the wall: as it is turned, or the desk it gets there."""
+    station = helper.by_key[key]["id"]
+    if station in helper.floor:
+        return spread(beside(helper.floor[station], {"rotY": TURNED.get(station, 0.0), "pos": (0, 0, 0)}).tolist(), SPREADS.get(station, 0.0))
+    (x0, _, z0), (x1, y1, z1) = helper.boxes[station]
+    middle, half = (x0 + x1) / 2, max(DESK / 2, (x1 - x0) / 2 + 0.08)
+    return (middle - half, 0.0, z0 - 0.03), (middle + half, 0.72 + y1, z1 + 0.06)
+
+
+def desk(kit, box):
+    """A white top on two copper frames, for a machine without a desk in a row of those on the floor."""
+    (x0, _, z0), (x1, _, z1) = box
+    kit.box("white", (x0 + x1) / 2, 0.68, (z0 + z1) / 2, x1 - x0, 0.04, z1 - z0, big=False)
+    for x in (x0 + 0.05, x1 - 0.05):
+        legs = [(x, 0.0, z0 + 0.06), (x, 0.665, z0 + 0.06), (x, 0.665, z1 - 0.06), (x, 0.0, z1 - 0.06)]
+        for a, b in zip(legs, legs[1:]):
+            pipe(kit, "copper", np.linspace(a, b, 2), 0.014)
+
+
+def standing_row(kit, helper, stops, bay, keys):
+    """Those of a row, with their backs in one line. The last one's card stands at the end."""
+    edge = -bay.wide / 2 - 0.15
+    for key, box in zip(keys, bay.row):
+        wide = box[1][0] - box[0][0]
+        one = Bay(box)
+        one.deep = bay.deep
+        with kit.at(edge + wide / 2 + 0.15, 0, 0):  # standing() puts one 0.15 m to the left
+            standing(kit, helper, stops, one, key, 0.02)
+        edge += wide + ROW_GAP
+
+
+def standing(kit, helper, stops, bay, key, aside=0.12):
     """A machine on the floor of its bay, a stand with its card beside it."""
     (x0, _, z0), (x1, y1, z1) = bay.box
     x, z = -(x0 + x1) / 2 - 0.15, 0.08 - bay.deep - z0 + bay.behind
-    side, front = bay.wide / 2 + 0.12, min(z + z1, 0.4) - 0.05
-    helper.cards[key] = ((side - x, 0.92 + 0.72, front - z), 0.0)
-    helper.machine(kit, key, x, 0.0, z)
+    side, front = bay.wide / 2 + aside, min(z + z1, 0.4) - 0.05
+    station = helper.by_key[key]["id"]
+    # In the machine's own coordinates: those of one on the floor begin 0.72 m under it.
+    turn, y = (TURNED.get(station, 0.0), 1.64) if station in helper.floor else (0.0, 0.92)
+    c, s = math.cos(turn), math.sin(turn)
+    helper.cards[key] = ((c * (side - x) - s * (front - z), y, s * (side - x) + c * (front - z)), -turn)
+    if station in helper.floor:
+        helper.machine(kit, key, x, 0.0, z, TURNED.get(station, 0.0))
+    else:
+        with kit.at(x, 0, z):
+            desk(kit, bay.box)
+        helper.machine(kit, key, x, 0.72, z)
     turned(kit, "copper", [(0.13, 0), (0.13, 0.012), (0.012, 0.016), (0.012, 0.9)], side, front, sides=32)
     turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
     # Far enough back to see a wide one from end to end.
-    away = max(z + z1, 0.0) + (1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 2.4 else 2.5)
+    # And a tall one from top to bottom; room() sees to it that this is not in the middle's way.
+    away = max(z + z1, 0.0) + max(1.45 * y1, 1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 2.4 else 2.5) + STEP_BACK.get(station, 0.0)
     stand, look = kit.place([(x / 2, 0, away), (x / 2, min(0.72 * y1, 1.15), z + z1 - 0.3)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
@@ -982,7 +1102,10 @@ def niche(kit, helper, stops, shell, k, key, bay):
             side, start = bay.half + 0.5, bay.half**2 / 9 - 0.6
             kit.strip("ground", [(-side, 0.003, start), (side, 0.003, start)],
                       [(-side, 0.003, -bay.deep - 0.02), (side, 0.003, -bay.deep - 0.02)], "up")
-            standing(kit, helper, stops, bay, key)
+            if bay.row:
+                standing_row(kit, helper, stops, bay, key)
+            else:
+                standing(kit, helper, stops, bay, key)
             # Under the flat part of the arch, which comes down towards its sides.
             across = [0.0] if bay.half < 1 else np.linspace(-0.55, 0.55, 2 if bay.half < 2 else 4) * bay.half
             for x, z in [(x, z) for x in across for z in ((-0.24, -0.95) if bay.deep > 2 else (-0.24,))]:
@@ -1076,7 +1199,8 @@ def light_ring(kit, half, high, count, watts, lean=0.0):
 # How far a machine is turned from the front of its model. Cray's site planning manual (HR-0065, fig. 4-1)
 # calls the round side the rear: the front is the opening of the C with the name plate, seen a
 # little from the side as on Cray's own brochure, so that the coloured doors show too.
-TURNED = {"crayxmp": math.radians(180 + 25)}
+TURNED = {"crayxmp": math.radians(180 + 25), "cm5": math.radians(20 - 90),  # its lamps are on the ends of its cabinets
+          "xerox8044": math.radians(40)}  # its left side, where the paper comes out, to the visitor
 
 
 def centrepiece(kit, helper, stops, key):
@@ -1090,6 +1214,10 @@ def centrepiece(kit, helper, stops, key):
     turned(kit, "copper", [(r + 0.44, 0), (r + 0.44, 0.02), (r + 0.34, 0.02)])
     turned(kit, "carpet", [(r + 0.35, 0.017), (0, 0.017)])
     side, front = min(r * 0.8, (x1 - x0) / 2 + 0.1), (z1 - z0) / 2 + 0.25
+    if station in OPENS_WIDE:  # its card stands clear of the door
+        side, front = (x1 - x0) / 2 + 0.3, (z1 - z0) / 2 + 0.1
+    if station in CARD_AT:
+        side, front = CARD_AT[station]
     helper.cards[key] = ((c * (side - x) - s * (front - z), 0.92 + 0.72 - 0.017, s * (side - x) + c * (front - z)), -turn)
     helper.machine(kit, key, x, 0.017, z, turn)
     turned(kit, "copper", [(0.13, 0.017), (0.13, 0.03), (0.012, 0.034), (0.012, 0.9)], side, front, sides=32)
@@ -1097,7 +1225,7 @@ def centrepiece(kit, helper, stops, key):
     high, half = max(y1 + 0.75, 2.75), max(0.8, r * 0.62)
     light_ring(kit, half, high, 10, 48)
     # From where all of a wide one fits in the picture, and the card beside one to look into.
-    away = 2.6 if turn else max(1.9, 0.6 * (x1 - x0))
+    away = AWAY.get(station, 2.6) if turn else min(2.65, max(1.9, 0.6 * (x1 - x0)))
     stand, look = kit.place([(0.25, 0, front + away), (0, 0.55 * y1, 0)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
@@ -1127,6 +1255,11 @@ def cornice(kit, shell):
         kit.grid(name, part, tuple(part[0][m] + face * 50), crease=180, small=small)
     # The back of the lamps would light the wall inside the lip.
     kit.grid("dark", [ring(-0.08, 0.026), ring(0.11, 0.026)], "down", small=True)
+    # Over the way in there is no wall behind the lip: close its back, or that dark shows on the way through.
+    low, high = ring(*nose[0]), ring(*nose[-1])
+    door = shell.point(len(shell.seams) - 1, shell.seam(len(shell.seams) - 1, s), s)
+    over = np.linalg.norm((low - door)[:, [0, 2]], axis=1) < 1.7
+    kit.strip("shell", low[over], high[over], tuple(door * (3, 1, 3)))
     # Many short lamps: long ones would show over the lip where the wall bends, and leave cones on the vault.
     line = ring(0.07, 0.055)
     run = lengths(line)
@@ -1191,9 +1324,37 @@ def seat(kit):
 
 # A room for the giants: its size, how far off it lies, and where they stand, oldest first.
 # The rows leave a way down the middle, past the one on it, and all along the wall.
-GIANTS = (8.2, 12.0)
+GIANTS = (8.2, 15.0)
 GIANTS_LOBBY = 4.7
-GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.1, -6.8, -0.12), (-1.75, -6.8, 0.12)]
+GIANTS_AT = [(-2.95, 9.4, 0.16), (3.0, 9.4, -0.16), (0.0, 3.6, 0.0), (0.0, -2.95, 0.0), (3.8, -9.4, -0.12), (-2.7, -9.45, 0.12)]
+
+
+# How far from the front of one that is walked round it is looked at, when it is longer than that is wide.
+AWAY = {"cm5": 3.4}
+# The room of one that is too long for the size its niches give; all the others then stand along the wall.
+ROOMY = {"cm5": (4.5, 8.6)}
+# How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
+FURTHER = {2: 3.0, 3: 3.5, 4: 4.0, 5: 3.5}
+# These are seen from further off: a low tower beside its table would be cut off at the bottom.
+STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45}
+# Where the card of a long one stands, seen from the way in: its right front corner is out of sight there.
+CARD_AT = {"cm5": (-1.55, 2.2)}
+# Walked round, with a door that opens where its card would stand.
+OPENS_WIDE = {"cdc501"}
+# What stands on the open floor at the side of one that is walked round: where, from it, and how turned.
+AT_SIDE = {"cdc6600": ("cdc501", 4.45, 0.7, -0.3)}  # its rug beside the other's, and a way past the wall
+# What belongs to one that is walked round but stands by the wall next to it, in one wide
+# hollow: the operators of a CRAY sat at terminals of their own. Each is a machine of its own.
+BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000"),
+          "besm6": ("acpu128", "consul254")}
+SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3, "cm2": 0.3, "ibmz14": 0.25,
+           "crayt3e": 0.5, "symbolics3600": 0.4}  # metres kept free on both sides, where its panels go when it comes apart
+# And what belongs to one that stands by the wall itself: both get one hollow, in its place.
+WITH_IT = {"mvs38": ("ibm3211",), "star": ("xerox8044",)}
+DESK = 1.0
+# Those with a printer or a synthesizer on their table: never on the island, where there is no room for it.
+ON_TABLE = {"c64", "macsys1", "atarist", "perq", "palmos"}
+BESIDE_AT = {"crayxmp": 3, "besm6": 5}  # the hollow, counted from the way in, that it has behind it or at its side
 
 
 def room(kit, helper, era=2):
@@ -1203,22 +1364,42 @@ def room(kit, helper, era=2):
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
     free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
-    keys = [key for key in keys if key not in free]
-    around, middle = share_out(keys, {key for key in keys if helper.by_key[key]["id"] in {*helper.towers, *helper.floor}})
+    rows = {k for key in free for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in keys}
+    sides = {key: (other, *AT_SIDE[name][1:]) for key in free for other in keys
+             if (name := helper.by_key[key]["id"]) in AT_SIDE and helper.by_key[other]["id"] == AT_SIDE[name][0]}
+    apart = {*free, *(other for other, *_ in sides.values())}
+    apart |= {partner(helper, key) for key in keys} - {None}
+    keys = [key for key in keys if key not in apart | rows]
+    pairs = {key: (key, *also) for key in keys
+             if (also := tuple(k for k in WITH_IT.get(helper.by_key[key]["id"], ()) if k in keys))}
+    keys = [key for key in keys if not any(key in pair[1:] for pair in pairs.values())]
+    walls = {key for key in keys if key in pairs or helper.by_key[key]["id"] in {*helper.towers, *helper.floor}}
+    size = next((ROOMY[station] for key in free if (station := helper.by_key[key]["id"]) in ROOMY), None)
+    around, middle = share_out(keys, keys if size else walls)
+    if any(helper.by_key[key]["id"] in ON_TABLE for key in middle):
+        around, middle = share_out(keys, walls | {key for key in keys if helper.by_key[key]["id"] in ON_TABLE})
+    around = [pairs.get(key, key) for key in around]
     giants = len(free) > 1
     if giants:  # more wall than its machines need: a bench between each two
         if len(free) > len(GIANTS_AT):
             raise ValueError(f"no place for {free[len(GIANTS_AT):]}")
         around = [one for key in around for one in (key, None)][:-1]
-    niches, lobby = len(around), GIANTS_LOBBY if giants else LOBBY
-    bays = [Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0))
+    for key in free:
+        if (row := tuple(k for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in rows)):
+            at = BESIDE_AT[helper.by_key[key]["id"]]
+            around[at:at + giants] = [row]  # among giants instead of a bench
+    niches, lobby = len(around), (GIANTS_LOBBY if giants else LOBBY) + FURTHER.get(era, 0.0)
+    bays = [Bay(row=[floor_box(helper, one) for one in key]) if isinstance(key, tuple)
+            else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0),
+                     table=taken(helper, key))
             if key else Bay(bench=True) for key in around]
-    plan = Plan(bays, GIANTS if giants else None)
+    plan = Plan(bays, GIANTS if giants else size)
     shell = room_shell(plan, bays)
     shell.draw(kit, "shell", columns=17)
     stops = [entrance_stop(plan.z - 1.0)]
     for k, key in enumerate(around):
         niche(kit, helper, stops, shell, k, key, bays[k])
+    along = stops[1:]
     for k, holes in enumerate(shell.openings):
         for hole in holes[1:]:
             skylight(kit, shell, k, hole, 0.09, 0.5, 0, "frost")
@@ -1231,9 +1412,14 @@ def room(kit, helper, era=2):
     for key, (x, z, turn) in zip(free, GIANTS_AT if giants else [(0, plan.z * 0.36, 0)]):
         with kit.at(x, 0, z, turn):
             obstacles += centrepiece(kit, helper, stops, key)
+        if key in sides:
+            other, dx, dz, turned_by = sides[key]
+            with kit.at(x + dx, 0, z + dz, turned_by):
+                obstacles += centrepiece(kit, helper, stops, other)
+    stand_clear(along, obstacles)
     eye(kit, shell, 2.0, 3.88)
-    size = plan.x / 5.1
-    kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * size, 3.4 * size, 85 * size**2, (0.82, 0.92, 1))  # daylight under the pane
+    pane = plan.x / 5.1
+    kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * pane, 3.4 * pane, 85 * pane**2, (0.82, 0.92, 1))  # daylight under the pane
     cornice(kit, shell)
 
     # The way back to the aula, behind the visitor.
@@ -1244,10 +1430,10 @@ def room(kit, helper, era=2):
     end = far + out * (threshold - WALL - far[:, 2])[:, None]
     tube_between(kit, "shell", far, end)
     doorway(kit, end, out, "shell", ((1.0, 0.95, 0.88), 0.9))
-    lamp = threshold - 1.3
-    kit.area(0, 2.3, lamp, (0, -1, 0), 0.6, 0.6, 45, (1, 0.88, 0.72))
-    turned(kit, "lamp", [(0, 2.32), (0.36, 2.32)], 0, lamp, sides=28)
-    turned(kit, "white", [(0.36, 2.3), (0.41, 2.3), (0.41, 2.6)], 0, lamp, sides=28)
+    for lamp in [threshold - 1.3 - 3.2 * i for i in range(1 + round(FURTHER.get(era, 0.0) / 3.2))]:
+        kit.area(0, 2.3, lamp, (0, -1, 0), 0.6, 0.6, 45, (1, 0.88, 0.72))
+        turned(kit, "lamp", [(0, 2.32), (0.36, 2.32)], 0, lamp, sides=28)
+        turned(kit, "white", [(0.36, 2.3), (0.41, 2.3), (0.41, 2.6)], 0, lamp, sides=28)
 
     # The floor runs on into the niches, and as a tongue to the doorway.
     turns = np.linspace(0, math.tau, 257)
@@ -1300,6 +1486,15 @@ def room(kit, helper, era=2):
         "walk": {"outline": room_outline(plan, threshold), "obstacles": obstacles, "stops": stops,
                  "door": [0, threshold]},
     }
+
+
+def stand_clear(stops, obstacles, gap=0.3):
+    """Moves those who would stand in what is in the middle closer to what they look at."""
+    for stop in stops:
+        look, stand = np.array(stop["look"])[[0, 2]], np.array(stop["stand"])
+        while any(math.hypot(*(stand - (x, z))) < r + gap for x, z, r in obstacles) and math.hypot(*(stand - look)) > 1.4:
+            stand = stand + 0.05 * (look - stand) / math.hypot(*(look - stand))
+        stop["stand"] = stand.tolist()
 
 
 def room_outline(plan, threshold):

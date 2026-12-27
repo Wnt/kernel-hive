@@ -19,7 +19,34 @@ KEY = (30, 30, 32)
 TOP = (6.4, 5.0)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#17181a", "black": "#0e0e0f", "void": "#050506", "gold": "#b39a5a", "rubber": "#1b1b1c", "blue": "#8fb4dc", "lime": "#b9cc62",
-          "green": "#58e23c", "ledoff": "#7d828b", "ledgrey": "#8f9088", "red": "#a8221c", "cord": "#18181a", "tongue": "#1c1c1e", "well": "#141415", "mint": "#35c496", "vgablue": "#1f45b8", "badge": "#3a3b3f", "flange": "#7d756c", "teal": "#227a72", "supply": "#a5afb4", "lip": "#e4edf8", "lampoff": "#121214", "lens": "#a9b0a4", "lensgreen": "#2f7d4a", "bright": "#f0f1f2"}  # fmt: skip
+          "green": "#58e23c", "ledoff": "#7d828b", "kledoff": "#4b4e53", "tray": "#2c2d2f", "wheel": "#3f4144", "ledgrey": "#7c7e7a", "red": "#a8221c", "cord": "#18181a", "tongue": "#1c1c1e", "well": "#141415", "mint": "#35c496", "vgablue": "#1f45b8", "badge": "#3a3b3f", "flange": "#7d756c", "teal": "#227a72", "supply": "#b0b7ba", "lip": "#e4edf8", "lampoff": "#121214", "lens": "#a9b0a4", "lensgreen": "#2f7d4a", "bright": "#f0f1f2"}  # fmt: skip
+
+
+def tiles(a, n=512):
+    """Two tiles for `speck`: silver paint with fine metal flakes, and galvanised sheet with its crystals and long rolling marks."""
+    import numpy as np
+
+    rng = np.random.default_rng(58)
+    v = 238 + rng.normal(0, 6, (n, n))
+    v[rng.random((n, n)) < 0.03] += 15
+    v[rng.random((n, n)) < 0.03] -= 20
+    crystal = np.zeros((n, n))
+    for size, depth in ((6, 1.6), (12, 1.8), (20, 1.4)):  # patches that meet at sharp edges, like zinc spangle
+        q = n // size
+        px, py, tone = rng.random((q, q)), rng.random((q, q)), rng.normal(0, depth, (q, q))
+        yy, xx = np.mgrid[0:n, 0:n] / size
+        best = np.full((n, n), 9.0)
+        patch = np.zeros((n, n))
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                cx, cy = np.floor(xx).astype(int) + i, np.floor(yy).astype(int) + j
+                d = (cx + px[cy % q, cx % q] - xx) ** 2 + (cy + py[cy % q, cx % q] - yy) ** 2
+                near = d < best
+                best, patch = np.where(near, d, best), np.where(near, tone[cy % q, cx % q], patch)
+        crystal += patch
+    crystal += rng.normal(0, 1.6, (n, 1)) + rng.normal(0, 2, (n, n)) + 240
+    for name, t in (("d5_flake", v), ("d5_zinc", crystal)):
+        art.Image.fromarray(np.clip(t, 0, 255).astype("uint8")).convert("RGB").save(f"{a}/{name}.png")
 
 
 def poly(d, pts, k, ox, oy, fill):
@@ -360,6 +387,7 @@ def artwork(a):
         r = at.add(art.Image.new("RGB", (18, 18), c))
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.convert("RGB").save(f"{a}/d5_plates.png")
+    tiles(a)
     port = signs()
     half = port.height // 2
     prints = (("signs1", port.crop((0, 0, port.width, half))), ("signs2", port.crop((0, half, port.width, 2 * half))),

@@ -46,7 +46,7 @@ def dsub(m, arts, name, x, z, w, screw, nuts):
     """Rear D connector: steel flange, shell, face; `screw` is the spacing of its two holes."""
     y = REAR - 2.9
     face = dee(x, z, w)
-    out = [block("flange", x - screw / 2 - 4.2, x + screw / 2 + 4.2, y - 1, y, z - 6.2, z + 6.2, m["steel"]),
+    out = [block("flange", x - screw / 2 - 4.2, x + screw / 2 + 4.2, y - 1, y, z - 6.2, z + 6.2, m["under_galv"]),  # tin: no baked shade, which turned it black in its recess
            shell(m, face, 0.6, y - 0.2, REAR + 2.6, 5.5)]  # fmt: skip
     deep = REAR - 2.6 if name == "db25m" else REAR + 2.2
     out.append(pic(m, arts, name, geo.xz(face, deep), (x, deep, z), (-1, 0, 0), (0, 0, 1), "underprint"))
@@ -145,25 +145,66 @@ def left(m, arts):
     return out
 
 
+MOUTH = -7.0  # the plane behind the bezel, where the dust flap stands
+ROOM = (168, 264, 43.4, 52.8)  # y and z of the drive's room behind it
+
+
 def drive(m):
     """Front of the disk drive, looking along +x from its origin (cheek plane, y and z of the case)."""
     rim = [soft(notch(d), (max(0.3, 1.6 - d),) * 12, 2) for d in (0.75, 1.0, 1.9, 2.1)]
-    loops = [geo.yz(rim[0], -4), geo.yz(rim[0], -0.5), geo.yz(rim[1], -0.2), geo.yz(rim[2], -0.2), geo.yz(rim[3], -0.6), geo.yz(rim[3], -3.4)]
+    loops = [geo.yz(rim[0], -4), geo.yz(rim[0], -0.5), geo.yz(rim[1], -0.2), geo.yz(rim[2], -0.2), geo.yz(rim[3], -0.6), geo.yz(rim[3], MOUTH), geo.yz(rim[0], MOUTH)]
     ring = geo.loft("bezel", loops, m["rim"], False, False)
     top = max(ring.data.polygons, key=lambda p: p.center.x)
     if top.normal.x < 0:
         ring.data.flip_normals()
-    out = [ring]
-    # the dark slot behind the rim, the shutter in its notch
-    face = block("fill_slot", -6.4, -3.3, 166.2, 265.8, 31.4, 58, m["void"])
-    shutter = geo.loft("shutter", [[Vector((x, y, z)) for x, z in ((-3.4, 45.4), (-1.1, 45.4), (-3.4, 34.2))] for y in (197.7, 233.3)], m["rim"])
-    brow = block("shutter", -3.6, -2.2, 197.7, 233.3, 51.0, 54.8, m["rim"])
+    # both finger notches run in as slopes to the slot
+    scoops = [geo.prism("shutter", pts, "y", 197.2, 233.8, m["rim"]) for pts in ([(-1.0, 55.2), (MOUTH, 50.5), (MOUTH, 55.2)], [(-1.0, 34.1), (MOUTH, 34.1), (MOUTH, 44.3)])]
     gap = block("fill_gap", -6, -3.2, 165.6, 266.4, 31, 58.4, m["void"])
-    geo.cut(gap, [geo.prism("k", soft(notch(0.9), (0.6,) * 12, 1), "x", -20, 5, None)])
+    geo.cut(gap, [geo.prism("k", soft(notch(0.9), (0.6,) * 12, 1), "x", -20, 5, None), geo.prism("k", eject(0.6), "x", -20, 5, None)])
     p = eject(0)
     key = geo.loft("eject", [geo.yz(p, -5), geo.yz(p, 1.2), geo.yz(grow(p, -0.5), 1.7)], m["rim"])
-    back = block("fill_eject", -5.4, -3.4, 238, 261, 31, 41, m["void"])
-    return [*out, face, shutter, brow, gap, key, back]
+    back = block("fill_eject", -9.4, -8.4, 238, 261, 31, 41, m["void"])
+    return [ring, *scoops, gap, key, back, *mouth(m)]
+
+
+def mouth(m):
+    """Dust flap across the slot, with its two cut lower corners, and what stands behind it: guides, hub and head arm."""
+    y0, y1, z0, z1 = ROOM
+    leaf = [(168.6, 45.0), (173.4, 45.0), (173.4, 44.1), (258.6, 44.1), (258.6, 45.0), (263.4, 45.0), (263.4, 51.1), (168.6, 51.1)]
+    out = [geo.prism("dustflap", leaf, "x", MOUTH - 1.3, MOUTH - 0.1, m["rim"])]
+    room = block("fill_room", MOUTH - 48, MOUTH - 0.1, y0, y1, z0, z1, m["void"])
+    bm = geo.bmesh.new()  # its front is open and it is seen from inside
+    bm.from_mesh(room.data)
+    geo.bmesh.ops.delete(bm, geom=[max(bm.faces, key=lambda f: f.calc_center_median().x)], context="FACES")
+    geo.bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
+    bm.to_mesh(room.data)
+    bm.free()
+    out.append(room)
+    for a, b in ((y0 + 0.1, y0 + 4), (y1 - 4, y1 - 0.1)):
+        out.append(block("driveworks", MOUTH - 46, MOUTH - 9.5, a, b, z0 + 0.1, z0 + 2.6, m["black"]))
+    out.append(geo.cylinder("driveworks", 12.5, z0 + 0.1, z0 + 1.6, "z", m["steel"], (MOUTH - 40, 216), 20, 0))
+    out.append(block("driveworks", MOUTH - 47, MOUTH - 20, 209, 223, z1 - 2.4, z1 - 0.6, m["galv"]))
+    return out
+
+
+def controls(top, pc, mon):
+    """Lamps, dust flap and eject button; desk mm. The upper edge of the flap is its hinge, it swings inwards."""
+    from commodore_live import named
+
+    from machines.atarist import AT_MON, AT_PC
+
+    def at(p, o=AT_PC):
+        return tuple(round(a + b, 2) for a, b in zip(p, o, strict=True))
+
+    y = (ROOM[0] + ROOM[1]) / 2
+    return {
+        "lamp_power": {"of": "computer", "parts": named(top, "powerlens"), "at": at(deck(-220.5, 13.6, 0)), "on": "#ff2a3c"},
+        "lamp_fd0": {"of": "computer", "parts": named(top, "drivelens"), "at": at(strip(197.1, 11.7, 0)), "on": "#ff2a3c"},
+        "lamp_monitor": {"of": "monitor", "parts": named(mon, "led"), "at": at((101.2, 0, 52.1), AT_MON), "on": "#5cff3c"},
+        "flap_fd0": {"of": "computer", "parts": named(pc, "dustflap"), "at": at((238 + MOUTH - 0.1, y, 51.1)), "name": "Dust flap of the disk drive",
+                     "open": {"axis": (0, 1, 0), "deg": 84, "time": 0.2}},
+        "button_eject": {"of": "computer", "parts": named(pc, "eject"), "at": at((239.7, 249.4, 36.5)), "press": (-2.5, 0, 0), "works": "flap_fd0", "name": "Eject button"},
+    }  # fmt: skip
 
 
 def right(m, arts):
@@ -177,11 +218,7 @@ def front_marks(m, arts):
     """Badge and disk mark of the strip: they leave with the top moulding."""
     up = strip(0, 1, 0) - strip(0, 0, 0)
     pts = [strip(x, s, -0.62) for x, s in ((121, 20.3), (213, 20.3), (223, 30.3), (131, 30.3))]
-    run = deck(0, 1, 0) - deck(0, 0, 0)
-    drive_lamp = [strip(x, q, -0.4) for x, q in ((191.6, 10.8), (201.0, 10.8), (202.6, 12.6), (193.2, 12.6))]
-    power_lamp = [deck(x, q, -0.4) for x, q in ((-226.4, 12.6), (-216.4, 12.6), (-214.6, 14.6), (-224.6, 14.6))]
-    lamps = [pic(m, arts, "lamp", drive_lamp, strip(197.1, 11.7, -0.4), (1, 0, 0), up), pic(m, arts, "lamp", power_lamp, deck(-220.5, 13.6, -0.4), (1, 0, 0), run)]
-    return [*lamps, pic(m, arts, "badge", pts, strip(172, 25.3, -0.62), (1, 0, 0), up, "badge"), mark(m, arts, "i_floppy", strip(217.6, 14.0, 0.1), (1, 0, 0), up)]
+    return [pic(m, arts, "badge", pts, strip(172, 25.3, -0.62), (1, 0, 0), up, "badge"), mark(m, arts, "i_floppy", strip(217.6, 14.0, 0.1), (1, 0, 0), up)]
 
 
 def side_ports(m):

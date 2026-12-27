@@ -15,7 +15,7 @@
           "class": "retro",
           "estimated": "~2-3m",
           "automation": "full",
-          "produces": "MSX-DOS 2 boot disk staged (MAME nms8250, MSX2)",
+          "produces": "Compor and Aackodraw disk staged (MAME nms8250, MSX2)",
           "flags": []
         }
       }
@@ -41,7 +41,7 @@
   "render": {
     "signalOrder": 92,
     "stationsManifestOrder": 90,
-    "stationsManifestPrelude": "\n# msx2 \u2014 Philips NMS 8250 (MSX2), host-native MAME nms8250, MSX-DOS 2 on the internal floppy.\n",
+    "stationsManifestPrelude": "\n# msx2 \u2014 Philips NMS 8250 (MSX2), host-native MAME nms8250, a word processor and a drawing program on the internal floppy.\n",
     "bringUpGroup": 6,
     "bindingOrder": 107,
     "bindingPrelude": "",
@@ -149,15 +149,15 @@
     "accent": "#376ca8",
     "eraSoftware": [
       "MSX-BASIC",
-      "MSX-DOS 2.2",
-      "disk tools"
+      "Compor word processor",
+      "Aackodraw & Paint"
     ],
     "periodBrowser": "none \u2014 pre-web 8-bit era",
     "iconicApps": [
       "MSX-BASIC"
     ],
     "blurb": "A home-computer standard instead of a single vendor machine \u2014 BASIC in ROM, cartridges, disks and MSX-DOS shared across machines from Sony, Panasonic, Philips and others.",
-    "notes": "Host-native station: MAME 0.289's nms8250 driver (Philips NMS 8250, ordinary MSX2 with one internal WD2793 floppy drive) runs on the host (drawshm frames, ctlsock keys, FIFO audio), no QEMU and no guest OS. -flop1 is the staged MSX-DOS 2 (English) system disk (file-hunter.com mirror, sha256 in docs/lab/MSX2-WAVE.md). Keyboard-only exhibit (pointer transport none), like samcoupe/apple2e. See docs/lab/MSX2-WAVE.md for the record-wave ledger."
+    "notes": "Host-native station: MAME 0.289's nms8250 driver (Philips NMS 8250, ordinary MSX2 with one internal WD2793 floppy drive) runs on the host (drawshm frames, ctlsock keys, FIFO audio), no QEMU and no guest OS. -flop1 is a disk with a word processor and a drawing program (docs/guests/msx2.md). Keyboard-only exhibit (pointer transport none), like samcoupe/apple2e. See docs/lab/MSX2-WAVE.md for the record-wave ledger."
   },
   "emulator": {
     "family": "MAME",
@@ -174,7 +174,7 @@
     "snapshot": null,
     "mouse": "N/A - keyboard-only exhibit (pointer transport none)",
     "keyboard": "PROVEN 2026-09-20 (landing stream, dark-launch rig, REAL BROWSER): the production path -- SH_INPUT_BACKEND=mamesock, SH_MAMESOCK_KEYMAP=msx2.keymap (mame-keymap.py, 88/102 fields matched), SH_KEY_MIN_HOLD_MS/GAP_MS=40/40, MAME_CTL_KEY_EXCL=:KEY (the 8255 PPI matrix IS host-CPU-scanned, like the SAM Coupe's) -- typed `PRINT 1+1` through the real SPA at /os/msx2, byte-perfect, Enter executed it, \"2\" printed, fresh \"Ok\" returned; daemon counters mamesock accepted=35 dropped=0 overflow=0 unmapped=0. MAME's natural-keyboard ctlsock verbs (POST/CODE) were also proven earlier (smoke stream) but are NOT the production path -- superseded by this measurement.",
-    "fixture": "Philips NMS 8250 (MSX2) cold boot to MSX-BASIC's \"Ok\" prompt on a solid blue SCREEN 0 field (\"MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 1.0 / Ok\"). MEASURED 2026-09-20: same frame with the MSX-DOS 2 boot disk present in -flop1 -- the machine does not auto-boot into MSX-DOS 2 from this prompt; DOS2 needs its own cartridge ROM (the built-in disk ROM is DOS1, per the \"Disk BASIC version 1.0\" banner) and is explicitly OUT OF SCOPE for this wave (operator decision, see docs/lab/MSX2-WAVE.md). The shipped rest scene is MSX-BASIC 2.1 with the disk present. resetMode=relaunch (cold boot every time); no golden savestate baked (MACHINE_SUPPORTS_SAVE on msx/msx2.cpp unconfirmed, OPEN)."
+    "fixture": "Philips NMS 8250 (MSX2) cold boot to MSX-BASIC's \"Ok\" prompt on a solid blue SCREEN 0 field (\"MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 1.0 / Ok\"). The disk in the drive holds Compor (word processor) and Aackodraw & Paint; it has no AUTOEXEC.BAS, so the machine stays at Ok. resetMode=relaunch (cold boot every time); no golden savestate baked (MACHINE_SUPPORTS_SAVE on msx/msx2.cpp unconfirmed, OPEN)."
   },
   "migrationExceptions": [],
   "notes": [

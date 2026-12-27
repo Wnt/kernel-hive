@@ -1,6 +1,6 @@
 # IBM PC 300PL type 6862 with the G42 display: what each detail is modelled from
 
-Code: `pc300pl.py`, `pc300pl_case.py`, `pc300pl_rear.py`, `pc300pl_monitor.py`, `pc300pl_input.py`, `pc300pl_legends.py`, `pc300pl_art.py`.
+Code: `pc300pl.py`, `pc300pl_live.py`, `pc300pl_case.py`, `pc300pl_rear.py`, `pc300pl_monitor.py`, `pc300pl_input.py`, `pc300pl_legends.py`, `pc300pl_art.py`.
 Seller photos are private references for comparison only: neither in this repo nor on any page.
 Short names: A = `ebay-2026-12-22/ibm-pc300pl/158112613172` (all sides, inside; plastic badly yellowed), B = `.../267801798973` (straight front and rear, true colour),
 M = `.../287687017715` (G42 display), K = `.../407355730372` (KB-7953). UM = IBM's user guide for types 6862/6892 (rear ports p. 14, size p. 18, ScrollPoint p. 37-38). AD = IBM's announcement sheet for the 6862.
@@ -61,11 +61,11 @@ MEASURED = printed in a document or a connector standard; SCALED = measured in a
 | G42 lit picture | 274 x 203 mm, black border 7 mm at the sides, 4 mm above and below | M/02 (lit); the camera fit gave 270-273 x 200-203 | SCALED, +-2 % |
 | G42 bezel recess | 314 x 209 mm rim, side walls slope 22 mm in | M/02 | SCALED |
 | G42 badge | IBM eight bars, 29 mm wide, dark blue | M/02 | SCALED, traced bars |
-| G42 controls | 8 lamps with signs (trapezoid, pincushion, height, up-down, sideways, width, brightness, contrast), minus, plus and blue enter in dished hollows, arrows facing each other, 17 mm power button, green lamp | M/01, M/02 | SCALED |
+| G42 controls | 8 lamps with signs (trapezoid, pincushion, height, up-down, sideways, width, brightness, contrast), minus, plus and blue enter in dished hollows, arrows facing each other, 17 mm power button, power lamp | M/01, M/02 | SCALED |
 | G42 side | bezel 45 mm, bellied shell, two ribbed boxes that come straight out of the shell with no gap under it, two latch notches | M/03 only, oblique | ESTIMATE of depths. PENDING: request 87 |
-| G42 rear | vertical ribs with square vents, label recess, cord recess with two dark openings side by side and the collars of the cords, plain foot plate | M/04 (part of the rear) | details SCALED, whole width and height ESTIMATE. PENDING: request 87 |
+| G42 rear | vertical ribs with square vents, label recess, cord recess that ends under the rule before the label's right column, with two dark openings side by side and the collars of the cords, plain foot plate | M/04 (part of the rear) | details SCALED, whole width and height ESTIMATE. PENDING: request 87 |
 | G42 top and stand | plain top; low pedestal on an oblong foot | the display in the AD picture (small), which is a sister model, not a G42 | ESTIMATE. PENDING: request 87 |
-| G42 rating label | 6540-02N, main lines; serial number and date of manufacture left blank (the photographed ones: 14 October 1997 in M/04, 12 November 1997 in `muut-lahteet-2026-12-22/pc300pl/naytto-g42-subito-3.jpg`) | M/04 | SCALED |
+| G42 rating label | 6540-02N, main lines; serial number and date of manufacture left blank (the photographed ones: 14 October 1997 in M/04, 12 November 1997 in `muut-lahteet-2026-12-22/pc300pl/naytto-g42-subito-3.jpg`) | M/04; the IBM panel at the left end, cut off in M/04, from the same subito photo | SCALED |
 | G42 cords | fixed grey mains cord with ribbed relief and Schuko plug; video cord with ferrite and HD-15 plug | M/04, M/05 | SCALED; lengths ESTIMATE |
 | KB-7953, outside | 452 x 163 mm | K/01 through the 19.05 mm key pitch | SCALED |
 | KB-7953 case | raised main plate over a wider rear plate, stepped at the left rear and at the number pad; level grooves along the rear edge | K/01, K/03; V/keyboard (rear edge, three quarter view) | SCALED; heights ESTIMATE, the side profile frame is blurred and gives no height. PENDING: request 89 |
@@ -120,7 +120,7 @@ Set-up: machine B (eBay 267801798973), whose rear and CD-ROM drive are those of 
 | Hard disk | IBM DPTA-373420, 34.2 GB: named by B/07; body of the 3.5 in form | B/07; place under the CD-ROM drive V/runko-edesta | label (its layout, speed and voltages too), board and underside ESTIMATE. PENDING: request 329 |
 | Power supply | 147 x 134 x 100 mm, Delta Electronics DPS-145PB; label lines as far as readable: model number and currents are blurred, so uncertain | B/03; vents of the front V/virtalahde (an Astec, so ESTIMATE) | SCALED +-5 mm |
 | Front fan | 92 mm Nidec BETA V in a cream holder with a tray for wires | B/03, V/tuuletin | fan SCALED, holder simplified |
-| Zinc of the chassis | two tones: #909397 on everything that is hidden while the cover is on, #a0a3a7 on the rear and the underside, in the closed model too | B/03: front rim and centre wall read 0.90 of the CD-ROM drive's top, the shaded left rim 0.74, the lit rear rim 1.1; the model gives 0.87 to 0.95 all round, in even light; A/06, A/08, B/06 for the rear | by eye against the drives |
+| Zinc of the chassis | two tones: #909397 on everything that is hidden while the cover is on, #b0b2b2 on the rear and the underside, in the closed model too (was #a0a3a7, which came out blue-grey and too dark beside B/06 and A/08) | B/03: front rim and centre wall read 0.90 of the CD-ROM drive's top, the shaded left rim 0.74, the lit rear rim 1.1; the model gives 0.87 to 0.95 all round, in even light; A/06, A/08, B/06 for the rear | by eye against the drives |
 | Closed rear | sheet darkened from #bcbeba to #a0a3a7 | A/06, A/08, B/06 show a mid-grey sheet, clearly darker than the port plate | by eye beside B/06 |
 | Folded rims | rear 14.5 mm with two 26 mm latch cut-outs and bent tongues, a half-round bite and one screw behind the ribbed module; front 14.5 to 17.5 mm; left 10.3 mm, broken over 28 mm; right 5.8 mm inward and 3.6 mm outward, with gaps at the bolt and beside the supply | B/03 (scale 2.9 px/mm, from the 395 mm depth), A/12 | SCALED +-2 mm; left is about 1 mm and right 2 to 3 mm narrower than in the photo, so that board, cage and supply can pass |
 | Top of the centre wall | 8.5 mm wide in front, 4 mm beside the riser card, with a lug screwed over the rear rim | B/03 | SCALED +-1 mm |
@@ -137,3 +137,23 @@ Set-up: machine B (eBay 267801798973), whose rear and CD-ROM drive are those of 
 |---|---|
 | b3 | B/03 |
 | a13 | A/13 |
+
+## Lamps and parts that open
+
+LGS = LG's service manual for the CRD-8320B and CRD-8322B, LGO = its owner's manual, both on bitsavers (`pdf/lg/cdrom/CRD-8322B_32X_ATA`). UM p. 30 = the page "controls and status indicators" of IBM's user guide.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| `lamp_power` | upper of the three holes under the power button; dark hole when off, yellow-green #a3ee1e when lit | meaning UM p. 30; a running 6562 shows a yellow-green lamp there, V/case 6562-edesta-luukku-auki | READ; hue off that small frame, tone taken from the G42 |
+| `lamp_hd` | middle hole: the disk's heads move, or it reads or writes | UM p. 30; sign B/01 | READ; colour ESTIMATE |
+| `lamp_net` | lower hole: network activity, on models with Ethernet on the board | UM p. 30; sign B/01 | READ; colour ESTIMATE |
+| `lamp_fd0` | the hole inside the metal rim under the diskette slot | UM p. 30; B/02 | READ; colour ESTIMATE |
+| `lamp_cd` | grey-violet window 5 x 1.9 mm: lights while the drive starts a disc and while it reads | LGS p. 2, LGO; unlit lens B/01 | READ; colour ESTIMATE (green), neither manual names it |
+| `lamp_socket`, `lamp_link` | the two lamps of the network socket at the rear, yellow left and green right | UM p. 14 "Yellow LED", "Green LED"; A/07 | colours READ; which one is the link and which the traffic ESTIMATE |
+| `lamp_monitor` | dark dot when off, yellow-green when lit | M/02, M/01 (lit; brightest pixel 163, 240, 23); unlit on `muut-lahteet-2026-12-22/pc300pl/naytto-g42-subito-1.jpg` | READ. It was drawn lit before |
+| `lamp_adjust_0` to `_7` | the eight dots over the signs of the picture settings, from the left; one lights while its setting is chosen | dark on a running display M/01, M/02 | meaning by the signs under them; colour ESTIMATE |
+| `lamp_num`, `lamp_caps`, `lamp_scroll` | three greenish lenses over their names | K/01 | place and lens READ; lit green ESTIMATE |
+| `tray_cd` | the tray door with "32X MAX" and the tray behind it: hollow for 120 mm, step for 80 mm, wide opening from the middle to the rear, two holes, raised channel behind; comes out 122 mm in 1.6 s | exploded view LGS p. 16 (parts 002, 003, 007), Fig. 1-2 | shape by the drawing; sizes from the disc; travel, time and colour of the tray ESTIMATE |
+| `button_cd` | right-hand button, "open/close/stop" | LGS p. 2, item 7 | READ |
+| `flap_fd0` | black shutter 92 x 6 mm behind the slot of the bezel, turns in and up about its upper edge; the real slot of the drive behind it | B/02 and V/logos sisar6862-ibm-ja-nimikaistale, brightened: a plate fills the slot and leaves only the lower corners free; V/case 6562-etu-vasen-virtanappi with a diskette in its place | plate READ; its hinge, angle and speed ESTIMATE |
+| `button_fd0` | blue button, "Diskette Eject Button" | UM p. 30 | READ; travel 2 mm ESTIMATE |

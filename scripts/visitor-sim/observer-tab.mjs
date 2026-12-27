@@ -59,7 +59,7 @@ async function main() {
   const station = a.get('station');
   if (!station) throw new Error('--station is required');
   const ms = durationMs(a.get('duration') ?? '3m');
-  const galleryUrl = (a.get('gallery-url') ?? 'https://kernelhive.madekivi.fi').replace(/\/$/, '');
+  const galleryUrl = (a.get('gallery-url') ?? 'https://kernelhive.fi').replace(/\/$/, '');
   const storageState = a.get('storage-state') ?? path.join(HERE, 'visitor-sim-runs', 'invite-session.json');
   if (!fs.existsSync(storageState)) {
     throw new Error(`no session at ${storageState} — run visitor-sim once with --invite first, or pass --storage-state`);

@@ -13,6 +13,7 @@ import ports
 from commodore import rounded
 
 from machines import xpst_input_art as print_art
+from machines import xpst_live as live
 
 U = kb.U
 CW, CD, NOSE = 462.0, 167.0, 15.0
@@ -21,7 +22,7 @@ TOP = (5.9, 5.0)
 NAV, PAD, FIELD = 15.35 * U, 18.7 * U, 22.7 * U
 KY = 60.0  # rear edge of the key field
 RN = 26.3  # number row below the top of the function row
-SINK = 4.6
+SINK = 3.2
 CORD = (52.0, CD / 2, 17.0)  # where the cord leaves the case
 
 
@@ -166,7 +167,7 @@ def case(m):
     t = [(NAV - g, -yc - g), (NAV + 3 * U + g, -yc - g), (NAV + 3 * U + g, -yb + g), (NAV + 2 * U + g, -yb + g),
          (NAV + 2 * U + g, -ya + g), (NAV + U - g, -ya + g), (NAV + U - g, -yb + g), (NAV - g, -yb + g)]  # fmt: skip
     cuts.append(seat(geo.prism("well", ports.rounded(t, 1.4, 2), "z", -5, 30, None)))
-    geo.cut(ob, cuts, m["dark"])
+    geo.cut(ob, cuts, m["board"])
     return ob
 
 
@@ -269,9 +270,13 @@ def keyboard(m, arts):
     r, asp = arts["dellk"]
     out.append(geo.decal("d_dell", 26, 26 / asp, on_top(x0 + 16.5 + 13, 68.5), (1, 0, 0), up, m["decal"], r))
     r, asp = arts["quietkey"]
-    out.append(geo.decal("d_qk", 24.6, 24.6 / asp, on_top(x0 + 45 + 12.3, 68.0), (1, 0, 0), up, m["decal"], r))
+    out.append(geo.decal("d_qk", 27.5, 27.5 / asp, on_top(x0 + 45 + 13.8, 68.0), (1, 0, 0), up, m["decal"], r))
     x = PAD + 2 * U - FIELD / 2
     out.append(rounded(m, arts, "leds", 77, 23, 3, on_top(x, 53.5, 0.1), (1, 0, 0), up))
+    for i, n in enumerate(("num", "caps", "scroll")):  # a flat bar over its printed place, 0.3 mm proud
+        ob = geo.box("kled", (3.0, 0.9, 0.5), (0, 0, -0.2), m["ledoff"], 0.12, 1)
+        geo.move(ob, (0, 0, 0), (SLOPE, 0, 0))
+        out += live.tag("lamp_" + n, geo.move(ob, on_top(x - 29.6 + 25.4 * i, 53.5 + 5.9)))
     p = geo.rrect(77.4, 23.4, 3.2, 3)
     out.append(geo.tube("lrim", [on_top(x + a, 53.5 + b, 0) for a, b in [*p, p[0]]], 0.28, m["groove"], 4, 1))
     out += underside(m, arts)
@@ -282,7 +287,7 @@ def keyboard(m, arts):
 def far(mat):
     pts = [(-CD / 2 + 3, 0), (-CD / 2, 8), (-CD / 2 + 6, NOSE), (CD / 2, ztop(CD / 2)), (CD / 2, 0)]
     f = KY - RN - 5 * U
-    top = [(f, ztop(f) - 2), (f + 3, ztop(f) + 5.6), (KY - 2, ztop(KY) + 6.4), (KY, ztop(KY) - 2)]
+    top = [(f, ztop(f) - 2), (f + 3, ztop(f) + 7), (KY - 2, ztop(KY) + 7.8), (KY, ztop(KY) - 2)]
     out = [geo.prism("f", pts, "x", -CW / 2, CW / 2, mat)]
     for a, b in ((0, 15 * U), (NAV, NAV + 3 * U), (PAD, FIELD)):
         q = (
@@ -290,8 +295,8 @@ def far(mat):
             if a < PAD
             else [
                 (f, ztop(f) - 2),
-                (f + 3, ztop(f) + 5.6),
-                (KY - RN - 2, ztop(KY - RN) + 6.4),
+                (f + 3, ztop(f) + 7),
+                (KY - RN - 2, ztop(KY - RN) + 7.8),
                 (KY - RN, ztop(KY - RN) - 2),
             ]
         )

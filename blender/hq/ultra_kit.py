@@ -80,6 +80,8 @@ class Kit:
         ob = geo.loft(
             "disc", [geo.yz([(y - r * math.cos(t), z + r * math.sin(t)) for t in turn(28)], x)], None, True, False
         )
+        if ob.data.polygons[0].normal.x > 0:  # a lone face has no outside: it had turned its back to the visitor
+            ob.data.flip_normals()
         ob = self.ink(ob, "white")
         u0, v0, u1, v1 = self.arts["in_" + name][0]
         lay = ob.data.uv_layers["art"].data

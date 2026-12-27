@@ -20,6 +20,7 @@ import pipeline as pl
 
 from machines import ibm5160_art as print_art
 from machines import ibm5160_kbd as kbd
+from machines import ibm5160_live as live
 from machines import ibm5160_monitor as mon
 from machines import ibm5160_mouse as mouse
 from machines import ibm5160_open as inside
@@ -120,7 +121,7 @@ def cables(m):
     r = 6.6  # the coil starts and ends on its own right-hand side, where the straight cord meets it
     out = [
         geo.tube("cord", [(bx, by - 4, bz), (bx, by + 5, bz - 3), (bx - 22, by + 20, 9), (side + 40, by + 30, 5), (side + 13, by + 56, 5), (a[0] + r, a[1] - 9, 5), (a[0] + r, a[1], a[2])], 2.5, c, 10, 6),
-        apple.coil("coil", [a, (side - 3, uy + 70, 8.2), (side - 5, uy + 220, 8.2), b], r, 2.45, 42, c, 6, 10),
+        apple.coil("coil", [a, (side - 3, uy + 70, 8.2), (side - 5, uy + 220, 8.2), b], r, 2.45, 42, c, 6, 9),
         geo.tube("cord", [(b[0] + r, b[1], b[2]), (b[0] + r, b[1] + 8, b[2] + 4), (side + 4, uy + 392, 6), (side + 34, uy + 452, 4.6), (side + 120, uy + 484, 4.6), (dx - 60, uy + 482, 6),
                           (dx - 8, uy + 470, 20), (dx, dy + 50, dz - 1), (dx, dy + 38, dz)], 2.5, c, 10, 6),
         *din_plug(m, dx, dy, dz),
@@ -129,7 +130,7 @@ def cables(m):
     vx, vz, vy = ux + rear.slot_x(6), rear.Z(45.5), uy + rear.BACK + 5.2
     out.append(geo.tube("video", [(ex, ey - 3, ez), (ex, ey + 10, ez - 1), (ex - 4, ey + 48, ez - 20), (ex - 12, ey + 86, 96), (ex - 34, ey + 104, 26),
                                   (ex - 84, ey + 118, 5.2), (ex - 170, ey + 134, 5.2), (vx + 34, ey + 128, 5.2), (vx + 3, vy + 98, 16), (vx, vy + 62, vz - 8),
-                                  (vx, vy + 46, vz), (vx, vy + 40, vz)], 3.6, c, 11, 6))  # fmt: skip
+                                  (vx, vy + 46, vz), (vx, vy + 40, vz)], 3.6, c, 10, 5))  # fmt: skip
     return out + video_plug(m, vx, vy, vz)
 
 
@@ -138,10 +139,14 @@ def mouse_cord(m):
     x, y, z = UNIT[0] + rear.slot_x(0), UNIT[1] + rear.BACK - 1.5, rear.Z(57.9)
     out, (px, py, pz) = mouse.serial_box(m, x, y, z)
     a, (cx, cy, cz) = math.radians(TURN), mouse.CORD
-    sx, sy, sz = MOUSE[0] + cx * math.cos(a) - cy * math.sin(a), MOUSE[1] + cx * math.sin(a) + cy * math.cos(a), MOUSE[2] + cz
+    sx, sy, sz = (
+        MOUSE[0] + cx * math.cos(a) - cy * math.sin(a),
+        MOUSE[1] + cx * math.sin(a) + cy * math.cos(a),
+        MOUSE[2] + cz,
+    )
     r = 2.1
     out.append(geo.tube("cord", [(sx, sy - 2, sz), (sx, sy + 9, sz - 0.4), (sx - 1, sy + 26, 7), (sx - 6, sy + 58, r + 0.8), (sx - 40, sy + 108, r + 0.6), (300, -40, r + 0.6), (278, 60, r + 0.6), (276, 240, r + 0.6),
-                                 (246, 340, r + 0.6), (160, 382, r + 0.6), (40, 390, r + 0.6), (-14, 390, r + 0.8), (-44, 384, 14), (px, 374, 48), (px, py + 26, pz - 8), (px, py + 12, pz), (px, py - 2, pz)], r, m["mcord"], 8, 6))  # fmt: skip
+                                 (246, 340, r + 0.6), (160, 382, r + 0.6), (40, 390, r + 0.6), (-14, 390, r + 0.8), (-44, 384, 14), (px, 374, 48), (px, py + 26, pz - 8), (px, py + 12, pz), (px, py - 2, pz)], r, m["mcord"], 8, 5))  # fmt: skip
     return out
 
 
@@ -193,7 +198,13 @@ def far_solids(m):
                     [(u0 + 161, 31, 36), (u0 + 470, 31, 36), (u0 + 470, 31.01, 123), (u0 + 161, 31.01, 123)], None)  # fmt: skip
     geo.cut(box, [hole], k)
     out = place([box, geo.box("f", (432, 360, 8), (0, 226, 1.5), k, 0)], UNIT)
-    return out + place(mon.far(k), MON) + place(kbd.far(k), KEYS) + place(mouse.far(k), MOUSE, TURN) + place(mouse.far_pad(k), PAD)
+    return (
+        out
+        + place(mon.far(k), MON)
+        + place(kbd.far(k), KEYS)
+        + place(mouse.far(k), MOUSE, TURN)
+        + place(mouse.far_pad(k), PAD)
+    )
 
 
 def build(a, arts):
@@ -201,7 +212,7 @@ def build(a, arts):
     cover = unit.bezel(m, arts) + unit.cover(m, arts)
     screws = rear.cover_screws(m)
     body = unit.base(m) + unit.drives(m, arts) + rear.panel(m, arts)
-    body.append(geo.box("fill_core", (470, 334, 126), (0, 222, 8), m["void"], 0))
+    body.append(live.recess(geo.box("fill_core", (470, 334, 126), (0, 222, 8), m["void"], 0), *unit.FD))
     parts, glass = mon.monitor(m, arts)
     keys = kbd.keyboard(m, arts)
     cords = cables(m)
@@ -219,7 +230,9 @@ def build(a, arts):
     if "--case" in sys.argv:  # the picture goes with the display
         glass["group"], glass["order"], glass["deg"] = "monitor", 1, 0.0
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(off["move"], 0.001)
+    rod = tuple(u + f + d for u, f, d in zip(UNIT, unit.FD, (live.XM, *live.ROD), strict=True))
     return {
+        "controls": live.controls({"system": body, "monitor": parts}, {"lever_fd0": rod}),
         "groups": {"system": body, "monitor": [], "keyboard": [], "mouse": mice, "cables": mlead},
         "glass": glass, "ground": paint(m["cream"]), "far": lambda: far_solids(m), "noao": (),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},

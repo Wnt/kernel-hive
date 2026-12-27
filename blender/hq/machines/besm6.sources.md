@@ -28,17 +28,18 @@ Frame of a cabinet: x along its front, y = 0 at the front of the posts, z from t
 | Frame, posts, sill, screws, holes | posts 47, window 952-1865, twelve screws | L1, L3, L4 | SCALED |
 | Panes | two that slide and overlap in the middle | L1, L2 | SEEN |
 | Rows of cards | four rows of 75 places, pitch 15; empty places as in London | L1 rectified; numbers 1-75 in M3 | COUNTED to about one place |
-| Ends of cards | two kinds: four lamps and four sockets; a column of small lamps | M3, L3, L4 | first kind SCALED, second ESTIMATE in its number of lamps |
-| Which card is where | the two kinds follow L1 in blocks | L1 | approximate, reflections hide part of BRUS and UVU |
-| Lit lamps | about one in four, orange | colour from a photo of a running machine (`habr2-08`) | pattern ESTIMATE; in London the lamps are dark |
+| Ends of cards | two kinds: four lamps and four sockets; two pale plates, each with four lamps and four small sockets numbered 4 to 1 | M3, L3, L4; the second kind counted and measured on L3, checked on M2 | SCALED |
+| Which card is where | the two kinds follow L1 in blocks; the rows of BRUS were counted again on L1 with M1 beside it | L1, M1 | approximate, to about two places; reflections hide part of BRUS and UVU |
+| Lamps on the cards | all dark; those that light: "Lamps and keys that work" | in London the lamps are dark | SEEN |
 | Label strips | places and heights; the large words | L1; words read: RP, RZ, BRCh, BRS, BRZ, M, BAZ, BS, BLUS, BSL (in Cyrillic) | SCALED; one letter of the word in UVU rows 1 and 2 and all small text are strokes |
+| Bit numbers over the lowest cards of AU | 41 to 1, one a card, a thicker line after every third | L4; a word that covers 23-20 there cannot be read and is left out | SEEN, first place SCALED on L1 to about one |
 | UU desk | 98 keys, colours, which stand up, legends, engraving | L3 | COUNTED; legends that cannot be read are strokes |
 | Sheets on the UU desk | two typed sheets, an orange strip, a small sheet | L1, L3 | SCALED, text as strokes |
 | AU desk | 113 lamps in the fields for drums and tapes, words | L4 | COUNTED; numbers 3-6 of the tape directions: only 3 is legible, the rest ESTIMATE; six small lamps in each upper corner, the third pair on the right ESTIMATE |
 | BRUS desk | two blocks of 7 rows x 24 keys, single keys beside them | L1 rectified, M1 | rows COUNTED, keys in a row SCALED from the pitch on UU; colours of the groups from L1; which stand up and the legends ESTIMATE |
 | UVU desk | 16 keys, 21 lamps, voltmeter, thermometer, loudspeaker, black disc, hour counter, 9 pointer knobs, 9 tall knobs, 2 round plugs | L5, L1 | SCALED; the figures on the hour counter are zeros; figures under the first three knobs partly ESTIMATE |
 | Handles | bright flat bar at both ends of each desk | L1, M1 | SCALED |
-| Colours | pale grey-green, dark grey sheets, brown varnish | L1-L5 under different light | matched by eye |
+| Colours | pale grey-green, dark grey sheets, brown varnish with an orange cast (L1, L3) | L1-L5 under different light | matched by eye |
 | Side sheets | flat, in a frame | L1 | SCALED |
 | Rear | two plain doors | no photo; PENDING: request 443 | ESTIMATE |
 | Roof | eight louvred openings | `habr2-01`, `habr2-07` (other machines) | ESTIMATE; covers over the joints seen there are left out |
@@ -50,6 +51,28 @@ Frame of a cabinet: x along its front, y = 0 at the front of the posts, z from t
 | ref_uu | L3 |
 | ref_au | L4 |
 | ref_uvu | L5 |
+
+## Lamps and keys that work
+
+545 lamps are parts of their own (`besm6_live.py`), named `lamp_<register>_<bit>`; bit 1, the youngest, is always the right-hand end. The strips over the cards
+number bits that way: 41 to 1 in L4, from 16 downward over BAZ in `habr2-08`. A card carries one bit of a register: seen on both strips. The emulator publishes
+the registers in the same bits (`scripts/besm6/patches`). That neon lamps showed all registers of the processor, and that the eight write buffers stood neatly in line, so
+that a system in trouble could write to the operator with them, is told on mailcom.com/besm6. Colour when lit `#ff6429`: `habr2-08`, a running machine.
+
+| Lamps | Place | Source | Kind |
+|---|---|---|---|
+| `brz0_1..48` to `brz7_1..48` | BRUS, third row, 48 cards with eight lamps, from the left; an empty place between bits 25 and 24 | the strips above and below this row say BRZ (L1, M1); eight lamps a card, about 50 such cards in the row | row SEEN; that the two last cards of the 50 hold check bits, not shown: ESTIMATE |
+| - which lamp is which register | 7 at the top, 0 at the bottom | the panel of SIMH's besm6 (`besm6_panel.c`) draws them so; the sockets on the card also count upward | ESTIMATE for the real card |
+| `acc_1..48`, accumulator | AU, third row, places 23-70 from the left, uppermost lamp | the arithmetic unit; numbers of the strips | row and lamp ESTIMATE; that bits 48-42 go on to the left of 41 ESTIMATE |
+| `rmr_1..48`, younger bits register | AU, lowest row, same places, uppermost lamp | strip in L4 numbers this row 41 to 1 | register and lamp ESTIMATE |
+| `grp_1..48`, main interrupt register | UU, third row, places 25-72, uppermost lamp | the control unit; the only row there with 48 cards side by side | ESTIMATE |
+| `pc_1..16`, instruction counter; 16 is the supervisor mode, as in SIMH | UU, second row, places 22-37, uppermost lamp | the control unit | ESTIMATE |
+| `power` | UVU desk, the single lamp over the white key of the upper row; `#ffc060` when lit | the desk with the voltmeter and the hour counter; no legend of the lamp can be read | meaning and colour ESTIMATE |
+
+Not live, for the emulator does not tell them: the lamps of the AU desk (motor and writing of each drum and tape, engraved so), the voltmeter's ranges, the index registers (M).
+
+Keys `button_generator`, `button_reset`, `button_request` on the UU desk (engraved: switching the generator on; set to 0; request): the photos show keys of this desk both up and
+down, 8 mm apart. They go down 3.3 mm and come back; the full travel would need holes in the panel. That a key springs back is an ESTIMATE. No source shows a desk or a pane that opens in use.
 
 ## Inside
 

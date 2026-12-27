@@ -85,6 +85,8 @@ ROUTES = {
     "/restore/win95": VIEWER,
     "/mfp/hpm477/api/state": VIEWER,
     "/print-activity": VIEWER,
+    "/prints/crayconsole": VIEWER,
+    "/prints/crayconsole/1798283796165-JMANDEL": VIEWER,
     "/turn": VIEWER,
     "/visit": VIEWER,
     # -- the walk-in plane
@@ -165,6 +167,8 @@ GUEST = {
     "/restore/win95",
     "/mfp/hpm477/api/state",
     "/print-activity",
+    "/prints/crayconsole",
+    "/prints/crayconsole/1798283796165-JMANDEL",
     "/turn",
     "/visit",
     "/clientlog",
@@ -238,6 +242,16 @@ class TestTheCollection(unittest.TestCase):
         ):
             for who in ("open", ANON):
                 self.assertFalse(reaches(path, who), (path, who))
+
+    def test_a_moved_station_keeps_its_page_and_nothing_else(self):
+        moved = (ROOT / "spa" / "src" / "data" / "moved.ts").read_text()
+        pages = {f"/os/{old}" for old in re.findall(r"\['([a-z0-9-]+)', '[a-z0-9-]+'\]", moved)}
+        self.assertEqual(pages, audience.MOVED_PAGES)
+        self.assertFalse(reaches("/os/irix", "open"))
+        self.bind()
+        self.assertTrue(reaches("/os/irix", "open"))
+        for path in ("/signal/irix.json", "/webrtc/irix/offer", "/restore/irix", "/os/irix/x"):
+            self.assertFalse(reaches(path, "open"), path)
 
     def test_the_switch_is_asked_on_every_request(self):
         closed = self.reach()

@@ -3,6 +3,63 @@
   "subtitle": "48 K, Sinclair BASIC, 1982",
   "pages": [
     {
+      "heading": "Write and draw",
+      "blocks": [
+        {
+          "p": "The disk holds two programs. Press R, which gives the word RUN, and then Enter. A menu appears."
+        },
+        {
+          "p": "1 is Tasword Two, a word processor. After about 20 seconds a line appears at the bottom; then type."
+        },
+        {
+          "keys": [
+            [
+              "Left Shift+1",
+              "EDIT: the help page"
+            ],
+            [
+              "Right Shift+A",
+              "The menu; Y and Enter go back"
+            ]
+          ]
+        },
+        {
+          "p": "2 is The Artist, for drawing. It needs half a minute. Hold T and then S for a few seconds: a dot, the pen, moves away from the cross. Then press the right Shift once, for the shapes."
+        },
+        {
+          "keys": [
+            [
+              "Q, S, R, T",
+              "Pen up, down, left, right"
+            ],
+            [
+              "8 or 6",
+              "A box or a line from cross to pen"
+            ],
+            [
+              "7",
+              "A circle around the cross"
+            ],
+            [
+              "0, then 5",
+              "Fills around the pen; 0 to 9 are patterns"
+            ],
+            [
+              "Space",
+              "Brings the cross to the pen"
+            ],
+            [
+              "U",
+              "Takes back the last step"
+            ]
+          ]
+        },
+        {
+          "note": "Everything else on these pages is for the start screen."
+        }
+      ]
+    },
+    {
       "heading": "One key, one word",
       "blocks": [
         {

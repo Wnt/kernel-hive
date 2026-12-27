@@ -16,6 +16,8 @@
 // same-origin request before first paint, and no visitor class is a special
 // case.
 
+import { onMinute } from './minute';
+
 /** The roles the serving plane mints. `anon` is "no auth on this listener".
  *  `guest` is ours, not the server's: a visitor without an invited account while
  *  the collection needs none (scripts/serve/auth/collection.py). They use every
@@ -106,27 +108,25 @@ export async function loadSession(fetcher: typeof fetch = fetch): Promise<Sessio
   }
 }
 
-const GUEST_CHECK_MS = 60_000;
-
 /**
  * Calls `onClosed` once when the collection needs an account again, so that a
  * guest's open tab does not go on showing a museum the server now refuses it.
  * Only a clear answer counts: a failed request says nothing about the switch.
  */
 export function watchGuestAccess(onClosed: () => void, fetcher: typeof fetch = fetch): () => void {
-  const timer = setInterval(() => {
+  const end = onMinute(() => {
     void (async () => {
       try {
         const response = await fetcher('/auth/state', { credentials: 'same-origin', cache: 'no-store' });
         if (!response.ok) return;
         const state: unknown = await response.json();
         if (typeof state !== 'object' || state === null || !('authenticated' in state) || collectionOpen(state)) return;
-        clearInterval(timer);
+        end();
         onClosed();
       } catch { /* the network, not the switch */ }
     })();
-  }, GUEST_CHECK_MS);
-  return () => clearInterval(timer);
+  });
+  return end;
 }
 
 /**

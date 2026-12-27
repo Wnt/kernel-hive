@@ -188,6 +188,7 @@
     "accent": "#D8442F",
     "eraSoftware": [
       "BBC BASIC II, with named procedures and a 6502 assembler built into the language",
+      "Wordwise and ViewSheet, a word processor and a spreadsheet on ROM chips — both are fitted here",
       "Elite — written on this machine by two Cambridge undergraduates",
       "Acornsoft's educational range, and the BBC's own Computer Literacy Project programmes",
       "the Acorn DFS and a 5.25-inch drive, or a cassette for everyone else",
@@ -217,7 +218,7 @@
     "snapshot": null,
     "mouse": "N/A",
     "keyboard": "PASS",
-    "fixture": "Acorn BBC Micro Model B power-on screen (BBC Computer 32K / Acorn DFS / BASIC / >) in MAME 0.289 `bbcb`, fullscreen with -keepaspect -artwork_crop on the bridge base's stock 1024x768 X root; golden INTERNAL snapshot restores the untouched cold boot. Nothing is curated and no post-restore keys are sent. Keyboard route certified 2026-08-09 AFTER the bake, against the restored fixture: the registry demoProgram's five lines typed at the tile's shipped 80/80 pacing and RUN paint a MODE 1 fan of coloured lines, asserted by lit-pixel count — a listing corrupted by an unmapped '=' or bracket leaves the screen a teletext banner full of 'Mistake' and fails. Keyboard-only exhibit (no mouse); AC97 audio."
+    "fixture": "Acorn BBC Micro Model B power-on screen (BBC Computer 32K / Acorn DFS / BASIC / >) in MAME 0.289 `bbcb`, fullscreen with -keepaspect -artwork_crop on the bridge base's stock 1024x768 X root; golden INTERNAL snapshot restores the untouched cold boot. Nothing is curated and no post-restore keys are sent. Two sideways ROMs do not show on this screen: Wordwise 1.10 (*W.) and ViewSheet 1.0 (*SHEET). Keyboard route certified 2026-08-09 AFTER the bake, against the restored fixture: the registry demoProgram's five lines typed at the tile's shipped 80/80 pacing and RUN paint a MODE 1 fan of coloured lines, asserted by lit-pixel count — a listing corrupted by an unmapped '=' or bracket leaves the screen a teletext banner full of 'Mistake' and fails. Keyboard-only exhibit (no mouse); AC97 audio."
   },
   "notes": [
     "Preservation-source ROMs with NO authorised fetch URL: the operator stages five blobs at /data/assets-staging/bbcmicro/ and the builder gates each on SHA-1. Never commit the bits.",

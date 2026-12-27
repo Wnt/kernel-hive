@@ -41,10 +41,10 @@ def gauges(f, m, arts):
         if mark:
             out.append(print_at(f, m, arts, "fuse", s, z - 17, d - 1.4, *arts["size"]["fuse"]))
 
-    def lamp(px, py, mat):
+    def lamp(px, py, mat, name):
         s, z = sz(px, py)
         out.append(geo.cylinder("lamp", 6.8, d - 3, d + 1, "y", m["cd_dark"], (f.k * s, z), 8))
-        out.append(geo.cylinder("lamp", 4.8, d - 8, d - 2, "y", m[mat], (f.k * s, z), 8))
+        out.append(geo.cylinder("lens_" + name, 4.8, d - 8, d - 2, "y", m[mat], (f.k * s, z), 8))
 
     label("TEMPERATURE", 1055, 105)
     label("HIGH", 1040, 115)
@@ -52,8 +52,8 @@ def gauges(f, m, arts):
     for i in range(4):
         y = 129 + 29.3 * i
         label(f"CHASSIS   {i + 1}", 1003, y)
-        for x in (1040, 1072):
-            lamp(x, y, "cd_lamp")
+        for x, name in ((1040, "high"), (1072, "low")):
+            lamp(x, y, "cd_lamp", f"{name}_{i + 1}")
         for x in (1119, 1150, 1181):
             fuse(x, y, True)
     s0, z0 = sz(1197, 236)
@@ -65,7 +65,7 @@ def gauges(f, m, arts):
         fuse(978, y)
         label(a, 978, y - 13)
         label(b, 978, y + 14)
-    lamp(1214, 259, "cd_amber")
+    lamp(1214, 259, "cd_amber", "compressor")
     label("COMPRESSOR", 1214, 245)
     label("ON", 1214, 273)
     label("CONDENSER", 1092, 250)
@@ -171,6 +171,7 @@ def strand(name, pts, rad, mat, rect, n=3, per=2):
     me = ob.data
     lay_uv = me.uv_layers.get("art") or me.uv_layers.new(name="art")
     u0, v0, u1, v1 = rect
+    shift = (len(pts) * 7 + round(abs(pts[0][0]) * 13)) % 5 / 20  # neighbours must not twist in step
     for p in me.polygons:
         if len(p.vertices) != 4 or p.index >= len(me.polygons) - 2:
             for li in p.loop_indices:
@@ -180,7 +181,7 @@ def strand(name, pts, rad, mat, rect, n=3, per=2):
         side = p.index % n
         for li in p.loop_indices:
             v = me.loops[li].vertex_index
-            u = 0.02 if v // n == ring else 0.98
+            u = 0.02 + shift if v // n == ring else 0.78 + shift
             t = (side + (0 if v % n == side else 1)) / n
             lay_uv.data[li].uv = (u0 + (u1 - u0) * u, v0 + (v1 - v0) * (0.1 + 0.8 * t))
     return ob
@@ -196,14 +197,16 @@ def looms(f, m, arts):
     for name, path, _, wide in wires.bundles():
         for _ in range(size[name]):
             m0 = rnd.gauss(0, wide * 0.95)
+            tone = arts["pair_" + wires.kin(name, rnd)]
             deep = rnd.uniform(6, 42) if name in ("purple", "white") else rnd.uniform(5, 28)
             pts = []
             for i, (x, y) in enumerate(path):
-                j = rnd.gauss(0, wide * (0.55 if i + 1 < len(path) else 3.2))  # the ends spread to their pins
-                s, z = sz(max(150, min(800, x + m0 + j * 0.7)), y + j * 0.8 - m0 * 0.4)
+                j = rnd.gauss(0, wide * (0.6 if i + 1 < len(path) else 2.4))  # the ends spread to their pins
+                u = m0 * wires.loose(i, len(path))
+                s, z = sz(max(150, min(800, x + u + j * 0.7)), y + j * 0.8 - u * 0.4)
                 e = 0.15 if i in (0, len(path) - 1) else 1
                 pts.append((f.k * s, BACK - 3 - deep * e, z))
-            out.append(strand("w", pts, 2.0, m["print"], arts["pair_" + name]))
+            out.append(strand("w", pts, 1.8, m["print"], tone))
     # plugs of row A: leads that come forward and fall
     for x in wires.PLUGS:
         for i in range(5):

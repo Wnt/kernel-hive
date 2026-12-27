@@ -117,7 +117,9 @@ import capacity  # noqa: E402  (/turn: whose turn it is, and the load guard)
 import clientcmd  # noqa: E402
 import clientlog  # noqa: E402
 import deploy_hint  # noqa: E402
+import hosts  # noqa: E402  (the museum's addresses, and which of them send on)
 import http_guard  # noqa: E402  (framing, path, origin and header rules for every request)
+import loadtest  # noqa: E402  (our own load tests are not visitors)
 import logsink  # noqa: E402
 import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
 import ops_client  # noqa: E402  (what needs more rights than this process has)
@@ -126,6 +128,7 @@ import restore  # noqa: E402
 import signal_route  # noqa: E402
 import static_files  # noqa: E402
 import station_access  # noqa: E402  (who may use each machine: /admin/machines)
+import station_prints  # noqa: E402  (/prints/<station>: what its own printer put on paper)
 import telemetry_routes  # noqa: E402
 import telemetry_stores  # noqa: E402  (the /analytics + /coverage + /traces group)
 import tracing_http  # noqa: E402  (request spans into TRACES; docs/lab/TRACE-CONTEXT.md)
@@ -137,6 +140,7 @@ from auth import audience, gate, operator_routes  # noqa: E402  (box-side /auth/
 from auth import routes as auth_routes  # noqa: E402
 from auth.service import AuthService  # noqa: E402
 from config import (  # noqa: E402
+    AUTH_PAGES,
     AUTH_STATE,
     BIND_IP,
     CERT,
@@ -213,11 +217,8 @@ class H(http_guard.GuardedHandler):
             # A browser typing the hostname in should land on a page it can act
             # on, not a bare 401 — and for a walk-in that page is the walk-in
             # landing, never the invited plane's login screen.
-            self.send_response(302)
-            self.send_header("Location", gate.landing_for(session_user))
-            self.send_header("Content-Length", "0")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
+            to = gate.landing_for(session_user, self.path)
+            self._send(302, "", "text/plain", cache=False, extra={"Location": to})
             return False
         # `session_user`, NOT `user`: a synthetic anonymous visitor is not a
         # signed-in one, and answering 403 to a caller who has never signed in
@@ -318,11 +319,11 @@ class H(http_guard.GuardedHandler):
             return self._send(403, json.dumps({"error": "bad origin"}), MIME[".json"], cache=False)
 
         if self.public:
-            if auth_routes.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
+            if auth_routes.dispatch(self, path, "POST", AUTH, hosts.origin(self.headers)):
                 return
             if not self._public_gate(path):
                 return
-            if walkin_plane.dispatch(self, path, "POST", AUTH, PUBLIC_ORIGIN):
+            if walkin_plane.dispatch(self, path, "POST", AUTH, hosts.origin(self.headers)):
                 return
 
         if STATIONS.refuses(self, path):
@@ -340,6 +341,9 @@ class H(http_guard.GuardedHandler):
             tile = path[len("/webrtc/") : -len("/offer")].strip("/")
             return webrtc.handle_offer(self, tile, signal_route.load_tiles)
 
+        if loadtest.drops(self, path):
+            return None
+
         if path.startswith("/mfp/"):
             if (unit := path.split("/")[2]) in signal_route.load_tiles():
                 ops_client.used(unit)
@@ -356,7 +360,7 @@ class H(http_guard.GuardedHandler):
             # here we additionally require the report to have been sent BY the
             # gallery, so no other site can spend a visitor's cookie inflating
             # their score. The LAN listener has neither notion and needs neither.
-            if self.public and self.headers.get("Origin") != PUBLIC_ORIGIN:
+            if self.public and self.headers.get("Origin") != hosts.origin(self.headers):
                 return self._send(403, json.dumps({"error": "bad origin"}), MIME[".json"], cache=False)
             user = AUTH.user_for_token(auth_routes.session_token(self)) if (self.public and AUTH) else None
             return usage.handle_post(
@@ -364,7 +368,7 @@ class H(http_guard.GuardedHandler):
             )
 
         # The analytics plane's routes, as a group (serve/telemetry_routes.py).
-        if telemetry_routes.dispatch(self, path, "POST", TELEMETRY, PUBLIC_ORIGIN):
+        if telemetry_routes.dispatch(self, path, "POST", TELEMETRY, hosts.origin(self.headers)):
             return
 
         if path == "/clientcmd/admin":  # enqueue a command for polling UI tabs.
@@ -386,15 +390,20 @@ class H(http_guard.GuardedHandler):
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
         if self.public:
-            if auth_routes.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):
+            if hosts.answer(self, path, lambda: AUTH.user_for_token(auth_routes.session_token(self))):
+                return
+            if auth_routes.dispatch(self, path, "GET", AUTH, hosts.origin(self.headers)):
                 return
             if CAPACITY.door.leads(path):  # the front page under another name (links.py)
                 return static_files.serve_static(self, "/")
+            # Firefox completes a typed /admin to /admin/, which the app would answer with the museum.
+            if path.endswith("/") and path.rstrip("/") in AUTH_PAGES:
+                return self._send(302, "", "text/plain", cache=False, extra={"Location": path.rstrip("/")})
             if not self._public_gate(path):
                 return
-            if walkin_plane.dispatch(self, path, "GET", AUTH, PUBLIC_ORIGIN):
+            if walkin_plane.dispatch(self, path, "GET", AUTH, hosts.origin(self.headers)):
                 return
-            if path in ("/login", "/admin", "/account", "/link") or path.startswith("/ui/"):
+            if path in AUTH_PAGES or path.startswith("/ui/"):
                 return static_files.serve_auth_ui(self, path)
 
         if STATIONS.refuses(self, path):
@@ -413,11 +422,13 @@ class H(http_guard.GuardedHandler):
         if path == "/usage/stations.json":
             return usage.serve_stations(self, USAGE)
 
-        if telemetry_routes.dispatch(self, path, "GET", TELEMETRY, PUBLIC_ORIGIN):
+        if telemetry_routes.dispatch(self, path, "GET", TELEMETRY, hosts.origin(self.headers)):
             return
 
         if path.startswith("/mfp/"):
             return mfp_route.dispatch(self, path, "GET", AUTH, auth_routes.session_token, signal_route.load_tiles)
+        if path.startswith(station_prints.PREFIX):
+            return station_prints.dispatch(self, path, AUTH, auth_routes.session_token)
         if path == "/print-activity":
             qs = parse_qs(urlparse(self.path).query)
             return print_activity_route.dispatch(self, AUTH, auth_routes.session_token, qs, signal_route.load_tiles)
@@ -439,6 +450,11 @@ class H(http_guard.GuardedHandler):
         # Through the sink: it stamps the timestamp this file has never had, and
         # decides (not by default) whether to store it — see logsink.access.
         logsink.access(self.address_string(), (fmt % args).translate(self._control_char_table))
+
+
+class Server(ThreadingHTTPServer):
+    # The stdlib's queue of five new connections drops the sixth of a burst for a second.
+    request_queue_size = 1024
 
 
 class PublicH(H):
@@ -485,7 +501,8 @@ def _start_public_listener():
         sys.stderr.write("[serve] FATAL: PUBLIC_PORT is set but PUBLIC_HOST is empty\n")
         sys.exit(1)
 
-    AUTH = AuthService(AUTH_STATE, rp_id=PUBLIC_HOST, rp_name="OS gallery", origin=PUBLIC_ORIGIN, usage=USAGE)
+    AUTH = AuthService(AUTH_STATE, rp_id=hosts.PASSKEY_HOST, rp_name="OS gallery", origin=PUBLIC_ORIGIN, usage=USAGE)
+    AUTH.ceremonies.allow(hosts.origins())
     token = AUTH.ensure_bootstrap()
     if token:
         # Printed once, to the server log, because it is the only way in until
@@ -506,7 +523,7 @@ def _start_public_listener():
     _bind_collection(AUTH)
     _bind_capacity(AUTH)
     _bind_stations(AUTH)
-    srv = ThreadingHTTPServer((PUBLIC_BIND, PUBLIC_PORT), PublicH)
+    srv = Server((PUBLIC_BIND, PUBLIC_PORT), PublicH)
     threading.Thread(target=srv.serve_forever, daemon=True, name="public-listener").start()
     sys.stderr.write(
         f"[serve] public listener http://{PUBLIC_BIND}:{PUBLIC_PORT}/ -> {PUBLIC_ORIGIN} "
@@ -524,7 +541,7 @@ def main():
     walkin_plane.start(AUTH)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(certfile=CERT, keyfile=KEY)
-    httpd = ThreadingHTTPServer((BIND_IP, PORT), H)
+    httpd = Server((BIND_IP, PORT), H)
     httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
     # The per-boot delimiter this append-mode log file has never had; the trap
     # it closes is written up in serve/logsink.py.

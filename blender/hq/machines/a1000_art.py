@@ -8,7 +8,7 @@ from machines import a1000_marks as marks
 
 SS = 3
 SWATCH = {"dark": "#17181a", "void": "#060607", "socket": "#3c3f44", "red": "#a32219", "white": "#dcdad2", "yellow": "#cfa81e", "gold": "#b39a5a",
-          "rubber": "#33363b", "lamp": "#43161a", "cord": "#a29c90", "coil": "#c3bbaa", "black": "#1d1d1f", "button": "#a9a192", "joint": "#35302a",
+          "rubber": "#33363b", "lamp": "#43161a", "caplens": "#6b6862", "cord": "#a29c90", "coil": "#c3bbaa", "black": "#1d1d1f", "button": "#a9a192", "joint": "#35302a",
           "hood": "#b9b3a6", "line": "#a49d8f", "navy": "#27344f", "strip": "#cfc9ba", "fan": "#8d8a83", "green": "#d8dccb", "rim": "#6d675d", "peach": "#d6bd9c", "ball": "#d2d1cc"}  # fmt: skip
 INK = (38, 50, 78)
 WHITE, GREY = (203, 200, 192), (143, 140, 134)
@@ -153,7 +153,7 @@ def ribs(path, size=1024, n=100):
     v /= np.linalg.norm(v, axis=1, keepdims=True)
     row = ((v * 0.5 + 0.5) * 255).round().astype("uint8")
     art.Image.fromarray(np.repeat(row[None], 16, 0)).save(f"{path}/grain_n.png")
-    art.Image.new("RGB", (16, 16), (255, 128, 0)).save(f"{path}/grain_r.png")
+    art.Image.new("RGB", (16, 16), (255, 230, 0)).save(f"{path}/grain_r.png")
 
 
 def badge_tick():
@@ -441,8 +441,6 @@ def key_top(k, w, h):
             s.poly([a, (b[0] - dy * 1.3, b[1] + dx * 1.3), (b[0] + dy * 1.3, b[1] - dx * 1.3)], INK)
         elif kind == "line":
             s.line(v, q, INK)
-        elif kind == "dot":
-            s.disc(x, y, q, (40, 38, 36))
         elif kind == "shift":
             s.line([(x + 1.6, y), (x + 3.2, y + 1.9), (x + 2.3, y + 1.9), (x + 2.3, y + 3.9), (x + 0.9, y + 3.9), (x + 0.9, y + 1.9), (x, y + 1.9), (x + 1.6, y)], 0.45, INK)
         elif kind == "A":

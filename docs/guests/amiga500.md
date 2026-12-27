@@ -19,11 +19,13 @@ go in through the control socket, sound comes out through a FIFO.
 | Knobs | `streamhost/stations/amiga/station.env.fixture` |
 | Media | `scripts/build-guests/tiles/amiga.sh` → `assets/amiga/{kick13.rom,workbench13.adf}` |
 | Golden | `stations/amiga/disk/workbench13.adf` + `stations/amiga/sta/Default/Saved State 1.uss` + `FS_UAE_MOUSEHACK_ADDR` |
-| Reset | relaunch: a fresh copy of the golden floppy, then the savestate. Desktop in about 1 s; a cold boot takes over a minute |
+| Reset | relaunch: fresh copies of the golden floppies, then the savestate. Desktop in about 1 s; a cold boot takes over a minute |
+
+Deluxe Paint III and KindWords 2.0 are in the two external drives.
 
 **The golden is three things that belong together.** Workbench writes to its
-floppy while it boots, so the floppy in `disk/` is the one saved with the machine,
-not the pristine image. The savestate names the floppy by absolute path. The
+floppy while it boots, so the floppies in `disk/` are the ones saved with the machine,
+not the pristine images. The savestate names the floppies by absolute path. The
 mousehack address tells the emulator where the restored guest keeps its pointer
 block; without it the absolute pointer is dead after a restore. Recapture:
 

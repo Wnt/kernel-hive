@@ -8,6 +8,7 @@ import math
 import geo
 import ports as pt
 from machines import voyager_layout as L
+from machines import voyager_live as vl
 from parts import mark, wide
 
 T = 2.5
@@ -69,7 +70,7 @@ def base_front(m, arts):
         (147.1, L.F + 3.4),
     ]
     out = [ob, geo.prism("irlens", glass, "z", 10.25, 15.15, m["lens"], 0.2, 1)]
-    out.append(bx(139.5, 141.7, L.F + 0.3, L.F + 3, 11.3, 14.3, m["led"], 0.2, 1, "led"))
+    out.append(bx(139.5, 141.7, L.F + 0.3, L.F + 3, 11.3, 14.3, m["leddim"], 0.2, 1, "live_lamp_power"))
     out.append(bx(139.5, 141.7, L.F + 0.5, L.F + 3, 8.3, 11.3, m["leddim"], 0, 1, "led"))
     sole = [(L.F + 0.3, 5.3), (L.F + 15, 0.9), (L.F + 15, 2.4), (L.F + T + 0.2, 7.2)]
     out.append(geo.prism("sole", sole, "x", x0 + 0.5, x1 - 0.5, m["lav"]))
@@ -85,7 +86,9 @@ def chassis(m):
     s = m["steel"]
     out = [bx(-L.XB + 0.6, L.XB - 3, L.F + 4, 46.5, 1.0, 2.0, s, 0, 1, "floor")]
     out.append(bx(-L.XB + 0.6, L.XB - 3, -6.0, -5.0, 2.0, 45.4, s, 0, 1, "tunnel"))
-    out.append(bx(-172, 172, 11.6, 12.6, 47.0, 200.0, s, 0, 1, "frame"))
+    frame = bx(-172, 172, 11.6, 12.6, 47.0, 200.0, s, 0, 1, "frame")
+    vl.room(m, frame)
+    out.append(frame)
     out.extend(
         [
             bx(-172, 172, 11.0, 46.5, 45.9, 46.9, s, 0, 1, "deck"),
@@ -200,23 +203,21 @@ def slots(m):
     """What shows through the right cap: the diskette drive's flap, two card blanks and their eject buttons. They stay on the chassis."""
     x = L.XC - 2.9
     face = bx(x - 3, x, 1.0, 18.0, 52, 152, m["cream"], 0.3, 1, "floppy")
-    geo.cut(face, [bx(x - 2.4, x + 1, 4.6, 5.5, 59.9, 146.2)], m["black"])
-    geo.cut(face, [bx(x - 2.4, x + 1, 4.9, 6.6, 134.0, 146.2)], m["black"])
-    geo.cut(
-        face, [bx(x - 2.4, x + 1, 13.0, 13.6, 132.0, 146.2), bx(x - 2.4, x + 1, 13.0, 13.6, 61.0, 74.0)], m["black"]
-    )
-    geo.cut(face, [bx(x - 2.4, x + 1, 5.9, 13.6, 60.0, 60.6)], m["black"])
-    out = [face, bx(L.XC - 8.4, L.XC - 7.9, 29.0, 44.6, 60, 133, m["black"], 0, 1, "fill_cards")]
+    vl.mouth(m, face)
+    back = bx(L.XC - 8.4, L.XC - 7.9, 29.0, 44.6, 60, 133, m["black"], 0, 1, "fill_cards")
     # card cage and diskette drive behind them, standing on the deck
-    out.append(bx(168.0, L.XC - 8.5, 12.6, 45.0, 46.9, 152, m["cage"], 0.4, 1, "cardcage"))
-    out.append(bx(160.0, x - 3, 1.4, 11.4, 52, 152, m["cage"], 0.4, 1, "drive"))
+    cage = bx(168.0, L.XC - 8.5, 14.1, 45.0, 46.9, 152, m["cage"], 0.4, 1, "cardcage")
+    way = (bx(L.XC - 12, L.XC - 7, 30.8, 42.7, 119.2, 131.0) for _ in range(2))  # of the eject buttons
+    for ob, q in zip((back, cage), way, strict=True):
+        geo.cut(ob, [q], m["black"])
+    out = [face, *vl.flap(m), *vl.drive(m), back, cage]
     b = L.XC - 8.6
-    for y0, y1 in ((30.9, 36.2), (37.3, 42.6)):
+    for i, (y0, y1) in enumerate(((30.9, 36.2), (37.3, 42.6))):
         bow = [(b + 3.8 + 3.0 * math.sin(math.pi * q / 53), 64.0 + q) for q in (0, 5, 11, 17, 24)]
         bow += [(b + 7.15, 88.0), (b + 7.15, 95.2)]  # the raised band
         bow += [(b + 3.8 + 3.0 * math.sin(math.pi * q / 53), 64.0 + q) for q in (31.2, 37, 43, 48, 53)]
         out.append(geo.prism("cardblank", [(b, 64.0), *bow, (b, 117.0)], "y", y0, y1, m["blank"]))
-        out.append(bx(b, L.XC + 0.2, y0 + 0.1, y1 - 0.1, 119.4, 130.8, m["eject"], 0.5, 2, "eject"))
+        out.append(bx(b, L.XC + 0.2, y0 + 0.1, y1 - 0.1, 119.4, 130.8, m["eject"], 0.5, 2, f"live_button_card_{i}"))
     return out
 
 

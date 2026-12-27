@@ -16,7 +16,7 @@ POINTER_METHODS: dict[str, tuple[set[str], tuple[str, ...], tuple[str, ...]]] = 
     # "none" admits mamesock and vicesock as well as disabled: a de-bridged
     # keyboard-only station has NO pointer, but its KEYS ride that backend --
     # the MAME module acks pointer verbs as silent no-ops (btns=0 axes=0), and
-    # the vicesock sink rejects them outright (there is no pointer verb).
+    # the vicesock sink rejects them outright.
     # x11test joins them for the heritage-terminal lane (vax43bsd, and mvs38 /
     # multics / its behind it): the exhibit is one xterm on a 1986 tty line, so
     # there is genuinely no pointing device to model, but the station's keys are
@@ -72,6 +72,9 @@ POINTER_METHODS: dict[str, tuple[set[str], tuple[str, ...], tuple[str, ...]]] = 
     # back after every step -- and is bounded by one ADB count == one guest
     # pixel: +-0.73 px on X, +-1.66 px on Y in published pixels.
     "mame-guestram-readloop": ({"mamesock"}, (), ()),
+    # c64: GEOS keeps its pointer in mouseXPos/mouseYPos; vicectl's PTR verb
+    # writes the visitor's place there, and the button is the emulated 1351's.
+    "vice-guestram-abswrite": ({"viceptr"}, (), ()),
     # riscos3: the same closed loop again, but the sensor is a real HARDWARE
     # CURSOR register rather than guest RAM -- the Acorn VIDC1a draws the
     # pointer sprite at m_crtc_regs[CRTC_HCSR]/[CRTC_VCSR], so the machine
@@ -136,6 +139,10 @@ POINTER_METHODS: dict[str, tuple[set[str], tuple[str, ...], tuple[str, ...]]] = 
     # without `artist.ptrctl` the loop is not armed and the daemon has nothing
     # to talk to.
     "qemu-artist-closedloop": ({"artistctl"}, ("artist.ptrctl",), ("usb-tablet",)),
+    # v120: the Artist loop as a device of its own. kh-ptr (LEMU, streamhost/qemu-patches/lemu)
+    # reads the hardware cursor of whatever card the machine has and converges on the target; the
+    # Sun has a serial mouse and no absolute device. The ledger must show the device.
+    "qemu-khptr-closedloop": ({"artistctl"}, ("kh-ptr,chardev=",), ("usb-tablet",)),
     # rhapsody: an absolute pointer with NO absolute device and NO control loop.
     # Rhapsody DR2 keeps its own pointer coordinate in a known guest-RAM
     # structure, so the commanded coordinate is simply WRITTEN there and one
@@ -202,6 +209,8 @@ POINTER_MODE_BY_BACKEND = {
     # Keyboard-only by construction: InputBackend::pointer_mode() reports
     # "none" for ViceSock, and the sink has no pointer verb at all.
     "vicesock": "none",
+    # The same socket with the PTR verb.
+    "viceptr": "abs",
 }
 LEGACY_POINTER_BACKEND = {"abs": "dbus-abs", "rel": "dbus-rel", "warpd": "warpd", "none": "disabled"}
 # serenityos gets QEMU's absolute VMware aux mouse from the q35 default

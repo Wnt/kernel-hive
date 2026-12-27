@@ -23,6 +23,7 @@ import pipeline as pl
 from machines import deskpro386_art as print_art
 from machines import deskpro386_desk as desk
 from machines import deskpro386_kbd as kbd
+from machines import deskpro386_live as live
 from machines import deskpro386_monitor as mon
 from machines import deskpro386_rear as rear
 from machines import deskpro386_unit as unit
@@ -45,13 +46,13 @@ def materials(a):
         "case": pl.material("case", "#cfc6b1", 0.6, normal=0.4, **g),
         "paint": pl.material("paint", "#c3beb1", 0.6, normal=0.35, **g),
         "mon": pl.material("mon", "#cbc6b8", 0.58, normal=0.35, **g),
-        "drive": pl.material("drive", "#807c73", 0.6, normal=0.3, **g),
-        "trim": pl.material("trim", "#75756d", 0.6, normal=0.3, **g),
+        "drive": pl.material("drive", "#7f7c70", 0.6, normal=0.3, **g),
+        "trim": pl.material("trim", "#73766c", 0.48, normal=0.3, **g),
         "zinc": pl.material("zinc", "#d6d9db", 0.4, 0.3),
         "strip": pl.material("strip", "#d8d6d3", 0.45, 0.1),
         "steel": pl.material("steel", "#c2c3c2", 0.32, 0.9),
         "key": pl.material("key", "#d0cab9", 0.55, tex=f"{a}/dp_keys.png"),
-        "keydark": pl.material("keydark", "#7a776d", 0.55, tex=f"{a}/dp_keys.png"),
+        "keydark": pl.material("keydark", "#7a776a", 0.55, tex=f"{a}/dp_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/dp_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.55, tex=f"{a}/dp_plates.png"),
         "badge": pl.material("badge", "#ffffff", 0.38, tex=f"{a}/dp_badges.png"),
@@ -70,7 +71,16 @@ def far_solids(m):
     def lp(w, z0, z1, r, y):
         return geo.xz(geo.rrect(w, z1 - z0, r, 2, 0, (z0 + z1) / 2), y)
 
-    box = geo.loft("f", [lp(393, 28, h - 9, 1.5, 0), lp(398, 23, h - 2.6, 4, 2.6), lp(401, unit.Z0, h, 5, 9), lp(401, unit.Z0, h, 5, 370)], k)
+    box = geo.loft(
+        "f",
+        [
+            lp(393, 28, h - 9, 1.5, 0),
+            lp(398, 23, h - 2.6, 4, 2.6),
+            lp(401, unit.Z0, h, 5, 9),
+            lp(401, unit.Z0, h, 5, 370),
+        ],
+        k,
+    )
     # the rear moulding in one piece, so that no joint crosses the ports and the slots
     n, lo = 194.5, 24.0
     edge = [(n, 8), (n, lo), (w, lo), (w, h), (-w, h), (-w, lo), (-n, lo), (-n, 8)]
@@ -79,7 +89,11 @@ def far_solids(m):
     unit.shed(box, lambda c, v: v.y > 0.9 or v.z < -0.9)
     unit.shed(back, lambda c, v: v.y < -0.9 or v.z < -0.9)
     unit.shed(under, lambda c, v: abs(v.z) > 0.9 or v.y > 0.9)
-    feet = [unit.shed(geo.cylinder("f", 17.5, -unit.FOOT, 8, "z", k, (fx, fy), 6), lambda c, v: abs(v.z) > 0.9) for fx in (-162, 162) for fy in (43, 335)]
+    feet = [
+        unit.shed(geo.cylinder("f", 17.5, -unit.FOOT, 8, "z", k, (fx, fy), 6), lambda c, v: abs(v.z) > 0.9)
+        for fx in (-162, 162)
+        for fy in (43, 335)
+    ]
     out = place([box, back, under, *feet], UNIT)
     return out + place(mon.far(k), MON) + place(kbd.far(k), KEYS) + place(desk.far(k), MOUSE)
 
@@ -109,7 +123,9 @@ def build(a, arts):
         glass["axis"], glass["move"] = panels.gl((1, 0, 0)), panels.gl(SLIDE, 0.001)
     at = {"pivot": (x, y, 75)}
     back, aside, off = ({**at, "move": v, "order": n} for n, v in ((1, BACK), (2, ASIDE), (3, SLIDE)))
+    fd = tuple(a + b for a, b in zip(UNIT, unit.FD_AT, strict=True))
     return {
+        "controls": live.controls({"system": [*body, *cover], "monitor": parts, "keyboard": keys}, fd),
         "groups": {"system": body, "monitor": [] if opens else [edge], "keyboard": [], "mouse": [], "cables": []},
         "glass": glass, "ground": paint(m["paint"]), "far": lambda: far_solids(m), "far_size": 2048, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512)},

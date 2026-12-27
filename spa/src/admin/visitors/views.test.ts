@@ -14,7 +14,7 @@ const report: VisitorReport = {
   now: { visitors: 1, atMachines: 0 },
   totals: { visitors: 4, visits: 5, atMachines: 2, medianSeconds: 60, clicks: 1, keys: 2, waited: 0 },
   points: [{ t: 9000, visitors: 4, atMachines: 2, clicks: 1, keys: 2, did: { fax: 2 } }, { t: 9900, visitors: 0, atMachines: 0, clicks: 0, keys: 0, did: {} }],
-  countries: [], devices: [], stations: [], leftOut: { admin: 0, robot: 0 },
+  countries: [], devices: [], hosts: [], stations: [], leftOut: { admin: 0, robot: 0 },
   ways: [{ link: 'go', name: 'Short', site: '', ...steps }],
   steps,
   did: [{ what: 'room', visitors: 1, times: 1, of: [{ name: 'the-1980s', visitors: 1, times: 1 }] }, { what: 'fax', visitors: 1, times: 2, of: [{ name: 'win95', visitors: 1, times: 2 }] }],

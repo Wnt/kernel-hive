@@ -24,6 +24,10 @@ LOGO = [
 ]
 
 
+# plain paints of the closed model that share the picture of the prints, so that a part that opens takes fewer draws
+PAINT = {"shade": "#465564", "edge": "#28231e", "dark": "#17181a", "black": "#222326", "latch": "#7c2c2b", "teal": "#2fa58a", "lampoff": "#3b3c40", "ocplip": "#98a2b4"}
+
+
 def rounded(p, seg=9):
     out, n = [], len(p)
     for i, (x, y, r) in enumerate(p):
@@ -147,5 +151,9 @@ def artwork(a):
     put("warning", warning(), at)
     put("db25", pt.face_art(39.3, 8.7, pt.rows(25)), at)
     put("minidin", pt.minidin_art(9.6, 6), at)
+    out["swatch"] = {}
+    for name, color in PAINT.items():
+        r = at.add(art.Image.new("RGB", (18, 18), color))
+        out["swatch"][name] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.convert("RGB").save(f"{a}/es40_prints.png")
     return out

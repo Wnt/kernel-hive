@@ -5,6 +5,7 @@ left is +X; positions were read off the photos squared up over a millimetre grid
 
 import geo
 import ports
+from machines import dl380g9_live as live
 from machines.dl380g9_front import roundel, usb_a
 from machines.dl380g9_kit import (
     BACK,
@@ -208,7 +209,7 @@ def upper_right(m, arts, p):
     p.append(block("bayl", -142.4, -141.4, B - 90, B - 8, 1, 42.4, g))
 
 
-def jack(m, arts, x, z, y, w=12.2, h=9.6):
+def jack(m, arts, x, z, y, port, w=12.2, h=9.6):
     """RJ-45 opening with its latch slot upwards, lined, contacts on the floor, lamps in both upper corners."""
     a, b = w / 2, z - 5.4
     out = [
@@ -227,7 +228,7 @@ def jack(m, arts, x, z, y, w=12.2, h=9.6):
     )
     for s in (-1, 1):
         lamp = block("jlamp", x + s * 3.7, x + s * 6.3, y - 0.5, y + 0.12, b + 7.6, b + 9.7, None)
-        p.append(paint(lamp, m, arts, "led" if s > 0 else "off"))
+        p += live.tag("lamp_" + port.format("link" if s > 0 else "active"), paint(lamp, m, arts, "green"))
     return out, p
 
 
@@ -260,7 +261,8 @@ def lower(m, arts, p, q):
     for x in (187.6, 173.0, 154.6, 140.0):
         p.append(pill("lobe", x - 3.6, x + 3.6, 15.6, 20.0, y - 0.2, 0.9, g, 3))
     # UID button, black USB label and both USB 3.0 sockets
-    q.append(paint(block("uidb", 118.6, 121.0, y - 1, y + 0.7, 6.4, 8.3, None, 0.2), m, arts, "off"))
+    uid = paint(block("uidb", 118.6, 121.0, y - 1, y + 0.7, 6.4, 8.3, None, 0.2), m, arts, "off")
+    q += live.tag("lamp_uid", uid)
     q.append(say(m, arts, "uid", 2.1, 119.8, 3.9, y))
     q.append(paint(block("usblab", 90.5, 101.9, y, y + 0.12, 1.7, 17.0, None), m, arts, "ink"))
     q.append(paint(block("usblab", 101.9, 116.6, y, y + 0.12, 8.6, 10.8, None), m, arts, "ink"))
@@ -285,8 +287,8 @@ def lower(m, arts, p, q):
     # iLO and the four network ports in one shell
     for a, b, cs, n in ((39.8, 58.8, (49.4,), "ilo"), (-23.2, 34.7, (26.9, 12.8, -1.4, -15.5), None)):
         hs, extra = [], []
-        for x in cs:
-            o, e = jack(m, arts, x, 9.3, y + 0.8)
+        for i, x in enumerate(cs):
+            o, e = jack(m, arts, x, 9.3, y + 0.8, "ilo_{}" if n else "nic_{}_" + str(i))
             hs.append(o)
             extra += e
         q.append(sheet("rjshell", rect(a, b, 3.8, 15.8, 0.3), hs, y + 0.8, y - 8.5, m["steel"], inner=m["dark"]))
@@ -388,9 +390,8 @@ def supply(m, arts, p):
     p.append(
         turned("bezel", [(3.5, y - 0.1), (3.5, y + 0.5), (2.1, y + 0.6)], m["steel"], -191.3, 37.4, 14, False, False)
     )
-    p.append(
-        paint(turned("lens", [(2.1, y), (2.0, y + 0.9), (1.2, y + 1.3)], m["dark"], -191.3, 37.4, 14), m, arts, "led")
-    )
+    lens = turned("lens", [(2.1, y), (2.0, y + 0.9), (1.2, y + 1.3)], m["dark"], -191.3, 37.4, 14)
+    p += live.tag("lamp_supply", paint(lens, m, arts, "green"))
     # C14 inlet lying on its side, the chamfered (earth) corners to the outer wall
     ix = -199.8
     ch = [(ix + 8.2, 6.2), (ix + 8.2, 30.2), (ix - 4.6, 30.2), (ix - 8.2, 26.4), (ix - 8.2, 10.0), (ix - 4.6, 6.2)]

@@ -24,4 +24,9 @@ fetch "$STAGING/MBASIC.COM" 'http://www.retroarchive.org/cpm/lang/Mbasic.com' 29
 unzip -oq "$STAGING/cpm224dd.zip" -d "$STAGING"
 python3 "$HERE/../lib/svi_cpm_media.py" "$STAGING/cpm224dd.imd" "$STAGING/MBASIC.COM" "$ASSETS/media/hive-cpm.imd"
 chmod 444 "$ASSETS/media/hive-cpm.imd"
+# The station's disks: A: with Spectravideo's WordStar 3.30.
+fetch "$STAGING/micropro.zip" 'https://hansotten.file-hunter.com/uploads/files/dsk-Svi328MicroProBundle.zip' 50b69a05682c543772fa34a83fcf91b4fa6e13e9204ae0b7ea4fdf4a2233195b
+unzip -oq "$STAGING/micropro.zip" SVWSMAIL.IMD -d "$STAGING"
+python3 "$HERE/../lib/svi_wordstar.py" svi328 "$ASSETS/media/hive-cpm.imd" "$STAGING/SVWSMAIL.IMD" "$ASSETS/media/hive-wordstar.imd"
+chmod 444 "$ASSETS/media/hive-wordstar.imd"
 echo "svi328cpm: media verified; build-mame-native.sh svi328cpm builds the cached native emulator."

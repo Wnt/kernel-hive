@@ -9,8 +9,8 @@ export function axisTop(values: number[]): number {
 }
 
 /** Runs of points without a hole between them: a time without readings is not a line. */
-export function runs(points: Point[], stepSeconds: number): Point[][] {
-  const out: Point[][] = [];
+export function runs<T extends { t: number }>(points: T[], stepSeconds: number): T[][] {
+  const out: T[][] = [];
   for (const point of points) {
     const run = out[out.length - 1];
     const last = run?.[run.length - 1];
@@ -39,7 +39,7 @@ export function hourTicks(from: number, to: number, hours: number): number[] {
   return ticks;
 }
 
-export const percent = (value: number): string => `${value < 10 ? value.toFixed(1) : Math.round(value)} %`;
+export const percent = (value: number | null): string => value === null ? '–' : `${value < 10 ? value.toFixed(1) : Math.round(value)} %`;
 
 const two = (n: number) => String(n).padStart(2, '0');
 export function clock(t: number, withDay = false): string {
@@ -47,5 +47,9 @@ export function clock(t: number, withDay = false): string {
   const time = `${two(at.getHours())}:${two(at.getMinutes())}`;
   return withDay ? `${at.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} ${time}` : time;
 }
+
+/** One series' readings: those that were made. */
+export const values = (points: Point[], key: keyof Load) =>
+  points.flatMap((p) => { const v = p[key]; return v === null ? [] : [{ t: p.t, v }]; });
 
 export interface Series { key: keyof Load; label: string }

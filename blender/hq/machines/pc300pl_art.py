@@ -15,7 +15,7 @@ from machines.ibm5160_art import LOGO, csa, logo, sheet, ul, write
 INK, BEIGE, BLUE = (42, 42, 46), (196, 193, 178), (74, 82, 168)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"dark": "#1a1b1d", "collar": "#47484c", "black": "#0c0c0d", "void": "#050506", "blue": "#5a57b6", "white": "#e4e1d6", "red": "#b3201c", "gold": "#b39a5a",
-          "green": "#54e04a", "cord": "#b4b2a8", "lilac": "#8f90a6", "rubber": "#1d1d1f", "greyknob": "#bcb9ab", "amber": "#c9b34a",
+          "unlit": "#27301f", "cord": "#b4b2a8", "lilac": "#8f90a6", "rubber": "#1d1d1f", "greyknob": "#bcb9ab", "amber": "#c9b34a",
           "drive": "#cfccbd", "enter": "#39457f", "stick": "#2f3fae", "line": "#77746a", "dimgreen": "#6f8f6c", "pins": "#a9a69a", "well": "#a5a192", "lampoff": "#8a8494", "knobwall": "#b9b6a8"}  # fmt: skip
 
 
@@ -267,41 +267,68 @@ def warn(d, k, x, y, s):
 
 
 def crt_label():
-    """Rating label of the G42, 160 x 43 mm: two columns; no serial number."""
+    """Rating label of the G42, 160 x 43 mm: badge, middle and right columns; no serial number and no date."""
     im, d, k = sheet(160, 43, (214, 214, 210), 14)
-    n = "Nimbus Sans"
-    for i, (a, b) in enumerate((("Type / Model:", "6540-02N"), ("Serial Number:", ""), ("Date of Manufacture:", ""))):
-        write(d, k, 3, 4.6 + 4.2 * i, 2.7, a, n)
-        write(d, k, 33, 4.6 + 4.2 * i, 2.8, b, n)
+    n, b = "Nimbus Sans", "Nimbus Sans:bold"
+    logo(d, 6.5 * k, 4.5 * k, 17 * k, (46, 98, 176))
+    disc(d, k, 22.6, 13.8, 0.8, INK, 0.15)
+    write(d, k, 22.6, 14.3, 1.3, "R", n, anchor="ms")
+    write(d, k, 5, 32.4, 2.2, "Marca Registrada", n)
+    for i, t in enumerate(("® Registered Trademark", "of International Business", "Machines Corporation.")):
+        write(d, k, 5, 36.4 + 2.5 * i, 2.1, t, n)
+    for i, (t, v) in enumerate((("Type / Model:", "6540-02N"), ("Serial Number:", ""), ("Date of Manufacture:", ""))):
+        write(d, k, 30, 4.6 + 3.7 * i, 2.2, t, n)
+        write(d, k, 49.5, 4.6 + 3.7 * i, 2.7, v, n)
     for i, t in enumerate(("V : 100 - 240~", "A : 1.4A", "Hz: 50/60", "SLC=K", "UL MFG ID = S")):
-        write(d, k, 70, 4.6 + 3.1 * i, 2.6, t, n)
-    t = ("Copyright code contained herein.", "Apparaten skall anslutas till jordat nätuttag.", "Die in diesem Gerät entstehenden Röntgenstrahlen werden durch die",
-         "eigensichere Kathodenstrahlröhre ausreichend abgeschirmt.", "A sample of this type was tested and complied with guidelines in the", "Swedish document MPR 1990: 10",
-         "This device complies with Part 15 of the FCC rules. Operation is subject", "to the following two conditions: (1) this device may not cause harmful",
-         "interference, and (2) this device must accept any interference received.")  # fmt: skip
-    for i, s in enumerate(t):
-        write(d, k, 3, 17.6 + 2.75 * i, 2.3, s, n)
-    line(d, k, [(93, 1.5), (93, 41.5)], 0.3)
-    for i, s in enumerate(("Manufactured for IBM", "Corporation Armonk,", "New York, USA.", "Made in", "United Kingdom")):
-        write(d, k, 95.5, 4.6 + 2.7 * i, 2.5, s, n)
-    d.rounded_rectangle((122 * k, 3 * k, 138.5 * k, 12.4 * k), radius=1.2 * k, outline=INK, width=round(0.4 * k))
-    disc(d, k, 126.4, 7.7, 3.1, (226, 200, 40))
-    disc(d, k, 126.4, 7.7, 3.1, INK, 0.35)
-    warn(d, k, 133.8, 8.0, 3.6)
-    warn(d, k, 145, 8.0, 3.6)
-    warn(d, k, 155, 8.0, 3.6)
-    write(d, k, 145, 14.4, 2.2, "25kV", n, anchor="ms")
-    write(d, k, 154, 14.4, 2.2, "11.5kg", n, anchor="ms")
-    csa(d, k, 99, 20.2, 2.6)
-    ul(d, k, 110, 20.2, 2.6)
-    write(d, k, 122, 21.4, 7, "CE", n)
-    write(d, k, 135, 20.8, 4, "NOM-018", "Nimbus Sans:bold")
-    rect(d, k, 112, 27.6, 33, 3.8, o=0.3)
-    write(d, k, 97, 28.6, 2.5, "FCC ID:  H4ICM14018", n)
+        write(d, k, 79.5, 4.6 + 2.7 * i, 2.2, t, n)
+    t = (
+        (16.4, "Copyright code contained herein."),
+        (18.9, "Apparaten skall anslutas till jordat nätuttag."),
+        (22.2, "Die in diesem Gerät entstehenden Röntgenstrahlen werden durch die"),
+        (24.6, "eigensichere Kathodenstrahlröhre ausreichend abgeschirmt."),
+        (28.0, "A sample of this type was tested and complied with guidelines in the"),
+        (30.4, "Swedish document MPR 1990: 10"),
+        (33.8, "This device complies with Part 15 of the FCC rules. Operation is subject"),
+        (36.2, "to the following two conditions: (1) this device may not cause harmful"),
+        (38.6, "interference, and (2) this device must accept any interference received,"),
+        (41.0, "including interference that may cause undesired operation."),
+    )
+    for z, s in t:
+        write(d, k, 30, z, 2.0, s, n)
+    line(d, k, [(27.5, 1.5), (27.5, 41.5)], 0.3)
+    line(d, k, [(98.4, 1.5), (98.4, 41.5)], 0.3)
+    for i, s in enumerate(("Manufactured for IBM", "Corporation Armonk,", "New York, USA.", "Made in United Kingdom")):
+        write(d, k, 100.5, 4.4 + 2.4 * i, 1.95, s, n)
+    d.rounded_rectangle((123.4 * k, 2 * k, 139 * k, 11.2 * k), radius=1.0 * k, outline=INK, width=round(0.35 * k))
+    disc(d, k, 127.4, 6.7, 2.9, (226, 200, 40))
+    line(d, k, [(127.4, 4.8), (127.4, 7.2)], 0.9)
+    line(d, k, [(126.0, 8.2), (127.4, 6.6), (128.8, 8.2)], 0.5)
+    line(d, k, [(125.4, 4.7), (129.4, 8.7)], 0.35)
+    disc(d, k, 127.4, 6.7, 2.9, INK, 0.35)
+    warn(d, k, 134.6, 7.2, 3.3)
+    warn(d, k, 145.5, 7.2, 3.3)
+    d.polygon([(155 * k, 3.9 * k), (158.46 * k, 9.84 * k), (151.54 * k, 9.84 * k)], fill=(226, 200, 40), outline=INK, width=round(0.35 * k))
+    write(d, k, 155, 9.2, 4.4, "!", b, anchor="ms")
+    write(d, k, 145.5, 12.6, 1.9, "25kV", n, anchor="ms")
+    write(d, k, 155, 12.6, 1.9, "11.5kg", n, anchor="ms")
+    csa(d, k, 104, 17.6, 2.9)
+    write(d, k, 104, 23.1, 1.8, "LR88531", n, anchor="ms")
+    ul(d, k, 114.6, 17.6, 2.9)
+    write(d, k, 114.6, 23.1, 1.8, "E138451", n, anchor="ms")
+    for i, s in enumerate(("Listed", "ITE", "53F9")):
+        write(d, k, 118.8, 16.0 + 2.2 * i, 1.8, s, n)
+    write(d, k, 127, 20.2, 6, "CE", n)
+    write(d, k, 137, 19.4, 3.2, "NOM-018", b)
+    disc(d, k, 155.4, 18.4, 3.1, INK, 0.3)
+    write(d, k, 155.4, 20.0, 4.6, "N", n, anchor="ms")
+    rect(d, k, 116.5, 27.9, 32, 4.6, o=0.3)
+    write(d, k, 102, 28.8, 2.3, "FCC ID:   H4ICM14018", n)
     for i, s in enumerate(("Canada ICES - 003  Class B", "Canada NMB - 003  Classe B")):
-        write(d, k, 131, 27.4 + 2.7 * i, 2.1, s, n)
+        write(d, k, 135, 27.0 + 2.5 * i, 1.9, s, n)
     for i, s in enumerate(("Product complies  with DHHS Rules - 21CFR -", "Subchapter J applicable at date of manufacture.")):
-        write(d, k, 95.5, 35.4 + 2.7 * i, 2.2, s, n)
+        write(d, k, 100.5, 37.0 + 2.5 * i, 2.0, s, n)
+    disc(d, k, 154.6, 35.4, 2.3)
+    line(d, k, [(153.4, 35.0), (154.4, 36.3), (156.6, 33.4)], 0.6, (214, 214, 210))
     return done(im)
 
 

@@ -15,8 +15,8 @@ SIDE = (376.0, 153.0)  # the printed area of one side, from the rear edge and fr
 # plain colours, folded into one opaque sheet
 SWATCH = {
     "black": "#1b1c1e", "knob": "#232427", "cable": "#1d1e20", "red": "#c23a32", "lamp": "#7a1a18",
-    "lit": "#f0473a", "cordgrey": "#9a9d9f", "rubber": "#1e1f21", "beige": "#c8b999", "strap": "#33363a", "gold": "#b08d4a", "brass": "#a98f55",
-    "clear": "#aeb2b4", "pale": "#b9b4a0", "dark": "#141517", "fuse": "#c9c6b8", "wire": "#a9abac",
+    "cordgrey": "#9a9d9f", "rubber": "#1e1f21", "beige": "#c8b999", "strap": "#33363a", "gold": "#b08d4a", "brass": "#a98f55",
+    "clear": "#aeb2b4", "pale": "#b9b4a0", "dark": "#141517", "fuse": "#c9c6b8", "stop": "#6f5f58", "wire": "#a9abac",
 }  # fmt: skip
 
 # KAYPRO II as on the side of the case: corner points in the units of the measured photograph,

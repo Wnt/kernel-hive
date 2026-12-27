@@ -133,10 +133,10 @@ def header(m, arts):
     holes += [sh.rod("c", 11.3, y - 5, y + 8, LOCK_X, SW_Z, None, 24)]
     geo.cut(panel, holes)
     parts = [panel]
-    for x in LEDS:
-        dome = [(0.6, 1.9), (2.4, 1.5), (3.8, 0.6), (4.6, -0.9), (4.7, -4.5)]
-        parts.append(geo.loft("led", [geo.xz([(x + r * math.cos(q), LED_Z + r * math.sin(q)) for q in (math.tau * i / 16 for i in range(16))], y - d)
-                                      for r, d in dome], m["lens"]))  # fmt: skip
+    for n, x in zip(("state", "fault", "power", "remote"), LEDS, strict=True):
+        dome = [(1.4, 1.8), (3.6, 0.8), (4.7, -1.2)]
+        parts.append(geo.loft("led_" + n, [geo.xz([(x + r * math.cos(q), LED_Z + r * math.sin(q)) for q in (math.tau * i / 12 for i in range(12))], y - d)
+                                      for r, d in dome], m["lens"], cap1=False))  # fmt: skip
     parts.append(sh.box("ledback", LEDS[0] - 9, LEDS[-1] + 9, y + 4, y + 6, LED_Z - 9, LED_Z + 9, m["black"]))
     for i, x in enumerate(SWITCHES):
         # rocker with its lower half pressed: the top stands 10 mm proud
@@ -302,14 +302,14 @@ def foot(m, x, y, dark):
     """Levelling foot; the two dark ones in front are the stabilisers at the ends of the foot rails."""
     a = m["char"] if dark else m["steel"]
     pad = m["rubber"] if dark else m["foot"]
-    parts = [sh.lathe("pad", [(17.6, 0), (18.6, 1), (18.8, 9)], x, y, pad, 22),
-             sh.lathe("cup", [(19.4, 8), (20.4, 9.5), (20.4, 14), (18.5, 17.5), (12, 20), (10, 23), (6, 24)], x, y, a, 22),
+    parts = [sh.lathe("pad", [(17.6, 0), (18.6, 1), (18.8, 9)], x, y, pad, 14),
+             sh.lathe("cup", [(19.4, 8), (20.4, 9.5), (20.4, 14), (18.5, 17.5), (12, 20), (10, 23), (6, 24)], x, y, a, 14),
              sh.lathe("nut", [(8.2, 28.5), (8.2, 37.6)], x, y, a, 6)]  # fmt: skip
     if dark:
         parts.append(geo.prism("barrel", geo.rrect(29, 34, (3, 14, 14, 3), 5, x, y + 4), "z", 31, 74, a, 0.8, 1))
         geo.move(parts[-1], (0, 0, 0), (0, 0, -90 if x > 0 else 90), (x, y, 0))
         geo.move(parts[-1], (0, 0, 0), (0, 0, 90 if x > 0 else -90), (x, y, 0))
-        parts += [sh.thread("rodthread", 7.5, x, y, 22, 33, a), sh.thread("rodthread", 7.5, x, y, 72, 90, a)]
+        parts += [sh.thread("rodthread", 7.5, x, y, 22, 33, a), sh.thread("rodthread", 7.5, x, y, 72, 80, a)]
     else:
         parts.append(sh.thread("rodthread", 5.4, x, y, 22, 90, a))
         parts.append(sh.box("footplate", x - 24, x + 24, y - 13, y + 13, 38, 40.5, a, 0.6, 1))

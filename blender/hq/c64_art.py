@@ -65,18 +65,18 @@ def done(im, ss=2):
     return im.resize((im.width // ss, im.height // ss), art.Image.LANCZOS).convert("RGBA")
 
 
-def stripes(d, k, x0, x1, y0, y1):
-    p = (y1 - y0) / (len(RAINBOW) - 0.3)
+def stripes(d, k, x0, x1, y0, y1, q=0.7):
+    p = (y1 - y0) / (len(RAINBOW) - 1 + q)
     for i, c in enumerate(RAINBOW):
-        d.rectangle((x0 * k, (y0 + i * p) * k, x1 * k, (y0 + (i + 0.7) * p) * k), fill=c)
+        d.rectangle((x0 * k, (y0 + i * p) * k, x1 * k, (y0 + (i + q) * p) * k), fill=c)
 
 
 def badge64():
     im, d, k = plate(109, 9.4, (84, 80, 74))
-    chicken(d, 5.2 * k, 1.5 * k, 6.4 * k, SILVER)
-    word(d, 14 * k, 4.7 * k, 43 * k, "commodore", SILVER, 6.2 * k)
-    stripes(d, k, 59, 87, 1.3, 8.2)
-    word(d, 89.5 * k, 4.7 * k, 13.5 * k, "64", SILVER, 7.2 * k)
+    chicken(d, 3.6 * k, 1.5 * k, 6.4 * k, SILVER)
+    word(d, 12.4 * k, 4.7 * k, 42.4 * k, "commodore", SILVER, 6.2 * k, 0.03)
+    stripes(d, k, 56.8, 88.4, 1.6, 8.0, 0.58)
+    word(d, 90.7 * k, 4.7 * k, 13.9 * k, "64", SILVER, 6.6 * k, 0.05)
     return done(im)
 
 
@@ -526,6 +526,8 @@ def artwork(a, keys, top, front):
         put(s, ink_only(s, 3.0, ink))
     for s in ("VIDEO", "AUDIO", "POWER"):
         put("d" + s, ink_only(s, 3.6, dark))
+    for s in ("TINT", "COLOR", "BRIGHT", "CONTRAST", "H.POSITION", "V.HOLD", "VOLUME"):  # raised, in the colour of the case
+        put("k" + s, ink_only(s, 2.6, (134, 126, 114)))
     em = art.Image.new("RGBA", (240, 240), (120, 110, 94, 0))
     d = art.ImageDraw.Draw(em)
     d.rounded_rectangle((3, 3, 236, 236), 24, fill=(120, 110, 94, 46))

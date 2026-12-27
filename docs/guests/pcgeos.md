@@ -136,6 +136,9 @@ Documents, World icons; Meadows wallpaper; taskbar) at 800x600 16-bit, right
 after `loader.exe` finishes — a software cursor drawn into the scanout, not a
 hardware overlay.
 
+Since 2026-12-26 the World folder is open in it, so GeoWrite, GeoDraw, GeoCalc and the rest
+are one double-click away. GeoWrite took typed text and GeoDraw opened before the capture.
+
 ## Checkpoint
 
 - **Re-baked 2026-09-03 (twice) under `/opt/qemu-beos/bin/qemu-system-x86_64`** (the kh-ramabs build): first for the absolute pointer (pve-qemu bake kept as `disk.qcow2.pre-abs-bak`), then without `truetype.geo` after the KR-11 finding (previous kept as `disk.qcow2.pre-kr11-bak`). Current: VM_CLOCK 0000:00:42.439, VM_SIZE 3.47 MiB, `KH_RAMABS_ADDR=0x76e0` re-derived against it (same address: CTMOUSE loads before GEOS). GeoWrite new document + typed text proven on this golden before it was staged. The facts below describe the first bake and still hold except the binary.

@@ -74,6 +74,92 @@
           "note": "Lost? Reset brings back the Guest prompt."
         }
       ]
+    },
+    {
+      "heading": "Write something",
+      "blocks": [
+        {
+          "p": "There is a letter in your directory, letter.mss, waiting to be changed. Pepper is the easy editor: you type, and the words go in where the cursor stands."
+        },
+        {
+          "type": [
+            "pepper letter.mss"
+          ]
+        },
+        {
+          "p": "Hold Ctrl and press these:"
+        },
+        {
+          "keys": [
+            [
+              "Ctrl+P, Ctrl+N",
+              "Line up, line down"
+            ],
+            [
+              "Ctrl+F, Ctrl+B",
+              "One letter on, one back"
+            ],
+            [
+              "Ctrl+X, Ctrl+S",
+              "Save the file"
+            ],
+            [
+              "Ctrl+X, Ctrl+F",
+              "Leave Pepper"
+            ]
+          ]
+        },
+        {
+          "note": "The other editor, edit letter.mss, works with the mouse. Click a letter, press i, type, and press Insert when you are done. Then q, and u with Enter, saves and leaves."
+        },
+        {
+          "p": "The laser printer beside the PERQ is its own. To print a file as it is:"
+        },
+        {
+          "type": [
+            "cprint letter.mss"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "See it in type",
+      "blocks": [
+        {
+          "p": "Mint, written at Carnegie Mellon University, turns the letter into a printed page on the screen. It takes a minute or two to start. Then it asks four things:"
+        },
+        {
+          "type": [
+            "mint",
+            "letter",
+            "p",
+            "n",
+            "n"
+          ]
+        },
+        {
+          "p": "You can watch the lines being set. When it asks where to print, type p and press Enter three times. The first page appears, whole."
+        },
+        {
+          "keys": [
+            [
+              "Enter",
+              "The next page"
+            ],
+            [
+              "Ctrl+Shift+P",
+              "Print what the screen shows"
+            ],
+            [
+              "q, then q",
+              "Leave the pages, then Mint"
+            ]
+          ]
+        },
+        {
+          "note": "Ctrl+Shift+P prints from any program. If your browser takes those keys, use Caps Lock and Ctrl+P. In a letter, @b(word) makes a word bold and @i(word) italic. For a longer example, answer demo1 in place of letter."
+        }
+      ]
     }
   ]
 }

@@ -31,10 +31,9 @@ def bored(mat, x, y, z0, z1, r, seat):
 
 
 def tray_sides(obs):
-    """Room in the tray's side walls: a notch for the front of the drive (W; the top case hides it), and on the left the port
-    wall thinner behind its outer skin, where cartridge cheeks and MIDI sockets slide forward on their way out."""
+    """The port wall on the left thinner behind its outer skin, where cartridge cheeks and MIDI sockets slide forward on their
+    way out. The notch on the right for the front of the drive is in the closed model's tray already."""
     by = {o.name.split(".")[0]: o for o in obs}
-    geo.cut(by["tray"], [slab(229, 236, 165.8, 270.5, 27.2, 60)])
     geo.cut(by["port_wall"], [slab(-223.95, -220, 160, 283, 9.6, 41)])
     return obs
 
@@ -77,9 +76,13 @@ def psu_shield(m, uv):
 
 
 def drive(m, uv, rects, front):
+    from machines.atarist_ports import ROOM, notch
+
     x0, x1, y0, y1, z0, z1 = lay.DRIVE
     k = bits.Kit(uv, rects)
     body = slab(x0, x1 - 3, y0, y1, z0, z1 - 3.0, m["drivebody"], "drive")
+    ry0, ry1, rz0, rz1 = ROOM  # the room behind the dust flap
+    geo.cut(body, [slab(x1 - 51, x1 + 2, ry0, ry1, rz0, rz1, None, "k")], m["void"])
     top = geo.box(
         "drive", (x1 - x0 - 4, y1 - y0 + 0.6, 3.0), ((x0 + x1 - 4) / 2, (y0 + y1) / 2, z1 - 3.0), m["drivetop"], 0.6, 1
     )
@@ -96,9 +99,7 @@ def drive(m, uv, rects, front):
         x1 + 0.6,
         m["rim"],
     )
-    from machines.atarist_ports import notch
-
-    slot = geo.prism("k", case.soft(notch(1.2), (0.6,) * 12, 1), "x", x1 - 2.6, x1 + 9, None)
+    slot = geo.prism("k", case.soft(notch(1.2), (0.6,) * 12, 1), "x", x1 - 9, x1 + 9, None)
     geo.cut(face, [slot], m["void"])
     # rear: pin header for the ribbon and the power plug's shroud
     k.at(x0, 219, z0 + 4.4).box(2.4, 44, 5.4, "socket", x=-0.4, floor=True)

@@ -13,7 +13,9 @@ that gets the file. The files:
     MUSEUM.TXT  for a person to read and to type from
 
 The printer's own book is written through its web page, once per launch: its seed and its
-checkpoint stay as they left the factory, and a new machine needs no new checkpoint.
+checkpoint stay as they left the factory, and a new machine needs no new checkpoint. The
+same run marks its fax set-up as done, with a name and the number, so that Fax on the
+panel opens the number pad and not HP's set-up wizard.
 """
 
 from __future__ import annotations
@@ -56,6 +58,15 @@ def write(book: list[tuple[str, str]], out: str) -> None:
         f.writelines(f"{title:<16}{number}\n" for title, number in book)
 
 
+FAX_SETUP = """<?xml version="1.0" encoding="UTF-8"?>
+<c:FaxConfigDyn xmlns:c="http://www.hp.com/schemas/imaging/con/ledm/faxconfigdyn/2009/03/03"
+ xmlns:dd="http://www.hp.com/schemas/imaging/con/dictionaries/1.0/"
+ xmlns:fax="http://www.hp.com/schemas/imaging/con/fax/2008/06/13"><c:SystemSettings>
+<dd:CompanyName>{name}</dd:CompanyName><dd:PhoneNumber>{number}</dd:PhoneNumber>
+<fax:SystemSetupComplete>true</fax:SystemSetupComplete></c:SystemSettings></c:FaxConfigDyn>
+"""
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     """The printer's pages are at the printer's address: an answer that names another is an error."""
 
@@ -63,8 +74,19 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def fill_printer(book: list[tuple[str, str]], url: str, timeout: float) -> bool:
-    """Add/Edit on the Fax, Phone Book page, until the page shows every name.
+def set_up_fax(web: urllib.request.OpenerDirector, url: str, number: str) -> bool:
+    """What the panel's fax set-up wizard asks: the name and number in a fax's top line."""
+    page = url.rstrip("/") + "/DevMgmt/FaxConfigDyn.xml"
+    body = FAX_SETUP.format(name=NOTE, number=number).encode()
+    ask = urllib.request.Request(page, body, {"Content-Type": "text/xml"}, method="PUT")
+    web.open(ask, timeout=20).close()
+    with web.open(page, timeout=20) as r:
+        shown = r.read()
+    return b"SystemSetupComplete>true<" in shown and f">{number}<".encode() in shown
+
+
+def fill_printer(book: list[tuple[str, str]], number: str, url: str, timeout: float) -> bool:
+    """The fax set-up, then Add/Edit on the Fax, Phone Book page, until the page shows every name.
 
     The entry number is the place in the book, so doing it twice changes nothing. A
     printer that is still starting refuses, or takes the form and forgets it.
@@ -74,11 +96,12 @@ def fill_printer(book: list[tuple[str, str]], url: str, timeout: float) -> bool:
     end = time.monotonic() + timeout
     while True:
         try:
-            for n, (title, number) in enumerate(book, 1):
+            ready = set_up_fax(web, url, number)
+            for n, (title, other) in enumerate(book, 1):
                 form = {
                     "Entry_Num": n,
                     "Contact_Name": title,
-                    "Fax_Number": number.replace("-", ""),
+                    "Fax_Number": other.replace("-", ""),
                     "Add_Button": "Add/Edit",
                 }
                 data = urllib.parse.urlencode(form).encode()
@@ -92,7 +115,7 @@ def fill_printer(book: list[tuple[str, str]], url: str, timeout: float) -> bool:
                     shown = r.read()
                 except http.client.IncompleteRead as e:  # its web server often cuts this page short
                     shown = e.partial
-            if all(number.replace("-", "").encode() in shown for _, number in book):
+            if ready and all(other.replace("-", "").encode() in shown for _, other in book):
                 return True
         except (OSError, http.client.HTTPException):
             pass
@@ -113,8 +136,9 @@ def main() -> int:
         cfg = json.load(f)
     if args.printer:
         book = entries(cfg, cfg["printer"]["station"])
-        ok = fill_printer(book, args.printer, args.timeout)
-        print(f"{len(book)} names in the printer's phone book" if ok else "gave up", flush=True)
+        number = "".join(cfg["printer"]["number"].split())
+        ok = fill_printer(book, number, args.printer, args.timeout)
+        print(f"fax set up, {len(book)} names in the printer's phone book" if ok else "gave up", flush=True)
         return 0 if ok else 1
     if not (args.station and args.out):
         ap.error("--station and OUTDIR, or --printer URL")

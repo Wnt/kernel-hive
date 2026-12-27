@@ -42,9 +42,11 @@ import re
 import sqlite3
 import threading
 import time
+from collections import Counter
 from pathlib import Path
 
 import traces_policy
+import traces_reads
 import traces_schema
 
 # The content policy lives in `traces_policy`, but it is re-exported here so
@@ -69,6 +71,8 @@ SESSION_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 #: carry `/`, so the class is deliberately wider than SESSION_RE; everything
 #: outside it lands as "unknown" rather than being stored.
 BUILD_RE = re.compile(r"^[A-Za-z0-9._@/+-]{1,64}$")
+#: The filter bar's values are the same for a minute; a reload need not count again.
+FACETS_KEPT_SECS = 60.0
 STATUSES = ("unset", "ok", "error")
 KINDS = ("internal", "client", "server", "producer", "consumer")
 CLASSES = ("human", "probe", "unknown")
@@ -202,6 +206,7 @@ class TraceStore:
         a deploy has to be rolled back."""
         self.path = Path(path)
         self._lock = threading.RLock()
+        self._reads = traces_reads.SharedReads()
         if read_only:
             self._db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, check_same_thread=False)
             self._has_links = self._column_exists("span", "links")
@@ -426,11 +431,14 @@ class TraceStore:
             "status",
             "build",
         )
-        with self._lock:
-            cur = self._db.cursor()
-            rows = [dict(zip(cols, r)) for r in cur.execute(sql, (*args, limit, offset))]
-            total = cur.execute("SELECT count(*) FROM trace WHERE " + " AND ".join(where), args).fetchone()[0]
-        return {"traces": rows, "total": total, "limit": limit, "offset": offset}
+
+        def read() -> dict:
+            with traces_reads.bounded(self.path, traces_reads.READ_SECS) as cur:
+                rows = [dict(zip(cols, r)) for r in cur.execute(sql, (*args, limit, offset))]
+                total = cur.execute("SELECT count(*) FROM trace WHERE " + " AND ".join(where), args).fetchone()[0]
+            return {"traces": rows, "total": total, "limit": limit, "offset": offset}
+
+        return self._reads.ask(("search", sql, *args, limit, offset), read)
 
     def trace(self, trace_id: str) -> dict | None:
         """One trace, with every span — what the flame graph renders."""
@@ -487,28 +495,25 @@ class TraceStore:
         DATA rather than by the catalogue: a trace name that stopped being
         emitted should drop out of the filter, and one that appeared without
         anybody declaring it is exactly what you want to notice."""
-        with self._lock:
-            cur = self._db.cursor()
 
-            def group(col):
-                return [
-                    {"value": v, "n": n}
-                    for v, n in cur.execute(
-                        f"SELECT {col},count(*) FROM trace WHERE started_ms>=? "  # noqa: S608 - fixed names
-                        f"GROUP BY {col} ORDER BY count(*) DESC LIMIT 100",
-                        (since_ms,),
-                    )
-                ]
+        def read() -> dict:
+            # One pass over `trace_facets` (traces_schema.py), then added up here.
+            by: list[Counter] = [Counter(), Counter(), Counter(), Counter()]
+            with traces_reads.bounded(self.path, traces_reads.READ_SECS) as cur:
+                for *values, n in cur.execute(
+                    "SELECT root_name,class,status,build,count(*) FROM trace WHERE started_ms>=? "
+                    "GROUP BY class,status,root_name,build",
+                    (since_ms,),
+                ):
+                    for counts, value in zip(by, values):
+                        counts[value] += n
+            names, classes, statuses, builds = ([{"value": v, "n": n} for v, n in c.most_common(100)] for c in by)
+            # "which builds are out there right now" is a filter AND an answer on
+            # its own: two builds in one window means a client is running
+            # something the box no longer serves.
+            return {"names": names, "classes": classes, "statuses": statuses, "builds": builds}
 
-            return {
-                "names": group("root_name"),
-                "classes": group("class"),
-                "statuses": group("status"),
-                # "which builds are out there right now" is a filter AND an
-                # answer on its own: two builds in one window means a client is
-                # running something the box no longer serves.
-                "builds": group("build"),
-            }
+        return self._reads.ask(("facets", since_ms), read, keep_secs=FACETS_KEPT_SECS)
 
     def orphans(self, since_ms: int, settle_ms: int = 3_600_000) -> dict:
         """How many stored spans name a parent that is not in the store.

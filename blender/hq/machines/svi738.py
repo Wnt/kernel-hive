@@ -21,6 +21,7 @@ from commodore import swatch
 from machines import paint, place
 from machines import svi738_art as prints
 from machines import svi738_case as case
+from machines import svi738_live as live
 from machines import svi738_ports as ports
 from machines import tv_fidelity14 as tv
 from machines import tv_fidelity14_art as tvprints
@@ -128,6 +129,7 @@ def build(a, arts):
     lift = tuple(150 * v for v in (0, -POSE.s, POSE.c))
     pivot = POSE((0, 150, 38))
     return {
+        "controls": live.controls(top, base, keys, POSE) | tv.programme_lamp(screen, AT_TV),
         "groups": {"system": base, "keys": [], "monitor": screen, "psu": psu, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

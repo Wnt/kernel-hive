@@ -83,6 +83,32 @@ const DEMO_PROGRAMS = {
     "runCommand": "run",
     "perCharMs": 170
   },
+  "cdc6600": {
+    "label": "Send a job to the fastest computer of 1964",
+    "lines": [
+      "7.LOAD."
+    ],
+    "runCommand": "7.ASSIGN51.",
+    "perCharMs": 80
+  },
+  "crayconsole": {
+    "label": "Ask the I/O Subsystem what it is doing",
+    "lines": [
+      "HELP",
+      "CONFIG"
+    ],
+    "runCommand": "GETIME",
+    "perCharMs": 80
+  },
+  "craystation": {
+    "label": "Run a job on a Cray and watch it go through the queue",
+    "lines": [
+      "SUBMIT,JMANDEL",
+      "STATUS"
+    ],
+    "runCommand": "SUBMIT,JAUDIT",
+    "perCharMs": 80
+  },
   "debian22": {
     "label": "Ask potato who it is",
     "lines": [
@@ -394,6 +420,19 @@ const DEMO_PROGRAMS = {
     "enterDelayMs": [
       20000
     ]
+  },
+  "trs80m3": {
+    "label": "Type in a demo program",
+    "lines": [
+      "16",
+      "10 CLS",
+      "20 X=RND(128)-1:Y=RND(48)-1",
+      "30 SET(X,Y):SET(127-X,Y)",
+      "40 SET(X,47-Y):SET(127-X,47-Y)",
+      "50 GOTO 20"
+    ],
+    "runCommand": "RUN",
+    "perCharMs": 170
   },
   "vax43bsd": {
     "label": "Log in as root (no password — it is 1986), then look around",

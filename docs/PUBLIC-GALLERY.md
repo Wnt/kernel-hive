@@ -38,6 +38,36 @@ So the public deployment has two planes that reach labhost by different routes:
 Neither route opens an inbound port at home: the WireGuard peer and the
 forwarder agent both dial out.
 
+## The addresses
+
+`scripts/serve/hosts.py` decides by the `Host` header what each of the museum's names does.
+
+| Address | What it does |
+|---|---|
+| `kernelhive.fi` | The main one (`PUBLIC_HOST`). Serves everything; canonical links, invites and device links name it. |
+| `kernelhive.madekivi.fi` | The first one (`PASSKEY_HOST`). Every passkey is bound to it for good. Serves everything; with `OLD_HOST_MOVES=1` it sends a page of a visitor who is not signed in there on to the main one (302). `/login`, `/link`, `/account`, `/admin` and `/auth/` always stay. |
+| `kernelhive.net`, `kernelhive.org`, and `www.` of each | Send on to the main one (301, never cached). |
+
+To undo the 302, set `OLD_HOST_MOVES=0` in `osgallery-https.service`, deploy the unit and restart
+`osgallery-https`; no browser remembers it.
+
+Path and query are kept, and `?came=<host>` tells the page which address it was; the page takes it
+out of the address bar and reports it with its first `/visit`. `/admin/visitors` shows it under
+"Our own addresses". The referrer survives a redirect by itself.
+
+**Never retire `kernelhive.madekivi.fi`.** A passkey works on `kernelhive.fi` because the browser
+reads `https://kernelhive.madekivi.fi/.well-known/webauthn` and finds the main address there
+(Related Origin Requests: Chrome, Safari, and Firefox, which asks first). A browser without it
+gets a link to the sign-in page of the first address, whose session is then valid there only.
+
+A new address needs a DNS `A` record with the edge's address (never the home's), a tunnel in
+labhost's `/etc/forwarder-agent/agent.env` (`GALLERY_MORE_HOSTS` in
+`scripts/cloud-agents/box-endpoint-setup.sh`), and its name in `PUBLIC_ALIASES` of
+`osgallery-https.service` and `PUBLIC_HOSTS` of `kh-gallery-ops.service`. The edge asks for its
+certificate on the first visit. DNS is at Gandi, as is mail: `info@`, `abuse@` and `postmaster@` of
+each new domain, and `hello@`, `contact@`, `privacy@` and `webmaster@` of `kernelhive.fi`, are
+forwards, so leave the `MX` and SPF records alone.
+
 ## The three gates
 
 A public visitor meets three independent checks. Each is useless without the
@@ -106,10 +136,13 @@ Turns need a station daemon that knows the end of a turn (`"ticket": 2` in its
   minute to press Start. When nobody waits, an ended turn can be started again at
   once. The printer has no turns. While the switch is off there is no limit on how
   many visitors use one station.
-* **Load guard**: while the host's CPU use, averaged over ten minutes, is at the limit
-  (90 % unless changed; released ten points lower), a station nobody is using gets no
-  new visitor and so stays paused, and no new walk-in copy is given out. Stations in
-  use go on, and so do their lines.
+* **Load guard**: when the running stations wait for a CPU core for more than the limit
+  (30 % of the time they want one, over the last minute), a station nobody is using gets no new visitor and so stays
+  paused, and no new walk-in copy is given out. Stations in use go on, and so do their
+  lines. It opens again after three minutes under 60 % of the limit. The number is
+  waited / (waited + ran), summed over the stations' and walk-in copies' own control
+  groups (`cpu.pressure`, `cpu.stat`), so it says how much of its speed a station loses.
+  Calm is 2 to 5 %; `scripts/dev/load-test/burn.sh` shows it filling up.
 
 A page keeps its turn by asking `POST /turn` every fifteen seconds, and is forgotten
 after 90 seconds of silence. Coming back, it finds the rest of the same turn, or the line
@@ -125,6 +158,20 @@ their cookies is a new visitor, who starts at the end of the line.
 With or without turns, a station nobody has touched for 60 minutes goes back to its
 golden, once, also under a page that was left open (`serve/idle_reset.py`,
 `streamhost/docs/IDLE-PAUSE.md`).
+
+**What a crowd costs.** The 3D hall loads the entrance hall first. Once the visitor moves,
+or has stayed eight seconds, it makes the three likeliest rooms ready, one at a time (on a
+phone the files of one); the room somebody walks to goes before them and stops the others. Its files and the hashed bundle are
+`immutable`, so a second visit loads next to nothing. The edge keeps the files under `/hall/`,
+`/assets/` and `/posters/` (the forwarder's `cache_prefixes`), so a crowd fetches each over the
+home line once; no outside CDN is used. Measured on 2026-12-26 with 128 visitors arriving at
+the same moment: all had the hall in 28 s with files from home (the middle one in 25), in 17 s
+(16) from the edge, which then sent 487 Mbit/s and home nothing. The edge's files are held to 350 Mbit/s,
+which leaves the rest to the machines' pictures. An idle page asks `/clientcmd`, `/visit` and `/auth/state`
+at one moment once a minute (`spa/src/data/minute.ts`), so that it needs no connection in between;
+at a machine it asks `/clientcmd` every five seconds. The edge lets an idle
+connection go after 10 seconds and has 4096 of them, which is some 8 000 open pages, estimated on a copy. Measure with [`scripts/dev/load-test/`](../scripts/dev/load-test/README.md);
+its requests stay out of the statistics.
 
 The same page shows how long work waits for the CPU, the disks and memory (Linux
 pressure stall information) and how much is in use, for the last 6 to 48 hours.
@@ -207,7 +254,7 @@ rather than only an admin's own tab.
 discoverable credentials so signing in is one tap and no username. Sessions are
 random 256-bit tokens in an `HttpOnly; Secure; SameSite=Lax` cookie, stored
 server-side as SHA-256 — the state file cannot be replayed into a login. Every
-state-changing call must carry `Origin: https://gallery.example.com`.
+state-changing call must carry the `Origin` of the address it is sent to.
 
 **3. The media-plane ticket** (`streamhost/src/session_ticket.rs`). This one is
 easy to forget and the reason the other two are not enough. A station's QUIC

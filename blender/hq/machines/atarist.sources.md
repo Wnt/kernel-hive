@@ -21,10 +21,10 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Key legends | grey-brown grotesque, top left; eight-armed asterisk, keypad signs 4.2 mm wide | A 01-07, 13 | SCALED |
 | Function keys | ten slanted keys F1-F10, 29.4 mm pitch, 45 degrees, wrapping over the strip's front edge, cream legends | A 01, C 03 rectified, L nappaimisto-1040stf | SCALED |
 | Badge | silver parallelogram 102 x 10 mm, silver fuji, blue ATARI, silver 1040ST with a raised F | A 03 straightened and traced | SCALED |
-| Lamps | slanted 10.5 x 1.8 mm slots: power (deck, lower left), drive (strip, right) with a moulded disk mark | A 01-03, C 03 | SCALED |
+| Lamps `lamp_power`, `lamp_fd0` | slanted 10.5 x 1.8 mm slots: power (deck, lower left), drive (strip, right) with a moulded disk mark; dark while off, both red when lit | places A 01-03, C 03; power lit red ebay-2026-12-22/atarist-osat/178528218824/01; red of the drive lamp A 03 | SCALED; shades ESTIMATE. Other units have a green power lamp and an orange drive lamp (groups.google.com, comp.sys.atari.st) |
 | Modem | DB-25 male, 2 jack nuts, window 54.5 x 14.5 mm | A 12, 15 rectified; L liittimet-takaa-1040stf | SCALED |
 | Printer | DB-25 female, 2 jack nuts, window 54.5 x 14.5 mm | A 12, 15; L liittimet-takaa-1040stf | SCALED |
-| Hard Disk | DB-19 female (10 + 9), plain flange holes, window 47 x 14 mm | A 12, 14 | SCALED |
+| Hard Disk | DB-19 female (10 + 9), plain flange holes, window 47 x 14 mm; bright tin flanges, blue-grey face with black holes | A 12, 14 | SCALED |
 | Floppy Disk | 14-pin DIN socket, 21.5 mm opening | A 12, 14; L liittimet-takaa-1040stf | SCALED |
 | Monitor | 13-pin DIN socket (4 + 4 + 4 + 1), 18 mm opening | A 11; L liittimet-takaa-1040stf | SCALED |
 | Mains switch | black rocker in a 29 x 8.5 mm slot, white dot, O and I moulded beneath | A 11, 17 | SCALED |
@@ -33,6 +33,9 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Rear marks | moulded picture above and name below each port: Modem, Printer, Hard Disk, Floppy Disk, Monitor, Power, Power, Reset | A 11-12, 14-17 | SCALED |
 | MIDI | two 5-pin DIN sockets, 18 mm, Out at the rear, In in front; moulded Out, note, arrow, Midi, note, arrow, In | A 08, 23 | SCALED |
 | Cartridge | 58 mm opening, 43 mm edge connector with 40 contacts (2 x 20, 2 mm pitch), open downwards and to the side; metal cheeks and a metal plate under the connector | A 08, 23, B 07, 16 | SCALED; depth ESTIMATE |
+| Dust flap `flap_fd0` | the grey panel across the slot, two cut lower corners, 7 mm behind the rim; hinge at its upper edge, swings inwards 84 degrees in 0.2 s | A 18 | seen; depth, angle and time ESTIMATE |
+| Behind the flap | dark room of 48 mm with two guides, hub and head arm | usual 3.5 in drive | ESTIMATE |
+| Eject button `button_eject` | goes in 2.5 mm, opens the flap | A 18 | travel ESTIMATE |
 | Drive front | two stepped finger notches round the disk slot, light rim, slanted eject button, moulded disk mark (B has another make of drive with a slanted notch; A is followed) | A 09, 18 | SCALED |
 | Mouse and joystick | two DB-9 male in a recess of the underside, facing forward; 1 (joystick) nearest the side, 0 (mouse or joystick) beside it, 32 mm apart; bay 69 mm wide, 3.3 mm inside the front foot's middle; sockets sunk in openings that reach the metal roof; foot on a rounded boss | A 19-20, B 15, L kotelo-pohja-1040stf | SCALED |
 | Underside | 45 degree slots, three rows, 5.6 mm pitch; 4 feet 13.5 mm; 7 square and 4 round screw holes | A 19 rectified; L kotelo-pohja-1040stf | SCALED |
@@ -46,7 +49,7 @@ D-sub screw spacings; scale of the monitor: the catalogue width.
 | Front frame | nearly flat, slightly bowed face with a tight edge, 4 mm round; corners 20.5 mm, 22 mm at the seam | M 04, 08, L naytto-sm124-edesta, naytto-sm124-sivu-ja-din-pistoke | SCALED by eye |
 | Tube | 12 in (310KAB4), glass radius 505 mm, leaning back 5 degrees; bezel lip runs back to the glass; opening 222 x 160 mm | crtdatabase.com; camera fit on the lit monitor in B 03, whose picture edges bend: radius 488-520 mm over the assumed depths and leans, 0.5-0.7 px left over; opening M 05 rectified | tube size MEASURED, radius and opening SCALED, depth of the glass ESTIMATE |
 | Picture | 196.4 x 119.5 mm on the curved glass, dark border round it | same fit, B 03; also B 02, N 05 | SCALED |
-| Badge | sunk slanted panel 118 x 11.7 mm: silver fuji and SM124, blue ATARI; green lamp at the right | B 03 fitted, N 05, L naytto-sm124-edesta; letters traced from M 06-07 | SCALED; panel is a drawn line, not sunk |
+| Badge | sunk slanted panel 118 x 11.7 mm: silver fuji and SM124, blue ATARI; green lamp at the right (`lamp_monitor`, lit in B 02-03, dark green while off) | B 03 fitted, N 05, L naytto-sm124-edesta; letters traced from M 06-07 | SCALED; panel is a drawn line, not sunk |
 | Controls | Brightness, Contrast, On/Volume wheels, 28 mm, 38 mm pitch, finely knurled | N 02 rectified, L naytto-sm124-sivu, naytto-sm124-nupit | SCALED |
 | Vents | side (user's left) 6 x 16; rear 2 blocks of 3 x 21; step behind the front box 2 rows of slots | N 03-04, M 03, 08, L naytto-sm124-takaa | SCALED |
 | Rear | label recess, stepped recess with screw, IEC inlet, square strain relief of the captive video cable, moulded Power and Video | N 03 rectified, L naytto-sm124-takaa | SCALED |
@@ -93,3 +96,5 @@ Shifter's box, never for places).
 | Electronics coming out | front edge raised 3 degrees, forward 8.5 mm out of the rear wall, then up | F (picture of the assembly held by its front edge) | distances fitted to the model |
 | Notch in the tray's right wall | 104.7 mm wide, open upwards, where the drive's front stands | W (tray with the drive in it) | size from the drive, ESTIMATE |
 | Hidden clearances | cheeks of the lid beside the groove, inside of its rear corners and of the port wall 1 mm thinner than in the closed model | none: hidden, needed for the two movements above | ESTIMATE |
+
+Corrected 26 December 2026, small things: Contacts of the cartridge port gilt, as in sisar-stfm-liittimet-vasen-midi-moduuli-01.jpg and -viisto-02.jpg.

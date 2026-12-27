@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { HallMissing, patiently } from './files';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fetchPacked, HallMissing, patiently, pictureOf, TextureShelf } from './files';
 
 describe('fetching the hall', () => {
   it('tries again when the line drops', async () => {
@@ -15,5 +15,72 @@ describe('fetching the hall', () => {
     const missing = vi.fn().mockRejectedValue(new HallMissing('no'));
     await expect(patiently(missing, [0, 0])).rejects.toThrow(HallMissing);
     expect(missing).toHaveBeenCalledOnce();
+    const stopped = vi.fn().mockRejectedValue(new DOMException('stopped', 'AbortError'));
+    await expect(patiently(stopped, [0, 0])).rejects.toThrow('stopped');
+    expect(stopped).toHaveBeenCalledOnce();
+  });
+});
+
+describe('a model several machines have', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const serve = () => {
+    const fetched = vi.fn(async () => new Response(
+      new Response('a model').body!.pipeThrough(new CompressionStream('gzip')), { headers: { 'content-type': 'model/gltf-binary' } },
+    ));
+    vi.stubGlobal('fetch', fetched);
+    return fetched;
+  };
+
+  it('is fetched once while it is on its way', async () => {
+    const fetched = serve();
+    const all = await Promise.all([1, 2, 3].map(() => fetchPacked('hq/terminal.far.glb')));
+    expect(all.map((bytes) => new TextDecoder().decode(bytes))).toEqual(['a model', 'a model', 'a model']);
+    expect(fetched).toHaveBeenCalledOnce();
+    await fetchPacked('hq/terminal.far.glb'); // later the browser's cache has it; the page does not keep it
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it('is not shared by one who may stop it', async () => {
+    const fetched = serve();
+    const { signal } = new AbortController();
+    await Promise.all([fetchPacked('hq/terminal.near.glb', signal), fetchPacked('hq/terminal.near.glb')]);
+    expect(fetched).toHaveBeenCalledTimes(2);
+    expect(fetched).toHaveBeenCalledWith(expect.any(String), { signal });
+  });
+});
+
+describe('the picture on a machine\'s glass', () => {
+  it('is what its screen shows, also on the printer, whose first poster is a drawing of itself', () => {
+    expect(pictureOf({ id: 'indyr4400' })).toMatch(/\/posters\/indyr4400\/desktop\.webp$/);
+    expect(pictureOf({ id: 'hpm477' })).toMatch(/\/posters\/hpm477\/panel\.webp$/);
+    expect(pictureOf({ id: 'indigo2', station: false })).toMatch(/\/posters\/irix\/desktop\.webp$/);
+    expect(pictureOf({ id: 'onyx', station: false })).toBeNull();
+  });
+});
+
+describe('a picture several machines borrow', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('goes once the last of them has given it back, and is fetched anew after that', async () => {
+    const images: { width: number; height: number; close: ReturnType<typeof vi.fn> }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('a picture')));
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => {
+      const image = { width: 4, height: 3, close: vi.fn() };
+      images.push(image);
+      return image;
+    }));
+    const shelf = new TextureShelf();
+    const [one, other] = await Promise.all([shelf.lend('/posters/a.webp'), shelf.lend('/posters/a.webp')]);
+    expect(other).toBe(one);
+    const gone = vi.fn();
+    one.addEventListener('dispose', gone);
+    shelf.giveBack('/posters/a.webp');
+    await Promise.resolve();
+    expect(gone).not.toHaveBeenCalled();
+    shelf.giveBack('/posters/a.webp');
+    await vi.waitFor(() => expect(images[0].close).toHaveBeenCalledOnce());
+    expect(gone).toHaveBeenCalledOnce();
+    expect(await shelf.lend('/posters/a.webp')).not.toBe(one);
   });
 });

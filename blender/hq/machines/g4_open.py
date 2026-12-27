@@ -67,6 +67,21 @@ def split(objs, test):
     return out
 
 
+def seat(sheet, ob):
+    """Hollow a foot of a handle out behind the front sheet, so that it comes straight off forwards over the sheet's edge."""
+    bm = geo.bmesh.new()
+    bm.from_mesh(sheet.data)
+    geo.bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > -0.2], context="FACES")
+    mid = geo.Vector((UX, 0, (min(v.co.z for v in bm.verts) + max(v.co.z for v in bm.verts)) / 2))
+    for v in bm.verts:  # 0.6 mm of air all round
+        d = v.co - mid
+        v.co += geo.Vector((0.6 if d.x > 0 else -0.6, -0.4, 0.6 if d.z > 0 else -0.6))
+    rear = geo.bmesh.ops.extrude_face_region(bm, geom=list(bm.faces))["geom"]
+    geo.bmesh.ops.translate(bm, verts=[v for v in rear if isinstance(v, geo.bmesh.types.BMVert)], vec=(0, 60, 0))
+    geo.bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    geo.cut(ob, [geo._link("seat", bm, None)], walls=False)  # a wall would shine through the clear foot
+
+
 def on_door(by):
     """World shift (x, y, z) of a part that hangs on the door once the door is down."""
     return (-by[2], by[1], by[0])
@@ -150,6 +165,10 @@ def open_kit(a, arts):
     bars = pick(body, "handle", "f_boss", "f_screw", "f_hex", "f_scoop", "f_step")
     handles = split(bars, lambda p: p.y < 0)
     body += bars
+    sheet = next(o for o in front if o.name.startswith("front"))
+    for o in handles:
+        if o.name.startswith(("handle", "f_boss")):
+            seat(sheet, o)
 
     sockets = [
         o
@@ -196,7 +215,10 @@ def open_kit(a, arts):
         "Steel frame with the rear, the top and the feet. Two bays for hard disks are empty.",
         ao=(2048, 1024),
     )
-    add("panel_door", "Side door", door + cs.door_inside(m, arts) + cs.airport_holder(m, arts), [op.hinge(1, (UX + ax, UY, az), (0, 1, 0), 90), mv(1, (1.5, 2.8, 0), (0, 0.12)), mv(1, (-1.5, -2.8, 0), (0.4, 0.5))],
+    # the curled lower edge of the door would turn up into the case: the hinge comes out 10 mm with it, a little more half way
+    out = [mv(1, (10, 0, 0), (0, 0.25)), mv(1, (3, 0, 0), (0.4, 0.55)), mv(1, (-3, 0, 0), (0.85, 1))]
+    add("hinge", "Hinge of the side door", cs.hinge(m, arts), out, "A long steel hinge. The flat cable of the DVD-ROM drive runs under it.", rests=("chassis", "panel_door"))
+    add("panel_door", "Side door", door + cs.door_inside(m, arts) + cs.airport_holder(m, arts), [op.hinge(1, (UX + ax, UY, az), (0, 1, 0), 90), mv(1, (1.5, 2.8, 0), (0, 0.12)), mv(1, (-1.5, -2.8, 0), (0.4, 0.5)), *out],
         "Turns down on a hinge along its lower edge. The main board is on its inside, beside a holder for an AirPort card.", ao=(1024, 1024), planar=(), rests=("chassis",))  # fmt: skip
     add(
         "panel_left",
@@ -208,7 +230,7 @@ def open_kit(a, arts):
     )
     add("panel_front", "Front panel", front, [mv(10, (0, -110, 0), (0.45, 1))],
         "Two drive doors, the loudspeaker grille and the power button.", ao=(512, 512))  # fmt: skip
-    add("handles", "Front handles", handles, [mv(10, (4, 0, 0), (0, 0.01)), *route(10, (0, -95, 0), (56, 0, 0), (0, -139, 0), (284, 0, 0), t1=0.7)],
+    add("handles", "Front handles", handles, route(10, (0, -95, 0), (60, 0, 0), (0, -139, 0), (284, 0, 0), t1=0.7),
         "Clear polycarbonate. Each foot of a handle is held by one screw.")  # fmt: skip
 
     # on the door
@@ -254,9 +276,11 @@ def open_kit(a, arts):
         parent="bay_drives",
     )
 
-    # the fan first tips and goes back a little, clear of the front panel board beside it
-    fan = [mv(5, (0, 12, 0), (0, 0.012)), op.hinge(5, (250, 100, 150), (0, 0, 1), -3, (0, 0.012)), mv(5, (95, 0, 0), (0.012, 0.0483)), op.hinge(5, (345, 100, 208), (0, 0, 1), 3, (0.06, 0.12))]
-    fan += route(5, (0, 0, 58), (110, 0, 0), (0, -427, 0), (-645, 0, 0), (0, 0, -152), t0=0.0483, t1=0.75)
+    # the fan first swings out at the rear about its front edge, then goes back, clear of the front panel board beside it
+    edge = ((235, -63, 100), (0, 0, 1))
+    fan = [op.hinge(5, *edge, -16, (0, 0.05)), mv(5, (0, 18.5, 0), (0.045, 0.06)), mv(5, (95, 0, 0), (0.06, 0.1)), mv(5, (0, 0, 58), (0.1, 0.13)),
+           op.hinge(5, *edge, 16, (0.13, 0.18)), mv(5, (110, 0, 0), (0.13, 0.18)), mv(5, (0, -434, 0), (0.18, 0.37)),
+           mv(5, (-645, 0, 0), (0.37, 0.6734)), mv(5, (0, 0, -152), (0.6734, 0.75))]  # fmt: skip
     add(
         "fan",
         "Main fan",
@@ -321,13 +345,13 @@ def open_kit(a, arts):
     tx, ty, tz = un.TIE
     cables = []
 
-    def cable(a, b, wires, r):
+    def cable(a, b, wires, r, **more):
         """A row of wires; a missing one (None) leaves its place empty, so the row is split there."""
         n = len(wires)
         for i, j in ((0, n),) if None not in wires else ((0, wires.index(None)), (wires.index(None) + 1, n)):
             shift = (i + j - n) / 2
             ends = [op.end(q[0], p(*[q[1][e] + q[3][e] * shift for e in range(3)]), q[2], q[3]) for q in (a, b)]
-            cables.append({"a": ends[0], "b": ends[1], "wires": wires[i:j], "r": r})
+            cables.append({"a": ends[0], "b": ends[1], "wires": wires[i:j], "r": r, **more})
 
     for j, row in enumerate(un.MAIN):
         s = j - 0.5
@@ -363,10 +387,11 @@ def open_kit(a, arts):
         0.72,
     )
     cable(
-        ("panel_board", (-6, -118, 97), (0, 0.6, -1), (1.2, 0, 0)),
-        ("connector_panel", (x0 - 13, yp, zp), (-1, 0, 0), (0, 1.3, 0)),
+        ("panel_board", (-6, -118, 97), (0.05, 0.56, -0.83), (1.2, 0, 0)),
+        ("connector_panel", (x0 - 13, yp, zp), (-0.81, -0.37, 0.46), (0, 1.3, 0)),
         flat[:10],
         0.7,
+        reach=[15, 35],
     )
     cable(
         ("speaker", (6, -119, 178), (0, 0.8, -0.5), (1.6, 0, 0)),

@@ -12,6 +12,7 @@ import pipeline as pl
 import ports as pt
 
 from machines import es40_front as front
+from machines import es40_live as live
 from machines import es40_rear as rear
 
 CF = -40.0  # front face of the chassis
@@ -126,6 +127,7 @@ def media(m):
 
     def bay(z, h):
         out.append(geo.box("bay", (w, 6, h - 0.7), (x, y + 4.0, z), k, 0.8, 1))
+        return out[-1]
 
     f = y + 1.0  # faces lie 1 mm behind the rim
     for z in (623.0, 668.5):  # blanks: three sunk grooves and the seam of the lower edge
@@ -133,12 +135,15 @@ def media(m):
         for q in (5.0, 9.6, 14.2, 18.8):
             out.append(geo.box("baygroove", (137, 0.5, 1.1), (x, f - 0.05, z + q), m["dark"], 0))
             out.append(geo.box("baygroove", (137, 1.0, 0.8), (x, f - 0.1, z + q - 0.9), k, 0))
-    bay(577.8, 45.0)
-    out.append(geo.box("traygap", (135.4, 0.5, 22.4), (x, f - 0.05, 597.6), m["dark"], 0))
-    out.append(geo.box("tray", (134, 1.6, 21), (x, f - 0.3, 598.3), k, 0.7, 1))
+    drive = bay(577.8, 45.0)
+    # a dark line round the front of the tray, then the mouth behind it
+    rim = geo.box("traygap", (135.4, 0.5, 22.4), (x, f - 0.05, 597.6), m["dark"], 0)
+    moving, still = live.cd_tray(m, x, 598.7, f + 0.5, CF + 6.0, [rim, drive, ob])
+    out += live.tag("tray_cd", geo.box("tray", (134, 1.6, 21), (x, f - 0.3, 598.3), k, 0.7, 1), *moving)
+    out += [rim, *still]
     out.append(geo.box("ejectgap", (15, 0.5, 5.8), (166, f - 0.05, 583.3), m["dark"], 0))
-    out.append(geo.box("eject", (14, 1.8, 4.8), (166, f - 0.6, 583.8), k, 0.6, 1))
-    out.append(geo.box("cdlamp", (3.4, 0.8, 1.8), (132, f - 0.2, 585.6), m["green"], 0.2, 1))
+    out += live.tag("button_cd", geo.box("eject", (14, 1.8, 4.8), (166, f - 0.6, 583.8), k, 0.6, 1))
+    out += live.tag("lamp_cd", geo.box("cdlamp", (3.4, 0.8, 1.8), (132, f - 0.2, 585.6), m["plate"], 0.2, 1))
     # diskette drive: sunk slot with a finger pocket in its middle, button at the lower right
     out.append(geo.box("fdface", (103, 5, 25.8), (109.5, y + 3.6, 715.2), k, 0.6, 1))
     g = y + 1.1
@@ -148,8 +153,8 @@ def media(m):
     for q in (-33, 32.5):  # raised brows either side of the pocket
         out.append(geo.box("fdbrow", (30, 2.2, 2.2), (110 + q, g - 0.8, 727.9), k, 0.6, 1))
     out.append(geo.box("fdejectgap", (11.6, 0.5, 6), (149, g - 0.05, 717.6), m["dark"], 0))
-    out.append(geo.box("fdeject", (10.8, 2.6, 5.2), (149, g - 1.0, 718), k, 0.5, 1))
-    out.append(geo.box("fdlamp", (3.4, 0.8, 1.6), (76, g - 0.2, 719.6), m["amber"], 0.2, 1))
+    out += live.tag("button_fd0", geo.box("fdeject", (10.8, 2.6, 5.2), (149, g - 1.0, 718), k, 0.5, 1))
+    out += live.tag("lamp_fd0", geo.box("fdlamp", (3.4, 0.8, 1.6), (76, g - 0.2, 719.6), m["amber"], 0.2, 1))
     return out
 
 
@@ -245,8 +250,8 @@ def shelf(m):
         out.append(geo.box("sbbtab", (22, 6, 7), (x, y - 0.6, z0 + 0.6), k, 0.8, 1))
         if i < 4:
             out.append(geo.box("sbbtag", (9.4, 1.0, 50), (x + 5.4, y - 1.7, 252), m["teal"], 0.2, 1))
-            for q in (1.0, 5.0):
-                out.append(geo.box("sbblamp", (2.4, 0.8, 1.6), (x + q, y - 1.6, 239), m["green"], 0.2, 1))
+            for q, what, mat in ((1.0, "shelf", "green"), (5.0, "fault", "amber")):
+                out += live.tag(f"lamp_{what}_{i}", geo.box("sbblamp", (2.4, 0.8, 1.6), (x + q, y - 1.6, 239), m[mat], 0.2, 1))
         if i == 6:  # bus terminator in the seventh place
             out.append(geo.box("sbbplug", (14, 20, 52), (x + 2, y - 9, 262), m["plate"], 3.0, 2))
     return out
@@ -395,7 +400,8 @@ def upper_inside(m, arts):
 def band(m, n):
     """Black plastic frame behind a glossy band; the band itself is only a skin seen from the front."""
     a, b = front.STRIPS[n]
-    out = [slit(m, b - 3, a + 3, -212, 212, -6.0, "dark", 8)]
+    w = front.width((a + b) / 2) - 5.0  # inside the step of the middle part, or its ends show beside the band
+    out = [slit(m, b - 3, a + 3, -w, w, -6.0, "dark", 8)]
     for z in (a + 1.5, b - 1.5):
         out.append(rib(m, z, 3.0, 20, -204, 204, "dark"))
     return out

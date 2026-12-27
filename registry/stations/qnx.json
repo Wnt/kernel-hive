@@ -214,7 +214,7 @@
     "snapshot": "golden",
     "mouse": "SKIP",
     "keyboard": "SKIP",
-    "fixture": "QNX Neutrino 6.5 Photon 1024x768, 64K devg-svga on -vga cirrus, tablet-free golden (2026-07-15 re-bake): PS/2 relative pointer driven 1:1 via pointer-lock type=4; HW cursor overlay uncaptured; no focused echo field."
+    "fixture": "QNX Neutrino 6.5 Photon 1024x768, 64K devg-svga on -vga cirrus, tablet-free golden (2026-07-15 re-bake): PS/2 relative pointer driven 1:1 via pointer-lock type=4; HW cursor overlay uncaptured; no focused echo field. Text editor open."
   },
   "migrationExceptions": []
 }

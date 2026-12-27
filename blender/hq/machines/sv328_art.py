@@ -13,7 +13,7 @@ DARK, LIGHT, MID = (74, 73, 73), (142, 142, 139), (82, 80, 80)  # key plastics: 
 INK = (232, 230, 222)
 SWATCH = {"void": "#060607", "black": "#17171a", "soft": "#232326", "rubber": "#1c1c1e", "lead": "#18181a", "nickel": "#b9b8b2", "tin": "#a9a69c",
           "screw": "#77736a", "green": "#175c38", "pcb": "#b8ab86", "finger": "#80735a", "cream": "#d9d5ca", "red": "#8f1f2c", "pin": "#cfcabd", "shaft": "#2e2d2b", "groove": "#7b766c",
-          "din": "#20232f", "dinface": "#343743", "led": "#c80040", "ledoff": "#2a1114", "white": "#dcd9d0"}  # fmt: skip
+          "din": "#20232f", "dinface": "#5d5e60", "teal": "#10545e", "brass": "#a98d4e", "ledoff": "#3c1219", "white": "#dcd9d0"}  # fmt: skip
 
 # --- the word mark: x to the right, y down, 40 units a millimetre on the badge -----------------------------------
 WORD = [

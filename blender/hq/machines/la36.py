@@ -75,7 +75,7 @@ def build(a, arts):
     lid = [*la36_case.cover(m, deck), *la36_case.window(m, arts)]
     mech = la36_mech
     low, high = mech.paper(m, arts)
-    tractors = [*mech.tractor(m, mech.PIN, -1), *mech.tractor(m, mech.PIN + 365.1, 1)]
+    tractors = [*mech.tractor(m, arts, mech.PIN, -1), *mech.tractor(m, arts, mech.PIN + 365.1, 1)]
     machine = [house, *la36_keys.bezel(m, arts), *mech.mechanism(m), *tractors, *mech.knob(m), *la36_case.stand(m, arts), *la36_case.rear(m, arts), *low]
     keys = la36_keys.caps(m, arts)
     cables = mech.cords(m)
@@ -85,6 +85,7 @@ def build(a, arts):
     pivot = (0, 505 + AT[1], 778)
     return {
         "groups": {"terminal": machine, "keyboard": keys, "cables": cables},
+        "controls": la36_keys.controls(machine),
         "panels": {
             "panel_sheet": {"of": "terminal", "parts": high, "pivot": (0, 345 + AT[1], 849), "move": (0, 330, 160), "order": 1},
             "panel_cover": {"of": "terminal", "parts": lid, "pivot": pivot, "axis": (1, 0, 0), "deg": -78, "order": 2},

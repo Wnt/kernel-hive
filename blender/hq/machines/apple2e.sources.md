@@ -116,3 +116,17 @@ tO5s0pSviOg (beige NTSC), dxl8DjTFuJc (beige PAL, for case, supply and memory ca
 | Loudspeaker | 57 across, magnet up, on four bent posts at the four short slots; twisted lead to the front right corner | tO5s0pSviOg 09m40s, 10m40s; dxl8DjTFuJc 02m20s | SCALED |
 | Shell and lid inside | dark, three posts a side at the case screws | tO5s0pSviOg 07m20s | posts simplified, ESTIMATE |
 | Rear panel and base inside | bare metal; a square pressed up at each front foot | IIe B 03; tO5s0pSviOg 10m40s | SCALED, height ESTIMATE |
+
+## Lamps and parts that open
+
+Names and movements follow docs/lab/HQ-LIVE-PARTS.md; `controls` is in `apple2e.py`, the door in `disk2.py`.
+
+| Item | Modelled | Source | Status |
+|---|---|---|---|
+| `lamp_power` | the window of the lamp plate, 7.7 x 3.6 mm, a part of its own; pale green when off, green when on: the computer has power | place and unlit colour A01, A03 of the lamp plate row; green lens, applefritter.com forum ("changing the color of the Apple IIe power indicator") | SCALED; lit shade ESTIMATE, no photo of a lit one |
+| `lamp_monitor` | the green bar on the back wall of the switch's notch, yellow-green when on | 257798870504/02 and upJd9Q_nEyU 09m40s, both lit | seen, colour read off the photo |
+| `lamp_fd0`, `lamp_fd1` | red "IN USE" lamp of each drive, lit while it turns | 227626549980/02 (dark) | dark lens seen; lit red ESTIMATE |
+| `door_fd0`, `door_fd1` | the door turns 90 degrees, its lower edge forward and up, about an axle 15 mm behind the face, and then lies half inside: 6 mm of it stands out as a ledge | open: 128254413416/01 and /03, 227626549980/02, e1_aI88Xr98 02m20s; shut: uxAxDvaS5OE 01m20s | movement seen; axle SCALED from the ledge, about 3 mm; 0.4 s ESTIMATE |
+| Behind the door | black well 68 mm deep, the two rails of the load arm, the bed | 128254413416/03 | rails and bed seen from above; heights and depth ESTIMATE |
+
+A caps lock lamp does not exist: the key locks down.

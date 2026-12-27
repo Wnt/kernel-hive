@@ -17,7 +17,7 @@ import { ALTO, PERQ, STAR, XEROX_1186, XEROX_6085 } from './xeroxBoards';
 
 /** The machines whose model stands behind one of these keyboards. The others have the page's own (OnScreenKeyboard). */
 const STATIONS: [Board, string[]][] = [
-  [MODEL_M, ['win311', 'freedos', 'os2warp', 'aix432', 'pcgeos', 'minix2']],
+  [MODEL_M, ['win311', 'freedos', 'os2warp', 'aix432', 'p5550q', 'pcgeos', 'minix2']],
   [GATEWAY, ['win95', 'slackware', 'magiccap', 'tinycore']],
   [COMPAQ, ['win2000', 'reactos', 'chokanji', 'tru64', 'w2kalpha']],
   [QUIETKEY, ['winxp', 'ubuntu', 'freebsd411', 'helenos', 'kolibrios', 'aros']],
@@ -69,10 +69,10 @@ const STATIONS: [Board, string[]][] = [
   [LISA, ['lisa']],
   [EXTENDED_II, ['aux', 'macos753']],
   [APPLE_PRO, ['macos9', 'macosx']],
-  [HP_ENHANCED, ['hpuxvue']],
+  [HP_ENHANCED, ['hpuxvue', 'c3700']],
   [SGI_AT101, ['irix']],
   [SGI_INDY, ['indyr4400']],
-  [SUN_TYPE_5, ['sunos414']],
+  [SUN_TYPE_5, ['sunos414', 'v120', 'ultra80']],
   [SUN_TYPE_7, ['solaris']],
   [NEXT, ['nextstep']],
   [NEWS, ['newsos']],

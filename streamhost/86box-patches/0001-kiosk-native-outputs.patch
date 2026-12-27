@@ -1,0 +1,1192 @@
+diff --git a/src/cpu/x86.c b/src/cpu/x86.c
+index a262328..cdf2d0e 100644
+--- a/src/cpu/x86.c
++++ b/src/cpu/x86.c
+@@ -32,6 +32,7 @@
+ #include <86box/dma.h>
+ #include <86box/io.h>
+ #include <86box/keyboard.h>
++#include <86box/kh_kiosk.h>
+ #include <86box/mem.h>
+ #include <86box/rom.h>
+ #include <86box/nmi.h>
+@@ -385,6 +386,7 @@ reset_common(int hard)
+ void
+ resetx86(void)
+ {
++    kh_cpu_resets++;
+     reset_common(1);
+ 
+     soft_reset_mask = 0;
+@@ -394,6 +396,7 @@ resetx86(void)
+ void
+ softresetx86(void)
+ {
++    kh_cpu_resets++;
+     if (soft_reset_mask)
+         return;
+ 
+diff --git a/src/device/mouse_ps2.c b/src/device/mouse_ps2.c
+index 9034d93..03e4a9c 100644
+--- a/src/device/mouse_ps2.c
++++ b/src/device/mouse_ps2.c
+@@ -26,6 +26,7 @@
+ #include <86box/mouse.h>
+ #include <86box/plat.h>
+ #include <86box/plat_unused.h>
++#include <86box/kh_kiosk.h>
+ 
+ enum {
+     MODE_STREAM,
+@@ -333,10 +334,12 @@ ps2_poll(void *priv)
+     int packet_size = (dev->flags & FLAG_INTMODE) ? 4 : 3;
+ 
+     int cond = (mouse_capture || (video_fullscreen && !fullscreen_ui_visible)) && mouse_scan && (dev->mode == MODE_STREAM) &&
+-               mouse_state_changed() && (kbc_at_dev_queue_pos(dev, 1) < (FIFO_SIZE - packet_size));
++               (mouse_state_changed() | kh_mouse_due) && (kbc_at_dev_queue_pos(dev, 1) < (FIFO_SIZE - packet_size));
+ 
+-    if (cond)
++    if (cond) {
++        kh_mouse_due = 0;
+         ps2_report_coordinates(dev, 1);
++    }
+ 
+     return !cond;
+ }
+diff --git a/src/disk/hdd_image.c b/src/disk/hdd_image.c
+index faebc0e..5f8e489 100644
+--- a/src/disk/hdd_image.c
++++ b/src/disk/hdd_image.c
+@@ -37,6 +37,7 @@
+ #include <86box/plat.h>
+ #include <86box/random.h>
+ #include <86box/hdd.h>
++#include <86box/kh_kiosk.h>
+ #include "minivhd/minivhd.h"
+ #include "minivhd/internal.h"
+ 
+@@ -347,8 +348,10 @@ hdd_image_load(int id)
+         memset(hdd[id].fn, 0, sizeof(hdd[id].fn));
+         goto fail_raw;
+     }
+-    hdd_images[id].file = plat_fopen(fn, "rb+");
++    hdd_images[id].file = kh_active() ? kh_cow_open(fn) : plat_fopen(fn, "rb+");
+     if (hdd_images[id].file == NULL) {
++        if (kh_active())
++            fatal("Cannot open %s\n", fn);
+         /* Failed to open existing hard disk image */
+         if (errno == ENOENT) {
+             /* Failed because it does not exist,
+diff --git a/src/include/86box/kh_kiosk.h b/src/include/86box/kh_kiosk.h
+new file mode 100644
+index 0000000..caed105
+--- /dev/null
++++ b/src/include/86box/kh_kiosk.h
+@@ -0,0 +1,13 @@
++#ifndef EMU_KH_KIOSK_H
++#define EMU_KH_KIOSK_H
++
++/* Unattended exhibit (Kernel Hive), see unix/kh_kiosk.c */
++#include <stdio.h>
++extern int   kh_active(void);
++extern int   kh_main(void);
++extern FILE *kh_cow_open(const char *path);
++extern void  kh_icon(int tag, int active);
++extern int   kh_cpu_resets;
++extern int   kh_mouse_due; /* the PS/2 mouse reports even when nothing moved */
++
++#endif
+diff --git a/src/sound/CMakeLists.txt b/src/sound/CMakeLists.txt
+index 8a5b322..83e10a2 100644
+--- a/src/sound/CMakeLists.txt
++++ b/src/sound/CMakeLists.txt
+@@ -85,6 +85,8 @@ elseif(SNDIO)
+     endif()
+ 
+     include_directories(${SNDIO_INCLUDE_DIRS})
++elseif(KIOSK)
++    # the output is in unix/kh_kiosk.c
+ elseif(OPENAL)
+     if(VCPKG_TOOLCHAIN)
+         find_package(OpenAL CONFIG REQUIRED)
+@@ -224,7 +226,7 @@ endif()
+ find_package(PkgConfig)
+ pkg_check_modules(SERIALPORT libserialport)
+ 
+-if(SERIALPORT_FOUND OR DEFINED LIBSERIALPORT_ROOT)
++if(NOT KIOSK AND (SERIALPORT_FOUND OR DEFINED LIBSERIALPORT_ROOT))
+     add_compile_definitions(USE_LIBSERIALPORT=1)
+ 
+     if(APPLE)
+diff --git a/src/sound/sound.c b/src/sound/sound.c
+index afdab37..15bcaad 100644
+--- a/src/sound/sound.c
++++ b/src/sound/sound.c
+@@ -36,6 +36,7 @@
+ #include <86box/timer.h>
+ #include <86box/snd_mpu401.h>
+ #include <86box/sound.h>
++#include <86box/kh_kiosk.h>
+ #include <86box/fdd_audio.h>
+ #include <86box/hdd_audio.h>
+ 
+@@ -530,6 +531,9 @@ sound_init(void)
+             available_cdrom_drives++;
+     }
+ 
++    if (kh_active()) /* one thread only */
++        available_cdrom_drives = 0;
++
+     if (available_cdrom_drives) {
+         cdaudioon = 1;
+ 
+@@ -827,6 +831,9 @@ sound_cd_thread_reset(void)
+             available_cdrom_drives++;
+     }
+ 
++    if (kh_active()) /* one thread only */
++        available_cdrom_drives = 0;
++
+     if (available_cdrom_drives && !cd_thread_enable) {
+         cdaudioon = 1;
+ 
+@@ -864,7 +871,7 @@ sound_fdd_thread(UNUSED(void *param))
+ void
+ sound_fdd_thread_init(void)
+ {
+-    if (!fddaudioon) {
++    if (!kh_active() && !fddaudioon) {
+         fddaudioon = 1;
+         fdd_thread_enable = 1;
+ 
+@@ -922,7 +929,7 @@ sound_hdd_thread(UNUSED(void *param))
+ void
+ sound_hdd_thread_init(void)
+ {
+-    if (!hddaudioon) {
++    if (!kh_active() && !hddaudioon) {
+         hddaudioon = 1;
+         hdd_thread_enable = 1;
+         sound_hdd_start_event = thread_create_event();
+diff --git a/src/unix/CMakeLists.txt b/src/unix/CMakeLists.txt
+index 4319d8b..cd8375a 100644
+--- a/src/unix/CMakeLists.txt
++++ b/src/unix/CMakeLists.txt
+@@ -69,6 +69,7 @@ add_library(ui OBJECT
+     sdl_cdrom.c
+     sdl_monitor.c
+     sdl_ui.c
++    kh_kiosk.c
+ )
+ 
+ if(USE_SDL_SHADER)
+diff --git a/src/unix/kh_kiosk.c b/src/unix/kh_kiosk.c
+new file mode 100644
+index 0000000..c1d4429
+--- /dev/null
++++ b/src/unix/kh_kiosk.c
+@@ -0,0 +1,910 @@
++/* Unattended exhibit (Kernel Hive): no window, no sound card, one thread, one control socket.
++ *
++ * KH_CTL=<path>    turns it on. Unix stream socket, up to four clients, vicectl/1 lines:
++ *                    <seq> KEY <0|1> <X11 keysym, decimal>
++ *                    <seq> KEYCLEAR
++ *                    <seq> PTR <x> <y> <w> <h> <buttons>   absolute place in a picture w by h
++ *                    <seq> LAMPS     "EV LAMP hd 1" now and on changes
++ *                  answered with "<seq> OK" or "<seq> ERR <why>"; and, for the reset tool,
++ *                    ping            "OK"
++ *                    quit            "OK bye": the guest is thrown away and a fresh one starts
++ * KH_SHM=<path>    picture, 1024x768, in Kernel Hive's IFB1 layout
++ * KH_FIFO=<path>   sound, s16le stereo at 48 kHz; what does not fit is dropped
++ * KH_READY=<path>  written ("ready <pid>") when the desktop is up
++ * KH_SETTLE, KH_MIN, KH_MAX   guest seconds: the picture must rest this long, not before, at the latest
++ * KH_PTR=<x address, offset of y>   where the guest keeps its pointer
++ * KH_DEV=1         verbs for building the exhibit only
++ *
++ * The guest boots as fast as the host allows. Once the picture rests, the process freezes there as the
++ * supervisor, and a forked child carries on as the machine: memory, devices and disk (a private
++ * mapping, never written back) are the supervisor's until the child changes them. A reset is a new child.
++ * That is why there must be no second thread. The monitor, the on-screen menu, SDL's window and events,
++ * and every way to change a disk are absent here: nothing a client can say reaches the host's files.
++ */
++#define _GNU_SOURCE
++#include <errno.h>
++#include <fcntl.h>
++#include <signal.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <time.h>
++#include <unistd.h>
++#include <wchar.h>
++#include <sys/mman.h>
++#include <sys/socket.h>
++#include <sys/stat.h>
++#include <sys/un.h>
++#include <sys/wait.h>
++#include <86box/86box.h>
++#include <86box/device.h>
++#include <86box/keyboard.h>
++#include <86box/mem.h>
++#include <86box/mouse.h>
++#include <86box/nvr.h>
++#include <86box/plat.h>
++#include <86box/sound.h>
++#include <86box/ui.h>
++#include <86box/video.h>
++#include <86box/kh_kiosk.h>
++
++#define W 1024
++#define H 768
++
++int         kh_mouse_due;
++extern bool fast_forward;
++extern int  mouse_capture;
++extern int  nvr_dosave;
++
++static uint64_t guest_ms, changed_ms;
++static int      golden_done;
++static int      dev;
++
++int
++kh_active(void)
++{
++    static int on = -1;
++
++    if (on < 0)
++        on = getenv("KH_CTL") != NULL;
++    return on;
++}
++
++static int
++number(const char *name, int normal)
++{
++    const char *s = getenv(name);
++
++    return s && *s ? atoi(s) : normal;
++}
++
++static uint64_t
++host_us(void)
++{
++    struct timespec t;
++
++    clock_gettime(CLOCK_MONOTONIC, &t);
++    return t.tv_sec * 1000000ULL + t.tv_nsec / 1000;
++}
++
++/* ---- the disk: reads the image, keeps the writes ---- */
++
++typedef struct cow_t {
++    char   *map;
++    off64_t size;
++    off64_t pos;
++} cow_t;
++static cow_t *disk;
++
++static ssize_t
++cow_read(void *c, char *buf, size_t n)
++{
++    cow_t *d = c;
++
++    if (d->pos >= d->size)
++        return 0;
++    if ((off64_t) n > d->size - d->pos)
++        n = d->size - d->pos;
++    memcpy(buf, d->map + d->pos, n);
++    d->pos += n;
++    return n;
++}
++
++static ssize_t
++cow_write(void *c, const char *buf, size_t n)
++{
++    cow_t *d = c;
++
++    if (d->pos >= d->size)
++        return 0;
++    if ((off64_t) n > d->size - d->pos)
++        n = d->size - d->pos;
++    memcpy(d->map + d->pos, buf, n);
++    d->pos += n;
++    return n;
++}
++
++static int
++cow_seek(void *c, off64_t *off, int whence)
++{
++    cow_t  *d  = c;
++    off64_t to = *off + (whence == SEEK_CUR ? d->pos : whence == SEEK_END ? d->size : 0);
++
++    if (to < 0)
++        return -1;
++    *off = d->pos = to;
++    return 0;
++}
++
++FILE *
++kh_cow_open(const char *path)
++{
++    cookie_io_functions_t io = { .read = cow_read, .write = cow_write, .seek = cow_seek };
++    struct stat           st;
++    cow_t                *d  = calloc(1, sizeof(cow_t));
++    int                   fd = open(path, O_RDONLY | O_CLOEXEC);
++    FILE                 *f;
++
++    if (!d || fd < 0 || fstat(fd, &st))
++        return NULL;
++    d->size = st.st_size;
++    disk    = d;
++    d->map  = mmap(NULL, d->size, PROT_READ | PROT_WRITE, MAP_PRIVATE, fd, 0);
++    close(fd);
++    if (d->map == MAP_FAILED)
++        return NULL;
++    f = fopencookie(d, "rb+", io);
++    if (f)
++        setvbuf(f, NULL, _IONBF, 0);
++    return f;
++}
++
++/* ---- picture ---- */
++
++static uint32_t *shm;
++
++static void
++shm_open_file(void)
++{
++    const char  *path = getenv("KH_SHM");
++    size_t const size = 64 + W * H * 4;
++    int          fd;
++
++    if (!path)
++        return;
++    fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0644);
++    if (fd < 0 || ftruncate(fd, size)
++        || (shm = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0)) == MAP_FAILED) {
++        perror("KH_SHM");
++        exit(1);
++    }
++    close(fd);
++    shm[1] = 1;
++    shm[2] = W;
++    shm[3] = H;
++    shm[4] = W * 4;
++    shm[5] = 32;
++}
++
++static void
++shm_begin(void)
++{
++    uint64_t *seq = (uint64_t *) (shm + 6);
++
++    /* a machine thrown away in the middle of a picture leaves the count odd */
++    __atomic_store_n(seq, (*seq + 1) | 1, __ATOMIC_RELEASE);
++    __atomic_thread_fence(__ATOMIC_SEQ_CST);
++}
++
++static void
++shm_end(int first, int last)
++{
++    uint64_t *seq = (uint64_t *) (shm + 6);
++
++    /* two corners, the second one just outside; the daemon passes over a picture whose corners hold nothing */
++    shm[8]  = 0;
++    shm[9]  = first;
++    shm[10] = W;
++    shm[11] = last + 1;
++    __atomic_store_n(seq, *seq + 1, __ATOMIC_RELEASE);
++    __atomic_store_n(shm, 0x31424649, __ATOMIC_RELEASE);
++}
++
++static uint32_t still[W * H]; /* what this machine shows; a new machine puts it back on the glass */
++
++static void
++kh_blit(int x, int y, int w, int h, int monitor)
++{
++    static int last_w, last_h;
++    int        top, left, first = H, last = -1;
++    int const  fresh = w != last_w || h != last_h;
++
++    if (monitor == 0 && shm && buffer32 && w > 0 && h > 0) {
++        last_w = w;
++        last_h = h;
++        w      = w > W ? W : w;
++        h      = h > H ? H : h;
++        left   = (W - w) / 2;
++        top    = (H - h) / 2;
++        if (fresh) {
++            memset(still, 0, sizeof(still));
++            first = 0;
++            last  = H - 1;
++        }
++        for (int r = 0; r < h; r++) {
++            uint32_t       *to   = still + (top + r) * W + left;
++            const uint32_t *from = &buffer32->line[y + r][x];
++
++            if (!memcmp(to, from, w * 4))
++                continue;
++            memcpy(to, from, w * 4);
++            if (top + r < first)
++                first = top + r;
++            if (top + r > last)
++                last = top + r;
++        }
++        if (last >= first) {
++            shm_begin();
++            memcpy(shm + 16 + first * W, still + first * W, (last - first + 1) * W * 4);
++            shm_end(first, last);
++            changed_ms = guest_ms;
++        }
++    }
++    video_blit_complete_monitor(monitor);
++}
++
++/* ---- sound: this file stands where 86Box has its OpenAL output ---- */
++
++static int sound_fd = -1;
++
++static void
++sound_open(void)
++{
++    const char *path = getenv("KH_FIFO");
++
++    if (path)
++        sound_fd = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
++    if (sound_fd >= 0)
++        fcntl(sound_fd, F_SETPIPE_SZ, 16384); /* 85 ms at most */
++}
++
++void
++givealbuffer(const void *buf)
++{
++    static int16_t out[SOUNDBUFLEN * 2];
++
++    if (sound_fd < 0 || fast_forward || sound_muted)
++        return;
++    for (int i = 0; i < SOUNDBUFLEN * 2; i++) {
++        float v = sound_is_float ? ((const float *) buf)[i] * 32767.0f : ((const int16_t *) buf)[i];
++
++        v /= 4; /* the speaker is a full-scale square wave */
++        out[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : (int16_t) v;
++    }
++    (void) !write(sound_fd, out, sizeof(out));
++}
++
++void inital(void) { }
++void closeal(void) { }
++void givealbuffer_music(UNUSED(const void *buf)) { }
++void givealbuffer_wt(UNUSED(const void *buf)) { }
++void givealbuffer_cd(UNUSED(const void *buf)) { }
++void givealbuffer_midi(UNUSED(const void *buf), UNUSED(const uint32_t size)) { }
++void givealbuffer_fdd(UNUSED(const void *buf), UNUSED(const uint32_t size)) { }
++void givealbuffer_hdd(UNUSED(const void *buf), UNUSED(const uint32_t size)) { }
++void al_set_midi(UNUSED(const int freq), UNUSED(const int buf_size)) { }
++const char *sound_get_output_devices(void) { return NULL; }
++
++/* ---- control socket ---- */
++
++#define CLIENTS 4
++
++static int      lfd = -1; /* one socket for all machines: the station links to it once */
++static uint64_t open_at;  /* a new machine first turns callers away, so that the reset tool sees the old one gone */
++static struct client {
++    int  fd;
++    int  lamps;
++    int  len;
++    char buf[2048];
++} client[CLIENTS] = { { .fd = -1 }, { .fd = -1 }, { .fd = -1 }, { .fd = -1 } };
++static uint8_t           held[0x200];
++static uint64_t          lamp_until[2];
++static int               lamp_lit[2];
++static const char *const lamp_name[2] = { "hd", "fd0" };
++
++static void
++drop(struct client *c)
++{
++    if (c->fd >= 0)
++        close(c->fd);
++    c->fd  = -1;
++    c->len = c->lamps = 0;
++}
++
++static void
++say(struct client *c, const char *s)
++{
++    size_t const len = strlen(s);
++
++    /* one that does not read its answers is dropped, never waited for */
++    if (c->fd >= 0 && send(c->fd, s, len, MSG_NOSIGNAL | MSG_DONTWAIT) != (ssize_t) len)
++        drop(c);
++}
++
++void
++kh_icon(int tag, int active)
++{
++    if (!active)
++        return;
++    if ((tag & 0xf0) == SB_HDD)
++        lamp_until[0] = guest_ms + 90;
++    else if (tag == SB_FLOPPY)
++        lamp_until[1] = guest_ms + 90;
++}
++
++static void
++lamps(void)
++{
++    char line[32];
++
++    for (int i = 0; i < 2; i++) {
++        int const lit = guest_ms < lamp_until[i];
++
++        if (lit == lamp_lit[i])
++            continue;
++        lamp_lit[i] = lit;
++        snprintf(line, sizeof(line), "EV LAMP %s %d\n", lamp_name[i], lit);
++        for (int c = 0; c < CLIENTS; c++)
++            if (client[c].lamps)
++                say(&client[c], line);
++    }
++}
++
++/* X11 keysym to the scan code (set 1) of the key it is on, on a US keyboard */
++static int
++key_of(long sym)
++{
++    static const char *const rows[4][2] = {
++        { "1234567890-=", "!@#$%^&*()_+" },
++        { "qwertyuiop[]", "QWERTYUIOP{}" },
++        { "asdfghjkl;'`", "ASDFGHJKL:\"~" },
++        { "\\zxcvbnm,./", "|ZXCVBNM<>?" },
++    };
++    static const int     start[] = { 0x02, 0x10, 0x1e, 0x2b };
++    static const uint8_t pad[]   = { 0x52, 0x4f, 0x50, 0x51, 0x4b, 0x4c, 0x4d, 0x47, 0x48, 0x49 };
++
++    if (sym == ' ')
++        return 0x39;
++    if (sym > ' ' && sym < 0x7f)
++        for (int r = 0; r < 4; r++)
++            for (int s = 0; s < 2; s++) {
++                const char *at = strchr(rows[r][s], (int) sym);
++                if (at)
++                    return start[r] + (int) (at - rows[r][s]);
++            }
++    if (sym >= 0xffbe && sym <= 0xffc7) /* F1 to F10 */
++        return 0x3b + (int) (sym - 0xffbe);
++    if (sym >= 0xffb0 && sym <= 0xffb9)
++        return pad[sym - 0xffb0];
++    switch (sym) {
++        case 0xff1b: return 0x01;  /* Escape */
++        case 0xff08: return 0x0e;  /* BackSpace */
++        case 0xff09: return 0x0f;  /* Tab */
++        case 0xfe20: return 0x0f;  /* ISO_Left_Tab */
++        case 0xff0d: return 0x1c;  /* Return */
++        case 0xff8d: return 0x11c; /* KP_Enter */
++        case 0xffc8: return 0x57;  /* F11 */
++        case 0xffc9: return 0x58;  /* F12 */
++        case 0xffe1: return 0x2a;  /* Shift_L */
++        case 0xffe2: return 0x36;  /* Shift_R */
++        case 0xffe3: return 0x1d;  /* Control_L */
++        case 0xffe4: return 0x11d; /* Control_R */
++        case 0xffe9: return 0x38;  /* Alt_L */
++        case 0xffea: return 0x138; /* Alt_R */
++        case 0xfe03: return 0x138; /* AltGr */
++        case 0xffe5: return 0x3a;  /* Caps_Lock */
++        case 0xff7f: return 0x45;  /* Num_Lock */
++        case 0xff14: return 0x46;  /* Scroll_Lock */
++        case 0xff50: return 0x147; /* Home */
++        case 0xff51: return 0x14b;
++        case 0xff52: return 0x148;
++        case 0xff53: return 0x14d;
++        case 0xff54: return 0x150;
++        case 0xff55: return 0x149; /* Page_Up */
++        case 0xff56: return 0x151;
++        case 0xff57: return 0x14f; /* End */
++        case 0xff63: return 0x152; /* Insert */
++        case 0xffff: return 0x153; /* Delete */
++        case 0xffaa: return 0x37;  /* keypad * + - . / */
++        case 0xffab: return 0x4e;
++        case 0xffad: return 0x4a;
++        case 0xffae: return 0x53;
++        case 0xffaf: return 0x135;
++        default: return -1;
++    }
++}
++
++static void
++key(int code, int down)
++{
++    held[code] = down;
++    keyboard_input(down, (uint16_t) code);
++}
++
++static void
++all_up(void)
++{
++    for (int i = 0; i < 0x200; i++)
++        if (held[i])
++            key(i, 0);
++}
++
++/* ---- pointer ----
++ * The visitor's place, less one step, is written where the guest's mouse driver keeps the pointer, and
++ * the mouse then moves that step: the driver adds it, and draws and tells of the pointer as ever.
++ */
++static uint32_t ptr_at; /* guest address of x, 16 bits */
++static int      ptr_y;  /* offset of y from x */
++
++static uint16_t
++peek16(uint32_t at)
++{
++    return at + 1 < (uint32_t) mem_size * 1024 ? ram[at] | ram[at + 1] << 8 : 0;
++}
++
++static void
++poke16(uint32_t at, int v)
++{
++    if (at + 1 < (uint32_t) mem_size * 1024) {
++        ram[at]     = v;
++        ram[at + 1] = v >> 8;
++    }
++}
++
++static int
++scaled(int v, int of, int to)
++{
++    int64_t const s = (int64_t) v * to / of;
++
++    return s < 0 ? 0 : s > to - 1 ? to - 1 : (int) s;
++}
++
++static struct {
++    int x, y, b;
++} moves[256]; /* waiting: one for each packet of the mouse, or a quick click would be lost */
++static unsigned moves_in, moves_out;
++
++static uint64_t mouse_sent;
++
++static void
++mouse_send(void)
++{
++    mouse_sent   = guest_ms;
++    kh_mouse_due = 1;
++}
++
++/* A full-screen Windows session has a pointer of its own, one pixel to a step of the mouse. When the
++   place in memory stands still, the mouse is run into the corner and the steps are counted from there. */
++#define MARK_X 500
++#define MARK_Y 380
++static int lost, homing, at_x, at_y;
++
++static int
++chunk(int d)
++{
++    return d > 120 ? 120 : d < -120 ? -120 : d;
++}
++
++static void
++move_mouse(int dx, int dy)
++{
++    mouse_clear_x();
++    mouse_clear_y();
++    mouse_scale(dx, dy);
++    mouse_send();
++}
++
++/* 1 when the pointer is where it should be */
++static int
++steps(int x, int y)
++{
++    if (peek16(ptr_at) != MARK_X || peek16(ptr_at + ptr_y) != MARK_Y) {
++        lost = 0; /* the desktop is back */
++        return 0;
++    }
++    if (homing) {
++        homing--;
++        at_x = at_y = 0;
++        move_mouse(-120, -120);
++        return 0;
++    }
++    if (at_x != x || at_y != y) {
++        int const dx = chunk(x - at_x), dy = chunk(y - at_y);
++
++        at_x += dx;
++        at_y += dy;
++        move_mouse(dx, dy);
++        return 0;
++    }
++    return 1;
++}
++
++static void
++pointer(void)
++{
++    static int x = -1, y = -1, b;
++    static int tries;
++    int const  waiting = (int) (moves_in - moves_out);
++
++    if (guest_ms - mouse_sent < (kh_mouse_due ? 100 : 12))
++        return; /* the packet is on its way */
++    if (lost && !steps(x, y)) {
++        if (!lost)
++            tries = 6;
++        return;
++    }
++    /* The driver counts in fractions, so that a step can come to nothing: look, and step again. A click
++       waits until the pointer is there, but a newer place does not. */
++    if (!tries || (waiting && moves[moves_out % 256].b == b)
++        || (ptr_at && peek16(ptr_at) == x && peek16(ptr_at + ptr_y) == y)) {
++        if (!waiting)
++            return;
++        /* of moves with the same buttons only the last one counts */
++        while (moves_in - moves_out > 1 && moves[moves_out % 256].b == b && moves[(moves_out + 1) % 256].b == b)
++            moves_out++;
++        tries = 0;
++        if (moves[moves_out % 256].x != x || moves[moves_out % 256].y != y) {
++            x     = moves[moves_out % 256].x;
++            y     = moves[moves_out % 256].y;
++            tries = 6;
++        }
++        if (moves[moves_out % 256].b == b || !tries) {
++            if (moves[moves_out % 256].b != b) {
++                b = moves[moves_out % 256].b;
++                mouse_set_buttons_ex(b);
++                mouse_send();
++            }
++            moves_out++;
++        } /* else: go there first, with the buttons as they are, and come back for them */
++    }
++    if (tries && lost)
++        tries = 0;
++    else if (tries) {
++        int const step = x > 0 ? 1 : -1;
++
++        if (!--tries && ptr_at) {
++            lost   = 1;
++            homing = 10;
++            poke16(ptr_at, MARK_X);
++            poke16(ptr_at + ptr_y, MARK_Y);
++            return;
++        }
++        if (ptr_at) {
++            poke16(ptr_at, x - step);
++            poke16(ptr_at + ptr_y, y);
++        }
++        move_mouse(step, 0);
++    }
++}
++
++/* 1 when the client asks for a fresh machine */
++static int
++command(struct client *c, char *s)
++{
++    unsigned long seq;
++    char          verb[16];
++    char          line[80];
++    const char   *answer = "OK";
++    int           a, b, w, h, m;
++    long          sym;
++
++    if (!strcmp(s, "ping")) {
++        say(c, "OK\n");
++        return 0;
++    }
++    if (!strcmp(s, "quit")) {
++        say(c, "OK bye\n");
++        return 1;
++    }
++    if (sscanf(s, "%lu %15s", &seq, verb) != 2)
++        return 0;
++    if (!golden_done && !dev && (!strcmp(verb, "KEY") || !strcmp(verb, "PTR"))) {
++        /* taken and thrown away: nobody touches the machine that all others are copies of */
++    } else if (!strcmp(verb, "KEY") && sscanf(s, "%*u %*s %d %ld", &a, &sym) == 2) {
++        int const code = key_of(sym);
++
++        if (code < 0)
++            answer = "ERR no such key";
++        else if (a || held[code])
++            key(code, !!a);
++    } else if (!strcmp(verb, "PTR") && sscanf(s, "%*u %*s %d %d %d %d %d", &a, &b, &w, &h, &m) == 5 && w > 0 && h > 0) {
++        if (moves_in - moves_out == 256)
++            moves_out++;
++        moves[moves_in % 256].x = scaled(a, w, W);
++        moves[moves_in % 256].y = scaled(b, h, H);
++        /* the daemon counts left, middle, right; 86Box left, right, middle */
++        moves[moves_in % 256].b = (m & 1) | ((m >> 1) & 2) | ((m << 1) & 4);
++        moves_in++;
++    } else if (!strcmp(verb, "KEYCLEAR")) {
++        all_up();
++    } else if (!strcmp(verb, "LAMPS")) {
++        c->lamps = 1;
++        snprintf(line, sizeof(line), "%lu OK\n", seq);
++        say(c, line);
++        for (int i = 0; i < 2; i++) {
++            snprintf(line, sizeof(line), "EV LAMP %s %d\n", lamp_name[i], lamp_lit[i]);
++            say(c, line);
++        }
++        return 0;
++    } else if (dev && !strcmp(verb, "MOVE") && sscanf(s, "%*u %*s %d %d", &a, &b) == 2) {
++        mouse_scale(a, b);
++    } else if (dev && !strcmp(verb, "BTN") && sscanf(s, "%*u %*s %d", &a) == 1) {
++        mouse_set_buttons_ex(a);
++    } else if (dev && !strcmp(verb, "AT") && sscanf(s, "%*u %*s %x %d", (unsigned *) &a, &b) == 2) {
++        ptr_at = a;
++        ptr_y  = b;
++    } else if (dev && !strcmp(verb, "FAST") && sscanf(s, "%*u %*s %d", &a) == 1) {
++        fast_forward = a;
++    } else if (dev && !strcmp(verb, "SAVE") && strstr(s, "SAVE ")) { /* the disk as this visitor left it */
++        FILE *f = fopen(strstr(s, "SAVE ") + 5, "wb");
++
++        if (!f || !disk || fwrite(disk->map, disk->size, 1, f) != 1)
++            answer = "ERR write";
++        if (f)
++            fclose(f);
++    } else if (dev && !strcmp(verb, "RAM") && strstr(s, "RAM ")) {
++        FILE *f = fopen(strstr(s, "RAM ") + 4, "wb");
++
++        if (!f || fwrite(ram, 1024, mem_size, f) != mem_size)
++            answer = "ERR write";
++        if (f)
++            fclose(f);
++    } else if (dev && !strcmp(verb, "PEEK") && sscanf(s, "%*u %*s %x", (unsigned *) &a) == 1) {
++        snprintf(line, sizeof(line), "%lu OK %u\n", seq, peek16(a));
++        say(c, line);
++        return 0;
++    } else
++        answer = "ERR no such verb";
++    snprintf(line, sizeof(line), "%lu %s\n", seq, answer);
++    say(c, line);
++    return 0;
++}
++
++static void
++ctl_open(void)
++{
++    const char        *path = getenv("KH_CTL");
++    struct sockaddr_un sa   = { .sun_family = AF_UNIX };
++
++    if (strlen(path) >= sizeof(sa.sun_path)) {
++        fprintf(stderr, "KH_CTL: path too long\n");
++        exit(1);
++    }
++    strcpy(sa.sun_path, path);
++    unlink(path);
++    lfd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
++    if (lfd < 0 || bind(lfd, (struct sockaddr *) &sa, sizeof(sa)) || listen(lfd, 4)) {
++        perror("KH_CTL");
++        exit(1);
++    }
++}
++
++static void
++ctl_close(void)
++{
++    for (int i = 0; i < CLIENTS; i++)
++        drop(&client[i]);
++}
++
++/* 1 when a client asks for a fresh machine */
++static int
++ctl_poll(void)
++{
++    int fd;
++
++    if ((fd = accept4(lfd, NULL, NULL, SOCK_NONBLOCK | SOCK_CLOEXEC)) >= 0 && host_us() < open_at)
++        close(fd);
++    else if (fd >= 0) {
++        int i = 0;
++
++        while (i < CLIENTS && client[i].fd >= 0)
++            i++;
++        if (i == CLIENTS)
++            close(fd);
++        else {
++            client[i].fd = fd;
++            say(&client[i], ptr_at || dev ? "vicectl/1 86box ptr=os2\n" : "vicectl/1 86box\n");
++        }
++    }
++    for (int i = 0; i < CLIENTS; i++) {
++        struct client *c = &client[i];
++        char          *line;
++        char          *nl;
++        ssize_t        n;
++
++        if (c->fd < 0)
++            continue;
++        n = read(c->fd, c->buf + c->len, sizeof(c->buf) - 1 - c->len);
++        if (n == 0 || (n < 0 && errno != EAGAIN && errno != EINTR)) {
++            drop(c);
++            all_up();
++            continue;
++        }
++        if (n < 0)
++            continue;
++        c->len += n;
++        c->buf[c->len] = 0;
++        line           = c->buf;
++        while (c->fd >= 0 && (nl = strchr(line, '\n'))) {
++            *nl = 0;
++            if (command(c, line))
++                return 1;
++            line = nl + 1;
++        }
++        if (c->fd < 0)
++            continue;
++        c->len -= line - c->buf;
++        memmove(c->buf, line, c->len);
++        if (c->len >= (int) sizeof(c->buf) - 1)
++            c->len = 0;
++    }
++    return 0;
++}
++
++/* ---- the golden machine ---- */
++
++static pid_t supervisor;
++
++/* The idle pause of the daemon stops the supervisor, whose pid it knows. The machine rests with it. */
++static int
++supervisor_state(void)
++{
++    static int fd = -1;
++    char       buf[256];
++    char      *p;
++    ssize_t    n;
++
++    if (fd < 0) {
++        snprintf(buf, sizeof(buf), "/proc/%d/stat", (int) supervisor);
++        fd = open(buf, O_RDONLY | O_CLOEXEC);
++    }
++    n = pread(fd, buf, sizeof(buf) - 1, 0);
++    if (getppid() != supervisor)
++        _exit(0); /* never outlive it */
++    if (n <= 0)
++        return 'S';
++    buf[n] = 0;
++    p      = strrchr(buf, ')');
++    return p && p[1] ? p[2] : 'S';
++}
++
++static volatile sig_atomic_t told_to_end;
++
++static void
++on_term(UNUSED(int sig))
++{
++    told_to_end = 1;
++}
++
++/* Returns in each child; the parent stays here for good */
++static void
++golden(void)
++{
++    const char      *ready = getenv("KH_READY");
++    struct sigaction sa    = { .sa_handler = on_term };
++    FILE            *f;
++    pid_t            pid;
++    int              status;
++
++    ctl_close();
++    sigaction(SIGTERM, &sa, NULL); /* without SA_RESTART: waitpid must return */
++    sigaction(SIGINT, &sa, NULL);
++    supervisor  = getpid();
++    golden_done = 1;
++    if (ready && (f = fopen(ready, "w"))) {
++        fprintf(f, "ready %d\n", (int) supervisor);
++        fclose(f);
++    }
++    for (;;) {
++        fflush(NULL);
++        pid = fork();
++        if (pid < 0) {
++            perror("fork");
++            exit(1);
++        }
++        if (pid == 0) {
++            signal(SIGTERM, SIG_DFL);
++            signal(SIGINT, SIG_DFL);
++            return;
++        }
++        while (waitpid(pid, &status, 0) != pid)
++            if (told_to_end) {
++                kill(pid, SIGKILL);
++                waitpid(pid, &status, 0);
++                unlink(getenv("KH_CTL"));
++                _exit(0);
++            }
++        fprintf(stderr, "kh: machine %d ended, status %x\n", (int) pid, status);
++        if (WIFSIGNALED(status))
++            sleep(1); /* it crashed: do not spin */
++    }
++}
++
++int kh_cpu_resets; /* counted by the processor */
++
++int
++kh_main(void)
++{
++    uint64_t const settle = number("KH_SETTLE", 20) * 1000ULL;
++    uint64_t const least  = number("KH_MIN", 60) * 1000ULL;
++    uint64_t const most   = number("KH_MAX", 400) * 1000ULL;
++    uint64_t       next, second = 0;
++    unsigned       a;
++    int            b;
++
++    dev = number("KH_DEV", 0);
++    if (getenv("KH_PTR") && sscanf(getenv("KH_PTR"), "%x,%d", &a, &b) == 2) {
++        ptr_at  = a;
++        ptr_y   = b;
++    }
++    signal(SIGPIPE, SIG_IGN);
++    shm_open_file();
++    sound_open();
++    video_setblit(kh_blit);
++    mouse_set_raw(1);
++    mouse_capture = 1;
++    fast_forward  = !number("KH_SLOW", 0);
++    ctl_open();
++    next = host_us();
++    for (;;) {
++        uint64_t now;
++
++        pc_run();
++        guest_ms++;
++        if (golden_done && kh_cpu_resets) { /* Ctrl-Alt-Del: a fresh machine is quicker than a boot */
++            fprintf(stderr, "kh: the guest restarted\n");
++            ctl_close();
++            _exit(0);
++        }
++        nvr_dosave = 0; /* the clock and the setup are the same for every visitor */
++        if (!(guest_ms & 3)) {
++            if (ctl_poll()) {
++                ctl_close();
++                if (golden_done)
++                    _exit(0);
++                open_at = host_us() + 300000; /* still on its way up, so nobody has touched it: go on */
++            }
++            pointer();
++            lamps();
++            while (golden_done && supervisor_state() == 'T')
++                usleep(20000);
++        }
++        now = host_us();
++        if (now - second >= 1000000) {
++            second = now;
++            pc_onesec();
++        }
++        if (!golden_done && settle && guest_ms >= least && (guest_ms - changed_ms >= settle || guest_ms >= most)) {
++            fprintf(stderr, "kh: at rest since guest ms %llu\n", (unsigned long long) changed_ms);
++            golden();
++            kh_cpu_resets = 0;
++            fast_forward = 0;
++            if (shm) { /* the last visitor's picture goes at once */
++                shm_begin();
++                memcpy(shm + 16, still, sizeof(still));
++                shm_end(0, H - 1);
++            }
++            next = now = host_us();
++            open_at    = now + 300000;
++        }
++        if (fast_forward)
++            continue;
++        next += 1000;
++        if (next > now)
++            usleep(next - now);
++        else if (now - next > 50000)
++            next = now; /* too slow a host, or it was stopped: do not try to catch up */
++    }
++}
+diff --git a/src/unix/sdl_main.c b/src/unix/sdl_main.c
+index 64bba8e..fcce35e 100644
+--- a/src/unix/sdl_main.c
++++ b/src/unix/sdl_main.c
+@@ -20,6 +20,7 @@
+ #include <86box/ui.h>
+ #include <86box/gdbstub.h>
+ 
++#include <86box/kh_kiosk.h>
+ #include "sdl_monitor.h"
+ #include "sdl_render.h"
+ #include "sdl_osd.h"
+@@ -319,6 +320,11 @@ main(int argc, char **argv)
+         return -1;
+     }
+ 
++    if (kh_active()) {
++        pc_reset_hard_init();
++        return kh_main();
++    }
++
+     monitor_init();
+ 
+     mousemutex = SDL_CreateMutex();
+diff --git a/src/unix/sdl_ui.c b/src/unix/sdl_ui.c
+index 7574e0d..080a5db 100644
+--- a/src/unix/sdl_ui.c
++++ b/src/unix/sdl_ui.c
+@@ -3,6 +3,7 @@
+ #include <86box/86box.h>
+ #include <86box/plat.h>
+ #include <86box/ui.h>
++#include <86box/kh_kiosk.h>
+ #include <86box/version.h>
+ 
+ #include "sdl_osd.h"
+@@ -58,12 +59,20 @@ ui_sb_update_icon_state(int tag, int state)
+ void
+ ui_sb_update_icon(int tag, int active)
+ {
++    if (kh_active()) {
++        kh_icon(tag, active);
++        return;
++    }
+     osd_ui_sb_update_icon(tag, active);
+ }
+ 
+ void
+ ui_sb_update_icon_write(int tag, int active)
+ {
++    if (kh_active()) {
++        kh_icon(tag, active);
++        return;
++    }
+     osd_ui_sb_update_icon_write(tag, active);
+ }
+ 
+diff --git a/src/video/video.c b/src/video/video.c
+index 600e597..4f68778 100644
+--- a/src/video/video.c
++++ b/src/video/video.c
+@@ -44,6 +44,7 @@
+ #include <86box/vid_svga.h>
+ 
+ #include <minitrace/minitrace.h>
++#include <86box/kh_kiosk.h>
+ 
+ volatile int screenshots = 0;
+ uint8_t      edatlookup[4][4];
+@@ -445,6 +446,14 @@ video_blit_memtoscreen_monitor(int x, int y, int w, int h, int monitor_index)
+     monitors[monitor_index].mon_blit_data_ptr->h             = h;
+     monitors[monitor_index].mon_renderedframes++;
+ 
++    if (kh_active()) { /* one thread only */
++        if (blit_func)
++            blit_func(x, y, w, h, monitor_index);
++        else
++            video_blit_complete_monitor(monitor_index);
++        monitors[monitor_index].mon_blit_data_ptr->busy = 0;
++        return;
++    }
+     thread_set_event(monitors[monitor_index].mon_blit_data_ptr->wake_blit_thread);
+     MTR_END("video", "video_blit_memtoscreen");
+ }
+@@ -820,7 +829,8 @@ video_monitor_init(int index)
+     atomic_init(&monitors[index].mon_screenshots_raw_clipboard, 0);
+     if (index >= 1)
+         ui_init_monitor(index);
+-    monitors[index].mon_blit_data_ptr->blit_thread = thread_create(blit_thread, monitors[index].mon_blit_data_ptr);
++    if (!kh_active())
++        monitors[index].mon_blit_data_ptr->blit_thread = thread_create(blit_thread, monitors[index].mon_blit_data_ptr);
+ }
+ 
+ void

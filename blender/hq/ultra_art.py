@@ -14,11 +14,13 @@ FRONT = (-66.0, 356.4, 134.0, 8.6)  # left, bottom, width, height of the port ic
 IO = (59.0, 280.0, 38.0, 38.0)
 IOTOP, IOLOW = (62.0, 219.0, 34.0, 38.0), (62.0, 158.0, 36.0, 52.0)  # centre x, bottom z, w, h
 LEDS = (139.0, 5.6)
+LEDX = {"num": 68, "caps": 86.5, "scroll": 105, "compose": 123}  # the lenses in the strip, from its left end
 SLOTS = (17.4, 138.0)
 SWATCH = {
-    "slate": "#4c6076", "lime": "#8fd420", "green": "#a6d65c", "pink": "#d85f70", "blue": "#5b9cc8",
+    "slate": "#384757", "lime": "#8fd420", "green": "#a6d65c", "pink": "#d85f70", "blue": "#5b9cc8",
     "vga": "#3f56a8", "cream": "#dcd6c0", "led": "#4fae3c", "copper": "#a9682f", "yellow": "#d5c862",
     "kbled": "#5f7f58", "white": "#d9dadb",
+    "oklens": "#45464a", "monlens": "#3b413e", "kblens": "#465450", "mouselens": "#2a1517",  # unlit lamps
 }  # fmt: skip
 
 
@@ -203,14 +205,14 @@ def label():
 
 
 def badge():
-    im = art.Image.new("RGB", (900, 460), (76, 96, 118))
+    im = art.Image.new("RGB", (900, 460), (56, 71, 87))
     d = art.ImageDraw.Draw(im)
     seed = 7
     for _ in range(9000):  # metal flakes in the paint
         seed = (seed * 1103515245 + 12345) % 2147483648
         x, y, q = seed % 900, seed // 900 % 460, (seed >> 20) % 26 - 13
-        d.rectangle((x, y, x + 4, y + 4), fill=(80 + q, 101 + q, 123 + q))
-    for ink, o in (((40, 52, 67), 5), ((236, 237, 238), -3), ((184, 186, 189), 0)):  # shadow, lit edge, face
+        d.rectangle((x, y, x + 4, y + 4), fill=(59 + q, 75 + q, 91 + q))
+    for ink, o in (((28, 37, 48), 5), ((236, 237, 238), -3), ((184, 186, 189), 0)):  # shadow, lit edge, face
         b = brand(262, ink)
         im.paste(b, (100 + o, 72 + o), b)
     return im
@@ -248,8 +250,7 @@ def leds():
     f = art.font("Lato:bold", 2.0 * k * 1.36)
     y = im.height / 2
     d.text((2.4 * k, y), "UNIX Keyboard", font=f, fill=(30, 36, 48), anchor="lm")
-    for s, x in (("Num Lock", 68), ("Caps Lock", 86.5), ("Scroll Lock", 105), ("Compose", 123)):
-        d.ellipse(((x - 0.9) * k, y - 0.9 * k, (x + 0.9) * k, y + 0.9 * k), fill=(70, 96, 72))
+    for s, x in zip(("Num Lock", "Caps Lock", "Scroll Lock", "Compose"), LEDX.values(), strict=True):
         d.text(((x + 2.4) * k, y), s, font=f, fill=(30, 36, 48), anchor="lm")
     return im
 
@@ -266,8 +267,8 @@ def osd():
 
     small = art.font("Lato:bold", 1.5 * k * 1.36)
     d.text(at(535, 0.9), "SOURCE", font=art.font("Lato:bold", 1.1 * k * 1.36), fill=c, anchor="mm")
-    for s, x in (("1", 562), ("2", 576)):
-        d.text(at(x), s, font=small, fill=c, anchor="mm")
+    for s, x in (("1", 559), ("2", 576)):  # each above its lamp
+        d.text(at(x, 1.9), s, font=small, fill=c, anchor="mm")
     d.text(at(645, 1.4), "PIP", font=small, fill=c, anchor="mm")
     d.text(at(898, 0.9), "MENU/SELECT", font=art.font("Lato:bold", 1.0 * k * 1.36), fill=c, anchor="mm")
     d.line([at(838, 9.2), at(838, 10.8), at(957, 10.8), at(957, 9.2)], fill=c, width=2)

@@ -17,7 +17,7 @@ x is given as seen from the front (+ = right), z above the desk, y from the nose
 | Lid latches | 2 levers at the rear corners, 26 high, with a square window beside each in the lid | E/237244553776 photo 05 | SCALED |
 | Nose, side ridge, side grooves | nose edge z 28, parting groove z 20.6 to 23.7, ridge along each side | E/237244553776 photos 02-05 | SCALED |
 | Badge on the lid | rainbow apple 13.8 wide and "Apple IIGS", capitals 8.0 high, baseline z 51.7, word from x -100.4 to -66 | E/237244553776 photos 02 and 03 rectified to the plane of the lid; outline drawn by hand over them | SCALED |
-| Power lamp | dark upright bar 2.3 x 13 on the nose, right. No photo shows it lit, so it is modelled dark | E/237244553776 photos 02, 03; 306926826329 photo 01 | SCALED |
+| Power lamp | dark upright bar 2.3 x 13 on the nose, right. Dark when off; `lamp_power` below | E/237244553776 photos 02, 03; 306926826329 photo 01 | SCALED |
 | Slot covers | 7 plastic covers: 2 of 50 mm, 4 of 58 mm, 1 short and wide (17 x 35); 21.0 pitch; 3 proud | E/237244553776 photo 05 | SCALED, thickness ESTIMATE |
 | Knock-out hole | 6 mm, x 4.7, z 91 | E/237244553776 photo 05 | SCALED |
 | Slits under the hood | six, 15.5 wide, above the tall covers | E/237244553776 photo 05 | SCALED |
@@ -134,3 +134,16 @@ case, shield and supply were used (supply 699-0126).
 `iigs.json` names no `photo`: the gallery `spa/public/posters/apple2gs/` holds only the desktop picture, none of the machine.
 An openly licensed one exists: https://computers.popcorn.cx/apple/apple-ii/iigs/ , computer with this monitor, photo by popcorn.cx,
 CC BY-SA 2.5 AU (local copy `O/muu-kokoonpano-edesta-2.jpg`). It can be named here once it has been added to the gallery with that credit.
+
+## Lamps and parts that open
+
+Names and movements follow docs/lab/HQ-LIVE-PARTS.md; `controls` is in `iigs.py`.
+
+| Item | Modelled | Source | Grade |
+|---|---|---|---|
+| `lamp_power` | the dark bar on the nose lights green while the computer has power | place: Power lamp row above; a green lamp behind a clear window of the front panel: Apple IIGS text on manualsonline.com (iigs, page 58) | place SCALED, colour from text, shade ESTIMATE |
+| `lamp_monitor` | the slanted bar at the lower right; dark olive when off, bright green when on. Until 26 December 2026 it was drawn lit | lit E/840236708853 photo 02, dark E/860216359416 photos 02, 03 | seen |
+| 3.5 Drive | no lamp and no flap: the slot is simply open, the metalwork of the drive shows in it. Now a dark well 34 mm deep | `O/muu-kokoonpano-edesta-2.jpg`, E/237244553776 photos 01, 15 | seen; depth ESTIMATE |
+| `button_eject` | the key at the right of the slot, with its paper-clip hole, goes in 1.4 mm; it moves no part, the machine puts the diskette out | same photos | key seen, travel ESTIMATE |
+
+The keyboard has no lamps: caps lock locks down (E/237244553776 photo 11).

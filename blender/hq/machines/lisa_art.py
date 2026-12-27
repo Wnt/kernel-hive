@@ -17,7 +17,7 @@ SHADE = (104, 97, 78)
 # lower edge of each stripe, thousandths from the leaf's tip to the foot
 STRIPES = ((392, "#4a9f4d"), (520, "#f4b934"), (635, "#ea7c2c"), (757, "#d93f48"), (878, "#6f3c96"), (1000, "#2b83cc"))
 SWATCH = {"dark": "#131312", "void": "#060606", "white": "#d6d3c6", "cover": "#dad6c6",
-          "taupe": "#857b69", "pinhole": "#1a1917", "ivory": "#cfcab9", "lamp": "#ffc890", "led": "#8ee02e",
+          "taupe": "#857b69", "pinhole": "#1a1917", "ivory": "#cfcab9", "lamp": "#d8d6cf", "led": "#39492a",
           "rubber": "#4b4741", "grey": "#87837a", "pink": "#c08a84", "brown": "#6c6252", "brass": "#a5834a", "shade": "#2f2a20", "olive": "#7c7362"}  # fmt: skip
 TOPCUT = (6.4, 5.8)
 
@@ -36,7 +36,7 @@ def rainbow(n, ground=None):
 
 
 def rear_badge(h=300):
-    """Grey plate 18 x 17 mm in a silver rim, the apple raised on it."""
+    """Grey ground 18 x 17 mm at the bottom of a recess, the apple raised on it."""
     w = round(h * 18 / 17)
     im = art.Image.new("RGBA", (w, h), (134, 130, 118, 255))
     n = round(h * 0.95)
@@ -44,7 +44,7 @@ def rear_badge(h=300):
     m = apple_art.apple_mask(n)
     im.paste((84, 80, 70, 255), (at[0] + h // 60, at[1] + h // 60), m)
     im.paste(rainbow(n), at, m)
-    return apple_art.rim(im)
+    return im
 
 
 class Sheet:

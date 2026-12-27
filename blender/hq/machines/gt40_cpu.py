@@ -8,7 +8,8 @@ import math
 
 import geo
 from machines import gt40_art
-from machines.gt40_display import bare, corners, head, turned
+from machines import gt40_live as live
+from machines.gt40_display import bare, corners, head
 from parts import mark, wide
 
 BASE = 45.1  # underside of the console
@@ -100,7 +101,11 @@ def prints(m, arts):
     out.append(on("funcs", 9.6, (BANKS[16] + BANKS[20]) / 2, cz(286) - 4.8))
     out.append(on("dep", 9.6, BANKS[21], cz(286) - 4.8))
     out.append(on("run", 2.2, BANKS[20], cz(196) - 7))
-    out.append(turned("runled", ((1.7, face(cz(222) - 6) + 1), (1.7, face(cz(222) - 6) - 0.9), (1.0, face(cz(222) - 6) - 1.6)), (BANKS[20], cz(222) - 6), m["led"], n=10))
+    z = cz(222) - 6
+    out += live.spot("lamp_run", BANKS[20], face(z) - 0.1, z, TILT, m["panel"])
+    z = top - gt40_art.WINDOW
+    for i, name in enumerate(live.BITS):
+        out += live.spot(name, BANKS[15 - i], face(z) - 0.4, z, TILT, m["window"])
     a = arts["gt40"][1]
     out.append(on("gt40", 24.0 / a, cx(1866) + 14.5, cz(203) - 6.6))
     lw, lh = gt40_art.LOCK
@@ -196,7 +201,7 @@ def rz(py):
 
 
 BACK = ((-1, 0, 0), (0, 0, 1))
-CORD, SLOT = (740, 370), (1191, 339)
+CORD, SLOT = (740, 385), (1191, 371)  # places in the rear photo, counted from the screws, which photo and sheet share
 
 
 def chassis(m, arts):
@@ -219,28 +224,28 @@ def chassis(m, arts):
     fx, fz = rx(993), rz(405)
     geo.cut(back, [geo.cylinder("s", 53.5, yb - 6, yb + 6, "y", None, (fx, fz), 40)])
     sx, sz = rx(SLOT[0]), rz(SLOT[1])
-    geo.cut(back, [geo.box("s", (84, 8, 14), (sx, yb, sz - 9), None, 0)])
+    geo.cut(back, [geo.box("s", (84, 8, 29), (sx, yb, sz - 8.6), None, 0)])
     out.append(back)
     # fan guard: light behind the punched holes, the ring of the fan dark (rear photo); drawn
     y = yb + 0.7
     out.append(mark(m, arts, "fan", 110, (fx, y + 0.3, fz), *BACK))
     out.append(geo.box("louvback", (110, 1, 112), ((rx(485) + rx(692)) / 2, yb - 5.5, 6), m["void"], 0))
-    out.append(geo.box("slotback", (92, 1, 20), (sx, yb - 9, sz - 12), m["void"], 0))
+    out.append(geo.box("slotback", (92, 1, 35), (sx, yb - 9, sz - 11.6), m["void"], 0))
     # AC input box: cord grip, breaker, print
     bx = (rx(697) + rx(815)) / 2
     out.append(geo.box("acbox", (57, 3, 76), (bx, yb + 1.5, rz(478)), m["black"], 0.8, 1))
-    out.append(wide(m, arts, "power", 37, (53, yb + 3.15, 94), *BACK))
+    out.append(wide(m, arts, "power", 37, (53, yb + 3.15, 90), *BACK))
     cxx, czz = rx(CORD[0]), rz(CORD[1])
     out.append(geo.cylinder("grip", 8.5, yb + 2, yb + 11, "y", m["dark"], (cxx, czz), 18, 1.2))
     z = rz(438)
-    out.append(geo.cylinder("breaker", 7.8, yb + 2, yb + 5, "y", m["steel"], (cxx, z), 6))
-    out.append(geo.cylinder("breaker", 4.6, yb + 4, yb + 12, "y", m["tag"], (cxx, z), 18, 1.0))
+    out.append(geo.cylinder("breaker", 7.8, yb + 2, yb + 5, "y", m["hood"], (cxx, z), 20))
+    out.append(geo.cylinder("breaker", 5.4, yb + 4, yb + 12, "y", m["tag"], (cxx, z), 18, 1.0))
     # clamp bar and the small serial connector under it
     out.append(geo.box("bar", (rx(735) - rx(865), 5, 3), ((rx(735) + rx(865)) / 2, yb + 3, rz(505)), m["steel"], 0.5, 1))
     out.append(geo.box("p4", (40, 8, 7), (rx(790), yb + 5, rz(505) - 7.5), m["dark"], 0.5, 1))
-    # cable entry of the card cage: lip, clamp and plate
-    out.append(geo.box("lip", (88, 9, 1.4), (sx, yb + 5, sz + 5.5), m["steel"], 0.3, 1))
-    out.append(mark(m, arts, "plate_11", 17, (sx + 2, yb + 0.95, sz - 24), *BACK))
+    # cable entry of the card cage: the cables lie on the lip under the opening; the plate is below it
+    out.append(geo.box("lip", (88, 9, 1.4), (sx, yb + 5, sz - 10.2), m["steel"], 0.3, 1))
+    out.append(mark(m, arts, "plate_11", 17, (sx + 2, yb + 0.95, 45.7), *BACK))
     for u, v in ((800, 296), (800, 420), (855, 292), (855, 512), (880, 470), (1118, 512), (1140, 506), (1118, 290), (1140, 290), (1128, 320), (1268, 320)):
         out += head(m, rx(u), rz(v), yb + 0.7, 3.0)
     fill = geo.box("fill_core", (w - 34, yb - 42, 118), (0, yb / 2 - 10, 5), m["void"], 0)

@@ -21,6 +21,7 @@ from machines import paint, place
 from machines import pc300pl_art as print_art
 from machines import pc300pl_case as case
 from machines import pc300pl_input as inp
+from machines import pc300pl_live as live
 from machines import pc300pl_monitor as mon
 from machines import pc300pl_rear as rear
 
@@ -40,9 +41,9 @@ def materials(a):
     m = {
         "cream": pl.material("cream", "#c9c6b6", 0.6, normal=0.4, **g),
         "mon": pl.material("mon", "#c9c6b8", 0.58, normal=0.3, **g),
-        "bar": pl.material("bar", "#5653b0", 0.55, normal=0.3, **g),
-        "zinc": pl.material("zinc", "#a0a3a7", 0.48, 0.1),
-        "tin": pl.material("tin", "#f4f4ee", 0.26, 0.3),
+        "bar": pl.material("bar", "#5a5fa8", 0.55, normal=0.3, **g),
+        "zinc": pl.material("zinc", "#b0b2b2", 0.48, 0.1),
+        "tin": pl.material("tin", "#e2ded6", 0.32, 0.62),
         "steel": pl.material("steel", "#d8d8d4", 0.36, 0.35),
         "key": pl.material("key", "#d6d3c6", 0.55, tex=f"{a}/pc_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/pc_decals.png", blend=True),
@@ -175,7 +176,9 @@ def build(a, arts):
     m = materials(a)
     cover = case.plastic(m, arts)
     body = rear.metal(m, arts) + case.cd_drive(m, arts)
-    body.append(geo.box("fill_core", (424, 356, 100), (0, 212, 5), m["void"], 0))
+    core = geo.box("fill_core", (424, 356, 100), (0, 212, 5), m["void"], 0)
+    geo.cut(core, [geo.box("s", (140, 160, 20), (132.5, 90, 96), None, 0)], m["void"])  # room for the CD tray
+    body.append(core)
     parts, glass = mon.monitor(m, arts)
     keys, rat, (cords, video) = inp.keyboard(m, arts), inp.mouse(m, arts), cables(m)
     for group in (cover, body, parts, keys, rat, cords, video):
@@ -198,6 +201,7 @@ def build(a, arts):
             "panel_monitor": {"of": "monitor", "parts": parts if opens else parts[:-1], **up},
             "panel_cords": {"of": "cables", "parts": video, **up},
         },
+        "controls": live.controls({"system": [*body, *cover], "monitor": parts, "keyboard": keys}, UNIT),
         # the drives fill the front right: free room behind them and to their left
         "bays": {"system": ((-214, uy + 215, 6), (214, uy + 380, 110)), "board": ((-214, uy + 32, 6), (-72, uy + 215, 110))},
     }  # fmt: skip

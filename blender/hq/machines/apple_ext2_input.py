@@ -211,7 +211,7 @@ def keyboard(m, arts):
     y = FY - 3.4
     for i, w in enumerate(("num", "caps", "scroll")):
         x = PAD + (0.12 + i) * U + 2.4
-        case.append(lay(geo.box("lamp", (7.4, 1.6, 0.3), (x, y, -0.1), m["gap"], 0)))
+        case.append(lay(geo.box("lamp" + w, (7.4, 1.6, 0.3), (x, y, -0.1), m["gap"], 0)))
         case.append(lay(mark(m, arts, "k_" + w, 7.4, (x, y - 8.4, 0.08), (1, 0, 0), (0, 1, 0))))
     case.append(mark(m, arts, "k_apple", 9.0, (32 - W / 2, 177.6, BACK + 0.08), (1, 0, 0), (0, 1, 0)))
     for x in (KX - 5.2, PAD + 4 * U + 5.2):  # small round marks beside esc and the power key

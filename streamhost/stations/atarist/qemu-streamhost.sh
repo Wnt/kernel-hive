@@ -18,13 +18,18 @@ OVERLAY="$BASE/overlay.qcow2"
 [ -f "$BASE/qemu.pid" ] && kill "$(cat "$BASE/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$BASE/qmp.sock" "$BASE/qemu.pid"
+# The display of the MT-32 on the MIDI port: 1 MB of memory that this file and a PCI
+# device of the kiosk share. Bytes 0-19 are the characters, byte 21 is the MIDI MESSAGE
+# lamp (docs/guests/atarist.md). It is part of the checkpoint, so a reset resets it.
+rm -f "$BASE/mt32.lcd"
+truncate -s 1M "$BASE/mt32.lcd"
 # Boot straight into the golden GEM-desktop fixture if the snapshot is present.
 LOADVM=""
 qemu-img snapshot -l "$OVERLAY" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run atarist -- /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run --rw "$BASE/mt32.lcd" atarist -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-atarist \
   -enable-kvm -m 1536 -smp 2 -machine pc-i440fx-11.0 -cpu host \
   -rtc base=localtime \
@@ -34,6 +39,8 @@ nohup kh-emu-run atarist -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
   -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5816-:22 -device e1000,netdev=n0 \
+  -object memory-backend-file,id=mt32,size=1M,share=on,mem-path="$BASE/mt32.lcd" \
+  -device ivshmem-plain,memdev=mt32,master=on,addr=0x1e \
   $LOADVM \
   -qmp unix:$BASE/qmp.sock,server=on,wait=off \
   -pidfile $BASE/qemu.pid \

@@ -279,7 +279,7 @@
     "snapshot": "golden",
     "mouse": "OK",
     "keyboard": "OK",
-    "fixture": "BeOS R5 1024x768x16 desktop, Deskbar top-right, Tracker, one Terminal window and NetPositive showing the museum corpus page http://www.bebits.com/ (both opened by UserBootscript), pointer parked clear of the page."
+    "fixture": "BeOS R5 1024x768x16 desktop, Deskbar top-right, Tracker, one Terminal window and NetPositive showing the museum corpus page http://www.bebits.com/ (both opened by UserBootscript), pointer parked clear of the page. Gobe Productive icon on the desktop; Terminal minimized."
   },
   "migrationExceptions": []
 }

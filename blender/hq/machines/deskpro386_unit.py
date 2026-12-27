@@ -14,12 +14,15 @@ import commodore as cbm
 import geo
 from commodore import plate
 
+from machines import deskpro386_live as live
+
 W, D, H = 401.0, 375.0, 149.0
 Z0, SEAM, REAR = 21.4, 21.0, 369.0  # lower edge of the case, joint behind the front, end of the cover
 T, FRONT = 2.5, 4.2  # wall of the moulding at the sides and at the face
 FOOT = 3.0  # the feet reach this far below z 0; the unit is placed that much higher
 DY = 3.4  # the drive fronts lie this far behind the face
 WIDE = 147.9  # drive fronts
+FD_AT = (-37.1, DY, 110.4)  # lower left corner of the diskette drive
 GROOVES = (54.0, 124.5)  # middle heights
 
 
@@ -56,14 +59,23 @@ def flat(lp, y):
 
 def slab(x0, x1, z0, z1, r, ys, grow=(0,), seg=4):
     """Rounded opening as a cutter: outline at the depths `ys`, grown by `grow`."""
-    lps = [geo.xz(geo.rrect(x1 - x0 + 2 * g, z1 - z0 + 2 * g, r + g, seg, (x0 + x1) / 2, (z0 + z1) / 2), y) for y, g in zip(ys, grow, strict=True)]
+    lps = [
+        geo.xz(geo.rrect(x1 - x0 + 2 * g, z1 - z0 + 2 * g, r + g, seg, (x0 + x1) / 2, (z0 + z1) / 2), y)
+        for y, g in zip(ys, grow, strict=True)
+    ]
     return geo.loft("s", lps, None)
 
 
 def bezel(m, arts):
     k = m["case"]
     loops = [ring(q / 5) for q in range(6)]
-    loops += [flat(ring(1), SEAM - 0.5), flat(ring(1, 0.5), SEAM), flat(ring(1, T), SEAM), flat(ring(1, T), FRONT + 4), flat(ring(1, T + 5), FRONT)]
+    loops += [
+        flat(ring(1), SEAM - 0.5),
+        flat(ring(1, 0.5), SEAM),
+        flat(ring(1, T), SEAM),
+        flat(ring(1, T), FRONT + 4),
+        flat(ring(1, T + 5), FRONT),
+    ]
     ob = geo.loft("bezel", loops, k)
     geo.shade(ob, math.radians(28))
     # the faintly sunken field round the switch, then the opening with its bevelled rim
@@ -71,23 +83,44 @@ def bezel(m, arts):
     geo.cut(ob, [slab(-37.3, 111.0, 35.7, 136.8, 3.4, (-3, 0, 2.8, 9), (3.2, 3.2, 0, 0))], k)
     geo.cut(ob, [slab(-181, -95.5, 79, 106, 13.4, (-3, 0, 1.2, 2.6), (0.5, 0.5, 0, -0.4), 7)], k)
     geo.cut(ob, [groove(s, lo, z) for s, lo in ((-1, 54), (1, 128.5)) for z in GROOVES], k)
-    slits = [geo.box("s", (b - a, 12, 1.1), ((a + b) / 2, 2, z + 1.1), None, 0) for z in GROOVES for a, b in ((-173, -139), (-135.5, -101), (-97, -62))]
+    slits = [
+        geo.box("s", (b - a, 12, 1.1), ((a + b) / 2, 2, z + 1.1), None, 0)
+        for z in GROOVES
+        for a, b in ((-173, -139), (-135.5, -101), (-97, -62))
+    ]
     geo.cut(ob, slits, m["void"])
     # switch recess: its floor lies behind the face plate, in a pocket of its own
     x0, x1, z0, z1 = 128.0, 189.0, 77.0, 107.0
     pocket = geo.box("pocket", (x1 - x0 + 5, 5.0, z1 - z0 + 5), ((x0 + x1) / 2, FRONT + 2.48, z0 - 2.5), k, 0)
-    cutters = [slab(x0, x1, z0, z1, 5, (-3, 0.5, 0.8, 1.7, 4.0, 4.9, 5.2), (1.8, 1.8, 1.3, 0.8, 0.5, 0.2, -0.6), 5) for _ in range(2)]
+    cutters = [
+        slab(x0, x1, z0, z1, 5, (-3, 0.5, 0.8, 1.7, 4.0, 4.9, 5.2), (1.8, 1.8, 1.3, 0.8, 0.5, 0.2, -0.6), 5)
+        for _ in range(2)
+    ]
     hole = [slab(141.6, 171.4, 80.1, 104.9, 5, (-3, 20), (0, 0), 4) for _ in range(2)]
     for body in (ob, pocket):
         geo.cut(body, [cutters.pop()], k)
         geo.cut(body, [hole.pop()], k)
     out = [ob, pocket]
     # badge: the plate stands on the floor of its recess
-    pl = geo.loft("badge", [geo.xz(geo.rrect(78.2 - 2 * i, 20.4 - 2 * i, 10 - i, 7, -137, 92.75), y) for i, y in ((0, 3), (0, 1.3), (0.5, 0.8))], m["steel"], False, True)
-    out += [pl, cbm.rounded(m | {"plate": m["badge"]}, arts, "unit", 77.2, 19.4, 9.5, (-137, 0.75, 92.75), (1, 0, 0), (0, 0, 1))]
+    pl = geo.loft(
+        "badge",
+        [
+            geo.xz(geo.rrect(78.2 - 2 * i, 20.4 - 2 * i, 10 - i, 7, -137, 92.75), y)
+            for i, y in ((0, 3), (0, 1.3), (0.5, 0.8))
+        ],
+        m["steel"],
+        False,
+        True,
+    )
+    out += [
+        pl,
+        cbm.rounded(
+            m | {"plate": m["badge"]}, arts, "unit", 77.2, 19.4, 9.5, (-137, 0.75, 92.75), (1, 0, 0), (0, 0, 1)
+        ),
+    ]
     # lamps
-    out.append(slab_part("lamp", 130.4, 136.4, 82.8, 85.2, 1.15, 5.4, 4.4, m["green"]))
-    out.append(slab_part("lamp", 131.5, 137.5, 52.8, 55.2, 1.15, 3.0, 1.7, m["led"]))
+    out += live.tag("lamp_power", slab_part("lamp", 130.4, 136.4, 82.8, 85.2, 1.15, 5.4, 4.4, m["led"]))
+    out += live.tag("lamp_hd", slab_part("lamp", 131.5, 137.5, 52.8, 55.2, 1.15, 3.0, 1.7, m["led"]))
     rect = arts["s_disk"][0]
     out.append(geo.decal("sign", 4, 6.4, (135.5, 0.44, 46.6), (1, 0, 0), (0, 0, 1), m["decal"], rect))
     return out + skirt(m)
@@ -97,11 +130,16 @@ def groove(s, lo, z, r=2.25):
     """Cutter of one groove: a round end at x = lo, along the face, round the corner and back along the side."""
     path = [(lo + r * (1 - math.cos(a)), 2.4, 0, -1, r * math.sin(a)) for a in (0.03, 0.4, 0.8, 1.2, math.pi / 2)]
     cx = W / 2 - 5.5
-    path += [(cx + 4 * math.sin(a), 6.4 - 4 * math.cos(a), math.sin(a), -math.cos(a), r) for a in (math.pi / 16 * i for i in range(9))]
+    path += [
+        (cx + 4 * math.sin(a), 6.4 - 4 * math.cos(a), math.sin(a), -math.cos(a), r)
+        for a in (math.pi / 16 * i for i in range(9))
+    ]
     path += [(W / 2 - 1.5, 11.5 - r + r * math.sin(a), 1, 0, r * math.cos(a)) for a in (0.0, 0.4, 0.8, 1.2, 1.54)]
     lps = []
     for x, y, nx, ny, h in path:
-        lps.append([geo.Vector((s * (x + nx * d), y + ny * d, z + q * h)) for d, q in ((0, -1), (0, 1), (8, 1), (8, -1))])
+        lps.append(
+            [geo.Vector((s * (x + nx * d), y + ny * d, z + q * h)) for d, q in ((0, -1), (0, 1), (8, 1), (8, -1))]
+        )
     return geo.loft("s", lps, None)
 
 
@@ -119,7 +157,10 @@ def shed(ob, hidden):
 def slab_part(name, x0, x1, z0, z1, r, back, front, mat, seg=3, edge=0.25):
     """Small raised face: from `back` to `front` (smaller y), its edge rounded."""
     q = [(0, back), (0, front + edge), (edge, front)]
-    lps = [geo.xz(geo.rrect(x1 - x0 - 2 * i, z1 - z0 - 2 * i, max(r - i, 0.05), seg, (x0 + x1) / 2, (z0 + z1) / 2), y) for i, y in q]
+    lps = [
+        geo.xz(geo.rrect(x1 - x0 - 2 * i, z1 - z0 - 2 * i, max(r - i, 0.05), seg, (x0 + x1) / 2, (z0 + z1) / 2), y)
+        for i, y in q
+    ]
     return geo.loft(name, lps, mat, False, True)
 
 
@@ -133,7 +174,12 @@ def skirt(m):
 
     ob = geo.prism("skirt", pts, "y", y0, y0 + 2.4, m["case"])
     geo.cut(ob, [geo.prism("s", tooth(-178.3 + 6.38 * i), "y", y0 - 6, y0 + 6, None) for i in range(46)], m["case"])
-    ends = [geo.prism("skirtend", [(s * 187, z1), (s * 183.5, z0), (s * 181, z0), (s * 184.5, z1)], "y", y0 + 2.4, SEAM, m["case"]) for s in (-1, 1)]
+    ends = [
+        geo.prism(
+            "skirtend", [(s * 187, z1), (s * 183.5, z0), (s * 181, z0), (s * 184.5, z1)], "y", y0 + 2.4, SEAM, m["case"]
+        )
+        for s in (-1, 1)
+    ]
     return [ob, *ends]
 
 
@@ -144,7 +190,10 @@ def cover(m):
     a = [(w / 2 - 9, Z0), *geo.rrect(w, h, [1.5, 4, 4, 1.5], 4, 0, zc), (-w / 2 + 9, Z0)]
     b = [(w / 2 - 9, Z0 + 1), *geo.rrect(w - 2, h - 2, [0.6, 3, 3, 0.6], 4, 0, zc), (-w / 2 + 9, Z0 + 1)]
     ob = geo.prism("cover", a + b[::-1], "y", SEAM + 0.7, REAR, m["paint"])
-    neck = [geo.xz(geo.rrect(w - i, h - i, 3, 4, 0, zc), y) for y, i in ((SEAM - 1.5, 1.4), (SEAM + 2, 1.4), (SEAM + 2, 4.4), (SEAM - 1.5, 4.4))]
+    neck = [
+        geo.xz(geo.rrect(w - i, h - i, 3, 4, 0, zc), y)
+        for y, i in ((SEAM - 1.5, 1.4), (SEAM + 2, 1.4), (SEAM + 2, 4.4), (SEAM - 1.5, 4.4))
+    ]
     return [ob, geo.loft("joint", neck, m["void"], False, False, True)]
 
 
@@ -158,7 +207,10 @@ def base(m, arts):
         for y in (43, 335):
             out.append(geo.cylinder("foot", 17.5, -FOOT, 8.8, "z", m["rubber"], (x, y), 28))
     for x, y in ((-118, 180), (102, 72), (102, 285)):
-        lps = [geo.xy([(x + r * math.cos(t * math.pi / 8), y + r * math.sin(t * math.pi / 8)) for t in range(16)], z) for r, z in ((9, 8.7), (7.5, 6.9), (4, 5.4), (1.2, 5.0))]
+        lps = [
+            geo.xy([(x + r * math.cos(t * math.pi / 8), y + r * math.sin(t * math.pi / 8)) for t in range(16)], z)
+            for r, z in ((9, 8.7), (7.5, 6.9), (4, 5.4), (1.2, 5.0))
+        ]
         out.append(geo.loft("dome", lps, m["zinc"], False, True))
     down = 8.54
     out.append(plate(m, arts, "perf", 290, 46, (160.5, 185, down), (0, -1, 0), (-1, 0, 0)))
@@ -192,27 +244,31 @@ def diskette(m):
     ob = geo.box("fd", (w, 14, h), (w / 2, 7, 0), k, 0.35, 2)
     geo.cut(ob, [slab(31.5, 91.5, 3.4, 40, 1.2, (-3, 0, 0.26, 1.0, 1.3), (1.7, 1.7, 1.2, 0.45, 0), 4)], k)
     geo.cut(ob, [slab(27, 118, 15.6, 20.4, 0.5, (-3, 1.3, 6), (0.6, 0.3, 0), 1)], k)
-    geo.cut(ob, [slab(58, 86, 12.0, 21.8, 0.5, (-3, 1.3, 8), (0.8, 0.8, 0), 1)], k)
+    geo.cut(ob, [slab(58, 86, 12.0, 21.8, 0.5, (-3, 1.3, 8), (0.2, 0.2, 0), 1)], k)
     geo.cut(ob, [slab(94, 111, 3.9, 10.1, 3.0, (-3, 6), (0, 0), 5)], m["void"])
-    door = geo.prism("door", [(3.5, 12.6), (3.0, 21.4), (5.2, 21.4), (5.2, 12.6)], "x", 58.4, 85.6, k)
-    flap = geo.box("flap", (90.4, 1, 4.4), (72.5, 5.2, 15.8), k, 0)
-    gap = geo.box("gap", (1.2, 0.4, 4.4), (28.0, 4.6, 15.8), m["void"], 0)
-    lip = geo.box("gap", (27, 0.4, 0.7), (72, 4.4, 12.2), m["void"], 0)
-    lamp = slab_part("lamp", 38.2, 44.8, 5.9, 8.1, 1.0, 3, 1.0, m["led"])
+    door = geo.prism("door", [(2.6, 12.7), (2.1, 21.7), (5.2, 21.7), (5.2, 12.7)], "x", 58.15, 85.85, k)
+    flap = geo.box("flap", (88.5, 1, 4.4), (72.85, 5.2, 15.8), k, 0)  # a dark gap at its left end
+    works = live.flap(m, ob, [door, flap])
+    works += live.tag("lamp_fd0", slab_part("lamp", 38.2, 44.8, 5.9, 8.1, 1.0, 3, 1.0, m["led"]))
     button = slab_part("button", 94.9, 110.1, 4.7, 9.3, 2.25, 6, -0.7, k, 5, 0.5)
-    return [ob, door, flap, gap, lip, lamp, button]
+    return [ob, *works, *live.tag("button_fd0", button)]
 
 
 def drives(m):
     out = []
-    x = -37.1
-    for parts, z in ((diskette(m), 110.4), (blank(m, WIDE, 28.4, (32, 91.5, 3.2, 25.0)), 79.8), (blank(m, WIDE, 41.7, (32, 91.5, 5.2, 37.6)), 35.9)):
+    x = FD_AT[0]
+    for parts, z in (
+        (diskette(m), FD_AT[2]),
+        (blank(m, WIDE, 28.4, (32, 91.5, 3.2, 25.0)), 79.8),
+        (blank(m, WIDE, 41.7, (32, 91.5, 5.2, 37.6)), 35.9),
+    ):
         for p in parts:
             geo.move(p, (x, DY, z))
         out += parts
     for z in (77.6, 108.2):  # half-domes on the lower edge of each gap
         out += [geo.cylinder("nub", 1.35, DY + 0.4, DY + 5, "y", m["drive"], (nx, z - 0.1), 14) for nx in (-14.5, 86.5)]
     out.append(geo.box("fill_drives", (152, 4, 108), (37, DY + 16, 31), m["void"], 0))
+    live.room(out[-1], *FD_AT)
     out.append(geo.box("fill_slits", (120, 2, 84), (-116, 14, 46), m["void"], 0))
     out.append(geo.box("fill_skirt", (300, 1, 14.8), (-34, 14.6, 6.1), m["void"], 0))
     return out
@@ -245,5 +301,16 @@ def rocker(m, arts, cx, y, cz, w, h, sw, sh):
         u0, v0, u1, v1 = arts["switch"][0]
         mid = (u0 + u1) / 2
         rect = (u0, v0, mid, v1) if s < 0 else (mid, v0, u1, v1)
-        out.append(geo.decal("signs", sw / 2, sh, (cx + s * sw / 4, y + sw / 4 * fall - 0.08, cz), (1, s * fall, 0), (0, 0, 1), m["decal"], rect))
+        out.append(
+            geo.decal(
+                "signs",
+                sw / 2,
+                sh,
+                (cx + s * sw / 4, y + sw / 4 * fall - 0.08, cz),
+                (1, s * fall, 0),
+                (0, 0, 1),
+                m["decal"],
+                rect,
+            )
+        )
     return out

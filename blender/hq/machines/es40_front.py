@@ -247,11 +247,11 @@ def strip(m, n):
     return ob
 
 
-def lip(m, z):
-    """Flange behind a joint, so that nothing inside shows through it."""
+def lip(m, z, low=6.0, high=6.0):
+    """Flange behind a joint, so that nothing inside shows through it; from `low` below the joint to `high` above it."""
     bm = geo.bmesh.new()
     vs = []
-    for h in (z - 6, z + 6):
+    for h in (z - low, z + high):
         vs.append([bm.verts.new((x, y + 0.5, h)) for x, y in (column(j, z, 0, 2.6) for j in range(1, NC - 1))])
     for a, b, c, d in zip(vs[0], vs[0][1:], vs[1][1:], vs[1]):
         bm.faces.new((a, b, c, d))
@@ -313,13 +313,13 @@ def upper_door(m, arts):
     post = sheet("doorpost", m["blue"], lambda i, j: a <= i < b and j >= C_BELLY[1] + 1)
     low = sheet("doorlow", m["blue"], lambda i, j: c <= i < ROW["split0"] and not (in_strip(i) and C_BELLY[0] <= j < C_BELLY[1]), shade=m["shade"])
     mark = geo.wrap_decal("d_compaq", on_belly(0.5, 765.2 - 0.9, 64.0, 64.0 * 230 / 1172), m["decal"], arts["compaq"][0], 10, 1)
-    return [top, left, post, low, lip(m, CAP), lip(m, DOOR), strip(m, 0), mark, *lock(m, LOCKS[0])]
+    return [top, left, post, low, lip(m, CAP), lip(m, DOOR), lip(m, SPLIT, 0.0), strip(m, 0), mark, *lock(m, LOCKS[0])]
 
 
 def lower_door(m):
     a, b = ROW["split1"], ROW["foot"]
     low = sheet("doorfoot", m["blue"], lambda i, j: a <= i < b and not (in_strip(i) and C_BELLY[0] <= j < C_BELLY[1]), shade=m["shade"])
-    return [low, lip(m, SPLIT), strip(m, 1), strip(m, 2), *lock(m, LOCKS[1])]
+    return [low, lip(m, SPLIT, 6.0, 0.0), strip(m, 1), strip(m, 2), *lock(m, LOCKS[1])]
 
 
 def far(mat):

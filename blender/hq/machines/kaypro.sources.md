@@ -27,8 +27,8 @@ parts that all three share (latches, cord pegs, cord). Photo paths are under `eb
 | Picture | 177.8 x 123.8 mm (7 x 4 7/8 in) | TM page 7-1; lit screen in 237089337665/01 | MEASURED |
 | Back of the tube | shallow black pan behind the glass, seen only with the hood off | 267699528229/06, 08 show the full tube; it is cut short to leave the bay empty | ESTIMATE |
 | DRIVE A, POWER, DRIVE B | medium sans of normal width, 13.0 and 11.6 mm wide, capitals 2.4 mm (5.4 and 4.8 times) | 237089337665/01, 267699528229/04, 10 | SCALED; typeface drawn with Nimbus Sans |
-| Power lamp | red, 5.2 mm | same | SCALED |
-| Drives | two full-height fronts 149.1 x 85.6 mm, slot rim, folding door open, red lamp; finger ramp from the level of the slot down over 30 mm (35 % of the height), half as bright again as the face | 237089337665/01, 257618007105/04, 11, 267699528229/04; size is the standard 5.25 in full-height front | SCALED; depth of the opening ESTIMATE |
+| Power lamp | red, 5.2 mm, in a black ring; see "Lamps and doors" | same | SCALED |
+| Drives | two full-height fronts 149.1 x 85.6 mm, slot rim, finger ramp from the level of the slot down over 30 mm (35 % of the height), half as bright again as the face; the upper part of the opening is shut by the door | 237089337665/01, 257618007105/04, 11, 267699528229/04; size is the standard 5.25 in full-height front | SCALED |
 | Front lip | upright flange with three cross-head screws | 237089337665/01, 267699528229/04 | SCALED |
 | Rear vents | 12 + 12 slots 6.6 x 26 mm, pitch 12.7 mm, the innermost 20.7 mm from the middle, 151.8 mm up | two square photographs of two units, `video-frames/kaypro/case/takaa-suoraan-eOtCtfeDpNw-03m45s.jpg` and retrocmp.de #4037 (rear), flattened by the corners of the hood; 267699528229/12 laid over them | MEASURED, the three agree within 1.5 mm |
 | Places on the rear panel | from the middle, right as seen from the front: J4 +41.3, J3 0.0, J2 -48.0, RESET +177.4, POWER +191.4, fuse +159.9, mains inlet +113.2, BRIGHTNESS -176.0, handle ends +-123.0 mm; prints and small screws beside them | same three; BRIGHTNESS -177 in the video frame, -174 in 267699528229/12 | MEASURED, +-1.5 mm |
@@ -57,6 +57,20 @@ parts that all three share (latches, cord pegs, cord). Photo paths are under `eb
 | Steps of SHIFT and CAPS LOCK | smooth, low, hollow across, 7.0 and 8.6 mm wide beside SHIFT, 9.5 mm beside CAPS LOCK with its red lamp | 257618007105/13, 237089337665/01 | SCALED; height ESTIMATE |
 | Keyboard catches, side screws | black wedges, two screws a side | 237089337665/01, 257618007105/07, 267699528229/11 | SCALED places, depth ESTIMATE |
 | Keyboard cord | black, coiled, round the left side, over the leg of the upper cord peg to J3 | 257618007105/08, 17; UG page 9 | SCALED route |
+
+## Lamps and doors
+
+The machine stands with both drive doors shut and all lamps dark; `kaypro_live.py` makes what moves.
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| `lamp_power` | red lens over POWER, lit while the machine is on; dark red when off | dark: 257618007105/04, 267699528229/04; lit: 267699528229/10, `video-frames/kaypro/drives/asemat-ja-kylki-eoK0J69C80I-00m35s.jpg` | SCALED; the exact lit colour #ff2f1c ESTIMATE (the cameras overexpose it) |
+| `lamp_fd0`, `lamp_fd1` | red lens to the left below the slot of drive A (upper) and B (lower), lit while that drive is selected | lit on A: the same video frame, 237089337665/01 | SCALED; colour as above |
+| `lamp_caps` | red lens in the smooth step beside CAPS LOCK | 257618007105/13, 237089337665/01 | SCALED; no photo shows it lit: colour ESTIMATE |
+| `door_fd0`, `door_fd1`, shut | 38.8 x 39.5 mm, level with the face and, below a crease, with the rim of the slot | drive A in 257618007105/11, both in open kotelo-edesta-2.jpg | SCALED |
+| The same, open | the lower edge swings out and up while the door runs 36 mm back into the drive; its lower edge then shows 3 mm proud under the top of the opening, two clips under it | open doors in 257618007105/04, 11 | end position SCALED; the path between and 0.35 s ESTIMATE |
+| Behind the door | black well 48 mm deep with the crossbar, two arms and the cone of the clamp | 257618007105/04 shows only black there; the parts after `kaypro_drive.py` (Tandon manual) | ESTIMATE |
+| Stops in the slots | a pale block at either side of the shut door | 257618007105/11, open kotelo-edesta-2.jpg | SCALED; in the real drive they draw back when the door opens, here they stay |
 | How the keyboard opens | plate with keys lifts off the tray | side screws in 267699528229/11 | ESTIMATE |
 
 ## Inside
@@ -87,3 +101,5 @@ the top rear with its parts facing up; the monitor board lies on the floor under
 | Keyboard inside | zinc-grey steel plate with switches, foil pads, board PCB-2010 with its pads, notched rear edge and controller | retrocmp.de keyboard pictures | SCALED; depth of the switches and solder side of the board ESTIMATE |
 
 No serial numbers are shown.
+
+Corrected 26 December 2026, small things: Stops in the slots of the drives brownish grey, from photo 257618007105/11.

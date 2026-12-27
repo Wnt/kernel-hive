@@ -628,8 +628,11 @@ pin_machine_file() { # $1 = launcher file to pin IN PLACE (verbatim mode)
     -e 's/-machine q35,/-machine pc-q35-11.0,/g' \
     -e 's/-machine q35([[:space:]])/-machine pc-q35-11.0\1/g' "$1"
   # launchers that pass no -machine ride QEMU's default (== pc-i440fx-11.0
-  # today): make it explicit right after the first `-smp N`.
-  if ! grep -q -- '-machine ' "$1"; then
+  # today): make it explicit right after the first `-smp N`. `-M` is the same
+  # option: a launcher that names its machine that way (C3700, pseries, sun4u,
+  # mac99) must not get a PC on top of it.
+  if ! grep -q -- '-machine ' "$1" &&
+    ! grep -Eq -- '^[^#]*(^|[[:space:]])-M([[:space:]]|$)' "$1"; then
     sed -E -i '0,/-smp [0-9]+/s//& -machine pc-i440fx-11.0/' "$1"
   fi
 }

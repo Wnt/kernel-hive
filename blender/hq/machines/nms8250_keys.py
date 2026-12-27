@@ -222,7 +222,7 @@ def case(m, p):
         dy = {"jigsaw": 2.6, "newmedia": -3.6}.get(n, 0)
         parts.append(cm.put(m, p, n, (x, y + dy, z + dy * BAND), (1, 0, 0), up, {"shield": 0.92, "philips_kb": 1.0, "jigsaw": 0.92}.get(n, 0.95)))
     # lamp window in the palm rest's groove
-    parts.append(geo.box("window", (2.0, 3.6, 0.4), (X0 + 53.4, 29.6, deck(29.6) + 0.62), m["void"], 0))
+    parts.append(geo.box("lampcaps", (2.0, 3.6, 0.4), (X0 + 53.4, 29.6, deck(29.6) + 0.62), m["capslens"], 0))
     return parts + underside(m)
 
 

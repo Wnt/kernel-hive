@@ -75,7 +75,10 @@ def unplug(to, first, up, a, b):
     """A cable of step 4: off its header, straight up, over and down to where it lies."""
     mid = a + (b - a) * 0.3
     over = [t - f for t, f in zip(to, first[:2], strict=True)]
-    return [slide(4, first, a, mid), *carry(4, up - first[2], (*over, -18 - up), mid, b)]  # ends 18 mm below the closed place
+    return [
+        slide(4, first, a, mid),
+        *carry(4, up - first[2], (*over, -18 - up), mid, b),
+    ]  # ends 18 mm below the closed place
 
 
 def lift_bracket():
@@ -109,7 +112,7 @@ def open_kit(a, arts):
     got = op.closed(kit, "system")
     m = machine.materials(a)
     m["inside"] = pl.material("inside", "#ffffff", 0.55, tex=f"{a}/dp_inside.png")
-    m["sheet"] = pl.material("sheet", "#aeb3b5", 0.42, 0.3)
+    m["sheet"] = pl.material("sheet", "#a2a7a6", 0.42, 0.3)
     old = sort(got["system"])
     x, y, z = machine.UNIT
     for o in old["psu"]:

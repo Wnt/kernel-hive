@@ -37,8 +37,7 @@ Frame: middle of the console face, floor, millimetres.
 | Underside, foot plate | 52, 207 | V, O | SCALED |
 | Operator panel | 505 wide at the fold, 463 at the top, 464 at the foot; 242 + 58 along the slope | width F17 (19-7/8 in); rest V and O together | MEASURED, SCALED |
 | Lamps, switches, words | 119 lamps, 44 toggles, 8 levers | P and O, homography rms 0.7 mm | SCALED; words read |
-| Which lamps are lit | as in P | P | SEEN |
-| Header | in-out half only, lamps 12.55 apart | O, words F17 fig. 5-3 | SCALED; lamps drawn dark |
+| Header | in-out half only, lamps 12.55 apart | O, words F17 fig. 5-3; letters 3.2 high, a quarter of the lamp pitch | SCALED |
 | Tape reader | bins 1104-1277, 480 wide, 40 deep | V and O together, F17 fig. 5-7 | SCALED |
 | Punch slot | x 193-225; blue lining over the upper half, two chamfered guides and the end of a tape below | V, O, fig. 5-7; Commons, `PDP-1 paper tape punch and reader at CHM` | SCALED; depth ESTIMATE |
 | Shelf | 608 in front, 680 at the wall | V, O | SCALED |
@@ -61,6 +60,35 @@ Frame: middle of the console face, floor, millimetres.
 | ref_left | `ref/uudet/pdp1/vasen.jpg` (1208 x 1800, set at 114, 46 in a frame of 1322 x 1846) |
 | ref_right | `ref/uudet/pdp1/oikea.jpg` |
 | ref_lab | `ehdokkaat/kuvat/pdp1-a-960.jpg` (set at 72, 124 in a frame of 1032 x 776) |
+
+## Lamps and switches
+
+F17, figures 5-1 and 5-3 and pages 5-3 to 5-11, explain every lamp. All stand dark in the model; names in `pdp1_live.py`. **Bit 0 is DEC's bit 0: the leftmost, most significant one.** 119 lamps on the operator panel and 49 on the in-out panel above, one shared lens.
+
+| Lamps, `lamp_...` | Count | Meaning (F17) |
+|---|---|---|
+| `pc_2..17` | 16 | program counter: 6 to 17 the counter itself, 2 to 5 its extension EPC (bits as `jsp` puts them into the accumulator, handbook F15D) |
+| `ma_2..17` | 16 | memory address: 6 to 17, and 2 to 5 its extension EMA |
+| `mb_0..17`, `ac_0..17`, `io_0..17` | 54 | memory buffer, accumulator, in-out register |
+| `run`, `cycle`, `defer`, `hs_cycle`, `brk_ctr_1`, `brk_ctr_2`, `overflow`, `read_in`, `seq_break`, `extend`, `io_halt`, `io_comds`, `io_sync` | 13 | the middle column, from the top |
+| `power`, `single_step`, `single_inst` | 3 | beside the switch of that name |
+| `sense_1..6`, `flag_1..6` | 12 | sense switches that are on; program flags. Numbered from 1, as printed |
+| `ir_0..4` | 5 | operation code of the instruction |
+| `ptr_buffer_0..17`, `ptr_binary`, `ptr_nac`, `ptr_rc_1`, `ptr_rc_2`, `ptr_clutch` | 23 | in-out panel: tape reader |
+| `mem_read`, `mem_strobe`, `mem_inhibit`, `mem_write` | 4 | memory |
+| `tyi_status`, `tyo_black`, `tyo`, `tyo_nac`, `tyi_buffer_12..17` | 10 | typewriter; the buffer has the bits printed under it |
+| `ptp_buffer_1..8`, `ptp_on`, `ptp_nac` | 10 | punch; its buffer lamps have no print, counted from the left |
+| `defer_2`, `ov_2` | 2 | F17: cleared too quickly to be seen lit |
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Colour of a lit lamp | #ffb75a | P | SEEN; one brightness for all |
+| Colour of an unlit lens | #7c7750 | P | SEEN |
+| SINGLE STEP, SINGLE INST. | stand to the right, on is to the left | F17 p. 5-7, P | SEEN, angle SCALED |
+| Sense switches | down is off, up is on; all six off, so that they agree with the dark lamps (switch 1 is on in P) | F17 p. 5-6, P | SEEN, angle SCALED |
+| EXTEND switch | up is on | F17 p. 5-7 | SEEN |
+
+Not made to move: the 34 address and test word switches (one draw each), POWER, the eight levers of the ledge (they spring back, which the hall can only do along a straight line). The lamps in the window of the display table are drawn, dark.
 
 ## Inside
 
@@ -96,7 +124,7 @@ Two units: `pdp1` (main frame and console) and `pdp1_display` (display table, wi
 | Operator panel | stays in place | no figure shows it off | not opened |
 | Cables in bay 11 | bundles from reader and lamps to bay 1 | F17 fig. 2-3, 5-8 | SCALED; hidden ends ESTIMATE |
 | Display: logic | three mounting panels 1A, 1B, 1C, round opening, green connector, S1 and S2, trimmers | T30 | SCALED; wiring as above |
-| Display: supplies | two plain plates with the maker's name, a grey unit with a handle | T30 | SCALED; bodies ESTIMATE. The dials of the grey unit are left out: it may not be original |
+| Display: supplies | two plain plates with the maker's name, a grey unit with a handle | T30 | SCALED; bodies ESTIMATE. The grey unit's pale control plate (red lamp, window, overload dial 0 to 100, push button, switch) is shown as the photo has it; it may be a later replacement. Words that cannot be read are strokes; the left half of the plate is outside the photo and left empty: ESTIMATE |
 | Display: module edges to the front | labels without numbers | no photo | ESTIMATE |
 | Display: how the sheets come off | front panels forward, rear sheet to the rear | T30 shows the rear without its sheet | front ESTIMATE |
 | Display: hood | stays closed | no photo of the tube bare | not opened |

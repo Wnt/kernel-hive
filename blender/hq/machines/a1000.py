@@ -58,7 +58,8 @@ def materials(a):
     for n, c in print_art.SWATCH.items():  # all end up in `plate`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
     m["fanlabel"] = pl.material("fanlabel", "#d8d6ce", 0.6)  # behind the grille the shade map would turn it dark grey
-    m["fanlabel"]["noao"] = 1
+    m["tin"] = pl.material("tin", "#bdbbb2", 0.48, 0.5)  # flanges of the rear connectors: bright in their recesses
+    m["fanlabel"]["noao"] = m["tin"]["noao"] = 1
     return m
 
 
@@ -188,6 +189,7 @@ def build(a, arts):
             "panel_cover": slide(cover, (0, 0, 220), 3),
             "panel_bezel": slide(bezel, (0, -160, 0), 4),
         },
+        "controls": {**case.controls(UNIT, bezel), **mon.controls(parts, MON), **keys.controls(board, KEYS)},
         "bays": {"system": ((-212, uy + 34, 41), (202, uy + 306, 103))},
     }  # fmt: skip
 

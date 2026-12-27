@@ -10,6 +10,8 @@ import geo
 import keyboard as kb
 from geo import Vector
 
+from machines import dp2000_live as live
+
 U = kb.U
 CW, CD = 492.1, 196.8  # MEASURED outside
 FRONT, SLOPE = 15.0, 6.4  # height of the front edge; slope of the top, degrees
@@ -221,6 +223,11 @@ def keyboard(m, arts):
     x, y = -FIELD / 2 + PAD + 2 * U, KY - U + 9.4
     at = Vector((x, y, ztop(y)))
     out.append(cbm.rounded(m, arts, "kbdlabel", 74, 21, 1.2, at + n * 0.1, (1, 0, 0), up))
+    side = Vector((1, 0, 0))
+    for i, name in enumerate(("num", "caps", "scroll")):  # lenses in the printed slots of the label
+        c = at + side * (11.2 + 24.2 * i - 37) + up * (10.5 - 14.2) + n * 0.22
+        rows = [[c + side * a + up * b + n * d for a, b in geo.rrect(4.4 - k, 2.0 - k, 0.95 - k / 2, 2)] for k, d in ((0, 0), (0.4, 0.3))]
+        out += live.tag("lamp_" + name, geo.loft("klamp", rows, m["klens"], False, True))
     out.append(boot(m, EXIT))
     return out
 

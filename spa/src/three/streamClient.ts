@@ -536,7 +536,7 @@ export class StreamClient {
    *  Serialised and never fatal on its own — streamClient/transport.ts. */
   pingRtt(timeoutMs = 500): Promise<number | null> { return pingRttImpl.call(this, timeoutMs); }
 
-  dropStaleSession(reason: 'ping-timeout' | 'stream-stalled', detail: string): void {
+  dropStaleSession(reason: 'ping-timeout' | 'stream-stalled' | 'input-lost', detail: string): void {
     dropStaleSessionImpl.call(this, reason, detail);
   }
 

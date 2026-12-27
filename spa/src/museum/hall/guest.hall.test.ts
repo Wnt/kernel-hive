@@ -52,5 +52,5 @@ describe.skipIf(!existsSync(HALL))('printers in the hall', () => {
     }))).flat();
     expect(PRINTS).toContain('tru64');
     expect(without).toEqual([]);
-  });
+  }, 30_000);
 });

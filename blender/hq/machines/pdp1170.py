@@ -19,6 +19,7 @@ from commodore import swatch
 from machines import merge, paint, place, pdp1170_art, vt100
 from machines import pdp1170_front as pf
 from machines import pdp1170_rack as pr
+from machines import pdp1170_racks_live as live
 
 DESK = (-720.0, -960.0)  # middle of the table on the floor
 SPOT = (DESK[0], DESK[1] + 40, pr.TABLE[2])  # where the VT100's own desk frame lands
@@ -33,25 +34,19 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "black": pl.material("black", "#1f1f21", 0.62, normal=0.9, **g),
+        "black": pl.material("black", "#18181a", 0.72, normal=0.45, **g),
         "cream": pl.material("cream", "#d3cdbe", 0.55, normal=0.7, **g),
         "paint": pl.material("paint", "#ffffff", 0.45, tex=f"{a}/pdp1170_paint.png"),  # gloss held down below
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/pdp1170_decals.png", blend=True),
         "steel": pl.material("steel", "#b9b7b0", 0.35, 0.9),
         "void": pl.material("void", "#040404", 1.0),
-        "lamp": pl.material("lamp", "#a01004", 0.5),
     }
     m["paint"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
-    p = m["lamp"].node_tree.nodes["Principled BSDF"]
-    p.inputs["Specular IOR Level"].default_value = 0.05  # a white gleam turned them pink
-    p.inputs["Emission Color"].default_value = pl.srgb("#ff2a06")
-    p.inputs["Emission Strength"].default_value = 0.45
+    m["black"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.2  # else a lamp in front greys the sheets
     for name, c in pdp1170_art.PLAIN.items():
-        m[name] = pl.material("p_" + name, "#%02x%02x%02x" % c, 0.4)
-    m["lit"] = pl.material("lit", "#e08c10", 0.5)  # the one key that glows
-    p = m["lit"].node_tree.nodes["Principled BSDF"]
-    p.inputs["Emission Color"].default_value = pl.srgb("#ffa010")
-    p.inputs["Emission Strength"].default_value = 0.7
+        if name not in m:
+            m[name] = pl.material("p_" + name, "#%02x%02x%02x" % c, 0.4)
+    m["table"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
     return m
 
 
@@ -90,7 +85,7 @@ def ground(a):
         c = px[int(v * h), int(u * w), :3]
         return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in map(float, c)]
 
-    for ob in [o for o in root.children if o.name.split(".")[0] in ("racks", "console", "table")]:
+    for ob in [o for o in root.children if o.name.split(".")[0] in ("racks", "console", "table", "tray_rl0", "tray_rl1", "tray_rl2")]:
         me = ob.data
         blend = {i for i, x in enumerate(me.materials) if x.blend_method == "BLEND"}
         col = me.color_attributes.new("ground", "FLOAT_COLOR", "CORNER")
@@ -111,7 +106,7 @@ def ground(a):
     bpy.context.view_layer.update()
 
 
-RL02 = ((0, 12), (0, 18), (1, 21))  # rack and lowest rack unit of the three disk drives
+RL02 = ((1, 21), (0, 18), (0, 12))  # rack and lowest rack unit of disk drives 0, 1 and 2
 SLOT = (52, 427, 3.2)  # far version: the row of openings in the pull as one line, left, right, height
 
 
@@ -125,13 +120,14 @@ def slots():
     size = root.scale[:]
     root.scale = (1, 1, 1)
     bpy.context.view_layer.update()
-    ob = next(o for o in root.children if o.name.split(".")[0] == "racks")
-    me, mw = ob.data, ob.matrix_world.copy()
-    back, f = mw.inverted(), pr.FACE
-    me.materials.append(pl.material("far_slot", "#4a4844", 1.0))
-    void = {i for i, x in enumerate(me.materials) if "void" in x.name.split(".")}
-    at = [mw @ v.co for v in me.vertices]
-    for i, k in RL02:
+    f, dark = pr.FACE, pl.material("far_slot", "#4a4844", 1.0)
+    for unit, (i, k) in enumerate(RL02):
+        ob = next(o for o in root.children if o.name.split(".")[0] == f"tray_rl{unit}")
+        me, mw = ob.data, ob.matrix_world.copy()
+        back = mw.inverted()
+        me.materials.append(dark)
+        void = {n for n, x in enumerate(me.materials) if "void" in x.name.split(".")}
+        at = [mw @ v.co for v in me.vertices]
         x0, z0 = pr.LEFT[i] + (pr.PITCH - pf.W) / 2, pr.RACK0 + k * pf.U + 0.6 + pf.TEN
         mid = x0 + 238
         long = set()
@@ -150,9 +146,9 @@ def slots():
                     p.y = f + 6
                 elif f - 14.1 < p.y < f - 12.3:
                     p.y -= 3
-    for v, p in zip(me.vertices, at, strict=True):
-        v.co = back @ p
-    me.update()
+        for v, p in zip(me.vertices, at, strict=True):
+            v.co = back @ p
+        me.update()
     root.scale = size
     bpy.context.view_layer.update()
 
@@ -185,8 +181,9 @@ def units(m, arts):
         "blank_low": rack(0, 0, pf.blank(m, ten)), "blank_mid": rack(0, 6, pf.blank(m, ten)),
         "blank_top": rack(0, 30, pf.blank(m, ten)), "blank_cpu": rack(1, 18, pf.blank(m, five)),
         "cover": rack(1, 0, pf.cover(m)), "console": rack(1, 12, pf.console(m, arts)),
-        "rl02_2": rack(0, 12, pf.rl02(m, arts, 2, badge=False)), "rl02_1": rack(0, 18, pf.rl02(m, arts, 1)),
-        "tu56": rack(0, 24, pf.tu56(m, arts)), "rl02_0": rack(1, 21, pf.rl02(m, arts, 0, lit=True)), "frame": [],
+        "rl02_2": live.drive(m, arts["plain"], 2, rack(0, 12, pf.rl02(m, arts, 2, badge=False))),
+        "rl02_1": live.drive(m, arts["plain"], 1, rack(0, 18, pf.rl02(m, arts, 1))),
+        "tu56": rack(0, 24, pf.tu56(m, arts)), "rl02_0": live.drive(m, arts["plain"], 0, rack(1, 21, pf.rl02(m, arts, 0))), "frame": live.bays(m, arts["plain"]),
     }  # fmt: skip
     lids, doors = [], []
     for i, x0 in enumerate(pr.LEFT):
@@ -212,16 +209,16 @@ def build(a, arts, desk_set=True):
     covers, console = unit.pop("cover"), unit.pop("console")
     body = [o for obs in unit.values() for o in obs]
     u, v = pf.U, m["void"]
-    for x0, z0, z1 in ((pr.LEFT[0], 96, 1680), (pr.LEFT[1], 96, 1010)):  # black behind the fronts
+    # black behind the fronts, but for the places of the two drives in the left rack
+    for x0, z0, z1 in ((pr.LEFT[0], 96, 621), (pr.LEFT[0], 1157, 1680), (pr.LEFT[1], 96, 1010)):
         body.append(geo.box("fill_core", (400, 600, z1 - z0), (x0 + pr.PITCH / 2, 0, z0), v, 0))
     desk = place(pr.table(m), (*DESK, 0))
 
-    if not desk_set:  # the lit WRITE PROT key of unit 0 stands on its own: see pdp1170_racks.py
-        vt["glass"] = next(o for o in body if m["lit"] in o.data.materials[:])
-        body.remove(vt["glass"])
-    own = [*body, *low, *midb, *topb, *cpub, *covers, *console, *desk, *(o for g in (*lids, *doors, *ends) for o in g)]
+    own = [*body, *low, *midb, *topb, *cpub, *covers, *console, *(o for g in (*lids, *doors, *ends) for o in g)]
     uv = {"p_" + n: c for n, c in arts["plain"].items()}
     swatch(own, uv, m["paint"])
+    # the table keeps a paint without a picture: the paint atlas is far from square, and Blender packs a shade map by the shape of
+    # the picture on the part, so that the table's lay in half its width
 
     def far():
         ground(a)
@@ -295,7 +292,7 @@ def build(a, arts, desk_set=True):
         "groups": {"racks": body, "console": [], "table": desk, **vt["groups"]},
         "panels": panels,
         "bays": {"cpu": ((60, -320, 100), (460, 320, 870)), "memory": ((-460, -320, 100), (-60, 320, 612)), **vt["bays"]},
-        "glass": vt["glass"], "ground": paint(m["black"]), "far": far, "noao": (),
+        "glass": vt.get("glass"), "controls": live.controls({"racks": body, "console": console}), "ground": paint(m["black"]), "far": far, "noao": (),
         "ao_size": {"racks": (2048, 2048), "console": (2048, 2048), "table": (512, 512), **vt["ao_size"]},
         "planar": vt["planar"],
     }  # fmt: skip

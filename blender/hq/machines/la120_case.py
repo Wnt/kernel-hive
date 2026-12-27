@@ -82,16 +82,26 @@ def tilt(ob):
     return geo.move(ob, (0, *PANEL), (SLOPE, 0, 0))
 
 
-def trapeze(grow=0.0, r=8.0, back=0.0, side=None):
-    """Outline of the black panel in its own frame: wider at the front. Grown evenly; `back`, `side` push single edges out."""
-    s = grow if side is None else side
-    return round_off([(-290 - s, -grow, r), (290 + s, -grow, r), (283 + s, 151 + grow + back, r), (-283 - s, 151 + grow + back, r)], 5)
+def trapeze(grow=0.0, r=8.0):
+    """Outline of the black panel in its own frame, grown evenly: wider at the front."""
+    return round_off([(-290 - grow, -grow, r), (290 + grow, -grow, r), (283 + grow, 151 + grow, r), (-283 - grow, 151 + grow, r)], 5)
 
 
-def recess():
-    """Cutter of the keyboard recess: a sunk bed for the panel, its back and sides sloping out to the surface."""
-    a, b = trapeze(1.0), trapeze(1.0, 8, 14, 29)
-    return tilt(geo.loft("s", [geo.xy(a, -3.0), geo.xy(a, 0.2), geo.xy(b, 22), geo.xy(b, 60)], None))
+def recess(r=8.0):
+    """Cutter of the keyboard recess: a sunk bed for the panel in a narrow bevel, a broad slope up to the knee behind it, and side slopes
+    whose crests run straight at 296 mm and die out in the surface 12 mm before the panel."""
+    a, b = trapeze(1.0, r), trapeze(3.0, r)
+    n = len(a) // 4
+    bed = [(x, s, 0.8 if s > 75 else -0.95) for x, s in b]
+    crest = [(x, s, 3.0) for x, s in b[: 2 * n]]
+    crest[0], crest[2 * n - 1] = (-296.0, -12.5, -1.25), (296.0, -12.5, -1.25)
+
+    def back(s, h):
+        w = 296.2
+        return [(x, y, h) for x, y in round_off([(-w, 0, 0), (w, 0, 0), (w, s, r), (-w, s, r)], 5)[2:]]
+
+    over = [(x, s, 60.0) for x, s, _ in crest]
+    return tilt(geo.loft("s", [geo.xy(a, -3.0), bed, crest + back(169.5, 8.2), over + back(280.0, 60.0)], None))
 
 
 def lid_outline(less=0.0):
@@ -143,7 +153,7 @@ def hood(m):
     parts.append(geo.prism("hood_bridge", prof, "x", -227, 227, c, 0.8, 1))
     # sunk ledge the clear cover stands on
     for a, b, y0, y1 in ((-225.5, 225.5, -38.5, -20), (-225.5, -214, -20, 20), (214, 225.5, -20, 20)):
-        parts.append(geo.box("ledge", (b - a, y1 - y0, 3), ((a + b) / 2, (y0 + y1) / 2, 85), c, 0))
+        parts.append(geo.box("ledge", (b - a, y1 - y0, 3), ((a + b) / 2, (y0 + y1) / 2, 83.6), c, 0))
     return parts
 
 
@@ -236,8 +246,7 @@ def far_top(m):
         lp = [(-304.8, 0), (-303.5, 38 - d * 0.6), (-124, 94 + crown(x) - d), (-45, 94.5 + 0.93 * crown(x) - d), (140, 94.5 + 0.2 * crown(x) - d), (294, 94.5 - d), (300, 84), (304.8, 0)]
         loops.append([geo.Vector((x * (1 - 0.017 * z / 95), y, z)) for y, z in lp])
     shell = geo.loft("f", loops, c)
-    a, b = trapeze(1.0, 0), trapeze(1.0, 0, 14, 29)
-    geo.cut(shell, [tilt(geo.loft("s", [geo.xy(a, 0.0), geo.xy(b, 22), geo.xy(b, 60)], None))], c)
+    geo.cut(shell, [recess(0)], c)
     geo.cut(shell, [geo.box("s", (450, 113, 90), (0, 18.5, 30), None, 0)], c)
     body.append(shell)
     for s in (-1, 1):

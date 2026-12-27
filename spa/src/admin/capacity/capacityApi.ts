@@ -3,6 +3,8 @@ import { call } from '../walkinAdminApi';
 // The admin half of scripts/serve/capacity.py. Percent throughout.
 
 export interface Load {
+  /** Of the time the machines wanted a core, the share they waited for one. Null while it is not known. */
+  machines_wait: number | null;
   /** Share of the time in which something waited for it (Linux pressure stall, "some"). */
   cpu_some: number;
   io_some: number;
@@ -19,7 +21,11 @@ export type Point = Load & { t: number };
 export interface CapacityStatus {
   turns: boolean;
   guard: boolean;
-  cpuLimit: number;
+  /** The guard closes when the machines waited this much over the last minute, percent. */
+  waitLimit: number;
+  /** How much they did, and where a closed guard opens again. */
+  waiting: number | null;
+  opensBelow: number;
   /** The two switches may be used. */
   turnsReady: boolean;
   hostFull: boolean;
@@ -51,7 +57,7 @@ export async function fetchCapacity(): Promise<CapacityStatus> {
   return shaped(await call<CapacityStatus>('/auth/capacity/status', {}), 'live');
 }
 
-export async function changeLimits(change: Partial<Pick<CapacityStatus, 'turns' | 'guard' | 'cpuLimit'>>): Promise<CapacityStatus> {
+export async function changeLimits(change: Partial<Pick<CapacityStatus, 'turns' | 'guard' | 'waitLimit'>>): Promise<CapacityStatus> {
   return shaped(await call<CapacityStatus>('/auth/capacity/limits', change), 'live');
 }
 

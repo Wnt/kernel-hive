@@ -6,6 +6,8 @@ import math
 
 import geo
 from commodore import plate
+from commodore_live import named
+from machines.apple_live import lamp
 from parts import mark
 
 try:
@@ -77,11 +79,12 @@ def bezels(m, arts):
     p += [cd, fd, slab("bezel", x0, x1, *BL, 0, 6.0, k), slab("bezel", x0, x1, *LOW, 0, 6.0, k)]
     for z1 in (FD[0], BL[0], CD[0]):  # dark depth of the seams between the bezels
         p.append(geo.wrap_decal("seamdark", lambda u, v, z=z1: (BX + u * 164, (0.6 if z == FD[0] else 2.4) - BOW * wave(BX + u * 164), z - 0.45 + v * 1.7), m["plate"], arts["k_dark"][0], 14, 1))
-    # the drive's light sits in the sloping right end of its slot
-    p.append(geo.move(geo.cylinder("fdled", 1.2, -0.08, 0.3, "y", m["void"], (0, 0), 14), (x0 + 135.5, 1.83, z + 21.7), (0, 0, -32.35)))
+    # the hole for a paper clip, which frees a stuck diskette, is in the sloping right end of the slot
+    p.append(geo.move(geo.cylinder("fdhole", 1.2, -0.08, 0.3, "y", m["void"], (0, 0), 14), (x0 + 135.5, 1.83, z + 21.7), (0, 0, -32.35)))
     # what closes the slots: the dust door of the CD drive, the dark face of the floppy drive
     door = plate(m, arts, "cdface", 140, 12, (x0 + 83, 6.3, CD[0] + (CDS[0] + CDS[1]) / 2), (1, 0, 0), (0, 0, 1))
-    p += [door, geo.box("fdface", (100, 0.5, 11), (x0 + 82, 6.6, z + FDS[0] - 2), m["black"], 0)]
+    leaf = geo.box("cdfaceback", (140, 1.2, 12), (x0 + 83, 6.95, CD[0] + 21.2), m["black"], 0)
+    p += [door, leaf, geo.box("fdface", (100, 0.5, 11), (x0 + 82, 6.6, z + FDS[0] - 2), m["black"], 0)]
     return p
 
 
@@ -107,7 +110,7 @@ def front(m, arts):
            ((196, 349, 2.0, STRIP + 2), (196, 349, 2.0, 15.6), (190, 343, 1.0, 15.6), (190, 343, 1.0, STRIP + 2))]  # fmt: skip
     p.append(geo.loft("frontrim", rim, k, False, False, True))
     p.append(geo.loft("seam", [geo.xz(geo.rrect(195, 348, 2.0, 2, 0, (Z0 + Z1) / 2), yy) for yy in (15.2, 17.6)], m["gap"], False, False))
-    p.append(geo.cylinder("led", 1.6, STRIP + 0.7, STRIP + 4, "y", m["led"], LED, 12))
+    p.append(geo.cylinder("led", 1.6, STRIP + 0.7, STRIP + 4, "y", m["ledoff"], LED, 12))
     for (x, z), art in ((BUT_I, "q_ring"), (BUT_R, "q_left")):
         ring = [(5.6, 0.1), (5.0, -0.75), (4.4, -0.75), (3.2, 0.9), (3.2, 2)]
         p.append(geo.loft("ring", [geo.xz([(x + r * math.cos(i * math.pi / 9), z + r * math.sin(i * math.pi / 9)) for i in range(18)], STRIP + d) for r, d in ring], k, False, False))
@@ -327,4 +330,28 @@ def base(m, arts):
 
 def insides(m):
     """Stand-ins behind the slots of the bezels."""
-    return [geo.box("fill_cd", (150, 1, 40), (BX, 19, CD[0] + 6), m["void"], 0), geo.box("fill_fd", (125, 1, 40), (BX, 19, FD[0] + 5), m["void"], 0)]
+    return [*caddy_mouth(m), geo.box("fill_fd", (125, 1, 40), (BX, 19, FD[0] + 5), m["void"], 0)]
+
+
+def caddy_mouth(m):
+    """What the dust door of the CD drive hides: a dark throat for the caddy, spring fingers in its floor and a guide on each side.
+    The open version has the whole drive here (quadra800_open_drives.py)."""
+    z0, z1, y0, y1 = CD[0] + 20.8, CD[0] + 34.6, 6.1, 66.0
+    ring = [(BX - 70.6, z0), (BX + 70.6, z0), (BX + 70.6, z1), (BX - 70.6, z1)]
+    throat = geo.loft("fill_throat", [geo.xz(ring, y) for y in (y0, y1)], m["drive"], False, True)
+    p = [throat, geo.box("fill_carriage", (128, 1.5, 7.4), (BX, 48, z0 + 5.4), m["gap"], 0)]
+    for x, w in ((-52, 20), (-35, 4), (-19, 13), (8, 30), (30, 9)):
+        p.append(geo.box("fill_finger", (w, 9, 1.5), (BX + x, 28, z0), m["steel"], 0))
+    for s in (-1, 1):
+        p.append(geo.box("fill_guide", (3.2, 40, 1.4), (BX + s * 68.8, 44, z0 + 4.2), m["steel"], 0))
+    return p
+
+
+def controls(cover, at):
+    """The light and the dust door of the placed computer."""
+    x, y, z = at
+    return {
+        "lamp_power": lamp("system", named(cover, "led"), "#6be03a"),
+        "door_cd": {"of": "system", "parts": named(cover, "p_cdface", "cdfaceback"), "at": (x + BX, y + 7.0, z + CD[0] + 33.2), "name": "Dust door of the CD-ROM drive",
+                    "open": {"axis": (1, 0, 0), "deg": 86, "time": 0.4}},
+    }  # fmt: skip

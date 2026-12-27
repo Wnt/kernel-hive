@@ -84,7 +84,7 @@ class TableTest(unittest.TestCase):
         self.assertEqual(text.count("<tr>"), 2)
         self.assertEqual(text.count("<td>"), 5)
         self.assertIn('<img src="img/s0.webp" width="200" alt="Station 0">', text)
-        self.assertIn('href="https://kernelhive.madekivi.fi/os/s0"', text)
+        self.assertIn('href="https://kernelhive.fi/os/s0"', text)
         self.assertIn("<sub>Station 0</sub>", text)
 
 

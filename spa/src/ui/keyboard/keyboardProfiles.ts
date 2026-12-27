@@ -41,11 +41,11 @@ export type Family =
   | 'generic' | 'linux-tty' | 'windows' | 'win3x' | 'dos' | 'os2' | 'xenix'
   | 'suncde' | 'plan9' | 'android' | 'c64' | 'plus4' | 'c128'
   | 'pet' | 'petbusiness' | 'appleii' | 'atarist' | 'amiga'
-  | 'zxspectrum' | 'samcoupe' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
-  | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'kc854' | 'sinclairql'
+  | 'zxspectrum' | 'samcoupe' | 'zx81' | 'dragon' | 'trs80m3' | 'kc854' | 'sinclairql'
+  | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'trs80m3' | 'kc854' | 'sinclairql'
   | 'bbcmicro' | 'armeval' | 'alto' | 'xerox-dwarf' | 'xerox-star'
   | 'classicmac' | 'classicmac128' | 'applegs' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
+  | 'multics' | 'cray' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // ---- row builders ---------------------------------------------------------
 
@@ -328,12 +328,21 @@ export const OS_FAMILY: Record<string, Family> = {
   // and ^C suspends into a new command level instead of cancelling. A visitor
   // given the BSD row would have no working way to correct a typo.
   multics: 'multics',
+  craystation: 'cray', crayconsole: 'cray', // words, commas and Enter; + and - page
+  cdc6600: 'cray', // a period and Enter end every command of the Chippewa Operating System
+  pdp1: 'generic', // Spacewar! and three more tapes: letters and digits; the keys stand on the screen
+  pdp7: 'generic', // Unix of 1969 on a Teletype: no control characters; the card on the screen has the keys
+  besm6: 'generic', // a menu of numbers, F2, Tab and Esc; the window names its keys
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
-  win95: 'windows', win98se: 'windows', win2000: 'windows', winxp: 'windows', reactos: 'windows',
+  win95: 'windows', palmpc: 'windows', win98se: 'windows', win2000: 'windows', proliant380: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell
   nt4: 'windows', // Explorer shell — Win95-era shortcuts apply
   win11: 'windows', // Same Explorer shortcut family; Fluent chrome, not new chords
   w2kalpha: 'windows-es40', // W2K RC2 on Alpha — the same NT 5.0 Explorer shell as win2000
+  v120: 'suncde', // Solaris 9 with CDE
+  ultra80: 'suncde', // Solaris 7 with CDE
+  c3700: 'suncde', // HP-UX 11i v2 with CDE
+  p5550q: 'suncde', // AIX 5.3 with CDE
   hpuxvue: 'suncde', // HP VUE — the Motif desktop CDE was built from; the CDE chord set (F1 Help, edit chords) is VUE's too
   aix432: 'suncde', // AIX 4.3.3 runs CDE itself — the same Motif chord set VUE gave it
   sunos414: 'generic', // OpenWindows/OPEN LOOK, not CDE — cut/copy/paste are the Sun
@@ -347,11 +356,14 @@ export const OS_FAMILY: Record<string, Family> = {
   lisa: 'classicmac', // Lisa Office System 3.1 — the Apple key chords the Macintosh inherited
   macos753: 'classicmac', // System 7.5.3 — Command chords are the only keyboard verbs it has
   macos9: 'classicmac', // Mac OS 9.2.2 — same Finder, same Command chords, five years on
+  g3aio: 'classicmac', // Mac OS 8.1 on the school G3: the same Finder and Command chords
   // Mac OS X 10.3 Panther on the same Power Mac G4 as macos9. The kernel changed
   // completely; the keyboard verbs did not — ⌘N/⌘O/⌘W/⌘Q/⌘A are still the Finder's,
   // which is exactly the continuity Apple was selling, so classicmac is right here
   // rather than a new family.
   macosx: 'classicmac',
+  g5: 'classicmac',
+  g4cube: 'classicmac',
   // macsys1 gets its OWN family, not classicmac: the Macintosh 128K's M0110
   // keyboard has NO arrow keys (they arrive on the M0110A in 1986), no Esc, no
   // Ctrl and no function keys, so classicmac's base row would put five dead
@@ -425,12 +437,16 @@ export const OS_FAMILY: Record<string, Family> = {
   // OS/2 1.3 Presentation Manager: the same OS/2 chord set as Warp — a plain
   // 101-key PC board, Ctrl+Esc for the task list, Alt+Esc to cycle windows.
   os213: 'os2',
+  ps2m80: 'os2',
   solaris: 'suncde',
   // IRIX 6.5 under 4Dwm. Motif-derived like CDE, but the suncde profile's rows
   // are CDE's own (Help on F1, the CDE edit chords) rather than Indigo Magic's,
   // so it takes the generic Unix rows until an IRIX profile is worth writing.
   irix: 'generic',
   indyr4400: 'generic',
+  fuel: 'generic', // the same IRIX desktop on the Fuel
+  octane: 'generic', // the same IRIX desktop on the Octane
+  o2: 'generic', // the same IRIX desktop on the O2
   ninefront: 'plan9',
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving
   // a Unix shell, so the generic Unix rows apply.
@@ -491,6 +507,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // Dragon 32: BASIC only, but BREAK and CLEAR are real keys with no PC label,
   // so it takes its own two-button family rather than the generic rows.
   dragon32: 'dragon',
+  trs80m3: 'trs80m3',
   // Oric Atmos: a BASIC prompt and nothing else, and no key a PC keyboard
   // lacks — MAME maps the host's keys onto the Oric matrix by position, and the
   // Atmos layout is ASCII-shaped. Its two extra keys (FUNCT and the Oric's own

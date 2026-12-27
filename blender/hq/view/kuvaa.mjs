@@ -3,6 +3,7 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {openTab,showPicture} from './chrome.mjs';
 const here=import.meta.dirname,repo=path.resolve(here,'../../..');
 const [,,id,out,want,ver='near']=process.argv;const N=JSON.parse(fs.readFileSync(`${here}/../machines/${id}.json`));
+if(process.env.HQ_VIEWS)Object.assign(N.views,JSON.parse(fs.readFileSync(process.env.HQ_VIEWS))); // more views, from a file of its own
 const file=ver==='auki'||ver==='kiinni'?'case':ver;
 // models that stand on this one ("with" in its json) come from ulos/ or, for another branch's, HQ_WITH
 const seat=(m)=>[`${process.cwd()}/ulos`,...(process.env.HQ_WITH||'').split(':').filter(Boolean)].map(d=>[`${m}.${ver==='far'?'far':'near'}.glb`,d]).find(([f,d])=>fs.existsSync(`${d}/${f}`));

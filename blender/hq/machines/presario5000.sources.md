@@ -36,10 +36,10 @@ No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5
 | "5000" tab | 44 x 10 mm U-shaped groove; zeros traced from the poster's 7000, the 5 drawn to match | photo 05, 5311AP front, gallery 02 | SCALED |
 | DVD-ROM drive (upper) | front 146.4 x 41.2, tray door, lamp, pinhole, eject button, raised DVD ROM and disc marks | photo 05 | MEASURED |
 | CD-RW drive (lower) | same, printed CD-R/RW mark, raised disc mark | photo 05 | MEASURED |
-| Disc and DVD marks | redrawn freehand after the photo | photo 05 | SCALED |
-| Floppy drive, blank below it | 101.2 x 26 and 101.2 x 25.4 mm | photo 05 | MEASURED |
-| USB door | 43.6 x 50.4 mm, closed, half-round finger dimple | photos 05, 5311AP front | MEASURED |
-| Store behind the lid | not modelled | photos 10, 11 | - |
+| Disc and DVD marks | redrawn freehand after the photo, the word COMPACT right of the stem of the d | photo 05 | SCALED |
+| Floppy drive, blank below it | 101.2 x 26 and 101.2 x 25.4 mm; the shutter in the slot pale like the front | photo 05 | MEASURED |
+| USB door | 43.6 x 50.4 mm, half-round finger dimple; opens, see "Lamps and parts that open" | photos 05, 5311AP front | MEASURED |
+| Store behind the lid | tub with a round bed, two finger hollows, speaker grille and hinge bar; the lid opens, see "Lamps and parts that open" | photos 10, 11; VF 5008US | SCALED, depths ESTIMATE |
 | Left flank behind the moulding | dark channel with one raised strip in it, 13 mm wide | photo 12 | SCALED |
 | Big Q on the right side | traced outline, 125 x 140 mm, cut by the rear edge | photo 15 | MEASURED |
 | Vent in the left panel | 39 slots 3.1 x 28 mm, pitch 6.3 mm | photo 12 | MEASURED |
@@ -53,7 +53,7 @@ No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5
 | Fan | 92 mm, hub with gold label (print left out), wire guard of five rings and four arms, four cross-head screws at 82.5 mm; seven blades | photo 14 | MEASURED; number of blades ESTIMATE |
 | Mains inlet | IEC 60320 C14 on its side, 31 x 23.2 mm, bevels to the right, two screws | photo 14 | MEASURED |
 | Power supply edge | eight rolled teeth, four of them welded | photo 14 | MEASURED, tooth shape SCALED |
-| Sheet metal | bright bluish zinc with crystals, drawn | photos 13, 14 | colour by eye |
+| Sheet metal | silvery, slightly green zinc with a fine rolled weave, no crystals to be seen; the card brackets bright nickel | photos 13, 14 | colour by eye |
 | Case screws | four black round-head screws with a cross | photo 14 | MEASURED |
 | Round vent | 87 holes of 6.3 mm in eleven rows, 4-7-8-9-10-11-10-9-8-7-4, plus four large and four small screw holes | photo 14 | MEASURED; counted |
 | Port shield | 49 x 154 mm, set back 3.4 mm | photos 13, 14 | MEASURED, depth ESTIMATE |
@@ -64,7 +64,7 @@ No published case size was found; the 15.50 x 8.63 x 12.00 in of the 4900/5000/5
 | USB, network | two USB A on end, one RJ45, latch to the right | photos 13, 14 | MEASURED |
 | Port marks | keyboard, mouse, A, B, IOIOI, printer, audio arrows, microphone, USB, network, all turned 90 degrees | photo 13 | SCALED |
 | Graphics card | in the second slot, blue DE-15 female between two posts | photo 14 | MEASURED |
-| Slots 1, 3, 4 | closed by plain covers | CD `remback.gif` | SCALED |
+| Slots 1, 3, 4 | closed by plain covers of bright metal, like the brackets of the two cards in photo 14 | CD `remback.gif` | SCALED |
 | "Powered speakers required" label | 32 x 16 mm, wording and layout as printed, 225002-001 is Compaq's print number | photo 13 | MEASURED |
 | Thumb latch | twelve ribs and a triangle, 43 mm high, 13 mm proud; embossed directions 1 and 2 to its left, 22 x 70 mm | photos 12, 13, 14 | MEASURED, profile ESTIMATE |
 | Way the panels come off | side: latch down, slide, take off; front: straight forward | photo 14 marks; CD chapter 9 (8000 series) | side SCALED, front ESTIMATE |
@@ -114,6 +114,31 @@ K is taken at an angle. Its camera was solved from 21 points of the closed model
 | Drive bodies | 146 mm wide, rear sockets | rear ends in K | lengths SCALED; sockets ESTIMATE |
 | Hard disk | 101.6 x 25.4 x 146.6 mm, plain label | standard size | faces ESTIMATE |
 | Order of taking apart | side panel, front, supply, cables, card, drives, board | CD chapter 9 for panel and front | the rest ESTIMATE |
+
+## Lamps and parts that open
+
+Names as in `presario5000_live.py` and `live_parts.json`. "Lit" is the colour given to the hall; every lamp is drawn unlit (until 26 December 2026 the lamps of the tower and of the monitor were drawn lit).
+CD = "My Presario - Learning More" (archive.org `cpq5000seriesusermanual`, English part). VF 5000B = `video-frames/presario5000/case/edesta-suoraan-siisti-mPqUBbXsHQo-06m10s.jpg`, a tower of the same series with its USB door open.
+
+| Lamp | Place | Meaning | Lit colour |
+|---|---|---|---|
+| `lamp_power` | round lens over the power button: photo 05 shows it dark green | on: ESTIMATE, the CD names only the button | green, from the unlit lens; tone ESTIMATE |
+| `lamp_hd` | behind the blue window at the printed disk mark, left of the button: photos 05, 11. Unlit it cannot be seen, so its lens looks like the window | hard disk, from the mark | green ESTIMATE; that it shines through at the mark is an ESTIMATE |
+| `lamp_cd`, `lamp_cd2` | small window of the DVD drive (above) and of the CD-RW drive: photo 05 | drive busy: ESTIMATE | green ESTIMATE |
+| `lamp_fd0` | small window left under the diskette slot: photo 05 | disk drive in use: CD chapter 10, "Disk drive light stays on" | green ESTIMATE |
+| `lamp_monitor` | left of the MV540's power button: `compaq-deskpro-en/920058816525/03` | monitor power light: CD chapter 10 | yellow-green, SEEN lit in the same photo |
+| `lamp_standby` | keyboard, second of the five, moon mark: poster page 2 | sleep: CD chapter 5, "The amber Sleep LED above the numeric keypad lights up" | amber: CD chapter 5; tone ESTIMATE |
+| `lamp_mail` | keyboard, first of the five, envelope mark: poster page 2 | new mail, from the mark; the CD calls all five "LED status lights" (chapter 3) | green ESTIMATE |
+| `lamp_num`, `lamp_caps`, `lamp_scroll` | keyboard, third to fifth, marks 1, A, arrow: poster page 2 | the three locks | green ESTIMATE |
+
+| Part | How it opens | Source | Status |
+|---|---|---|---|
+| `tray_cd`, `tray_cd2` | door and tray of the DVD and of the CD-RW drive come 122 mm out in 1.6 s; `button_cd`, `button_cd2` go in 1 mm | CD chapter 4: "Press the Load/Eject button ... The tray opens"; doors photo 05 | tray, its colour, inside and travel ESTIMATE |
+| `flap_fd0` | the flap in the slot turns inwards and up; `button_fd0` goes in 1.4 mm and works no part | flap photo 05 | way of turning and inside ESTIMATE |
+| `door_usb` | opens to the right about its right edge; behind it two pressed strips and a pale plate with a square socket over two upright USB sockets | VF 5000B shows it open; CD chapter 2: "Two USB connectors ... (varies by model)" | hinge and sockets SEEN on another tower of the series, whose door is narrower; that the upper socket is IEEE 1394 and its size ESTIMATE; its small marks left out |
+| `lid_store` | swings forward and down about its lower edge until it lies level; the clear holder for discs is on its back | photo 11; CD chapter 9, removing the bezel, with drawing | SEEN; 93 degrees, hinge line and thickness 2 mm ESTIMATE |
+| Holder for discs | two round plates 90 mm across with a hub, on two arms; the CD says it stores five discs | photo 11; CD chapter 2 | SCALED; clear plastic drawn solid pale blue |
+| Finger dimple beside the button | a dark dent to the right of the power button is seen through the window; its use is not known, no lamp is made of it | photos 05, 11 | - |
 
 ## Views that match photos
 

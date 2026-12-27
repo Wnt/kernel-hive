@@ -11,6 +11,8 @@ import keyboard as kb
 from parts import mark
 from ultra_ports import usb_plug
 
+from machines.dc5800_live import tag
+
 U = kb.U
 W, D = 458.0, 162.0
 KX, KY = -218.2, 54.1  # left edge of the keys, rear edge of the function row
@@ -107,9 +109,9 @@ def keyboard(m, arts):
     out = [low, top, band]
     out.append(seat(kb.caps("caps_low", slabs, mats, white, (3.4, 3.4), 7.4, 0.3, sculpt, 1.2, False, 2, False)))
     out.append(seat(kb.caps("caps", caps, mats, white, TOP, 13.0, 0.9, sculpt, 1.1, True, 1, False, True)))
-    for x in (166.2, 185.4, 204.6):  # Num, Caps and Scroll Lock lamps
-        c = geo.cylinder("kled", 1.7, -0.4, 0.75, "z", m["ledoff"], (0, 0), 10, 0)
-        out.append(geo.move(c, (x, 40.4, ztop(40.4)), (SLOPE, 0, 0)))
+    for x, name in ((166.2, "num"), (185.4, "caps"), (204.6, "scroll")):
+        c = geo.cylinder("kled", 1.7, -0.4, 0.75, "z", m["kledoff"], (0, 0), 10, 0)
+        out += tag("lamp_" + name, geo.move(c, (x, 40.4, ztop(40.4)), (SLOPE, 0, 0)))
     for s in (-1, 1):
         for y in (-66, 62):
             out.append(geo.box("kfoot", (24, 7, 2.2), (s * 180, y, 0), m["rubber"], 0))

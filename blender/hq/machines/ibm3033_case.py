@@ -34,7 +34,7 @@ def materials(a):
     return {
         "case": pl.material("case", "#d6d0bd", 0.55, normal=0.85, **g),
         "rim": pl.material("rim", "#dfdacb", 0.5, normal=0.4, **g),
-        "panel": pl.material("panel", "#26272a", 0.6, normal=0.4, **g),
+        "panel": pl.material("panel", "#1d1e21", 0.62, normal=0.4, **g),
         "key": pl.material("key", "#ffffff", 0.38, tex=f"{a}/ibm3033_keys.png"),
         "keydark": dark_key(a),
         "dark": pl.material("dark", "#17181a", 0.42),
@@ -46,7 +46,7 @@ def materials(a):
         "print": pl.material("print", "#ffffff", 0.42, tex=f"{a}/ibm3033_decals.png"),
         "screen": pl.material("screen", "#1b2320", 0.12),
         "tube": pl.material("tube", "#27302c", 0.13),
-        **{n: pl.material(n, "#ffffff", 0.6 if n in ("red", "led", "blue") else 0.45) for n in ("red", "led", "blue", "white", "disc", "slate", "gold", "zinc", "ferrule", "braid")},
+        **{n: pl.material(n, "#ffffff", 0.6 if n in ("red", "ledoff", "blue") else 0.45) for n in ("red", "ledoff", "blue", "white", "disc", "slate", "gold", "zinc", "ferrule", "braid")},
     }  # fmt: skip
 
 
@@ -382,7 +382,9 @@ def controls(m, arts, pan):
     parts.append(flat_mark(m, arts, "lights", 26, -176.3, 0.45, 373.3))
     rec = geo.prism("s", geo.rrect(19, 64.5, 5, 5, -176.3, 298), "y", -5, 7, None)
     geo.cut(pan, [rec], m["panel"])
-    parts.append(geo.cylinder("lamp", 2.7, -1.2, 6.9, "y", m["led"], (-179.9, 325.0), 20, 0.9))
+    parts.append(geo.cylinder("lamp", 2.7, -1.2, 6.9, "y", m["ledoff"], (-179.9, 325.0), 12))
+    for n, x in (("1", -180.8), ("2", -171.8)):  # lights 1 and 2 behind their window
+        parts.append(geo.cylinder("lens_" + n, 1.25, 0.1, 0.4, "y", m["ledoff"], (x, 378.35), 12))
     prof = [(6.9, 308.5), (-0.8, 308.5), (1.6, 291.5), (-4.6, 274.5), (6.9, 274.5)]  # pressed at the top: on
     rock = geo.prism("rocker", prof, "x", -181.6, -170.0, m["red"], 0.7, 2)
     parts.append(rock)

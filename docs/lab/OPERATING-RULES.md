@@ -16,9 +16,10 @@ Do not `ssh`/`curl` one expecting it to resolve, and **do not "fix" one** — an
 agent that "corrects" a placeholder to the real value commits a leak to a public
 repo. Real values live only in gitignored `registry/local.env`.
 
-**The one exception** is the public gallery domain `kernelhive.madekivi.fi`,
-which is not a secret and is committed on purpose: the release notes link every
-machine to `https://kernelhive.madekivi.fi/os/<id>`, and inside the SPA the same
+**The one exception** is the museum's public domains: `kernelhive.fi`, its first address
+`kernelhive.madekivi.fi`, `kernelhive.net` and `kernelhive.org`. They are
+not a secret and are committed on purpose: the release notes link every
+machine to `https://kernelhive.fi/os/<id>`, and inside the SPA the same
 link is the relative `/os/<id>`. Do not "scrub" those links.
 
 Also gitignored, for the same reason: SSH keys, PKI, `uptoken`, `unifitoken`,

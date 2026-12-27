@@ -183,16 +183,19 @@ def skin(m):
     geo.cut(lid, [geo.prism("c", ej, "y", -160, -110, None), geo.cylinder("c", 0.7, -160, -110, "y", None, (58.2, 260.7), 10)], m["void"])
     # finger dip under the lid's edge: behind the door's straight upper edge the blue sinks away in a crescent
     geo.cut(lid, [geo.prism("c", [(-30, -110.0), (30, -110.0), (30, -96), (-30, -96)], "z", 262, 340, None)])
-    dip = [[geo.Vector((x, y, roof(x, y) - d)) for x in np.linspace(-29.8, 29.8, 9)] for y, d in ((-109.75, 0.6), (-107.5, 1.0), (-104, 1.6))]
+    dip = [[geo.Vector((x, y, roof(x, y) - d)) for x in np.linspace(-29.8, 29.8, 9)] for y, d in ((-109.75, 0.6), (-107.5, 1.0), (-106.4, 1.2))]
     dip = geo.loft("fingerdip", [a + [geo.Vector((p.x, p.y, p.z - 0.6)) for p in reversed(a)] for a in dip], m["blue"])
     b = [lid, dip, dome("eject", 44.9, 260.8, 5.0, 3.35, 0, 0.5, m["blue"], False)]
     follow(lid)
-    # the joint is a shallow groove in the body's own colour: its floor
+    # the joint is a shallow groove in the body's own colour: its floor goes out with the door
     rim = []
-    for k in (1.2, -0.5):
+    for k in (0.74, -0.5):
         at = [whole_skin()(geo.Vector((x, front_y(x, z), z))) for x, z in door(k)[1:-2]]
         rim.append([p - v * 0.7 for p, v, _d in at])
-    return [*crease(ob), geo.loft("doorgroove", [[*a, *b[::-1]] for a, b in [rim]] + [[geo.Vector((p.x, p.y + 0.6, p.z)) for p in [*rim[0], *rim[1][::-1]]]], m["blue"], True, False)], b
+    b.insert(0, geo.loft("doorgroove", [[*a, *b[::-1]] for a, b in [rim]] + [[geo.Vector((p.x, p.y + 0.6, p.z)) for p in [*rim[0], *rim[1][::-1]]]], m["blue"], True, False))
+    for o, name in zip(b, ("tray_cd", "tray_cd", "tray_cd", "button_cd"), strict=True):
+        o["control"] = name  # see o2_live.py
+    return crease(ob), b
 
 
 def whole_skin():
@@ -398,7 +401,7 @@ def base(m, arts):
     geo.cut(ob, button_cuts())
     for q in (LAMP, RESET):
         geo.cut(ob, [geo.prism("c", dish_outline(*q[:3], 0.97), "y", -170, -118, None)])
-    cuts = [geo.prism("c", sliver(q, 2.6), "y", -165, -110, None) for q in SLOTS_F]
+    cuts = [geo.prism("c", sliver(q, 3.6), "y", -165, -110, None) for q in SLOTS_F]
     cuts += [geo.prism("c", sliver(q, 3.3), "x", -130, -80, None) for q in SLOTS_L]
     cuts += [geo.prism("c", sliver(q, 3.4), "x", 80, 130, None) for q in SLOTS_R]
     geo.cut(ob, cuts)
@@ -477,6 +480,8 @@ def dimple(m, name, at, mat):
     geo.shade(ob, math.radians(60))
     y = front_y(x, z, True)
     pin = geo.cylinder(name, hole * 1.04, y + (0.35 if mat == "lens" else 0.8), y + 4, "y", m[mat], (x, z), 14, 0.5 if mat == "lens" else 0)
+    if name == "lamp":
+        pin["control"] = "lamp_power"
     return [ob, pin]
 
 

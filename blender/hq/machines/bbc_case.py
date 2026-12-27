@@ -111,8 +111,9 @@ def screw(m, at, d, r=3.0, mat="tin", h=1.2):
     ax = "xyz".index(d[1])
     s = 1 if d[0] == "+" else -1
     u = [at[i] for i in range(3) if i != ax]
-    a, b = sorted((at[ax] - s, at[ax] + s * h))
-    out = [geo.cylinder("screw", r, a, b, d[1], m[mat], u, 14, 0.3)]
+    plane = {"x": geo.yz, "y": geo.xz, "z": geo.xy}[d[1]]
+    out = [geo.loft("screw", [plane([(u[0] + q * math.cos(math.tau * i / 16), u[1] + q * math.sin(math.tau * i / 16)) for i in range(16)], v)
+                              for q, v in ((r, at[ax] - s), (r, at[ax] + s * (h - 0.3)), (r - 0.3, at[ax] + s * h))], m[mat])]
     for w, t in ((r * 1.25, r * 0.28), (r * 0.28, r * 1.25)):
         size, pos = [0, 0, 0], list(at)
         size[ax], pos[ax] = 0.3, at[ax] + s * h
@@ -146,7 +147,7 @@ def lid(m, arts):
     # clear strip in three lengths: the dark sheet behind it ends short of both ends
     y0, y1 = 134.7, 164.7
     slots = [-175.6 + 6.45 * i for i in range(7)]
-    for a, b, mat in ((-186.4, -131.3, "clear"), (-131.2, 173.4, "backing"), (173.5, 186.4, "clear")):
+    for a, b, mat in ((-186.4, -131.3, "clear"), (-131.2, 173.4, "backing"), (173.5, 180.0, "clear"), (180.0, 182.2, "clearlit"), (182.2, 186.4, "clear")):  # a light streak where the sheet is bent
         prof = [(y0 / COS, -0.7), (y0 / COS, 1.4), (y0 / COS + 2.6, 3.5), (y1 / COS - 0.5, 3.5), (y1 / COS, 3.0), (y1 / COS, -0.7)]
         s = geo.prism("strip", prof, "x", a, b, m[mat])
         for f in s.data.polygons:
@@ -155,11 +156,11 @@ def lid(m, arts):
         s.data.materials.append(m["acryl"])
         tilted(s)
         if a < -180:
-            cut_slots(s, slots, m["acryl"], 3.5)
+            cut_slots(s, slots, m["slotwall"], 3.5)
         parts.append(s)
     cut_slots(top, slots, m["slotdeep"], 4.0)
     parts.append(outline(rect(-183, 139, -130, 163), -7.5, -6.3, "slotback", m["slotdeep"]))
-    for name, x, y, w in (("bbc1", 155.6, 153.6, 0), ("bbc2", 155.6, 139.4, 0), ("owl", 172.6, 146.2, 0)):
+    for name, x, y, w in (("bbc1", 155.6, 153.9, 0), ("bbc2", 155.6, 138.9, 0), ("owl", 172.6, 146.2, 0)):
         width = arts[name][1] * arts[name][2]
         parts.append(put(m, arts, name, on_panel(x - width / 2, y, 3.56 + w), RIGHT, ON))
     for n, x in (("l_cass", -131.5), ("l_caps", -112.2), ("l_shif", -92.0)):
@@ -175,12 +176,27 @@ def cut_slots(ob, xs, mat, w):
     geo.cut(ob, tools, mat)
 
 
+LAMPS = {"lamptape": -131.5, "lampcaps": -112.2, "lampshift": -92.0}
+
+
+def controls(parts, screen, at_pc, at_mon):
+    """The three lamps of the keyboard, cassette motor, caps lock and shift lock, and the lamp of the Cub."""
+    from commodore_live import named
+
+    out = {}
+    for n, x in LAMPS.items():
+        p = on_panel(x, 19.5, 2.2)
+        out["lamp_" + n[4:]] = {"of": "computer", "parts": named(parts, n), "at": tuple(a + b for a, b in zip(at_pc, p, strict=True)), "on": "#ff3324"}
+    out["lamp_monitor"] = {"of": "monitor", "parts": named(screen, "lamp"), "at": tuple(a + b for a, b in zip(at_mon, (121, -36.2, 7.4), strict=True)), "on": "#ff2c30"}
+    return out
+
+
 def lamps(m):
     out = []
-    for x in (-131.5, -112.2, -92.0):
+    for n, x in LAMPS.items():
         rings = [geo.xy([(x + q * math.cos(2 * math.pi * i / 16), 19.5 / COS + q * math.sin(2 * math.pi * i / 16)) for i in range(16)], z)
                  for q, z in ((2.4, -6), (2.4, 0.5), (2.1, 1.4), (1.4, 2.0), (0.5, 2.25))]  # fmt: skip
-        out.append(tilted(geo.loft("lamp", rings, m["lampred"])))
+        out.append(tilted(geo.loft(n, rings, m["lampred"])))
     return out
 
 

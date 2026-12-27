@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../data/SessionContext';
 import { useWalkinPlaneAvailable } from '../landing/heroAudience';
 import { stationPath } from '../landing/stationUrl';
+import { nowAt } from '../data/moved';
 import { useMuseum } from '../state/store';
 import type { RuntimeVMManifestEntry } from '../types';
 import { deviceDrawingFor } from '../ui/device/deviceRegistry';
@@ -11,7 +12,7 @@ import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
 import { WALKIN_OS_IDS } from '../walkin/fixture';
 import { FAX_GUIDES } from './faxGuides';
-import { brochureOf, exhibitRows } from './exhibits';
+import { brochureOf, exhibitRows, yearOn } from './exhibits';
 import Finder from './Finder';
 import { Hall } from './hall/engine';
 import { forgetAhead, onArriving } from './hall/ahead';
@@ -24,11 +25,13 @@ import { did, hallOpened } from '../data/presence';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
 import { advanceIntro, dropIntro, openIntro, showIntro } from './intro';
 import { listenToHall, type Asked, type Controls } from './input';
+import { keptWithout } from './keptWithout';
 import ManualReader from './ManualReader';
 import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
 import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
+import { useMachinePrints } from './useMachinePrints';
 import { usePrinters } from './usePrinters';
 import VisitPanel from './VisitPanel';
 import WalkinSeat from './WalkinSeat';
@@ -151,7 +154,7 @@ function Visit({ tour, onError }: {
   /** The machine being used. */
   const [seat, setSeat] = useState<{ part: number; station: string } | null>(null);
   /** The paper guide being read. */
-  const [manual, setManual] = useState<{ part: number; station: string } | null>(null);
+  const [manual, setManual] = useState<{ part: number; station: string; printed: boolean } | null>(null);
   const seatVm = lineup.find(({ id }) => id === seat?.station);
   const printerVm = lineup.find(({ id }) => id === PRINTER_STATION);
   const nameOf = useCallback((id: string) => lineup.find((one) => one.id === id)?.displayName, [lineup]);
@@ -162,13 +165,14 @@ function Visit({ tour, onError }: {
     using: seat && seatVm?.print === 'client' && drives(printerVm) ? seat : null,
     nameOf,
   });
+  const paper = useMachinePrints({ hall, open, machines: tour.parts[state.part].machines, using: seat?.station ?? null });
   const printerLeft = useRef(forget);
   useEffect(() => { printerLeft.current = forget; });
   // The mouse was captured when something was opened, so closing it takes it back.
   const resume = useRef(false);
 
   // The address bar is the source of truth, so reload and Back land on the spot.
-  const wanted = params.get('at') ?? ENTRANCE;
+  const wanted = nowAt(params.get('at') ?? ENTRANCE);
   const stop = stops.find(({ key }) => key === wanted)
     ?? stops.find(({ station }) => station === wanted) ?? stops[0];
   const first = useRef(stop);
@@ -176,20 +180,22 @@ function Visit({ tour, onError }: {
 
   useEffect(() => {
     const labels = new Map(lineup.map((vm) => [vm.id, {
-      name: vm.displayName, year: vm.era_year ?? vm.year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
+      name: vm.displayName, year: yearOn(vm), sorted: vm.era_year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
     }]));
     let made: Hall;
+    const drawn = canvas.current!;
+    const anew = () => {
+      setApart(null);
+      setSeat(null);
+      setManual(null);
+      first.current = walked.current;
+      setLost((times) => times + 1);
+    };
     try {
-      made = new Hall(canvas.current!, tour, labels, {
+      made = new Hall(drawn, tour, labels, {
         onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
         onPrinterLeft: () => printerLeft.current(),
-        onLost: () => {
-          setApart(null);
-          setSeat(null);
-          setManual(null);
-          first.current = walked.current;
-          setLost((times) => times + 1);
-        },
+        onLost: anew,
       });
     } catch (error) {
       console.warn('[museum]', error);
@@ -201,11 +207,16 @@ function Visit({ tour, onError }: {
     if (import.meta.env.DEV || import.meta.env.VITE_HALL_BASE) Object.assign(window, { __museumHall: made });
     showIntro(); // again, if the graphics card lost the hall
     made.open(first.current).then(() => { setOpen(true); openIntro(); hallOpened(); }, onError);
+    const release = keptWithout(() => {
+      hall.current = null;
+      made.dispose();
+      Object.assign(drawn, { width: 1, height: 1 });
+    }, anew);
     return () => {
       hall.current = null;
       setOpen(false);
       setThing(null); // a new hall tells only of what one looks at there
-      made.dispose();
+      if (release()) made.dispose();
     };
   }, [lineup, lost, onError, tour]);
 
@@ -311,8 +322,15 @@ function Visit({ tour, onError }: {
     open: (chosen) => {
       if (chosen.kind === 'board') showList(chosen.part);
       else if (chosen.kind === 'away') forget();
+      else if (chosen.kind === 'part') hall.current?.touch.click(chosen.part, chosen.station, chosen.id);
       else if (chosen.kind === 'card') read(chosen.station);
-      else if (chosen.kind === 'manual') { did('guide', chosen.station); letGo(); setListed(null); setManual({ part: chosen.part, station: chosen.station }); }
+      else if (chosen.kind === 'manual' || chosen.kind === 'paper') {
+        const printed = chosen.kind === 'paper';
+        if (!printed) did('guide', chosen.station);
+        letGo();
+        setListed(null);
+        setManual({ part: chosen.part, station: chosen.station, printed });
+      }
       else if (chosen.kind === 'apart') takeApart(chosen, chosen.unit);
       else sitAt(chosen.station);
     },
@@ -357,6 +375,7 @@ function Visit({ tour, onError }: {
       end = watchStation(vm, {
         onPicture: (picture) => hall.current?.show(part, vm.id, picture),
         onFrame: () => hall.current?.redraw(),
+        onWords: (words) => hall.current?.touch.tell(part, vm.id, words),
       });
     }, DWELL_MS);
     return () => {
@@ -373,8 +392,8 @@ function Visit({ tour, onError }: {
   const units = thing?.kind === 'apart' ? machineOf(tour, thing.station)?.open?.length ?? 0 : 0;
   const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
   const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
-    : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}`
-      : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
+    : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}` : thing.kind === 'paper' ? 'Read the printout'
+      : thing.kind === 'part' ? thing.name : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
   return (
     <div className={`museum${open ? '' : ' is-opening'}${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
       <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seated ? 'pointer' : undefined }} />
@@ -426,9 +445,9 @@ function Visit({ tour, onError }: {
         />
       )}
       {manual && hall.current && canvas.current && (
-        <ManualReader hall={hall.current} canvas={canvas.current} part={manual.part} station={manual.station} onLeave={rise} />
+        <ManualReader hall={hall.current} canvas={canvas.current} part={manual.part} station={manual.station} printed={manual.printed} onLeave={rise} />
       )}
-      {note && <p className="museum-pill is-low" role="status">{note}</p>}
+      {(note || paper) && <p className="museum-pill is-low" role="status">{note || paper}</p>}
       {seat && seatVm?.id === PRINTER_STATION && hall.current && canvas.current && (
         <PrinterSeat
           hall={hall.current}

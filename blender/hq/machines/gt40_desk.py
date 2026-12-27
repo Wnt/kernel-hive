@@ -135,7 +135,7 @@ def pen_cord(m):
     top = [(px, py, pz - 3), (px, py, pz + 6), (px + 1.5, py - 4, pz + 15), (px + 8, py - 9, pz + 18), (x - 1, py - 10, pz + 8), (x + 2, py - 7, pz - 6), (x, py - 2, pz - 14)]
     coiled = [(x, py - 2, pz - 14), (x + 0.5, py - 1, 340), (x + 0.5, py - 1, 280), (x, py - 3, 226), (x - 3, 49, 201), (x - 12, 35, 188), (x - 25, 25, 182.5),
               (x - 38, 27, 184), (x - 46, 36, 190), (x - 50, 45, 198)]  # fmt: skip
-    ring = helix(coiled, 4.0, 61, 10)
+    ring = helix(coiled, 4.0, 61, 9)
     top[-1:] = [tuple(ring[0]), tuple(ring[2])]  # the straight ends run into the first and the last turn
     ex, ey, ez = ring[-1]
     end = [tuple(ring[-3]), (ex, ey, ez), (ex, ey - 1, ez + 7), (jx + 3, jy - 42, jz - 18), (jx + 1.5, jy - 37, jz - 7), (jx, jy - 31, jz - 1), (jx, jy - 25, jz)]
@@ -161,15 +161,15 @@ def backs(m, arts):
     hang = [(x - 8, y + 24, z - 48), (x - 6, 546, 300), (x - 9, 545, 200), (x - 13, 545, 145), (x - 15, 552, 80), (x + 2, 574, 30), (x + 36, 590, 13)]
     lie = [(x + 36, 590, 13), (x + 90, 590, 12), (215, 560, 12), (285, 440, 12), (322, 270, 12), (350, 150, 12), k2]
     out.append(coil("kcoil", hang, 8.6, 3.0, 14, m["cord"], 5, 10))
-    out.append(coil("kcoil", lie, 8.8, 3.0, 40, m["cord"], 5, 9))
+    out.append(coil("kcoil", lie, 8.8, 3.0, 40, m["cord"], 5, 8))
     out.append(geo.tube("kcord", [k2, (0.5 * (k[0] + k2[0]), 0.5 * (k[1] + k2[1]), 18), k], 3.0, m["cord"], 6, 4))
     # scope cable: grey, from INPUT down into the card cage; a branch to the power control box
     h, (x, y, z) = hood(*d.INP, 36)
     out.append(h)
     sx, sz = c.rx(c.SLOT[0]), c.rz(c.SLOT[1])
     out.append(geo.tube("scope", [(x + 24, y + 29, z - 24), (x + 29, y + 31, z - 36), (x + 40, y + 34, z - 60), (x + 58, y + 38, z - 120), (x + 60, 575, 190),
-                                  (x + 58, 575, 140), (x + 44, 552, 96), (x + 12, 520, 58), (sx + 50, 508, 40), (sx + 12, 494, 52), (sx - 6, 470, 80),
-                                  (sx - 9, by + 4, sz - 2), (sx - 9, by - 5, sz - 2)], 5.6, m["wire"], 8, 4))  # fmt: skip
+                                  (x + 58, 575, 140), (x + 44, 552, 96), (x + 12, 520, 58), (sx + 50, 508, 40), (sx + 12, 494, 46), (sx - 5, 474, 61), (sx - 9, 456, 75),
+                                  (sx - 9, by + 6, sz - 1.5), (sx - 9, by - 5, sz - 1.5)], 5.6, m["wire"], 8, 4))  # fmt: skip
     out.append(geo.tube("braid", [(x + 6, y + 1, z - 2), (x + 20, y + 26, z - 18), (x + 29, y + 31, z - 36)], 6.1, m["cord"], 10, 4))
     for q in ((x + 40, y + 34, z - 60), (x + 60, 575, 190), (sx + 50, 508, 40)):
         out.append(geo.box("tie", (15, 14, 2.6), (q[0], q[1], q[2] - 1.3), m["tag"], 0.8, 1))
@@ -182,16 +182,18 @@ def backs(m, arts):
     out.append(geo.cylinder("rplug", 17.4, ry + 5, ry + 20, "y", m["cord"], (lx, lz), 18, 2.0))
     out.append(geo.tube("twin", [(lx, ry + 18, lz - 6), (lx, ry + 27, lz - 20), (lx - 3, ry + 26, lz - 48), (lx + 4, ry + 28, lz - 62), (lx + 24, ry + 30, lz - 58),
                                  (bx - bw / 2 - 4, ry + 30, bt - 74), (bx - bw / 2 + 6, ry + 30, bt - 70)], 3.4, m["cord"], 8, 4))  # fmt: skip
-    # processor cord: grey, three turns laid in the recess, up to the control box
+    # processor cord: grey, laid in the recess in four turns, the first in front and shallow, the last far out; up to the control box
     gx, gz = c.rx(c.CORD[0]), c.rz(c.CORD[1])
-    ox, oz, r = 128.0, 66.0, 50.0
-    turn = [(gx, by + 8, gz), (gx + 3, by + 30, gz - 5)]
-    for i in range(1, 34):  # from the grip down and round: the first, shallow turn lies in front of the others
+    turn = [(gx, by + 8, gz), (gx + 3, by + 30, gz - 6)]
+    shape = ((131, 58, 31), (137, 57, 48), (131, 61, 57), (147, 62, 60))  # of each turn: middle, half its width, how far below z 70
+    for i in range(1, 47):
+        t = (i - 2.7) / 12.86  # turns, counted from one lowest point to the next
+        n = max(0, min(2, int(t)))
+        f = max(0.0, min(1.0, t - n))
+        ox, r, low = (p + (q - p) * f for p, q in zip(shape[n], shape[n + 1], strict=True))
         a = math.radians(195 + i * 28)
-        t = i / 33
-        low = 27 if i < 6 else 50
-        turn.append((ox + (r + 9 * t) * math.cos(a) + 14 * math.sin(math.pi * t), by + 44 - 34 * min(1, t * 1.5), oz + (low if math.sin(a) < 0 else 47) * math.sin(a)))
-    turn += [(122, 480, 117), (98, 512, 122), (81, 538, 130), (74, 546, 146)]
+        turn.append((ox + r * math.cos(a), by + 45 - 34 * i / 46, 70 + (low if math.sin(a) < 0 else 42) * math.sin(a)))
+    turn += [(122, 480, 121), (98, 512, 122), (81, 538, 130), (74, 546, 146)]
     out.append(geo.tube("pwr", turn, 4.4, m["wire"], 7, 2))
     # inside the display cover it is black: along the floor and in a wide bend round the box. Where grey meets black is not seen
     out.append(geo.tube("pwr2", [(74, 546, 143), (75, 546, 154), (88, 544, 161.8), (130, 543, 161.8), (176, 541, 162.4), (203, 534, 172), (217, 526, 194), (221, 518, 220), (218, 513, 243), (207, 511, 256)],
@@ -205,7 +207,7 @@ def backs(m, arts):
         out.append(geo.box("pin", (17, 1.6, 6.4), (-179, 667 + y, zz - 3.2), m["brass"], 0.3, 1))
     out.append(geo.cylinder("pin", 2.4, -188, -170, "x", m["brass"], (667, 6.2), 10, 0.6))
     # BC05-C-25 communications cable, ending in its 25-way connector
-    out.append(geo.tube("bc05", [(sx + 24, by - 5, sz - 2), (sx + 24, by + 4, sz - 2), (sx + 26, 474, 84), (sx + 24, 500, 40), (sx + 8, 540, 6), (sx - 10, 590, 4.2),
+    out.append(geo.tube("bc05", [(sx + 10, by - 5, sz - 2.6), (sx + 10, by + 6, sz - 2.6), (sx + 13, 455, 73), (sx + 19, 464, 48), (sx + 17, 486, 22), (sx + 6, 530, 6), (sx - 10, 590, 4.2),
                                  (sx - 40, 640, 4.2), (sx - 66, 664, 7.5), (sx - 80, 672, 9)], 4.0, m["wire"], 8, 4))  # fmt: skip
     a = -28.0
     con = [geo.box("dhood", (40, 54, 15), (0, 0, 0.8), m["grey"], 2.0, 2), geo.box("dshell", (39.6, 8, 9), (0, 30, 3.8), m["steel"], 1.6, 1),
@@ -216,7 +218,7 @@ def backs(m, arts):
         geo.move(p, (sx - 104, 690, 0), (0, 0, 52))
     # thin serial harness from the bar connector to the card cage
     out.append(geo.tube("serial", [(c.rx(790) - 14, by + 10, c.rz(505) - 4), (c.rx(790) - 34, by + 24, 16), (c.rx(993), by + 34, 9), (sx + 42, by + 30, 16),
-                                   (sx + 4, by + 24, 50), (sx - 24, by + 8, sz - 2), (sx - 24, by - 4, sz - 2)], 1.9, m["wire"], 6, 4))  # fmt: skip
+                                   (sx + 4, by + 24, 36), (sx - 21, by + 15, 62), (sx - 24, by + 8, sz - 4.5), (sx - 24, by - 4, sz - 4.5)], 1.9, m["wire"], 6, 4))  # fmt: skip
     return out + con
 
 

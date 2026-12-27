@@ -36,6 +36,10 @@
 # Without it the machine runs at 0.14 of real time, three of its buttons crash
 # Palm OS, it never wakes again and no savestate can be restored.
 
+# CRADLE: mame-palm-hotsync.patch gives the machine its serial port, the cradle's cable
+# (`-bitbanger domain./path`) and the HotSync button; mame-posix-socket-relisten.patch lets
+# the PC at the other end come and go. Savestates from before it do not load.
+
 NATIVE_DRIVER=palmpro
 NATIVE_SUBTARGET=palmos
 NATIVE_SOURCES=src/mame/palm/palm.cpp
@@ -45,7 +49,7 @@ NATIVE_SOURCES=src/mame/palm/palm.cpp
 # Applications/Menu/Calculator/Find buttons down there are tappable.
 NATIVE_GEOM=160x220
 NATIVE_MAME_ARGS=(-bios 2.0epro)
-NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-abs-fields.patch mame-mc68328-palm.patch)
+NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-abs-fields.patch mame-mc68328-palm.patch mame-palm-hotsync.patch mame-posix-socket-relisten.patch)
 # palmpro carries MACHINE_SUPPORTS_SAVE and no imperfect/not-working flag, so
 # there is no modal startup warning to suppress.
 NATIVE_SKIP_WARNINGS=0

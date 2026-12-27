@@ -30,6 +30,9 @@ def build(a, arts):
     core = [geo.box("fill_core", (424, 312, 268), (0, 421, 40), dark, 0),
             geo.prism("fill_front", [(158, 60), (262, 60), (262, 330), (212, 330)], "x", 57, 218, dark),
             geo.prism("fill_slots", [(187, 343), (183, 349), (186, 356.2), (585, 356.2), (585, 343)], "x", -219, 219, dark),
+            # behind the slots over the screen lies the cream moulding, only those over the copier bay look into the dark
+            geo.prism("fill_slots", [(186.6, 343), (182.6, 349), (185.6, 356.2), (187, 356.2), (188, 343)], "x", -219, 41, m["case"]),
+            geo.box("fill_seam", (3.4, 398, 0.6), (vt52_case.SEAM_X, 390, 357.4), m["case"], 0),  # floor of the joint between the lids
             geo.box("fill_dark", (456, 3, 58), (0, 262.5, 286), dark, 0),  # behind the holes of the ceiling
             geo.box("fill_dark", (3, 78, 45), (-227.5, 223, 297), dark, 0),
             geo.prism("fill_edge", [(190, 338), (190, 341), (585, 341), (585, 338)], "x", -230, -205, dark),

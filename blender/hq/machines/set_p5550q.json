@@ -1,0 +1,95 @@
+{
+ "name": "Keyboard, mouse and leads of the p5 550Q",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    1.1,
+    1.3,
+    1.1
+   ],
+   [
+    0.72,
+    0.72,
+    0.2
+   ],
+   34,
+   1400,
+   1000
+  ],
+  "nappis": [
+   [
+    0.66,
+    1.15,
+    0.75
+   ],
+   [
+    0.66,
+    0.73,
+    0.2
+   ],
+   32,
+   1400,
+   1000
+  ],
+  "hiiri": [
+   [
+    1.15,
+    0.95,
+    0.5
+   ],
+   [
+    0.97,
+    0.73,
+    0.2
+   ],
+   24,
+   1200,
+   900
+  ],
+  "johdot": [
+   [
+    0.4,
+    0.9,
+    -1.4
+   ],
+   [
+    0.4,
+    0.45,
+    -0.35
+   ],
+   40,
+   1300,
+   1200
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 2005",
+  "intro": "Black USB keyboard and 3-button optical mouse with the leads to the tower and the display.",
+  "dims": [
+   [
+    "Keyboard",
+    "460 x 215 mm, estimated from one small press picture"
+   ],
+   [
+    "Mouse",
+    "121 x 65 x 38 mm, estimated from photos"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     1.1,
+     1.3,
+     1.1
+    ],
+    [
+     0.72,
+     0.72,
+     0.2
+    ]
+   ]
+  ]
+ }
+}

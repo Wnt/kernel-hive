@@ -63,16 +63,20 @@ class Ceremonies:
 
     def __init__(self, rp_id: str, rp_name: str, origin: str):
         self.rp_id = rp_id
-        self.origin = origin
+        self._origins = frozenset({origin})
         self._server = Fido2Server(
             PublicKeyCredentialRpEntity(id=rp_id, name=rp_name),
             attestation="none",
-            # The gallery is one origin. Anything else presenting our RP ID is
-            # not a deployment variant, it is an attack.
-            verify_origin=lambda o: o == origin,
+            # The gallery's own origins (`allow`). Anything else presenting our RP ID
+            # is not a deployment variant, it is an attack.
+            verify_origin=lambda o: o in self._origins,
         )
         self._pending: dict[str, tuple] = {}
         self._lock = threading.Lock()
+
+    def allow(self, origins) -> None:
+        """Every address whose pages use these passkeys (serve/hosts.py)."""
+        self._origins = frozenset(origins)
 
     # ---- pending ceremony state -------------------------------------------
 

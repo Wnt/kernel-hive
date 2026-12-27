@@ -6,6 +6,7 @@ import math
 
 import geo
 from machines import pdp1170_art as pa
+from machines import pdp1170_racks_live as live
 from parts import mark, wide
 
 W, U = 482.6, 44.45
@@ -65,8 +66,9 @@ def cover(m):
 # --- RL02 disk drive --------------------------------------------------------------------
 
 
-def rl02(m, arts, unit, badge=True, lit=False):
-    """Cartridge drive with its unit plug: one pale front moulding with the pull and four lit buttons."""
+def rl02(m, arts, unit, badge=True):
+    """Cartridge drive with its unit plug: one pale front moulding with the pull and four keys, each a lamp. The drive behind
+    it: pdp1170_racks_live.drive."""
     d, top, cx, cz = -40.0, TEN, W / 2, TEN / 2
     front = shell("rl_front", W, TEN, 5, d, 0, m["cream"], cx, cz, 7)
 
@@ -85,16 +87,12 @@ def rl02(m, arts, unit, badge=True, lit=False):
     out.append(geo.box("rl_slot", (150, 0.6, 2), (238, d + 24.6, top - 194), m["void"], 0))
     for i, (tone, word) in enumerate((("load", "load"), ("ready", "ready" + str(unit)), ("fault", "fault"), ("load", "prot"))):
         x = 344.2 + 20.6 * i
-        out.append(geo.box("rl_key", (17, 12, 17), (x, d + 4, top - 163.6), m["lit" if lit and i == 3 else tone], 1.0, 2))
+        out.append(geo.box("rl_key", (17, 12, 17), (x, d + 4, top - 163.6), m[tone], 1.0, 2))
+        live.mark(f"lamp_{list(live.KEYS)[i]}_{unit}", out[-1])
         out.append(mark(m, arts, word, 15.5, (x, d - 2.12, top - 155.1)))
-        if lit and i == 3:
-            out.append(mark(m, arts, "halo", 29, (x - 1.5, d + 8.8, top - 149)))
     if badge:
         out.append(wide(m, arts, "digital_rl", 62, (68, d - 0.12, top - 150)))
         out.append(mark(m, arts, "rl02", 10.4, (120, d - 0.12, top - 149.4)))
-    # the drive behind it, on its slides
-    out.append(geo.box("fill_drive", (440, 600, TEN - 12), (W / 2, 302, 3), m["sheet"], 2, 1))
-    out.append(geo.box("rl_lid", (444, 330, 5), (W / 2, 168, TEN - 10), m["sheet"], 2, 2))
     return out
 
 
@@ -130,7 +128,7 @@ def hub(m, x, z, y, turn, r=37.5):
 
 def reel(m, arts, x, z, y):
     """DECtape reel, 104 mm: a plain ring with the maker's name pressed in."""
-    n = 40
+    n = 64
     prof = [(33.5, 0), (33.5, -17), (34.5, -18), (50.6, -18), (52, -16.6), (52, -12), (49.5, -11), (49.5, -7), (52, -6), (52, 0)]
     loops = [[geo.Vector((x + r * math.cos(2 * math.pi * i / n), y + d, z + r * math.sin(2 * math.pi * i / n))) for i in range(n)] for r, d in prof]
     # the print is a ring too: a square one would cover the hole in the far version
@@ -167,6 +165,10 @@ def tu56(m, arts):
         for dx, tip in ((32, 10), (119, 0), (169, 10)):
             sx, sz = x0 + dx, top - 40.7
             out += [geo.box("tu_well", (15.5, 1, 39.5), (sx, face - 0.2, sz - 19.75), m["void"], 0), rocker(m, sx, sz, face - 1, "lever", tip=tip)]
+        for dx, word in ((14.0, "write"), (186.5, "remote")):  # windows of the two lamps, all but black when dark
+            name = "write" if word == "write" else "remote_select"
+            out += live.mark(f"lamp_{name}_{('left', 'right')[n]}", geo.box("tu_lamp", (13.6, 0.6, 38.5), (x0 + dx, face - 0.3, top - 40.7 - 19.25), m["tapelamp"], 0))
+            out.append(mark(m, arts, "tape_" + word, 12, (x0 + dx, face - 0.75, top - 40.7)))
         ux, uz = x0 + 90, top - 41
         well = tray("tu_unit", (25, 25, 1.5, ux, uz), (15, 12, 1, ux, uz), face - 2.2, face - 0.3, m["tape"], 0.8)
         out += [well, mark(m, arts, "n0", 4.6, (ux, face - 0.5, uz))]
@@ -304,11 +306,10 @@ def console(m, arts):
     lx, lz = at(46.3, 34.3)
     out.append(lean(wide(m, arts, "pdp_console", 60, (lx, SINK - 0.12, lz))))
     out.append(lean(wide(m, arts, "strip", 299, (-83, -0.12, SLOPE + 97.5))))
-    for x, y, on in pa.lamps():
-        if on:
-            u, v = at(x, y)
-            pts = [geo.Vector((u + 3.5 * math.cos(math.pi * i / 6), SINK - 0.15, v + 3.5 * math.sin(math.pi * i / 6))) for i in range(12)]
-            out.append(lean(geo.face("lamp", pts, (0, -1, 0), m["lamp"])))
+    for name, (x, y) in zip(live.CONSOLE, pa.lamps(), strict=True):
+        u, v = at(x, y)
+        pts = [geo.Vector((u + 3.5 * math.cos(math.pi * i / 6), SINK - 0.15, v + 3.5 * math.sin(math.pi * i / 6))) for i in range(12)]
+        out += live.mark("lamp_" + name, lean(geo.face("lamp", pts, (0, -1, 0), m["gel"])))
     kx, kz = at(30.7, 105.5)
     ring = [(9.8, 0), (9.6, -2.6), (8.6, -3.4), (6.4, -3.0), (6.0, -1.6), (0.4, -1.6)]
     n = 24

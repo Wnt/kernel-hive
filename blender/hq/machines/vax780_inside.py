@@ -354,6 +354,7 @@ def open_kit(a, arts):
 
     P, up, H = op.Part, op.move, op.hinge
     z = (0, 0, 1)
+    # the airflow panel reaches 3 mm behind the front post at its right: it goes a little to the left on its way out
     sx = lay.slot
     parts = [
         P("frame_cpu", "CPU cabinet frame", [*cbody, *mk("shelf", cpu, shelf, hinge_post)], ao=(2048, 2048), note="Zinc-plated steel. The control panel stays on it."),
@@ -369,7 +370,7 @@ def open_kit(a, arts):
         P("top_cpu", "CPU cabinet cover", cp["top_cpu"], [up(4, (0, 0, 250))], ao=(512, 512), note="It lifts off once its fasteners are turned."),
         P("end_exp", "Left end panel", ep["end_exp"], [up(5, (-250, 0, 0))], ao=(512, 512), note="This cabinet's only end panel: its other side stands against the CPU cabinet."),
         P("end_right", "Right end panel", cp["end_right"], [up(5, (250, 0, 0))], ao=(512, 512), note="It hangs on buttons and pulls off."),
-        P("panel_air", "Airflow panel", mk("airflow", cpu, airflow), [up(6, (0, -420, 0), (0, 0.4)), up(6, (0, 0, -974), (0.4, 0.8)), H(6, pt(cpu, 1067, 176, 978), (1, 0, 0), 90, (0.8, 1))], note="Holds the draught back where no boards are fitted."),
+        P("panel_air", "Airflow panel", mk("airflow", cpu, airflow), [up(6, (0, -90, 0), (0, 0.12)), up(6, (-8, 0, 0), (0.08, 0.18)), up(6, (0, -330, 0), (0.18, 0.42)), up(6, (0, 0, -974), (0.4, 0.8)), H(6, pt(cpu, 1067, 176, 978), (1, 0, 0), 90, (0.8, 1))], note="Holds the draught back where no boards are fitted."),
         P("cages", "Card cages and SBI backplane", mk("cages", cpu, cages, ps.strips, ps.headers), ao=(2048, 1024), note="Processor at the left, UNIBUS adapter in the middle, memory at the right."),
         P("cable_sbi", "SBI cables", mk("sbi", cpu, bus_cables), note="The synchronous backplane interconnect ties processor, memory and adapters together."),
         P("cable_unibus", "UNIBUS cables", mk("unibus", cpu, unibus_cables, expander_panel), note="From the adapter to the neighbouring cabinet."),

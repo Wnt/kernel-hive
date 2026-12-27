@@ -11,8 +11,9 @@ import { ATLAS_SIZE, BAKED_SIZE, LEAN, TIGHT } from './lean';
 import { cardButtonShares } from './paper';
 import type { Place as Placement, Walk } from './ground';
 import {
-  finishOf, finishUniforms, SHINE_FRAGMENT, SHINE_VERTEX, SHINE_VERTEX_MAIN, shineUniforms, smoothNormals,
+  finishOf, finishUniforms, SHINE_FRAGMENT, SHINE_VERTEX, SHINE_VERTEX_MAIN, shineUniforms,
 } from './shine';
+import { smoothNormals } from './smooth';
 
 interface Packed { offset: number; low: number[]; step: number[] }
 interface PackedExhibit { offset: number; vertices: number; triangles: number; light: number }
@@ -87,6 +88,8 @@ export interface TourPart {
 }
 export interface HallMachine extends TourMachine {
   floor: boolean;
+  /** Its station has left the lineup since the hall was baked: it is not shown. */
+  absent?: boolean;
   /** Metres it moves to its right and forward to come apart, as the table beside it is gone then and its
    *  parts need the middle of the hollow, and how far it turns: the side that opens comes to the visitor. */
   aside: [number, number, number];
@@ -98,6 +101,8 @@ export interface HallMachine extends TourMachine {
   /** The paper guide beside it (manuals.ts): what to aim at, its sheets to draw a line round, and
    *  whether it lies on the machine's `own` desk and not on the hall's table. */
   guide?: { root: Group; target: Mesh; shapes: () => Object3D[]; own: boolean };
+  /** What its own printer printed (paperwork.ts): what to aim at, and what to draw a line round. */
+  paper?: { root: Group; target: Mesh; shapes: () => Object3D[] };
   /** The sign that takes it away again, on a printer that came beside another machine. */
   sign?: Mesh;
 }
@@ -353,9 +358,12 @@ export const lightOf = (part: Pick<TourPart, 'file' | 'lightWidth'>) => forPhone
 /** The pictures all rooms share. */
 export const atlasOf = (part: Pick<TourPart, 'lightWidth'>) => forPhone(part, 'atlas.webp');
 
-/** The Onyx lays its boards out wider than its hollow is at the back: it comes to
- *  the middle and forward, to where the walls open. */
-const ROOM_APART: Record<string, [number, number]> = { onyx: [0.9, 0.35] };
+/** How far to the right and forward those come that lay their parts out wider or
+ *  deeper than their hollow is at the back: to where the walls open. */
+const ROOM_APART: Record<string, [number, number]> = {
+  acpu128: [0.15, 0], gt40: [0.15, 0], vax43bsd: [0, 0.3], p5550q: [0.55, 0.45], g5: [-0.3, 0.3], ps2m80: [0.31, 0.45], fuel: [0.45, 0], macsys1: [0.15, 0.15],
+  onyx: [0.9, 0.35], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [-0.45, 2.2], ibmz14: [0, 1.3],
+};
 
 /** How far to the right and forward a machine moves to come apart, and turns. One that has a table
  *  beside it goes before its visitor, who stands before the middle of the hollow. One seen from its
@@ -365,8 +373,8 @@ export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'w
   const own = ([x, z]: number[]) => [
     (x - matrix[12]) * matrix[0] + (z - matrix[14]) * matrix[2], (x - matrix[12]) * matrix[8] + (z - matrix[14]) * matrix[10],
   ];
+  if (ROOM_APART[key]) return [...ROOM_APART[key], 0];
   if (joined.some(({ model }) => model.startsWith('table_'))) {
-    if (ROOM_APART[key]) return [...ROOM_APART[key], 0];
     return [stop ? own(stop.stand)[0] : 0, 0, 0];
   }
   if (!stop) return [0, 0, 0];

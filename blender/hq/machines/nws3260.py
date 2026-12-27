@@ -25,6 +25,7 @@ from machines import nws3260_inside as inside
 from machines import nws3260_inside_art as inside_art
 from machines import nws3260_kbd as kbd
 from machines import nws3260_lid as lids
+from machines import nws3260_live as live
 from machines import paint, place
 
 
@@ -44,7 +45,7 @@ def materials(a):
     g = {"grain": f"{a}/nws_grain"}
     m = {
         "shell": pl.material("shell", "#626467", 0.62, normal=0.1, **g),
-        "mshell": pl.material("mshell", "#4c4c47", 0.66, normal=0.14, **g),
+        "mshell": pl.material("mshell", "#50514c", 0.66, normal=0.14, **g),
         "zinc": pl.material("zinc", "#b9b4a7", 0.42, 0.6),
         "steel": pl.material("steel", "#c2c3c0", 0.32, 0.9),
         "key": pl.material("key", "#d9d8d1", 0.55, tex=f"{a}/nws_keys.png"),
@@ -106,8 +107,8 @@ def build(a, arts):
     angle = lids.CLOSED if os.environ.get("NWS_LID") == "closed" else lids.OPEN
     top = [case.housing(m), case.swelling(m), *case.louvre(m), *case.tabs(m), *prints(m, arts)]
     memdoor = case.door(m)
-    drive = place(case.floppy(m), (168.2, 19.4, 30.5))
-    body = case.base(m, arts) + drive + case.rear(m, arts) + case.fills(m)
+    drive = place([*case.floppy(m), live.drive_box(m)], (168.2, 19.4, 30.5))
+    body = case.base(m, arts) + drive + case.rear(m, arts) + case.fills(m) + live.bay(m)
     lid, screen = lids.lid(m, arts, angle)
     keys = kbd.keyboard(m, arts)
     pointer = kbd.mouse(m, arts)
@@ -119,9 +120,11 @@ def build(a, arts):
         "panel_memdoor": {"of": "system", "parts": memdoor, "pivot": (-91, 0, 50), "move": (0, 0, 165), "order": 1},
         "panel_top": {"of": "system", "parts": top, "pivot": (0, 85, 60), "move": (0, 0, 120), "order": 2},
     }
+    working = live.controls({"system": body + top + memdoor, "lid": lid})
     if "--case" in sys.argv:
         ride_along(screen, doors["panel_lid"])
     return {
+        "controls": working,
         "groups": {"system": body, "lid": [], "keyboard": keys, "mouse": pointer, "cables": cords},
         "glass": screen, "ground": paint(m["shell"]), "far": lambda: far_solids(m), "noao": (), "far_size": 2048,
         "ao_size": {"system": (2048, 2048), "lid": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512), "cables": (512, 512)},

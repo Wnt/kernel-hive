@@ -1,0 +1,127 @@
+MAME apple2gs: show 640-mode dither as the AppleColor RGB monitor did.
+
+The Super Hi-Res 640 mode draws its extra colours by alternating two pure
+colours column by column. Apple's monitor merged them into one flat colour. A
+digital frame keeps every column, and the 1.45x nearest-neighbour scale to the
+published 1024x768 surface makes uneven blue and white stripes out of them.
+With MAME_GS_DITHER_BLEND=1 the alternating stretches are drawn in their mean
+colour (linear light); single strokes, so also text, are left alone. Unset, the
+driver draws as upstream does. No save items: savestates stay valid.
+
+--- a/src/mame/apple/apple2video.cpp
++++ b/src/mame/apple/apple2video.cpp
+@@ -14,6 +14,9 @@
+ 
+ #include "screen.h"
+ 
++#include <cmath>
++#include <cstdlib>
++
+ /***************************************************************************/
+ 
+ #define BLACK   0
+@@ -1012,6 +1015,80 @@
+ 	return std::size(apple2_palette);
+ }
+ 
++// osgallery: what the AppleColor RGB monitor did to 640-mode dither.
++//
++// The 640 mode has four pure colours per column, and the Toolbox makes the
++// rest by alternating two of them column by column. The monitor could not
++// resolve single 640-mode columns, so a viewer saw one flat colour. A digital
++// frame keeps the columns, and every later scaling step beats against them.
++// Only alternating stretches of four or more columns are merged, plus what a
++// glyph has cut off such a stretch nearby, so strokes of text stay sharp.
++// The mean is taken in linear light. It draws only: no state, no save items.
++static bool gs_dither_blend_enabled()
++{
++	static bool const enabled = []
++	{
++		char const *const v = std::getenv("MAME_GS_DITHER_BLEND");
++		return v && (*v == '1');
++	}();
++	return enabled;
++}
++
++static uint32_t gs_linear_mean(uint32_t a, uint32_t b)
++{
++	uint32_t result = a & 0xff000000;
++	for (int shift = 0; shift < 24; shift += 8)
++	{
++		double const x = std::pow(((a >> shift) & 0xff) / 255.0, 2.2);
++		double const y = std::pow(((b >> shift) & 0xff) / 255.0, 2.2);
++		result |= uint32_t(std::lround(std::pow((x + y) / 2.0, 1.0 / 2.2) * 255.0)) << shift;
++	}
++	return result;
++}
++
++static void gs_dither_blend(uint32_t const (&raw)[640], uint32_t (&out)[640])
++{
++	constexpr int WIDTH = 640;
++	constexpr int MIN_RUN = 4;
++	constexpr int REACH = 8; // how far from a stretch a cut-off piece may lie
++
++	std::copy(std::begin(raw), std::end(raw), std::begin(out));
++	uint32_t last[2] = { 0, 0 };
++	uint32_t mean = 0;
++	bool have_mean = false;
++
++	for (int start = 0; start < WIDTH - 1; )
++	{
++		if (raw[start] == raw[start + 1])
++		{
++			start++;
++			continue;
++		}
++		int end = start + 1;
++		while ((end + 1 < WIDTH) && (raw[end + 1] == raw[end - 1]))
++			end++;
++		if (end - start + 1 >= MIN_RUN)
++		{
++			// the pair by column parity: the dither's phase is fixed to the screen
++			uint32_t const pair[2] = { raw[start + (start & 1)], raw[start + 1 - (start & 1)] };
++			if (!have_mean || (pair[0] != last[0]) || (pair[1] != last[1]))
++			{
++				mean = gs_linear_mean(pair[0], pair[1]);
++				last[0] = pair[0];
++				last[1] = pair[1];
++				have_mean = true;
++			}
++			auto const fits = [&raw, &pair] (int x) { return (x >= 0) && (x < WIDTH) && (raw[x] == pair[x & 1]); };
++			for (int x = (std::max)(0, start - REACH); x <= (std::min)(WIDTH - 1, end + REACH); x++)
++			{
++				if (((x >= start) && (x <= end)) || (fits(x) && (fits(x - 1) || fits(x + 1))))
++					out[x] = mean;
++			}
++		}
++		start = end;
++	}
++}
++
+ uint32_t a2_video_device::screen_update_GS(screen_device &screen, bitmap_rgb32 &bitmap, const rectangle &cliprect)
+ {
+ 	// de-jitter clock drift; video scanner latches whole bytes
+@@ -1047,7 +1124,22 @@
+ 			const int gsleft  = (std::max)((left  - BORDER_LEFT), 0) / 8;
+ 			const int gsright = (std::min)((right - BORDER_LEFT), 640) / 8;
+ 
+-			if (scb & 0x80) // 640 mode
++			if ((scb & 0x80) && gs_dither_blend_enabled()) // 640 mode, as the monitor showed it
++			{
++				// the whole line is decoded: a column needs its neighbours, and
++				// this call may cover only a part of the line
++				uint32_t raw[640], blended[640];
++				for (int col = 0; col < 160; col++)
++				{
++					uint8_t const b = (col & 1) ? vram2[col >> 1] : vram[col >> 1];
++					for (int i = 0; i < 4; i++)
++						raw[col * 4 + i] = m_shr_palette[palette + i * 4 + ((b >> (6 - i * 2)) & 0x03)];
++				}
++				gs_dither_blend(raw, blended);
++				for (int col = gsleft * 8; col < gsright * 8; col++)
++					scanline[col + BORDER_LEFT] = blended[col];
++			}
++			else if (scb & 0x80) // 640 mode
+ 			{
+ 				for (int col = gsleft; col < gsright; col++)
+ 				{

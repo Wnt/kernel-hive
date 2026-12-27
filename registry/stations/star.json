@@ -135,6 +135,8 @@
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0",
         "-usb -device usb-tablet",
+        "-chardev file,id=prn,path=\"$PRINTER\",append=on",
+        "-device virtio-serial-pci,id=vs0,addr=0x10 -device virtserialport,bus=vs0.0,chardev=prn,name=printer",
         "-netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5840-:22 -device e1000,netdev=n0",
         "-qmp unix:$BASE/qmp.sock,server=on,wait=off",
         "-pidfile $BASE/qemu.pid"
@@ -156,6 +158,8 @@
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0",
           "-usb -device usb-tablet",
+          "-chardev file,id=prn,path=\"$PRINTER\",append=on",
+          "-device virtio-serial-pci,id=vs0,addr=0x10 -device virtserialport,bus=vs0.0,chardev=prn,name=printer",
           "-netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5840-:22 -device e1000,netdev=n0",
           "-qmp unix:$BASE/qmp.sock,server=on,wait=off",
           "-pidfile $BASE/qemu.pid"
@@ -216,7 +220,7 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "Xerox 8010 “Dandelion” at the logged-on ViewPoint 2.0 user desktop under Darkstar; golden INTERNAL snapshot restores the RUNNING desktop (verified with `info status`) — no 22-minute Pilot boot, no Set Time Utility, no logon sheet. Route certified 2026-08-10 in framebuffer-asserted steps: cold boot to the Set Time Utility banner (~1 min), five carriage returns, MP 0910→7600→7700→7800→8000 (~17 min total) to the logged-off bouncing keyboard, Home (= Xerox NEXT) to the Workstation Administration desktop, Desktop Creation of user:star:xerox3 with Administrator armed, the machine logs itself out, Home again to the real Logon Option Sheet, log on, and the iconic user desktop paints. Mouse PASS (absolute since 2026-12-24, exact on quick moves, see docs/guests/star.md). Keyboard PASS (300 ms hold; shifted punctuation is flaky and wants the SPA's shift latch). Bridge tile added 2026-08-10."
+    "fixture": "Xerox 8010 “Dandelion” at the logged-on ViewPoint 2.0 user desktop under Darkstar; golden INTERNAL snapshot restores the RUNNING desktop (verified with `info status`) — no 22-minute Pilot boot, no Set Time Utility, no logon sheet. Route certified 2026-08-10 in framebuffer-asserted steps: cold boot to the Set Time Utility banner (~1 min), five carriage returns, MP 0910→7600→7700→7800→8000 (~17 min total) to the logged-off bouncing keyboard, Home (= Xerox NEXT) to the Workstation Administration desktop, Desktop Creation of user:star:xerox3 with Administrator armed, the machine logs itself out, Home again to the real Logon Option Sheet, log on, and the iconic user desktop paints. Mouse PASS (absolute since 2026-12-24, exact on quick moves, see docs/guests/star.md). Keyboard PASS (300 ms hold; shifted punctuation is flaky and wants the SPA's shift latch). Bridge tile added 2026-08-10. Blank Document open for typing (2026-12-26)."
   },
   "migrationExceptions": []
 }

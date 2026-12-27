@@ -7,6 +7,7 @@ import geo
 import ports
 from parts import mark, wide
 
+from machines.dim8100_live import tag
 from machines.nws3260_case import tub
 
 HINGE = (0.0, 69.0, 81.0)
@@ -94,11 +95,11 @@ def block(m, arts):
     # two low steps along the upper edge of its front
     step = [(-26, 16.2), (-21.0, 16.2), (-20.2, 17.1), (-20.2, 21.4), (-19.4, 22.3), (-19.4, 34), (-26, 34)]
     geo.cut(ob, [geo.prism("st", step, "x", -200, 100, None)], s)
-    lamps = (("on", -57.2, "led_on"), ("disk", -35.4, "led_off"), ("network", -13.6, "led_off"))
+    lamps = (("on", -57.2, "lamp_power"), ("disk", -35.4, "lamp_hd"), ("network", -13.6, "lamp_net"))
     geo.cut(ob, [ports.turned("cone", [(c(4.3, 24), -22), (c(4.0, 24), -21), (c(1.95, 24), -17.5)], None, x, -5.5, True, True) for _n, x, _c in lamps], s)
     out = [ob]
-    for n, x, col in lamps:
-        out.append(ports.turned("led", [(c(1.9, 14), -17.4), (c(1.9, 14), -18.3), (c(1.1, 14), -18.9)], m[col], x, -5.5, False, True))
+    for n, x, name in lamps:
+        out += tag(name, ports.turned("led", [(c(1.9, 14), -17.4), (c(1.9, 14), -18.3), (c(1.1, 14), -18.9)], m["led_off"], x, -5.5, False, True))
         out.append(mark(m, arts, "t_" + n, 2.65, (x, -21.06, 1.7)))
     return out
 

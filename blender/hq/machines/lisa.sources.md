@@ -27,9 +27,9 @@ SCALED = measured on a rectified photo against a MEASURED size.
 | Screen mouth | 253 x 192 outside, 240 x 170 inside | C1 | SCALED |
 | Diskette slot | narrow mouth with finger notch, 98.5 mm wide | C1, B/08 | SCALED |
 | Holes under the slot | on C1 only, not on A or B: left out | C1, A, B | - |
-| Power light | green, last louvre on the right | C1, A | SCALED; colour ESTIMATE |
+| Power light | last louvre on the right | C1, A | SCALED; colours below |
 | Front badge | 18.2 x 21.2 mm, silver rim, six stripes at .39 .52 .635 .757 .878 | A/05, C1 | SCALED |
-| On-off button | 15 mm square, lit when on | B/08; G p. 56 | SCALED |
+| On-off button | 15 mm square, white, lit when on | B/08; G p. 56 | SCALED |
 | Keyboard jack | 6.3 mm phone jack in a stepped tray | B/08 | SCALED |
 | Feet | bent straps, upright 59 wide, toe 40 wide | B/02, B/08 (fitted cameras) | SCALED |
 | Finger pads | two, under the front edge | B/07; G p. 91 | SCALED |
@@ -86,3 +86,15 @@ same rule: looked at and measured, never used as a texture).
 | Picture tube Clinton CE727M12C104GR | funnel, yoke, anode, labels | S from above and from the side | outline by eye; small print of the label shortened |
 | Video board | 88 x 186 mm; six trimmers, two 2200 uF capacitors | S from above only | large parts seen, the rest and their places ESTIMATE |
 | Disk drive and cage | Sony 3.5-inch drive, cage 805-4054 | V | SCALED against the slot; back of the drive ESTIMATE |
+
+## Lamps and parts that open
+
+`controls` in `lisa.py`; names follow docs/lab/HQ-LIVE-PARTS.md. Until 26 December 2026 both lamps were drawn lit.
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| `lamp_power` | the small lamp in the last louvre: yellow-green when on, dark green when off | A/05 lit; W kotelo-edesta-ritila off | seen; unlit shade by eye |
+| `lamp_switch` | the on-off button is itself a lamp: white when off, orange when the Lisa is on ("Did the On-Off Button Light Up?", G) | A/02 lit; B/08 and V 7TOh_W6EUOc 02m15s off; G troubleshooting pages | seen |
+| Diskette slot | simply open, no flap and no lamp; the machine puts the diskette out itself. Dark well 50 mm deep behind it | A/05 | seen; depth ESTIMATE |
+
+Corrected 26 December 2026, small things: Rear badge lies at the bottom of a plain recess with no metal rim, from photo 117519128097/07; its depth, 1 mm, is an ESTIMATE.

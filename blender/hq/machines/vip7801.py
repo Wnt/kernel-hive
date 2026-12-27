@@ -11,7 +11,9 @@ panel_keytop: undo the screws under the keyboard, lift its upper shell. The keys
 """
 
 import geo
+from commodore_live import named
 from machines import paint, vip7801_art, vip7801_case, vip7801_keys, vip7801_rear
+from machines.apple_live import lamp
 
 TERM, KEYS = (0, -132, vip7801_case.FOOT), (0, -340, 0)
 
@@ -26,6 +28,16 @@ def place(obs, at):
 
 def plus(p, q):
     return tuple(a + b for a, b in zip(p, q, strict=True))
+
+
+def controls(terminal, lid):
+    """The lamps of the placed parts: docs/lab/HQ-LIVE-PARTS.md."""
+    return {
+        "lamp_power": lamp("keyboard", named(lid, "lamplit"), "#2fe46a"),
+        "lamp_dsr": lamp("keyboard", named(lid, "lampready"), "#ff2418"),
+        "lamp_supply": lamp("terminal", named(terminal, "lampsupply"), "#2fe46a"),
+        "lamp_test": lamp("terminal", named(terminal, "lamptest"), "#ff2418"),
+    }
 
 
 def build(a, arts):
@@ -129,6 +141,7 @@ def build(a, arts):
 
     room = ((-150, 130, 8), (150, 405, 170))
     return {
+        "controls": controls(fixed, lid),
         "groups": {"terminal": fixed, "keyboard": keys, "cables": cords},
         "panels": {
             "panel_hood": {"of": "terminal", "parts": hood, "pivot": (0, 120, 150), "move": (0, 90, 270), "order": 1},

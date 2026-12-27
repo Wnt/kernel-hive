@@ -63,11 +63,17 @@ const POSTER_INDEX = {
   "beos": {
     "hero": "/posters/beos/desktop.webp"
   },
+  "besm6": {
+    "hero": "/posters/besm6/desktop.webp"
+  },
   "bootos": {
     "hero": "/posters/bootos/desktop.webp"
   },
   "c128": {
     "hero": "/posters/c128/desktop.webp"
+  },
+  "c3700": {
+    "hero": "/posters/c3700/desktop.webp"
   },
   "c64": {
     "hero": "/posters/c64/desktop.webp"
@@ -81,11 +87,20 @@ const POSTER_INDEX = {
   "cbm8032": {
     "hero": "/posters/cbm8032/desktop.webp"
   },
+  "cdc6600": {
+    "hero": "/posters/cdc6600/desktop.webp"
+  },
   "chokanji": {
     "hero": "/posters/chokanji/desktop.webp"
   },
   "cpm22": {
     "hero": "/posters/cpm22/desktop.webp"
+  },
+  "crayconsole": {
+    "hero": "/posters/crayconsole/desktop.webp"
+  },
+  "craystation": {
+    "hero": "/posters/craystation/desktop.webp"
   },
   "datarover": {
     "hero": "/posters/datarover/desktop.webp"
@@ -113,6 +128,18 @@ const POSTER_INDEX = {
   },
   "freedos": {
     "hero": "/posters/freedos/desktop.webp"
+  },
+  "fuel": {
+    "hero": "/posters/fuel/desktop.webp"
+  },
+  "g3aio": {
+    "hero": "/posters/g3aio/desktop.webp"
+  },
+  "g4cube": {
+    "hero": "/posters/g4cube/desktop.webp"
+  },
+  "g5": {
+    "hero": "/posters/g5/desktop.webp"
   },
   "gt40": {
     "hero": "/posters/gt40/desktop.webp"
@@ -213,8 +240,14 @@ const POSTER_INDEX = {
   "nt4": {
     "hero": "/posters/nt4/desktop.webp"
   },
+  "o2": {
+    "hero": "/posters/o2/desktop.webp"
+  },
   "oberon": {
     "hero": "/posters/oberon/desktop.webp"
+  },
+  "octane": {
+    "hero": "/posters/octane/desktop.webp"
   },
   "olo": {
     "hero": "/posters/olo/desktop.webp"
@@ -234,8 +267,14 @@ const POSTER_INDEX = {
   "os2warp": {
     "hero": "/posters/os2warp/desktop.webp"
   },
+  "p5550q": {
+    "hero": "/posters/p5550q/desktop.webp"
+  },
   "palmos": {
     "hero": "/posters/palmos/desktop.webp"
+  },
+  "palmpc": {
+    "hero": "/posters/palmpc/desktop.webp"
   },
   "pcbsd": {
     "hero": "/posters/pcbsd/desktop.webp"
@@ -243,8 +282,14 @@ const POSTER_INDEX = {
   "pcgeos": {
     "hero": "/posters/pcgeos/desktop.webp"
   },
+  "pdp1": {
+    "hero": "/posters/pdp1/desktop.webp"
+  },
   "pdp11": {
     "hero": "/posters/pdp11/desktop.webp"
+  },
+  "pdp7": {
+    "hero": "/posters/pdp7/desktop.webp"
   },
   "perq": {
     "hero": "/posters/perq/desktop.webp"
@@ -257,6 +302,12 @@ const POSTER_INDEX = {
   },
   "postmarketos": {
     "hero": "/posters/postmarketos/desktop.webp"
+  },
+  "proliant380": {
+    "hero": "/posters/proliant380/desktop.webp"
+  },
+  "ps2m80": {
+    "hero": "/posters/ps2m80/desktop.webp"
   },
   "qnx": {
     "hero": "/posters/qnx/desktop.webp"
@@ -339,11 +390,20 @@ const POSTER_INDEX = {
   "toaruos": {
     "hero": "/posters/toaruos/desktop.webp"
   },
+  "trs80m3": {
+    "hero": "/posters/trs80m3/desktop.webp"
+  },
   "tru64": {
     "hero": "/posters/tru64/desktop.webp"
   },
   "ubuntu": {
     "hero": "/posters/ubuntu/desktop.webp"
+  },
+  "ultra80": {
+    "hero": "/posters/ultra80/screen.webp"
+  },
+  "v120": {
+    "hero": "/posters/v120/desktop.webp"
   },
   "vax43bsd": {
     "hero": "/posters/vax43bsd/desktop.webp"

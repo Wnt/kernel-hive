@@ -66,6 +66,27 @@ ribbon cables, H317-E terminal panels, cable clamps, UL sticker (only the UL sti
 | ref_liittimet | `ref/muut-lahteet-2026-12-22/ks10/liittimet-kaapelipaneeli-corestore-6.jpg` (doors open: `auki`) |
 | ref_virta | `ref/muut-lahteet-2026-12-22/ks10/sisus-takaa-ovet-auki-6.jpg` (doors open: `auki`) |
 
+## Lamps and parts that open
+
+Everything is dark and shut in the model.
+
+| Lamp | Where | Lights when | Source |
+|---|---|---|---|
+| `lamp_state` | switch panel, 1 | shows the system's run state; driven by the 8080 console program | T1 4.1, fig. 4-1 |
+| `lamp_fault` | 2 | the console program has found a fault | T1 4.1, fig. 4-1 |
+| `lamp_power` | 3 | the power is on | T1 4.1, fig. 4-1 |
+| `lamp_remote` | 4 | the remote diagnosis line is enabled | T1 4.1, fig. 4-1 |
+
+All four have the same dark red lens in C1; no photo shows one lit, so the lit red is by eye. The two lamps of the 861C power control stay dark: they are behind the rear door,
+which opens only in the opened model.
+
+| Part | Opens | Room | Source |
+|---|---|---|---|
+| `door_front` | 110 degrees on its pins at the left | 647 wide, reaches 0.61 m in front of the cabinet and 0.21 m past its left side | C2, M1 4.6 |
+
+Behind the door, from the places of `ks10_racks_layout.py` and C2: the card cage and the option drawer's boards are drawn, frames, blower, the heap of flat cables and
+the console lines are plain shapes. The cables in the bay at the right are four plain ones (C2 shows a bundle): ESTIMATE.
+
 ## Inside
 
 **MUL** module utilization lists in M2 pp. 3-4.
@@ -89,7 +110,9 @@ C2 and C6 were scaled with fitted cameras (`ks10_racks_layout.py`); depths behin
 | Drawer from below | three units, four regulators | M1 fig. 5-4 | arrangement from the figure, sizes ESTIMATE |
 | H7130 power supply | 129 x 224 x 320, hung upside down on a hinge rod, plastic shield | C6, K5, T1 fig. 1-7 "swing mount" | SCALED; depth ESTIMATE; small print is grey lines |
 | H317-E panels | two, 16 plugs each | K3, K5, K6, T1 figs. 1-4, 1-7 | SCALED; depth place ESTIMATE |
-| Flat cables | heap of seven at the cage's left side, creased at different angles; five over the clamp bar; two down the right-hand bay; a blue one and a rolled grey one on the drawer's rear | C2, C6, K4 | place and look of the folds by eye; which cable goes where cannot be followed: ESTIMATE |
+| Flat cables | heap of five at the cage's left side in the four broad folds of C2, one more behind it; five over the clamp bar; two down the right-hand bay; a blue one and a rolled grey one on the drawer's rear | C2, C6, K4 | place and look of the folds by eye; which cable goes where cannot be followed: ESTIMATE |
+| Thick grey round cables at the rear | one from the lower clip across the front of the 861C to the foot of the right-hand post, 17 thick; two in a loop in the narrow bay, 19 and 15 | C6 | SCALED by the 861C; depths and ends ESTIMATE |
+| Rear end of the H7130 | bare aluminium, brighter than its broad side | C6 | by eye |
 | Console lines, coiled cord, ground wire | as seen | C2, C6 | routes simplified: ESTIMATE |
 | Clamp bar, slides, cable clips, cord guards | as seen | C2, C6 | SCALED; middle slide member ESTIMATE |
 | Order of opening | stabilizers before the drawer; drawer out and on end; power supply swings out | M1 ch. 5 | document; angles and travel ESTIMATE |

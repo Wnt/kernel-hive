@@ -11,7 +11,7 @@ from machines import voyager_layout as L
 INK = (48, 40, 84)
 RELIEF = (108, 106, 118)  # moulded marks, seen as a thin shade
 SWATCH = {"dark": "#1b1b1d", "black": "#0f0f11", "gold": "#a8853c", "cable": "#b4ae9f", "acwhite": "#c9cacb", "button": "#8c898f", "metal2": "#9b9ca0",
-          "led": "#9be04f", "leddim": "#4d5c3a", "lens": "#221c20", "bezel": "#a8a294", "cage": "#77777a", "rubber": "#beb8a9", "blank": "#c6bfa6", "eject": "#8d9fb2", "brown": "#7d6d4c", "shade": "#8d897f"}  # fmt: skip
+          "leddim": "#4d5c3a", "keylens": "#26282a", "lens": "#221c20", "bezel": "#a8a294", "cage": "#77777a", "rubber": "#beb8a9", "blank": "#c6bfa6", "eject": "#8d9fb2", "brown": "#7d6d4c", "shade": "#8d897f"}  # fmt: skip
 
 
 def word(text, spec, w, k=26, ink=INK, weight=0.0):

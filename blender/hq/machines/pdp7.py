@@ -8,7 +8,7 @@ How it opens:
 2. panel_end_left, _right: the end panels move 160 mm sideways (ESTIMATE).
 3. panel_punch: the ribbed cover of the punch swings to the left; panel_lower and panel_kick come forward (ESTIMATE).
 4. panel_tty: the lid of the teleprinter lifts off.
-In the closed model the bays are empty. The version that comes apart (pdp7_open.py) shows the left bay with its logic, core memory and
+The lamps and the switches that can be thrown: pdp7_live.py. In the closed model the bays are empty. The version that comes apart (pdp7_open.py) shows the left bay with its logic, core memory and
 power supplies.
 """
 
@@ -22,6 +22,7 @@ from machines import pdp7_far as distant
 from machines import pdp7_front as front
 from machines import pdp7_inside_art as inside_print
 from machines import pdp7_layout as lay
+from machines import pdp7_live as live
 from machines import pdp7_open as opened
 from machines import pdp7_teletype as teletype
 
@@ -104,6 +105,7 @@ def build(a, arts):
         cbm.swatch(obs, arts["flat"], m["print"])
     hx, end = lay.BAY / 2, lay.W / 2 - lay.END
     return {
+        "controls": live.controls({"front": desk}),
         "groups": {"cabinet": fixed, "front": desk, "table": top, "teletype": typer}, "panels": panels,
         "bays": {"left": ((-end + 30, 70, 90), (-hx - 30, 620, 1690)), "middle": ((-hx + 30, 70, 90), (hx - 30, 620, 1690)), "right": ((hx + 30, 70, 90), (end - 30, 620, 1690))},
         "ground": paint(m["blue"]), "far": lambda: far(m), "far_size": 2048,

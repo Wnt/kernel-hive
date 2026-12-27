@@ -10,10 +10,10 @@
         },
         {
           "steps": [
-            "Rest the pointer on Disk, at the lower right, and double-click.",
-            "Double-click the folder for LisaWrite.",
-            "Double-click the pad called LisaWrite Paper. A sheet comes off it.",
-            "Double-click the sheet. When it opens, type."
+            "Rest the pointer on Letter, at the lower left, and double-click.",
+            "Wait. An empty sheet of LisaWrite opens.",
+            "Count to three, then type.",
+            "For another sheet, open Disk, then the folder for LisaWrite, and double-click the pad called LisaWrite Paper."
           ]
         },
         {
@@ -25,7 +25,7 @@
       "heading": "Draw, count, tidy up",
       "blocks": [
         {
-          "p": "LisaDraw works the same way: folder, pad, sheet. Choose a shape at the edge of the window and drag it on the paper. There is a clock and a calculator on the disk as well."
+          "p": "Double-click LisaDraw Paper, beside the letter. Choose a shape at the left edge of the window and drag it on the paper. There is a clock and a calculator on the disk as well."
         },
         {
           "keys": [

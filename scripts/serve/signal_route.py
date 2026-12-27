@@ -8,10 +8,11 @@ from __future__ import annotations
 import json
 import sys
 
+import hosts
 import ops_client
 import station_docs
 from auth import tickets
-from config import PUBLIC_HOST, SIGNAL_CONFIG, SIGNAL_HOST
+from config import SIGNAL_CONFIG, SIGNAL_HOST
 from probes import hit
 from static_files import MIME
 
@@ -263,7 +264,7 @@ def serve_tile(handler, tile, stream_key, admitted=None):
         # HASH, so the hostname it is reached under is not part of
         # verification. Only the route changes — the public relay host
         # instead of the LAN IP.
-        body["host"] = PUBLIC_HOST
+        body["host"] = hosts.served(handler.headers)
     # WebRTC is a platform capability for every station — walk-in cells
     # included, they are served by this same route. The client enters this
     # path when WebTransport OR VideoDecoder is absent (Safari 17 lacks the

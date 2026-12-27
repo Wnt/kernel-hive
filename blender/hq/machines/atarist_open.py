@@ -485,7 +485,7 @@ def open_kit(a, arts):
     cheeks = take(pc, "shield")
     for v in (v for o in cheeks for v in o.data.vertices if v.co.x > -208):
         v.co.x = -210.9  # their hidden ends would reach into the board
-    front = take(pc, "bezel", "shutter", "eject")
+    front = take(pc, "bezel", "shutter", "eject", "dustflap", "driveworks")
     marks = take(pc, "d_i_floppy", where=lambda p: p.x > 200)  # the disk sign sits on the lid's side
     print(
         "[hq] base keeps",

@@ -1,30 +1,64 @@
 # macsys1 guest
 
-Status: **scaffold only** (Tier 1, disabled candidate; not in the lineup).
+A Macintosh 128K of 1984 with System 1.0 and Finder 1.0, two 400K floppies (System Disk, Write/Paint)
+and an ImageWriter. Host-native MAME 0.289, driver `mac128k`; public ID and station directory
+`macsys1`, slot 199, UDP 54199.
 
-## Identity and source
+| what | where |
+|---|---|
+| the emulator: its patches, ROMs and gates | `scripts/build-guests/emulators/native.d/macsys1.sh`, run by `build-mame-native.sh macsys1` |
+| its command line, disks and input settings | `streamhost/stations/macsys1/station.env.fixture` |
+| the checkpoint | `stations/macsys1/sta/mac128k/golden.sta`: the Finder's desktop, Write/Paint selected |
+| Restore | in-process: fresh media, then `LOADST golden` ("Fresh media" below) |
 
-- Public ID / tile directory: `macsys1`
-- Reserved slot / UDP port: `199` / `54199`
-- Archetype: `beige-tower-crt`
-- Stable release, architecture, source/license class, URL, size, and SHA-256: TODO
+## The ImageWriter
 
-## Build and device set
+**What a visitor does.** Open the `Write/Paint` disk and MacPaint, draw, and choose File > Print: the
+page comes at once, MacPaint asks nothing. Or open MacWrite, type, choose File > Print..., pick a
+quality and press OK. High strikes every line twice half a dot apart, Standard once, and Draft uses
+the printer's own letters with the wide gaps between words that Draft always had. Several pages and
+copies are one printout. A drawing takes about 15 s, a full page longer.
 
-- Builder: `scripts/build-guests/tiles/macsys1.sh`
-- Canonical output: TODO
-- QEMU binary, machine, accelerator, CPU, RAM, display, storage, NIC, audio, and input: TODO
-- Ready framebuffer and bounded automation path: TODO
+**How it works.** MAME's own `printer` device sits on the Mac's printer port (`-printer printer`) and
+writes each byte it receives to `-prin`, the station's `printer.bin`. `kh-prints` reads that file
+(`scripts/prints/sources/macsys1.json`) and `scripts/prints/as_pages/imagewriter.py` draws the pages:
+9.5 x 11 inch pin-feed paper at 144 dots an inch. Both disks already carry Apple's `Imagewriter`
+file. The spool fits: with 48K free on Write/Paint, a MacPaint page filled with patterns (34 KB to
+the printer) came out whole.
 
-## Golden, input, and rollback
+**Sources.** Codes, pitches and letters: *Imagewriter User's Manual, Part I: Reference* (Apple
+030-0730-B, archive.org item `imagewriter-user-manual-reference-030-0730-b`), chapters 4 and 5,
+appendixes B and D. The place of the first dot on the paper is the driver's own: MacWrite's print
+record has rPage 0,0,752,640 and rPaper -36,-20,756,660 at 72 x 80 dots an inch, so the head starts half an
+inch below the perforation and a quarter inch from the sheet's left edge. Not drawn: vertical tabs,
+national letters, and the shapes of the printer's proportional letters. MacPaint and MacWrite do not use them.
 
-- Reset mode and fixture: TODO
-- Run `scripts/lib/golden-verify.sh macsys1 --bake` on a namespaced clone, then
-  rerun without `--bake` before promotion.
-- Pointer/click/drag/wheel proof: TODO. Keyboard: see "Keyboard" below.
-- Cold-boot zero-input state and optional clip: TODO
-- Credentials reference only (never values): `guest/macsys1`
-- Rollback plan: TODO
+**Two faults of MAME's `mac128.cpp`** kept every print from working;
+`mame-mac128-printer-port.patch` corrects both.
+
+- CTS reached the serial chip upside down, so the Mac waited for ever for a printer that was ready.
+- The serial chip ran on 3.9168 MHz. The Mac's clock for it is 3.672 MHz, so "9600 baud" was 10200, the
+  printer read the stop bit as bit 7, and one of the eight wires printed nothing.
+
+**An emptied file at every start and Restore.** The third entry of `MAME_NATIVE_DISK_TEMPLATE` is an
+empty file, `assets/macsys1/media/imagewriter-empty.bin` (mode 444). A start and a Restore copy it over
+`printer.bin` as a new file, and `kh-prints` then takes the last visitor's paper away.
+
+**The checkpoint belongs to the printer.** `-printer printer` changes the savestate signature
+(`87d97500`, 2883 entries, to `be5bad35`, 2928). The new binary still loads the older
+checkpoint when the printer is left out, so binary, `station.env` and checkpoint go back together, or
+the last two alone. To capture it anew: start with `MAME_NATIVE_BAKE=1`, wait for the desktop, click Write/Paint once,
+put the pointer at guest 13,13, then `PAUSE`, `SAVEST golden`, `RESUME` on `ctl.sock`. The frame is
+pixel-identical to the checkpoint without a printer.
+
+**Live since 2026-12-26.** Checked on a clone: MacPaint, all three qualities of MacWrite, a two-page letter, a
+full drawing, a print after 20 s of stopped processor. Checked live: a MacPaint and a MacWrite print, and
+Restore, which takes the paper away. Rollback: `mac128`, `station.env` and `golden.sta`, each beside the live file
+as `*.pre-imagewriter`; put all three back together.
+
+**Now and then a Restore takes 10 s instead of one.** MAME loads no savestate while one of its short timers
+is pending, and `LOADST` then answers "state did not load" (1 of 40 tries). The Restore falls back to a
+restart of the station, which ends in the same place.
 
 ## Keyboard (2026-10-04)
 

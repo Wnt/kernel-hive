@@ -4,6 +4,7 @@ import math
 
 import geo
 from machines import datarover_layout as lay
+from machines import datarover_live as live
 from machines.palm_unit import block, inset, lifted
 
 try:
@@ -109,7 +110,7 @@ def face(m, case):
 
 def options(m):
     """The two buttons; the left one is part of the pointing: with it pressed a tap means something else."""
-    return {n: [turned(n, x, y, ((5.0, -4.2), (5.0, 0.15), (4.88, 0.42), (4.6, 0.6), (3.6, 0.76), (2.0, 0.86), (0.6, 0.9)), m["button"], 36)] for n, (x, y) in lay.OPTIONS.items()}
+    return {n: [turned(n, x, y, ((5.0, -3.9), (5.0, 0.15), (4.88, 0.42), (4.6, 0.6), (3.6, 0.76), (2.0, 0.86), (0.6, 0.9)), m["button"], 36)] for n, (x, y) in lay.OPTIONS.items()}
 
 
 def flat_mark(m, arts, name, x0, y1, w, z=0.03):
@@ -162,8 +163,10 @@ def rear(m, arts, front, back):
     # its door: the hinged edge is cut like a comb
     comb = [(x1 - 1.3, z0 + 0.12), (x1 - 0.8, z1 - 0.12), (x0 + 4.7, z1 - 0.12), (x0 + 4.7, z1 - 2.2), (x0 + 1.4, z1 - 2.2), (x0 + 1.4, z1 - 5.0), (x0 + 4.1, z1 - 5.0), (x0 + 4.1, z1 - 9.4), (x0 + 1.2, z1 - 9.4), (x0 + 1.2, z1 - 12.0), (x0 + 4.0, z1 - 12.0), (x0 + 4.0, z0 + 0.12)]
     out.append(geo.prism("tel_door", comb, "y", -1.45, -0.25, m["door"]))
-    strip = [(q - 0.22 if i not in (0, 11) else q, z) for i, (q, z) in enumerate(comb[2:])]
+    room = (0, 0.12, 0.12, -0.12, -0.12, 0.12, 0.12, -0.12, -0.12, 0)  # the teeth of the door turn between those of the strip
+    strip = [(q - 0.22, z + d) for (q, z), d in zip(comb[2:], room, strict=True)]
     out.append(geo.prism("tel_strip", [*strip, (x0 + 0.1, z0 + 0.12), (x0 + 0.1, z1 - 0.12)], "y", -1.45, -0.3, m["door"]))
+    out += live.tel_bay(m, front, back)
     rect, k = arts["handset"]
     out.append(geo.decal("d_handset", 13, 10.4, (153.4, -0.21, -15.7), (-1, 0, 0), (0, 0, 1), m["decal"], rect))
     for ob in (front, back):
@@ -210,6 +213,7 @@ def right(m, arts, front, back):
     out = [lifted(back, "bus_door", box[:1], 0.35), lifted(front, "bus_door", box[1:], 0.35)]
     for ob in out:
         geo.move(ob, (-0.25, 0, 0))
+    out += live.bus_bay(m, front, back, out)
     arch = [(-103.4, -10.5), (-86.0, -10.5), (-86.0, -8.9), (-88.4, -7.4), (-91.5, -6.3), (-94.7, -5.9), (-97.9, -6.3), (-101.0, -7.4), (-103.4, -8.9)]
     geo.cut(front, [geo.prism("c", arch, "x", w - 2.8, w + 3, None)])
 

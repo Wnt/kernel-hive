@@ -81,6 +81,7 @@ mechanism:
 | wave size | `--wave-size`, default 4 | `--wave-size`, default 4 |
 | wave **order** | alphabetical | risk-ordered, cheapest mistake first |
 | settle between waves | none | `--settle`, default 45 s |
+| waiting for a calm host | none | `--calm 10`: before each wave, until the stations wait less than 10 % of their time for a core (the load guard shuts the museum by the same number) |
 | health gate | daemon `LISTENING` line | that **plus the framebuffer** |
 | skips | `--exclude` only | claims, stopped units, visitors, `--exclude` |
 | resumable | idempotent re-run | a state journal + `--resume` |
@@ -287,6 +288,10 @@ capture.
   not symmetric: over-skipping costs a deferred restart, under-skipping costs
   somebody's work.
 * **A station with a visitor connected right now.** `--include-busy` overrides.
+  Asked again right before each wave, because a roll outlasts the plan's check.
+  A station whose journal does not answer is skipped too. The probe goes back as
+  far as it has to: it once read only the last 400 lines, and a visitor of an
+  hour at `palmos` had scrolled out of them (2026-12-26).
 * **Anything named with `--exclude`**, or not named by `--only`.
 
 ### Paused is not parked
@@ -389,8 +394,9 @@ The box-side probe is why this is cheap enough to run per wave. `labctl health
 --json` fleet-wide reads each tile's whole boot journal (`journalctl -b -o
 json`, ~21k lines, ~4 s per station) and **took over ten minutes without
 finishing**. The same facts come out of `query-status` (0.16 s for all 49 QMP
-tiles) plus a bounded 400-line journal tail (0.065 s per station): the whole
-fleet snapshot takes **4 seconds**, and a three-station framebuffer grab takes
+tiles) plus the session lines of each journal, newest first, up to the one that
+settles whether anybody is there: the whole fleet snapshot takes a minute, one
+wave's a second or two, and a three-station framebuffer grab takes
 0.7 s. The before/after floor doubles the framebuffer grabs per wave (one
 before the restart, one after the settle) — still under a second per wave at
 that rate, well inside the noise of the 45 s settle it sits next to.

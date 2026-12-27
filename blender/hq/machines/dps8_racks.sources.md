@@ -46,14 +46,14 @@ Frame: x from the slit between the front doors, y from the face of the front doo
 | Strip plates | 467 x 85, z 1472-1557, 4 short of the door edge | front-01, front-02 squared up | SCALED |
 | Rules, lamps, keys | see LAMPS, LINES, STOP, KEYS in the layout file, times K | front-01, front-02 squared up; order from dwg-08 to dwg-10 | SCALED |
 | Strip words | OVERTEMP, TROUBLE, READY, NORMAL, TEST, AC PRESENT, POWER OFF/ON, ALARM RESET, CABINET SHUTDOWN | drawings of the operator panel; places from front-02 | SCALED |
-| Lamp colours | two red, six green | front-01 | SCALED (one photo); all lit as there on the CPU, red ones dark on the others |
+| Lamp colours | two red, six green | front-01 | SCALED (one photo); all dark in the model, see "Lamps and parts that open" |
 | CPU, IOM, MMU | outlined capitals in the DPS 8 face, 22.4 high | CPU: front-01, dwg-03; M and P: MSP in front-02; I and O drawn from the face | SCALED; I, O ESTIMATE |
 | B red, 0 white | solid | B: front-01; 0: dwg-07, white in front-06 | SCALED; shape of 0 ESTIMATE |
 | Blue panel, DPS 8 | 467 x 614, letters 74.8 high | front-01, front-02 squared up | SCALED |
 | Honeywell, vertical | left out | dwg-07 to dwg-10 and DU34 p. 7-13 draw it on the CPU's left door; neither photo of such a machine, front-01 and front-05, shows it | - |
 | Colours | door blue-black, warm white, blue | front-01 to front-03 by eye beside the photos | ESTIMATE |
 | Configuration panels | CPU 328 x 356, IOM 328 x 585, SCU 248 x 467, syndrome 248 x 255 | dwg-08, dwg-09, dwg-10: words, boxes, switches; box and place on the door: open-01 | layout SCALED from the drawings; sizes ESTIMATE |
-| Lamps on the SCU and syndrome panels | red | no colour picture | ESTIMATE |
+| Lamps on the SCU and syndrome panels | dark red | no colour picture | ESTIMATE |
 | Maintenance connector plate | IOM, CPU: LOCAL and REMOTE lying one above the other; MMU: two upright slots, SCOPE GATE below | dwg-08, dwg-10; dwg-09 | layout from the drawings; size ESTIMATE |
 | Switch settings | as the figures draw them | same | ESTIMATE |
 | Power column, plenum, card cage, cable space | zones and heights | dwg-04; colours and look open-01, words dwg-12 | SCALED from a drawing not to scale: ESTIMATE |
@@ -65,6 +65,33 @@ Frame: x from the slit between the front doors, y from the face of the front doo
 
 Left out on purpose: the white tag under the keys and the coloured dots on the trim of front-01 (added by an owner), numbers of any kind. A Mainz version
 would carry "Cii Honeywell Bull" with the tree and the Multics emblem on the blue panel (front-02): not modelled, as front-01 is the plainer American machine.
+
+## Lamps and parts that open
+
+Everything is dark and shut in the model. `<unit>` is `iom`, `mmu` or `cpu`; the three operator's panels are the same (dwg-08 to dwg-10, "Operators control panel (001)").
+
+| Lamp | Where | Meaning | Source |
+|---|---|---|---|
+| `lamp_<unit>_overtemp`, `_trouble` | operator's panel, 1 and 2 from the left, red | as their words say | words and order dwg-08, dwg-09; colours front-01 |
+| `_ready`, `_normal`, `_test`, `_ac_power` | 3 to 6, green; the last is AC PRESENT | as their words say | same |
+| `_power_off`, `_power` | 7 and 8, green, over the keys POWER OFF and ON | the state of the power: by their place, no text tells | same; meaning INFERRED |
+| `_confidence_a0..4` | regulator control panel in the power column, upper row (A1 A2 A0 A3 A4) | the rack's voltages are right: INFERRED from the word | dwg-12, open-01, where the outer two shine green |
+| `_ac_on_power` | lower row, 1, red | AC ON | dwg-12; lit red in open-01 |
+| `_low_air`, `_ot_shutdown` | 2 and 3 | low air pressure; shut down for heat | dwg-12; dark in open-01, red is an ESTIMATE |
+| `_ot_reg`, `_ot_logic`, `_ot_24v`, `_ot_a0..4` | 4 to 11, OVER TEMP ALARM | which part is too hot | same |
+| `_cont_reg` | 12 | CONT REG | dwg-12; lit green in open-01 |
+
+The figure is the CPU's; open-01 shows the same panel in an IOM, and the memory unit is taken to have it too (dwg-09 draws the same column).
+
+| Part | Opens | Room | Source |
+|---|---|---|---|
+| `door_iom` | 115 degrees on its left edge, with the configuration panel | 476 wide, reaches 0.45 m in front and 0.2 m past the row's end | dwg-08, open-01 |
+| `door_mmu`, `door_cpu` | 90 degrees | reach 0.48 m in front | dwg-09, dwg-10 |
+| `door_iom_right`, `door_mmu_right` | 90 degrees on their right edge, after the left door | reach 0.48 m in front | open-02 for the inside of a right door; the angle is an ESTIMATE |
+| `door_cpu_right` | the same, 100 degrees, as in the opened cabinets; further it would cut into the end panel | as above | same |
+
+The operator's panels hang on the right-hand front doors, and their eight lamps ride with them. The right door laps behind the left one, so the hall opens the left one first.
+The small lamps of the SCU and syndrome panels, on the memory unit's left door, are drawn dark and are no lamps.
 
 ## Inside
 

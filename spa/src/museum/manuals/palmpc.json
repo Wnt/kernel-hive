@@ -1,0 +1,36 @@
+{
+  "title": "The PalmPilot's PC",
+  "subtitle": "PalmPilot Desktop on Windows 95",
+  "pages": [
+    {
+      "heading": "The other half of a PalmPilot",
+      "blocks": [
+        {"p": "This PC keeps a second copy of all that is in the PalmPilot. The buttons on the left are the same four programs."},
+        {"steps": [
+          "Click Memo, then New.",
+          "Type a line on the right.",
+          "Go to the PalmPilot and press the button with two arrows on its cradle.",
+          "Wait for HotSync complete, then press Memo Pad there: your line is on it."
+        ]},
+        {"keys": [
+          ["Date", "The calendar"],
+          ["Address", "People and their numbers"],
+          ["To Do", "Things to do"],
+          ["Memo", "Notes"]
+        ]}
+      ]
+    },
+    {
+      "heading": "From the pocket to the PC",
+      "blocks": [
+        {"steps": [
+          "On the PalmPilot, write a memo or an appointment.",
+          "Press the cradle's button. A window here shows how far it is.",
+          "Look in the list: what you wrote is there."
+        ]},
+        {"p": "Both machines think it is 1 January 1997, so an appointment for today is on the first page of Date."},
+        {"note": "This PC has no network and no printer. Restore puts back the PalmPilot too."}
+      ]
+    }
+  ]
+}

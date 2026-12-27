@@ -239,7 +239,7 @@ LOWER = ((2.25, "SET/CLEAR", "TAB"), (3.25, "CLEAR ALL", "TABS"), (4.23, "LINE/L
 
 
 def strip(ppm=11):
-    im = canvas(*STRIP, ppm, (56, 58, 63, 255))
+    im = canvas(*STRIP, ppm, (46, 47, 51, 255))
     c = (196, 197, 194)
     d = art.ImageDraw.Draw(im)
     d.rounded_rectangle((1, 1, im.width - 2, im.height - 2), 1.0 * ppm, outline=(112, 114, 116, 150), width=2)

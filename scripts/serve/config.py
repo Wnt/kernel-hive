@@ -38,6 +38,8 @@ STATE_DIR = AUTH_STATE.resolve().parent
 TURNS_STATE = Path(os.environ.get("TURNS_STATE", str(STATE_DIR / "turns.json")))
 HOSTLOAD_DB = Path(os.environ.get("HOSTLOAD_DB", str(STATE_DIR / "hostload.db")))
 VISITS_DB = Path(os.environ.get("VISITS_DB", str(STATE_DIR / "visits.db")))
+# The secret that marks our own load test (serve/loadtest.py). No file, no tests.
+LOADTEST_TOKEN = Path(os.environ.get("LOADTEST_TOKEN", str(STATE_DIR / "loadtest.token")))
 OUTSIDE_DB = Path(os.environ.get("OUTSIDE_DB", str(STATE_DIR / "outside.db")))
 AUTH_UI = Path(os.environ.get("AUTH_UI", str(_HERE / "authui")))
 # Interaction counters (serve/usage.py). Its OWN file: auth-state.json is the
@@ -149,8 +151,8 @@ CLIENTCMD_TOKEN = Path(os.environ.get("CLIENTCMD_TOKEN", str(_HERE / "pki" / "cl
 CLIENTCMD_AUDIT = Path(os.environ.get("CLIENTCMD_AUDIT", str(_HERE / "clientcmd-audit.jsonl")))
 CLIENTCMD_ALLOWED = ("snapshot", "verbose", "reload", "eval")
 CLIENTCMD_KEEP = 100  # queue trimmed to the last N commands
-# A command is for the tabs that are open NOW (they poll every 5 s, a background
-# tab about once a minute); after this it is neither served nor kept.
+# A command is for the tabs that are open NOW (they poll every 5 s at a machine,
+# and elsewhere or in the background about once a minute); after this it is neither served nor kept.
 CLIENTCMD_TTL_SECS = int(os.environ.get("CLIENTCMD_TTL_SECS", "300"))
 
 # --- ADMIN SECURITY BOUNDARY -------------------------------------------------

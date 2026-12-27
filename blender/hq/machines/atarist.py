@@ -142,6 +142,7 @@ def build(a, arts):
 
     x, y = AT_PC[:2]
     return {
+        "controls": ports.controls(top, pc, mon),
         "groups": {"computer": pc, "keys": caps, "monitor": mon, "mouse": mouse, "cables": leads},
         "glass": glass, "ground": paint(m["case"]), "far": far, "far_size": 2048, "noao": ("cables",),
         "ao_size": {"keys": (2048, 1024), "computer": (2048, 2048), "monitor": (2048, 1024), "mouse": (512, 512)},

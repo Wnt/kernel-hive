@@ -3,7 +3,7 @@
 - The museum's R4400 [SGI Indy](station:indyr4400) runs on a new version of its
   emulator, Iris, with the just-in-time compiler switched on. The same small
   programs that took it 6 to 7 seconds now take just over 1, about twice as
-  fast as the R4600 Indy next to it (measured 2026-12-22, host clock).
+  fast as the older MAME-run Indy (measured 2026-12-22, host clock).
 - A pointer move reaches the screen in **29 ms**; it was 56 ms.
 - `atlantis`, the swimming whales demo, went from 5.6 to 19 frames a second.
 - The machine has **sound** for the first time. It stays audible after a reset.

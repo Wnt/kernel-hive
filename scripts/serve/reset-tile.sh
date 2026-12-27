@@ -43,6 +43,11 @@
 #                              otherwise count toward its crash back-off.
 # Success waits until the relaunched emulator answers `ping` on a fresh socket.
 #
+# WHAT THE MACHINE PRINTED (loadvm). QEMU goes on writing to the same file across a loadvm,
+# so a station with a printer names it in station.env and it is emptied; kh-prints then
+# takes the last visitor's paper away (docs/lab/MACHINE-PRINTERS.md):
+#   SH_RESET_EMPTY=<name>      a file of the station dir, opened by QEMU with append=on.
+#
 # DARK-LAUNCHED RIGS. A golden-manifest row may carry `stationPath` (the rig's
 # station dir, under /data/vms/) and `stationEnv` (its env file; rigs call it
 # stream.env). `scripts/dev/darklaunch-station.py publish --reset` writes that
@@ -66,6 +71,12 @@ fi
 if [ ! -f "$MANIFEST" ]; then
   echo "reset: manifest not found: $MANIFEST" >&2
   exit 2
+fi
+# The PalmPilot and the PC of its HotSync cradle go back together after a sync: that
+# script runs this one again for each (KH_JOINT).
+JOINT="${KH_JOINT_RESET:-/data/kernel-hive/scripts/hotsync/joint_reset.py}"
+if [ -z "${KH_JOINT:-}" ] && [ -f "$JOINT" ] && python3 -I "$JOINT" has "$OSID"; then
+  exec python3 -I "$JOINT" reset "$OSID" "${BASH_SOURCE[0]}"
 fi
 
 # Pull this station's fields out of the manifest with python3 (always present here).
@@ -108,7 +119,7 @@ SOCK="$TDIR/qmp.sock"
 # owed, unless somebody has used the machine since this one began.
 USED="${OPS_WAKE_DIR:-/run/streamhost/wake}/$TILEDIR.input"
 BEGAN="$(date +%s%N)"
-# shellcheck disable=SC2317 # called by the trap
+# shellcheck disable=SC2317,SC2329 # called by the trap
 settle_use() {
   [ "$1" = 0 ] && [ "$RIG" = 0 ] || return 0
   local at
@@ -232,6 +243,26 @@ PY
   local rc=$?
   [ "$rc" = 0 ] || [ -z "${4:-}" ] || rm -f "$4"
   return "$rc"
+}
+
+# empty_printout: SH_RESET_EMPTY of the header. No link is followed, no pipe waited for.
+empty_printout() {
+  local name
+  name="$(envval SH_RESET_EMPTY)"
+  [ -n "$name" ] || return 0
+  python3 -I - "$TDIR" "$name" <<'PY' || echo "reset: $name was not emptied" >&2
+import os, stat, sys
+folder, name = sys.argv[1:]
+if os.path.basename(name) != name:
+    sys.exit(1)
+try:
+    fd = os.open(os.path.join(folder, name), os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+except FileNotFoundError:
+    sys.exit(0)
+if not stat.S_ISREG(os.fstat(fd).st_mode):
+    sys.exit(1)
+os.ftruncate(fd, 0)
+PY
 }
 
 qmp_loadvm() {
@@ -364,6 +395,7 @@ case "$RESETMODE" in
       sleep 0.25
     fi
     if echo "$R" | grep -q '^OK'; then
+      empty_printout
       # Relative-pointer stations (dbus-rel): the loadvm just teleported the
       # guest cursor to the checkpoint's position behind the daemon's
       # dead-reckoning model. SIGUSR2 = "guest state replaced" -> the bridge

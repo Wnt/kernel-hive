@@ -33,6 +33,8 @@ export const KIND_AUDIO = 2;
 // KIND_PARAMS (wireVersion>=3): server→client encoder params + per-session HUD
 // stats. Subtype byte selects the payload (1 = encoder-params, 2 = server-stats).
 export const KIND_PARAMS = 3;
+/** All of the above on one stream, for WebKit (serverStreams.ts). */
+export const KIND_ONE = 5;
 
 // ---- client→server feedback datagram opcode (free slot; see input.rs 1..6 and
 //  the type-9 RTT ping). T_STATS carries the ABR measurement report every 100ms.
@@ -72,6 +74,12 @@ export const IS_FIREFOX =
   && !navigator.userAgent.includes('like Gecko');
 // Used only to expose/flush targeted diagnostics for the affected device class;
 // capability decisions remain UA-free (decoderUnsupportedReason below).
+// Safari, and every browser on an iPhone or iPad: they share its networking
+// (serverStreams.ts). Chromium names AppleWebKit too, and itself beside it.
+export const IS_WEBKIT =
+  typeof navigator !== 'undefined'
+  && /AppleWebKit\//.test(navigator.userAgent ?? '')
+  && !/Chrom(e|ium)\/|Android/.test(navigator.userAgent ?? '');
 export const IS_FIREFOX_ANDROID =
   IS_FIREFOX
   && typeof navigator !== 'undefined'

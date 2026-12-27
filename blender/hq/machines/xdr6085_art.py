@@ -10,11 +10,11 @@ from pathlib import Path
 
 import art
 
-PALE, INK, GREYINK = (206, 200, 206), (24, 24, 46), (92, 90, 98)
+PALE, INK, GREYINK = (206, 200, 206), (38, 38, 82), (92, 90, 98)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
 SWATCH = {"void": "#060607", "black": "#17171a", "socket": "#1f2024", "gold": "#a8813f", "copper": "#93512c", "red": "#c2291f",
           "cable": "#5b4f4c", "cord": "#1a1a1c", "hood": "#4a4244", "zinc": "#a9adb0", "label": "#8e8aa0", "white": "#dddcd6",
-          "button": "#433634", "fkey": "#221e1d", "redrib": "#a0262c", "brass": "#b7a878", "knob": "#262024", "coil": "#776d69", "lit": "#c6f23c"}  # fmt: skip
+          "button": "#433634", "fkey": "#221e1d", "redrib": "#a0262c", "brass": "#b7a878", "knob": "#262024", "coil": "#776d69", "lens": "#1c1a14"}  # fmt: skip
 
 LOGO_W, LOGO_H = 1350, 385
 
@@ -103,7 +103,7 @@ def outlined(s, h, k=26):
 
 def card_label(name):
     """24.5 x 34 mm: revision grid, card name, figure grid."""
-    im, d, k = sheet(24.5, 34, (112, 86, 95), 15)
+    im, d, k = sheet(24.5, 34, (108, 94, 99), 15)
     d.rectangle((0, 0, im.width - 1, im.height - 1), outline=(188, 176, 184), width=round(0.35 * k))
     t = round(0.25 * k)
 

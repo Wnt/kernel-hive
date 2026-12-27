@@ -13,7 +13,7 @@ from machines.presario5000_marks import COMPAQ, PRESARIO, SIDE_Q, ZERO
 SWATCH = {"dark": "#1b1c1f", "void": "#070708", "steel": "#aeaea9", "galv": "#a09f99", "bright": "#c6c4bb", "gold": "#b2924a",
           "label": "#a9904c", "black": "#121315", "latch": "#c9c4b6", "pinkgrey": "#d8d3cc", "tongue": "#a6a9a8", "teal": "#1c4a48",
           "purple": "#5b4c93", "green": "#2f9a6b", "lime": "#93b96a", "blue": "#5d96bd", "pink": "#c97f86", "usbw": "#e6e6e2",
-          "led": "#26331a", "ledgreen": "#6fb63a", "silver": "#989da3", "qblue": "#b4c1c6", "smoke": "#3f4349", "rubber": "#8d9088",
+          "led": "#26331a", "tray": "#2c2d2f", "well": "#121214", "flap": "#6e6a5f", "ledgreen": "#6fb63a", "silver": "#989da3", "qblue": "#b4c1c6", "smoke": "#2a2e34", "rubber": "#8d9088",
           "wheel": "#a5a49f", "ball": "#686b69", "base": "#b3b4bc", "field": "#a2a5ab", "nickel": "#c6cac9", "psu": "#afb3b3", "cover": "#c9c4b6", "cord": "#c5c3ba", "blank": "#ccc5a8", "recess": "#8f897b",
           "shade": "#777264", "cap": "#d9d5ca", "bright2": "#dcd8cd", "groove": "#96958f", "ledon": "#9cff3a", "salmon": "#cf9a86", "vcable": "#d6d5cf", "plugblue": "#1f45a8"}  # fmt: skip
 WX, WZ = (-94.0, 94.0), (-2.0, 380.0)  # what the window print covers, in the case's millimetres
@@ -81,7 +81,7 @@ def window(path):
 
 
 def zinc(path):
-    """Galvanised sheet, 200 x 400 mm: cool grey with a faint spangle of crystals."""
+    """Galvanised sheet, 200 x 400 mm: silvery grey with the fine weave of a rolled surface and barely any spangle (photos 13, 14)."""
     import numpy as np
 
     rng = np.random.default_rng(5320)
@@ -95,14 +95,17 @@ def zinc(path):
         near = d < best[y0:y1, x0:x1]
         best[y0:y1, x0:x1][near] = d[near]
         pick[y0:y1, x0:x1][near] = i
-    v = 1 + 0.022 * tone[pick] + rng.normal(0, 0.012, (h, w))
-    a = np.clip(np.array([198, 204, 207.0]) * v[..., None], 0, 255)
+    weave = 0.008 * np.repeat(rng.normal(0, 1, (h, w // 16)), 16, axis=1) + 0.008 * np.repeat(rng.normal(0, 1, (h // 16, w)), 16, axis=0)
+    v = 1 + 0.007 * tone[pick] + weave + rng.normal(0, 0.008, (h, w))
+    a = np.clip(np.array([214, 219, 217.0]) * v[..., None], 0, 255)
     art.Image.fromarray(a.astype("uint8")).save(path)
 
 
 def disc_logo(d, x, y, w, q, ink, extra=False):
     """The Compact Disc mark: COMPACT over the outlined, squared letters of disc."""
-    f = art.font("Helvetica:bold", w * 0.185 * q)
+    size = w * 0.185 * q  # the word stands right of the stem of the d
+    f = art.font("Helvetica:bold", size)
+    f = art.font("Helvetica:bold", size * 0.64 * w * q / f.getlength("COMPACT"))
     d.text(((x + w * 0.98) * q, (y + w * 0.17) * q), "COMPACT", font=f, fill=ink, anchor="rs")
     t, h = 0.075 * w * q, 0.42 * w
     lw = max(1, round(0.028 * w * q))

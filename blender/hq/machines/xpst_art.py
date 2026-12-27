@@ -11,13 +11,14 @@ import math
 import art
 
 INK = (30, 32, 38)
-BLUE = (68, 92, 160)
+BLUE = (54, 70, 146)
 GREY = (122, 126, 132)
 # plain small parts sample one patch each of the plate atlas: fewer materials, fewer draws
-SWATCH = {"dark": "#1a1b1d", "void": "#060607", "black": "#141416", "gold": "#b3924a", "silver": "#c9ccd1", "blue": "#4c66a8",
-          "psu": "#bcb8bb", "bracket": "#8d867b", "copper": "#b79a86", "red": "#c8372c", "cream": "#cfc8b2", "purple": "#4f42a6",
+SWATCH = {"dark": "#1a1b1d", "void": "#060607", "black": "#141416", "gold": "#b3924a", "silver": "#dcdee1", "blue": "#3a4a98",
+          "psu": "#bcb8bb", "bracket": "#b9b1a4", "copper": "#b79a86", "red": "#c8372c", "cream": "#cfc8b2", "purple": "#4f42a6",
           "teal": "#2d8f80", "vgablue": "#2b3f8c", "led": "#9fc22a", "ledoff": "#6e7068", "wheel": "#75777a", "brass": "#a58a4c",
-          "white": "#e4e2da", "rubber": "#5c6056", "ferrite": "#dcd7c8", "steelp": "#a9a9a6", "button": "#dcd7ca", "groove": "#77736a", "knobc": "#d8d2bf"}  # fmt: skip
+          "white": "#e4e2da", "rubber": "#5c6056", "ferrite": "#dcd7c8", "steelp": "#a9a9a6", "button": "#dcd7ca", "groove": "#77736a", "knobc": "#d8d2bf",
+          "baroff": "#47474a", "diagoff": "#4e494b", "tray": "#3a3b3f", "well": "#08080a", "doorback": "#8f8c84"}  # fmt: skip
 
 # x 0..1000 along the mark, y in the same unit from the top of the letters down
 D_OUT = [(0, 0), (160, 0), (205, 12), (238, 40), (262, 88), (267, 163), (246, 202), (214, 236), (170, 252), (0, 252)]
@@ -111,10 +112,28 @@ def badge_plate():
         x = (2.05, 6.15, 7.95, 12.7, 16.1, 19.4, 22.7, 24.7, 28.1)[i]
         for o, ink in ((0.13, (232, 236, 245)), (0.0, BLUE)):
             for q in range(-3, 4):  # the squeeze thins the stems: 0.3 mm wider again, 1.0 mm as on the plate
-                s.text(x - o + 0.05 * q, 5.96 - o, 6.2, c, "Nimbus Sans:bold", ink, wide=0.74)
+                s.text(x - o + 0.05 * q, 5.6 - o, 5.5, c, "Nimbus Sans:bold", ink, wide=0.84)
     for x, c in zip((5.97, 9.06, 12.06, 17.1, 20.1, 22.8, 25.6), "XPST500", strict=True):
-        s.text(x, 9.7, 3.45, c, "Nimbus Sans Narrow:bold", (74, 76, 84))
+        s.text(x, 9.7, 3.7, c, "Nimbus Sans Narrow:bold", (66, 68, 77))
     return s.done()
+
+
+def zinc(a, n=256):
+    """Tile for `speck`: galvanised sheet as on U1's rear, pale grey with soft clouds and fine rolling marks."""
+    import numpy as np
+
+    rng = np.random.default_rng(500)
+    fy, fx = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n, indexing="ij")
+
+    def cloud(sx, sy):  # smooth noise that joins at the edges
+        f = np.fft.fft2(rng.normal(0, 1, (n, n))) * np.exp(-((fx / sx) ** 2) - (fy / sy) ** 2)
+        v = np.fft.ifft2(f).real
+        return v / v.std()
+
+    v = 238 + 2.6 * cloud(9, 9) + 2.4 * cloud(26, 26) + 2.0 * cloud(6, 70) + rng.normal(0, 2, (n, n))
+    warm = 0.8 * cloud(7, 7)
+    rgb = np.stack([v + warm, v, v - 1 - warm], -1)
+    art.Image.fromarray(np.clip(rgb, 0, 255).astype("uint8")).save(f"{a}/xpst_zinc.png")
 
 
 def star(s, x, y, r, ink, turn=0.0):
@@ -164,9 +183,9 @@ def intel():
     ]
     s.line(pts, 0.75, c)
     s.line([(12.0, 4.0), (14.4, 4.3), (15.9, 5.4), (16.0, 7.0)], 0.75, c)
-    s.text(8.9, 10.7, 4.6, "intel", "URW Gothic:semibold", c, "ms")
+    s.text(8.6, 10.5, 3.8, "intel", "URW Gothic:semibold", c, "ms")
     s.text(14.7, 7.2, 1.5, "®", ink=c)
-    s.text(9.7, 15.0, 4.6, "inside", "URW Gothic:semibold", c, "ms")
+    s.text(9.5, 14.2, 3.7, "inside", "URW Gothic:semibold", c, "ms")
     s.text(1.6, 22.2, 3.1, "pentium", "Nimbus Sans", c, wide=1.1)
     s.text(14.0, 20.8, 1.2, "®", ink=c)
     for i in range(3):
@@ -494,7 +513,7 @@ def artwork(a):
         out["swatch"][n] = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
     at.im.convert("RGB").save(f"{a}/xpst_plates.png")
     for n, pic in (("dell", plain_logo(32, GREY)), ("dellk", plain_logo(26, (140, 142, 147), 30)),
-                   ("quietkey", words([(0.5, 5.6, 6.0, "QuietKey")], 25, 8, 24, (150, 152, 156), spec="URW Gothic:light")),
+                   ("quietkey", words([(0.5, 5.6, 6.0, "QuietKey")], 28, 8, 24, (150, 152, 156), spec="URW Gothic:light")),
                    ("microsoft", keys.microsoft()),
                    ("disc", emboss(15, 10, disc_mark, face=BODY)), ("dvd", emboss(18, 13, dvd_mark, face=BODY)),
                    ("phones", emboss(4, 4.4, phones)), ("wedge", emboss(5, 2.6, wedge)), ("eject", emboss(4, 2.8, eject)),

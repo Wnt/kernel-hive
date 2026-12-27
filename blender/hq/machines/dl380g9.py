@@ -10,6 +10,7 @@ from machines import dl380g9_art_desk as art_desk
 from machines import dl380g9_case as case
 from machines import dl380g9_desk as desk
 from machines import dl380g9_front as front
+from machines import dl380g9_live as live
 from machines import dl380g9_monitor as monitor
 from machines import dl380g9_rear as rear
 from machines.dl380g9_kit import B, F, IO, SEAM, block, cord
@@ -35,7 +36,9 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "galv": pl.material("galv", "#8f9394", 0.4, 0.6, normal=0.025, **g),
+        "galv": pl.material("galv", "#8f9394", 0.4, 0.4, normal=0.025, **g),
+        # the plates of the rear wall: as pale as the cover in every photo, though they face away from the light
+        "galvrear": pl.material("galvrear", "#bcc1c2", 0.42, 0.25, normal=0.025, **g),
         "steel": pl.material("steel", "#c6c7c8", 0.3, 0.8),
         "satin": pl.material("satin", "#8b8c8f", 0.44, 0.3, normal=0.03, **g),
         "black": pl.material("black", "#151618", 0.46, normal=0.05, **g),
@@ -63,7 +66,7 @@ def server(m, arts):
     case.tray(m, arts, by["case"], by["fill"])
     case.front_plate(m, arts, by["case"])
     front.front(m, arts, by)
-    rear.rear(m, arts, by)
+    rear.rear(m | {"galv": m["galvrear"]}, arts, by)
     return [o for k in by for o in by[k]], case.cover(m, arts)
 
 
@@ -134,8 +137,10 @@ def build(a, arts):
         ]
 
     ux, uy = AT_UNIT[:2]
+    groups = {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cords}
     return {
-        "groups": {"system": unit, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": cords},
+        "groups": groups,
+        "controls": live.controls(groups, live.LAMPS, live.PARTS),
         "glass": glass,
         "ground": paint(m["galv"]),
         "far": far,

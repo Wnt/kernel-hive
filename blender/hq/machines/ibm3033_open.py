@@ -42,7 +42,7 @@ MAINS = (
     "d_t_2a",
 )
 DECK = ("deck", "blank", "tongue", "rivet", "insulator", "bnc", "bncpin", "bncwell", "lug", "disc", "dflange", "dshell", "d_dfemale", "post", "ridge")  # fmt: skip
-FRONT = ("rim", "panel", "badge", "d_lights", "lamp", "rocker", "d_rocker", "d_model", "d_badge", "blankwindow", "d_module", "switch", "shade",
+FRONT = ("rim", "panel", "badge", "d_lights", "lens_1", "lens_2", "lamp", "rocker", "d_rocker", "d_model", "d_badge", "blankwindow", "d_module", "switch", "shade",
          "collar", "knob", "d_contrast", "d_bright", "lever")  # fmt: skip
 
 

@@ -9,3 +9,4 @@ Chosen over the Compaq 151FS because its name is printed in grey on the case col
 | Whole display | 368 x 373 x 384.5 mm | `gateway.sources.md` | as there: outer size MEASURED on the Sony twin, rear of the foot ESTIMATE |
 | Captive video cable | with the bebox model, `bebox_desk.py`; only its short boot is here | - | - |
 | Mains cord | left out | - | - |
+| `lamp_monitor`, `lamp_saving`, `flap_monitor` | the two lamps and the control door, from `gateway_live.py` | `gateway.sources.md`, "Lamps and parts that open" | as there |

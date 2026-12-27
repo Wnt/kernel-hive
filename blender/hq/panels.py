@@ -18,6 +18,7 @@ hold group, order, axis, deg and move in glTF axes and metres (x right, y up, z 
 Keys that a visitor presses can be nodes of their own in near.glb: kit["controls"], see `loosen`. Their objects stay in
 their group or panel as well, so that nothing else changes:
   "controls": {"key_a": {"of": "phone", "parts": [...], "at": (x, y, z), "under": "keys", "press": (0, 0, -0.5)}}
+Lamps and parts that open are controls too: docs/lab/HQ-LIVE-PARTS.md.
 """
 
 import json
@@ -58,6 +59,44 @@ def tag_controls(controls, group):
                 ob.data.attributes.new("control", "INT", "FACE").data.foreach_set("value", [i] * len(ob.data.polygons))
 
 
+def apart(groups, controls, by=1000.0):
+    """Lift everything that opens clear of the machine while the shade is baked, so that what a shut door hides does not
+    come out black, nor the inside of the door. Call the function it returns to put it all back.
+
+    A step is at least the height of the machine: a door that hung before the top of a tall cabinet would blacken it."""
+    lifted = []
+    if any("open" in d for d in controls.values()):
+        by = max(by, *(v.co.z for o in groups for v in o.data.vertices))
+    for i, d in enumerate(controls.values(), 1):
+        ob = next(o for o in groups if o.name == d["of"])
+        if "open" in d:
+            faces = ob.data.attributes["control"].data
+            lifted.append((ob.data, sorted({v for p in ob.data.polygons if faces[p.index].value == i for v in p.vertices}), i * by))
+
+    def lift(sign):
+        for me, corners, z in lifted:
+            for v in corners:
+                me.vertices[v].co.z += sign * z
+
+    lift(1)
+    return lambda: lift(-1)
+
+
+def blend(img, shut):
+    """The shade with everything open, `img`, only where the shut machine is all but black (behind doors, inside of lids);
+    the outside keeps the shade it has when `shut`, so that a door is no lighter than the case round it."""
+    import numpy as np
+
+    a, b = (np.empty(len(i.pixels), np.float32) for i in (img, shut))
+    img.pixels.foreach_get(a)
+    shut.pixels.foreach_get(b)
+    part = np.clip((b / np.maximum(a, 0.02) - 0.25) / 0.25, 0, 1)
+    img.pixels.foreach_set(a + (b - a) * part)
+    img.update()
+    img.save()
+    bpy.data.images.remove(shut)
+
+
 def loosen(groups, controls):
     """Cut the controls loose from the joined and shaded groups: they keep their share of the shade map.
 
@@ -78,6 +117,13 @@ def loosen(groups, controls):
         about = {k: gl(d[k]) for k in ("press",) if k in d}
         if "tilt" in d:
             about["tilt"] = {way: [*gl(axis), deg] for way, (axis, deg) in d["tilt"].items()}
+        about |= {k: d[k] for k in ("on", "red", "amber", "name", "works", "behind", "rides") if k in d}
+        if opens := d.get("open"):
+            about["open"] = {k: gl(opens[k]) for k in ("move", "axis") if k in opens} | {
+                k: opens[k] for k in ("deg", "time") if k in opens
+            }
+        if about.keys() & {"on", "open", "works"} or name.startswith("button_"):
+            about["of"] = d["of"]  # what a unit that opens replaces goes away with it
         if about:
             p["hq"] = json.dumps(about)
         if home := d.get("under"):

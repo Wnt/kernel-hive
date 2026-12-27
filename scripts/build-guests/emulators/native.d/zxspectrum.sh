@@ -9,7 +9,7 @@ NATIVE_DRIVER=spectrum
 NATIVE_SUBTARGET=spectrum
 NATIVE_SOURCES=src/mame/sinclair/spectrum.cpp
 NATIVE_GEOM=1024x768
-NATIVE_MAME_ARGS=(-bios en)
+NATIVE_MAME_ARGS=(-bios en -exp opus)
 
 native_stage_roms() {
   local roms="$1"
@@ -20,6 +20,10 @@ native_stage_roms() {
   find "$scratch/deb" -type f -exec cp {} "$scratch/" \;
   python3 "$HERE/../../debridge-convert/stage-romset.py" \
     "$OUT" spectrum "$scratch" "$roms" spectrum
+  # The Opus Discovery's own ROM (its 2.2 is MAME's default), from MAME's merged spectrum_opus.zip.
+  local opus=/data/assets-staging/zxspectrum/opus-22.rom
+  echo "0eee1c503f71709fce8b7560dadc2d07d15edb80  $opus" | sha1sum -c --quiet || die "wrong or missing $opus"
+  install -D -m 0644 "$opus" "$roms/spectrum_opus/opus-22.rom"
 }
 
 # Power-on is the machine's own WHITE paper across the whole raster with the

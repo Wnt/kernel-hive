@@ -180,6 +180,14 @@ Two goldens exist, one combination each with the same binary and device set:
 | `amix-system.hdf.golden-unified-20260901` | `X -tiga` on the A2410 | 1024×768, depth 8 | `/data/vms/sandbox/amix/rig/`, sha256 `0da364ed…` — shipped 2026-09-01: the colour golden plus the pointer network, `xhost +slirphost` in both `/etc/kh-xsession` and `/etc/kh-xsession.mono`; halted per the bake rule |
 | **`amix-system.hdf.golden-scene-20260902`** | `X -tiga` on the A2410 | 1024×768, depth 8 | `/data/vms/sandbox/amix/rig/`, sha256 `8c2e175c…` — **the one to ship**: the unified golden with the deterministic `/etc/kh-xsession` (olwm first, xterm frame over the origin); the previous session kept as `/etc/kh-xsession.20260901`; halted per the bake rule |
 
+- **Since 2026-12-26** the installed golden (sha256 `bcf4d862…`) also starts
+  `xedit -geometry 486x270+20+440` after the calculator, so a visitor has a page to type on.
+  It was baked by the rule below: change `/etc/kh-xsession` in the guest, halt, copy the disk.
+  The one before is `disk/amix-system.hdf.golden.bak-20261226-era-apps`. X11's `bitmap` is no
+  drawing program for this machine: it hangs `X -tiga`.
+- **A test rig must not run the station's own `x11-runtime.sh`.** The script has the live
+  station's directory written into it, and starting it clears that station's scratch
+  directory and pidfile.
 - Ready state (both): the OPEN LOOK desktop, up **without a login**, holding an
   xterm titled `Amiga UNIX 2.1` that opens with
   `UNIX_System_V amix 4.0 2.1 0800430 Amiga (Unlimited) m68k` over a root shell,

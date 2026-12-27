@@ -21,6 +21,7 @@ from machines import dim8100_case as case
 from machines import dim8100_e770 as mon
 from machines import dim8100_front as front
 from machines import dim8100_kbd as kbd
+from machines import dim8100_live as live
 from machines import dim8100_mouse as mouse
 from machines import dim8100_rear as rear
 from machines import paint, place
@@ -39,9 +40,10 @@ def materials(a):
     g = {"grain": a}
     m = {
         "case": pl.material("case", "#34363e", 0.52, normal=0.4, **g),
-        "silver": pl.material("silver", "#b3b5b9", 0.4, 0.35),
+        "silver": pl.material("silver", "#a9abaf", 0.42, 0.35, speck=f"{a}/dim_flake.png", **g, normal=0.06),  # paint with metal flakes
+        "mousesilver": pl.material("mousesilver", "#b3b5b9", 0.4, 0.35),
         "button": pl.material("button", "#6a6d73", 0.36, 0.4),
-        "mbutton": pl.material("mbutton", "#b2b3b7", 0.42, 0.1),
+        "mbutton": pl.material("mbutton", "#a3a5aa", 0.42, 0.1),
         "drive": pl.material("drive", "#2b2d33", 0.62, normal=0.15, **g),
         "sheet": pl.material("sheet", "#c6cecb", 0.45, 0.15),
         "zinc": pl.material("zinc", "#a3afac", 0.4, 0.3),
@@ -55,6 +57,8 @@ def materials(a):
         "screen": pl.material("screen", "#1b1d1e", 0.1),
         "tube": pl.material("tube", "#1b1d1e", 0.1),
     }
+    m["bare"] = pl.material("bare", "#ffffff", 0.5, tex=f"{a}/dim_plates.png")  # `plate` without the baked shade
+    m["bare"]["noao"] = 1
     m["print"], m["chrome"] = m["plate"], m["decal"]
     for n, c in print_art.SWATCH.items():  # all end up in `plate`, see cbm.swatch
         m[n] = pl.material(n, c, 0.5)
@@ -149,16 +153,19 @@ def build(a, arts):
     body = right + case.chassis(m) + case.foot(m) + front.drives(m, arts) + rear.rear(m, arts)
     screen_parts, glass = mon.monitor(m, arts)
     keys = kbd.keyboard(m, arts)
-    rat = mouse.mouse(m, arts)
+    rat = mouse.mouse(m | {"silver": m["mousesilver"]}, arts)
     place([*left, *face, *body], TOWER)
     place([*screen_parts, glass], MON)
     place(keys, KEYS)
     place(rat, MOUSE, 180)
     cords = cables(m, arts)
+    cbm.swatch(body, {n: arts["swatch"][n] for n in live.BARE}, m["bare"])
     for group in (left, face, body, screen_parts, keys, rat, cords):
         cbm.swatch(group, arts["swatch"], m["plate"])
     x, y, z = TOWER
+    works = live.controls({"system": [*body, *face], "monitor": screen_parts, "keyboard": keys})
     return {
+        "controls": works,
         "groups": {"system": body, "monitor": screen_parts, "keyboard": keys, "mouse": rat, "cables": cords},
         "glass": glass, "ground": paint(m["case"]), "far": lambda: far_solids(m), "far_size": 2048, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "monitor": (2048, 2048), "keyboard": (2048, 1024), "mouse": (512, 512)},

@@ -38,13 +38,15 @@ from http.cookies import CookieError, SimpleCookie
 from urllib.parse import parse_qs, urlparse
 
 import hostload
+import hosts
+import loadtest
 import mfp_route
 import signal_route
 import visits
 from auth import audience, gate
 from auth import routes as auth_routes
 from clientip import client_ip
-from config import HOSTLOAD_DB, PUBLIC_HOST, TURNS_STATE, VISITS_DB, WEBROOT
+from config import HOSTLOAD_DB, TURNS_STATE, VISITS_DB, WEBROOT
 from links import Links
 from static_files import MIME
 from turns import Turns
@@ -90,7 +92,7 @@ class Capacity:
         self.load = load
         self.saturation = None
         self.turns = Turns(self._turns_on, self.host_full, shared=SHARED)
-        self.door = visits.Door(None, PUBLIC_HOST)
+        self.door = visits.Door(None, hosts.ours())
         self._state = state
         #: What keeps a caller from a machine altogether (serve/station_access.py).
         self.closed = lambda _handler, _station: ""
@@ -100,9 +102,9 @@ class Capacity:
         self.limits = limits
         if self.load is None:
             self.load = hostload.HostLoad(HOSTLOAD_DB)
-        self.door.store = visits.Visits(VISITS_DB)
+        self.door.store = visits.Visits(VISITS_DB, before=hosts.PASSKEY_HOST)
         self.door.links = Links(limits.store, gate, WEBROOT)
-        self.saturation = hostload.Saturation(self.load, limits.cpu_limit)
+        self.saturation = hostload.Saturation(self.load, limits.wait_limit)
         self._restore()
         run(self.load, self._after_reading)
 
@@ -208,7 +210,7 @@ class Capacity:
         return reply(200, out, {"Set-Cookie": who.cookie} if who.cookie else None)
 
     def visit(self, handler, auth) -> None:
-        """POST /visit {from, via, hall, did, as}: a page is open and looked at (serve/visits.py)."""
+        """POST /visit {from, via, came, hall, did, as}: a page is open and looked at (serve/visits.py)."""
         body, err = handler.read_json_body(4096)
         if err or not isinstance(body, dict):
             return handler._send(400, json.dumps({"error": "expected an object"}), MIME[".json"], cache=False)
@@ -218,7 +220,8 @@ class Capacity:
             cookie = who.cookie
             self.door.note(handler, who.id, who.role, _address(handler), body)
         extra = {"Set-Cookie": cookie} if cookie else None
-        return handler._send(200, json.dumps({"ok": True}), MIME[".json"], cache=False, extra=extra)
+        said = {"ok": True, "counted": False} if loadtest.is_test(handler.headers) else {"ok": True}
+        return handler._send(200, json.dumps(said), MIME[".json"], cache=False, extra=extra)
 
     def used(self, handler, user, body: dict) -> None:
         """The clicks and key presses of a /usage report, beside usage.py's own totals."""
@@ -231,7 +234,7 @@ class Capacity:
 
     def touched(self, handler, auth, station: str) -> bool:
         """Something was done to the printer (its panel, a door, its print button) or to a machine's reset."""
-        if not handler.public or self.door.store is None:
+        if not handler.public or self.door.store is None or loadtest.is_test(handler.headers):
             return False
         who = self._visitor(handler, self._user(handler, auth))
         return not who.cookie and self.door.store.touched(who.id, station)
@@ -296,6 +299,8 @@ class Capacity:
             "turnsReady": TURNS_READY,
             "hostFull": self.saturation.is_full(),
             "now": self.load.now(),
+            "waiting": self.load.waiting(),
+            "opensBelow": round(self.limits.wait_limit() * hostload.RELEASE_SHARE),
             "tenMinutes": self.load.ten_minutes(),
             "live": self.turns.summary(),
         }

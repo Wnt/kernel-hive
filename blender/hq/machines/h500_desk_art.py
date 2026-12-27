@@ -210,11 +210,19 @@ def keyboard_top():
         b.box(a - 0.9, c - 0.8, d + 0.9, e + 1.0, (13, 13, 14), 1.9)
         b.box(a + 0.1, c + 0.1, d - 0.1, e - 0.1, (47, 47, 49), 1.3)
         legend(b, a, c, d - a, e - c, s)
-    for x, q in ((1493, "1"), (1569, "A"), (1646, "v")):  # num, caps and scroll lock
+    for x, q in ((1493, "9"), (1569, "A"), (1646, "")):  # num, caps and scroll lock, the last with an arrow up and down
         cx, cy = mm(x, 87)
         lock(b, cx, cy, (206, 208, 211), 1.25)
-        b.text(q, cx, cy + 0.95, 0.95, (30, 30, 32), "Inter:bold")
-        b.dot(*mm(x, 102), 0.36, (210, 212, 216))
+        if q:
+            b.text(q, cx, cy + 0.95, 0.95, (30, 30, 32), "Inter:bold")
+        else:
+            b.line([(cx, cy + 0.5), (cx, cy + 1.4)], (30, 30, 32), 0.16)
+            for s in (-1, 1):
+                b.poly(
+                    [(cx, cy + 0.95 + s * 0.72), (cx - 0.32, cy + 0.95 + s * 0.36), (cx + 0.32, cy + 0.95 + s * 0.36)],
+                    (30, 30, 32),
+                )
+        b.dot(*mm(x, 102), 0.62, (16, 16, 17))  # the lamp sits in a small dark hole (kb216-oikea-paa)
     cx, cy = mm(1724, 69)
     b.dot(cx, cy, 7.7, (20, 20, 21))
     b.ring(cx, cy, 7.6, 0.55, (104, 105, 109))

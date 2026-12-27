@@ -14,8 +14,8 @@ TOP = 15
 RECENT = 200
 LOG = 1500
 #: visit columns, in the order `read` selects them
-ID, WHO, KIND, START, LAST, COUNTRY, DEVICE, SOURCE, WAITED, HALL, VIA = range(11)
-_COLUMNS = "id, visitor, kind, start, last, country, device, source, waited, hall, via"
+ID, WHO, KIND, START, LAST, COUNTRY, DEVICE, SOURCE, WAITED, HALL, VIA, HOST = range(12)
+_COLUMNS = "id, visitor, kind, start, last, country, device, source, waited, hall, via, host"
 _WAY = (
     "SELECT visitor, via, source FROM visit WHERE (via != '' OR source != '')"
     " AND visitor IN (SELECT visitor FROM visit WHERE last >= ?) ORDER BY id"
@@ -102,6 +102,7 @@ def shape(rows: dict, bars_at: range, links: dict[str, str], way, here: set, at_
         ],
         "countries": _count(chosen, COUNTRY),
         "devices": _count(chosen, DEVICE),
+        "hosts": _count(chosen, HOST),
         "ways": ways,
         "did": deeds.by_kind(did, people),
         "paths": deeds.paths(did),
@@ -170,6 +171,7 @@ def _row(v, brought, nth: int) -> dict:
         "last": v[LAST],
         "country": v[COUNTRY],
         "device": v[DEVICE],
+        "host": v[HOST],
         "link": link,
         "site": site,
         "hall": bool(v[HALL]),

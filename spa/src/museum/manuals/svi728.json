@@ -54,6 +54,25 @@
       ]
     },
     {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "There is a cassette in the recorder: Compor, a word processor from Philips. A tape is slow. Type this, and wait two and a half minutes:"
+        },
+        {
+          "type": [
+            "BLOAD\"CAS:\",R"
+          ]
+        },
+        {
+          "p": "The screen says nothing while the tape runs. When a ruler appears at the top, write your letter. Enter ends a line, and F5 shows the commands."
+        },
+        {
+          "note": "Restore, in the museum's menu, winds the tape back and brings BASIC."
+        }
+      ]
+    },
+    {
       "heading": "String art",
       "blocks": [
         {

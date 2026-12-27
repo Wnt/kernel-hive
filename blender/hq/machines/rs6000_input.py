@@ -13,11 +13,11 @@ import geo
 import keyboard as kb
 import ports
 
-from machines import place
+from machines import ibm_live, place
 from machines import rs6000_art as print_art
 from machines import valuepoint_modelm as kbd
 
-KEYS = (-300, -392, 0)
+KEYS = (-345, -392, 0)  # clear of the front door when it lies open
 MOUSE = (62, -400, 0)
 GREEN, BROWN = (40, 130, 92), (122, 88, 92)
 SWATCH = {
@@ -115,7 +115,7 @@ def keyboard(m, arts):
         parts = kbd.keyboard(m, arts)
     finally:
         kb.caps, kbd.keys = caps, plain
-    return [p for p in parts if not p.name.startswith(("p_vp_klabel", "kslit"))]
+    return [p for p in parts if not p.name.startswith(("p_vp_klabel", "kslit"))] + ibm_live.lock_lamps(m, arts)
 
 
 # --- mouse ------------------------------------------------------------------
@@ -190,10 +190,10 @@ def letters(m, h):
 def mouse(m):
     base = geo.loft(
         "mbase",
-        [ring(4.0, 0.8), ring(2.0, 1.4), ring(0.5, 5), ring(0.2, SPLIT - 0.3), ring(2.0, SPLIT + 3)],
+        [ring(4.0, 0.8), ring(2.0, 1.4), ring(0.5, 5), ring(0.2, SPLIT - 1.0), ring(0.2, SPLIT - 0.3), ring(2.0, SPLIT + 3)],
         m["ivory"],
     )
-    rim = [ring(1.2, SPLIT - 0.5), ring(0.3, SPLIT - 0.5), ring(0, SPLIT)]
+    rim = [ring(1.2, SPLIT - 0.5), ring(0.3, SPLIT - 0.5), ring(0, SPLIT), ring(0, SPLIT + 0.9)]
     for q in range(1, 6):
         t = math.pi / 2 * q / 5
         rim.append(ring(7.0 * (1 - math.cos(t)), 0, crown(0.45 + 0.55 * math.sin(t))))

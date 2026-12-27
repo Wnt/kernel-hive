@@ -160,7 +160,7 @@ def open_kit(a, arts):
           note="Drives the picture tube and makes the direct voltages. The white lever sets the brightness."),
         P("heatsink", "Heat sink", new["sink"], [], "board_monitor", ao=(256, 256), note="Carries heat from the power transistors to the steel back plate."),
         P("connector_supply", "Supply plugs", new["supply"], [turned(5, (0, 0, 24), (0, 0.12)), op.move(5, (0, 16, 0), (0.1, 0.22)), op.move(5, (0, 24, -17.6), (0.88, 1))], "board_dp", note="Two ribbons of wire bring power from the monitor board."),
-        P("connector_keyboard", "Keyboard plug", new["keyplug"], [turned(5, (0, 0, 26), (0, 0.12)), turned(5, (106, 0, 0), (0.1, 0.2)), turned(5, (0, -60, -20), (0.18, 0.26)), op.move(7, (202, 0, 0), (0.3, 0.6)), op.move(7, (0, -18.8, 79.8), (0.6, 0.9))], "keyboard", note="Joins the keyboard to the logic boards."),
+        P("connector_keyboard", "Keyboard plug", new["keyplug"], [turned(5, (0, 0, 26), (0, 0.12)), turned(5, (106, 0, 0), (0.1, 0.2)), turned(5, (0, -60, -20), (0.18, 0.26)), op.move(7, (300, 0, 0), (0.3, 0.6)), op.move(7, (0, -18.8, 79.8), (0.6, 0.9))], "keyboard", note="Joins the keyboard to the logic boards."),
         P("connector_neck", "Tube socket", new["neck"], [op.move(6, (0, 26, -5.3), (0, 0.18)), op.move(6, (0, 67, -92), (0.5, 1))], "board_monitor", note="Fits over the pins at the end of the tube and feeds the electron gun."),
         P("connector_yoke", "Yoke plug", new["yokemate"], [op.move(6, (0, 9, 0), (0, 0.18)), op.move(6, (0, 41.5, -57), (0.5, 1))], "board_monitor", note="Joins the monitor board to the coils on the neck of the tube."),
         P("connector_transformer", "Transformer plug", new["supplymate"], [op.move(6, (-22, 10, 0), (0, 0.18)), op.move(6, (0, 8.7, -46), (0.5, 1))], "board_monitor", note="Brings the low voltages of the transformer to the board."),
@@ -192,8 +192,8 @@ def open_kit(a, arts):
          "b": end("board_dp", (d, lay.DP_Y + lay.DP_D - 1, lay.LOGIC_Z - 4), (0, 1, -0.2), (1.4, 0, 0)), "reach": [22, 20]} for s, d in pairs
     ]  # fmt: skip
     cables += [
-        {"wires": [*rib, "#1d1d1f"], "r": 0.8, "a": end("connector_keyboard", (px - lay.HALF, lay.RUT_Y + py, lay.LOGIC_Z - 17), (1, -0.1, -0.35), (0, 2.6, 0)),
-         "b": end("keyboard", (208, 160, 113), (1, 0.1, -0.2), (0, 1.4, 0.3)), "reach": [108, 75]},
+        {"wires": [*rib, "#1d1d1f"], "r": 0.8, "a": end("connector_keyboard", (px - lay.HALF, lay.RUT_Y + py, lay.LOGIC_Z - 17), (0.32, 0.4, 0.86), (0, 2.6, 0)),
+         "b": end("keyboard", (208, 160, 113), (0.58, 0.38, 0.72), (0, 1.4, 0.3)), "reach": [168, 41]},
         {"wires": ["#1d1d1f", "#b0302a", "#dedcd2", "#4a5ea0", "#6a4630", "#d2b232"], "r": 0.95, "a": end("connector_neck", neck, (0, 1, -0.4), (2.6, 0, 0)),
          "b": end("board_monitor", (-88, lay.MON_Y - 3, 150), (0, -1, 0), (3, 0, 0)), "reach": [40, 50]},
         {"wires": ["#4a5ea0", "#dedcd2", "#b0302a", "#1d1d1f"], "r": 0.95, "a": end("connector_yoke", (-9, 523, 139), (0, 1, 0.1), (2.4, 0, 0)),

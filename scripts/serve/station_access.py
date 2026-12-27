@@ -11,8 +11,8 @@ The positions are auth/machines.py's; this is what they mean:
             marker file keeps the unit from starting until the machine is put back,
             also after a reboot.
 
-Refused are its signaling document, the WebRTC offer, its reset and the printer's
-hardware plane; POST /turn answers with the position (capacity.py), which is how a
+Refused are its signaling document, the WebRTC offer, its reset, what it printed
+and the printer's hardware plane; POST /turn answers with the position (capacity.py), which is how a
 page that is open at the machine learns of it. In either position there are no
 walk-in copies of it. Its page, pictures, card and boot film stay. A page learns
 what is closed to its visitor from /auth/state.
@@ -34,7 +34,9 @@ from auth.machines import EVERYONE, NOBODY, POSITIONS, MachineAccess
 from static_files import MIME
 
 _ID = "([a-z0-9][a-z0-9-]*)"
-_USES = re.compile(rf"/(?:signal/{_ID}\.json|webrtc/{_ID}/offer|restore/{_ID}/?|mfp/{_ID}/.*)")
+_USES = re.compile(
+    rf"/(?:signal/{_ID}\.json|webrtc/{_ID}/offer|restore/{_ID}/?|prints/{_ID}(?:\.[a-z0-9]+)?(?:/.*)?|mfp/{_ID}/.*)"
+)
 
 
 class StationAccess:

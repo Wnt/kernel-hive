@@ -21,6 +21,7 @@ import ports
 from machines import fuel_art as print_art
 from machines import fuel_front as front
 from machines import fuel_keys as desk
+from machines import fuel_live
 from machines import fuel_rear as rear
 from machines import paint, place
 from machines.fuel_inside import open_art, open_kit
@@ -51,7 +52,7 @@ def materials(a):
     g = {"grain": a}
     sheet = f"{a}/fuel_plates.png"
     m = {
-        "red": pl.material("red", "#9c2c39", 0.6, normal=0.2, **g),
+        "red": pl.material("red", "#8f2734", 0.6, normal=0.2, **g),
         "panel": pl.material("panel", "#9a3150", 0.6, normal=0.18, **g),
         "kbd": pl.material("kbd", "#45474b", 0.56, normal=0.2, **g),
         "slate": pl.material("slate", "#4b4e58", 0.56, normal=0.2, **g),
@@ -147,7 +148,7 @@ def far_solids(m):
 
 def build(a, arts):
     m = materials(a)
-    door = rear.named(front.door(m, arts), "door")
+    door = fuel_live.tag("door_front", *rear.named(front.door(m, arts), "door"))
     bezel = []
     for n, obs in (("frame", front.frame(m, arts)), ("strip", front.strip(m, arts)), ("lower", front.lower(m)), ("lens", front.lens(m, arts)),
                    ("grille", front.grille(m, print_art.TILE)), ("base", front.base(m))):  # fmt: skip
@@ -158,7 +159,7 @@ def build(a, arts):
     body = cdrom + rear.chassis(m, arts) + rear.cover(m) + rear.psu(m, arts) + rear.io_panel(m, arts) + rear.pci_cover(m, arts)
     for i in range(1, 5):
         body += rear.pci_blank(m, i)
-    body += rear.gfx_bracket(m, arts) + rear.rear_fan(m) + rear.fills(m)
+    body += rear.gfx_bracket(m, arts) + rear.rear_fan(m) + rear.fills(m) + fuel_live.tray(m) + fuel_live.well(m)
     bezel += bay_cover
     place([*door, *bezel, *side, *screws, *body], TOWER)
     keyboard = place(desk.keyboard(m, arts), KEYS)
@@ -176,6 +177,7 @@ def build(a, arts):
     return {
         "groups": {"system": body, "keyboard": keyboard, "mouse": mouse, "cables": cables}, "ground": paint(m["panel"]), "far": lambda: far_solids(m),
         "ao_size": {"system": (4096, 4096), "keyboard": (2048, 2048), "mouse": (1024, 1024)},
+        "controls": fuel_live.controls(TOWER, [*body, *bezel, *door], keyboard),
         "panels": {
             "panel_screws": {"of": "system", "parts": screws, "pivot": (tx - 97, ty + D, 240), "move": (-230, 65, 0), "order": 1},
             "panel_side": {"of": "system", "parts": side, "pivot": (tx - 105, ty + 270, 240), "move": (-230, 40, 0), "order": 2},

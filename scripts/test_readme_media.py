@@ -117,7 +117,7 @@ class RenderLineupHtmlTests(unittest.TestCase):
     def test_contains_link_and_image_per_station(self):
         rows = [_row("winnt", 1993), _row("solaris", 1995)]
         html = lib.render_lineup_html(rows)
-        self.assertIn("https://kernelhive.madekivi.fi/os/winnt", html)
+        self.assertIn("https://kernelhive.fi/os/winnt", html)
         self.assertIn("spa/public/posters/winnt/desktop.webp", html)
         self.assertIn("WINNT · 1993", html)
 

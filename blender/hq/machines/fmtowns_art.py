@@ -18,9 +18,9 @@ CAP = {"g": (88, 88, 86), "k": (36, 37, 39)}
 SWATCH = {
     "smooth": "#5b5d63", "groove": "#1c1d1f", "dark": "#232427", "black": "#0e0e10", "void": "#050506", "drive": "#5a584e", "driveslot": "#2c2a25",
     "zinc": "#bcbdbc", "chassis": "#8f9493", "cream": "#d9cf9e", "red": "#a3202a", "brass": "#8f7d55", "flap": "#55554c", "blue": "#5b76b8", "lens": "#0d1410",
-    "ledoff": "#3b3330", "white": "#c9cac8", "mouse": "#63635f", "mouseplug": "#595d60", "gliss": "#a9abb2", "feet": "#34363a",
+    "ledoff": "#3a3836", "white": "#c9cac8", "mouse": "#63635f", "mouseplug": "#595d60", "gliss": "#a9abb2", "feet": "#34363a",
 }  # fmt: skip
-GLOSSY = {"gblack": "#08080a", "gdark": "#1b1c1f", "lampon": "#4fe04a", "gsteel": "#8f8d86"}
+GLOSSY = {"gblack": "#08080a", "gdark": "#1b1c1f", "lampoff": "#2f5233", "levoff": "#2d3430", "cdoff": "#3b423d", "smoked": "#1c1817", "gsteel": "#8f8d86"}
 SS = 3
 
 
@@ -443,9 +443,6 @@ def artwork(a, keys, top):
     tri = art.Image.new("L", (120, 90), 0)
     art.ImageDraw.Draw(tri).polygon([(4, 45), (116, 6), (116, 84)], fill=255)
     put("tri", inked(shrink(tri, 60, 45), (92, 128, 214)), 24)
-    frame = art.Image.new("L", (17 * 24, 6 * 24), 0)
-    art.ImageDraw.Draw(frame).rectangle((3, 3, 17 * 24 - 4, 6 * 24 - 4), outline=255, width=4)
-    put("cdwin", inked(frame, (44, 45, 49)), 24)
     signs = {n: art.Image.new("L", (160, 160), 0) for n in ("turn", "sun", "half")}  # moulded over the display's knobs
     d = art.ImageDraw.Draw(signs["turn"])
     d.ellipse((38, 38, 122, 122), outline=255, width=9)

@@ -55,6 +55,7 @@ Photo numbers are listing/picture. They were compared locally only; none is in t
 | Mask | 301 x 236 mm outside, lip on the glass | /01, /03 | SCALED |
 | Badge, stripes, MADE IN ENGLAND | traced | /02 | SCALED |
 | Programme keys, selectors, POWER | eight keys in two parts with a step, red mark on key 1 above the middle; two; POWER a wedge 5 to 7 mm proud | /01 to /04 | SCALED; key depths ESTIMATE |
+| Lamp of the chosen programme `lamp_monitor` | red mark in key 1, dark while the set is off | 366734145121/01 to /03: the set runs and only key 1 shows the bright mark; the programme is chosen with the electronic selector beside it | place SCALED; that it is a lamp is inferred from these photos, lit colour #ff2436 by eye: ESTIMATE |
 | Knobs | four, shafts level at 30.6 mm, 6.9 mm thick, tips 25 mm in front of the frame; the wells lie in the leaning panel | /01, /03, /04 | SCALED: 2 mm between photos |
 | Lettering of the control panel | 2.6 mm high, drawn stroke by stroke | /01, /03 | SCALED |
 | Speaker field | 23 slots, left flank, blind outside an oval opening 56 mm wide with a rib at its middle | /07 | SCALED; slot depth ESTIMATE |
@@ -86,4 +87,8 @@ Files: `spectrum_layout.py` (places), `spectrum_inart.py` (artwork), `spectrum_o
 | Keyboard membrane, printed face; underside of the rubber mat | no photo found; 8 half rows by 5 columns is how the keyboard is read | ESTIMATE, picture asked for |
 | Posts in the base | places from the screws; no photo of an empty base | shape ESTIMATE |
 
-The closed model draws the board's rear edge 3.5 mm further back (y = 142.4) and its contacts gold; the photo has them bright tin. The opened file follows the photo.
+The closed model draws the board's rear edge 3.5 mm further back (y = 142.4) than the photo; the opened file follows the photo. The contacts are bright tin in both.
+
+## Lamps and parts that open
+
+The computer has no lamp and nothing on it opens; the only lamp is that of the television (`lamp_monitor`, table above).

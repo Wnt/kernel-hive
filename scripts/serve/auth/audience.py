@@ -38,7 +38,7 @@ VIEWER_PATHS = frozenset(
     }
 )
 #: Every feature of the emulated printer is for every invited visitor (mfp_route.py).
-VIEWER_PREFIXES = ("/os/", "/mfp/", "/restore/")
+VIEWER_PREFIXES = ("/os/", "/mfp/", "/restore/", "/prints/")
 
 #: What the open collection adds beside the listed stations themselves. A list of
 #: its own, not the viewer's: a route named for invited people does not reach
@@ -66,7 +66,10 @@ GUEST_PATHS = frozenset(
     }
 )
 #: `/walkin/play/<os>` is a published address; the app sends it on to `/os/<os>`.
-GUEST_PREFIXES = ("/walkin/play/",)
+GUEST_PREFIXES = ("/walkin/play/", "/prints/")
+#: The page of a station whose place another one took: the app sends it on to the
+#: successor (spa/src/data/moved.ts). The page only, not the old station's stream.
+MOVED_PAGES = frozenset({"/os/irix"})
 
 # One station's stream: its page, its signalling document and its WebRTC offer.
 # The index of all of them is not one station's.
@@ -133,7 +136,7 @@ class Collection:
     def allows(self, path: str) -> bool:
         if not self._is_open():
             return False
-        if path in GUEST_PATHS or path.startswith(GUEST_PREFIXES):
+        if path in GUEST_PATHS or path in MOVED_PAGES or path.startswith(GUEST_PREFIXES):
             return True
         extra = _STATION_EXTRA.fullmatch(path)
         station = extra.group(extra.lastindex) if extra else station_of(path)

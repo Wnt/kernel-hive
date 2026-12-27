@@ -52,7 +52,11 @@ through 60 s. **Boot ≤ 2 s.**
 ## Reset and fixture
 
 `resetMode=relaunch`, no statefile: kill by `mame.pid`, `rm -rf work/`,
-relaunch the release sysout. Fixture = the default greet scene: white root,
+relaunch the release sysout. `nspawn-inner.sh` writes `work/INIT`, which the greet
+loads: it opens a TEdit window "Letter" at the lower right and a Sketch window
+beside it. The file needs a `DEFINE-FILE-INFO` header with keywords
+(`:PACKAGE "INTERLISP"`), and `(PAGEHEIGHT 0)`, or the Exec stops at a full page and
+waits for a key. The rest is the default greet scene: white root,
 the `Exec (XCL)` listener top-left with the greet transcript ending in a
 time-of-day greeting (`Hi.` / `Good evening.` — MEDLEYDIR-INIT picks it, so
 two resets can differ by that one line) and the `2>` prompt, the Medley logo

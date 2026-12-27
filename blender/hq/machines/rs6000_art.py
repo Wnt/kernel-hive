@@ -155,7 +155,16 @@ def label(k=20, w=151.0, h=26.6):
     write(d, k, 16.3, 8.6, 0.9, "®")
     for i, s in enumerate(("Assembled in U.S.", "of U.S. and non-U.S.", "components.")):
         write(d, k, 22.3, 4.0 + 2.85 * i, 1.75, s, squeeze=0.86)
-    for i, s in enumerate(("Registered Trademark", "International Business", "Machines Corporation", "IBM Canada Ltd.", "Registered User.", "Marca Registrada")):
+    for i, s in enumerate(
+        (
+            "Registered Trademark",
+            "International Business",
+            "Machines Corporation",
+            "IBM Canada Ltd.",
+            "Registered User.",
+            "Marca Registrada",
+        )
+    ):
         write(d, k, 5.0, 13.6 + 2.25 * i, 1.4, s, squeeze=0.8)
     for i, s in enumerate(("This newly manufactured machine", "may contain used parts equivalent", "to new in performance at the time", "of manufacture.", "Contains copyrighted code and parts.", "© Copyright IBM 1990,1994.", "All Rights Reserved.")):  # fmt: skip
         write(d, k, 22.3, 12.0 + 2.25 * i, 1.4, s, squeeze=0.8)
@@ -164,7 +173,9 @@ def label(k=20, w=151.0, h=26.6):
     for i, s in enumerate(("V 100-125  200-240", "A 2.0        1.0", "Hz 50/60", "IJ 1")):
         write(d, k, 50.0, 17.2 + 2.35 * i, 1.65, s, squeeze=0.82)
     x, y = 70.4, 9.4
-    d.rounded_rectangle((x * k, y * k, (x + 7.8) * k, (y + 6.8) * k), radius=round(k), outline=INK, width=round(0.18 * k))
+    d.rounded_rectangle(
+        (x * k, y * k, (x + 7.8) * k, (y + 6.8) * k), radius=round(k), outline=INK, width=round(0.18 * k)
+    )
     write(d, k, x + 0.7, y + 5.8, 3.5, "G", "Nimbus Sans:bold")
     write(d, k, x + 4.1, y + 4.7, 3.5, "S", "Nimbus Sans:bold")
     write(d, k, x + 0.7, y + 1.4, 0.8, "2")
@@ -172,7 +183,9 @@ def label(k=20, w=151.0, h=26.6):
         write(d, k, 82.4, 14.6 + 2.2 * i, 1.2, s, anchor="ms", squeeze=0.8)
     cy = 12.2
     for cx in (88.6, 93.4):  # the CE mark: two open circles, a bar in the second
-        d.arc(((cx - 2.8) * k, (cy - 2.8) * k, (cx + 2.8) * k, (cy + 2.8) * k), 95, 265, fill=INK, width=round(0.75 * k))
+        d.arc(
+            ((cx - 2.8) * k, (cy - 2.8) * k, (cx + 2.8) * k, (cy + 2.8) * k), 95, 265, fill=INK, width=round(0.75 * k)
+        )
     d.line((91.2 * k, cy * k, 93.0 * k, cy * k), fill=INK, width=round(0.75 * k))
     ring_text(d, k, 74.6, 21.4, 3.7, "UL", 3.1)
     ring_text(d, k, 90.0, 21.4, 3.7, "UL", 3.1)
@@ -183,7 +196,12 @@ def label(k=20, w=151.0, h=26.6):
     write(d, k, 118.8, 7.3, 1.9, "SN:", squeeze=0.82)
     write(d, k, 118.8, 10.6, 1.9, "FCC ID:ANO7020-S00D", wide=20.4)
     for e, r in ((0, 1.1), (0.85, 0.7)):  # the VCCI mark: two nested frames
-        d.rounded_rectangle(((140.8 + e) * k, (4.9 + e) * k, (148.6 - e) * k, (10.9 - e) * k), radius=round(r * k), outline=INK, width=round(0.32 * k))
+        d.rounded_rectangle(
+            ((140.8 + e) * k, (4.9 + e) * k, (148.6 - e) * k, (10.9 - e) * k),
+            radius=round(r * k),
+            outline=INK,
+            width=round(0.32 * k),
+        )
     write(d, k, 144.7, 8.9, 1.9, "VCCI", "Nimbus Sans:bold:italic", anchor="ms", squeeze=0.68)
     rnd, x = random.Random(7020), 96.0
     while x < 148.6:  # invented bars
@@ -205,7 +223,9 @@ def caution(k=24):
     e = art.ImageDraw.Draw(hatch)
     for i in range(-20, 40):  # stripes rise to the left
         a = i * 2.35
-        e.polygon([(a * k, 0), ((a + 1.15) * k, 0), ((a + 1.15 + h * 0.62) * k, h * k), ((a + h * 0.62) * k, h * k)], fill=ink)
+        e.polygon(
+            [(a * k, 0), ((a + 1.15) * k, 0), ((a + 1.15 + h * 0.62) * k, h * k), ((a + h * 0.62) * k, h * k)], fill=ink
+        )
     mask = art.Image.new("L", im.size, 0)
     f = art.ImageDraw.Draw(mask)
     f.rounded_rectangle((x0 * k, 0, w * k - 1, h * k - 1), radius=round(4.6 * k), fill=255)
@@ -214,7 +234,25 @@ def caution(k=24):
     d.rectangle((0.0, 7.8 * k, (x0 + 4) * k, 23.0 * k), fill=y0)
     t = round(0.22 * k)
     d.line([(q[0] * k, q[1] * k) for q in ((1.9, 9.3), (1.9, 22.0), (7.9, 15.2), (1.9, 9.3))], fill=ink, width=t)
-    d.line([(q[0] * k, q[1] * k) for q in outline([(1.9, 13.9), (4.2, 14.9, 1), (6.4, 14.2, 1), (8.0, 13.2), (8.0, 13.6), (6.4, 15.0, 1), (4.2, 15.6, 1), (1.9, 14.4)])], fill=ink, width=round(0.5 * k))
+    d.line(
+        [
+            (q[0] * k, q[1] * k)
+            for q in outline(
+                [
+                    (1.9, 13.9),
+                    (4.2, 14.9, 1),
+                    (6.4, 14.2, 1),
+                    (8.0, 13.2),
+                    (8.0, 13.6),
+                    (6.4, 15.0, 1),
+                    (4.2, 15.6, 1),
+                    (1.9, 14.4),
+                ]
+            )
+        ],
+        fill=ink,
+        width=round(0.5 * k),
+    )
     d.polygon([(q[0] * k, q[1] * k) for q in ((9.4, 12.0), (6.6, 12.7), (8.2, 14.9))], fill=ink)
     d.rectangle((10.9 * k, 9.2 * k, 30.9 * k, 13.2 * k), outline=ink, width=t)
     d.line((20.9 * k, 9.2 * k, 20.9 * k, 13.2 * k), fill=ink, width=t)
@@ -224,7 +262,24 @@ def caution(k=24):
         s = 1 if b > a else -1
         d.line((a * k, 14.8 * k, (b - s) * k, 14.8 * k), fill=ink, width=round(0.75 * k))
         d.polygon([(b * k, 14.8 * k), ((b - 1.9 * s) * k, 13.8 * k), ((b - 1.9 * s) * k, 15.8 * k)], fill=ink)
-    hand = [(9.2, 21.9), (11.0, 17.2, 1), (12.9, 16.6), (14.4, 16.4, 1), (15.0, 17.6), (16.0, 17.1, 1), (16.9, 19.0), (20.0, 15.6, 1), (21.0, 15.2, 1), (21.8, 15.6, 1), (18.9, 22.2), (20.9, 21.8, 1), (20.6, 23.2, 1), (17.6, 25.0, 1), (14.8, 25.4, 1), (11.4, 27.6)]
+    hand = [
+        (9.2, 21.9),
+        (11.0, 17.2, 1),
+        (12.9, 16.6),
+        (14.4, 16.4, 1),
+        (15.0, 17.6),
+        (16.0, 17.1, 1),
+        (16.9, 19.0),
+        (20.0, 15.6, 1),
+        (21.0, 15.2, 1),
+        (21.8, 15.6, 1),
+        (18.9, 22.2),
+        (20.9, 21.8, 1),
+        (20.6, 23.2, 1),
+        (17.6, 25.0, 1),
+        (14.8, 25.4, 1),
+        (11.4, 27.6),
+    ]
     q = outline(hand)
     d.line([(x * k, y * k) for x, y in q[: q.index((11.4, 27.6)) + 1]], fill=ink, width=round(0.26 * k), joint="curve")
     write(d, k, 29.4, 26.2, 4.1, "?", "Nimbus Sans:bold", ink, "ms")
@@ -280,12 +335,18 @@ def marks(put):
             if way:
                 line(d, k, o, c, (4.3, 2.9), (6.0, 2.9))
                 line(d, k, o, c, (5.3, 2.3), (6.0, 2.9), (5.3, 3.5))
+
         return f
 
     def phones(d, k, o, c):
         circle(d, k, o, c, 3, 3, 2.3, 0.35, 150, 390)
         for x in (1.0, 5.0):
-            d.rounded_rectangle(((x - 0.6 + o) * k, (3.2 + o) * k, (x + 0.6 + o) * k, (5.3 + o) * k), radius=round(0.4 * k), outline=c, width=round(0.3 * k))
+            d.rounded_rectangle(
+                ((x - 0.6 + o) * k, (3.2 + o) * k, (x + 0.6 + o) * k, (5.3 + o) * k),
+                radius=round(0.4 * k),
+                outline=c,
+                width=round(0.3 * k),
+            )
 
     def earth(d, k, o, c):
         circle(d, k, o, c, 4, 4, 3.6, 0.25)
@@ -300,6 +361,7 @@ def marks(put):
     def text(s, wide, spec="Nimbus Sans"):
         def f(d, k, o, c):
             write(d, k, 0.4 + o, 2.9 + o, 2.5, s, spec, c, wide=wide)
+
         return f
 
     put("i_power", stamped(6, 6, 30, power, True))
@@ -313,7 +375,13 @@ def marks(put):
     put("i_phones", stamped(6.2, 6, 26, phones))
     put("i_earth", stamped(8, 8, 24, earth, True))
     put("i_lock", stamped(5, 6, 24, lock))
-    for n, s, w in (("t_scsi", "SCSI", 9.8), ("t_s1", "S1", 4.0), ("t_s2", "S2", 4.0), ("t_m", "M", 3.0), ("t_k", "K", 2.4)):
+    for n, s, w in (
+        ("t_scsi", "SCSI", 9.8),
+        ("t_s1", "S1", 4.0),
+        ("t_s2", "S2", 4.0),
+        ("t_m", "M", 3.0),
+        ("t_k", "K", 2.4),
+    ):
         put(n, stamped(w + 0.9, 3.5, 26, text(s, w)))
 
 
@@ -325,7 +393,9 @@ def front_label(k=22):
 
 
 def hd15(w=16.3, h=7.9):
-    return ports.face_art(w, h, [((i - 2) * 2.29 + (-0.57 if j != 1 else 0.57), (1 - j) * 1.98, 0.5) for j in range(3) for i in range(5)])
+    return ports.face_art(
+        w, h, [((i - 2) * 2.29 + (-0.57 if j != 1 else 0.57), (1 - j) * 1.98, 0.5) for j in range(3) for i in range(5)]
+    )
 
 
 def scsi(w=32.4, h=6.2):
@@ -360,9 +430,9 @@ def zinc(path, size=1024, seed=40):
         n = np.fft.ifft2(f).real
         return n / n.std()
 
-    v = 0.9 + 0.014 * noise(6, 60, 1.0) + 0.02 * noise(50, 260, 0.4) + 0.012 * noise(30, 300, 0.3, 14)
+    v = 0.955 + 0.01 * noise(6, 60, 1.0) + 0.014 * noise(50, 260, 0.4) + 0.012 * noise(30, 300, 0.3, 14)
     patch = noise(3, 26, 0.9)  # pale oxide bloom in patches, a few of them dark
-    v = v - 0.035 + 0.075 * np.clip(patch - 0.55, 0, 1.3) - 0.05 * np.clip(-patch - 0.9, 0, 1.2)
+    v = v - 0.015 + 0.02 * np.clip(patch - 0.55, 0, 1.3) - 0.02 * np.clip(-patch - 0.9, 0, 1.2)
     g = np.clip(v, 0.55, 1)
     art.Image.fromarray((np.dstack([g, g * 1.0, g * 0.992]) * 255).astype("uint8")).save(path)
 

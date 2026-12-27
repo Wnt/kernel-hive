@@ -1,6 +1,6 @@
 ---
 title: SGI Indy R4400 — IRIX 6.5
-subtitle: 1993 · the other Indy
+subtitle: 1993 · MIPS workstation Unix
 hero: /posters/indyr4400/desktop.webp
 images:
   - src: /posters/indyr4400/desktop.webp
@@ -15,7 +15,7 @@ The distinction mattered more than a spec sheet suggests. The R4400 was the proc
 
 ## Significance
 
-What both Indys shared was more interesting than what separated them. They all shipped with digital video capture and — unusually for 1993 — a camera in the box rather than on the options list; the higher models, this one among them, carried 24-bit colour. The camera was the IndyCam and the video inputs the "Vino" — video in, no output — and an Indy was the first computer to ship a webcam as standard equipment. SGI expected people to do video on a desk, and priced the machine so universities, broadcast facilities and design studios could buy them by the dozen. They did.
+What the grades shared was more interesting than what separated them. They all shipped with digital video capture and — unusually for 1993 — a camera in the box rather than on the options list; the higher models, this one among them, carried 24-bit colour. The camera was the IndyCam and the video inputs the "Vino" — video in, no output — and an Indy was the first computer to ship a webcam as standard equipment. SGI expected people to do video on a desk, and priced the machine so universities, broadcast facilities and design studios could buy them by the dozen. They did.
 
 IRIX was SGI's Unix: System V with BSD extensions, developed over more than a decade, and the source of ideas that outlived the hardware entirely. XFS, written for IRIX in the early 1990s to move large media files quickly, was later released as free software and is still storing files on Linux systems today. OpenGL began at SGI as a generalisation of the company's proprietary IRIS GL and became the interface the rest of the industry standardised on.
 
@@ -27,7 +27,7 @@ The `demos` user is logged in to an Indigo Magic Desktop session. The Toolchest 
 
 The mottled teal root pattern is not an artifact. It is X11's default root stipple, which SGI simply left in place — a two-colour dither that a 24-bit framebuffer renders as visible speckle, and which anyone who sat in front of one of these machines will recognise immediately.
 
-This is the second SGI Indy in the hall, and it is here to be compared with the first. The two exhibits run the same IRIX 6.5.22 install on the same emulated hardware except for the processor — and they are drawn by two completely different emulators, written decades apart in different languages by different people, both reconstructing the same 1993 workstation from documentation and dumps. That they agree, pixel for pixel, on what an Indy's desktop looked like is the quiet point of showing them side by side.
+Double-click the fsn icon for the three-dimensional file system navigator SGI wrote for IRIX. Directories become pedestals and files become blocks, height standing for size and colour for age. It is the program a character in *Jurassic Park* recognises on sight, and SGI gave it away from its own FTP site.
 
 ## Legacy
 

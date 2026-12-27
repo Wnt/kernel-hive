@@ -8,6 +8,7 @@ import math
 
 import geo
 import pipeline as pl
+from machines import c4000d_live as live
 from machines import c4000d_tray as tray_
 
 W, F, B, TOP = 115.0, -220.5, 220.5, 466.0
@@ -25,7 +26,7 @@ def materials(a):
     """See-through sheets are drawn far to near by the middle of all that wears one material, so front and rear have their own."""
     ink, ink2 = f"{a}/c4_print.png", f"{a}/c4_in.png"
     m = {
-        "black": pl.material("black", BLACK, 0.5, grain=a, normal=0.16),
+        "black": pl.material("black", BLACK, 0.43, grain=a, normal=0.3),
         "print": pl.material("print", "#ffffff", 0.5, tex=ink),
         "in": pl.material("in", "#ffffff", 0.45, tex=ink2),
         "steel": pl.material("steel", "#b9babd", 0.3, 1.0),
@@ -240,7 +241,7 @@ def roof(m, arts):
     )
     sw(out[-1], m, arts, "dark")
     up, ri = (0, 1, 0), (1, 0, 0)
-    out.append(geo.decal("power", 8, 8, (PORTS["power"], y, TOP - 0.24), ri, up, m["decal"], arts["power"][0]))
+    out += [sw(o, m, arts, "sign") for o in live.power_sign(PORTS["power"], y, TOP - 0.24, m["print"])]
     out.append(geo.decal("usbtop", 5.4, 12.4, (PORTS["usb"], y, TOP - 3.0), ri, up, m["print"], arts["usbtop"][0]))
     ring = [
         geo.xy(geo.rrect(w, h, q, 2, PORTS["usb"], y), z)

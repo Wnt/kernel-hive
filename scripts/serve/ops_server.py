@@ -70,7 +70,8 @@ DEPLOY_WAKEUP = Path(os.environ.get("DEPLOY_WAKEUP", "/data/vms/streamhost/.kh-r
 #: its own is there, whoever asks: a reset, a deploy or a boot of the host.
 WITHDRAWN = Path(os.environ.get("OPS_WITHDRAWN", "/etc/osgallery/withdrawn"))
 #: The address of the museum, by which its own videos are known (outside.py).
-PUBLIC_HOST = os.environ.get("PUBLIC_HOST", "")
+#: Every address of the museum, the main one first (hosts.py).
+PUBLIC_HOSTS = tuple(h for h in os.environ.get("PUBLIC_HOSTS", "").split(",") if h)
 RESET_TIMEOUT_SECS = 180
 #: The serving process ticks at least every WALKIN_TICK_SECS (15). When it has
 #: not for this long, the expiries are enforced from here.
@@ -124,7 +125,7 @@ class Ops:
         self._token = os.urandom(8).hex()
         self.idle_reset = idle_reset.IdleReset(self._resettable, self.restore, self._runs, self._is_withdrawn)
         self.lab_events = lab_events.LabEvents(lambda: self._resettable().get(lab_events.PRINTER))
-        self.outside = outside.Reader(PUBLIC_HOST)
+        self.outside = outside.Reader(PUBLIC_HOSTS)
 
     def bring_up(self) -> None:
         """Build the pool's broker, which first clears what an earlier process
@@ -383,7 +384,7 @@ def main() -> None:
     threading.Thread(target=server.serve_forever, daemon=True, name="ops").start()
     threading.Thread(target=ops.idle_reset.run, daemon=True, name="idle-reset").start()
     ops.lab_events.start()
-    if PUBLIC_HOST:
+    if PUBLIC_HOSTS:
         threading.Thread(target=ops.outside.run, daemon=True, name="outside").start()
     _notify_ready()
     _say(f"answering {CLIENT_USER} on {SOCKET}")

@@ -18,6 +18,7 @@ from commodore import swatch
 from machines import fsa1gt_art as prints
 from machines import fsa1gt_case as case
 from machines import fsa1gt_keys as keyset
+from machines import fsa1gt_live as live
 from machines import fsa1gt_mouse as mouse
 from machines import fsa1gt_ports as ports
 from machines import paint, place
@@ -71,7 +72,7 @@ def far_box(m):
 
 def build(a, arts):
     m = materials(a)
-    top = [*case.deck(m), *case.deck_marks(m, arts), *case.hump(m), *case.strip(m, arts), *case.rear(m), *case.lid_marks(m, arts), *case.flank_marks(m, arts)]
+    top = [*case.deck(m), *case.deck_marks(m, arts), *case.hump(m), *case.strip(m, arts), *case.rear(m), *case.lid_marks(m, arts), *case.flank_marks(m, arts), *live.shaft(m)]
     base = [*case.lower(m, arts), *ports.rear(m, arts), *ports.sides(m, arts)]
     slot = case.door(m)
     keys = keyset.keys(m, arts)
@@ -89,6 +90,7 @@ def build(a, arts):
 
     x, y, z = AT_PC
     return {
+        "controls": live.controls(top, base, slot, AT_PC) | tv.programme_lamp(screen, AT_TV),
         "groups": {"system": base, "keys": keys, "monitor": screen, "mouse": hand, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

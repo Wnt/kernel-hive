@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (125 of the 127
+//    - transport   : how its LIVE framebuffer texture is obtained (145 of the 147
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 125 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 145 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -258,6 +258,26 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   hpm477:      { osId: 'hpm477', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#0096D6', eraLabel: '2015 · HP Color LaserJet Pro MFP M477fdw' }, // ideal: an office colour laser MFP seen from the front -- the scanner lid and document feeder on top, the tilting 4.3-inch touch panel, the output bin, tray 2 below
   olo:         { osId: 'olo', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#0d6efd', eraLabel: '2026 · Olo 2026.12.20 on Fedora 45' }, // ideal: any 2026 x86-64 laptop with a 3D-capable GPU — upstream develops on a ThinkPad P1 Gen 9
   datarover:   { osId: 'datarover', archetypeId: 'touch-phone', transport: 'streamhost', accentColor: '#5d6b4f', eraLabel: '1998 · DataRover 840 (Magic Cap 3.1)', pointerRel: false },
+  craystation: { osId: 'craystation', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#4A7FA5', eraLabel: '1984 · Cray X-MP — feeding jobs to the fastest computer in the world' }, // ideal: an Ampex Dialogue 80 on a desk beside the CRAY X-MP/48
+  crayconsole: { osId: 'crayconsole', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#4A7FA5', eraLabel: '1984 · Cray X-MP — the small computers that started the big one' }, // ideal: an Ampex Dialogue 80 on a desk beside the CRAY X-MP/48
+  cdc6600:     { osId: 'cdc6600', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#5E8C6A', eraLabel: '1964 · CDC 6600 — two round screens and the fastest computer in the world' }, // ideal: the CDC 6600 with its two-tube console
+  palmpc:      { osId: 'palmpc', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#5f7a6d', eraLabel: '1997 · Windows 95 — the PalmPilot\'s PC' },
+  pdp1:        { osId: 'pdp1', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#3F9C6B', eraLabel: '1959 · DEC PDP-1 — Spacewar! on a round radar tube' }, // ideal: the PDP-1 with its Type 30 tube
+  pdp7:        { osId: 'pdp7', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#B08A3E', eraLabel: '1964 · DEC PDP-7 — the machine Unix was born on' }, // ideal: the PDP-7 with its Teletype and display
+  trs80m3:     { osId: 'trs80m3', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#dfe3ea', eraLabel: '1980 · Tandy Radio Shack · LDOS and BASIC' },
+  besm6:       { osId: 'besm6', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#A8483C', eraLabel: '1968 · BESM-6 — the big computer of Soviet science' }, // ideal: the BESM-6 with its desks and lamps
+  v120:        { osId: 'v120', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#594fbf', eraLabel: '2001 · Sun Fire V120 · Solaris 9 and CDE', pointerRel: false },
+  g3aio:       { osId: 'g3aio', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#7f9fb0', eraLabel: '1998 · Power Macintosh G3 All-in-One · Mac OS 8.1' },
+  g5:          { osId: 'g5', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#9AA3AD', eraLabel: '2005 · Mac OS X 10.4 Tiger — Power Mac G5', pointerRel: false },
+  g4cube:      { osId: 'g4cube', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#7FA6C9', eraLabel: '2001 · Mac OS X 10.1 — Power Mac G4 Cube', pointerRel: false },
+  o2:          { osId: 'o2', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#2F6E93', eraLabel: '1996 · SGI O2 — IRIX 6.5' }, // ideal: the O2 with its 1600SW panel
+  proliant380: { osId: 'proliant380', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#8c1d40', eraLabel: '2000 · Compaq · Windows 2000 Server' },
+  c3700:       { osId: 'c3700', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4a90a8', eraLabel: '2001 · hp workstation c3700 · HP-UX 11i v2 and CDE', pointerRel: false },
+  ps2m80:      { osId: 'ps2m80', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#4f7f86', eraLabel: '1987 · IBM PS/2 · OS/2 2.0 and the Workplace Shell' },
+  p5550q:      { osId: 'p5550q', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f93a8', eraLabel: '2005 · IBM System p5 550Q · AIX 5.3 and CDE', pointerRel: false },
+  ultra80:     { osId: 'ultra80', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#2e6a78', eraLabel: '1999 · Sun Ultra 80 · Solaris 7 and CDE', pointerRel: false },
+  octane:      { osId: 'octane', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#2F7F78', eraLabel: '1997 · SGI Octane — IRIX 6.5' }, // ideal: the Octane with a 4:3 glass tube
+  fuel:        { osId: 'fuel', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#A3262A', eraLabel: '2002 · SGI Fuel — IRIX 6.5' }, // ideal: the Fuel with a 4:3 glass tube
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

@@ -41,7 +41,7 @@ OG = Octane Workstation Owner's Guide 007-3435 (figures and chapter 7).
 | Keyboard | RT6856T, SGI 062-0002-001, granite; 101 keys, panel with three lamps | T/fuel-set/k1-k4, ss-key-granite | SCALED on the 19.05 mm key pitch; side profile ESTIMATE |
 | Mouse | oval, three buttons with a soft hollow in each, blunt front, button line bowed towards the lead, 66 x 114 mm | VF, T/fuel-set/ss-key-granite, Commons "Octane and SGI CRT monitor" (three Octane sets) | SCALED; height 34 mm ESTIMATE. The speckled mouse with round dimples in the video frames (part 063-0001-001, family S100) is another model |
 | Monitor lead | granite 13W3 lead with ferrite; route on the desk | VR, OG fig. 1-3 | SCALED; route ESTIMATE |
-| Colours | teal #245a67, base #424b52 | FS90, FRONT, SIDE, BACK, CF, CO | ESTIMATE between flash and daylight photos |
+| Colours | teal #195968, inside the recess #17505c, power button #1b5356, base #424b52 | FS90, FRONT, SIDE, BACK, CF, CO; the middle of the front is 0,90,112 in FRONT and 0,103,119 in VF | ESTIMATE between flash and daylight photos |
 
 ## Reference views
 
@@ -57,13 +57,28 @@ The photos have other surroundings; cables, keyboard and mouse are hidden in the
 | ref_back | ref/muut/octane/irixnet-octane-back-1802.jpg |
 | ref_rear | tyo/octane/ref/inside/FS0310093.jpg |
 
+## Lamps and parts that open
+
+Written in `octane_live.py`, for docs/lab/HQ-LIVE-PARTS.md. OG = Octane Workstation Owner's Guide 007-3435-003, chapter 8 and p. 235. VID = three videos of running Octanes (aqPFJK_GrfQ, loNFyZXqcnQ, XU3ROw3UwzI); LOCK = a video of the same keyboard in use (1hq6STbSPg8).
+
+| Item | What it does | Source | Certainty |
+|---|---|---|---|
+| lamp_power | the light bar. White: the machine runs and its power-on tests passed. Solid red: a fault of an XIO module, the graphics, the system disk or a part; blinking red: memory; red, then white blinking: the flash PROM is being recovered | OG | READ |
+| colours | warm white `#ffdca6`, red `#ff2447` | VID (the white is orange in dark rooms, OG calls it white) | SCALED between photos |
+| which part glows | only the stretch before the light module: brightest 84 mm from the bar's left end, thinning out about 60 mm to each side; with the door open also a spot on the clear top | VID | SCALED +-5 mm; the outline of the glow ESTIMATE |
+| lamp_num, lamp_caps, lamp_scroll | the three windows on the keyboard's name panel, from the left | the print beside them | READ |
+| their colour | yellow-green `#d9f23a` | LOCK (Num Lock lit) | SCALED; the others the same, ESTIMATE |
+| door_front | turns 72 degrees to the right and moves out 20 mm | DOOR: its near edge and outline solved with the photo's camera | angle SCALED +-5 degrees; the real one stands about 70 mm farther back, but its way there is not known: ESTIMATE |
+| door_arm | the grey arm turns 155 degrees; in the hall it follows as a second step, on the real one together with the door | DOOR, RECESS; folded place ESTIMATE as above | SCALED |
+| bezel_corner | the closed, rounded upper right corner behind the door; one surface with the band over the bays, the brow and the jamb, edge radius 4 mm | DOOR, RECESS | SCALED, 4.6 mm step ESTIMATE |
+
 ## Parts that come off
 
 Every row is a panel in `octane.py` (`sets` holds its objects before they are joined). Order as in OG chapter 7. Photos of the inside: tyo/octane/ref/inside/.
 
 | Panel | How it comes off | Objects |
 |---|---|---|
-| panel_door | swings to the right, 92 degrees, then goes with the bezel | door, door_step, d_octane |
+| panel_door | swings to the right (92 degrees in this older movement), then goes with the bezel | door, door_step, d_octane |
 | panel_arm | swings with the door; stays on the bezel | door_arm, door_arm_pin |
 | panel_supply | two thumbscrews, straight back | psu_face, psu_top, psu_side, psu_lip, psu_guard, psu_eye, handle, thumbscrew, thumb_tab, fan_hub, fan_blade, fan_ring, inlet, blade, screw, fill_supply, fill_fan |
 | panel_pci | two screws, straight back | pci_plate, pci_dimple, screw, fill_pci |

@@ -5,6 +5,7 @@ import math
 import geo
 from machines import besm6_keys as keys
 from machines import besm6_layout as lay
+from machines import besm6_live as live
 from machines import besm6_prints as prints
 from machines.besm6_layout import on
 from machines.besm6_mesh import Sheet
@@ -80,8 +81,8 @@ def handles(m, i):
     return out
 
 
-def caps(m, arts):
-    """Every key and lamp of the four desks: a list of meshes, one a desk."""
+def caps(m, arts, loose=None):
+    """Every key and lamp of the four desks: a list of meshes, one a desk. Into the dict `loose` go those that work, as name: (desk, mesh, place)."""
     sheets = [Sheet(arts["flat"]) for _ in range(4)]
     b, half = 7.6, keys.DEPTH / 2
     for desk, x, w, colour, word, up in keys.table():
@@ -93,15 +94,25 @@ def caps(m, arts):
             return [on(x - r, w + half - b + r, z), on(x + r, w + half - b + r, z), on(x + r, w - half + b - r, z), on(x - r, w - half + b - r, z)]
 
         rows = [ring(b - 0.2, 0), ring(b - 0.2, h), ring(b, h), ring(b, h + 3.4), ring(b - 1.5, h + 5.4)]
+        own = Sheet(arts["flat"]) if loose is not None and desk == 1 and (x, w + half) in live.KEYS else None
         for n, col in ((0, "bm_k"), (2, "bm_" + colour), (3, "bm_" + colour)):
             if n == 0 and not up:
                 continue
             for k in range(4):
                 a, c = rows[n], rows[n + 1]
-                s.quad([a[k], a[(k + 1) % 4], c[(k + 1) % 4], c[k]], col)
-        s.quad(rows[4], arts["caps"][colour + word])
+                (own if own and n else s).quad([a[k], a[(k + 1) % 4], c[(k + 1) % 4], c[k]], col)
+        (own or s).quad(rows[4], arts["caps"][colour + word])
+        if own:
+            loose[live.KEYS[x, w + half][0]] = (desk, own.object("cap", m["print"]), on(x, w, h))
     for desk, x, w in keys.lamps():
-        sheets[desk].dome(on(x, w), AXIS, ((5.6, 0), (5.2, 1), (4.8, 1.1), (4.3, 2.8), (2.5, 4.2), (0, 4.6)), ("bm_brass", "bm_dull", "bm_lens", "bm_lens", "bm_lens"), 12)
+        rim, glass = ((5.6, 0), (5.2, 1), (4.8, 1.1)), ((4.8, 1.1), (4.3, 2.8), (2.5, 4.2), (0, 4.6))
+        s = sheets[desk]
+        s.dome(on(x, w), AXIS, rim, ("bm_brass", "bm_dull"), 12)
+        if loose is not None and (desk, x, w) == live.POWER:
+            s = Sheet(arts["flat"])
+        s.dome(on(x, w), AXIS, glass, "bm_lens", 12)
+        if s is not sheets[desk]:
+            loose["lamp_power"] = (desk, s.object("lens", m["print"]), on(x, w, 3))
     return [s.object("caps", m["print"]) for s in sheets]
 
 
@@ -125,20 +136,20 @@ def disc(s, x, w, rings, col, n=24):
     s.dome(on(x, w), AXIS, rings, col, n)
 
 
-def pointer(s, x, w, turn, fat):
+def pointer(s, x, w, turn, fat, line):
     """Knob with a pointer on a brown skirt; `turn` in degrees from straight up the slope."""
     disc(s, x, w, ((8, 0), (7.6, 4), (0, 4)), "bm_brass", 12)
     a = math.radians(turn)
     c, k = math.cos(a), math.sin(a)
     r = 8.5 if fat else 5.5
-    out = [(-r, -9), (-r * 0.6, -12), (r * 0.6, -12), (r, -9), (r, 6), (2.2, 19), (-2.2, 19), (-r, 6)]
-    rows = [[on(x + p * c + q * k, w - (q * c - p * k), h) for p, q in [(p * f, q * f) for p, q in out]] for h, f in ((4, 1), (22, 0.92), (25, 0.8))]
+    out = [(-r, -6), (-r * 0.6, -9), (r * 0.6, -9), (r, -6), (r, 6), (2.6, 16), (-2.6, 16), (-r, 6)]
+    rows = [[on(x + p * c + q * k, w - (q * c - p * k), h) for p, q in [(p * f, q * f) for p, q in out]] for h, f in ((4, 1), (13, 0.95), (16, 0.75))]
     for u, v in zip(rows, rows[1:], strict=False):
         for i in range(8):
             s.quad([u[i], u[(i + 1) % 8], v[(i + 1) % 8], v[i]], "bm_black")
     s.poly(rows[2], [s.flat["bm_black"]] * 8)
-    tip = [(-0.7, 2), (0.7, 2), (0.7, 14), (-0.7, 14)]
-    s.quad([on(x + p * c + q * k, w - (q * c - p * k), 25.3) for p, q in tip], "bm_glint")
+    tip = [(-0.7, 2), (0.7, 2), (0.7, 11), (-0.7, 11)] if line else [(-1.3, -1.3), (1.3, -1.3), (1.3, 1.3), (-1.3, 1.3)]  # else its screw
+    s.quad([on(x + p * c + q * k, w - (q * c - p * k), 16.3) for p, q in tip], "bm_glint" if line else "bm_brass")
 
 
 def tall(s, x, w, r=11, h=42):
@@ -179,13 +190,13 @@ def meters(m, flat):
     for x, w, h in ((136, 118, 6), (186, 118, 6), (136, 168, 6), (186, 168, 6), (400, 119, 5), (466, 119, 5), (400, 185, 5), (466, 185, 5), (260, 43, 2.4), (218, 117, 2.4), (305, 118, 2.4)):
         s.dome(on(x, w, h), AXIS, ((4.4, 0), (3.6, 2.2), (0, 2.8)), "bm_steel", 12)
     for i, k in enumerate(prints.KNOBS):
-        pointer(s, k[0], prints.KNOB_W, (-52, -48, -52, -52, -50, -52, -50, -40, -48)[i], i in (0, 1, 2, 5, 8))
+        pointer(s, k[0], prints.KNOB_W, (-52, -48, -52, -52, -50, -52, -50, -40, -48)[i], i in (0, 1, 2, 5, 8), i == 6)
     for i in range(5):
         tall(s, -546 + 40.7 * i, 46, 11, 34)
     tall(s, -544, 225, 12, 38)
     tall(s, -492, 222, 12, 32)
     tall(s, -582, 230, 9, 16)
-    tall(s, 372, 95, 12, 29)
+    tall(s, 372, 95, 9.5, 24)
     disc(s, -470, 81, ((13, 0), (12, 2), (0, 2)), "bm_black", 16)
     disc(s, -427, 81, ((13, 0), (12, 2), (0, 2)), "bm_red", 16)
     out.append(raised("name", [(416, 52), (486, 52), (486, 38), (416, 38)], 0, 1.2, m["bm_dull"], 0.4))

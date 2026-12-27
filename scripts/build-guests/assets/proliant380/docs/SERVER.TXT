@@ -1,0 +1,6 @@
+ROOM 014 - SERVER LOG
+
+12 Mar  ALDDC01 racked, two disks mirrored.
+13 Mar  Active Directory installed, users imported.
+14 Mar  Moved ALDFILE01 from the NT 4.0 domain.
+16 Mar  Tape drive cleaned.

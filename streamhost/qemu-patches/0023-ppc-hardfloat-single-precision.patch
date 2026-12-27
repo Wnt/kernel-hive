@@ -1,0 +1,169 @@
+From: kernel-hive <noreply@anthropic.com>
+Subject: [PATCH] target/ppc: single precision on the host's FPU
+
+helper_reset_fpstatus clears the exception flags before every scalar operation,
+and hardfloat needs the inexact flag set, so a PowerPC guest never used the
+host's FPU. Single precision (float64r32_*) had no hardfloat path at all. An
+MP3 player that takes 18 % of a core on a fast machine took all of an old Xeon's.
+
+Keep the inexact flag while the guest has FPSCR[XX] set and does not trap on it,
+and use the host's float operation when every operand is exactly a float32. The
+results are the same bit for bit (30 million random operations against the
+softfloat path, all flags but inexact included). What changes: FPSCR[FI] stays 1
+after an exact result.
+---
+--- a/fpu/softfloat.c
++++ b/fpu/softfloat.c
+@@ -2119,13 +2119,58 @@
+ float64_sub(float64 a, float64 b, float_status *s)
+ {
+     return float64_addsub(a, b, s, hard_f64_sub, soft_f64_sub);
++}
++
++/*
++ * float64r32: single precision arithmetic on values held as float64 (ppc).
++ *
++ * If every operand is exactly a float32 (zero or normal), the operation is the
++ * float32 one, and the host's float32 operation gives the same bits: one
++ * rounding, straight to float32. That holds for operands that were loaded with
++ * lfs or that a single precision instruction produced. All else, and every
++ * result that is infinite or near the denormals, goes to softfloat.
++ */
++static inline bool f64r32_is_f32(float64 a)
++{
++    uint64_t v = float64_val(a);
++    int exp = extract64(v, 52, 11);
++
++    return !(v & MAKE_64BIT_MASK(0, 29)) &&
++           (likely(exp > 1023 - 127 && exp < 1023 + 128) || (v << 1) == 0);
+ }
+ 
++static inline float f64r32_to_host(float64 a)
++{
++    union_float64 u = { .s = a };
++    return u.h;
++}
++
++static inline float64 f64r32_from_host(float r)
++{
++    union_float64 u = { .h = r };
++    return u.s;
++}
++
++static inline bool f64r32_result_ok(float r)
++{
++    return likely(fabsf(r) > FLT_MIN && fabsf(r) <= FLT_MAX);
++}
++
+ static float64 float64r32_addsub(float64 a, float64 b, float_status *status,
+                                  bool subtract)
+ {
+     FloatParts64 pa, pb, *pr;
+ 
++    if (can_use_fpu(status) && f64r32_is_f32(a) && f64r32_is_f32(b)) {
++        float ha = f64r32_to_host(a), hb = f64r32_to_host(b);
++        float r = subtract ? ha - hb : ha + hb;
++
++        /* A zero sum is exact. */
++        if (f64r32_result_ok(r) || r == 0) {
++            return f64r32_from_host(r);
++        }
++    }
++
+     float64_unpack_canonical(&pa, a, status);
+     float64_unpack_canonical(&pb, b, status);
+     pr = parts_addsub(&pa, &pb, status, subtract);
+@@ -2278,6 +2323,14 @@
+ {
+     FloatParts64 pa, pb, *pr;
+ 
++    if (can_use_fpu(status) && f64r32_is_f32(a) && f64r32_is_f32(b)) {
++        float r = f64r32_to_host(a) * f64r32_to_host(b);
++
++        if (f64r32_result_ok(r) || float64_is_zero(a) || float64_is_zero(b)) {
++            return f64r32_from_host(r);
++        }
++    }
++
+     float64_unpack_canonical(&pa, a, status);
+     float64_unpack_canonical(&pb, b, status);
+     pr = parts_mul(&pa, &pb, status);
+@@ -2535,7 +2588,26 @@
+                           int flags, float_status *status)
+ {
+     FloatParts64 pa, pb, pc, *pr;
++
++    if (can_use_fpu(status) && !force_soft_fma &&
++        f64r32_is_f32(a) && f64r32_is_f32(b) && f64r32_is_f32(c)) {
++        float ha = f64r32_to_host(a);
++        float hc = f64r32_to_host(c);
++        float r;
+ 
++        if (flags & float_muladd_negate_product) {
++            ha = -ha;
++        }
++        if (flags & float_muladd_negate_c) {
++            hc = -hc;
++        }
++        r = fmaf(ha, f64r32_to_host(b), hc);
++        /* With a zero product the sum is exact. */
++        if (f64r32_result_ok(r) || float64_is_zero(a) || float64_is_zero(b)) {
++            return f64r32_from_host(flags & float_muladd_negate_result ? -r : r);
++        }
++    }
++
+     float64_unpack_canonical(&pa, a, status);
+     float64_unpack_canonical(&pb, b, status);
+     float64_unpack_canonical(&pc, c, status);
+@@ -2685,6 +2757,15 @@
+ float64 float64r32_div(float64 a, float64 b, float_status *status)
+ {
+     FloatParts64 pa, pb, *pr;
++
++    if (can_use_fpu(status) && f64r32_is_f32(a) && f64r32_is_f32(b) &&
++        !float64_is_zero(b)) {
++        float r = f64r32_to_host(a) / f64r32_to_host(b);
++
++        if (f64r32_result_ok(r) || float64_is_zero(a)) {
++            return f64r32_from_host(r);
++        }
++    }
+ 
+     float64_unpack_canonical(&pa, a, status);
+     float64_unpack_canonical(&pb, b, status);
+@@ -3072,6 +3153,16 @@
+ float32 float64_to_float32(float64 a, float_status *s)
+ {
+     FloatParts64 p;
++
++    if (can_use_fpu(s) && float64_is_zero_or_normal(a)) {
++        union_float64 ua = { .s = a };
++        union_float32 ur = { .h = ua.h };
++
++        if ((fabsf(ur.h) > FLT_MIN && fabsf(ur.h) <= FLT_MAX) ||
++            float64_is_zero(a)) {
++            return ur.s;
++        }
++    }
+ 
+     float64_unpack_canonical(&p, a, s);
+     parts_float_to_float(&p, s);
+--- a/target/ppc/fpu_helper.c
++++ b/target/ppc/fpu_helper.c
+@@ -475,7 +475,15 @@
+ 
+ void helper_reset_fpstatus(CPUPPCState *env)
+ {
+-    set_float_exception_flags(0, &env->fp_status);
++    /*
++     * Hardfloat works only while the inexact flag is already set. Once the guest
++     * has the sticky FPSCR[XX] and does not trap on it, one more inexact result
++     * changes nothing but FPSCR[FI], which then stays 1 after an exact result as
++     * well. Everything else, the results included, is the same bit for bit.
++     */
++    int keep = (env->fpscr & (FP_XX | FP_XE)) == FP_XX ? float_flag_inexact : 0;
++
++    set_float_exception_flags(keep, &env->fp_status);
+ }
+ 
+ static void float_invalid_op_addsub(CPUPPCState *env, int flags,

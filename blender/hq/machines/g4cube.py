@@ -20,6 +20,7 @@ from machines import g4cube_art as ca
 from machines import g4cube_audio as au
 from machines import g4cube_case as cc
 from machines import g4cube_display as sd
+from machines import g4cube_live as live
 from machines import g4cube_ports as cp
 from machines import merge, paint, place
 from machines.g4cube_inside import open_art, open_kit
@@ -176,7 +177,7 @@ def build(a, arts):
     merge(low, [(m["sheet"], m["sheetn"]), (m["steel"], m["steeln"])])
     cbm.swatch(low, arts["swatch"], m["sheetn"])
     parts, glass = sd.display(m, arts)
-    keys, rat = pro.keyboard(m, arts), pro.mouse(m, arts)
+    keys, rat = pro.keyboard(m, arts, True), pro.mouse(m, arts)
     audio = [o for s in SPK for o in place(au.speaker(m, arts, s), SPK[s])]
     audio = [*place(au.brick(m, arts), BRICK, -90), *audio, *place(au.amplifier(m, arts), AMP)]
     cords = cables(m)
@@ -187,11 +188,12 @@ def build(a, arts):
     place([*parts, glass], MON)
     place(keys, KEYS)
     place(rat, MOUSE)
-    caps = [o for o in keys if o.name.startswith(("caps", "k_clear"))]  # as with the Power Mac G4: the clear tray takes no shade
+    caps = [o for o in keys if o.name.startswith(("caps", "k_clear", "k_lamp"))]  # as with the Power Mac G4: the clear tray takes no shade
     keys = [o for o in keys if o not in caps]
     ux, uy = UNIT[:2]
     lo, hi = cc.BAY
     return {
+        "controls": live.controls(shell, parts, caps),
         "groups": {"system": core, "sleeve": [], "monitor": parts, "audio": audio, "keyboard": keys, "caps": caps, "mouse": rat, "cables": cords},
         "glass": glass, "ground": paint(m["liner"]), "far": lambda: far_solids(m), "far_extra": lambda: far_clear(m, arts), "far_size": 2048, "noao": ("cables",), "under": 40,
         "ao_size": {"system": (2048, 2048), "sleeve": (1024, 1024), "monitor": (1024, 1024), "audio": (1024, 1024), "keyboard": (1024, 1024), "caps": (2048, 1024), "mouse": (512, 512)},

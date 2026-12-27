@@ -92,6 +92,53 @@
       ]
     },
     {
+      "heading": "A drawing program",
+      "blocks": [
+        {
+          "p": "1 K of memory holds no word processor, but it holds this. You type the program yourself, as everyone did in 1981. Press A, Enter first. Words: L is LET, Q is PLOT, G is GOTO, R is RUN."
+        },
+        {
+          "type": [
+            "10 LET X=30",
+            "20 LET Y=20",
+            "30 PLOT X,Y",
+            "40 LET A$=INKEY$",
+            "50 LET X=X+(A$=\"8\")-(A$=\"5\")",
+            "60 LET Y=Y+(A$=\"7\")-(A$=\"6\")",
+            "70 GOTO 30",
+            "RUN"
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Shift+Enter, then B",
+              "INKEY$"
+            ],
+            [
+              "Shift+U",
+              "$"
+            ],
+            [
+              "Shift+J",
+              "-"
+            ],
+            [
+              "Hold 5, 6, 7 or 8",
+              "Draws left, down, up, right"
+            ],
+            [
+              "Shift+Space",
+              "Stops it; RUN for a clean sheet"
+            ]
+          ]
+        },
+        {
+          "note": "Turn before the edge of the screen, or the program stops there."
+        }
+      ]
+    },
+    {
       "heading": "Figure of eight",
       "blocks": [
         {

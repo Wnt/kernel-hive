@@ -99,6 +99,7 @@ def build(a, arts):
     r = math.radians(OPEN)
     fl = case.FEET
     kit_ = {
+        "controls": cbm8050.controls(drive, DRIVE),
         "groups": {"system": system, "deck": [], "monitor": [], "drive": drive, "cables": cables},
         "glass": glass, "ground": paint(m["paint"]), "far": lambda: far(m), "far_cables": True, "far_size": 2048, "noao": ("cables",),
         "ao_size": {"system": (2048, 2048), "deck": (1024, 1024), "monitor": (1536, 1536), "drive": (1024, 1024)},

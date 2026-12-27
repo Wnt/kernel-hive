@@ -1,27 +1,39 @@
-# vision guest
+# Visi On 1.0 (VisiCorp, 1983)
 
-Status: **scaffold only** (Tier 1, disabled candidate; not in the lineup).
+Station `vision`, slot 152, udp 54152. An IBM PC XT (5160) under PCE, host-native in
+its own namespaces. How it was built, measured and packaged is in
+[VISION-WAVE.md](../lab/VISION-WAVE.md); this page is what you need to run it.
 
-## Identity and source
+## Start state
 
-- Public ID / tile directory: `vision`
-- Reserved slot / UDP port: `152` / `54152`
-- Archetype: `beige-tower-crt`
-- Stable release, architecture, source/license class, URL, size, and SHA-256: TODO
+The Visi On desktop with the Services window open on Word, Calc and Graph. PCE has no
+save state, so a reset is a cold boot: the launcher copies `hd0.pbi` and the two
+application manager floppies from `assets/vision/disk`, and `vision-inner.sh` types
+`VISION` at `C:\>`. Ready in about 80 s.
 
-## Build and device set
+To write a letter: `start`, Word, a name and Enter, `create`. Word was tried this way
+after a reset on 2026-12-26. Calc opens the same way and takes numbers (tried 2026-12-27).
+Graph starts and shows its series menu; no chart was made in it.
 
-- Builder: `scripts/build-guests/tiles/vision.sh`
-- Canonical output: TODO
-- QEMU binary, machine, accelerator, CPU, RAM, display, storage, NIC, audio, and input: TODO
-- Ready framebuffer and bounded automation path: TODO
+## Installing a title
 
-## Golden, input, and rollback
+1. Put the title's first floppy in B: (below). Click `install` in Services, then
+   Archives, and follow the prompts. Each step takes about a minute.
+2. When it asks for the second disk, change the floppy and go on.
+3. Return to DOS with `exit` in the Services window (make it FULL to see the word), then
+   stop the station and copy `work/hd0.pbi` over `assets/vision/disk/hd0.pbi`.
 
-- Reset mode and fixture: TODO
-- Run `scripts/lib/golden-verify.sh vision --bake` on a namespaced clone, then
-  rerun without `--bake` before promotion.
-- Pointer/click/drag/wheel/keyboard proof: TODO
-- Cold-boot zero-input state and optional clip: TODO
-- Credentials reference only (never values): `guest/vision`
-- Rollback plan: TODO
+The image before Word, Calc and Graph is kept as `hd0.pbi.bak-20261226-era-apps`.
+
+## Changing a floppy
+
+Send SIGINT to `pce-ibmpc` to reach its monitor, then write to the monitor FIFO:
+
+```
+m disk.eject "1"
+m disk.id "1"
+m disk.insert "/work/VOWORD2.psi"
+g
+```
+
+`1` is B:, `0` is A:. `di 1 /work/X.psi` is a syntax error in this build.

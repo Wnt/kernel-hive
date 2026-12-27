@@ -23,12 +23,9 @@ Status: **LIVE** (record wave 2026-09-20, issue #60), host-native MAME station.
 | Asset | Source | Size | SHA-256 |
 |---|---|---|---|
 | `nms8250.zip` (BIOS/mainrom/subrom/diskrom, 4 members) | `archive.org/download/mame-0.264-roms-non-merged/…/nms8250.zip` | 63 457 B | `42905515ecc08f11f5927697c091465207816f8849dc6fe104d277ba2dd77a42` |
-| `MSX-DOS 2 (English).zip` → `MSX-DOS 2 (English).dsk` | `download.file-hunter.com/System Disks/Cartridges/ASCII/MSX-DOS2/` (the integration seed's own suggested mirror) | zip 63 118 B / disk 368 640 B | zip `561a6be5e433b516bdcbe96178b21801cb2fe22b8fa9ba53bef6e31386d5fa9b`; disk `e00558f0fc420db00b5f7f72f6d38b3f53fd462da3e6169cd63120f43e4d5733` |
-
-Disk size (368 640 B) matches MAME's own `msx2_flop` software-list entry for
-`msxdos2e`/`msxdos2j` (`mdos22de.dsk`, crc32 `9be0bfd1`) — the same bits, a
-different distribution channel. Staged and installed at
-`/data/vms/streamhost/assets/msx2/{mame-native/roms,media}/` on labhost.
+| `compor.zip` (Compor, Philips word processor, 1985) | archive.org item `MSX_MSX_TOSEC_2012_04_23`; full path in the builder | disk 368 640 B | zip `2368fe09fcce14ae0d958cc16c9cd0e030c6cfae5dbedbf896192ae8f6997a86` |
+| `aackodp.zip` (Aackodraw & Paint 1.00, Ben Kokx) | archive.org item `MAME_0.228_Software_List_ROMs_merged`, `msx1_flop` | | zip `4bd77eeabefe05aabbee7766b509f87e8ac71548c7695f033cc579ee9fd5648c` |
+| `msx2-apps.dsk` (the station's disk) | composed by `lib/msx_apps_disk.sh` | 368 640 B | `c4120bf0691507d4698562b0b425b0c40a7c3e4f13a5b009ed19bfc0c7d5fb38` |
 
 The MAME binary itself: 87 354 072 bytes, sha256
 `1db15ebe2e49d4034ca897caa6bfc00fe9e96e234e9716647a77a77c5a13877d`, staged at
@@ -36,28 +33,39 @@ The MAME binary itself: 87 354 072 bytes, sha256
 
 ## Build and device set
 
-- Builder: `scripts/build-guests/tiles/msx2.sh` (media staging only — the
-  disk image needs no composing, unlike samcoupe's `hive.mgt`)
+- Builder: `scripts/build-guests/tiles/msx2.sh` (media only)
 - Native build stanza: `scripts/build-guests/emulators/native.d/msx2.sh`
 - Device set (confirmed via `-listslots`/`-listmedia nms8250` on the 0.289
   build): ONE internal floppy drive (`-flop1`, WD2793 FDC, 3.5" DSDD), two
   EMPTY cartridge slots (disk-based exhibit, no cartridge ROM), no
   mouseport anywhere in the tree — keyboard-only exhibit
   (`stream.pointer.transport: none`).
-- Ready framebuffer: PROVEN. Cold boot with the MSX-DOS 2 (English) disk in
-  `-flop1` reaches "MSX BASIC version 2.1 / Copyright 1986 by Microsoft /
+- Ready framebuffer: PROVEN. Cold boot with the disk in `-flop1` reaches "MSX BASIC version 2.1 / Copyright 1986 by Microsoft /
   Disk BASIC version 1.0 / Ok" on a solid blue SCREEN 0 field — the shipped
   rest scene.
+
+## The word processor and the drawing program (2026-12-27)
+
+`RUN"COMPOR.BAS"` opens Compor in a few seconds; F5 is its help. `RUN"DRAWPAIN.BAS"` opens Aackodraw &
+Paint in about 25 seconds; Esc goes between its menu and the drawing screen. Both want the full file
+name: without `.BAS` the answer is "File not found".
+
+Tried with the keyboard: C or L, Space, an arrow, Space draws a circle or a line; STOP (right Ctrl)
+puts the tool away. Fill (F) did nothing that could be seen, so the guide leaves it out. The keyboard
+is exclusive (one ordinary key at a time), so Space and an arrow together do not work.
+Final Graphics was tried too: it opens, but shows no pointer without a mouse.
+
+Tried live: a letter, Restore, a circle, Restore; `Ok` came back each time.
 
 ## Golden, input, and rollback
 
 - Reset mode: `relaunch`, a cold boot every reset. `nms8250` reports
   `savestate="unsupported"` (`-listxml`, MAME 0.289), so
   `MAME_NATIVE_CHECKPOINT=0` stays.
-- Fixture (rest scene): MSX-BASIC's `Ok` prompt with the MSX-DOS 2 boot disk
-  present but NOT booted. The disk ROM does try it: the cold boot shows ~7 s of
-  blank blue screen with the drive LED lit before BASIC comes up. Why it falls
-  back to BASIC was not chased (see "MSX-DOS 2 — out of scope" below).
+- Fixture (rest scene): MSX-BASIC's `Ok` prompt with the program disk
+  in the drive. The disk ROM looks at it first: the cold boot shows ~7 s of
+  blank blue screen with the drive LED lit before BASIC comes up. The disk has no
+  `AUTOEXEC.BAS`, so BASIC stays at `Ok`.
 - **The cold boot, in emulated seconds** (ctlsock `PING`, three boots of three
   identical): the MSX2 logo at 2.4-4.2 s, the blank blue disk-boot screen
   5.6-11.8 s, the BASIC banner and `Ok` at 11.8 s, the drive LED off at
@@ -101,15 +109,8 @@ The MAME binary itself: 87 354 072 bytes, sha256
   unmapped=0`. MAME's own natural-keyboard ctlsock verbs (`POST`/`CODE`)
   were proven earlier in the smoke stream but are **not** the production
   input path — this measurement supersedes that one.
-- **MSX-DOS 2 — out of scope (operator decision).** The station ships as
-  MSX-BASIC 2.1 with the MSX-DOS 2 disk present but not reachable: the
-  machine's built-in disk ROM speaks MSX-DOS 1 (the "Disk BASIC version
-  1.0" line in the banner is that ROM identifying itself), and a real
-  MSX-DOS 2 command line needs its own cartridge ROM (MAME's own
-  `msxdos2e` software-list entry implies a cartridge+disk pair) that this
-  wave never staged. Chasing that ROM was explicitly ruled out of scope for
-  this run; a future stream can add the cartridge and re-arm the DOS2 path
-  without touching anything else here.
+- **MSX-DOS 2 is not on the station.** The built-in disk ROM speaks MSX-DOS 1; a
+  version 2 command line needs its own cartridge ROM, which was never staged.
 - Credentials reference only (never values): `guest/msx2`
 - Rollback plan: `scripts/dev/station-land.sh` records the pre-land box
   state; reverting the registry row (`registry/stations/msx2.json`), the
@@ -123,15 +124,13 @@ The MAME binary itself: 87 354 072 bytes, sha256
 The station mounts a per-start COPY of an immutable template
 (`MAME_NATIVE_DISK_TEMPLATE`, mode 444, never handed to MAME): MAME opens its
 media read-write, and before this a visitor's saved file could land in the
-shared asset and outlive Restore. A start copies `msxdos2-english.dsk` to
+shared asset and outlive Restore. A start copies `msx2-apps.dsk` to
 `stations/msx2/media/`, and this station's Restore is a cold relaunch, so
 every Restore starts from the template's bytes. Mechanism:
 `streamhost/stations/mame-native/x11-runtime.sh`.
 
 The NMS 8250 keeps its drive motor running, so a saved file reached the image
 only on a clean MAME exit (the service stop is a SIGKILL: SIGTERM is ignored).
-The template equals the staged `msxdos2-english.zip` content (sha256
-`e00558f0…`).
 
 **Proof.** Rig: `SAVE"KHPROOF"`, a clean exit committed it (hash changed), the
 next start copied fresh media and FILES had no KHPROOF. Live through the real

@@ -89,17 +89,28 @@ def main():
         pl.order_layers(o, ("art",))  # its picture UV must be TEXCOORD_0
     floor = geo.box("floor", (4000, 4000, 2), (0, 0, -2.2), None, 0)
     if not quick:
-        for ob in groups:
-            if ob.name in kit.get("noao", ()):
-                continue
-            pl.ao_unwrap(ob, planar=kit.get("planar", {}).get(ob.name, ()))
+        opening = {d["of"] for d in controls.values() if "open" in d}
+
+        def shade(ob, state=""):
             draft = int(os.environ.get("HQ_DRAFT", "1"))
             size = [n // draft for n in kit.get("ao_size", {}).get(ob.name, (1024, 1024))]
             for o in groups:  # plugs must not black out the sockets: one may look at them unplugged
                 o.hide_render = o.name == "cables" and o is not ob
-            img = pl.bake_ao(ob, f"{a}/{ob.name}_ao.png", size, floor=floor, under=kit.get("under", 40))
+            return pl.bake_ao(ob, f"{a}/{ob.name}_ao{state}.png", size, floor=floor, under=kit.get("under", 40))
+
+        baked = [ob for ob in groups if ob.name not in kit.get("noao", ())]
+        for ob in baked:
+            pl.ao_unwrap(ob, planar=kit.get("planar", {}).get(ob.name, ()))
+        # Under a file name of its own: an image takes its pixels from its file, and the second bake would replace them.
+        closed = {ob.name: shade(ob, "_shut") for ob in baked if ob.name in opening}
+        shut = panels.apart(groups, controls)
+        for ob in baked:
+            img = shade(ob)
+            if ob.name in closed:
+                panels.blend(img, closed[ob.name])
             pl.attach_ao(ob, img)
             print(f"[hq] ao {ob.name} {time.time() - t0:.1f}s", flush=True)
+        shut()
     for o in groups:
         o.hide_render = False
     count = {o.name: pl.tris(o) for o in [*groups, *glass]}

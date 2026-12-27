@@ -19,7 +19,6 @@ F-77A = DEC PDP-7 Maintenance Manual (1966), bitsavers.org. MEASURED = printed d
 | Heights of strips, units, niche, console, doors | see `pdp7_layout.py` | camera solved on DEC's photograph and on Oslo 2005; the two agree within about 10 mm, table within 9 mm | SCALED |
 | Console: slope 15 degrees | 211 mm along the slope | the same cameras | SCALED |
 | Console: lamps, switches, keys, texts | positions in figure pixels, 0.311 mm each | F-77A figure 2-1 | SCALED |
-| Which lamps are lit | a running state | photograph from the Living Computers museum | ESTIMATE |
 | Indicator panel | as the console | F-77A figure 2-2 | SCALED |
 | Name strip | own stroke letters | Oslo 2004, DEC's photograph | SCALED |
 | Tape reader and tape boxes | niche 190 mm high | F-77A figure 2-3, Oslo 2004 | SCALED |
@@ -43,6 +42,37 @@ F-77A = DEC PDP-7 Maintenance Manual (1966), bitsavers.org. MEASURED = printed d
 | ref_fig21 | F-77A figure 2-1, square to the panel |
 | ref_fig22 | F-77A figure 2-2, square to the panel |
 
+## Lamps and switches
+
+F-77A, figures 2-1 and 2-2, tables 2-1 and 2-2, name every lamp. All stand dark in the model; names in `pdp7_live.py`. **Bit 0 is DEC's bit 0: the leftmost, most significant one.** 179 lamps, one shared lens.
+
+| Lamps, `lamp_...` | Count | Meaning (F-77A) |
+|---|---|---|
+| `mb_0..17`, `ac_0..17`, `mq_0..17` | 54 | memory buffer, accumulator, multiplier quotient (lit only with the EAE option Type 177) |
+| `pc_3..17`, `ma_3..17` | 30 | program counter and memory address have 15 bits, numbered 3 to 17 (F-77A: "bits PC3 through PC17") |
+| `ir_0..3` | 4 | operation code of the instruction |
+| `link_0` | 1 | the link; not plain `link`, which is a network lamp in the hall |
+| `pie`, `run` | 2 | program interrupt enabled; the computer executes instructions |
+| `fetch`, `defer`, `execute`, `break` | 4 | major state of the next memory cycle |
+| `trap`, `extend`, `single_step`, `single_inst`, `repeat`, `power` | 6 | beside the switch of that name |
+| `break_started_0..15`, `channel_on_0..15` | 32 | channels of the priority interrupt Type 172, printed in octal: 8 to 15 are 10 to 17 on the panel |
+| `read_1`, `read_2`, `inh`, `write_1`, `write_2` | 5 | flip-flops of the memory control |
+| `ptr_run`, `ptr_binary`, `ptr_flag`, `ptr_buffer_0..17` | 21 | tape reader |
+| `ptp_act`, `ptp_binary`, `ptp_flag`, `ptp_buffer_0..7` | 11 | tape punch |
+| `tt_flag`, `tt_buffer_0..7` | 9 | Teletype, the last character struck |
+
+| Item | Modelled | Source | Kind |
+|---|---|---|---|
+| Colour of a lit lamp | #ffcf94, warm white at the edge of orange | video frame of a running machine; 28 V bulbs at about 14 V (F-77A 3.3.2.9) | SEEN; one brightness for all, the real ones glow by how often the bit is 1 |
+| Colour of an unlit lens | #5f6266 | same frame | SEEN |
+| Order of the eight lamps of `ptp_buffer` and `tt_buffer` | 0 at the left | not printed on the panel | ESTIMATE |
+| Lamps of the indicator panel, colour | as the console | no colour photo of them lit | ESTIMATE |
+| Switches TRAP, EXTEND, PUNCH, SINGLE STEP, SINGLE INST, REPEAT | down is off, up is on; 49 degrees | F-77A table 2-1 (EXTEND, PUNCH), video frame | SEEN, angle SCALED |
+| Tape reader, POWER ON switch | as those | F-77A table 2-3 | direction ESTIMATE |
+| Tape reader, READY/LOAD lever | turns clockwise to LOAD | F-77A table 2-3 | direction from the manual, 50 degrees ESTIMATE |
+
+Not made to move: the 33 data and address switches (one draw each), POWER (the lamp beside it is lit while the machine is on), the six keys (they spring back, which the hall can only do along a straight line).
+
 ## Inside
 
 Only the left bay opens. F-77A = PDP-7 maintenance manual, 1966. The frames of the PDP-7A and of machine no. 129 are used only for construction that both share with this machine: handles, plenum door, supply boxes, flat cables. The console bay and the right-hand bay stay closed: no picture proves what stands in them with this DECtape set.
@@ -51,10 +81,10 @@ Only the left bay opens. F-77A = PDP-7 maintenance manual, 1966. The frames of t
 | --- | --- | --- | --- |
 | Contents of the bay | memory type 149 in four mounting panels, processor KA77A in six | F-77A figure 1-2, the figure 7-1 of the systems manual, module maps | MEASURED (order), SCALED (heights) |
 | Module places and types | every slot of rows A, B, H, J (memory) and A to N (processor), without the EAE option, whose slots stay empty | F-77A module maps | MEASURED |
-| Front of the logic | wiring side to the front, white cover two panels high over the memory stacks, grille at the bottom | DEC factory photograph of open bays (soemtron-pdp7a), F-77A text on access | SCALED |
-| Marginal check switches | four at the left of each panel, connector orange, red, black, blue, green | F-77A text | MEASURED (number, colours), ESTIMATE (size) |
+| Front of the logic | wiring side to the front, yellow passivated cover two panels high over the memory stacks, grille at the bottom | DEC factory photograph of open bays (soemtron-pdp7a), F-77A text on access; colour from the open bay of the Oslo machine (Commons, 2004) | SCALED; the Oslo bay has a second cover under the lower memory panel, left out because F-77A does not show it |
+| Marginal check switches | four at the left of each panel, connector orange, red, black, blue, green | F-77A text | MEASURED (number, colours); size and grey end plate SCALED from Oslo 2004 |
 | Bus bars | pins and slots of the processor buses | F-77A bus bar table | MEASURED |
-| Wires | routes, density, colours; the photograph is black and white | same photograph | ESTIMATE |
+| Wires | processor yellow, combed upright, with flat bundles along the panels; memory bare and bright | open bay of the Oslo machine (Commons, 2004) | SEEN; single routes ESTIMATE |
 | Handles | blade and flag, type number; red, white and blue | video frames of no. 129 | SCALED |
 | Green handles | G series; no G handle is seen in any picture | none | ESTIMATE |
 | B210, component side | places and kinds of parts, outline, contacts, eyelets | photograph of a B210 in the hand | SCALED |

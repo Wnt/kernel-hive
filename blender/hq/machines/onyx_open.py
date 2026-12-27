@@ -47,7 +47,7 @@ def cutter(x0, x1, y0, y1, z0, z1):
 def sort(c):
     """The closed machine's objects by real part."""
     out = {k: [] for k in ("chassis", "front_blower", "rear_blower", "psu", "lid_1", "lid_2")}
-    for o in c["system"]:
+    for o in [*c["system"], *c["doors"]]:  # "doors" keeps the frame halves of the hinges
         n = o.name.split(".")[0]
         x, y, z = middle(o)
         if n == "cage_middle":
@@ -84,7 +84,7 @@ def sort(c):
 
 
 def open_kit(a, arts):
-    c = op.closed(onyx.build(a, arts), "system", "doors")
+    c = op.closed(onyx.build(a, arts, fold=False), "system", "doors")
     m = {x.name: x for x in op.bpy.data.materials}
     m["inside"] = pl.material("inside", "#ffffff", 0.5, tex=f"{a}/onyx_inside.png", shine=f"{a}/onyx_inside_shine.png")
     art = arts["onyx_inside"]

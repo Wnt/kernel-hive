@@ -1,0 +1,5 @@
+the first unix, bell labs, 1969.
+ls shows your files. cat prints one.
+hello.b is a program in b. sh <make makes
+hello.s from it, in assembler, and a.out.
+the system itself is s1.s to s8.s.

@@ -16,7 +16,7 @@
 // Exit 0 = every check passed.
 import { chromium } from '@playwright/test';
 
-const ORIGIN = process.argv[2] || 'https://kernelhive.madekivi.fi';
+const ORIGIN = process.argv[2] || 'https://kernelhive.fi';
 const STATION = /\/walkin\/([a-z0-9]+)$/;
 
 const log = (...a) => console.log(...a);

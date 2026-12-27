@@ -362,6 +362,7 @@ def optical(m, arts):
     out = [slab("odd", -73, 73, y0, y1, z0, z1, m["galv"], 0.6, 1)]
     k = Kit(arts)
     pic(k, "odd", (10, 96, z1 + 0.06), (1, 0, 0), (0, 1, 0), 70, 48)
+    bx(k, -67, 68, y0 - 0.1, y0 + 0.4, 342, 363, "ink")  # dark behind the gap round the tray's door
     for s in (-1, 1):  # screws in the sides
         for y in (60, 110):
             for z in (332, 344):

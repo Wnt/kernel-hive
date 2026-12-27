@@ -10,7 +10,14 @@ import geo
 import ports as std
 from parts import mark
 
+from machines import x200_live as live
+
 HW = 147.5
+
+
+# modem jack, squared up in kylki-oikea-thinkwiki.jpg on the width of the USB socket: 11 x 10.6 mm, two steps to the latch
+RJ11 = [(-5.4, -14.8), (5.4, -14.8), (5.4, -8.4), (3.7, -8.4), (3.7, -5.5), (2.2, -5.5), (2.2, -4.3)]
+RJ11 += [(-2.2, -4.3), (-2.2, -5.5), (-3.7, -5.5), (-3.7, -8.4), (-5.4, -8.4)]
 
 
 def left(obs):
@@ -49,7 +56,7 @@ def holes(case, palm, m):
         _cut(74, -8.9, 13.5, 6.1, 13),
         _round(59.5, -8.4, 3.35, 8),
         _round(46, -8.4, 3.35, 8),
-        _cut(24, -7.7, 10.6, 9.0, 3.4),
+        geo.prism("c", [(24 + a, z) for a, z in RJ11], "y", HW - 3.4, HW + 1, None),
         _cut(-82, -11, 3.2, 7.2, 5),
     ]
     geo.cut(case, right(cuts), void)
@@ -84,18 +91,17 @@ def usb(m, x, z):
     return out
 
 
-def fringe(m, x, z, w, h, up):
+def fringe(m, x, z, w, h):
     """Bright spring fingers of a jack's shield round its opening."""
     out = []
     for s in (-1, 1):
-        for dz in (-0.28, 0.12):
+        for dz in (-0.42, -0.14, 0.14):
             out.append(
                 geo.box(
                     "spring", (0.7, 1.4, h * 0.2), (x + s * (w / 2 - 0.2), HW - 0.75, z + dz * h), m["spring"], 0.2, 1
                 )
             )
-    if up:
-        out.append(geo.box("spring", (w * 0.3, 1.2, 0.5), (x, HW - 0.75, z + h / 2 - 0.1), m["spring"], 0.2, 1))
+    out.append(geo.box("spring", (w * 0.86, 1.2, 0.3), (x, HW - 0.75, z - h / 2 - 0.35), m["spring"], 0, 1))
     return out
 
 
@@ -125,21 +131,23 @@ def left_side(m, arts):
         s = [(3.0, -3), (3.0, -0.2), (2.7, 0.15), (1.7, 0.15), (1.5, -0.2), (1.5, -3)]
         out.append(std.turned("nut", [(std.circle(q, 20, -2 + f * 12.5, -12.5), HW + y) for q, y in s], m["metal"]))
         out.append(std.plate("nuthole", std.circle(1.5, 14), -2 + f * 12.5, -12.5, HW - 1.6, m["void"]))
-    out += std.rj45(m, -31.5, -11.7, HW - 1.0, 13.6, 10.6, "socket", True) + fringe(m, -31.5, -11.9, 13.4, 10.0, False)
-    for s, c in ((-1, "green"), (1, "yellow")):
-        out.append(geo.box("led", (2.2, 1.0, 1.3), (-31.5 + s * 5.0, HW - 0.9, -7.9), m[c], 0.2, 1))
+    out += std.rj45(m, -31.5, -11.7, HW - 1.0, 13.6, 10.6, "socket", True) + fringe(m, -31.5, -11.9, 13.4, 10.0)
+    for s, c, n in ((-1, "green", "link"), (1, "yellow", "active")):
+        out += live.tag(
+            f"lamp_lan_{n}", geo.box("led", (2.2, 1.0, 1.3), (-31.5 + s * 5.0, HW - 0.9, -7.9), m[c], 0.2, 1)
+        )
     # ExpressCard bay with its dummy, ribbed towards the front, and the eject button in the corner
     out.append(geo.box("dummy", (53.0, 1.2, 4.8), (-68, HW - 1.05, -7.9), m["black"], 0.3, 1))
     for i in range(6):
         out.append(geo.box("rib", (0.7, 0.5, 4.0), (-91.6 + i * 1.5, HW + 0.02, -7.5), m["black"], 0.15, 1))
     out.append(
-        geo.move(geo.box("eject", (4.6, 4.0, 4.6), (0, 0, -7.4), m["silver"], 0.9, 2), (-96.4, HW - 1.7, 0), (0, 0, 32))
+        geo.move(geo.box("eject", (4.6, 4.0, 4.6), (0, 0, -7.4), m["spring"], 0.9, 2), (-96.4, HW - 1.7, 0), (0, 0, 32))
     )
     # radio switch with the green field it uncovers
-    out.append(geo.box("slider", (8.0, 1.2, 3.4), (-71.4, HW - 0.75, -13.7), m["rubber"], 0.4, 2))
-    for i in range(4):
-        out.append(geo.box("rib", (0.5, 0.4, 2.6), (-73.4 + i * 1.3, HW - 0.1, -13.3), m["rubber"], 0, 1))
-    out.append(geo.box("radio", (3.0, 0.3, 3.4), (-65.2, HW - 1.2, -13.7), m["green"], 0, 1))
+    out.append(geo.box("slider", (11.0, 1.2, 3.4), (-71.5, HW - 0.75, -13.7), m["rubber"], 0.4, 2))
+    for i in range(8):
+        out.append(geo.box("rib", (0.5, 0.4, 2.6), (-76.1 + i * 1.3, HW - 0.1, -13.3), m["rubber"], 0, 1))
+    out.append(geo.box("radio", (2.4, 0.3, 3.4), (-64.5, HW - 1.1, -13.7), m["lime"], 0, 1))
     for n, x, z, h in (("polarity", 95.6, -3.3, 2.5), ("v20", 88.4, -17.0, 2.0), ("usb", 33.6, -5.0, 3.0), ("monitor", 13.4, -4.8, 2.8), ("net", -20.8, -5.2, 3.6), ("card", -38.8, -4.6, 3.4),
                        ("usb", -42.0, -9.8, 2.8), ("laptop", -60.4, -10.4, 2.8), ("wave", -83.6, -10.2, 2.8)):  # fmt: skip
         out.append(symbol(m, arts, n, x, z, h))
@@ -147,35 +155,19 @@ def left_side(m, arts):
 
 
 def audio(m, x, z, colour):
-    s = [(3.25, -1), (3.25, 0.05), (3.0, 0.25), (2.2, 0.2), (1.95, -0.1), (1.95, -8)]
+    s = [(3.25, -1), (3.25, 0.05), (3.05, 0.2), (2.55, 0.15), (2.35, -0.1), (2.3, -8)]
     out = [std.turned("audio", [(std.circle(q, 24, x, z), HW + y) for q, y in s], m[colour])]
-    out.append(std.plate("ahole", std.circle(1.95, 16), x, z, HW - 6, m["void"]))
+    out.append(std.plate("ahole", std.circle(2.3, 16), x, z, HW - 4, m["void"]))
     return out
 
 
 def right_side(m, arts):
     out = usb(m, 74, -8.9) + audio(m, 59.5, -8.4, "teal") + audio(m, 46, -8.4, "pink")
-    # modem jack, notch up
-    body = geo.box("rj11", (10.4, 2.9, 8.8), (24, HW - 2.2, -12.1), m["socket"], 0.3, 1)
-    p = [
-        (-4.0, -3.7),
-        (4.0, -3.7),
-        (4.0, 1.2),
-        (2.9, 1.2),
-        (2.9, 2.5),
-        (1.7, 2.5),
-        (1.7, 3.6),
-        (-1.7, 3.6),
-        (-1.7, 2.5),
-        (-2.9, 2.5),
-        (-2.9, 1.2),
-        (-4.0, 1.2),
-    ]
-    geo.cut(body, [geo.prism("c", [(24 + a, -7.7 + b) for a, b in p], "y", HW - 3.2, HW + 2, None)], m["void"])
-    out.append(body)
-    out += fringe(m, 24, -8.2, 9.8, 7.4, True)
+    # modem jack, notch up: the opening is in the case itself, its thin bright shield lines it
+    lining = [geo.xz([(24 + dx * f, z + (0.12 if f < 1 else 0)) for dx, z in RJ11], y) for f, y in ((1, HW - 0.1), (0.96, HW - 0.1), (0.96, HW - 3.2))]
+    out.append(geo.loft("rj11", lining, m["spring"], False, False))
     for i in range(4):
-        out.append(geo.box("rjc", (0.4, 2.2, 0.3), (24 + (i - 1.5) * 1.02, HW - 2.1, -11.0), m["gold"], 0, 1))
+        out.append(geo.box("rjc", (0.4, 1.4, 0.3), (24 + (i - 1.5) * 1.02, HW - 2.6, -13.6), m["gold"], 0, 1))
     # lock slot: a bare hole, its steel plate shows only deep inside
     out.append(geo.box("lockeye", (2.8, 0.6, 0.9), (-82, HW - 1.8, -14.5), m["grey"], 0, 1))
     for n, x, z, h in (

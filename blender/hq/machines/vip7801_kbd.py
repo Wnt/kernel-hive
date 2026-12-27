@@ -83,7 +83,7 @@ def switches(m, br, uv, rects):
             [(ax, ay, z - 0.2), (ax + 0.7, ay, z + 0.8), (bx - 0.7, ay, z + 0.8), (bx, ay, z - 0.2)], 0.35, "tin"
         )
     for x, c in ((129.4, "ledgreen"), (206 - 9, "ledred")):  # lamps on black stand-offs
-        k.at(x, 48.8, z).tube([(3.2, 0), (3.2, 7.4), (2.4, 7.4)], "black", "z", 12)
+        k.at(x, 50.6, z).tube([(3.2, 0), (3.2, 7.4), (2.4, 7.4)], "black", "z", 12)
         k.tube([(2.4, 7.4), (2.4, 9.4), (1.6, 10.8), (0.6, 11.3)], c, "z", 12)
     return [vk.lay(o) for o in (metal, rear, front, k.make("bits_switches", m["bits"]))]
 

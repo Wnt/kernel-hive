@@ -38,6 +38,9 @@ CA_AGENT_BIN="${CA_AGENT_BIN:-/usr/local/bin/forwarder-agent}"
 # listener (PUBLIC_PORT in scripts/serve/osgallery-https.service), which is the
 # session-gated one. Set GALLERY_HOST= to leave the gallery unpublished.
 GALLERY_HOST="${GALLERY_HOST-${SH_GALLERY_HOST:-gallery.example.com}}"
+# Its other addresses (scripts/serve/hosts.py): one tunnel each, to the same port. The edge gets
+# a certificate for a name only while a tunnel for it is up.
+GALLERY_MORE_HOSTS="${GALLERY_MORE_HOSTS-kernelhive.fi www.kernelhive.fi kernelhive.net www.kernelhive.net kernelhive.org www.kernelhive.org}"
 GALLERY_LOCAL_PORT="${GALLERY_LOCAL_PORT:-8081}"
 GALLERY_TUNNEL_ID="${GALLERY_TUNNEL_ID:-gallery}"
 
@@ -119,8 +122,12 @@ EOF
 say "forwarder-agent env -> $AGENT_DIR/agent.env"
 install -d -m 0700 -o root -g root "$AGENT_DIR"
 TUNNELS="$CA_TUNNEL_ID:tcp:$CA_PUBLIC_PORT:$CA_SSHD_PORT"
-[ -n "$GALLERY_HOST" ] &&
+if [ -n "$GALLERY_HOST" ]; then
   TUNNELS="$TUNNELS,$GALLERY_TUNNEL_ID:http:$GALLERY_HOST:$GALLERY_LOCAL_PORT"
+  for host in $GALLERY_MORE_HOSTS; do
+    TUNNELS="$TUNNELS,$GALLERY_TUNNEL_ID-${host//./-}:http:$host:$GALLERY_LOCAL_PORT"
+  done
+fi
 cat >"$AGENT_DIR/agent.env" <<EOF
 # Managed by scripts/cloud-agents/box-endpoint-setup.sh — edits are overwritten.
 FORWARDER_SERVER=$CA_CONTROL_HOST

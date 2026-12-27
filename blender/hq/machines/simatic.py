@@ -20,6 +20,7 @@ from machines import paint, place
 from machines import simatic_art as print_art
 from machines import simatic_case as case
 from machines import simatic_inside as inside
+from machines import simatic_live as live
 from machines import simatic_ports as front
 from machines import simatic_print as cover_art
 
@@ -35,7 +36,7 @@ def materials(a):
     g = {"grain": a}
     m = {
         "cover": pl.material("cover", "#ffffff", 0.5, tex=f"{a}/si_cover.png", normal=0.12, **g),
-        "zinc": pl.material("zinc", "#aab3b2", 0.42, 0.6, speck=f"{a}/si_zinc.png", normal=0.04, **g),
+        "zinc": pl.material("zinc", "#b2b9b9", 0.42, 0.48, speck=f"{a}/si_zinc.png", normal=0.04, **g),
         "bluezinc": pl.material("bluezinc", "#969ea6", 0.42, 0.55),
         "alu": pl.material("alu", "#b9bab8", 0.5, 0.5, normal=0.1, **g),
         "steel": pl.material("steel", "#c4c5c1", 0.34, 0.85),
@@ -159,8 +160,10 @@ def build(a, arts):
         cbm.swatch(group, arts["swatch"], m["print"])
         place(case.outward(group), UNIT)
     ux, uy, uz = UNIT
+    live.tag("door_card", *doors["cf"][0])
     pivot = {"cf": (case.CF[0] + ux, case.D + uy, case.CF[1] + uz)}
     return {
+        "controls": live.controls({"system": [*body, *(p for parts, _ in doors.values() for p in parts)]}, live.LAMPS, live.PARTS, {"door_card": pivot["cf"]}),
         "groups": {"system": body}, "ground": paint(m["zinc"]), "far": lambda: far_solids(m, arts),
         "ao_size": {"system": (3072, 3072)}, "far_size": 2048,
         "panels": {f"panel_{n}": {"of": "system", "parts": p, "pivot": pivot.get(n, (0, 0, uz + 20)), **d} for n, (p, d) in doors.items()},

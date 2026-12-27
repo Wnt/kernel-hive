@@ -9,8 +9,10 @@ try:
     import geo
     import ports
     from parts import mark
+
+    from machines import dim8100_live as live
 except ImportError:
-    geo = ports = mark = None
+    geo = ports = mark = live = None
 
 U = kb.U
 TOP = (6.0, 4.6)
@@ -125,6 +127,9 @@ def top(y):
     return FRONT + (REAR - FRONT) * y / DEPTH
 
 
+TURN = [math.pi / 2 * i / 6 for i in range(7)]  # a corner in six steps
+
+
 def plan(d, n=10):
     """Outline seen from above, moved in by d: bowed rear edge, slightly bowed front edge, round corners."""
     hw, r = W / 2 - d, 9.0
@@ -132,13 +137,13 @@ def plan(d, n=10):
     for i in range(n + 1):  # front edge, left to right
         x = -hw + r + 2 * (hw - r) * i / n
         out.append((x, -FRONT_BOW * (1 - (x / hw) ** 2) + FRONT_BOW + d))
-    out += [(hw - r + r * math.sin(a), FRONT_BOW + d + r * (1 - math.cos(a))) for a in (0.5, 1.05, 1.571)]
-    out += [(hw - r + r * math.cos(a), DEPTH - d - r + r * math.sin(a)) for a in (0.0, 0.52, 1.05)]
+    out += [(hw - r + r * math.sin(a), FRONT_BOW + d + r * (1 - math.cos(a))) for a in TURN[1:]]
+    out += [(hw - r + r * math.cos(a), DEPTH - d - r + r * math.sin(a)) for a in TURN[:-1]]
     for i in range(n + 1):
         x = hw - r - 2 * (hw - r) * i / n
         out.append((x, DEPTH - d + BACK_BOW * (1 - (x / hw) ** 2)))
-    out += [(-hw + r - r * math.sin(a), DEPTH - d - r + r * math.cos(a)) for a in (0.5, 1.05, 1.571)]
-    out += [(-hw + r - r * math.cos(a), FRONT_BOW + d + r - r * math.sin(a)) for a in (0.0, 0.52, 1.05)]
+    out += [(-hw + r - r * math.sin(a), DEPTH - d - r + r * math.cos(a)) for a in TURN[1:]]
+    out += [(-hw + r - r * math.cos(a), FRONT_BOW + d + r - r * math.sin(a)) for a in TURN[:-1]]
     return out
 
 
@@ -168,7 +173,9 @@ def keyboard(m, arts):
     caps = kb.caps("caps", keys, {"a": m["key"]}, arts["keys"]["white"], TOP, 9.6, 0.8, seg=1, skirt=False, plain=True)
     geo.move(caps, (0, 0, -4.4))
     # Caps Lock is stepped: a low shelf to the right of its raised part
-    shelf = geo.box("capstep", (0.62 * U, U - 1.6, 9.0), (1.43 * U, -4.0 * U, -6.0), m["capdark"], 0.8, 1)
+    x0, x1, yc = 1.12 * U, 1.74 * U, -4.0 * U
+    low, high = ([(x0, yc - d, z), (x1 - q, yc - d, z), (x1 - q, yc + d, z), (x0, yc + d, z)] for d, q, z in ((U / 2 - 0.8, 0.0, -6.0), (U / 2 - 2.9, 1.4, 3.0)))
+    shelf = geo.hull("capstep", low, high, m["capdark"], 0.6, 1)
     out = [body, flat(caps), flat(shelf)]
     s = math.sin(math.radians(TILT))
     up = (0, math.cos(math.radians(TILT)), s)
@@ -187,7 +194,7 @@ def keyboard(m, arts):
     for x, n in zip(LAMPS, ("knum", "kcaps", "kscroll"), strict=True):
         out.append(mark(m, arts, n, 5.0, on(x, KY + 5), (1, 0, 0), up))
         out.append(mark(m, arts, "ledwell", 12.0, on(x, KY - 5.6), (1, 0, 0), up))
-        out.append(dome("kled", x, KY - 8.2, 2.1, 1.0, m["lampgrey"], 12))
+        out += live.tag("lamp_" + n[1:], dome("kled", x, KY - 8.2, 2.1, 1.0, m["lampgrey"], 12))
     for x, dy, r, n in HOT:
         ring = geo.cylinder("kring", r + 0.7, -0.05, 0.12, "z", m["black"], (0, 0), 20)
         out.append(geo.move(ring, (x, KY + dy, top(KY + dy)), (TILT, 0, 0)))

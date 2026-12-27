@@ -26,6 +26,7 @@ from machines import paint, place
 from machines import valuepoint_8513 as mon
 from machines import valuepoint_art as print_art
 from machines import valuepoint_case as case
+from machines import valuepoint_live as live
 from machines import valuepoint_modelm as kbd
 from machines import valuepoint_mouse as mouse
 from machines import valuepoint_rear as rear
@@ -53,7 +54,7 @@ def materials(a):
         "ivory": pl.material("ivory", "#d0cab9", 0.55, normal=0.3, **g),
         "mbase": pl.material("mbase", "#b5aa99", 0.6, normal=0.4, **g),
         "key": pl.material("key", "#d0cec3", 0.55, tex=f"{a}/vp_keys.png"),
-        "keydark": pl.material("keydark", "#989689", 0.55, tex=f"{a}/vp_keys.png"),
+        "keydark": pl.material("keydark", "#918f84", 0.55, tex=f"{a}/vp_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=f"{a}/vp_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.55, tex=f"{a}/vp_plates.png"),
         "screen": pl.material("screen", "#414746", 0.1),
@@ -131,7 +132,7 @@ def build(a, arts):
     cover = case.cover(m)
     body = case.chassis(m) + case.drive525(m) + case.drive35(m) + rear.rear(m, arts)
     parts, glass = mon.monitor(m, arts)
-    keys = kbd.keyboard(m, arts)
+    keys = kbd.keyboard(m, arts) + live.lock_lamps(m, arts)
     pointer = mouse.mouse(m, arts)
     cords, video = cables(m)
     if os.environ.get("HQ_STATS"):
@@ -164,6 +165,7 @@ def build(a, arts):
             "panel_display": {"of": "monitor", "parts": parts if opens else rest, **up},
             "panel_bezel": {"of": "system", "parts": front, "pivot": (0, uy, 70), "move": (0, -30, 75), "order": 2},
         },
+        "controls": live.controls({"system": [*front, *body], "monitor": parts, "keyboard": keys}, UNIT, case.FACE525, case.FACE35),
         "bays": {"system": ((-196, uy + 170, 6), (196, uy + 392, 142))},
     }  # fmt: skip
 

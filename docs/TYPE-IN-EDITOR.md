@@ -299,7 +299,7 @@ when tuning `perCharMs` / `enterDelayMs`, and watch the daemon's
 `journalctl -u streamhost@<id>` beside it.
 
 ```sh
-INVITE=<code or path> GALLERY_URL=https://kernelhive.madekivi.fi \
+INVITE=<code or path> GALLERY_URL=https://kernelhive.fi \
   node typein-editor-probe.mjs vic20 listing.bas --run run \
   --fb-shot /data/vms/sandbox/<name>/proof --restore
 ```

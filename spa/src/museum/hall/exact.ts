@@ -2,24 +2,32 @@
 // start; the near one is fetched when the visitor comes close. Their light is a
 // picture of the baked hall taken from where the machine stands, lamps included.
 import {
-  Color, CubeCamera, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PlaneGeometry, PMREMGenerator, Scene, SphereGeometry, Vector3, WebGLCubeRenderTarget,
-  type Object3D, type Texture, type WebGLRenderer, type WebGLRenderTarget,
+  Box3, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector3,
+  type Object3D, type Ray, type Texture, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
-import { darkOutside, partOn } from './fit';
+import { closest } from './closest';
+import { calmLamps, darkOutside, partOn } from './fit';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
+import type { LampWords } from '../../three/streamClient/lamps';
+import { hasPanel } from './lightPanels';
+import { bringLamps, LiveParts } from './parts';
+import { RoundPicture } from './round';
+import { inLine } from './turns';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
 import { wholeGlass } from './tube';
 
 export const DESK = 0.72;
-const NEAR = 6.5;
-const MOST = TIGHT ? 1 : LEAN ? 2 : 3; // near versions shown at once, some 30 draws each
-const KEPT = TIGHT ? 1 : LEAN ? 3 : 8; // near versions held in memory, for a visitor who turns back
-const CATCH_MS = 45; // between two light pictures, each six views of the hall
+/** How much of the light falls back from the paper that lies out of a printer. */
+const PAPER_SHADE = 0.3;
+/** As light as a tube's glass may be behind its picture. */
+const PALE = 0.05;
+/** Near versions shown at once, some 30 draws each, and held in memory for a visitor who turns back. */
+const LIMITS = TIGHT ? { most: 1, kept: 1 } : LEAN ? { most: 2, kept: 3 } : { most: 3, kept: 8 };
 const LIGHT_SIZE = 128; // pixels of a side of a light picture
 const LIT = 16; // metres; from further away a neighbour's light will do
 
@@ -29,6 +37,8 @@ interface Exact {
   stand: Group;
   far: Object3D;
   near: Object3D | 'coming' | 'failed' | null;
+  /** Stops the near version on its way. */
+  stop: AbortController | null;
   /** The station's poster; null leaves the glass dark. */
   screen: Texture | null;
   /** The same picture whole, while the near version is there. */
@@ -43,7 +53,13 @@ interface Exact {
   /** What that light was drawn on, and is freed by. */
   lit: WebGLRenderTarget | null;
   at: Vector3;
+  /** The room it takes: a big machine is near when its front is, however far off its middle. */
+  box: Box3;
 }
+
+type Print = Texture | ((own: Texture) => Texture);
+/** A model whose paper is no mesh of its own has it in a material of this name. */
+const PAPER_PAINT = 'terminal.paper';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const farLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -53,9 +69,12 @@ if (LEAN) {
 }
 // Models are unpacked one at a time: a room full at once would stop the picture.
 let unpacking: Promise<unknown> = Promise.resolve();
-async function fetchModel(name: string, by = loader) {
-  const raw = await fetchPacked(name);
-  const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => by.parseAsync(raw, ''));
+async function fetchModel(name: string, by = loader, signal?: AbortSignal) {
+  const raw = await fetchPacked(name, signal);
+  const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => {
+    if (signal?.aborted) throw new DOMException('not needed any more', 'AbortError');
+    return by.parseAsync(raw, '');
+  });
   unpacking = made.catch(() => {});
   const { scene } = await made;
   const [, model, kind] = /([^/]+)\.(near|far|open)\.glb$/.exec(name)!;
@@ -63,12 +82,12 @@ async function fetchModel(name: string, by = loader) {
   return scene;
 }
 
-const joinedName = (model: string) => `with ${model}`;
+export const joinedName = (model: string) => `with ${model}`;
 
 /** A machine's model with those that belong to it, such as a cabinet's terminal. */
-async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far') {
+async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far', signal?: AbortSignal) {
   const [whole, ...others] = await Promise.all([hq!, ...joined.map(({ model }) => model)]
-    .map((name) => fetchModel(`hq/${name}.${kind}.glb`, kind === 'far' ? farLoader : loader)));
+    .map((name) => fetchModel(`hq/${name}.${kind}.glb`, kind === 'far' ? farLoader : loader, signal)));
   others.forEach((other, i) => {
     const { pos, rotY, screen } = joined[i];
     const holder = new Group();
@@ -82,6 +101,9 @@ async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' |
   });
   return whole;
 }
+
+/** Glass and glossy plastic, in which one sees the lamps and not only their shine. */
+const SMOOTH = 0.1;
 
 function lampMesh({ at, facing, size, radius, watts, color }: Lamp, gain: number) {
   // Watts to radiance: an even emitter sends pi x radiance from each square metre.
@@ -102,6 +124,7 @@ export function disposeTree(root: Object3D) {
     part.geometry.dispose();
     for (const material of [part.material].flat()) {
       for (const value of Object.values(material)) if ((value as Texture | null)?.isTexture) (value as Texture).dispose();
+      (material.userData.own as Texture | null | undefined)?.dispose();
       material.dispose();
     }
   });
@@ -115,26 +138,37 @@ const unlit = (error: unknown) => {
 
 export class ExactModels {
   readonly all: Exact[] = [];
+  /** The lamps and drives of the near models. */
+  readonly parts = new LiveParts();
   private pmrem: PMREMGenerator;
   /** Light for a machine before any has been caught: none, but in a picture of the same
    *  size as all others, for which the machines' shaders are made. */
   private dark: WebGLRenderTarget;
   private live = new Map<HallMachine, Texture>();
+  /** What lies printed on the paper of a printer that is a model without moving parts, or what draws it on
+   *  the model's own picture of paper. */
+  private printed = new Map<HallMachine, Print>();
   private closed = false;
-  private caught = 0;
+  /** The light picture that is being taken, a side in each frame. */
+  private taking: { exact: Exact; round: RoundPicture } | null = null;
+  /** What shines in each place, for its light pictures. Kept, or their shader would be made anew for each. */
+  private lamps = new Map<Place, Group>();
+  /** The first place to come, which one sees from all others. */
+  private entrance: Place | null = null;
 
   constructor(
     private renderer: WebGLRenderer,
     private scene: Scene,
     private shelf: TextureShelf,
     private changed: () => void,
-    private warmed: (root: Object3D) => Promise<void>,
+    private warmed: (root: Object3D, signal?: AbortSignal, waited?: boolean) => Promise<void>,
   ) {
     this.pmrem = new PMREMGenerator(renderer);
     this.dark = this.pmrem.fromScene(new Scene(), 0, 0.1, 100, { size: LIGHT_SIZE });
   }
 
   async add(place: Place) {
+    this.entrance ??= place;
     await Promise.all(place.machines.map((machine) => this.addMachine(place, machine)));
     place.group.updateMatrixWorld(true);
   }
@@ -144,12 +178,12 @@ export class ExactModels {
     const picture = pictureOf(machine);
     const [far, shared] = await Promise.all([
       fetchWhole(machine, 'far'),
-      picture ? this.shelf.get(picture, SMALL).catch(unlit) : null,
+      picture ? this.shelf.lend(picture, SMALL).catch(unlit) : null,
     ]).catch((error: unknown) => {
       console.warn('[museum]', error); // one missing model leaves the others standing
       return [null, null];
     });
-    if (!far) return;
+    if (!far) { if (picture) this.shelf.giveBack(picture); return; }
     // Several machines can have the same picture on, each its own part of it.
     const screen = machine.station === false && shared ? shared.clone() : shared;
     if (screen && screen !== shared) screen.needsUpdate = true;
@@ -161,7 +195,8 @@ export class ExactModels {
     if (machine.floor) cover(machine, far);
     const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
     const exact: Exact = {
-      machine, place, stand, far, near: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,
+      machine, place, stand, far, near: null, stop: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,
+      box: new Box3().setFromObject(far),
     };
     this.dress(exact, far);
     this.all.push(exact);
@@ -174,17 +209,23 @@ export class ExactModels {
     const index = this.all.findIndex((candidate) => candidate.machine === machine);
     if (index < 0) return;
     const [exact] = this.all.splice(index, 1);
+    if (this.taking?.exact === exact) this.stopTaking();
     this.live.delete(machine);
+    this.printed.delete(machine);
+    exact.stop?.abort();
     this.dropKit(exact.stand);
     exact.lit?.dispose();
     exact.sharp?.dispose();
     if (machine.station === false) exact.screen?.dispose(); // its own copy
+    const picture = pictureOf(machine);
+    if (picture) this.shelf.giveBack(picture);
   }
 
   /** Lets go of all machines of a room that is left. */
   removePlace(place: Place) {
     for (const machine of place.machines) this.removeMachine(machine);
     place.around?.dispose();
+    this.dropLamps(place);
     // Some that stay may have had only the light of one that went.
     for (const exact of this.all) if (!exact.light) this.dressAll(exact);
   }
@@ -196,13 +237,22 @@ export class ExactModels {
     exact.standIn = model;
     if (model) {
       exact.stand.add(model);
-      this.dress(exact, model);
       model.updateMatrixWorld(true);
+      if (exact.near instanceof Object) this.lightStandIn(exact, exact.near as Object3D, model);
+      this.dress(exact, model);
     }
     this.changed();
   }
 
-  private dress({ screen, sharp, far, light, place, machine }: Exact, group: Object3D) {
+  /** The model with moving parts has no lamps of its own. */
+  private lightStandIn(exact: Exact, near: Object3D, model: Object3D) {
+    if (this.parts.has(model)) return;
+    bringLamps(near, model);
+    this.parts.prepare(model, exact.machine, this.isOn(exact));
+  }
+
+  /** `parts`: one that is taken apart, whose paper is its own. */
+  private dress({ screen, sharp, far, light, place, machine }: Exact, group: Object3D, parts = false) {
     const gain = gainOf(place.spec);
     group.traverse((part) => {
       if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial)) return;
@@ -214,6 +264,9 @@ export class ExactModels {
         if (picture) {
           const [left, top, width, height] = partOn(machine.id, picture);
           darkOutside(material);
+          // The PDP-1's phosphor is pale in daylight, and thin dots of light would drown in it.
+          const pale = Math.max(...material.color.toArray());
+          if (pale > PALE) material.color.multiplyScalar(PALE / pale);
           picture.offset.set(left, top);
           picture.repeat.set(width, height);
           material.emissive.set('#fff');
@@ -223,11 +276,22 @@ export class ExactModels {
           glare = this.live.has(machine) ? 0.15 : 0.5;
         }
       }
+      if (!parts && (part.name === 'paper' || material.name === PAPER_PAINT)) {
+        const own = material.userData.own as Texture | null | undefined ?? material.map;
+        const print = this.printed.get(machine);
+        material.userData.own = own;
+        if (typeof print !== 'function') material.map = print ?? own;
+        else if (own) material.map = print(own);
+        // White under the lamps, and the print on it could not be seen.
+        if (part.name === 'paper') material.color.setScalar(PAPER_SHADE);
+      }
+      if (material.roughness < SMOOTH) calmLamps(material);
       // Until the light has been caught a neighbour's will do, rather than none.
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? this.dark.texture;
       // The picture of the hall was drawn with its exposure in it.
       material.envMapIntensity = glare * ((material.userData as { sheen?: number }).sheen ?? 1);
-      for (const map of [material.map, material.normalMap, material.roughnessMap]) if (map) map.anisotropy = 8;
+      // Roughness and metalness are one image: drawn in two ways it would lie on the graphics card twice.
+      for (const map of [material.map, material.normalMap, material.roughnessMap, material.metalnessMap]) if (map) map.anisotropy = 8;
       material.needsUpdate = true;
     });
   }
@@ -240,10 +304,11 @@ export class ExactModels {
     else this.dressAll(exact);
   }
 
-  private dressAll(exact: Exact) {
-    const { guide } = exact.machine;
-    for (const model of [exact.far, exact.near, exact.standIn, guide?.own ? guide.root : null]) if (model instanceof Object) this.dress(exact, model);
+  private modelsOf({ machine: { guide }, far, near, standIn }: Exact) {
+    return [far, near, standIn, guide?.own ? guide.root : null].filter((model) => model instanceof Object);
   }
+
+  private dressAll(exact: Exact) { for (const model of this.modelsOf(exact)) this.dress(exact, model); }
 
   /** The station's running picture on the machine's own glass, or its poster again. */
   show(machine: HallMachine, picture: Texture | null) {
@@ -252,6 +317,29 @@ export class ExactModels {
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (!exact) return;
     this.dressAll(exact);
+  }
+
+  /** Whether a machine is on: an exhibit with neither a picture nor a panel of its own is not. */
+  private isOn({ machine, screen }: Exact) { return machine.station !== false || screen !== null || hasPanel(machine.id); }
+
+  /** Lights its lamps by what it says; says whether anything looks different. */
+  tell(machine: HallMachine, words: LampWords | null) {
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    return exact ? this.parts.tell(machine, this.isOn(exact), words) : false;
+  }
+
+  /** How far a ray gets before it meets a machine as it stands from afar. */
+  reaches(machine: HallMachine, { origin, direction }: Ray) {
+    const shape = this.shape(machine);
+    return (shape && new Raycaster(origin, direction).intersectObject(shape, true)[0]?.distance) ?? Infinity;
+  }
+
+  /** Lays a picture on the paper that comes out of a machine, or with null leaves it blank. */
+  paper(machine: HallMachine, print: Print | null) {
+    if (print) this.printed.set(machine, print);
+    else if (!this.printed.delete(machine)) return;
+    const exact = this.all.find((candidate) => candidate.machine === machine);
+    if (exact) this.dressAll(exact);
   }
 
   /** The model that stands there now: the near one once it has arrived. */
@@ -273,25 +361,39 @@ export class ExactModels {
 
   /** Lights a place's machines now, before anybody sees them. */
   light(place: Place) {
-    for (const exact of this.all) if (exact.place === place && !exact.light) this.catchLight(exact);
+    for (const exact of this.all) if (exact.place === place && !exact.light) while (!exact.light) this.catchLight(exact);
   }
 
-  /** One light picture a frame at most, so that nothing stutters. */
-  update(eye: Vector3) {
-    const byDistance = this.all.map((exact) => ({ exact, distance: eye.distanceTo(exact.at) }))
-      .sort((a, b) => a.distance - b.distance);
-    const dark = byDistance.find(({ exact, distance }) => distance < LIT && !exact.light
+  /** Goes on with the light of the machines that have none yet: those in sight first, and while nothing
+   *  moves (`idle`) those of the rooms got ready ahead. One side of a picture a frame, so that nothing stutters. */
+  lightNext(eye: Vector3, idle: boolean) {
+    let next = this.taking?.exact;
+    if (!next) {
       // Before a room stands in the hall there is nothing in it to catch.
-      && exact.place.group.parent !== null && exact.place.group.visible);
-    if (dark) {
-      if (performance.now() - this.caught > CATCH_MS) this.catchLight(dark.exact);
-      this.changed();
+      const waiting = this.all.filter(({ light, place: { group } }) => !light && group.parent !== null)
+        .map((exact) => ({ exact, far: eye.distanceTo(exact.at) + (exact.place.group.visible ? 0 : 1e3) }))
+        .filter(({ far }) => far < LIT || (idle && !LEAN));
+      if (!waiting.length) return;
+      next = waiting.reduce((a, b) => (b.far < a.far ? b : a)).exact;
     }
-    const nearest = byDistance.filter(({ distance }) => distance < NEAR).slice(0, MOST).map(({ exact }) => exact);
-    byDistance.filter(({ exact }) => exact.near instanceof Object).slice(KEPT).forEach(({ exact }) => this.forgetNear(exact));
+    this.catchLight(next);
+    if (next.light && next.place.group.visible) this.changed();
+  }
+
+  /** `hurry`: a visitor on the way to a room
+   *  that is not there yet leaves the line to the room; the near versions here are fetched after it.
+   *  `first`: the machine they are at or look at. `passing`: they are on the way to a place. */
+  update(eye: Vector3, hurry = false, first: HallMachine | null = null, passing = false) {
+    const { fetch, show, forget } = closest(this.all.map((exact) => ({
+      exact, distance: exact.box.distanceToPoint(eye), first: exact.machine === first, loaded: exact.near instanceof Object,
+    })), LIMITS, LEAN && passing);
+    forget.forEach(({ exact }) => this.forgetNear(exact));
+    const [coming, shown] = [fetch, show].map((list) => new Set(list.map(({ exact }) => exact)));
     for (const exact of this.all) {
-      const wanted = nearest.includes(exact);
-      if (wanted && !exact.near && !exact.standIn) this.fetchNear(exact);
+      const wanted = coming.has(exact);
+      // What one has walked past must not stand in the line before what one looks at.
+      if (hurry || !wanted) exact.stop?.abort();
+      else if (wanted && !exact.near && !(exact.standIn && this.parts.has(exact.standIn))) this.fetchNear(exact);
       const near = exact.near instanceof Object ? exact.near : null;
       for (const { model } of exact.machine.with ?? []) {
         for (const whole of [exact.far, near]) {
@@ -300,8 +402,8 @@ export class ExactModels {
         }
       }
       const gone = exact.replaced || exact.standIn !== null;
-      if (near) near.visible = wanted && !gone;
-      exact.far.visible = !(wanted && near) && !gone;
+      if (near) near.visible = shown.has(exact) && !gone;
+      exact.far.visible = !(shown.has(exact) && near) && !gone;
       if (exact.standIn) exact.standIn.visible = !exact.replaced;
     }
   }
@@ -320,22 +422,40 @@ export class ExactModels {
 
   private fetchNear(exact: Exact) {
     exact.near = 'coming';
+    const stop = new AbortController();
+    exact.stop = stop;
     const picture = exact.screen ? pictureOf(exact.machine) : null;
     Promise.all([
-      fetchWhole(exact.machine, 'near'),
+      fetchWhole(exact.machine, 'near', stop.signal),
       picture ? fetchTexture(picture, { repeat: false }).catch(unlit) : null,
     ]).then(async ([near, sharp]) => {
-      // Its room may have been left meanwhile.
-      if (!this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
+      const drop = () => { this.dropKit(near); sharp?.dispose(); exact.sharp = null; };
+      // Its room may have been left meanwhile, or the machine itself.
+      if (!this.all.includes(exact)) { drop(); return; }
       exact.sharp = sharp;
+      this.parts.prepare(near, exact.machine, this.isOn(exact), exact.machine.hq);
       this.dress(exact, near);
-      await this.warmed(near);
-      if (this.closed || !this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
+      await this.warmed(near, stop.signal);
+      if (this.closed || !this.all.includes(exact)) { drop(); return; }
+      if (stop.signal.aborted) { drop(); stop.signal.throwIfAborted(); }
+      exact.stop = null;
       exact.near = near;
+      if (exact.standIn) {
+        this.lightStandIn(exact, near, exact.standIn);
+        this.dress(exact, exact.standIn);
+      }
+      // What was printed or shown while it was being warmed up is not on it yet.
+      if (this.printed.has(exact.machine) || this.live.has(exact.machine)) this.dress(exact, near);
       exact.stand.add(near);
       near.updateMatrixWorld(true);
       this.changed();
     }).catch((error: unknown) => {
+      exact.stop = null;
+      if (stop.signal.aborted) {
+        exact.near = null; // fetched anew when there is time for it
+        this.changed();
+        return;
+      }
       exact.near = 'failed';
       console.warn('[museum]', error);
     });
@@ -354,8 +474,8 @@ export class ExactModels {
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (!exact) throw new Error(`${machine.id} is not there to open`);
     const kit = new Kit(await fetchModel(`hq/${unit}.open.glb`));
-    this.dress(exact, kit.scene);
-    await this.warmed(kit.scene);
+    this.dress(exact, kit.scene, true);
+    await this.warmed(kit.scene, undefined, true);
     return kit;
   }
 
@@ -375,6 +495,7 @@ export class ExactModels {
   }
 
   dropKit(kit: Object3D) {
+    this.parts.forget(kit);
     kit.traverse((part) => {
       // The hall's light and the picture on the glass are shared with others.
       if (part instanceof Mesh && part.material instanceof MeshStandardMaterial) {
@@ -386,51 +507,70 @@ export class ExactModels {
     disposeTree(kit);
   }
 
+  /** Takes one more side of a machine's light picture, and after the last lights it. */
   private catchLight(exact: Exact) {
-    // Without the machine itself.
-    const holder = exact.machine.holder.visible;
-    exact.machine.holder.visible = false;
-    const target = this.lookRound(exact.place, exact.at, LIGHT_SIZE);
-    exact.machine.holder.visible = holder;
-    exact.lit = this.pmrem.fromCubemap(target.texture);
+    if (this.taking?.exact !== exact) {
+      this.stopTaking();
+      this.taking = { exact, round: this.lookRound(exact.place, exact.at, LIGHT_SIZE, exact.machine.holder) };
+      return;
+    }
+    const { round } = this.taking;
+    if (!round.done) { round.next(); return; }
+    exact.lit = this.pmrem.fromCubemap(round.target.texture);
     exact.light = exact.lit.texture;
-    target.dispose();
-    this.caught = performance.now();
-    this.dressAll(exact);
+    this.stopTaking();
+    for (const model of this.modelsOf(exact)) {
+      model.traverse((part) => {
+        // Another light of the same size needs no other shader.
+        if (part instanceof Mesh && part.material instanceof MeshStandardMaterial) part.material.envMap = exact.light;
+      });
+    }
   }
 
-  /** Gives a place's copper, tables and floors something to mirror. */
-  surround(place: Place) {
-    place.around = this.lookRound(place, place.shine.middle.value as Vector3, LEAN ? 128 : 256, true);
+  private dropLamps(place: Place) {
+    const lamps = this.lamps.get(place);
+    if (lamps) disposeTree(lamps);
+    this.lamps.delete(place);
+  }
+
+  private stopTaking() {
+    this.taking?.round.dispose();
+    this.taking = null;
+  }
+
+  /** Gives a place's copper, tables and floors something to mirror. `atOnce`: nothing is on the screen yet. */
+  async surround(place: Place, atOnce: boolean) {
+    const round = this.lookRound(place, place.shine.middle.value as Vector3, LEAN ? 128 : 256);
+    while (!round.done && !this.closed) {
+      if (atOnce) round.next(); else await inLine(() => { if (!this.closed) round.next(); }, true);
+    }
+    if (this.closed) { round.dispose(); return; }
+    place.around = round.target;
     place.shine.around.value = place.around.texture;
     place.shine.reach.value = place.reach;
   }
 
-  /** A picture of a place all round a point, its lamps as bright as they are. The
-   *  machines are left out: their light on each other is too faint to be worth the time. */
-  private lookRound(place: Place, at: Vector3, size: number, blurred = false) {
-    const target = new WebGLCubeRenderTarget(size, {
-      type: HalfFloatType, generateMipmaps: blurred, minFilter: blurred ? LinearMipmapLinearFilter : LinearFilter,
+  /** A picture of a place all round a point, its lamps as bright as they are. The machines are left
+   *  out: their light on each other is too faint to be worth the time. `without`: the machine whose
+   *  light it is; without one it is blurred for a surface to mirror. */
+  private lookRound(place: Place, at: Vector3, size: number, without?: Object3D) {
+    const lamps = this.lamps.get(place) ?? new Group();
+    if (!this.lamps.has(place)) for (const lamp of place.spec.lamps) lamps.add(lampMesh(lamp, gainOf(place.spec)));
+    this.lamps.set(place, lamps);
+    return new RoundPicture(this.renderer, this.scene, {
+      at, size, lamps, room: place.group, blurred: !without,
+      hidden: () => [
+        ...(without ? [without] : []), ...this.all.map(({ machine: { holder } }) => holder),
+        // Of the other rooms nothing is seen from here.
+        ...this.all.map((exact) => exact.place).filter((other) => other !== place && other !== this.entrance).map(({ group }) => group),
+      ],
     });
-    const eye = new CubeCamera(0.05, 120, target);
-    eye.position.copy(at);
-    const lamps = new Group();
-    const gain = gainOf(place.spec);
-    for (const lamp of place.spec.lamps) lamps.add(lampMesh(lamp, gain));
-    place.group.add(lamps);
-    const { visible } = place.group;
-    place.group.visible = true;
-    for (const { stand } of this.all) stand.visible = false;
-    eye.update(this.renderer, this.scene);
-    for (const { stand } of this.all) stand.visible = true;
-    place.group.visible = visible;
-    place.group.remove(lamps);
-    disposeTree(lamps);
-    return target;
   }
 
   dispose() {
     this.closed = true;
+    this.stopTaking();
+    for (const place of [...this.lamps.keys()]) this.dropLamps(place);
     this.pmrem.dispose();
     this.dark.dispose();
     for (const exact of this.all) {

@@ -28,12 +28,12 @@ All of these are plain VAX 11/780s by their badges except lcm, a VAX 11/780-5: i
 | Top of the cover | plain, front edge radius 9 | IN fig 1-4, gunkies-2; from below dwg-07 | ESTIMATE, PENDING: request 196 |
 | Front doors | 563, 563 and 656 wide, z 109-1423 | chm-01 | SCALED |
 | Door slots | 38, 38 and 40 columns, 4 rows of 51.5 x 7.1, pitch 12.7, half-round ends | counted and scaled, chm-01 (dark share of the pitch 0.55, in front-01 0.57, in ci 0.58); round ends ci and vents/oven-ritila | SCALED, width +-0.3 |
-| Flush latches, locks | 33 x 76 and 22 dia, on the two left-hinged doors | chm-01 | SCALED; relief ESTIMATE |
+| Flush latches, locks | 33 x 76 and 22 dia, on the two left-hinged doors; lever one pale flat plate, dark only in a U round its tongue; lock a bright ring round a dark plug | chm-01, expansion-02, LCM_01 | SCALED; relief ESTIMATE |
 | "digital", "VAX 11/780" | 132 wide; 148 wide; letters traced | kilpi-1, places from chm-01 | SCALED |
 | Control panel: controls, wording, colours | 2 ivory rockers, 4 lamps, 5-position lock | dsc593; UG fig 2-1, table 2-1 | READ off the photo |
 | Control panel: places, letters, relief | x 815 ... 1037 from the left edge; capitals 3.3 high, lines 1.45; rockers 14.2 x 33 in openings 15.6 x 34.6, AUTO RESTART with its lower end out, BOOT with its upper; lamps 9.4 dia, 4.2 below the word marks' middle; lock collar 20.8 dia | dsc593 (answers request 195) | SCALED; how far rockers, lamps and lock stand out +-1.5 |
 | Dark square at the strip's right end | 21 x 19, 14 from the strip's end | chm-01, logos/vax-kilpi-kaapin-ylareuna (video, for size only) | SCALED; its nature unknown. Only the museum's two cabinets have it; dsc593, lcm, intero, tsd1 and the brochure do not |
-| Lamps RUN and POWER lit | green | UG table 2-1 (running machine) | our choice |
+| Lamps | all dark in the model; see "Lamps and parts that open" | dsc593 shows RUN and POWER lit | - |
 | Door insides | cream tray, stiffeners, black frames round the slot fields | chm-02 | SCALED, relief ESTIMATE; no mesh modelled, whether a fine screen belongs there is open |
 | Frame | yellow-zinc posts, drilled rails, head and foot rails | chm-02, kotelo-etu-2/-4, kotelo-sivu-1, IN fig 1-12 | ESTIMATE sizes |
 | Right front rack rail, expansion cabinet | x 520-562, z 318-1454, holes at x 529, 465.1 from the left rail's | chm-02 (measured 518-561, hole distance 462 +-5; 19 in racks have 465.1); HB86 fig 5-3 shows the same wide space beside the rack. The outer post stays, hidden there by a door; the rear rails are not seen and stay at the edges | SCALED, +-5 |
@@ -77,6 +77,30 @@ The orange-red label on the 869 box in vcf is left out: it cannot be read and ma
 | ref_tsd1 | _commons/VAX_11-780_TSD (1) |
 | kiskot (open) | kotelo-etu-chm-02.jpg, the expansion cabinet |
 
+## Lamps and parts that open
+
+Everything is dark and shut in the model. Colours and meanings: UG table 2-1 to 2-3; places on the panel: dsc593, the same order as in UG fig 2-1.
+
+| Lamp | Where | Lights when | Source |
+|---|---|---|---|
+| `lamp_attn` | control panel, 1, red | the CPU is halted | UG table 2-1; lit in kilpi-ja-kytkimet |
+| `lamp_run` | 2, green | the CPU strobes interrupts | UG table 2-1; lit in dsc593 |
+| `lamp_power` | 3, green | the +5 V supply is on | UG table 2-1; lit in dsc593 |
+| `lamp_remote` | 4, red | remote access is enabled | UG table 2-1 |
+| `lamp_supply_1..4` | top lamp of each H7100 behind the CPU doors, from the left, green | POWER NORMAL: the supply works as it should | UG table 2-2, fig 2-1 |
+| `lamp_regulator_`, `_overcurrent_`, `_overvoltage_`, `_inverter_1..4` | the four below it, red | that fault; POWER NORMAL then goes out | UG table 2-2, fig 2-1 |
+| `lamp_lsi_power`, `lamp_lsi_run` | LSI-11 front, bottom left behind the left CPU door | DC ON: its output voltages are right; RUN: its processor runs | UG table 2-3; the colour, red, is an ESTIMATE |
+
+The LSI-11's third lamp, SPARE, is not used and is not a lamp here. OVER TEMP on a supply is a breaker, not a lamp.
+
+| Part | Opens | Room | Source |
+|---|---|---|---|
+| `door_exp` | 108 degrees on its left edge | 656 wide, reaches 0.62 m in front of the cabinet | chm-02 |
+| `door_left`, `door_right` | 100 degrees on their outer edges | 563 wide, reach 0.55 m in front | chm-02, dsc593 |
+
+The inside behind them has the places of `vax780_layout.py`. The boards are one drawing at the depth of their front edges, the supplies, the LSI-11, its battery panel, one blower,
+the floppy drive and its plate, the BA11-K and the cable rollers are plain shapes. The two other blowers are left out. The rear doors, plenum, covers and end panels open only in the opened model.
+
 ## Inside
 
 The open unit `vax780_racks` (`vax780_layout.py`, `vax780_inside_art.py`, `vax780_boards.py`, `vax780_inside.py`, `vax780_supply.py`, `vax780_box.py`). CPU frame: x from the cabinet's outer left
@@ -99,7 +123,7 @@ and the KA780 print set); **ps** H7100 print set MP00480 (exploded view, case, f
 | M8232 clock board, slot 16 | 398.5 x 305; every chip, transistor, resistor and capacitor of the photo in its place; four tabs | clk, squared up at 5 px a mm; slot ka, its red lamps show there in fin | SCALED, heights ESTIMATE |
 | The two other boards that slide out | plain boards with rows of chips | no photo of a face | ESTIMATE |
 | Cage rails, slot strips, bent wire bales | odd numbers white, even ones purple on black | fin | SCALED, relief ESTIMATE |
-| Backplanes | board 25 behind the cards, wire side under a clear sheet, red DANGER label on the CPU's | bp, austin rear-01 | SCALED; wire pattern drawn at random |
+| Backplanes | board 25 behind the cards, wire side under a clear sheet, red DANGER labels on the CPU's and on the memory's | bp, austin rear-01 | SCALED; wires drawn at random, their kinds as in bp: twisted pairs, straw-coloured single wires, an orange one; the memory's slanting rows on green by eye (rear-01) |
 | SBI cables | six flat cables at each joint, six long ones to the far-end terminator | IN fig 12-2 | READ, sizes ESTIMATE |
 | Unibus flat cables | three from the DW780's paddle card over the cages | IN fig 12-1 | READ; led to the left, where this pair has its expansion cabinet: ESTIMATE |
 | Dummy MBA panels, terminator, airflow panel | zinc panel; black panel with an orange stripe | chm-02, IN fig 10-2 | SCALED |

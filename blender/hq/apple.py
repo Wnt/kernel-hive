@@ -118,7 +118,7 @@ def bezel(m):
     geo.cut(slab, [geo.box("s", (63.5, 30, 4.6), (34.75, 16, 112.9), None, 0)], m["dark"])
     geo.cut(slab, [geo.box("s", (25, 30, 9.6), (78.5, 16, 109.4), None, 0)], m["dark"])
     geo.cut(slab, [geo.cylinder("s", 0.85, -2, 12, "y", None, (99, 110), 10)], m["dark"])
-    geo.cut(slab, [geo.box("s", (15.6, 1.4, 15.6), (-93, 0, 85.4), None, 0)], m["case"])
+    geo.cut(slab, [geo.prism("s", geo.rrect(15.6, 15.6, 1.6, 4, -93, 93.2), "y", -0.7, 0.7, None)], m["case"])
     # foot, upright on the desk
     arc = [(24 + 9 * math.sin(a), 43.5 + 9 * math.cos(a)) for a in (0, 0.31, 0.63, 0.94, 1.26, 1.57)]
     prof = [(20, 62), (20, 52.9), *arc, (33, 6.5), (34.5, 5), (55.2, 5), (53.4, 62)]

@@ -22,7 +22,7 @@ from stations_registry.loading import load  # noqa: E402  (after sys.path preamb
 
 README_START = "<!-- lineup:start -->"
 README_END = "<!-- lineup:end -->"
-GALLERY_BASE = "https://kernelhive.madekivi.fi/os"
+GALLERY_BASE = "https://kernelhive.fi/os"
 POSTER_REL = "spa/public/posters/{id}/desktop.webp"
 
 # Hero mosaic (20 tiles): a CURATED list, chosen by eye from a contact sheet
@@ -43,7 +43,7 @@ HERO_REQUIRED_IDS = (
     "os2warp",
     "win95",
     "nextstep",
-    "irix",
+    "indyr4400",
     "hpuxvue",
     "aix432",
     "amix",

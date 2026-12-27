@@ -1,0 +1,18 @@
+ШИФР 419999 ЗС5^
+ЛИСТ 0-37^
+ВРЕМЯ 30^
+EEВ1А3
+*NAME MINE
+*NO LOAD LIST
+*FORTRAN
+      PROGRAM MINE
+C     WRITE FROM COLUMN 7 ON. A LABEL GOES IN COLUMNS 1-5.
+      DO 10 N = 1, 10
+      M = N * N
+   10 PRINT 20, N, M
+   20 FORMAT (1X, 2I10)
+      STOP
+      END
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

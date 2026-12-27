@@ -4,7 +4,6 @@ import math
 
 import geo
 import keyboard as kb
-from parts import mark
 from sgi_art import TOPCUT, at101_keys
 
 W, FRONT, BACK = 446.0, -78.0, 78.0  # the case without the shelf behind it
@@ -64,8 +63,25 @@ def keyboard(m, arts):
     shelf = geo.box("kbshelf", (W - 32, 24, top(r) - 9), (0, r - 1, 2), m["gran"], 2.2, 2)
     up = (0, math.cos(math.radians(SLOPE)), math.sin(math.radians(SLOPE)))
     y = yc + 1.14 * kb.U
-    plate = mark({"decal": m["sheet"]}, arts, "keyplate", 20, (20.5 * kb.U - 11.25 * kb.U, y, top(y) + 0.25), (1, 0, 0), up)
-    parts = [body, caps, shelf, plate, geo.box("kseam", (W - 4, 0.5, 0.45), (0, f + 0.02, 8.6), m["kwell"], 0)]
+    # The lamps shine through the plate, in the colour of which they are when dark. Their places: the windows of the later "sgi" plate.
+    rect, asp = arts["keyplate"]
+    xm, wide = 20.5 * kb.U - 11.25 * kb.U, 20 * asp
+
+    def field(name, x0, x1, d0, d1):  # millimetres from the plate's left and upper edge
+        (u0, v0, u1, v1), across, down = rect, (x0 + x1) / 2 - wide / 2, (d0 + d1) / 2 - 10
+        at = (xm + across, y - up[1] * down, top(y) + 0.25 - up[2] * down)
+        part = (u0 + (u1 - u0) * x0 / wide, v1 - (v1 - v0) * d1 / 20, u0 + (u1 - u0) * x1 / wide, v1 - (v1 - v0) * d0 / 20)
+        return geo.decal(name, x1 - x0, d1 - d0, at, (1, 0, 0), up, m["sheet"], part)
+
+    plate, lamps, last = [field("keyplate", 0, wide, 0, 15.25), field("keyplate", 0, wide, 16.95, 20)], [], 0
+    for name, x in (("num", 8.7), ("caps", 32.5), ("scroll", 56.3)):
+        plate.append(field("keyplate", last, x - 1.75, 15.25, 16.95))
+        last = x + 1.75
+        lens = field("klamp", x - 1.75, last, 15.25, 16.95)
+        lens["control"] = "lamp_" + name
+        lamps.append(lens)
+    plate.append(field("keyplate", last, wide, 15.25, 16.95))
+    parts = [body, caps, shelf, *plate, *lamps, geo.box("kseam", (W - 4, 0.5, 0.45), (0, f + 0.02, 8.6), m["kwell"], 0)]
     for x in (-1, 0, 1):
         parts.append(geo.box("kfoot", (24, 6, 2.4), (x * 180, f + 14, 0), m["blk"], 0))
         if x:

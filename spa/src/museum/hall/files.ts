@@ -16,21 +16,17 @@ export const addressOf = (name: string) => `${base}${version}/${name}`;
 export const addressOfPacked = (name: string) => addressOf(`${name}${packed}`);
 /** Some pictures are the hall's own, others are the museum's. */
 export const addressOfPicture = (name: string) => (/^(\/|blob:)|\/(posters|mfp)\//.test(name) ? name : addressOf(name));
-const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/desktop.webp`);
+/** Stations whose first poster shows the machine itself, not what is on its screen. */
+const SCREENS: Record<string, string> = { hpm477: 'panel', ultra80: 'screen' };
+const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/${SCREENS[station] ?? 'desktop'}.webp`);
 
 /** What stands on the glass of machines without a station: a station's picture
  *  that fits, or one drawn for the machine. The others are switched off. */
 const LIT: Record<string, string> = {
   voyager: 'voyager/screen',
-  cdc6600: 'cdc6600/screen',
-  ultra80: 'solaris/desktop',
   blade1000: 'solaris/desktop',
   ultra45: 'solaris/desktop',
-  fuel: 'irix/desktop',
-  o2: 'irix/desktop',
-  octane: 'irix/desktop',
-  g4cube: 'macos9/desktop',
-  g5: 'macosx/desktop',
+  indigo2: 'irix/desktop',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {
   if (station !== false) return posterOf(id);
@@ -43,19 +39,19 @@ export async function patiently<T>(fetchIt: () => Promise<T>, waits = [400, 1500
     return await fetchIt();
   } catch (error) {
     const [wait, ...rest] = waits;
-    if (wait === undefined || error instanceof HallMissing) throw error;
+    if (wait === undefined || error instanceof HallMissing || (error as Error).name === 'AbortError') throw error;
     await new Promise((resolve) => { setTimeout(resolve, wait); });
     return patiently(fetchIt, rest);
   }
 }
 
-export const fetchFile = (name: string) => patiently(() => fetchOnce(name));
+export const fetchFile = (name: string, signal?: AbortSignal) => patiently(() => fetchOnce(name, signal));
 
-async function fetchOnce(name: string): Promise<Response> {
+async function fetchOnce(name: string, signal?: AbortSignal): Promise<Response> {
   if (!version) throw new HallMissing('no hall release');
   const ahead = await take(addressOf(name))?.catch(() => null);
   if (ahead) return new Response(ahead);
-  const response = await fetch(addressOf(name));
+  const response = await fetch(addressOf(name), { signal });
   // The dev server answers an unknown path with the app's own page.
   if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) {
     throw new HallMissing(name);
@@ -65,9 +61,22 @@ async function fetchOnce(name: string): Promise<Response> {
   return new Response(await response.blob());
 }
 
-/** Models and geometry are published gzipped, which halves them. */
-export async function fetchPacked(name: string): Promise<ArrayBuffer> {
-  const { body } = await fetchFile(`${name}${packed}`);
+const unpacked = new Map<string, Promise<ArrayBuffer>>();
+
+/** Models and geometry are published gzipped, which halves them. Several machines can have the same
+ *  model: whoever asks while it is on its way gets the same one. With a `signal` it is one's own. */
+export function fetchPacked(name: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+  if (signal) return unpack(name, signal);
+  let bytes = unpacked.get(name);
+  if (!bytes) {
+    bytes = unpack(name).finally(() => unpacked.delete(name));
+    unpacked.set(name, bytes);
+  }
+  return bytes;
+}
+
+async function unpack(name: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+  const { body } = await fetchFile(`${name}${packed}`, signal);
   return new Response(body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
@@ -118,6 +127,21 @@ export const SMALL = { repeat: false, small: true };
 /** Pictures shared by several rooms, fetched once for as long as one hall lives. */
 export class TextureShelf {
   private shelf = new Map<string, Promise<Texture>>();
+  /** How many have borrowed a picture and not given it back. */
+  private lent = new Map<string, number>();
+
+  /** Like `get`, for one that gives it back: whoever is the last to do so lets go of it. */
+  lend(name: string, options?: Parameters<typeof fetchTexture>[1]) {
+    this.lent.set(name, (this.lent.get(name) ?? 0) + 1);
+    return this.get(name, options);
+  }
+
+  giveBack(name: string) {
+    const left = (this.lent.get(name) ?? 0) - 1;
+    if (left > 0) { this.lent.set(name, left); return; }
+    this.lent.delete(name);
+    this.drop(name);
+  }
 
   get(name: string, options?: Parameters<typeof fetchTexture>[1]) {
     let coming = this.shelf.get(name);
@@ -139,7 +163,6 @@ export class TextureShelf {
   }
 
   dispose() {
-    for (const coming of this.shelf.values()) coming.then((texture) => texture.dispose(), () => {});
-    this.shelf.clear();
+    for (const name of [...this.shelf.keys()]) this.drop(name);
   }
 }

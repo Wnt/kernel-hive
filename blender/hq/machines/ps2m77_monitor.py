@@ -8,6 +8,7 @@ import math
 
 import geo
 
+from machines.ibm_live import tag
 from machines.ps2m77_unit import letters
 
 W, H, D = 352.0, 312.0, 395.0
@@ -58,7 +59,7 @@ def front(m, arts):
     out.append(geo.decal("d_g40", 24, 10, (152.5, -0.06, 23.4), r, u, dm, arts["g40"][0]))
     out.append(geo.decal("d_power", 7.2, 8, (93.4, -0.06, 23.4), r, u, dm, arts["power"][0]))
     out.append(geo.box("dlampseat", (7.2, 0.6, 4.2), (93.4, 0.1, 7.6), m["gap"], 0))
-    out.append(geo.box("dlamp", (6.0, 1.2, 3.0), (93.4, -0.1, 8.2), m["green"], 0.3, 1))
+    out += tag("lamp_monitor", geo.box("dlamp", (6.0, 1.2, 3.0), (93.4, -0.1, 8.2), m["lampoff"], 0.3, 1))
     bx, bz, w, h = 113.2, 6.6, 18.8, 20.6
     out.append(geo.box("dgap", (w + 0.8, 0.5, h + 0.8), (bx, 0.15, bz - 0.4), m["gap"], 0))
 
@@ -143,7 +144,7 @@ def hood(m):
         return lambda z: y + side(z) + d
 
     out = [geo.loft("djoint", [lp(2.6, LIP - 1, 0, 0, w=W), lp(2.6, LIP + 4, 0, 0, w=W)], m["gap"], False, False)]
-    out.append(geo.loft("hood", [lp(2.6, LIP + 2.0, 0, 0, w=W), lp(0.6, LIP + 2.0, 0, 0, w=W), lp(0, LIP + 2.6, 0, 0, w=W), lp(0, cut(128.4), 15, 3.4), lp(0.6, cut(129), 15, 3.4), lp(2.6, cut(129), 15, 3.4)], k, False, False))
+    out.append(geo.loft("hood", [lp(2.6, LIP + 1.3, 0, 0, w=W), lp(0.5, LIP + 1.3, 0, 0, w=W), lp(0, LIP + 1.8, 0, 0, w=W), lp(0, cut(128.9), 15, 3.4), lp(0.5, cut(129.4), 15, 3.4), lp(2.6, cut(129.4), 15, 3.4)], k, False, False))
     out.append(geo.loft("djoint", [lp(2.4, cut(127), 15, 3.4), lp(2.4, cut(133), 15, 3.4)], m["gap"], False, False))
     out.append(geo.loft("flange", [lp(2.6, cut(130.6), 15, 3.4), lp(0.6, cut(130.6), 15, 3.4), lp(0, cut(131.2), 15, 3.4), lp(0, cut(143), 15.4, 3.8)], k, False, False))
     for ob in (out[1], out[3]):

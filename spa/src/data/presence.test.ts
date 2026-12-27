@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cameBy, cameFrom, did, hallOpened, reportPresence } from './presence';
 
-afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('presence', () => {
   it('names the site and nothing else of the address', () => {
@@ -28,8 +28,27 @@ describe('presence', () => {
     expect(sent.map(({ via, hall }) => [via, hall])).toEqual([['begin', false], ['', true]]);
   });
 
+  it('names the address that sent the visitor on, once, and leaves the rest of the query', async () => {
+    const sent: Array<Record<string, unknown>> = [];
+    const bar: string[] = [];
+    vi.stubGlobal('document', { visibilityState: 'visible', referrer: 'https://github.com/x', addEventListener: () => {}, removeEventListener: () => {} });
+    vi.stubGlobal('window', {
+      location: { search: '?exact=1&came=kernelhive.net', pathname: '/go', hash: '#x' },
+      history: { state: null, replaceState: (_: unknown, __: string, to: string) => { bar.push(to); } },
+      setInterval, clearInterval, setTimeout, clearTimeout,
+    });
+    vi.stubGlobal('fetch', (_: string, init: { body: string }) => { sent.push(JSON.parse(init.body)); return Promise.resolve({}); });
+    const stop = reportPresence();
+    await Promise.resolve();
+    did('page', '/museum');
+    stop();
+    expect(sent.map(({ from, via, came }) => [from, via, came])).toEqual([['github.com', 'go', 'kernelhive.net']]);
+    expect(bar).toEqual(['/go?exact=1#x']);
+  });
+
   it('beats while the page is looked at, and names the site once', async () => {
     vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const sent: Array<Record<string, string>> = [];
     let look = () => {};
     const page = {

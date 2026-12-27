@@ -10,7 +10,7 @@ import geo
 import openable as op
 import pipeline as pl
 from commodore import swatch
-from machines import bbc, bbc_board, bbc_inart, bbc_leads, bbc_psu, bbc_shell
+from machines import bbc, bbc_board, bbc_inart, bbc_leads, bbc_psu, bbc_shell, bbc_slim
 from machines import bbc_case as case
 from machines import bbc_layout as lay
 from machines import place
@@ -84,7 +84,7 @@ def sort(objs):
             to = "outlet"
         elif n in ("washer", "nut", "bnc", "bayonet") or (n in ("sleeve", "centre") and c[0] < 150):
             to = "video"
-        elif n == "lamp":
+        elif n in case.LAMPS:
             to = "lamps"
         elif n in ("base", "deck", "lip", "foot", "rearfilm") or n.startswith("d_"):
             to = "base"
@@ -139,7 +139,7 @@ def open_kit(a, arts):
     for o in c["panel_lid"]:  # the three lamps look through holes in the panel
         if o.name.split(".")[0] in ("lid", "film"):
             y = 19.5 / case.COS
-            holes = [case.tilted(geo.cylinder("t", 2.7, -6, 3, "z", None, (x, y), 16)) for x in (-131.5, -112.2, -92.0)]
+            holes = [case.tilted(geo.cylinder("t", 2.7, -6, 3, "z", None, (x, y), 16)) for x in case.LAMPS.values()]
             geo.cut(o, place(holes, bbc.AT_PC), m["case"])
     cord = [o for o in c["cables"] if abs(middle(o)[0] + 178) < 90 and case.D < middle(o)[1] < 850]
     for o in c["cables"]:
@@ -233,7 +233,11 @@ def open_kit(a, arts):
         ):  # they stand under the keyboard cable: wait until it is folded, then go behind it
             lift = [up(10, (0, 0, dz), (0.35, 1)), up(10, (0, 20, 0), (0.4, 0.65))]
         parts.append(P(n, en, ic[n], lift, "mainboard", note=note))
-    return {"parts": split_case_screws(parts, rear_screws, screws), "steps": STEPS, "replaces": ["computer", "keys"], "cables": cables(at), "at": (0, 0, 0),
+    parts = split_case_screws(parts, rear_screws, screws)
+    for p in parts:
+        bbc_slim.trim(p)
+    bbc_slim.sheet(parts, "bbc_prints", a)
+    return {"parts": parts, "steps": STEPS, "replaces": ["computer", "keys"], "cables": cables(at), "at": (0, 0, 0),
             "motions": [up(1, (0, 0, 60), (0, 0.5))]}  # fmt: skip
 
 

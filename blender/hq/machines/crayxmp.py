@@ -19,6 +19,7 @@ from machines import crayxmp_bench as bench
 from machines import crayxmp_far as distant
 from machines import crayxmp_inside_art as inside_art
 from machines import crayxmp_layout as lay
+from machines import crayxmp_live as live
 from machines import crayxmp_tower as tower
 from machines import crayxmp_wedge as wedge
 from machines import paint
@@ -37,7 +38,7 @@ def materials(a):
     m = {
         "blue": pl.material("cx_blue", "#4a86d2", 0.55, normal=0.5, grain=a),
         "yellow": pl.material("cx_yellow", "#edba08", 0.55, normal=0.5, grain=a),
-        "vinyl": pl.material("cx_vinyl", "#336fa8", 0.4, normal=0.6, grain=a),
+        "vinyl": pl.material("cx_vinyl", "#427dc4", 0.4, normal=0.6, grain=a),
         "print": pl.material("cx_print", "#ffffff", 0.45, tex=f"{a}/crayxmp_print.png", shine=f"{a}/crayxmp_shine.png"),
     }
     for n, (c, rough, _) in print_art.FLAT.items():  # stand-ins: swatch() turns them all into `print`
@@ -91,14 +92,15 @@ def build(a, arts):
     power = wedge.shell(m) + wedge.supplies(m, arts) + wedge.plumbing(m) + wedge.manifold(m) + wedge.terminals(m) + wedge.rims(m)
     tower.turn(wedge.fit(power), lay.WEDGE)
     wires = [o for o in power if o.name.split(".")[0] in ("capillary", "w")]  # too thin for a shade map
-    power = [o for o in power if o not in wires]
+    wires += [o for o in fixed if o.name.split(".")[0] in ("cords", "wires")]
+    power, fixed = ([o for o in obs if o not in wires] for obs in (power, fixed))
     for obs in (fixed, seats, power, wires, *(p["parts"] for p in panels.values())):
         cbm.swatch(obs, arts["flat"], m["print"])
     panes = tower.turn(wedge.fit(wedge.clear(m["clear"])), lay.WEDGE) + tower.turn([tower.skin(m["clear"], 3, name="pane")], lay.phi(lay.OPEN))
     glass = geo.join(panes, "clear")
     glass.hide_render = True  # must neither shade nor hide what lies behind it in the bakes
     return {
-        "groups": {"tower": fixed, "bench": seats, "wedge": power, "wires": wires}, "noao": ("wires",), "glass": glass, "panels": panels,
+        "groups": {"tower": fixed, "bench": seats, "wedge": power, "wires": wires}, "noao": ("wires",), "glass": glass, "panels": panels, "controls": live.controls(panels["panel_end_right"]["parts"]),
         "bays": {"column": ((470, 15, 500), (690, 150, 1900)), "bench": ((820, 20, 40), (1180, 300, 380))},
         "ground": paint(m["cx_frame"]), "far": lambda: far(m), "far_size": 2048,
         "ao_size": {"tower": (2048, 2048), "bench": (1024, 1024), "wedge": (1024, 1024)},

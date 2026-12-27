@@ -10,11 +10,10 @@ How it comes apart, in this order. Everything but the lid, the door and the skin
   4 panel_bay2           cover of the second bay, 100 mm to the rear
   5 panel_av_module      rear plate and side sockets go together, 100 mm to the rear
   6 panel_lid            the dark top plate, lifts 440 mm, to stay clear above the skin
-  7 panel_door           the front of the CD tray, 90 mm forward
+  7 panel_door           the front of the CD tray, 90 mm forward (in near.glb it rides on the tray: o2_live.py)
   8 panel_skin           unclips and lifts 330 mm; the lid and the door are off by then
 """
 
-import math
 
 import commodore as cbm
 import geo
@@ -22,7 +21,7 @@ import pipeline as pl
 import ports
 import sgi_input
 
-from machines import o2_art, o2_case, o2_keys, o2_rear, paint, place
+from machines import o2_art, o2_case, o2_keys, o2_live, o2_rear, paint, place
 from machines.o2_inside import open_art, open_kit
 
 __all__ = ["art", "build", "open_art", "open_kit"]
@@ -40,14 +39,14 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "blue": pl.material("blue", "#304a63", 0.4, normal=0.07, **g),
+        "blue": pl.material("blue", "#284259", 0.4, normal=0.07, **g),
         "base": pl.material("base", "#272b37", 0.52, normal=0.16, **g),
-        "lid": pl.material("lid", "#232a37", 0.5, normal=0.14, **g),
+        "lid": pl.material("lid", "#1c222d", 0.5, normal=0.14, **g),
         "gran": pl.material("gran", "#c3c4bb", 0.55, speck=f"{a}/speck_gran.png", normal=0.2, **g),
         "key": pl.material("key", "#e4e5e2", 0.5, tex=f"{a}/o2_keys.png"),
         "keymod": pl.material("keymod", "#a4a9ae", 0.5, tex=f"{a}/o2_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.4, tex=f"{a}/o2_decals.png", blend=True),
-        "sheet": pl.material("sheet", "#ffffff", 0.5, tex=f"{a}/o2_sheet.png", shine=f"{a}/o2_shine.png"),
+        "sheet": pl.material("sheet", "#ffffff", 0.5, tex=f"{a}/o2_sheet.png", shine=f"{a}/o2_sheet_shine.png"),
         "print": None,
         "chrome": pl.material("chrome", "#e6e4de", 0.14, 1.0),
         "cable": pl.material("cable", "#a9aaa4", 0.55),
@@ -72,7 +71,7 @@ def leads(m):
         else:
             s += [(-50, y + 64, 3), (-138, y + 32, 3), (-158, -40, 3), (-150, -150, 3), (MOUSE[0][0] - AT[0] - 4, MOUSE[0][1] - AT[1] + 110, 4),
                   (MOUSE[0][0] - AT[0] + 6, MOUSE[0][1] - AT[1] + 62, 11)]  # fmt: skip
-        out.append(geo.tube("lead", s, 2.3, m["cable"], 6, 6))
+        out.append(geo.tube("lead", s, 2.3, m["cable"], 6, 9))
     # monitor lead in the flat panel adapter: black plug with two thumb buttons, thick black lead
     p = ports.grip("mdrplug", [(33, 9.5, 2, y + 4.4), (33, 9.5, 2, y + 20), (28, 9, 3, y + 26), (12, 9, 4, y + 31)] + ports.relief(9, y + 31, y + 46, 3, 7.4), m["cord"])
     out += o2_rear.upright([p], 47.9, 114.8)
@@ -128,9 +127,8 @@ def build(a, arts):
     system = plinth + [o2_case.badge(m, arts, plinth)] + o2_case.buttons(m, arts) + o2_case.slot_backs(m) + o2_rear.lock_bar(m, arts) + o2_rear.supply_metal(m)
     system.append(geo.box("fill_rear", (184, 1, 134), (-4.6, 104.5, 11), m["void"], 0))  # behind the joints between the rear plates
     system.append(geo.box("fill_rear", (166, 1, 97), (3.0, 104.5, 145), m["void"], 0))
-    # black behind the door's joint, falling back with the rounded top edge
-    inner = [geo.Vector((x + math.copysign(2, x), o2_case.front_y(x, z) + 6.5 + 14 * (max(0, z - 262) / 32.5) ** 2, min(z, 290))) for x, z in o2_case.DOOR]
-    system.append(geo.loft("fill_door", [inner, [geo.Vector((p.x, p.y + 1.5, p.z)) for p in inner]], m["void"]))
+    door += o2_live.tray(m)
+    system += o2_live.well(m)
     panels = {"module": module, "psu": psu, "disk": disk, "bay2": bay2, "av": av_all, "lid": lid, "door": door, "skin": skin}
     keyboard = place(o2_keys.keyboard(m, arts), *KEYS)
     mouse = place(sgi_input.mouse(m, arts), *MOUSE)
@@ -147,6 +145,7 @@ def build(a, arts):
     return {
         "groups": {"system": system, "keyboard": keyboard, "mouse": mouse, "cables": cables},
         "ground": paint(m["blue"]), "far": lambda: far(m), "noao": ("cables",), "far_size": 2048,
+        "controls": o2_live.controls([*system, *(o for obs in panels.values() for o in obs)], keyboard),
         "ao_size": {"system": (4096, 4096), "keyboard": (2048, 2048), "mouse": (512, 512)},
         "panels": {
             "panel_system_module": p("module", (43, 115, 126), (0, 130, 0), 1), "panel_psu": p("psu", (-24, 120, 194), (0, 100, 0), 2),

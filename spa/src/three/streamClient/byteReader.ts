@@ -4,16 +4,23 @@
 // ============================================================================
 
 export class ByteReader {
-  private reader: ReadableStreamDefaultReader<Uint8Array>;
+  private reader: ReadableStreamDefaultReader<Uint8Array> | null;
   private buf: Uint8Array = new Uint8Array(0);
   private done = false;
 
-  constructor(reader: ReadableStreamDefaultReader<Uint8Array>) {
+  constructor(reader: ReadableStreamDefaultReader<Uint8Array> | null) {
     this.reader = reader;
   }
 
+  /** A reader over a record that is already here whole. */
+  static of(record: Uint8Array): ByteReader {
+    const br = new ByteReader(null);
+    br.buf = record;
+    return br;
+  }
+
   private async pull(): Promise<boolean> {
-    if (this.done) return false;
+    if (this.done || !this.reader) return false;
     const { value, done } = await this.reader.read();
     if (done) { this.done = true; return false; }
     if (value && value.length) {

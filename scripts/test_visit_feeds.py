@@ -135,7 +135,7 @@ class OutsideTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.keys = Path(self.tmp.name) / "keys.json"
-        self.reader = outside.Reader(HOST, self.keys, self.get, lambda: self.now)
+        self.reader = outside.Reader((HOST,), self.keys, self.get, lambda: self.now)
         self.o = outside.Outside(":memory:")
 
     def read(self):
@@ -201,7 +201,7 @@ class OutsideTest(unittest.TestCase):
             (HOST, ""),
             (f"{HOST}/start.", "start"),
         ):
-            self.assertEqual(outside.link_in(words, HOST), link)
+            self.assertEqual(outside.link_in(words, (HOST,)), link)
 
 
 if __name__ == "__main__":

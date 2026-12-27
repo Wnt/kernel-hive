@@ -1,0 +1,481 @@
+diff --git a/PDP18B/kh_g2.h b/PDP18B/kh_g2.h
+new file mode 100644
+index 0000000..fabce3d
+--- /dev/null
++++ b/PDP18B/kh_g2.h
+@@ -0,0 +1,40 @@
++/* kh_g2.h - memory shared by SIMH's PDP-7 (GRAPHIC-2 display) and the station's window.
++ *
++ * SIMH draws the display list into line segments, as the real display processor did,
++ * and publishes one whole refresh at a time. The window draws them and sends back
++ * the push buttons, the keys of the display's own keyboard and the printing speed.
++ */
++#ifndef KH_G2_H
++#define KH_G2_H 1
++#include <stdint.h>
++
++#define KH_G2_MAGIC 0x37473201u
++#define KH_G2_MAXSEG 16384
++
++typedef struct {
++    int16_t x0, y0, x1, y1;             /* scope units, 0..1023, y upwards */
++    uint8_t level;                      /* 0..3 */
++    uint8_t blink;
++    uint8_t pad[2];
++    } kh_seg;
++
++typedef struct {
++    uint32_t magic;
++    /* written by SIMH */
++    volatile uint32_t seq;              /* odd while a refresh is being written */
++    volatile uint32_t frames;           /* refreshes since the start */
++    volatile uint32_t nseg;
++    volatile uint32_t text;             /* 1: the kernel's own text list, 0: a program's list */
++    volatile uint32_t lights;           /* lamps in the push buttons */
++    volatile uint32_t kbread;           /* number of keys taken */
++    /* written by the window */
++    volatile uint32_t buttons;          /* push buttons held down, bit 0400000 is button 0 */
++    volatile uint32_t kbwrite;          /* number of keys sent */
++    volatile uint32_t kbkey[64];
++    volatile uint32_t tto_us;           /* microseconds a printed character takes; 0: SIMH's own */
++    volatile uint32_t kips;             /* thousands of instructions a second; 0: as the script says */
++    volatile uint32_t beat;             /* counts up while the window lives */
++    kh_seg seg[KH_G2_MAXSEG];
++    } kh_g2;
++
++#endif
+diff --git a/PDP18B/pdp18b_g2tty.c b/PDP18B/pdp18b_g2tty.c
+index baf5857..124839e 100644
+--- a/PDP18B/pdp18b_g2tty.c
++++ b/PDP18B/pdp18b_g2tty.c
+@@ -115,6 +115,11 @@
+ #ifdef GRAPHICS2
+ #include "sim_tmxr.h"
+ 
++#include "kh_g2.h"
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <unistd.h>
++
+ int debug = 0;
+ 
+ /* hardware registers */
+@@ -162,6 +167,63 @@ extern int32 api_vec[API_HLVL][32];
+ extern int32 tmxr_poll;
+ extern int32 stop_inst;
+ 
++/****************************************************************
++ * GRAPHIC-2 as a vector display (Kernel Hive, 2026)
++ *
++ * With KH_G2_SHM naming a file, the display is not a TELNET port: the display
++ * list is run as the hardware ran it, from the word formats and IOTs of the
++ * Bell Labs memo in the Unix archive (McIlroy_v0/03-scope.pdf), and the line
++ * segments of each refresh go to the file, which another program shows.
++ * Programs that give the kernel their own list ("sys capt") work: Space Travel.
++ * Not here: light pen, edge flags, holding a display with stop words, symmetry.
++ */
++static kh_g2 *kh = NULL;
++static uint32 kh_chars = 06000;         /* character table address (wcga) */
++static uint32 kh_held = 0;              /* buttons at the last poll */
++static uint32 kh_addr = 0;              /* where a refresh stopped */
++static uint8 kh_trap = 0;               /* display trap flag */
++static uint32 kh_n;
++static int32 kh_x, kh_y;
++
++int32 g2cg_iot (int32 dev, int32 pulse, int32 dat);     /* device 042 */
++int32 g2d2_iot (int32 dev, int32 pulse, int32 dat);     /* device 010 */
++t_stat g2out_svc (UNIT *uptr);
++static uint32 kh_run_list (uint32 addr);
++
++static t_bool kh_on (void)
++{
++static t_bool tried = FALSE;
++const char *path;
++int fd;
++
++if (!tried) {
++    tried = TRUE;
++    path = getenv ("KH_G2_SHM");
++    if (path && (fd = open (path, O_RDWR)) >= 0) {
++        void *p = mmap (NULL, sizeof (kh_g2), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++        close (fd);
++        if (p != MAP_FAILED && ((kh_g2 *) p)->magic == KH_G2_MAGIC)
++            kh = (kh_g2 *) p;
++        }
++    if (path && !kh)
++        sim_printf ("G2: cannot use KH_G2_SHM\n");
++    }
++return kh != NULL;
++}
++
++/* Time a printed character takes, in microseconds; 0: use TTO's own TIME */
++int32 kh_tto_us (void)
++{
++return kh_on ()? (int32) kh->tto_us: 0;
++}
++
++static void kh_int (void)               /* the display's devices share one interrupt */
++{
++if (g2kb_done || g2bb_flag || kh_trap)
++    SET_INT (G2);
++else CLR_INT (G2);
++}
++
+ /* SIMH G2IN DEVICE */
+ t_bool g2kb_test_done ();
+ void g2kb_set_done ();
+@@ -195,7 +257,7 @@ t_stat g2_reset (DEVICE *dptr);
+  *  g2in_mod     G2IN modifiers list
+  */
+ 
+-DIB g2in_dib = { DEV_G2KB, 2, NULL, { &g2kb_iot, &g2bb_iot } };
++DIB g2in_dib = { DEV_G2KB - 1, 3, NULL, { &g2cg_iot, &g2kb_iot, &g2bb_iot } };
+ 
+ UNIT g2in_unit = {
+     UDATA (&g2in_svc, UNIT_IDLE|UNIT_ATTABLE, 0), KBD_POLL_WAIT
+@@ -254,9 +316,9 @@ DEVICE g2in_dev = {
+  *  g2out_mod     G2OUT modifiers list
+  */
+ 
+-DIB g2out_dib = { DEV_G2D1, 1, NULL, { &g2d1_iot } };
++DIB g2out_dib = { DEV_G2D1, 4, NULL, { &g2d1_iot, NULL, NULL, &g2d2_iot } };
+ 
+-UNIT g2out_unit = { UDATA (NULL, 0, 0) };
++UNIT g2out_unit = { UDATA (&g2out_svc, 0, 0) };
+ 
+ REG g2out_reg[] = {
+     { ORDATA (DPYADDR, g2out_addr, 1) },
+@@ -322,6 +384,8 @@ else if (pulse == 024) {                /* "wbl" -- write buttons lights */
+     if (dat == 0)
+         g2out_clear();                  /* UNIX has ack'ed button press */
+     g2bb_lbuf = dat;
++    if (kh_on ())
++        kh->lights = dat;
+     }
+ return dat;
+ }
+@@ -331,6 +395,37 @@ t_stat g2in_svc (UNIT *uptr)
+ {
+ int32 ln, c;
+ 
++if (kh_on ()) {
++    static uint32 beat = 0, still = 0, kips = 0;
++    uint32 b = kh->buttons & 0777777;
++
++    sim_clock_coschedule (uptr, tmxr_poll);
++    if (b != kh_held) {                         /* a button went down or up */
++        g2bb_bbuf = b;
++        if (b & ~kh_held)
++            g2bb_set_flag ();
++        kh_held = b;
++        }
++    if (!g2kb_done && kh->kbread != kh->kbwrite) {
++        g2kb_buf = kh->kbkey[kh->kbread & 63] & 0177;
++        kh->kbread++;
++        g2kb_set_done ();
++        }
++    if (kh->kips != kips) {                     /* the window asks for another speed */
++        kips = kh->kips;
++        sim_throt_retune (kips * 1000);
++        }
++    if (kh->beat != beat) {                     /* the window lives */
++        beat = kh->beat;
++        still = 0;
++        }
++    else if (++still > 120) {                   /* stopped for 2 s: stand still too */
++        while (kh->beat == beat && getppid () != 1)
++            usleep (100000);
++        still = 0;
++        }
++    return SCPE_OK;
++    }
+ if ((uptr->flags & UNIT_ATT) == 0)              /* attached? */
+     return SCPE_OK;
+ 
+@@ -380,14 +475,14 @@ return g2kb_done != 0;
+ void g2kb_set_done ()
+ {
+ g2kb_done = 1;
+-SET_INT (G2);
++kh_int ();
+ return;
+ }
+ 
+ void g2kb_clr_done ()
+ {
+ g2kb_done = 0;
+-CLR_INT (G2);
++kh_int ();
+ return;
+ }
+ 
+@@ -399,14 +494,14 @@ return g2bb_flag != 0;
+ void g2bb_set_flag ()
+ {
+ g2bb_flag = 1;
+-SET_INT (G2);
++kh_int ();
+ return;
+ }
+ 
+ void g2bb_clr_flag ()
+ {
+ g2bb_flag = 0;
+-CLR_INT (G2);
++kh_int ();
+ return;
+ }
+ 
+@@ -445,6 +540,153 @@ if (c == '\n') {                        /* was it a NL? */
+ return 1;
+ }
+ 
++/* Run one display list: returns its time in microseconds */
++
++static void kh_line (int32 x, int32 y, t_bool vis, int32 level, int32 blink)
++{
++if (vis && kh_n < KH_G2_MAXSEG) {
++    kh_seg *g = &kh->seg[kh_n++];
++    g->x0 = (int16_t) kh_x;
++    g->y0 = (int16_t) kh_y;
++    g->x1 = (int16_t) x;
++    g->y1 = (int16_t) y;
++    g->level = (uint8_t) level;
++    g->blink = (uint8_t) blink;
++    }
++kh_x = x;
++kh_y = y;
++}
++
++static uint32 kh_run_list (uint32 addr)
++{
++static const int dx[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
++static const int dy[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
++static int32 level = 3, blink = 0, scale = 1;   /* parameters stay from list to list */
++static int32 hold[2] = { 0, 0 };
++uint32 us = 0, i, k, n;
++
++kh->seq++;
++__sync_synchronize ();
++kh_n = 0;
++for (i = 0; i < 020000; i++) {
++    uint32 w = M[(addr + i) & 017777] & 0777777;
++    int32 mul = 1 << scale;
++
++    us += 4;
++    if (w & 0400000)                                    /* trap */
++        break;
++    switch (w >> 14) {
++    case 000:                                           /* two characters */
++        for (k = 0; k < 2; k++) {
++            uint32 c = k? w & 0177: (w >> 7) & 0177;
++            uint32 d, a;
++            if (c == 012) {                             /* new line: 34 of them fill the scope */
++                kh_x = 0;
++                kh_y -= 15 * mul;
++                us += 20;
++                continue;
++                }
++            if (c < 040)
++                continue;
++            d = M[(kh_chars + c) & 017777];
++            a = kh_chars + (d & 01777);
++            n = (d >> 10) & 077;
++            for (d = 0; d < n; d++) {
++                uint32 m = (M[(a + d / 3) & 017777] >> (12 - 6 * (d % 3))) & 077;
++                int32 r = ((m >> 4) + 1) * mul;
++                kh_line (kh_x + dx[m & 7] * r, kh_y + dy[m & 7] * r, (m >> 3) & 1, level, blink);
++                us += r;
++                }
++            }
++        break;
++    case 001:                                           /* parameters */
++        if (w & 020000)
++            blink = (w >> 12) & 1;
++        if (w & 040)
++            scale = (w >> 3) & 3;
++        if (w & 04)
++            level = w & 3;
++        break;
++    case 002:                                           /* long vector, one axis a word */
++        n = (w >> 11) & 1;
++        hold[n] = (w & 02000)? -(int32) (w & 01777): (int32) (w & 01777);
++        goto vector;
++    case 004:                                           /* short vector */
++        if ((w & 030000) == 0)
++            break;
++        hold[0] = (w & 04000)? -(int32) ((w >> 6) & 037): (int32) ((w >> 6) & 037);
++        hold[1] = (w & 040)? -(int32) (w & 037): (int32) (w & 037);
++vector:
++        k = (w >> 12) & 3;                              /* 0: hold, 1: move, 2: draw, 3: end point */
++        if (k == 0)
++            break;
++        us += (abs (hold[0]) > abs (hold[1])? abs (hold[0]): abs (hold[1])) / 2;
++        n = kh_n;
++        kh_line (kh_x + hold[0], kh_y + hold[1], k == 2, level, blink);
++        if (k == 3)
++            kh_line (kh_x, kh_y, TRUE, level, blink);
++        hold[0] = hold[1] = 0;
++        break;
++    case 003:                                           /* set x or y */
++        if (w & 04000)
++            kh_y = w & 01777;
++        else kh_x = w & 01777;
++        if (w & 010000)
++            kh_line (kh_x, kh_y, TRUE, level, blink);
++        if (w & 020000)
++            us += 30;                                   /* settling delay */
++        break;
++    case 005:                                           /* two increments */
++        for (k = 0; k < 2; k++) {
++            uint32 m = k? w & 0177: (w >> 7) & 0177;
++            int32 r = (int32) (m >> 4 & 7) * mul;
++            if (r)
++                kh_line (kh_x + dx[m & 7] * r, kh_y + dy[m & 7] * r, (m >> 3) & 1, level, blink);
++            us += r;
++            }
++        break;
++    default:                                            /* slave: other scopes */
++        break;
++        }
++    }
++kh_addr = (addr + i) & 017777;
++kh->nseg = kh_n;
++kh->text = (M[addr] & 0777777) == 0065057;
++kh->frames++;
++__sync_synchronize ();
++kh->seq++;
++return us;
++}
++
++/* The list has reached its trap word */
++
++t_stat g2out_svc (UNIT *uptr)
++{
++kh_trap = 1;
++kh_int ();
++return SCPE_OK;
++}
++
++/* Device 010 IOT routine: status and address */
++
++int32 g2d2_iot (int32 dev, int32 pulse, int32 dat)
++{
++if (pulse == 042)                                       /* lds */
++    dat = dat | (kh_trap? 0400000: 0) | (g2bb_flag? 010000: 0) | (g2kb_done? 04000: 0);
++else if (pulse == 002)                                  /* lda */
++    dat = dat | kh_addr;
++return dat;
++}
++
++/* Device 042 IOT routine: "wcga", where the character table is */
++
++int32 g2cg_iot (int32 dev, int32 pulse, int32 dat)
++{
++if (pulse == 006)
++    kh_chars = dat & 017777;
++return dat;
++}
++
+ /* Device 05 IOT routine */
+ int32 g2d1_iot (int32 dev, int32 pulse, int32 dat)
+ {
+@@ -452,6 +694,18 @@ int32 g2d1_iot (int32 dev, int32 pulse, int32 dat)
+  * UNIX text display command lists always end with a TRAP
+  * and display output is restarted periodicly in timer PI service code
+  */
++if (kh_on ()) {
++    if (pulse & 001) {                                  /* cdf, also in beg */
++        kh_trap = 0;
++        kh_int ();
++        sim_cancel (&g2out_unit);
++        }
++    if (pulse == 047) {                                 /* beg */
++        g2out_addr = dat & 017777;
++        sim_activate_after (&g2out_unit, kh_run_list (g2out_addr));
++        }
++    return dat;
++    }
+ if (g2_ldsc.conn && g2_ldsc.xmte && pulse == 047) { /* conn&ready, "beg" */
+     g2out_addr = dat & 017777;
+     g2out_process_display_list();
+@@ -562,7 +816,7 @@ else {
+     g2in_dev.flags = g2in_dev.flags & ~DEV_DIS;
+     g2out_dev.flags = g2out_dev.flags & ~DEV_DIS;
+     }
+-if (g2in_unit.flags & UNIT_ATT)                         /* if attached, */
++if (kh_on () || (g2in_unit.flags & UNIT_ATT))                         /* if attached, */
+     sim_activate (&g2in_unit, tmxr_poll);               /* activate */
+ else sim_cancel (&g2in_unit);                           /* else stop */
+ 
+@@ -573,6 +827,8 @@ g2bb_bbuf = 0;                                          /* clear buttons */
+ g2bb_lbuf = 0;                                          /* clear lights */
+ g2bb_clr_flag ();
+ 
++kh_trap = 0;
++kh_int ();
+ g2out_addr = 0;
+ g2out_clear();
+ sim_cancel (&g2out_unit);                                /* stop poll */
+diff --git a/PDP18B/pdp18b_stddev.c b/PDP18B/pdp18b_stddev.c
+index c47ceb7..fd23ab8 100644
+--- a/PDP18B/pdp18b_stddev.c
++++ b/PDP18B/pdp18b_stddev.c
+@@ -143,6 +143,9 @@ int32 ptr_iors (void);
+ int32 ptp_iors (void);
+ int32 tti_iors (void);
+ int32 tto_iors (void);
++#if defined (GRAPHICS2)
++extern int32 kh_tto_us (void);                          /* pdp18b_g2tty.c */
++#endif
+ t_stat clk_svc (UNIT *uptr);
+ t_stat ptr_svc (UNIT *uptr);
+ t_stat ptp_svc (UNIT *uptr);
+@@ -1121,6 +1124,11 @@ if (pulse & 001) {                                      /* TSF */
+ if (pulse & 002)                                        /* clear flag */
+     CLR_INT (TTO);
+ if (pulse & 004) {                                      /* load buffer */
++#if defined (GRAPHICS2)
++    if (kh_tto_us () > 0)
++        sim_activate_after (&tto_unit, kh_tto_us ());   /* the printer's own speed */
++    else
++#endif
+     sim_activate (&tto_unit, tto_unit.wait);            /* activate unit */
+     tto_unit.buf = dat & TTO_MASK;                      /* load buffer */
+     }
+diff --git a/sim_timer.c b/sim_timer.c
+index 333d26a..8a48265 100644
+--- a/sim_timer.c
++++ b/sim_timer.c
+@@ -2025,6 +2025,19 @@ sim_activate (uptr, sim_throt_wait);                    /* reschedule */
+ return SCPE_OK;
+ }
+ 
++/* Change a fixed throttle (SET THROTTLE n/ms) while the machine runs (Kernel Hive, 2026) */
++void sim_throt_retune (uint32 cps)
++{
++if ((sim_throt_type != SIM_THROT_SPC) || (cps == 0))
++    return;
++sim_throt_val = (uint32)(((double)cps * sim_throt_sleep_time) / 1000.0);
++sim_throt_wait = sim_throt_val;
++sim_throt_cps = cps;
++sim_throt_ms_start = sim_os_msec ();
++sim_throt_inst_start = sim_gtime ();
++_sim_timer_adjust_cal ();
++}
++
+ /* Run through all timers and adjust the calibration for each */
+ /* one that is running to reflect the throttle rate */
+ static void _sim_timer_adjust_cal(void)
+diff --git a/sim_timer.h b/sim_timer.h
+index 8e30491..bb244d6 100644
+--- a/sim_timer.h
++++ b/sim_timer.h
+@@ -129,6 +129,7 @@ t_stat sim_clr_idle (UNIT *uptr, int32 val, CONST char *cptr, void *desc);
+ t_stat sim_show_idle (FILE *st, UNIT *uptr, int32 val, CONST void *desc);
+ void sim_throt_sched (void);
+ void sim_throt_cancel (void);
++void sim_throt_retune (uint32 cps);
+ uint32 sim_os_msec (void);
+ void sim_os_sleep (unsigned int sec);
+ uint32 sim_os_ms_sleep (unsigned int msec);

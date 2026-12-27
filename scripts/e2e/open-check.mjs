@@ -19,7 +19,7 @@
 // GALLERY_URL at the public origin and pass INVITE:
 //
 //   INVITE=/data/vms/streamhost/serve/pki/sim-invite.code \
-//     GALLERY_URL=https://kernelhive.madekivi.fi \
+//     GALLERY_URL=https://kernelhive.fi \
 //     node open-check.mjs win311
 //
 // With no INVITE this still proves the CLICK/NAVIGATION path (card exists,

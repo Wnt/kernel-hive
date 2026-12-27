@@ -1,10 +1,10 @@
 # FreeDOS 1.3 retro-games station
 
-The station boots a 512 MiB qcow2 directly to `MENU.BAT`, with seven DOS games and
-Arachne 1.99 GPL. Wolfenstein 3D stays on the disk but is not in the menu: v1.4
+The station boots a 512 MiB qcow2 directly to `MENU.BAT`, with seven DOS games, Microsoft Word 5.5,
+Deluxe Paint II and Arachne 1.99 GPL. Wolfenstein 3D stays on the disk but is not in the menu: v1.4
 shareware gives a black screen under QEMU, also with `noal`, `nosb` and `nojoys`.
 `[A]` opens Arachne's local desktop page (`ARACHNE.BAT file:home.htm`), not a web
-address, so it does not start with a network error. Golden recaptured 2026-12-23
+address, so it does not start with a network error. Golden recaptured 2026-12-27
 with this menu. The authoritative launcher is the `freedos` stanza in
 `streamhost/stations-manifest.sh`:
 `pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0`, host CPU under KVM, 64 MiB, two
@@ -119,6 +119,23 @@ recorded a 2.4 MiB VM state. A fresh QEMU process with `-loadvm golden` reported
 final qcow2 was 323,813,376 host bytes (306 MiB allocated); builder plus
 acceptance took 808 seconds. The trial directory measured 1.5 GiB before
 deletion.
+
+## Word and Deluxe Paint (2026-12-27)
+
+`W` in the menu starts Word 5.5 (`C:\WORD`), `P` starts Deluxe Paint II (`C:\DPAINT2`) with `DP.EXE F`,
+320x200 in 256 colours (mode 13h, the fast one on this card, see above). The builder installs both:
+
+- Word: archive.org item `wd-55-ben`, `Wd55_ben.exe`, the full copy Microsoft gave away as its year-2000
+  update; sha256 `0bcc30dc4e7b48e714178e0e6c87d392c51d5b71079f7a7e319602b26f239113`. Its files are KWAJ-compressed
+  (`lib/kwaj.py`). Leave `SCREEN.VID` out: Word calls it invalid at every start, and works without it.
+- Deluxe Paint: archive.org item `dpii_20260707`, `Disk.zip`; sha256
+  `ca0aadddf2482236e9b29fbe0ca6eedf816c692fb09c76e42ace4a7e309ea964`.
+
+Leaving either brings the menu back. The menu keeps one core busy while it waits for a key
+(FreeDOS's `CHOICE` polls); the old golden did the same, and the idle pause stops it.
+
+The live disk was changed offline: the golden's content as a raw image, the two directories and the menu
+added with mtools, a cold boot to the menu, then `checkpoint-guard recapture freedos`.
 
 ## Fax
 

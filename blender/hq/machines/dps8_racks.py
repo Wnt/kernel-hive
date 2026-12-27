@@ -20,6 +20,7 @@ from machines import dps8_racks_art as print_art
 from machines import dps8_racks_case as case
 from machines import dps8_racks_inside as inside
 from machines import dps8_racks_layout as lay
+from machines import dps8_racks_live as live
 from machines import paint, place
 from machines.dps8_racks_inside_art import open_art
 from machines.dps8_racks_open import open_kit
@@ -148,21 +149,23 @@ def far_solids(m):
     return place(out, (0, MID, 0)) + desk({"k": k}, "k", "k", True)
 
 
-def build(a, arts):
+def build(a, arts, opened=False):
+    """`opened`: for the machine that comes apart, whose doors keep their own paints and which has no controls."""
     m = case.materials(a)
     groups, panels, bays = {}, {}, {}
     for i, (unit, x, word, number) in enumerate(lay.CABINETS):
-        fixed = case.chassis(m) + case.top(m) + inside.fronts(m, arts, 70 + i, unit) + inside.rears(m, arts) + inside.fill(m, x)
+        fixed = case.chassis(m) + case.top(m) + inside.fronts(m, arts, 70 + i, unit) + inside.rears(m, arts) + inside.fill(m, x) + ([] if opened else live.power_lamps(m))
         box_left, box_right = inside.door_boxes(m, arts, unit)
-        lit = (lambda n: True) if unit == "cpu" else (lambda n: n > 1)
         doors = {
-            ("front", -1): case.door(m, -1) + case.strip(m, arts, -1, word, number, lit) + box_left,
-            ("front", 1): case.door(m, 1) + case.strip(m, arts, 1, word, number, lit) + box_right + (case.badge(m) if unit == "cpu" else []),
+            ("front", -1): case.door(m, -1) + case.strip(m, arts, -1, word, number) + box_left,
+            ("front", 1): case.door(m, 1) + case.strip(m, arts, 1, word, number) + box_right + (case.badge(m) if unit == "cpu" else []),
             ("rear", -1): case.door(m, -1, True), ("rear", 1): case.door(m, 1, True),
         }  # fmt: skip
         for obs in (fixed, *doors.values()):
             cbm.swatch([o for o in obs if o.name.split(".")[0] in case.INKED], arts["flat"], m["lettering"])
             cbm.swatch(obs, arts["flat"], m["print"])
+            if obs in (doors["front", -1], doors["front", 1]) and not opened:
+                live.one_sheet(obs, a, arts["flat"], obs is doors["front", -1] or unit != "cpu")
             place(obs, (x, MID, 0))
         for (face, s), obs in doors.items():
             outer = x and (x > 0) == (s > 0)
@@ -181,5 +184,5 @@ def build(a, arts):
     sheet = pl.material("dr_signs", "#ffffff", 0.9, tex=f"{a}/dps8_racks_signs.png")
     return {
         "groups": groups, "glass": signs, "panels": panels, "bays": bays, "ground": paint(m["door"]), "far": lambda: far_signs(signs, sheet, arts["signs"]) or far_solids(m), "far_size": 2048,
-        "ao_size": {u: (512, 512) if u == "desk" else (2048, 2048) for u in groups},
+        "controls": {} if opened else live.controls(groups, panels), "ao_size": {u: (512, 512) if u == "desk" else (2048, 2048) for u in groups},
     }  # fmt: skip

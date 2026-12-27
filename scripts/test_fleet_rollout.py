@@ -215,6 +215,35 @@ class ClassifyTest(unittest.TestCase):
         targets, _ = self.classify(skip_busy=False)
         self.assertIn("a", targets)
 
+    def test_a_visitor_who_came_after_the_plan_is_left_out_of_the_wave(self):
+        self.state["a"] = active(busy=True)
+        self.assertEqual(ROLLOUT.split_busy(["a", "b"], self.state), (["b"], ["a"]))
+
+    def test_a_station_that_does_not_answer_counts_as_visited(self):
+        self.state["a"] = active(busy=None)
+        targets, skipped = self.classify()
+        self.assertNotIn("a", targets)
+        self.assertIn("cannot tell", dict(skipped)["a"])
+        self.assertEqual(ROLLOUT.split_busy(["a", "b"], self.state), (["b"], ["a"]))
+
+    def test_a_visitor_of_an_hour_is_found(self):
+        probe = pathlib.Path(__file__).resolve().parents[0] / "host" / "fleet-rollout-probe.sh"
+        source = probe.read_text(encoding="utf-8")
+        source = source[source.index("def busy_from(") : source.index("def readiness(")]
+        names = {}
+        exec(source, names)  # the probe is one shipped file, not a module
+        came, left = "[transport] SESSION_ACCEPTED addr=x", "[transport] SESSION_ENDED streams=one"
+        fresh, quiet = "[streamhost] tile=a", "[idle] no sessions for 60s -> guest paused"
+        for lines, busy in [
+            ([fresh, came, came, left], True),
+            ([fresh, came, left], False),
+            ([came, fresh], False),
+            ([came, quiet], False),
+            ([came, left], None),
+            (["[webrtc-bridge] WebRTC session lease started", came, left], True),
+        ]:
+            self.assertIs(names["busy_from"](reversed(lines)), busy, lines)
+
     def test_idle_pause_is_the_normal_resting_state_and_does_not_skip(self):
         # 36 of 71 live stations are paused at any moment; skipping them would
         # roll out nothing at all.

@@ -5,18 +5,19 @@ import type { Place } from './place';
 import type { Thing } from './tour';
 
 /** Metres from which a visitor can open a thing. */
-const REACH = { machine: 3.4, card: 3.4, manual: 3.4, apart: 3.4, away: 3.4, board: 6 };
+export const REACH = { machine: 3.4, card: 3.4, manual: 3.4, paper: 3.4, apart: 3.4, away: 3.4, part: 3.4, board: 6 };
 
 /** `shape`: the machine of a station as it looks, to tell it from the roomy box one aims at. */
 export function thingUnder(
   ray: Raycaster, part: number, place: Place | null, boards: StandingBoard[], shape: (station: string) => Object3D | null,
 ): Thing | null {
   const targets = new Map<Object3D, Thing>();
-  for (const { holder, target, card, sign, guide, id } of place?.group.visible ? place.machines : []) {
+  for (const { holder, target, card, sign, guide, paper, id } of place?.group.visible ? place.machines : []) {
     if (!holder.visible) continue;
     targets.set(target, { kind: 'machine', part, station: id });
     if (sign) targets.set(sign, { kind: 'away', part, station: id });
     if (guide) targets.set(guide.target, { kind: 'manual', part, station: id });
+    if (paper) targets.set(paper.target, { kind: 'paper', part, station: id });
     if (!card) continue;
     targets.set(card.target, { kind: 'card', part, station: id });
     for (const { target: button, unit } of card.buttons) targets.set(button, { kind: 'apart', part, station: id, unit });

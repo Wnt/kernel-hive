@@ -13,7 +13,7 @@ CREAM, INK, BLACK = (226, 222, 204), (24, 24, 26), (22, 22, 24)
 FLAT = {"dr_ink": "#141113", "dr_letter": "#e9e8e2", "dr_rule": "#cfcbb6", "dr_red": "#a32a24", "dr_void": "#070708", "dr_soft": "#1a1a1c", "dr_blue": "#2f719c",
         "dr_orange": "#bd3524", "dr_cap": "#2b2b2f", "dr_green": "#23c07a", "dr_lampred": "#e2342e", "dr_dim": "#0f3b2a", "dr_dimred": "#4a1412", "dr_yellow": "#c79a2c",
         "dr_edge": "#b5ae90", "dr_board": "#463a24", "dr_grey": "#7d8186", "dr_bluecap": "#2b5b88", "dr_cream": "#d9d4bd", "dr_wire": "#d8d5cb", "dr_copper": "#99512a",
-        "dr_steel": "#b9b8b0", "dr_frame": "#141416", "dr_hose": "#8f9090", "dr_zinc": "#a5a391", "dr_edgelight": "#34353b", "dr_doorbox": "#6b6a66"}  # fmt: skip
+        "dr_steel": "#b9b8b0", "dr_frame": "#141416", "dr_hose": "#8f9090", "dr_zinc": "#a5a391", "dr_edgelight": "#34353b", "dr_doorbox": "#6b6a66", "dr_leafdoor": "#1a1b20"}  # fmt: skip
 
 
 def put(d, x, y, s, h, ink, anchor="mm", spec=BOLD):
@@ -145,9 +145,8 @@ def power(name, w, h, ppm):
         for i, s in enumerate(("A1", "A2", "A0", "A3", "A4")):
             dot(104 + 18 * i, 18)
             tx(104 + 18 * i, 25, s)
-        for x, s, c in ((28, "AC ON", (214, 60, 40)), (66, "LOW AIR", None), (106, "OT", None), (131, "REG", None), (148, "LOGIC", None), (162, "+24V", None), (175, "A0", None), (189, "A1", None),
-                        (203, "A2", None), (217, "A3", None), (231, "A4", None), (251, "CONT", None)):  # fmt: skip
-            dot(x, h * 0.31, 2, c or (40, 40, 38))
+        for x, s in ((28, "AC ON"), (66, "LOW AIR"), (106, "OT"), (131, "REG"), (148, "LOGIC"), (162, "+24V"), (175, "A0"), (189, "A1"), (203, "A2"), (217, "A3"), (231, "A4"), (251, "CONT")):
+            dot(x, h * 0.31)
             tx(x, h * 0.31 + 7, s, 1.9)
         for x0, x1, s in ((12, 82, "REG. CONTROL"), (97, 195, "MARGINS"), (223, 266, "POWER")):
             d.rectangle((x0 * k, h * 0.53 * k, x1 * k, (h - 9) * k), outline=dark, width=2)
@@ -245,9 +244,7 @@ def signs(path):
                 words = legends(k)
                 im.paste(words, (round(190 * g * k), round(12 * k)), words)
                 for j, x in enumerate(lay.LAMPS):
-                    on = unit == "cpu" or j > 1
-                    c = ("dr_lampred" if on else "dr_dimred") if j < 2 else "dr_green"
-                    for r, col in ((3.4, FLAT["dr_void"]), (2.3, tuple(int(FLAT[c][n : n + 2], 16) * 3 // 4 for n in (1, 3, 5)))):
+                    for r, col in ((3.4, FLAT["dr_void"]), (2.3, FLAT["dr_dimred" if j < 2 else "dr_dim"])):
                         d.ellipse(((x * g - r) * k, (lay.LAMP_Y - r) * k, (x * g + r) * k, (lay.LAMP_Y + r) * k), fill=col)
                 for x0, x1, y0, y1 in (lay.STOP, lay.KEYS):
                     d.rectangle((x0 * g * k, y0 * k, x1 * g * k, y1 * k), fill=FLAT["dr_void"])

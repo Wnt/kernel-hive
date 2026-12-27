@@ -6,6 +6,7 @@ import { disposeTree, type ExactModels } from './exact';
 import type { Ground } from './ground';
 import { besideSpot, guestPrinter, sightsOf, TABLE_ROOM } from './guest';
 import type { HallMachine, Place } from './place';
+import { Ink } from './ink';
 import { PrinterRig, type PrinterState } from './printer';
 import type { Spot } from './printerParts';
 import type { Stop } from './tour';
@@ -27,6 +28,8 @@ export class Printers {
   /** Parts of the station page's drawing that need the visitor, such as the door before a paper jam. */
   private calls: string[] = [];
   private closed = false;
+  /** What this visitor has written on the printed sheets. */
+  readonly ink = new Ink();
 
   constructor(
     private exact: ExactModels,
@@ -51,7 +54,9 @@ export class Printers {
     try {
       const { scene } = await this.exact.fetchKit(machine, 'm477');
       if (this.closed || !this.exact.has(machine) || (machine.sign && this.guest?.machine !== machine)) { this.exact.dropKit(scene); return; }
-      const rig = new PrinterRig(scene, this.redraw, machine.sign !== undefined);
+      const rig = new PrinterRig(scene, this.redraw, this.ink, machine.sign !== undefined);
+      // Its lead is plugged in, and nothing tells of what goes through it.
+      this.exact.tell(machine, { by: 'printer', has: ['net'], on: ['net'], open: [] });
       this.exact.standIn(machine, scene);
       rig.stand();
       this.rigs.set(machine, rig);
@@ -70,7 +75,7 @@ export class Printers {
     if (!rig) return;
     rig.show(state);
     // A sheet that has just come has no light of its own, and would be black.
-    this.exact.relight(machine, rig.loose.sheets);
+    this.exact.relight(machine, rig.things);
   }
 
   use(machine: HallMachine | null) {

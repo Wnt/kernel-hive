@@ -480,6 +480,7 @@ class Scanner(Base):
             ("api/originals", "application/json", "/api/originals"),
             ("api/scans", "application/json", "/api/scans"),
             ("originals/photo.png", "image/png", "/originals/photo.png"),
+            ("originals/sheet-1798310325-p000003.png", "image/png", "/originals/sheet-1798310325-p000003.png"),
             ("scans/scan-0003-1.jpg", "image/jpeg", "/scans/scan-0003-1.jpg"),
             ("scans/scan-12345678-120.jpg", "image/jpeg", "/scans/scan-12345678-120.jpg"),
         ):

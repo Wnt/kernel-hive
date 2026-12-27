@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "serve"))
 for _name in ("WEBROOT", "SIGNAL_CONFIG", "CERT", "KEY"):
     os.environ.setdefault(_name, "unused-in-tests")
 
+import hosts  # noqa: E402
 import http_guard  # noqa: E402
 import mfp_route  # noqa: E402
 import restore  # noqa: E402
@@ -65,7 +66,7 @@ class TestTargets(unittest.TestCase):
 class TestOrigin(unittest.TestCase):
     def ok(self, origin, public, required=False, host="192.0.2.10:8443"):
         headers = {"Host": host, **({"Origin": origin} if origin else {})}
-        with mock.patch.object(http_guard, "PUBLIC_ORIGIN", ORIGIN):
+        with mock.patch.object(hosts, "PUBLIC_ORIGIN", ORIGIN):
             return http_guard.same_origin(headers, public, required)
 
     def test_public(self):
@@ -87,7 +88,7 @@ class TestPolicy(unittest.TestCase):
     PAGE = b'<head><script>\nboot();\n</script><script type="module" src="/a.js"></script></head>'
 
     def test_the_inline_scripts_of_the_served_bytes_are_allowed_and_no_others(self):
-        policy = http_guard.page_policy(self.PAGE, "/", False)
+        policy = http_guard.page_policy(self.PAGE, "/", "")
         digest = base64.b64encode(hashlib.sha256(b"\nboot();\n").digest()).decode()
         self.assertIn(f"'sha256-{digest}'", policy)
         self.assertEqual(policy.count("'sha256-"), 1)
@@ -97,9 +98,9 @@ class TestPolicy(unittest.TestCase):
     def test_eval_follows_the_operators_switch_and_never_reaches_admin(self):
         for on in (True, False):
             with mock.patch.object(http_guard, "OSG_ADMIN_EVAL", on):
-                self.assertEqual("'unsafe-eval'" in http_guard.page_policy(b"", "/os/win95", True), on)
+                self.assertEqual("'unsafe-eval'" in http_guard.page_policy(b"", "/os/win95", "x"), on)
                 for path in ("/admin", "/admin/walkin", "/login", "/account", "/link"):
-                    self.assertNotIn("'unsafe-eval'", http_guard.page_policy(b"", path, True))
+                    self.assertNotIn("'unsafe-eval'", http_guard.page_policy(b"", path, "x"))
 
     def test_the_real_page_has_no_inline_event_handler(self):
         page = (Path(__file__).resolve().parents[1] / "spa" / "index.html").read_text()
@@ -198,7 +199,7 @@ class TestRestore(unittest.TestCase):
         (d / "reset.sh").write_text('echo "internal detail $1"; [ "$1" != s8 ]\n')
         self.t = [0.0]
         for target, name, value in (
-            (http_guard, "PUBLIC_ORIGIN", ORIGIN),
+            (hosts, "PUBLIC_ORIGIN", ORIGIN),
             (restore, "GOLDEN_MANIFEST", d / "golden.json"),
             (restore, "RESET_SCRIPT", d / "reset.sh"),
             (restore, "TURNS", restore.Turns(clock=lambda: self.t[0])),

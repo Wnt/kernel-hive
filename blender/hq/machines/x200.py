@@ -22,6 +22,7 @@ from machines import x200_case as case
 from machines import x200_charger as mains
 from machines import x200_keys as keys
 from machines import x200_lid as lid
+from machines import x200_live as live
 from machines import x200_ports as port
 
 TILT, LIFT = 2.09, 21.55  # the pack and the rear feet lift the back
@@ -34,27 +35,23 @@ def art(a):
     return print_art.artwork(a)
 
 
-def lamp(a):
-    """The lit symbols: the same print, with some light of its own."""
-    mat = pl.material("lamp", "#042a02", 0.95, tex=f"{a}/x200_decals.png", blend=True)
-    q = mat.node_tree.nodes["Principled BSDF"]
-    q.inputs["Emission Color"].default_value = pl.srgb("#06ff02")
-    q.inputs["Emission Strength"].default_value = 0.42  # more would bleach to a pale green on the screen
-    return mat
-
-
 def materials(a):
     g = {"grain": a}
     m = {
-        "black": pl.material("black", "#2a2b2e", 0.62, normal=0.1, **g),
-        "metal": pl.material("metal", "#b9bab8", 0.36, 0.85, normal=0.1, **g),
+        "black": pl.material("black", "#28292c", 0.62, normal=0.1, **g),
+        "metal": pl.material("metal", "#c6c7c4", 0.4, 0.5, normal=0.1, **g),
         "key": pl.material("key", "#ffffff", 0.55, tex=f"{a}/x200_keys.png"),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/x200_decals.png", blend=True),
         "plate": pl.material("plate", "#ffffff", 0.45, tex=f"{a}/x200_plates.png"),
         "screen": pl.material("screen", "#15171a", 0.55),
         "panel": pl.material("panel", "#0d0e10", 0.55),
     }
-    m["lamp"] = lamp(a)
+    # the mottle caps the roughness at 0.5 in the mean, which made the matt rubber paint shine grey from the front
+    nt = m["black"].node_tree
+    rough = nt.nodes["Principled BSDF"].inputs["Roughness"]
+    for link in list(rough.links):
+        nt.links.remove(link)
+    rough.default_value = 0.74
     m["steel"], m["print"] = m["metal"], m["plate"]
     for n, c in {**print_art.SWATCH, "label": "#232326"}.items():
         m[n] = pl.material(n, c, 0.5)
@@ -174,9 +171,10 @@ def build(a, arts):
     cords = [*seat, *mains.leads(m, *ends())[0]]
     for group in (brick, cords):
         cbm.swatch(group, arts["swatch"] | {"label": arts["swatch"]["trayc"]}, m["plate"])
+    groups = {"base": [*base], "lid": top, "keyboard": [], "battery": [], "charger": brick, "cables": cords}
     return {
-        "groups": {"base": [*base], "lid": top, "keyboard": [], "battery": [], "charger": brick, "cables": cords},
-        "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "far_extra": lambda: stand(lid.opened([geo.join(lid.lamps(m, arts, -1.0, lid.BACK + 0.25), "lamps")])), "noao": (), "far_cables": True, "far_size": 1536,
+        "groups": groups, "controls": live.controls(groups, live.LAMPS),
+        "glass": glass, "ground": paint(m["black"]), "far": lambda: far_solids(m), "noao": (), "far_cables": True, "far_size": 1536,
         "ao_size": {"base": (2048, 2048), "lid": (2048, 1024), "keyboard": (2048, 1024), "battery": (1024, 512), "charger": (512, 512), "cables": (512, 512)},
         "planar": {"keyboard": ("key",)},
         "panels": {

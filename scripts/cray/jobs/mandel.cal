@@ -1,0 +1,187 @@
+         TITLE     'MANDEL'
+         SUBTITLE  'The Mandelbrot Set on the Line Printer'
+         IDENT     MANDEL
+         COMMENT   'MANDEL - The Mandelbrot Set on the Line Printer'
+         ENTRY     MANDEL
+         START     MANDEL
+**
+*  Each line of 120 points is two strips of 60, and each strip is one
+*  vector: the points of a strip are iterated together, and the vector
+*  mask holds still those that have left the circle of radius two.
+*
+COLS     =         D'60            ; points in a strip
+WORDS    =         D'16            ; words in a line: a blank one, 15 of text
+ROWS     =         D'63
+ITERS    =         D'40
+
+DATA     SECTION   DATA
+
+OODN     DATA      '$OUT'L
+         VWD       6/4,30/0,4/OSTSA,24/0 ; system managed/resident
+
+XMIN     CON       -2.35
+DX       CON       0.0267
+YMAX     CON       1.178
+DY       CON       0.038
+FOUR     CON       4.0
+Y        CON       0
+ROW      CON       0
+X        BSS       D'120           ; the real parts along a line
+COUNT    BSS       D'120           ; steps before each point escaped
+LINE     DATA      '        '
+         BSS       D'15
+HEAD     DATA      '1       THE MANDELBROT SET              '
+         DATA      'Z = Z*Z + C    40 STEPS    CRAY X-MP    '
+SHADE    CON       ' 'R
+         CON       ' 'R
+         CON       ' 'R
+         CON       '.'R
+         CON       ','R
+         CON       ','R
+         CON       ':'R
+         CON       ':'R
+         CON       '-'R
+         CON       '-'R
+         CON       '='R
+         CON       '='R
+         CON       '='R
+         CON       '+'R
+         CON       '+'R
+         CON       '+'R
+         CON       '*'R
+         CON       '*'R
+         CON       'o'R
+         CON       'o'R
+         CON       'o'R
+         CON       'x'R
+         CON       'x'R
+         CON       'x'R
+         CON       'x'R
+         CON       'O'R
+         CON       'O'R
+         CON       'O'R
+         CON       'X'R
+         CON       'X'R
+         CON       'X'R
+         CON       '#'R
+         CON       '#'R
+         CON       '#'R
+         CON       '#'R
+         CON       '%'R
+         CON       '%'R
+         CON       '%'R
+         CON       '%'R
+         CON       '8'R
+         CON       '@'R
+
+         SECTION   *
+
+MANDEL   SECTION   MIXED
+
+MANDEL   =         *
+         OPEN      OODN,O
+         A1        OODN+1,
+         A2        HEAD
+         A3        D'10
+         WRITE     A1,A2,A3
+
+*  The real part of each column.
+         S1        XMIN,
+         S2        DX,
+         A1        0
+         A2        D'120
+MAN1     X,A1      S1
+         S1        S1+FS2
+         A1        A1+1
+         A0        A1-A2
+         JAN       MAN1
+         S1        YMAX,
+         Y,        S1
+
+*  One line.
+MAN2     A6        0               ; the strip's first column
+MAN3     A1        COLS
+         VL        A1
+         A2        X
+         A0        A2+A6
+         V5        ,A0,1           ; real part of C
+         S1        Y,              ; imaginary part of C
+         S2        FOUR,
+         S3        1
+         S4        0
+         V3        S4&V5           ; Z = 0
+         V4        S4&V5
+         V7        S4&V5           ; steps
+         A5        ITERS
+MAN4     V0        V3*FV3
+         V1        V4*FV4
+         V2        V0+FV1
+         V6        -FV2
+         V2        S2+FV6          ; 4 - |Z|**2
+         VM        V2,P            ; points still inside
+         V6        S3+V7
+         V7        V6!V7&VM
+         V6        V3*FV4
+         V2        V6+FV6
+         V6        S1+FV2
+         V4        V6!V4&VM
+         V2        V0-FV1
+         V6        V5+FV2
+         V3        V6!V3&VM
+         A5        A5-1
+         A0        A5
+         JAN       MAN4
+         A2        COUNT
+         A0        A2+A6
+         ,A0,1     V7
+         A1        COLS
+         A6        A6+A1
+         A2        D'120
+         A0        A6-A2
+         JAN       MAN3
+
+*  Steps to print characters, eight to a word.
+         A1        0               ; column
+         A2        1               ; word of the line
+MAN5     S5        0
+         A3        8
+MAN6     A4        COUNT,A1
+         S6        SHADE,A4
+         S5        S5<8
+         S5        S5!S6
+         A1        A1+1
+         A3        A3-1
+         A0        A3
+         JAN       MAN6
+         LINE,A2   S5
+         A2        A2+1
+         A3        WORDS
+         A0        A2-A3
+         JAN       MAN5
+
+         A1        OODN+1,
+         A2        LINE
+         A3        WORDS
+         WRITE     A1,A2,A3
+         S0        S1
+         JSN       MAN8
+
+         S1        Y,
+         S2        DY,
+         S1        S1-FS2
+         Y,        S1
+         A1        ROW,
+         A1        A1+1
+         ROW,      A1
+         A2        ROWS
+         A0        A1-A2
+         JAN       MAN2
+         MESSAGE   ='MANDELBROT SET COMPLETE, 7560 POINTS'Z,US
+         ENDP
+
+MAN8     MESSAGE   ='Unrecoverable write error'Z,US
+         ABORT
+
+         SECTION   *
+
+         END

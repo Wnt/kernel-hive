@@ -1,0 +1,59 @@
+ШИФР 419999 ЗС5^
+ЛИСТ 0-37^
+ВРЕМЯ 30^
+ДИСК 67(2148)^
+EEВ1А3
+*NAME PASCAL
+*CALL YESMEMORY
+*NO LOAD LIST
+*PERSONAL LIBRARY:670440
+*PASCAL
+(* EIGHT QUEENS: NONE MAY TAKE ANOTHER.              *)
+(* SHOW = HOW MANY OF THE 92 ANSWERS ARE PRINTED.    *)
+PROGRAM QUEENS (OUTPUT);
+CONST SHOW = 2;
+VAR A: ARRAY [1..8] OF BOOLEAN;
+    B: ARRAY [2..16] OF BOOLEAN;
+    C: ARRAY [-7..7] OF BOOLEAN;
+    X: ARRAY [1..8] OF INTEGER;
+    I, FOUND: INTEGER;
+
+PROCEDURE BOARD;
+VAR R, K: INTEGER;
+BEGIN
+    WRITELN (' ANSWER', FOUND);
+    FOR R := 1 TO 8 DO BEGIN
+        FOR K := 1 TO 8 DO
+            IF X[R] = K THEN WRITE (' Q') ELSE WRITE (' .');
+        WRITELN
+    END;
+    WRITELN
+END;
+
+PROCEDURE TRY (I: INTEGER);
+VAR J: INTEGER;
+BEGIN
+    FOR J := 1 TO 8 DO
+        IF A[J] AND B[I+J] AND C[I-J] THEN BEGIN
+            X[I] := J;
+            A[J] := FALSE; B[I+J] := FALSE; C[I-J] := FALSE;
+            IF I < 8 THEN TRY (I+1)
+            ELSE BEGIN
+                FOUND := FOUND + 1;
+                IF FOUND <= SHOW THEN BOARD
+            END;
+            A[J] := TRUE; B[I+J] := TRUE; C[I-J] := TRUE
+        END
+END;
+
+BEGIN
+    FOR I :=  1 TO  8 DO A[I] := TRUE;
+    FOR I :=  2 TO 16 DO B[I] := TRUE;
+    FOR I := -7 TO  7 DO C[I] := TRUE;
+    FOUND := 0;
+    TRY (1);
+    WRITELN (' ANSWERS IN ALL', FOUND)
+END.
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

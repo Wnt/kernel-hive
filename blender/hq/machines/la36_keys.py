@@ -3,7 +3,10 @@ Built flat (x, up the slope, height over the bay's floor), then laid on the slop
 
 import geo
 import keyboard as kb
+
+from commodore_live import named
 from machines import la36_art as la
+from machines.apple_live import lamp
 from machines.la36_case import PANEL, lay
 from machines.vt100_case import inset
 from parts import mark
@@ -11,6 +14,13 @@ from parts import mark
 U = kb.U
 TOP = -1.0  # face of the bezel
 CAPH = 9.5  # tops 4.5 mm over the bay's floor and level with the room, as solved from two photos
+
+
+LAMPS = ("std", "alt", "paper", "select", "avail")  # from the left, as the words under them
+
+
+def controls(placed):
+    return {"lamp_" + n: lamp("terminal", named(placed, "lens_" + n), "#ff2414") for n in LAMPS}
 
 
 def well():
@@ -42,8 +52,8 @@ def bezel(m, arts):
     # power rocker, pressed to ON (its right end down)
     parts.append(geo.prism("rocker", [(-222.8, -6), (-222.8, 0.6), (-214, 4.4), (-194, -0.4), (-194, -6)], "y", -(la.ROW1 + 11), -(la.ROW1 + 1.4), m["ink"], 0.6, 1))
     geo.move(parts[-1], (0, 2 * la.ROW1 + 12.4, 0))
-    for x, name in zip(la.LAMPS, ("lampoff",) * 4 + ("red",), strict=True):
-        parts.append(geo.loft("lamp", [geo.xy(geo.rrect(2 * r, 2 * r, r - 0.01, 3, x, 22), z) for r, z in ((2.3, TOP - 0.5), (2.3, TOP + 0.3), (1.6, TOP + 1.0), (0.6, TOP + 1.2))], m[name]))
+    for x, name in zip(la.LAMPS, LAMPS, strict=True):
+        parts.append(geo.loft("lens_" + name, [geo.xy(geo.rrect(2 * r, 2 * r, r - 0.01, 3, x, 22), z) for r, z in ((2.3, TOP - 0.5), (2.3, TOP + 0.3), (1.6, TOP + 1.0), (0.6, TOP + 1.2))], m["lampoff"]))
         parts.append(geo.loft("lampring", [geo.xy(geo.rrect(2 * r, 2 * r, r - 0.01, 3, x, 22), z) for r, z in ((2.8, TOP - 0.5), (2.8, TOP + 0.12), (2.3, TOP + 0.12))], m["dark"], False, False))
     x0, v0, w0, h0 = la.CONTROL
     parts.append(mark(m, arts, "control", h0, (x0 + w0 / 2, v0 + h0 / 2, TOP + 0.12), (1, 0, 0), (0, 1, 0)))

@@ -15,7 +15,7 @@ KEYBG, FINK = (211, 205, 188), (236, 232, 216)
 # colours that need no texture: one patch each in the atlas
 SWATCH = {
     "black": "#1b1b1d", "socket": "#26262a", "void": "#0b0b0c", "rubber": "#232326", "seam": "#3c3930",
-    "reset": "#d2cdbd", "pad": "#dedcd4", "lens": "#8c2529", "green": "#2f7a3c", "cream": "#cfc4a4",
+    "reset": "#d2cdbd", "pad": "#dedcd4", "lens": "#3b272b", "green": "#3c5a40", "cream": "#cfc4a4",
     "cord": "#c4bfb1", "mcord": "#b9b4a4", "power": "#2b2b2d", "fkey": "#beb9ab", "screwred": "#8d2f28",
     "deep": "#55524a", "ball": "#8d8a82", "rim": "#cbc8bd", "pin": "#e2dcc6",
 }  # fmt: skip
@@ -397,6 +397,9 @@ def mouse_label(k):
 # --- connector faces, seen by the user of the port ---------------------------------------
 
 
+SOCKETFACE = (66, 68, 76)  # blue-grey insulator of the two sockets
+
+
 def dsub(k, w, h, rows, male, dark=(30, 30, 33), pitch=2.77):
     """Face of a D connector: rows = pins above and below; pins gold or holes black."""
     kk = k * SS
@@ -405,7 +408,7 @@ def dsub(k, w, h, rows, male, dark=(30, 30, 33), pitch=2.77):
     for n, y in zip(rows, (-1.42, 1.42), strict=True):
         for i in range(n):
             cx, cy = (w / 2 + (i - (n - 1) / 2) * pitch) * kk, (h / 2 + y) * kk
-            for r, c in ((0.72, (44, 42, 40)), (0.5, (196, 186, 150)), (0.24, (236, 230, 206))) if male else ((0.72, (62, 62, 66)), (0.56, (5, 5, 6))):
+            for r, c in ((0.72, (44, 42, 40)), (0.5, (196, 186, 150)), (0.24, (236, 230, 206))) if male else ((0.92, (84, 86, 94)), (0.8, (5, 5, 6))):
                 d.ellipse((cx - r * kk, cy - r * kk, cx + r * kk, cy + r * kk), fill=c)
     return small(im)
 
@@ -459,21 +462,10 @@ def edge_slot(k):
     for i in range(20):
         x = 21.5 + (i - 9.5) * 2.0
         for y0, y1 in ((2.0, 4.0), (5.6, 7.6)):
-            d.rectangle([v * kk for v in (x - 0.65, y0, x + 0.65, y1)], fill=(12, 12, 13))
-            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.2, x + 0.36, y1 - 0.2)], fill=(50, 49, 46))
-            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.5, x + 0.36, y0 + 0.8)], fill=(112, 107, 94))
+            d.rectangle([v * kk for v in (x - 0.65, y0, x + 0.65, y1)], fill=(4, 4, 5))
+            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.2, x + 0.36, y1 - 0.2)], fill=(112, 92, 58))
+            d.rectangle([v * kk for v in (x - 0.36, y0 + 0.5, x + 0.36, y0 + 0.8)], fill=(224, 196, 140))
     return small(im)
-
-
-def lamp(k):
-    """Drive or power lamp, 11 x 2 mm: a dark window that glows in the middle."""
-    im = art.Image.new("RGB", (round(11 * k), round(2 * k)))
-    px = im.load()
-    for x in range(im.width):
-        t = math.exp(-(((x / k - 5.5) / 1.9) ** 2))
-        for y in range(im.height):
-            px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip((62, 48, 50), (232, 74, 104), strict=True))
-    return im
 
 
 def cross(k):
@@ -551,15 +543,14 @@ def artwork(a, keys, size):
     for s in ("Brightness", "Contrast", "On/Volume"):
         put("w_" + s, inked(small(textmask(s, 2.3, k)), (232, 231, 224)), k)
     put("db25m", dsub(12, 38.4, 7.9, (13, 12), True), 12)
-    put("db25f", dsub(12, 38.4, 7.9, (13, 12), False), 12)
-    put("db19f", dsub(12, 30.1, 7.9, (10, 9), False), 12)
+    put("db25f", dsub(12, 38.4, 7.9, (13, 12), False, SOCKETFACE), 12)
+    put("db19f", dsub(12, 30.1, 7.9, (10, 9), False, SOCKETFACE), 12)
     put("db9f", dsub(14, 16.3, 7.6, (5, 4), False, (112, 108, 98)), 14)
     put("din5", dinface(14, 6.1, 5), 14)
     put("din13", dinface(14, 6.1, 13), 14)
     put("din14", dinface(14, 7.7, 14), 14)
     put("edge", edge_slot(9), 9)
     put("cross", cross(12), 12)
-    put("lamp", lamp(16), 16)
     for s in ("Power", "Video"):  # cut deeper on the monitor
         put("m_" + s, relief(textmask(s, 2.6, k, squeeze=1.08), k, 0.2, 250, 250, 40), k)
     put("grip", grip(16), 16)

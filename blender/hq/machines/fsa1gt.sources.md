@@ -121,3 +121,24 @@ The open version (`fsa1gt_open.py`, `_board.py`, `_units.py`, `_inart.py`, solde
 | Order of the work | batteries, screws, upper half, keyboard, drive, transformer, board | I3, I7 | main order as in I7. Differences: I7 undoes the two slot screws only just before the board, and does not take out the batteries or the transformer. Lifting the chips is for show: all are soldered |
 
 There is no separate power supply board: the rectifier and the regulators sit at the left end of the main board.
+
+## Lamps and parts that open
+
+`fsa1gt_live.py`. H = `open-sources-2026-12-22/fsa1gt/kotelo-edesta-oikealta-ohje-sivu-23.jpg`, page 22 of the user's manual, which names the lamps and says when each is lit. Paths of B, K, M, P, I5 and I7 as above.
+
+| Item | Place, look, meaning | Source | Kind |
+|---|---|---|---|
+| lamp_power | window, first from the left, over 電源; dark red off, red on: mains switch on | B shows it lit, H | read |
+| lamp_caps, lamp_kana | second and third, over CAPS and かな: that key is on | order from the labels, H and I5 (lamp board with six lamps) | order read; lit red ESTIMATE, as lamp_power on the same board |
+| lamp_pause | fourth, over PAUSE: the pause button is on | the same | the same |
+| lamp_turbo | fifth, over 高速モード: the machine runs in its fast mode (R800) | the same | the same |
+| lamp_fd0 | sixth, over FDD IN USE: blinks while the disk drive works | the same | the same |
+| lamp_autofire | round lamp over 連射, left of the slider; blinks at the autofire speed, dark with the slider at the left end | lit red in B and M; behaviour I7 | read |
+| lamp_monitor | red mark in key 1 of the television, `tv_fidelity14.py` | spectrum.sources.md | read |
+| flap_cartridge | lid of the upper slot, turns up on its rear edge and stands behind the cartridge, 92 degrees | M, F | hinge line within 2 mm, SCALED; angle and time ESTIMATE |
+| Shaft under the lid | 30 mm deep, dark, 50-way connector at its floor, a rail at each end | O (the other slot's connector), S | ESTIMATE |
+| flap_fd0 | grey plate behind the disk slot, swings inwards on its upper edge, 82 degrees | P levyaukko-lahi shows it shut | hinge ESTIMATE, as in other 3.5 inch drives |
+| Room behind it | 29 mm deep, dark, two guide edges | none | ESTIMATE |
+| button_fd0 | eject button under the slot, 1.2 mm | P, H | travel ESTIMATE |
+
+The rear cartridge slot is simply open: nothing moves there.

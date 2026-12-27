@@ -12,6 +12,7 @@ import pipeline as pl
 import ports
 
 from machines import xpst_labels as lab
+from machines import xpst_live as live
 from machines.xpst_case import D, SHEET
 
 F = SHEET
@@ -117,9 +118,13 @@ def dee(u, z):
     ]
 
 
+DIAG = [(-0.3 + 3.8 * i, 188.4) for i in range(4)]  # A to D
+
+
 def port_holes():
     out = [hole(dee(u, z)) for u, z in PS2]
     out += [hole(rr(u, 270.8, 7.0, 14.6, 0.4)) for u in USB]
+    out += [hole(ports.circle(0.95, 12, X(u), Z(z))) for u, z in DIAG]
     return out
 
 
@@ -271,6 +276,10 @@ def shield(m, arts):
         f = flange(m, n, u, z, y + (th if n != 15 else 0))
         c = ports.dsub(mm, arts, n, X(u), Z(z), y + 0.5, art_name, male)
         out += upright(f + c, u, z)
+    for i, (u, z) in enumerate(DIAG):  # a little sunk behind the label
+        out += live.tag(
+            f"lamp_diag_{i}", geo.cylinder("diag", 1.0, y - 2.5, y + 0.15, "y", m["diagoff"], (X(u), Z(z)), 12)
+        )
     for u, z in JACKS:
         out += ports.jack({"black": m["void"], "j": m["black"]}, X(u), Z(z), y - 0.4, 4.5, 1.85, 1.3, "j")
     for z in (291, 244.5, 206, 154.5):  # spring fingers of the shield hooked over the sheet
@@ -329,26 +338,26 @@ def cards(m, arts):
     for u, zz, w, h in ((92.5, VGA[1], 8.4, 10.6),):
         q = geo.rrect(w, h, 1, 2, X(u), Z(zz))
         out.append(geo.pipe("emb", [*q, q[0]], k, F - 0.05, m["bracket"], 4))
-    jx, jz = X(76.7), Z(34.6)
+    jx, jz = X(76.7), Z(33.4)
     ob = geo.prism("rj11", geo.rrect(14, 9.8, 0.4, 1, jx, jz), "y", y - 0.2, y + 0.7, m["black"])
     out.append(ob)
     pts = [
-        (-4.9, 3.4),
-        (-4.9, -2.2),
-        (-3.0, -2.2),
-        (-3.0, -3.3),
-        (-1.6, -3.3),
-        (-1.6, -4.1),
-        (1.6, -4.1),
-        (1.6, -3.3),
-        (3.0, -3.3),
-        (3.0, -2.2),
-        (4.9, -2.2),
-        (4.9, 3.4),
+        (-4.9, -3.4),
+        (-4.9, 2.2),
+        (-3.0, 2.2),
+        (-3.0, 3.3),
+        (-1.6, 3.3),
+        (-1.6, 4.1),
+        (1.6, 4.1),
+        (1.6, 3.3),
+        (3.0, 3.3),
+        (3.0, 2.2),
+        (4.9, 2.2),
+        (4.9, -3.4),
     ]
     out.append(ports.plate("rjh", pts, jx, jz, y + 0.74, m["void"]))
     for i in range(4):
-        out.append(geo.box("rjp", (0.45, 0.1, 1.9), (jx - 1.9 + 1.27 * i, y + 0.76, jz + 0.4), m["gold"], 0))
+        out.append(geo.box("rjp", (0.45, 0.1, 1.9), (jx - 1.9 + 1.27 * i, y + 0.76, jz - 3.0), m["gold"], 0))
     q = [(-1.3, 1.2), (-1.3, -1.2), (0.2, -1.2), (1.5, 0), (0.2, 1.2), (-1.3, 1.2)]
     out.append(geo.pipe("emb", [(X(65.8) + a, jz + b) for a, b in q], 0.2, F - 0.05, m["bracket"], 4))
     return out

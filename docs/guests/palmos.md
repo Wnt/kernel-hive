@@ -51,7 +51,8 @@ plus the silkscreen Applications button returning from each.
 `palmos.keymap` maps the machine's own seven buttons, and the device drawing
 (`spa/src/ui/device/palmpilot/drawing.ts`) and the 3D model press them: F1-F4
 are Date Book, Address Book, To Do List and Memo Pad, F8 is power, the arrows are the
-scroll buttons. There is no keyboard on a PalmPilot; text is Graffiti, or Palm OS's
+scroll buttons. F9 (scancode 0x43) is the HotSync button of the cradle: field `HotSync` of port
+`:CRADLE`. There is no keyboard on a PalmPilot; text is Graffiti, or Palm OS's
 own on-screen keyboard (the "abc" and "123" corners of the writing area).
 
 ## The emulator
@@ -70,6 +71,48 @@ Two things are set in it. The pen is calibrated with the pointer patch's own map
 the auto-off time, the word at `$156` that `SysSetAutoOffTime` writes, is zero: never.
 Palm OS's own Preferences offer only one to three minutes.
 
+## HotSync: the cradle and its PC
+
+The station's PalmPilot sits in its HotSync cradle, and the cradle's cable goes to COM1 of a Windows 95
+PC with PalmPilot Desktop 2.0 (1997). What a visitor does:
+
+1. On the PalmPilot: Memo Pad, New, write (Graffiti, or a tap on "abc" for the keyboard), Done.
+2. Press the cradle's HotSync button. Both screens show the sync; it takes 10 to 40 seconds.
+3. The memo is in the Memo list of PalmPilot Desktop. Addresses, dates and to-dos go the same way.
+4. The other way: New in PalmPilot Desktop, type, press the cradle's button again.
+
+**The serial port.** `mame-palm-hotsync.patch` gives the MC68328 its UART (FIFOs, interrupts, baud
+rate, RTS/CTS, loopback) and the pin of the button, /IRQ1, by Motorola's MC68328 User's Manual.
+`-bitbanger domain.<socket>` is the cable. MAME listens; `mame-posix-socket-relisten.patch` lets the
+other end come and go.
+
+**The cable** is `scripts/hotsync/cable.py` (`kh-hotsync.service`). It connects the socket of the
+emulator to the socket of the PC's COM1 and holds both machines awake while bytes pass. `cable.json`
+names the two ends. Its log is `journalctl -u kh-hotsync`.
+
+**No visitor gets another's memos.** After a sync the memo is on both machines, and one that kept it
+would give it back to the other. So a reset of either puts back both (`scripts/hotsync/joint_reset.py`,
+called by `reset-tile.sh`), with the cable cut meanwhile. `idle_reset.py` counts the hour from the last
+use of either. A machine that starts again by itself cuts the cable too (`cut` in
+`/run/streamhost/hotsync`), and it stays cut until the next reset of either: the button then
+brings "Connecting with the desktop" and no more. Machines that have not synced since their reset
+are independent.
+
+**In the two checkpoints:**
+
+- One sync has been made, so both know the user "Museum Visitor" and nobody is asked.
+- The PalmPilot's Launcher lies over the Memo Pad, not over the HotSync program: Palm OS 2.0
+  ignores the cradle's button while the Launcher lies over HotSync. A visitor who does that
+  presses Memo Pad first.
+- On the PC, HotSync Manager runs and PalmPilot Desktop shows the Memo page.
+- Both think it is 1 January 1997, so an appointment for today is today's on both.
+
+**The PC** is station `palmpc`, with no network card: [palmpc.md](palmpc.md). COM1 must be free: Microsoft
+Fax holds it and keeps it when its programs are ended. The software is on "PalmPilot Personal Edition
+(USA)", item `redump-id-140199` of archive.org, `PILOTSFW\WINDOWS\VERS2P0\DISK1\SETUP.EXE`.
+
+`scripts/test_hotsync.py` tests the cable and the joint reset.
+
 ## The savestate
 
 MAME refuses a savestate made by a machine with other devices, so make a new one when the
@@ -84,7 +127,7 @@ MAME_NATIVE_ARGS="-bios 2.0epro -plugins -autoboot_script <clone>/palmos-boot.lu
 `scripts/coldboot/palmos-boot.lua` (copy it into the clone's directory: the confined
 emulator sees nothing else) taps through the calibration, opens the Launcher and prints
 "Applications Launcher reached" to `mame.log` after about 24 seconds of the machine's
-time. Then `PAUSE`, `SAVEST golden` and `RESUME` on `ctl.sock`. Without
+time. Then make one sync with the PC, press Memo Pad, tap Applications and wait for the last icon. Then `PAUSE`, `SAVEST golden` and `RESUME` on `ctl.sock`. Without
 `MAME_NATIVE_BAKE=1` the state directory is read-only and `SAVEST` answers "busy". Start the
 clone again without it, look at the picture, and copy the state to the station.
 `checkpoint-guard` does not handle MAME.

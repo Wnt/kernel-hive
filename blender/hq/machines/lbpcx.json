@@ -1,0 +1,34 @@
+{
+ "name": "Canon LBP-CX",
+ "part": true,
+ "paper_out": {
+  "pos": [0.037, 0.1032, 0.1974],
+  "width": 0.2159,
+  "dir": [0, 0.2283, 0.9736]
+ },
+ "views": {
+  "yleis": [[-0.75, 0.72, 1.15], [0.0, 0.13, 0.05], 26, 1500, 1100],
+  "edesta": [[0, 0.2, 2.4], [0, 0.14, 0], 14, 1500, 1000],
+  "kylki": [[2.4, 0.2, 0], [0, 0.14, 0], 18, 1500, 900],
+  "vasen": [[-2.4, 0.2, 0], [0, 0.14, 0], 18, 1500, 900],
+  "takaa": [[0.75, 0.7, -1.15], [0, 0.13, 0], 26, 1500, 1100],
+  "ylh": [[0, 2.6, 0.01], [0, 0.1, 0.02], 22, 1200, 1300],
+  "lamput": [[-0.116, 0.48, 0.42], [-0.116, 0.273, 0.137], 22, 1700, 700],
+  "alusta": [[0.05, 0.42, 0.85], [0.04, 0.1, 0.28], 26, 1500, 1000],
+  "liitin": [[-0.62, 0.26, 0.02], [-0.24, 0.09, 0.0], 26, 1500, 900],
+  "luukku": [[0.8, 0.42, 0.42], [0.2, 0.15, -0.01], 26, 1500, 1000],
+  "pohja": [[0.3, -0.9, 0.5], [0, 0, 0], 34, 1300, 1000],
+  "ref_edesta": [[0.8427, 0.7236, 1.272], [-0.0573, 0.1248, -0.0254], 21.848, 1300, 1045, [], -1.66],
+  "ref_takaa": [[-1.1514, 1.0745, -0.8446], [0.0256, 0.0795, 0.06], 25.793, 1300, 1190, [], 0.13],
+  "ref_oikea": [[1.3728, 1.1732, 0.7861], [-0.0591, 0.0875, -0.0201], 17.707, 1400, 1065, [], -1.36],
+  "ref_lbp8": [[1.1741, 1.3657, 2.1664], [-0.0301, 0.1075, -0.048], 10.932, 1300, 1021, [], -0.76],
+  "paperi": [[0.037, 0.75, 0.75], [0.037, 0.12, 0.28], 24, 1200, 1100]
+ },
+ "page": {
+  "maker_year": "Canon, 1984",
+  "intro": "A desktop laser printer, 300 dots to the inch and eight pages a minute. PERQ Systems' software could drive one over a 37-wire cable: the computer drew the whole page and sent it as rows of dots.",
+  "dims": [["Printer", "475 × 415 × 290 mm without its trays, 25 kg, from Canon's service manual."], ["Outside", "Shaped from Canon's own photos and a cross-section drawing, good to about 5 mm. All of them are black and white, so the colours are an estimate."], ["With a PERQ", "The software and the cable are documented. No photo of a PERQ with this printer is known, so it carries no PERQ badge."], ["Paper", "US Letter. Pages come out face up, upper edge first, so from the front the text stands upside down."], ["Lamps", "Ready is green; paper out, paper jam and the service lamps A and B are yellow."], ["Inside", "Rollers, cartridge, fixing unit and laser follow the cross-section and photos in the service manual."], ["Estimates inside", "Chips and tracks on the boards, the parts of the power supply, wire runs, number and size of the gears."]],
+  "cams": [["Overview", [-0.75, 0.72, 1.15], [0, 0.13, 0.05]], ["Front", [0, 0.3, 1.7], [0, 0.13, 0.1]], ["Lamps", [-0.116, 0.42, 0.36], [-0.116, 0.273, 0.137]], ["Printed page", [0.04, 0.62, 0.85], [0.04, 0.12, 0.25]], ["Right door", [0.8, 0.42, 0.42], [0.2, 0.15, -0.01]], ["Connector", [-0.62, 0.26, 0.02], [-0.24, 0.09, 0.0]], ["Rear", [0.75, 0.7, -1.15], [0, 0.13, 0]]]
+ },
+ "open": [{"unit": "lbpcx", "name": "Printer", "views": {"0": [[-0.75, 0.72, 1.15], [0, 0.13, 0.05]], "2": [[0.8, 0.85, 1.2], [0.03, 0.2, 0.05]], "3": [[0.95, 0.88, 1.3], [0.16, 0.17, 0.1]], "5": [[0.95, 0.9, 1.35], [0.16, 0.17, 0.13]], "7": [[-1.2, 1.0, 1.8], [0.1, 0.32, 0.05]], "10": [[1.1, 1.05, 1.75], [0.15, 0.31, 0.12]]}}]
+}

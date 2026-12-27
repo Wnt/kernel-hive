@@ -100,3 +100,8 @@ The printer header is blue with ejectors, open and closed, as on every opened ma
 Keyboard board: 87 mm deep, 38.5 to 125.6 mm along the slope, SCALED from the straight photo of the open machine; its front edge ends
 under the space bar. Its ribbon has sixteen ways for a matrix of eight columns and seven rows (PB0-PB7, PA0-PA6).
 Numbers on stickers are left out. Voltage regulators are LM309K (+5 V), 7812 (+12 V) and LM7905 (-5 V, beside the heat sink).
+
+## Lamps and parts that open
+
+The computer has no lamp. The mouth of the cartridge port is open, without a flap: video/ports/oikea-kylki-moduulipaikka looks straight at the
+edge socket. The television has the lamp of the chosen programme, `lamp_monitor`: see `spectrum.sources.md`, "Television".

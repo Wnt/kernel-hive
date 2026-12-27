@@ -25,7 +25,7 @@ import sun_mark
 import sun_ports as sp
 from parts import mark
 
-CREAM, LAV, INK = "#c9c3b5", "#8b8c97", (44, 42, 92)
+CREAM, LAV, INK = "#c9c3b5", "#989aa1", (44, 42, 92)
 W, D, H = 417.0, 409.0, 78.0
 
 
@@ -34,8 +34,7 @@ def materials(a):
     return {
         "cream": pl.material("cream", CREAM, 0.58, **g),
         "lav": pl.material("lavender", LAV, 0.6, **g),
-        "lamp": pl.material("lamp", "#a8dc24", 0.25),
-        "rear": pl.material("rear", "#8a8c98", 0.55, **g),
+        "rear": pl.material("rear", "#979aa1", 0.55, **g),
         "steel": pl.material("steel", "#d6d7d4", 0.42, 0.75),
         "decal": pl.material("decal", "#ffffff", 0.45, tex=f"{a}/sun_decals.png", blend=True),
         "print": pl.material("print", "#ffffff", 0.5, tex=f"{a}/sun_print.png"),
@@ -79,13 +78,17 @@ def artwork(a, model="5"):
 
 
 def sparcstation(m, arts):
+    from machines import ss5_live
+
     f, b = -D / 2, D / 2
     parts = []
     # base tray, inset under the lid; the mains block sits in a pocket of it
     tray = geo.box("tray", (W - 26, D - 21, 60), (0, 3.5, 3), m["lav"], 0, 1)
     geo.cut(tray, [geo.box("c", (45, 44, 56), (157, b - 6, 10), None, 0)], m["black"])
     geo.cut(tray, [geo.box("c", (19, 30, 14), (-5, b - 6, 12), None, 0)], m["black"])
+    ss5_live.pocket(tray, f, m["black"])
     parts.append(tray)
+    parts += ss5_live.fakes(m, f)
     # lower front strip between the corner blocks
     parts += front_strip(m, f)
     parts += corners(m, f)
@@ -97,11 +100,12 @@ def sparcstation(m, arts):
 
 
 def front_strip(m, f):
-    """Painted lip under the lid with its three catches, and the green light guide of the power
-    lamp on the right corner block (sisus-edesta-popcorn-04, m9TKNoeuJEI 24m55s)."""
-    ob = geo.box("strip", (W - 130, 6, 12), (0, f + 5.5, 4), m["lav"], 0.6, 1)
-    geo.cut(ob, [geo.box("c", (11, 4, 6.4), (x, f + 2.6, 7.2), None, 0) for x in (-118, -20, 88)], m["dark"])
-    return [ob, geo.box("lamp", (9, 12, 6.4), (W / 2 - 6.2, f + 8, 61.6), m["lamp"], 0.8, 1)]
+    """Painted plate behind the lid's apron with the holes of its three catches, which the closed lid
+    hides, and the light guide of the power lamp on the right corner block (sisus-edesta-popcorn-04
+    and kotelo-sivu-popcorn-02, m9TKNoeuJEI 24m55s)."""
+    ob = geo.box("strip", (W - 130, 2.8, 23), (0, f + 7.1, 4), m["lav"], 0.6, 1)
+    geo.cut(ob, [geo.box("c", (11, 4, 7), (x, f + 5.6, 16.6), None, 0) for x in (-118, -20, 88)], m["dark"])
+    return [ob, geo.box("live_lamp_power", (9, 12, 6.4), (W / 2 - 6.2, f + 8, 61.6), m["lamplens"], 0.8, 1)]
 
 
 def corners(m, f, hollow=False):
@@ -207,7 +211,7 @@ def monitor(m, arts):
         x = -92 + i * 22 + (6 if i > 3 else 0) + (12 if i > 5 else 0)
         parts.append(geo.box("btn", (w, 5, 5.2), (x, 8.6, chin - 9.6), m["cream"], 1.2, 2))
     parts.append(geo.box("pwr", (14, 5, 7), (104, 8.4, chin - 10.4), m["lav"], 1.4, 2))
-    parts.append(geo.box("led", (4, 2, 2), (91, 8.2, chin - 8), m["led"], 0.5, 1))
+    parts.append(geo.box("live_lamp_monitor", (4, 2, 2), (91, 8.2, chin - 8), m["led"], 0.5, 1))
     parts.append(mark(m, arts, "sun", 12.6, (-MW / 2 + 56, -0.3, chin + 24)))
     # rear face: cooling slots, mains inlet, video socket, type plate (all ESTIMATED)
     back_y = 495.0
@@ -362,6 +366,8 @@ TOPCUT = (6.2, 4.4)
 
 
 def type5(m, arts):
+    from machines import ss5_live
+
     keys, white = type5_keys(), arts["type5"]["white"]
     kb.assign(keys, arts["type5"])
     ox = -(18 * kb.U + 16 + 4 * kb.U - 8 - 2 * kb.U) / 2
@@ -373,7 +379,7 @@ def type5(m, arts):
     def top(y):
         return zc + (y - yc) * t
 
-    prof = [(-88, 2), (-91, 7), (-91, top(-91) - 1.5), (-89.5, top(-89.5)), (78, top(78))]
+    prof = [(-88.6, 4.8), (-91, 7.6), (-91, top(-91) - 1.5), (-89.5, top(-89.5)), (78, top(78))]
     prof += [(88, top(78) - 1.5), (91, top(78) - 6), (89, 2)]
     body = geo.prism("kbcase", prof, "x", -255, 255, m["case"])
     groups = {}
@@ -393,14 +399,16 @@ def type5(m, arts):
     for g in groups.values():  # one at a time: touching cutters break the solver
         geo.cut(body, [kb.tilt_onto(kb.well(g, -9, 20), ang, yc, zc)], m["dark"])
     capo = kb.caps("caps", keys, {"a": m["key"], "m": m["keymod"]}, white, TOPCUT, seg=2)
-    geo.move(capo, (0, 0, -4.6))
-    kb.tilt_onto(capo, ang, yc, zc)
-    parts = [body, capo]
+    lamps = ss5_live.key_lamps(capo, keys, m["keylens"])
+    for ob in (capo, *lamps):
+        geo.move(ob, (0, 0, -4.6))
+        kb.tilt_onto(ob, ang, yc, zc)
+    parts = [body, capo, *lamps]
     x, y = -226, 79
     up = (0, math.cos(math.radians(ang)), math.sin(math.radians(ang)))
     parts.append(mark(m, arts, "logo", 10.5, (x, y - 5, top(y - 5) + 0.2), (1, 0, 0), up))
     for s in (-1, 1):
-        parts.append(geo.box("kfoot", (30, 12, 3), (s * 200, -74, 0), m["dark"], 0.8, 1))
+        parts.append(geo.box("kfoot", (56, 34, 5.2), (s * 226.6, -73.4, 0), m["lav"], 1.0, 1))  # shoes at the front corners
         parts.append(geo.box("kfoot", (30, 12, 3), (s * 200, 72, 0), m["dark"], 0.8, 1))
     return parts
 

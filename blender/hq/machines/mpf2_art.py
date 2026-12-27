@@ -14,7 +14,7 @@ PRINT = (204, 206, 210)
 BLACK = (24, 24, 26)
 NAVY = (62, 64, 86)
 MAROON = (96, 30, 38)
-BAR = (150, 48, 44)
+BAR = (112, 43, 37)
 PINK = (222, 190, 180)
 TAN = (222, 184, 116)
 RUST = (190, 98, 70)
@@ -23,8 +23,8 @@ KB, KL = 9.0, 11.0  # pixels a millimetre of the red bars and of two big labels;
 
 # plain small parts sample a flat patch of the atlas each: fewer draws
 SWATCH = {"void": "#060607", "black": "#17171a", "lead": "#141416", "rubber": "#1b1b1c", "key": "#e9e4d0", "reset": "#9a5a2c", "tan": "#b59a70", "board": "#3b3c45",
-          "maroon": "#43282b", "nickel": "#b9b9b6", "gold": "#b99b52", "slate": "#50505f", "white": "#d8d6cc", "screw": "#a5a39c", "ledoff": "#4a1013",
-          "ledon": "#e02a30", "baffle": "#8f8d86", "strip": "#b3b1a5", "sheet": "#8a8883", "dark": "#4f4b45", "tin": "#a9a9a4", "red": "#b02a24"}  # fmt: skip
+          "maroon": "#3e2422", "nickel": "#b9b9b6", "gold": "#b99b52", "slate": "#50505f", "white": "#d8d6cc", "screw": "#a5a39c", "ledoff": "#4a1013",
+          "lampoff": "#4a1216", "baffle": "#8f8d86", "strip": "#b3b1a5", "sheet": "#8a8883", "dark": "#4f4b45", "tin": "#a9a9a4", "red": "#b02a24"}  # fmt: skip
 
 U = 19.05
 R1, R2, R3, R4, R5 = 95.6, 76.4, 57.3, 38.1, 18.9
@@ -184,7 +184,7 @@ def _right_box(b, x, y, n):
 
 def big_top(name, w):
     """On its own ground, the colour "maroon": see-through print would turn white in the far version."""
-    b = board(w - 2.2, 9.8, (67, 40, 43))
+    b = board(w - 2.2, 9.8, (62, 36, 34))
     cx, cy = b.w / 2, b.h / 2
     if name in ("left", "right", "up", "down"):
         arrow(b, name, 7.0, 0.95, WHITE, 2.4, 1.55)

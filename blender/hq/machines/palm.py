@@ -18,6 +18,7 @@ import pipeline as pl
 from commodore import swatch
 from machines import paint, place
 from machines import palm_art as prints
+from commodore_live import named
 from machines import palm_cradle as dock
 from machines import palm_unit as unit
 
@@ -45,8 +46,8 @@ def materials(a):
     g = {"grain": a}
     decals = f"{a}/palm_decals.png"
     return {n: pl.material(n, c, 0.5) for n, c in prints.SWATCH.items()} | {
-        "case": finer(pl.material("case", "#54575d", 0.5, normal=0.28, **g), 2.8),
-        "cradle": finer(pl.material("cradle", "#41464c", 0.55, normal=0.32, **g), 2.6),
+        "case": finer(pl.material("case", "#4a4d51", 0.5, normal=0.28, **g), 2.8),
+        "cradle": finer(pl.material("cradle", "#3b3f43", 0.55, normal=0.32, **g), 2.6),
         "button": pl.material("button", "#2c2d30", 0.42),
         "cable": pl.material("cable", "#4a4c52", 0.55, normal=0.2, **g),
         "decal": pl.material("decal", "#ffffff", 0.5, tex=decals, blend=True),
@@ -108,6 +109,10 @@ def build(a, arts):
         swatch(g, arts["swatch"], m["plate"])
     keys = controls(body)
     t = math.radians(dock.TILT)
+    sync = named(stand, "sync", "d_sync")
+    co = [v.co for o in sync for v in o.data.vertices]
+    at = tuple((min(c[i] for c in co) + max(c[i] for c in co)) / 2 for i in range(3))
+    keys["button_hotsync"] = {"of": "cables", "parts": sync, "at": at, "press": (0, 0.8 * math.cos(t), -0.8 * math.sin(t)), "name": "HotSync button"}
     return {
         "controls": keys,
         "groups": {"system": body, "cables": stand},

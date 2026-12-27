@@ -23,6 +23,7 @@ import WalkinExhibits from './walkin/WalkinExhibits';
 import { WalkinChrome } from './walkin/WalkinChrome';
 import { IdentityBadge } from './ui/IdentityBadge';
 import { useAppbarHeight } from './ui/useAppbarHeight';
+import { nowAt } from './data/moved';
 import { useMuseum } from './state/store';
 import { bindingFromManifest, type OSBinding } from './three/archetypeRegistry';
 import { MUSEUM_NAME, MUSEUM_TAGLINES } from './config';
@@ -285,6 +286,9 @@ function OsStreamRoute({
   const { role } = useSession();
   const vms = useMuseum((s) => s.vms);
   const vm = vms.find((entry) => entry.id === osId);
+  if (osId && nowAt(osId) !== osId) {
+    return <Navigate to={{ pathname: `/os/${nowAt(osId)}`, search: location.search, hash: location.hash }} replace />;
+  }
   if (vms.length === 0) return <div className="grid-empty">Loading the collection…</div>;
   if (!vm) return <Navigate to="/grid" replace />; // unknown / missing osId → grid
 

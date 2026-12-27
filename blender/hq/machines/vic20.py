@@ -14,6 +14,7 @@ import math
 
 import c64
 import commodore as cbm
+import commodore_live as live
 import geo
 import pipeline as pl
 from machines import c2n, paint, place, vic20_art, vic20_case, vic20_ports
@@ -38,7 +39,7 @@ def materials(a):
         "key": pl.material("key", "#ffffff", 0.42, tex=f"{a}/c64_keys.png", grain=a, normal=0.06),
         "screw": screw,
         "belly": belly,
-        "led": pl.material("led", "#8e1410", 0.16),
+        "led": pl.material("led", "#5c0a0f", 0.16),
         "alu": pl.material("alu", "#c3c3c6", 0.42, 0.55),
     }
 
@@ -104,6 +105,19 @@ def supply_lead(m):
     return p
 
 
+def lighter(mon, rec, m):
+    """Triangles and a draw saved on the desk mates where nobody can look: the backs of sockets, knobs and screws that sit in
+    a wall of the monitor, and the recorder's few prints, which join the mesh of its other prints (the same picture, nearly the same gloss)."""
+    for o in live.named(mon, "rs", "ri", "rh", "rw", "scr", "well", "knob", "screw"):
+        co = [v.co for v in o.data.vertices]
+        if o.name.split(".")[0] == "scr" and min(c.z for c in co) < 80:
+            continue  # stands clear of its wall
+        vic20_case.unbacked(o, (0, 1 if co[0].y > 200 else -1, 0))
+    for o in rec:
+        if o.name.startswith("p_"):
+            o.data.materials[0] = m["decal"]
+
+
 def build(a, arts):
     m = materials(a)
     up, low, lip = vic20_case.case(m)
@@ -119,6 +133,7 @@ def build(a, arts):
         place(g, AT_BOX)
     rec = place(c2n.recorder(m, arts), AT_REC)
     mon, glass = cbm.monitor1702(m, arts, signal="front")
+    lighter(mon, rec, m)
     place([*mon, glass], AT_MON)
     wires = cables(m)
     for g in (lid, base, caps, rec, mon, wires):
@@ -128,9 +143,15 @@ def build(a, arts):
     def far():
         return [*place(vic20_case.far(m), AT_BOX), *place(c2n.far(m), AT_REC), *place(cbm.far_monitor(m), AT_MON)]
 
-    x, y, _ = AT_BOX
+    x, y, z = AT_BOX
+    controls = {
+        "lamp_power": {"of": "system", "parts": live.named(lid, "led"), "at": (x + 154.4, y + vic20_case.BADGE, z + vic20_case.ztop(vic20_case.BADGE) + 2), "on": "#ff2b1c"},
+        **c2n.controls(rec, AT_REC),
+        **live.controls_1702(mon, AT_MON, 40),
+    }
     hinge = {"pivot": (x, y + c64.REAR, c64.PART), "axis": (1, 0, 0), "deg": -75, "order": 1}
     return {
+        "controls": controls,
         "groups": {"system": base, "keys": [], "recorder": rec, "monitor": mon, "cables": wires},
         "glass": glass,
         "ground": paint(m["case"]),

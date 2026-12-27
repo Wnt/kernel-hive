@@ -11,6 +11,7 @@
 // ============================================================================
 
 import type { StreamClient } from '../streamClient';
+import { streamsStopped } from './serverStreams';
 import { logClientEvent } from '../clientDebug';
 import { clampU16 } from './format';
 import { ewma, rawScores, scorerReady } from './scoring';
@@ -244,6 +245,8 @@ export function tickStatsImpl(this: StreamClient): void {
     this.cachedPps = null;
   }
   this.frameStalled = stalledNow;
+
+  if (streamsStopped(this, now)) return;
 
   // A restore can leave Firefox's WebTransport object apparently open even
   // after the server-side session/encoder vanished. streamhost guarantees a

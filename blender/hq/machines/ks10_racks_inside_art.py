@@ -13,8 +13,8 @@ WHITE, RED = (236, 234, 226), (172, 38, 44)
 EXTRA = {
     "cage": (42, 43, 48), "cagelit": (62, 63, 70), "magenta": (148, 34, 82), "magdark": (104, 22, 56), "alu": (176, 176, 170), "alodine": (182, 164, 112),
     "guide": (128, 130, 126), "clip": (206, 208, 204), "board": (74, 84, 58), "boardgreen": (38, 84, 52), "boardgrey": (92, 88, 70), "finger": (190, 156, 78),
-    "ribbonblue": (132, 162, 190), "foamdark": (104, 92, 78), "cyan": (30, 128, 178), "dgreen": (20, 104, 74), "cred": (158, 34, 34), "cbrown": (74, 58, 46), "delay": (44, 48, 58), "can": (52, 74, 122), "canend": (180, 186, 196), "header": (70, 72, 78), "blower": (150, 156, 144),
-    "goldrail": (178, 158, 96), "galv": (150, 158, 158), "cord": (28, 28, 30), "grey": (138, 140, 138), "nylon": (206, 204, 190), "plugblue": (22, 92, 176),
+    "ribbonblue": (132, 162, 190), "foamdark": (80, 69, 56), "cyan": (30, 128, 178), "dgreen": (20, 104, 74), "cred": (158, 34, 34), "cbrown": (74, 58, 46), "delay": (44, 48, 58), "can": (52, 74, 122), "canend": (180, 186, 196), "header": (70, 72, 78), "blower": (150, 156, 144),
+    "goldrail": (178, 158, 96), "galv": (150, 158, 158), "cord": (28, 28, 30), "grey": (138, 140, 138), "cablegrey": (118, 120, 118), "nylon": (206, 204, 190), "plugblue": (22, 92, 176),
     "wwhite": (214, 212, 202), "wpink": (196, 60, 92), "ground": (70, 148, 70), "plasticgrey": (108, 112, 110), "olive": (92, 86, 48), "dkhole": (8, 8, 9),
 }  # fmt: skip
 
@@ -172,14 +172,14 @@ def vents(d, x0, y0, cols, n, ln, gap, step, k, shift=0.0):
             d.rounded_rectangle((x * k, y * k, (x + ln) * k, (y + 2.4) * k), 1.2 * k, fill=(16, 26, 22))
 
 
-def galvanised(w, h, k, seed):
-    im, d = canvas(w, h, (152, 158, 158), k)
+def galvanised(w, h, k, seed, base=(152, 158, 158), spread=7):
+    im, d = canvas(w, h, base, k)
     r = random.Random(seed)
     for _ in range(420):
         x, y, a = r.randrange(im.width), r.randrange(im.height), r.randint(14, 70)
-        g = r.randint(-7, 7)
+        g = r.randint(-spread, spread)
         d.polygon(
-            [(x + a * r.uniform(-1, 1), y + a * r.uniform(-1, 1)) for _ in range(4)], fill=(152 + g, 158 + g, 158 + g)
+            [(x + a * r.uniform(-1, 1), y + a * r.uniform(-1, 1)) for _ in range(4)], fill=tuple(c + g for c in base)
         )
     return im, d
 
@@ -220,7 +220,7 @@ def h7130_side(k=4):
 
 def h7130_end(k=4):
     """The narrow end that looks out of the rear, 129 x 320: thirteen rows of three slots at the top (C6)."""
-    im, d = galvanised(129, 320, k, 2)
+    im, d = galvanised(129, 320, k, 2, (196, 199, 196), 2)  # bare aluminium, brighter than the side
     vents(d, 16, 26, 3, 13, 26, 6, 9.6, k, 4)
     for x, y in ((100, 10), (110, 308)):
         d.ellipse(

@@ -1,0 +1,591 @@
+{
+ "name": "Sun Fire V120",
+ "stations": [],
+ "with": [
+  {
+   "model": "mon_gdm5410",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rotY": 0,
+   "screen": true
+  }
+ ],
+ "views": {
+  "yleis": [
+   [
+    0.62,
+    0.85,
+    1.65
+   ],
+   [
+    0.0,
+    0.14,
+    0.02
+   ],
+   34
+  ],
+  "edesta": [
+   [
+    0,
+    0.35,
+    2.3
+   ],
+   [
+    0,
+    0.18,
+    0
+   ],
+   28
+  ],
+  "kylki": [
+   [
+    2.1,
+    0.4,
+    0.1
+   ],
+   [
+    0.2,
+    0.14,
+    0
+   ],
+   28
+  ],
+  "kylki_vas": [
+   [
+    -2.1,
+    0.4,
+    0.1
+   ],
+   [
+    -0.1,
+    0.12,
+    0
+   ],
+   28
+  ],
+  "takaa": [
+   [
+    0,
+    0.5,
+    -2.2
+   ],
+   [
+    0,
+    0.15,
+    0
+   ],
+   30
+  ],
+  "takamatala": [
+   [
+    -0.95,
+    0.3,
+    -1.1
+   ],
+   [
+    -0.2,
+    0.08,
+    -0.15
+   ],
+   34
+  ],
+  "ylhaalta": [
+   [
+    0,
+    2.3,
+    0.05
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   34
+  ],
+  "ref_etu": [
+   [
+    -0.312,
+    0.381,
+    1.404
+   ],
+   [
+    -0.312,
+    0.032,
+    0.1
+   ],
+   7.7,
+   1900,
+   620
+  ],
+  "ref_etu2": [
+   [
+    -0.312,
+    0.143,
+    0.574
+   ],
+   [
+    -0.312,
+    0.04,
+    0.062
+   ],
+   27.5,
+   1900,
+   611
+  ],
+  "ref_taka": [
+   [
+    -0.312,
+    0.2,
+    -0.528
+   ],
+   [
+    -0.312,
+    0.062,
+    -0.214
+   ],
+   24,
+   1900,
+   606
+  ],
+  "ref_paalta": [
+   [
+    -0.312,
+    0.72,
+    0.592
+   ],
+   [
+    -0.312,
+    0.0,
+    0.047
+   ],
+   31,
+   1500,
+   1215
+  ],
+  "ref_sivu": [
+   [
+    -0.872,
+    0.3,
+    0.03
+   ],
+   [
+    -0.435,
+    0.025,
+    0.03
+   ],
+   32,
+   1900,
+   890
+  ],
+  "ref_pohja": [
+   [
+    -0.312,
+    -0.7,
+    0.022
+   ],
+   [
+    -0.312,
+    0.0,
+    0.017
+   ],
+   35,
+   1500,
+   1228,
+   [],
+   90
+  ],
+  "f_vasen": [
+   [
+    -0.442,
+    0.09,
+    0.422
+   ],
+   [
+    -0.447,
+    0.022,
+    0.262
+   ],
+   36,
+   1700,
+   800
+  ],
+  "f_oikea": [
+   [
+    -0.182,
+    0.09,
+    0.422
+   ],
+   [
+    -0.187,
+    0.022,
+    0.262
+   ],
+   36,
+   1700,
+   800
+  ],
+  "f_keski": [
+   [
+    -0.312,
+    0.06,
+    0.402
+   ],
+   [
+    -0.312,
+    0.022,
+    0.262
+   ],
+   34,
+   1500,
+   800
+  ],
+  "f_lamput": [
+   [
+    -0.482,
+    0.08,
+    0.352
+   ],
+   [
+    -0.492,
+    0.03,
+    0.262
+   ],
+   34,
+   1300,
+   900
+  ],
+  "r_vasen": [
+   [
+    -0.162,
+    0.08,
+    -0.338
+   ],
+   [
+    -0.172,
+    0.022,
+    -0.214
+   ],
+   36,
+   1700,
+   800
+  ],
+  "r_keski": [
+   [
+    -0.302,
+    0.08,
+    -0.338
+   ],
+   [
+    -0.312,
+    0.022,
+    -0.214
+   ],
+   36,
+   1700,
+   800
+  ],
+  "r_oikea": [
+   [
+    -0.452,
+    0.08,
+    -0.338
+   ],
+   [
+    -0.452,
+    0.022,
+    -0.208
+   ],
+   36,
+   1700,
+   800
+  ],
+  "kelkka": [
+   [
+    -0.352,
+    0.19,
+    0.642
+   ],
+   [
+    -0.447,
+    0.012,
+    0.322
+   ],
+   30,
+   1400,
+   900
+  ],
+  "nappis": [
+   [
+    0.3,
+    0.35,
+    0.75
+   ],
+   [
+    0.25,
+    0.01,
+    0.28
+   ],
+   34
+  ],
+  "nappisvalot": [
+   [
+    0.174,
+    0.12,
+    0.33
+   ],
+   [
+    0.174,
+    0.02,
+    0.218
+   ],
+   26,
+   1300,
+   800
+  ],
+  "kuutio": [
+   [
+    0.56,
+    0.2,
+    0.5
+   ],
+   [
+    0.5,
+    0.02,
+    0.28
+   ],
+   34
+  ],
+  "kelkka_ylh": [
+   [
+    -0.446,
+    0.33,
+    0.372
+   ],
+   [
+    -0.446,
+    0.012,
+    0.322
+   ],
+   34,
+   1200,
+   900
+  ]
+ },
+ "page": {
+  "maker_year": "Sun Microsystems, 2001",
+  "intro": "A one-unit rack server for Solaris 8 and 9, lying on the desk with a graphics card, a Sun 21-inch monitor and a USB keyboard and mouse.",
+  "dims": [
+   [
+    "Server",
+    "43.6 x 436.7 x 478 mm, 472.7 mm wide over the rack brackets (Sun's user's guide); 490 mm deep with the lid's handle"
+   ],
+   [
+    "Front and rear",
+    "Measured from Sun's drawings and its front picture, checked on photos of a real V120"
+   ],
+   [
+    "Drive",
+    "Slim CD-ROM; its tray opens. The two hot-plug disks are behind the bezel"
+   ],
+   [
+    "Graphics",
+    "PGX64 card (Sun X3768A) in the only PCI slot; the server has no picture of its own"
+   ],
+   [
+    "Monitor",
+    "Sun 21-inch FD Premium, 501 x 498 x 498 mm, on Sun's adapter 530-2917"
+   ],
+   [
+    "Keyboard and mouse",
+    "Sun Type 6, USB"
+   ],
+   [
+    "Estimates",
+    "Colour of the CD-ROM drive's lamp, the inside of its tray, the shape of the monitor adapter, the right side of the server (mirrored from the left)"
+   ],
+   [
+    "Left out",
+    "Mains leads, network cables, serial and asset labels"
+   ],
+   [
+    "Inside",
+    "A 650 MHz UltraSPARC IIi, one 512 MB memory module and one 36 GB disk, as in the photographed server. The system board follows a photo laid over Sun's plan of the open server; the order of taking apart follows the user's guide, chapters 4 and 11."
+   ],
+   [
+    "Estimates inside",
+    "Heights on the system board, the smallest parts and tracks, the solder side, the depth of the card holder, the course of the cables, the drawings on the service label"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     0.62,
+     0.85,
+     1.65
+    ],
+    [
+     0.0,
+     0.14,
+     0.02
+    ],
+    34
+   ],
+   [
+    "Server front",
+    [
+     -0.312,
+     0.3,
+     0.95
+    ],
+    [
+     -0.312,
+     0.02,
+     0.2
+    ],
+    30
+   ],
+   [
+    "CD-ROM drive and lamps",
+    [
+     -0.42,
+     0.16,
+     0.62
+    ],
+    [
+     -0.44,
+     0.025,
+     0.25
+    ],
+    28
+   ],
+   [
+    "Lid",
+    [
+     -0.312,
+     0.95,
+     0.55
+    ],
+    [
+     -0.312,
+     0.03,
+     0.03
+    ],
+    32
+   ],
+   [
+    "Back",
+    [
+     -0.3,
+     0.55,
+     -1.7
+    ],
+    [
+     0,
+     0.15,
+     0
+    ],
+    34
+   ],
+   [
+    "Server rear",
+    [
+     -0.312,
+     0.2,
+     -0.72
+    ],
+    [
+     -0.312,
+     0.02,
+     -0.22
+    ],
+    30
+   ],
+   [
+    "Keyboard",
+    [
+     0.25,
+     0.45,
+     0.85
+    ],
+    [
+     0.25,
+     0.02,
+     0.28
+    ],
+    36
+   ]
+  ]
+ },
+ "open": [
+  {
+   "unit": "v120",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      -0.462,
+      0.62,
+      1.162
+     ],
+     [
+      -0.312,
+      0.01,
+      0.042
+     ]
+    ],
+    "4": [
+     [
+      -0.372,
+      0.9,
+      0.882
+     ],
+     [
+      -0.312,
+      0.01,
+      0.047
+     ]
+    ],
+    "5": [
+     [
+      -0.472,
+      1.0,
+      1.112
+     ],
+     [
+      -0.382,
+      0.01,
+      0.052
+     ]
+    ],
+    "8": [
+     [
+      -0.472,
+      1.25,
+      1.312
+     ],
+     [
+      -0.392,
+      0.01,
+      0.042
+     ]
+    ],
+    "11": [
+     [
+      -0.472,
+      1.5,
+      1.512
+     ],
+     [
+      -0.392,
+      0.03,
+      0.042
+     ]
+    ]
+   }
+  }
+ ]
+}

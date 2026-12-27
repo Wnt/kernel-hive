@@ -143,7 +143,7 @@ def sort(objs):
                 key = "dvd"
             elif x < -77.4 and abs(x) < 216 and not n.startswith("ear"):
                 key = "media"
-            elif 60 < x < 160 and n in ("cframe", "cshade", "d_weave", "clever", "glint", "ctop", "clabel", "d_ring", "cring", "cfoot", "cbutton", "cgap"):  # fmt: skip
+            elif 60 < x < 160 and n in ("cframe", "cshade", "d_weave", "clever", "glint", "ctop", "clabel", "d_ring", "dsign", "dring", "cring", "cfoot", "cbutton", "cgap"):  # fmt: skip
                 key = f"drive{round((x - 69.8) / 16.42)}"
         out[key].append(o)
     return out
@@ -174,7 +174,13 @@ def open_kit(a, arts):
         return op.hinge(step, tuple(p[i] + at[i] for i in range(3)), axis, deg, span=(p0, p1))
 
     def add(pid, name, new, motions, note="", have=(), **kw):
-        parts.append(op.Part(pid, name, place([*have, *zinc_plate(new, m, arts)], at), motions, note=note, **kw))
+        new = zinc_plate(new, m, arts)
+        if pid in ("psu", "riser"):  # their sheet metal shows in the rear wall: one steel through the whole part
+            for o in new:
+                for i, q in enumerate(o.data.materials):
+                    if q == m["galv"]:
+                        o.data.materials[i] = m["galvrear"]
+        parts.append(op.Part(pid, name, place([*have, *new], at), motions, note=note, **kw))
 
     add("chassis", "Chassis", case(m, arts), [], "Two rack units high: 87 mm.", was["chassis"], ao=(1024, 1024))
     add(

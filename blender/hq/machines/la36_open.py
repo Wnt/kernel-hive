@@ -13,15 +13,15 @@ from machines import la36_open_cab as cab
 from machines import la36_open_mech as mech
 from machines.la36_inart import open_art
 
-STEPS = ["Take the paper away", "Swing up the cover and take it off", "Tilt the housing and lift it off", "Lift out the ribbon and the print head",
-         "Slip off the belt, take out the carriage and its motor", "Slide out the tractor shafts, take off the paper motor", "Unbolt the ribbon deck and the frame, lift off the keyboard",
+STEPS = ["Take the paper away", "Swing up the cover and take it off", "Tilt the housing and lift it off", "Lift out the print head",
+         "Slip off the belt, take out the carriage and its motor", "Slide out the tractor shafts, take off the paper motor", "Take out the ribbon, its deck and the frame, lift off the keyboard",
          "Drop the rear door and take off the logic board", "Take out the power supply and the fan"]  # fmt: skip
 CUT = 667.0  # the paper is parted just under the pan
 SORT = {
     "ribbon": ("ribbon", "ribbonroll", "reel", "reelhub"), "print_head": ("headplate", "headblock", "solenoid", "coilend", "coilhole", "headwire", "headboard"), "carriage": ("carriage", "rail"),
     "shafts": ("feedshaft", "guideshaft", "knob", "knobcap", "knobhub", "knobshaft"), "paper_motor": ("stepper",), "ribbon_deck": ("reelplate", "deckscrew"),
-    "tractors": ("tractor", "tractorback", "pin", "tscrew", "tbody", "tbush", "tstalk", "tknob", "tclamp"), "printer_frame": ("printbar",),
-    "keyboard": ("bezel", "rocker", "lamp", "lampring", "switchplate", "control", "d_control", "caps"),
+    "tractors": ("tractor", "tractorface", "tractorback", "pin", "tscrew", "tbody", "tbush", "tstalk", "tknob", "tclamp"), "printer_frame": ("printbar",),
+    "keyboard": ("bezel", "rocker", "lens_std", "lens_alt", "lens_paper", "lens_select", "lens_avail", "lampring", "switchplate", "control", "d_control", "caps"),
     "panel_housing": ("housing", "badge", "d_badge"), "panel_rear": ("door", "latch", "latchpin", "pivot", "rating", "d_rating"),
     "gone": ("sideplate", "belt", "pulley", "servo", "flex", "paper", "stack"),
 }  # fmt: skip
@@ -170,8 +170,8 @@ def parts(o):
           note="Pins on both sides pull the paper by the holes in its edges."),
         P("panel_cover", "Printer cover", o["panel_cover"], [mv(2, (0, 0, 16), (0, 0.12)), hinge(2, lid, X, -78, (0.1, 0.4)), mv(2, (0, 0, 364), (0.4, 0.58)), mv(2, (0, -1185, 0), (0.55, 0.75)), mv(2, (-760, 0, 0), (0.72, 0.88)), mv(2, (0, 0, -1150), (0.85, 1)), hinge(2, lid, X, 78, (0.72, 0.9))], ao=mid, mates=shell, note="Opened to change the paper or the ribbon. The clear window belongs to it."),
         P("panel_housing", "Printer housing", o["panel_housing"], [mv(3, (0, -1.2, 5), (0, 0.08)), hinge(3, left, (0, 1, 0), -20, (0.08, 0.28)), mv(3, (-10, 0, 0), (0.14, 0.28)), mv(3, (0, 1.2, 195), (0.28, 0.48)), hinge(3, left, (0, 1, 0), 20, (0.46, 0.58)), mv(3, (0, -645, 0), (0.54, 0.74)), mv(3, (-710, 0, 0), (0.74, 0.88)), mv(3, (0, 0, -882), (0.85, 1))], ao=big, mates=shell, note="Eight screws from below hold it. It is tilted so that it clears the paper knob."),
-        P("ribbon", "Ribbon and spools", o["ribbon"], [mv(4, (0, 0, 290), (0, 0.3)), mv(4, (760, 0, 0), (0.3, 0.65))], note="An inked cloth ribbon runs from one spool to the other and back again."),
-        P("print_head", "Print head", o["print_head"], [mv(4, (0, 0, 230), (0.4, 0.8)), mv(4, (0, -150, 0), (0.8, 1))], note="Seven electromagnets each shoot a fine wire against the ribbon. Letters are built from dots."),
+        P("ribbon", "Ribbon and spools", o["ribbon"], [*FORWARD, *BACK, mv(7, (0, 0, 290), (0, 0.16)), mv(7, (760, 0, 0), (0.16, 0.45))], note="An inked cloth ribbon runs from one spool to the other and back again."),
+        P("print_head", "Print head", o["print_head"], [mv(4, (0, 0, 230), (0, 0.6)), mv(4, (0, -150, 0), (0.6, 1))], note="Seven electromagnets each shoot a fine wire against the ribbon. Letters are built from dots."),
         P("belt", "Toothed belt", o["belt"], [mv(5, (0, -23, 0), (0, 0.1)), mv(5, (0, 0, 150), (0.1, 0.25)), mv(5, (690, 0, 0), (0.25, 0.45)), mv(5, (0, 0, -60), (0.45, 0.55))], note="It pulls the carriage and also turns the ribbon drive."),
         P("carriage_motor", "Carriage motor", o["carriage_motor"], [mv(5, (60, 0, 0), (0.3, 0.42)), mv(5, (370, 0, 0), (0.42, 0.65))], ao=small,
           note="A direct-current motor. The encoder on its rear end tells the electronics where the head is."),
@@ -180,8 +180,8 @@ def parts(o):
           note="The square shaft turns both tractors. The knob at its end moves the paper by hand."),
         P("tractors", "Tractors", o["tractors"], [*FORWARD, *BACK, mv(6, (0, 0, 290), (0.82, 1))], ao=small, note="The right one slides along the shaft to fit paper of another width."),
         P("paper_motor", "Paper motor", o["paper_motor"], [*FORWARD, *BACK, mv(6, (62, 0, 0), (0.76, 0.84)), mv(6, (0, 0, 130), (0.84, 0.94)), mv(6, (-145, 0, 0), (0.94, 1))], ao=small, note="A stepping motor: each step moves the paper by an exact amount."),
-        P("ribbon_deck", "Ribbon deck", o["ribbon_deck"], [*FORWARD, *BACK, mv(7, (0, 0, 170), (0, 0.3))], note="One folded steel sheet carries both spools. Two drivers turn them through ratchet wheels."),
-        P("printer_frame", "Printer frame", o["printer_frame"], [*FORWARD, *BACK, mv(7, (0, 0, 60), (0.3, 0.5))], ao=mid, note="Two side plates joined by the print bar, the flat bar behind the paper that the wires strike. Springs at both ends stop the carriage."),
+        P("ribbon_deck", "Ribbon deck", o["ribbon_deck"], [*FORWARD, *BACK, mv(7, (0, 0, 170), (0.12, 0.36))], note="One folded steel sheet carries both spools. Two drivers turn them through ratchet wheels."),
+        P("printer_frame", "Printer frame", o["printer_frame"], [*FORWARD, *BACK, mv(7, (0, 0, 60), (0.36, 0.5))], ao=mid, note="Two side plates joined by the print bar, the flat bar behind the paper that the wires strike. Springs at both ends stop the carriage."),
         P("keyboard", "Keyboard", o["keyboard"], [mv(7, (0, 0, 22), (0.3, 0.4)), mv(7, (0, -250, 0), (0.4, 0.65)), mv(7, (0, 0, -722), (0.65, 0.95))], ao=mid, mates=("panel_housing",), note="Typewriter keys, a number pad and eight mode keys behind one bezel."),
         P("control_board", "Control panel board", o["control_board"], [mv(7, (0, 0, 6), (0.35, 0.4)), mv(7, (0, -430, 0), (0.4, 0.65)), mv(7, (0, 0, -699), (0.65, 0.95))], note="It carries the switches for speed and line mode, the lamps and the power switch."),
         P("panel_rear", "Rear door", o["panel_rear"], [hinge(8, foot, (1, 0, 0), -92, (0, 0.45))], ao=mid, mates=("base",), note="It drops down on hinges at its foot. The logic board is screwed to its inside."),

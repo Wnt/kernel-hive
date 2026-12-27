@@ -25,6 +25,7 @@ Graphics: one VPro board without the Dual Channel Display option, its two extra 
 | Finger scoop above the door | fades out to the right | F, D, S jonasfuel1 | outline SCALED, depth ESTIMATE |
 | "sgi", "silicon graphics fuel" | outlines traced from the squared-up photo | F | SCALED |
 | Inside of the door: frame, slots, power and reset buttons, lamps, jacks, drive cover | sizes read from one oblique photo | D, S winters2 | SCALED, about 5 mm; depths ESTIMATE |
+| Roll below and beside the bays, shallow dishes of the buttons | the roll runs into the face without an edge, 14.6 mm below and 14 mm to the right; the buttons sit in shallow dishes; the shade map still draws a darker ring round them than the photos show | D, S winters2, VID (door open) | SCALED; depths ESTIMATE |
 | CD drive | plain white front with tray, eject key, wheel, lamp, jack | D | SCALED; the drive's maker is not shown |
 | Openings of the case behind the bezel | | G, installation figures | ESTIMATE |
 | Rear plates, holes, screws, fan grille | every position from the squared-up photo | B, checked with C, T and S fuel4s | SCALED, about 1 mm |
@@ -38,9 +39,24 @@ Graphics: one VPro board without the Dual Channel Display option, its two extra 
 | Keyboard | slate SGI 062-0046-001, 473 x 177 mm | K; its outline scaled by the 19.05 mm key pitch | SCALED from above; height and slope ESTIMATE, PENDING: request 391 |
 | Mouse | slate Logitech M-S43, SGI 063-0009-002 | K, outline from below | SCALED; height 37 mm and side shape ESTIMATE, PENDING: request 392 |
 | Leads | dark grey, blue plugs, white DVI-to-VGA adapter | K, `m-22.jpg` | plugs SCALED; course ESTIMATE. Mains leads of tower and display end in American wall plugs (NEMA 5-15) on the desk: ESTIMATE, no photo shows that end |
-| Colours | front #9c2c39, sides #9a3150, base #4b4e58, fine satin grain | F, C, S, compared beside F and C with a grey in the same picture | ESTIMATE |
+| Colours | front #8f2734, sides #9a3150, base #4b4e58, fine satin grain | F, C, S and the frames in video-frames/fuel, compared beside F and C with a grey in the same picture | ESTIMATE |
 
 Why the slate set: figures 1-1 and 2-1 of G show this keyboard and mouse, not the older granite ones, and the slate display of the same series is the GDM-5411.
+
+## Lamps and parts that open
+
+Written in `fuel_live.py`, for docs/lab/HQ-LIVE-PARTS.md. VID = two videos of running machines (C1kLB1DCW7g, eorf3CO9UX8).
+
+| Item | What it does | Source | Status |
+|---|---|---|---|
+| lamp_power | the light bar, lit over its whole length. Solid white: running; blinking white: the power button was pressed; solid red: system board failure; blinking red: memory error or kernel panic; red and white in turn: graphics configuration error | G, table 5-1 "LED Lightbar Signals"; which part glows from VID | READ |
+| its colours | white `#f1edff` with a violet tinge, red `#ff2a3c` | VID (C1kLB1DCW7g). The blue bar in eorf3CO9UX8 is not in G: taken as an owner's change | SCALED |
+| lamp_cd | small dark window left of the eject key | D | place SCALED; green when lit ESTIMATE |
+| lamp_num, lamp_caps, lamp_scroll | the three oval windows over the number pad | K, the signs under them | place SCALED; yellow-green when lit ESTIMATE, no photo shows one lit |
+| door_front | turns 100 degrees to the right on two goose-neck arms | D and VID (door open), G figure 2-6 | angle SCALED +-10 degrees |
+| hinge line | leans back with the front, 103.5 mm to the right of the middle and 7 mm behind the red face; the lower arm sits 13 mm over the groove | set so that the door and its arms pass clear of the frame; D for the height of the arms | ESTIMATE |
+| rear lower edge of the door | cut back up to 7.5 mm towards the hinges, unseen when shut: it passes over the rising edge of the panel below | | ESTIMATE |
+| tray_cd | the front of the tray comes 140 mm out with the tray; the eject key works it | D (front); the tray itself like common drives of 2002 | ESTIMATE |
 
 ## Units that come off
 

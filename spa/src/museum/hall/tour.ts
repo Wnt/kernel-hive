@@ -15,10 +15,12 @@ export interface Stop {
   view: View;
 }
 export interface Tour { parts: TourPart[]; stops: Stop[]; boards: Board[] }
-/** What one can open: a machine, the card and the paper guide beside it, a "Take it apart" button on that card, the board at a
+/** What one can open: a machine, the card and the paper guide beside it, what its own printer printed, a "Take it apart" button on that card, the board at a
  *  room's entrance, or the sign on the printer that came beside a machine, which takes it away again. */
-export type Thing = { kind: 'machine' | 'card' | 'manual' | 'away'; part: number; station: string }
+export type Thing = { kind: 'machine' | 'card' | 'manual' | 'paper' | 'away'; part: number; station: string }
   | { kind: 'apart'; part: number; station: string; unit: Unit }
+  /** A drive or a door on a machine, or its button; `name` says what a click does. */
+  | { kind: 'part'; part: number; station: string; id: string; name: string }
   | { kind: 'board'; part: number };
 
 const FOV = { machine: 44, room: 64 };
@@ -30,6 +32,10 @@ export const inOrder = ({ machines }: Pick<TourPart, 'machines'>, yearOf: (stati
 
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
   const { parts } = await (await fetchFile('tour.json')).json() as { parts: TourPart[] };
+  // One that got a station after the hall was baked is used like any other.
+  for (const machine of parts.flatMap(({ machines }) => machines)) {
+    if (machine.station === false && listed.has(machine.id)) delete machine.station;
+  }
   const stops = parts.flatMap((part, index) => {
     const move = placed(part.place);
     return part.walk.stops.flatMap((stop): Stop[] => {

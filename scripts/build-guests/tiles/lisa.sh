@@ -11,8 +11,9 @@
 #     ledger (see also docs/lab/ASSETS-MANIFEST.md), staged at $ASSETS
 #     (/data/vms/sandbox/lisa/media by default; fetch with --fetch);
 #   * the upstream LisaEm 2.0.0 Linux AppImage is extracted
-#     (--appimage-extract; the binary is UPX-packed, so nothing is patched)
-#     into $OUT/lisaem/;
+#     (--appimage-extract) into $OUT/lisaem/, and its lisaem binary is replaced
+#     by the patched one emulators/build-lisaem.sh compiles from pinned source
+#     (the upstream binary replays an idle pause and ignores the mouse meanwhile);
 #   * the GTK 3 closure labhost lacks is copied from THIS container's Ubuntu
 #     24.04 packages into $OUT/lib/ (seven objects, measured with
 #     `LD_DEBUG=libs lisaem --help` on CT950 against labhost's /lib);
@@ -54,6 +55,7 @@ ROMSET="lisa2.zip"
 ROMSET_URL="https://archive.org/download/mame-0.264-roms-non-merged/MAME%200.264%20ROMs%20%28non-merged%29/lisa2.zip"
 ROMSET_SHA="3f324d5f041c8f1e70210bf278b4d963550730e75c4fcd24214f4b16bbce3034"
 ROM_SHA="4eb245a5a133a202cb07757a7430437a996d91acddfba2c1a3b787e8b5b9d8f5"
+# The untouched disk. The live golden has two sheets more on its desktop: docs/guests/lisa.md.
 PROFILE_ZIP="LisaEM_LOS3.1with7LisaApps.zip"
 PROFILE_URL="https://archive.org/download/apple-lisa-profile-hd-disk-images-for-lisaem-and-idle-lisa-office-system-3.1-lis/$PROFILE_ZIP"
 PROFILE_ZIP_SHA="3536d79794b121614015b95705e9f63767a7c37cfb82a307f5c397ab4a563aad"
@@ -91,6 +93,9 @@ rm -rf "$ASSETS/squashfs-root"
 [ -x "$ASSETS/squashfs-root/usr/local/bin/lisaem" ] || die "no lisaem in the extracted AppImage"
 rm -rf "$OUT/lisaem"
 cp -a "$ASSETS/squashfs-root" "$OUT/lisaem"
+
+log "LisaEm: the patched binary"
+"$(cd "$(dirname "$0")/.." && pwd)/emulators/build-lisaem.sh" "$OUT/lisaem/usr/local/bin/lisaem"
 
 log "GTK 3 closure from this container"
 for so in libatk-1.0.so.0 libatk-bridge-2.0.so.0 libatspi.so.0 libgdk-3.so.0 libgtk-3.so.0 libjpeg.so.8; do

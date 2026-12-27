@@ -1,6 +1,6 @@
 {
   "title": "Commodore CBM 8032",
-  "subtitle": "BASIC 4.0, 1980",
+  "subtitle": "BASIC 4.0, WordPro and VisiCalc, 1980",
   "pages": [
     {
       "heading": "The office PET",
@@ -44,6 +44,77 @@
         },
         {
           "note": "syntax error? Look for a missing bracket or quote, and type the line again."
+        }
+      ]
+    },
+    {
+      "heading": "A letter in WordPro",
+      "blocks": [
+        {
+          "p": "Offices bought the 8032 for this program. Its disk is in the drive. Hold Shift and press Esc: the first program on the disk loads and starts. That takes twenty seconds."
+        },
+        {
+          "p": "It asks four questions. Answer them so:"
+        },
+        {
+          "keys": [
+            [
+              "158, Enter",
+              "Lines for your text"
+            ],
+            [
+              "4, Enter",
+              "The printer"
+            ],
+            [
+              "p",
+              "A PET printer"
+            ],
+            [
+              "8, Enter",
+              "The disk drive"
+            ]
+          ]
+        },
+        {
+          "steps": [
+            "Type your letter. Enter ends a paragraph and leaves an arrow.",
+            "Press F2, then o, then v: you see the page as it would be printed."
+          ]
+        },
+        {
+          "p": "The screen cuts long words in two at the edge. The printed page does not."
+        },
+        {
+          "note": "F2 is the OFF/RVS key: WordPro calls it Control, and one more press takes it back."
+        }
+      ]
+    },
+    {
+      "heading": "The first spreadsheet",
+      "blocks": [
+        {
+          "p": "VisiCalc, 1.70 of 1980. After a reset, type these and wait half a minute:"
+        },
+        {
+          "type": [
+            "dload\"visicalc\"",
+            "run"
+          ]
+        },
+        {
+          "p": "Move with the arrow keys. Words and numbers go where you stand, and Enter leaves them there. Put 12 in B1 and 8 in B2. Then go to B3 and add them up:"
+        },
+        {
+          "type": [
+            "@sum(b1.b2)"
+          ]
+        },
+        {
+          "p": "Go up to B2 and type 30. The sum follows at once. In 1980 that was the wonder."
+        },
+        {
+          "note": "A command begins with /. The line at the top shows the letters you may press next."
         }
       ]
     },

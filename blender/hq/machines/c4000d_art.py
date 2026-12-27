@@ -13,7 +13,7 @@ from ultra_ports_art import Face, cross, dvi, rj45, rocker, usb_grip
 SWATCH = {
     "black": "#1b1b1d", "deep": "#0c0c0d", "grey": "#4a4b4e", "lime": "#dfe32a", "white": "#d8d8d4", "red": "#a3202b", "copper": "#b4693f",
     "orange": "#cf6420", "yellow": "#d8b020", "blue": "#2f7fc0", "green": "#3f8f5a", "violet": "#6d5c9c", "steel": "#8d8f92", "pcb": "#16181a",
-    "dred": "#5e161c", "armour": "#39393c", "pink": "#c86a86", "lgreen": "#7fb23c", "lblue": "#4f9bd0", "wire": "#141416", "void": "#050506", "dark": "#121214", "rubber": "#161618", "mid": "#77787c", "olive": "#6e6418", "silver": "#b9babb",
+    "dred": "#5e161c", "armour": "#39393c", "pink": "#c86a86", "lgreen": "#7fb23c", "lblue": "#4f9bd0", "wire": "#141416", "void": "#050506", "sign": "#70747a", "dark": "#121214", "rubber": "#161618", "mid": "#77787c", "olive": "#6e6418", "silver": "#b9babb",
 }  # fmt: skip
 
 # --- the sail mark, traced from the front badge in Corsair's square-on picture, 6 px of it a pixel -------------
@@ -273,14 +273,6 @@ def icons():
     return f.done()
 
 
-def power():
-    f = Face(8, 8, (112, 116, 122, 0), 24)
-    c = (112, 116, 122, 255)
-    arc(f, 0, -0.3, 2.65, 125, 415, c, 0.72)
-    f.line([(0, 0.3), (0, 3.3)], c, 0.8)
-    return f.done()
-
-
 # --- rear -----------------------------------------------------------------------------------------------------
 
 
@@ -498,7 +490,6 @@ def artwork(a, jacks, ports, card):
     put("cover", cover(99, 18.4, 12, 2, 21, 7.9, 6.6, 4.5, 2.6))
     put("vcover", cover(14, 96, 8, 2, 21, 8.0, 6.0, 1.0, 4.0, True))
     put("icons", icons())
-    put("power", power())
     put("label", label())
     put("corsair", turned(spaced("CORSAIR", 2.6, 3.0, (150, 152, 154), 22), -90))
     put("4000d", turned(spaced("//4000D", 3.0, 3.0, (112, 114, 116), 20), -90))

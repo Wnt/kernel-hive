@@ -18,13 +18,27 @@ The board was squared up on its outline and its connectors, and every part read 
 | Outline: bowed front, step at the battery end | as traced | P01, P11, P12 | SCALED |
 | Picture | 480 x 320 dots, 105.3 x 70.2 mm | dots published; size from P01 | MEASURED / SCALED |
 | OPTION buttons, MIC and speaker holes, finger hollow, reset | in place | P01, P12, V1202 230226 | SCALED |
-| Rabbit in the hat, lettering | traced as strokes; Nimbus Sans stands for the real type | P01, V1202 230226 | SCALED |
+| Rabbit in the hat, lettering | traced as strokes, dim teal as in P04; Nimbus Sans stands for the real type | P01, V1202 230226 | SCALED |
 | Rear wall: DC 12V, PHONES, TEL LINE, BACK LIGHT | in place | P09, V1121 110643 | SCALED |
 | Right end: PC CARD, Magic Bus door, eject buttons | in place | P10, V1121 110652 | SCALED |
 | Left end: contrast wheel, power slide | in place | P08 | SCALED |
 | Underside: label, doors, lock, five screws | label without its serial number | P11 | SCALED, about 2 mm |
 | Cover, hinge block, strut; lean of 57 degrees | cover folded round, its tab in the strut | P07, P12 | SCALED |
 | Stylus | 115 mm | P01, V1202 230226 | SCALED |
+
+## Lamps and parts that open
+
+Code: `datarover_live.py`. The machine has no lamp: none is seen on any of its sides (P01 to P12).
+
+| Name | What it is | Source | Basis |
+|---|---|---|---|
+| `door_bus` | the Magic Bus door falls outwards on its lower edge; it is a shell that goes round the front corner | P10 and V1121 110652 show it open | SCALED; 100 degrees and the 1.4 mm wall ESTIMATE |
+| Magic Bus port | steel shell with its two upper corners cut, 10.8 x 7 mm, a black tongue with seven gold contacts on each side | the same | SCALED; depth ESTIMATE |
+| `door_tel` | the door with the handset turns on the comb at its left edge (at the right when seen from behind) | V1121 110643 shows it open | SCALED; 105 degrees ESTIMATE |
+| Telephone socket | black, four contacts on the side of the back light switch | the same | contacts SCALED, inner shape and depth ESTIMATE |
+| PC Card slots | nothing opens: a dummy card fills each slot (V1108 115043), and its button pushes it out only to make room for a card | V1108 115043 | seen |
+
+The teeth of the telephone door now have 0.12 mm of room between those of the strip, seen as thin dark lines.
 
 ## Inside
 
@@ -47,3 +61,5 @@ The board was squared up on its outline and its connectors, and every part read 
 | Walls, posts, ribs | 1.9 mm, 1.5 mm in the battery end | V1108 115043 | ESTIMATE |
 
 What the GLACIER chips do is not published anywhere we found, so their note says that.
+
+Corrected 26 December 2026, small things: OPTION buttons 0.3 mm shorter below the face, so that pressed 0.5 mm they stay clear of the bottom of their wells.

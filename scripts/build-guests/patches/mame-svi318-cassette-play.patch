@@ -1,0 +1,17 @@
+SVI-318/328: the cassette recorder starts with PLAY pressed, as in msx.cpp.
+
+The machine starts and stops the tape itself through the motor line (PPI port
+C bit 4). With the recorder in STOP that line does nothing: BLOAD"CAS:" waits
+for ever, and a museum visitor has no recorder to press PLAY on.
+
+--- a/src/mame/svi/svi318.cpp
++++ b/src/mame/svi/svi318.cpp
+@@ -541,7 +541,7 @@
+ 
+ 	// cassette
+ 	CASSETTE(config, m_cassette);
+-	m_cassette->set_default_state(CASSETTE_STOPPED);
++	m_cassette->set_default_state(CASSETTE_PLAY);
+ 	m_cassette->add_route(ALL_OUTPUTS, "mono", 0.05);
+ 	m_cassette->set_formats(svi_cassette_formats);
+ 	m_cassette->set_interface("svi318_cass");

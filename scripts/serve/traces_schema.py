@@ -22,6 +22,9 @@ live table to drop them.
 
 from __future__ import annotations
 
+import sqlite3
+from pathlib import Path
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS span (
   trace_id TEXT NOT NULL, span_id TEXT NOT NULL, parent_id TEXT,
@@ -94,6 +97,33 @@ def migrate_build(db) -> None:
     have = {r[1] for r in cur.execute("PRAGMA table_info(trace)")}
     if "build" not in have:
         cur.execute("ALTER TABLE trace ADD COLUMN build TEXT NOT NULL DEFAULT 'unknown'")
+
+
+#: `trace_class` answers the list as the page opens it: one class, newest first.
+#: `trace_facets` answers the filter bar, and any count, without reading a row.
+#: The first is also what keeps the planner from sorting a million rows through
+#: the second, so they are made in this order.
+READ_INDEXES = (
+    "CREATE INDEX IF NOT EXISTS trace_class ON trace(class, started_ms DESC)",
+    "CREATE INDEX IF NOT EXISTS trace_facets ON trace(class,status,root_name,build,started_ms)",
+)
+
+
+def build_read_indexes(path: Path) -> None:
+    """The indexes the admin page's reads need on a store of a million traces.
+
+    Not in SCHEMA, for the reason above (`build` is a migrated column), and not in a
+    migration either: on the live store they take some twenty seconds, and the gallery
+    would be away while they are made. telemetry_stores.py runs this beside the server.
+    A batch of spans that arrives meanwhile may be refused. Until the indexes exist,
+    the reads end at their time limit (traces_reads.py).
+    """
+    db = sqlite3.connect(str(path), timeout=60)
+    try:
+        for sql in READ_INDEXES:
+            db.execute(sql)
+    finally:
+        db.close()
 
 
 # ---- intake ------------------------------------------------------------
