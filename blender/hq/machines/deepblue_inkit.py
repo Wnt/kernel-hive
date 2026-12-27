@@ -18,9 +18,34 @@ STAND = Matrix(
 )  # a card on edge along the depth, its parts looking to the right
 
 
+def lean(way, tol):
+    """The same way with only the corners that its bends need."""
+    a, b = way[0], way[-1]
+    if len(way) < 3:
+        return [a, b]
+    e = (b - a).normalized()
+    far, k = max(((v - a - e * (v - a).dot(e)).length, i) for i, v in enumerate(way))
+    return [a, b] if far < tol else lean(way[: k + 1], tol)[:-1] + lean(way[k:], tol)
+
+
 class Inner(Sheet):
     def __init__(self, arts):
         super(Sheet, self).__init__(arts["dbi_flat"], {k: (v[0],) for k, v in arts["dbi"].items()})
+
+    def poly(self, idx, col):
+        """Wide faces of plated sheet carry its picture, not one flat colour."""
+        if col == "zinc" and len(idx) == 4:
+            a, b, c = (self.v[i] for i in idx[:3])
+            if min((b - a).length, (c - b).length) > 50:
+                u0, v0, u1, v1 = self.rects["sheet"][0]
+                col = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+                if (b - a).length < (c - b).length:
+                    col = col[1:] + col[:1]
+        super().poly(idx, col)
+
+    def wire(self, pts, r=0.35, col="pin", n=4):
+        pts = [Vector(p) for p in pts]
+        super().wire(lean(pts, 0.35) if len(pts) > 5 else pts, r, col, n)
 
     def node(self):
         return self.at(lay.FRAMES["left"] + X0, lay.Y0 - lay.FACE, Z0)

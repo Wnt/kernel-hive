@@ -68,10 +68,32 @@ the chess chip at Hot Chips 10. Tables of every board: deepblue_inlay.py.
 | Switch: board with eight finned chips in a chevron, 34 cable connectors, three edge connectors, air baffle, two power cards, supervisor card, five fans on shock mounts, harness | SCALED | PARTS 160 to 164, V3 315, 318; small parts ESTIMATE |
 | Power unit: three modules with round grille, handle, breaker, two thumbscrews; blank fourth place; foam filter in its bracket | SCALED | PARTS 40, 42; V3 303 to 306 |
 | Bus bars and the blind connector behind a module, louvres of its side | ESTIMATE | hidden in every drawing |
-| Hoods of the cables behind the frame | ESTIMATE | V3 35, 78, 169 show where they end |
 | Colours: boards, contacts, brackets, sheet metal | sister parts | the photographs above; R `sisus-kehikot-3.jpg`, `sisus-muisti-1.jpg`, `sisus-emolevy-2.jpg` (R = `muut/kuvat/rs6000/`) |
 | Labels | left blank | nothing could be read or seen |
 | 126 million positions a second | MEASURED | PAPER: average of the searches longer than a minute in the match |
+
+## Rear
+The open model draws the rear, the cables and the empty place of the node in more detail than the closed one (deepblue_inrear.py, deepblue_inrart.py). SISTER = photographs of a
+later IBM SP frame on kiwigeek.com, K `sisar-sp-img-*.jpg`: the same kind of frame, but with POWER3 nodes and an SP Switch2. Its nodes, boards, disks and switch board are other
+parts and were not copied. Its labels, numbers and handwriting are left out.
+
+| What | Kind | Source |
+|---|---|---|
+| Switch bulkhead: J2, J1, 32 upright data jacks J3 to J34, J35, one row of hexagonal holes above; which jack serves which node | seen | V1 60 (figure 2-16) |
+| Rear of the thin node, rear of the wide node, rear of the power unit with its connectors | SCALED | V3 169 (figure 3-2), V3 figure 3-18, V3 38 (figure 1-7); depth of plugs, posts and screws ESTIMATE |
+| Shelf that stands out behind every drawer | seen | V3 35 (figure 1-4) |
+| Its rounded corners, black toothed trim, rows of slots with ties | SISTER | 6394, 6399, 5779, 5780; number of slots ESTIMATE |
+| Side on which the data cables of a node go down | seen | V3 78, 79 (figure 1-50, table 1-6) |
+| Cables bundled and tied, a plate for hook-and-loop bands, straps on top of the power unit | seen | V1 (cable steps), PARTS 28, 29; V3 35 |
+| Look of the cables: thick, black, soft bends, white ties, grey bands, white and lilac sleeves, paper tags | SISTER | 6397, 6399, 5636, 5777 to 5782. Tags carry grey rows only |
+| Square blue-grey hoods with a pale latch; ribbed black hoods with two thumbscrews | SISTER | 5636, 5782; IBM's text only says that the data plugs seat with a click. ESTIMATE that the 1997 plugs looked the same |
+| Black switch box on each 48 volt lead under the shelf | SISTER, presence ESTIMATE | 5777 to 5779. V2 and V3 say that some 48 volt cables have breakers in line, not which |
+| Two leads to one hood at the power unit, exact ways and lengths of all cables | ESTIMATE | no drawing or photograph of the 1997 frame shows them |
+| Strips with round holes, plated strip with rivets and woven gasket round the nodes | seen, form SISTER | PARTS 28, 29 (mounting angles); 5777, 5780 |
+| Yellow label on the ledge under the power unit | SISTER, presence ESTIMATE | 5782, 5783; its print is only rows of dots |
+| Empty place: bright floor with raised fields, runner, double lip, latch | SISTER | 5627, 5630; ESTIMATE for the shelf of the thin nodes |
+| Bright plated finish with faint streaks | SISTER | 5627, 5631, 6405 |
+| Left out: striped tape on the node, perforated covers with bent levers, fields of hexagonal holes in the power unit | - | on the sister frame only. V1 to V4 do not mention the tape; V3 figures 1-7 and 3-3 show other faces |
 
 ## Views beside photographs
 | View | Photograph |
