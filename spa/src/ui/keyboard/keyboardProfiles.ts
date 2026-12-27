@@ -340,6 +340,7 @@ export const OS_FAMILY: Record<string, Family> = {
   win11: 'windows', // Same Explorer shortcut family; Fluent chrome, not new chords
   w2kalpha: 'windows-es40', // W2K RC2 on Alpha — the same NT 5.0 Explorer shell as win2000
   v120: 'suncde', // Solaris 9 with CDE
+  blade1000: 'suncde', // Solaris 8 with CDE
   ultra45: 'generic', // Solaris 10 with GNOME (Java Desktop System), not CDE
   ultra80: 'suncde', // Solaris 7 with CDE
   c3700: 'suncde', // HP-UX 11i v2 with CDE
@@ -364,6 +365,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // rather than a new family.
   macosx: 'classicmac',
   g5: 'classicmac',
+  xserve: 'classicmac',
   g4cube: 'classicmac',
   // macsys1 gets its OWN family, not classicmac: the Macintosh 128K's M0110
   // keyboard has NO arrow keys (they arrive on the M0110A in 1986), no Esc, no

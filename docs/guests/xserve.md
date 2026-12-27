@@ -1,0 +1,45 @@
+# xserve guest
+
+An Apple Xserve G4 with Mac OS X Server 10.5 Leopard (9A581) on QEMU `mac99` under TCG.
+
+- Slot / UDP: `243` / `54243`
+- Machine: `-machine mac99,via=pmu -cpu 7455 -m 1536`, 1024x768x32, renamed `RackMac1,2` by the `boot-command`
+- Input: USB keyboard of the machine; `usb-tablet`, absolute, corrected by the daemon
+- Network: a `sungem` card on an empty hub. Nothing leaves the process
+- Sound: none
+- Reset: `loadvm golden`; checkpoint in `disk.qcow2`
+- Binary: `/opt/qemu-g4cube`, the package of [g4cube](g4cube.md)
+- Account: `guest/xserve`; visitors need no password
+- State: hidden until it is tested in the browser
+
+The machine in the 3D hall is the Intel model of early 2008. The emulated one is a G4. The poster says so.
+
+## Why the machine is renamed
+
+QEMU calls its Mac `PowerMac3,1` at 450 MHz. The installer of 10.5 wants 867 MHz and a model on its list. The `boot-command` writes
+`RackMac1,2` into the device tree before it starts the system. It matters only for a cold boot; the checkpoint has it already.
+
+## The pointer
+
+Leopard maps the middle 85 per cent of the tablet onto the whole screen. The daemon sends `0.85 x + 77` and `0.85 y + 58`
+(`SH_CURSOR_SCALE`, `SH_CURSOR_OFF_X`, `SH_CURSOR_OFF_Y`).
+
+## The disk
+
+Installed by hand from the retail DVD in the Standard configuration, without the network. **The disk is licensed software and is
+private to the box.** The station folder is `0700` and the disk `0600`, both root's. Never copy it to a sandbox, a media store or
+another station.
+
+Riverside Print Studio is invented: four people and the groups design, office, pressroom and workgroup. Server Admin
+and Workgroup Manager are signed in as `operator`, who may administer AFP, SMB and iChat, watch iCal, Open Directory and Web, and
+edit the four people. The desktop belongs to the administrator, but `sudo`, `su` and the setuid bit of ARDAgent are off.
+**Never sign a program in as the administrator in a checkpoint**: Workgroup Manager would let a visitor change that password.
+Server Preferences works only for the administrator, so it is not in the Dock.
+
+## What does not work
+
+- iCal Server does not start; the reason was not looked for. Group wikis are off.
+- New User in Workgroup Manager is refused to the operator.
+- A warm restart from the guest hangs on `mac99`; use Restore.
+- `hwmond` is unloaded: it found no sensors and crashed in a loop.
+- The guest clock stands still while the station is paused.

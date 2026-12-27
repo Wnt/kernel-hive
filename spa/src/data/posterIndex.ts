@@ -66,6 +66,9 @@ const POSTER_INDEX = {
   "besm6": {
     "hero": "/posters/besm6/desktop.webp"
   },
+  "blade1000": {
+    "hero": "/posters/blade1000/screen.webp"
+  },
   "bootos": {
     "hero": "/posters/bootos/desktop.webp"
   },
@@ -440,6 +443,9 @@ const POSTER_INDEX = {
   },
   "xenix": {
     "hero": "/posters/xenix/desktop.webp"
+  },
+  "xserve": {
+    "hero": "/posters/xserve/desktop.webp"
   },
   "zx81": {
     "hero": "/posters/zx81/desktop.webp"
