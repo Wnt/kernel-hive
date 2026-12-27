@@ -295,20 +295,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Its back shows a company opening up. USB and FireWire, which came from the world of PCs and Macs, sit beside a Fibre Channel port for storage networks, and the keyboard and the mouse are USB as well.',
     ],
   },
-  ultra45: {
-    short: 'Sun’s UltraSPARC workstation of 2006, behind a front of some 2,800 hexagonal holes.',
-    facts: [
-      ['Year', '2006'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processors', 'One or two UltraSPARC IIIi at 1.6 GHz'],
-      ['Memory', 'Up to 16 GB'],
-      ['System', 'Solaris 10'],
-    ],
-    story: [
-      'By 2006 Sun also sold workstations with AMD processors. The Ultra 45 was for those whose programs were written for SPARC and had to stay there.',
-      'The front is a sheet with some 2,800 six-sided holes, five millimetres apart. The foot is turned out for a reason: Sun’s guide asks for it, so that the tall case does not tip over.',
-    ],
-  },
   onyx: {
     short: 'A graphics supercomputer the size of a refrigerator, built to draw whole worlds in real time.',
     facts: [

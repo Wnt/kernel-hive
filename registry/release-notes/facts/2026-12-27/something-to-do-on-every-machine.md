@@ -46,6 +46,8 @@ after a reset: a page to write on, or something to draw with, open or one double
 - [FreeDOS](station:freedos) has Microsoft Word 5.5 and Deluxe Paint II in its menu.
 - The [FM TOWNS](station:fmtowns) has a floppy in its drive, so its text editor can write a
   letter; a paper guide shows how.
+- The [Apple //e](station:apple2e) has a mouse now, so Dazzle Draw paints under the
+  visitor's hand; a paper guide shows how.
 - On the [Apple II](station:apple2) the GEOS arrow stays with the visitor's pointer, and opening
   geoWrite or geoPaint no longer restarts the machine.
 - [Tiny Core](station:tinycore)'s mouse works again.
