@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchPacked, fetchTexture, pictureOf, SMALL, type TextureShelf } from './files';
+import { fetchPacked, fetchTexture, modelFile, pictureOf, SMALL, type TextureShelf } from './files';
 import { closest } from './closest';
 import { calmLamps, darkOutside, partOn } from './fit';
 import { Kit } from './kit';
@@ -70,7 +70,7 @@ if (LEAN) {
 // Models are unpacked one at a time: a room full at once would stop the picture.
 let unpacking: Promise<unknown> = Promise.resolve();
 async function fetchModel(name: string, by = loader, signal?: AbortSignal) {
-  const raw = await fetchPacked(name, signal);
+  const raw = await fetchPacked(modelFile(name), signal);
   const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => {
     if (signal?.aborted) throw new DOMException('not needed any more', 'AbortError');
     return by.parseAsync(raw, '');

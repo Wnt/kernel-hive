@@ -82,18 +82,15 @@ export function blocksOf(text: string, form: Form): Block[] {
 export const blocksFrom = (pictures: ImageBitmap[], { roll }: Form): Block[] => (
   pictures.map((picture) => ({ rows: [], high: (roll * picture.height) / picture.width, picture })));
 
-/** What the printer feeds after the last thing it printed, so that it stands clear of the slot. */
-const CLEAR = STEP;
-
 /** How many rows of a picture there are down to the last with ink in it: `dots` has one byte of four that tells. */
 export function inkedRows(dots: Uint8ClampedArray, wide: number): number {
   for (let i = dots.length - 4; i >= 0; i -= 4) if (dots[i] < 200) return Math.floor(i / 4 / wide) + 1;
   return 0;
 }
 
-/** The page as far as it is printed. The rest of its form is still in the printer: fed out too, it
+/** The page as far as it is printed, and `clear` more. The rest of its form is still in the printer: fed out too, it
  *  would push a few lines at the top of the page out of sight, and the paper that one sees would be blank. */
-export function asFarAsPrinted(block: Block): Block {
+export function asFarAsPrinted(block: Block, form: Form, clear: number): Block {
   const { picture, high } = block;
   if (!picture) return block;
   const { width, height } = picture;
@@ -102,7 +99,7 @@ export function asFarAsPrinted(block: Block): Block {
   pen.fillRect(0, 0, width, height);
   pen.drawImage(picture, 0, 0);
   const inked = inkedRows(pen.getImageData(0, 0, width, height).data, width);
-  return inked ? { ...block, high: Math.min(high, (inked / height) * high + CLEAR) } : block;
+  return inked ? { ...block, high: (inked / height) * high + clear - between(form) / 2 } : block;
 }
 
 /** The words of a page, for whoever cannot see it; a page of a picture has none worth reading out. */
@@ -166,9 +163,14 @@ export function drawSheet(block: Block, form: Form, pixels: number): HTMLCanvasE
   return pen.canvas;
 }
 
+const heightOf = (blocks: Block[], form: Form) => blocks.reduce((sum, { high }) => sum + high + between(form), 0);
+
 /** How much paper the blocks take, one below the other: always from hole to hole. */
-export const lengthOf = (blocks: Block[], form: Form) => (
-  Math.ceil(blocks.reduce((sum, { high }) => sum + high + between(form), 0) / (2 * STEP)) * 2 * STEP);
+export const lengthOf = (blocks: Block[], form: Form) => Math.ceil(heightOf(blocks, form) / (2 * STEP)) * 2 * STEP;
+
+/** Where on that the first begins. What is over goes under text; pictures end where they were told to. */
+export const leadOf = (blocks: Block[], form: Form) => (
+  between(form) / 2 + (blocks[blocks.length - 1]?.picture ? lengthOf(blocks, form) - heightOf(blocks, form) : 0));
 
 /** Everything one below the other as it comes out of the printer, after `before` of the paper that was out
  *  already, or above it where the paper comes out `down`. */
@@ -182,7 +184,7 @@ export function drawRoll(blocks: Block[], form: Form, pixels: number, before: nu
   if (old) pen.drawImage(old, 0, was, form.roll, before);
   else drawForm(pen, form, was, was + before, down ? 0 : before);
   drawForm(pen, form, first, first + fresh);
-  let y = first + between(form) / 2;
+  let y = first + leadOf(blocks, form);
   for (const block of blocks) {
     // Seen from where one stands thin strokes would be gone.
     drawBlock(pen, block, form, (form.roll - form.line) / 2, y, 1.3);

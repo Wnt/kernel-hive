@@ -115,12 +115,14 @@ def hold(before, after, names):
         year = machine["year"]
         machine.clear()
         machine.update(was, year=year)
-    (after / "tour.json").write_text(json.dumps(tour))
     for name in names:
-        for new in (after / "hq").glob(f"{name}.*.glb"):
-            new.unlink()
-        for published in (before / "hq").glob(f"{name}.*.glb"):
-            shutil.copy(published, after / "hq")
+        for folder in ("hq", "phone/hq"):
+            for new in (after / folder).glob(f"{name}.*.glb"):
+                new.unlink()
+            for published in (before / folder).glob(f"{name}.*.glb"):
+                shutil.copy(published, after / folder)
+    tour["phone"] = [f"hq/{path.name}" for path in sorted((after / "phone/hq").glob("*.glb"))]
+    (after / "tour.json").write_text(json.dumps(tour))
 
 
 def changes(before, after):
@@ -144,11 +146,15 @@ def changes(before, after):
     fresh = set(models) - exact
     opening = opens - opened - fresh
     changed = {name for name in set(models) - fresh - opening if any(map(differs, files[name]))}
-    return [
+    batch = [
         (title, sorted(models[name] for name in names))
         for title, names in (("new", fresh), ("now comes apart", opening), ("changed", changed))
         if names
     ]
+    small = [{path.name: path.read_bytes() for path in (site / "phone/hq").glob("*.glb")} for site in (before, after)]
+    if not batch and small[0] != small[1]:
+        batch.append(("smaller pictures for phones", [f"{len(small[1])} files"]))
+    return batch
 
 
 def waiting(models, site):

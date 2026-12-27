@@ -20,7 +20,6 @@
   {"id": "crayt3e", "name": "CRAY T3E", "year": 1995},
   {"id": "onyx", "name": "Silicon Graphics Onyx", "year": 1996, "behind": 0.6},
   {"id": "blade1000", "name": "Sun Blade 1000", "year": 2000},
-  {"id": "fuel", "name": "Silicon Graphics Fuel", "year": 2002},
   {"id": "ultra45", "name": "Sun Ultra 45", "year": 2006},
   {"id": "ibmz14", "name": "IBM z14", "year": 2017, "behind": 0.35}
 ]

@@ -15,7 +15,7 @@ const PC = Object.fromEntries([
 const VIC = boardFor('vic20')!;
 const HOME = [
   'vic20', 'c64', 'c128', 'plus4', 'pet2001', 'cbm8032', 'cbm2', 'amiga', 'a1000', 'a3000', 'atarist', 'atari800xl', 'apple2e', 'apple2', 'apple2gs', 'zxspectrum', 'zx81', 'sinclairql', 'bbcmicro',
-  'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2', 'macsys1', 'lisa', 'aux', 'macos9', 'sunos414', 'v120', 'ultra80', 'solaris', 'nextstep', 'newsos', 'fmtowns', 'alto', 'star', 'daybreak', 'medley', 'perq', 'pdp11', 'its', 'multics', 'mvs38',
+  'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2', 'macsys1', 'lisa', 'aux', 'macos9', 'sunos414', 'v120', 'ultra80', 'ultra45', 'solaris', 'nextstep', 'newsos', 'fmtowns', 'alto', 'star', 'daybreak', 'medley', 'perq', 'pdp11', 'its', 'multics', 'mvs38',
 ];
 const ALL: [string, Board][] = [...Object.entries(PC), ...HOME.map((id): [string, Board] => [id, boardFor(id)!])];
 /** Keys that the real machine has and its emulator does not hear. */
@@ -24,7 +24,7 @@ const DEAF: Record<string, RegExp> = {
   riscos3: /^(PrintScreen|ScrollLock|Break|NumLock|Pound|pad\.hash|NumpadDivide)$/, msx2: /^Bar$/, svi728: /^Bar$/, svi738: /^Bar$/, symbos: /^Dead$/, svi328: /^(Select|Print)$/,
   msxturbor: /^(Under|Cancel|Do|Pause|Select|Numpad(Multiply|Add))$/, mpf2: /^(Logo|Reset|fire\.[lr])$/,
   lisa: /^option/, aux: /^(pad\.equals|power)$/, macos9: /^(pad\.equals|vol\.\w+|mute|eject)$/, indyr4400: /^(CapsLock|PrintScreen|Pause)$/,
-  ...Object.fromEntries(['sunos414', 'v120', 'ultra80', 'solaris'].map((id) => [id, /^(Stop|Again|Props|Undo|Front|Copy|Open|Paste|Find|Cut|Help|blank|sound\.\d)$/])),
+  ...Object.fromEntries(['sunos414', 'v120', 'ultra80', 'ultra45', 'solaris'].map((id) => [id, /^(Stop|Again|Props|Undo|Front|Copy|Open|Paste|Find|Cut|Help|blank|sound\.\d)$/])),
   nextstep: /^(vol|sun)\.|^power$/, newsos: /^(kana|nonconvert|convert|under|do)$/,
   fmtowns: /^(Break|Copy|dictionary|word\..*|line\..*|width|katakana|cancel|nonconvert|convert|do|under|pf\..*|pad\..*)$/,
   daybreak: /^(Numpad\w+|print|pad\.comma)$/, medley: /^(stop|center|print|NumpadDecimal|pad\.comma)$/, pdp11: /^(setup|Break|scroll)$/, its: /^(Break|scroll|repeat|copy|blank\.\d)$/,

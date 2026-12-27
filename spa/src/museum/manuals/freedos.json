@@ -58,6 +58,37 @@
       ]
     },
     {
+      "heading": "Write and paint",
+      "blocks": [
+        {
+          "p": "This PC could do more than play. Press W at the menu for Microsoft Word 5.5, and write on the blue page."
+        },
+        {
+          "keys": [
+            [
+              "Alt+F",
+              "The File menu; Esc closes it"
+            ],
+            [
+              "Alt+F4",
+              "Leaves Word; N if you will not save"
+            ]
+          ]
+        },
+        {
+          "p": "Press P at the menu for Deluxe Paint II. Hold the mouse button and draw. The tools stand on the right, the colours below them."
+        },
+        {
+          "keys": [
+            [
+              "Shift+Q",
+              "Leaves; N if you will not save"
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "heading": "Doom in a minute, and DOS itself",
       "blocks": [
         {

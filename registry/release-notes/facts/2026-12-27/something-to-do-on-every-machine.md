@@ -40,6 +40,14 @@ after a reset: a page to write on, or something to draw with, open or one double
 - The [Sinclair QL](station:sinclairql) has Quill and Easel in its Microdrives, the
   [Amstrad CPC](station:amstradcpc) Protext and The Art Studio on its disc, and the
   ZX Spectrum the drawing program The Artist beside Tasword Two.
+- The [MSX2](station:msx2) has a word processor and a drawing program on its disk. The
+  [SVI-728](station:svi728) and the [SV-328](station:svi328) load theirs from cassette, which
+  takes two minutes, as it did then.
+- [FreeDOS](station:freedos) has Microsoft Word 5.5 and Deluxe Paint II in its menu.
+- The [FM TOWNS](station:fmtowns) has a floppy in its drive, so its text editor can write a
+  letter; a paper guide shows how.
+- On the [Apple II](station:apple2) the GEOS arrow stays with the visitor's pointer, and opening
+  geoWrite or geoPaint no longer restarts the machine.
 - [Tiny Core](station:tinycore)'s mouse works again.
 - Paint is within reach again on Windows 2000 and Windows NT 4: the chat window no longer
   covers its icon. Slackware's mouse answers three seconds after the machine wakes, not 28.

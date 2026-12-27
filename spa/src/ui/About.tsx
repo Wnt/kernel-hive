@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useReleaseNotes } from '../data/releaseNotes';
 import { useSession } from '../data/SessionContext';
 import { posterFor } from '../data/posterIndex';
@@ -122,6 +123,9 @@ function ReleaseNotes() {
 
 export function About() {
   const guest = useSession().role === 'guest';
+  const { hash } = useLocation();
+  // The browser looked for the heading before this page was drawn.
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash]);
   return (
     <div className="about-view">
       <div className="about-inner">

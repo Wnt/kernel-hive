@@ -1,7 +1,7 @@
 import { LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
 import { take } from './ahead';
-import { inTurn, shrink, TIGHT } from './lean';
+import { inTurn, LEAN, shrink, TIGHT } from './lean';
 import { version } from './release.json';
 
 // The hall's models and baked light are too big for git. They are published to
@@ -17,7 +17,7 @@ export const addressOfPacked = (name: string) => addressOf(`${name}${packed}`);
 /** Some pictures are the hall's own, others are the museum's. */
 export const addressOfPicture = (name: string) => (/^(\/|blob:)|\/(posters|mfp)\//.test(name) ? name : addressOf(name));
 /** Stations whose first poster shows the machine itself, not what is on its screen. */
-const SCREENS: Record<string, string> = { hpm477: 'panel', ultra80: 'screen' };
+const SCREENS: Record<string, string> = { hpm477: 'panel', ultra80: 'screen', ultra45: 'screen' };
 const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/${SCREENS[station] ?? 'desktop'}.webp`);
 
 /** What stands on the glass of machines without a station: a station's picture
@@ -26,7 +26,6 @@ const LIT: Record<string, string> = {
   voyager: 'voyager/screen',
   blade1000: 'solaris/desktop',
   ultra45: 'solaris/desktop',
-  fuel: 'irix/desktop',
   indigo2: 'irix/desktop',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {
@@ -61,6 +60,15 @@ async function fetchOnce(name: string, signal?: AbortSignal): Promise<Response> 
   // All of it, as the line may also drop on the way.
   return new Response(await response.blob());
 }
+
+/** Models that have a file for phones too, phone/<name>, with smaller pictures (blender/halls/phone_model.py). */
+const smaller = new Set<string>();
+/** `names`: as the tour lists them, which knows what its release has. */
+export function haveSmaller(names: string[] = [], lean = LEAN) {
+  smaller.clear();
+  if (lean) for (const name of names) smaller.add(name);
+}
+export const modelFile = (name: string) => (smaller.has(name) ? `phone/${name}` : name);
 
 const unpacked = new Map<string, Promise<ArrayBuffer>>();
 

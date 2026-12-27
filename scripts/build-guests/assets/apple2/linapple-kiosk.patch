@@ -1,6 +1,43 @@
+diff --git a/src/Frame.cpp b/src/Frame.cpp
+index 41b871b..8feac8a 100644
 --- a/src/Frame.cpp
 +++ b/src/Frame.cpp
-@@ -428,32 +428,34 @@
+@@ -39,6 +39,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ #include <SDL_image.h>
+ 
+ #include "stdafx.h"
++#include <pthread.h>
+ #include "asset.h"
+ #include "MouseInterface.h"
+ 
+@@ -77,6 +78,8 @@ static bool usingcursor = 0;
+ 
+ void DrawStatusArea(int drawflags);
+ 
++extern pthread_mutex_t video_draw_mutex; // Video.cpp: held by the drawing thread during a refresh
++
+ void ProcessButtonClick(int button, int mod); // handle control buttons(F1-..F12) events
+ 
+ void ResetMachineState();
+@@ -115,6 +118,9 @@ void DrawStatusArea(int drawflags)
+     }
+   }
+ 
++  // SDL_SetColors drops the panel's blit table; the drawing thread crashed when
++  // that happened during its blit (drive light on while the screen was drawn).
++  pthread_mutex_lock(&video_draw_mutex);
+   SDL_Rect srect;
+   Uint32 mybluez = SDL_MapRGB(screen->format, 10, 10, 255);  // bluez color, know that?
+   SDL_SetColors(g_hStatusSurface, screen->format->palette->colors, 0, 256);
+@@ -151,6 +157,7 @@ void DrawStatusArea(int drawflags)
+       g_iStatusCycle = SHOW_CYCLES;
+     } // show status panel
+   }
++  pthread_mutex_unlock(&video_draw_mutex);
+ }
+ 
+ void FrameShowHelpScreen(int sx, int sy) // sx, sy - sizes of current window (screen)
+@@ -428,32 +435,34 @@ void FrameDispatchMessage(SDL_Event *e) {// process given SDL event
            if (g_nAppMode == MODE_DEBUG)
              DebuggerMouseClick(x, y);
            else
@@ -49,7 +86,7 @@
          }
        }
  
-@@ -461,33 +463,36 @@
+@@ -461,33 +470,36 @@ void FrameDispatchMessage(SDL_Event *e) {// process given SDL event
  
      case SDL_MOUSEBUTTONUP:
        if (e->button.button == SDL_BUTTON_LEFT) {
@@ -105,43 +142,11 @@
        }
        break;
  
---- a/src/Video.cpp
-+++ b/src/Video.cpp
-@@ -246,25 +246,17 @@
-   int bytesleft;
-   while (ysize--) {
-     bytesleft = xsize;
-+    // Kiosk: scanline blanking DISABLED for all modes (stock: every other
-+    // line black for videotype >= VT_COLOR_TVEMU). Blank alternate lines turn
-+    // into heavy moire striping once the window is Screen-factor-scaled and
-+    // then H.264-encoded for streaming - render solid lines instead.
-     while (bytesleft & 3) {
-       --bytesleft;
--      // GPH Provide scanlines for all but first couple of modes
--      // TODO: Optimize
--      if (ysize & 1 || VT_COLOR_TVEMU > g_videotype) {
--        *(currdestptr + bytesleft) = *(currsourceptr + bytesleft);
--      } else {
--        *(currdestptr + bytesleft) = 0;
--      }
-+      *(currdestptr + bytesleft) = *(currsourceptr + bytesleft);
-     }
-     while (bytesleft) {
-       bytesleft -= 4;
--      // GPH Provide scanlines for all but first couple of modes
--      // TODO: Optimize
--      if (ysize & 1 || VT_COLOR_TVEMU > g_videotype) {
--        *(uint32_t*)(currdestptr + bytesleft) = *(uint32_t*)(currsourceptr + bytesleft);
--      } else {
--        *(currdestptr + bytesleft) = 0;
--      }
-+      *(uint32_t*)(currdestptr + bytesleft) = *(uint32_t*)(currsourceptr + bytesleft);
-     }
-     currdestptr += framebufferpitch; // we are going top to bottom, as all normal people do! ^_^ (bb)
-     currsourceptr += SRCOFFS_TOTAL;
+diff --git a/src/MouseInterface.cpp b/src/MouseInterface.cpp
+index d29767c..e6c570d 100644
 --- a/src/MouseInterface.cpp
 +++ b/src/MouseInterface.cpp
-@@ -36,6 +36,28 @@
+@@ -36,6 +36,73 @@
  #define BIT7    0x80
  
  
@@ -167,11 +172,62 @@
 +// the re-home write - carry them forward instead (lossless delta channel).
 +static int s_readX = 0, s_readY = 0;
 +
++// Closed loop for Apple GEOS. Its kernel keeps the arrow at $0241 (x, word)
++// and $0243 (y) of main memory. The estimate alone goes wrong for good when
++// GEOS fences the arrow inside an open menu, so it is checked at every poll:
++// GEOS applies a movement a poll or two after reading it, so the real arrow
++// must stand where one of the last polls put it. If not, start again from the
++// real position and wait until it is quiet.
++// The driver adds the change between two readings to the arrow. Active only
++// after the driver put the card at the clamp centre, which GEOS's does.
++static int s_tx = -1, s_ty = -1;        // host pointer in 560x192 space
++static int s_homeX = -1, s_homeY = -1;  // last MOUSE_POS, -1 = not GEOS's
++#define A2_HIST 4
++static int s_histX[A2_HIST], s_histY[A2_HIST];
++static int s_hold = 0;                  // polls to wait before moving again
++static bool GeosArrow(int &ax, int &ay) {
++  if (s_homeX < 0 || s_tx < 0) return false;
++  const unsigned char *a = MemGetMainPtr(0x0241);
++  ax = a[0] | (a[1] << 8);
++  ay = a[2] | (a[3] << 8);
++  return ax <= 559 && ay <= 191;
++}
++// One poll: the movement to report now.
++static bool GeosPoll(int &dx, int &dy) {
++  int ax, ay;
++  if (!GeosArrow(ax, ay)) return false;
++  bool known = false;
++  for (int i = 0; i < A2_HIST; i++)
++    if (s_histX[i] == ax && s_histY[i] == ay) known = true;
++  if (!known) {
++    for (int i = 0; i < A2_HIST; i++) { s_histX[i] = ax; s_histY[i] = ay; }
++    s_hold = 2;
++  }
++  int ex = s_histX[0], ey = s_histY[0];
++  dx = dy = 0;
++  if (s_hold > 0) {
++    s_hold--;
++  } else {
++    dx = s_tx - ex;
++    dy = s_ty - ey;
++  }
++  for (int i = A2_HIST - 1; i > 0; i--) { s_histX[i] = s_histX[i - 1]; s_histY[i] = s_histY[i - 1]; }
++  s_histX[0] = ex + dx;
++  s_histY[0] = ey + dy;
++  return true;
++}
++
  char MouseInterface_rom[] = "\x2C\x58\xFF\x70\x1B\x38\x90\x18\xB8\x50\x15\x01\x20\xF4\xF4\xF4"
                              "\xF4\x00\xB3\xC4\x9B\xA4\xC0\x8A\xDD\xBC\x48\xF0\x53\xE1\xE6\xEC"
                              "\x08\x78\x8D\xF8\x07\x48\x98\x48\x8A\x48\x20\x58\xFF\xBA\xBD\x00"
-@@ -317,6 +339,11 @@
+@@ -315,8 +382,17 @@ void CMouseInterface::OnCommand() {
+     case MOUSE_READ:
+       m_nDataLen = 6;
        m_byState &= 0x20;
++      {
++        int dx, dy;
++        if (GeosPoll(dx, dy)) SetPosition((int) m_iX + dx, (int) m_iY + dy);
++      }
        m_nX = m_iX;
        m_nY = m_iY;
 +      if (s_sync == A2_SYNC_WAIT_HOME) {
@@ -182,16 +238,24 @@
        if (m_bBtn0) {
          m_byState |= 0x40;      // Previous Button 0
        }
-@@ -401,11 +428,28 @@
+@@ -401,11 +477,36 @@ void CMouseInterface::OnWrite() {
          ClampY(nMin, nMax);
        else          // Clamp X
          ClampX(nMin, nMax);
 +      s_sync = A2_SYNC_NEED_PIN; // driver (re)init: re-run the sync handshake
++      s_homeX = s_homeY = -1;
        break;
      case MOUSE_POS:
        m_nX = (m_byBuff[2] << 8) | m_byBuff[1];
        m_nY = (m_byBuff[4] << 8) | m_byBuff[3];
 -      SetPosition(m_nX, m_nY);
++      if (m_nX == (int) (m_iMinX + m_iMaxX + 1) / 2 && m_nY == (int) (m_iMinY + m_iMaxY + 1) / 2 && m_iMaxX > 1023) {
++        s_homeX = m_nX;
++        s_homeY = m_nY;
++        SetPosition(m_nX, m_nY);
++        break;
++      }
++      s_homeX = s_homeY = -1;
 +      // Re-apply host deltas that arrived after the driver's last READ (they
 +      // are not part of what the driver consumed and would otherwise be lost).
 +      SetPosition(m_nX + ((int) m_iX - s_readX), m_nY + ((int) m_iY - s_readY));
@@ -212,15 +276,27 @@
        break;
      case MOUSE_INIT:
        m_nX = 0;
-@@ -413,6 +457,7 @@
+@@ -413,6 +514,8 @@ void CMouseInterface::OnWrite() {
        ClampX(0, 1023);
        ClampY(0, 1023);
        SetPosition(0, 0);
 +      s_sync = A2_SYNC_NEED_PIN; // driver (re)init: re-run the sync handshake
++      s_homeX = s_homeY = -1;
        break;
    }
  }
-@@ -493,21 +538,59 @@
+@@ -434,6 +537,10 @@ void CMouseInterface::OnMouseEvent() {
+   if (m_bVBL) {
+     byState |= 0x08;
+   }
++  {
++    int ax, ay; // the arrow is not at the host pointer yet: let the driver poll
++    if (GeosArrow(ax, ay) && (ax != s_tx || ay != s_ty)) byState |= 0x22;
++  }
+   byState &= ((m_byMode & 0x0E) |
+               0x20);  // Keep "X/Y moved since last READMOUSE" for next MOUSE_READ (Contiki v1.3 uses this)
+   if (byState & 0x0E) {
+@@ -493,21 +600,62 @@ void CMouseInterface::ClampY(int iMinY, int iMaxY) {
  }
  
  void CMouseInterface::SetPosition(int xvalue, int yvalue) {
@@ -277,6 +353,9 @@
 +  if (ty > 191) ty = 191;
 +  if (tx < 0) tx = 0;
 +  if (ty < 0) ty = 0;
++  s_tx = tx;
++  s_ty = ty;
++  if (s_homeX >= 0) return; // the closed loop moves the arrow at the next poll
 +  if (s_sync == A2_SYNC_NEED_PIN) {
 +    SetPosition((int) m_iX - 32767, (int) m_iY - 32767); // pin arrow at 0,0
 +    s_sync = A2_SYNC_WAIT_HOME;
@@ -289,3 +368,39 @@
    OnMouseEvent();
  }
  
+diff --git a/src/Video.cpp b/src/Video.cpp
+index ff27c33..e697d16 100644
+--- a/src/Video.cpp
++++ b/src/Video.cpp
+@@ -246,25 +246,17 @@ void CopySource(int destx, int desty, int xsize, int ysize, int sourcex, int sou
+   int bytesleft;
+   while (ysize--) {
+     bytesleft = xsize;
++    // Kiosk: scanline blanking DISABLED for all modes (stock: every other
++    // line black for videotype >= VT_COLOR_TVEMU). Blank alternate lines turn
++    // into heavy moire striping once the window is Screen-factor-scaled and
++    // then H.264-encoded for streaming - render solid lines instead.
+     while (bytesleft & 3) {
+       --bytesleft;
+-      // GPH Provide scanlines for all but first couple of modes
+-      // TODO: Optimize
+-      if (ysize & 1 || VT_COLOR_TVEMU > g_videotype) {
+-        *(currdestptr + bytesleft) = *(currsourceptr + bytesleft);
+-      } else {
+-        *(currdestptr + bytesleft) = 0;
+-      }
++      *(currdestptr + bytesleft) = *(currsourceptr + bytesleft);
+     }
+     while (bytesleft) {
+       bytesleft -= 4;
+-      // GPH Provide scanlines for all but first couple of modes
+-      // TODO: Optimize
+-      if (ysize & 1 || VT_COLOR_TVEMU > g_videotype) {
+-        *(uint32_t*)(currdestptr + bytesleft) = *(uint32_t*)(currsourceptr + bytesleft);
+-      } else {
+-        *(currdestptr + bytesleft) = 0;
+-      }
++      *(uint32_t*)(currdestptr + bytesleft) = *(uint32_t*)(currsourceptr + bytesleft);
+     }
+     currdestptr += framebufferpitch; // we are going top to bottom, as all normal people do! ^_^ (bb)
+     currsourceptr += SRCOFFS_TOTAL;
