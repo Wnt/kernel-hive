@@ -4,11 +4,6 @@
   "era_year": 1996,
   "stationDir": "o2",
   "lifecycle": "production",
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the hall: its exact model o2 still stands without a station, and the screen has to be joined to it and tried in a browser. The machine runs at /os/o2."
-  },
   "enabled": true,
   "build": {
     "rows": [
@@ -173,7 +168,7 @@
       "the SGI Toolchest",
       "the O2Cam icons"
     ],
-    "blurb": "SGI’s small workstation of 1996, the Indy’s successor. Processor, graphics and video share one memory, so a texture could be as large as the memory allowed. It has the 1600SW, a wide flat panel from a time when most desks had a glass tube. Double-click Drive_Town to drive through a textured town: hold the left button to speed up, steer with the pointer, and press Esc to leave.",
+    "blurb": "SGI’s small workstation of 1996, the Indy’s successor. Processor, graphics and video share one memory, so a texture could be as large as the memory allowed. It has the 1600SW, a wide flat panel from a time when most desks had a glass tube. Double-click Drive_Town to drive through a textured town: hold the left button to speed up, steer with the pointer, and press Esc to leave. Here it draws about three pictures a second.",
     "notes": "See docs/guests/o2.md."
   },
   "emulator": {
@@ -189,8 +184,8 @@
     "touch": false,
     "resetMode": "relaunch",
     "snapshot": null,
-    "mouse": "PASS on the bench on labhost 2026-12-26 (mamectl/1, before the station existed): MOVEA put the pointer on Desktop in the Toolchest and a click opened its menu.",
-    "keyboard": "PASS on the development machine 2026-12-26: hinv typed in a Unix shell, and Esc closed a demo.",
+    "mouse": "PASS through a visitor's browser on the station, 2026-12-27: Desktop in the Toolchest opened its menu, icons opened on a double-click, the pointer steered the car in Drive_Town.",
+    "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: hinv and ls typed in a Unix shell, and Esc closed the town.",
     "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1600x1024: the Toolchest upper left, a plain teal background, and down the right edge the microphone and camera icons and six demos with a blue cube."
   },
   "migrationExceptions": [],
@@ -199,6 +194,6 @@
     "note": "No network plane and no retronet: the machine’s Ethernet is switched off and the container has only a loopback."
   },
   "notes": [
-    "To open the station: join the hall’s model o2 to it, remove `listing`, take o2 out of LIT and EXHIBITS in spa/src/museum, and make posters/o2/screen.webp its desktop.webp."
+    "The 3D hall has had the exact model o2 since 2026-12. Listed since 2026-12-27. Left to the next hall round: take o2 out of LIT and EXHIBITS in spa/src/museum."
   ]
 }
