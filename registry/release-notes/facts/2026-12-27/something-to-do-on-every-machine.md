@@ -1,6 +1,6 @@
 # something to do on every machine: facts for release notes
 
-**What changed (26 December 2026):** 48 machines now offer a program of their era right
+**What changed (26 and 27 December 2026):** 48 machines now offer a program of their era right
 after a reset: a page to write on, or something to draw with, open or one double-click away.
 
 - The [Xerox Star](station:star) and the [Xerox 6085](station:daybreak) have a blank
@@ -33,6 +33,14 @@ after a reset: a page to write on, or something to draw with, open or one double
   processor, Author and Telewriter, and the [KC 85/4](station:kc854) lists the drawing program
   KC Plus Paint in its start menu. The
   [ZX81](station:zx81) guide has a drawing program that fits in 1 KB.
+- Five more Commodores can write: the [PET 2001](station:pet2001) has a screen editor from a 1978
+  cassette magazine, the [Commodore 128](station:c128) SpeedScript, the [CBM 610](station:cbm2)
+  SuperScript II, the [VIC-20](station:vic20) Write Now! on a cartridge and the
+  [Commodore 64](station:c64basic) Easy Script.
+- The [Sinclair QL](station:sinclairql) has Quill and Easel in its Microdrives, the
+  [Amstrad CPC](station:amstradcpc) Protext and The Art Studio on its disc, and the
+  ZX Spectrum the drawing program The Artist beside Tasword Two.
+- [Tiny Core](station:tinycore)'s mouse works again.
 - Paint is within reach again on Windows 2000 and Windows NT 4: the chat window no longer
   covers its icon. Slackware's mouse answers three seconds after the machine wakes, not 28.
 - The Windows, Linux, BSD and Unix desktops show their editors and paint programs.
