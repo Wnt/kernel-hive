@@ -124,11 +124,14 @@
         "--x11-runtime-file",
         "$T/mame-native/x11-runtime.sh",
         "--aux-file",
+        "$T/mame-native/media-hook.sh",
+        "--aux-file",
         "$T/oricatmos/oricatmos.keymap",
         "--env-append-file",
         "$T/oricatmos/station.env.fixture"
       ],
       "auxFiles": [
+        "streamhost/stations/mame-native/media-hook.sh",
         "streamhost/stations/oricatmos/oricatmos.keymap",
         "streamhost/stations/oricatmos/station.env.fixture"
       ]
@@ -171,6 +174,7 @@
     "accent": "#D8402F",
     "eraSoftware": [
       "Oric Extended BASIC V1.1, with ZAP, PING, SHOOT and EXPLODE as language keywords",
+      "Author, Tansoft's word processor — its cassette is in the recorder here",
       "Tansoft's own range — Oric Base, Oric Calc, Zorgon's Revenge",
       "a large French catalogue: the Atmos sold better in France than anywhere else",
       "the 3-inch Microdisc drive and its Sedoric disc operating system",
@@ -200,6 +204,6 @@
     "snapshot": null,
     "mouse": "N/A",
     "keyboard": "PASS",
-    "fixture": "Oric Atmos power-on screen (ORIC EXTENDED BASIC V1.1, (c) 1983 TANGERINE, 37631 BYTES FREE, Ready) under MAME 0.289 `orica -bios ver11`, fullscreen with aspect correction on an 800x600 X root; golden INTERNAL snapshot restores the untouched cold boot. Nothing is curated into the fixture and no post-restore keys are sent. Keyboard proof runs AFTER the bake against the restored fixture — PRINT 6502*7 echoes and is answered — so nothing typed can reach the golden. Keyboard-only exhibit (no mouse); AC97 audio."
+    "fixture": "Oric Atmos power-on screen (ORIC EXTENDED BASIC V1.1, (c) 1983 TANGERINE, 37631 BYTES FREE, Ready) under MAME 0.289 `orica -bios ver11`, fullscreen with aspect correction on an 800x600 X root; golden INTERNAL snapshot restores the untouched cold boot. Nothing is curated into the fixture and no post-restore keys are sent. The cassette recorder holds the word processor Author (CLOAD\"\"). Keyboard proof runs AFTER the bake against the restored fixture — PRINT 6502*7 echoes and is answered — so nothing typed can reach the golden. Keyboard-only exhibit (no mouse); AC97 audio."
   }
 }

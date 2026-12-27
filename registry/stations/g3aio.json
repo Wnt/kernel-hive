@@ -183,10 +183,5 @@
   },
   "notes": [
     "The ROM and the software are not in the repo; docs/guests/g3aio.md has the source and hash of every file."
-  ],
-  "listing": {
-    "state": "hidden",
-    "reason": "New on 26 December 2026. It waits for the lead's word; drop this block to announce it.",
-    "since": "2026-12-26"
-  }
+  ]
 }

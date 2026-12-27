@@ -17,7 +17,7 @@ export const addressOfPacked = (name: string) => addressOf(`${name}${packed}`);
 /** Some pictures are the hall's own, others are the museum's. */
 export const addressOfPicture = (name: string) => (/^(\/|blob:)|\/(posters|mfp)\//.test(name) ? name : addressOf(name));
 /** Stations whose first poster shows the machine itself, not what is on its screen. */
-const SCREENS: Record<string, string> = { hpm477: 'panel' };
+const SCREENS: Record<string, string> = { hpm477: 'panel', ultra80: 'screen' };
 const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/${SCREENS[station] ?? 'desktop'}.webp`);
 
 /** What stands on the glass of machines without a station: a station's picture
@@ -30,7 +30,8 @@ const LIT: Record<string, string> = {
   fuel: 'irix/desktop',
   o2: 'irix/desktop',
   octane: 'irix/desktop',
-  g4cube: 'macos9/desktop',
+  indigo2: 'irix/desktop',
+  g4cube: 'g4cube/aqua',
   g5: 'macosx/desktop',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {

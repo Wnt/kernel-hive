@@ -79,6 +79,31 @@
           ]
         }
       ]
+    },
+    {
+      "heading": "Write with Telewriter",
+      "blocks": [
+        {
+          "p": "Telewriter is a word processor. Its cassette is already in the recorder."
+        },
+        {
+          "type": [
+            "CLOADM"
+          ]
+        },
+        {
+          "steps": [
+            "Wait about a minute until OK comes back.",
+            "Type EXEC, then Enter.",
+            "Press Enter once more: a menu opens.",
+            "Press C for CREATE. A white page opens.",
+            "Hold Shift and press 0 for small letters. Write."
+          ]
+        },
+        {
+          "note": "The Reset button brings BASIC back and rewinds the tape."
+        }
+      ]
     }
   ]
 }

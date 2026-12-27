@@ -237,10 +237,5 @@
   "notes": [
     "All people and the company in the directory are invented.",
     "No Windows media, key or password is in the repo; docs/guests/proliant380.md has the source of the disc."
-  ],
-  "listing": {
-    "state": "hidden",
-    "reason": "New station, landed hidden: the lead's hall chain tests it in a browser and lists it.",
-    "since": "2026-12-26"
-  }
+  ]
 }

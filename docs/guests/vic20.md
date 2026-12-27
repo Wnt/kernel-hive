@@ -19,7 +19,7 @@ automated, ~2–4 minutes.
 **Registry entry:** `registry/stations/vic20.json` (slot 85, udp 54085, VMID 221,
 ssh hostfwd 127.0.0.1:5821).
 
-## Media and license — there is none to stage
+## Media and license — the machine itself needs none
 
 This is the cheapest station in the lineup to reproduce: **no ISO, no cartridge, no
 disk image, no licensed ROM to fetch.** VICE bundles the Commodore ROMs (which
@@ -30,6 +30,14 @@ builder's only external input is the frozen bridge seed.
 
 - **VICE 3.9** — GPLv2; bundles the VIC-20 BASIC/KERNAL/character ROMs for
   emulation use.
+
+## The cartridge: Write Now!
+
+`-cartA` puts the word processor Write Now! (Cardco, 1983) at $A000. It has no autostart: the
+power-on screen and its 3583 bytes stay, and `SYS 41000` starts it.
+`scripts/build-guests/tiles/cbm-apps.py vic20` puts it in `assets/vic20/media/`: the pinned
+`vic20/roms/tools/8k/Write Now-sys41000.prg` of zimmers.net (sha256 `9265bdeb3fd7…`). Cartridge
+and checkpoint belong together: after a change run `vice-bake.sh vic20 --force`.
 
 ## Acceptance criteria
 
