@@ -13,6 +13,8 @@ from machines import la120_stand as st
 OUT = st.OUT
 Y0, Y1, Z0 = st.BOX
 WAY = (32.4, 45.6)  # slot under the shaft of the line-feed knob: the cover lifts off past it
+# and in the wall beside the left side plate, for the bush of the square shaft and the stub of the idler gear: y0, y1, top
+SLOTS = ((38.2, 55.8, 155.8), (79.2, 88.8, 118.8))
 
 
 def shade_material():
@@ -39,6 +41,10 @@ def box(x0, x1, y0, y1, z0, z1):
     return geo.box("s", (x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, z0), None, 0)
 
 
+def slots():
+    return [box(-233, -222, y0, y1, 50, top) for y0, y1, top in SLOTS]
+
+
 def cover(m, obs):
     """Lid with its hood: moulded plastic, open from below."""
     c, way = m["case"], WAY
@@ -51,6 +57,7 @@ def cover(m, obs):
             for x0, x1 in ((-298, -230.5), (230.5, 268)):  # open below the hood, at the left as far as the knob's block
                 geo.cut(o, [box(x0, x1, 14, 178, 50, 120)], c)
             geo.cut(o, [box(-310, -266, *way, 50, 120)], c)
+            geo.cut(o, slots(), c)
         elif n == "hood_block":
             lo = [(s * 230.5, 11.5, 80), (s * 269.5, 11.5, 80), (s * 269.5, 180.5, 80), (s * 230.5, 180.5, 80)]
             hi = [
@@ -62,6 +69,7 @@ def cover(m, obs):
             geo.cut(o, [geo.hull("s", lo if s > 0 else lo[::-1], hi if s > 0 else hi[::-1], None)], c)
             if s < 0:
                 geo.cut(o, [box(-280, -224, *way, 80, 146.4)], c)
+                geo.cut(o, slots(), c)
         elif n == "hood_knob":
             geo.cut(
                 o,
