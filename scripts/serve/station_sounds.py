@@ -63,6 +63,8 @@ _seen = {station: Display() for station in DISPLAYS}
 
 
 def sounding(station: str) -> bool:
+    if station not in DISPLAYS:
+        return False
     file, length = DISPLAYS[station]
     display = _seen[station]
     with _lock:
