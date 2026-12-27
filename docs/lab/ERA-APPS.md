@@ -73,7 +73,7 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
 | `fmtowns` | Text editor (テキスト編集) with an empty floppy in drive A: | On the paper guide; the floppy is `tiles/fmtowns.sh`, [fmtowns.md](../guests/fmtowns.md) |
 | `apple2` | geoWrite and geoPaint in their folders | The pointer and the emulator needed a repair, [apple2.md](../guests/apple2.md) |
-| `apple2e` | AppleWorks: `1`, Return twice, 3 for a letter | Dazzle Draw opens too, but the station has no pointer to draw with |
+| `apple2e` | AppleWorks: `1`, Return twice, 3 for a letter | Dazzle Draw: `2`, Space, Return, then hold Tools and pull to Paint Brush |
 | `riscos3` | !Draw and !Paint | |
 | `chokanji` | Writing paper: double-click, 設定, type | |
 | `magiccap` | Notebook on the desk | |
