@@ -5,7 +5,7 @@ import { ARROWS, half, more, numbers, SIGN_ROW } from './fullPages';
 import { homeBoard, typing } from './homeBoard';
 import { figures, US, type KeyPrint } from './homeKeys';
 import { block, F, grey, HELVETICA, NAV, PAD, pcBoard, SYSTEM } from './pcBoard';
-import { DIGITS, LETTER_ROWS, type Row } from './pcKeys';
+import { DIGITS, LETTER_ROWS, PAD_FIGURES, type Row } from './pcKeys';
 
 const [Q, A, Z] = LETTER_ROWS;
 const none = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, []]));
@@ -58,7 +58,7 @@ const sun = ({ look, figures: at, bottom, words }: Sun): Board => homeBoard({
     Numpad1: '1|End', Numpad2: '2|^down', Numpad3: '3|Pg Dn', Numpad0: '0|Ins', NumpadDecimal: '.|Del', ...words,
   },
   tone: (id) => (/^(Key|Digit|F\d|Numpad[\dD](?!iv)|Space|Backq|Backsl|Bracket|Minus|Equal|Semi|Quote|Comma|Period|Slash)/.test(id) ? 'light' : 'dark'),
-  latches: /^(Shift|Control|Alt|Meta)(Left|Right)$/, codes: none([...SUN_LEFT, ...SOUND, 'Help', 'blank']),
+  latches: /^(Shift|Control|Alt|Meta)(Left|Right)$/, codes: { ...PAD_FIGURES, ...none([...SUN_LEFT, ...SOUND, 'Help', 'blank']) },
   blocks: [
     { at: [0, 0], rows: [[['Help', 2], 0.42, 'blank', 1.16, ...F(1, 4), 0.42, ...F(5, 8), 0.42, ...F(9, 12)]] },
     { at: [X + 15.42, 0], rows: [['PrintScreen', 'ScrollLock', 'Pause']] }, { at: [X + 18.84, 0], rows: [SOUND] },

@@ -258,6 +258,18 @@ describe('keys of the CBM 610', () => {
   });
 });
 
+describe('the number pad', () => {
+  const pressed = (station: string, id: string) => {
+    const { control, sent } = line();
+    boardFor(station)!.sender(() => control).press(id);
+    return sent;
+  };
+  it('types figures, whatever the Num Lock of the machine says', () => {
+    for (const station of ['fuel', 'octane', 'win311', 'v120']) expect(pressed(station, 'Numpad7')).toEqual(['+Digit7']);
+  });
+  it('is the way about where the keyboard has no other', () => { expect(pressed('msdoswin1', 'Numpad7')).toEqual(['+Numpad7']); });
+});
+
 describe('keys of the PDP-1', () => {
   const pressed = (...ids: string[]) => {
     const { control, sent } = line();
