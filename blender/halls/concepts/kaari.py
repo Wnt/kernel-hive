@@ -1075,7 +1075,7 @@ def standing(kit, helper, stops, bay, key, aside=0.12):
     turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
     # Far enough back to see a wide one from end to end.
     # And a tall one from top to bottom; room() sees to it that this is not in the middle's way.
-    away = max(z + z1, 0.0) + max(1.45 * y1, 1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 2.4 else 2.5)
+    away = max(z + z1, 0.0) + max(1.45 * y1, 1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 2.4 else 2.5) + STEP_BACK.get(station, 0.0)
     stand, look = kit.place([(x / 2, 0, away), (x / 2, min(0.72 * y1, 1.15), z + z1 - 0.3)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
@@ -1334,7 +1334,9 @@ AWAY = {"cm5": 3.4}
 # The room of one that is too long for the size its niches give; all the others then stand along the wall.
 ROOMY = {"cm5": (4.5, 8.6)}
 # How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
-FURTHER = {2: 3.0, 3: 3.5, 4: 4.0}
+FURTHER = {2: 3.0, 3: 3.5, 4: 4.0, 5: 3.5}
+# These are seen from further off: a low tower beside its table would be cut off at the bottom.
+STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45}
 # Where the card of a long one stands, seen from the way in: its right front corner is out of sight there.
 CARD_AT = {"cm5": (-1.55, 2.2)}
 # Walked round, with a door that opens where its card would stand.
