@@ -275,6 +275,14 @@
       "client": "icq2001b",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "ps2m80",
+      "uin": "88000",
+      "nick": "ps2m80",
+      "client": "micq043",
+      "onboarded": true,
+      "ssiContacts": "bot"
     }
   ]
 }
