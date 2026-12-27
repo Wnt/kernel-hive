@@ -122,8 +122,10 @@ def check_address(address: str) -> list[str]:
     octet = int(address.rsplit(".", 1)[1])
     if octet in (0, 1, 2, 255):
         return [f"{address} is reserved (0 network, 1 labhost bridge, 2 gateway CT, 255 broadcast)"]
-    if octet >= 100:
-        return [f"{address} is inside the DHCP pool (.100+) — reservations live below it"]
+    if 100 <= octet <= 200:
+        return [f"{address} is inside the DHCP pool (.100-.200) — reservations live outside it"]
+    if octet >= 239:
+        return [f"{address} is a containment prover's or the printer front end's (.239-.250)"]
     return []
 
 

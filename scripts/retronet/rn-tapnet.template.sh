@@ -57,7 +57,7 @@
 #   3. FILTER. This station's own fail-closed @CHAIN@ (below) lets the guest
 #      reach labhost ONLY as the ESTABLISHED reply side of a labhost-initiated
 #      connection. Every NEW connection the guest starts toward labhost — the
-#      gallery on 10.99.0.1:8443, sshd, anything bound to the bridge address —
+#      museum web on 10.99.0.1:8443, sshd, anything bound to the bridge address —
 #      is DROPPED. Without it the guest could open labhost's 0.0.0.0 listeners
 #      by dialling the bridge address; no-default-route does not close that,
 #      because 10.99.0.1 is ON the guest's own subnet. retronet-fw's RETRONET-IN
