@@ -35,5 +35,15 @@ The covers step inwards at the control end and on the right side, outwards at th
 The dark joint behind the control door is 6 mm wider than in the drawing, and the grooves between the red strips about 2 mm narrower: both by eye from the photos. Colour of the plates behind the control door (light grey), look of the supplies through their windows, screws of the lower plate in number, back faces of the doors, depth of the hollow behind the module door, how many hoses sit in which column, covers of the cable way at close range. Gas springs and a coiled cord seen in the photo of the open module end are left out: what they hold is not known.
 
 ## Inside
-Order and shapes from the drawings named above. ESTIMATE: all depths; module 326 x 700 mm and its boards (proportions of fig 17); place of the chips and memory cards on a board (the brochure shows two silver chips and one gold-capped processor in a row); pictures of the control boards and interconnect boards; module supplies in detail and their manifolds; lengths and colours of the ribbon cables; colour of the capacitors; how far every part travels; hinge edge of the side door.
+| part | follows |
+|---|---|
+| motherboard, chip side: four processors, ten gate arrays, clock option, contact rows, shuttle connectors | plan in HMM-173 fig 5 to 7; colours from the photos in the T3E brochure |
+| motherboard, outer side: eight memory cards, copper blades to the supplies, two metal strips | HMM-175 fig 17 and 57 |
+| memory card: 20 memory chips, one controller, sockets, screw posts | brochure photo; screws HMM-175 fig 23 and 25 |
+| cold plate with brass seats, casting with handle, hose fittings, locks, temperature feeler | brochure photo of the LC module, HMM-175 fig 20, 30 and 57 |
+| module supply, thermal pad, cold plate with 11 screws, hoses, power bus, fuses, lamps, sockets | HMM-175 fig 2, 4 and 6 |
+| rails, ribbon cables, blocks in grey, green and blue for the three directions | HMM-175 fig 32, HMM-170 |
+| main breaker, filters, control supplies, small breakers, capacitors, control boards, horn | HMM-175 fig 7 to 16, 46 to 49, 53 and 54, HMM-176 fig 2 |
+
+ESTIMATE, not found in the manuals or photos above: all depths; heights of chips and connectors on the module; small parts and prints of the boards beyond the larger connectors in the drawings; lands and plain holes of the cold plate away from the corner in the photo; manifolds of the supplies and the way of their hoses (drawn longer in fig 2); cords between breakers and supplies; which ribbon cable joins which slots, and their lengths; colours of wires and capacitors; how far every part travels; hinge edge of the side door.
 Only the power box of the first cabinet and the module side of the second are fitted; the same things in the other cabinet are behind shut doors.

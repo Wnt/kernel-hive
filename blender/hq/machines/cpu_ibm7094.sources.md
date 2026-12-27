@@ -18,7 +18,13 @@ Planning, page 49. **M4** = IBM 7094 Model II installation instructions for cust
 | Panels of a gate | four, 28 cards in a row, ten rows | M4 figure 4-4, figure 13-1 | SCALED |
 | Cards and wrapped wires | drawn by a rule, no real card list | | ESTIMATE |
 | Rear with the cable connectors | field of sockets | M4 figures 4-4 and 4-5 | SCALED, its frame ESTIMATE |
-| Rear covers, blowers, how covers are fastened | | M4 mentions blowers in all gates | ESTIMATE |
+| Open model: tail gates E and F, hinged at the right | nine columns, five of them with ten rows of 40-contact connectors, sixteen fine rows above (E) and below (F) | M4 figure 4-4 | SCALED |
+| Cables: inside the frame, to the next frame, and from the floor over a strain relief bar with rubber rings | which places are in use is our choice | M4 figure 4-5 and text of chapter 4 | kinds seen |
+| Look of a 40-contact connector | | IBM 223-6895, figure 7.6-1 | SCALED |
+| Blower boxes under the gates, filters at the sides | | M4 figure 13-4, blowers of the 7302 and of logic frames | SCALED, number of boxes ESTIMATE |
+| Yellow wrapped wires | | photo of the wire side of an SMS gate in an IBM 1401, ibm-1401.info, a sister machine | drawn by a rule |
+| Power distribution: buses, terminal blocks, circuit protectors, relays for the marginal checks | IBM 223-6895 names the relays; no figure or photo of the place was found | | ESTIMATE |
+| Rear covers, how covers are fastened | | | ESTIMATE |
 
 Lamps: `multiplexor_power` and `processor_power`, the light half of the upper pair of caps, on with the power of the frame. That this half is the lamp is an ESTIMATE.
 

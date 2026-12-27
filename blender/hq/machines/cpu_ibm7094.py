@@ -20,6 +20,12 @@ def art(a):
     return pic.artwork(a)
 
 
+def open_art(a):
+    from machines import cpu_ibm7094_rear
+
+    return cpu_ibm7094_rear.sheet(a)
+
+
 def about(name):
     if name.startswith("lamp_"):
         return {"on": kit.LIT, "rides": f"tray_{name[5:].split('_')[0]}_left"}

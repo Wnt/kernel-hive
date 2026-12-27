@@ -242,3 +242,28 @@ hand. To rebuild from the frozen seed:
 `ssh lab 'systemctl stop streamhost@zxspectrum && bash /path/to/zxspectrum.sh --force'`.
 Any change to the launcher, to the X geometry or to the MAME argv invalidates
 the checkpoint and requires a recapture.
+
+## The program on the disk
+
+An Opus Discovery disk unit is attached (MAME `-exp opus`), and its disk holds Tasword Two (Tasman, 1983).
+On a machine that was just switched on, `RUN` loads the file `run`, which opens it. The start screen is
+unchanged. Each start gets a fresh copy of the disk.
+
+MAME's Interface 1 has no working Microdrive, and a visitor cannot press Play on a cassette recorder;
+the Discovery is the disk system for which MAME has all the parts.
+
+| Artifact | sha256 |
+|---|---|
+| `opus-22.rom`, from `spectrum_opus.zip` in archive.org's `MAME_0.224_ROMs_merged` | `0a658b83257db99370f086f8ec57a5c9108ffc846e6fe567f262b63befc85dc9` |
+| `Tasword 2 (1983)(Tasman Software).tap`, archive.org `Sinclair_ZX_Spectrum_TOSEC_2012_04_23` | `e9c7159c2319ef1c31059879635f37d99e681567e3731b2d9042ca88df9dcec0` |
+| `apps-blank.opd`: an empty 180 KB disk (184 320 bytes of E5h) after `FORMAT 1;"apps"` on this machine | `329f2a3d559b689b0624e3feb3c8808d8206ce8a1da8be4a3129e4e94226fa2b` |
+| `apps.opd`, the composed disk | `9e3f6289e6c8cf94231396ef7ba6ce28cd861038f6539558b1ec026bf27f47c6` |
+
+Rebuild: `scripts/build-guests/tiles/zxspectrum-disk.py <apps-blank.opd> <tasword.tap> apps.opd`, then install
+it as `/data/vms/streamhost/assets/zxspectrum/media/apps.opd` with mode 444. Tasword's BASIC gets disk
+commands instead of tape commands, as its manual told Microdrive owners to do.
+
+- A directory entry counts blocks from the sector **after** the boot sector: block 7 is image sector 8.
+  One sector off gives `8 End of file` although `CAT 1` looks right.
+- The Art Studio (Rainbird, 1985) asks for its Lenslok lens at the start, so the copies with that
+  protection are no use to a visitor.

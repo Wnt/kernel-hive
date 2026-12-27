@@ -3,6 +3,37 @@
   "subtitle": "48 K, Sinclair BASIC, 1982",
   "pages": [
     {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "The disk holds Tasword Two, a word processor. Press R, which gives the word RUN, and then Enter. Wait about 20 seconds for the line at the bottom of the screen, and type."
+        },
+        {
+          "keys": [
+            [
+              "Left Shift+1",
+              "EDIT: the help page"
+            ],
+            [
+              "Right Shift+A",
+              "The menu"
+            ],
+            [
+              "Y, Enter",
+              "From the menu back to your text"
+            ],
+            [
+              "J, Enter, then tutor",
+              "Loads Tasword's own lesson"
+            ]
+          ]
+        },
+        {
+          "note": "Everything else on these pages is for the start screen."
+        }
+      ]
+    },
+    {
       "heading": "One key, one word",
       "blocks": [
         {

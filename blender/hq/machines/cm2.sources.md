@@ -53,16 +53,30 @@ Give each of the sixteen nodes a new random state every 100 to 250 ms. Any choic
 
 ## Inside
 
+Photos of the inside show two machines; all were looked at enlarged. The Technical Summary (version 6.0) holds text and block diagrams, no drawing of a board, a fan or a supply.
+
 | Item | Source | Kind |
 |---|---|---|
 | Door slides outwards on a telescopic rail under the card cage | `trmm-33565162382.jpg`, `commons-nardone.jpg` | SEEN |
 | Dark red window with a black border in the door | `trmm-33565162382.jpg` | SEEN; width of the border ESTIMATE (the photo gives more on the inner side than the lamps allow) |
 | Card cage, rails and their marks, order of the boards | `trmm-32907926133.jpg` | READ; one mark cannot be read and is blank |
-| Processor board | `trmm-36604998476.jpg`, straight from above, 2.06 px a mm | SCALED; chips without their lettering, wiring drawn freely |
+| Processor board: place and size of every chip, socket, resistor pack, capacitor, rod, clamp and connector | `trmm-36604998476.jpg`, straight from above, 2.06 px a mm; `rcf-c47475.jpg` shows the same layout | SCALED |
+| Lettering on its chips | same photo | READ in part; date codes and lot numbers left out, unreadable chips blank, a type read on one chip repeated on its like |
+| Its two white labels | same photo | SEEN; blank, as they carry numbers of the one board |
+| Its printed wiring, heights of the parts | none | ESTIMATE |
+| Pads under the chips that lift off | square rows of pins under such packages | ESTIMATE |
 | Which way the components look, which end is up | none | ESTIMATE |
-| Sequencer board | only its green edge is seen | ESTIMATE |
-| Backplanes, grey round and flat cables, braided straps, breaker box, uprights with tan strips | `icm-IMG_2792.jpg`, oblique | SEEN; number, routes and sizes ESTIMATE |
+| Sequencer board: bar with a white label and no lamps, yellow packs behind it, seven pairs of standing memory cards | `trmm-33337079670.jpg`, `trmm-32878843504.jpg`, seen between the boards | SEEN; sizes SCALED, about |
+| Sequencer board: logic chips, three large chips, rods and connectors behind the memory cards | rows and connectors like those of the processor board | ESTIMATE; chips unmarked |
+| Backplanes with rows of pins, cross bars, light edge strips with red blocks | `icm-IMG_2792.jpg`, oblique | SEEN; sizes and number of pins ESTIMATE |
+| Grey round cables with yellow and white sleeves, grey flat cables with pale tabs, brown ties, thin red-brown leads | same | SEEN; number, routes and sizes ESTIMATE |
+| Brown woven cables with wide black plugs (part `straps`, named "Woven cables") | same | SEEN; they look like bundles of signal wires, so the name may be wrong; use unknown, ends ESTIMATE |
+| Breaker box, red switch, small white terminal board with red leads, uprights with slotted tan strips | same | SEEN; number of breakers and knobs about |
 | Towers part from each other | same photo; casters in the maker's section | SEEN; the way and the turn ESTIMATE |
-| Fans, filter, power supplies in the base | `thiel-CM-1_CrossSection_500h.jpg`, a sketch | ESTIMATE in shape and number |
+| Fans | `thiel-CM-1_CrossSection_500h.jpg`: one propeller in the depth of a base | place SEEN in a sketch; two side by side, blades, guard, tray and leads ESTIMATE |
+| Power supplies | same section: two by two in a tower | place and number SEEN in a sketch; vents, terminals and bus bars ESTIMATE |
+| Filter | same section | ESTIMATE in shape |
 | How grating, side cover, grille and base sheet come off, order of the steps | none | ESTIMATE |
 | Cables from tower to tower | in the section, left out | - |
+
+Looked for without result (sequencer from the side, fans, supplies): trmm.net, retrocomputingforum.com, the ICM pages, the Technical Summary and web searches for a service manual.

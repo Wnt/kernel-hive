@@ -28,7 +28,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
 nohup kh-emu-run c3700 -- "$QEMU" -L "$L/share/qemu" \
   -name streamhost-c3700 \
-  -M C3700 -accel tcg,thread=multi,tb-size=512 -smp 1 -m 1024 \
+  -machine C3700 -accel tcg,thread=multi,tb-size=512 -smp 1 -m 1024 \
   -display dbus,p2p=on -audio none \
   -drive if=scsi,bus=0,index=6,file=$DISK,format=qcow2,cache=writeback,aio=threads \
   -nic user,model=tulip,restrict=on -device artist-pci -boot c -boot menu=off \

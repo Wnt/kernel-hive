@@ -259,7 +259,7 @@
    ],
    [
     "Estimates",
-    "The rear of the console and what is inside it apart from the part seen in one photo, the place of the tape units beside the frames, and the colours, which are by eye from photos."
+    "The rear doors, the parts of the power supply, how many cards each gate holds, the place of the tape units beside the frames, and the colours, which are by eye from photos."
    ]
   ],
   "cams": [
@@ -447,18 +447,44 @@
      ],
      38
     ],
-    "11": [
+    "10": [
      [
-      -2.3,
-      1.9,
-      3.6
+      -1.5,
+      1.35,
+      3.0
      ],
      [
       0.05,
-      0.65,
-      -0.3
+      0.5,
+      0.2
      ],
-     38
+     40
+    ],
+    "11": [
+     [
+      0.4,
+      1.6,
+      -3.7
+     ],
+     [
+      -0.05,
+      0.55,
+      -0.5
+     ],
+     42
+    ],
+    "12": [
+     [
+      -0.35,
+      1.25,
+      -3.9
+     ],
+     [
+      0.02,
+      0.5,
+      -0.7
+     ],
+     37
     ]
    }
   }

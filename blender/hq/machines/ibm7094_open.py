@@ -5,6 +5,7 @@ the rear doors hinged at the top (physical planning manual GC22-6706). ESTIMATE:
 """
 
 import openable as op
+from machines import ibm7094_gates as gates
 from machines import ibm7094_inside as inside
 from machines import ibm7094_kit as kits
 from machines import ibm7094_layout as lay
@@ -22,7 +23,8 @@ STEPS = (
     "Slide the hood off to the rear",
     "Swing the rear doors up",
     "Draw the contact gate forward",
-    "Draw the card gates and the power section out to the rear",
+    "Slide the power supply, one card gate and the tail gate out to the rear",
+    "Turn the gates to show the cards and the cable connectors, and draw a card",
 )
 NAMES = {
     "kick": ("kickplate",), "lid": ("desklid",), "keys": ("deskleft", "rockers", "deskkeys", "legends_desk"), "upper": ("board_upper", "keyframes_upper", "legends_upper"),
@@ -70,7 +72,18 @@ def kit(a, arts, closed):
         "ibm7094_in", "#ffffff", 0.5, tex=f"{a}/ibm7094_in_print.png", shine=f"{a}/ibm7094_in_shine.png"
     )
     marginal = kits.swatch(inside.marginal(arts, m["print"]), arts, m)
-    new = {n: getattr(inside, n)(arts, m["in"]) for n in ("relay_gate", "power", "loom", "card_gates")}
+    new = {n: getattr(inside, n)(arts, m["in"]) for n in ("relay_gate", "power", "loom")}
+    gm = kits.print_material(a, "ibm7094_gates")
+    m["ibm7094_gates"] = gm
+    rest = [o for i in (2, 3, 4, 5) for o in gates.gate(arts, gm, i, False)]
+    show, wired, tail, supply, one = (
+        gates.gate(arts, gm, 1, True),
+        gates.gate(arts, gm, 6, True),
+        gates.tail(arts, gm),
+        gates.supply(arts, gm),
+        gates.card(arts, gm, 1),
+    )
+    share(closed["console"], [*rest, *show, *wired, *tail, *supply, *one])
     share(closed["console"], marginal)
     P, mv = op.Part, op.move
     X = (1, 0, 0)
@@ -100,8 +113,13 @@ def kit(a, arts, closed):
         P("doors_left", "Four rear doors", sort["doors_left"], [op.hinge(9, (0, lay.REAR, lay.GATE_Z[1]), X, 100)], ao=mid, note="Hinged at the top, one before each card gate. No photo of ours shows them, so their look is our estimate."),
         P("doors_right", "Four more rear doors", sort["doors_right"], [op.hinge(9, (0, lay.REAR, lay.GATE_Z[1]), X, 100, (0.2, 1))], ao=mid, note="6 7/8 inches wide and 25 inches long, from IBM's planning manual."),
         P("relay_gate", "Contact gate", new["relay_gate"], [mv(10, (0, -300, 0))], ao=mid, note="Rows of contacts with laced bundles of yellow wire, after the photo."),
-        P("power", "Power section", new["power"], [mv(11, (0, 420, 0))], ao=mid, note="Rows of small parts and two rows of capacitors, after the photo. What stands behind them is our estimate."),
+        P("power", "Power section", new["power"], ao=mid, note="Rows of small parts and two rows of capacitors, after the photo. What stands behind them is our estimate."),
         P("loom", "Trunk cables", new["loom"], ao=mid, note="They bring the state of every register to the lamps."),
-        P("card_gates", "Card gates", new["card_gates"], [mv(11, (0, 560, 0))], ao=big, note="Plug-in cards of the kind used in the whole machine. Their number and filling are our estimate."),
+        P("card_gates", "Card gates C to F", rest, ao=big, note="Six narrow gates of cards stand side by side; IBM names the places A to H. Each slides out to the rear on its own. Yellow cables come up to them from the floor of the console."),
+        P("gate_b", "Card gate B", show, [mv(11, (0, 900, 0)), op.hinge(12, (gates.at(1) - 78, gates.Y1, 440), (0, 0, 1), 122, (0, 0.6))], ao=big, note="Plug-in cards of the Standard Modular System, as in the whole machine. Which card is where is not copied from a real gate."),
+        P("sms_card", "SMS card", one, [mv(12, (170, 0, 0), (0.6, 1))], parent="gate_b", ao=mid, note="A few circuits made of separate transistors, resistors and capacitors, with 16 contacts at the end."),
+        P("gate_g", "Card gate G", wired, [mv(11, (0, 900, 0)), op.hinge(12, (gates.at(6) + 60, gates.Y1, 440), (0, 0, 1), -78, (0.3, 0.6))], ao=big, note="The back of a card gate: square pins, and yellow wires wrapped round them by machine."),
+        P("tail_gate", "Tail gate", tail, [mv(11, (0, 780, 0)), mv(12, (-240, 0, 0), (0, 0.3)), op.hinge(12, (gates.at(7) + 20, gates.Y1, 440), (0, 0, 1), -62, (0.3, 0.6))], ao=big, note="All cables of the console come in here: twelve signal connectors of 40 wires each, which customer engineers call biscuits, and three power connectors at the foot."),
+        P("power_gate", "Power supply", supply, [mv(11, (0, 440, 0)), mv(12, (330, 0, 0), (0, 0.35)), op.hinge(12, (gates.at(0) - 78, gates.Y1, 440), (0, 0, 1), 105, (0.35, 0.7))], ao=big, note="It stands in place A. The manual gives the place; how it looks is in part our estimate."),
     ]  # fmt: skip
     return {"parts": parts, "steps": STEPS, "replaces": ["console"], "at": (0, 0, 0)}

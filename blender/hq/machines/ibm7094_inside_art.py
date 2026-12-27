@@ -1,4 +1,4 @@
-"""Printed matter for the inside of the 7151 console: pins, wires, small parts and cards, drawn by a rule."""
+"""Printed matter for the inside of the 7151 console: pins, wires, and small parts, drawn by a rule."""
 
 import random
 
@@ -71,35 +71,12 @@ def components(k):
     return p.done()
 
 
-def cube(k):
-    """Two rows of plug-in cards in one of the eight rear gates."""
-    rnd = random.Random(8)
-    w, h = 150, 280
-    p = ink.Pic(w, h, k, "#1f1d1b")
-    for r in range(4):
-        for c in range(11):
-            x, y = 4 + 13 * c, 5 + 69 * r
-            if rnd.random() < 0.08:
-                continue
-            p.rect(x, y, x + 2.4, y + 58, rnd.choice(("#9a7743", "#8a6838", "#a5834e")))
-            p.rect(x, y + 1, x + 7, y + 6, "#c9b98d")
-            for i in range(6):
-                yy = y + 9 + 8 * i
-                p.rect(
-                    x + 2.4,
-                    yy,
-                    x + rnd.choice((6, 8, 9.5)),
-                    yy + 5,
-                    rnd.choice(("#b6b8b8", "#7d4f31", "#2a2a2c", "#8e9396")),
-                )
-    return p.done()
-
-
 def inside(a):
     """The sheet of the openable version."""
     s = ink.Sheet("ibm7094_in", 1664, 896, FLAT)
     s.feed()
     s.add("relays", relays(1.8), 0.6)
     s.add("components", components(1.6), 0.6)
-    s.add("cube", cube(1.6), 0.6)
-    return {"in": s.save(a)}
+    from machines import ibm7094_gates
+
+    return {"in": s.save(a), **ibm7094_gates.sheet(a)}

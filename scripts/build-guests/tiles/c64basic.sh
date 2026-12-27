@@ -18,31 +18,16 @@
 # every reset. To rebuild from source instead: build-vice-native.sh c64basic
 # (stanza vice-native.d/c64basic.sh), which compiles the same fork pin.
 #
-# THE GOLDEN. A checkpoint, the binary that reads it and the machine args it
-# was captured under are ONE combination (AGENTS.md rule 6). The bake runs the
-# staged binary with the fixture's VICE_NATIVE_ARGS in a namespaced rig
-# (/data/vms/sandbox/<KH_SESSION>/bake, killed through clone-guard), waits on
-# the framebuffer for READY (fb-wait.py, never a sleep), takes `SAVEST` over
-# vicectl, then restores it in a FRESH process exactly the way the launcher
-# does (-moncommands undump + -initbreak ready) and compares the two frames.
-# Only a restore that reproduces the captured frame is installed, under a temp
-# name and then renamed; an existing golden is only replaced with --force, and
-# the replaced one is kept as golden.vsf.prev. checkpoint-guard refuses relaunch stations, so
-# this is the guard for this one.
+# THE GOLDEN is captured and proven by the shared vice-bake.sh.
 # =============================================================================
 set -euo pipefail
 # labrun runs under umask 077; the station and asset trees are 755 like every other.
 umask 022
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO="$(cd "$HERE/../../.." && pwd)"
 ID=c64basic
 SRC=/data/vms/streamhost/assets/c64/vice-native
 OUT=/data/vms/streamhost/assets/$ID/vice-native
-ST=/data/vms/streamhost/stations/$ID
-FIXTURE="$REPO/streamhost/stations/$ID/station.env.fixture"
-BAKE="/data/vms/sandbox/${KH_SESSION:?KH_SESSION not set — run under labrun from a wt.sh sandbox}/bake"
-FBWAIT="$REPO/scripts/dev/fb-wait.py"
 
 say() { printf '\n== %s\n' "$*"; }
 die() {
@@ -72,99 +57,9 @@ stage() {
   echo "  x64sc sha256 $want (== c64)"
 }
 
-# The machine args the exhibit runs with, read from the fixture so the bake
-# and the serve path are one command line.
-machine_args() {
-  local v
-  v="$(sed -n 's/^VICE_NATIVE_ARGS=//p' "$FIXTURE" | tail -1)"
-  [ -n "$v" ] || die "no VICE_NATIVE_ARGS in $FIXTURE"
-  eval "ARGS=($v)"
-}
-
-rig_up() { # rig_up <dir> [restore.vsf]
-  local d="$1" rest=()
-  clone-guard assert-path "$d" >/dev/null
-  mkdir -p "$d/home/.local/state/vice"
-  cp -f "$OUT/bin/x64sc" "$d/x64sc" # a private copy: never under a station's asset dir
-  rm -f "$d/ctl.sock" "$d/fb.shm"
-  if [ -n "${2:-}" ]; then
-    printf 'undump "%s"\nx\n' "$2" >"$d/restore.mon"
-    rest=(-moncommands "$d/restore.mon" -initbreak ready)
-  fi
-  # env -C, not a (cd …) subshell: $! must be the emulator itself (env and
-  # setsid both exec), or the guarded kill takes a wrapper and orphans VICE.
-  env -C "$d" HOME="$d/home" VICE_SHM_PATH="$d/fb.shm" VICE_CTL_SOCK="$d/ctl.sock" \
-    ${2:+VICE_SHM_HOLD_RESTORE=1} setsid "$d/x64sc" -directory "$OUT/share/vice" -sounddev dummy \
-    ${rest[@]+"${rest[@]}"} "${ARGS[@]}" >"$d/vice.log" 2>&1 </dev/null &
-  echo $! >"$d/vice.pid"
-  # A cold boot must CHANGE (blank -> banner) and then settle; a restore with
-  # VICE_SHM_HOLD_RESTORE publishes the restored scene as its first frame, so
-  # it can only settle.
-  local cond=(--change)
-  [ -n "${2:-}" ] && cond=()
-  python3 "$FBWAIT" --shm "$d/fb.shm" ${cond[@]+"${cond[@]}"} --settle 2 --timeout 60 --out "$d/frame.png" >&2
-}
-
-vicectl() { # vicectl <sock> <verb line>
-  python3 - "$1" "$2" <<'PY'
-import re, socket, sys
-s = socket.socket(socket.AF_UNIX)
-s.settimeout(30)
-s.connect(sys.argv[1])
-buf = b""
-while b"\n" not in buf:
-    buf += s.recv(256)
-s.sendall(b"9 " + sys.argv[2].encode() + b"\n")
-buf = b""
-while not re.search(rb"^9 (OK|ERR).*$", buf, re.M):
-    buf += s.recv(4096)
-print(buf.decode().strip())
-sys.exit(0 if b"9 OK" in buf else 1)
-PY
-}
-
+# The checkpoint: cold boot, SAVEST, restore proof, install (vice-bake.sh).
 bake() {
-  local force="${1:-0}"
-  [ -x "$OUT/bin/x64sc" ] || die "nothing staged at $OUT — run: $0 stage"
-  if [ -f "$ST/sta/golden.vsf" ] && [ "$force" != 1 ]; then
-    echo "  $ST/sta/golden.vsf exists and is kept; --force rebakes it (the old one becomes golden.vsf.prev)"
-    return 0
-  fi
-  machine_args
-  say "bake: cold boot ${ARGS[*]} -> READY"
-  clone-guard kill-pidfile "$BAKE/cold/vice.pid" >/dev/null 2>&1 || true
-  clone-guard kill-pidfile "$BAKE/restored/vice.pid" >/dev/null 2>&1 || true
-  rm -rf "$BAKE"
-  mkdir -p "$BAKE/cold" "$BAKE/restored"
-  rig_up "$BAKE/cold"
-  vicectl "$BAKE/cold/ctl.sock" "SAVEST $BAKE/golden.vsf"
-  python3 "$REPO/scripts/shmshot.py" "$BAKE/cold/fb.shm" "$BAKE/captured.ppm"
-  clone-guard kill-pidfile "$BAKE/cold/vice.pid" >/dev/null
-  say "prove: restore in a FRESH process, the launcher's way"
-  rig_up "$BAKE/restored" "$BAKE/golden.vsf"
-  python3 "$REPO/scripts/shmshot.py" "$BAKE/restored/fb.shm" "$BAKE/restored.ppm"
-  clone-guard kill-pidfile "$BAKE/restored/vice.pid" >/dev/null
-  # Same geometry, and no more than the cursor cell differs (16x16 at double
-  # size, blinking): anything larger is a restore that did not reproduce READY.
-  python3 - "$BAKE/captured.ppm" "$BAKE/restored.ppm" <<'PY'
-import sys
-from PIL import Image, ImageChops
-a, b = (Image.open(p).convert("RGB") for p in sys.argv[1:3])
-if a.size != b.size:
-    sys.exit(f"restore changed the geometry: {a.size} -> {b.size}")
-diff = ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 24 else 0)
-n = sum(1 for v in diff.getdata() if v)
-print(f"  restore proof: {a.size[0]}x{a.size[1]}, {n} px differ (cursor cell is 256)")
-if n > 400:
-    sys.exit("restored frame does not match the captured READY screen")
-PY
-  say "install $ST/sta/golden.vsf"
-  mkdir -p "$ST/sta"
-  install -m 644 "$BAKE/golden.vsf" "$ST/sta/golden.vsf.new"
-  [ -f "$ST/sta/golden.vsf" ] && mv -f "$ST/sta/golden.vsf" "$ST/sta/golden.vsf.prev"
-  mv -f "$ST/sta/golden.vsf.new" "$ST/sta/golden.vsf"
-  sha256sum "$ST/sta/golden.vsf" "$OUT/bin/x64sc"
-  echo "  evidence: $BAKE/cold/frame.png $BAKE/restored/frame.png"
+  if [ "${1:-0}" = 1 ]; then bash "$HERE/vice-bake.sh" "$ID" --force; else bash "$HERE/vice-bake.sh" "$ID"; fi
 }
 
 force=0

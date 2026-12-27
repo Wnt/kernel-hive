@@ -4,73 +4,38 @@ import random
 
 from art import Image
 
+from machines import ibmz14_inpic as inpic
 from machines.ibmz14_art import pack
 from machines.ibmz14_pic import Pic, look
 
-SIZE = (2560, 2048)
+SIZE = (2560, 4096)
 FLAT = {
-    "in_pcb": ((26, 92, 66), 0.45, 0.0),
-    "in_copper": ((190, 120, 84), 0.32, 0.5),
+    "in_pcb": ((14, 84, 56), 0.45, 0.0),
+    "in_copper": ((196, 122, 82), 0.32, 0.45),
     "in_black": ((24, 24, 26), 0.5, 0.0),
+    "in_black2": ((40, 40, 44), 0.5, 0.0),
+    "in_white": ((228, 228, 222), 0.5, 0.0),
+    "in_blue": ((92, 142, 222), 0.42, 0.0),
+    "in_blue2": ((62, 104, 184), 0.45, 0.0),
+    "in_alu": ((206, 208, 208), 0.32, 0.45),
+    "in_alu2": ((170, 173, 174), 0.4, 0.45),
+    "in_zinc": ((160, 174, 178), 0.42, 0.35),
+    "in_bright": "bright",
+    "in_tin": ((186, 184, 172), 0.35, 0.3),
+    "in_gold": ((196, 166, 92), 0.35, 0.4),
+    "in_die": ((176, 128, 82), 0.12, 0.7),
+    "in_cap": ((198, 180, 160), 0.5, 0.15),
+    "in_hose": ((38, 38, 42), 0.6, 0.0),
+    "in_foam": ((44, 43, 50), 0.95, 0.0),
+    "in_core": ((74, 76, 82), 0.5, 0.1),
+    "in_beige": ((176, 146, 106), 0.5, 0.0),
+    "in_yellow": "yellow",
+    "in_red": "red",
+    "in_olive": ((84, 92, 44), 0.45, 0.0),
     "in_steel": "steel",
     "in_dark": "dark",
 }
-CAGE, BOARD, DIMM = (656, 180), (656, 232), (200, 60)
-LID, FLANK, FINS, CARD, TOP = (616, 520), (520, 289), (620, 520), (240, 160), (492, 480)
-
-
-def cage(k):
-    """Steel cover over the fanout cards: a row of vents near the front, small rivets behind. The front is at the lower edge."""
-    w, h = CAGE
-    p = Pic(w, h, k, "steel")
-    p.box(506, 0, w, h, "zinc")
-    p.box(570, 104, 634, 140, "yellow")
-    p.warn(620, 122, 24)
-    p.print_lines(574, 108, 604, 136, 4, "ink", 2)
-    for i in range(12):
-        x = 22 + i * 41
-        p.grid(x - 13, 22, x + 13, 56, 4.6, 4.6, 3.6, 3.6)
-        for z in (80, 84, 150):
-            p.disc(x - 12, z, 1.8, "dark")
-    p.line([(0, 66), (506, 66)], "steel2", 0.8)
-    return p
-
-
-def board(k):
-    """The drawer's board where it lies open, between the fanouts and the memory; x from the left as seen from the front."""
-    w, h = BOARD
-    p = Pic(w, h, k, ((24, 88, 62), 0.42, 0.0))
-    rnd = random.Random(14)
-    for i in range(240):
-        x, z, n = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(10, 60)
-        way = rnd.choice(((1, 0), (0, 1), (0.7, 0.7)))
-        p.line([(x, z), (x + n * way[0], z + n * way[1])], ((34, 106, 76), 0.42, 0.0), 0.7)
-    for i in range(9):  # copper coloured coils left of the control module
-        p.box(
-            84 + 14 * (i % 3) + 8 * (i // 3),
-            20 + 24 * (i // 3) + 3 * (i % 3),
-            95 + 14 * (i % 3) + 8 * (i // 3),
-            25 + 24 * (i // 3) + 3 * (i % 3),
-            ((178, 104, 70), 0.35, 0.4),
-            1,
-        )
-    for i in range(160):
-        x, z = rnd.uniform(0, w), rnd.uniform(0, h)
-        p.box(x, z, x + rnd.choice((2, 3)), z + 1.4, ((150, 142, 126), 0.45, 0.2))
-    p.box(500, 10, 640, 90, "black")
-    p.honey(505, 14, 636, 86, 9, 2.6, "void")
-    p.box(140, 30, 146, 90, "white")
-    p.box(60, 22, 72, 74, "black2")
-    return p
-
-
-def dimm(k):
-    p = Pic(*DIMM, k, ((30, 30, 32), 0.42, 0.1))
-    p.box(8, 6, 192, 52, ((42, 42, 45), 0.4, 0.2), 2)
-    p.box(40, 18, 128, 42, "white")
-    p.bars(46, 30, 122, 40, 6)
-    p.print_lines(46, 20, 122, 28, 2)
-    return p
+LID, FLANK, FINS, TOP = (616, 520), (520, 289), (620, 520), (492, 480)
 
 
 def lid(k):
@@ -110,23 +75,6 @@ def fins(k):
     return p
 
 
-def card(k):
-    """Side of an I/O card. No photograph shows one: a plain board with one heat sink, ESTIMATE."""
-    w, h = CARD
-    p = Pic(w, h, k, ((26, 90, 64), 0.45, 0.0))
-    p.box(90, 60, 160, 124, "black", 2)
-    for i in range(12):
-        p.box(93 + i * 5.6, 62, 95.4 + i * 5.6, 122, "steel2")
-    for x, z in ((40, 30), (40, 70), (40, 110), (186, 40), (186, 86)):
-        p.box(x - 12, z - 10, x + 12, z + 10, "black", 1)
-    rnd = random.Random(8)
-    for i in range(60):
-        x, z = rnd.uniform(4, w - 8), rnd.uniform(4, h - 8)
-        p.box(x, z, x + 3, z + 1.6, "steel2")
-    p.box(w - 8, 20, w, 130, "gold")
-    return p
-
-
 def top(k):
     w, h = TOP
     p = Pic(w, h, k, ((54, 54, 57), 0.5, 0.1))
@@ -142,13 +90,10 @@ def top(k):
 
 def artwork(a):
     made = {
-        "cage": cage(2.4),
-        "board": board(2.4),
-        "dimm": dimm(2.4),
+        **inpic.pictures(),
         "lid": lid(1.1),
         "flank": flank(1.1),
         "fins": fins(1.7),
-        "card": card(2.0),
         "top": top(1.1),
     }
     done = sorted(((n, *p.done()) for n, p in made.items()), key=lambda t: -t[1].height)
@@ -170,5 +115,5 @@ def artwork(a):
         flat[n] = ((x + 12) / w, 1 - (y + 12) / hh)
     print("[hq] ibmz14 inside atlas", w, hh)
     sheet.save(f"{a}/ibmz14_inside.png")
-    shine.save(f"{a}/ibmz14_inside_shine.png")
+    shine.resize((w // 2, hh // 2), Image.LANCZOS).save(f"{a}/ibmz14_inside_shine.png")
     return {"z14_in": out, "z14_in_flat": flat}

@@ -68,12 +68,22 @@ The small green lamps on the I/O cards are printed, not lit. The console tray sw
 
 ## Inside
 
+- **Guide z13**: IBM Redbooks, "IBM z13 Technical Guide", SG24-8251 (the generation before, same frames and cooling).
+- **Cards**: IBM slides on the I/O cards of the z15, with photographs of the opened FICON Express16S+ (a card of the z14) and of the Crypto Express7S.
+
 | Item | Source | Grade |
 |---|---|---|
-| Processor drawer from above | Guide fig. 2-5, scaled on the 656 mm of its front: cage of the fanouts, storage controller, processor modules under copper cold plates, water line, 25 memory slots, blue latches left out | SCALED; heights ESTIMATE |
-| One socket and one memory slot are empty after their parts are lifted out | | |
-| Bodies of all other drawers | plain boxes, 440 to 560 mm deep | ESTIMATE |
-| I/O card | board of 240 x 160 mm with a heat sink | ESTIMATE, no photograph |
-| Radiator | Guide fig. 2-28 shows fins and pipe bends behind the blowers | ESTIMATE of size |
-| Order of the steps | doors, console, then drawers forwards, rear last; no service manual was found | ESTIMATE |
-| Ten cores at 5.2 GHz, up to six processor modules and 25 memory modules a drawer | Guide, chapter 2 | |
+| Processor drawer from above: cage of the fanout cards and its cover, cast beam, board, six processor modules, storage controller, 25 memory modules in five groups, the block in the places without memory, ten regulator cards with blue latches | Guide fig. 2-5, scaled on the 656 mm of the drawer's front | SCALED |
+| Heights in the drawer | Guide fig. 2-6, the drawer from behind | SCALED, within about 10 mm |
+| Water line: square pipe, twelve hoses, two bent pipes, six cold plates with their black clamps | Guide fig. 2-5 | SCALED; screws and springs ESTIMATE |
+| Processor module, its cap, its chip of 25.3 x 27.5 mm; heat sink of the storage controller | Guide fig. 2-13 and text | SCALED |
+| Fanout, service and regulator cards | places and fronts: Guide fig. 2-5 to 2-7 | parts on the boards ESTIMATE, no photograph found |
+| Memory module | top edge: Guide fig. 2-5 | its side ESTIMATE, no photograph found |
+| Cover of the open part of the drawer | the photograph shows the drawer without it | ESTIMATE |
+| FICON Express16S+ card | Cards, photograph; scaled on the 160 mm of its front plate | SCALED |
+| Crypto Express card | Cards, photograph of the 7S; the z14 has the 6S | SCALED, colours and form from the sister |
+| Blower with its wheel, radiator with fins and pipe bends, pump | Guide fig. 2-28 and Guide z13 fig. 2-26, drawings | sizes and colours ESTIMATE |
+| Bodies of servers, batteries, converters and of the drawers that stay in | plain boxes, 440 to 560 mm deep | ESTIMATE |
+| Oscillator cards | they sit at the rear of the frame (Guide fig. 2-10), behind the drawers that come out | not shown apart |
+| Order of the steps | doors, console, rear first, the processor drawer last; no service manual was found | ESTIMATE |
+| Ten cores at 5.2 GHz, up to six processor modules and 25 memory modules a drawer, 672 MB of cache in the storage controller | Guide, chapter 2 | |

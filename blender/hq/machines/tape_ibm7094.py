@@ -25,6 +25,12 @@ def art(a):
     return pic.artwork(a)
 
 
+def open_art(a):
+    from machines import tape_ibm7094_inart
+
+    return tape_ibm7094_inart.sheet(a)
+
+
 def about(name):
     words = name.split("_")
     if words[0] == "lamp":

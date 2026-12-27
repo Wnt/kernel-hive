@@ -342,41 +342,29 @@
     ],
     "4": [
      [
-      -1.9,
-      2.1,
-      3.4
+      -0.7,
+      1.5,
+      -4.9
      ],
      [
-      -0.3,
-      1.15,
-      0.7
+      0,
+      1.0,
+      -0.5
      ]
     ],
     "5": [
      [
-      2.0,
-      2.5,
-      3.6
+      1.7,
+      1.75,
+      -2.6
      ],
      [
-      0.3,
-      0.95,
-      0.9
+      0.45,
+      0.4,
+      -0.75
      ]
     ],
     "6": [
-     [
-      1.7,
-      2.75,
-      2.9
-     ],
-     [
-      0.4,
-      1.35,
-      1.15
-     ]
-    ],
-    "7": [
      [
       1.9,
       1.4,
@@ -388,28 +376,52 @@
       0.8
      ]
     ],
-    "8": [
+    "7": [
      [
-      -0.7,
-      1.5,
-      -4.9
+      -0.9,
+      1.7,
+      3.9
      ],
      [
-      0,
+      -0.25,
+      0.95,
+      0.8
+     ]
+    ],
+    "8": [
+     [
       1.0,
-      -0.5
+      2.3,
+      3.9
+     ],
+     [
+      0.2,
+      1.15,
+      0.9
      ]
     ],
     "9": [
      [
-      -0.5,
-      1.1,
-      -3.4
+      0.25,
+      2.95,
+      2.95
      ],
      [
-      0.3,
-      0.6,
-      -0.6
+      0.05,
+      1.3,
+      0.9
+     ]
+    ],
+    "10": [
+     [
+      0.1,
+      3.24,
+      2.58
+     ],
+     [
+      -0.02,
+      1.31,
+      1.02
      ]
     ]
    }
@@ -441,11 +453,11 @@
    ],
    [
     "Inside",
-    "The processor drawer is laid out after IBM's photograph of it from above."
+    "The processor drawer, its modules, cold plates and water line are laid out after IBM's photographs of it. The FICON card follows IBM's photograph of the z14's own card, the Crypto Express card the one of the next generation."
    ],
    [
     "Estimates inside",
-    "The bodies of the other drawers, the board of the I/O card, the radiator and the backs of all parts."
+    "The parts on the fanout, service and regulator cards, the side of the memory modules, the cover of the processor drawer, the colours of the blower, pump and radiator, and the bodies of the servers, batteries and converters."
    ]
   ],
   "cams": [

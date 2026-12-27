@@ -45,11 +45,29 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `sunos414`, `hpuxvue`, `qnx`, `helenos` | The system's text editor open | |
 | `redstar2`, `redstar3` | Text editor and image editor; the office suite in Red Star 3's dock | |
 | `cpm22` | WordStar 3.3 and Perfect Calc on drive B: `b:`, `ws letter.txt`, `pc` | `lib/kaypro_office_disk.py`, [cpm22.md](../guests/cpm22.md) |
+| `svi328cpm` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi328cpm.md](../guests/svi328cpm.md) |
 | `svi738` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi738.md](../guests/svi738.md) |
 | `minix2` | `mined letter.txt`, the system's own editor | On the paper guide |
 | `xenix` | `vi letter.txt` | On the paper guide |
 | `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |
 | `armeval` | Paper guide: `TWIN` opens Acorn's editor | Added to the disc, [armeval.md](../guests/armeval.md) |
+| `atari800xl` | The Last Word is the first line of the menu, Micro-Painter the third | On `hive.atr`, [atari800xl.md](../guests/atari800xl.md) |
+| `msdoswin1` | Write and Paint | |
+| `win311` | Word 6 | Esc closes "Tip of the Day" first, or the first keys open Help |
+| `os213` | System Editor | |
+| `rhapsody` | TextEdit | |
+| `reactos` | Notepad open | |
+| `aros` | Editor | |
+| `serenityos` | Text Editor | |
+| `symbos` | Notepad | |
+| `kolibrios` | Tinypad; click in its window before typing | |
+| `nokia9300` | Office > Documents | |
+| `alto` | `bravo` opens the editor in about 30 s | |
+| `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
+| `toaruos` | Terminal, then `bim letter.txt`; it has no graphical editor | |
+| `zxspectrum` | Power-on screen; RUN opens Tasword Two | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |
+| `zx81` | A seven-line drawing program to type in, on the paper guide | 1 KB holds nothing more, [zx81.md](../guests/zx81.md) |
+| `cbm8032` | WordPro 4 and VisiCalc 1.70 on the disk in the drive: Shift+Esc, or `dload"visicalc"` | `tiles/cbm-apps.py`, [cbm8032.md](../guests/cbm8032.md) |
 
 `aix432` and `tru64` have the CDE Text Editor on the front panel, one click away.
 `domainos` is hidden from the floor and unstable, so it was left alone.
