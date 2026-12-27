@@ -16,6 +16,8 @@ export const INPUT_LOST = 'keys and clicks do not arrive';
 /** … and when nothing the server sends as a stream comes in any more. */
 export const STREAMS_STOPPED = 'the picture stopped arriving';
 
+/** … when this browser has a decoder that refuses the video (a prefix) … */
+export const NO_DECODE = "this browser does not decode the machine's video";
 /** … when the signal came but no WebTransport session opened … */
 export const UNOPENED_PREFIX = 'not opened: ';
 /** … and when the attempt got no answer at all, as where a network drops UDP. */

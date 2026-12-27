@@ -399,6 +399,7 @@ export const S: Record<string, CSSProperties> = {
   chipStack: {
     position: 'absolute', top: 'calc(max(10px, env(safe-area-inset-top)) + 52px)',
     right: 'max(10px, env(safe-area-inset-right))', zIndex: 59,
+    maxWidth: 'calc(100% - 20px)', boxSizing: 'border-box',
     display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6,
     pointerEvents: 'none',
   },
@@ -409,7 +410,7 @@ export const S: Record<string, CSSProperties> = {
     whiteSpace: 'nowrap',
   },
   chipDot: {
-    width: 7, height: 7, borderRadius: '50%', background: 'currentColor',
+    width: 7, height: 7, borderRadius: '50%', background: 'currentColor', flexShrink: 0,
     boxShadow: '0 0 7px currentColor',
   },
   chipLoad: {
@@ -425,6 +426,8 @@ export const S: Record<string, CSSProperties> = {
   // it never reads as the blue network-ish stall chip.
   chipDecoderFail: {
     background: 'rgba(250,238,236,0.96)', border: '1px solid rgba(178,58,44,0.5)', color: 'var(--danger)',
+    // It quotes the browser's own error: on a phone that takes more than a line.
+    whiteSpace: 'normal', overflowWrap: 'anywhere', borderRadius: 14, maxWidth: '100%', boxSizing: 'border-box',
   },
   bannerDot: {
     width: 8, height: 8, borderRadius: '50%', background: 'currentColor',

@@ -2,6 +2,7 @@
 import { createElement } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NO_DECODE } from './streamClient/closeReason';
 
 interface Primary { onState(up: boolean, why: string): void; onVideoFrame(frame: unknown): void; gone: boolean }
 interface Fallback { onState(state: string, error: string, snap: unknown): void; onTrack(stream: unknown): void; gone: boolean }
@@ -142,6 +143,12 @@ describe('a session that keeps dropping', () => {
     expect([primary.length, fallback.length]).toEqual([2, 1]);
     await act(async () => { last(fallback).onTrack({}); last(fallback).onState('live', '', {}); });
     expect(session.phase).toBe('live');
+  });
+
+  it('a decoder that refuses the video moves it at once', async () => {
+    await act(async () => { last(primary).onState(true, '-'); });
+    await act(async () => { last(primary).onState(false, NO_DECODE); });
+    expect([primary.length, fallback.length, switches().length]).toEqual([1, 1, 1]);
   });
 
   it('a restore does not move it', async () => {
