@@ -281,20 +281,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'A flat screen on a small foot with the computer behind it became an ordinary sight on desks about ten years later.',
     ],
   },
-  blade1000: {
-    short: 'The first computer with the UltraSPARC III processor.',
-    facts: [
-      ['Year', '2000'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processors', 'One or two UltraSPARC III, 600 to 900 MHz'],
-      ['Memory', 'Up to 8 GB'],
-      ['Connections', 'USB, FireWire and Fibre Channel'],
-    ],
-    story: [
-      'The Sun Blade 1000 was announced in October 2000 as the first system built on the UltraSPARC III. The name sounds like a thin card in a rack, but this blade is a tower of 254 by 452 by 602 millimetres.',
-      'Its back shows a company opening up. USB and FireWire, which came from the world of PCs and Macs, sit beside a Fibre Channel port for storage networks, and the keyboard and the mouse are USB as well.',
-    ],
-  },
   onyx: {
     short: 'A graphics supercomputer the size of a refrigerator, built to draw whole worlds in real time.',
     facts: [
