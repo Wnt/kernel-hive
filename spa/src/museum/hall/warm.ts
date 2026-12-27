@@ -31,9 +31,9 @@ function uploadsOf(renderer: WebGLRenderer) {
 }
 
 /** developed: the hall is drawn on a picture that goes through the darkroom first. `atOnce`: nothing is on the
- *  screen yet that could stop. */
+ *  screen yet that could stop. `waited`: a visitor asked for it, and it goes before the rest. */
 export async function warm(
-  root: Object3D, scene: Scene, renderer: WebGLRenderer, camera: PerspectiveCamera, developed: boolean, stopped: () => boolean, atOnce = false,
+  root: Object3D, scene: Scene, renderer: WebGLRenderer, camera: PerspectiveCamera, developed: boolean, stopped: () => boolean, atOnce = false, waited = false,
 ) {
   root.updateMatrixWorld(true);
   const meshes: Mesh[] = [];
@@ -64,8 +64,8 @@ export async function warm(
     for (const texture of textures) renderer.initTexture(texture);
     for (const mesh of meshes) draw(mesh);
   } else {
-    for (const texture of textures) if (!stopped()) await uploadsOf(renderer).send(texture, stopped);
-    for (const mesh of meshes) if (!stopped()) await inLine(() => { if (!stopped()) draw(mesh); });
+    for (const texture of textures) if (!stopped()) await uploadsOf(renderer).send(texture, stopped, waited);
+    for (const mesh of meshes) if (!stopped()) await inLine(() => { if (!stopped()) draw(mesh); }, false, waited);
   }
   if (LEAN && !stopped()) keepOnCard(root, renderer);
   point.dispose();

@@ -161,7 +161,7 @@ export class ExactModels {
     private scene: Scene,
     private shelf: TextureShelf,
     private changed: () => void,
-    private warmed: (root: Object3D, signal?: AbortSignal) => Promise<void>,
+    private warmed: (root: Object3D, signal?: AbortSignal, waited?: boolean) => Promise<void>,
   ) {
     this.pmrem = new PMREMGenerator(renderer);
     this.dark = this.pmrem.fromScene(new Scene(), 0, 0.1, 100, { size: LIGHT_SIZE });
@@ -474,7 +474,7 @@ export class ExactModels {
     if (!exact) throw new Error(`${machine.id} is not there to open`);
     const kit = new Kit(await fetchModel(`hq/${unit}.open.glb`));
     this.dress(exact, kit.scene, true);
-    await this.warmed(kit.scene);
+    await this.warmed(kit.scene, undefined, true);
     return kit;
   }
 
