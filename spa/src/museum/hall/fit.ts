@@ -12,6 +12,8 @@ const WHOLE: Part = [0, 0, 1, 1];
 const CUT: Record<string, Part> = {
   // Text or a menu to the very edge, on a tube whose picture runs on behind its bezel: all of it in sight.
   svi328cpm: [-0.032, -0.032, 1.064, 1.064], star: [-0.032, -0.032, 1.064, 1.064], amiga: [-0.012, -0.012, 1.024, 1.024],
+  // GEOS stands inside a black border, whose outermost dots a real set hides behind the bezel.
+  c64: [0.05, 0.05, 0.9, 0.9],
 };
 
 /** How much wider than high the glass is. */

@@ -15,6 +15,7 @@ import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import { boardFor } from './board';
 import MachineKeyboard from './board/MachineKeyboard';
 import type { Hall } from './hall/engine';
+import { useGuideAside } from './guideAside';
 import { pressButton } from './buttonKeys';
 import { heard } from './hall/liveStream';
 import Icon from './icons';
@@ -67,6 +68,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   const drawing = deviceDrawingFor(vm.id);
   /** A few buttons under a tall screen are large enough as they are. */
   const turnable = Boolean(drawing && !drawing.parts && !drawing.buttons);
+  const { hand: guideHand, ...guide } = useGuideAside(hall, part, vm.id);
   const directTouch = drawing?.touch === 'stream';
   const live = phase === 'live';
   // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
@@ -131,12 +133,13 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
         pressButton(vm.id, id, latest.current.control);
       } },
       keys,
+      guide: guideHand,
     }));
     return () => {
       stop();
       hall.rise();
     };
-  }, [canvas, controller, glass, hall, part, trackpadRef, vm.id]);
+  }, [canvas, controller, glass, guideHand, hall, part, trackpadRef, vm.id]);
 
   usePicture(hall, glass, session);
   useEffect(() => {
@@ -207,10 +210,16 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
             <Icon name="keyboard" />
           </button>
         )}
+        {guide.offered && (
+          <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Guide" title="Guide" aria-pressed={guide.shown} onClick={() => guide.toggle(!guide.shown)}>
+            <Icon name="guide" />
+          </button>
+        )}
         <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Full page" title="Full page" onClick={onFull}>
           <Icon name="full" />
         </button>
       </div>
+      {guide.words && <p className="museum-heard" aria-live="polite">{guide.words}</p>}
       {holding && <p className="museum-pill museum-hold" style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>Hold to step back</p>}
       {!paused && <TurnNotice turn={turn} name={vm.displayName} />}
       {!holding && !paused && !turn.blocked && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}

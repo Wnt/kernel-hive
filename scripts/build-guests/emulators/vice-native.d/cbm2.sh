@@ -30,16 +30,13 @@ VICE_ROM_REQUIRED=(
 # 1408x1056 window did not fit an 800x600 X root. Host-native there is no root
 # at all, so the native surface simply IS the stream — same glyph size the
 # visitor sees today, at a quarter of the encode cost of doubling.
-VICE_GATE_ARGS=(-model 610 -pal)
+VICE_GATE_ARGS=(-model 610 -pal -CRTCfilter 0 -CRTCcontrast 1000)
 # MEASURED off the shm mapping 2026-08-16: 1 498 176 B = 64 + 704*532*4.
 VICE_GEOM_EXPECT=704x532
-# A DARK machine: green text on black, measured 1 649 lit and 3 031
-# non-dominant on a 374 528-pixel surface. Both floors are therefore small, and
-# they are not redundant — "lit" counts pixels above the brightness threshold,
-# "non-dominant" also counts the CRT filter's near-black blend pixels around
-# every glyph. Floors sit at ~60 % of measured.
-VICE_GATE_FLOOR=1000
-VICE_GATE_INK_FLOOR=1800
+# A DARK machine: green text on black, measured 1 004 pixels of ink on a
+# 374 528-pixel surface in 2 colours. Both floors are therefore small, ~60 % of measured.
+VICE_GATE_FLOOR=600
+VICE_GATE_INK_FLOOR=600
 VICE_GATE_CYCLES=20000000
 # THE POSITION GATE, kept from the bridged builder. Measured ink bbox is
 # rows 65..145, cols 31..296 (banner, "ready." and the cursor). Containment
