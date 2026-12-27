@@ -317,6 +317,7 @@ export class Seat {
     const turned = this.turned && aspect < 1;
     const { made, bare } = this;
     if (made?.desk !== this.desk || made.aspect !== aspect || made.turned !== turned || made.bare !== bare) {
+      this.goal.near = NEAREST; // a printer used before this machine may have left its own
       if (this.pose) this.pose(this.goal, aspect);
       else lookAtDesk(bare ? { ...this.desk, keys: [] } : this.desk, aspect, this.goal, turned);
       if (!made || (!this.pose && made.turned === turned && made.bare === bare)) this.eye.quaternion.copy(this.goal.quaternion);
