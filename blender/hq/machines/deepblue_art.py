@@ -2,6 +2,7 @@
 photographs. All drawn here."""
 
 import math
+import random
 
 import art
 from art import Image, ImageDraw
@@ -53,17 +54,46 @@ def breaker(p, x0, z0, x1, z1):
 
 
 def thin_face(right):
-    """One of the two nodes in a drawer: IBM's figure 3-3 in volume 3."""
+    """Face of a thin node as IBM's film of the open machine shows it: the parts of figure 3-3, but the window is a sheet with round holes in shifted rows,
+    and leads and boards show dimly behind it. What lies behind which hole is ESTIMATE."""
     w, h = lay.THIN
     p = Pic(w, h, K, RACK)
-    c = w / 2 + (-8 if right else 8)
-    p.box(c - 115, 10, c + 115, h - 12, RACK2, 0.5, "dark", 0.8)
-    top = h - 28
-    vents(p, 8, 11, c - 107, top)
-    q = (c + 38, top - 38, c + 68, h)
-    vents(p, 8, 11, c + 17, top, ((c, top - 46, c + 66, h),))
-    breaker(p, q[0] + 4, top - 32, q[0] + 24, top)
-    lamp_holes(p, (w / 2 + lay.GREEN[0], lay.GREEN[1]), (w / 2 + lay.YELLOW[0], lay.YELLOW[1]))
+    c, top, r = w / 2 + (-8 if right else 8), h - 28, random.Random(5 if right else 4)
+    p.box(c - 115, 10, c + 115, h - 12, ((40, 39, 43), 0.42, 0.15), 0.5, "dark", 0.8)
+    p.box(c - 115, h - 15, c + 115, h - 12, "dark")  # the window lies a little behind the cover
+    lead = [
+        (
+            r.uniform(-90, -20),
+            r.uniform(30, 120),
+            r.uniform(-0.5, 0.5),
+            r.choice(((40, 21, 22), (37, 31, 23), (29, 30, 33))),
+        )
+        for _ in range(5)
+    ]
+
+    def behind(x, z):
+        for a, b, k, col in lead:
+            if x < c + 6 and abs(z - b - k * (x - c - a)) < 4:
+                return col
+        if x < c - 40 and z < 44:
+            return (33, 17, 19)
+        if c + 20 < x < c + 74 and 60 < z < top - 40:
+            return (16, 23, 20)
+        return (9, 9, 11)
+
+    step, j, z = 6.3, 0, 15.5
+    keep = (c + 39, top - 36, c + 65, h)
+    lamps = [(w / 2 + a, b) for a, b in (lay.GREEN, lay.YELLOW)]
+    while z < h - 18:
+        x = c - 110.5 + (step / 2 if j % 2 else 0)
+        while x < c + 112:
+            if not (keep[0] < x < keep[2] and z > keep[1]) and all(math.hypot(x - a, z - b) > 8 for a, b in lamps):
+                g = r.uniform(0.75, 1.2)
+                p.disc(x, z, 2.35, (tuple(int(v * g) for v in behind(x, z)), 0.6, 0.0))
+            x += step
+        j, z = j + 1, z + step * 0.866
+    breaker(p, c + 42, top - 32, c + 62, top)
+    lamp_holes(p, *lamps)
     out = w - 9 if right else 9
     for z in (32, h - 43):
         screw(p, out, z, 4.4)

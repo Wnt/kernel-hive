@@ -91,8 +91,8 @@ found, so the look of the 1997 card is still ESTIMATE.** Scale: 21 contacts of t
 
 ### Faces of the nodes
 FILM also shows the open frame from the front. Its nodes are the thin ones of V3 figure 3-3: a large and a small screw at each side, handle in the middle, breaker at the top
-right. The open model therefore has round holes in shifted rows (pitch 6.3, SCALED), a bright knob at the breaker, and dim parts behind the holes (ESTIMATE). The closed model
-keeps its square holes and grey knob. Wide nodes are not in the film and keep the older face.
+right. The closed and the open model therefore share one face with round holes in shifted rows (pitch 6.3, SCALED), a bright knob at the breaker, and dim parts behind the holes
+(ESTIMATE). Wide nodes are not in the film and keep the older face.
 
 ## Rear
 The open model draws the rear, the cables and the empty place of the node in more detail than the closed one (deepblue_inrear.py, deepblue_inrart.py). SISTER = photographs of a

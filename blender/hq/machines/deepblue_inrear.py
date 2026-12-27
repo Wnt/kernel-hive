@@ -10,6 +10,7 @@ from machines import deepblue_inrart as pic
 from machines import deepblue_layout as lay
 from machines import deepblue_units as unit
 from machines.deepblue_inkit import SLOT, lean
+from machines.deepblue_units import stub
 
 D = lay.BACK
 TOP = lay.SWITCH_Z + 41  # middle of the switch jacks
@@ -106,25 +107,6 @@ def cable(s, pts, r, sleeves=(), n=6, tol=2.3):
     for a, b, col in sleeves:
         hose(s, part(way, a, b), r + 1.0, col, n)
     return way
-
-
-def stub(s, x, y, z, r, a, b, col, axis="y", n=8):
-    """Short round piece along an axis from a to b, closed at a only: the far end sits in something."""
-    old = s.m
-    s.m = old @ Matrix.Translation({"y": (x, 0, z), "x": (0, y, z), "z": (x, y, 0)}[axis])
-    put = {"y": lambda c, q, d: (q, d, c), "x": lambda c, q, d: (d, c, q), "z": lambda c, q, d: (c, q, d)}[axis]
-    k = [
-        s._add([put(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), d) for i in range(n)])
-        for d in (a, b)
-    ]
-    up = a < b
-    for i in range(n):
-        j = (i + 1) % n
-        q = [k[0] + i, k[0] + j, k[1] + j, k[1] + i]
-        s.poly(q if up else q[::-1], col)
-    cap = [k[0] + i for i in range(n)]
-    s.poly(cap[::-1] if up else cap, col)
-    s.m = old
 
 
 def ring(s, p, d, r, wide, col, n=10, knob=False, loose=True):
@@ -564,18 +546,10 @@ def sheeted(s, q, tiles=1):
     s.poly([n, n + 1, n + 2, n + 3], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
 
 
-def screws(s, frame, apart=None):
+def screws(s, frame):
     """Captive screws of the thin nodes, standing out of their faces: large ones to the frame, small ones to the node (volume 3, figure 3-3)."""
     w, h = lay.THIN
     for slot, kind, x, z in lay.nodes(frame):
-        if (
-            kind == "thin"
-        ):  # bright knob at the breaker, as in IBM's film; it covers the grey block of the closed machine
-            t = apart if apart and slot == SLOT and frame == "left" else s
-            t.face(frame)
-            k = x + (44 if x > 0 else 60)
-            stub(t, k, 0, z + 135, 6.3, -lay.FACE - 7, -lay.FACE, "bright", "y", 10)
-            stub(t, k, 0, z + 135, 4.6, -lay.FACE - 13, -lay.FACE - 7, "bright", "y", 8)
         s.face(frame)
         for q in (32, h - 43):
             for a in (-w / 2 + 9, w / 2 - 9) if kind == "thin" else (-lay.PANEL[0] / 2 + 9, lay.PANEL[0] / 2 - 9):

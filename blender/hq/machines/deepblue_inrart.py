@@ -415,66 +415,12 @@ def pictures():
     }  # fmt: skip
 
 
-def thin_front(right):
-    """Face of a thin node as IBM's film of the open machine shows it: the parts of figure 3-3, but the window is a sheet with round holes in shifted rows,
-    and leads and boards show dimly behind it. What lies behind which hole is ESTIMATE."""
-    from machines import deepblue_art as shut
-
-    w, h = lay.THIN
-    p = Pic(w, h, shut.K, shut.RACK)
-    c, top, r = w / 2 + (-8 if right else 8), h - 28, random.Random(5 if right else 4)
-    p.box(c - 115, 10, c + 115, h - 12, ((40, 39, 43), 0.42, 0.15), 0.5, "dark", 0.8)
-    p.box(c - 115, h - 15, c + 115, h - 12, "dark")  # the window lies a little behind the cover
-    lead = [
-        (
-            r.uniform(-90, -20),
-            r.uniform(30, 120),
-            r.uniform(-0.5, 0.5),
-            r.choice(((40, 21, 22), (37, 31, 23), (29, 30, 33))),
-        )
-        for _ in range(5)
-    ]
-
-    def behind(x, z):
-        for a, b, k, col in lead:
-            if x < c + 6 and abs(z - b - k * (x - c - a)) < 4:
-                return col
-        if x < c - 40 and z < 44:
-            return (33, 17, 19)
-        if c + 20 < x < c + 74 and 60 < z < top - 40:
-            return (16, 23, 20)
-        return (9, 9, 11)
-
-    step, j, z = 6.3, 0, 15.5
-    keep = (c + 39, top - 36, c + 65, h)
-    lamps = [(w / 2 + a, b) for a, b in (lay.GREEN, lay.YELLOW)]
-    while z < h - 18:
-        x = c - 110.5 + (step / 2 if j % 2 else 0)
-        while x < c + 112:
-            if not (keep[0] < x < keep[2] and z > keep[1]) and all(math.hypot(x - a, z - b) > 8 for a, b in lamps):
-                g = r.uniform(0.75, 1.2)
-                p.disc(x, z, 2.35, (tuple(int(v * g) for v in behind(x, z)), 0.6, 0.0))
-            x += step
-        j, z = j + 1, z + step * 0.866
-    shut.breaker(p, c + 42, top - 32, c + 62, top)
-    shut.lamp_holes(p, *lamps)
-    out = w - 9 if right else 9
-    for z in (32, h - 43):
-        shut.screw(p, out, z, 4.4)
-        for x in (c - 131, c + 131):
-            if 6 < x < w - 6 and abs(x - out) > 9:
-                shut.screw(p, x, z, 3)
-    p.line([(1, 0), (1, h)] if right else [(w - 1, 0), (w - 1, h)], "dark", 1.2)
-    return p
-
-
 def without_rears(a):
-    """The printed sheet of the closed machine once more, with the pictures that the open one does not use painted over and the faces of the thin nodes redrawn: the same places, a smaller file."""
+    """The printed sheet of the closed machine once more, with the pictures that the open one does not use painted over: the same places, a smaller file."""
     from machines import deepblue_art
 
     rects = deepblue_art.artwork(a)["db"]
-    faces = {"thin_l": thin_front(False).done(), "thin_r": thin_front(True).done()}
-    for layer, n in enumerate(("print", "shine")):
+    for n in ("print", "shine"):
         im = Image.open(f"{a}/deepblue_{n}.png").convert("RGB")
         w, h = im.size
         for k in ("thin_back", "wide_back", "switch_back", "power_back"):
@@ -483,10 +429,6 @@ def without_rears(a):
                 im.getpixel((round(u0 * w) + 30, round((1 - v0) * h) - 4)),
                 (round(u0 * w), round((1 - v1) * h), round(u1 * w), round((1 - v0) * h)),
             )
-        for k, pair in faces.items():
-            u0, v0, u1, v1 = rects[k][0]
-            box = (round(u0 * w), round((1 - v1) * h), round(u1 * w), round((1 - v0) * h))
-            im.paste(pair[layer].convert("RGB").resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS), box)
         if n == "shine":
             im = im.resize((w // 2, h // 2), Image.BOX)
         im.save(f"{a}/deepblue_{n}_open.png")
