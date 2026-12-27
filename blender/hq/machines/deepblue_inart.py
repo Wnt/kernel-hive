@@ -6,6 +6,7 @@ import random
 
 from art import Image
 
+from machines import deepblue_incard as card
 from machines import deepblue_inlay as plan
 from machines import deepblue_inrart as rear
 from machines.deepblue_art import FLAT, ZINC, ZINC2, dsub
@@ -25,6 +26,7 @@ MORE = {
     "tant": ((214, 156, 54), 0.5, 0.0), "steel2": ((150, 152, 150), 0.34, 0.5), "chromate": ((186, 172, 116), 0.32, 0.5), "guide": ((58, 82, 128), 0.5, 0.0), "red": ((176, 38, 34), 0.45, 0.0), "sleeve": ((44, 46, 54), 0.35, 0.0), "ribbon": ((178, 180, 182), 0.55, 0.0),
     "zinc": rear.DULL, "zinc2": ((140, 143, 144), 0.45, 0.2), "nickel": rear.NICKEL, "cable": ((30, 31, 33), 0.34, 0.0), "hood": ((44, 50, 60), 0.42, 0.0), "hood2": ((26, 26, 28), 0.55, 0.0), "tie": ((230, 231, 226), 0.45, 0.0),
     "band": ((78, 80, 83), 0.9, 0.0), "lilac": ((158, 148, 206), 0.45, 0.0), "paper": rear.PAPER, "trim": ((24, 24, 26), 0.6, 0.0), "pale": ((150, 153, 156), 0.5, 0.0), "rack": ((22, 22, 24), 0.5, 0.0), "latch": ((206, 208, 200), 0.5, 0.0),
+    "purple": card.CERAMIC, "brown": card.SOCKETS, "net": card.NET,
 }  # fmt: skip
 
 
@@ -101,7 +103,7 @@ def board(name):
         if tag:
             x, z = (u, v + b / 2 + 3.4) if v + b / 2 + 6 < h else (u, v - b / 2 - 3.4)
             p.text(tag, x, z, 2.6, INK)
-    if name in plan.TONGUE or name in ("adapter", "chess"):
+    if name in plan.TONGUE or name == "adapter":
         fingers(p, *plan.TONGUE.get(name, plan.TONGUE["card"]))
     else:
         for u, v in ((5, 5), (w - 5, 5), (5, h - 5), (w - 5, h - 5)):
@@ -156,16 +158,6 @@ def chip_top(w, h, seed, ground=CHIP, ink=((92, 92, 94), 0.5, 0.0)):
     p = Pic(w, h, 5, ground)
     p.disc(w * 0.13, h * 0.86, min(w, h) * 0.045 + 0.3, ((20, 20, 22), 0.6, 0.0))
     p.print_lines(w * 0.24, h * 0.3, w * 0.8, h * 0.72, 3, ink, seed, min(h * 0.045, 0.6))
-    return p
-
-
-def chess_top():
-    """Lid side of the chess chip's carrier. ESTIMATE."""
-    p = Pic(39, 39, 6, ((104, 94, 100), 0.42, 0.0))
-    p.box(8, 8, 31, 31, GOLD, 0.6)
-    p.box(9.4, 9.4, 29.6, 29.6, ((196, 188, 164), 0.26, 0.6), 0.6)
-    p.print_lines(12, 14, 27, 24, 3, ((96, 90, 78), 0.5, 0.0), 4, 0.8)
-    p.poly([(2, 37), (5, 37), (2, 34)], GOLD)
     return p
 
 
@@ -307,11 +299,11 @@ def pack(sizes, w, h, gap=4):
 
 
 def artwork(a):
-    pics = {n: board(n) for n in plan.BOARDS} | {
+    pics = {n: board(n) for n in plan.BOARDS if n != "chess"} | {
         "cardback": back(*plan.CARD[:2], plan.TONGUE["card"], 41, "chess"), "memback": back(*plan.MEMCARD[:2], plan.TONGUE["memory"], 42, "memory"), "simm": simm(), "t_qfp": chip_top(24, 24, 3), "t_so": chip_top(18, 9, 5),
-        "t_plcc": chip_top(16, 16, 7), "t_tcm": chip_top(28, 28, 8, ((182, 183, 184), 0.3, 0.5), ((120, 120, 122), 0.5, 0.0)), "t_chess": chess_top(), "p_dark": pins(20, 2, "dark"), "p_white": pins(12, 2, ((196, 192, 178), 0.5, 0.0)),
+        "t_plcc": chip_top(16, 16, 7), "t_tcm": chip_top(28, 28, 8, ((182, 183, 184), 0.3, 0.5), ((120, 120, 122), 0.5, 0.0)), "p_dark": pins(20, 2, "dark"), "p_white": pins(12, 2, ((196, 192, 178), 0.5, 0.0)),
         "c_white": cells(3, 8, ((232, 228, 214), 0.5, 0.0)), "c_dark": cells(3, 8, ((24, 24, 26), 0.5, 0.0)), "disk": disk_lid(), "diskback": disk_board(), "ribbon": ribbon(), "riser": riser(), "bulkhead": bulkhead(), "side": side(), "grille": grille(),
-    } | rear.pictures()  # fmt: skip
+    } | card.pictures() | rear.pictures()  # fmt: skip
     rear.without_rears(a)
     done = {n: p.done() for n, p in pics.items()}
     swatch = {}

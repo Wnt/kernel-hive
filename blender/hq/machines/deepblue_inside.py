@@ -1,6 +1,7 @@
 """The inside of one thin node, part by part as IBM's parts catalogue takes it apart (assemblies 26 and 27). Places come from IBM's top view
 (volume 3, figures 1-10 and 1-12), read at 285 x 684 mm: x from its left wall, y from its face inwards, z from its floor. Sources: deepblue.sources.md, "Inside"."""
 
+from machines import deepblue_incard as card
 from machines import deepblue_inlay as plan
 from machines.deepblue_inkit import SLOT, X0, Z0, H, Inner, L, W
 
@@ -182,8 +183,9 @@ def adapter(s):
 
 
 def chess(s, k):
-    """Two of them to a node, eight chips each. Layout and package: ESTIMATE."""
+    """Two of them to a node, eight chips each, after IBM's film of an earlier one."""
     channel_card(s, SLOTS[2 - k], "chess")
+    card.parts(s, k == 0)
 
 
 def disk(s, y):

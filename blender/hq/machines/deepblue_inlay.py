@@ -6,6 +6,8 @@ more). Kinds: see `Inner.stuff` in deepblue_inside.py. Sources: deepblue.sources
 
 import random
 
+from machines import deepblue_incard as card
+
 # --- the thin node: x from its left wall, y from its face inwards, z from its floor -------------------------------------------------
 FLOOR = 14.0  # top of the boards that lie on the floor
 PLANAR = (6.0, 189.0, 273.0, 488.0)  # x, y, width, depth
@@ -77,13 +79,6 @@ ADAPTER = [
     *[("so", 60 + 19 * i, 28, 9, 15, "") for i in range(13)],
 ]  # fmt: skip
 
-# ESTIMATE, only the number of chips is known: eight chess chips in two rows, behind them the chips that speak to the Micro Channel
-CHESS = [
-    *[("pga", 30 + 47 * i, 96 - 46 * j, 39, 39, "") for j in range(2) for i in range(4)],
-    ("qfp", 222, 92, 30, 30, ""), ("qfp", 222, 52, 30, 30, ""), ("qfp", 264, 92, 24, 24, ""), ("plcc", 264, 56, 17, 17, ""), ("osc", 296, 98, 20, 12, ""), ("so", 296, 78, 20, 9, ""), ("so", 296, 60, 20, 9, ""),
-    *[("so", 166 + 15.5 * i, 19, 9, 13, "") for i in range(8)], *[("so", 26 + 22 * i, 18, 15, 8, "") for i in range(6)], ("tant", 300, 42, 9, 6, ""), ("tant", 300, 30, 9, 6, ""), ("tant", 264, 36, 9, 6, ""),
-]  # fmt: skip
-
 # memory card with eight SIMMs leaning in their sockets and three controllers under them
 SIMMS = [(76 + 148 * i, 91 - 17 * j) for i in range(2) for j in range(4)]
 MEMBOARD = [("tcm", 75, 24, 24, 24, "U3"), ("tcm", 150, 24, 24, 24, "U2"), ("tcm", 226, 24, 24, 24, "U1")]
@@ -118,7 +113,7 @@ WATCHCARDS = [
 ]  # fmt: skip
 
 BOARDS = {
-    "planar": (*PLANAR[2:], planar(), 3), "supervisor": (*SUPER[2:], SUPERVISOR, 8), "daughter": (*DAUGHTER[2:], DAUGHTERS, 11), "adapter": (*CARD[:2], ADAPTER, 21), "chess": (*CARD[:2], CHESS, 33),
+    "planar": (*PLANAR[2:], planar(), 3), "supervisor": (*SUPER[2:], SUPERVISOR, 8), "daughter": (*DAUGHTER[2:], DAUGHTERS, 11), "adapter": (*CARD[:2], ADAPTER, 21), "chess": (*CARD[:2], card.table(), 33),
     "memory": (*MEMCARD[:2], MEMBOARD, 14), "switchboard": (*SWITCH[2:], SWITCHBOARD, 17), "psboard": (*POWERCARD, POWERCARDS, 19), "watchboard": (*WATCHCARD, WATCHCARDS, 23),
 }  # fmt: skip
 
@@ -127,7 +122,7 @@ def small(name):
     """Resistors and capacitors in short rows by the chips, where there is room: (u, v, standing, colour). ESTIMATE, as their like on the sister cards."""
     w, h, parts, seed = BOARDS[name]
     r = random.Random(seed)
-    low = 12 if name in ("adapter", "chess", "memory") else 3
+    low = 12 if name in ("adapter", "memory") else 3
     boxes = [
         (p[1] - p[3] / 2 - 2.2, p[2] - p[4] / 2 - 2.2, p[1] + p[3] / 2 + 2.2, p[2] + p[4] / 2 + 2.2) for p in parts
     ]
@@ -136,7 +131,7 @@ def small(name):
     if name == "switchboard":
         boxes.append((0, 400, w, h))
     out = []
-    want = {"planar": 170, "switchboard": 150, "chess": 90, "adapter": 90, "memory": 24}.get(name, 45)
+    want = {"planar": 170, "switchboard": 150, "adapter": 90, "memory": 24}.get(name, 45)
     big = [p for p in parts if p[0] not in ("can", "tant", "screw")]
     for _ in range(4000):
         if len(out) >= want:
