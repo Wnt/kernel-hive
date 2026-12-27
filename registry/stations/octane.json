@@ -4,11 +4,6 @@
   "era_year": 1997,
   "stationDir": "octane",
   "lifecycle": "production",
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the hall: its exact model octane still stands without a station, and the screen has to be joined to it and tried in a browser. The machine runs at /os/octane."
-  },
   "enabled": true,
   "build": {
     "rows": [
@@ -172,7 +167,7 @@
       "the engine model in Open Inventor",
       "the SGI Toolchest"
     ],
-    "blurb": "SGI’s 3D workstation of 1997, built around a crossbar instead of a shared bus. Its desktop holds SGI’s own demos for the machine. Double-click Octane_Intro and press the space bar for fire and sound, watch Egghead snowboard down a mountain, or turn an engine, a head scan and a huge aerial photograph with the mouse.",
+    "blurb": "SGI’s 3D workstation of 1997, built around a crossbar instead of a shared bus. Its desktop holds SGI’s own demos for the machine. Double-click Octane_Intro, move the pointer into its window and press the space bar for fire and sound, watch Egghead snowboard down a mountain, or turn an engine, a head scan and a huge aerial photograph with the mouse.",
     "notes": "See docs/guests/octane.md."
   },
   "emulator": {
@@ -188,8 +183,8 @@
     "touch": false,
     "resetMode": "relaunch",
     "snapshot": null,
-    "mouse": "PASS on the development machine 2026-12-26 (mamectl/1), not yet on labhost: a double click opened Octane_Intro.",
-    "keyboard": "PASS on the development machine 2026-12-26, not yet on labhost: hinv typed in a shell; the space bar in Octane_Intro.",
+    "mouse": "PASS through a visitor's browser on the station, 2026-12-27: the Toolchest opened its menu, all seven demos opened on a double-click, and dragging turned the engine, the cabinet and the head.",
+    "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: hinv and ls typed in a Unix shell; the space bar and Esc in Octane_Intro.",
     "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a plain blue-grey background, and down the right edge the microphone and seven demos with a green cube."
   },
   "migrationExceptions": [],
@@ -198,6 +193,6 @@
     "note": "No network plane and no retronet: the machine’s Ethernet is switched off and the container has only a loopback."
   },
   "notes": [
-    "To open the station: join the hall’s model octane to it, remove `listing`, take octane out of LIT and EXHIBITS in spa/src/museum, and make posters/octane/screen.webp its desktop.webp."
+    "The 3D hall has had the exact model octane since 2026-12. Listed since 2026-12-27. Left to the next hall round: take octane out of LIT and EXHIBITS in spa/src/museum."
   ]
 }
