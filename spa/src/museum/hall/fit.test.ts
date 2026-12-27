@@ -1,6 +1,6 @@
-import { Texture } from 'three';
+import { MeshStandardMaterial, Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
-import { partOn, sizeOf } from './fit';
+import { darkOutside, partOn, sizeOf } from './fit';
 
 const picture = (width: number, height: number) => new Texture({ width, height } as HTMLCanvasElement);
 
@@ -28,5 +28,32 @@ describe('the part of a picture that fills the glass', () => {
     expect(partOn('freedos', picture(720, 400))).toEqual([0, 0, 1, 1]);
     expect(partOn('macosx', picture(1024, 768))).toEqual([0, 0, 1, 1]);
     expect(partOn('macosx', null)).toEqual([0, 0, 1, 1]);
+  });
+});
+
+describe('the picture of the two round tubes of the CDC 6600', () => {
+  const lit = (id: string) => {
+    const material = new MeshStandardMaterial();
+    const shader = { fragmentShader: '#include <emissivemap_fragment>' } as WebGLProgramParametersWithUniforms;
+    darkOutside(material, id);
+    material.onBeforeCompile(shader, null as unknown as WebGLRenderer);
+    return { text: shader.fragmentShader, key: material.customProgramCacheKey() };
+  };
+
+  it('lies on each tube by itself, and on no other machine', () => {
+    const [pair, one] = [lit('cdc6600'), lit('freedos')];
+    expect(pair.text).toContain('texture2D( emissiveMap, pairUv )');
+    expect(pair.text).not.toContain('#include');
+    expect(one.text).not.toContain('pairUv');
+    expect(pair.key).not.toBe(one.key);
+  });
+
+  it('keeps the corners of the raster inside the glass', () => {
+    const share = Number(/\) - 0\.5\) \/ ([\d.]+)/.exec(lit('cdc6600').text)![1]);
+    // blender/hq/machines/cdc6600_console.py: a picture 270 mm wide behind an opening of 132 mm radius;
+    // scripts/cdc/window_tubes.c: the raster is 0.96 of its half of the picture.
+    const corner = (270 * share * 0.96 * Math.SQRT2) / 2;
+    expect(corner).toBeLessThan(132);
+    expect(corner).toBeGreaterThan(128);
   });
 });

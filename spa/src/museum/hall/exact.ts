@@ -266,7 +266,7 @@ export class ExactModels {
         const picture = this.live.get(machine) ?? (group === far ? null : sharp) ?? screen;
         if (picture) {
           const [left, top, width, height] = partOn(machine.id, picture);
-          darkOutside(material);
+          darkOutside(material, machine.id);
           // The PDP-1's phosphor is pale in daylight, and thin dots of light would drown in it.
           const pale = Math.max(...material.color.toArray());
           if (pale > PALE) material.color.multiplyScalar(PALE / pale);
