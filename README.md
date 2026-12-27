@@ -225,14 +225,15 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/chokanji"><img src="spa/public/posters/chokanji/desktop.webp" width="150" alt="Chokanji (超漢字)"></a><br><sub>Chokanji (超漢字) · 2002</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/fuel"><img src="spa/public/posters/fuel/desktop.webp" width="150" alt="SGI Fuel"></a><br><sub>SGI Fuel · 2002</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/macosx"><img src="spa/public/posters/macosx/desktop.webp" width="150" alt="Mac OS X 10.3 Panther"></a><br><sub>Mac OS X 10.3 Panther · 2003</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/tru64"><img src="spa/public/posters/tru64/desktop.webp" width="150" alt="Tru64 UNIX"></a><br><sub>Tru64 UNIX · 2003</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/kolibrios"><img src="spa/public/posters/kolibrios/desktop.webp" width="150" alt="KolibriOS"></a><br><sub>KolibriOS · 2004</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/ubuntu"><img src="spa/public/posters/ubuntu/desktop.webp" width="150" alt="Ubuntu 4.10 Warty Warthog"></a><br><sub>Ubuntu 4.10 Warty Warthog · 2004</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/freebsd411"><img src="spa/public/posters/freebsd411/desktop.webp" width="150" alt="FreeBSD 4.11"></a><br><sub>FreeBSD 4.11 · 2005</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/g5"><img src="spa/public/posters/g5/desktop.webp" width="150" alt="Power Mac G5"></a><br><sub>Power Mac G5 · 2005</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/g5"><img src="spa/public/posters/g5/desktop.webp" width="150" alt="Power Mac G5"></a><br><sub>Power Mac G5 · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nokia9300"><img src="spa/public/posters/nokia9300/desktop.webp" width="150" alt="Nokia 9300 Communicator"></a><br><sub>Nokia 9300 Communicator · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/p5550q"><img src="spa/public/posters/p5550q/desktop.webp" width="150" alt="IBM System p5 550Q"></a><br><sub>IBM System p5 550Q · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/solaris"><img src="spa/public/posters/solaris/desktop.webp" width="150" alt="Solaris CDE"></a><br><sub>Solaris CDE · 2005</sub></td>
@@ -284,6 +285,8 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
+
+
 
 
 
