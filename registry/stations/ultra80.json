@@ -227,10 +227,5 @@
   "ui": "desktop",
   "notes": [
     "The disk is our own installation from Sun's CDs, carried in by hand; docs/guests/ultra80.md has the origin of the media and the hashes."
-  ],
-  "listing": {
-    "state": "hidden",
-    "reason": "New on 27 December 2026. It waits for the lead's look at the pictures and a test in the browser; drop this block to announce it.",
-    "since": "2026-12-27"
-  }
+  ]
 }
