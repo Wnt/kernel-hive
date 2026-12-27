@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from collection import exact_models, joined, lineup
+from phone_model import for_phone as smaller_model
 from PIL import Image
 from rooms import on_floor, set_years
 
@@ -47,6 +48,28 @@ def for_phone(site, name, side, quality, **more):
         size = [round(length * share) for length in whole.size]
         whole.convert("RGB").resize(size, Image.Resampling.BOX).save(target, quality=quality, method=6, **more)
     return whole.width
+
+
+def models_for_phones(site, last):
+    """Models whose pictures are larger than a phone keeps get a second file, phone/hq/<name>. Their names.
+    A model that is as in the last hall keeps the file it had there: remove last/phone/hq to make all anew."""
+    small = site / "phone/hq"
+    shutil.rmtree(small, ignore_errors=True)
+    small.mkdir(parents=True)
+    for source in sorted((site / "hq").glob("*.glb")):
+        # The far ones are small already, and phones ask for some of them before they have the tour.
+        if source.name.endswith(".far.glb"):
+            continue
+        whole, had = source.read_bytes(), last / "phone/hq" / source.name
+        same = had.exists() and (last / "hq" / source.name).read_bytes() == whole
+        data = had.read_bytes() if same else smaller_model(whole)
+        if data:
+            (small / source.name).write_bytes(data)
+    return phone_names(site)
+
+
+def phone_names(site):
+    return [f"hq/{path.name}" for path in sorted((site / "phone/hq").glob("*.glb"))]
 
 
 def openable(hq, model):
@@ -124,7 +147,6 @@ def main():
     if moved := set_years([part["machines"] for part in parts], lineup()):
         sys.exit("these belong in another room by now, cook the rooms again:\n" + "\n".join(
             f"  {station}: baked {baked}, now {year}" for station, baked, year in moved))
-    (args.site / "tour.json").write_text(json.dumps({"parts": parts}))
     for name in tex:
         shutil.copy(HERE / "tex" / name, args.site / "tex")
     for name, model in used_models.items():
@@ -132,6 +154,8 @@ def main():
             shutil.copy(args.hq / model[kind], args.site / "hq" / f"{name}.{kind}.glb")
     for unit in {u["unit"] for part in parts for m in part["machines"] for u in m.get("open", ())}:
         shutil.copy(args.hq / f"{unit}.open.glb", args.site / "hq")
+    # phone: the files that have a smaller one in phone/ (spa/src/museum/hall/files.ts).
+    (args.site / "tour.json").write_text(json.dumps({"parts": parts, "phone": models_for_phones(args.site, args.out)}))
     total = sum(f.stat().st_size for f in args.site.rglob("*") if f.is_file())
     print(len(parts), "parts,", len(used_models), "exact models,", round(total / 1e6, 1), "MB")
 

@@ -1,7 +1,7 @@
 // What there is to visit: the parts of the building, the places to stand in them
 // and the things to open.
 import { BOARD_ROOM, boardsOf, type Board } from './board';
-import { fetchFile } from './files';
+import { fetchFile, haveSmaller } from './files';
 import { placed } from './ground';
 import type { TourPart, Unit } from './place';
 import { aim, type View } from './visitor';
@@ -31,7 +31,8 @@ export const inOrder = ({ machines }: Pick<TourPart, 'machines'>, yearOf: (stati
   machines.map(({ id }) => id).filter((id) => yearOf(id) !== undefined).sort((a, b) => Number(yearOf(a)) - Number(yearOf(b))));
 
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
-  const { parts } = await (await fetchFile('tour.json')).json() as { parts: TourPart[] };
+  const { parts, phone } = await (await fetchFile('tour.json')).json() as { parts: TourPart[]; phone?: string[] };
+  haveSmaller(phone);
   // One that got a station after the hall was baked is used like any other.
   for (const machine of parts.flatMap(({ machines }) => machines)) {
     if (machine.station === false && listed.has(machine.id)) delete machine.station;

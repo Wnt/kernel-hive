@@ -1,7 +1,7 @@
 import { LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
 import { take } from './ahead';
-import { inTurn, shrink, TIGHT } from './lean';
+import { inTurn, LEAN, shrink, TIGHT } from './lean';
 import { version } from './release.json';
 
 // The hall's models and baked light are too big for git. They are published to
@@ -60,6 +60,15 @@ async function fetchOnce(name: string, signal?: AbortSignal): Promise<Response> 
   // All of it, as the line may also drop on the way.
   return new Response(await response.blob());
 }
+
+/** Models that have a file for phones too, phone/<name>, with smaller pictures (blender/halls/phone_model.py). */
+const smaller = new Set<string>();
+/** `names`: as the tour lists them, which knows what its release has. */
+export function haveSmaller(names: string[] = [], lean = LEAN) {
+  smaller.clear();
+  if (lean) for (const name of names) smaller.add(name);
+}
+export const modelFile = (name: string) => (smaller.has(name) ? `phone/${name}` : name);
 
 const unpacked = new Map<string, Promise<ArrayBuffer>>();
 

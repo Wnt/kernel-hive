@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchPacked, HallMissing, patiently, pictureOf, TextureShelf } from './files';
+import { fetchPacked, HallMissing, haveSmaller, modelFile, patiently, pictureOf, TextureShelf } from './files';
 
 describe('fetching the hall', () => {
   it('tries again when the line drops', async () => {
@@ -47,6 +47,18 @@ describe('a model several machines have', () => {
     await Promise.all([fetchPacked('hq/terminal.near.glb', signal), fetchPacked('hq/terminal.near.glb')]);
     expect(fetched).toHaveBeenCalledTimes(2);
     expect(fetched).toHaveBeenCalledWith(expect.any(String), { signal });
+  });
+});
+
+describe('the file of a model', () => {
+  it('is the smaller one on a phone, where its release has one', () => {
+    haveSmaller(['hq/vt100.near.glb'], true);
+    expect(modelFile('hq/vt100.near.glb')).toBe('phone/hq/vt100.near.glb');
+    expect(modelFile('hq/vt100.far.glb')).toBe('hq/vt100.far.glb');
+    haveSmaller(['hq/vt100.near.glb'], false);
+    expect(modelFile('hq/vt100.near.glb')).toBe('hq/vt100.near.glb');
+    haveSmaller(undefined, true);
+    expect(modelFile('hq/vt100.near.glb')).toBe('hq/vt100.near.glb');
   });
 });
 
