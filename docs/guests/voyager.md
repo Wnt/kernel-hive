@@ -13,6 +13,8 @@ LEMU as in [v120.md](v120.md), 32-bit SPARC alone, in its own prefix `/opt/qemu-
 * `0009`: text and shapes as Solaris draws them.
 * `0010`: the card's FCode took whole megabytes of addresses, OpenBIOS has 768 KB. Solaris 2.6 died with "Trap 0x29" before its first line,
   on every sun4m with a cg6. The compiled `QEMU,cgsix.bin` is beside the patches.
+* `0011`: `reject-short=on` of `kh-ptr`. Once under load, just after a restore, homing took a stop 18 pixels short of the corner for the corner,
+  and the pointer of that session was 20 pixels off.
 
 ## Disk
 
@@ -41,6 +43,13 @@ Drag HotJava 78 pixels to the right, so that its left edge is at x=100. Rest the
 * The first connection to `ptr.sock` after a cold start can fail to find the pointer. The next one does.
 * `init 5` typed into a shell that ends at once dies with it: use `nohup`.
 
-## Measured on the development Mac, 2026-12-28
+## Measured on labhost, 2026-12-28
 
-Pointer: ten points, 0 px error, 37 to 356 ms. Keyboard: typed in the terminal, HotJava and Gaim. Two restores into a new process: the same picture. Idle: 4 % of a core.
+| What | Result |
+|---|---|
+| cold start to the login screen | under 90 s at nice 19, load 19 |
+| restore into a new process | the same picture |
+| idle, CDE, HotJava and Gaim open | 17 % of a core, 160 MB of memory, host load 35 |
+| pointer | 0 px error, 85 to 323 ms |
+
+On the development Mac: ten points, 0 px error, 37 to 356 ms; idle 4 % of a core.

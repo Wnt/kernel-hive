@@ -1,7 +1,7 @@
 # voyager on the retronet: web, ICQ and print
 
 HotJava 1.0 on Solaris 2.6 opens the museum's offline web, Gaim 0.59.9 signs in with HiveBot on its list, and the queue `hpm477`
-prints. All three were tried on the development Mac against a small copy of the plane.
+prints. All three were tried on labhost.
 
 Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md), [`GATEWAY.md`](GATEWAY.md), [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md).
 The station: [`../../guests/voyager.md`](../../guests/voyager.md).
@@ -34,6 +34,15 @@ The scripts are in `scripts/build-guests/tiles/voyager-solaris`, run as root in 
 5. `5-session.sh`: what CDE opens at login. HotJava starts 40 seconds before Gaim: both want most of the 256 colours, and the
    first one gets them. *Suspend System* and *Power Manager* are out of the workspace menu.
 6. `6-seal.sh`: `inetd` keeps Calendar, ToolTalk and the load meter; telnet, ftp and the r-commands are off, and so is XDMCP. Caches away, free space zeroed.
+
+## Measured on labhost, 2026-12-28
+
+| What | Result |
+|---|---|
+| HotJava's Home button | the search page of the retronet within 14 s |
+| ICQ | HiveBot signed on, answered in 6 s |
+| print | `lp /etc/motd`: a page out of `hpm477` in 15 s |
+| neighbours | the gateway and the printer answer a ping; the host and other stations do not |
 
 ## Measured on the development Mac, 2026-12-28
 
