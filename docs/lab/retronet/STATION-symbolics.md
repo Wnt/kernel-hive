@@ -1,7 +1,7 @@
 # symbolics on the retronet: web and print
 
-Genera 8.3 opens the museum's offline web in its Listener and prints on the queue `hpm477`. Both were tried on the test bench on the
-development Mac; labhost waits.
+Genera 8.3 opens the museum's offline web in its Listener and prints on the queue `hpm477`. Both were tried on
+labhost, from a clone in a sandbox, on 28 December 2026.
 
 Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md), [`GATEWAY.md`](GATEWAY.md). The station: [`../../guests/symbolics.md`](../../guests/symbolics.md).
 
@@ -34,9 +34,12 @@ Listener, with every link clickable. Pictures are shown as their description.
 
 The printer is a `LASERWRITER-2` on a spooler of type `UNIX-LPD`: *Hardcopy File* sends PostScript.
 
-## Tried on the development Mac, 2026-12-28
+## Tried on labhost, 2026-12-28
 
 | What | Result |
 |---|---|
-| www.yahoo.com and www.sgi.com, links by mouse | pages drawn, also after a restore |
-| *Hardcopy File* | PostScript and its control file at the bench's LPD, queue `hpm477`; nobody has looked at the page |
+| www.yahoo.com by a click on the guide page | drawn with its links |
+| *Hardcopy File* `XL1200:>lispm>museum.lisp` | "has been sent to Museum LaserJet"; the page came out of `hpm477` with its text and heading right |
+| isolation, frames sent from the station's own port | `10.99.0.2:80` and `10.99.0.50:515` open; `10.99.0.1` 22 and 8443, labhost's LAN address, the router, `1.1.1.1` and `10.99.0.46` silent |
+
+On the development Mac's bench also www.sgi.com, links by mouse, and pages after a restore.

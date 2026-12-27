@@ -63,6 +63,91 @@ index 0000000..1c42dd4
 +                       IvoryCpu *cpu, MerlinBoard *board, IvoryMem *mem);
 +
 +#endif /* KH_PLANE_H */
+diff --git a/emu/src/shell/core_loader.c b/emu/src/shell/core_loader.c
+index f658090..b0f4b3e 100644
+--- a/emu/src/shell/core_loader.c
++++ b/emu/src/shell/core_loader.c
+@@ -250,6 +250,13 @@ IvoryStatus ivory_core_loader_open(IvoryCoreLoader *loader, const char *so_path,
+     return ivory_core_loader_reload(loader, so_path, err_buf, err_cap);
+ }
+ 
++/* Removes the private copy of the core, but not the core itself when that was loaded in place. */
++static void drop_copy(const char *copy, const char *source) {
++    if (strcmp(copy, source) != 0) {
++        (void)emu_unlink_file(copy);
++    }
++}
++
+ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+                                              const char *so_path_or_null,
+                                              const MerlinBoard *board_or_null,
+@@ -290,7 +297,12 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+         return IVORY_ERR_INVALID_ARG;
+     }
+ 
+-    if (!copy_core_file(resolved_src, tmp_path, err_buf, err_cap)) {
++    /* A station runs where nothing under the temporary directory may be executed, and never reloads its core. */
++    bool in_place = getenv("KH_CTL_SOCK") != NULL;
++    if (in_place) {
++        snprintf(tmp_path, sizeof(tmp_path), "%s", resolved_src);
++    }
++    if (!in_place && !copy_core_file(resolved_src, tmp_path, err_buf, err_cap)) {
+         return IVORY_ERR_IO;
+     }
+ 
+@@ -299,7 +311,7 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+         char derr[256];
+         emu_dlerror_str(derr, sizeof(derr));
+         set_err(err_buf, err_cap, "emu_dlopen('%s') failed: %s", resolved_src, derr);
+-        (void)emu_unlink_file(tmp_path);
++        drop_copy(tmp_path, resolved_src);
+         return IVORY_ERR_IO;
+     }
+ 
+@@ -313,14 +325,14 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+         emu_dlerror_str(derr, sizeof(derr));
+         set_err(err_buf, err_cap, "emu_dlsym('ivory_core_get_api') failed: %s", derr);
+         emu_dlclose(handle);
+-        (void)emu_unlink_file(tmp_path);
++        drop_copy(tmp_path, resolved_src);
+         return IVORY_ERR_BAD_FORMAT;
+     }
+ 
+     const IvoryCoreApi *new_api = sym.fn();
+     if (!validate_core_api(new_api, err_buf, err_cap)) {
+         emu_dlclose(handle);
+-        (void)emu_unlink_file(tmp_path);
++        drop_copy(tmp_path, resolved_src);
+         return IVORY_ERR_BAD_FORMAT;
+     }
+ 
+@@ -335,7 +347,7 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+                         "FrameThrower ctx mismatch (live v%u/%uB vs new v%u/%uB); reload aborted",
+                         live_ver, live_size, new_api->ft_ctx_version, new_api->ft_ctx_size);
+                 emu_dlclose(handle);
+-                (void)emu_unlink_file(tmp_path);
++                drop_copy(tmp_path, resolved_src);
+                 return IVORY_ERR_BAD_FORMAT;
+             }
+         }
+@@ -348,7 +360,7 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+         loader->dl_handle = NULL;
+     }
+     if (loader->active_tmp_path[0] != '\0') {
+-        (void)emu_unlink_file(loader->active_tmp_path);
++        drop_copy(loader->active_tmp_path, loader->source_path);
+         loader->active_tmp_path[0] = '\0';
+     }
+ 
+@@ -378,7 +390,7 @@ void ivory_core_loader_close(IvoryCoreLoader *loader) {
+         emu_dlclose(loader->dl_handle);
+     }
+     if (loader->active_tmp_path[0] != '\0') {
+-        (void)emu_unlink_file(loader->active_tmp_path);
++        drop_copy(loader->active_tmp_path, loader->source_path);
+     }
+     memset(loader, 0, sizeof(*loader));
+ }
 diff --git a/emu/src/shell/kh_plane.c b/emu/src/shell/kh_plane.c
 new file mode 100644
 index 0000000..3fb3955

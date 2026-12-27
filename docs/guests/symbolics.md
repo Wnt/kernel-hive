@@ -34,6 +34,8 @@ belongs to its owners; the emulator's authors do not ship it either.
   snapshots; without it the restored pointer was dead.
 - **Sound**: 48 kHz s16le stereo to `KH_AUDIO_FIFO`.
 - **Builds with SDL 3.2**, which Debian 13 has.
+- **Its core library is loaded in place.** The emulator copies it to the temporary directory first, to be able to reload it, and
+  `kh-emu-run` lets nothing run from there.
 
 ## Keys
 
@@ -41,6 +43,9 @@ belongs to its owners; the emulator's authors do not ship it either.
 Complete, End, Clear Input and Refresh. Alt is Meta, the Windows key or Command is Super, the right Ctrl is Hyper, Menu is
 Symbol. Backspace is Rubout, Page Down is Scroll. A Symbolics keyboard has no arrows: they send c-B, c-F, c-P and c-N, which move
 in the editor and in the Listener. `[ ] { } \ |` work as on a US keyboard, though they are on other keys of the real one.
+
+The drawn keyboard (`spa/src/museum/board/symbolicsBoard.ts`) is the real one, with all 88 keys where they are and the signs
+that are on them. Its ids are the names of the keys in the hall's model.
 
 ## The disk
 
@@ -73,4 +78,20 @@ Every visitor's clock starts at the moment of the checkpoint, 27 December 1998.
 | pause of 15 s with SIGSTOP | goes on as before |
 | every line of the guide page | opens; End leaves the demos |
 
-Not tried yet: labhost, the daemon, a browser.
+## Measured on labhost, 2026-12-28
+
+A clone in a sandbox, by the branch's own launcher, held to one core at nice 19, with the shipped daemon on a port of its own beside it.
+
+| | |
+|---|---|
+| start to the first picture | 0.8 to 1 s |
+| `LOADST golden` | 210 to 244 ms |
+| idle, at the Listener | 24 % of a core, 81 MB of memory; stopped when nobody watches |
+| pointer, letters, `[ ] { } \ |` through the daemon | right on the picture |
+| web page, manual, print | work ([`STATION-symbolics.md`](../lab/retronet/STATION-symbolics.md)) |
+
+Shipped binaries: `ivory-xl1200` `311fdb2940af6c4e20312f8a0e662b5056f39252f02e1ad1b58e51c5ffa5e3a2`,
+`libivory_core.so` `31a6e9e8bed35816e81af9ee5647236b435aee09751c9e714755fd3161aedc5c`; `golden.snap`
+`0b344a4ce88826d85b16009e70f0f643586f79357613259f2c38686e83e11958`.
+
+Not tried yet: a browser, sound through the daemon, the drawn keyboard on the machine.

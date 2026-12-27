@@ -3,7 +3,7 @@
 # The names are those of console_hw.c in xl1200-emu. A character names the key that has it. us-… are the
 # station plane's own (kh_plane.c): [ ] \ as a US keyboard has them, and the moves that a Symbolics keyboard
 # has no key for, sent as c-B, c-F, c-P, c-N and m-Scroll.
-# 64 to 68 come from no real keyboard: the museum's drawn one sends them (spa/src/museum/board).
+# 64 to 6a come from no real keyboard: the museum's drawn one sends them (spa/src/museum/board).
 
 01	kbd	escape
 02	kbd	1
@@ -95,6 +95,8 @@
 66	kbd	triangle
 67	kbd	(
 68	kbd	)
+69	kbd	\
+6a	kbd	:
 e01c	kbd	return
 e01d	kbd	rhyper
 e035	kbd	/

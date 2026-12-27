@@ -13,6 +13,7 @@ import { NMS8250, NMS8250_SYMBOS, SV328, SVI728, SVI738, TURBO_R } from './msxBo
 import { KAYPRO, KC85, MPF2, SAM } from './otherBoards';
 import { CBM610, CBM8032, PET2001 } from './petBoards';
 import { QL, SPECTRUM, ZX81 } from './sinclairBoards';
+import { SYMBOLICS } from './symbolicsBoard';
 import { IBM3278, VIP7801, VT100, VT52 } from './terminalBoards';
 import { FM_TOWNS, HP_ENHANCED, NEWS, NEXT, SGI_AT101, SGI_GRANITE, SGI_INDY, SGI_SLATE, SUN_TYPE_5, SUN_TYPE_7 } from './workstationBoards';
 import { ALTO, PERQ, STAR, XEROX_1186, XEROX_6085 } from './xeroxBoards';
@@ -98,6 +99,7 @@ const STATIONS: [Board, string[]][] = [
   [SOROBAN, ['pdp1']],
   [TELETYPE_33, ['pdp7']],
   [TRS80, ['trs80m3']],
+  [SYMBOLICS, ['symbolics']],
 ];
 const BOARDS = new Map(STATIONS.flatMap(([board, ids]) => ids.map((id) => [id, board] as const)));
 
