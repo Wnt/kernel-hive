@@ -139,8 +139,8 @@
     "touch": false,
     "resetMode": "loadvm",
     "snapshot": "golden",
-    "mouse": "UNVERIFIED",
-    "keyboard": "UNVERIFIED",
+    "mouse": "VERIFIED",
+    "keyboard": "VERIFIED",
     "fixture": "Quiet Mac OS X 10.4 Tiger Aqua desktop at 1680x1050 (Power Mac G5 with two processors under TCG, 1024 MB): no window open, Macintosh HD top right, the Dock along the bottom with Finder, Dashboard, TextEdit, Preview, AbiWord, VLC, NetHack, SuperTux, Calculator, Terminal, System Preferences and iTunes, cursor parked at (840,525). Account 'Visitor'/'visitor', no password. Sleep and screen saver Never, software update manual, no network."
   },
   "spa": {
@@ -176,7 +176,7 @@
       "AbiWord",
       "Terminal"
     ],
-    "blurb": "A 64-bit Mac in an aluminium tower that breathes through its whole front. This one has two processors and runs Mac OS X 10.4 Tiger of 2005. Press F12 for the Dashboard, write a page in AbiWord, or play SuperTux. Programs open slowly: allow about fifteen seconds.",
+    "blurb": "A 64-bit Mac in an aluminium tower that breathes through its whole front. This one has two processors and runs Mac OS X 10.4 Tiger of 2005. Press F12 for the Dashboard, write a page in TextEdit, or play SuperTux. Programs open slowly: allow about fifteen seconds.",
     "notes": "See docs/guests/g5.md. No 3D graphics card. The music in iTunes was synthesised for the museum."
   },
   "emulator": {
@@ -191,11 +191,6 @@
     "note": "No network card: -nic none."
   },
   "notes": [
-    "The 3D hall has had the exact model g5 since 2026-12. To open the station: remove `listing`."
-  ],
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the 3D hall to connect the model. The machine runs at /os/g5."
-  }
+    "The 3D hall has had the exact model g5 since 2026-12. Listed since 2026-12-27."
+  ]
 }
