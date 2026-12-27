@@ -1,6 +1,6 @@
 """The two pictures of the CDC 6600 console, drawn for this model: python3 blender/hq/machines/cdc6600_screen.py <out.webp>.
 
-What the hardware does is from the dd60A manual: 512 x 512 positions on 10 x 10 in, characters of 5 x 7 dots, 64 in a line, the
+What the hardware does is from the dd60A manual: 512 x 512 positions on a square whose corners just touch the edge of the round glass (page 4-2), characters of 5 x 7 dots, 64 in a line, the
 capitals and signs of the keyboard. What stands on the screens is invented in the manner of an operator's display: no photo shows it lit."""
 
 import sys
@@ -62,7 +62,7 @@ RIGHT = """
 def tube(text, px):
     im = Image.new("L", (px, px), 0)
     d = ImageDraw.Draw(im)
-    raster = px * 254 / 272  # the glass is a little wider than the 10 in raster
+    raster = px * 186 / 270  # the square in a circle of 264 mm; the picture is 270 mm wide
     u = raster / 512
     o = (px - raster) / 2
     for r, line in enumerate(text.strip("\n").split("\n")):

@@ -1,59 +1,69 @@
 {
   "title": "Xerox Star 8010",
-  "subtitle": "ViewPoint 2.0 on the machine that invented the office desktop",
+  "subtitle": "An office computer with windows and a mouse, from 1981",
   "pages": [
     {
-      "heading": "Write a page",
+      "heading": "What you see",
       "blocks": [
-        { "p": "A blank document is open and waiting. In 1981 a page on the screen that looks like the page on paper was a new thing to see in an office." },
+        { "p": "A grey desk with a white sheet on it, ready to be written on. The small pictures at the right are a printer, the sheet itself and a folder. You click one, then press a key: the next pages tell which." },
+        { "task": "Write something" },
         { "steps": [
-          "Type. The words appear on the page.",
-          "Click a letter with the left button, then one further on with the right. The text between them turns dark: it is selected.",
-          "Press F8 for its option sheet, or F2 to delete it.",
-          "Click Save&Edit in the title bar to keep the page and go on writing."
+          "Type Hello on the keyboard."
         ] },
-        { "note": "Click Close in the title bar to put the document away. It becomes the small sheet at the right edge." }
+        { "done": "Hello stands at the top of the white sheet." },
+        { "note": "Stuck? Click Cancel or Close at the top of the window. Page 4 brings your sheet back. While the pointer is an hourglass, wait." }
       ]
     },
     {
-      "heading": "Print it",
+      "heading": "Underline a word",
       "blocks": [
-        { "p": "The Laser icon at the lower right is the big Xerox printer that stands in this room. The Star sends pages to it over its Ethernet. To print, you copy the paper onto the printer." },
+        { "p": "Write a few words on the white sheet first. If the sheet is away, page 4 brings it back." },
         { "steps": [
-          "Click Close in the title bar. Your page is kept, and its small sheet at the right is selected.",
-          "Press F4, the COPY key, and click the Laser icon.",
-          "Click Start in the sheet that opens."
+          "Click the first letter of a word. The letter turns black.",
+          "Click its last letter with the right mouse button. The whole word turns black.",
+          "Press F8 and wait some seconds. The window TEXT PROPERTY SHEET opens.",
+          "Beside Underline click Single. Then click Done at the top of that window."
         ] },
-        { "p": "Some seconds later the page lies in the tray at the left side of the printer. Go there and take it in your hand." }
+        { "done": "The window goes away. Click an empty place on the sheet: your word has a line under it." }
       ]
     },
     {
-      "heading": "Your new desk",
+      "heading": "Print your page",
       "blocks": [
-        { "p": "The grey field is a desktop, and the pictures on it are things: folders, documents, a printer. This is where that idea was first sold, in 1981. You point at a thing, and then say what to do with it by pressing a key. A double-click opens it too." },
+        { "p": "Write something on the white sheet first. The big printer in this room prints it." },
         { "steps": [
-          "Click the Directory icon, bottom right. It turns dark: it is selected.",
-          "Press F7. On a Star that key says OPEN.",
-          "Click Workstation in the window and press F7 again.",
-          "Click Close All in the title bar when you have seen enough."
+          "Click Close above the sheet. It goes away. Blank Document at the right turns black.",
+          "Press F4, the COPY key. The line at the top says: Please indicate destination.",
+          "Click Laser at the right. Wait until the window Printing opens.",
+          "Click Start at the top of that window."
         ] },
-        { "note": "The Star thinks before it acts. While the pointer is an hourglass, wait: your clicks are not lost, only early." }
+        { "done": "The window goes away. Some seconds later your page lies in the tray at the left side of the printer." },
+        { "note": "Blank Document is not black? Click it before you press F4." }
       ]
     },
     {
-      "heading": "The verbs",
+      "heading": "Bring your sheet back",
       "blocks": [
-        { "p": "Every program on the Star obeys the same few keys. Learn them once and you know the whole machine. First select, then press:" },
-        { "keys": [
-          ["F7", "OPEN what is selected"],
-          ["F8", "PROPERTIES: its option sheet"],
-          ["F4", "COPY, then click where to"],
-          ["F6", "MOVE, then click where to"],
-          ["F2", "DELETE: answer YES or NO, top left"],
-          ["Home", "NEXT field in a form"]
+        { "p": "For when you have closed the sheet and the desk is empty. Your words are kept in Blank Document, the small picture at the right." },
+        { "steps": [
+          "Click Blank Document. It turns black.",
+          "Press F7, the OPEN key, and wait until the sheet opens.",
+          "Click Edit at the top of the sheet. More buttons appear beside it."
         ] },
-        { "p": "The left mouse button selects. The right one adjusts: click it further on to stretch the selection up to there." },
-        { "note": "Something to read: click Help in the top right corner, select a paper in the list and press F7. With F4 and a click on the Laser icon it is printed as well." }
+        { "done": "Click just right of your last word and type: the new letters stand there." }
+      ]
+    },
+    {
+      "heading": "Look into a folder",
+      "blocks": [
+        { "steps": [
+          "Click Directory, the folder at the bottom right. It turns black.",
+          "Press F7, the OPEN key, and wait. A window with three names opens.",
+          "Click Workstation in that window. The name turns black.",
+          "Press F7 again and wait."
+        ] },
+        { "done": "The window shows what is inside Workstation: more folders, which open in the same way." },
+        { "note": "Click Close All at the top of the window when you have seen enough." }
       ]
     }
   ]

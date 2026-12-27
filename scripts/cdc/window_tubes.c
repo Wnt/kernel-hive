@@ -151,11 +151,10 @@ void windowInit(void)
     textFile = getenv("KH_TUBE_TEXT");
 
     /*
-    **  The manual gives a raster of 10 in on a round glass of which 264 mm is seen.
-    **  That would cut the ends off the first and last lines of the system's own
-    **  displays, so an engineer must have turned the size down. So does this.
+    **  The raster fills its half of the picture, with room for the light of a spot at
+    **  its edge. How it lies on the round glass is the 3D hall's part (fit.ts there).
     */
-    unit   = side * 0.835 / Raster;
+    unit   = side * 0.96 / Raster;
     margin = (side - unit * Raster) / 2;
 
     makeStamp(&stamps[0][0], NULL, 0, 0, fmax(0.75, 0.62 * unit));
@@ -170,12 +169,12 @@ void windowInit(void)
         }
 
     /*
-    **  From dark glass to the green of the phosphor.
+    **  From no light to the green of the phosphor.
     */
     for (int i = 0; i < 256; i++)
         {
         double l = i / 255.0;
-        int    r = (int)(9 + 172 * pow(l, 1.9)), g = (int)(17 + 238 * pow(l, 0.95)), b = (int)(12 + 180 * pow(l, 1.6));
+        int    r = (int)(181 * pow(l, 1.9)), g = (int)(255 * pow(l, 0.95)), b = (int)(192 * pow(l, 1.6));
 
         colour[i] = ((u32)r << 16) | ((u32)g << 8) | (u32)b;
         }

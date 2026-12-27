@@ -2,21 +2,30 @@
 // prompt, or with a desktop unlike today's. A guide is ../manuals/<station>.json.
 import { INK, SOFT, font, sheet, write } from './paper';
 
-/** One piece of a page; `type` is what one types in, `keys` a key and what it does. */
-type Block = { p: string } | { steps: string[] } | { type: string[] } | { keys: [key: string, does: string][] } | { note: string };
-interface ManualPage { heading: string; blocks: Block[] }
+/** One piece of a page; `task` heads a second thing on it, `done` is how one knows that it worked, `type` is
+ *  what one types in, `keys` a key and what it does. docs/lab/PAPER-GUIDES.md says how to write them. */
+type Block = { p: string } | { task: string } | { steps: string[] } | { done: string } | { type: string[] }
+  | { keys: [key: string, does: string][] } | { note: string };
+/** A page with `line` tells of telephoning, which the copy of a machine that a stranger uses cannot do. */
+interface ManualPage { heading: string; line?: boolean; blocks: Block[] }
 export interface Manual { title: string; subtitle: string; pages: ManualPage[] }
 
 const [WIDE, HIGH, EDGE] = [1000, 1414, 76];
 const FOOT = HIGH - 64;
-const SIZES = [36, 34, 32, 30, 28, 26, 24, 22];
+const SIZES = [42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22];
 const KEYS = '#ece5d8';
 const mono = (size: number) => `600 ${size}px ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace`;
+
+/** A guide as one reads it who has a telephone line, or none. */
+export const forLine = (manual: Manual, line: boolean): Manual => (
+  line ? manual : { ...manual, pages: manual.pages.filter((page) => !page.line) });
 
 /** A page in plain words, for those who hear it. */
 export const wordsOf = ({ title }: Manual, { heading, blocks }: ManualPage) => [title, heading, ...blocks.flatMap((block) => {
   if ('p' in block) return [block.p];
   if ('note' in block) return [block.note];
+  if ('task' in block) return [block.task];
+  if ('done' in block) return [block.done];
   if ('steps' in block) return block.steps;
   return 'type' in block ? block.type : block.keys.map(([key, does]) => `${key}: ${does}`);
 })].join('\n');
@@ -37,9 +46,19 @@ export function firstStep(blocks: Block[], at: number): number {
 /** Writes a block from `y` down and says where it ends. */
 function put(pen: CanvasRenderingContext2D, block: Block, y: number, size: number, color: string, first: number): number {
   const width = WIDE - EDGE * 2;
-  const text = (words: string, x: number, top: number, wide: number, ink = INK, weight = 500) => (
-    write(pen, words, { x, y: top, width: wide, most: 99, weight, size, color: ink, leading: 1.36 }));
+  const text = (words: string, x: number, top: number, wide: number, ink = INK, weight = 500, by = 1) => (
+    write(pen, words, { x, y: top, width: wide, most: 99, weight, size: size * by, color: ink, leading: 1.36 }));
   if ('p' in block) return text(block.p, EDGE, y, width);
+  if ('task' in block) return text(block.task, EDGE, y + size * 0.3, width, INK, 700, 1.15) - size * 0.2;
+  if ('done' in block) {
+    pen.beginPath();
+    pen.moveTo(EDGE + size * 0.08, y + size * 0.5);
+    pen.lineTo(EDGE + size * 0.36, y + size * 0.78);
+    pen.lineTo(EDGE + size * 0.88, y + size * 0.12);
+    Object.assign(pen, { strokeStyle: color, lineWidth: size * 0.15, lineCap: 'round', lineJoin: 'round' });
+    pen.stroke();
+    return text(block.done, EDGE + size * 1.5, y, width - size * 1.5);
+  }
   if ('note' in block) {
     const end = text(block.note, EDGE + 26, y, width - 26, SOFT);
     pen.fillStyle = color;
