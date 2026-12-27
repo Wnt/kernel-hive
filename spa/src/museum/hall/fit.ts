@@ -3,6 +3,7 @@
 // for a screen of another shape than the one that stands in the hall: they keep
 // their own proportions, between black bars.
 import { ShaderChunk, type MeshStandardMaterial, type Texture } from 'three';
+import { surfaceOf } from './surfaces';
 
 /** Left, top, width and height, as shares of the picture; more than all of it leaves bars. */
 export type Part = [number, number, number, number];
@@ -39,7 +40,9 @@ export function sizeOf(picture: Texture | null | undefined): [number, number] | 
   return 'displayWidth' in image ? [image.displayWidth, image.displayHeight] : [image.width, image.height];
 }
 
-export function partOn(id: string, picture: Texture | null | undefined): Part {
+export function partOn(id: string, picture: Texture | null | undefined, name = 'screen'): Part {
+  const own = surfaceOf(id, name, picture);
+  if (own) return own.area;
   const [wide, high] = sizeOf(picture) ?? [0, 0];
   if (!(id in GLASS) || !wide || !high) return CUT[id] ?? WHOLE;
   const wider = wide / high / GLASS[id];
@@ -65,14 +68,18 @@ const onPair = (share: number) => `
 #endif
 ${ShaderChunk.emissivemap_fragment.replace(/vEmissiveMapUv/g, 'pairUv')}${fadedPast('onTube')}`;
 
+/** Where on its own part of a picture a point is, if that also shows other things (surfaces.ts). */
+const within = ([left, top, width, height]: Part) => (
+  `((vEmissiveMapUv - vec2(${left.toFixed(5)}, ${top.toFixed(5)})) / vec2(${width.toFixed(5)}, ${height.toFixed(5)}))`);
+
 /** Leaves the glass dark where the picture ends, rather than drawing its edge out. */
-export function darkOutside(material: MeshStandardMaterial, id = '') {
+export function darkOutside(material: MeshStandardMaterial, id = '', area?: Part) {
   const share = PAIR[id];
-  const lit = share ? onPair(share) : `#include <emissivemap_fragment>${fadedPast('vEmissiveMapUv')}`;
+  const lit = share ? onPair(share) : `#include <emissivemap_fragment>${fadedPast(area ? within(area) : 'vEmissiveMapUv')}`;
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', lit);
   };
-  material.customProgramCacheKey = () => (share ? `dark outside, a pair of ${share}` : 'dark outside');
+  material.customProgramCacheKey = () => (share ? `dark outside, a pair of ${share}` : `dark outside${area ? ` ${area.join(' ')}` : ''}`);
 }
 
 /** As bright as a lamp may be in smooth glass. A flat panel that leans back mirrors the one above

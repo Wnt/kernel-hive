@@ -3,6 +3,7 @@
 // stood, so getting up brings the same view back.
 import { Box3, Mesh, PerspectiveCamera, Vector3, type Object3D } from 'three';
 import type { HallMachine } from './place';
+import { closeUp } from './surfaces';
 
 const FOV = 36;
 const SIT_S = 0.9;
@@ -61,7 +62,13 @@ function meshes(root: Object3D, wanted: (name: string) => boolean): Mesh[] {
   return [...found];
 }
 
-export const screensOf = (model: Object3D) => meshes(model, (name) => name === 'screen');
+export const screensOf = (model: Object3D, called = 'screen') => meshes(model, (name) => name === called);
+
+/** The part of a machine that one sits before: its screen, or the paper while it answers there. */
+export function watchedOn(id: string, model: Object3D, quad: Mesh | null, name: string) {
+  const there = quad ? [quad] : screensOf(model, name);
+  return there.length ? { screens: there, close: quad ? null : closeUp(id, name) } : { screens: screensOf(model) };
+}
 
 /** Says where the eye belongs in a picture of this shape, for a machine that is looked at in ways of its own. */
 export type Pose = (eye: PerspectiveCamera, aspect: number) => void;
@@ -193,6 +200,8 @@ export class Seat {
   private desk: Desk | null = null;
   /** The model the desk was measured from: the near one may arrive later. */
   private measured: Object3D | null = null;
+  /** What one looks at: a machine may send the eye from its paper to its screen. */
+  private on: Mesh | undefined;
   private leaving = false;
   /** 0 in the visitor's head, 1 at the machine. */
   private near = 0;
@@ -217,7 +226,7 @@ export class Seat {
 
   /** `look` gives a machine's model as it stands there now, and its screens. */
   constructor(
-    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[]; pose?: Pose | null; keys?: (close: boolean) => Vector3[] } | null,
+    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[]; close?: { low: number; down: number } | null; pose?: Pose | null; keys?: (close: boolean) => Vector3[] } | null,
     private redraw: () => void,
   ) {}
 
@@ -274,13 +283,20 @@ export class Seat {
 
   private measure() {
     const seen = this.machine && this.look(this.machine);
-    if (!this.machine || !seen || seen.model === this.measured) return;
+    if (!this.machine || !seen || (seen.model === this.measured && seen.screens[0] === this.on)) return;
     const { elements } = this.machine.holder.matrixWorld;
     this.measured = seen.model;
+    [this.on] = seen.screens;
     const front = new Vector3(elements[8], 0, elements[10]).normalize();
     this.pose = seen.pose ?? null;
     this.desk = this.pose ? { screen: seen.screens.flatMap(corners), keys: [], facing: front }
       : deskOf(seen.model, seen.screens, front) ?? this.desk;
+    if (this.desk && seen.close && !this.pose) {
+      const [foot, top] = range(this.desk.screen, ({ y }) => y);
+      const screen = this.desk.screen.filter(({ y }) => y <= foot + (top - foot) * seen.close!.low);
+      this.desk = { screen, keys: [], facing: this.desk.facing, down: seen.close.down, whole: true };
+      return;
+    }
     if (!this.desk || !seen.keys || this.pose) return;
     // Fingers need the keys as large as they get, without the case round them. Seen more
     // from above they would hardly grow, but the lamps would shine in the screen.
@@ -337,6 +353,6 @@ export class Seat {
   }
 
   private clear() {
-    Object.assign(this, { machine: null, desk: null, measured: null, leaving: false, near: 0, made: null, pose: null });
+    Object.assign(this, { machine: null, desk: null, measured: null, on: undefined, leaving: false, near: 0, made: null, pose: null });
   }
 }
