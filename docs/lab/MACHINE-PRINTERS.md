@@ -46,6 +46,8 @@ A line that was printed over, after a return without a line feed, is laid togeth
 ## Three kinds of paper
 
 - **`roll`**: paper that runs out of a slot. The model has a mesh `paper`, `out` millimetres of it.
+  Of the last page of pictures only what is printed comes out, and about an inch more: a whole form would push
+  a few lines at its top out of sight, and the printer would seem to have printed nothing.
   A row says `down` when the paper hangs from the slot with the top of a page at it; new paper then pushes the old down.
 - **`tray`**: the last sheet lies in a tray, on a mesh `paper`. A page that comes out top first lies
   upside down for who stands in front; its row says `turned`, and it turns on its way into the hand.
