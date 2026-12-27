@@ -24,7 +24,9 @@
 //
 //  So is a decoder that refuses the video: having `VideoDecoder` does not mean
 //  it plays H.264. Firefox 164 for Android has one that answers every configure
-//  with NotSupportedError, and native WebRTC plays the same picture there.
+//  with NotSupportedError, and native WebRTC plays the same picture there. That
+//  move is for good: a machine that is taken, or asleep, fails the fallback too,
+//  and going back to such a decoder would leave the page without a picture.
 //
 //  A PAGE THAT NEVER HAD A SESSION also moves: after two attempts that would not
 //  open, or one with no answer. Its network, a proxy or the browser may refuse
@@ -50,12 +52,12 @@ export interface Loss {
 }
 
 export class TransportRoute {
-  private state: 'primary' | 'fallback' | 'primary-for-good' = 'primary';
+  private state: 'primary' | 'fallback' | 'fallback-for-good' | 'primary-for-good' = 'primary';
   private drops: number[] = [];
   private everOpened = false;
 
   /** True while repeated drops have moved this page to the fallback. */
-  get moved(): boolean { return this.state === 'fallback'; }
+  get moved(): boolean { return this.state === 'fallback' || this.state === 'fallback-for-good'; }
 
   /** The page may still leave the primary path. */
   get canMove(): boolean { return this.state === 'primary'; }
@@ -73,7 +75,8 @@ export class TransportRoute {
   lost({ why, restore, visible, online }: Loss, now = performance.now()): boolean {
     if (this.state !== 'primary') return false;
     if (restore || !visible || !online) return false;
-    if (why === INPUT_LOST || why === STREAMS_STOPPED || why.startsWith(NO_DECODE) || (why === NO_ANSWER && !this.everOpened)) { this.state = 'fallback'; return true; }
+    if (why.startsWith(NO_DECODE)) { this.state = 'fallback-for-good'; return true; }
+    if (why === INPUT_LOST || why === STREAMS_STOPPED || (why === NO_ANSWER && !this.everOpened)) { this.state = 'fallback'; return true; }
     if (!why.startsWith(this.everOpened ? CLOSED_PREFIX : UNOPENED_PREFIX)) return false;
     this.drops = [...this.drops.filter((at) => now - at < WINDOW_MS), now];
     if (this.drops.length < DROPS) return false;

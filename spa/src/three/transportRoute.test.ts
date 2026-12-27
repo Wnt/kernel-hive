@@ -43,11 +43,11 @@ describe('TransportRoute', () => {
     expect(route.lost({ ...drop, why: INPUT_LOST }, 0)).toBe(true);
     expect(route.canMove).toBe(false);
   });
-  it('moves at once when the decoder refuses the video, but only once', () => {
+  it('moves at once and for good when the decoder refuses the video', () => {
     const route = opened();
     expect(route.lost({ ...drop, why: `${NO_DECODE} (NotSupportedError)` }, 0)).toBe(true);
-    route.fallbackFailed();
-    expect(route.lost({ ...drop, why: NO_DECODE }, 1)).toBe(false);
+    expect(route.fallbackFailed()).toBe(false);
+    expect([route.moved, route.canMove]).toEqual([true, false]);
   });
   it('forgets a drop after a minute', () => {
     const route = opened();

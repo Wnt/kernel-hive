@@ -6,7 +6,7 @@ import { NO_DECODE } from './streamClient/closeReason';
 
 interface Primary { onState(up: boolean, why: string): void; onVideoFrame(frame: unknown): void; gone: boolean }
 interface Fallback { onState(state: string, error: string, snap: unknown): void; onTrack(stream: unknown): void; gone: boolean }
-const made = vi.hoisted(() => ({ primary: [] as unknown[], fallback: [] as unknown[], configured: true, log: [] as string[] }));
+const made = vi.hoisted(() => ({ primary: [] as unknown[], fallback: [] as unknown[], configured: true, taken: false, log: [] as string[] }));
 const primary = made.primary as Primary[];
 const fallback = made.fallback as Fallback[];
 
@@ -26,7 +26,7 @@ vi.mock('./webRtcFallbackClient', () => ({
   WebRtcFallbackClient: class {
     gone = false;
     constructor(cb: object) { Object.assign(this, cb); made.fallback.push(this); }
-    connect() { return Promise.resolve(made.configured); }
+    connect() { return made.taken ? Promise.reject(new Error('signal 423')) : Promise.resolve(made.configured); }
     dispose() { this.gone = true; }
     getSnapshot() { return {}; }
   },
@@ -60,7 +60,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   vi.resetModules(); // the route is page-wide: every test gets its own page
   vi.spyOn(console, 'warn').mockImplementation(() => {});
-  primary.length = 0; fallback.length = 0; made.log.length = 0; made.configured = true;
+  primary.length = 0; fallback.length = 0; made.log.length = 0; made.configured = true; made.taken = false;
   const target = { addEventListener: () => {}, removeEventListener: () => {}, setTimeout, clearTimeout };
   vi.stubGlobal('window', target);
   vi.stubGlobal('navigator', { onLine: true });
@@ -149,6 +149,17 @@ describe('a session that keeps dropping', () => {
     await act(async () => { last(primary).onState(true, '-'); });
     await act(async () => { last(primary).onState(false, NO_DECODE); });
     expect([primary.length, fallback.length, switches().length]).toEqual([1, 1, 1]);
+  });
+
+  it('a decoder that refuses the video is not gone back to when the machine is taken', async () => {
+    made.taken = true;
+    await act(async () => { last(primary).onState(false, NO_DECODE); });
+    await pass(20_000);
+    expect([primary.length, fallback.length, session.phase]).toEqual([1, 1, 'error']);
+    made.taken = false;
+    await act(async () => { session.reconnectNow(); }); // the turn has come
+    await act(async () => { last(fallback).onTrack({}); last(fallback).onState('live', '', {}); });
+    expect([primary.length, fallback.length, session.phase]).toEqual([1, 2, 'live']);
   });
 
   it('a restore does not move it', async () => {
