@@ -1,0 +1,79 @@
+# Writing a paper guide
+
+A paper guide lies beside a machine in the 3D hall. The reader has never seen the machine,
+may never have seen anything like it, and is standing up. Each guide is
+`spa/src/museum/manuals/<station>.json`; `hall/manualPage.ts` draws it.
+
+## The shape
+
+**Page 1** says how one talks to this machine, and then lets the reader succeed at one small thing.
+
+1. `heading`: always **What you see**.
+2. One `p` of at most 45 words: what is on the screen right now, and how one gives this machine
+   an order (type a line and press Enter; click a picture; fill in a form).
+3. A `task` and its steps: the smallest thing that gives a visible answer, in under a minute.
+4. A `note` that begins **Stuck?** and tells one way out that always works. It is the only place for it.
+
+**Every other page** is one task and nothing else.
+
+1. `heading`: what the reader will have done, beginning with a verb. "Write a letter and print it",
+   not "Bravo and Draw", "The verbs" or "Ready".
+2. If the task does not begin at the start screen, the first step or one short `p` says where it
+   begins and how to get there. A reader may open the guide at any page.
+3. `steps`: about four. One step is one action, in at most 18 words. Not five actions behind one number.
+4. `done`: how one knows that it worked. What is on the screen, or on which printer the paper is.
+5. `type` for lines to type in, exactly as typed. At most 7 lines.
+6. A `note` only for a thing that will surprise the reader: a wait of half a minute, a key to hold.
+
+Three to five pages: the machine's best things first. A list of everything it can do is left out,
+and so is the history: the card beside the machine tells that.
+
+`keys` is for keys that the steps on the same page use and whose names or places differ from the reader's
+keyboard. A key that no step uses is not in the guide.
+
+## The words
+
+- Write what the hand does and what the eye then sees: "Press F7. The folder opens."
+- Quote a label as it stands on the screen, in the same capitals. Do not name a thing the screen does not name.
+- Say where a thing is when it is small or one of many: "at the top right".
+- No word from inside the machine: not session, prompt, shell, buffer, command panel, dialog, mount.
+  When one cannot do without it, the sentence explains it: "A file is called a data set here."
+- Say what a wait looks like and how long it lasts.
+- Name keys as on the reader's own keyboard, and the machine's name for it when its key can be pressed
+  in the hall: "Press F7, the OPEN key on the machine's own keyboard."
+- Say "Type HELLO and press Enter" in one step. A letter to press without Enter is "Press M".
+- British or American spelling as in the file already; short sentences; no jokes that stand in the way.
+
+## Trying it
+
+Every step is done on the machine, in the order of the paper, from its start state:
+
+    scripts/dev/guide-try.sh star --reset                    # back to the start state
+    scripts/dev/guide-try.sh star start                      # its picture
+    scripts/dev/guide-try.sh star 1 click 1010 805 key f7    # a step, and the picture after it
+
+A visitor's mouse travels before it clicks, and some old systems miss a press that comes in the same instant as
+the pointer: `move 300 300 pause 400 click 383 62`. A slow machine wants a `pause 3000` after the key as well.
+
+It refuses a machine with a visitor on it and does one thing at a time. Reset the machine when
+you are done. A step that cannot be tried is not printed.
+
+    NODE_PATH=<dir with @napi-rs/canvas> node scripts/dev/guide-render.mjs <out dir> star
+
+draws the pages without a browser and fails when a page has so many words that its letters
+come out small. Beside a machine in use a page is about 450 pixels wide, so this matters.
+`spa/src/museum/hall/manualWords.test.ts` keeps the limits above.
+
+## The review
+
+Somebody who did not write the guide and has not read this machine's documents plays the visitor. They
+get the drawn pages and the picture of the start state, and nothing else, and follow the words to the letter.
+They write down each place where they
+
+- had to guess, or could have done two different things,
+- met a word they did not know,
+- could not tell whether the step had worked,
+- found the screen different from the paper.
+
+Every finding is mended on the paper, not explained to the reviewer, and the guide goes round again until
+there are none.
