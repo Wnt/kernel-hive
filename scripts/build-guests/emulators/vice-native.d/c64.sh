@@ -38,7 +38,7 @@ VICE_ROM_REQUIRED=(
 
 # The bridged kiosk's flags minus `-sounddev alsa` and the mouse. -VICIIdsize is the kiosk's own double-size draw and is what makes the
 # published surface 768x544. The gate appends `-autostart <d64>` below.
-VICE_GATE_ARGS=(-drive8truedrive -autostart-handle-tde -VICIIdsize)
+VICE_GATE_ARGS=(-drive8truedrive -autostart-handle-tde -VICIIdsize -VICIIfilter 0 -VICIIsaturation 1000 -VICIIcontrast 1000)
 # MEASURED off the shm mapping: 1 671 232 B = 64 + 768*544*4. Same VIC-II
 # geometry cold or restored, which is what made this station's restore
 # trustworthy in the first place.
@@ -46,8 +46,8 @@ VICE_GEOM_EXPECT=768x544
 # THE GATE MEASURES THE REAL SCENE, not a cold boot: it autostarts the GEOS disk
 # and runs long enough for the true-drive load to finish, so the build proves
 # the deskTop and not merely that the machine draws something. GEOS's own
-# grey/white deskTop is a BUSY frame — 256 429 lit and 258 645 non-dominant of
-# 417 792 pixels, 315 colours — so both floors sit at ~60 % of measured and the
+# grey/white deskTop is a BUSY frame — 256 000 lit and 244 012 non-dominant of
+# 417 792 pixels, 4 colours — so both floors sit at ~60 % of measured and the
 # ink floor is doing real work: a C64 that failed to load GEOS sits on a flat
 # blue BASIC screen with ~2 000 non-dominant pixels and would fail it.
 VICE_GATE_FLOOR=150000

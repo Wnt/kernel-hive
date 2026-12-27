@@ -143,10 +143,10 @@ index 41b871b..8feac8a 100644
        break;
  
 diff --git a/src/MouseInterface.cpp b/src/MouseInterface.cpp
-index d29767c..e6c570d 100644
+index d29767c..583daa1 100644
 --- a/src/MouseInterface.cpp
 +++ b/src/MouseInterface.cpp
-@@ -36,6 +36,73 @@
+@@ -36,6 +36,189 @@
  #define BIT7    0x80
  
  
@@ -185,6 +185,40 @@ index d29767c..e6c570d 100644
 +#define A2_HIST 4
 +static int s_histX[A2_HIST], s_histY[A2_HIST];
 +static int s_hold = 0;                  // polls to wait before moving again
++// The arrow alone is not enough in two places, as GEOS counts on a mouse that
++// only says how far it went (our VICE does the same for the C64's GEOS):
++// - Opening a menu, GEOS puts the arrow on its first item, and shuts the menu as
++//   soon as the arrow is outside. The host pointer is still on the word that was
++//   clicked, so the arrow is left alone until the pointer comes into the menu or
++//   goes somewhere else. A button held down all the way works as well: let go on
++//   an item, that is a click there.
++// - On an icon that is selected already, the first press of a double click picks
++//   the icon up and the second lays it down. Such a pair gets the two clicks
++//   after it that open the icon.
++// So the button goes through a queue, and an edge waits until the arrow is there.
++#define A2_MENU_LEVEL 0x0228  // 0: only the bar, or none
++#define A2_MENU_RECT  0x0232  // top, bottom, left (word), right (word)
++#define A2_MOUSE_TOP  0x0057  // the arrow goes no higher; 0 unless an icon is carried
++#define A2_CLICKS     0x0258  // frames left for the second press of a double click
++#define A2_LEVELS     4
++#define A2_EDGES      32
++#define A2_DOUBLE     30      // frames in which two presses are a double click
++#define A2_NEAR       6       // dots
++#define A2_PATIENCE   60      // polls an edge waits at most
++struct A2Edge { int x, y; bool down, settled; };
++struct A2Rect { int top, bottom, left, right; };
++static A2Edge s_edge[A2_EDGES];
++static int s_edges = 0;
++static bool s_down = false;             // the button GEOS has
++static long s_frame = 0, s_poll = 0, s_edgePoll = -100, s_waitPoll = -1;
++static A2Rect s_menu[A2_LEVELS];
++static int s_level = 0;
++static bool s_entered = true;           // the pointer has been in the open menu
++static A2Edge s_press = {-100, -100, false, false}; // the last press ...
++static long s_pressFrame = -100000;
++static int s_pressLevel = 0;            // ... and what there was before it
++static bool s_pressCarried = false, s_laysDown = false;
++
 +static bool GeosArrow(int &ax, int &ay) {
 +  if (s_homeX < 0 || s_tx < 0) return false;
 +  const unsigned char *a = MemGetMainPtr(0x0241);
@@ -192,10 +226,81 @@ index d29767c..e6c570d 100644
 +  ay = a[2] | (a[3] << 8);
 +  return ax <= 559 && ay <= 191;
 +}
++static bool GeosCarries() {
++  return *MemGetMainPtr(A2_MOUSE_TOP) != 0;
++}
++static void GeosMenus() {
++  int level = *MemGetMainPtr(A2_MENU_LEVEL);
++  const unsigned char *r = MemGetMainPtr(A2_MENU_RECT);
++  if (level >= A2_LEVELS) level = A2_LEVELS - 1;
++  if (level != s_level) s_entered = level < s_level;
++  s_level = level;
++  s_menu[level].top = r[0];
++  s_menu[level].bottom = r[1];
++  s_menu[level].left = r[2] | (r[3] << 8);
++  s_menu[level].right = r[4] | (r[5] << 8);
++}
++static bool GeosInMenu(int level, int x, int y) {
++  const A2Rect &r = s_menu[level];
++  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
++}
++// The pointer is still where the open menu was asked for.
++static bool GeosHeld(int x, int y) {
++  if (s_level == 0 || s_entered) return false;
++  if (GeosInMenu(s_level, x, y)) {
++    s_entered = true;
++    return false;
++  }
++  for (int i = 0; i < s_level; i++)
++    if (GeosInMenu(i, x, y)) return true;
++  return false;
++}
++static void GeosClickAgain(const A2Edge &at, int clicks, bool settled) {
++  int n = clicks * 2;
++  if (s_edges + n > A2_EDGES) return;
++  for (int i = s_edges - 1; i >= 0; i--) s_edge[i + n] = s_edge[i];
++  for (int i = 0; i < n; i++) {
++    s_edge[i] = at;
++    s_edge[i].down = !(i & 1);
++    s_edge[i].settled = settled && i == 0;
++  }
++  s_edges += n;
++}
++// The first edge of the queue goes to GEOS now.
++static void GeosEdge() {
++  A2Edge e = s_edge[0];
++  s_edges--;
++  for (int i = 0; i < s_edges; i++) s_edge[i] = s_edge[i + 1];
++  s_edgePoll = s_poll;
++  s_waitPoll = -1;
++  if (e.settled && *MemGetMainPtr(A2_CLICKS) != 0 && s_edges >= 3) {
++    // Laying it down has counted as a first press already: one click is enough.
++    s_edges -= 2;
++    for (int i = 1; i < s_edges; i++) s_edge[i] = s_edge[i + 2];
++  }
++  if (e.down == s_down) return;
++  s_down = e.down;
++  if (e.down) {
++    bool carried = GeosCarries();
++    s_laysDown = s_frame - s_pressFrame < A2_DOUBLE && abs(e.x - s_press.x) <= A2_NEAR && abs(e.y - s_press.y) <= A2_NEAR
++                 && !s_pressCarried && carried && s_level == 0;
++    s_press = e;
++    s_pressFrame = s_frame;
++    s_pressLevel = s_level;
++    s_pressCarried = carried;
++  } else if (s_laysDown) {
++    s_laysDown = false;
++    GeosClickAgain(s_press, 2, true);
++  } else if (s_level > s_pressLevel && GeosInMenu(s_level, e.x, e.y)) {
++    GeosClickAgain(e, 1, false);
++  }
++}
 +// One poll: the movement to report now.
 +static bool GeosPoll(int &dx, int &dy) {
 +  int ax, ay;
 +  if (!GeosArrow(ax, ay)) return false;
++  s_poll++;
++  GeosMenus();
 +  bool known = false;
 +  for (int i = 0; i < A2_HIST; i++)
 +    if (s_histX[i] == ax && s_histY[i] == ay) known = true;
@@ -203,13 +308,24 @@ index d29767c..e6c570d 100644
 +    for (int i = 0; i < A2_HIST; i++) { s_histX[i] = ax; s_histY[i] = ay; }
 +    s_hold = 2;
 +  }
++  int tx = s_edges ? s_edge[0].x : s_tx;
++  int ty = s_edges ? s_edge[0].y : s_ty;
++  bool held = GeosHeld(tx, ty);
++  if (s_edges && s_poll - s_edgePoll >= 2) {
++    const A2Edge &e = s_edge[0];
++    bool there = held || (ax == tx && ay == ty);
++    if (e.down && held) there = held = false; // a press on another word of the bar: first the open menu goes
++    if (e.settled && GeosCarries()) there = false;
++    if (s_waitPoll < 0) s_waitPoll = s_poll;
++    if (there || s_poll - s_waitPoll > A2_PATIENCE) GeosEdge();
++  }
 +  int ex = s_histX[0], ey = s_histY[0];
 +  dx = dy = 0;
 +  if (s_hold > 0) {
 +    s_hold--;
-+  } else {
-+    dx = s_tx - ex;
-+    dy = s_ty - ey;
++  } else if (!held) {
++    dx = tx - ex;
++    dy = ty - ey;
 +  }
 +  for (int i = A2_HIST - 1; i > 0; i--) { s_histX[i] = s_histX[i - 1]; s_histY[i] = s_histY[i - 1]; }
 +  s_histX[0] = ex + dx;
@@ -220,13 +336,16 @@ index d29767c..e6c570d 100644
  char MouseInterface_rom[] = "\x2C\x58\xFF\x70\x1B\x38\x90\x18\xB8\x50\x15\x01\x20\xF4\xF4\xF4"
                              "\xF4\x00\xB3\xC4\x9B\xA4\xC0\x8A\xDD\xBC\x48\xF0\x53\xE1\xE6\xEC"
                              "\x08\x78\x8D\xF8\x07\x48\x98\x48\x8A\x48\x20\x58\xFF\xBA\xBD\x00"
-@@ -315,8 +382,17 @@ void CMouseInterface::OnCommand() {
+@@ -315,8 +498,20 @@ void CMouseInterface::OnCommand() {
      case MOUSE_READ:
        m_nDataLen = 6;
        m_byState &= 0x20;
 +      {
 +        int dx, dy;
-+        if (GeosPoll(dx, dy)) SetPosition((int) m_iX + dx, (int) m_iY + dy);
++        if (GeosPoll(dx, dy)) {
++          SetPosition((int) m_iX + dx, (int) m_iY + dy);
++          m_bButtons[0] = s_down;
++        }
 +      }
        m_nX = m_iX;
        m_nY = m_iY;
@@ -238,7 +357,7 @@ index d29767c..e6c570d 100644
        if (m_bBtn0) {
          m_byState |= 0x40;      // Previous Button 0
        }
-@@ -401,11 +477,36 @@ void CMouseInterface::OnWrite() {
+@@ -401,11 +596,36 @@ void CMouseInterface::OnWrite() {
          ClampY(nMin, nMax);
        else          // Clamp X
          ClampX(nMin, nMax);
@@ -276,7 +395,7 @@ index d29767c..e6c570d 100644
        break;
      case MOUSE_INIT:
        m_nX = 0;
-@@ -413,6 +514,8 @@ void CMouseInterface::OnWrite() {
+@@ -413,6 +633,8 @@ void CMouseInterface::OnWrite() {
        ClampX(0, 1023);
        ClampY(0, 1023);
        SetPosition(0, 0);
@@ -285,18 +404,26 @@ index d29767c..e6c570d 100644
        break;
    }
  }
-@@ -434,6 +537,10 @@ void CMouseInterface::OnMouseEvent() {
+@@ -434,6 +656,10 @@ void CMouseInterface::OnMouseEvent() {
    if (m_bVBL) {
      byState |= 0x08;
    }
 +  {
 +    int ax, ay; // the arrow is not at the host pointer yet: let the driver poll
-+    if (GeosArrow(ax, ay) && (ax != s_tx || ay != s_ty)) byState |= 0x22;
++    if (GeosArrow(ax, ay) && (s_edges || ax != s_tx || ay != s_ty)) byState |= 0x22;
 +  }
    byState &= ((m_byMode & 0x0E) |
                0x20);  // Keep "X/Y moved since last READMOUSE" for next MOUSE_READ (Contiki v1.3 uses this)
    if (byState & 0x0E) {
-@@ -493,21 +600,62 @@ void CMouseInterface::ClampY(int iMinY, int iMaxY) {
+@@ -446,6 +672,7 @@ void CMouseInterface::SetVBlank(bool bVBL) {
+   if (m_bVBL != bVBL) {
+     m_bVBL = bVBL;
+     if (m_bVBL) { // Rising edge
++      s_frame++;
+       OnMouseEvent();
+     }
+   }
+@@ -493,25 +720,77 @@ void CMouseInterface::ClampY(int iMinY, int iMaxY) {
  }
  
  void CMouseInterface::SetPosition(int xvalue, int yvalue) {
@@ -368,6 +495,21 @@ index d29767c..e6c570d 100644
    OnMouseEvent();
  }
  
+ void CMouseInterface::SetButton(eBUTTON Button, eBUTTONSTATE State) {
++  int ax, ay;
++  if (Button == BUTTON0 && GeosArrow(ax, ay)) {
++    if (s_edges < A2_EDGES) {
++      A2Edge e = {s_tx, s_ty, State == BUTTON_DOWN, false};
++      s_edge[s_edges++] = e;
++    }
++    OnMouseEvent();
++    return;
++  }
++  s_edges = 0;
++  s_down = State == BUTTON_DOWN;
+   m_bButtons[Button] = (State == BUTTON_DOWN) ? true : false;
+   OnMouseEvent();
+ }
 diff --git a/src/Video.cpp b/src/Video.cpp
 index ff27c33..e697d16 100644
 --- a/src/Video.cpp
