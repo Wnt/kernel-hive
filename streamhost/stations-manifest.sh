@@ -759,6 +759,7 @@ emit sinclairql \
   --tile sinclairql --udp 54133 --x11 --x11-display :50 --capture shm \
   --pointer none --input-backend mamesock --audio on --fps 60 \
   --x11-runtime-file "$T/mame-native/x11-runtime.sh" --aux-file \
+  "$T/mame-native/media-hook.sh" --aux-file \
   "$T/sinclairql/sinclairql.keymap" --env-append-file \
   "$T/sinclairql/station.env.fixture"
 emit nextstep \
