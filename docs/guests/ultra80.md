@@ -1,7 +1,7 @@
 # Sun Ultra 80 (`ultra80`)
 
 Solaris 7 11/99 (kernel patch 106541-08) with CDE, StarOffice 5.1 and Netscape 4.51, for the 3D model of a Sun Ultra 80. Slot 247, UDP 54247, TCG.
-**Hidden** (`listing.state`).
+Open to visitors since 27 December 2026.
 
 **What the machine is not.** LEMU's `sun4u` is a Sun Ultra 5/10: one UltraSPARC-IIi at 360 MHz, OpenBoot 3.31, ATI Rage Pro, IDE disk. Solaris says
 `SUNW,Ultra-5_10`. The Ultra 80 had up to four UltraSPARC II at 450 MHz. The poster says so.

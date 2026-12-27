@@ -1,5 +1,5 @@
 From 4d8e4d2e84706d4defe9e73943ff4fb7cf8a0ed3 Mon Sep 17 00:00:00 2001
-From: kernel-hive <noreply@example.org>
+From: kernel-hive <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 19:19:58 +0200
 Subject: [PATCH 4/4] snapshots: find the binary on hosts without /proc
 
