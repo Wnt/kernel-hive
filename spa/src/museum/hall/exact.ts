@@ -212,6 +212,7 @@ export class ExactModels {
     if (this.taking?.exact === exact) this.stopTaking();
     this.live.delete(machine);
     this.printed.delete(machine);
+    this.parts.forgetMachine(machine);
     exact.stop?.abort();
     this.dropKit(exact.stand);
     exact.lit?.dispose();
