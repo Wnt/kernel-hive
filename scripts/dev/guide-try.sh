@@ -12,9 +12,9 @@
 # The records go the way a visitor's do (station-drive.py), and the picture is the
 # machine's own. Prints the picture's path, readable on CT950 as well. A station with a
 # visitor on it is refused. The box serves the public, so calls take turns: one machine
-# is awake for this at a time while the load is under 24, two while it is under 16 (one
+# is awake for this at a time while the load is under 24, two under 16, three under 12 (one
 # sleeps a minute after its last call), and none above that. Who has had a machine for four
-# minutes lets others go first. Exit 4: no turn came in 100 seconds; do something else and
+# minutes lets others go first; a station in /run/guide-try/first.list need not wait. Exit 4: no turn came in 100 seconds; do something else and
 # ask again. WAIT is the most seconds to wait (default 20), REST how long the picture must stand still (default 2).
 set -euo pipefail
 
@@ -47,7 +47,8 @@ turn() {
   touch "$awake/$station.asked"
   load=$(cut -d. -f1 /proc/loadavg)
   others=$(find "$awake" -type f ! -name '*.*' -newermt '-75 seconds' ! -name "$station" | wc -l)
-  if ! { [ "$others" = 0 ] && [ "$load" -lt 24 ]; } && ! { [ "$others" = 1 ] && [ "$load" -lt 16 ]; }; then return 1; fi
+  if [ "$load" -ge $((others == 0 ? 24 : others == 1 ? 16 : others == 2 ? 12 : 0)) ]; then return 1; fi
+  if grep -qsx "$station" "$awake/first.list"; then return 0; fi
   if [ -e "$awake/$station.came" ] && [ $((now - $(stat -c %Y "$awake/$station.came"))) -lt 240 ]; then return 0; fi
   mine=$(<"$awake/$station.asked")
   [ ! -e "$awake/$station.came" ] || mine=$now
