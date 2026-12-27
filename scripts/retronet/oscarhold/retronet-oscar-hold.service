@@ -1,0 +1,27 @@
+# Keeps the messenger of a sleeping station signed in (oscar_hold.py). Runs in the
+# gateway CT, beside the OSCAR server. Installed by install-oscar-hold.sh.
+[Unit]
+Description=retronet: hold the ICQ connection of sleeping stations
+After=network.target retronet-oscar.service
+
+[Service]
+# Stations whose messenger does not sign in again by itself, comma-separated:
+# macos9 (ICQ 3.4 for the Mac).
+Environment=OSCAR_HOLD_CLIENTS=10.99.0.44
+Environment=OSCAR_HOLD_PORT=5290
+ExecStart=/usr/bin/python3 -I /opt/ras/oscar_hold.py
+# The redirect lives and dies with the relay, so a dead relay costs nobody their ICQ.
+ExecStartPost=+/sbin/nft "table ip oscar_hold; delete table ip oscar_hold; table ip oscar_hold { chain pre { type nat hook prerouting priority dstnat; ip saddr { ${OSCAR_HOLD_CLIENTS} } tcp dport 5190 redirect to :${OSCAR_HOLD_PORT}; }; }"
+ExecStopPost=+-/sbin/nft delete table ip oscar_hold
+Restart=always
+RestartSec=2
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_NETLINK AF_UNIX
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

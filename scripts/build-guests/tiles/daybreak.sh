@@ -303,9 +303,11 @@ MAP
 # Xerox 6085 "Daybreak" kiosk launcher: Dwarf/Draco running ViewPoint 2.0.5.
 #
 # Two non-obvious steps, both paid for once (see docs/guests/daybreak.md):
-#  * the X root is resized to a CUSTOM 1152x914 mode so the Dwarf frame
-#    (1152x913: a 1152x861 Mesa screen + toolbar + status line) fills the
-#    captured framebuffer edge to edge with no dead gutter;
+#  * the X root is resized to a CUSTOM 1152x860 mode and the 1152x913 Dwarf
+#    frame is moved to (0,-33), so its toolbar (Start, Stop, Floppy) and its
+#    status line fall outside the root: only the Mesa screen is captured, and
+#    no visitor can reach Stop. The Mesa screen has 861 lines; x264 takes no
+#    odd height, so the last one is cut;
 #  * no window manager runs in the kiosk, so nothing assigns the X input focus
 #    and nothing gives the Swing display panel the component focus. The launcher
 #    therefore sets the input focus by hand AND synthesises one click inside the
@@ -314,7 +316,7 @@ MAP
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 OUT=$(xrandr 2>/dev/null | awk '/ connected/{print $1; exit}')
 if [ -n "$OUT" ]; then
-  xrandr --newmode daybreak 79.0 1152 1216 1336 1520 914 917 927 950 -hsync +vsync 2>/dev/null || true
+  xrandr --newmode daybreak 75.0 1152 1216 1336 1520 860 863 873 896 -hsync +vsync 2>/dev/null || true
   xrandr --addmode "$OUT" daybreak 2>/dev/null || true
   xrandr --output "$OUT" --mode daybreak 2>/dev/null || true
 fi
@@ -325,6 +327,11 @@ JPID=$!
 for _ in $(seq 1 90); do
   WID=$(xdotool search --name 'Xerox 6085' 2>/dev/null | tail -1)
   if [ -n "$WID" ]; then
+    # Java puts the frame back at (0,0) while it opens it: move it until it stays.
+    for _ in $(seq 1 20); do
+      xdotool windowmove "$WID" 0 -33 2>/dev/null || true
+      sleep 0.5
+    done
     xdotool windowfocus "$WID" 2>/dev/null || true
     xdotool mousemove 400 400 click 1 2>/dev/null || true
     break
@@ -387,8 +394,8 @@ step must be checked against a real framebuffer screenshot:
 
   shot() { python3 /root/qmp_hmp.py $QMP "screendump /tmp/db.ppm"; pnmtopng /tmp/db.ppm > /tmp/db.png; }
 
-  1. ~90 s  -> the LOGGED-OFF screen: a small bouncing keyboard on black, '8000'
-              in the status bar. MP 8000 is Pilot's normal run state, NOT a hang.
+  1. ~90 s  -> the LOGGED-OFF screen: a small bouncing keyboard on black.
+              That is Pilot's normal run state (MP 8000), NOT a hang.
   2. Ctrl+N (the Xerox NEXT key; 400 ms hold) -> the Logon Option Sheet.
   3. Click the Name field, type 'guest'; click Password, type 'guest'.
      Every click and key needs ~400 ms dwell — a zero-length chord lands nothing.
