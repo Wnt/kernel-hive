@@ -31,16 +31,15 @@ VICE_ROM_REQUIRED=(
 # The bridged kiosk's own flags minus `-sounddev alsa` (the launcher owns audio).
 # -TEDdsize is its double-size draw, -TEDborders 0 its full-border framing,
 # -pal the machine the station has always been.
-VICE_GATE_ARGS=(-pal -TEDdsize -TEDborders 0)
+VICE_GATE_ARGS=(-pal -TEDdsize -TEDfilter 0 -TEDsaturation 1000 -TEDborders 0)
 # MEASURED off the shm mapping 2026-08-16: 1 769 536 B = 64 + 768*576*4.
 # 384x288 full PAL TED frame at TEDDoubleSize. NOT copied from the kiosk's
 # 800x600 X root, which no longer exists.
 VICE_GEOM_EXPECT=768x576
 # Like the VIC-20 and unlike its four dark siblings, the Plus/4 power-on page is
-# WHITE paper (measured 439 036 of 442 368 lit), so "not black" is not a scene
-# check here: the ink floor is what proves the banner drew. Measured 321 113
-# non-dominant over 224 colours (the CRT filter's blending), against ~none on a
-# flat frame.
+# WHITE paper (measured 437 348 of 442 368 lit), so "not black" is not a scene
+# check here: the ink floor is what proves the banner drew. Measured 191 388
+# non-dominant in 3 colours, against ~none on a flat frame.
 VICE_GATE_FLOOR=300000
-VICE_GATE_INK_FLOOR=200000
+VICE_GATE_INK_FLOOR=110000
 VICE_GATE_CYCLES=20000000

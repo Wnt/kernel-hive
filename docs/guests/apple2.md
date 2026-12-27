@@ -194,6 +194,12 @@ under an absolute usb-tablet host pointer:
   matches. The earlier version only estimated the position and went wrong for good
   when a click opened the `geos` menu, because GEOS fences the arrow inside an open
   menu. The loop is active only after a driver has homed the card to the clamp centre.
+  Two places need more than the position, as GEOS counts on a mouse that only says how far it went:
+  **A menu**: GEOS puts the arrow on the first item and shuts the menu when the arrow leaves it, so the arrow is
+  left alone until the visitor's pointer comes into the menu (level `$0228`, edges `$0232`..`$0237`) or goes
+  somewhere else. **A selected icon**: the first press of a double click picks it up (`$0057` is 14 then, else 0)
+  and the second lays it down, so the clicks that open it are given after that: one while the double click
+  counter `$0258` still runs, else two. Button edges wait in a queue until the arrow is where they were made.
 - `Frame.cpp`, `DrawStatusArea` — takes `video_draw_mutex`. Stock LinApple sets the
   drive-light panel's palette from the main thread while its drawing thread may be
   copying that panel, and crashes inside libSDL; the kiosk then boots GEOS again.
