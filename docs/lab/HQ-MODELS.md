@@ -169,6 +169,12 @@ Four board photos and one of the open machine took three rounds this way.
 
 ## Keys that go down
 
+The keyboard of an ordinary computer needs nothing done to its model. When a visitor with a mouse sits down, `spa/src/museum/hall/caps.ts`
+takes the joined mesh of the caps apart into its loose pieces and lays the station's own board (`spa/src/museum/board/`) over them, which gives
+each cap its key; `hall/cutKeys.ts` then moves them, and `boardKeys.ts` sends what the same key of the board on the page sends. What it asks of
+a model: the caps are loose from the case and from each other, under a node named `keyboard`, `keys` or `deck`, and stand where the board
+has them, give or take a row that is a little off. A keyboard without caps, such as the ZX81's, is a film with the board's keys on it (`FILMS`).
+
 A closed model can have its keys as nodes of their own in `near.glb`: `kit["controls"]`, see `loosen` in `blender/hq/panels.py`; the first is
 `nokia9300`. They are cut loose after the shade is baked, so the model looks the same with and without them.
 

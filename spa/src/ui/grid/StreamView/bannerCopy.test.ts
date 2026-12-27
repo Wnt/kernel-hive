@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bannerCopy } from './bannerCopy';
+import { bannerCopy, slowRestoreCopy } from './bannerCopy';
 
 const base = {
   restoreReconnect: false,
@@ -43,5 +43,10 @@ describe('bannerCopy — the words a visitor actually reads', () => {
       .toBe('Restoring…');
     expect(bannerCopy({ ...base, restoreReconnect: true, restoring: false, bannerState: 'good' }).bannerText)
       .toBe('Reconnecting…');
+  });
+
+  it('explains a restore only when it takes long, and counts', () => {
+    expect(slowRestoreCopy(2000)).toBe('');
+    expect(slowRestoreCopy(12_400)).toBe('The machine is starting (12 s)');
   });
 });
