@@ -24,7 +24,7 @@ def artwork(a):
     some = row("B201*32")
     pics = [
         ("wires_a", sheet.wiring(4, (some, some), 2.2)),
-        ("wires_b", sheet.wiring(5, (some, some), 2.2)),
+        ("wires_m", sheet.wiring(5, (some, some), 2.2)),  # the PDP-7's name for the wiring of its upper panels
         *((f"parts_{i}", sheet.board(rack.SINGLE, 700 + i, "parts", 3, ((1.0, 61.0),), dim=0.75)) for i in range(3)),
         ("solder_0", sheet.board(rack.SINGLE, 710, "solder", 3, ((1.0, 61.0),), dim=0.75)),
         ("sockets", sheet.sockets()),
