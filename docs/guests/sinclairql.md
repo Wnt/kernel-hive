@@ -240,3 +240,26 @@ and evidence are in
 `overlay.qcow2` holds the checkpoint; never delete or recreate it except through
 `sinclairql.sh --force`, which rebuilds the whole station from the frozen seed in
 about ten minutes. The shared seed is never written.
+
+## The programs in the Microdrives
+
+Psion's Quill (word processor) is in `mdv1_` and Easel (business graphics) in `mdv2_`, as they came with
+every QL. `LRUN mdv1_quill` and `LRUN mdv2_easel` open them. The start screen is unchanged.
+
+| Artifact | sha256 |
+|---|---|
+| `QUILL.mdv`, archive.org `ql-software` (version 2.30 inside) | `727428d1d7ba1c2e93caee369e6282fc71591b15fe392acb1b9c48eebe438a16` |
+| `EASEL.mdv`, same item | `069ddad626c1161229eb68f0535ff7c51a74edb4fb780e6d1a0e4ff15ee5607f` |
+| `quill.mdv`, prepared | `38ecf03e68c716964a86656937bc582138a1f18b49d6fed3c7f280e6c84ce1bc` |
+| `easel.mdv`, prepared | `f83a39a3654e18d964e31f0bb5e0cf64ae78b5def694def755f52319cc265b40` |
+
+Rebuild: `scripts/build-guests/tiles/sinclairql-cartridges.py QUILL.mdv EASEL.mdv quill.mdv easel.mdv`, then
+install both in `/data/vms/streamhost/assets/sinclairql/media/` with mode 444.
+
+**The golden belongs to the cartridges.** MAME's savestate holds the contents of both tapes, so new
+cartridges need a new `golden.sta`: start the `ql` binary cold with the two `-utap` arguments and a writable
+state directory, press F1 at the monitor/TV question, wait 15 s and send `SAVEST golden` over the control
+socket. A visitor's saved text goes away at Restore for the same reason.
+
+`DIR mdv1_` lights no lamp on this golden: the QL read that cartridge's directory when F1 was pressed in the
+bake and answers from memory. `LRUN mdv1_quill` lights the left one.

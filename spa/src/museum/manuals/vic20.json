@@ -1,6 +1,6 @@
 {
   "title": "Commodore VIC-20",
-  "subtitle": "CBM BASIC V2, 1980",
+  "subtitle": "CBM BASIC V2 and Write Now!, 1980",
   "pages": [
     {
       "heading": "The friendly computer",
@@ -43,6 +43,28 @@
               "Forgets it"
             ]
           ]
+        }
+      ]
+    },
+    {
+      "heading": "A letter in 22 columns",
+      "blocks": [
+        {
+          "p": "In the slot at the back sits a cartridge: Write Now!, a word processor of 1983. It waits until you call it by its address in the memory:"
+        },
+        {
+          "type": [
+            "SYS 41000"
+          ]
+        },
+        {
+          "p": "Now type. Letters are small, and Shift makes capitals. The line you write is red; the finished ones are green. Enter ends a paragraph, and Backspace rubs out."
+        },
+        {
+          "p": "The screen breaks words at its edge. The printed page would have been 65 letters wide."
+        },
+        {
+          "note": "Reset takes you back to BASIC."
         }
       ]
     },

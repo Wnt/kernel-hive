@@ -230,6 +230,7 @@
     "eraSoftware": [
       "CAOS 4.2 — the machine's own operating system, in ROM, which prints its command menu at power-on",
       "HC-BASIC, also in ROM",
+      "KC Plus Paint, a drawing program by T. Baumbach, 1991 — PAINT in the menu here",
       "module cartridges: RAM, ROM, the D004 floppy interface, the TypeStar word processor",
       "cassette software from schools, clubs and the KC user scene"
     ],
@@ -257,6 +258,6 @@
     "snapshot": null,
     "mouse": "N/A",
     "keyboard": "UNVERIFIED",
-    "fixture": "KC 85/4 CAOS 4.2 power-on screen (the operating system's own command menu and prompt) in MAME 0.289 kc85_4, fullscreen with aspect correction on a 1024x768 X root; golden INTERNAL snapshot restores the untouched cold boot. Nothing is curated and no post-restore keys are sent. Keyboard-only exhibit (no mouse); AC97 audio."
+    "fixture": "KC 85/4 CAOS 4.2 power-on screen (the operating system's own command menu and prompt) in MAME 0.289 kc85_4, fullscreen with aspect correction on a 1024x768 X root; golden INTERNAL snapshot restores the untouched cold boot. The menu ends with PAINT, the drawing program KC Plus Paint 4.0, loaded at start (-quik). No post-restore keys are sent. Keyboard-only exhibit (no mouse); AC97 audio."
   }
 }

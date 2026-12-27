@@ -1,4 +1,4 @@
-"""What the shut frame does not show: the blowers under the gates and the plug-in cards."""
+"""What the shut frame does not show: the plug-in cards of one row."""
 
 import random
 
@@ -6,18 +6,6 @@ from machines import cpu_ibm7094_case as case
 from machines.ibm7094_kit import K
 
 CARD_X = 57  # card side of a gate, from its middle
-
-
-def blower(m, arts, mat, cx, i):
-    """Two small blowers in the foot of a gate. Form and place are ESTIMATE."""
-    x, y0 = cx + case.gate_x(i), -case.D + 16
-    k = K(arts, mat)
-    for y in (y0 + 205, y0 + 595):
-        k.slab(x - 60, x + 60, y - 95, y + 95, case.KICK - 58, case.KICK + 12, "blower", 6)
-        k.at(x, y, case.KICK - 58).tube([(12, -4), (46, -4), (46, 0), (12, 0)], "black", "z", 20)
-        k.at(x, y - 95, case.KICK - 24).tube([(30, -30), (30, 0)], "blower", "y", 16)
-        k.at()
-    return [k.out(f"blower_{i}")]
 
 
 def card(k, y, z, rnd, comps=True):

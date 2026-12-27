@@ -286,6 +286,23 @@ on the screen. That also proves the shifted matrix, since `*` is Shift+the key a
 PC labels `-`; an assertion on "the framebuffer changed" would have passed with
 every shifted key wrong.
 
+## Telewriter on cassette (2026-12-27)
+
+The recorder holds **Telewriter** (Cognitec, 1981), a word processor that draws its own small and
+capital letters. The power-on screen is unchanged. `CLOADM` takes 40 to 58 s, then `EXEC`, Enter at
+the title, and C (CREATE) opens a page. Shift+0 gives small letters.
+
+MAME writes to its tapes, so the station gets a fresh copy at every start and every Restore
+(`MAME_NATIVE_DISK_TEMPLATE`, `media-hook.sh`). `golden.sta` was captured with the tape inserted: a
+state captured without one leaves the tape standing still after a Restore. Capture it again when
+the tape changes.
+
+- Source: archive.org item `Dragon_Data_Dragon_TOSEC_2012_04_23`, "Telewriter
+  (1981)(Cognitec).cas", unchanged. 36 571 bytes, sha256 `7c3cbbdb5800d61f5ac654a27b84ee45f855c7f595abf8911dc0418fca5b4140`,
+  in `assets/dragon32/mame-native/media/telewriter.cas`.
+- The key that leads from the page back to the menu is not known: BREAK, CLEAR+BREAK and CLEAR+M do
+  not. The paper guide names the Reset button.
+
 ## Shifted characters: the modifier lead (2026-10-04)
 
 `SH_KEY_MOD_LEAD_MS=10` in the station fixture: the `ctlsock` module holds a

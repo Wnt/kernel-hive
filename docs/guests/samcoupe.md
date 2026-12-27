@@ -100,6 +100,7 @@ pressed, no dismissal keypress needed first.
 
 Two renames on the disk, both load-bearing:
 
+- Esc in The Secretary's editor stops it with `15 BREAK into program`: the editor is a BASIC program.
 - The Secretary's launcher ships as `Auto.Sec` on its own source disk. Copied
   unchanged it would begin with `auto` and **SAMDOS would boot The Secretary
   instead of the menu** — `mgtfs.py` renames it to `SECRUN` on the way in.

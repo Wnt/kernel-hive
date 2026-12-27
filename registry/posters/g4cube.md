@@ -4,11 +4,11 @@ subtitle: 2000 · Mac OS X 10.1 in a block of clear plastic
 hero: /posters/g4cube/desktop.webp
 images:
   - src: /posters/g4cube/desktop.webp
-    alt: The Power Mac G4 Cube with its display, keyboard and round mouse
-    caption: The machine as it stands in the hall of this museum.
-  - src: /posters/g4cube/aqua.webp
     alt: The blue desktop of Mac OS X 10.1 with a Finder window of programs and the Dock along the bottom
     caption: Mac OS X 10.1, as you find it here.
+  - src: /posters/g4cube/machine.webp
+    alt: The Power Mac G4 Cube with its display, keyboard and round mouse
+    caption: The machine as it stands in the hall of this museum.
 ---
 ## Origins
 

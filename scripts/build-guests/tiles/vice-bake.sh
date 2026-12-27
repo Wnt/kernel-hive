@@ -55,7 +55,7 @@ LINE="$(knob VICE_NATIVE_ARGS)"
 [ -n "$LINE" ] || die "no VICE_NATIVE_ARGS in $FIXTURE"
 
 rig_up() { # rig_up <dir> [restore.vsf]
-  local d="$1" rest=() scope=() cond=(--change) tpl args
+  local d="$1" rest=() scope=() still=6 tpl args
   clone-guard assert-path "$d" >/dev/null
   mkdir -p "$d/home/.local/state/vice"
   cp -f "$BIN" "$d/emulator" # a private copy: never under a station's asset dir
@@ -68,7 +68,7 @@ rig_up() { # rig_up <dir> [restore.vsf]
   if [ -n "${2:-}" ]; then
     printf 'undump "%s"\nx\n' "$2" >"$d/restore.mon"
     rest=(-moncommands "$d/restore.mon" -initbreak ready)
-    cond=() # VICE_SHM_HOLD_RESTORE makes the restored scene the first frame
+    still=3 # VICE_SHM_HOLD_RESTORE makes the restored scene the first frame
   fi
   [ -n "${KH_CPU_WEIGHT:-}" ] && scope=(systemd-run --scope --quiet --collect -p "CPUWeight=$KH_CPU_WEIGHT")
   # env -C, not a (cd …) subshell: $! must be the emulator itself (they all
@@ -78,7 +78,7 @@ rig_up() { # rig_up <dir> [restore.vsf]
     ${scope[@]+"${scope[@]}"} setsid "$d/emulator" -directory "$DATA" -sounddev dummy \
     ${rest[@]+"${rest[@]}"} "${args[@]}" >"$d/vice.log" 2>&1 </dev/null &
   echo $! >"$d/vice.pid"
-  python3 "$FBWAIT" --shm "$d/fb.shm" ${cond[@]+"${cond[@]}"} --settle 3 --tolerance 1200 --timeout 60 --out "$d/frame.png" >&2
+  python3 "$FBWAIT" --shm "$d/fb.shm" --settle "$still" --tolerance 1200 --timeout 60 --out "$d/frame.png" >&2
 }
 
 savest() { # savest <sock> <file>
@@ -108,6 +108,10 @@ mkdir -p "$BAKE/cold" "$BAKE/restored"
 
 echo "== bake: cold boot $LINE"
 rig_up "$BAKE/cold"
+# No --change: a VIC-20 is ready before the first look at its screen.
+python3 -c 'import sys
+from PIL import Image
+sys.exit(len(Image.open(sys.argv[1]).getcolors(1 << 24)) < 3 and "the screen is still empty")' "$BAKE/cold/frame.png"
 savest "$BAKE/cold/ctl.sock" "$BAKE/golden.vsf"
 python3 "$REPO/scripts/shmshot.py" "$BAKE/cold/fb.shm" "$BAKE/captured.ppm"
 down cold

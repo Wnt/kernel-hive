@@ -45,7 +45,7 @@
         "kbd_reset": "Escape",
         "kbd_note": "FLWM has no Start menu; keyboard photon unverified (may 5/5 miss). Prefer mouse + right-click menu.",
         "audio_trigger": "tone",
-        "note": "1600x1200 (4:3) FLWM desktop; relative-mouse pointer, cursor_scale 0.783 (1:1 gain, edge re-homing)"
+        "note": "1600x1200 (4:3) FLWM desktop; absolute pointer through the guest X server (x11warp)"
       }
     },
     "labctl": {
@@ -67,7 +67,7 @@
   "render": {
     "signalOrder": 4,
     "stationsManifestOrder": 1,
-    "stationsManifestPrelude": "\n# tinycore (VMID 82) — TinyCore LiveCD + golden fixture. VERBATIM LAUNCHER:\n#   state.qcow2 (3G virtio) for the golden snapshot; conditional -loadvm golden;\n#   post-boot QMP hostfwd_add 127.0.0.1:5882 -> guest :22 (user 'tc').\n#   ISO at /data/isos/TinyCore.iso (canonical; old /data/vms/spikeA path\n#   whitelisted). Resolution 1600x1200x32 (4:3, under the 1920x1200 cap; set in\n#   the guest .xsession Xvesa -screen). Cursor calibration (2026-07): TinyCore's\n#   Xvesa reads a RELATIVE PS/2 mouse (/dev/input/mice), so the daemon-abs path\n#   is relative tracking with edge re-homing (clamp at screen edges). The single\n#   cursor_scale sets the 1:1 GAIN (measured transfer A~1.28 per axis, equal at\n#   4:3); the offset is a neutral origin. scale=0.783 off=(0,0) tracks 1:1 within\n#   ~1-2px after any edge touch (live-client + framebuffer verified). Re-verify\n#   after any TinyCore major bump or resolution change.\n",
+    "stationsManifestPrelude": "\n# tinycore (VMID 82) — TinyCore LiveCD + golden fixture. VERBATIM LAUNCHER:\n#   state.qcow2 (3G virtio) for the golden snapshot; conditional -loadvm golden;\n#   post-boot QMP hostfwd_add 127.0.0.1:5882 -> guest :22 (user 'tc').\n#   ISO at /data/isos/TinyCore.iso (canonical; old /data/vms/spikeA path\n#   whitelisted). Resolution 1600x1200x32 (4:3, under the 1920x1200 cap; set in\n#   the guest .xsession Xvesa -screen). Pointer: Xvesa reads the\n#   tablet only as a relative mouse, so the daemon warps the pointer inside the\n#   guest's X server (x11warp, 127.0.0.1:6085 -> :6000); buttons ride the tablet.\n",
     "bringUpGroup": 0,
     "bindingOrder": 9,
     "bindingPrelude": "",
@@ -84,11 +84,12 @@
     "touch": false,
     "pointer": {
       "transport": "abs",
-      "method": "qemu-usb-tablet",
+      "backend": "x11warp",
+      "method": "x11-warp-tablet-buttons",
       "absolute": true,
       "present": true,
-      "device": "usb-tablet",
-      "scale": 0.783,
+      "device": "guest X server (motion) + usb-tablet (buttons)",
+      "scale": 1.0,
       "offset": [
         0,
         0
@@ -106,8 +107,6 @@
       "SH_FPS": "60",
       "SH_HOST_IP": "192.0.2.10",
       "SH_ADVERTISE_HOST": "192.0.2.10",
-      "SH_POINTER": "abs",
-      "SH_CURSOR_SCALE": "0.783",
       "SH_CURSOR_OFF_X": "0",
       "SH_CURSOR_OFF_Y": "0",
       "SH_AUDIO": "on",
@@ -128,8 +127,10 @@
         "54082",
         "--pointer",
         "abs",
+        "--input-backend",
+        "x11warp",
         "--cursor-scale",
-        "0.783",
+        "1.0",
         "--cursor-off-x",
         "0",
         "--cursor-off-y",
@@ -238,8 +239,8 @@
     "resetMode": "loadvm",
     "snapshot": "golden",
     "mouse": "PASS",
-    "keyboard": "SKIP",
-    "fixture": "Tiny Core FLWM desktop; no terminal focused so typed text has nowhere to echo."
+    "keyboard": "PASS",
+    "fixture": "Tiny Core FLWM desktop, the pointer in the open terminal so typed text lands there; Editor (FLTK) in the dock."
   },
   "migrationExceptions": [
     "legacy-machine-alias"

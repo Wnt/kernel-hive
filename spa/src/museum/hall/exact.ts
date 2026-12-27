@@ -14,6 +14,7 @@ import { calmLamps, darkOutside, partOn } from './fit';
 import { Kit } from './kit';
 import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
 import type { LampWords } from '../../three/streamClient/lamps';
+import { hasPanel } from './lightPanels';
 import { bringLamps, LiveParts } from './parts';
 import { RoundPicture } from './round';
 import { inLine } from './turns';
@@ -314,8 +315,8 @@ export class ExactModels {
     this.dressAll(exact);
   }
 
-  /** Whether a machine is on: a poster without a picture is not. */
-  private isOn({ machine, screen }: Exact) { return machine.station !== false || screen !== null; }
+  /** Whether a machine is on: an exhibit with neither a picture nor a panel of its own is not. */
+  private isOn({ machine, screen }: Exact) { return machine.station !== false || screen !== null || hasPanel(machine.id); }
 
   /** Lights its lamps by what it says; says whether anything looks different. */
   tell(machine: HallMachine, words: LampWords | null) {

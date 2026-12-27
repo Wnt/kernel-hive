@@ -124,11 +124,14 @@
         "--x11-runtime-file",
         "$T/mame-native/x11-runtime.sh",
         "--aux-file",
+        "$T/mame-native/media-hook.sh",
+        "--aux-file",
         "$T/dragon32/dragon32.keymap",
         "--env-append-file",
         "$T/dragon32/station.env.fixture"
       ],
       "auxFiles": [
+        "streamhost/stations/mame-native/media-hook.sh",
         "streamhost/stations/dragon32/dragon32.keymap",
         "streamhost/stations/dragon32/station.env.fixture"
       ]
@@ -189,6 +192,7 @@
     "accent": "#30D200",
     "eraSoftware": [
       "Microsoft 16K Extended Color BASIC in ROM",
+      "Telewriter, a word processor on cassette — the tape is in the recorder here",
       "cassette games from Microdeal, Salamander and Dragon Data itself",
       "DragonDOS on the optional disk interface",
       "OS-9 Level 1, a real multitasking Unix-alike on a home micro",
@@ -218,6 +222,6 @@
     "snapshot": null,
     "mouse": "N/A",
     "keyboard": "PASS",
-    "fixture": "Dragon 32 (PAL) power-on screen — \"(C) 1982 DRAGON DATA LTD / 16K BASIC INTERPRETER 1.0 / (C) 1982 BY MICROSOFT / OK\" — in MAME 0.289's dragon32 driver with the `ext` slot emptied, fullscreen on a 1024x768 X root; golden INTERNAL snapshot restores the untouched cold boot. Nothing is curated: the Plus/4's rejected in-application golden is the reason. No post-restore keys. The banner is asserted by OCR of the framebuffer at every stage of the build, because the wrong screen (DRAGONDOS 1.0, what the driver's default slot produces) is the same two greens and a pixel histogram cannot tell them apart. Keyboard proof certified 2026-08-09 after the bake: PRINT 3*7 answered 21, which also proves the shifted matrix — the Dragon puts '*' on SHIFT+the key a PC labels '-'. Keyboard-only exhibit (no mouse); AC97 audio."
+    "fixture": "Dragon 32 (PAL) power-on screen — \"(C) 1982 DRAGON DATA LTD / 16K BASIC INTERPRETER 1.0 / (C) 1982 BY MICROSOFT / OK\" — in MAME 0.289's dragon32 driver with the `ext` slot emptied, fullscreen on a 1024x768 X root; golden INTERNAL snapshot restores the untouched cold boot. Nothing is curated: the Plus/4's rejected in-application golden is the reason. No post-restore keys. The cassette recorder holds Telewriter (CLOADM, EXEC). The banner is asserted by OCR of the framebuffer at every stage of the build, because the wrong screen (DRAGONDOS 1.0, what the driver's default slot produces) is the same two greens and a pixel histogram cannot tell them apart. Keyboard proof certified 2026-08-09 after the bake: PRINT 3*7 answered 21, which also proves the shifted matrix — the Dragon puts '*' on SHIFT+the key a PC labels '-'. Keyboard-only exhibit (no mouse); AC97 audio."
   }
 }

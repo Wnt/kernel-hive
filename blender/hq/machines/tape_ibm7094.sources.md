@@ -37,5 +37,28 @@ Lit colours are ESTIMATE.
 
 ## Inside
 
-M5 figures 17 to 20 and 54 show each unit and its place: reel clutches, capstan motors, high-speed rewind motor, vacuum pumps, circulating fan, power supplies, motor control box, rear
-logic gate, read preamplifiers. Size, colour, order and paths: ESTIMATE. No serial number is shown.
+M5 pages are named by their figures. **T4** = colour photos of 729 units with covers off, Wikimedia Commons: clutch from the rear, detail of the deck, left side, signal
+cable and its shoe. **G1** = photos of an SMS card gate and its wire side in an IBM 1401, ibm-1401.info: a sister machine with the same cards and the same wire wrap.
+
+| Part | Modelled | Source | Kind |
+|---|---|---|---|
+| Reel clutches | three on each shaft, three-groove pulleys, slip-ring brushes, eddy current disc on the right one | T4, M5 figures 18, 19, 52 | SCALED |
+| Drive motors and belts | one forward, one backward, 1/4 HP; two belts to each clutch, crossed | M5 figures 18, 19 and text | SCALED |
+| Capstan motors, take-up motor, worm shaft, rewind motor | | M5 figures 18, 19 | SCALED |
+| Fan with wire guard, pressurizing blower | under the top cover | M5 figures 18, 19, 54 | SCALED |
+| Logic gate | hinged at the right post, ten rows of 26, which places hold cards | M5 figures 7, 7A, 20 and text | SCALED |
+| Colours of the cards and the wires | brown cards, yellow wire | G1 | sister machine |
+| Parts on one card, path of one wire | | | drawn by a rule, no real circuit |
+| Rear CE panel | switches and their words | M5 figures 7 and 20 | seen |
+| Two gate blowers, DC circuit protectors | | M5 figure 20 and text | SCALED |
+| Motor control box | cover hinged at its foot, relays, terminal blocks, resistors, circuit protectors; its small label is blank | M5 figure 32 | SCALED |
+| AC raceway | plugs for the motors; two readable names | M5 figure 20 | SCALED |
+| Power supplies | three shelves, terminal blocks, regulator cards, ferro-resonant transformer | M5 figure 18, colours T4 | SCALED |
+| Vacuum pumps and hoses | one on the other, at the right | M5 figure 19 | SCALED, path of the lower hose ESTIMATE |
+| Connectors | two signal receptacles, two power connectors, sign, outlets, lights | M5 figure 20 | SCALED |
+| Signal cable | grey, with shoe and bail | T4 | SCALED |
+| Glass doors of the columns | | M5 figures 48 to 50 | SCALED, hinge side ESTIMATE |
+| Read amplifiers | seven cards behind the blue cover | M5 figure 17 and text | place seen, their look ESTIMATE |
+| Side covers, order of the steps and how far parts travel | | | ESTIMATE |
+
+No serial number is shown.

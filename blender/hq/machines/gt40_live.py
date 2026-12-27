@@ -22,5 +22,4 @@ def spot(name, x, y, z, tilt, mat):
     right, up = (geo.Vector(v) for v in tilt)
     ring = [2 * math.pi * i / 16 for i in range(16)]
     pts = [geo.Vector((x, y, z)) + right * (R * math.cos(a)) + up * (R * math.sin(a)) for a in ring]
-    back = [p + geo.Vector((0, 0.06, 0)) for p in pts]
-    return tag(name, geo.loft("spot", [back, pts], mat, cap0=False))
+    return tag(name, geo.face("spot", pts, right.cross(up), mat))

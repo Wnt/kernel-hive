@@ -135,7 +135,7 @@ def pen_cord(m):
     top = [(px, py, pz - 3), (px, py, pz + 6), (px + 1.5, py - 4, pz + 15), (px + 8, py - 9, pz + 18), (x - 1, py - 10, pz + 8), (x + 2, py - 7, pz - 6), (x, py - 2, pz - 14)]
     coiled = [(x, py - 2, pz - 14), (x + 0.5, py - 1, 340), (x + 0.5, py - 1, 280), (x, py - 3, 226), (x - 3, 49, 201), (x - 12, 35, 188), (x - 25, 25, 182.5),
               (x - 38, 27, 184), (x - 46, 36, 190), (x - 50, 45, 198)]  # fmt: skip
-    ring = helix(coiled, 4.0, 61, 10)
+    ring = helix(coiled, 4.0, 61, 9)
     top[-1:] = [tuple(ring[0]), tuple(ring[2])]  # the straight ends run into the first and the last turn
     ex, ey, ez = ring[-1]
     end = [tuple(ring[-3]), (ex, ey, ez), (ex, ey - 1, ez + 7), (jx + 3, jy - 42, jz - 18), (jx + 1.5, jy - 37, jz - 7), (jx, jy - 31, jz - 1), (jx, jy - 25, jz)]
@@ -161,7 +161,7 @@ def backs(m, arts):
     hang = [(x - 8, y + 24, z - 48), (x - 6, 546, 300), (x - 9, 545, 200), (x - 13, 545, 145), (x - 15, 552, 80), (x + 2, 574, 30), (x + 36, 590, 13)]
     lie = [(x + 36, 590, 13), (x + 90, 590, 12), (215, 560, 12), (285, 440, 12), (322, 270, 12), (350, 150, 12), k2]
     out.append(coil("kcoil", hang, 8.6, 3.0, 14, m["cord"], 5, 10))
-    out.append(coil("kcoil", lie, 8.8, 3.0, 40, m["cord"], 5, 9))
+    out.append(coil("kcoil", lie, 8.8, 3.0, 40, m["cord"], 5, 8))
     out.append(geo.tube("kcord", [k2, (0.5 * (k[0] + k2[0]), 0.5 * (k[1] + k2[1]), 18), k], 3.0, m["cord"], 6, 4))
     # scope cable: grey, from INPUT down into the card cage; a branch to the power control box
     h, (x, y, z) = hood(*d.INP, 36)

@@ -38,6 +38,10 @@ def open_kit(a, arts):
     cover = take(unit, "unit_cover", "cover_knob")
     ribbon, drum = take(unit, "bits_ribbon"), take(unit, "bits_drum", "drum_face")
     hammers, bar, web = take(unit, "bits_hammers"), take(unit, "bits_bar"), take(unit, "web")
+    for o in hammers:  # end for end, so that their lead hangs free in the empty unit and not through its right side plate
+        for v in o.data.vertices:
+            v.co.x = 2 * lay.MID - v.co.x
+        o.data.flip_normals()
     left, right = take(unit, "tractor_flap"), []
     left, right = left[:1], left[1:]
     P = op.Part
@@ -66,7 +70,7 @@ def open_kit(a, arts):
         P("paper_web", "Paper inside the machine", web, path(7, 404, LEFT), note="It comes up from the lower cabinet, passes the drum and leaves over the edge into the basket. Its way inside is our estimate."),
         P("hammers", "Hammers", hammers, path(8, 185, RIGHT), note="One for each of the 128 places in a line, with a magnet each. Their form is our estimate."),
     ]  # fmt: skip
-    x = lay.MID + 236
+    x = lay.MID - 236
     lead = {"wires": ["#b0302a", "#d2b232", "#3a6a44", "#e2e0d8", "#2c4a96", "#1d1d1f"], "r": 1.0}
-    cables = [{**lead, "a": op.end("hammers", (x, -20, 960), (0, 0, -1), (3, 0, 0)), "b": op.end("unit_frame", (mech.U1 - 20, 20, 900), (-1, 0, 0), (0, 3, 0))}]
+    cables = [{**lead, "a": op.end("hammers", (x, -20, 960), (0, 0, -1), (3, 0, 0)), "b": op.end("unit_frame", (mech.U0 + 20, 20, 900), (1, 0, 0), (0, 3, 0))}]
     return {"parts": parts, "steps": STEPS, "replaces": ["cabinet", "print_unit", "front_door", "paper", "cables"], "at": (0, 0, 0), "cables": cables}
