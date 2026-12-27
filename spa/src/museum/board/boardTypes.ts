@@ -83,6 +83,8 @@ export interface Board {
   full: BoardPage;
   /** Its middle block alone, for a page that is wide but not wide enough. */
   middle?: (tall: boolean) => BoardPage;
+  /** Keys that the machine's program wants and the real keyboard lacks, behind the whole one. */
+  beyond?: BoardPage;
   /** The same keys closed up for the width of a phone; the first is the one to type on. */
   narrow: BoardPage[];
   sender: (control: () => StreamControlHandle | null) => BoardSender;

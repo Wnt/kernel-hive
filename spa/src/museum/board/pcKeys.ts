@@ -64,6 +64,12 @@ export function pcName(id: string): string {
   return id.replace(/^Key/, '').replace(/\..*$/, '').replace(/(Lock|Screen|Up|Down)$/, ' $1').replace(/(Left|Right)$/, '').replace('Control', 'Ctrl');
 }
 
+/**
+ * A figure on the number pad is a figure, whatever the machine's Num Lock says: many start with it off, and the page
+ * cannot see it. For a keyboard that has the ways about on keys of their own.
+ */
+export const PAD_FIGURES: Record<string, string[]> = { ...Object.fromEntries([...'0123456789'].map((n) => [`Numpad${n}`, [`Digit${n}`]])), NumpadDecimal: ['Period'] };
+
 /** One row of keys: an id and its width, or a width alone for a gap. */
 export type Row = (string | [string, number] | number)[];
 

@@ -7,13 +7,13 @@ import { F } from './pcBoard';
 import { DIGITS, LETTER_ROWS, type Row } from './pcKeys';
 
 const [Q, A, Z] = LETTER_ROWS;
-const SLANTED = '"Univers Condensed", "Barlow Semi Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif';
+export const SLANTED = '"Univers Condensed", "Barlow Semi Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif';
 /** Command, Option and Control are the keys of a PC that a Mac's emulator takes for them. */
 const LATCHES = /^(Shift|Control|Alt|Meta)(Left|Right)$/;
-const command = (apple: 'apple' | 'appleOpen', y: number): HomeKey => ({ print: [{ sign: apple, x: 0.24, y, size: 6.5 }, { sign: 'command', x: 0.74, y, size: 6 }], name: 'Command' });
+export const command = (apple: 'apple' | 'appleOpen', y: number): HomeKey => ({ print: [{ sign: apple, x: 0.24, y, size: 6.5 }, { sign: 'command', x: 0.74, y, size: 6 }], name: 'Command' });
 const small = (text: string, y = 0.2) => ({ text, x: 0.12, y, size: 6.5 });
 /** A key of the Extended Keyboard that has a second name for a PC. */
-const both = (name: string, over: string, size: number): HomeKey => ({ name, print: [...over.split('\n').map((line, i) => small(line, 0.18 + i * 0.2)), { text: name, x: 0.12, y: 0.68, size }] });
+export const both = (name: string, over: string, size: number): HomeKey => ({ name, print: [...over.split('\n').map((line, i) => small(line, 0.18 + i * 0.2)), { text: name, x: 0.12, y: 0.68, size }] });
 
 const TYPING: Row[] = [
   ['Backquote', ...DIGITS, 'Minus', 'Equal', ['Backspace', 2]], [['Tab', 1.5], ...Q, 'BracketLeft', 'BracketRight', ['Backslash', 1.5]],
@@ -39,12 +39,17 @@ interface Extended {
   caps: number;
   /** Keys above the number pad: none of them is known to an emulator. */
   above: Row;
+  /** The rows of function keys, if they do not stand in fours: over the letters, and over the keys beside them. */
+  top?: [Row, Row];
 }
-const extended = ({ look, type, keys, gaps: [first, next], figures, nav, pad, caps, above }: Extended): Board => homeBoard({
+export const extended = ({
+  look, type, keys, gaps: [first, next], figures, nav, pad, caps, above,
+  top = [['Escape', first, ...F(1, 4), next, ...F(5, 8), next, ...F(9, 12)], ['PrintScreen', 'ScrollLock', 'Pause']],
+}: Extended): Board => homeBoard({
   look, type, keys: { ...COMMON, PrintScreen: 'F13', ScrollLock: 'F14', Pause: 'F15', ...keys }, latches: LATCHES,
-  codes: { 'pad.equals': [], ...Object.fromEntries(above.flatMap((one) => (typeof one === 'string' ? [[one, []]] : []))) },
+  codes: { 'pad.equals': [], F16: [], ...Object.fromEntries(above.flatMap((one) => (typeof one === 'string' ? [[one, []]] : []))) },
   blocks: [
-    { at: [0, 0], rows: [['Escape', first, ...F(1, 4), next, ...F(5, 8), next, ...F(9, 12)]] }, { at: [nav, 0], rows: [['PrintScreen', 'ScrollLock', 'Pause']] }, { at: [pad, 0], rows: [above] },
+    { at: [0, 0], rows: [top[0]] }, { at: [nav, 0], rows: [top[1]] }, { at: [pad, 0], rows: [above] },
     { at: [0, figures], rows: TYPING.map((row, i) => (i === 2 ? [['CapsLock', caps], 1.75 - caps, ...row.slice(1)] : row)) },
     { at: [nav, figures], rows: [['Insert', 'Home', 'PageUp'], ['Delete', 'End', 'PageDown'], [], [1, 'ArrowUp'], ['ArrowLeft', 'ArrowDown', 'ArrowRight']] },
     { at: [pad, figures], rows: [
