@@ -6,6 +6,7 @@ const PATHS = {
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   find: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5',
   full: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5',
+  around: 'M21 12c0 2.2-4 4-9 4s-9-1.8-9-4 4-4 9-4c2.6 0 5 .5 6.6 1.3M19.5 5v4.5H15',
   together: 'M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5',
   right: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 3v7M6 10h12M15 6.5v.5',
   turn: 'M5 3h7v11H5zM16 5a5 5 0 0 1 4 5M18 8.5l2 2 1.5-2.3M9 18v3h11v-7h-4',

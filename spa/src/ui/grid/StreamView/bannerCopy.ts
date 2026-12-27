@@ -39,3 +39,11 @@ export function bannerCopy({
     bannerIsDevice: bannerState === 'device-load' || (bannerState === 'spotty' && deviceUnderLoad),
   };
 }
+
+/** After this long a restore is not a checkpoint coming back but a machine starting again. */
+const SLOW_RESTORE_MS = 8000;
+
+/** What follows "Restoring…" once it takes long: short enough for a phone's one-line banner. */
+export function slowRestoreCopy(ms: number): string {
+  return ms < SLOW_RESTORE_MS ? '' : `The machine is starting (${Math.floor(ms / 1000)} s)`;
+}
