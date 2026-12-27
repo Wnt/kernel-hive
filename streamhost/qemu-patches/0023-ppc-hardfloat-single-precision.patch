@@ -1,4 +1,4 @@
-From: Kernel Hive lab <lab@localhost>
+From: kernel-hive <noreply@anthropic.com>
 Subject: [PATCH] target/ppc: single precision on the host's FPU
 
 helper_reset_fpstatus clears the exception flags before every scalar operation,
