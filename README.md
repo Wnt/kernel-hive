@@ -139,10 +139,11 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/amiga"><img src="spa/public/posters/amiga/desktop.webp" width="150" alt="Amiga 500"></a><br><sub>Amiga 500 · 1987</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/medley"><img src="spa/public/posters/medley/desktop.webp" width="150" alt="Interlisp Medley"></a><br><sub>Interlisp Medley · 1987</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/msx2"><img src="spa/public/posters/msx2/desktop.webp" width="150" alt="MSX2"></a><br><sub>MSX2 · 1987</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/ps2m80"><img src="spa/public/posters/ps2m80/desktop.webp" width="150" alt="IBM PS/2 Model 80"></a><br><sub>IBM PS/2 Model 80 · 1987</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2"><img src="spa/public/posters/apple2/desktop.webp" width="150" alt="Apple II"></a><br><sub>Apple II · 1988</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/kc854"><img src="spa/public/posters/kc854/desktop.webp" width="150" alt="KC 85/4"></a><br><sub>KC 85/4 · 1988</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/kc854"><img src="spa/public/posters/kc854/desktop.webp" width="150" alt="KC 85/4"></a><br><sub>KC 85/4 · 1988</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/samcoupe"><img src="spa/public/posters/samcoupe/desktop.webp" width="150" alt="SAM Coupé"></a><br><sub>SAM Coupé · 1989</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/xenix"><img src="spa/public/posters/xenix/desktop.webp" width="150" alt="SCO Xenix 386"></a><br><sub>SCO Xenix 386 · 1989</sub></td>
 </tr>
@@ -280,6 +281,7 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
+
 
 
 
