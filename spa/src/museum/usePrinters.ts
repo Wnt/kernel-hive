@@ -203,6 +203,7 @@ export function usePrinters({ hall, part, home, using, nameOf }: {
     if (on === 'glass' && printout.leaves.length > 1) { setNote(FEED); return; }
     const { scanner } = hardware;
     const { id } = printout;
+    pocket.laid();
     pocket.change(id, { going: true, laid: [] });
     const send = async () => {
       const laid: string[] = [];

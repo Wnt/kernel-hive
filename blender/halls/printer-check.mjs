@@ -307,11 +307,11 @@ const pocketed = () => page.evaluate(() => [...document.querySelectorAll('.museu
 const middleOf = async (selector) => { const { x, y, width: w, height: h } = await page.locator(selector).first().boundingBox(); return [x + w / 2, y + h / 2]; };
 /** Takes another machine's printout along, writes on it, and has the office printer scan it. */
 const carryAcross = async () => {
-  await go('besm6');
-  await page.waitForFunction(() => window.__museumHall.places.some((place) => place?.machines.some(({ id, paper }) => id === 'besm6' && paper)), null, { timeout: 20000 }).catch(() => console.log('FAIL no paper'));
+  await go('acpu128');
+  await page.waitForFunction(() => window.__museumHall.places.some((place) => place?.machines.some(({ id, paper }) => id === 'acpu128' && paper)), null, { timeout: 20000 }).catch(() => console.log('FAIL no paper'));
   const paper = await page.evaluate(() => {
     const hall = window.__museumHall;
-    const { paper: { target } } = hall.places.flatMap((place) => place?.machines ?? []).find(({ id }) => id === 'besm6');
+    const { paper: { target } } = hall.places.flatMap((place) => place?.machines ?? []).find(({ id }) => id === 'acpu128');
     const middle = target.getWorldPosition(hall.camera.position.clone());
     const { x, y, z } = hall.camera.position;
     hall.visitor.yaw = Math.atan2(x - middle.x, z - middle.z);

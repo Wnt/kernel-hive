@@ -59,7 +59,12 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   const live = phase === 'live';
 
   useEffect(() => hardware.subscribe(() => setFlags(hardware.snapshot())), [hardware]);
-  useEffect(() => { hall.printers.call(callsOf(flags)); }, [flags, hall]);
+  // Until one has scanned something, a line round the feeder shows where what one carries can go.
+  useEffect(() => {
+    const call = () => hall.printers.call([...callsOf(flags), ...(pocket.waits ? ['feeder'] : [])]);
+    call();
+    return pocket.subscribe(call);
+  }, [flags, hall]);
   useEffect(() => { if (live) control?.setAudioEnabled(true); }, [control, live]);
 
   const hold = useCallback((why: Held, leaves: Leaf[], carried?: Printout) => {

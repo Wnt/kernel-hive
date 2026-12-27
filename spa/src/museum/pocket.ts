@@ -40,6 +40,11 @@ export class Pocket {
   get full() { return this.printouts.length >= MOST; }
   has(id: string) { return this.printouts.some((one) => one.id === id); }
 
+  /** There is something here for a scanner, and the visitor has not laid anything in one yet. */
+  get waits() { return !this.tried && this.printouts.length > 0; }
+  private tried = false;
+  laid() { this.tried = true; }
+
   /** False when there is no hand free for it. */
   take(printout: Printout): boolean {
     if (this.has(printout.id)) return true;
