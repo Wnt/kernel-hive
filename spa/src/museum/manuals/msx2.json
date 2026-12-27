@@ -50,6 +50,62 @@
       ]
     },
     {
+      "heading": "A letter and a drawing",
+      "blocks": [
+        {
+          "p": "The disk in the drive holds two programs. Compor is Philips' own word processor. Start it, wait for the ruler, and write:"
+        },
+        {
+          "type": [
+            "RUN\"COMPOR.BAS\""
+          ]
+        },
+        {
+          "p": "F5 shows its commands. To leave it, press Restore in the museum's menu. Then start Aackodraw & Paint, by Ben Kokx. It takes about half a minute; when its menu is there, press Esc for the drawing screen."
+        },
+        {
+          "type": [
+            "RUN\"DRAWPAIN.BAS\""
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Arrow keys",
+              "Move the pencil"
+            ],
+            [
+              "C, then Space",
+              "The middle of a circle"
+            ],
+            [
+              "Arrow, then Space",
+              "Its edge: the circle is drawn"
+            ],
+            [
+              "L, then Space",
+              "The start of a line"
+            ],
+            [
+              "Arrow, then Space",
+              "Its end"
+            ],
+            [
+              "Right Ctrl",
+              "STOP: puts the tool away"
+            ],
+            [
+              "Esc",
+              "The menu, and back"
+            ]
+          ]
+        },
+        {
+          "note": "Press one key at a time, and hold an arrow key down for a long way."
+        }
+      ]
+    },
+    {
       "heading": "Sunset over the sea",
       "blocks": [
         {

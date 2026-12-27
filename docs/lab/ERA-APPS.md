@@ -47,6 +47,9 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `cpm22` | WordStar 3.3 and Perfect Calc on drive B: `b:`, `ws letter.txt`, `pc` | `lib/kaypro_office_disk.py`, [cpm22.md](../guests/cpm22.md) |
 | `svi328cpm` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi328cpm.md](../guests/svi328cpm.md) |
 | `svi738` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi738.md](../guests/svi738.md) |
+| `msx2` | `RUN"COMPOR.BAS"` opens a word processor, `RUN"DRAWPAIN.BAS"` a drawing program | `lib/msx_apps_disk.sh`, [msx2.md](../guests/msx2.md) |
+| `svi728` | Compor on the cassette: `BLOAD"CAS:",R`, about 2.5 minutes | [svi728.md](../guests/svi728.md) |
+| `svi328` | Just Write Jr. on the cassette: `BLOAD"CAS:",R`, about 2 minutes | [svi328.md](../guests/svi328.md) |
 | `minix2` | `mined letter.txt`, the system's own editor | On the paper guide |
 | `xenix` | `vi letter.txt` | On the paper guide |
 | `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |
