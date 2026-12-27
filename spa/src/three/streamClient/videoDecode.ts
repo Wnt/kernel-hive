@@ -30,6 +30,8 @@ import { logClientEvent, isVerboseDebug } from '../clientDebug';
 import { codecStringFor } from './format';
 import { isStaleAu } from './auGate';
 import { inputAcked } from './inputAck';
+import { NO_DECODE } from './closeReason';
+import { transportRoute } from '../transportRoute';
 import { readLamps } from './lamps';
 import { DECODER_FAIL_THRESHOLD, IS_FIREFOX } from './constants';
 import { isSoftwareDecodeLatched, latchSoftwareDecode } from './softwareDecodeLatch';
@@ -143,6 +145,18 @@ export function pickAccelImpl(this: StreamClient): 'prefer-hardware' | 'no-prefe
   return this.hwDecodeOk === true && !this.hwFellBack ? 'prefer-hardware' : 'no-preference';
 }
 
+/** A decoder that has never given a frame and refuses the video is no path at
+ *  all: end the session so that the page moves to WebRTC (transportRoute.ts).
+ *  An asynchronous NotSupportedError without a hardware preference is final;
+ *  anything else has to repeat, for a broken stream can fail once. */
+function leaveUselessDecoder(client: StreamClient, msg: string) {
+  if (client.stats.framesDecoded > 0 || !transportRoute.canMove) return;
+  const refused = msg.startsWith('NotSupportedError') && client.pickAccel() === 'no-preference';
+  if (!refused && !client.decoderFailed) return;
+  // After the decoder callback that brought us here has cleaned up.
+  queueMicrotask(() => client.dropStaleSession('no-decode', `${NO_DECODE} (${msg})`));
+}
+
 /** Record a configure/decode failure: count it, surface it (console max 1/s,
  *  metrics, telemetry) and latch 'decoder-failed' after 3 consecutive
  *  failures with zero output frames (the output callback resets the run). */
@@ -151,6 +165,7 @@ export function noteDecodeFailureImpl(this: StreamClient, msg: string) {
   this.lastDecodeError = msg;
   this.consecutiveDecodeFails++;
   if (this.consecutiveDecodeFails >= DECODER_FAIL_THRESHOLD) this.decoderFailed = true;
+  leaveUselessDecoder(this, msg);
   // console + telemetry throttled to max 1/s (counters still track every
   // failure; the emitted detail carries the consecutive count).
   const now = performance.now();

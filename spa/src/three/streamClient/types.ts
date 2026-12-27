@@ -88,6 +88,7 @@ export type StreamDecoderUnsupportedReason = 'api-unavailable' | 'codec-unsuppor
  *                          the server, e.g. the streamhost service stopped).
  *   - 'stream-stalled'  — WT stayed open but the keyframe heartbeat stopped
  *                          producing decoded frames (dead encoder/session).
+ *   - 'no-decode'       — this browser's decoder refuses the video;
  *   - 'input-lost'      — the daemon never got this browser's key and button
  *                          streams (inputAck.ts); the page changes path.
  *   - 'device-sleep'    — the local device slept / was backgrounded (derived by the
@@ -99,6 +100,7 @@ export type StreamExitReason =
   | 'ping-timeout'
   | 'stream-stalled'
   | 'input-lost'
+  | 'no-decode'
   | 'device-sleep'
   | 'server-finished';
 

@@ -352,8 +352,8 @@ export function useStreamhostSession(
             if (!attemptLive) { setPhase('connecting'); setMessage('Waiting for desktop…'); }
           } else {
             // The exact advertised-codec probe runs after signaling but before
-            // WebTransport. A negative result is terminal just like an absent API.
-            if (nextClient.getDecoderUnsupportedReason()) {
+            // WebTransport. A negative result is terminal once WebRTC has failed too.
+            if (nextClient.getDecoderUnsupportedReason() && !transportRoute.canMove) {
               clearTimers();
               setPhase('error');
               setMessage(lastError || 'This browser does not support the live stream video codec.');

@@ -1,6 +1,6 @@
 // When the page may leave WebTransport for WebRTC, and that it cannot swing.
 import { describe, it, expect } from 'vitest';
-import { INPUT_LOST, NO_ANSWER } from './streamClient/closeReason';
+import { INPUT_LOST, NO_ANSWER, NO_DECODE } from './streamClient/closeReason';
 import { TransportRoute, type Loss } from './transportRoute';
 
 const drop: Loss = { why: 'closed: WebTransportError', restore: false, visible: true, online: true };
@@ -42,6 +42,12 @@ describe('TransportRoute', () => {
     expect(route.canMove).toBe(true);
     expect(route.lost({ ...drop, why: INPUT_LOST }, 0)).toBe(true);
     expect(route.canMove).toBe(false);
+  });
+  it('moves at once when the decoder refuses the video, but only once', () => {
+    const route = opened();
+    expect(route.lost({ ...drop, why: `${NO_DECODE} (NotSupportedError)` }, 0)).toBe(true);
+    route.fallbackFailed();
+    expect(route.lost({ ...drop, why: NO_DECODE }, 1)).toBe(false);
   });
   it('forgets a drop after a minute', () => {
     const route = opened();
