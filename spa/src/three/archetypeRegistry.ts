@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (146 of the 148
+//    - transport   : how its LIVE framebuffer texture is obtained (147 of the 149
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 146 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 147 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -279,6 +279,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   octane:      { osId: 'octane', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#2F7F78', eraLabel: '1997 · SGI Octane — IRIX 6.5' }, // ideal: the Octane with a 4:3 glass tube
   fuel:        { osId: 'fuel', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#A3262A', eraLabel: '2002 · SGI Fuel — IRIX 6.5' }, // ideal: the Fuel with a 4:3 glass tube
   ultra45:     { osId: 'ultra45', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#54529c', eraLabel: '2006 · Sun Ultra 45 · Solaris 10 and the Java Desktop System', pointerRel: false },
+  blade1000:   { osId: 'blade1000', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6f5a9e', eraLabel: '2000 · Sun Blade 1000 · Solaris 8 and CDE', pointerRel: false },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

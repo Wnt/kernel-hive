@@ -210,37 +210,38 @@ straight into the running system.
 <table>
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/beos"><img src="spa/public/posters/beos/desktop.webp" width="150" alt="BeOS R5"></a><br><sub>BeOS R5 · 2000</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/blade1000"><img src="spa/public/posters/blade1000/desktop.webp" width="150" alt="Sun Blade 1000"></a><br><sub>Sun Blade 1000 · 2000</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/debian22"><img src="spa/public/posters/debian22/desktop.webp" width="150" alt="Debian GNU/Linux 2.2"></a><br><sub>Debian GNU/Linux 2.2 · 2000</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/proliant380"><img src="spa/public/posters/proliant380/desktop.webp" width="150" alt="Compaq ProLiant DL380"></a><br><sub>Compaq ProLiant DL380 · 2000</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/redhat62"><img src="spa/public/posters/redhat62/desktop.webp" width="150" alt="Red Hat Linux 6.2"></a><br><sub>Red Hat Linux 6.2 · 2000</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/suse64"><img src="spa/public/posters/suse64/desktop.webp" width="150" alt="SuSE Linux 6.4"></a><br><sub>SuSE Linux 6.4 · 2000</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/win2000"><img src="spa/public/posters/win2000/desktop.webp" width="150" alt="Windows 2000"></a><br><sub>Windows 2000 · 2000</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/win2000"><img src="spa/public/posters/win2000/desktop.webp" width="150" alt="Windows 2000"></a><br><sub>Windows 2000 · 2000</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/c3700"><img src="spa/public/posters/c3700/desktop.webp" width="150" alt="hp workstation c3700"></a><br><sub>hp workstation c3700 · 2001</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/g4cube"><img src="spa/public/posters/g4cube/desktop.webp" width="150" alt="Power Mac G4 Cube"></a><br><sub>Power Mac G4 Cube · 2001</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/macos9"><img src="spa/public/posters/macos9/desktop.webp" width="150" alt="Mac OS 9.2.2"></a><br><sub>Mac OS 9.2.2 · 2001</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/v120"><img src="spa/public/posters/v120/desktop.webp" width="150" alt="Sun Fire V120"></a><br><sub>Sun Fire V120 · 2001</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/winxp"><img src="spa/public/posters/winxp/desktop.webp" width="150" alt="Windows XP"></a><br><sub>Windows XP · 2001</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/chokanji"><img src="spa/public/posters/chokanji/desktop.webp" width="150" alt="Chokanji (超漢字)"></a><br><sub>Chokanji (超漢字) · 2002</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/chokanji"><img src="spa/public/posters/chokanji/desktop.webp" width="150" alt="Chokanji (超漢字)"></a><br><sub>Chokanji (超漢字) · 2002</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/fuel"><img src="spa/public/posters/fuel/desktop.webp" width="150" alt="SGI Fuel"></a><br><sub>SGI Fuel · 2002</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/macosx"><img src="spa/public/posters/macosx/desktop.webp" width="150" alt="Mac OS X 10.3 Panther"></a><br><sub>Mac OS X 10.3 Panther · 2003</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/tru64"><img src="spa/public/posters/tru64/desktop.webp" width="150" alt="Tru64 UNIX"></a><br><sub>Tru64 UNIX · 2003</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/kolibrios"><img src="spa/public/posters/kolibrios/desktop.webp" width="150" alt="KolibriOS"></a><br><sub>KolibriOS · 2004</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/ubuntu"><img src="spa/public/posters/ubuntu/desktop.webp" width="150" alt="Ubuntu 4.10 Warty Warthog"></a><br><sub>Ubuntu 4.10 Warty Warthog · 2004</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/freebsd411"><img src="spa/public/posters/freebsd411/desktop.webp" width="150" alt="FreeBSD 4.11"></a><br><sub>FreeBSD 4.11 · 2005</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/freebsd411"><img src="spa/public/posters/freebsd411/desktop.webp" width="150" alt="FreeBSD 4.11"></a><br><sub>FreeBSD 4.11 · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/g5"><img src="spa/public/posters/g5/desktop.webp" width="150" alt="Power Mac G5"></a><br><sub>Power Mac G5 · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nokia9300"><img src="spa/public/posters/nokia9300/desktop.webp" width="150" alt="Nokia 9300 Communicator"></a><br><sub>Nokia 9300 Communicator · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/p5550q"><img src="spa/public/posters/p5550q/desktop.webp" width="150" alt="IBM System p5 550Q"></a><br><sub>IBM System p5 550Q · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/solaris"><img src="spa/public/posters/solaris/desktop.webp" width="150" alt="Solaris CDE"></a><br><sub>Solaris CDE · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/ultra45"><img src="spa/public/posters/ultra45/desktop.webp" width="150" alt="Sun Ultra 45"></a><br><sub>Sun Ultra 45 · 2006</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/pcbsd"><img src="spa/public/posters/pcbsd/desktop.webp" width="150" alt="PC-BSD 1.5.1"></a><br><sub>PC-BSD 1.5.1 · 2008</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/pcbsd"><img src="spa/public/posters/pcbsd/desktop.webp" width="150" alt="PC-BSD 1.5.1"></a><br><sub>PC-BSD 1.5.1 · 2008</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/redstar2"><img src="spa/public/posters/redstar2/desktop.webp" width="150" alt="Red Star OS 2.0"></a><br><sub>Red Star OS 2.0 · 2009</sub></td>
 </tr>
 </table>
@@ -288,6 +289,8 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
+
+
 
 
 

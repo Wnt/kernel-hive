@@ -380,6 +380,24 @@
       "udp_port": 54233,
       "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, with the job or the Videoton terminal, the line printer's paper, the operator's typewriter and the lamps. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
     },
+    "blade1000": {
+      "dir": "/data/vms/streamhost/stations/blade1000",
+      "qmp": "/data/vms/streamhost/stations/blade1000/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54245,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    },
     "bootos": {
       "dir": "/data/vms/streamhost/stations/bootos",
       "qmp": "/data/vms/streamhost/stations/bootos/qmp.sock",
