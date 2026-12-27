@@ -24,15 +24,11 @@ const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/${SCRE
  *  that fits, or one drawn for the machine. The others are switched off. */
 const LIT: Record<string, string> = {
   voyager: 'voyager/screen',
-  ultra80: 'solaris/desktop',
   blade1000: 'solaris/desktop',
   ultra45: 'solaris/desktop',
   fuel: 'irix/desktop',
-  o2: 'irix/desktop',
   octane: 'irix/desktop',
   indigo2: 'irix/desktop',
-  g4cube: 'g4cube/aqua',
-  g5: 'macosx/desktop',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {
   if (station !== false) return posterOf(id);
