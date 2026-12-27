@@ -12,7 +12,8 @@ application manager floppies from `assets/vision/disk`, and `vision-inner.sh` ty
 `VISION` at `C:\>`. Ready in about 80 s.
 
 To write a letter: `start`, Word, a name and Enter, `create`. Word was tried this way
-after a reset on 2026-12-26. Calc and Graph are installed and listed, but were not tried.
+after a reset on 2026-12-26. Calc opens the same way and takes numbers (tried 2026-12-27).
+Graph starts and shows its series menu; no chart was made in it.
 
 ## Installing a title
 

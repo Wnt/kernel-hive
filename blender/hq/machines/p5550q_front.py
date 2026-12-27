@@ -113,7 +113,11 @@ def panel(m, arts):
     )
     out = [ob, turned("powerkey", X(58.4), 502.0, [(2.8, y - 1.0), (3.5, y - 0.4), (3.7, y + 3)], m["button"], 20)]
     # the ring the key sits in slopes inwards
-    out.append(turned("keyring", X(58.4), 502.0, [(8.1, y - 0.2), (7.6, y - 0.9), (6.6, y - 0.9), (4.2, y + 1.2)], m["black"], 20))
+    out.append(
+        turned(
+            "keyring", X(58.4), 502.0, [(8.1, y - 0.2), (7.6, y - 0.9), (6.6, y - 0.9), (4.2, y + 1.2)], m["black"], 20
+        )
+    )
     for q, s, dx in ((87.5, "down", 6.2), (105.0, "enter", 6.6), (122.5, "up", 6.2)):
         out.append(turned("key", X(q), 479.6, [(3.2, y - 1.6), (4.2, y - 1.0), (4.4, y + 3)], m["blue"], 16))
         out.append(mark(m, arts, "s_" + s, 5.4, (X(q + dx), y - 0.06, 485.0)))
@@ -144,7 +148,11 @@ def panel(m, arts):
         for i in range(8)
     ]
     # tin and copper lining of the jack
-    for q0, q1, z0, z1, c in ((134.1, 136.0, 495.0, 506.7, "steel"), (151.0, 152.9, 495.0, 506.7, "steel"), (136.0, 151.0, 504.0, 506.7, "gold")):
+    for q0, q1, z0, z1, c in (
+        (134.1, 136.0, 495.0, 506.7, "steel"),
+        (151.0, 152.9, 495.0, 506.7, "steel"),
+        (136.0, 151.0, 504.0, 506.7, "gold"),
+    ):
         out.append(slab("jackcan", X(q0), X(q1), z0, z1, y + 0.8, y + 8, m[c]))
     return out
 

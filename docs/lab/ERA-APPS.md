@@ -47,6 +47,10 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `cpm22` | WordStar 3.3 and Perfect Calc on drive B: `b:`, `ws letter.txt`, `pc` | `lib/kaypro_office_disk.py`, [cpm22.md](../guests/cpm22.md) |
 | `svi328cpm` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi328cpm.md](../guests/svi328cpm.md) |
 | `svi738` | WordStar 3.30: `WS LETTER.TXT` | `lib/svi_wordstar.py`, [svi738.md](../guests/svi738.md) |
+| `msx2` | `RUN"COMPOR.BAS"` opens a word processor, `RUN"DRAWPAIN.BAS"` a drawing program | `lib/msx_apps_disk.sh`, [msx2.md](../guests/msx2.md) |
+| `svi728` | Compor on the cassette: `BLOAD"CAS:",R`, about 2.5 minutes | [svi728.md](../guests/svi728.md) |
+| `svi328` | Just Write Jr. on the cassette: `BLOAD"CAS:",R`, about 2 minutes | [svi328.md](../guests/svi328.md) |
+| `freedos` | `W` in the menu opens Word 5.5, `P` Deluxe Paint II | [freedos.md](../guests/freedos.md) |
 | `minix2` | `mined letter.txt`, the system's own editor | On the paper guide |
 | `xenix` | `vi letter.txt` | On the paper guide |
 | `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |
@@ -65,8 +69,15 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `symbos` | Notepad | |
 | `kolibrios` | Tinypad; click in its window before typing | |
 | `nokia9300` | Office > Documents | |
-| `alto` | `bravo` opens the editor in about 30 s | |
+| `alto` | `bravo` opens the editor in about 30 s; `draw`: click points with the left button, Esc draws the curve | |
 | `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
+| `fmtowns` | Text editor (テキスト編集) with an empty floppy in drive A: | On the paper guide; the floppy is `tiles/fmtowns.sh`, [fmtowns.md](../guests/fmtowns.md) |
+| `apple2` | geoWrite and geoPaint in their folders | The pointer and the emulator needed a repair, [apple2.md](../guests/apple2.md) |
+| `apple2e` | AppleWorks: `1`, Return twice, 3 for a letter | Dazzle Draw opens too, but the station has no pointer to draw with |
+| `riscos3` | !Draw and !Paint | |
+| `chokanji` | Writing paper: double-click, 設定, type | |
+| `magiccap` | Notebook on the desk | |
+| `msxturbor` | 道具 menu: PAINT, and TED for text | |
 | `tinycore` | Editor in the dock | The pointer needed a repair first, [tinycore.md](../guests/tinycore.md) |
 | `toaruos` | Terminal, then `bim letter.txt`; it has no graphical editor | |
 | `zxspectrum` | Power-on screen; RUN opens a menu: Tasword Two and The Artist | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |

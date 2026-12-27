@@ -21,6 +21,9 @@ export interface RollPrinter extends Common {
   speed: number;
   /** The paper hangs from the slot, with the top of a page at it. */
   down?: true;
+  /** Of pages that are pictures: how far from the slot what was printed last stands. The printer's cover hides
+   *  what is nearer, and the doors over the holes the ends of the lines that are further up. */
+  clear?: number;
 }
 /** Its mesh `paper` is the last sheet in a tray. */
 interface TrayPrinter extends Common {
@@ -121,6 +124,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: NARROW,
     out: Math.round(inches(267.8)),
     speed: 1,
+    clear: inches(10),
     notes: ['Your page is on the MPS-803 printer', 'The Commodore 64 is printing on its MPS-803'],
   },
   {
@@ -132,6 +136,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: NARROW,
     out: Math.round(inches(252)),
     speed: 1,
+    clear: inches(31),
     notes: ['Your page is on the ImageWriter', 'The Macintosh is printing on the ImageWriter'],
   },
   {

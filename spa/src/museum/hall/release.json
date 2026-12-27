@@ -1,5 +1,5 @@
 {
-  "version": "5edae20111cf",
+  "version": "509da04edc81",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -2590,8 +2590,8 @@
       "sha256": "4e6080a70fd19afb8f9b8d44c985c5e6ee21b53c4dd7327eb9ed2ed014537c0c"
     },
     "room4.json": {
-      "size": 56634,
-      "sha256": "ddf8ad27949d657312ccb21c918bd8d3d8aa0f815836b542f821af085a974fb8"
+      "size": 56616,
+      "sha256": "9a9c38a7fc847c74a17bc6a3ce01dc37bbd1362f36ad2e4954fa45d0bfc3407b"
     },
     "room5-bare-beos.webp": {
       "size": 4566,
@@ -2734,8 +2734,8 @@
       "sha256": "0f6bf665d45f6a0588a689ae434ecbed7a378196a97dbfe2b7ff113b41cedf61"
     },
     "room5.json": {
-      "size": 55487,
-      "sha256": "9842ee8d748a24ff97817ae9ea9f47143d22cac608e988ab3dd1ffc7b1b9091a"
+      "size": 55469,
+      "sha256": "8eb45535d6c4fcbe588d0637d5dd55d0ee1a3514f5efaf7ae704feb4e6e1faa8"
     },
     "room6-bare-bootos.webp": {
       "size": 12648,
@@ -2878,8 +2878,8 @@
       "sha256": "478f8bf8b56ed9cb8dc8914e3d3e38cad14f0a495af52d77dcd5825f1711c3e5"
     },
     "tour.json": {
-      "size": 84169,
-      "sha256": "588c251988249650a42386f29691a7c6588a3b3ad05ffc75bec7aab8a10b5e19"
+      "size": 84133,
+      "sha256": "75e4cec0d23e1738930cbd0a79ce22e698b7c78ab3cca3b88a11f347d5850596"
     }
   }
 }

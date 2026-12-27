@@ -123,3 +123,8 @@ listing) — this doubles as the keyboard proof (`bake/r2-typed.png`).
 
 Multiscreen is proven on the framebuffer (2026-12-23): Alt+F2 to Alt+F4 each
 show their own root shell and Alt+F1 returns. Pointer is N/A (text console, no mouse device).
+
+## Lotus 1-2-3
+
+The disk has `/usr/bin/123` and `/usr/lotus`, but it answers "License has expired" (tried on a clone,
+2026-12-27). The paper guide teaches `vi letter.txt` instead.

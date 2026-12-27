@@ -1,15 +1,17 @@
 # SGI Octane — IRIX 6.5 under Iris (`octane` station)
 
 The museum's Octane (Silicon Graphics, 1997): one MIPS R10000 at 195 MHz, 256 MB, IMPACT graphics (SI with texture option), with
-IRIX 6.5.30 and SGI's own Octane demos. In the 3D hall the exact model `octane` still stands for it.
+IRIX 6.5.30 and SGI's own Octane demos. The 3D hall has its exact model.
 
 - Slot / UDP: `239` / `54239`; the display number `:239` is a label, there is no X server. Container uid base 3145728
 - What runs here: the Octane's own build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
-- Reset: a new process that restores the snapshot `golden`
+- Reset: `LOADST golden` in the running machine, under a second; a start is a new process that restores the same snapshot
 - Builders: `scripts/build-guests/tiles/octane.sh`, `scripts/build-guests/emulators/build-iris-octane.sh`; patches in `scripts/octane/patches`
 - Login: `demos` without a password, logged in by itself. `root` has none either
-- State: hidden, `/os/octane`
+- State: open to visitors since 27 December 2026, `/os/octane`. `/posters/octane/desktop.webp` is the picture of the screen,
+  `machine.webp` that of the whole machine
+- CPU: the launcher limits its own scope to two cores (`IRIS_CPU_QUOTA`); the daemon is outside that limit
 
 ## The machine
 
@@ -17,7 +19,7 @@ Iris profile `octane_ip30` with its built-in PROM. The board is Iris's IMPACT `h
 software on the host's processor. On the development Mac (M5, load 7) Octane_Intro ran at 47 frames a second and Egghead at 11, each
 with nearly three cores; Terrain at 33 with one. An idle desktop took 3 % of a core. Held to two cores there (a container with
 `--cpus 2`), Egghead made 7 frames a second full screen, 17 at 960x768 and 21 to 26 at 800x600, so
-`scripts/octane/guest/egghead-window.py` sets it to 800x600. Not yet measured on labhost.
+`scripts/octane/guest/egghead-window.py` sets it to 800x600. The station is much slower: see the last section.
 
 `IRIS_IDLE_LOOP` (station.env) holds two address ranges in this disk's `/unix` (`nm -Bp /unix`): `idler` to the end of `idlerunq`, and
 `wait_for_interrupt` to the end of `idle`. After a kernel is relinked they must be looked up again, or the machine never rests.
@@ -41,3 +43,28 @@ The disk is raw, not a CHD: a snapshot carries the overlay of a raw disk, but no
 As on [`o2`](o2.md): a snapshot names the host architecture and the binary, so it is made on labhost, and again after every new
 binary. Start the launcher in a sandbox with `IRIS_STATE=` and `IRIS_STATE_RW=1`, wait for the desktop and for the recompiler to
 finish, park the pointer and send `SAVEST golden`. `state/jit` keeps the recompiled code between runs.
+
+Then run the demos for some minutes with the store writable (one start with `IRIS_STATE_RW=1`): until their code is in `state/jit`,
+the compiler takes up to half of the two cores.
+
+## Measured on labhost, 2026-12-27
+
+Within the limit of two cores, on a Xeon D-2146NT, with the compiled code of the demos in the store:
+
+| | Pictures a second |
+|---|---|
+| Octane_Intro, before the space bar | 9 |
+| Octane_Intro with fire and sound | 3 to 4 |
+| Egghead at 800x600 | 3 to 4 |
+| Terrain in flight | 9 to 11 |
+
+- These four take all of the two cores, or nearly. More compiled code does not help further: Egghead found 99.6 % of its code in the
+  store and still drew 3. The time goes to the MIPS thread, the rasteriser and the geometry engine together.
+- The four others draw only when something moves. An idle desktop took 9 % of a core.
+- A cold boot reached the desktop in 95 s; a start from the snapshot takes about 3 s.
+- Sound: 40 s of Octane_Intro lost 0.03 s with one viewer. With two viewers one of them lost 0.5 s in 38 s, in short gaps.
+- Two viewers with Octane_Intro for 2.5 minutes: the stations' waiting, which closes machines to visitors at 30 %, was 9.4 % at most
+  (one-minute mean).
+- Reset: 12 of 12, 0.7 to 1.0 s by the API. Without a viewer the machine pauses within a minute and takes nothing.
+
+Not tried: a phone, and the public page as a signed-in visitor.

@@ -3,12 +3,15 @@ title: SGI Fuel — IRIX 6.5
 subtitle: 2002 · The last of the small MIPS workstations
 hero: /posters/fuel/desktop.webp
 images:
-  - src: /posters/fuel/screen.webp
+  - src: /posters/fuel/desktop.webp
     alt: A plain slate Indigo Magic Desktop, with the Toolchest at the upper left and six icons with a blue cube down the right edge
     caption: The desktop of the demos session at 1280 by 1024 pixels.
   - src: /posters/fuel/quake.webp
     alt: A stone hall in Quake filling the screen, with an explosion ahead, the player's weapon and the status bar below
     caption: SGI's own OpenGL build of Quake.
+  - src: /posters/fuel/machine.webp
+    alt: The SGI Fuel, a tall red case, with its screen, keyboard and mouse
+    caption: The machine as it stands in the hall of this museum.
 ---
 ## Origins
 
@@ -22,16 +25,16 @@ The Fuel has one MIPS processor and one VPro graphics board, which draws texture
 
 The `demos` user is logged in to the Indigo Magic Desktop, on IRIX 6.5.30, the last release of SGI's Unix. The Toolchest at the upper left opens every menu. The icons with a blue cube are programs: double-click one.
 
-- **Quake** is SGI's own OpenGL build, with the free first episode. Press Esc for the menu.
+- **Quake** is SGI's own OpenGL build, with the free first episode. Move the pointer into its window and press Esc for the menu.
 - **Tux_and_Iris** puts the Linux penguin next to an iris in OpenGL Performer. Drag to turn the scene; Esc leaves.
 - **Maze** is an Open Inventor toy.
-- **OpenOffice** is a complete office suite, version 1.0.3. It takes a while to start.
+- **OpenOffice** is a complete office suite, version 1.0.3. It takes over a minute to start.
 - **Mozilla** is a web browser. There is no network here, so it shows pages from this disk.
 - **NEdit** is a plain text editor.
 
 For a Unix shell, choose Desktop, then Open Unix Shell, and try `hinv`, which lists the machine's hardware.
 
-The 3D programs run slower here than on the real machine: its graphics board is worked out in software.
+The keys go to the window under the pointer. The 3D programs run slower here than on the real machine, because its graphics board is worked out in software: Quake and the penguin draw about five pictures a second.
 
 ## Legacy
 

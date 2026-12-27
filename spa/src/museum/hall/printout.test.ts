@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MACHINE_PRINTERS } from './machinePrinters';
-import { FANFOLD, FANFOLD_128, ROLL, WIDE_BARS } from './forms';
+import { FANFOLD, FANFOLD_128, NARROW, ROLL, WIDE_BARS } from './forms';
 import { grownBy } from './paperwork';
-import { blocksOf as cut, lengthOf, sheetOf, wordsOf } from './printout';
+import { blocksOf as cut, inkedRows, leadOf, lengthOf, sheetOf, wordsOf } from './printout';
 
 const blocksOf = (text: string) => cut(text, ROLL);
 
@@ -47,6 +47,20 @@ describe('paper of other printers', () => {
 
   it('is fed from hole to hole', () => {
     expect(lengthOf(blocksOf(lines(7)), ROLL) % 100).toBe(0);
+  });
+
+  it('ends at the last row with ink in it, and faint grey is none', () => {
+    const page = new Uint8ClampedArray(4 * 5 * 10).fill(255);
+    expect(inkedRows(page, 5)).toBe(0);
+    page.fill(240, 4 * 5 * 7, 4 * 5 * 8);
+    page.fill(30, 4 * (5 * 3 + 2), 4 * (5 * 3 + 2) + 3);
+    expect(inkedRows(page, 5)).toBe(4);
+  });
+
+  it('leaves what is over above a picture, and under text', () => {
+    const picture = { rows: [], high: 60, picture: {} as ImageBitmap };
+    expect(leadOf([picture], NARROW) + picture.high + 25).toBe(lengthOf([picture], NARROW));
+    expect(leadOf(cut('ONE', ROLL), ROLL)).toBe(25);
   });
 
   it('comes from one printer a machine', () => {

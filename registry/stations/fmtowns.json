@@ -120,11 +120,14 @@
         "--x11-runtime-file",
         "$T/mame-native/x11-runtime.sh",
         "--aux-file",
+        "$T/mame-native/media-hook.sh",
+        "--aux-file",
         "$T/fmtowns/fmtowns.keymap",
         "--env-append-file",
         "$T/fmtowns/station.env.fixture"
       ],
       "auxFiles": [
+        "streamhost/stations/mame-native/media-hook.sh",
         "streamhost/stations/fmtowns/fmtowns.keymap",
         "streamhost/stations/fmtowns/station.env.fixture"
       ]

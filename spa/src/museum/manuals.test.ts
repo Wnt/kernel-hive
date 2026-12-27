@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FAX_GUIDES } from './faxGuides';
-import { wordsOf, type Manual } from './hall/manualPage';
+import { firstStep, wordsOf, type Manual } from './hall/manualPage';
 import spots from './manualSpots.json';
 
 const guides = Object.fromEntries(Object.entries(import.meta.glob<Manual>('./manuals/*.json', { eager: true, import: 'default' }))
@@ -15,6 +15,12 @@ describe('the paper guides', () => {
 
   it('about nothing but faxing are known, for they are put away from visitors without a line', () => {
     expect(stations.filter((station) => guides[station].pages[0].heading === 'Send a fax').sort()).toEqual([...FAX_GUIDES].sort());
+  });
+
+  it('count their steps on over lines to type, and from one again after other words', () => {
+    const [steps, type] = [{ steps: ['a', 'b'] }, { type: ['c'] }];
+    const blocks = [steps, type, steps, type, steps, { p: 'd' }, steps];
+    expect([0, 2, 4, 6].map((at) => firstStep(blocks, at))).toEqual([1, 3, 5, 1]);
   });
 
   it.each(stations)('%s: a few pages, each with something on it', (station) => {

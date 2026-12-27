@@ -309,36 +309,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'The front is a sheet with some 2,800 six-sided holes, five millimetres apart. The foot is turned out for a reason: Sun’s guide asks for it, so that the tall case does not tip over.',
     ],
   },
-  fuel: {
-    short: 'The last kind of workstation SGI built around a MIPS processor. It came in bright red.',
-    facts: [
-      ['Year', '2002'],
-      ['Maker', 'SGI, formerly Silicon Graphics'],
-      ['Processor', 'One MIPS R14000 at 500 or 600 MHz, later an R16000'],
-      ['Graphics', 'VPro V10 or V12'],
-      ['System', 'IRIX 6.5'],
-    ],
-    story: [
-      'By January 2002 an ordinary PC with a good graphics card did much of what SGI’s workstations had been bought for. The Fuel was the company’s answer for those who had years of work in IRIX programs: one MIPS processor and the VPro graphics of the larger machines, in a red tower.',
-      'Faster processors followed, up to 800 and in rare cases 900 MHz, but no new line of MIPS workstations came after it. The SGI story in this museum ends here; it begins with the Indy, a few rooms back.',
-    ],
-  },
-  octane: {
-    short: 'SGI’s desk-side machine for film, design and science, with room for two processors.',
-    facts: [
-      ['Year', '1997'],
-      ['Maker', 'Silicon Graphics'],
-      ['Processors', 'One or two MIPS R10000, later R12000 and R14000'],
-      ['Graphics', 'SI, SSI or MXI at first, VPro in the Octane2'],
-      ['Price', '29,495 dollars with a 175 MHz processor and SI graphics, spring 1997'],
-      ['System', 'IRIX'],
-    ],
-    story: [
-      'Inside most computers of 1997 the processor, the memory and the graphics took turns on one shared bus. In the Octane they meet at a crossbar, a switch that lets several pairs talk at the same time. SGI used the same idea in its large servers of the day.',
-      'The computer is built from blocks that slide in from the back, so that a processor or a graphics board could be changed without taking the case apart.',
-      'It was a familiar sight in film effects houses, design offices and laboratories, and it stayed in SGI’s range, with faster parts, into the 2000s.',
-    ],
-  },
   onyx: {
     short: 'A graphics supercomputer the size of a refrigerator, built to draw whole worlds in real time.',
     facts: [

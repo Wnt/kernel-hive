@@ -7,10 +7,11 @@ import random
 from art import Image
 
 from machines import deepblue_inlay as plan
+from machines import deepblue_inrart as rear
 from machines.deepblue_art import FLAT, ZINC, ZINC2, dsub
 from machines.ibmz14_pic import Pic, look
 
-K = 4.0
+K = 3.0
 SIZE = (4096, 3072)
 GREEN = ((38, 80, 54), 0.36, 0.0)
 TRACE = ((54, 102, 70), 0.36, 0.0)
@@ -22,6 +23,8 @@ MORE = {
     "board": GREEN, "edge": ((112, 122, 74), 0.6, 0.0), "chip": CHIP, "chip2": ((50, 50, 54), 0.5, 0.0), "fin": ((36, 37, 40), 0.42, 0.3), "alu": ((190, 192, 194), 0.3, 0.6), "ceramic": ((96, 86, 92), 0.45, 0.0),
     "slot": ((108, 62, 38), 0.55, 0.0), "plug": ((232, 228, 214), 0.5, 0.0), "gold": GOLD, "tin": TIN, "foam": ((52, 53, 56), 0.95, 0.0), "copper": ((172, 100, 56), 0.36, 0.4), "smdc": ((170, 140, 104), 0.5, 0.0), "smdr": ((30, 30, 34), 0.5, 0.0),
     "tant": ((214, 156, 54), 0.5, 0.0), "steel2": ((150, 152, 150), 0.34, 0.5), "chromate": ((186, 172, 116), 0.32, 0.5), "guide": ((58, 82, 128), 0.5, 0.0), "red": ((176, 38, 34), 0.45, 0.0), "sleeve": ((44, 46, 54), 0.35, 0.0), "ribbon": ((178, 180, 182), 0.55, 0.0),
+    "zinc": rear.DULL, "zinc2": ((140, 143, 144), 0.45, 0.2), "nickel": rear.NICKEL, "cable": ((30, 31, 33), 0.34, 0.0), "hood": ((44, 50, 60), 0.42, 0.0), "hood2": ((26, 26, 28), 0.55, 0.0), "tie": ((230, 231, 226), 0.45, 0.0),
+    "band": ((78, 80, 83), 0.9, 0.0), "lilac": ((158, 148, 206), 0.45, 0.0), "paper": rear.PAPER, "trim": ((24, 24, 26), 0.6, 0.0), "pale": ((150, 153, 156), 0.5, 0.0), "rack": ((22, 22, 24), 0.5, 0.0), "latch": ((206, 208, 200), 0.5, 0.0),
 }  # fmt: skip
 
 
@@ -66,7 +69,7 @@ def frame(p, u, v, w, h, more):
 def board(name):
     """The bare face of a board: traces between its chips, soldered leads, white print, the small parts' pads."""
     w, h, parts, seed = plan.BOARDS[name]
-    k = 3.0 if name == "switchboard" else K
+    k = 2.35 if name == "switchboard" else K
     p = Pic(w, h, k, GREEN)
     r = random.Random(seed)
     big = [q for q in parts if q[0] not in ("tant", "can", "osc")]
@@ -119,7 +122,7 @@ def fingers(p, a, b, notch):
 
 def back(w, h, tongue, seed, name):
     """Solder side: the vias and pads of the parts, mirrored."""
-    p = Pic(w, h, K, GREEN)
+    p = Pic(w, h, 1.6, GREEN)  # hardly seen: the cards show their faces
     r = random.Random(seed)
     parts = plan.BOARDS[name][2]
     for q in parts:
@@ -308,7 +311,8 @@ def artwork(a):
         "cardback": back(*plan.CARD[:2], plan.TONGUE["card"], 41, "chess"), "memback": back(*plan.MEMCARD[:2], plan.TONGUE["memory"], 42, "memory"), "simm": simm(), "t_qfp": chip_top(24, 24, 3), "t_so": chip_top(18, 9, 5),
         "t_plcc": chip_top(16, 16, 7), "t_tcm": chip_top(28, 28, 8, ((182, 183, 184), 0.3, 0.5), ((120, 120, 122), 0.5, 0.0)), "t_chess": chess_top(), "p_dark": pins(20, 2, "dark"), "p_white": pins(12, 2, ((196, 192, 178), 0.5, 0.0)),
         "c_white": cells(3, 8, ((232, 228, 214), 0.5, 0.0)), "c_dark": cells(3, 8, ((24, 24, 26), 0.5, 0.0)), "disk": disk_lid(), "diskback": disk_board(), "ribbon": ribbon(), "riser": riser(), "bulkhead": bulkhead(), "side": side(), "grille": grille(),
-    }  # fmt: skip
+    } | rear.pictures()  # fmt: skip
+    rear.without_rears(a)
     done = {n: p.done() for n, p in pics.items()}
     swatch = {}
     for n, c in (FLAT | MORE).items():
