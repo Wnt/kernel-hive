@@ -15,13 +15,26 @@ export type Paper = Mesh & { material: MeshBasicMaterial | MeshStandardMaterial 
 
 /** A page that is fetched now, and stays when its address is no longer good. */
 export function fileOf(address: string): Drawn {
-  const file = fetch(address, { credentials: 'same-origin' }).then((answer) => {
-    if (!answer.ok) throw new Error(`${address}: ${answer.status}`);
-    return answer.blob();
-  });
-  file.catch(() => {});
+  let file: Promise<Blob> | null = null;
+  const get = () => {
+    file ??= fetch(address, { credentials: 'same-origin' }).then((answer) => {
+      if (!answer.ok) throw new Error(`${address}: ${answer.status}`);
+      return answer.blob();
+    }).catch((error: unknown) => {
+      // Asked for again the next time somebody looks.
+      file = null;
+      throw error;
+    });
+    return file;
+  };
+  get().catch(() => {});
+  return pageFrom(get);
+}
+
+/** A page that is a file. */
+export function pageFrom(file: () => Promise<Blob>): Drawn {
   return async () => {
-    const picture = await createImageBitmap(await file);
+    const picture = await createImageBitmap(await file());
     const canvas = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height });
     canvas.getContext('2d')!.drawImage(picture, 0, 0);
     picture.close();

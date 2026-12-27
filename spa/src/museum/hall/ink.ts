@@ -129,18 +129,29 @@ export class Ink {
   /** The same page, to write on. */
   toWrite(page: Page): Page { return this.sheet(page).page; }
 
+  /** Told what was written on, as it was printed. */
+  onWritten: (page: Page) => void = () => {};
+
+  /** What is written on a page of any paper. */
+  strokesOn(page: Page): Stroke[] { return (this.of(page)?.strokes ?? []).map(({ pen, at }) => ({ pen, at: [...at] })); }
+
+  /** Has this written on a page, and nothing else. */
+  put(page: Page, strokes: readonly Stroke[]) {
+    const on = this.sheet(page);
+    on.strokes.splice(0, Infinity, ...strokes.map(({ pen, at }) => ({ pen, at: [...at] })));
+    on.spent = strokes.reduce((sum, stroke) => sum + costOf(stroke), 0);
+  }
+
   /** Two names of one sheet: what is written on it goes from one to the other, and nothing else is there. */
   copy(from: Page, to: Page) {
-    const { strokes, spent } = this.sheet(from);
-    const on = this.sheet(to);
-    on.strokes.splice(0, Infinity, ...strokes.map(({ pen, at }) => ({ pen, at: [...at] })));
-    on.spent = spent;
+    this.put(to, this.strokesOn(from));
+    this.onWritten(printedPage(to));
   }
 
   /** What is written on a page. */
   marksOn(url: string): Marked {
     const name = decodeURIComponent(url.slice(url.lastIndexOf('/') + 1));
-    return { page: name, marks: (this.written.get(url)?.strokes ?? []).map(({ pen, at }) => ({ pen, at: [...at] })) };
+    return { page: name, marks: this.strokesOn(url) };
   }
 
   /** A pen is put on a page. */
@@ -182,6 +193,7 @@ export class Ink {
     this.stroke = null;
     now.at = thin(now.at);
     on.spent += costOf(now);
+    this.onWritten(printedPage(on.page));
   }
 
   /** It was no stroke after all, as when a second finger comes to zoom. */
