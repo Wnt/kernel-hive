@@ -71,7 +71,8 @@ CREATE TABLE IF NOT EXISTS act(
 
 
 def device_of(agent: str) -> str:
-    if re.search(r"iPad|Tablet|Android(?!.*Mobile)", agent):
+    # An app's own browser may name Android again at the end, after "Mobile".
+    if re.search(r"iPad|Tablet|^(?!.*Mobile).*Android", agent):
         return "tablet"
     return "phone" if re.search(r"iPhone|Mobile|Android", agent) else "computer"
 

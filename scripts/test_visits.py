@@ -229,6 +229,8 @@ class VisitsTest(unittest.TestCase):
         phone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari"
         self.assertEqual(visits.device_of(phone), "phone")
         self.assertEqual(visits.device_of("Mozilla/5.0 (Linux; Android 15; SM-X910) Chrome Safari"), "tablet")
+        in_app = "Mozilla/5.0 (Linux; Android 14; X1; wv) Mobile Safari/537.36 Instagram 458.0 Android (34/14; Redmi)"
+        self.assertEqual(visits.device_of(in_app), "phone")
         self.assertEqual(visits.device_of("Mozilla/5.0 (X11; Linux x86_64) Firefox"), "computer")
         self.assertEqual(visits.kind_of("guest", phone, "human"), "visitor")
         self.assertEqual(visits.kind_of("guest", phone, "probe"), "robot")
