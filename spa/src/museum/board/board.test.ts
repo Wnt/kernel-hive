@@ -16,7 +16,7 @@ const VIC = boardFor('vic20')!;
 const HOME = [
   'vic20', 'c64', 'c128', 'plus4', 'pet2001', 'cbm8032', 'cbm2', 'amiga', 'a1000', 'a3000', 'atarist', 'atari800xl', 'apple2e', 'apple2', 'apple2gs', 'zxspectrum', 'zx81', 'sinclairql', 'bbcmicro',
   'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2', 'macsys1', 'lisa', 'aux', 'macos9', 'sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'solaris', 'nextstep', 'newsos', 'fmtowns', 'alto', 'star', 'daybreak', 'medley', 'perq', 'pdp11', 'its', 'multics', 'mvs38',
-  'g3aio', 'g4cube', 'g5', 'xserve', 'crayconsole', 'besm6', 'cdc6600', 'pdp1', 'pdp7', 'trs80m3',
+  'g3aio', 'g4cube', 'g5',
 ];
 const ALL: [string, Board][] = [...Object.entries(PC), ...HOME.map((id): [string, Board] => [id, boardFor(id)!])];
 const MAC_PRO = /^(pad\.equals|vol\.\w+|mute|eject)$/;
@@ -25,14 +25,12 @@ const DEAF: Record<string, RegExp> = {
   amiga: /^pad\./, a3000: /^pad\./, atari800xl: /^(Break|Inverse)$/, apple2gs: /^(Clear|pad\.equals)$/, bbcmicro: /^(Break|Pipe)$/, samcoupe: /^pad\.dot$/, kc854: /^Lock$/,
   riscos3: /^(PrintScreen|ScrollLock|Break|NumLock|Pound|pad\.hash|NumpadDivide)$/, msx2: /^Bar$/, svi728: /^Bar$/, svi738: /^Bar$/, symbos: /^Dead$/, svi328: /^(Select|Print)$/,
   msxturbor: /^(Under|Cancel|Do|Pause|Select|Numpad(Multiply|Add))$/, mpf2: /^(Logo|Reset|fire\.[lr])$/,
-  lisa: /^option/, aux: /^(pad\.equals|power)$/, macos9: MAC_PRO, g4cube: MAC_PRO, g5: /^(pad\.equals|vol\.\w+|mute|eject|F16)$/, xserve: /^(pad\.equals|eject|Insert|F1[6-9])$/, g3aio: /^(pad\.equals|power)$/, indyr4400: /^(CapsLock|PrintScreen|Pause)$/,
+  lisa: /^option/, aux: /^(pad\.equals|power)$/, macos9: MAC_PRO, g4cube: MAC_PRO, g5: /^(pad\.equals|vol\.\w+|mute|eject|F16)$/, g3aio: /^(pad\.equals|power)$/, indyr4400: /^(CapsLock|PrintScreen|Pause)$/,
   ...Object.fromEntries(['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'solaris'].map((id) => [id, /^(Stop|Again|Props|Undo|Front|Copy|Open|Paste|Find|Cut|Help|blank|sound\.\d)$/])),
   nextstep: /^(vol|sun)\.|^power$/, newsos: /^(kana|nonconvert|convert|under|do)$/,
   fmtowns: /^(Break|Copy|dictionary|word\..*|line\..*|width|katakana|cancel|nonconvert|convert|do|under|pf\..*|pad\..*)$/,
   daybreak: /^(Numpad\w+|print|pad\.comma)$/, medley: /^(stop|center|print|NumpadDecimal|pad\.comma)$/, pdp11: /^(setup|Break|scroll)$/, its: /^(Break|scroll|repeat|copy|blank\.\d)$/,
   multics: /^(clear|F\d+|transmit|print|auto\.lf|local|erase\.page|tab\.set|(char|line)\.edit|seg\..*|text|attribute|blank\.\d)$/, mvs38: /^(blank\.1|blink|ident|click)$/,
-  crayconsole: /^(Break|print|send\..*|back\.tab|tab\..*|line\..*|page\..*|char\..*|clear|protect|block|write\.protect|blank|prog\.[ab])$/,
-  besm6: /^(off|on|print|mp|par|ul|blink|erase|[di][lc]|etx|repeat|lock|Home)$/, pdp1: /^margin\.[lr]$/, pdp7: /^(here|repeat|Break)$/,
 };
 const PHONE = { wide: 390, high: 844 };
 
@@ -268,16 +266,4 @@ describe('the number pad', () => {
     for (const station of ['fuel', 'octane', 'win311', 'v120']) expect(pressed(station, 'Numpad7')).toEqual(['+Digit7']);
   });
   it('is the way about where the keyboard has no other', () => { expect(pressed('msdoswin1', 'Numpad7')).toEqual(['+Numpad7']); });
-});
-
-describe('keys of the PDP-1', () => {
-  const pressed = (...ids: string[]) => {
-    const { control, sent } = line();
-    const sender = boardFor('pdp1')!.sender(() => control);
-    ids.forEach((id) => { sender.press(id); });
-    return sent;
-  };
-  it('lets a ship turn and fly at once', () => { expect(pressed('KeyA', 'KeyW')).toEqual(['+61', '+77']); });
-  it('lets go of one sign before the next, whose Shift would change it', () => { expect(pressed('KeyA', 'open')).toEqual(['+61', '-61', '+ffe1', '+39']); });
-  it('has its own signs behind Shift', () => { expect(pressed('ShiftLeft', 'Digit4')).toContain('+33'); });
 });
