@@ -129,6 +129,9 @@ const POSTER_INDEX = {
   "freedos": {
     "hero": "/posters/freedos/desktop.webp"
   },
+  "fuel": {
+    "hero": "/posters/fuel/desktop.webp"
+  },
   "g3aio": {
     "hero": "/posters/g3aio/desktop.webp"
   },
