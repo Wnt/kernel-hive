@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from itertools import zip_longest
 
 # Russian words that come out right when their sounds are typed on a Latin keyboard: volna, krugi.
 # KRAB takes six letters.
@@ -65,10 +66,14 @@ class Terminal:
         return MARK.sub("", raw.decode("utf8", "replace"))
 
     def until(self, pattern, limit=20):
-        end = time.time() + limit
+        end, heard = time.time() + limit, time.time()
         while time.time() < end:
-            if not self.read(0.08) and re.search(pattern, self.text()):
+            if self.read(0.08):
+                heard = time.time()
+            elif re.search(pattern, self.text()):
                 return self.text()
+            elif time.time() - heard > 5 and re.search(r"\n\S\s*$", self.text()):
+                return self.text()  # a prompt that a busy computer garbled
         sys.exit(f"seed-krab: waited for {pattern!r}, got {self.text()[-400:]!r}")
 
     def settle(self):
@@ -111,15 +116,16 @@ def seed(term, decks):
         for ln in lines:
             term.say(ln or " ", more)
         term.say("", ready)
-        got = term.say("ВЫД", r"\n[-#]\s*$")
-        while re.search(r"#\s*$", got):
-            got += term.say("", r"\n[-#]\s*$")
-        back = [m[1] for m in re.finditer(r"^\d{4} (.*)$", got, re.M)]
-        if [alike(x) for x in back] != [alike(x) for x in lines]:
-            for a, b in zip(lines, back):
-                if alike(a) != alike(b):
-                    print(f"  typed {a!r}\n  found {b!r}", file=sys.stderr)
-            sys.exit(f"seed-krab: {name} came back changed ({len(lines)} lines, {len(back)} back)")
+        for _ in range(3):  # a letter may be garbled on its way here, not in the file
+            got = term.say("ВЫД", r"\n[-#]\s*$")
+            while re.search(r"#\s*$", got):
+                got += term.say("", r"\n[-#]\s*$")
+            back = [m[1] for m in re.finditer(r"^\d{4} (.*)$", got, re.M)]
+            wrong = [(a, b) for a, b in zip_longest(lines, back) if alike(a or "") != alike(b or "")]
+            if not wrong:
+                break
+        else:
+            sys.exit(f"seed-krab: {name} came back changed, typed and found: {wrong}")
         term.say("ЗАП", r"ПAP|ПАР")
         term.say("", ready)
         print(f"seed-krab: {name}, {len(lines)} lines", flush=True)
