@@ -2,7 +2,7 @@
 // start; the near one is fetched when the visitor comes close. Their light is a
 // picture of the baked hall taken from where the machine stands, lamps included.
 import {
-  Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  Box3, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector3,
   type Object3D, type Ray, type Texture, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
@@ -53,6 +53,8 @@ interface Exact {
   /** What that light was drawn on, and is freed by. */
   lit: WebGLRenderTarget | null;
   at: Vector3;
+  /** The room it takes: a big machine is near when its front is, however far off its middle. */
+  box: Box3;
 }
 
 type Print = Texture | ((own: Texture) => Texture);
@@ -191,6 +193,7 @@ export class ExactModels {
     const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
     const exact: Exact = {
       machine, place, stand, far, near: null, stop: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,
+      box: new Box3().setFromObject(far),
     };
     this.dress(exact, far);
     this.all.push(exact);
@@ -376,7 +379,7 @@ export class ExactModels {
   /** `hurry`: a visitor on the way to a room
    *  that is not there yet leaves the line to the room; the near versions here are fetched after it. */
   update(eye: Vector3, hurry = false) {
-    const byDistance = this.all.map((exact) => ({ exact, distance: eye.distanceTo(exact.at) }))
+    const byDistance = this.all.map((exact) => ({ exact, distance: exact.box.distanceToPoint(eye) }))
       .sort((a, b) => a.distance - b.distance);
     const nearest = byDistance.filter(({ distance }) => distance < NEAR).slice(0, MOST).map(({ exact }) => exact);
     byDistance.filter(({ exact }) => exact.near instanceof Object).slice(KEPT).forEach(({ exact }) => this.forgetNear(exact));
