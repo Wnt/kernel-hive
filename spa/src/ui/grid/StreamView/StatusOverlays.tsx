@@ -1,6 +1,7 @@
 import type { StreamBannerState } from '../../../three/streamClient';
 import { S } from './styles';
 import { DOCK_FLOW, useChromeDock } from '../../chromeDock';
+import { SlowRestoreNote } from './SlowRestoreNote';
 import { DockedNotice } from '../../DockedChrome';
 
 // The stage's floating status layer: the fullscreen hint toast, the click-to-resume
@@ -138,6 +139,7 @@ export function StatusOverlays({
             ...(decoderUnsupported ? S.bannerFallbackDot : {}),
           }} />
           {bannerText}
+          {restoreReconnect && <SlowRestoreNote />}
           {/* A genuine reconnect (not a scripted restore / terminal codec fault)
               gets a LARGE tappable Reconnect — the only interactive part of the
               otherwise pointerEvents:none banner. */}

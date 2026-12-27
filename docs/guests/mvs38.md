@@ -1,8 +1,8 @@
 # mvs38 guest — IBM MVS 3.8j under Hercules, on one 3270
 
 LIVE 2026-09-20. Tier 3, **emulated but contained**, no checkpoint: the exhibit
-is a mainframe emulator plus one terminal inside a `systemd-nspawn` container,
-and reset is a relaunch from the pristine DASD volumes.
+is a mainframe emulator plus one terminal inside a `systemd-nspawn` container.
+A reset swaps in a second one that has already booted.
 
 ## Identity and source
 
@@ -130,7 +130,8 @@ TK5's own place for local commands, run when MVS and JES2 are up:
   stops at `$HASP190 ... SETUP -- PRINTER3` until somebody types `$SPRT3`. A Hercules `hao` rule does.
 - **The operator's console holds one line.** A command typed before MVS has read the one before it
   replaces it, without a message (2026-12-26: both of two were lost). Each has a pause, and all are
-  typed twice. The launcher warns in `mvs38.log` if JES2 did not answer.
+  typed twice, about 50 s after TSO is up. The spare waits for that before it is frozen, and its
+  unit's journal has a warning if JES2 did not answer.
 - **Class X waits.** The jobs in `SYS2.JCLLIB` with `MSGCLASS=X` run, but their output is held until
   it is released; the A ones print at once.
 - **The system's own output** in class A (MF/1's reports, `STC` on the separator page) is left out.
@@ -229,9 +230,32 @@ container holds the name. See [VISION-WAVE.md §2](../lab/VISION-WAVE.md).
 
 ## Reset and standby
 
-`SH_RESET_MODE=relaunch`, no statefile. Kill Hercules by `mame.pid`, wipe
-`work/`, rebuild `work/tk5` and start again: **~103 s to the ISPF menu** at box
-load 45.
+`SH_RESET_MODE=relaunch`, no statefile: Hercules has no checkpoint. An IPL and the logon take
+**70 to 75 s**, and every reset was one until 2026-12-28.
+
+**The spare.** While the visitor uses the station a second machine boots in a unit of its own,
+`kh-spare-mvs38-<time>.service`, at a fifth of the usual CPU share. About two minutes after a
+reset it is at the ISPF menu, its 3211 has its classes, and it is frozen. It holds about 140 MB and
+no CPU. A reset stops the used machine, thaws the spare, checks that x3270 still shows the ISPF
+menu, moves its processes into the station's scope and its files from `spare/` to the station
+directory, points `/tmp/.X11-unix/X114` at its X socket, and starts the next spare. The mechanism
+is `scripts/lib/station-spare.sh`; a launcher for another emulator without a checkpoint can use it.
+
+| When the reset comes | What the visitor waits for |
+|---|---|
+| the spare is ready | under 5 s: 4.6 s through `POST /restore/mvs38` at load 20, of which 1.7 s is the swap (2026-12-28) |
+| the spare is still booting | the rest of its boot |
+| no spare, it failed the check, or the station's scripts, settings or disks have changed since it was made | an IPL |
+
+A reset of a station that has gone to sleep takes 10 s longer, with nobody watching:
+`stop-station-x11.sh` sends TERM to a frozen Hercules and waits for it before the KILL.
+
+The two machines take turns with the names `kh-mvs38` and `kh-mvs38-b`, and with the socket
+directories. Stopping the station for a minute ends the spare too.
+
+```bash
+ssh lab 'cat /data/vms/streamhost/stations/mvs38/spare/state; journalctl -u "kh-spare-mvs38-*" -n 5 --no-pager'
+```
 
 `work/tk5` is a hybrid tree — the inert 254 MB (the Hercules build, the docs,
 the optional packages) are symlinks into the read-only bind, and only what MVS
