@@ -5,6 +5,8 @@ import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import { createDeviceSender } from '../ui/device/deviceSender';
 import type { DeviceDrawing, ModRole } from '../ui/device/deviceTypes';
 import { hapticTap } from '../ui/keyboard/haptics';
+import { boardFor } from './board';
+import { BoardKeys, type SeatKeys } from './boardKeys';
 import { LATCHED } from './hall/keybed';
 
 /** A finger presses this late. Two that come down closer together may also be a zoom. */
@@ -225,9 +227,12 @@ export class ModelKeys {
   }
 }
 
-/** Null for a machine without a drawing whose keys the model could have, and for one
- *  with doors and trays, which is used in ways of its own. */
-export function modelKeys(station: string, hall: KeyedHall, control: () => StreamControlHandle | null): ModelKeys | null {
+/** The keys on a station's model: those of a device by its drawing, and those of an ordinary computer by the page's
+ *  drawing of its keyboard. Null for a machine with neither, and for one with doors and trays, which is used in ways
+ *  of its own. */
+export function modelKeys(station: string, hall: KeyedHall, control: () => StreamControlHandle | null): SeatKeys | null {
   const drawing = deviceDrawingFor(station);
-  return drawing && !drawing.parts ? new ModelKeys(drawing, hall, control) : null;
+  if (drawing) return drawing.parts ? null : new ModelKeys(drawing, hall, control);
+  const board = boardFor(station);
+  return board ? new BoardKeys(board, hall, control) : null;
 }

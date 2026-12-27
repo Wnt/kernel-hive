@@ -5,7 +5,7 @@ import { isDeviceKeyActivation, isDeviceKeyTabNav, isTypingField, needsPreventDe
 import { EdgePan } from './edgePan';
 import type { Hall } from './hall/engine';
 import { pinch, wheelZoom } from './input';
-import type { ModelKeys } from './modelKeys';
+import type { SeatKeys } from './boardKeys';
 import type { TouchControl } from '../ui/grid/StreamView/useTouchControl';
 
 /** Escape held this long gets up; let go of sooner it belongs to the machine. */
@@ -41,7 +41,7 @@ interface Asked {
   /** Opens and shuts a drive or a door of the machine. */
   hand: { at: (at: [number, number]) => string | null; click: (id: string) => void };
   /** The keys on the model, on a machine where they can be pressed. */
-  keys: ModelKeys | null;
+  keys: SeatKeys | null;
 }
 
 /**

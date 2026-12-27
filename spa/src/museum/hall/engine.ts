@@ -132,7 +132,7 @@ export class Hall {
     this.seat = new Seat((machine) => {
       const quad = this.glass.quadOf(machine);
       const model = machine.body ?? this.exact.model(machine);
-      const bed = model && this.keys.use(model);
+      const bed = model && this.keys.use(model, this.seat.settled ? machine.id : null);
       return model && {
         model, screens: quad ? [quad] : screensOf(model), pose: this.printers.poseOf(machine), keys: bed ? (close) => bed.corners(close) : undefined,
       };

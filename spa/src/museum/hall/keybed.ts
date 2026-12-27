@@ -6,17 +6,16 @@ import {
   Box3, BufferGeometry, Color, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Ray, Vector3, type Object3D,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { boardFor } from '../board';
+import { CutKeys } from './cutKeys';
 import { RaisedKeys } from './raised';
+import { TINT, travel, type Travel } from './travel';
 
 /** How far a modifier that waits for its key stays down. */
 export const LATCHED = 0.45;
 /** The middle of a stick, where a push is a press; and how far round it one can push, in millimetres. */
 const HUB = 2.2;
 const ROUND = 2.4;
-const DOWN_S = 0.035;
-const UP_S = 0.09;
-/** What a key is tinted with while it is down. Darker than the key, so that its print stays readable. */
-const TINT = new Color('#7fa9dc');
 /** Print on metal shines as the metal does, and would be gone under a lamp: keycaps are matt plastic. */
 const PLASTIC = { metalness: 0.05, roughness: 1, roughnessMap: null, metalnessMap: null };
 const NONE: ReadonlySet<string> = new Set();
@@ -33,7 +32,7 @@ const WAYS = { up: '.u', down: '.d', left: '.l', right: '.r' } as const;
 type Way = keyof typeof WAYS;
 type Turn = [x: number, y: number, z: number, degrees: number];
 
-interface Cap {
+interface Cap extends Travel {
   /** Its id in the drawing; a stick has five that begin so. */
   id: string;
   mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
@@ -51,11 +50,6 @@ interface Cap {
   still: { mesh: Mesh; from: number; count: number } | null;
   /** The colour it has at rest, once it has a material of its own. */
   color: Color | null;
-  depth: number;
-  /** How far down it was last wanted, and how far a press still has to get even if
-   *  it was let go of meanwhile. */
-  goal: number;
-  due: number;
   lean: { way: Way | null; share: number };
 }
 
@@ -234,14 +228,7 @@ export class KeyBed {
     })));
     for (const cap of this.caps) {
       const goal = cap.tilt ? this.lean(cap, wanted) : wanted.get(cap.id) ?? 0;
-      // A tap shorter than a picture is seen too: the key gets down before it comes up.
-      if (goal > cap.goal) cap.due = goal;
-      cap.goal = goal;
-      const to = Math.max(cap.due, goal);
-      if (cap.depth === to) continue;
-      const step = dt / (to > cap.depth ? DOWN_S : UP_S);
-      cap.depth = to > cap.depth ? Math.min(to, cap.depth + step) : Math.max(to, cap.depth - step);
-      if (cap.depth >= cap.due) cap.due = 0;
+      if (!travel(cap, goal, dt)) continue;
       this.pose(cap);
       moved = true;
     }
@@ -301,8 +288,8 @@ export class KeyBed {
 
 /** The keys of the machine in use, whichever of its models stands there. */
 export class KeyBeds {
-  private made = new WeakMap<Object3D, KeyBed>();
-  private bed: KeyBed | null = null;
+  private made = new WeakMap<Object3D, KeyBed | CutKeys | null>();
+  private bed: KeyBed | CutKeys | null = null;
   /** How far each key is wanted down, from 0 to 1. */
   private wanted: ReadonlyMap<string, number> = new Map();
   /** The same with every key that was wanted since the last picture: a quick tap is over by then. */
@@ -310,6 +297,9 @@ export class KeyBeds {
   /** The keys shown large above the finger on them, and those that were since the last picture. */
   private raised: ReadonlySet<string> = NONE;
   private raisedSince = new Set<string>();
+
+  /** Fingers have a keyboard of their own on the page. */
+  private mouse = window.matchMedia('(any-pointer: fine)');
 
   constructor(private redraw: () => void) {}
 
@@ -319,13 +309,19 @@ export class KeyBeds {
     if (bed) this.made.set(model, bed);
   }
 
-  has(model: Object3D) { return this.made.has(model); }
+  has(model: Object3D) { return Boolean(this.made.get(model)); }
 
-  use(model: Object3D): KeyBed | null {
+  /** The keys of a model that was made with them. Of another one, the keyboard is cut into keys as soon as `station`
+   *  says whose it is: that takes a moment, which is not seen once the eye has come to rest. */
+  use(model: Object3D, station: string | null = null): KeyBed | null {
+    if (station && this.mouse.matches && !this.made.has(model)) {
+      const board = boardFor(station);
+      this.made.set(model, board ? CutKeys.of(model, board.full.keys, station) : null);
+    }
     const bed = this.made.get(model) ?? null;
     if (this.bed !== bed) this.bed?.rest();
     this.bed = bed;
-    return bed;
+    return bed instanceof KeyBed ? bed : null;
   }
 
   press(wanted: ReadonlyMap<string, number>, raised: ReadonlySet<string> = NONE) {
