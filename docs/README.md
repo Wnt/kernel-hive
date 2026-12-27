@@ -104,7 +104,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/lisa.md](guests/lisa.md) | Apple Lisa 2 (Lisa Office System 3.1) — host-native LisaEm 2.0 in a systemd-nspawn sandbox, x11 capture + XTEST absolute pointer; no network (1984 guest). |
 | [guests/amiga500.md](guests/amiga500.md) | Real 68000 Amiga 500 via the FS-UAE kiosk. |
 | [guests/apple2.md](guests/apple2.md) | Apple II kiosk. |
-| [guests/apple2e.md](guests/apple2e.md) | Apple //e (enhanced) — host-native MAME `apple2ee`, ProDOS boot menu for AppleWorks 3.0 and Dazzle Draw 1.2; keyboard-only, mouse card wired but not tracking (open item). |
+| [guests/apple2e.md](guests/apple2e.md) | Apple //e (enhanced) — host-native MAME `apple2ee`, ProDOS boot menu for AppleWorks 3.0 and Dazzle Draw 1.2; the mouse card tracks 1:1. |
 | [guests/atari800xl.md](guests/atari800xl.md) | Atari 800XL (PAL) — host-native MAME `a800xlp`, MyPicoDos boot menu for The Last Word, River Raid and Star Raiders; keyboard/joystick-only, BASIC route and a second drive still open. |
 | [guests/aros.md](guests/aros.md) | AROS x86 (AmigaOS re-implementation) under QEMU — distinct from amiga500. |
 | [guests/atarist.md](guests/atarist.md) | Atari ST kiosk. |

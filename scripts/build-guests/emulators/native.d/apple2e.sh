@@ -44,7 +44,11 @@ NATIVE_MAME_ARGS=(-sl4 mouse -sl6 diskiing -sl7 cffa2)
 # session drifted up to +14 px, every error the same sign. It carries both
 # remainders and re-anchors them at every home and restore. Its
 # MAME_CTL_REHOME_PX knob (periodic silent re-home) stays off by default.
-NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch)
+# What finally made the pointer 1:1 is none of the above: abs-ram plus
+# abs-ram-split state the position in the mouse card's own MC68705 RAM, so no
+# counts are issued and none can be lost. The open-loop corrections stay as the
+# fallback for a station.env without MAME_CTL_ABS_RAM.
+NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-abs-ram.patch mame-ctlsock-abs-ram-split.patch)
 NATIVE_SKIP_WARNINGS=0
 
 native_stage_roms() {

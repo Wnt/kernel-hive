@@ -1,0 +1,87 @@
+{
+  "title": "Apple //e",
+  "subtitle": "Enhanced, 128 KB, 1985",
+  "pages": [
+    {
+      "heading": "Draw with the mouse",
+      "blocks": [
+        {
+          "p": "Dazzle Draw paints in the sixteen colours of double hi-res, and has a mouse to do it with."
+        },
+        {
+          "steps": [
+            "Press 2 in the menu. At the picture press Space, then Return.",
+            "Hold the mouse button down on Tools, pull down to Paint Brush and let go.",
+            "Click a colour at the bottom, and draw."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Undo",
+              "Takes back the last stroke"
+            ],
+            [
+              "Tools",
+              "Spray, fill, lines, text"
+            ],
+            [
+              "Reset button",
+              "Back to the menu"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "AppleWorks is a word processor, a spreadsheet and a card file in one."
+        },
+        {
+          "steps": [
+            "Press 1 in the menu. It asks for the date: press Return.",
+            "Press Return for Add files, then 3 and Return for the word processor.",
+            "Press Return for From scratch, type a name and press Return.",
+            "Write."
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "Back, one step at a time"
+            ],
+            [
+              "Arrow keys",
+              "Move in the text"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Or program it",
+      "blocks": [
+        {
+          "p": "Press B in the menu for Applesoft BASIC. The ] means that it waits for you. NEW clears the menu program out of the way."
+        },
+        {
+          "type": [
+            "NEW",
+            "10 HGR",
+            "20 HCOLOR=3",
+            "30 FOR X=0 TO 279 STEP 9",
+            "40 HPLOT 140,80 TO X,0",
+            "50 NEXT",
+            "RUN"
+          ]
+        },
+        {
+          "p": "A fan of lines. TEXT brings the words back, and RUN STARTUP the menu."
+        }
+      ]
+    }
+  ]
+}
