@@ -2,8 +2,9 @@
 # =============================================================================
 # stations/besm6/nspawn-inner.sh — PID 2 INSIDE the BESM-6's container.
 #
-# glass draws the one window and runs SIMH's besm6 with the DISPAK system. The
-# disks are read-only but for the system disk, which is copied fresh.
+# glass draws the terminal's screen and runs SIMH's besm6 with the DISPAK system.
+# The disks are read-only but for the system's and that of KRAB, which keeps the
+# visitor's programs: both are copied fresh.
 # =============================================================================
 set -euo pipefail
 
@@ -23,9 +24,10 @@ done
 cd /work
 ln -sfn "$A/disks" disks
 install -m 0644 "$A/disks/sbor2053.bin" sbor2053.bin
+install -m 0644 "$A/disks/krab2063.bin" krab2063.bin
 install -m 0644 "$A/boot_dispak.b6" boot_dispak.b6
 export DISPLAY="$DISP" SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy
-"$A/bin/glass" "$A/bin/besm6" "$A/besm6.ini" "$A/decks" >/work/glass.log 2>&1 &
+"$A/bin/glass" "$A/bin/besm6" "$A/besm6.ini" >/work/glass.log 2>&1 &
 # bash takes a signal only between commands or in wait: without this a reset waits 10 s for the KILL.
 trap 'exit 0' TERM INT
 GLASS=$!

@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Make font.h: the Videoton's 5x7 dots and the printer's 8x16 letters.
+"""Make font.h: the Videoton's 5x7 dots.
 
-usage: mkfont.py VT-340-0513.ttf unifont.hex.gz > font.h
+usage: mkfont.py VT-340-0513.ttf > font.h
 """
 
-import gzip
 import sys
-from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ttf, uni = sys.argv[1:3]
+ttf = sys.argv[1]
 DOT = 10  # pixels per dot across; the rows are 16 apart, from 86 down
 f = ImageFont.truetype(ttf, 16 * DOT)
 codes = [*range(0x21, 0x7F), 0x401, *range(0x410, 0x430)]
@@ -31,38 +29,4 @@ for c in codes:
             r = r << 1 | (sum(box.getdata()) > 0.3 * 255 * DOT * DOT)
         rows.append(r)
     print(f"  {{0x{c:04x},{{{','.join(map(str, rows))}}}}},")
-print("};")
-
-want = {
-    *range(0x21, 0x7F),
-    *range(0xA1, 0x100),
-    0x401,
-    0x451,
-    *range(0x410, 0x450),
-    *range(0x2010, 0x2028),
-    0x2032,
-    0x2033,
-    0x203E,
-    *range(0x2190, 0x2194),
-    *range(0x2200, 0x2300),
-    0x23E8,
-    *range(0x2500, 0x2600),
-    0x25C7,
-    0x25CA,
-    0x2A7D,
-    0x2A7E,
-}
-print("struct uniglyph { unsigned short code; unsigned char row[16]; };")
-print("static const struct uniglyph unifont[] = {")
-for line in gzip.decompress(Path(uni).read_bytes()).decode().splitlines():
-    code, bits = line.strip().split(":")
-    code = int(code, 16)
-    if code not in want:
-        continue
-    if len(bits) == 64:  # a double-width glyph: two dots into one
-        b = [int(bits[i : i + 4], 16) for i in range(0, 64, 4)]
-        rows = [sum(((r >> (14 - 2 * k) & 3) != 0) << (7 - k) for k in range(8)) for r in b]
-    else:
-        rows = [int(bits[i : i + 2], 16) for i in range(0, 32, 2)]
-    print(f"  {{0x{code:04x},{{{','.join(map(str, rows))}}}}},")
 print("};")
