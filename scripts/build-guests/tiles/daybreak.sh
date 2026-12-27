@@ -327,7 +327,11 @@ JPID=$!
 for _ in $(seq 1 90); do
   WID=$(xdotool search --name 'Xerox 6085' 2>/dev/null | tail -1)
   if [ -n "$WID" ]; then
-    xdotool windowmove "$WID" 0 -33 2>/dev/null || true
+    # Java puts the frame back at (0,0) while it opens it: move it until it stays.
+    for _ in $(seq 1 20); do
+      xdotool windowmove "$WID" 0 -33 2>/dev/null || true
+      sleep 0.5
+    done
     xdotool windowfocus "$WID" 2>/dev/null || true
     xdotool mousemove 400 400 click 1 2>/dev/null || true
     break
