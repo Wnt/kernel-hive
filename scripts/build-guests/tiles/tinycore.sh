@@ -287,6 +287,9 @@ cat > /home/tc/.X.d/gallery-fixture <<'EOF'
 xset s off; xset s noblank; xset -dpms
 aterm &
 EOF
+# x11warp: the daemon moves the pointer inside this X server (only the loopback forward reaches it).
+sed -i 's/ -nolisten tcp / -tcp -ac /' /home/tc/.xsession
+grep -q ' -tcp -ac ' /home/tc/.xsession
 echo PAYLOAD-OK
 PAYLOAD
 
@@ -430,6 +433,8 @@ done
 xq="$("${SSH[@]}" 'DISPLAY=:0.0 xset q 2>/dev/null | grep -A2 "Screen Saver"' 2>/dev/null || true)"
 echo "$xq" | grep -Eq 'timeout: +0' || warn "xset q did not confirm screensaver-off (got: ${xq:-n/a})"
 
+log "sweeping the mouse: Xvesa drops mouse data until it has seen a longer run of it"
+for i in $(seq 1 20); do qdrv mouserel $((100 + i * 20)) $((100 + i * 10)); done
 log "parking pointer inside the aterm + click (FLWM focus-follows-mouse)"
 qdrv mouserel 250 150 sleep 0.3 button 1 sleep 0.15 button 0 sleep 0.5
 
@@ -549,8 +554,7 @@ cat <<EOF
   #   * boot with -loadvm golden when the snapshot exists
   #   * after boot: QMP  hostfwd_add tcp:127.0.0.1:5882-10.0.2.15:22
   # ssh exec channel:  ssh -i ${GALLERY_KEY} -p 5882 tc@127.0.0.1
-  # POINTER NOTE: SH_POINTER=abs with cursor calibration (scale 0.5, off
-  # 138/250) is the station's streamhost transport config — re-verify it after
-  # any TinyCore major bump (Xvesa maps abs input at 2x with an origin shift).
+  #   * and:             hostfwd_add tcp:127.0.0.1:6085-10.0.2.15:6000
+  # POINTER NOTE: the station uses x11warp on display 127.0.0.1:85, scale 1.0.
   -----------------------------------------------------------------------------
 EOF

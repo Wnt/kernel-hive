@@ -38,7 +38,7 @@ qemu-img snapshot -l "$STATE" 2>/dev/null | grep -qw golden && LOADVM="-loadvm g
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run --forward 5882 tinycore -- /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run --forward 5882 --forward 6085 tinycore -- /opt/qemu-station/bin/qemu-system-x86_64 \
   -name streamhost-tinycore \
   -enable-kvm -m 768 -smp 2 \
   -machine pc -cpu host \
@@ -64,4 +64,6 @@ done
 # DHCP lease (10.0.2.15) + tc's authorized_keys all live in the golden snapshot.
 # Login user is 'tc'. Key: /root/.ssh/gallery_guest_key.
 [ -S "$BASE/qmp.sock" ] && python3 /root/qmp_hmp.py "$BASE/qmp.sock" 'hostfwd_add tcp:127.0.0.1:5882-10.0.2.15:22' >/dev/null 2>&1 || true
-echo "tile tinycore qemu pid=$(cat $BASE/qemu.pid 2>/dev/null) qmp=$BASE/qmp.sock udp=54082 ssh=127.0.0.1:5882(tc) loadvm='${LOADVM:-<none: cold boot>}'"
+# The guest's own X server on display :85, for the daemon's x11warp pointer.
+[ -S "$BASE/qmp.sock" ] && python3 /root/qmp_hmp.py "$BASE/qmp.sock" 'hostfwd_add tcp:127.0.0.1:6085-10.0.2.15:6000' >/dev/null 2>&1 || true
+echo "tile tinycore qemu pid=$(cat $BASE/qemu.pid 2>/dev/null) qmp=$BASE/qmp.sock udp=54082 ssh=127.0.0.1:5882(tc) x11warp=127.0.0.1:6085 loadvm='${LOADVM:-<none: cold boot>}'"
