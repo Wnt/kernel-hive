@@ -432,6 +432,16 @@ start_phonebook() {
     /usr/bin/python3 -I "$PHONEBOOK" --printer "http://$UNIT_ADDR" || true
 }
 
+# The checkpoint remembers the MAC address the bridge had when it was made, and a
+# bridge's address follows its ports. Until the printer asks again, minutes later,
+# its answers to labhost go nowhere: what a visitor prints from the page is lost.
+# A question from labhost tells it the address of today.
+greet_printer() {
+  [ "$NET" = retronet ] || return 0
+  arping -c 3 -w 3 -I "${RN_TAP_BRIDGE:-vmbr-rn}" "$UNIT_ADDR" >/dev/null 2>&1 ||
+    echo "hpm477: the printer did not answer an ARP request from labhost" >&2
+}
+
 live_net=gateway
 [ "$NET" = retronet ] && live_net=tap
 if resume_ok "$live_net"; then
@@ -440,6 +450,7 @@ if resume_ok "$live_net"; then
   launch --from-checkpoint "$CKPT"
   if wait_resumed; then
     echo "hpm477: resumed from $CKPT, Ready $(python3 -c "import sys; print('%.1f' % (float(sys.argv[2]) - float(sys.argv[1])))" "$t0" "$(date +%s.%N)") s after the launch" >&2
+    greet_printer
     # station-9: the checkpoint's wifi_started and firmware error (watchdog.sh).
     if resume_check; then
       start_watch
