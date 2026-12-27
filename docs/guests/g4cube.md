@@ -9,8 +9,8 @@ A Power Mac G4 Cube with Mac OS X 10.1 (5G64) on QEMU `mac99` under TCG.
 - Reset: `loadvm golden`; checkpoint in `disk.qcow2`
 - Binary: `/opt/qemu-g4cube`; builder `scripts/build-guests/tiles/g4cube.sh`
 - Account: `Visitor`, no password (`guest/g4cube`)
-- State: hidden, `/os/g4cube`. To open it, remove `listing` from the registry row and make the screen picture
-  (`aqua.webp`) the poster's `desktop.webp`
+- State: open to visitors since 27 December 2026, `/os/g4cube`. `/posters/g4cube/desktop.webp` is the picture of
+  the screen, `machine.webp` that of the whole machine
 
 ## Why its own binary
 
@@ -53,5 +53,7 @@ default the song ran at half speed: after 45 s iTunes showed 0:20, and a visitor
 sound with a hole after almost every packet. With these values 60 s of playing gave 59 s of sound and no
 hole between packets.
 
-Measured on 2026-12-27 with one viewer, at a host load of 5 to 7, in per cent of one core: desktop 12 to
-15, the song 53 to 64, a program opening about 107.
+Measured on 2026-12-27 with one viewer, at a host load of 4 to 7, in per cent of one core: desktop 12 to
+15, the song 53 to 64, a program opening or the iTunes visualizer about 108. The visualizer draws 3 to 4
+pictures a second by iTunes' own counter, and the song keeps time beside it. Without a viewer the station
+pauses after about 65 s and takes nothing; a song goes on from the same place when the next viewer comes.

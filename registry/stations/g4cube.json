@@ -199,11 +199,6 @@
     "note": "No network card: -nic none."
   },
   "notes": [
-    "The 3D hall has had the exact model g4cube since 2026-12. To open the station: remove `listing`."
-  ],
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the 3D hall to connect the model and try it in a browser. The machine runs at /os/g4cube."
-  }
+    "The 3D hall has had the exact model g4cube since 2026-12. Listed since 2026-12-27."
+  ]
 }
