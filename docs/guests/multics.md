@@ -158,14 +158,17 @@ a visitor to fall out of the exhibit into.
 
 ## Reset and fixture
 
-`SH_RESET_MODE=relaunch`, no statefile: kill by `mame.pid` (`/proc/<pid>/exe`
-under the asset dir, never a cmdline grep), `rm -rf work/`, reflink-copy the
-pristine seed RPV back in, relaunch. `SH_IDLE_PAUSE_SECS=60` — the daemon
-SIGSTOPs the simulator after 60 s idle, and the launcher's own standby hook
-freezes it ~30 s after the login prompt settles, so a frozen DPS-8/M between
-visitors costs no core.
+`SH_RESET_MODE=relaunch`, no statefile. A second DPS-8/M waits frozen at the banner while the
+visitor uses the first, and a reset puts it in the first one's place: **about 2 s** for the swap
+(2026-12-28), against 42 to 51 s for a boot. With no usable spare the launcher boots one: `rm -rf
+work/`, reflink-copy the pristine seed RPV back in, start the simulator. How the spare works, and
+when it is not used: [mvs38.md](mvs38.md), "Reset and standby". The spare holds about 170 MB and
+no CPU. After the swap the keys, the log-in and Multics' clock go on.
 
-**MEASURED 2026-09-20 end to end: 2 min 24 s to a lit banner** on a box at
+`SH_IDLE_PAUSE_SECS=60`: the daemon stops the simulator when nobody has used the station for a
+minute.
+
+**A boot on a loaded box, measured 2026-09-20: 2 min 24 s to a lit banner** on a box at
 load 60, of which the 594 MB reflink copy itself is 1.35 s.
 
 **Reset proven 2026-09-20**: `create VISITORWASHERE` typed into the guest
@@ -238,7 +241,7 @@ ssh lab 'touch /run/streamhost/wake/multics.lease   # TTL 90 s; re-touch for lon
          grep State /proc/$(cat /data/vms/streamhost/stations/multics/mame.pid)/status   # want S, not T
          DISPLAY=:117 xdotool key --clearmodifiers Return'
 ssh lab 'labctl shot multics'      # reads the X root
-ssh lab 'labctl reset multics'     # relaunch: new pid, pristine seed in ~2m24s
+ssh lab 'labctl reset multics'     # the spare in ~2 s, or a boot in ~50 s
 ```
 
 To reach the FNP line itself from the host for debugging (bypassing the

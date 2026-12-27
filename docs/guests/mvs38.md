@@ -235,7 +235,7 @@ container holds the name. See [VISION-WAVE.md §2](../lab/VISION-WAVE.md).
 
 **The spare.** While the visitor uses the station a second machine boots in a unit of its own,
 `kh-spare-mvs38-<time>.service`, at a fifth of the usual CPU share. About two minutes after a
-reset it is at the ISPF menu, its 3211 has its classes, and it is frozen. It holds about 140 MB and
+reset it is at the ISPF menu, its 3211 has its classes, and it is frozen. It holds about 80 to 140 MB and
 no CPU. A reset stops the used machine, thaws the spare, checks that x3270 still shows the ISPF
 menu, moves its processes into the station's scope and its files from `spare/` to the station
 directory, points `/tmp/.X11-unix/X114` at its X socket, and starts the next spare. The mechanism
