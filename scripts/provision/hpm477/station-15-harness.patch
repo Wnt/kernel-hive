@@ -1,0 +1,137 @@
+--- a/hw-emu/harness/live/markup.py
++++ b/hw-emu/harness/live/markup.py
+@@ -3,7 +3,9 @@
+ 
+ The page is one of the unit's own page images (<unit>/pages/pNNNNNN-cmyk.png), and what was written on it comes as
+ strokes of one of two pens, never as a picture: compose() draws them on the page and lays that on white A4 at the
+-library's 150 dpi (originals.py), as the PPM the scanner model reads and a PNG of the same beside it.
++library's 150 dpi (originals.py), as the PPM the scanner model reads and a PNG of the same beside it. A page of another
++paper can be larger than that: Letter's picture is 1280 x 1600, of which the right edge is only the raster's padding. White
++edges are cut off as far as needed; a page with print or writing all the way across is made smaller, so nothing is lost.
+ 
+     {"page": "p000003-cmyk.png", "marks": [{"pen": "ball" | "marker", "at": [x0, y0, x1, y1, ...]}, ...]}
+ 
+@@ -31,7 +33,8 @@
+ SUB = 4                           # a nib is stamped at quarters of a pixel
+ STEP = {'ball': 1.0, 'marker': 3.0}   # pixels from one stamp to the next
+ COST = {'ball': 1, 'marker': 4}   # what a stamp takes of
+-MOST = 40000                      # the ink for one page: seven metres with the ball, five with the marker (2-3 s)
++MOST = 50000                      # the ink for one page: eight metres with the ball, six with the marker (2-3 s);
++                                  # more than ink.ts allows, which measures every page as A4
+ 
+ 
+ def _stamps(pen):
+@@ -103,6 +106,50 @@
+                 pix[o + cut * 3:o + n * 3] = bytes(map(min, pix[o + cut * 3:o + n * 3], row[cut * 3:n * 3]))
+ 
+ 
++def _inked(pix, w, h):
++    """The part of the picture that is not white: (left, top, right, bottom), or None."""
++    left, top, right, bottom, white = w, h, 0, 0, b'\xff' * (w * 3)
++    for y in range(h):
++        row = bytes(pix[y * w * 3:(y + 1) * w * 3])
++        if row != white:
++            left = min(left, (w * 3 - len(row.lstrip(b'\xff'))) // 3)
++            right = max(right, (len(row.rstrip(b'\xff')) + 2) // 3)
++            top, bottom = min(top, y), y + 1
++    return (left, top, right, bottom) if right else None
++
++
++def _smaller(pix, w, h, nw, nh):
++    """The picture at nw x nh, between the pixels it had."""
++    def steps(n, new):
++        for i in range(new):
++            at = max(0.0, (i + 0.5) * n / new - 0.5)
++            a = min(int(at), n - 1)
++            yield a, min(a + 1, n - 1), round((at - a) * 256)
++    across = [(a * 3 + c, b * 3 + c, f) for a, b, f in steps(w, nw) for c in range(3)]
++    white, blank, out = b'\xff' * (w * 3), b'\xff' * (nw * 3), bytearray()
++    for a, b, f in steps(h, nh):
++        up, low = pix[a * w * 3:(a + 1) * w * 3], pix[b * w * 3:(b + 1) * w * 3]
++        if up == white and low == white:
++            out += blank
++            continue
++        row = [(p * (256 - f) + q * f) >> 8 for p, q in zip(up, low)] if f else up
++        out += bytes((row[i] * (256 - g) + row[j] * g) >> 8 for i, j, g in across)
++    return out
++
++
++def fit(pix, w, h, aw, ah):
++    """The picture no larger than aw x ah. -> (pix, w, h)"""
++    if w <= aw and h <= ah:
++        return pix, w, h
++    left, top, right, bottom = _inked(pix, w, h) or (0, 0, 1, 1)
++    if right - left > aw or bottom - top > ah:
++        by = min(aw / w, ah / h)
++        nw, nh = max(1, int(w * by)), max(1, int(h * by))
++        return _smaller(pix, w, h, nw, nh), nw, nh
++    x, y, nw, nh = max(0, right - aw), max(0, bottom - ah), min(w, aw), min(h, ah)
++    return b''.join(bytes(pix[(r * w + x) * 3:(r * w + x + nw) * 3]) for r in range(y, y + nh)), nw, nh
++
++
+ def compose(page_png, marks, ppm, png):
+     """The page with the strokes on it, in the middle of a white A4 sheet: ppm for the scanner, png to look at.
+     -> (w, h)"""
+@@ -111,13 +158,12 @@
+     pix = bytearray(rgb)
+     draw(pix, w, h, marks)
+     aw, ah = originals.W, originals.H
+-    if w > aw or h > ah:
+-        raise ValueError('%s: %d x %d is larger than A4' % (os.path.basename(page_png), w, h))
++    pix, w, h = fit(pix, w, h, aw, ah)
+     left, top = (aw - w) // 2, (ah - h) // 2
+     white = b'\xff' * (aw * 3)
+     rows = [white] * top
+     before, after = white[:left * 3], white[:(aw - w - left) * 3]
+-    rows += [before + pix[y * w * 3:(y + 1) * w * 3] + after for y in range(h)]
++    rows += [before + bytes(pix[y * w * 3:(y + 1) * w * 3]) + after for y in range(h)]
+     rows += [white] * (ah - h - top)
+     sheet = b''.join(rows)
+     scanin.write_pnm(ppm + '.tmp', aw, ah, sheet, True)
+--- a/hw-emu/harness/live/test_markup.py
++++ b/hw-emu/harness/live/test_markup.py
+@@ -46,6 +46,44 @@
+         at = self.compose([{'pen': 'marker', 'at': [0, 0]}, {'pen': 'marker', 'at': [10000, 10000, 9990, 10000]}])
+         self.assertEqual([at(0, 0), at(1215, 1711)], [markup.PENS['marker'][1]] * 2)
+ 
++    def other(self, w, h, ink, marks=()):
++        """A page of another paper with one black rectangle, laid; -> what the scanner sees at x, y."""
++        rgb = bytearray(b'\xff' * (w * h * 3))
++        x0, y0, x1, y1 = ink
++        for y in range(y0, y1):
++            rgb[(y * w + x0) * 3:(y * w + x1) * 3] = bytes((x1 - x0) * 3)
++        screen.write_png(self.path('other.png'), w, h, bytes(rgb))
++        self.assertEqual(markup.compose(self.path('other.png'), list(marks), self.path('o.ppm'), self.path('o.png')),
++                         (1240, 1754))
++        w, h, _, pix = scanin.read_pnm(self.path('o.ppm'))
++        self.assertEqual((w, h, len(pix)), (1240, 1754, 1240 * 1754 * 3))
++        return lambda x, y: tuple(pix[(y * 1240 + x) * 3:][:3])
++
++    def test_letter_keeps_its_size_and_loses_only_its_white_edge(self):
++        at = self.other(1280, 1600, (0, 100, 1225, 120), [{'pen': 'marker', 'at': [5000, 5000]}])
++        self.assertEqual([at(0, 176), at(0, 177), at(1224, 196), at(1225, 180), at(0, 197)],
++                         [(255,) * 3, (0,) * 3, (0,) * 3, (255,) * 3, (255,) * 3])
++        self.assertEqual(at(640, 877), markup.PENS['marker'][1])
++
++    def test_a_page_padded_on_the_left_is_cut_there(self):
++        at = self.other(1280, 1600, (55, 100, 1280, 120))
++        self.assertEqual([at(14, 180), at(15, 180), at(1239, 180)], [(255,) * 3, (0,) * 3, (0,) * 3])
++
++    def test_writing_out_to_both_edges_makes_the_page_smaller(self):
++        at = self.other(1280, 1600, (600, 100, 700, 200), [{'pen': 'marker', 'at': [0, 5000, 10000, 5000]}])
++        for x in (1, 620, 1238):
++            self.assertLess(max(at(x, 877)), 60)
++        self.assertEqual(at(630, 102 + 145), (0, 0, 0))
++
++    def test_legal_and_a_wide_form_fit(self):
++        for w, h in ((1280, 2048), (2232, 1600), (2560, 3424)):
++            at = self.other(w, h, (0, 0, w, h))
++            self.assertEqual(at(620, 877), (0, 0, 0))
++        self.other(1280, 2048, (0, 0, 1, 1), [{'pen': 'ball', 'at': [0, 0, 10000, 10000] * 9}])
++
++    def test_an_empty_letter_page(self):
++        self.assertEqual(self.other(1280, 1600, (0, 0, 0, 0))(620, 877), (255,) * 3)
++
+     def test_refuses_what_is_no_writing(self):
+         for marks in ({}, [1], [{'pen': 'crayon', 'at': [1, 1]}], [{'pen': 'ball', 'at': []}], [{'pen': 'ball', 'at': [1]}],
+                       [{'pen': 'ball', 'at': [1, 10001]}], [{'pen': 'ball', 'at': [True, 1]}], [{'pen': 'ball'}],

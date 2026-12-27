@@ -8,7 +8,7 @@ import { watchPrints } from '../ui/print/printPoll';
 import type { Hall } from './hall/engine';
 import type { Scanned } from './hall/printer';
 import type { Leaf } from './hall/sheet';
-import { documentOf, jobOf, leafOf, onScanner, sheetsFrom, type Going } from './printouts';
+import { documentOf, jobOf, leafOf, onScanner, refusalOf, sheetsFrom, type Going } from './printouts';
 
 /** After getting up from a machine its last print may still be on its way. */
 const AFTER_MS = 60_000;
@@ -113,7 +113,7 @@ export function usePrinters({ hall, part, home, using, nameOf }: {
     void asked.then((done) => {
       moving.current.delete(key);
       tell();
-      if (!done) setNote(hardware.scanner.snapshot().error ?? 'The scanner is busy');
+      if (!done) setNote(refusalOf(hardware.scanner.snapshot().error));
     });
   }, [hardware, tell]);
 
