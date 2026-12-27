@@ -25,7 +25,6 @@ const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/${SCRE
 const LIT: Record<string, string> = {
   voyager: 'voyager/screen',
   blade1000: 'solaris/desktop',
-  ultra45: 'solaris/desktop',
   indigo2: 'irix/desktop',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {

@@ -10,6 +10,7 @@ from machines import deepblue_inrart as pic
 from machines import deepblue_layout as lay
 from machines import deepblue_units as unit
 from machines.deepblue_inkit import SLOT, lean
+from machines.deepblue_units import stub
 
 D = lay.BACK
 TOP = lay.SWITCH_Z + 41  # middle of the switch jacks
@@ -99,32 +100,13 @@ def part(way, a, b):
     return out
 
 
-def cable(s, pts, r, sleeves=(), n=6, tol=1.0):
+def cable(s, pts, r, sleeves=(), n=6, tol=2.3):
     """Black cable; sleeves = (from, to, colour) in mm along it."""
     way = curve(pts, tol)
     hose(s, way, r, "cable", n)
     for a, b, col in sleeves:
         hose(s, part(way, a, b), r + 1.0, col, n)
     return way
-
-
-def stub(s, x, y, z, r, a, b, col, axis="y", n=8):
-    """Short round piece along an axis from a to b, closed at a only: the far end sits in something."""
-    old = s.m
-    s.m = old @ Matrix.Translation({"y": (x, 0, z), "x": (0, y, z), "z": (x, y, 0)}[axis])
-    put = {"y": lambda c, q, d: (q, d, c), "x": lambda c, q, d: (d, c, q), "z": lambda c, q, d: (c, q, d)}[axis]
-    k = [
-        s._add([put(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), d) for i in range(n)])
-        for d in (a, b)
-    ]
-    up = a < b
-    for i in range(n):
-        j = (i + 1) % n
-        q = [k[0] + i, k[0] + j, k[1] + j, k[1] + i]
-        s.poly(q if up else q[::-1], col)
-    cap = [k[0] + i for i in range(n)]
-    s.poly(cap[::-1] if up else cap, col)
-    s.m = old
 
 
 def ring(s, p, d, r, wide, col, n=10, knob=False, loose=True):

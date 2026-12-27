@@ -1,9 +1,32 @@
 """What stands in the two frames: the processor nodes, the switch, the power unit and their cables. `on(key)` gives the sheet a piece
 goes on, `aim(rear)` the same aimed at its frame from the front or from behind: the closed machine has one for all, the version that comes apart one for each part."""
 
+import math
+
+from geo import Matrix
+
 from machines import deepblue_layout as lay
 
 F = lay.FACE
+
+
+def stub(s, x, y, z, r, a, b, col, axis="y", n=8):
+    """Short round piece along an axis from a to b, closed at a only: the far end sits in something."""
+    old = s.m
+    s.m = old @ Matrix.Translation({"y": (x, 0, z), "x": (0, y, z), "z": (x, y, 0)}[axis])
+    put = {"y": lambda c, q, d: (q, d, c), "x": lambda c, q, d: (d, c, q), "z": lambda c, q, d: (c, q, d)}[axis]
+    k = [
+        s._add([put(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), d) for i in range(n)])
+        for d in (a, b)
+    ]
+    up = a < b
+    for i in range(n):
+        j = (i + 1) % n
+        q = [k[0] + i, k[0] + j, k[1] + j, k[1] + i]
+        s.poly(q if up else q[::-1], col)
+    cap = [k[0] + i for i in range(n)]
+    s.poly(cap[::-1] if up else cap, col)
+    s.m = old
 
 
 def thin(aim, x, z, right, body=True):
@@ -14,7 +37,8 @@ def thin(aim, x, z, right, body=True):
     s.sides(x - w / 2, x + w / 2, -F, -F + 2, z, z + h, "zinc2")
     s.handle(x, z + lay.HANDLE[1], z + lay.HANDLE[2], -F)
     q = x + (44 if right else 60)
-    s.block(q - 4.5, q + 4.5, -F - 5, -F, z + 131, z + 139, "cord2")
+    stub(s, q, 0, z + 135, 6.3, -F - 7, -F, "bright", "y", 10)  # knob at the breaker
+    stub(s, q, 0, z + 135, 4.6, -F - 13, -F - 7, "bright", "y", 8)
     bx, by, _ = lay.BODY
     c = x + (-8 if right else 8)
     d1 = lay.DEEP - lay.BACK
