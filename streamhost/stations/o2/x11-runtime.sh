@@ -138,6 +138,9 @@ BINDS+=(--bind="$WORK/tmp:/tmp")
 # shellcheck disable=SC2086 # a pid list
 nspawn_sweep_init $PREV_INIT || exit 1
 nspawn_export_clear "$MACHINE" || exit 1
+# A restored desktop may rest at once; a cold boot keeps its busy first minute.
+WARMUP=60
+[ -z "$STATE" ] || WARMUP=0
 nohup systemd-nspawn \
   --quiet --register=no --keep-unit --as-pid2 \
   --machine="$MACHINE" --uuid="$(printf '%032x' "$UIDBASE")" \
@@ -152,7 +155,7 @@ nohup systemd-nspawn \
   --setenv=IRIS_SHM_PATH="$SHM" --setenv=IRIS_SHM_GEOMETRY="$GEOM" \
   --setenv=IRIS_CTL_SOCK="$CTL" --setenv=IRIS_CTL_SCREEN="$GEOM" \
   --setenv=IRIS_STATE="$STATE" \
-  --setenv=IRIS_TIMER_SPIN_US=0 --setenv=IRIS_JIT_CACHE=1 --setenv=IRIS_JIT_CACHE_DIR=/state/jit \
+  --setenv=IRIS_TIMER_SPIN_US=0 --setenv=IRIS_IDLE_WARMUP_SECS="$WARMUP" --setenv=IRIS_JIT_CACHE=1 --setenv=IRIS_JIT_CACHE_DIR=/state/jit \
   --setenv=IRIS_CI_OVERLAY_DIR=/work --setenv=IRIS_MONITOR_ADDR="$MONITOR" \
   --setenv=KH_PROVENANCE="$PROVENANCE" \
   --setenv=IRIS_WORK=/work \
