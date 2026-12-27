@@ -11,6 +11,11 @@
 # back and converges on the daemon's target, over artistptr/1. AIX's X server still
 # accelerates with "xset m 1 1": half a pixel a step, eight from the 65th step on, hence
 # gain-x100, knee and knee-gain-x100. While its socket is connected nothing else may move the mouse.
+#
+# NETWORK: the pSeries' own virtual Ethernet card, a bridged port on the retronet (rn-tapnet.sh),
+# static address 10.99.0.208, no default route. The MAC is in the golden's device state: the real one
+# is RN_P5550Q_MAC in the box's registry/local.env, the placeholder below is for the public repo.
+# docs/lab/retronet/STATION-p5550q.md
 set -e
 D=/data/vms/streamhost/stations/p5550q
 L=/opt/qemu-lemu
@@ -19,6 +24,10 @@ DISK=$D/disk.qcow2 # overlay on assets/p5550q/p5550q-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock" "$D/ptr.sock"
+RN_P5550Q_MAC="$(sed -n 's/^RN_P5550Q_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1)"
+RN_P5550Q_MAC="${RN_P5550Q_MAC:-02:00:00:00:00:d0}"
+# The tap and its guard chain first: a guest never starts uncontained.
+"$D/rn-tapnet.sh" up
 LOADVM=""
 if "$L/bin/qemu-img" snapshot -l "$DISK" 2>/dev/null | grep -qw golden; then
   LOADVM="-loadvm golden -S"
@@ -119,7 +128,8 @@ nohup kh-emu-run p5550q -- "$QEMU" -L "$L/share/qemu" \
   -device nec-usb-ohci,id=usb0,addr=1 \
   -device usb-kbd,bus=usb0.0 \
   -device usb-mouse,bus=usb0.0 \
-  -nic user,model=spapr-vlan,restrict=on \
+  -netdev tap,id=rn0,ifname=p5550qrn0,script=no,downscript=no \
+  -net nic,model=spapr-vlan,netdev=rn0,macaddr="$RN_P5550Q_MAC" \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
