@@ -1304,7 +1304,7 @@ emit macosx \
   "$T/macosx/qemu-streamhost.sh" --env-append-file \
   "$T/macosx/station.env.fixture"
 
-# msx2 — Philips NMS 8250 (MSX2), host-native MAME nms8250, MSX-DOS 2 on the internal floppy.
+# msx2 — Philips NMS 8250 (MSX2), host-native MAME nms8250, a word processor and a drawing program on the internal floppy.
 emit msx2 \
   --tile msx2 --udp 54211 --x11 --x11-display :75 --capture shm --pointer \
   none --input-backend mamesock --audio on --fps 60 --x11-runtime-file \

@@ -172,7 +172,7 @@
     "snapshot": null,
     "mouse": "Keyboard-only",
     "keyboard": "International keyboard; web demo and physical typing verified.",
-    "fixture": "MSX BASIC 1.0 on the International SVI-728. Cold boot; no savestate."
+    "fixture": "MSX BASIC 1.0 on the International SVI-728, Compor (word processor) on the cassette. Cold boot; no savestate."
   },
   "migrationExceptions": [],
   "notes": [

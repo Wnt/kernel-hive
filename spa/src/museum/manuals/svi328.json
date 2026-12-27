@@ -52,6 +52,25 @@
       ]
     },
     {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "There is a cassette in the recorder: Just Write Jr., a small word processor for this computer. A tape is slow. Type this, and wait two minutes:"
+        },
+        {
+          "type": [
+            "BLOAD\"CAS:\",R"
+          ]
+        },
+        {
+          "p": "When the menu appears, press E for the editor, and write your letter."
+        },
+        {
+          "note": "Restore, in the museum's menu, winds the tape back and brings BASIC."
+        }
+      ]
+    },
+    {
       "heading": "House at night",
       "blocks": [
         {

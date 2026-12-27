@@ -37,13 +37,13 @@ shipped. Both drives remain in the device set.
 Drive A holds `hive-wordstar.imd` (sha256
 `e6d24150ef80a6ff8961d6e0c9681eac04cc7b74191bd05d3002c267953a4954`): the composed disk below plus
 Spectravideo's own WordStar 3.30 (`SVWSMAIL.IMD`). Five assembler sources of the system disk are left
-out to make room. Drive B holds Spectravideo's CalcStar disk (`SVCSTAR.IMD`); the archived image lacks
-the `IMD ` signature and MAME refuses it, so the builder writes one in front. Both come from
+out to make room. WordStar comes from
 <https://hansotten.file-hunter.com/uploads/files/dsk-Svi328MicroProBundle.zip> (sha256
 `50b69a05682c543772fa34a83fcf91b4fa6e13e9204ae0b7ea4fdf4a2233195b`).
 
 `WS LETTER.TXT` opens a page after about half a minute; Ctrl+K X saves and leaves.
-CalcStar does not run here: the disk lists, but `CS` returns to `B>` at once. The guide does not name it.
+Drive B is empty. Spectravideo's CalcStar disk from the same bundle does not run here: `CS` returns
+to `B>` at once.
 
 ## Disk composition and acquisition
 
