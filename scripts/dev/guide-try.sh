@@ -11,9 +11,9 @@
 #
 # The records go the way a visitor's do (station-drive.py), and the picture is the
 # machine's own. Prints the picture's path, readable on CT950 as well. A station with a
-# visitor on it is refused. The box serves the public, so calls take turns, at most two
-# machines are awake for this at once (one sleeps a minute after its last call), and nothing
-# is tried while the load is over 16. Exit 4: no turn came in 100 seconds; do something
+# visitor on it is refused. The box serves the public, so calls take turns: one machine
+# is awake for this at a time while the load is under 24, two while it is under 16 (one
+# sleeps a minute after its last call), and none above that. Exit 4: no turn came in 100 seconds; do something
 # else and ask again. WAIT is the most seconds to wait (default 20),
 # REST how long the picture must stand still (default 2).
 set -euo pipefail
@@ -35,9 +35,13 @@ mkdir -p "$out"
 awake=/run/guide-try
 mkdir -p "$awake"
 exec 9>/run/lock/guide-try.lock
-until flock -w 100 9 &&
-  [ "$(cut -d. -f1 /proc/loadavg)" -lt 16 ] &&
-  [ "$(find "$awake" -type f -newermt '-75 seconds' ! -name "$station" | wc -l)" -lt 2 ]; do
+turn() {
+  local load others
+  load=$(cut -d. -f1 /proc/loadavg)
+  others=$(find "$awake" -type f -newermt '-75 seconds' ! -name "$station" | wc -l)
+  [ "$others" = 0 ] && [ "$load" -lt 24 ] || { [ "$others" = 1 ] && [ "$load" -lt 16 ]; }
+}
+until flock -w 100 9 && turn; do
   flock -u 9
   [ $SECONDS -lt 100 ] || {
     echo "guide-try: no turn (load $(cut -d' ' -f1 /proc/loadavg); awake: $(find "$awake" -type f -newermt '-75 seconds' -printf '%f '))" >&2

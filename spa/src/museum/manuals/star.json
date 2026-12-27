@@ -5,13 +5,13 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A grey desk with a white sheet on it, ready to be written on. The small pictures at the right are a printer, the sheet itself and a folder. Click a thing, then press the key for what to do with it." },
+        { "p": "A grey desk with a white sheet on it, ready to be written on. The small pictures at the right are a printer, the sheet itself and a folder. You click one, then press a key: the next pages tell which." },
         { "task": "Write something" },
         { "steps": [
           "Type Hello on the keyboard."
         ] },
         { "done": "Hello stands at the top of the white sheet." },
-        { "note": "Stuck? Click Close or Cancel at the top of the window. While the pointer is an hourglass, wait." }
+        { "note": "Stuck? Click Cancel or Close at the top of the window. Page 4 brings your sheet back. While the pointer is an hourglass, wait." }
       ]
     },
     {
@@ -50,7 +50,7 @@
           "Press F7, the OPEN key, and wait until the sheet opens.",
           "Click Edit at the top of the sheet. More buttons appear beside it."
         ] },
-        { "done": "Click behind your last word and type: the new letters stand there." }
+        { "done": "Click just right of your last word and type: the new letters stand there." }
       ]
     },
     {
@@ -58,9 +58,9 @@
       "blocks": [
         { "steps": [
           "Click Directory, the folder at the bottom right. It turns black.",
-          "Press F7, the OPEN key. A window with three names opens.",
+          "Press F7, the OPEN key, and wait. A window with three names opens.",
           "Click Workstation in that window. The name turns black.",
-          "Press F7 again."
+          "Press F7 again and wait."
         ] },
         { "done": "The window shows what is inside Workstation: more folders, which open in the same way." },
         { "note": "Click Close All at the top of the window when you have seen enough." }
