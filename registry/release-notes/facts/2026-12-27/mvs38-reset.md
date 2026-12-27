@@ -1,4 +1,4 @@
-# IBM MVS 3.8j is back in two seconds after a restore (2026-12-28)
+# IBM MVS 3.8j is back in five seconds after a restore (2026-12-28)
 
 - Restoring IBM MVS 3.8j used to start the whole mainframe system again and log on, which took over
   a minute. A second machine now waits, already logged on, and takes the first one's place.
