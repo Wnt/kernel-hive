@@ -50,9 +50,8 @@ driving the UI at https://192.0.2.10:8443, decoding the `<video>` frames):
    delta in Apple-screen pixels; stock LinApple mis-scaled the re-home (16384 →
    533122, outside the clamps) and fed absolute window positions. Patched
    (MouseInterface.cpp): clamp-space writes clamp instead of scale, and host
-   motion feeds exact correction deltas against a mirrored arrow-position estimate
-   with a pin-to-corner sync handshake on driver init → true absolute 1:1 tracking
-   (browser-verified: GEOS arrow lands under the UI pointer; click/drag/menu work).
+   motion moves the arrow in a closed loop on GEOS's own arrow position (see
+   "GEOS mouse" below).
 4. **Scanline blanking + green chroma murdered the stream.** LinApple blanks every
    other line for all video modes ≥ TV-emu (incl. monochrome) → moire striping
    through the 1.8x scale + H.264; and mono GREEN puts the signal in the chroma
@@ -187,12 +186,23 @@ under an absolute usb-tablet host pointer:
   absolute input). Host X cursor hidden over the window; GEOS's arrow is the only
   cursor the stream shows.
 - `MouseInterface.cpp` — MOUSE_POS/HOME/INIT writes are clamp-space absolute
-  (stock code re-scaled them: the 16384 re-home became 533122). Host motion feeds
-  exact correction deltas against a mirrored estimate of the GEOS arrow position;
-  a pin-to-corner handshake on driver init (pin → wait for GEOS to consume it →
-  synced) gives **absolute 1:1 tracking**: the GEOS arrow sits under the UI
-  pointer, and click / double-click / drag land where the user points.
+  (stock code re-scaled them: the 16384 re-home became 533122). The arrow follows
+  the pointer in a **closed loop**: at each poll the card reads where GEOS has the
+  arrow (main memory `$0241` x, a word, and `$0243` y) and reports exactly the missing
+  movement. GEOS applies a movement a poll or two after reading it, so the loop keeps
+  its last four positions and starts again from the real arrow when none of them
+  matches. The earlier version only estimated the position and went wrong for good
+  when a click opened the `geos` menu, because GEOS fences the arrow inside an open
+  menu. The loop is active only after a driver has homed the card to the clamp centre.
+- `Frame.cpp`, `DrawStatusArea` — takes `video_draw_mutex`. Stock LinApple sets the
+  drive-light panel's palette from the main thread while its drawing thread may be
+  copying that panel, and crashes inside libSDL; the kiosk then boots GEOS again.
+  Opening geoWrite did it in 4 of 5 runs on a clone, with the lock in 0 of 5
+  (2026-12-27).
 - `Video.cpp` — no scanline blanking (see display section).
+
+To rebuild inside the guest, delete `build/obj/{Frame,MouseInterface,Video}.o` first: the
+guest's clock stands at the checkpoint's date, so `make` takes the old objects as newer.
 
 ### Monochrome WHITE, not green, not "Color Standard" (display fixed 2026-07-12 v2)
 Apple GEOS draws its whole desktop in **monochrome 560×192 double-hi-res** (1-bit
