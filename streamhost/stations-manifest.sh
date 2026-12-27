@@ -145,18 +145,14 @@ emit alpine \
 #   post-boot QMP hostfwd_add 127.0.0.1:5882 -> guest :22 (user 'tc').
 #   ISO at /data/isos/TinyCore.iso (canonical; old /data/vms/spikeA path
 #   whitelisted). Resolution 1600x1200x32 (4:3, under the 1920x1200 cap; set in
-#   the guest .xsession Xvesa -screen). Cursor calibration (2026-07): TinyCore's
-#   Xvesa reads a RELATIVE PS/2 mouse (/dev/input/mice), so the daemon-abs path
-#   is relative tracking with edge re-homing (clamp at screen edges). The single
-#   cursor_scale sets the 1:1 GAIN (measured transfer A~1.28 per axis, equal at
-#   4:3); the offset is a neutral origin. scale=0.783 off=(0,0) tracks 1:1 within
-#   ~1-2px after any edge touch (live-client + framebuffer verified). Re-verify
-#   after any TinyCore major bump or resolution change.
+#   the guest .xsession Xvesa -screen). Pointer: Xvesa reads the
+#   tablet only as a relative mouse, so the daemon warps the pointer inside the
+#   guest's X server (x11warp, 127.0.0.1:6085 -> :6000); buttons ride the tablet.
 emit tinycore \
-  --tile tinycore --vmid 82 --udp 54082 --pointer abs --cursor-scale 0.783 \
-  --cursor-off-x 0 --cursor-off-y 0 --audio on --fps 60 --launcher-file \
-  "$T/tinycore/qemu-streamhost.sh" --env-append-file \
-  "$T/tinycore/station.env.fixture"
+  --tile tinycore --vmid 82 --udp 54082 --pointer abs --input-backend \
+  x11warp --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio on \
+  --fps 60 --launcher-file "$T/tinycore/qemu-streamhost.sh" \
+  --env-append-file "$T/tinycore/station.env.fixture"
 
 # reactos (VMID 106) — NT-era LiveCD + golden fixture. UDP 54106. VERBATIM
 #   LAUNCHER: boots the LiveCD (-boot d) with reactos-golden.qcow2 attached
@@ -742,14 +738,14 @@ emit dragon32 \
   --tile dragon32 --udp 54130 --x11 --x11-display :42 --capture shm \
   --pointer none --input-backend mamesock --audio on --fps 60 \
   --x11-runtime-file "$T/mame-native/x11-runtime.sh" --aux-file \
-  "$T/dragon32/dragon32.keymap" --env-append-file \
-  "$T/dragon32/station.env.fixture"
+  "$T/mame-native/media-hook.sh" --aux-file "$T/dragon32/dragon32.keymap" \
+  --env-append-file "$T/dragon32/station.env.fixture"
 emit oricatmos \
   --tile oricatmos --udp 54131 --x11 --x11-display :46 --capture shm \
   --pointer none --input-backend mamesock --audio on --fps 60 \
   --x11-runtime-file "$T/mame-native/x11-runtime.sh" --aux-file \
-  "$T/oricatmos/oricatmos.keymap" --env-append-file \
-  "$T/oricatmos/station.env.fixture"
+  "$T/mame-native/media-hook.sh" --aux-file "$T/oricatmos/oricatmos.keymap" \
+  --env-append-file "$T/oricatmos/station.env.fixture"
 emit kc854 \
   --tile kc854 --udp 54132 --x11 --x11-display :48 --capture shm --pointer \
   none --input-backend mamesock --audio on --fps 60 --x11-runtime-file \
@@ -759,6 +755,7 @@ emit sinclairql \
   --tile sinclairql --udp 54133 --x11 --x11-display :50 --capture shm \
   --pointer none --input-backend mamesock --audio on --fps 60 \
   --x11-runtime-file "$T/mame-native/x11-runtime.sh" --aux-file \
+  "$T/mame-native/media-hook.sh" --aux-file \
   "$T/sinclairql/sinclairql.keymap" --env-append-file \
   "$T/sinclairql/station.env.fixture"
 emit nextstep \

@@ -1,6 +1,6 @@
 {
   "title": "Commodore 64",
-  "subtitle": "BASIC V2, 1982",
+  "subtitle": "BASIC V2 and Easy Script, 1982",
   "pages": [
     {
       "heading": "READY.",
@@ -49,9 +49,37 @@
               "The blue paper again"
             ]
           ]
+        }
+      ]
+    },
+    {
+      "heading": "A letter in Easy Script",
+      "blocks": [
+        {
+          "p": "The disk in the drive holds a word processor of 1982. Type the first line, wait for READY., then type the second:"
         },
         {
-          "note": "There is no disk in the drive, so LOAD finds nothing."
+          "type": [
+            "LOAD\"*\",8",
+            "RUN"
+          ]
+        },
+        {
+          "p": "The drive takes its time, as it did then: about a minute. Then Easy Script asks three questions. Press Enter for each."
+        },
+        {
+          "p": "Write your letter. Letters are small, and Shift makes capitals. An arrow marks where you pressed Enter."
+        },
+        {
+          "keys": [
+            [
+              "F1, then O, then V",
+              "See the page as it prints"
+            ]
+          ]
+        },
+        {
+          "note": "Reset takes you back to BASIC."
         }
       ]
     },

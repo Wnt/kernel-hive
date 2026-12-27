@@ -3,6 +3,43 @@
   "subtitle": "SuperBASIC, 1984",
   "pages": [
     {
+      "heading": "Write or draw a chart",
+      "blocks": [
+        {
+          "p": "Quill, a word processor, and Easel, for charts, came with every QL. They are in the two Microdrives. Type one of these and press Enter:"
+        },
+        {
+          "type": [
+            "LRUN mdv1_quill",
+            "LRUN mdv2_easel"
+          ]
+        },
+        {
+          "p": "The tape is slow. Wait until the boxes with F1 and F3 are at the top."
+        },
+        {
+          "keys": [
+            [
+              "Quill",
+              "Type your text"
+            ],
+            [
+              "Easel: 10, Enter, 20, Enter",
+              "A bar for each number"
+            ],
+            [
+              "F3",
+              "The commands"
+            ],
+            [
+              "Esc",
+              "Back from the commands"
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "heading": "An empty black strip",
       "blocks": [
         {

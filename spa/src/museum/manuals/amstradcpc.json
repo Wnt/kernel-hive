@@ -3,6 +3,29 @@
   "subtitle": "Locomotive BASIC 1.1, 1985",
   "pages": [
     {
+      "heading": "Write or draw",
+      "blocks": [
+        {
+          "p": "The disc in the drive holds Protext, a word processor, and The Advanced OCP Art Studio, a drawing program. Type one of these and press Enter. Loading takes about half a minute."
+        },
+        {
+          "type": [
+            "RUN\"PROTEXT",
+            "RUN\"STUDIO"
+          ]
+        },
+        {
+          "p": "Protext: press Esc and type your text. Esc goes back to the command line."
+        },
+        {
+          "p": "Art Studio: the arrow keys move the pointer and Space is its button. Open Shapes with Space, then Space on Rectangles. Space sets the first corner; move, and Space sets the opposite one."
+        },
+        {
+          "note": "Ctrl+H in Protext shows the keys."
+        }
+      ]
+    },
+    {
       "heading": "Ready",
       "blocks": [
         {

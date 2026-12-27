@@ -1,6 +1,6 @@
 {
   "title": "Commodore PET 2001",
-  "subtitle": "The first PET, 1977",
+  "subtitle": "The first PET and an editor on cassette, 1977",
   "pages": [
     {
       "heading": "7167 bytes free",
@@ -38,6 +38,43 @@
               "Forgets it"
             ]
           ]
+        }
+      ]
+    },
+    {
+      "heading": "An editor on cassette",
+      "blocks": [
+        {
+          "p": "Programs came on cassettes. The one in the recorder holds CED, a screen editor from the magazine Cursor, October 1978. Hold Shift and press Esc: it loads and starts."
+        },
+        {
+          "p": "WANT DIRECTIONS? Press Enter to begin at once; that takes half a minute. Or type Y and press Enter to read how it works first."
+        },
+        {
+          "p": "Then type anywhere on the screen, slowly: the editor is written in BASIC. The arrow keys move the cursor. There are three pages. The π key gives commands; here it is Shift with Page Down:"
+        },
+        {
+          "keys": [
+            [
+              "π, then 2",
+              "To page two"
+            ],
+            [
+              "π, then 1",
+              "Back to page one"
+            ],
+            [
+              "π, then Shift with D",
+              "Graphic signs, for drawing"
+            ],
+            [
+              "π, then D",
+              "Small letters again"
+            ]
+          ]
+        },
+        {
+          "note": "With graphic signs on, hold Shift: S is a heart and A a spade."
         }
       ]
     },
