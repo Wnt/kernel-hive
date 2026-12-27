@@ -9,7 +9,7 @@ import { DIGITS, LETTER_ROWS, type Row } from './pcKeys';
 const [Q, A, Z] = LETTER_ROWS;
 export const SLANTED = '"Univers Condensed", "Barlow Semi Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif';
 /** Command, Option and Control are the keys of a PC that a Mac's emulator takes for them. */
-const LATCHES = /^(Shift|Control|Alt|Meta)(Left|Right)$/;
+export const LATCHES = /^(Shift|Control|Alt|Meta)(Left|Right)$/;
 export const command = (apple: 'apple' | 'appleOpen', y: number): HomeKey => ({ print: [{ sign: apple, x: 0.24, y, size: 6.5 }, { sign: 'command', x: 0.74, y, size: 6 }], name: 'Command' });
 const small = (text: string, y = 0.2) => ({ text, x: 0.12, y, size: 6.5 });
 /** A key of the Extended Keyboard that has a second name for a PC. */
@@ -20,7 +20,7 @@ const TYPING: Row[] = [
   [['CapsLock', 1.75], ...A, 'Semicolon', 'Quote', ['Enter', 2.25]], [['ShiftLeft', 2.25], ...Z, 'Comma', 'Period', 'Slash', ['ShiftRight', 2.75]],
   [['ControlLeft', 1.5], ['AltLeft', 1.25], ['MetaLeft', 1.5], ['Space', 6.5], ['MetaRight', 1.5], ['AltRight', 1.25], ['ControlRight', 1.5]],
 ];
-const COMMON: Record<string, KeyPrint> = {
+export const COMMON: Record<string, KeyPrint> = {
   ...US, ...ARROWS, Minus: '—|-', Escape: 'esc', Backspace: 'delete', Tab: 'tab', CapsLock: 'caps lock', Enter: 'return', ShiftLeft: 'shift', ShiftRight: 'shift', ControlLeft: 'control', ControlRight: 'control',
   Space: '', Insert: 'help', Home: 'home', PageUp: 'page\nup', PageDown: 'page\ndown', End: 'end', Delete: { print: 'del', name: 'Forward delete' }, NumLock: 'clear',
   'pad.equals': '=', NumpadDivide: '/', NumpadMultiply: '*', NumpadSubtract: '-', NumpadAdd: '+', NumpadDecimal: '.', NumpadEnter: 'enter',

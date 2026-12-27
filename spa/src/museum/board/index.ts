@@ -5,7 +5,8 @@ import type { Board } from './boardTypes';
 import { ARCHIMEDES, BBC, CPC, DRAGON, ORIC } from './britishBoards';
 import { BEBOX, COMPAQ_386, COMPAQ_INTERNET, COMPAQ_RT101, HP_KU0316, K380, KB216, KB7953, MODEL_F, QUIETKEY_LIGHT, THINKPAD } from './morePcBoards';
 import { COMPAQ, GATEWAY, MODEL_M, QUIETKEY } from './pcBoards';
-import { APPLE_WHITE } from './laterMacBoards';
+import { CDC6600, DIALOGUE_80, SOROBAN, TELETYPE_33, TRS80, VT340 } from './firstBoards';
+import { APPLE_ALUMINIUM, APPLE_WHITE } from './laterMacBoards';
 import { C128, C64, PLUS4, VIC20 } from './commodoreBoards';
 import { APPLE_PRO, EXTENDED_II, LISA, M0110 } from './macBoards';
 import { NMS8250, NMS8250_SYMBOS, SV328, SVI728, SVI738, TURBO_R } from './msxBoards';
@@ -71,6 +72,7 @@ const STATIONS: [Board, string[]][] = [
   [EXTENDED_II, ['aux', 'macos753', 'g3aio']],
   [APPLE_PRO, ['macos9', 'macosx', 'g4cube']],
   [APPLE_WHITE, ['g5']],
+  [APPLE_ALUMINIUM, ['xserve']],
   [HP_ENHANCED, ['hpuxvue', 'c3700']],
   [SGI_AT101, ['irix']],
   [SGI_INDY, ['indyr4400']],
@@ -90,6 +92,12 @@ const STATIONS: [Board, string[]][] = [
   [VT52, ['its']],
   [VIP7801, ['multics']],
   [IBM3278, ['mvs38']],
+  [DIALOGUE_80, ['crayconsole', 'craystation']],
+  [VT340, ['besm6']],
+  [CDC6600, ['cdc6600']],
+  [SOROBAN, ['pdp1']],
+  [TELETYPE_33, ['pdp7']],
+  [TRS80, ['trs80m3']],
 ];
 const BOARDS = new Map(STATIONS.flatMap(([board, ids]) => ids.map((id) => [id, board] as const)));
 
