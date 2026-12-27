@@ -1,0 +1,62 @@
+# indigo2 on the retronet: the web, ICQ and the printer
+
+The SGI Indigo2 (IRIX 4.0.5H) opens the museum's web in NCSA Mosaic 2.6, has HiveBot in mICQ and prints to `hpm477`.
+The guest has a static address and no default route.
+
+Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md), [`GATEWAY.md`](GATEWAY.md). The station:
+[`../../guests/indigo2.md`](../../guests/indigo2.md). The same way out of the container: [`STATION-indyr4400.md`](STATION-indyr4400.md).
+
+## Allocation
+
+| | |
+|---|---|
+| retronet address | `10.99.0.216/24`, **static**, above the DHCP pool |
+| MAC | box-local, `RN_INDIGO2_MAC` in `registry/local.env`; `rn-tapnet.sh` has the placeholder `02:00:00:00:00:d8`. It keeps SGI's prefix |
+| tap / bridge | `indigo2rn0` on `vmbr-rn`, made and guarded by `streamhost/stations/indigo2/rn-tapnet.sh up` on every start |
+| guard chain | `INDIGO2RN-IN` |
+| peers | the gateway and the printer only (nft bridge table `rn_indigo2`); no other station reaches this one, nor it them |
+| ICQ | UIN `40500`, nickname `indigo2`; the password is on the station's disk only |
+
+## The wire
+
+```
+IRIX ec0 -> SEEQ Ethernet in Iris -> run/net.sock -> rn-wire.py (host) -> tap indigo2rn0 -> vmbr-rn
+```
+
+`rn-wire.py` is the Indy's file. `IRIS_NET=retronet` in `station.env` turns it on, `off` unplugs the port. The snapshot names the port's
+device, so a golden made with the port empty does not fit.
+
+## In the guest
+
+`scripts/indigo2/guest/museum.sh` does all of it, as root on the serial console.
+
+- **Address**: `/etc/hosts`, `/usr/etc/resolv.conf` (IRIX 4's place for it), a /24 mask, no route out.
+- **Web**: NCSA Mosaic 2.6 of 1995, the last one with a makefile for IRIX 4, built in the guest with SGI's own `cc` and libjpeg 6b.
+  It sends a `Host` header, which the museum's web needs, and lays tables out line by line: drawn, the layout tables of later pages were
+  empty boxes. The Toolchest's new Internet menu opens it at `http://search.retronet/`.
+- **Printing**: `lpr`'s default queue is `hpm477` (LPD). Mosaic's Print sends PostScript to it.
+- **ICQ**: mICQ 0.4.3 as on [`slackware`](STATION-slackware.md), with one more fix. The gateway acknowledges a packet with the first sequence
+  number only and leaves the second 0; mICQ compared both, so it sent every message six times. `icq-session` starts it again when it gives
+  up, as after a reset.
+- **Closed**: every login service of `inetd`, sendmail, NFS, routed, snmpd and the license daemons. `xhost +` in the demos login is now
+  `xhost +localhost`. Open: the port mapper and X, which refuses a stranger. `root`, `demos` and `guest` have no password.
+
+## Measured on the test bench, 2026-12-27
+
+On a Mac, against the museum's own web and ICQ server and a stand-in for the printer. Not yet on the station.
+
+| | |
+|---|---|
+| `ping` 10.99.0.2; default routes | replies; none |
+| `search.retronet` and `www.sgi.com` in Mosaic | shown, with pictures |
+| `lpr` of a text; Print in Mosaic | the text and 168 kB of PostScript came out at port 515 |
+| Restored in a new process | mICQ signed in again within a minute, HiveBot greeted |
+| "are you there" to HiveBot | sent once, answered in the window |
+| Idle after a restore | 1.2 % of one M5 core |
+
+## On labhost, once
+
+1. `RN_INDIGO2_MAC` in `registry/local.env`; the disk to `assets/indigo2/disk`; `tiles/indigo2.sh --from`.
+2. The golden, with `IRIS_NET=retronet` ([`../../guests/indigo2.md`](../../guests/indigo2.md)).
+3. From the guest: 10.99.0.1:22 and :8443, the LAN and 1.1.1.1 are closed, also after root adds a default route.
+4. `scripts/retronet/bot/install-bot.sh --apply`, so that HiveBot greets 40500.

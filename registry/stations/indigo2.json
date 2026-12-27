@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "indigo2",
+  "era_year": 1993,
+  "stationDir": "indigo2",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 153,
+        "prelude": "",
+        "value": {
+          "key": "indigo2",
+          "script": "tiles/indigo2.sh",
+          "outputDir": "assets/indigo2",
+          "class": "retro",
+          "estimated": "~1m",
+          "automation": "full",
+          "produces": "the Iris binary of the SGI Indigo2, the nspawn mount points and the checked IRIX 4.0.5H disk (host-native, no QEMU)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/indigo2",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54248,
+      "notes": "SGI Indigo2 (MIPS R4400, IP22, XZ graphics) with IRIX 4.0.5H in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.216 (docs/guests/indigo2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/indigo2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Indigo2's own, not the Indy's."
+    }
+  },
+  "render": {
+    "signalOrder": 154,
+    "stationsManifestOrder": 154,
+    "stationsManifestPrelude": "\n# indigo2 — SGI Indigo2 (1993) with IRIX 4.0.5H, contained: Iris with the museum's Indigo2 patches.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 161,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: the teal Indigo2 with SGI's 20-inch tube",
+    "goldenOrder": 154
+  },
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-27",
+    "reason": "The hall is not joined to it yet: the exact model indigo2 stands there as an exhibit with a still picture on its screen."
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54248,
+    "fps": 60,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "mamesock",
+      "method": "iris-vc2-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "vc1-hardware-cursor",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 248
+  },
+  "guestDoc": "docs/guests/indigo2.md",
+  "credentialsRef": "guest/indigo2",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "indigo2",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_CAPTURE": "shm",
+      "SH_X11_DISPLAY": ":248",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/indigo2/indigo2_cmd",
+      "SH_SHM_PATH": "/data/vms/streamhost/stations/indigo2/run/fb.shm",
+      "SH_PORT": "54248",
+      "SH_FPS": "60",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_INPUT_BACKEND": "mamesock",
+      "SH_AUDIO": "on",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/indigo2/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/indigo2/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 161,
+    "x11": {
+      "display": ":248",
+      "geometry": "1280x1024x32",
+      "capture": "shm",
+      "shmPath": "/data/vms/streamhost/stations/indigo2/run/fb.shm",
+      "launcher": "streamhost/stations/indigo2/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "indigo2",
+        "--udp",
+        "54248",
+        "--x11",
+        "--x11-display",
+        ":248",
+        "--capture",
+        "shm",
+        "--shm-path",
+        "/data/vms/streamhost/stations/indigo2/run/fb.shm",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "mamesock",
+        "--audio",
+        "on",
+        "--fps",
+        "60",
+        "--x11-runtime-file",
+        "$T/indigo2/x11-runtime.sh",
+        "--aux-file",
+        "$T/indigo2/nspawn-inner.sh",
+        "--aux-file",
+        "$T/indigo2/kh-reset.sh",
+        "--aux-file",
+        "$T/indigo2/indigo2.keymap",
+        "--aux-file",
+        "$T/indyr4400/rn-wire.py",
+        "--env-append-file",
+        "$T/indigo2/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/indigo2/nspawn-inner.sh",
+        "streamhost/stations/indigo2/kh-reset.sh",
+        "streamhost/stations/indigo2/indigo2.keymap",
+        "streamhost/stations/indyr4400/rn-wire.py",
+        "streamhost/stations/indigo2/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "putty-lcd",
+    "transport": "streamhost",
+    "accentColor": "#1E8C8C",
+    "eraLabel": "1993 · SGI Indigo2 — IRIX 4"
+  },
+  "museum": {
+    "id": "indigo2",
+    "displayName": "SGI Indigo2",
+    "year": 1993,
+    "lineage": "SGI IRIX / System V Unix",
+    "arch": "MIPS R4400 (MIPS III)",
+    "ramMB": 128,
+    "era": "1990s",
+    "accent": "#1E8C8C",
+    "eraSoftware": [
+      "4Dwm",
+      "IRIS GL",
+      "DemoBook 2.0",
+      "NCSA Mosaic 2.6",
+      "mICQ 0.4.3",
+      "IRIS Development Option"
+    ],
+    "periodBrowser": "NCSA Mosaic 2.6",
+    "iconicApps": [
+      "DemoBook, the shelf of demos",
+      "Flight",
+      "Backseat Driver",
+      "the SGI Toolchest"
+    ],
+    "blurb": "SGI’s graphics workstation of 1993 with the system it was sold with, IRIX 4: Unix from before OpenGL and before SGI’s icon desktop. A shelf of coloured books holds SGI’s own demos. Open a book and start one: fly a plane, drive a car on a country road, turn a Porsche or a chair made of wood and metal. The Toolchest at the upper left opens NCSA Mosaic on the museum’s own web of old pages, HiveBot chats in the ICQ window, and what you print goes to the museum’s printer.",
+    "notes": "See docs/guests/indigo2.md."
+  },
+  "emulator": {
+    "family": "Iris",
+    "version": "Wnt/iris kernel-hive 8579fbee with scripts/indigo2/patches",
+    "source": "scripts/build-guests/emulators/build-iris-indigo2.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/indigo2.sh",
+    "driver": "SGI Indigo2 (indigo2_ip22)"
+  },
+  "ui": "desktop",
+  "reset": {
+    "stationDir": "indigo2",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "PASS on the development Mac, 2026-12-27: the Toolchest and its submenus, the books of DemoBook, menus and buttons of Mosaic. Not yet through a visitor's browser.",
+    "keyboard": "PASS on the development Mac, 2026-12-27: addresses typed in Mosaic, messages in mICQ. Not yet through a visitor's browser.",
+    "fixture": "IRIX 4.0.5H at 1280x1024 on a purple and green speckled background: the Toolchest upper left, a console window at the top, DemoBook 2.0 as two shelves of coloured books, and the ICQ window lower left with HiveBot online."
+  },
+  "migrationExceptions": [],
+  "network": {
+    "status": "host-only",
+    "note": "retronet: the Indigo2's on-board Ethernet (ec0) leaves the container as frames on a unix socket (Iris backend stream:unix), and rn-wire.py on the host carries them to the tap indigo2rn0 on vmbr-rn. The container keeps --private-network with only lo. Static 10.99.0.216/24 in the guest, no default route. docs/lab/retronet/STATION-indigo2.md"
+  },
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.216",
+    "addressing": "static",
+    "link": "tap indigo2rn0 on vmbr-rn",
+    "guard": "INDIGO2RN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-indigo2.md"
+  },
+  "notes": [
+    "The 3D hall has had the exact model indigo2 as an exhibit since 2026-12. Joining it to this station is left to the next hall round: LIT and EXHIBITS in spa/src/museum. The model has an R4600 processor module inside; the station runs as an R4400, because IRIX 4.0.5H does not know the R4600."
+  ]
+}
