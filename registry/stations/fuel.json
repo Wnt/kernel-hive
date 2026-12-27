@@ -4,11 +4,6 @@
   "era_year": 2002,
   "stationDir": "fuel",
   "lifecycle": "production",
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the hall: its exact model fuel still stands without a station, and the screen has to be joined to it and tried in a browser. The machine runs at /os/fuel."
-  },
   "enabled": true,
   "build": {
     "rows": [
@@ -189,8 +184,8 @@
     "touch": false,
     "resetMode": "relaunch",
     "snapshot": null,
-    "mouse": "PASS on the development machine 2026-12-26 (mamectl/1), not yet on labhost: MOVEA put the pointer on Desktop in the Toolchest and a click opened its menu.",
-    "keyboard": "PASS on the development machine 2026-12-26, not yet on labhost: a sentence typed in OpenOffice.",
+    "mouse": "PASS through a visitor's browser on the station, 2026-12-27: the Toolchest opened its menu, all six programs opened on a double-click, and dragging tilted the maze.",
+    "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: a line typed in NEdit, hinv in a Unix shell, Esc and Enter to start a new game in Quake, Esc to leave Tux_and_Iris.",
     "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a plain slate background, and down the right edge the microphone, the dumpster and six programs with a blue cube."
   },
   "migrationExceptions": [],
@@ -199,6 +194,6 @@
     "note": "No network plane and no retronet: the machine’s Ethernet is switched off and the container has only a loopback."
   },
   "notes": [
-    "To open the station: join the hall’s model fuel to it, remove `listing`, take fuel out of LIT and EXHIBITS in spa/src/museum, and make posters/fuel/screen.webp its desktop.webp."
+    "The 3D hall has the exact model fuel. Left to the next hall round: take fuel out of LIT and EXHIBITS in spa/src/museum."
   ]
 }

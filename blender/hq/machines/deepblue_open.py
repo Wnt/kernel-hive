@@ -5,7 +5,9 @@ import openable as op
 import pipeline as pl
 
 from machines import deepblue as closed
+from machines import deepblue_case as case
 from machines import deepblue_inside as inn
+from machines import deepblue_inrear as rear
 from machines import deepblue_insw as sw
 from machines import deepblue_layout as lay
 from machines import deepblue_live as live
@@ -17,7 +19,6 @@ STEPS = ["Open the front doors", "Take off the front skirt", "Pull out the air f
 OUT = -900.0  # how far the node slides
 OWN = {
     f"node_left_{inn.SLOT}": "node",
-    f"cord_{inn.SLOT}_left": "node_cords",
     "switch_left": "switch",
     "band_left": "filter",
 }
@@ -50,6 +51,9 @@ def build(a, arts):
         if o not in lens:
             op.bpy.data.objects.remove(o)
     skin = sorted_covers(c)
+    lighter = pl.material(
+        "db_print_open", "#ffffff", 0.5, tex=f"{a}/deepblue_print_open.png", shine=f"{a}/deepblue_shine_open.png"
+    )
 
     here = [slot for slot, *_ in lay.nodes("left")].index(inn.SLOT)
     lamps = {
@@ -60,7 +64,7 @@ def build(a, arts):
     for f in lay.FRAMES:
         lamps[f] = [o for n, obs in held.items() if n.startswith(f"lamp_{f}") for o in obs]
 
-    # the printed sheets of the frames, one for each part; the cords of the right frame go with it
+    # the printed sheets of the frames, one for each part
     made, frame = {}, [None]
 
     def sheet(key):
@@ -68,18 +72,29 @@ def build(a, arts):
             frame[0] = key.split("_")[1]
         name = OWN.get(key) if frame[0] == "left" else None
         if not name:
-            name = ("cables_" if key.startswith(("cable", "cord")) else "rack_") + frame[0]
+            name = f"rack_{frame[0]}"
         return made.setdefault(name, Sheet(arts))
 
-    closed.insides(sheet, inn.SLOT)
     for f in lay.FRAMES:
-        sw.plugs(lambda name: made[name], f, inn.SLOT if f == "left" else None)
+        case.rails(sheet(f"rails_{f}").face(f))
+        case.band(sheet(f"band_{f}").face(f))
+        apart = inn.SLOT if f == "left" else None
+        rear.stock(lambda key, f=f: sheet(key if key.startswith("node") else f"{key}_{f}").face(f), f, apart)
     made["module"] = Sheet(arts)
     new = {}
 
     def inner(name):
         return new.setdefault(name, inn.Inner(arts))
 
+    for f in lay.FRAMES:
+        rear.backs(inner(f"rack_{f}"), f, inn.SLOT if f == "left" else None, inner("node"))
+        rear.screws(inner(f"rack_{f}"), f)
+        rear.cables(
+            lambda key, f=f: inner("node_cords" if key == "cord" else f"cables_{f}"),
+            f,
+            inn.SLOT if f == "left" else None,
+        )
+    rear.bay(inner("rack_left"), lay.ROWS[4])
     inn.shell(inner("node"))
     inn.planar(inner("planar"))
     inn.cpu(inner("cpu"))
@@ -108,10 +123,17 @@ def build(a, arts):
 
     def obs(name):
         return [
-            s[name].make(name, m[mat], 60 if "c" == name[0] else 40)
-            for s, mat in ((made, "db_print"), (new, "inside"))
+            s[name].make(
+                name, lighter if mat == "lighter" else m[mat], 60 if name.startswith(("cable", "node_c")) else 40
+            )
+            for s, mat in ((made, "lighter"), (new, "inside"))
             if name in s
         ]
+
+    for o in op.bpy.data.objects:  # the same print from a smaller file
+        for q in o.material_slots:
+            if q.material and q.material.name == "db_print":
+                q.material = lighter
 
     parts = []
 
@@ -120,7 +142,7 @@ def build(a, arts):
 
     go = lambda step, by, a=0, b=1: op.move(step, by, span=(a, b))  # noqa: E731
     up = lambda step, h, a, b: go(step, (0, 0, h), a, b)  # noqa: E731
-    big, good, mid = (1024, 1024), (768, 768), (512, 512)
+    big, good, mid = (1024, 1024), (640, 640), (448, 448)
 
     def door(pid, step, note, a, b):
         add(
@@ -137,14 +159,14 @@ def build(a, arts):
         "Left frame",
         skin["left"] + obs("rack_left") + lamps["left"],
         note="Sixteen processor nodes in eight drawers, the switch and the power unit below them.",
-        ao=(2048, 2048),
+        ao=(1280, 1280),
     )
     add(
         "rack_right",
         "Right frame",
         skin["right"] + obs("rack_right") + lamps["right"],
         note="The other fourteen nodes. Two of them are wide and fill a drawer each.",
-        ao=(2048, 2048),
+        ao=(1280, 1280),
     )
     door("door_front_left", 1, "The whole door is perforated: the fans draw their air through it.", 0, 0.8)
     door("door_front_right", 1, "It turns on hinges at its right edge.", 0.2, 1)
@@ -216,13 +238,13 @@ def build(a, arts):
         "Cords of the node",
         obs("node_cords"),
         [go(5, (0, 330, 0), 0.6, 1)],
-        "A 48 volt lead and a lead to the switch.",
+        "A 48 volt lead with its switch box and a data cable to the SP Switch.",
     )
     add(
         "cables_left",
         "Cables, left frame",
         obs("cables_left"),
-        note="Grey leads run to the switch, black ones to the power unit; the thin coaxial cable is the Ethernet.",
+        note="Thick data cables run to the switch, the others bring 48 volts from the power unit; the thin coaxial cable is the Ethernet.",
     )
     add(
         "cables_right",
