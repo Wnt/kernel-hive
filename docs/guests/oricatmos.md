@@ -164,6 +164,24 @@ reach the checkpoint. It types `PRINT 6502*7` and requires new ink on the screen
 an assertion that merely said "the framebuffer changed" would also pass on a
 blinking cursor.
 
+## Author on cassette (2026-12-27)
+
+The recorder holds **Author 2.01** (John Dawson, Tansoft 1983), a word processor. The power-on
+screen is unchanged; `CLOAD""` loads it in about 85 to 110 s and it starts by itself. W, then Y at
+"DESTROY old text?", opens the page; Esc returns to the menu.
+
+MAME writes to its tapes, so the station gets a fresh copy at every start and every Restore
+(`MAME_NATIVE_DISK_TEMPLATE`, `media-hook.sh`). `golden.sta` was captured with the tape inserted: a
+state captured without one leaves the tape standing still after a Restore. Capture it again when
+the tape changes.
+
+- Source: archive.org item `Tangerine_Oric_1_and_Atmos_TOSEC_2012_04_23`, "Author v201
+  (1983)(Tansoft).tap". `author.tap` is that file with 32 sync bytes (0x16) in front and 64 zero
+  bytes at the end; without the zeros the last bytes never leave MAME's tape and the load hangs.
+  10 349 bytes, sha256 `71ee992d5da7fa17eff51e8423c2c668145e956434d427874eda7f92db79821e`, in `assets/oricatmos/mame-native/media/`.
+- "PROBLEM No: 43" means that a key other than Y answered the question after W.
+- Lorigraph, a French drawing program, works too, but takes about 150 s to load.
+
 ## Keyboard: the auto-repeat trap, then the pacing
 
 **The biggest thing this station learned is not a pacing constant. It is that X's
