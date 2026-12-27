@@ -208,6 +208,8 @@ export class Seat {
   covered = 0;
   /** What the buttons hide, in pixels from its top. */
   over = 0;
+  /** What a paper guide takes of the picture, as a share of its width: at its right, or below 0 at its left. */
+  beside = 0;
   /** In a tall picture the machine lies on its side, as large as in a wide one. */
   turned = false;
   private touched = window.matchMedia('(pointer: coarse)');
@@ -313,13 +315,13 @@ export class Seat {
     // Only what the page leaves free is there to be filled.
     const free = Math.max(0.35, 1 - (this.covered + this.over) / high);
     const fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) / free) * 180) / Math.PI;
-    const aspect = wide / (high * free);
+    const aspect = (wide * (1 - Math.abs(this.beside))) / (high * free);
     const turned = this.turned && aspect < 1;
     const { made, bare } = this;
     if (made?.desk !== this.desk || made.aspect !== aspect || made.turned !== turned || made.bare !== bare) {
       this.goal.near = NEAREST; // a printer used before this machine may have left its own
       if (this.pose) this.pose(this.goal, aspect);
-      else lookAtDesk(bare ? { ...this.desk, keys: [] } : this.desk, aspect, this.goal, turned);
+      else lookAtDesk(bare ? { ...this.desk, keys: [] } : { ...this.desk, whole: this.desk.whole || this.beside !== 0 }, aspect, this.goal, turned);
       if (!made || (!this.pose && made.turned === turned && made.bare === bare)) this.eye.quaternion.copy(this.goal.quaternion);
       if (!made) this.eye.position.copy(this.goal.position);
       this.made = { desk: this.desk, aspect, turned, bare };

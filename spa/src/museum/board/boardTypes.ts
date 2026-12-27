@@ -75,6 +75,8 @@ export interface BoardSender {
   subscribe: (changed: () => void) => () => void;
   /** Nothing stays pressed. */
   releaseAll: () => void;
+  /** The keys of a PC that a key stands for, where the machine is told such. */
+  codesOf?: (id: string) => string[];
 }
 
 export interface Board {

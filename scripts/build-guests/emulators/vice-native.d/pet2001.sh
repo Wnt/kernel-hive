@@ -29,15 +29,15 @@ VICE_ROM_REQUIRED=(
 # The bridged kiosk's flags minus `-sounddev alsa`. There is no -CRTCborders:
 # VICE's CRTC video code has no border option, so the border comes as the
 # machine draws it.
-VICE_GATE_ARGS=(-model 2001 -CRTCdsize)
+VICE_GATE_ARGS=(-model 2001 -CRTCdsize -CRTCfilter 0 -CRTCcontrast 1000)
 # MEASURED off the shm mapping 2026-08-16: 1 327 168 B = 64 + 768*432*4. The
 # kiosk's notes said 768x532 for the SDL window; the headless surface is not
 # the same thing, which is exactly why this is measured and pinned.
 VICE_GEOM_EXPECT=768x432
-# A DARK machine: blueish-white text on black, measured 5 390 lit and 8 222
-# non-dominant on 331 776 pixels. Floors at ~60 % of measured.
-VICE_GATE_FLOOR=3500
-VICE_GATE_INK_FLOOR=5000
+# A DARK machine: blueish-white text on black, measured 2 624 pixels of ink
+# in 2 colours on 331 776. Floors at ~60 % of measured.
+VICE_GATE_FLOOR=1500
+VICE_GATE_INK_FLOOR=1500
 VICE_GATE_CYCLES=20000000
 # Position gate, the cbm2 idea applied to the sibling that also has a fixed
 # banner: measured ink bbox rows 16..111, cols 61..433, with slack for the
