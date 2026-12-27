@@ -1216,6 +1216,8 @@ def centrepiece(kit, helper, stops, key):
     side, front = min(r * 0.8, (x1 - x0) / 2 + 0.1), (z1 - z0) / 2 + 0.25
     if station in OPENS_WIDE:  # its card stands clear of the door
         side, front = (x1 - x0) / 2 + 0.3, (z1 - z0) / 2 + 0.1
+    if station in CARD_AT:
+        side, front = CARD_AT[station]
     helper.cards[key] = ((c * (side - x) - s * (front - z), 0.92 + 0.72 - 0.017, s * (side - x) + c * (front - z)), -turn)
     helper.machine(kit, key, x, 0.017, z, turn)
     turned(kit, "copper", [(0.13, 0.017), (0.13, 0.03), (0.012, 0.034), (0.012, 0.9)], side, front, sides=32)
@@ -1333,6 +1335,8 @@ AWAY = {"cm5": 3.4}
 ROOMY = {"cm5": (4.5, 8.6)}
 # How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
 FURTHER = {2: 3.0, 3: 3.5, 4: 4.0}
+# Where the card of a long one stands, seen from the way in: its right front corner is out of sight there.
+CARD_AT = {"cm5": (-1.55, 2.2)}
 # Walked round, with a door that opens where its card would stand.
 OPENS_WIDE = {"cdc501"}
 # What stands on the open floor at the side of one that is walked round: where, from it, and how turned.
