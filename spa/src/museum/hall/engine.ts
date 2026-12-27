@@ -7,6 +7,7 @@ import {
 import { ExactModels, disposeTree } from './exact';
 import { Bench } from './bench';
 import { BareTable, leaveOut } from './bare';
+import { faced } from './closest';
 import { printBoard, standBoard, type StandingBoard } from './board';
 import { TextureShelf } from './files';
 import { Glass } from './glass';
@@ -569,7 +570,9 @@ export class Hall {
     const spec = places[0]?.spec;
     if (spec) this.sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
     for (const i of this.spare(part)) this.leave(i);
-    this.exact.update(this.camera.position, rush(hurries(this.coming, places, this.veils, visitor.at, this.goal?.part)));
+    const first = faced(visitor.moving, this.goal, this.thing);
+    this.exact.update(this.camera.position, rush(hurries(this.coming, places, this.veils, visitor.at, this.goal?.part)),
+      first && this.machine(first.part, first.station), visitor.moving && this.goal !== null);
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
     if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();
