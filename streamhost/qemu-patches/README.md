@@ -33,6 +33,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0021 | `kh-ramabs-retry-overtaken-readback` | `oberon` — kh-ramabs: when the guest overwrites the cursor position between our write and the read-back, try again instead of failing the probe, which left the pointer dead for the whole run |
 | 0022 | `mac99-screamer-sound` | `g4cube` — the sound chip of a `mac99`, from mcayland/qemu `screamer-v10.2.0`, with a vmstate and the volume taken from the new register value. Needs the OpenBIOS of the same branch (not yet on the fork) |
 | 0023 | `ppc-hardfloat-single-precision` | `g4cube` — a PowerPC guest's scalar floating point on the host's FPU, bit for bit the same results; any `ppc` station may take it, no vmstate change (not yet on the fork) |
+| 0024 | `sungem-receive-again-after-a-full-ring` | `macos9`, `macosx` and any Mac with the `sungem` card — after a long pause the guest sent but never received again, over every later `loadvm` too |
 
 `0019` and `0020` belong in **every** QEMU a station runs. Drop them when the base
 version is v11.0.5 or newer. They change display code only: no vmstate, no device.
@@ -59,7 +60,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0024**. Add your row in the same commit that adds the patch, so the
+Next free: **0025**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 
@@ -235,7 +236,7 @@ translations and swaps them. For the same work the `macosx` guest needs half the
 host CPU (120 process starts 14.6 s before, 7.6 s after; `openssl md5` 6.6 s and
 3.5 s). The EDID hunk is what offers 1680x1050 to a Mac guest.
 
-**Build.** Fork `kernel-hive` 67f7e8b1e9 + `0013` + `0015` to `0018`, configured as in
+**Build.** Fork `kernel-hive` 67f7e8b1e9 + `0013` + `0015` to `0018` + `0024`, configured as in
 `streamhost/stations/macos9/qemu-streamhost.sh`, stripped to
 `/opt/qemu-ppc-fast/bin`; `share/qemu` is a copy of `/opt/qemu-ppc/share/qemu`.
 `/opt/qemu-ppc` stays as it is for the goldens baked before 2026-12-23. The
@@ -263,6 +264,21 @@ look whether its messenger signs in.**
 `ui/input.c`. `info mice` shows the state: a star at *QEMU HID Mouse* instead of the
 tablet. QMP `input-send-event` finds the tablet either way, so prove a pointer through
 the daemon, with `scripts/dev/station-drive.py`. To force the bad order: `mouse_set 2`.
+
+## `0024-sungem-receive-again-after-a-full-ring.patch` — a Mac that hears nothing after a long sleep
+
+`hw/net/sungem.c`, `net/net.c`. While a guest is paused its tap collects the
+retronet's broadcasts, and they all arrive when it runs again. They fill the card's
+receive ring (128 buffers), QEMU stops reading the tap, and upstream QEMU never starts
+again: the guest announces free buffers with `RXDMA_KICK`, and that write did not wake
+the queue. A `loadvm` did not cure it, because `receive_disabled` is not part of the
+restored state; only a new process did.
+
+The signs, against `0017`: a pointer move does **not** cure it, the guest's ARP requests
+are answered on the tap and asked again, and `RXDMA_DONE` stands still. Read it in a
+running guest with HMP `xp /1wx 0x82204104` (kick: `0x82204100`; bytes swapped).
+Reproduced on a clone with a tap of its own: `stop`, 600 broadcast frames, `cont`, one
+ARP request to the guest. The vmstate format does not change.
 
 ## `seabios/` — firmware patches (not QEMU, not on the fork)
 
