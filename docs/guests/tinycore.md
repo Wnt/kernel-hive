@@ -48,31 +48,19 @@ The checkpoint records the QEMU device set; **every** launcher that wants
   production (dbus) — backends are not part of vmstate (verified for this
   station 2026-07-06 and again by the builder's own round-trip).
 
-## Pointer: two quirks worth knowing
+## Pointer: the guest's own X server
 
-- **tinyX (Xvesa) is relative-only** — it ignores the usb-tablet. Automation
-  must drive the pointer via the legacy QMP relative path (`mouse_move`),
-  which needs an active graphic console (a `-vnc` server suffices; dbus-p2p
-  with no peer does not). The builder does exactly this.
-- **The streamhost transport runs `SH_POINTER=abs`**, but because Xvesa reads a
-  RELATIVE PS/2 mouse (the kernel feeds tablet-abs → `/dev/input/mice` as
-  relative deltas), the daemon's `SetAbsPosition` path is effectively
-  **relative tracking with edge re-homing**: the cursor clamps at the screen
-  edges (which re-anchors the origin) and tracks 1:1 in the interior. So the
-  single `cursor_scale` sets the **1:1 GAIN** — the offset is a neutral origin,
-  not an absolute anchor. The abs→rel transfer is linear with slope `A≈1.28`
-  per axis (equal at 4:3), so at **1600x1200** the calibration is
-  `scale 0.783, off (0,0)` (`1/A`). Live-client + framebuffer verified 2026-07:
-  after any edge touch, commanded corners/center/edges land within **~1px**
-  (e.g. center 800,600 → 799,599; left-mid 80,600 → 79,599). The FIRST cursor
-  move of a session lands at an arbitrary offset until the pointer first touches
-  an edge (inherent to the relative device). Calibration MUST be measured on the
-  LIVE station via a registered browser client — no QMP/HMP offline injection
-  moves the cursor under the production dbus launcher. Derivation: drive the
-  client across a mid-screen grid with `SH_DEBUG_INPUT=1`, read `recv`/`inject`
-  from the daemon log, locate the guest cursor via `labctl shot`, fit
-  `landing = A·inject + B`, set `scale = 1/A`. **Re-verify after any TinyCore
-  major bump or resolution change.**
+Xvesa reads `/dev/input/mice`, where the kernel turns the usb-tablet into a relative mouse.
+A pointer driven that way starts at the wrong place and drifts. So the daemon uses `x11warp`:
+it warps the pointer inside Xvesa over a loopback forward (127.0.0.1:6085 to the guest's
+port 6000, display `:85`), and reads the position back. Buttons ride the usb-tablet.
+
+- `~/.xsession` starts Xvesa with `-tcp -ac` instead of `-nolisten tcp`. Its default is not
+  to listen, so removing the flag alone is not enough. Only the forward reaches the port.
+- **Xvesa throws away mouse data until it has seen a longer run of it.** After a start, a
+  few movements or clicks do nothing. Sweep the tablet about 60 steps before `savevm`;
+  the saved state then takes the first click. Without the sweep a visitor's clicks are lost.
+- The forwards are added over QMP after each launch, like the one for ssh.
 
 ## What lives inside the checkpoint
 
@@ -121,7 +109,7 @@ BAKE_SSH_PORT= HTTP_PORT=`. The builder keeps the versioned ISO and converges
 ## Station wiring (production)
 
 - Manifest stanza: `emit tinycore` in `streamhost/stations-manifest.sh`
-  (`--pointer abs --cursor-scale 0.783 --cursor-off-x 0 --cursor-off-y 0
+  (`--pointer abs --input-backend x11warp --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0
   --audio-dev ac97 --input-dev usb --mem 768 --smp 2 --machine pc --cpu host
   --vga std --cdrom <ISO> --boot d`).
 - The live launcher `tiles/tinycore/qemu-streamhost.sh` is the hand-written
