@@ -153,7 +153,7 @@
     "snapshot": "golden",
     "mouse": "VERIFIED",
     "keyboard": "VERIFIED",
-    "fixture": "Mac OS X Server 10.5 Leopard at 1024x768 (Xserve G4 as mac99 under TCG, 1536 MB): Workgroup Manager in front with Emma Carter chosen, Server Admin behind it, Safari and Terminal running but hidden, the Dock along the bottom, cursor parked at (560,645). Both administration programs are signed in as a limited operator. Sleep and screen saver off, software update manual, no way out to any network."
+    "fixture": "Mac OS X Server 10.5 Leopard at 1024x768 (Xserve G4 as mac99 under TCG, 1536 MB): Server Admin in front on the Overview of Riverside-Server.local with five green service lights, Workgroup Manager behind it, the Dock along the bottom, cursor parked at (600,645). Both programs are signed in as a limited operator. Sleep and screen saver off, software update manual, no way out to any network."
   },
   "spa": {
     "archetypeId": "apple-studio",
@@ -186,7 +186,7 @@
       "Safari",
       "Terminal"
     ],
-    "blurb": "Apple's flat server for the rack, with Mac OS X Server 10.5 Leopard of 2007. You are the operator of a small print studio: look up its people in Workgroup Manager, and stop and start its file sharing in Server Admin. It is slow: allow a minute for some steps.",
+    "blurb": "Apple's flat server for the rack, with Mac OS X Server 10.5 Leopard of 2007. You are the operator of a small print studio: stop and start its file sharing in Server Admin, and look up its people in Workgroup Manager. Programs open slowly: allow half a minute.",
     "notes": "See docs/guests/xserve.md. The machine in the hall is the Intel model of 2008; the emulated one is an Xserve G4. The print studio is invented."
   },
   "emulator": {
@@ -202,5 +202,10 @@
   },
   "notes": [
     "The disk is our own installation, licensed and private to the box."
-  ]
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New on 27 December 2026. It waits for a test in the browser; drop this block to announce it.",
+    "since": "2026-12-27"
+  }
 }

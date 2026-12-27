@@ -5,10 +5,10 @@ hero: /posters/xserve/desktop.webp
 images:
   - src: /posters/xserve/desktop.webp
     alt: Server Admin showing the overview of a server, with green lights beside its services
-    caption: Server Admin shows which services are running.
+    caption: Server Admin, as you find it here.
   - src: /posters/xserve/workgroup.webp
     alt: Workgroup Manager with a list of six users and the details of one of them
-    caption: Workgroup Manager, as you find it here.
+    caption: Workgroup Manager keeps the people and the groups.
 ---
 ## Origins
 
@@ -29,15 +29,14 @@ The machine in the hall is an Xserve of early 2008, with Intel processors. The o
 
 It serves Riverside Print Studio, a firm invented for this museum. You are its operator, Olivia Reed.
 
-- **Workgroup Manager** is in front. Choose Tom or Priya in the list and open the Info tab to change their details. It takes up to
-  a minute to fetch a person.
-- **Server Admin** is behind it, and in the Dock: the blue globe. Choose AFP, Apple's file sharing, in the list on the left. You may stop it and start it
+- **Server Admin** is open. Choose AFP, Apple's file sharing, in the list on the left. You may stop it and start it
   again. The lights show what is running.
+- **Workgroup Manager** is behind it, and in the Dock. Choose Emma or Tom and open the Info tab to change their details.
 - **Safari** opens the page that this server itself hands out.
-- **Terminal**, also in the Dock, shows the Unix below.
+- **Applications**, then **Utilities**: the Terminal shows the Unix below.
 
 An operator may not do everything: adding users and changing the server itself need the administrator. The
-machine is on no network. It is slow, most of all just after a reset; other programs take about half a minute to open.
+machine is on no network. Programs open slowly; allow half a minute.
 
 **Further reading:** [Xserve](https://en.wikipedia.org/wiki/Xserve) ·
 [Mac OS X Server](https://en.wikipedia.org/wiki/MacOS_Server)
