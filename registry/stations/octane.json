@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "id": "octane",
+  "era_year": 1997,
+  "stationDir": "octane",
+  "lifecycle": "production",
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-26",
+    "reason": "Waits for the hall: its exact model octane still stands without a station, and the screen has to be joined to it and tried in a browser. The machine runs at /os/octane."
+  },
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 149,
+        "prelude": "",
+        "value": {
+          "key": "octane",
+          "script": "tiles/octane.sh",
+          "outputDir": "assets/octane",
+          "class": "retro",
+          "estimated": "~1m",
+          "automation": "full",
+          "produces": "the Iris binary of the SGI Octane, the PROM and its settings, the nspawn mount points and the checked IRIX 6.5.30 disk (host-native, no QEMU)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/octane",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54239,
+      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
+    }
+  },
+  "render": {
+    "signalOrder": 149,
+    "stationsManifestOrder": 149,
+    "stationsManifestPrelude": "\n# octane — SGI Octane (1997) with IRIX 6.5.30, contained: Iris with the museum's Octane patches.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 154,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: the Octane with a 4:3 glass tube",
+    "goldenOrder": 149
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54239,
+    "fps": 60,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "mamesock",
+      "method": "iris-vc2-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "impact-hardware-cursor",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 239
+  },
+  "guestDoc": "docs/guests/octane.md",
+  "credentialsRef": "guest/octane",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "octane",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_CAPTURE": "shm",
+      "SH_X11_DISPLAY": ":239",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/octane/octane_cmd",
+      "SH_SHM_PATH": "/data/vms/streamhost/stations/octane/run/fb.shm",
+      "SH_PORT": "54239",
+      "SH_FPS": "60",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_INPUT_BACKEND": "mamesock",
+      "SH_AUDIO": "on",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/octane/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/octane/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 154,
+    "x11": {
+      "display": ":239",
+      "geometry": "1280x1024x32",
+      "capture": "shm",
+      "shmPath": "/data/vms/streamhost/stations/octane/run/fb.shm",
+      "launcher": "streamhost/stations/octane/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "octane",
+        "--udp",
+        "54239",
+        "--x11",
+        "--x11-display",
+        ":239",
+        "--capture",
+        "shm",
+        "--shm-path",
+        "/data/vms/streamhost/stations/octane/run/fb.shm",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "mamesock",
+        "--audio",
+        "on",
+        "--fps",
+        "60",
+        "--x11-runtime-file",
+        "$T/octane/x11-runtime.sh",
+        "--aux-file",
+        "$T/octane/nspawn-inner.sh",
+        "--aux-file",
+        "$T/octane/kh-reset.sh",
+        "--aux-file",
+        "$T/octane/octane.keymap",
+        "--env-append-file",
+        "$T/octane/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/octane/nspawn-inner.sh",
+        "streamhost/stations/octane/kh-reset.sh",
+        "streamhost/stations/octane/octane.keymap",
+        "streamhost/stations/octane/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "putty-lcd",
+    "transport": "streamhost",
+    "accentColor": "#2F7F78",
+    "eraLabel": "1997 · SGI Octane — IRIX 6.5"
+  },
+  "museum": {
+    "id": "octane",
+    "displayName": "SGI Octane",
+    "year": 1997,
+    "lineage": "SGI IRIX / System V Unix",
+    "arch": "MIPS R10000 (MIPS IV, 64-bit) at 195 MHz",
+    "ramMB": 256,
+    "era": "1990s",
+    "accent": "#2F7F78",
+    "eraSoftware": [
+      "Indigo Magic Desktop (4Dwm)",
+      "OCTANE Demos 1.3",
+      "OpenGL",
+      "Open Inventor"
+    ],
+    "periodBrowser": "Mozilla for IRIX",
+    "iconicApps": [
+      "Octane_Intro",
+      "Egghead the snowboarder",
+      "the engine model in Open Inventor",
+      "the SGI Toolchest"
+    ],
+    "blurb": "SGI’s 3D workstation of 1997, built around a crossbar instead of a shared bus. Its desktop holds SGI’s own demos for the machine. Double-click Octane_Intro and press the space bar for fire and sound, watch Egghead snowboard down a mountain, or turn an engine, a head scan and a huge aerial photograph with the mouse.",
+    "notes": "See docs/guests/octane.md."
+  },
+  "emulator": {
+    "family": "Iris",
+    "version": "techomancer/iris 97c9fff7 with Wnt/iris kh-native-2612 @ 40d13b40 merged in and scripts/octane/patches",
+    "source": "scripts/build-guests/emulators/build-iris-octane.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/octane.sh",
+    "driver": "SGI Octane (octane_ip30)"
+  },
+  "ui": "desktop",
+  "reset": {
+    "stationDir": "octane",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "PASS on the development machine 2026-12-26 (mamectl/1), not yet on labhost: a double click opened Octane_Intro.",
+    "keyboard": "PASS on the development machine 2026-12-26, not yet on labhost: hinv typed in a shell; the space bar in Octane_Intro.",
+    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a plain blue-grey background, and down the right edge the microphone and seven demos with a green cube."
+  },
+  "migrationExceptions": [],
+  "network": {
+    "status": "none",
+    "note": "No network plane and no retronet: the machine’s Ethernet is switched off and the container has only a loopback."
+  },
+  "notes": [
+    "To open the station: join the hall’s model octane to it, remove `listing`, take octane out of LIT and EXHIBITS in spa/src/museum, and make posters/octane/screen.webp its desktop.webp."
+  ]
+}

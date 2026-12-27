@@ -216,6 +216,7 @@ MANIFEST=(
   "ps2m80         |tiles/ps2m80.sh                                       |native/ps2m80             |retro       |~1m                                    |gated                        |the disk image with OS/2 2.0 and DeScribe, its configuration and the ROMs, checked and laid out"
   "p5550q         |tiles/p5550q.sh                                       |streamhost/assets/p5550q  |licensed    |~1m                                    |supplied                     |p5550q-base.qcow2 (AIX 5.3 with CDE), hash verified; the disk is carried in by hand, the checkpoint is taken by docs/guests/p5550q.md"
   "ultra80        |tiles/ultra80.sh                                      |streamhost/assets/ultra80 |licensed    |~1m                                    |supplied                     |ultra80-base.qcow2 (Solaris 7, CDE, StarOffice), hash verified; carried in by hand, the checkpoint is taken by docs/guests/ultra80.md"
+  "octane         |tiles/octane.sh                                       |assets/octane             |retro       |~1m                                    |full                         |the Iris binary of the SGI Octane, the PROM and its settings, the nspawn mount points and the checked IRIX 6.5.30 disk (host-native, no QEMU)"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters
