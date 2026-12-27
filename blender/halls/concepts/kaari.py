@@ -971,10 +971,10 @@ class Plan:
         return line + np.column_stack([-along[:, 2], 0 * angle, along[:, 0]]) * metres
 
 
-def share_out(keys, towers):
+def share_out(keys, towers, most=5):
     """Which machines stand in niches and which on the island in the middle, both in
     order of age. Those with a cabinet need the open floor of a niche."""
-    count = max(0, min(5, len(keys) - 10)) if len(keys) > 12 else 0
+    count = max(0, min(most, len(keys) - 10)) if len(keys) > 12 else 0
     free = [key for key in keys if key not in towers]
     count = min(count, len(free))
     middle = [free[round((i + 0.5) * len(free) / count - 0.5)] for i in range(count)]
@@ -1108,7 +1108,10 @@ def niche(kit, helper, stops, shell, k, key, bay):
                 standing(kit, helper, stops, bay, key)
             # Under the flat part of the arch, which comes down towards its sides.
             across = [0.0] if bay.half < 1 else np.linspace(-0.55, 0.55, 2 if bay.half < 2 else 4) * bay.half
-            for x, z in [(x, z) for x in across for z in ((-0.24, -0.95) if bay.deep > 2 else (-0.24,))]:
+            rows = (-0.24, -0.95) if bay.deep > 2 else (-0.24,)
+            if bay.behind > 0.5 and bay.box[1][1] > 1.95:  # one as tall as the lamps would hide them: they light the wall behind it
+                rows = (bay.behind / 2 - bay.deep,)
+            for x, z in [(x, z) for x in across for z in rows]:
                 turned(kit, "lamp", [(0, 1.975), (0.13, 1.975)], x, z, sides=32)
                 turned(kit, "copper", [(0.13, 1.97), (0.15, 1.97), (0.155, 2.15)], x, z, sides=32)
                 kit.area(x, 1.955, z, (0, -1, 0.08), 0.24, 0.24, 52 if bay.half < 1 else 85, (1, 0.86, 0.66), 110)
@@ -1334,9 +1337,14 @@ AWAY = {"cm5": 3.4}
 # The room of one that is too long for the size its niches give; all the others then stand along the wall.
 ROOMY = {"cm5": (4.5, 8.6)}
 # How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
-FURTHER = {2: 3.0, 3: 3.5, 4: 4.0, 5: 3.5}
+FURTHER = {2: 3.0, 3: 3.5, 4: 6.0, 5: 3.5}
 # These are seen from further off: a low tower beside its table would be cut off at the bottom.
 STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45}
+# These come further out of their hollow, whose arch would cut or hide the top corners of a wide, tall one.
+FORWARD = {"deepblue": 0.35}
+# This one stands straight before the door: first of its year, with as many on the island (5 at most) as brings it there.
+FACES_DOOR = {"deepblue"}
+ISLANDS = {4: 4}
 # Where the card of a long one stands, seen from the way in: its right front corner is out of sight there.
 CARD_AT = {"cm5": (-1.55, 2.2)}
 # Walked round, with a door that opens where its card would stand.
@@ -1348,7 +1356,7 @@ AT_SIDE = {"cdc6600": ("cdc501", 4.45, 0.7, -0.3)}  # its rug beside the other's
 BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000"),
           "besm6": ("acpu128", "consul254")}
 SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3, "cm2": 0.3, "ibmz14": 0.25,
-           "crayt3e": 0.5, "symbolics3600": 0.4}  # metres kept free on both sides, where its panels go when it comes apart
+           "crayt3e": 0.5, "symbolics3600": 0.4, "deepblue": 0.45}  # metres kept free on both sides, where its panels go when it comes apart
 # And what belongs to one that stands by the wall itself: both get one hollow, in its place.
 WITH_IT = {"mvs38": ("ibm3211",), "star": ("xerox8044",)}
 DESK = 1.0
@@ -1363,6 +1371,7 @@ def room(kit, helper, era=2):
     kit.material("frost", "#e6eef4", emit=0.9, fine=0.05)  # even as the sky; clear glass shows the hall's back
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     keys = helper.keys(era)
+    keys = sorted(keys, key=lambda key: (helper.by_key[key]["year"], helper.by_key[key]["id"] not in FACES_DOOR))
     free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
     rows = {k for key in free for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in keys}
     sides = {key: (other, *AT_SIDE[name][1:]) for key in free for other in keys
@@ -1375,9 +1384,10 @@ def room(kit, helper, era=2):
     keys = [key for key in keys if not any(key in pair[1:] for pair in pairs.values())]
     walls = {key for key in keys if key in pairs or helper.by_key[key]["id"] in {*helper.towers, *helper.floor}}
     size = next((ROOMY[station] for key in free if (station := helper.by_key[key]["id"]) in ROOMY), None)
-    around, middle = share_out(keys, keys if size else walls)
+    most = ISLANDS.get(era, 5)
+    around, middle = share_out(keys, keys if size else walls, most)
     if any(helper.by_key[key]["id"] in ON_TABLE for key in middle):
-        around, middle = share_out(keys, walls | {key for key in keys if helper.by_key[key]["id"] in ON_TABLE})
+        around, middle = share_out(keys, walls | {key for key in keys if helper.by_key[key]["id"] in ON_TABLE}, most)
     around = [pairs.get(key, key) for key in around]
     giants = len(free) > 1
     if giants:  # more wall than its machines need: a bench between each two
@@ -1393,6 +1403,9 @@ def room(kit, helper, era=2):
             else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0),
                      table=taken(helper, key))
             if key else Bay(bench=True) for key in around]
+    for key, bay in zip(around, bays):
+        if isinstance(key, str):
+            bay.deep -= FORWARD.get(helper.by_key[key]["id"], 0.0)
     plan = Plan(bays, GIANTS if giants else size)
     shell = room_shell(plan, bays)
     shell.draw(kit, "shell", columns=17)
@@ -1454,7 +1467,8 @@ def room(kit, helper, era=2):
         track(kit, [(0, threshold), (0, loop[128][1] + 0.27)], (1.3, 1.3))
     for k in range(niches):
         foot, into, _ = wall_frame(shell, k)
-        stop = (foot + into * 1.0)[[0, 2]]
+        more = FORWARD.get(helper.by_key[around[k]]["id"], 0.0) if isinstance(around[k], str) else 0.0
+        stop = (foot + into * (1.0 + more))[[0, 2]]
         if giants:
             if around[k]:
                 pad(kit, *stop, 0.36)

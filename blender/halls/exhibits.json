@@ -19,6 +19,6 @@
   {"id": "voyager", "name": "SPARCstation Voyager", "year": 1994},
   {"id": "crayt3e", "name": "CRAY T3E", "year": 1995},
   {"id": "onyx", "name": "Silicon Graphics Onyx", "year": 1996, "behind": 0.6},
-  {"id": "blade1000", "name": "Sun Blade 1000", "year": 2000},
+  {"id": "deepblue", "name": "IBM Deep Blue", "year": 1997, "behind": 0.65},
   {"id": "ibmz14", "name": "IBM z14", "year": 2017, "behind": 0.35}
 ]

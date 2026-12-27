@@ -192,7 +192,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'In February 1996 Kasparov lost the first game to Deep Blue but won the match. IBM’s team made the machine about twice as fast and came back in May 1997 to New York. This time the computer won, the first to beat a reigning world champion in a match.',
       'It is an ordinary IBM computer of its day with an extraordinary addition. Each of its thirty nodes had sixteen chips that could do nothing but chess.',
       'The machine was taken apart afterwards. One of its two frames is said to have gone to the National Museum of American History in Washington and the other to the Computer History Museum in California. They stand side by side here.',
-      'No photograph of the chess cards or of the open cabinet was found, so the cards, the rear and the colours inside are partly estimates.',
+      'The chess cards are drawn after IBM’s own film, which shows one from 1995. No picture of a card from 1997 was found, so the cards, the rear and the colours inside are partly estimates.',
     ],
   },
   ibm7094: {
@@ -279,20 +279,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'In March 1994 a Unix workstation was a box under a heavy picture tube. Sun put all of it behind a flat panel, on a third of the desk space of its SPARCstation 10, with Ethernet, SCSI, ISDN and stereo sound still on board. An infrared port on the front edge was meant for the pocket computers of the day.',
       'Sun sold it both as a quiet desktop machine and as one to carry from place to place: there was a case for it, and a lithium-ion battery that was promised to last two hours. PC Week tried one that spring and called it “more of a luggable than a laptop”, too large to be used on an aeroplane.',
       'A flat screen on a small foot with the computer behind it became an ordinary sight on desks about ten years later.',
-    ],
-  },
-  blade1000: {
-    short: 'The first computer with the UltraSPARC III processor.',
-    facts: [
-      ['Year', '2000'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processors', 'One or two UltraSPARC III, 600 to 900 MHz'],
-      ['Memory', 'Up to 8 GB'],
-      ['Connections', 'USB, FireWire and Fibre Channel'],
-    ],
-    story: [
-      'The Sun Blade 1000 was announced in October 2000 as the first system built on the UltraSPARC III. The name sounds like a thin card in a rack, but this blade is a tower of 254 by 452 by 602 millimetres.',
-      'Its back shows a company opening up. USB and FireWire, which came from the world of PCs and Macs, sit beside a Fibre Channel port for storage networks, and the keyboard and the mouse are USB as well.',
     ],
   },
   onyx: {
