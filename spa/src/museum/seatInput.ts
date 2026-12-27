@@ -3,6 +3,7 @@ import { MouseChord } from '../input/mouseChord';
 import { resolveMoveSamples } from '../input/moveSamples';
 import { isDeviceKeyActivation, isDeviceKeyTabNav, isTypingField, needsPreventDefault } from '../ui/grid/StreamView/keyboardLock';
 import { EdgePan } from './edgePan';
+import type { GuideHand } from './guideAside';
 import type { Hall } from './hall/engine';
 import { pinch, wheelZoom } from './input';
 import type { SeatKeys } from './boardKeys';
@@ -42,6 +43,8 @@ interface Asked {
   hand: { at: (at: [number, number]) => string | null; click: (id: string) => void };
   /** The keys on the model, on a machine where they can be pressed. */
   keys: SeatKeys | null;
+  /** The machine's paper guide, on its desk or held beside it. */
+  guide: GuideHand;
 }
 
 /**
@@ -130,12 +133,19 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
       // A finger that holds a key leaves the others free to press more of them.
       if (fingers.size > 1 && !ask().keys?.chord(event)) {
         ask().keys?.drop();
+        ask().guide.drop();
         // What the first finger held is let go of.
         touch.controller.cancel();
         if (on !== null) chord.lost(on, spot.current?.x, spot.current?.y);
         [on, beside, pinching] = [null, null, true];
         return;
       }
+    }
+    const { guide } = ask();
+    if (guide.over(event)) {
+      guide.down(event);
+      canvas.setPointerCapture(pointerId);
+      return;
     }
     if (ask().keys?.down(event)) {
       canvas.setPointerCapture(pointerId);
@@ -145,6 +155,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     if (!hall.screenAt([clientX, clientY])) {
       // Between two keys, or on the case round them: a miss, not a way out.
       if (ask().keys?.onCase(event)) return;
+      if (on === null && guide.lies(event)) { guide.down(event); return; }
       if (on === null && event.button === 0) beside = { pointerId, clientX, clientY };
       return;
     }
@@ -177,6 +188,11 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
       moveFinger(event);
       return;
     }
+    if (on === null && (ask().guide.has(event.pointerId) || ask().guide.over(event))) {
+      canvas.dataset.over = 'part';
+      if (leftAt === Infinity) leftAt = event.timeStamp;
+      return;
+    }
     if (on !== null && event.pointerId !== on) return;
     const held = event.pointerId === on;
     let there = false;
@@ -193,14 +209,14 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     if (keys?.at(event)) canvas.dataset.over = 'key';
     else if (keys?.pointer === false) canvas.dataset.over = keys.onCase(event) ? 'machine' : 'room';
     else if (there || hall.screenAt([event.clientX, event.clientY])) over(true);
-    else if (ask().hand.at([event.clientX, event.clientY])) canvas.dataset.over = 'part';
+    else if (ask().hand.at([event.clientX, event.clientY]) || ask().guide.lies(event)) canvas.dataset.over = 'part';
     else over(false);
     if (held) chord.move(handOf(event), spot.current?.x, spot.current?.y);
   }, { signal });
   const lift = (event: PointerEvent) => {
     const { pointerId, clientX, clientY } = event;
     fingers.delete(pointerId);
-    if (ask().keys?.up(event)) return;
+    if (ask().keys?.up(event) || ask().guide.up(event)) return;
     if (pinching) {
       pinching = fingers.size > 0;
       return;
@@ -315,7 +331,8 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     pan.stop();
     if (escape) letEscapeGo();
     touch.controller.cancel();
-    const { control, keys } = ask();
+    const { control, guide, keys } = ask();
+    guide.drop();
     keys?.letGo();
     control?.releaseAllKeys();
     for (const button of pressed) control?.sendMouseButton(button, false, spot.current?.x, spot.current?.y);

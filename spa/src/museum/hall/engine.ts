@@ -394,6 +394,10 @@ export class Hall {
     return printed ? Promise.resolve(this.manuals.paperwork.take(machine)) : this.manuals.take(machine, this.tour.parts[part].color ?? CRIMSON);
   }
 
+  /** The guide on a machine's desk, and the share of the picture that one beside the machine in use takes. */
+  guide(part: number, station: string) { return this.machine(part, station)?.guide ?? null; }
+  beside(share: number) { this.seat.beside = this.manuals.held.aside = share; this.redraw(); }
+
   /** What the machine's own printer printed, to be taken along. */
   torn(part: number, station: string) { return this.manuals.paperwork.torn(this.machine(part, station)); }
 
@@ -531,7 +535,7 @@ export class Hall {
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
     if (words !== this.said) { this.said = words; this.events.onMove(state); }
-    const shift = [0, this.seat.active ? (this.seat.covered - this.seat.over) / 2 / high : 0];
+    const shift = this.seat.active ? [this.seat.beside / 2, (this.seat.covered - this.seat.over) / 2 / high] : [0, 0];
     if (shift.some((goal, i) => goal !== this.shift[i])) {
       this.shift = this.shift.map((from, i) => {
         const to = from + (shift[i] - from) * Math.min(1, dt * 6);
@@ -557,7 +561,7 @@ export class Hall {
     this.seat.place(this.camera, wide, high);
     this.camera.updateMatrixWorld();
     this.printers.rig?.hold(this.camera);
-    this.manuals.hold(this.camera);
+    this.manuals.hold(this.camera, this.shift);
     this.sky.position.copy(this.camera.position);
     // From inside a room only that room and the aula can be seen.
     places.forEach((place, i) => { if (place) place.group.visible = part === 0 || i === 0 || i === part; });
