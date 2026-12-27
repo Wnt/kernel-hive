@@ -23,7 +23,7 @@ def art(a):
 def materials(a):
     g = {"grain": a}
     m = {
-        "blue": pl.material("blue", "#3f6b85", 0.38, normal=1.3, **g),
+        "blue": pl.material("blue", "#3f6b85", 0.38, normal=0.4, **g),  # stronger grain draws waves on the hood when seen from a metre
         "key": pl.material("key", "#74736e", 0.42, normal=0.3, **g),
         "plate": pl.material("plate", "#9c9a94", 0.45, 0.25, normal=0.1, **g),
         "black": pl.material("black", "#19191a", 0.45),

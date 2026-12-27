@@ -27,6 +27,6 @@ Fan-fold, 420 mm wide, a row of holes along each edge, cream and without stripes
 the first line at the top, so **the top edge of the node `paper` is at the slot**. The strokes on the pile stand for lines and spell nothing.
 
 ## Inside
-The type drum (100 mm across, 128 rings), the upper ribbon roll, the way of the paper above the bar and the 128 hammers are an ESTIMATE from the way drum printers work: the drum turns all
+The type drum (100 mm across, 128 rings), the upper ribbon roll, the way of the paper above the bar and the 128 hammers with their lead are an ESTIMATE from the way drum printers work: the drum turns all
 the time, a hammer behind the paper strikes when the right character passes. The order of the drum's characters is an ESTIMATE too. The lower cabinet stays shut in the opened version: no source shows
 what is in it. The order of opening after the lid is an ESTIMATE.

@@ -8,6 +8,7 @@ import commodore as cbm
 import geo
 import openable as op
 import pipeline as pl
+from machines import bbc_slim as slim
 from machines import besm6_cabinet as cabinet
 from machines import besm6_desk as desk
 from machines import besm6_inside_layout as inn
@@ -226,6 +227,13 @@ def open_kit(a, arts, m, at, turned):
             note="Panes in front of the cards of the other three cabinets.",
         )
     )
+    part = {p.id: p for p in parts}
+    for p in parts:
+        if p.id != "card_three":
+            slim.trim(p, 128)
+    (r, j, _, _), (q, i, _, _) = inn.PULLED["two"], inn.PULLED["three"]
+    by = (inn.place_x(i) - inn.place_x(j), 0, lay.CARD_FOOT[q] - lay.CARD_FOOT[r])
+    slim.twin(part["card_three"], part["card_two"], turned(UU, by))
     return {
         "parts": parts,
         "steps": STEPS,

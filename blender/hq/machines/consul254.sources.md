@@ -10,7 +10,7 @@ Version: Consul 254 of Zbrojovka Brno with 46 lettered keys, Russian over Latin,
 | Body | 345 mm wide in front, 365 at the rear, 430 deep | M view from below, by the scale | SCALED |
 | Carriage | 420 mm over the covers, 480 over the knobs | M, K2 | SCALED |
 | Height | 202 mm to the top of the covers | K2 | ESTIMATE |
-| Colour | dull blue hammered paint, keys darker than the plate (K1; K2 shows both paler), black letters | K1, K2 | SCALED |
+| Colour | dull blue hammered paint, its relief kept low (0.4) because a stronger one drew waves on the hood from a metre away, keys darker than the plate (K1; K2 shows both paler), black letters | K1, K2 | SCALED |
 | CONSUL | six raised black letters, round and even, widely spaced | K1, K2 | SCALED |
 | Keys | 53 keys in four rows and three above, rocker 1/0, two tall keys, space bar with a key at each end | M | SCALED |
 | Legends | as in M; the ring and the dot are red and blue as on K2 | M, K1, K2 | SCALED |

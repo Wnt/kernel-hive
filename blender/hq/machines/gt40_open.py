@@ -188,7 +188,7 @@ def terminal(a, arts, closed, at, materials):
         P("screws_cover", "Cover screws", new["screws"], [mv(3, (0, 0, 12), (0.02, 0.15))], "panel_cover", note="Three on each side. Their exact places are an estimate."),
         P("chassis", "VR14 chassis", [*show, *new["vr"]], [], "display_base", ao=(2048, 1024), mates=("shield",),
           note="Tube, cards and deflection on the left, power supply on the right, a wall between them."),
-        P("panel_mask", "Mask and control panel", [*front, *new["pots"]], [mv(7, (0, -350, 0), (0, 0.6))], "display_base", ao=(1024, 1024),
+        P("panel_mask", "Mask and control panel", [*front, *new["pots"]], [mv(7, (0, -350, 0), (0, 0.6))], "display_base", ao=(1024, 960),
           note="Brightness and power knob, lamp and the socket of the light pen."),
         P("crt", "Picture tube", [*new["bulb"], *edge], [mv(7, (0, -310, 0), (0.35, 1))], "chassis",
           note="12 inches across the corners. The bulb is under vacuum and its coating stores a high-voltage charge."),
@@ -218,8 +218,8 @@ def terminal(a, arts, closed, at, materials):
         P("supply_hv", "High-voltage supply", new["hv"], [mv(6, (-13, 0, 0), (0.35, 0.45)), mv(6, (0, 0, 270), (0.44, 1))], "chassis", note="Makes the anode voltage of the tube."),
         # --- processor
         P("base", "Processor chassis", [*sys, *new["cage"]], ao=(2048, 1024), note="The box of a PDP-11/05: card cage on the left, power supply on the right."),
-        P("panel_left", "Left side panel", closed["panel_left"], aside(-1), ao=(512, 512), note="Four screws. The modules come out on this side."),
-        P("panel_right", "Right side panel", closed["panel_right"], aside(1), ao=(512, 512), note="Covers the side where the power supply stands."),
+        P("panel_left", "Left side panel", closed["panel_left"], aside(-1), ao=(512, 480), note="Four screws. The modules come out on this side."),
+        P("panel_right", "Right side panel", closed["panel_right"], aside(1), ao=(512, 480), note="Covers the side where the power supply stands."),
         P("panel_top", "Top cover", top, [mv(9, (0, 0, 420), (0, 0.7)), mv(9, (0, 330, 0), (0.5, 1))], note="Four quarter-turn fasteners hold it."),
         P("panel_console", "Console", [*closed["panel_console"], *new["kyboard"]], [mv(10, (0, -110, 0), (0.35, 0.85)), mv(10, (0, 0, 15), (0.8, 1))], ao=(1024, 512),
           note="KY11-J: 16 switches set an address or a word, the lamps above them show it."),
@@ -258,9 +258,10 @@ def terminal(a, arts, closed, at, materials):
 
     for n, (name, note) in words.items():
         parts.append(P(f"module_{n}", name, new[n], out(lay.BOARDS[n][0]), note=note))
+    # A shade map as large as the shine or grain map is merged with it into one more picture: hence 480 and 960.
     parts += [
         P("panel_memory", "Memory shield", new["plate"], out(4), note="A bare plate beside the serial interface."),
-        P("psu", "Power supply", new["psu"], [mv(12, (0, 0, 215))], ao=(1024, 1024), note="H740: 5, 15 and minus 15 volts for the modules, with a fan in front."),
+        P("psu", "Power supply", new["psu"], [mv(12, (0, 0, 215))], ao=(1024, 960), note="H740: 5, 15 and minus 15 volts for the modules, with a fan in front."),
         # --- cables
         P("cable_keyboard", "Keyboard cable", [coils[0]], [back(2, 590, 13, 64, (0.62, 0.92))], note="It plugs into the display and runs on to the processor inside the thick grey cable."),
         P("plug_keyboard", "Keyboard plug", [hoods[0], kc[0]], [back(1, *coil_top[1:], 34, (0, 0.15)), back(2, *coil_top[1:], -34, (0.44, 0.62))], "cable_keyboard", note="It comes out of the rear of the display."),
