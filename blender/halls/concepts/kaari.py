@@ -1199,7 +1199,7 @@ def light_ring(kit, half, high, count, watts, lean=0.0):
 # How far a machine is turned from the front of its model. Cray's site planning manual (HR-0065, fig. 4-1)
 # calls the round side the rear: the front is the opening of the C with the name plate, seen a
 # little from the side as on Cray's own brochure, so that the coloured doors show too.
-TURNED = {"crayxmp": math.radians(180 + 25), "cm5": math.radians(30 - 90),  # its lamps are on the ends of its cabinets
+TURNED = {"crayxmp": math.radians(180 + 25), "cm5": math.radians(20 - 90),  # its lamps are on the ends of its cabinets
           "xerox8044": math.radians(40)}  # its left side, where the paper comes out, to the visitor
 
 
@@ -1330,7 +1330,9 @@ GIANTS_AT = [(-2.95, 9.4, 0.16), (3.0, 9.4, -0.16), (0.0, 3.6, 0.0), (0.0, -2.95
 # How far from the front of one that is walked round it is looked at, when it is longer than that is wide.
 AWAY = {"cm5": 3.4}
 # The room of one that is too long for the size its niches give; all the others then stand along the wall.
-ROOMY = {"cm5": (5.6, 8.6)}
+ROOMY = {"cm5": (4.5, 8.6)}
+# How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
+FURTHER = {2: 3.0, 3: 3.5, 4: 4.0}
 # Walked round, with a door that opens where its card would stand.
 OPENS_WIDE = {"cdc501"}
 # What stands on the open floor at the side of one that is walked round: where, from it, and how turned.
@@ -1380,7 +1382,7 @@ def room(kit, helper, era=2):
         if (row := tuple(k for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in rows)):
             at = BESIDE_AT[helper.by_key[key]["id"]]
             around[at:at + giants] = [row]  # among giants instead of a bench
-    niches, lobby = len(around), GIANTS_LOBBY if giants else LOBBY
+    niches, lobby = len(around), (GIANTS_LOBBY if giants else LOBBY) + FURTHER.get(era, 0.0)
     bays = [Bay(row=[floor_box(helper, one) for one in key]) if isinstance(key, tuple)
             else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0),
                      table=taken(helper, key))
@@ -1422,10 +1424,10 @@ def room(kit, helper, era=2):
     end = far + out * (threshold - WALL - far[:, 2])[:, None]
     tube_between(kit, "shell", far, end)
     doorway(kit, end, out, "shell", ((1.0, 0.95, 0.88), 0.9))
-    lamp = threshold - 1.3
-    kit.area(0, 2.3, lamp, (0, -1, 0), 0.6, 0.6, 45, (1, 0.88, 0.72))
-    turned(kit, "lamp", [(0, 2.32), (0.36, 2.32)], 0, lamp, sides=28)
-    turned(kit, "white", [(0.36, 2.3), (0.41, 2.3), (0.41, 2.6)], 0, lamp, sides=28)
+    for lamp in [threshold - 1.3 - 3.2 * i for i in range(1 + round(FURTHER.get(era, 0.0) / 3.2))]:
+        kit.area(0, 2.3, lamp, (0, -1, 0), 0.6, 0.6, 45, (1, 0.88, 0.72))
+        turned(kit, "lamp", [(0, 2.32), (0.36, 2.32)], 0, lamp, sides=28)
+        turned(kit, "white", [(0.36, 2.3), (0.41, 2.3), (0.41, 2.6)], 0, lamp, sides=28)
 
     # The floor runs on into the niches, and as a tongue to the doorway.
     turns = np.linspace(0, math.tau, 257)
