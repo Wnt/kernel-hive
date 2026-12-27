@@ -75,6 +75,12 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `amstradcpc` | Power-on screen; `RUN"PROTEXT` and `RUN"STUDIO` | `tiles/amstradcpc-disk.py`, [amstradcpc.md](../guests/amstradcpc.md) |
 | `sinclairql` | Start screen; `LRUN mdv1_quill` and `LRUN mdv2_easel` | `tiles/sinclairql-cartridges.py` and a new golden, [sinclairql.md](../guests/sinclairql.md) |
 | `cbm8032` | WordPro 4 and VisiCalc 1.70 on the disk in the drive: Shift+Esc, or `dload"visicalc"` | `tiles/cbm-apps.py`, [cbm8032.md](../guests/cbm8032.md) |
+| `pet2001` | CED, a screen editor on the cassette in the recorder: Shift+Esc | `tiles/cbm-apps.py`, [pet2001.md](../guests/pet2001.md) |
+| `c128` | SpeedScript 128 in drive 9: `RUN"SPEEDSCRIPT",U9` | `tiles/cbm-apps.py`, [c128.md](../guests/c128.md) |
+| `cbm2` | SuperScript II on the disk in the drive: Shift+Page Up | `tiles/cbm-apps.py`, [cbm2.md](../guests/cbm2.md) |
+| `vic20` | Write Now! on a cartridge: `SYS 41000` | `tiles/cbm-apps.py`, [vic20.md](../guests/vic20.md) |
+| `c64basic` | Easy Script on the disk in the drive: `LOAD"*",8`, `RUN`, about a minute | `tiles/cbm-apps.py`, [c64basic.md](../guests/c64basic.md) |
+| `plus4` | 3-PLUS-1, built in: F1, Enter | On the paper guide |
 
 `aix432` and `tru64` have the CDE Text Editor on the front panel, one click away.
 `domainos` is hidden from the floor and unstable, so it was left alone.

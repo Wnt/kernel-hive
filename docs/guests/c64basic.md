@@ -16,12 +16,20 @@ into.
 | Builder | `scripts/build-guests/tiles/c64basic.sh` (`stage`, `bake`, `all`) |
 | Engine docs | [`lab/research/vice-daemon-plane.md`](../lab/research/vice-daemon-plane.md), [`lab/DEBRIDGE-HANDOVER.md`](../lab/DEBRIDGE-HANDOVER.md) |
 
-## Media and license — none to stage
-
-No disk, no cartridge, no ROM to fetch. VICE (GPLv2) carries the C64 KERNAL,
+## Media and license — the machine itself needs none
+VICE (GPLv2) carries the C64 KERNAL,
 BASIC and character ROMs in its source tree, so the pin on the ROMs is the pin
 on the fork commit. There is no `ASSETS-MANIFEST.md` row and no
 `check-assets.sh` entry.
+
+## The disk: Easy Script
+
+Drive 8 holds `office.d64`, a fresh copy at each start, with Easy Script 64 (Precision Software,
+1982). `LOAD"*",8` and `RUN` start it. The 1541 runs at its real speed, so it takes about a minute.
+Enter accepts each of its three questions; F1, `O`, `V` shows the page.
+`scripts/build-guests/tiles/cbm-apps.py c64basic` makes the disk in `assets/c64basic/media/` from
+the pinned archive.org item `d64_Easy_Script_64_1982_Precision_Software`. The other common copy
+shows a cracker's name on its first screen.
 
 ## One binary, two stations
 
@@ -41,7 +49,7 @@ standby SIGSTOP could freeze the wrong emulator.
 
 ## Device set
 
-`VICE_NATIVE_ARGS=-model c64 -VICIIdsize`, plus the launcher's own
+`VICE_NATIVE_ARGS=-model c64 -VICIIdsize -8 …`, plus the launcher's own
 `-sounddev fifo` and the restore block. That is the whole machine:
 
 - **`-model c64`** — the 1982 breadbin. x64sc's default is the later C64C
@@ -50,8 +58,7 @@ standby SIGSTOP could freeze the wrong emulator.
 - **`-VICIIdsize`** — double size with normal borders: a **768×544** surface,
   measured off the mapping (1 671 232 B = 64 + 768·544·4), the same surface
   `c64` publishes.
-- **No drive flags and no disk.** Drive 8 is VICE's default 1541 with nothing
-  in it, so `LOAD"$",8` answers like a real empty drive.
+- **`-8 …/disk/office.d64`** — VICE's default 1541 with the Easy Script disk.
 
 The checkpoint belongs to this binary and these args together (AGENTS.md rule
 6). Change either and rebake.
@@ -72,9 +79,8 @@ The checkpoint belongs to this binary and these args together (AGENTS.md rule
   differ, which is the blinking cursor cell (256 px at double size). Only then
   is it renamed into `sta/golden.vsf`; an existing golden is replaced only with
   `--force` and kept as `golden.vsf.prev`.
-- **Combination:** `golden.vsf` sha256 `1c4207e5…1e3d7113` (193 261 B) + x64sc
-  `265d8c76…bf1c213c` + `-model c64 -VICIIdsize`. It also restores under the
-  later binaries, last checked 2026-12-24 with `aa8cc76a84b5…`.
+- **Combination:** `golden.vsf` sha256 `4dfcc017…` (193261 B, baked 2026-12-27 by
+  `vice-bake.sh` with the disk in drive 8) + x64sc `ce8660378b5d…` + the args above.
 - **checkpoint-guard does not cover this station.** It refuses every
   `SH_RESET_MODE=relaunch` runtime ([`checkpoint-guard.md`](../lab/checkpoint-guard.md)
   "Runtimes refused"), so the builder's bake is this station's guard: write

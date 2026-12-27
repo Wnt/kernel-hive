@@ -46,7 +46,7 @@ the 8032 has the stronger claim to the shelf on merit, and this station's case
 rests on being the *failure* beside it. That judgement is the operator's; both
 are built so it can be made from a real frame rather than from a description.
 
-## Media and license — there is none to stage
+## Media and license — the machine itself needs none
 
 Like `vic20` and `plus4`: VICE bundles the Commodore ROMs, and a CBM 610 boots
 to BASIC with **zero media attached** — no disk, no cartridge, no licensed
@@ -64,6 +64,16 @@ Makefiles and gtk3 keymaps), so the copy is a no-op; **the assertion is the
 deliverable**, because VICE's `make install` has silently skipped ROM data files
 before and the emulator's response is a segfault with no output at all (it bit
 the C64 station and the VIC-20 station).
+
+## The office disk: SuperScript II
+
+An 8050 drive (`-drive8type 8050`) holds `office.d80`, a fresh copy at each start. Shift with
+RUN/STOP (Page Up) loads and runs SuperScript II (Precision Software, 1982). Enter accepts each of
+its three questions. Its reference card is on the disk as `ss2 ref card`. The preview, Esc and
+then `o`, `o`, did not answer here, so the paper guide leaves it out.
+`scripts/build-guests/tiles/cbm-apps.py cbm2` puts the disk in `assets/cbm2/media/`: the pinned
+`b/prod/superscript_II.d80.gz` of zimmers.net (sha256 `db9a867e4cf2…`), unchanged. The drive is
+part of the checkpoint: after a change run `vice-bake.sh cbm2 --force`.
 
 ## The scene, and how a visitor drives it
 

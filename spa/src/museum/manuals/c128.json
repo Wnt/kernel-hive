@@ -1,6 +1,6 @@
 {
   "title": "Commodore 128",
-  "subtitle": "BASIC 7.0 and CP/M, 1985",
+  "subtitle": "BASIC 7.0, SpeedScript and CP/M, 1985",
   "pages": [
     {
       "heading": "Three computers in one",
@@ -41,6 +41,25 @@
         },
         {
           "note": "Do not type GO64. The Commodore 64 inside uses another monitor socket, and this screen would freeze."
+        }
+      ]
+    },
+    {
+      "heading": "A letter on 80 columns",
+      "blocks": [
+        {
+          "p": "SpeedScript is a word processor that readers typed in from a magazine, page after page of numbers. Here it waits on a disk in the second drive, number 9."
+        },
+        {
+          "type": [
+            "RUN\"SPEEDSCRIPT\",U9"
+          ]
+        },
+        {
+          "p": "It loads and starts at once. Type your letter: here the letters are small, and Shift makes capitals. Backspace rubs out, and Enter ends a paragraph."
+        },
+        {
+          "note": "Reset takes you back to BASIC."
         }
       ]
     },
