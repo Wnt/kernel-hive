@@ -12,6 +12,10 @@ const FAR = 0.5; // metres before the eye
 const [WIDE, HIGH] = A4;
 /** How far aside a sheet goes, in millimetres of its own. */
 const ASIDE = WIDE * 1.07;
+/** Beside a machine that would be over its screen: there they go out of the picture, past its nearer edge. */
+const OUT = WIDE * 1.25;
+/** What the page's buttons take of the picture's height, with a little air. */
+const TOP = 0.082;
 const LAYER = 1.2;
 /** And how far before the rest one that was put aside starts on its way back. */
 const OVER = 30;
@@ -58,6 +62,8 @@ export class Bundle {
   /** Room for what lies beside the papers, in millimetres; where it is found is `under` them or to their right. */
   beside: { right: number; below: number } | null = null;
   under = false;
+  /** The share of the picture's width that the papers have beside a machine in use, at its left if below 0; 0 when they are all one looks at. */
+  aside = 0;
   private shown = 0;
   private dark = new Mesh(new PlaneGeometry(20, 20), new MeshBasicMaterial({
     color: '#120d0a', transparent: true, depthTest: false, toneMapped: false,
@@ -172,7 +178,7 @@ export class Bundle {
     const odd = (salt: number) => (on ? oddOf(this.leaves[i]?.key ?? '', salt) : 0);
     const angle = Math.PI * smooth(turned);
     return new Matrix4().makeRotationZ(odd(1) * 0.012).multiply(new Matrix4().makeRotationY(angle)).setPosition(
-      (on < 0 ? -ASIDE : 0) + odd(2) * 2.5, odd(3) * 2, (on < 0 ? on : -on) * LAYER + Math.sin(angle) * (WIDE / 2 + 4),
+      (on < 0 ? (this.aside ? Math.sign(this.aside) * OUT : -ASIDE) : 0) + odd(2) * 2.5, odd(3) * 2, (on < 0 ? on : -on) * LAYER + Math.sin(angle) * (WIDE / 2 + 4),
     );
   }
 
@@ -259,19 +265,37 @@ export class Bundle {
   }
 
   /** Keeps the papers before the eye, wherever it is. */
-  hold(camera: PerspectiveCamera) {
+  hold(camera: PerspectiveCamera, [across, down]: number[] = [0, 0]) {
     if (!this.open || !this.group.parent) return;
     const tall = 2 * FAR * Math.tan((camera.fov * Math.PI) / 360);
+    if (this.aside) {
+      // The picture is moved aside to make room for them, which they are not; up, over a
+      // keyboard of the page, they go with it. At some machines nothing is seen as near as FAR.
+      const far = Math.max(1, (camera.near * 1.3) / FAR);
+      const wide = tall * camera.aspect;
+      const scale = Math.min((wide * Math.abs(this.aside) * 0.93) / WIDE, (tall * (1 - 2 * down) * 0.94) / HIGH);
+      this.desk.scale.setScalar(far * scale);
+      // At the right they lie right under the page's buttons, for the mouse to be seen below them.
+      const up = this.aside > 0 && !down ? Math.max(0, (0.5 - TOP) * tall - (scale * HIGH) / 2) : 0;
+      this.desk.position.set((Math.sign(this.aside) * 0.5 - this.aside / 2 + across) * wide * far, up * far, -FAR * far);
+      this.dark.material.opacity = 0;
+      this.place(camera);
+      return;
+    }
     // A millimetre of paper is as large as the page has room for, with what lies to the right of it or under it.
     const fits = (right: number, below: number) => Math.min((tall * 0.94) / (HIGH + below), (tall * camera.aspect * 0.92) / (WIDE + right));
     const { right, below } = this.beside ?? { right: 0, below: 0 };
     this.under = fits(0, below) > fits(2 * right, 0);
     const scale = this.under ? fits(0, below) : fits(2 * right, 0);
     this.desk.scale.setScalar(scale);
-    this.desk.position.y = this.under ? (scale * below) / 2 : 0;
+    this.desk.position.set(0, this.under ? (scale * below) / 2 : 0, -FAR);
     this.dark.material.opacity = 0.78 * smooth(this.shown);
-    this.group.parent.updateWorldMatrix(true, false);
-    this.group.matrix.copy(this.group.parent.matrixWorld).invert().multiply(camera.matrixWorld);
+    this.place(camera);
+  }
+
+  private place(camera: PerspectiveCamera) {
+    this.group.parent!.updateWorldMatrix(true, false);
+    this.group.matrix.copy(this.group.parent!.matrixWorld).invert().multiply(camera.matrixWorld);
     this.group.updateMatrixWorld(true);
     if (this.fresh) this.pickUp();
   }
@@ -324,6 +348,9 @@ export class Bundle {
     const { origin, direction } = ray.clone().applyMatrix4(this.desk.matrixWorld.clone().invert());
     return origin.addScaledVector(direction, -origin.z / direction.z);
   }
+
+  /** How far from its left edge a ray meets the top sheet, as a share of its width. */
+  shareOf(ray: Ray) { return this.spot(ray).x / WIDE + 0.5; }
 
   /** A finger or the mouse is put on the papers. */
   grab(ray: Ray) { this.hand = { start: this.spot(ray), far: new Vector3(), grip: new Vector3(), on: new Vector3(), slot: null, back: false }; }

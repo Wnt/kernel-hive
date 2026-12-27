@@ -66,9 +66,11 @@ spare_start() { # $1 launcher
   printf '%s\n' "$SPARE_STAMP" >"$SPARE_DIR/stamp"
   echo building >"$SPARE_DIR/state"
   # KillSignal: a frozen emulator does not answer TERM.
+  # MemoryPressureWatch: nspawn would watch this unit's cgroup, which goes away when the spare
+  # is taken, and then spin on the dead file with a whole core (2026-12-28).
   systemd-run --quiet --collect --unit "$unit" --description "the next $SPARE_TILE, waiting" \
     -p EnvironmentFile="${SPARE_ENV:?}" -p CPUWeight=20 -p MemoryMax=1536M \
-    -p KillSignal=SIGKILL -p OOMPolicy=stop \
+    -p KillSignal=SIGKILL -p OOMPolicy=stop -p MemoryPressureWatch=off \
     bash "$1" --spare || {
     rm -rf "$SPARE_DIR"
     return 1

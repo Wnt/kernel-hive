@@ -104,9 +104,11 @@ export const SVI738 = homeBoard({
       [['Tab', 1.75], ...Q, 'BracketLeft', 'BracketRight', 'Grave'], [1, 'ControlLeft', ...A, 'Semicolon', 'Quote', ['Enter', 1.75]], [1, ['ShiftLeft', 1.5], ...Z, 'Comma', 'Period', 'Slash', ['ShiftRight', 1.5]],
       [2.5, 'PageUp', 'PageDown', ['Space', 8], 'End'],
     ] },
-    { at: [15.1, 3], rows: [[1, 'ArrowUp'], ['ArrowLeft', 1, 'ArrowRight'], [1, 'ArrowDown']] },
   ],
-  loose: [{ id: 'CapsLock', x: 0, y: 3.5, w: 0.98, h: 1 }],
+  loose: [
+    { id: 'CapsLock', x: 0, y: 3.5, w: 0.98, h: 1 }, { id: 'ArrowUp', x: 14.85, y: 0.9, w: 2.1, h: 1.1 }, { id: 'ArrowLeft', x: 14.85, y: 2, w: 1.05, h: 2 },
+    { id: 'ArrowRight', x: 15.9, y: 2, w: 1.05, h: 2 }, { id: 'ArrowDown', x: 14.85, y: 4, w: 2.1, h: 1.1 },
+  ],
   main: BOTTOM, more: MORE,
   middle: [0, 14.8],
 });

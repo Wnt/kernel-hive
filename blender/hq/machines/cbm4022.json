@@ -1,0 +1,41 @@
+{
+ "name": "Commodore 4022",
+ "views": {
+  "yleis": [[-0.42, 0.48, 0.86], [0, 0.05, -0.02], 32, 1500, 1100],
+  "esite": [[-0.46, 0.56, 1.05], [-0.01, 0.04, 0], 24, 1600, 1100, ["paper"]],
+  "ylh": [[0, 1.5, 0.12], [0, 0, -0.06], 24, 1500, 1500],
+  "edesta": [[0, 0.3, 1.4], [0, 0.05, 0], 20, 1500, 800],
+  "oikea": [[1.5, 0.25, 0], [0, 0.06, -0.08], 22, 1500, 700],
+  "takaa": [[0.35, 0.5, -1.1], [0, 0.05, -0.1], 32, 1500, 1100],
+  "portit": [[0.1, 0.12, -0.62], [0, 0.03, -0.15], 34, 1600, 700, ["paper"]],
+  "laatta": [[0, 0.26, 0.6], [-0.01, 0.07, 0.15], 32, 1900, 700],
+  "ikkuna": [[-0.1, 0.5, 0.32], [-0.02, 0.07, 0.0], 40, 1500, 1000],
+  "paneeli": [[0.24, 0.42, 0.34], [0.165, 0.09, 0.05], 26, 1300, 1000],
+  "pohja": [[0.1, -0.7, 0.2], [0, 0, 0], 34, 1300, 1000]
+ },
+ "paper_out": {"pos": [-0.024, 0.0926, -0.049], "width": 0.2413, "dir": [0, 0.01, -1]},
+ "beside": {"machine": "cbm8032", "pos": [0.91, 0, 0]},
+ "page": {
+  "maker_year": "Commodore, 1980",
+  "intro": "Commodore's tractor printer for the PET and CBM computers. It hangs on the same IEEE-488 cable as the disk drive.",
+  "dims": [
+   ["Case", "380 × 320 × 100 mm"],
+   ["Print", "8 needles, 80 characters to the line, 10 to the inch"],
+   ["Paper", "Fan-fold, 241.3 mm wide with the strips for the pins"],
+   ["Lamp and button", "One paper feed button with a red lamp in it"],
+   ["Estimates", "The rear, the underside and the inside, as no photograph of them was found. The inside follows Commodore's circuit drawings and Epson's MX-80, which has a very similar mechanism."]
+  ],
+  "cams": [
+   ["Overview", [-0.42, 0.48, 0.86], [0, 0.05, -0.02]],
+   ["Front", [0, 0.35, 0.95], [0, 0.05, 0]],
+   ["Badge", [0, 0.26, 0.5], [-0.01, 0.07, 0.15]],
+   ["Window", [-0.1, 0.5, 0.32], [-0.02, 0.07, 0]],
+   ["Paper feed", [0.24, 0.42, 0.34], [0.165, 0.09, 0.05]],
+   ["Paper", [0.35, 0.5, -1.1], [0, 0.05, -0.1]],
+   ["Sockets", [0.1, 0.12, -0.62], [0, 0.03, -0.15]]
+  ]
+ },
+ "open": [
+  {"unit": "cbm4022", "name": "Printer", "views": {"0": [[-0.42, 0.48, 0.86], [0, 0.05, -0.02]], "3": [[-0.75, 1.2, 1.5], [-0.12, 0.1, -0.02]], "7": [[-0.75, 1.2, 1.75], [-0.02, 0.12, 0.06]]}}
+ ]
+}
