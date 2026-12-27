@@ -4,7 +4,9 @@
 The icon is a shell script. Its comment gives up a word for the new option, so
 the file keeps its length and only its own bytes change. Run it before the
 golden is baked."""
-import mmap, sys
+import mmap
+import sys
+
 SIZE = sys.argv[2] if len(sys.argv) > 2 else '800,600'
 OLD = b"""Performer's town, textured, with a car to drive. One copy at a time."""
 NEW = b"""Performer's town with a car to drive. One copy at a time."""
