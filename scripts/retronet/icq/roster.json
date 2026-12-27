@@ -172,6 +172,14 @@
       "client": "ichat2",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "ps2m80",
+      "uin": "88000",
+      "nick": "ps2m80",
+      "client": "micq043",
+      "onboarded": false,
+      "ssiContacts": "bot"
     }
   ]
 }
