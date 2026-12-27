@@ -1,5 +1,5 @@
 {
-  "version": "929e35ee8077",
+  "version": "5edae20111cf",
   "files": {
     "atlas.webp": {
       "size": 2280822,
@@ -1170,8 +1170,8 @@
       "sha256": "7876675ee55024fe58138adb7a7df47d2bad46918b37c711b55dde727bb8152f"
     },
     "hq/p5550q.open.glb.gz": {
-      "size": 1960611,
-      "sha256": "b9574270508ba00cc079f356de8cf0290def195288ffe27d4fe5f9f8221edec6"
+      "size": 2872449,
+      "sha256": "4e736a22c7ebb5a1340d601ffcc52e637c2da93af5782e0aaed560ab0f09ce44"
     },
     "hq/palm.far.glb.gz": {
       "size": 139642,
