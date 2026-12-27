@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "id": "ultra45",
+  "era_year": 2006,
+  "stationDir": "ultra45",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 151,
+        "prelude": "",
+        "value": {
+          "key": "ultra45",
+          "script": "tiles/ultra45.sh",
+          "outputDir": "streamhost/assets/ultra45",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "ultra45-base.qcow2 (Solaris 10 6/06, Java Desktop System), hash verified; carried in by hand, the checkpoint is taken by docs/guests/ultra45.md",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "ultra45",
+      "value": {
+        "os": "Solaris 10 6/06 (LEMU sun4u, Sun Ultra 5/10)",
+        "win": "qemu",
+        "mouse": "cde-desktop",
+        "kbd": "term:gnome-terminal",
+        "kbd_reset": "Escape",
+        "kbd_note": "no terminal has a shell prompt at the start: double-click Terminal on the desktop (67,785) and wait half a minute",
+        "audio_trigger": null,
+        "validated": true,
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu-2. No network exec channel."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/ultra45",
+      "qmp": "/data/vms/streamhost/stations/ultra45/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54246,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 151,
+    "bindingOrder": 156,
+    "goldenOrder": 151,
+    "bringUpGroup": 7,
+    "signalOrder": 151,
+    "actionMapOrder": 77,
+    "stationsManifestPrelude": "\n# ultra45 (slot 246): Sun Ultra 45's stand-in, Solaris 10 / Java Desktop System on LEMU sun4u (Ultra 5/10), TCG.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54246,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "artistctl",
+      "method": "qemu-khptr-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "sun-serial-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 246
+  },
+  "guestDoc": "docs/guests/ultra45.md",
+  "credentialsRef": "guest/ultra45",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "ultra45",
+      "SH_QMP": "/data/vms/streamhost/stations/ultra45/qmp.sock",
+      "SH_PORT": "54246",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/ultra45/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/ultra45/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 156,
+    "vmidLabel": 246,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "ultra45",
+        "--vmid",
+        "246",
+        "--udp",
+        "54246",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "artistctl",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/ultra45/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/ultra45/station.env.fixture"
+      ],
+      "deviceSetId": "ultra45-lemu-sun4u-ragepro-1280x1024",
+      "launcher": "streamhost/stations/ultra45/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/ultra45/station.env.fixture",
+      "binary": "/opt/qemu-lemu-2/bin/qemu-system-sparc64",
+      "machine": "sun4u",
+      "accel": "tcg",
+      "cpu": "TI UltraSparc IIi",
+      "memoryMB": 768,
+      "smp": 1,
+      "vga": "ati",
+      "deviceSetSummary": [
+        "/opt/qemu-lemu-2/bin/qemu-system-sparc64",
+        "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 768",
+        "-display dbus,p2p=on -audio none",
+        "-drive file=$D/disk.qcow2 (overlay on assets/ultra45/ultra45-base.qcow2) -device ide-hd",
+        "-nic user,model=sunhme,hostname=ultra45,restrict=on",
+        "-serial unix:$D/serial.sock",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; romsize=16384 keeps the RAM block of the option ROM the same on a host with 16 KB pages"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-lemu-2",
+        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
+        "patches": [
+          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
+          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
+          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch",
+          "streamhost/qemu-patches/lemu/0006-sparc64-idle-loop-across-a-page.patch",
+          "streamhost/qemu-patches/lemu/0007-rage-pro-redraw-only-what-changed.patch"
+        ],
+        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
+        "binarySha256": "404ca1a2f430303a4b700d6b4ff097db41318ff9f2a0e3fc6799d1621a236ac9",
+        "note": "The same package as ultra80: github.com/tenox7/lemu, a QEMU 11.1.93 branch, with patch 0006 for the idle loop. Cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38); sparc64 and qemu-img only."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "ultra45",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "PASS 2026-12-27 from a browser through the daemon (artistctl -> kh-ptr): twelve moves, seen after 67 to 302 ms, before and after a restore; double clicks on icons.",
+    "keyboard": "PASS 2026-12-27 from a browser through the daemon: a sentence in StarOffice and uname -a with | ~ { } @ # $ in the terminal.",
+    "fixture": "Solaris 10 with the Java Desktop System as root, 1280x1024 in 24 bits: Mozilla on a local start page, and a terminal that runs prstat"
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#54529c",
+    "eraLabel": "2006 · Sun Ultra 45 · Solaris 10 and the Java Desktop System",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "ultra45",
+    "displayName": "Sun Ultra 45",
+    "year": 2006,
+    "lineage": "SunOS → Solaris 2 → Solaris 10",
+    "arch": "UltraSPARC, 64-bit SPARC",
+    "ramMB": 768,
+    "era": "2000s",
+    "accent": "#54529c",
+    "eraSoftware": [
+      "Solaris 10 6/06",
+      "Java Desktop System 3, built on GNOME",
+      "StarOffice 7",
+      "Mozilla 1.7",
+      "Java 5",
+      "GIMP",
+      "jEdit"
+    ],
+    "periodBrowser": "Mozilla 1.7",
+    "iconicApps": [
+      "StarOffice 7",
+      "Java 2D Demo",
+      "SwingSet2",
+      "Mozilla",
+      "GIMP",
+      "jEdit"
+    ],
+    "blurb": "One of the last two workstations Sun built around its own SPARC processors. Solaris 10 has a new desktop here, the Java Desktop System, with StarOffice and Java demonstrations to try.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is a much older Sun Ultra 5/10, so StarOffice and the Java programs take a minute or two to open. No network: Mozilla shows pages stored on the machine itself."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu-2",
+    "driver": "sun4u"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is our own installation from Sun's DVD image, carried in by hand; docs/guests/ultra45.md has the origin and the hashes.",
+    "StarOffice 7: its licence was accepted with the approval of the museum's owner, registration was declined, and the user data fields are empty."
+  ]
+}

@@ -218,6 +218,7 @@ MANIFEST=(
   "ultra80        |tiles/ultra80.sh                                      |streamhost/assets/ultra80 |licensed    |~1m                                    |supplied                     |ultra80-base.qcow2 (Solaris 7, CDE, StarOffice), hash verified; carried in by hand, the checkpoint is taken by docs/guests/ultra80.md"
   "octane         |tiles/octane.sh                                       |assets/octane             |retro       |~1m                                    |full                         |the Iris binary of the SGI Octane, the PROM and its settings, the nspawn mount points and the checked IRIX 6.5.30 disk (host-native, no QEMU)"
   "fuel           |tiles/fuel.sh                                         |assets/fuel               |retro       |~1m                                    |full                         |the Iris binary of the SGI Fuel, the PROM and its settings, the nspawn mount points and the checked IRIX 6.5.30 disk (host-native, no QEMU)"
+  "ultra45        |tiles/ultra45.sh                                      |streamhost/assets/ultra45 |licensed    |~1m                                    |supplied                     |ultra45-base.qcow2 (Solaris 10 6/06, Java Desktop System), hash verified; carried in by hand, the checkpoint is taken by docs/guests/ultra45.md"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters
