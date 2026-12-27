@@ -1533,7 +1533,8 @@ emit g3aio \
   --tile g3aio --udp 54237 --x11 --x11-display :237 --capture shm --pointer \
   abs --input-backend viceptr --audio on --fps 60 --x11-runtime-file \
   "$T/g3aio/x11-runtime.sh" --aux-file "$T/vice-native/us-layout.keysyms" \
-  --env-append-file "$T/g3aio/station.env.fixture"
+  --aux-file "$T/g3aio/rn-tapnet.sh" --env-append-file \
+  "$T/g3aio/station.env.fixture"
 
 # v120 (slot 254): Sun Fire V120's stand-in, Solaris 9 / CDE on LEMU sun4u (Ultra 5/10), TCG. Hidden.
 emit v120 \
