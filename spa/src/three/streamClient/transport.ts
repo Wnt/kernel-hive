@@ -185,7 +185,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // has settled, because before that there is no connection to describe and
     // `getStats()` has nothing to report. Never throws: a UA without
     // `getStats` records that fact and carries the endpoint alone.
-    try { setTransportFacts(sig.url, wt, () => this.lastRtt, dgOpened.facts); } catch { /* instrumentation never breaks a connect */ }
+    if (!this.cfg.aside) try { setTransportFacts(sig.url, wt, () => this.lastRtt, dgOpened.facts); } catch { /* instrumentation never breaks a connect */ }
     this.armNoVideoTelemetry();
     // Belt-and-braces: if a session still comes up poisoned (the pre-ready
     // attach lost an unknown variant of the race), detect + rebuild it.
@@ -450,11 +450,11 @@ export function disposeImpl(this: StreamClient): void {
   this.wtReady = false;
   // Stop the transport-stats poll and forget this connection, so a reconnect's
   // spans never carry the previous connection's RTT or id (transportFacts.ts).
-  clearTransportFacts();
+  if (!this.cfg.aside) clearTransportFacts();
   // Flush the last vitals samples and forget this station's envelope. The
   // final minute before a session is torn down is the minute an investigation
   // wants most, and without this it dies in the tab with the client.
-  endVitals();
+  if (!this.cfg.aside) endVitals();
   if (this.ffStallTimer) { clearInterval(this.ffStallTimer); this.ffStallTimer = 0; }
   if (this.noVideoTimer) { clearTimeout(this.noVideoTimer); this.noVideoTimer = 0; }
   if (this.lifecycleHooksInstalled) {

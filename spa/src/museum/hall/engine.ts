@@ -359,7 +359,7 @@ export class Hall {
   onKeyboard(at: [number, number]) { return this.seat.overKeys(at, this.camera, this.canvas.getBoundingClientRect()); }
 
   /** The ray through a point of the page. */
-  rayAt(at: [number, number]) {
+  rayAt(at: [number, number] | null) {
     this.castFrom(at);
     return this.ray.ray;
   }

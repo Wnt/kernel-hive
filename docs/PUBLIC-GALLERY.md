@@ -139,7 +139,8 @@ Turns need a station daemon that knows the end of a turn (`"ticket": 2` in its
 * **Load guard**: when the running stations wait for a CPU core for more than the limit
   (30 % of the time they want one, over the last minute), a station nobody is using gets no new visitor and so stays
   paused, and no new walk-in copy is given out. Stations in use go on, and so do their
-  lines. It opens again after three minutes under 60 % of the limit. The number is
+  lines. So does a station heard playing in the hall (`station_sounds.py`): its listeners keep it
+  awake, and sitting down at it wakes nothing. It opens again after three minutes under 60 % of the limit. The number is
   waited / (waited + ran), summed over the stations' and walk-in copies' own control
   groups (`cpu.pressure`, `cpu.stat`), so it says how much of its speed a station loses.
   Calm is 2 to 5 %; `scripts/dev/load-test/burn.sh` shows it filling up.
