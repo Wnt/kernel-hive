@@ -76,7 +76,10 @@ await context.route('**/mfp/hpm477/**', (route) => {
     if (name.startsWith('paper/')) {
       calls.push(name);
       const rows = inflateSync(request.postDataBuffer());
-      pictures.push({ on: name.slice(6), size: rows.length });
+      // The first line written goes through here, 35 mm left of the middle and 15 below it.
+      const [x, y] = [Math.round((0.5 - 35 / 210) * 1240), Math.round((0.5 + 15 / 297) * 1754)];
+      const inked = [-2, 0, 2].every((dx) => [-2, 0, 2].every((dy) => rows[((y + dy) * 1240 + x + dx) * 3] < 70));
+      pictures.push({ on: name.slice(6), size: rows.length, inked });
       writeFileSync(`${out}-paper-${pictures.length}.ppm`, Buffer.concat([Buffer.from('P6\n1240 1754\n255\n'), rows.subarray(0, 1240 * 1754 * 3)]));
       return json(route, laidOn(name.slice(6), `sheet-17352${12345 + pictures.length}-paper`));
     }
@@ -397,6 +400,7 @@ const carryAcross = async () => {
   await drag(await middleOf('.museum-carried'), await at([30, 412, -60]), 'listing-to-the-feeder');
   await wait(6000);
   check(`both sheets are in the feeder: ${JSON.stringify(pictures)}, ${await pocketed()}`, pictures.length === 2 && pictures.every(({ on, size }) => on === 'feeder' && size === 1240 * 1754 * 3) && await pocketed() === 'away');
+  check('the line is where it was drawn', pictures[0]?.inked);
   await shoot('listing-in-the-feeder');
   await writeOnCarried(1, 'written-in-the-feeder');
   await press(await middleOf('.museum-take:not(.is-leave)'));

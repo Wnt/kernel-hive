@@ -56,7 +56,7 @@ const costOf = ({ pen, at }: Stroke) => {
   return sum;
 };
 
-type Context = Pick<CanvasRenderingContext2D, 'canvas' | 'beginPath' | 'moveTo' | 'lineTo' | 'stroke' | 'save' | 'restore'>
+type Context = Pick<CanvasRenderingContext2D, 'canvas' | 'setTransform' | 'beginPath' | 'moveTo' | 'lineTo' | 'stroke' | 'save' | 'restore'>
   & { lineWidth: number; strokeStyle: unknown; lineCap: string; lineJoin: string; globalCompositeOperation: string };
 
 /** Draws a stroke, or what of it comes after its point `from`. */
@@ -64,6 +64,8 @@ function paint(context: Context, { pen, at }: Stroke, from = 0) {
   const { width, height } = context.canvas;
   const { nib, color } = PENS[pen];
   context.save();
+  // Whoever drew the paper may have left it measured in its own way.
+  context.setTransform(1, 0, 0, 1, 0, 0);
   // Ink never makes the print under it lighter.
   Object.assign(context, {
     globalCompositeOperation: 'darken', lineWidth: (nib * width) / WIDE, strokeStyle: color, lineCap: 'round', lineJoin: 'round',
