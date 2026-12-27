@@ -47,7 +47,7 @@ PARTS = parts catalogue GA22-7378 (`ohje-sp_mim_v4.pdf`). Page = page of the PDF
 Opening angle of 112 degrees and the time: ESTIMATE.
 
 ## Inside
-No photograph of an open node, switch or chess card of Deep Blue was found, so the parts follow IBM's exploded views of exactly these models, and photographs and
+No photograph of an open node or switch of Deep Blue was found, so those parts follow IBM's exploded views of exactly these models, and photographs and
 drawings of sister parts of the RS/6000 family. K files named `sisar-` come from the RS/6000 pages of ardent-tool.com. DBCHIP = `ohje-hotchips10.pdf`, the talk on
 the chess chip at Hot Chips 10. Tables of every board: deepblue_inlay.py.
 
@@ -64,7 +64,7 @@ the chess chip at Hot Chips 10. Tables of every board: deepblue_inlay.py.
 | Switch adapter: round cooler, two square modules, tall chip | seen | PARTS 74 item 9; the rest ESTIMATE |
 | Two chess cards, eight chips each | seen in a block diagram | DBCHIP page 8: two boards beside one P2SC; PAPER: sixteen chips to a node, on the Micro Channel bus |
 | Form of the chess card: length, holder, contacts, bracket, green and white print | sister part | K `sisar-foto-gxt2-etu.jpg`, `sisar-foto-gxt-etu.jpg`, `sisar-foto-scsi44-etu.jpg`, `sisar-foto-9k-taka.jpg`: long Micro Channel cards of the RS/6000 |
-| Package of the chess chip, order of the chips, the other chips of that card | ESTIMATE | the die is 14 x 14 (DBCHIP 18; CHM photograph of it); no picture of the card or the package. Searched: CHM and Smithsonian pages found by search, Wikimedia Commons, IBM history, IEEE Spectrum, chessprogramming.org (the last three missing or closed to robots), IBM Redbooks, livejournal, ardent-tool.com |
+| Parts, print and tracks of the chess card | seen on an earlier card | FILM, see "Chess card" below. The die of the 1997 chip is 14 x 14 (DBCHIP 18; CHM photograph of it); no picture of a card of 1997 was found |
 | Switch: board with eight finned chips in a chevron, 34 cable connectors, three edge connectors, air baffle, two power cards, supervisor card, five fans on shock mounts, harness | SCALED | PARTS 160 to 164, V3 315, 318; small parts ESTIMATE |
 | Power unit: three modules with round grille, handle, breaker, two thumbscrews; blank fourth place; foam filter in its bracket | SCALED | PARTS 40, 42; V3 303 to 306 |
 | Bus bars and the blind connector behind a module, louvres of its side | ESTIMATE | hidden in every drawing |
@@ -72,9 +72,31 @@ the chess chip at Hot Chips 10. Tables of every board: deepblue_inlay.py.
 | Labels | left blank | nothing could be read or seen |
 | 126 million positions a second | MEASURED | PAPER: average of the searches longer than a minute in the match |
 
+### Chess card
+FILM = IBM Research's own film of Deep Blue, YouTube KFSVZlkHHmM, about 2:00: a hand-held chess card, and the open frame. The frames are references only; everything is
+drawn anew in deepblue_incard.py. **The filmed card is of the first generation, from 1995. The machine of the 1997 match had a later chip, and no picture of its card was
+found, so the look of the 1997 card is still ESTIMATE.** Scale: 21 contacts of the socketed chip on 1.27, 14 pins of the packages on 2.54; about 1 mm.
+
+| Part | Basis | From |
+|---|---|---|
+| Height of the card, 113 without the contacts | kept | the film gives 112 |
+| Length, holder, bracket, contacts | sister part, as before | outside the frames of the film |
+| Chess chips U2, U3, U8, U11, U12: ceramic package 35.6 square, 14 pins a side, gold lid 21.8, their places | SCALED | FILM. The codes on the lid are grey rows only |
+| The other three packages and the headers beside them | ESTIMATE | the same steps continued; DBCHIP page 8 gives eight chips to a board |
+| Socketed chip in its brown frame, blank label | SCALED | FILM. The handwriting on the label is left out |
+| Delay module with seven legs a side, 16 MHz oscillator, resistor networks RN1 and RN3, small outline chips from U6 to U21, headers, loose resistor | SCALED | FILM; heights 1 to 2 mm uncertain |
+| Card's name and numbers of parts | seen | FILM; only what can be read. The name may start with more letters outside the picture |
+| Tracks between the packages | drawn after FILM | their number and bends are simplified, the vias are placed at random |
+| Everything from U9 to the bracket, tracks at that end, solder side | ESTIMATE | outside the frames |
+
+### Faces of the nodes
+FILM also shows the open frame from the front. Its nodes are the thin ones of V3 figure 3-3: a large and a small screw at each side, handle in the middle, breaker at the top
+right. The open model therefore has round holes in shifted rows (pitch 6.3, SCALED), a bright knob at the breaker, and dim parts behind the holes (ESTIMATE). The closed model
+keeps its square holes and grey knob. Wide nodes are not in the film and keep the older face.
+
 ## Rear
 The open model draws the rear, the cables and the empty place of the node in more detail than the closed one (deepblue_inrear.py, deepblue_inrart.py). SISTER = photographs of a
-later IBM SP frame on kiwigeek.com, K `sisar-sp-img-*.jpg`: the same kind of frame, but with POWER3 nodes and an SP Switch2. Its nodes, boards, disks and switch board are other
+later IBM SP frame on kiwigeek.com, K `sisar-sp-img-*.jpg`: the same kind of frame, but with POWER3 nodes and, by its photographs, an SP Switch2. Its nodes, boards, disks and switch board are other
 parts and were not copied. Its labels, numbers and handwriting are left out.
 
 | What | Kind | Source |
@@ -93,6 +115,7 @@ parts and were not copied. Its labels, numbers and handwriting are left out.
 | Yellow label on the ledge under the power unit | SISTER, presence ESTIMATE | 5782, 5783; its print is only rows of dots |
 | Empty place: bright floor with raised fields, runner, double lip, latch | SISTER | 5627, 5630; ESTIMATE for the shelf of the thin nodes |
 | Bright plated finish with faint streaks | SISTER | 5627, 5631, 6405 |
+| Bulkhead of the switch checked against a second film of a later SP frame | kept as in V1 figure 2-16 | YouTube vh23SPTpjo4, whose caption calls its switch an SP Switch, not Switch2. It has the same connectors, but prints J numbers above the jacks and has two lamps by the small connector; IBM's figure prints them below and shows no lamps |
 | Left out: striped tape on the node, perforated covers with bent levers, fields of hexagonal holes in the power unit | - | on the sister frame only. V1 to V4 do not mention the tape; V3 figures 1-7 and 3-3 show other faces |
 
 ## Views beside photographs

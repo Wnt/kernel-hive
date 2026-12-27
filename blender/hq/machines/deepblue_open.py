@@ -88,7 +88,7 @@ def build(a, arts):
 
     for f in lay.FRAMES:
         rear.backs(inner(f"rack_{f}"), f, inn.SLOT if f == "left" else None, inner("node"))
-        rear.screws(inner(f"rack_{f}"), f)
+        rear.screws(inner(f"rack_{f}"), f, inner("node") if f == "left" else None)
         rear.cables(
             lambda key, f=f: inner("node_cords" if key == "cord" else f"cables_{f}"),
             f,
@@ -306,5 +306,5 @@ def build(a, arts):
     add("adapter", "Switch adapter", obs("adapter"), show(9, (inn.SLOTS[3], c[2] + c[0] / 2, 80), (-309, -271, 460), -108, 0, 0.5), "The node's link to the SP Switch.", ao=mid, **kid)  # fmt: skip
     for k, by in enumerate(((-330, -271, 300), (-352, -271, 140))):
         add(f"chess_{k + 1}", f"Chess accelerator card {k + 1}", obs(f"chess_{k + 1}"), show(9, (inn.SLOTS[2 - k], c[2] + c[0] / 2, 80), by, -108, 0.2 + 0.3 * k, 0.7 + 0.3 * k),
-            "Eight chess chips. The machine had 480 of them, sixteen to a node; in the long searches of the match they went through 126 million positions a second." if not k else "The look of the card is an estimate.", ao=mid, **kid)  # fmt: skip
+            "Eight chess chips. The machine had 480 of them, sixteen to a node; in the long searches of the match they went through 126 million positions a second." if not k else "Modelled on the first cards of 1995, seen in a film by IBM. The cards of the 1997 match had later chips.", ao=mid, **kid)  # fmt: skip
     return {"parts": parts, "steps": STEPS, "replaces": ["covers", "cabinet", "inside"], "at": (0, 0, 0), "cables": []}
