@@ -26,7 +26,7 @@ for c in codes:
         r = 0
         for x in range(7):
             box = im.crop((x * DOT, 86 + y * 16, x * DOT + DOT, 96 + y * 16))
-            r = r << 1 | (sum(box.getdata()) > 0.3 * 255 * DOT * DOT)
+            r = r << 1 | (sum(box.tobytes()) > 0.3 * 255 * DOT * DOT)
         rows.append(r)
     print(f"  {{0x{c:04x},{{{','.join(map(str, rows))}}}}},")
 print("};")
