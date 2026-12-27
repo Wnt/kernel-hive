@@ -10,7 +10,6 @@ An Apple Xserve G4 with Mac OS X Server 10.5 Leopard (9A581) on QEMU `mac99` und
 - Reset: `loadvm golden`; checkpoint in `disk.qcow2`
 - Binary: `/opt/qemu-g4cube`, the package of [g4cube](g4cube.md)
 - Account: `guest/xserve`; visitors need no password
-- State: hidden until it is tested in the browser
 
 The machine in the 3D hall is the Intel model of early 2008. The emulated one is a G4. The poster says so.
 
@@ -43,3 +42,12 @@ Server Preferences works only for the administrator, so it is not in the Dock.
 - A warm restart from the guest hangs on `mac99`; use Restore.
 - `hwmond` is unloaded: it found no sensors and crashed in a loop.
 - The guest clock stands still while the station is paused.
+
+## Speed
+
+Measured on the box on 2026-12-27 at a host load of 8 to 10, in per cent of one core: opening scene 31 to 44 once settled, one core in full
+for the first minutes of use. Memory 0.6 to 1.1 GB. Restore under 2 s. Safari and Terminal wait hidden in the checkpoint, because their
+first start takes 30 s and more. Choosing a person in Workgroup Manager takes 30 to 60 s.
+
+Server Admin shows a busy wheel that never stops, and drawing it costs about a quarter of a core. So Workgroup Manager covers it in the
+checkpoint. The checkpoint is taken after 03:20 guest time, past the nightly maintenance of 03:15.
