@@ -62,6 +62,9 @@ class Addresses(unittest.TestCase):
 
     def test_the_dhcp_pool_is_not_allocatable(self):
         self.assertTrue(lib.check_address("10.99.0.101"))
+        self.assertTrue(lib.check_address("10.99.0.200"))
+        self.assertEqual(lib.check_address("10.99.0.201"), [])
+        self.assertTrue(lib.check_address("10.99.0.240"))
 
     def test_fleet_mac_scheme(self):
         self.assertEqual(lib.expected_mac("10.99.0.29"), "52:54:00:52:4e:1d")
