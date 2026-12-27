@@ -79,6 +79,39 @@
           "note": "If a line is wrong, type it again with the same number."
         }
       ]
+    },
+    {
+      "heading": "Write with Author",
+      "blocks": [
+        {
+          "p": "Author is a word processor by Tansoft. Its cassette is already in the recorder."
+        },
+        {
+          "steps": [
+            "Type the line below, then Enter. The tape plays for about a minute and a half.",
+            "When the menu comes, press W to write.",
+            "It asks if it may destroy the old text. There is none: press Y.",
+            "Write. Shift gives capitals."
+          ]
+        },
+        {
+          "type": [
+            "CLOAD\"\""
+          ]
+        },
+        {
+          "keys": [
+            [
+              "Esc",
+              "Back to the menu"
+            ],
+            [
+              "Reset button",
+              "Back to BASIC, tape rewound"
+            ]
+          ]
+        }
+      ]
     }
   ]
 }

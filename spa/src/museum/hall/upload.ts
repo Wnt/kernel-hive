@@ -28,30 +28,56 @@ const PASS = [`#version 300 es
     seen = vec4(mix(s.rgb / 12.92, pow((s.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, s.rgb)), s.a);
   }`];
 
+/** Textures of one image that are alike in all this are one and the same on the graphics card. */
+const kindOf = (texture: Texture) => [
+  texture.wrapS, texture.wrapT, texture.magFilter, texture.minFilter, texture.anisotropy, texture.internalFormat, texture.format,
+  texture.type, texture.generateMipmaps, texture.premultiplyAlpha, texture.flipY, texture.unpackAlignment, texture.colorSpace,
+].join();
+
 interface Known { __webglTexture: WebGLTexture; __version?: number }
 
 /** One for each graphics context. */
 export class Uploads {
   /** Pictures on their way, for others that need them too. */
   private coming = new Map<Texture, Promise<void>>();
+  /** By image and kind, those sent in pieces or on their way: whether all of it got there. */
+  private sent = new WeakMap<Texture['source'], Map<string, Promise<boolean>>>();
   private pass: { program: WebGLProgram; shape: WebGLVertexArrayObject } | null = null;
 
   constructor(private renderer: WebGLRenderer) {}
 
   private known(texture: Texture) { return this.renderer.properties.get(texture) as Known; }
 
-  /** `stopped`: nobody needs it any more. */
-  send(texture: Texture, stopped: () => boolean): Promise<void> {
+  /** `stopped`: nobody needs it any more. `waited`: a visitor waits for it. */
+  send(texture: Texture, stopped: () => boolean, waited = false): Promise<void> {
     const known = this.coming.get(texture);
     if (known) return known;
     const { renderer } = this;
     const image = texture.image as unknown;
     // One that lets go of its image once it is sent has to go whole, and a phone has no room for a second copy.
     if (LEAN || !(image instanceof ImageBitmap) || image.width * image.height <= SMALL || texture.onUpdate || texture.flipY
-      || this.known(texture).__version === texture.version) return inLine(() => { if (!stopped()) renderer.initTexture(texture); });
-    const sent = this.inPieces(texture, image, stopped).finally(() => this.coming.delete(texture));
-    this.coming.set(texture, sent);
-    return sent;
+      || this.known(texture).__version === texture.version) return inLine(() => { if (!stopped()) renderer.initTexture(texture); }, false, waited);
+    const coming = this.once(texture, image, stopped, waited).finally(() => this.coming.delete(texture));
+    this.coming.set(texture, coming);
+    return coming;
+  }
+
+  /** The parts of a machine are many textures of few images: each image goes over once. */
+  private async once(texture: Texture, image: ImageBitmap, stopped: () => boolean, waited: boolean) {
+    const [{ source }, kind] = [texture, kindOf(texture)];
+    const kinds = this.sent.get(source) ?? new Map<string, Promise<boolean>>();
+    this.sent.set(source, kinds);
+    for (let other = kinds.get(kind); other; other = kinds.get(kind)) {
+      if (await other) {
+        // three.js finds it on the card.
+        await inLine(() => { if (!stopped()) this.renderer.initTexture(texture); }, false, waited);
+        return;
+      }
+      if (kinds.get(kind) === other) kinds.delete(kind); // nobody waited for the rest of it
+    }
+    const sending = this.inPieces(texture, image, stopped, waited);
+    kinds.set(kind, sending.catch(() => false));
+    await sending;
   }
 
   /** Makes a picture's place on the card, with nothing in it yet. */
@@ -61,7 +87,7 @@ export class Uploads {
     texture.source.dataReady = true;
   }
 
-  private async inPieces(texture: Texture, image: ImageBitmap, stopped: () => boolean) {
+  private async inPieces(texture: Texture, image: ImageBitmap, stopped: () => boolean, waited: boolean) {
     const colours = texture.colorSpace === SRGBColorSpace;
     // Chrome on a Mac takes eight times as long for a picture in sRGB. It goes over as plain numbers,
     // and the card itself writes them into the picture; not a bit of it differs.
@@ -69,23 +95,26 @@ export class Uploads {
     const { generateMipmaps } = texture;
     if (colours) Object.assign(raw, { generateMipmaps: false, flipY: false, version: 1 });
     try {
-      await inLine(() => this.reserve(raw));
+      await inLine(() => this.reserve(raw), false, waited);
       for (const [left, top, right, bottom] of piecesOf(image.width, image.height)) {
         await inLine(() => {
           if (stopped()) return;
           this.piece(raw, image, [left, top, right, bottom]);
-        }, true);
-        if (stopped()) return;
+        }, true, waited);
+        if (stopped()) return false;
       }
+      let whole = false;
       await inLine(() => {
         if (stopped()) return;
+        whole = true;
         if (colours) {
           this.reserve(texture);
           this.write(raw, texture, image);
         }
         // The smaller copies are made from the whole picture.
         if (generateMipmaps) this.renderer.getContext().generateMipmap(this.bind(texture));
-      }, true);
+      }, true, waited);
+      return whole;
     } finally {
       if (colours) raw.dispose();
     }

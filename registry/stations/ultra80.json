@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "id": "ultra80",
+  "era_year": 1999,
+  "stationDir": "ultra80",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 148,
+        "prelude": "",
+        "value": {
+          "key": "ultra80",
+          "script": "tiles/ultra80.sh",
+          "outputDir": "streamhost/assets/ultra80",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "ultra80-base.qcow2 (Solaris 7, CDE, StarOffice), hash verified; carried in by hand, the checkpoint is taken by docs/guests/ultra80.md",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "ultra80",
+      "value": {
+        "os": "Solaris 7 (LEMU sun4u, Sun Ultra 5/10)",
+        "win": "qemu",
+        "mouse": "cde-desktop",
+        "kbd": "term:dtterm",
+        "kbd_reset": "Escape",
+        "kbd_note": "the Terminal window at the lower left has a root shell",
+        "audio_trigger": null,
+        "validated": true,
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu-2. No network exec channel."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/ultra80",
+      "qmp": "/data/vms/streamhost/stations/ultra80/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54247,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 148,
+    "bindingOrder": 153,
+    "goldenOrder": 148,
+    "bringUpGroup": 7,
+    "signalOrder": 148,
+    "actionMapOrder": 76,
+    "stationsManifestPrelude": "\n# ultra80 (slot 247): Sun Ultra 80's stand-in, Solaris 7 / CDE on LEMU sun4u (Ultra 5/10), TCG. Hidden.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54247,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "artistctl",
+      "method": "qemu-khptr-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "sun-serial-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 247
+  },
+  "guestDoc": "docs/guests/ultra80.md",
+  "credentialsRef": "guest/ultra80",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "ultra80",
+      "SH_QMP": "/data/vms/streamhost/stations/ultra80/qmp.sock",
+      "SH_PORT": "54247",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/ultra80/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/ultra80/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 153,
+    "vmidLabel": 247,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "ultra80",
+        "--vmid",
+        "247",
+        "--udp",
+        "54247",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "artistctl",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/ultra80/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/ultra80/station.env.fixture"
+      ],
+      "deviceSetId": "ultra80-lemu-sun4u-ragepro-1280x1024",
+      "launcher": "streamhost/stations/ultra80/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/ultra80/station.env.fixture",
+      "binary": "/opt/qemu-lemu-2/bin/qemu-system-sparc64",
+      "machine": "sun4u",
+      "accel": "tcg",
+      "cpu": "TI UltraSparc IIi",
+      "memoryMB": 512,
+      "smp": 1,
+      "vga": "ati",
+      "deviceSetSummary": [
+        "/opt/qemu-lemu-2/bin/qemu-system-sparc64",
+        "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512",
+        "-display dbus,p2p=on -audio none",
+        "-drive file=$D/disk.qcow2 (overlay on assets/ultra80/ultra80-base.qcow2) -device ide-hd",
+        "-nic user,model=sunhme,hostname=ultra80,restrict=on",
+        "-serial unix:$D/serial.sock",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on labhost with this binary; romsize=16384 keeps the RAM block of the option ROM the same on a host with 16 KB pages"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-lemu-2",
+        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
+        "patches": [
+          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
+          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
+          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch",
+          "streamhost/qemu-patches/lemu/0006-sparc64-idle-loop-across-a-page.patch",
+          "streamhost/qemu-patches/lemu/0007-rage-pro-redraw-only-what-changed.patch"
+        ],
+        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
+        "binarySha256": "404ca1a2f430303a4b700d6b4ff097db41318ff9f2a0e3fc6799d1621a236ac9",
+        "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. Its own prefix, because v120, c3700 and p5550q have checkpoints on /opt/qemu-lemu, which lacks patch 0006. Cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38); sparc64 and qemu-img only."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "ultra80",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "PASS on the hidden station 2026-12-27, through the daemon (artistctl -> kh-ptr): targets 200,200 and 1000,700 on the framebuffer, clicks in the terminal and on workspace Two. Not yet tried from a browser.",
+    "keyboard": "PASS on the hidden station 2026-12-27, through the daemon: uname -a; dtcalc & typed in the terminal opened the calculator. Not yet tried from a browser.",
+    "fixture": "Solaris 7 CDE desktop as root, 1280x1024 in 24 bits: Netscape on a local page, Icon Editor and a terminal; StarOffice Draw in workspace Two"
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#2e6a78",
+    "eraLabel": "1999 · Sun Ultra 80 · Solaris 7 and CDE",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "ultra80",
+    "displayName": "Sun Ultra 80",
+    "year": 1999,
+    "lineage": "SunOS → Solaris 2 → Solaris 7",
+    "arch": "UltraSPARC, 64-bit SPARC",
+    "ramMB": 512,
+    "era": "1990s",
+    "accent": "#2e6a78",
+    "eraSoftware": [
+      "Solaris 7",
+      "CDE, the Common Desktop Environment",
+      "StarOffice 5.1",
+      "Netscape Communicator 4.51",
+      "Java"
+    ],
+    "periodBrowser": "Netscape Communicator 4.51",
+    "iconicApps": [
+      "StarOffice",
+      "CDE Front Panel",
+      "Icon Editor",
+      "Netscape Communicator",
+      "dtterm"
+    ],
+    "blurb": "A Sun workstation for people who drew chips and buildings, with the CDE desktop of Solaris 7. Netscape, an icon editor and a terminal are open, and an empty StarOffice drawing waits in workspace Two.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is the smaller Sun Ultra 5/10 with one processor. No network: Netscape shows pages stored on the machine itself."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu-2",
+    "driver": "sun4u"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is our own installation from Sun's CDs, carried in by hand; docs/guests/ultra80.md has the origin of the media and the hashes."
+  ]
+}

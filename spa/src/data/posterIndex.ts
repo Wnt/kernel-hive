@@ -129,6 +129,9 @@ const POSTER_INDEX = {
   "freedos": {
     "hero": "/posters/freedos/desktop.webp"
   },
+  "fuel": {
+    "hero": "/posters/fuel/desktop.webp"
+  },
   "g3aio": {
     "hero": "/posters/g3aio/desktop.webp"
   },
@@ -242,6 +245,9 @@ const POSTER_INDEX = {
   },
   "oberon": {
     "hero": "/posters/oberon/desktop.webp"
+  },
+  "octane": {
+    "hero": "/posters/octane/desktop.webp"
   },
   "olo": {
     "hero": "/posters/olo/desktop.webp"
@@ -392,6 +398,9 @@ const POSTER_INDEX = {
   },
   "ubuntu": {
     "hero": "/posters/ubuntu/desktop.webp"
+  },
+  "ultra80": {
+    "hero": "/posters/ultra80/screen.webp"
   },
   "v120": {
     "hero": "/posters/v120/desktop.webp"

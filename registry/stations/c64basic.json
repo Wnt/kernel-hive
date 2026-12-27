@@ -200,6 +200,6 @@
     "snapshot": null,
     "mouse": "N/A",
     "keyboard": "PASS",
-    "fixture": "Commodore 64 (PAL breadbin, -model c64) BASIC V2 READY prompt, HOST-NATIVE: VICE 3.10.0's x64sc, the same binary as the c64 station in its own asset dir, runs on the host, headless, and publishes the emulated screen straight into the shm mapping at 768x544 (-VICIIdsize). resetMode=relaunch: the launcher restarts x64sc and restores sta/golden.vsf through the monitor's own playback file (-moncommands + -initbreak ready). The checkpoint is an untouched cold boot captured with vicectl SAVEST and restore-proven in a fresh process by scripts/build-guests/tiles/c64basic.sh; nothing is typed after the restore. Keyboard-only exhibit (no mouse); SID sound -> FIFO."
+    "fixture": "Commodore 64 (PAL breadbin, -model c64) BASIC V2 READY prompt, HOST-NATIVE: VICE 3.10.0's x64sc, the same binary as the c64 station in its own asset dir, runs on the host, headless, and publishes the emulated screen straight into the shm mapping at 768x544 (-VICIIdsize). resetMode=relaunch: the launcher restarts x64sc and restores sta/golden.vsf through the monitor's own playback file (-moncommands + -initbreak ready). The checkpoint is an untouched cold boot captured with vicectl SAVEST and restore-proven in a fresh process by scripts/build-guests/tiles/vice-bake.sh; nothing is typed after the restore. Drive 8 holds Easy Script: LOAD\"*\",8 and RUN. Keyboard-only exhibit (no mouse); SID sound -> FIFO."
   }
 }

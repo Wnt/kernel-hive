@@ -9,7 +9,8 @@
 #   1. cold boot, log in as root on the console, run guest-setup.sh, init 6
 #   2. after the demos desktop is up, run guest-setup-2.sh (it halts)
 #   3. in Iris's monitor: stop, cow commit
-#   4. cold boot, park the pointer, SAVEST golden (on the x86-64 host)
+#   4. machine stopped: town-window.py OUT.raw (Drive_Town in a window)
+#   5. cold boot, park the pointer, SAVEST golden (on the x86-64 host)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 SUM=1ee192e6fb32801f88a153cac7d6915ae9c3197b7b32a4aee12ffefd79ada804

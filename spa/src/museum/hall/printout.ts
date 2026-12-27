@@ -82,6 +82,29 @@ export function blocksOf(text: string, form: Form): Block[] {
 export const blocksFrom = (pictures: ImageBitmap[], { roll }: Form): Block[] => (
   pictures.map((picture) => ({ rows: [], high: (roll * picture.height) / picture.width, picture })));
 
+/** What the printer feeds after the last thing it printed, so that it stands clear of the slot. */
+const CLEAR = STEP;
+
+/** How many rows of a picture there are down to the last with ink in it: `dots` has one byte of four that tells. */
+export function inkedRows(dots: Uint8ClampedArray, wide: number): number {
+  for (let i = dots.length - 4; i >= 0; i -= 4) if (dots[i] < 200) return Math.floor(i / 4 / wide) + 1;
+  return 0;
+}
+
+/** The page as far as it is printed. The rest of its form is still in the printer: fed out too, it
+ *  would push a few lines at the top of the page out of sight, and the paper that one sees would be blank. */
+export function asFarAsPrinted(block: Block): Block {
+  const { picture, high } = block;
+  if (!picture) return block;
+  const { width, height } = picture;
+  const pen = penFor(width, height);
+  pen.fillStyle = '#fff';
+  pen.fillRect(0, 0, width, height);
+  pen.drawImage(picture, 0, 0);
+  const inked = inkedRows(pen.getImageData(0, 0, width, height).data, width);
+  return inked ? { ...block, high: Math.min(high, (inked / height) * high + CLEAR) } : block;
+}
+
 /** The words of a page, for whoever cannot see it; a page of a picture has none worth reading out. */
 export function wordsOf({ rows }: Block): string {
   return rows.map(({ text }) => text?.trim().replace(/\s+/g, ' ') ?? '')
@@ -94,7 +117,12 @@ export function drawBlock(pen: CanvasRenderingContext2D, { rows, high, picture }
   pen.save();
   // Paper shows through what is white in a picture.
   pen.globalCompositeOperation = 'multiply';
-  if (picture) pen.drawImage(picture, x - (form.roll - form.line) / 2, y, form.roll, high);
+  if (picture) {
+    // What is below the block of it is blank, and may be another's place.
+    const whole = (form.roll * picture.height) / picture.width;
+    const rows = Math.min(picture.height, (high / whole) * picture.height);
+    pen.drawImage(picture, 0, 0, picture.width, rows, x - (form.roll - form.line) / 2, y, form.roll, (rows / picture.height) * whole);
+  }
   pen.fillStyle = form.ink;
   [pen.strokeStyle, pen.lineWidth] = [pen.fillStyle, bold];
   pen.textBaseline = 'top';

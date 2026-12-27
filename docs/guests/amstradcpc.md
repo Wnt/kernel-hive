@@ -238,3 +238,22 @@ in the station directory, and the bridge builder `tiles/amstradcpc.sh` is
 unchanged. To roll back: stop the unit, rename both back, restore the previous
 `station.env` (`station.env.pre-native-20261004`), start the unit. Launcher and
 disk go back together or not at all.
+
+## The programs on the disc
+
+The disc in the drive holds Protext (Arnor, 1985) and The Advanced OCP Art Studio 2.4 (Rainbird, 1986).
+`RUN"PROTEXT` and `RUN"STUDIO` open them. The start screen is unchanged, and each start gets a fresh copy.
+
+| Artifact | sha256 |
+|---|---|
+| `Advanced Art Studio, The v2.4 (1986)(Rainbird)[h Kevin Thacker].dsk`, archive.org `Amstrad_CPC_TOSEC_2012_04_23` | `728ef27a70e9ac3c92eddd2c84e7fddef10cb44a9592a6e6f1812c76fda505be` |
+| `Protext (19xx)(Arnor).dsk`, same item | `95502adab32afbd01a822f9846a0df2b61eeed2bac2bd37b8405ead8d77cadfd` |
+| `apps.dsk`, the composed disc | `c9e23b5331bfba93bcf3d22cf89ec1c28bf5ac6177967656fabfd421ec1b5a21` |
+
+Rebuild: `scripts/build-guests/tiles/amstradcpc-disk.py <artstudio.dsk> <protext.dsk> apps.dsk`, then install
+it as `/data/vms/streamhost/assets/amstradcpc/media/apps.dsk` with mode 444. Protext's `DISC2.BAS` must be
+on the disc: it enters the word processor, and without it the loader stops with `Improper argument in 360`.
+
+In The Art Studio the arrow keys move the pointer and Space is the button (its table of keys in `STUDIO.BIN`;
+the joystick's fire works too). Shapes and fills need one key at a time. Freehand strokes would need Space and
+an arrow held together, and `MAME_CTL_KEY_EXCL=:kbrow.` lets only one of the CPC's keys down at a time.

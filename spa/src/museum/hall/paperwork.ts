@@ -11,7 +11,7 @@ import { TIGHT } from './lean';
 import { MACHINE_PRINTERS, type ConsolePrinter, type MachinePrinter, type RollPrinter } from './machinePrinters';
 import type { HallMachine, Place } from './place';
 import {
-  blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, penFor, PITCH, sheetOf, wordsOf, type Block,
+  asFarAsPrinted, blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, penFor, PITCH, sheetOf, wordsOf, type Block,
 } from './printout';
 import type { Leaf, Whereabouts } from './sheet';
 
@@ -168,7 +168,8 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
 
   private runOut(all: Block[], { out, form, down }: RollPrinter, runs: boolean): Roll {
     // Of many forms one sees those come out that stay in sight; the others would leave the picture too few dots.
-    const blocks = !form.page ? all : down ? all.slice(0, RUN_OUT) : all.slice(-RUN_OUT);
+    const blocks = !form.page ? all.map((block, i) => (i === all.length - 1 ? asFarAsPrinted(block) : block))
+      : down ? all.slice(0, RUN_OUT) : all.slice(-RUN_OUT);
     // No picture may be longer than a graphics card takes.
     const long = out + lengthOf(blocks, form);
     const wide = Math.min(FAR, Math.floor((MOST * form.roll) / long));

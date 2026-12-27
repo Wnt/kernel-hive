@@ -52,6 +52,9 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |
 | `armeval` | Paper guide: `TWIN` opens Acorn's editor | Added to the disc, [armeval.md](../guests/armeval.md) |
 | `atari800xl` | The Last Word is the first line of the menu, Micro-Painter the third | On `hive.atr`, [atari800xl.md](../guests/atari800xl.md) |
+| `oricatmos` | Paper guide: `CLOAD""` loads the word processor Author | Cassette in the recorder, [oricatmos.md](../guests/oricatmos.md) |
+| `dragon32` | Paper guide: `CLOADM`, `EXEC` start the word processor Telewriter | Cassette in the recorder, [dragon32.md](../guests/dragon32.md) |
+| `kc854` | `PAINT` in the start menu is KC Plus Paint | `-quik`, [kc854.md](../guests/kc854.md) |
 | `msdoswin1` | Write and Paint | |
 | `win311` | Word 6 | Esc closes "Tip of the Day" first, or the first keys open Help |
 | `os213` | System Editor | |
@@ -64,10 +67,20 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `nokia9300` | Office > Documents | |
 | `alto` | `bravo` opens the editor in about 30 s | |
 | `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
+| `tinycore` | Editor in the dock | The pointer needed a repair first, [tinycore.md](../guests/tinycore.md) |
 | `toaruos` | Terminal, then `bim letter.txt`; it has no graphical editor | |
-| `zxspectrum` | Power-on screen; RUN opens Tasword Two | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |
+| `zxspectrum` | Power-on screen; RUN opens a menu: Tasword Two and The Artist | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |
 | `zx81` | A seven-line drawing program to type in, on the paper guide | 1 KB holds nothing more, [zx81.md](../guests/zx81.md) |
+| `samcoupe` | Boot menu; `4`, about 20 s, then Enter: The Secretary | On its disk already, with no drawing program, [samcoupe.md](../guests/samcoupe.md) |
+| `amstradcpc` | Power-on screen; `RUN"PROTEXT` and `RUN"STUDIO` | `tiles/amstradcpc-disk.py`, [amstradcpc.md](../guests/amstradcpc.md) |
+| `sinclairql` | Start screen; `LRUN mdv1_quill` and `LRUN mdv2_easel` | `tiles/sinclairql-cartridges.py` and a new golden, [sinclairql.md](../guests/sinclairql.md) |
 | `cbm8032` | WordPro 4 and VisiCalc 1.70 on the disk in the drive: Shift+Esc, or `dload"visicalc"` | `tiles/cbm-apps.py`, [cbm8032.md](../guests/cbm8032.md) |
+| `pet2001` | CED, a screen editor on the cassette in the recorder: Shift+Esc | `tiles/cbm-apps.py`, [pet2001.md](../guests/pet2001.md) |
+| `c128` | SpeedScript 128 in drive 9: `RUN"SPEEDSCRIPT",U9` | `tiles/cbm-apps.py`, [c128.md](../guests/c128.md) |
+| `cbm2` | SuperScript II on the disk in the drive: Shift+Page Up | `tiles/cbm-apps.py`, [cbm2.md](../guests/cbm2.md) |
+| `vic20` | Write Now! on a cartridge: `SYS 41000` | `tiles/cbm-apps.py`, [vic20.md](../guests/vic20.md) |
+| `c64basic` | Easy Script on the disk in the drive: `LOAD"*",8`, `RUN`, about a minute | `tiles/cbm-apps.py`, [c64basic.md](../guests/c64basic.md) |
+| `plus4` | 3-PLUS-1, built in: F1, Enter | On the paper guide |
 
 `aix432` and `tru64` have the CDE Text Editor on the front panel, one click away.
 `domainos` is hidden from the floor and unstable, so it was left alone.

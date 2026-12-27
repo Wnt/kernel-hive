@@ -340,6 +340,7 @@ export const OS_FAMILY: Record<string, Family> = {
   win11: 'windows', // Same Explorer shortcut family; Fluent chrome, not new chords
   w2kalpha: 'windows-es40', // W2K RC2 on Alpha — the same NT 5.0 Explorer shell as win2000
   v120: 'suncde', // Solaris 9 with CDE
+  ultra80: 'suncde', // Solaris 7 with CDE
   c3700: 'suncde', // HP-UX 11i v2 with CDE
   p5550q: 'suncde', // AIX 5.3 with CDE
   hpuxvue: 'suncde', // HP VUE — the Motif desktop CDE was built from; the CDE chord set (F1 Help, edit chords) is VUE's too
@@ -443,6 +444,8 @@ export const OS_FAMILY: Record<string, Family> = {
   // so it takes the generic Unix rows until an IRIX profile is worth writing.
   irix: 'generic',
   indyr4400: 'generic',
+  fuel: 'generic', // the same IRIX desktop on the Fuel
+  octane: 'generic', // the same IRIX desktop on the Octane
   o2: 'generic', // the same IRIX desktop on the O2
   ninefront: 'plan9',
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving

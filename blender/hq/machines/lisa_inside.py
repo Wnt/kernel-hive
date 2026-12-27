@@ -10,7 +10,15 @@ import math
 
 import geo
 from indy_boards import cheap_box, loose, swatch
-from machines import lisa_boards as bd, lisa_case as case, lisa_chassis as ch, lisa_inside_art, lisa_rear as rear, place
+from machines import (
+    bbc_slim as slim,
+    lisa_boards as bd,
+    lisa_case as case,
+    lisa_chassis as ch,
+    lisa_inside_art,
+    lisa_rear as rear,
+    place,
+)
 from openable import Part, closed, move
 
 CPU = (0, -105, 0)
@@ -276,13 +284,13 @@ def insides(a, arts, kit):
 # id: name, note, motions (step, by, span), side of its AO map, parent
 INFO = {
     "base": ("Base and feet", "The floor of the cabinet. The feet at the front leave room to push the keyboard underneath.", [], 1024, None),
-    "chassis": ("Chassis", "Folded zinc-plated steel. The box in the middle wall makes room for the neck of the tube.", [], 2048, None),
+    "chassis": ("Chassis", "Folded zinc-plated steel. The box in the middle wall makes room for the neck of the tube.", [], 1536, None),
     "mouse": ("Mouse", "One button; its plug latches into the port plate, so it comes off first.", [(2, (0, 34, 0), (0, 0.2)), (2, (340, 0, 0), (0.2, 0.6))], 512, None),
     "cable_mouse": ("Mouse lead", "It plugs in at the rear, and latches there.", [], None, "mouse"),
     "cable_keyboard": ("Keyboard cord", "A coiled cord with a plug like that of headphones; the socket is in the front of the computer.", [], None, None),
     "front_panel": ("Front panel", "Two pads underneath release it: no tools.", [(1, (0, -330, 0)), (1, (-450, 0, -60), (0.6, 1))], 1024, None),
     "back_panel": ("Back panel", "Covers the card cage. Behind it are the boards and the power supply.", [(2, (0, 170, 0), (0.4, 0.6)), (2, (560, 0, 0), (0.6, 1))], 1024, None),
-    "power_supply": ("Power supply", "Datapower, Apple part 699-0189: 5, 12, 35, -5 and -12 volts.", [(3, (0, 250, 0), (0, 0.6)), (3, (-190, 0, 0), (0.6, 1))], 2048, None),
+    "power_supply": ("Power supply", "Datapower, Apple part 699-0189: 5, 12, 35, -5 and -12 volts.", [(3, (0, 250, 0), (0, 0.6)), (3, (-190, 0, 0), (0.6, 1))], 1536, None),
     "card_cage": ("Card cage", "Processor, memory and I/O boards stand on the motherboard; the whole cage slides out.", [(4, (0, 255, 0))], 1024, None),
     "io_board": ("System I/O board", "Serial and parallel ports, keyboard, mouse, disk and the clock with its batteries.", [(5, (0, 0, 290), (0, 0.6)), (5, (-300, 0, 0), (0.6, 1))], 1024, "card_cage"),
     "cpu_board": ("Processor board", "Motorola 68000 at 5 MHz, with memory management built from ordinary logic chips.", [(5, (0, 0, 290), (0.3, 1))], 1024, "card_cage"),
@@ -321,4 +329,10 @@ def open_kit(a, arts):
         )
     if objs:
         raise ValueError(f"parts without a row in INFO: {json.dumps(list(objs))}")
+    for p in made:
+        if p.id not in ("memory_2", "screen"):
+            slim.trim(p)
+    part = {p.id: p for p in made}
+    slim.twin(part["memory_2"], part["memory_1"], (0, 26, 0))
+    slim.sheet(made, "lisa_decals", a)
     return {"parts": made, "steps": STEPS, "at": (0, 0, 0), "replaces": ["system", "mouse", "cables"]}

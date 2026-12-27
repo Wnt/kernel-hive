@@ -118,7 +118,9 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/freebsd411.md](guests/freebsd411.md) | FreeBSD 4.11-RELEASE i386 (2005, last of the 4.x line) with the KDE 3.3.2 desktop from the disc1-kde install CD; x11warp absolute pointer into the guest XFree86 4.3.0 server. |
 | [guests/haiku.md](guests/haiku.md) | Haiku station (ssh exec channel wired). |
 | [guests/helenos.md](guests/helenos.md) | HelenOS 0.14.1 LiveCD station — absolute pointer via usb-tablet. |
-| [guests/o2.md](guests/o2.md) | SGI O2 (MIPS R5000, IRIX 6.5.30) under the O2 build of **Iris**, 1600x1024. Hidden until the hall is joined to it. |
+| [guests/octane.md](guests/octane.md) | SGI Octane (MIPS R10000, IRIX 6.5.30) under its own build of **Iris**, 1280x1024, with SGI's Octane demos. |
+| [guests/o2.md](guests/o2.md) | SGI O2 (MIPS R5000, IRIX 6.5.30) under the O2 build of **Iris**, 1600x1024. |
+| [guests/fuel.md](guests/fuel.md) | SGI Fuel (MIPS R14000, IRIX 6.5.30) under its own build of **Iris**, 1280x1024. |
 | [guests/indyr4400.md](guests/indyr4400.md) | SGI Indy (MIPS R4400, IRIX 6.5.22) under **Iris** — the lineup's second Indy and the deliberate emulator-contrast pair with `irix`'s MAME R4600. Host-native since 2026-09 ([lab/IRIS-DEBRIDGE-BRIEF.md](lab/IRIS-DEBRIDGE-BRIEF.md)); disk derived from `irix`'s own seed CHD; networking and audio deliberately parked. |
 | [guests/kolibrios.md](guests/kolibrios.md) | KolibriOS station — absolute-pointer notes (live 2026-07-13). |
 | [guests/macos.md](guests/macos.md) | Historical macOS OpenCore/Sequoia recipe; current station is a showcase poster. |
@@ -155,6 +157,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/palmpc.md](guests/palmpc.md) | The PalmPilot's PC: Windows 95 with PalmPilot Desktop 2.0 on the HotSync cradle of `palmos`; no network card, the pointer on COM2. |
 | [guests/p5550q.md](guests/p5550q.md) | IBM System p5 550Q: AIX 5.3 with CDE on LEMU pseries, the Forth that mends its device tree, smitty and topas. Hidden. |
 | [guests/c3700.md](guests/c3700.md) | hp workstation c3700: HP-UX 11i v2 with CDE, SAM, Mozilla and Java on LEMU; why its checkpoint needs a Mac build of its own. Hidden. |
+| [guests/ultra80.md](guests/ultra80.md) | Sun Ultra 80: Solaris 7 with CDE and StarOffice on LEMU, our own installation, the idle-loop patch that needs its own emulator package. Hidden. |
 | [guests/v120.md](guests/v120.md) | Sun Fire V120: Solaris 9 with CDE on LEMU (a QEMU branch with OpenBoot and Rage Pro), the kh-ptr pointer, the page-size trap of checkpoints from a Mac. Hidden. |
 | [guests/ps2m80.md](guests/ps2m80.md) | IBM PS/2 Model 80: 86Box with our patch, OS/2 2.0; forked copies of a booted machine, absolute pointer. Hidden. |
 | [guests/trs80m3.md](guests/trs80m3.md) | TRS-80 Model III: sdl2trs with our patch, LDOS 5.3.1, a menu of games; keys, lamps and sound without an X server. Hidden. |

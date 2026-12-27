@@ -61,3 +61,5 @@ const PANELS: Record<string, (random: Random) => Panel> = { cm5: running, cm2: f
 
 /** The panel of that model, if it has one. */
 export const panelOf = (model: string, random: Random = Math.random): Panel | null => PANELS[model]?.(random) ?? null;
+/** Whether the hall keeps this machine's panel running: it is on, though nobody can use it. */
+export const hasPanel = (id: string) => id in PANELS;

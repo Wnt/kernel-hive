@@ -67,6 +67,21 @@ def split(objs, test):
     return out
 
 
+def seat(sheet, ob):
+    """Hollow a foot of a handle out behind the front sheet, so that it comes straight off forwards over the sheet's edge."""
+    bm = geo.bmesh.new()
+    bm.from_mesh(sheet.data)
+    geo.bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > -0.2], context="FACES")
+    mid = geo.Vector((UX, 0, (min(v.co.z for v in bm.verts) + max(v.co.z for v in bm.verts)) / 2))
+    for v in bm.verts:  # 0.6 mm of air all round
+        d = v.co - mid
+        v.co += geo.Vector((0.6 if d.x > 0 else -0.6, -0.4, 0.6 if d.z > 0 else -0.6))
+    rear = geo.bmesh.ops.extrude_face_region(bm, geom=list(bm.faces))["geom"]
+    geo.bmesh.ops.translate(bm, verts=[v for v in rear if isinstance(v, geo.bmesh.types.BMVert)], vec=(0, 60, 0))
+    geo.bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    geo.cut(ob, [geo._link("seat", bm, None)], walls=False)  # a wall would shine through the clear foot
+
+
 def on_door(by):
     """World shift (x, y, z) of a part that hangs on the door once the door is down."""
     return (-by[2], by[1], by[0])
@@ -150,6 +165,10 @@ def open_kit(a, arts):
     bars = pick(body, "handle", "f_boss", "f_screw", "f_hex", "f_scoop", "f_step")
     handles = split(bars, lambda p: p.y < 0)
     body += bars
+    sheet = next(o for o in front if o.name.startswith("front"))
+    for o in handles:
+        if o.name.startswith(("handle", "f_boss")):
+            seat(sheet, o)
 
     sockets = [
         o
@@ -211,7 +230,7 @@ def open_kit(a, arts):
     )
     add("panel_front", "Front panel", front, [mv(10, (0, -110, 0), (0.45, 1))],
         "Two drive doors, the loudspeaker grille and the power button.", ao=(512, 512))  # fmt: skip
-    add("handles", "Front handles", handles, [mv(10, (4, 0, 0), (0, 0.01)), *route(10, (0, -95, 0), (56, 0, 0), (0, -139, 0), (284, 0, 0), t1=0.7)],
+    add("handles", "Front handles", handles, route(10, (0, -95, 0), (60, 0, 0), (0, -139, 0), (284, 0, 0), t1=0.7),
         "Clear polycarbonate. Each foot of a handle is held by one screw.")  # fmt: skip
 
     # on the door

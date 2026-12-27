@@ -20,7 +20,8 @@
 # TO THE GOLDEN: a re-bake means deriving it again. The device verifies it when
 # the daemon connects and refuses every write if it is wrong.
 #
-# SOUND: screamer -> dbus. No NIC, so no network at all.
+# SOUND: screamer -> dbus. No NIC, so no network at all. nsamples=960 with a
+# 2.5 ms tick: at the dbus default the song ran at half speed, with holes.
 # TCG: ppc guest on an x86 host. Warm system_reset is not trusted on mac99.
 set -e
 D=/data/vms/streamhost/stations/g4cube
@@ -38,7 +39,7 @@ nohup kh-emu-run g4cube -- "$Q/bin/qemu-system-ppc" -L "$Q/share/qemu" \
   -machine mac99,via=cuda -cpu g4 \
   -g 1024x768x32 \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   -global screamer.audiodev=snd0 \
   -nic none \
   -rtc base=utc,clock=vm \

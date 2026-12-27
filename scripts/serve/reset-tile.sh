@@ -119,7 +119,7 @@ SOCK="$TDIR/qmp.sock"
 # owed, unless somebody has used the machine since this one began.
 USED="${OPS_WAKE_DIR:-/run/streamhost/wake}/$TILEDIR.input"
 BEGAN="$(date +%s%N)"
-# shellcheck disable=SC2317 # called by the trap
+# shellcheck disable=SC2317,SC2329 # called by the trap
 settle_use() {
   [ "$1" = 0 ] && [ "$RIG" = 0 ] || return 0
   local at

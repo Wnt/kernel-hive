@@ -146,8 +146,8 @@
     "touch": false,
     "resetMode": "loadvm",
     "snapshot": "golden",
-    "mouse": "UNVERIFIED",
-    "keyboard": "UNVERIFIED",
+    "mouse": "verified 2026-12-27: a visitor browser clicks TextEdit and iTunes in the Dock, and a song in the iTunes list",
+    "keyboard": "verified 2026-12-27: a sentence typed in TextEdit from a visitor browser arrives whole",
     "fixture": "Quiet Mac OS X 10.1 Aqua desktop at 1024x768 (Power Mac G4 Cube as mac99 under TCG, 512 MB): one Finder window on Applications in icon view, Macintosh HD top right, the Dock along the bottom with iTunes, iMovie, Chess, TextEdit, Stickies, JMineSweeper, Smell-O-Mints, Calc X, Terminal and System Preferences, cursor parked at (512,384). Account 'Visitor'/'visitor', no password. Sleep and screen saver Never, software update manual, no network."
   },
   "spa": {
@@ -190,7 +190,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu 67f7e8b1e9 + streamhost/qemu-patches 0007 (point16be), 0013, 0015 to 0023, built to /opt/qemu-g4cube",
+    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll, commit 67f7e8b1e9) + streamhost/qemu-patches 0007 (point16be), 0013, 0015 to 0023, built to /opt/qemu-g4cube",
     "driver": "mac99"
   },
   "ui": "desktop",
@@ -199,11 +199,6 @@
     "note": "No network card: -nic none."
   },
   "notes": [
-    "The 3D hall has had the exact model g4cube since 2026-12. To open the station: remove `listing`."
-  ],
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-26",
-    "reason": "Waits for the 3D hall to connect the model and try it in a browser. The machine runs at /os/g4cube."
-  }
+    "The 3D hall has had the exact model g4cube since 2026-12. Listed since 2026-12-27."
+  ]
 }

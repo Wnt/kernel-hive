@@ -1074,7 +1074,8 @@ def standing(kit, helper, stops, bay, key, aside=0.12):
     turned(kit, "copper", [(0.13, 0), (0.13, 0.012), (0.012, 0.016), (0.012, 0.9)], side, front, sides=32)
     turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
     # Far enough back to see a wide one from end to end.
-    away = max(z + z1, 0.0) + (1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 2.4 else 2.5)
+    # And a tall one from top to bottom; room() sees to it that this is not in the middle's way.
+    away = max(z + z1, 0.0) + max(1.45 * y1, 1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 2.4 else 2.5) + STEP_BACK.get(station, 0.0)
     stand, look = kit.place([(x / 2, 0, away), (x / 2, min(0.72 * y1, 1.15), z + z1 - 0.3)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
@@ -1198,7 +1199,7 @@ def light_ring(kit, half, high, count, watts, lean=0.0):
 # How far a machine is turned from the front of its model. Cray's site planning manual (HR-0065, fig. 4-1)
 # calls the round side the rear: the front is the opening of the C with the name plate, seen a
 # little from the side as on Cray's own brochure, so that the coloured doors show too.
-TURNED = {"crayxmp": math.radians(180 + 25),
+TURNED = {"crayxmp": math.radians(180 + 25), "cm5": math.radians(20 - 90),  # its lamps are on the ends of its cabinets
           "xerox8044": math.radians(40)}  # its left side, where the paper comes out, to the visitor
 
 
@@ -1215,6 +1216,8 @@ def centrepiece(kit, helper, stops, key):
     side, front = min(r * 0.8, (x1 - x0) / 2 + 0.1), (z1 - z0) / 2 + 0.25
     if station in OPENS_WIDE:  # its card stands clear of the door
         side, front = (x1 - x0) / 2 + 0.3, (z1 - z0) / 2 + 0.1
+    if station in CARD_AT:
+        side, front = CARD_AT[station]
     helper.cards[key] = ((c * (side - x) - s * (front - z), 0.92 + 0.72 - 0.017, s * (side - x) + c * (front - z)), -turn)
     helper.machine(kit, key, x, 0.017, z, turn)
     turned(kit, "copper", [(0.13, 0.017), (0.13, 0.03), (0.012, 0.034), (0.012, 0.9)], side, front, sides=32)
@@ -1222,7 +1225,7 @@ def centrepiece(kit, helper, stops, key):
     high, half = max(y1 + 0.75, 2.75), max(0.8, r * 0.62)
     light_ring(kit, half, high, 10, 48)
     # From where all of a wide one fits in the picture, and the card beside one to look into.
-    away = 2.6 if turn else min(2.65, max(1.9, 0.6 * (x1 - x0)))
+    away = AWAY.get(station, 2.6) if turn else min(2.65, max(1.9, 0.6 * (x1 - x0)))
     stand, look = kit.place([(0.25, 0, front + away), (0, 0.55 * y1, 0)])
     facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
@@ -1321,11 +1324,21 @@ def seat(kit):
 
 # A room for the giants: its size, how far off it lies, and where they stand, oldest first.
 # The rows leave a way down the middle, past the one on it, and all along the wall.
-GIANTS = (8.2, 12.0)
+GIANTS = (8.2, 15.0)
 GIANTS_LOBBY = 4.7
-GIANTS_AT = [(-2.95, 6.3, 0.16), (3.0, 6.3, -0.16), (0.0, 0.3, 0.0), (3.8, -6.7, -0.12), (-2.7, -6.85, 0.12)]
+GIANTS_AT = [(-2.95, 9.4, 0.16), (3.0, 9.4, -0.16), (0.0, 3.6, 0.0), (0.0, -2.95, 0.0), (3.8, -9.4, -0.12), (-2.7, -9.45, 0.12)]
 
 
+# How far from the front of one that is walked round it is looked at, when it is longer than that is wide.
+AWAY = {"cm5": 3.4}
+# The room of one that is too long for the size its niches give; all the others then stand along the wall.
+ROOMY = {"cm5": (4.5, 8.6)}
+# How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
+FURTHER = {2: 3.0, 3: 3.5, 4: 4.0, 5: 3.5}
+# These are seen from further off: a low tower beside its table would be cut off at the bottom.
+STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45}
+# Where the card of a long one stands, seen from the way in: its right front corner is out of sight there.
+CARD_AT = {"cm5": (-1.55, 2.2)}
 # Walked round, with a door that opens where its card would stand.
 OPENS_WIDE = {"cdc501"}
 # What stands on the open floor at the side of one that is walked round: where, from it, and how turned.
@@ -1334,7 +1347,8 @@ AT_SIDE = {"cdc6600": ("cdc501", 4.45, 0.7, -0.3)}  # its rug beside the other's
 # hollow: the operators of a CRAY sat at terminals of their own. Each is a machine of its own.
 BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000"),
           "besm6": ("acpu128", "consul254")}
-SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3}  # metres kept free on both sides, where its panels go when it comes apart
+SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3, "cm2": 0.3, "ibmz14": 0.25,
+           "crayt3e": 0.5, "symbolics3600": 0.4}  # metres kept free on both sides, where its panels go when it comes apart
 # And what belongs to one that stands by the wall itself: both get one hollow, in its place.
 WITH_IT = {"mvs38": ("ibm3211",), "star": ("xerox8044",)}
 DESK = 1.0
@@ -1360,7 +1374,8 @@ def room(kit, helper, era=2):
              if (also := tuple(k for k in WITH_IT.get(helper.by_key[key]["id"], ()) if k in keys))}
     keys = [key for key in keys if not any(key in pair[1:] for pair in pairs.values())]
     walls = {key for key in keys if key in pairs or helper.by_key[key]["id"] in {*helper.towers, *helper.floor}}
-    around, middle = share_out(keys, walls)
+    size = next((ROOMY[station] for key in free if (station := helper.by_key[key]["id"]) in ROOMY), None)
+    around, middle = share_out(keys, keys if size else walls)
     if any(helper.by_key[key]["id"] in ON_TABLE for key in middle):
         around, middle = share_out(keys, walls | {key for key in keys if helper.by_key[key]["id"] in ON_TABLE})
     around = [pairs.get(key, key) for key in around]
@@ -1373,17 +1388,18 @@ def room(kit, helper, era=2):
         if (row := tuple(k for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in rows)):
             at = BESIDE_AT[helper.by_key[key]["id"]]
             around[at:at + giants] = [row]  # among giants instead of a bench
-    niches, lobby = len(around), GIANTS_LOBBY if giants else LOBBY
+    niches, lobby = len(around), (GIANTS_LOBBY if giants else LOBBY) + FURTHER.get(era, 0.0)
     bays = [Bay(row=[floor_box(helper, one) for one in key]) if isinstance(key, tuple)
             else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0),
                      table=taken(helper, key))
             if key else Bay(bench=True) for key in around]
-    plan = Plan(bays, GIANTS if giants else None)
+    plan = Plan(bays, GIANTS if giants else size)
     shell = room_shell(plan, bays)
     shell.draw(kit, "shell", columns=17)
     stops = [entrance_stop(plan.z - 1.0)]
     for k, key in enumerate(around):
         niche(kit, helper, stops, shell, k, key, bays[k])
+    along = stops[1:]
     for k, holes in enumerate(shell.openings):
         for hole in holes[1:]:
             skylight(kit, shell, k, hole, 0.09, 0.5, 0, "frost")
@@ -1400,9 +1416,10 @@ def room(kit, helper, era=2):
             other, dx, dz, turned_by = sides[key]
             with kit.at(x + dx, 0, z + dz, turned_by):
                 obstacles += centrepiece(kit, helper, stops, other)
+    stand_clear(along, obstacles)
     eye(kit, shell, 2.0, 3.88)
-    size = plan.x / 5.1
-    kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * size, 3.4 * size, 85 * size**2, (0.82, 0.92, 1))  # daylight under the pane
+    pane = plan.x / 5.1
+    kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * pane, 3.4 * pane, 85 * pane**2, (0.82, 0.92, 1))  # daylight under the pane
     cornice(kit, shell)
 
     # The way back to the aula, behind the visitor.
@@ -1413,10 +1430,10 @@ def room(kit, helper, era=2):
     end = far + out * (threshold - WALL - far[:, 2])[:, None]
     tube_between(kit, "shell", far, end)
     doorway(kit, end, out, "shell", ((1.0, 0.95, 0.88), 0.9))
-    lamp = threshold - 1.3
-    kit.area(0, 2.3, lamp, (0, -1, 0), 0.6, 0.6, 45, (1, 0.88, 0.72))
-    turned(kit, "lamp", [(0, 2.32), (0.36, 2.32)], 0, lamp, sides=28)
-    turned(kit, "white", [(0.36, 2.3), (0.41, 2.3), (0.41, 2.6)], 0, lamp, sides=28)
+    for lamp in [threshold - 1.3 - 3.2 * i for i in range(1 + round(FURTHER.get(era, 0.0) / 3.2))]:
+        kit.area(0, 2.3, lamp, (0, -1, 0), 0.6, 0.6, 45, (1, 0.88, 0.72))
+        turned(kit, "lamp", [(0, 2.32), (0.36, 2.32)], 0, lamp, sides=28)
+        turned(kit, "white", [(0.36, 2.3), (0.41, 2.3), (0.41, 2.6)], 0, lamp, sides=28)
 
     # The floor runs on into the niches, and as a tongue to the doorway.
     turns = np.linspace(0, math.tau, 257)
@@ -1469,6 +1486,15 @@ def room(kit, helper, era=2):
         "walk": {"outline": room_outline(plan, threshold), "obstacles": obstacles, "stops": stops,
                  "door": [0, threshold]},
     }
+
+
+def stand_clear(stops, obstacles, gap=0.3):
+    """Moves those who would stand in what is in the middle closer to what they look at."""
+    for stop in stops:
+        look, stand = np.array(stop["look"])[[0, 2]], np.array(stop["stand"])
+        while any(math.hypot(*(stand - (x, z))) < r + gap for x, z, r in obstacles) and math.hypot(*(stand - look)) > 1.4:
+            stand = stand + 0.05 * (look - stand) / math.hypot(*(look - stand))
+        stop["stand"] = stand.tolist()
 
 
 def room_outline(plan, threshold):
