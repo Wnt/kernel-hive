@@ -79,6 +79,12 @@ One always walks, as in a first-person game; `input.ts` has the keys. Nothing is
 explained over the picture: a line round a thing says that a click or a tap opens it,
 and the floor plan shows only while one moves.
 
+## Smaller files for phones
+
+`assemble.py` also writes `phone/`: the baked light, and the near and open models whose pictures are larger
+than a phone keeps (`phone_model.py`; `tour.json` lists them under `phone`). Safari opens a picture whole
+before it makes it smaller, and one of 4096 x 4096 takes 64 MB of the graphics memory an iPhone has little of.
+
 ## Machines that come apart
 
 `assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>.json`
