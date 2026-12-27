@@ -7,7 +7,7 @@ import math
 import geo
 import indy_boards as ib
 import pipeline as pl
-from machines import g5_boards as bd, g5_guide_art as guide, g5_inside_art, g5_units as un, merge, place
+from machines import bbc_slim, g5_boards as bd, g5_guide_art as guide, g5_inside_art, g5_units as un, merge, place
 from openable import Part, closed, hinge, move
 
 TURN = ((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))  # x, y, z here are y, z, x of the machine
@@ -193,6 +193,9 @@ def open_kit(a, arts):
             part.motions = [hinge(1, (x, y, z), away["axis"], away["deg"], (0.4, 0.6)), move(1, away["move"], (0.6, 0.8)), move(1, (0, -670, 0), (0.8, 1))]  # fmt: skip
     if out:
         raise ValueError(f"parts without a row in INFO: {json.dumps(list(out))}")
+    for p in made:
+        if p.id not in ("screen", "mesh"):  # the holes of the mesh are in its picture
+            bbc_slim.trim(p)
     return {"parts": made, "steps": STEPS, "at": (0, 0, 0), "replaces": list(groups)}
 
 

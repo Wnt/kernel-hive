@@ -758,6 +758,24 @@
       "udp_port": 54095,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
     },
+    "fuel": {
+      "dir": "/data/vms/streamhost/stations/fuel",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54238,
+      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Fuel's own, not the Indy's."
+    },
     "g3aio": {
       "dir": "/data/vms/streamhost/stations/g3aio",
       "qmp": null,
@@ -1423,6 +1441,24 @@
       "console": "fb",
       "udp_port": 54195,
       "notes": "no exec channel: drive via QMP keys and the ramabs pointer socket, and read the framebuffer. Pointer is ABSOLUTE 1:1 via kh-ramabs writing Oberon's own (y,x) coordinate at 0x140160 (layout point32le_yx) — SINGLE INJECTOR: while ptr.sock is connected nothing else may push motion or a button edge. Three mouse buttons are the whole UI (middle executes the command word under the pointer). disk.qcow2 is the ONLY block device and carries the 'golden' vmstate; the empty qcow2 floppy carries its half of the same snapshot, so both files move together. Binary is /opt/qemu-oberon; recapture only via checkpoint-guard, then re-derive KH_RAMABS_ADDR with scripts/dev/oberon-ramabs-derive.py."
+    },
+    "octane": {
+      "dir": "/data/vms/streamhost/stations/octane",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54239,
+      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
     },
     "olo": {
       "dir": "/data/vms/streamhost/stations/olo",
