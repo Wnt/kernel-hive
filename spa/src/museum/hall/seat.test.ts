@@ -1,6 +1,7 @@
 import { Box3, BoxGeometry, Group, Mesh, PerspectiveCamera, PlaneGeometry, Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
-import { deskOf, lookAtDesk, screensOf } from './seat';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { HallMachine } from './place';
+import { deskOf, lookAtDesk, NEAREST, Seat, screensOf, type Pose } from './seat';
 
 const FRONT = new Vector3(0, 0, 1);
 
@@ -118,5 +119,35 @@ describe('taking up something that lies on the table', () => {
     };
     expect(look(true).left.y).toBeGreaterThan(0.5);
     expect(look(true).long).toBeGreaterThan(look(false).long * 1.3);
+  });
+});
+
+describe('going from the office printer to a computer', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('leaves nothing out of sight that stands before the eye', () => {
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    const machine = (pose: Pose | null) => ({ holder: new Group(), model: computer(), pose });
+    // From above, a lamp hangs before the printer, and is left out.
+    const printer = machine((eye) => { eye.position.set(0, 1, 2); eye.near = 1.4; });
+    const desktop = machine(null);
+    const seat = new Seat((one) => {
+      const { model, pose } = one as unknown as typeof printer;
+      return { model, screens: screensOf(model), pose };
+    }, () => {});
+    const nearAt = (one: typeof printer) => {
+      const camera = new PerspectiveCamera(60, 0.46, 0.05, 250);
+      seat.sit(one as unknown as HallMachine);
+      for (let i = 0; i < 200; i += 1) {
+        seat.update(0.05);
+        seat.place(camera, 390, 844);
+      }
+      seat.rise();
+      for (let i = 0; i < 40; i += 1) seat.update(0.05);
+      return camera.near;
+    };
+    expect(nearAt(desktop)).toBeCloseTo(NEAREST);
+    expect(nearAt(printer)).toBeCloseTo(1.4);
+    expect(nearAt(desktop)).toBeCloseTo(NEAREST);
   });
 });
