@@ -17,7 +17,7 @@ Distances are ours. Bay: the whole chassis between floor, roof, front and rear p
 
 import openable
 import pipeline as pl
-from machines import gt40_art, gt40_cpu, gt40_desk, gt40_display, gt40_inside_art, gt40_open, paint, place
+from machines import bbc_slim, gt40_art, gt40_cpu, gt40_desk, gt40_display, gt40_inside_art, gt40_open, paint, place
 from machines import gt40_live as live
 
 AT = (-150.0, -190.0, 0.0)
@@ -33,7 +33,9 @@ def open_art(a):
 
 def open_kit(a, arts):
     """The terminal; the keyboard opens as a unit of its own (gt40_keyboard.py)."""
-    return gt40_open.terminal(a, arts, openable.closed(build(a, arts), "display", "system", "cables"), AT, materials)
+    kit = gt40_open.terminal(a, arts, openable.closed(build(a, arts), "display", "system", "cables"), AT, materials)
+    bbc_slim.sheet(kit["parts"], "gt40_flat", a)  # only its plain colours are read
+    return kit
 
 
 def materials(a):

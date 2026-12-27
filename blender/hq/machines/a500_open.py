@@ -11,7 +11,7 @@ import geo
 import openable as op
 import pipeline as pl
 from commodore import swatch
-from machines import a500, a500_inside
+from machines import a500, a500_inside, bbc_slim
 from machines import a500_layout as lay
 from machines.a500_case import on
 from machines.a500_units import FD, WIRES, back_screws, drive, key_board, keyboard, plugs, slab, upright
@@ -371,8 +371,10 @@ def open_kit(a, arts):
             if not o.name.startswith(("bits", "caps")):
                 o.name = "x_" + o.name
         swatch(obs, arts["swatch"], m["flat"])
+    made = [part(i, obs) for i, obs in parts.items()]
+    bbc_slim.sheet(made, "a500_decals", a)
     return {
-        "parts": [part(i, obs) for i, obs in parts.items()],
+        "parts": made,
         "steps": lay.STEPS,
         "replaces": ["system", "keys"],
         "cables": cables(),
