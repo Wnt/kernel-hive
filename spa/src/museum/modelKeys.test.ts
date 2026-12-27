@@ -230,6 +230,6 @@ describe('pressing the keys on a model', () => {
   it('is only for machines that are all keys, and tells that this one has no pointer', () => {
     expect(seat([]).made.pointer).toBe(false);
     expect(modelKeys('hpm477', {} as never, () => null)).toBeNull();
-    expect(modelKeys('c64', {} as never, () => null)).toBeNull();
+    expect(modelKeys('sailfishos', {} as never, () => null)).toBeNull();
   });
 });

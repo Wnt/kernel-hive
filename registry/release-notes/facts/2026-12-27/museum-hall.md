@@ -28,6 +28,12 @@ machines show a picture of their screen and their card.
 - Pick up a paper guide from the table of a machine that greets one with a bare
   prompt or an unfamiliar desktop, 53 of them: a few pages on what to type or
   press first. The sheets are simulated paper, leafed through one by one.
+- At a computer, press the keys of the machine itself: the keyboard on the 3D model
+  works with the mouse, special keys such as the Xerox Star's OPEN and STOP
+  included. A clicked Shift waits for the next key, and the keys go down when one
+  types on one's own keyboard too. Every museum keyboard does this.
+- Keep the paper guide beside the machine while using it: click it on the desk, or
+  the page button at the top. A click on the paper turns the page.
 - A visitor without an account has ninety minutes at the machines, up from five.
 
 **How it is made:** the building, its light and nearly sixty exact machine
