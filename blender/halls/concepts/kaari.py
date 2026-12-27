@@ -491,7 +491,9 @@ TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little 
 
 # Metres to the right: a machine whose parts need room when it comes apart, or whose
 # screen and keyboard all stand on one side of it. One looks from the middle all the same.
-ASIDE = {"fmtowns": -0.12, "beos": -0.24, "aix432": 0.1}
+ASIDE = {"fmtowns": -0.12, "beos": -0.24, "aix432": 0.1, "xserve": -0.1, "proliant380": -0.1}
+# How far forward the card stands of one so wide and deep that it would hide half of it.
+CARD_FRONT = {"xserve": 0.26, "proliant380": 0.2}
 
 # Machines whose leads end in a plug that lies on the table: no hole for those.
 PLUGS = {"armeval"}
@@ -563,6 +565,8 @@ def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
         aside = -(x0 + x1) / 2 - 0.09
         middle, eye = 0.0, -aside / 2  # the machine itself is looked at, so that a narrow screen has it in sight
         helper.cards[key] = ((x1 + 0.12, 0.72, 0.16), 0.0)
+    elif station in CARD_FRONT:
+        helper.cards[key] = ((helper.boxes[station][1][0] + 0.16, 0.72, CARD_FRONT[station]), 0.2)
     x += aside
     if wall is not None and ends:  # its leads must come down before the wall behind, if there is room in front
         z += max(0.0, min(wall + 0.07 - z - min(b for _, b in ends), 0.42 - z - helper.boxes[station][1][2]))
@@ -1337,7 +1341,7 @@ AWAY = {"cm5": 3.4}
 # The room of one that is too long for the size its niches give; all the others then stand along the wall.
 ROOMY = {"cm5": (4.5, 8.6)}
 # How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
-FURTHER = {2: 3.0, 3: 3.5, 4: 6.0, 5: 3.5}
+FURTHER = {2: 3.0, 3: 3.5, 4: 6.0, 5: 4.5}
 # These are seen from further off: a low tower beside its table would be cut off at the bottom.
 STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45}
 # These come further out of their hollow, whose arch would cut or hide the top corners of a wide, tall one.
