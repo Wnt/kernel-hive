@@ -12,10 +12,10 @@
 # The records go the way a visitor's do (station-drive.py), and the picture is the
 # machine's own. Prints the picture's path, readable on CT950 as well. A station with a
 # visitor on it is refused. The box serves the public, so calls take turns: one machine
-# is awake for this at a time while the load is under 24, two while it is under 16 (one
-# sleeps a minute after its last call), and none above that. Exit 4: no turn came in 100 seconds; do something
-# else and ask again. WAIT is the most seconds to wait (default 20),
-# REST how long the picture must stand still (default 2).
+# is awake for this at a time while the load is under 24, two under 16, three under 12 (one
+# sleeps a minute after its last call), and none above that. Who has had a machine for four
+# minutes lets others go first; a station in /run/guide-try/first.list need not wait. Exit 4: no turn came in 100 seconds; do something else and
+# ask again. WAIT is the most seconds to wait (default 20), REST how long the picture must stand still (default 2).
 set -euo pipefail
 
 if [ -z "${GUIDE_TRY_ON_BOX:-}" ]; then
@@ -35,20 +35,37 @@ mkdir -p "$out"
 awake=/run/guide-try
 mkdir -p "$awake"
 exec 9>/run/lock/guide-try.lock
+# <station> was touched by its last call, <station>.came when its turn began, and
+# <station>.asked holds when it began to wait. Who has had a machine for four minutes lets
+# those who wait go first, and of them the one that has waited longest.
+fresh() { [ -n "$(find "$awake" -maxdepth 1 -name "$1" -newermt "-$2 seconds")" ]; }
 turn() {
-  local load others
+  local load others mine other now
+  now=$(date +%s)
+  if ! fresh "$station" 75; then rm -f "$awake/$station.came"; fi
+  fresh "$station.asked" 600 || echo "$now" >"$awake/$station.asked"
+  touch "$awake/$station.asked"
   load=$(cut -d. -f1 /proc/loadavg)
-  others=$(find "$awake" -type f -newermt '-75 seconds' ! -name "$station" | wc -l)
-  [ "$others" = 0 ] && [ "$load" -lt 24 ] || { [ "$others" = 1 ] && [ "$load" -lt 16 ]; }
+  others=$(find "$awake" -type f ! -name '*.*' -newermt '-75 seconds' ! -name "$station" | wc -l)
+  if [ "$load" -ge $((others == 0 ? 24 : others == 1 ? 16 : others == 2 ? 12 : 0)) ]; then return 1; fi
+  if grep -qsx "$station" "$awake/first.list"; then return 0; fi
+  if [ -e "$awake/$station.came" ] && [ $((now - $(stat -c %Y "$awake/$station.came"))) -lt 240 ]; then return 0; fi
+  mine=$(<"$awake/$station.asked")
+  [ ! -e "$awake/$station.came" ] || mine=$now
+  while read -r other; do
+    if [ "$(<"$other")" -lt "$mine" ]; then return 1; fi
+  done < <(find "$awake" -name '*.asked' ! -name "$station.asked" -newermt '-20 seconds')
 }
 until flock -w 100 9 && turn; do
   flock -u 9
   [ $SECONDS -lt 100 ] || {
-    echo "guide-try: no turn (load $(cut -d' ' -f1 /proc/loadavg); awake: $(find "$awake" -type f -newermt '-75 seconds' -printf '%f '))" >&2
+    echo "guide-try: no turn (load $(cut -d' ' -f1 /proc/loadavg); awake: $(find "$awake" -type f ! -name '*.*' -newermt '-75 seconds' -printf '%f '))" >&2
     exit 4
   }
   sleep 3
 done
+rm -f "$awake/$station.asked"
+[ -e "$awake/$station.came" ] || touch "$awake/$station.came"
 touch "$awake/$station"
 trap 'touch "$awake/$station"' EXIT
 
