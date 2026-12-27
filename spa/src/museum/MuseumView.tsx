@@ -27,12 +27,14 @@ import { advanceIntro, dropIntro, openIntro, showIntro } from './intro';
 import { listenToHall, type Asked, type Controls } from './input';
 import { keptWithout } from './keptWithout';
 import ManualReader from './ManualReader';
+import Carried from './Carried';
+import { pocket, type Printout } from './pocket';
 import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
 import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
 import { useMachinePrints } from './useMachinePrints';
-import { usePrinters } from './usePrinters';
+import { FULL, usePrinters } from './usePrinters';
 import VisitPanel from './VisitPanel';
 import WalkinSeat from './WalkinSeat';
 import { useWalked } from './walked';
@@ -153,8 +155,8 @@ function Visit({ tour, onError }: {
   const [apart, setApart] = useState<{ part: number; station: string; unit: Unit } | null>(null);
   /** The machine being used. */
   const [seat, setSeat] = useState<{ part: number; station: string } | null>(null);
-  /** The paper guide being read. */
-  const [manual, setManual] = useState<{ part: number; station: string; printed: boolean } | null>(null);
+  /** The paper guide being read, a machine's printout, or one that the visitor carries. */
+  const [manual, setManual] = useState<{ part: number; station: string; printed: boolean; carried?: Printout } | null>(null);
   const seatVm = lineup.find(({ id }) => id === seat?.station);
   const printerVm = lineup.find(({ id }) => id === PRINTER_STATION);
   const nameOf = useCallback((id: string) => lineup.find((one) => one.id === id)?.displayName, [lineup]);
@@ -313,6 +315,11 @@ function Visit({ tour, onError }: {
     setListed(null);
     setApart({ part: one.part, station: one.station, unit });
   };
+  const readCarried = (carried: Printout) => {
+    letGo();
+    setListed(null);
+    setManual({ part: state.part, station: '', printed: false, carried });
+  };
   const seated = seat !== null || manual !== null;
   const page: Asked = {
     reading: reading !== null,
@@ -341,6 +348,10 @@ function Visit({ tour, onError }: {
       if (unit) takeApart(chosen, unit);
     },
     list: () => { if (listed === null) showList(state.part); else close(); },
+    carried: (number) => {
+      const printout = pocket.snapshot()[number - 1];
+      if (printout) readCarried(printout);
+    },
     escape: () => { if (listed !== null || apart || reading !== null) close(); },
     onCapture: (now) => {
       setHeld(now);
@@ -445,8 +456,19 @@ function Visit({ tour, onError }: {
         />
       )}
       {manual && hall.current && canvas.current && (
-        <ManualReader hall={hall.current} canvas={canvas.current} part={manual.part} station={manual.station} printed={manual.printed} onLeave={rise} />
+        <ManualReader
+          hall={hall.current}
+          canvas={canvas.current}
+          part={manual.part}
+          station={manual.station}
+          printed={manual.printed}
+          carried={manual.carried}
+          onBack={printer.putBack}
+          onFull={() => printer.say(FULL)}
+          onLeave={rise}
+        />
       )}
+      {open && !seated && !apart && reading === null && listed === null && <Carried onOpen={readCarried} />}
       {(note || paper) && <p className="museum-pill is-low" role="status">{note || paper}</p>}
       {seat && seatVm?.id === PRINTER_STATION && hall.current && canvas.current && (
         <PrinterSeat

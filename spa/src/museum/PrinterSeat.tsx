@@ -13,7 +13,10 @@ import Icon from './icons';
 import { listenAtPrinter, type Under } from './printerInput';
 import { callsOf, offerOf } from './printouts';
 import { usePicture } from './usePicture';
-import type { HallPrinter } from './usePrinters';
+import Carried from './Carried';
+import { PaperButton } from './ManualReader';
+import { pocket, written, type Printout } from './pocket';
+import { FEED, type HallPrinter } from './usePrinters';
 import TurnNotice from '../ui/turn/TurnNotice';
 import Waiting from './Waiting';
 
@@ -50,21 +53,33 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   const [words, setWords] = useState('');
   const [close, setClose] = useState(false);
   const held = useRef<Held | null>(null);
+  /** What is held to be read: the printer's sheets, or a printout one carries. */
+  const [reads, setReads] = useState<'sheets' | Printout | null>(null);
+  const [holds, setHolds] = useState(false);
   const live = phase === 'live';
 
   useEffect(() => hardware.subscribe(() => setFlags(hardware.snapshot())), [hardware]);
-  useEffect(() => { hall.printers.call(callsOf(flags)); }, [flags, hall]);
+  // Until one has scanned something, a line round the feeder shows where what one carries can go.
+  useEffect(() => {
+    const call = () => hall.printers.call([...callsOf(flags), ...(pocket.waits ? ['feeder'] : [])]);
+    call();
+    return pocket.subscribe(call);
+  }, [flags, hall]);
   useEffect(() => { if (live) control?.setAudioEnabled(true); }, [control, live]);
 
-  const hold = useCallback((why: Held, leaves: Leaf[]) => {
+  const hold = useCallback((why: Held, leaves: Leaf[], carried?: Printout) => {
     const rig = hall.printers.rig;
     if (!rig || !leaves.length) return;
     held.current = why;
+    setHolds(true);
+    setReads(why === 'read' ? carried ?? 'sheets' : null);
     hall.unzoom();
     setWords(rig.pickUp(leaves, why === 'read').words);
   }, [hall]);
   const putDown = useCallback(() => {
     held.current = null;
+    setHolds(false);
+    setReads(null);
     hall.unzoom();
     hall.printers.rig?.putDown();
     // With what was written on them, and the last one on top.
@@ -91,12 +106,24 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   }), [hardware, hold, printer]);
 
   const lay = (key: string, on: Scanned, side: number) => { drawn.current = printer.lay(key, on, side) || drawn.current; };
+  /** Only one sheet lies on the glass, whole printouts go into the feeder. */
+  const lying = (printout: Printout, why: 'glass' | 'feeder') => why === 'feeder' || printout.leaves.length === 1;
   const choose = useCallback((why: 'glass' | 'feeder') => {
     const { library } = hardware.scanner.snapshot();
-    // One's own sheets first, and then the documents that are always there.
+    const carried = pocket.snapshot().filter((one) => !printer.onScanner(one));
+    const fit = carried.filter((one) => lying(one, why));
+    if (fit.length < carried.length) printer.say(FEED);
+    // What one carries comes first, by its first sheet, then the printed sheets here, and then the documents that are always there.
     const { bin, taken } = printer.sheets();
-    hold(why, [...taken, ...bin, ...library.map(({ name, title, preview }) => ({ key: name, pages: [preview], words: title }))]);
+    hold(why, [...fit.map((one) => ({ ...written(one.leaves[0]), key: one.id })), ...taken, ...bin, ...library.map(({ name, title, preview }) => ({ key: name, pages: [preview], words: title }))]);
   }, [hardware, hold, printer]);
+
+  const read = (printout: Printout) => { hold('read', printout.leaves.map(written), printout); };
+  const putCarried = () => {
+    // Its picture at the edge shows what was written on it.
+    if (reads && reads !== 'sheets') pocket.change(reads.id, {});
+    putDown();
+  };
 
   const lookClose = () => {
     hall.unzoom();
@@ -118,7 +145,16 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
     if (aimed.name === 'ball' || aimed.name === 'marker') {
       const { name } = aimed;
       const { taken } = printer.sheets();
-      return taken.length ? { label: `${PEN_WORDS[name]}: write on the printed sheets`, run: () => { hold('read', taken); hall.printers.rig?.writer.take(name); } } : null;
+      const [carried] = pocket.snapshot();
+      if (!taken.length && !carried) return null;
+      return {
+        label: `${PEN_WORDS[name]}: write on the printed sheets`,
+        run: () => {
+          if (taken.length) hold('read', taken);
+          else read(carried);
+          hall.printers.rig?.writer.take(name);
+        },
+      };
     }
     // The keys are too small to press from where one sees the whole printer.
     if (!close && NEAR_PANEL.has(aimed.name)) return { label: 'Touch panel', run: lookClose };
@@ -167,7 +203,9 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
     const { leaf: { key }, side } = row;
     const { bin, taken } = printer.sheets();
     putDown();
-    if ([...bin, ...taken].some((sheet) => sheet.key === key)) lay(key, why === 'glass' ? 'glass' : 'feeder', side);
+    const carried = pocket.snapshot().find(({ id }) => id === key);
+    if (carried) printer.layCarried(carried, why === 'glass' ? 'glass' : 'feeder');
+    else if ([...bin, ...taken].some((sheet) => sheet.key === key)) lay(key, why === 'glass' ? 'glass' : 'feeder', side);
     else if (why === 'glass') void hardware.scanner.putOnGlass(key);
     else void hardware.scanner.loadFeeder([{ front: key }]);
   };
@@ -182,7 +220,7 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   const back = (byKey: boolean) => {
     const writer = hall.printers.rig?.writer;
     if (writer?.pen) writer.take(null);
-    else if (held.current) putDown();
+    else if (held.current) putCarried();
     else if (close) {
       hall.unzoom();
       hall.printers.rig?.look('whole');
@@ -224,6 +262,27 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
           <Icon name="full" />
         </button>
       </div>
+      {reads === 'sheets' && (
+        <PaperButton
+          onClick={() => {
+            const key = hall.printers.rig?.held.leaf?.key;
+            putDown();
+            if (key) drawn.current = printer.carry(key) || drawn.current;
+          }}
+        />
+      )}
+      {reads && reads !== 'sheets' && <PaperButton back onClick={() => { putDown(); printer.putBack(reads); }} />}
+      {!holds && !close && (
+        <Carried
+          away={printer.onScanner}
+          onOpen={read}
+          onDrag={(at) => hall.printers.aim((at && hall.printers.rig?.scannerUnder(hall.rayAt(at))) ?? null)}
+          onDrop={(printout, at) => {
+            const over = hall.printers.rig?.scannerUnder(hall.rayAt(at))?.name;
+            if (over) printer.layCarried(printout, over as Scanned);
+          }}
+        />
+      )}
       <p className="museum-heard" aria-live="polite">{words}</p>
       {close && (session.turn.blocked ? <TurnNotice turn={session.turn} name={vm.displayName} />
         : starting ? <p className="museum-pill is-waiting is-low" role="status">The printer is starting…</p>

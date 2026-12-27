@@ -6,11 +6,12 @@ import { disposeTree, type ExactModels } from './exact';
 import type { Ground } from './ground';
 import { besideSpot, guestPrinter, sightsOf, TABLE_ROOM } from './guest';
 import type { HallMachine, Place } from './place';
-import { Ink } from './ink';
+import type { Ink } from './ink';
 import { PrinterRig, type PrinterState } from './printer';
 import type { Spot } from './printerParts';
 import type { Stop } from './tour';
 import type { Visitor } from './visitor';
+import { pocket } from '../pocket';
 
 /** Metres one may walk from a printer that came before it goes away again. */
 const NEARBY = 7;
@@ -29,7 +30,7 @@ export class Printers {
   private calls: string[] = [];
   private closed = false;
   /** What this visitor has written on the printed sheets. */
-  readonly ink = new Ink();
+  readonly ink: Ink = pocket.ink;
 
   constructor(
     private exact: ExactModels,
