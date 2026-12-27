@@ -7,6 +7,8 @@
 #   $INSTALL_DIR/townsos-v21l51.chd   the Towns System Software V2.1 L51 CD
 #                                      (the BOOT VOLUME — the Towns boots from
 #                                      CD into TownsMENU, nothing is installed)
+#   $INSTALL_DIR/blank.bin             an empty formatted 1232 KB floppy for
+#                                      drive A:, so a visitor can write a text
 #   $ROM_STAGE/fmtowns.7z             the WHOLE MAME 0.272 merged fmtowns
 #                                      romset (every variant + all five
 #                                      32-byte mytowns*.rom serial ROMs),
@@ -159,6 +161,21 @@ else
 fi
 log "CHD $CHD $(stat -c %s "$CHD") bytes"
 (cd "$STAGE_DIR" && sha256sum roms/FMT_*.ROM cd/$CD_IMG cd/$CD_CUE >MANIFEST.sha256) || true
+
+# ---- the floppy in drive A: --------------------------------------------------
+# 2HD, 1024-byte sectors, FAT12, media FEh: 77 x 2 x 8. Nothing on it but the volume name.
+python3 -I - "$INSTALL_DIR/blank.bin.part" <<'PY'
+import struct, sys
+b = bytearray(1232 * 1024)
+b[0:11] = b"\xeb\x1c\x90KHMUSEUM"
+struct.pack_into("<HBHBHHBHHHI", b, 11, 1024, 1, 1, 2, 192, 1232, 0xFE, 2, 8, 2, 0)
+for fat in (1, 3):
+    b[fat * 1024 : fat * 1024 + 3] = b"\xfe\xff\xff"
+b[5 * 1024 : 5 * 1024 + 12] = b"MUSEUM     \x08"
+struct.pack_into("<HH", b, 5 * 1024 + 22, 12 << 11, (12 << 9) | (1 << 5) | 1)
+open(sys.argv[1], "wb").write(b)
+PY
+mv -f "$INSTALL_DIR/blank.bin.part" "$INSTALL_DIR/blank.bin"
 
 # ---- gate: the emulator plane's boot gate is the framebuffer proof ----------
 if [[ "$GATE" == 1 ]]; then

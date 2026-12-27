@@ -1194,8 +1194,9 @@ emit domainos \
 emit fmtowns \
   --tile fmtowns --udp 54196 --x11 --x11-display :96 --capture shm --pointer \
   abs --input-backend mamesock --audio on --fps 60 --x11-runtime-file \
-  "$T/mame-native/x11-runtime.sh" --aux-file "$T/fmtowns/fmtowns.keymap" \
-  --env-append-file "$T/fmtowns/station.env.fixture"
+  "$T/mame-native/x11-runtime.sh" --aux-file "$T/mame-native/media-hook.sh" \
+  --aux-file "$T/fmtowns/fmtowns.keymap" --env-append-file \
+  "$T/fmtowns/station.env.fixture"
 
 # magiccap (VMID 197) — General Magic's Magic Cap for Windows, pre-release build 327, run as a Windows application inside the win98se-class guest.
 emit magiccap \
@@ -1303,7 +1304,7 @@ emit macosx \
   "$T/macosx/qemu-streamhost.sh" --env-append-file \
   "$T/macosx/station.env.fixture"
 
-# msx2 — Philips NMS 8250 (MSX2), host-native MAME nms8250, MSX-DOS 2 on the internal floppy.
+# msx2 — Philips NMS 8250 (MSX2), host-native MAME nms8250, a word processor and a drawing program on the internal floppy.
 emit msx2 \
   --tile msx2 --udp 54211 --x11 --x11-display :75 --capture shm --pointer \
   none --input-backend mamesock --audio on --fps 60 --x11-runtime-file \

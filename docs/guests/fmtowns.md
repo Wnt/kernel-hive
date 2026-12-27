@@ -34,6 +34,9 @@ operating manual; every number in it is measured or marked OPEN.
   machine is the one whose romset the staged ROMs boot the CD on).
 - `-pad1 townspad -pad2 mouse` (driver defaults, set explicitly), `-cdrom
   <townsos-v21l51.chd>` composed by `tiles/fmtowns.sh` with `chdman createcd`.
+- `-flop1 media/blank.bin`: an empty formatted floppy (1232 KB) in drive A:, made by
+  `tiles/fmtowns.sh` and copied fresh at every start and reset, so nothing a visitor
+  writes stays. The media hook lives in `emu/` on this isolated station.
 - Every fmtowns-family machine is `MACHINE_NOT_WORKING`; the binary carries
   `mame-irix-skip-warnings.patch` and the fixture sets
   `MAME_NATIVE_SKIP_WARNINGS=1`, otherwise the warning panel pauses the
@@ -55,6 +58,11 @@ operating manual; every number in it is measured or marked OPEN.
   keypress is read live. Typed text, exclusive scan and the modifier lead:
   see "Keyboard (2026-10-04)" below.
 - Pointer: see §Pointer below — 1:1 absolute, write route, landed 2026-09-13.
+- To write a text: double-click テキスト編集 (50 to 80 s to load). Its 新規ファイル
+  dialog opens on the CD, which is write-protected; the ▶ beside the drive picture
+  goes to A:. Then a name such as `LETTER.TXT`, 開く, and type. Tried on a clone and
+  on the station on 2026-12-27. FM-OASYS asks for a system floppy we do not have.
+  TownsMENU's own window of A: shows only registered programs, never a text file.
 - Credentials: none (`guest/fmtowns` is a placeholder reference).
 - Rollback: `/os/fmtowns` is dark-launched and then landed via
   `scripts/dev/darklaunch-station.py` (`smoke-rig.sh` does not fit a
