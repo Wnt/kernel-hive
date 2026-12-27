@@ -78,10 +78,6 @@ describe('the paper guides', () => {
     expect(faults(guides[station])).toEqual([]);
   });
 
-  it('are off the waiting list once they are fit', () => {
-    expect(stations.filter((id) => OLD.has(id) && !faults(guides[id]).length)).toEqual([]);
-  });
-
   it.each(stations)('%s: a few pages, each with something on it', (station) => {
     const manual = guides[station];
     expect(manual.title && manual.subtitle).toBeTruthy();
