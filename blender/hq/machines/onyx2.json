@@ -187,7 +187,8 @@
     0.72,
     0.03
    ],
-   "rotY": 0
+   "rotY": 0,
+   "screen": true
   },
   {
    "model": "set_onyx2",
