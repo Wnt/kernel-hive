@@ -161,8 +161,8 @@ box_sync_load_pairs() {
   box_sync_add_pair kh-session scripts/lib/kh-session.sh /usr/local/lib/kh-session.sh exact repo
   box_sync_add_pair xvfb-alloc scripts/lib/xvfb-alloc.sh /usr/local/bin/xvfb-alloc exact repo
   # Sourced by every nspawn launcher (must deploy before the re-emitted launchers).
-  box_sync_add_pair nspawn-unix-export scripts/lib/nspawn-unix-export.sh \
-    /usr/local/lib/nspawn-unix-export.sh exact repo
+  box_sync_add_pair nspawn-unix-export scripts/lib/nspawn-unix-export.sh /usr/local/lib/nspawn-unix-export.sh exact repo
+  box_sync_add_pair station-spare scripts/lib/station-spare.sh /usr/local/lib/station-spare.sh exact repo
   box_sync_add_pair chroot-guard scripts/lib/chroot-guard.sh /usr/local/bin/chroot-guard exact repo
   box_sync_add_pair checkpoint-guard scripts/lib/checkpoint-guard.sh \
     /usr/local/bin/checkpoint-guard exact repo
@@ -201,7 +201,7 @@ box_sync_load_pairs() {
   # must be is the weakness: see the tree loop for auth/authui/walkin.
   for name in clientcmd.sh osgallery-https-server.py reset-tile.sh install-https-service.sh \
     config.py hosts.py loadtest.py capacity.py links.py station_access.py turns.py visits.py visit_report.py visit_feeds.py deeds.py outside.py lab_events.py hostload.py http_guard.py clientip.py geo.py static_files.py webrtc.py clientlog.py clientcmd.py restore.py signal_route.py ops_client.py ops_protocol.py ops_server.py idle_reset.py station_docs.py kh-gallery-prepare.sh \
-    usage.py walkin_plane.py mfp_route.py mfp_bodies.py mfp_events.py mfp_state_cache.py mfp_activity.py print_activity_route.py station_prints.py print_senders.py deploy_hint.py analytics.py probes.py linecov.py telemetry_routes.py telemetry_stores.py traces.py traces_schema.py traces_reads.py traces_policy.py traces_otlp.py otlp_resource.py telemetry_paths.py tracecontext.py \
+    usage.py walkin_plane.py mfp_route.py mfp_bodies.py mfp_events.py mfp_state_cache.py mfp_activity.py print_activity_route.py station_prints.py station_sounds.py print_senders.py deploy_hint.py analytics.py probes.py linecov.py telemetry_routes.py telemetry_stores.py traces.py traces_schema.py traces_reads.py traces_policy.py traces_otlp.py otlp_resource.py telemetry_paths.py tracecontext.py \
     tracing.py tracing_http.py \
     logs.py logs_schema.py logs_otlp.py logs_read.py logsink.py \
     vitals.py vitals_schema.py vitals_otlp.py vitals_read.py; do
@@ -290,11 +290,11 @@ box_sync_load_pairs() {
   box_sync_add_pair mobile-netem scripts/dev/mobile-netem.sh /usr/local/bin/mobile-netem scrub repo
   box_sync_add_pair amiga-coldboot-watch scripts/coldboot/amiga-coldboot-watch.sh /usr/local/bin/amiga-coldboot-watch.sh exact repo
   box_sync_add_pair amiga-coldboot-unit streamhost/deploy/amiga-coldboot-watch.service /etc/systemd/system/amiga-coldboot-watch.service exact repo daemon-reload
-  # Drop-ins, not template edits: each .conf says why. openvms boots a second VM
-  # (its Debian Xorg bridge) before the guest and needs a longer start backstop.
+  # Drop-ins, not template edits: each .conf says why.
   box_sync_add_pair openvms-start-timeout streamhost/deploy/streamhost@openvms.service.d/start-timeout.conf /etc/systemd/system/streamhost@openvms.service.d/start-timeout.conf exact repo daemon-reload
-  box_sync_add_pair g5-start-limit streamhost/deploy/streamhost@g5.service.d/start-limit.conf /etc/systemd/system/streamhost@g5.service.d/start-limit.conf exact repo daemon-reload
-  box_sync_add_pair o2-start-limit streamhost/deploy/streamhost@o2.service.d/start-limit.conf /etc/systemd/system/streamhost@o2.service.d/start-limit.conf exact repo daemon-reload
+  for name in g5 o2 octane fuel; do
+    box_sync_add_pair "$name-start-limit" "streamhost/deploy/streamhost@$name.service.d/start-limit.conf" "/etc/systemd/system/streamhost@$name.service.d/start-limit.conf" exact repo daemon-reload
+  done
   box_sync_add_pair sailfish-seriald-unit streamhost/deploy/seriald-sailfishos.service /etc/systemd/system/seriald-sailfishos.service exact repo daemon-reload
   box_sync_add_pair sailfish-seriald streamhost/stations/sailfishos/seriald.py "$BOX_ROOT/stations/sailfishos/seriald.py" exact repo
   # Per-station network-link helper pairs live in their own file — this one hit

@@ -360,7 +360,7 @@ export class StreamClient {
     // Name this session's vitals producer BEFORE anything can sample one. The
     // station id becomes the OTLP `service.instance.id`, i.e. the field that
     // makes this exhibit its own entity (docs/ANALYTICS.md §8.6).
-    beginVitals(this.stationId ?? 'unknown', BUILD_ID);
+    if (!cfg.aside) beginVitals(this.stationId ?? 'unknown', BUILD_ID);
     // Feature detection, deliberately not a browser/UA check. This also catches
     // Firefox for Android, where WebTransport exists but VideoDecoder does not.
     if (typeof VideoDecoder === 'undefined') {
@@ -536,7 +536,7 @@ export class StreamClient {
    *  Serialised and never fatal on its own — streamClient/transport.ts. */
   pingRtt(timeoutMs = 500): Promise<number | null> { return pingRttImpl.call(this, timeoutMs); }
 
-  dropStaleSession(reason: 'ping-timeout' | 'stream-stalled' | 'input-lost', detail: string): void {
+  dropStaleSession(reason: 'ping-timeout' | 'stream-stalled' | 'input-lost' | 'no-decode', detail: string): void {
     dropStaleSessionImpl.call(this, reason, detail);
   }
 

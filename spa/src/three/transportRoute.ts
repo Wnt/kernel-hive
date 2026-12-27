@@ -22,13 +22,19 @@
 //  do not reach it (streamClient/inputAck.ts), or when the server's streams stop
 //  while its datagrams still come (streamClient/serverStreams.ts).
 //
+//  So is a decoder that refuses the video: having `VideoDecoder` does not mean
+//  it plays H.264. Firefox 164 for Android has one that answers every configure
+//  with NotSupportedError, and native WebRTC plays the same picture there. That
+//  move is for good: a machine that is taken, or asleep, fails the fallback too,
+//  and going back to such a decoder would leave the page without a picture.
+//
 //  A PAGE THAT NEVER HAD A SESSION also moves: after two attempts that would not
 //  open, or one with no answer. Its network, a proxy or the browser may refuse
 //  WebTransport and still let WebRTC through. Once one has opened, a refusal is
 //  the machine's and counts for nothing.
 // ============================================================================
 
-import { CLOSED_PREFIX, INPUT_LOST, NO_ANSWER, STREAMS_STOPPED, UNOPENED_PREFIX } from './streamClient/closeReason';
+import { CLOSED_PREFIX, INPUT_LOST, NO_ANSWER, NO_DECODE, STREAMS_STOPPED, UNOPENED_PREFIX } from './streamClient/closeReason';
 
 /** This many drops … */
 const DROPS = 2;
@@ -46,12 +52,12 @@ export interface Loss {
 }
 
 export class TransportRoute {
-  private state: 'primary' | 'fallback' | 'primary-for-good' = 'primary';
+  private state: 'primary' | 'fallback' | 'fallback-for-good' | 'primary-for-good' = 'primary';
   private drops: number[] = [];
   private everOpened = false;
 
   /** True while repeated drops have moved this page to the fallback. */
-  get moved(): boolean { return this.state === 'fallback'; }
+  get moved(): boolean { return this.state === 'fallback' || this.state === 'fallback-for-good'; }
 
   /** The page may still leave the primary path. */
   get canMove(): boolean { return this.state === 'primary'; }
@@ -69,6 +75,7 @@ export class TransportRoute {
   lost({ why, restore, visible, online }: Loss, now = performance.now()): boolean {
     if (this.state !== 'primary') return false;
     if (restore || !visible || !online) return false;
+    if (why.startsWith(NO_DECODE)) { this.state = 'fallback-for-good'; return true; }
     if (why === INPUT_LOST || why === STREAMS_STOPPED || (why === NO_ANSWER && !this.everOpened)) { this.state = 'fallback'; return true; }
     if (!why.startsWith(this.everOpened ? CLOSED_PREFIX : UNOPENED_PREFIX)) return false;
     this.drops = [...this.drops.filter((at) => now - at < WINDOW_MS), now];

@@ -77,6 +77,16 @@ describe('the printer in the hall', () => {
     expect([under(40, 0), under(-70, 400)]).toEqual(['glass', null]);
   });
 
+  it('lets one take hold of a sheet in the feeder wherever it is seen, not of the lid under it', () => {
+    const { settle, seen } = printer();
+    const from = (z: number) => seen(30, 397 + 400, z + 900, [0, -400, -900]);
+    expect(from(40)).toBe('lid');
+    settle({ ...SHUT, flags: { lidClosed: true, feederDocUp: true } });
+    expect([from(40), from(-20), from(-100)]).toEqual(['feeder', 'feeder', 'feeder']);
+    expect(seen(-145, 372 + 832, 140 + 555, [0, -0.832, -0.555])).toBe('panel');
+    expect(seen(200, 397 + 400, 940, [0, -400, -900])).toBe('lid');
+  });
+
   it('has the pens beside the printed sheets, and not there while they are at the ones in hand', () => {
     const { rig, seen } = printer();
     expect([seen(64, 900, 330, [0, -1, 0]), seen(95, 900, 330, [0, -1, 0])]).toEqual(['ball', 'marker']);

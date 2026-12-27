@@ -182,10 +182,10 @@ index 4319d8b..cd8375a 100644
  if(USE_SDL_SHADER)
 diff --git a/src/unix/kh_kiosk.c b/src/unix/kh_kiosk.c
 new file mode 100644
-index 0000000..19e5dea
+index 0000000..c1d4429
 --- /dev/null
 +++ b/src/unix/kh_kiosk.c
-@@ -0,0 +1,909 @@
+@@ -0,0 +1,910 @@
 +/* Unattended exhibit (Kernel Hive): no window, no sound card, one thread, one control socket.
 + *
 + * KH_CTL=<path>    turns it on. Unix stream socket, up to four clients, vicectl/1 lines:
@@ -391,10 +391,11 @@ index 0000000..19e5dea
 +{
 +    uint64_t *seq = (uint64_t *) (shm + 6);
 +
++    /* two corners, the second one just outside; the daemon passes over a picture whose corners hold nothing */
 +    shm[8]  = 0;
 +    shm[9]  = first;
 +    shm[10] = W;
-+    shm[11] = last - first + 1;
++    shm[11] = last + 1;
 +    __atomic_store_n(seq, *seq + 1, __ATOMIC_RELEASE);
 +    __atomic_store_n(shm, 0x31424649, __ATOMIC_RELEASE);
 +}

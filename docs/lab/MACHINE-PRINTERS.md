@@ -15,11 +15,15 @@ emulated printer that other machines reach over the network ([`hpm477.md`](../gu
 | the hall asks every 3 s while one is in the room | `spa/src/museum/useMachinePrints.ts` |
 | which model prints for which station, and on what paper | `spa/src/museum/hall/machinePrinters.ts`, `forms.ts` |
 | the paper: it comes out, it lies there, one takes it in hand | `spa/src/museum/hall/paperwork.ts`, `printout.ts` |
+| the visitor takes it along, to read anywhere and to lay in the office printer's scanner | `spa/src/museum/pocket.ts`, `Carried.tsx` |
 
 The Cray's keeper cuts its own printouts ([`CRAY-MACHINE.md`](CRAY-MACHINE.md)); from the web server on it is the same.
 
 A station is one machine for everybody, so its paper is too. When the machine is reset, its
 file is made anew, and the paper is taken away: one visitor's letters are not the next one's business.
+What a visitor has taken along stays with that visitor until the page is closed. For everybody else the paper still
+lies there. A new printer needs nothing for this: `drawSheet` has two folded forms on one sheet in the proportions
+of A4, so the widest listing fills a page of the scanner ([hpm477.md](../guests/hpm477.md)).
 
 **A machine with two printers** has a second source, `sources/<station>.<printer>.json`: `besm6` is the
 BESM-6's line printer, `besm6.consul` its operator's typewriter. The second is served as `/prints/<station>.<printer>`,
@@ -46,6 +50,9 @@ A line that was printed over, after a return without a line feed, is laid togeth
 ## Three kinds of paper
 
 - **`roll`**: paper that runs out of a slot. The model has a mesh `paper`, `out` millimetres of it.
+  Of the last page of pictures only what is printed comes out, and `clear` more, which is where the printer's cover and
+  paper doors leave the line in sight: a whole form would push
+  a few lines at its top out of sight, and the printer would seem to have printed nothing.
   A row says `down` when the paper hangs from the slot with the top of a page at it; new paper then pushes the old down.
 - **`tray`**: the last sheet lies in a tray, on a mesh `paper`. A page that comes out top first lies
   upside down for who stands in front; its row says `turned`, and it turns on its way into the hand.

@@ -192,7 +192,7 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'In February 1996 Kasparov lost the first game to Deep Blue but won the match. IBM’s team made the machine about twice as fast and came back in May 1997 to New York. This time the computer won, the first to beat a reigning world champion in a match.',
       'It is an ordinary IBM computer of its day with an extraordinary addition. Each of its thirty nodes had sixteen chips that could do nothing but chess.',
       'The machine was taken apart afterwards. One of its two frames is said to have gone to the National Museum of American History in Washington and the other to the Computer History Museum in California. They stand side by side here.',
-      'No photograph of the chess cards or of the open cabinet was found, so the cards, the rear and the colours inside are partly estimates.',
+      'The chess cards are drawn after IBM’s own film, which shows one from 1995. No picture of a card from 1997 was found, so the cards, the rear and the colours inside are partly estimates.',
     ],
   },
   ibm7094: {
@@ -279,123 +279,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'In March 1994 a Unix workstation was a box under a heavy picture tube. Sun put all of it behind a flat panel, on a third of the desk space of its SPARCstation 10, with Ethernet, SCSI, ISDN and stereo sound still on board. An infrared port on the front edge was meant for the pocket computers of the day.',
       'Sun sold it both as a quiet desktop machine and as one to carry from place to place: there was a case for it, and a lithium-ion battery that was promised to last two hours. PC Week tried one that spring and called it “more of a luggable than a laptop”, too large to be used on an aeroplane.',
       'A flat screen on a small foot with the computer behind it became an ordinary sight on desks about ten years later.',
-    ],
-  },
-  ultra80: {
-    short: 'Room for four processors in a case that fits beside a desk.',
-    facts: [
-      ['Year', '1999'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processors', 'One, two or four UltraSPARC II at 450 MHz'],
-      ['Memory', 'Up to 4 GB'],
-      ['Graphics', 'Elite3D'],
-      ['Price', 'From 15,635 dollars, without a monitor'],
-    ],
-    story: [
-      'Four processors in one computer usually meant a server in a machine room. The Ultra 80 of November 1999 put them beside a desk, for people who designed chips, engines and buildings and could keep all four busy.',
-      'A year later the Sun Blade 1000 came with half as many processors of the next generation, in a case built on the same frame. In this room and the next you can compare the two: the rear sheets are the same.',
-    ],
-  },
-  blade1000: {
-    short: 'The first computer with the UltraSPARC III processor.',
-    facts: [
-      ['Year', '2000'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processors', 'One or two UltraSPARC III, 600 to 900 MHz'],
-      ['Memory', 'Up to 8 GB'],
-      ['Connections', 'USB, FireWire and Fibre Channel'],
-    ],
-    story: [
-      'The Sun Blade 1000 was announced in October 2000 as the first system built on the UltraSPARC III. The name sounds like a thin card in a rack, but this blade is a tower of 254 by 452 by 602 millimetres.',
-      'Its back shows a company opening up. USB and FireWire, which came from the world of PCs and Macs, sit beside a Fibre Channel port for storage networks, and the keyboard and the mouse are USB as well.',
-    ],
-  },
-  ultra45: {
-    short: 'Sun’s UltraSPARC workstation of 2006, behind a front of some 2,800 hexagonal holes.',
-    facts: [
-      ['Year', '2006'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processors', 'One or two UltraSPARC IIIi at 1.6 GHz'],
-      ['Memory', 'Up to 16 GB'],
-      ['System', 'Solaris 10'],
-    ],
-    story: [
-      'By 2006 Sun also sold workstations with AMD processors. The Ultra 45 was for those whose programs were written for SPARC and had to stay there.',
-      'The front is a sheet with some 2,800 six-sided holes, five millimetres apart. The foot is turned out for a reason: Sun’s guide asks for it, so that the tall case does not tip over.',
-    ],
-  },
-  g5: {
-    short: 'A 64-bit Mac in an aluminium case that breathes through its whole front.',
-    facts: [
-      ['Year', '2004; the first Power Mac G5 came out in 2003'],
-      ['Maker', 'Apple'],
-      ['Processors', 'One or two PowerPC G5 (IBM PowerPC 970)'],
-      ['Screen', '20-inch aluminium Cinema Display'],
-      ['System', 'Mac OS X'],
-    ],
-    story: [
-      'Apple introduced the Power Mac G5 in June 2003 as “the world’s fastest personal computer”, a claim it backed with its own tests against Dell’s fastest PCs. The processor came from IBM, and it was the first with 64 bits in a Mac.',
-      'The case is a plain aluminium box with handles at the top and the bottom. Thousands of small holes at the front and the back let air through, because the processor ran hot; the fastest model of 2004 was cooled with liquid. This is one of the air-cooled ones.',
-      'Virginia Tech built a supercomputer out of 1,100 of them in 2003. The aluminium box outlived its processor: when Apple changed to Intel in 2006, the Mac Pro kept nearly the same case.',
-    ],
-  },
-  g4cube: {
-    short: 'A whole Mac hanging in a block of clear plastic, without a fan. It was sold for one year.',
-    facts: [
-      ['Year', '2000'],
-      ['Maker', 'Apple'],
-      ['Processor', 'PowerPC G4 at 450 MHz'],
-      ['Size', '20 x 20 x 25 cm'],
-      ['Price', '1,799 dollars'],
-      ['System', 'Mac OS X 10.1'],
-    ],
-    story: [
-      'The Cube was shown in July 2000. The computer hangs in the upper part of a clear shell, and air rises through it from below and out at the top, so it needs no fan and makes hardly a sound.',
-      'It cost 200 dollars more than the cheapest Power Mac G4, which was larger, could be expanded and was about as fast. Some buyers also saw fine lines in the clear plastic and took them for cracks. Apple sold about 150,000, a third of what it had hoped for, and put the Cube on ice on 3 July 2001. It never came back.',
-    ],
-  },
-  fuel: {
-    short: 'The last kind of workstation SGI built around a MIPS processor. It came in bright red.',
-    facts: [
-      ['Year', '2002'],
-      ['Maker', 'SGI, formerly Silicon Graphics'],
-      ['Processor', 'One MIPS R14000 at 500 or 600 MHz, later an R16000'],
-      ['Graphics', 'VPro V10 or V12'],
-      ['System', 'IRIX 6.5'],
-    ],
-    story: [
-      'By January 2002 an ordinary PC with a good graphics card did much of what SGI’s workstations had been bought for. The Fuel was the company’s answer for those who had years of work in IRIX programs: one MIPS processor and the VPro graphics of the larger machines, in a red tower.',
-      'Faster processors followed, up to 800 and in rare cases 900 MHz, but no new line of MIPS workstations came after it. The SGI story in this museum ends here; it begins with the Indy, a few rooms back.',
-    ],
-  },
-  octane: {
-    short: 'SGI’s desk-side machine for film, design and science, with room for two processors.',
-    facts: [
-      ['Year', '1997'],
-      ['Maker', 'Silicon Graphics'],
-      ['Processors', 'One or two MIPS R10000, later R12000 and R14000'],
-      ['Graphics', 'SI, SSI or MXI at first, VPro in the Octane2'],
-      ['Price', '29,495 dollars with a 175 MHz processor and SI graphics, spring 1997'],
-      ['System', 'IRIX'],
-    ],
-    story: [
-      'Inside most computers of 1997 the processor, the memory and the graphics took turns on one shared bus. In the Octane they meet at a crossbar, a switch that lets several pairs talk at the same time. SGI used the same idea in its large servers of the day.',
-      'The computer is built from blocks that slide in from the back, so that a processor or a graphics board could be changed without taking the case apart.',
-      'It was a familiar sight in film effects houses, design offices and laboratories, and it stayed in SGI’s range, with faster parts, into the 2000s.',
-    ],
-  },
-  o2: {
-    short: 'A small SGI workstation whose graphics, video and processor all shared one memory.',
-    facts: [
-      ['Year', '1996'],
-      ['Maker', 'Silicon Graphics'],
-      ['Processor', 'MIPS R5000 or R10000, later RM7000 and R12000'],
-      ['Memory', 'One pool for programs, textures and the picture'],
-      ['System', 'IRIX 6.3 at first'],
-    ],
-    story: [
-      'The O2 took over from the Indy as SGI’s smallest workstation in October 1996. An ordinary graphics card has a memory of its own, and a picture that does not fit there has to be fetched piece by piece. The O2 has one memory for everything, so a texture could be as large as the memory allowed, and a video picture could be laid on a surface without being copied.',
-      'That made it a favourite for video work and for moving through large images, even though its processor was not the fastest. The curved blue-green case was as much a part of it as the chips.',
     ],
   },
   onyx: {

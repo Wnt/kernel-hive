@@ -18,9 +18,34 @@ STAND = Matrix(
 )  # a card on edge along the depth, its parts looking to the right
 
 
+def lean(way, tol):
+    """The same way with only the corners that its bends need."""
+    a, b = way[0], way[-1]
+    if len(way) < 3:
+        return [a, b]
+    e = (b - a).normalized()
+    far, k = max(((v - a - e * (v - a).dot(e)).length, i) for i, v in enumerate(way))
+    return [a, b] if far < tol else lean(way[: k + 1], tol)[:-1] + lean(way[k:], tol)
+
+
 class Inner(Sheet):
     def __init__(self, arts):
         super(Sheet, self).__init__(arts["dbi_flat"], {k: (v[0],) for k, v in arts["dbi"].items()})
+
+    def poly(self, idx, col):
+        """Wide faces of plated sheet carry its picture, not one flat colour."""
+        if col == "zinc" and len(idx) == 4:
+            a, b, c = (self.v[i] for i in idx[:3])
+            if min((b - a).length, (c - b).length) > 50:
+                u0, v0, u1, v1 = self.rects["sheet"][0]
+                col = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+                if (b - a).length < (c - b).length:
+                    col = col[1:] + col[:1]
+        super().poly(idx, col)
+
+    def wire(self, pts, r=0.35, col="pin", n=4):
+        pts = [Vector(p) for p in pts]
+        super().wire(lean(pts, 0.35) if len(pts) > 5 else pts, r, col, n)
 
     def node(self):
         return self.at(lay.FRAMES["left"] + X0, lay.Y0 - lay.FACE, Z0)
@@ -70,7 +95,8 @@ class Inner(Sheet):
         """A plug-in card: its foot is the tongue with the contacts, in two parts."""
         a, b, n = tongue
         g, e = a + (b - a) * n, plan.EDGE
-        self.populated(name, outline=[(0, e), (a, e), (a, 1), (a + 1, 0), (g - 1, 0), (g - 1, e), (g + 1, e), (g + 1, 0), (b - 1, 0), (b, 1), (b, e), (w, e), (w, h), (0, h)], under=under)  # fmt: skip
+        fill = self.bare if name == "chess" else self.populated  # the chess card puts its own parts on
+        fill(*((name, w, h) if name == "chess" else (name,)), outline=[(0, e), (a, e), (a, 1), (a + 1, 0), (g - 1, 0), (g - 1, e), (g + 1, e), (g + 1, 0), (b - 1, 0), (b, 1), (b, e), (w, e), (w, h), (0, h)], under=under)  # fmt: skip
 
     def p_so(self, u, v, a, b):
         self.box(a, b, 2.3, "chip", u, v, 0.2, "t_so" if a > b else "chip2", 0.25)
@@ -85,12 +111,6 @@ class Inner(Sheet):
     def p_tcm(self, u, v, a, b):
         self.box(a, b, 1.4, "ceramic", u, v, 1.2)
         self.box(a - 2, b - 2, 3.0, "steel2", u, v, 2.6, "t_tcm", 0.8)
-
-    def p_pga(self, u, v, a, b):
-        self.box(a + 1, b + 1, 3.4, "dark", u, v, 0)
-        self.box(a, b, 3.0, "ceramic", u, v, 3.8, "t_chess")
-        self.box(21, 21, 0.9, "gold", u, v, 6.8)
-        self.box(19.6, 19.6, 0.5, "steel2", u, v, 7.7, None, 0.3)
 
     def p_osc(self, u, v, a, b):
         self.box(a, b, 0.8, "steel2", u, v, 0.2)

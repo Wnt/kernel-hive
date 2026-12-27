@@ -104,7 +104,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/lisa.md](guests/lisa.md) | Apple Lisa 2 (Lisa Office System 3.1) — host-native LisaEm 2.0 in a systemd-nspawn sandbox, x11 capture + XTEST absolute pointer; no network (1984 guest). |
 | [guests/amiga500.md](guests/amiga500.md) | Real 68000 Amiga 500 via the FS-UAE kiosk. |
 | [guests/apple2.md](guests/apple2.md) | Apple II kiosk. |
-| [guests/apple2e.md](guests/apple2e.md) | Apple //e (enhanced) — host-native MAME `apple2ee`, ProDOS boot menu for AppleWorks 3.0 and Dazzle Draw 1.2; keyboard-only, mouse card wired but not tracking (open item). |
+| [guests/apple2e.md](guests/apple2e.md) | Apple //e (enhanced) — host-native MAME `apple2ee`, ProDOS boot menu for AppleWorks 3.0 and Dazzle Draw 1.2; the mouse card tracks 1:1. |
 | [guests/atari800xl.md](guests/atari800xl.md) | Atari 800XL (PAL) — host-native MAME `a800xlp`, MyPicoDos boot menu for The Last Word, River Raid and Star Raiders; keyboard/joystick-only, BASIC route and a second drive still open. |
 | [guests/aros.md](guests/aros.md) | AROS x86 (AmigaOS re-implementation) under QEMU — distinct from amiga500. |
 | [guests/atarist.md](guests/atarist.md) | Atari ST kiosk. |
@@ -118,7 +118,9 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/freebsd411.md](guests/freebsd411.md) | FreeBSD 4.11-RELEASE i386 (2005, last of the 4.x line) with the KDE 3.3.2 desktop from the disc1-kde install CD; x11warp absolute pointer into the guest XFree86 4.3.0 server. |
 | [guests/haiku.md](guests/haiku.md) | Haiku station (ssh exec channel wired). |
 | [guests/helenos.md](guests/helenos.md) | HelenOS 0.14.1 LiveCD station — absolute pointer via usb-tablet. |
+| [guests/octane.md](guests/octane.md) | SGI Octane (MIPS R10000, IRIX 6.5.30) under its own build of **Iris**, 1280x1024, with SGI's Octane demos. |
 | [guests/o2.md](guests/o2.md) | SGI O2 (MIPS R5000, IRIX 6.5.30) under the O2 build of **Iris**, 1600x1024. |
+| [guests/fuel.md](guests/fuel.md) | SGI Fuel (MIPS R14000, IRIX 6.5.30) under its own build of **Iris**, 1280x1024. |
 | [guests/indyr4400.md](guests/indyr4400.md) | SGI Indy (MIPS R4400, IRIX 6.5.22) under **Iris** — the lineup's second Indy and the deliberate emulator-contrast pair with `irix`'s MAME R4600. Host-native since 2026-09 ([lab/IRIS-DEBRIDGE-BRIEF.md](lab/IRIS-DEBRIDGE-BRIEF.md)); disk derived from `irix`'s own seed CHD; networking and audio deliberately parked. |
 | [guests/kolibrios.md](guests/kolibrios.md) | KolibriOS station — absolute-pointer notes (live 2026-07-13). |
 | [guests/macos.md](guests/macos.md) | Historical macOS OpenCore/Sequoia recipe; current station is a showcase poster. |
@@ -153,14 +155,17 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/xenix.md](guests/xenix.md) | SCO Xenix System V/386 2.3.4 (1989) — text-console-only QEMU station, pre-installed disk, KVM required (every exec dies under TCG); Multiscreen (Alt-F1..Alt-F4) is the exhibit; no pointer, retronet OPEN (SCO TCP/IP was a separate product). |
 | [guests/UNDOCUMENTED.md](guests/UNDOCUMENTED.md) | Stub index for the stations without a dedicated doc (build-script + manifest pointers). |
 | [guests/palmpc.md](guests/palmpc.md) | The PalmPilot's PC: Windows 95 with PalmPilot Desktop 2.0 on the HotSync cradle of `palmos`; no network card, the pointer on COM2. |
-| [guests/p5550q.md](guests/p5550q.md) | IBM System p5 550Q: AIX 5.3 with CDE on LEMU pseries, the Forth that mends its device tree, smitty and topas. Hidden. |
+| [guests/p5550q.md](guests/p5550q.md) | IBM System p5 550Q: AIX 5.3 with CDE on LEMU pseries, the Forth that mends its device tree, smitty and topas; web, ICQ and print on the retronet. Hidden. |
 | [guests/c3700.md](guests/c3700.md) | hp workstation c3700: HP-UX 11i v2 with CDE, SAM, Mozilla and Java on LEMU; why its checkpoint needs a Mac build of its own. Hidden. |
+| [guests/blade1000.md](guests/blade1000.md) | Sun Blade 1000: Solaris 8 7/03 with CDE, the GIMP, Emacs, StarOffice 7 and Netscape on LEMU, our own installation, the emulator package of ultra80. |
+| [guests/ultra45.md](guests/ultra45.md) | Sun Ultra 45: Solaris 10 6/06 with the Java Desktop System and StarOffice 7 on LEMU, our own installation, the emulator package of ultra80. |
+| [guests/xserve.md](guests/xserve.md) | Apple Xserve: Mac OS X Server 10.5 Leopard on QEMU as an Xserve G4, the emulator package of g4cube, a corrected tablet, a limited operator. |
 | [guests/ultra80.md](guests/ultra80.md) | Sun Ultra 80: Solaris 7 with CDE and StarOffice on LEMU, our own installation, the idle-loop patch that needs its own emulator package. Hidden. |
 | [guests/v120.md](guests/v120.md) | Sun Fire V120: Solaris 9 with CDE on LEMU (a QEMU branch with OpenBoot and Rage Pro), the kh-ptr pointer, the page-size trap of checkpoints from a Mac. Hidden. |
 | [guests/ps2m80.md](guests/ps2m80.md) | IBM PS/2 Model 80: 86Box with our patch, OS/2 2.0; forked copies of a booted machine, absolute pointer. Hidden. |
 | [guests/trs80m3.md](guests/trs80m3.md) | TRS-80 Model III: sdl2trs with our patch, LDOS 5.3.1, a menu of games; keys, lamps and sound without an X server. Hidden. |
 | [guests/proliant380.md](guests/proliant380.md) | Compaq ProLiant DL380: Windows 2000 Server as an isolated domain controller, an invented company in Active Directory, a clock that starts in March 2001. Hidden. |
-| [guests/g3aio.md](guests/g3aio.md) | Power Macintosh G3 All-in-One: DingusPPC with our patch, Mac OS 8.1 and school programs; picture, keys, pointer and sound without an X server. Hidden. |
+| [guests/g3aio.md](guests/g3aio.md) | Power Macintosh G3 All-in-One: DingusPPC with our patch, Mac OS 8.1 and school programs; picture, keys, pointer, sound and Ethernet without an X server. Hidden. |
 
 ## catalog/ — what the museum holds and could hold
 

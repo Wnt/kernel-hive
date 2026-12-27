@@ -10,13 +10,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from test_mfp_route import Base, FakeUnit  # noqa: E402
+from test_mfp_route import Base, FakeUnit, mfp_route  # noqa: E402
 
 
 class Lay(Base):
     def post(self, path, body):
         self.t[0] += 10
-        return self.call("POST", f"/mfp/hpm477/{path}", body)[0]
+        given = {"raw": body} if isinstance(body, bytes) else {"body": body}
+        return self.call("POST", f"/mfp/hpm477/{path}", **given)[0]
 
     def test_a_written_sheet_goes_on_reserialised(self):
         side = {
@@ -53,6 +54,14 @@ class Lay(Base):
         ):
             self.assertEqual(self.post("api/lay", body), 400, str(body)[:200])
         self.assertEqual(FakeUnit.seen, [])
+
+    def test_a_sheet_from_another_printer_goes_on_as_it_came(self):
+        for on in ("glass", "feeder"):
+            self.assertEqual(self.post(f"api/paper/{on}", b"x\x9c rows"), 200)
+            self.assertEqual(FakeUnit.seen[-1][1:], (f"/api/paper/{on}", b"x\x9c rows"))
+        self.assertEqual(self.post("api/paper/glass", bytes(mfp_route.PAPER_CAP + 1)), 413)
+        self.assertEqual(self.post("api/paper/table", b"x"), 404)
+        self.assertEqual(len(FakeUnit.seen), 2)
 
 
 if __name__ == "__main__":

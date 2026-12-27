@@ -1,0 +1,70 @@
+{
+  "title": "Fujitsu FM TOWNS",
+  "subtitle": "Towns OS V2.1, TownsMENU",
+  "pages": [
+    {
+      "heading": "A computer with a CD drive in 1989",
+      "blocks": [
+        {
+          "p": "The FM TOWNS was among the first home computers built around a CD drive. Everything you see comes from the disc in it: drive Q. The program names are in Japanese, but the menus work with the mouse as on any computer."
+        },
+        {
+          "keys": [
+            [
+              "テキスト編集",
+              "Text editor"
+            ],
+            [
+              "エンターテイメント",
+              "Entertainment"
+            ],
+            [
+              "ツール",
+              "Tools"
+            ],
+            [
+              "設定",
+              "Settings"
+            ],
+            [
+              "Ctrl+Esc",
+              "Task list"
+            ]
+          ]
+        },
+        {
+          "note": "Programs load from the disc, so give each one a minute. FM-OASYS, the word processor, does not start: it needs its own system floppy, which we do not have. The text editor works."
+        }
+      ]
+    },
+    {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "The text editor saves on a floppy. An empty one is in drive A for your letter."
+        },
+        {
+          "steps": [
+            "Double-click テキスト編集 and wait about a minute for the window of files.",
+            "Click the small ▶ right of the drive picture. The picture changes from the disc to a floppy: drive A.",
+            "Click the empty box at the bottom and type a name:"
+          ]
+        },
+        {
+          "type": [
+            "LETTER.TXT"
+          ]
+        },
+        {
+          "steps": [
+            "Click 開く (Open) beside it. An empty page appears.",
+            "Write."
+          ]
+        },
+        {
+          "note": "Reset gives the next visitor an empty floppy again."
+        }
+      ]
+    }
+  ]
+}

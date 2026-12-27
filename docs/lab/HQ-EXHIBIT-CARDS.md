@@ -128,7 +128,7 @@ model; leave a way round it besides.
       'In February 1996 Kasparov lost the first game to Deep Blue but won the match. IBM’s team made the machine about twice as fast and came back in May 1997 to New York. This time the computer won, the first to beat a reigning world champion in a match.',
       'It is an ordinary IBM computer of its day with an extraordinary addition. Each of its thirty nodes had sixteen chips that could do nothing but chess.',
       'The machine was taken apart afterwards. One of its two frames is said to have gone to the National Museum of American History in Washington and the other to the Computer History Museum in California. They stand side by side here.',
-      'No photograph of the chess cards or of the open cabinet was found, so the cards, the rear and the colours inside are partly estimates.',
+      'The chess cards are drawn after IBM’s own film, which shows one from 1995. No picture of a card from 1997 was found, so the cards, the rear and the colours inside are partly estimates.',
     ],
   },
   ibm7094: {

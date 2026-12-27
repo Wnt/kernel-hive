@@ -71,6 +71,20 @@ describe('AudioPlayer continuous vitals', () => {
     expect(p.vitals()?.underruns).toBe(1);
   });
 
+  it('lays nothing up while the browser holds the sound back', () => {
+    // The clock of a suspended context stands still, so a minute of packets would
+    // all play after the first click, and everything after them a minute late.
+    const f = fakeCtx(5);
+    f.ctx.state = 'suspended';
+    const p = playerOn(Object.assign(f.ctx, { resume: async () => {} }));
+    const play = (p as unknown as { play(d: unknown): void }).play.bind(p);
+    for (let i = 0; i < 3000; i++) play(audioData());
+    f.ctx.state = 'running';
+    play(audioData());
+    expect(p.vitals()?.leadMs).toBeLessThan(100);
+    expect(p.vitals()?.underruns).toBe(0);
+  });
+
   it('reports the play-head lead — the queue depth an underrun threshold precedes', () => {
     const f = fakeCtx(5);
     const p = playerOn(f.ctx);

@@ -1,6 +1,6 @@
 // What a visitor opens and shuts on a machine with a hand, and the lamps it shows by
 // itself: ties the live parts of the models (parts.ts) to the machines that stand there.
-import type { Ray } from 'three';
+import { Vector3, type Ray } from 'three';
 import type { LampWords } from '../../three/streamClient/lamps';
 import type { ExactModels } from './exact';
 import type { HallMachine, Place } from './place';
@@ -16,7 +16,7 @@ export class Touch {
   constructor(
     private exact: ExactModels,
     private find: (part: number, station: string) => HallMachine | null,
-    private ray: (at: [number, number]) => Ray,
+    private ray: (at: [number, number] | null) => Ray,
     private redraw: () => void,
   ) {}
 
@@ -66,6 +66,16 @@ export class Touch {
   tell(part: number, station: string, words: LampWords | null) {
     const machine = this.find(part, station);
     if (machine && this.exact.tell(machine, words)) this.redraw();
+  }
+
+  /** How far away a machine is, and how much to the right of where one looks, from -1 to 1. */
+  toMachine(part: number, station: string): { far: number; right: number } | null {
+    const machine = this.find(part, station);
+    if (!machine) return null;
+    const { origin, direction } = this.ray(null);
+    const way = machine.holder.getWorldPosition(new Vector3()).sub(origin);
+    const right = new Vector3(-direction.z, 0, direction.x).normalize();
+    return { far: way.length(), right: way.normalize().dot(right) };
   }
 
   shut(machine: HallMachine) { this.exact.parts.shut(machine); }

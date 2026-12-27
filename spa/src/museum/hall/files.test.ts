@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchPacked, HallMissing, patiently, pictureOf, TextureShelf } from './files';
+import { fetchPacked, HallMissing, haveSmaller, modelFile, patiently, pictureOf, TextureShelf } from './files';
 
 describe('fetching the hall', () => {
   it('tries again when the line drops', async () => {
@@ -50,11 +50,23 @@ describe('a model several machines have', () => {
   });
 });
 
+describe('the file of a model', () => {
+  it('is the smaller one on a phone, where its release has one', () => {
+    haveSmaller(['hq/vt100.near.glb'], true);
+    expect(modelFile('hq/vt100.near.glb')).toBe('phone/hq/vt100.near.glb');
+    expect(modelFile('hq/vt100.far.glb')).toBe('hq/vt100.far.glb');
+    haveSmaller(['hq/vt100.near.glb'], false);
+    expect(modelFile('hq/vt100.near.glb')).toBe('hq/vt100.near.glb');
+    haveSmaller(undefined, true);
+    expect(modelFile('hq/vt100.near.glb')).toBe('hq/vt100.near.glb');
+  });
+});
+
 describe('the picture on a machine\'s glass', () => {
   it('is what its screen shows, also on the printer, whose first poster is a drawing of itself', () => {
     expect(pictureOf({ id: 'indyr4400' })).toMatch(/\/posters\/indyr4400\/desktop\.webp$/);
     expect(pictureOf({ id: 'hpm477' })).toMatch(/\/posters\/hpm477\/panel\.webp$/);
-    expect(pictureOf({ id: 'o2', station: false })).toMatch(/\/posters\/irix\/desktop\.webp$/);
+    expect(pictureOf({ id: 'indigo2', station: false })).toMatch(/\/posters\/irix\/desktop\.webp$/);
     expect(pictureOf({ id: 'onyx', station: false })).toBeNull();
   });
 });

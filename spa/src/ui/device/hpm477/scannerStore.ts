@@ -46,6 +46,8 @@ export interface ScannerPort {
   loadFeeder: (sheets: readonly FeederSheet[]) => Promise<boolean>;
   /** Lays a printed sheet on the glass, or into the feeder behind those there, with what is written on it. */
   lay: (on: 'glass' | 'feeder', front: MarkedSide, back?: MarkedSide) => Promise<boolean>;
+  /** The same for a sheet of another printer, as its picture (hall/scanPicture.ts); its name in the scanner, or null. */
+  layPicture: (on: 'glass' | 'feeder', picture: Blob, back?: boolean) => Promise<string | null>;
   settle: (s: Partial<ScanSettings>) => void;
   scan: () => Promise<boolean>;
 }
@@ -65,7 +67,7 @@ const NONE: ScannerView = {
   settings: DEFAULT_SETTINGS, dialog: null, sending: false, error: null,
 };
 
-const json = (body: unknown): RequestInit => ({
+const json = (body: unknown): RequestInit => (body instanceof Blob ? { method: 'POST', body } : {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
 
@@ -109,13 +111,13 @@ export function createScannerStore({ base, call, refresh }: { base: string; call
   };
 
   async function send(path: string, body: unknown): Promise<Response | null>;
-  /** `again`: a refusal because the scanner runs is no error yet. */
+  /** `again`: a refusal because the scanner runs, or because one sheet follows the other too soon, is no error yet. */
   async function send(path: string, body: unknown, again: boolean): Promise<Response | 'busy' | null>;
   async function send(path: string, body: unknown, again = false): Promise<Response | 'busy' | null> {
     set({ sending: true, error: null });
     try {
       const r = await call(path, json(body));
-      if (again && r.status === 409) return 'busy';
+      if (again && (r.status === 409 || r.status === 429)) return 'busy';
       if (!r.ok) {
         set({ sending: false, error: await why(r) });
         return null;
@@ -129,6 +131,23 @@ export function createScannerStore({ base, call, refresh }: { base: string; call
       refresh();
     }
   }
+
+  const place = async (on: 'glass' | 'feeder', path: string, body: unknown, duplex: boolean): Promise<string | null> => {
+    // The scanner takes nothing while it runs, and its carriage is a moment on its way back.
+    for (let left = LAY_TRIES; ; left -= 1) {
+      const r = await send(path, body, left > 1);
+      if (r === 'busy') {
+        await new Promise((done) => { setTimeout(done, LAY_WAIT_MS); });
+        continue;
+      }
+      if (!r) return null;
+      const { original, feeder } = (await r.json()) as { original?: string; feeder?: { documents?: FeederSheet[] } };
+      if (on === 'glass' && original) set({ glass: original });
+      if (on === 'feeder' && feeder?.documents) set({ feeder: feeder.documents });
+      set({ settings: { ...view.settings, source: on, duplex } });
+      return original ?? '';
+    }
+  };
 
   return {
     subscribe(onChange) {
@@ -187,21 +206,10 @@ export function createScannerStore({ base, call, refresh }: { base: string; call
       return !!r;
     },
     async lay(on, front, back) {
-      // The scanner takes nothing while it runs, and its carriage is a moment on its way back.
-      for (let left = LAY_TRIES; ; left -= 1) {
-        const r = await send('/api/lay', { on, front, ...(back && on === 'feeder' ? { back } : {}) }, left > 1);
-        if (r === 'busy') {
-          await new Promise((done) => { setTimeout(done, LAY_WAIT_MS); });
-          continue;
-        }
-        if (!r) return false;
-        const { original, feeder } = (await r.json()) as { original?: string; feeder?: { documents?: FeederSheet[] } };
-        if (on === 'glass' && original) set({ glass: original });
-        if (on === 'feeder' && feeder?.documents) set({ feeder: feeder.documents });
-        set({ settings: { ...view.settings, source: on, duplex: on === 'feeder' && Boolean(back) } });
-        return true;
-      }
+      const both = on === 'feeder' && Boolean(back);
+      return await place(on, '/api/lay', { on, front, ...(both ? { back } : {}) }, both) !== null;
     },
+    layPicture: (on, picture, back = false) => place(on, `/api/paper/${on}`, picture, back),
     settle(s) {
       set({ settings: { ...view.settings, ...s } });
     },

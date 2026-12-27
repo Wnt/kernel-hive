@@ -43,6 +43,8 @@ export interface Asked {
   /** Takes a machine apart, or puts it together again. */
   takeApart: (thing: Thing | null) => void;
   list: () => void;
+  /** Holds up one of the printouts one carries, by its number. */
+  carried: (number: number) => void;
   /** Escape with a free mouse, or a tap beside the parts. A page to read takes its own Escape while it is there. */
   escape: () => void;
   onCapture: (held: boolean) => void;
@@ -230,6 +232,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       else if (thing) page.read(thing.station);
     } else if (code === 'KeyO') page.takeApart(hall.thingAt(hall.pointer));
     else if (code === 'KeyL') page.list();
+    else if (/^Digit[1-9]$/.test(code)) page.carried(Number(code.slice(5)));
     else return;
     event.preventDefault();
   }, { signal });

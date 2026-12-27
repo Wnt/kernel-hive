@@ -1,14 +1,16 @@
 import { LinearFilter, SRGBColorSpace, VideoFrameTexture } from 'three';
 import { bindingFromManifest } from '../../three/archetypeRegistry';
 import { StreamClient } from '../../three/streamClient';
+import { NO_DECODE } from '../../three/streamClient/closeReason';
 import { onLamps, type LampWords } from '../../three/streamClient/lamps';
 import { streamhostSignalFor } from '../../three/streamSignal';
 import { usesWebRtcFallback } from '../../three/streamTransportSelect';
+import { transportRoute } from '../../three/transportRoute';
 import type { RuntimeVMManifestEntry } from '../../types';
 
 const FIRST_FRAME_MS = 15000;
 
-function closeFrame(frame: VideoFrame | null) {
+export function closeFrame(frame: VideoFrame | null) {
   try {
     frame?.close();
   } catch {
@@ -73,7 +75,12 @@ export function watchStation(
       if (first) { window.clearTimeout(timer); onPicture(texture); }
       onFrame();
     },
-    onState: (connected) => { if (!connected) stop(); },
+    onState: (connected, why) => {
+      if (connected || stopped) return;
+      // A decoder that refuses this video refuses every one: sitting down then starts on the other path.
+      if (why.startsWith(NO_DECODE)) transportRoute.lost({ why, restore: false, visible: true, online: true });
+      stop();
+    },
   });
   const timer = window.setTimeout(stop, FIRST_FRAME_MS);
   window.addEventListener('pagehide', stop);

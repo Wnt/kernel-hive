@@ -4,7 +4,7 @@ NATIVE_SUBTARGET=svi328
 NATIVE_SOURCES=src/mame/svi/svi318.cpp
 NATIVE_GEOM=1024x768
 NATIVE_MAME_ARGS=(-bios v111)
-NATIVE_EXTRA_PATCHES=()
+NATIVE_EXTRA_PATCHES=(mame-svi318-cassette-play.patch)
 NATIVE_SKIP_WARNINGS=0
 
 native_stage_roms() {

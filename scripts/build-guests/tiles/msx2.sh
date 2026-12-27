@@ -1,14 +1,9 @@
 #!/bin/bash
 # =============================================================================
-# build-guests/tiles/msx2.sh — stage the msx2 station's MSX-DOS 2 boot disk.
+# build-guests/tiles/msx2.sh — stage the msx2 station's disk: a word processor and a drawing program.
 #
-# Unlike samcoupe's hive.mgt (composed on the host from source disks with
-# lib/mgtfs.py) or atari800xl's hive.atr, this station's media needs NO
-# composing: MSX-DOS 2 (English) is distributed as a complete, ready-to-boot
-# 368640-byte 3.5" disk image, so this builder only fetches, hash-verifies
-# and stages it (plus the nms8250 BIOS romset MAME needs to run the
-# machine at all) — the same shape as the ROM-only stations (dragon32.sh,
-# zx81.sh) rather than a disk composer.
+# The disk is Philips' Compor with Aackodraw & Paint added (lib/msx_apps_disk.sh). This also
+# stages the nms8250 BIOS romset MAME needs to run the machine at all.
 #
 # HOST-NATIVE: no chroot, no bridge base, no QEMU. The emulator plane is
 # scripts/build-guests/emulators/build-mame-native.sh msx2 (a separate step,
@@ -25,12 +20,13 @@ ROMS_ZIP="$STAGING/roms/nms8250.zip"
 ROMS_ZIP_URL="https://archive.org/download/mame-0.264-roms-non-merged/MAME%200.264%20ROMs%20%28non-merged%29/nms8250.zip"
 ROMS_ZIP_SHA256=42905515ecc08f11f5927697c091465207816f8849dc6fe104d277ba2dd77a42
 
-DISK_ZIP="$STAGING/media/msxdos2-english.zip"
-DISK_ZIP_URL="https://download.file-hunter.com/System%20Disks/Cartridges/ASCII/MSX-DOS2/MSX-DOS%202%20(English).zip"
-DISK_ZIP_SHA256=561a6be5e433b516bdcbe96178b21801cb2fe22b8fa9ba53bef6e31386d5fa9b
-DISK_MEMBER="MSX-DOS 2 (English).dsk"
-DISK_SHA256=e00558f0fc420db00b5f7f72f6d38b3f53fd462da3e6169cd63120f43e4d5733
-DISK_SIZE=368640
+COMPOR_ZIP="$STAGING/media/compor.zip"
+COMPOR_URL="https://archive.org/download/MSX_MSX_TOSEC_2012_04_23/MSX_MSX_TOSEC_2012_04_23.zip/MSX%20MSX%20%5BTOSEC%5D/MSX%20MSX%20-%20Applications%20-%20%5BDSK%5D%20%28TOSEC-v2012-04-15_CM%29/Compor%20-%20procesador%20de%20textos%20%281985%29%28Philips%29%28NL%29%28en%29.zip"
+COMPOR_SHA256=2368fe09fcce14ae0d958cc16c9cd0e030c6cfae5dbedbf896192ae8f6997a86
+DRAW_ZIP="$STAGING/media/aackodp.zip"
+DRAW_URL="https://archive.org/download/MAME_0.228_Software_List_ROMs_merged/MAME_0.228_Software_List_ROMs_merged.zip/msx1_flop%2Faackodp.zip"
+DRAW_SHA256=4bd77eeabefe05aabbee7766b509f87e8ac71548c7695f033cc579ee9fd5648c
+DISK_SHA256=c4120bf0691507d4698562b0b425b0c40a7c3e4f13a5b009ed19bfc0c7d5fb38
 
 FORCE=0
 [ "${1:-}" = "--force" ] && FORCE=1
@@ -54,17 +50,20 @@ fetch_verify() {
 }
 
 fetch_verify "$ROMS_ZIP" "$ROMS_ZIP_URL" "$ROMS_ZIP_SHA256"
-fetch_verify "$DISK_ZIP" "$DISK_ZIP_URL" "$DISK_ZIP_SHA256"
-log "roms + disk zip staged and hash-verified"
+fetch_verify "$COMPOR_ZIP" "$COMPOR_URL" "$COMPOR_SHA256"
+fetch_verify "$DRAW_ZIP" "$DRAW_URL" "$DRAW_SHA256"
+log "roms + disk zips staged and hash-verified"
 
 mkdir -p "$ASSETS/media"
-unzip -p "$DISK_ZIP" "$DISK_MEMBER" >"$ASSETS/media/msxdos2-english.dsk.tmp"
-[ "$(stat -c %s "$ASSETS/media/msxdos2-english.dsk.tmp")" -eq "$DISK_SIZE" ] ||
-  die "extracted disk is not $DISK_SIZE bytes"
-[ "$(sha256sum "$ASSETS/media/msxdos2-english.dsk.tmp" | awk '{print $1}')" = "$DISK_SHA256" ] ||
-  die "extracted disk sha256 mismatch (expected $DISK_SHA256)"
-mv "$ASSETS/media/msxdos2-english.dsk.tmp" "$ASSETS/media/msxdos2-english.dsk"
-log "MSX-DOS 2 (English).dsk staged at $ASSETS/media/msxdos2-english.dsk ($DISK_SIZE B, hash-verified)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+unzip -p "$COMPOR_ZIP" '*.dsk' >"$tmp/compor.dsk"
+unzip -p "$DRAW_ZIP" '*.dsk' >"$tmp/draw.dsk"
+bash "$(dirname "${BASH_SOURCE[0]}")/../lib/msx_apps_disk.sh" "$tmp/compor.dsk" "$tmp/draw.dsk" "$tmp/out.dsk"
+[ "$(sha256sum "$tmp/out.dsk" | awk '{print $1}')" = "$DISK_SHA256" ] || die "composed disk sha256 mismatch"
+install -m 444 "$tmp/out.dsk" "$ASSETS/media/msx2-apps.dsk.new"
+mv -f "$ASSETS/media/msx2-apps.dsk.new" "$ASSETS/media/msx2-apps.dsk"
+log "disk staged at $ASSETS/media/msx2-apps.dsk (hash-verified)"
 
 log "romset ($ROMS_ZIP) is staged for build-mame-native.sh's native_stage_roms"
 log "PASS: msx2 media staged; run build-mame-native.sh msx2 to build/prove the emulator"

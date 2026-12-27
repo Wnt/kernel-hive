@@ -19,13 +19,6 @@
   {"id": "voyager", "name": "SPARCstation Voyager", "year": 1994},
   {"id": "crayt3e", "name": "CRAY T3E", "year": 1995},
   {"id": "onyx", "name": "Silicon Graphics Onyx", "year": 1996, "behind": 0.6},
-  {"id": "o2", "name": "Silicon Graphics O2", "year": 1996},
-  {"id": "octane", "name": "Silicon Graphics Octane", "year": 1997},
-  {"id": "ultra80", "name": "Sun Ultra 80", "year": 1999},
-  {"id": "blade1000", "name": "Sun Blade 1000", "year": 2000},
-  {"id": "g4cube", "name": "Power Mac G4 Cube", "year": 2000},
-  {"id": "fuel", "name": "Silicon Graphics Fuel", "year": 2002},
-  {"id": "g5", "name": "Power Mac G5", "year": 2004},
-  {"id": "ultra45", "name": "Sun Ultra 45", "year": 2006},
+  {"id": "deepblue", "name": "IBM Deep Blue", "year": 1997, "behind": 0.65},
   {"id": "ibmz14", "name": "IBM z14", "year": 2017, "behind": 0.35}
 ]

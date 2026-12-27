@@ -66,6 +66,9 @@ const POSTER_INDEX = {
   "besm6": {
     "hero": "/posters/besm6/desktop.webp"
   },
+  "blade1000": {
+    "hero": "/posters/blade1000/screen.webp"
+  },
   "bootos": {
     "hero": "/posters/bootos/desktop.webp"
   },
@@ -128,6 +131,9 @@ const POSTER_INDEX = {
   },
   "freedos": {
     "hero": "/posters/freedos/desktop.webp"
+  },
+  "fuel": {
+    "hero": "/posters/fuel/desktop.webp"
   },
   "g3aio": {
     "hero": "/posters/g3aio/desktop.webp"
@@ -242,6 +248,9 @@ const POSTER_INDEX = {
   },
   "oberon": {
     "hero": "/posters/oberon/desktop.webp"
+  },
+  "octane": {
+    "hero": "/posters/octane/desktop.webp"
   },
   "olo": {
     "hero": "/posters/olo/desktop.webp"
@@ -393,6 +402,9 @@ const POSTER_INDEX = {
   "ubuntu": {
     "hero": "/posters/ubuntu/desktop.webp"
   },
+  "ultra45": {
+    "hero": "/posters/ultra45/screen.webp"
+  },
   "ultra80": {
     "hero": "/posters/ultra80/screen.webp"
   },
@@ -431,6 +443,9 @@ const POSTER_INDEX = {
   },
   "xenix": {
     "hero": "/posters/xenix/desktop.webp"
+  },
+  "xserve": {
+    "hero": "/posters/xserve/desktop.webp"
   },
   "zx81": {
     "hero": "/posters/zx81/desktop.webp"

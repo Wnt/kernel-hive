@@ -62,6 +62,7 @@ FLEET_TABLE_SRC="$REPO/build/registry/fleet-table.json"
 SERVE_DIR="/data/vms/streamhost/serve"
 BOX_REPO="${BOX_REPO:-/data/kernel-hive}" # the box checkout (scripts/dev/box-repo.sh)
 WEBROOT="$SERVE_DIR/webroot"
+ASSETS_LIVE="$SERVE_DIR/assets-live.txt" # the files of the build in use (lib/install-dist.sh)
 HOST_PKI="$SERVE_DIR/pki"
 TILES="$SERVE_DIR/tiles.json"
 SRV_PY="$SERVE_DIR/osgallery-https-server.py"
@@ -143,13 +144,20 @@ deploy() {
   msg "backing up what is replaced -> $SERVE_DIR/webroot-ui-<epoch>.tar.gz (keep 3)"
   (cd "$DIST" && find . -mindepth 1 -maxdepth 1 -print0) | $SSH "set -e; cd $WEBROOT; \
     old=\$(mktemp); trap 'rm -f \"\$old\"' EXIT; \
-    while IFS= read -r -d '' name; do [ ! -e \"\$name\" ] || printf '%s\\0' \"\$name\"; done >\"\$old\"; \
+    while IFS= read -r -d '' name; do \
+      if [ \"\$name\" = ./assets ] && [ -f $ASSETS_LIVE ]; then \
+        while IFS= read -r one; do [ ! -f \"assets/\$one\" ] || printf './assets/%s\\0' \"\$one\"; done <$ASSETS_LIVE; \
+        [ ! -d assets/generated ] || printf './assets/generated\\0'; \
+      elif [ -e \"\$name\" ]; then printf '%s\\0' \"\$name\"; fi; \
+    done >\"\$old\"; \
     if [ -s \"\$old\" ]; then \
       tar czf $SERVE_DIR/webroot-ui-\$(date +%s).tar.gz --null -T \"\$old\"; \
       ls -1t $SERVE_DIR/webroot-ui-*.tar.gz | tail -n +4 | xargs -r rm -f; \
     else echo '[serve-https] nothing to back up'; fi"
   # Extract to a staging dir, then replace only top-level entries shipped by
-  # dist/. Unrelated webroot content (notably boot/) remains untouched.
+  # dist/; the hashed files of earlier builds stay a while for the pages that are
+  # open (lib/install-dist.sh). Unrelated webroot content (notably boot/) remains
+  # untouched.
   #
   # .map files ARE shipped here (no --exclude). vite.config.ts's
   # `sourcemap: true` writes a `//# sourceMappingURL=` comment into the
@@ -165,12 +173,7 @@ deploy() {
     stage=\$(mktemp -d '$SERVE_DIR/.spa-deploy.XXXXXX'); \
     trap 'rm -rf \"\$stage\"' EXIT; \
     tar xzf - -C \"\$stage\"; \
-    for src in \"\$stage\"/* \"\$stage\"/.[!.]* \"\$stage\"/..?*; do \
-      [ -e \"\$src\" ] || [ -L \"\$src\" ] || continue; \
-      name=\${src##*/}; \
-      rm -rf -- \"$WEBROOT/\$name\"; \
-      mv -- \"\$src\" \"$WEBROOT/\$name\"; \
-    done"
+    bash -c $(printf '%q' "$(cat "$REPO/scripts/lib/install-dist.sh")") install-dist \"\$stage\" $WEBROOT $ASSETS_LIVE"
   # ship the serving plane and operator helper
   $SSH "cat > $SRV_PY" <"$REPO/scripts/serve/osgallery-https-server.py"
   # The route modules the server IMPORTS, shipped from the same tree as the
@@ -179,7 +182,7 @@ deploy() {
   # fails at IMPORT — and a serving unit that will not start takes the LAN
   # gallery down with the public one. That is the B1 failure shape from
   # docs/lab/walkin/PREFLIGHT.md, one level along: ship them together.
-  for _mod in config.py hosts.py loadtest.py capacity.py links.py station_access.py turns.py visits.py visit_report.py visit_feeds.py deeds.py outside.py lab_events.py hostload.py http_guard.py signal_route.py restore.py tracing.py probes.py deploy_hint.py ops_client.py ops_protocol.py ops_server.py station_docs.py walkin_plane.py mfp_route.py mfp_activity.py print_activity_route.py station_prints.py; do
+  for _mod in config.py hosts.py loadtest.py capacity.py links.py station_access.py turns.py visits.py visit_report.py visit_feeds.py deeds.py outside.py lab_events.py hostload.py http_guard.py signal_route.py restore.py tracing.py probes.py deploy_hint.py ops_client.py ops_protocol.py ops_server.py station_docs.py walkin_plane.py mfp_route.py mfp_activity.py print_activity_route.py station_prints.py station_sounds.py; do
     $SSH "cat > $SERVE_DIR/$_mod" <"$REPO/scripts/serve/$_mod"
   done
   $SSH "cat > $CLIENTCMD_SH && chmod +x $CLIENTCMD_SH" <"$REPO/scripts/serve/clientcmd.sh"

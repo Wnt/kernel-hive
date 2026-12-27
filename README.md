@@ -88,61 +88,63 @@ straight into the running system.
 <table>
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/cbm8032"><img src="spa/public/posters/cbm8032/desktop.webp" width="150" alt="Commodore CBM 8032"></a><br><sub>Commodore CBM 8032 · 1980</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/trs80m3"><img src="spa/public/posters/trs80m3/desktop.webp" width="150" alt="TRS-80 Model III"></a><br><sub>TRS-80 Model III · 1980</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/vic20"><img src="spa/public/posters/vic20/desktop.webp" width="150" alt="Commodore VIC-20"></a><br><sub>Commodore VIC-20 · 1980</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/bbcmicro"><img src="spa/public/posters/bbcmicro/desktop.webp" width="150" alt="Acorn BBC Micro Model B"></a><br><sub>Acorn BBC Micro Model B · 1981</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/mvs38"><img src="spa/public/posters/mvs38/desktop.webp" width="150" alt="IBM MVS 3.8j"></a><br><sub>IBM MVS 3.8j · 1981</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/star"><img src="spa/public/posters/star/desktop.webp" width="150" alt="Xerox Star 8010"></a><br><sub>Xerox Star 8010 · 1981</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/zx81"><img src="spa/public/posters/zx81/desktop.webp" width="150" alt="Sinclair ZX81"></a><br><sub>Sinclair ZX81 · 1981</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/zx81"><img src="spa/public/posters/zx81/desktop.webp" width="150" alt="Sinclair ZX81"></a><br><sub>Sinclair ZX81 · 1981</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/c64"><img src="spa/public/posters/c64/desktop.webp" width="150" alt="Commodore 64"></a><br><sub>Commodore 64 · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/c64basic"><img src="spa/public/posters/c64basic/desktop.webp" width="150" alt="Commodore 64 BASIC"></a><br><sub>Commodore 64 BASIC · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/cbm2"><img src="spa/public/posters/cbm2/desktop.webp" width="150" alt="Commodore CBM 610"></a><br><sub>Commodore CBM 610 · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/cpm22"><img src="spa/public/posters/cpm22/desktop.webp" width="150" alt="CP/M 2.2 -- Kaypro II"></a><br><sub>CP/M 2.2 -- Kaypro II · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/dragon32"><img src="spa/public/posters/dragon32/desktop.webp" width="150" alt="Dragon 32"></a><br><sub>Dragon 32 · 1982</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/mpf2"><img src="spa/public/posters/mpf2/desktop.webp" width="150" alt="Multitech Microprofessor II"></a><br><sub>Multitech Microprofessor II · 1982</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/mpf2"><img src="spa/public/posters/mpf2/desktop.webp" width="150" alt="Multitech Microprofessor II"></a><br><sub>Multitech Microprofessor II · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/zxspectrum"><img src="spa/public/posters/zxspectrum/desktop.webp" width="150" alt="Sinclair ZX Spectrum 48K"></a><br><sub>Sinclair ZX Spectrum 48K · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/atari800xl"><img src="spa/public/posters/atari800xl/desktop.webp" width="150" alt="Atari 800XL"></a><br><sub>Atari 800XL · 1983</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/svi328"><img src="spa/public/posters/svi328/desktop.webp" width="150" alt="Spectravideo SV-328 — BASIC"></a><br><sub>Spectravideo SV-328 — BASIC · 1983</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/vision"><img src="spa/public/posters/vision/desktop.webp" width="150" alt="Visi On 1.0"></a><br><sub>Visi On 1.0 · 1983</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/crayconsole"><img src="spa/public/posters/crayconsole/desktop.webp" width="150" alt="Cray X-MP I/O console"></a><br><sub>Cray X-MP I/O console · 1984</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/craystation"><img src="spa/public/posters/craystation/desktop.webp" width="150" alt="Cray X-MP operator station"></a><br><sub>Cray X-MP operator station · 1984</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/craystation"><img src="spa/public/posters/craystation/desktop.webp" width="150" alt="Cray X-MP operator station"></a><br><sub>Cray X-MP operator station · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/lisa"><img src="spa/public/posters/lisa/desktop.webp" width="150" alt="Lisa Office System 3.1"></a><br><sub>Lisa Office System 3.1 · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/macsys1"><img src="spa/public/posters/macsys1/desktop.webp" width="150" alt="Macintosh System 1.0"></a><br><sub>Macintosh System 1.0 · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/oricatmos"><img src="spa/public/posters/oricatmos/desktop.webp" width="150" alt="Oric Atmos"></a><br><sub>Oric Atmos · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/plus4"><img src="spa/public/posters/plus4/desktop.webp" width="150" alt="Commodore Plus/4"></a><br><sub>Commodore Plus/4 · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/sinclairql"><img src="spa/public/posters/sinclairql/desktop.webp" width="150" alt="Sinclair QL"></a><br><sub>Sinclair QL · 1984</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/svi328cpm"><img src="spa/public/posters/svi328cpm/desktop.webp" width="150" alt="Spectravideo SV-328 — CP/M"></a><br><sub>Spectravideo SV-328 — CP/M · 1984</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/svi328cpm"><img src="spa/public/posters/svi328cpm/desktop.webp" width="150" alt="Spectravideo SV-328 — CP/M"></a><br><sub>Spectravideo SV-328 — CP/M · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/svi728"><img src="spa/public/posters/svi728/desktop.webp" width="150" alt="Spectravideo SVI-728 — BASIC"></a><br><sub>Spectravideo SVI-728 — BASIC · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/a1000"><img src="spa/public/posters/a1000/desktop.webp" width="150" alt="Amiga 1000"></a><br><sub>Amiga 1000 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/amstradcpc"><img src="spa/public/posters/amstradcpc/desktop.webp" width="150" alt="Amstrad CPC 6128"></a><br><sub>Amstrad CPC 6128 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2e"><img src="spa/public/posters/apple2e/desktop.webp" width="150" alt="Apple //e"></a><br><sub>Apple //e · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/atarist"><img src="spa/public/posters/atarist/desktop.webp" width="150" alt="Atari ST (EmuTOS GEM)"></a><br><sub>Atari ST (EmuTOS GEM) · 1985</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/c128"><img src="spa/public/posters/c128/desktop.webp" width="150" alt="Commodore 128"></a><br><sub>Commodore 128 · 1985</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/c128"><img src="spa/public/posters/c128/desktop.webp" width="150" alt="Commodore 128"></a><br><sub>Commodore 128 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/daybreak"><img src="spa/public/posters/daybreak/desktop.webp" width="150" alt="Xerox 6085"></a><br><sub>Xerox 6085 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/svi738"><img src="spa/public/posters/svi738/desktop.webp" width="150" alt="Spectravideo SVI-738 — CP/M"></a><br><sub>Spectravideo SVI-738 — CP/M · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2gs"><img src="spa/public/posters/apple2gs/desktop.webp" width="150" alt="Apple IIGS"></a><br><sub>Apple IIGS · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/armeval"><img src="spa/public/posters/armeval/desktop.webp" width="150" alt="Acorn ARM Evaluation System"></a><br><sub>Acorn ARM Evaluation System · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/perq"><img src="spa/public/posters/perq/desktop.webp" width="150" alt="PERQ POS G.7"></a><br><sub>PERQ POS G.7 · 1986</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/vax43bsd"><img src="spa/public/posters/vax43bsd/desktop.webp" width="150" alt="4.3BSD"></a><br><sub>4.3BSD · 1986</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/vax43bsd"><img src="spa/public/posters/vax43bsd/desktop.webp" width="150" alt="4.3BSD"></a><br><sub>4.3BSD · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/amiga"><img src="spa/public/posters/amiga/desktop.webp" width="150" alt="Amiga 500"></a><br><sub>Amiga 500 · 1987</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/medley"><img src="spa/public/posters/medley/desktop.webp" width="150" alt="Interlisp Medley"></a><br><sub>Interlisp Medley · 1987</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/msx2"><img src="spa/public/posters/msx2/desktop.webp" width="150" alt="MSX2"></a><br><sub>MSX2 · 1987</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/ps2m80"><img src="spa/public/posters/ps2m80/desktop.webp" width="150" alt="IBM PS/2 Model 80"></a><br><sub>IBM PS/2 Model 80 · 1987</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2"><img src="spa/public/posters/apple2/desktop.webp" width="150" alt="Apple II"></a><br><sub>Apple II · 1988</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/kc854"><img src="spa/public/posters/kc854/desktop.webp" width="150" alt="KC 85/4"></a><br><sub>KC 85/4 · 1988</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/samcoupe"><img src="spa/public/posters/samcoupe/desktop.webp" width="150" alt="SAM Coupé"></a><br><sub>SAM Coupé · 1989</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/kc854"><img src="spa/public/posters/kc854/desktop.webp" width="150" alt="KC 85/4"></a><br><sub>KC 85/4 · 1988</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/samcoupe"><img src="spa/public/posters/samcoupe/desktop.webp" width="150" alt="SAM Coupé"></a><br><sub>SAM Coupé · 1989</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/xenix"><img src="spa/public/posters/xenix/desktop.webp" width="150" alt="SCO Xenix 386"></a><br><sub>SCO Xenix 386 · 1989</sub></td>
 </tr>
 </table>
@@ -178,20 +180,27 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/hpuxvue"><img src="spa/public/posters/hpuxvue/desktop.webp" width="150" alt="HP-UX 10.20 / HP VUE"></a><br><sub>HP-UX 10.20 / HP VUE · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/macos753"><img src="spa/public/posters/macos753/desktop.webp" width="150" alt="Mac OS 7.5.3"></a><br><sub>Mac OS 7.5.3 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nt4"><img src="spa/public/posters/nt4/desktop.webp" width="150" alt="Windows NT 4.0"></a><br><sub>Windows NT 4.0 · 1996</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/o2"><img src="spa/public/posters/o2/desktop.webp" width="150" alt="SGI O2"></a><br><sub>SGI O2 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/os2warp"><img src="spa/public/posters/os2warp/desktop.webp" width="150" alt="OS/2 Warp 4"></a><br><sub>OS/2 Warp 4 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/minix2"><img src="spa/public/posters/minix2/desktop.webp" width="150" alt="Minix 2.0.4"></a><br><sub>Minix 2.0.4 · 1997</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/palmos"><img src="spa/public/posters/palmos/desktop.webp" width="150" alt="PalmPilot Professional (Palm OS 2.0)"></a><br><sub>PalmPilot Professional (Palm OS 2.0) · 1997</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/octane"><img src="spa/public/posters/octane/desktop.webp" width="150" alt="SGI Octane"></a><br><sub>SGI Octane · 1997</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/palmos"><img src="spa/public/posters/palmos/desktop.webp" width="150" alt="PalmPilot Professional (Palm OS 2.0)"></a><br><sub>PalmPilot Professional (Palm OS 2.0) · 1997</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/palmpc"><img src="spa/public/posters/palmpc/desktop.webp" width="150" alt="PalmPilot's PC (Windows 95)"></a><br><sub>PalmPilot's PC (Windows 95) · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/slackware"><img src="spa/public/posters/slackware/desktop.webp" width="150" alt="Slackware 3.4"></a><br><sub>Slackware 3.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/datarover"><img src="spa/public/posters/datarover/desktop.webp" width="150" alt="General Magic DataRover 840"></a><br><sub>General Magic DataRover 840 · 1998</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/g3aio"><img src="spa/public/posters/g3aio/desktop.webp" width="150" alt="Power Macintosh G3 All-in-One"></a><br><sub>Power Macintosh G3 All-in-One · 1998</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/rhapsody"><img src="spa/public/posters/rhapsody/desktop.webp" width="150" alt="Rhapsody DR2"></a><br><sub>Rhapsody DR2 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/aix432"><img src="spa/public/posters/aix432/desktop.webp" width="150" alt="IBM RS/6000 — AIX 4.3.3"></a><br><sub>IBM RS/6000 — AIX 4.3.3 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/netbsd14"><img src="spa/public/posters/netbsd14/desktop.webp" width="150" alt="NetBSD 1.4.1"></a><br><sub>NetBSD 1.4.1 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/oberon"><img src="spa/public/posters/oberon/desktop.webp" width="150" alt="ETH Native Oberon 2.3.6"></a><br><sub>ETH Native Oberon 2.3.6 · 1999</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/ultra80"><img src="spa/public/posters/ultra80/desktop.webp" width="150" alt="Sun Ultra 80"></a><br><sub>Sun Ultra 80 · 1999</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/w2kalpha"><img src="spa/public/posters/w2kalpha/desktop.webp" width="150" alt="Windows 2000 for Alpha"></a><br><sub>Windows 2000 for Alpha · 1999</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.fi/os/w2kalpha"><img src="spa/public/posters/w2kalpha/desktop.webp" width="150" alt="Windows 2000 for Alpha"></a><br><sub>Windows 2000 for Alpha · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/win98se"><img src="spa/public/posters/win98se/desktop.webp" width="150" alt="Windows 98 SE"></a><br><sub>Windows 98 SE · 1999</sub></td>
 </tr>
 </table>
@@ -201,15 +210,23 @@ straight into the running system.
 <table>
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/beos"><img src="spa/public/posters/beos/desktop.webp" width="150" alt="BeOS R5"></a><br><sub>BeOS R5 · 2000</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/blade1000"><img src="spa/public/posters/blade1000/desktop.webp" width="150" alt="Sun Blade 1000"></a><br><sub>Sun Blade 1000 · 2000</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/debian22"><img src="spa/public/posters/debian22/desktop.webp" width="150" alt="Debian GNU/Linux 2.2"></a><br><sub>Debian GNU/Linux 2.2 · 2000</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/proliant380"><img src="spa/public/posters/proliant380/desktop.webp" width="150" alt="Compaq ProLiant DL380"></a><br><sub>Compaq ProLiant DL380 · 2000</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/redhat62"><img src="spa/public/posters/redhat62/desktop.webp" width="150" alt="Red Hat Linux 6.2"></a><br><sub>Red Hat Linux 6.2 · 2000</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/suse64"><img src="spa/public/posters/suse64/desktop.webp" width="150" alt="SuSE Linux 6.4"></a><br><sub>SuSE Linux 6.4 · 2000</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/win2000"><img src="spa/public/posters/win2000/desktop.webp" width="150" alt="Windows 2000"></a><br><sub>Windows 2000 · 2000</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/macos9"><img src="spa/public/posters/macos9/desktop.webp" width="150" alt="Mac OS 9.2.2"></a><br><sub>Mac OS 9.2.2 · 2001</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/win2000"><img src="spa/public/posters/win2000/desktop.webp" width="150" alt="Windows 2000"></a><br><sub>Windows 2000 · 2000</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/c3700"><img src="spa/public/posters/c3700/desktop.webp" width="150" alt="hp workstation c3700"></a><br><sub>hp workstation c3700 · 2001</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/g4cube"><img src="spa/public/posters/g4cube/desktop.webp" width="150" alt="Power Mac G4 Cube"></a><br><sub>Power Mac G4 Cube · 2001</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/macos9"><img src="spa/public/posters/macos9/desktop.webp" width="150" alt="Mac OS 9.2.2"></a><br><sub>Mac OS 9.2.2 · 2001</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/v120"><img src="spa/public/posters/v120/desktop.webp" width="150" alt="Sun Fire V120"></a><br><sub>Sun Fire V120 · 2001</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/winxp"><img src="spa/public/posters/winxp/desktop.webp" width="150" alt="Windows XP"></a><br><sub>Windows XP · 2001</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/chokanji"><img src="spa/public/posters/chokanji/desktop.webp" width="150" alt="Chokanji (超漢字)"></a><br><sub>Chokanji (超漢字) · 2002</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/fuel"><img src="spa/public/posters/fuel/desktop.webp" width="150" alt="SGI Fuel"></a><br><sub>SGI Fuel · 2002</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/macosx"><img src="spa/public/posters/macosx/desktop.webp" width="150" alt="Mac OS X 10.3 Panther"></a><br><sub>Mac OS X 10.3 Panther · 2003</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/tru64"><img src="spa/public/posters/tru64/desktop.webp" width="150" alt="Tru64 UNIX"></a><br><sub>Tru64 UNIX · 2003</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/kolibrios"><img src="spa/public/posters/kolibrios/desktop.webp" width="150" alt="KolibriOS"></a><br><sub>KolibriOS · 2004</sub></td>
@@ -217,8 +234,14 @@ straight into the running system.
 </tr>
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/freebsd411"><img src="spa/public/posters/freebsd411/desktop.webp" width="150" alt="FreeBSD 4.11"></a><br><sub>FreeBSD 4.11 · 2005</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/g5"><img src="spa/public/posters/g5/desktop.webp" width="150" alt="Power Mac G5"></a><br><sub>Power Mac G5 · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nokia9300"><img src="spa/public/posters/nokia9300/desktop.webp" width="150" alt="Nokia 9300 Communicator"></a><br><sub>Nokia 9300 Communicator · 2005</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/p5550q"><img src="spa/public/posters/p5550q/desktop.webp" width="150" alt="IBM System p5 550Q"></a><br><sub>IBM System p5 550Q · 2005</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/solaris"><img src="spa/public/posters/solaris/desktop.webp" width="150" alt="Solaris CDE"></a><br><sub>Solaris CDE · 2005</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/ultra45"><img src="spa/public/posters/ultra45/desktop.webp" width="150" alt="Sun Ultra 45"></a><br><sub>Sun Ultra 45 · 2006</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="https://kernelhive.fi/os/xserve"><img src="spa/public/posters/xserve/desktop.webp" width="150" alt="Apple Xserve"></a><br><sub>Apple Xserve · 2007</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/pcbsd"><img src="spa/public/posters/pcbsd/desktop.webp" width="150" alt="PC-BSD 1.5.1"></a><br><sub>PC-BSD 1.5.1 · 2008</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/redstar2"><img src="spa/public/posters/redstar2/desktop.webp" width="150" alt="Red Star OS 2.0"></a><br><sub>Red Star OS 2.0 · 2009</sub></td>
 </tr>
@@ -228,32 +251,38 @@ straight into the running system.
 
 <table>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/pdp1"><img src="spa/public/posters/pdp1/desktop.webp" width="150" alt="DEC PDP-1"></a><br><sub>DEC PDP-1 · 1959</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/cdc6600"><img src="spa/public/posters/cdc6600/desktop.webp" width="150" alt="CDC 6600"></a><br><sub>CDC 6600 · 1964</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/pdp7"><img src="spa/public/posters/pdp7/desktop.webp" width="150" alt="DEC PDP-7"></a><br><sub>DEC PDP-7 · 1964</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/its"><img src="spa/public/posters/its/desktop.webp" width="150" alt="MIT ITS"></a><br><sub>MIT ITS · 1967</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/besm6"><img src="spa/public/posters/besm6/desktop.webp" width="150" alt="BESM-6"></a><br><sub>BESM-6 · 1968</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/multics"><img src="spa/public/posters/multics/desktop.webp" width="150" alt="Multics"></a><br><sub>Multics · 1969</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/qnx"><img src="spa/public/posters/qnx/desktop.webp" width="150" alt="QNX Neutrino 6.5"></a><br><sub>QNX Neutrino 6.5 · 2010</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/redstar3"><img src="spa/public/posters/redstar3/desktop.webp" width="150" alt="Red Star OS 3.0 Desktop"></a><br><sub>Red Star OS 3.0 Desktop · 2013</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/hpm477"><img src="spa/public/posters/hpm477/desktop.webp" width="150" alt="HP Color LaserJet Pro MFP M477fdw"></a><br><sub>HP Color LaserJet Pro MFP M477fdw · 2015</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/templeos"><img src="spa/public/posters/templeos/desktop.webp" width="150" alt="TempleOS"></a><br><sub>TempleOS · 2017</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.fi/os/bootos"><img src="spa/public/posters/bootos/desktop.webp" width="150" alt="bootOS"></a><br><sub>bootOS · 2019</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/reactos"><img src="spa/public/posters/reactos/desktop.webp" width="150" alt="ReactOS 0.4.14"></a><br><sub>ReactOS 0.4.14 · 2021</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/win11"><img src="spa/public/posters/win11/desktop.webp" width="150" alt="Windows 11"></a><br><sub>Windows 11 · 2021</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/freedos"><img src="spa/public/posters/freedos/desktop.webp" width="150" alt="FreeDOS"></a><br><sub>FreeDOS · 2022</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/haiku"><img src="spa/public/posters/haiku/desktop.webp" width="150" alt="Haiku R1/beta5"></a><br><sub>Haiku R1/beta5 · 2024</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/helenos"><img src="spa/public/posters/helenos/desktop.webp" width="150" alt="HelenOS"></a><br><sub>HelenOS · 2024</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.fi/os/openvms"><img src="spa/public/posters/openvms/desktop.webp" width="150" alt="OpenVMS x86-64 9.2"></a><br><sub>OpenVMS x86-64 9.2 · 2024</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/ravynos"><img src="spa/public/posters/ravynos/desktop.webp" width="150" alt="ravynOS"></a><br><sub>ravynOS · 2025</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/sculpt"><img src="spa/public/posters/sculpt/desktop.webp" width="150" alt="Genode Sculpt OS"></a><br><sub>Genode Sculpt OS · 2025</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/symbos"><img src="spa/public/posters/symbos/desktop.webp" width="150" alt="SymbOS on MSX2"></a><br><sub>SymbOS on MSX2 · 2025</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/alpine"><img src="spa/public/posters/alpine/desktop.webp" width="150" alt="Alpine Linux"></a><br><sub>Alpine Linux · 2026</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/aros"><img src="spa/public/posters/aros/desktop.webp" width="150" alt="AROS"></a><br><sub>AROS · 2026</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.fi/os/ninefront"><img src="spa/public/posters/ninefront/desktop.webp" width="150" alt="9front (Plan 9)"></a><br><sub>9front (Plan 9) · 2026</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/olo"><img src="spa/public/posters/olo/desktop.webp" width="150" alt="Olo 2026.12.20"></a><br><sub>Olo 2026.12.20 · 2026</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/openbsd"><img src="spa/public/posters/openbsd/desktop.webp" width="150" alt="OpenBSD 7.9"></a><br><sub>OpenBSD 7.9 · 2026</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/serenityos"><img src="spa/public/posters/serenityos/desktop.webp" width="150" alt="SerenityOS"></a><br><sub>SerenityOS · 2026</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/tinycore"><img src="spa/public/posters/tinycore/desktop.webp" width="150" alt="Tiny Core Linux"></a><br><sub>Tiny Core Linux · 2026</sub></td>
@@ -261,19 +290,6 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ## Inside the museum
 

@@ -22,7 +22,7 @@ class Base(unittest.TestCase):
         self.turns = self.make()
 
     def make(self):
-        return turns.Turns(lambda: self.on, lambda: self.full, lambda: self.t, shared=frozenset({"printer"}))
+        return turns.Turns(lambda: self.on, lambda _station: self.full, lambda: self.t, shared=frozenset({"printer"}))
 
     def ask(self, who, station="win95", **kw):
         return self.turns.ask(station, who, **kw)

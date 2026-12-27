@@ -229,6 +229,16 @@ class CapacityWiring(unittest.TestCase):
         self.assertEqual(self.switch(guard=False)["waitLimit"], 95)
         self.assertEqual(self.ticket("bob", "irix"), (0, "p"))
 
+    def test_a_machine_heard_in_the_hall_is_awake(self):
+        self.load.wait = 95.0
+        self.switch(guard=True)
+        with mock.patch("station_sounds.sounding", lambda station: station == "irix"):
+            self.assertEqual(self.ticket("bob", "irix", "?watch=1"), (0, "p"), "the music goes on")
+            self.assertTrue(self.server.CAPACITY.turns.plays("irix", "guest:bob"), "its reset is open too")
+            self.assertIsNone(self.ticket("bob", "win95"))
+            self.assertEqual(self.ticket("bob", "irix"), (0, "p"), "one may sit down at it")
+        self.assertEqual(self.ticket("carol", "irix"), (0, "p"), "bob keeps it awake now")
+
     def test_only_an_admin_sees_the_meters_and_moves_the_switches(self):
         for leaf, body in (("status", {}), ("history", {"hours": 6}), ("limits", {"turns": True})):
             for who, code in ((None, 401), ("alice", 401), ("viewer", 403), ("admin", 200)):

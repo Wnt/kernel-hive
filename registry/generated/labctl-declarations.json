@@ -203,7 +203,7 @@
     "apple2e": {
       "dir": "/data/vms/streamhost/stations/apple2e",
       "qmp": null,
-      "pointer_mode": "none",
+      "pointer_mode": "abs",
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
@@ -379,6 +379,24 @@
       "console": "x11",
       "udp_port": 54233,
       "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, with the job or the Videoton terminal, the line printer's paper, the operator's typewriter and the lamps. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
+    },
+    "blade1000": {
+      "dir": "/data/vms/streamhost/stations/blade1000",
+      "qmp": "/data/vms/streamhost/stations/blade1000/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54245,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "bootos": {
       "dir": "/data/vms/streamhost/stations/bootos",
@@ -758,6 +776,24 @@
       "udp_port": 54095,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
     },
+    "fuel": {
+      "dir": "/data/vms/streamhost/stations/fuel",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54238,
+      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Fuel's own, not the Indy's."
+    },
     "g3aio": {
       "dir": "/data/vms/streamhost/stations/g3aio",
       "qmp": null,
@@ -774,7 +810,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54237,
-      "notes": "HOST-NATIVE DingusPPC with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/g3aio/x11-runtime.sh; reset=a fresh forked copy of the ready desktop through reset.sock; mame.pid keeps the golden state, g3.pid names the copy that runs. Super is Command, Alt is Option."
+      "notes": "HOST-NATIVE DingusPPC with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/g3aio/x11-runtime.sh; reset=a fresh forked copy of the ready desktop through reset.sock; mame.pid keeps the golden state, g3.pid names the copy that runs. Super is Command, Alt is Option. Ethernet is its own BMAC on tap g3aiorn0 (DPPC_NET); only the running copy has the cable."
     },
     "g4cube": {
       "dir": "/data/vms/streamhost/stations/g4cube",
@@ -1424,6 +1460,24 @@
       "udp_port": 54195,
       "notes": "no exec channel: drive via QMP keys and the ramabs pointer socket, and read the framebuffer. Pointer is ABSOLUTE 1:1 via kh-ramabs writing Oberon's own (y,x) coordinate at 0x140160 (layout point32le_yx) — SINGLE INJECTOR: while ptr.sock is connected nothing else may push motion or a button edge. Three mouse buttons are the whole UI (middle executes the command word under the pointer). disk.qcow2 is the ONLY block device and carries the 'golden' vmstate; the empty qcow2 floppy carries its half of the same snapshot, so both files move together. Binary is /opt/qemu-oberon; recapture only via checkpoint-guard, then re-derive KH_RAMABS_ADDR with scripts/dev/oberon-ramabs-derive.py."
     },
+    "octane": {
+      "dir": "/data/vms/streamhost/stations/octane",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54239,
+      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
+    },
     "olo": {
       "dir": "/data/vms/streamhost/stations/olo",
       "qmp": "/data/vms/streamhost/stations/olo/qmp.sock",
@@ -1548,7 +1602,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54250,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel. The guest is on the retronet at 10.99.0.208 and accepts no connection from it. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "palmos": {
       "dir": "/data/vms/streamhost/stations/palmos",
@@ -2306,6 +2360,24 @@
       "udp_port": 54183,
       "notes": "live-CD guest with no exec channel — framebuffer/QMP/HMP only. NOT air-gapped since 2026-09-03: one rtl8139 on the retronet bridge vmbr-rn (tap ubunturn0, DHCP-reserved 10.99.0.30, no default route, guard chain UBUNTURN-IN), carrying the web plane (Firefox 0.9 -> gateway :80 corpus) and the ICQ plane (Gaim 1.0 -> 10.99.0.2:5190 as UIN 18300). docs/lab/retronet/STATION-ubuntu.md"
     },
+    "ultra45": {
+      "dir": "/data/vms/streamhost/stations/ultra45",
+      "qmp": "/data/vms/streamhost/stations/ultra45/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54246,
+      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    },
     "ultra80": {
       "dir": "/data/vms/streamhost/stations/ultra80",
       "qmp": "/data/vms/streamhost/stations/ultra80/qmp.sock",
@@ -2539,6 +2611,24 @@
       "console": "fb",
       "udp_port": 54202,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+    },
+    "xserve": {
+      "dir": "/data/vms/streamhost/stations/xserve",
+      "qmp": "/data/vms/streamhost/stations/xserve/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54243,
+      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. Network card on an empty hub. Reset is loadvm golden; a warm restart from the guest hangs."
     },
     "zx81": {
       "dir": "/data/vms/streamhost/stations/zx81",

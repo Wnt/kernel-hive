@@ -28,6 +28,10 @@ interface Home {
   latches?: RegExp;
   /** For an emulator that wants characters: the keys that are held with others. */
   mods?: Record<string, ModRole>;
+  /** For such an emulator, the keys that may be down at the same time. */
+  together?: RegExp;
+  /** The second page of a phone has keys that the real keyboard lacks: it stays beside the whole keyboard too. */
+  beyond?: boolean;
 }
 
 const [Q, A, Z] = LETTER_ROWS;
@@ -43,7 +47,7 @@ const drawnOut = (row: Row): Row => {
   return row.map((one) => (typeof one === 'number' ? one * by : typeof one === 'string' ? [one, by] : [one[0], one[1] * by]));
 };
 
-export function homeBoard({ look, type, keys, tone = () => undefined, blocks, loose = [], main, more = [], pad, middle, codes, latches, mods }: Home): Board {
+export function homeBoard({ look, type, keys, tone = () => undefined, blocks, loose = [], main, more = [], pad, middle, codes, latches, mods, together, beyond }: Home): Board {
   const [plain] = Object.keys(look.tones);
   const printed = (id: string): HomeKey => {
     const key = keys[id] ?? /^(?:Key|Digit|Numpad)(.)$/.exec(id)?.[1] ?? /^F\d+$/.exec(id)?.[0];
@@ -69,6 +73,7 @@ export function homeBoard({ look, type, keys, tone = () => undefined, blocks, lo
     look,
     full: { id: 'all', ...end(all), keys: all },
     narrow: [page('main', main), ...(more.length ? [page('more', more.map(drawnOut))] : []), ...(pad ? [page('pad', pad.map(drawnOut))] : [])],
+    beyond: beyond ? page('more', more.map(drawnOut)) : undefined,
     middle: middle && ((high) => {
       const [from, to, top = 0] = middle;
       const above = high ? 0 : top;
@@ -76,6 +81,6 @@ export function homeBoard({ look, type, keys, tone = () => undefined, blocks, lo
       return { id: 'main', ...end(mine), w: to - from, keys: mine };
     }),
     // Neither kind starts a held key over: these machines, and the emulators, do that themselves.
-    sender: (control) => (drawing ? printedSender(drawing, control, 0) : pcSender(control, codes, { latches, repeats: false })),
+    sender: (control) => (drawing ? printedSender(drawing, control, 0, together) : pcSender(control, codes, { latches, repeats: false })),
   };
 }

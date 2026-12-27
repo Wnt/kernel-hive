@@ -79,6 +79,12 @@ One always walks, as in a first-person game; `input.ts` has the keys. Nothing is
 explained over the picture: a line round a thing says that a click or a tap opens it,
 and the floor plan shows only while one moves.
 
+## Smaller files for phones
+
+`assemble.py` also writes `phone/`: the baked light, and the near and open models whose pictures are larger
+than a phone keeps (`phone_model.py`; `tour.json` lists them under `phone`). Safari opens a picture whole
+before it makes it smaller, and one of 4096 x 4096 takes 64 MB of the graphics memory an iPhone has little of.
+
 ## Machines that come apart
 
 `assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>.json`
@@ -129,4 +135,7 @@ bin and drops it on the table; a tap takes the whole pile in hand. Dropped over 
 or the feeder it goes to the scanner. Two pens lie beside the pile (`hall/pens.ts`): one writes with
 them on the sheet in hand, and what is written stays on it as strokes (`hall/ink.ts`), which the
 printer draws on its own picture of the page ([hpm477.md](../../docs/guests/hpm477.md)).
+A printout can be taken along through the museum, the machines' own as well as the office printer's: `pocket.ts`
+holds what the visitor carries, `Carried.tsx` shows it at the edge of the picture, and drawn from there onto the
+office printer it goes to the scanner.
 `printer-check.mjs` tries all of it in a browser against a made-up printer.

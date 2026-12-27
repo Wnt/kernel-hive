@@ -4,7 +4,7 @@ Moved verbatim out of scripts/labctl (size-exclusions.json split, step 3b).
 Imports from labctl.d/common only — never from labctl.
 """
 
-import json, os, re, subprocess, sys, time
+import json, os, re, socket, subprocess, sys, time
 
 from common import (
     QmpConn,
@@ -117,6 +117,28 @@ def age_text(seconds):
     return "%dh%02dm" % (hours, rest // 60)
 
 
+MACHINE_START_S = 180  # the Cray is up in about 45 s
+
+
+def machine_error(env):
+    """What is wrong with the machine behind a station that is only its terminal, or None.
+    The Cray's two consoles stream well while the machine they show is hung, so ask it."""
+    if "CRAY_CONSOLE" not in env:
+        return None
+    try:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.settimeout(5)
+            s.connect(os.path.join(env.get("CRAY_RUN", "/run/kh-cray"), "ctl.sock"))
+            s.sendall(b"status\n")
+            with s.makefile() as f:
+                state = json.loads(f.readline())
+    except (OSError, ValueError) as exc:
+        return "the Cray does not answer: %s" % (exc or type(exc).__name__)
+    if not state.get("ready") and state.get("starting_s", 0) > MACHINE_START_S:
+        return "the Cray has been starting for %s" % age_text(state["starting_s"])
+    return None
+
+
 def tile_health(name, c):
     service = svc_state(name)
     log = journal_health(name)
@@ -155,6 +177,9 @@ def tile_health(name, c):
     healthy = bool(service == "active" and encoder and qemu != "unknown")
     if headroom_mb is not None and headroom_mb < 0:
         healthy = False
+    machine = machine_error(env)
+    if machine:
+        healthy = False
     return {
         "tile": name,
         "service": service,
@@ -172,6 +197,7 @@ def tile_health(name, c):
         "rss_guard_trip_mb": trip_mb,
         "rss_guard_headroom_mb": (round(headroom_mb, 1) if headroom_mb is not None else None),
         "healthy": healthy,
+        "machine_error": machine,
         "qmp_error": qmp_error,
         "journal_error": log["journal_error"],
     }
@@ -240,6 +266,8 @@ def cmd_health(argv):
         print("Overall:           %s" % ("HEALTHY" if h["healthy"] else "UNHEALTHY"))
         print("* age of the daemon's latest capture/encoder activity record; individual")
         print("  damage rectangles are intentionally not journaled")
+        if h["machine_error"]:
+            print("Machine error:      %s" % h["machine_error"])
         if h["qmp_error"]:
             print("QMP error:          %s" % h["qmp_error"])
         if h["journal_error"]:

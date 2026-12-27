@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "id": "fuel",
+  "era_year": 2002,
+  "stationDir": "fuel",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 150,
+        "prelude": "",
+        "value": {
+          "key": "fuel",
+          "script": "tiles/fuel.sh",
+          "outputDir": "assets/fuel",
+          "class": "retro",
+          "estimated": "~1m",
+          "automation": "full",
+          "produces": "the Iris binary of the SGI Fuel, the PROM and its settings, the nspawn mount points and the checked IRIX 6.5.30 disk (host-native, no QEMU)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/fuel",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54238,
+      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Fuel's own, not the Indy's."
+    }
+  },
+  "render": {
+    "signalOrder": 150,
+    "stationsManifestOrder": 150,
+    "stationsManifestPrelude": "\n# fuel — SGI Fuel (2002) with IRIX 6.5.30, contained: Iris with the museum's Fuel patches.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 155,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: the Fuel with a 4:3 glass tube",
+    "goldenOrder": 150
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54238,
+    "fps": 60,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "mamesock",
+      "method": "iris-vc2-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "vpro-hardware-cursor",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 238
+  },
+  "guestDoc": "docs/guests/fuel.md",
+  "credentialsRef": "guest/fuel",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "fuel",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_CAPTURE": "shm",
+      "SH_X11_DISPLAY": ":238",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/fuel/fuel_cmd",
+      "SH_SHM_PATH": "/data/vms/streamhost/stations/fuel/run/fb.shm",
+      "SH_PORT": "54238",
+      "SH_FPS": "60",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_INPUT_BACKEND": "mamesock",
+      "SH_AUDIO": "on",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/fuel/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/fuel/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 155,
+    "x11": {
+      "display": ":238",
+      "geometry": "1280x1024x32",
+      "capture": "shm",
+      "shmPath": "/data/vms/streamhost/stations/fuel/run/fb.shm",
+      "launcher": "streamhost/stations/fuel/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "fuel",
+        "--udp",
+        "54238",
+        "--x11",
+        "--x11-display",
+        ":238",
+        "--capture",
+        "shm",
+        "--shm-path",
+        "/data/vms/streamhost/stations/fuel/run/fb.shm",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "mamesock",
+        "--audio",
+        "on",
+        "--fps",
+        "60",
+        "--x11-runtime-file",
+        "$T/fuel/x11-runtime.sh",
+        "--aux-file",
+        "$T/fuel/nspawn-inner.sh",
+        "--aux-file",
+        "$T/fuel/kh-reset.sh",
+        "--aux-file",
+        "$T/fuel/fuel.keymap",
+        "--env-append-file",
+        "$T/fuel/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/fuel/nspawn-inner.sh",
+        "streamhost/stations/fuel/kh-reset.sh",
+        "streamhost/stations/fuel/fuel.keymap",
+        "streamhost/stations/fuel/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "putty-lcd",
+    "transport": "streamhost",
+    "accentColor": "#A3262A",
+    "eraLabel": "2002 · SGI Fuel — IRIX 6.5"
+  },
+  "museum": {
+    "id": "fuel",
+    "displayName": "SGI Fuel",
+    "year": 2002,
+    "lineage": "SGI IRIX / System V Unix",
+    "arch": "MIPS R14000 (MIPS IV, 64-bit) at 500 MHz",
+    "ramMB": 512,
+    "era": "2000s",
+    "accent": "#A3262A",
+    "eraSoftware": [
+      "Indigo Magic Desktop (4Dwm)",
+      "OpenGL Performer",
+      "Open Inventor",
+      "OpenOffice.org 1.0",
+      "Mozilla"
+    ],
+    "periodBrowser": "Mozilla for IRIX",
+    "iconicApps": [
+      "Quake in OpenGL",
+      "the penguin and the iris in OpenGL Performer",
+      "the SGI Toolchest",
+      "OpenOffice.org 1.0"
+    ],
+    "blurb": "SGI’s last single-processor MIPS workstation, sold from 2002 and built from parts of its big servers. Its VPro board draws textured 3D in hardware. Double-click Quake for SGI’s own OpenGL build, or Tux_and_Iris to turn a penguin and an iris around with the mouse. OpenOffice, Mozilla and a text editor are there too.",
+    "notes": "See docs/guests/fuel.md."
+  },
+  "emulator": {
+    "family": "Iris",
+    "version": "techomancer/iris 97c9fff7 with Wnt/iris kh-native-2612 @ 40d13b40 merged in and scripts/fuel/patches",
+    "source": "scripts/build-guests/emulators/build-iris-fuel.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/fuel.sh",
+    "driver": "SGI Fuel (fuel_ip34)"
+  },
+  "ui": "desktop",
+  "reset": {
+    "stationDir": "fuel",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "PASS through a visitor's browser on the station, 2026-12-27: the Toolchest opened its menu, all six programs opened on a double-click, and dragging tilted the maze.",
+    "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: a line typed in NEdit, hinv in a Unix shell, Esc and Enter to start a new game in Quake, Esc to leave Tux_and_Iris.",
+    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a plain slate background, and down the right edge the microphone, the dumpster and six programs with a blue cube."
+  },
+  "migrationExceptions": [],
+  "network": {
+    "status": "none",
+    "note": "No network plane and no retronet: the machine’s Ethernet is switched off and the container has only a loopback."
+  },
+  "notes": [
+    "The 3D hall has the exact model fuel. Left to the next hall round: take fuel out of LIT and EXHIBITS in spa/src/museum."
+  ]
+}

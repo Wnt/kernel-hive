@@ -1,0 +1,176 @@
+ctlsock: the Apple II Mouse Card keeps the pointer in its own MCU — state it there
+
+Applies AFTER mame-ctlsock-abs-ram.patch (same file, later hunks). Env-only:
+one more value for the `order=` key of MAME_CTL_ABS_RAM; stations that do not
+use it behave exactly as before.
+
+THE WALL (apple2e). The mouse card gives the module only an 8-bit counter to
+turn, and the guest loses counts from it, so open-loop MOVEA walked off by up
+to 39 px in three laps. The position the guest reads in the slot-4 screen holes
+($47C/$57C, $4FC/$5FC) is an OUTPUT: the card's firmware rewrites it on every
+ReadMouse. The authority is the card's own MC68705.
+
+DERIVED on a rig (MOVEP + PEEK of the MCU's 128 bytes): with Dazzle Draw's
+canvas open, MCU $40..$43 are xhi, yhi, xlo, ylo of the position, and $4B..$4E
+hold the upper clamp in the same layout, 02 01 2C 7B = 556,379. Poking the four
+position bytes moves the arrow there on the program's next ReadMouse, with no
+counts issued, so there is nothing to lose and nothing to drift.
+
+THE FIX. `order=split` writes a point as those four bytes, and
+`idle=<lo>-<hi>` names the code of the owning CPU in which writing them is safe.
+The firmware sends X-low and X-high as two handshaked bytes ($473..$4D9); a
+write between them made one point of old low byte and new high byte, seen as a
+stray dab 140 px off a line drawn across X=256. Its main loop, $3F3..$472, is
+the safe window: a move that arrives outside it waits for the next drain pass,
+and a button behind it waits with it. After 50 ms it is written anyway, for a
+guest that stopped reading halfway. The rest of the absolute route (rect, geometry, MOVEA short-circuit) is unchanged.
+
+--- a/src/osd/modules/ctlsock/ctlsock.cpp
++++ b/src/osd/modules/ctlsock/ctlsock.cpp
+@@ -491,7 +491,8 @@
+ 		// ABS-RAM binding (see the member block). Three env strings, all
+ 		// optional; unset, nothing below runs and the module behaves exactly
+ 		// as before on every existing station.
+-		//   MAME_CTL_ABS_RAM   cpu=<tag>,pts=<hex>+<hex>...,order=vh|hv,
++		//   MAME_CTL_ABS_RAM   cpu=<tag>,pts=<hex>+<hex>...,order=vh|hv|split,
++		//                      idle=<lo>-<hi>,
+ 		//                      flag=<hex>,flagsrc=<hex>
+ 		//   MAME_CTL_ABS_RECT  x,y,w,h  published rect the raster occupies
+ 		//                      (the LETTERBOX: a 512x342 Mac raster drawn 2x
+@@ -514,7 +515,12 @@
+ 					if (k == "cpu")
+ 						m_absram_cpu = v;
+ 					else if (k == "order")
+-						m_absram_vfirst = (v != "hv");
++					{
++						m_absram_vfirst = (v != "hv" && v != "split");
++						m_absram_split = (v == "split");
++					}
++					else if (k == "idle")
++						std::sscanf(v.c_str(), "%li-%li", &m_absram_idle_lo, &m_absram_idle_hi);
+ 					else if (k == "flag")
+ 						m_absram_flag = std::strtol(v.c_str(), nullptr, 0);
+ 					else if (k == "flagsrc")
+@@ -1439,6 +1445,7 @@
+ 		movea_step();
+ 		movea_rest();
+ 		quad_sample();
++		drain_absram();
+ 		drain_move();
+ 		drain_keys();
+ 		check_syncs();
+@@ -2037,7 +2044,9 @@
+ 	// applied at parse time they would click mid-flight.
+ 	void btn_edge(int btn, int val, ack_ref ack)
+ 	{
+-		if (m_ta_active)
++		if (!m_absq.empty())
++			m_absq.push_back(absram_op{ 0, 0, btn, val, std::move(ack) });
++		else if (m_ta_active)
+ 		{
+ 			defer_entry d;
+ 			d.kind = 'b';
+@@ -2167,7 +2176,10 @@
+ 			device_t *dev = m_machine.root_device().subdevice(m_absram_cpu.c_str());
+ 			device_memory_interface *mem = nullptr;
+ 			if (dev && dev->interface(mem) && mem->has_space(AS_PROGRAM))
++			{
+ 				m_absram_space = &mem->space(AS_PROGRAM);
++				dev->interface(m_absram_state);
++			}
+ 			else
+ 				std::fprintf(stderr, "ctlsock: ABS_RAM cpu '%s' has no program space;"
+ 						" falling back to the open loop\n", m_absram_cpu.c_str());
+@@ -2197,8 +2209,62 @@
+ 	// from outside the mouse interrupt: the VBL cursor task picks it up on
+ 	// the next tick and redraws, and the quadrature accumulator is never
+ 	// touched, so nothing can drift and nothing can accelerate.
++	// `idle=` names the only code in which the owner of the point is NOT
++	// handing it out. The Apple II Mouse Card sends X-low and X-high as two
++	// handshaked bytes, so a write between them gives the program the old low
++	// byte with the new high one: one stray dab 140 px off the line, measured.
++	// Outside the window a move waits, and a button that follows it waits
++	// behind it, so a press is never read together with the point before it.
++	// The cap is for a guest that stopped reading halfway.
++	bool absram_busy()
++	{
++		if (m_absram_idle_hi <= 0 || !absram_space() || !m_absram_state)
++			return false;
++		long const pc = long(m_absram_state->pc());
++		return pc < m_absram_idle_lo || pc > m_absram_idle_hi;
++	}
++
++	void drain_absram()
++	{
++		if (m_absq.empty())
++			return;
++		if (absram_busy() && emu_now() - m_absq_since < 0.050 && emu_now() >= m_absq_since)
++			return;
++		while (!m_absq.empty())
++		{
++			absram_op op = std::move(m_absq.front());
++			m_absq.pop_front();
++			if (op.btn < 0)
++				absram_write(op.x, op.y);
++			else
++			{
++				set_button(op.btn, op.val);
++				hist_apply(op.ack);
++				reply_ok(op.ack);
++			}
++		}
++	}
++
+ 	bool absram_move(long sx, long sy)
+ 	{
++		if (!absram_space())
++			return false;
++		if (m_absq.empty() && !absram_busy())
++			return absram_write(sx, sy);
++		if (m_absq.empty())
++			m_absq_since = emu_now();
++		if (!m_absq.empty() && m_absq.back().btn < 0)
++		{
++			m_absq.back().x = sx;
++			m_absq.back().y = sy;
++		}
++		else
++			m_absq.push_back(absram_op{ sx, sy, -1, 0, ack_ref() });
++		return true;
++	}
++
++	bool absram_write(long sx, long sy)
++	{
+ 		address_space *sp = absram_space();
+ 		if (!sp)
+ 			return false;
+@@ -2208,6 +2274,16 @@
+ 		uint16_t const b = uint16_t(m_absram_vfirst ? gx : gy);
+ 		for (long addr : m_absram_pts)
+ 		{
++			if (m_absram_split)
++			{
++				// xhi, yhi, xlo, ylo: the Apple II Mouse Card's MC68705
++				// keeps its two 16-bit counters as interleaved halves.
++				sp->write_byte(offs_t(addr), uint8_t(gx >> 8));
++				sp->write_byte(offs_t(addr + 1), uint8_t(gy >> 8));
++				sp->write_byte(offs_t(addr + 2), uint8_t(gx));
++				sp->write_byte(offs_t(addr + 3), uint8_t(gy));
++				continue;
++			}
+ 			sp->write_word(offs_t(addr), a);
+ 			sp->write_word(offs_t(addr + 2), b);
+ 		}
+@@ -3645,6 +3721,12 @@
+ 	address_space *m_absram_space = nullptr;
+ 	std::string m_absram_cpu = "maincpu";
+ 	std::vector<long> m_absram_pts;       // Point addresses, all written
++	struct absram_op { long x, y; int btn, val; ack_ref ack; };
++	std::deque<absram_op> m_absq;         // moves and buttons waiting for `idle=`
++	double m_absq_since = 0.0;
++	device_state_interface *m_absram_state = nullptr;
++	long m_absram_idle_lo = 0, m_absram_idle_hi = 0;
++	bool m_absram_split = false;          // xhi,yhi,xlo,ylo bytes (Apple II Mouse Card MCU)
+ 	bool m_absram_vfirst = true;          // Point is {v,h} (Mac) vs {h,v}
+ 	long m_absram_flag = -1;              // byte poked to republish (CrsrNew)
+ 	long m_absram_flagsrc = -1;           // byte copied into it (CrsrCouple)

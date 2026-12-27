@@ -11,9 +11,10 @@ import { TIGHT } from './lean';
 import { MACHINE_PRINTERS, type ConsolePrinter, type MachinePrinter, type RollPrinter } from './machinePrinters';
 import type { HallMachine, Place } from './place';
 import {
-  blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, penFor, PITCH, sheetOf, wordsOf, type Block,
+  asFarAsPrinted, blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, penFor, PITCH, sheetOf, wordsOf, type Block,
 } from './printout';
 import type { Leaf, Whereabouts } from './sheet';
+import { pocket, written } from '../pocket';
 
 /** The machines' name for the paper that lies out of them. */
 const PAPER = 'paper';
@@ -30,8 +31,10 @@ const flat = (picture: CanvasTexture) => {
   return picture;
 };
 
-/** A printout: text, or pages that are pictures. */
-export type Printout = string | ImageBitmap[];
+/** A printout: text, or pages that are pictures, which are drawn once and then kept as the files they came as. */
+export type Printout = string | { picture: ImageBitmap; file: Blob }[];
+/** What one can take along of it. */
+export interface Torn { id: string; station: string; leaves: Leaf[] }
 type Lend = (leaves: Leaf[], from: ReadonlyMap<string, Whereabouts>, at?: number) => void;
 
 /** How many lines at the end of a console's text were not in the one before, which may have ended
@@ -49,6 +52,7 @@ export function grownBy(old: string[], now: string[]): number {
 abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
   protected machine: HallMachine | null = null;
   protected leaves: Leaf[] = [];
+  protected id = '';
 
   constructor(readonly printer: Printer, protected exact: ExactModels, private redraw: () => void) {}
 
@@ -76,7 +80,7 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
     if (!machine) return;
     this.exact.paper(machine, this.picture);
     this.redraw();
-    if (!this.leaves.length) { this.withdraw(); return; }
+    if (!this.leaves.length || this.away) { this.withdraw(); return; }
     if (machine.paper || !this.sheet) return;
     const box = new Box3().setFromObject(this.sheet);
     const [size, middle] = [box.getSize(new Vector3()), box.getCenter(new Vector3())];
@@ -102,6 +106,17 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
     delete machine.paper;
   }
 
+  on(machine: HallMachine | null) { return machine !== null && machine === this.machine; }
+
+  /** The printout, for a visitor who takes it along. */
+  get torn(): Torn | null { return this.leaves.length ? { id: `${this.printer.station}/${this.id}`, station: this.printer.station, leaves: this.leaves } : null; }
+
+  /** The visitor carries it, and it is not here. */
+  protected get away() { return false; }
+
+  /** The visitor took something along, or put it back. */
+  look() { if (this.leaves.length) this.offer(); }
+
   /** Takes the printout in hand; false when there is none. */
   take(machine: HallMachine, lend: Lend, last: boolean): boolean {
     const { sheet, leaves } = this;
@@ -114,7 +129,7 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
     const at = new Matrix4().makeRotationY(Math.atan2(elements[8], elements[10]) + turn)
       .multiply(new Matrix4().makeRotationX(-Math.PI / 2)).setPosition(from);
     const on = last ? leaves.length - 1 : 0;
-    lend(leaves, new Map([[leaves[on].key, { at, turned: false }]]), on);
+    lend(leaves.map(written), new Map([[leaves[on].key, { at, turned: false }]]), on);
     return true;
   }
 
@@ -124,9 +139,19 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
     this.machine = null;
   }
 
-  protected leavesOf(id: string, blocks: Block[]): Leaf[] {
+  protected leavesOf(id: string, blocks: Block[], files?: Blob[]): Leaf[] {
+    const { form } = this.printer;
+    this.id = id;
     return blocks.map((block, i) => ({
-      key: `${id}/${i}`, pages: [() => drawSheet(block, this.printer.form, NEAR)], words: wordsOf(block),
+      key: `${id}/${i}`,
+      pages: [async (wide = NEAR) => {
+        if (!files) return drawSheet(block, form, wide);
+        const picture = await createImageBitmap(files[i]);
+        const sheet = drawSheet({ ...block, picture }, form, wide);
+        picture.close();
+        return sheet;
+      }],
+      words: wordsOf(block),
     }));
   }
 
@@ -140,17 +165,21 @@ interface Roll { picture: CanvasTexture; long: number; at: number }
 class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
   private roll: Roll | null = null;
 
+  protected override get away() { return pocket.has(`${this.printer.station}/${this.id}`); }
   protected get sheet() { return (this.machine && this.exact.model(this.machine)?.getObjectByName(PAPER)) ?? null; }
-  protected get picture() { return this.roll?.picture ?? null; }
+  protected get picture() { return (!this.away && this.roll?.picture) || null; }
 
   show(id: string, printed: Printout, fresh: boolean) {
     const { printer } = this;
     const { form } = printer;
-    const blocks = typeof printed === 'string' ? blocksOf(printed, form) : blocksFrom(printed, form);
+    const [pictures, files] = typeof printed === 'string' ? [] : [printed.map(({ picture }) => picture), printed.map(({ file }) => file)];
+    const blocks = typeof printed === 'string' ? blocksOf(printed, form) : blocksFrom(pictures!, form);
     if (!blocks.length) return;
-    this.leaves = this.leavesOf(id, blocks);
     const old = this.roll;
+    if (this.away) this.roll = null;
+    this.leaves = this.leavesOf(id, blocks, files);
     this.roll = printer.kind === 'roll' ? this.runOut(blocks, printer, fresh && !still()) : this.lie(blocks[blocks.length - 1]);
+    pictures?.forEach((picture) => picture.close());
     this.place();
     this.offer();
     old?.picture.dispose();
@@ -166,9 +195,10 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     return { picture: flat(new CanvasTexture(pen.canvas)), long, at: long };
   }
 
-  private runOut(all: Block[], { out, form, down }: RollPrinter, runs: boolean): Roll {
+  private runOut(all: Block[], { out, form, down, clear = STEP }: RollPrinter, runs: boolean): Roll {
     // Of many forms one sees those come out that stay in sight; the others would leave the picture too few dots.
-    const blocks = !form.page ? all : down ? all.slice(0, RUN_OUT) : all.slice(-RUN_OUT);
+    const blocks = !form.page ? all.map((block, i) => (i === all.length - 1 ? asFarAsPrinted(block, form, clear) : block))
+      : down ? all.slice(0, RUN_OUT) : all.slice(-RUN_OUT);
     // No picture may be longer than a graphics card takes.
     const long = out + lengthOf(blocks, form);
     const wide = Math.min(FAR, Math.floor((MOST * form.roll) / long));
@@ -322,8 +352,10 @@ class ConsolePaper extends Paper<ConsolePrinter> {
 
 export class Paperwork {
   private papers: Paper[];
+  private ending: () => void;
 
   constructor(exact: ExactModels, private lend: Lend, redraw: () => void) {
+    this.ending = pocket.subscribe(() => { for (const paper of this.papers) paper.look(); });
     this.papers = MACHINE_PRINTERS.map((printer) => (
       printer.kind === 'console' ? new ConsolePaper(printer, exact, redraw) : new LoosePaper(printer, exact, redraw)));
   }
@@ -349,5 +381,10 @@ export class Paperwork {
 
   forget(place: Place) { for (const paper of this.papers) paper.forget(place); }
 
-  dispose() { for (const paper of this.papers) paper.dispose(); }
+  torn(machine: HallMachine | null): Torn | null { return this.papers.find((paper) => paper.on(machine))?.torn ?? null; }
+
+  dispose() {
+    this.ending();
+    for (const paper of this.papers) paper.dispose();
+  }
 }

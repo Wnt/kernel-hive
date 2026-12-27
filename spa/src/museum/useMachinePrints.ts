@@ -9,6 +9,7 @@ const NOTE_MS = 8000;
 const PAGES = 12;
 
 interface Listed { id: string; pages?: number }
+const pictured = async (file: Blob) => ({ file, picture: await createImageBitmap(file) });
 
 /** Watches what the machines of a room print while one is in it, and lays it in their printers. Tells
  *  whoever sits at one of them when a printout has come. */
@@ -53,7 +54,7 @@ export function useMachinePrints({ hall, open, machines, using }: {
       if (last.id === before) return;
       const paper: Printout = last.pages === undefined ? await (await get(`${address}/${last.id}`)).text()
         : await Promise.all(Array.from({ length: Math.min(PAGES, last.pages) }, async (_, i) => (
-          createImageBitmap(await (await get(`${address}/${last.id}/${i + 1}`)).blob()))));
+          pictured(await (await get(`${address}/${last.id}/${i + 1}`)).blob()))));
       if (ending.signal.aborted) return;
       hall.current?.manuals.paperwork.show(station, last.id, paper, before !== undefined);
       if (before !== undefined) setPrinted({ id: last.id, by: printer });

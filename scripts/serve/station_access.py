@@ -35,7 +35,7 @@ from static_files import MIME
 
 _ID = "([a-z0-9][a-z0-9-]*)"
 _USES = re.compile(
-    rf"/(?:signal/{_ID}\.json|webrtc/{_ID}/offer|restore/{_ID}/?|prints/{_ID}(?:\.[a-z0-9]+)?(?:/.*)?|mfp/{_ID}/.*)"
+    rf"/(?:signal/{_ID}\.json|webrtc/{_ID}/offer|restore/{_ID}/?|prints/{_ID}(?:\.[a-z0-9]+)?(?:/.*)?|sounding/{_ID}|mfp/{_ID}/.*)"
 )
 
 

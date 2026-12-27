@@ -20,7 +20,7 @@ import { endVitals } from './vitals';
 import { oneStreamUrl, readOneStream } from './serverStreams';
 import { inputContext, inputOpened } from './inputAck';
 import {
-  CLOSED_PREFIX, NO_ANSWER, UNOPENED_PREFIX, closeContext, describeCleanClose, describeCloseError,
+  CLOSED_PREFIX, NO_ANSWER, NO_DECODE, UNOPENED_PREFIX, closeContext, describeCleanClose, describeCloseError,
 } from './closeReason';
 import { transportRoute } from '../transportRoute';
 
@@ -103,7 +103,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
         if (!support.supported) {
           this.decoderUnsupportedReason = 'codec-unsupported';
           this.banner = 'decoder-unsupported';
-          this.stats.lastError = `the browser does not support the advertised video codec (${sig.video.codec})`;
+          this.stats.lastError = `${NO_DECODE} (${sig.video.codec})`;
           logClientEvent('decoder-unsupported', `codec=${sig.video.codec}`);
           this.emitNoVideo('capability');
           this.setState(false, this.stats.lastError);
@@ -185,7 +185,7 @@ export async function connectImpl(this: StreamClient): Promise<void> {
     // has settled, because before that there is no connection to describe and
     // `getStats()` has nothing to report. Never throws: a UA without
     // `getStats` records that fact and carries the endpoint alone.
-    try { setTransportFacts(sig.url, wt, () => this.lastRtt, dgOpened.facts); } catch { /* instrumentation never breaks a connect */ }
+    if (!this.cfg.aside) try { setTransportFacts(sig.url, wt, () => this.lastRtt, dgOpened.facts); } catch { /* instrumentation never breaks a connect */ }
     this.armNoVideoTelemetry();
     // Belt-and-braces: if a session still comes up poisoned (the pre-ready
     // attach lost an unknown variant of the race), detect + rebuild it.
@@ -428,7 +428,7 @@ export async function handleStreamImpl(this: StreamClient, rs: ReadableStream<Ui
 /** Surface one terminal state for a transport that has become unusable even
  *  though Firefox/QUIC has not settled `wt.closed` yet. The React hook owns the
  *  retry and will dispose this client after receiving onState(false). */
-export function dropStaleSessionImpl(this: StreamClient, reason: 'ping-timeout' | 'stream-stalled' | 'input-lost', detail: string) {
+export function dropStaleSessionImpl(this: StreamClient, reason: 'ping-timeout' | 'stream-stalled' | 'input-lost' | 'no-decode', detail: string) {
   if (this.disposed || this.transportDown || !this.wt) return;
   this.transportDown = true;
   this.exitReason = reason;
@@ -450,11 +450,11 @@ export function disposeImpl(this: StreamClient): void {
   this.wtReady = false;
   // Stop the transport-stats poll and forget this connection, so a reconnect's
   // spans never carry the previous connection's RTT or id (transportFacts.ts).
-  clearTransportFacts();
+  if (!this.cfg.aside) clearTransportFacts();
   // Flush the last vitals samples and forget this station's envelope. The
   // final minute before a session is torn down is the minute an investigation
   // wants most, and without this it dies in the tab with the client.
-  endVitals();
+  if (!this.cfg.aside) endVitals();
   if (this.ffStallTimer) { clearInterval(this.ffStallTimer); this.ffStallTimer = 0; }
   if (this.noVideoTimer) { clearTimeout(this.noVideoTimer); this.noVideoTimer = 0; }
   if (this.lifecycleHooksInstalled) {

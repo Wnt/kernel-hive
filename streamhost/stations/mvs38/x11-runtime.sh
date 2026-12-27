@@ -5,8 +5,13 @@
 #
 # IBM OS/VS2 MVS 3.8j (1981 service level) on an emulated IBM System/370 under
 # Hercules, packaged as the TK5 distribution. No QEMU, no MAME, no checkpoint:
-# the exhibit is a mainframe emulator plus one 3270 terminal, and reset =
-# relaunch from the pristine TK5 DASD volumes.
+# the exhibit is a mainframe emulator plus one 3270 terminal.
+#
+# RESET. An IPL and the logon take over a minute, so a second machine boots while
+# the visitor uses this one and waits frozen at the ISPF menu; a reset puts it in
+# the first one's place (scripts/lib/station-spare.sh). With no spare this script
+# boots one from the pristine TK5 DASD volumes, as it does for the spare itself,
+# when it runs as `x11-runtime.sh --spare` in the spare's own unit.
 #
 # CONTAINMENT (docs/lab/record-wave/HOST-APP-CONTAINER-CONTRACT.md, the proven
 # medley/vision/lisa/perq/vax43bsd shape): Hercules, Xvfb and the visitor's
@@ -40,6 +45,7 @@ PORT="${MVS38_PORT:-3270}"
 ROOTFS="${MVS38_ROOTFS:-$ASSETS/rootfs}"
 UIDBASE="${MVS38_UIDBASE:-2097152}"
 SOCKDIR="${MVS38_X11_SOCKDIR:-/run/streamhost/x11/$TILE}"
+MACHINE="kh-$TILE"
 TK5="$ASSETS/tk5"
 BIN="$TK5/hercules/linux/64/bin/hercules"
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -48,9 +54,15 @@ SHARED="$HERE/shared-terminal-runtime.sh"
 SESSION="$HERE/x3270-session.sh"
 LOGO="$HERE/herclogo.txt"
 PASSFILE="${MVS38_TSO_PASS_FILE:-$ASSETS/tso.pass}"
-PIDFILE="$BASE/mame.pid" # the x11-runtime pidfile name, not a MAME claim
-XPIDFILE="$BASE/xvfb.pid"
-NPIDFILE="$BASE/nspawn.pid"
+M="$BASE" # where the machine being booted keeps its files
+MODE=''
+if [ "${1:-}" = --spare ]; then
+  M="$BASE/spare"
+  MODE=spare
+fi
+PIDFILE="$M/mame.pid" # the x11-runtime pidfile name, not a MAME claim
+XPIDFILE="$M/xvfb.pid"
+NPIDFILE="$M/nspawn.pid"
 XSOCK="/tmp/.X11-unix/X${DISP#:}"
 WINTITLE="${MVS38_WINTITLE:-MVS 3.8j}"
 FONT="${MVS38_FONT:-3270-20}"
@@ -90,6 +102,26 @@ for f in "$INNER" "$SHARED" "$SESSION" "$LOGO"; do
   }
 done
 
+# shellcheck source=/dev/null
+. /usr/local/lib/nspawn-unix-export.sh || {
+  echo "mvs38[$TILE]: /usr/local/lib/nspawn-unix-export.sh missing — box-deploy --apply installs it" >&2
+  exit 1
+}
+# The spare is made from the same scripts, settings and disks as the station, or not used.
+SPARE_TILE="$TILE"
+SPARE_BASE="$BASE"
+SPARE_OWNER="${MVS38_SPARE_OWNER:-streamhost@$TILE.service}"
+SPARE_ENV="${MVS38_SPARE_ENV:-$BASE/station.env}"
+SPARE_STAMP="$({
+  cat "$0" "$INNER" "$SHARED" "$SESSION" "$LOGO" "$SPARE_ENV" "$PASSFILE" 2>/dev/null || true
+  stat -c '%n %s %Y' "$TK5"/dasd/* "$TK5"/conf/* "$TK5"/scripts/* "$BIN" "$ROOTFS" "$ROOTFS/usr/bin"
+} | sha256sum | cut -d' ' -f1)"
+# shellcheck source=/dev/null
+. "${MVS38_SPARE_LIB:-/usr/local/lib/station-spare.sh}" || {
+  echo "mvs38[$TILE]: /usr/local/lib/station-spare.sh missing — box-deploy --apply installs it" >&2
+  exit 1
+}
+
 # --- reap: Hercules by exe (scoped to this station's asset dir, which is bound
 # at its host path inside the container so /proc/<pid>/exe agrees), then any
 # supervisor left over. SIGCONT before TERM — a SIGSTOPped emulator never
@@ -107,7 +139,12 @@ station_vm_pids() {
     -printf '%h\n' 2>/dev/null |
     sed 's#^/proc/##' |
     grep -E '^[0-9]+$' |
-    grep -vx "$$" || true
+    grep -vx "$$" |
+    while read -r p; do
+      # The spare's Hercules runs the same file: each machine sees only its own.
+      if spare_owns "$p"; then w=spare; else w=''; fi
+      [ "$w" != "$MODE" ] || echo "$p"
+    done || true
 }
 pidfile_alive() { # $1 pidfile $2 expected exe basename
   local p exe
@@ -143,33 +180,91 @@ reap_previous() {
   [ -z "$(station_vm_pids)" ]
 }
 
-# Stop the previous container cleanly (init SIGKILLed, nspawn then unmounts its own
-# unix-export), and record its init for the sweep below. scripts/lib/nspawn-unix-export.sh.
-# shellcheck source=/dev/null
-. /usr/local/lib/nspawn-unix-export.sh || {
-  echo "mvs38[$TILE]: /usr/local/lib/nspawn-unix-export.sh missing — box-deploy --apply installs it" >&2
-  exit 1
+# --- what the station publishes: the X socket of the machine in use.
+show_machine() { # $1 its socket dir
+  if [ -e "$XSOCK" ] && [ ! -L "$XSOCK" ]; then
+    echo "mvs38[$TILE]: $XSOCK exists and is not our symlink — display $DISP is someone else's" >&2
+    return 1
+  fi
+  mkdir -p /tmp/.X11-unix
+  ln -sfn "$1/X${DISP#:}" "$XSOCK"
 }
-PREV_INIT="$(nspawn_init_pids "$(cat "$NPIDFILE" 2>/dev/null || true)")"
-nspawn_stop_container "$(cat "$NPIDFILE" 2>/dev/null || true)" || true
-reap_previous || {
-  echo "mvs38[$TILE]: previous Hercules still alive after SIGKILL:" \
-    "$(station_vm_pids | tr '\n' ' ')— refusing to start a second one" >&2
-  exit 1
+
+# Every machine has the same display number inside its container, so a command for
+# one machine sees that machine's socket dir as /tmp/.X11-unix, in a mount namespace
+# of its own.
+onx() {
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  unshare -m --propagation private sh -c 'mount --bind "$1" /tmp/.X11-unix && shift && exec "$@"' sh "$SOCKDIR" "$@"
 }
-rm -f "$PIDFILE" "$XPIDFILE" "$NPIDFILE"
+
+next_spare() {
+  spare_start "$HERE/x11-runtime.sh" ||
+    echo "mvs38[$TILE]: WARNING — no spare was started; the next reset is a cold IPL" >&2
+}
+
+# The spare was at the ISPF menu when it was frozen. Is it still, now that it runs?
+spare_at_menu() {
+  local h
+  h="$(cat "$BASE/spare/mame.pid")"
+  # shellcheck disable=SC2034 # a counter
+  for i in 1 2 3; do
+    timeout 5 nsenter -t "$h" -m -p -u -i -n -- x3270if -t "${MVS38_SCRIPT_PORT:-4001}" 'Ascii()' 2>/dev/null |
+      grep -q 'ISPF primary option menu' && return 0
+    sleep 0.5
+  done
+  return 1
+}
+
+if [ "$MODE" != spare ]; then
+  # Stop the previous container cleanly (init SIGKILLed, nspawn then unmounts its own
+  # unix-export), and record its init for the sweep below. scripts/lib/nspawn-unix-export.sh.
+  PREV_INIT="$(nspawn_init_pids "$(cat "$NPIDFILE" 2>/dev/null || true)")"
+  nspawn_stop_container "$(cat "$NPIDFILE" 2>/dev/null || true)" || true
+  reap_previous || {
+    echo "mvs38[$TILE]: previous Hercules still alive after SIGKILL:" \
+      "$(station_vm_pids | tr '\n' ' ')— refusing to start a second one" >&2
+    exit 1
+  }
+  rm -f "$PIDFILE" "$XPIDFILE" "$NPIDFILE"
+  # shellcheck disable=SC2086 # PREV_INIT is a pid list
+  nspawn_sweep_init $PREV_INIT || exit 1
+  rm -rf "$BASE"/work.old.*
+  [ ! -e "$BASE/work" ] || mv "$BASE/work" "$BASE/work.old.$$"
+
+  if spare_take spare_at_menu; then
+    # Renames: the container's binds and the log stay with their inodes, and kh-prints
+    # reads work/ by its path and follows no symlink.
+    for f in work mvs38.log nspawn.pid xvfb.pid sockdir mame.pid; do
+      mv "$BASE/spare/$f" "$BASE/$f"
+    done
+    show_machine "$(cat "$BASE/sockdir")" || exit 1
+    spare_taken
+    echo "mvs38[$TILE]: hercules=$(cat "$PIDFILE") nspawn=$(cat "$NPIDFILE") display=$DISP (the spare, at the ISPF menu)"
+    next_spare
+    rm -rf "$BASE"/work.old.* &
+    exit 0
+  fi
+  rm -rf "$BASE"/work.old.*
+else
+  SPARE_UNIT="$(basename "$(spare_cgroup "$$")")"
+  # Let the visitor who has just come have the box first.
+  sleep "${MVS38_SPARE_DELAY_S:-10}"
+fi
+
+# Two machines can be up at once: the second takes the other name and socket dir.
+if [ -n "$(nspawn_live_pids "$MACHINE")" ]; then
+  MACHINE="$MACHINE-b"
+  SOCKDIR="$SOCKDIR-b"
+fi
 
 # --- host side of the X socket dir, owned by the container's root.
 mkdir -p "$SOCKDIR"
 chown "$UIDBASE:$UIDBASE" "$SOCKDIR"
 chmod 1777 "$SOCKDIR"
 rm -f "$SOCKDIR/X${DISP#:}"
-if [ -e "$XSOCK" ] && [ ! -L "$XSOCK" ]; then
-  echo "mvs38[$TILE]: $XSOCK exists and is not our symlink — display $DISP is someone else's" >&2
-  exit 1
-fi
-mkdir -p /tmp/.X11-unix
-ln -sfn "$SOCKDIR/X${DISP#:}" "$XSOCK"
+echo "$SOCKDIR" >"$M/sockdir"
+[ "$MODE" = spare ] || show_machine "$SOCKDIR" || exit 1
 
 # --- pristine per-launch state. work/tk5 is a HYBRID tree: the inert 254 MB of
 # it (the Hercules build, the docs, the optional Packages) are SYMLINKS into the
@@ -177,11 +272,11 @@ ln -sfn "$SOCKDIR/X${DISP#:}" "$XSOCK"
 # 270 MB of DASD volumes, and on this ZFS it is a block clone — MEASURED
 # 2026-09-20: `cp -a` of dasd/ is ~1.2 s and costs no space
 # (zpool feature@block_cloning = active). That is the whole reset cost.
-rm -rf "$BASE/work"
-mkdir -p "$BASE/work/tk5"
+rm -rf "$M/work"
+mkdir -p "$M/work/tk5"
 # read-only by nature: nothing under these is written by a running MVS.
 for d in hercules doc Packages jcl ctca_demo local_scripts; do
-  [ -e "$TK5/$d" ] && ln -sfn "$TK5/$d" "$BASE/work/tk5/$d"
+  [ -e "$TK5/$d" ] && ln -sfn "$TK5/$d" "$M/work/tk5/$d"
 done
 # herclogo.txt is OURS, not TK5's. Hercules paints this file on a 3270 the
 # moment it connects and before the guest writes anything, and the stock TK5
@@ -191,14 +286,14 @@ done
 # committed replacement keeps TK5's artwork and credits and the two facts that
 # belong to the emulated machine (device number and subchannel), and states
 # nothing about the host.
-install -m 0444 "$LOGO" "$BASE/work/tk5/herclogo.txt"
+install -m 0444 "$LOGO" "$M/work/tk5/herclogo.txt"
 # written by MVS, by JES2 or by the TK5 scripts — real copies, every launch.
 for d in dasd log prt pch rdr tape conf scripts local_conf unattended; do
-  [ -e "$TK5/$d" ] && cp -a "$TK5/$d" "$BASE/work/tk5/$d"
+  [ -e "$TK5/$d" ] && cp -a "$TK5/$d" "$M/work/tk5/$d"
 done
 # The guest gets no Hercules command interface (DIAGNOSE 8); TK5 ships it on.
-sed -i 's/^DIAG8CMD .*/DIAG8CMD DISABLE/' "$BASE/work/tk5/conf/tk5.cnf"
-grep -qx 'DIAG8CMD DISABLE' "$BASE/work/tk5/conf/tk5.cnf" || {
+sed -i 's/^DIAG8CMD .*/DIAG8CMD DISABLE/' "$M/work/tk5/conf/tk5.cnf"
+grep -qx 'DIAG8CMD DISABLE' "$M/work/tk5/conf/tk5.cnf" || {
   echo "mvs38[$TILE]: tk5.cnf has no DIAG8CMD line to turn off" >&2
   exit 1
 }
@@ -216,42 +311,38 @@ grep -qx 'DIAG8CMD DISABLE' "$BASE/work/tk5/conf/tk5.cnf" || {
   for _ in 1 2; do
     printf 'pause 2\n%s\n' '/$TPRT3,Q=AX' '/$PPRT1'
   done
-} >>"$BASE/work/tk5/scripts/local.rc"
-chown -R "$UIDBASE:$UIDBASE" "$BASE/work"
-chmod -R u+rwX "$BASE/work/tk5/dasd" "$BASE/work/tk5/log" "$BASE/work/tk5/prt" \
-  "$BASE/work/tk5/pch" "$BASE/work/tk5/rdr" "$BASE/work/tk5/tape"
-install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$INNER" "$BASE/work/nspawn-inner.sh"
-install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$SHARED" "$BASE/work/shared-terminal-runtime.sh"
-install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$SESSION" "$BASE/work/x3270-session.sh"
+} >>"$M/work/tk5/scripts/local.rc"
+chown -R "$UIDBASE:$UIDBASE" "$M/work"
+chmod -R u+rwX "$M/work/tk5/dasd" "$M/work/tk5/log" "$M/work/tk5/prt" \
+  "$M/work/tk5/pch" "$M/work/tk5/rdr" "$M/work/tk5/tape"
+install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$INNER" "$M/work/nspawn-inner.sh"
+install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$SHARED" "$M/work/shared-terminal-runtime.sh"
+install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$SESSION" "$M/work/x3270-session.sh"
 # The TSO password is box-local and NEVER in the repository (the playbook's
 # rule: no real credential in tracked source, docs, screenshots or logs). With
 # no such file the station still comes up — x3270-session.sh leaves the
 # terminal at the VTAM screen and says so — so a fresh clone is degraded, not
 # broken.
 if [ -s "$PASSFILE" ]; then
-  install -m 0600 -o "$UIDBASE" -g "$UIDBASE" "$PASSFILE" "$BASE/work/tso.pass"
+  install -m 0600 -o "$UIDBASE" -g "$UIDBASE" "$PASSFILE" "$M/work/tso.pass"
 else
   echo "mvs38[$TILE]: no TSO password at $PASSFILE — the exhibit will rest on the" \
     "VTAM screen instead of the ISPF primary option menu" >&2
 fi
 
-# Sweep any container init the reap above orphaned (a TERMed supervisor leaves its
-# stub init, `script` wrapper and Xvfb running), then wait out nspawn's
-# asynchronous unix-export teardown, force-clear a stale mount, and refuse if a
-# live container holds the name (scripts/lib/nspawn-unix-export.sh).
-# shellcheck disable=SC2086 # PREV_INIT is a pid list
-nspawn_sweep_init $PREV_INIT || exit 1
-nspawn_export_clear "kh-$TILE" || exit 1
+# Wait out nspawn's asynchronous unix-export teardown, force-clear a stale mount, and
+# refuse if a live container holds the name (scripts/lib/nspawn-unix-export.sh).
+nspawn_export_clear "$MACHINE" || exit 1
 
 nohup systemd-nspawn \
   --quiet --register=no --keep-unit --as-pid2 \
-  --machine="kh-$TILE" --uuid="$(printf '%032x' "$UIDBASE")" \
+  --machine="$MACHINE" --uuid="$(printf '%032x' "$UIDBASE")" \
   --directory="$ROOTFS" --volatile=overlay \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   --private-network \
   "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro="$TK5" \
-  --bind="$BASE/work:/work" \
+  --bind="$M/work:/work" \
   --bind="$SOCKDIR:/tmp/.X11-unix" \
   --setenv=SH_X11_DISPLAY="$DISP" \
   --setenv=MVS38_ASSETS="$ASSETS" \
@@ -264,7 +355,7 @@ nohup systemd-nspawn \
   --setenv=HOME=/work --setenv=TERM=vt100 \
   --kill-signal=SIGTERM --console=pipe \
   /work/nspawn-inner.sh \
-  >"$BASE/mvs38.log" 2>&1 </dev/null &
+  >"$M/mvs38.log" 2>&1 </dev/null &
 echo $! >"$NPIDFILE"
 nspawn_limit_userns "$(cat "$NPIDFILE")" || exit 1
 
@@ -278,13 +369,13 @@ HPID=""
 for _ in $(seq 1 "${MVS38_LAUNCH_TIMEOUT_S:-480}"); do
   kill -0 "$(cat "$NPIDFILE")" 2>/dev/null || {
     echo "mvs38[$TILE]: container died at launch — tail of mvs38.log:" >&2
-    tail -40 "$BASE/mvs38.log" >&2
-    tail -60 "$BASE/work/emulator.log" 2>/dev/null >&2 || true
+    tail -40 "$M/mvs38.log" >&2
+    tail -60 "$M/work/emulator.log" 2>/dev/null >&2 || true
     exit 1
   }
   HPID="$(station_vm_pids | head -1)"
   if [ -n "$HPID" ] && [ -S "$SOCKDIR/X${DISP#:}" ] &&
-    xwininfo -root -tree -display "$DISP" 2>/dev/null | grep -q "$WINTITLE"; then
+    onx xwininfo -root -tree -display "$DISP" 2>/dev/null | grep -q "$WINTITLE"; then
     break
   fi
   HPID=""
@@ -292,8 +383,8 @@ for _ in $(seq 1 "${MVS38_LAUNCH_TIMEOUT_S:-480}"); do
 done
 [ -n "$HPID" ] || {
   echo "mvs38[$TILE]: no 3270 window — tail of mvs38.log:" >&2
-  tail -40 "$BASE/mvs38.log" >&2
-  tail -60 "$BASE/work/emulator.log" 2>/dev/null >&2 || true
+  tail -40 "$M/mvs38.log" >&2
+  tail -60 "$M/work/emulator.log" 2>/dev/null >&2 || true
   exit 1
 }
 
@@ -313,17 +404,17 @@ done
 # black 3270.
 export DISPLAY="$DISP"
 nlit() {
-  xwd -display "$DISP" -root -silent 2>/dev/null |
+  onx xwd -display "$DISP" -root -silent 2>/dev/null |
     convert xwd:- -colorspace Gray -threshold 25% -format '%[fx:int(mean*w*h)]' info: 2>/dev/null || echo 0
 }
-WIN="$(xdotool search --name "$WINTITLE" 2>/dev/null | head -1 || true)"
+WIN="$(onx xdotool search --name "$WINTITLE" 2>/dev/null | head -1 || true)"
 if [ -n "$WIN" ]; then
   # The window is in the tree before it is viewable, and X refuses focus to a
   # window that is not viewable. Repeat until the server reports the focus here.
   focused=0
   for _ in $(seq 1 40); do
-    xdotool windowfocus "$WIN" 2>/dev/null || true
-    [ "$(xdotool getwindowfocus 2>/dev/null || true)" = "$WIN" ] && focused=1 && break
+    onx xdotool windowfocus "$WIN" 2>/dev/null || true
+    [ "$(onx xdotool getwindowfocus 2>/dev/null || true)" = "$WIN" ] && focused=1 && break
     sleep 0.25
   done
   [ "$focused" = 1 ] ||
@@ -332,7 +423,7 @@ if [ -n "$WIN" ]; then
   # 3270-20 is not a size the launcher can predict — and with no window manager
   # in the container nothing else will place it, so it would otherwise sit at
   # +0+0 with the black root filling the bottom right of every frame.
-  read -r WW WH < <(xdotool getwindowgeometry --shell "$WIN" 2>/dev/null |
+  read -r WW WH < <(onx xdotool getwindowgeometry --shell "$WIN" 2>/dev/null |
     sed -n 's/^WIDTH=//p;s/^HEIGHT=//p' | paste -sd' ')
   if [ -n "${WW:-}" ] && [ -n "${WH:-}" ]; then
     RW="${GEOM%x*}"
@@ -341,7 +432,7 @@ if [ -n "$WIN" ]; then
     Y=$(((RH - WH) / 2))
     [ "$X" -lt 0 ] && X=0
     [ "$Y" -lt 0 ] && Y=0
-    xdotool windowmove "$WIN" "$X" "$Y" 2>/dev/null || true
+    onx xdotool windowmove "$WIN" "$X" "$Y" 2>/dev/null || true
     echo "mvs38[$TILE]: 3270 window ${WW}x${WH} centred at +${X}+${Y} on $GEOM"
   fi
 fi
@@ -373,7 +464,7 @@ prev=-1
 same=0
 for _ in $(seq 1 "${MVS38_PANEL_TRIES:-600}"); do
   sleep 0.5
-  [ -f "$BASE/work/logon.ok" ] || continue
+  [ -f "$M/work/logon.ok" ] || continue
   got="$(nlit)"
   if [ "$got" -ge "$FLOOR" ]; then
     if [ "$got" = "$prev" ]; then
@@ -389,11 +480,8 @@ if [ "$got" -ge "$FLOOR" ]; then
   echo "mvs38[$TILE]: ISPF primary option menu on the framebuffer ($got lit px, floor $FLOOR)"
 else
   echo "mvs38[$TILE]: WARNING — the rest scene is not the ISPF menu (lit px $got," \
-    "wanted $FLOOR; logon.ok $([ -f "$BASE/work/logon.ok" ] && echo present || echo absent))" >&2
+    "wanted $FLOOR; logon.ok $([ -f "$M/work/logon.ok" ] && echo present || echo absent))" >&2
 fi
-
-grep -q 'HASP000 .* Q=AX' "$BASE/work/emulator.log" ||
-  echo "mvs38[$TILE]: WARNING — JES2 has not given the 3211 class A: most jobs will not print on it" >&2
 
 echo "$HPID" >"$PIDFILE"
 XV=""
@@ -405,17 +493,21 @@ done
 [ -n "$XV" ] && echo "$XV" >"$XPIDFILE"
 echo "mvs38[$TILE]: hercules=$HPID xvfb=${XV:-?} nspawn=$(cat "$NPIDFILE") display=$DISP geom=$GEOM cnslport=$PORT uidbase=$UIDBASE (contained relaunch from the pristine TK5 DASD)"
 
-# Standby: freeze Hercules once the logon panel has settled; the daemon owns
-# the steady state via SH_IDLE_PAUSE_PIDFILE and SIGCONTs on the first session.
-# A frozen System/370 costs no core between visitors.
-if [ -n "${SH_IDLE_PAUSE_PIDFILE:-}" ] && [ "${SH_IDLE_PAUSE_SECS:-60}" != 0 ]; then
-  (
-    sleep "${MVS38_STANDBY_DELAY_S:-45}"
-    p="$(cat "$PIDFILE" 2>/dev/null || true)"
-    [ -n "$p" ] || exit 0
-    exe="$(readlink "/proc/$p/exe" 2>/dev/null)"
-    [ "${exe% (deleted)}" = "$BIN" ] || exit 0
-    kill -STOP "$p" 2>/dev/null &&
-      echo "mvs38[$TILE]: standby — frozen at the TSO logon panel (pid $p; first session wakes it)"
-  ) &
+# The daemon freezes Hercules when nobody is here (SH_IDLE_PAUSE_*); this script does not:
+# after a quick reset the visitor is back long before a delayed freeze would land.
+if [ "$MODE" != spare ]; then
+  next_spare
+  exit 0
 fi
+# From here a reset may take this machine. It is frozen when scripts/local.rc has given
+# the 3211 its classes, which happens about 50 s after TSO is up.
+spare_ready
+for _ in $(seq 1 120); do
+  spare_waiting || exit 0
+  [ "$(grep -c 'HASP000 .* Q=AX' "$M/work/emulator.log" 2>/dev/null || true)" != 2 ] || break
+  sleep 1
+done
+grep -q 'HASP000 .* Q=AX' "$M/work/emulator.log" 2>/dev/null || ! spare_waiting ||
+  echo "mvs38[$TILE]: WARNING — JES2 has not given the 3211 class A: most jobs will not print on it" >&2
+sleep 5
+spare_keep

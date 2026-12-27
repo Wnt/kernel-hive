@@ -182,10 +182,5 @@
   },
   "notes": [
     "OS/2, DeScribe and the ROMs are not in the repo; docs/guests/ps2m80.md has the hash of the disk image."
-  ],
-  "listing": {
-    "state": "hidden",
-    "reason": "New: the hall thread lists it after its test in a browser.",
-    "since": "2026-12-26"
-  }
+  ]
 }

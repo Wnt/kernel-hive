@@ -202,6 +202,16 @@ describe('what opens on a model', () => {
     expect(node('tray_cd').position.z).toBe(200);
   });
 
+  it('goes with its machine', () => {
+    const { model, parts, whose } = tower();
+    parts.forgetMachine({});
+    expect(parts.has(model)).toBe(true);
+    parts.tell(whose, true, said(['hd']));
+    parts.forgetMachine(whose);
+    expect(parts.has(model)).toBe(false);
+    expect(parts.tell(whose, true, said(['hd']))).toBe(false);
+  });
+
   it('a door and its arm move with one press on either', () => {
     const { parts, whose, node, wait } = tower();
     const turned = () => ['door_front', 'door_arm'].map((name) => Math.round((2 * Math.acos(Math.min(1, node(name).quaternion.w)) * 180) / Math.PI));

@@ -30,6 +30,8 @@ import { logClientEvent, isVerboseDebug } from '../clientDebug';
 import { codecStringFor } from './format';
 import { isStaleAu } from './auGate';
 import { inputAcked } from './inputAck';
+import { NO_DECODE } from './closeReason';
+import { transportRoute } from '../transportRoute';
 import { readLamps } from './lamps';
 import { DECODER_FAIL_THRESHOLD, IS_FIREFOX } from './constants';
 import { isSoftwareDecodeLatched, latchSoftwareDecode } from './softwareDecodeLatch';
@@ -119,7 +121,7 @@ export async function handleParamsStreamImpl(this: StreamClient, br: ByteReader)
     const frameId = dv.getUint32(0, true);
     const traceId = bytesToHex(b.subarray(4, 20));
     const spanId = bytesToHex(b.subarray(20, 28));
-    noteFrameMark(frameId, traceId, spanId, this.stationId);
+    if (!this.cfg.aside) noteFrameMark(frameId, traceId, spanId, this.stationId);
   } else if (subtype === 4) {
     // Which of this browser's input streams the daemon has (inputAck.ts).
     const bits = await br.readU8();
@@ -143,6 +145,18 @@ export function pickAccelImpl(this: StreamClient): 'prefer-hardware' | 'no-prefe
   return this.hwDecodeOk === true && !this.hwFellBack ? 'prefer-hardware' : 'no-preference';
 }
 
+/** A decoder that has never given a frame and refuses the video is no path at
+ *  all: end the session so that the page moves to WebRTC (transportRoute.ts).
+ *  An asynchronous NotSupportedError without a hardware preference is final;
+ *  anything else has to repeat, for a broken stream can fail once. */
+function leaveUselessDecoder(client: StreamClient, msg: string) {
+  if (client.stats.framesDecoded > 0 || !transportRoute.canMove) return;
+  const refused = msg.startsWith('NotSupportedError') && client.pickAccel() === 'no-preference';
+  if (!refused && !client.decoderFailed) return;
+  // After the decoder callback that brought us here has cleaned up.
+  queueMicrotask(() => client.dropStaleSession('no-decode', `${NO_DECODE} (${msg})`));
+}
+
 /** Record a configure/decode failure: count it, surface it (console max 1/s,
  *  metrics, telemetry) and latch 'decoder-failed' after 3 consecutive
  *  failures with zero output frames (the output callback resets the run). */
@@ -151,6 +165,7 @@ export function noteDecodeFailureImpl(this: StreamClient, msg: string) {
   this.lastDecodeError = msg;
   this.consecutiveDecodeFails++;
   if (this.consecutiveDecodeFails >= DECODER_FAIL_THRESHOLD) this.decoderFailed = true;
+  leaveUselessDecoder(this, msg);
   // console + telemetry throttled to max 1/s (counters still track every
   // failure; the emitted detail carries the consecutive count).
   const now = performance.now();
@@ -216,7 +231,7 @@ export function setupVideoDecoderImpl(this: StreamClient) {
       // call, so wrapping it is a real paint measurement, not a guess — no
       // separate hook into the paint sink was needed.
       try { this.cfg.onVideoFrame(frame); } catch { try { frame.close(); } catch { /* noop */ } }
-      noteDecoded(ts, now, performance.now());
+      if (!this.cfg.aside) noteDecoded(ts, now, performance.now());
     },
     error: (e) => {
       this.stats.lastError = `decode: ${String(e)}`;
@@ -373,7 +388,7 @@ export function feedVideoAUImpl(this: StreamClient, bytes: Uint8Array) {
   // (if one ever names this frame_id) will later pair with a decode+paint
   // pair to emit real spans from.
   const arrivedAt = performance.now();
-  noteReceived(frameId, arrivedAt);
+  if (!this.cfg.aside) noteReceived(frameId, arrivedAt);
   // LOSS ACCOUNTING RUNS BEFORE THE DECODE GATE (lossLedger.ts). An AU the
   // decoder must refuse as stale still PROVES it was not lost in transit, and
   // per-AU uni-streams complete out of order often enough that billing the hole
@@ -445,7 +460,7 @@ export function feedVideoAUImpl(this: StreamClient, bytes: Uint8Array) {
   }
   // Return-path tracing: `ts` is the only join key the output callback below
   // gets back from WebCodecs, so record frameId against it now.
-  noteDecodeSubmit(frameId, ts, submitAt);
+  if (!this.cfg.aside) noteDecodeSubmit(frameId, ts, submitAt);
   try {
     this.videoDecoder.decode(new EncodedVideoChunk({
       type: isKey ? 'key' : 'delta',

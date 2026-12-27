@@ -5,6 +5,8 @@ import type { Board } from './boardTypes';
 import { ARCHIMEDES, BBC, CPC, DRAGON, ORIC } from './britishBoards';
 import { BEBOX, COMPAQ_386, COMPAQ_INTERNET, COMPAQ_RT101, HP_KU0316, K380, KB216, KB7953, MODEL_F, QUIETKEY_LIGHT, THINKPAD } from './morePcBoards';
 import { COMPAQ, GATEWAY, MODEL_M, QUIETKEY } from './pcBoards';
+import { CDC6600, DIALOGUE_80, SOROBAN, TELETYPE_33, TRS80, VT340 } from './firstBoards';
+import { APPLE_ALUMINIUM, APPLE_WHITE } from './laterMacBoards';
 import { C128, C64, PLUS4, VIC20 } from './commodoreBoards';
 import { APPLE_PRO, EXTENDED_II, LISA, M0110 } from './macBoards';
 import { NMS8250, NMS8250_SYMBOS, SV328, SVI728, SVI738, TURBO_R } from './msxBoards';
@@ -12,20 +14,20 @@ import { KAYPRO, KC85, MPF2, SAM } from './otherBoards';
 import { CBM610, CBM8032, PET2001 } from './petBoards';
 import { QL, SPECTRUM, ZX81 } from './sinclairBoards';
 import { IBM3278, VIP7801, VT100, VT52 } from './terminalBoards';
-import { FM_TOWNS, HP_ENHANCED, NEWS, NEXT, SGI_AT101, SGI_INDY, SUN_TYPE_5, SUN_TYPE_7 } from './workstationBoards';
+import { FM_TOWNS, HP_ENHANCED, NEWS, NEXT, SGI_AT101, SGI_GRANITE, SGI_INDY, SGI_SLATE, SUN_TYPE_5, SUN_TYPE_7 } from './workstationBoards';
 import { ALTO, PERQ, STAR, XEROX_1186, XEROX_6085 } from './xeroxBoards';
 
 /** The machines whose model stands behind one of these keyboards. The others have the page's own (OnScreenKeyboard). */
 const STATIONS: [Board, string[]][] = [
-  [MODEL_M, ['win311', 'freedos', 'os2warp', 'aix432', 'p5550q', 'pcgeos', 'minix2']],
+  [MODEL_M, ['win311', 'freedos', 'os2warp', 'aix432', 'p5550q', 'pcgeos', 'minix2', 'ps2m80']],
   [GATEWAY, ['win95', 'slackware', 'magiccap', 'tinycore']],
-  [COMPAQ, ['win2000', 'reactos', 'chokanji', 'tru64', 'w2kalpha']],
+  [COMPAQ, ['win2000', 'reactos', 'chokanji', 'tru64', 'w2kalpha', 'proliant380']],
   [QUIETKEY, ['winxp', 'ubuntu', 'freebsd411', 'helenos', 'kolibrios', 'aros']],
   [HP_KU0316, ['pcbsd', 'redstar2', 'redstar3', 'templeos', 'toaruos', 'alpine', 'qnx', 'openvms']],
   [QUIETKEY_LIGHT, ['rhapsody', 'debian22', 'suse64', 'redhat62']],
   [KB7953, ['netbsd14', 'nt4', 'oberon']],
   [COMPAQ_386, ['xenix', 'linux012', 'os213']],
-  [COMPAQ_RT101, ['nt351']],
+  [COMPAQ_RT101, ['nt351', 'palmpc']],
   [COMPAQ_INTERNET, ['win98se']],
   [BEBOX, ['beos']],
   [MODEL_F, ['vision', 'msdoswin1', 'bootos']],
@@ -67,12 +69,16 @@ const STATIONS: [Board, string[]][] = [
   [MPF2, ['mpf2']],
   [M0110, ['macsys1']],
   [LISA, ['lisa']],
-  [EXTENDED_II, ['aux', 'macos753']],
-  [APPLE_PRO, ['macos9', 'macosx']],
+  [EXTENDED_II, ['aux', 'macos753', 'g3aio']],
+  [APPLE_PRO, ['macos9', 'macosx', 'g4cube']],
+  [APPLE_WHITE, ['g5']],
+  [APPLE_ALUMINIUM, ['xserve']],
   [HP_ENHANCED, ['hpuxvue', 'c3700']],
   [SGI_AT101, ['irix']],
   [SGI_INDY, ['indyr4400']],
-  [SUN_TYPE_5, ['sunos414', 'v120', 'ultra80']],
+  [SGI_GRANITE, ['o2', 'octane']],
+  [SGI_SLATE, ['fuel']],
+  [SUN_TYPE_5, ['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45']],
   [SUN_TYPE_7, ['solaris']],
   [NEXT, ['nextstep']],
   [NEWS, ['newsos']],
@@ -86,6 +92,12 @@ const STATIONS: [Board, string[]][] = [
   [VT52, ['its']],
   [VIP7801, ['multics']],
   [IBM3278, ['mvs38']],
+  [DIALOGUE_80, ['crayconsole', 'craystation']],
+  [VT340, ['besm6']],
+  [CDC6600, ['cdc6600']],
+  [SOROBAN, ['pdp1']],
+  [TELETYPE_33, ['pdp7']],
+  [TRS80, ['trs80m3']],
 ];
 const BOARDS = new Map(STATIONS.flatMap(([board, ids]) => ids.map((id) => [id, board] as const)));
 

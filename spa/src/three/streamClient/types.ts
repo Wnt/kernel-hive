@@ -88,6 +88,7 @@ export type StreamDecoderUnsupportedReason = 'api-unavailable' | 'codec-unsuppor
  *                          the server, e.g. the streamhost service stopped).
  *   - 'stream-stalled'  — WT stayed open but the keyframe heartbeat stopped
  *                          producing decoded frames (dead encoder/session).
+ *   - 'no-decode'       — this browser's decoder refuses the video;
  *   - 'input-lost'      — the daemon never got this browser's key and button
  *                          streams (inputAck.ts); the page changes path.
  *   - 'device-sleep'    — the local device slept / was backgrounded (derived by the
@@ -99,6 +100,7 @@ export type StreamExitReason =
   | 'ping-timeout'
   | 'stream-stalled'
   | 'input-lost'
+  | 'no-decode'
   | 'device-sleep'
   | 'server-finished';
 
@@ -217,6 +219,9 @@ export interface StreamClientConfig {
    *  (docs/ANALYTICS.md §8.1) — never a key or a coordinate, just which
    *  exhibit a sampled `input.edge` trace belongs to. */
   osId?: string;
+  /** It runs beside the session the visitor uses. Vitals, transport facts and frame
+   *  traces know one session a page, so this one leaves them alone. */
+  aside?: boolean;
   /** Called for every decoded frame. OWNERSHIP TRANSFERS: the callee closes it. */
   onVideoFrame: (frame: VideoFrame) => void;
   /** Guest resolution changed (drives letterbox math + aspect). */

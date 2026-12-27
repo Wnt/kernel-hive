@@ -39,6 +39,11 @@ export default function TakeApart({ hall, part, station, name, unit, onClose }: 
   return (
     <section aria-label={`Taking apart: ${name}`}>
       <div className="museum-corner">
+        {state === 'open' && (
+          <button type="button" className="museum-icon" aria-label="The other side" title="The other side" onClick={() => hall.bench.otherSide()}>
+            <Icon name="around" />
+          </button>
+        )}
         <button type="button" className="museum-icon" aria-label="Put it together" title="Put it together" onClick={onClose}>
           <Icon name="together" />
         </button>
