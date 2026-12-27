@@ -381,6 +381,9 @@ const POSTER_INDEX = {
   "svi738": {
     "hero": "/posters/svi738/desktop.webp"
   },
+  "symbolics": {
+    "hero": "/posters/symbolics/desktop.webp"
+  },
   "symbos": {
     "hero": "/posters/symbos/desktop.webp"
   },

@@ -221,6 +221,7 @@ MANIFEST=(
   "ultra45        |tiles/ultra45.sh                                      |streamhost/assets/ultra45   |licensed    |~1m                                    |supplied                     |ultra45-base.qcow2 (Solaris 10 6/06, Java Desktop System), hash verified; carried in by hand, the checkpoint is taken by docs/guests/ultra45.md"
   "blade1000      |tiles/blade1000.sh                                    |streamhost/assets/blade1000 |licensed    |~1m                                    |supplied                     |blade1000-base.qcow2 (Solaris 8 7/03 with CDE), hash verified; carried in by hand, the checkpoint is taken by docs/guests/blade1000.md"
   "xserve         |tiles/xserve.sh                                       |streamhost/stations/xserve  |licensed    |~1m                                    |supplied                     |disk.qcow2 (Mac OS X Server 10.5) with its checkpoint; installed by hand, private to the box"
+  "symbolics      |tiles/symbolics.sh                                    |assets/symbolics            |licensed    |~1m                                    |supplied                     |the xl1200-emu binary, the boot ROM and the Genera 8.3 disk with the museum additions, hashes verified; the disk and the checkpoint are carried in by hand (docs/guests/symbolics.md)"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters
