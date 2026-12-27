@@ -361,7 +361,7 @@ export const atlasOf = (part: Pick<TourPart, 'lightWidth'>) => forPhone(part, 'a
 /** How far to the right and forward those come that lay their parts out wider or
  *  deeper than their hollow is at the back: to where the walls open. */
 const ROOM_APART: Record<string, [number, number]> = {
-  onyx: [0.9, 0.35], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [-0.45, 2.2], ibmz14: [0.45, 1.0],
+  onyx: [0.9, 0.35], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [-0.45, 2.2], ibmz14: [0, 1.3],
 };
 
 /** How far to the right and forward a machine moves to come apart, and turns. One that has a table
