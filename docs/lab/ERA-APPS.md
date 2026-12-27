@@ -69,8 +69,9 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
 | `tinycore` | Editor in the dock | The pointer needed a repair first, [tinycore.md](../guests/tinycore.md) |
 | `toaruos` | Terminal, then `bim letter.txt`; it has no graphical editor | |
-| `zxspectrum` | Power-on screen; RUN opens Tasword Two | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |
+| `zxspectrum` | Power-on screen; RUN opens a menu: Tasword Two and The Artist | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |
 | `zx81` | A seven-line drawing program to type in, on the paper guide | 1 KB holds nothing more, [zx81.md](../guests/zx81.md) |
+| `samcoupe` | Boot menu; `4`, about 20 s, then Enter: The Secretary | On its disk already, with no drawing program, [samcoupe.md](../guests/samcoupe.md) |
 | `amstradcpc` | Power-on screen; `RUN"PROTEXT` and `RUN"STUDIO` | `tiles/amstradcpc-disk.py`, [amstradcpc.md](../guests/amstradcpc.md) |
 | `sinclairql` | Start screen; `LRUN mdv1_quill` and `LRUN mdv2_easel` | `tiles/sinclairql-cartridges.py` and a new golden, [sinclairql.md](../guests/sinclairql.md) |
 | `cbm8032` | WordPro 4 and VisiCalc 1.70 on the disk in the drive: Shift+Esc, or `dload"visicalc"` | `tiles/cbm-apps.py`, [cbm8032.md](../guests/cbm8032.md) |
