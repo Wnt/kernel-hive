@@ -16,6 +16,7 @@ const NO_PORT: ScannerPort = {
   putOnGlass: () => Promise.resolve(false),
   loadFeeder: () => Promise.resolve(false),
   lay: () => Promise.resolve(false),
+  layPicture: () => Promise.resolve(null),
   settle: () => {},
   scan: () => Promise.resolve(false),
 };

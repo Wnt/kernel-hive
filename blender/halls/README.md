@@ -135,4 +135,7 @@ bin and drops it on the table; a tap takes the whole pile in hand. Dropped over 
 or the feeder it goes to the scanner. Two pens lie beside the pile (`hall/pens.ts`): one writes with
 them on the sheet in hand, and what is written stays on it as strokes (`hall/ink.ts`), which the
 printer draws on its own picture of the page ([hpm477.md](../../docs/guests/hpm477.md)).
+A printout can be taken along through the museum, the machines' own as well as the office printer's: `pocket.ts`
+holds what the visitor carries, `Carried.tsx` shows it at the edge of the picture, and drawn from there onto the
+office printer it goes to the scanner.
 `printer-check.mjs` tries all of it in a browser against a made-up printer.

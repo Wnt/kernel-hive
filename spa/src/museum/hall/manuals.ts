@@ -210,8 +210,8 @@ export class Manuals {
     return true;
   }
 
-  /** Holds up papers that are no guide, such as the CRAY's printouts, from where they lie, open at one of them. */
-  private lend(leaves: Leaf[], from: ReadonlyMap<string, Whereabouts>, at = 0) {
+  /** Holds up papers that are no guide, such as the CRAY's printouts, from where they lie or a pocket, open at one of them. */
+  lend(leaves: Leaf[], from: ReadonlyMap<string, Whereabouts> = new Map(), at = 0) {
     this.putDown();
     this.held.show(leaves, from);
     this.held.step(at);

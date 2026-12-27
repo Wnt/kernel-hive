@@ -8,11 +8,29 @@ const KEPT = TIGHT ? 8 : 12;
 /** A page: a picture's own address, such as /posters/<station>/<page>.webp, or what draws it once
  *  somebody looks at it. The same page is always the same function. */
 export type Page = string | Drawn;
-/** `of`: the address of the picture that is drawn on, where there is one. */
-export type Drawn = (() => HTMLCanvasElement | Promise<HTMLCanvasElement>) & { of?: string };
+/** `of`: the page that is drawn on, where there is one. `wide`: how many pixels are wanted; most pages have a
+ *  width of their own. Each call draws a new picture. */
+export type Drawn = ((wide?: number) => HTMLCanvasElement | Promise<HTMLCanvasElement>) & { of?: Page };
 export type Paper = Mesh & { material: MeshBasicMaterial | MeshStandardMaterial };
 
-const pictured = (page: Page) => (typeof page === 'string' ? page : page.of ?? page);
+/** A page that is fetched now, and stays when its address is no longer good. */
+export function fileOf(address: string): Drawn {
+  const file = fetch(address, { credentials: 'same-origin' }).then((answer) => {
+    if (!answer.ok) throw new Error(`${address}: ${answer.status}`);
+    return answer.blob();
+  });
+  file.catch(() => {});
+  return async () => {
+    const picture = await createImageBitmap(await file);
+    const canvas = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height });
+    canvas.getContext('2d')!.drawImage(picture, 0, 0);
+    picture.close();
+    return canvas;
+  };
+}
+
+/** The page as it was printed, without what is written on it. */
+export const printedPage = (page: Page): Page => (typeof page === 'string' ? page : page.of ?? page);
 
 export class Pages {
   private shelf = new Map<Page, Promise<Texture | null>>();
@@ -53,7 +71,7 @@ export class Pages {
     if (was === url) return;
     this.wanted.set(sheet, url);
     // The same page with something written on it, or without: the one that is there will do until then.
-    if (!was || !url || pictured(was) !== pictured(url)) this.put(sheet, null);
+    if (!was || !url || printedPage(was) !== printedPage(url)) this.put(sheet, null);
     if (url) void this.get(url).then((picture) => { if (this.wanted.get(sheet) === url) this.put(sheet, picture); });
   }
 
