@@ -298,9 +298,6 @@ export class KeyBeds {
   private raised: ReadonlySet<string> = NONE;
   private raisedSince = new Set<string>();
 
-  /** Fingers have a keyboard of their own on the page. */
-  private mouse = window.matchMedia('(any-pointer: fine)');
-
   constructor(private redraw: () => void) {}
 
   /** Makes the keys of a model that has just arrived ready to move. */
@@ -314,7 +311,8 @@ export class KeyBeds {
   /** The keys of a model that was made with them. Of another one, the keyboard is cut into keys as soon as `station`
    *  says whose it is: that takes a moment, which is not seen once the eye has come to rest. */
   use(model: Object3D, station: string | null = null): KeyBed | null {
-    if (station && this.mouse.matches && !this.made.has(model)) {
+    // Fingers have a keyboard of their own on the page.
+    if (station && !this.made.has(model) && window.matchMedia('(any-pointer: fine)').matches) {
       const board = boardFor(station);
       this.made.set(model, board ? CutKeys.of(model, board.full.keys, station) : null);
     }

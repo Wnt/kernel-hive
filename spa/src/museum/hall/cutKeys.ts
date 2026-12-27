@@ -81,7 +81,9 @@ export class CutKeys {
   }
 
   /** Null for a model that has not all the keys of the drawing, as many a simple one for far away. */
-  static of(model: Object3D, keys: BoardKey[], station = ''): CutKeys | null {
+  static of(model: Object3D, drawn: BoardKey[], station = ''): CutKeys | null {
+    // The page has a joystick beside some keyboards, which is no key of the model.
+    const keys = drawn.filter(({ name }) => !name.startsWith('Joystick'));
     model.updateWorldMatrix(true, true);
     const frame = model.matrixWorld.clone().invert();
     const film = FILMS[station] as (typeof FILMS)[string] | undefined;
@@ -137,10 +139,10 @@ export class CutKeys {
       }
       // Between two keys: how far from each, on a level with their tops.
       const { min, max } = box;
-      spot.set((min.x + max.x) / 2, max.y, (min.z + max.z) / 2).sub(origin);
       const towards = direction.dot(this.up);
       if (towards >= 0) continue;
-      spot.copy(origin).addScaledVector(direction, this.up.dot(spot) / towards);
+      const down = this.up.dot(spot.set((min.x + max.x) / 2, max.y, (min.z + max.z) / 2).sub(origin));
+      spot.copy(origin).addScaledVector(direction, down / towards);
       const far = Math.hypot(Math.max(min.x - spot.x, 0, spot.x - max.x), Math.max(min.z - spot.z, 0, spot.z - max.z));
       if (far < least) [beside, least] = [id, far];
     }
