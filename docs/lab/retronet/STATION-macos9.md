@@ -92,6 +92,9 @@ it up. Two things keep it now:
 * QEMU patch `0024`, without which the network card hears nothing after a long pause
   ([`qemu-patches`](../../../streamhost/qemu-patches/README.md)).
 
+Both are live since 2026-12-27, each proved by itself. A message sent after a sleep of
+more than 20 minutes with both in place is still to be tested.
+
 ## Printing
 
 LaserWriter 8 sends over LPR to `10.99.0.50` with the PPD that `macos753` uses,
