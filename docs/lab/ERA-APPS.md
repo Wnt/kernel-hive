@@ -65,7 +65,7 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `alto` | `bravo` opens the editor in about 30 s | |
 | `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
 | `toaruos` | Terminal, then `bim letter.txt`; it has no graphical editor | |
-| `zxspectrum` | Power-on screen; RUN opens Tasword Two | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |
+| `zxspectrum` | Power-on screen; RUN opens a menu: Tasword Two and The Artist | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |
 | `zx81` | A seven-line drawing program to type in, on the paper guide | 1 KB holds nothing more, [zx81.md](../guests/zx81.md) |
 | `amstradcpc` | Power-on screen; `RUN"PROTEXT` and `RUN"STUDIO` | `tiles/amstradcpc-disk.py`, [amstradcpc.md](../guests/amstradcpc.md) |
 | `sinclairql` | Start screen; `LRUN mdv1_quill` and `LRUN mdv2_easel` | `tiles/sinclairql-cartridges.py` and a new golden, [sinclairql.md](../guests/sinclairql.md) |
