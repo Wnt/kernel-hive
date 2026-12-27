@@ -1,7 +1,7 @@
 // What makes a PC keyboard of the hall out of its measures (pcBoards.ts, morePcBoards.ts).
 import type { Board, BoardKey, BoardLook, BoardPage, Mark } from './boardTypes';
 import { pcSender } from './boardSender';
-import { DIGITS, LETTER_ROWS, narrowPc, pcMarks, pcName, rows, wordMarks, type Print, type Row } from './pcKeys';
+import { DIGITS, LETTER_ROWS, narrowPc, PAD_FIGURES, pcMarks, pcName, rows, wordMarks, type Print, type Row } from './pcKeys';
 
 export interface Made {
   look: BoardLook;
@@ -60,7 +60,7 @@ export function pcBoard({ look, print, tone = () => 'light', marks = {}, words =
       const mine = keys.filter(({ x, y, w }) => x >= left - 0.01 && x + w <= left + 15.05 && y >= from - 0.01).map((key) => ({ ...key, x: key.x - left, y: key.y - from }));
       return { id: 'main', ...end(mine), w: 15, keys: mine };
     },
-    sender: (control) => pcSender(control, codes),
+    sender: (control) => pcSender(control, keys.some(({ id }) => id === 'Home') ? { ...PAD_FIGURES, ...codes } : codes),
   };
 }
 

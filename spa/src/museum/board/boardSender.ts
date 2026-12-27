@@ -127,9 +127,10 @@ export function pcSender(control: () => Wire | null, codes: Codes = {}, { latche
 /**
  * A keyboard whose keys send the character that is printed on them, as a device
  * drawing does (deviceSender.ts): for a machine that is not a PC, and gets its
- * characters through its emulator's own table.
+ * characters through its emulator's own table. `together` names the keys that may be
+ * down at the same time, for a machine with games.
  */
-export function printedSender(drawing: Pick<DeviceDrawing, 'keys' | 'mods'>, control: () => Pick<StreamControlHandle, 'sendKey'> | null, gapMs?: number): BoardSender {
+export function printedSender(drawing: Pick<DeviceDrawing, 'keys' | 'mods'>, control: () => Pick<StreamControlHandle, 'sendKey'> | null, gapMs?: number, together?: RegExp): BoardSender {
   const view = shown();
   const sender = createDeviceSender(drawing, control, { gapMs });
   /** Which of its two Shift keys was tapped. */
@@ -147,7 +148,11 @@ export function printedSender(drawing: Pick<DeviceDrawing, 'keys' | 'mods'>, con
       const role = drawing.mods[id];
       if (role) tapped.set(role, id);
       // One character at a time: the Shift of the last one would change the next.
-      else for (const one of sender.snapshot().pressed) if (!(one in drawing.mods)) sender.release(one);
+      else {
+        const { pressed, latched } = sender.snapshot();
+        const plain = !latched.size && ![...pressed].some((one) => one in drawing.mods);
+        for (const one of pressed) if (!(one in drawing.mods) && !(plain && together?.test(one) && together.test(id))) sender.release(one);
+      }
       sender.press(id);
     },
     release: sender.release,

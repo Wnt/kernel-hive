@@ -1,6 +1,6 @@
 // What a visitor writes on printed sheets. It is kept as strokes, so that the
 // scanner can draw the same marks on its own picture of the page: the nibs here and
-// those of the printer's front end (markup.py in station-14-harness.patch) are alike.
+// those of the printer's front end (markup.py, scripts/provision/hpm477) are alike.
 import { fetchTexture } from './files';
 import { TIGHT } from './lean';
 import type { Drawn, Page, Pages } from './pages';
@@ -12,7 +12,7 @@ export interface Stroke { pen: PenName; at: number[] }
 export interface Marked { page: string; marks: Stroke[] }
 
 export const WHOLE = 10000;
-/** The size of a page's picture as the printer draws it, which the nibs are measured on. */
+/** The size of an A4 page's picture as the printer draws it (Letter's is a little wider), which the nibs are measured on. */
 const [WIDE, HIGH] = [1216, 1712];
 const PENS: Record<PenName, { nib: number; color: string; cost: number; step: number }> = {
   ball: { nib: 2.8, color: 'rgb(28 52 148)', cost: 1, step: 1 },

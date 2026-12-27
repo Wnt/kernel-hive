@@ -31,6 +31,7 @@ const TYPED = {
   ...Object.fromEntries(['c64', 'c128', 'plus4', 'pet2001', 'cbm8032', 'cbm2', 'oricatmos', 'dragon32', 'bbcmicro', 'armeval', 'amstradcpc', 'msx2', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2',
     'apple2', 'apple2e', 'atari800xl', 'its', 'multics', 'mvs38', 'pdp11', 'decos', 'vax43bsd', 'perq', 'medley'].map((id) => [id, ['H', 'I', 'Shift', '2', 'Shift', '8']])),
   kc854: ['Q', 'Z', 'Y', 'Shift', '2'], sinclairql: ['H', 'I', 'Shift', '2'], samcoupe: ['H', 'I', 'Shift', '2'],
+  crayconsole: ['H', 'I', 'Shift', '2'], craystation: ['H', 'I', 'Shift', '2'], cdc6600: ['A', 'B', '.'], besm6: ['H', 'I'], pdp1: ['3', 'H', 'I', 'Shift', '4'], pdp7: ['D', 'A', 'T', 'E', 'Return'], trs80m3: ['H', 'I', 'Shift', '2'],
   // The first letter is a word of BASIC on these: PRINT "HI.
   zx81: ['P', 'Shift', 'P', 'H', 'I'], zxspectrum: ['P', 'Symbol Shift', 'P', 'H', 'I'],
 };
