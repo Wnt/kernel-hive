@@ -118,7 +118,9 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/freebsd411.md](guests/freebsd411.md) | FreeBSD 4.11-RELEASE i386 (2005, last of the 4.x line) with the KDE 3.3.2 desktop from the disc1-kde install CD; x11warp absolute pointer into the guest XFree86 4.3.0 server. |
 | [guests/haiku.md](guests/haiku.md) | Haiku station (ssh exec channel wired). |
 | [guests/helenos.md](guests/helenos.md) | HelenOS 0.14.1 LiveCD station — absolute pointer via usb-tablet. |
-| [guests/o2.md](guests/o2.md) | SGI O2 (MIPS R5000, IRIX 6.5.30) under the O2 build of **Iris**, 1600x1024. Hidden until the hall is joined to it. |
+| [guests/octane.md](guests/octane.md) | SGI Octane (MIPS R10000, IRIX 6.5.30) under its own build of **Iris**, 1280x1024, with SGI's Octane demos. Hidden until the hall is joined to it. |
+| [guests/o2.md](guests/o2.md) | SGI O2 (MIPS R5000, IRIX 6.5.30) under the O2 build of **Iris**, 1600x1024. |
+| [guests/fuel.md](guests/fuel.md) | SGI Fuel (MIPS R14000, IRIX 6.5.30) under its own build of **Iris**, 1280x1024. Hidden until the hall is joined to it. |
 | [guests/indyr4400.md](guests/indyr4400.md) | SGI Indy (MIPS R4400, IRIX 6.5.22) under **Iris** — the lineup's second Indy and the deliberate emulator-contrast pair with `irix`'s MAME R4600. Host-native since 2026-09 ([lab/IRIS-DEBRIDGE-BRIEF.md](lab/IRIS-DEBRIDGE-BRIEF.md)); disk derived from `irix`'s own seed CHD; networking and audio deliberately parked. |
 | [guests/kolibrios.md](guests/kolibrios.md) | KolibriOS station — absolute-pointer notes (live 2026-07-13). |
 | [guests/macos.md](guests/macos.md) | Historical macOS OpenCore/Sequoia recipe; current station is a showcase poster. |
