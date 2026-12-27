@@ -14,6 +14,8 @@ const [WIDE, HIGH] = A4;
 const ASIDE = WIDE * 1.07;
 /** Beside a machine that would be over its screen: there they go out of the picture, past its nearer edge. */
 const OUT = WIDE * 1.25;
+/** What the page's buttons take of the picture's height, with a little air. */
+const TOP = 0.082;
 const LAYER = 1.2;
 /** And how far before the rest one that was put aside starts on its way back. */
 const OVER = 30;
@@ -271,8 +273,11 @@ export class Bundle {
       // keyboard of the page, they go with it. At some machines nothing is seen as near as FAR.
       const far = Math.max(1, (camera.near * 1.3) / FAR);
       const wide = tall * camera.aspect;
-      this.desk.scale.setScalar(far * Math.min((wide * Math.abs(this.aside) * 0.93) / WIDE, (tall * (1 - 2 * down) * 0.94) / HIGH));
-      this.desk.position.set((Math.sign(this.aside) * 0.5 - this.aside / 2 + across) * wide * far, 0, -FAR * far);
+      const scale = Math.min((wide * Math.abs(this.aside) * 0.93) / WIDE, (tall * (1 - 2 * down) * 0.94) / HIGH);
+      this.desk.scale.setScalar(far * scale);
+      // At the right they lie right under the page's buttons, for the mouse to be seen below them.
+      const up = this.aside > 0 && !down ? Math.max(0, (0.5 - TOP) * tall - (scale * HIGH) / 2) : 0;
+      this.desk.position.set((Math.sign(this.aside) * 0.5 - this.aside / 2 + across) * wide * far, up * far, -FAR * far);
       this.dark.material.opacity = 0;
       this.place(camera);
       return;

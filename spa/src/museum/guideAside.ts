@@ -5,6 +5,8 @@ import type { Hall } from './hall/engine';
 /** A guide beside a machine takes this share of the picture's width at most, and leaves the buttons above it free. */
 const WIDEST = 0.32;
 const ABOVE_AND_BELOW = 130;
+/** At the right the machine's mouse is under it: there it has no more than this share of the height. */
+const OVER_MOUSE = 0.7;
 /** A sheet of paper is so much higher than wide, and cannot be read on a page where it gets fewer pixels. */
 const HIGH = Math.SQRT2;
 const LEAST = 260;
@@ -18,8 +20,8 @@ const AT_RIGHT = new Set(['debian22', 'redhat62', 'suse64']);
 let kept = false;
 
 /** How much of a page a guide gets beside a machine: a share of its width, or 0 when there is no room. */
-export function roomFor(wide: number, high: number): number {
-  const share = Math.min(WIDEST, (high - ABOVE_AND_BELOW) / HIGH / wide);
+export function roomFor(wide: number, high: number, right = false): number {
+  const share = Math.min(WIDEST, Math.min(high - ABOVE_AND_BELOW, right ? high * OVER_MOUSE : Infinity) / HIGH / wide);
   return share * wide < LEAST ? 0 : share;
 }
 
@@ -73,23 +75,24 @@ export class GuideHand {
 
 /** Keeps the paper guide of the machine in use beside it, for whoever wants it there. */
 export function useGuideAside(hall: Hall, part: number, station: string) {
+  const right = AT_RIGHT.has(station);
   const [wanted, setWanted] = useState(kept);
-  const [room, setRoom] = useState(() => roomFor(window.innerWidth, window.innerHeight));
+  const [room, setRoom] = useState(() => roomFor(window.innerWidth, window.innerHeight, right));
   const [words, setWords] = useState('');
   useEffect(() => {
-    const measure = () => setRoom(roomFor(window.innerWidth, window.innerHeight));
+    const measure = () => setRoom(roomFor(window.innerWidth, window.innerHeight, right));
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [right]);
   const offered = room > 0 && hall.guide(part, station) !== null;
   const shown = offered && wanted;
   const say = useCallback(() => setWords(hall.manuals.held.leaf?.words ?? ''), [hall]);
   // Before it is taken, for it to come straight to its place.
   useEffect(() => {
     if (!shown) return undefined;
-    hall.beside(AT_RIGHT.has(station) ? room : -room);
+    hall.beside(right ? room : -room);
     return () => hall.beside(0);
-  }, [hall, room, shown, station]);
+  }, [hall, right, room, shown]);
   useEffect(() => {
     if (!shown) return undefined;
     let left = false;
