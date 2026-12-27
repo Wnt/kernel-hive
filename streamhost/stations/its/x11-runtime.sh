@@ -33,7 +33,7 @@
 #
 # Per-station knobs from station.env: SH_STATION, SH_X11_DISPLAY, ITS_ASSETS,
 # ITS_GEOM, ITS_PORT, ITS_COLS/ROWS/FONTSIZE, ITS_ROOTFS, ITS_UIDBASE,
-# ITS_X11_SOCKDIR, ITS_STANDBY_DELAY_S.
+# ITS_X11_SOCKDIR.
 # =============================================================================
 set -euo pipefail
 
@@ -52,10 +52,24 @@ BIN="$TREE/tools/simh/BIN/pdp10"
 HERE="$(dirname "$(readlink -f "$0")")"
 INNER="$HERE/nspawn-inner.sh"
 SHARED="$HERE/shared-terminal-runtime.sh"
-PIDFILE="$BASE/mame.pid" # the x11-runtime pidfile name, not a MAME claim
-XPIDFILE="$BASE/xvfb.pid"
-NPIDFILE="$BASE/nspawn.pid"
-XSOCK="/tmp/.X11-unix/X${DISP#:}"
+# shellcheck source=/dev/null
+. /usr/local/lib/nspawn-unix-export.sh || {
+  echo "its[$TILE]: /usr/local/lib/nspawn-unix-export.sh missing — box-deploy --apply installs it" >&2
+  exit 1
+}
+# shellcheck disable=SC2034 # read by the library
+SPARE_TILE="$TILE" SPARE_BASE="$BASE" SPARE_LOG=its.log
+# shellcheck disable=SC2034 # read by the library
+SPARE_OWNER="${KH_SPARE_OWNER:-streamhost@$TILE.service}" SPARE_ENV="${KH_SPARE_ENV:-$BASE/station.env}"
+# shellcheck source=/dev/null
+. "${KH_SPARE_LIB:-/usr/local/lib/station-spare.sh}" || {
+  echo "its[$TILE]: /usr/local/lib/station-spare.sh missing — box-deploy --apply installs it" >&2
+  exit 1
+}
+spare_mode "${1:-}"
+PIDFILE="$M/mame.pid" # the x11-runtime pidfile name, not a MAME claim
+XPIDFILE="$M/xvfb.pid"
+NPIDFILE="$M/nspawn.pid"
 
 [ -x "$BIN" ] || {
   echo "its[$TILE]: no SIMH pdp10 at $BIN — run scripts/build-guests/tiles/its.sh" >&2
@@ -76,6 +90,8 @@ for f in "$INNER" "$SHARED"; do
   }
 done
 
+spare_stamp "$0" "$INNER" "$SHARED" "$ROOTFS" "$SEED" "$BIN"
+
 # --- reap: the simulator by exe (scoped to this station's asset tree, which
 # is bound at its host path inside the container so /proc/<pid>/exe agrees),
 # then any supervisor left over. SIGCONT before TERM — a SIGSTOPped simulator
@@ -91,7 +107,8 @@ station_vm_pids() {
     -printf '%h\n' 2>/dev/null |
     sed 's#^/proc/##' |
     grep -E '^[0-9]+$' |
-    grep -vx "$$" || true
+    grep -vx "$$" |
+    spare_mine || true
 }
 pidfile_alive() { # $1 pidfile $2 expected exe basename
   local p exe
@@ -125,62 +142,46 @@ reap_previous() {
   [ -z "$(station_vm_pids)" ]
 }
 
-# Stop the previous container cleanly (init SIGKILLed, nspawn then unmounts its own
-# unix-export), and record its init for the sweep below. scripts/lib/nspawn-unix-export.sh.
-# shellcheck source=/dev/null
-. /usr/local/lib/nspawn-unix-export.sh || {
-  echo "its[$TILE]: /usr/local/lib/nspawn-unix-export.sh missing — box-deploy --apply installs it" >&2
-  exit 1
-}
-PREV_INIT="$(nspawn_init_pids "$(cat "$NPIDFILE" 2>/dev/null || true)")"
-nspawn_stop_container "$(cat "$NPIDFILE" 2>/dev/null || true)" || true
-reap_previous || {
-  echo "its[$TILE]: previous simulator still alive after SIGKILL:" \
-    "$(station_vm_pids | tr '\n' ' ')— refusing to start a second one" >&2
-  exit 1
-}
-rm -f "$PIDFILE" "$XPIDFILE" "$NPIDFILE"
-
-# --- host side of the X socket dir, owned by the container's root.
-mkdir -p "$SOCKDIR"
-chown "$UIDBASE:$UIDBASE" "$SOCKDIR"
-chmod 1777 "$SOCKDIR"
-rm -f "$SOCKDIR/X${DISP#:}"
-if [ -e "$XSOCK" ] && [ ! -L "$XSOCK" ]; then
-  echo "its[$TILE]: $XSOCK exists and is not our symlink — display $DISP is someone else's" >&2
-  exit 1
+if [ "$SPARE_MODE" != spare ]; then
+  # Stop the previous container cleanly (init SIGKILLed, nspawn then unmounts its own
+  # unix-export), and record its init for the sweep below. scripts/lib/nspawn-unix-export.sh.
+  PREV_INIT="$(nspawn_init_pids "$(cat "$NPIDFILE" 2>/dev/null || true)")"
+  nspawn_stop_container "$(cat "$NPIDFILE" 2>/dev/null || true)" || true
+  reap_previous || {
+    echo "its[$TILE]: previous simulator still alive after SIGKILL:" \
+      "$(station_vm_pids | tr '\n' ' ')— refusing to start a second one" >&2
+    exit 1
+  }
+  rm -f "$PIDFILE" "$XPIDFILE" "$NPIDFILE"
+  # shellcheck disable=SC2086 # PREV_INIT is a pid list
+  nspawn_sweep_init $PREV_INIT || exit 1
+  ! spare_swap spare_same_screen || exit 0
 fi
-mkdir -p /tmp/.X11-unix
-ln -sfn "$SOCKDIR/X${DISP#:}" "$XSOCK"
+spare_slot || exit 1
 
 # --- pristine per-launch state: work/ is the only writable bind and holds the
 # ONLY disk the simulator ever attaches. Everything a visitor writes in ITS
 # lands here and is wiped on the next launch; the built seed stays read-only.
-rm -rf "$BASE/work"
-mkdir -p "$BASE/work"
-cp --reflink=auto "$SEED" "$BASE/work/rp0.dsk"
-chown -R "$UIDBASE:$UIDBASE" "$BASE/work"
-chmod 0644 "$BASE/work/rp0.dsk"
-install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$INNER" "$BASE/work/nspawn-inner.sh"
-install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$SHARED" "$BASE/work/shared-terminal-runtime.sh"
+mkdir -p "$M/work"
+cp --reflink=auto "$SEED" "$M/work/rp0.dsk"
+chown -R "$UIDBASE:$UIDBASE" "$M/work"
+chmod 0644 "$M/work/rp0.dsk"
+install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$INNER" "$M/work/nspawn-inner.sh"
+install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$SHARED" "$M/work/shared-terminal-runtime.sh"
 
-# Sweep any container init the reap above orphaned (a TERMed supervisor leaves its
-# stub init, `script` wrapper and Xvfb running), then wait out nspawn's
-# asynchronous unix-export teardown, force-clear a stale mount, and refuse if a
-# live container holds the name (scripts/lib/nspawn-unix-export.sh).
-# shellcheck disable=SC2086 # PREV_INIT is a pid list
-nspawn_sweep_init $PREV_INIT || exit 1
-nspawn_export_clear "kh-$TILE" || exit 1
+# Wait out nspawn's asynchronous unix-export teardown, force-clear a stale mount, and
+# refuse if a live container holds the name (scripts/lib/nspawn-unix-export.sh).
+nspawn_export_clear "$MACHINE" || exit 1
 
 nohup systemd-nspawn \
   --quiet --register=no --keep-unit --as-pid2 \
-  --machine="kh-$TILE" --uuid="$(printf '%032x' "$UIDBASE")" \
+  --machine="$MACHINE" --uuid="$(printf '%032x' "$UIDBASE")" \
   --directory="$ROOTFS" --volatile=overlay \
   --private-users="$UIDBASE:65536" --private-users-ownership=off \
   --private-network \
   "${NSPAWN_HARDEN_ARGS[@]}" \
   --bind-ro="$TREE" \
-  --bind="$BASE/work:/work" \
+  --bind="$M/work:/work" \
   --bind="$SOCKDIR:/tmp/.X11-unix" \
   --setenv=SH_X11_DISPLAY="$DISP" --setenv=ITS_GEOM="$GEOM" \
   --setenv=ITS_TREE="$TREE" --setenv=ITS_PORT="$PORT" \
@@ -195,7 +196,7 @@ nohup systemd-nspawn \
   --setenv=HOME=/work --setenv=TERM=vt100 \
   --kill-signal=SIGTERM --console=pipe \
   /work/nspawn-inner.sh \
-  >"$BASE/its.log" 2>&1 </dev/null &
+  >"$M/its.log" 2>&1 </dev/null &
 echo $! >"$NPIDFILE"
 nspawn_limit_userns "$(cat "$NPIDFILE")" || exit 1
 
@@ -206,12 +207,12 @@ SPID=""
 for _ in $(seq 1 "${ITS_LAUNCH_TIMEOUT_S:-700}"); do
   kill -0 "$(cat "$NPIDFILE")" 2>/dev/null || {
     echo "its[$TILE]: container died at launch — tail of its.log:" >&2
-    tail -30 "$BASE/its.log" >&2
+    tail -30 "$M/its.log" >&2
     exit 1
   }
   SPID="$(station_vm_pids | head -1)"
   if [ -n "$SPID" ] && [ -S "$SOCKDIR/X${DISP#:}" ] &&
-    xwininfo -root -tree -display "$DISP" 2>/dev/null | grep -q "MIT ITS"; then
+    spare_onx xwininfo -root -tree -display "$DISP" 2>/dev/null | grep -q "MIT ITS"; then
     break
   fi
   SPID=""
@@ -219,8 +220,8 @@ for _ in $(seq 1 "${ITS_LAUNCH_TIMEOUT_S:-700}"); do
 done
 [ -n "$SPID" ] || {
   echo "its[$TILE]: no ITS terminal window — tail of its.log:" >&2
-  tail -30 "$BASE/its.log" >&2
-  tail -40 "$BASE/work/emulator.log" 2>/dev/null >&2 || true
+  tail -30 "$M/its.log" >&2
+  tail -40 "$M/work/emulator.log" 2>/dev/null >&2 || true
   exit 1
 }
 # --- pin X input focus. MEASURED by vax43bsd 2026-09-20 and it applies
@@ -250,18 +251,14 @@ done
 # Baseline settles first, then ^Z is re-sent until the DDT banner is actually
 # on the framebuffer.
 export DISPLAY="$DISP"
-nlit() {
-  xwd -display "$DISP" -root -silent 2>/dev/null |
-    convert xwd:- -colorspace Gray -threshold 25% -format '%[fx:int(mean*w*h)]' info: 2>/dev/null || echo 0
-}
-WIN="$(xdotool search --name 'MIT ITS' 2>/dev/null | head -1 || true)"
+WIN="$(spare_onx xdotool search --name 'MIT ITS' 2>/dev/null | head -1 || true)"
 if [ -n "$WIN" ]; then
   # The window is in the tree before it is viewable, and X refuses focus to a
   # window that is not viewable. Repeat until the server reports the focus here.
   focused=0
   for _ in $(seq 1 40); do
-    xdotool windowfocus "$WIN" 2>/dev/null || true
-    [ "$(xdotool getwindowfocus 2>/dev/null || true)" = "$WIN" ] && focused=1 && break
+    spare_onx xdotool windowfocus "$WIN" 2>/dev/null || true
+    [ "$(spare_onx xdotool getwindowfocus 2>/dev/null || true)" = "$WIN" ] && focused=1 && break
     sleep 0.25
   done
   [ "$focused" = 1 ] ||
@@ -271,7 +268,7 @@ if [ -n "$WIN" ]; then
   same=0
   for _ in $(seq 1 60); do
     sleep 0.5
-    base="$(nlit)"
+    base="$(spare_lit)"
     if [ "$base" -gt 0 ] && [ "$base" = "$prev" ]; then
       same=$((same + 1))
       [ "$same" -ge 4 ] && break
@@ -283,10 +280,10 @@ if [ -n "$WIN" ]; then
   want=$((base + ${ITS_LOGIN_LIT_PX:-400}))
   got="$base"
   for _ in $(seq 1 "${ITS_LOGIN_TRIES:-20}"); do
-    xdotool key --clearmodifiers ctrl+z 2>/dev/null || true
+    spare_onx xdotool key --clearmodifiers ctrl+z 2>/dev/null || true
     for _ in 1 2 3 4 5 6 7 8; do
       sleep 0.5
-      got="$(nlit)"
+      got="$(spare_lit)"
       [ "$got" -ge "$want" ] && break 2
     done
   done
@@ -309,17 +306,5 @@ done
 [ -n "$XV" ] && echo "$XV" >"$XPIDFILE"
 echo "its[$TILE]: pdp10=$SPID xvfb=${XV:-?} nspawn=$(cat "$NPIDFILE") display=$DISP geom=$GEOM port=$PORT uidbase=$UIDBASE (contained relaunch from the pristine built disk)"
 
-# Standby: freeze the simulator once the login screen has settled; the daemon
-# owns the steady state via SH_IDLE_PAUSE_PIDFILE and SIGCONTs on the first
-# session. A frozen PDP-10 costs no core between visitors.
-if [ -n "${SH_IDLE_PAUSE_PIDFILE:-}" ] && [ "${SH_IDLE_PAUSE_SECS:-60}" != 0 ]; then
-  (
-    sleep "${ITS_STANDBY_DELAY_S:-30}"
-    p="$(cat "$PIDFILE" 2>/dev/null || true)"
-    [ -n "$p" ] || exit 0
-    exe="$(readlink "/proc/$p/exe" 2>/dev/null)"
-    [ "${exe% (deleted)}" = "$BIN" ] || exit 0
-    kill -STOP "$p" 2>/dev/null &&
-      echo "its[$TILE]: standby — frozen at the ITS terminal (pid $p; first session wakes it)"
-  ) &
-fi
+spare_rest
+spare_keep
