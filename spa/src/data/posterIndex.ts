@@ -444,6 +444,9 @@ const POSTER_INDEX = {
   "xenix": {
     "hero": "/posters/xenix/desktop.webp"
   },
+  "xserve": {
+    "hero": "/posters/xserve/desktop.webp"
+  },
   "zx81": {
     "hero": "/posters/zx81/desktop.webp"
   },

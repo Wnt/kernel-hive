@@ -290,29 +290,6 @@ straight into the running system.
 </table>
 <!-- lineup:end -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## Inside the museum
 
 <!-- museum-views:start -->

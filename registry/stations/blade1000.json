@@ -56,7 +56,7 @@
   },
   "render": {
     "stationsManifestOrder": 152,
-    "bindingOrder": 157,
+    "bindingOrder": 158,
     "goldenOrder": 152,
     "bringUpGroup": 7,
     "signalOrder": 152,
@@ -102,7 +102,7 @@
       "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/blade1000/signaling.json",
       "SH_CERT_ROTATE_DAYS": "10"
     },
-    "bringUpOrder": 157,
+    "bringUpOrder": 158,
     "vmidLabel": 245,
     "qemu": {
       "mode": "verbatim",

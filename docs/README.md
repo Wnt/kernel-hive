@@ -159,6 +159,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/c3700.md](guests/c3700.md) | hp workstation c3700: HP-UX 11i v2 with CDE, SAM, Mozilla and Java on LEMU; why its checkpoint needs a Mac build of its own. Hidden. |
 | [guests/blade1000.md](guests/blade1000.md) | Sun Blade 1000: Solaris 8 7/03 with CDE, the GIMP, Emacs, StarOffice 7 and Netscape on LEMU, our own installation, the emulator package of ultra80. |
 | [guests/ultra45.md](guests/ultra45.md) | Sun Ultra 45: Solaris 10 6/06 with the Java Desktop System and StarOffice 7 on LEMU, our own installation, the emulator package of ultra80. |
+| [guests/xserve.md](guests/xserve.md) | Apple Xserve: Mac OS X Server 10.5 Leopard on QEMU as an Xserve G4, the emulator package of g4cube, a corrected tablet, a limited operator. Hidden. |
 | [guests/ultra80.md](guests/ultra80.md) | Sun Ultra 80: Solaris 7 with CDE and StarOffice on LEMU, our own installation, the idle-loop patch that needs its own emulator package. Hidden. |
 | [guests/v120.md](guests/v120.md) | Sun Fire V120: Solaris 9 with CDE on LEMU (a QEMU branch with OpenBoot and Rage Pro), the kh-ptr pointer, the page-size trap of checkpoints from a Mac. Hidden. |
 | [guests/ps2m80.md](guests/ps2m80.md) | IBM PS/2 Model 80: 86Box with our patch, OS/2 2.0; forked copies of a booted machine, absolute pointer. Hidden. |

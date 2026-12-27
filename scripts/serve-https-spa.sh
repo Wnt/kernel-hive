@@ -62,6 +62,7 @@ FLEET_TABLE_SRC="$REPO/build/registry/fleet-table.json"
 SERVE_DIR="/data/vms/streamhost/serve"
 BOX_REPO="${BOX_REPO:-/data/kernel-hive}" # the box checkout (scripts/dev/box-repo.sh)
 WEBROOT="$SERVE_DIR/webroot"
+ASSETS_LIVE="$SERVE_DIR/assets-live.txt" # the files of the build in use (lib/install-dist.sh)
 HOST_PKI="$SERVE_DIR/pki"
 TILES="$SERVE_DIR/tiles.json"
 SRV_PY="$SERVE_DIR/osgallery-https-server.py"
@@ -143,13 +144,20 @@ deploy() {
   msg "backing up what is replaced -> $SERVE_DIR/webroot-ui-<epoch>.tar.gz (keep 3)"
   (cd "$DIST" && find . -mindepth 1 -maxdepth 1 -print0) | $SSH "set -e; cd $WEBROOT; \
     old=\$(mktemp); trap 'rm -f \"\$old\"' EXIT; \
-    while IFS= read -r -d '' name; do [ ! -e \"\$name\" ] || printf '%s\\0' \"\$name\"; done >\"\$old\"; \
+    while IFS= read -r -d '' name; do \
+      if [ \"\$name\" = ./assets ] && [ -f $ASSETS_LIVE ]; then \
+        while IFS= read -r one; do [ ! -f \"assets/\$one\" ] || printf './assets/%s\\0' \"\$one\"; done <$ASSETS_LIVE; \
+        [ ! -d assets/generated ] || printf './assets/generated\\0'; \
+      elif [ -e \"\$name\" ]; then printf '%s\\0' \"\$name\"; fi; \
+    done >\"\$old\"; \
     if [ -s \"\$old\" ]; then \
       tar czf $SERVE_DIR/webroot-ui-\$(date +%s).tar.gz --null -T \"\$old\"; \
       ls -1t $SERVE_DIR/webroot-ui-*.tar.gz | tail -n +4 | xargs -r rm -f; \
     else echo '[serve-https] nothing to back up'; fi"
   # Extract to a staging dir, then replace only top-level entries shipped by
-  # dist/. Unrelated webroot content (notably boot/) remains untouched.
+  # dist/; the hashed files of earlier builds stay a while for the pages that are
+  # open (lib/install-dist.sh). Unrelated webroot content (notably boot/) remains
+  # untouched.
   #
   # .map files ARE shipped here (no --exclude). vite.config.ts's
   # `sourcemap: true` writes a `//# sourceMappingURL=` comment into the
@@ -165,12 +173,7 @@ deploy() {
     stage=\$(mktemp -d '$SERVE_DIR/.spa-deploy.XXXXXX'); \
     trap 'rm -rf \"\$stage\"' EXIT; \
     tar xzf - -C \"\$stage\"; \
-    for src in \"\$stage\"/* \"\$stage\"/.[!.]* \"\$stage\"/..?*; do \
-      [ -e \"\$src\" ] || [ -L \"\$src\" ] || continue; \
-      name=\${src##*/}; \
-      rm -rf -- \"$WEBROOT/\$name\"; \
-      mv -- \"\$src\" \"$WEBROOT/\$name\"; \
-    done"
+    bash -c $(printf '%q' "$(cat "$REPO/scripts/lib/install-dist.sh")") install-dist \"\$stage\" $WEBROOT $ASSETS_LIVE"
   # ship the serving plane and operator helper
   $SSH "cat > $SRV_PY" <"$REPO/scripts/serve/osgallery-https-server.py"
   # The route modules the server IMPORTS, shipped from the same tree as the
