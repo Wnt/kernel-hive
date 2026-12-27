@@ -121,7 +121,7 @@ export async function handleParamsStreamImpl(this: StreamClient, br: ByteReader)
     const frameId = dv.getUint32(0, true);
     const traceId = bytesToHex(b.subarray(4, 20));
     const spanId = bytesToHex(b.subarray(20, 28));
-    noteFrameMark(frameId, traceId, spanId, this.stationId);
+    if (!this.cfg.aside) noteFrameMark(frameId, traceId, spanId, this.stationId);
   } else if (subtype === 4) {
     // Which of this browser's input streams the daemon has (inputAck.ts).
     const bits = await br.readU8();
@@ -231,7 +231,7 @@ export function setupVideoDecoderImpl(this: StreamClient) {
       // call, so wrapping it is a real paint measurement, not a guess — no
       // separate hook into the paint sink was needed.
       try { this.cfg.onVideoFrame(frame); } catch { try { frame.close(); } catch { /* noop */ } }
-      noteDecoded(ts, now, performance.now());
+      if (!this.cfg.aside) noteDecoded(ts, now, performance.now());
     },
     error: (e) => {
       this.stats.lastError = `decode: ${String(e)}`;
@@ -388,7 +388,7 @@ export function feedVideoAUImpl(this: StreamClient, bytes: Uint8Array) {
   // (if one ever names this frame_id) will later pair with a decode+paint
   // pair to emit real spans from.
   const arrivedAt = performance.now();
-  noteReceived(frameId, arrivedAt);
+  if (!this.cfg.aside) noteReceived(frameId, arrivedAt);
   // LOSS ACCOUNTING RUNS BEFORE THE DECODE GATE (lossLedger.ts). An AU the
   // decoder must refuse as stale still PROVES it was not lost in transit, and
   // per-AU uni-streams complete out of order often enough that billing the hole
@@ -460,7 +460,7 @@ export function feedVideoAUImpl(this: StreamClient, bytes: Uint8Array) {
   }
   // Return-path tracing: `ts` is the only join key the output callback below
   // gets back from WebCodecs, so record frameId against it now.
-  noteDecodeSubmit(frameId, ts, submitAt);
+  if (!this.cfg.aside) noteDecodeSubmit(frameId, ts, submitAt);
   try {
     this.videoDecoder.decode(new EncodedVideoChunk({
       type: isKey ? 'key' : 'delta',

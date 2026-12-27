@@ -277,7 +277,7 @@ export function tickStatsImpl(this: StreamClient): void {
   // it can both fall between two samples. Both survive: every existing
   // stream-debugging runbook greps for the log line, and removing it to
   // celebrate the new lane would break those on the day it is least proven.
-  if (dueForVitals(now)) sampleVitals(this, now, decodeQueue);
+  if (!this.cfg.aside && dueForVitals(now)) sampleVitals(this, now, decodeQueue);
 
   // ---- periodic telemetry sample -> server-side rolling log ----
   // The overlay's diagnostics live ONLY in the browser, so a session that dies

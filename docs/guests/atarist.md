@@ -203,6 +203,12 @@ What it shows is Munt's model of the first MT-32: `1 2 3 4 5 R |vol:100` with bl
 sound, a part's new sound for 1.3 s (`2|Strings|Str Sect 1`), a song's own message, or the error message
 of a damaged system exclusive message.
 
+**In the 3D hall** the station's sound is heard in the whole room, whoever plays it: from where the machine stands,
+quieter further away, and on without a gap when one gets up (`spa/src/museum/useRoomSound.ts`, whose list
+`LOUD` names the machines that do so). It is a second, watching session (`?watch=1`) for as long as one is in the
+room with the tab in sight, so the station does not pause then. Visitors who may not use the station do not hear
+it, nor does a browser without WebTransport or WebCodecs.
+
 **Sources.** *MT-32 Owner's Manual* (Roland, 1987) for the display, the parts (MIDI channels 2-9, rhythm
 on 10) and the 128 factory sounds; Munt's `Display.cpp` for the timing.
 Master Tracks Pro 3.6 (Passport Designs, 1990) was released to Atari users by its owner GVOX through
