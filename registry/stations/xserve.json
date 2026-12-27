@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "xserve",
+  "era_year": 2007,
+  "stationDir": "xserve",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 152,
+        "prelude": "",
+        "value": {
+          "key": "xserve",
+          "script": "tiles/xserve.sh",
+          "outputDir": "streamhost/stations/xserve",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "disk.qcow2 (Mac OS X Server 10.5) with its checkpoint; installed by hand, private to the box",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/xserve",
+      "qmp": "/data/vms/streamhost/stations/xserve/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54243,
+      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. Network card on an empty hub. Reset is loadvm golden; a warm restart from the guest hangs."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 152,
+    "bindingOrder": 157,
+    "goldenOrder": 152,
+    "bringUpGroup": 8,
+    "signalOrder": 152,
+    "stationsManifestPrelude": "\n# xserve (slot 243) — Mac OS X Server 10.5 Leopard on an Xserve G4 under TCG,\n# from /opt/qemu-g4cube. Absolute pointer (usb-tablet) with Leopard's 0.85 taken back.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54243,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "dbus-abs",
+      "method": "qemu-usb-tablet",
+      "absolute": true,
+      "present": true,
+      "device": "usb-tablet",
+      "scale": 0.85,
+      "offset": [
+        77,
+        58
+      ]
+    },
+    "slot": 243
+  },
+  "guestDoc": "docs/guests/xserve.md",
+  "credentialsRef": "guest/xserve",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "xserve",
+      "SH_QMP": "/data/vms/streamhost/stations/xserve/qmp.sock",
+      "SH_PORT": "54243",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/xserve/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/xserve/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10",
+      "SH_INPUT_BACKEND": "dbus-abs"
+    },
+    "bringUpOrder": 157,
+    "vmidLabel": 243,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "xserve",
+        "--vmid",
+        "243",
+        "--udp",
+        "54243",
+        "--pointer",
+        "abs",
+        "--cursor-scale",
+        "0.85",
+        "--cursor-off-x",
+        "77",
+        "--cursor-off-y",
+        "58",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/xserve/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/xserve/station.env.fixture"
+      ],
+      "deviceSetId": "xserve-mac99-pmu-7455-1024x768x32-sungem-usbtablet",
+      "launcher": "streamhost/stations/xserve/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/xserve/station.env.fixture",
+      "binary": "/opt/qemu-g4cube/bin/qemu-system-ppc",
+      "machine": "mac99",
+      "accel": "tcg",
+      "cpu": "7455",
+      "memoryMB": 1536,
+      "smp": 1,
+      "vga": "std",
+      "deviceSetSummary": [
+        "/opt/qemu-g4cube/bin/qemu-system-ppc",
+        "-name streamhost-xserve",
+        "-accel tcg,tb-size=512 -m 1536",
+        "-machine mac99,via=pmu -cpu 7455",
+        "-g 1024x768x32",
+        "-display dbus,p2p=on",
+        "-nic hubport,hubid=0,model=sungem (nothing else on the hub)",
+        "-device usb-tablet",
+        "-rtc base=utc,clock=vm",
+        "-prom-env boot-command: names the machine RackMac1,2",
+        "-drive file=$D/disk.qcow2,index=0",
+        "-loadvm golden -S (when the checkpoint exists)",
+        "-qmp unix:$D/qmp.sock,server=on,wait=off -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher IS the deployed launcher; the golden holds PowerPC state that only a binary with qemu-patches 0013 and 0015-0020 restores"
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "xserve",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "VERIFIED",
+    "keyboard": "VERIFIED",
+    "fixture": "Mac OS X Server 10.5 Leopard at 1024x768 (Xserve G4 as mac99 under TCG, 1536 MB): Server Admin in front on the Overview of Riverside-Server.local with five green service lights, Workgroup Manager behind it, the Dock along the bottom, cursor parked at (600,645). Both programs are signed in as a limited operator. Sleep and screen saver off, software update manual, no way out to any network."
+  },
+  "spa": {
+    "archetypeId": "apple-studio",
+    "transport": "streamhost",
+    "accentColor": "#8a94a6",
+    "eraLabel": "2007 · Apple Xserve · Mac OS X Server 10.5",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "xserve",
+    "displayName": "Apple Xserve",
+    "year": 2007,
+    "lineage": "NeXTSTEP / Rhapsody -> Mac OS X Server",
+    "arch": "PowerPC G4 (Xserve G4)",
+    "ramMB": 1536,
+    "era": "2000s",
+    "accent": "#8a94a6",
+    "eraSoftware": [
+      "Server Admin",
+      "Workgroup Manager",
+      "Open Directory",
+      "Apache",
+      "Safari",
+      "Terminal"
+    ],
+    "periodBrowser": "Safari 3",
+    "iconicApps": [
+      "Server Admin",
+      "Workgroup Manager",
+      "Safari",
+      "Terminal"
+    ],
+    "blurb": "Apple's flat server for the rack, with Mac OS X Server 10.5 Leopard of 2007. You are the operator of a small print studio: stop and start its file sharing in Server Admin, and look up its people in Workgroup Manager. Programs open slowly: allow half a minute.",
+    "notes": "See docs/guests/xserve.md. The machine in the hall is the Intel model of 2008; the emulated one is an Xserve G4. The print studio is invented."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.0.2",
+    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll, commit 67f7e8b1e9) + streamhost/qemu-patches 0007 (point16be), 0013, 0015 to 0023, built to /opt/qemu-g4cube",
+    "driver": "mac99"
+  },
+  "ui": "desktop",
+  "network": {
+    "status": "none",
+    "note": "The network card is on an empty hub: no way out of the emulator."
+  },
+  "notes": [
+    "The disk is our own installation, licensed and private to the box."
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New on 27 December 2026. It waits for a test in the browser; drop this block to announce it.",
+    "since": "2026-12-27"
+  }
+}
