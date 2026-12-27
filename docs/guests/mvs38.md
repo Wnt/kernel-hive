@@ -243,9 +243,12 @@ is `scripts/lib/station-spare.sh`; a launcher for another emulator without a che
 
 | When the reset comes | What the visitor waits for |
 |---|---|
-| the spare is ready | under 2 s for the swap (1.6 s on a clone at load 15) |
+| the spare is ready | under 5 s: 4.6 s through `POST /restore/mvs38` at load 20, of which 1.7 s is the swap (2026-12-28) |
 | the spare is still booting | the rest of its boot |
 | no spare, it failed the check, or the station's scripts, settings or disks have changed since it was made | an IPL |
+
+A reset of a station that has gone to sleep takes 10 s longer, with nobody watching:
+`stop-station-x11.sh` sends TERM to a frozen Hercules and waits for it before the KILL.
 
 The two machines take turns with the names `kh-mvs38` and `kh-mvs38-b`, and with the socket
 directories. Stopping the station for a minute ends the spare too.
