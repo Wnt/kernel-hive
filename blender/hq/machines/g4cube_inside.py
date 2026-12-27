@@ -7,7 +7,7 @@ order is that of Apple's service manual, except that the top plate goes before t
 import json
 
 import geo
-from machines import g4cube_boards as bd, g4cube_inside_art, g4cube_units as un, place
+from machines import bbc_slim, g4cube_boards as bd, g4cube_inside_art, g4cube_units as un, place
 from openable import Part, closed, hinge, move
 
 STEPS = (
@@ -130,11 +130,17 @@ def open_kit(a, arts):
     for name, (label, note, moves, size, parent) in INFO.items():
         part = Part(name, label, out.pop(name), [shifted(q, at) for q in moves], parent, note=note, rests=RESTS.get(name, ()))
         part.ao = (size, size) if size else None
+        if name in ("upper_heat_sink", "hard_disk", "front_panel"):
+            part.ao = (512, 480)  # not the size of the grain: the exporter would put both in one more picture
         if name == "caps":
             part.ao, part.planar = (2048, 1024), ("prokey",)
         made.append(part)
     if out:
         raise ValueError(f"parts without a row in INFO: {json.dumps(list(out))}")
+    for p in made:
+        if p.id != "screen":
+            bbc_slim.trim(p)
+    bbc_slim.sheet(made, "g4cube_inside", a)
     return {"parts": made, "steps": STEPS, "at": (0, 0, 0), "replaces": list(groups)}
 
 
