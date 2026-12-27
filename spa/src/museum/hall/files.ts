@@ -27,7 +27,6 @@ const LIT: Record<string, string> = {
   blade1000: 'solaris/desktop',
   ultra45: 'solaris/desktop',
   fuel: 'irix/desktop',
-  octane: 'irix/desktop',
   indigo2: 'irix/desktop',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {
