@@ -290,7 +290,8 @@ export class ExactModels {
       material.envMap = light ?? this.all.find((other) => other.light)?.light ?? this.dark.texture;
       // The picture of the hall was drawn with its exposure in it.
       material.envMapIntensity = glare * ((material.userData as { sheen?: number }).sheen ?? 1);
-      for (const map of [material.map, material.normalMap, material.roughnessMap]) if (map) map.anisotropy = 8;
+      // Roughness and metalness are one image: drawn in two ways it would lie on the graphics card twice.
+      for (const map of [material.map, material.normalMap, material.roughnessMap, material.metalnessMap]) if (map) map.anisotropy = 8;
       material.needsUpdate = true;
     });
   }
