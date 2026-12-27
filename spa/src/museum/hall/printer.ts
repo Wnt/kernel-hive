@@ -288,6 +288,10 @@ export class PrinterRig {
     const there = new Map<Object3D, Spot | 'pile'>();
     for (const { spot, target } of this.spots) if (!spot.when || this.flags[spot.when]) there.set(target, spot);
     const [found] = ray.intersectObjects([...there.keys()], false);
+    const [fed] = this.feeder.visible ? ray.intersectObject(this.feeder, false) : [];
+    // The box round the lid, which has to be easy to find, is higher than the sheet that lies on it for all to see.
+    const before = found && there.get(found.object);
+    if (fed && (!found || fed.distance < found.distance || (before !== 'pile' && before?.name === 'lid'))) return FEEDER;
     const sheet = this.loose.hit(ray);
     if (sheet && sheet.distance < (found?.distance ?? Infinity) + 0.02) return sheet.pile === 'pile' ? 'pile' : sheet.pile === 'glass' ? GLASS : BIN;
     return found ? there.get(found.object)! : null;

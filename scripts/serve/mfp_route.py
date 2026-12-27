@@ -50,6 +50,10 @@ WRITTEN SHEETS (harness station-14). `api/lay` puts one of the unit's own printe
 pages on the glass or into the feeder with what the visitor wrote on it: the
 page's file name and the strokes of two pens as whole numbers, never a picture.
 The unit draws them and names the original (`sheet-N-pNNNNNN`).
+A sheet of another machine's printer (harness station-16), or one the unit has
+forgotten, goes to `api/paper/glass` or `api/paper/feeder` as the rows of its
+picture, compressed (`sheet-N-paper`). It is no more than `api/print` lets a
+visitor put on this printer's paper; the hall sends only what a visitor holds.
 
 JOBS (emulator delivery station-6, E6). `api/jobs` lists the print jobs with
 their SENDER (the source address of the connection), protocol and what the job
@@ -109,6 +113,7 @@ _PAGE_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.png\Z")
 _SCAN_FILE = re.compile(r"scan-[0-9]{4,8}-[0-9]{1,3}\.jpg\Z")
 JSON_CAP = 1024  # a validated body is a handful of small keys; the larger ones: mfp_bodies.JSON_CAPS
 PRINT_CAP = 4 << 20  # raw printer data (PostScript/PCL/PCLm...)
+PAPER_CAP = 8 << 20  # the picture of a sheet for the scanner: more than a page of A4 takes, however little it shrinks
 RESPONSE_CAPS = {"json": 256 << 10, "png": 16 << 20, "jpg": 32 << 20, "events": 8 << 20, "jobs": 1 << 20}
 UPSTREAM_TIMEOUT = 15.0
 # The answers that carry a job's sender: re-serialised with `station` added (print_senders.annotate).
@@ -305,12 +310,12 @@ def dispatch(handler, path, method, auth, session_token, tiles_loader, buckets=N
     cls, validate = spec
     if not buckets.allow(who, cls) or not _address_allows(handler, cls, buckets):
         return _rate_limited(handler)
-    if rest == "api/print":
-        raw, err = _read_raw(handler, PRINT_CAP)
+    if validate is None:
+        raw, err = _read_raw(handler, PRINT_CAP if rest == "api/print" else PAPER_CAP)
         if err:
             return _reply(handler, *err)
         payload, ctype = raw, "raw"
-        addr = _print_addr(station, tiles)
+        addr = _print_addr(station, tiles) if rest == "api/print" else None
         if addr:  # on the retronet: the front end has no raw forward, so go to the printer's own port
             try:
                 _send_raw(addr, raw)

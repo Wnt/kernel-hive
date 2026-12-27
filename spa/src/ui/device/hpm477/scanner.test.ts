@@ -189,6 +189,25 @@ describe('a printed sheet for the scanner', () => {
   });
 });
 
+describe('a sheet of another printer for the scanner', () => {
+  it('goes there as its picture, and once more when it follows the last one too soon', async () => {
+    vi.useFakeTimers();
+    try {
+      const answers = [new Response('{}', { status: 429 }), new Response('{"original":"sheet-2-paper","feeder":{"documents":[{"front":"sheet-2-paper"}]}}'), new Response('{"error":"the feeder is full"}', { status: 400 })];
+      const call = vi.fn((_path: string, _init?: RequestInit) => Promise.resolve(answers.shift()!));
+      const store = createScannerStore({ base: B, call, refresh: () => {} });
+      const picture = new Blob(['rows']);
+      const laid = store.layPicture('feeder', picture);
+      await vi.runAllTimersAsync();
+      expect(await laid).toBe('sheet-2-paper');
+      expect(call.mock.calls[1]).toEqual(['/api/paper/feeder', { method: 'POST', body: picture }]);
+      expect(store.snapshot().feeder).toEqual([{ front: 'sheet-2-paper' }]);
+      expect(await store.layPicture('feeder', picture)).toBeNull();
+      expect(store.snapshot().error).toBe('the feeder is full');
+    } finally { vi.useRealTimers(); }
+  });
+});
+
 describe('the drawing opens the scanner', () => {
   const state = { phase: 'ready', power: 'on', responsive: true, scanner: { models: true, originals: true, glass: { original: null }, feeder: { sheets: 0, loaded: false, documents: [] } } };
   const port = () => {

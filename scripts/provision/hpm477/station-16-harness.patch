@@ -1,0 +1,127 @@
+--- a/hw-emu/harness/live/markup.py
++++ b/hw-emu/harness/live/markup.py
+@@ -17,6 +17,7 @@
+ import os
+ import re
+ import sys
++import zlib
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ HARNESS = os.path.dirname(HERE)
+@@ -150,6 +151,27 @@
+     return b''.join(bytes(pix[(r * w + x) * 3:(r * w + x + nw) * 3]) for r in range(y, y + nh)), nw, nh
+ 
+ 
++def picture(data):
++    """Sheets that are not the unit's own, such as another machine's printout: a zlib stream of the A4 page's RGB rows,
++    and those of its back after them. -> [bytes, ...], one a side. Nothing in it is parsed, and it can be no larger."""
++    side = originals.W * originals.H * 3
++    un = zlib.decompressobj()
++    try:
++        rgb = un.decompress(data, 2 * side + 1)
++    except zlib.error:
++        raise ValueError('not a picture of a page')
++    if len(rgb) not in (side, 2 * side) or not un.eof:
++        raise ValueError('a page is %d bytes' % side)
++    return [rgb[i:i + side] for i in range(0, len(rgb), side)]
++
++
++def save(sheet, ppm, png):
++    """An A4 page's RGB rows as an original: ppm for the scanner, png to look at."""
++    scanin.write_pnm(ppm + '.tmp', originals.W, originals.H, sheet, True)
++    os.replace(ppm + '.tmp', ppm)
++    screen.write_png(png, originals.W, originals.H, sheet)
++
++
+ def compose(page_png, marks, ppm, png):
+     """The page with the strokes on it, in the middle of a white A4 sheet: ppm for the scanner, png to look at.
+     -> (w, h)"""
+@@ -165,8 +187,5 @@
+     before, after = white[:left * 3], white[:(aw - w - left) * 3]
+     rows += [before + bytes(pix[y * w * 3:(y + 1) * w * 3]) + after for y in range(h)]
+     rows += [white] * (ah - h - top)
+-    sheet = b''.join(rows)
+-    scanin.write_pnm(ppm + '.tmp', aw, ah, sheet, True)
+-    os.replace(ppm + '.tmp', ppm)
+-    screen.write_png(png, aw, ah, sheet)
++    save(b''.join(rows), ppm, png)
+     return aw, ah
+--- a/hw-emu/harness/live/test_markup.py
++++ b/hw-emu/harness/live/test_markup.py
+@@ -4,6 +4,7 @@
+ import sys
+ import tempfile
+ import unittest
++import zlib
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ 
+@@ -46,6 +47,17 @@
+         at = self.compose([{'pen': 'marker', 'at': [0, 0]}, {'pen': 'marker', 'at': [10000, 10000, 9990, 10000]}])
+         self.assertEqual([at(0, 0), at(1215, 1711)], [markup.PENS['marker'][1]] * 2)
+ 
++    def test_the_picture_of_a_sheet_from_elsewhere(self):
++        side = 1240 * 1754 * 3
++        front, back = b'\xf3\xf2\xea' * (side // 3), bytes(side)
++        self.assertEqual(markup.picture(zlib.compress(front)), [front])
++        self.assertEqual(markup.picture(zlib.compress(front + back)), [front, back])
++        markup.save(front, self.path('o.ppm'), self.path('o.png'))
++        self.assertEqual(scanin.read_pnm(self.path('o.ppm')), (1240, 1754, 3, front))
++        self.assertEqual(screen.read_png(self.path('o.png')), (1240, 1754, front))
++        for bad in (b'', b'no picture', zlib.compress(front[1:]), zlib.compress(bytes(3 * side)), zlib.compress(front)[:-9]):
++            self.assertRaises(ValueError, markup.picture, bad)
++
+     def other(self, w, h, ink, marks=()):
+         """A page of another paper with one black rectangle, laid; -> what the scanner sees at x, y."""
+         rgb = bytearray(b'\xff' * (w * h * 3))
+--- a/hw-emu/harness/live/ui/frontend.py
++++ b/hw-emu/harness/live/ui/frontend.py
+@@ -57,6 +57,8 @@
+                                       wrote on it (SIDE and the strokes: live/markup.py), laid on the glass or put behind
+                                       what is in the feeder. -> {"original": name, ...}; the name can lie on the glass
+                                       and in the feeder as a library document's can, and holds the page: sheet-N-pNNNNNN
++  POST /api/paper/glass|feeder   station: the same for a sheet this unit did not print, such as another machine's
++                                      printout; the body is its picture (markup.picture). Its name: sheet-N-paper
+   POST /api/scan    {"dest": "browser", "source": "glass"|"feeder", "color": "color"|"grey", "res": 75|200|300,
+                      "duplex": false}  station: a pull scan (eSCL) kept by this front end
+                     {"dest": "copy"}   station: a copy made at the panel (Home, Copy, Start)
+@@ -999,19 +1001,25 @@
+         return {'glass': self.glass_view()}
+ 
+     def _compose(self, side):
+-        """A side of a sheet ({"page": file, "marks": strokes}) as an original. -> its name."""
++        """A side of a sheet ({"page": file, "marks": strokes}, or its picture's rows) as an original. -> its name."""
++        if isinstance(side, bytes):
++            return self._keep('paper', lambda ppm, png: markup.save(side, ppm, png))
+         if not isinstance(side, dict) or set(side) - {'page', 'marks'}:
+             raise FrontError('a side: {"page": file, "marks": [...]}')
+         page = markup.PAGE.fullmatch(str(side.get('page')))
+         path = os.path.join(self.tray.pages_dir, page.group(0)) if page else None
+         if not path or not os.path.isfile(path):
+             raise FrontError('no such page image', 404)
++        return self._keep(page.group(1), lambda ppm, png: markup.compose(path, side.get('marks') or [], ppm, png))
++
++    def _keep(self, what, make):
++        """Has `make` write an original (ppm, png), and forgets the oldest. -> its name."""
+         with self._lib_lock:
+             last = int(self._laid[-1].split('-')[1]) if self._laid else 0
+-            name = 'sheet-%d-%s' % (max(last + 1, int(time.time())), page.group(1))
++            name = 'sheet-%d-%s' % (max(last + 1, int(time.time())), what)
+             os.makedirs(self.originals_dir, exist_ok=True)
+             base = os.path.join(self.originals_dir, name)
+-            markup.compose(path, side.get('marks') or [], base + '.ppm', base + '.png')
++            make(base + '.ppm', base + '.png')
+             used = {self.hw.get('glass')} | {d.get(k) for d in self.hw.get('feeder_docs') or [] for k in ('front', 'back')}
+             self._laid.append(name)
+             for old in [n for n in self._laid[:-LAID_KEEP] if n not in used]:
+@@ -1927,6 +1935,10 @@
+         try:
+             if p == '/api/print':
+                 return self._send(200, f.print_job(self._body()))
++            if p in ('/api/paper/glass', '/api/paper/feeder'):   # station: a sheet from elsewhere
++                on = p.rsplit('/', 1)[1]
++                sides = markup.picture(self._body())
++                return self._send(200, f.lay(on, *(sides if on == 'feeder' else sides[:1])))
+             j = self._json()
+             if p == '/api/touch':
+                 r = f.touch(j['x'], j['y'], j.get('x2'), j.get('y2'))

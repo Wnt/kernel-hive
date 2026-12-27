@@ -2,10 +2,10 @@
 // here: node printer-check.mjs <url of /museum> <out-prefix> [folder of hq models]
 // Doors, trays and prints are answered by this script, so the real printer is left
 // alone; only its picture is the real stream. Every step is photographed, and what
-// went wrong is said with FAIL. SIZE=390x844 TOUCH=1 is a phone.
+// went wrong is said with FAIL. SIZE=390x844 TOUCH=1 is a phone. ONLY=guest or ONLY=carry tries that part alone.
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync, inflateSync } from 'node:zlib';
 
 const { chromium } = createRequire(`${process.env.NODE_PATH ?? process.cwd()}/`)('playwright');
 const [,, url, out, models] = process.argv;
@@ -39,6 +39,13 @@ let tray = [
 let jobs = [];
 const calls = [];
 const laid = [];
+const pictures = [];
+const laidOn = (on, name) => {
+  if (on === 'glass') { unit.scanner.glass.original = name; return { original: name, glass: unit.scanner.glass }; }
+  const documents = [...unit.scanner.feeder.documents, { front: name }];
+  unit.scanner.feeder = { sheets: documents.length, loaded: true, documents };
+  return { original: name, feeder: unit.scanner.feeder };
+};
 const act = {
   door: ({ name, open }) => { unit.engine.doors[name] = open; unit.hw.doors[name] = open; if (name === 'front' && open) unit.hw.paper[1] = 0; },
   tray: ({ out: is }) => { unit.engine.tray2_out = is; unit.hw.tray2_out = is; },
@@ -48,11 +55,7 @@ const act = {
   glass: ({ original }) => { unit.scanner.glass.original = original; },
   lay: ({ on, front, back }) => {
     laid.push({ on, front, back });
-    const name = `sheet-1735212345-${front.page.slice(0, 7)}`;
-    if (on === 'glass') { unit.scanner.glass.original = name; return { original: name, glass: unit.scanner.glass }; }
-    const documents = [...unit.scanner.feeder.documents, { front: name }];
-    unit.scanner.feeder = { sheets: documents.length, loaded: true, documents };
-    return { feeder: unit.scanner.feeder };
+    return laidOn(on, `sheet-1735212345-${front.page.slice(0, 7)}`);
   },
   feeder: ({ documents = [] }) => {
     unit.scanner.feeder = { sheets: documents.length, loaded: documents.length > 0, documents: documents.map((one) => (typeof one === 'string' ? { front: one } : one)) };
@@ -70,6 +73,13 @@ await context.route('**/mfp/hpm477/**', (route) => {
   if (path === '/api/state') return json(route, unit);
   if (request.method() === 'POST') {
     const name = path.replace('/api/', '');
+    if (name.startsWith('paper/')) {
+      calls.push(name);
+      const rows = inflateSync(request.postDataBuffer());
+      pictures.push({ on: name.slice(6), size: rows.length });
+      writeFileSync(`${out}-paper-${pictures.length}.ppm`, Buffer.concat([Buffer.from('P6\n1240 1754\n255\n'), rows.subarray(0, 1240 * 1754 * 3)]));
+      return json(route, laidOn(name.slice(6), `sheet-17352${12345 + pictures.length}-paper`));
+    }
     const body = request.postDataJSON() ?? {};
     calls.push(`${name} ${JSON.stringify(body)}`);
     return json(route, act[name]?.(body) ?? {});
@@ -77,6 +87,13 @@ await context.route('**/mfp/hpm477/**', (route) => {
   return json(route, {});
 });
 await context.route('**/print-activity?**', (route) => json(route, { printer: 'hpm477', jobs, jammed: false }));
+// What the BESM-6 printed: three forms, which are two sheets.
+const LISTING = '1798283796165-LISTING';
+await context.route('**/prints/besm6', (route) => json(route, { prints: [{ id: LISTING, size: 9000 }] }));
+await context.route(`**/prints/besm6/${LISTING}`, (route) => route.fulfill({
+  contentType: 'text/plain; charset=utf-8',
+  body: [1, 2, 3].map((form) => Array.from({ length: 60 }, (_, i) => `FORM ${form} LINE ${i} ${'0123456789'.repeat(11)}`).join('\n')).join('\f'),
+}));
 if (models) {
   await context.route('**/hq/m477.*.glb.gz', (route) => {
     const file = `${models}/${new URL(route.request().url()).pathname.split('/').pop().replace('.gz', '')}`;
@@ -196,7 +213,7 @@ const sit = async () => { await press([width / 2, height / 2]); await page.waitF
 
 await page.goto(url);
 await page.waitForFunction(() => window.__museumHall?.places[0], null, { timeout: 60000 });
-if (process.env.ONLY !== 'guest') {
+if (!process.env.ONLY) {
   await go('hpm477');
   await page.waitForFunction(() => window.__museumHall.printers.rigs.size > 0, null, { timeout: 20000 }).catch(() => console.log('FAIL no moving parts'));
   await wait(1500);
@@ -285,6 +302,79 @@ if (process.env.ONLY !== 'guest') {
   check('got up', !(await seated()));
   await shoot('up-again');
 }
+
+const pocketed = () => page.evaluate(() => [...document.querySelectorAll('.museum-carried')].map((one) => (one.classList.contains('is-away') ? 'away' : 'here')).join());
+const middleOf = async (selector) => { const { x, y, width: w, height: h } = await page.locator(selector).first().boundingBox(); return [x + w / 2, y + h / 2]; };
+/** Takes another machine's printout along, writes on it, and has the office printer scan it. */
+const carryAcross = async () => {
+  await go('besm6');
+  await page.waitForFunction(() => window.__museumHall.places.some((place) => place?.machines.some(({ id, paper }) => id === 'besm6' && paper)), null, { timeout: 20000 }).catch(() => console.log('FAIL no paper'));
+  const paper = await page.evaluate(() => {
+    const hall = window.__museumHall;
+    const { paper: { target } } = hall.places.flatMap((place) => place?.machines ?? []).find(({ id }) => id === 'besm6');
+    const middle = target.getWorldPosition(hall.camera.position.clone());
+    const { x, y, z } = hall.camera.position;
+    hall.visitor.yaw = Math.atan2(x - middle.x, z - middle.z);
+    hall.visitor.pitch = Math.atan2(middle.y - y, Math.hypot(middle.x - x, middle.z - z));
+    hall.redraw();
+    return true;
+  });
+  await wait(1200);
+  check('the listing lies there', paper);
+  await shoot('listing');
+  await press([width / 2, height / 2]);
+  await wait(1500);
+  await shoot('listing-in-hand');
+  await press(await middleOf('.museum-take'));
+  await wait(1200);
+  check(`it is taken along: ${await pocketed()}`, await pocketed() === 'here');
+  await shoot('listing-along');
+  await press(await middleOf('.museum-carried'));
+  await wait(1500);
+  await shoot('read-on-the-way');
+  await page.keyboard.press('Escape');
+  await wait(800);
+  await go('hpm477');
+  await wait(2000);
+  await sit();
+  await wait(2500);
+  check(`and still there in the printer's room: ${await pocketed()}`, await pocketed() === 'here');
+  await press(await middleOf('.museum-carried'));
+  await wait(1800);
+  const under = await page.evaluate(() => window.__museumHall.printers.rig.held.under);
+  await press(await onSheet(...(under ? [0, -189] : [155, 0])));
+  await wait(600);
+  await drag(await onSheet(-70, -40), await onSheet(70, 60));
+  await wait(500);
+  await shoot('listing-written');
+  await press(await onSheet(...(under ? [0, -189] : [155, 0])));
+  await wait(400);
+  await page.keyboard.press('Escape');
+  await wait(1500);
+  await use('lid-up-for-listing', [180, 380, 90]);
+  await drag(await middleOf('.museum-carried'), await at([40, 354, -20]), 'listing-to-the-glass');
+  await wait(1200);
+  check(`two sheets are not for the glass: ${await page.locator('.museum-pill').allTextContents()}`, pictures.length === 0);
+  await shoot('listing-not-on-glass');
+  await use('lid-down-for-listing', [180, 380, 90], null, 'panel_scanner_lid');
+  await drag(await middleOf('.museum-carried'), await at([30, 412, -60]), 'listing-to-the-feeder');
+  await wait(6000);
+  check(`both sheets are in the feeder: ${JSON.stringify(pictures)}, ${await pocketed()}`, pictures.length === 2 && pictures.every(({ on, size }) => on === 'feeder' && size === 1240 * 1754 * 3) && await pocketed() === 'away');
+  await shoot('listing-in-the-feeder');
+  await use('listing-out', [30, 400, 20], 'feeder {"sheets":0}');
+  await wait(3500);
+  check(`one has it in hand again: ${await pocketed()}`, await pocketed() === 'here');
+  await press(await middleOf('.museum-carried'));
+  await wait(1500);
+  await press(await middleOf('.museum-take'));
+  await wait(1200);
+  check('and it is put back', await pocketed() === '');
+  if (touch) await press([12, height - 12]);
+  else await page.keyboard.press('Escape');
+  await wait(1800);
+};
+if (process.env.ONLY !== 'guest') await carryAcross();
+if (process.env.ONLY === 'carry') { await browser.close(); process.exit(); }
 
 await go(FROM);
 await sit();

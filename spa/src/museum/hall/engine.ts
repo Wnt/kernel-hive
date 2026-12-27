@@ -26,6 +26,7 @@ import { Darkroom } from './picture';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
 import { shapesOf } from './shapes';
+import type { Leaf } from './sheet';
 import { showShell } from './shell';
 import { viewWithSign } from './signInView';
 import { Spent } from './spent';
@@ -37,6 +38,7 @@ import { rush } from './turns';
 import { wallFar } from './wallFar';
 import { warm } from './warm';
 import { Visitor } from './visitor';
+import { written } from '../pocket';
 
 const CRIMSON = '#94131a';
 /** Rooms a phone holds besides the entrance hall. */
@@ -404,6 +406,15 @@ export class Hall {
     this.halt();
     const machine = this.machine(part, station);
     return printed ? Promise.resolve(this.manuals.paperwork.take(machine)) : this.manuals.take(machine, this.tour.parts[part].color ?? CRIMSON);
+  }
+
+  /** What the machine's own printer printed, to be taken along. */
+  torn(part: number, station: string) { return this.manuals.paperwork.torn(this.machine(part, station)); }
+
+  /** Holds up papers a visitor carries. */
+  read(leaves: Leaf[]) {
+    this.halt();
+    this.manuals.lend(leaves.map(written));
   }
 
   putManual() {

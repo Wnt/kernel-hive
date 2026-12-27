@@ -75,6 +75,9 @@ export interface MarkedSide { page: string; marks: { pen: string; at: number[] }
 /** The page a name such as "sheet-1735212345-p000012" was made of, "p000012"; null for a library document. */
 export const pageOfSheet = (name: string | null | undefined): string | null => /^sheet-\d{1,12}-(p\d{6,8})$/.exec(name ?? '')?.[1] ?? null;
 
+/** A sheet somebody laid there, of this printer or another. */
+const isLaid = (name: string | null | undefined) => /^sheet-\d{1,12}-(p\d{6,8}|paper)$/.test(name ?? '');
+
 /** The picture of what lies on the glass or in the feeder. */
 export const previewOf = (base: string, name: string): string => fileUrl(base, 'originals', `${name}.png`);
 
@@ -117,7 +120,7 @@ export function readLibrary(json: unknown, base: string): Original[] {
 
 /** The title of a library name, falling back to the name. */
 export const titleOf = (lib: readonly Original[], name: string | null | undefined): string =>
-  (name && lib.find((o) => o.name === name)?.title) || (pageOfSheet(name) ? 'A printed sheet' : name) || '';
+  (name && lib.find((o) => o.name === name)?.title) || (isLaid(name) ? 'A printed sheet' : name) || '';
 
 /** POST /api/glass body. */
 export function glassBody(name: string | null): { original: string | null } {
