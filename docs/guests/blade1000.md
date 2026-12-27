@@ -65,7 +65,7 @@ The station with its daemon, and a visitor in a headless Chrome on another machi
 | pointer, from the mouse to the drawn picture | twelve points: 101 to 200 ms |
 | keyboard | terminal and StarOffice, special characters included |
 | the GIMP, StarOffice, a window drag | a brush stroke, a line of text and bold text, all as drawn |
-| Netscape from the globe | the window with the page address within 30 s, the page a little later |
+| Netscape from the globe | the whole page 31 to 32 s after the click, in two runs; the window comes a little earlier and is empty until then |
 | Restore to golden | picture back in 1.6 s |
 | CPU of one core | 0 % before the first visitor, 12 to 23 % idle, 100 % while StarOffice or Netscape starts to work |
 | memory (RSS) | 571 to 612 MB |

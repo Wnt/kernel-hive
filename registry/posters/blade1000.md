@@ -31,7 +31,7 @@ Three programs are open when you arrive, and a fourth is one click away.
 
 - **StarOffice 7** is in the next workspace. Click *Two* in the front panel, and *One* to come back. Sun bought the maker of this office suite in 1999 and gave most of its source code away as OpenOffice.org. This version is from 2003, so it is younger than the machine.
 
-The small arrow above the text editor in the front panel opens a drawer with more programs. The globe at the left end opens **Netscape Communicator 4.76** after about half a minute, with a page that is stored on the machine. You are root, the all-powerful user, and you may break anything. A reset brings everything back. There is no way out to the internet.
+The small arrow above the text editor in the front panel opens a drawer with more programs. The globe at the left end opens **Netscape Communicator 4.76** with a page that is stored on the machine. The window is empty at first; the page is there after about half a minute. You are root, the all-powerful user, and you may break anything. A reset brings everything back. There is no way out to the internet.
 
 One thing is not as the label says. The emulator does not know the Blade 1000. It imitates the **Sun Ultra 5/10** of 1998, with one UltraSPARC-IIi processor at 360 MHz and 512 MB of memory, and that is what Solaris reports. The operating system and the programs are the real ones.
 
