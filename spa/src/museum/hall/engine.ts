@@ -7,6 +7,7 @@ import {
 import { ExactModels, disposeTree } from './exact';
 import { Bench } from './bench';
 import { BareTable, leaveOut } from './bare';
+import { faced } from './closest';
 import { printBoard, standBoard, type StandingBoard } from './board';
 import { TextureShelf } from './files';
 import { Glass } from './glass';
@@ -121,9 +122,9 @@ export class Hall {
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV; // to ask waits for each shader
     this.darkroom = new Darkroom(this.renderer, (draw) => this.exact.plainly(draw));
     this.scene.add(this.sky);
-    const warmed = (root: Object3D) => {
+    const warmed = (root: Object3D, signal?: AbortSignal) => {
       this.keys.prepare(root);
-      return warm(root, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
+      return warm(root, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed || signal?.aborted === true);
     };
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
@@ -569,7 +570,9 @@ export class Hall {
     const spec = places[0]?.spec;
     if (spec) this.sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
     for (const i of this.spare(part)) this.leave(i);
-    this.exact.update(this.camera.position, rush(hurries(this.coming, places, this.veils, visitor.at, this.goal?.part)));
+    const first = faced(visitor.moving, this.goal, this.thing);
+    this.exact.update(this.camera.position, rush(hurries(this.coming, places, this.veils, visitor.at, this.goal?.part)),
+      first && this.machine(first.part, first.station), visitor.moving && this.goal !== null);
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
     if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();

@@ -444,6 +444,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // so it takes the generic Unix rows until an IRIX profile is worth writing.
   irix: 'generic',
   indyr4400: 'generic',
+  fuel: 'generic', // the same IRIX desktop on the Fuel
   octane: 'generic', // the same IRIX desktop on the Octane
   o2: 'generic', // the same IRIX desktop on the O2
   ninefront: 'plan9',

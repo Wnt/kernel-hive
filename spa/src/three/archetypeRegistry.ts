@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (144 of the 146
+//    - transport   : how its LIVE framebuffer texture is obtained (145 of the 147
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 144 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 145 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -277,6 +277,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   p5550q:      { osId: 'p5550q', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f93a8', eraLabel: '2005 · IBM System p5 550Q · AIX 5.3 and CDE', pointerRel: false },
   ultra80:     { osId: 'ultra80', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#2e6a78', eraLabel: '1999 · Sun Ultra 80 · Solaris 7 and CDE', pointerRel: false },
   octane:      { osId: 'octane', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#2F7F78', eraLabel: '1997 · SGI Octane — IRIX 6.5' }, // ideal: the Octane with a 4:3 glass tube
+  fuel:        { osId: 'fuel', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#A3262A', eraLabel: '2002 · SGI Fuel — IRIX 6.5' }, // ideal: the Fuel with a 4:3 glass tube
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */
