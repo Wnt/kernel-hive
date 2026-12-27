@@ -359,27 +359,28 @@ the [`irix` branch README](https://github.com/Wnt/mame/tree/irix),
 The museum keeps a written account of every week. The latest one:
 
 <!-- release-notes:start -->
-### Week 9 · Spectravideo and the MSX family · 2026-09-27 09:00 – 2026-10-04 09:00
+### Week 21 · The museum becomes a building · 2026-12-20 09:00 – 2026-12-27 09:00
 
 #### Screenshots
 
 <table>
 <tr>
-<td><a href="https://kernelhive.fi/os/svi328"><img src="spa/public/posters/svi328/desktop.webp" width="200" alt="Spectravideo SV-328 — BASIC"></a><br><sub>Spectravideo SV-328 — BASIC</sub></td>
-<td><a href="https://kernelhive.fi/os/svi328cpm"><img src="spa/public/posters/svi328cpm/desktop.webp" width="200" alt="Spectravideo SV-328 — CP/M"></a><br><sub>Spectravideo SV-328 — CP/M</sub></td>
-<td><a href="https://kernelhive.fi/os/svi728"><img src="spa/public/posters/svi728/desktop.webp" width="200" alt="Spectravideo SVI-728 — BASIC"></a><br><sub>Spectravideo SVI-728 — BASIC</sub></td>
-<td><a href="https://kernelhive.fi/os/svi738"><img src="spa/public/posters/svi738/desktop.webp" width="200" alt="Spectravideo SVI-738 — CP/M"></a><br><sub>Spectravideo SVI-738 — CP/M</sub></td>
+<td><a href="https://kernelhive.fi/os/pdp1"><img src="spa/public/posters/pdp1/desktop.webp" width="200" alt="DEC PDP-1"></a><br><sub>DEC PDP-1</sub></td>
+<td><a href="https://kernelhive.fi/os/cdc6600"><img src="spa/public/posters/cdc6600/desktop.webp" width="200" alt="CDC 6600"></a><br><sub>CDC 6600</sub></td>
+<td><a href="https://kernelhive.fi/os/besm6"><img src="spa/public/posters/besm6/desktop.webp" width="200" alt="BESM-6"></a><br><sub>BESM-6</sub></td>
+<td><a href="https://kernelhive.fi/os/craystation"><img src="spa/public/posters/craystation/desktop.webp" width="200" alt="Cray X-MP operator station"></a><br><sub>Cray X-MP operator station</sub></td>
 </tr>
 <tr>
-<td><a href="https://kernelhive.fi/os/msxturbor"><img src="spa/public/posters/msxturbor/desktop.webp" width="200" alt="MSX turbo R"></a><br><sub>MSX turbo R</sub></td>
-<td><a href="https://kernelhive.fi/os/symbos"><img src="spa/public/posters/symbos/desktop.webp" width="200" alt="SymbOS on MSX2"></a><br><sub>SymbOS on MSX2</sub></td>
-<td><a href="https://kernelhive.fi/os/nokia9300"><img src="spa/public/posters/nokia9300/desktop.webp" width="200" alt="Nokia 9300 Communicator"></a><br><sub>Nokia 9300 Communicator</sub></td>
+<td><a href="https://kernelhive.fi/os/trs80m3"><img src="spa/public/posters/trs80m3/desktop.webp" width="200" alt="TRS-80 Model III"></a><br><sub>TRS-80 Model III</sub></td>
+<td><a href="https://kernelhive.fi/os/datarover"><img src="spa/public/posters/datarover/desktop.webp" width="200" alt="General Magic DataRover 840"></a><br><sub>General Magic DataRover 840</sub></td>
+<td><a href="https://kernelhive.fi/os/star"><img src="spa/public/posters/star/desktop.webp" width="200" alt="Xerox Star 8010"></a><br><sub>Xerox Star 8010</sub></td>
+<td><a href="https://kernelhive.fi/os/olo"><img src="spa/public/posters/olo/desktop.webp" width="200" alt="Olo 2026.12.20"></a><br><sub>Olo 2026.12.20</sub></td>
 </tr>
 </table>
 
-<u>A visitor's memories of Spectravideo BASIC and CP/M became six new machines on a single Saturday, tracing a line of *Z80* home computers from *1983* to *2025*.</u> The [SV-328](https://kernelhive.fi/os/svi328) switches on straight into Microsoft's **SV Extended BASIC**. [The same computer, expanded](https://kernelhive.fi/os/svi328cpm) with two 5¼-inch floppy drives and a green-screen 80-column card, boots **CP/M** instead. The [SVI-728](https://kernelhive.fi/os/svi728) is Spectravideo joining the shared *MSX* standard, and the [SVI-738 X'Press](https://kernelhive.fi/os/svi738) folds a 3½-inch drive and 80-column text into the case and runs CP/M on it. Then the family grows up: Panasonic's [FS-A1GT](https://kernelhive.fi/os/msxturbor), a *1991* *MSX turbo R*, opens its Japanese **MSX View** desktop, and [SymbOS 4.0](https://kernelhive.fi/os/symbos), written by enthusiasts and released in *2025*, gives a *1987* Philips MSX2 overlapping windows and preemptive multitasking.
+The *1960s* moved in. The [PDP-1](https://kernelhive.fi/os/pdp1) plays **Spacewar!** on its round tube, the [PDP-7](https://kernelhive.fi/os/pdp7) prints the Unix of *1969* on Teletype paper, and the Soviet [BESM-6](https://kernelhive.fi/os/besm6) speaks Russian. The [CDC 6600](https://kernelhive.fi/os/cdc6600) draws particle tracks on one of its two round screens and prints the photograph. At the *Cray X-MP*'s [operator station](https://kernelhive.fi/os/craystation), type SUBMIT,JMANDEL and the Mandelbrot set comes out on paper. The [TRS-80 Model III](https://kernelhive.fi/os/trs80m3) opens on a menu of games, General Magic's [DataRover 840](https://kernelhive.fi/os/datarover) runs the last **Magic Cap**, and the [PalmPilot](https://kernelhive.fi/os/palmos) can HotSync with [a PC of its own](https://kernelhive.fi/os/palmpc). [Olo](https://kernelhive.fi/os/olo), a *2026* desktop in the spirit of BeOS, is the newest system here.
 
-Read [week 9 in full](docs/RELEASE-NOTES.md#week-9), and every earlier week, in the [full archive](docs/RELEASE-NOTES.md).
+Read [week 21 in full](docs/RELEASE-NOTES.md#week-21), and every earlier week, in the [full archive](docs/RELEASE-NOTES.md).
 
 Every machine named here is live at [kernelhive.fi](https://kernelhive.fi/brief).
 <!-- release-notes:end -->

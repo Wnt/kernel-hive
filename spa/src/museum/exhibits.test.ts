@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import listed from '../../../blender/halls/exhibits.json';
+import exhibits from '../../../blender/halls/exhibits.json';
 import type { Tour } from './hall/tour';
 import { brochureOf, EXHIBITS, exhibitRows, yearOn } from './exhibits';
 import { inShort } from './hall/paper';
 
 const tour = (machines: object[]) => ({ parts: [{ color: '#123456', machines }], stops: [], boards: [] }) as unknown as Tour;
+
+// Four of the first exhibits have got a station since, and with it a poster of their own. The list
+// keeps them for their places on the floor.
+const stations = Object.keys(import.meta.glob('../../../registry/stations/*.json'));
+const listed = exhibits.filter(({ id }) => !stations.includes(`../../../registry/stations/${id}.json`));
 
 describe('machines without a station', () => {
   it('join the lineup as machines nobody drives', () => {
@@ -23,6 +28,10 @@ describe('machines without a station', () => {
 
   it('have words that fit on their cards', () => {
     for (const [id, { short }] of Object.entries(EXHIBITS)) expect(inShort(short), id).not.toBe('');
+  });
+
+  it('have no brochure that would hide the poster of a station', () => {
+    for (const { id } of exhibits) if (!listed.some((one) => one.id === id)) expect(EXHIBITS[id], id).toBeUndefined();
   });
 
   it('all have their text and a picture', () => {

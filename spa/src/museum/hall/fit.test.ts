@@ -57,3 +57,14 @@ describe('the picture of the two round tubes of the CDC 6600', () => {
     expect(corner).toBeGreaterThan(128);
   });
 });
+
+describe('a picture that shares its window with others', () => {
+  it('ends at its own edge on the glass, not at that of the window', () => {
+    const material = new MeshStandardMaterial();
+    const shader = { fragmentShader: '#include <emissivemap_fragment>' } as WebGLProgramParametersWithUniforms;
+    darkOutside(material, 'pdp7', partOn('pdp7', picture(1920, 1080)));
+    material.onBeforeCompile(shader, null as unknown as WebGLRenderer);
+    expect(shader.fragmentShader).toContain('(vEmissiveMapUv - vec2(0.44062, 0.00556)) / vec2(0.55625, 0.98889)');
+    expect(material.customProgramCacheKey()).not.toBe('dark outside');
+  });
+});
