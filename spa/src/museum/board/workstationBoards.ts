@@ -1,5 +1,5 @@
 // The keyboards of the workstations (blender/hq: hp_art.py, sgi_art.py, sun.py, ultra.py;
-// blender/hq/machines: next_kbd.py, nws3260_art.py) and of the FM TOWNS (fmtowns_input.py).
+// blender/hq/machines: o2_keys.py, fuel_keys_art.py, next_kbd.py, nws3260_art.py) and of the FM TOWNS (fmtowns_input.py).
 import type { Board, BoardLook } from './boardTypes';
 import { ARROWS, half, more, numbers, SIGN_ROW } from './fullPages';
 import { homeBoard, typing } from './homeBoard';
@@ -11,14 +11,18 @@ const [Q, A, Z] = LETTER_ROWS;
 const none = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, []]));
 
 /** The enhanced layout of 1986 with Ctrl and Alt apart, as HP and Silicon Graphics had it. */
-const enhanced = (look: BoardLook, figuresAt: number, tone: (id: string) => string, f1 = 2, codes = {}): Board => pcBoard({
+const enhanced = (
+  look: BoardLook, figuresAt: number, tone: (id: string) => string, f1 = 2, codes = {},
+  /** Between Ctrl and Alt, between the fours of function keys, and where the blocks on the right begin. */
+  { apart = 1, fours = 0.45, nav = 15.25, pad = 18.5 } = {},
+): Board => pcBoard({
   look, print: { letter: 17, pair: 13, word: 10 }, tone, figures: figuresAt, codes,
   blocks: [
-    { at: [0, 0], rows: [['Escape', f1 - 1, ...F(1, 4), 0.45, ...F(5, 8), 0.45, ...F(9, 12)]] }, { at: [15.25, 0], rows: SYSTEM },
-    { at: [0, figuresAt], rows: block([['ControlLeft', 1.5], 1, ['AltLeft', 1.5], ['Space', 7], ['AltRight', 1.5], 1, ['ControlRight', 1.5]]) },
-    { at: [15.25, figuresAt], rows: NAV }, { at: [18.5, figuresAt], rows: PAD },
+    { at: [0, 0], rows: [['Escape', f1 - 1, ...F(1, 4), fours, ...F(5, 8), fours, ...F(9, 12)]] }, { at: [nav, 0], rows: SYSTEM },
+    { at: [0, figuresAt], rows: block([['ControlLeft', 1.5], apart, ['AltLeft', 1.5], ['Space', 9 - 2 * apart], ['AltRight', 1.5], apart, ['ControlRight', 1.5]]) },
+    { at: [nav, figuresAt], rows: NAV }, { at: [pad, figuresAt], rows: PAD },
   ],
-  tall: [{ id: 'NumpadAdd', at: [21.5, figuresAt + 1] }, { id: 'NumpadEnter', at: [21.5, figuresAt + 3] }],
+  tall: [{ id: 'NumpadAdd', at: [pad + 3, figuresAt + 1] }, { id: 'NumpadEnter', at: [pad + 3, figuresAt + 3] }],
 });
 export const HP_ENHANCED = enhanced({
   shell: '#cac7bf', well: '#4b4841', tones: { light: '#cbc2ae' }, ink: '#4a4846', font: HELVETICA, weight: 400, slope: { side: 4, back: 2, front: 8 }, round: 5,
@@ -29,6 +33,13 @@ const SGI: BoardLook = {
 export const SGI_AT101 = enhanced(SGI, 2, grey, 1.95);
 /** The same on the Indy, whose emulator has no key for three of them. */
 export const SGI_INDY = enhanced(SGI, 2, grey, 1.95, none(['CapsLock', 'PrintScreen', 'Pause']));
+
+/** The granite one of the Octane and the O2. */
+export const SGI_GRANITE = enhanced({ ...SGI, shell: '#b9bbb2', well: '#4a4d4c', tones: { light: '#e1e1da', dark: '#a0a6a9' }, ink: '#282a30' }, 2, grey, 1.95);
+/** The slate one of the Fuel. */
+export const SGI_SLATE = enhanced({
+  ...SGI, shell: '#45474b', well: '#17181b', tones: { slate: '#2f3139' }, ink: '#e0e6ec', font: `"Helvetica Neue", ${HELVETICA}`, weight: 500, slope: { side: 4, back: 2, front: 7 },
+}, 1.5, () => 'slate', 1.93, {}, { apart: 1.25, fours: 0.54, nav: 15.6, pad: 19.14 });
 
 /** The keys on the left of a Sun, and those for the sound: nothing that the hall's line carries. */
 const SUN_LEFT = ['Stop', 'Again', 'Props', 'Undo', 'Front', 'Copy', 'Open', 'Paste', 'Find', 'Cut'];

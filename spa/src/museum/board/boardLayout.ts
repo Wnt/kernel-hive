@@ -37,7 +37,7 @@ export function layoutOf(board: Board, wide: number, page: Room): Layout {
   const middle = board.middle?.(tall);
   const [first, ...rest] = board.narrow;
   const room = low ? page.high * LOW_SHARE - (page.below ?? 0) : page.high * (tall ? 0.45 : 0.56) - STRIP;
-  const pages = wide / board.full.w >= THUMB && room / board.full.h >= LEAST ? [board.full]
+  const pages = wide / board.full.w >= THUMB && room / board.full.h >= LEAST ? [board.full, ...(board.beyond ? [board.beyond] : [])]
     : middle && wide / middle.w >= THUMB ? [middle, ...rest] : [first, ...rest];
   // The pages are equally high, so that the machine above stands still.
   const rows = Math.max(...pages.map(({ h }) => h));
