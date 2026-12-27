@@ -1,12 +1,13 @@
 // Taking a machine apart where it stands. Its closed model gives way to a kit of
 // parts, the eye leaves the visitor's head to circle the table, and everything
 // goes back the same way.
-import { Box3, MathUtils, PerspectiveCamera, Ray, Vector3, type Object3D, type Raycaster } from 'three';
+import { Box3, MathUtils, Matrix4, Mesh, PerspectiveCamera, Ray, Vector3, type Object3D, type Raycaster } from 'three';
 import { around, roomRound, type Room } from './around';
 import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
 import { PAST_LAMPS, seeLamps, type HallMachine, type Place, type Unit } from './place';
+import { hasRoom, turnBoth, wayOut } from './spin';
 
 const FOV = 38;
 const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
@@ -28,6 +29,9 @@ const ASIDE_STEPS = 3;
 /** Seconds in which one that is seen from its back turns round, before anything comes off it. */
 const TURN_S = 2.2;
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
+/** Seconds in which a press shows the other side. */
+const OTHER_SIDE_S = 1.6;
+const UP = new Vector3(0, 1, 0);
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
 export class Bench {
@@ -45,6 +49,12 @@ export class Bench {
   /** 0 in the visitor's head, 1 at the bench. */
   private near = 0;
   private turn = { ...HOME };
+  /** Where the eye is on its way to, after a press for the other side. */
+  private toSide: number | null = null;
+  /** The eye can go all the way round: the machine does not stand before a wall. */
+  private standsFree = false;
+  /** The way the machine faces, and half its width and depth in all its parts. */
+  private facing = { yaw: 0, wide: 0, deep: 0 };
   /** What the parts fill after each step, in the hall. */
   private boxes: Box3[] = [];
   private put: Object3D[] = [];
@@ -103,12 +113,13 @@ export class Bench {
     const { near } = this;
     this.empty();
     this.exact.standKit(machine, kit.scene, unit);
-    Object.assign(this, { machine, unit, kit, say, near, leaving: false, steered: false, turn: { ...HOME } });
+    Object.assign(this, { machine, unit, kit, say, near, leaving: false, steered: false, turn: { ...HOME }, toSide: null });
     this.lead = unit.joined || !machine.aside[2] ? 0 : Math.ceil((kit.steps.length * TURN_S) / APART_S);
     this.boxes = Array.from({ length: this.steps + 1 }, (_, step) => {
       this.lay(step);
       return new Box3().setFromObject(kit.scene);
     });
+    this.facing = this.faces(kit.scene, machine, unit);
     this.center.copy(this.boxes[0].getCenter(new Vector3()));
     // A machine on the floor is as tall as its visitor: looked at from higher up, the lamps would be in the way.
     if (machine.floor) this.turn.pitch = 0.2;
@@ -132,6 +143,7 @@ export class Bench {
     // As high as the eyes: tables are no walls.
     const middle = this.center.clone().setY(EYES);
     this.round = roomRound((angle) => this.free(middle, new Vector3(Math.sin(angle), 0, Math.cos(angle))));
+    this.standsFree = hasRoom(this.round, this.reach);
     this.wall.room = 0;
     this.wall.way.set(0, 0, 0);
     // Without their pieces of light only the shade of the machines stays there.
@@ -176,9 +188,52 @@ export class Bench {
   }
 
   orbit(dx: number, dy: number) {
-    this.turn.yaw = MathUtils.clamp(this.turn.yaw - dx * 0.006, -1.15, 1.15);
+    this.toSide = null;
+    this.turn.yaw -= dx * 0.006;
     this.turn.pitch = MathUtils.clamp(this.turn.pitch + dy * 0.006, 0.04, 1.4);
+    this.lay(this.t);
     this.redraw();
+  }
+
+  /** Shows the other side: what came out at the back. */
+  otherSide() {
+    this.toSide = (this.toSide ?? this.turn.yaw) + Math.PI;
+    this.redraw();
+  }
+
+  /** How far the closed machine reaches from its middle on the floor plan. */
+  private get reach() {
+    const { max, min } = this.boxes[0];
+    return Math.hypot(max.x - min.x, max.z - min.z) / 2;
+  }
+
+  /** Measured with all of its parts out, as `lay` has left them. */
+  private faces(scene: Object3D, machine: HallMachine, unit: Unit) {
+    const { elements } = machine.holder.matrixWorld;
+    const yaw = Math.atan2(elements[8], elements[10]) + (unit.joined ? 0 : machine.aside[2]);
+    const into = new Matrix4().makeRotationY(-yaw);
+    const all = new Box3();
+    scene.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      node.geometry.computeBoundingBox();
+      all.union(node.geometry.boundingBox!.clone().applyMatrix4(new Matrix4().multiplyMatrices(into, node.matrixWorld)));
+    });
+    const size = all.getSize(new Vector3());
+    return { yaw, wide: size.x / 2, deep: size.z / 2 };
+  }
+
+  /** How the turn is shared: the eye goes round as far as the wall lets it, and the machine turns the rest. */
+  private get turns() { return turnBoth(this.turn.yaw, this.standsFree); }
+
+  /** How far the machine is turned now; whole, it stands as it always does. */
+  private get spun() { return this.turns.machine * smooth(Math.min(1, this.t / (this.lead || ASIDE_STEPS))); }
+
+  /** How far it comes out of its hollow, so as not to turn into the wall. */
+  private out() {
+    const { yaw, wide, deep } = this.facing;
+    const way = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    const ahead = this.box().getCenter(new Vector3()).sub(this.boxes[0].getCenter(new Vector3())).dot(way);
+    return way.multiplyScalar(wayOut(this.spun, wide * this.apart, deep * this.apart, this.round(yaw + Math.PI) + ahead));
   }
 
   zoom(by: number) {
@@ -196,6 +251,21 @@ export class Bench {
       this.kit.scene.position.set(x + right * gone, y, z + forward * gone);
     }
     this.kit.set(Math.max(0, t - this.lead));
+    this.spin(this.kit.scene);
+  }
+
+  /** Turns it about the middle of all its parts. */
+  private spin(scene: Object3D) {
+    const { spun } = this;
+    if (!spun) return;
+    const { parent } = scene;
+    const middle = this.box().getCenter(new Vector3());
+    const to = middle.clone().add(this.out());
+    parent?.worldToLocal(middle);
+    parent?.worldToLocal(to);
+    scene.position.sub(middle).applyAxisAngle(UP, spun).add(to);
+    scene.rotation.y += spun;
+    scene.updateMatrixWorld(true);
   }
 
   private show(t: number) {
@@ -229,6 +299,14 @@ export class Bench {
     if (this.near !== wanted) {
       const stride = still ? 1 : dt / LOOK_S;
       this.near = wanted ? Math.min(1, this.near + stride) : Math.max(0, this.near - stride);
+      moved = true;
+    }
+    if (this.toSide !== null) {
+      const left = this.toSide - this.turn.yaw;
+      const stride = (Math.PI / OTHER_SIDE_S) * dt;
+      this.turn.yaw = still || Math.abs(left) <= stride ? this.toSide : this.turn.yaw + Math.sign(left) * stride;
+      if (this.turn.yaw === this.toSide) this.toSide = null;
+      this.lay(this.t);
       moved = true;
     }
     const goal = this.middle();
@@ -272,7 +350,7 @@ export class Bench {
 
   /** The middle of it all, or from close by the chosen part. */
   private middle() {
-    const middle = this.box().getCenter(new Vector3());
+    const middle = this.box().getCenter(new Vector3()).add(this.out());
     if (!this.part) return middle;
     const part = new Box3().setFromObject(this.part.node).getCenter(new Vector3());
     return middle.lerp(part, MathUtils.clamp((1 - this.turn.zoom) * 2.5, 0, 1));
@@ -282,9 +360,7 @@ export class Bench {
   place(camera: PerspectiveCamera) {
     if (!this.kit || !this.machine) return;
     const { eye, center, turn } = this;
-    const { elements } = this.machine.holder.matrixWorld;
-    const turned = this.unit?.joined ? 0 : this.machine.aside[2];
-    const yaw = Math.atan2(elements[8], elements[10]) + turned + turn.yaw;
+    const yaw = this.facing.yaw + this.turns.eye;
     const flat = Math.cos(turn.pitch);
     // All of it has to fit, also on a tall narrow screen.
     const across = camera.aspect;
@@ -307,9 +383,7 @@ export class Bench {
     PAST_LAMPS.height.constant = box.max.y + 0.1;
     PAST_LAMPS.depth.setFromNormalAndCoplanarPoint(way.clone().negate(), center);
     const k = smooth(this.near);
-    const { max, min } = this.boxes[0];
-    const reach = Math.hypot(max.x - min.x, max.z - min.z) / 2;
-    eye.position.copy(around(camera.position, eye.position, center, reach, k, this.round));
+    eye.position.copy(around(camera.position, eye.position, center, this.reach, k, this.round));
     eye.lookAt(center);
     camera.position.copy(eye.position);
     // The machine is in view all the way round it.

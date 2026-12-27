@@ -305,6 +305,24 @@ def start(args, spec):
     return scene
 
 
+def lid_round(rims):
+    """A black sheet round the rims of rooms, on a black box under them: it keeps the sky off the
+    outside of the walls and is met by the light only."""
+    every = np.concatenate(rims)
+    (x0, high, z0), (x1, _, z1) = every.min(0) - 6, every.max(0) + 6
+    high += 6
+    corners = np.array([(x0, z0), (x1, z0), (x1, z1), (x0, z1)])
+    # Points along its sides, for long slivers let light through.
+    square = np.concatenate([a + (b - a) * np.linspace(0, 1, 12, endpoint=False)[:, None]
+                             for a, b in zip(corners, np.roll(corners, -1, axis=0))])
+    outer = np.column_stack([square[:, 0], np.full(len(square), high), square[:, 1]])
+    flat = [[Vector((x, z, 0)) for x, _, z in line] for line in (outer, *rims)]
+    faces = [tuple(face) for face in mathutils.geometry.tessellate_polygon(flat)]
+    n, first = len(outer), len(outer) + len(every)
+    faces += [(i, (i + 1) % n, first + (i + 1) % n, first + i) for i in range(n)] + [tuple(range(first, first + n))]
+    return np.concatenate([outer, every, outer * (1, 0, 1) - (0, 1, 0)]), faces
+
+
 def add_lights(scene, kit, spec):
     def add(kind, facing=None, at=(0, 0, 0), **settings):
         data = bpy.data.lights.new("light", kind)
@@ -554,13 +572,11 @@ def cook(args, kit, spec, names, big, small, exhibits, exact, helper, log):
         albedo = machines.data.color_attributes.new("albedo", "BYTE_COLOR", "POINT")
         albedo.data.foreach_set("color_srgb", colour.astype(np.float32).ravel())
     if "lid" in spec:
-        rows, across = spec["lid"].shape[:2]
-        corners = [(r * across + i, r * across + i + 1, (r + 1) * across + i + 1, (r + 1) * across + i)
-                   for r in range(rows - 1) for i in range(across - 1)]
+        sheet, sides = lid_round(spec["lid"])
         black = bpy.data.materials.new("lid")
         black.use_nodes = True
         black.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 0, 1)
-        bake.make_object("lid", spec["lid"].reshape(-1, 3), corners, [black], np.zeros(len(corners), int))
+        bake.make_object("lid", sheet, sides, [black], np.zeros(len(sides), int))
     others = set(scene.objects)
     for station, frame in helper.machines:
         for path, inside in exact.get(station, ()):

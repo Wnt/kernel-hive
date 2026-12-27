@@ -926,17 +926,20 @@ class Bay:
     floor get as much as they need and no table; their fronts come out of the wall.
     behind: metres kept free at the back of one whose rear opens. A bench holds no machine.
     row: the boxes of several that stand side by side, each with the stand of its card on its right.
-    table: metres that a machine and what stands with it on its table take."""
+    table: metres that a machine and what stands with it on its table take.
+    way: no hollow but the way to a room of its own."""
 
-    def __init__(self, box=None, many=False, behind=0.0, bench=False, row=(), table=0.0):
+    def __init__(self, box=None, many=False, behind=0.0, bench=False, row=(), table=0.0, way=False):
         if row:
             wide = sum(high[0] - low[0] for low, high in row) + ROW_GAP * (len(row) - 1)
             box = ((-wide / 2, 0.0, min(low[2] for low, _ in row)), (wide / 2, *np.max([high for _, high in row], axis=0)[1:]))
-        self.box, self.behind, self.bench, self.row = box, behind, bench, row
+        self.box, self.behind, self.bench, self.row, self.way = box, behind, bench, row, way
         self.half, self.high, self.deep, self.square = 0.92, 2.12, 0.62, 3.2
         self.pitch = TIGHT if many else PITCH
         if bench:
             self.half, self.pitch = 1.5, 3.9
+        if way:
+            self.half, self.high, self.pitch = WAY_HALF, WAY_HIGH, 2 * WAY_HALF + 0.6
         if table > 1.4:  # more than the usual hollow holds with a card
             self.half = table / 2 + 0.36
             self.square, self.pitch = 5, max(self.pitch, 2 * self.half + 0.45)
@@ -993,6 +996,10 @@ def room_shell(plan, bays):
     share = np.array([bay.pitch for bay in bays])
     way_in = TIGHT if niches > 9 else PITCH
     share, way_in = share * run[-1] / (share.sum() + 2 * way_in), way_in * run[-1] / (share.sum() + 2 * way_in)
+    for k in (k for k, bay in enumerate(bays) if bay.way):  # straight before the door, under the year
+        side = (run[-1] - share[k]) / 2 - way_in
+        share[:k] *= side / share[:k].sum()
+        share[k + 1:] *= side / share[k + 1:].sum()
     seams = np.interp([*(way_in + np.cumsum(share) - share / 2), run[-1]], run, fine)
     profile = [(6.0, 0.0), (6.0, 0.5), (6.0, 1.9), (5.9, 2.75), (5.3, 3.4),
                (4.2, 3.72), (3.0, 3.85), (2.0, 3.88)]
@@ -1280,15 +1287,11 @@ def cornice(kit, shell):
 
 
 def lid(shell):
-    """What keeps the sky off the outside of the walls and the niches, for it would show
-    as a line of light along their feet. Rows of points; only the light meets them."""
+    """The rim of a room, high on its wall. cook.py closes everything outside the rims it is given with
+    black, or the sky there would show as a line of light along the feet of the walls and the hollows."""
     s = shell.reach(2.95)
-    rim = np.concatenate([shell.point(k, np.linspace(shell.seam(k, s), shell.seam(k + 1, s), 17), s, -0.03)[:-1]
-                          for k in range(len(shell.seams))])
-    rim = np.concatenate([rim, rim[:1]])
-    away = rim * (1, 0, 1)
-    away = away + unit(away) * 6
-    return np.stack([rim, away + (0, 2.95, 0), away - (0, 1, 0), rim * 0 - (0, 1, 0)])
+    return np.concatenate([shell.point(k, np.linspace(shell.seam(k, s), shell.seam(k + 1, s), 17), s, -0.03)[:-1]
+                           for k in range(len(shell.seams))])
 
 
 def picture_lamp(kit, half=0.0, watts=34):
@@ -1337,9 +1340,10 @@ GIANTS_AT = [(-2.95, 9.4, 0.16), (3.0, 9.4, -0.16), (0.0, 3.6, 0.0), (0.0, -2.95
 
 
 # How far from the front of one that is walked round it is looked at, when it is longer than that is wide.
-AWAY = {"cm5": 3.4}
-# The room of one that is too long for the size its niches give; all the others then stand along the wall.
-ROOMY = {"cm5": (4.5, 8.6)}
+AWAY = {"cm5": 2.55}
+# These have a round room of their own behind that of their era, straight before its door: its size.
+OWN_ROOM = {"cm5": (5.2, 5.6)}
+WAY_HALF, WAY_HIGH, WAY_LONG = 1.35, 2.2, 3.0  # the way there
 # How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
 FURTHER = {2: 3.0, 3: 3.5, 4: 6.0, 5: 4.5}
 # These are seen from further off: a low tower beside its table would be cut off at the bottom.
@@ -1350,7 +1354,7 @@ FORWARD = {"deepblue": 0.35}
 FACES_DOOR = {"deepblue"}
 ISLANDS = {4: 4}
 # Where the card of a long one stands, seen from the way in: its right front corner is out of sight there.
-CARD_AT = {"cm5": (-1.55, 2.2)}
+CARD_AT = {"cm5": (-1.4, 3.05)}
 # Walked round, with a door that opens where its card would stand.
 OPENS_WIDE = {"cdc501"}
 # What stands on the open floor at the side of one that is walked round: where, from it, and how turned.
@@ -1367,6 +1371,71 @@ DESK = 1.0
 # Those with a printer or a synthesizer on their table: never on the island, where there is no room for it.
 ON_TABLE = {"c64", "macsys1", "atarist", "perq", "palmos"}
 BESIDE_AT = {"crayxmp": 3, "besm6": 5}  # the hollow, counted from the way in, that it has behind it or at its side
+
+
+def evenly(line, count=161):
+    """The same line with so many points."""
+    run = lengths(line)
+    at = np.linspace(0, run[-1], count)
+    return np.column_stack([np.interp(at, run, line[:, i]) for i in range(line.shape[1])])
+
+
+def own_room(kit, helper, stops, shell, k, key, plan, outline):
+    """A round room behind the wall for one machine, and the way to it through the opening on seam k.
+    Returns its rim for the lid, the outline to walk in of both rooms, and the circles the machine takes."""
+    foot, into, turn = wall_frame(shell, k)
+    edge, _, _ = shell.outline(k, shell.openings[k][0])
+    here = reveal(kit, "shell", edge, np.tile(-into, (len(edge), 1)), 0.2, 0.45)
+    size = OWN_ROOM[helper.by_key[key]["id"]]
+    bays = [Bay(bench=True)] * 5
+    round_ = Plan(bays, size)
+    walls = room_shell(round_, bays)
+    middle = -WAY_LONG - round_.z  # from the wall, along the way
+    c, s = math.cos(turn), math.sin(turn)
+    back = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])  # from the room to the frame of the way
+    with kit.at(foot[0], 0, foot[2], turn):
+        with kit.at(0, 0, middle):
+            walls.draw(kit, "shell", columns=17)
+            for i, bay in enumerate(bays):
+                niche(kit, helper, stops, walls, i, None, bay)
+            for i, holes in enumerate(walls.openings):
+                for hole in holes[1:]:
+                    skylight(kit, walls, i, hole, 0.09, 0.5, 0, "frost")
+            obstacles = centrepiece(kit, helper, stops, key)
+            eye(kit, walls, 2.0, 3.88)
+            kit.area(0, 4.45, 0, (0, -1, 0), 2.4, 3.0, 60, (0.82, 0.92, 1))
+            cornice(kit, walls)
+            edge, _, _ = walls.outline(len(bays), walls.openings[len(bays)][0])
+            there = reveal(kit, "shell", edge, np.tile((0.0, 0.0, 1.0), (len(edge), 1)), 0.25, 0.5)
+            turns = np.linspace(0, math.tau, 257)
+            rows = [round_(turns, r, 0.0) for r in (0.01, 2.0, 4.0, 5.6)] + [round_.inside(turns, -0.95)]
+            kit.grid("ground", rows, "up", plan=True)
+            rim = kit.place(lid(walls))
+            line = np.array(room_outline(round_, 0.0))[:-8]  # without its own way in
+        a, b = evenly((here - foot) @ back.T), evenly(there + (0, 0, middle))
+        if (a[0, 0] > 0) != (b[0, 0] > 0):
+            b = b[::-1]
+        kit.strip("shell", a, b, (0, 1.0, (a[80, 2] + b[80, 2]) / 2))
+        # The floor of the way, between those of the two rooms.
+        across = np.linspace(-1.9, 1.9, 21)
+        ends = []
+        for floor, near in ((plan.inside(turns, -0.95), None), (rows[-1] + (0, 0, middle), True)):
+            floor = floor if near else (floor - foot) @ back.T
+            floor = floor[(np.abs(floor[:, 0]) < 2.3) & (np.abs(floor[:, 2]) < WAY_LONG + 0.2)]
+            floor = floor[np.argsort(floor[:, 0])]
+            ends.append(np.column_stack([across, 0 * across, np.interp(across, floor[:, 0], floor[:, 2])]))
+        kit.grid("ground", ends, "up", plan=True)
+        kit.area(0, 2.02, -WAY_LONG / 2, (0, -1, 0), 0.5, 0.5, 30, (1, 0.88, 0.72))
+        turned(kit, "lamp", [(0, 2.04), (0.28, 2.04)], 0, -WAY_LONG / 2, sides=28)
+        turned(kit, "white", [(0.28, 2.02), (0.33, 2.02), (0.33, 2.4)], 0, -WAY_LONG / 2, sides=28)
+    # Out through the opening, round the other room and back in.
+    there = np.column_stack([line[:, 0], 0 * line[:, 0], line[:, 1] + middle]) @ back + foot
+    outline = np.array(outline)
+    from_way = (np.column_stack([outline[:, 0], 0 * outline[:, 0], outline[:, 1]]) - foot) @ back.T
+    gone = np.flatnonzero((np.abs(from_way[:, 0]) < 0.95) & (from_way[:, 2] < 2.5) & (from_way[:, 2] > 0))
+    sides = [np.array([x, 0, 0.8]) @ back + foot for x in (-0.95, 0.95)]
+    whole = [*outline[:gone[0]], sides[0][[0, 2]], *there[:, [0, 2]], sides[1][[0, 2]], *outline[gone[-1] + 1:]]
+    return rim, np.round(whole, 3).tolist(), obstacles
 
 
 def room(kit, helper, era=2):
@@ -1387,9 +1456,10 @@ def room(kit, helper, era=2):
              if (also := tuple(k for k in WITH_IT.get(helper.by_key[key]["id"], ()) if k in keys))}
     keys = [key for key in keys if not any(key in pair[1:] for pair in pairs.values())]
     walls = {key for key in keys if key in pairs or helper.by_key[key]["id"] in {*helper.towers, *helper.floor}}
-    size = next((ROOMY[station] for key in free if (station := helper.by_key[key]["id"]) in ROOMY), None)
+    own = next((key for key in free if helper.by_key[key]["id"] in OWN_ROOM), None)
+    free = [key for key in free if key != own]
     most = ISLANDS.get(era, 5)
-    around, middle = share_out(keys, keys if size else walls, most)
+    around, middle = share_out(keys, walls, most)
     if any(helper.by_key[key]["id"] in ON_TABLE for key in middle):
         around, middle = share_out(keys, walls | {key for key in keys if helper.by_key[key]["id"] in ON_TABLE}, most)
     around = [pairs.get(key, key) for key in around]
@@ -1402,20 +1472,24 @@ def room(kit, helper, era=2):
         if (row := tuple(k for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in rows)):
             at = BESIDE_AT[helper.by_key[key]["id"]]
             around[at:at + giants] = [row]  # among giants instead of a bench
+    if own:
+        around.insert(len(around) // 2, own)
     niches, lobby = len(around), (GIANTS_LOBBY if giants else LOBBY) + FURTHER.get(era, 0.0)
-    bays = [Bay(row=[floor_box(helper, one) for one in key]) if isinstance(key, tuple)
+    bays = [Bay(way=True) if own and key == own
+            else Bay(row=[floor_box(helper, one) for one in key]) if isinstance(key, tuple)
             else Bay(helper.floor.get(helper.by_key[key]["id"]), niches > 9 and not giants, helper.behind.get(key, 0.0),
                      table=taken(helper, key))
             if key else Bay(bench=True) for key in around]
     for key, bay in zip(around, bays):
         if isinstance(key, str):
             bay.deep -= FORWARD.get(helper.by_key[key]["id"], 0.0)
-    plan = Plan(bays, GIANTS if giants else size)
+    plan = Plan(bays, GIANTS if giants else None)
     shell = room_shell(plan, bays)
     shell.draw(kit, "shell", columns=17)
     stops = [entrance_stop(plan.z - 1.0)]
     for k, key in enumerate(around):
-        niche(kit, helper, stops, shell, k, key, bays[k])
+        if not bays[k].way:
+            niche(kit, helper, stops, shell, k, key, bays[k])
     along = stops[1:]
     for k, holes in enumerate(shell.openings):
         for hole in holes[1:]:
@@ -1433,6 +1507,13 @@ def room(kit, helper, era=2):
             other, dx, dz, turned_by = sides[key]
             with kit.at(x + dx, 0, z + dz, turned_by):
                 obstacles += centrepiece(kit, helper, stops, other)
+    rims, outline = [lid(shell)], room_outline(plan, threshold := plan.z + lobby)
+    if own:
+        rim, outline, taken_there = own_room(kit, helper, stops, shell, around.index(own), own, plan, outline)
+        (x0, _, z0), (x1, _, z1) = helper.floor[helper.by_key[own]["id"]]
+        rug = math.hypot(x1 - x0, z1 - z0) / 2 + 0.44  # as in centrepiece
+        rims.append(rim)
+        obstacles += taken_there
     stand_clear(along, obstacles)
     eye(kit, shell, 2.0, 3.88)
     pane = plan.x / 5.1
@@ -1443,7 +1524,6 @@ def room(kit, helper, era=2):
     edge, _, _ = shell.outline(niches, shell.openings[niches][0])
     out = np.array([0.0, 0.0, 1.0])
     far = reveal(kit, "shell", edge, np.tile(out, (len(edge), 1)), 0.25, 0.5)
-    threshold = plan.z + lobby
     end = far + out * (threshold - WALL - far[:, 2])[:, None]
     tube_between(kit, "shell", far, end)
     doorway(kit, end, out, "shell", ((1.0, 0.95, 0.88), 0.9))
@@ -1473,6 +1553,9 @@ def room(kit, helper, era=2):
         foot, into, _ = wall_frame(shell, k)
         more = FORWARD.get(helper.by_key[around[k]]["id"], 0.0) if isinstance(around[k], str) else 0.0
         stop = (foot + into * (1.0 + more))[[0, 2]]
+        if bays[k].way:
+            track(kit, [loop[np.argmin(np.linalg.norm(loop - stop, axis=1))], (foot - into * (WAY_LONG + OWN_ROOM[helper.by_key[own]["id"]][1] - rug + 0.1))[[0, 2]]], (1.3, 1.3), y=UNDER, edge=None)
+            continue
         if giants:
             if around[k]:
                 pad(kit, *stop, 0.36)
@@ -1493,15 +1576,20 @@ def room(kit, helper, era=2):
     wall = plan(0.0, ROOM_R, 0.0)
     ledge(kit, wall, 0.0, 2.56, half + 0.45, front + 0.12 - wall[2], 18, thick=0.45)
     k = ERA_ANGLES[era]
+    views = {"entrance": ((0, EYE, plan.z - 1.0), (0, 1.35, 0), 66),
+             "along": ((-plan.x * 0.57, EYE, plan.z * 0.49), (0.6, 1.2, -plan.z * 0.58), 62)}
+    if own:
+        far = -plan.z - WAY_LONG
+        views |= {"way": ((0.9, EYE, -plan.z * 0.55), (0, 1.3, -plan.z), 66), "own": ((0, EYE, far + 0.2), (0, 1.2, far - 5), 66),
+                  "back": ((-3.6, EYE, far - 8.4), (1.2, 1.2, far), 72)}
     return {
-        "views": {"entrance": ((0, EYE, plan.z - 1.0), (0, 1.35, 0), 66),
-                  "along": ((-plan.x * 0.57, EYE, plan.z * 0.49), (0.6, 1.2, -plan.z * 0.58), 62)},
+        "views": views,
         "signs": [{"text": ERAS[era], "pos": (0, 2.58 + height / 2, front), "rotY": 0, "height": height,
                    "color": "#8c1016", "depth": 0.06}],
         "sky": (1.6, 1.85, 2.15),
-        "bounces": 6, "exposure": -0.85, "lid": lid(shell), "screens": 2.1, "background": "#dfe8ef",
+        "bounces": 6, "exposure": -0.85, "lid": rims, "screens": 2.1, "background": "#dfe8ef",
         "place": {"pos": (radial(k) * (TUNNEL_END + WALL + threshold)).tolist(), "rotY": -k},
-        "walk": {"outline": room_outline(plan, threshold), "obstacles": obstacles, "stops": stops,
+        "walk": {"outline": outline, "obstacles": obstacles, "stops": stops,
                  "door": [0, threshold]},
     }
 
