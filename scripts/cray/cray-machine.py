@@ -36,6 +36,7 @@ PULSE_S = 6.0  # a console without a heartbeat for this long is not watched
 OTHER_IN_USE_S = 600  # a reset asked from one console waits for the other's visitor
 PRINT_DONE_S = 1.5  # the printer has been quiet this long: the sheet is out
 KEEP_PRINTS = 40
+BRING_UP_S = 600  # COS is up in about 45 s; a start that takes this long is stuck and begins again
 
 
 def log(*a):
@@ -56,6 +57,25 @@ def strip_telnet(buf):
     return bytes(out), buf[i:]
 
 
+class Terminal:
+    """One bridge that shows a console. Its daemon may SIGSTOP it at any moment."""
+
+    def __init__(self, sock):
+        self.sock = sock
+        self.pulse = time.time()
+        self.behind = True  # it has not got the picture yet
+
+    def send(self, data):
+        """Never waits: the caller holds the console's lock, which the whole machine needs.
+        What does not fit in the pipe is lost, and the terminal gets the picture instead."""
+        try:
+            self.behind = self.sock.send(data, socket.MSG_DONTWAIT) < len(data)
+        except BlockingIOError:
+            self.behind = True
+        except OSError:
+            self.behind = True  # it has gone; the thread that reads it takes it off the list
+
+
 class Console:
     """One console line of the simulator: its screen, and the terminals that show it."""
 
@@ -65,7 +85,6 @@ class Console:
         self.sock = None
         self.terminals = []
         self.pulse = self.key = 0.0
-        self.behind = False
         self.clear()
 
     def clear(self):
@@ -103,37 +122,26 @@ class Console:
             except Exception as e:  # a pyte quirk must not stop the line
                 log("pyte:", repr(e))
                 self.stream = self.pyte.ByteStream(self.screen)
-            # A terminal nobody watches is stopped and reads nothing. What it misses is not kept
-            # for it, or its full pipe would stop the line: it gets the picture when it wakes.
-            if time.time() - self.pulse > PULSE_S:
-                self.behind = True
-                return
-            for t in list(self.terminals):
-                self.send(t, data)
+            # A terminal nobody watches is stopped and reads nothing. What it misses is not
+            # kept for it: it gets the picture when it wakes.
+            for t in self.terminals:
+                if time.time() - t.pulse > PULSE_S:
+                    t.behind = True
+                elif not t.behind:
+                    t.send(data)
 
-    def beat(self):
-        """A sign of life from the terminal."""
-        self.pulse = time.time()
-        if self.behind:
-            self.behind = False
-            self.redraw()
-
-    def send(self, terminal, data):
-        try:
-            terminal.sendall(data)
-        except OSError:
+    def beat(self, terminal):
+        """A sign of life from a terminal."""
+        self.pulse = terminal.pulse = time.time()
+        if terminal.behind:
             with self.lock:
-                if terminal in self.terminals:
-                    self.terminals.remove(terminal)
+                terminal.send(self.picture())
 
     def redraw(self):
-        if time.time() - self.pulse > PULSE_S:
-            self.behind = True
-            return
-        picture = self.picture()
+        """Every terminal gets the whole picture with its next heartbeat."""
         with self.lock:
-            for t in list(self.terminals):
-                self.send(t, picture)
+            for t in self.terminals:
+                t.behind = True
 
     def type(self, data):
         for b in data:  # an operator's fingers, not a burst
@@ -162,6 +170,7 @@ class Machine:
         self.generation = 0
         self.ready = self.stopped = False
         self.used = False
+        self.began = time.time()
         self.lines = [Console(pyte) for _ in range(PORTS)]
         self.by_name = {name: self.lines[n] for name, n in CONSOLES.items()}
         self.wanted = threading.Event()
@@ -179,6 +188,7 @@ class Machine:
         )
         self.generation += 1
         self.ready = self.stopped = self.used = False
+        self.began = time.time()
         # An installation computes for minutes without a sector moved: no rests then.
         rest = "900" if self.a.mode == "DEADSTART" else "0"
         env = dict(os.environ, KH_REST_US=rest, KH_REST_EVERY="150", LD_LIBRARY_PATH=os.path.join(self.a.assets, "lib"))
@@ -396,9 +406,10 @@ class Machine:
     def terminal(self, console):
         def handle(c):
             c.settimeout(None)
+            terminal = Terminal(c)
             with console.lock:
-                console.send(c, console.picture())
-                console.terminals.append(c)
+                console.terminals.append(terminal)
+                terminal.send(console.picture())
             while True:
                 try:
                     data = c.recv(256)
@@ -406,15 +417,14 @@ class Machine:
                     data = b""
                 if not data:
                     break
-                console.beat()
+                console.beat(terminal)
                 keys = data.replace(b"\0", b"")
                 if keys and self.ready:  # until then the operator has the keyboard
                     console.key = time.time()
                     self.used = True
                     console.type(keys)
             with console.lock:
-                if c in console.terminals:
-                    console.terminals.remove(c)
+                console.terminals.remove(terminal)
             c.close()
 
         return handle
@@ -436,6 +446,7 @@ class Machine:
             answer = json.dumps(
                 {
                     "ready": self.ready,
+                    "starting_s": 0 if self.ready else round(time.time() - self.began),
                     "stopped": self.stopped,
                     "used": self.used,
                     "pid": self.sim.pid if self.sim else 0,
@@ -460,6 +471,10 @@ class Machine:
                 log("restarting the machine")
                 self.stop()
                 self.start()
+            if not self.ready and self.a.mode == "DEADSTART" and time.time() - self.began > BRING_UP_S:
+                log("the start is stuck")
+                self.wanted.set()
+                continue
             watched = any(time.time() - k.pulse < PULSE_S for k in self.by_name.values())
             if self.ready and watched == self.stopped:
                 self.sim.send_signal(signal.SIGCONT if watched else signal.SIGSTOP)

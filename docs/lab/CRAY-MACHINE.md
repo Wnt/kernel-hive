@@ -22,6 +22,11 @@ One emulated machine, two terminals in the hall, one printer. The stations
   on the station. COS is up after about 40 s. Visitors see it happen; their keys count from then on.
 - **Sleep.** A terminal sends a NUL a second. The daemon SIGSTOPs the bridge of a station
   nobody watches; 6 s after the last bridge falls silent the simulator is SIGSTOPped too.
+- **A terminal is never waited for.** What is sent to one does not block: a terminal that is
+  stopped, or slower than its line, misses it and gets the whole picture with its next heartbeat.
+  Until 2026-12-27 the keeper waited, held the console's lock meanwhile, and the whole machine hung.
+- **A start that is stuck** begins again after 10 minutes. `labctl health` asks the keeper, and both
+  stations are unhealthy when it does not answer or has been starting for 3 minutes.
 - **Reset.** A station's relaunch asks for a fresh machine. The keeper answers `fresh` (nobody has
   typed), `reset`, or `kept` when somebody has typed at the other console in the last 10 minutes.
 - **Print.** The simulator appends to `pr0.txt`; 1.5 s after the last line the keeper cuts it
