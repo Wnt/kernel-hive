@@ -92,8 +92,8 @@ it up. Two things keep it now:
 * QEMU patch `0024`, without which the network card hears nothing after a long pause
   ([`qemu-patches`](../../../streamhost/qemu-patches/README.md)).
 
-Both are live since 2026-12-27, each proved by itself. A message sent after a sleep of
-more than 20 minutes with both in place is still to be tested.
+Both are live since 2026-12-27: after a sleep of 23 minutes a message went out on the old
+connection and HiveBot answered.
 
 ## Printing
 
