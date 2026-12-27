@@ -38,7 +38,7 @@ VIEWER_PATHS = frozenset(
     }
 )
 #: Every feature of the emulated printer is for every invited visitor (mfp_route.py).
-VIEWER_PREFIXES = ("/os/", "/mfp/", "/restore/", "/prints/")
+VIEWER_PREFIXES = ("/os/", "/mfp/", "/restore/", "/prints/", "/sounding/")
 
 #: What the open collection adds beside the listed stations themselves. A list of
 #: its own, not the viewer's: a route named for invited people does not reach
@@ -66,7 +66,7 @@ GUEST_PATHS = frozenset(
     }
 )
 #: `/walkin/play/<os>` is a published address; the app sends it on to `/os/<os>`.
-GUEST_PREFIXES = ("/walkin/play/", "/prints/")
+GUEST_PREFIXES = ("/walkin/play/", "/prints/", "/sounding/")
 #: The page of a station whose place another one took: the app sends it on to the
 #: successor (spa/src/data/moved.ts). The page only, not the old station's stream.
 MOVED_PAGES = frozenset({"/os/irix"})

@@ -6,7 +6,8 @@ import { asItIs } from './picture';
 
 /** The node of the model. */
 export const DISPLAY = 'lcd';
-const BLOCK = '\u2588';
+/** Stands for a part that sounds. */
+export const BLOCK = '\u2588';
 /** Characters from the blank to `~`: five columns each, the lowest bit at the top. */
 const SHAPES = [
   '000000000000005f00000007000700147f147f14242a7f2a12231308646236495522500005030000001c2241000041221c00',

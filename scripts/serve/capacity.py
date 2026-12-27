@@ -42,6 +42,7 @@ import hosts
 import loadtest
 import mfp_route
 import signal_route
+import station_sounds
 import visits
 from auth import audience, gate
 from auth import routes as auth_routes
@@ -91,7 +92,7 @@ class Capacity:
         self.limits = None
         self.load = load
         self.saturation = None
-        self.turns = Turns(self._turns_on, self.host_full, shared=SHARED)
+        self.turns = Turns(self._turns_on, self.no_room, shared=SHARED)
         self.door = visits.Door(None, hosts.ours())
         self._state = state
         #: What keeps a caller from a machine altogether (serve/station_access.py).
@@ -113,6 +114,11 @@ class Capacity:
 
     def host_full(self) -> bool:
         return self.limits is not None and self.limits.guard() and self.saturation.is_full()
+
+    def no_room(self, station: str) -> bool:
+        """Whether the load guard keeps this station asleep. One that is heard playing is awake
+        already, kept so by those who listen to it in the hall: sitting down at it wakes nothing."""
+        return self.host_full() and not station_sounds.sounding(station)
 
     def _after_reading(self) -> None:
         self.saturation.update()
@@ -249,7 +255,7 @@ class Capacity:
         if not handler.public or self.limits is None or station.startswith("walkin-"):
             return Admission()
         if parse_qs(urlparse(handler.path).query).get("watch") == ["1"]:
-            if self.host_full() and not self.turns.awake(station):
+            if not self.turns.awake(station) and self.no_room(station):
                 return Admission(ok=False, answer={"error": "resting", "state": "resting"})
             if not self._turns_on() or station in SHARED:
                 return Admission()
