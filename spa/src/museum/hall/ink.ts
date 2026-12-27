@@ -3,7 +3,7 @@
 // those of the printer's front end (markup.py, scripts/provision/hpm477) are alike.
 import { fetchTexture } from './files';
 import { TIGHT } from './lean';
-import type { Drawn, Page, Pages } from './pages';
+import { printedPage, type Drawn, type Page, type Pages } from './pages';
 
 export type PenName = 'ball' | 'marker';
 /** Points x, y after each other, each 0 to 10000 from the top left of the page's picture. */
@@ -80,41 +80,62 @@ function paint(context: Context, { pen, at }: Stroke, from = 0) {
 
 interface Written { page: Drawn; strokes: Stroke[]; spent: number }
 
-const addressOfPage = (page: Page) => (typeof page === 'string' ? page : page.of ?? '');
+async function pictureOf(page: Page, wide?: number): Promise<HTMLCanvasElement> {
+  if (typeof page !== 'string') return page(wide);
+  const picture = await fetchTexture(page, { repeat: false, mipmaps: false, most: TIGHT ? 1200 : 2048 });
+  const image = picture.image as ImageBitmap;
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [image.width, image.height];
+  canvas.getContext('2d')!.drawImage(image, 0, 0);
+  picture.dispose();
+  image.close();
+  return canvas;
+}
 
 export class Ink {
+  /** By the address of the printer's page, or by what draws the page of another. */
   private written = new Map<string, Written>();
+  private others = new WeakMap<Drawn, Written>();
   private stroke: { on: Written; now: Stroke; spent: number } | null = null;
 
-  private sheet(url: string): Written {
-    const known = this.written.get(url);
+  private of(page: Page) {
+    const bare = printedPage(page);
+    return typeof bare === 'string' ? this.written.get(bare) : this.others.get(bare);
+  }
+
+  private sheet(page: Page): Written {
+    const known = this.of(page);
     if (known) return known;
+    const bare = printedPage(page);
     const strokes: Stroke[] = [];
-    const page: Drawn = Object.assign(async () => {
-      const picture = await fetchTexture(url, { repeat: false, mipmaps: false, most: TIGHT ? 1200 : 2048 });
-      const image = picture.image as ImageBitmap;
-      const canvas = document.createElement('canvas');
-      [canvas.width, canvas.height] = [image.width, image.height];
+    const drawn: Drawn = Object.assign(async (wide?: number) => {
+      const canvas = await pictureOf(bare, wide);
       const context = canvas.getContext('2d')!;
-      context.drawImage(image, 0, 0);
-      picture.dispose();
-      image.close();
       for (const stroke of strokes) paint(context, stroke);
       return canvas;
-    }, { of: url });
-    const made = { page, strokes, spent: 0 };
-    this.written.set(url, made);
+    }, { of: bare });
+    const made = { page: drawn, strokes, spent: 0 };
+    if (typeof bare === 'string') this.written.set(bare, made);
+    else this.others.set(bare, made);
     return made;
   }
 
-  /** A page as it looks now: the printer's picture until something is written on it. */
-  pageOf(url: string): Page {
-    const known = this.written.get(url);
-    return known?.strokes.length ? known.page : url;
+  /** A page as it looks now: as it was printed until something is written on it. */
+  pageOf(page: Page): Page {
+    const known = this.of(page);
+    return known?.strokes.length ? known.page : page;
   }
 
   /** The same page, to write on. */
-  toWrite(page: Page): Page { return this.sheet(addressOfPage(page)).page; }
+  toWrite(page: Page): Page { return this.sheet(page).page; }
+
+  /** Two names of one sheet: what is written on it goes from one to the other, and nothing else is there. */
+  copy(from: Page, to: Page) {
+    const { strokes, spent } = this.sheet(from);
+    const on = this.sheet(to);
+    on.strokes.splice(0, Infinity, ...strokes.map(({ pen, at }) => ({ pen, at: [...at] })));
+    on.spent = spent;
+  }
 
   /** What is written on a page. */
   marksOn(url: string): Marked {
@@ -125,7 +146,7 @@ export class Ink {
   /** A pen is put on a page. */
   begin(pages: Pages, page: Page, pen: PenName, x: number, y: number) {
     this.end();
-    const on = this.sheet(addressOfPage(page));
+    const on = this.sheet(page);
     const points = on.strokes.reduce((sum, { at }) => sum + at.length / 2, 0);
     if (on.spent >= MOST.ink || on.strokes.length >= MOST.strokes || points >= MOST.points) return;
     const now: Stroke = { pen, at: [Math.round(x), Math.round(y)] };

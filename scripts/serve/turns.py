@@ -8,9 +8,9 @@ Two rules, each asked on every call so that an admin can move either at run time
   * `turns_on()`: one visitor plays a station at a time, for TURN_SECS at most.
     Everybody else waits in a line. Whoever comes to the front has OFFER_SECS to
     press the button that starts their hour, so a forgotten tab holds nobody up.
-  * `host_full()`: the host has no room for more running guests. A station that
-    nobody is using gets no new player and so stays paused. A station in use goes on,
-    also from one player to the next in its line.
+  * `no_room(station)`: the host has no room for more running guests, and this one is
+    not running. A station that nobody is using gets no new player and so stays paused.
+    A station in use goes on, also from one player to the next in its line.
 
 An open page says it is still there every few seconds. One that has been silent for
 ABSENT_SECS has left. When a turn ends the visitor is marked, and gets a new turn
@@ -69,13 +69,13 @@ class Turns:
     def __init__(
         self,
         turns_on: Callable[[], bool],
-        host_full: Callable[[], bool],
+        no_room: Callable[[str], bool],
         clock: Callable[[], float] = time.time,
         shared: frozenset = frozenset(),
     ):
         self._turns_on = turns_on
         self._shared = shared
-        self._host_full = host_full
+        self._no_room = no_room
         self._clock = clock
         self._lock = threading.Lock()
         self._stations: dict[str, _Station] = {}
@@ -92,7 +92,7 @@ class Turns:
             s = self._stations.setdefault(station, _Station())
             on = self._on(station)
             self._sweep(s, now, on)
-            out = self._answer(s, visitor, now, on, join, exempt, address)
+            out = self._answer(station, s, visitor, now, on, join, exempt, address)
             if s.empty():
                 del self._stations[station]
             return out
@@ -122,7 +122,7 @@ class Turns:
                 return True
             if on:
                 return s is not None and s.holder == visitor
-            return bool(s and s.players) or not self._host_full()
+            return bool(s and s.players) or not self._no_room(station)
 
     def awake(self, station: str) -> bool:
         """Whether somebody is playing it, so that one more viewer wakes nothing."""
@@ -134,13 +134,13 @@ class Turns:
 
     # ---- the rules ----------------------------------------------------------
 
-    def _answer(self, s, visitor, now, on, join, exempt, address) -> dict:
+    def _answer(self, station, s, visitor, now, on, join, exempt, address) -> dict:
         if exempt:
             s.players[visitor] = now
             s.exempt.add(visitor)
             return {"state": "free"}
         if not on:
-            if s.players or not self._host_full():
+            if s.players or not self._no_room(station):
                 if visitor in s.players or len(s.players) < MAX_PLAYERS:
                     s.players[visitor] = now
                 return {"state": "free"}
@@ -162,7 +162,7 @@ class Turns:
         if mark and not join:
             return {"state": "over", "reason": mark[0], "waiting": len(s.line), "inUse": bool(s.holder or s.offered)}
         if not (s.holder or s.offered or s.line):
-            if self._host_full() and not s.players:
+            if not s.players and self._no_room(station):
                 return {"state": "resting"}
             return self._start(s, visitor, now)
         same = sum(1 for _, where in s.line.values() if address and where == address)

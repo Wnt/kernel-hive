@@ -7,6 +7,7 @@ import {
 import { ExactModels, disposeTree } from './exact';
 import { Bench } from './bench';
 import { BareTable, leaveOut } from './bare';
+import { clearCards, printCards } from './cards';
 import { faced } from './closest';
 import { printBoard, standBoard, type StandingBoard } from './board';
 import { TextureShelf } from './files';
@@ -20,12 +21,13 @@ import { hurries, RoomsAhead } from './nextRoom';
 import { Loupe } from './loupe';
 import { Manuals } from './manuals';
 import { Outline } from './outline';
-import { drawBoard, drawCard, fontsReady, type Label } from './paper';
-import { buildPlace, gainOf, lightOf, printCard, type HallMachine, type Place, type Unit } from './place';
+import { drawBoard, fontsReady, type Label } from './paper';
+import { buildPlace, gainOf, lightOf, type HallMachine, type Place, type Unit } from './place';
 import { Darkroom } from './picture';
 import { Printers } from './printers';
 import { Seat, screensOf } from './seat';
 import { shapesOf } from './shapes';
+import type { Leaf } from './sheet';
 import { showShell } from './shell';
 import { viewWithSign } from './signInView';
 import { Spent } from './spent';
@@ -37,6 +39,7 @@ import { rush } from './turns';
 import { wallFar } from './wallFar';
 import { warm } from './warm';
 import { Visitor } from './visitor';
+import { written } from '../pocket';
 
 const CRIMSON = '#94131a';
 /** Rooms a phone holds besides the entrance hall. */
@@ -247,21 +250,6 @@ export class Hall {
     return ({ holder: { matrixWorld: { elements } } }: HallMachine) => Math.hypot(elements[12] - x, elements[14] - z);
   }
 
-  /** Prints the cards of the part one is in, one at a time, and lets go of the last part's. */
-  private async printCards(part: number, place: Place) {
-    const { color } = this.tour.parts[part];
-    await fontsReady();
-    const far = this.farFrom();
-    for (const { id, card, open = [] } of [...place.machines].sort((a, b) => far(a) - far(b))) {
-      const label = this.labels.get(id);
-      if (!card || !label) continue;
-      if (this.closed || this.printedPart !== part) return;
-      printCard(card, drawCard(label, color ?? CRIMSON, open.map(({ name }) => name)));
-      this.redraw();
-      await new Promise((resolve) => { setTimeout(resolve, 50); });
-    }
-  }
-
   redraw() { this.dirty = true; }
 
   /** The visitor is not walking: the eye is at a machine or on its way back, or on a paper in hand. */
@@ -371,7 +359,7 @@ export class Hall {
   onKeyboard(at: [number, number]) { return this.seat.overKeys(at, this.camera, this.canvas.getBoundingClientRect()); }
 
   /** The ray through a point of the page. */
-  rayAt(at: [number, number]) {
+  rayAt(at: [number, number] | null) {
     this.castFrom(at);
     return this.ray.ray;
   }
@@ -404,6 +392,15 @@ export class Hall {
     this.halt();
     const machine = this.machine(part, station);
     return printed ? Promise.resolve(this.manuals.paperwork.take(machine)) : this.manuals.take(machine, this.tour.parts[part].color ?? CRIMSON);
+  }
+
+  /** What the machine's own printer printed, to be taken along. */
+  torn(part: number, station: string) { return this.manuals.paperwork.torn(this.machine(part, station)); }
+
+  /** Holds up papers a visitor carries. */
+  read(leaves: Leaf[]) {
+    this.halt();
+    this.manuals.lend(leaves.map(written));
   }
 
   putManual() {
@@ -545,14 +542,11 @@ export class Hall {
     if (this.loupe.update(dt)) this.raise();
     if (now - this.lookedAt > 60) { this.look(now); this.seek(now); }
     if (part !== this.printedPart && places[part]) {
-      places[this.printedPart]?.machines.forEach(({ card }) => {
-        if (!card) return;
-        (card.face.uniforms.map.value as Texture).dispose();
-        printCard(card, null);
-      });
+      clearCards(places[this.printedPart]);
       this.printedPart = part;
-      void this.printCards(part, places[part]!);
-      void this.manuals.print(part, this.tour.parts[part].color ?? CRIMSON, this.farFrom(), () => !this.closed && this.printedPart === part);
+      const [color, over] = [this.tour.parts[part].color ?? CRIMSON, () => this.closed || this.printedPart !== part];
+      void printCards(places[part]!, this.labels, color, this.farFrom(), over, () => this.redraw());
+      void this.manuals.print(part, color, this.farFrom(), () => !over());
     }
     const idle = !moving && !this.dirty;
     this.exact.lightNext(this.camera.position, idle);

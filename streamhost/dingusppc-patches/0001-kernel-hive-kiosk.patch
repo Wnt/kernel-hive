@@ -1,11 +1,12 @@
 diff --git a/core/headlessctl.cpp b/core/headlessctl.cpp
 new file mode 100644
-index 0000000..114010d
+index 00000000..132e6374
 --- /dev/null
 +++ b/core/headlessctl.cpp
-@@ -0,0 +1,736 @@
+@@ -0,0 +1,739 @@
 +#include <core/headlessctl.h>
 +#include <core/hostevents.h>
++#include <core/netwire.h>
 +#include <core/memaccess.h>
 +#include <cpu/ppc/ppcemu.h>
 +#include <cpu/ppc/ppcmmu.h>
@@ -615,11 +616,13 @@ index 0000000..114010d
 +#endif
 +            close(door);
 +            is_copy = true;
++            netwire::take_over();
 +            // the Macintosh's clock in seconds, for the time the golden state has waited
 +            if (uint8_t* m = low_memory())
 +                WRITE_DWORD_BE_A(m + 0x20C, READ_DWORD_BE_A(m + 0x20C) + uint32_t(time(nullptr) - since));
 +            return;
 +        }
++        netwire::let_go();
 +        if (cfd >= 0) {
 +            close(cfd); // the first copy has it
 +            cfd = -1;
@@ -742,7 +745,7 @@ index 0000000..114010d
 +} // namespace headless
 diff --git a/core/headlessctl.h b/core/headlessctl.h
 new file mode 100644
-index 0000000..bd58254
+index 00000000..bd58254e
 --- /dev/null
 +++ b/core/headlessctl.h
 @@ -0,0 +1,48 @@
@@ -795,7 +798,7 @@ index 0000000..bd58254
 +}
 +#endif
 diff --git a/core/hostevents.h b/core/hostevents.h
-index 2d1ef8e..2cb2fda 100644
+index 2d1ef8ee..2cb2fdab 100644
 --- a/core/hostevents.h
 +++ b/core/hostevents.h
 @@ -146,6 +146,8 @@ public:
@@ -808,7 +811,7 @@ index 2d1ef8e..2cb2fda 100644
          _cdrom_signal.emit(event);
      }
 diff --git a/core/hostevents_sdl.cpp b/core/hostevents_sdl.cpp
-index 44eca41..4a4c845 100644
+index 44eca41b..4a4c8454 100644
 --- a/core/hostevents_sdl.cpp
 +++ b/core/hostevents_sdl.cpp
 @@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
@@ -832,8 +835,224 @@ index 44eca41..4a4c845 100644
      SDL_Event event;
  
      while (SDL_PollEvent(&event)) {
+diff --git a/core/netwire.cpp b/core/netwire.cpp
+new file mode 100644
+index 00000000..27733cbb
+--- /dev/null
++++ b/core/netwire.cpp
+@@ -0,0 +1,180 @@
++#include <core/netwire.h>
++
++#include <arpa/inet.h>
++#include <cerrno>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <ctime>
++#include <fcntl.h>
++#include <netinet/in.h>
++#include <netinet/tcp.h>
++#include <string>
++#include <sys/ioctl.h>
++#include <sys/socket.h>
++#include <unistd.h>
++#ifdef __linux__
++#include <linux/if.h>
++#include <linux/if_tun.h>
++#endif
++
++namespace netwire {
++
++static int         fd       = -1;
++static bool        stream   = false;
++static time_t      tried    = 0;
++static std::string in, out;
++
++static const char* where() {
++    static const char* s = std::getenv("DPPC_NET");
++    return s && *s ? s : nullptr;
++}
++
++bool present() { return where() != nullptr; }
++
++bool mac(uint8_t out[6]) {
++    const char* s = std::getenv("DPPC_NET_MAC");
++    unsigned v[6];
++    if (!s || std::sscanf(s, "%2x:%2x:%2x:%2x:%2x:%2x", v, v + 1, v + 2, v + 3, v + 4, v + 5) != 6)
++        return false;
++    for (int i = 0; i < 6; i++)
++        out[i] = uint8_t(v[i]);
++    return true;
++}
++
++static void hang_up() {
++    if (fd >= 0)
++        close(fd);
++    fd = -1;
++    in.clear();
++    out.clear();
++}
++
++static bool up() {
++    if (fd >= 0)
++        return true;
++    if (!where() || std::time(nullptr) == tried)
++        return false;
++    tried = std::time(nullptr);
++    char host[64];
++    int  port;
++    if (std::sscanf(where(), "tcp:%63[0-9.]:%d", host, &port) == 2) {
++        sockaddr_in sa{};
++        sa.sin_family = AF_INET;
++        sa.sin_port   = htons(uint16_t(port));
++        inet_pton(AF_INET, host, &sa.sin_addr);
++        int s = socket(AF_INET, SOCK_STREAM, 0);
++        if (s < 0 || connect(s, (sockaddr*)&sa, sizeof(sa)) < 0) {
++            if (s >= 0)
++                close(s);
++            return false;
++        }
++        int one = 1;
++        setsockopt(s, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
++        fd     = s;
++        stream = true;
++#ifdef __linux__
++    } else if (!std::strncmp(where(), "tap:", 4)) {
++        ifreq r{};
++        std::strncpy(r.ifr_name, where() + 4, IFNAMSIZ - 1);
++        r.ifr_flags = IFF_TAP | IFF_NO_PI;
++        int s = open("/dev/net/tun", O_RDWR);
++        if (s < 0 || ioctl(s, TUNSETIFF, &r) < 0) {
++            std::perror(where());
++            if (s >= 0)
++                close(s);
++            return false;
++        }
++        fd     = s;
++        stream = false;
++#endif
++    } else {
++        std::fprintf(stderr, "DPPC_NET=%s: not understood\n", where());
++        return false;
++    }
++    fcntl(fd, F_SETFL, O_NONBLOCK);
++    fcntl(fd, F_SETFD, FD_CLOEXEC);
++    return true;
++}
++
++static void flush() {
++    while (!out.empty()) {
++        ssize_t n = write(fd, out.data(), out.size());
++        if (n <= 0) {
++            if (n < 0 && errno != EAGAIN && errno != EINTR)
++                hang_up();
++            return;
++        }
++        out.erase(0, size_t(n));
++    }
++}
++
++void send(const uint8_t* frame, int len) {
++    if (len < 14 || len > MAX_FRAME || !up())
++        return;
++    if (!stream) {
++        (void)!write(fd, frame, len);
++        return;
++    }
++    if (out.size() < 262144) {
++        const char size[4] = {0, 0, char(len >> 8), char(len)};
++        out.append(size, 4).append(reinterpret_cast<const char*>(frame), len);
++    }
++    flush();
++}
++
++int receive(uint8_t* frame) {
++    if (!up())
++        return 0;
++    if (!stream) {
++        uint8_t big[2048];
++        ssize_t n = read(fd, big, sizeof(big));
++        if (n < 14 || n > MAX_FRAME)
++            return 0;
++        std::memcpy(frame, big, n);
++        return int(n);
++    }
++    flush();
++    if (fd >= 0 && in.size() < 65536) {
++        char    buf[16384];
++        ssize_t n = read(fd, buf, sizeof(buf));
++        if (n > 0)
++            in.append(buf, n);
++        else if (n == 0 || (errno != EAGAIN && errno != EINTR))
++            hang_up();
++    }
++    while (in.size() >= 4) {
++        auto   p   = reinterpret_cast<const uint8_t*>(in.data());
++        size_t len = size_t(p[0]) << 24 | p[1] << 16 | p[2] << 8 | p[3];
++        if (len > 65536) {
++            hang_up();
++            break;
++        }
++        if (in.size() < 4 + len)
++            break;
++        bool good = len >= 14 && len <= size_t(MAX_FRAME);
++        if (good)
++            std::memcpy(frame, p + 4, len);
++        in.erase(0, 4 + len);
++        if (good)
++            return int(len);
++    }
++    return 0;
++}
++
++void let_go() {
++    if (stream) // a tap stays open: every copy has the same one
++        hang_up();
++}
++
++void take_over() {
++    if (stream) {
++        hang_up(); // the last copy may have died inside a frame
++        tried = 0;
++    } else if (fd >= 0) {
++        char buf[2048];
++        for (int i = 0; i < 4096 && read(fd, buf, sizeof(buf)) > 0; i++) {}
++    }
++}
++
++} // namespace netwire
+diff --git a/core/netwire.h b/core/netwire.h
+new file mode 100644
+index 00000000..af9c2366
+--- /dev/null
++++ b/core/netwire.h
+@@ -0,0 +1,24 @@
++/** @file The other end of the Ethernet cable (Kernel Hive).
++
++    DPPC_NET=tap:NAME        an existing tap (Linux)
++    DPPC_NET=tcp:IPV4:PORT   a byte stream: 32-bit big-endian length, then the frame,
++                             as QEMU's `-netdev stream`
++    DPPC_NET_MAC=aa:bb:...   the machine's hardware address
++
++    Without DPPC_NET no cable is in: what the machine sends is lost.
++ */
++#ifndef NET_WIRE_H
++#define NET_WIRE_H
++
++#include <cstdint>
++
++namespace netwire {
++constexpr int MAX_FRAME = 1514;             // without the checksum
++bool present();                             // DPPC_NET is set
++bool mac(uint8_t out[6]);                   // false: none was given
++void send(const uint8_t* frame, int len);   // never waits, a frame that does not fit is lost
++int  receive(uint8_t* frame);               // MAX_FRAME bytes of room; 0 when there is none
++void let_go();                              // the golden process: a copy has the cable now
++void take_over();                           // a fresh copy: nothing old is waiting
++}
++#endif
 diff --git a/cpu/ppc/ppcemu.h b/cpu/ppc/ppcemu.h
-index 4ce1d59..11df47e 100644
+index 4ce1d594..11df47e6 100644
 --- a/cpu/ppc/ppcemu.h
 +++ b/cpu/ppc/ppcemu.h
 @@ -736,6 +736,7 @@ extern int get_icnt_factor();
@@ -845,7 +1064,7 @@ index 4ce1d59..11df47e 100644
  
  /* force_cycle_counter_reload */
 diff --git a/cpu/ppc/ppcexec.cpp b/cpu/ppc/ppcexec.cpp
-index 8918f5b..d58958c 100644
+index 8918f5b4..d58958c2 100644
 --- a/cpu/ppc/ppcexec.cpp
 +++ b/cpu/ppc/ppcexec.cpp
 @@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License
@@ -1014,7 +1233,7 @@ index 8918f5b..d58958c 100644
  
  void ppc_cpu_init(MemCtrlBase* mem_ctrl, uint32_t cpu_version, bool do_include_601, uint64_t tb_freq)
 diff --git a/debugger/debugger.cpp b/debugger/debugger.cpp
-index 4c4c5f1..93cedc3 100644
+index 4c4c5f13..93cedc3d 100644
 --- a/debugger/debugger.cpp
 +++ b/debugger/debugger.cpp
 @@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License
@@ -1034,8 +1253,364 @@ index 4c4c5f1..93cedc3 100644
          power_on = true;
  
          if (power_off_reason == po_starting_up) {
+diff --git a/devices/common/dbdma.cpp b/devices/common/dbdma.cpp
+index f0f3fdbb..dd9dc8b4 100644
+--- a/devices/common/dbdma.cpp
++++ b/devices/common/dbdma.cpp
+@@ -571,6 +571,27 @@ DmaPushResult DMAChannel::push_data(const char* src_ptr, int len) {
+     return DmaPushResult::PushedData;
+ }
+ 
++/* Lay one packet in the buffers that wait for it. The command where it ends is
++   finished there and says in resCount how much room was left. False: no buffer. */
++bool DMAChannel::push_packet(const uint8_t* data, int len) {
++    if (!this->is_active())
++        return false;
++    this->interpret_until_blocked();
++    if (!this->is_active() || !this->queue_len)
++        return false;
++    while (len > 0 && this->is_active() && this->queue_len) {
++        int n = std::min(int(this->queue_len), len);
++        std::memcpy(this->queue_data, data, n);
++        data += n;
++        len  -= n;
++        this->res_count -= n;
++        this->queue_len = 0;
++        this->finish_cmd();
++        this->interpret_until_blocked();
++    }
++    return true;
++}
++
+ bool DMAChannel::is_out_active() {
+     return this->is_active();
+ }
+diff --git a/devices/common/dbdma.h b/devices/common/dbdma.h
+index 9cd3632b..0c9dd8cc 100644
+--- a/devices/common/dbdma.h
++++ b/devices/common/dbdma.h
+@@ -126,6 +126,11 @@ public:
+     DmaPullResult   pull_data(uint32_t req_len, uint32_t *avail_len, uint8_t **p_data) override;
+     DmaPushResult   push_data(const char* src_ptr, int len) override;
+ 
++    // A device that sends and receives whole packets
++    bool            is_last_cmd() { return this->cur_cmd == DBDMA_Cmd::OUTPUT_LAST ||
++                                           this->cur_cmd == DBDMA_Cmd::INPUT_LAST; }
++    bool            push_packet(const uint8_t* data, int len);
++
+     bool            dma_is_ready() override;
+     void            xfer_retry() override;
+ 
+diff --git a/devices/ethernet/bigmac.cpp b/devices/ethernet/bigmac.cpp
+index 3042c716..a40b0767 100644
+--- a/devices/ethernet/bigmac.cpp
++++ b/devices/ethernet/bigmac.cpp
+@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ 
+ /** @file BigMac Ethernet controller emulation. */
+ 
++#include <core/netwire.h>
+ #include <devices/deviceregistry.h>
+ #include <devices/ethernet/bigmac.h>
+ #include <loguru.hpp>
+@@ -30,6 +31,19 @@ BigMac::BigMac(uint8_t id) {
+     supports_types(HWCompType::MMIO_DEV | HWCompType::ETHER_MAC);
+ 
+     this->chip_id = id;
++
++    // the address is in the serial EEPROM with the bits of each byte reversed
++    uint8_t mac[6];
++    if (netwire::mac(mac)) {
++        auto rev = [](uint8_t b) {
++            uint8_t r = 0;
++            for (int i = 0; i < 8; i++)
++                r |= (b >> i & 1) << (7 - i);
++            return r;
++        };
++        for (int i = 0; i < 3; i++)
++            this->srom_data[10 + i] = uint16_t(rev(mac[2 * i + 1]) << 8 | rev(mac[2 * i]));
++    }
+     this->chip_reset();
+ }
+ 
+@@ -66,6 +80,7 @@ uint16_t BigMac::read(uint16_t reg_offset) {
+     case BigMacReg::GLOB_STAT: {
+         uint16_t old_stat = this->stat;
+         this->stat        = 0;    // clear-on-read
++        this->update_irq();
+         return old_stat;
+     }
+     case BigMacReg::EVENT_MASK:
+@@ -199,6 +214,7 @@ void BigMac::write(uint16_t reg_offset, uint16_t value) {
+         break;
+     case BigMacReg::EVENT_MASK:
+         this->event_mask = value;
++        this->update_irq();
+         break;
+     case BigMacReg::SROM_CSR:
+         if (value & Srom_Chip_Select) {
+@@ -218,6 +234,8 @@ void BigMac::write(uint16_t reg_offset, uint16_t value) {
+         break;
+     case BigMacReg::TX_CONFIG:
+         this->tx_config = value;
++        if ((value & Mac_Enable) && this->tx_dma && this->tx_dma->dma_is_ready())
++            this->tx_dma->xfer_retry();
+         break;
+     case BigMacReg::NC_CNT:
+         this->norm_coll_cnt = value;
+@@ -241,6 +259,9 @@ void BigMac::write(uint16_t reg_offset, uint16_t value) {
+         break;
+     case BigMacReg::RX_CONFIG:
+         this->rx_config = value;
++        if ((value & Mac_Enable) && this->rx_dma && !this->rx_timer.active && netwire::present())
++            TimerManager::get_instance()->add_cyclic_timer(this->rx_timer, MSECS_TO_NSECS(1),
++                [this](uint64_t, uint64_t) { this->receive_frames(); });
+         break;
+     case BigMacReg::RX_MAX:
+         this->rx_max = value;
+@@ -325,6 +346,102 @@ void BigMac::write(uint16_t reg_offset, uint16_t value) {
+     }
+ }
+ 
++// ============================ Frames in and out ============================
++void BigMac::connect_mac(DMAChannel* tx, DMAChannel* rx, InterruptCtrl* int_ctrl, uint64_t irq_id) {
++    this->tx_dma   = tx;
++    this->rx_dma   = rx;
++    this->int_ctrl = int_ctrl;
++    this->irq_id   = irq_id;
++    tx->connect(this);
++    rx->connect(this);
++}
++
++void BigMac::update_irq() {
++    uint8_t level = !!(this->stat & ~this->event_mask);
++    if (level != this->irq_level && this->int_ctrl) {
++        this->irq_level = level;
++        this->int_ctrl->ack_int(this->irq_id, level);
++    }
++}
++
++void BigMac::set_events(uint16_t events) {
++    this->stat |= events;
++    this->update_irq();
++}
++
++int BigMac::xfer_to(DmaChannel* ch, uint8_t* buf, int len) {
++    if (!(this->tx_config & Mac_Enable))
++        return 0; // goes on when the transmitter is enabled
++    if (this->tx_frame.size() + len <= 4096)
++        this->tx_frame.insert(this->tx_frame.end(), buf, buf + len);
++    // "sent", which drivers let the next command wait for
++    this->tx_dma->update_ch_stat(CH_STAT_S5, CH_STAT_S5);
++    if (this->tx_dma->is_last_cmd()) {
++        this->tx_frame.resize(std::max<size_t>(this->tx_frame.size(), 60));
++        netwire::send(this->tx_frame.data(), int(this->tx_frame.size()));
++        this->tx_frame.clear();
++        this->set_events(Stat_Tx_Frame);
++    }
++    return len;
++}
++
++bool BigMac::is_for_us(const uint8_t* f) {
++    if (this->rx_config & Rx_Promiscuous)
++        return true;
++    if (f[0] & 1) // the software looks at groups again, so the hash need not be exact
++        return (f[0] & f[1] & f[2] & f[3] & f[4] & f[5]) == 0xFF ||
++               (this->rx_config & (Rx_All_Groups | Rx_Hash_Filter));
++    for (int i = 0; i < 3; i++)
++        if (this->mac_addr_flt[i] != (f[2 * i] << 8 | f[2 * i + 1]))
++            return false;
++    return true;
++}
++
++void BigMac::receive_frames() {
++    uint8_t buf[netwire::MAX_FRAME];
++    while (this->rx_frames.size() < 64) {
++        int len = netwire::receive(buf);
++        if (!len)
++            break;
++        if (!(this->rx_config & Mac_Enable) || !this->is_for_us(buf))
++            continue;
++        std::vector<uint8_t> frame(buf, buf + len);
++        if (len < 60)
++            frame.resize(60);
++        if (this->rx_config & Rx_Keep_Fcs)
++            frame.resize(frame.size() + 4);
++        // the status word behind the frame: its length, and no error in the high bits
++        size_t n_bytes = frame.size();
++        frame.push_back(uint8_t(n_bytes >> 8));
++        frame.push_back(uint8_t(n_bytes));
++        this->rx_frames.push_back(std::move(frame));
++    }
++    if (this->rx_frames.empty())
++        return;
++    // Frames that come within two milliseconds go in together, with one interrupt,
++    // so a server's last answer and the end of that connection are not torn apart.
++    // Before this, AOL Instant Messenger once stayed at "Checking screen name" for
++    // ever with that connection half closed. Not reproduced, so the cure is a guess.
++    if (this->rx_wait < 2) {
++        this->rx_wait++;
++        return;
++    }
++    // at most this many at a time, so that the guest gets on
++    int n = 0;
++    while (n < 16 && !this->rx_frames.empty()) {
++        auto& frame = this->rx_frames.front();
++        if (!this->rx_dma->push_packet(frame.data(), int(frame.size())))
++            break; // stays until the driver has a buffer for it
++        this->rx_frames.pop_front();
++        this->rcv_frame_cnt++;
++        n++;
++    }
++    if (this->rx_frames.empty())
++        this->rx_wait = 0;
++    if (n)
++        this->set_events(Stat_Rx_Frame);
++}
++
+ // ================ Media Independent Interface (MII) emulation ================
+ bool BigMac::mii_rcv_value(uint16_t& var, uint8_t num_bits, uint8_t next_bit) {
+     var = (var << 1) | (next_bit & 1);
+diff --git a/devices/ethernet/bigmac.h b/devices/ethernet/bigmac.h
+index ed46b46a..bb9275ac 100644
+--- a/devices/ethernet/bigmac.h
++++ b/devices/ethernet/bigmac.h
+@@ -24,10 +24,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ #ifndef BIG_MAC_H
+ #define BIG_MAC_H
+ 
++#include <core/timermanager.h>
++#include <devices/common/dbdma.h>
+ #include <devices/common/hwcomponent.h>
++#include <devices/common/hwinterrupt.h>
+ 
+ #include <cinttypes>
++#include <deque>
+ #include <memory>
++#include <vector>
+ 
+ /* Ethernet cell IDs for various MacIO ASICs. */
+ enum EthernetCellId : uint8_t {
+@@ -141,7 +146,22 @@ enum {
+     PHY_ANAR    = 4,
+ };
+ 
+-class BigMac : public HWComponent {
++/* GLOB_STAT and EVENT_MASK bits */
++enum : uint16_t {
++    Stat_Rx_Frame = 1 << 0,
++    Stat_Tx_Frame = 1 << 8,
++};
++
++/* RX_CONFIG and TX_CONFIG bits */
++enum : uint16_t {
++    Mac_Enable     = 1 << 0,
++    Rx_Promiscuous = 1 << 6,
++    Rx_Keep_Fcs    = 1 << 8,
++    Rx_All_Groups  = 1 << 10,
++    Rx_Hash_Filter = 1 << 11,
++};
++
++class BigMac : public HWComponent, public DmaDevice {
+ public:
+     BigMac(uint8_t id);
+     ~BigMac() = default;
+@@ -158,9 +178,20 @@ public:
+     uint16_t read(uint16_t reg_offset);
+     void     write(uint16_t reg_offset, uint16_t value);
+ 
++    void connect_mac(DMAChannel* tx, DMAChannel* rx, InterruptCtrl* int_ctrl, uint64_t irq_id);
++
++    // DmaDevice methods
++    int xfer_to(DmaChannel* ch, uint8_t* buf, int len) override;
++    int xfer_from(DmaChannel* ch, uint8_t* buf, int len) override { return 0; } // see receive_frames
++
+ protected:
+     void chip_reset();
+ 
++    void set_events(uint16_t events);
++    void update_irq();
++    void receive_frames();
++    bool is_for_us(const uint8_t* frame);
++
+     // MII methods
+     bool mii_rcv_value(uint16_t& var, uint8_t num_bits, uint8_t next_bit);
+     void mii_rcv_bit();
+@@ -230,6 +261,17 @@ private:
+     uint16_t        event_mask = 0xFFFFU; // inverted mask: 0 - enabled, 1 - disabled
+     uint16_t        stat = 0;
+ 
++    // the wire
++    DMAChannel*          tx_dma   = nullptr;
++    DMAChannel*          rx_dma   = nullptr;
++    InterruptCtrl*       int_ctrl = nullptr;
++    uint64_t             irq_id   = 0;
++    uint8_t              irq_level = 0;
++    TimerInfo            rx_timer;
++    std::vector<uint8_t> tx_frame;
++    std::deque<std::vector<uint8_t>> rx_frames; // received, and not yet with the guest
++    int                  rx_wait = 0;
++
+     // MII state
+     uint8_t         mif_csr_old = 0;
+     uint8_t         mii_bit_counter = 0;
+diff --git a/devices/ioctrl/macio.h b/devices/ioctrl/macio.h
+index cbada071..7bf6f765 100644
+--- a/devices/ioctrl/macio.h
++++ b/devices/ioctrl/macio.h
+@@ -143,6 +143,7 @@ public:
+ protected:
+     void notify_bar_change(int bar_num);
+     void ack_int_common(uint64_t irq_id, uint8_t irq_line_state);
++    void clear_dma_int2(uint32_t clear_flags); // the Ethernet channels, in the second bank
+     void clear_dma_int(uint32_t clear_flags);
+     void signal_cpu_int();
+     void clear_cpu_int();
+diff --git a/devices/ioctrl/maciobase.cpp b/devices/ioctrl/maciobase.cpp
+index c5ab4824..267583e1 100644
+--- a/devices/ioctrl/maciobase.cpp
++++ b/devices/ioctrl/maciobase.cpp
+@@ -190,6 +190,15 @@ void MacIoBase::clear_dma_int(uint32_t clear_flags) {
+         this->int_levels &= ~clear_flags;
+ }
+ 
++void MacIoBase::clear_dma_int2(uint32_t clear_flags) {
++    uint64_t flags = uint64_t(clear_flags & 3) << 32;
++
++    if (this->int_mask & MACIO_INT_MODE)
++        this->int_events |= this->int_levels & flags;
++    this->int_levels &= ~flags;
++    this->signal_cpu_int();
++}
++
+ void MacIoBase::signal_cpu_int() {
+     if (this->int_events & this->int_mask) {
+         if (!this->cpu_int_latch) {
+diff --git a/devices/ioctrl/maciotwo.cpp b/devices/ioctrl/maciotwo.cpp
+index 40ced99a..36c8e75b 100644
+--- a/devices/ioctrl/maciotwo.cpp
++++ b/devices/ioctrl/maciotwo.cpp
+@@ -57,6 +57,10 @@ MacIoTwo::MacIoTwo(std::string name, uint16_t dev_id) : MacIoBase(name, dev_id)
+         this->bmac = dynamic_cast<BigMac*>(gMachineObj->get_comp_by_type(HWCompType::ETHER_MAC));
+         this->enet_xmit_dma = std::unique_ptr<DMAChannel> (new DMAChannel("BmacTx"));
+         this->enet_rcv_dma  = std::unique_ptr<DMAChannel> (new DMAChannel("BmacRx"));
++        this->enet_xmit_dma->register_dma_int(this, this->register_dma_int(IntSrc::DMA_ETHERNET_Tx));
++        this->enet_rcv_dma->register_dma_int(this, this->register_dma_int(IntSrc::DMA_ETHERNET_Rx));
++        this->bmac->connect_mac(this->enet_xmit_dma.get(), this->enet_rcv_dma.get(),
++                                this, this->register_dev_int(IntSrc::ETHERNET));
+     }
+ }
+ 
+@@ -375,6 +379,7 @@ void MacIoTwo::mio_ctrl_write(uint32_t offset, uint32_t value, int size) {
+     case MIO_INT_CLEAR2:
+         this->int_events &= ~(uint64_t(value & 0x7FFFFFFFUL) << 32);
+         clear_cpu_int();
++        this->clear_dma_int2(value);
+         break;
+     case MIO_INT_MASK1:
+         this->int_mask = (this->int_mask & 0x7FFFFFFF00000000ULL) | value;
 diff --git a/devices/sound/soundserver_cubeb.cpp b/devices/sound/soundserver_cubeb.cpp
-index bcc8d32..7a68bed 100644
+index bcc8d32d..7a68bed8 100644
 --- a/devices/sound/soundserver_cubeb.cpp
 +++ b/devices/sound/soundserver_cubeb.cpp
 @@ -24,6 +24,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
@@ -1091,7 +1666,7 @@ index bcc8d32..7a68bed 100644
          // stream; the timer may already be running.
          if (!impl->deterministic_poll_timer.active) {
 diff --git a/devices/video/display_sdl.cpp b/devices/video/display_sdl.cpp
-index 8e73d64..4f6a24c 100644
+index 8e73d642..4f6a24cf 100644
 --- a/devices/video/display_sdl.cpp
 +++ b/devices/video/display_sdl.cpp
 @@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License
@@ -1158,7 +1733,7 @@ index 8e73d64..4f6a24c 100644
      int         dst_pitch;
  
 diff --git a/machines/machinegossamer.cpp b/machines/machinegossamer.cpp
-index 7f1b3f9..0de6700 100644
+index 7f1b3f97..0de67003 100644
 --- a/machines/machinegossamer.cpp
 +++ b/machines/machinegossamer.cpp
 @@ -125,6 +125,10 @@ public:
@@ -1207,7 +1782,7 @@ index 7f1b3f9..0de6700 100644
  REGISTER_MACHINE(pmg3dt, pmg3dt_descriptor);
  REGISTER_MACHINE(pmg3twr, pmg3twr_descriptor);
 diff --git a/main.cpp b/main.cpp
-index 1123eea..0727c9f 100644
+index 1123eea3..0727c9fa 100644
 --- a/main.cpp
 +++ b/main.cpp
 @@ -22,6 +22,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
@@ -1237,7 +1812,7 @@ index 1123eea..0727c9f 100644
              LOG_F(INFO, "Restarting...");
              power_on = true;
 diff --git a/utils/imgfile_sdl.cpp b/utils/imgfile_sdl.cpp
-index 1073751..a3977bc 100644
+index 10737511..a3977bca 100644
 --- a/utils/imgfile_sdl.cpp
 +++ b/utils/imgfile_sdl.cpp
 @@ -19,6 +19,7 @@ You should have received a copy of the GNU General Public License

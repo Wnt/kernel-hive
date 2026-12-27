@@ -219,6 +219,9 @@ export interface StreamClientConfig {
    *  (docs/ANALYTICS.md §8.1) — never a key or a coordinate, just which
    *  exhibit a sampled `input.edge` trace belongs to. */
   osId?: string;
+  /** It runs beside the session the visitor uses. Vitals, transport facts and frame
+   *  traces know one session a page, so this one leaves them alone. */
+  aside?: boolean;
   /** Called for every decoded frame. OWNERSHIP TRANSFERS: the callee closes it. */
   onVideoFrame: (frame: VideoFrame) => void;
   /** Guest resolution changed (drives letterbox math + aspect). */

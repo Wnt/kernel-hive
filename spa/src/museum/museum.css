@@ -74,6 +74,32 @@
 .museum.is-seated canvas[data-over='page'] { cursor: none; }
 .museum.is-seated canvas[data-over='key'] { cursor: pointer; }
 .museum.is-seated canvas[data-over='machine'] { cursor: default; }
+/* What one carries sticks out at the lower edge, clear of the thumb's knob. */
+.museum-pocket {
+  position: absolute; z-index: 5; right: var(--right); bottom: var(--bottom); max-width: calc(100% - var(--left) - var(--right) - 150px);
+  display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 10px;
+}
+.museum-carried {
+  position: relative; width: 52px; height: 74px; padding: 0; border: 0; background: #f7f5ee; box-shadow: 0 2px 6px rgba(20, 12, 8, 0.55);
+  cursor: pointer; touch-action: none; transform: rotate(-2deg); transition: transform 0.15s;
+}
+.museum-carried:nth-child(even) { transform: rotate(1.5deg); }
+.museum-carried:hover { transform: translateY(-6px); }
+.museum-carried.is-many { box-shadow: 3px 3px 0 -1px #e6e2d6, 3px 3px 0 0 #8d877a, 6px 6px 0 -1px #dcd8cb, 6px 6px 0 0 #8d877a, 6px 8px 8px rgba(20, 12, 8, 0.5); }
+.museum-carried.is-away { opacity: 0.4; }
+.museum-carried.is-drawn { z-index: 2; transition: none; pointer-events: none; }
+.museum .museum-carried canvas { display: block; width: 100%; height: 100%; cursor: inherit; }
+.museum-carried kbd { display: none; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); border: 0; background: rgba(32, 24, 20, 0.85); color: #fff; font-size: 12px; }
+.museum.is-held .museum-carried kbd { display: block; }
+.museum:has(.museum-pocket) .museum-pill.is-low { bottom: calc(var(--bottom) + 92px); }
+/* Beside the paper in hand. */
+.museum-take {
+  position: absolute; z-index: 6; right: var(--right); bottom: var(--bottom); display: flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 10px; background: rgba(32, 24, 20, 0.88); color: #fff;
+  font: 600 16px/1 var(--font-ui); cursor: pointer;
+}
+.museum-take:hover { background: #201814; }
+
 .museum-pill {
   position: absolute; z-index: 6; top: 45%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
   display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 18px;

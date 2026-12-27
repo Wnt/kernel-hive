@@ -4,6 +4,7 @@
 # The hard disk is mapped copy-on-write, so nothing a visitor does reaches the file.
 # The process started here boots the machine, stays at its ready desktop and lets visitors use a forked copy;
 # "reset" on reset.sock (SH_RESET_CTL_*) makes a fresh one. A relaunch is a cold start.
+# Ethernet: the machine's own port, on the retronet tap g3aiorn0 (docs/lab/retronet/STATION-g3aio.md).
 set -euo pipefail
 STATION="${SH_STATION:?SH_STATION not set, run under streamhost@<station>}"
 BASE="${G3AIO_BASE:-/data/vms/streamhost/stations/$STATION}"
@@ -51,11 +52,22 @@ if [ ! -f "$BASE/afifo-holder.pid" ] || ! kill -0 "$(cat "$BASE/afifo-holder.pid
   echo $! >"$BASE/afifo-holder.pid"
 fi
 
+# The cable. The emulator opens its tap in a network namespace of its own; rn-tapnet.sh puts the way out of
+# that namespace on the retronet bridge behind its guard, and nothing starts when that fails. DPPC_NET is
+# held by the first process and each copy of it.
+TAP=g3aiorn0
+NETNS=g3aio-rn
+G3AIO_MAC="$(sed -n 's/^RN_G3AIO_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1)"
+G3AIO_MAC="${G3AIO_MAC:-02:00:00:00:00:d5}"
+kh-emu-netns up "$NETNS" "$TAP" "$TAP" $((400000 + 10#${SH_PORT#54}))
+bash "$BASE/rn-tapnet.sh" up
+
 # DPPC_KIOSK: no debugger prompt, and a Macintosh that is switched off starts again.
 # DPPC_BOOST_MS: until this time of its own clock it runs as fast as it can, deaf and silent; the desktop
 # is up at 31 s of that clock.
 export HOME="$BASE" SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
 export DPPC_KIOSK=1 DPPC_COW=1 DPPC_SHM="$SHM" DPPC_VICECTL="$CTL" DPPC_FIFO="$FIFO" DPPC_RESET="$RESET"
+export DPPC_NET="tap:$TAP" DPPC_NET_MAC="$G3AIO_MAC"
 export DPPC_PACE="${G3AIO_PACE:-5}" DPPC_BOOST_MS="${G3AIO_BOOST_MS:-32000}"
 export DPPC_KEY_HOLD="${SH_KEY_MIN_HOLD_MS:-45}" DPPC_KEY_GAP="${SH_KEY_MIN_GAP_MS:-15}"
 unset DISPLAY
@@ -63,7 +75,8 @@ ENVS=(--env HOME)
 for name in "${!DPPC_@}"; do ENVS+=(--env "$name"); done
 
 cd "$BASE"
-nohup kh-emu-run --dir "$BASE" --work --export fb.shm --export ctl.sock --export reset.sock --rw "$FIFO" "${ENVS[@]}" \
+nohup kh-emu-run --dir "$BASE" --work --export fb.shm --export ctl.sock --export reset.sock --rw "$FIFO" \
+  --netns "$NETNS" --dev /dev/net/tun "${ENVS[@]}" \
   "$STATION" -- "$BIN" --log-to-stderr --log-verbosity=-3 -m pmg3aio -b "$ASSETS/media/g3v3.rom" \
   --hdd_img "$ASSETS/media/g3aio.img" --rambank1_size 128 --mon_id Multiscan15in --gfxmem_size 4 \
   --start-date 1998-09-01 \

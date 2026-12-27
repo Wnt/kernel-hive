@@ -1,0 +1,52 @@
+
+--- a/src/buddy.c
++++ b/src/buddy.c
+@@ -2454,10 +2454,8 @@
+ #endif
+ 
+ 	if (e->send_event) {	/* Is a position event */
+-		if (blist_pos.x != x || blist_pos.y != y)
+-			save = 1;
+-		blist_pos.x = x;
+-		blist_pos.y = y;
++		/* Museum: .gaimrc's place stays. dtwm reports the client's place inside its
++		 * frame, so a saved one crept down the screen by a title bar a sign-on. */
+ 	} else {		/* Is a size event */
+ 		if (blist_pos.xoff != x || blist_pos.yoff != y || blist_pos.width != width)
+ 			save = 1;
+
+--- a/src/conversation.c
++++ b/src/conversation.c
+@@ -2723,6 +2723,7 @@
+ 	if (im_options & OPT_IM_ONE_WINDOW) {
+ 		if (!all_convos) {
+ 			win = all_convos = c->window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
++			gtk_widget_set_uposition(win, 15, 600);	/* Museum: over vmstat, not in the corner */
+ 			if ((convo_options & OPT_CONVO_COMBINE) && (chat_options & OPT_CHAT_ONE_WINDOW))
+ 				all_chats = all_convos;
+ 			gtk_window_set_wmclass(GTK_WINDOW(win), "conversation", "Gaim");
+@@ -2771,6 +2772,7 @@
+ 		gtk_widget_show(cont);
+ 	} else {
+ 		cont = win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
++		gtk_widget_set_uposition(win, 15, 600);	/* Museum: over vmstat, not in the corner */
+ 		c->window = win;
+ 		gtk_object_set_user_data(GTK_OBJECT(win), c);
+ 		gtk_window_set_wmclass(GTK_WINDOW(win), "conversation", "Gaim");
+
+--- a/src/multi.c
++++ b/src/multi.c
+@@ -1190,10 +1190,11 @@
+ 
+ void account_online(struct gaim_connection *gc)
+ {
+-	rn_reconnect_clear(gc);
+-	rn_have_been_online = 1;
+ 	int i;
+ 	struct signon_meter *meter = find_signon_meter(gc);
++
++	rn_reconnect_clear(gc);
++	rn_have_been_online = 1;
+ 
+ 	/* first we hide the login progress meter */
+ 	if (meter) {

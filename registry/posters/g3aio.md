@@ -28,6 +28,8 @@ Double-click a picture to open it.
 - **Number Munchers**: press Enter twice, move the green muncher with the arrow keys and press the space bar on every number that fits the rule at the top. Look out for the Troggles.
 - **The Oregon Trail**: choose *Travel the Trail*, give your name, buy oxen, food and clothes, and try to get your party to Oregon alive.
 - **ClarisWorks** is for writing, drawing and sums. Press Enter for an empty page and type.
+- **Netscape Navigator** opens the museum's own web, with sites as they were in the 1990s. *Print* in the File menu sends the page to the museum's printer.
+- **AOL Instant Messenger** signs in by itself. Double-click `10000` in the buddy list to talk to HiveBot, the museum's chat robot.
 - **Mavis Beacon** teaches you to type, and **Stack Player** opens HyperCard stacks.
 
 The **Windows key** (**Command** on a Mac keyboard) is the Command key: with Q it closes a program. If you choose *Sleep* and the screen goes black, press a key. Nothing you do is kept. **Restore** gives you a fresh desktop.

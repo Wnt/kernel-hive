@@ -129,6 +129,7 @@ import signal_route  # noqa: E402
 import static_files  # noqa: E402
 import station_access  # noqa: E402  (who may use each machine: /admin/machines)
 import station_prints  # noqa: E402  (/prints/<station>: what its own printer put on paper)
+import station_sounds  # noqa: E402  (/sounding/<station>: whether its synthesizer plays now)
 import telemetry_routes  # noqa: E402
 import telemetry_stores  # noqa: E402  (the /analytics + /coverage + /traces group)
 import tracing_http  # noqa: E402  (request spans into TRACES; docs/lab/TRACE-CONTEXT.md)
@@ -429,6 +430,8 @@ class H(http_guard.GuardedHandler):
             return mfp_route.dispatch(self, path, "GET", AUTH, auth_routes.session_token, signal_route.load_tiles)
         if path.startswith(station_prints.PREFIX):
             return station_prints.dispatch(self, path, AUTH, auth_routes.session_token)
+        if path.startswith(station_sounds.PREFIX):
+            return station_sounds.dispatch(self, path, AUTH, auth_routes.session_token)
         if path == "/print-activity":
             qs = parse_qs(urlparse(self.path).query)
             return print_activity_route.dispatch(self, AUTH, auth_routes.session_token, qs, signal_route.load_tiles)

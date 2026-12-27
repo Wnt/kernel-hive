@@ -35,7 +35,7 @@ FEEDER_MAX = 50
 # The scanner's library (frontend originals.py; NOTES station-5 §B): fixed, no uploads.
 ORIGINALS = ("chart", "letter", "table", "drawing", "photo", "target")
 ORIGINAL_PNG = re.compile(r"({})\.png\Z".format("|".join(ORIGINALS)))
-WRITTEN_PNG = re.compile(r"sheet-[0-9]{1,12}-p[0-9]{6,8}\.png\Z")
+WRITTEN_PNG = re.compile(r"sheet-[0-9]{1,12}-(?:p[0-9]{6,8}|paper)\.png\Z")
 _PRINTED = re.compile(r"p[0-9]{6,8}-cmyk\.png\Z")
 PENS = ("ball", "marker")
 MARKS_MAX = 2000  # strokes on a side
@@ -254,7 +254,11 @@ POST_ALLOWED = {
     ),
     "api/snmp": ("hw", _snmp),
     "api/scan": ("scan", _scan),
-    "api/print": ("print", None),  # raw bytes, handled separately
+    # Raw bytes, handled separately. A sheet that this printer did not print, such as another machine's printout,
+    # is its picture: a zlib stream of the rows of an A4 page, which the front end checks by its length.
+    "api/paper/glass": ("hw", None),
+    "api/paper/feeder": ("hw", None),
+    "api/print": ("print", None),
 }
 
 # The bodies larger than a handful of small keys, in bytes.

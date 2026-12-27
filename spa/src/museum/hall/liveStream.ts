@@ -10,7 +10,7 @@ import type { RuntimeVMManifestEntry } from '../../types';
 
 const FIRST_FRAME_MS = 15000;
 
-function closeFrame(frame: VideoFrame | null) {
+export function closeFrame(frame: VideoFrame | null) {
   try {
     frame?.close();
   } catch {

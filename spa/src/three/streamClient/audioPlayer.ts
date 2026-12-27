@@ -11,11 +11,17 @@
 import type { ByteReader } from './byteReader';
 import { noteAudioBlocked, noteAudioStart } from './analyticsEvents';
 
+/** So long most of a change takes when one walks past where the sound comes from. */
+const GLIDE_S = 0.1;
+
 export class AudioPlayer {
   private audioDecoder: AudioDecoder | null = null;
   private audioCtx: AudioContext | null = null;
   private audioGain: GainNode | null = null;
   private audioEnabled = false;
+  /** Where in a room it is heard from; null plays it as it came. */
+  private placed: { level: number; side: number } | null = null;
+  private panner: StereoPannerNode | null = null;
   private playHead = 0;
   /** Session start, for `stream.audio.toFirstSampleMs`. The question that
    *  metric answers is the VISITOR's — how long after opening a machine does
@@ -106,8 +112,8 @@ export class AudioPlayer {
       catch { try { this.audioCtx = new AudioCtor(); } catch { this.audioCtx = null; } }
       if (this.audioCtx) {
         this.audioGain = this.audioCtx.createGain();
-        this.audioGain.gain.value = this.audioEnabled ? 1 : 0;
         this.audioGain.connect(this.audioCtx.destination);
+        this.setGain();
       }
     }
     this.audioDecoder = new AudioDecoder({
@@ -121,7 +127,13 @@ export class AudioPlayer {
 
   private play(data: AudioData) {
     const ctx = this.audioCtx, gain = this.audioGain;
-    if (!ctx || !gain || !this.audioEnabled) { try { data.close(); } catch { /* noop */ } return; }
+    if (ctx && this.audioEnabled && ctx.state !== 'running' && !this.reportedBlocked) {
+      this.reportedBlocked = true;
+      noteAudioBlocked(ctx.state, 'context-not-running');
+    }
+    // The clock of a context that waits for a gesture stands still: what was laid up
+    // meanwhile would play first, and all that comes after it as much too late.
+    if (!ctx || !gain || !this.audioEnabled || ctx.state !== 'running') { try { data.close(); } catch { /* noop */ } return; }
     try {
       const channels = data.numberOfChannels;
       const frames = data.numberOfFrames;
@@ -159,17 +171,11 @@ export class AudioPlayer {
       this.framesPlayed += frames;
       this.lastTsUs = data.timestamp;
       // The only proof this exhibit has audible sound. A configured decoder
-      // and a scheduled buffer prove neither: a suspended context accepts both
-      // and plays nothing, which is why the state is checked here rather than
-      // at setup, and why the two one-shots below are independent.
-      if (ctx.state === 'running') {
-        if (!this.reportedStart) {
-          this.reportedStart = true;
-          noteAudioStart(AudioPlayer.now() - this.createdAt, data.sampleRate, ctx.state);
-        }
-      } else if (!this.reportedBlocked) {
-        this.reportedBlocked = true;
-        noteAudioBlocked(ctx.state, 'context-not-running');
+      // proves nothing: a suspended context accepts it and stays silent, which is
+      // why the state is checked above for every packet rather than at setup.
+      if (!this.reportedStart) {
+        this.reportedStart = true;
+        noteAudioStart(AudioPlayer.now() - this.createdAt, data.sampleRate, ctx.state);
       }
     } catch (e) {
       this.onError(`aplay: ${String(e)}`);
@@ -203,9 +209,29 @@ export class AudioPlayer {
     };
   }
 
+  /** Has it heard from a place: so loud, and from the left (-1) to the right (1). */
+  place(level: number, side: number) {
+    this.placed = { level, side };
+    this.setGain();
+  }
+
+  private setGain() {
+    const { audioCtx: ctx, audioGain: gain, placed } = this;
+    if (!gain) return;
+    if (!ctx || !placed) { gain.gain.value = this.audioEnabled ? 1 : 0; return; }
+    if (!this.panner) {
+      this.panner = ctx.createStereoPanner();
+      gain.gain.value = 0; // it comes up, rather than being there at once
+      gain.disconnect();
+      gain.connect(this.panner).connect(ctx.destination);
+    }
+    gain.gain.setTargetAtTime(this.audioEnabled ? placed.level : 0, ctx.currentTime, GLIDE_S);
+    this.panner.pan.setTargetAtTime(placed.side, ctx.currentTime, GLIDE_S);
+  }
+
   setEnabled(on: boolean) {
     this.audioEnabled = on;
-    if (this.audioGain) this.audioGain.gain.value = on ? 1 : 0;
+    this.setGain();
     // iOS has a third state, 'interrupted', after a call or the lock screen.
     if (on && this.audioCtx && this.audioCtx.state !== 'running') {
       // A rejected resume is the autoplay policy saying no, and until now it

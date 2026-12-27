@@ -2,7 +2,7 @@
 
 Apple, 1998, sold to schools: PowerPC G3 with 128 MB, ATI Rage Pro, Mac OS 8.1. Host-native **DingusPPC** (GPL 3)
 at commit `82aa59be`, with our patch `streamhost/dingusppc-patches/0001-kernel-hive-kiosk.patch`. No QEMU, no X
-server, no network. Slot 237, UDP 54237. **Hidden** (`listing.state`): it streams at `/os/g3aio` and is in no list.
+server. Its Ethernet is on the museum's own network ([`STATION-g3aio.md`](../lab/retronet/STATION-g3aio.md)). Slot 237, UDP 54237. **Hidden** (`listing.state`): it streams at `/os/g3aio` and is in no list.
 
 QEMU's `g3beige` was tried first: its OpenBIOS stopped before the system folder with this disc and with one of Mac OS 8.6.
 
@@ -16,10 +16,12 @@ G3AIO_STAGING=<disk, ROM, settings> G3AIO_ASSETS=<assets> scripts/build-guests/t
 
 The live assets are `/data/vms/streamhost/assets/g3aio`: `bin/dingusppc` and `media/`, 115 MB on the disk.
 The shipped binary was built in a Debian 13 container for amd64 with AVX2 (needs glibc 2.38 and `libsdl2-2.0-0`;
-SHA-256 `fdeb432f6c8e9b6b359a7135e127cf748504365dd6c898514ffc7eabf6134035`). Its profile came from an arm64 build of the same source.
+SHA-256 `70afbbc393777a2e8d9dc7abc94ae2e877e5f45cf8774fc69024e00f4362d310`). Its profile came from an arm64 build of the same source.
+It has the Ethernet. Until it is installed the live asset is the build before it, `fdeb432f…6134035`.
 
 | File | From (archive.org item) | SHA-256 |
 |---|---|---|
+| `InstallAIM4.2.1147`, as MacBinary, for the messenger | `MacHome-Journal-CD-January-2001`, MacHome January 2001/Software/Networking | `96f1d79b5838513ca531a04be72efada10ed9f979cc14553fa500163fd8f28b0` |
 | Mac OS 8.1, the disc of this model, 691-1802-A | `691-1802-APower_Macintosh_G3_For_all-in-one_computers._SSW_v8.1._Disc_v1.0_CD` | `223c054a08011720424b8001e761ee9511d748b4124639de9fb1a280d07d3718` |
 | `g3v3.rom`, `78F57389 - Power Mac G3 (v3).ROM` | `mac_rom_archive_-_as_of_8-19-2011` | `6e389f7f2621d0a8e0302a68946cb49eef4fe17a650a0b5da1c0314e53b5c55c` |
 | ClarisWorks 5.0 | `U97073-070A` | `7fda492b903b4324c394a20ba9a2e12f5a210a7ab77a5fef2c5269062ad7a940` |
@@ -34,9 +36,9 @@ All of it belongs to its owners (Apple, Claris, Brøderbund, MECC and others), s
 version 3 of the beige G3 board. Whether the All-in-One left the factory with this version has not been checked.
 
 The disk was installed by hand from those discs: 1000 MB, HFS, virtual memory off, Energy Saver never, 832x624. These
-extensions are off, because the emulated serial chip and network do not answer them: AppleTalk and its Open Transport
-libraries, AutoRemounter, File Sharing, AppleShare, LocalTalkPCI, Serial (Built-in), modem and remote access. The ATI,
-printer, Ethernet, Iomega and UDF extensions went off in the same hunt and may not have been at fault.
+extensions are off, because the emulated serial chip does not answer them: AppleTalk and its Open Transport stack
+(`Open Tpt AppleTalk Library`; the small `OpenTptAppleTalkLib` is on, the TCP/IP control panel needs it), AutoRemounter, File Sharing, AppleShare, LocalTalkPCI, Serial (Built-in), modem and remote access. The ATI,
+other printer, 10/100 Ethernet, Iomega and UDF extensions went off in the same hunt and may not have been at fault.
 
 ## The patch
 
@@ -57,6 +59,9 @@ printer, Ethernet, Iomega and UDF extensions went off in the same hunt and may n
   and a still picture the guest gets a quarter of its instructions a second, and its clock keeps the true time.
 - **Speed**: the opcode table is looked up with the bits that matter only, so that it fits the first-level cache, and
   the inner loop keeps the program counter in a register.
+- **Ethernet** (`DPPC_NET`, `DPPC_NET_MAC`): upstream had the registers of Heathrow's BMAC, and we added its two DMA
+  channels, its interrupts and a cable, a tap or a byte stream (`core/netwire.h`). Mac OS's own driver `Ethernet
+  (Built-In)` runs it. The restored copy plugs the cable in anew; the first process has none.
 - **Disk**: mapped copy-on-write. Nothing a visitor does reaches the file.
 
 ## Keys
@@ -83,4 +88,4 @@ Special > Sleep turns the screen black. A key wakes the machine; a click does no
 
 ## Not there
 
-HyperCard itself (the disc has only the player and stacks), the network, printing, CD-ROMs and diskettes.
+HyperCard itself (the disc has only the player and stacks), CD-ROMs and diskettes.
