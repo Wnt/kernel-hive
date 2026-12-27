@@ -166,9 +166,9 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     return { picture: flat(new CanvasTexture(pen.canvas)), long, at: long };
   }
 
-  private runOut(all: Block[], { out, form, down }: RollPrinter, runs: boolean): Roll {
+  private runOut(all: Block[], { out, form, down, clear = STEP }: RollPrinter, runs: boolean): Roll {
     // Of many forms one sees those come out that stay in sight; the others would leave the picture too few dots.
-    const blocks = !form.page ? all.map((block, i) => (i === all.length - 1 ? asFarAsPrinted(block) : block))
+    const blocks = !form.page ? all.map((block, i) => (i === all.length - 1 ? asFarAsPrinted(block, form, clear) : block))
       : down ? all.slice(0, RUN_OUT) : all.slice(-RUN_OUT);
     // No picture may be longer than a graphics card takes.
     const long = out + lengthOf(blocks, form);
