@@ -33,7 +33,7 @@ VICE_ROM_REQUIRED=(
 # native size an 80x25 CRTC screen is 704x544 and the glyphs are half the size
 # the exhibit has always shown. There is no -CRTCborders (VICE's CRTC video
 # code has none; asking for it is a hard parse error, not a no-op).
-VICE_GATE_ARGS=(-model 8032 -CRTCdsize)
+VICE_GATE_ARGS=(-model 8032 -CRTCdsize -CRTCfilter 0)
 # MEASURED off the shm mapping 2026-08-16: 6 127 680 B = 64 + 1408*1088*4.
 VICE_GEOM_EXPECT=1408x1088
 # A DARK machine: green text on black, measured 8 322 lit and 15 268
