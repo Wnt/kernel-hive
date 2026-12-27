@@ -742,14 +742,14 @@ emit dragon32 \
   --tile dragon32 --udp 54130 --x11 --x11-display :42 --capture shm \
   --pointer none --input-backend mamesock --audio on --fps 60 \
   --x11-runtime-file "$T/mame-native/x11-runtime.sh" --aux-file \
-  "$T/dragon32/dragon32.keymap" --env-append-file \
-  "$T/dragon32/station.env.fixture"
+  "$T/mame-native/media-hook.sh" --aux-file "$T/dragon32/dragon32.keymap" \
+  --env-append-file "$T/dragon32/station.env.fixture"
 emit oricatmos \
   --tile oricatmos --udp 54131 --x11 --x11-display :46 --capture shm \
   --pointer none --input-backend mamesock --audio on --fps 60 \
   --x11-runtime-file "$T/mame-native/x11-runtime.sh" --aux-file \
-  "$T/oricatmos/oricatmos.keymap" --env-append-file \
-  "$T/oricatmos/station.env.fixture"
+  "$T/mame-native/media-hook.sh" --aux-file "$T/oricatmos/oricatmos.keymap" \
+  --env-append-file "$T/oricatmos/station.env.fixture"
 emit kc854 \
   --tile kc854 --udp 54132 --x11 --x11-display :48 --capture shm --pointer \
   none --input-backend mamesock --audio on --fps 60 --x11-runtime-file \
