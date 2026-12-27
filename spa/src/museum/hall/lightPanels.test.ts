@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { panelOf, type Panel } from './lightPanels';
+import { hasPanel, panelOf, type Panel } from './lightPanels';
 
 const lit = (panel: Panel) => Array.from({ length: 16 }, (_, i) => i).filter((i) => panel.isLit(`led_${i}`));
 
@@ -23,4 +23,8 @@ it('flickers on the CM-2', () => {
   expect(panel.play(1)).toBe(true);
   expect(panel.isLit('leds_rear_7')).not.toBe(panel.isLit('leds_rear_6'));
   expect(panelOf('win95')).toBeNull();
+});
+
+it('says which machines the hall keeps running by itself', () => {
+  expect([hasPanel('cm2'), hasPanel('cm5'), hasPanel('crayt3e')]).toEqual([true, true, false]);
 });
