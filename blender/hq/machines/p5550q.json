@@ -348,11 +348,11 @@
    ],
    [
     "Inside",
-    "One of two processor cards, four fans, two power supplies, a graphics card, a tape drive, a DVD drive and four of eight disks. Places from IBM's drawings; the power supply and the processor card follow photos of real ones."
+    "One of two processor cards with its 1.2 V regulator, four fans, two power supplies, a graphics card, a tape drive, a DVD drive and four of eight disks. Places from IBM's drawings; the system board, the processor card, the fans, the supplies and the graphics card follow photos of the same parts."
    ],
    [
     "Estimates inside",
-    "The small parts and the tracks on every board, the sheet metal, the graphics card, the backs of the drives and the disk backplane. No photo of the tower with its cover off was found."
+    "The smallest parts and the tracks on every board, the sheet metal, the cables behind the drives and the backs of the drives. The regulator card and the board behind the disks follow photos of parts from sister machines. No photo of the tower with its cover off was found."
    ]
   ],
   "cams": [
@@ -446,26 +446,26 @@
     ],
     "2": [
      [
-      -1.75,
-      1.2,
-      2.0
+      -1.95,
+      1.3,
+      2.1
      ],
      [
-      -0.12,
-      0.24,
-      0.0
+      -0.2,
+      0.25,
+      -0.05
      ]
     ],
     "9": [
      [
-      -1.95,
-      1.4,
-      1.9
+      -2.08,
+      1.47,
+      1.95
      ],
      [
-      -0.27,
-      0.27,
-      -0.03
+      -0.233,
+      0.26,
+      -0.12
      ]
     ]
    }

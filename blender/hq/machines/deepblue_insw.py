@@ -11,6 +11,14 @@ CARDS = (-262.0, 92.0)  # the two supply cards
 PAIR = ("red", "cord")
 
 
+def slat(s, x0, x1, y0, y1, z0, z1):
+    """Bar between two rails, open at the ends that they cover."""
+    n = s._add([(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
+    for i in range(4):
+        j = (i + 1) % 4
+        s.poly([n + i, n + j, n + 4 + j, n + 4 + i], "zinc2")
+
+
 def tray(s):
     """Inner chassis that slides out: box with the fans in front, perforated cross rails, rear plate with the places of the cables."""
     s.tray()
@@ -57,7 +65,7 @@ def tray(s):
     s.block(-278.6, 278.6, 238, 239.4, 5.4, 12, "zinc2")
     s.block(-278.6, 278.6, 238, 239.4, 28, 34, "zinc2")
     for i in range(29):
-        s.block(-278.6 + i * 19.6, -270 + i * 19.6, 238, 239.4, 12, 28, "zinc2")
+        slat(s, -278.6 + i * 19.6, -270 + i * 19.6, 238, 239.4, 12, 28)
     s.block(-278.6, 278.6, 239.4, 247, 33, 34, "zinc2")
     for y in (262, 400, 520, 640):  # posts under the board
         for x in (-258, -90, 90, 258):
@@ -66,7 +74,7 @@ def tray(s):
     s.block(-280, 280, 698.6, 700, 5.4, 14, "zinc2")
     s.block(-280, 280, 698.6, 700, 46, 60, "zinc2")
     for i in range(36):
-        s.block(-280 + i * 15.4, -274 + i * 15.4, 698.6, 700, 14, 46, "zinc2")
+        slat(s, -280 + i * 15.4, -274 + i * 15.4, 698.6, 700, 14, 46)
     s.block(244, 268, 690, 703, 22, 40, "dark")
     s.loom([(262, 694, 30), (272, 693, 32), (275.6, 670, 40), (275.6, 420, 44), (275.6, 260, 40), (264, 214, 32), (252, 206, 26)], ("cord",) * 3, 2.2, 4.2, (0, 0, 1), 4, (3,))  # fmt: skip
 
