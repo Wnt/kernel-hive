@@ -33,7 +33,7 @@ DEFAULTS = {
     "begin": "Free",
     "enter": "Free",
     "explore": "Free",
-    "discover": "Free",
+    "discover": "YouTube Short on the fax",
     "hello": "Free",
 }
 
