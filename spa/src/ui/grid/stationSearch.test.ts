@@ -78,10 +78,10 @@ describe('the query has to survive being typed five different ways', () => {
 
   it('dos finds the DOS machines, including the one that spells it FreeDOS', () => {
     // fmtowns matches on its eraSoftware entry "MS-DOS 6.2 for FM TOWNS"
-    // (Towns OS's kernel) — a real hit, not noise. msx2 matches on its own
-    // eraSoftware entry "MSX-DOS 2.2" — also a real hit.
+    // (Towns OS's kernel) — a real hit, not noise. msx2 is absent: the disk
+    // in its drive holds a word processor and a drawing program, not MSX-DOS.
     expect(hits('dos')).toEqual([
-      'freedos', 'win311', 'msdoswin1', 'pcgeos', 'atari800xl', 'fmtowns', 'vision', 'msx2', 'msxturbor', 'symbos',
+      'freedos', 'win311', 'msdoswin1', 'pcgeos', 'atari800xl', 'fmtowns', 'vision', 'msxturbor', 'symbos',
     ]);
   });
 });
