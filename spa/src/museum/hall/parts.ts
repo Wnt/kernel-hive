@@ -367,6 +367,12 @@ export class LiveParts {
 
   forget(model: Object3D) { this.made.delete(model); }
 
+  /** A machine that goes takes all its models along: one that stayed here would keep its whole room in memory. */
+  forgetMachine(machine: object) {
+    for (const [model, made] of this.made) if (made.machine === machine) this.made.delete(model);
+    this.words.delete(machine);
+  }
+
   private of(machine: object) { return [...this.made.values()].filter((one) => one.machine === machine).map(({ live }) => live); }
 
   /** Says whether anything looks different now. */
