@@ -526,7 +526,7 @@ static void step (double t)
     if (state == READY && ! user_ready && t - user_t > 1.0) {
         sn = 0;
         type_text (&user, "\r");
-        user_t = t;
+        user_t = t + 1;                         /* and again if it went into the noise */
     }
     line_pump (&oper, t, 0.05);
     line_pump (&user, t, 0.05);

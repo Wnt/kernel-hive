@@ -40,7 +40,8 @@ done
 log() { printf '[build:besm6] %s\n' "$*" >&2; }
 
 if [ "$do_build" = 1 ]; then
-  mkdir -p "$WORK/dl" && cd "$WORK"
+  mkdir -p "$WORK/dl"
+  cd "$WORK"
   [ -d git-simh ] || git clone -q --bare --filter=blob:none https://github.com/besm6/simh git-simh
   for d in sbor2053 sbor2048 krab2063 svs2048 alt2048; do
     [ -f "dl/$d.bin" ] || curl -fsSL -o "dl/$d.bin" "$PAGES/disks/$d.bin"
@@ -54,7 +55,8 @@ e3bb28e4bb816eefac2b2513758d843c05ef6bd4b66e447f11e637c7c7d3f6fc  krab2063.bin
 45ecfa45bb6d75829ec0690c6b47994aabbb238778a6714375044dab8c220a80  alt2048.bin
 a6cc5df24542315f03fcf9fd031c56b8f12fbebb1974c84782703e9b0f755b9f  VT-340-0513.ttf
 SUMS
-  rm -rf "$OUT" tree && mkdir -p tree/simh tree/glass "$OUT"/{bin,disks}
+  rm -rf "$OUT" tree
+  mkdir -p tree/simh tree/glass "$OUT"/{bin,disks}
   git -C git-simh archive "$SIMH_REV" | tar -xf - -C tree/simh
   patch -s -d tree/simh -p1 <"$SRC/patches/0001-lamps-for-a-front-end.patch"
   log "emulator"
