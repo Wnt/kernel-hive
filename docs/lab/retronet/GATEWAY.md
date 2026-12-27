@@ -186,6 +186,23 @@ all and carries `icbm-watchdog.sh` for it
 The OSCAR server multiplexes auth, BOS, chat and everything else onto the one
 listener port, so a station needs exactly **one** pinhole.
 
+### The relay for sleeping stations
+
+`retronet-oscar-hold.service` ([`scripts/retronet/oscarhold/`](../../../scripts/retronet/oscarhold))
+listens on 5290. An `nft` redirect of its own (`table ip oscar_hold`) sends port 5190 of the
+stations named in the unit's `OSCAR_HOLD_CLIENTS` to it, and it passes them on to the
+server. The server then sees a client that always answers, so a paused station stays signed
+in for up to a day, and what is sent to it arrives when it wakes. It is for messengers that
+do not sign in again by themselves; the others need the fresh sign-on, because it rings
+HiveBot's doorbell. Such a station counts as online while it sleeps.
+
+Add a station: its address in `OSCAR_HOLD_CLIENTS`, then
+`ssh lab '/data/kernel-hive/scripts/retronet/oscarhold/install-oscar-hold.sh'`. The
+gateway provisioner does not install it. With the service stopped the redirect is gone and
+every station reaches the server directly. A restart ends the connections it holds. The
+log (`journalctl -u retronet-oscar-hold` in the CT) has a line per connection and which
+side ended it.
+
 ### Two doors, and why one would not do
 
 OSCAR authentication is two hops. The client dials a listener, authenticates,

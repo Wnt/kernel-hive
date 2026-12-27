@@ -75,11 +75,25 @@ end repeat
 tell application "Finder" to open file "ICQ" of desktop
 ```
 
-**After a long sleep ICQ does not come back by itself.** When the gateway has dropped the
-connection, ICQ 3.4 shows *Error Logging in: The connection has timed out*, with *Auto-reconnect
-to server* on or off. OK and then *Connect* sign it in again, and so does a reset. An applet
-cannot do it: ICQ answers `close window` and `quit` from AppleScript, but its modal loop
-goes on, and `status` and `connected` of its scripting dictionary only return errors.
+## ICQ over a long sleep
+
+ICQ 3.4 does not come back from a lost connection by itself. It goes on showing
+*Available*, the first message fails with *The send operation has time out*, and then
+comes *Error Logging in*, with *Auto-reconnect to server* on or off. OK and then *Connect*
+sign it in again, and so does a reset. An applet cannot do it: ICQ answers `close window`
+and `quit` from AppleScript, but its modal loop goes on, and `status` and `connected` of
+its scripting dictionary only return errors.
+
+A paused station used to lose the connection after 2 to 16 minutes, when the server gave
+it up. Two things keep it now:
+
+* [`oscar_hold.py`](../../../scripts/retronet/oscarhold/oscar_hold.py) in the gateway
+  answers the server for the sleeping machine ([`GATEWAY.md`](GATEWAY.md#the-relay-for-sleeping-stations));
+* QEMU patch `0024`, without which the network card hears nothing after a long pause
+  ([`qemu-patches`](../../../streamhost/qemu-patches/README.md)).
+
+Both are live since 2026-12-27: after a sleep of 23 minutes a message went out on the old
+connection and HiveBot answered.
 
 ## Printing
 

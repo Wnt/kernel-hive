@@ -172,6 +172,22 @@
       "client": "ichat2",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "g3aio",
+      "uin": "81000",
+      "nick": "g3aio",
+      "client": "aimmac42",
+      "onboarded": false,
+      "ssiContacts": "bot"
+    },
+    {
+      "station": "p5550q",
+      "uin": "55000",
+      "nick": "p5550q",
+      "client": "gaim0599",
+      "ssiContacts": "bot",
+      "onboarded": false
     }
   ]
 }

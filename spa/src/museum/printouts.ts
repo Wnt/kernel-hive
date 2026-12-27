@@ -74,3 +74,14 @@ export function onScanner(
 export const documentOf = (name: string, library: readonly Original[], base: string): Leaf => ({
   key: name, pages: [previewOf(base, name)], words: library.find((one) => one.name === name)?.title ?? 'A printed sheet',
 });
+
+/** What the hall says when the scanner will not have a sheet. The printer's own words are for who looks after it. */
+export function refusalOf(said: string | null): string {
+  if (!said || /scanner is running/.test(said)) return 'The scanner is busy';
+  if (/feeder is full/.test(said)) return 'The feeder is full';
+  if (/too much writing/.test(said)) return 'There is too much written on this sheet';
+  if (/slow down|Too many requests/.test(said)) return 'Wait a moment and try again';
+  if (/not answering|not running/.test(said)) return 'The printer is not answering';
+  console.warn('[museum]', said);
+  return 'The scanner did not take the sheet';
+}

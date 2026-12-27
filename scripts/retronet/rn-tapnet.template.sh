@@ -44,7 +44,7 @@
 # world and only the hostfwd'd X port comes IN. That NIC is a pointer door and
 # nothing else; nothing in this file touches it.
 #
-# ── Containment: four layers, none of them load-bearing alone ────────────────
+# ── Containment: five layers, none of them load-bearing alone ────────────────
 #
 #   1. TOPOLOGY. The tap is enslaved ONLY to vmbr-rn, a bridge with
 #      `bridge-ports none` and NO uplink. The guest is never on the LAN's L2.
@@ -57,7 +57,7 @@
 #   3. FILTER. This station's own fail-closed @CHAIN@ (below) lets the guest
 #      reach labhost ONLY as the ESTABLISHED reply side of a labhost-initiated
 #      connection. Every NEW connection the guest starts toward labhost — the
-#      gallery on 10.99.0.1:8443, sshd, anything bound to the bridge address —
+#      museum web on 10.99.0.1:8443, sshd, anything bound to the bridge address —
 #      is DROPPED. Without it the guest could open labhost's 0.0.0.0 listeners
 #      by dialling the bridge address; no-default-route does not close that,
 #      because 10.99.0.1 is ON the guest's own subnet. retronet-fw's RETRONET-IN
@@ -65,6 +65,11 @@
 #   4. GUEST-SIDE firewall, where the guest has one on by default (PC-BSD's pf
 #      is the case that bit: without a scoped pass pair the guest filters its
 #      own retronet).
+#
+#   5. PEERS. The nft bridge table `rn_@ID@` lets this port talk to the gateway
+#      (10.99.0.2) and the museum's printer (10.99.0.50) and to no other station,
+#      in either direction. Many of these guests have a root without a password
+#      and services that cannot be closed, and any visitor may be root next door.
 #
 # **The chain is hooked into INPUT TWICE — on the guest's source IP and on its
 # source MAC.** That is the beos lesson of 2026-08-23: an IP-scoped chain stops
@@ -105,6 +110,9 @@ BRIDGE="${RN_TAP_BRIDGE:-vmbr-rn}"
 # filter follows the guest, never the whole bridge.
 GUEST_IP="${RN_TAP_GUEST_IP:-@ADDRESS@}"
 IN_CHAIN="${RN_TAP_IN_CHAIN:-@CHAIN@}"
+# The only two machines of the retronet this guest talks to (layer 5).
+PEERS="10.99.0.2, 10.99.0.50"
+PEER_TABLE="${RN_TAP_PEER_TABLE:-rn_@ID@}"
 # Optional owner of the tap. Unset (every emulator that runs as root): an
 # unowned tap. Set (hpm477's QEMU runs as the static user hpemu): the tap is
 # made `user $RN_TAP_USER`, and an existing tap with another owner is re-made,
@@ -155,7 +163,40 @@ verify_rules() {
   grep -qx -- "-A $IN_CHAIN -j DROP" <<<"$s" || return 1
 }
 
+# Layer 5, in one transaction: there is no moment without it on a relaunch.
+install_peers() {
+  nft -f - <<NFT
+table bridge $PEER_TABLE
+delete table bridge $PEER_TABLE
+table bridge $PEER_TABLE {
+  chain forward {
+    type filter hook forward priority -150; policy accept;
+    iifname "$IF" jump out
+    oifname "$IF" jump in
+  }
+  chain out {
+    ether type arp accept
+    ip daddr { $PEERS } accept
+    ip daddr 255.255.255.255 udp dport 67 accept
+    drop
+  }
+  chain in {
+    ether type arp accept
+    ip saddr { $PEERS } accept
+    drop
+  }
+}
+NFT
+}
+
+verify_peers() {
+  local t
+  t="$(nft list table bridge "$PEER_TABLE" 2>/dev/null)" || return 1
+  [ "$(grep -cE '^[[:space:]]*drop$' <<<"$t")" = 2 ] && grep -q "iifname \"$IF\" jump out" <<<"$t" && grep -q "oifname \"$IF\" jump in" <<<"$t"
+}
+
 remove_rules() {
+  nft delete table bridge "$PEER_TABLE" 2>/dev/null || true
   while iptables -w "$IPT_WAIT" -D INPUT -i "$BRIDGE" -s "$GUEST_IP" -j "$IN_CHAIN" 2>/dev/null; do :; done
   while iptables -w "$IPT_WAIT" -D INPUT -i "$BRIDGE" -m mac --mac-source "$GUEST_MAC" -j "$IN_CHAIN" 2>/dev/null; do :; done
   iptables -w "$IPT_WAIT" -F "$IN_CHAIN" 2>/dev/null || true
@@ -201,6 +242,9 @@ do_up() {
   # via the bridge's own 10.99.0.1. IPv6 off on the port for good measure
   # (retronet-fw drops vmbr-rn IPv6 anyway).
   sysctl -qw "net.ipv6.conf.$IF.disable_ipv6=1" 2>/dev/null || true
+  if ! install_peers || ! verify_peers; then
+    die "the peer filter for $IF did not verify — refusing to report up"
+  fi
   ip link set dev "$IF" up
   install_rules
   if ! verify_rules; then
@@ -228,6 +272,7 @@ do_show() {
   echo "guest_mac=$GUEST_MAC"
   iptables -w "$IPT_WAIT" -S "$IN_CHAIN" 2>/dev/null || echo "(no $IN_CHAIN)"
   iptables -w "$IPT_WAIT" -S INPUT | grep -- "$IN_CHAIN" || echo "(INPUT not hooked)"
+  nft list table bridge "$PEER_TABLE" 2>/dev/null || echo "(no peer filter)"
 }
 
 case "${1:-}" in
