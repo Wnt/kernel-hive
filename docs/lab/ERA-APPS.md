@@ -67,6 +67,7 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `nokia9300` | Office > Documents | |
 | `alto` | `bravo` opens the editor in about 30 s | |
 | `decos` | RT-11: `1`, then `EDIT/CREATE LETTER.TXT` | |
+| `tinycore` | Editor in the dock | The pointer needed a repair first, [tinycore.md](../guests/tinycore.md) |
 | `toaruos` | Terminal, then `bim letter.txt`; it has no graphical editor | |
 | `zxspectrum` | Power-on screen; RUN opens Tasword Two | Opus Discovery disk, `tiles/zxspectrum-disk.py`, [zxspectrum.md](../guests/zxspectrum.md) |
 | `zx81` | A seven-line drawing program to type in, on the paper guide | 1 KB holds nothing more, [zx81.md](../guests/zx81.md) |
