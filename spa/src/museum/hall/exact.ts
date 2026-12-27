@@ -161,7 +161,7 @@ export class ExactModels {
     private scene: Scene,
     private shelf: TextureShelf,
     private changed: () => void,
-    private warmed: (root: Object3D) => Promise<void>,
+    private warmed: (root: Object3D, signal?: AbortSignal) => Promise<void>,
   ) {
     this.pmrem = new PMREMGenerator(renderer);
     this.dark = this.pmrem.fromScene(new Scene(), 0, 0.1, 100, { size: LIGHT_SIZE });
@@ -390,8 +390,8 @@ export class ExactModels {
     const [coming, shown] = [fetch, show].map((list) => new Set(list.map(({ exact }) => exact)));
     for (const exact of this.all) {
       const wanted = coming.has(exact);
-      // A phone has no room for several on their way at once.
-      if (hurry || (LEAN && !wanted)) exact.stop?.abort();
+      // What one has walked past must not stand in the line before what one looks at.
+      if (hurry || !wanted) exact.stop?.abort();
       else if (wanted && !exact.near && !(exact.standIn && this.parts.has(exact.standIn))) this.fetchNear(exact);
       const near = exact.near instanceof Object ? exact.near : null;
       for (const { model } of exact.machine.with ?? []) {
@@ -428,14 +428,16 @@ export class ExactModels {
       fetchWhole(exact.machine, 'near', stop.signal),
       picture ? fetchTexture(picture, { repeat: false }).catch(unlit) : null,
     ]).then(async ([near, sharp]) => {
-      exact.stop = null;
-      // Its room may have been left meanwhile.
-      if (!this.all.includes(exact) || stop.signal.aborted) { this.dropKit(near); sharp?.dispose(); exact.near = null; this.changed(); return; }
+      const drop = () => { this.dropKit(near); sharp?.dispose(); exact.sharp = null; };
+      // Its room may have been left meanwhile, or the machine itself.
+      if (!this.all.includes(exact)) { drop(); return; }
       exact.sharp = sharp;
       this.parts.prepare(near, exact.machine, this.isOn(exact), exact.machine.hq);
       this.dress(exact, near);
-      await this.warmed(near);
-      if (this.closed || !this.all.includes(exact)) { this.dropKit(near); sharp?.dispose(); return; }
+      await this.warmed(near, stop.signal);
+      if (this.closed || !this.all.includes(exact)) { drop(); return; }
+      if (stop.signal.aborted) { drop(); stop.signal.throwIfAborted(); }
+      exact.stop = null;
       exact.near = near;
       if (exact.standIn) {
         this.lightStandIn(exact, near, exact.standIn);

@@ -122,9 +122,9 @@ export class Hall {
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV; // to ask waits for each shader
     this.darkroom = new Darkroom(this.renderer, (draw) => this.exact.plainly(draw));
     this.scene.add(this.sky);
-    const warmed = (root: Object3D) => {
+    const warmed = (root: Object3D, signal?: AbortSignal) => {
       this.keys.prepare(root);
-      return warm(root, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed);
+      return warm(root, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed || signal?.aborted === true);
     };
     this.exact = new ExactModels(this.renderer, this.scene, this.shelf, () => this.redraw(), warmed);
     this.bench = new Bench(this.exact, (place, machines) => BareTable.load(this.renderer, place, machines),
