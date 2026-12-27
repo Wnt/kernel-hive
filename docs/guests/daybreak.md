@@ -155,6 +155,10 @@ ADJUST) and Dwarf takes host left/right directly.
 | 5 | click `Start` again | **ViewPoint desktop**, ~45 s |
 | 6 | `savevm golden` / `loadvm golden` | restores the desktop bit-for-bit |
 
+**Recapture:** `checkpoint-guard` types a few letters to see the picture change, which is too little here. Give it a
+`CPG_DIRTY_CMD` that clicks Close of the open document, in the kiosk: `xdotool mousemove 415 97`, then `mousedown 1`,
+0.5 s, `mouseup 1`.
+
 ## Cost, and the soak
 
 - JVM RSS at the desktop: **226–229 MB**, flat. QEMU RSS **~1.65 GB** with
