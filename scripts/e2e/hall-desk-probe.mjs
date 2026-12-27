@@ -48,7 +48,20 @@ async function visit(station) {
   }, key);
   const seated = () => page.evaluate(() => window.__museumHall.seat.settled);
   const down = () => page.evaluate(() => window.__museumHall.keys.bed.caps.filter(({ depth }) => depth > 0.2).map(({ id }) => id));
-  await page.mouse.click(...await spot(null));
+  // A lid or a button of a drive may be in the middle: a click there would not sit down.
+  const [x, y] = await spot(null);
+  const place = await page.evaluate(([left, top, id]) => {
+    const hall = window.__museumHall;
+    for (let far = 0; far < 260; far += 20) {
+      for (const [dx, dy] of [[0, -far], [-far, 0], [far, 0], [0, far]]) {
+        const thing = hall.thingAt([left + dx, top + dy]);
+        if (thing?.kind === 'machine' && thing.station === id) return [left + dx, top + dy];
+      }
+    }
+    return null;
+  }, [x, y, station]);
+  if (!place) { fault('no way to sit down'); await context.close(); return; }
+  await page.mouse.click(...place);
   await page.waitForFunction(() => window.__museumHall.seat.settled, null, { timeout: 15000 });
   const live = await page.waitForFunction(() => !document.querySelector('.museum-pill'), null, { timeout: 60000 }).then(() => true, () => false);
   if (!live) fault('the machine did not come up');
@@ -93,7 +106,11 @@ async function visit(station) {
     console.log(station, 'guide', JSON.stringify(paper));
     if (!paper.open) fault('the guide did not come');
     if (shift) { await click(shift, '6-shift-with-guide'); await click(shift, '6-shift-over'); }
-    await page.mouse.click(width * 0.86, height / 2);
+    const middle = await page.evaluate(() => {
+      const { manuals: { held }, camera } = window.__museumHall;
+      return ((held.desk.getWorldPosition(window.__probed.at.clone()).project(camera).x + 1) / 2) * window.innerWidth;
+    });
+    await page.mouse.click(middle, height / 2);
     await page.waitForTimeout(1500);
     await shot('7-next-page');
     const at = await page.evaluate(() => window.__museumHall.manuals.held.at);

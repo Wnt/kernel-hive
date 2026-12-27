@@ -2,6 +2,7 @@ import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Ray, Vector3 } from 'th
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { describe, expect, it } from 'vitest';
 import { STAR } from '../board/xeroxBoards';
+import { ZX81 } from '../board/sinclairBoards';
 import { MODEL_M } from '../board/pcBoards';
 import type { Board } from '../board/boardTypes';
 import { CutKeys } from './cutKeys';
@@ -66,5 +67,18 @@ describe('the keyboard of an ordinary computer', () => {
   it('is left alone where the drawing does not fit', () => {
     const { model } = desk(STAR);
     expect(CutKeys.of(model, MODEL_M.full.keys)).toBeNull();
+  });
+
+  it('has the fields of a printed film where their print is', () => {
+    const model = new Group();
+    const film = new Mesh(new BoxGeometry(0.1608, 0.001, 0.0639), new MeshStandardMaterial({ name: 'system.film' }));
+    model.add(film);
+    model.updateMatrixWorld(true);
+    const bed = CutKeys.of(model, ZX81.full.keys, 'zx81')!;
+    const under = (x: number, y: number) => bed.at(new Ray(new Vector3(x / 1000, 0.2, 0.03195 - (y - 3.65) / 1000), new Vector3(0, -1, 0)), 0.01);
+    // Millimetres from the middle and from the front edge of the computer, as zx81_art.py draws them: a key's left end and its right.
+    expect([under(-69, 15), under(-59, 15), under(-55, 15), under(57, 15), under(67.5, 15)]).toEqual(['ShiftLeft', 'ShiftLeft', 'KeyZ', 'Space', 'Space']);
+    expect([under(-73.5, 56), under(-66, 42), under(-62.5, 29), under(74, 29)]).toEqual(['Digit1', 'KeyQ', 'KeyA', 'Enter']);
+    expect([under(-70.5, 15), under(-57.5, 15), under(-69, 11)]).toEqual([null, null, null]);
   });
 });

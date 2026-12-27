@@ -12,7 +12,7 @@ const FAR = 0.5; // metres before the eye
 const [WIDE, HIGH] = A4;
 /** How far aside a sheet goes, in millimetres of its own. */
 const ASIDE = WIDE * 1.07;
-/** Beside a machine that would be over its screen: there they go out of the picture, to the right. */
+/** Beside a machine that would be over its screen: there they go out of the picture, past its nearer edge. */
 const OUT = WIDE * 1.25;
 const LAYER = 1.2;
 /** And how far before the rest one that was put aside starts on its way back. */
@@ -60,7 +60,7 @@ export class Bundle {
   /** Room for what lies beside the papers, in millimetres; where it is found is `under` them or to their right. */
   beside: { right: number; below: number } | null = null;
   under = false;
-  /** The share of the picture's width that the papers have at its right, beside a machine in use; 0 when they are all one looks at. */
+  /** The share of the picture's width that the papers have beside a machine in use, at its left if below 0; 0 when they are all one looks at. */
   aside = 0;
   private shown = 0;
   private dark = new Mesh(new PlaneGeometry(20, 20), new MeshBasicMaterial({
@@ -176,7 +176,7 @@ export class Bundle {
     const odd = (salt: number) => (on ? oddOf(this.leaves[i]?.key ?? '', salt) : 0);
     const angle = Math.PI * smooth(turned);
     return new Matrix4().makeRotationZ(odd(1) * 0.012).multiply(new Matrix4().makeRotationY(angle)).setPosition(
-      (on < 0 ? (this.aside ? OUT : -ASIDE) : 0) + odd(2) * 2.5, odd(3) * 2, (on < 0 ? on : -on) * LAYER + Math.sin(angle) * (WIDE / 2 + 4),
+      (on < 0 ? (this.aside ? Math.sign(this.aside) * OUT : -ASIDE) : 0) + odd(2) * 2.5, odd(3) * 2, (on < 0 ? on : -on) * LAYER + Math.sin(angle) * (WIDE / 2 + 4),
     );
   }
 
@@ -267,12 +267,12 @@ export class Bundle {
     if (!this.open || !this.group.parent) return;
     const tall = 2 * FAR * Math.tan((camera.fov * Math.PI) / 360);
     if (this.aside) {
-      // The picture is moved to the left to make room for them, which they are not; up, over a
+      // The picture is moved aside to make room for them, which they are not; up, over a
       // keyboard of the page, they go with it. At some machines nothing is seen as near as FAR.
       const far = Math.max(1, (camera.near * 1.3) / FAR);
       const wide = tall * camera.aspect;
-      this.desk.scale.setScalar(far * Math.min((wide * this.aside * 0.93) / WIDE, (tall * (1 - 2 * down) * 0.94) / HIGH));
-      this.desk.position.set((0.5 - this.aside / 2 + across) * wide * far, 0, -FAR * far);
+      this.desk.scale.setScalar(far * Math.min((wide * Math.abs(this.aside) * 0.93) / WIDE, (tall * (1 - 2 * down) * 0.94) / HIGH));
+      this.desk.position.set((Math.sign(this.aside) * 0.5 - this.aside / 2 + across) * wide * far, 0, -FAR * far);
       this.dark.material.opacity = 0;
       this.place(camera);
       return;

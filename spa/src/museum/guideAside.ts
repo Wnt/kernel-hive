@@ -12,6 +12,8 @@ const LEAST = 260;
 const CLICK_PX = 7;
 /** On this part of a sheet a click goes back. */
 const BACK = 0.25;
+/** It lies at the left, for a mouse and most drives are at the right: but not beside these, whose tower stands at the left. */
+const AT_RIGHT = new Set(['debian22', 'redhat62', 'suse64']);
 /** Who has kept a guide beside one machine finds the next one's there too. */
 let kept = false;
 
@@ -85,9 +87,9 @@ export function useGuideAside(hall: Hall, part: number, station: string) {
   // Before it is taken, for it to come straight to its place.
   useEffect(() => {
     if (!shown) return undefined;
-    hall.beside(room);
+    hall.beside(AT_RIGHT.has(station) ? room : -room);
     return () => hall.beside(0);
-  }, [hall, room, shown]);
+  }, [hall, room, shown, station]);
   useEffect(() => {
     if (!shown) return undefined;
     let left = false;

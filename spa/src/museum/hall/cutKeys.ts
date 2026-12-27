@@ -18,10 +18,12 @@ const REACH = 1;
 const NAMED = new Set(['keyboard', 'keys', 'deck']);
 /** Keys that are not where the others are: the Atari's console keys lie in its case. */
 const ALSO: Record<string, string> = { atari800xl: 'system.alu' };
-/** A keyboard that is a printed film has no caps: where its drawing lies on the shape with this material, in metres from
- *  its rear left corner, and how far it is from key to key. */
-const FILMS: Record<string, { material: string; from: [number, number]; pitch: [number, number] }> = {
-  zx81: { material: 'system.film', from: [0.00486, 0.0053], pitch: [0.01405, 0.0134] },
+/** A keyboard that is a printed film has no caps: on the shape with this material each row of its drawing starts so far
+ *  from the middle of the film and from its rear edge, its keys have one size and stand one pitch apart. In metres. */
+interface Film { material: string; rows: [number, number][]; size: [number, number]; pitch: number }
+/** Places and sizes are those of blender/hq/machines/zx81_art.py. */
+const FILMS: Record<string, Film> = {
+  zx81: { material: 'system.film', rows: [[-0.0741, 0.0075], [-0.0666, 0.0209], [-0.0631, 0.03435], [-0.0696, 0.0477]], size: [0.01115, 0.0083], pitch: 0.01405 },
 };
 
 /** A piece of a key: its triangles in the keyboard's shape, and a shape of its own for when it moves. */
@@ -48,7 +50,7 @@ function* beds(model: Object3D): Generator<Mesh[]> {
   yield meshesOf(model).filter((mesh) => screen.isEmpty() || new Box3().setFromObject(mesh).distanceToPoint(middle) < REACH);
 }
 
-function filmKeys(model: Object3D, frame: Matrix4, keys: BoardKey[], { material, from, pitch }: (typeof FILMS)[string]): Omit<Cap, keyof Travel>[] {
+function filmKeys(model: Object3D, frame: Matrix4, keys: BoardKey[], { material, rows, size: [wide, deep], pitch }: Film): Omit<Cap, keyof Travel>[] {
   const film = meshesOf(model).find((mesh) => paintOf(mesh) === material);
   if (!film) return [];
   const box = new Box3();
@@ -58,9 +60,11 @@ function filmKeys(model: Object3D, frame: Matrix4, keys: BoardKey[], { material,
   const { min, max } = box;
   // It rises towards the back.
   const high = (z: number) => max.y - ((z - min.z) / (max.z - min.z)) * (max.y - min.y);
-  return keys.map(({ id, x, y, w, h }) => {
-    const [left, right] = [x + 0.1, x + w - 0.1].map((u) => min.x + from[0] + u * pitch[0]);
-    const [back, front] = [y + 0.2, y + h - 0.2].map((v) => min.z + from[1] + v * pitch[1]);
+  return keys.map(({ id, x, y }) => {
+    const [first, behind] = rows[Math.round(y)];
+    const left = (min.x + max.x) / 2 + first + keys.filter((key) => key.y === y && key.x < x).length * pitch;
+    const back = min.z + behind;
+    const [right, front] = [left + wide, back + deep];
     const corners = [[left, back], [left, front], [right, back], [right, front]].map(([u, v]) => new Vector3(u, high(v) + 0.0004, v));
     const shape = new BufferGeometry().setFromPoints(corners).setIndex([0, 1, 2, 2, 1, 3]);
     const mesh = new Mesh(shape, new MeshBasicMaterial({ color: TINT, transparent: true, opacity: 0.55, depthWrite: false, side: DoubleSide }));
@@ -86,7 +90,7 @@ export class CutKeys {
     const keys = drawn.filter(({ name }) => !name.startsWith('Joystick'));
     model.updateWorldMatrix(true, true);
     const frame = model.matrixWorld.clone().invert();
-    const film = FILMS[station] as (typeof FILMS)[string] | undefined;
+    const film = FILMS[station] as Film | undefined;
     if (film) {
       const caps = filmKeys(model, frame, keys, film);
       return caps.length ? CutKeys.with(model, caps, 0) : null;
