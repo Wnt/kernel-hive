@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "id": "voyager",
+  "era_year": 1994,
+  "stationDir": "voyager",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 153,
+        "prelude": "",
+        "value": {
+          "key": "voyager",
+          "script": "tiles/voyager.sh",
+          "outputDir": "streamhost/assets/voyager",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "voyager-base.qcow2 (Solaris 2.6 with CDE and HotJava), hash verified; carried in by hand, the checkpoint is taken by docs/guests/voyager.md",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "voyager",
+      "value": {
+        "os": "Solaris 2.6 (LEMU sun4m, SPARCstation Voyager)",
+        "win": "qemu",
+        "mouse": "cde-desktop",
+        "kbd": "term:dtterm",
+        "kbd_reset": "Escape",
+        "kbd_note": "the Terminal window behind HotJava at the left has a root shell; click its strip first",
+        "audio_trigger": null,
+        "validated": true,
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the cg6 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu-sparc. No exec channel: telnet, rsh and the other logins are off."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/voyager",
+      "qmp": "/data/vms/streamhost/stations/voyager/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54244,
+      "notes": "Framebuffer console only: no exec channel. The guest is on the retronet at 10.99.0.218. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 153,
+    "bindingOrder": 159,
+    "goldenOrder": 153,
+    "bringUpGroup": 7,
+    "signalOrder": 153,
+    "actionMapOrder": 79,
+    "stationsManifestPrelude": "\n# voyager (slot 244): SPARCstation Voyager, Solaris 2.6 / CDE / HotJava on LEMU sun4m, TCG.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54244,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "artistctl",
+      "method": "qemu-khptr-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "sun-serial-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 244
+  },
+  "guestDoc": "docs/guests/voyager.md",
+  "credentialsRef": "guest/voyager",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "voyager",
+      "SH_QMP": "/data/vms/streamhost/stations/voyager/qmp.sock",
+      "SH_PORT": "54244",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/voyager/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/voyager/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 159,
+    "vmidLabel": 244,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "voyager",
+        "--vmid",
+        "244",
+        "--udp",
+        "54244",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "artistctl",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/voyager/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/voyager/station.env.fixture"
+      ],
+      "deviceSetId": "voyager-lemu-sun4m-cg6-1024x768",
+      "launcher": "streamhost/stations/voyager/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/voyager/station.env.fixture",
+      "binary": "/opt/qemu-lemu-sparc/bin/qemu-system-sparc",
+      "machine": "Voyager",
+      "accel": "tcg",
+      "cpu": "Fujitsu MB86904",
+      "memoryMB": 64,
+      "smp": 1,
+      "vga": "cg6",
+      "deviceSetSummary": [
+        "/opt/qemu-lemu-sparc/bin/qemu-system-sparc",
+        "-M Voyager -m 64 -vga cg6 -g 1024x768x8",
+        "-display dbus,p2p=on -audio none",
+        "-drive file=$D/disk.qcow2 (overlay on assets/voyager/voyager-base.qcow2) -device scsi-hd,scsi-id=3, and an empty CD drive at SCSI id 6",
+        "-netdev tap,id=rn0,ifname=voyagerrn0 -net nic,model=lance,netdev=rn0 (retronet; the MAC comes from RN_VOYAGER_MAC)",
+        "-serial unix:$D/serial.sock",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on labhost with this binary: some RAM blocks of the cg6 are 4 KB, so one from a host with 16 KB pages does not load"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-lemu-sparc",
+        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
+        "patches": [
+          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
+          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch",
+          "streamhost/qemu-patches/lemu/0008-cg6-hardware-cursor-for-kh-ptr.patch",
+          "streamhost/qemu-patches/lemu/0009-cg6-fonts-and-shapes.patch",
+          "streamhost/qemu-patches/lemu/0010-cgsix-fcode-within-768-kb.patch"
+        ],
+        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
+        "binarySha256": "abe5a9853f6afbfd2b0ea5b4b094a302ebf54f9ad5ef25bd6860fadda98c27ae",
+        "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. Its own prefix: qemu-system-sparc and qemu-img only, all patches applied (the others do not touch sun4m). Cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "voyager",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "PASS on the development Mac 2026-12-28, over artistptr/1: ten points, 0 px error, clicks in HotJava and Gaim. Not yet tried from a browser.",
+    "keyboard": "PASS on the development Mac 2026-12-28: typed in the terminal, HotJava and Gaim. Not yet tried from a browser.",
+    "fixture": "Solaris 2.6 CDE desktop as root, 1024x768 in 256 colours: HotJava on its welcome page, File Manager and a terminal behind it, Gaim with HiveBot on its list"
+  },
+  "spa": {
+    "archetypeId": "sparc-pizzabox",
+    "transport": "streamhost",
+    "accentColor": "#5c8ac6",
+    "eraLabel": "1994 · SPARCstation Voyager · Solaris 2.6 and HotJava",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "voyager",
+    "displayName": "SPARCstation Voyager",
+    "year": 1994,
+    "lineage": "SunOS → Solaris 2 → Solaris 2.6",
+    "arch": "microSPARC II, 32-bit SPARC",
+    "ramMB": 64,
+    "era": "1990s",
+    "accent": "#5c8ac6",
+    "eraSoftware": [
+      "Solaris 2.6",
+      "CDE, the Common Desktop Environment",
+      "HotJava Browser 1.0",
+      "Java",
+      "Gaim"
+    ],
+    "periodBrowser": "HotJava Browser 1.0",
+    "iconicApps": [
+      "HotJava",
+      "CDE Front Panel",
+      "File Manager",
+      "Gaim",
+      "dtterm"
+    ],
+    "blurb": "Sun's workstation behind a flat screen, with the CDE desktop of Solaris 2.6. HotJava is open, the browser that Sun wrote in Java to show the world what the language could do. Press the house for the museum's own web, write to HiveBot, or print a page on the museum's printer.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. The machine left the factory in 1994 with an older Solaris; this one is from 1998. Nothing here reaches the real internet."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu-sparc",
+    "driver": "Voyager"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is our own installation from Sun's CD, carried in by hand; docs/guests/voyager.md has the origin of the media and the hashes."
+  ],
+  "listing": {
+    "state": "hidden",
+    "reason": "New on 28 December 2026. It waits for the test on labhost and in a browser; drop this block to announce it.",
+    "since": "2026-12-28"
+  }
+}
