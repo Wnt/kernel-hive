@@ -88,7 +88,7 @@ def build(a, arts):
 
     for f in lay.FRAMES:
         rear.backs(inner(f"rack_{f}"), f, inn.SLOT if f == "left" else None, inner("node"))
-        rear.screws(inner(f"rack_{f}"), f, inner("node") if f == "left" else None)
+        rear.screws(inner(f"rack_{f}"), f)
         rear.cables(
             lambda key, f=f: inner("node_cords" if key == "cord" else f"cables_{f}"),
             f,
