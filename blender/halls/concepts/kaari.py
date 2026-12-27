@@ -1108,7 +1108,10 @@ def niche(kit, helper, stops, shell, k, key, bay):
                 standing(kit, helper, stops, bay, key)
             # Under the flat part of the arch, which comes down towards its sides.
             across = [0.0] if bay.half < 1 else np.linspace(-0.55, 0.55, 2 if bay.half < 2 else 4) * bay.half
-            for x, z in [(x, z) for x in across for z in ((-0.24, -0.95) if bay.deep > 2 else (-0.24,))]:
+            rows = (-0.24, -0.95) if bay.deep > 2 else (-0.24,)
+            if bay.behind > 0.5 and bay.box[1][1] > 1.95:  # one as tall as the lamps would hide them: they light the wall behind it
+                rows = (bay.behind / 2 - bay.deep,)
+            for x, z in [(x, z) for x in across for z in rows]:
                 turned(kit, "lamp", [(0, 1.975), (0.13, 1.975)], x, z, sides=32)
                 turned(kit, "copper", [(0.13, 1.97), (0.15, 1.97), (0.155, 2.15)], x, z, sides=32)
                 kit.area(x, 1.955, z, (0, -1, 0.08), 0.24, 0.24, 52 if bay.half < 1 else 85, (1, 0.86, 0.66), 110)
@@ -1334,7 +1337,7 @@ AWAY = {"cm5": 3.4}
 # The room of one that is too long for the size its niches give; all the others then stand along the wall.
 ROOMY = {"cm5": (4.5, 8.6)}
 # How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
-FURTHER = {2: 3.0, 3: 3.5, 4: 4.0, 5: 3.5}
+FURTHER = {2: 3.0, 3: 3.5, 4: 5.0, 5: 3.5}
 # These are seen from further off: a low tower beside its table would be cut off at the bottom.
 STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45}
 # Where the card of a long one stands, seen from the way in: its right front corner is out of sight there.
