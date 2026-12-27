@@ -155,6 +155,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/palmpc.md](guests/palmpc.md) | The PalmPilot's PC: Windows 95 with PalmPilot Desktop 2.0 on the HotSync cradle of `palmos`; no network card, the pointer on COM2. |
 | [guests/p5550q.md](guests/p5550q.md) | IBM System p5 550Q: AIX 5.3 with CDE on LEMU pseries, the Forth that mends its device tree, smitty and topas. Hidden. |
 | [guests/c3700.md](guests/c3700.md) | hp workstation c3700: HP-UX 11i v2 with CDE, SAM, Mozilla and Java on LEMU; why its checkpoint needs a Mac build of its own. Hidden. |
+| [guests/ultra80.md](guests/ultra80.md) | Sun Ultra 80: Solaris 7 with CDE and StarOffice on LEMU, our own installation, the idle-loop patch that needs its own emulator package. Hidden. |
 | [guests/v120.md](guests/v120.md) | Sun Fire V120: Solaris 9 with CDE on LEMU (a QEMU branch with OpenBoot and Rage Pro), the kh-ptr pointer, the page-size trap of checkpoints from a Mac. Hidden. |
 | [guests/ps2m80.md](guests/ps2m80.md) | IBM PS/2 Model 80: 86Box with our patch, OS/2 2.0; forked copies of a booted machine, absolute pointer. Hidden. |
 | [guests/trs80m3.md](guests/trs80m3.md) | TRS-80 Model III: sdl2trs with our patch, LDOS 5.3.1, a menu of games; keys, lamps and sound without an X server. Hidden. |
