@@ -45,3 +45,13 @@ while the station is paused.
 - iMovie opens its start panel only: there is no camera and no footage.
 - A CD changed at runtime goes unnoticed; the guest must be started again.
 - A warm restart from the guest is not trusted on `mac99`; use Restore.
+
+## Sound and load as a station
+
+The audiodev carries `nsamples=960,timer-period=2500`, as in [FreeDOS](freedos.md). With the D-Bus
+default the song ran at half speed: after 45 s iTunes showed 0:20, and a visitor's browser got 22 s of
+sound with a hole after almost every packet. With these values 60 s of playing gave 59 s of sound and no
+hole between packets.
+
+Measured on 2026-12-27 with one viewer, at a host load of 5 to 7, in per cent of one core: desktop 12 to
+15, the song 53 to 64, a program opening about 107.
