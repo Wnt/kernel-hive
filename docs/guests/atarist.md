@@ -203,11 +203,13 @@ What it shows is Munt's model of the first MT-32: `1 2 3 4 5 R |vol:100` with bl
 sound, a part's new sound for 1.3 s (`2|Strings|Str Sect 1`), a song's own message, or the error message
 of a damaged system exclusive message.
 
-**In the 3D hall** the station's sound is heard in the whole room, whoever plays it: from where the machine stands,
-quieter further away, and on without a gap when one gets up (`spa/src/museum/useRoomSound.ts`, whose list
-`LOUD` names the machines that do so). It is a second, watching session (`?watch=1`) for as long as one is in the
-room with the tab in sight, so the station does not pause then. Visitors who may not use the station do not hear
-it, nor does a browser without WebTransport or WebCodecs.
+**In the 3D hall** the music is heard in the whole room, whoever plays it: from where the machine stands, quieter
+further away, and on without a gap when one gets up (`spa/src/museum/useRoomSound.ts`, `hall/roomSound.ts`). It is
+a second, watching session (`?watch=1`), and a session keeps the station awake, which takes 0.9 of a core (measured
+2026-12-27, an empty desktop). So the hall first asks `GET /sounding/atarist` (`scripts/serve/station_sounds.py`), which
+reads `mt32.lcd` and wakes nothing: there is music while the display has blocks and changes. 20 s after the last of it
+the hall lets go, and the station pauses as ever. The YM2149 alone does not call the hall. Whoever may use the station
+hears it, but not a browser without WebTransport or WebCodecs.
 
 **Sources.** *MT-32 Owner's Manual* (Roland, 1987) for the display, the parts (MIDI channels 2-9, rhythm
 on 10) and the 128 factory sounds; Munt's `Display.cpp` for the timing.

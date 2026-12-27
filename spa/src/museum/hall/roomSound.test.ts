@@ -18,7 +18,12 @@ vi.mock('../../three/streamTransportSelect', () => ({ usesWebRtcFallback: () => 
 vi.mock('../../three/archetypeRegistry', () => ({ bindingFromManifest: () => ({ transport: 'streamhost' }) }));
 vi.mock('../../three/streamSignal', () => ({ streamhostSignalFor: () => '/signal/atarist.json' }));
 
-const { heardFrom, listenToStation } = await import('./liveStream');
+let tell: ((words: { text?: string }) => void) | null = null;
+vi.mock('../../three/streamClient/lamps', () => ({
+  onLamps: (_: string, listener: typeof tell) => { tell = listener; return () => { tell = null; }; },
+}));
+
+const { hearMusic, heardFrom, listenToStation } = await import('./roomSound');
 const { Touch } = await import('./touch');
 const vm = { id: 'atarist' } as RuntimeVMManifestEntry;
 
@@ -71,6 +76,37 @@ describe('the sound of a machine in the room', () => {
     expect(made[0].audioPlayer.place).toHaveBeenLastCalledWith(0.8, 0);
     expect(made).toHaveLength(1);
     stop();
+  });
+
+  it('leaves the machine asleep while it makes no music, and lets go when the song is over', async () => {
+    let sounding = false;
+    const asked = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ sounding }) }));
+    vi.stubGlobal('fetch', asked);
+    const stop = hearMusic(vm, () => null);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(asked).toHaveBeenCalledWith('/sounding/atarist', expect.anything());
+    expect(made).toHaveLength(0);
+    sounding = true;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(made).toHaveLength(1);
+    sounding = false;
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(made[0].dispose).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(made[0].dispose).toHaveBeenCalled();
+    stop();
+  });
+
+  it('is ready as soon as whoever sits at the machine plays, before they get up', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: false, status: 404 }));
+    const stop = hearMusic(vm, () => null);
+    tell?.({ text: '1 2 3 4 5 R |vol:100' });
+    expect(made).toHaveLength(0);
+    tell?.({ text: '1 \u2588 3 4 5 R |vol:100' });
+    expect(made).toHaveLength(1);
+    stop();
+    expect(made[0].dispose).toHaveBeenCalled();
+    expect(tell).toBeNull();
   });
 
   it('comes back after the station was restarted, and not after one has left', () => {
