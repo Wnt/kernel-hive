@@ -35,7 +35,7 @@ The *1960s* moved in. The [PDP-1](https://kernelhive.fi/os/pdp1) plays **Spacewa
 
 ### Quality improvements
 
-Dozens of machines now greet you with something to do. The [Star](https://kernelhive.fi/os/star) opens on a blank document, [Visi On](https://kernelhive.fi/os/vision) has its Word, Calc and Graph of *1983* back, and each Amiga carries the **Deluxe Paint** of its own time. The [Indy](https://kernelhive.fi/os/indyr4400) has sound for the first time, and its swimming whales move about three times as smoothly. The [PalmPilot](https://kernelhive.fi/os/palmos) finally runs at its real speed, and its round buttons work. The games hidden in **Office 97** play properly on [Windows 95](https://kernelhive.fi/os/win95): a flight simulator inside **Excel** and a pinball table inside **Word**.
+Dozens of machines now greet you with something to do. The [Star](https://kernelhive.fi/os/star) opens on a blank document, [Visi On](https://kernelhive.fi/os/vision) has its Word, Calc and Graph of *1983* back, and each Amiga carries the **Deluxe Paint** of its own time. The [Indy](https://kernelhive.fi/os/indyr4400) has sound for the first time, and its swimming whales move about three times as smoothly. The [PalmPilot](https://kernelhive.fi/os/palmos) finally runs at its real speed, and its round buttons work. The games hidden in **Office 97** come up in full colour on [Windows 95](https://kernelhive.fi/os/win95): a flight simulator inside **Excel** and a pinball table inside **Word**.
 
 ### Also this week
 
@@ -91,7 +91,7 @@ One machine arrived this autumn, and it is the one most people would name first.
 
 ### Quality improvements
 
-Typing became trustworthy. On the [BBC Micro](https://kernelhive.fi/os/bbcmicro), the [Atari 800XL](https://kernelhive.fi/os/atari800xl), the Japanese [FM TOWNS](https://kernelhive.fi/os/fmtowns) and other machines whose keyboards are not laid out like a PC's, a key now types the character printed on your own keyboard. On the Commodores a colon no longer turns into a bracket now and then, and the [Macintosh 128K](https://kernelhive.fi/os/macsys1) stopped losing Shift. Restore also means what it says on the machines with disks: a **Dazzle Draw** picture somebody saved on the [Apple //e](https://kernelhive.fi/os/apple2e) had been greeting visitors for four weeks. Now each visitor gets fresh disks.
+Typing became trustworthy. On the [BBC Micro](https://kernelhive.fi/os/bbcmicro), the [Atari 800XL](https://kernelhive.fi/os/atari800xl), the Japanese [FM TOWNS](https://kernelhive.fi/os/fmtowns) and other machines whose keyboards are not laid out like a PC's, a key now types the character printed on your own keyboard. On the Commodores a colon no longer turns into a bracket now and then, and the [Macintosh 128K](https://kernelhive.fi/os/macsys1) stopped losing Shift. Restore also means what it says on the machines with disks: a **Dazzle Draw** picture somebody saved on the [Apple //e](https://kernelhive.fi/os/apple2e) had been greeting visitors for four weeks. Now Restore puts in fresh disks.
 
 ### Also this week
 
