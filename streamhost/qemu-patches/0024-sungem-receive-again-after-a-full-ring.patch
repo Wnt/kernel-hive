@@ -1,0 +1,39 @@
+From: Kernel Hive lab <lab@localhost>
+Subject: [PATCH] sungem: receive again after the ring was full
+
+When the receive ring is full, can_receive() says no, the packet is queued and
+the tap is no longer polled until somebody flushes the queue. The guest gives
+buffers back by writing RXDMA_KICK, and that write did not flush: the card stayed
+deaf for good. A paused guest gets there easily, because its tap collects
+broadcasts that all arrive at once when it runs again.
+
+The state survived a loadvm as well. Stopping the VM flushes the queue into the
+full ring, which sets receive_disabled, and nothing cleared that for the restored
+card, whose ring has room.
+---
+--- a/hw/net/sungem.c
++++ b/hw/net/sungem.c
+@@ -1033,6 +1033,8 @@
+     switch (addr) {
+     case RXDMA_KICK:
+         trace_sungem_rx_kick(val);
++        /* The ring may have been full: packets wait and the backend sleeps */
++        qemu_flush_queued_packets(qemu_get_queue(s->nic));
+         break;
+     case RXDMA_CFG:
+         sungem_update_masks(s);
+--- a/net/net.c
++++ b/net/net.c
+@@ -718,6 +718,12 @@
+     } else if (purge) {
+         /* Unable to empty the queue, purge remaining packets */
+         qemu_net_queue_purge(nc->incoming_queue, nc->peer);
++        /*
++         * The flush above disabled a receiver that had no room.  Nothing waits
++         * for it any more, and a loadvm may now give it a state with room, in
++         * which the guest has no reason to announce buffers.
++         */
++        nc->receive_disabled = 0;
+     }
+ }
+ 

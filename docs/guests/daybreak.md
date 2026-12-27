@@ -45,7 +45,7 @@ The checkpoint is the **logged-in ViewPoint desktop**: the 50 %-dither grey desk
 single `Directory` icon bottom right. Logon happens **once**, at capture time.
 
 That is deliberate. A cold Draco lands on the **logged-off screen** — a small
-bouncing keyboard graphic on black, with `8000` in the emulator's status bar.
+bouncing keyboard graphic on black, with `8000` in the emulator's status line (outside the picture, see Display).
 MP 8000 is Pilot's normal run state, not a hang; the screen means "press a key
 to log on", and the key is the Xerox **NEXT**, which Dwarf maps to `Ctrl+N`. A
 visitor would never guess that, so they never see it.
@@ -60,10 +60,23 @@ Credentials used at capture time: `guest` / `guest`, domain `dev`, organisation
 ## Display
 
 `largeScreen = true` → the 19" 6085 screen, **1152×861, one bit deep**. Dwarf
-wraps it in a Swing frame **1152×913** (toolbar, Mesa screen, status line). The
-kiosk therefore builds a **custom 1152×914 X mode** with `xrandr --newmode`, so
-the frame fills the captured framebuffer with no grey gutter. A stock mode does
-not exist at that size; 1280×1024 leaves a dead margin on two sides.
+wraps it in a Swing frame **1152×913**: 33 lines of toolbar (Start, Stop, Floppy),
+the Mesa screen, 19 lines of status line. The kiosk builds a **custom 1152×860
+X mode** with `xrandr --newmode` and moves the frame to **(0, −33)**, so toolbar
+and status line lie outside the root. The capture is the Mesa screen alone, and
+no visitor can reach Stop: the pointer cannot leave the root, and Dwarf's display
+pane keeps Tab for itself. The last of the 861 lines is cut, because x264 takes no
+odd height.
+
+### The MP code has no lamp on a 6085
+
+The number at the left of Dwarf's status line is the **MP (maintenance panel)
+code**; 8000 means that the system runs. The 8010 shows it on four red digits
+behind the flap of its processor, and the hall's `star8010` lights them. The 6085 has
+no such display: its Diagnostics Handbook (700P02610, Mar 1990) shows the test
+numbers of the start-up "in the Cursor Box at the top center of the display", so on
+the screen itself. Nothing is therefore drawn on the 6085's model.
+To read the code, move the frame to (0, −53) on a **clone** and take a screenshot.
 
 ## Input — two things that are not obvious, and one that is
 
@@ -135,7 +148,7 @@ ADJUST) and Dwarf takes host left/right directly.
 
 | Step | Action | Framebuffer result |
 |---|---|---|
-| 1 | kiosk starts | logged-off bouncing keyboard on black, status bar `8000`, ~90 s |
+| 1 | kiosk starts | logged-off bouncing keyboard on black, ~90 s |
 | 2 | `Ctrl+N` (400 ms hold) after the launcher's focus + click | **Logon Option Sheet**, message area *"Please type your password and then press &lt;NEXT&gt;"* |
 | 3 | type `guest` in Name, `guest` in Password | both fields fill, 5/5 characters |
 | 4 | click `Start` (400 ms dwell) | *"Cannot find your home File Service because the Clearinghouse is down"* → *"Do you want a new Desktop created for you?"* YES |
@@ -165,7 +178,7 @@ ADJUST) and Dwarf takes host left/right directly.
 
 **Never shut the guest down from inside ViewPoint.** The Dwarf disks readme is
 explicit that an in-guest halt can leave the Pilot disk unusable. The only safe
-stop is the emulator's own Stop button — and a `loadvm golden` kiosk sidesteps
+stop is the emulator's own Stop button, which lies outside the picture — and a `loadvm golden` kiosk sidesteps
 the question entirely, because the station is always restored, never shut down.
 `oldDeltasToKeep` is set to 1: Dwarf writes disk changes as delta files on a
 clean stop, and a checkpoint-reset station discards them anyway.

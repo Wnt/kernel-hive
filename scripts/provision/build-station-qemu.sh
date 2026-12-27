@@ -59,7 +59,7 @@ recipe() {
     cirrusfix) SOURCE=pve TARGET=x86_64 EXTRA="0001 0002 0003 0004" ;;
     # nt4's checkpoint was captured by the 32-bit target, whose CPU state differs.
     cirrusfix2) SOURCE=pve TARGET=i386 EXTRA="0001 0002 0003 0004 0005" ;;
-    ppc-fast) SOURCE=fork COMMIT=67f7e8b1e9f1b036cffaf50e3fc15271c21972dd TARGET=ppc EXTRA="0013 0015 0016 0017 0018" FLAGS="$SMALL_FLAGS" ;;
+    ppc-fast) SOURCE=fork COMMIT=67f7e8b1e9f1b036cffaf50e3fc15271c21972dd TARGET=ppc EXTRA="0013 0015 0016 0017 0018 0024" FLAGS="$SMALL_FLAGS" ;;
     ppc-s3) SOURCE=fork COMMIT=00e0220301b08042c385959c5f3e07fff885cbe4 TARGET=ppc FLAGS="$FORK_FLAGS --disable-opengl" ;;
     m68k) SOURCE=fork COMMIT=72825889f8b1aaafecf2f1e4bb30188776cf031a TARGET=m68k EXTRA="0013 0014" FLAGS="$SMALL_FLAGS" ;;
     hppa) SOURCE=fork COMMIT=1686b93f5ee23030198f4d7ed343b295deda15f4 TARGET=hppa FLAGS="$SMALL_FLAGS" ;;
