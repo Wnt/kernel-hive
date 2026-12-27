@@ -242,7 +242,7 @@ export class Manuals {
     return moved;
   }
 
-  hold(camera: PerspectiveCamera) { this.held.hold(camera); }
+  hold(camera: PerspectiveCamera, shift: number[]) { this.held.hold(camera, shift); }
 
   /** The guides of a room that is left. */
   forget(place: Place) {

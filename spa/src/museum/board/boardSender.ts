@@ -82,6 +82,7 @@ export function pcSender(control: () => Wire | null, codes: Codes = {}, { latche
 
   return {
     ...view,
+    codesOf,
     press(id) {
       if (held.has(id)) return;
       held.add(id);

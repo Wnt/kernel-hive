@@ -30,14 +30,15 @@ VICE_ROM_REQUIRED=(
 # times VICDoubleSize. `-pal` is the machine the station has always been
 # (docs/guests/vic20.md); `-VICdsize` is the bridged kiosk's own double-size
 # draw; `-VICborders 0` is its full-border framing.
-VICE_GATE_ARGS=(-pal -VICdsize -VICborders 0)
+# The palette is the one measured on a real VIC-I (colodore): its own calculated cyan is a light blue.
+VICE_GATE_ARGS=(-pal -VICdsize -VICfilter 0 -VICsaturation 1000 -VICcontrast 1000 -VICextpal -VICpalette colodore_vic.vpl -VICborders 0)
 # MEASURED by the gate on 2026-08-16, not copied from the kiosk's window table.
 VICE_GEOM_EXPECT=896x568
 # The power-on screen is WHITE paper inside a cyan border, so every pixel is
 # lit — measured 508 928 of 508 928. "Not black" is therefore not a scene
 # check on this machine, which is why the ink floor below exists: the border /
-# paper / text split leaves 383 477 non-dominant pixels (918 colours, the CRT
-# filter's blending), and a flat frame has ~none.
+# paper / text split leaves 255 512 non-dominant pixels in 3 colours, and a
+# flat frame has ~none.
 VICE_GATE_FLOOR=300000
-VICE_GATE_INK_FLOOR=200000
+VICE_GATE_INK_FLOOR=150000
 VICE_GATE_CYCLES=20000000

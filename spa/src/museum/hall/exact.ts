@@ -28,6 +28,8 @@ const PAPER_SHADE = 0.3;
 const PALE = 0.05;
 /** Near versions shown at once, some 30 draws each, and held in memory for a visitor who turns back. */
 const LIMITS = TIGHT ? { most: 1, kept: 1 } : LEAN ? { most: 2, kept: 3 } : { most: 3, kept: 8 };
+/** The lamps of a light panel are on the near version only, and to be seen from across the room: it counts as so much nearer. */
+const SHINES = LEAN ? 1 : 0.12;
 const LIGHT_SIZE = 128; // pixels of a side of a light picture
 const LIT = 16; // metres; from further away a neighbour's light will do
 
@@ -386,7 +388,7 @@ export class ExactModels {
    *  `first`: the machine they are at or look at. `passing`: they are on the way to a place. */
   update(eye: Vector3, hurry = false, first: HallMachine | null = null, passing = false) {
     const { fetch, show, forget } = closest(this.all.map((exact) => ({
-      exact, distance: exact.box.distanceToPoint(eye), first: exact.machine === first, loaded: exact.near instanceof Object,
+      exact, distance: exact.box.distanceToPoint(eye) * (exact.place.group.visible && hasPanel(exact.machine.id) ? SHINES : 1), first: exact.machine === first, loaded: exact.near instanceof Object,
     })), LIMITS, LEAN && passing);
     forget.forEach(({ exact }) => this.forgetNear(exact));
     const [coming, shown] = [fetch, show].map((list) => new Set(list.map(({ exact }) => exact)));

@@ -1,0 +1,298 @@
+{
+ "name": "IBM 3037",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    -2.6,
+    1.9,
+    4.2
+   ],
+   [
+    0,
+    0.85,
+    0
+   ],
+   36,
+   1600,
+   1200
+  ],
+  "edesta": [
+   [
+    0,
+    1.0,
+    5.6
+   ],
+   [
+    0,
+    0.89,
+    0
+   ],
+   27,
+   1600,
+   1100
+  ],
+  "takaa": [
+   [
+    2.6,
+    1.9,
+    -4.2
+   ],
+   [
+    0,
+    0.85,
+    0
+   ],
+   36,
+   1600,
+   1200
+  ],
+  "kylki": [
+   [
+    -4.6,
+    1.1,
+    0
+   ],
+   [
+    -1.2,
+    0.89,
+    0
+   ],
+   30,
+   1100,
+   1200
+  ],
+  "ikkuna": [
+   [
+    -1.95,
+    1.5,
+    0.25
+   ],
+   [
+    -1.2,
+    1.4,
+    0
+   ],
+   36,
+   1400,
+   1000
+  ],
+  "ref_plan": [
+   [
+    -10.55,
+    2.295,
+    3.515
+   ],
+   [
+    -0.55,
+    0.92,
+    0.1
+   ],
+   10.5,
+   900,
+   1160
+  ],
+  "ref_room": [
+   [
+    -21.4,
+    3.4,
+    3.645
+   ],
+   [
+    -0.4,
+    0.92,
+    0.1
+   ],
+   5.2,
+   840,
+   1160
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 1977",
+  "intro": "Power and Coolant Distribution Unit of the IBM 3033 Processor Complex. Frame 15 at the left takes in the power and hands it out, frame 16 at the right cools the water that runs through the processor.",
+  "dims": [
+   [
+    "Size",
+    "2451 × 813 × 1778 mm (96.5 × 32 × 70 in), 1290 kg, from IBM's physical planning manual."
+   ],
+   [
+    "Covers",
+    "Eight, on the hinges of IBM's plan: three at the front, three at the rear and one at each end."
+   ],
+   [
+    "Window",
+    "The opening in the left end lets the unit emergency switch be reached with the covers shut. We found it by laying IBM's drawing of the frame beside two photos."
+   ],
+   [
+    "Inside",
+    "The AC compartment follows IBM's own figure part by part. The heat exchanger, two pumps, valves, manifolds and panels stand where IBM's figures of the coolant frame show them."
+   ],
+   [
+    "Source",
+    "IBM manuals GC22-7004-14 and GC20-1859-4, the 3033 installation instructions, and two photos."
+   ],
+   [
+    "Estimates",
+    "Blue for this machine: IBM offered seven colours and our photos are black and white. The face of the switch is taken from the 3036 console. We did not find what the lamps on the coolant panel mean, so they stay dark."
+   ],
+   [
+    "Estimates inside",
+    "The run of pipes and wires, the inside of the supplies and of the pump, the wording on the coolant panel, and the sockets of the tailgate."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -2.6,
+     1.9,
+     4.2
+    ],
+    [
+     0,
+     0.85,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     1.0,
+     5.6
+    ],
+    [
+     0,
+     0.89,
+     0
+    ]
+   ],
+   [
+    "Emergency switch",
+    [
+     -1.95,
+     1.5,
+     0.25
+    ],
+    [
+     -1.2,
+     1.4,
+     0
+    ]
+   ],
+   [
+    "Rear",
+    [
+     2.6,
+     1.9,
+     -4.2
+    ],
+    [
+     0,
+     0.85,
+     0
+    ]
+   ]
+  ]
+ },
+ "open": [
+  {
+   "unit": "pcdu_ibm3037",
+   "name": "IBM 3037 Power and Coolant Distribution Unit",
+   "views": {
+    "0": [
+     [
+      -2.6,
+      1.9,
+      4.2
+     ],
+     [
+      0,
+      0.85,
+      0
+     ],
+     36
+    ],
+    "3": [
+     [
+      -1.3,
+      1.9,
+      -4.6
+     ],
+     [
+      -0.2,
+      0.8,
+      0
+     ],
+     40
+    ],
+    "4": [
+     [
+      -0.5,
+      1.9,
+      5.2
+     ],
+     [
+      0.1,
+      0.85,
+      0.2
+     ],
+     40
+    ],
+    "6": [
+     [
+      0.4,
+      1.6,
+      2.9
+     ],
+     [
+      -0.05,
+      0.9,
+      0
+     ],
+     42
+    ],
+    "9": [
+     [
+      -0.9,
+      1.7,
+      2.9
+     ],
+     [
+      -0.35,
+      1.0,
+      0.3
+     ],
+     42
+    ],
+    "11": [
+     [
+      0.5,
+      2.4,
+      2.2
+     ],
+     [
+      0.7,
+      1.2,
+      0.1
+     ],
+     42
+    ],
+    "13": [
+     [
+      0.5,
+      2.0,
+      5.4
+     ],
+     [
+      0.05,
+      0.85,
+      0.3
+     ],
+     42
+    ]
+   }
+  }
+ ]
+}
