@@ -309,20 +309,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'The front is a sheet with some 2,800 six-sided holes, five millimetres apart. The foot is turned out for a reason: Sun’s guide asks for it, so that the tall case does not tip over.',
     ],
   },
-  fuel: {
-    short: 'The last kind of workstation SGI built around a MIPS processor. It came in bright red.',
-    facts: [
-      ['Year', '2002'],
-      ['Maker', 'SGI, formerly Silicon Graphics'],
-      ['Processor', 'One MIPS R14000 at 500 or 600 MHz, later an R16000'],
-      ['Graphics', 'VPro V10 or V12'],
-      ['System', 'IRIX 6.5'],
-    ],
-    story: [
-      'By January 2002 an ordinary PC with a good graphics card did much of what SGI’s workstations had been bought for. The Fuel was the company’s answer for those who had years of work in IRIX programs: one MIPS processor and the VPro graphics of the larger machines, in a red tower.',
-      'Faster processors followed, up to 800 and in rare cases 900 MHz, but no new line of MIPS workstations came after it. The SGI story in this museum ends here; it begins with the Indy, a few rooms back.',
-    ],
-  },
   onyx: {
     short: 'A graphics supercomputer the size of a refrigerator, built to draw whole worlds in real time.',
     facts: [
