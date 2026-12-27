@@ -1,17 +1,30 @@
 {
   "title": "Xerox Star 8010",
-  "subtitle": "The first office computer with windows and a mouse, 1981",
+  "subtitle": "An office computer with windows and a mouse, from 1981",
   "pages": [
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A grey desk with a white sheet of paper on it, ready to be written on. The small pictures at the right are things too: a printer, a document, a folder. Click a thing with the mouse, then press a key to say what to do with it." },
+        { "p": "A grey desk with a white sheet on it, ready to be written on. The small pictures at the right are a printer, the sheet itself and a folder. Click a thing, then press the key for what to do with it." },
         { "task": "Write something" },
         { "steps": [
           "Type Hello on the keyboard."
         ] },
         { "done": "Hello stands at the top of the white sheet." },
-        { "note": "Stuck? Each window has a button Close or Cancel in its top edge. While the pointer is an hourglass, wait." }
+        { "note": "Stuck? Click Close or Cancel at the top of the window. While the pointer is an hourglass, wait." }
+      ]
+    },
+    {
+      "heading": "Underline a word",
+      "blocks": [
+        { "p": "Write a few words on the white sheet first. If the sheet is away, page 4 brings it back." },
+        { "steps": [
+          "Click the first letter of a word. The letter turns black.",
+          "Click its last letter with the right mouse button. The whole word turns black.",
+          "Press F8 and wait some seconds. The window TEXT PROPERTY SHEET opens.",
+          "Beside Underline click Single. Then click Done at the top of that window."
+        ] },
+        { "done": "The window goes away. Click an empty place on the sheet: your word has a line under it." }
       ]
     },
     {
@@ -19,48 +32,38 @@
       "blocks": [
         { "p": "Write something on the white sheet first. The big printer in this room prints it." },
         { "steps": [
-          "Click Close at the top of the sheet. The sheet shrinks into the small picture Blank Document.",
-          "Press F4, which is COPY on the Star's keyboard. The top line says: Please indicate destination.",
-          "Click the picture Laser at the right. Wait until the window Printing opens.",
+          "Click Close above the sheet. It goes away. Blank Document at the right turns black.",
+          "Press F4, the COPY key. The line at the top says: Please indicate destination.",
+          "Click Laser at the right. Wait until the window Printing opens.",
           "Click Start at the top of that window."
         ] },
-        { "done": "The window goes away. Some seconds later your page lies in the tray at the left side of the printer." }
+        { "done": "The window goes away. Some seconds later your page lies in the tray at the left side of the printer." },
+        { "note": "Blank Document is not black? Click it before you press F4." }
       ]
     },
     {
-      "heading": "Underline a word",
+      "heading": "Bring your sheet back",
       "blocks": [
-        { "p": "Write a few words on the white sheet first." },
+        { "p": "For when you have closed the sheet and the desk is empty. Your words are kept in Blank Document, the small picture at the right." },
         { "steps": [
-          "Click the first letter of a word. The letter turns black.",
-          "Click the last letter with the right mouse button. All between them turns black.",
-          "Press F8 and wait some seconds. The window TEXT PROPERTY SHEET opens.",
-          "Beside Underline click Single, then click Done at the top of that window."
+          "Click Blank Document. It turns black.",
+          "Press F7, the OPEN key, and wait until the sheet opens.",
+          "Click Edit at the top of the sheet. More buttons appear beside it."
         ] },
-        { "done": "The window goes away, and there is a line under your word." }
+        { "done": "Click behind your last word and type: the new letters stand there." }
       ]
     },
     {
       "heading": "Look into a folder",
       "blocks": [
         { "steps": [
-          "Click the folder Directory at the bottom right. It turns black.",
-          "Press F7, which is OPEN on the Star's keyboard. A window with three names opens.",
-          "Click Workstation in the window, and press F7 again."
+          "Click Directory, the folder at the bottom right. It turns black.",
+          "Press F7, the OPEN key. A window with three names opens.",
+          "Click Workstation in that window. The name turns black.",
+          "Press F7 again."
         ] },
-        { "done": "The window shows what is inside Workstation: more folders, to be opened in the same way." }
-      ]
-    },
-    {
-      "heading": "Open your page again",
-      "blocks": [
-        { "p": "After Close, your sheet is the small picture Blank Document at the right." },
-        { "steps": [
-          "Click Blank Document. It turns black.",
-          "Press F7, the OPEN key.",
-          "Click Edit at the top of the sheet."
-        ] },
-        { "done": "The sheet lies open with your words on it, and you can go on writing." }
+        { "done": "The window shows what is inside Workstation: more folders, which open in the same way." },
+        { "note": "Click Close All at the top of the window when you have seen enough." }
       ]
     }
   ]
