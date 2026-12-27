@@ -23,7 +23,7 @@ const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/${SCRE
 /** What stands on the glass of machines without a station: a station's picture
  *  that fits, or one drawn for the machine. The others are switched off. */
 const LIT: Record<string, string> = {
-  voyager: 'voyager/desktop',
+  voyager: 'voyager/screen',
   indigo2: 'irix/desktop',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {
