@@ -52,6 +52,9 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `bbcmicro` | Paper guide: `*W.` opens Wordwise, `*SHEET` ViewSheet | ROMs in the free sockets, [bbcmicro.md](../guests/bbcmicro.md) |
 | `armeval` | Paper guide: `TWIN` opens Acorn's editor | Added to the disc, [armeval.md](../guests/armeval.md) |
 | `atari800xl` | The Last Word is the first line of the menu, Micro-Painter the third | On `hive.atr`, [atari800xl.md](../guests/atari800xl.md) |
+| `oricatmos` | Paper guide: `CLOAD""` loads the word processor Author | Cassette in the recorder, [oricatmos.md](../guests/oricatmos.md) |
+| `dragon32` | Paper guide: `CLOADM`, `EXEC` start the word processor Telewriter | Cassette in the recorder, [dragon32.md](../guests/dragon32.md) |
+| `kc854` | `PAINT` in the start menu is KC Plus Paint | `-quik`, [kc854.md](../guests/kc854.md) |
 | `msdoswin1` | Write and Paint | |
 | `win311` | Word 6 | Esc closes "Tip of the Day" first, or the first keys open Help |
 | `os213` | System Editor | |

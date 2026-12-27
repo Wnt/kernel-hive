@@ -28,7 +28,10 @@ after a reset: a page to write on, or something to draw with, open or one double
   and the [SV-328](station:svi328cpm), WordPro 4 and VisiCalc on the [CBM 8032](station:cbm8032),
   Wordwise and ViewSheet in the [BBC Micro](station:bbcmicro), Tasword Two on the
   [ZX Spectrum](station:zxspectrum), Micro-Painter on the [Atari 800XL](station:atari800xl) and
-  Acorn's editor Twin on the [ARM Evaluation System](station:armeval). The
+  Acorn's editor Twin on the [ARM Evaluation System](station:armeval). The recorders of the
+  [Oric Atmos](station:oricatmos) and the [Dragon 32](station:dragon32) hold the cassette of a word
+  processor, Author and Telewriter, and the [KC 85/4](station:kc854) lists the drawing program
+  KC Plus Paint in its start menu. The
   [ZX81](station:zx81) guide has a drawing program that fits in 1 KB.
 - Paint is within reach again on Windows 2000 and Windows NT 4: the chat window no longer
   covers its icon. Slackware's mouse answers three seconds after the machine wakes, not 28.

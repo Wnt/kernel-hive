@@ -72,6 +72,45 @@
           "note": "If the screen gets crowded, CLS empties it."
         }
       ]
+    },
+    {
+      "heading": "Draw with KC Plus Paint",
+      "blocks": [
+        {
+          "p": "PAINT, the last line of the menu, is a drawing program of 1991. Type it at the % in capitals:"
+        },
+        {
+          "type": [
+            "PAINT"
+          ]
+        },
+        {
+          "p": "Press Enter at the title. A pencil is chosen and the green field says go."
+        },
+        {
+          "keys": [
+            [
+              "F2",
+              "put: the pencil draws. Again: erase, then go"
+            ],
+            [
+              "Arrow keys",
+              "Move the pencil. With Shift: big steps"
+            ],
+            [
+              "F3",
+              "The next tool"
+            ],
+            [
+              "F6",
+              "Help, in German"
+            ]
+          ]
+        },
+        {
+          "note": "For a circle, press F3 until the circle is dark. Press Enter in the middle, hold Shift with the right arrow for a moment, and press Enter again."
+        }
+      ]
     }
   ]
 }
