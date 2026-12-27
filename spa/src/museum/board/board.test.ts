@@ -31,7 +31,7 @@ const DEAF: Record<string, RegExp> = {
   fmtowns: /^(Break|Copy|dictionary|word\..*|line\..*|width|katakana|cancel|nonconvert|convert|do|under|pf\..*|pad\..*)$/,
   daybreak: /^(Numpad\w+|print|pad\.comma)$/, medley: /^(stop|center|print|NumpadDecimal|pad\.comma)$/, pdp11: /^(setup|Break|scroll)$/, its: /^(Break|scroll|repeat|copy|blank\.\d)$/,
   multics: /^(clear|F\d+|transmit|print|auto\.lf|local|erase\.page|tab\.set|(char|line)\.edit|seg\..*|text|attribute|blank\.\d)$/, mvs38: /^(blank\.1|blink|ident|click)$/,
-  crayconsole: /^(Break|print|send\..*|back\.tab|tab\..*|line\..*|page\..*|char\..*|clear|protect|block|write\.protect|blank|prog\.[ab])$/,
+  crayconsole: /^(Break|CapsLock|print|send\..*|back\.tab|tab\..*|line\..*|page\..*|char\..*|clear|protect|block|write\.protect|blank|prog\.[ab])$/,
   besm6: /^(off|on|print|mp|par|ul|blink|erase|[di][lc]|etx|repeat|lock|Home)$/, pdp1: /^margin\.[lr]$/, pdp7: /^(here|repeat|Break)$/,
 };
 const PHONE = { wide: 390, high: 844 };
@@ -280,4 +280,12 @@ describe('keys of the PDP-1', () => {
   it('lets a ship turn and fly at once', () => { expect(pressed('KeyA', 'KeyW')).toEqual(['+61', '+77']); });
   it('lets go of one sign before the next, whose Shift would change it', () => { expect(pressed('KeyA', 'open')).toEqual(['+61', '-61', '+ffe1', '+39']); });
   it('has its own signs behind Shift', () => { expect(pressed('ShiftLeft', 'Digit4')).toContain('+33'); });
+});
+
+describe('keys of the Cray\'s terminals', () => {
+  it('are capitals, as its commands are', () => {
+    const { control, sent } = line();
+    boardFor('craystation')!.sender(() => control).press('KeyA');
+    expect(sent).toEqual(['+ffe1', '+61']);
+  });
 });

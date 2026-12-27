@@ -38,16 +38,17 @@ const EDITS = {
   print: 'PRINT', 'send.line': 'SEND\nLINE', 'send.page': 'SEND\nPAGE', 'back.tab': 'BACK\nTAB', 'tab.set': 'TAB\nSET', 'tab.clear': 'TAB\nCLEAR', 'line.erase': 'LINE\nERASE', 'page.erase': 'PAGE\nERASE', clear: 'CLEAR',
   'line.ins': 'LINE\nINS', 'line.del': 'LINE\nDEL', 'char.ins': 'CHAR\nINS', 'char.del': 'CHAR\nDEL', protect: 'PROT\nMODE', block: 'BLOCK\nCONV', 'write.protect': 'WRITE\nPROT', blank: '', 'prog.a': 'PROG A', 'prog.b': 'PROG B',
 };
-/** The Ampex Dialogue 80, of which the Cray X-MP has two. */
+/** The Ampex Dialogue 80, of which the Cray X-MP has two. The Cray takes its commands in capitals only, so the letters are always those and CAPS LOCK has nothing to do. */
 export const DIALOGUE_80 = homeBoard({
   look: { shell: '#d9d2bd', well: '#17181a', tones: { grey: '#6f6b64', blue: '#252b35' }, ink: '#e6e0ce', font: NARROW, weight: 500, slope: { side: 5, back: 3, front: 8 }, round: 5 },
   type: { one: 16.5, pair: 13, word: 8.5 }, mods: MODS,
   tone: (id) => (id in EDITS ? 'blue' : undefined),
   keys: {
-    ...row('!"#$%&\'()_'), ...pad(), ...WAYS, ...shift(), ...nothing(EDITS), ...nothing({ Break: 'BREAK' }), ControlLeft: ctrl, Space,
+    ...row('!"#$%&\'()_'), ...pad(), ...WAYS, ...shift(), ...nothing(EDITS), ...nothing({ Break: 'BREAK', CapsLock: 'CAPS\nLOCK' }), ControlLeft: ctrl, Space,
+    ...Object.fromEntries(LETTER_ROWS.flat().map((id) => [id, { print: id.slice(-1), sent: { ...char(id.slice(-1), id.slice(-1)), keysym: id.slice(-1).toLowerCase().charCodeAt(0) } }])),
     ...signs({ Backslash: ['\\', '|'], Quote: [':', '*'], Minus: ['-', '='], at: ['@', '`'], caret: ['^', '~'], Semicolon: [';', '+'], BracketLeft: ['[', '{'], BracketRight: [']', '}'], Comma: [',', '<'], Period: ['.', '>'], Slash: ['/', '?'], 'pad.minus': ['-'], 'pad.comma': [','], 'pad.point': ['.'] }),
     Tab: word('TAB', TAB), 'pad.tab': word('TAB', TAB), Escape: word('ESC', ESCAPE), Enter: word('RETURN', RETURN), 'pad.enter': word('ENTER', RETURN), 'new.line': word('NEW\nLINE', RETURN), Backspace: word('DEL', BACKSPACE), Home: word('HOME', HOME),
-    CapsLock: word('CAPS\nLOCK', 0xffe5), feed: { print: 'LINE\nFEED', sent: chord(CTRL, 0x6a) },
+    feed: { print: 'LINE\nFEED', sent: chord(CTRL, 0x6a) },
   },
   blocks: [
     { at: [0, 1.5], rows: [
@@ -60,7 +61,7 @@ export const DIALOGUE_80 = homeBoard({
   loose: [at('pad.enter', 22.25, 4.5, 1, 2)],
   main: typing('ShiftLeft', 'Backspace', [['ControlLeft', 1.25], ['Slash', 1.25], ['Space', 3.25], 'Comma', 'Period', ['Enter', 2.75]]),
   more: [
-    ['Escape', 'Tab', 'CapsLock', 'feed', 'Home', 'new.line'].map(half), ['Quote', 'Minus', 'at', 'caret', 'Backslash', 'Semicolon', 'BracketLeft', 'BracketRight', 'Slash'], [half('ShiftLeft'), half('ControlLeft'), ...['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'].map(half)],
+    ['Escape', 'Tab', 'feed', 'Home', 'new.line'], ['Quote', 'Minus', 'at', 'caret', 'Backslash', 'Semicolon', 'BracketLeft', 'BracketRight', 'Slash'], [half('ShiftLeft'), half('ControlLeft'), ...['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'].map(half)],
   ],
   pad: [['Numpad7', 'Numpad8', 'Numpad9', 'pad.minus'], ['Numpad4', 'Numpad5', 'Numpad6', 'pad.tab'], ['Numpad1', 'Numpad2', 'Numpad3', 'pad.comma'], [['Numpad0', 2], 'pad.point', 'pad.enter']],
   middle: [0, 15.25, 1.5],
