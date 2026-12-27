@@ -6,7 +6,8 @@ import { INK, SOFT, font, sheet, write } from './paper';
  *  what one types in, `keys` a key and what it does. docs/lab/PAPER-GUIDES.md says how to write them. */
 type Block = { p: string } | { task: string } | { steps: string[] } | { done: string } | { type: string[] }
   | { keys: [key: string, does: string][] } | { note: string };
-interface ManualPage { heading: string; blocks: Block[] }
+/** A page with `line` tells of telephoning, which the copy of a machine that a stranger uses cannot do. */
+interface ManualPage { heading: string; line?: boolean; blocks: Block[] }
 export interface Manual { title: string; subtitle: string; pages: ManualPage[] }
 
 const [WIDE, HIGH, EDGE] = [1000, 1414, 76];
@@ -14,6 +15,10 @@ const FOOT = HIGH - 64;
 const SIZES = [42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22];
 const KEYS = '#ece5d8';
 const mono = (size: number) => `600 ${size}px ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace`;
+
+/** A guide as one reads it who has a telephone line, or none. */
+export const forLine = (manual: Manual, line: boolean): Manual => (
+  line ? manual : { ...manual, pages: manual.pages.filter((page) => !page.line) });
 
 /** A page in plain words, for those who hear it. */
 export const wordsOf = ({ title }: Manual, { heading, blocks }: ManualPage) => [title, heading, ...blocks.flatMap((block) => {

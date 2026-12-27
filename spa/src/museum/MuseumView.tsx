@@ -227,8 +227,12 @@ function Visit({ tour, onError }: {
     };
   }, [lineup, lost, onError, tour]);
 
-  // A visitor's copy has no line to the museum's telephone exchange, and these guides tell of faxing.
-  useEffect(() => { if (open) hall.current?.manuals.putAway(stranger ? FAX_GUIDES : []); }, [open, stranger]);
+  // A visitor's copy has no line to the museum's telephone exchange: guides and pages about it are put away.
+  useEffect(() => {
+    if (!open || !hall.current) return;
+    hall.current.manuals.line = !stranger;
+    hall.current.manuals.putAway(stranger ? FAX_GUIDES : []);
+  }, [open, stranger]);
 
   useEffect(() => {
     if (!open || walked.current === stop) return;

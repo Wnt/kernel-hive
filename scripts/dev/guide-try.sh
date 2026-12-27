@@ -19,7 +19,10 @@
 set -euo pipefail
 
 if [ -z "${GUIDE_TRY_ON_BOX:-}" ]; then
-  [ $# -ge 2 ] || { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+  [ $# -ge 2 ] || {
+    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+  }
   words=""
   for word in "$@"; do words+=" $(printf '%q' "$word")"; done
   exec ssh lab "GUIDE_TRY_ON_BOX=1 WAIT=${WAIT:-20} REST=${REST:-2} KH_SESSION=$(printf '%q' "${KH_SESSION:-paper-guides}") nice -n 19 bash -s --$words" <"$0"
@@ -32,18 +35,24 @@ mkdir -p "$out"
 awake=/run/guide-try
 mkdir -p "$awake"
 exec 9>/run/lock/guide-try.lock
-until flock -w 100 9 \
-  && [ "$(cut -d. -f1 /proc/loadavg)" -lt 16 ] \
-  && [ "$(find "$awake" -type f -newermt '-75 seconds' ! -name "$station" | wc -l)" -lt 2 ]; do
+until flock -w 100 9 &&
+  [ "$(cut -d. -f1 /proc/loadavg)" -lt 16 ] &&
+  [ "$(find "$awake" -type f -newermt '-75 seconds' ! -name "$station" | wc -l)" -lt 2 ]; do
   flock -u 9
-  [ $SECONDS -lt 100 ] || { echo "guide-try: no turn (load $(cut -d' ' -f1 /proc/loadavg); awake: $(find "$awake" -type f -newermt '-75 seconds' -printf '%f '))" >&2; exit 4; }
+  [ $SECONDS -lt 100 ] || {
+    echo "guide-try: no turn (load $(cut -d' ' -f1 /proc/loadavg); awake: $(find "$awake" -type f -newermt '-75 seconds' -printf '%f '))" >&2
+    exit 4
+  }
   sleep 3
 done
 touch "$awake/$station"
 trap 'touch "$awake/$station"' EXIT
 
 sessions=$(labctl health --json "$station" | python3 -c 'import json, sys; print(json.load(sys.stdin)["sessions"])')
-[ "$sessions" = 0 ] || { echo "guide-try: VISITOR on $station ($sessions): leave it alone, try another machine" >&2; exit 3; }
+[ "$sessions" = 0 ] || {
+  echo "guide-try: VISITOR on $station ($sessions): leave it alone, try another machine" >&2
+  exit 3
+}
 
 if [ "$name" = --reset ]; then
   labctl reset "$station" 9>&-
@@ -58,7 +67,10 @@ step() {
     # The lease of the step before is given back only when its last key has gone.
     for turn in 1 2 3 4 5 6 7 8 9 last; do
       said=$(python3 /data/kernel-hive/scripts/dev/station-drive.py "$station" --reason 'trying its paper guide' -- "$@" 2>&1 9>&-) && break
-      if [ "$turn" = last ] || [[ $said != *REFUSED* ]]; then echo "$said" >&2; return 1; fi
+      if [ "$turn" = last ] || [[ $said != *REFUSED* ]]; then
+        echo "$said" >&2
+        return 1
+      fi
       sleep 1
     done
   fi
@@ -94,7 +106,10 @@ PY
 shots=()
 one=("$name")
 for word in "$@" /; do
-  if [ "$word" != / ]; then one+=("$word"); continue; fi
+  if [ "$word" != / ]; then
+    one+=("$word")
+    continue
+  fi
   step "${one[@]}"
   one=()
 done

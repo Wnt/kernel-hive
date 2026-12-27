@@ -25,6 +25,9 @@ may never have seen anything like it, and is standing up. Each guide is
 5. `type` for lines to type in, exactly as typed. At most 7 lines.
 6. A `note` only for a thing that will surprise the reader: a wait of half a minute, a key to hold.
 
+A page about the telephone exchange (a fax) has `"line": true` beside its heading and comes last: a visitor who is
+not signed in uses a copy without a telephone line and does not get that page. No other page may speak of it.
+
 Three to five pages: the machine's best things first. A list of everything it can do is left out,
 and so is the history: the card beside the machine tells that.
 
@@ -62,7 +65,7 @@ you are done. A step that cannot be tried is not printed.
 
 draws the pages without a browser and fails when a page has so many words that its letters
 come out small. Beside a machine in use a page is about 450 pixels wide, so this matters.
-`spa/src/museum/hall/manualWords.test.ts` keeps the limits above.
+`spa/src/museum/manuals.test.ts` keeps the limits above.
 
 ## The review
 
