@@ -33,7 +33,7 @@
           ]
         },
         {
-          "note": "Programs load from the disc, so give each one a minute. FM-OASYS, the word processor, wants a floppy we do not have."
+          "note": "Programs load from the disc, so give each one a minute. FM-OASYS, the word processor, does not start: it needs its own system floppy, which we do not have. The text editor works."
         }
       ]
     },
@@ -41,7 +41,7 @@
       "heading": "Write a letter",
       "blocks": [
         {
-          "p": "There is an empty floppy in drive A for your letter."
+          "p": "The text editor saves on a floppy. An empty one is in drive A for your letter."
         },
         {
           "steps": [

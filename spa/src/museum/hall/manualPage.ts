@@ -28,8 +28,14 @@ function box(pen: CanvasRenderingContext2D, x: number, y: number, wide: number, 
   pen.fill();
 }
 
+/** The number of a list's first step: a list goes on where only lines to type have come between. */
+export function firstStep(blocks: Block[], at: number): number {
+  const [list, typed] = [blocks[at - 2], blocks[at - 1]];
+  return list && typed && 'steps' in list && 'type' in typed ? firstStep(blocks, at - 2) + list.steps.length : 1;
+}
+
 /** Writes a block from `y` down and says where it ends. */
-function put(pen: CanvasRenderingContext2D, block: Block, y: number, size: number, color: string): number {
+function put(pen: CanvasRenderingContext2D, block: Block, y: number, size: number, color: string, first: number): number {
   const width = WIDE - EDGE * 2;
   const text = (words: string, x: number, top: number, wide: number, ink = INK, weight = 500) => (
     write(pen, words, { x, y: top, width: wide, most: 99, weight, size, color: ink, leading: 1.36 }));
@@ -42,7 +48,7 @@ function put(pen: CanvasRenderingContext2D, block: Block, y: number, size: numbe
   }
   if ('steps' in block) {
     return block.steps.reduce((top, step, i) => {
-      text(`${i + 1}`, EDGE, top, size * 2, color, 700);
+      text(`${first + i}`, EDGE, top, size * 2, color, 700);
       return text(step, EDGE + size * 1.5, top, width - size * 1.5) + size * 0.3;
     }, y);
   }
@@ -88,7 +94,7 @@ export function drawManual(manual: Manual, at: number, color: string, pixels: nu
     y = write(pen, subtitle, { x: EDGE, y: y + 8, width, most: 2, weight: 500, size: 32, color: SOFT });
   }
   y = write(pen, heading, { x: EDGE, y: y + 40, width, most: 2, weight: 700, size: 50, color: INK }) + 22;
-  const flow = (size: number) => blocks.reduce((top, block) => put(pen, block, top, size, color) + size * 0.8, y);
+  const flow = (size: number) => blocks.reduce((top, block, i) => put(pen, block, top, size, color, firstStep(blocks, i)) + size * 0.8, y);
   // Measured with ink that is not seen.
   pen.globalAlpha = 0;
   const size = SIZES.find((one) => flow(one) - one * 0.8 <= FOOT - 40) ?? 20;
