@@ -362,7 +362,7 @@ export const atlasOf = (part: Pick<TourPart, 'lightWidth'>) => forPhone(part, 'a
  *  deeper than their hollow is at the back: to where the walls open. */
 const ROOM_APART: Record<string, [number, number]> = {
   acpu128: [0.15, 0], gt40: [0.15, 0], vax43bsd: [0, 0.3], p5550q: [0.55, 0.45], g5: [-0.3, 0.3], ps2m80: [0.31, 0.45], fuel: [0.45, 0], macsys1: [0.15, 0.15],
-  onyx: [0.9, 0.35], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [-0.15, 2.2], ibmz14: [0, 1.3], deepblue: [0.45, 0.75], ultra80: [0, 0.9], w2kalpha: [0.32, 0.6], g3aio: [0, 0.15],
+  onyx: [0.9, 0.35], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [-0.15, 2.2], ibmz14: [0, 1.3], deepblue: [0.45, 0.75], ultra80: [0.15, 0.9], w2kalpha: [0.32, 0.6], g3aio: [0, 0.15],
 };
 
 /** How far to the right and forward a machine moves to come apart, and turns. One that has a table
