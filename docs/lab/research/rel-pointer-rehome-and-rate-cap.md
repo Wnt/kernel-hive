@@ -430,3 +430,23 @@ placeholder). Before the two knobs:
   the wrong (accelerated) golden.
 - `sun-serial-mouse` is unanalysed; treat the "PS/2 needs no device change" conclusion
   as PS/2-only until its event/poll path is read.
+
+## freedos: measured 2026-12-28, left as it is
+
+The DOS mouse driver (CuteMouse 2.1) speeds a movement up by the size of each
+report: up to 4 counts it is 1:1, 6 give 1.5x, 8 give 2x, and it stops at about
+3x. In Deluxe Paint the pointer therefore runs to the edge on any quick move.
+Measured on a clone, in Deluxe Paint (640x400):
+
+| Settings | Pointer | Doom and Quake, full screen |
+|---|---|---|
+| none (as shipped) | off by up to hundreds of px | as they have always been |
+| `SH_REL_PACED=1`, step 8, 16 or 40 | still off | not tested |
+| `SH_REL_PACED=1`, step 4, pace 2 or 4 ms | within 2 px, drawing lands | the same hand movement turns about a third as far |
+
+Not enabled: `SH_REL_MAX_STEP` also cuts up the direct movements of a captured
+mouse, so every game loses the driver's speed-up. `edge` and `focus` in
+`SH_REL_HOME_ON` were not tried in the games, where a pin is a movement too and
+would spin the view. The driver's own `/R1` to `/R4` do not help: they
+scale the pointer but keep the speed-up. What would work is a step limit for the
+absolute path alone; at the museum desk the games would still turn slower.
