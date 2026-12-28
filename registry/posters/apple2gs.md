@@ -12,8 +12,8 @@ facts:
 hero: /posters/apple2gs/desktop.webp
 images:
   - src: /posters/apple2gs/desktop.webp
-    alt: A light blue desktop in a deep blue border, with a rainbow apple, a hard disk and a waste basket
-    caption: The light blue was made of fine stripes in two colours, which Apple's monitor blurred into one.
+    alt: A light blue desktop in a deep blue border, with the AppleWorks folder open, a hard disk and a trash can
+    caption: Double-click the icon with the hand to start AppleWorks GS. The light blue was made of fine stripes in two colours, which Apple's monitor blurred into one.
 ---
 
 At a show in San Francisco in September 1989, Jean-Louis Gassée of Apple was on stage to explain why the latest Apple IIGS would be no faster than the last. Faster processors were hard to get, he said. Bill Mensch, who had designed the processor, was sitting in the audience. He went to a microphone and announced that he had a bag of chips in his hand that ran at 12 MHz, over four times the speed of the ones in the computer, and would ship them if Apple placed an order. The two men argued until Gassée left and Mensch was escorted out. No recording is known, but there are several accounts of it.
