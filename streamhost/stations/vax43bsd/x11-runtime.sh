@@ -282,16 +282,32 @@ if [ -n "$WIN" ]; then
     fi
     prev="$base"
   done
-  want=$((base + ${VAX43BSD_BANNER_LIT_PX:-1200}))
-  got="$base"
-  for _ in $(seq 1 "${VAX43BSD_GETTY_WAKE_TRIES:-20}"); do
-    spare_onx xdotool key --clearmodifiers Return 2>/dev/null || true
-    for _ in 1 2 3 4 5 6 7 8; do
-      sleep 0.5
-      got="$(spare_lit)"
-      [ "$got" -ge "$want" ] && break 2
+  # wake_getty: Return until the banner is there. Leaves base, want and got.
+  wake_getty() {
+    want=$((base + ${VAX43BSD_BANNER_LIT_PX:-1200}))
+    got="$base"
+    for _ in $(seq 1 "${VAX43BSD_GETTY_WAKE_TRIES:-20}"); do
+      spare_onx xdotool key --clearmodifiers Return 2>/dev/null || true
+      for _ in 1 2 3 4 5 6 7 8; do
+        sleep 0.5
+        got="$(spare_lit)"
+        [ "$got" -lt "$want" ] || return 0
+      done
     done
-  done
+    return 1
+  }
+  # telnet's greeting is there, and SIMH's comes with the first answer. Neither is the
+  # VAX's: when the banner is up they are wiped (nspawn-inner.sh, line.sh), and the
+  # getty is asked for the banner again, alone on the screen.
+  if wake_getty; then
+    : >"$M/work/greeted"
+    for _ in $(seq 1 40); do
+      sleep 0.25
+      base="$(spare_lit)"
+      [ "$base" -ge "$want" ] || break
+    done
+    wake_getty || true
+  fi
   if [ "$got" -ge "$want" ]; then
     echo "vax43bsd[$TILE]: login banner on the framebuffer ($base -> $got lit px)"
   else

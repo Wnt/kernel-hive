@@ -18,8 +18,8 @@ on host port **5881** (user `root`, gallery key). Reproducible builder:
   disk**. A scratch qcow2 (`state.qcow2`, 2G, **IDE**) is attached solely to
   hold the live `savevm golden` VM-state snapshot; the guest never boots or
   mounts it (`-boot d` keeps booting the CD).
-- **Surface**: root text console on tty1 — ASCII scene banner + a fresh
-  `localhost:~#` prompt with a **steady (non-blinking) caret**. Keyboard-
+- **Surface**: root text console on tty1 — Alpine's own greeting, the login as root,
+  its welcome text (`/etc/motd`) and the `localhost:~#` prompt with a **steady (non-blinking) caret**. Keyboard-
   reactive; no pointer surface (text console, no gpm — usb-tablet is present
   but unconsumed).
 
@@ -56,7 +56,7 @@ nothing on disk):
   `cursor_blink=0` (the blinking caret was the only idle animation),
   `printf '\033[9;0]\033[14;0]' > /dev/tty1` (console blank + VESA powerdown
   off).
-- `/root/banner` + the painted clean screen (`clear; cat /root/banner`).
+- The screen after a logout and a fresh login: nothing of the museum's is on it.
 
 ## Builder (`scripts/build-guests/tiles/alpine.sh`)
 
@@ -72,7 +72,7 @@ Fully automated, zero human interaction:
    openssh/key/tweaks work in one shot.
 4. Adds a **capture-time** ssh forward (default `127.0.0.1:58811`, deliberately
    NOT the production 5881 so a live station never collides) and probes it.
-5. Paints the banner screen, then PROVES: two idle screendumps 5 s apart
+5. Logs out and in again, then PROVES: two idle screendumps 5 s apart
    byte-identical → `savevm golden` → dirty the screen → `loadvm golden` →
    frame byte-identical to the scene → ssh still answers.
 6. Artifacts: `state.qcow2` (checkpoint inside), `fixture-golden.png`,

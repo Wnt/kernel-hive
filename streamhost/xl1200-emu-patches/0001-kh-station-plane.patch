@@ -150,10 +150,10 @@ index f658090..b0f4b3e 100644
  }
 diff --git a/emu/src/shell/kh_plane.c b/emu/src/shell/kh_plane.c
 new file mode 100644
-index 0000000..e9f985c
+index 0000000..47329c1
 --- /dev/null
 +++ b/emu/src/shell/kh_plane.c
-@@ -0,0 +1,757 @@
+@@ -0,0 +1,769 @@
 +/*
 + * SPDX-License-Identifier: MIT
 + *
@@ -244,6 +244,7 @@ index 0000000..e9f985c
 +    KhClient       clients[KH_MAX_CLIENTS];
 +    uint32_t       ptr_x, ptr_y;
 +    uint8_t        buttons;
++    uint8_t        locks; /* Caps Lock and Mode Lock, down */
 +    uint64_t       verbs, errors, life;
 +
 +    /* lamps, a bit each in the order of k_lamps */
@@ -400,7 +401,7 @@ index 0000000..e9f985c
 + * characters on other keys, some of them on the other side of Shift, so these
 + * fields name the US key and the character is what is kept. Shift is put right
 + * for the one key press and then put back as the visitor holds it. */
-+static bool kh_key(const KhPlane *kp, KhCtx *cx, const char *name, bool down) {
++static bool kh_key(KhPlane *kp, KhCtx *cx, const char *name, bool down) {
 +    static const struct {
 +        const char *us;
 +        const char *plain;     /* Symbolics key without Shift held */
@@ -426,6 +427,16 @@ index 0000000..e9f985c
 +            }
 +            return (held || kh_push(cx, k_move[i].mod, true)) && kh_push(cx, k_move[i].key, true) &&
 +                   (held || kh_push(cx, k_move[i].mod, false));
++        }
++    }
++    /* These two stay down on a Symbolics keyboard until the next press. */
++    static const char *const k_lock[2] = { "caps-lock", "mode-lock" };
++    for (uint32_t i = 0U; i < 2U; i++) {
++        if (strcmp(name, k_lock[i]) == 0) {
++            if (down) {
++                kp->locks ^= (uint8_t)(1U << i);
++            }
++            return !down || kh_push(cx, name, ((kp->locks >> i) & 1U) != 0U);
 +        }
 +    }
 +    const bool l = kh_is_held(kp, "lshift");
@@ -534,6 +545,7 @@ index 0000000..e9f985c
 +        kp->clients[i].buttons = 0U;
 +    }
 +    kp->buttons = 0U;
++    kp->locks = 0U;
 +    kp->force = true;
 +    cx->injected = true;
 +    return IVORY_OK;
