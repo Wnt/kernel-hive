@@ -1,7 +1,8 @@
 #!/bin/bash
 # Launch station 'ultra45' (slot 246): Solaris 10 with the Java Desktop System. Kill only by pidfile.
 #
-# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu-2:
+# The emulator is /opt/qemu-museum-2, docs/lab/MUSEUM-QEMU.md. The firmware is still that of the
+# LEMU build the checkpoint was made with, /opt/qemu-lemu-2:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. SPARC64 has no KVM: TCG only.
 # The machine it models is a Sun Ultra 5/10 (sun4u, UltraSPARC-IIi, OpenBoot 3.31),
 # not an Ultra 45; Solaris says SUNW,Ultra-5_10 (docs/guests/ultra45.md).
@@ -18,8 +19,8 @@
 # RN_ULTRA45_MAC in the box's registry/local.env, the one below is a placeholder. docs/lab/retronet/STATION-ultra45.md
 set -e
 D=/data/vms/streamhost/stations/ultra45
-L=/opt/qemu-lemu-2 # not /opt/qemu-lemu: it lacks patch 0006 for the idle loop
-QEMU=$L/bin/qemu-system-sparc64
+L=/opt/qemu-lemu-2 # firmware
+QEMU=/opt/qemu-museum-2/bin/qemu-system-sparc64
 DISK=$D/disk.qcow2 # overlay on assets/ultra45/ultra45-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

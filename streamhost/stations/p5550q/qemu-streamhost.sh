@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Launch station 'p5550q' (slot 250): AIX 5.3 with CDE. Kill only by pidfile.
 #
-# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu:
+# The emulator is /opt/qemu-museum-2, docs/lab/MUSEUM-QEMU.md. The firmware is still that of the
+# LEMU build the checkpoint was made with, /opt/qemu-lemu:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. TCG only. The machine it models is QEMU's
 # own pSeries with a POWER7 in POWER6 mode, not an IBM System p5 550Q; AIX says
 # "IBM pSeries (emulated by qemu)" (docs/guests/p5550q.md). The firmware variables below come from the kit the disk came with.
@@ -18,8 +19,8 @@
 # docs/lab/retronet/STATION-p5550q.md
 set -e
 D=/data/vms/streamhost/stations/p5550q
-L=/opt/qemu-lemu
-QEMU=$L/bin/qemu-system-ppc64
+L=/opt/qemu-lemu # firmware
+QEMU=/opt/qemu-museum-2/bin/qemu-system-ppc64
 DISK=$D/disk.qcow2 # overlay on assets/p5550q/p5550q-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

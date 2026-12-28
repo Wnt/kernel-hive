@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu. No network exec channel."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-2. No network exec channel."
       }
     },
     "labctl": {
@@ -135,7 +135,7 @@
       "deviceSetId": "v120-lemu-sun4u-ragepro-1280x1024-rn",
       "launcher": "streamhost/stations/v120/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/v120/station.env.fixture",
-      "binary": "/opt/qemu-lemu/bin/qemu-system-sparc64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-sparc64",
       "machine": "sun4u",
       "accel": "tcg",
       "cpu": "TI UltraSparc IIi",
@@ -143,7 +143,7 @@
       "smp": 1,
       "vga": "ati",
       "deviceSetSummary": [
-        "/opt/qemu-lemu/bin/qemu-system-sparc64",
+        "/opt/qemu-museum-2/bin/qemu-system-sparc64",
         "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/v120/v120-base.qcow2) -device ide-hd",
@@ -157,19 +157,14 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set; romsize=16384 makes the RAM blocks of the two hosts equal"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-lemu",
-        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
-        "patches": [
-          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
-          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
-          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
-          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
-          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch",
-          "streamhost/qemu-patches/lemu/0007-rage-pro-redraw-only-what-changed.patch"
-        ],
-        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
-        "binarySha256": "3dc31d2865d33e1575238905ac309e4b17aec915ba9a7af42f68a665f29441a1",
-        "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. The installed binary was cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
+        "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "35caadcca96ded3869700468a029423eea439464c235a5c3f21fdc90e9b97a0e",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
   },
@@ -222,7 +217,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu",
+    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-2",
     "driver": "sun4u"
   },
   "ui": "desktop",

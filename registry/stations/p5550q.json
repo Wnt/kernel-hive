@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the ES1000 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu. No exec channel: the guest's packet filter lets no connection in."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the ES1000 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-2. No exec channel: the guest's packet filter lets no connection in."
       }
     },
     "labctl": {
@@ -135,7 +135,7 @@
       "deviceSetId": "p5550q-lemu-pseries-es1000-1280x1024",
       "launcher": "streamhost/stations/p5550q/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/p5550q/station.env.fixture",
-      "binary": "/opt/qemu-lemu/bin/qemu-system-ppc64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-ppc64",
       "machine": "pseries",
       "accel": "tcg",
       "cpu": "power7_v2.3",
@@ -143,7 +143,7 @@
       "smp": 1,
       "vga": "none",
       "deviceSetSummary": [
-        "/opt/qemu-lemu/bin/qemu-system-ppc64",
+        "/opt/qemu-museum-2/bin/qemu-system-ppc64",
         "-M pseries,ic-mode=xics,usb=off,max-cpu-compat=power6,cap-hpt-max-page-size=16M -cpu power7_v2.3 -smp 1 -m 1G",
         "-display dbus,p2p=on -audio none -vga none",
         "nvramrc with device-tree fixes and an ES1000 firmware driver (in the launcher)",
@@ -159,18 +159,14 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set, and loads on labhost"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-lemu",
-        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
-        "patches": [
-          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
-          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
-          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
-          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
-          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch"
-        ],
-        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
-        "binarySha256": "dcf7859970cd96ed53ab2314bb4c9ecac9d07689eb434eb1a3d031656f5c2bf9",
-        "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. The installed binary was cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
+        "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "1e251062c0336a31965890f880ec02a743896d1ce61c989d0891a88f1d3c2ce1",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
   },
@@ -223,7 +219,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu",
+    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-2",
     "driver": "pseries"
   },
   "ui": "desktop",

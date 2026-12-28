@@ -28,7 +28,8 @@ LOADVM=()
 qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM=(-loadvm golden -S)
 # streamhost display fast-poll (pve-qemu 0047): dbus polls every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup kh-emu-run proliant380 -- /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run proliant380 -- /opt/qemu-museum-2/bin/qemu-system-x86_64 \
+  -L /opt/qemu-station/share/kvm \
   -name streamhost-proliant380 \
   -enable-kvm -m 512 -smp 1 \
   -machine pc-i440fx-11.0 -cpu pentium3 \
