@@ -61,8 +61,10 @@ a re-bake.
 80×24 is not a taste call: 4.3BSD's termcap `vt100` is fixed 24×80, and telnet
 to a DZ line carries no window-size negotiation, so any other row count makes
 full-screen programs (`vi`, `more`) draw wrong. `telnet -E` is deliberate too:
-besides dropping a line of chrome it removes the `^]` escape, so a visitor
-cannot fall out of the exhibit into a telnet command prompt.
+it removes the `^]` escape, so a visitor cannot fall out of the exhibit into a
+telnet command prompt. telnet and SIMH greet the caller, and those lines are not
+the VAX's: when the first banner is up the launcher makes `work/greeted`, the
+xterm's `line.sh` wipes the screen, and one more CR brings the banner alone.
 
 Launcher: `streamhost/stations/vax43bsd/x11-runtime.sh` (contained, modelled
 on medley's) execs `nspawn-inner.sh`, which stages `work/`, writes the SIMH
@@ -113,7 +115,8 @@ The launcher sends that CR itself and gates on the framebuffer, not the
 keystroke: a lit-pixel count over the Xvfb root. Measured 2026-09-20 on this
 station's own display: telnet chrome alone = 2958 lit pixels; chrome + SIMH's
 own connect greeting + two login banners = 9148 — so one banner is worth
-about 2000 lit pixels and a cursor blink about 90.
+about 2000 lit pixels and a cursor blink about 90. After the wipe the count starts
+again from the bare cursor (288), and the banner alone has 2156 (2026-12-28).
 
 ## Reset and fixture
 

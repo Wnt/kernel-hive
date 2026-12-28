@@ -1,89 +1,102 @@
 {
   "title": "DEC PDP-11",
-  "subtitle": "RT-11, RSX-11M and RSTS/E",
+  "subtitle": "One computer, three operating systems",
   "pages": [
     {
-      "heading": "Choose an operating system",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "One computer, three systems. Press 1, 2 or 3, without Enter, and wait for the prompt."
+          "p": "Green text and a dot at the end, with the cursor beside it. The dot is the prompt of RT-11, the system for laboratories: it waits for a command. Small letters will do."
         },
         {
-          "keys": [
-            [
-              "1  RT-11",
-              "For the laboratory. Prompt: ."
-            ],
-            [
-              "2  RSX-11M",
-              "For the factory. Prompt: >"
-            ],
-            [
-              "3  RSTS/E",
-              "For the classroom. Prompt: $"
-            ]
+          "task": "List what is on the disk"
+        },
+        {
+          "steps": [
+            "Type DIR and press Enter. The names of the files run up the screen."
           ]
         },
         {
-          "p": "Commands may be typed in small letters. To change to another system, use Reset: the chooser comes back."
+          "done": "The last lines count them: 206 Files. The dot is back."
         },
         {
-          "note": "RSTS/E says that a START.COM file was not found. That is normal here; the $ comes after it."
+          "note": "Stuck? Press F5 on your keyboard. The key goes to the machine, not to your browser: the machine starts again, and after some five seconds the first text is back."
         }
       ]
     },
     {
-      "heading": "Try each one",
+      "heading": "Ask the machine what it is",
       "blocks": [
         {
-          "p": "In RT-11, list the disk, then ask what machine this is:"
+          "p": "Begin at the dot of RT-11; F5 brings it back."
         },
         {
-          "type": [
-            "DIR",
-            "SHOW CONFIGURATION"
+          "steps": [
+            "Type SHOW CONFIGURATION and press Enter."
           ]
         },
         {
-          "p": "In RSX-11M, ask the time, then the devices:"
+          "done": "PDP 11/73A Processor, says the list, with 256KB of memory."
         },
         {
-          "type": [
-            "TIM",
-            "DEV"
-          ]
-        },
+          "note": "Ctrl+C stops a command that goes on too long. In RT-11 press it twice."
+        }
+      ]
+    },
+    {
+      "heading": "Start the system for factories",
+      "blocks": [
         {
-          "p": "In RSTS/E, ask how it is set up, then list the system's own files:"
-        },
-        {
-          "type": [
-            "SHOW SYSTEM",
-            "DIRECTORY [1,2]"
-          ]
+          "p": "The system of a PDP-11 stood on its disk pack, a stack of disks that one could lift out. Another pack made it another computer. Here three keys change the pack."
         },
         {
           "keys": [
             [
-              "Ctrl+S",
-              "Holds a listing"
+              "F5",
+              "RT-11, for laboratories"
             ],
             [
-              "Ctrl+Q",
-              "Lets it go on"
+              "F6",
+              "RSX-11M, for factories"
             ],
             [
-              "Ctrl+C",
-              "Stops a command (twice in RT-11)"
-            ],
-            [
-              "Ctrl+U",
-              "Forgets the line you are typing"
+              "F7",
+              "RSTS/E, for schools"
             ]
           ]
         },
         {
+          "steps": [
+            "Press F6 and wait some ten seconds, until > stands alone on the last line. This is RSX-11M.",
+            "Type TIM and press Enter. It tells the time and the date.",
+            "Type DEV and press Enter."
+          ]
+        },
+        {
+          "done": "A list of every disk, tape and terminal the system knows, and then > again."
+        },
+        {
           "note": "RSX-11M was led by Dave Cutler, who later led Windows NT."
+        }
+      ]
+    },
+    {
+      "heading": "Start the system for schools",
+      "blocks": [
+        {
+          "p": "RSTS/E let a whole class use one computer, each at a terminal."
+        },
+        {
+          "steps": [
+            "Press F7 and wait some fifteen seconds, until $ stands on the last line. Above it the machine says that START.COM was not found: that is normal here.",
+            "Type DIRECTORY [1,2] with its square brackets and press Enter."
+          ]
+        },
+        {
+          "done": "The system's own programs, 43 files, and then $ again."
+        },
+        {
+          "note": "The dates say 1990, for this system does not know our century."
         }
       ]
     }
