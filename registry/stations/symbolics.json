@@ -207,10 +207,5 @@
     "guard": "SYMBOLICSRN-IN",
     "joined": "2026-12-28",
     "doc": "docs/lab/retronet/STATION-symbolics.md"
-  },
-  "listing": {
-    "state": "hidden",
-    "reason": "New on 28 December 2026. Tried on labhost and in a browser; drop this block to announce it.",
-    "since": "2026-12-28"
   }
 }
