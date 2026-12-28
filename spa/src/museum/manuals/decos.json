@@ -47,7 +47,7 @@
       "heading": "Start the system for factories",
       "blocks": [
         {
-          "p": "The system of a PDP-11 stood on its disk pack, a stack of disks that one could lift out. Another pack made it another computer. Here three keys change the pack."
+          "p": "The system stood on a disk pack, a stack of disks that one could lift out. Here three keys change the pack."
         },
         {
           "keys": [
@@ -88,7 +88,7 @@
         },
         {
           "steps": [
-            "Press F7 and wait some fifteen seconds, until $ stands on the last line. Above it the machine says that START.COM was not found: that is normal here.",
+            "Press F7 and wait some fifteen seconds, until $ stands on the last line.",
             "Type DIRECTORY [1,2] with its square brackets and press Enter."
           ]
         },
@@ -96,7 +96,7 @@
           "done": "The system's own programs, 43 files, and then $ again."
         },
         {
-          "note": "The dates say 1990, for this system does not know our century."
+          "note": "Above the first $ the machine says that START.COM was not found. That is normal here. The dates say 1990, for this system does not know our century."
         }
       ]
     }
