@@ -12,8 +12,8 @@ facts:
 hero: /posters/pcgeos/desktop.webp
 images:
   - src: /posters/pcgeos/desktop.webp
-    alt: A desktop with orange sandstone as wallpaper and a long menu of programs open at the left
-    caption: The button in the bottom left corner opens this menu.
+    alt: A desktop with orange sandstone as wallpaper and a window called WORLD with thirteen icons
+    caption: The programs are in the window called WORLD. GeoWrite, with the typewriter, is for letters.
   - src: /posters/pcgeos/geowrite.webp
     alt: The GeoWrite window with menus, rows of blue tool buttons and an empty grey panel in the middle
     caption: GeoWrite is still starting. The tools down the left side are for drawing in the text.

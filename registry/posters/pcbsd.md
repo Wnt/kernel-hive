@@ -12,7 +12,7 @@ facts:
 hero: /posters/pcbsd/desktop.webp
 images:
   - src: /posters/pcbsd/desktop.webp
-    alt: A dark blue desktop with a few icons, an empty command window and a grey bar along the bottom
+    alt: A dark blue desktop with six icons, a command window in front of a chat window, and a grey bar along the bottom
     caption: The red flame at the bottom left opens the menu, like the Start button in Windows.
   - src: /posters/pcbsd/installer-accounts.webp
     alt: A page of the installation program, headed User accounts, with boxes for names and passwords

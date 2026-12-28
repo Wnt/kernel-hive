@@ -12,5 +12,4 @@
 - Ultra 20, June 2005, Solaris installed, 29.95 dollars a month for three years with support: Sun press release [1]; from 895 dollars outright: [1][2]
 - Pidgin's list at the right, empty with a lost connection for about the first minute: docs/lab/retronet/ICQ-STATION-solaris.md [13]
 - Caption, four separate desktops: docs/guests/solaris.md [11], fact file [15]
-- Picture looked at. It is older than today's arrival: no Pidgin, and a window titled GOLDEN-FIXTURE-TERMINAL. Better retaken
 - Mozilla 1.7: read on the machine, mozilla -version, 28 December 2026
