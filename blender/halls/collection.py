@@ -13,7 +13,7 @@ from rooms import room_of, year_of
 # of its year, as the parts of an installation that stand together.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
 # Hidden stations that have their place already: the page leaves them out until they are listed.
-COMING = {"domainos", "onyx2"}
+COMING = {"domainos"}
 # The same metres as "behind", for a machine with a station.
 BEHIND = {"onyx2": 0.6}
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
