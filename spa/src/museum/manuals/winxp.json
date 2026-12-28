@@ -3,121 +3,58 @@
   "subtitle": "Microsoft, 2001",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
-        },
-        {
-          "steps": [
-            "Double-click Send a Fax on the desktop and click Next.",
-            "Click Address Book, then a name, then To, then OK. Click Next.",
-            "Type a subject: it will not go on without one. Add a note and click Next.",
-            "Leave Now chosen, click Next, and Finish."
-          ]
-        },
-        {
-          "note": "The Fax Monitor shows how the call goes. It takes about a minute."
-        }
+        { "p": "A green hill with small pictures at the left. Each is a program. To start one, point at it with the mouse and press the left button twice, quickly: a double-click. The open window shows a page of the web of 1998." },
+        { "task": "Chat with HiveBot" },
+        { "steps": [
+          "Click the button HiveBot at the bottom of the screen. No chat window? Click it again.",
+          "Click in the lower white box of that window. If the window says Offline, write anyway.",
+          "Type hello, and click Send below it."
+        ] },
+        { "done": "Your line stands in the upper box, and HiveBot soon answers below it." },
+        { "note": "Stuck? The X at the top right corner closes a window; if asked to save changes, click No. The chat comes back with a double-click on HiveBot at the right." }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Write a page and print it",
       "blocks": [
-        {
-          "p": "This machine answers the telephone by itself. Its number is 555-0101: send it something from another machine."
-        },
-        {
-          "steps": [
-            "The Fax Monitor opens when the telephone rings.",
-            "When the call has ended, double-click Fax Console on the desktop.",
-            "Click Inbox, then double-click the fax to read it."
-          ]
-        }
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "steps": [
+          "Double-click WordPad, the lowest picture at the left. An empty white page opens.",
+          "Type Dear museum, and go on as you like. Backspace takes away a wrong letter.",
+          "Click the small printer in the upper row of pictures, the fourth from the left."
+        ] },
+        { "done": "It asks nothing. Some seconds later the page lies in the tray of the big printer in this room." }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Paint a picture",
       "blocks": [
-        {
-          "p": "All of them are in the address book already. A fax to the DataRover can take a minute or two to arrive."
-        },
-        {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ]
-          ]
-        }
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "steps": [
+          "Double-click Paint, the cup of brushes above WordPad.",
+          "Double-click the blue bar at the top of the Paint window, unless it fills the screen already.",
+          "Hold the left mouse button down and draw a loop whose ends touch.",
+          "Click a colour at the bottom left, then the tipping paint pot at the top left.",
+          "Click inside your loop."
+        ] },
+        { "done": "The loop is full of your colour. Click the pencil at the left to draw on." },
+        { "note": "Is the whole sheet full of colour? Hold Ctrl and press Z. That takes back the last thing you did." }
+      ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "steps": [
+          "Double-click Send a Fax at the left. Click Next, then Address Book.",
+          "Click HP Printer, then To, then OK. Click Next.",
+          "Click the box at Subject line and type Hello. Click the white box under Note and write.",
+          "Click Next twice, then Finish."
+        ] },
+        { "done": "The window Fax Monitor shows the call. After about two minutes your fax comes out of the big printer in this room." }
       ]
     }
   ]

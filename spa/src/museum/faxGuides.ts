@@ -2,5 +2,5 @@
  *  a copy of a machine, or none, and neither has a telephone line. */
 export const FAX_GUIDES = [
   'debian22', 'os2warp', 'pcbsd', 'redhat62', 'slackware',
-  'suse64', 'ubuntu', 'win2000', 'winxp',
+  'suse64', 'ubuntu', 'win2000',
 ];
