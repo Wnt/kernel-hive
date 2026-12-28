@@ -1,4 +1,10 @@
-# win311 in-guest absolute-pointer agent — STATUS: BAKED + LIVE (KHPTR.EXE in the live golden; coalescing rev baked 2026-07-08)
+# win311 serial agent (KHPTR.EXE)
+
+**The pointer is `khmouse/` since 2026-12-28.** This program stays in the checkpoint
+for one job: it holds COM1 open, so the telephone exchange can keep idle Windows
+awake during a fax call (`docs/lab/MUSEUM-PHONE.md`). What follows describes the
+agent as a pointer, and why it was not enough is told in `khmouse/README.md`.
+
 
 `agent.c` is a tiny Win16 (NE) application for **Windows for Workgroups 3.11**
 (streamhost tile `win311`, 640x480 VGA, 386-enhanced under QEMU). It fixes the

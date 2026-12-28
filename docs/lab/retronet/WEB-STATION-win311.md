@@ -97,7 +97,7 @@ self-verifying, CRLF-preserving) is the whole in-guest prep:
 | Guest IP | **DHCP** — `retronet-dhcp` reserves `RN_WIN311_MAC → 10.99.0.27/24`, DNS `10.99.0.2`, **NO router option**. Proven in-guest: `ipconfig /all` shows the MAC, the lease, DNS `10.99.0.2` and an **empty Default Gateway** |
 | Stack | MS TCP/IP-32 (wolverine) over RTL8029 NDIS3 (`PCIND$`), DHCP client `vdhcp.386` — all pre-existing |
 | Browser | **Netscape Navigator 4.08 (16-bit)**, `C:\Netscape\Comm\Program\netscape.exe`, home `http://www.mrshowbiz.com/`, **no proxy** — the wildcard DNS + `:80` origin serve the corpus by `Host` |
-| Pointer / exec | warpd agent (`KHPTR.EXE`) on the **COM1 unix-socket serial chardev** — *not* on the netdev, so the swap cost the pointer nothing. Verified live after restore (warpd `M` verbs move the cursor). There is no exec channel |
+| Pointer / exec | QEMU's VMware mouse, read by our own driver `khmouse.drv` (`streamhost/guest-agents/win311/khmouse`). `KHPTR.EXE` holds COM1 for the telephone exchange. There is no exec channel |
 | Launcher | `streamhost/stations/win311/qemu-streamhost.sh` (TCG, `-cpu pentium`, `pc-i440fx-11.0`, patched SeaBIOS, `-vga std`, sb16, two golden qcow2s) |
 
 ## The golden — cold re-bake, and how the SeaBIOS fix was kept
@@ -195,6 +195,10 @@ so two parts are joined by a file:
 
 ## Golden lineage & rollback (FULL paths)
 
+- **Mouse driver (2026-12-28):** recaptured with `checkpoint-guard` after our own mouse
+  driver went in; the scene is the same. The walk-in seeds in
+  `/data/vms/walkin/seeds/win311/` are copies of that golden, and must be: the station's
+  `SH_POINTER=abs` moves nothing on an older one.
 - **LIVE golden (2026-08-25):** internal snapshot `golden` in
   `/data/vms/streamhost/stations/win311/{win311-golden.qcow2,games-golden.qcow2}`
   — tap-native, MAC `52:54:00:52:4e:1b` baked, lease `10.99.0.27` baked,
