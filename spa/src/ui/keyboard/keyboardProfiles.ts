@@ -343,6 +343,7 @@ export const OS_FAMILY: Record<string, Family> = {
   blade1000: 'suncde', // Solaris 8 with CDE
   ultra45: 'generic', // Solaris 10 with GNOME (Java Desktop System), not CDE
   ultra80: 'suncde', // Solaris 7 with CDE
+  voyager: 'suncde', // Solaris 2.6 with CDE
   c3700: 'suncde', // HP-UX 11i v2 with CDE
   p5550q: 'suncde', // AIX 5.3 with CDE
   hpuxvue: 'suncde', // HP VUE — the Motif desktop CDE was built from; the CDE chord set (F1 Help, edit chords) is VUE's too

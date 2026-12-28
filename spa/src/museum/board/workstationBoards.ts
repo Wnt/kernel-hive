@@ -46,19 +46,20 @@ const SUN_LEFT = ['Stop', 'Again', 'Props', 'Undo', 'Front', 'Copy', 'Open', 'Pa
 const SOUND = ['sound.1', 'sound.2', 'sound.3', 'sound.4'];
 const X = 2.42;
 interface Sun { look: BoardLook; figures: number; bottom: Row; words: Record<string, KeyPrint> }
+const SUN_PRINT = { one: 15.5, pair: 12.5, word: 9.5, corner: true };
+const SUN_KEYS: Record<string, KeyPrint> = {
+  ...US, ...ARROWS, Minus: '—|-', ...Object.fromEntries(SUN_LEFT.map((id) => [id, id])), Help: 'Help', blank: { print: '', name: 'Blank' }, Escape: 'Esc', Tab: 'Tab', Backspace: 'Back\nSpace', ControlLeft: 'Control',
+  Enter: 'Return', ShiftLeft: 'Shift', ShiftRight: 'Shift', CapsLock: 'Caps\nLock', AltLeft: 'Alt', AltRight: 'Alt\nGraph', ContextMenu: 'Com\npose', MetaLeft: { print: '◆', name: 'Meta' }, MetaRight: { print: '◆', name: 'Meta' },
+  Space: '', PrintScreen: 'Print\nScreen', ScrollLock: 'Scroll\nLock', Pause: 'Pause', Insert: 'Insert', Home: 'Home', PageUp: 'Page\nUp', Delete: 'Del', End: 'End', PageDown: 'Page\nDown',
+  'sound.1': { print: '◁', name: 'Quieter' }, 'sound.2': { print: '◁)', name: 'Louder' }, 'sound.3': { print: '◁×', name: 'Mute' }, 'sound.4': { print: '☾', name: 'Power' },
+  NumLock: 'Num\nLock', NumpadDivide: '/', NumpadMultiply: '*', NumpadSubtract: '-', NumpadAdd: '+', NumpadEnter: 'Enter', Numpad7: '7|Home', Numpad8: '8|^up', Numpad9: '9|Pg Up', Numpad4: '4|^left', Numpad6: '6|^right', Numpad5: '5',
+  Numpad1: '1|End', Numpad2: '2|^down', Numpad3: '3|Pg Dn', Numpad0: '0|Ins', NumpadDecimal: '.|Del',
+};
+const SUN_LATCHES = /^(Shift|Control|Alt|Meta)(Left|Right)$/;
 const sun = ({ look, figures: at, bottom, words }: Sun): Board => homeBoard({
-  look,
-  type: { one: 15.5, pair: 12.5, word: 9.5, corner: true },
-  keys: {
-    ...US, ...ARROWS, Minus: '—|-', ...Object.fromEntries(SUN_LEFT.map((id) => [id, id])), Help: 'Help', blank: { print: '', name: 'Blank' }, Escape: 'Esc', Tab: 'Tab', Backspace: 'Back\nSpace', ControlLeft: 'Control',
-    Enter: 'Return', ShiftLeft: 'Shift', ShiftRight: 'Shift', CapsLock: 'Caps\nLock', AltLeft: 'Alt', AltRight: 'Alt\nGraph', ContextMenu: 'Com\npose', MetaLeft: { print: '◆', name: 'Meta' }, MetaRight: { print: '◆', name: 'Meta' },
-    Space: '', PrintScreen: 'Print\nScreen', ScrollLock: 'Scroll\nLock', Pause: 'Pause', Insert: 'Insert', Home: 'Home', PageUp: 'Page\nUp', Delete: 'Del', End: 'End', PageDown: 'Page\nDown',
-    'sound.1': { print: '◁', name: 'Quieter' }, 'sound.2': { print: '◁)', name: 'Louder' }, 'sound.3': { print: '◁×', name: 'Mute' }, 'sound.4': { print: '☾', name: 'Power' },
-    NumLock: 'Num\nLock', NumpadDivide: '/', NumpadMultiply: '*', NumpadSubtract: '-', NumpadAdd: '+', NumpadEnter: 'Enter', Numpad7: '7|Home', Numpad8: '8|^up', Numpad9: '9|Pg Up', Numpad4: '4|^left', Numpad6: '6|^right', Numpad5: '5',
-    Numpad1: '1|End', Numpad2: '2|^down', Numpad3: '3|Pg Dn', Numpad0: '0|Ins', NumpadDecimal: '.|Del', ...words,
-  },
+  look, type: SUN_PRINT, keys: { ...SUN_KEYS, ...words },
   tone: (id) => (/^(Key|Digit|F\d|Numpad[\dD](?!iv)|Space|Backq|Backsl|Bracket|Minus|Equal|Semi|Quote|Comma|Period|Slash)/.test(id) ? 'light' : 'dark'),
-  latches: /^(Shift|Control|Alt|Meta)(Left|Right)$/, codes: { ...PAD_FIGURES, ...none([...SUN_LEFT, ...SOUND, 'Help', 'blank']) },
+  latches: SUN_LATCHES, codes: { ...PAD_FIGURES, ...none([...SUN_LEFT, ...SOUND, 'Help', 'blank']) },
   blocks: [
     { at: [0, 0], rows: [[['Help', 2], 0.42, 'blank', 1.16, ...F(1, 4), 0.42, ...F(5, 8), 0.42, ...F(9, 12)]] },
     { at: [X + 15.42, 0], rows: [['PrintScreen', 'ScrollLock', 'Pause']] }, { at: [X + 18.84, 0], rows: [SOUND] },
@@ -87,6 +88,35 @@ export const SUN_TYPE_5 = sun({
 export const SUN_TYPE_7 = sun({
   look: { shell: '#b7bcb9', well: '#414443', tones: { light: '#cbcbc2', dark: '#a7aaa5' }, ...SUN_TYPE }, figures: 1.25, words: { PrintScreen: 'PrtSc\nSysRq', Pause: 'Pause\nBreak' },
   bottom: [['CapsLock', 1.75], 'AltLeft', ['MetaLeft', 1.5], ['Space', 7.25], ['MetaRight', 1.5], 'ContextMenu', 'AltRight'],
+});
+
+/** The Compact 1 of the SPARCstation Voyager (blender/hq/machines/voyager_layout.py): the figures of the number pad are on the fronts of the letters. */
+const SIDE = 0.833;
+const narrowKeys = (ids: string[]): Row => ids.map((id) => [id, SIDE]);
+const PAD_FRONTS: [ids: string[], fronts: string][] = [
+  [['Digit7', 'Digit8', 'Digit9', 'Digit0'], '789*'], [['KeyU', 'KeyI', 'KeyO', 'KeyP'], '456-'], [['KeyJ', 'KeyK', 'KeyL', 'Semicolon'], '123+'], [['KeyM', 'Comma', 'Period', 'Slash'], '0,./'],
+];
+const fronted = Object.fromEntries(PAD_FRONTS.flatMap(([ids, fronts]) => ids.map((id, i): [string, KeyPrint] => [id, { print: US[id] ?? id.slice(-1), front: fronts[i] }])));
+export const SUN_COMPACT_1 = homeBoard({
+  look: { shell: '#bdb7a9', well: '#47443d', tones: { light: '#cfcbc0', dark: '#b0ab9f' }, ...SUN_TYPE }, type: SUN_PRINT,
+  keys: { ...SUN_KEYS, ...fronted, PrintScreen: { print: 'Print\nScreen', front: 'SysRq' }, Pause: { print: 'Pause', front: 'Break' } },
+  tone: (id) => (/^(Key|Digit|Space|Backq|Backsl|Bracket|Minus|Equal|Semi|Quote|Comma|Period|Slash|sound\.4)/.test(id) ? 'light' : 'dark'),
+  latches: SUN_LATCHES, codes: none([...SUN_LEFT, ...SOUND, 'Help', 'blank']),
+  blocks: [
+    { at: [0, 0], rows: [[['Help', 2 * SIDE]]] }, { at: [1.92, 0], rows: [[['blank', SIDE]]] },
+    { at: [2.96, 0], rows: [narrowKeys(F(1, 4))] }, { at: [6.51, 0], rows: [narrowKeys(F(5, 8))] }, { at: [10.03, 0], rows: [narrowKeys(F(9, 12))] }, { at: [13.57, 0], rows: [narrowKeys(SOUND)] },
+    { at: [17.11, 0], rows: [narrowKeys(['PrintScreen', 'ScrollLock', 'Pause'])] },
+    { at: [0, 1.21], rows: [0, 2, 4, 6, 8].map((i) => narrowKeys(SUN_LEFT.slice(i, i + 2))) },
+    { at: [1.92, 1.21], rows: [
+      ['Escape', ...DIGITS, 'Minus', 'Equal', 'Backslash', 'Backquote'], [['Tab', 1.5], ...Q, 'BracketLeft', 'BracketRight', ['Backspace', 1.5]], [['ControlLeft', 1.75], ...A, 'Semicolon', 'Quote', ['Enter', 2.25]],
+      [['ShiftLeft', 2.25], ...Z, 'Comma', 'Period', 'Slash', ['ShiftRight', 1.75], 'AltRight'], [['CapsLock', 1.75], 'AltLeft', ['MetaLeft', 1.5], ['Space', 7.25], ['MetaRight', 1.5], 'ContextMenu', 'NumLock'],
+    ] },
+    { at: [17.11, 1.5], rows: [narrowKeys(['Insert', 'Home', 'PageUp']), narrowKeys(['Delete', 'End', 'PageDown'])] },
+    { at: [17.11 + SIDE, 4.21], rows: [narrowKeys(['ArrowUp'])] }, { at: [17.11, 5.21], rows: [narrowKeys(['ArrowLeft', 'ArrowDown', 'ArrowRight'])] },
+  ],
+  main: typing('ShiftLeft', 'Backspace', [['ControlLeft', 1.25], ['MetaLeft', 1.25], ['Space', 3.5], 'Comma', 'Period', ['Enter', 2.5]]),
+  more: [...more('AltLeft'), ['PrintScreen', 'ScrollLock', 'Pause', 'CapsLock', 'NumLock', 'ContextMenu', 'AltRight']],
+  middle: [1.92, 16.92, 1.21],
 });
 
 const GREEN = '#46a07a';
