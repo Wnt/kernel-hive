@@ -155,7 +155,7 @@
       "LisaCalc",
       "LisaProject"
     ],
-    "blurb": "Apple's Lisa (1983) put the mouse, overlapping windows, pull-down menus and drag-and-drop filing in front of the public a year before the Macintosh, at $9,995. Lisa Office System 3.1 (1984) is its last release: a document-centric desktop where you tear a sheet off a stationery pad instead of launching a program, and the machine remembers every open window across a power cycle. The Lisa 2 shown here is the 1984 revision with a Sony 3.5-inch drive and the 5 MB ProFile hard disk.",
+    "blurb": "To begin a document, you tear a sheet off a pad of paper on the screen. This was Apple’s first computer with a mouse and windows.",
     "notes": "Live streamhost tile, HOST-NATIVE from birth: LisaEm 2.0.0 (Ray Arachelian, GPL-2.0) runs on the host as a wxGTK application inside a pinned 720x498 Xvfb; the daemon captures the X root and drives XTEST. The Lisa video (LisaEm's aspect-corrected 720x498 for the 720x364 frame buffer with its 1.5:1 pixels) is the whole root: the launcher collapses the GTK menubar with a gtk.css and moves the window to y=-42 so nothing but the Lisa is captured. Boot ROM rev H assembled from the MAME lisa2 romset halves; LOS 3.1 with the seven tools on a pre-installed ProFile image from archive.org (docs/lab/LISA-WAVE.md). Reset = relaunch: a fresh copy of the golden ProFile image and a cold boot; the ROM's STARTUP FROM menu is answered by a click on the ProFile icon from the launcher. No network of any kind: a 1984 Lisa has no TCP/IP. See docs/guests/lisa.md."
   },
   "emulator": {
