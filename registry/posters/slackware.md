@@ -12,8 +12,8 @@ facts:
 hero: /posters/slackware/desktop.webp
 images:
   - src: /posters/slackware/desktop.webp
-    alt: A blue-green desktop with an empty command window, a round clock, large buttons and a Start bar
-    caption: The bomb at the lower right, marked kill, closes a window that has stopped responding.
+    alt: A blue-green desktop with a command window, a chat in coloured text on dark blue, a round clock, large buttons and a Start bar
+    caption: The lower window is a chat program without any buttons, where you type commands. The bomb closes a window that has stopped responding.
   - src: /posters/slackware/xcalc.webp
     alt: The same desktop with a grey calculator lying over the command window
     caption: The date in the command window is 24 June 1997, a few months before this version came out.

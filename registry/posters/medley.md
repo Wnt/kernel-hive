@@ -12,8 +12,8 @@ facts:
 hero: /posters/medley/desktop.webp
 images:
   - src: /posters/medley/desktop.webp
-    alt: A grey dotted desk with a white text window at the top left and the Medley logo, a ring of small windows, at the top right
-    caption: An older picture. The desk now has a window for letters and another for drawings.
+    alt: A grey dotted desk with a command window, a window for a letter, another for a drawing with a list of commands beside it, and the Medley logo at the top right
+    caption: When Medley starts it greets you by the time of day. It was ten to five.
 ---
 
 Warren Teitelman was new to programming in 1960 when a computer informed him that on line 70 the word DIMENSION was misspelled. He was appalled. If the computer knew that, why didn't it simply carry on?

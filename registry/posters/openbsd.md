@@ -12,8 +12,8 @@ facts:
 hero: /posters/openbsd/desktop.webp
 images:
   - src: /posters/openbsd/desktop.webp
-    alt: A dark blue desktop with a large white window at the left, and a clock, a pair of eyes and a calculator at the right
-    caption: The white window is for typing commands, and it listens only while the mouse pointer is inside it.
+    alt: A dark blue desktop with a large white command window, a small text editor below it, and a clock, a pair of eyes and a calculator at the right
+    caption: The eyes follow the mouse pointer. Typing goes to whichever window the pointer is in, here the text editor at the bottom.
   - src: /posters/openbsd/corner.webp
     alt: A round clock without numbers, two cartoon eyes looking down to the left, and a calculator showing zero
     caption: The calculator imitates a pocket model from Texas Instruments, the TI-30.

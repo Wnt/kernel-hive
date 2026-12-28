@@ -12,8 +12,8 @@ facts:
 hero: /posters/suse64/desktop.webp
 images:
   - src: /posters/suse64/desktop.webp
-    alt: A blue-grey desktop with an empty command window, six small pictures down the left and a bar with a large K
-    caption: The buttons One to Four switch between four desktops, each with its own windows.
+    alt: A lilac desktop with a small chat window, an empty command window, a column of icons and a bar with a large K
+    caption: The pale animal at the lower left is SuSE's chameleon. The buttons One to Four switch between four desktops, each with its own windows.
 ---
 
 The chameleon in the bottom left corner of the desktop is called Geeko. It had been the emblem of SuSE, a German company that sold Linux, for a long time before anybody named it. In February 2000 SuSE announced a competition at a trade show in New York and let the public vote on the web. The winning name, a cross between "gecko" and "geek", was made public on 1 March, the month this version of SuSE Linux reached the shops. A gecko is a different lizard, but the name stuck.

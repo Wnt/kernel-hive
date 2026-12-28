@@ -12,8 +12,8 @@ facts:
 hero: /posters/nextstep/desktop.webp
 images:
   - src: /posters/nextstep/desktop.webp
-    alt: A blue-grey desktop with a menu in a box at the top left, a file window, a web page headed NeXT in the News, and a column of large icons at the right
-    caption: OmniWeb with NeXT's list of 1996 press articles, before the grey globe was added on the right.
+    alt: A blue-grey desktop with a menu in a box at the top left, a file window, a web page from Apple, and a column of large icons at the right
+    caption: OmniWeb on Apple's home page of May 1998, a little over a year after Apple had bought NeXT. The column on the right is the Dock, which Mac OS X still has.
 ---
 
 The grey globe at the end of the column of icons is WorldWideWeb, the first web browser. Tim Berners-Lee wrote it in 1990 at CERN, the physics laboratory in Geneva, on a computer from NeXT, the company Steve Jobs ran after he left Apple. That was an earlier model than this, a cube with a screen in shades of grey.
