@@ -1,0 +1,6 @@
+Menu Internet
+{
+    "NCSA Mosaic"       f.exec "/usr/bin/X11/Mosaic"
+    "ICQ"               f.exec "/usr/local/bin/icq-window"
+}
+

@@ -7,6 +7,7 @@ IRIX 6.5.30 and SGI's own Octane demos. The 3D hall has its exact model.
 - What runs here: the Octane's own build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine, under a second; a start is a new process that restores the same snapshot
+- Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
 - Builders: `scripts/build-guests/tiles/octane.sh`, `scripts/build-guests/emulators/build-iris-octane.sh`; patches in `scripts/octane/patches`
 - Login: `demos` without a password, logged in by itself. `root` has none either
 - State: open to visitors since 27 December 2026, `/os/octane`. `/posters/octane/desktop.webp` is the picture of the screen,

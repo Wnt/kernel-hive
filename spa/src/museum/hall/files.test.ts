@@ -71,7 +71,7 @@ describe('the picture on a machine\'s glass', () => {
   it('is what its screen shows, also on the printer, whose first poster is a drawing of itself', () => {
     expect(pictureOf({ id: 'indyr4400' })).toMatch(/\/posters\/indyr4400\/desktop\.webp$/);
     expect(pictureOf({ id: 'hpm477' })).toMatch(/\/posters\/hpm477\/panel\.webp$/);
-    expect(pictureOf({ id: 'indigo2', station: false })).toMatch(/\/posters\/irix\/desktop\.webp$/);
+    expect(pictureOf({ id: 'indigo2', station: false })).toMatch(/\/posters\/indigo2\/desktop\.webp$/);
     expect(pictureOf({ id: 'cm5', station: false })).toBeNull();
   });
 });

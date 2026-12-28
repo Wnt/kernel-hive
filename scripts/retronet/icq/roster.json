@@ -178,7 +178,7 @@
       "uin": "81000",
       "nick": "g3aio",
       "client": "aimmac42",
-      "onboarded": false,
+      "onboarded": true,
       "ssiContacts": "bot"
     },
     {
@@ -187,7 +187,7 @@
       "nick": "p5550q",
       "client": "gaim0599",
       "ssiContacts": "bot",
-      "onboarded": false
+      "onboarded": true
     },
     {
       "station": "voyager",
@@ -196,6 +196,53 @@
       "client": "gaim0599",
       "ssiContacts": "bot",
       "onboarded": false
+    },
+    {
+      "station": "indigo2",
+      "uin": "40500",
+      "nick": "indigo2",
+      "client": "micq043",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "g5",
+      "uin": "10400",
+      "nick": "g5",
+      "client": "ichat3",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "c3700",
+      "uin": "37000",
+      "nick": "c3700",
+      "client": "gaim0599",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "o2",
+      "uin": "63200",
+      "nick": "o2",
+      "client": "gaim064",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "v120",
+      "uin": "12000",
+      "nick": "v120",
+      "client": "pidgin",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "blade1000",
+      "uin": "31000",
+      "nick": "blade1000",
+      "client": "gaim0599",
+      "onboarded": true
     }
   ]
 }

@@ -116,12 +116,14 @@ EOF
 # A login the GATEWAY itself logged after $SINCE. The OSCAR and the legacy v4/v5
 # handlers word it differently ("login successful" vs "user authenticated
 # successfully"); only the uin= field is common to both, so match on that first.
+# A client that signs in at the OSCAR door is logged as "user signed on" with the
+# UIN as its screenName= and no uin= field.
 fresh_login() {
   local uin="$1"
   [ -n "$uin" ] || return 1
   pct exec "$GW_CT" -- journalctl -u "$OSCAR_UNIT" --since "$SINCE" --no-pager 2>/dev/null |
-    grep -E "uin=$uin([^0-9]|$)" |
-    grep -Eqi "login successful|authenticated successfully"
+    grep -Ei "login successful|authenticated successfully|user signed on" |
+    grep -Eq "(uin|screenName)=$uin([^0-9]|$)"
 }
 
 # The real MAC, box-side only.
@@ -143,7 +145,7 @@ check_one() {
   st="$(ip -br link show "$tap" 2>/dev/null | awk '{print $2}')"
   master="$(basename "$(readlink "/sys/class/net/$tap/master" 2>/dev/null || echo none)")"
   unit="$(systemctl is-active "streamhost@$s" 2>/dev/null || true)"
-  rn="$(cat "$STATIONS_DIR/$s/station.env" "$STATIONS_DIR/$s/qemu-streamhost.sh" 2>/dev/null | grep -c "$tap" || true)"
+  rn="$(cat "$STATIONS_DIR/$s/station.env" "$STATIONS_DIR/$s/qemu-streamhost.sh" "$STATIONS_DIR/$s/x11-runtime.sh" 2>/dev/null | grep -c "$tap" || true)"
   if [ -n "$mac" ]; then
     fdb="$(bridge fdb show br "$BRIDGE" 2>/dev/null | grep -ci "$mac" || true)"
     res="$(pct exec "$GW_CT" -- grep -ci "$mac=$address" /etc/retronet/dhcp.env 2>/dev/null || true)"

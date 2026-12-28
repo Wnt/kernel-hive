@@ -396,7 +396,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54245,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only, no exec channel: telnet is closed in the guest. On the retronet at 10.99.0.207 (sunhme, static address). Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "bootos": {
       "dir": "/data/vms/streamhost/stations/bootos",
@@ -450,7 +450,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54255,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel. On the retronet (10.99.0.209, static) with a packet filter in the guest that lets no connection in. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "c64": {
       "dir": "/data/vms/streamhost/stations/c64",
@@ -846,7 +846,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54236,
-      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. No network. Reset is loadvm golden; a warm restart from the guest is not tried."
+      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. On the retronet at 10.99.0.212 (its own GMAC, DHCP). Reset is loadvm golden; a warm restart from the guest is not tried."
     },
     "gt40": {
       "dir": "/data/vms/streamhost/stations/gt40",
@@ -937,6 +937,24 @@
       "console": "fb",
       "udp_port": 54144,
       "notes": "exec = serial_shell: the golden bakes a LIVE root session on the guest's serial line (-sh on tty1p0, PS1 KHPROMPT>, reached on serial.sock in the station dir) -- there is NO getty to log in to, and Mosaic (a window of the exhibit scene) is a CHILD of that shell, so the client must never end the session. Client scripts/labctl.d/hpuxvueexec.py, no port, no password. MEASURED LIMIT: shell builtins are reliable (120/120 echo, 20/20 append+readback, 10/10 forking subshells) but running an EXTERNAL binary wedges the session about half the time, permanently -- the tty still echoes, nothing executes, and no getty respawns because init's respawn slot is held by the shell that is still there. exec reports a wedge as exit 125; the heal is `labctl reset hpuxvue` (loadvm golden), which also resets the visitor's scene, so it is the operator's call. A wedge does NOT stall the guest: the closed-loop pointer still converges exactly. See docs/guests/hpuxvue.md. POINTER ACCURACY: WITHIN 1 px, NOT EXACT. The Artist engine is a closed loop with ptr-deadband=1 and converges on abs(err) <= deadband on BOTH axes, so it is SPECIFIED to stop within one pixel -- `labctl abs x y` lands at x+/-1, y+/-1, converged and held. This is weaker than rhapsody's and macos753's exact landing: those use kh-ramabs, which has no deadband at all and tests literal equality, so 0 px is the correct strictness there and 1 px would hide a missed publish. Do not carry this tolerance to a ramabs station, and do not set ptr-deadband=0 to make a test pass -- the deadband is what stops the hunting that leaves window-border hotspots unmeasurable."
+    },
+    "indigo2": {
+      "dir": "/data/vms/streamhost/stations/indigo2",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54248,
+      "notes": "SGI Indigo2 (MIPS R4400, IP22, XZ graphics) with IRIX 4.0.5H in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.216 (docs/guests/indigo2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/indigo2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Indigo2's own, not the Indy's."
     },
     "indyr4400": {
       "dir": "/data/vms/streamhost/stations/indyr4400",
@@ -1440,7 +1458,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54234,
-      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's."
+      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.201 (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's."
     },
     "oberon": {
       "dir": "/data/vms/streamhost/stations/oberon",
@@ -2430,7 +2448,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54254,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel, the guest is on the retronet, its login services are closed. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "vax43bsd": {
       "dir": "/data/vms/streamhost/stations/vax43bsd",
