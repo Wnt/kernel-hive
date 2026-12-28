@@ -11,6 +11,7 @@ IRIX 5 and the Indigo Magic Desktop. It runs SGI's own Elan demos in DemoBook, N
 - Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-indigo2.sh`; patches in `scripts/indigo2/patches`
 - Login: `demos` without a password, logged in when the golden is made. `root` and `guest` have none either
 - State: hidden since 27 December 2026, `/os/indigo2`, until the hall is joined to it
+- Speed on labhost: 10 to 16 frames a second in moving 3D demos on two cores; the first run of each demo is slower, while its code is compiled
 - CPU: the launcher limits its own scope to two cores (`IRIS_CPU_QUOTA`); the daemon is outside that limit
 
 ## The machine
