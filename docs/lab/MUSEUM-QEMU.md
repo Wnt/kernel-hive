@@ -46,7 +46,7 @@ If the checkpoint loads, keep it. If it does not, bring the machine up cold in t
 
 `scripts/dev/qemu-compat.py <station> --new /opt/qemu-museum-1`, run on labhost, makes the first
 comparison: it clones the running station twice, once per build, gives both the same pointer and keys, and
-puts the screens side by side.
+puts the screens side by side. A station that was started cold and has a checkpoint needs `--golden`.
 
 On the clone: the checkpoint restores, keys arrive, sound plays, the network answers. Then on the
 station itself, through its own streamhost:
