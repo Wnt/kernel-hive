@@ -56,14 +56,14 @@ const XK = {
 const F = (n: number): number => 0xffbe + (n - 1);
 
 const APPS: [string, string, string][] = [
-  ['app.desk', 'Desk', 'Desk — the home screen of application groups'],
+  ['app.desk', 'Desk', 'Desk: the home screen of application groups'],
   ['app.tel', 'Telephone', 'Telephone'],
-  ['app.msg', 'Messaging', 'Messaging — SMS, e-mail and fax'],
-  ['app.web', 'Web', 'Web — the Opera browser'],
+  ['app.msg', 'Messaging', 'Messaging: SMS, e-mail and fax'],
+  ['app.web', 'Web', 'Web: the Opera browser'],
   ['app.contacts', 'Contacts', 'Contacts'],
-  ['app.docs', 'Documents', 'Documents — the word processor'],
+  ['app.docs', 'Documents', 'Documents: the word processor'],
   ['app.cal', 'Calendar', 'Calendar'],
-  ['app.own', 'My own', 'My own — the application the owner put on this button'],
+  ['app.own', 'My own', 'My own: the application the owner put on this button'],
 ];
 
 // Eight equal 1.5-column keys (the photos show near-equal application
@@ -92,7 +92,7 @@ const cbaKeys: DeviceKey[] = [0, 1, 2, 3].map((i) => {
   const h = (SCREEN.h - 3 * 3) / 4;
   return {
     id: `cba${i + 1}`, kind: 'key', keysym: F(i + 1), codes: [`F${i + 1}`],
-    hint: `Command button ${i + 1} — does what the application prints beside it on the screen`,
+    hint: `Command button ${i + 1}: does what the application prints beside it on the screen`,
     outline: i === 0
       ? `M3 0Q48 0 81 9Q87 10 87 17L90 ${h - 3}Q90 ${h} 87 ${h}H3Q0 ${h} 0 ${h - 3}V3Q0 0 3 0Z`
       : i === 3
@@ -127,7 +127,7 @@ const key = (id: string, keysym: number, box: Box, extra: Partial<DeviceKey> & {
   ({ id, kind: 'key', keysym, box, ...extra });
 
 const row1: DeviceKey[] = [
-  key('esc', XK.Escape, cell(0, 0), { label: 'Esc', hint: 'Esc — cancel or close', codes: ['Escape'] }),
+  key('esc', XK.Escape, cell(0, 0), { label: 'Esc', hint: 'Esc: cancel or close', codes: ['Escape'] }),
   ...digitKeys,
   // The '+' key: the Equals scan code; Chr on it is Sync.
   ch('eq', 11, 0, '+', {
@@ -174,7 +174,7 @@ const row5: DeviceKey[] = [
   key('ctrl', XK.Control_L, cell(0, 4), { kind: 'mod', label: 'Ctrl', hint: 'Ctrl', codes: ['ControlLeft', 'ControlRight'] }),
   key('chr', XK.ISO_Level3_Shift, cell(1, 4), {
     kind: 'mod', label: 'Chr', chrColour: true, codes: ['AltRight', 'AltLeft'],
-    hint: 'Chr — the blue legends; hold it alone for the character map',
+    hint: 'Chr: the blue legends; hold it alone for the character map',
   }),
   ch('comma', 2, 4, ',', { shift: ';', hint: ',  ;', codes: ['Comma'] }),
   ch('period', 3, 4, '.', { shift: ':', chrGlyph: 'help', hint: '.  :  (Chr: Help)', codes: ['Period'] }),
@@ -182,7 +182,7 @@ const row5: DeviceKey[] = [
   key('left', XK.Left, cell(7, 4), { glyph: 'left', chrGlyph: 'bluetooth', hint: 'Left (Chr: Bluetooth)', codes: ['ArrowLeft'] }),
   key('down', XK.Down, cell(8, 4), { glyph: 'down', chrGlyph: 'zoomOut', hint: 'Down (Chr: zoom out)', codes: ['ArrowDown'] }),
   key('right', XK.Right, cell(9, 4), { glyph: 'right', chrGlyph: 'infrared', hint: 'Right (Chr: infrared)', codes: ['ArrowRight'] }),
-  key('menu', XK.Menu, cell(10, 4), { label: 'Menu', hint: 'Menu — the application\'s menu bar', codes: ['ContextMenu'] }),
+  key('menu', XK.Menu, cell(10, 4), { label: 'Menu', hint: 'Menu: the application\'s menu bar', codes: ['ContextMenu'] }),
 ];
 
 // Joystick: centre press + four directions, drawn by the outline's well.
@@ -197,7 +197,7 @@ const joyKeys: DeviceKey[] = [
   key('joy.r', F(17), { x: J.cx + J.knob, y: J.cy - J.knob, w: J.r - J.knob + 8, h: 2 * J.knob },
     { cap: 'none', glyph: 'right', hint: 'Joystick right (Chr: end)' }),
   key('joy.c', F(13), { x: J.cx - J.knob, y: J.cy - J.knob, w: 2 * J.knob, h: 2 * J.knob },
-    { cap: 'none', hint: 'Joystick press — select' }),
+    { cap: 'none', hint: 'Joystick press: select' }),
 ];
 
 export const NOKIA9300_KEYS: DeviceKey[] = [

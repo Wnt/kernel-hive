@@ -149,7 +149,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   //      archetype; bespoke breadbin/wedge/all-in-one models are the ideal
   //      follow-ups). ----
   c64:         { osId: 'c64', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6c5eb5', eraLabel: '1982 · C64 + GEOS' },
-  atarist:     { osId: 'atarist', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#E4002B', eraLabel: '1985 · Atari ST (GEM)' },
+  atarist:     { osId: 'atarist', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#E4002B', eraLabel: '1986 · Atari ST (GEM)' },
   apple2:      { osId: 'apple2', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#8A8577', eraLabel: '1988 · Apple II — GEOS' },
   amiga:       { osId: 'amiga', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#0055AA', eraLabel: '1987 · Amiga Workbench 1.3', bootVideo: '/boot/amiga/boot.mp4' },
   win11:       { osId: 'win11', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#2d9bd6', eraLabel: '2021 · Windows 11' },

@@ -1,28 +1,25 @@
 ---
-title: ReactOS 0.4.14
-subtitle: 2021 · Open Windows NT compatibility
+title: ReactOS
+subtitle: 2021 · ReactOS Project
+facts:
+  - Year: 2021
+  - Family: Windows NT
+  - Processor: Intel x86
+  - Memory: 512 MB
+  - System: ReactOS 0.4.14
+  - Programs: Notepad, Command Prompt
+  - Web browser: None
 hero: /posters/reactos/desktop.webp
 images:
   - src: /posters/reactos/desktop.webp
-    alt: ReactOS desktop with its Windows-compatible shell
-    caption: ReactOS independently recreates an NT 5.x-style desktop and Win32 environment.
+    alt: A plain blue desktop with an empty Notepad window, a Start button, and small text at the lower right
+    caption: The text at the lower right names the version of Windows that ReactOS tells programs it is.
 ---
-## Origins
 
-ReactOS traces its beginnings to the FreeWin95 project of 1996 and adopted its present name and Windows NT focus in 1998; the name was coined in a 1998 chat, with "React" recording the group's reaction against Microsoft's monopoly position. Its objective is unusually demanding: build a free operating system that can run Windows applications and drivers through independently written kernel, subsystem, library, and shell code. The project studies documented interfaces, tests observable behavior, and cooperates with Wine, but it does not contain Microsoft Windows source.
+ReactOS looks like Windows and is meant to run the same programs, but none of Microsoft's code is in it. People have been writing it from scratch since the 1990s, and they give it away free.
 
-The target resembles the Windows NT 5.x generation associated with Windows 2000 and Server 2003 — the same generation as the Windows 2000 and Windows XP exhibits elsewhere in this hall. ReactOS implements the NT kernel model, registry, services, filesystems, Win32 APIs, graphics system, installer, and Explorer-like shell. Version 0.4.14 remains an alpha release, suitable for experimentation rather than dependable production use; the 0.4.14 release itself arrived in December 2021, nearly three years after 0.4.11, a cadence that shows how much testing stands between ambition and a release.
+In January 2006 one of the programmers reported that a piece of ReactOS was identical to the same piece of Windows XP. Its author said he had taken the Windows program apart to study it and then written his own, and that there was only one possible way to write it. The project stopped work, withdrew its downloads and began checking all its code, about three million lines. It also settled on a rule: one person takes the Windows part to pieces and describes how it works, and another, who has only the description, writes the new part. The check went on until about September 2007, and its details were never published.
 
-## Significance
+ReactOS got a hearing from the president of Russia in 2011, when Dmitry Medvedev visited a village school. A pupil, Marat Karatov, showed him a few Windows programs running on it, and said that a million euros would finish the system within a year. Medvedev called it an interesting project and promised to think about it. In 2026 the project still said that ReactOS was not ready for daily use.
 
-ReactOS makes compatibility an instrument of preservation and software freedom. A successful implementation could allow specialized Windows applications or drivers to survive without the original proprietary operating system. Even incomplete, the work documents interfaces that applications assume and supplies code shared with adjacent compatibility projects.
-
-The challenge exposes how an operating system is more than a published API list. Programs depend on quirks, timing, undocumented calls, installer behavior, filesystem semantics, and driver expectations. Matching that accumulated environment requires both broad architecture and exact local behavior.
-
-## What you're looking at
-
-A clean Explorer-style desktop presents the Start menu and taskbar conventions, ReactOS Explorer, Command Prompt, and the Application Manager.
-
-## Legacy
-
-ReactOS has sustained one of the longest and most technically ambitious independent compatibility efforts in free software. It has not replaced Windows, and its alpha status is essential context, but its kernel and test work preserve knowledge of a dominant application platform. The familiar desktop is therefore deceptive in a productive way: every ordinary-looking control represents behavior reconstructed from the outside.
+Notepad is open, so you can start typing. There's no internet on this computer.

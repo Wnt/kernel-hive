@@ -171,7 +171,7 @@
       "JCL",
       "IDCAMS"
     ],
-    "blurb": "On IBM’s large computers the screen worked like a paper form. You filled it in and sent it off with the Enter key.",
+    "blurb": "Hand in a small job here and walk over to the printer, where eleven pages come out to say HELLO, WORLD.",
     "notes": "Tier 3, EMULATED but CONTAINED and with no checkpoint: Hercules, the station's Xvfb and the visitor's x3270 all run inside one systemd-nspawn container (private PID/mount/net/IPC/UTS/user namespaces, uid base 2097152, volatile overlay root, the TK5 tree bound read-only, CAP_SYS_ADMIN dropped). MVS 3.8j is 1981 software with no security model worth the name, so the container — not the guest — is the boundary. The visitor surface is one IBM 3279 colour display on VTAM local device 00C0; the MVS operator console is device 0009 3215-C (TK5CONS=intcons) and goes to the Hercules log, never to a 3270 and never on screen. The exhibit logs itself on to TSO at bring-up and rests on the ISPF primary option menu — MVS reaches neither on its own, because a 3270 sends nothing until an AID key is pressed and VTAM says nothing until it is spoken to. No checkpoint: a reset swaps in a spare machine that has already booted and waits frozen at the ISPF menu; an IPL takes over a minute. Each machine starts from the pristine TK5 DASD volumes, which are bound read-only and are byte-identical to a fresh unzip of the pinned archive. See docs/guests/mvs38.md."
   },
   "emulator": {

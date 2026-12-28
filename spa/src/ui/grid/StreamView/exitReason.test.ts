@@ -3,12 +3,12 @@ import { exitReasonCopy } from './exitReason';
 
 describe('exitReasonCopy', () => {
   it('maps every known structured exit reason to human copy', () => {
-    expect(exitReasonCopy('user-exit')).toBe('Session closed by you');
-    expect(exitReasonCopy('transport-down')).toBe('Session ended — connection lost');
-    expect(exitReasonCopy('ping-timeout')).toBe('Session ended — the tile stopped responding');
-    expect(exitReasonCopy('stream-stalled')).toBe('Session ended — the video stream stalled');
-    expect(exitReasonCopy('device-sleep')).toBe('Session paused — this device went to sleep');
-    expect(exitReasonCopy('server-finished')).toBe('Session ended — the exhibit closed the stream');
+    expect(exitReasonCopy('user-exit')).toBe('You closed the connection');
+    expect(exitReasonCopy('transport-down')).toBe('The connection was lost');
+    expect(exitReasonCopy('ping-timeout')).toBe('The machine stopped answering');
+    expect(exitReasonCopy('stream-stalled')).toBe('The picture stopped coming');
+    expect(exitReasonCopy('device-sleep')).toBe('Paused while this device was asleep');
+    expect(exitReasonCopy('server-finished')).toBe('The machine closed the connection');
   });
 
   it('returns null for null / undefined (no reason to show)', () => {

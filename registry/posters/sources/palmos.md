@@ -1,0 +1,11 @@
+# Sources: PalmPilot Professional
+- The wooden model made at home that night, the chopstick, the stand with a button: Oral History of Jeff Hawkins, Computer History Museum, 2007, https://archive.computerhistory.org/resources/access/text/2013/05/102658113-05-01-acc.pdf
+- He took it to meetings and pretended to write: Computer History Museum, https://www.computerhistory.org/revolution/story/321
+- Ed Colligan's words (shortened): Command Line Heroes, https://www.redhat.com/en/command-line-heroes/season-4/smarter-phones
+- 27 employees, a couple of million dollars, the failed Zoomer and its slowness, measured against paper calendars in time and steps: Oral History of Jeff Hawkins
+- The first round button (F1) opens Date Book: docs/guests/palmos.md
+- The button on the stand copies the memo to the Windows 95 computer: spa/src/museum/manuals/palmos.json
+- Handwriting, one stroke for each letter, the A without crossbar, "Everyone thought this was crazy", half the company for a keyboard, 20 minutes: Oral History of Jeff Hawkins
+- Four hours, and the whiteboards: Jeff Carlson, TidBITS, 5 January 1998, https://tidbits.com/1998/01/05/palmpilot-part-1-hopelessly-devoted/
+- Year, memory: PC Watch, 11 March 1997, https://pc.watch.impress.co.jp/docs/article/970311/usr.htm ; processor, system, maker: https://en.wikipedia.org/wiki/PalmPilot
+- Caption, the writing field and its left half: spa/src/museum/manuals/palmos.json

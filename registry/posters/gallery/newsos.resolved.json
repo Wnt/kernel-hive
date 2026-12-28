@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/newsos/gallery/01-sony-news.webp",
-      "alt": "A Sony NEWS workstation running NEWS-OS: a desktop Unix box beside a colour monitor showing a windowed X11 desktop",
-      "caption": "A Sony NEWS workstation running NEWS-OS — the BSD-Unix-and-X11 environment this exhibit shows. NEWS machines were widely used as software-development workstations: early Sony PlayStation development kits were built on NEWS hardware, and Nintendo developed its first Super NES titles on them too.",
+      "alt": "A flat white Sony computer with a large monitor and a keyboard on a wooden table, with windows on the screen",
+      "caption": "A desktop computer from Sony’s NEWS family. The one you can use here is a portable.",
       "author": "Mike Chapman",
       "license": "Public domain",
       "licenseId": "pd",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/newsos/gallery/02-sony-news-nws-3710-01.webp",
-      "alt": "Front view of a Sony NWS-3710 RISC workstation: a beige desktop tower with a hinged front cover, power button and status lights",
-      "caption": "A Sony NWS-3710 — a desktop RISC workstation from Sony's NEWS (Network Engineering WorkStation) line, the same MIPS-based family as this station's portable NWS-3260.",
+      "alt": "The front of a flat beige box with the names Sony and NEWS, three small lights and a power button",
+      "caption": "The NWS-3710, another desktop model. The floppy disk drive can be seen through the little window.",
       "author": "SupremeDalek",
       "license": "CC BY 3.0",
       "licenseId": "cc-by-3.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/newsos/gallery/03-sony-news-nws-3710-03.webp",
-      "alt": "The front of a Sony NWS-3710 with its cover tilted down, exposing an empty 5.25-inch drive bay, a floppy drive, a configuration DIP switch and a reset button",
-      "caption": "The front panel opened up: floppy drive, the configuration DIP switches and a reset button. It is a DIP switch just like these — set for Automatic Boot — that brings NEWS-OS up unattended on the NWS-3260.",
+      "alt": "The same front with its flap folded down, showing a floppy drive, a row of tiny switches and a red button",
+      "caption": "Behind the flap. The red button restarts the computer.",
       "author": "SupremeDalek",
       "license": "Public domain",
       "licenseId": "pd",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/newsos/gallery/04-sony-news-nws-3710-05.webp",
-      "alt": "Rear view of a Sony NWS-3710 workstation showing three expansion bays, one holding a video card, and the rear connector panel",
-      "caption": "The back of the machine: three expansion bays and the connector panel of a late-1980s Japanese Unix workstation. Sony's NEWS line ran a BSD-derived Unix, the ancestor of the NEWS-OS 4.1R on this station.",
+      "alt": "The back of the beige box, with three long slots one above the other and a row of sockets below",
+      "caption": "The back of the NWS-3710. The monitor plugs into the middle one of the three slots.",
       "author": "SupremeDalek",
       "license": "Public domain",
       "licenseId": "pd",
@@ -64,8 +64,8 @@
     },
     {
       "src": "/posters/newsos/gallery/05-sony-news-nws-3710-06.webp",
-      "alt": "Top view of a Sony NEWS UNIX workstation with the upper cover removed, showing the internal boards, drives and power supply",
-      "caption": "Inside, cover removed — the boards, drives and single cooling fan of a NEWS workstation. The NWS-3260 packed this same MIPS R3000A architecture into a portable, LCD-equipped chassis instead of a desktop box.",
+      "alt": "The inside of the computer from above, with a green power board at the top and a black hard disk at the left",
+      "caption": "The cover is off. The power supply takes up most of the top half, and the fan is at the right.",
       "author": "SupremeDalek",
       "license": "Public domain",
       "licenseId": "pd",
@@ -79,8 +79,8 @@
     },
     {
       "src": "/posters/newsos/gallery/06-sony-news-nws-3710-10.webp",
-      "alt": "A video card removed from a Sony NEWS 3710 workstation, held up to show the components on the board",
-      "caption": "The graphics board lifted out of the machine. On the NWS-3260 the equivalent display hardware drove a built-in 1120x780 monochrome LCD — the screen this exhibit shows.",
+      "alt": "A hand holds a long green circuit board full of small black chips beside the computer it came from",
+      "caption": "The card that makes the picture for the screen, pulled out of its slot.",
       "author": "SupremeDalek",
       "license": "Public domain",
       "licenseId": "pd",

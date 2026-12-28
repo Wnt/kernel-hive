@@ -173,7 +173,7 @@
       "Mozilla on the museum’s web",
       "Gaim, with HiveBot on its list"
     ],
-    "blurb": "SGI’s small workstation of 1996, the Indy’s successor. Processor, graphics and video share one memory, so a texture could be as large as the memory allowed. It has the 1600SW, a wide flat panel from a time when most desks had a glass tube. Double-click Drive_Town to drive through a textured town: hold the left button to speed up, steer with the pointer, and press Esc to leave. Here it draws about three pictures a second. Mozilla opens the museum’s own web of old pages, Gaim has HiveBot on its list, and what you print goes to the museum’s printer.",
+    "blurb": "South Park was animated on computers like this. Drive_Town takes you through a small town where the trees turn to face you.",
     "notes": "See docs/guests/o2.md."
   },
   "emulator": {

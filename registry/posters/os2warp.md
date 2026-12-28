@@ -1,28 +1,23 @@
 ---
 title: OS/2 Warp 4
-subtitle: 1996 · IBM OS/2
+subtitle: 1996 · IBM
+facts:
+  - Year: 1996
+  - Family: OS/2, begun by IBM and Microsoft
+  - Processor: Intel Pentium
+  - Memory: 256 MB
+  - System: OS/2 Warp 4.52
+  - Programs: Mahjongg, OS/2 Chess, DOOM
+  - Web browser: IBM WebExplorer
 hero: /posters/os2warp/desktop.webp
 images:
   - src: /posters/os2warp/desktop.webp
-    alt: OS/2 Warp 4 Workplace Shell desktop
-    caption: IBM’s object-oriented Workplace Shell presents folders, programs, and system resources as persistent desktop objects.
+    alt: A nearly empty blue desktop with the words OS/2 Warp in large letters, a bar along the top and a few folders
+    caption: The Shredder is where you throw things away.
 ---
-## Origins
 
-OS/2 began as a joint IBM and Microsoft project intended to carry the personal computer beyond DOS — the second of the two companies’ operating-system partnerships, the first having produced MS-DOS for the 1981 Personal Computer, the system on the museum’s MS-DOS case. The partnership fractured as Microsoft concentrated on Windows, leaving IBM to develop OS/2 as its own 32-bit platform. OS/2 2.0 in 1992 introduced the Workplace Shell and strong DOS and Windows compatibility. Warp 4, code-named Merlin, was launched in San Francisco on 25 September 1996 and refined that system with updated networking, Java, a speech-dictation system called VoiceType, and a more polished desktop. It was the last major retail release of the line, shipped after IBM had already decided to “de-emphasize” OS/2.
+OS/2 was IBM's alternative to Windows, and in the autumn of 1996 its users planned to show the new version all over the world on the same day. Volunteers led by Tim Bryce of Palm Harbor, Florida, signed up 130 places in 22 countries, among them computer shops, universities and internet cafés. On 26 October it was to start at nine in the morning in New Zealand and finish 35 hours later in Honolulu. It was meant to show that they trusted IBM to stand by OS/2. By then IBM's managers had already decided to put less into it.
 
-The Workplace Shell was not simply a file manager. It used an object-oriented model in which files, folders, printers, programs, and settings could possess persistent behavior and relationships. Shadows acted as live references rather than ordinary copies, and users could manipulate properties through notebooks and context menus. Beneath it, OS/2 provided pre-emptive multitasking and protected memory.
+One of the icons on the desktop says Get Netscape Navigator. IBM's own browser, WebExplorer, was getting old, and Netscape's wasn't ready for OS/2 in time, so IBM shipped the icon. Here it leads nowhere.
 
-## Significance
-
-Warp 4 represents a sophisticated alternative at the height of Windows 95’s expansion. IBM promoted OS/2 as “a better DOS than DOS, and a better Windows than Windows” because it could isolate multiple legacy sessions while hosting native 32-bit applications. In banks, transport systems, communications, and other institutions, that stability supported long service lives.
-
-The platform nevertheless struggled against Windows’ bundled presence on new PCs and the resulting application and driver market. Technical capability could not by itself overcome distribution, developer attention, and consumer familiarity. OS/2 became both a serious deployed system and a case study in platform economics.
-
-## What you're looking at
-
-The Workplace Shell opens with the LaunchPad, folders, system objects, and IBM’s restrained color scheme. WebExplorer, the System Editor, and period utilities are present.
-
-## Legacy
-
-OS/2 continued in embedded and institutional roles after the consumer market moved elsewhere, and later descendants maintained compatibility for specialized users. The Workplace Shell remains its most influential artifact: an unusually consistent attempt to make desktop objects active and persistent. Warp 4 preserves a credible path the PC desktop might have taken—and the commercial forces that kept that path from becoming the default.
+Most people who used OS/2 in New York never knew it. The city's transport authority chose it for the MetroCard, the ticket that replaced subway tokens. It ran out of sight, between the central computer and the ticket machines and turnstiles, and it was still there in 2019.

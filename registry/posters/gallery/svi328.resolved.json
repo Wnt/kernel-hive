@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/svi328/gallery/01-spectravideo-sv-328-tietokonemuseo.webp",
-      "alt": "A Spectravideo SV-328 computer with a cassette tape drive.",
-      "caption": "The SV-328, Spectravideo’s 1983 Z80 computer, before the company adopted the MSX standard.",
+      "alt": "A white computer with grey keys on a dark metal shelf, and a white cassette recorder to the right of it",
+      "caption": "An SVI-328 in a Finnish computer museum. The recorder beside it kept programs on cassettes.",
       "author": "MKFI",
       "license": "Public domain",
       "licenseId": "pd",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/svi328/gallery/02-spectravideo-svi-328-superexpander-dsc00035.webp",
-      "alt": "A Spectravideo SVI-328 fitted with its Super Expander attachment.",
-      "caption": "The Super Expander extended the SVI-328 with additional hardware.",
+      "alt": "An SVI-328 on a crowded desk, with a wide beige unit and a Commodore screen behind it and a joystick in front",
+      "caption": "The wide unit behind the keyboard is the Super Expander, with two floppy disk drives.",
       "author": "Miguel Durán (Museo8bits / El Museo de los 8 Bits)",
       "authorUrl": "http://www.museo8bits.com",
       "license": "CC BY-SA 2.5",

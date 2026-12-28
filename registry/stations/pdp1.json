@@ -157,7 +157,7 @@
       "Snowflake",
       "Expensive Typewriter"
     ],
-    "blurb": "The first computer Digital Equipment Corporation built, and the one for which young programmers at MIT wrote Spacewar! in 1962. Its screen is a round tube that a program lights one dot at a time, up to twenty thousand a second: a blue flash, then a green glow that fades. Two can play at one keyboard. The Needle, upper right, turns with A and D, thrusts with W and fires with S; the Wedge uses J, L, I and K. Mind the star, it pulls. Keys 1 to 4 change the paper tape: Minsky’s three circles, a snowflake of moving dots, and Expensive Typewriter, a text editor on the console typewriter. In the 3D hall C takes you to the console, and its switches work.",
+    "blurb": "Spacewar! was written for this computer by people at MIT. It takes two players, who share one keyboard here.",
     "notes": "See docs/guests/pdp1.md. A tape goes through the reader at full speed instead of 400 characters a second; the READ IN lever on the console of the 3D hall’s model reads it at the real speed."
   },
   "emulator": {
