@@ -3,45 +3,80 @@
   "subtitle": "The first Unix, Bell Labs, 1969",
   "pages": [
     {
-      "heading": "Unix before it had a name",
+      "heading": "What you see",
       "blocks": [
-        { "p": "You are logged in as Ken Thompson, who wrote this system. There is no screen for text: the Teletype types it on paper, in capitals only. Unix waits for you at the sign @. Give it these lines, one at a time, and let it finish typing before the next." },
-        { "type": ["ls", "cat notes", "date"] },
-        { "p": "The files s1.s to s8.s are Unix itself. The first of them goes on for a while; Esc stops it:" },
-        { "type": ["cat s1.s"] },
-        { "keys": [["Backspace", "Rubs out a letter, and types # for it"], ["Esc", "Stops a program"], ["Page Up", "Looks back on the paper"], ["F2", "The Teletype types faster, or slower again"]] },
-        { "note": "The clock starts at 1 January 1970 whenever the machine does." }
+        { "p": "Unix answers on paper: the Teletype, a typing machine, types it in capitals only. The sign @ at the bottom left means: your turn. Type in small letters, then press Enter." },
+        { "task": "Ask for the files and the date" },
+        { "steps": [
+          "Type ls and press Enter. The names of some twenty files come, then a new @.",
+          "Type date and press Enter."
+        ] },
+        { "done": "The Teletype types a day in January 1970, and a new @." },
+        { "keys": [
+          ["Backspace", "Takes a letter back and types #"],
+          ["Tab", "Your keys go to the round screen. Type nothing until its @ comes. Tab again: back to the paper"]
+        ] },
+        { "note": "Stuck? Press Esc and wait for an @. Your letters come in the wrong place? Press Tab." }
       ]
     },
     {
-      "heading": "Fly to the Moon",
+      "heading": "Fly away from the Earth",
       "blocks": [
-        { "p": "Thompson moved this game to the PDP-7 first, and then wrote the programs he missed. Those became Unix." },
-        { "type": ["st"] },
-        { "steps": ["The circle is the Earth. You stand on it, where the lines cross. L means landed.", "Hold Up for three seconds. You leave, and the Earth moves away.", "Hold Down to brake. If you hold it too long, you fall back and crash: CL. Then R puts you back on the ground.", "Press + a few times. Now a smaller circle is the whole Earth, and your engine pushes harder."] },
-        { "keys": [["Up, Down", "Push ahead, push back"], ["Left, Right", "Turn"], ["+ and -", "See farther, see closer"], ["R", "A new try after a crash"], ["Q", "Back to Unix"]] },
-        { "note": "The name at the lower left is the body that pulls you most. All nine planets are out there, with 22 moons." }
+        { "p": "Begin at the @ on the paper." },
+        { "steps": [
+          "Type st and press Enter. The game comes on the round screen. Do not press Tab.",
+          "Your ship stands on the round Earth, where the two lines cross. An L there means: landed.",
+          "Hold the up arrow key for two seconds. Ahead is down the screen, so the Earth moves up.",
+          "Press the + key three times (with Shift, if yours needs it) to see farther.",
+          "Press the - key three times. The picture comes closer again, as one needs for landing."
+        ] },
+        { "done": "The Earth is large again, or has slid off the top. The L is gone: you are flying." },
+        { "keys": [["Q", "Ends the game"], ["R", "Starts again, when CL on the screen says that you crashed"]] },
+        { "note": "+ makes the engine stronger too. Then only tap the up arrow (push ahead) and the down arrow (push back)." }
       ]
     },
     {
-      "heading": "Change a program",
+      "heading": "Steer the spaceship",
       "blocks": [
-        { "p": "hello.b is written in B, the language that C grew from. The editor ed answers with the number of characters it read. It asks for nothing else, so just type:" },
+        { "p": "Your ship always stays where the two lines cross, in the middle of the big square. The Earth moves instead. Is a game still on? Press Q." },
+        { "steps": [
+          "At the @ on the paper, type st and press Enter. Watch the round screen.",
+          "Hold the up arrow key for two seconds to leave the ground.",
+          "Hold the left arrow key for a second. The ship turns, so the Earth swings round it.",
+          "Hold the up arrow key again for two seconds.",
+          "A bright dot on the bottom edge of the big square shows your sideways drift. Find it."
+        ] },
+        { "done": "The dot has left the middle of that edge: you drift sideways." },
+        { "keys": [["← →", "Turn the ship"], ["Q", "Ends the game: an @ comes on the paper"]] }
+      ]
+    },
+    {
+      "heading": "Change a program and run it",
+      "blocks": [
+        { "p": "The program hello.b types HELLO, WORLD! Make it say YELLO. Is a game still on? Press Q. Begin at the @ on the paper." },
+        { "steps": ["Type these lines, each with Enter. No @ comes until after q: just go on."] },
         { "type": ["ed", "r hello.b", "1,$p", "2s/he/ye/", "w hello.b", "q"] },
-        { "p": "The third line prints the program and the fourth puts ye in the place of he in line 2. Now have it compiled and put together, and run it. Wait for the @ in between." },
-        { "type": ["sh <make", "a.out"] },
-        { "note": "The machine says YELLO, WORLD! A program of 1969 is always called a.out: assembler output. Unix kept that name for decades." }
+        { "steps": [
+          "Type sh <make and press Enter. Wait some ten seconds, until the typing stops at @ @.",
+          "Type a.out and press Enter."
+        ] },
+        { "done": "The Teletype types YELLO, WORLD!" },
+        { "note": "The third line begins with the number one. The fourth changes the program. A ? means: type that line again." }
       ]
     },
     {
-      "heading": "Two games on paper",
+      "heading": "Guess the machine's number",
       "blocks": [
-        { "p": "Moo: the machine thinks of four digits. Type your name, then y twice, and then guess." },
-        { "type": ["moo", "ann", "y", "y", "1234"] },
-        { "p": "BC=10 means one bull and no cow. A bull is a right digit in its right place, a cow a right digit in a wrong place. Four bulls win. Esc ends the game." },
-        { "p": "Tic-tac-toe in a cube of 4 by 4 by 4: four in a row win. Each move is three digits from 0 to 3. After MOVE type yours, and the machine answers with its own:" },
-        { "type": ["ttt", "111"] },
-        { "note": "The machine plays the cube well. Esc brings back the @." }
+        { "p": "The machine thinks of four digits. Begin at the @ on the paper." },
+        { "steps": [
+          "Type moo and press Enter. At WRU? (who are you?) type your name and press Enter.",
+          "NAME NOT FOUND; ENTER? comes. Type y and press Enter.",
+          "Wait until READY? has come twice. Then type y and press Enter.",
+          "At the ? type four digits, such as 1234, and press Enter.",
+          "BC=12 is two counts: 1 digit in its place, 2 in a wrong place. Guess again."
+        ] },
+        { "done": "All four are right when a line such as G=6 T=48 comes, and READY? again." },
+        { "note": "At READY? type y for another number. To end the game, press Esc and wait for the @." }
       ]
     }
   ]
