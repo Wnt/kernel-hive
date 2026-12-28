@@ -234,6 +234,11 @@ def _validate_top(front: dict[str, Any], path: Path) -> None:
             raise PosterError(f"{path}: {label} explains itself; say it in the text or leave it out: {value!r}")
         if label == "Programs" and value.count(",") > 2:
             raise PosterError(f"{path}: Programs names at most three")
+    rows = {label: value.lower() for label, value in facts}
+    programs = [name.strip() for name in rows["Programs"].split(",")] if rows["Programs"] != "none" else []
+    for name in programs:
+        if programs.count(name) > 1 or name in rows["System"] or name in rows["Web browser"]:
+            raise PosterError(f"{path}: {name!r} stands twice; a program is named in one row only")
 
 
 def _validate_image_src(src: str, where: str) -> None:

@@ -141,6 +141,9 @@ class PosterTopTests(unittest.TestCase):
             ("Family: Test computers", "Lineage: Test One"),
             ("  - Memory: 64 KB\n", ""),
             ("Programs: Write, Paint", "Programs: Write, Paint, Draw, Count"),
+            ("System: Test System 1.0", "System: Test System 1.0, Write"),
+            ("Web browser: None", "Web browser: Paint 2.0"),
+            ("Programs: Write, Paint", "Programs: Write, write"),
         ):
             with self.subTest(new=new), self.assertRaises(PosterError):
                 self._load(POSTER_MD_TOP.replace(old, new))

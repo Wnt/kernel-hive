@@ -7,7 +7,7 @@ facts:
   - Processor: Motorola 68030, 25 MHz
   - Memory: 16 MB
   - System: Domain/OS SR10.4.1
-  - Programs: Display Manager, Aegis shell
+  - Programs: Aegis shell, process display
   - Web browser: None
 hero: /posters/domainos/desktop.webp
 images:

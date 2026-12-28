@@ -33,6 +33,8 @@ The page itself puts an eighth, **Machine**, first when the hall knows which har
 
 - A fact is a name or a number. No sentence, dash, arrow, bracket or explanation.
 - "None, the web came later" is an explanation. "None" is enough.
+- A program is named in one row only. **System** holds the operating system and nothing that runs on it, **Programs** holds
+  what one opens on it, and a browser is only in **Web browser**.
 - Family trees, version histories and prices go in the text, if anywhere.
 
 ## A card in the hall
