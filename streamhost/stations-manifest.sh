@@ -984,8 +984,7 @@ emit amigaos35 \
   "$T/amigaos35/station.env.fixture"
 
 # aix432 (slot 171) — IBM AIX 4.3.3 / CDE on an emulated RS/6000 7020 (40p):
-#   qemu-system-ppc from the kernel-hive QEMU fork branch aix432-s3, installed
-#   to /opt/qemu-ppc-s3 (pve-qemu ships no ppc target that can do this). TCG
+#   qemu-system-ppc of the museum QEMU (docs/lab/MUSEUM-QEMU.md). TCG
 #   only. The display is a Matrox MGA model written FOR this station and
 #   claimed by AIX as the IBM GXT130P (mg21); the machine boots the GENUINE
 #   IBM 40p boot ROM, whose PReP residual data is what brings up gxme0/rcm0/
