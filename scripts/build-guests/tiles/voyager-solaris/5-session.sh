@@ -8,7 +8,7 @@ Dtwm*ws1*backdrop*image: NoBackdrop
 Dtwm*ws2*backdrop*image: NoBackdrop
 Dtwm*ws3*backdrop*image: NoBackdrop
 X
-cat /usr/dt/config/C/sys.resources | sed 's/^dtsession.saverTimeout:.*/dtsession*saverTimeout: 0/;s/^dtsession.lockTimeout:.*/dtsession*lockTimeout: 0/' >>/etc/dt/config/C/sys.resources
+sed 's/^dtsession.saverTimeout:.*/dtsession*saverTimeout: 0/;s/^dtsession.lockTimeout:.*/dtsession*lockTimeout: 0/' /usr/dt/config/C/sys.resources >>/etc/dt/config/C/sys.resources
 rm -rf /.dt/sessions/* /.dt/startlog
 cat >/.dt/sessions/sessionetc <<'X'
 #!/bin/ksh
