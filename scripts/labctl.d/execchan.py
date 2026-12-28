@@ -125,6 +125,16 @@ def exec_raw(argv):
         if "--timeout" in argv[2:]:
             timeout = float(argv[argv.index("--timeout") + 1])
         sys.exit(qgaexec.finish(qgaexec.run(c["dir"], cmdline, timeout)))
+    if kind == "telnet_su" and port:
+        # nextstep: telnet as exec_user, then su.
+        # Extra argv passes through (--timeout).
+        import shexec
+        import suexec
+
+        timeout = shexec.DEFAULT_TIMEOUT
+        if "--timeout" in argv[2:]:
+            timeout = float(argv[argv.index("--timeout") + 1])
+        sys.exit(shexec.finish(suexec.run(c["exec_host"], port, c["exec_user"], cmdline, timeout)))
     if kind == "warpd_e" and port:
         # real captured exec over warpd's 'E' verb (gexec.py frames the reply and
         # exits with the guest's exit code). exec_host tells gexec.py where warpd

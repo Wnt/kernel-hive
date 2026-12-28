@@ -31,13 +31,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 23,
+      "exec_host": "10.99.0.25",
+      "exec_kind": "telnet_su",
+      "exec_user": "me",
       "exec_key": null,
       "console": "x11",
       "udp_port": 54134,
-      "notes": "HOST-NATIVE since 2026-08-25: the museum's fork of Previous runs on the host as an unprivileged account under SDL's dummy video/audio drivers -- no captured Debian, no QEMU, no QMP, no X server, no window. Frames IFB1 shm, input mamectl/1, audio FIFO. `labctl exec` has no channel here: the NeXT's own exec is telnet to the guest on the retronet, driven by scripts/build-guests/nextstep-nstel.py with NSTEL_HOST=10.99.0.25 NSTEL_PORT=23 (log in as `me`, which su's for you; both are passwordless). Reset is a CRIU restore of the golden, ~3 s; see docs/guests/nextstep.md."
+      "notes": "HOST-NATIVE since 2026-08-25: the museum's fork of Previous runs on the host as an unprivileged account under SDL's dummy video/audio drivers -- no captured Debian, no QEMU, no QMP, no X server, no window. Frames IFB1 shm, input mamectl/1, audio FIFO. `labctl exec` is telnet to the guest on the retronet, as `me` and then su, into /bin/sh (telnet_su, scripts/labctl.d/suexec.py). It is outside the window server's session: no GUI program starts from it. Reset is a CRIU restore of the golden, ~3 s; see docs/guests/nextstep.md."
     }
   },
   "render": {

@@ -427,17 +427,11 @@ seconds after launch, covering the daemon's own start-up grace.
   real paths, make a `vmbr-rn` bridge inside, and run the launcher there. PID 1 of
   the namespace must reap children (a shell loop, not `sleep`), or the second
   restore fails with `Can't fork … File exists`.
-- **`labctl exec nextstep` has no channel here.** The NeXT's own exec is telnet,
-  `me` (no password) then `su` (no password), driven by
-  `scripts/build-guests/nextstep-nstel.py`:
-
-  ```bash
-  ssh lab 'NSTEL_HOST=10.99.0.25 NSTEL_PORT=23 \
-    python3 /data/kernel-hive/scripts/build-guests/nextstep-nstel.py me "hostname"'
-  ```
-
-  Root's shell is `csh`: every command is one line and `2>&1` is a syntax error
-  there. `ping` takes no `-c` — it is `ping host [datasize] [npackets]`. GUI apps
+- **`labctl exec nextstep "<cmd>"`** is telnet as `me`, then `su`, then
+  `/bin/sh` (`exec_kind: telnet_su`, `scripts/labctl.d/suexec.py`). Nothing was
+  added to the guest for it. `scripts/build-guests/nextstep-nstel.py` is the
+  older client of the bake scripts; there root's shell is `csh`, every command
+  is one line and `2>&1` is a syntax error. `ping` takes no `-c` — it is `ping host [datasize] [npackets]`. GUI apps
   cannot be launched from it (`DPS client library error: Could not form
   connection`): a telnet login is not in the console session's window-server
   namespace.
