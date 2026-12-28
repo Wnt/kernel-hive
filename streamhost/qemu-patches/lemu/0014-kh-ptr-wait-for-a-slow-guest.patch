@@ -1,0 +1,122 @@
+kernel-hive: kh-ptr: with reject-short, wait for a slow guest
+
+The loop counted fixed windows for the guest to act on its mouse. Right after a
+restore on a busy host a guest takes longer than that, up to seconds: it then read
+the kick and the drive back to the corner in one go, a pointer that began in the
+corner (c3700's checkpoint) was never seen to move, and homing ran to its bound,
+with every move and button edge of the visitor waiting behind it. Reproduced with
+the station's own disk and daemon on a fifth of a core: the pointer stayed in the
+corner over five restores, as on the server on 2026-12-28.
+
+With reject-short=on: kick once and wait until it shows, the other way after 128
+windows; remember how long that took, and let "still" follow it; nudge a pointer
+that is hidden while homing. Without reject-short nothing changes.
+
+--- a/hw/display/kh-ptr.c
++++ b/hw/display/kh-ptr.c
+@@ -55,6 +55,7 @@
+     int ptr_rxlen;
+ 
+     uint32_t ptr_window_ms;
++    int ptr_lag;                /* windows the guest took to show a motion */
+     uint32_t ptr_deadband;
+     uint32_t ptr_move_step;
+     uint32_t ptr_tries;
+@@ -115,6 +116,7 @@
+ #define PTR_SPRITE_MAX      64      /* hotspot must live in here */
+ #define PTR_HOME_STILL      3       /* windows of stillness that mean "pinned" */
+ #define PTR_HOME_MAX_WIN    96      /* give-up bound, NOT a success criterion  */
++#define PTR_HOME_KICK_WIN   128     /* reject-short: windows between two kicks */
+ #define PTR_INFL_DECAY      2       /* in-flight halves each window            */
+ #define PTR_OSC_LIMIT       6
+ /*
+@@ -365,7 +367,19 @@
+  * stillness from the very first window, never satisfy proof-of-motion, and burn
+  * its whole budget before honestly reporting "I do not know". One kick outward
+  * makes the subsequent stillness mean something.
++ */
++/*
++ * Windows of stillness that mean the guest has passed every count. A guest on a
++ * busy host takes seconds to read its mouse, so this follows the lag measured
++ * by the last kick; "still" is the least.
+  */
++static int khptr_still(KHPtrState *s)
++{
++    return MAX((int)s->ptr_still,
++               s->ptr_reject_short ? MIN(s->ptr_lag, 4 * PTR_HOME_MAX_WIN)
++                                   : 0);
++}
++
+ static void khptr_home_kick(KHPtrState *s)
+ {
+     int x, y, step = (int)s->ptr_move_step;
+@@ -379,12 +393,30 @@
+     }
+     if (s->ptr_home_kick > 0 &&
+         (x != s->ptr_home_lx || y != s->ptr_home_ly)) {
++        s->ptr_lag = s->ptr_home_kick;
+         s->ptr_home_state = PTR_HOME_RUN;   /* it moved; now home for real */
+         s->ptr_home_win = 0;
+         s->ptr_home_still = 0;
+         s->ptr_home_moved = false;
+         return;
+     }
++    if (s->ptr_reject_short && s->ptr_linear &&
++        s->ptr_home_kick < PTR_HOME_KICK_WIN * 8) {
++        /*
++         * One kick, then wait until it shows. A slow guest reads the kick and
++         * the drive back to the corner in one go, and a pointer that began in
++         * the corner is then never seen to move. The next kick goes the other
++         * way: this one may have been against the far corner.
++         */
++        if (s->ptr_home_kick % PTR_HOME_KICK_WIN == 0) {
++            step = s->ptr_home_kick / PTR_HOME_KICK_WIN % 2 ? -step : step;
++            khptr_inject(s, step, step);
++        }
++        s->ptr_home_kick++;
++        s->ptr_home_lx = x;
++        s->ptr_home_ly = y;
++        return;
++    }
+     if (++s->ptr_home_kick >= 16) {
+         s->ptr_home_state = PTR_HOME_RUN;   /* proceed; RUN still proves motion */
+         s->ptr_home_win = 0;
+@@ -403,6 +435,10 @@
+     bool at_corner, changed;
+ 
+     if (!khptr_reading(s, &x, &y)) {
++        /* Hidden with nothing on its way, it would stay so: move it */
++        if (s->ptr_reject_short && ++s->ptr_blind % PTR_HOME_KICK_WIN == 0) {
++            khptr_inject(s, -4, -4);
++        }
+         return;
+     }
+     changed = s->ptr_home_win > 0 &&
+@@ -436,7 +472,7 @@
+      */
+     if (s->ptr_reject_short && (x > 0 || y > 0)) {
+         at_corner = false;
+-        if (s->ptr_home_still && s->ptr_home_still % (int)s->ptr_still == 0) {
++        if (s->ptr_home_still && s->ptr_home_still % khptr_still(s) == 0) {
+             khptr_inject(s, -MAX(x, 0) - PTR_SPRITE_MAX,
+                          -MAX(y, 0) - PTR_SPRITE_MAX);
+         }
+@@ -462,7 +498,8 @@
+         return;
+     }
+     if (++s->ptr_home_win >=
+-        PTR_HOME_MAX_WIN * (s->ptr_reject_short ? 4 : 1)) {
++        PTR_HOME_MAX_WIN * (s->ptr_reject_short ? 4 : 1) +
++        4 * (khptr_still(s) - (int)s->ptr_still)) {
+         /* Never converged. Say "I do not know" instead of inventing a number. */
+         s->ptr_hot_x = s->ptr_hot_y = 0;
+         s->ptr_hot_exact = false;
+@@ -613,7 +650,7 @@
+     }
+     s->ptr_last_x = x;
+     s->ptr_last_y = y;
+-    if (s->ptr_wait < (int)s->ptr_still) {
++    if (s->ptr_wait < khptr_still(s)) {
+         return;
+     }
+     s->ptr_wait = 0;
