@@ -1,4 +1,11 @@
-# Patch numbers are ALLOCATED, not taken
+# QEMU patches
+
+**New work goes to branch `museum` of [github.com/Wnt/qemu](https://github.com/Wnt/qemu), as a commit
+there, not as a patch file here.** That branch carries every patch below, LEMU, the Power Mac G5 and the
+M477 printer on one current QEMU; see [MUSEUM-QEMU.md](../../docs/lab/MUSEUM-QEMU.md). The files here
+stay for as long as a station runs one of the older builds. The rest of this page is about those builds.
+
+## Patch numbers are allocated, not taken
 
 Claim your number from the table below before you write a patch. Do **not** take
 "the next free one" by listing the directory — that is check-then-create, and it
