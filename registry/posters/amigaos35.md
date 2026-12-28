@@ -12,8 +12,8 @@ facts:
 hero: /posters/amigaos35/desktop.webp
 images:
   - src: /posters/amigaos35/desktop.webp
-    alt: A grey desktop with a blue frame, a red arrow and three icons called Ram Disk, System and AWeb-II
-    caption: The line at the top shows how much memory is free, in bytes.
+    alt: A grey desktop with a blue frame, a red arrow and five icons, among them a web browser drawn as a spider in its web
+    caption: AWeb-II is the web browser. The red and white ball on the hard disk's icon comes from Boing, a demo of 1984 that showed what an Amiga could do.
 ---
 
 When AmigaOS 3.5 went on sale in October 1999, there had been nothing new for the Amiga in more than five years, by the company's own count. It was an upgrade on CD for people who already had the computer, made with a German firm, Haage & Partner. With it an Amiga could use bigger hard disks, browse the web and send e-mail.

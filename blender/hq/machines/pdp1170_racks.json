@@ -716,6 +716,18 @@
    ],
    "rotY": 0,
    "screen": true
+  },
+  {
+   "model": "rl02k_packs",
+   "pos": [
+    0,
+    1.827,
+    -0.04
+   ],
+   "rotY": 0,
+   "stations": [
+    "decos"
+   ]
   }
  ]
 }

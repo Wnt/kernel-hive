@@ -216,7 +216,7 @@
       "dtterm",
       "Pidgin"
     ],
-    "blurb": "A flat Sun server for the rack, here with a screen and the CDE desktop of Solaris 9. The management console, a web browser, a messenger, a process list and a terminal are already open.",
+    "blurb": "You’re the administrator of this server. Explore the tree in its Management Console, or chat with HiveBot in Pidgin.",
     "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is a Sun Ultra 5/10, a workstation with the same family of processor. On the museum's own network: Firefox opens the old web, Pidgin finds HiveBot, and lp prints on the museum's HP printer."
   },
   "emulator": {

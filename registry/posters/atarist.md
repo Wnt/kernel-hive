@@ -12,8 +12,8 @@ facts:
 hero: /posters/atarist/desktop.webp
 images:
   - src: /posters/atarist/desktop.webp
-    alt: A grey desk in black and white, with icons for programs and disks, a trash can and a printer
-    caption: EmuTOS, the system that draws this desk, is a free one begun in 2001.
+    alt: A grey desk in black and white, with four programs, two disks, a trash can and a printer
+    caption: Double-click MASTERTRACKS to write music. EmuTOS, the system that draws this desk, is a free one begun in 2001.
 ---
 
 You may hear this computer before you get to it. The tune comes from a synthesizer, a Roland MT-32, and the Atari tells it which notes to play. They are joined through a socket called MIDI. Hardly any other home computer had one built in. The German band Tangerine Dream took six Ataris on tour in 1988.

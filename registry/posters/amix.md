@@ -12,7 +12,7 @@ facts:
 hero: /posters/amix/desktop.webp
 images:
   - src: /posters/amix/desktop.webp
-    alt: A blue desktop with an empty white command window, a calculator with rounded buttons and a round clock
+    alt: A blue desktop with a command window, a text editor, a calculator with rounded buttons and a round clock
     caption: The small triangle at the left of each title bar belongs to a style called OPEN LOOK.
 ---
 

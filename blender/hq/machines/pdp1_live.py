@@ -1,11 +1,13 @@
 """What works on the PDP-1: the 119 lamps of the operator panel, the 49 of the in-out panel above it, the panel's switches but POWER, six
-levers of its ledge, and the typewriter's paper, on which the hall lays the station's own (docs/lab/HQ-LIVE-PARTS.md).
+levers of its ledge, four of the paper tapes in the rack, and the typewriter's paper, on which the hall lays the station's own (docs/lab/HQ-LIVE-PARTS.md).
 Sources: pdp1.sources.md, "Lamps and switches".
 
 Bits have DEC's numbers: 0 is the leftmost and most significant one, 17 the last. The program counter and the memory address have 12
 bits, 6 to 17; bits 2 to 5 are their extensions, the EPC and EMA of the manual. Order: row by row, as the emulator tells them."""
 
 import math
+
+from machines import pdp1_layout as lay
 
 LIT = "#ffb75a"  # an incandescent bulb behind a cream lens, from a photo of the running machine
 
@@ -94,6 +96,9 @@ def ledge():
     }
 
 
+# the station's four tapes in the rack over the reader: one lifts out a little when it is taken
+TAPES = {f"button_tape_{i + 1}": {"name": f"Paper tape: {t}", "press": (0, -4, 26)} for i, t in lay.TAPES.items()}
+
 FOOT = {"lever": 6, "button": 12}  # corners of the ring in which one begins: its middle is the pivot
 
 
@@ -112,10 +117,11 @@ def controls(groups, down):
             if name := ob.pop("control", None):
                 found.setdefault(name, (group, []))[1].append(ob)
     out = {}
-    for name, about in (levers(down) | ledge() | {f"lamp_{n}": {"on": LIT} for n in LAMPS}).items():
+    for name, about in (levers(down) | ledge() | TAPES | {f"lamp_{n}": {"on": LIT} for n in LAMPS}).items():
         group, obs = found.pop(name)
         co = [v.co for v in obs[0].data.vertices]
-        if foot := FOOT.get(name.split("_")[0]):
+        foot = None if name in TAPES else FOOT.get(name.split("_")[0])
+        if foot:
             at = tuple(sum(c[i] for c in co[:foot]) / foot for i in range(3))
         else:
             at = tuple((min(c[i] for c in co) + max(c[i] for c in co)) / 2 for i in range(3))
