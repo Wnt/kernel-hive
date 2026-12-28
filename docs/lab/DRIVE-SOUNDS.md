@@ -1,6 +1,6 @@
 # The sound of the drives
 
-In the 3D hall a visitor hears the floppy and hard disk drives of a machine at work. Every sound is cut from a
+In the 3D hall a visitor hears the floppy, hard disk and CD drives of a machine at work. Every sound is cut from a
 recording of a real drive; nothing is synthesised, and the server sends no audio for it. Six drives are heard as they
 were recorded. For the others no free recording exists: each is derived from a recorded relative, with its own speeds,
 frame and case ([Every machine its own sound](#every-machine-its-own-sound)).
@@ -41,6 +41,7 @@ The choice stays in the browser (`museumSound.ts`, and `spa/src/three/hush.ts`, 
 | `step`, `pace` | one step of the head, for each track or one for all; seconds between the steps of a longer way |
 | `seek` | whole ways over `tracks` tracks, inwards (`up`) and outwards (`down`) |
 | `one` | single short movements, chosen at random |
+| `open`, `close` | the tray of a CD drive, heard when the guest moves it |
 | `go`, `land` | the arm of a hard disk leaves and arrives |
 
 `machines.ts` names the kit of each drive of each type of machine, and its stations. A machine that is not there is silent, because it
@@ -57,6 +58,7 @@ the kit in `machines.ts`; a test fails when a kit is left over or two machines s
 | Key | What it does | Where the number comes from |
 |---|---|---|
 | `rpm` | the hum of a hard disk runs faster or slower than recorded | the drive's data where the drive is known, else usual for its year |
+| `turn` | how fast a disc turns beside that of the recorded CD drive | an estimate, in the order of the years |
 | `seek` | when the arm lands, for the next track and on average | as above |
 | `step` | milliseconds between the steps of a diskette drive's head | as above |
 | `head` | the pitch of the head: a slow, heavy arm lower, a light one higher | an estimate, in the order of the seek times |
@@ -108,6 +110,7 @@ by its kind or year is an estimate, and so are its numbers.
 | SAM Coupe | fd1 | Citizen slim drive | `format35` | derived | 6 ms a step | 1.16, 2990 |
 | FM TOWNS | fd0 | 1.2 MB drive | `teacfd235a` | derived | 3 ms a step | 1, 1810 |
 | FM TOWNS | fd1 | 1.2 MB drive | `teacfd235a` | derived | 3 ms a step | 0.95, 2080 |
+| FM TOWNS | cd | single speed drive | `cdrom` | derived | turns 0.75 times as fast | 0.82, 300 |
 | Kaypro II | fd0 | Tandon TM100-1 | `fd55` | derived | 6 ms a step | 0.82, 300 |
 | Kaypro II | fd1 | Tandon TM100-1 | `fd55` | derived | 6 ms a step | 0.78, 340 |
 | TRS-80 Model III | fd0 | Tandon, 40 tracks | `sa400` | derived | 6 ms a step | 1.22, 2600 |
@@ -127,46 +130,72 @@ by its kind or year is an estimate, and so are its numbers.
 | Compaq Deskpro 2000 | hd | WD Caviar 23200 | `wd102aa` | derived | 5400 rpm, seeks 2 to 11 ms | 0.83, 3800 |
 | Gateway 2000 | fd0 | 1.44 MB drive | `samsungsfd321` | derived | 3 ms a step | 1.22, 2600 |
 | Gateway 2000 | hd | IDE disk of 1995 | `hdddosbox` | derived | 4500 rpm, seeks 3 to 11 ms | 1.15, 3800 |
+| Gateway 2000 | cd | drive of 1995 | `cdrom` | derived | turns 0.95 times as fast | 0.89, 2030 |
 | BeBox | fd0 | 1.44 MB drive | `eib35` | derived | 3 ms a step | 1, 2600 |
 | BeBox | hd | Quantum Fireball | `wd102aa` | derived | 5400 rpm, seeks 3 to 12 ms | 0.7, 350 |
+| BeBox | cd | drive of 1995 | `cdrom` | derived | turns 1 times as fast | 0.9, 490 |
 | IBM PC 300PL | fd0 | 1.44 MB drive | `alps` | derived | as recorded | 0.82, 300 |
 | IBM PC 300PL | hd | IBM Deskstar DPTA-373420 | `deskstar` | derived | 7200 rpm, seeks 2.2 to 9 ms | 0.7, 350 |
+| IBM PC 300PL | cd | drive of 1999 | `cdrom` | derived | turns 1.3 times as fast | 1.08, 1340 |
 | Dell Dimension XPS T500 | fd0 | 1.44 MB drive | `necfd1231a` | derived | 3 ms a step | 1.22, 2600 |
 | Dell Dimension XPS T500 | hd | IDE disk of 1999 | `toshibahdwr` | derived | 7200 rpm, seeks 2 to 9 ms | 0.75, 910 |
+| Dell Dimension XPS T500 | cd | drive of 1999 | `cdrom` | derived | turns 1.38 times as fast | 1.15, 420 |
 | Compaq Presario 5000 | fd0 | 1.44 MB drive | `samsungsfd321` | derived | 3 ms a step | 0.82, 300 |
 | Compaq Presario 5000 | hd | IDE disk of 2000 | `wd102aa` | derived | 5400 rpm, seeks 2 to 9.5 ms | 1.18, 2090 |
+| Compaq Presario 5000 | cd | DVD drive | `cdrom` | derived | turns 1.32 times as fast | 1.1, 330 |
 | Compaq Deskpro EN | fd0 | 1.44 MB drive | `necfd1231b` | derived | 3 ms a step | 1, 1270 |
 | Compaq Deskpro EN | hd | Seagate Barracuda ATA III | `deskstar` | derived | 7200 rpm, seeks 1.2 to 8.9 ms | 0.94, 490 |
+| Compaq Deskpro EN | cd | drive of 2000 | `cdrom` | derived | turns 1.35 times as fast | 1.11, 750 |
 | Dell Dimension 8100 | fd0 | 1.44 MB drive | `necfd1231c` | derived | 3 ms a step | 1, 1810 |
 | Dell Dimension 8100 | hd | IDE disk of 2001 | `toshibahdwr` | derived | 7200 rpm, seeks 1.5 to 9 ms | 0.7, 350 |
+| Dell Dimension 8100 | cd | drive of 2001 | `cdrom` | derived | turns 1.45 times as fast | 1.22, 1230 |
 | HP Compaq dc5800 | hd | SATA disk of 2008 | `toshibahdwr` | derived | 7200 rpm, seeks 1 to 8.5 ms | 0.8, 2360 |
+| HP Compaq dc5800 | cd | DVD drive | `cdrom` | derived | turns 1.42 times as fast | 1.2, 540 |
 | Siemens SIMATIC Microbox PC | hd | 2.5 inch disk | `wd102aa` | derived | 5400 rpm, seeks 2 to 12 ms | 0.76, 1150 |
 | Compaq ProLiant DL380 | fd0 | 1.44 MB drive | `teacfd235c` | derived | 3 ms a step | 1.22, 2600 |
 | Compaq ProLiant DL380 | hd | SCSI disk | `toshibahdwr` | derived | 10000 rpm, seeks 0.6 to 5.2 ms | 1.22, 3800 |
+| Compaq ProLiant DL380 | cd | slim drive | `cdrom` | derived | turns 1.12 times as fast | 0.94, 630 |
 | IBM RS/6000 40P | fd0 | 1.44 MB drive | `necfd1231a` | derived | 3 ms a step | 0.82, 300 |
 | IBM RS/6000 40P | hd | SCSI disk | `wd102aa` | derived | 5400 rpm, seeks 2 to 10 ms | 0.99, 2820 |
+| IBM RS/6000 40P | cd | Toshiba XM-4101B | `cdrom` | derived | turns 0.82 times as fast | 0.85, 1580 |
 | Macintosh Quadra 800 | hd | SCSI disk of 1993 | `hdddosbox` | derived | 4500 rpm, seeks 3 to 12 ms | 1.04, 1370 |
+| Macintosh Quadra 800 | cd | double speed drive with a caddy | `cdrom` | derived | turns 0.85 times as fast | 0.86, 380 |
 | Power Macintosh G3 All-in-One | hd | Quantum Fireball SE | `wd102aa` | derived | 5400 rpm, seeks 2 to 9.5 ms | 1.4, 1550 |
+| Power Macintosh G3 All-in-One | cd | drive of 1998 | `cdrom` | derived | turns 1.18 times as fast | 0.99, 810 |
 | Power Mac G4 | hd | IDE disk of 2000 | `deskstar` | derived | 7200 rpm, seeks 2 to 9 ms | 0.77, 970 |
+| Power Mac G4 | cd | DVD drive | `cdrom` | derived | turns 1.24 times as fast | 1.03, 1040 |
 | Power Mac G4 Cube | hd | IDE disk of 2000 | `wd102aa` | derived | 5400 rpm, seeks 2 to 9.5 ms | 1.28, 470 |
+| Power Mac G4 Cube | cd | slot drive | `cdrom` | derived | turns 1.15 times as fast | 0.96, 1450 |
 | Power Mac G5 | hd | SATA disk of 2005 | `toshibahdwr` | derived | 7200 rpm, seeks 1 to 8.5 ms | 0.86, 440 |
+| Power Mac G5 | cd | DVD writer | `cdrom` | derived | turns 1.4 times as fast | 1.17, 960 |
 | Xserve | hd | SATA disk of 2007 | `toshibahdwr` | derived | 7200 rpm, seeks 1 to 8.5 ms | 1.06, 560 |
+| Xserve | cd | slim drive | `cdrom` | derived | turns 1.16 times as fast | 0.97, 350 |
 | NeXTstation | hd | Seagate ST1480N | `hdddosbox` | derived | 4412 rpm, seeks 2.5 to 14 ms | 0.7, 350 |
 | Sony NEWS | fd0 | Sony drive | `ps1fd35` | derived | 3 ms a step | 1.22, 2600 |
 | Sony NEWS | hd | Seagate ST1480N | `hdddosbox` | derived | 4412 rpm, seeks 2.5 to 14 ms | 0.77, 970 |
 | SGI Indy | hd | SCSI disk of 1993 | `wd102aa` | derived | 5400 rpm, seeks 2 to 10.5 ms | 0.91, 860 |
 | SGI O2 | hd | SCSI disk of 1996 | `deskstar` | derived | 7200 rpm, seeks 1 to 9 ms | 0.85, 2700 |
+| SGI O2 | cd | drive of 1996 | `cdrom` | derived | turns 1.02 times as fast | 0.91, 1130 |
 | SGI Octane | hd | SCSI disk of 1997 | `deskstar` | derived | 7200 rpm, seeks 1 to 8.5 ms | 1.04, 1370 |
 | SGI Fuel | hd | SCSI disk of 2002 | `toshibahdwr` | derived | 10000 rpm, seeks 0.6 to 5 ms | 1.31, 720 |
+| SGI Fuel | cd | DVD drive | `cdrom` | derived | turns 1.28 times as fast | 1.06, 580 |
 | SPARCstation 5 | hd | SCSI disk of 1994 | `wd102aa` | derived | 5400 rpm, seeks 2 to 10 ms | 1.08, 640 |
+| SPARCstation 5 | cd | Toshiba XM-4101B | `cdrom` | derived | turns 0.8 times as fast | 0.83, 690 |
 | Sun Ultra 20 | hd | SATA disk of 2005 | `toshibahdwr` | derived | 7200 rpm, seeks 1 to 8.5 ms | 0.92, 1150 |
+| Sun Ultra 20 | cd | DVD writer | `cdrom` | derived | turns 1.41 times as fast | 1.18, 2200 |
 | Sun Ultra 45 | hd | SATA disk of 2006 | `toshibahdwr` | derived | 7200 rpm, seeks 1 to 8.5 ms | 0.99, 2990 |
+| Sun Ultra 45 | cd | slot drive | `cdrom` | derived | turns 1.36 times as fast | 1.13, 1720 |
 | Sun Ultra 80 | hd | SCSI disk of 1999 | `toshibahdwr` | derived | 10000 rpm, seeks 0.6 to 5.5 ms | 1.14, 1460 |
 | Sun Blade 1000 | hd | 18 GB Fibre Channel disk | `deskstar` | derived | 10000 rpm, seeks 0.6 to 5.5 ms | 1.15, 3800 |
+| Sun Blade 1000 | cd | DVD drive | `cdrom` | derived | turns 1.22 times as fast | 1.02, 450 |
 | Sun Fire V120 | hd | Seagate ST336607LC | `deskstar` | derived | 10000 rpm, seeks 0.4 to 4.7 ms | 1.4, 1920 |
+| Sun Fire V120 | cd | slim drive | `cdrom` | derived | turns 1.1 times as fast | 0.93, 2600 |
 | HP B160L | hd | SCSI disk of 1996 | `hdddosbox` | derived | 5400 rpm, seeks 2 to 10 ms | 1.27, 690 |
+| HP B160L | cd | drive of 1996 | `cdrom` | derived | turns 0.92 times as fast | 0.87, 880 |
 | HP workstation c3700 | hd | IBM Ultrastar | `deskstar` | derived | 10000 rpm, seeks 0.6 to 4.9 ms | 1.27, 690 |
+| HP workstation c3700 | cd | DVD drive | `cdrom` | derived | turns 1.25 times as fast | 1.05, 2390 |
 | AlphaServer ES40 | hd | SCSI disk of 1998 | `hdddosbox` | derived | 7200 rpm, seeks 1 to 8 ms | 1.4, 1920 |
+| AlphaServer ES40 | cd | drive of 1999 | `cdrom` | derived | turns 1.2 times as fast | 1, 1870 |
 | IBM System p5 550Q | hd | SCSI disk of 2005 | `toshibahdwr` | derived | 10000 rpm, seeks 0.4 to 4.7 ms | 1.4, 1860 |
 | Apollo workstation | hd | ESDI disk | `ps1` | derived | 3600 rpm, seeks 5 to 18 ms | 1.4, 780 |
 
@@ -180,6 +209,7 @@ by its kind or year is an estimate, and so are its numbers.
 | `bbc525` | 5.25" drive of a BBC Micro | [github.com/mattgodbolt/jsbeeb](https://github.com/mattgodbolt/jsbeeb) | GPL-3.0 |
 | `bem35` | 3.5" drive | [github.com/stardot/b-em](https://github.com/stardot/b-em) | GPL-2.0 |
 | `bem525` | 5.25" drive | [github.com/stardot/b-em](https://github.com/stardot/b-em) | GPL-2.0 |
+| `cdrom` | CD-ROM drive | [github.com/barotto/IBMulator](https://github.com/barotto/IBMulator) | GPL-3.0 |
 | `cpc3` | Amstrad CPC 6128, 3" | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File:CPC6128_loading_Turbo_Esprit_from_floppy_disk.flac) | CC BY-SA 4.0 |
 | `deskstar` | IBM Deskstar, a defective one | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File:Sound_of_defective_IBM_Deskstar.ogg) | CC BY-SA 3.0 |
 | `disk2` | Alps 2124A, Apple Disk II | [github.com/openemulator/libemulation](https://github.com/openemulator/libemulation) | GPL-3.0 |
@@ -209,6 +239,7 @@ by its kind or year is an estimate, and so are its numbers.
 
 The makers: Trackers-World.NET (Denise), Andrés del Campo (RetroDriveSounds), Shiru (Flopster), Marco Bortolin
 (IBMulator), and on Wikimedia Commons Morn, Darklanlan, TheDragonFire300, AlepouTheFox, Malenki and Eib. The pieces are cut,
-levelled, high-pass filtered and looped. A kit keeps the licence of its recording.
+levelled, high-pass filtered and looped. A kit keeps the licence of its recording
+([NOTICE.md](../../spa/src/museum/drives/kits/NOTICE.md), beside the sounds). A new kit gets a row there too.
 
 Not used: the sounds of 86Box (no clear licence) and `MaverickUK/HDDSynth_Samples` (nine good hard disks, no licence).
