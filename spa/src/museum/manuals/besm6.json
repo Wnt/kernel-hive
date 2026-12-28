@@ -9,7 +9,7 @@
         { "task": "Ask what time it is" },
         { "steps": ["Type VRE and press Enter. The screen shows ВРЕ."] },
         { "done": "The next line begins with ДАТА, the date. After ВРЕМЯ stands the time in Finland." },
-        { "note": "Stuck? Press F6, the button on the desk that sets everything to zero. After some ten seconds the first line is back." }
+        { "note": "Stuck? Or something else on the screen? Press F6 on your keyboard. The machine starts afresh, and after some ten seconds the first line is back." }
       ]
     },
     {
@@ -19,8 +19,8 @@
         { "steps": [
           "Type KRAB and press Enter. Wait for the line with ** К Р А Б **.",
           "Type NA; and press Enter. The ; gives the letter Ч. The machine asks КТО? Who?",
-          "Type 419999 and press Enter. The digits do not show.",
-          "At КЛЮЧ- type 1968, the key, and press Enter. It does not show either.",
+          "Type 419999 and press Enter. The digits do not show, but КЛЮЧ- appears.",
+          "Type 1968, the key, and press Enter. It does not show, and no answer comes.",
           "Type KTL and press Enter."
         ] },
         { "done": "The names of seven programs appear. The first is ВОЛНА." }
@@ -29,27 +29,27 @@
     {
       "heading": "Print a wave, then change it",
       "blocks": [
-        { "p": "Open the library first, as on page 2. ВОЛНА, wave, is a program in Fortran." },
+        { "p": "Begin where page 2 ended, with the names of the programs on the screen. ВОЛНА, wave, is written in Fortran." },
         { "steps": [
-          "Type IMQ VOLNA and press Enter. The Q gives the letter Я.",
-          "Type FOR PAK and press Enter. The machine runs the program, and the big АЦПУ-128 printer prints it.",
-          "Type KZM /0.05/0.01/ and press Enter. That puts 0.01 where 0.05 was.",
+          "Type IMQ VOLNA and press Enter. The Q gives the letter Я. Silence means yes.",
+          "Type FOR PAK and press Enter. ШИФР, the job, appears. Soon the big АЦПУ-128 printer prints the wave.",
+          "Type KZM /0.05/0.01/ and press Enter. It puts 0.01 in place of 0.05, silently.",
           "Type FOR PAK and press Enter again."
         ] },
-        { "done": "A second listing comes out of the printer. Its wave dies away much more slowly." },
-        { "keys": [["IMQ KRUGI", "Rings in shades of grey"], ["IMQ FERZI", "Eight queens on a chessboard"], ["VYD", "Shows the program. Enter: more"]] }
+        { "done": "The printer prints a second wave. It dies away much more slowly." },
+        { "keys": [["IMQ KRUGI", "Then FOR PAK: prints grey rings"], ["IMQ FERZI", "Then FOR PAK: prints eight queens"], ["VYD", "The program on the screen. Enter: next lines"]] }
       ]
     },
     {
       "heading": "Press the buttons on the desk",
       "blocks": [
-        { "p": "The lamps on the desk show what the machine is working on. Three buttons beside them work, and F5, F6 and F7 press them." },
+        { "p": "The lamps on the desk show what the machine is working on. F5 and F7 on your keyboard press buttons beside them." },
         { "steps": [
           "Press F5 and look at the lamps. They stand still: the machine has stopped.",
-          "Press F5 again. The machine goes on as if nothing had been.",
-          "Press F7 and look at the operator's typewriter on its table."
+          "Press F5 again. The lamps flicker again: the machine goes on.",
+          "Press F7: the machine types the date and the time on the operator's typewriter near the lamps."
         ] },
-        { "done": "The typewriter has written the date and the time." }
+        { "done": "They are the last lines on its paper." }
       ]
     },
     {
@@ -62,8 +62,8 @@
           "Type DA, yes, and press Enter. The board appears.",
           "Type 0-2 and press Enter. Your hound goes from place 0 to place 2."
         ] },
-        { "done": "The fox has moved too, and ВАШ ХОД asks for your next move." },
-        { "note": "The hounds may not step back. KONEC, typed twice, ends the game." }
+        { "done": "The fox has moved too, away from place 5. ВАШ ХОД asks for your next move." },
+        { "note": "Hounds go along the lines, never back to the left. To end: KONEC, Enter, and once more KONEC, Enter." }
       ]
     }
   ]
