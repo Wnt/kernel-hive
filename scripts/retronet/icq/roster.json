@@ -188,6 +188,14 @@
       "client": "gaim0599",
       "ssiContacts": "bot",
       "onboarded": false
+    },
+    {
+      "station": "voyager",
+      "uin": "26000",
+      "nick": "voyager",
+      "client": "gaim0599",
+      "ssiContacts": "bot",
+      "onboarded": false
     }
   ]
 }

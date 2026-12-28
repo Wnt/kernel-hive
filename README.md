@@ -308,6 +308,10 @@ straight into the running system.
 
 *The 1990–1994 room, one of eight. The map in the corner shows where you are.*
 
+<a href="https://kernelhive.fi/os/indyr4400"><img src="docs/media/museum-indy.webp" alt="Sitting at the SGI Indy in the museum: the IRIX desktop on its monitor, the blue case below, keyboard and mouse in front" width="100%"></a>
+
+*At the controls of an SGI Indy. The IRIX desktop on its monitor is the running machine.*
+
 <a href="https://kernelhive.fi/os/c64basic"><img src="docs/media/museum-apart.webp" alt="A Commodore 64 taken apart in the museum: case, keyboard, circuit board, shield and screws hang above the desk, with a slider below" width="100%"></a>
 
 *A Commodore 64, taken apart. Drag the slider to put it back together.*
