@@ -450,6 +450,7 @@ export const OS_FAMILY: Record<string, Family> = {
   indyr4400: 'generic',
   fuel: 'generic', // the same IRIX desktop on the Fuel
   octane: 'generic', // the same IRIX desktop on the Octane
+  indigo2: 'generic', // IRIX 4 on the Indigo2
   o2: 'generic', // the same IRIX desktop on the O2
   symbolics: 'generic', // Genera on the Symbolics XL1200: its own keys are F1 to F12
   ninefront: 'plan9',

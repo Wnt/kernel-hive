@@ -234,6 +234,9 @@ const TYPES: Type[] = [
   // SGI Indy
   { stations: 'indyr4400 irix', box: { lid: 6000, ring: 400, level: 0.65 },
     hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10.5], head: 0.91, body: 860, level: 0.63 } },
+  // SGI Indigo2
+  { stations: 'indigo2', box: { lid: 5500, ring: 270, level: 0.6 },
+    hd: { kit: 'hdddosbox', rpm: 5400, seek: [2.5, 11], head: 1.1, body: 2050, level: 0.67 } },
   // SGI O2
   { stations: 'o2', box: { lid: 5500, ring: 700, level: 0.6 },
     hd: { kit: 'deskstar', rpm: 7200, seek: [1, 9], head: 0.85, body: 2700, level: 0.85 },

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
-# build-guests/emulators/build-iris-cross.sh OUT — the Iris of all four SGI
-# stations (indyr4400, o2, octane, fuel) for x86-64 Linux, cross-built in an
+# build-guests/emulators/build-iris-cross.sh OUT — the Iris of the five SGI
+# stations (indyr4400, indigo2, o2, octane, fuel) for x86-64 Linux, cross-built in an
 # arm64 Debian container on a development Mac.
 #
 # The source is the commit build-iris-native.sh pins (IRIS_FORK_PIN on Wnt/iris

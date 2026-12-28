@@ -1,0 +1,11 @@
+#!/bin/sh
+# mICQ gives up when the museum's gateway stops answering it, as after a reset: start it again
+trap '' 2
+while :; do
+  (
+    trap 2
+    exec /usr/local/bin/micq
+  )
+  echo '--- signing in again in 5 seconds ---'
+  sleep 5
+done

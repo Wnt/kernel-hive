@@ -1,0 +1,53 @@
+# SGI Indigo2 — IRIX 4.0.5H under Iris (`indigo2` station)
+
+The museum's Indigo2 (Silicon Graphics, January 1993, teal): MIPS R4400, 128 MB, XZ graphics, with IRIX 4.0.5H, the system from before
+IRIX 5 and the Indigo Magic Desktop. It runs SGI's own Elan demos in DemoBook, NCSA Mosaic and an ICQ client. The 3D hall has its exact model.
+
+- Slot / UDP: `248` / `54248`; the display number `:248` is a label, there is no X server. Container uid base 3735552
+- What runs here: the SGI stations' common build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
+- Network: the retronet at `10.99.0.216`, for the web, ICQ and printing: [`STATION-indigo2.md`](../lab/retronet/STATION-indigo2.md)
+- Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
+- Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
+- Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-cross.sh`; Wnt/iris 15c8429f or later
+- Login: `demos` without a password, logged in when the golden is made. `root` and `guest` have none either
+- State: hidden since 27 December 2026, `/os/indigo2`, until the hall is joined to it
+- Speed on labhost: 12 to 14 frames a second in moving 3D demos on two cores; the first run of each demo is slower, while its code is compiled
+- CPU: the launcher limits its own scope to two cores (`IRIS_CPU_QUOTA`); the daemon is outside that limit
+
+## The machine
+
+Iris profile `indigo2_ip22` with its built-in PROM, and an Express board of model `xz`. With no NVRAM files the PROM boots IRIX by itself to
+the login screen, and the Ethernet address of the configuration goes into the empty EEPROM; so the launcher ships no NVRAM.
+`gio_timeout_aborts = false`: IRIX 4 probes empty slots and does not expect a bus error.
+
+Iris before 15c8429f stops the pointer for ten seconds in every 57: IRIX 4 writes `Compare = 0` at each wrap of the CPU's counter, and Iris
+raised the timer interrupt again on every such write.
+
+`IRIS_IDLE_LOOP` (station.env) is the loop this disk's `/unix` idles in. After a kernel is relinked it must be looked up again, or the
+machine never rests.
+
+The pointer is exact only after a restore, and only over the plain arrow at first: the VC1 keeps the sum of position and hot spot, so the
+launcher names the hot spot of the arrow (17,1). Park the pointer on the arrow for the golden, not on the root window's cross.
+
+IRIX 4 reads the clock chip's year thirty years late, and the emulated chip cannot go back that far. `/etc/rc2.d/S01year` on the disk therefore
+sets the year to 1993 at every boot; the day and the hour are today's.
+
+## The disk
+
+`/data/vms/streamhost/assets/indigo2/disk/irix405-indigo2.raw`, 2 GiB with holes (0.5 GB), its sha256 in the tile script. It is not in this
+repo: it holds SGI's software and the station's ICQ password. Made on the development Mac, once:
+
+1. From the CDs: IRIX 4.0.5H, then SGI's patch CD for the R4400, NFS, the IRIS Development Option 4.1 (the C compiler) and the Elan DemoBook
+   (product `demos`, all but the source code).
+2. `cd /dev; ./MAKEDEV hdsp`: without these nodes there is no sound.
+3. `scripts/indigo2/guest/sources.sh` on the host, its folder to `/usr/people/guest/src`, then the builds and `museum.sh` it names.
+4. A clean shutdown, and the disk is copied with nothing running.
+
+`4DWm*interactivePlacement: false` lets windows open by themselves; the default waits for a click for each one.
+
+## Baking the golden
+
+As on [`o2`](o2.md): a snapshot names the host architecture and the binary, so it is made on labhost, and again after every new binary.
+Start the launcher in a sandbox with `IRIS_STATE=` and `IRIS_STATE_RW=1`. At the login screen double-click the picture `demos`. A welcome with
+sound plays for about forty seconds: wait until it is silent, ICQ has HiveBot online and the compiler rests, park the pointer on the
+shelf and send `SAVEST golden`. `state/jit` keeps the recompiled code between runs: open the demos once with the store writable.
