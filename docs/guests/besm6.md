@@ -51,7 +51,7 @@ back, compares and saves it, and sets the key. KRAB stops with `ОШИБКА М�
 | `ktl` | КТЛ | the catalogue: ВОЛНА, КРУГИ, ФЕРЗИ, АЛГОЛ, МАДЛЕН, КОД, ПРОБА |
 | `imq volna` | ИМЯ ВОЛНА | takes a program, or begins a new one |
 | `vyd`, `vyd 13` | ВЫД | shows its lines, 14 at a time; Enter goes on |
-| `kzm /0.05/0.01/` | КЗМ | puts one text in the place of another |
+| `kzm /0.05/0.01/` | КЗМ | puts one text in the place of another; answers how many: ЗАМЕН 000001 ШТ. |
 | `zam 14`, `vst 14`, `otm 14`, `dop` | ЗАМ, ВСТ, ОТМ, ДОП | replaces, inserts before, deletes a line; adds lines at the end, an empty one ends |
 | `zap` | ЗАП | saves; Enter for no password |
 | `for pak` | ФОР ПАК | hands the program to DISPAK as a job. The file must have the whole job in it, passport and all |
