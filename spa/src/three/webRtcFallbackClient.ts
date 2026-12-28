@@ -5,6 +5,7 @@
 // this class. Recovery owns fresh per-attempt PeerConnections so an ICE failure
 // never requires a page reload.
 
+import { isHushed, onHush } from './hush';
 import { flushNow, logClientEvent } from './clientDebug';
 import { waitForIceGathering } from './iceGathering';
 import { WebRtcFallbackInputClient, type FallbackInputSink } from './webRtcFallbackInput';
@@ -115,6 +116,7 @@ export class WebRtcFallbackClient {
   // audio survives the muted-for-autoplay visible <video>. Owned here so the
   // control handle's setAudioEnabled has one place to reach.
   private audioEl: HTMLAudioElement | null = null;
+  private readonly unhush = onHush(() => this.setAudioEnabled(this.audioOn));
   private audioOn = true;
   private statsTimer = 0;
   private reconnectTimer = 0;
@@ -369,14 +371,14 @@ export class WebRtcFallbackClient {
   private attachAudio(stream: MediaStream) {
     if (this.audioEl) { try { this.audioEl.pause(); this.audioEl.srcObject = null; } catch { /* noop */ } }
     const el = document.createElement('audio');
-    el.autoplay = true; el.muted = !this.audioOn; el.srcObject = stream;
+    el.autoplay = true; el.muted = !this.audioOn || isHushed(); el.srcObject = stream;
     void el.play().catch(() => { /* browser may require another gesture */ });
     this.audioEl = el;
   }
 
   private setAudioEnabled(on: boolean) {
     this.audioOn = on;
-    if (this.audioEl) this.audioEl.muted = !on;
+    if (this.audioEl) this.audioEl.muted = !on || isHushed();
   }
 
   private scheduleReconnect(reason: string) {
@@ -585,13 +587,12 @@ export class WebRtcFallbackClient {
 
   dispose() {
     this.disposed = true;
+    this.unhush();
     this.clearReconnectTimers();
     if (this.statsTimer) { window.clearInterval(this.statsTimer); this.statsTimer = 0; }
     this.closePeer();
-    if (this.audioEl) {
-      try { this.audioEl.pause(); this.audioEl.srcObject = null; } catch { /* noop */ }
-      this.audioEl = null;
-    }
+    if (this.audioEl) { try { this.audioEl.pause(); this.audioEl.srcObject = null; } catch { /* noop */ } }
+    this.audioEl = null;
     const root = globalThis as typeof globalThis & { __kernelHiveWebRtcDebug?: () => WebRtcFallbackSnapshot };
     try { delete root.__kernelHiveWebRtcDebug; } catch { root.__kernelHiveWebRtcDebug = undefined; }
   }

@@ -81,6 +81,9 @@ code draws them. Its width is that of the whole form, pin holes included.
 other library). A page is as wide as the whole paper, not as the printed line, and its dots are square: a
 printer with others has them stretched before. White is paper. 1,000 to 1,700 dots across are enough.
 
+Commodore's small needle printers share their paper, `as_pages/needles.py`: 480 dots a line at 60 to the inch. One on
+the IEEE-488 bus (`cbm8032`) needs the secondary address of each byte, `VICE_PRINTER_RAW_SA=1` in `station.env`.
+
 An emulator that writes a file a page has `"cut": "pages"`, and `file` is the folder: a page is
 laid out at once, and those that follow within `idle` seconds join it.
 

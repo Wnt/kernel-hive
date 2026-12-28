@@ -57,12 +57,11 @@ enum {
 	MARGIN = 32,
 	TILE = 32,
 	NT = WIN/TILE,
-	STRIP = WIN - 30,	/* the line of programs at the bottom */
 	PANELW = 800, PANELH = 448, PANELX = (WIN-PANELW)/2,
 	SMALL = WIN/2,	/* the tube beside the open console */
 	SMALLY = 16,
 	PANELY = SMALLY + SMALL + 14,
-	PAPERX = 74, PAPERW = WIN - 2*PAPERX, PAPERY = 556, PAPERH = STRIP - 6 - PAPERY,
+	PAPERX = 74, PAPERW = WIN - 2*PAPERX, PAPERY = 490, PAPERH = WIN - 24 - PAPERY,
 };
 
 static PDP1 machine, *pdp = &machine;
@@ -74,27 +73,17 @@ static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
 /* --------------------------------------------------------------- programs */
 enum { SPACEWAR, MINSKYTRON, SNOWFLAKE, TYPEWRITER, NPROG };
 static const struct Program {
-	const char *name, *tape, *about;
+	const char *name, *tape;
 	int start;		/* address the tape starts at, set on the ADDRESS switches */
 	int tw;
-	const char *card[2];	/* how it is played, shown while nobody does */
 } programs[NPROG] = {
-	{ "Spacewar!", "spacewar48.rim", "MIT, 1962. Two ships, two players, one keyboard.", 4, 0,
-	  { "NEEDLE, upper right   A D turn   W thrust   S fire   Q hyperspace",
-	    "WEDGE, lower left   J L or arrows turn   I thrust   K fire   U hyperspace" } },
-	{ "Minskytron", "minskytron.rim", "Marvin Minsky. Three circles that disturb each other.", 0500, 0677721,
-	  { "SPACE  a new pattern on the TEST WORD switches",
-	    "C  opens the console: set the 18 switches yourself" } },
-	{ "Snowflake", "snowflake_sa-100.bin", "Moving dots, mirrored and turned into a snow crystal.", 0100, 0,
-	  { "SPACE  flips sense switch 2: it grows from the corners",
-	    "C  opens the console with its lamps and switches" } },
-	{ "Expensive Typewriter", "et.rim", "Steve Piner, 1961. One of the first text editors.", 0, 0,
-	  { "", "" } },
+	{ "Spacewar!", "spacewar48.rim", 4, 0 },	/* MIT, 1962 */
+	{ "Minskytron", "minskytron.rim", 0500, 0677721 },	/* Marvin Minsky */
+	{ "Snowflake", "snowflake_sa-100.bin", 0100, 0 },
+	{ "Expensive Typewriter", "et.rim", 0, 0 },	/* Steve Piner, 1961 */
 };
 static int prog;
-static bool consoleopen, menuopen;
-static int menusel;
-static double lastinput = -1000;
+static bool consoleopen;
 
 /* ---------------------------------------- what pdp1.c wants from the others */
 int doaudio, testmode, dbg_anywp;
@@ -292,7 +281,7 @@ static void fill(int x, int y, int w, int h, u32 c, int a)
 
 typedef struct { int w, h, left, top; u8 *px; } Glyph;
 static FT_Face face;
-static struct { int size; int adv; Glyph g[0x2300]; } fonts[3];
+static struct { int size; int adv; Glyph g[0x2300]; } fonts[1];
 
 static Glyph *glyph(int f, int c)
 {
@@ -321,15 +310,6 @@ static void putch(int f, int c, int x, int y, u32 col, int a)
 				blend(&screen[py*WIN+px], col>>16, col>>8 & 255, col & 255, g->px[j*g->w+i]*a/255);
 		}
 }
-
-static int textw(int f, const char *s) { glyph(f, 'x'); return strlen(s)*fonts[f].adv; }
-static int text(int f, const char *s, int x, int y, u32 col, int a)
-{
-	glyph(f, 'x');
-	for(; *s; s++, x += fonts[f].adv) putch(f, (u8)*s, x, y, col, a);
-	return x;
-}
-static void center(int f, const char *s, int y, u32 col, int a) { text(f, s, (WIN-textw(f, s))/2, y, col, a); }
 
 /* ------------------------------------------------------ the operator's console */
 #define SDL_Texture Image	/* the project's table of lamps and switches */
@@ -701,7 +681,7 @@ static void loadprogram(int n)
 {
 	double t0 = now();
 	prog = n;
-	consoleopen = menuopen = false;
+	consoleopen = false;
 	memset(ship, 0, sizeof ship);
 	setsw(switches, nelem(switches), 0);
 	for(int i = 0; i < (int)nelem(keys); i++) keys[i].state = 0;
@@ -752,7 +732,6 @@ static void loadprogram(int n)
 	flushdpy(&pdp->dpy[0]);
 	fast = false;
 	cleartube();
-	lastinput = -1000;
 	reloaded = true;
 	fprintf(stderr, "pdp1view: %s in %.0f ms, pc %04o\n", programs[n].name, (now()-t0)*1000, pdp->pc);
 }
@@ -812,65 +791,26 @@ static void put(int x, int y, int w, int h)
 	else XPutImage(dpy, win, gc, image, x, y, x, y, w, h);
 }
 
-/* The line at the bottom: a click or a key takes the visitor to a program. */
-static struct { int x0, x1, act; } strip[NPROG+2];
-static bool stripdirty = true;
-
-static void drawstrip(bool bright)
-{
-	static const char *label[NPROG+2] = { "1 Spacewar!", "2 Minskytron", "3 Snowflake", "4 Typewriter", "C Console", "Esc Menu" };
-	int gap = 26, w = -gap;
-	fill(0, STRIP, WIN, WIN-STRIP, 0, 255);
-	for(int i = 0; i < NPROG+2; i++) w += textw(1, label[i]) + gap;
-	for(int i = 0, x = (WIN-w)/2; i < NPROG+2; i++) {
-		bool on = i == prog || i == NPROG && (consoleopen || prog == TYPEWRITER);
-		strip[i].x0 = x - gap/2, strip[i].act = i;
-		x = text(1, label[i], x, STRIP+20, on ? 0x9fc46a : 0x7d8a78, bright ? 255 : on ? 170 : 110);
-		strip[i].x1 = x + gap/2;
-		x += gap;
-	}
-}
-
-enum { MENUX = 170, MENUY = 270, MENUW = WIN-2*MENUX, ROW = 92 };
-static void drawmenu(void)
-{
-	fill(MENUX, MENUY, MENUW, 100+NPROG*ROW+44, 0x10140f, 250);
-	center(0, "DEC PDP-1   the paper tapes", MENUY+48, 0xc8dca8, 255);
-	for(int i = 0; i < NPROG; i++) {
-		int y = MENUY + 80 + i*ROW;
-		char s[80];
-		if(i == menusel) fill(MENUX+16, y, MENUW-32, ROW-10, 0x3c5a2c, 200);
-		snprintf(s, sizeof s, "%d  %s", i+1, programs[i].name);
-		text(0, s, MENUX+36, y+34, i == menusel ? 0xf0ffd8 : 0xb8c8a0, 255);
-		text(2, programs[i].about, MENUX+80, y+62, 0x93a184, 255);
-	}
-	center(2, "1 to 4, or the arrows and Enter, or a click.  Esc goes back.", MENUY+100+NPROG*ROW+18, 0x93a184, 255);
-}
-
 static void copytube(int x, int y, int w, int h)
 {
 	for(int j = y; j < y+h; j++) memcpy(screen+j*WIN+x, tube+j*WIN+x, w*4);
 }
 
+/* Nothing of the museum's own is written on the glass: which key does what
+ * stands on the paper guide beside the machine. */
 static void compose(bool all)
 {
 	static u8 changed[NT*NT];
-	static bool hadcard, wasbright;
-	double idle = now() - lastinput;
-	bool bright = idle < 8 || menuopen;
-	bool card = !menuopen && idle > 20 && !consoleopen && prog != TYPEWRITER;
 
 	agetube(changed);
-	if(bright != wasbright) stripdirty = true;
-	wasbright = bright;
-	if(menuopen || consoleopen || prog == TYPEWRITER) {
+	if(consoleopen || prog == TYPEWRITER) {
 		static int skip;
 		if(!all && fps > 30 && skip++ & 1) return;
-		memset(screen, 0, WIN*STRIP*4);
+		memset(screen, 0, WIN*WIN*4);
 		if(prog == TYPEWRITER) {
 			drawconsole(18);
 			drawpaper();
-		} else if(consoleopen) {
+		} else {
 			/* the brightest of four points: a mean would lose the stars */
 			for(int y = 0; y < SMALL; y++)
 				for(int x = 0; x < SMALL; x++) {
@@ -881,62 +821,29 @@ static void compose(bool all)
 					screen[(y+SMALLY)*WIN + (WIN-SMALL)/2 + x] = m;
 				}
 			drawconsole(PANELY);
-		} else
-			copytube(0, 0, WIN, STRIP);
-		if(menuopen) drawmenu();
-		if(prog == TYPEWRITER && !menuopen) {
-			static const char *help[] = {
-				"w Enter    the computer writes its whole text      2l Enter   only line 2",
-				"a Enter    add lines, as many as you like; Enter, then Backspace ends it",
-				"2d Enter   delete line 2       2c Enter   change it       k Enter   all gone",
-			};
-			for(int i = 0; i < 3; i++) text(2, help[i], PAPERX+26, 492+i*24, 0xa8b890, 255);
 		}
-		drawstrip(bright);
 		put(0, 0, WIN, WIN);
-		stripdirty = false;
-		hadcard = false;
 		return;
 	}
-	if(all || hadcard != card) {
-		copytube(0, 0, WIN, STRIP);
-		put(0, 0, WIN, STRIP);
+	if(all) {
+		copytube(0, 0, WIN, WIN);
+		put(0, 0, WIN, WIN);
+		return;
 	}
-	hadcard = card;
 	for(int r = 0; r < NT; r++)
 		for(int c = 0; c < NT; c++) {
 			if(!changed[r*NT+c]) continue;
 			int from = c;
 			while(c < NT && changed[r*NT+c]) c++;
-			int y = r*TILE, h = y+TILE > STRIP ? STRIP-y : TILE;
-			copytube(from*TILE, y, (c-from)*TILE, h);
-			if(card && y+TILE > STRIP-64) continue;	/* goes out with the card */
-			put(from*TILE, y, (c-from)*TILE, h);
+			copytube(from*TILE, r*TILE, (c-from)*TILE, TILE);
+			put(from*TILE, r*TILE, (c-from)*TILE, TILE);
 		}
-	if(card) {
-		copytube(0, STRIP-64, WIN, 64);
-		fill(0, STRIP-60, WIN, 60, 0, 150);
-		center(2, programs[prog].card[0], STRIP-36, 0xb4c890, 235);
-		center(2, programs[prog].card[1], STRIP-12, 0xb4c890, 235);
-		put(0, STRIP-96, WIN, 96);
-	}
-	if(all || stripdirty) {
-		drawstrip(bright);
-		put(0, STRIP, WIN, WIN-STRIP);
-		stripdirty = false;
-	}
 }
 
 /* ---------------------------------------------------------------------- input */
 static bool redraw = true;
 static void openconsole(bool on) { if(prog != TYPEWRITER) consoleopen = on; redraw = true; }
-static void act(int i)
-{
-	if(i < NPROG) loadprogram(i);
-	else if(i == NPROG) { menuopen = false; openconsole(!consoleopen); }
-	else { menuopen = !menuopen; menusel = prog; }
-	redraw = true;
-}
+static void act(int i) { loadprogram(i); redraw = true; }
 
 static const struct { KeySym k; u8 ship, what; } controls[] = {
 	{ XK_a, 0, 0 }, { XK_d, 0, 1 }, { XK_w, 0, 2 }, { XK_s, 0, 3 }, { XK_q, 0, 4 },
@@ -951,24 +858,15 @@ static void onkey(XKeyEvent *e, bool down)
 	bool repeat = down && key[e->keycode & 255];
 	XLookupString(e, s, sizeof s, &full, nil);
 	key[e->keycode & 255] = down;
-	if(down) lastinput = now();
 	if(!repeat)
 		for(int i = 0; i < (int)nelem(controls); i++)
 			if(controls[i].k == k) {
 				int *n = &ship[controls[i].ship][controls[i].what];
-				*n = down && !menuopen ? 1<<i | *n : *n & ~(1<<i);
+				*n = down ? 1<<i | *n : *n & ~(1<<i);
 			}
-	if(!down || repeat && prog != TYPEWRITER && !menuopen) return;
+	if(!down || repeat && prog != TYPEWRITER) return;
 	if(k >= XK_F1 && k < XK_F1+NPROG) { act(k-XK_F1); return; }
-	if(k == XK_Escape) { act(NPROG+1); return; }
-	if(menuopen) {
-		if(k >= XK_1 && k < XK_1+NPROG) act(k-XK_1);
-		else if(k >= XK_KP_1 && k < XK_KP_1+NPROG) act(k-XK_KP_1);
-		else if(k == XK_Up) menusel = (menusel+NPROG-1)%NPROG;
-		else if(k == XK_Down) menusel = (menusel+1)%NPROG;
-		else if(k == XK_Return || k == XK_KP_Enter) act(menusel);
-		return;
-	}
+	if(k == XK_Escape) { openconsole(false); return; }
 	if(prog == TYPEWRITER) {
 		int u = (u8)s[0] >= ' ' && (u8)s[0] < 127 ? (u8)s[0] : full;
 		switch(full) {
@@ -1003,18 +901,6 @@ static void onkey(XKeyEvent *e, bool down)
 
 static void onbutton(int x, int y, bool down)
 {
-	lastinput = now();
-	if(down && y >= STRIP) {
-		for(int i = 0; i < NPROG+2; i++)
-			if(x >= strip[i].x0 && x < strip[i].x1) { act(strip[i].act); return; }
-	}
-	if(menuopen) {
-		int row = (y - MENUY - 80)/ROW;
-		if(!down) return;
-		if(x > MENUX && x < WIN-MENUX && y > MENUY+80 && row < NPROG) act(row);
-		else act(NPROG+1);
-		return;
-	}
 	if(consoleopen || prog == TYPEWRITER) {
 		consolemouse(x-PANELX, y-(prog == TYPEWRITER ? 18 : PANELY), down);
 	} else {
@@ -1035,7 +921,6 @@ static void events(void)
 		case ButtonPress: if(e.xbutton.button == 1) onbutton(e.xbutton.x, e.xbutton.y, true); break;
 		case ButtonRelease: if(e.xbutton.button == 1) onbutton(e.xbutton.x, e.xbutton.y, false); break;
 		case MotionNotify:
-			if(e.xmotion.y >= STRIP-60) lastinput = fmax(lastinput, now()-19);
 			if(pdp->pendown) pdp->penx = e.xmotion.x-MARGIN, pdp->peny = 1023-(e.xmotion.y-MARGIN);
 			break;
 		case Expose: redraw = true; break;
@@ -1063,7 +948,7 @@ int main(int argc, char **argv)
 	FT_Library ft;
 	snprintf(path, sizeof path, "%s/font.ttf", assets);
 	if(FT_Init_FreeType(&ft) || FT_New_Face(ft, path, 0, &face)) panic("no font %s", path);
-	fonts[0].size = 22, fonts[1].size = 17, fonts[2].size = 18;
+	fonts[0].size = 22;
 
 	initlamps();
 	inittube();

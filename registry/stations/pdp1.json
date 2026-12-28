@@ -62,7 +62,7 @@
       "method": "x11-xtest",
       "absolute": true,
       "present": true,
-      "device": "Xvfb root pointer over XTEST: the line of programs, the switches of the console and the light pen of the Type 30",
+      "device": "Xvfb root pointer over XTEST: the switches of the console and the light pen of the Type 30",
       "scale": 1.0,
       "offset": [
         0,
@@ -177,9 +177,9 @@
     "touch": false,
     "resetMode": "relaunch",
     "snapshot": null,
-    "mouse": "PASS on the hidden station 2026-12-26, through the daemon: a click on C in the line of programs opened the console. The switches of the console were clicked only on the development machine.",
+    "mouse": "PASS on the hidden station 2026-12-26, through the daemon: clicks arrive. The switches of the console were clicked on the development machine, again on 2026-12-28.",
     "keyboard": "PASS on the hidden station 2026-12-26, through the daemon: 1 and 2 changed the tape, A and J turned both ships at once, S and K fired. Snowflake, Expensive Typewriter, thrust and the space bar passed on the bench on labhost the same day.",
-    "fixture": "Spacewar!: the two ships and the star, the keys of both players above the line of programs."
+    "fixture": "Spacewar!: the two ships and the star, and nothing else on the tube."
   },
   "notes": [
     "The hall has had the exact model pdp1 without a station since 2026-12. To open the station: remove `listing`, and give the tube of the model its picture."

@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (149 of the 151
+//    - transport   : how its LIVE framebuffer texture is obtained (150 of the 152
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 149 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 150 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -282,6 +282,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   xserve:      { osId: 'xserve', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#8a94a6', eraLabel: '2007 · Apple Xserve · Mac OS X Server 10.5', pointerRel: false },
   blade1000:   { osId: 'blade1000', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6f5a9e', eraLabel: '2000 · Sun Blade 1000 · Solaris 8 and CDE', pointerRel: false },
   voyager:     { osId: 'voyager', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#5c8ac6', eraLabel: '1994 · SPARCstation Voyager · Solaris 2.6 and HotJava', pointerRel: false },
+  symbolics:   { osId: 'symbolics', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#4f7d8c', eraLabel: '1990 · Symbolics XL1200 · Genera 8.3' }, // ideal: the XL1200 with its own console
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

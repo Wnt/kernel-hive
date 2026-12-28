@@ -9,6 +9,8 @@ interface Surface {
   area: Area;
   /** Print on something that has the light of the room, not a picture that shines by itself. */
   print?: true;
+  /** How strongly the glass mirrors the hall while the machine is in use, if not as other screens do (exact.ts). */
+  glare?: number;
 }
 interface Place {
   at: string;
@@ -34,9 +36,10 @@ const has = (table: object, key: string) => Object.prototype.hasOwnProperty.call
 const WINDOWS: Record<string, Window> = {
   // scripts/pdp7/glass/glass.c: the paper is 840 wide down to the carriage (BASE), the display a square of 1080.
   // A few pixels less of each, or the edge of the one would shine through at the edge of the other.
+  // Its tube leans back under the lamps of the ceiling, and is black but for thin letters.
   pdp7: {
     size: FULL_HD,
-    on: { screen: { area: cut(FULL_HD, [846, 6, 1068, 1068]) }, paper: { area: cut(FULL_HD, [0, 0, 836, 966]), print: true } },
+    on: { screen: { area: cut(FULL_HD, [846, 6, 1068, 1068]), glare: 0.01 }, paper: { area: cut(FULL_HD, [0, 0, 836, 966]), print: true } },
     seat: { at: 'paper', unless: 'scope', low: 0.62, down: 0.36 },
   },
 };

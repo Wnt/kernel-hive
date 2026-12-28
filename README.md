@@ -301,6 +301,7 @@ straight into the running system.
 </table>
 <!-- lineup:end -->
 
+
 ## Inside the museum
 
 <!-- museum-views:start -->
@@ -534,7 +535,7 @@ without lab hardware, the CI quality gate, and PR expectations.
 
 <br>
 
-The repository is MIT-licensed (see `LICENSE`), with two exceptions:
+The repository is MIT-licensed (see `LICENSE`), with three exceptions:
 
 - `streamhost/` is **GPL-2.0-or-later** (see `streamhost/LICENSE`) because the
   daemon links the system libx264, which is GPL. The two trees are independent
@@ -547,5 +548,8 @@ The repository is MIT-licensed (see `LICENSE`), with two exceptions:
   `scripts/tools/fetch-poster-gallery.py` (re-check with
   `make poster-gallery-verify`). CC BY-SA images carry share-alike obligations
   on modified redistribution.
+- The drive sounds in `spa/src/museum/drives/kits/` are cut from **third-party recordings** under CC0, CC BY,
+  CC BY-SA and the GPL, and are not MIT. The maker, source and licence of each, and the texts of the GPL, are beside
+  them: [`NOTICE.md`](spa/src/museum/drives/kits/NOTICE.md).
 
 </details>

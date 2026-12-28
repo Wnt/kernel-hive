@@ -417,6 +417,7 @@ async fn handle_session(
     }
 
     egress::spawn_lamps(wire.clone());
+    egress::spawn_drives(wire.clone());
     let input_ack = input_ack::InputAck::new(wire.clone());
     // PER-TYPE reliable input (HOL avoidance): the client opens ONE
     // unidirectional reliable stream PER input class (ICLASS_KEY/BUTTON/
