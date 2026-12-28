@@ -258,6 +258,9 @@ const POSTER_INDEX = {
   "olo": {
     "hero": "/posters/olo/desktop.webp"
   },
+  "onyx2": {
+    "hero": "/posters/onyx2/desktop.webp"
+  },
   "openbsd": {
     "hero": "/posters/openbsd/desktop.webp"
   },
