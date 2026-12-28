@@ -59,7 +59,6 @@ const OLD = new Set<string>([
   'vax43bsd',
   'vision',
   'xenix',
-  'zx81',
   'zxspectrum',
 ]);
 
