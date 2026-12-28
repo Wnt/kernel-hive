@@ -193,6 +193,7 @@ static void line_feed(void) {
 
 static void print_char(int c) {
     c &= 0177;
+    if (c == '\n' || (c >= 040 && c < 0177)) g2->strikes++;
     if (c == '\n') line_feed();
     else if (c == '\r') col = 0;
     else if (c == '\t') col = col < COLS - 8 ? (col / 8 + 1) * 8 : COLS - 1; /* a Model 33 had none: for the listings */

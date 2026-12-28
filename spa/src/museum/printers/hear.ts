@@ -1,52 +1,27 @@
 // The machines' own printers in a room, each heard from where it stands while its paper moves.
 import type { PrinterSound } from '../hall/machinePrinters';
-import { heardFrom } from '../hall/roomSound';
+import type { LampWords } from '../../three/streamClient/lamps';
 import { goesOn, loadSound } from './kits';
+import { Spot, type Whereabouts } from './spot';
+import { Typewriter, TYPEWRITERS } from './typewriter';
 
 const LOOK_MS = 100;
-/** So long most of a change takes when one walks past. */
-const GLIDE_S = 0.1;
 const STOP_S = 0.08;
-/** Beside the machines' own sound, which it must not drown. */
-const LEVEL = 0.6;
 
 /** Where a printer is that prints now; null when it is at rest. */
-export type Printing = (station: string) => { far: number; right: number } | null;
+export type Printing = (station: string) => Whereabouts | null;
 
 class Printer {
-  private gain: GainNode;
-  private panner: StereoPannerNode;
-  private into: AudioNode;
+  private spot: Spot;
   private works = false;
   private playing: { source: AudioBufferSourceNode; level: GainNode } | null = null;
 
-  constructor(private ctx: AudioContext, private sound: PrinterSound) {
-    [this.gain, this.panner] = [ctx.createGain(), ctx.createStereoPanner()];
-    this.gain.gain.value = 0;
-    this.gain.connect(this.panner).connect(ctx.destination);
-    this.into = this.gain;
-    if (!sound.lid) return;
-    const cover = ctx.createBiquadFilter();
-    cover.type = 'lowpass';
-    cover.frequency.value = sound.lid;
-    cover.connect(this.gain);
-    this.into = cover;
-  }
+  constructor(private ctx: AudioContext, private sound: PrinterSound) { this.spot = new Spot(ctx, sound); }
 
   look(at: ReturnType<Printing>) {
     const { ctx, sound } = this;
     // What runs down after the last sheet stays where it was heard.
-    if (at) {
-      const { level, side } = heardFrom(at);
-      const loud = level * LEVEL * (sound.level ?? 1);
-      if (this.playing) {
-        this.gain.gain.setTargetAtTime(loud, ctx.currentTime, GLIDE_S);
-        this.panner.pan.setTargetAtTime(side, ctx.currentTime, GLIDE_S);
-      } else {
-        this.gain.gain.setValueAtTime(loud, ctx.currentTime);
-        this.panner.pan.setValueAtTime(side, ctx.currentTime);
-      }
-    }
+    if (at) this.spot.put(at, this.playing !== null);
     if (Boolean(at) === this.works) return;
     this.works = Boolean(at);
     if (!this.works) {
@@ -65,7 +40,7 @@ class Printer {
     const [source, level] = [ctx.createBufferSource(), ctx.createGain()];
     Object.assign(source, { buffer, loop: goesOn(sound.kit) });
     source.playbackRate.value = sound.rate ?? 1;
-    source.connect(level).connect(this.into);
+    source.connect(level).connect(this.spot.into);
     source.start();
     const playing = { source, level };
     source.onended = () => { if (this.playing === playing) this.playing = null; };
@@ -86,9 +61,10 @@ class Printer {
 export class RoomPrinters {
   private ctx: AudioContext | null = null;
   private printers = new Map<string, Printer>();
+  private typewriters = new Map<string, Typewriter>();
   private looking = 0;
 
-  constructor(private here: { station: string; sound: PrinterSound }[], private printing: Printing) {}
+  constructor(private here: { station: string; sound: PrinterSound }[], private printing: Printing, private standing: Printing) {}
 
   /** Browsers start sound only once something was pressed, and Safari only while it is. */
   press() {
@@ -109,9 +85,20 @@ export class RoomPrinters {
     }
   }
 
+  /** What a machine says of itself: some count the strokes of their typewriter. */
+  tell(station: string, words: LampWords | null) {
+    const { ctx } = this;
+    const sound = TYPEWRITERS[station];
+    if (!sound || ctx?.state !== 'running') return;
+    const typewriter = this.typewriters.get(station) ?? new Typewriter(ctx, sound);
+    this.typewriters.set(station, typewriter);
+    typewriter.count(words?.bits?.strikes ?? null, this.standing(station));
+  }
+
   end() {
     window.clearInterval(this.looking);
     this.printers.clear();
+    this.typewriters.clear();
     void this.ctx?.close();
     this.ctx = null;
   }

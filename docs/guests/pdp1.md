@@ -50,6 +50,7 @@ with the names of the tapes on the second page of its keyboard.
 
 In Expensive Typewriter: `w` Enter writes the text, `a` Enter adds lines until Enter and Backspace, `2l` one line,
 `2d` deletes it, `2c` changes it, `k` clears all.
+What a visitor types while the machine writes waits until it is done.
 
 A tape is read at full speed, in 0.2 to 0.7 s; the lever READ IN on the console reads it at the real 400 characters a second.
 The tape `minskytron.rim` is the one of the submodule blincolnlights; the one in PiDP-1's `tapes/` has no program
@@ -72,6 +73,8 @@ A visitor of the 2D page has no console; all four programs run without it.
 time; the daemon reads them by `SH_REGISTER_LAMPS` in `station.env` and sends them to the hall
 ([HQ-LIVE-PARTS.md](../lab/HQ-LIVE-PARTS.md)). All 168 lamps of the model have a source; which flip-flop lights which
 is that of the project's own `panel1.c`. `pdp1view -lamps` prints the line. The lamps stand still while a tape is read.
+`strikes` is no lamp: it counts what the typewriter prints, and the hall plays a stroke for each
+([PRINTER-SOUNDS.md](../lab/PRINTER-SOUNDS.md)).
 
 ## Load
 
