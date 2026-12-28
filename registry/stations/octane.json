@@ -170,7 +170,7 @@
       "the engine model in Open Inventor",
       "the SGI Toolchest"
     ],
-    "blurb": "SGI’s 3D workstation of 1997, built around a crossbar instead of a shared bus. Its desktop holds SGI’s own demos for the machine. Double-click Octane_Intro, move the pointer into its window and press the space bar for fire and sound, watch Egghead snowboard down a mountain, or turn an engine, a head scan and a huge aerial photograph with the mouse. Web_Browser opens Mozilla on the museum’s own web of old pages, Gaim has HiveBot on its list, and what you print goes to the museum’s printer.",
+    "blurb": "Most programs on the desktop were made to show what this computer could do. Follow an egg with punk hair down a mountain.",
     "notes": "See docs/guests/octane.md."
   },
   "emulator": {

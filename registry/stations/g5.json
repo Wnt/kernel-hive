@@ -178,7 +178,7 @@
       "Safari",
       "iChat AV"
     ],
-    "blurb": "A 64-bit Mac in an aluminium tower that breathes through its whole front. This one has two processors and runs Mac OS X 10.4 Tiger of 2005. Browse the museum's old web in Safari, chat with HiveBot in iChat, press F12 for the Dashboard, or print a page: it comes out of the museum's HP printer. Programs open slowly: allow about fifteen seconds.",
+    "blurb": "Students unpacked 1,100 of these for their university, and together the machines made the third fastest computer in the world.",
     "notes": "See docs/guests/g5.md. No 3D graphics card. The music in iTunes was synthesised for the museum."
   },
   "emulator": {
