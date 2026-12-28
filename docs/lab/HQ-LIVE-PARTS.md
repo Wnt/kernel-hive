@@ -29,7 +29,10 @@ in `blender/hq/panels.py` cuts them loose after the shade is baked. Millimetres,
 | `behind` | what must be open first; the hall opens it by itself, and closes in the other order |
 | `works` | the part a button opens and closes; a part without a button is clicked itself |
 | `rides` | on a lamp or a part: the part it sits on, such as `tray_cd`, so that it goes along with it |
+| `press`, `tilt` | how far a button goes in, in mm; `{"press": (axis, degrees)}` for one that rocks, with `press` (0, 0, 0) |
 | `name` | short English name, the label of the part |
+| `runs` | a tape in two vacuum columns, such as `tape_1`: where its rollers and columns are, in mm from `at` (`runs()` in `blender/hq/machines/tape_ibm7094_run.py`). `spa/src/museum/hall/tapeRun.ts` draws it anew with its loops as far down as the panel's `loopsOf` says. Listed under `turns` too |
+| `spins`, `slides` | an axis about `at`, or a way in mm: what turns or goes by itself while the machine works, such as `reel_file_1`, `drum_stacker` or `cards_hopper`. The machine's panel (`turnOf` in `spa/src/museum/hall/lightPanels.ts`) says how far, in radians or as a share of the way. List such nodes under `turns` in `live_parts.json` |
 
 In the file each of these nodes also names its group: `"of": "system"`. When an open unit replaces that group, they go away with it.
 
@@ -56,6 +59,9 @@ The state comes with the station's stream (`KIND_PARAMS` subtype 5, `streamhost/
 QEMU station from the operation counts of its drives, which `kh-emu-run` serves on `lamps.sock`, and from the lock lamps
 the guest sets; on a station whose emulator has a control socket of ours (VICE, FS-UAE) from the emulator itself, which
 answers the verb `LAMPS` with a line `EV LAMP fd0 1` for every change. An emulator without the verb leaves its lamps dark.
+A switch that the machine itself knows stands as the machine says: a register lamp named like the lever, `lever_extend` or
+`lever_tw:17-0` for a row of them, moves it, whoever threw it. What a click on it does in the machine is in
+`spa/src/museum/buttonKeys.ts`. The PDP-1's console works so.
 `heartbeat` goes on and off for as long as the machine is on.
 
 The columns of a BeBox, `load0_<n>` and `load1_<n>` from the lowest up, show how hard each processor of the QEMU guest
@@ -64,7 +70,14 @@ works, on a station with `SH_LOAD_LAMPS=1` (`load_lamps.rs`). One processor ligh
 A MAME station names what lights its lamps in `SH_MAME_LAMPS` (`streamhost/streamhost/src/mame_lamps.rs`): values that
 the emulated machine holds, such as the motor line of a floppy drive, read over the control socket with mamectl's
 `ITEM`. Try a value first: while the machine reads a disk, `ITEM :fdc:0:35dd/0/m_mon` has to change. An emulator
-needs no new build for it, but only the first element of an array can be read.
+needs no new build for it, but only the first element of an array can be read. The timers of a device are
+in that list too: the Apollo's disk controller keeps no address to look at, but starts one for each read.
+
+An emulator that tells nothing of its drives (Previous, es40, PCE) still moves the place at which it reads
+the file of a disk. `SH_DISK_LAMPS=hd=disk.dd cd=os.iso` names those files by the end of their path, and the streamhost
+follows them (`streamhost/streamhost/src/disk_lamps.rs`) in the process of `SH_IDLE_PAUSE_PIDFILE`: the lamp is lit while the place
+moves, and the way of a hard disk's arm goes to its sound. Look first whether `pos` in `/proc/<pid>/fdinfo/<fd>` moves while
+the machine reads: an emulator that uses `pread` leaves it where it is.
 
 The console of the PDP-11/70 shows the processor that Open SIMH simulates inside the QEMU guest: `run`, `master`,
 `kernel`, `super`, `user`, `address_<n>` and `data_<n>`, on a station with `SH_SIMH_PANEL` (`simh_panel.rs`). They are
@@ -91,6 +104,10 @@ modes. One member of the set changes now and then for the random look. Which row
 The Connection Machine CM-2 has sixteen such nodes too, `leds_front_0` to `leds_front_7` and `leds_rear_0` to `leds_rear_7`, each with 64 lamps
 scattered over every door of its face. The same file plays them: every 100 to 250 ms each node goes on or off at random, half
 of them lit on average; all are dark while the machine is off.
+
+The IBM 7094 has no station either, but an emulator in the visitor's own browser. Its lamps are a panel of the same file, by the names of
+the registers: `accumulator_35`, `counter_21`, `drive_1_selected`. They show one state of the registers ten times a second, not the blur of thousands
+that the eye saw ([`IBM7094.md`](IBM7094.md)).
 
 A machine that no station runs may show one moment from a photo of it at work: `MOMENT` in `parts.ts` lists the lamps that are lit there, as on
 the panel of the ELEA 9003. They never change, and the page of the machine says so.

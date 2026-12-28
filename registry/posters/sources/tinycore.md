@@ -1,0 +1,13 @@
+# Sources: Tiny Core Linux
+- Version 17.0 of January 2026: [1] Wikipedia, Tiny Core Linux
+- CD of about 26 MB: [3] docs/guests/tinycore.md
+- Whole system loaded into memory, no disk used: [2] DistroWatch interview, March 2009 (Portuguese translation); [3] docs/guests/tinycore.md
+- Everything new at each start: [7] Introduction to Core, 2009
+- Systems slow down or break, by faults, users, solar flares: [2]
+- Every version of Damn Small Linux from January 2004, 50 MB; the idea of a core; Andrews turned it down; other website; access shut off: [2], his side only, paraphrased
+- Two dismissed members gave him a home; Kent Porter: [2]
+- First public release 1 December 2008: [2], his account
+- The book and the name in the picture: [2], his side only
+- Editor and Terminal work: [3], [5] docs/lab/ERA-APPS.md
+- Card: [2], [5]
+- Caption: the picture

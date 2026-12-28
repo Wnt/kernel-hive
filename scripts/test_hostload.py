@@ -64,8 +64,8 @@ class TestReading(unittest.TestCase):
 
     def test_the_machines_own_groups(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            machines = hostload.Machines(root)
+            root, now = Path(tmp), [0.0]
+            machines = hostload.Machines(root, clock=lambda: now[0])
 
             def put(name, waited, ran):
                 group = root / name
@@ -86,6 +86,16 @@ class TestReading(unittest.TestCase):
             put(clone, 80, 90)
             (root / "walkin.slice" / "stopping.service").mkdir()
             self.assertEqual(machines.read(), {"machines_waited": 110, "machines_ran": 320})
+
+            # Ten seconds: one at work, one asleep, and one that wants to work but gets no core.
+            for name in ("busy", "asleep", "starved"):
+                put(f"walkin.slice/{name}.service", 0, 0)
+            machines.read()
+            now[0] = 10.0
+            put("walkin.slice/busy.service", 200_000, 1_000_000)
+            put("walkin.slice/asleep.service", 100_000, 90_000)
+            put("walkin.slice/starved.service", 9_000_000, 50_000)
+            self.assertEqual(machines.read(), {"machines_waited": 9_200_110, "machines_ran": 1_050_320})
 
     def test_what_the_machines_wait(self):
         def wait(waited, ran, secs=10):

@@ -3,122 +3,58 @@
   "subtitle": "Microsoft, 1996",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
-        },
-        {
-          "steps": [
-            "Double-click WinFax PRO Message Manager on the desktop.",
-            "Click Send.",
-            "Click a name in the list on the right.",
-            "Type a subject. Then click in the white page below it and write your note.",
-            "Click Send."
-          ]
-        },
-        {
-          "note": "The call takes about a minute. Then go to the other machine and see what came."
-        }
+        { "p": "A green desk with small pictures at the left. Each is a program. To start one, point at it with the mouse and press the left button twice, quickly: a double-click. The open window is a chat with HiveBot." },
+        { "task": "Answer HiveBot" },
+        { "steps": [
+          "Click in the empty white box of the chat window. It may say Offline: write anyway.",
+          "Type hello, and click Send below it."
+        ] },
+        { "done": "Your line stands in the upper box, and HiveBot soon answers below it." },
+        { "note": "Stuck? The X at the top right corner closes a window; if asked to save changes, click No. The chat comes back with a double-click on HiveBot at the right." }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Write a page and print it",
       "blocks": [
-        {
-          "p": "This machine answers the telephone by itself. Its number is 555-0196: send it something from another machine."
-        },
-        {
-          "steps": [
-            "When the call has ended, open WinFax PRO Message Manager.",
-            "Click Receive Log. The newest fax is in the list.",
-            "Click it, then Fax View."
-          ]
-        }
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "steps": [
+          "Double-click WordPad, the notebook near the top left. An empty white page opens.",
+          "Type Dear museum, and go on as you like. Backspace takes away a wrong letter.",
+          "Click the small printer in the row of pictures above your page, the fourth from the left."
+        ] },
+        { "done": "It asks nothing. Some seconds later the page lies in the tray of the big printer in this room." }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Paint a picture",
       "blocks": [
-        {
-          "p": "All of them are in the phone book already. A fax to the DataRover can take a minute or two to arrive."
-        },
-        {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
-          ]
-        }
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "steps": [
+          "Double-click Paint, the cup of brushes at the top left.",
+          "Double-click the blue bar at the top of the Paint window, unless it fills the screen already.",
+          "Hold the left mouse button down and draw a loop whose ends touch.",
+          "Click a colour at the bottom left, then the tipping paint pot at the top left.",
+          "Click inside your loop."
+        ] },
+        { "done": "The loop is full of your colour. Click the pencil at the left to draw on." },
+        { "note": "Is the whole sheet full of colour? Hold Ctrl and press Z. That takes back the last thing you did." }
+      ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "steps": [
+          "Double-click WinFax PRO Message ... at the left, the upper one. Click Send in its window.",
+          "In the new window, click HP Printer in the list at the right.",
+          "Click the line beside Subject and type Hello.",
+          "Click the white page below and write your letter.",
+          "Click Send at the top of this window."
+        ] },
+        { "done": "A window named Line Status shows the call. After about two minutes your fax comes out of the big printer in this room." }
       ]
     }
   ]

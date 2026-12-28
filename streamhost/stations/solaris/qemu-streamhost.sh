@@ -41,8 +41,8 @@
 set -euo pipefail
 D="${D:-/data/vms/streamhost/stations/solaris}"
 DISK="${DISK:-$D/solariscde-golden.qcow2}"
-QEMU="${QEMU:-/opt/qemu-station/bin/qemu-system-x86_64}"
-QEMU_DATA="${QEMU_DATA:-/data/vms/streamhost/qemu-gallery-hid/pc-bios}"
+QEMU="${QEMU:-/opt/qemu-museum-2/bin/qemu-system-x86_64}"
+QEMU_DATA="${QEMU_DATA:-/opt/qemu-station/share/kvm}"
 VMID="${VMID:-100}"
 [ -x "$QEMU" ] || {
   echo "missing gallery-hid QEMU: $QEMU" >&2

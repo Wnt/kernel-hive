@@ -37,7 +37,7 @@ scripts/dev/hall-preview.sh trial         # the museum alone, to open anywhere o
 scripts/dev/publish-hall.py push          # to the server and the media archive
 ```
 
-Commit `release.json` with the change, and push the release before the SPA is
+Commit `release.json` and `floor.json` with the change, and push the release before the SPA is
 deployed: the deploy refuses a bundle whose release is not on the server. A new
 or better exact model needs no bake, only `assemble.py` and the steps after it;
 the shadow under it waits for the next one. Without a release, or without its
@@ -65,6 +65,13 @@ signs, sky, sun and exposure, and how to move in it:
 - `walk.outline`, `walk.obstacles` (circles that include the visitor's own width)
   and `walk.door`: where one may go;
 - `walk.stops`: for each machine, where one stands and what one looks at.
+
+The circles are only for the kit. Where a visitor really walks comes from the
+shapes themselves: `floor.mjs` draws every model and wall of a release on the
+floor and writes `spa/src/museum/hall/floor.json`, how far each spot is from the
+nearest thing. `pack` runs it. It lists the ways between machines and those too
+narrow for a person, and `MAP=<folder>` draws them. `floor.test.ts` walks
+through every one.
 
 `check.mjs` takes the whole tour in a browser, times it and photographs every stop,
 on `/` of the dev server or on the page `hall-preview.sh` makes.
@@ -112,11 +119,11 @@ Each picture needs `bundle.update(dt)`, `loose.update(dt)` and `bundle.hold(came
 `printerInput.ts` shows the pointer's part: `grab`, `drag` and `letGo` with `hall.rayAt(point)`.
 
 Paper guides lie beside the machines that greet one with only a prompt, or with a desktop
-unlike today's. The words are in `spa/src/museum/manuals/<station>.json`: two to four pages of
-`p`, `steps`, `type` (what to type in), `keys` and `note` blocks, as in the files there.
+unlike today's. The words are in `spa/src/museum/manuals/<station>.json`;
+[`PAPER-GUIDES.md`](../../docs/lab/PAPER-GUIDES.md) says how to write, try and review them.
 `hall/manualPage.ts` draws a page with letters as large as it has room for, and
-`hall/manuals.ts` lays the sheets on the desk and hands them to the visitor. Try each
-line on a clone of the station before it goes in a guide, and again when its golden changes.
+`hall/manuals.ts` lays the sheets on the desk and hands them to the visitor. Try a
+guide again when the station's golden changes.
 `node blender/halls/manual-spots.mjs <site>` finds each guide a flat place clear of the machine,
 its card and its leads, and writes `spa/src/museum/manualSpots.json`: run it after adding
 a guide, or when a model or a table changes shape (`check` after the site tells whether that is due). A guide on the hall's own table is as bright as the baked
@@ -137,5 +144,7 @@ them on the sheet in hand, and what is written stays on it as strokes (`hall/ink
 printer draws on its own picture of the page ([hpm477.md](../../docs/guests/hpm477.md)).
 A printout can be taken along through the museum, the machines' own as well as the office printer's: `pocket.ts`
 holds what the visitor carries, `Carried.tsx` shows it at the edge of the picture, and drawn from there onto the
-office printer it goes to the scanner.
+office printer it goes to the scanner. It stays the visitor's until they choose "Leave it behind", which can be
+undone: neither a scan nor another room takes it, and `keptPocket.ts` keeps the paper and the writing in the
+browser (IndexedDB, 30 days), also what is written on sheets on the table, for when the page is loaded anew.
 `printer-check.mjs` tries all of it in a browser against a made-up printer.

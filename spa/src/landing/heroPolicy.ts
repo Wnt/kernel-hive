@@ -214,9 +214,9 @@ export function heroPlayable(caps: HeroCaps): boolean {
 /** What this browser is missing, in the visitor's words. Never blames them. */
 export function heroBlockedLine(caps: HeroCaps): string {
   if (!caps.secure) {
-    return 'Live machines need a secure (https) connection, and this page was not loaded over one.';
+    return 'The machines need a secure (https) connection, and this page was loaded without one.';
   }
-  return 'This browser has neither WebTransport with WebCodecs nor WebRTC, so it cannot receive a live picture. A current Safari, Chrome, Edge or Firefox can.';
+  return 'This browser cannot show the live picture. A current Safari, Chrome, Edge or Firefox can.';
 }
 
 // ---------------------------------------------------------------------------

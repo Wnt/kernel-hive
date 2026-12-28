@@ -64,7 +64,7 @@ const POSTER_INDEX = {
     "hero": "/posters/beos/desktop.webp"
   },
   "besm6": {
-    "hero": "/posters/besm6/desktop.webp"
+    "hero": "/posters/besm6/machine.webp"
   },
   "blade1000": {
     "hero": "/posters/blade1000/screen.webp"
@@ -158,6 +158,9 @@ const POSTER_INDEX = {
   },
   "hpuxvue": {
     "hero": "/posters/hpuxvue/desktop.webp"
+  },
+  "indigo2": {
+    "hero": "/posters/indigo2/desktop.webp"
   },
   "indyr4400": {
     "hero": "/posters/indyr4400/desktop.webp"
@@ -254,6 +257,9 @@ const POSTER_INDEX = {
   },
   "olo": {
     "hero": "/posters/olo/desktop.webp"
+  },
+  "onyx2": {
+    "hero": "/posters/onyx2/desktop.webp"
   },
   "openbsd": {
     "hero": "/posters/openbsd/desktop.webp"
@@ -381,6 +387,9 @@ const POSTER_INDEX = {
   "svi738": {
     "hero": "/posters/svi738/desktop.webp"
   },
+  "symbolics": {
+    "hero": "/posters/symbolics/desktop.webp"
+  },
   "symbos": {
     "hero": "/posters/symbos/desktop.webp"
   },
@@ -419,6 +428,9 @@ const POSTER_INDEX = {
   },
   "vision": {
     "hero": "/posters/vision/desktop.webp"
+  },
+  "voyager": {
+    "hero": "/posters/voyager/desktop.webp"
   },
   "w2kalpha": {
     "hero": "/posters/w2kalpha/dxdiag.webp"

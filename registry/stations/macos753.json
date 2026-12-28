@@ -136,7 +136,7 @@
       "deviceSetId": "macos753-q800-m68040-1152x870x8-dp83932",
       "launcher": "streamhost/stations/macos753/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/macos753/station.env.fixture",
-      "binary": "/opt/qemu-m68k/bin/qemu-system-m68k",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-m68k",
       "machine": "q800",
       "accel": "tcg",
       "cpu": "m68040",
@@ -144,7 +144,7 @@
       "smp": 1,
       "vga": "macfb",
       "deviceSetSummary": [
-        "/opt/qemu-m68k/bin/qemu-system-m68k",
+        "/opt/qemu-museum-2/bin/qemu-system-m68k",
         "-name streamhost-macos753",
         "-accel tcg -m 128",
         "-M q800,audiodev=snd0 -cpu m68040",
@@ -174,14 +174,14 @@
         "note": "Guest-physical address of MTemp, the first of classic Mac OS's pointer low-memory globals; the control object derives RawMouse (+0x04), Mouse (+0x08), CrsrPin (+0x0C), the current cursor's hotSpot (+0x5C), CrsrNew (+0xA6) and CrsrCouple (+0xA7) from it at fixed documented offsets. DURABILITY IS THE IMPORTANT DIFFERENCE FROM rhapsody's pointerRamAddress, and the two must not be assumed alike because they share a field name and a method: rhapsody's address was FOUND BY SEARCHING ONE CHECKPOINT'S RAM and dies with a re-bake, so re-baking its golden means re-deriving it. This one is ARCHITECTURAL - low memory is at guest-physical 0 on q800 and Mac OS 7.5.3 leaves it identity-mapped, and these offsets are fixed by the OS (Inside Macintosh / SysEqu.a), not by any particular RAM image. A re-bake does NOT invalidate it, and nothing here needs re-deriving. WRITE SET IS LOAD-BEARING: MTemp and RawMouse are written; `Mouse` is NEVER written, because it is both the read-back sensor and the cursor VBL task's own change detector - writing it makes the task conclude nothing moved, so it clears CrsrNew and draws nothing while every global reads back correct. kh-ramabs verifies the address at connect by writing and publishing a position the guest is NOT at and requiring `Mouse` to arrive there, and refuses every write if that fails."
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-m68k",
-        "forkCommit": "c5449c80f228befd48de08df7dc7ea598730d2fb",
-        "patches": [
-          "streamhost/qemu-patches/0007-kh-ramabs-guest-ram-absolute-pointer.patch"
-        ],
-        "configure": "--target-list=m68k-softmmu --enable-slirp --enable-dbus-display --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-m68k",
-        "binarySha256": "7bac9cceff0374651a67f89037cf48f80aa3573be259a3e5a44c547cc7f97711",
-        "note": "Built from fork c5449c80 (merged 0007) with NO 0006 -- that patch is rhapsody's x86 i8259 fix and does not apply to m68k. binarySha256 read from the INSTALLED file at /opt/qemu-m68k/bin/qemu-system-m68k, not from a build log. Restore-proven on the live station: loadvm golden succeeded under this binary WITH -device kh-ramabs attached, running inode equal to the on-disk inode. Previous binary kept as <path>.pre-abs-bak (c2e90aae...), which does NOT know kh-ramabs -- the launcher arms the device unconditionally, so binary and launcher must be rolled back together or not at all."
+        "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "cfb4dcbffc3a11c2390f8cbdbcd09ef09e99885c6fbccf33b2ccd5cf83e2a5a0",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
   },
@@ -225,7 +225,7 @@
       "Calculator",
       "Jigsaw Puzzle"
     ],
-    "blurb": "The Macintosh at its most familiar — grey desktop, one menu bar, a Trash in the corner — running on the 68040 Quadra that closed out the pre-PowerPC era.",
+    "blurb": "Write a letter in AppleWorks and print it, or start Netscape and look around the museum’s own 1990s web.",
     "notes": "The only station in the lineup emulating a 68000-family machine. Everything here is drawn by an OS with no protected memory and no command line at all."
   },
   "emulator": {

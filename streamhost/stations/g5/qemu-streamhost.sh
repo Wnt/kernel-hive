@@ -11,7 +11,11 @@
 # default EHCI bus it went dead once in a slow run, and the checkpoint keeps it dead.
 # DISKS: disk before nvram, because savevm puts the RAM in the first image. The
 # nvram is qcow2: with a raw one savevm fails.
-# The checkpoint fixes two CPUs and 1024 MB.
+# The checkpoint fixes two CPUs, 1024 MB and the network card.
+# NIC: `-net nic`, not `-device`: that way the machine puts it where a G5 has its own
+# Ethernet (the K2 GMAC), and Apple's driver takes it as en0. A real bridged port on the
+# retronet (rn-tapnet.sh), DHCP by reservation, no default route. The real MAC is
+# RN_G5_MAC in the box's registry/local.env. docs/lab/retronet/STATION-g5.md
 # -machine, not -M: with only -M the emitter puts a pc machine after -smp.
 set -e
 D=/data/vms/streamhost/stations/g5
@@ -19,10 +23,15 @@ Q=/opt/qemu-g5
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid"
+RN_G5_MAC="$(sed -n 's/^RN_G5_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1)"
+RN_G5_MAC="${RN_G5_MAC:-02:00:00:00:00:d4}"
+# The tap and its guard chain first: a guest never starts uncontained.
+"$D/rn-tapnet.sh" up
 LOADVM=""
 "$Q/bin/qemu-img" snapshot -l "$D/disk.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup kh-emu-run g5 -- "$Q/bin/qemu-system-ppc64" -L "$Q/share/qemu" \
+nohup kh-emu-run g5 -- "/opt/qemu-museum-2/bin/qemu-system-ppc64" -L "$Q/share/qemu" \
+  -global pci-ohci.x-eight-packet-state=on \
   -name streamhost-g5 \
   -accel tcg,thread=multi -m 1024 \
   -machine mac99,via=pmu -cpu 970fx -smp 2 \
@@ -31,7 +40,8 @@ nohup kh-emu-run g5 -- "$Q/bin/qemu-system-ppc64" -L "$Q/share/qemu" \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
   -global macio-newworld.audiodev=snd0 \
-  -nic none \
+  -netdev tap,id=rn0,ifname=g5rn0,script=no,downscript=no \
+  -net nic,netdev=rn0,model=sungem,macaddr="$RN_G5_MAC" \
   -device usb-tablet,bus=usb-bus.1 \
   -rtc base=2005-06-01T10:00:00,clock=vm \
   -drive file=$D/disk.qcow2,format=qcow2,if=none,id=sata0,cache=writeback,aio=threads \

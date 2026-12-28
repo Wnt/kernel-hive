@@ -12,7 +12,7 @@
   },
   "launcher": "streamhost/stations/rhapsody/qemu-streamhost.sh",
   "overrides": {
-    "binary": "/opt/qemu-rhapsody/bin/qemu-system-i386",
+    "binary": "/opt/qemu-museum-2/bin/qemu-system-i386",
     "netdev": {
       "type": "tap",
       "bridge": "vmbr-wi",

@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "symbolics",
+  "era_year": 1990,
+  "stationDir": "symbolics",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 153,
+        "prelude": "",
+        "value": {
+          "key": "symbolics",
+          "script": "tiles/symbolics.sh",
+          "outputDir": "assets/symbolics",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "the xl1200-emu binary, the boot ROM and the Genera 8.3 disk with the museum additions, hashes verified; the disk and the checkpoint are carried in by hand (docs/guests/symbolics.md)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/symbolics",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54242,
+      "notes": "HOST-NATIVE xl1200-emu with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer mamectl/1 -> ctl.sock, sound -> FIFO. The guest is on the retronet at 10.99.0.219 (static). Reset = LOADST golden on ctl.sock, about 0.1 s; a relaunch restores the same checkpoint. The disk is never written. XL1200_COLD=1 starts at the FEP prompt, for a new checkpoint."
+    }
+  },
+  "render": {
+    "signalOrder": 153,
+    "stationsManifestOrder": 153,
+    "stationsManifestPrelude": "\n# symbolics (slot 242): Symbolics XL1200, Genera 8.3 on xl1200-emu.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 160,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: the XL1200 with its own console",
+    "goldenOrder": 153
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54242,
+    "fps": 60,
+    "audio": true,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "mamesock",
+      "method": "xl1200-ivpv-abs",
+      "absolute": true,
+      "present": true,
+      "device": "ivpv-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 242
+  },
+  "guestDoc": "docs/guests/symbolics.md",
+  "credentialsRef": "guest/symbolics",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "symbolics",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_CAPTURE": "shm",
+      "SH_X11_DISPLAY": ":238",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/symbolics/symbolics_cmd",
+      "SH_SHM_PATH": "/data/vms/streamhost/stations/symbolics/fb.shm",
+      "SH_PORT": "54242",
+      "SH_FPS": "60",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_INPUT_BACKEND": "mamesock",
+      "SH_AUDIO": "on",
+      "SH_AUDIO_BITRATE": "96000",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/symbolics/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/symbolics/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 160,
+    "x11": {
+      "display": ":238",
+      "geometry": "1024x846x32",
+      "capture": "shm",
+      "shmPath": "/data/vms/streamhost/stations/symbolics/fb.shm",
+      "launcher": "streamhost/stations/symbolics/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "symbolics",
+        "--udp",
+        "54242",
+        "--x11",
+        "--x11-display",
+        ":242",
+        "--capture",
+        "shm",
+        "--shm-path",
+        "/data/vms/streamhost/stations/symbolics/fb.shm",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "mamesock",
+        "--audio",
+        "on",
+        "--fps",
+        "60",
+        "--x11-runtime-file",
+        "$T/symbolics/x11-runtime.sh",
+        "--aux-file",
+        "$T/symbolics/symbolics.keymap",
+        "--aux-file",
+        "$T/symbolics/rn-tapnet.sh",
+        "--env-append-file",
+        "$T/symbolics/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/symbolics/symbolics.keymap",
+        "streamhost/stations/symbolics/station.env.fixture",
+        "streamhost/stations/symbolics/rn-tapnet.sh"
+      ]
+    },
+    "vmidLabel": 242
+  },
+  "spa": {
+    "archetypeId": "putty-lcd",
+    "transport": "streamhost",
+    "accentColor": "#4f7d8c",
+    "eraLabel": "1990 · Symbolics XL1200 · Genera 8.3"
+  },
+  "museum": {
+    "id": "symbolics",
+    "displayName": "Symbolics XL1200",
+    "year": 1990,
+    "lineage": "MIT Lisp Machine → Symbolics Genera",
+    "arch": "Symbolics Ivory, 40-bit tagged Lisp processor",
+    "ramMB": 80,
+    "era": "1990s",
+    "accent": "#4f7d8c",
+    "eraSoftware": [
+      "Genera 8.3",
+      "Zmacs",
+      "Document Examiner",
+      "Flavor Examiner",
+      "CL-HTTP"
+    ],
+    "periodBrowser": "Show Web Page, a text browser in the Listener",
+    "iconicApps": [
+      "Dynamic Lisp Listener",
+      "Zmacs",
+      "Document Examiner",
+      "Flavor Examiner",
+      "Peek",
+      "Life"
+    ],
+    "blurb": "A computer built for one programming language, Lisp. An answer it gave you earlier can be clicked and used again.",
+    "notes": "The machine has keys that yours lacks: F1 is Select, F6 is Abort, F8 is Help and F10 is End. Select, then L, brings back the Listener. The link to the web, the guide page and the command Run Display Hack were written for this museum; the rest is Genera as Symbolics shipped it. Nothing here reaches the real internet, and a reset undoes everything."
+  },
+  "emulator": {
+    "family": "xl1200-emu",
+    "version": "0.13 (4881fe1)",
+    "source": "scripts/build-guests/emulators/build-xl1200-emu.sh (github.com/unya/xl1200-emu 4881fe1 with streamhost/xl1200-emu-patches)",
+    "driver": "XL1200"
+  },
+  "ui": "desktop",
+  "reset": {
+    "stationDir": "symbolics",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "PASS on the development Mac 2026-12-28, over mamectl/1: links of the guide and of web pages. PASS from a browser on labhost, to the pixel.",
+    "keyboard": "PASS on the development Mac 2026-12-28: commands, Lisp forms and the editor. PASS from a browser on labhost, and the keys of the drawn keyboard; a tap of Local or Repeat shows nothing.",
+    "fixture": "Genera 8.3 at Dynamic Lisp Listener 1 with the museum's guide page, 1024x846, black and white"
+  },
+  "migrationExceptions": [],
+  "network": {
+    "status": "host-only",
+    "note": "the machine's own Ethernet on a guarded tap of vmbr-rn, in a network namespace of its own; static address, no default route."
+  },
+  "notes": [
+    "Genera is not in the repo; docs/guests/symbolics.md has the origin of the disk and the hashes."
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "print"
+    ],
+    "address": "10.99.0.219",
+    "addressing": "static",
+    "link": "tap symbolicsrn0 on vmbr-rn",
+    "guard": "SYMBOLICSRN-IN",
+    "joined": "2026-12-28",
+    "doc": "docs/lab/retronet/STATION-symbolics.md"
+  }
+}

@@ -211,7 +211,7 @@
     "year": 2005,
     "lineage": "SunOS / System V Unix",
     "arch": "x86_64",
-    "ramMB": 512,
+    "ramMB": 3072,
     "era": "2000s",
     "accent": "#d68a3a",
     "eraSoftware": [
@@ -225,7 +225,7 @@
       "File Manager",
       "dtterm"
     ],
-    "blurb": "Sun’s 2005 Unix for x86 workstations, set up here with the 1990s CDE front panel instead of the newer Java Desktop System."
+    "blurb": "Sun would sell you this PC by the month. HiveBot, the museum’s chat robot, has already written to you on its screen."
   },
   "emulator": {
     "family": "QEMU",

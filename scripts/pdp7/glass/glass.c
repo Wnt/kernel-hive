@@ -4,10 +4,9 @@
  * display lists that the simulator publishes in shared memory (kh_g2.h). Plain Xlib,
  * everything is drawn here: no fonts, no toolkit, no window manager needed.
  *
- * Two pictures, chosen by the machine itself:
- *   Unix          the paper is large, the display small above the operator's card
- *   a program that takes the display (Space Travel)
- *                 the display is large, the end of the paper small below the card
+ * The paper is at the left and the display at the right, always in the same places and with
+ * nothing else beside them: the 3D hall lays the one on the paper of its Teletype and the other
+ * on the glass of its GRAPHIC-2 (spa/src/museum/hall/fit.ts).
  *
  * usage: pdp7-glass SIMULATOR SCRIPT IMAGE WORKDIR
  */
@@ -31,12 +30,12 @@
 
 #include "kh_g2.h"
 
-enum { W = 1440, H = 1080, PW = 960, SIDE = W - PW };
-enum { CELL = 25, CW2 = 25, LINE = 21, COLS = 72, MARGIN = 30, BASE = 968 }; /* CW2: two columns */
+enum { W = 1920, H = 1080, PW = 840 }; /* the display is H x H */
+enum { CW2 = 22, LINE = 21, COLS = 72, MARGIN = 24, BASE = 968 }; /* CW2: two columns */
 enum { KEEP = 4000 };
 
 static uint32_t fb[W * H];
-static uint32_t paper[PW * H]; /* the paper alone, so that both pictures can show it */
+static uint32_t paper[PW * H]; /* the paper alone, without the carriage before it */
 static Display *dpy;
 static Window win;
 static GC gc;
@@ -138,10 +137,6 @@ static void glyph(uint32_t *buf, int stride, int c, float x, float y, float w, f
     }
 }
 
-static void text(int x, int y, const char *s, float w, float h, float adv, float r, uint32_t ink) {
-    for (float fx = (float)x; *s; s++, fx += adv) glyph(fb, W, (unsigned char)*s, fx, (float)y, w, h, r, ink, 1);
-}
-
 /* ------------------------------------------------------------------ paper */
 
 typedef struct {
@@ -166,7 +161,7 @@ static void strike(int c, int column, int top) {
     float jx = (float)((c * 7) % 5 - 2) * 0.16f, jy = (float)((c * 11) % 7 - 3) * 0.18f;
     noise = noise * 1103515245u + 12345u;
     float a = 0.74f + (float)(noise >> 16 & 63) / 63 * 0.22f;
-    glyph(paper, PW, c, MARGIN + column * CW2 / 2.0f + 1.8f + jx, top + 3 + jy, 8.6f, 13.2f, 0.85f, 0x1d1c2b, a);
+    glyph(paper, PW, c, MARGIN + column * CW2 / 2.0f + 1.6f + jx, top + 3 + jy, 7.6f, 13.2f, 0.85f, 0x1d1c2b, a);
 }
 
 static void draw_row(int r, int top) {
@@ -198,6 +193,7 @@ static void line_feed(void) {
 
 static void print_char(int c) {
     c &= 0177;
+    if (c == '\n' || (c >= 040 && c < 0177)) g2->strikes++;
     if (c == '\n') line_feed();
     else if (c == '\r') col = 0;
     else if (c == '\t') col = col < COLS - 8 ? (col / 8 + 1) * 8 : COLS - 1; /* a Model 33 had none: for the listings */
@@ -230,19 +226,14 @@ static void mechanism(void) {
 
 /* ------------------------------------------------------------------ display */
 
-typedef struct {
-    int x, y, size;
-} tube_t;
-static const tube_t small_tube = {PW + 14, 14, SIDE - 28}, large_tube = {6, 6, H - 12};
-static float *glow; /* light of the phosphor, H x H */
-static int glow_size;
-enum { CELLS = H / 32 + 1 };
+/* The tube has a P7 phosphor: a blue-white flash where the beam is, and a yellow-green glow that stays behind for a moment. */
+static float *flash, *trail; /* H x H each */
+enum { CELLS = H / 32 + 1, EDGE = 14 };
 static unsigned char lit[CELLS][CELLS]; /* squares of 32 x 32 with light in them: the rest needs no work */
-static float decay = 0.72f;             /* what is left of the light after one picture */
-static uint32_t g2_seen;
+static float decay, fade;               /* what is left of the flash and of the glow after one picture */
 
 static void beam(float x0, float y0, float x1, float y1, float r, float a) {
-    int n = glow_size;
+    int n = H;
     float dx = x1 - x0, dy = y1 - y0, len2 = dx * dx + dy * dy, R = r * 2.6f + 1;
     int xa = (int)(fminf(x0, x1) - R), xb = (int)(fmaxf(x0, x1) + R) + 1;
     int ya = (int)(fminf(y0, y1) - R), yb = (int)(fmaxf(y0, y1) + R) + 1;
@@ -256,25 +247,32 @@ static void beam(float x0, float y0, float x1, float y1, float r, float a) {
             float d = (px * px + py * py) / (r * r);
             if (d > 7) continue;
             float v = a * expf(-d * 0.9f);
-            float *g = &glow[y * n + x];
+            float *g = &flash[y * n + x];
             if (v > *g) *g = v;
             lit[y >> 5][x >> 5] = 1;
         }
     }
 }
 
-static void draw_display(const tube_t *t, double tm) {
+/* A line of the display is a row of dots, `step` places apart: 1, 2, 4 or 8 as its program has set the scale.
+ * Neighbours run together. */
+static void dots(const kh_seg *g, float k, float r, float a) {
+    float x0 = EDGE + g->x0 * k, y0 = EDGE + (1023 - g->y0) * k, x1 = EDGE + g->x1 * k, y1 = EDGE + (1023 - g->y1) * k;
+    int dx = abs(g->x1 - g->x0), dy = abs(g->y1 - g->y0), n = g->step > 1 ? (dx > dy ? dx : dy) / g->step : 0;
+    if (!n) {
+        beam(x0, y0, x1, y1, r, a);
+        return;
+    }
+    for (int i = 0; i <= n; i++) {
+        float t = (float)i / (float)n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+        beam(x, y, x, y, r * 0.85f, a);
+    }
+}
+
+static void draw_display(int all, double tm) {
     static kh_seg seg[KH_G2_MAXSEG];
     static uint32_t n;
-    int size = t->size - 24;
-    if (size != glow_size) {
-        glow_size = size;
-        memset(glow, 0, sizeof(float) * H * H);
-        memset(lit, 1, sizeof lit);
-        g2_seen = 0;
-        box(fb, W, t->x, t->y, t->size, t->size, 0x2c2d2b);
-        box(fb, W, t->x + 3, t->y + 3, t->size - 6, t->size - 6, 0x151615);
-    }
+    if (all) memset(lit, 1, sizeof lit);
     for (int tries = 0; tries < 50; tries++) { /* one whole refresh */
         uint32_t s = g2->seq;
         if (s & 1) {
@@ -288,25 +286,27 @@ static void draw_display(const tube_t *t, double tm) {
         __sync_synchronize();
         if (g2->seq == s) {
             n = k;
-            g2_seen = s;
             break;
         }
     }
     unsigned char was[CELLS][CELLS];
     memcpy(was, lit, sizeof was);
-    for (int cy = 0; cy << 5 < size; cy++)
-        for (int cx = 0; cx << 5 < size; cx++) {
+    for (int cy = 0; cy < CELLS; cy++)
+        for (int cx = 0; cx < CELLS; cx++) {
             if (!lit[cy][cx]) continue;
             int any = 0;
-            for (int y = cy << 5; y < (cy + 1) << 5 && y < size; y++)
-                for (int x = cx << 5; x < (cx + 1) << 5 && x < size; x++) {
-                    float *g = &glow[y * size + x];
+            for (int y = cy << 5; y < (cy + 1) << 5 && y < H; y++)
+                for (int x = cx << 5; x < (cx + 1) << 5 && x < H; x++) {
+                    float *g = &flash[y * H + x], *q = &trail[y * H + x];
+                    float left = *q * fade;
+                    if (left < *g * 0.45f) left = *g * 0.45f;
+                    *q = left > 0.008f ? left : 0;
                     *g = *g > 0.01f ? *g * decay : 0;
-                    any |= *g > 0;
+                    any |= *q > 0 || *g > 0;
                 }
             lit[cy][cx] = (unsigned char)any;
         }
-    float k = (float)(size - 28) / 1024, r = size > 600 ? 1.5f : 0.85f;
+    float k = (float)(H - 2 * EDGE) / 1024;
     int dark = fmod(tm, 1.0) > 0.6;
     for (uint32_t i = 0; i < n; i++) {
         const kh_seg *g = &seg[i];
@@ -314,106 +314,21 @@ static void draw_display(const tube_t *t, double tm) {
         /* the beam does not leave the tube: what is off it stays off */
         if (g->x0 < 0 || g->x0 > 1023 || g->x1 < 0 || g->x1 > 1023 || g->y0 < 0 || g->y0 > 1023 || g->y1 < 0 || g->y1 > 1023)
             continue;
-        beam(14 + g->x0 * k, 14 + (1023 - g->y0) * k, 14 + g->x1 * k, 14 + (1023 - g->y1) * k, r + g->level * 0.12f,
-             0.55f + g->level * 0.15f);
+        dots(g, k, 1.7f + g->level * 0.15f, 0.7f + g->level * 0.1f);
     }
-    for (int c = 0; c < CELLS * size; c++) { /* row by row, square by square */
+    for (int c = 0; c < CELLS * H; c++) { /* row by row, square by square */
         int y = c / CELLS, cx = c % CELLS;
         if (!(was[y >> 5][cx] | lit[y >> 5][cx])) continue;
-        uint32_t *o = &fb[(t->y + 12 + y) * W + t->x + 12];
-        for (int x = cx << 5; x < (cx + 1) << 5 && x < size; x++) {
-            float v = glow[y * size + x];
-            int R = 12 + (int)(v * 175), G = 17 + (int)(v * 238), B = 16 + (int)(v * 190);
+        uint32_t *o = &fb[y * W + PW];
+        for (int x = cx << 5; x < (cx + 1) << 5 && x < H; x++) {
+            float v = flash[y * H + x], q = trail[y * H + x];
+            int R = (int)(v * 160 + q * 100), G = (int)(v * 190 + q * 165), B = (int)(v * 235 + q * 50);
             o[x] = (uint32_t)((R > 255 ? 255 : R) << 16 | (G > 255 ? 255 : G) << 8 | (B > 255 ? 255 : B));
         }
     }
 }
 
-/* ------------------------------------------------------------------ the operator's card */
-
 static int game, on_scope, fast;
-
-static void card(int x, int y, int w, int h, const char *const *lines) {
-    box(fb, W, x, y, w, h, 0x11110f);
-    box(fb, W, x + 2, y + 2, w - 4, h - 4, 0xe9e3d0);
-    int ty = y + 16;
-    for (; *lines; lines++) {
-        const char *s = *lines;
-        if (*s == '*') { /* a heading */
-            text(x + 16, ty, s + 1, 9.6f, 15, 14, 1.35f, 0x8c2318);
-            box(fb, W, x + 16, ty + 21, w - 32, 1, 0x8c2318);
-            ty += 32;
-        } else if (!*s) ty += 9;
-        else {
-            const char *tab = strchr(s, '|'); /* what to type | what it does */
-            if (tab) {
-                char left[40];
-                snprintf(left, sizeof left, "%.*s", (int)(tab - s), s);
-                text(x + 16, ty, left, 7.6f, 12.5f, 11, 1.25f, 0x17315e);
-                text(x + (w > 420 ? 186 : 146), ty, tab + 1, 6.6f, 11.5f, 9.6f, 0.8f, 0x262420);
-            } else text(x + 16, ty, s, 6.6f, 11.5f, 9.6f, 0.8f, 0x262420);
-            ty += 21;
-        }
-    }
-}
-
-static const char *const unix_card[] = {
-    "*UNIX, 1969. TYPE AT THE @",
-    "ls|LIST YOUR FILES",
-    "cat notes|PRINT A FILE",
-    "date|THE MACHINE'S CLOCK",
-    "st|SPACE TRAVEL, ON SCOPE",
-    "ttt|TIC-TAC-TOE IN 3-D: 111",
-    "moo|NAME, Y, Y, THEN 4 DIGITS",
-    "cat s1.s|READ UNIX ITSELF",
-    "",
-    "*WRITE AND RUN A PROGRAM",
-    "ed|THE EDITOR. THEN TYPE:",
-    " r hello.b|READ THE FILE",
-    " 1,$p|PRINT ALL ITS LINES",
-    " 2s/he/ye/|CHANGE LINE 2",
-    " w hello.b|WRITE THE FILE",
-    " q|LEAVE THE EDITOR",
-    "sh <make|COMPILE IT WITH B AND AS",
-    "a.out|RUN IT",
-    "",
-    "*KEYS",
-    "BACKSPACE|RUBS OUT, PRINTS #",
-    "ESC|STOPS A PROGRAM",
-    "PAGE UP|LOOK BACK ON THE PAPER",
-    "F2|PRINT FASTER OR SLOWER",
-    "TAB|TO THE SCOPE AND BACK",
-    NULL,
-};
-static const char *const game_card[] = {
-    "*SPACE TRAVEL",
-    "KEN THOMPSON, 1969.",
-    "YOUR SHIP IS WHERE THE LINES",
-    "CROSS. YOU STAND ON THE EARTH",
-    "AND AHEAD IS DOWN THE SCREEN.",
-    "",
-    "UP|THRUST AHEAD",
-    "DOWN|THRUST BACK",
-    "LEFT RIGHT|TURN",
-    "+  -|SCALE",
-    "R|NEW TRY",
-    "Q|BACK TO UNIX",
-    "",
-    "THRUST GROWS WITH THE",
-    "SCALE: PRESS + TO GO FAR,",
-    "- TO COME CLOSE AND LAND.",
-    "L: LANDED.  CL: CRASHED.",
-    "DOT BELOW: DRIFT SIDEWAYS.",
-    "ALL 9 PLANETS AND 22 MOONS.",
-    NULL,
-};
-
-static void status_line(int x, int y, int w) {
-    box(fb, W, x, y, w, 30, 0x1a1917);
-    if (game) return;
-    text(x + 10, y + 9, on_scope ? "KEYBOARD: THE SCOPE" : "KEYBOARD: THE TELETYPE", 6.6f, 11.5f, 9.6f, 0.9f, on_scope ? 0x9fe0b0 : 0xe0d8c0);
-    text(x + w - 150, y + 9, fast ? "FAST PRINTING" : "", 6.6f, 11.5f, 9.6f, 0.9f, 0xe08a50);
-}
 
 /* ------------------------------------------------------------------ the machine */
 
@@ -533,7 +448,7 @@ static uint32_t button_of(KeySym k) {
     }
 }
 
-static int layout_dirty = 1;
+static int all_dirty = 1;
 
 /* A held key must reach the program even if it was only tapped: st looks about 30 times a second. */
 static double down_at[18], up_at[18];
@@ -563,7 +478,6 @@ static void key(XKeyEvent *e, int press) {
     }
     if (k == XK_F2) {
         fast = !fast;
-        layout_dirty = 1;
         return;
     }
     if (k == XK_Tab) {
@@ -572,7 +486,6 @@ static void key(XKeyEvent *e, int press) {
             for (const char *p = "ken\nken\n"; *p; p++) scope_key(*p);
             scope_logged = 1;
         }
-        layout_dirty = 1;
         return;
     }
     if (k == XK_Page_Up || k == XK_Page_Down) {
@@ -614,30 +527,9 @@ static void show(int all) {
     if (y1 >= 0) XPutImage(dpy, win, gc, img, x0, y0, x0, y0, (unsigned)(x1 - x0 + 1), (unsigned)(y1 - y0 + 1));
 }
 
-static void compose(int all) {
-    if (!game) {
-        if (all || paper_dirty) {
-            for (int y = 0; y < BASE + 4; y++) memcpy(&fb[y * W], &paper[y * PW], PW * 4);
-            mechanism();
-        }
-        if (all) {
-            box(fb, W, PW, 0, SIDE, H, 0x1a1917);
-            glow_size = 0;
-            card(PW + 14, SIDE, SIDE - 28, H - SIDE - 40, unix_card);
-            status_line(PW + 14, H - 34, SIDE - 28);
-        }
-    } else {
-        int x = H + 6, w = W - x - 8;
-        if (all) {
-            box(fb, W, 0, 0, W, H, 0x1a1917);
-            glow_size = 0;
-            card(x, 8, w, 452, game_card);
-        }
-        if (all || paper_dirty) {
-            int h = H - 476;
-            for (int y = 0; y < h; y++) memcpy(&fb[(468 + y) * W + x], &paper[(BASE + 4 - h + y) * PW], (size_t)w * 4);
-        }
-    }
+static void show_paper(void) {
+    for (int y = 0; y < BASE + 4; y++) memcpy(&fb[y * W], &paper[y * PW], PW * 4);
+    mechanism();
     paper_dirty = 0;
 }
 
@@ -652,14 +544,16 @@ int main(int argc, char **argv) {
     int fps = getenv("PDP7_FPS") ? atoi(getenv("PDP7_FPS")) : 15; /* pictures a second */
     fps = fps < 5 ? 5 : fps > 60 ? 60 : fps;
     decay = powf(0.72f, 25.0f / (float)fps);
-    int settled = 14 * fps / 25 + 2; /* pictures until the glow of the last change is gone */
+    fade = powf(0.5f, 4.0f / (float)fps); /* half of it is gone in a quarter of a second */
+    int settled = 3 * fps / 2 + 2;       /* pictures until the glow of the last change is gone */
     int zoom = getenv("PDP7_ZOOM") ? atoi(getenv("PDP7_ZOOM")) : 7;
     signal(SIGTERM, on_signal);
     signal(SIGINT, on_signal);
     signal(SIGPIPE, SIG_IGN);
-    glow = calloc(H * H, sizeof *glow);
+    flash = calloc(H * H, sizeof *flash);
+    trail = calloc(H * H, sizeof *trail);
     dpy = XOpenDisplay(NULL);
-    if (!dpy || !glow) {
+    if (!dpy || !flash || !trail) {
         fprintf(stderr, "pdp7-glass: no display\n");
         return 1;
     }
@@ -685,7 +579,7 @@ int main(int argc, char **argv) {
         while (XPending(dpy)) {
             XEvent e;
             XNextEvent(dpy, &e);
-            if (e.type == Expose) layout_dirty = 1;
+            if (e.type == Expose) all_dirty = 1;
             else if (e.type == KeyPress) key(&e.xkey, 1);
             else if (e.type == KeyRelease) {
                 if (XPending(dpy)) { /* the server's own repeat: up and down at the same time */
@@ -721,7 +615,6 @@ int main(int argc, char **argv) {
         int g = g2->frames > 0 && !g2->text;
         if (g != game) {
             game = g;
-            layout_dirty = 1;
             held_buttons = 0;
             tap_in = tap_out = 0;
             tap_down = 0;
@@ -739,13 +632,14 @@ int main(int argc, char **argv) {
         uint32_t page = 0;
         if (!game && (g2->lights & 02000)) page = fmod(t, 3.0) > 2.8 ? 02000 : 0; /* turn a full page of the scope */
         g2->buttons = game ? held_buttons | (tap_down ? taps[tap_out & 63] : 0) : page;
+        g2->scope = (uint32_t)(game || on_scope); /* where the visitor looks and types */
         if (t >= next) { /* everything that changed goes out together */
             static int idle; /* pictures since the scope's last change */
             static uint32_t sum;
-            int all = layout_dirty;
-            layout_dirty = 0;
+            int all = all_dirty;
+            all_dirty = 0;
             int changed = all || paper_dirty;
-            if (changed) compose(all);
+            if (changed) show_paper();
             uint32_t s = g2->nseg * 31 + g2->text, blinks = 0;
             for (uint32_t i = 0; i < g2->nseg && i < KH_G2_MAXSEG; i++) {
                 const kh_seg *q = &g2->seg[i];
@@ -756,7 +650,7 @@ int main(int argc, char **argv) {
             idle = s == sum && !all ? idle + 1 : 0;
             sum = s;
             if (idle < settled) { /* a still picture needs no drawing once its glow has settled */
-                draw_display(game ? &large_tube : &small_tube, t);
+                draw_display(all, t);
                 changed = 1;
             }
             if (changed) show(all);

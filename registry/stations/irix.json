@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "irix",
-  "era_year": 1993,
+  "era_year": 1994,
   "enabled": true,
   "build": {
     "rows": []
@@ -131,7 +131,7 @@
   "museum": {
     "id": "irix",
     "displayName": "SGI Indy",
-    "year": 1993,
+    "year": 1994,
     "lineage": "SGI IRIX / System V Unix",
     "arch": "MIPS R4600 (MIPS III, 64-bit)",
     "ramMB": 256,
@@ -151,7 +151,7 @@
       "IconCatalog",
       "File System Navigator"
     ],
-    "blurb": "SGI’s 1993 Indy brought real workstation Unix — 64-bit MIPS, hardware 24-bit graphics, and the gorgeous teal Indigo Magic Desktop — to a friendly blue pizza-box. IRIX 6.5 was the definitive SGI Unix, booting to the 4Dwm desktop.",
+    "blurb": "Silicon Graphics computers like this one appear in the film Twister. Here you can fly over the files on its disk with fsn.",
     "notes": "Live streamhost tile — the FIRST non-QEMU tile: an Xvfb + MAME(indy_4610) emulator captured directly by streamhost’s SH_CAPTURE=shm backend (MAME’s SGI Indy emulation kernel-panics under a KVM vCPU, so it runs on the bare-metal CPU, not a QEMU VM). archetype beige-tower-crt. See docs/history/irix-tile-issue20-handoff.md."
   },
   "network": {

@@ -3,67 +3,67 @@
   "subtitle": "Genode 25.04",
   "pages": [
     {
-      "heading": "The machine draws itself",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "You are looking at a map of a running system. Each box is one program, and each line shows what it may use. A program with no line to the network cannot reach it."
-        },
-        {
-          "steps": [
-            "The + menu is open and covers the map. Click + to close it.",
-            "Click a box, for example usb. It opens and tells about itself.",
-            "Click it again, or another one.",
-            "Click Log at the top right to read what the parts say. Another click on Log hides it."
-          ]
-        },
-        {
-          "note": "In the + menu, Options, Add and Presets need downloads from the Internet, and they fail here. Click elsewhere."
-        }
+        { "p": "A grey menu of programs, from 3d gears to web browser, over a blue background. A click on the small square before a name starts that program." },
+        { "task": "Set some wheels turning" },
+        { "steps": [
+          "Click the small square before 3d gears. Wait ten seconds."
+        ] },
+        { "done": "Three toothed wheels, red, green and blue, turn in a window. Click the square again, and the window goes." },
+        { "note": "Stuck? Is the menu gone? Click the small +, a little right of Settings." }
       ]
     },
     {
-      "heading": "Add a box to the map",
+      "heading": "Play Asteroids",
       "blocks": [
-        {
-          "p": "The box called ram fs is a small disk made of memory. You can look into it, and watch the map grow."
-        },
-        {
-          "steps": [
-            "Click ram fs, unless it is open already.",
-            "Click Inspect in it. A new box appears in the map, and a new tab, Inspect, in the top bar.",
-            "Open the tab. It is a command line: click it and type."
-          ]
-        },
-        {
-          "type": [
-            "ls",
-            "echo hello"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Settings",
-              "Letter size, keyboard layout"
-            ],
-            [
-              "Files",
-              "Looks into the storage"
-            ],
-            [
-              "Components",
-              "The map"
-            ],
-            [
-              "Network",
-              "The connection"
-            ],
-            [
-              "Log",
-              "Messages from the parts"
-            ]
-          ]
-        }
+        { "p": "You are the red triangle in space. Keep away from the grey rocks, or shoot them." },
+        { "steps": [
+          "In the grey menu (gone? click the +), click the small square before asteroids. Wait ten seconds.",
+          "Click in the black window, so that it gets your keys.",
+          "Turn with the arrow keys left and right. The up arrow pushes you forward.",
+          "Press Space to shoot."
+        ] },
+        { "done": "The triangle turns and flies. What leaves at one edge comes back at the other." },
+        { "note": "To end the game, click the square before asteroids again. Drag the window aside by its top bar if it covers the menu." }
+      ]
+    },
+    {
+      "heading": "Knock the letters down",
+      "blocks": [
+        { "p": "Physics game is a sheet of paper on which every drawing has weight. In its middle hang the words Numpty Physics." },
+        { "steps": [
+          "In the grey menu (gone? click the +), click the small square before physics game. Wait 15 seconds.",
+          "Point just left of the words Numpty Physics. Hold the mouse button down.",
+          "Draw a line to the right, through the words, and let go."
+        ] },
+        { "done": "Your line turns to a solid thing and falls. The letters tumble down with it." },
+        { "note": "To end the game, drag its window down by the grey bar at its top, off the menu. Then click the square before physics game again." }
+      ]
+    },
+    {
+      "heading": "Calculate",
+      "blocks": [
+        { "steps": [
+          "In the grey menu (gone? click the +), click the small square before calculator. Wait ten seconds.",
+          "Click in the dark green window that opens.",
+          "Type 6*7 and press Enter."
+        ] },
+        { "done": "42 stands in the next line, and beside it the same number as computers write it." },
+        { "note": "To end, click the square before calculator again." }
+      ]
+    },
+    {
+      "heading": "Read the map",
+      "blocks": [
+        { "p": "Each box is a part of the running system. A line shows what a part may use. Close windows of other pages first." },
+        { "steps": [
+          "Click on the empty blue background. The menu goes, and the map lies open.",
+          "Click the box usb, not usb hid.",
+          "Click it again."
+        ] },
+        { "done": "The box opens and tells how much memory the part uses. The second click closes it." },
+        { "note": "The small +, a little right of Settings, brings the menu back." }
       ]
     }
   ]

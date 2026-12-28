@@ -1,51 +1,31 @@
 ---
 title: BESM-6
-subtitle: 1968 · The big computer of Soviet science
-hero: /posters/besm6/desktop.webp
+subtitle: 1968 · SAM factory, Moscow
+facts:
+  - Year: 1968
+  - Family: BESM
+  - Processor: BESM-6, 48-bit, 9 MHz
+  - Memory: 192 KB
+  - System: DISPAK
+  - Programs: KRAB, Fortran, Fox and hounds
+  - Web browser: None
+hero: /posters/besm6/machine.webp
 images:
   - src: /posters/besm6/machine.webp
-    alt: The cabinets and desks of the BESM-6 with their rows of lamps
-    caption: The machine as it stands in the hall of this museum.
+    alt: Four grey cabinets in a curve with desks in front, and rows of circuit boards behind glass
+    caption: On the running machine, the lamps on the desk show what is in the processor.
   - src: /posters/besm6/desktop.webp
-    alt: A Fortran program on a sheet, lamps, and rings in shades of grey on a line printer's paper
-    caption: A picture of the line printer. It strikes a line up to three times without moving the paper.
+    alt: Green screen with three lines of Russian above the first lines of a Fortran program called WAVE
+    caption: Change one number in this program and the printed wave dies away more slowly.
   - src: /posters/besm6/game.webp
-    alt: Green Russian letters on a dark terminal, with a board of numbers
-    caption: Fox and hounds at the terminal, against the machine.
+    alt: A game board drawn with letters on a green screen, with a line of Russian text
+    caption: You move the three hounds, ББ, and try to shut in the fox, ЧЧ. The Russian says it is your move.
 ---
-## Origins
 
-The BESM-6 was designed in the 1960s by Sergei Lebedev and his institute in Moscow, and it did not copy any
-Western machine. It works on words of 48 bits, about a million operations a second. 355 were built, the last in 1987.
+One night a programmer stood at a guarded gate without a pass. The people inside had a BESM-6, a large Soviet computer, and an error in DISPAK, its operating system. He was one of its authors and had brought the repair. So the people inside told the guard that he was a magnetic tape. The tape was let through, and was back in Moscow early in the morning.
 
-It stood in universities, in design offices and in the space programme.
+DISPAK is the system running here. Young mathematicians began it in 1969 at a nuclear weapons institute, in a closed town in the Urals. The computer itself was designed in Moscow under Sergei Lebedev, and 355 were built, the last in 1987. It could do up to a million operations a second.
 
-## Significance
+Reading cards and printing took far longer than the sums, so the processor often stood idle. At one computing centre a small program lit the lamps on the panel to spell ЖДУ, "I am waiting", whenever the processor had nothing to do. According to a man who heard it from his boss, they set two older computers to feed the BESM-6, and it still spent its time waiting.
 
-A generation of Soviet programmers learned their trade on it. They wrote its operating systems and compilers
-themselves, and those are what you use here: the system is DISPAK, and it speaks Russian.
-
-## What you're looking at
-
-Press a number. The job on the left is read from tape, the system runs it, and the line printer lists the
-program, its results and the bill for seconds and paper.
-
-- **1 to 6** are ready jobs in Fortran, Pascal, Algol and two assemblers.
-- **7** is a program for you to write. Change what is in black and press **F2** to run it.
-- **8** is fox and hounds, and **9** the terminal. **Tab** changes between Russian and Latin letters; for a Russian
-  letter, type the Latin one that sounds alike.
-- **Esc** goes back to the menu, and **Page Up** and **Page Down** turn the paper.
-
-The lamps show the real registers: the write buffers, the accumulator, the interrupts and the program counter.
-
-The operating system, the compilers and the game are the original ones, from copies of disks. The machine runs about
-four times as fast as the original.
-
-## Who made it
-
-- **DISPAK:** each listing it prints is signed with two institutes of the Soviet Academy of Sciences, the Lebedev Institute
-  of Precision Mechanics and Computer Technology and the Computing Centre. The system's description of 1988
-  was written by E. V. Golenkova and S. A. Lyubsky in the department of V. F. Tyurin.
-- **The disks and the manuals:** the BESM-6 community's archive, besm6.github.io.
-- **The machine:** the BESM-6 simulator by Leonid Broukhis and Serge Vakulenko, github.com/besm6/simh, built on SIMH.
-- **The museum's own:** the picture around them, the example programs and the editor.
+In November 1992 Doron Swade of the Science Museum in London went to Novosibirsk, in Siberia, to buy one. There had been four there. Three had been smashed and melted down for their precious metals. He bought the fourth, with a speech and a gulp of vodka for every clause of the contract, and it left for an aircraft hangar in England.

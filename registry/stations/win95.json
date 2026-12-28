@@ -161,7 +161,7 @@
         "streamhost/stations/win95/golden-bake.sh",
         "streamhost/stations/win95/rn-tapnet.sh"
       ],
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm",
       "accel": "kvm",
       "cpu": "pentium,-apic",
@@ -183,7 +183,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm",
         "accel": "kvm",
         "cpu": "pentium,-apic",
@@ -225,7 +225,7 @@
     "year": 1995,
     "lineage": "Windows 9x",
     "arch": "i386",
-    "ramMB": 64,
+    "ramMB": 256,
     "era": "1990s",
     "accent": "#2f8f5b",
     "eraSoftware": [
@@ -243,7 +243,7 @@
       "Word 97",
       "Excel 97"
     ],
-    "blurb": "The Start button that changed everything — the desktop metaphor that defined a decade."
+    "blurb": "The Windows that brought in the Start button. Write a letter in Word, draw in Paint, or look for the flight simulator hidden in Excel."
   },
   "emulator": {
     "family": "QEMU",

@@ -4,38 +4,38 @@
   "images": [
     {
       "commonsFile": "File:IBM_ThinkCentre_A30_(8191).jpg",
-      "alt": "An IBM ThinkCentre A30 desktop computer in black, photographed from a three-quarter angle showing the compact form factor",
-      "caption": "The IBM ThinkCentre A30 brought the ThinkPad design language to desktops, offering business users a sleek alternative to beige tower cases.",
+      "alt": "A flat black IBM computer with a disk slot, a CD drive and two stickers on the front",
+      "caption": "The ThinkCentre A30, made to lie flat under a screen. Its name is in red at the bottom.",
       "role": "photo"
     },
     {
       "commonsFile": "File:IBM_ThinkCentre_A30_(IMG_4399).jpeg",
-      "alt": "The back panel of an opened IBM ThinkCentre A30 case, showing its floppy and optical drives, rear fan grille and USB ports from behind",
-      "caption": "An opened ThinkCentre A30 case, showing the drive bays and serviceable layout that defined IBM's professional desktops of the Windows XP era.",
+      "alt": "An IBM computer on its side with the front cover swung open, showing a metal frame and three black drives",
+      "caption": "Another ThinkCentre A30, a tower this time. The parts one may handle are marked in blue.",
       "role": "photo"
     },
     {
       "commonsFile": "File:IBM_thinkcentre_a50_1.jpeg",
-      "alt": "An IBM ThinkCentre A50 desktop computer in black, photographed from a three-quarter view",
-      "caption": "The A50 generation refined the desktop ThinkCentre design, shipping with upgraded processors and integrated graphics for the Windows XP era.",
+      "alt": "A black IBM tower with two disc drives, a floppy drive and Pentium 4 and Windows XP stickers",
+      "caption": "A ThinkCentre A50. The two sockets at the lower right are for USB.",
       "role": "photo"
     },
     {
-      "commonsFile": "File:IBM_ThinkPad_A31p,_transNote_and_two_WorkPads.jpg",
-      "alt": "An IBM ThinkPad A31p laptop with a transNote and two WorkPad handhelds stacked behind it on a table, the A31p's screen showing a BBS terminal login",
-      "caption": "The ThinkPad A31p, a professional-class mobile workstation, brought Windows XP performance to designers, engineers, and road warriors.",
+      "commonsFile": "File:ThinkPad T42 (1).jpg",
+      "alt": "A black laptop open on a wooden table, seen from above, with a red dot in the middle of the keyboard",
+      "caption": "This ThinkPad T42 has no touchpad. You push the red dot between the keys to move the pointer.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Dell_Latitude_D610.jpg",
-      "alt": "A Dell Latitude D610 laptop photographed in three-quarter view, showing the silver chassis and keyboard",
-      "caption": "Dell's Latitude D610 defined enterprise mobility for Windows XP deployments, balancing performance, durability, and battery life.",
+      "alt": "An open Dell laptop on a carpet with its charger, printed guides and several discs in paper sleeves",
+      "caption": "A Dell Latitude D610 with what came in the box, with Windows in the blue packet.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Dell_Inspiron_6000_and_Latitude_D610.jpg",
-      "alt": "Two Dell laptops side-by-side, a consumer Inspiron 6000 on the left and an enterprise Latitude D610 on the right",
-      "caption": "Side by side, the Inspiron for home users and Latitude for business showed Windows XP's reach across consumer and enterprise markets.",
+      "alt": "Two open Dell laptops side by side on a grey sofa, a wide silver and white one and a smaller grey one",
+      "caption": "The Inspiron 6000 on the left has the wider screen. The Latitude D610 is on the right.",
       "role": "photo"
     }
   ]

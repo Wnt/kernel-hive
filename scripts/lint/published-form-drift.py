@@ -107,7 +107,7 @@ def _git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
 
 
 def qemu_build_blocks() -> list[tuple[str, dict]]:
-    """(station id, qemuBuild block) for every station that names the fork."""
+    """(station id, qemuBuild block) for every station built from the published branch."""
     out = []
     for path in sorted(STATIONS.glob("*.json")):
         try:
@@ -115,7 +115,9 @@ def qemu_build_blocks() -> list[tuple[str, dict]]:
         except (OSError, ValueError):
             continue
         block = (row.get("runtime") or {}).get("qemu", {}).get("qemuBuild")
-        if block:
+        # A `configure` that is a build script names another source and pins its
+        # commit itself (LEMU, the `museum` branch): this fork branch is not its base.
+        if block and not block.get("configure", "").endswith(".sh"):
             out.append((row.get("id", path.stem), block))
     return out
 
@@ -170,11 +172,9 @@ def resolve_fork_gitdir(explicit: str | None) -> Path | None:
     because agents work in `wt.sh` worktrees whose superproject is the box
     clone, where the submodule is NOT initialised.
     """
-    for raw in (explicit, os.environ.get("KH_QEMU_FORK")):
-        if raw:
-            found = _real_git_dir(Path(raw))
-            if found:
-                return found
+    named = explicit or os.environ.get("KH_QEMU_FORK")
+    if named:  # the one asked for, or none: never another one in its place
+        return _real_git_dir(Path(named))
     found = _real_git_dir(REPO / SUBMODULE)
     if found:
         return found

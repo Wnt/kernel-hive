@@ -1,97 +1,25 @@
 ---
-title: PERQ 1 — the workstation, before the word
-subtitle: 1986 · POS G.7 (Three Rivers PERQ 1, portrait display)
+title: PERQ 1
+subtitle: 1986 · Three Rivers Computer
+facts:
+  - Year: 1980, with POS G.7 from 1986
+  - Family: PERQ
+  - Processor: Three Rivers 16-bit processor
+  - Memory: 2 MB
+  - System: POS G.7
+  - Programs: Pepper, Mint, DP
+  - Web browser: None
 hero: /posters/perq/desktop.webp
 images:
   - src: /posters/perq/desktop.webp
-    alt: The POS G.7 shell on a PERQ 1 — black text on a pale page, on a tall portrait screen, the arrow pointer resting beside the prompt
-    caption: The PERQ Operating System at its `sys:User>Guest>` prompt, on a screen shaped like a sheet of paper.
+    alt: A tall white screen with a few lines of black text at the top, an arrow in the middle and nothing below
+    caption: The computer turned away the name "user" and then let "guest" in.
 ---
-## Origins
 
-In 1979 three men left Carnegie Mellon University in Pittsburgh, took the name
-of the city's rivers for their company, and set out to build something nobody
-was selling: a computer for one person, with a picture on the screen and a
-pointing device in the hand.
+Three Rivers, a small company in Pittsburgh, made this computer, with a screen the shape and size of a page of paper. The first proper order came in June 1979 from the Rutherford Appleton Laboratory, near Oxford in England. It went through the British embassy in Washington, and the computer was to be delivered that November.
 
-That was not a new idea in 1979. Xerox PARC had been living it since 1973, on
-the Alto on the wall of this gallery — but Xerox was not selling Altos to
-anyone, and would not sell the Star until April 1981. Three Rivers Computer
-Corporation shipped the **PERQ** first. When it reached customers in 1980 it
-was the first commercial workstation with a bitmapped display and a mouse: not
-a research machine on loan, not a prototype in a lab, but a product with a
-price and a delivery date.
+It left Pittsburgh a year late, and then nobody could find it. The embassy said it knew nothing about it, and the laboratory spent most of December looking. In fact the computer was there. The staff had thought its cardboard box too weak for the journey and put it inside a wooden crate.
 
-It did not stay an American story for long. **ICL**, Britain's national
-computer company, took the PERQ on in 1981 and sold it into UK universities and
-the Alvey research programme as the ICL PERQ — which is why, for a generation of
-British computer scientists, the first graphical machine they ever touched was
-not a Macintosh but this one.
+A crowd came to see the crate opened in January 1981. It had been fastened with four-inch nails, and some of them had gone right through the packing and into the computer. Screws had fallen out, and the circuit boards were badly broken at one corner. Engineers from ICL, Britain's big computer maker, still got it running quite quickly.
 
-## Significance
-
-Open the cabinet and the PERQ's real argument is inside it.
-
-There is no fixed instruction set in a PERQ. The CPU is a 16-bit datapath built
-from bit-slice parts, and what it actually executes is **microcode** — and the
-microcode is writable. Three Rivers wrote a microprogram that made the machine
-execute **Q-codes**: a byte-code instruction set designed, from the top down, to
-run compiled **Pascal** and nothing else in particular. The stack, the calling
-sequence, the way a procedure finds its variables — all of it is the language's
-shape, cut directly into the hardware.
-
-So the PERQ's operating system is not written in Pascal the way a program is
-written in a language. It is written in Pascal the way a building is made of
-the bricks it was designed around. And because the microstore is writable, a
-determined owner could load a *different* microprogram and have a different
-machine by lunchtime — which is exactly what Carnegie Mellon did, and the other
-half of this exhibit is the result.
-
-Then there is the screen: **768 by 1024 pixels, standing on end.** A page, not
-a television. The same decision the Alto made in 1973, for the same reason — the
-work was documents — and the PERQ is one of a handful of machines you can buy
-that ever committed to it. Beside the keyboard sits not a mouse but a **Kriz
-tablet**, a graphics tablet with a puck, reporting an absolute position on a
-surface rather than a direction of travel. And under the floor of the cabinet
-turns a **14-inch Shugart hard disk**, a platter the size of a dinner plate,
-which is what a personal computer's storage looked like before it got small.
-
-## What you're looking at
-
-**PERQ POS G.7** — the PERQ Operating System, Three Rivers' own, written in
-Pascal at the company that built the machine. This is a late release of it,
-from 1986, running on a PERQ 1.
-
-POS is a single-user system that assumes the screen is the point. Log in as
-`guest` with no password and the machine settles at its own shell: the status
-line reads `sys:User>Guest>  POS G.7  a-boot`, with a clock ticking beside it
-in real time, and the `>` prompt waiting below. The arrow you see resting on
-the page is POS's own mouse cursor, drawn straight onto the character console
-by the Kriz tablet's absolute position — no separate graphical mode needed.
-
-The display is the machine's own 768×1024, portrait, one bit deep. There are no
-greys on a PERQ.
-
-A screen shaped like paper was meant for paper's work, and this disk has the tools
-for it. Type `pepper letter.mss` to change a letter that waits in the Guest directory,
-and `mint` to see it set in type. **Mint** was written by Peter Hibbard at Carnegie
-Mellon: you mark what is a heading and what is a list, and it chooses the letters,
-justifies the lines and shows the finished page. It came from an older release of the
-system, and runs here because the two were close enough to be fitted together.
-
-## Legacy
-
-Three Rivers renamed itself PERQ Systems, and by 1986 the company was finished;
-ICL kept the machine going in Britain a little longer. The workstation market
-the PERQ opened was won by Sun and Apollo, who arrived a year or two later with
-Unix, Ethernet and a landscape screen, and who did not ask their customers to
-love Pascal.
-
-But the PERQ's most consequential legacy is not a product at all. At Carnegie
-Mellon, thirty miles of thinking from where the machine was designed, the
-**SPICE** project took PERQs and rewrote what ran on them — and that work, a
-message-passing kernel called Accent, became Mach, and Mach is still the kernel
-inside every Mac and every iPhone. The next tile along is that machine, booted
-the other way.
-
-One cabinet. Two operating systems. One of them is under your thumb right now.
+That spring the laboratory showed it to one ICL director after another. ICL was in deep trouble, and the government had just stepped in with a loan. One of the programs they could be shown had four of the directors on the screen, and let you move them up and down in the company. ICL started selling the PERQ in Britain that September.

@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from poster_registry import PosterError, load_gallery, load_posters
+from poster_registry import FACT_LABELS, PosterError, load_gallery, load_posters
 from stations_registry.render import render_poster_docs
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +42,21 @@ subtitle: 1985 · Test Machine
 ## History
 
 No Origins heading here.
+"""
+
+POSTER_MD_TOP = """---
+title: Test Machine
+subtitle: 1985 · Test Company
+facts:
+  - Year: 1985
+  - Family: Test computers
+  - Processor: Zilog Z80, 4 MHz
+  - Memory: 64 KB
+  - System: Test System 1.0
+  - Programs: Write, Paint
+  - Web browser: None
+---
+The test machine shipped in 1985.
 """
 
 
@@ -100,6 +115,38 @@ def _write_gallery(root: Path, tile_id: str, payload: dict) -> None:
     gallery_dir = root / "gallery"
     gallery_dir.mkdir(parents=True, exist_ok=True)
     (gallery_dir / f"{tile_id}.resolved.json").write_text(json.dumps(payload))
+
+
+class PosterTopTests(unittest.TestCase):
+    """The short facts at the top: docs/lab/MUSEUM-TEXTS.md."""
+
+    def _load(self, text: str) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "widget.md").write_text(text)
+            return load_posters(root, {"widget"})[0]["widget"]
+
+    def test_facts_reach_the_document(self) -> None:
+        facts = self._load(POSTER_MD_TOP)["facts"]
+        self.assertEqual([label for label, _ in facts], list(FACT_LABELS))
+        self.assertEqual(facts[-1], ["Web browser", "None"])
+
+    def test_crammed_tops_are_refused(self) -> None:
+        for old, new in (
+            ("1985 · Test Company", "1985 · the machine that changed a decade · Test Company"),
+            ("1985 · Test Company", "Test Company"),
+            ("Zilog Z80, 4 MHz", "Zilog Z80 — the chip of a whole generation"),
+            ("Zilog Z80, 4 MHz", "Zilog Z80 at 4 MHz with a second processor for graphics"),
+            ("Web browser: None", "Web browser: None, the web came later"),
+            ("Family: Test computers", "Lineage: Test One"),
+            ("  - Memory: 64 KB\n", ""),
+            ("Programs: Write, Paint", "Programs: Write, Paint, Draw, Count"),
+            ("System: Test System 1.0", "System: Test System 1.0, Write"),
+            ("Web browser: None", "Web browser: Paint 2.0"),
+            ("Programs: Write, Paint", "Programs: Write, write"),
+        ):
+            with self.subTest(new=new), self.assertRaises(PosterError):
+                self._load(POSTER_MD_TOP.replace(old, new))
 
 
 class AbsentGalleryTest(unittest.TestCase):
@@ -305,6 +352,13 @@ class PosterTableTest(unittest.TestCase):
         from poster_registry import parse_markdown
 
         return parse_markdown(body, Path("t.md"))
+
+    def test_bullet_goes_on_over_indented_lines(self):
+        blocks = self.parse("- One goes\n  on **here**\n  and here.\n- Two.\n\nAfter.\n")
+        self.assertEqual([b["kind"] for b in blocks], ["list", "paragraph"])
+        self.assertEqual(len(blocks[0]["items"]), 2)
+        self.assertEqual(blocks[0]["items"][0][0], {"kind": "text", "text": "One goes on "})
+        self.assertEqual(blocks[0]["items"][0][2], {"kind": "text", "text": " and here."})
 
     def test_table_becomes_one_block_with_inline_cells(self):
         blocks = self.parse(

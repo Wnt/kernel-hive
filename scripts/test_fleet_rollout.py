@@ -8,9 +8,13 @@ deliberately outside these functions and is not exercised here.
 """
 
 import importlib.util
+import os
 import pathlib
 import sys
+import tempfile
+import time
 import unittest
+import unittest.mock
 
 
 def _load(name: str, path) -> object:
@@ -157,6 +161,13 @@ class ClaimTest(unittest.TestCase):
             claims = [{"class": "sandbox", "name": "beos-abs2", "session": "beos-abs2", "state": state, "purpose": ""}]
             self.assertIsNone(ROLLOUT.claim_owner("beos", entry, claims), state)
 
+    def test_our_own_claim_does_not_park_the_station(self):
+        claims = [{"class": "station", "name": "beos", "session": "me", "state": "held", "purpose": ""}]
+        with unittest.mock.patch.dict("os.environ", {"KH_SESSION": "me"}):
+            self.assertIsNone(ROLLOUT.claim_owner("beos", station("beos", udp=54143), claims))
+        with unittest.mock.patch.dict("os.environ", {"KH_SESSION": "other"}):
+            self.assertEqual(ROLLOUT.claim_owner("beos", station("beos", udp=54143), claims), "me")
+
 
 class ClassifyTest(unittest.TestCase):
     def setUp(self):
@@ -243,6 +254,20 @@ class ClassifyTest(unittest.TestCase):
             (["[webrtc-bridge] WebRTC session lease started", came, left], True),
         ]:
             self.assertIs(names["busy_from"](reversed(lines)), busy, lines)
+
+    def test_a_machine_that_faxes_or_prints_is_busy(self):
+        probe = pathlib.Path(__file__).resolve().parents[0] / "host" / "fleet-rollout-probe.sh"
+        source = probe.read_text(encoding="utf-8")
+        self.assertIn('row["busy"] = at_work(name) or session_activity(name)', source)
+        names = {"os": os, "time": time}
+        exec(source[source.index("def at_work(") : source.index("def busy_from(")], names)
+        with tempfile.TemporaryDirectory() as wake:
+            lease = pathlib.Path(wake) / "a.lease"
+            self.assertFalse(names["at_work"]("a", wake))
+            lease.touch()
+            self.assertTrue(names["at_work"]("a", wake))
+            os.utime(lease, (time.time() - 100, time.time() - 100))
+            self.assertFalse(names["at_work"]("a", wake))
 
     def test_idle_pause_is_the_normal_resting_state_and_does_not_skip(self):
         # 36 of 71 live stations are paused at any moment; skipping them would

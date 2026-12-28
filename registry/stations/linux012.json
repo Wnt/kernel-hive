@@ -125,7 +125,7 @@
       "deviceSetId": "linux012-current",
       "launcher": "streamhost/stations/linux012/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/linux012/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-i386",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0",
       "accel": "kvm",
       "cpu": null,
@@ -151,7 +151,7 @@
         "-pidfile /data/vms/streamhost/stations/linux012/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-i386",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0",
         "accel": "kvm",
         "cpu": null,
@@ -217,7 +217,7 @@
       "mkswap",
       "bash"
     ],
-    "blurb": "Four months after Linus Torvalds posted that he was writing \"just a hobby, won't be big and professional like gnu\", this is what it had become: a kernel small enough to boot off one floppy, with a root filesystem that fits on another. Version 0.12 is the one that mattered. It added demand paging — the first Linux that could swap to disk, and so the first that ran comfortably on the 2 MB machines most people actually owned. And its release notes quietly changed the licence to the GNU copyleft, the decision that made everything after it possible. It was also the version on the screen in January 1992 while Andrew Tanenbaum was explaining on Usenet why it was obsolete."
+    "blurb": "Nothing to click, only commands to type. Linux was still a student’s hobby, and all of it went on two floppy disks."
   },
   "emulator": {
     "family": "QEMU",

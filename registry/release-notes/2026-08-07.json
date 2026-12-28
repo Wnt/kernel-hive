@@ -1,7 +1,7 @@
 {
   "week": 0,
   "source": "osgallery",
-  "title": "The month the museum was built",
+  "title": "Thirty-seven machines in a month",
   "start": "2026-07-07T21:39:24+03:00",
   "end": "2026-08-07T14:37:08+03:00",
   "commitCount": 713,
@@ -9,41 +9,41 @@
   "summary": [
     {
       "theme": "The story so far",
-      "text": "Kernel Hive is a home lab that behaves like a museum. Inside one computer sit dozens of old, obscure and occasionally alarming operating systems, and they are not screenshots, and not an emulator you download and configure: they are <u>real machines, switched on right now</u>, their screens streamed into your browser tab, with a pointer and a keyboard that actually work. You download nothing and install nothing: you pick a machine off the wall and it is simply there, waiting where the last visitor left it. It began on 7 July 2026 with a private project, a single box under a desk, and twenty-four of these systems already running on it at once. The month that followed is the museum being built — machine after machine coaxed first into running unattended, then into being usable by a stranger who has never seen it before. It closes on 7 August 2026, the day the whole thing was published for anyone to read."
+      "text": "Kernel Hive is a museum of old and unusual computer systems, and <u>you use them in your web browser</u>. You choose a machine and see its screen live, and your mouse and keyboard work on it. There's nothing to download or install. The museum is a private hobby project, and everything in it runs on one computer. Work began on 7 July 2026 with twenty-four systems. During the next month more were added, and each was set up so that it could run by itself and be used by somebody who had never seen it before. On 7 August 2026 the project was made public."
     },
     {
       "theme": "New stations",
-      "text": "By the end of the month thirty-seven machines were open to visitors, plus [macOS](station:macos) and [RISC OS](station:riscos) as posters — illustrated wall placards standing in for machines not yet running. The workstations came first, the expensive kind nobody had at home: [Windows NT 3.51](station:nt351) and [NT 4.0](station:nt4) on full-size desktops, [OS/2 Warp](station:os2warp) at high resolution through IBM's own **GENGRADD** driver, [Solaris](station:solaris), and [OpenVMS](station:openvms) 9.2, a *2024* release still presenting the **DECwindows** Motif desktop. Microsoft's whole arc is here too, from [MS-DOS with Windows 1.01](station:msdoswin1) to a [Windows 11](station:win11) that installed itself without a single click, by way of [Windows 95](station:win95). Then the home computers: the *8-bit* [Commodore 64](station:c64), [Apple II](station:apple2) and [Amstrad CPC](station:amstradcpc), followed by the *68000* generation, [Amiga](station:amiga) and [Atari ST](station:atarist). The oddities earn their place: [Red Star OS 2](station:redstar2) and [Red Star OS 3](station:redstar3), North Korea's own desktop, kept strictly air-gapped; [TempleOS](station:templeos); and a [Multitech Microprofessor II](station:mpf2) from *1982* that has a keyboard and nothing else. Weeks then disappeared into [SGI IRIX](station:irix) on a *1993 Indy*, the machine that taught this project most of what it knows."
+      "text": "At the end of the month thirty-seven machines were open to visitors. Two more systems, [macOS](station:macos) and [RISC OS](station:riscos), weren't running yet and had only a poster with a picture and a text. The first ones to be set up were systems for offices and engineers: [Windows NT 3.51](station:nt351) and [NT 4.0](station:nt4), [OS/2 Warp](station:os2warp) in high resolution with IBM's own **GENGRADD** display driver, Sun's [Solaris](station:solaris), and [OpenVMS](station:openvms) 9.2, a *2024* release that still comes with the older **DECwindows** desktop. Microsoft's systems begin with [MS-DOS and Windows 1.01](station:msdoswin1), continue with [Windows 95](station:win95) and end with [Windows 11](station:win11), which installed itself without a single click. Among the home computers are the *8-bit* [Commodore 64](station:c64), [Apple II](station:apple2) and [Amstrad CPC](station:amstradcpc), and the later [Amiga](station:amiga) and [Atari ST](station:atarist), which use Motorola's *68000* processor. [Red Star OS 2](station:redstar2) and [Red Star OS 3](station:redstar3) are North Korea's own desktop systems, and here they have no network connection at all. You can also try [TempleOS](station:templeos) and the [Multitech Microprofessor II](station:mpf2) of *1982*, a small computer you use with the keyboard alone. [SGI IRIX](station:irix), the Unix of a *1993 Indy* workstation, took several weeks to get right."
     },
     {
       "theme": "Major features",
-      "text": "What you can do with them is the whole point. Move your mouse and the pointer moves; type and the letters land; drag a window, open a menu, go looking for whatever the makers left inside. None of these systems was built with a visitor in mind, so each needed its own arrangement. [Windows 95](station:win95), [TempleOS](station:templeos) and [OS/2 Warp](station:os2warp) each needed a small program installed inside them, listening for where you point, before the cursor would go there; [Solaris](station:solaris) could not take a pointer at all, and now it takes one. Type on a Finnish layout and the machine still receives what you meant, and on a phone an on-screen keyboard appears. You can watch a machine boot from cold, with sound, or skip the wait: [SGI IRIX](station:irix) wakes where it was left in five seconds, against six and a half minutes from cold. Every machine has an exhibit poster too — a written placard on what it was and why it mattered — and behind the **3D Museum** link the whole collection stands in one hall, sectioned by decade, that you can walk through."
+      "text": "On every machine you can type, and wherever the system has a mouse you can point, drag windows and open menus. None of these systems was made for visitors on the internet, so each needed some work before its arrow would follow your mouse. In [Windows 95](station:win95), [TempleOS](station:templeos) and [OS/2 Warp](station:os2warp) we installed a small program that moves the arrow to where you point. [Solaris](station:solaris) didn't respond to the mouse at all in the beginning, and now it does. If you have a Finnish keyboard, the machine still gets the characters you meant, and on a phone you can open a keyboard on the screen. You can watch a machine start up from the beginning, with its sounds, or go straight to its desktop. [SGI IRIX](station:irix) needs six and a half minutes to start, but the museum can bring back a saved desktop in five seconds. Every machine has a text about its history. The **3D Museum** link opens a hall you can walk through, with all the machines arranged by decade."
     },
     {
       "theme": "Quality improvements",
-      "text": "Most of the month went into making this feel less like a remote control and more like sitting at the machine. The delay between moving your hand and the screen answering was cut hard. The picture now adapts to your connection instead of stalling on it, and joining a busy machine shows you its desktop straight away instead of grey. Typing is paced to each machine, after an *8-bit* computer quietly swallowed half a typed line. On a phone the whole vocabulary of a mouse had to be rebuilt out of fingers: tap, hold to drag, pinch to zoom, a badge to arm a right-click. And where an emulator itself was wrong, it was fixed and the fix published — including a mouse bug that could leave [SGI IRIX](station:irix) ignoring the pointer completely."
+      "text": "The screen now answers much sooner when you move the mouse. The picture adapts to your internet connection, where it used to stop when the connection was slow. If you open a machine that somebody else is already using, you see its desktop at once. Before, you saw only grey to begin with. When the museum types an example for you, it does so at a speed the machine can follow, because one *8-bit* computer had lost half a line. On a phone you can tap to click, hold and move to drag, and pinch to zoom, and there's a button that turns the next tap into a right-click. The machines run in emulators, which are programs that imitate the old hardware. When we found a fault in an emulator, we repaired it and published the repair. One such fault could make [SGI IRIX](station:irix) ignore the mouse completely."
     }
   ],
   "bullets": [
-    "Microsoft's middle years fill a shelf of their own: [Windows 3.11](station:win311), [Windows 98 SE](station:win98se), [Windows 2000](station:win2000) and [Windows XP](station:winxp)",
-    "[Windows NT 3.51](station:nt351) still runs **Program Manager**; [NT 4.0](station:nt4) beside it wears the Windows 95 shell on the same kernel",
-    "[Windows 95](station:win95) has **Duke Nukem 3D** and **GTA** installed and launching; Windows 98 SE still has **Space Cadet** pinball",
-    "Three pocket Linuxes joined the wall: [Android](station:android), Jolla's [Sailfish OS](station:sailfishos), and [postmarketOS](station:postmarketos) of *PinePhone* mainline fame",
-    "[SerenityOS](station:serenityos) is a love letter to the late-*90s* desktop, written from scratch on camera, live on YouTube",
-    "[ToaruOS](station:toaruos) is one developer's UNIX with a real windowing compositor; [HelenOS](station:helenos) builds a whole desktop on message passing",
-    "[KolibriOS](station:kolibrios) is a complete graphical operating system written in pure assembly that fits on one floppy disk",
-    "[Tiny Core Linux](station:tinycore) is graphical Linux in about *16 MB*, with the whole system living in RAM",
-    "[ReactOS](station:reactos) is an open-source Windows 2000, reimplemented from scratch to run the same binaries",
-    "[Haiku](station:haiku) carries BeOS forward, yellow window tabs and all, and [AROS](station:aros) brings back the Amiga **Workbench** with none of the original code",
-    "[9front](station:ninefront) keeps Bell Labs' successor to Unix alive, where everything is a file and the file can be on another machine",
-    "[QNX Neutrino](station:qnx) is a hard-real-time microkernel whose **Photon** microGUI once held a whole desktop and a web browser",
-    "[Alpine](station:alpine) quietly runs half the containers on Earth; [FreeDOS](station:freedos) keeps a C prompt that never died",
-    "[Commodore 64](station:c64) and [Apple II](station:apple2) both run **GEOS** — a windows-icons-menus desktop on a *1 MHz* machine",
-    "[Amiga 500](station:amiga) arrives on **Workbench 1.3**, with the custom chips: *blitter*, *copper* and four-channel *Paula* sound",
-    "[Atari ST](station:atarist) boots **EmuTOS** into the *GEM* desktop, built-in *MIDI* ports and all",
-    "The [Microprofessor II](station:mpf2) has no software to load at all, so it comes with a program you type in yourself",
-    "[Windows 11](station:win11) began as a poster on the wall and was promoted to a machine you can sit down at",
-    "[Red Star OS 3](station:redstar3) reaches a logged-in desktop with no input at all: **KDE** on Fedora, reshaped in the DPRK to look like a Mac",
-    "The recorded cold boot of [SGI IRIX](station:irix) carries the *Indy*'s PROM startup chime, captured along with the picture"
+    "Microsoft's systems of the 1990s and after are here as well: [Windows 3.11](station:win311), [Windows 98 SE](station:win98se), [Windows 2000](station:win2000) and [Windows XP](station:winxp)",
+    "[Windows NT 3.51](station:nt351) starts programs from **Program Manager**; [NT 4.0](station:nt4) has the desktop and Start menu of Windows 95",
+    "You can play **Duke Nukem 3D** and **GTA** on [Windows 95](station:win95), and the **Space Cadet** pinball game on Windows 98 SE",
+    "Three Linux systems for phones: [Android](station:android), Jolla's [Sailfish OS](station:sailfishos), and [postmarketOS](station:postmarketos), known from the *PinePhone*",
+    "[SerenityOS](station:serenityos) looks like a desktop of the late *1990s* but is new; much of it was written live on YouTube",
+    "[ToaruOS](station:toaruos) is a Unix-like system by a single developer, with its own windows; in [HelenOS](station:helenos) even the desktop is made of small programs that send each other messages",
+    "[KolibriOS](station:kolibrios) is written entirely in assembly language, and the whole system with its desktop fits on one floppy disk",
+    "[Tiny Core Linux](station:tinycore) is a Linux with a desktop in about *16 MB*, and it runs entirely in memory",
+    "[ReactOS](station:reactos) is a free system written from scratch to run programs made for Windows 2000",
+    "[Haiku](station:haiku) continues BeOS, with its yellow window tabs; [AROS](station:aros) rebuilds the Amiga's **Workbench** desktop without the original code",
+    "[9front](station:ninefront) continues Plan 9, Bell Labs' successor to Unix, in which every device is a file and may be on another computer",
+    "[QNX Neutrino](station:qnx) is a system for machines that must react on time; its **Photon** desktop came with a web browser",
+    "[Alpine](station:alpine) is a small Linux used in many containers on servers; [FreeDOS](station:freedos) is a free DOS, with the C prompt you may remember",
+    "The [Commodore 64](station:c64) and the [Apple II](station:apple2) both run **GEOS**, a desktop with windows, icons and menus on a *1 MHz* computer",
+    "The [Amiga 500](station:amiga) has **Workbench 1.3** and the special chips behind its moving graphics and its four channels of sound",
+    "The [Atari ST](station:atarist) starts **EmuTOS**, a free version of its system, with the *GEM* desktop; it has sockets for musical instruments (*MIDI*)",
+    "The [Microprofessor II](station:mpf2) has no programs to load, so you get a short one to type in yourself",
+    "[Windows 11](station:win11) was only a poster at first, and is now a machine you can use",
+    "[Red Star OS 3](station:redstar3) goes to its desktop without asking you to log in; it's **KDE** on Fedora Linux, changed to look like a Mac",
+    "The film of [SGI IRIX](station:irix) starting up has sound, so you can hear the tune an *Indy* plays when it's switched on"
   ]
 }

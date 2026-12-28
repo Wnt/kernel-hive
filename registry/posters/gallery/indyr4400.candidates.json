@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Silicon Graphics Indy.jpg",
-      "alt": "A blue-violet SGI Indy workstation photographed from the front against a white background",
-      "caption": "The Indy's blue-violet \"pizza box\" case, introduced by SGI in July 1993 as its entry-level workstation.",
+      "alt": "A flat, bright blue computer with the word Indy and a silver cube logo on its front",
+      "caption": "The two triangles on the front turn the sound down and up.",
       "role": "photo"
     },
     {
       "commonsFile": "File:SGI Indy CRT Keyboard Mouse.jpg",
-      "alt": "A complete SGI Indy workstation with its original 17-inch CRT monitor, keyboard and mouse",
-      "caption": "A full Indy system as SGI shipped it: pizza-box unit, CRT, keyboard and mouse, priced for universities and design studios to buy by the dozen.",
+      "alt": "A grey Silicon Graphics monitor on a flat blue computer, with a grey keyboard and mouse in front",
+      "caption": "The Indy with Silicon Graphics’ own 17-inch monitor, keyboard and mouse.",
       "role": "photo"
     },
     {
       "commonsFile": "File:SGI Indy mit Originalkamera.jpg",
-      "alt": "An SGI Indy workstation with its original IndyCam video camera attached on top",
-      "caption": "The camera on top is the IndyCam — SGI put digital video capture in the box rather than on the options list, unusual for 1993.",
+      "alt": "A blue Indy under a cream Eizo monitor with a small camera on top, and a black Dell keyboard in front",
+      "caption": "The camera on top is original, but the monitor and the keyboard come from other makers.",
       "role": "photo"
     },
     {
       "commonsFile": "File:IndyCam (1993).jpg",
-      "alt": "A close-up of an SGI IndyCam, the small video camera bundled with the Indy workstation",
-      "caption": "The IndyCam, 1993 — a standard-issue peripheral that made the Indy one of the first desktop machines built for video from day one.",
+      "alt": "Close view of a speckled beige camera, shaped like a short tube in a stand, with the Silicon Graphics name on it",
+      "caption": "The IndyCam, a video camera that sat on top of the monitor.",
       "role": "photo"
     },
     {
       "commonsFile": "File:SGI indy back.jpg",
-      "alt": "The rear panel of an SGI Indy workstation showing its ports and connectors",
-      "caption": "The Indy's back panel carried the ports for the era's new desktop expectation: networked, graphical, and increasingly video-capable.",
+      "alt": "The back of a flat blue computer, with two rows of sockets in a metal panel and a power socket at the right",
+      "caption": "The paler patch on the lid is probably where a monitor stood.",
       "role": "photo"
     }
   ]

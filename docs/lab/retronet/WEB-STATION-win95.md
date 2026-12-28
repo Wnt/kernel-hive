@@ -199,14 +199,15 @@ L2 and never touches these chains.
 
 ## Golden lineage & rollback (FULL paths)
 
-- **LIVE golden:** internal snapshot **`golden`** (72 MiB, 2026-08-24 05:25) in
-  `/data/vms/streamhost/stations/win95/win95-golden.qcow2`. Tap-native + DHCP +
-  the `RN_WIN95_MAC` NIC address, both warpnet agents running, **IE 4.01 Browser
-  Only installed with the home page pointed at `home.microsoft.com`**, and ICQ
-  2002a signed in as UIN `95000` (see [`ICQ-STATION-win95.md`](ICQ-STATION-win95.md)
-  for what that does and does not yet do), captured on a clean 1280×1024 frame.
-  `labctl reset win95` = `loadvm golden`.
-- **Byte-copy backup of that golden** (QEMU stopped, SHA256-verified):
+- **LIVE golden:** internal snapshot **`golden`** (2026-12-28) in
+  `/data/vms/streamhost/stations/win95/win95-golden.qcow2`, captured from a cold
+  boot with the disk on DMA ([below](#the-disk-runs-on-dma)). The scene: the Inbox
+  open (it answers the fax), ICQ 2000b signed in as UIN `95000` with keep-alive,
+  HiveBot's greeting, 1280x1024. `labctl reset win95` = `loadvm golden`.
+- **Rollback to the golden before DMA** (it holds its own `golden` snapshot):
+  `win95-golden.qcow2.pre-dma-20261228` beside it, with a `.sha256`. Stop the
+  station, copy it over `win95-golden.qcow2`, start.
+- **Byte-copy backup of the golden of 2026-08-24** (QEMU stopped, SHA256-verified):
   `/data/gallery-guests/Win95/golden-backup-ie401-icq2002a-20260824/win95-golden.qcow2`
   (`0c9f7c5532abaaa1c7dede54325b2ae4d54cb5c18e57b5ba43747c90a454339a`, +
   `SHA256SUMS` in the dir).
@@ -228,6 +229,20 @@ ssh lab 'systemctl stop streamhost@win95 &&
 # then revert the launcher/registry/station.env to the slirp hostfwd form
 # (git revert the landing commit) and re-deploy, then: systemctl start streamhost@win95
 ```
+
+## The disk runs on DMA
+
+Windows 95 leaves an IDE disk on PIO until somebody ticks its DMA box. On PIO the
+registry is written back a sector at a time, one sector in 4 ms under KVM: about
+640 KB in 1240 writes. That came 10 to 15 seconds after the first program was
+started from Start > Run, took 5 to 8 seconds, and the pointer stood still all the
+while. On DMA the same 640 KB goes in 27 writes, in under a second, and the
+pointer does not stop (framebuffer, 24 s of steady movement, 2026-12-28).
+
+The switch is `IDEDMADrive0`=hex:01 under `HKLM\System\CurrentControlSet\Services\Class\hdc\0002`
+(the primary channel). It counts from the next cold boot;
+`DMACurrentlyUsed` under `HKLM\Enum\ESDI` then reads 01. A visible sign of a lost
+switch is `query-blockstats` with 512-byte writes.
 
 ## Gotchas that are win95-specific
 

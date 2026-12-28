@@ -1,30 +1,27 @@
 ---
 title: TempleOS
-subtitle: 2017 · From-scratch personal system
+subtitle: 2017 · Terry A. Davis
+facts:
+  - Year: 2017
+  - Family: Its own, written from nothing
+  - Processor: 64 bit PC
+  - Memory: 1 GB
+  - System: TempleOS 5.03
+  - Programs: FlapBat, Castle Frankenstein, KeepAway
+  - Web browser: None
 hero: /posters/templeos/desktop.webp
 images:
   - src: /posters/templeos/desktop.webp
-    alt: TempleOS 640 by 480 sixteen-color desktop
-    caption: TempleOS’s fixed visual world combines editor, shell, graphics, and the HolyC language in one ring-0 environment.
+    alt: An almost empty white screen in a blue frame, with T:/Home> at the top left and a blue status line above it
+    caption: You type at the top left. FPS:30 means that the whole screen is redrawn 30 times a second.
 ---
-## Origins
 
-TempleOS was created almost entirely by American programmer Terry A. Davis over roughly a decade and released under that name in 2013 — the same system had earlier gone by SparrowOS, before that LoseThos, and before that J Operating System. It is a from-scratch, 64-bit operating system with its own compiler, kernel, filesystem, graphics, editor, shell, games, and programming language, HolyC. Davis understood the project in explicitly religious terms and described it as a temple given by God.
+If you press F7, TempleOS writes a word picked by chance. Terry Davis, who made this operating system, read such words as answers from God. When he asked about feeling that everything was bad, he got "Plant trees."
 
-The system fixes its display at 640 × 480 with sixteen colors, uses a single address space, runs code at the highest processor privilege level, and omits networking. These are intentional design decisions rather than unfinished support — Davis said the fixed display was itself one of God's specifications, a low resolution he said let children more easily draw pictures for God. Programs, documentation, command execution, and source editing flow into one another because HolyC is both the system language and an interactive environment.
+Davis, who had schizophrenia and spoke of it openly, believed that God had asked him to build a temple in the form of a computer system. The screen has only 16 colours because he understood that to be God's wish too: children were to draw pictures as offerings, which is easier with simple graphics.
 
-## Significance
+He worked on it full time for more than 13 years and wrote the editor, the graphics, the games and a programming language called HolyC. HolyC began when he got tired of the punctuation that C, a common language, demanded just to list the files in a folder.
 
-TempleOS is technically remarkable as the integrated work of one author. Few operating systems include such a complete self-hosted toolchain and application environment written to a singular design. Its immediacy recalls early personal computers, where the machine opened into a programming language and the distance between user and system was small.
+His model was the Commodore 64, the home computer he had learned to program on. TempleOS has no passwords, and it lets a program touch any part of the machine, so a mistake can easily crash it. "It's a kayak, not a Titanic," he wrote.
 
-## What you're looking at
-
-The name dates from 2013, but the copy running here is TempleOS 5.03 of November 2017, the last version Davis released, and the exhibit is dated by it.
-
-The 640 × 480 sixteen-color desktop shows the HolyC environment, built-in editor, The Oracle, and After Egypt.
-
-Parts of the display animate continuously. Code entered in the environment can compile and execute with kernel privilege, a consequence of the system’s unified ring-0 model.
-
-## Legacy
-
-TempleOS remains difficult to place in ordinary product histories. It is at once an operating system, a programming environment, a religious artwork, and the record of sustained individual labor. Its technical choices reject modern security and interoperability, but they produce unusual conceptual unity — and the hall's other x86 residents show the contrast: where the DOS and Windows machines begin by obeying the IBM PC's 1981 BIOS, TempleOS is the one occupant that skips that contract, booting itself with a sector of its own, straight to ring 0. Davis died in 2018; the system was released into the public domain, and community forks and emulators keep it alive. Preserved carefully, it expands the history of personal computing beyond commercial platforms and institutional research.
+Davis died in 2018. He left everything he had made free for anyone to use.

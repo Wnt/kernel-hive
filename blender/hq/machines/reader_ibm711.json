@@ -1,0 +1,344 @@
+{
+ "name": "IBM 711 card reader",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    1.1,
+    1.35,
+    2.1
+   ],
+   [
+    0,
+    0.43,
+    0
+   ],
+   30,
+   1500,
+   1300
+  ],
+  "ref_livermore": [
+   [
+    0.03,
+    1.75,
+    2.2
+   ],
+   [
+    0.0,
+    0.42,
+    0.1
+   ],
+   29,
+   1100,
+   1500
+  ],
+  "ref_ohje": [
+   [
+    1.25,
+    1.2,
+    1.9
+   ],
+   [
+    0.0,
+    0.42,
+    0
+   ],
+   28,
+   1500,
+   1300
+  ],
+  "edesta": [
+   [
+    0,
+    0.5,
+    3.2
+   ],
+   [
+    0,
+    0.42,
+    0
+   ],
+   18,
+   1200,
+   1200
+  ],
+  "napit": [
+   [
+    0.14,
+    1.08,
+    0.75
+   ],
+   [
+    0.14,
+    0.78,
+    0.35
+   ],
+   30,
+   1500,
+   700
+  ],
+  "syotto": [
+   [
+    -0.12,
+    1.25,
+    1.1
+   ],
+   [
+    -0.19,
+    0.67,
+    0.25
+   ],
+   28,
+   1200,
+   1300
+  ],
+  "kylki": [
+   [
+    2.6,
+    1.0,
+    1.2
+   ],
+   [
+    0,
+    0.42,
+    0
+   ],
+   24,
+   1300,
+   1200
+  ],
+  "takaa": [
+   [
+    1.2,
+    1.1,
+    -2.2
+   ],
+   [
+    0,
+    0.42,
+    0
+   ],
+   28,
+   1400,
+   1300
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, about 1959",
+  "intro": "IBM 711 Card Reader, Model 2. It stood beside the console of a 7090 or a 7094 and read 250 punched cards a minute, for starting the computer and for short decks. Large jobs came from magnetic tape.",
+  "dims": [
+   [
+    "Size",
+    "806 × 749 × 803 mm (31 3/4 × 29 1/2 × 31 5/8 in), from IBM's installation manual."
+   ],
+   [
+    "Outside",
+    "A colour photo of the reader at Livermore and two of IBM's own photos."
+   ],
+   [
+    "Inside",
+    "IBM's manual for its service engineers shows the reader without covers from all four sides."
+   ],
+   [
+    "Control panel",
+    "The user wires it to choose which 72 of the 80 columns go to the computer. The wiring here is made up."
+   ],
+   [
+    "Estimates",
+    "The word on the first red lamp, the rear cover, the order in which the parts come off, and the looks of small parts and wires."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     1.1,
+     1.35,
+     2.1
+    ],
+    [
+     0,
+     0.43,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.7,
+     2.9
+    ],
+    [
+     0,
+     0.42,
+     0
+    ]
+   ],
+   [
+    "Hopper",
+    [
+     -0.12,
+     1.25,
+     1.1
+    ],
+    [
+     -0.19,
+     0.67,
+     0.25
+    ]
+   ],
+   [
+    "Keys and lamps",
+    [
+     0.14,
+     1.08,
+     0.8
+    ],
+    [
+     0.14,
+     0.78,
+     0.35
+    ]
+   ],
+   [
+    "Rear",
+    [
+     1.2,
+     1.1,
+     -2.2
+    ],
+    [
+     0,
+     0.42,
+     0
+    ]
+   ]
+  ]
+ },
+ "open": [
+  {
+   "unit": "reader_ibm711",
+   "name": "IBM 711 card reader",
+   "views": {
+    "0": [
+     [
+      1.1,
+      1.35,
+      2.3
+     ],
+     [
+      0,
+      0.45,
+      0
+     ],
+     34
+    ],
+    "1": [
+     [
+      1.0,
+      1.4,
+      2.3
+     ],
+     [
+      0.05,
+      0.6,
+      0.2
+     ],
+     36
+    ],
+    "2": [
+     [
+      1.5,
+      1.7,
+      2.7
+     ],
+     [
+      0,
+      0.65,
+      0
+     ],
+     38
+    ],
+    "3": [
+     [
+      2.3,
+      1.5,
+      2.6
+     ],
+     [
+      0,
+      0.6,
+      0
+     ],
+     40
+    ],
+    "4": [
+     [
+      2.2,
+      1.6,
+      -2.4
+     ],
+     [
+      0,
+      0.55,
+      0
+     ],
+     38
+    ],
+    "5": [
+     [
+      -2.2,
+      1.5,
+      -2.4
+     ],
+     [
+      0,
+      0.5,
+      0
+     ],
+     38
+    ],
+    "6": [
+     [
+      -0.5,
+      1.9,
+      2.9
+     ],
+     [
+      -0.2,
+      0.75,
+      0
+     ],
+     40
+    ],
+    "7": [
+     [
+      2.2,
+      1.8,
+      2.7
+     ],
+     [
+      0.05,
+      0.75,
+      0
+     ],
+     38
+    ],
+    "8": [
+     [
+      2.4,
+      2.2,
+      3.0
+     ],
+     [
+      0,
+      0.65,
+      0
+     ],
+     42
+    ]
+   }
+  }
+ ]
+}

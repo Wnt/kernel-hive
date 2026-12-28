@@ -3,89 +3,52 @@
   "subtitle": "VisiCorp, 1983",
   "pages": [
     {
-      "heading": "Before Windows",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "This was the first desktop with windows that you could buy for a PC. There are no icons and nothing to double-click. You build a sentence with the mouse: first the verb, from the strip at the bottom, then the thing you mean."
-        },
-        {
-          "steps": [
-            "Click HELP in the bottom strip. The line above it asks what you need help with.",
-            "Click OPEN in the strip. A Help window comes up and explains that word.",
-            "Now click FULL, and then the Services window. It fills the screen.",
-            "Click OPEN, and then the window again. It goes back to its old size."
-          ]
-        },
-        {
-          "note": "Move the mouse calmly and wait after each click. This is a PC of 1983, and it thinks aloud."
-        }
+        { "p": "One window, Services, and a strip of words along the bottom. You click a word, and then the thing it is about." },
+        { "task": "Make the window fill the screen" },
+        { "steps": [
+          "Click FULL in the strip at the bottom. A line above it asks: Full which window?",
+          "Click in the middle of the window.",
+          "To get the old size back, click OPEN in the strip, then the window."
+        ] },
+        { "done": "The window grows to the whole screen, and shrinks again." },
+        { "note": "Stuck? Click STOP, the last word in the strip. It cancels the word you clicked before. A black screen? Wait a minute or two." }
       ]
     },
     {
       "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "The Services window lists three programs: Word, Calc and Graph. A window has a line of words of its own at the bottom, and they work like the strip."
-        },
-        {
-          "steps": [
-            "Click start in the Services window, then click Word.",
-            "Wait about a minute, until it asks for a name.",
-            "Type Letter and press Enter. Wait again.",
-            "When the line of words is there, click create.",
-            "Type your letter."
-          ]
-        },
-        {
-          "note": "Calc, a spreadsheet, and Graph, which draws charts, start the same way. All of them take their time."
-        }
+        { "steps": [
+          "Click start at the bottom of the window Services, then click Word above it.",
+          "Wait half a minute, until the window asks for a name. Type Letter and press Enter.",
+          "Wait half a minute more. At the bottom of the new window click create.",
+          "Type your letter. Backspace takes away a wrong letter."
+        ] },
+        { "done": "Your words stand in the window Letter." }
       ]
     },
     {
-      "heading": "The words on the strip",
+      "heading": "Let the machine add up",
       "blocks": [
-        {
-          "keys": [
-            [
-              "HELP",
-              "Explains what you click next"
-            ],
-            [
-              "OPEN",
-              "Opens a window, or brings back its size"
-            ],
-            [
-              "CLOSE",
-              "Shrinks a window to its name"
-            ],
-            [
-              "FULL",
-              "Makes a window fill the screen"
-            ],
-            [
-              "FRAME",
-              "Moves or resizes a window"
-            ],
-            [
-              "OPTIONS",
-              "Shows the settings of a window"
-            ],
-            [
-              "TRANSFER",
-              "Carries data between windows"
-            ],
-            [
-              "STOP",
-              "Forgets the word you clicked"
-            ]
-          ]
-        },
-        {
-          "p": "FRAME asks for three clicks: the window, then its new upper left corner, then its lower right corner. Try it with the Help window. A closed window waits as a name at the top right: click OPEN, then the name."
-        },
-        {
-          "note": "If you picked the wrong word, click STOP and begin the sentence again."
-        }
+        { "steps": [
+          "Click start at the bottom of the window Services, then click Calc above it.",
+          "After half a minute type the name Sums and press Enter. Half a minute later click create, below.",
+          "Type 12 and press Enter. It goes to the first box, at the top left.",
+          "Click the box under it, type 30 and press Enter.",
+          "Click the box under that, type +A1+A2 (first box plus second) and press Enter."
+        ] },
+        { "done": "42.00 stands in the third box." }
+      ]
+    },
+    {
+      "heading": "Ask the machine for help",
+      "blocks": [
+        { "steps": [
+          "Click HELP in the strip at the bottom. The line above asks: Select what you need help with.",
+          "Click another word of the strip, such as OPEN."
+        ] },
+        { "done": "A window Help opens and explains the word. Click quit at its bottom right to put it away." }
       ]
     }
   ]

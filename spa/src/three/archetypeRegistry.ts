@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (148 of the 150
+//    - transport   : how its LIVE framebuffer texture is obtained (152 of the 154
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 148 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 152 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -149,7 +149,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   //      archetype; bespoke breadbin/wedge/all-in-one models are the ideal
   //      follow-ups). ----
   c64:         { osId: 'c64', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6c5eb5', eraLabel: '1982 · C64 + GEOS' },
-  atarist:     { osId: 'atarist', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#E4002B', eraLabel: '1985 · Atari ST (GEM)' },
+  atarist:     { osId: 'atarist', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#E4002B', eraLabel: '1986 · Atari ST (GEM)' },
   apple2:      { osId: 'apple2', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#8A8577', eraLabel: '1988 · Apple II — GEOS' },
   amiga:       { osId: 'amiga', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#0055AA', eraLabel: '1987 · Amiga Workbench 1.3', bootVideo: '/boot/amiga/boot.mp4' },
   win11:       { osId: 'win11', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#2d9bd6', eraLabel: '2021 · Windows 11' },
@@ -226,7 +226,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   medley:      { osId: 'medley', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#B23A48', eraLabel: '1987 · Interlisp Medley — the Xerox Lisp machine desktop' }, // ideal: Xerox 1186 Daybreak-style low workstation box with a large portrait-ish CRT (the D-machine Medley ran on)
   sculpt:      { osId: 'sculpt', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#4a90c2', eraLabel: '2025 · Genode Sculpt 25.04', pointerRel: true },
   lisa:        { osId: 'lisa', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#B9A27A', eraLabel: '1984 · Lisa Office System 3.1' }, // ideal: Apple Lisa 2 one-piece
-  domainos:    { osId: 'domainos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#7A6A55', eraLabel: '1989 · Apollo DN3500 — Domain/OS SR10.4.1' },
+  domainos:    { osId: 'domainos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#7A6A55', eraLabel: '1988 · Apollo DN3500 — Domain/OS SR10.4.1' },
   fmtowns:     { osId: 'fmtowns', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#CC3D33', eraLabel: '1995 · Towns OS V2.1 L51 — FM TOWNS (1989)', pointerRel: false },
   oberon:      { osId: 'oberon', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#3d6fb4', eraLabel: '1999 · ETH Native Oberon', pointerRel: false },
   magiccap:    { osId: 'magiccap', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3a7fc9', eraLabel: '1995 · Magic Cap for Windows (pre-release)', bootVideo: '/boot/win98se/boot.mp4' },
@@ -281,6 +281,10 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   ultra45:     { osId: 'ultra45', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#54529c', eraLabel: '2006 · Sun Ultra 45 · Solaris 10 and the Java Desktop System', pointerRel: false },
   xserve:      { osId: 'xserve', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#8a94a6', eraLabel: '2007 · Apple Xserve · Mac OS X Server 10.5', pointerRel: false },
   blade1000:   { osId: 'blade1000', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6f5a9e', eraLabel: '2000 · Sun Blade 1000 · Solaris 8 and CDE', pointerRel: false },
+  voyager:     { osId: 'voyager', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#5c8ac6', eraLabel: '1994 · SPARCstation Voyager · Solaris 2.6 and HotJava', pointerRel: false },
+  symbolics:   { osId: 'symbolics', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#4f7d8c', eraLabel: '1990 · Symbolics XL1200 · Genera 8.3' }, // ideal: the XL1200 with its own console
+  indigo2:     { osId: 'indigo2', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#1E8C8C', eraLabel: '1993 · SGI Indigo2 — IRIX 4' }, // ideal: the teal Indigo2 with SGI's 20-inch tube
+  onyx2:       { osId: 'onyx2', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#5B4A8A', eraLabel: '1996 · SGI Onyx2 — IRIX 6.5' }, // ideal: the Onyx2 rack with SGI's 20-inch monitor
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

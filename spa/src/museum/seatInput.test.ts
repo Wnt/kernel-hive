@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StreamControlHandle } from '../three/useStreamControl';
 import type { GestureState, Vec2 } from '../ui/grid/StreamView/types';
 import { useTouchControl, type TouchControl } from '../ui/grid/StreamView/useTouchControl';
+import { GuideHand, type GuidedHall } from './guideAside';
 import type { Hall } from './hall/engine';
 import { listenAtSeat } from './seatInput';
 
@@ -31,12 +32,17 @@ function sit({ rel = false } = {}) {
   const zoom = vi.fn();
   const onLeave = vi.fn();
   const hall = {
-    seat: { settled: true }, zoom, onKeyboard: ([, y]: Vec2 & number[]) => y > 600,
+    seat: { settled: true }, zoom, onPanel: () => false, onKeyboard: ([, y]: Vec2 & number[]) => y > 600,
     screenAt: ([x, y]: number[], nearest: boolean) => (y < 300 || nearest ? [x / 400, Math.min(1, y / 300)] : null),
   } as unknown as Hall;
   const onKeyboard = vi.fn();
   /** A drive beside the screen, on the left. */
-  const hand = { at: ([x, y]: number[]) => (y > 300 && x < 20 ? 'tray_cd' : null), click: vi.fn() };
+  const hand = { at: ([x, y]: number[]) => (y > 300 && x < 20 ? 'tray_cd' : null), click: vi.fn(), nearer: vi.fn(() => false) };
+  /** A guide beside the machine, at the foot of the page, and one on the desk. */
+  const guided = { rayAt: ([x]: number[]) => x, redraw: () => {}, sheetAt: ([, y]: number[]) => (y > 760 ? 0 : null),
+    manuals: { open: false, held: { at: 0, step: vi.fn((_by: number) => true), shareOf: (x: unknown) => (x as number) / 400 } } };
+  const take = vi.fn();
+  const guide = new GuideHand(guided as unknown as GuidedHall, ([x, y]) => x > 380 && y > 700, take, () => {});
   const [pressed, spot] = [new Set<number>(), { current: null as Vec2 | null }];
   let touch!: TouchControl;
   function Probe() {
@@ -48,7 +54,7 @@ function sit({ rel = false } = {}) {
   }
   act(() => { create(createElement(Probe)); });
   const stop = listenAtSeat(canvas, hall, { touch, pressed, spot }, () => ({
-    control, paused: asked.paused, onInput: () => {}, onHold: () => {}, onLeave, onKeyboard, hand, keys: null,
+    control, paused: asked.paused, onInput: () => {}, onHold: () => {}, onLeave, onKeyboard, hand, keys: null, guide,
   }));
   const fire = (type: string, x: number, y: number, more: Partial<PointerEvent> = {}) => act(() => {
     const event = Object.assign(new Event(type, { cancelable: true }), {
@@ -67,7 +73,7 @@ function sit({ rel = false } = {}) {
   const key = (type: string, code: string) => {
     window.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { key: code, code }));
   };
-  return { asked, key, fire, tap, sent, zoom, onLeave, onKeyboard, hand, stop, pressed, touch: () => touch };
+  return { asked, guided, take, key, fire, tap, sent, zoom, onLeave, onKeyboard, hand, stop, pressed, touch: () => touch };
 }
 
 describe('at a machine in the hall', () => {
@@ -79,6 +85,12 @@ describe('at a machine in the hall', () => {
     tap(10, 400, { pointerType: 'mouse' });
     tap(10, 700);
     expect(hand.click.mock.calls).toEqual([['tray_cd'], ['tray_cd']]);
+    // A finger gets a lever that is too small for it closer first; the mouse hits it.
+    hand.nearer.mockReturnValue(true);
+    tap(10, 700);
+    expect(hand.click).toHaveBeenCalledTimes(2);
+    tap(10, 400, { pointerType: 'mouse' });
+    expect(hand.click).toHaveBeenCalledTimes(3);
     expect(onLeave).not.toHaveBeenCalled();
     tap(100, 400);
     expect(onLeave).toHaveBeenCalledTimes(1);
@@ -203,5 +215,45 @@ describe('at a machine in the hall', () => {
     fire('pointerdown', 100, 75, mouse);
     fire('pointerup', 100, 75, mouse);
     expect(sent).toEqual(['to 160,120', '+0 160,120', '-0 160,120']);
+  });
+
+  it('the guide on the desk is taken with a click, and leafed through beside the machine without getting up', () => {
+    const { fire, tap, guided, take, sent, onLeave, onKeyboard } = sit();
+    const mouse = { pointerType: 'mouse' };
+    tap(390, 780, mouse);
+    expect(take).toHaveBeenCalledTimes(1);
+    guided.manuals.open = true;
+    const { step } = guided.manuals.held;
+    tap(200, 780, mouse);
+    tap(200, 780);
+    tap(20, 780, mouse);
+    expect(step.mock.calls).toEqual([[1], [1], [-1]]);
+    fire('pointerdown', 200, 780, mouse);
+    fire('pointermove', 200, 100, mouse);
+    fire('pointerup', 200, 100, mouse);
+    fire('click', 200, 100, mouse);
+    expect(step).toHaveBeenCalledTimes(3);
+    expect([sent, onLeave.mock.calls, onKeyboard.mock.calls]).toEqual([[], [], []]);
+  });
+
+  it('after the last page of a guide comes the first', () => {
+    const { tap, guided } = sit();
+    guided.manuals.open = true;
+    const { held } = guided.manuals;
+    held.at = 2;
+    held.step.mockReturnValueOnce(false);
+    tap(200, 780, { pointerType: 'mouse' });
+    expect(held.step.mock.calls).toEqual([[1], [-2]]);
+  });
+
+  it('under a guide that has the page to itself a machine hears nothing, and nobody gets up', () => {
+    const { asked, fire, tap, sent, onLeave, onKeyboard } = sit();
+    asked.paused = true;
+    tap(50, 50);
+    tap(100, 500);
+    tap(100, 700);
+    fire('pointermove', 100, 75, { pointerType: 'mouse', buttons: 0 });
+    vi.advanceTimersByTime(300);
+    expect([sent, onLeave.mock.calls, onKeyboard.mock.calls]).toEqual([[], [], []]);
   });
 });

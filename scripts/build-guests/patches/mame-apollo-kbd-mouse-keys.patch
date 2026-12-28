@@ -1,0 +1,91 @@
+apollo_kbd: the mouse in compatibility mode, and the keys that had no field
+
+Applies after mame-apollo-savestate-devices.patch (MAME 0.276, domainos). No save
+item is added or changed: an older checkpoint still loads.
+
+1. The scan timer read the mouse only when the keyboard had left compatibility
+   mode. Domain/OS never asks it to, so the mouse was dead. read_mouse() already
+   had the packet for that mode (0xdf, buttons, dx, dy); now it is sent.
+2. F0-F9 were reachable only behind a Num Lock toggle and DELETE not at all. They
+   are fields of their own, on the free scan codes 0x74-0x7e. The number pad sent
+   the cursor keys a second time; it sends its own digits and period.
+
+diff --git a/src/mame/apollo/apollo_kbd.cpp b/src/mame/apollo/apollo_kbd.cpp
+index 18176841..6f4dacdc 100644
+--- a/src/mame/apollo/apollo_kbd.cpp
++++ b/src/mame/apollo/apollo_kbd.cpp
+@@ -159,6 +159,18 @@ INPUT_PORTS_START( apollo_kbd )
+ 	PORT_BIT( 0x00000010, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("ALT_R")  PORT_CODE(KEYCODE_RALT) /* ALT GR */
+ 	PORT_BIT( 0x00000020, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Shift")  PORT_CODE(KEYCODE_RSHIFT) /* Shift */
+ 	PORT_BIT( 0x00000040, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Num Lock")  PORT_CODE(KEYCODE_NUMLOCK) /* Num Lock */
++	// keys a PC does not have a place for: scan codes 0x74..0x7e of s_code_table
++	PORT_BIT( 0x00100000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F0")
++	PORT_BIT( 0x00200000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F1")
++	PORT_BIT( 0x00400000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F2")
++	PORT_BIT( 0x00800000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F3")
++	PORT_BIT( 0x01000000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F4")
++	PORT_BIT( 0x02000000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F5")
++	PORT_BIT( 0x04000000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F6")
++	PORT_BIT( 0x08000000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F7")
++	PORT_BIT( 0x10000000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F8")
++	PORT_BIT( 0x20000000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo F9")
++	PORT_BIT( 0x40000000, IP_ACTIVE_HIGH, IPT_KEYBOARD )  PORT_NAME("Apollo DELETE")
+ 
+ 	PORT_START("mouse1")  // mouse buttons
+ 	PORT_BIT( 0x00000010, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Left mouse button") PORT_CODE(MOUSECODE_BUTTON1)
+@@ -814,11 +826,9 @@ TIMER_CALLBACK_MEMBER(apollo_kbd_device::kbd_scan_timer)
+ {
+ 	scan_keyboard();
+ 
+-	// Note: we omit extra traffic while keyboard is in Compatibility mode
+-	if (m_device->m_mode != KBD_MODE_0_COMPATIBILITY)
+-	{
+-		m_mouse.read_mouse();
+-	}
++	// In Compatibility mode a mouse packet has a 0xdf in front of it, and Domain/OS
++	// reads it there: it never asks for another mode
++	m_mouse.read_mouse();
+ }
+ 
+ apollo_kbd_device::code_entry const apollo_kbd_device::s_code_table[] = {
+@@ -933,21 +943,21 @@ apollo_kbd_device::code_entry const apollo_kbd_device::s_code_table[] = {
+ 		/* LDO     [<-]        */ { 0x40, 0xC0, 0x87,     0x97,   0x87,   0x87,     0xA7,    No  },
+ 		/* LD2     [->]        */ { 0x42, 0xC2, 0x89,     0x99,   0x89,   0x89,     0xA9,    No  },
+ 		/* RD4     Numpad -    */ { 0x58, 0xD8, 0xFE2D,   0xFE5F, NOP,    0xFE2D,   NOP,     No  },
+-		/* LC0   7 Home        */ { 0x27, 0xA7, 0x84,     0x94,   0x84,   0x84,     0xA4,    No  },
+-		/* LD1   8 Cursor Up   */ { 0x41, 0xC1, 0x88,     0x98,   0x88,   0x88,     0xA8,    Yes },
+-		/* LF0   9 Roll Up     */ { 0x72, 0xF2, 0x8D,     0x9D,   0x8D,   0x8D,     0xAD,    No  },
++		/* RC1     7           */ { 0x3C, 0xBC, 0xFE37,   0xFE26, NOP,    0xFE37,   NOP,     No  },
++		/* RC2     8           */ { 0x3D, 0xBD, 0xFE38,   0xFE2A, NOP,    0xFE38,   NOP,     No  },
++		/* RC3     9           */ { 0x3E, 0xBE, 0xFE39,   0xFE28, NOP,    0xFE39,   NOP,     No  },
+ 		/* RC4     Numpad +    */ { 0x3F, 0xBF, 0xFE2B,   0xFE3D, NOP,    0xFE2B,   NOP,     No  },
+-		/* LE0   4 Cursor left */ { 0x59, 0xD9, 0x8A,     0x9A,   0x9A,   0x9A,     0xAA,    Yes },
+-		/* LE1     NEXT WINDOW */ { 0x5A, 0xDA, 0x8B,     0x9B,   0x8B,   0x8B,     0xAB,    No  },
+-		/* LE2   6 Cursor right*/ { 0x5B, 0xDB, 0x8C,     0x9C,   0x8C,   0xBE,     0xAC,    Yes },
++		/* RD1     4           */ { 0x55, 0xD5, 0xFE34,   0xFE24, NOP,    0xFE34,   NOP,     No  },
++		/* RD2     5           */ { 0x56, 0xD6, 0xFE35,   0xFE25, NOP,    0xFE35,   NOP,     No  },
++		/* RD3     6           */ { 0x57, 0xD7, 0xFE36,   0xFE5E, NOP,    0xFE36,   NOP,     No  },
+ 		/*         Numpad =    */ { 0x7C, 0xFC, 0xFEC8,   0xFED8, NOP,    0xFECB,   NOP,     No  },
+-		/* LC2   1 End         */ { 0x29, 0xA9, 0x86,     0x96,   0x86,   0x86,     0xA6,    No  },
+-		/* LF1   2 Cursor down */ { 0x73, 0xF3, 0x8E,     0x9E,   0x8E,   0x8E,     0xAE,    Yes },
+-		/* LF2   3 Roll Down   */ { 0x74, 0xF4, 0x8F,     0x9F,   0x8F,   0x8F,     0xAF,    No  },
++		/* RE1     1           */ { 0x6E, 0xEE, 0xFE31,   0xFE21, NOP,    0xFE31,   NOP,     No  },
++		/* RE2     2           */ { 0x6F, 0xEF, 0xFE32,   0xFE40, NOP,    0xFE32,   NOP,     No  },
++		/* RE3     3           */ { 0x70, 0xF0, 0xFE33,   0xFE23, NOP,    0xFE33,   NOP,     No  },
+ 		/* RF3     ENTER       */ { 0x7C, 0xFC, 0xFECB,   0xFEDB, NOP,    0xFECB,   NOP,     No  },
+-		/* LE1     NEXT WINDOW */ { 0x5A, 0xDA, 0x8B,     0x9B,   0x8B,   0x8B,     0xAB,    No  },
++		/* RF1     0           */ { 0x79, 0xF9, 0xFE30,   0xFE29, NOP,    0xFE30,   NOP,     No  },
+ 		/*         Numpad ,    */ { NOP,  NOP,  NOP,      NOP,    NOP,    NOP,      NOP,     NOP },
+-		/* E13     POP         */ { 0x6C, 0xEC, 0x80,     0x90,   0x80,   0x80,     0xA0,    No  },
++		/* RF2     .           */ { 0x7B, 0xFB, 0xFE2E,   0xFE2E, NOP,    0xFE2E,   NOP,     No  },
+ 
+ 		/* LC1  F1/SHELL/CMD   */ { 0x28, 0xA8, 0x85,     0x95,   0x85,   0x85,     0xA5,    No  },
+ 		/* LB0  F2/CUT/COPY    */ { 0x13, 0x93, 0xB0,     0xB4,   0xB0,   0xB0,     0xB8,    No  },
+@@ -1003,6 +1013,7 @@ apollo_kbd_device::code_entry const apollo_kbd_device::s_code_table[] = {
+ 		/* 0x7b A7      F7     */ { 0x0B, 0x8B, 0xC6,     0x06,   0xF6,   0xC6,     0xE6,    No  },
+ 		/* 0x7c A8      F8     */ { 0x0C, 0x8C, 0xC7,     0x07,   0xF7,   0xC7,     0xE7,    No  },
+ 		/* 0x7d A9      F9     */ { 0x0D, 0x8D, 0x1F,     0x2F,   0x3F,   0x1F,     0xBD,    No  },
++		/* 0x7e C14     DELETE */ { 0x3A, 0xBA, 0x7F,     0x7F,   NOP,    0x7F,     NOP,     Yes },
+ 
+ 		/* Key   | Keycap      | Down | Up  |Unshifted|Shifted|Control|Caps Lock|Up Trans|Auto  */
+ 		/* Number| Legend      | Code | Code|Code     | Code  | Code  |Code     | Code   |Repeat*/

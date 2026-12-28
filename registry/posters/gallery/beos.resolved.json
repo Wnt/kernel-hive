@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/beos/gallery/01-bebox-face.webp",
-      "alt": "The front panel of a BeBox, a beige tower with a row of red LED lights above the drive bays",
-      "caption": "The BeBox (1995), Be Inc.'s dual-PowerPC workstation — the LED row across the front, nicknamed the 'Blinkenlights,' showed CPU load per core in real time.",
+      "alt": "A dark grey tower computer with rounded edges, a Be badge at the top and a thin column of small lights on each side",
+      "caption": "The BeBox has two processors, and each column of lights shows how busy one of them is.",
       "author": "Josh Carlson",
       "license": "CC BY 2.0",
       "licenseId": "cc-by-2.0",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/beos/gallery/02-prototype-bebox-386486580.webp",
-      "alt": "An early prototype BeBox tower, beige case with a rounded top and front LED array, photographed at an angle",
-      "caption": "An early BeBox prototype, before the design was finalized for production in 1995.",
+      "alt": "A bare metal computer case without its front, with loose wires at the top and a loudspeaker near the bottom",
+      "caption": "A prototype of the BeBox. The paper label gives Be’s address in Menlo Park, California.",
       "author": "Alex Dawson from Perth, Australia",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/beos/gallery/03-production-bebox-in-use-386488165.webp",
-      "alt": "A production BeBox tower sitting on a desk next to a monitor and keyboard, in use",
-      "caption": "A production BeBox on a desk. Fewer than 2,000 units were built before Be shifted BeOS to standard PowerPC Macs and then x86 PCs.",
+      "alt": "A blue and cream BeBox tower on a workbench beside a monitor with the Be logo, a keyboard and a pair of red pliers",
+      "caption": "Someone has named this BeBox Magenta, on a strip of tape. The green lights show it at work.",
       "author": "Alex Dawson from Perth, Australia",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/beos/gallery/04-expansion-board-from-production-bebox-386487921.webp",
-      "alt": "An expansion board removed from a production BeBox, showing chips and connectors",
-      "caption": "An expansion board from inside a BeBox. Alongside standard PCI slots, the machine exposed a proprietary 'GeekPort' for driving external electronics directly from software.",
+      "alt": "A green circuit board marked Be, plugged in upright inside an open computer, with a bundle of coloured wires beside it",
+      "caption": "One of the boards inside a BeBox. The company’s name is printed in its lower corner.",
       "author": "Alex Dawson from Perth, Australia",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
@@ -64,8 +64,8 @@
     },
     {
       "src": "/posters/beos/gallery/05-jlgassee.webp",
-      "alt": "Portrait photograph of Jean-Louis Gassée",
-      "caption": "Jean-Louis Gassée, former Apple executive who co-founded Be Inc. in 1990 and led it through the BeBox, BeOS, and the 2001 sale to Palm.",
+      "alt": "A smiling grey-haired man in glasses and a dark blue jacket, with his palms pressed together",
+      "caption": "Jean-Louis Gassée, who had been an executive at Apple before he founded Be.",
       "author": "Γλωσσολαλιά",
       "license": "CC0",
       "licenseId": "cc0",
@@ -79,8 +79,8 @@
     },
     {
       "src": "/posters/beos/gallery/06-serial-number-of-production-bebox-386487382.webp",
-      "alt": "A close-up of a metal identification plate on a production BeBox, showing its serial number",
-      "caption": "A production BeBox's serial tag. Be Inc. stopped selling its own hardware in 1997 and refocused on licensing BeOS for standard PowerPC Macs and PCs.",
+      "alt": "A white serial number sticker with a barcode and a silver label with small print on a dark blue metal case",
+      "caption": "The serial number of a BeBox, and under it the rules on radio interference in Canada and the United States.",
       "author": "Alex Dawson from Perth, Australia",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",

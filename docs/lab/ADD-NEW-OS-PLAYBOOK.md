@@ -697,6 +697,28 @@ captured surface is the kiosk's X root, so the emulator must fill it:
 - Keyboard/input: USB tablet/PS2/virtio choice is part of the device set. Decide
   it before saving the snapshot; Section 5 gives the pointer policy.
 
+### 4.1.1 The emulator sends clean pixels
+
+**The picture that leaves an emulator is the machine's own: every dot one flat colour, no CRT effect.**
+Scanlines, blur, glow, ghosting, curvature, shadow masks, bilinear scaling and noise all stay off. The 3D hall
+draws the tube, its glass and its light, and the 2D page scales with hard pixels
+(`image-rendering: pixelated`), so an effect in the emulator is seen twice in the hall and as softness in 2D.
+
+- Look for the option before the first checkpoint. Some are on by default: VICE's CRT filter
+  (`-VICIIfilter 0`, and the same for `VDC`, `VIC`, `TED`, `CRTC`; it also raises saturation and contrast
+  to 1250 to make up for the filter, so set them to 1000), openMSX's `scanline`, `blur` and `glow`,
+  LinApple's half-lines, 86Box's and SDL's filter methods.
+- Scale by whole numbers, nearest neighbour. Doubling is fine, and helps where a dot is a thin coloured
+  line, as the video has half the resolution for colour.
+- **Check it on a frame**: count the colours. A machine with 16 colours shows 16 at most, and with a doubled
+  picture every 2 x 2 block is one colour. Hundreds of colours in a text screen mean a filter.
+- A tube drawn by points or strokes without a refresh (PDP-1, PDP-7, GT40, CDC 6600) is the exception for one
+  thing: the phosphor's decay is what holds its picture together, so the emulator draws it.
+- `scripts/test_clean_emulator_picture.py` checks the VICE stations.
+
+A black border belongs to the machine and is not cropped in the emulator. When a real monitor hid it behind
+its bezel, the hall does that (`CUT` in `spa/src/museum/hall/fit.ts`).
+
 ### 4.2 Automate the install as a state machine
 
 Choose the least fragile mechanism the OS supports:

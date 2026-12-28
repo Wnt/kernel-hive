@@ -142,7 +142,7 @@
    "deviceSetId": "pcbsd-current",
    "launcher": "streamhost/stations/pcbsd/qemu-streamhost.sh",
    "envFixture": "streamhost/stations/pcbsd/station.env.fixture",
-   "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+   "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
    "machine": "pc-i440fx-11.0",
    "accel": "kvm",
    "cpu": "host",
@@ -167,7 +167,7 @@
     "-pidfile /data/vms/streamhost/stations/pcbsd/qemu.pid"
    ],
    "sourceDeviceSet": {
-    "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+    "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
     "machine": "pc-i440fx-11.0",
     "accel": "kvm",
     "cpu": "host",
@@ -227,7 +227,7 @@
    "KWrite",
    "PBI Installer"
   ],
-  "blurb": "PC-BSD — FreeBSD made point-and-click: a graphical installer, KDE 3.5 and one-click PBI packages, the last release before 7.0 \"Fibonacci\" moved it to KDE 4.",
+  "blurb": "Meant for people who were used to Windows or a Mac. You can write a letter here and print it on the museum’s big printer.",
   "notes": "PC-BSD 1.5.1 \"Edison\" (23 April 2008; 1.5 was March), FreeBSD 6.3-RELEASE, KDE 3.5.8, X.org 7.3; Kris Moore's project since 2005, iXsystems since October 2006, renamed TrueOS in 2016. Installed from CD1 only (688930816 bytes)."
  },
  "emulator": {

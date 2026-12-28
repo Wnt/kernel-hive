@@ -1,0 +1,13 @@
+Menu AiffMenu
+{
+    "Beethoven's Ninth"	f.checkexec "/usr/sbin/playaiff /usr/demos/data/audio/the9th.aiff"
+     no-label           f.separator
+    "Alarm Clock"	f.checkexec "/usr/sbin/playaiff /usr/lib/sounds/prosonus/sfx/alarm_clock.aiff"
+    "Bell"		f.checkexec "/usr/sbin/playaiff /usr/lib/sounds/prosonus/sfx/bell.aiff"
+    "Bomber"		f.checkexec "/usr/sbin/playaiff /usr/lib/sounds/prosonus/sfx/bomber.aiff"
+    "Cannon"		f.checkexec "/usr/sbin/playaiff /usr/lib/sounds/prosonus/sfx/cannon.aiff"
+    "Door Chime"	f.checkexec "/usr/sbin/playaiff /usr/lib/sounds/prosonus/sfx/doorchime.aiff"
+    "Frog"		f.checkexec "/usr/sbin/playaiff /usr/lib/sounds/prosonus/sfx/frog.aiff"
+    "Glass"		f.checkexec "/usr/sbin/playaiff /usr/lib/sounds/prosonus/sfx/glass_break.aiff"
+    "Ricochet"		f.checkexec "/usr/sbin/playaiff /usr/lib/sounds/prosonus/sfx/double_ricochet.aiff"
+}

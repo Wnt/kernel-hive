@@ -137,7 +137,7 @@
       ],
       "deviceSetId": "aros-usb-tablet",
       "launcher": "streamhost/stations/aros/qemu-streamhost.sh",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -160,7 +160,7 @@
         "-pidfile \"$BASE/qemu.pid\""
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -202,7 +202,7 @@
     "year": 2026,
     "lineage": "Commodore Amiga → AROS",
     "arch": "i386",
-    "ramMB": 256,
+    "ramMB": 512,
     "era": "2020s",
     "accent": "#e87a17",
     "eraSoftware": [
@@ -217,7 +217,7 @@
       "Wanderer",
       "AmigaDOS shell"
     ],
-    "blurb": "The free, from-scratch AmigaOS — Wanderer brings back the Workbench desktop with no copyrighted Kickstart ROM required.",
+    "blurb": "The Amiga’s desktop, rebuilt for the PC by its fans. Try the card game, or hold down the right mouse button to bring up the menus.",
     "notes": "Live streamhost tile. Official AROS pc-i386 live CD. Archetype: beige-tower-crt; a bespoke Amiga wedge (the low-profile Amiga 500/1200 keyboard-box) would be the ideal era-accurate model."
   },
   "emulator": {

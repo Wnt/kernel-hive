@@ -3,40 +3,150 @@
   "subtitle": "Four paper tapes, 1959 to 1962",
   "pages": [
     {
-      "heading": "Spacewar!",
+      "heading": "What you see",
       "blocks": [
-        { "p": "Two ships, two players, one keyboard. Students at MIT wrote it in 1962. The star in the middle pulls at both of you: do not just sit there, or you fall into it." },
-        { "keys": [["A and D", "The Needle turns"], ["W, S, Q", "Its engine, its torpedoes, hyperspace"], ["J and L", "The Wedge turns"], ["I, K, U", "Its engine, its torpedoes, hyperspace"]] },
-        { "p": "The Needle starts at the upper right, the Wedge at the lower left. The arrow keys steer the Wedge as well. Turn sideways first, then give a short push with the engine: fast enough, a ship goes round the star instead of into it." },
-        { "note": "Hyperspace takes you out of a bad spot and puts you down somewhere else. It does not always end well. Every point of light on the tube is set by the program, up to twenty thousand a second." }
+        {
+          "p": "The game Spacewar!: two small ships and a star that pulls them in. After some eight seconds the next round begins."
+        },
+        {
+          "task": "Fly the upper ship"
+        },
+        {
+          "steps": [
+            "As a round begins, hold D for a second. The ship turns.",
+            "Hold W for a second. Its engine pushes it the way it points.",
+            "Press S. A dot flies ahead of the ship: a torpedo."
+          ]
+        },
+        {
+          "done": "The ship turns and moves, and each S sends a dot."
+        },
+        {
+          "note": "Stuck? Click the first tape in the blue rack, or press F1. The game begins anew."
+        }
+      ]
+    },
+    {
+      "heading": "Play against somebody",
+      "blocks": [
+        {
+          "p": "Another tape is in? Click the first one, or press F1. Two can play. The ship that begins at the top is the Needle, the one below the Wedge."
+        },
+        {
+          "keys": [
+            [
+              "A and D",
+              "The Needle turns"
+            ],
+            [
+              "W, S, Q",
+              "Its engine, its torpedoes, hyperspace"
+            ],
+            [
+              "J and L",
+              "The Wedge turns"
+            ],
+            [
+              "I, K, U",
+              "Its engine, its torpedoes, hyperspace"
+            ]
+          ]
+        },
+        {
+          "steps": [
+            "Turn sideways to the star and push with the engine, so that you circle it.",
+            "Aim ahead of the other ship and fire."
+          ]
+        },
+        {
+          "done": "A ship that is hit bursts into dots, and soon the next round begins."
+        },
+        {
+          "note": "Hyperspace takes you out of a bad spot and puts you down somewhere else. It does not always end well."
+        }
       ]
     },
     {
       "heading": "Change the tape",
       "blocks": [
-        { "p": "Programs came on punched paper tape. The number keys put another tape in the reader:" },
-        { "keys": [["1", "Spacewar!"], ["2", "Minskytron: three circles that disturb each other"], ["3", "Snowflake"], ["4", "Expensive Typewriter"], ["Esc", "A list of them"]] },
-        { "steps": ["Press 2 and watch for a moment.", "Press Space. Each time the circles get other numbers, and draw something else.", "Press 3. Here Space lets the crystal grow from the corners."] },
-        { "note": "Minskytron is Marvin Minsky's. Its few instructions made such a show that the students asked what else the tube could do. Spacewar! was the answer." }
+        {
+          "p": "Every program is a punched paper tape. Four stand in the blue rack above the console. On a phone the keys do the same:"
+        },
+        {
+          "keys": [
+            [
+              "1",
+              "Spacewar!"
+            ],
+            [
+              "2",
+              "Minskytron"
+            ],
+            [
+              "3",
+              "Snowflake"
+            ],
+            [
+              "4",
+              "Expensive Typewriter"
+            ]
+          ]
+        },
+        {
+          "steps": [
+            "Click the second tape, Minskytron. Curves come and go.",
+            "Press the space bar for other curves.",
+            "Click the third tape, Snowflake. A crystal of moving dots comes. Press the space bar again."
+          ]
+        },
+        {
+          "done": "Another crystal grows on the screen."
+        },
+        {
+          "note": "Marvin Minsky's three circles made the students ask what else the tube could do. Spacewar! was the answer."
+        }
       ]
     },
     {
-      "heading": "The switches work",
+      "heading": "Stop the computer",
       "blocks": [
-        { "p": "Press 1 for Spacewar! and then C. The console opens, and its lamps show what is in the registers now. Click the switches with the mouse." },
-        { "steps": ["Sense switch 6: the star in the middle goes out.", "Sense switch 4: the stars of the sky go too.", "STOP: the computer halts, and the tube goes dark. Nothing keeps a picture there but the program.", "CONTINUE: it goes on where it was."] },
-        { "p": "With tape 2 in the machine, try the row marked TEST WORD. Its 18 switches are the numbers of the three circles." },
-        { "note": "C closes the console again." }
+        {
+          "p": "The computer's switches are on its own console. The C key takes you there, and back to the screen."
+        },
+        {
+          "steps": [
+            "Click the first tape, Spacewar!, or press F1. Then press C: the console comes into view.",
+            "Under SENSE SWITCHES, click the switch numbered 6. The lamp above it lights.",
+            "Press C to return to the screen. The star in the middle is gone.",
+            "Press C, click the big lever STOP below, and press C again."
+          ]
+        },
+        {
+          "done": "The screen goes dark: only the running program kept the picture there."
+        },
+        {
+          "note": "To go on, press C, click CONTINUE, and press C. On a phone, the first tap zooms in on a switch, the second flips it."
+        }
       ]
     },
     {
-      "heading": "Expensive Typewriter",
+      "heading": "Write with the computer",
       "blocks": [
-        { "p": "Press 4. The computer types a letter to you; wait until it has finished. The name is a joke: it did a typewriter's work on a machine for 120,000 dollars." },
-        { "p": "Add a line of your own. Press Enter after each of these, then Backspace to stop adding:" },
-        { "type": ["a", "greetings from 1961"] },
-        { "keys": [["w, Enter", "Type the whole text"], ["2l, Enter", "Type line 2 only (a small L)"], ["2d, Enter", "Delete line 2"], ["1c, Enter", "Write line 1 anew; Enter, Backspace ends it"], ["k, Enter", "Delete everything"]] },
-        { "note": "What you type as an order is red, and the text is black. Here the numbers belong to the text: use F1 to F4 to change the tape." }
+        {
+          "steps": [
+            "Click the fourth tape, or press F4. When the letter ends, it is your turn.",
+            "Type a and press Enter. It means: add lines.",
+            "Type greetings from 1961 without a slip, in small letters, and press Enter.",
+            "Press Backspace, which ends the adding. The paper shows nothing.",
+            "Type w and press Enter. It means: write."
+          ]
+        },
+        {
+          "done": "The computer writes the whole letter again, with your line at its end."
+        },
+        {
+          "note": "A red X after your letters? The a of step 2 was missing: press Enter and go back to step 2. F1 to F4 change the tape."
+        }
       ]
     }
   ]

@@ -45,7 +45,6 @@ PORT="${MVS38_PORT:-3270}"
 ROOTFS="${MVS38_ROOTFS:-$ASSETS/rootfs}"
 UIDBASE="${MVS38_UIDBASE:-2097152}"
 SOCKDIR="${MVS38_X11_SOCKDIR:-/run/streamhost/x11/$TILE}"
-MACHINE="kh-$TILE"
 TK5="$ASSETS/tk5"
 BIN="$TK5/hercules/linux/64/bin/hercules"
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -54,16 +53,24 @@ SHARED="$HERE/shared-terminal-runtime.sh"
 SESSION="$HERE/x3270-session.sh"
 LOGO="$HERE/herclogo.txt"
 PASSFILE="${MVS38_TSO_PASS_FILE:-$ASSETS/tso.pass}"
-M="$BASE" # where the machine being booted keeps its files
-MODE=''
-if [ "${1:-}" = --spare ]; then
-  M="$BASE/spare"
-  MODE=spare
-fi
+# shellcheck source=/dev/null
+. /usr/local/lib/nspawn-unix-export.sh || {
+  echo "mvs38[$TILE]: /usr/local/lib/nspawn-unix-export.sh missing — box-deploy --apply installs it" >&2
+  exit 1
+}
+# shellcheck disable=SC2034 # read by the library
+SPARE_TILE="$TILE" SPARE_BASE="$BASE" SPARE_LOG=mvs38.log
+# shellcheck disable=SC2034 # read by the library
+SPARE_OWNER="${KH_SPARE_OWNER:-streamhost@$TILE.service}" SPARE_ENV="${KH_SPARE_ENV:-$BASE/station.env}"
+# shellcheck source=/dev/null
+. "${KH_SPARE_LIB:-/usr/local/lib/station-spare.sh}" || {
+  echo "mvs38[$TILE]: /usr/local/lib/station-spare.sh missing — box-deploy --apply installs it" >&2
+  exit 1
+}
+spare_mode "${1:-}"
 PIDFILE="$M/mame.pid" # the x11-runtime pidfile name, not a MAME claim
 XPIDFILE="$M/xvfb.pid"
 NPIDFILE="$M/nspawn.pid"
-XSOCK="/tmp/.X11-unix/X${DISP#:}"
 WINTITLE="${MVS38_WINTITLE:-MVS 3.8j}"
 FONT="${MVS38_FONT:-3270-20}"
 MVS38_FONT_FILE="$FONT.pcf.gz"
@@ -102,25 +109,7 @@ for f in "$INNER" "$SHARED" "$SESSION" "$LOGO"; do
   }
 done
 
-# shellcheck source=/dev/null
-. /usr/local/lib/nspawn-unix-export.sh || {
-  echo "mvs38[$TILE]: /usr/local/lib/nspawn-unix-export.sh missing — box-deploy --apply installs it" >&2
-  exit 1
-}
-# The spare is made from the same scripts, settings and disks as the station, or not used.
-SPARE_TILE="$TILE"
-SPARE_BASE="$BASE"
-SPARE_OWNER="${MVS38_SPARE_OWNER:-streamhost@$TILE.service}"
-SPARE_ENV="${MVS38_SPARE_ENV:-$BASE/station.env}"
-SPARE_STAMP="$({
-  cat "$0" "$INNER" "$SHARED" "$SESSION" "$LOGO" "$SPARE_ENV" "$PASSFILE" 2>/dev/null || true
-  stat -c '%n %s %Y' "$TK5"/dasd/* "$TK5"/conf/* "$TK5"/scripts/* "$BIN" "$ROOTFS" "$ROOTFS/usr/bin"
-} | sha256sum | cut -d' ' -f1)"
-# shellcheck source=/dev/null
-. "${MVS38_SPARE_LIB:-/usr/local/lib/station-spare.sh}" || {
-  echo "mvs38[$TILE]: /usr/local/lib/station-spare.sh missing — box-deploy --apply installs it" >&2
-  exit 1
-}
+spare_stamp "$0" "$INNER" "$SHARED" "$ROOTFS" "$SESSION" "$LOGO" "$PASSFILE" "$BIN" "$TK5"/dasd/* "$TK5"/conf/* "$TK5"/scripts/*
 
 # --- reap: Hercules by exe (scoped to this station's asset dir, which is bound
 # at its host path inside the container so /proc/<pid>/exe agrees), then any
@@ -140,11 +129,7 @@ station_vm_pids() {
     sed 's#^/proc/##' |
     grep -E '^[0-9]+$' |
     grep -vx "$$" |
-    while read -r p; do
-      # The spare's Hercules runs the same file: each machine sees only its own.
-      if spare_owns "$p"; then w=spare; else w=''; fi
-      [ "$w" != "$MODE" ] || echo "$p"
-    done || true
+    spare_mine || true
 }
 pidfile_alive() { # $1 pidfile $2 expected exe basename
   local p exe
@@ -180,29 +165,6 @@ reap_previous() {
   [ -z "$(station_vm_pids)" ]
 }
 
-# --- what the station publishes: the X socket of the machine in use.
-show_machine() { # $1 its socket dir
-  if [ -e "$XSOCK" ] && [ ! -L "$XSOCK" ]; then
-    echo "mvs38[$TILE]: $XSOCK exists and is not our symlink — display $DISP is someone else's" >&2
-    return 1
-  fi
-  mkdir -p /tmp/.X11-unix
-  ln -sfn "$1/X${DISP#:}" "$XSOCK"
-}
-
-# Every machine has the same display number inside its container, so a command for
-# one machine sees that machine's socket dir as /tmp/.X11-unix, in a mount namespace
-# of its own.
-onx() {
-  # shellcheck disable=SC2016 # expanded by the inner shell
-  unshare -m --propagation private sh -c 'mount --bind "$1" /tmp/.X11-unix && shift && exec "$@"' sh "$SOCKDIR" "$@"
-}
-
-next_spare() {
-  spare_start "$HERE/x11-runtime.sh" ||
-    echo "mvs38[$TILE]: WARNING — no spare was started; the next reset is a cold IPL" >&2
-}
-
 # The spare was at the ISPF menu when it was frozen. Is it still, now that it runs?
 spare_at_menu() {
   local h
@@ -216,7 +178,7 @@ spare_at_menu() {
   return 1
 }
 
-if [ "$MODE" != spare ]; then
+if [ "$SPARE_MODE" != spare ]; then
   # Stop the previous container cleanly (init SIGKILLed, nspawn then unmounts its own
   # unix-export), and record its init for the sweep below. scripts/lib/nspawn-unix-export.sh.
   PREV_INIT="$(nspawn_init_pids "$(cat "$NPIDFILE" 2>/dev/null || true)")"
@@ -229,42 +191,9 @@ if [ "$MODE" != spare ]; then
   rm -f "$PIDFILE" "$XPIDFILE" "$NPIDFILE"
   # shellcheck disable=SC2086 # PREV_INIT is a pid list
   nspawn_sweep_init $PREV_INIT || exit 1
-  rm -rf "$BASE"/work.old.*
-  [ ! -e "$BASE/work" ] || mv "$BASE/work" "$BASE/work.old.$$"
-
-  if spare_take spare_at_menu; then
-    # Renames: the container's binds and the log stay with their inodes, and kh-prints
-    # reads work/ by its path and follows no symlink.
-    for f in work mvs38.log nspawn.pid xvfb.pid sockdir mame.pid; do
-      mv "$BASE/spare/$f" "$BASE/$f"
-    done
-    show_machine "$(cat "$BASE/sockdir")" || exit 1
-    spare_taken
-    echo "mvs38[$TILE]: hercules=$(cat "$PIDFILE") nspawn=$(cat "$NPIDFILE") display=$DISP (the spare, at the ISPF menu)"
-    next_spare
-    rm -rf "$BASE"/work.old.* &
-    exit 0
-  fi
-  rm -rf "$BASE"/work.old.*
-else
-  SPARE_UNIT="$(basename "$(spare_cgroup "$$")")"
-  # Let the visitor who has just come have the box first.
-  sleep "${MVS38_SPARE_DELAY_S:-10}"
+  ! spare_swap spare_at_menu || exit 0
 fi
-
-# Two machines can be up at once: the second takes the other name and socket dir.
-if [ -n "$(nspawn_live_pids "$MACHINE")" ]; then
-  MACHINE="$MACHINE-b"
-  SOCKDIR="$SOCKDIR-b"
-fi
-
-# --- host side of the X socket dir, owned by the container's root.
-mkdir -p "$SOCKDIR"
-chown "$UIDBASE:$UIDBASE" "$SOCKDIR"
-chmod 1777 "$SOCKDIR"
-rm -f "$SOCKDIR/X${DISP#:}"
-echo "$SOCKDIR" >"$M/sockdir"
-[ "$MODE" = spare ] || show_machine "$SOCKDIR" || exit 1
+spare_slot || exit 1
 
 # --- pristine per-launch state. work/tk5 is a HYBRID tree: the inert 254 MB of
 # it (the Hercules build, the docs, the optional Packages) are SYMLINKS into the
@@ -375,7 +304,7 @@ for _ in $(seq 1 "${MVS38_LAUNCH_TIMEOUT_S:-480}"); do
   }
   HPID="$(station_vm_pids | head -1)"
   if [ -n "$HPID" ] && [ -S "$SOCKDIR/X${DISP#:}" ] &&
-    onx xwininfo -root -tree -display "$DISP" 2>/dev/null | grep -q "$WINTITLE"; then
+    spare_onx xwininfo -root -tree -display "$DISP" 2>/dev/null | grep -q "$WINTITLE"; then
     break
   fi
   HPID=""
@@ -403,18 +332,14 @@ done
 # settling above an empty-screen floor, so the station never reports ready on a
 # black 3270.
 export DISPLAY="$DISP"
-nlit() {
-  onx xwd -display "$DISP" -root -silent 2>/dev/null |
-    convert xwd:- -colorspace Gray -threshold 25% -format '%[fx:int(mean*w*h)]' info: 2>/dev/null || echo 0
-}
-WIN="$(onx xdotool search --name "$WINTITLE" 2>/dev/null | head -1 || true)"
+WIN="$(spare_onx xdotool search --name "$WINTITLE" 2>/dev/null | head -1 || true)"
 if [ -n "$WIN" ]; then
   # The window is in the tree before it is viewable, and X refuses focus to a
   # window that is not viewable. Repeat until the server reports the focus here.
   focused=0
   for _ in $(seq 1 40); do
-    onx xdotool windowfocus "$WIN" 2>/dev/null || true
-    [ "$(onx xdotool getwindowfocus 2>/dev/null || true)" = "$WIN" ] && focused=1 && break
+    spare_onx xdotool windowfocus "$WIN" 2>/dev/null || true
+    [ "$(spare_onx xdotool getwindowfocus 2>/dev/null || true)" = "$WIN" ] && focused=1 && break
     sleep 0.25
   done
   [ "$focused" = 1 ] ||
@@ -423,7 +348,7 @@ if [ -n "$WIN" ]; then
   # 3270-20 is not a size the launcher can predict — and with no window manager
   # in the container nothing else will place it, so it would otherwise sit at
   # +0+0 with the black root filling the bottom right of every frame.
-  read -r WW WH < <(onx xdotool getwindowgeometry --shell "$WIN" 2>/dev/null |
+  read -r WW WH < <(spare_onx xdotool getwindowgeometry --shell "$WIN" 2>/dev/null |
     sed -n 's/^WIDTH=//p;s/^HEIGHT=//p' | paste -sd' ')
   if [ -n "${WW:-}" ] && [ -n "${WH:-}" ]; then
     RW="${GEOM%x*}"
@@ -432,7 +357,7 @@ if [ -n "$WIN" ]; then
     Y=$(((RH - WH) / 2))
     [ "$X" -lt 0 ] && X=0
     [ "$Y" -lt 0 ] && Y=0
-    onx xdotool windowmove "$WIN" "$X" "$Y" 2>/dev/null || true
+    spare_onx xdotool windowmove "$WIN" "$X" "$Y" 2>/dev/null || true
     echo "mvs38[$TILE]: 3270 window ${WW}x${WH} centred at +${X}+${Y} on $GEOM"
   fi
 fi
@@ -465,7 +390,7 @@ same=0
 for _ in $(seq 1 "${MVS38_PANEL_TRIES:-600}"); do
   sleep 0.5
   [ -f "$M/work/logon.ok" ] || continue
-  got="$(nlit)"
+  got="$(spare_lit)"
   if [ "$got" -ge "$FLOOR" ]; then
     if [ "$got" = "$prev" ]; then
       same=$((same + 1))
@@ -493,15 +418,9 @@ done
 [ -n "$XV" ] && echo "$XV" >"$XPIDFILE"
 echo "mvs38[$TILE]: hercules=$HPID xvfb=${XV:-?} nspawn=$(cat "$NPIDFILE") display=$DISP geom=$GEOM cnslport=$PORT uidbase=$UIDBASE (contained relaunch from the pristine TK5 DASD)"
 
-# The daemon freezes Hercules when nobody is here (SH_IDLE_PAUSE_*); this script does not:
-# after a quick reset the visitor is back long before a delayed freeze would land.
-if [ "$MODE" != spare ]; then
-  next_spare
-  exit 0
-fi
-# From here a reset may take this machine. It is frozen when scripts/local.rc has given
-# the 3211 its classes, which happens about 50 s after TSO is up.
-spare_ready
+spare_rest
+# From here a reset may take the spare. It is frozen when scripts/local.rc has given the
+# 3211 its classes, which happens about 50 s after TSO is up.
 for _ in $(seq 1 120); do
   spare_waiting || exit 0
   [ "$(grep -c 'HASP000 .* Q=AX' "$M/work/emulator.log" 2>/dev/null || true)" != 2 ] || break

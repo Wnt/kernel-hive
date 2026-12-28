@@ -116,7 +116,7 @@
       "File Manager",
       "Mail Tool"
     ],
-    "blurb": "Sun’s BSD-derived UNIX wearing OpenLook — the beveled, pinnable OpenWindows desktop Sun shipped before CDE won the toolkit war.",
+    "blurb": "Sun’s lesson for beginners is open on the screen, and starts with how to lay the mouse on its pad.",
     "notes": "The other branch of Sun's desktop history next to the CDE solaris station: same vendor, SPARC instead of x86, OPEN LOOK instead of Motif. Auto-logs into OpenWindows as an unprivileged guest; mouse + keyboard both work (click-to-focus). sun4m under TCG on a standalone qemu-system-sparc build; loadvm golden restore."
   },
   "emulator": {
@@ -182,7 +182,7 @@
       "deviceSetId": "sunos414-ss5-cg3-64mb",
       "launcher": "streamhost/stations/sunos414/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/sunos414/station.env.fixture",
-      "binary": "/opt/qemu-sparc/bin/qemu-system-sparc",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-sparc",
       "machine": "SS-5",
       "accel": "tcg",
       "cpu": "sparc",
@@ -190,7 +190,7 @@
       "smp": 1,
       "vga": "cg3",
       "deviceSetSummary": [
-        "/opt/qemu-sparc/bin/qemu-system-sparc -L /opt/qemu-sparc/share/qemu",
+        "/opt/qemu-museum-2/bin/qemu-system-sparc -L /opt/qemu-sparc/share/qemu",
         "-name streamhost-sunos414",
         "-M SS-5 -accel tcg -m 64 -vga cg3",
         "-display dbus,p2p=on,audiodev=snd0 -audiodev dbus,id=snd0,...",

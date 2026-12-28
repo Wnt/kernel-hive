@@ -154,7 +154,7 @@
         "streamhost/stations/win98se/shot.sh",
         "streamhost/stations/win98se/sk.py"
       ],
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=on",
       "accel": "kvm",
       "cpu": "pentium3",
@@ -179,7 +179,7 @@
         "-pidfile $B/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=on",
         "accel": "kvm",
         "cpu": "pentium3",
@@ -224,7 +224,7 @@
     "year": 1999,
     "lineage": "Windows 9x",
     "arch": "i386",
-    "ramMB": 96,
+    "ramMB": 384,
     "era": "1990s",
     "accent": "#3a7fc9",
     "eraSoftware": [
@@ -239,7 +239,7 @@
       "Minesweeper",
       "Solitaire"
     ],
-    "blurb": "The polished peak of the 9x line — USB, Active Desktop, and Space Cadet pinball."
+    "blurb": "Paint a picture, write a letter and print it, or send a fax, which arrives on the museum’s printer after about two minutes."
   },
   "emulator": {
     "family": "QEMU",

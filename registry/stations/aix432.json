@@ -57,7 +57,7 @@
     "goldenOrder": 67,
     "bringUpGroup": 8,
     "actionMapOrder": 40,
-    "stationsManifestPrelude": "\n# aix432 (slot 171) — IBM AIX 4.3.3 / CDE on an emulated RS/6000 7020 (40p):\n#   qemu-system-ppc from the kernel-hive QEMU fork branch aix432-s3, installed\n#   to /opt/qemu-ppc-s3 (pve-qemu ships no ppc target that can do this). TCG\n#   only. The display is a Matrox MGA model written FOR this station and\n#   claimed by AIX as the IBM GXT130P (mg21); the machine boots the GENUINE\n#   IBM 40p boot ROM, whose PReP residual data is what brings up gxme0/rcm0/\n#   lft0/paud0 at all. CDE renders natively at 1024x768x8 — no remote X.\n#   Promoted to a listed production station on 2026-08-26, against the golden\n#   baked that day and slot 171 / UDP 54171 inside the public relay range.\n"
+    "stationsManifestPrelude": "\n# aix432 (slot 171) — IBM AIX 4.3.3 / CDE on an emulated RS/6000 7020 (40p):\n#   qemu-system-ppc of the museum QEMU (docs/lab/MUSEUM-QEMU.md). TCG\n#   only. The display is a Matrox MGA model written FOR this station and\n#   claimed by AIX as the IBM GXT130P (mg21); the machine boots the GENUINE\n#   IBM 40p boot ROM, whose PReP residual data is what brings up gxme0/rcm0/\n#   lft0/paud0 at all. CDE renders natively at 1024x768x8 — no remote X.\n#   Promoted to a listed production station on 2026-08-26, against the golden\n#   baked that day and slot 171 / UDP 54171 inside the public relay range.\n"
   },
   "stream": {
     "transport": "streamhost",
@@ -86,7 +86,7 @@
     "bringUpOrder": 74,
     "qemu": {
       "mode": "verbatim",
-      "binary": "/opt/qemu-ppc-s3/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-ppc",
       "machine": "40p",
       "accel": "tcg",
       "cpu": "604",
@@ -94,9 +94,9 @@
       "smp": 1,
       "vga": "mga",
       "deviceSetSummary": [
-        "/opt/qemu-ppc-s3/bin/qemu-system-ppc (kernel-hive fork, branch aix432-s3)",
-        "-M 40p,audiodev=snd0 -accel tcg -m 192 (the machine reports 128 MiB whatever is passed; -m 512 is refused outright)",
-        "-bios $ROMS/rs6k40p.BIN (the GENUINE IBM 7020-40P boot ROM; PREP_TB_FREQ=15000000 in the environment, and the POST settimeofday call must be skipped)",
+        "/opt/qemu-museum-2/bin/qemu-system-ppc",
+        "-M 40p,x-old-pci-slots=on,audiodev=snd0 -accel tcg -m 192 (the machine reports 128 MiB whatever is passed; -m 512 is refused outright)",
+        "-bios $ROMS/rs6k40p.BIN (the GENUINE IBM 7020-40P boot ROM; the POST settimeofday call must be skipped)",
         "-vga mga (the Matrox MGA model added on this branch; AIX claims it as the GXT130P, mg21)",
         "-chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off -global mga.ptrctl=ptr0 (the closed-loop pointer engine's control socket; the daemon speaks mgaptr/1 over it)",
         "-global mga.ptr-trace=${PTR_TRACE:-off} -global mga.ptr-trace-pos=${PTR_TRACE_POS:-off} (pointer telemetry, off unless the station environment arms it)",
@@ -197,13 +197,13 @@
       "Netscape Communicator",
       "Quake"
     ],
-    "blurb": "IBM's own Unix on IBM's own PowerPC workstation: AIX 4.3.3 booting to a full CDE desktop on an RS/6000, the machine that carried IBM's Unix business from the 1990s into the POWER era — and the desktop every other workstation vendor eventually standardised on.",
-    "notes": "The real 7020-40P shipped a PowerPC 601; QEMU has no 601 model, so the exhibit runs a 604 — which is precisely why the genuine IBM boot ROM asserts 'time went negative' on its 601 clock path and needs PREP_TB_FREQ=15000000 plus a skipped POST settimeofday to boot at all. Graphics are a Matrox MGA device model written for this station and claimed by AIX as the GXT130P: the first natively graphical AIX under emulation we know of, against a Virtual OS Museum that reaches CDE only over XDMCP. It is AIX 4.3.3 and not the originally scoped 4.3.2 because 4.3.2's installer kernel stops driving the emulated LSI 53c810 after one retry cycle — measured, see docs/lab/research/candidate-aix.md."
+    "blurb": "The web site of the 1998 Winter Olympics ran on 143 RS/6000 processors. At its busiest it had 103,000 hits in a minute.",
+    "notes": "The real 7020-40P shipped a PowerPC 601; QEMU has no 601 model, so the exhibit runs a 604 — which is precisely why the genuine IBM boot ROM asserts 'time went negative' on its 601 clock path and needs a 15 MHz time base plus a skipped POST settimeofday to boot at all. Graphics are a Matrox MGA device model written for this station and claimed by AIX as the GXT130P: the first natively graphical AIX under emulation we know of, against a Virtual OS Museum that reaches CDE only over XDMCP. It is AIX 4.3.3 and not the originally scoped 4.3.2 because 4.3.2's installer kernel stops driving the emulated LSI 53c810 after one retry cycle — measured, see docs/lab/research/candidate-aix.md."
   },
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu @ aix432-s3 (11.0.2 + Poussineau's S3 Trio port + a new hw/display/mga.c, including its closed-loop 1:1 pointer engine + Tarasenko's lsi/raven AIX fixes + a PS/2 set-3 ACK fix), built to /opt/qemu-ppc-s3",
+    "source": "github.com/Wnt/qemu @ museum (hw/display/mga.c with its closed-loop 1:1 pointer engine, Tarasenko's lsi/raven AIX fixes, a PS/2 set-3 ACK fix, the 40p's 15 MHz time base), installed at /opt/qemu-museum-2",
     "driver": "40p"
   },
   "ui": "desktop",

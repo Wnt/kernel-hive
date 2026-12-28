@@ -35,14 +35,15 @@ export class Loupe {
     camera.setViewOffset(w * zoom, h * zoom, w * (x * zoom - 0.5 + across), h * (y * zoom - 0.5 + down), w, h);
   }
 
-  /** Back to the whole picture, smoothly. */
-  away() { this.goal = { ...WHOLE }; }
+  /** Back to the whole picture, or to the top of one so many times enlarged, smoothly. */
+  away(zoom = 1) { this.goal = { zoom, x: 0.5, y: 0.5 / zoom }; }
 
   /** Moves on by dt seconds and says whether anything moved. */
   update(dt: number): boolean {
     const { goal } = this;
-    if (this.zoom === goal.zoom) return false;
-    const share = Math.abs(this.zoom - goal.zoom) < 0.004 ? 1 : 1 - Math.exp(-9 * dt);
+    const far = Math.max(Math.abs(this.zoom - goal.zoom), Math.abs(this.x - goal.x), Math.abs(this.y - goal.y));
+    if (!far) return false;
+    const share = far < 0.004 ? 1 : 1 - Math.exp(-9 * dt);
     for (const key of ['zoom', 'x', 'y'] as const) this[key] = share === 1 ? goal[key] : this[key] + (goal[key] - this[key]) * share;
     return true;
   }

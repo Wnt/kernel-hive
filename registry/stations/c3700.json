@@ -51,7 +51,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54255,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel. On the retronet (10.99.0.209, static) with a packet filter in the guest that lets no connection in. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     }
   },
   "render": {
@@ -147,7 +147,7 @@
         "-M C3700 -accel tcg,thread=multi,tb-size=512 -smp 1 -m 1024",
         "-display dbus,p2p=on -audio none",
         "-drive if=scsi,bus=0,index=6,file=$D/disk.qcow2 (overlay on assets/c3700/c3700-base.qcow2)",
-        "-nic user,model=tulip,restrict=on -device artist-pci -boot c -boot menu=off",
+        "-netdev tap,id=rn0,ifname=c3700rn0,script=no,downscript=no -device tulip,netdev=rn0,mac=$RN_C3700_MAC -device artist-pci -boot c -boot menu=off",
         "-serial unix:$D/serial.sock",
         "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
         "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
@@ -180,7 +180,7 @@
     "snapshot": "golden",
     "mouse": "UNVERIFIED",
     "keyboard": "UNVERIFIED",
-    "fixture": "HP-UX 11i v2 CDE desktop as root, 1280x1024 in 8 bits: System Administration Manager, Mozilla 1.7 on the local Apache page, top and a terminal"
+    "fixture": "HP-UX 11i v2 CDE desktop as root, 1280x1024 in 8 bits: System Administration Manager, Mozilla 1.7 on the local Apache page, Gaim signed in with HiveBot, top and a terminal"
   },
   "spa": {
     "archetypeId": "sparc-pizzabox",
@@ -203,6 +203,7 @@
       "CDE, the Common Desktop Environment",
       "SAM, the System Administration Manager",
       "Mozilla 1.7",
+      "Gaim 0.59.9",
       "Java 1.4"
     ],
     "periodBrowser": "Mozilla 1.7",
@@ -210,11 +211,12 @@
       "SAM",
       "CDE Front Panel",
       "Mozilla",
+      "Gaim",
       "Java 2D Demo",
       "dtterm"
     ],
-    "blurb": "HP's own Unix on HP's own processor, with the CDE desktop that HP, IBM and Sun shared. SAM, a web browser, a process list and a terminal are open; the coffee cup on the front panel starts a Java show.",
-    "notes": "You are root, without a password, and a reset undoes everything you do. No network: Mozilla shows the web server of the machine itself. For the desktop that came before CDE, see the HP with HP VUE."
+    "blurb": "HP's own Unix on HP's own processor, with the CDE desktop that HP, IBM and Sun shared. It browses the web of its day, prints to the HP printer in the hall and chats: say hello to HiveBot in Gaim. The coffee cup on the front panel starts a Java show.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. Search in Mozilla opens the museum's old web pages; Print, or lp in the terminal, sends a page to the printer. For the desktop that came before CDE, see the HP with HP VUE."
   },
   "emulator": {
     "family": "QEMU",
@@ -225,5 +227,18 @@
   "ui": "desktop",
   "notes": [
     "The disk is a ready-made HP-UX 11i v2 installation, carried in by hand; docs/guests/c3700.md has its origin and hashes."
-  ]
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.209",
+    "addressing": "static",
+    "link": "tap c3700rn0 on vmbr-rn",
+    "guard": "C3700RN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-c3700.md"
+  }
 }

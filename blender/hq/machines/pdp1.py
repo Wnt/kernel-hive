@@ -46,6 +46,7 @@ def materials(a):
         "tube": pl.material("pd_tube", "#747f60", 0.12),
         "print": pl.material("pd_print", "#ffffff", 0.45, tex=f"{a}/pdp1_print.png", shine=f"{a}/pdp1_shine.png"),
     }
+    m["paper"] = pl.material("paper", "#e9e7de", 0.85)
     for n, (c, rough, _) in print_art.FLAT.items():  # stand-ins: swatch() turns them all into `print`
         m[n] = pl.material(n, c, rough)
     return m
@@ -69,7 +70,7 @@ def build(a, arts):
     for z in (lay.S1, lay.S2, lay.S3, lay.SHELF[3] + 0.5):
         front += con.seam(m, z)
     panels["panel_header"] = out("console", con.header(m, arts), (0, 0, 1680), (0, -180, 0))
-    panels["panel_punch_left"] = out("console", left + con.rack(m), (0, 0, 1450), (0, -180, 0))
+    panels["panel_punch_left"] = out("console", left + con.rack(m, arts), (0, 0, 1450), (0, -180, 0))
     panels["panel_punch_right"] = out("console", right, (280, 0, 1450), (0, -180, 0))
     panels["panel_low"] = out("console", blue, (0, 0, 420), (0, -180, 0))
     tables, more = desk.display_table(m, arts)
@@ -79,6 +80,7 @@ def build(a, arts):
     panels |= more
     lead, pen = desk.pen(m)
     typewriter = place(tw.build(m, arts), lay.TYPE["at"], lay.TYPE["rz"])
+    page = typed(m)
     groups = {
         "frame": body,
         "console": front,
@@ -102,7 +104,7 @@ def build(a, arts):
     parts = [o for p in panels.values() if p["of"] == "console" for o in p["parts"]]
     return {
         "controls": live.controls({"console": [*groups["console"], *parts]}, slope),
-        "groups": groups, "glass": glass, "panels": panels, "bays": bays, "ground": paint(m["blue"]), "far": lambda: far(m), "far_size": 2048,
+        "groups": groups, "glass": glass, "pages": [page], "panels": panels, "bays": bays, "ground": paint(m["blue"]), "far": lambda: far(m), "far_extra": lambda: far_paper(m), "far_size": 2048,
         "ao_size": {"frame": (2048, 2048), "console": (2048, 2048), "desk": (1024, 1024), "typewriter": (1024, 1024), "display": (1024, 1024)},
     }  # fmt: skip
 
@@ -116,6 +118,19 @@ def far(m):
                 mat.node_tree.links.remove(ln)
             sock.default_value = 0
     return place(distant.solids(m["blue"]), lay.SHIFT)
+
+
+def typed(m):
+    """The typed page in its place."""
+    return place(place([tw.page(m)], lay.TYPE["at"], lay.TYPE["rz"]), lay.SHIFT)[0]
+
+
+def far_paper(m):
+    """The typed page is a surface of its own from afar too: the hall lays the station's paper on it by its name."""
+    for name in (bpy.data.objects, bpy.data.meshes):
+        if near := name.get("paper"):
+            near.name = "paper_near"  # still there for the bake
+    return [typed(m)]
 
 
 def open_art(a):

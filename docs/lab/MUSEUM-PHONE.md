@@ -9,11 +9,12 @@ inside the box. Every line below was proven in both directions on a clone first.
 | the sockets' opener | `scripts/phone/door.py`: the only part with rights (see below) |
 | the fax modem a guest finds | `scripts/phone/modem.py` |
 | lines and numbers | `scripts/phone/exchange.json` |
+| a long page on its way | `scripts/phone/paging.py`; to the printer with error correction, `ecm.py` |
 | a call between two stations | `scripts/phone/patch.py` |
 | a line of sound | `scripts/phone/soundmodem.py`, `faxend.py`, `pump.py`, `bell.py` |
 | phone books for the guests | `scripts/phone/phonebook.py` |
 | fax programs for UNIX and FreeDOS guests | `scripts/phone/kit/` |
-| tests | `python3 scripts/phone/test_exchange.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
+| tests | `python3 scripts/phone/test_exchange.py`, `test_ecm.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
 | sockets | `com1.sock`, `com2.sock` in the station's own directory, made by its QEMU |
 | log | `journalctl -u kh-phone` (JSON lines: calls, AT commands, T.30 frames) |
 
@@ -24,8 +25,8 @@ The printer's fax modem is a model inside its emulator (`hp-neptune-scorpio`, QO
 times, not sound. The exchange reads and drives that line through the printer's control
 socket. On the other side a station's QEMU has a serial port on a unix socket, the exchange
 connects to it, and what the guest finds there is a Class 1 fax modem: `lib/faxmodem.py` of the emulator
-project's package, unchanged. The two fax programs therefore hold a real T.30 dialogue;
-nothing converts or stores the page between them.
+project's package, unchanged. The two fax programs therefore hold a real T.30 dialogue, and the
+bytes of a page are the sender's own.
 
 - **Nothing can leave the box.** The service has unix sockets only
   (`PrivateNetwork=yes`, `RestrictAddressFamilies=AF_UNIX`). A number that is not in
@@ -44,9 +45,20 @@ nothing converts or stores the page between them.
   the page it just got, and just then the sender asks "did you get it". FaxWorks asked
   three times over the answer and called a printed page an error. A question repeated
   before its answer was due stays off the line, and its `OK` waits for the answer.
+- **A page goes out while the guest still gives it.** The modem once took the whole page
+  before it sent a byte. A page of pictures is 200 KB, which NT 4.0 gives in 18 s, and the
+  printer hangs up after 12 s of silence: the second page of a fax was lost (2026-12-28).
+- **A page to the printer has error correction, whatever the sender speaks.** The printer
+  restarts itself when a page without it takes more than a minute, 70 KB at 9600 bit/s.
+  `ecm.py` puts the mode into the sender's DCS, cuts the page into blocks of 25 s and asks the
+  printer after each; the sender sees an ordinary call. Faxes the printer sends, and those between
+  two stations, are untouched. The DataRover's pages (a line of sound) go without: they are small.
 - **XOFF is a pause, five seconds at most**, and never page data.
-- **The phone wakes a paused station.** While a call is up, and 90 s after, the exchange
-  holds the station's wake lease.
+- **The phone wakes a paused station, and nothing disturbs a call.** While a call is up, and
+  90 s after, the exchange holds the wake lease of the machines in it, the printer's too. So none
+  is put to sleep or back to its start state, and a fleet rollout leaves it for later. After an
+  hour a call holds nobody. A restart of `kh-phone` itself does cut a call: look for a fresh
+  lease first, `find /run/streamhost/wake -name '*.lease' -mmin -2`.
 - **A guest that sleeps too deeply is kept awake.** Windows for Workgroups 3.11 reads its
   serial port only when something else wakes it, and its fax program then misses the
   answers of its own modem. Its line has `wake` in `exchange.json`: a second socket on the
@@ -210,10 +222,9 @@ puts the scripts in `/usr/local/bin` and `conf.<station>` in `/etc/museumfax`;
 A visitor who is not signed in uses a copy of a machine, and a copy is kept apart
 from everything else. Its modem socket is in its own folder, where nobody
 answers, and its disk is an older one without the fax programs. The 3D hall
-therefore puts away every paper guide that is about faxing alone (`FAX_GUIDES`, checked by
+therefore leaves out the pages about faxing (`"line": true` in a paper guide, checked by
 `manuals.test.ts`) for those visitors, on the machines they cannot use as well
-(`Manuals.putAway`, called from `MuseumView.tsx`). A signed-in user sees them. Magic Cap's
-and FreeDOS's guides have other pages and stay.
+(`Manuals.line`, set by `MuseumView.tsx`). A signed-in user sees them.
 
 The copies are read from the station's own launcher, so a modem added to a
 station named in `registry/walkin/` changes them too, and can stop new ones from

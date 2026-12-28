@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu-2. No network exec channel."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-2. On the retronet at 10.99.0.207; telnet is closed, so no exec channel."
       }
     },
     "labctl": {
@@ -51,7 +51,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54245,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only, no exec channel: telnet is closed in the guest. On the retronet at 10.99.0.207 (sunhme, static address). Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     }
   },
   "render": {
@@ -135,7 +135,7 @@
       "deviceSetId": "blade1000-lemu-sun4u-ragepro-1280x1024",
       "launcher": "streamhost/stations/blade1000/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/blade1000/station.env.fixture",
-      "binary": "/opt/qemu-lemu-2/bin/qemu-system-sparc64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-sparc64",
       "machine": "sun4u",
       "accel": "tcg",
       "cpu": "TI UltraSparc IIi",
@@ -143,11 +143,11 @@
       "smp": 1,
       "vga": "ati",
       "deviceSetSummary": [
-        "/opt/qemu-lemu-2/bin/qemu-system-sparc64",
+        "/opt/qemu-museum-2/bin/qemu-system-sparc64",
         "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/blade1000/blade1000-base.qcow2) -device ide-hd",
-        "-nic user,model=sunhme,hostname=blade1000,restrict=on",
+        "-netdev tap,id=rn0,ifname=blade1000rn0,script=no,downscript=no -net nic,model=sunhme,netdev=rn0,macaddr=$RN_BLADE1000_MAC (retronet; placeholder in git)",
         "-serial unix:$D/serial.sock",
         "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
         "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
@@ -157,20 +157,14 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; romsize=16384 keeps the RAM block of the option ROM the same on a host with 16 KB pages"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-lemu-2",
-        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
-        "patches": [
-          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
-          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
-          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
-          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
-          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch",
-          "streamhost/qemu-patches/lemu/0006-sparc64-idle-loop-across-a-page.patch",
-          "streamhost/qemu-patches/lemu/0007-rage-pro-redraw-only-what-changed.patch"
-        ],
-        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
-        "binarySha256": "404ca1a2f430303a4b700d6b4ff097db41318ff9f2a0e3fc6799d1621a236ac9",
-        "note": "The same package as ultra80: github.com/tenox7/lemu, a QEMU 11.1.93 branch, with patch 0006 for the idle loop. Cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38); sparc64 and qemu-img only."
+        "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "35caadcca96ded3869700468a029423eea439464c235a5c3f21fdc90e9b97a0e",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
   },
@@ -182,7 +176,7 @@
     "snapshot": "golden",
     "mouse": "PASS through the daemon in a browser 2026-12-27: twelve points, 101 to 200 ms to the drawn pointer; painting in the GIMP and dragging a window.",
     "keyboard": "PASS through the daemon in a browser 2026-12-27: terminal and StarOffice 7, with the characters | ~ { } @ # $ & and quotes.",
-    "fixture": "Solaris 8 CDE desktop as root, 1280x1024 in 24 bits: the GIMP with a picture of a tiger, Emacs on a welcome text and a terminal in workspace One; StarOffice 7 with a newsletter in workspace Two"
+    "fixture": "Solaris 8 CDE desktop as root, 1280x1024 in 24 bits: the GIMP with a picture of a tiger, Emacs on a welcome text, a terminal and the Gaim buddy list in workspace One; StarOffice 7 with a newsletter in workspace Two"
   },
   "spa": {
     "archetypeId": "beige-tower-crt",
@@ -207,7 +201,8 @@
       "GNU Emacs 20",
       "StarOffice 7",
       "Netscape Communicator 4.76",
-      "Ghostscript 5.10"
+      "Ghostscript 5.10",
+      "Gaim 0.59.9"
     ],
     "periodBrowser": "Netscape Communicator 4.76",
     "iconicApps": [
@@ -215,22 +210,40 @@
       "GNU Emacs",
       "StarOffice 7",
       "Netscape Communicator",
+      "Gaim",
       "Ghostscript",
       "CDE Front Panel",
       "dtterm"
     ],
-    "blurb": "Sun's first computer with the UltraSPARC III, with Solaris 8 and free software. A tiger is open in the GIMP for you to paint on, a newsletter waits in StarOffice, and Emacs has a list of things to try.",
-    "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is the older Sun Ultra 5/10, so the heavier picture filters take minutes. No network: Netscape shows a page stored on the machine itself."
+    "blurb": "McLaren designed racing cars on Sun Blades. Here you’ll find a tiger to paint on and a newsletter that needs finishing.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. Click the globe for the museum's own web, and print a page with Netscape's Print button: it comes out of the museum's HP printer. The machine inside is the older Sun Ultra 5/10, so the heavier picture filters take minutes."
   },
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu-2",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-2 (docs/lab/MUSEUM-QEMU.md)",
     "driver": "sun4u"
   },
   "ui": "desktop",
   "notes": [
     "The disk is our own installation from Sun's CDs, carried in by hand; docs/guests/blade1000.md has the origin and the hashes.",
     "StarOffice 7 and Netscape: their licences were accepted by the museum's owner. StarOffice registration was declined, and the user data fields are empty."
-  ]
+  ],
+  "network": {
+    "status": "host-only",
+    "note": "sunhme (hme0, the Ethernet on the board) on a guarded tap of vmbr-rn, static address, no default route. Every name resolves to the retronet gateway."
+  },
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.207",
+    "addressing": "static",
+    "link": "tap blade1000rn0 on vmbr-rn",
+    "guard": "BLADE1000RN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-blade1000.md"
+  }
 }

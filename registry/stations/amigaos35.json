@@ -147,7 +147,7 @@
     "year": 1999,
     "lineage": "Commodore Amiga / AmigaOS (Amiga Inc / Haage & Partner)",
     "arch": "Motorola 68040 @ 25 MHz, AGA chipset (Amiga 4000)",
-    "ramMB": 10,
+    "ramMB": 18,
     "era": "1990s",
     "accent": "#CC4444",
     "eraSoftware": [
@@ -164,7 +164,7 @@
       "AmigaDOS Shell",
       "MultiView"
     ],
-    "blurb": "The classic Amiga's 1999 swan song: five years after Commodore died, a fan-driven Amiga Inc shipped one last 68k AmigaOS with GlowIcons, CD-ROM support and a bundled web suite — booting a real 68040 big-box with the AWeb II browser two clicks away.",
+    "blurb": "An Amiga equipped for the internet by telephone. The spider leads to web pages of the time, and Deluxe Paint is there for drawing.",
     "notes": "Host-native without X (converted 2026-09-09, repo-side): FS-UAE (fork github.com/Wnt/fs-uae, branch kernel-hive/integrated; A4000/040 model, AGA-era 68040, Kickstart 3.1 r40.068) runs headless, publishing shm frames and taking ctlsock keys/pointer directly via the shared launcher stations/fsuae-native/x11-runtime.sh -- no Xvfb, no XTEST. AGA chipset screen (640x512 laced, 64 colours) rather than RTG, as before. Kickstart 3.1 r40.068 + OS 3.5 CD media staged in /data/assets-staging/amigaos35 (preservation-class, never committed). Reset = relaunch: a cold boot of a fresh work HDF copied from the golden, rig-measured at ~10s to desktop (was ~85s under Xvfb with a rejected savestate path). Retronet web plane unchanged: bsdsocket inside netns rn-amigaos35 via rn-netns.sh, now invoked by the shared launcher's FSUAE_NATIVE_NET=bsdsocket/FSUAE_NATIVE_NETNS knobs. Distinct from the amiga (A500 / 1.3 bridge) and aros (x86 reimplementation) tiles; archetype beige-tower-crt (ideal: an A4000 big-box tower). See docs/guests/amigaos35.md."
   },
   "emulator": {

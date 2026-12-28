@@ -16,6 +16,7 @@
 //  event that caused each) and renders any cue list offline (render.ts).
 // ============================================================================
 
+import { isHushed, onHush } from '../../../../three/hush';
 import { fetchActivity } from './activity';
 import { renderCues } from './render';
 import { playAt, SoundModel, type ScheduledCue } from './schedule';
@@ -125,7 +126,7 @@ export function createM477Sound({ base, fetchFn }: { base: string; fetchFn?: typ
   };
 
   const update = () => {
-    const want = listeners.size > 0 && prefs.on && armed && visible() && !!ctx;
+    const want = listeners.size > 0 && prefs.on && !isHushed() && armed && visible() && !!ctx;
     if (!want) return stop();
     synth?.setVolume(prefs.volume);
     if (running) return;
@@ -143,11 +144,12 @@ export function createM477Sound({ base, fetchFn }: { base: string; fetchFn?: typ
       synth = new PrinterSynth(ctx);
       synth.setVolume(prefs.volume);
     }
-    if (ctx && prefs.on) void ctx.resume().catch(() => {});
+    if (ctx && prefs.on && !isHushed()) void ctx.resume().catch(() => {});
     if (!armed) { armed = true; publish(); }
     update();
   };
   const onVisibility = () => update();
+  let unhush = () => {};
 
   if (typeof window !== 'undefined') {
     (window as unknown as { __khM477Sound?: unknown }).__khM477Sound = {
@@ -164,6 +166,7 @@ export function createM477Sound({ base, fetchFn }: { base: string; fetchFn?: typ
         window.addEventListener('pointerdown', onGesture, { capture: true });
         window.addEventListener('keydown', onGesture, { capture: true });
         document.addEventListener('visibilitychange', onVisibility);
+        unhush = onHush(update);
         update();
       }
       return () => {
@@ -172,6 +175,7 @@ export function createM477Sound({ base, fetchFn }: { base: string; fetchFn?: typ
           window.removeEventListener('pointerdown', onGesture, { capture: true });
           window.removeEventListener('keydown', onGesture, { capture: true });
           document.removeEventListener('visibilitychange', onVisibility);
+          unhush();
           update();
         }
       };

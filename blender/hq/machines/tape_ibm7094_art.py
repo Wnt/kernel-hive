@@ -12,9 +12,9 @@ except ImportError:  # Blender's own Python, which only reads the tables
 
 FLAT = {
     "white": ("#d9d6c9", 0.42, 0.0), "side": ("#5b5853", 0.5, 0.05), "trim": ("#b3b4b1", 0.32, 0.6), "bar": ("#c6c7c4", 0.28, 0.6), "black": ("#161617", 0.4, 0.0),
-    "void": ("#0b0b0c", 0.9, 0.0), "deck": ("#2b2927", 0.62, 0.0), "deck2": ("#1f1e1d", 0.6, 0.0), "blue": ("#2f62ab", 0.38, 0.0), "column": ("#6d756c", 0.4, 0.0),
+    "void": ("#0b0b0c", 0.9, 0.0), "deck": ("#2b2927", 0.62, 0.0), "deck2": ("#1f1e1d", 0.6, 0.0), "blue": ("#2f62ab", 0.38, 0.0), "column": ("#99a196", 0.4, 0.0),
     "steel": ("#b9bab7", 0.25, 0.8), "cap_yellow": ("#c9c163", 0.4, 0.0), "cap_grey": ("#8f917e", 0.4, 0.0), "cap_red": ("#a3372c", 0.4, 0.0), "band": ("#b9b7a5", 0.4, 0.0),
-    "clear": ("#8d9094", 0.25, 0.0), "reelwhite": ("#dcd8c8", 0.4, 0.0), "tape": ("#40291d", 0.35, 0.0), "tapeedge": ("#2e211b", 0.5, 0.0), "rubber": ("#1c1c1d", 0.7, 0.0),
+    "clear": ("#8d9094", 0.25, 0.0), "reelwhite": ("#dcd8c8", 0.4, 0.0), "tape": ("#40291d", 0.35, 0.0), "tapeedge": ("#2e211b", 0.5, 0.0), "taperim": ("#38231a", 0.35, 0.0), "rubber": ("#1c1c1d", 0.7, 0.0),
     "frame": ("#a9a99f", 0.5, 0.2), "sheet": ("#b7b8b2", 0.45, 0.3), "motor": ("#2b2c2e", 0.45, 0.2), "belt": ("#19191a", 0.7, 0.0), "pulley": ("#9b9d9d", 0.3, 0.7),
     "can": ("#a4a7a8", 0.35, 0.5), "wire_y": ("#c8a02d", 0.6, 0.0), "wire_r": ("#9a2f28", 0.6, 0.0), "wire_b": ("#2a2b2d", 0.6, 0.0), "copper": ("#9a5f3a", 0.45, 0.5), "gate": ("#a8a99f", 0.5, 0.1),
 }  # fmt: skip
@@ -48,6 +48,18 @@ def white_reel(k, turn):
         p.d.polygon(
             [((c + r * math.cos(t)) * p.k, (c + r * math.sin(t)) * p.k) for r, t in pts], fill=ink.rgb("#24211f")
         )
+        for w in (-0.24, 0.2):  # the two raised lines beside each window
+            p.d.line(
+                [
+                    ((c + r * math.cos(a + w * 60 / r)) * p.k, (c + r * math.sin(a + w * 60 / r)) * p.k)
+                    for r in (60, 122)
+                ],
+                fill=ink.rgb("#c6c2b2"),
+                width=round(1.1 * p.k),
+            )
+    a = math.radians(turn + 62)
+    circle(p, c + 88 * math.cos(a), c + 88 * math.sin(a), 11, "#2c6a9c")  # the library's sticker
+    circle(p, c + 88 * math.cos(a), c + 88 * math.sin(a), 7.5, "#dfe6ea", 0.6)
     return p.done()
 
 
@@ -66,6 +78,10 @@ def clear_reel(k):
     for i in range(12):
         a = math.radians(30 * i)
         circle(p, c + 55 * math.cos(a), c + 55 * math.sin(a), 1.7, "#5c5f61")
+    p.rect(c + 80, c - 13, c + 116, c + 13, "#e4e0d2")  # the paper label on the flange, its words our own
+    p.rect(c + 80, c - 13, c + 116, c - 8, "#9c3a34")
+    for i, w in enumerate((28, 22, 25)):
+        p.rect(c + 84, c - 4 + 5 * i, c + 84 + w, c - 2.8 + 5 * i, "#5a5752")
     return p.done()
 
 

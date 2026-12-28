@@ -1,0 +1,73 @@
+{
+  "title": "Amiga 3000UX",
+  "subtitle": "Amiga UNIX 2.1, OPEN LOOK",
+  "pages": [
+    {
+      "heading": "What you see",
+      "blocks": [
+        { "p": "A few windows and no menu. More programs open when you write their names in the big window. Your keys go to the window under the pointer." },
+        { "task": "Open a pair of eyes" },
+        { "steps": [
+          "Put the pointer into the window Amiga UNIX 2.1.",
+          "Write xeyes and press Enter.",
+          "Move the mouse about."
+        ] },
+        { "done": "Two eyes follow the pointer." },
+        { "note": "Stuck? Or seen enough? Put the pointer into the window Amiga UNIX 2.1 and press Ctrl+C. The program closes, and # comes back." }
+      ]
+    },
+    {
+      "heading": "Solve the number puzzle",
+      "blocks": [
+        { "p": "Begin with # in the window Amiga UNIX 2.1. No #? Put the pointer there and press Ctrl+C." },
+        { "steps": [
+          "Put the pointer into that window. Write puzzle and press Enter.",
+          "A window with numbers opens. In it, click the small square above the 1. The numbers mix.",
+          "Click a number beside the black gap. It moves into the gap.",
+          "Bring them back into order, 1 to 15."
+        ] },
+        { "done": "The number beside the gap moves when you click it." },
+        { "note": "To leave, put the pointer into the window Amiga UNIX 2.1 and press Ctrl+C." }
+      ]
+    },
+    {
+      "heading": "Play chess",
+      "blocks": [
+        { "p": "You have the white pieces. Begin with # in the window Amiga UNIX 2.1. No #? Put the pointer there and press Ctrl+C." },
+        { "steps": [
+          "Put the pointer into that window. Write xboard and press Enter.",
+          "A chessboard opens over the other windows. Drag a white pawn two squares forward.",
+          "Wait for the machine to move a black piece. Then it is your turn again."
+        ] },
+        { "done": "A black piece has moved, and White's clock runs." },
+        { "note": "To leave, click Quit at the top right of the board." }
+      ]
+    },
+    {
+      "heading": "Walk into a dungeon",
+      "blocks": [
+        { "p": "A game told in words. Begin with # in the window Amiga UNIX 2.1. No #? Put the pointer there and press Ctrl+C." },
+        { "steps": [
+          "Put the pointer into that window.",
+          "Write the lines below. Press Enter after each.",
+          "Write north, then east, then open window, each with Enter. You stand behind a house."
+        ] },
+        { "type": ["/usr/games/dungeon", "open mailbox", "read leaflet"] },
+        { "done": "The leaflet tells what kind of game this is, and the window of the house opens." },
+        { "note": "To leave, write quit and press Enter, then y and Enter." }
+      ]
+    },
+    {
+      "heading": "Watch the machine find its way",
+      "blocks": [
+        { "p": "Begin with # in the window Amiga UNIX 2.1. No #? Put the pointer there and press Ctrl+C." },
+        { "steps": [
+          "Put the pointer into that window. Write maze and press Enter.",
+          "A window opens. Watch the machine draw a maze and look for the way through."
+        ] },
+        { "done": "A line leads through the maze. Click it with the left mouse button for a new one." },
+        { "note": "To leave, click the maze with the right mouse button." }
+      ]
+    }
+  ]
+}

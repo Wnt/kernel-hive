@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Sinclair ZX81 (RetroMadrid 2018).jpg",
-      "alt": "A matt black Sinclair ZX81 with its membrane keyboard, photographed from the front",
-      "caption": "The ZX81, launched in March 1981, folded the ZX80's twenty-one chips down to four inside Jim Westwood's redesign.",
+      "alt": "A small black computer with ZX81 in red on its case and white keys printed on a flat panel",
+      "caption": "The keys do not move. The keyboard is one flat plastic sheet.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Sinclair ZX81 Tietokonemuseo.JPG",
-      "alt": "A Sinclair ZX81 on display in a computer museum, shown from the front with its printed membrane keyboard",
-      "caption": "Rick Dickinson's wedge-shaped case and flat membrane keyboard replaced moving keys entirely, to hold the kit price at £49.95.",
+      "alt": "A ZX81 in a glass case with two cassettes in front of it and a museum sign in Finnish",
+      "caption": "Programs came on cassettes. The one in front says it needs 1K of memory, all that a ZX81 had.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Sinclair ZX-81.jpg",
-      "alt": "A Sinclair ZX81 computer viewed at a three-quarter angle, showing its black wedge case and rear edge connector",
-      "caption": "Every keyword on the membrane is a single keystroke, because the machine's one kilobyte of memory has no room to spare for spelling them out.",
+      "alt": "A ZX81 on a glass shelf, with a larger blue computer and other keyboards behind it",
+      "caption": "The maker’s name is pressed into the black case at the top, with no colour on it.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Sinclair ZX81 - Retrosystems 2010.jpg",
-      "alt": "A Sinclair ZX81 with its 16 KB RAM pack plugged into the rear edge connector, on display at a retrocomputing event",
-      "caption": "The 16 KB RAM pack turned the ZX81 into a machine you could write a real program on — and was notorious for working loose and losing an evening's typing.",
+      "alt": "A ZX81 on a table with a black box standing up at its back, and a printed data sheet beside it",
+      "caption": "The box at the back adds 16K of memory. If it wobbled, the program was lost.",
       "role": "photo"
     },
     {
       "commonsFile": "File:SinclairZX81.jpg",
-      "alt": "A Sinclair ZX81 computer photographed close up, showing the keyword labels printed on each key of the membrane keyboard",
-      "caption": "Three or four BASIC keywords are printed on every key, because Sinclair BASIC never expects you to type one out letter by letter.",
+      "alt": "A ZX81 from above, with words such as PRINT, LOAD and RUN printed around its flat white keys",
+      "caption": "The words around the keys are commands. One press puts in the whole word.",
       "role": "photo"
     }
   ]

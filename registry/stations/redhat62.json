@@ -143,7 +143,7 @@
       "deviceSetId": "redhat62-cirrus-slirp-rntap",
       "launcher": "streamhost/stations/redhat62/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/redhat62/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -165,7 +165,7 @@
         "-pidfile \"$T/qemu.pid\""
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -228,7 +228,7 @@
       "Netscape Communicator 4.72",
       "GIMP"
     ],
-    "blurb": "Red Hat Linux 6.2 'Zoot' from April 2000: kernel 2.2.14 with the GNOME 1.0 desktop under Enlightenment, the last 6.x release before 7.0's glibc 2.2 transition and the first Red Hat shipped as a public company."
+    "blurb": "Click the foot in the bottom corner for the menu, or the dog’s head beside it to paint a picture in GIMP."
   },
   "emulator": {
     "family": "QEMU",

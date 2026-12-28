@@ -140,11 +140,15 @@ model; leave a way round it besides.
       ['Speed', 'A memory cycle of 2 microseconds'],
       ['Index registers', 'Seven; the 7090 before it had three'],
       ['Shown here', 'The console, two of the main frames and three tape units'],
+      ['Running', 'IBSYS, IBM’s own operating system, one FORTRAN job after another'],
     ],
     story: [
       'The 7094 came at the end of a line that began with the IBM 704 and its vacuum tubes. It could still run the older machines’ programs, and it could calculate with numbers of double length.',
       'The operator sat at the console, where rows of lamps showed what was in the registers. Programs and results came and went on magnetic tape.',
       'At MIT one of the first systems that let many people share one computer at the same time, CTSS, was developed on a 709, a 7090 and then a 7094. Its successor Multics is in this museum too.',
+      'The machine works while you are near it. The s709 emulator by Paul Pierce and Dave Pitts runs in your browser at the speed of the real one, so even a small program takes about a minute: most of that goes to reading the system and the compiler from tape. Choose a job for it or write one yourself, in the FORTRAN of the day.',
+      'The lamps show what is in the emulator’s registers at that moment. On the real console they changed far too fast to follow, and most of them looked half lit. The reels turn as the emulator reads and writes its tapes.',
+      'The listing on the table is what the machine wrote on tape. Such a tape was usually carried to a smaller computer, an IBM 1401, which printed it.',
       'The model follows a 7094 in a private collection. A complete machine had more frames than the two shown here.',
     ],
   },
@@ -163,3 +167,118 @@ model; leave a way round it besides.
 - **crayt3e**: launched November 1995, Alpha, torus, 8 to 2,176 processors, 1,480 processors past a teraflop in 1998: en.wikipedia.org/wiki/Cray_T3E and HPE's history of Cray. Size and mcurie: `crayt3e.sources.md`.
 - **ibm7094**: first installed September 1962, index registers, memory, CTSS: en.wikipedia.org/wiki/IBM_7090. Memory cycle: Computer History Museum's timeline (tcm.computerhistory.org, chapter 41). The set: `ibm7094.sources.md`.
 - **deepblue**: nodes, chips: Campbell, Hoane, Hsu, "Deep Blue", Artificial Intelligence 134 (2002). Match, speed, both frames' homes: en.wikipedia.org/wiki/Deep_Blue_(chess_computer), history.com.
+
+# Cards for the IBM 3033 machine room
+
+Six models that stand in one room with the 3278 terminal and the 3211 printer of station `mvs38`. All six are models only. The sizes of the
+closed units are IBM's; what a unit needs around it when laid out was measured from the points of its open model.
+
+| id | Closed w x d x h (mm) | Beyond the closed outline (mm) |
+|---|---|---|
+| `cpu_ibm3033` | 5613 x 2965 x 1981 | left 690, right 761, front 626, up 430 |
+| `desk_ibm3036`, turned by 45 degrees, with its chair | 3012 x 2149 x 1243 | left 865, right 830, front 813, back 622 |
+| `pcdu_ibm3037` | 2451 x 813 x 1778 | left 813, right 813, front 834, back 834, up 328 |
+| `ctl_ibm3830` | 1575 x 813 x 1524 | right 813, front 851, back 757, up 330 |
+| `dasd_ibm3350` | 2286 x 851 x 1181 | right 550, front 602, back 526, up 527 |
+| `tape_ibm3420` | 3048 x 749 x 1702 | front 880, back 759, up 720 |
+
+`desk_ibm3036` has two lit pictures: `screen` takes the operator frame by its first texture coordinates, `screen_b` takes
+`desk_ibm3036_activity.webp` by TEXCOORD_2.
+
+```ts
+  cpu_ibm3033: {
+    short: 'The mainframe itself: seven cabinets bolted together, with a skeleton of water pipes inside.',
+    facts: [
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Memory', '16 MB, the Model U16'],
+      ['Speed', 'A cycle of 57 nanoseconds'],
+      ['Channels', 'Up to 16, to disks, tapes, printers and terminals'],
+      ['Size', '5613 x 2965 x 1981 mm'],
+    ],
+    story: [
+      'The terminal and the printer in this room are only the edges of the machine. This is the part that did the computing.',
+      'Nothing on it blinks. The people who ran it sat at the console in front, and the cabinets themselves had only doors.',
+      'IBM offered the doors in seven colours. These are blue like the disks; IBM’s own leaflet showed the machine in red. No photo of an open 3033 was found, so the inside follows IBM’s installation drawings and parts of related machines.',
+    ],
+  },
+  desk_ibm3036: {
+    short: 'The desk from which the mainframe was run: two consoles in one, so that one could take over from the other.',
+    facts: [
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Displays', 'Two, each with 25 lines of 80 characters'],
+      ['Right screen', 'The operator frame, for starting and stopping the machine'],
+      ['Left screen', 'The system activity frame, for how busy it is'],
+      ['Size', '1975 x 2286 x 1245 mm'],
+    ],
+    story: [
+      'Older mainframes had walls of lamps and switches. With the 3033 most of that moved on to a screen, and the operator typed instead.',
+      'Each side of the desk has a small computer of its own, with a keyboard and a diskette drive. The black panel in the middle holds what still needed a real switch: the power, the clock and the red emergency pull.',
+    ],
+  },
+  pcdu_ibm3037: {
+    short: 'The mainframe’s own power station and water works.',
+    facts: [
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Left part', 'Takes in the power and hands it out'],
+      ['Right part', 'Cools the water that runs through the processor'],
+      ['Weight', '1290 kg'],
+      ['Size', '2451 x 813 x 1778 mm'],
+    ],
+    story: [
+      'The 3033 was cooled by water. Two pumps here sent it round the processor under the floor, and a heat exchanger gave the warmth to the building’s chilled water.',
+      'The dark opening in the left end is there so that a hand can reach the emergency switch with the covers shut.',
+    ],
+  },
+  ctl_ibm3830: {
+    short: 'A small computer whose only work was to run the disks for a large one.',
+    facts: [
+      ['Year', '1973'],
+      ['Maker', 'IBM'],
+      ['Stands between', 'The processor’s channels and the 3350 disks'],
+      ['Its program', 'Read from a diskette each time the power came on'],
+      ['Weight', '730 kg'],
+      ['Size', '1575 x 813 x 1524 mm'],
+    ],
+    story: [
+      'A mainframe left the slow work to others. It sent this unit an order, and the unit moved the disk heads, found the record and handed the data over.',
+      'Its lamps are hidden. The panel for the service engineer sits on the back of the logic gate, and one sees it only when the gate is swung out.',
+    ],
+  },
+  dasd_ibm3350: {
+    short: 'Four disk drives in a row, each with its disks sealed under a smoke-coloured cover.',
+    facts: [
+      ['Year', '1975'],
+      ['Maker', 'IBM'],
+      ['Capacity', '317.5 million bytes a drive, 1,270 million in this row'],
+      ['Disks', 'Eight in each drive, 14 inches across'],
+      ['Speed', '3,600 turns a minute'],
+      ['Size', '2286 x 851 x 1181 mm'],
+    ],
+    story: [
+      'On earlier drives the operator lifted the disk pack out and put another in. The disks of a 3350 stayed where they were, sealed in one unit with their heads, as in the hard disks that came after it.',
+      'Lift a lid and the brown disks can be seen turning under the cover. The green key on each drive is lit when the disks are at full speed and the heads are in place.',
+    ],
+  },
+  tape_ibm3420: {
+    short: 'Three tape drives that thread their own tape, and the cabinet that controls them.',
+    facts: [
+      ['Year', '1973'],
+      ['Maker', 'IBM'],
+      ['Shown here', 'A 3803 control unit and three 3420 tape units'],
+      ['Tape', 'Half an inch wide, nine tracks'],
+      ['Density', '1,600 or 6,250 bytes an inch'],
+      ['Size', '3048 x 749 x 1702 mm'],
+    ],
+    story: [
+      'Tape held what did not fit on the disks: backups, archives and the files that went from one company to another.',
+      'The two tall columns under the reels hold loops of tape by vacuum. The capstan can jerk the tape into motion in an instant while the heavy reels catch up.',
+    ],
+  },
+```
+
+Sources: `<id>.sources.md` of each model. The cycle time, the storage sizes and the number of channels are from IBM's guide GC20-1859-4, which also describes the
+console, its frames and the water loop. The 3350's figures are from GA26-1638, the tape units' from GA32-0021. The year of the 3033, announced on 25 March 1977, is from
+en.wikipedia.org/wiki/IBM_303X. Colours: the installation instructions 8271600 list white, rose, blue, yellow, gray, brown and green.

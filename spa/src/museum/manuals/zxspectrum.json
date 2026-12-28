@@ -1,202 +1,58 @@
 {
   "title": "ZX Spectrum",
-  "subtitle": "48 K, Sinclair BASIC, 1982",
+  "subtitle": "The home computer of 1982, 48 K",
   "pages": [
     {
-      "heading": "Write and draw",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The disk holds two programs. Press R, which gives the word RUN, and then Enter. A menu appears."
-        },
-        {
-          "p": "1 is Tasword Two, a word processor. After about 20 seconds a line appears at the bottom; then type."
-        },
-        {
-          "keys": [
-            [
-              "Left Shift+1",
-              "EDIT: the help page"
-            ],
-            [
-              "Right Shift+A",
-              "The menu; Y and Enter go back"
-            ]
-          ]
-        },
-        {
-          "p": "2 is The Artist, for drawing. It needs half a minute. Hold T and then S for a few seconds: a dot, the pen, moves away from the cross. Then press the right Shift once, for the shapes."
-        },
-        {
-          "keys": [
-            [
-              "Q, S, R, T",
-              "Pen up, down, left, right"
-            ],
-            [
-              "8 or 6",
-              "A box or a line from cross to pen"
-            ],
-            [
-              "7",
-              "A circle around the cross"
-            ],
-            [
-              "0, then 5",
-              "Fills around the pen; 0 to 9 are patterns"
-            ],
-            [
-              "Space",
-              "Brings the cross to the pen"
-            ],
-            [
-              "U",
-              "Takes back the last step"
-            ]
-          ]
-        },
-        {
-          "note": "Everything else on these pages is for the start screen."
-        }
+        { "p": "A grey screen with © 1982 Sinclair Research Ltd. Press Enter and a K appears. It means that the next key gives a whole word: one press on B writes BORDER. After that the keys give single letters." },
+        { "task": "Colour the border" },
+        { "steps": [
+          "No K yet? Press Enter. Then press B once, then 2, then Enter."
+        ] },
+        { "done": "The border around the screen is red, and 0 OK, 0:1 stands at the bottom." },
+        { "note": "Stuck? Hold the left Shift and press Space, which stops a program. Half a line at the bottom? Hold the left Shift and press 0 until it is gone." }
       ]
     },
     {
-      "heading": "One key, one word",
+      "heading": "Make the border dance",
       "blocks": [
-        {
-          "p": "Press Enter and a flashing K appears. K means keyword: the next key gives a whole BASIC word, so press B once for BORDER. After it the cursor is L, for letters. Try B, 2, Enter: the border turns red."
-        },
-        {
-          "keys": [
-            [
-              "Right Shift",
-              "SYMBOL SHIFT, for signs"
-            ],
-            [
-              "Left Shift",
-              "CAPS SHIFT"
-            ],
-            [
-              "Left Shift+0",
-              "DELETE: rubs out"
-            ],
-            [
-              "Left Shift+Space",
-              "BREAK: stops a program"
-            ],
-            [
-              "A, Enter",
-              "NEW: starts afresh"
-            ],
-            [
-              "K, Enter",
-              "LIST"
-            ]
-          ]
-        },
-        {
-          "note": "A flashing ? marks a mistake in the line. The keys for punctuation do nothing here; the signs are on the letters."
-        }
+        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold the left Shift and press Space first." },
+        { "steps": [
+          "Press A, then Enter: the old program is gone. Press Enter again, and the K appears.",
+          "Press the keys in the table, row by row.",
+          "When all rows are typed, press R, which gives RUN, and Enter."
+        ] },
+        { "keys": [["1 0 B 1 Enter", "10 BORDER 1"], ["2 0 B 2 Enter", "20 BORDER 2"], ["3 0 B 6 Enter", "30 BORDER 6"], ["4 0 G 1 0 Enter", "40 GO TO 10"]] },
+        { "done": "Blue, red and yellow stripes dance around the screen." },
+        { "note": "No spaces between the keys. A slip? Hold the left Shift and press 0. To stop the stripes, hold the left Shift and press Space." }
       ]
     },
     {
-      "heading": "Stripes",
+      "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "The right column shows what appears. Press Enter after each line."
-        },
-        {
-          "keys": [
-            [
-              "1 0 B 1",
-              "10 BORDER 1"
-            ],
-            [
-              "2 0 B 2",
-              "20 BORDER 2"
-            ],
-            [
-              "3 0 B 6",
-              "30 BORDER 6"
-            ],
-            [
-              "4 0 B 5",
-              "40 BORDER 5"
-            ],
-            [
-              "5 0 G 1 0",
-              "50 GO TO 10"
-            ],
-            [
-              "R",
-              "RUN"
-            ]
-          ]
-        },
-        {
-          "p": "The border breaks into dancing stripes, because the colours change faster than the television can draw. It is what people saw when a tape was loading. Stop it with left Shift+Space, then type A and Enter."
-        }
+        { "p": "The disk holds Tasword Two, a program for writing. Does a program still run? Hold the left Shift and press Space first." },
+        { "steps": [
+          "Press A, then Enter: © 1982 Sinclair Research Ltd appears. Press R, then Enter: a list comes.",
+          "Press 1. After about twenty seconds a line with EDIT for Help stands at the bottom.",
+          "Type your letter. The left Shift makes capitals; the left Shift and 0 rub out."
+        ] },
+        { "done": "Your words stand at the top, in letters half as wide as before." },
+        { "keys": [["Right Shift+A, then B, Enter", "Leaves Tasword: STOP statement appears"]] }
       ]
     },
     {
-      "heading": "The seven times table",
+      "heading": "Draw boxes and circles",
       "blocks": [
-        {
-          "p": "F is FOR, P is PRINT, N is NEXT and R is RUN, each at the start of a line."
-        },
-        {
-          "type": [
-            "10 FOR n=1 TO 12",
-            "20 PRINT n;\" x 7 = \";n*7",
-            "30 NEXT n",
-            "RUN"
-          ]
-        },
-        {
-          "p": "With the right Shift held:"
-        },
-        {
-          "keys": [
-            [
-              "L",
-              "="
-            ],
-            [
-              "F",
-              "TO"
-            ],
-            [
-              "O",
-              ";"
-            ],
-            [
-              "P",
-              "A quote mark"
-            ],
-            [
-              "B",
-              "*"
-            ],
-            [
-              "K and J",
-              "+ and -"
-            ],
-            [
-              "V",
-              "/"
-            ],
-            [
-              "8 and 9",
-              "( and )"
-            ],
-            [
-              "N",
-              "The comma"
-            ]
-          ]
-        },
-        {
-          "note": "It ends with 0 OK. Every message like this gives the line where the program stopped."
-        }
+        { "p": "The Artist draws. Do this page last: we found no way back from it. Does a program still run? Hold the left Shift and press Space first." },
+        { "steps": [
+          "Press A, then Enter: © 1982 Sinclair Research Ltd appears. Press R, then Enter: a list comes.",
+          "Press 2. After half a minute THE ARTIST and a cross appear. Press the right Shift once.",
+          "Hold T for two seconds, let go, then hold S. A small dot, the pen, leaves the cross.",
+          "Press 8 for a box between cross and pen. Press 7 for a circle around the cross."
+        ] },
+        { "done": "A box and a circle stand on the page." },
+        { "keys": [["Q, S, R, T", "Move the pen up, down, left, right"], ["Space", "Brings the cross to the pen"]] }
       ]
     }
   ]

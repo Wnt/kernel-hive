@@ -5,7 +5,7 @@
 # launcher boots a spare in its own systemd unit, at the lowest CPU share, while the
 # visitor uses the station. The spare is frozen at the rest scene: it costs its memory and
 # no CPU. A reset throws the used machine away, thaws the spare and puts it in its place.
-# mvs38 is the first user (docs/guests/mvs38.md, "Reset and standby").
+# mvs38, vax43bsd, multics and its use it (docs/guests/mvs38.md, "Reset and standby").
 #
 # SOURCE it from the station's launcher, after nspawn-unix-export.sh (installed at
 # /usr/local/lib/station-spare.sh by the box-sync pair). The launcher sets
@@ -13,19 +13,24 @@
 #   SPARE_BASE    its station dir; the spare lives in $SPARE_BASE/spare
 #   SPARE_OWNER   the unit the spare is for: the spare ends when that unit is stopped
 #   SPARE_ENV     the env file the spare starts with
-#   SPARE_STAMP   what the machine was built from; a spare with another stamp is thrown away
-# and calls
-#   spare_take <check>   0: a spare that passed <check> is thawed, belongs to the caller's
-#                        own scope, and its files are to be moved out of $SPARE_BASE/spare.
-#                        1: there is none; boot one. Waits for a spare that is still booting.
-#   spare_taken          after the move: lets the spare's unit end
-#   spare_start <launcher>   begins the next spare; returns at once
-# and, when it is run as `<launcher> --spare` in the spare's unit:
-#   spare_ready          the rest scene is up and the pidfiles are written: it can be taken
-#   spare_waiting        0 while it has not been taken
-#   spare_keep           freezes it, and returns when it has been taken
+#   SPARE_LOG     the name of the container's log
+#   DISP SOCKDIR UIDBASE   its display, the host directory of its X socket, its uid base
+# and calls, in this order
+#   spare_mode "$1"          before the pidfile names are made: SPARE_MODE is `spare` when
+#                            the launcher runs as `x11-runtime.sh --spare`, and M is the
+#                            directory where the machine being booted keeps its files
+#   spare_stamp <file>...    what the machine is made from; a changed one is not used
+#   spare_swap <check>       in the station's own run, when the old machine is gone. 0: the
+#                            spare is in its place and the launcher is done. 1: boot one.
+#   spare_slot               a container name (MACHINE) and socket dir (SOCKDIR) of its own
+#   spare_onx <command>      an X client on the machine being booted
+#   spare_rest               when the rest scene is up and the pidfiles are written. In the
+#                            station's run it starts the spare. In the spare's it lets a
+#                            reset take the machine; spare_keep then freezes it and waits.
+# <check> is a function: is the thawed spare at its rest scene? spare_same_screen compares
+# the picture with the one spare_rest saw. After a long freeze it is asked 3 s after the thaw.
 #
-# $SPARE_BASE/spare holds unit, stamp, state (building | ready), and the launcher's own
+# $SPARE_BASE/spare holds unit, stamp, state (building | ready), lit, and the launcher's own
 # files with mame.pid (the emulator) and nspawn.pid (the container's supervisor).
 
 SPARE_DIR="${SPARE_BASE:?}/spare"
@@ -66,9 +71,11 @@ spare_start() { # $1 launcher
   printf '%s\n' "$SPARE_STAMP" >"$SPARE_DIR/stamp"
   echo building >"$SPARE_DIR/state"
   # KillSignal: a frozen emulator does not answer TERM.
+  # MemoryPressureWatch: nspawn would watch this unit's cgroup, which goes away when the spare
+  # is taken, and then spin on the dead file with a whole core (2026-12-28).
   systemd-run --quiet --collect --unit "$unit" --description "the next $SPARE_TILE, waiting" \
     -p EnvironmentFile="${SPARE_ENV:?}" -p CPUWeight=20 -p MemoryMax=1536M \
-    -p KillSignal=SIGKILL -p OOMPolicy=stop \
+    -p KillSignal=SIGKILL -p OOMPolicy=stop -p MemoryPressureWatch=off \
     bash "$1" --spare || {
     rm -rf "$SPARE_DIR"
     return 1
@@ -76,7 +83,7 @@ spare_start() { # $1 launcher
 }
 
 spare_take() { # $1 check
-  local unit pid sup cg mine pids p end
+  local unit pid sup cg mine pids p end frozen
   [ -f "$SPARE_DIR/unit" ] || return 1
   unit="$(cat "$SPARE_DIR/unit")"
   if [ "$(cat "$SPARE_DIR/stamp" 2>/dev/null)" != "$SPARE_STAMP" ]; then
@@ -100,6 +107,13 @@ spare_take() { # $1 check
     return 1
   fi
   kill -CONT "$pid"
+  # A guest acts on the time it lost only once it runs: MVS cancelled its session a second
+  # after the check had seen the menu (2026-12-28).
+  frozen="$(stat -c %Y "$SPARE_DIR/frozen" 2>/dev/null || date +%s)"
+  if [ $(($(date +%s) - frozen)) -ge "${SPARE_SETTLE_AFTER_S:-600}" ]; then
+    spare_say "frozen for $(($(date +%s) - frozen)) s; letting it settle"
+    sleep 3
+  fi
   if ! "$1"; then
     spare_say "the spare is not at its rest scene"
     spare_drop
@@ -132,6 +146,7 @@ spare_keep() {
   local pid gone=0
   pid="$(cat "$SPARE_DIR/mame.pid" 2>/dev/null || true)"
   if [ -n "$pid" ] && spare_waiting && spare_owns "$pid"; then
+    : >"$SPARE_DIR/frozen"
     kill -STOP "$pid"
     spare_say "at rest and frozen (pid $pid)"
   fi
@@ -145,4 +160,129 @@ spare_keep() {
     fi
     sleep 10
   done
+}
+
+spare_mode() {
+  SPARE_MODE=''
+  M="$SPARE_BASE"
+  [ "${1:-}" = --spare ] || return 0
+  SPARE_MODE=spare
+  # shellcheck disable=SC2034 # the launcher's
+  M="$SPARE_DIR"
+  SPARE_UNIT="$(basename "$(spare_cgroup "$$")")"
+}
+
+# The files by content, the directories and the disks by size and time.
+spare_stamp() {
+  local f
+  SPARE_STAMP="$(for f in "$SPARE_ENV" "$@"; do
+    if [ -f "$f" ] && [ "$(stat -c %s "$f")" -lt 1000000 ]; then
+      sha256sum "$f"
+    else
+      stat -c '%n %s %Y' "$f" 2>/dev/null || true
+    fi
+  done | sha256sum | cut -d' ' -f1)"
+}
+
+# spare_mine — of the emulator pids on stdin, those of the machine this run is about: both
+# machines run the same file, and neither run may touch the other's.
+spare_mine() {
+  local p w
+  while read -r p; do
+    if spare_owns "$p"; then w=spare; else w=''; fi
+    [ "$w" != "$SPARE_MODE" ] || echo "$p"
+  done
+}
+
+# Every machine has the same display number inside its container, so a command for one
+# machine sees that machine's socket dir as /tmp/.X11-unix, in a mount namespace of its own.
+spare_onx() {
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  unshare -m --propagation private sh -c 'mount --bind "$1" /tmp/.X11-unix && shift && exec "$@"' sh "$SOCKDIR" "$@"
+}
+
+# What the station publishes: a symlink to the X socket of the machine in use.
+spare_show() { # $1 its socket dir
+  local sock="/tmp/.X11-unix/X${DISP#:}"
+  if [ -e "$sock" ] && [ ! -L "$sock" ]; then
+    echo "$SPARE_TILE: $sock exists and is not our symlink — display $DISP is someone else's" >&2
+    return 1
+  fi
+  mkdir -p /tmp/.X11-unix
+  ln -sfn "$1/X${DISP#:}" "$sock"
+}
+
+# Lit pixels of the machine's screen.
+spare_lit() {
+  spare_onx xwd -display "$DISP" -root -silent 2>/dev/null |
+    convert xwd:- -colorspace Gray -threshold 25% -format '%[fx:int(mean*w*h)]' info: 2>/dev/null || echo 0
+}
+
+# A cursor is on or off; a banner, a line or a blank screen is more than that.
+spare_same_screen() {
+  local want got
+  want="$(cat "$SPARE_DIR/lit" 2>/dev/null || echo 0)"
+  # shellcheck disable=SC2034 # a counter
+  for i in 1 2 3 4 5 6; do
+    got="$(spare_lit)"
+    [ "$want" -gt 0 ] && [ "$got" -ge $((want - 300)) ] && [ "$got" -le $((want + 300)) ] && return 0
+    sleep 0.25
+  done
+  spare_say "its screen has $got lit pixels, and had $want"
+  return 1
+}
+
+spare_next() {
+  spare_start "$(readlink -f "$0")" ||
+    echo "$SPARE_TILE: WARNING — no spare was started; the next reset is a cold boot" >&2
+}
+
+spare_swap() { # $1 check
+  local f sockdir="$SOCKDIR"
+  rm -rf "$SPARE_BASE"/work.old.*
+  [ ! -e "$SPARE_BASE/work" ] || mv "$SPARE_BASE/work" "$SPARE_BASE/work.old.$$"
+  SOCKDIR="$(cat "$SPARE_DIR/sockdir" 2>/dev/null || echo "$sockdir")"
+  if ! spare_take "$1"; then
+    SOCKDIR="$sockdir"
+    rm -rf "$SPARE_BASE"/work.old.*
+    return 1
+  fi
+  # Renames: the container's binds and the log stay with their inodes, and kh-prints
+  # reads work/ by its path and follows no symlink.
+  for f in work "$SPARE_LOG" nspawn.pid xvfb.pid sockdir mame.pid; do
+    mv "$SPARE_DIR/$f" "$SPARE_BASE/$f"
+  done
+  spare_show "$SOCKDIR" || exit 1
+  spare_taken
+  spare_say "emulator $(cat "$SPARE_BASE/mame.pid") on $DISP is the spare, at its rest scene"
+  spare_next
+  rm -rf "$SPARE_BASE"/work.old.* &
+}
+
+# Two machines can be up at once: the second takes the other name and socket dir.
+spare_slot() {
+  # Let the visitor who has just come have the box first.
+  [ "$SPARE_MODE" != spare ] || sleep "${SPARE_DELAY_S:-10}"
+  MACHINE="kh-$SPARE_TILE"
+  if [ -n "$(nspawn_live_pids "$MACHINE")" ]; then
+    MACHINE="$MACHINE-b"
+    SOCKDIR="$SOCKDIR-b"
+  fi
+  mkdir -p "$SOCKDIR"
+  chown "$UIDBASE:$UIDBASE" "$SOCKDIR"
+  chmod 1777 "$SOCKDIR"
+  rm -f "$SOCKDIR/X${DISP#:}"
+  echo "$SOCKDIR" >"$M/sockdir"
+  [ "$SPARE_MODE" = spare ] || spare_show "$SOCKDIR"
+}
+
+# The daemon freezes the emulator when nobody is here (SH_IDLE_PAUSE_*). The launcher does
+# not: after a quick reset the visitor is back long before a delayed freeze would land.
+spare_rest() {
+  if [ "$SPARE_MODE" != spare ]; then
+    spare_next
+    exit 0
+  fi
+  spare_lit >"$SPARE_DIR/lit"
+  spare_ready
 }

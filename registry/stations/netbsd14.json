@@ -142,7 +142,7 @@
       "deviceSetId": "netbsd14-current",
       "launcher": "streamhost/stations/netbsd14/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/netbsd14/station.env.fixture",
-      "binary": "/opt/qemu-beos/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off",
       "accel": "kvm",
       "cpu": "host",
@@ -169,13 +169,14 @@
         "reason": "pc-i440fx-11.0 under KVM with -vga cirrus (XFree86 3.3 SVGA cirrus driver), one IDE disk carrying the golden vmstate, ne2k_pci on SLIRP (restrict=on) with the loopback X forward 6076->6000 for x11warp, plus a second ne2k_pci on the retronet tap netbsd14rn0 (vmbr-rn); no audio device"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-beos",
-        "binary": "/opt/qemu-beos/bin/qemu-system-x86_64",
-        "forkCommit": "c5449c80f228befd48de08df7dc7ea598730d2fb",
-        "base": "QEMU 11.0.2 (the same version as the host pve-qemu-kvm 11.0.2-1, so machine type pc-i440fx-11.0 is unchanged)",
-        "configure": "--target-list=x86_64-softmmu --enable-slirp --enable-dbus-display --disable-opengl --disable-werror --disable-tools",
-        "binarySha256": "90baceeb55935aa28c0f7637cb5218cda41bd24413ea870d2637c43415708669",
-        "note": "Same installed build as beos (/opt/qemu-beos); see beos.json for provenance."
+        "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "768bcf7873a13a16934889403ac8afd29510178f6a367538a3893f39bcf284df",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     },
     "bringUpOrder": 82
@@ -216,7 +217,7 @@
       "lynx",
       "micq"
     ],
-    "blurb": "NetBSD 1.4.1, August 1999: the portable BSD that ran one source tree on every architecture it touched, with sysinst, the new UVM memory system and pkgsrc \u2014 here on i386 under the last monolithic XFree86 3.3 server, a year before the 4.0 rewrite.",
+    "blurb": "The same system also ran on the Amiga, the Atari and the Macintosh. Play its Tetris, or say hello to the robot in the chat window.",
     "notes": "Live streamhost station. Boots to an XFree86 3.3.3.1 twm session on the Cirrus adapter with an xterm, xclock and xcalc; the pointer is absolute because the daemon warps the guest X server itself (x11warp over a loopback SLIRP forward) while clicks and keys ride the PS/2 path. Since 2026-09-03 it is also on the retronet: a second ne2k_pci on the tap netbsd14rn0 carries the web and ICQ planes, so the ready scene shows mICQ 0.4.12 signed in as UIN 17600 with HiveBot on the contact list and Lynx 2.8.2 on http://search.retronet/. disk.qcow2 is the single block device and carries the golden vmstate."
   },
   "emulator": {

@@ -96,12 +96,15 @@ die() {
 # the machine has seen RUN/STOP). PLUS4/gtk3_sym.vkm maps End to RUN/STOP.
 # LAMPS of 2026-12-26 tells the daemon when a drive's lamp is lit. PTR of the same
 # day puts GEOS's pointer where the visitor points, and the raw printer writes each
-# byte at once (docs/guests/c64.md). VICE_SHM_CHIP lets a
+# byte at once (docs/guests/c64.md); since 2026-12-27 it keeps GEOS's menus open
+# under that pointer. Of the same day: a printer asked for on the command line is
+# really on the PET's bus, and VICE_PRINTER_RAW_SA=1 writes the secondary address
+# before each byte (docs/guests/cbm8032.md). VICE_SHM_CHIP lets a
 # two-canvas machine (x128: VICII + VDC) CHOOSE the published chip instead of
 # racing for it.
 VICE_FORK_URL="${VICE_FORK_URL:-https://github.com/Wnt/vice.git}"
 VICE_FORK_BRANCH=kernel-hive/integrated
-VICE_FORK_PIN=b97ce3c6809ff7fcc43f5ae7931a6d1e34daab1d
+VICE_FORK_PIN=136bf303aea2ea14f1a6adf60c1cb38dfd59ba7f
 SUBMODULE="$REPO_ROOT/third_party/vice-kernel-hive"
 
 # ---------------------------------------------------------------------------

@@ -143,7 +143,7 @@
       "memoryMB": 512,
       "smp": 1,
       "accel": "kvm",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-win2000",
         "-enable-kvm -m 512 -smp 1",
@@ -162,7 +162,7 @@
       ],
       "envFixture": "streamhost/stations/win2000/station.env.fixture",
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -207,7 +207,7 @@
     "year": 2000,
     "lineage": "Windows NT 5.0",
     "arch": "i386",
-    "ramMB": 128,
+    "ramMB": 512,
     "era": "2000s",
     "accent": "#5b6fc9",
     "eraSoftware": [
@@ -222,7 +222,7 @@
       "Solitaire",
       "Paint"
     ],
-    "blurb": "NT stability meets the 9x desktop — the professional workstation of the millennium."
+    "blurb": "About 1,400 people worked on this version of Windows, which was going to be called NT 5.0."
   },
   "emulator": {
     "family": "QEMU",

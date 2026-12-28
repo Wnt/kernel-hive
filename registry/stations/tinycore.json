@@ -147,7 +147,7 @@
       "deviceSetId": "tinycore-current",
       "launcher": "streamhost/stations/tinycore/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/tinycore/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc",
       "accel": "kvm",
       "cpu": "host",
@@ -169,7 +169,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc",
         "accel": "kvm",
         "cpu": "host",
@@ -210,7 +210,7 @@
     "year": 2026,
     "lineage": "BusyBox Linux",
     "arch": "i386",
-    "ramMB": 128,
+    "ramMB": 768,
     "era": "2020s",
     "accent": "#4a9fd6",
     "eraSoftware": [
@@ -224,7 +224,7 @@
       "Terminal",
       "Text editor"
     ],
-    "blurb": "A complete graphical Linux in ~16 MB — the whole OS lives in RAM."
+    "blurb": "After falling out with the makers of one small Linux, a programmer built a smaller one. Its text editor is in the row of icons."
   },
   "emulator": {
     "family": "QEMU",

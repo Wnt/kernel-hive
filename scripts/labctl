@@ -88,9 +88,9 @@ from capture import capture_png_any  # noqa: E402
 from facts import print_facts, registry_entry, tile_facts  # noqa: E402
 from health import cmd_health  # noqa: E402
 from vision import cmd_assert  # noqa: E402
+from execchan import cmd_exec  # noqa: E402
 from guest import (  # noqa: E402
     cmd_clone,
-    cmd_exec,
     cmd_key,
     cmd_mctl,
     cmd_reset,

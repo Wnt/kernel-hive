@@ -1,0 +1,76 @@
+# One QEMU for every QEMU station
+
+All QEMU stations are moving to one build: branch `museum` of
+[github.com/Wnt/qemu](https://github.com/Wnt/qemu). Its `MUSEUM.md` lists what is in
+the branch and what is left out on purpose. The recipe is
+`scripts/provision/build-museum-qemu.sh`, run on labhost:
+
+```bash
+flock /data/vms/sandbox/kh-raskas.lock nice -n 19 scripts/provision/build-museum-qemu.sh build
+scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-2
+```
+
+A new build gets the next number and never replaces an old directory, because a checkpoint, its
+binary and its device set are one combination (AGENTS.md rule 6). A directory is removed when no
+launcher names it any more.
+
+## What the public branch does not carry
+
+| What | Where a build gets it |
+|---|---|
+| Sun OpenBoot images (Ultra 5, SunBlade and others) | `LOCAL_FIRMWARE`, on labhost only |
+| OpenBIOS for the Power Mac G5 and for `mac99` with Screamer sound | the same directory; built from their public sources |
+| Firmware of the HP M477 | the printer's package on labhost |
+| The M477's delta-row codec | `LOCAL_SOURCE`, on labhost only |
+| The M477's list of busy-wait loops | `/data/vms/streamhost/assets/qemu-museum/m477-spin-table.txt`, given as `-M hp-neptune,spin-table=FILE` |
+| The qtests of the M477's devices | `/data/vms/streamhost/assets/qemu-museum/m477-tests.diff` |
+
+## Moving a station
+
+Work on a clone first (`clone-guard`), then on the station. Change the binary, and the four things
+below where they apply. Nothing else in the launcher changes in the same step.
+
+1. **Machine type is pinned.** The aliases `pc` and `q35` follow the QEMU version. A checkpoint from
+   11.0.2 needs `pc-i440fx-11.0` or `pc-q35-11.0`. `-M ...+pve0` is not known here; drop the suffix.
+2. **CPU type is explicit.** The Proxmox build defaults to `kvm64` and `kvm32`, QEMU to `qemu64` and
+   `qemu32`. A launcher without `-cpu` gets the old default written out.
+3. **Firmware comes from the old build.** The size of a ROM is part of the checkpoint. Keep `-L` on the
+   old `share` directory for as long as the old checkpoint is in use.
+4. **32-bit and 64-bit x86 differ.** A checkpoint from `qemu-system-i386` loads only in
+   `qemu-system-i386`. In `/opt/qemu-station` that name is a link to `qemu-system-x86_64`, so its stations
+   go to `qemu-system-x86_64` here, with `-cpu kvm64` where the launcher names no CPU.
+
+If the checkpoint loads, keep it. If it does not, bring the machine up cold in the same scene and use
+`checkpoint-guard recapture`. The old binary and the old checkpoint stay until the station is proven.
+
+### The proof, per station
+
+`scripts/dev/qemu-compat.py <station> --new /opt/qemu-museum-1`, run on labhost, makes the first
+comparison: it clones the running station twice, once per build, gives both the same pointer and keys, and
+puts the screens side by side. A station that was started cold and has a checkpoint needs `--golden`.
+
+On the clone: the checkpoint restores, keys arrive, sound plays, the network answers. Then on the
+station itself, through its own streamhost:
+
+- a click lands right after the start, and again more than 60 seconds later;
+- both hold over at least three restores.
+
+A clone cannot show the pointer fault that this looks for: after a restore the pointer can be a
+constant distance off, and only from the second restore on. If a click misses, put the old launcher
+back at once and look for the cause on the clone.
+
+## Known differences
+
+- Sections named `pbs-state`, which the Proxmox build writes, are read and dropped.
+- `aix432` needs `-M 40p,x-old-pci-slots=on`: LEMU moved the PCI bridge to another slot. In
+  `/opt/qemu-museum-2` only `qemu-system-ppc` has the option; it was rebuilt from 5f1c9c153d.
+- `nt351`'s old checkpoint came from a build without patch 0005, which saved the wrong memory for its ISA
+  Cirrus card. The new build loads it with a black screen and a running guest. `scripts/dev/vga-regs.py`
+  copies the card's registers from a clone on the old build; after that `checkpoint-guard recapture`.
+- `hpuxvue` needs `-M B160L,legacy-fw=on`: the CPU addresses of the B160L changed in LEMU, and without the
+  option the old checkpoint loads but hangs.
+- `g5` loads its old checkpoint only with `-global pci-ohci.x-eight-packet-state=on`: the OHCI of cat7's
+  branch saves eight packets, ours one. Drop the option when the station gets a new checkpoint.
+- `solaris` needs `-L /opt/qemu-station/share/kvm`; the firmware directory it names is outside the
+  confinement of the emulator.
+- `PREP_TB_FREQ` is gone. The 40P sets the clock of its own 604, 15 MHz.

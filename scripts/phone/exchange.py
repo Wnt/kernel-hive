@@ -22,8 +22,9 @@ there is no network socket and no trunk, only unix sockets named in the
 configuration, and an unknown number has nowhere to go.
 
 The printer has one line, so one call at a time with it. While a call is up the exchange
-holds the wake lease of the stations in it, so an idle-paused guest hears its
-phone ring and is not frozen in the middle of a page.
+holds the wake lease of the stations in it, the printer's too: an idle-paused guest hears its
+phone ring and is not frozen in the middle of a page, and no idle reset or fleet rollout comes
+into a call. One that hangs holds them for an hour at the most.
 
 Usage: exchange.py --config exchange.json [--user kh-phone]   (docs/lab/MUSEUM-PHONE.md)
 """
@@ -55,6 +56,7 @@ RETRY_S = 2.0
 WAKE_S = 0.02
 BUSY_S = 30.0
 SETTLE_S = 90.0  # the lease outlives the call: the guest files the page 30 to 45 s after it
+HOLD_MOST_S = 3600.0  # a call that never ends does not keep a machine awake for ever
 SOUND_BOX = 5  # faxes kept for a sound machine that does not take them; then its line is busy
 NS = 1_000_000_000
 
@@ -92,6 +94,7 @@ class ModemLine:
         self.conn: socket.socket | None = None
         self.patch: Patch | None = None  # its call with another station
         self.wake = bool(cfg.get("wake"))  # a socket whose bytes keep the guest from idling
+        self.listening = False  # its bytes are wanted now (Exchange.hear)
         self.waker: socket.socket | None = None
         self.next_wake = 0.0
         self.busy_until = 0.0  # its program spoke to the modem a moment ago
@@ -168,6 +171,7 @@ class UnitLine:
 
     def __init__(self, cfg: dict, dial) -> None:
         self.number = cfg["number"]
+        self.station = cfg["station"]
         self.dial = dial
         self.cord = cfg.get("cord", False)
         self.margin = int(cfg.get("margin_ms", 40)) * 1_000_000
@@ -242,6 +246,7 @@ class Exchange:
         self.up = False  # the unit answers its control socket
         self.next_try = 0.0
         self.awake: dict[str, float] = {}  # station -> hold the lease until
+        self.since: dict[str, float] = {}  # station -> when what holds it now began
         self.next_lease = 0.0
         self.stopping = False
         self.sel = selectors.DefaultSelector()
@@ -294,11 +299,13 @@ class Exchange:
 
     def refresh_leases(self) -> None:
         now = time.monotonic()
+        at_work = {ln.station for ln in self.lines if ln.patch is not None or (ln.sound and ln.modem.faxes())}
         if self.owner is not None:
-            self.hold(self.owner.station)
-        for ln in self.lines:
-            if ln.patch is not None or (ln.sound and ln.modem.faxes()):
-                self.hold(ln.station)
+            at_work |= {self.owner.station, self.unit.station}
+        self.since = {station: self.since.get(station, now) for station in at_work}
+        for station, began in self.since.items():
+            if now - began < HOLD_MOST_S:
+                self.hold(station)
         if now < self.next_lease:
             return
         self.next_lease = now + LEASE_REFRESH_S
@@ -350,6 +357,7 @@ class Exchange:
                 return False
             log("call", line=ln.name, to=called.number, dialled=dialled)
             ln.patch = called.patch = Patch(ln.modem, called.modem)
+            ln.modem.ecm = called.modem.ecm = False
             self.next_lease = 0.0
             return True
         if not same_number(dialled, self.unit.number):
@@ -361,6 +369,7 @@ class Exchange:
             self.refuse(ln, "BUSY")
             return False
         self.owner = ln
+        ln.modem.ecm = True  # ecm.py
         log("call", line=ln.name, to=self.unit.number, dialled=dialled)
         self.next_lease = 0.0
         return True
@@ -381,6 +390,7 @@ class Exchange:
             return
         log("printer-dialled", dialled=number, rings=ln.name)
         self.owner = ln
+        ln.modem.ecm = False
         self.next_lease = 0.0
         self.refresh_leases()
         ln.modem.line_event(t, "state dialling -> ringback")
@@ -414,7 +424,9 @@ class Exchange:
     def poll_unit(self) -> None:
         now = self.unit.clock()
         for t, text in self.unit.events():
-            if not text.startswith("tx frame"):
+            paging = self.owner and any(getattr(self.owner.modem, part, None) for part in ("_page", "_turn"))
+            piece = paging and text.startswith("far ") and (" off " not in text or "dropped=0" in text)
+            if not text.startswith("tx frame") and not piece:
                 log("line", vt=t, text=text[:160])
             if self.owner is None:
                 if text.startswith("state ") and text.endswith("-> ringback"):
@@ -441,14 +453,25 @@ class Exchange:
     def connect_serials(self) -> None:
         for ln in self.lines:
             if ln.conn is None and time.monotonic() >= ln.next_try and ln.connect():
-                self.sel.register(ln.conn, selectors.EVENT_READ, ln)
                 log("serial-open", line=ln.name)
                 if ln.sound:
                     ln.modem.bell(False)  # an exchange before us may have died while it rang
 
+    def hear(self) -> None:
+        """Read the serial ports, but not one whose guest gives a page faster than the line takes
+        it: its port is not ready for more then, and the guest waits as for a modem without CTS."""
+        for ln in self.lines:
+            want = ln.conn is not None and not (ln.modem.full() if hasattr(ln.modem, "full") else False)
+            if want and not ln.listening:
+                self.sel.register(ln.conn, selectors.EVENT_READ, ln)
+            elif ln.listening and not want:
+                self.sel.unregister(ln.conn)
+            ln.listening = want
+
     def serial(self, ln: ModemLine) -> None:
         try:
-            data = ln.conn.recv(65536)
+            # Little at a time: 64 KB of a page at once are two minutes in which the guest may give nothing.
+            data = ln.conn.recv(2048)
         except OSError:
             data = b""
         if not data:
@@ -464,7 +487,9 @@ class Exchange:
         self.pump(ln)
 
     def close_serial(self, ln: ModemLine) -> None:
-        self.sel.unregister(ln.conn)
+        if ln.listening:
+            self.sel.unregister(ln.conn)
+            ln.listening = False
         ln.conn.close()
         ln.conn = None
         ln.next_try = time.monotonic() + RETRY_S
@@ -486,6 +511,7 @@ class Exchange:
             if not self.up and now >= self.next_try:
                 self.connect_unit()
             self.connect_serials()
+            self.hear()
             wait = next_poll - now if self.up else 0.5
             if any(ln.patch or (ln.sound and ln.modem.offhook) for ln in self.lines):
                 wait = min(wait, POLL_CALL_S)
@@ -547,7 +573,7 @@ def main(argv: list[str] | None = None) -> int:
     paths |= {f"line:{m['name']}": m["socket"] for m in cfg["modems"]}
     paths |= {f"wake:{m['name']}": m["wake"] for m in cfg["modems"] if m.get("wake")}
     paths |= {f"bell:{m['name']}": m["bell"]["path"] for m in cfg["modems"] if m.get("bell")}
-    stations = {m["station"] for m in cfg["modems"]}
+    stations = {m["station"] for m in cfg["modems"]} | {cfg["printer"]["station"]}
     doors = door.split(paths, stations, cfg.get("lease_dir", "/run/streamhost/wake"), args.user)
 
     # Only the child comes here: from now on no rights, and guests' bytes.
@@ -561,7 +587,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ex = Exchange(
         UnitLine(cfg["printer"], doors.open),
-        modem_lines(cfg["modems"], museum_modem(faxmodem.Modem), doors.open),
+        modem_lines(cfg["modems"], museum_modem(faxmodem.Modem, faxmodem.find_hdlc), doors.open),
         lease,
     )
     signal.signal(signal.SIGTERM, lambda *_: setattr(ex, "stopping", True))

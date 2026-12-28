@@ -116,7 +116,7 @@
       ],
       "deviceSetId": "qnx-current",
       "launcher": "streamhost/stations/qnx/qemu-streamhost.sh",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -139,7 +139,7 @@
         "-pidfile /data/vms/streamhost/stations/qnx/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -182,7 +182,7 @@
     "year": 2010,
     "lineage": "QNX/BlackBerry",
     "arch": "i386",
-    "ramMB": 256,
+    "ramMB": 512,
     "era": "2010s",
     "accent": "#1b6fb5",
     "eraSoftware": [
@@ -197,7 +197,7 @@
       "the app shelf",
       "Voyager"
     ],
-    "blurb": "A hard-real-time microkernel OS whose Photon microGUI once fit a web browser and a whole desktop onto a single floppy.",
+    "blurb": "Usually hidden inside cars and medical equipment, but this copy has a desktop, with Solitaire and Othello under Games.",
     "notes": "Live streamhost tile with a true 1:1 relative mouse — the guest owns a PS/2 pointer, so under pointer lock the SPA ships raw deltas straight to it. QNX 6.5.0 self-hosting live CD. Archetype: putty-lcd (early-2000s embedded/industrial panel-PC fit)."
   },
   "emulator": {

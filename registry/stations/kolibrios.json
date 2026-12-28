@@ -139,7 +139,7 @@
       "deviceSetId": "kolibrios-current",
       "launcher": "streamhost/stations/kolibrios/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/kolibrios/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -162,7 +162,7 @@
         "-pidfile \"$BASE/qemu.pid\""
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -204,7 +204,7 @@
     "year": 2004,
     "lineage": "MenuetOS / hand-written x86 assembly",
     "arch": "i386",
-    "ramMB": 128,
+    "ramMB": 256,
     "notes": "Entire GUI OS in assembly; boots off a floppy in under a second.",
     "accent": "#39c6d6",
     "era": "2000s",
@@ -220,7 +220,7 @@
       "MineSweeper",
       "3D Cube demo"
     ],
-    "blurb": "A complete graphical OS that fits on a single floppy — written in pure asm."
+    "blurb": "Paint in Animage, write in Tinypad or play Snake, all on an operating system that needs only 12 MB of memory."
   },
   "emulator": {
     "family": "QEMU",

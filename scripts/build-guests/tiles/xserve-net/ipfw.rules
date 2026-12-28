@@ -1,0 +1,14 @@
+# Loaded by /etc/rc.server at every start as /etc/ipfilter/ipfw.conf.apple, before the network services, and by network.sh.
+# Port 626: Mac OS X Server asks other servers there about their licences. It must be silent on the wire, both ways.
+# Everything not named here is shut, so Bonjour, NetBIOS, AFP, SMB, LDAP, Kerberos, iChat Server, 311 and 687 stay inside the machine.
+add 100 allow ip from any to any via lo0
+add 110 deny udp from any to any dst-port 626
+add 111 deny udp from any 626 to any
+add 112 deny tcp from any to any dst-port 626
+add 113 deny tcp from any 626 to any
+add 120 check-state
+add 200 allow tcp from any to 10.99.0.2 dst-port 53,80,5190 out via en0 setup keep-state
+add 210 allow udp from any to 10.99.0.2 dst-port 53 out via en0 keep-state
+add 220 allow tcp from any to 10.99.0.50 dst-port 515,9100 out via en0 setup keep-state
+add 230 allow icmp from any to 10.99.0.2,10.99.0.50 out via en0 icmptypes 8 keep-state
+add 65000 deny ip from any to any

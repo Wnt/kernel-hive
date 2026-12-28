@@ -1,17 +1,15 @@
 #!/bin/bash
 # Launch tile 'decos' (VMID 229) QEMU with the streamhost display wiring.
 # BRIDGE tile: a captured Debian-13 (trixie) kiosk running ONE fullscreen xterm (green on
-# black, 80x31) whose only program is a chooser offering three of the operating
-# systems DEC sold for the PDP-11 — RT-11 V5.3, RSX-11M V4.2 and RSTS/E V9.6 —
-# each simulated by Open SIMH (one BIN/pdp11 binary, three .ini files). Keyboard
+# black, 80x31) that is the console of a PDP-11: RT-11 V5.3, and on F6 and F7
+# RSX-11M V4.2 and RSTS/E V9.6, by Open SIMH (one BIN/pdp11 binary, three .ini files). Keyboard
 # exhibit (no pointer). Kill only by pidfile.
 #
 # GOLDEN FIXTURE tile (resetMode=loadvm, like c64/apple2/atarist/amiga/plus4).
 # The overlay.qcow2 is a THIN qcow2 overlay on the read-only shared base
 # /data/vms/bridge/bridge-base-trixie.qcow2 and holds an INTERNAL 'golden' snapshot
-# (full RAM+device state) of X (-nocursor) + the xterm parked ON THE CHOOSER,
-# blocked in `read`. No simulator is running in the golden, so a tile nobody is
-# looking at costs nothing.
+# (full RAM+device state) of X (-nocursor) + RT-11 at its prompt.
+# The machine is paused when nobody looks at it.
 #   * If the golden snapshot is present, boot STRAIGHT INTO it (-loadvm golden):
 #     no Linux boot, no console text, no X startup ever becomes visible.
 #   * NEVER delete/recreate overlay.qcow2 — the golden snapshot lives inside it,
@@ -29,11 +27,12 @@ sleep 0.3
 rm -f "$BASE/qmp.sock" "$BASE/qemu.pid"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-# Boot straight into the golden PDP-11 chooser fixture if the snapshot is present.
+# Boot straight into the golden RT-11 fixture if the snapshot is present.
 LOADVM=""
 qemu-img snapshot -l "$OVERLAY" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run decos -- /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run decos -- /opt/qemu-museum-2/bin/qemu-system-x86_64 \
+  -L /opt/qemu-station/share/kvm \
   -name streamhost-decos \
   -enable-kvm -machine pc-i440fx-11.0,vmport=off \
   -m 768 -smp 2 -cpu host \

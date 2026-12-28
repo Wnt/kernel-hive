@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/oricatmos/gallery/01-oric-atmos-clean.webp",
-      "alt": "A black Oric Atmos home computer with a red stripe, photographed from the front showing its full keyboard",
-      "caption": "The Atmos answered complaints about the Oric-1's hard calculator keys with a new case and a keyboard that actually moved.",
+      "alt": "A small black computer with black letter keys and red keys at both sides, on a crowded desk",
+      "caption": "The arrow keys are split, two on each side of the space bar.",
       "author": "Kerbdog",
       "license": "CC0",
       "licenseId": "cc0",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/oricatmos/gallery/02-oric-atmos-01.webp",
-      "alt": "An Oric Atmos computer shown at an angle, displaying its black case, red accent stripe and keyboard",
-      "caption": "Built by Oric Products International in Cambridgeshire, the Atmos shipped in February 1984 with a 6502A and eight-colour graphics.",
+      "alt": "The black and red computer seen straight from above on a wooden floor",
+      "caption": "The Atmos with 48K of memory, as the badge says. The names of the sockets are along the top edge.",
       "author": "Unknown",
       "license": "CC BY-SA 2.5",
       "licenseId": "cc-by-sa-2.5",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/oricatmos/gallery/03-oric-1-and-oric-atmos-2224286887.webp",
-      "alt": "An Oric-1 and an Oric Atmos home computer photographed side by side, showing the case redesign between the two models",
-      "caption": "The Atmos kept the Oric-1's 6502A and AY-3-8912 sound chip, but replaced the case and the keyboard reviewers had disliked.",
+      "alt": "A white computer with small flat keys and a black and red one on a shelf, with a manual between them",
+      "caption": "The Oric-1 at the left came first. The Atmos beside it got proper keys.",
       "author": "Marcin Wichary from San Francisco, U.S.A.",
       "license": "CC BY 2.0",
       "licenseId": "cc-by-2.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/oricatmos/gallery/04-oric-atmos-48k-retrosystems-2010.webp",
-      "alt": "An Oric Atmos computer on display at a retro computing exhibition, shown with its keyboard and case",
-      "caption": "Britain treated the Oric as a permanent runner-up to the Spectrum; in France it was sold as a first-class machine and became a phenomenon.",
+      "alt": "The black and red computer on a show table, with a smaller black computer behind it",
+      "caption": "An Atmos at a show in 2010. The little computer behind it is a Sinclair ZX81.",
       "author": "Soupmeister",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
@@ -64,8 +64,8 @@
     },
     {
       "src": "/posters/oricatmos/gallery/05-oric-atmos-02.webp",
-      "alt": "Close-up detail of an Oric Atmos computer's keyboard and case texture",
-      "caption": "Oric BASIC gave the Atmos's better sound hardware four ready-made noises: ZAP, PING, SHOOT and EXPLODE.",
+      "alt": "The bright red back of the computer, with a row of round and long sockets",
+      "caption": "The case is red underneath and at the back, where the sockets are.",
       "author": "Unknown",
       "license": "CC BY-SA 2.5",
       "licenseId": "cc-by-sa-2.5",

@@ -70,6 +70,9 @@ def load(path: Path) -> dict:
 def write_json(path: Path, doc: dict) -> None:
     tmp = path.with_name(f".{path.name}.dl-tmp")
     tmp.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+    # The web server reads these as its own user. smoke-rig.sh comes in with umask 077,
+    # and a 0600 document takes every station off the public site (2026-12-28).
+    tmp.chmod(path.stat().st_mode & 0o777 | 0o444 if path.exists() else 0o644)
     tmp.replace(path)
 
 

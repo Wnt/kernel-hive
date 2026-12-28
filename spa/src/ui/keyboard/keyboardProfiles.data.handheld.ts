@@ -58,7 +58,7 @@ export type HandheldFamily = 'nokia9300';
 // Printables come from the shared QWERTY layer.
 const cmdButton = (n: number, where: string): ReturnType<typeof tap> =>
   tap(`s80-cmd${n}`, `Cmd ${n}`, F(n),
-    { hint: `Command button ${n} (${where}) — does what the application prints beside it` });
+    { hint: `Command button ${n} (${where}): does what the application prints beside it` });
 const appButton = (id: string, label: string, n: number, hint: string): ReturnType<typeof tap> =>
   tap(`s80-app-${id}`, label, F(n), { hint });
 
@@ -67,28 +67,28 @@ export const PROFILES_HANDHELD: Record<HandheldFamily, KeyboardProfile> = {
     family: 'nokia9300',
     rows: [
       [
-        appButton('desk', 'Desk', 5, 'Desk — the Communicator\'s home screen of application icons'),
+        appButton('desk', 'Desk', 5, 'Desk: the Communicator\'s home screen of application icons'),
         appButton('tel', 'Telephone', 6, 'Telephone'),
-        appButton('msg', 'Messaging', 7, 'Messaging — SMS, e-mail and fax'),
-        appButton('web', 'Web', 8, 'Web — the Opera browser'),
+        appButton('msg', 'Messaging', 7, 'Messaging: SMS, e-mail and fax'),
+        appButton('web', 'Web', 8, 'Web: the Opera browser'),
         appButton('contacts', 'Contacts', 9, 'Contacts'),
-        appButton('docs', 'Documents', 10, 'Documents — the word processor'),
+        appButton('docs', 'Documents', 10, 'Documents: the word processor'),
         appButton('cal', 'Calendar', 11, 'Calendar'),
-        appButton('own', 'My own', 12, 'My own — the application the owner assigned to this button'),
+        appButton('own', 'My own', 12, 'My own: the application the owner assigned to this button'),
       ],
       [
         cmdButton(1, 'top'),
         cmdButton(2, 'second'),
         cmdButton(3, 'third'),
         cmdButton(4, 'bottom'),
-        tap('s80-menu', 'Menu', XK.Menu, { hint: 'Menu — the application\'s menu bar' }),
-        tap('esc', 'Esc', XK.Escape, { hint: 'Esc — cancel or close' }),
+        tap('s80-menu', 'Menu', XK.Menu, { hint: 'Menu: the application\'s menu bar' }),
+        tap('esc', 'Esc', XK.Escape, { hint: 'Esc: cancel or close' }),
         tap('ret', '⏎', XK.Return),
         tap('bksp', '⌫', XK.BackSpace, { repeat: true }),
         latch('s80-chr', 'Chr', XK.Alt_R,
-          'Chr — the blue legends (Chr+4 is €), Chr+Tab switches tasks, Chr alone opens the character map'),
+          'Chr: the blue legends (Chr+4 is €), Chr+Tab switches tasks, Chr alone opens the character map'),
         CTRL_LATCH,
-        latch('shift', 'Shift', XK.Shift_L, 'Shift — with an arrow key it selects text'),
+        latch('shift', 'Shift', XK.Shift_L, 'Shift: with an arrow key it selects text'),
         ...ARROWS,
       ],
     ],
@@ -98,7 +98,7 @@ export const PROFILES_HANDHELD: Record<HandheldFamily, KeyboardProfile> = {
         tap('space', 'Space', 0x20, { repeat: true, wide: true }),
       ],
       [
-        tap('s80-joy-c', 'Joy ●', F(13), { hint: 'Joystick press — select' }),
+        tap('s80-joy-c', 'Joy ●', F(13), { hint: 'Joystick press: select' }),
         tap('s80-joy-u', 'Joy ↑', F(14), { hint: 'Joystick up' }),
         tap('s80-joy-d', 'Joy ↓', F(15), { hint: 'Joystick down' }),
         tap('s80-joy-l', 'Joy ←', F(16), { hint: 'Joystick left' }),

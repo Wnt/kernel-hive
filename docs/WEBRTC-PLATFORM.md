@@ -84,6 +84,16 @@ best-effort Unix mirror and avoids putting a new WebRTC stack on the latency-
 sensitive WebTransport path. Adding a station requires only the normal streamhost
 station registration; the same shared binary and bridge discover it automatically.
 
+**When the daemon goes away.** A reset that restarts `streamhost@<station>` ends
+the bridge's connection to the input socket, while the peer and its picture live
+on: the new daemon reconnects its feed to the same hub. The new daemon also wants
+a ticket again, and the old one may have expired (300 s). So the bridge closes the
+peer's two input channels as soon as the daemon's end closes, and the browser
+fetches the signal document anew and connects again with the new ticket
+(`webRtcSignal.ts`). It does not when the server refuses the document (4xx: the
+turn is over), nor after three inputs in a row that closed within 10 s. Every
+other reconnect takes a new ticket too.
+
 ## Client recovery and live state
 
 An ICE `failed`, sustained `disconnected`, muted video track, or decoded-frame

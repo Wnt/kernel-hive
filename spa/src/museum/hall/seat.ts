@@ -3,6 +3,7 @@
 // stood, so getting up brings the same view back.
 import { Box3, Mesh, PerspectiveCamera, Vector3, type Object3D } from 'three';
 import type { HallMachine } from './place';
+import { closeUp } from './surfaces';
 
 const FOV = 36;
 const SIT_S = 0.9;
@@ -61,7 +62,16 @@ function meshes(root: Object3D, wanted: (name: string) => boolean): Mesh[] {
   return [...found];
 }
 
-export const screensOf = (model: Object3D) => meshes(model, (name) => name === 'screen');
+export const screensOf = (model: Object3D, called = 'screen') => meshes(model, (name) => name === called);
+
+/** The part of a machine that one sits before: its screen, or the paper while it answers there. */
+export function watchedOn(id: string, model: Object3D, quad: Mesh | null, name: string) {
+  const close = quad ? null : closeUp(id, name);
+  const panel = close?.parts ? meshes(model, (part) => close.parts!.test(part)) : [];
+  if (panel.length) return { screens: [], panel, close };
+  const there = quad ? [quad] : screensOf(model, name);
+  return there.length ? { screens: there, close } : { screens: screensOf(model) };
+}
 
 /** Says where the eye belongs in a picture of this shape, for a machine that is looked at in ways of its own. */
 export type Pose = (eye: PerspectiveCamera, aspect: number) => void;
@@ -193,6 +203,8 @@ export class Seat {
   private desk: Desk | null = null;
   /** The model the desk was measured from: the near one may arrive later. */
   private measured: Object3D | null = null;
+  /** What one looks at: a machine may send the eye from its paper to its screen. */
+  private on: Mesh | undefined;
   private leaving = false;
   /** 0 in the visitor's head, 1 at the machine. */
   private near = 0;
@@ -208,15 +220,19 @@ export class Seat {
   covered = 0;
   /** What the buttons hide, in pixels from its top. */
   over = 0;
+  /** What a paper guide takes of the picture, as a share of its width: at its right, or below 0 at its left. */
+  beside = 0;
   /** In a tall picture the machine lies on its side, as large as in a wide one. */
   turned = false;
   private touched = window.matchMedia('(pointer: coarse)');
   private still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /** `look` gives a machine's model as it stands there now, and its screens. */
+  /** `look` gives a machine's model as it stands there now, and its screens, or the panel one looks at instead.
+   *  `elsewhere`: the machine has sent the eye to another part of it. */
   constructor(
-    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[]; pose?: Pose | null; keys?: (close: boolean) => Vector3[] } | null,
+    private look: (machine: HallMachine) => { model: Object3D; screens: Mesh[]; panel?: Mesh[]; close?: { low: number; down: number } | null; pose?: Pose | null; keys?: (close: boolean) => Vector3[] } | null,
     private redraw: () => void,
+    private elsewhere: () => void = () => {},
   ) {}
 
   get active() { return this.machine !== null; }
@@ -242,6 +258,15 @@ export class Seat {
       });
     }
     return { left: box.left + low[0], top: box.top + low[1], right: box.left + high[0], bottom: box.top + high[1] };
+  }
+
+  /** Whether what one looks at is a panel of levers and buttons, which has no picture. */
+  get atPanel() { return this.machine !== null && Boolean(this.look(this.machine)?.panel); }
+
+  /** Whether a point of the page is on it. */
+  overPanel([x, y]: [number, number], camera: PerspectiveCamera, box: DOMRect) {
+    const at = this.atPanel ? this.screenBox(camera, box) : null;
+    return at !== null && x > at.left && x < at.right && y > at.top && y < at.bottom;
   }
 
   /** Whether a point of the page is on that keyboard. */
@@ -272,13 +297,26 @@ export class Seat {
 
   private measure() {
     const seen = this.machine && this.look(this.machine);
-    if (!this.machine || !seen || seen.model === this.measured) return;
+    const on = seen && (seen.panel ?? seen.screens)[0];
+    if (!this.machine || !seen || (seen.model === this.measured && on === this.on)) return;
+    if (this.on && seen.model === this.measured) this.elsewhere();
     const { elements } = this.machine.holder.matrixWorld;
     this.measured = seen.model;
+    this.on = on ?? undefined;
     const front = new Vector3(elements[8], 0, elements[10]).normalize();
     this.pose = seen.pose ?? null;
+    if (seen.panel && !this.pose) {
+      this.desk = { screen: seen.panel.flatMap(corners), keys: [], facing: front, down: seen.close?.down, whole: true };
+      return;
+    }
     this.desk = this.pose ? { screen: seen.screens.flatMap(corners), keys: [], facing: front }
       : deskOf(seen.model, seen.screens, front) ?? this.desk;
+    if (this.desk && seen.close && !this.pose) {
+      const [foot, top] = range(this.desk.screen, ({ y }) => y);
+      const screen = this.desk.screen.filter(({ y }) => y <= foot + (top - foot) * seen.close!.low);
+      this.desk = { screen, keys: [], facing: this.desk.facing, down: seen.close.down, whole: true };
+      return;
+    }
     if (!this.desk || !seen.keys || this.pose) return;
     // Fingers need the keys as large as they get, without the case round them. Seen more
     // from above they would hardly grow, but the lamps would shine in the screen.
@@ -313,13 +351,13 @@ export class Seat {
     // Only what the page leaves free is there to be filled.
     const free = Math.max(0.35, 1 - (this.covered + this.over) / high);
     const fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) / free) * 180) / Math.PI;
-    const aspect = wide / (high * free);
+    const aspect = (wide * (1 - Math.abs(this.beside))) / (high * free);
     const turned = this.turned && aspect < 1;
     const { made, bare } = this;
     if (made?.desk !== this.desk || made.aspect !== aspect || made.turned !== turned || made.bare !== bare) {
       this.goal.near = NEAREST; // a printer used before this machine may have left its own
       if (this.pose) this.pose(this.goal, aspect);
-      else lookAtDesk(bare ? { ...this.desk, keys: [] } : this.desk, aspect, this.goal, turned);
+      else lookAtDesk(bare ? { ...this.desk, keys: [] } : { ...this.desk, whole: this.desk.whole || this.beside !== 0 }, aspect, this.goal, turned);
       if (!made || (!this.pose && made.turned === turned && made.bare === bare)) this.eye.quaternion.copy(this.goal.quaternion);
       if (!made) this.eye.position.copy(this.goal.position);
       this.made = { desk: this.desk, aspect, turned, bare };
@@ -335,6 +373,6 @@ export class Seat {
   }
 
   private clear() {
-    Object.assign(this, { machine: null, desk: null, measured: null, leaving: false, near: 0, made: null, pose: null });
+    Object.assign(this, { machine: null, desk: null, measured: null, on: undefined, leaving: false, near: 0, made: null, pose: null });
   }
 }

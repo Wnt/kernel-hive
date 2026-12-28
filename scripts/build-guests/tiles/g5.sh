@@ -14,6 +14,7 @@ OPENBIOS=${OPENBIOS:?a clone of github.com/cat7/openbios at de698b8e0e}
 OUT=${OUT:-$PWD/out}
 HERE=$(cd "$(dirname "$0")" && pwd)
 PATCHES=$HERE/../../../streamhost/qemu-patches/g5-cat7
+RING=$HERE/../../../streamhost/qemu-patches/0024-sungem-receive-again-after-a-full-ring.patch
 
 apt-get install -y --no-install-recommends build-essential ninja-build pkgconf python3-venv \
   python3-setuptools flex bison git ca-certificates libglib2.0-dev libpixman-1-dev libslirp-dev \
@@ -21,6 +22,8 @@ apt-get install -y --no-install-recommends build-essential ninja-build pkgconf p
 
 cd "$SRC"
 for p in "$PATCHES"/*.patch; do git apply "$p"; done
+# Only the net.c half: this tree's sungem already flushes the queue on RXDMA_KICK.
+git apply --include=net/net.c "$RING"
 mkdir -p build && cd build
 ../configure --target-list=ppc64-softmmu --prefix=/opt/qemu-g5 --enable-dbus-display --enable-png \
   --enable-slirp --enable-tools --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice \

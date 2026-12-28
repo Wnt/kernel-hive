@@ -126,7 +126,7 @@
       "deviceSetId": "apple2-current",
       "launcher": "streamhost/stations/apple2/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/apple2/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "accel": "kvm",
       "cpu": "host",
       "memoryMB": 1536,
@@ -146,7 +146,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -205,7 +205,7 @@
       "GEOS deskTop",
       "Preference Manager"
     ],
-    "blurb": "A windows-icons-menus desktop (GEOS) with geoWrite & geoPaint running on a 1 MHz Apple //e — the 8-bit era’s Macintosh, on Apple hardware.",
+    "blurb": "Folders, a waste basket and a paint program with 32 brushes, all in black and white and squeezed into 128 KB of memory.",
     "notes": "Live streamhost tile. Emulator-in-captured-Linux BRIDGE tile: a captured Debian 12 kiosk runs an Apple //e emulator full-screen booting Apple GEOS; streamhost captures the Linux framebuffer + AC97 audio like every other tile. archetype beige-tower-crt (ideal: a bespoke platinum Apple //e all-in-one). See streamhost/docs/BRIDGE.md."
   },
   "emulator": {

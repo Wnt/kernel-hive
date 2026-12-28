@@ -4,38 +4,38 @@
   "images": [
     {
       "commonsFile": "File:Teletype DMD 5620.jpg",
-      "alt": "An AT&T Teletype DMD 5620 terminal, a beige CRT unit with a small keyboard",
-      "caption": "The 5620 line descends from the Blit, the bitmapped terminal Rob Pike and colleagues built at Bell Labs; Plan 9's windowing ideas trace back to programs written for machines like this one.",
+      "alt": "A tall terminal with green windows on its screen, a cream keyboard and a round red mouse",
+      "caption": "A Teletype 5620 of the 1980s, showing several windows at once. The round red thing is its mouse.",
       "role": "photo"
     },
     {
       "commonsFile": "File:VT52, ADM-3a and AT&T 5620 terminals On Display.jpg",
-      "alt": "Three vintage computer terminals on display: a VT52, an ADM-3A, and an AT&T 5620",
-      "caption": "The AT&T 5620 (right) alongside earlier character terminals shows the leap it represented: a real bitmap display and local CPU, able to run multiple windowed programs Unix mainframes could not.",
+      "alt": "Three old terminals side by side on a table, one white, one pale blue and one with a tall screen",
+      "caption": "The two at the left showed only text. The tall one, an AT&T 5620, could draw pictures as well.",
       "role": "photo"
     },
     {
       "commonsFile": "File:AT&T Murray Hill.jpg",
-      "alt": "Aerial view of the AT&T Bell Laboratories complex at Murray Hill, New Jersey",
-      "caption": "Bell Labs' Murray Hill, New Jersey campus is where Unix, C, and later Plan 9 were built by the Computing Sciences Research Center through the 1970s and 1980s.",
+      "alt": "A grey view from the air of a large group of buildings among lawns, car parks and trees",
+      "caption": "Bell Labs at Murray Hill, New Jersey, in 1991. Plan 9, the system 9front continues, was made here.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Brian Kernighan and Ken Thompson.jpg",
-      "alt": "Brian Kernighan and Ken Thompson standing together at an event",
-      "caption": "Ken Thompson (right), co-creator of Unix, was also a member of the Computing Sciences Research Center team that built Plan 9, the operating system 9front continues today.",
+      "alt": "Two older men with glasses sit at a table on a stage in front of an empty screen",
+      "caption": "Brian Kernighan, left, interviews Ken Thompson in 2019. Thompson worked on Unix and later on Plan 9.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Dennis Ritchie in a chalet in the mountains surrounding Salt Lake City, Utah--Summer 1984, Usenix conference.jpg",
-      "alt": "Dennis Ritchie at a 1984 USENIX conference gathering in the mountains near Salt Lake City",
-      "caption": "Dennis Ritchie, co-creator of Unix and the C language, worked in the same Bell Labs research group that later produced Plan 9 and, from it, 9front.",
+      "alt": "A bearded man in a striped jumper sits at a table in a log cabin with large windows",
+      "caption": "Dennis Ritchie, who made the language C, at a meeting of Unix users in Utah in 1984.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Glenda bunny mascot of plan 9 from bell white.jpg",
-      "alt": "Glenda, the rabbit mascot of Plan 9 from Bell Labs, a simple line-drawn white rabbit",
-      "caption": "Glenda, drawn by Bell Labs researcher Renée French, has been Plan 9's mascot since the 1990s and still appears throughout 9front's tools and documentation.",
+      "alt": "A pencil drawing of a plump white rabbit with two long ears, dot eyes and two front teeth",
+      "caption": "Glenda, the mascot of Plan 9, drawn by Renée French.",
       "role": "photo"
     }
   ]

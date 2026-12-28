@@ -15,7 +15,7 @@
           "class": "mainframe",
           "estimated": "~1m",
           "automation": "full",
-          "produces": "assets/pdp1/{bin/pdp1view,tapes,font.ttf} — the PiDP-1 project’s PDP-1 in one X11 window with the round tube, the typewriter and the console, and four paper tapes; the container tree is that of cdc6600",
+          "produces": "assets/pdp1/{bin/pdp1view,tapes,font.ttf} — the PiDP-1 project’s PDP-1 in one X11 window with the round tube and the paper of the typewriter, and four paper tapes; the container tree is that of cdc6600",
           "flags": []
         }
       }
@@ -35,13 +35,13 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54231,
-      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one square window, the glass of the Type 30. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only."
+      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one window of 1920x1088: the glass of the Type 30 and beside it the paper of the typewriter. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only."
     }
   },
   "render": {
     "signalOrder": 128,
     "stationsManifestOrder": 107,
-    "stationsManifestPrelude": "\n# pdp1 — a DEC PDP-1 (1959) with Spacewar! and three more paper tapes, contained:\n# Xvfb + pdp1view, whose window is the round tube of the Type 30.\n",
+    "stationsManifestPrelude": "\n# pdp1 — a DEC PDP-1 (1959) with Spacewar! and three more paper tapes, contained:\n# Xvfb + pdp1view, whose window is the round tube of the Type 30 and the typewriter’s paper.\n",
     "bringUpGroup": 8,
     "bindingOrder": 135,
     "bindingPrelude": "",
@@ -62,7 +62,7 @@
       "method": "x11-xtest",
       "absolute": true,
       "present": true,
-      "device": "Xvfb root pointer over XTEST: the line of programs, the switches of the console and the light pen of the Type 30",
+      "device": "Xvfb root pointer over XTEST: the light pen of the Type 30",
       "scale": 1.0,
       "offset": [
         0,
@@ -93,7 +93,7 @@
     "bringUpOrder": 135,
     "x11": {
       "display": ":231",
-      "geometry": "1088x1088x24",
+      "geometry": "1920x1088x24",
       "capture": "x11",
       "launcher": "streamhost/stations/pdp1/x11-runtime.sh",
       "resetMode": "relaunch",
@@ -157,8 +157,8 @@
       "Snowflake",
       "Expensive Typewriter"
     ],
-    "blurb": "The first computer Digital Equipment Corporation built, and the one for which young programmers at MIT wrote Spacewar! in 1962. Its screen is a round tube that a program lights one dot at a time, up to twenty thousand a second: a blue flash, then a green glow that fades. Two can play at one keyboard. The Needle, upper right, turns with A and D, thrusts with W and fires with S; the Wedge uses J, L, I and K. Mind the star, it pulls. Keys 1 to 4 change the paper tape: Minsky’s three circles, a snowflake of moving dots, and Expensive Typewriter, a text editor on the console typewriter. C opens the console, and its switches work.",
-    "notes": "See docs/guests/pdp1.md. A tape goes through the reader at full speed instead of 400 characters a second; the READ IN key on the console reads it at the real speed."
+    "blurb": "Spacewar! was written for this computer by people at MIT. It takes two players, who share one keyboard here.",
+    "notes": "See docs/guests/pdp1.md. A tape goes through the reader at full speed instead of 400 characters a second; the READ IN lever on the console of the 3D hall’s model reads it at the real speed."
   },
   "emulator": {
     "family": "pidp1",
@@ -177,9 +177,9 @@
     "touch": false,
     "resetMode": "relaunch",
     "snapshot": null,
-    "mouse": "PASS on the hidden station 2026-12-26, through the daemon: a click on C in the line of programs opened the console. The switches of the console were clicked only on the development machine.",
+    "mouse": "PASS on the hidden station 2026-12-26, through the daemon: clicks arrive. Since 2026-12-28 the pointer is the light pen alone; the switches of the console are on the model in the 3D hall and arrive as keys.",
     "keyboard": "PASS on the hidden station 2026-12-26, through the daemon: 1 and 2 changed the tape, A and J turned both ships at once, S and K fired. Snowflake, Expensive Typewriter, thrust and the space bar passed on the bench on labhost the same day.",
-    "fixture": "Spacewar!: the two ships and the star, the keys of both players above the line of programs."
+    "fixture": "Spacewar!: the two ships and the star, and nothing else on the tube."
   },
   "notes": [
     "The hall has had the exact model pdp1 without a station since 2026-12. To open the station: remove `listing`, and give the tube of the model its picture."

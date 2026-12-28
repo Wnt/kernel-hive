@@ -11,9 +11,10 @@ import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
 import { WALKIN_OS_IDS } from '../walkin/fixture';
-import { FAX_GUIDES } from './faxGuides';
 import { brochureOf, exhibitRows, yearOn } from './exhibits';
 import Finder from './Finder';
+import JobDesk from './ibm7094/JobDesk';
+import { BATCH_MACHINE, useBatchMachine } from './ibm7094/useBatchMachine';
 import { Hall } from './hall/engine';
 import { forgetAhead, onArriving } from './hall/ahead';
 import { HallMissing } from './hall/files';
@@ -21,13 +22,15 @@ import { askForHall } from './hall/first';
 import { watchStation } from './hall/liveStream';
 import type { Unit } from './hall/place';
 import { loadTour, type Stop, type Thing, type Tour } from './hall/tour';
+import { holdsProgram } from './buttonKeys';
 import { did, hallOpened } from '../data/presence';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
 import { advanceIntro, dropIntro, openIntro, showIntro } from './intro';
 import { listenToHall, type Asked, type Controls } from './input';
 import { keptWithout } from './keptWithout';
 import ManualReader from './ManualReader';
-import Carried from './Carried';
+import Carried, { LeftBehind } from './Carried';
+import { keepWhatOneCarries } from './keptPocket';
 import { pocket, type Printout } from './pocket';
 import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
@@ -35,6 +38,9 @@ import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
 import { useMachinePrints } from './useMachinePrints';
 import { FULL, usePrinters } from './usePrinters';
+import { useDriveSound } from './useDriveSound';
+import { usePrinterSound } from './usePrinterSound';
+import { useHush } from './museumSound';
 import { useRoomSound } from './useRoomSound';
 import VisitPanel from './VisitPanel';
 import WalkinSeat from './WalkinSeat';
@@ -152,10 +158,12 @@ function Visit({ tour, onError }: {
   const [reading, setReading] = useState<string | null>(null);
   /** The room whose machines the finder shows; null while it is closed. */
   const [listed, setListed] = useState<number | null>(null);
+  /** One chooses or writes a job for the machine that runs them one after another. */
+  const [jobs, setJobs] = useState(false);
   /** The machine being taken apart. */
   const [apart, setApart] = useState<{ part: number; station: string; unit: Unit } | null>(null);
-  /** The machine being used. */
-  const [seat, setSeat] = useState<{ part: number; station: string } | null>(null);
+  /** The machine being used, and what on it one clicked to sit down there. */
+  const [seat, setSeat] = useState<{ part: number; station: string; press?: string } | null>(null);
   /** The paper guide being read, a machine's printout, or one that the visitor carries. */
   const [manual, setManual] = useState<{ part: number; station: string; printed: boolean; carried?: Printout } | null>(null);
   const seatVm = lineup.find(({ id }) => id === seat?.station);
@@ -168,11 +176,14 @@ function Visit({ tour, onError }: {
     using: seat && seatVm?.print === 'client' && drives(printerVm) ? seat : null,
     nameOf,
   });
-  useRoomSound({
-    hall, open: open && !hidden, part: state.part, machines: tour.parts[state.part].machines, seat: seat?.station ?? null,
-    vms: useMemo(() => lineup.filter((one) => mayDrive(role, one.transport)), [lineup, role]),
-  });
+  const mine = useMemo(() => lineup.filter((one) => mayDrive(role, one.transport)), [lineup, role]);
+  const { machines } = tour.parts[state.part];
+  useHush();
+  useRoomSound({ hall, open: open && !hidden, part: state.part, machines, seat: seat?.station ?? null, vms: mine });
+  useDriveSound({ hall, open: open && !hidden, part: state.part, machines, vms: mine });
+  usePrinterSound({ hall, open: open && !hidden, part: state.part, machines });
   const paper = useMachinePrints({ hall, open, machines: tour.parts[state.part].machines, using: seat?.station ?? null });
+  const told = useBatchMachine({ hall, open: open && !hidden, desk: jobs, part: state.part, machines });
   const printerLeft = useRef(forget);
   useEffect(() => { printerLeft.current = forget; });
   // The mouse was captured when something was opened, so closing it takes it back.
@@ -193,6 +204,7 @@ function Visit({ tour, onError }: {
     const drawn = canvas.current!;
     const anew = () => {
       setApart(null);
+      setJobs(false);
       setSeat(null);
       setManual(null);
       first.current = walked.current;
@@ -227,8 +239,10 @@ function Visit({ tour, onError }: {
     };
   }, [lineup, lost, onError, tour]);
 
-  // A visitor's copy has no line to the museum's telephone exchange, and these guides tell of faxing.
-  useEffect(() => { if (open) hall.current?.manuals.putAway(stranger ? FAX_GUIDES : []); }, [open, stranger]);
+  // A visitor's copy has no line to the museum's telephone exchange: the pages about it are left out.
+  useEffect(() => {
+    if (open && hall.current) hall.current.manuals.line = !stranger;
+  }, [open, stranger]);
 
   useEffect(() => {
     if (!open || walked.current === stop) return;
@@ -243,6 +257,7 @@ function Visit({ tour, onError }: {
     resume.current = false;
     controls.current?.release();
     setApart(null);
+    setJobs(false);
     setSeat(null);
     setManual(null);
     // After a walk about the address may not change at all.
@@ -254,11 +269,13 @@ function Visit({ tour, onError }: {
       return updated;
     }, { replace: true });
   }, [setParams]);
-  const read = useCallback((station: string) => { letGo(); setReading(station); }, [letGo]);
-  const showList = useCallback((part: number) => { did('find'); letGo(); setListed(part); }, [letGo]);
+  const read = useCallback((station: string) => { letGo(); setJobs(false); setReading(station); }, [letGo]);
+  const showList = useCallback((part: number) => { did('find'); letGo(); setJobs(false); setListed(part); }, [letGo]);
+  const showJobs = useCallback(() => { letGo(); setListed(null); setReading(null); setJobs(true); }, [letGo]);
   const close = useCallback(() => {
     setReading(null);
     setListed(null);
+    setJobs(false);
     setApart(null);
     if (resume.current) controls.current?.capture();
     resume.current = false;
@@ -297,7 +314,8 @@ function Visit({ tour, onError }: {
   const station = seen?.station ?? null;
   const part = seen?.part ?? 0;
   /** Uses a machine where it stands, or on its own page if its screen and keys are not enough for that. */
-  const sitAt = (id: string) => {
+  const sitAt = (id: string, press?: string) => {
+    if (id === BATCH_MACHINE) { did('sit', id); showJobs(); return; }
     const at = state.part;
     const wantedVm = lineup.find((one) => one.id === id);
     const borrowed = borrows(id);
@@ -312,17 +330,20 @@ function Visit({ tour, onError }: {
     setReading(null);
     setListed(null);
     (document.activeElement as HTMLElement | null)?.blur();
-    setSeat({ part: at, station: id });
+    setSeat({ part: at, station: id, press });
   };
   const takeApart = (one: { part: number; station: string }, unit: Unit) => {
     did('apart', one.station);
     letGo();
     setListed(null);
+    setJobs(false);
     setApart({ part: one.part, station: one.station, unit });
   };
+  useEffect(keepWhatOneCarries, []);
   const readCarried = (carried: Printout) => {
     letGo();
     setListed(null);
+    setJobs(false);
     setManual({ part: state.part, station: '', printed: false, carried });
   };
   const seated = seat !== null || manual !== null;
@@ -334,13 +355,17 @@ function Visit({ tour, onError }: {
     open: (chosen) => {
       if (chosen.kind === 'board') showList(chosen.part);
       else if (chosen.kind === 'away') forget();
-      else if (chosen.kind === 'part') hall.current?.touch.click(chosen.part, chosen.station, chosen.id);
+      else if (chosen.kind === 'part') {
+        hall.current?.touch.click(chosen.part, chosen.station, chosen.id);
+        if (holdsProgram(chosen.station, chosen.id)) sitAt(chosen.station, chosen.id);
+      }
       else if (chosen.kind === 'card') read(chosen.station);
       else if (chosen.kind === 'manual' || chosen.kind === 'paper') {
         const printed = chosen.kind === 'paper';
         if (!printed) did('guide', chosen.station);
         letGo();
         setListed(null);
+        setJobs(false);
         setManual({ part: chosen.part, station: chosen.station, printed });
       }
       else if (chosen.kind === 'apart') takeApart(chosen, chosen.unit);
@@ -357,13 +382,14 @@ function Visit({ tour, onError }: {
       const printout = pocket.snapshot()[number - 1];
       if (printout) readCarried(printout);
     },
-    escape: () => { if (listed !== null || apart || reading !== null) close(); },
+    escape: () => { if (listed !== null || jobs || apart || reading !== null) close(); },
     onCapture: (now) => {
       setHeld(now);
       if (!now) return;
       // With the mouse captured a list or a page could not be clicked, and nothing is left to give it back to.
       resume.current = false;
       setListed(null);
+      setJobs(false);
       setReading(null);
     },
   };
@@ -409,7 +435,8 @@ function Visit({ tour, onError }: {
   const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
   const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
     : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}` : thing.kind === 'paper' ? 'Read the printout'
-      : thing.kind === 'part' ? thing.name : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away' : seenName;
+      : thing.kind === 'part' ? thing.name : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away'
+        : station === BATCH_MACHINE ? `Give ${seenName} a job` : seenName;
   return (
     <div className={`museum${open ? '' : ' is-opening'}${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
       <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seated ? 'pointer' : undefined }} />
@@ -447,6 +474,13 @@ function Visit({ tour, onError }: {
           onClose={close}
         />
       )}
+      {jobs && (
+        <JobDesk
+          onRead={() => page.open({ kind: 'paper', part: state.part, station: BATCH_MACHINE })}
+          onAbout={() => read(BATCH_MACHINE)}
+          onClose={close}
+        />
+      )}
       {/* The thumb may still be on it when another finger opens something. */}
       <ThumbStick onPush={(push) => hall.current?.push(seated || apart || reading !== null ? { ahead: 0, right: 0, run: false } : push)} />
       {apart && hall.current && (
@@ -468,13 +502,13 @@ function Visit({ tour, onError }: {
           station={manual.station}
           printed={manual.printed}
           carried={manual.carried}
-          onBack={printer.putBack}
+          onLeft={printer.leave}
           onFull={() => printer.say(FULL)}
           onLeave={rise}
         />
       )}
-      {open && !seated && !apart && reading === null && listed === null && <Carried onOpen={readCarried} />}
-      {(note || paper) && <p className="museum-pill is-low" role="status">{note || paper}</p>}
+      {open && !seated && !apart && reading === null && listed === null && !jobs && <Carried onOpen={readCarried} />}
+      {note || paper || told ? <p className="museum-pill is-low" role="status">{note || paper || told}</p> : <LeftBehind />}
       {seat && seatVm?.id === PRINTER_STATION && hall.current && canvas.current && (
         <PrinterSeat
           hall={hall.current}
@@ -506,6 +540,7 @@ function Visit({ tour, onError }: {
           canvas={canvas.current}
           part={seat.part}
           vm={seatVm}
+          press={seat.press}
           onLeave={rise}
           onFull={() => enter(seatVm.id)}
         />
@@ -516,7 +551,7 @@ function Visit({ tour, onError }: {
           vm={readVm}
           machine={hardwareOf(tour, readVm.id)}
           brochure={brochureOf(readVm)}
-          onUse={drives(readVm) || borrows(readVm.id) ? () => sitAt(readVm.id) : undefined}
+          onUse={drives(readVm) || borrows(readVm.id) || readVm.id === BATCH_MACHINE ? () => sitAt(readVm.id) : undefined}
           onClose={close}
         />
       )}

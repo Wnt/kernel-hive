@@ -68,6 +68,12 @@ GREETINGS: dict[str, list[str]] = {
         "oh nice, a Sun workstation — that you on Solaris?",
         "hi! is that CDE on Solaris? proper Unix :)",
     ],
+    "octane": ["hey, is that the Octane? love those demos :)", "hi! an SGI Octane — that you on IRIX?"],
+    "o2": ["hey! is that the little blue SGI O2? :)", "hi there — someone on the O2?"],
+    "blade1000": ["hey, someone on the Sun Blade? :)", "hi! that's the Blade 1000, right? proper Unix :)"],
+    "p5550q": ["hey, is that the AIX box? big iron :)", "hi! someone on the IBM?"],
+    "c3700": ["hey, someone on the HP-UX box? :)", "hi! that's the HP workstation, isn't it?"],
+    "ps2m80": ["whoa, a PS/2 online? :)", "hey! is that OS/2 on the big old IBM?"],
     "_default": ["hey! someone's online :)", "hi there — what machine is that?"],
 }
 
@@ -82,6 +88,25 @@ STATION_BLURB: dict[str, str] = {
     "tru64": "a DEC Alpha running Tru64 UNIX",
     "w2kalpha": "a DEC Alpha workstation running Windows 2000",
     "solaris": "a Sun workstation running Solaris 10 with the CDE desktop",
+    "irix": "a Silicon Graphics workstation running IRIX 6.5",
+    "indigo2": "a Silicon Graphics Indigo2 workstation running IRIX 4.0.5",
+    "o2": "a Silicon Graphics O2 workstation running IRIX 6.5",
+    "octane": "a Silicon Graphics Octane graphics workstation running IRIX 6.5",
+    "fuel": "a Silicon Graphics Fuel workstation running IRIX 6.5",
+    "onyx2": "a Silicon Graphics Onyx2 graphics supercomputer running IRIX 6.5",
+    "voyager": "a Sun SPARCstation Voyager, a portable workstation, running Solaris 2.6",
+    "v120": "a Sun Fire V120 server running Solaris 9 with the CDE desktop",
+    "ultra80": "a Sun Ultra 80 workstation running Solaris 7 with the CDE desktop",
+    "ultra45": "a Sun Ultra 45 workstation running Solaris 10",
+    "blade1000": "a Sun Blade 1000 workstation running Solaris 8 with the CDE desktop",
+    "p5550q": "an IBM System p5 550Q server running AIX 5.3 with the CDE desktop",
+    "c3700": "an HP c3700 workstation running HP-UX 11i with the CDE desktop",
+    "proliant380": "a Compaq ProLiant DL380 server running Windows 2000 Server",
+    "g3aio": "a Power Macintosh G3 All-in-One running the classic Mac OS",
+    "g4cube": "a Power Mac G4 Cube running Mac OS X 10.1",
+    "g5": "a Power Mac G5 running Mac OS X 10.4",
+    "xserve": "an Apple Xserve running Mac OS X Server",
+    "ps2m80": "an IBM PS/2 Model 80 running OS/2 2.0",
 }
 
 SYSTEM_PROMPT = """You are {name}, a chat bot that has lived on the internet since 1999. \

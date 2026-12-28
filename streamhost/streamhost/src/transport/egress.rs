@@ -170,6 +170,50 @@ pub(super) fn spawn_lamps(wire: std::sync::Arc<Wire>) {
     });
 }
 
+/// Motions of the drives go out together, so many at a time.
+const DRIVES_EVERY: std::time::Duration = std::time::Duration::from_millis(50);
+
+/// KIND_PARAMS subtype 6 — what the disk drives do (drives.rs), `drives::BYTES` for each motion
+/// after the number of the record. The first one says which motors turn already.
+pub(super) fn spawn_drives(wire: std::sync::Arc<Wire>) {
+    use tokio::sync::broadcast::error::{RecvError, TryRecvError};
+    let (turning, mut rx) = crate::drives::subscribe();
+    tokio::spawn(async move {
+        let mut count = 0u32;
+        let mut motions = turning;
+        loop {
+            if motions.is_empty() {
+                tokio::select! {
+                    next = rx.recv() => match next {
+                        Ok(motion) => motions.push(motion),
+                        Err(RecvError::Lagged(_)) => continue,
+                        Err(RecvError::Closed) => break,
+                    },
+                    () = wire.closed() => break,
+                }
+                tokio::time::sleep(DRIVES_EVERY).await;
+            }
+            loop {
+                match rx.try_recv() {
+                    Ok(motion) => motions.push(motion),
+                    Err(TryRecvError::Lagged(_)) => {}
+                    Err(_) => break,
+                }
+            }
+            let mut buf = Vec::with_capacity(6 + motions.len() * crate::drives::BYTES);
+            buf.extend_from_slice(&[KIND_PARAMS, 6u8]);
+            buf.extend_from_slice(&count.to_le_bytes());
+            for motion in motions.drain(..) {
+                motion.write(&mut buf);
+            }
+            if wire.send(&buf).await.is_err() {
+                break;
+            }
+            count = count.wrapping_add(1);
+        }
+    });
+}
+
 /// KIND_PARAMS subtype 3 — sampled-input frame-trace mark (the return-path
 /// extension, `docs/lab/TRACE-CONTEXT.md` §3.2/§8.1; `trace_session.rs`'s
 /// "RETURN LEG" doc comment). Sent ONLY for the one AU that answers a

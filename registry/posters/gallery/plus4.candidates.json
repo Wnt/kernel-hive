@@ -4,26 +4,26 @@
   "images": [
     {
       "commonsFile": "File:Commodore Plus-4 (T Conté) (angle left).jpg",
-      "alt": "A dark grey Commodore Plus/4 home computer photographed from above and to the left, showing its ribbed top, four function keys and cream keyboard",
-      "caption": "Nothing about it looks like the Commodore 64 it was priced against: a charcoal wedge with a ribbed top, cream keys, four dual-function keys along a colour stripe and a diamond of separate cursor arrows.",
+      "alt": "A black computer with cream keys and a ribbed top, lying at an angle on a white table",
+      "caption": "The last of the four grey keys above the numbers says Help.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore Plus-4 with 1551.jpg",
-      "alt": "A Commodore Plus/4 beside a Commodore 1551 disk drive, with a small power supply and cable between them",
-      "caption": "The Plus/4 with its matching 1551 drive — which connected through the cartridge port rather than the serial bus, and so worked with almost nothing else Commodore sold.",
+      "alt": "A black computer on a grey carpet, with a black disk drive to its right and a cable between them",
+      "caption": "With the 1551 disk drive. The small box on the drive’s cable goes into the back of the computer.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore Plus-4 (T Conté) (keyboard lower right).jpg",
-      "alt": "Close view of the Plus/4's cream keycaps, showing graphics symbols on the key fronts, Flash On and Flash Off legends, and four separate arrow keys arranged as a diamond",
-      "caption": "Graphics characters on the key fronts, in the Commodore tradition — but the four cursor arrows are their own keys here, not a shifted pair, and BASIC gained words like FLASH to reach the hardware directly.",
+      "alt": "A close view of cream keys with small signs on their fronts, and four grey arrow keys",
+      "caption": "The keys marked Flash make the letters on the screen blink.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore Plus-4.jpg",
-      "alt": "A Commodore Plus/4 photographed straight down on a grey background, showing the full keyboard and the commodore plus/4 badge",
-      "caption": "The badge that named the machine: plus/4, for the four applications waiting in ROM. It is the only Commodore home computer whose name is a specification of its software.",
+      "alt": "The black computer with cream keys seen straight from above on a grey carpet",
+      "caption": "The Plus/4 from above. The arrow keys are shaped like arrows.",
       "role": "photo"
     }
   ]

@@ -15,8 +15,8 @@ const PC = Object.fromEntries([
 const VIC = boardFor('vic20')!;
 const HOME = [
   'vic20', 'c64', 'c128', 'plus4', 'pet2001', 'cbm8032', 'cbm2', 'amiga', 'a1000', 'a3000', 'atarist', 'atari800xl', 'apple2e', 'apple2', 'apple2gs', 'zxspectrum', 'zx81', 'sinclairql', 'bbcmicro',
-  'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2', 'macsys1', 'lisa', 'aux', 'macos9', 'sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'solaris', 'nextstep', 'newsos', 'fmtowns', 'alto', 'star', 'daybreak', 'medley', 'perq', 'pdp11', 'its', 'multics', 'mvs38',
-  'g3aio', 'g4cube', 'g5', 'xserve', 'crayconsole', 'besm6', 'cdc6600', 'pdp1', 'pdp7', 'trs80m3',
+  'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2', 'macsys1', 'lisa', 'aux', 'macos9', 'sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'solaris', 'voyager', 'nextstep', 'newsos', 'fmtowns', 'alto', 'star', 'daybreak', 'medley', 'perq', 'pdp11', 'its', 'multics', 'mvs38',
+  'g3aio', 'g4cube', 'g5', 'xserve', 'crayconsole', 'besm6', 'cdc6600', 'pdp1', 'pdp7', 'trs80m3', 'voyager', 'symbolics', 'domainos',
 ];
 const ALL: [string, Board][] = [...Object.entries(PC), ...HOME.map((id): [string, Board] => [id, boardFor(id)!])];
 const MAC_PRO = /^(pad\.equals|vol\.\w+|mute|eject)$/;
@@ -26,12 +26,13 @@ const DEAF: Record<string, RegExp> = {
   riscos3: /^(PrintScreen|ScrollLock|Break|NumLock|Pound|pad\.hash|NumpadDivide)$/, msx2: /^Bar$/, svi728: /^Bar$/, svi738: /^Bar$/, symbos: /^Dead$/, svi328: /^(Select|Print)$/,
   msxturbor: /^(Under|Cancel|Do|Pause|Select|Numpad(Multiply|Add))$/, mpf2: /^(Logo|Reset|fire\.[lr])$/,
   lisa: /^option/, aux: /^(pad\.equals|power)$/, macos9: MAC_PRO, g4cube: MAC_PRO, g5: /^(pad\.equals|vol\.\w+|mute|eject|F16)$/, xserve: /^(pad\.equals|eject|Insert|F1[6-9])$/, g3aio: /^(pad\.equals|power)$/, indyr4400: /^(CapsLock|PrintScreen|Pause)$/,
-  ...Object.fromEntries(['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'solaris'].map((id) => [id, /^(Stop|Again|Props|Undo|Front|Copy|Open|Paste|Find|Cut|Help|blank|sound\.\d)$/])),
+  ...Object.fromEntries(['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'solaris', 'voyager'].map((id) => [id, /^(Stop|Again|Props|Undo|Front|Copy|Open|Paste|Find|Cut|Help|blank|sound\.\d)$/])),
   nextstep: /^(vol|sun)\.|^power$/, newsos: /^(kana|nonconvert|convert|under|do)$/,
   fmtowns: /^(Break|Copy|dictionary|word\..*|line\..*|width|katakana|cancel|nonconvert|convert|do|under|pf\..*|pad\..*)$/,
   daybreak: /^(Numpad\w+|print|pad\.comma)$/, medley: /^(stop|center|print|NumpadDecimal|pad\.comma)$/, pdp11: /^(setup|Break|scroll)$/, its: /^(Break|scroll|repeat|copy|blank\.\d)$/,
   multics: /^(clear|F\d+|transmit|print|auto\.lf|local|erase\.page|tab\.set|(char|line)\.edit|seg\..*|text|attribute|blank\.\d)$/, mvs38: /^(blank\.1|blink|ident|click)$/,
   crayconsole: /^(Break|CapsLock|print|send\..*|back\.tab|tab\..*|line\..*|page\..*|char\..*|clear|protect|block|write\.protect|blank|prog\.[ab])$/,
+  domainos: /^repeat$/,
   besm6: /^(off|on|print|mp|par|ul|blink|erase|[di][lc]|etx|repeat|lock|Home)$/, pdp1: /^margin\.[lr]$/, pdp7: /^(here|repeat|Break)$/,
 };
 const PHONE = { wide: 390, high: 844 };
@@ -70,7 +71,7 @@ describe('the keyboards', () => {
   it.each(ALL)('%s: a phone reaches every key of the real one', (station, board) => {
     const reached = new Set(board.narrow.flatMap(({ keys }) => keys.map(({ id }) => id)));
     // The second key of a pair does what the first does; Gateway's own macro keys do nothing here.
-    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn|^ctrl\.r$|^symbol\.r$|^option\.right$|^tab\.right$/;
+    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn|^ctrl\.r$|^symbol\.r$|^option\.right$|^tab\.right$|^(control|meta|super|hyper)\.r$/;
     expect(board.full.keys.map(({ id }) => id).filter((id) => !reached.has(id) && !doubles.test(id) && !DEAF[station]?.test(id))).toEqual([]);
   });
 
@@ -86,7 +87,7 @@ describe('the keyboards', () => {
       const ups = sent.filter((one) => one[0] === '-').map((one) => one.slice(1)).sort();
       expect(ups, key).toEqual(downs);
       // The emulator of the Commodores hears of a held key when another goes down.
-      const silent = /^macro\.|^way\.5$|^page\.|^Fn|^(shift\.[lr]|ctrl|cbm)$/.test(key) || (/^(its|multics|mvs38|crayconsole|besm6|pdp[17]|trs80m3)$/.test(id) && /^(Shift\w+|ControlLeft|alt)$/.test(key)) || !!DEAF[id]?.test(key);
+      const silent = (!/^(symbolics|domainos)$/.test(id) && /^macro\.|^way\.5$|^page\.|^Fn|^(shift\.[lr]|ctrl|cbm)$/.test(key)) || (/^(its|multics|mvs38|crayconsole|besm6|pdp[17]|trs80m3)$/.test(id) && /^(Shift\w+|ControlLeft|alt)$/.test(key)) || !!DEAF[id]?.test(key);
       expect(downs.length > 0, key).toBe(!silent);
     }
   });
@@ -268,6 +269,26 @@ describe('the number pad', () => {
     for (const station of ['fuel', 'octane', 'win311', 'v120']) expect(pressed(station, 'Numpad7')).toEqual(['+Digit7']);
   });
   it('is the way about where the keyboard has no other', () => { expect(pressed('msdoswin1', 'Numpad7')).toEqual(['+Numpad7']); });
+});
+
+describe('keys of the Symbolics', () => {
+  it('has the signs of the real keyboard behind Shift, not those of a PC', () => {
+    const { control, sent } = line();
+    const sender = boardFor('symbolics')!.sender(() => control);
+    for (const id of ['paren.open', 'shift.l', 'backslash', 'meta.l', 'x']) { sender.press(id); sender.release(id); }
+    expect(sent).toEqual(['+ffcd', '-ffcd', '+ShiftLeft', '+e4', '-e4', '-ShiftLeft', '+AltLeft', '+KeyX', '-KeyX', '-AltLeft']);
+  });
+});
+
+describe('keys of the Apollo', () => {
+  it('stand where the model has them, and are what its emulator knows', () => {
+    const { control, sent } = line();
+    const board = boardFor('domainos')!;
+    expect(board.full.keys).toHaveLength(106);
+    const sender = board.sender(() => control);
+    for (const id of ['shell.cmd', 'next.window', 'pop', 'f0', 'f9', 'delete']) { sender.press(id); sender.release(id); }
+    expect(sent).toEqual(['+F1', '-F1', '+Insert', '-Insert', '+Delete', '-Delete', '+ffca', '-ffca', '+f8', '-f8', '+20ac', '-20ac']);
+  });
 });
 
 describe('keys of the PDP-1', () => {

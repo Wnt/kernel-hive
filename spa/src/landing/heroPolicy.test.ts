@@ -187,7 +187,7 @@ describe('heroPlayable', () => {
 
   it('says what is missing without blaming the visitor', () => {
     expect(heroBlockedLine(caps({ secure: false }))).toMatch(/secure/i);
-    expect(heroBlockedLine(caps({ wt: false, vd: false, rtc: false }))).toMatch(/WebRTC/);
+    expect(heroBlockedLine(caps({ wt: false, vd: false, rtc: false }))).toMatch(/current Safari/);
   });
 });
 

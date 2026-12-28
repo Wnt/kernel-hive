@@ -142,7 +142,7 @@
       "deviceSetId": "freebsd411-current",
       "launcher": "streamhost/stations/freebsd411/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/freebsd411/station.env.fixture",
-      "binary": "/opt/qemu-beos/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off",
       "accel": "kvm",
       "cpu": "host",
@@ -171,13 +171,14 @@
         "reason": "pc-i440fx-11.0 under KVM with -vga std (XFree86 4.4.0 vesa, 1024x768x16), one SCSI disk on an lsi53c895a (FreeBSD sym, real DMA -- 4.11's ata driver gets no bus-master DMA on QEMU's PIIX3 and PIO under KVM is ~150 KB/s) carrying the golden vmstate, ne2k_pci on SLIRP with the loopback X forward 6078->6000 for x11warp; no audio device ; retronet 2026-09-03: a SECOND bridged NIC (e1000 -> guest em0, on tap freebsd411rn0, vmbr-rn, DHCP-reserved 10.99.0.35) for the web + ICQ planes -- e1000 and NOT rtl8139 because 4.11's rl(4) never transmits again after a vmstate restore (after -loadvm the address and routes survive but no frame ever reaches the tap and the bridge fdb never learns the MAC), while em(4) reprograms its rings and transmits immediately; measured and restore-proven 2026-09-03 on a clone, and restrict=on on the slirp backend so the pointer NIC hands the guest no route anywhere"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-beos",
-        "binary": "/opt/qemu-beos/bin/qemu-system-x86_64",
-        "forkCommit": "c5449c80f228befd48de08df7dc7ea598730d2fb",
-        "base": "QEMU 11.0.2 (the same version as the host pve-qemu-kvm 11.0.2-1, so machine type pc-i440fx-11.0 is unchanged)",
-        "configure": "--target-list=x86_64-softmmu --enable-slirp --enable-dbus-display --disable-opengl --disable-werror --disable-tools",
-        "binarySha256": "90baceeb55935aa28c0f7637cb5218cda41bd24413ea870d2637c43415708669",
-        "note": "Same installed build as beos (/opt/qemu-beos); see beos.json for provenance."
+        "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "768bcf7873a13a16934889403ac8afd29510178f6a367538a3893f39bcf284df",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     },
     "bringUpOrder": 85
@@ -216,7 +217,7 @@
       "Kate",
       "KCalc"
     ],
-    "blurb": "FreeBSD 4.11, January 2005: the last release of the 4.x line — the FreeBSD that ran Yahoo!, Hotmail and a generation of ISPs — here with the full KDE 3.3.2 desktop from the release CD, on the i386 it was built for.",
+    "blurb": "A free system for ordinary PCs, with a desktop made by volunteers. There’s a paint program, a text editor and Patience.",
     "notes": "Live streamhost station. Boots straight into a root KDE 3.3.2 session on XFree86 4.4.0 (vesa driver on the emulated VGA, 1024x768x16): Kicker panel, K menu, a Konsole already open, with Konqueror, Kate, KCalc and kdegames a click away. The pointer is absolute because the daemon warps the guest X server itself (x11warp over a loopback SLIRP forward) while clicks and keys ride the PS/2 path. disk.qcow2 is the single block device and carries the golden vmstate. Since 2026-09-03 the station is on the retronet: a second, bridged NIC puts it on the museum's offline 1990s web, and Konqueror opens it from a desktop icon."
   },
   "emulator": {

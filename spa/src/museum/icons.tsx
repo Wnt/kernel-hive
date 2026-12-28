@@ -12,6 +12,9 @@ const PATHS = {
   turn: 'M5 3h7v11H5zM16 5a5 5 0 0 1 4 5M18 8.5l2 2 1.5-2.3M9 18v3h11v-7h-4',
   bag: 'M9 8V6a3 3 0 0 1 6 0v2M5 8h14l1 13H4z',
   back: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  guide: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+  sound: 'M4 9.5v5h4l5 4.5V5L8 9.5zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
+  silent: 'M4 9.5v5h4l5 4.5V5L8 9.5zM17 9.5l5 5M22 9.5l-5 5',
   keyboard: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M8 14.5h8',
 };
 

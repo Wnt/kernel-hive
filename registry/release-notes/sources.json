@@ -106,14 +106,22 @@
           ]
         },
         {
-          "name": "aix432-s3",
-          "what": "the graphical PReP/PowerPC stack the aix432 station is built on: Herv\u00e9 Poussineau's unmerged S3 Trio card forward-ported to 11.0.2 (a console for the firmware), a NEW hw/display/mga.c \u2014 the Matrox behind IBM's GXT130P, the only adapter AIX 4.3 can bind to \u2014 Artyom Tarasenko's lsi53c810/raven AIX fixes, a PS/2 scancode-set-3 ACK fix that unblocks every /dev/lft0 open, and the PREP_TB_FREQ override the genuine IBM 40p boot ROM needs to get past its 601 clock path",
+          "name": "museum",
+          "what": "the one QEMU the stations move to: upstream 11.2.0, LEMU's old machines, the G5 and every patch from the station builds, with the LaserJet's PCI and engine models",
           "pinnedBy": [
+            "registry/stations/rhapsody.json",
+            "registry/stations/voyager.json",
+            "registry/stations/blade1000.json",
             "registry/stations/aix432.json"
           ]
         }
       ],
-      "excludes": []
+      "excludes": [
+        {
+          "branch": "aix432-s3",
+          "why": "aix432 ran on it until the museum branch took its patches in"
+        }
+      ]
     },
     {
       "repo": "Wnt/fs-uae",
@@ -132,15 +140,15 @@
     },
     {
       "repo": "Wnt/iris",
-      "what": "Iris patches for the SGI Indy R4400 station (indyr4400) \u2014 the three host-native planes upstream has no equivalent of",
+      "what": "Iris patches for the SGI stations on Iris (indyr4400, indigo2, o2 and octane now; fuel moves to this branch next) \u2014 the three host-native planes upstream has no equivalent of, absolute pointers, idling and snapshot fixes",
       "branches": [
         {
-          "name": "kh-native-2612",
-          "what": "IFB1 shm frame publisher on the no-window branch, a mamectl/1 input listener, and the snapshot stack exposed as reset verbs, a FIFO audio sink, HAL2 state in snapshots, an idle-park fix for the IP22 idle loop \u2014 plus a dated-nightly toolchain pin",
+          "name": "kernel-hive",
+          "what": "IFB1 shm frame publisher on the no-window branch, a mamectl/1 input listener, and the snapshot stack exposed as reset verbs, a FIFO audio sink, HAL2 state in snapshots, an idle-park fix for the IP22 idle loop, and since 2026-12 the O2, Octane and Fuel work that was kept as patches in this repo \u2014 plus a dated-nightly toolchain pin",
           "pinnedBy": [
             "scripts/build-guests/emulators/build-iris-native.sh"
           ],
-          "pinNote": "the builder's IRIS_FORK_URL/IRIS_FORK_BRANCH pair is the pin; there is no submodule for this fork. Upstream (techomancer/iris, BSD-3) pins `channel = \"nightly\"` with no date, so the fork's rust-toolchain.toml carries the dated pin as well \u2014 the compiler is part of the checkpoint triple (golden + binary + device set are ONE combination), not an incidental build detail."
+          "pinNote": "the builder's IRIS_FORK_URL/IRIS_FORK_BRANCH pair names the branch and IRIS_FORK_PIN the commit; there is no submodule for this fork. Upstream (techomancer/iris, BSD-3) pins `channel = \"nightly\"` with no date, so the fork's rust-toolchain.toml carries the dated pin as well \u2014 the compiler is part of the checkpoint triple (golden + binary + device set are ONE combination), not an incidental build detail."
         }
       ],
       "excludes": []

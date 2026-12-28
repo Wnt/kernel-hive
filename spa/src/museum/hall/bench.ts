@@ -18,6 +18,8 @@ const WIDEST = tan(38);
 const WALL_ROOM = 0.25;
 const FAR = 9;
 const EYES = 1.6;
+/** No machine lower than this hides anything from above. */
+const LOW = 1;
 const LOOK_S = 1.4;
 /** Seconds from whole to all in parts, and back. */
 const APART_S = 2.6;
@@ -28,6 +30,10 @@ const STEERED_S = 0.7;
 const ASIDE_STEPS = 3;
 /** Seconds in which one that is seen from its back turns round, before anything comes off it. */
 const TURN_S = 2.2;
+/** As high as the rug before a machine: boards laid on the floor lie on it, not under. */
+const RUG = 0.025;
+/** How far to the right and forward one that only stands with a machine comes, when its parts need more room. */
+const JOINED_APART: Record<string, [number, number]> = { mon_xl1200: [0, 0.5], lbpcx: [-0.15, 0], mt32: [-0.15, 0] };
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
 /** Seconds in which a press shows the other side. */
 const OTHER_SIDE_S = 1.6;
@@ -121,8 +127,9 @@ export class Bench {
     });
     this.facing = this.faces(kit.scene, machine, unit);
     this.center.copy(this.boxes[0].getCenter(new Vector3()));
-    // A machine on the floor is as tall as its visitor: looked at from higher up, the lamps would be in the way.
-    if (machine.floor) this.turn.pitch = 0.2;
+    // Most on the floor are as tall as their visitor: looked at from higher up, the lamps would be in the way.
+    // One lower than a table is looked at over the tables.
+    if (machine.floor && this.boxes[0].max.y > LOW) this.turn.pitch = 0.2;
     // What the parts would run into makes room: neighbours and the card.
     const room = this.boxes.reduce((all, box) => all.union(box), new Box3()).expandByScalar(0.04);
     const away = unit.joined ? [] : [machine]; // whose shade goes
@@ -243,12 +250,13 @@ export class Bench {
 
   private lay(t: number) {
     if (!this.kit || !this.machine || !this.unit) return;
-    if (!this.unit.joined) {
+    const { joined } = this.unit;
+    if (!joined || JOINED_APART[joined]) {
       const gone = smooth(Math.min(1, t / (this.lead || ASIDE_STEPS)));
-      const [right, forward, turn] = this.machine.aside;
+      const [right, forward, turn] = joined ? [...JOINED_APART[joined], 0] : this.machine.aside;
       const [x, y, z] = this.unit.pos ?? [0, 0, 0];
       this.kit.scene.rotation.y = (this.unit.rotY ?? 0) + turn * gone;
-      this.kit.scene.position.set(x + right * gone, y, z + forward * gone);
+      this.kit.scene.position.set(x + right * gone, y + (this.machine.floor && !joined ? RUG * gone : 0), z + forward * gone);
     }
     this.kit.set(Math.max(0, t - this.lead));
     this.spin(this.kit.scene);

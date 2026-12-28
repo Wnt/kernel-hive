@@ -165,7 +165,7 @@
       "boot": "c",
       "extraArgs": "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0 -loadvm golden",
       "accel": "kvm",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-ninefront",
         "-enable-kvm -m 1024 -smp 2",
@@ -180,7 +180,7 @@
         "-pidfile /data/vms/streamhost/stations/ninefront/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-q35-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -221,7 +221,7 @@
     "year": 2026,
     "lineage": "Plan 9 from Bell Labs",
     "arch": "x86_64",
-    "ramMB": 512,
+    "ramMB": 1024,
     "era": "2020s",
     "accent": "#c9c05b",
     "eraSoftware": [
@@ -240,7 +240,7 @@
       "rio windows",
       "sam"
     ],
-    "blurb": "Bell Labs’ successor to Unix, still alive — everything is a file, over the network."
+    "blurb": "Write in the text editor, draw something in paint, or play a round of Mines while the cat keeps time."
   },
   "emulator": {
     "family": "QEMU",

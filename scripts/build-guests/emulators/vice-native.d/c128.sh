@@ -49,19 +49,17 @@ VICE_ROM_REQUIRED=(
 # root, and host-native there is no root, so the emulated screen simply IS the
 # stream — the same glyph size the visitor has always seen, at a quarter of the
 # encode cost of the 1712x1152 doubled surface.
-VICE_GATE_ARGS=(-pal -80col)
+VICE_GATE_ARGS=(-pal -80col -VDCfilter 0 -VICIIfilter 0)
 # WITHOUT THIS THE GATE MEASURES THE VICII. See the header.
 VICE_GATE_SHM_CHIP=VDC
 # MEASURED off the shm mapping 2026-08-17: 1 972 288 B = 64 + 856*576*4.
 VICE_GEOM_EXPECT=856x576
-# A DARK machine: cyan text on black. Measured 8 719 lit and 11 263 non-dominant
+# A DARK machine: cyan text on black. Measured 5 272 pixels of ink in 2 colours
 # on a 493 056-pixel surface — a scene that fills under 3 % of the frame, which
 # is why an absolute floor works here and a percentage-of-frame one would not.
-# Floors at ~60 % of measured. The two are not redundant: "lit" counts pixels
-# over the brightness threshold, "non-dominant" also counts the blend pixels
-# around every glyph.
-VICE_GATE_FLOOR=5000
-VICE_GATE_INK_FLOOR=6500
+# Floors at ~60 % of measured.
+VICE_GATE_FLOOR=3100
+VICE_GATE_INK_FLOOR=3100
 VICE_GATE_CYCLES=20000000
 # Position gate, the cbm2 pattern: measured ink bbox rows 93..203, cols
 # 111..584 — the four banner lines, the READY. prompt, and the cursor on the

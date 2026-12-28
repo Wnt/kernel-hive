@@ -36,7 +36,7 @@ from __future__ import annotations
 
 DEVICE_FLAGS = ("-device", "-drive", "-netdev", "-chardev")
 MACHINE_FLAGS = (
-    "-machine", "-cpu", "-smp", "-m", "-accel", "-bios", "-vga", "-global",
+    "-machine", "-cpu", "-smp", "-m", "-accel", "-bios", "-L", "-vga", "-global",
     "-display", "-audiodev", "-rtc", "-boot", "-k", "-rom", "-object",
 )  # fmt: skip
 # `-serial` names a BACKEND, not a device: the port comes from the machine type,

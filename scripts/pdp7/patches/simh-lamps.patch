@@ -1,7 +1,8 @@
-diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
---- a/PDP18B/pdp18b_cpu.c	2026-12-26 22:11:24
-+++ b/PDP18B/pdp18b_cpu.c	2026-12-26 22:23:17
-@@ -573,6 +573,154 @@
+diff --git a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
+index 7ae54a0..c0854d7 100644
+--- a/PDP18B/pdp18b_cpu.c
++++ b/PDP18B/pdp18b_cpu.c
+@@ -573,6 +573,158 @@ DEVICE cpu_dev = {
      NULL, NULL, NULL
      };
  
@@ -32,6 +33,7 @@ diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
 +    } LAMPS;
 +
 +extern UNIT tti_unit, ptr_unit, ptp_unit;
++extern uint32 kh_lamps (void);                          /* pdp18b_g2tty.c: the display beside the console */
 +
 +static LAMPS *lamps = NULL;
 +static int32 lamp_left = 0;                             /* cycles to the next sample */
@@ -65,7 +67,10 @@ diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
 +    X (8, 8, "ptp_act", sim_is_active (&ptp_unit) != 0) \
 +    X (8, 9, "ptp_flag", TST_INT (PTP) != 0) \
 +    X (9, 0, "tt_buffer:7-0", tti_unit.buf & 0377) \
-+    X (9, 8, "tt_flag", TST_INT (TTI) != 0)
++    X (9, 8, "tt_flag", TST_INT (TTI) != 0) \
++    X (10, 0, "button:7-0", kh_lamps () & 0377) \
++    X (10, 8, "scope", (kh_lamps () >> 8) & 1) \
++    X (10, 9, "strikes:0-3", kh_lamps () >> 9)
 +
 +static void lamp_open (void)
 +{
@@ -156,7 +161,7 @@ diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
  t_stat sim_instr (void)
  {
  int32 api_int, api_usmd, skp;
-@@ -583,6 +731,7 @@
+@@ -583,6 +735,7 @@ t_stat reason;
  if (build_dev_tab ())                                   /* build, chk tables */
      return SCPE_STOP;
  PC = PC & AMASK;                                        /* clean variables */
@@ -164,7 +169,7 @@ diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
  LAC = LAC & LACMASK;
  MQ = MQ & DMASK;
  reason = 0;
-@@ -621,6 +770,7 @@
+@@ -621,6 +774,7 @@ while (reason == 0) {                                   /* loop until halted */
          memm = 1;                                       /* extend on */
          emir_pending = trap_pending = 0;                /* emir, trap off */
          usmd = usmd_buf = 0;                            /* user mode off */
@@ -172,7 +177,7 @@ diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
          Write (0, MB, WR);                              /* save in 0 */
          PC = 2;                                         /* fetch next from 2 */
          }
-@@ -634,6 +784,7 @@
+@@ -634,6 +788,7 @@ while (reason == 0) {                                   /* loop until halted */
          memm = 0;                                       /* extend off */
          emir_pending = rest_pending = 0;                /* emir, restore off */
          usmd = usmd_buf = 0;                            /* user mode off */
@@ -180,7 +185,7 @@ diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
          Write (0, MB, WR);                              /* physical write */
          PC = 1;                                         /* fetch next from 1 */
          }
-@@ -1703,6 +1854,7 @@
+@@ -1703,6 +1858,7 @@ while (reason == 0) {                                   /* loop until halted */
  
  /* Simulation halted */
  
@@ -188,7 +193,7 @@ diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
  iors = upd_iors ();                                     /* get IORS */
  pcq_r->qptr = pcq_p;                                    /* update pc q ptr */
  return reason;
-@@ -1765,12 +1917,14 @@
+@@ -1765,12 +1921,14 @@ ma = ma & AMASK;
  if (MEM_ADDR_OK (ma))
      *dat = M[ma] & DMASK;
  else *dat = 0;
@@ -203,10 +208,11 @@ diff --color -u -r a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
  if (MEM_ADDR_OK (ma))
      M[ma] = dat & DMASK;
  return MM_OK;
-diff --color -u -r a/PDP18B/pdp18b_defs.h b/PDP18B/pdp18b_defs.h
---- a/PDP18B/pdp18b_defs.h	2026-12-26 22:11:24
-+++ b/PDP18B/pdp18b_defs.h	2026-12-26 22:11:24
-@@ -570,4 +570,16 @@
+diff --git a/PDP18B/pdp18b_defs.h b/PDP18B/pdp18b_defs.h
+index 1122860..c61d9e7 100644
+--- a/PDP18B/pdp18b_defs.h
++++ b/PDP18B/pdp18b_defs.h
+@@ -570,4 +570,16 @@ extern const int32 asc_to_baud[128];
  extern const char baud_to_asc[64];
  extern const char fio_to_asc[64];
  
@@ -223,10 +229,11 @@ diff --color -u -r a/PDP18B/pdp18b_defs.h b/PDP18B/pdp18b_defs.h
 +#endif
 +
  #endif
-diff --color -u -r a/PDP18B/pdp18b_rb.c b/PDP18B/pdp18b_rb.c
---- a/PDP18B/pdp18b_rb.c	2026-12-26 22:11:24
-+++ b/PDP18B/pdp18b_rb.c	2026-12-26 22:11:24
-@@ -264,6 +264,7 @@
+diff --git a/PDP18B/pdp18b_rb.c b/PDP18B/pdp18b_rb.c
+index f25f3e7..f1c9f49 100644
+--- a/PDP18B/pdp18b_rb.c
++++ b/PDP18B/pdp18b_rb.c
+@@ -264,6 +264,7 @@ do {
          }
      else if (MEM_ADDR_OK (rb_ma))                       /* read, valid addr? */
          M[rb_ma] = fbuf[rb_da];                         /* read word */
@@ -234,10 +241,11 @@ diff --color -u -r a/PDP18B/pdp18b_rb.c b/PDP18B/pdp18b_rb.c
      rb_wc = (rb_wc + 1) & 0177777;                      /* incr word count */
          rb_ma = (rb_ma + 1) & AMASK;                    /* incr mem addr */
      rb_da = rb_da + 1;                                  /* incr disk addr */
-diff --color -u -r a/PDP18B/pdp18b_stddev.c b/PDP18B/pdp18b_stddev.c
---- a/PDP18B/pdp18b_stddev.c	2026-12-26 22:11:24
-+++ b/PDP18B/pdp18b_stddev.c	2026-12-26 22:11:24
-@@ -451,6 +451,7 @@
+diff --git a/PDP18B/pdp18b_stddev.c b/PDP18B/pdp18b_stddev.c
+index fd23ab8..e27eda7 100644
+--- a/PDP18B/pdp18b_stddev.c
++++ b/PDP18B/pdp18b_stddev.c
+@@ -451,6 +451,7 @@ clk_task_upd (FALSE);                                   /* update task timer */
  #endif
  if (clk_state) {                                        /* clock on? */
      M[7] = (M[7] + 1) & DMASK;                          /* incr counter */
@@ -245,10 +253,11 @@ diff --color -u -r a/PDP18B/pdp18b_stddev.c b/PDP18B/pdp18b_stddev.c
      if (M[7] == 0)                                      /* ovrflo? set flag */
          SET_INT (CLK);
      }
-diff --color -u -r a/sim_timer.c b/sim_timer.c
---- a/sim_timer.c	2026-12-26 22:11:24
-+++ b/sim_timer.c	2026-12-26 22:11:24
-@@ -2038,6 +2038,15 @@
+diff --git a/sim_timer.c b/sim_timer.c
+index 8a48265..133cb31 100644
+--- a/sim_timer.c
++++ b/sim_timer.c
+@@ -2038,6 +2038,15 @@ sim_throt_inst_start = sim_gtime ();
  _sim_timer_adjust_cal ();
  }
  
@@ -264,10 +273,11 @@ diff --color -u -r a/sim_timer.c b/sim_timer.c
  /* Run through all timers and adjust the calibration for each */
  /* one that is running to reflect the throttle rate */
  static void _sim_timer_adjust_cal(void)
-diff --color -u -r a/sim_timer.h b/sim_timer.h
---- a/sim_timer.h	2026-12-26 22:11:24
-+++ b/sim_timer.h	2026-12-26 22:11:24
-@@ -130,6 +130,7 @@
+diff --git a/sim_timer.h b/sim_timer.h
+index bb244d6..c1aa682 100644
+--- a/sim_timer.h
++++ b/sim_timer.h
+@@ -130,6 +130,7 @@ t_stat sim_show_idle (FILE *st, UNIT *uptr, int32 val, CONST void *desc);
  void sim_throt_sched (void);
  void sim_throt_cancel (void);
  void sim_throt_retune (uint32 cps);

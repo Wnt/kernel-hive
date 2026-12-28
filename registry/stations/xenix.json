@@ -126,7 +126,7 @@
       "deviceSetId": "xenix-current",
       "launcher": "streamhost/stations/xenix/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/xenix/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-i386",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "isapc",
       "accel": "kvm",
       "cpu": "486",
@@ -148,7 +148,7 @@
         "-pidfile /data/vms/streamhost/stations/xenix/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-i386",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "isapc",
         "accel": "kvm",
         "cpu": "486",
@@ -207,7 +207,7 @@
       "nroff",
       "Microsoft C for Xenix"
     ],
-    "blurb": "Microsoft's own Unix, grown up on the 386 — and the reason your Linux box switches consoles with Alt+F2."
+    "blurb": "Small offices ran several desks from a single PC with this. There are games on it too, such as Hangman and Wanderer."
   },
   "emulator": {
     "family": "QEMU",

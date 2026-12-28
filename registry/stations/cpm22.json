@@ -162,7 +162,7 @@
       "DIR",
       "PIP"
     ],
-    "blurb": "The A> prompt before DOS: CP/M 2.2 on a Z80 Kaypro II, where drive letters, command-line tools and WordStar were already familiar office computing years before the IBM PC won the market.",
+    "blurb": "It was sold as a portable and has no fan, which a reviewer called a blessing for writers who can’t concentrate with a hum beside them.",
     "notes": "Host-native station: MAME's kayproii driver (bios 149c, board 81-110) runs on the host -- drawshm frames, ctlsock keys through the generated keymap, no audio and no network. Boots straight to the CP/M 2.2 (GMv2.72) A> prompt with a period software directory already staged on the boot floppy; WordStar 3.3 is a second floppy (flop2). Keyboard-only exhibit like apple2e/samcoupe/mpf2 -- the Kaypro II's own keyboard is HLE'd via an Intel i8048 MCU (device kayproiikbd), not a CPU-scanned matrix the driver owns directly. MEASURED 2026-09-20: a `DIR` typed cleanly with no drops at 80/80 ms pacing and no KEY_EXCL on the fleet-pinned 0.289 binary; the real-browser proof is the authority for production."
   },
   "emulator": {

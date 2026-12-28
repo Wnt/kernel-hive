@@ -144,7 +144,7 @@
       "deviceSetId": "openvms-decwindows-bridge-xorg",
       "launcher": "streamhost/stations/openvms/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/openvms/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "dual: pc-i440fx-11.0 bridge + pc-q35-11.0 OpenVMS",
       "accel": "kvm",
       "cpu": "host",
@@ -161,7 +161,7 @@
         "captured bridge QMP: $D/qmp.sock; OpenVMS control QMP: $D/openvms-qmp.sock"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "dual: pc-i440fx-11.0 bridge + pc-q35-11.0 OpenVMS",
         "accel": "kvm",
         "cpu": "host",
@@ -197,7 +197,7 @@
     "year": 2024,
     "lineage": "VMS / OpenVMS",
     "arch": "x86_64",
-    "ramMB": 8960,
+    "ramMB": 8192,
     "era": "2020s",
     "accent": "#00a6d6",
     "eraSoftware": [
@@ -213,7 +213,7 @@
       "Clock",
       "Calculator"
     ],
-    "blurb": "The durable VMS lineage on modern x86-64, presented as its classic network-transparent DECwindows Motif desktop.",
+    "blurb": "Banks, railways and stock exchanges have relied on this system, which dates from 1977 and is still being sold.",
     "notes": "A two-VM graphical bridge: OpenVMS supplies MWM and the applications while a private lean-X Debian guest supplies only the captured Xorg scanout and absolute tablet input."
   },
   "emulator": {

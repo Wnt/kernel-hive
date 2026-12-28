@@ -240,7 +240,7 @@
     "year": 2026,
     "lineage": "Mer / MeeGo (Jolla)",
     "arch": "ARM",
-    "ramMB": 2048,
+    "ramMB": 1536,
     "era": "2020s",
     "accent": "#e60d42",
     "eraSoftware": [
@@ -254,7 +254,7 @@
       "Clock",
       "Media"
     ],
-    "blurb": "MeeGo’s heir from Jolla — the gesture-driven Nordic take on the smartphone."
+    "blurb": "A Finnish system for phones, worked by swiping. The museum’s copy is out of order at present."
   },
   "emulator": {
     "family": "QEMU",

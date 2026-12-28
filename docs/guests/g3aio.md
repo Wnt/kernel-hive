@@ -16,8 +16,8 @@ G3AIO_STAGING=<disk, ROM, settings> G3AIO_ASSETS=<assets> scripts/build-guests/t
 
 The live assets are `/data/vms/streamhost/assets/g3aio`: `bin/dingusppc` and `media/`, 115 MB on the disk.
 The shipped binary was built in a Debian 13 container for amd64 with AVX2 (needs glibc 2.38 and `libsdl2-2.0-0`;
-SHA-256 `70afbbc393777a2e8d9dc7abc94ae2e877e5f45cf8774fc69024e00f4362d310`). Its profile came from an arm64 build of the same source.
-It has the Ethernet. Until it is installed the live asset is the build before it, `fdeb432f…6134035`.
+SHA-256 `9d4bbb12f240216544bfa8db529de7ec1b0b5c787db2d3024f84ade394b1f59c`). Its profile is a boot on amd64.
+It has the lamps of the drives. Until it is installed the live asset is the build before it, `70afbbc3…f4362d310`.
 
 | File | From (archive.org item) | SHA-256 |
 |---|---|---|
@@ -52,6 +52,9 @@ other printer, 10/100 Ethernet, Iomega and UDF extensions went off in the same h
 - **Picture**: IFB1 to `fb.shm`, only the rows that changed. **Sound**: 48 kHz stereo to a FIFO.
 - **Keys and pointer**: `vicectl/1` on `ctl.sock`. The pointer is absolute: the patch writes Mac OS's own low-memory
   variables (`MTemp`, `RawMouse`, `CrsrNew`), so the arrow is where the visitor's is.
+- **Lamps**: the verb `LAMPS` on the same socket. After it the emulator says `EV LAMP hd 1` or `cd 1` when a drive reads
+  or writes, `0` when it has rested for 60 ms, and `EV DRIVE` with the place on the disk (docs/lab/DRIVE-SOUNDS.md).
+  A boot is about 1,000 moves. A reset closes the socket, and the streamhost asks again.
 - **Clock**: the guest counts instructions, and the patch holds that count to the host's clock. `DPPC_PACE=5` is 31 million
   instructions a second; 4 is twice that, which a core of the museum's server cannot keep up with. While it boots it runs
   as fast as it can and is black, deaf and silent.

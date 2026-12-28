@@ -11,9 +11,12 @@ import type { LampWords } from '../../three/streamClient/lamps';
 import { Display, DISPLAY } from './display';
 import { panelOf, type Panel } from './lightPanels';
 import { asItIs } from './picture';
+import { inSight } from './shown';
+import { TapeRun } from './tapeRun';
+import { Pace, Turner, type Turning } from './turner';
 
 type Three = [number, number, number];
-interface About {
+interface About extends Turning {
   on?: string;
   name?: string;
   open?: { move?: Three; axis?: Three; deg?: number; time?: number };
@@ -22,6 +25,8 @@ interface About {
   rides?: string;
   works?: string;
   press?: Three;
+  /** How a button turns when it is pressed: axis and degrees. */
+  tilt?: { press?: [...Three, number] };
 }
 /** What the machine is doing now: whether it is on, and what its emulator tells of it. */
 export interface State { on: boolean; words: LampWords | null; beat?: boolean; model?: string; panel?: Panel | null }
@@ -33,6 +38,7 @@ const LAMP = /^lamp_(.+)$/;
 const ARM = /_arm$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
+const LEVER = /^lever_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
 const STEADY = new RegExp(`^(${[
   'power|monitor|mains|run|supply(_\\d+)?|diag_\\d+|link|lan_link|switch|ready|online|select|std|column|mouse|source_0',
@@ -42,6 +48,7 @@ const STEADY = new RegExp(`^(${[
 const RUNS: Record<string, RegExp> = {
   star8010: /^mp_([0-6]|[7-9]|1[0-24-9]|2[1-6])$/,
   gt40: /^data_\d+$/,
+  dn3500: /^(pwr|a|d)$/, // as in a photo of a DN3000 at its login picture
 };
 /** One moment of a machine that no station runs, by the name of the model: the lamps that a photo of it at work shows lit. */
 const MOMENT: Record<string, RegExp> = {
@@ -87,6 +94,14 @@ export function isLit(name: string, { on, words, beat = true, model = '', panel 
   const value = words.bits?.[register];
   if (value !== undefined) return Math.floor(value / 2 ** Number(bit)) % 2 === 1; // more bits than >> takes
   return words.on.includes(name === 'hd_0' ? 'hd' : TRAFFIC.test(name) ? 'net' : name);
+}
+
+/** How a lever stands, by its whole name, on a machine that tells of its switches; undefined where it does not. */
+function standsUp(id: string, { has, on, bits }: LampWords): boolean | undefined {
+  if (has.includes(id)) return on.includes(id);
+  const [, row, bit] = BIT.exec(id) ?? [];
+  const value = bits?.[row];
+  return value === undefined ? undefined : Math.floor(value / 2 ** Number(bit)) % 2 === 1;
 }
 
 /** Puts copies of a model's lamps on another one of the same machine, whose own are painted on. */
@@ -190,7 +205,13 @@ interface Part {
   /** How far open, or down for a button, from 0 to 1, and where it is going. */
   share: number;
   goal: number;
+  /** How the machine itself said last that a lever stands. */
+  told?: boolean;
 }
+
+/** What is different: something is on its way, or only other lamps are lit. That is one new picture and no
+ *  motion, for which the hall would be drawn less finely (picture.ts). */
+interface Change { moved: boolean; lit: boolean }
 
 /** The lamps and moving parts of one model. */
 class Live {
@@ -198,12 +219,21 @@ class Live {
   /** Those that stay where they are, and those on each part that moves. */
   private lamps: Lamps[];
   private display: Display | null;
+  private turners: (Turner | TapeRun)[] = [];
+  private pace = new Pace();
 
   constructor(readonly model: Object3D, private name: string) {
     model.updateMatrixWorld(true);
     this.panel = panelOf(name);
     const named: Object3D[] = [];
     model.traverse((node) => { if (LAMP.test(node.name) || OPENS.test(node.name) || BUTTON.test(node.name)) named.push(node); });
+    if (this.panel?.turnOf) {
+      model.traverse((node) => {
+        const about = read(node);
+        if (about.runs) this.turners.push(new TapeRun(node, about.runs));
+        else if (about.spins || about.slides) this.turners.push(new Turner(node, about));
+      });
+    }
     this.parts = named.filter(({ name }) => !LAMP.test(name)).map((node): Part => {
       const box = new Box3();
       const frame = node.matrixWorld.clone().invert();
@@ -234,7 +264,7 @@ class Live {
     this.display = glass instanceof Mesh ? new Display(glass) : null;
   }
 
-  get empty() { return !this.parts.length && !this.lamps.length && !this.display; }
+  get empty() { return !this.turners.length && !this.parts.length && !this.lamps.length && !this.display; }
 
   private state: State = { on: false, words: null };
   private clock = 0;
@@ -249,7 +279,11 @@ class Live {
 
   private beat(dt: number) {
     if (!this.state.on) return false;
-    if (this.panel) return this.panel.play(dt) && this.light(this.state);
+    const { panel } = this;
+    if (panel) {
+      const lit = panel.play(dt) && this.light(this.state);
+      return (this.pace.due(dt) && this.turners.map((one) => one.show(panel)).includes(true)) || lit;
+    }
     if (!this.lamps.some(({ beats }) => beats)) return false;
     this.clock = (this.clock + dt) % (2 * BEAT_S);
     return this.light(this.state);
@@ -296,6 +330,30 @@ class Live {
     if (target?.about.open) this.move(target, target.goal ? 0 : 1);
   }
 
+  /** Moves the levers as the switches of the machine stand, which a program can change too; says whether any did.
+   *  One that the visitor has just thrown is there already. */
+  follow(words: LampWords | null) {
+    let moved = false;
+    for (const part of this.parts) {
+      const up = words && LEVER.test(part.id) ? standsUp(part.id, words) : undefined;
+      if (up === part.told) continue;
+      part.told = up;
+      if (up === undefined || part.goal === Number(up)) continue;
+      this.move(part, Number(up));
+      moved = true;
+    }
+    return moved;
+  }
+
+  /** Where a part is hit, in the hall, and how wide that place is on its narrow side, in metres. */
+  room(id: string) {
+    const part = this.parts.find((one) => one.id === id);
+    if (!part) return null;
+    const { box, node } = part;
+    const size = box.getSize(new Vector3()).multiply(node.getWorldScale(new Vector3()));
+    return { at: box.getCenter(new Vector3()).applyMatrix4(node.matrixWorld), wide: Math.min(size.x, size.y) };
+  }
+
   /** What stands before a part is opened with it, and what is behind it shut. A door takes its arm along. */
   private move(part: Part, goal: number) {
     part.goal = goal;
@@ -314,13 +372,15 @@ class Live {
 
   shut() {
     for (const part of this.parts) {
-      Object.assign(part, { share: 0, goal: 0 });
+      Object.assign(part, { share: 0, goal: 0, told: undefined });
       this.pose(part);
     }
   }
 
-  update(dt: number): boolean {
-    let moved = this.beat(dt);
+  /** `seen`: its lamps are in the hall for somebody to see, and go on and off. */
+  update(dt: number, seen: boolean): Change {
+    const lit = seen && this.beat(dt);
+    let moved = false;
     for (const part of this.parts) {
       const { about, share, goal } = part;
       if (share === goal) continue;
@@ -332,18 +392,17 @@ class Live {
       if (!about.open && part.share === 1) part.goal = 0; // a button comes up again
       this.pose(part);
     }
-    return moved;
+    return { moved, lit };
   }
 
-  private pose({ node, about: { open, press }, at, turned, share }: Part) {
+  private pose({ node, about: { open, press, tilt }, at, turned, share }: Part) {
     const by = ease(share);
     const way = open?.move ?? press;
     node.position.copy(at);
     if (way) node.position.addScaledVector(new Vector3(...way), by);
     node.quaternion.copy(turned);
-    if (open?.axis) {
-      node.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(...open.axis).normalize(), ((open.deg ?? 0) * by * Math.PI) / 180));
-    }
+    const [x, y, z, deg] = open?.axis ? [...open.axis, open.deg ?? 0] : tilt?.press ?? [1, 0, 0, 0];
+    if (deg) node.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(x, y, z).normalize(), (deg * by * Math.PI) / 180));
     node.updateMatrixWorld(true);
   }
 }
@@ -361,6 +420,7 @@ export class LiveParts {
     const words = this.words.get(machine) ?? null;
     live.light({ on, words });
     for (const drive of words?.open ?? []) live.set(drive, true);
+    live.follow(words);
   }
 
   has(model: Object3D) { return this.made.has(model); }
@@ -375,6 +435,9 @@ export class LiveParts {
 
   private of(machine: object) { return [...this.made.values()].filter((one) => one.machine === machine).map(({ live }) => live); }
 
+  /** What the machine said last. */
+  says(machine: object) { return this.words.get(machine) ?? null; }
+
   /** Says whether anything looks different now. */
   tell(machine: object, on: boolean, words: LampWords | null): boolean {
     const before = this.words.get(machine)?.open ?? [];
@@ -382,7 +445,7 @@ export class LiveParts {
     else this.words.delete(machine);
     let changed = false;
     for (const live of this.of(machine)) {
-      changed = live.light({ on, words }) || changed;
+      changed = [live.light({ on, words }), live.follow(words)].includes(true) || changed;
       // Only what the machine moves itself: a drive the visitor opened stays open.
       for (const drive of new Set([...before, ...words?.open ?? []])) {
         const open = words?.open.includes(drive) ?? false;
@@ -398,15 +461,22 @@ export class LiveParts {
 
   node(model: Object3D, id: string) { return this.made.get(model)?.live.node(id) ?? null; }
 
+  room(model: Object3D, id: string) { return this.made.get(model)?.live.room(id) ?? null; }
+
   about(model: Object3D, id: string) { return this.made.get(model)?.live.tell(id) ?? null; }
 
   click(model: Object3D, id: string) { this.made.get(model)?.live.click(id); }
 
   shut(machine: object) { for (const live of this.of(machine)) live.shut(); }
 
-  update(dt: number) {
-    let moving = false;
-    for (const { live } of this.made.values()) moving = live.update(dt) || moving;
-    return moving;
+  update(dt: number): Change {
+    const all = { moved: false, lit: false };
+    // Models are kept after their room was left, and nobody sees the panels of those.
+    for (const [model, { live }] of this.made) {
+      const { moved, lit } = live.update(dt, inSight(model));
+      all.moved ||= moved;
+      all.lit ||= lit;
+    }
+    return all;
   }
 }

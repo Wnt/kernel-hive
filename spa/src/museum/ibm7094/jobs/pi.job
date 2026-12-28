@@ -1,0 +1,25 @@
+$JOB           PI BY CHANCE
+$EXECUTE       IBJOB
+$IBJOB         GO
+$IBFTC NEEDLE   NODECK
+C     PI BY CHANCE. OF POINTS THROWN AT A SQUARE, PI/4 HIT THE CIRCLE.
+      INTEGER SEED
+      SEED = 1963
+      IN = 0
+      WRITE (6,90)
+      DO 50 K = 1, 40
+      DO 40 N = 1, 1000
+      SEED = MOD(SEED * 3125, 67108864)
+      X = FLOAT(SEED) / 67108864.0
+      SEED = MOD(SEED * 3125, 67108864)
+      Y = FLOAT(SEED) / 67108864.0
+   40 IF (X*X + Y*Y .LE. 1.0) IN = IN + 1
+      L = 1000 * K
+      PI = 4.0 * FLOAT(IN) / FLOAT(L)
+      ERR = PI - 3.14159265
+   50 WRITE (6,91) L, IN, PI, ERR
+      STOP
+   90 FORMAT (13H1PI BY CHANCE /
+     1 40H0  POINTS  IN CIRCLE        PI     ERROR /)
+   91 FORMAT (1X, I8, I11, 2F10.5)
+      END

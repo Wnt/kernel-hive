@@ -1,7 +1,8 @@
 #!/bin/bash
 # Launch station 'ultra80' (slot 247): Solaris 7 with CDE and StarOffice. Kill only by pidfile.
 #
-# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu-2:
+# The emulator is /opt/qemu-museum-2, docs/lab/MUSEUM-QEMU.md. The firmware is still that of the
+# LEMU build the checkpoint was made with, /opt/qemu-lemu-2:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. SPARC64 has no KVM: TCG only.
 # The machine it models is a Sun Ultra 5/10 (sun4u, UltraSPARC-IIi, OpenBoot 3.31),
 # not an Ultra 80; Solaris says SUNW,Ultra-5_10 (docs/guests/ultra80.md).
@@ -12,14 +13,21 @@
 #
 # romsize=16384 belongs to the checkpoint. QEMU rounds the RAM block of the card option ROM to the page of the
 # host: a checkpoint saved with the default size on a Mac (16 KB pages) does not load here, nor the other way round.
+#
+# NETWORK: the retronet only (docs/lab/retronet/STATION-ultra80.md). `-net nic`, not `-device`: that fills the
+# on-board card of the machine (hme0) and gives its address to the IDPROM, where Solaris reads it.
 set -e
 D=/data/vms/streamhost/stations/ultra80
-L=/opt/qemu-lemu-2 # not /opt/qemu-lemu: without patch 0006 an idle Solaris 7 takes a whole core
-QEMU=$L/bin/qemu-system-sparc64
+L=/opt/qemu-lemu-2 # firmware
+QEMU=/opt/qemu-museum-2/bin/qemu-system-sparc64
 DISK=$D/disk.qcow2 # overlay on assets/ultra80/ultra80-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock" "$D/ptr.sock"
+# The real MAC is box-local; the committed one is a placeholder. It is in the checkpoint, and in the IDPROM.
+RN_ULTRA80_MAC="$(sed -n 's/^RN_ULTRA80_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1)"
+RN_ULTRA80_MAC="${RN_ULTRA80_MAC:-02:00:00:00:00:cd}"
+"$D/rn-tapnet.sh" up
 LOADVM=""
 if "$L/bin/qemu-img" snapshot -l "$DISK" 2>/dev/null | grep -qw golden; then
   LOADVM="-loadvm golden -S"
@@ -32,7 +40,8 @@ nohup kh-emu-run ultra80 -- "$QEMU" -L "$L/share/qemu" \
   -prom-env output-device=screen:r1280x1024x76 \
   -display dbus,p2p=on -audio none \
   -drive file=$DISK,if=none,id=hd,format=qcow2,cache=writeback,aio=threads -device ide-hd,drive=hd,bus=ide.0,unit=0 \
-  -nic user,model=sunhme,hostname=ultra80,restrict=on -boot c \
+  -netdev tap,id=rn0,ifname=ultra80rn0,script=no,downscript=no \
+  -net nic,model=sunhme,netdev=rn0,macaddr="$RN_ULTRA80_MAC" -boot c \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
   -device kh-ptr,chardev=ptr0 \

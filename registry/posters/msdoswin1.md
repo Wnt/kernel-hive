@@ -1,30 +1,25 @@
 ---
-title: MS-DOS 6.22 + Windows 1.0
-subtitle: 1985–1994 · Microsoft PC
+title: Windows 1.01
+subtitle: 1985 · Microsoft
+facts:
+  - Year: 1985
+  - Family: Microsoft Windows
+  - Processor: Intel x86
+  - Memory: 16 MB
+  - System: Windows 1.01 on MS-DOS 6.22
+  - Programs: Paint, Write, Reversi
+  - Web browser: None
 hero: /posters/msdoswin1/desktop.webp
 images:
   - src: /posters/msdoswin1/desktop.webp
-    alt: Gallery menu and command prompt in an MS-DOS text display
-    caption: MS-DOS 6.22 at the command line, with Windows 1.01 available as a program layered above it.
+    alt: A white window titled MS-DOS Executive with a blue title bar, a yellow menu bar and two columns of file names, above a green strip
+    caption: The names that end in .EXE are programs, and a double-click opens them.
 ---
-## Origins
 
-Microsoft’s disk operating system became the foundation of the IBM PC software market after the IBM Personal Computer appeared in 1981. MS-DOS exposed disks through drive letters, launched one principal program at a time, and made the `C:\>` prompt a defining image of business computing. Version 6.22, released in 1994, was a mature endpoint: it bundled memory managers, disk tools, an editor, QBASIC, and compression-related utilities for a vast installed base.
+This is the first Windows that you could buy in a shop, and it got there more than a year and a half late. Microsoft had promised it for April 1984. At the end of that year it still wasn't finished, four product managers had come and gone, and Steve Ballmer offered the job to Tandy Trower.
 
-Windows 1.0 belongs to a much earlier moment. Microsoft had shown a version of it at a November 1983 press event, under the working name *Interface Manager*, so by the time it actually shipped in November 1985 the two-year gap had already earned it a skeptical nickname — vaporware. It ran above DOS and supplied a mouse-driven graphical environment with tiled windows, menus, the MS-DOS Executive, Paint, Write, Calculator, and other accessories. Applications could share the screen and cooperate within a common interface, but windows did not overlap. Hardware limits and a small software library kept the first release from immediate dominance.
+Trower had just been told off by Bill Gates about another product. A colleague who had already refused the job dropped in to say that it would be a bad career move. Trower suspected that he was being set up to fail, so that Microsoft could sack him, and he told Gates and Ballmer so. They laughed loudly and said the offer was genuine.
 
-## Significance
+He was given six months from January 1985. The team worked through the summer, usually seven days a week, until the programmer responsible for how Windows uses memory reported a serious fault. That part had to be rewritten, and the testing done so far was worthless. An early edition went out to journalists and software companies to keep a promise of Ballmer's, which is why the finished product, in November, was numbered 1.01.
 
-Seen together, DOS 6.22 and Windows 1.01 reveal how Microsoft’s graphical platform began as an optional layer rather than a replacement operating system. DOS remained responsible for booting, files, devices, and compatibility; typing `WIN` entered a visual environment and exiting returned to the prompt. That relationship persisted through later Windows generations even as the graphical layer became the ordinary face of the PC.
-
-Windows 1.0 established APIs and design habits that later releases would transform. Its tiled constraint, menu bars, control panel, and executable applications are historically distant from Windows 95, yet they occupy the same lineage. The pairing also resists a misleading single-date label: software from 1985 can remain usable on a 1994 DOS installation because compatibility was central to the platform’s value.
-
-## What you're looking at
-
-Windows 1.01 can be launched from the DOS prompt, replacing the console with its blue-and-white tiled desktop. The console is the environment in which Windows was installed, invoked, and understood: one program among the files of a DOS machine.
-
-## Legacy
-
-MS-DOS supplied the compatibility bedrock on which the PC industry expanded, while Windows gradually supplied its shared visual language. Their layered relationship shaped application design and user expectations for more than a decade. This combined display preserves the hinge between those histories—the command prompt still sovereign, with the future desktop waiting behind a three-letter command.
-
-DOS 6.22 was the last of the separately sold consumer MS-DOS: in 1994 Microsoft announced that the desktop would no longer ship with a separately supported DOS, and two months after 6.22 shipped, a programmer named Jim Hall proposed the free successor that became FreeDOS — the other DOS in this hall.
+Notepad, Calculator and the board game Reversi were first written as examples for programmers. In Reversi, you play red against the computer's blue. The menus work a little differently from today's: they stay open only while you hold the mouse button down.

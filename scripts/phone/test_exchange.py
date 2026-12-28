@@ -29,7 +29,7 @@ class FakeModem:
     def __init__(self, number=""):
         self.number, self.now, self.log = number, 0, []
         self.mode, self.wait, self.call, self.offhook = "cmd", None, None, False
-        self.out, self.cmds, self.events = [], [], []
+        self.out, self._cmds, self.events = [], [], []
         self.s, self.rings = [0] * 16, 0
         self.stats = {"frames_in": 0}
         self.got, self.typed = bytearray(), bytearray()
@@ -40,7 +40,7 @@ class FakeModem:
     def _dial(self, rest):
         self.offhook, self.call, self.mode = True, "dialling", "wait"
         self.wait = {"kind": "dial", "until": 90}
-        self.cmds += ["at=0 set answer busy", "at=1 ring 0 cng"]
+        self._cmds += ["at=0 set answer busy", "at=1 ring 0 cng"]
         return "async"
 
     def _start_rx(self, mod, hdlc):
@@ -56,12 +56,12 @@ class FakeModem:
 
     def _hangup(self):
         self.offhook, self.call, self.mode, self.wait = False, None, "cmd", None
-        self.cmds.append("at=2 hangup")
+        self._cmds.append("at=2 hangup")
 
     def _result(self, word):
         self.out.append(word)
 
-    def _note(self, what):
+    def _note(self, what, **kw):
         self.log.append(what)
 
     def _queue_tx(self):
@@ -69,14 +69,23 @@ class FakeModem:
         self._send_tx()
 
     def _send_tx(self):
-        self.cmds.append("sent")
+        self._cmds.append("sent")
+
+    def _tx_data(self, got):
+        self.tx["data"] += got
+
+    def _tx_start_time(self):
+        return max(self.now, self.line_end)
+
+    def _cmd(self, t, text):
+        self._cmds.append(f"at={t} {text}")
 
     def _tx_done(self, t):
         self.done.append(t)
         self.mode, self.wait = "cmd", None
 
     def take_cmds(self):
-        c, self.cmds = self.cmds, []
+        c, self._cmds = self._cmds, []
         return c
 
     def take_out(self):
@@ -92,13 +101,15 @@ class FakeModem:
         self.typed += data
 
     def tick(self, now):
-        pass
+        self.now = max(self.now, now)
 
     def drop(self, now):
         self.call = None
 
 
 class FakeUnit:
+    station = "printer"
+
     def __init__(self, number="408 555 0150", dialled=""):
         self.number, self.sent, self.dialled, self.pending = number, [], dialled, []
 
@@ -185,7 +196,7 @@ class SlowPrinter(unittest.TestCase):
     def test_a_repeat_waits_for_the_answer_instead_of_covering_it(self):
         self.ask(self.EOP, 0)
         self.ask(self.EOP, 1_400_000_000)
-        self.assertEqual((self.m.cmds, self.m.wait["kind"], self.m.out), (["sent"], "held", []))
+        self.assertEqual((self.m._cmds, self.m.wait["kind"], self.m.out), (["sent"], "held", []))
         self.m.unit_frames.append("MCF")
         self.m.tick(1_500_000_000)
         self.assertEqual((self.m.out, self.m.mode, self.m.unit_frames), (["OK"], "cmd", ["MCF"]))
@@ -204,6 +215,12 @@ class SlowPrinter(unittest.TestCase):
             with unittest.mock.patch("time.monotonic", return_value=100.0):
                 self.m._answer()
             self.assertEqual(self.m.xoff_until, 100.0 + wait if late else 0.0)
+
+    def test_a_command_said_twice_is_no_part_of_the_frame(self):
+        for heard in (b"AT+FTH=3\r", b"AT+FTH=3\rAT+FTH=3\r", b""):
+            self.m._asked = None
+            self.ask(heard + self.EOP, 0)
+            self.assertEqual(self.m.tx["frames"], [self.EOP])
 
     def test_a_line_of_one_page_says_so(self):
         for one_page, said in ((False, 0x4F), (True, 0x2F)):
@@ -229,13 +246,13 @@ class SlowPrinter(unittest.TestCase):
     def test_a_question_nobody_answered_is_asked_again(self):
         self.ask(self.EOP, 0)
         self.ask(self.EOP, 6_000_000_000)
-        self.assertEqual(self.m.cmds, ["sent", "sent"])
+        self.assertEqual(self.m._cmds, ["sent", "sent"])
 
     def test_the_same_words_after_an_answer_are_a_new_question(self):
         self.ask(self.EOP, 0)
         self.m.stats["frames_in"] = 1
         self.ask(self.EOP, 1)
-        self.assertEqual(self.m.cmds, ["sent", "sent"])
+        self.assertEqual(self.m._cmds, ["sent", "sent"])
 
 
 class Rings(unittest.TestCase):
@@ -253,7 +270,7 @@ class Rings(unittest.TestCase):
         for command in ("ATH0", "ATZ"):
             m.call, m.offhook = "ringing-in", False
             m._exec_line(command)
-            self.assertEqual((m.call, m.cmds), ("ringing-in", []))
+            self.assertEqual((m.call, m._cmds), ("ringing-in", []))
         m._hangup()  # the exchange's own: the serial line is gone
         self.assertIsNone(m.call)
         m.call, m.offhook = "up", True
@@ -267,7 +284,7 @@ class DialInParts(unittest.TestCase):
 
     def test_magic_cap_dials_in_two_commands(self):
         self.m._dial("T 555-0150;")
-        self.assertEqual((self.m.out, self.m.mode, self.m.call, self.m.cmds), (["OK"], "cmd", None, []))
+        self.assertEqual((self.m.out, self.m.mode, self.m.call, self.m._cmds), (["OK"], "cmd", None, []))
         self.m._dial("")
         self.assertEqual((self.m.dialled, self.m.mode, self.m.call), ("5550150", "wait", "dialling"))
 
@@ -310,7 +327,17 @@ class Calls(unittest.TestCase):
         self.ex.pump(a)
         self.assertEqual(self.unit.sent, ["at=0 set answer busy", "at=1 ring 0 cng"])
         self.ex.refresh_leases()
-        self.assertEqual(self.leased, ["a"])
+        self.assertEqual(sorted(self.leased), ["a", "printer"])
+
+    def test_a_call_that_never_ends_lets_the_machine_sleep_after_an_hour(self):
+        a = self.lines[0]
+        a.modem._dial("T5550150")
+        self.ex.pump(a)
+        with unittest.mock.patch.object(exchange.time, "monotonic") as clock:
+            for minute in range(180):
+                clock.return_value = 1e6 + minute * 60
+                self.ex.refresh_leases()
+                self.assertEqual("a" in self.ex.awake, minute <= 60, minute)
 
     def test_the_second_caller_gets_busy_and_cannot_touch_the_line(self):
         a, b = self.lines
@@ -364,7 +391,7 @@ class Calls(unittest.TestCase):
         self.ex.poll_unit()
         self.assertEqual(self.lines[1].modem.events, ["state dialling -> ringback"])
         self.assertEqual(self.lines[0].modem.events, [])
-        self.assertEqual(self.leased, ["b"])
+        self.assertEqual(sorted(self.leased), ["b", "printer"])
 
 
 class DirectLine(unittest.TestCase):
@@ -419,6 +446,92 @@ class DirectLine(unittest.TestCase):
         self.assertEqual(self.b.events[1:], ["tx frame ff13fb", "tx off v21", "call cleared by the far end"])
 
 
+class BigPage(unittest.TestCase):
+    """paging.py: a page is on the line while its machine still gives it."""
+
+    LINE = 1200  # bytes a second of V.29 at 9600
+
+    def setUp(self):
+        self.t = 0
+        self.a = exchange.museum_modem(FakeModem)(number="1")
+        self.b = FakeModem()
+        self.a.call = self.b.call = "up"
+        self.p = patch.Patch(self.a, self.b, clock=lambda: self.t)
+        self.start()
+
+    def start(self, **tx):
+        self.a.mode, self.a.wait = "data-tx", None
+        self.a.tx = {"kind": "ftm", "mod": "v29-9600", "short": False, "data": bytearray()} | tx
+
+    def run_for(self, seconds, give=None, rate=0):
+        """The two modems, 20 ms at a time, while the machine gives `rate` bytes a second."""
+        for _ in range(round(seconds / 0.02)):
+            self.t += 20_000_000
+            self.p.advance()
+            if give and not self.a.full():
+                n = round(rate * 0.02)
+                self.a._tx_data(bytes(give[:n]))
+                del give[:n]
+            for cmd in self.a.take_cmds():
+                self.p.command(self.a, cmd)
+
+    def end(self):
+        self.a._queue_tx()
+
+    def test_the_carrier_starts_long_before_the_page_is_here(self):
+        page = bytearray(b"\x21\x43\x65" * 20000)
+        self.run_for(2, page, 5000)
+        self.assertEqual(self.b.events, ["tx on v29-9600 hdlc=0 cts=" + self.b.events[0].split("=")[-1]])
+        self.assertGreater(len(self.b.got), 1000)
+
+    def test_the_far_end_hears_one_carrier_with_every_byte(self):
+        want = bytes(range(1, 256)) * 80
+        page = bytearray(want)
+        self.run_for(16, page, 11000)
+        self.assertEqual((page, self.a.done), (b"", []))
+        self.end()
+        self.run_for(6)
+        self.assertEqual(bytes(self.b.got), want)
+        self.assertEqual([e.split()[1] for e in self.b.events], ["on", "off"])
+        self.assertEqual(len(self.a.done), 1)
+        # Its OK comes within 0.3 s of the last byte.
+        self.assertAlmostEqual(self.a.done[0] / exchange.NS, len(want) / self.LINE, delta=1.0)
+
+    def test_the_machine_is_stopped_when_it_is_far_ahead(self):
+        page = bytearray(b"\x55" * 60000)
+        self.run_for(10, page, 11000)
+        given = 60000 - len(page)
+        self.assertLess(given, 10 * self.LINE + 8 * self.LINE)
+        self.assertGreaterEqual(given, len(self.b.got))
+
+    def test_a_slow_machine_is_waited_for_with_fill(self):
+        first, rest = bytearray(b"\x21\x43\x00" * 1500), bytearray(b"\x01\x21" * 1500)
+        self.run_for(8, first, 5000)
+        self.run_for(4, rest, 5000)
+        self.end()
+        self.run_for(6)
+        self.assertEqual([e.split()[1] for e in self.b.events], ["on", "off"])
+        self.assertEqual(bytes(self.b.got).replace(b"\x00", b""), b"\x21\x43" * 1500 + b"\x01\x21" * 1500)
+
+    def test_a_test_signal_and_hdlc_frames_are_taken_whole(self):
+        self.a._tx_data(bytes(2701))
+        self.assertIsNone(self.a._page)
+        self.a.is_hdlc = lambda data: ["a frame"]
+        self.start()
+        self.a._tx_data(b"\x7e" * 9000)
+        self.assertEqual((self.a._page, self.a.full()), (None, False))
+        self.end()
+        self.assertEqual(self.a._cmds, ["sent"])
+
+    def test_a_lost_call_ends_the_page_at_once(self):
+        self.run_for(3, bytearray(b"\x55" * 60000), 11000)
+        self.a.call = "lost"
+        self.assertFalse(self.a.full())  # the machine must get rid of the rest
+        self.a._tx_data(b"\x55" * 9000)
+        self.end()
+        self.assertEqual((self.a.out, self.a.mode, self.a._page), (["NO CARRIER"], "cmd", None))
+
+
 class StationToStation(unittest.TestCase):
     setUp = Calls.setUp
 
@@ -439,6 +552,17 @@ class StationToStation(unittest.TestCase):
         self.ex.poll_patches()
         self.ex.poll_patches()
         self.assertEqual((a.patch, b.patch), (None, None))
+
+    def test_a_machine_ahead_of_the_line_is_not_read(self):
+        a = self.lines[0]
+        a.conn, guest = socket.socketpair()
+        self.addCleanup(guest.close)
+        for full in (False, True, True, False):
+            a.modem.full = lambda full=full: full
+            self.ex.hear()
+            self.assertEqual(a.conn in {k.fileobj for k in self.ex.sel.get_map().values()}, not full)
+        self.ex.close_serial(a)
+        self.ex.hear()
 
     def test_a_station_that_is_off_is_not_connected(self):
         a = self.lines[0]

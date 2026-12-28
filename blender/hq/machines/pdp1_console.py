@@ -1,5 +1,6 @@
 """Console end of the PDP-1: header with its lamps, punch panel with tape rack, tape reader, operator panel, shelf, foot."""
 
+import itertools
 import math
 
 import geo
@@ -83,12 +84,12 @@ def lens(m, at, u, v, r, name):
     return live.mark(f"lamp_{name}", dome("lamp", at, u, v, r, m["pd_lamp"]))[0]
 
 
-def toggle(m, at, u, v, up=False, side=None, name=None):
-    """Miniature toggle switch: hexagonal nut, bushing, bat lever that points down (off) or up, or to one `side`.
+def toggle(m, at, u, v, side=None, name=None):
+    """Miniature toggle switch: hexagonal nut, bushing, bat lever that points down (off), or to one `side`.
     One with a name can be thrown."""
     out = [solid("nut", at, u, v, [(4.3, 0), (4.3, 1.8), (3.7, 2.2)], m["pd_steel"], 6, turn=0.5, smooth=20)]
     out.append(solid("bush", at, u, v, [(3.0, 2), (3.0, 4.4)], m["pd_steel"], 8))
-    k = (-0.42 if up else 0.42) if side is None else 0.0
+    k = 0.42 if side is None else 0.0
     out.append(
         solid(
             "bat",
@@ -106,13 +107,15 @@ def toggle(m, at, u, v, up=False, side=None, name=None):
     return out
 
 
-def lever(m, at, u, v):
+def lever(m, at, u, v, text):
     """Large lever switch of the ledge, tapering lever with a red end, leaning left and up as it stands in the photos."""
     out = [solid("ring", at, u, v, [(8.2, 0), (8.2, 2.2), (6.6, 3.6), (5.2, 3.8), (4.4, 1.2)], m["pd_brass"], 16)]
     out.append(solid("ball", at, u, v, [(4.4, 1.0), (3.6, 4.6)], m["pd_black"], 12))
     lean = (-0.36, -0.22)
     out.append(solid("lev", at, u, v, [(3.0, 3), (3.5, 8), (3.9, 13), (2.1, 34), (1.9, 34.4)], m["pd_alu"], 12, lean))
     out.append(solid("tip", at, u, v, [(1.95, 34.3), (1.7, 36.2), (0.8, 37)], m["pd_red"], 10, lean))
+    if text in live.LEDGE:
+        live.mark(live.button(text), *out[-2:])
     return out
 
 
@@ -175,8 +178,8 @@ def operator_panel(m, arts):
             lamp(x, lay.ROWS[row], n)
     for i, x in enumerate(lay.COL):
         if i != 1:
-            out.extend(toggle(m, top, x, lay.ROWS["ad"], up=i in (4, 15), name=None if i else "extend"))
-        out.extend(toggle(m, top, x, lay.ROWS["tw"]))
+            out.extend(toggle(m, top, x, lay.ROWS["ad"], name=live.ADDRESS[i - 2] if i else "extend"))
+        out.extend(toggle(m, top, x, lay.ROWS["tw"], name=live.WORD[i]))
     for v, n in zip(lay.MID_V, live.STATUS, strict=True):
         lamp(lay.MID_X, v, n)
     for v, n in zip((49.3, 61.6, 74.1), live.MODES, strict=True):
@@ -189,8 +192,8 @@ def operator_panel(m, arts):
         lamp(x, 157.6, flag)
     for x, n in zip(lay.RIGHT_X, live.IR, strict=False):
         lamp(x, 191.4, n)
-    for x, _ in lay.LEDGE:
-        out.extend(lever(m, low, x, lay.LEDGE_V))
+    for x, text in lay.LEDGE:
+        out.extend(lever(m, low, x, lay.LEDGE_V, text))
     return out
 
 
@@ -273,8 +276,9 @@ def punch(m):
     return left, right, fixed
 
 
-def rack(m):
-    """Blue holder with folded tapes on the punch panel, as in the museum. The tapes stand higher than the holder and bend forward."""
+def rack(m, arts):
+    """Blue holder with folded tapes on the punch panel, as in the museum. The tapes stand higher than the holder and bend forward, with their
+    names written down the front. Those that the station can read are buttons."""
     x0, x1, z0, z1 = lay.RACK
     w, h = x1 - x0, z1 - z0
     cx = (x0 + x1) / 2
@@ -314,7 +318,13 @@ def rack(m):
         ]
         side = [(y, z0 + z) for y, z in side]
         a, b = x - 12.7 - (i % 3 == 1) * 1.5, x + 12.7 - (i % 3 == 1) * 1.5
-        out.append(geo.prism("tape", side, "x", a, b, m["pd_tape2" if kind else "pd_tape"], 0.5, 1))
+        mine = [geo.prism("tape", side, "x", a, b, m["pd_tape2" if kind else "pd_tape"], 0.5, 1)]
+        front = side[5:0:-1]  # its picture, from the top down
+        far = [0.0, *itertools.accumulate(math.dist(*e) for e in itertools.pairwise(front))]
+        for (e, f), (s, t) in zip(itertools.pairwise(front), itertools.pairwise(far), strict=True):
+            pts = [(u, v[0] - 0.35, v[1]) for u, v in ((a + 0.3, e), (a + 0.3, f), (b - 0.3, f), (b - 0.3, e))]
+            s, t = min(1, s / lay.TAPE[0]), min(1, t / lay.TAPE[0])
+            mine.append(print_quad("p_tape", pts, [(s, 0), (t, 0), (t, 1), (s, 1)], m["print"], arts[f"tape_{i}"]))
         for q in (0.3, 0.6):  # folds seen as dark lines on the side of the pack
             line = [
                 (-5 - 26 * q, 10),
@@ -324,7 +334,8 @@ def rack(m):
                 (-5.8 - 27 * q, k),
                 (-5.8 - 26 * q, 10),
             ]
-            out.append(geo.prism("fold", [(y, z0 + z) for y, z in line], "x", a - 0.15, b + 0.15, m["pd_tan"]))
+            mine.append(geo.prism("fold", [(y, z0 + z) for y, z in line], "x", a - 0.15, b + 0.15, m["pd_tan"]))
+        out += live.mark(f"button_tape_{i + 1}", *mine) if i in lay.TAPES else mine
     return out
 
 

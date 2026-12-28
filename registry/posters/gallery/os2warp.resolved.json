@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/os2warp/gallery/01-ibm-ps-2-model-30-286-front-view.webp",
-      "alt": "Close-up of the front bezel of an IBM Personal System/2 Model 30 286 desktop computer, showing the floppy drive and IBM badge",
-      "caption": "OS/2 was born on IBM's PS/2 line: the Model 30 286 belongs to the family of machines the joint IBM/Microsoft project targeted before IBM continued OS/2 alone.",
+      "alt": "The front of a low, wide, cream computer with an oval IBM badge and a floppy disk drive",
+      "caption": "An IBM PS/2 Model 30 286. The blue button pushes the floppy disk out.",
       "author": "DigitalIceAge",
       "license": "CC BY 4.0",
       "licenseId": "cc-by-4.0",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/os2warp/gallery/02-ibm-ps2-p70-2.webp",
-      "alt": "An IBM PS/2 Model P70 portable computer, a boxy luggable with a built-in plasma screen",
-      "caption": "The luggable PS/2 P70 shows the range of IBM-branded hardware OS/2 was built to run on, from desktop towers to field-portable workstations.",
+      "alt": "A box-shaped portable computer with a handle, a dark screen, a full keyboard, a mouse and a power cable",
+      "caption": "IBM’s portable PS/2, the P70. The keyboard folds up and closes the front for carrying.",
       "author": "Wikström, Johan",
       "license": "CC BY 3.0",
       "licenseId": "cc-by-3.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/os2warp/gallery/03-thinkpad-701.webp",
-      "alt": "An IBM ThinkPad 701C laptop, open, showing its screen and expanding butterfly keyboard",
-      "caption": "IBM's ThinkPad line, introduced in 1992, was the flagship hardware for IBM's own operating system through the OS/2 Warp years of the mid-1990s.",
+      "alt": "An open black laptop on a white stand, with a keyboard that sticks out at both sides",
+      "caption": "The ThinkPad 701. Its keyboard is wider than the computer, and the red dot moves the pointer.",
       "author": "nakashi",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/os2warp/gallery/04-ibm-thinkpad-701c-keyboard.webp",
-      "alt": "Close-up of the IBM ThinkPad 701C's expanding butterfly keyboard, unfolded to full width",
-      "caption": "The ThinkPad 701C's butterfly keyboard expanded past the width of its own case when opened, IBM engineering showmanship on the same machines that shipped with OS/2.",
+      "alt": "A black laptop half open, its keyboard in two pieces that do not quite meet in the middle",
+      "caption": "Opening the lid of the ThinkPad 701 slides the two halves of the keyboard together.",
       "author": "Raymangold22",
       "license": "CC0",
       "licenseId": "cc0",
@@ -64,8 +64,8 @@
     },
     {
       "src": "/posters/os2warp/gallery/05-os2-warp-4-installation-cd-ja-2025-02-22.webp",
-      "alt": "A CD-ROM disc for OS/2 Warp 4 installation media",
-      "caption": "Warp 4, released in 1996, shipped on CD-ROM as IBM's last major consumer push for OS/2 against the coming wave of Windows 95 and NT desktops.",
+      "alt": "A gold and blue CD with the words OS/2 Warp, Version 4 and Operating System, BonusPak, and much more",
+      "caption": "The CD of the Japanese edition, from 1996.",
       "author": "Asanagi",
       "license": "CC0",
       "licenseId": "cc0",

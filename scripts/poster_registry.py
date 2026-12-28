@@ -8,7 +8,16 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
-POSTER_KEYS = frozenset(("title", "subtitle", "hero", "images"))
+POSTER_KEYS = frozenset(("title", "subtitle", "facts", "hero", "images"))
+# The short facts at the top of a poster (docs/lab/MUSEUM-TEXTS.md, "The top").
+# Every note has all of them, in this order; the page puts the hall's Machine before them.
+FACT_LABELS = ("Year", "Family", "Processor", "Memory", "System", "Programs", "Web browser")
+FACT_LONGEST = 45
+TITLE_LONGEST = 40
+SUBTITLE = re.compile(r"^(?:About )?\d{4}s? · [^·]+$")
+SUBTITLE_LONGEST = 45
+# A dash, an arrow, a semicolon or a bracket is where a fact begins to explain itself.
+FACT_CRAMMED = re.compile(r"[—–→;()]|--|->")
 IMAGE_KEYS = frozenset(("src", "alt", "caption", "credit"))
 SAFE_TARGET = re.compile(r"^(?:https?://|mailto:|/|#)")
 HTTP_URL = re.compile(r"^https?://\S+$")
@@ -162,6 +171,9 @@ def parse_frontmatter(text: str, path: Path) -> tuple[dict[str, Any], str]:
                 images.append(image)
             front["images"] = images
             continue
+        if line == "facts:":
+            front["facts"], index = _parse_facts(lines, index + 1, closing, path)
+            continue
         key, value = _field(line, where)
         if key in front:
             raise PosterError(f"{where}: duplicate frontmatter field {key}")
@@ -174,6 +186,8 @@ def parse_frontmatter(text: str, path: Path) -> tuple[dict[str, Any], str]:
     for required in ("title", "subtitle"):
         if required not in front:
             raise PosterError(f"{path}: missing required frontmatter field {required}")
+    if "facts" in front:
+        _validate_top(front, path)
     front.setdefault("images", [])
     if "hero" in front:
         _validate_image_src(front["hero"], f"{path}:hero")
@@ -186,6 +200,45 @@ def parse_frontmatter(text: str, path: Path) -> tuple[dict[str, Any], str]:
             raise PosterError(f"{path}: image {number} missing fields: {sorted(missing)}")
         _validate_image_src(image["src"], f"{path}:image {number}")
     return front, "\n".join(lines[closing + 1 :]).strip()
+
+
+def _parse_facts(lines: list[str], index: int, closing: int, path: Path) -> tuple[list[list[str]], int]:
+    """The `  - Label: value` rows under `facts:`, and the line after them."""
+    facts: list[list[str]] = []
+    while index < closing and (not lines[index].strip() or lines[index].startswith("  ")):
+        where = f"{path}:{index + 1}"
+        if lines[index].strip():
+            if not lines[index].startswith("  - "):
+                raise PosterError(f"{where}: a fact is written '  - Label: value'")
+            facts.append(list(_field(lines[index][4:], where)))
+        index += 1
+    return facts, index
+
+
+def _validate_top(front: dict[str, Any], path: Path) -> None:
+    """Title, subtitle and facts are for a glance; the story below has room for the rest."""
+    title, subtitle, facts = front["title"], front["subtitle"], front["facts"]
+    if len(title) > TITLE_LONGEST:
+        raise PosterError(f"{path}: title is {len(title)} characters, at most {TITLE_LONGEST}")
+    if not SUBTITLE.match(subtitle) or len(subtitle) > SUBTITLE_LONGEST:
+        raise PosterError(
+            f"{path}: subtitle must be 'year · maker', at most {SUBTITLE_LONGEST} characters: {subtitle!r}"
+        )
+    labels = [label for label, _ in facts]
+    if labels != list(FACT_LABELS):
+        raise PosterError(f"{path}: the facts must be {', '.join(FACT_LABELS)}, all and in this order: {labels}")
+    for label, value in facts:
+        if len(value) > FACT_LONGEST:
+            raise PosterError(f"{path}: {label} is {len(value)} characters, at most {FACT_LONGEST}")
+        if FACT_CRAMMED.search(value) or (value.lower().startswith("none") and value != "None"):
+            raise PosterError(f"{path}: {label} explains itself; say it in the text or leave it out: {value!r}")
+        if label == "Programs" and value.count(",") > 2:
+            raise PosterError(f"{path}: Programs names at most three")
+    rows = {label: value.lower() for label, value in facts}
+    programs = [name.strip() for name in rows["Programs"].split(",")] if rows["Programs"] != "none" else []
+    for name in programs:
+        if programs.count(name) > 1 or name in rows["System"] or name in rows["Web browser"]:
+            raise PosterError(f"{path}: {name!r} stands twice; a program is named in one row only")
 
 
 def _validate_image_src(src: str, where: str) -> None:
@@ -444,6 +497,10 @@ def parse_markdown(body: str, path: Path) -> list[dict[str, Any]]:
             _validate_image_src(image.group(2), where)
             blocks.append({"kind": "image", "src": image.group(2), "alt": image.group(1)})
             continue
+        # An indented line right after a bullet carries it on.
+        if bullets and re.match(r"\s+[^\s*+>#-]", line):
+            bullets[-1] += " " + line.strip()
+            continue
         # Reject stray Markdown this renderer does not implement -- but a
         # paragraph may legitimately OPEN with a bold run ("**Log in as root.**
         # ..."), which parse_inline already handles. Only a real list bullet
@@ -477,6 +534,8 @@ def load_posters(directory: Path, tile_ids: set[str]) -> tuple[OrderedDict[str, 
                 ("subtitle", front["subtitle"]),
             )
         )
+        if "facts" in front:
+            poster["facts"] = front["facts"]
         if "hero" in front:
             poster["hero"] = front["hero"]
         poster["images"] = front["images"]

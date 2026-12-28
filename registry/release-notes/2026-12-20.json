@@ -1,0 +1,34 @@
+{
+  "week": 20,
+  "title": "Type in a magazine listing",
+  "start": "2026-10-04T09:00:00+03:00",
+  "end": "2026-12-20T09:00:00+02:00",
+  "commitCount": 93,
+  "codeLines": 9700,
+  "summary": [
+    {
+      "theme": "New stations",
+      "text": "One machine is new this autumn, a second [Commodore 64](station:c64basic). The [first one](station:c64) shows the **GEOS** desktop. The new one starts as every C64 did in *1982*, with the message 38911 BASIC BYTES FREE, the word READY and a blinking cursor, and you can type in a program at once. The [Amstrad CPC 6128](station:amstradcpc) now runs in a different emulator, the program that imitates the old computer. In the old one some keys were lost whenever the museum was busy. Now what you type arrives complete."
+    },
+    {
+      "theme": "Major features",
+      "text": "<u>You can now paste a BASIC program into an old home computer, and the museum types it in key by key.</u> A visitor wanted to try the programs that computer magazines used to print for their readers to type in. Open the code editor from the menu, paste or write a program, and press Type into machine. This works on most of the machines that start in BASIC, among them the [VIC-20](station:vic20), the [BBC Micro](station:bbcmicro), the [Sinclair QL](station:sinclairql) and the [SAM Coupé](station:samcoupe). Commands, numbers and texts have different colours, and a character that the machine has no key for turns red before anything is typed. On the [ZX Spectrum](station:zxspectrum) and the [ZX81](station:zx81) one key stands for a whole word, P for PRINT for example. The editor reads an ordinary program and presses the right keys. Each machine has short example programs and links to its manuals."
+    },
+    {
+      "theme": "Quality improvements",
+      "text": "Several machines have their characters on different keys from a PC, among them the [BBC Micro](station:bbcmicro), the [Atari 800XL](station:atari800xl) and the Japanese [FM TOWNS](station:fmtowns). Now you get the character that's printed on your own keyboard. On the Commodores a colon sometimes arrived as a bracket, and the [Macintosh 128K](station:macsys1) sometimes missed Shift, and both have been repaired. Restore now also puts fresh disks into the machines that have them. Before, files could be left over from earlier visitors. A **Dazzle Draw** picture on the [Apple //e](station:apple2e) had been there for four weeks."
+    }
+  ],
+  "bullets": [
+    "Diamond Rings on the [Commodore 64](station:c64basic) draws rings in all sixteen colours; its BASIC has no drawing commands, so it sets a thousand places in memory",
+    "Quick Draw, on the same C64, measures how fast you react",
+    "The examples for the [Apple //e](station:apple2e) are a starburst, a prime number checker and a game of guessing letters; press B in its menu for BASIC",
+    "An example on the [ZX Spectrum](station:zxspectrum) draws a web of lines and shows that each small square of the screen can have only two colours",
+    "The game Letter Dash fits in the *1 KB* of a [ZX81](station:zx81), where typing gets slower as the program grows",
+    "If you paste curly quotation marks from a web page, one click changes them to the plain ones that BASIC needs",
+    "The [Kaypro II](station:cpm22) has a German CP/M with Y and Z swapped, but you can type on your own keyboard as usual",
+    "On the [FM TOWNS](station:fmtowns) command line you can now type at full speed",
+    "Programs you save on the [SAM Coupé](station:samcoupe) stay until somebody presses Restore",
+    "The museum no longer uses an outside service to measure how the site works; those measurements stay on its own computer"
+  ]
+}

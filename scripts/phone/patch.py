@@ -70,12 +70,22 @@ class Patch:
     def at(self, t: int, modem, text: str) -> None:
         heapq.heappush(self._queue, (t, next(self._order), modem, text))
 
-    def carrier(self, t: int, end: int, modem, mod: str, hdlc: int) -> None:
+    def carrier(self, t: int, end: int, modem, mod: str, hdlc: int, more: bool = False) -> None:
         self._sent = max(self._sent, end)
         self.at(t, modem, f"far {mod} on end={end}")
-        self.at(t, self.far(modem), f"tx on {mod} hdlc={hdlc} cts={t}")
+        if not more:
+            self.at(t, self.far(modem), f"tx on {mod} hdlc={hdlc} cts={t}")
         self.at(end, self.far(modem), f"tx off {mod}")
         self.at(end, modem, f"far {mod} off")
+
+    def goes_on(self, t: int, far, mod: str) -> bool:
+        """Whether this is the next piece of a page (paging.py): the far end hears one carrier."""
+        for k, (at, _, modem, text) in enumerate(self._queue):
+            if at == t and modem is far and text == f"tx off {mod}":
+                del self._queue[k]
+                heapq.heapify(self._queue)
+                return True
+        return False
 
     def frames(self, t: int, modem, mod: str, frames: list[str], lead: int) -> None:
         end = t + lead
@@ -86,14 +96,15 @@ class Patch:
 
     def fast(self, t: int, modem, words: list[str]) -> None:
         mod, data = words[0], words[-1]
-        lead = training_ns(mod, "short" in words[1:-1])
+        more = "train=0" in words and self.goes_on(t, self.far(modem), mod)
+        lead = 0 if "train=0" in words else training_ns(mod, "short" in words[1:-1])
         if "hdlc" in words[1:-1]:
             self.frames(t, modem, mod, data.split("/"), lead + HS_FLAGS * 8 * NS // rate_of(mod))
             return
         page = bytes(int(data[6:])) if data.startswith("zeros:") else bytes.fromhex(data)
         end = t + lead + len(page) * 8 * NS // rate_of(mod)
         self._pages.append([self.far(modem), t + lead, end, page, 0])
-        self.carrier(t, end, modem, mod, 0)
+        self.carrier(t, end, modem, mod, 0, more)
 
     # -- time --------------------------------------------------------------------------------------
     def advance(self) -> int:

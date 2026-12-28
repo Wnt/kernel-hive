@@ -17,7 +17,7 @@ const [UP, DOWN, LEFT, RIGHT] = [0xff52, 0xff54, 0xff51, 0xff53];
 const letter = (c: string) => c.charCodeAt(0);
 
 /** The VT100 of 1978. Its pad sends figures as the row above the letters does. */
-export const VT100 = homeBoard({
+const vt100 = {
   look: {
     shell: '#d8d0ba', well: '#1c1c1d', tones: { key: '#2b2b2d' }, ink: '#e4e0ce', font: STROKES, weight: 400, slope: { side: 5, back: 3, front: 8 }, round: 5,
   },
@@ -48,6 +48,11 @@ export const VT100 = homeBoard({
     ['Numpad7', 'Numpad8', 'Numpad9', 'NumpadSubtract'], ['Numpad4', 'Numpad5', 'Numpad6', 'pad.comma'], ['Numpad1', 'Numpad2', 'Numpad3', 'NumpadDecimal'], [['Numpad0', 2], ['NumpadEnter', 2]],
   ],
   middle: [0, 17],
+} satisfies Parameters<typeof homeBoard>[0];
+export const VT100 = homeBoard(vt100);
+/** The same beside the PDP-11 with three disk packs: a phone, which has no F5, F6 and F7, changes them here. */
+export const VT100_PACKS = homeBoard({
+  ...vt100, beyond: true, keys: { ...vt100.keys, F5: 'RT-11', F6: 'RSX-11M', F7: 'RSTS/E' }, more: [[['F5', 3.5], ['F6', 3.5], ['F7', 3.5]], ...vt100.more],
 });
 
 /** The characters of a US keyboard, sent as such. */

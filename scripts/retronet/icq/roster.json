@@ -174,11 +174,27 @@
       "onboarded": true
     },
     {
+      "station": "ultra80",
+      "uin": "38000",
+      "nick": "ultra80",
+      "client": "gaim0599",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "g4cube",
+      "uin": "10100",
+      "nick": "g4cube",
+      "client": "fire104",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
       "station": "g3aio",
       "uin": "81000",
       "nick": "g3aio",
       "client": "aimmac42",
-      "onboarded": false,
+      "onboarded": true,
       "ssiContacts": "bot"
     },
     {
@@ -187,7 +203,110 @@
       "nick": "p5550q",
       "client": "gaim0599",
       "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "voyager",
+      "uin": "26000",
+      "nick": "voyager",
+      "client": "gaim0599",
+      "ssiContacts": "bot",
       "onboarded": false
+    },
+    {
+      "station": "ultra45",
+      "uin": "34500",
+      "nick": "ultra45",
+      "client": "gaim1.5",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "xserve",
+      "uin": "10500",
+      "nick": "xserve",
+      "client": "ichat4",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "indigo2",
+      "uin": "40500",
+      "nick": "indigo2",
+      "client": "micq043",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "g5",
+      "uin": "10400",
+      "nick": "g5",
+      "client": "ichat3",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "c3700",
+      "uin": "37000",
+      "nick": "c3700",
+      "client": "gaim0599",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "o2",
+      "uin": "63200",
+      "nick": "o2",
+      "client": "gaim064",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "v120",
+      "uin": "12000",
+      "nick": "v120",
+      "client": "pidgin",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "blade1000",
+      "uin": "31000",
+      "nick": "blade1000",
+      "client": "gaim0599",
+      "onboarded": true
+    },
+    {
+      "station": "octane",
+      "uin": "63000",
+      "nick": "octane",
+      "client": "gaim064",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "onyx2",
+      "uin": "62000",
+      "nick": "onyx2",
+      "client": "gaim064",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "proliant380",
+      "uin": "38100",
+      "nick": "proliant380",
+      "client": "icq2001b",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
+      "station": "ps2m80",
+      "uin": "88000",
+      "nick": "ps2m80",
+      "client": "micq043",
+      "onboarded": true,
+      "ssiContacts": "bot"
     }
   ]
 }

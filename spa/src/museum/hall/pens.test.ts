@@ -2,7 +2,7 @@ import { Group, PerspectiveCamera, Ray, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Bundle } from './bundle';
 import { Ink, thin, type Stroke } from './ink';
-import type { Pages } from './pages';
+import type { Drawn, Pages } from './pages';
 import { Writer } from './pens';
 
 const URL = '/mfp/hpm477/pages/p000012-cmyk.png';
@@ -36,6 +36,25 @@ describe('what is written on a page', () => {
     const long = marks.reduce((sum, { at }) => sum + at.reduce((far, _, i) => (i % 2 || !i ? far : far + Math.hypot((at[i] - at[i - 2]) * 0.1216, (at[i + 1] - at[i - 1]) * 0.1712)), 0), 0);
     expect(marks.length).toBeLessThan(400);
     expect((long / 3) * 4).toBeLessThan(40000);
+  });
+
+  it('is drawn where it was written on paper that is measured in inches, not in dots', async () => {
+    // As drawSheet leaves the pen of a machine's printout: a line of the C64 is larger than its dots.
+    let measure = [1.73, 0, 0, 1.73, 17, 0];
+    const kept: number[][] = [];
+    const seen: number[][] = [];
+    const canvas = { width: 1680, height: 2376 };
+    const put = (x: number, y: number) => { seen.push([measure[0] * x + measure[4], measure[3] * y + measure[5]]); };
+    const pen = {
+      canvas, beginPath() {}, stroke() {}, moveTo: put, lineTo: put,
+      save() { kept.push(measure); }, restore() { measure = kept.pop()!; }, setTransform(...to: number[]) { measure = to; },
+    };
+    const page = () => Object.assign(canvas, { getContext: () => pen }) as unknown as HTMLCanvasElement;
+    const ink = new Ink();
+    ink.put(page, [{ pen: 'marker', at: [2500, 5000, 7500, 5000] }]);
+    await (ink.pageOf(page) as Drawn)();
+    expect(seen).toEqual([[420, 1188], [1260, 1188]]);
+    expect(measure[0]).toBe(1.73);
   });
 
   it('leaves out the points a straight line can do without, and keeps a bend', () => {

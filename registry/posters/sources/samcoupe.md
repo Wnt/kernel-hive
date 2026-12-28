@@ -1,0 +1,15 @@
+# Sources: SAM Coupé
+- Pizza Hut, financial director, ice cream, feet like wheels, Some Amazing Micro, car: Alan Miles, interview July 1991 [1]
+- Small British company, Miles and Bruce Gordon: [1][2]
+- May, then "Before Christmas": Your Sinclair, March and November 1989 [5]
+- Main chip late: [2]
+- About 200 by Christmas: Simon White of Johnson Fry, which raised 500,000 pounds for the firm [2] (the maker claimed just under 1,000)
+- Thousands reported unsold (up to 6,000, "apparently"): Your Sinclair no. 56 [2]
+- Receivership June 1990: [2][3]
+- Rights bought, SAM Computers until 15 July 1992: [2][6]
+- The Secretary 1992: its screen [7][10]
+- Manic Miner 1992, twenty caverns and forty more, some by competition winners: [8]
+- Card, one key, 20 to 25 seconds from disk: [7]
+- Menu written by the museum: [7][9][10]
+- Splat! caption, "The exit is on Level 7 (no chance!)": picture looked at
+- BASIC caption, "16 STOP statement, 130:3": picture looked at; 130 read as the line number

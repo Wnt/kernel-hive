@@ -2,8 +2,157 @@
   "cutoff": "Sunday 09:00 Europe/Helsinki",
   "weeks": [
     {
+      "week": 21,
+      "title": "A museum you can walk through",
+      "start": "2026-12-20T09:00:00+02:00",
+      "end": "2026-12-27T09:00:00+02:00",
+      "startDate": "2026-12-20",
+      "endDate": "2026-12-27",
+      "commitCount": 1453,
+      "codeLines": 591458,
+      "summary": [
+        {
+          "theme": "New stations",
+          "text": "Four of the new machines are from the *1960s*. The [PDP-1](station:pdp1) plays **Spacewar!** on its round screen, the [PDP-7](station:pdp7) runs the Unix of *1969* and prints everything on paper, and the Soviet [BESM-6](station:besm6) works in Russian. The fourth, the [CDC 6600](station:cdc6600), has two round screens. It draws the tracks of particles on one of them and prints them as a photograph. On the [operator's terminal](station:craystation) of a *Cray X-MP* you can type SUBMIT,JMANDEL, and a picture of the Mandelbrot set comes out of the printer. The [TRS-80 Model III](station:trs80m3) starts with a menu of games. The [DataRover 840](station:datarover) by General Magic has the last version of **Magic Cap**. The [PalmPilot](station:palmos) now has [a PC beside it](station:palmpc), and one button copies your notes and appointments between them. [Olo](station:olo) of *2026*, a desktop modelled on BeOS, is the newest system here."
+        },
+        {
+          "theme": "Major features",
+          "text": "<u>The front page is now a building you can walk through, with an entrance hall and eight rooms, one for each era.</u> Its new address is kernelhive.fi, and you don't need an account. Click a machine to use it where it stands. You can also take some of them apart, down to the chips, such as the [Commodore 64](station:c64) and the [SGI Indy](station:indyr4400). On many tables there's a paper guide that says what to type first. The [Xerox Star](station:star), the [PERQ](station:perq) and [MVS](station:mvs38) have printers of their own, and many of the Windows, Mac and Unix machines share an [HP LaserJet](station:hpm477). You can write on a printed sheet with a pen and lay it on the scanner. Machines can also fax each other over the museum's own telephone exchange, for example from [Windows 95](station:win95) to [FreeBSD](station:freebsd411)."
+        },
+        {
+          "theme": "Quality improvements",
+          "text": "On dozens of machines you now have a program of their time to start with. The [Star](station:star) opens with an empty document, [Visi On](station:vision) has its Word, Calc and Graph programs of *1983*, and each Amiga has a version of **Deluxe Paint** from its own time. The [Indy](station:indyr4400) has sound for the first time, and its demo with swimming whales runs about three times as smoothly. The [PalmPilot](station:palmos) was much too slow and now runs at its real speed, and its round buttons work. On [Windows 95](station:win95) you can play the two games hidden in **Office 97**, a flight simulator in **Excel** and a pinball table in **Word**. Their colours used to be garbled."
+        }
+      ],
+      "bullets": [
+        "The [PDP-1](station:pdp1) has an early text editor called **Expensive Typewriter**, which types what you write at ten characters a second",
+        "On the [PDP-7](station:pdp7), type st for **Space Travel**, a game that Ken Thompson brought to this computer before there was a Unix",
+        "You can write a program for the [BESM-6](station:besm6) and get it back on paper, with a bill for the seconds and the paper used",
+        "On the [Cray's second terminal](station:crayconsole), type CONFIG and it draws a map of the machine's connections",
+        "In the hall the lamps on disk drives light up when the drives are working, and those on the PDP-1 show what's in its processor",
+        "You can open the doors of the [office printer](station:hpm477), pull out its tray, or give it a paper jam and clear it",
+        "You can send a postcard from the [DataRover](station:datarover) as a fax, and its processor makes the sounds of the phone line itself",
+        "On the [PERQ](station:perq), a program called **Mint** lays out a letter for printing, on a screen shaped like a sheet of paper",
+        "The [Atari ST](station:atarist) plays music with **Master Tracks Pro** through a Roland *MT-32*, whose display lights up beside it",
+        "**Doom** and **Duke Nukem 3D** now have music on [FreeDOS](station:freedos)",
+        "On the [Commodore 64](station:c64basic) and [VIC-20](station:vic20), hold Esc and press Page Up for RUN/STOP + RESTORE, which gets you back to BASIC",
+        "The drawing program **!Draw** works again on [RISC OS 3.11](station:riscos3)",
+        "All thirteen programs in the menu of [Genode Sculpt](station:sculpt) now start, among them two that imitate Atari computers",
+        "[Mac OS 9](station:macos9) now has **ICQ** and [Panther](station:macosx) has **iChat**, both with the museum's chat robot in the list",
+        "The [Nokia 9300](station:nokia9300) can open Word and Excel files from its File manager, and it can print",
+        "If you're on a phone in the hall, the keyboard on your screen looks like the machine's own",
+        "[Windows 11](station:win11) is now only for invited visitors",
+        "If you'd rather have a list, all the machines are at /grid"
+      ],
+      "screenshots": [
+        {
+          "id": "pdp1",
+          "name": "DEC PDP-1"
+        },
+        {
+          "id": "cdc6600",
+          "name": "CDC 6600"
+        },
+        {
+          "id": "besm6",
+          "name": "BESM-6"
+        },
+        {
+          "id": "craystation",
+          "name": "Cray X-MP operator station"
+        },
+        {
+          "id": "trs80m3",
+          "name": "TRS-80 Model III"
+        },
+        {
+          "id": "datarover",
+          "name": "General Magic DataRover 840"
+        },
+        {
+          "id": "star",
+          "name": "Xerox Star 8010"
+        },
+        {
+          "id": "olo",
+          "name": "Olo 2026.12.20"
+        }
+      ]
+    },
+    {
+      "week": 20,
+      "title": "Type in a magazine listing",
+      "start": "2026-10-04T09:00:00+03:00",
+      "end": "2026-12-20T09:00:00+02:00",
+      "startDate": "2026-10-04",
+      "endDate": "2026-12-20",
+      "commitCount": 93,
+      "codeLines": 9700,
+      "summary": [
+        {
+          "theme": "New stations",
+          "text": "One machine is new this autumn, a second [Commodore 64](station:c64basic). The [first one](station:c64) shows the **GEOS** desktop. The new one starts as every C64 did in *1982*, with the message 38911 BASIC BYTES FREE, the word READY and a blinking cursor, and you can type in a program at once. The [Amstrad CPC 6128](station:amstradcpc) now runs in a different emulator, the program that imitates the old computer. In the old one some keys were lost whenever the museum was busy. Now what you type arrives complete."
+        },
+        {
+          "theme": "Major features",
+          "text": "<u>You can now paste a BASIC program into an old home computer, and the museum types it in key by key.</u> A visitor wanted to try the programs that computer magazines used to print for their readers to type in. Open the code editor from the menu, paste or write a program, and press Type into machine. This works on most of the machines that start in BASIC, among them the [VIC-20](station:vic20), the [BBC Micro](station:bbcmicro), the [Sinclair QL](station:sinclairql) and the [SAM Coup\u00e9](station:samcoupe). Commands, numbers and texts have different colours, and a character that the machine has no key for turns red before anything is typed. On the [ZX Spectrum](station:zxspectrum) and the [ZX81](station:zx81) one key stands for a whole word, P for PRINT for example. The editor reads an ordinary program and presses the right keys. Each machine has short example programs and links to its manuals."
+        },
+        {
+          "theme": "Quality improvements",
+          "text": "Several machines have their characters on different keys from a PC, among them the [BBC Micro](station:bbcmicro), the [Atari 800XL](station:atari800xl) and the Japanese [FM TOWNS](station:fmtowns). Now you get the character that's printed on your own keyboard. On the Commodores a colon sometimes arrived as a bracket, and the [Macintosh 128K](station:macsys1) sometimes missed Shift, and both have been repaired. Restore now also puts fresh disks into the machines that have them. Before, files could be left over from earlier visitors. A **Dazzle Draw** picture on the [Apple //e](station:apple2e) had been there for four weeks."
+        }
+      ],
+      "bullets": [
+        "Diamond Rings on the [Commodore 64](station:c64basic) draws rings in all sixteen colours; its BASIC has no drawing commands, so it sets a thousand places in memory",
+        "Quick Draw, on the same C64, measures how fast you react",
+        "The examples for the [Apple //e](station:apple2e) are a starburst, a prime number checker and a game of guessing letters; press B in its menu for BASIC",
+        "An example on the [ZX Spectrum](station:zxspectrum) draws a web of lines and shows that each small square of the screen can have only two colours",
+        "The game Letter Dash fits in the *1 KB* of a [ZX81](station:zx81), where typing gets slower as the program grows",
+        "If you paste curly quotation marks from a web page, one click changes them to the plain ones that BASIC needs",
+        "The [Kaypro II](station:cpm22) has a German CP/M with Y and Z swapped, but you can type on your own keyboard as usual",
+        "On the [FM TOWNS](station:fmtowns) command line you can now type at full speed",
+        "Programs you save on the [SAM Coup\u00e9](station:samcoupe) stay until somebody presses Restore",
+        "The museum no longer uses an outside service to measure how the site works; those measurements stay on its own computer"
+      ],
+      "screenshots": [
+        {
+          "id": "c64basic",
+          "name": "Commodore 64 BASIC"
+        },
+        {
+          "id": "c64",
+          "name": "Commodore 64"
+        },
+        {
+          "id": "amstradcpc",
+          "name": "Amstrad CPC 6128"
+        },
+        {
+          "id": "vic20",
+          "name": "Commodore VIC-20"
+        },
+        {
+          "id": "bbcmicro",
+          "name": "Acorn BBC Micro Model B"
+        },
+        {
+          "id": "sinclairql",
+          "name": "Sinclair QL"
+        },
+        {
+          "id": "samcoupe",
+          "name": "SAM Coup\u00e9"
+        },
+        {
+          "id": "zxspectrum",
+          "name": "Sinclair ZX Spectrum 48K"
+        }
+      ],
+      "firstWeek": 10
+    },
+    {
       "week": 9,
-      "title": "Spectravideo and the MSX family",
+      "title": "Spectravideo and MSX computers",
       "start": "2026-09-27T09:00:00+03:00",
       "end": "2026-10-04T09:00:00+03:00",
       "startDate": "2026-09-27",
@@ -13,29 +162,29 @@
       "summary": [
         {
           "theme": "New stations",
-          "text": "<u>A visitor's memories of Spectravideo BASIC and CP/M became six new machines on a single Saturday, tracing a line of *Z80* home computers from *1983* to *2025*.</u> The [SV-328](station:svi328) switches on straight into Microsoft's **SV Extended BASIC**. [The same computer, expanded](station:svi328cpm) with two 5\u00bc-inch floppy drives and a green-screen 80-column card, boots **CP/M** instead. The [SVI-728](station:svi728) is Spectravideo joining the shared *MSX* standard, and the [SVI-738 X'Press](station:svi738) folds a 3\u00bd-inch drive and 80-column text into the case and runs CP/M on it. Then the family grows up: Panasonic's [FS-A1GT](station:msxturbor), a *1991* *MSX turbo R*, opens its Japanese **MSX View** desktop, and [SymbOS 4.0](station:symbos), written by enthusiasts and released in *2025*, gives a *1987* Philips MSX2 overlapping windows and preemptive multitasking."
+          "text": "<u>Six home computers were added on one Saturday, after a visitor told us about using BASIC and CP/M on a Spectravideo.</u> All belong to the family of computers built around the *Z80* processor. The [SV-328](station:svi328) of *1983* starts in **SV Extended BASIC**, made by Microsoft. [The same computer, expanded](station:svi328cpm), has two 5\u00bc-inch floppy drives and a green screen with 80 columns, and starts **CP/M**, a system for office programs. The [SVI-728](station:svi728) follows the *MSX* standard, which let computers from different companies run the same programs. The [SVI-738 X'Press](station:svi738) has a 3\u00bd-inch floppy drive in its case and runs CP/M in 80 columns. Panasonic's [FS-A1GT](station:msxturbor) of *1991*, an *MSX turbo R*, opens the Japanese desktop **MSX View**. [SymbOS 4.0](station:symbos) was written by enthusiasts and released in *2025*. It gives a Philips MSX2 of *1987* overlapping windows, and several programs can run at once."
         },
         {
           "theme": "Major features",
-          "text": "All four Spectravideos have a **Type in a demo program** button under Controls that types a short listing for you, so a first visit ends with a running program rather than a blinking prompt. On the CP/M machines it loads **BASIC-80** from disk first and waits for it, and SAVE \"VISITOR\" puts your own program on that disk. The [Nokia 9300 Communicator](station:nokia9300) gained the software a *2005* owner could have installed: RMR Software's card games and Othello, the falling-blocks game **Atomic**, **ProTour Golf**, **Documents To Go**, **WorldMate**, the **iSilo** e-book reader and **PuTTY**, with their own icons on its Desk. That took our own fork of the **EKA2L1** emulator a little further: Desk now hands programs written in **OPL**, the language Symbian inherited from Psion, to the OPL runtime just as the real phone does, where before none of its OPL games would start."
+          "text": "On the four Spectravideos there's a **Type in a demo program** button under Controls, which types a short program into the machine for you. On the two CP/M machines it first starts **BASIC-80** from the disk, and SAVE \"VISITOR\" stores your own program there. The [Nokia 9300 Communicator](station:nokia9300) has more programs that an owner could have installed in *2005*: card games and Othello by RMR Software, the falling-blocks game **Atomic**, **ProTour Golf**, **Documents To Go**, **WorldMate** for travellers, the e-book reader **iSilo**, and **PuTTY** for logging in to other computers. Each has its icon on the phone's Desk. Some of the games are written in **OPL**, a programming language from Psion, and wouldn't start until we had changed the emulator, **EKA2L1**."
         },
         {
           "theme": "Quality improvements",
-          "text": "The [expanded SV-328](station:svi328cpm) nearly missed its own opening: once its floppy motor stopped after a quiet spell, the next command found an empty disk, and DIR answered NO FILE. The answer was on page one of the disk controller's original *1984* service schematic, and the emulated controller is now wired the way that drawing shows. The [turbo R](station:msxturbor)'s mouse waits for the desktop's own pointer to catch up before it clicks, so a quick click lands where you aimed. And pressing both mouse buttons together finally reaches the machine you are driving: in **Minesweeper**, that chord used to plant a flag."
+          "text": "When the [expanded SV-328](station:svi328cpm) hadn't been used for a while, its floppy motor stopped, and after that the machine found no files on the disk. The original *1984* circuit drawing of the disk controller showed what the emulator did differently, and we've corrected it. If you click quickly on the [turbo R](station:msxturbor), the click now waits until the arrow has reached the place you pointed at. Pressing both mouse buttons together now works as well. In **Minesweeper** it used to plant a flag."
         }
       ],
       "bullets": [
-        "On the [SV-328](station:svi328), colon and semicolon sit on opposite Shift positions from a US PC keyboard, and Ctrl+End sends Ctrl+STOP to break a program",
-        "The [SVI-728](station:svi728)'s demo prints HELLO SPECTRAVIDEO!, lists the squares of 1 to 8 and plays a scale through **MSX BASIC**'s PLAY command",
-        "On the [SVI-738](station:svi738), STAT CON:=UC1: switches CP/M to 80 columns and STAT CON:=CRT: brings back 40",
-        "The [FS-A1GT](station:msxturbor) is all Japanese: open \u9053\u5177 (Tools) for DRAW, PAINT and TED, and save a **ViewDRAW** picture to floppy with \u4fdd\u5b58",
-        "In [SymbOS](station:symbos), press Random then Start in **Game of Life**, leave it running, and open **Notepad** beside it: one *Z80*, several programs",
-        "On the disk machines, Restore puts in a fresh floppy: whatever you saved is gone, and the next visitor starts clean",
-        "Each new machine has a gallery of real hardware photographs; the turbo R's show its FS-A1ST sibling, and say so",
-        "The 9300's Images app holds NASA's Blue Marble, taken from Apollo 17, and Hubble's Pillars of Creation",
-        "The Communicator's Music player counts through F\u00fcr Elise, Bach's Minuet in G and Chopin's Minute Waltz in silence: this exhibit has no sound",
-        "RealPlayer has no films: the 9300 decoded video on a separate signal processor that the emulator does not recreate",
-        "Restore brings the Communicator's Desk back as shipped, with every shareware trial on day 1 again"
+        "On the [SV-328](station:svi328), Shift works the other way round for colon and semicolon than on a PC, and Ctrl+End stops a program",
+        "The example on the [SVI-728](station:svi728) prints HELLO SPECTRAVIDEO!, lists the squares of 1 to 8 and plays a scale",
+        "On the [SVI-738](station:svi738), type STAT CON:=UC1: for 80 columns in CP/M and STAT CON:=CRT: for 40",
+        "The [FS-A1GT](station:msxturbor) is in Japanese: \u9053\u5177 means Tools and has DRAW, PAINT and TED, and \u4fdd\u5b58 saves a **ViewDRAW** picture to the floppy",
+        "In [SymbOS](station:symbos), open **Game of Life**, press Random and Start, and then open **Notepad** beside it: both keep running on one *Z80*",
+        "On the machines with disks, Restore puts in a fresh floppy, so what you've saved is gone for the next visitor",
+        "Each new machine has photographs of the real hardware; those of the turbo R show the FS-A1ST, a related model, and say so",
+        "In the 9300's Images you'll find two NASA pictures: the Earth from Apollo 17 and Hubble's Pillars of Creation",
+        "The Communicator's Music player goes through F\u00fcr Elise, Bach's Minuet in G and Chopin's Minute Waltz, but you hear nothing: it has no sound here",
+        "RealPlayer has no films, because the 9300 played video on a separate chip that the emulator doesn't imitate",
+        "Restore also puts the Communicator's trial programs back to their first day"
       ],
       "screenshots": [
         {
@@ -70,7 +219,7 @@
     },
     {
       "week": 8,
-      "title": "A phone and twenty more",
+      "title": "A Nokia phone and twenty machines",
       "start": "2026-09-13T09:00:00+03:00",
       "end": "2026-09-27T09:00:00+03:00",
       "startDate": "2026-09-13",
@@ -80,37 +229,37 @@
       "summary": [
         {
           "theme": "New stations",
-          "text": "<u>The museum has its first phone: a [Nokia 9300 Communicator](station:nokia9300) from *2005*, running its own firmware, opens on the page as a drawing of the open clamshell whose every key you can press.</u> Type a letter in **Documents**, fill in a **Sheet**, or open **Web** and let its **Opera** browse the museum's archived web. Twenty more machines arrived in the same two weeks. The timesharing giants: [Multics](station:multics), [ITS](station:its), Berkeley's [4.3BSD](station:vax43bsd) on a *VAX-11/780*, and IBM's [MVS 3.8j](station:mvs38) on a *3270* terminal already logged into **ISPF**. Desktops from Pittsburgh to Tokyo: [Visi On](station:vision), the *1984* [Macintosh System 1.0](station:macsys1), the [PERQ](station:perq), the [Apple IIGS](station:apple2gs), [OS/2 1.3](station:os213), Fujitsu's [FM TOWNS](station:fmtowns), [RISC OS 3.11](station:riscos3), [Native Oberon](station:oberon) and General Magic's [Magic Cap](station:magiccap). Unix comes to the PC three ways, in [Linux 0.12](station:linux012), [Minix 2.0.4](station:minix2) and [SCO Xenix](station:xenix); [CP/M 2.2](station:cpm22) and the [MSX2](station:msx2) bring home computing, and a [PalmPilot](station:palmos) and [Mac OS X 10.3 Panther](station:macosx) carry the story into the 2000s."
+          "text": "<u>The museum has its first phone, a [Nokia 9300 Communicator](station:nokia9300) of *2005*.</u> The page shows it open, and you can press all its keys. You can write in **Documents**, fill in a **Sheet**, or open **Web** and read the museum's old web pages in **Opera**. Twenty more machines were added in these two weeks. Four are systems that many people used at once from their own terminals: [Multics](station:multics), [ITS](station:its), Berkeley's [4.3BSD](station:vax43bsd) on a *VAX-11/780*, and IBM's [MVS 3.8j](station:mvs38), which you use through a *3270* terminal that's already logged in. Nine have a graphical screen: [Visi On](station:vision), the *1984* [Macintosh System 1.0](station:macsys1), the [PERQ](station:perq), the [Apple IIGS](station:apple2gs), [OS/2 1.3](station:os213), Fujitsu's [FM TOWNS](station:fmtowns), [RISC OS 3.11](station:riscos3), [Native Oberon](station:oberon) and General Magic's [Magic Cap](station:magiccap). Three show Unix on the PC: [Linux 0.12](station:linux012), [Minix 2.0.4](station:minix2) and [SCO Xenix](station:xenix). The others are [CP/M 2.2](station:cpm22), the [MSX2](station:msx2) home computer, a [PalmPilot](station:palmos) and [Mac OS X 10.3 Panther](station:macosx)."
         },
         {
           "theme": "Major features",
-          "text": "The Communicator is the work of our own fork of **EKA2L1**, an open-source Symbian emulator built for other phones, which had to learn the 9300's wide screen, its command buttons beside the display and its keyboard before the Desk would even paint. For the first days the emulator drew the screen with its own stand-in for Symbian's window system. By the end, the phone's own window server, fonts and application framework run from its firmware instead, so what you see is what a 9300 drew. The front door learned manners too: the machine you are driving now lives in the address bar, so a reload keeps it, and wandering off to another machine and coming back within about five minutes finds yours exactly as you left it."
+          "text": "The Communicator runs in **EKA2L1**, an open-source emulator made for other phones with Nokia's Symbian system. We had to change it for the 9300's wide screen, the buttons beside the screen and the keyboard. In the first days the emulator drew the windows and letters itself. Now the phone's own software does that, so you see what the screen of a real 9300 showed. The machine you're using is now also in the address of the page, so it's still there when you reload. If you go to another machine and come back within about five minutes, you'll find yours as you left it."
         },
         {
           "theme": "Quality improvements",
-          "text": "[OS/2 1.3](station:os213)'s desktop used to be streaked with stripes; it draws clean now, and its screen changing mode can no longer freeze the picture for good. [Windows 3.11](station:win311) opens on a tidy **Program Manager** again. The period browsers on [Rhapsody](station:rhapsody) and [OS/2 Warp](station:os2warp) moved off a home page on which every click led nowhere, and Warp's **WebExplorer** now sits in a window beside the desktop instead of covering it."
+          "text": "The desktop of [OS/2 1.3](station:os213) no longer has stripes across it, and its picture no longer freezes when the system changes its screen mode. [Windows 3.11](station:win311) opens on a tidy **Program Manager** again. The browsers on [Rhapsody](station:rhapsody) and [OS/2 Warp](station:os2warp) used to open a page where none of the links worked, and now they start with another one. On Warp, **WebExplorer** opens in a smaller window, so you can see the desktop beside it."
         }
       ],
       "bullets": [
-        "Press F1\u2013F4 for the Communicator's four command buttons and F5\u2013F12 for its application keys: Desk, Telephone, Messaging, Web, Contacts and the rest",
-        "Restore brings the 9300 back to its Desk without the picture ever going dark",
-        "[ITS](station:its) has no passwords anywhere, by design: one Control-Z is the whole ritual of logging in",
-        "[Multics](station:multics) erases a character with # and a whole line with @, and Control-C opens a new command level you leave with **release**",
-        "[MVS 3.8j](station:mvs38) is the last release IBM ever put in the public domain, which is why anyone can still boot it",
-        "[4.3BSD](station:vax43bsd) greets you with \"Would you like to play a game?\" and a full games directory: adventure, backgammon, chess, fortune, hangman",
-        "[Linux 0.12](station:linux012) has no mouse and no network, because neither existed yet; its boot banner shows brand-new swapping to disk switching itself on",
-        "[Minix 2.0.4](station:minix2) drops you into a shell inside its own complete kernel source, ready to read",
-        "On [SCO Xenix](station:xenix), Alt-F2 opens a second login on the same machine: Multiscreen, the ancestor of Linux's virtual consoles",
-        "[Visi On](station:vision) shipped in December *1983*, ahead of both the Macintosh and Windows: overlapping windows, a mouse and a command strip along the bottom",
-        "[Macintosh System 1.0](station:macsys1) is the *128K* Mac as shipped, with **MacWrite** and **MacPaint** 1.0 on a second 400K floppy",
-        "[Native Oberon](station:oberon) treats every word on its screen as a command you run with the middle mouse button",
-        "[RISC OS 3.11](station:riscos3) has no disk at all, the whole system lives in *ROM*, and Select, Menu and Adjust keep their three separate meanings",
-        "[Apple IIGS](station:apple2gs) boots **GS/OS 6.0.1** into its colour Finder, in the Apple II family's *4096-colour* Super Hi-Res",
-        "The [Kaypro II](station:cpm22) boots the genuine *1982* **CP/M 2.2** floppy to the A> prompt, with **WordStar 3.3** on the second drive",
-        "The [MSX2](station:msx2) is a Philips NMS 8250, one of dozens of machines built to a shared standard, with **MSX-BASIC** waiting in *ROM*",
-        "Palm OS 3 never switches its screen on under emulation, so the [PalmPilot](station:palmos) is the *1997* Professional that Palm OS 2.0 shipped on",
-        "Most of the new desktops arrived with a pointer that lands exactly where you put it, down to the pixel",
-        "[Windows XP](station:winxp) and [Windows 2000](station:win2000) gained two Finnish games on the desktop: **Death Rally** and **Stair Dismount**"
+        "On the Communicator, F1 to F4 are the four buttons beside the screen and F5 to F12 the keys for its programs, such as Desk, Telephone and Web",
+        "Restore brings the 9300 back to its Desk without the picture going dark",
+        "[ITS](station:its) has no passwords, because its makers didn't want any; press Control-Z to log in",
+        "On [Multics](station:multics) you type # to erase a character and @ to erase the line; after Control-C, type **release** to go back",
+        "[MVS 3.8j](station:mvs38) is the last version that IBM put in the public domain, so anyone may still run it",
+        "[4.3BSD](station:vax43bsd) asks \"Would you like to play a game?\" and has adventure, backgammon, chess, fortune and hangman",
+        "[Linux 0.12](station:linux012) had no mouse or network yet; a line at the start shows that it can use the disk as extra memory, which was new",
+        "[Minix 2.0.4](station:minix2) opens in the folder with the source code of its own kernel, the core of the system, for you to read",
+        "On [SCO Xenix](station:xenix), Alt-F2 opens a second login on the same machine and Alt-F1 goes back; Linux later used the same keys",
+        "[Visi On](station:vision) went on sale in December *1983*, before the Macintosh and Windows, with overlapping windows and a mouse",
+        "[Macintosh System 1.0](station:macsys1) is the first Mac, with *128K* of memory, and has **MacWrite** and **MacPaint** 1.0 on a second floppy",
+        "In [Native Oberon](station:oberon) any word on the screen can be a command: click it with the middle mouse button to run it",
+        "[RISC OS 3.11](station:riscos3) needs no disk, as the system is in the computer's *ROM*; each of the three mouse buttons has its own job",
+        "The [Apple IIGS](station:apple2gs) starts **GS/OS 6.0.1**, whose desktop is in colour, chosen from *4096* shades",
+        "The [Kaypro II](station:cpm22) starts from the original *1982* **CP/M 2.2** floppy, with the word processor **WordStar 3.3** in the second drive",
+        "The [MSX2](station:msx2) here is a Philips NMS 8250; dozens of computers were built to the MSX standard, and this one starts in **MSX-BASIC**",
+        "The [PalmPilot](station:palmos) is the *1997* Professional with Palm OS 2.0, because Palm OS 3 never switched its screen on in the emulator",
+        "On most of the new machines with a mouse, the arrow goes exactly where you point",
+        "[Windows XP](station:winxp) and [Windows 2000](station:win2000) have two Finnish games on the desktop, **Death Rally** and **Stair Dismount**"
       ],
       "screenshots": [
         {
@@ -160,34 +309,34 @@
       "summary": [
         {
           "theme": "New stations",
-          "text": "<u>[Apple Lisa](station:lisa) arrives \u2014 the machine that had the Macintosh's ideas a year early, in *1984*.</u> **Lisa Office System 3.1** hands you all seven Lisa tools, from **LisaWrite** to **LisaProject**, on a document-centric desktop where a new page is torn off a stationery pad. Four home computers follow: [Apple //e](station:apple2e), booting **ProDOS 8** to a one-key menu for **AppleWorks** and **Dazzle Draw**; [Atari 800XL](station:atari800xl), with **The Last Word**, **River Raid** and **Star Raiders** waiting on a **MyPicoDos** menu; [SAM Coup\u00e9](station:samcoupe), Britain's *1989* answer to the *ZX Spectrum*, carrying **Manic Miner**, **Mr. Pac**, **Splat!** and a period word processor on one floppy; and two Amigas, the *1985* [Amiga 1000](station:a1000) with **Workbench 1.2** and the *1990* [Amiga 3000](station:a3000) with **Workbench 2.04**. Two more have nothing emulated underneath them at all: [Interlisp Medley](station:medley), Xerox PARC's *1987* Lisp desktop where every window on screen is a live object, and [Genode Sculpt OS](station:sculpt), a microkernel desktop that draws itself as a graph of its own parts you can rewire while it runs. Ninety-seven machines now."
+          "text": "<u>The [Apple Lisa](station:lisa), whose desktop came before the Macintosh's, is one of eight new machines.</u> Its **Lisa Office System 3.1** of *1984* has seven programs, from the word processor **LisaWrite** to the planning program **LisaProject**. To begin a document you tear a sheet from a pad of stationery on the desktop. Four home computers are new as well. The [Apple //e](station:apple2e) starts with a menu, where one key opens the office program **AppleWorks** or the paint program **Dazzle Draw**. The [Atari 800XL](station:atari800xl) has a menu with the word processor **The Last Word** and the games **River Raid** and **Star Raiders**. The [SAM Coup\u00e9](station:samcoupe), a British computer of *1989* that followed the *ZX Spectrum*, has **Manic Miner**, **Mr. Pac**, **Splat!** and a word processor on one floppy disk. There are two Amigas: the *1985* [Amiga 1000](station:a1000) with **Workbench 1.2** and the *1990* [Amiga 3000](station:a3000) with **Workbench 2.04**. [Interlisp Medley](station:medley) is a programming system of *1987* from Xerox's research centre, PARC. [Genode Sculpt OS](station:sculpt) is a modern system that shows its own parts as a diagram, and you can connect them differently while it's running. The museum has ninety-seven machines."
         },
         {
           "theme": "Major features",
-          "text": "The *1993* [SGI Indy](station:indyr4400) came out of the virtual machine it had been living inside. Its pointer used to trail a quarter of a second behind your hand and had to capture your mouse before it worked at all; now the arrow simply goes where you put it, landing on the pixel asked for, and handing the machine back to its opening desktop takes under half a second instead of restarting everything. The two Amigas run the same way, on a rebuilt **FS-UAE** that passes its picture and its mouse straight to the gallery with no screen in between. The front door changed too: the first thing a visitor meets is a machine already running, and a stranger now gets five minutes at the controls, not one, before being asked for anything. **Safari 26** joined the fast lane too, on the same low-latency path the other browsers have had for months."
+          "text": "The arrow on the *1993* [SGI Indy](station:indyr4400) used to follow your hand a quarter of a second late, and the page had to take over your mouse before it worked at all. Now it goes exactly where you point. A reset takes less than half a second, because the machine goes back to a saved desktop and doesn't have to start again. The two Amigas run on our changed version of the emulator **FS-UAE**, which sends its picture to your browser directly. On the front page you now see a machine that's already running, and you can use it for five minutes without an account. Before, it was one minute. **Safari 26** now gets the picture with as little delay as the other browsers do."
         },
         {
           "theme": "Quality improvements",
-          "text": "[SAM Coup\u00e9](station:samcoupe)'s type-in demo kept arriving scrambled, because the museum was pressing keys faster than a *1989* keyboard could be scanned and whole words landed as chords; it types its **BASIC** listing out perfectly now. One [Atari 800XL](station:atari800xl) game rebooted the machine every time it was chosen, so it was dropped. Many machines now rewind to their opening scene in about four tenths of a second, where a reset used to mean restarting the emulator and waiting sixteen."
+          "text": "The museum's example program for the [SAM Coup\u00e9](station:samcoupe) kept arriving scrambled, because it was typed faster than the computer reads its keyboard. Now it arrives complete. One game on the [Atari 800XL](station:atari800xl) restarted the machine every time you chose it, so we've taken it out of the menu. On many machines a reset now takes about four tenths of a second, where it used to take sixteen seconds."
         }
       ],
       "bullets": [
-        "[Apple //e](station:apple2e)'s menu is a tokenized **Applesoft** program on the boot disk \u2014 the autoexec **ProDOS** really used, doing the job it did in *1985*",
-        "**Dazzle Draw**, on the //e's menu, coaxed sixteen colours out of a machine built for six \u2014 the paint program people bought an *Apple II* for",
-        "Its mouse card is wired in for **Dazzle Draw**, but the cursor does not track yet, so the //e opens keyboard-only until that is solved",
-        "[Atari 800XL](station:atari800xl)'s menu is read off the joystick port rather than the keyboard \u2014 the arrow keys you already have move the highlight",
-        "[SAM Coup\u00e9](station:samcoupe) puts half its punctuation somewhere else than a US board, so every character of its demo listing had to be re-mapped by hand",
-        "The SAM's boot menu is a **SAM BASIC** program **SAMDOS** loads the moment it finds it, and a reset is back at it in under two seconds",
-        "[Amiga 1000](station:a1000) has no **Kickstart** in *ROM* at all: a write-once store is filled from a floppy at every power-up, exactly as the real machine did it",
-        "[Amiga 3000](station:a3000) shares its *Kickstart 2.04* chip dump with [Amiga UNIX](station:amix) \u2014 the same hardware, two very different systems on it",
-        "[Apple Lisa](station:lisa)'s boot *ROM* had to be assembled from an emulator's own romset halves: the obvious archive download turned out to be a bad dump",
-        "The Lisa's pixels are one and a half times taller than they are wide, and the exhibit draws them at that proportion, so the desktop is the shape it was",
-        "A *1984* Lisa has no networking of any kind, which makes it the rare machine here with nothing to dial \u2014 and a reset is a true cold boot",
-        "[Interlisp Medley](station:medley) reaches its **Exec** prompt two seconds after you open it, and runs walled off from the museum's own computer",
-        "[Genode Sculpt OS](station:sculpt) rests with its **+** menu open, so switching on sound or a clock visibly grows the running machine on screen",
-        "The [SGI Indy](station:indyr4400)'s emulator used to paint its own little status readout over the top of the screen; running directly, it is never drawn",
-        "Apollo's *1989* **Domain/OS** is booting behind the scenes, driven entirely by function keys \u2014 its mouse is the last thing between it and the floor",
-        "Two more period write-ups were checked line by line against primary sources, turning up the chip that drew text on both an early *Apple II* and the *BBC Micro*"
+        "The menu on the [Apple //e](station:apple2e) is a small program in **Applesoft** BASIC that starts from the disk, as people set it up in *1985*",
+        "**Dazzle Draw** on the //e shows sixteen colours, where the machine's usual graphics have six",
+        "The //e has a mouse card for **Dazzle Draw**, but its arrow doesn't follow the mouse yet, so for now you use the keyboard",
+        "On the [Atari 800XL](station:atari800xl) you choose from the menu with the arrow keys, which take the place of its joystick",
+        "The [SAM Coup\u00e9](station:samcoupe) has half its punctuation on different keys from an American keyboard, so the example's characters were matched by hand",
+        "The SAM's menu is a **SAM BASIC** program that starts from the disk by itself, and a reset brings you back to it in under two seconds",
+        "The [Amiga 1000](station:a1000) reads part of its system, called **Kickstart**, from a floppy each time it's switched on, as the real machine did",
+        "The [Amiga 3000](station:a3000) and [Amiga UNIX](station:amix) are the same kind of computer with two very different systems",
+        "The [Apple Lisa](station:lisa)'s start-up software had to be put together from two halves, because the copy we found online was damaged",
+        "The dots on the Lisa's screen are one and a half times as tall as they're wide, and the museum shows them in that shape",
+        "The Lisa of *1984* has no network, and after a reset it starts up from the beginning, which takes over two minutes",
+        "[Interlisp Medley](station:medley) is ready for typing two seconds after you open it",
+        "[Genode Sculpt OS](station:sculpt) opens with its **+** menu showing; switch on sound or a clock and you'll see it added to the diagram",
+        "The [SGI Indy](station:indyr4400)'s emulator no longer draws its own status line across the top of the screen",
+        "Apollo's **Domain/OS** of *1989* is being prepared; it already starts and works from the function keys, but not yet with the mouse",
+        "We checked two more texts against original sources; one of them now tells of a chip that drew the letters on an early *Apple II*"
       ],
       "screenshots": [
         {
@@ -226,7 +375,7 @@
     },
     {
       "week": 5,
-      "title": "Nine Unixes in one night",
+      "title": "Nine Unix and Linux machines",
       "start": "2026-08-30T09:00:00+03:00",
       "end": "2026-09-06T09:00:00+03:00",
       "startDate": "2026-08-30",
@@ -236,38 +385,38 @@
       "summary": [
         {
           "theme": "New stations",
-          "text": "<u>Nine Unix and Linux machines arrived in a single night.</u> [Slackware 3.4](station:slackware) brings 1997's **fvwm95**, the desktop that made a Unix workstation look like Windows 95; [NetBSD 1.4.1](station:netbsd14) follows from 1999. The year 2000 gives three at once \u2014 [Red Hat Linux 6.2 \"Zoot\"](station:redhat62) with **GNOME 1.0**, [Debian 2.2 \"potato\"](station:debian22), and [SuSE Linux 6.4](station:suse64) with **KDE 1**, from the last spring SuSE spelled itself with a small u. [Ubuntu 4.10 \"Warty Warthog\"](station:ubuntu) is the very first Ubuntu, running off its live CD, so every reset returns to the same instant. [FreeBSD 4.11](station:freebsd411) closes the 4.x line with the full **KDE 3.3.2**; [PC-BSD 1.5.1](station:pcbsd) is FreeBSD made point-and-click; [OpenBSD 7.9](station:openbsd) stands at the modern end. Earlier in the week came [Amiga UNIX](station:amix), Commodore's *System V Release 4* with **OPEN LOOK**, in colour on the **A2410** card most owners never bought; [ravynOS](station:ravynos); [PC/GEOS Ensemble](station:pcgeos), a 1990 desktop in *640 KB on a 286*; and [bootOS](station:bootos), a whole operating system in *512 bytes*. That makes 87 machines, 85 of them open to visitors."
+          "text": "<u>Nine Unix and Linux machines were added in one night.</u> [Slackware 3.4](station:slackware) of 1997 has **fvwm95**, a desktop made to look like Windows 95, and [NetBSD 1.4.1](station:netbsd14) is from 1999. Three are from 2000: [Red Hat Linux 6.2 \"Zoot\"](station:redhat62) with the **GNOME 1.0** desktop, [Debian 2.2 \"potato\"](station:debian22), and [SuSE Linux 6.4](station:suse64) with **KDE 1**. [Ubuntu 4.10 \"Warty Warthog\"](station:ubuntu) is the very first Ubuntu, and it runs from the CD that let people try it without installing it. [FreeBSD 4.11](station:freebsd411) is the last of the 4.x versions and has the **KDE 3.3.2** desktop. [PC-BSD 1.5.1](station:pcbsd) is a FreeBSD made easier to install and use, and [OpenBSD 7.9](station:openbsd) is a present-day system. Earlier in the week came [Amiga UNIX](station:amix), Commodore's version of *System V Release 4*. It's shown in colour with the **A2410** graphics card, which most owners never bought. [ravynOS](station:ravynos) is here too, and so is [PC/GEOS Ensemble](station:pcgeos), a desktop of 1990 that ran in *640 KB on a 286*. The whole of [bootOS](station:bootos) takes up *512 bytes*. The museum has 87 machines, 85 of them open to visitors."
         },
         {
           "theme": "Major features",
-          "text": "Eight of the new arrivals joined the museum's private 1990s internet, browsing the archived web through the browser each would really have had, from **Netscape 4.77** on [Debian](station:debian22) to **Lynx** on [NetBSD](station:netbsd14). Seven signed on to the chat network too, taking it from eleven machines to nineteen. [Windows 3.11](station:win311) joined through the **AOL Instant Messenger** already sitting on its disk, and a bridge now relays between the AIM and ICQ halves, so a 1993 desktop can answer a message from a 2000 Linux box. A machine you have just reset signs itself back in, unprompted. The cursor landed on many more machines as well: [AIX](station:aix432) and [HP-UX](station:hpuxvue) read it back out of the graphics chip's own registers and steer until it agrees, while [Rhapsody](station:rhapsody), [Mac OS 7.5.3](station:macos753) and [BeOS](station:beos) have the coordinate written straight into the place each system keeps its own pointer. Cursor and hand now agree exactly."
+          "text": "Eight of the new machines can open the museum's old web pages, each in a browser of its time, from **Netscape 4.77** on [Debian](station:debian22) to the text browser **Lynx** on [NetBSD](station:netbsd14). Seven have joined the chat, which has grown from eleven machines to nineteen. [Windows 3.11](station:win311) uses the **AOL Instant Messenger** that was already on its disk. The museum passes messages between AOL's program and ICQ, so Windows 3.11 can write to a Linux machine. A machine you've just reset signs in again by itself. On more machines the arrow now goes exactly where you point: [AIX](station:aix432), [HP-UX](station:hpuxvue), [Rhapsody](station:rhapsody), [Mac OS 7.5.3](station:macos753) and [BeOS](station:beos). Before, it could lag behind your hand or end up in a corner."
         },
         {
           "theme": "Quality improvements",
-          "text": "[AIX](station:aix432) had stopped taking the keyboard and would lock itself out; [HP-UX](station:hpuxvue) looked broken the same way and turned out to be a focus trap, not a fault. Both type again. A key still held down when you close the tab is released now, so nobody arrives to a machine stuck on shift. The private machines handed to signed-in visitors used to leave everyone else on a blank front page; the museum renders one hall for all."
+          "text": "You can type on [AIX](station:aix432) again. It had stopped taking the keyboard and then locked its screen. On [HP-UX](station:hpuxvue) typing works again too. If you close the page while holding down a key, the machine now lets go of it, so the next visitor doesn't get a machine that's stuck on Shift. While somebody was signed in with a private machine, everyone else could see an empty front page, and that's been put right."
         }
       ],
       "bullets": [
-        "Each new arrival chats with its era's own client \u2014 **GtkICQ** on SuSE, **GnomeICU** on Debian, **mICQ** on NetBSD, **Kopete** on PC-BSD, **Gaim** on Ubuntu",
-        "The network's resident bot says hello about a minute after a machine signs in, and every station carries every other one in its contact list",
-        "[FreeBSD 4.11](station:freebsd411)'s network card went silent after every reset, so it was swapped for one that survives \u2014 the fault shows only on the wire",
-        "[NetBSD 1.4.1](station:netbsd14) needed a kernel built inside the guest: the stock 1999 one hangs on this hardware before it ever reaches the disk",
-        "[Slackware 3.4](station:slackware)'s 1997 boot floppy still wedges under a modern emulator, so the museum boots its kernel from a GRUB2 rescue disc instead",
-        "[FreeBSD 4.11](station:freebsd411) reads a CD one 16-bit word at a time, so it had to be installed on the slow software emulator and only then run at full speed",
-        "[Debian 2.2](station:debian22) writes an emulated disk just as slowly, so its root filesystem was assembled outside the machine and handed over finished",
-        "[Red Hat Linux 6.2](station:redhat62) installs itself from a kickstart file and [OpenBSD](station:openbsd) from a scripted installer \u2014 nobody answers a prompt",
-        "[SuSE Linux 6.4](station:suse64) is installed by SuSE's own graphical **YaST2** \u2014 what its CD really boots, not the text YaST everyone remembers",
-        "[Amiga UNIX](station:amix) installs from a 29-segment tape image, the way an *A3000UX* really did \u2014 roughly two hours of emulated restore",
-        "**OPEN LOOK** is the desktop Sun and AT&T backed against **Motif**; Amiga UNIX is the only machine here that runs it",
-        "[bootOS](station:bootos)'s floppy carries chess, a Doom, a BASIC and a Flappy Bird, each one sector long; you run one by typing its name",
-        "Type `enter` on bootOS and it takes a program as lines of hex; the 'Hello, world' from its own manual is the exhibit's demo button",
-        "[PC/GEOS Ensemble](station:pcgeos) boots straight into its desktop from FreeDOS, and its word processor stopped crashing once one font was dropped",
-        "[AIX](station:aix432)'s graphics card had to be identified from a driver's file name before its cursor could be read back at all",
-        "[Mac OS 7.5.3](station:macos753) keeps its pointer in low memory, and the museum writes it there the same way the system's own mouse driver does",
-        "[Rhapsody](station:rhapsody)'s pointer lives at an address belonging to one saved disk, so the emulator checks it before every write and refuses if it moved",
-        "A new tool finds the cursor in a captured frame, which is how each of these loops was proved rather than assumed",
-        "[OpenBSD](station:openbsd)'s tablet pointer needed one fix after X registered the same device twice, once with no calibration range",
-        "[ravynOS](station:ravynos) 0.6.1 is the last of its kind \u2014 days after this build, its makers threw the FreeBSD kernel away and deleted the line"
+        "Each new machine chats in a program of its time: **GtkICQ** on SuSE, **GnomeICU** on Debian, **mICQ** on NetBSD, **Kopete** on PC-BSD, **Gaim** on Ubuntu",
+        "The chat robot says hello about a minute after a machine signs in, and every machine has all the others in its contact list",
+        "[FreeBSD 4.11](station:freebsd411) lost its network after every reset, so we gave it another network card",
+        "[NetBSD 1.4.1](station:netbsd14) stopped while starting up, before it reached its disk, until we built it a new kernel, the core of the system",
+        "The *1997* boot floppy of [Slackware 3.4](station:slackware) doesn't work in a modern emulator, so the system is started from a CD",
+        "[FreeBSD 4.11](station:freebsd411) reads a CD two bytes at a time, which took so long that we installed it in a different emulator",
+        "[Debian 2.2](station:debian22) was as slow at writing its disk, so we prepared the disk outside the machine",
+        "[Red Hat Linux 6.2](station:redhat62) and [OpenBSD](station:openbsd) were installed automatically, with all the installer's questions answered in advance",
+        "[SuSE Linux 6.4](station:suse64) was installed with **YaST2**, SuSE's installer with windows, which its CD starts instead of the older text version",
+        "[Amiga UNIX](station:amix) was installed from a copy of its original tape, as on a real *A3000UX*, and that took about two hours",
+        "Sun and AT&T supported the **OPEN LOOK** desktop that you see on Amiga UNIX, while other Unix companies chose **Motif**",
+        "On the [bootOS](station:bootos) floppy you'll find chess, a BASIC, a Flappy Bird and a tiny Doom; type a name to run one",
+        "Type `enter` on bootOS to put in a program as numbers; the demo button does it with the 'Hello, world' from the manual",
+        "[PC/GEOS Ensemble](station:pcgeos) starts straight into its desktop, and its word processor no longer crashes since we removed one font",
+        "We had to find out which graphics card [AIX](station:aix432) was using, from the name of a file, before the arrow could be made to follow your mouse",
+        "On [Mac OS 7.5.3](station:macos753) the museum puts the arrow in place in the same way as the Mac's own mouse software",
+        "On [Rhapsody](station:rhapsody) the museum makes sure it's writing to the right place in memory each time it moves the arrow",
+        "We now check that an arrow lands where it should by finding it in a picture of the screen",
+        "On [OpenBSD](station:openbsd) the mouse was detected twice, and we had to correct that before the arrow followed properly",
+        "[ravynOS](station:ravynos) 0.6.1 is the last version based on FreeBSD; a few days later its makers dropped that base"
       ],
       "screenshots": [
         {
@@ -306,7 +455,7 @@
     },
     {
       "week": 4,
-      "title": "The doors open to everyone",
+      "title": "You no longer need an invitation",
       "start": "2026-08-23T09:00:00+03:00",
       "end": "2026-08-30T09:00:00+03:00",
       "startDate": "2026-08-23",
@@ -316,29 +465,29 @@
       "summary": [
         {
           "theme": "New stations",
-          "text": "Three machines joined the floor, and one of them needed its graphics card built from scratch first. [AIX](station:aix432) is IBM's own Unix on IBM's own *PowerPC* workstation, and it refused to paint a desktop until the museum wrote that workstation's *Matrox* card into the emulator itself. The reward is a full **CDE** desktop, **Netscape Communicator**, and **Quake** running its demo loop on a *1999* RS/6000. [Mac OS 9](station:macos9) is the last classic Mac OS \u2014 one menu bar, no protected memory, the Finder as the whole machine \u2014 and the first *PowerPC* Macintosh here. [\u8d85\u6f22\u5b57](station:chokanji) is the strangest arrival yet: Ken Sakamura's **BTRON** desktop, where every file is a 'real object', heir to the system Japan once planned for all its schools. That makes 72 machines, 68 of them open to visitors."
+          "text": "Three machines are new. [AIX](station:aix432) is IBM's own Unix, on an IBM RS/6000 workstation of *1999* with a *PowerPC* processor. It wouldn't show a desktop until we had added that workstation's *Matrox* graphics card to the emulator, the program that imitates the hardware. Now you can use its **CDE** desktop, browse with **Netscape Communicator** and watch **Quake** play its demo. [Mac OS 9](station:macos9) was the last version of the original Macintosh system, before Mac OS X. It's the first Macintosh here with a *PowerPC* processor. [\u8d85\u6f22\u5b57](station:chokanji), or Chokanji, is a Japanese desktop system by Ken Sakamura, in which every file is called a 'real object'. It descends from **BTRON**, the system that Japan once planned to use in all its schools. The museum now has 72 machines, 68 of them open to visitors."
         },
         {
           "theme": "Major features",
-          "text": "<u>You no longer need an invitation to use the museum.</u> Anyone can sign up and be handed a machine of their own \u2014 [Windows 3.11](station:win311), [OS/2 Warp](station:os2warp) or [Rhapsody](station:rhapsody) \u2014 a private copy that is yours for the visit. Install something, break something, close the tab: the next visitor still gets a pristine one. The museum's private 1990s internet grew as well. Five more machines signed on to **ICQ**, taking the chat network to eleven: [Windows XP](station:winxp), [Windows 95](station:win95), OS/2 Warp on a client from before the protocol changed, [Windows 2000 on *Alpha*](station:w2kalpha) \u2014 running the ordinary *x86* client through the Alpha's own translator \u2014 and an [SGI Indy](station:irix), whose sign-in kept crashing the emulator until the fault was traced into its instruction translator and fixed. More machines browse the archived 1998 web too, each with the browser it would really have had: **Mosaic** on [HP-UX](station:hpuxvue), **WebExplorer** on OS/2, **OmniWeb** on Rhapsody."
+          "text": "<u>You no longer need an invitation to use the museum.</u> Anyone can sign up and get a private copy of [Windows 3.11](station:win311), [OS/2 Warp](station:os2warp) or [Rhapsody](station:rhapsody) for the visit. You can install things or break them, and the next visitor still gets a fresh copy. The museum's own 1990s network has grown too. Five more machines have the **ICQ** chat, which makes eleven. They are [Windows XP](station:winxp), [Windows 95](station:win95), OS/2 Warp, [Windows 2000 on the *Alpha*](station:w2kalpha) and an [SGI Indy](station:irix). The Alpha uses the ordinary PC version of ICQ, which it translates as it runs. On the Indy, signing in used to crash the emulator, and we found and repaired the fault. More machines can also open the archived web of 1998, each in a browser of its time: **Mosaic** on [HP-UX](station:hpuxvue), **WebExplorer** on OS/2 and **OmniWeb** on Rhapsody."
         },
         {
           "theme": "Quality improvements",
-          "text": "[Mac OS 9](station:macos9) used to wake up confused, because the emulator had never saved the machine's own clock; it now comes back exactly where you left it. [NeXTSTEP](station:nextstep) moved to a colour *NeXTstation*, and its double click works from a phone at last. [Windows 95](station:win95) drops off the chat network when it sits idle, and now dials back in by itself, with nothing to prod. The two *Alpha* machines share one build of their emulator, with a fix for mouse moves it had been quietly throwing away. And the museum keeps a written account of each week now, on its own About page \u2014 which is where you are reading this."
+          "text": "[Mac OS 9](station:macos9) got confused after a pause, because its clock hadn't been saved. Now it continues where you left it. [NeXTSTEP](station:nextstep) has moved to a *NeXTstation* with a colour screen, and you can double-click on it from a phone. When [Windows 95](station:win95) has been idle and loses its chat connection, it signs in again by itself. The two *Alpha* machines no longer lose some of your mouse movements. The museum also began writing these weekly notes, which you can find on the About page."
         }
       ],
       "bullets": [
-        "[AIX](station:aix432) brings **CDE**, the desktop nearly every Unix vendor settled on, running on the line that carried IBM's Unix into the POWER era",
-        "[\u8d85\u6f22\u5b57](station:chokanji) files its documents in a \u539f\u7d19\u7bb1, a 'master-paper box', around a kanji set built for scholarship rather than office work",
-        "Period sites now arrive as their most complete snapshot rather than their closest-dated one, so a 1997 page shows up with its pictures instead of grey boxes",
-        "[Windows 3.11](station:win311) reaches the archive in **Netscape 4.08** \u2014 a *1993* desktop on a 1998 web",
-        "[Windows XP](station:winxp) reads the same pages in **Internet Explorer 8**, five years of browser history apart",
-        "**Mosaic** could not read the archive's own search page until it was rebuilt in markup from Mosaic's own decade",
-        "[Mac OS 7.5.3](station:macos753) joined the period web this week, on emulated *68040* hardware",
-        "[Rhapsody](station:rhapsody) got **OmniWeb 3.0**, the NeXT-lineage browser, sitting on the desktop where you can find it",
-        "[OS/2 Warp](station:os2warp) chats through **ICQ/2 1.503i**, the OS/2 native build, speaking an older protocol nobody else here uses",
-        "The gallery installs onto a phone's home screen like an app, and its collection page pulls to refresh",
-        "The [SGI Indy](station:irix)'s browser stopped nagging on every launch: the setting that silences it is not the one you would guess"
+        "The **CDE** desktop on [AIX](station:aix432) was shared by nearly all the companies that sold Unix",
+        "[\u8d85\u6f22\u5b57](station:chokanji) keeps new documents in a \u539f\u7d19\u7bb1, a 'master-paper box', and its set of Chinese characters was made for scholars",
+        "For each old web site you now get the most complete copy near its date, so a page of 1997 has its pictures and no longer grey boxes",
+        "[Windows 3.11](station:win311) opens the old web in **Netscape 4.08**, so a desktop of *1993* shows pages of 1998",
+        "[Windows XP](station:winxp) opens the same pages in **Internet Explorer 8**",
+        "**Mosaic** couldn't show the museum's own search page until we rewrote the page in the HTML of Mosaic's time",
+        "[Mac OS 7.5.3](station:macos753), on a Macintosh with a *68040* processor, can open the old web as well",
+        "[Rhapsody](station:rhapsody) has the browser **OmniWeb 3.0**, first made for NeXT computers, and its icon is on the desktop",
+        "[OS/2 Warp](station:os2warp) chats with **ICQ/2 1.503i**, a version made for OS/2 that signs in by an older method",
+        "You can add the gallery to your phone's home screen like an app, and pull the list of machines down to refresh it",
+        "The browser on the [SGI Indy](station:irix) no longer shows the same message every time it starts"
       ],
       "screenshots": [
         {
@@ -377,7 +526,7 @@
     },
     {
       "week": 3,
-      "title": "The museum gets its own internet",
+      "title": "ICQ and 1990s web pages",
       "start": "2026-08-16T09:00:00+03:00",
       "end": "2026-08-23T09:00:00+03:00",
       "startDate": "2026-08-16",
@@ -387,29 +536,29 @@
       "summary": [
         {
           "theme": "New stations",
-          "text": "Seven machines joined the floor, each installed from original media the museum tracked down itself. [NEWS-OS](station:newsos) is Sony's own Unix, running on a *1991* *MIPS* laptop. [A/UX](station:aux) is Apple's strangest hybrid: a Unix root prompt living inside the Macintosh Finder. [SunOS](station:sunos414) brings up **OPEN LOOK** and [HP-UX](station:hpuxvue) answers with **HP VUE** \u2014 two rival visions of what a *1990s* Unix workstation should look like. [Rhapsody](station:rhapsody) is the missing link between NeXT and Mac OS X, the NeXT system wearing a Mac face. [BeOS](station:beos) is the fast, doomed upstart of the late nineties. And [Mac OS 7.5.3](station:macos753) runs on emulated *68040* hardware. [Tru64 UNIX](station:tru64), which arrived last week, got past the licensing wall that kept it shut, so the museum now stands at 68 machines, 65 of them open to visitors."
+          "text": "Seven machines are new, all installed from original disks and CDs that we found ourselves. [NEWS-OS](station:newsos) is Sony's own Unix, on a *1991* laptop with a *MIPS* processor. [A/UX](station:aux) is Apple's Unix, where a Unix command line opens in a window of the Macintosh desktop. [SunOS](station:sunos414) has the **OPEN LOOK** desktop and [HP-UX](station:hpuxvue) has **HP VUE**, so you can compare two companies' ideas of a Unix desktop in the *1990s*. [Rhapsody](station:rhapsody) came between NeXT's system and Mac OS X: it's the NeXT system with the look of a Mac. [BeOS](station:beos) was a new system of the late 1990s that didn't last. [Mac OS 7.5.3](station:macos753) runs on a Macintosh with a *68040* processor. [Tru64 UNIX](station:tru64), added last week, couldn't be used at first because of its licence check, and now it can. The museum has 68 machines, 65 of them open to visitors."
         },
         {
           "theme": "Major features",
-          "text": "The museum now has <u>a private 1990s internet with no way out</u>. Sign into **ICQ** on [Windows 98 SE](station:win98se) and you can message someone at a [Solaris](station:solaris) workstation \u2014 or at [Windows 2000](station:win2000), [NT 4](station:nt4), the [Tru64](station:tru64) *Alpha*, or [BeOS](station:beos). All six carry each other in their contact lists, and a chatbot named HiveBot says hello about thirty seconds after one wakes up. Open **Internet Explorer 5** on that same Windows 98 and you land on 1998 web pages exactly as they were: real archived captures, nothing later than the end of 2000, so period sites work the way they did then, or break the way they did then. There is a period search engine over them too, with **AltaVista**-styled results and a **Yahoo!**-styled directory. BeOS browses the same pages in **NetPositive**. Nothing on that network can reach today's internet."
+          "text": "The museum now has <u>its own small internet, cut off from the real one</u>. On [Windows 98 SE](station:win98se) you can open **ICQ**, a chat program of the time, and write to somebody at [Solaris](station:solaris), [Windows 2000](station:win2000), [NT 4](station:nt4), [Tru64](station:tru64) or [BeOS](station:beos). All six have each other in their contact lists. About thirty seconds after a machine wakes up, a chat robot called HiveBot says hello. Open **Internet Explorer 5** on the same Windows 98 and you can read web pages of 1998, from copies kept in an archive. Nothing is later than the end of 2000, and pages that didn't work well then don't work well here either. There's a search page that looks like **AltaVista** and a directory that looks like **Yahoo!**. BeOS opens the same pages in its own browser, **NetPositive**."
         },
         {
           "theme": "Quality improvements",
-          "text": "Machines that used to make you wait mostly don't any more. The [Tru64](station:tru64) *Alpha* puts its **CDE** desktop on screen in about six seconds instead of a seven-to-ten-minute boot; [Windows 2000 on *Alpha*](station:w2kalpha) comes back complete in three seconds instead of eighty; [Mac OS 7.5.3](station:macos753) returns in a third of a second, pixel for pixel where you left it. Typing got honest: [Windows 3.11](station:win311) no longer freezes after a few dozen keystrokes, the [VIC-20](station:vic20) stopped quietly swallowing letters, and [NEWS-OS](station:newsos) no longer scrambles a fast-typed line. Dragging on the Apple machines holds all the way to where you let go, and the Commodore machines stopped clicking through the speakers on every reset. Every machine's write-up is now checked against primary sources and linked to its relatives on the floor."
+          "text": "Several machines are ready much sooner. The desktop of [Tru64](station:tru64), called **CDE**, appears in about six seconds, where it used to take seven to ten minutes. [Windows 2000 on the *Alpha*](station:w2kalpha) needs three seconds and used to need eighty, and [Mac OS 7.5.3](station:macos753) comes back in a third of a second. [Windows 3.11](station:win311) no longer freezes after a few dozen keystrokes, the [VIC-20](station:vic20) no longer loses letters, and [NEWS-OS](station:newsos) keeps fast typing in order. On the Apple machines you can drag something all the way to where you let go. The Commodores no longer click in the speakers at every reset. We've also begun checking the texts about the machines against original sources, and each now links to related machines."
         }
       ],
       "bullets": [
-        "Ask twice for a page the archive is missing and the museum goes and mirrors it, so its 1990s web grows from what visitors actually try to visit",
-        "The Unix machines chat in a real window now: **Pidgin** on [Solaris](station:solaris), **Gaim** on the [Tru64](station:tru64) *Alpha*, in place of a terminal client",
-        "[BeOS](station:beos) signs on through an older, pre-OSCAR door than anything else on the network \u2014 the only machine here that still speaks it",
-        "The collection opens as a folding index by decade, and the filter above it understands the shorthand people actually type",
-        "[Sony's NEWS portable](station:newsos) folds a 1120x780 monochrome LCD over its *R3000*: the line was Japan's answer to Sun, sold to its universities",
-        "[Apple's Unix](station:aux) arrived with **QuickTime**, man pages and a shelf of Unix games \u2014 fortune, wump \u2014 sitting under the Finder",
-        "**HP VUE** is the desktop **CDE** was built from, so [HP-UX](station:hpuxvue) now stands beside the CDE machines as their ancestor",
-        "[SunOS](station:sunos414) is placed deliberately next to the CDE Solaris machine: same vendor, same *SPARC*, the rival desktop that lost",
-        "Photographs of the real hardware sit beside the write-ups now \u2014 the BeBox, a Quadra 800, an HP 9000 B180L",
-        "The picture stops dropping to a soft, low-detail mode for no reason: the stream had been reading its own keyframes as a slow connection",
-        "The space bar on the [Sinclair QL](station:sinclairql) typed nothing at all. It types now, and a burst-typed line keeps its order"
+        "If you asked twice for a page we didn't have, the museum fetched it from the archive, so its old web grew with what visitors looked for",
+        "[Solaris](station:solaris) now chats in **Pidgin** and [Tru64](station:tru64) in **Gaim**, both programs with real windows; before, they used a text screen",
+        "[BeOS](station:beos) signs in to the chat with an older method than the other machines",
+        "The list of machines is now arranged by decade in sections you can fold, and its search understands common short names",
+        "[Sony's laptop](station:newsos) has a black-and-white screen of 1120x780 dots and an *R3000* processor; Sony sold the series to Japanese universities",
+        "[Apple's Unix](station:aux) came with **QuickTime**, its manual pages and Unix games such as fortune and wump",
+        "The **CDE** desktop was developed from **HP VUE**, which you can see on [HP-UX](station:hpuxvue)",
+        "[SunOS](station:sunos414) stands beside Solaris, because Sun gave up its **OPEN LOOK** desktop and changed to CDE",
+        "The texts now have photographs of the real computers beside them, such as the BeBox, a Quadra 800 and an HP 9000 B180L",
+        "The picture no longer turns blurred for no reason; the museum had taken its own large picture updates for a slow connection",
+        "The space bar on the [Sinclair QL](station:sinclairql) works now, and a line typed quickly keeps its order"
       ],
       "screenshots": [
         {
@@ -458,36 +607,36 @@
       "summary": [
         {
           "theme": "New stations",
-          "text": "<u>Twenty-two machines joined the floor in a single week</u>, taking the collection to 61 machines, 57 of them open to visitors. Three Xerox machines arrived together: the *1973* [Alto II](station:alto), where the desktop and the mouse began; the *1981* [Star 8010](station:star) *\"Dandelion\"* running **ViewPoint 2.0**; and the *1985* [Xerox 6085](station:daybreak) *\"Daybreak\"*. DEC is here as three different PDP-11s now \u2014 **2.11BSD** on a [PDP-11/70](station:pdp11), the oldest lineage in the collection; the *1973* [GT40](station:gt40), a small one wired to a vector display and a light pen, drawing **Lunar Lander**; and a third [PDP-11](station:decos) that lets you pick **RT-11**, **RSX-11M** or **RSTS/E** at the prompt. Seven home computers came in one wave, from the [ZX Spectrum](station:zxspectrum) to the [BBC Micro](station:bbcmicro) and the *68008* [Sinclair QL](station:sinclairql), joined by four more Commodores, a *NeXTcube* running [NeXTSTEP 3.3](station:nextstep), a second [SGI Indy](station:indyr4400), and the [ARM Evaluation System](station:armeval) \u2014 the first ARM product ever sold. Two *AlphaServer*s closed the week: [Windows 2000 RC2](station:w2kalpha), the last Windows ever built for *Alpha*, and [Tru64 UNIX 5.1B](station:tru64)."
+          "text": "<u>Twenty-two machines are new this week.</u> That makes 61, and 57 of them are open to visitors. Three come from Xerox: the *1973* [Alto II](station:alto), which already had a mouse, the *1981* [Star 8010](station:star) *\"Dandelion\"* with the **ViewPoint 2.0** desktop, and the *1985* [Xerox 6085](station:daybreak) *\"Daybreak\"*. Three are PDP-11 computers from DEC. The [PDP-11/70](station:pdp11) runs a Unix called **2.11BSD**. The *1973* [GT40](station:gt40) has a screen that draws with lines and a light pen to point at it, and plays **Lunar Lander**. On the [third PDP-11](station:decos) you choose between three systems, **RT-11**, **RSX-11M** and **RSTS/E**. Seven home computers arrived together, among them the [ZX Spectrum](station:zxspectrum), the [BBC Micro](station:bbcmicro) and the [Sinclair QL](station:sinclairql) with its *68008* processor. There are four more Commodores, a *NeXTcube* with [NeXTSTEP 3.3](station:nextstep), a second [SGI Indy](station:indyr4400), and the [ARM Evaluation System](station:armeval), the first ARM product ever sold. Last came two of DEC's *AlphaServer* computers. One has [Windows 2000 RC2](station:w2kalpha), the last Windows made for the *Alpha* processor, and the other [Tru64 UNIX 5.1B](station:tru64)."
         },
         {
           "theme": "Major features",
-          "text": "Every machine is now shown as its own screen and nothing else: the emulator's window furniture is out of the picture entirely. The [Alto](station:alto) is the proof. It stands up, in the tall portrait shape of its own display \u2014 606 by 808 dots, the proportions of a sheet of paper \u2014 with no letterbox and nothing painted around it. A few machines never had a pointer that could jump straight to where you touch; their cursor drifts toward it instead, and those now say so before you open one, so period behaviour does not read as a fault. And the [ARM Evaluation System](station:armeval), which has no operating system to type into, puts its four commands on screen at one tap each."
+          "text": "You now see only the machine's own screen, without the windows and frames of the emulator, the program that imitates the old hardware. The [Alto](station:alto)'s screen is upright, with the proportions of a sheet of paper: 606 by 808 dots. On a few machines the arrow can't jump to where you touch and moves there gradually. Their cards now say so before you open one, so you'll know it isn't a fault. The [ARM Evaluation System](station:armeval) has no operating system, and you get a button for each of its four commands."
         },
         {
           "theme": "Quality improvements",
-          "text": "Machines used to boot when you opened them. Now they are simply left running, held at the moment they were last used, and wake in well under a second \u2014 no boot sequence you did not ask to watch. [Windows 2000 on the *Alpha*](station:w2kalpha) picks up exactly where it stopped, its own clock included, and answers in ten seconds where it used to take twenty-five. Pointing at [NeXTSTEP](station:nextstep) finally works the way you expect: the cursor lands where you put it. And typing got honest \u2014 hammer a line into the [KC 85/4](station:kc854) or the [Micro-Professor](station:mpf2) and every letter arrives, in order, so \"HELLO\" no longer turns up as \"HLLO\"."
+          "text": "Machines used to start from the beginning when you opened them. Now they rest at the point where they were last used and wake in less than a second. [Windows 2000 on the *Alpha*](station:w2kalpha) takes ten seconds, where it used to take twenty-five, and its clock continues from where it stopped. On [NeXTSTEP](station:nextstep) the arrow now goes where you point. If you type fast on the [KC 85/4](station:kc854) or the [Micro-Professor](station:mpf2), every letter arrives in the right order. Before, \"HELLO\" could turn up as \"HLLO\"."
         }
       ],
       "bullets": [
-        "The [PET 2001](station:pet2001) of *1977*: screen, keyboard and cassette deck welded into one sheet-metal trapezoid you could carry home and switch on",
-        "The [CBM 8032](station:cbm8032) is Commodore's office machine \u2014 80 columns of green text, and no colour, no sprites and no sound chip at all",
-        "The [C128](station:c128) is three computers in one case, and the only machine here that can show you **CP/M**, the office system MS-DOS replaced",
-        "The [CBM 610](station:cbm2) says 128 on the screen and is not a C128: Commodore's *1982* try at a business computer, cancelled almost immediately",
-        "The [ZX81](station:zx81): \u00a369.95 in kit form, one kilobyte of memory, no sound and no colour \u2014 and a million and a half of them sold",
-        "The [Oric Atmos](station:oricatmos) has a BASIC in which ZAP, PING, SHOOT and EXPLODE each make the noise they are named after",
-        "The Welsh-built [Dragon 32](station:dragon32) runs a *Motorola 6809*, the best *8-bit* processor anyone shipped, and cannot draw a lower-case letter",
-        "The [KC 85/4](station:kc854) was East Germany's school computer, and it prints its own list of commands at power-on so a beginner has somewhere to start",
-        "Each of the [ZX Spectrum](station:zxspectrum)'s forty rubber keys carries a whole BASIC word: press P and PRINT appears",
-        "The [Sinclair QL](station:sinclairql) shipped with firmware that did not fit \u2014 the earliest buyers got the missing part on a cartridge hanging out of the back",
-        "The [BBC Micro](station:bbcmicro)'s BASIC has a *6502* assembler inside it, and the team who finished the machine went on to design the *ARM*",
-        "Reaching the [Star](station:star)'s desktop once meant a 22-minute cold boot and six keystrokes; it is now sitting there waiting when you arrive",
-        "Every window on the [6085](station:daybreak) has a named tab instead of a title bar, and a line of prose along the top narrates what the system is doing",
-        "The [GT40](station:gt40) has no pixels at all \u2014 an electron beam draws each line exactly where the program says, and nothing in between",
-        "The two [SGI Indys](station:indyr4400) sit side by side on purpose: same blue case, same **IRIX 6.5**, a different *MIPS* chip inside each",
-        "[Tru64](station:tru64) was born *OSF/1* in 1992 and ended with 5.1B in 2003, when HP retired it and *Alpha* together",
-        "Three operating systems on one [PDP-11](station:decos), because in 1975 you bought a computer and then chose one to run on it",
-        "Log into the [PDP-11/70](station:pdp11) as root \u2014 there is no password \u2014 and the whole operating system's source code is sitting in /usr/src"
+        "The [PET 2001](station:pet2001) of *1977* has its screen, keyboard and cassette recorder in one metal case, ready to switch on",
+        "The [CBM 8032](station:cbm8032) is Commodore's office computer, with 80 columns of green text, no colour and no sound chip",
+        "The [C128](station:c128) is three computers in one case, and one of them runs **CP/M**, the system many offices used before MS-DOS",
+        "The [CBM 610](station:cbm2) says 128 on its screen but isn't a C128; it was a business computer of *1982* that Commodore soon cancelled",
+        "The [ZX81](station:zx81) cost \u00a369.95 as a kit and had one kilobyte of memory, no sound and no colour; a million and a half were sold",
+        "The BASIC of the [Oric Atmos](station:oricatmos) has the commands ZAP, PING, SHOOT and EXPLODE, and each makes that noise",
+        "The [Dragon 32](station:dragon32) was built in Wales around the *Motorola 6809* processor, and it can't show small letters",
+        "The [KC 85/4](station:kc854) was used in East German schools, and it lists its own commands on the screen when it's switched on",
+        "On the [ZX Spectrum](station:zxspectrum) each of the forty rubber keys also stands for a whole BASIC word: press P and you get PRINT",
+        "The [Sinclair QL](station:sinclairql)'s built-in software didn't fit into the machine at first, so early buyers got the rest on a cartridge at the back",
+        "You can write machine code inside the [BBC Micro](station:bbcmicro)'s BASIC; the people who built the computer later designed the *ARM* processor",
+        "The [Star](station:star) needs 22 minutes and six keystrokes to reach its desktop, so here the desktop is already open",
+        "Windows on the [6085](station:daybreak) have a tab with their name, and a line at the top of the screen says what the system is doing",
+        "The [GT40](station:gt40)'s picture isn't made of dots: a beam draws each line directly on the glass",
+        "The two [SGI Indys](station:indyr4400) have the same blue case and the same **IRIX 6.5**, but a different *MIPS* processor inside",
+        "[Tru64](station:tru64) began in 1992 as *OSF/1*; version 5.1B came in 2003, when HP was giving up both the system and the *Alpha*",
+        "One [PDP-11](station:decos) offers three operating systems, because in 1975 you bought the computer first and then chose the system for it",
+        "Log in to the [PDP-11/70](station:pdp11) as root, without a password, and you'll find the source code of the whole system in /usr/src"
       ],
       "screenshots": [
         {
@@ -526,7 +675,7 @@
     },
     {
       "week": 1,
-      "title": "The museum opens its source",
+      "title": "The museum's source code is public",
       "start": "2026-08-07T14:37:08+03:00",
       "end": "2026-08-09T09:00:00+03:00",
       "startDate": "2026-08-07",
@@ -536,28 +685,28 @@
       "summary": [
         {
           "theme": "New stations",
-          "text": "Two Commodores joined the gallery, both picked after a survey of the *8-bit* and *16-bit* home-computer field. The [VIC-20](station:vic20) came first, and there is charmingly little to it: open the page and you are looking at the same friendly BASIC screen a child saw on a shop shelf, cursor blinking, ready for you to type. The [Plus/4](station:plus4) followed, the odder of the pair \u2014 Commodore built an office suite into the machine itself, so **3-PLUS-1** (a word processor, a spreadsheet and a card-file program) is there the instant it powers on, with one-tap buttons on the on-screen keyboard to reach each one. On its first day the Plus/4 opened mid-spreadsheet, which rather gave the game away; it now starts where the real machine starts, on the power-on screen that says \"3-PLUS-1 ON KEY F1\"."
+          "text": "Two home computers by Commodore are new, chosen after a survey of the *8-bit* and *16-bit* machines of the time. The [VIC-20](station:vic20) shows the screen that people saw when they tried it in a shop: a line about BASIC, its programming language, and a blinking cursor. You can start typing at once. The [Plus/4](station:plus4) is the less usual one, because Commodore built office programs into the computer itself. **3-PLUS-1** has a word processor, a spreadsheet and a card file. They're ready as soon as the machine is switched on, and the on-screen keyboard has a button for each. On its first day here the Plus/4 opened in the middle of a spreadsheet. Now it begins as the real machine does, with the message \"3-PLUS-1 ON KEY F1\"."
         },
         {
           "theme": "Major features",
-          "text": "On 7 August the <u>museum's source code went public</u>. Everything behind the gallery \u2014 the site you click through, the software that streams each machine to your browser, and the recipes that build the machines themselves \u2014 is now open for anyone to read, learn from, or run themselves, under the MIT licence, with the streaming code under GPL-2.0-or-later. The changes the museum makes to **MAME** and **QEMU** to keep old machines happy are published as public branches too, rather than hidden. A source link now sits in the gallery footer and on the sign-in page, so you can go from a running machine to the code that runs it in one click. Each machine's page also grew a carousel of photographs of the real hardware: over a hundred freely-licensed pictures, every one credited to its photographer. Then someone opened each picture at full size and read its caption \u2014 a \"tower-case system\" turned out to be plainly a laptop. Every caption is now written from the photograph you are actually looking at, and portrait pictures no longer arrive lying on their side."
+          "text": "On 7 August the <u>museum's source code was published</u>. Anyone can now read and reuse the web site, the programs that send each machine's screen to your browser, and the instructions for building the machines. The licence is MIT, except for the code that sends the pictures and sound, which is under GPL-2.0-or-later. We also publish our changes to **MAME** and **QEMU**, two of the emulators, the programs that imitate the old hardware. There's a link to the source at the bottom of the gallery and on the sign-in page. The page of each machine now has photographs of the real hardware too, more than a hundred in all. They're free to use, and every photographer is named. We then opened each picture at full size and compared it with its caption. One \"tower-case system\" was plainly a laptop. All the captions have been rewritten from the photographs, and upright pictures no longer lie on their side."
         },
         {
           "theme": "Quality improvements",
-          "text": "A visitor's typed-in program came back scrambled on the VIC-20, which turned out to be the museum typing faster than the machine could listen. Demonstrations now type at a pace each machine can keep up with, measured against that machine rather than guessed \u2014 a fix that also caught the [Amstrad CPC](station:amstradcpc) quietly rushing since the day it opened. And [IRIX](station:irix) now opens on a working desktop, icons and toolchest and all, instead of a login screen."
+          "text": "When the museum typed a visitor's program into the VIC-20, it arrived scrambled, because the keys came faster than the machine could read them. Example programs are now typed at a speed measured on each machine. The [Amstrad CPC](station:amstradcpc) had been getting its keys too fast since the day it opened, and that's been put right as well. [IRIX](station:irix) used to open on a login screen. Now you arrive at its desktop, with the icons and the menu ready to use."
         }
       ],
       "bullets": [
-        "The VIC-20 still greets a visitor the way it greeted a shopper: CBM BASIC V2, and 3583 BYTES FREE \u2014 every byte an unexpanded machine had",
-        "The *Commodore* key exists on no modern keyboard and on no phone at all, so the Plus/4's on-screen keyboard carries a labelled one of its own",
-        "Neither Commodore needs a cartridge or a disk: the emulator already carries their ROMs, the whole of **3-PLUS-1** included",
-        "IRIX types its own login one keystroke per tick \u2014 any faster and the machine panics before it ever reaches the desktop",
-        "The photographs on the [Windows NT 3.51](station:nt351) page are *DEC AlphaStations*: NT ran on far more than beige *x86* boxes",
-        "[9front](station:ninefront)'s page shows the Bell Labs it descends from \u2014 the *DMD 5620* terminal, Thompson and Ritchie, and Glenda, licensed by her creator",
-        "Period advertising is linked, never copied: an *AlphaServer* brochure and a television advert for [OS/2 Warp](station:os2warp)",
-        "One picture on the [Windows 95](station:win95) page showed a *386/16*, a machine below the floor **Windows 95** itself demands; it was replaced",
-        "Every gallery image is cleared against Wikimedia's own licence record by a script, which caught two invented file titles on its first run",
-        "A survey of the *PDP-11* family and of thirty more home computers went into the notes before any of them got a page"
+        "The VIC-20 starts with CBM BASIC V2 and 3583 BYTES FREE, which is all the memory you had for programs without an expansion",
+        "Modern keyboards and phones have no *Commodore* key, so the Plus/4's on-screen keyboard has one",
+        "Neither Commodore needs a cartridge or a disk, because their programs are in the machine's permanent memory, **3-PLUS-1** included",
+        "IRIX is logged in automatically, one key at a time; if the keys come any faster, the system crashes before it reaches the desktop",
+        "The photographs on the [Windows NT 3.51](station:nt351) page show *DEC AlphaStations*, because NT also ran on computers that weren't PCs",
+        "The [9front](station:ninefront) page has pictures from Bell Labs: the *DMD 5620* terminal, Thompson and Ritchie, and the rabbit Glenda, used by permission",
+        "We link to old advertising and don't copy it, for example an *AlphaServer* brochure and a television advert for [OS/2 Warp](station:os2warp)",
+        "A photograph on the [Windows 95](station:win95) page showed a *386/16*, a PC too slow for **Windows 95**, so we replaced it",
+        "A program checks the licence of every photograph at Wikimedia; on its first run it found two file names that didn't exist",
+        "We made notes on the *PDP-11* family and thirty more home computers before adding any of them"
       ],
       "screenshots": [
         {
@@ -596,7 +745,7 @@
     },
     {
       "week": 0,
-      "title": "The month the museum was built",
+      "title": "Thirty-seven machines in a month",
       "start": "2026-07-07T21:39:24+03:00",
       "end": "2026-08-07T14:37:08+03:00",
       "startDate": "2026-07-07",
@@ -606,42 +755,42 @@
       "summary": [
         {
           "theme": "The story so far",
-          "text": "Kernel Hive is a home lab that behaves like a museum. Inside one computer sit dozens of old, obscure and occasionally alarming operating systems, and they are not screenshots, and not an emulator you download and configure: they are <u>real machines, switched on right now</u>, their screens streamed into your browser tab, with a pointer and a keyboard that actually work. You download nothing and install nothing: you pick a machine off the wall and it is simply there, waiting where the last visitor left it. It began on 7 July 2026 with a private project, a single box under a desk, and twenty-four of these systems already running on it at once. The month that followed is the museum being built \u2014 machine after machine coaxed first into running unattended, then into being usable by a stranger who has never seen it before. It closes on 7 August 2026, the day the whole thing was published for anyone to read."
+          "text": "Kernel Hive is a museum of old and unusual computer systems, and <u>you use them in your web browser</u>. You choose a machine and see its screen live, and your mouse and keyboard work on it. There's nothing to download or install. The museum is a private hobby project, and everything in it runs on one computer. Work began on 7 July 2026 with twenty-four systems. During the next month more were added, and each was set up so that it could run by itself and be used by somebody who had never seen it before. On 7 August 2026 the project was made public."
         },
         {
           "theme": "New stations",
-          "text": "By the end of the month thirty-seven machines were open to visitors, plus [macOS](station:macos) and [RISC OS](station:riscos) as posters \u2014 illustrated wall placards standing in for machines not yet running. The workstations came first, the expensive kind nobody had at home: [Windows NT 3.51](station:nt351) and [NT 4.0](station:nt4) on full-size desktops, [OS/2 Warp](station:os2warp) at high resolution through IBM's own **GENGRADD** driver, [Solaris](station:solaris), and [OpenVMS](station:openvms) 9.2, a *2024* release still presenting the **DECwindows** Motif desktop. Microsoft's whole arc is here too, from [MS-DOS with Windows 1.01](station:msdoswin1) to a [Windows 11](station:win11) that installed itself without a single click, by way of [Windows 95](station:win95). Then the home computers: the *8-bit* [Commodore 64](station:c64), [Apple II](station:apple2) and [Amstrad CPC](station:amstradcpc), followed by the *68000* generation, [Amiga](station:amiga) and [Atari ST](station:atarist). The oddities earn their place: [Red Star OS 2](station:redstar2) and [Red Star OS 3](station:redstar3), North Korea's own desktop, kept strictly air-gapped; [TempleOS](station:templeos); and a [Multitech Microprofessor II](station:mpf2) from *1982* that has a keyboard and nothing else. Weeks then disappeared into [SGI IRIX](station:irix) on a *1993 Indy*, the machine that taught this project most of what it knows."
+          "text": "At the end of the month thirty-seven machines were open to visitors. Two more systems, [macOS](station:macos) and [RISC OS](station:riscos), weren't running yet and had only a poster with a picture and a text. The first ones to be set up were systems for offices and engineers: [Windows NT 3.51](station:nt351) and [NT 4.0](station:nt4), [OS/2 Warp](station:os2warp) in high resolution with IBM's own **GENGRADD** display driver, Sun's [Solaris](station:solaris), and [OpenVMS](station:openvms) 9.2, a *2024* release that still comes with the older **DECwindows** desktop. Microsoft's systems begin with [MS-DOS and Windows 1.01](station:msdoswin1), continue with [Windows 95](station:win95) and end with [Windows 11](station:win11), which installed itself without a single click. Among the home computers are the *8-bit* [Commodore 64](station:c64), [Apple II](station:apple2) and [Amstrad CPC](station:amstradcpc), and the later [Amiga](station:amiga) and [Atari ST](station:atarist), which use Motorola's *68000* processor. [Red Star OS 2](station:redstar2) and [Red Star OS 3](station:redstar3) are North Korea's own desktop systems, and here they have no network connection at all. You can also try [TempleOS](station:templeos) and the [Multitech Microprofessor II](station:mpf2) of *1982*, a small computer you use with the keyboard alone. [SGI IRIX](station:irix), the Unix of a *1993 Indy* workstation, took several weeks to get right."
         },
         {
           "theme": "Major features",
-          "text": "What you can do with them is the whole point. Move your mouse and the pointer moves; type and the letters land; drag a window, open a menu, go looking for whatever the makers left inside. None of these systems was built with a visitor in mind, so each needed its own arrangement. [Windows 95](station:win95), [TempleOS](station:templeos) and [OS/2 Warp](station:os2warp) each needed a small program installed inside them, listening for where you point, before the cursor would go there; [Solaris](station:solaris) could not take a pointer at all, and now it takes one. Type on a Finnish layout and the machine still receives what you meant, and on a phone an on-screen keyboard appears. You can watch a machine boot from cold, with sound, or skip the wait: [SGI IRIX](station:irix) wakes where it was left in five seconds, against six and a half minutes from cold. Every machine has an exhibit poster too \u2014 a written placard on what it was and why it mattered \u2014 and behind the **3D Museum** link the whole collection stands in one hall, sectioned by decade, that you can walk through."
+          "text": "On every machine you can type, and wherever the system has a mouse you can point, drag windows and open menus. None of these systems was made for visitors on the internet, so each needed some work before its arrow would follow your mouse. In [Windows 95](station:win95), [TempleOS](station:templeos) and [OS/2 Warp](station:os2warp) we installed a small program that moves the arrow to where you point. [Solaris](station:solaris) didn't respond to the mouse at all in the beginning, and now it does. If you have a Finnish keyboard, the machine still gets the characters you meant, and on a phone you can open a keyboard on the screen. You can watch a machine start up from the beginning, with its sounds, or go straight to its desktop. [SGI IRIX](station:irix) needs six and a half minutes to start, but the museum can bring back a saved desktop in five seconds. Every machine has a text about its history. The **3D Museum** link opens a hall you can walk through, with all the machines arranged by decade."
         },
         {
           "theme": "Quality improvements",
-          "text": "Most of the month went into making this feel less like a remote control and more like sitting at the machine. The delay between moving your hand and the screen answering was cut hard. The picture now adapts to your connection instead of stalling on it, and joining a busy machine shows you its desktop straight away instead of grey. Typing is paced to each machine, after an *8-bit* computer quietly swallowed half a typed line. On a phone the whole vocabulary of a mouse had to be rebuilt out of fingers: tap, hold to drag, pinch to zoom, a badge to arm a right-click. And where an emulator itself was wrong, it was fixed and the fix published \u2014 including a mouse bug that could leave [SGI IRIX](station:irix) ignoring the pointer completely."
+          "text": "The screen now answers much sooner when you move the mouse. The picture adapts to your internet connection, where it used to stop when the connection was slow. If you open a machine that somebody else is already using, you see its desktop at once. Before, you saw only grey to begin with. When the museum types an example for you, it does so at a speed the machine can follow, because one *8-bit* computer had lost half a line. On a phone you can tap to click, hold and move to drag, and pinch to zoom, and there's a button that turns the next tap into a right-click. The machines run in emulators, which are programs that imitate the old hardware. When we found a fault in an emulator, we repaired it and published the repair. One such fault could make [SGI IRIX](station:irix) ignore the mouse completely."
         }
       ],
       "bullets": [
-        "Microsoft's middle years fill a shelf of their own: [Windows 3.11](station:win311), [Windows 98 SE](station:win98se), [Windows 2000](station:win2000) and [Windows XP](station:winxp)",
-        "[Windows NT 3.51](station:nt351) still runs **Program Manager**; [NT 4.0](station:nt4) beside it wears the Windows 95 shell on the same kernel",
-        "[Windows 95](station:win95) has **Duke Nukem 3D** and **GTA** installed and launching; Windows 98 SE still has **Space Cadet** pinball",
-        "Three pocket Linuxes joined the wall: [Android](station:android), Jolla's [Sailfish OS](station:sailfishos), and [postmarketOS](station:postmarketos) of *PinePhone* mainline fame",
-        "[SerenityOS](station:serenityos) is a love letter to the late-*90s* desktop, written from scratch on camera, live on YouTube",
-        "[ToaruOS](station:toaruos) is one developer's UNIX with a real windowing compositor; [HelenOS](station:helenos) builds a whole desktop on message passing",
-        "[KolibriOS](station:kolibrios) is a complete graphical operating system written in pure assembly that fits on one floppy disk",
-        "[Tiny Core Linux](station:tinycore) is graphical Linux in about *16 MB*, with the whole system living in RAM",
-        "[ReactOS](station:reactos) is an open-source Windows 2000, reimplemented from scratch to run the same binaries",
-        "[Haiku](station:haiku) carries BeOS forward, yellow window tabs and all, and [AROS](station:aros) brings back the Amiga **Workbench** with none of the original code",
-        "[9front](station:ninefront) keeps Bell Labs' successor to Unix alive, where everything is a file and the file can be on another machine",
-        "[QNX Neutrino](station:qnx) is a hard-real-time microkernel whose **Photon** microGUI once held a whole desktop and a web browser",
-        "[Alpine](station:alpine) quietly runs half the containers on Earth; [FreeDOS](station:freedos) keeps a C prompt that never died",
-        "[Commodore 64](station:c64) and [Apple II](station:apple2) both run **GEOS** \u2014 a windows-icons-menus desktop on a *1 MHz* machine",
-        "[Amiga 500](station:amiga) arrives on **Workbench 1.3**, with the custom chips: *blitter*, *copper* and four-channel *Paula* sound",
-        "[Atari ST](station:atarist) boots **EmuTOS** into the *GEM* desktop, built-in *MIDI* ports and all",
-        "The [Microprofessor II](station:mpf2) has no software to load at all, so it comes with a program you type in yourself",
-        "[Windows 11](station:win11) began as a poster on the wall and was promoted to a machine you can sit down at",
-        "[Red Star OS 3](station:redstar3) reaches a logged-in desktop with no input at all: **KDE** on Fedora, reshaped in the DPRK to look like a Mac",
-        "The recorded cold boot of [SGI IRIX](station:irix) carries the *Indy*'s PROM startup chime, captured along with the picture"
+        "Microsoft's systems of the 1990s and after are here as well: [Windows 3.11](station:win311), [Windows 98 SE](station:win98se), [Windows 2000](station:win2000) and [Windows XP](station:winxp)",
+        "[Windows NT 3.51](station:nt351) starts programs from **Program Manager**; [NT 4.0](station:nt4) has the desktop and Start menu of Windows 95",
+        "You can play **Duke Nukem 3D** and **GTA** on [Windows 95](station:win95), and the **Space Cadet** pinball game on Windows 98 SE",
+        "Three Linux systems for phones: [Android](station:android), Jolla's [Sailfish OS](station:sailfishos), and [postmarketOS](station:postmarketos), known from the *PinePhone*",
+        "[SerenityOS](station:serenityos) looks like a desktop of the late *1990s* but is new; much of it was written live on YouTube",
+        "[ToaruOS](station:toaruos) is a Unix-like system by a single developer, with its own windows; in [HelenOS](station:helenos) even the desktop is made of small programs that send each other messages",
+        "[KolibriOS](station:kolibrios) is written entirely in assembly language, and the whole system with its desktop fits on one floppy disk",
+        "[Tiny Core Linux](station:tinycore) is a Linux with a desktop in about *16 MB*, and it runs entirely in memory",
+        "[ReactOS](station:reactos) is a free system written from scratch to run programs made for Windows 2000",
+        "[Haiku](station:haiku) continues BeOS, with its yellow window tabs; [AROS](station:aros) rebuilds the Amiga's **Workbench** desktop without the original code",
+        "[9front](station:ninefront) continues Plan 9, Bell Labs' successor to Unix, in which every device is a file and may be on another computer",
+        "[QNX Neutrino](station:qnx) is a system for machines that must react on time; its **Photon** desktop came with a web browser",
+        "[Alpine](station:alpine) is a small Linux used in many containers on servers; [FreeDOS](station:freedos) is a free DOS, with the C prompt you may remember",
+        "The [Commodore 64](station:c64) and the [Apple II](station:apple2) both run **GEOS**, a desktop with windows, icons and menus on a *1 MHz* computer",
+        "The [Amiga 500](station:amiga) has **Workbench 1.3** and the special chips behind its moving graphics and its four channels of sound",
+        "The [Atari ST](station:atarist) starts **EmuTOS**, a free version of its system, with the *GEM* desktop; it has sockets for musical instruments (*MIDI*)",
+        "The [Microprofessor II](station:mpf2) has no programs to load, so you get a short one to type in yourself",
+        "[Windows 11](station:win11) was only a poster at first, and is now a machine you can use",
+        "[Red Star OS 3](station:redstar3) goes to its desktop without asking you to log in; it's **KDE** on Fedora Linux, changed to look like a Mac",
+        "The film of [SGI IRIX](station:irix) starting up has sound, so you can hear the tune an *Indy* plays when it's switched on"
       ],
       "screenshots": [
         {

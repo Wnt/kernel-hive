@@ -15,7 +15,7 @@ describe('what a visitor carries', () => {
     expect(pocket.snapshot()).toHaveLength(1);
     for (let i = 0; i < MOST - 1; i += 1) expect(pocket.take(printout(`more ${i}`))).toBe(true);
     expect(pocket.take(printout('last'))).toBe(false);
-    pocket.drop('one');
+    pocket.leave('one');
     expect([pocket.has('one'), pocket.take(printout('last'))]).toEqual([false, true]);
     expect(told).toHaveBeenCalledTimes(MOST + 2);
   });
@@ -31,6 +31,17 @@ describe('what a visitor carries', () => {
     expect(onItsWay(two, 'sheet-1-paper', [])).toBe(true);
     expect(onItsWay(two, 'letter', [])).toBe(false);
     expect(onItsWay({ ...printout('one'), going: true }, null, [])).toBe(true);
+    // Written on since, it can be laid there again.
+    expect(onItsWay({ ...two, anew: true }, null, [{ front: 'sheet-2-paper' }])).toBe(false);
+  });
+
+  it('comes back where it was when it was left behind by mistake', () => {
+    const pocket = new Pocket();
+    for (const id of ['one', 'two', 'three']) pocket.take(printout(id));
+    pocket.leave('two');
+    expect([pocket.has('two'), pocket.leftBehind()?.id]).toEqual([false, 'two']);
+    pocket.takeBack();
+    expect([pocket.snapshot().map(({ id }) => id), pocket.leftBehind()]).toEqual([['one', 'two', 'three'], null]);
   });
 
   it('keeps what is written on paper of any printer, and takes it along to another name of the sheet', () => {

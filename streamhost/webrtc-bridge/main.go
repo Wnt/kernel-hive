@@ -110,10 +110,12 @@ type peerSession struct {
 	// INPUT PLANE: this peer's connection to the daemon's per-tile input socket.
 	// Dialed lazily on the first DataChannel message and closed with the peer.
 	// The daemon verifies the ticket (first reliable frame); the bridge only
-	// forwards. `inputDown` latches a dial/write failure so it is logged once.
-	inputMu   sync.Mutex
-	inputConn net.Conn
-	inputDown bool
+	// forwards. `inputDown` latches a dial/write failure so it is logged once, and
+	// closes `inputChannels`, which tells the browser to connect anew.
+	inputMu       sync.Mutex
+	inputConn     net.Conn
+	inputDown     bool
+	inputChannels []io.Closer
 }
 
 func main() {
@@ -570,6 +572,7 @@ func (p *platform) handleOffer(api *webrtc.API) http.HandlerFunc {
 			if !ok {
 				return
 			}
+			session.addInputChannel(dc)
 			dc.OnMessage(func(msg webrtc.DataChannelMessage) {
 				session.forwardInput(channel, msg.Data)
 			})

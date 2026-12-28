@@ -26,6 +26,9 @@ degrades to null with a `warning:` naming the missing path, never a failed call.
 
 ## Channels, in order of preference
 
+What every channel must do, how to choose one for a new station, and the safety rules:
+[`EXEC-CHANNEL-SPEC.md`](EXEC-CHANNEL-SPEC.md).
+
 1. **`labctl exec <tile> "<cmd>"` — real captured stdout + exit code.** The
    guest's exit code becomes yours. Control characters in the output are shown as
    escapes (`\x1b`), so a guest cannot drive your terminal; `--raw` gives its exact

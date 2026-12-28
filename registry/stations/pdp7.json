@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54232,
-      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper, the GRAPHIC-2 scope and a card of commands. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
+      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper at the left and the GRAPHIC-2 scope at the right. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
     }
   },
   "render": {
@@ -93,7 +93,7 @@
     "bringUpOrder": 136,
     "x11": {
       "display": ":232",
-      "geometry": "1440x1080x24",
+      "geometry": "1920x1080x24",
       "capture": "x11",
       "launcher": "streamhost/stations/pdp7/x11-runtime.sh",
       "resetMode": "relaunch",
@@ -157,7 +157,7 @@
       "Space Travel",
       "moo"
     ],
-    "blurb": "In 1969 Ken Thompson wrote the first Unix on a PDP-7 that was little used. This is that system, brought back from printed listings, and you are logged in as him. What you type is printed on the paper of a Teletype, in capitals, because it had no others. Type ls to see the files, or st to play Space Travel, the game he moved to this machine first: the arrows fly the ship, + and - change the scale, and Q returns to Unix. The Teletype here prints three times as fast as the real one, and Unix runs four times as fast. Space Travel runs at about the speed of the real machine.",
+    "blurb": "Ken Thompson wanted somewhere cheaper to play his space game. He moved it to a PDP-7, and there he also wrote the first Unix.",
     "notes": "See docs/guests/pdp7.md. The kernel, the shell, the editor, the assembler and the games come from scanned listings in the archive of the Unix Heritage Society; the pdp7-unix project typed them in and wrote a few small commands of its own. Its B compiler is from 2016."
   },
   "emulator": {

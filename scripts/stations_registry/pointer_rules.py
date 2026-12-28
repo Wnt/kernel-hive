@@ -98,6 +98,7 @@ POINTER_METHODS: dict[str, tuple[set[str], tuple[str, ...], tuple[str, ...]]] = 
     # on the commanded pixel. There is no QEMU here at all -- no usb-tablet, no
     # PS/2, no ADB -- so the device ledger must name none of them.
     "previous-tablet": ({"mamesock"}, (), ("usb-tablet",)),
+    "xl1200-ivpv-abs": ({"mamesock"}, (), ("ivpv-mouse",)),
     # indyr4400: the closed-loop pointer, host-native and with no QEMU anywhere
     # in the path. Iris emulates the Indy's VC2 hardware cursor and computes
     # `cursor_reg - 31 + adjust` for the hotspot (src/compositor.rs) -- the

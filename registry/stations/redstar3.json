@@ -166,7 +166,7 @@
       "boot": "c",
       "extraArgs": "-nodefaults -loadvm golden",
       "accel": "kvm",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-redstar3",
         "-nodefaults -enable-kvm -m 1024 -smp 1",
@@ -182,7 +182,7 @@
       ],
       "envFixture": "streamhost/stations/redstar3/station.env.fixture",
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "Nehalem,kvm=off",
@@ -236,7 +236,7 @@
       "File Manager",
       "System Preferences"
     ],
-    "blurb": "A macOS-styled desktop distribution from the DPRK: Fedora/KDE foundations reshaped into a tightly controlled national-computing environment.",
+    "blurb": "Two German researchers took this North Korean system apart and found that it secretly marks people’s files.",
     "notes": "Private air-gapped preservation exhibit. The guest has no emulated network interface."
   },
   "emulator": {

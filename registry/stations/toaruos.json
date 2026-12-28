@@ -162,7 +162,7 @@
       "boot": "d",
       "cdrom": "/data/gallery-guests/toaruos/image.iso",
       "accel": "kvm",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-toaruos",
         "-enable-kvm -m 1024 -smp 2",
@@ -179,7 +179,7 @@
       ],
       "envFixture": "streamhost/stations/toaruos/station.env.fixture",
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -220,7 +220,7 @@
     "year": 2026,
     "lineage": "Hobby UNIX-like, built from scratch",
     "arch": "x86_64",
-    "ramMB": 512,
+    "ramMB": 1024,
     "notes": "Fully self-hosting hobby OS with its own compositing window manager.",
     "accent": "#c98b3a",
     "era": "2020s",
@@ -236,7 +236,7 @@
       "Bomberman-style demo",
       "Clock widget"
     ],
-    "blurb": "One developer's from-scratch UNIX with a real windowing compositor."
+    "blurb": "A complete operating system that began as a student’s spare-time project, with games, a calculator and a file browser to try."
   },
   "emulator": {
     "family": "QEMU",

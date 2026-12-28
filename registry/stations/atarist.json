@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "atarist",
-  "era_year": 1985,
+  "era_year": 1986,
   "enabled": true,
   "build": {
     "rows": [
@@ -126,7 +126,7 @@
       "deviceSetId": "atarist-current",
       "launcher": "streamhost/stations/atarist/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/atarist/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "accel": "kvm",
       "cpu": "host",
       "memoryMB": 1536,
@@ -148,7 +148,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -183,12 +183,12 @@
     "archetypeId": "beige-tower-crt",
     "transport": "streamhost",
     "accentColor": "#E4002B",
-    "eraLabel": "1985 · Atari ST (GEM)"
+    "eraLabel": "1986 · Atari ST (GEM)"
   },
   "museum": {
     "id": "atarist",
     "displayName": "Atari ST (EmuTOS GEM)",
-    "year": 1985,
+    "year": 1986,
     "lineage": "Atari ST / Digital Research GEM",
     "arch": "Motorola 68000 (m68k)",
     "ramMB": 0,
@@ -209,7 +209,7 @@
       "Atari BASIC / GFA BASIC",
       "Cubase MIDI sequencer"
     ],
-    "blurb": "The 16-bit “Jackintosh” — a 68000 with the GEM windows-icons-menus desktop and built-in MIDI, shown here booting the open-source EmuTOS straight to the classic monochrome GEM desktop.",
+    "blurb": "Fatboy Slim made his records with one of these. Open a song in Master Tracks Pro and a Roland synthesizer plays it across the hall.",
     "notes": "Live streamhost tile. Emulator-in-captured-Linux BRIDGE tile: a captured Debian 13 (trixie) kiosk runs the hatari Atari ST emulator full-screen (EmuTOS → GEM desktop); streamhost captures the Linux framebuffer + AC97 audio like every other tile. archetype beige-tower-crt (ideal: a bespoke Atari ST wedge). See streamhost/docs/BRIDGE.md."
   },
   "emulator": {

@@ -141,7 +141,7 @@
       "deviceSetId": "reactos-current",
       "launcher": "streamhost/stations/reactos/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/reactos/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -165,7 +165,7 @@
         "-pidfile /data/vms/streamhost/stations/reactos/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -224,7 +224,7 @@
       "App Manager",
       "Winefile"
     ],
-    "blurb": "The open-source Windows-2000 — a from-scratch, binary-compatible reimplementation of the NT 5.x kernel and Win32.",
+    "blurb": "Programmers around the world are writing a free Windows of their own, with nothing from Microsoft in it.",
     "notes": "Live streamhost tile. ReactOS 0.4.14 live CD (0.4.15 hangs QEMU 11 kernel init). Archetype: beige-tower-crt (a Windows-2000-era beige tower is the right period fit)."
   },
   "emulator": {

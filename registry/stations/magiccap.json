@@ -150,7 +150,7 @@
         "streamhost/stations/magiccap/shot.sh",
         "streamhost/stations/magiccap/sk.py"
       ],
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=on",
       "accel": "kvm",
       "cpu": "pentium3",
@@ -176,7 +176,7 @@
         "-pidfile $B/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=on",
         "accel": "kvm",
         "cpu": "pentium3",
@@ -222,7 +222,7 @@
     "year": 1995,
     "lineage": "General Magic Magic Cap — communicator desktop OS, hosted here as a Windows application on Windows 98 SE",
     "arch": "i386",
-    "ramMB": 96,
+    "ramMB": 384,
     "era": "1990s",
     "accent": "#3a7fc9",
     "eraSoftware": [
@@ -241,7 +241,7 @@
       "Telephone",
       "File Cabinet"
     ],
-    "blurb": "General Magic's Magic Cap communicator desktop, run here as the 1995 pre-release Windows simulator (build 327 — the retail Magic Cap 3.1 simulator is not sourceable, see docs/lab/MAGICCAP-WAVE.md): a desk room with a clock, In and Out message trays, a telephone, a notepad, a datebook, and a file cabinet, with a Hallway door to other rooms. It can fax a postcard to the museum's office printer over a telephone line that exists only inside the museum, and the printer can fax back to (408) 555-0197, where Windows answers."
+    "blurb": "Write a postcard at this desk and fax it to the big printer in the room, or leave through the hallway and go downtown."
   },
   "emulator": {
     "family": "QEMU",

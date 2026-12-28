@@ -119,6 +119,8 @@ def claim_owner(station, entry, claims):
     for claim in claims:
         if claim.get("state") not in ("held", "live"):
             continue
+        if claim.get("session") and claim.get("session") == os.environ.get("KH_SESSION"):
+            continue  # our own: taken so that nobody else touches it meanwhile
         if claim_token_match(station, claim, udp_port):
             return claim.get("session") or "?"
     return None

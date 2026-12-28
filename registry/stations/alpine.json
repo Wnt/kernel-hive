@@ -129,7 +129,7 @@
       "deviceSetId": "alpine-current",
       "launcher": "streamhost/stations/alpine/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/alpine/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "accel": "kvm",
       "cpu": "host",
       "memoryMB": 1024,
@@ -151,7 +151,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": null,
         "accel": "kvm",
         "cpu": "host",
@@ -193,7 +193,7 @@
     "year": 2026,
     "lineage": "musl + BusyBox Linux",
     "arch": "x86_64",
-    "ramMB": 256,
+    "ramMB": 1024,
     "era": "2020s",
     "accent": "#0d597f",
     "eraSoftware": [
@@ -208,7 +208,7 @@
       "vi",
       "doas"
     ],
-    "blurb": "The tiny, security-focused distro that quietly runs half the containers on Earth."
+    "blurb": "Ask for the calendar of September 1752 and eleven days are missing, the ones Britain skipped when it changed calendars."
   },
   "emulator": {
     "family": "QEMU",

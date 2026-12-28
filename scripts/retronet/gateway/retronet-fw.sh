@@ -26,6 +26,14 @@
 # labhost-initiated, so their replies arrive addressed to the bridge address and
 # pass the INPUT allow. Only traffic the retronet STARTS is refused.
 #
+# EXEC PORTS. Guest to guest is pure L2 and passes none of the chains above. A
+# guest's exec channel (labctl exec) belongs to labhost alone, so the nft bridge
+# table below drops bridged connection attempts to those ports. Attempts only: a
+# guest's own web request may leave from port 7777 and must get its answer.
+# labhost's connections leave through the bridge's output path and are not
+# touched. The gateway CT and the printer keep their own services.
+# docs/lab/EXEC-CHANNEL-SPEC.md, rule S2.
+#
 # THE ES40 LINKS. es40 has no tap backend: it captures the far end of a veth
 # pair, and that end (tru64-g, w2kalpha-g) is an ordinary interface of labhost,
 # not a port of the bridge. What arrives there carries that interface's name, so
@@ -44,6 +52,10 @@ FWD="RETRONET-FWD"
 IN="RETRONET-IN"
 ES40_SERIAL="21964,21965,21974,21975"
 ES40_LINKS="${RN_ES40_LINKS:-tru64-g w2kalpha-g}"
+EXEC_TABLE="kh_exec"
+# ssh, telnet, warpd (its E verb), and the exec port of every newer station.
+EXEC_PORTS="22, 23, 7777, 7788"
+EXEC_OPEN="10.99.0.2, 10.99.0.50"
 BR="${2:-${RN_BRIDGE:-vmbr-rn}}"
 # Seconds to wait for the xtables lock. Station launchers take it all the time;
 # without the wait a held lock makes the call fail instead of queue.
@@ -97,6 +109,27 @@ fw_rules() {
   fi
 }
 
+# One transaction: no moment without the table on a re-run.
+exec_up() {
+  nft -f - <<NFT
+table bridge $EXEC_TABLE
+delete table bridge $EXEC_TABLE
+table bridge $EXEC_TABLE {
+  chain forward {
+    type filter hook forward priority -160; policy accept;
+    meta ibrname "$BR" ip daddr != { $EXEC_OPEN } tcp dport { $EXEC_PORTS } tcp flags & (syn | ack) == syn drop
+  }
+}
+NFT
+}
+
+# nft versions print the flags test in two ways, so only its presence is matched.
+exec_verify() {
+  grep -qF "meta ibrname \"$BR\" ip daddr != { $EXEC_OPEN } tcp dport { $EXEC_PORTS } tcp flags " <(
+    nft list table bridge "$EXEC_TABLE" 2>/dev/null | grep -E "syn.* drop$"
+  )
+}
+
 fw_up() {
   local addr ipt
   addr="$(bridge_addr)"
@@ -116,6 +149,7 @@ fw_up() {
     ensure_jump "$ipt" FORWARD "$FWD"
     ensure_jump "$ipt" INPUT "$IN"
   done
+  exec_up
   fw_verify || {
     echo "retronet-fw: rules did not read back — refusing to report up" >&2
     exit 1
@@ -144,6 +178,10 @@ fw_verify() {
       }
     done
   done
+  exec_verify || {
+    echo "retronet-fw: the exec ports are open between stations" >&2
+    return 1
+  }
 }
 
 # For a station start. Many stations start at once, so repairs take turns.
@@ -162,6 +200,7 @@ fw_ensure() {
 }
 
 fw_down() {
+  nft delete table bridge "$EXEC_TABLE" 2>/dev/null || true
   for ipt in iptables $(has6 && echo ip6tables); do
     "$ipt" -w "$WAIT" -D FORWARD -j "$FWD" 2>/dev/null || true
     "$ipt" -w "$WAIT" -D INPUT -j "$IN" 2>/dev/null || true
@@ -177,6 +216,7 @@ fw_status() {
     echo "== iptables $chain =="
     iptables -w "$WAIT" -S "$chain" 2>/dev/null || echo "(absent)"
   done
+  nft list table bridge "$EXEC_TABLE" 2>/dev/null || echo "(no exec port filter)"
 }
 
 case "${1:-status}" in

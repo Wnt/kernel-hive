@@ -9,32 +9,20 @@
 # READ docs/lab/research/candidate-aix.md BEFORE CHANGING ANYTHING HERE.
 # --------------------------------------------------------------------------
 #
-# THE BINARY IS NOT pve-qemu. The fleet package ships no usable ppc/40p target
-# and, more to the point, upstream QEMU's 40p has NO display an RS/6000 guest
-# can drive. This station runs a standalone build of the kernel-hive QEMU fork
-# (github.com/Wnt/qemu, branch aix432-s3) installed at /opt/qemu-ppc-s3, which
-# carries, all written for this station:
+# THE BINARY is the museum QEMU (docs/lab/MUSEUM-QEMU.md). It carries, for this
+# station:
 #   * hw/display/mga.c  — a Matrox MGA G200 model standing in for IBM's GXT130P
 #     (-vga mga). AIX 4.3 drives NO adapter upstream QEMU emulates; this is the
 #     only reason X and CDE render at all.
 #   * a PS/2 scancode-set-3 fix (SET_MAKE_BREAK takes a key LIST, not one byte)
 #     without which every /dev/lft0 open fails and there is no console.
-#   * the PREP_TB_FREQ timebase override, below.
-#   * Herve Poussineau's S3 Trio card (-vga s3) — present in the binary but
-#     DELIBERATELY NOT USED here; see the -vga note below.
-# Rebuild:
-#   ../configure --target-list=ppc-softmmu --enable-slirp --enable-dbus-display \
-#     --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-ppc-s3
-#   ninja qemu-system-ppc && ninja install
+#   * a 15 MHz time base for the 40p, which the genuine IBM ROM assumes. With
+#     another one POST halts in an LED-flash loop displaying 888-102-700-0A5.
+#   * x-old-pci-slots — the PCI slots of QEMU 11.0. The checkpoint was captured
+#     with them and does not load without.
 #
 # TCG, NO KVM. PowerPC has no acceleration path on this host, so the station
 # burns a host core whenever the guest runs; SH_IDLE_PAUSE_SECS matters here.
-#
-# PREP_TB_FREQ=15000000 IS NOT OPTIONAL ON A COLD BOOT. The genuine IBM 40p ROM
-# assumes a 15 MHz timebase (66.67 ns/tick constants) where QEMU offers 100 MHz;
-# without the override POST's clock arithmetic goes negative and the firmware
-# halts in an LED-flash loop displaying 888-102-700-0A5. It is exported for the
-# loadvm path too so that both shapes run the identical machine configuration.
 #
 # -vga mga AND NOTHING ELSE — this is load-bearing and easy to "fix" wrongly.
 # The bring-up rigs ran `-vga s3 -device mga,id=mga0`, giving Open Firmware a
@@ -112,7 +100,7 @@
 set -e
 D=/data/vms/streamhost/stations/aix432
 A=/data/vms/streamhost/assets/aix432
-QEMU=/opt/qemu-ppc-s3/bin/qemu-system-ppc
+QEMU=/opt/qemu-museum-2/bin/qemu-system-ppc
 DISK=$D/aix432-golden.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
@@ -158,9 +146,10 @@ unset _ap
 # streamhost display fast-poll: dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
-PREP_TB_FREQ=15000000 nohup kh-emu-run aix432 -- "$QEMU" \
+nohup kh-emu-run aix432 -- "$QEMU" \
   -name streamhost-aix432 \
-  -M 40p,audiodev=snd0 -audiodev none,id=snd0 \
+  -L /opt/qemu-ppc-s3/share/qemu \
+  -M 40p,x-old-pci-slots=on,audiodev=snd0 -audiodev none,id=snd0 \
   -global cs4231a.dma=6 \
   -bios $A/rs6k40p.BIN -m 192 \
   -drive file=$DISK,format=qcow2,if=scsi,bus=0,unit=0,cache=writeback,aio=threads \

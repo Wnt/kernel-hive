@@ -14,7 +14,7 @@ import { patiently } from './files';
 import { FURNITURE } from './guest';
 import { TIGHT } from './lean';
 import { LooseSheets } from './loose';
-import { drawManual, wordsOf, type Manual } from './manualPage';
+import { drawManual, forLine, wordsOf, type Manual } from './manualPage';
 import { Pages } from './pages';
 import { fontsReady } from './paper';
 import { Paperwork } from './paperwork';
@@ -86,8 +86,8 @@ export class Manuals {
   private inHand: Pages;
   private piles = new Map<HallMachine, Pile>();
   private taken: Pile | null = null;
-  /** The machines whose guides lie put away. */
-  private away: ReadonlySet<string> = new Set();
+  /** Whether the visitor's machines have a telephone line; the pages about it are left out where not. */
+  line = true;
   /** Counts what was asked for, as a guide may come after its visitor has gone on. */
   private asked = 0;
   private shade = edgeShade();
@@ -136,28 +136,11 @@ export class Manuals {
     const loose = new LooseSheets(papers, pages, {
       desk: { lying: { at: [0, 1.2, 0], dip: 0, size: A5 }, most: MOST, untidy: 0.5, printed: 1, bound: true },
     }, (point, i, high) => { point[i + 1] = Math.max(point[i + 1], high); });
-    const pile = { machine, part, root, loose, pages, light: tableLight(place, root) };
+    const light = tableLight(place, root);
+    const pile = { machine, part, root, loose, pages, light };
     this.piles.set(machine, pile);
-    this.offer(pile);
+    machine.guide = { root, target, shapes: () => loose.shapesOf('desk'), own: light === null };
     this.lay(pile, [0, 1].map((i) => this.leafOf(machine, i)));
-  }
-
-  /** Puts away the guides of some machines, for a visitor whom they would tell of what does not work. */
-  putAway(ids: Iterable<string>) {
-    this.away = new Set(ids);
-    for (const pile of this.piles.values()) {
-      this.offer(pile);
-      if (!pile.machine.guide) { if (this.taken === pile) this.putDown(); } else if (!pile.light) this.exact.relight(pile.machine);
-    }
-    this.redraw();
-  }
-
-  /** Lets a guide be seen and taken, unless it is put away. */
-  private offer({ machine, root, loose, light }: Pile) {
-    const target = root.children[0] as Mesh;
-    root.visible = !this.away.has(machine.id);
-    if (root.visible) machine.guide = { root, target, shapes: () => loose.shapesOf('desk'), own: light === null };
-    else delete machine.guide;
   }
 
   private leafOf({ id }: HallMachine, i: number, words = '', page?: () => HTMLCanvasElement): Leaf {
@@ -185,9 +168,10 @@ export class Manuals {
     }
     await fontsReady();
     for (const pile of [...this.piles.values()].filter((one) => one.part === part).sort((a, b) => far(a.machine) - far(b.machine))) {
-      const manual = await fetchManual(pile.machine.id).catch((error: unknown) => { console.warn('[museum]', error); return null; });
+      const whole = await fetchManual(pile.machine.id).catch((error: unknown) => { console.warn('[museum]', error); return null; });
       if (!still()) return;
-      if (!manual || this.piles.get(pile.machine) !== pile) continue;
+      if (!whole || this.piles.get(pile.machine) !== pile) continue;
+      const manual = forLine(whole, this.line);
       this.lay(pile, manual.pages.map((_, i) => this.leafOf(pile.machine, i, '', () => drawManual(manual, i, color, FAR))));
       await new Promise((resolve) => { setTimeout(resolve, 50); });
     }
@@ -198,9 +182,10 @@ export class Manuals {
     this.asked += 1;
     const { asked } = this;
     const pile = machine && this.piles.get(machine);
-    if (!pile || !pile.root.visible) return false;
-    const [manual] = await Promise.all([fetchManual(machine.id), fontsReady()]);
+    if (!pile) return false;
+    const [whole] = await Promise.all([fetchManual(machine.id), fontsReady()]);
     if (asked !== this.asked || this.piles.get(machine) !== pile) return false;
+    const manual = forLine(whole, this.line);
     const leaves = manual.pages.map((page, i) => (
       this.leafOf(machine, i, wordsOf(manual, page), () => drawManual(manual, i, color, NEAR))));
     this.taken = pile;
@@ -238,7 +223,7 @@ export class Manuals {
     return moved;
   }
 
-  hold(camera: PerspectiveCamera) { this.held.hold(camera); }
+  hold(camera: PerspectiveCamera, shift: number[]) { this.held.hold(camera, shift); }
 
   /** The guides of a room that is left. */
   forget(place: Place) {

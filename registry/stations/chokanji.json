@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "chokanji",
-  "era_year": 2002,
+  "era_year": 2006,
   "stationDir": "chokanji",
   "lifecycle": "production",
   "enabled": true,
@@ -137,7 +137,7 @@
       "memoryMB": 256,
       "smp": 1,
       "accel": "kvm",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-chokanji",
         "-enable-kvm -m 256 -smp 1",
@@ -152,7 +152,7 @@
       ],
       "envFixture": "streamhost/stations/chokanji/station.env.fixture",
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -190,7 +190,7 @@
   "museum": {
     "id": "chokanji",
     "displayName": "Chokanji (超漢字)",
-    "year": 2002,
+    "year": 2006,
     "lineage": "TRON / BTRON3 (Ken Sakamura, Personal Media)",
     "arch": "i386",
     "ramMB": 256,
@@ -209,7 +209,7 @@
       "表計算",
       "文字検索"
     ],
-    "blurb": "The operating system Japan built for the whole world. Ken Sakamura's BTRON desktop — every file a 'real object', a colossal kanji character set at its heart — the commercial heir to the TRON school-computer plan Japan set aside amid the 1989 US 'Super 301' trade friction."
+    "blurb": "You don’t start programs here. You take a blank sheet for writing, drawing or sums, and the tools come with it. All the menus are in Japanese."
   },
   "emulator": {
     "family": "QEMU",

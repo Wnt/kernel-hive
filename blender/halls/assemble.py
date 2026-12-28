@@ -13,6 +13,7 @@ only the shadow under it then waits for the next bake.
 import argparse
 import json
 import shutil
+import struct
 import sys
 from pathlib import Path
 
@@ -94,6 +95,22 @@ def joined_openable(hq, by_id, joined):
     ]
 
 
+def without_paths(source, target):
+    """Copies a model without what only its maker needs: where the pictures lay on that computer."""
+    data = source.read_bytes()
+    size = struct.unpack_from("<I", data, 12)[0]
+    about, rest = json.loads(data[20 : 20 + size]), data[20 + size :]
+    for material in about.get("materials", ()):
+        for key in ("sheet_tex", "sheet_flat"):
+            material.get("extras", {}).pop(key, None)
+    text = json.dumps(about, separators=(",", ":"), ensure_ascii=False).encode()
+    text += b" " * (-len(text) % 4)
+    if b"/Users/" in text or b"/home/" in text:
+        sys.exit(f"{source}: a path of the computer it was made on is still in it")
+    head = struct.pack("<4sII", b"glTF", 2, 20 + len(text) + len(rest)) + struct.pack("<I4s", len(text), b"JSON")
+    target.write_bytes(head + text + rest)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path)
@@ -151,9 +168,9 @@ def main():
         shutil.copy(HERE / "tex" / name, args.site / "tex")
     for name, model in used_models.items():
         for kind in ("near", "far"):
-            shutil.copy(args.hq / model[kind], args.site / "hq" / f"{name}.{kind}.glb")
+            without_paths(args.hq / model[kind], args.site / "hq" / f"{name}.{kind}.glb")
     for unit in {u["unit"] for part in parts for m in part["machines"] for u in m.get("open", ())}:
-        shutil.copy(args.hq / f"{unit}.open.glb", args.site / "hq")
+        without_paths(args.hq / f"{unit}.open.glb", args.site / "hq" / f"{unit}.open.glb")
     # phone: the files that have a smaller one in phone/ (spa/src/museum/hall/files.ts).
     (args.site / "tour.json").write_text(json.dumps({"parts": parts, "phone": models_for_phones(args.site, args.out)}))
     total = sum(f.stat().st_size for f in args.site.rglob("*") if f.is_file())

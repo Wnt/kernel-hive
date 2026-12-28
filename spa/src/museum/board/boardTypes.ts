@@ -18,6 +18,8 @@ export interface Mark {
   front?: boolean;
   /** Above the key, on the plate that the keys come through. */
   plate?: boolean;
+  /** On the lower part of an L-shaped key, which is wider. */
+  foot?: boolean;
   /** Graphic signs on top of the key. */
   top?: boolean;
   /** In place of the board's ink. */
@@ -75,6 +77,8 @@ export interface BoardSender {
   subscribe: (changed: () => void) => () => void;
   /** Nothing stays pressed. */
   releaseAll: () => void;
+  /** The keys of a PC that a key stands for, where the machine is told such. */
+  codesOf?: (id: string) => string[];
 }
 
 export interface Board {
