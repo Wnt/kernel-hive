@@ -48,6 +48,18 @@ def white_reel(k, turn):
         p.d.polygon(
             [((c + r * math.cos(t)) * p.k, (c + r * math.sin(t)) * p.k) for r, t in pts], fill=ink.rgb("#24211f")
         )
+        for w in (-0.24, 0.2):  # the two raised lines beside each window
+            p.d.line(
+                [
+                    ((c + r * math.cos(a + w * 60 / r)) * p.k, (c + r * math.sin(a + w * 60 / r)) * p.k)
+                    for r in (60, 122)
+                ],
+                fill=ink.rgb("#c6c2b2"),
+                width=round(1.1 * p.k),
+            )
+    a = math.radians(turn + 62)
+    circle(p, c + 88 * math.cos(a), c + 88 * math.sin(a), 11, "#2c6a9c")  # the library's sticker
+    circle(p, c + 88 * math.cos(a), c + 88 * math.sin(a), 7.5, "#dfe6ea", 0.6)
     return p.done()
 
 
@@ -66,6 +78,10 @@ def clear_reel(k):
     for i in range(12):
         a = math.radians(30 * i)
         circle(p, c + 55 * math.cos(a), c + 55 * math.sin(a), 1.7, "#5c5f61")
+    p.rect(c + 80, c - 13, c + 116, c + 13, "#e4e0d2")  # the paper label on the flange, its words our own
+    p.rect(c + 80, c - 13, c + 116, c - 8, "#9c3a34")
+    for i, w in enumerate((28, 22, 25)):
+        p.rect(c + 84, c - 4 + 5 * i, c + 84 + w, c - 2.8 + 5 * i, "#5a5752")
     return p.done()
 
 

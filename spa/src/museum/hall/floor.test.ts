@@ -24,6 +24,8 @@ function stroll(from: Point, line: Point[]) {
   return at;
 }
 
+/** Milliseconds on a server that has forty other things to do. */
+const SLOW = 60_000;
 const STEP = 0.1;
 /** All spots one gets to on foot from there, and whether one gets to another. */
 function reached([x, z]: Point) {
@@ -81,24 +83,26 @@ describe('the floors of the released hall', () => {
       }
       expect(spots.filter((spot) => !there(move(spot))), plan.file).toEqual([]);
     }
-  });
+  }, SLOW);
 
   it('let nobody into a machine or through a wall, however one pushes', () => {
     let seed = 7;
+    const through: string[] = [];
     const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (const { plan } of floors) {
       const move = placed(plan.place);
-      for (const { stand } of plan.walk.stops) {
+      for (const { key, stand } of plan.walk.stops) {
         let at = move(stand);
         for (let turn = 0; turn < 12; turn += 1) {
           const way = random() * 2 * Math.PI;
           for (let step = 0; step < 40; step += 1) {
             // A long frame of a run is the longest step there is.
             at = ground.slide(at, Math.sin(way) * 0.56, Math.cos(way) * 0.56);
-            expect(ground.clearance(...at)).toBeGreaterThan(-0.04);
+            if (!(ground.clearance(...at) > -0.04)) through.push(`${plan.file} ${key} ${at.join()}`);
           }
         }
       }
     }
-  });
+    expect(through).toEqual([]);
+  }, SLOW);
 });

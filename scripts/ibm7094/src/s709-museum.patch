@@ -1,0 +1,299 @@
+--- a/binloader.c
++++ b/binloader.c
+@@ -26,7 +26,6 @@
+ #include "binloader.h"
+ 
+ extern char errview[ERRVIEWLINENUM][ERRVIEWLINELEN+2];
+-extern int errno;
+ 
+ int
+ binloader (char *file, int loadpt)
+--- a/chan7607.c
++++ b/chan7607.c
+@@ -38,6 +38,7 @@
+ #include <time.h>
+ 
+ #include "sysdef.h"
++#include "kh.h"
+ #include "regs.h"
+ #include "s709.h"
+ #include "parity.h"
+@@ -268,9 +269,8 @@
+ #if defined(DEBUG7607DATA) || defined(DEBUGCIODATA)
+    fprintf (stderr, "%s\n", prtview[maxline]);
+ #endif
+-   lights ();
+-   pview (spracode);
+    initprint ();
++   kh_wait (0, 400); /* 716: 150 lines a minute */
+    return;
+ }
+ 
+@@ -681,7 +681,8 @@
+ 	       reset_chan (ch);
+ 	       return;
+ 	    }
+-	    channel[ch].ccyc = 2000;
++	    channel[ch].ccyc = 1;
++	    kh_gap (ch, dev, 0, KH_ON);
+ 	 }
+ 
+ #if defined(DEBUG7607) || defined(DEBUG7607RW)
+@@ -798,6 +799,7 @@
+ #endif
+       }
+ 
++      kh_word (ch, udev, KH_ON);
+       if (ptape->curloc >= ptape->reclen)
+       {
+ 	 channel[ch].cflags |= CHAN_EOR;
+@@ -1029,7 +1031,9 @@
+       {
+ 	 ptape->curloc = 0;
+ 	 ptape->state = TAPEWRITE;
++	 kh_gap (ch, dev, 0, KH_ON);
+       }
++      kh_word (ch, udev, KH_ON);
+ #ifdef USE64
+       dchr = (channel[ch].cdr >> 30) & 077;
+ #else
+@@ -1782,6 +1786,20 @@
+ }
+ 
+ /***********************************************************************
++* back - Goes back over a record or a file, in the time of the tape.
++***********************************************************************/
++
++static void
++back (int ch, void (*how) (int))
++{
++   int dev = whatdev (ch);
++   long from = sysio[dev].iopos;
++
++   how (ch);
++   kh_gap (ch, dev, from - sysio[dev].iopos, KH_BACK);
++}
++
++/***********************************************************************
+ * cycle_chan - Cycle the channel.
+ ***********************************************************************/
+ 
+@@ -1853,24 +1871,26 @@
+ 
+       case BSR_SEL:
+ 	 channel[ch].ccyc = 600;
+-         bsr (ch);
++         back (ch, bsr);
+          channel[ch].cact = CHAN_END;
+          break;
+ 
+       case BSF_SEL:
+ 	 channel[ch].ccyc = 600;
+-         bsf (ch);
++         back (ch, bsf);
+          channel[ch].cact = CHAN_END;
+          break;
+ 
+       case WEF_SEL:
+ 	 channel[ch].ccyc = 600;
++         kh_gap (ch, whatdev (ch), 1, KH_ON);
+          wef (ch);
+          channel[ch].cact = CHAN_END;
+          break;
+ 
+       case REW_SEL:
+ 	 //channel[ch].ccyc = 600; // + sysio[whatdev(ch)].iopos;
++         kh_gap (ch, whatdev (ch), 0, KH_REWIND);
+          dorewind (whatdev(ch));
+ 	 channel[ch].cflags |= CHAN_BOT;
+          channel[ch].cact = CHAN_END;
+@@ -2012,7 +2032,8 @@
+       {
+          sysio[0].iochn = ch;
+          readcard ();
+-         channel[ch].ccyc = 4600;
++         channel[ch].ccyc = 1;
++         kh_wait (ch, 240); /* 711: 250 cards a minute */
+          return 0;
+       }
+       if (unit == 0341 && wr == 0) /* Chan A Card punch */
+--- a/io.c
++++ b/io.c
+@@ -41,7 +41,6 @@
+ #include "dasd.h"
+ #include "comm.h"
+ 
+-extern int errno;
+ extern int prtviewlen;
+ extern int panelmode;
+ 
+--- a/s709.c
++++ b/s709.c
+@@ -45,13 +45,13 @@
+ #include <unistd.h>
+ #include <errno.h>
+ #endif
+-#include <pthread.h>
+ #endif
+ #if defined(USS)
+ #include <sys/time.h>
+ #endif
+ 
+ #include "sysdef.h"
++#include "kh.h"
+ #include "regs.h"
+ #include "trace.h"
+ #include "s709.h"
+@@ -622,91 +622,6 @@
+ }
+ 
+ /***********************************************************************
+-* clock_thread - run the CTSS interval timer.
+-***********************************************************************/
+-
+-static void
+-clock_thread (void)
+-{
+-#ifdef USE64
+-   t_uint64 clock;
+-#else
+-   uint8 clockh;
+-   uint32 clockl;
+-#endif
+-
+-   while (1)
+-   {
+-      smallsleep (16666);
+-      if (atbreak) continue;
+-
+-#ifdef USE64
+-      clock = mem[CLOCK];
+-      clock = (clock + 1) & MAGMASK;
+-      mem[CLOCK] = clock;
+-      if (clock == 0) interval_clk = 1;
+-#else
+-      clockl = meml[CLOCK];
+-      clockh = memh[CLOCK];
+-      clockl++;
+-      if (clockl == 0) clockh++;
+-      clockh &= HMSK;
+-      memh[CLOCK] = clockh;
+-      meml[CLOCK] = clockl;
+-      if (clockh == 0 && clockl == 0) interval_clk = 1;
+-#endif
+-   }
+-}
+-
+-/***********************************************************************
+-* startclk - Start clock.
+-***********************************************************************/
+-
+-static void
+-startclk (void)
+-{
+-#if defined(UNIX)
+-   pthread_t thread_handle;
+-#if 0
+-   struct sched_param thread_param;
+-   int thread_policy;
+-#endif
+-#endif
+-
+-   interval_clk = 0;
+-#if defined(UNIX)
+-   if (pthread_create (&thread_handle,
+-		       NULL,
+-		       (void *(*)(void *)) clock_thread,
+-		       NULL) < 0)
+-#endif
+-#if defined(WIN32)
+-   if (_beginthread (clock_thread,
+-		     NULL,
+-		     NULL) < 0)
+-#endif
+-      perror ("startclk: Can't start clock thread");
+-#if 0
+-#if defined(UNIX)
+-   if (pthread_getschedparam (thread_handle,
+-			      &thread_policy,
+-			      &thread_param) != 0)
+-      perror ("startclk: Can't get sched policy on clock thread");
+-#ifdef DEBUGCLOCK
+-   fprintf (stderr, "startclk: thread_policy = %d\n", thread_policy);
+-   fprintf (stderr, "startclk: sched_priority = %d\n",
+-	    thread_param.__sched_priority);
+-#endif
+-      
+-   thread_param.__sched_priority = 20;
+-   if (pthread_setschedparam (thread_handle, SCHED_FIFO, &thread_param) != 0)
+-      perror ("startclk: Can't alter sched policy on clock thread");
+-#endif
+-#endif
+-
+-}
+-
+-/***********************************************************************
+ * trace_open - Open the trace file.
+ ***********************************************************************/
+ 
+@@ -1064,20 +979,25 @@
+ * s709 - The main simulator loop.
+ ***********************************************************************/
+ 
+-static void
+-s709 ()
++int
++s709_run ()
+ {
+    int    htrzero;
+    int32  i;
+ 
+-   clear ();
+-   run = CPU_STOP;
+-   trap_inhibit = 0;
++   static int begun = FALSE;
+ 
+-   if (cpumode == 7096) startclk ();
++   if (!begun)
++   {
++      begun = TRUE;
++      clear ();
++      run = CPU_STOP;
++      trap_inhibit = 0;
++   }
+ 
+    for (;;)
+    {
++      if (kh_paused ()) return 0;
+       if (((cpuflags & CPU_PROGSTOP) && (chan_in_op == 0)) ||
+            (addrstop && (ic|bcoreinst) == stopic))
+       {
+@@ -1102,7 +1022,8 @@
+ 	 }
+ 	 else
+ 	 {
+-	    console ();
++	    kh_ended = TRUE;
++	    return 0;
+ 	 }
+ 
+          if (!run)
+@@ -1418,7 +1339,7 @@
+ 
+       for (i = 0; i < numchan; i++)
+       {
+-         if (channel[i].csel && channel[i].ccyc)
++         if (channel[i].csel && channel[i].ccyc && !kh_held (i))
+ 	 {
+             if (channel[i].ccyc > 1)
+ 	    {
+@@ -1683,9 +1604,5 @@
+    kyl = 0;
+ #endif
+    cpuflags |= CPU_AUTO;
+-   s709 ();
+-   iofin ();
+-   if (panelmode)
+-      screenposition (windowlen, 1);
+    return 0;
+ }

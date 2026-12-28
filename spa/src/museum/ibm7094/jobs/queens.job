@@ -1,0 +1,41 @@
+$JOB           EIGHT QUEENS
+$EXECUTE       IBJOB
+$IBJOB         GO
+$IBFTC QUEENS   NODECK
+C     EIGHT QUEENS ON A CHESSBOARD, NONE OF WHICH CAN TAKE ANOTHER.
+      INTEGER ROW(8), COL, LINE(8), QUEEN, EMPTY
+      DATA QUEEN /1HQ/, EMPTY /1H./
+      WRITE (6,90)
+      N = 0
+      COL = 1
+      ROW(1) = 0
+   10 ROW(COL) = ROW(COL) + 1
+      IF (ROW(COL) .GT. 8) GO TO 60
+      IF (COL .EQ. 1) GO TO 30
+      LAST = COL - 1
+      DO 20 I = 1, LAST
+      IF (ROW(I) .EQ. ROW(COL)) GO TO 10
+      IF (IABS(ROW(I) - ROW(COL)) .EQ. COL - I) GO TO 10
+   20 CONTINUE
+   30 IF (COL .EQ. 8) GO TO 40
+      COL = COL + 1
+      ROW(COL) = 0
+      GO TO 10
+   40 N = N + 1
+      IF (N .GT. 12) GO TO 10
+      WRITE (6,91) N, (ROW(I), I = 1, 8)
+      DO 50 J = 1, 8
+      DO 45 I = 1, 8
+      LINE(I) = EMPTY
+   45 IF (ROW(J) .EQ. I) LINE(I) = QUEEN
+   50 WRITE (6,92) LINE
+      GO TO 10
+   60 COL = COL - 1
+      IF (COL .GT. 0) GO TO 10
+      WRITE (6,93) N
+      STOP
+   90 FORMAT (31H1EIGHT QUEENS ON ONE CHESSBOARD)
+   91 FORMAT (9H0SOLUTION, I4, 6X, 8I3 /)
+   92 FORMAT (20X, 8(2X, A1))
+   93 FORMAT (10H0THERE ARE, I4, 10H SOLUTIONS)
+      END

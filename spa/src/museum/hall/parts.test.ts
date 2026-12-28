@@ -1,6 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Ray, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { LampWords } from '../../three/streamClient/lamps';
+import { computer } from '../ibm7094/computer';
 import { bringLamps, isLit, LiveParts, LIT_LAMPS } from './parts';
 
 const said = (on: string[], open: string[] = []): LampWords => ({ by: 'qemu', has: ['hd', 'cd', 'caps'], on, open });
@@ -274,5 +275,29 @@ describe('what opens on a model', () => {
     live.click('door_arm');
     wait(2);
     expect(turned()).toEqual([0, 0]);
+  });
+});
+
+describe('what turns as the machine works', () => {
+  it('goes as far as the panel says, and that is no motion of the hall', () => {
+    const model = new Group();
+    const roller = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial());
+    roller.name = 'roller_platen';
+    roller.userData.hq = JSON.stringify({ spins: [1, 0, 0] });
+    model.add(roller);
+    const lamp = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial());
+    lamp.name = 'lamp_ready';
+    model.add(lamp);
+    const parts = new LiveParts();
+    parts.prepare(model, {}, true, 'printer_ibm716');
+    computer.lamps = new Uint32Array(96);
+    computer.looks += 1;
+    computer.lines += 3;
+    const seen = Array.from({ length: 60 }, () => parts.update(0.05));
+    expect(seen.some(({ lit }) => lit)).toBe(true);
+    expect(seen.some(({ moved }) => moved)).toBe(false);
+    expect(seen[seen.length - 1]).toEqual({ moved: false, lit: false });
+    expect(roller.rotation.x).toBeCloseTo((3 * 25.4) / 6 / 32);
+    computer.lamps = null;
   });
 });

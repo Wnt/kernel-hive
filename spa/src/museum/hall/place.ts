@@ -101,8 +101,9 @@ export interface HallMachine extends TourMachine {
   /** The paper guide beside it (manuals.ts): what to aim at, its sheets to draw a line round, and
    *  whether it lies on the machine's `own` desk and not on the hall's table. */
   guide?: { root: Group; target: Mesh; shapes: () => Object3D[]; own: boolean };
-  /** What its own printer printed (paperwork.ts): what to aim at, and what to draw a line round. */
-  paper?: { root: Group; target: Mesh; shapes: () => Object3D[] };
+  /** What its own printer printed (paperwork.ts): what to aim at, what to draw a line round, and whether it lies
+   *  in `root` itself and wants the machine's light. */
+  paper?: { root: Group; target: Mesh; shapes: () => Object3D[]; own: boolean };
   /** The sign that takes it away again, on a printer that came beside another machine. */
   sign?: Mesh;
 }
