@@ -450,7 +450,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54255,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel. On the retronet (10.99.0.209, static) with a packet filter in the guest that lets no connection in. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "c64": {
       "dir": "/data/vms/streamhost/stations/c64",

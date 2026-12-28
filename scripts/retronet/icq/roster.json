@@ -178,7 +178,7 @@
       "uin": "81000",
       "nick": "g3aio",
       "client": "aimmac42",
-      "onboarded": false,
+      "onboarded": true,
       "ssiContacts": "bot"
     },
     {
@@ -187,7 +187,7 @@
       "nick": "p5550q",
       "client": "gaim0599",
       "ssiContacts": "bot",
-      "onboarded": false
+      "onboarded": true
     },
     {
       "station": "voyager",
@@ -211,7 +211,7 @@
       "nick": "g5",
       "client": "ichat3",
       "ssiContacts": "bot",
-      "onboarded": false
+      "onboarded": true
     },
     {
       "station": "c3700",
@@ -219,7 +219,7 @@
       "nick": "c3700",
       "client": "gaim0599",
       "ssiContacts": "bot",
-      "onboarded": false
+      "onboarded": true
     }
   ]
 }
