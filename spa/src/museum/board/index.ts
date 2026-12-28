@@ -75,7 +75,7 @@ const STATIONS: [Board, string[]][] = [
   [APPLE_WHITE, ['g5']],
   [APPLE_ALUMINIUM, ['xserve']],
   [HP_ENHANCED, ['hpuxvue', 'c3700']],
-  [SGI_AT101, ['irix']],
+  [SGI_AT101, ['irix', 'indigo2']],
   [SGI_INDY, ['indyr4400']],
   [SGI_GRANITE, ['o2', 'octane']],
   [SGI_SLATE, ['fuel']],

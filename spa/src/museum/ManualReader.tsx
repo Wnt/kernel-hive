@@ -6,18 +6,18 @@ import { pocket, type Printout } from './pocket';
 
 /** Papers held up to be read: the guide of a machine, what its own printer printed, or what the visitor carries.
  *  A press beside them, or Escape, puts them down. */
-export default function ManualReader({ hall, canvas, part, station, printed, carried, onLeft, onFull, onLeave }: {
+export default function ManualReader({ hall, canvas, part, station, printed = false, carried, onLeft, onFull, onLeave }: {
   hall: Hall;
   canvas: HTMLCanvasElement;
   part: number;
   station: string;
   /** Not the guide but what the machine's own printer printed. */
-  printed: boolean;
+  printed?: boolean;
   /** What the visitor carries, wherever it is from. */
   carried?: Printout;
-  onLeft: (carried: Printout) => void;
+  onLeft?: (carried: Printout) => void;
   /** The visitor cannot carry more. */
-  onFull: () => void;
+  onFull?: () => void;
   /** byKey: Escape is still held down. */
   onLeave: (byKey: boolean) => void;
 }) {
@@ -64,13 +64,13 @@ export default function ManualReader({ hall, canvas, part, station, printed, car
 
   const take = () => {
     const torn = hall.torn(part, station);
-    if (torn && !pocket.take(torn)) onFull();
+    if (torn && !pocket.take(torn)) onFull?.();
     leave.current(false);
   };
   return (
     <>
       <p className="museum-heard" aria-live="polite">{words}</p>
-      {carried ? <CarriedButtons onKeep={() => leave.current(false)} onLeave={() => { onLeft(carried); leave.current(false); }} />
+      {carried ? <CarriedButtons onKeep={() => leave.current(false)} onLeave={() => { onLeft?.(carried); leave.current(false); }} />
         : printed && <TakeButton onClick={take} />}
     </>
   );
