@@ -29,6 +29,7 @@ chmod 755 /.dt/sessions/sessionetc
 mkdir -p /.hotjava
 P=/.hotjava/properties
 touch $P
+# shellcheck disable=SC2196  # Solaris 2.6 /usr/bin/grep has no -E
 egrep -v '^(www.home|awt.print.paperSize|hotjava.gohome)=' $P >/tmp/p
 echo 'www.home=http://search.retronet/
 awt.print.paperSize=a4

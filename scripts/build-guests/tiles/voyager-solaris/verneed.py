@@ -1,19 +1,46 @@
-"""verneed.py IN OUT LIB VERSION: mark one needed version of a big-endian ELF32 as weak, so that ld.so.1 of an older Solaris only skips it."""
-import struct,sys
-b=bytearray(open(sys.argv[1],'rb').read()); lib,ver=sys.argv[3].encode(),sys.argv[4].encode()
-sh,=struct.unpack_from('>I',b,32); es,n=struct.unpack_from('>HH',b,46)
-S=[struct.unpack_from('>10I',b,sh+i*es) for i in range(n)]
-st=lambda o,x:bytes(b[o+x:b.index(0,o+x)])
-hit=0
-for s in S:
-    if s[1]!=0x6ffffffe: continue
-    o=s[4]; so=S[s[6]][4]
-    while 1:
-        _,cnt,f,aux,nx=struct.unpack_from('>HHIII',b,o); a=o+aux
-        for _ in range(cnt):
-            h,fl,ot,nm,an=struct.unpack_from('>IHHII',b,a); print(st(so,f).decode(),st(so,nm).decode(),fl)
-            if st(so,f)==lib and st(so,nm)==ver: struct.pack_into('>H',b,a+4,fl|2); hit+=1
-            a+=an
-        if not nx: break
-        o+=nx
-open(sys.argv[2],'wb').write(b); print('patched',hit)
+"""verneed.py IN OUT LIB VERSION
+
+Mark one needed version of a big-endian ELF32 as weak, so that ld.so.1 of an
+older Solaris only skips it.
+"""
+
+import struct
+import sys
+from pathlib import Path
+
+SHT_GNU_VERNEED = 0x6FFFFFFE
+VER_FLG_WEAK = 2
+
+data = bytearray(Path(sys.argv[1]).read_bytes())
+lib, version = sys.argv[3].encode(), sys.argv[4].encode()
+(shoff,) = struct.unpack_from(">I", data, 32)
+entsize, count = struct.unpack_from(">HH", data, 46)
+sections = [struct.unpack_from(">10I", data, shoff + i * entsize) for i in range(count)]
+
+
+def string_at(table, offset):
+    start = table + offset
+    return bytes(data[start : data.index(0, start)])
+
+
+hit = 0
+for section in sections:
+    if section[1] != SHT_GNU_VERNEED:
+        continue
+    need = section[4]
+    strings = sections[section[6]][4]
+    while True:
+        _, aux_count, file_name, aux_offset, next_need = struct.unpack_from(">HHIII", data, need)
+        aux = need + aux_offset
+        for _ in range(aux_count):
+            _, flags, _, name, next_aux = struct.unpack_from(">IHHII", data, aux)
+            print(string_at(strings, file_name).decode(), string_at(strings, name).decode(), flags)
+            if string_at(strings, file_name) == lib and string_at(strings, name) == version:
+                struct.pack_into(">H", data, aux + 4, flags | VER_FLG_WEAK)
+                hit += 1
+            aux += next_aux
+        if not next_need:
+            break
+        need += next_need
+Path(sys.argv[2]).write_bytes(data)
+print("patched", hit)

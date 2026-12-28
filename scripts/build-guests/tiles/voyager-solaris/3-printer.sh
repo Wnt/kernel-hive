@@ -4,8 +4,8 @@
 ls /usr/lib/lp/model /usr/lib/lp/bin
 lpadmin -x hpm477 2>/dev/null
 lpadmin -p hpm477 -v /dev/null -m netstandard -o dest=10.99.0.50,protocol=bsd,timeout=600 -T PS -I postscript -D "HP Color LaserJet M477"
-cd /etc/lp/fd
-for f in *.fd; do lpfilter -f $(basename $f .fd) -F /etc/lp/fd/$f; done
+cd /etc/lp/fd || exit 1
+for f in *.fd; do lpfilter -f "$(basename "$f" .fd)" -F "/etc/lp/fd/$f"; done
 F=/etc/lp/interfaces/hpm477
 sed 's/^nobanner=no$/nobanner=yes/' $F >/tmp/i && cat /tmp/i >$F
 rm /tmp/i
