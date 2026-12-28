@@ -11,7 +11,6 @@ const stations = Object.keys(guides);
 const OLD = new Set<string>([
   'apple2e',
   'fmtowns',
-  'lisa',
   'mvs38',
 ]);
 
