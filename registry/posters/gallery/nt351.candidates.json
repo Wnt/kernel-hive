@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:DEC AlphaStation 600A (cropped).jpg",
-      "alt": "A DEC AlphaStation 600A workstation, a beige tower case with front-panel drive bays",
-      "caption": "NT 3.51 was never an x86-only system: the AlphaStation 600A ran it natively on DEC's 64-bit Alpha AXP processor, one of three non-Intel architectures the release supported.",
+      "alt": "A beige tower computer with drives at the top, a small display in the middle and curved ribs below",
+      "caption": "An AlphaStation 600A from Digital. Windows NT also ran on computers like this, without an Intel chip.",
       "role": "photo"
     },
     {
       "commonsFile": "File:AlphaStation 500 400 (4139803972).jpg",
-      "alt": "The opened case of a DEC AlphaStation 500/400, showing its motherboard, RAM modules, drive bays and power supply",
-      "caption": "An AlphaStation 500/400 with its cover off; workstations like this targeted engineering and scientific users who needed more integer and floating-point throughput than any Pentium of 1995 could offer.",
+      "alt": "An opened computer case with a green circuit board, grey metal boxes, many cables and a yellow warning label",
+      "caption": "An AlphaStation 500 with its cover off. The box with the yellow label is the power supply.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Digital AlphaStation 200 (1).jpg",
-      "alt": "A Digital AlphaStation 200 desktop computer with its DEC branding visible",
-      "caption": "The entry-level AlphaStation 200 brought RISC performance to NT desktops at a price closer to a high-end PC, part of Digital's push to make Alpha a mainstream NT platform.",
+      "alt": "Two flat beige computers stacked on a table, with a slim box with eight plugs on top of them",
+      "caption": "The AlphaStation 200 is the middle one. The box on top connected terminals to a network.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DEC AlphaServer 1000A 5-400.jpg",
-      "alt": "A DEC AlphaServer 1000A tower server case with front bezel and drive bays",
-      "caption": "On the server side, the AlphaServer 1000A ran Windows NT Server 3.51 alongside Alpha's native OpenVMS and Digital Unix, courting departments that needed one box for both.",
+      "alt": "A wide beige tower with ribs on the left and seven disk drives with green clips on the right",
+      "caption": "An AlphaServer 1000A with its door off. The seven disks slide out by their green clips.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DECAlphaServer2100APed.jpg",
-      "alt": "A DEC AlphaServer 2100A pedestal server case, tall and beige with a locking front door",
-      "caption": "The pedestal-mount AlphaServer 2100A scaled Alpha further up, into the multiprocessor server tier NT 3.51 could address thanks to its portable, hardware-abstracted kernel.",
+      "alt": "A large grey computer with a black panel at the top, standing on a wooden floor",
+      "caption": "The AlphaServer 2100A. The mouse on the top gives an idea of its size.",
       "role": "photo"
     }
   ],

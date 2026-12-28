@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Escom Greymate 486 lid closed.jpg",
-      "alt": "A closed beige 1990s clamshell laptop with a ribbed lid, twin latches and an Escom badge, resting on a desk",
-      "caption": "The Escom Greymate 486 closed: a notebook sold under the badge of Escom, the German high-street PC retailer, in the years when a 486 was comfortably above what Windows 3.11 required.",
+      "alt": "A closed, thick white laptop with ribs across its lid and two sliding catches at the front",
+      "caption": "The Escom Greymate, a portable computer with a 486 processor. The badge is upside down from this side.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Escom Greymate 486 lid open.jpg",
-      "alt": "The same laptop open, showing a monochrome LCD panel, a full keyboard, an integrated trackball and a Mitac badge",
-      "caption": "Opened, it reveals a monochrome LCD, an integrated trackball in place of a desk mouse, and the badge of Mitac, the Taiwanese manufacturer that actually built it — along with a previous owner’s BIOS key sequence written on the palm rest.",
+      "alt": "A white laptop with its lid open, a dark screen, and a small black ball above the keyboard",
+      "caption": "The black ball moves the pointer. Someone has written in red how to reach the settings.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DeskPro 386S.jpg",
-      "alt": "A Compaq DeskPro 386S desktop system unit with its monitor on top, displaying Microsoft PowerPoint",
-      "caption": "The Compaq DeskPro 386S, a standard desktop configuration from the 386 era that provided the processing power for Windows 3.x.",
+      "alt": "A beige Compaq computer with a keyboard and mouse in a museum, its screen showing an empty PowerPoint slide",
+      "caption": "A Compaq Deskpro 386s with an early PowerPoint, waiting for the title of the first slide.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Compaq Deskpro 386 16Mhz.jpg",
-      "alt": "A Compaq Deskpro 386 16MHz desktop system with its monitor on top and keyboard alongside, photographed in a room corner",
-      "caption": "The Compaq Deskpro 386 at 16 MHz, representing the era when 386 processors became standard in business desktops running Windows 3.11.",
+      "alt": "A yellowed Compaq computer with a screen on top and a wide keyboard in front, on a wooden table",
+      "caption": "A Compaq Deskpro 386. The round thing at its lower left corner is the plug of the keyboard.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Confident System-720 personal computer in Finland 20200125 002.jpg",
-      "alt": "The rear panel of a Confident System-720 desktop computer, showing its COM, LPT, game and video ports",
-      "caption": "The Confident System-720, a regional European PC variant from the 1990s showing how desktop computing hardware was manufactured and configured beyond the major OEMs.",
+      "alt": "The back of a white computer case, with a fan at the top and sockets labelled COM, LPT, Game and Video",
+      "caption": "The back of a Confident System-720 from Finland. The screen plugged in at the blue socket.",
       "role": "photo"
     }
   ]

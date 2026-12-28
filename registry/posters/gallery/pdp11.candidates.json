@@ -4,26 +4,26 @@
   "images": [
     {
       "commonsFile": "File:LCM - DEC PDP-11-70 - 01.jpg",
-      "alt": "A DEC PDP-11/70 minicomputer in its tall cabinets at the Living Computer Museum, shown from the front with its operator console panel",
-      "caption": "The PDP-11/70, announced in 1975, was the top of the line: 22-bit addressing, a cache, and the floating-point processor as standard.",
+      "alt": "Two tall black and white cabinets with red lights in an exhibition room, with visitors behind",
+      "caption": "A PDP-11/70 at the Living Computer Museum in Seattle, switched on.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DEC PDP-11 at Computer Museum of America (23) (cropped).jpg",
-      "alt": "A DEC PDP-11/70 minicomputer on display in a museum, showing its front cabinet and control panel",
-      "caption": "One bus, the Unibus, carried memory, registers, terminals and disks alike — a single addressing scheme that made the PDP-11 a pleasure to program.",
+      "alt": "Two tall cabinets, one with a purple panel of switches, the other with a tape drive behind dark glass",
+      "caption": "The lamps are off here. The row of red and purple switches is for setting numbers by hand.",
       "role": "photo"
     },
     {
       "commonsFile": "File:PDP-11-70 Minicomputer from Digital Equipment Corporation (DEC), exhibited at Living Computer Museum in Seattle, USA (edited image without background).jpg",
-      "alt": "A DEC PDP-11/70 minicomputer cabinet, isolated against a plain background, showing its full height and control panel",
-      "caption": "DEC sold something like 600,000 PDP-11s and kept the line in production until 1997, twenty-seven years after the first one shipped.",
+      "alt": "Two tall black and white cabinets cut out on a white background, with red lamps on one panel",
+      "caption": "The white boxes marked RL02 are disk drives. The two small reels at the left are tapes.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DECTape unit for the DEC PDP-11.jpg",
-      "alt": "A DECtape drive unit made for the DEC PDP-11, photographed at the Living Computer Museum",
-      "caption": "Disk and tape drives like this one hung off the same Unibus as everything else — DEC's PDP-11 had no separate instructions for talking to a device.",
+      "alt": "A close view of a black tape drive with four spindles, one of them with a white reel, under a red nameplate",
+      "caption": "A DECtape drive takes two tapes side by side. The nameplate says it was made in Galway, Ireland.",
       "role": "photo"
     }
   ]

@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:PDP11-34.jpg",
-      "alt": "A DEC PDP-11/34 minicomputer cabinet on display in a computer museum",
-      "caption": "A PDP-11/34 — one of the many cabinet sizes DEC built around the same 16-bit architecture between 1970 and 1997.",
+      "alt": "Two cabinets of computer equipment, a desk with a terminal and a chair, a typewriter-like printer and a black telephone",
+      "caption": "The computer is in the middle of the left cabinet, with a disk drive above it and another below.",
       "role": "photo"
     },
     {
       "commonsFile": "File:PDP-11-34 front panel.jpg",
-      "alt": "Close-up of a PDP-11/34 front panel showing its octal keypad and row of LED indicator lights",
-      "caption": "The front panel's switches and lamps are the machine's own address and data display — no PDP-11 came without one.",
+      "alt": "Close view of a cream front panel with a PDP-11/34 name plate, a number pad, several labelled buttons and a turning switch",
+      "caption": "The number pad stops at 7, because the PDP-11’s numbers were written in base eight.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DEC PDP-11-40 Minicomputer, 1973, Technisches Museum Wien (edited, white background).jpg",
-      "alt": "A DEC PDP-11/40 minicomputer cabinet, 1973, photographed against a plain white background",
-      "caption": "A PDP-11/40, 1973 — one of the many DEC-built variants that ran RT-11, RSX-11M, or RSTS/E depending on what the customer bought.",
+      "alt": "A tall, narrow cabinet with dark panels, four small tape reels near the top and a row of red and pink switches lower down",
+      "caption": "A PDP-11/40 from 1973. The cabinet is 183 cm tall.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DEC VT100 terminal.jpg",
-      "alt": "A DEC VT100 video display terminal with keyboard, the kind commonly attached to a PDP-11",
-      "caption": "A terminal like this is how most people met a PDP-11: not the cabinet, but a keyboard and a screen at the end of a serial line.",
+      "alt": "A cream VT100 terminal with a black keyboard and two columns of file names on its screen",
+      "caption": "The screen lists the files of RT-11, one of the systems made for the PDP-11.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DEC RL02 Data Cartridge.jpg",
-      "alt": "A DEC RL02 removable disk data cartridge, the kind used to boot and store data on PDP-11 systems",
-      "caption": "An RL02 cartridge — the removable disk pack that held RT-11, RSX-11M, and RSTS/E on real PDP-11 hardware.",
+      "alt": "A large round white disk cartridge with a blue handle, labelled Data Cartridge RL02K-DC",
+      "caption": "One of these cartridges holds 10 MB. The blue part in the middle is the handle.",
       "role": "photo"
     }
   ]

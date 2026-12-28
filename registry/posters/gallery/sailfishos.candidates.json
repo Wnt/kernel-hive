@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Jolla phone white top 01.jpg",
-      "alt": "Close-up of the Jolla Phone's top edge, showing the headphone jack, micro-USB port and the jolla logotype",
-      "caption": "The Jolla Phone's top edge, with a sliver of its characteristic white \"Other Half\" modular back cover visible below.",
+      "alt": "The top edge of a phone with a dark front and a white back, a round headphone socket and a small charging socket",
+      "caption": "The Jolla phone from above. The white half is a cover that comes off.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Jolla phone white back 01.jpg",
-      "alt": "Rear view of the Jolla phone showing the camera and white back panel",
-      "caption": "The Jolla Phone's back, highlighting its innovative modular design and swappable cover system.",
+      "alt": "The plain white back of a phone, with a camera and a small light at the top and a faint Jolla name near the bottom",
+      "caption": "The back of the Jolla phone, with the maker’s name pressed into the cover.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Jolla phone white right 01.jpg",
-      "alt": "Jolla phone viewed from the right side, showing volume buttons and the edge profile",
-      "caption": "The Jolla Phone's right edge and distinctive profile, 2013.",
+      "alt": "A phone lying on its back, seen from the side, with one long and one short button on the edge",
+      "caption": "The long button sets the volume and the short one switches the phone on.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Jolla Tablet (16928861447).jpg",
-      "alt": "Jolla Tablet resting at an angle, showing its front screen and thin side edge",
-      "caption": "The Jolla Tablet, extending Sailfish OS to a larger 7.85-inch form factor.",
+      "alt": "A thin tablet with a dark blue picture on its screen, lying on a pale table",
+      "caption": "The Jolla Tablet, which ran the same system as the phone.",
       "role": "photo"
     },
     {
-      "commonsFile": "File:Jolla Sailfish tablet - MWC 2015.jpg",
-      "alt": "Jolla Tablet displayed at an angle, showing its compact size and rounded form",
-      "caption": "The Jolla Tablet at Mobile World Congress 2015, demonstrating Sailfish OS on tablet hardware.",
+      "commonsFile": "File:Jolla phone.jpg",
+      "alt": "A black phone lying on its box, plugged into a cable, with the word Sailfish and a progress bar on its dark screen",
+      "caption": "The Jolla phone starting up, on top of the box it came in.",
       "role": "photo"
     }
   ]

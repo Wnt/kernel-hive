@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Amiga500 system.jpg",
-      "alt": "An Amiga 500 keyboard computer with attached disk drive and monitor, photographed from the front",
-      "caption": "The Amiga 500 arrived in 1987 with a Motorola 68000 processor and custom chips for graphics, sound, and animation.",
+      "alt": "A beige Amiga 500 with a monitor showing blue windows, a separate disk drive at the left and a mouse at the right",
+      "caption": "An Amiga 500 with its Workbench desktop on the screen, and a clock and a calculator open.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore Amiga A500 badge against black case (34501878294).jpg",
-      "alt": "A close-up view of an Amiga 500 showing the Commodore badge and wedge-shaped case in three-quarter angle",
-      "caption": "The A500 case integrated keyboard, power, and expansion in a compact wedge, designed for living rooms and bedrooms.",
+      "alt": "Close view of a black computer case with a Commodore A-500 badge, a green light and an orange light",
+      "caption": "An A500 in black, where most are beige. The orange light belongs to the disk drive.",
       "role": "photo"
     },
     {
       "commonsFile": "File:2019-08-04 Commodore Amiga personal computer.jpg",
-      "alt": "A museum display of the Amiga 500 as a personal computer exhibit, showing the full system with peripherals",
-      "caption": "Amiga 500 systems paired with external drives and monitors became creative workstations for pixel art, music, and desktop publishing.",
+      "alt": "A beige Amiga 500 behind glass with a blue floppy disk lying on it and the lower edge of a monitor above",
+      "caption": "A German Amiga 500, with Y and Z the other way round and a disk of extra programs on top.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore Amiga 500 (RetroMadrid 2018).jpg",
-      "alt": "An Amiga 500 shown in a museum or exhibition setting, displayed to show the machine at an angle",
-      "caption": "The Amiga's custom architecture and Workbench desktop made it a platform for serious graphic design, games, and demoscene production.",
+      "alt": "An Amiga 500 with yellowed keys on a blue cloth, with a black box and a memory stick lying on its case",
+      "caption": "The black box is a modern addition that reads a USB stick in place of floppy disks.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Amiga 500.webp",
-      "alt": "A detailed view of an Amiga 500, showing the keyboard layout and overall design of the system",
-      "caption": "Amiga Kickstart ROM and pre-emptive multitasking in AmigaOS let applications run simultaneously, rare among 1987 home computers.",
+      "alt": "A very clean white Amiga 500 and its two-button mouse on a black surface, seen from above at an angle",
+      "caption": "This is a computer drawing of the Amiga 500, made in 2025. The disk slot is on its right side.",
       "role": "photo"
     }
   ]
