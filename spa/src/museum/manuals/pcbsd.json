@@ -3,140 +3,81 @@
   "subtitle": "PC-BSD Software, 2008",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
+          "p": "A blue desktop with small pictures on the left. A double-click on a picture opens its program. The white window is for typed orders: you may close it. The bar at the bottom has a button for the chat with HiveBot, the museum's chat robot."
+        },
+        {
+          "task": "Answer HiveBot"
         },
         {
           "steps": [
-            "Click the menu at the bottom left. Open Internet and choose Fax.",
-            "Click the Tel number button, click a name, then OK.",
-            "A greeting card is filled in already. Click Send fax.",
-            "The large box tells how the call goes. It takes about a minute."
+            "Click the button HiveBot in the bar at the bottom. The chat comes to the front.",
+            "Click the lower white box. Type Hello, who are you? and press Enter."
           ]
         },
         {
-          "note": "Then go to the machine you called and see what came."
+          "done": "Your line stands in the chat, and some seconds later HiveBot answers."
+        },
+        {
+          "note": "Stuck? If the window says Offline, wait half a minute and try again. The X at the top right closes other windows; if asked to save, click Discard."
         }
       ]
     },
     {
-      "heading": "Your own letter",
+      "heading": "Write a letter and print it",
       "blocks": [
         {
-          "p": "Click in the window called Shell. Type this and press Enter:"
-        },
-        {
-          "type": [
-            "fax-ask"
-          ]
+          "p": "Begin at the pictures on the left of the desktop. If a window covers them, close it with the X at its top right."
         },
         {
           "steps": [
-            "Type the number before a name and press Enter.",
-            "Type your letter. Press Enter after each line.",
-            "End it with a line that has only a full stop. The fax goes at once."
+            "Double-click KWrite. Wait until its window opens, and type your letter.",
+            "Click the small printer in the row of pictures at the top of that window.",
+            "The window Print opens. The name hpm477 stands in it already. Click Print."
           ]
+        },
+        {
+          "done": "The window Print goes away. Some seconds later your letter lies in the big printer in this room."
         }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Draw a picture",
       "blocks": [
         {
-          "p": "This machine answers the telephone by itself. Its number is 555-0108: send it something from another machine."
+          "p": "Begin at the pictures on the left of the desktop."
         },
         {
           "steps": [
-            "Leave the machine as it is: no window has to be open.",
-            "When the call has ended, the fax opens in a window of its own.",
-            "Drag the page, or the bars beside it, to see the rest."
+            "Double-click KolourPaint, the brush. Some seconds later its window opens.",
+            "Click a dark colour among the small squares under the white sheet.",
+            "Hold the left mouse button down on the white sheet and move the mouse."
           ]
+        },
+        {
+          "done": "A line in your colour follows the mouse."
         }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Send a fax to the printer",
+      "line": true,
       "blocks": [
         {
-          "p": "All of them are in the address book already. A fax to the DataRover can take a minute or two to arrive."
+          "p": "This computer has a telephone line to the museum's big printer. A greeting card is ready to go."
         },
         {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
+          "steps": [
+            "Double-click Fax on the left of the desktop.",
+            "Click the button Tel number: in the new window. A list of names opens.",
+            "Click HP Printer, then OK. The number 555-0150 stands in the window.",
+            "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
           ]
+        },
+        {
+          "done": "One of the last lines says page OK, and the card lies in the big printer in this room."
         }
       ]
     }

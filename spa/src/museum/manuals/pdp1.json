@@ -6,20 +6,20 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "Two small ships and a star between them, on a round tube. This is Spacewar!, which students at MIT wrote in 1962. The star pulls the ships in."
+          "p": "Two small ships and a star between them, on a round screen. This is the game Spacewar! The star pulls the ships in: in about eight seconds they are gone. A moment later the next round begins by itself."
         },
         {
           "task": "Fly the upper ship"
         },
         {
           "steps": [
-            "Hold D for a second. The ship turns.",
+            "As a round begins, hold D for a second. The ship turns.",
             "Hold W for a second. Its engine pushes it the way it points.",
-            "Press S. It fires a torpedo."
+            "Press S. A dot of light flies ahead of the ship: a torpedo."
           ]
         },
         {
-          "done": "The ship moves, and a dot of light flies ahead of it."
+          "done": "The ship turns, its engine pushes it, and each press of S sends another dot."
         },
         {
           "note": "Stuck? Press F1 on your keyboard. The machine reads the tape again, and the game begins anew."
@@ -30,7 +30,7 @@
       "heading": "Play against somebody",
       "blocks": [
         {
-          "p": "Two play at one keyboard. The upper ship is the Needle, the lower one the Wedge."
+          "p": "Press F1 for Spacewar! Two play at one keyboard. The ship that begins at the top is the Needle, the one below the Wedge."
         },
         {
           "keys": [
@@ -70,7 +70,7 @@
       "heading": "Change the tape",
       "blocks": [
         {
-          "p": "Programs came on punched paper tape. The number keys put another tape in the reader."
+          "p": "Programs came on punched paper tape. The number keys, or F1 to F4, put another tape in the reader."
         },
         {
           "keys": [
@@ -94,13 +94,13 @@
         },
         {
           "steps": [
-            "Press 2 and watch for a moment.",
-            "Press Space for other curves.",
-            "Press 3, and then Space again."
+            "Press 2 and watch for a moment. Curves come and go.",
+            "Press the space bar for other curves.",
+            "Press 3. A crystal of moving dots comes. Now press the space bar here too."
           ]
         },
         {
-          "done": "A crystal of moving dots. Space changes how it grows."
+          "done": "Another crystal grows on the screen."
         },
         {
           "note": "Marvin Minsky's three circles made the students ask what else the tube could do. Spacewar! was the answer."
@@ -115,7 +115,7 @@
         },
         {
           "steps": [
-            "Press 1 for Spacewar!, and then C. The console comes into view.",
+            "Press F1 for Spacewar!, and then C. The console comes into view.",
             "Under SENSE SWITCHES, click the switch numbered 6. The lamp above it lights.",
             "Press C to return to the screen. The star in the middle is gone.",
             "Press C, click the big lever STOP below, and press C again."
@@ -134,9 +134,9 @@
       "blocks": [
         {
           "steps": [
-            "Press 4. Wait for the end of the letter: now it is your turn.",
+            "Press F4. Wait for the end of the letter: now it is your turn.",
             "Type a and press Enter. It means: add lines.",
-            "Type greetings from 1961 and press Enter.",
+            "Type greetings from 1961 without a slip, in small letters, and press Enter.",
             "Press Backspace, which ends the adding. The paper shows nothing.",
             "Type w and press Enter. It means: write."
           ]
@@ -145,7 +145,7 @@
           "done": "The computer writes the whole letter again, with your line at its end."
         },
         {
-          "note": "The numbers belong to the text here. F1 to F4 change the tape. The program's name is Expensive Typewriter: the computer cost 120,000 dollars."
+          "note": "Red, jumbled text? The a and Enter were missing: press F4 and begin again. The numbers belong to the text here, so F1 to F4 change the tape."
         }
       ]
     }

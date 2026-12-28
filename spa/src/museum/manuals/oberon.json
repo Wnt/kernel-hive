@@ -3,86 +3,58 @@
   "subtitle": "Native Oberon 2.3.6, ETH Zurich",
   "pages": [
     {
-      "heading": "Every word is a button",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "There are no icons. Commands are ordinary words in ordinary text, written Module.Command, and you run one by clicking it with the middle button. The lower window at the right, System.Tool, is a page full of them."
-        },
-        {
-          "steps": [
-            "Find Script.Open at the top of System.Tool.",
-            "Point at it and click the middle button. The introduction opens at the left.",
-            "Click the right button on the star of *.Text, further down. The star turns dark.",
-            "Middle click System.Directory, just above it. A list of the text files opens."
-          ]
-        },
-        {
-          "note": "Blue words in the introduction are commands too."
-        }
+        { "p": "Windows full of words, and the words are the buttons. Point at one of the orders among them and press the Ctrl key: the machine does what the word says. The middle mouse button does the same." },
+        { "task": "Open the introduction" },
+        { "steps": [
+          "Find Script.Open, the dark words at the top of the window System.Tool, at the right.",
+          "Put the pointer on Script.Open. Do not click.",
+          "Press Ctrl for a moment and let go."
+        ] },
+        { "done": "A new window opens at the lower left. It says Welcome to Oberon!" },
+        { "note": "Stuck? The new window goes when you point at System.Close in its top line and press Ctrl. Leave the other windows open." }
       ]
     },
     {
-      "heading": "Write and draw",
+      "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "A letter and a picture are open at the left. Rembrandt, the paint panel, is at the lower right."
-        },
-        {
-          "steps": [
-            "Type. The words appear in Letter.Text.",
-            "Point at the white sheet of Picture.Pict. Hold the middle button down and draw.",
-            "In the panel, middle click another tool: a line, a box, a circle."
-          ]
-        },
-        {
-          "note": "No middle button? Hold Ctrl and move the pointer. It does the same."
-        }
+        { "p": "The large window at the upper left, Letter.Text, is an empty sheet." },
+        { "steps": [
+          "Click in the empty sheet with the left mouse button.",
+          "Type Dear visitor and press Enter.",
+          "Type Hello from Oberon."
+        ] },
+        { "done": "Two lines stand at the top of the sheet." },
+        { "note": "Backspace takes a letter back." }
       ]
     },
     {
-      "heading": "Write your own menu",
+      "heading": "Draw a blue box",
       "blocks": [
-        {
-          "p": "Because commands are only text, you can write them wherever you like."
-        },
-        {
-          "steps": [
-            "Click with the left button in the empty part of System.Log, the upper window, to place the caret.",
-            "Type System.Time and a space.",
-            "Middle click the word you just typed. The time appears in the log."
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Left button",
-              "Places the caret"
-            ],
-            [
-              "Middle button",
-              "Runs the word"
-            ],
-            [
-              "Right button",
-              "Selects text"
-            ],
-            [
-              "Close",
-              "Middle click in a title bar"
-            ],
-            [
-              "Grow",
-              "The same: a bigger window"
-            ],
-            [
-              "System.ShowModules",
-              "What is loaded"
-            ]
-          ]
-        },
-        {
-          "note": "Leave System.Quit and System.Reboot alone."
-        }
+        { "p": "The white sheet at the left is for drawing. Its tools are small pictures under Drawing Tool, at the lower right." },
+        { "steps": [
+          "Point at the white sheet, hold Ctrl down and move the pointer. It leaves a line.",
+          "Point at the square in the top row of pictures under Drawing Tool and press Ctrl.",
+          "On the white sheet, hold Ctrl, move down to the right and let go. A box stands there.",
+          "Point at the tipping bucket, left of the bent arrow in the bottom row. Press Ctrl.",
+          "Point into your box and press Ctrl."
+        ] },
+        { "done": "The box is full of blue." },
+        { "note": "The bent arrow, the last picture under Drawing Tool, takes back what you drew last. Point at it and press Ctrl." }
+      ]
+    },
+    {
+      "heading": "Write your own button",
+      "blocks": [
+        { "p": "A word that you type yourself works like those already there." },
+        { "steps": [
+          "Click with the left button in the empty part of System.Log, at the upper right.",
+          "Type System.Time with both capitals, and then a space.",
+          "Point at the word you typed and press Ctrl."
+        ] },
+        { "done": "The date and the time appear on the same line, after your word." },
+        { "note": "Nothing happens? Then there is a slip in the word: type a space and the word once more. Leave System.Quit and System.Reboot alone: they stop the machine." }
       ]
     }
   ]
