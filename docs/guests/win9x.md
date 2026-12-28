@@ -1709,8 +1709,8 @@ the builders do not make it.
   Add New Hardware first. The Inbox Setup Wizard's list has the focus when it opens:
   `down spc down spc` unticks the two mail services. Shutdown and restart park on a black or
   striped screen: `system_reset`. After a restart ICQ asks for its password
-  (`scripts/dev/win95-kit.sh icq-pass`), and its server is set by hand under Preferences,
-  Connections, Server when the kit's `icq-server set` finds no Connections page.
+  (`scripts/dev/win95-kit.sh icq-pass`) and hides its contact list: double-click the flower
+  in the tray before `icq-server set`. The Inbox is opened with its desktop icon.
 - **win98se**: `WMS.EXE` and `AWFAX.EXE` from `tools/oldwin95/message/us` on the Windows 98
   CD. Never open a DOS box while its disk is busy. All power saving is Never: the monitor
   went off after 15 minutes and a call found a black screen.
