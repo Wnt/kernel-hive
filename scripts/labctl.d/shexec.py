@@ -12,7 +12,7 @@ from the committed registry. The contract every channel keeps, and why the port
 is reachable from labhost only: docs/lab/EXEC-CHANNEL-SPEC.md.
 
 Runs alone as well, for a clone or a rehearsal:
-    KH_EXEC_TOKEN=... shexec.py [--timeout S] <host> <port> "<cmd>"
+    KH_EXEC_TOKEN=... shexec.py [--timeout S] [--line] <host> <port> "<cmd>"
 """
 
 from __future__ import annotations
@@ -63,6 +63,13 @@ def frame(cmd: str, mark: str) -> bytes:
     return (f"KHC={quoted}\n(eval \"$KHC\") </dev/null 2>&1\nKHR=$?; echo ''; echo {mark}$KHR\nexit 0\n").encode()
 
 
+def line_frame(cmd: str, mark: str) -> bytes:
+    """One line for a guest agent that is no shell (OS/2: guest-agents/os2/khexec.c)."""
+    if "\n" in cmd or "\r" in cmd:
+        raise ChannelError("the command must be one line")
+    return f"{mark} {cmd}\n".encode()
+
+
 def parse(buf: bytes, mark: str) -> tuple[bytes, int] | None:
     m = re.search(rb"\n" + mark.encode() + rb"(\d+)\r?\n", buf)
     return (buf[: m.start()], int(m.group(1))) if m else None
@@ -95,10 +102,13 @@ def _connect(host: str, port: int, token: str) -> socket.socket:
     raise ChannelError(f"{host}:{port}: {last}")
 
 
-def run(host: str, port: int, token: str, cmd: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[int, bytes, str]:
+def run(
+    host: str, port: int, token: str, cmd: str, timeout: float = DEFAULT_TIMEOUT, framer=frame
+) -> tuple[int, bytes, str]:
     """(exit code, output, diagnosis). The diagnosis is empty when the command ran."""
     mark = "KHX_" + uuid.uuid4().hex + "_"
     try:
+        script = framer(cmd, mark)
         s = _connect(host, port, token)
     except ChannelError as err:
         return RC_CHANNEL, b"", str(err)
@@ -106,7 +116,7 @@ def run(host: str, port: int, token: str, cmd: str, timeout: float = DEFAULT_TIM
     deadline = time.monotonic() + timeout
     with s:
         try:
-            s.sendall(frame(cmd, mark))
+            s.sendall(script)
             while True:
                 done = parse(bytes(buf[-4096:]), mark)
                 if done:
@@ -139,10 +149,13 @@ def main(argv: list[str]) -> int:
     timeout = DEFAULT_TIMEOUT
     if argv[:1] == ["--timeout"]:
         timeout, argv = float(argv[1]), argv[2:]
+    framer = frame
+    if argv[:1] == ["--line"]:
+        framer, argv = line_frame, argv[1:]
     if len(argv) != 3:
-        sys.stderr.write('usage: KH_EXEC_TOKEN=... shexec.py [--timeout S] <host> <port> "<cmd>"\n')
+        sys.stderr.write('usage: KH_EXEC_TOKEN=... shexec.py [--timeout S] [--line] <host> <port> "<cmd>"\n')
         return 2
-    return finish(run(argv[0], int(argv[1]), token_for("clone"), argv[2], timeout))
+    return finish(run(argv[0], int(argv[1]), token_for("clone"), argv[2], timeout, framer))
 
 
 if __name__ == "__main__":

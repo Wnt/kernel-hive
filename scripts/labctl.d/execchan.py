@@ -102,7 +102,8 @@ def exec_raw(argv):
     if kind == "sh_tcp" and port:
         # A root /bin/sh behind inetd, one process per call, opened with the
         # station's token. The tile's own address unless exec_host is unset
-        # (a loopback SLIRP hostfwd). Extra argv passes through (--timeout).
+        # (a loopback SLIRP hostfwd). exec_shell "line" is an agent that takes the
+        # command as one line (os2warp). Extra argv passes through (--timeout).
         import shexec
 
         timeout = shexec.DEFAULT_TIMEOUT
@@ -112,7 +113,9 @@ def exec_raw(argv):
             token = shexec.token_for(name)
         except shexec.ChannelError as err:
             die("exec: %s" % err, shexec.RC_CHANNEL)
-        sys.exit(shexec.finish(shexec.run(c.get("exec_host") or "127.0.0.1", port, token, cmdline, timeout)))
+        framer = shexec.line_frame if c.get("exec_shell") == "line" else shexec.frame
+        host = c.get("exec_host") or "127.0.0.1"
+        sys.exit(shexec.finish(shexec.run(host, port, token, cmdline, timeout, framer)))
     if kind == "qga":
         # win11: QEMU's guest agent on <dir>/qga.sock, so no port and no network.
         # Runs as SYSTEM in session 0. Extra argv passes through (--timeout).
