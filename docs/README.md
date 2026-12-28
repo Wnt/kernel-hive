@@ -167,6 +167,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/voyager.md](guests/voyager.md) | SPARCstation Voyager: Solaris 2.6 with CDE and HotJava on LEMU sun4m, our own installation, the cg6 patches; web, ICQ and print on the retronet. Hidden. |
 | [guests/ps2m80.md](guests/ps2m80.md) | IBM PS/2 Model 80: 86Box with our patch, OS/2 2.0; forked copies of a booted machine, absolute pointer. Hidden. |
 | [guests/trs80m3.md](guests/trs80m3.md) | TRS-80 Model III: sdl2trs with our patch, LDOS 5.3.1, a menu of games; keys, lamps and sound without an X server. Hidden. |
+| [guests/symbolics.md](guests/symbolics.md) | Symbolics XL1200 (Genera 8.3) on **xl1200-emu** with our patch: a Lisp machine with its own web pages and printing. Hidden. |
 | [guests/proliant380.md](guests/proliant380.md) | Compaq ProLiant DL380: Windows 2000 Server as an isolated domain controller, an invented company in Active Directory, a clock that starts in March 2001. Hidden. |
 | [guests/g3aio.md](guests/g3aio.md) | Power Macintosh G3 All-in-One: DingusPPC with our patch, Mac OS 8.1 and school programs; picture, keys, pointer, sound and Ethernet without an X server. Hidden. |
 

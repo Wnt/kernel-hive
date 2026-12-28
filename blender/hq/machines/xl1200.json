@@ -1,6 +1,8 @@
 {
  "name": "Symbolics XL1200",
- "stations": [],
+ "stations": [
+  "symbolics"
+ ],
  "views": {
   "yleis": [
    [
