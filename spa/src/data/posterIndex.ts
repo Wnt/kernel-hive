@@ -64,7 +64,7 @@ const POSTER_INDEX = {
     "hero": "/posters/beos/desktop.webp"
   },
   "besm6": {
-    "hero": "/posters/besm6/desktop.webp"
+    "hero": "/posters/besm6/machine.webp"
   },
   "blade1000": {
     "hero": "/posters/blade1000/screen.webp"

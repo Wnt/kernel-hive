@@ -162,7 +162,7 @@
       "Sheet",
       "Web"
     ],
-    "blurb": "A Nokia 9300 Communicator running its own firmware: closed it is a phone, opened it is a 640x200 landscape screen over a full QWERTY keyboard, with four command buttons beside the screen whose labels change with the application. Symbian OS 7.0s with the Series 80 v2 interface, firmware 5.22 (November 2005). The firmware's own window server (ewsrv.exe) draws every pixel of the screen.",
+    "blurb": "Shut, it passed for an ordinary phone. Inside are a word processor, a spreadsheet and a web browser, and you can use all three.",
     "notes": "Live streamhost station, HOST-NATIVE and CONTAINED: EKA2L1 (our fork of the Symbian emulator, GPL-3) runs the RAE-6 firmware on the full ROM stack (EKA2L1_ROM_WSERV=1 + EKA2L1_ROM_FBS=1: the ROM's own window server, font and bitmap server and Eikon) inside a systemd-nspawn sandbox with an Xvfb of its own; the daemon captures the X root and types over XTEST. The Qt window is placed so the 1280x400 root is the 640x200 screen at exactly 2x. The golden adds C:\\System\\Programs\\SysState.exe, the resident state publisher the ROM window server starts. Reset = relaunch from a pristine copy of the device data dir (ROM, Z: tree, C: drive). See docs/guests/nokia9300.md."
   },
   "emulator": {
