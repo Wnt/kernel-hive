@@ -4,7 +4,7 @@
     qemu-compat.py <station> --new /opt/qemu-museum-1        both builds, side by side
     qemu-compat.py <station> --new DIR --only new --keep     leave the clone running
         --keys "dir\\n"  --at 0.3,0.4  --click right  --wait 20
-        --set "-machine pc=pc-i440fx-11.0"  --add "-cpu kvm32"  --firmware DIR
+        --set "-vga std=cirrus"  --add "-global ..."  --firmware DIR
 
 Runs on labhost, as root. It reads the command line of the station's running QEMU, copies the writable
 disks and starts one clone with the old binary and one with the new, confined like the station and off
@@ -169,6 +169,19 @@ class Qmp:
             time.sleep(0.1)
 
 
+def pin(command: list[str], narrow: bool) -> None:
+    """Write out what the 11.0 build took for granted: its newest machine and its own default CPU."""
+    aliases = {"pc": "pc-i440fx-11.0", "q35": "pc-q35-11.0"}
+    at = next((i for i, word in enumerate(command) if word in ("-machine", "-M")), None)
+    if at is None:
+        command += ["-machine", aliases["pc"]]
+    else:
+        name, comma, rest = command[at + 1].partition(",")
+        command[at + 1] = aliases.get(name, name.split("+")[0]) + comma + rest
+    if "-cpu" not in command:
+        command += ["-cpu", "kvm32" if narrow else "kvm64"]
+
+
 def start(side: str, prefix: str, exe: str, argv: list[str], options: argparse.Namespace) -> tuple[Path, str]:
     where = ROOT / options.station / side
     stop(where)
@@ -185,6 +198,8 @@ def start(side: str, prefix: str, exe: str, argv: list[str], options: argparse.N
                     command[i + 1] = command[i + 1].replace(was, value, 1)
         for extra in options.add:
             command += shlex.split(extra)
+        if "x86" in exe or "i386" in exe:
+            pin(command, "i386" in exe)
         if "-L" not in command:
             share = next((d for d in ("qemu", "kvm") if Path(f"{old}/share/{d}").is_dir()), "qemu")
             command += ["-L", options.firmware or f"{old}/share/{share}"]
