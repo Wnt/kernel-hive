@@ -240,7 +240,7 @@ export default function ExhibitPoster({
         </header>
 
         <dl className="exhibit-poster-facts" aria-label="Exhibit facts">
-          {(brochure?.facts ?? [...(machine ? [['Machine', machine]] : []), ...factRows(vm)]).map(([label, value]) => (
+          {(brochure?.facts ?? poster.facts ?? [...(machine ? [['Machine', machine]] : []), ...factRows(vm)]).map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>

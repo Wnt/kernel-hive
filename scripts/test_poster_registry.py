@@ -44,6 +44,16 @@ subtitle: 1985 · Test Machine
 No Origins heading here.
 """
 
+POSTER_MD_TOP = """---
+title: Test Machine
+subtitle: 1985 · Test Company
+facts:
+  - Processor: Zilog Z80, 4 MHz
+  - Memory: 64 KB
+---
+The test machine shipped in 1985.
+"""
+
 
 def _valid_gallery_json(tile_id: str) -> dict:
     return {
@@ -100,6 +110,33 @@ def _write_gallery(root: Path, tile_id: str, payload: dict) -> None:
     gallery_dir = root / "gallery"
     gallery_dir.mkdir(parents=True, exist_ok=True)
     (gallery_dir / f"{tile_id}.resolved.json").write_text(json.dumps(payload))
+
+
+class PosterTopTests(unittest.TestCase):
+    """The short facts at the top: docs/lab/MUSEUM-TEXTS.md."""
+
+    def _load(self, text: str) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "widget.md").write_text(text)
+            return load_posters(root, {"widget"})[0]["widget"]
+
+    def test_facts_reach_the_document(self) -> None:
+        self.assertEqual(self._load(POSTER_MD_TOP)["facts"], [["Processor", "Zilog Z80, 4 MHz"], ["Memory", "64 KB"]])
+
+    def test_crammed_tops_are_refused(self) -> None:
+        for old, new in (
+            ("1985 · Test Company", "1985 · the machine that changed a decade · Test Company"),
+            ("1985 · Test Company", "Test Company"),
+            ("Zilog Z80, 4 MHz", "Zilog Z80 — the chip of a whole generation"),
+            ("Zilog Z80, 4 MHz", "Zilog Z80 at 4 MHz with a second processor for graphics"),
+            ("Memory: 64 KB", "Web browser: none"),
+            ("Memory: 64 KB", "Lineage: Test One"),
+            ("Memory: 64 KB", "Machine: Test One"),
+            ("Memory: 64 KB", "Programs: Write, Paint, Draw, Count"),
+        ):
+            with self.subTest(new=new), self.assertRaises(PosterError):
+                self._load(POSTER_MD_TOP.replace(old, new))
 
 
 class AbsentGalleryTest(unittest.TestCase):

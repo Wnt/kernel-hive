@@ -8,7 +8,7 @@ import { parseMarkup, plainText, stationPath, type MarkupToken } from './release
 import './About.css';
 
 // /about — what this project is, plus the weekly release notes.
-// The prose is sourced from README.md's opening and deliberately states no
+// The prose follows docs/lab/MUSEUM-TEXTS.md and deliberately states no
 // counts (the lineup changes; /fleet is the live answer). The notes come from
 // /release-notes.json, which scripts/release-notes.py LAYS OUT from the
 // hand-written registry/release-notes/*.json — no week's words are generated
@@ -131,59 +131,57 @@ export function About() {
       <div className="about-inner">
         <h2 className="about-title">About Kernel Hive</h2>
         <p className="about-lede">
-          Kernel Hive is a &ldquo;living computer museum&rdquo;: a single host runs vintage and
-          exotic operating systems as live emulated or virtualised guests — from 1980s home
-          computers to hobby OSes still under active development — and streams each one,
-          interactively, into a web browser. A visitor can watch a guest boot, move its pointer and
-          type into it; {guest
-            ? 'the gallery is open to anyone on the internet, without an account.'
-            : 'the gallery is reachable over the internet but gated behind passkey sign-in, so sessions are authenticated rather than open to the world.'}
+          Kernel Hive is a museum of old computers that you can use. Most of them are from the 1960s to
+          the 2000s, and a few are newer. Each one runs its original software in an emulator, a program
+          that imitates the old computer. Nearly all of them run on a single server, which sends the
+          picture to your browser and takes your key presses and clicks back to the machine. {guest
+            ? 'The museum is open to everyone, and you do not need an account.'
+            : 'You are signed in with a passkey.'}
         </p>
         <p className="about-lede">
-          It is a personal home-lab project, not a product: everything is built against one specific
-          machine. The code is published for reading, reuse and reference at{' '}
-          <a href={REPO_URL} target="_blank" rel="noreferrer">{REPO_URL}</a>. For what is running
-          right now — every station, its emulator and its I/O paths — see the{' '}
-          <Link to="/fleet">fleet table</Link>.
+          Kernel Hive is a private hobby. Its code is{' '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">on GitHub</a>, and there is{' '}
+          <Link to="/fleet">a table of all the machines</Link> and the emulators they run on.
         </p>
 
-        <h2 className="about-title about-title--notes">What the museum is, and is not</h2>
+        <h2 className="about-title about-title--notes">Free, and independent of the makers</h2>
         <p className="about-lede">
-          Kernel Hive is a private hobby project. It is free to visit, it carries no paid
-          advertising and it sells nothing. Period advertisements on the posters are there as
-          history. The museum is not affiliated with, endorsed by or sponsored by the makers of the
-          systems and machines it shows. Their names and trademarks belong to their owners and are
-          used here only to say what each exhibit is.
+          The museum is free to visit, carries no paid advertising and sells nothing. The old
+          advertisements beside some of the machines are there as history. The museum is not
+          affiliated with, endorsed by or sponsored by the makers of the systems and machines it
+          shows. Their names and trademarks belong to their owners and are used only to say what each
+          exhibit is.
         </p>
 
-        <h2 className="about-title">Programs and files stay in the machines</h2>
+        <h2 className="about-title">Programs and files stay here</h2>
         <p className="about-lede">
-          Every system runs on the museum&rsquo;s own computer. Your browser gets the picture and
-          the sound, and sends back what you type and where you point. The museum offers no
-          programs, disk images or ROMs for download, there is no way to copy files from a machine
-          to your own computer, and the machines have no connection to the internet. The one thing
-          you can take with you is a picture: a page you print or fax to the museum&rsquo;s printer
-          can be saved as an image.
+          There are no programs, disk images or ROMs to download, and you cannot copy a file from a
+          machine to your own computer. The machines are not connected to the internet either. You can
+          take one thing home: a page that you print or fax to the museum&rsquo;s printer can be saved
+          as a picture.
         </p>
 
         <h2 className="about-title" id="counting">What the museum counts</h2>
         <p className="about-lede">
-          To see what is worth building, the museum counts what its visitors do: the site or link
-          they came by, the country and kind of device, how long they stayed, which rooms,
-          cards and machines they opened, how many clicks and key presses a machine got, and that a page was
-          printed, a fax sent, an old web page opened or a message written to the chat robot. It
-          counts them only: what you type, print, fax or write is not in these statistics. A visit has no
-          name in them, and your internet address is not kept with it. One cookie, which lasts a week, tells one
-          visitor from the next. The counting is done on the museum&rsquo;s own computer, no other
-          company gets it, and it is deleted after 400 days.
+          To see what is worth building, the museum counts what visitors do. The statistics show which
+          site or link people came from, their country and kind of device, how long they stayed, and
+          which rooms, cards and machines they opened. They also show how many clicks and key presses a
+          machine got, and when somebody printed a page, sent a fax, opened an old web page or wrote to
+          the chat robot.
+        </p>
+        <p className="about-lede">
+          What you type, print, fax or write is not in the statistics. They contain no names, and your
+          internet address is not kept with your visit. A cookie that lasts a week tells one visitor
+          from another. The statistics stay on the museum&rsquo;s own computer, no company gets them,
+          and they are deleted after 400 days.
         </p>
 
         <h2 className="about-title" id="contact">Contact and rights holders</h2>
         <p className="about-lede">
           Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something
-          shown here and want it corrected or removed, say which machine, text or picture it is,
-          what right you hold and how to reach you. A machine can be taken out of use at once, and
-          when a request looks justified that is done while it is being looked into.
+          shown here and want it corrected or removed, please tell us which machine, text or picture it
+          is, what rights you hold and how to reach you. A machine can be taken out of use at once, and
+          when a request looks justified, that is done while it is being looked into.
         </p>
 
         <h2 className="about-title about-title--notes">Release notes</h2>

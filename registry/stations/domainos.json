@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "domainos",
-  "era_year": 1989,
+  "era_year": 1988,
   "enabled": true,
   "build": {
     "rows": [
@@ -132,12 +132,12 @@
     "archetypeId": "beige-tower-crt",
     "transport": "streamhost",
     "accentColor": "#7A6A55",
-    "eraLabel": "1989 · Apollo DN3500 — Domain/OS SR10.4.1"
+    "eraLabel": "1988 · Apollo DN3500 — Domain/OS SR10.4.1"
   },
   "museum": {
     "id": "domainos",
     "displayName": "Apollo Domain/OS",
-    "year": 1989,
+    "year": 1988,
     "lineage": "Apollo Computer / Domain/OS",
     "arch": "Motorola MC68030, 25 MHz, 16 MB, 8-plane colour (1024x800)",
     "ramMB": 16,
@@ -156,7 +156,7 @@
       "Aegis shell",
       "pst process display"
     ],
-    "blurb": "Apollo's Domain/OS on a DN3500 workstation. The Display Manager tiles the screen with 'pads' instead of stacking windows, keeps a command line along the bottom edge, and treats every machine on the network as another branch of one file system.",
+    "blurb": "An engineering computer of the 1980s. The first ARM processor, the ancestor of those in today’s phones, was designed on an Apollo.",
     "notes": "Host-native MAME dn3500, pinned to 0.276 (0.289 hangs this machine's Normal-mode boot). Keyboard-only: the pointer is an OPEN item with a known cause and a known unlock — see docs/guests/domainos.md. The guest clock reads 2003 because the boot ROM's CALENDAR check had to be answered once by hand when the disk was composed; cosmetic, and visible in the process display."
   },
   "emulator": {
