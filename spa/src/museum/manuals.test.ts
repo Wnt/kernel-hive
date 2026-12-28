@@ -47,7 +47,6 @@ const OLD = new Set<string>([
   'svi728',
   'svi738',
   'templeos',
-  'trs80m3',
   'ubuntu',
   'vax43bsd',
   'vision',
