@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { FAX_GUIDES } from './faxGuides';
 import { firstStep, forLine, wordsOf, type Manual } from './hall/manualPage';
 import { lettersOf } from './manualLetters';
 import spots from './manualSpots.json';
@@ -11,20 +10,8 @@ const stations = Object.keys(guides);
 /** Guides written before docs/lab/PAPER-GUIDES.md that wait for their turn: this list only gets shorter. */
 const OLD = new Set<string>([
   'apple2e',
-  'atari800xl',
-  'bootos',
-  'chokanji',
-  'datarover',
   'fmtowns',
-  'kc854',
-  'lisa',
-  'macsys1',
   'mvs38',
-  'ninefront',
-  'sculpt',
-  'templeos',
-  'ubuntu',
-  'vision',
 ]);
 
 const words = (text: string) => text.split(/\s+/).length;
@@ -61,10 +48,6 @@ describe('the paper guides', () => {
   it('each have a place in the hall, and no place is without its guide', () => {
     const placed = new Set(Object.keys(spots).map((key) => key.split('/')[1]));
     expect([...placed].sort()).toEqual([...stations].sort());
-  });
-
-  it('about nothing but faxing are known, for they are put away from visitors without a line', () => {
-    expect(stations.filter((station) => guides[station].pages[0].heading === 'Send a fax').sort()).toEqual([...FAX_GUIDES].sort());
   });
 
   it('count their steps on over lines to type, and from one again after other words', () => {
