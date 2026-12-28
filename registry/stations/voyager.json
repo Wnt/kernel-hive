@@ -213,7 +213,7 @@
       "Gaim",
       "dtterm"
     ],
-    "blurb": "Sun’s first computer with a flat screen and a battery. You can browse old web pages on it, or chat with a program called HiveBot.",
+    "blurb": "Sun's workstation behind a flat screen, with the CDE desktop of Solaris 2.6. HotJava is open, the browser that Sun wrote in Java to show the world what the language could do. Press the house for the museum's own web, write to HiveBot, or print a page on the museum's printer.",
     "notes": "You are root, without a password, and a reset undoes everything you do. The machine left the factory in 1994 with an older Solaris; this one is from 1998. Nothing here reaches the real internet."
   },
   "emulator": {
