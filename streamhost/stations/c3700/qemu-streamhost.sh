@@ -2,9 +2,9 @@
 # Launch station 'c3700' (slot 255): HP-UX 11i v2 with CDE on an hp workstation c3700.
 # Kill only by pidfile.
 #
-# The emulator is the museum's common QEMU, docs/lab/MUSEUM-QEMU.md. The firmware is still that of
-# the LEMU build the checkpoint was made with, /opt/qemu-lemu. PA-RISC has no KVM: TCG only.
-# hpuxvue is the other HP: a B160L with HP-UX 10.20 and HP VUE.
+# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu, shared with
+# v120: scripts/build-guests/emulators/build-qemu-lemu.sh. PA-RISC has no KVM: TCG only.
+# hpuxvue is the other HP: a B160L with HP-UX 10.20 and HP VUE on /opt/qemu-hppa.
 #
 # POINTER: relative on the wire. kh-ptr reads the hardware cursor of the Artist card back and
 # converges on the daemon's target, over artistptr/1. While its socket is connected nothing
@@ -19,8 +19,8 @@
 # (docs/guests/c3700.md): a stock build there writes a checkpoint that does not load here.
 set -e
 D=/data/vms/streamhost/stations/c3700
-L=/opt/qemu-lemu # firmware
-QEMU=/opt/qemu-museum-3/bin/qemu-system-hppa
+L=/opt/qemu-lemu
+QEMU=$L/bin/qemu-system-hppa
 DISK=$D/disk.qcow2 # overlay on assets/c3700/c3700-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

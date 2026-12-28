@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
         "validated": false,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Artist hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-3. No network exec channel."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Artist hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu. No network exec channel."
       }
     },
     "labctl": {
@@ -135,7 +135,7 @@
       "deviceSetId": "c3700-lemu-artistpci-1280x1024",
       "launcher": "streamhost/stations/c3700/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/c3700/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-hppa",
+      "binary": "/opt/qemu-lemu/bin/qemu-system-hppa",
       "machine": "C3700",
       "accel": "tcg",
       "cpu": "PA-8700",
@@ -143,7 +143,7 @@
       "smp": 1,
       "vga": "artist-pci",
       "deviceSetSummary": [
-        "/opt/qemu-museum-3/bin/qemu-system-hppa",
+        "/opt/qemu-lemu/bin/qemu-system-hppa",
         "-M C3700 -accel tcg,thread=multi,tb-size=512 -smp 1 -m 1024",
         "-display dbus,p2p=on -audio none",
         "-drive if=scsi,bus=0,index=6,file=$D/disk.qcow2 (overlay on assets/c3700/c3700-base.qcow2)",
@@ -157,14 +157,18 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set, by a build that rounds RAM blocks to the page of the guest (docs/guests/c3700.md)"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-3",
-        "forkUrl": "github.com/Wnt/qemu",
-        "forkBranch": "museum",
-        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
-        "patches": [],
-        "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "8880cdc1681da99d123fef9b5be2a2db1019ac77c94057b0a4b71db48035e5b5",
-        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
+        "prefix": "/opt/qemu-lemu",
+        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
+        "patches": [
+          "streamhost/qemu-patches/lemu/0001-simba-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0002-astro-loadvm-into-new-process.patch",
+          "streamhost/qemu-patches/lemu/0003-rage-pro-cursor-at-screen-bottom.patch",
+          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
+          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch"
+        ],
+        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
+        "binarySha256": "4abe256ae867c0b865406c2a20f504f533dbd950109796d76e526b8a9e0733df",
+        "note": "The installation of v120: github.com/tenox7/lemu, a QEMU 11.1.93 branch, cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
       }
     }
   },
@@ -217,7 +221,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-3",
+    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu",
     "driver": "C3700"
   },
   "ui": "desktop",
