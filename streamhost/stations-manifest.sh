@@ -925,7 +925,7 @@ emit aux \
 
 # rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):
 #   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from
-#   /opt/qemu-rhapsody (kernel-hive fork + i8259 lenient-cascade patch, without
+#   /opt/qemu-museum-2 (kernel-hive fork + i8259 lenient-cascade patch, without
 #   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). TCG,
 #   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip
 #   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the
