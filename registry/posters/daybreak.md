@@ -12,7 +12,7 @@ facts:
 hero: /posters/daybreak/desktop.webp
 images:
   - src: /posters/daybreak/desktop.webp
-    alt: An empty grey screen with a white strip along the top, the word Help beside it and a folder called Directory at the bottom right
+    alt: A grey screen with an empty white page called Blank Document, and icons for a spreadsheet, a document and a folder at the lower right
     caption: The grey is a pattern of tiny black and white dots, as the screen can show nothing in between.
 ---
 

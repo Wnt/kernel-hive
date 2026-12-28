@@ -12,7 +12,7 @@ facts:
 hero: /posters/sunos414/desktop.webp
 images:
   - src: /posters/sunos414/desktop.webp
-    alt: A blue-green desktop with a small text window, a file window, a waste bin, and a help window with drawings of a mouse
+    alt: A blue-green desktop with a command window, a file window, a text editor, a waste bin, and a help window with drawings of a mouse
     caption: The lesson runs off the edge of the screen. Drag its window to the left to reach the Next Page button.
 ---
 

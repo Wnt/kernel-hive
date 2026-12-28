@@ -98,6 +98,16 @@
 // expires on its own, so the worst case is one station running LEASE_TTL longer
 // than it had to, never a station that never pauses again.
 //
+// ONLY LOOKED AT (2026-12-28). A visitor walking through the hall opens each
+// machine's stream for a few seconds, with a ticket that cannot send input. The
+// grace is for somebody who sat down and may come back; after a glance it only
+// burns CPU: one page that passed 145 machines at 5 s each kept about ten of
+// them running at any time. So when everybody since the last pause only looked,
+// the guest is paused SH_IDLE_PAUSE_LOOKED_SECS (10) after the last one left.
+// `attended` is what remembers otherwise: a session that may send input, input
+// itself, a wake lease or a daemon start sets it, and only a pause clears it. A
+// glance after somebody who sat down therefore still gets the whole grace.
+//
 // Config: SH_IDLE_PAUSE_SECS / --idle-pause-secs (default 60; 0 = disabled;
 // per-station override via station.env), SH_IDLE_PAUSE_PIDFILE +
 // SH_IDLE_PAUSE_PROC_MATCH (non-QEMU stations). See docs/IDLE-PAUSE.md.
@@ -362,6 +372,15 @@ enum Action {
     None,
 }
 
+/// SH_IDLE_PAUSE_LOOKED_SECS (env-only, default 10). 0 = no shorter grace.
+fn looked_grace() -> Duration {
+    match std::env::var("SH_IDLE_PAUSE_LOOKED_SECS").map(|s| s.trim().parse()) {
+        Ok(Ok(0)) => Duration::MAX,
+        Ok(Ok(n)) => Duration::from_secs(n),
+        _ => Duration::from_secs(10),
+    }
+}
+
 /// Reconciler decision:
 ///   * a live WAKE LEASE counts exactly like a session (see `lease_live`): an
 ///     out-of-band driver is injecting input right now, so the guest must be
@@ -428,8 +447,21 @@ struct Snapshot {
     wake_leased: bool,
 }
 
+/// How long the guest stays awake after the last session: the whole grace once
+/// anybody could use it, `looked` when everybody only looked. Never longer than
+/// the grace, and a station that is never paused (grace MAX) stays so.
+fn grace_for(attended: bool, grace: Duration, looked: Duration) -> Duration {
+    if attended || grace == Duration::MAX {
+        grace
+    } else {
+        looked.min(grace)
+    }
+}
+
 struct St {
     sessions: usize,
+    /// Somebody who could use the guest has been there since the last pause.
+    attended: bool,
     /// Instant the session count last dropped to zero (or process start).
     idle_since: Instant,
     /// Our belief that WE stopped the guest and have not successfully resumed
@@ -441,6 +473,8 @@ struct St {
 pub struct IdlePauser {
     freezer: Arc<Freezer>,
     grace: Duration,
+    /// The grace when nobody could use the guest, only look at it.
+    looked: Duration,
     /// Path an out-of-band driver touches to hold the guest awake (see the
     /// WAKE LEASE section in the header).
     lease: String,
@@ -495,11 +529,14 @@ impl IdlePauser {
                 0 => Duration::MAX,
                 g => Duration::from_secs(g),
             },
+            looked: looked_grace(),
             lease,
             started: Instant::now(),
             warmup: Duration::from_secs(warmup_secs),
             st: tokio::sync::Mutex::new(St {
                 sessions: 0,
+                // A guest that has just started gets the whole grace.
+                attended: true,
                 idle_since: Instant::now(),
                 paused: false,
                 heal_ticks: 0,
@@ -534,6 +571,7 @@ impl IdlePauser {
         }
         self.exec(Cmd::Cont).await?;
         Self::set_paused(&mut st, false);
+        st.attended = true;
         crate::rel_bridge::note_guest_resumed();
         eprintln!("[idle] {why} arrived on a paused guest -> resumed before delivery");
         Ok(())
@@ -543,8 +581,18 @@ impl IdlePauser {
     /// Issues `cont` unconditionally (idempotent on a running guest, a few ms)
     /// so the guest is live no matter who paused it or what state we believe.
     pub async fn session_started(&self) {
+        self.started_by(true).await;
+    }
+
+    /// `session_started` for one whose ticket may only look (`view_only`).
+    pub async fn session_started_as(&self, view_only: bool) {
+        self.started_by(!view_only).await;
+    }
+
+    async fn started_by(&self, may_use: bool) {
         let mut st = self.st.lock().await;
         st.sessions += 1;
+        st.attended |= may_use;
         crate::auto_reset::sessions_changed(st.sessions);
         let was_paused = st.paused;
         match self.exec(Cmd::Cont).await {
@@ -588,6 +636,8 @@ impl IdlePauser {
             // Blocking metadata read of a path in /run; cheap enough for a 5 s
             // tick that it is not worth a spawn_blocking hop.
             let wake_leased = lease_live(&self.lease, LEASE_TTL);
+            st.attended |= wake_leased;
+            let grace = grace_for(st.attended, self.grace, self.looked);
             // Only probed while the guest is SUPPOSED to be awake (a session or
             // a driver lease) and we do not already believe we paused it — the
             // belief path already resolves to Cont, and a station with neither
@@ -605,7 +655,7 @@ impl IdlePauser {
                 sessions: st.sessions,
                 paused: st.paused,
                 idle_for: st.idle_since.elapsed(),
-                grace: self.grace,
+                grace,
                 heal_due,
                 warmed_up: self.started.elapsed() >= self.warmup,
                 observed_stopped,
@@ -618,10 +668,11 @@ impl IdlePauser {
                     match self.exec(Cmd::Stop).await {
                         Ok(()) => {
                             Self::set_paused(&mut st, true);
+                            st.attended = false;
                             if first {
                                 eprintln!(
                                     "[idle] no sessions for {}s -> guest paused (resumes on next visit)",
-                                    self.grace.as_secs()
+                                    grace.as_secs()
                                 );
                             }
                         }

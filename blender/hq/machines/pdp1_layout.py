@@ -40,6 +40,8 @@ HEAD = (-120.0, 120.0, 1616.0, 1735.0)  # the printed part of the header: x0 x1 
 HEADY = 13.0  # the header lies this far behind the frame's edge
 SLOT = (193.0, 225.0)  # tape slot of the punch panel
 RACK = (-296.0, -14.0, 1332.0, 1561.0)  # tape rack
+TAPE = (236.0, 25.4)  # what is seen of a folded tape's front, and its width
+TAPES = {0: "Spacewar!", 1: "Minskytron", 2: "Snowflake", 3: "Expensive Typewriter"}  # place in the rack -> what is written on the tape
 
 TTABLE = {"at": (372.0, -465.0), "size": (762.0, 508.0), "top": 669.0, "t": 32.0}
 DTABLE = {"at": (1357.0, -455.0), "size": (1270.0, 864.0), "top": 669.0, "t": 34.0}

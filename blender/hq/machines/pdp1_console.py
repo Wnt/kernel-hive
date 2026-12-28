@@ -1,5 +1,6 @@
 """Console end of the PDP-1: header with its lamps, punch panel with tape rack, tape reader, operator panel, shelf, foot."""
 
+import itertools
 import math
 
 import geo
@@ -275,8 +276,9 @@ def punch(m):
     return left, right, fixed
 
 
-def rack(m):
-    """Blue holder with folded tapes on the punch panel, as in the museum. The tapes stand higher than the holder and bend forward."""
+def rack(m, arts):
+    """Blue holder with folded tapes on the punch panel, as in the museum. The tapes stand higher than the holder and bend forward, with their
+    names written down the front. Those that the station can read are buttons."""
     x0, x1, z0, z1 = lay.RACK
     w, h = x1 - x0, z1 - z0
     cx = (x0 + x1) / 2
@@ -316,7 +318,13 @@ def rack(m):
         ]
         side = [(y, z0 + z) for y, z in side]
         a, b = x - 12.7 - (i % 3 == 1) * 1.5, x + 12.7 - (i % 3 == 1) * 1.5
-        out.append(geo.prism("tape", side, "x", a, b, m["pd_tape2" if kind else "pd_tape"], 0.5, 1))
+        mine = [geo.prism("tape", side, "x", a, b, m["pd_tape2" if kind else "pd_tape"], 0.5, 1)]
+        front = side[5:0:-1]  # its picture, from the top down
+        far = [0.0, *itertools.accumulate(math.dist(*e) for e in itertools.pairwise(front))]
+        for (e, f), (s, t) in zip(itertools.pairwise(front), itertools.pairwise(far), strict=True):
+            pts = [(u, v[0] - 0.35, v[1]) for u, v in ((a + 0.3, e), (a + 0.3, f), (b - 0.3, f), (b - 0.3, e))]
+            s, t = min(1, s / lay.TAPE[0]), min(1, t / lay.TAPE[0])
+            mine.append(print_quad("p_tape", pts, [(s, 0), (t, 0), (t, 1), (s, 1)], m["print"], arts[f"tape_{i}"]))
         for q in (0.3, 0.6):  # folds seen as dark lines on the side of the pack
             line = [
                 (-5 - 26 * q, 10),
@@ -326,7 +334,8 @@ def rack(m):
                 (-5.8 - 27 * q, k),
                 (-5.8 - 26 * q, 10),
             ]
-            out.append(geo.prism("fold", [(y, z0 + z) for y, z in line], "x", a - 0.15, b + 0.15, m["pd_tan"]))
+            mine.append(geo.prism("fold", [(y, z0 + z) for y, z in line], "x", a - 0.15, b + 0.15, m["pd_tan"]))
+        out += live.mark(f"button_tape_{i + 1}", *mine) if i in lay.TAPES else mine
     return out
 
 

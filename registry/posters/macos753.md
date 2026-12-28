@@ -12,8 +12,8 @@ facts:
 hero: /posters/macos753/desktop.webp
 images:
   - src: /posters/macos753/desktop.webp
-    alt: A grey Macintosh desktop with one open window, Macintosh HD, holding four items
-    caption: The hard disk, opened. AppleWorks and the printer were added after this picture was taken.
+    alt: A grey Macintosh desktop with a hard disk, a printer and AppleWorks down the right side and a trash can at the bottom
+    caption: The desktop as you find it. AppleWorks, at the right, has a word processor and a drawing program in it.
 ---
 
 The Macintosh calculator was designed by Steve Jobs in about ten minutes. Chris Espinosa, who had come to Apple at 14, drew the first one in early 1982. Jobs told him it was a start, but that basically it stank: the background was too dark, some of the lines were the wrong thickness and the buttons were too big. Espinosa changed it, and the next day Jobs found other faults.

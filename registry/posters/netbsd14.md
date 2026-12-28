@@ -12,8 +12,8 @@ facts:
 hero: /posters/netbsd14/desktop.webp
 images:
   - src: /posters/netbsd14/desktop.webp
-    alt: A blue desktop with an empty command window, a calculator and a round clock, each under a green title bar
-    caption: The calculator imitates a real pocket calculator, the TI-30 from Texas Instruments.
+    alt: A blue desktop with a command window, a text editor, a calculator, a round clock, a chat in coloured text and a web page made only of text
+    caption: The web browser at the lower right is Lynx, which shows only the words of a page. The calculator imitates a real one, the TI-30 from Texas Instruments.
 ---
 
 In August 2005 a computer company from Arizona took a toaster to a trade show in San Francisco. Inside the toaster was a computer running the operating system you see here, NetBSD. You could plug in a keyboard, log in on its four-line display and have it play music while it made toast.
