@@ -10,7 +10,7 @@ const stations = Object.keys(guides);
 /** Guides written before docs/lab/PAPER-GUIDES.md that wait for their turn: this list only gets shorter. */
 const OLD = new Set<string>([
   'alpine', 'alto', 'amstradcpc', 'apple2e', 'armeval', 'atari800xl', 'atarist', 'bbcmicro', 'bootos',
-  'c128', 'c64', 'c64basic', 'chokanji', 'cpm22', 'crayconsole',
+  'c128', 'c64', 'c64basic', 'chokanji', 'cpm22', 
   'datarover', 'daybreak', 'debian22', 'decos', 'dragon32', 'fmtowns', 'freebsd411', 'freedos', 'gt40', 'its',
   'kc854', 'linux012', 'lisa', 'macsys1', 'magiccap', 'minix2', 'mpf2', 'msdoswin1', 'msx2', 'msxturbor',
   'multics', 'mvs38', 'netbsd14', 'newsos', 'ninefront', 'nt4', 'oberon', 'openbsd', 'oricatmos', 'os2warp',
