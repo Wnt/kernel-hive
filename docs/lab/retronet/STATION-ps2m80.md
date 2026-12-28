@@ -3,7 +3,7 @@
 OS/2 2.0 of 1992 on the PS/2 Model 80. Lynx opens the museum's web, MICQ talks ICQ, and everything the machine prints goes
 to the museum's HP printer ([`hpm477`](../../guests/hpm477.md)) by LPR.
 
-**Status, 27 December 2026: proven on the build machine against a test bridge, not yet landed on the museum's server.**
+**Status, 28 December 2026: proven on the build machine against a test bridge, not yet landed on the museum's server.**
 The rig used the byte stream. The tap was tried by itself, with the shipped binary: ping, and ping after each of three restores.
 
 Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md), [`GATEWAY.md`](GATEWAY.md).
