@@ -1,43 +1,50 @@
 {
-  "title": "SCO Xenix",
-  "subtitle": "Microsoft's Unix, for the PC",
+  "title": "SCO XENIX",
+  "subtitle": "System V for the 386",
   "pages": [
     {
-      "heading": "Unix from Microsoft",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "Before Windows, Microsoft sold a Unix, and this is it. You are logged in as root, at the # prompt, on the first of four screens."
+          "p": "A black screen that says Welcome to SCO XENIX. After the # you type orders to the computer in small letters. Press Enter after each."
+        },
+        {
+          "task": "Write your name large"
+        },
+        {
+          "steps": [
+            "Type banner, a space and a short name in capitals, such as banner ANNA.",
+            "Press Enter."
+          ]
+        },
+        {
+          "done": "Your name stands on the screen in very large letters."
+        },
+        {
+          "note": "Stuck? Press Delete (on a Mac fn and delete): that stops what is running, and # comes back."
+        }
+      ]
+    },
+    {
+      "heading": "Play hangman",
+      "blocks": [
+        {
+          "p": "The computer thinks of a word. Guess its letters. Begin where # is the last thing on the screen."
+        },
+        {
+          "steps": [
+            "Type the line below and press Enter. Its last sign is the minus key.",
+            "Each dot after word: is one letter. Type a small letter and press Enter.",
+            "To stop, press Delete (on a Mac fn and delete)."
+          ]
         },
         {
           "type": [
-            "uname -a",
-            "who",
-            "ls /usr",
-            "ls -l /xenix"
+            "/usr/games/hangman -"
           ]
         },
         {
-          "p": "WHO lists root four times, once for each screen. The last line shows the kernel itself, one file."
-        },
-        {
-          "keys": [
-            [
-              "Alt+F1 to Alt+F4",
-              "Switch between the screens"
-            ],
-            [
-              "Ctrl+C",
-              "Stops a command"
-            ],
-            [
-              "Ctrl+D",
-              "Logs out"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ]
-          ]
+          "done": "A right letter takes its place in the word. A wrong one raises the number after errors. At seven the game ends."
         }
       ]
     },
@@ -45,79 +52,45 @@
       "heading": "Write a letter",
       "blocks": [
         {
-          "p": "The editor is vi. It has two moods: in one the keys are commands, in the other they write."
-        },
-        {
-          "type": [
-            "vi letter.txt"
-          ]
+          "p": "The writing program is called vi. Begin where # is the last thing on the screen."
         },
         {
           "steps": [
-            "Press i. Now the keys write; Enter begins a new line.",
-            "Press Esc when the letter is ready.",
-            "Type :wq and press Enter. It is saved, and # is back."
+            "Type vi letter.txt and press Enter. An empty page comes, with signs ~ at the left.",
+            "Press the letter i. Now you can write. Enter begins a new line.",
+            "Finished? Press Esc. Type :wq and press Enter.",
+            "Type cat letter.txt and press Enter."
           ]
         },
         {
-          "type": [
-            "cat letter.txt"
-          ]
+          "done": "Your letter appears on the screen."
         },
         {
-          "keys": [
-            [
-              ":q!",
-              "After Esc: leave without saving"
-            ]
-          ]
+          "note": "Lost in it? Press Esc, type :q! and press Enter. The # comes back, and the letter is thrown away."
         }
       ]
     },
     {
-      "heading": "Two people at one machine",
+      "heading": "Collect the money bags",
       "blocks": [
         {
-          "p": "Start something endless on one screen and carry on working on another:"
-        },
-        {
-          "type": [
-            "yes hello"
-          ]
+          "p": "In Wanderer you are the small round face. Begin where # is the last thing on the screen."
         },
         {
           "steps": [
-            "Press Alt+F2. This screen is free: type date.",
-            "Press Alt+F1: the first one is still saying hello.",
-            "Press Ctrl+C to stop it."
+            "Type the line below and press Enter. A coloured picture comes.",
+            "Press j nine times, down to a green bag. Then press h for a second bag.",
+            "Go on: h is left, l right, j down and k up.",
+            "To stop, press q. At Play again? press Enter alone: # comes back."
           ]
         },
         {
-          "keys": [
-            [
-              "ls /usr/games",
-              "The games directory"
-            ],
-            [
-              "cat file",
-              "Shows a file"
-            ],
-            [
-              "more file",
-              "Page by page; q leaves"
-            ],
-            [
-              "cd /usr  and  pwd",
-              "Move about; where am I"
-            ],
-            [
-              "ps -ef",
-              "What is running"
-            ]
+          "type": [
+            "/usr/games/wanderer"
           ]
         },
         {
-          "note": "Do not turn the system off with shutdown or haltsys; there is no switch here to turn it on. Reset does."
+          "done": "After the second bag the number under found says 2. There are 45."
         }
       ]
     }

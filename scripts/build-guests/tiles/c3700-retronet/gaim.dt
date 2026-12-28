@@ -1,0 +1,9 @@
+ACTION OpenGaim
+{
+  LABEL        Gaim
+  TYPE         COMMAND
+  ICON         KhGaim
+  WINDOW_TYPE  NO_STDIO
+  EXEC_STRING  /usr/local/bin/gaim
+  DESCRIPTION  Opens the Gaim instant messenger
+}

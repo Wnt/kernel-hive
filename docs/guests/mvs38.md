@@ -253,6 +253,20 @@ is `scripts/lib/station-spare.sh`; a launcher for another emulator without a che
 A frozen Hercules does not answer TERM, and the DPS8M simulator of `multics` ignores it. The disks
 are thrown away anyway, so for a station with a spare `stop-station-x11.sh` sends KILL after 1 s.
 
+**Hours in the freezer.** MVS counts the time Hercules was stopped as waiting, and SMFPRM00 has
+`JWT=60`: a session that waits for an hour is cancelled (`ABEND S522`), about a second after the
+thaw, and the terminal is back at the TK5 logon screen. That met visitors on 2026-12-28 after a
+spare had rested for two hours. Two things prevent it:
+
+- `scripts/build-guests/mvs38/no-wait-limit.py` puts `TIME=1440` on the EXEC cards of the logon
+  procedures on `tk5res.390`, which takes the session out of the limit. The builder runs it; the
+  volume is the only one that differs from the pinned archive.
+- A spare that was frozen for more than ten minutes is checked 3 s after its thaw, and not at once.
+  Without its rest scene it is thrown away and the visitor waits for a boot.
+
+Proven on a clone with `JWT=1`: a spare frozen for longer than that lost its session with the old
+procedure and kept the menu with the new one.
+
 The two machines take turns with the names `kh-mvs38` and `kh-mvs38-b`, and with the socket
 directories. Stopping the station for a minute ends the spare too.
 
@@ -270,7 +284,7 @@ PROVEN 2026-09-20:
 - `ALLOC DA(VISITOR.TEST) NEW CATALOG` in the guest; `LISTDS` showed
   `HERC01.VISITOR.TEST` on volume `TSO003`. After a relaunch the same `LISTDS`
   answered `DATA SET HERC01.VISITOR.TEST NOT IN CATALOG`.
-- The seed's DASD volumes hash **identical to a fresh unzip** of the pinned
+- The seed's DASD volumes hashed **identical to a fresh unzip** of the pinned
   archive, either side of a session with writes — the read-only bind holds.
 - Idle standby: Hercules `SIGSTOP`ped for 180 s (state `T`) and `SIGCONT`ed,
   after which TSO answered `TIME` normally.

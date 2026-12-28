@@ -39,6 +39,7 @@ import ThumbStick from './ThumbStick';
 import { useMachinePrints } from './useMachinePrints';
 import { FULL, usePrinters } from './usePrinters';
 import { useDriveSound } from './useDriveSound';
+import { usePrinterSound } from './usePrinterSound';
 import { useHush } from './museumSound';
 import { useRoomSound } from './useRoomSound';
 import VisitPanel from './VisitPanel';
@@ -180,6 +181,7 @@ function Visit({ tour, onError }: {
   useHush();
   useRoomSound({ hall, open: open && !hidden, part: state.part, machines, seat: seat?.station ?? null, vms: mine });
   useDriveSound({ hall, open: open && !hidden, part: state.part, machines, vms: mine });
+  usePrinterSound({ hall, open: open && !hidden, part: state.part, machines });
   const paper = useMachinePrints({ hall, open, machines: tour.parts[state.part].machines, using: seat?.station ?? null });
   const told = useBatchMachine({ hall, open: open && !hidden, desk: jobs, part: state.part, machines });
   const printerLeft = useRef(forget);

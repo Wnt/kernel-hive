@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/sbin/xwsh -geom 80x15+20+748 -fn Courier10 -title 'ICQ    (write:  msg HiveBot/hello    answer:  r hello)' -icontitle ICQ -e /usr/local/bin/icq-session

@@ -1,0 +1,43 @@
+# .gaimrc v4
+users {
+	user {
+		ident { 37000 } { @PASS@ }
+		user_info {
+		}
+		user_opts { 5 } { 1 }
+		proto_opts { 10.99.0.2 } { 5190 } {  } {  } {  } {  } {  }
+		iconfile {  }
+		alias { c3700 }
+	}
+}
+away {
+	message { boring default } { sorry, i ran out for a while. bbl }
+	auto { 0 } { 0 }
+}
+options {
+	misc_options { 8 }
+	logging_options { 0 }
+	blist_options { 122 }
+	convo_options { 1307 }
+	im_options { 8203 }
+	chat_options { 0 }
+	font_options { 0 }
+	sound_options { 0 }
+	away_options { 2 } { 0 }
+	report_idle { 0 }
+	web_browser { 2 }
+	web_command { /opt/mozilla/mozilla -remote "openURL(%s)" }
+	blist_pos { 510 } { 40 } { 146 } { 300 } { 0 } { 0 }
+	conv_size { 360 } { 200 } { 50 }
+	buddy_chat_size { 320 } { 160 } { 50 }
+}
+sound_files {
+	sound_cmd {  }
+}
+proxy {
+	host {  }
+	port { 0 }
+	type { 0 }
+	user {  }
+	pass {  }
+}

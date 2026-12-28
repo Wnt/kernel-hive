@@ -1,200 +1,47 @@
 {
   "title": "Sinclair ZX81",
-  "subtitle": "1 K of memory, 1981",
+  "subtitle": "A computer for everybody, 1981",
   "pages": [
     {
-      "heading": "One key, one word",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "An empty screen and a small K in the corner: the machine is ready. K means keyword. The next key gives a whole BASIC word, so press P once and PRINT appears. Then the cursor turns to L, for letters."
-        },
-        {
-          "steps": [
-            "Press P.",
-            "Press 2, then Shift+K for +, then 2.",
-            "Press Enter. The answer, 4, is at the top."
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Shift+0",
-              "Rubs out, a word at a time"
-            ],
-            [
-              "Shift+Space",
-              "BREAK: stops a program"
-            ],
-            [
-              "Enter",
-              "NEWLINE: ends a line"
-            ],
-            [
-              "A, Enter",
-              "NEW: forgets the program"
-            ],
-            [
-              "K, Enter",
-              "LIST"
-            ]
-          ]
-        },
-        {
-          "note": "If the first key does nothing, press it again. An S in a line marks a mistake just after it."
-        }
+        { "p": "A small black K means that the next key gives a whole word: P writes PRINT. After that the K is an L, and the keys give single letters." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Press P once. PRINT appears.",
+          "Press 2. Hold Shift and press K, which gives +. Press 2 again.",
+          "Press Enter."
+        ] },
+        { "done": "The number 4 stands at the top left, and 0/0 at the bottom: all went well." },
+        { "note": "Stuck? If Enter does nothing and a black S shows, the line has a slip: hold Shift and press 0 until it is gone. Shift and Space stop a program." }
       ]
     },
     {
-      "heading": "Your first program",
+      "heading": "Fill the screen with hello",
       "blocks": [
-        {
-          "p": "This one fills the screen with HELLO. The right column shows what appears."
-        },
-        {
-          "keys": [
-            [
-              "1 0 P",
-              "10 PRINT"
-            ],
-            [
-              "Shift+P",
-              "A quote mark"
-            ],
-            [
-              "H E L L O, Space",
-              "HELLO"
-            ],
-            [
-              "Shift+P",
-              "The closing quote"
-            ],
-            [
-              "Shift+X, Enter",
-              "; and the line is done"
-            ],
-            [
-              "2 0 G",
-              "20 GOTO"
-            ],
-            [
-              "1 0, Enter",
-              "10"
-            ],
-            [
-              "R, Enter",
-              "RUN"
-            ]
-          ]
-        },
-        {
-          "p": "It stops when there is no more room, with a short code at the bottom: the reason, and the line where it stopped. Press any key to see your program again."
-        }
+        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold Shift and press Space first." },
+        { "steps": [
+          "Press A, then Enter: the old program is gone, and K stands alone.",
+          "Press the keys in the table, row by row.",
+          "When all rows are typed, press R, which gives RUN, and Enter."
+        ] },
+        { "keys": [["1 0 P", "10 PRINT"], ["Shift+P H E L L O Space Shift+P", "\"HELLO \""], ["Shift+X Enter", "; and the line jumps to the top"], ["2 0 G 1 0 Enter", "20 GOTO 10"]] },
+        { "done": "HELLO fills the whole screen. 5/10 at the bottom means that the screen is full." },
+        { "note": "A slip? Hold Shift and press 0: it rubs out. Is the line at the top already? Type all of it again, with its number." }
       ]
     },
     {
-      "heading": "A drawing program",
+      "heading": "Let it snow",
       "blocks": [
-        {
-          "p": "1 K of memory holds no word processor, but it holds this. You type the program yourself, as everyone did in 1981. Press A, Enter first. Words: L is LET, Q is PLOT, G is GOTO, R is RUN."
-        },
-        {
-          "type": [
-            "10 LET X=30",
-            "20 LET Y=20",
-            "30 PLOT X,Y",
-            "40 LET A$=INKEY$",
-            "50 LET X=X+(A$=\"8\")-(A$=\"5\")",
-            "60 LET Y=Y+(A$=\"7\")-(A$=\"6\")",
-            "70 GOTO 30",
-            "RUN"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Shift+Enter, then B",
-              "INKEY$"
-            ],
-            [
-              "Shift+U",
-              "$"
-            ],
-            [
-              "Shift+J",
-              "-"
-            ],
-            [
-              "Hold 5, 6, 7 or 8",
-              "Draws left, down, up, right"
-            ],
-            [
-              "Shift+Space",
-              "Stops it; RUN for a clean sheet"
-            ]
-          ]
-        },
-        {
-          "note": "Turn before the edge of the screen, or the program stops there."
-        }
-      ]
-    },
-    {
-      "heading": "Figure of eight",
-      "blocks": [
-        {
-          "p": "Press A, Enter first. Words: F is FOR, Q is PLOT, N is NEXT, R is RUN."
-        },
-        {
-          "type": [
-            "10 FOR T=0 TO 25 STEP .5",
-            "20 PLOT 20+12*SIN (T/4),22+10*SIN (T/2)",
-            "30 NEXT T",
-            "RUN"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Shift+L",
-              "="
-            ],
-            [
-              "Shift+4",
-              "TO"
-            ],
-            [
-              "Shift+E",
-              "STEP"
-            ],
-            [
-              "Shift+K",
-              "+"
-            ],
-            [
-              "Shift+B",
-              "*"
-            ],
-            [
-              "Shift+V",
-              "/"
-            ],
-            [
-              "Shift+I and Shift+O",
-              "( and )"
-            ],
-            [
-              "Shift+full stop",
-              "The comma"
-            ],
-            [
-              "Shift+Enter, then Q",
-              "SIN"
-            ]
-          ]
-        },
-        {
-          "note": "Never spell a word out. SIN has its own key too."
-        }
+        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold Shift and press Space first." },
+        { "steps": [
+          "Press A, then Enter: the old program is gone, and K stands alone.",
+          "Press the keys in the table, row by row.",
+          "When all rows are typed, press R, which gives RUN, and Enter."
+        ] },
+        { "keys": [["1 0 Q", "10 PLOT"], ["Shift+Enter T Shift+B 4 0", "RND*40"], ["Shift+. (the dot key)", ","], ["Shift+Enter T Shift+B 4 0 Enter", "RND*40, and the line jumps up"], ["2 0 G 1 0 Enter", "20 GOTO 10"]] },
+        { "done": "Black flakes fall on the white screen, more and more of them." },
+        { "note": "Shift+Enter writes nothing: the small L turns into an F, and then you press T. A slip? Shift and 0 rub it out. Shift and Space stop the snow." }
       ]
     }
   ]

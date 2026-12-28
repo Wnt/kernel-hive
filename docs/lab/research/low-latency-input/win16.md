@@ -1,5 +1,8 @@
 # Windows 3.11 (Win16) low-latency input plan
 
+**Solved another way on 2026-12-28:** a small mouse driver on QEMU's VMware mouse, without a
+VxD or a new device (`streamhost/guest-agents/win311/khmouse`). The plan below was not built.
+
 Status: **RESEARCH / CONDITIONAL GO FOR A BOUNDED SPIKE (2026-07-15)**
 
 This plan covers the `win311` station: Windows for Workgroups 3.11 on DOS, running in

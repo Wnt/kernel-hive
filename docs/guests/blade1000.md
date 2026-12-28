@@ -16,7 +16,7 @@ UDP 54245, TCG. Open to visitors since 27 December 2026.
 | File | Bytes | SHA-256 |
 |---|---|---|
 | `assets/blade1000/blade1000-base.qcow2` | 476 286 976 | `4cc4ebe9256b92f5733c7e47b46227c9c10e732be14e917b24f2ade76ecf6dec` |
-| `stations/blade1000/disk.qcow2`, an overlay with the checkpoint `golden` | 1 028 784 359 | `738ec46ac0a81151c6a019e17c99f14d3eef8db692e3c0f892f9273b2dd11f10` |
+| `stations/blade1000/disk.qcow2`, an overlay with the checkpoint `golden` | 1 028 784 359 | `af650cd5e50b08b1cda5eb11bd4ceb378050428590badf46d46e0523e76444bf` |
 
 Our own installation from Sun's CDs, archive.org:
 
@@ -30,12 +30,12 @@ Our own installation from Sun's CDs, archive.org:
 The disks are not in the repo and not ours to pass on; `tiles/blade1000.sh` only checks the hash.
 
 - Root logs in without a password. The screen is 24 bits (`m64config -depth 24`, needs `vram-mb=8`). The violet backdrop and palette are our own.
-- `/.dt/sessions/sessionetc` opens the GIMP with `/export/home/docs/tiger.bmp`, Emacs with `welcome.txt` and the terminal.
+- `/.dt/sessions/sessionetc` opens the GIMP with `/export/home/docs/tiger.bmp`, Emacs with `welcome.txt`, the terminal and Gaim.
 - `/etc/dt/appconfig/types/C/blade.dt` and `blade.fp` put programs in the drawer above the text editor icon.
 - StarOffice is in `/usr/staroffice7`, its user part in `/staroffice7` (`/.sversionrc` points there). The museum's owner accepted its licence and
   Netscape's. Registration was declined (*Never register*), and the user data fields are empty.
 - Netscape came with Solaris. The globe in the front panel ignored the home page in `/.netscape/preferences.js` and showed the version page, so line 40
-  of `/usr/dt/appconfig/types/C/sdtweb.dt` gives `sdtwebclient` the address `file:/export/home/web/index.html`. `sessionetc` removes a stale
+  of `/usr/dt/appconfig/types/C/sdtweb.dt` gives `sdtwebclient` the address, now `http://search.retronet/`; the page on the machine itself, `file:/export/home/web/index.html`, is a bookmark. `sessionetc` removes a stale
   `/.netscape/lock`.
 - **Trap, Ghostscript from the front panel:** `gs` waits for Return after a page. An action without a terminal has no standard input, so `gs`
   went on at once, erased the page and left a white window for good. The action therefore reads from a pipe that never has anything in it:
@@ -45,18 +45,28 @@ The disks are not in the repo and not ours to pass on; `tiles/blade1000.sh` only
 ## Checkpoint
 
 A snapshot saved on an arm64 Mac loads here, because `ati-rage-pro.romsize=16384` was set on both sides from the start (the trap is in v120.md).
-The final one was saved on labhost.
-After a login the GIMP needs about a minute and a half. Then drag its picture to the right of the tools and Emacs to the right edge. In the
+The final one, with the network, was saved on an arm64 Mac.
+After a login the GIMP needs about a minute and a half. Then drag its picture to the right of the tools. Emacs, the terminal and the buddy list come up in place. In the
 terminal start `/usr/staroffice7/program/soffice /export/home/docs/newsletter.rtf &` with `LD_LIBRARY_PATH` unset, and click *Two* before its window
-appears: it opens in the workspace that is showing, after about two minutes. Close the style list with F11 and drag the window up, clear of the front
+appears: it opens in the workspace that is showing, after about two minutes. If a recovery question comes, answer *No*. Close the style list with F11 if it shows, and drag the window up, clear of the front
 panel. Back in *One* click the terminal's text area, `sync; clear`, and save. The final snapshot is called `golden`.
+
+**Trap, ARP:** a checkpoint remembers the MAC addresses of the gateway and the printer. Saved on a test bench, it is cut off for minutes on the real
+retronet. So take the port off the bridge, run `arp -d 10.99.0.2; arp -d 10.99.0.50` in the guest, `clear`, and save at once.
 
 ## Network
 
-`-nic user,restrict=on`, no forward. The guest has telnet and a root without a password, so it must stay unreachable. It is not on the retronet: a tap
-needs a new checkpoint.
+On the retronet at `10.99.0.207` since 27 December 2026: the museum's web in Netscape, ICQ with Gaim, printing on `hpm477`, no route out.
+[STATION-blade1000.md](../lab/retronet/STATION-blade1000.md) has the setup and what is closed. Root has no password, so telnet stays shut.
 
-## Measured on labhost, 27 December 2026
+Measured on the test bench (M5 Mac) after a restore of this disk: Gaim signed in within 10 s, the globe's page was open within 40 s of the click, a page printed
+from Netscape reached the printer, idle CPU 2 % of one core. StarOffice's print button also reached the printer.
+
+On labhost, 28 December 2026, a clone of the station on one core at nice 19, load 8 to 14: start with the checkpoint 3.9 to 4.2 s; ICQ signed in 11 to
+18 s after the start and again when Gaim was restarted; HiveBot answered; one page on `hpm477`; 7 % of a core idle; 400 MB. The pointer was right to the
+pixel after four `loadvm` in a row with one client attached.
+
+## Measured on labhost, 27 December 2026, before the network
 
 The station with its daemon, and a visitor in a headless Chrome on another machine:
 

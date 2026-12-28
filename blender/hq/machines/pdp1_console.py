@@ -83,12 +83,12 @@ def lens(m, at, u, v, r, name):
     return live.mark(f"lamp_{name}", dome("lamp", at, u, v, r, m["pd_lamp"]))[0]
 
 
-def toggle(m, at, u, v, up=False, side=None, name=None):
-    """Miniature toggle switch: hexagonal nut, bushing, bat lever that points down (off) or up, or to one `side`.
+def toggle(m, at, u, v, side=None, name=None):
+    """Miniature toggle switch: hexagonal nut, bushing, bat lever that points down (off), or to one `side`.
     One with a name can be thrown."""
     out = [solid("nut", at, u, v, [(4.3, 0), (4.3, 1.8), (3.7, 2.2)], m["pd_steel"], 6, turn=0.5, smooth=20)]
     out.append(solid("bush", at, u, v, [(3.0, 2), (3.0, 4.4)], m["pd_steel"], 8))
-    k = (-0.42 if up else 0.42) if side is None else 0.0
+    k = 0.42 if side is None else 0.0
     out.append(
         solid(
             "bat",
@@ -106,13 +106,15 @@ def toggle(m, at, u, v, up=False, side=None, name=None):
     return out
 
 
-def lever(m, at, u, v):
+def lever(m, at, u, v, text):
     """Large lever switch of the ledge, tapering lever with a red end, leaning left and up as it stands in the photos."""
     out = [solid("ring", at, u, v, [(8.2, 0), (8.2, 2.2), (6.6, 3.6), (5.2, 3.8), (4.4, 1.2)], m["pd_brass"], 16)]
     out.append(solid("ball", at, u, v, [(4.4, 1.0), (3.6, 4.6)], m["pd_black"], 12))
     lean = (-0.36, -0.22)
     out.append(solid("lev", at, u, v, [(3.0, 3), (3.5, 8), (3.9, 13), (2.1, 34), (1.9, 34.4)], m["pd_alu"], 12, lean))
     out.append(solid("tip", at, u, v, [(1.95, 34.3), (1.7, 36.2), (0.8, 37)], m["pd_red"], 10, lean))
+    if text in live.LEDGE:
+        live.mark(live.button(text), *out[-2:])
     return out
 
 
@@ -175,8 +177,8 @@ def operator_panel(m, arts):
             lamp(x, lay.ROWS[row], n)
     for i, x in enumerate(lay.COL):
         if i != 1:
-            out.extend(toggle(m, top, x, lay.ROWS["ad"], up=i in (4, 15), name=None if i else "extend"))
-        out.extend(toggle(m, top, x, lay.ROWS["tw"]))
+            out.extend(toggle(m, top, x, lay.ROWS["ad"], name=live.ADDRESS[i - 2] if i else "extend"))
+        out.extend(toggle(m, top, x, lay.ROWS["tw"], name=live.WORD[i]))
     for v, n in zip(lay.MID_V, live.STATUS, strict=True):
         lamp(lay.MID_X, v, n)
     for v, n in zip((49.3, 61.6, 74.1), live.MODES, strict=True):
@@ -189,8 +191,8 @@ def operator_panel(m, arts):
         lamp(x, 157.6, flag)
     for x, n in zip(lay.RIGHT_X, live.IR, strict=False):
         lamp(x, 191.4, n)
-    for x, _ in lay.LEDGE:
-        out.extend(lever(m, low, x, lay.LEDGE_V))
+    for x, text in lay.LEDGE:
+        out.extend(lever(m, low, x, lay.LEDGE_V, text))
     return out
 
 

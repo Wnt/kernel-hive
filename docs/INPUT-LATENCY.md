@@ -96,7 +96,7 @@ stations), the datagram receive loop applies each move as an **awaited** dbus
 reading the next datagram. Under pointer-lock at high move rates (up to ~1 kHz)
 moves queue one round-trip each, and a **backlog of already-superseded cursor
 positions** builds up, so the cursor lags the pointer under fast motion. The
-`warpd`-agent stations (win95, win311, 9front, solaris) already avoid this via
+`warpd`-agent stations (win95, 9front, solaris) already avoid this via
 server-side coalesce + 8 ms pacing; the dbus stations do not. This is a known,
 un-shipped fix (`LATENCY-NOTES.md` item 1) and is the **biggest felt mouse-lag
 win available without new hardware**.

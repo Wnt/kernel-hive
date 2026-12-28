@@ -28,7 +28,7 @@
 #                            station's run it starts the spare. In the spare's it lets a
 #                            reset take the machine; spare_keep then freezes it and waits.
 # <check> is a function: is the thawed spare at its rest scene? spare_same_screen compares
-# the picture with the one spare_rest saw.
+# the picture with the one spare_rest saw. After a long freeze it is asked 3 s after the thaw.
 #
 # $SPARE_BASE/spare holds unit, stamp, state (building | ready), lit, and the launcher's own
 # files with mame.pid (the emulator) and nspawn.pid (the container's supervisor).
@@ -83,7 +83,7 @@ spare_start() { # $1 launcher
 }
 
 spare_take() { # $1 check
-  local unit pid sup cg mine pids p end
+  local unit pid sup cg mine pids p end frozen
   [ -f "$SPARE_DIR/unit" ] || return 1
   unit="$(cat "$SPARE_DIR/unit")"
   if [ "$(cat "$SPARE_DIR/stamp" 2>/dev/null)" != "$SPARE_STAMP" ]; then
@@ -107,6 +107,13 @@ spare_take() { # $1 check
     return 1
   fi
   kill -CONT "$pid"
+  # A guest acts on the time it lost only once it runs: MVS cancelled its session a second
+  # after the check had seen the menu (2026-12-28).
+  frozen="$(stat -c %Y "$SPARE_DIR/frozen" 2>/dev/null || date +%s)"
+  if [ $(($(date +%s) - frozen)) -ge "${SPARE_SETTLE_AFTER_S:-600}" ]; then
+    spare_say "frozen for $(($(date +%s) - frozen)) s; letting it settle"
+    sleep 3
+  fi
   if ! "$1"; then
     spare_say "the spare is not at its rest scene"
     spare_drop
@@ -139,6 +146,7 @@ spare_keep() {
   local pid gone=0
   pid="$(cat "$SPARE_DIR/mame.pid" 2>/dev/null || true)"
   if [ -n "$pid" ] && spare_waiting && spare_owns "$pid"; then
+    : >"$SPARE_DIR/frozen"
     kill -STOP "$pid"
     spare_say "at rest and frozen (pid $pid)"
   fi

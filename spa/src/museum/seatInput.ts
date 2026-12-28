@@ -40,7 +40,12 @@ interface Asked {
   /** A finger tapped the machine's own keyboard. */
   onKeyboard: () => void;
   /** Opens and shuts a drive or a door of the machine. */
-  hand: { at: (at: [number, number]) => string | null; click: (id: string) => void };
+  hand: {
+    at: (at: [number, number]) => string | null;
+    click: (id: string) => void;
+    /** Brings a part that is too small for a finger closer instead, and says so. */
+    nearer: (id: string, at: [number, number]) => boolean;
+  };
   /** The keys on the model, on a machine where they can be pressed. */
   keys: SeatKeys | null;
   /** The machine's paper guide, on its desk or held beside it. */
@@ -124,7 +129,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     event.preventDefault();
     // A long press has no click, and would leave its own to the next one.
     aside = null;
-    if (!hall.seat.settled) return;
+    if (!hall.seat.settled || ask().paused) return;
     ask().control?.setAudioEnabled(true);
     const { pointerId, pointerType, clientX, clientY } = event;
     if (pointerType === 'touch') {
@@ -170,6 +175,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     chord.down(handOf(event), point.x, point.y);
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
+    if (ask().paused) return;
     if (pinching) {
       if (fingers.size !== 2 || !fingers.has(event.pointerId)) return;
       const { by, from, to } = pinch(fingers, event);
@@ -240,8 +246,12 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
   };
   // Not before the click is over, or it would press what getting up brings under the finger.
   canvas.addEventListener('click', () => {
-    const drive = aside && ask().hand.at([aside.clientX, aside.clientY]);
-    if (drive) ask().hand.click(drive);
+    const { hand } = ask();
+    const spot: [number, number] = aside ? [aside.clientX, aside.clientY] : [0, 0];
+    const drive = aside && hand.at(spot);
+    if (drive) {
+      if (aside?.pointerType !== 'touch' || !hand.nearer(drive, spot)) hand.click(drive);
+    } else if (aside && hall.onPanel(spot)) { /* between two levers: a miss, not a way out */ }
     else if (aside?.pointerType === 'touch' && hall.onKeyboard([aside.clientX, aside.clientY])) ask().onKeyboard();
     else if (aside) leave(false);
     aside = null;
@@ -259,6 +269,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
   }, { signal });
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
+    if (ask().paused) return;
     if (event.ctrlKey) {
       pan.stop();
       hall.zoom(wheelZoom(event), [event.clientX, event.clientY]);

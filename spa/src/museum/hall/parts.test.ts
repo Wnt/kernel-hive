@@ -101,6 +101,58 @@ describe('the lamps on a model', () => {
   });
 });
 
+describe('the levers of a machine that tells how its switches stand', () => {
+  const words = (tw: number, on: string[] = []): LampWords => ({ by: 'x', has: ['lever_extend'], on, open: [], bits: { lever_tw: tw } });
+  const panel = (said: LampWords | null) => {
+    const model = new Group();
+    for (const [name, hq] of Object.entries({
+      lever_tw_0: { name: 'TEST WORD 0', open: { axis: [1, 0, 0], deg: -40, time: 0.1 } },
+      lever_tw_3: { name: 'TEST WORD 3', open: { axis: [1, 0, 0], deg: -40, time: 0.1 } },
+      lever_extend: { name: 'EXTEND', open: { axis: [1, 0, 0], deg: -40, time: 0.1 } },
+      button_stop: { name: 'STOP', press: [0, 0, 0], tilt: { press: [1, 0, 0, 18] } },
+    })) {
+      const mesh = new Mesh(new BoxGeometry(3, 14, 3), new MeshStandardMaterial());
+      mesh.name = name;
+      mesh.userData.hq = JSON.stringify(hq);
+      model.add(mesh);
+    }
+    const [parts, whose] = [new LiveParts(), {}];
+    parts.tell(whose, true, said);
+    parts.prepare(model, whose, true);
+    const wait = () => { for (let i = 0; i < 10; i += 1) parts.update(0.05); };
+    const turned = (name: string) => Math.round((model.getObjectByName(name)!.rotation.x * 180) / Math.PI) + 0; // no -0
+    return { model, parts, whose, wait, turned };
+  };
+
+  it('stand so, also when a program sets them and on a model that comes later', () => {
+    const { parts, whose, wait, turned } = panel(words(8));
+    wait();
+    expect(['lever_tw_0', 'lever_tw_3', 'lever_extend'].map(turned)).toEqual([0, -40, 0]);
+    expect(parts.tell(whose, true, words(1, ['lever_extend']))).toBe(true);
+    wait();
+    expect(['lever_tw_0', 'lever_tw_3', 'lever_extend'].map(turned)).toEqual([-40, 0, -40]);
+  });
+
+  it('stay as the visitor threw them when the machine agrees', () => {
+    const { model, parts, whose, wait, turned } = panel(words(0));
+    parts.click(model, 'lever_tw_3');
+    expect(parts.tell(whose, true, words(0))).toBe(false); // it has not heard of it yet
+    wait();
+    expect(parts.tell(whose, true, words(8))).toBe(false);
+    wait();
+    expect(turned('lever_tw_3')).toBe(-40);
+  });
+
+  it('spring back where they are buttons', () => {
+    const { model, parts, wait, turned } = panel(null);
+    parts.click(model, 'button_stop');
+    for (let i = 0; i < 3; i += 1) parts.update(0.041);
+    expect(turned('button_stop')).toBe(18);
+    wait();
+    expect(turned('button_stop')).toBe(0);
+  });
+});
+
 describe('a model that takes the place of another', () => {
   it('has the lamps of that one, and keeps them when it goes', () => {
     const { model, parts, whose } = tower();

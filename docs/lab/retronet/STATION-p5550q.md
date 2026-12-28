@@ -78,8 +78,12 @@ A clone in a sandbox, one core, load 6 to 7, the checkpoint from the arm64 Mac:
 | `10.99.0.1` :22 and :8443, labhost's LAN address, the router, `1.1.1.1`, `10.99.0.46` | closed or no answer, also after root adds a default route via 10.99.0.1 |
 | the same `10.99.0.1` ports from labhost itself | open, so the refusal is the guard's |
 | idle | 18 % of a core, 680 MB |
-| real printer | the text page and a banner page; the backend was changed after this |
+| real printer | the text page and, with `rembak`, a banner page |
 
-Still to see on the real printer: that one job is now one page. `10.99.0.46` did not answer labhost's
+With the new backend one job is one page on the real printer. The checkpoint for the station was then
+saved on labhost. One saved on another bench can hold that bench's MAC of `10.99.0.50` in the ARP table,
+and jobs then wait in the queue: `arp -d 10.99.0.50` before saving, and print once.
+
+`10.99.0.46` did not answer labhost's
 ping either, so its silence proves nothing here; the peer rules were read from nft.
 When Gaim signs in again its window takes the keyboard: click in the terminal before typing.

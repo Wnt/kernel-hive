@@ -225,10 +225,5 @@
   "ui": "desktop",
   "notes": [
     "The disk is our own installation from Sun's CD, carried in by hand; docs/guests/voyager.md has the origin of the media and the hashes."
-  ],
-  "listing": {
-    "state": "hidden",
-    "reason": "New on 28 December 2026. It waits for the test on labhost and in a browser; drop this block to announce it.",
-    "since": "2026-12-28"
-  }
+  ]
 }

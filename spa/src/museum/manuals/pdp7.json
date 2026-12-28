@@ -5,18 +5,18 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Unix answers on paper: the Teletype, a typing machine, types it in capitals only. The sign @ at the bottom left means: your turn. Type in small letters, then press Enter." },
+        { "p": "Unix answers on paper, typed in capitals. The sign @ at the bottom left means: your turn. Type in small letters, then press Enter." },
         { "task": "Ask for the files and the date" },
         { "steps": [
-          "Type ls and press Enter. The names of some twenty files come, then a new @.",
+          "Type ls and press Enter. The names of some twenty files come.",
           "Type date and press Enter."
         ] },
-        { "done": "The Teletype types a day in January 1970, and a new @." },
+        { "done": "A day in January 1970 comes, and a new @." },
         { "keys": [
           ["Backspace", "Takes a letter back and types #"],
-          ["Tab", "Your keys go to the round screen. Type nothing until its @ comes. Tab again: back to the paper"]
+          ["Tab", "To the round screen, and back to the paper"]
         ] },
-        { "note": "Stuck? Press Esc and wait for an @. Your letters come in the wrong place? Press Tab." }
+        { "note": "Stuck? Press Esc and wait for an @. Letters in the wrong place? Press Tab." }
       ]
     },
     {

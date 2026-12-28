@@ -1,109 +1,57 @@
 {
   "title": "Sinclair QL",
-  "subtitle": "SuperBASIC, 1984",
+  "subtitle": "A computer for the office at home, 1984",
   "pages": [
     {
-      "heading": "Write or draw a chart",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "Quill, a word processor, and Easel, for charts, came with every QL. They are in the two Microdrives. Type one of these and press Enter:"
-        },
-        {
-          "type": [
-            "LRUN mdv1_quill",
-            "LRUN mdv2_easel"
-          ]
-        },
-        {
-          "p": "The tape is slow. Wait until the boxes with F1 and F3 are at the top."
-        },
-        {
-          "keys": [
-            [
-              "Quill",
-              "Type your text"
-            ],
-            [
-              "Easel: 10, Enter, 20, Enter",
-              "A bar for each number"
-            ],
-            [
-              "F3",
-              "The commands"
-            ],
-            [
-              "Esc",
-              "Back from the commands"
-            ]
-          ]
-        }
+        { "p": "A white field, a red field and a black strip. The machine says nothing, but it waits for you. What you type appears in green in the black strip. Press Enter at the end of a line." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Type PRINT 2+2 and press Enter. Hold Ctrl and press the left arrow to rub out a letter."
+        ] },
+        { "done": "The number 4 stands at the top left of the red field." },
+        { "note": "Stuck? Hold Ctrl and press Space, which stops a program. Then press Enter and type your line once more. Quill and Easel: their pages tell the way out." }
       ]
     },
     {
-      "heading": "An empty black strip",
+      "heading": "Draw a sunburst",
       "blocks": [
-        {
-          "p": "The screen says nothing, but it is waiting. What you type appears in green in the black window at the bottom. Type a line and press Enter:"
-        },
-        {
-          "type": [
-            "PRINT 2+2",
-            "PAPER 4 : CLS",
-            "MODE 8"
-          ]
-        },
-        {
-          "p": "The answer comes in the red window, which then turns green. MODE 8 gives eight colours and larger letters, and MODE 4 gives four colours and smaller ones."
-        },
-        {
-          "keys": [
-            [
-              "Ctrl+Space",
-              "BREAK: stops a program"
-            ],
-            [
-              "Ctrl+Left arrow",
-              "Rubs out"
-            ],
-            [
-              "CLS",
-              "Clears the window"
-            ],
-            [
-              "LIST",
-              "Shows your program"
-            ],
-            [
-              "NEW",
-              "Forgets it"
-            ]
-          ]
-        },
-        {
-          "note": "Type calmly. The keyboard has its own small processor, and it is not a quick one."
-        }
+        { "p": "The computer keeps numbered lines until you type RUN. Capitals or small letters, both are right." },
+        { "steps": [
+          "Hold Ctrl and press Space, which stops a program. Then press Enter.",
+          "Type the lines below. Press Enter after each one."
+        ] },
+        { "type": ["NEW", "10 MODE 8:PAPER 0:CLS:SCALE 100,0,0", "20 FOR a=0 TO 354 STEP 6", "30 INK a DIV 6 MOD 7+1", "40 LINE 47,50 TO 47+44*COS(RAD(a)),50+44*SIN(RAD(a))", "50 END FOR a", "RUN"] },
+        { "done": "Sixty rays in seven colours stand round one point." },
+        { "note": "Does it say bad line? Type that line again. For the smaller letters, type MODE 4 and press Enter." }
       ]
     },
     {
-      "heading": "Sunburst",
+      "heading": "Write a letter",
       "blocks": [
-        {
-          "type": [
-            "20 MODE 8:WINDOW 512,200,0,0:PAPER 0:CLS",
-            "30 SCALE 100,0,0",
-            "40 FOR a=0 TO 354 STEP 6",
-            "50 INK a DIV 6 MOD 7+1",
-            "60 LINE 95,50 TO 95+46*COS(RAD(a)),50+46*SIN(RAD(a))",
-            "70 END FOR a",
-            "RUN"
-          ]
-        },
-        {
-          "p": "Sixty rays in seven colours, turning round the middle. SuperBASIC works in ordinary angles, once RAD has converted them, and closes a loop by name."
-        },
-        {
-          "p": "Change STEP 6 to STEP 3 for twice as many rays. To change a line, type it again with the same number. MODE 4 brings the windows of the start back."
-        }
+        { "p": "Quill is the program for writing that came with every QL. Its small tape is in the machine already." },
+        { "steps": [
+          "Hold Ctrl and press Space, which stops a program. Then press Enter.",
+          "Type LRUN mdv1_quill and press Enter.",
+          "Wait about half a minute, until boxes with HELP and COMMANDS stand at the top.",
+          "Type your letter. Hold Ctrl and press the left arrow to rub out."
+        ] },
+        { "done": "Your words stand in green on the page, and WORDS: at the bottom counts them." },
+        { "keys": [["F3, Q, A", "Leaves Quill, and the letter is gone. The black screen waits for your next line"]] }
+      ]
+    },
+    {
+      "heading": "Draw a chart",
+      "blocks": [
+        { "p": "Easel is the QL's program for charts." },
+        { "steps": [
+          "Hold Ctrl and press Space, which stops a program. Then press Enter.",
+          "Type LRUN mdv2_easel and press Enter. After half a minute an empty chart appears.",
+          "Type 10 and press Enter. Type 20 and press Enter. Type 15 and press Enter."
+        ] },
+        { "done": "Three green bars stand over Jan, Feb and Mar." },
+        { "keys": [["F3, Q, Enter", "Leaves Easel. The black screen waits for your next line"]] }
       ]
     }
   ]

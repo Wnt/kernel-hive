@@ -1,0 +1,4 @@
+#!/bin/sh
+# Starts Gaim, and starts it again when it ends: a visitor who quits it gets it back after half a minute.
+unset LD_LIBRARY_PATH
+while /usr/openwin/bin/xset q >/dev/null 2>&1; do /opt/icq/bin/gaim >/dev/null 2>&1; sleep 30; done

@@ -42,7 +42,7 @@ def solids(mat):
     s = geo.prism("f", p, "x", -tw.HW, tw.HW, mat)
     car = box("f", -210, 334, 92, 176, 190, 262, mat)
     x, y, z = lay.TYPE["at"]
-    for o in (s, car):
+    for o in (s, car, tw.sheet({"pd_paper": mat})):
         geo.move(o, (x, y, z), (0, 0, lay.TYPE["rz"]))
         out.append(o)
     a, b, h = lay.FRONT

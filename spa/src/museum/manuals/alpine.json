@@ -1,91 +1,89 @@
 {
   "title": "Alpine Linux",
-  "subtitle": "3.24, the small one",
+  "subtitle": "version 3.24, 2026",
   "pages": [
     {
-      "heading": "Tiny, and everywhere",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "Much of today's Internet runs in little boxes made of Alpine. This is a whole one, running from memory. You are root; the prompt is localhost:~#."
+          "p": "A black screen with small grey letters. After localhost:~# a small line blinks: there you type orders to the computer, one in a line. Press Enter after each, and read the answer."
         },
         {
-          "type": [
-            "cat /etc/alpine-release",
-            "uname -a",
-            "ls -l /bin"
+          "task": "Find the lost days of 1752"
+        },
+        {
+          "steps": [
+            "Type cal 9 1752 and press Enter. That asks for the calendar of September 1752.",
+            "Look at the days after the 2nd."
           ]
         },
         {
-          "p": "Look at the arrows in the last list. Nearly every command is the same program, BusyBox, under another name."
+          "done": "The 14th follows the 2nd. Britain changed its calendar that month, and eleven days were left out."
         },
         {
-          "keys": [
-            [
-              "Ctrl+C",
-              "Stops a command"
-            ],
-            [
-              "Tab",
-              "Completes a name"
-            ],
-            [
-              "Up arrow",
-              "The command before"
-            ],
-            [
-              "clear",
-              "Empties the screen"
-            ]
-          ]
-        },
-        {
-          "note": "There is no way out to the Internet, so new packages cannot be fetched."
+          "note": "Stuck? Hold Ctrl and press C. In the writing program press Esc, type :q! and press Enter. Then localhost:~# comes back."
         }
       ]
     },
     {
-      "heading": "One program, hundreds of names",
+      "heading": "Write a letter",
       "blocks": [
         {
+          "p": "The writing program is called vi. Begin where localhost:~# is the last line."
+        },
+        {
+          "steps": [
+            "Type vi letter and press Enter. An empty page comes, with signs ~ at the left.",
+            "Press the letter i. Now you can write. Enter begins a new line.",
+            "Finished? Press Esc. Type :wq and press Enter.",
+            "Type cat letter and press Enter."
+          ]
+        },
+        {
+          "done": "Your letter appears on the screen."
+        }
+      ]
+    },
+    {
+      "heading": "Make a clock",
+      "blocks": [
+        {
+          "p": "One line can make a computer do a thing again and again. Begin where localhost:~# is the last line."
+        },
+        {
+          "steps": [
+            "Type the line below and press Enter.",
+            "Watch it for a while. To stop, hold Ctrl and press C."
+          ]
+        },
+        {
           "type": [
-            "busybox",
-            "top"
+            "while sleep 1; do date; done"
           ]
         },
         {
-          "p": "The first is the list of names, the second a live view of the machine; q leaves it. Now a clock that ticks five times:"
+          "done": "Each second a new line comes with the date and the time."
         },
         {
-          "type": [
-            "for i in 1 2 3 4 5; do date; sleep 1; done"
+          "note": "A line with > or an error came? Hold Ctrl and press C, and type it again."
+        }
+      ]
+    },
+    {
+      "heading": "Watch the computer at work",
+      "blocks": [
+        {
+          "p": "The computer does many things at once. This program shows them. Begin where localhost:~# is the last line."
+        },
+        {
+          "steps": [
+            "Type top and press Enter.",
+            "Look at the first lines: Mem is the memory, CPU how busy the computer is.",
+            "Press q to leave."
           ]
         },
         {
-          "keys": [
-            [
-              "free -m",
-              "Memory, in megabytes"
-            ],
-            [
-              "ps",
-              "What is running"
-            ],
-            [
-              "df -h",
-              "Room on the disks"
-            ],
-            [
-              "dmesg | more",
-              "What the kernel said at start; q leaves"
-            ],
-            [
-              "vi file",
-              "The editor; :q! leaves it"
-            ]
-          ]
-        },
-        {
-          "note": "Everything lives in memory. Whatever you write is gone after a reset."
+          "done": "A long list comes, one line for each thing that runs. It renews itself every few seconds."
         }
       ]
     }

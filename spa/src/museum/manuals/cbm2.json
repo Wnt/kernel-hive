@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Green letters on black. The word ready. and a blinking square mean that the computer waits for an order: you type a line and press Enter, and it answers below. Type small letters. The 128 at the top is the size of its memory." },
+        { "p": "The word ready. and a blinking square mean that the computer waits: you type a line and press Enter, and it answers below. Type small letters." },
         { "task": "Let it count" },
         { "steps": [
           "Type print 2+2 and press Enter. Backspace rubs out a wrong letter."
@@ -17,7 +17,7 @@
     {
       "heading": "Draw a wave",
       "blocks": [
-        { "p": "Begin at the word ready. The computer keeps numbered lines until you type run. Type small letters." },
+        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type run. Type small letters." },
         { "steps": [
           "Press Page Up. Then hold Shift and press Home. The screen is empty now.",
           "Type the five lines below. Press Enter after each one."
@@ -30,7 +30,7 @@
     {
       "heading": "Print the times tables",
       "blocks": [
-        { "p": "Begin at the word ready. The computer keeps numbered lines until you type run. Type small letters." },
+        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type run. Type small letters." },
         { "steps": [
           "Press Page Up. Then hold Shift and press Home. The screen is empty now.",
           "Type the lines below. Press Enter after each one."

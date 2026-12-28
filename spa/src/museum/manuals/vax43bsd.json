@@ -3,95 +3,81 @@
   "subtitle": "4.3BSD Unix, 1986",
   "pages": [
     {
-      "heading": "Log in to 1986",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "This is the Unix that carried the early Internet. At login: type root; there is no password. The machine greets you with a question from a film."
+          "p": "The last line on the screen says login: and waits for a name. One uses this computer by typing a line and pressing Enter."
         },
         {
-          "type": [
-            "root",
-            "hostname; who; date",
-            "fortune"
+          "task": "Go in and get a saying"
+        },
+        {
+          "steps": [
+            "Does it say login:? Type root in small letters and press Enter. Then kernelhive# comes.",
+            "Type fortune and press Enter."
           ]
         },
         {
-          "p": "FORTUNE gives a different saying each time. The semicolon puts several commands on one line."
+          "done": "The computer prints a saying. Type fortune again for another one."
         },
         {
-          "keys": [
-            [
-              "Ctrl+C",
-              "Stops a command"
-            ],
-            [
-              "Ctrl+Z",
-              "Suspends it; fg brings it back"
-            ],
-            [
-              "Ctrl+U",
-              "Forgets the line"
-            ],
-            [
-              "Ctrl+D",
-              "Logs out"
-            ]
-          ]
-        },
-        {
-          "note": "If the screen seems dead, press Ctrl+Q. You may have pressed Ctrl+S, which holds it."
+          "note": "Stuck? Hold Ctrl and press C: that stops what is running, and kernelhive# comes back. Backspace takes a wrong letter away."
         }
       ]
     },
     {
-      "heading": "Would you like to play a game?",
+      "heading": "Talk to the doctor",
       "blocks": [
         {
-          "p": "Say yes. Look at the games, then go down into the dungeon:"
+          "p": "A program that answers like a psychiatrist. No kernelhive# at the bottom? Hold Ctrl and press C. Does it say login:? Type root and press Enter."
         },
         {
-          "type": [
-            "ls /usr/games",
-            "rogue"
+          "steps": [
+            "After kernelhive# type doctor and press Enter. It says speak up!",
+            "Type I am tired of museums. Then press Enter twice.",
+            "Read the answer. Write again, and press Enter twice each time.",
+            "To end it, hold Ctrl and press C, then press Enter twice."
           ]
         },
         {
-          "p": "You are the @. Monsters are capital letters. Bump into them to fight, and look for the stairs, a % sign."
+          "done": "He answers each time. At the end he says your bill will be in the mail."
+        }
+      ]
+    },
+    {
+      "heading": "Explore Zork",
+      "blocks": [
+        {
+          "p": "You decide what happens in this story. No kernelhive# at the bottom? Hold Ctrl and press C, then Enter twice. Does it say login:? Type root and press Enter."
         },
         {
-          "keys": [
-            [
-              "h j k l",
-              "Left, down, up, right"
-            ],
-            [
-              "y u b n",
-              "Diagonally"
-            ],
-            [
-              "s",
-              "Search for hidden doors"
-            ],
-            [
-              "i",
-              "What you carry"
-            ],
-            [
-              ">",
-              "Go down, on the stairs"
-            ],
-            [
-              "?",
-              "Help; then * for all the keys"
-            ],
-            [
-              "Q, then y",
-              "Quit"
-            ]
+          "steps": [
+            "After kernelhive# type zork and press Enter. You stand in a field by a white house.",
+            "After the sign > type open mailbox and press Enter.",
+            "Go on in the same way, one line at a time: north, east, open window, enter house.",
+            "To stop, type quit and press Enter. When it asks, type y and press Enter."
           ]
         },
         {
-          "p": "Prefer words? Type wump to hunt the Wumpus in a cave. It says which tunnels leave your room: m moves, s shoots. Ctrl+C stops the game."
+          "done": "The last order brings you into the kitchen of the house. After quit it tells your score."
+        }
+      ]
+    },
+    {
+      "heading": "Play hangman",
+      "blocks": [
+        {
+          "p": "Guess the word before the man hangs. No kernelhive# at the bottom? Hold Ctrl and press C, then Enter twice. Does it say login:? Type root and press Enter."
+        },
+        {
+          "steps": [
+            "After kernelhive# type hangman and press Enter. Each dash after Word: is one letter.",
+            "Press a small letter, without Enter.",
+            "To stop, hold Ctrl and press C."
+          ]
+        },
+        {
+          "done": "A right letter takes its place in the word. A wrong one adds a part to the man."
         }
       ]
     }

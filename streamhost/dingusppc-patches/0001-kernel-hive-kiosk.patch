@@ -1,9 +1,9 @@
 diff --git a/core/headlessctl.cpp b/core/headlessctl.cpp
 new file mode 100644
-index 00000000..132e6374
+index 00000000..fde36a3a
 --- /dev/null
 +++ b/core/headlessctl.cpp
-@@ -0,0 +1,739 @@
+@@ -0,0 +1,795 @@
 +#include <core/headlessctl.h>
 +#include <core/hostevents.h>
 +#include <core/netwire.h>
@@ -304,6 +304,53 @@ index 00000000..132e6374
 +    say(line);
 +}
 +
++/* ---- the disk's lamp and the way of its arm ---- */
++
++static bool     watching = false; // the client sent LAMPS
++static bool     lit[2]   = {false, false};
++static uint64_t lit_until[2] = {0, 0};
++static int      arm = 0; // place of the hard disk's arm, 1/1024 of the disk
++struct Way { uint32_t ms; int from, to; };
++static std::vector<Way> ways;
++
++void disk(bool cd, uint64_t from, uint64_t bytes, uint64_t size) {
++    if (!size)
++        return;
++    const uint64_t now = get_virt_time_ns();
++    // a drive answers here at once; this long the lamp of a real one is seen
++    lit_until[cd] = now + 60'000'000;
++    if (cd)
++        return;
++    const int first = int(std::min(from, size - 1) * 1024 / size);
++    if (watching && first != arm && ways.size() < 256)
++        ways.push_back({uint32_t(now / 1'000'000), arm, first});
++    arm = int(std::min(from + bytes, size - 1) * 1024 / size);
++}
++
++static void tell_lamp(int cd) {
++    char line[32];
++    std::snprintf(line, sizeof(line), "EV LAMP %s %d\n", cd ? "cd" : "hd", lit[cd]);
++    say(line);
++}
++
++static void tell_disks() {
++    if (!watching)
++        return;
++    for (int cd = 0; cd < 2; cd++) {
++        bool on = get_virt_time_ns() < lit_until[cd];
++        if (on != lit[cd]) {
++            lit[cd] = on;
++            tell_lamp(cd);
++        }
++    }
++    for (auto& w : ways) {
++        char line[64];
++        std::snprintf(line, sizeof(line), "EV DRIVE %u hd seek %d %d\n", w.ms, w.from, w.to);
++        say(line);
++    }
++    ways.clear();
++}
++
 +/* X11 keysym to ADB code. The daemon sends the character of the US layout and the
 +   Shift key as well, so both characters of a key name the same key. */
 +static int adb_code(long sym) {
@@ -461,6 +508,11 @@ index 00000000..132e6374
 +            }
 +        }
 +        answer(seq, "OK");
++    } else if (!std::strcmp(verb, "LAMPS")) {
++        answer(seq, "OK");
++        watching = true;
++        tell_lamp(0);
++        tell_lamp(1);
 +    } else {
 +        answer(seq, "ERR no such verb");
 +    }
@@ -505,6 +557,8 @@ index 00000000..132e6374
 +            close(cfd);
 +        cfd = n;
 +        len = 0;
++        watching = false;
++        ways.clear();
 +        fcntl(cfd, F_SETFL, O_NONBLOCK);
 +        fcntl(cfd, F_SETFD, FD_CLOEXEC);
 +        say("vicectl/1 dingusppc ptr=macos\n");
@@ -514,6 +568,7 @@ index 00000000..132e6374
 +        if (n == 0) {
 +            close(cfd);
 +            cfd = -1;
++            watching = false;
 +            all_up();
 +        } else if (n > 0) {
 +            len += n;
@@ -531,6 +586,7 @@ index 00000000..132e6374
 +        }
 +    }
 +    feed();
++    tell_disks();
 +}
 +
 +/* ---- the installer's socket ---- */
@@ -745,10 +801,10 @@ index 00000000..132e6374
 +} // namespace headless
 diff --git a/core/headlessctl.h b/core/headlessctl.h
 new file mode 100644
-index 00000000..bd58254e
+index 00000000..1e12381d
 --- /dev/null
 +++ b/core/headlessctl.h
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,54 @@
 +/** @file Unattended exhibit without a window (Kernel Hive).
 +
 +    DPPC_KIOSK=1      no window, no host input, no debugger prompt; a guest that
@@ -759,6 +815,9 @@ index 00000000..bd58254e
 +                          SEQ KEY 0|1 KEYSYM    X11 keysym, decimal
 +                          SEQ KEYCLEAR
 +                          SEQ PTR X Y W H BUTTONS
++                          SEQ LAMPS             from now on "EV LAMP hd|cd 0|1" and
++                                                "EV DRIVE MS hd seek FROM TO", places
++                                                in 1/1024 of the disk
 +                      answered with "SEQ OK" or "SEQ ERR why"
 +    DPPC_FIFO=PATH    sound, s16le stereo at 48 kHz
 +    DPPC_PACE=N       tie the guest clock to the host's, 1000/2^N MIPS
@@ -792,6 +851,9 @@ index 00000000..bd58254e
 +void show_blank();
 +void show(const Draw& convert_fb, const Draw& overlay, bool cursor, int cursor_x, int cursor_y);
 +void set_cursor(const Draw& draw, int w, int h);
++
++// a disk is read or written, for LAMPS
++void disk(bool cd, uint64_t from, uint64_t bytes, uint64_t size);
 +
 +bool sound();                                          // true: sound goes to DPPC_FIFO
 +void put_sound(const uint8_t* be16_stereo, int frames, uint32_t rate);
@@ -1253,6 +1315,34 @@ index 4c4c5f13..93cedc3d 100644
          power_on = true;
  
          if (power_off_reason == po_starting_up) {
+diff --git a/devices/common/ata/atahd.cpp b/devices/common/ata/atahd.cpp
+index 4b459465..ea75bf01 100644
+--- a/devices/common/ata/atahd.cpp
++++ b/devices/common/ata/atahd.cpp
+@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ 
+ /** @file ATA hard disk emulation. */
+ 
++#include <core/headlessctl.h>
+ #include <core/memaccess.h>
+ #include <devices/common/ata/atahd.h>
+ #include <devices/deviceregistry.h>
+@@ -118,6 +119,7 @@ int AtaHardDisk::perform_command() {
+                 ints_size *= this->sectors_per_int;
+             }
+             hdd_img.read(buffer, offset, xfer_size);
++            headless::disk(false, offset, xfer_size, this->img_size);
+             this->data_ptr = (uint16_t *)this->buffer;
+             this->prepare_xfer(xfer_size, ints_size);
+             if (is_dma_cmd) {
+@@ -160,6 +162,7 @@ int AtaHardDisk::perform_command() {
+             this->post_xfer_action = [this]() {
+                 uint64_t write_len = (this->cur_data_ptr - this->data_ptr) * sizeof(this->data_ptr[0]);
+                 this->hdd_img.write(this->data_ptr, this->cur_fpos, write_len);
++                headless::disk(false, this->cur_fpos, write_len, this->img_size);
+                 this->cur_fpos += write_len;
+             };
+             if (is_dma_cmd) {
 diff --git a/devices/common/dbdma.cpp b/devices/common/dbdma.cpp
 index f0f3fdbb..dd9dc8b4 100644
 --- a/devices/common/dbdma.cpp
@@ -1665,6 +1755,34 @@ index bcc8d32d..7a68bed8 100644
          // DMA can restart after a STOP command without closing the output
          // stream; the timer may already be running.
          if (!impl->deterministic_poll_timer.active) {
+diff --git a/devices/storage/blockstoragedevice.cpp b/devices/storage/blockstoragedevice.cpp
+index 599113ec..082478eb 100644
+--- a/devices/storage/blockstoragedevice.cpp
++++ b/devices/storage/blockstoragedevice.cpp
+@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ 
+ /** @file Block storage device implementation. */
+ 
++#include <core/headlessctl.h>
+ #include <devices/storage/blockstoragedevice.h>
+ #include <loguru.hpp>
+ 
+@@ -106,6 +107,7 @@ void BlockStorageDevice::fill_cache(const int nblocks) {
+     uint32_t read_size = nblocks * this->raw_blk_size;
+ 
+     this->img_file.read(this->data_cache.get(), this->cur_fpos, read_size);
++    headless::disk(!this->is_writeable, this->cur_fpos, read_size, this->size_bytes);
+     this->cur_fpos += read_size;
+ 
+     // extract block data from raw images while discarding anything else
+@@ -187,6 +189,7 @@ int BlockStorageDevice::write_more() {
+ void BlockStorageDevice::write_cache() {
+     if (this->write_size) {
+         this->img_file.write(this->data_cache.get(), this->cur_fpos, this->write_size);
++        headless::disk(false, this->cur_fpos, this->write_size, this->size_bytes);
+         this->cur_fpos += this->write_size;
+         this->write_size = 0;
+     }
 diff --git a/devices/video/display_sdl.cpp b/devices/video/display_sdl.cpp
 index 8e73d642..4f6a24cf 100644
 --- a/devices/video/display_sdl.cpp
