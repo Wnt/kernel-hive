@@ -255,21 +255,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'What the Cray prints here comes out of the top, and you can pick it up.',
     ],
   },
-  onyx2: {
-    short: 'A graphics computer for flight simulators and planetariums, where the picture had to keep up with the viewer.',
-    facts: [
-      ['Year', '1996'],
-      ['Maker', 'Silicon Graphics'],
-      ['Kind', 'Graphics supercomputer'],
-      ['Processors', 'MIPS R10000'],
-      ['Size', '0.7 x 1.0 x 1.9 m'],
-    ],
-    story: [
-      'When the Hayden Planetarium in New York reopened in February 2000, it could do something that a planetarium’s star projector can’t. The old kind of projector shows the sky as it looks from the Earth. The Hayden also had an Onyx2, with a three-dimensional map of the Milky Way in it, and could take the audience of 429 out among the stars and through the Orion Nebula.',
-      'Seven projectors covered the dome, each with a part of the picture, and the Onyx2 had a separate set of graphics boards for every one of them. The technique came from military flight simulators, where the view has to be drawn afresh many times a second as the pilot turns.',
-      'A reviewer from Technology Review found the computer’s stars pale beside the crisp ones of the optical projector. The planetarium had bought a new one of those too, and could use both at once.',
-    ],
-  },
   cpu_ibm3033: {
     short: 'The computer itself. MVS, which you can use at the terminal by the door, was written for machines like it.',
     facts: [

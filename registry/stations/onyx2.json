@@ -4,11 +4,6 @@
   "era_year": 1996,
   "stationDir": "onyx2",
   "lifecycle": "production",
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-28",
-    "reason": "The hall is not joined to it yet: the exact model onyx2 stands there as an exhibit."
-  },
   "enabled": true,
   "build": {
     "rows": [

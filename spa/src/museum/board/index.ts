@@ -1,3 +1,4 @@
+import { APOLLO } from './apolloBoard';
 import { A1000, A3000, A500 } from './amigaBoards';
 import { APPLE_IIE, APPLE_IIE_F2, APPLE_IIGS } from './appleBoards';
 import { ATARI_800XL, ATARI_ST } from './atariBoards';
@@ -102,6 +103,7 @@ const STATIONS: [Board, string[]][] = [
   [TELETYPE_33, ['pdp7']],
   [TRS80, ['trs80m3']],
   [SYMBOLICS, ['symbolics']],
+  [APOLLO, ['domainos']],
 ];
 const BOARDS = new Map(STATIONS.flatMap(([board, ids]) => ids.map((id) => [id, board] as const)));
 
