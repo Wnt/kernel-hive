@@ -17,7 +17,7 @@ if qemu-img snapshot -l "$BASE/golden-scratch.qcow2" 2>/dev/null | grep -qw gold
 fi
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup kh-emu-run aros -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+nohup kh-emu-run aros -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-aros \
   -enable-kvm -m 512 -smp 1 \

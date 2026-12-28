@@ -139,7 +139,7 @@
       "deviceSetId": "redstar2-airgapped-golden-stdvga",
       "launcher": "streamhost/stations/redstar2/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/redstar2/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -159,7 +159,7 @@
         "-pidfile \"$T/qemu.pid\""
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

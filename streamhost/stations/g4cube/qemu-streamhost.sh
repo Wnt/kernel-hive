@@ -27,7 +27,7 @@
 # TCG: ppc guest on an x86 host. Warm system_reset is not trusted on mac99.
 set -e
 D=/data/vms/streamhost/stations/g4cube
-Q=/opt/qemu-museum-3
+Q=/opt/qemu-museum-5
 FW=/opt/qemu-g4cube-24/share/qemu
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

@@ -86,7 +86,7 @@
     "bringUpOrder": 74,
     "qemu": {
       "mode": "verbatim",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-ppc",
       "machine": "40p",
       "accel": "tcg",
       "cpu": "604",
@@ -94,7 +94,7 @@
       "smp": 1,
       "vga": "mga",
       "deviceSetSummary": [
-        "/opt/qemu-museum-3/bin/qemu-system-ppc",
+        "/opt/qemu-museum-5/bin/qemu-system-ppc",
         "-M 40p,x-old-pci-slots=on,audiodev=snd0 -accel tcg -m 192 (the machine reports 128 MiB whatever is passed; -m 512 is refused outright)",
         "-bios $ROMS/rs6k40p.BIN (the GENUINE IBM 7020-40P boot ROM; the POST settimeofday call must be skipped)",
         "-vga mga (the Matrox MGA model added on this branch; AIX claims it as the GXT130P, mg21)",
@@ -203,7 +203,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu @ museum (hw/display/mga.c with its closed-loop 1:1 pointer engine, Tarasenko's lsi/raven AIX fixes, a PS/2 set-3 ACK fix, the 40p's 15 MHz time base), installed at /opt/qemu-museum-3",
+    "source": "github.com/Wnt/qemu @ museum (hw/display/mga.c with its closed-loop 1:1 pointer engine, Tarasenko's lsi/raven AIX fixes, a PS/2 set-3 ACK fix, the 40p's 15 MHz time base), installed at /opt/qemu-museum-5",
     "driver": "40p"
   },
   "ui": "desktop",

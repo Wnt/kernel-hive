@@ -29,7 +29,7 @@ qemu-img snapshot -l "$OVERLAY" 2>/dev/null | grep -qw golden && LOADVM="-loadvm
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run --rw "$BASE/mt32.lcd" atarist -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+nohup kh-emu-run --rw "$BASE/mt32.lcd" atarist -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-atarist \
   -enable-kvm -m 1536 -smp 2 -machine pc-i440fx-11.0 -cpu host \

@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-3. On the retronet at 10.99.0.207; telnet is closed, so no exec channel."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. On the retronet at 10.99.0.207; telnet is closed, so no exec channel."
       }
     },
     "labctl": {
@@ -135,7 +135,7 @@
       "deviceSetId": "blade1000-lemu-sun4u-ragepro-1280x1024",
       "launcher": "streamhost/stations/blade1000/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/blade1000/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-sparc64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-sparc64",
       "machine": "sun4u",
       "accel": "tcg",
       "cpu": "TI UltraSparc IIi",
@@ -143,7 +143,7 @@
       "smp": 1,
       "vga": "ati",
       "deviceSetSummary": [
-        "/opt/qemu-museum-3/bin/qemu-system-sparc64",
+        "/opt/qemu-museum-5/bin/qemu-system-sparc64",
         "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/blade1000/blade1000-base.qcow2) -device ide-hd",
@@ -157,13 +157,13 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; romsize=16384 keeps the RAM block of the option ROM the same on a host with 16 KB pages"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-3",
+        "prefix": "/opt/qemu-museum-5",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
+        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "be37288ce751a33de29dd53189e76b094ae24f806e0b1ddd3980e36f2f2c2246",
+        "binarySha256": "403c9fc3e9629fda263af356429a71b60aabdfe872c4a1482d84cd9696c1ba47",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
@@ -221,7 +221,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-3 (docs/lab/MUSEUM-QEMU.md)",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-5 (docs/lab/MUSEUM-QEMU.md)",
     "driver": "sun4u"
   },
   "ui": "desktop",

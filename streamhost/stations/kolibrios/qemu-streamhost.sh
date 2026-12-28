@@ -23,7 +23,7 @@ fi
 
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup kh-emu-run kolibrios -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+nohup kh-emu-run kolibrios -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-kolibrios \
   -enable-kvm -m 256 -smp 2 \

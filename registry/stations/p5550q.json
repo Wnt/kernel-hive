@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the ES1000 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-3. No exec channel: the guest's packet filter lets no connection in."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the ES1000 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. No exec channel: the guest's packet filter lets no connection in."
       }
     },
     "labctl": {
@@ -135,7 +135,7 @@
       "deviceSetId": "p5550q-lemu-pseries-es1000-1280x1024",
       "launcher": "streamhost/stations/p5550q/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/p5550q/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-ppc64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-ppc64",
       "machine": "pseries",
       "accel": "tcg",
       "cpu": "power7_v2.3",
@@ -143,7 +143,7 @@
       "smp": 1,
       "vga": "none",
       "deviceSetSummary": [
-        "/opt/qemu-museum-3/bin/qemu-system-ppc64",
+        "/opt/qemu-museum-5/bin/qemu-system-ppc64",
         "-M pseries,ic-mode=xics,usb=off,max-cpu-compat=power6,cap-hpt-max-page-size=16M -cpu power7_v2.3 -smp 1 -m 1G",
         "-display dbus,p2p=on -audio none -vga none",
         "nvramrc with device-tree fixes and an ES1000 firmware driver (in the launcher)",
@@ -159,13 +159,13 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set, and loads on labhost"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-3",
+        "prefix": "/opt/qemu-museum-5",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
+        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "2e4f76e4f763850ead00d73da78388909e5ba4adf19a79c72a9dcfe06664847c",
+        "binarySha256": "96b76119d0e516a6d9cf99fac0b5caad568b71b662712251f15e172001057b9a",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
@@ -219,7 +219,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-3",
+    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-5",
     "driver": "pseries"
   },
   "ui": "desktop",

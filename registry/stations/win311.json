@@ -139,7 +139,7 @@
       "deviceSetId": "win311-current",
       "launcher": "streamhost/stations/win311/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/win311/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,vmport=on",
       "accel": "tcg",
       "cpu": "pentium",
@@ -165,7 +165,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,vmport=on",
         "accel": "tcg",
         "cpu": "pentium",

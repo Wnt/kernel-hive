@@ -144,7 +144,7 @@
       "deviceSetId": "slackware-i440fx-cirrus-1024x768x16-ne2kisa",
       "launcher": "streamhost/stations/slackware/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/slackware/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -169,7 +169,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

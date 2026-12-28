@@ -7,7 +7,7 @@ the branch and what is left out on purpose. The recipe is
 
 ```bash
 flock /data/vms/sandbox/kh-raskas.lock nice -n 19 scripts/provision/build-museum-qemu.sh build
-scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-3
+scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-5
 ```
 
 A new build gets the next number and never replaces an old directory, because a checkpoint, its
@@ -45,7 +45,7 @@ If the checkpoint loads, keep it. If it does not, bring the machine up cold in t
 
 ### The proof, per station
 
-`scripts/dev/qemu-compat.py <station> --new /opt/qemu-museum-3`, run on labhost, makes the first
+`scripts/dev/qemu-compat.py <station> --new /opt/qemu-museum-5`, run on labhost, makes the first
 comparison: it clones the running station twice, once per build, gives both the same pointer and keys, and
 puts the screens side by side. A station that was started cold and has a checkpoint needs `--golden`.
 
@@ -73,3 +73,11 @@ back at once and look for the cause on the clone.
 - `solaris` needs `-L /opt/qemu-station/share/kvm`; the firmware directory it names is outside the
   confinement of the emulator.
 - `PREP_TB_FREQ` is gone. The 40P sets the clock of its own 604, 15 MHz.
+
+## What the numbers are
+
+| Build | New in it |
+|---|---|
+| 3 | a network card hears again after a reset that follows a long pause; the BeBox idles; `qemu-system-ia64` |
+| 4 | checkpoints of the BeBox, the Atari TT and the HP 9000/3xx; `aix432`'s arrow is right from the start |
+| 5 | `kh-ptr`: the first reset after a start no longer moves every click by the way the arrow had gone |
