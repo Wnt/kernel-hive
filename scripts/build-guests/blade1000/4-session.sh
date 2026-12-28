@@ -1,7 +1,7 @@
 #!/bin/sh
 # shellcheck disable=SC2006,SC2012,SC2086,SC2188,SC2196  # Solaris 8 /bin/sh has no $( )
 # The visitor's texts, the session, the Gaim icon and the bookmarks
-cat > /export/home/docs/welcome.txt <<'E'
+cat >/export/home/docs/welcome.txt <<'E'
 blade1000 - office and publishing workstation
 
 This is Emacs 20, the programmer's text editor.
@@ -23,7 +23,7 @@ Things to try
 
 Nothing you change is kept for the next visitor.
 E
-cat > /.dt/sessions/sessionetc <<'E'
+cat >/.dt/sessions/sessionetc <<'E'
 #!/bin/sh
 . /.profile
 xset -dpms; xset s off; xset s noblank; xset m 1 1; xhost +localhost >/dev/null
@@ -35,7 +35,9 @@ sleep 3
 dtterm -geometry 60x10+560+664 -title "Terminal" &
 [ -x /opt/icq/bin/gaim ] && /opt/icq/bin/gaim-silmukka &
 E
-T=/etc/dt/appconfig/types/C; grep BladeGaim $T/blade.dt >/dev/null || { cat >> $T/blade.dt <<'E'
+T=/etc/dt/appconfig/types/C
+grep BladeGaim $T/blade.dt >/dev/null || {
+  cat >>$T/blade.dt <<'E'
 ACTION BladeGaim
 {
   LABEL Gaim
@@ -45,7 +47,7 @@ ACTION BladeGaim
   DESCRIPTION Gaim
 }
 E
-cat >> $T/blade.fp <<'E'
+  cat >>$T/blade.fp <<'E'
 CONTROL BladeGaim
 {
   TYPE icon
@@ -58,8 +60,14 @@ CONTROL BladeGaim
 }
 E
 }
-cd /.netscape || exit 1; grep search.retronet bookmarks.html >/dev/null || { sed 's#<DT><A HREF="http://home.netscape.com/bookmark/4_76/ptwebmail.html">WebMail</A>#<DT><A HREF="http://search.retronet/">Museum search</A>\
-        <DT><A HREF="file:/export/home/web/index.html">This machine</A>#' bookmarks.html > /tmp/b && cat /tmp/b > bookmarks.html; rm /tmp/b; }; grep -c 'search.retronet\|This machine' bookmarks.html
-ls /usr/dt/appconfig/icons/C/Dtmail*; sync
+cd /.netscape || exit 1
+grep search.retronet bookmarks.html >/dev/null || {
+  sed 's#<DT><A HREF="http://home.netscape.com/bookmark/4_76/ptwebmail.html">WebMail</A>#<DT><A HREF="http://search.retronet/">Museum search</A>\
+        <DT><A HREF="file:/export/home/web/index.html">This machine</A>#' bookmarks.html >/tmp/b && cat /tmp/b >bookmarks.html
+  rm /tmp/b
+}
+grep -c 'search.retronet\|This machine' bookmarks.html
+ls /usr/dt/appconfig/icons/C/Dtmail*
+sync
 # Without this Gaim's list comes 24 pixels lower at every new sign-in: it saves the place of its contents, dtwm puts the frame there.
-grep positionIsFrame /.Xdefaults >/dev/null 2>&1 || echo 'Dtwm*positionIsFrame: False' >> /.Xdefaults
+grep positionIsFrame /.Xdefaults >/dev/null 2>&1 || echo 'Dtwm*positionIsFrame: False' >>/.Xdefaults

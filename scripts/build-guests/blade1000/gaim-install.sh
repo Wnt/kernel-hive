@@ -2,11 +2,15 @@
 # shellcheck disable=SC2006,SC2012,SC2086,SC2188,SC2196  # Solaris 8 /bin/sh has no $( )
 # gaim-install.sh UIN PASSWORD NICKNAME X Y : installs Gaim 0.59.9 into /opt/icq and writes root's ~/.gaimrc (home directory = $KOTI or /).
 # X Y = the buddy list's place on the screen. Run from the directory this file is in, as root, with Gaim not running.
-U=$1 P=$2 N=$3 X=${4:-1000} Y=${5:-40}; H=${KOTI:-/}
-mkdir -p /opt/icq/bin; cp gaim gaim-silmukka /opt/icq/bin/; chmod 755 /opt/icq/bin/*; cp COPYING /opt/icq/
+U=$1 P=$2 N=$3 X=${4:-1000} Y=${5:-40}
+H=${KOTI:-/}
+mkdir -p /opt/icq/bin
+cp gaim gaim-silmukka /opt/icq/bin/
+chmod 755 /opt/icq/bin/*
+cp COPYING /opt/icq/
 ldd /opt/icq/bin/gaim | grep 'not found' && exit 1
 umask 077
-cat > $H/.gaimrc <<E
+cat >$H/.gaimrc <<E
 # .gaimrc v4
 users {
 	user {

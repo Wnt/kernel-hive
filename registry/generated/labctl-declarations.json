@@ -396,7 +396,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54245,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only, no exec channel: telnet is closed in the guest. On the retronet at 10.99.0.207 (sunhme, static address). Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "bootos": {
       "dir": "/data/vms/streamhost/stations/bootos",
