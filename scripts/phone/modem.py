@@ -3,12 +3,14 @@ what the museum's fax programs need of a real one."""
 
 from __future__ import annotations
 
+import re
 import time
 
 from ecm import EOM, EcmPage, corrected, offered
 from paging import Page
 
 NS = 1_000_000_000
+REPEATED = re.compile(rb"^(AT\+F[^\r]{0,8}\r)+", re.IGNORECASE)
 EARLY_OK_NS = 250_000_000
 ANSWER_NS = 4 * NS  # by then an answer has come: a question of 1.2 s and T4, 3 s, on the unit's clock
 HOLD_OK_S = 5.0
@@ -58,6 +60,8 @@ def museum_modem(base, find_hdlc=lambda data: None):
     * A page goes on the line while the guest still gives it (paging.py). A test signal
       (all zeros) and a page in HDLC frames, error correction, are still taken whole:
       both are short.
+    * A guest that is held up asks twice for the carrier (`AT+FTH=3`), and the second one
+      comes when the modem already takes data: it is no part of the frame.
     * To the printer a page goes with error correction, whatever the caller speaks: `ecm` is
       set while a call is the printer's (ecm.py says why).
     """
@@ -162,6 +166,8 @@ def museum_modem(base, find_hdlc=lambda data: None):
                 self._feed_line()
                 return None
             asked = None
+            if tx["kind"] == "fth" and tx["mod"] == "v21":
+                tx["frames"] = [REPEATED.sub(b"", bytes(f)) for f in tx["frames"]]
             if self.one_page and tx["kind"] == "fth" and tx["mod"] == "v21":
                 tx["frames"] = [EOP if bytes(f) == MPS else f for f in tx["frames"]]
             if tx["kind"] == "fth" and tx["mod"] == "v21":

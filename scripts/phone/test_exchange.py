@@ -216,6 +216,12 @@ class SlowPrinter(unittest.TestCase):
                 self.m._answer()
             self.assertEqual(self.m.xoff_until, 100.0 + wait if late else 0.0)
 
+    def test_a_command_said_twice_is_no_part_of_the_frame(self):
+        for heard in (b"AT+FTH=3\r", b"AT+FTH=3\rAT+FTH=3\r", b""):
+            self.m._asked = None
+            self.ask(heard + self.EOP, 0)
+            self.assertEqual(self.m.tx["frames"], [self.EOP])
+
     def test_a_line_of_one_page_says_so(self):
         for one_page, said in ((False, 0x4F), (True, 0x2F)):
             self.m.one_page, self.m._asked = one_page, None
