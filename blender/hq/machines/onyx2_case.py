@@ -97,7 +97,7 @@ def side(m, s):
 
 def frame(m):
     """Base, corner feet, the four punched rails, cross bars."""
-    p, k = m["side"], m["foot"]
+    k = m["foot"]
     out = [slab("base", -344, 344, 80, 940, 20, 32, m["edge"], 1, 1)]
     for s in (-1, 1):
         out += [slab("base_rail", s * 352, s * 364, 150, 880, 8, 46, k, 2, 1)]
