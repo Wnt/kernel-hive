@@ -17,8 +17,8 @@ set -euo pipefail
 WORK="${WORK:-/data/vms/sandbox/museum-qemu-build}"
 JOBS="${JOBS:-2}"
 FORK_URL="${FORK_URL:-https://github.com/Wnt/qemu.git}"
-COMMIT="${COMMIT:-5f1c9c153d659087096c85d205cf1f778fac165a}"
-TARGETS="${TARGETS:-i386 x86_64 ppc ppc64 m68k hppa sparc sparc64 arm}"
+COMMIT="${COMMIT:-5ff84b27ab4b54c57e7beca9ed99246def69b9f0}"
+TARGETS="${TARGETS:-i386 x86_64 ppc ppc64 m68k hppa sparc sparc64 arm ia64}"
 SLIRP_URL="${SLIRP_URL:-https://gitlab.freedesktop.org/slirp/libslirp.git}"
 SLIRP_TAG=v4.9.9
 # Sun's own OpenBoot of the Ultra 5 is not ours to publish; the stations that boot it have a copy here.

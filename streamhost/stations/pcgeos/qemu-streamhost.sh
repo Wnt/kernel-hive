@@ -43,7 +43,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
 qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run pcgeos -- "${PCGEOS_QEMU:-/opt/qemu-museum-2/bin/qemu-system-x86_64}" \
+nohup kh-emu-run pcgeos -- "${PCGEOS_QEMU:-/opt/qemu-museum-3/bin/qemu-system-x86_64}" \
   -L /opt/qemu-beos/share/qemu \
   -name streamhost-pcgeos \
   -enable-kvm -m 64 -smp 2 \

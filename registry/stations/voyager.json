@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window behind HotJava at the left has a root shell; click its strip first",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the cg6 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-2. No exec channel: telnet, rsh and the other logins are off."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the cg6 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-3. No exec channel: telnet, rsh and the other logins are off."
       }
     },
     "labctl": {
@@ -135,7 +135,7 @@
       "deviceSetId": "voyager-lemu-sun4m-cg6-1024x768",
       "launcher": "streamhost/stations/voyager/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/voyager/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-sparc",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-sparc",
       "machine": "Voyager",
       "accel": "tcg",
       "cpu": "Fujitsu MB86904",
@@ -143,7 +143,7 @@
       "smp": 1,
       "vga": "cg6",
       "deviceSetSummary": [
-        "/opt/qemu-museum-2/bin/qemu-system-sparc",
+        "/opt/qemu-museum-3/bin/qemu-system-sparc",
         "-M Voyager -m 64 -vga cg6 -g 1024x768x8",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/voyager/voyager-base.qcow2) -device scsi-hd,scsi-id=3, and an empty CD drive at SCSI id 6",
@@ -157,13 +157,13 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on labhost with this binary: some RAM blocks of the cg6 are 4 KB, so one from a host with 16 KB pages does not load"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-2",
+        "prefix": "/opt/qemu-museum-3",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "07aeb4d694523ce6968e6f191dd8f2bdfa6611c282800f7e407e85bd6a5f19aa",
+        "binarySha256": "d28f194173cb470f93b8a117e37e77afa736951caace6e94b4fd99be9b665944",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
@@ -215,7 +215,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-2 (docs/lab/MUSEUM-QEMU.md)",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-3 (docs/lab/MUSEUM-QEMU.md)",
     "driver": "Voyager"
   },
   "ui": "desktop",

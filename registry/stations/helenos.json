@@ -175,7 +175,7 @@
       "extraArgs": "-drive file=/data/vms/streamhost/stations/helenos/golden.qcow2,if=ide,index=0,media=disk,format=qcow2",
       "cdrom": "/data/gallery-guests/HelenOS/HelenOS-0.14.1-ia32.iso",
       "accel": "kvm",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
       "deviceSetSummary": [
         "-name streamhost-helenos",
         "-enable-kvm -m 512 -smp 1",
@@ -193,7 +193,7 @@
       ],
       "envFixture": "streamhost/stations/helenos/station.env.fixture",
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "qemu32",

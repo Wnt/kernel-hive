@@ -68,7 +68,7 @@ if [ -r "$RN_LOCAL_ENV" ]; then
 fi
 
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup kh-emu-run redhat62 -- /opt/qemu-museum-2/bin/qemu-system-x86_64 \
+nohup kh-emu-run redhat62 -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-redhat62 \
   -nodefaults \

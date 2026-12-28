@@ -143,7 +143,7 @@
       "deviceSetId": "suse64-kvm-noapic-cirrus-x11warp-retronet-golden",
       "launcher": "streamhost/stations/suse64/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/suse64/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off",
       "accel": "kvm",
       "cpu": "host",
@@ -170,13 +170,13 @@
         "reason": "pc-i440fx-11.0 under KVM (k_smp booted noapic; the install ran under TCG because 2.2 IDE PIO is a KVM exit per outw) with -vga cirrus (XFree86 3.3 SVGA cirrus driver), one IDE disk carrying the golden vmstate, ne2k_pci on SLIRP with the loopback X forward 6080->6000 for x11warp; no audio device"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-2",
+        "prefix": "/opt/qemu-museum-3",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "768bcf7873a13a16934889403ac8afd29510178f6a367538a3893f39bcf284df",
+        "binarySha256": "96dd3ae4bca8218b5ebb16d55d070ca04713057532457ba0be15c893066d6e78",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     },

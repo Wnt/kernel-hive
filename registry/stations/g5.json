@@ -105,7 +105,7 @@
       "deviceSetId": "g5-u3-k2-970fx2-1680x1050x32-usbtablet-gmac",
       "launcher": "streamhost/stations/g5/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/g5/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-ppc64",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-ppc64",
       "machine": "mac99",
       "accel": "tcg",
       "cpu": "970fx",
@@ -113,7 +113,7 @@
       "smp": 2,
       "vga": "std",
       "deviceSetSummary": [
-        "/opt/qemu-museum-2/bin/qemu-system-ppc64",
+        "/opt/qemu-museum-3/bin/qemu-system-ppc64",
         "-name streamhost-g5",
         "-accel tcg,thread=multi -m 1024",
         "-machine mac99,via=pmu -cpu 970fx -smp 2 -bios openbios-ppc64-g5",

@@ -51,7 +51,7 @@ if [ -r "$RN_LOCAL_ENV" ]; then
   [ -n "$_m" ] && RN_NETBSD14_MAC="$_m"
 fi
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
-nohup kh-emu-run netbsd14 -- "${NETBSD14_QEMU:-/opt/qemu-museum-2/bin/qemu-system-x86_64}" \
+nohup kh-emu-run netbsd14 -- "${NETBSD14_QEMU:-/opt/qemu-museum-3/bin/qemu-system-x86_64}" \
   -L /opt/qemu-beos/share/qemu \
   -name streamhost-netbsd14 \
   -enable-kvm -m 128 -smp 1 \
