@@ -29,7 +29,7 @@
     {
       "heading": "Let it snow circles",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines, and answers when you type RUN. Type letters without Shift, signs as on your own keyboard." },
         { "steps": [
           "Press Esc. Then hold Shift and press Home. The screen is empty now.",
           "Type the six lines below. Press Enter after each one."
@@ -43,7 +43,7 @@
     {
       "heading": "Draw a wave",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines, and answers when you type RUN. Type letters without Shift, signs as on your own keyboard." },
         { "steps": [
           "Press Esc. Then hold Shift and press Home. The screen is empty now.",
           "Type the five lines below. Press Enter after each one."

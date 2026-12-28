@@ -17,7 +17,7 @@
     {
       "heading": "Draw a wave",
       "blocks": [
-        { "p": "Begin at the word ready. The computer keeps numbered lines until you type run. Type small letters." },
+        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type run. Type small letters." },
         { "steps": [
           "Press Page Up. Then hold Shift and press Home. The screen is empty now.",
           "Type the five lines below. Press Enter after each one."
@@ -30,7 +30,7 @@
     {
       "heading": "Print the times tables",
       "blocks": [
-        { "p": "Begin at the word ready. The computer keeps numbered lines until you type run. Type small letters." },
+        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type run. Type small letters." },
         { "steps": [
           "Press Page Up. Then hold Shift and press Home. The screen is empty now.",
           "Type the lines below. Press Enter after each one."

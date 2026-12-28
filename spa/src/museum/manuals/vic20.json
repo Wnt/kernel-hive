@@ -47,7 +47,7 @@
     {
       "heading": "Rain coloured balls",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines, and answers when you type RUN. Type letters without Shift, signs as on your own keyboard." },
         { "steps": [
           "Hold Esc and press Page Up. READY. stands at the top.",
           "Type the six lines. A long one runs onto the next row: press Enter only at its end."
