@@ -74,16 +74,18 @@ def copy(path: str, where: Path) -> str:
     return str(target)
 
 
-def offline(value: str) -> str:
+def offline(value: str, tap: str) -> str:
     """A tap becomes a user network that reaches nothing; the device and its MAC stay."""
     kind, _, rest = value.partition(",")
+    if tap and kind == "tap":
+        return f"tap,id={field(value, 'id')},ifname={tap},script=no,downscript=no"
     keep = [
         o for o in rest.split(",") if o and not re.match(r"(fd|ifname|script|downscript|hostfwd|vhost|restrict)=", o)
     ]
     return ",".join(["user" if kind in ("tap", "user") else kind, *keep, *(["restrict=on"] if kind != "none" else [])])
 
 
-def clone(argv: list[str], where: Path) -> list[str]:
+def clone(argv: list[str], where: Path, tap: str) -> list[str]:
     out: list[str] = []
     ptr = any(p[0] == "-device" and p[-1].startswith("kh-ptr") for p in pairs(argv))
     for option in pairs(argv):
@@ -92,15 +94,17 @@ def clone(argv: list[str], where: Path) -> list[str]:
             continue
         if name == "-chardev" and SOCKET_FD.match(value):
             ident = field(value, "id")
-            if ident.startswith("khemu"):  # kh-emu-run's own, for -qmp
+            if f"chardev={ident},mode=" in " ".join(argv):  # a monitor
                 continue
-            value = f"null,id={ident}"
+            value = f"null,id=was-{ident}" if ident.startswith("khemu") else f"null,id={ident}"
             if ident == "ptr0" and ptr:
                 value = f"socket,id=ptr0,path={where}/ptr.sock,server=on,wait=off"
+        elif value.startswith("chardev:khemu"):
+            value = value.replace("chardev:", "chardev:was-")
         elif "/dev/fdset/" in value:
             value = "null" if name == "-serial" else f"null,id={field(value, 'id')}"
         elif name in ("-netdev", "-nic") or (name == "-net" and value.startswith(("user", "tap"))):
-            value = offline(value) if value != "none" else value
+            value = offline(value, tap) if value != "none" else value
         elif name == "-display":
             value = "none"
         elif name == "-audiodev":
@@ -187,7 +191,10 @@ def start(side: str, prefix: str, exe: str, argv: list[str], options: argparse.N
     stop(where)
     shutil.rmtree(where, ignore_errors=True)
     where.mkdir(parents=True)
-    command = clone(argv, where)
+    tap = f"kqc{side}" if options.tap else ""
+    if tap:
+        subprocess.run(["ip", "tuntap", "add", tap, "mode", "tap", "vnet_hdr"], check=True)
+    command = clone(argv, where, tap)
     old = "/".join(exe.split("/")[:3])
     if side == "new":
         for change in options.set:
@@ -279,6 +286,7 @@ def main() -> int:
     parser.add_argument("--set", action="append", default=[])
     parser.add_argument("--add", action="append", default=[])
     parser.add_argument("--firmware")
+    parser.add_argument("--tap", action="store_true", help="a tap that leads nowhere, for virtio-net")
     options = parser.parse_args()
     exe, argv = running(options.station)
     prefixes = {"old": "/".join(exe.split("/")[:3]), "new": options.new.rstrip("/")}
@@ -293,6 +301,8 @@ def main() -> int:
             print(f"{side}: FAILED: {error}")
         if not options.keep:
             stop(where)
+            if options.tap:
+                subprocess.run(["ip", "link", "del", f"kqc{side}"], check=False)
             for left in where.iterdir():
                 if left.suffix not in (".png", ".log") and left.name != "command":
                     left.unlink()
