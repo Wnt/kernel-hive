@@ -8,7 +8,7 @@ facts:
   - Memory: 512 MB
   - System: Mac OS X 10.1
   - Programs: iTunes, Chess, Stickies
-  - Web browser: None
+  - Web browser: Internet Explorer 5.1
 hero: /posters/g4cube/desktop.webp
 images:
   - src: /posters/g4cube/desktop.webp
