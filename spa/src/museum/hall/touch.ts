@@ -88,8 +88,13 @@ export class Touch {
     if (!machine) return null;
     // A drive is where its lamp is.
     const node = lamp === undefined ? null : this.exact.model(machine)?.getObjectByName(`lamp_${lamp}`);
+    return this.toPoint((node ?? machine.holder).getWorldPosition(new Vector3()));
+  }
+
+  /** The same for a point of the hall. */
+  toPoint(at: Vector3) {
     const { origin, direction } = this.ray(null);
-    const way = (node ?? machine.holder).getWorldPosition(new Vector3()).sub(origin);
+    const way = at.clone().sub(origin);
     const right = new Vector3(-direction.z, 0, direction.x).normalize();
     return { far: way.length(), right: way.normalize().dot(right) };
   }
