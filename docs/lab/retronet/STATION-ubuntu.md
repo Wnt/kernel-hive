@@ -116,7 +116,7 @@ recapture here is for the NIC.
 
 ### Delivering the config into an exec-less guest
 
-`ubuntu` has **no exec channel** (`exec_kind: none`) and the guard chain blocks
+`ubuntu` had **no exec channel** then (it has one now, [guest doc](../../guests/ubuntu.md#exec-channel)) and the guard chain blocks
 every NEW flow toward labhost, so there is no way to push a file in from the
 host. But the guest *can* reach the gateway CT, so the config script was served
 from there and fetched with one short typed line:

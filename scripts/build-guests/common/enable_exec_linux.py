@@ -11,7 +11,8 @@ is reached with --qmp/--host/--port. Contract: docs/lab/EXEC-CHANNEL-SPEC.md.
    line, the boot hook. Then it is read back and compared.
 Safe to run again: a station whose channel answers skips step 1.
 
-The token comes from EXEC_TOKEN_<ID> and the root password from <ID>_ROOT_PASS, both
+The token comes from EXEC_TOKEN_<ID> and the root password, where a
+login is needed, from <ID>_ROOT_PASS, both
 in the box-side registry/local.env (KH_EXEC_TOKEN and KH_ROOT_PASS override).
 Not done here: `checkpoint-guard recapture` and `scripts/dev/exec-accept.sh`.
 """
@@ -19,9 +20,11 @@ Not done here: `checkpoint-guard recapture` and `scripts/dev/exec-accept.sh`.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib.util
 import os
 import re
+import socket
 import sys
 import tempfile
 import time
@@ -34,10 +37,12 @@ import shexec  # noqa: E402
 from guest_wake import WakeLease, wake  # noqa: E402
 
 AGENT = ROOT / "streamhost/guest-agents/unix-inetd/kh-exec.sh"
+LISTENER = ROOT / "streamhost/guest-agents/unix-inetd/kh-listen.py"
 QMP_TYPE = ROOT / "scripts/dev/qmp-type.py"
 SUNEXEC = ROOT / "streamhost/guest-agents/sunos414/sunexec.py"
 PORT = 7788
 GUEST_AGENT = "/usr/local/sbin/kh-exec"
+GUEST_LISTENER = "/usr/local/sbin/kh-listen.py"
 OWN_CONF = "/etc/kh-exec.conf"
 
 
@@ -75,6 +80,41 @@ def bootstrap_line(token: str) -> str:
     )
 
 
+def python_bootstrap_line() -> str:
+    """No inetd in the guest: Python takes one connection and runs what it is sent.
+
+    Open for the seconds until send_python() connects; the bridge filter lets
+    only labhost reach the port (EXEC-CHANNEL-SPEC.md, S2).
+    """
+    code = f"import socket;s=socket.socket();s.bind(('',{PORT}));s.listen(1);exec s.accept()[0].makefile().read()"
+    return f'setsid python -c "{code}" < /dev/null > /dev/null 2>&1 &'
+
+
+def send_python(a: argparse.Namespace, token: str) -> None:
+    files = {GUEST_AGENT: AGENT.read_text().replace("@TOKEN@", token), GUEST_LISTENER: LISTENER.read_text()}
+    code = f"""import os
+os.umask(077)
+if not os.path.isdir("/usr/local/sbin"): os.makedirs("/usr/local/sbin")
+for name, text in {files!r}.items():
+    f = open(name, "w"); f.write(text); f.close(); os.chmod(name, 0700)
+os.execv("/usr/bin/python", ["python", "{GUEST_LISTENER}"])
+"""
+    deadline = time.monotonic() + 30
+    while True:
+        try:
+            with socket.create_connection((a.host, a.port), 5) as c:
+                c.sendall(code.encode())
+                c.shutdown(socket.SHUT_WR)
+                c.settimeout(5)
+                with contextlib.suppress(OSError):
+                    c.recv(1)  # returns when the listener has closed this socket
+            return
+        except OSError as err:
+            if time.monotonic() > deadline:
+                die(f"the bootstrap does not listen: {err}")
+            time.sleep(1)
+
+
 def install_script(token: str, a: argparse.Namespace) -> str:
     agent = AGENT.read_text().replace("@TOKEN@", token)
     if token not in agent:
@@ -85,6 +125,8 @@ cat >{GUEST_AGENT}.new <<'KHEOF' || exit 1
 {agent}KHEOF
 chmod 700 {GUEST_AGENT}.new && mv -f {GUEST_AGENT}.new {GUEST_AGENT} || exit 1
 """
+    if a.inetd == "python":
+        return out
     if a.inetd == "shared":
         # The guest's inetd runs already: one more line in its own file.
         return (
@@ -141,15 +183,17 @@ def type_at_console(a: argparse.Namespace, line: str, password: str) -> None:
     time.sleep(4)
     keys("ret")
     time.sleep(3)
-    text("root")
-    time.sleep(3)
-    text(password)
-    time.sleep(5)
+    if a.login:
+        text("root")
+        time.sleep(3)
+        text(password)
+        time.sleep(5)
     text("unset HISTFILE; stty -echo")
     time.sleep(1)
     text(line)
     time.sleep(3)
-    text("clear; exit")
+    # A login shell logs out; the bare one would print "exit" on the console it leaves.
+    text("clear; exit" if a.login else "clear; kill -9 $$")
     time.sleep(3)
     # X takes the first free console at its start, so its number can differ per boot.
     for vt in dict.fromkeys((a.x_vt, 7, 2, 8)):
@@ -193,8 +237,9 @@ def main() -> int:
     ap.add_argument("--via", choices=("console", "telnet"), default="console")
     ap.add_argument("--telnet-port", type=int, default=23)
     ap.add_argument("--vt", type=int, default=2, help="console with a login prompt")
+    ap.add_argument("--no-login", dest="login", action="store_false", help="a root shell waits at --vt")
     ap.add_argument("--x-vt", type=int, default=7, help="console the desktop is on (tried first)")
-    ap.add_argument("--inetd", choices=("own", "shared"), default="own")
+    ap.add_argument("--inetd", choices=("own", "shared", "python"), default="own")
     ap.add_argument("--boot", help="boot script that starts our inetd (--inetd own)")
     a = ap.parse_args()
     a.qmp = a.qmp or f"/data/vms/streamhost/stations/{a.station}/qmp.sock"
@@ -211,6 +256,9 @@ def main() -> int:
             print("the channel answers already; refreshing the files")
         elif a.via == "telnet":
             over_telnet(a, bootstrap_line(token))
+        elif a.inetd == "python":
+            type_at_console(a, python_bootstrap_line(), "")
+            send_python(a, token)
         else:
             key = re.sub(r"[^A-Z0-9]", "_", a.station.upper()) + "_ROOT_PASS"
             type_at_console(a, bootstrap_line(token), os.environ.get("KH_ROOT_PASS") or local_env(key))
@@ -224,8 +272,11 @@ def main() -> int:
                 die(f"rc {rc} {diag}: {out[-300:]!r}")
             return out
 
-        guest(install_script(token, a) + RELOAD % ("" if a.inetd == "shared" else ".*kh-exec.conf"))
+        reload = RELOAD % ("" if a.inetd == "shared" else ".*kh-exec.conf")
+        guest(install_script(token, a) + ("" if a.inetd == "python" else reload))
         time.sleep(4)
+        if a.inetd == "python" and guest(f"cat {GUEST_LISTENER}").decode() != LISTENER.read_text():
+            die("an older kh-listen.py is running; reset the station and run this again")
         if guest(f"cat {GUEST_AGENT}").decode() != AGENT.read_text().replace("@TOKEN@", token):
             die(f"{GUEST_AGENT} in the guest differs from the repository's")
         shown = guest(f"ls -l {GUEST_AGENT}; grep khexec /etc/services /etc/inetd.conf {OWN_CONF} 2>/dev/null; id")
