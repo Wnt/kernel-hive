@@ -82,6 +82,14 @@ def read_env(path):
     return values
 
 
+def relative_pointer(env):
+    """Does this station's daemon drive a relative mouse? The same rule as
+    parse_input_backend() in streamhost and serve/reset-tile.sh: the backend by
+    name, or the older SH_POINTER=rel with no backend of its own."""
+    backend = env.get("SH_INPUT_BACKEND", "")
+    return backend == "dbus-rel" or (backend in ("", "dbus") and env.get("SH_POINTER") == "rel")
+
+
 def is_x11_tile(c):
     """x11-capture runtime tiles (SH_CAPTURE=x11, IRIX/issue #20) have no
     QEMU/QMP: screendump/type/key/reset go through the X display + Lua cmd file,

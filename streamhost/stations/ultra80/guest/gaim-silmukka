@@ -1,0 +1,13 @@
+#!/bin/sh
+# Starts Gaim, and again half a minute after it ends.
+# It saves its list's size before the size is set, so the place is written anew.
+unset LD_LIBRARY_PATH; R=/.gaimrc; T=/.gaimrc.new; umask 077
+# The loop of an earlier login lives through a logout, and two Gaims sign each other out.
+P=/tmp/.gaim-silmukka
+[ -s $P ] && kill -9 "`cat $P`" 2>/dev/null
+echo $$ >$P
+while /usr/openwin/bin/xset q >/dev/null 2>&1; do
+sed 's/blist_pos.*/blist_pos { 1060 } { 562 } { 200 } { 330 } { 0 } { 0 }/' $R >$T
+[ -s $T ] && mv $T $R
+/opt/icq/bin/gaim >/dev/null 2>&1; sleep 30
+done
