@@ -14,7 +14,7 @@ import { KAYPRO, KC85, MPF2, SAM } from './otherBoards';
 import { CBM610, CBM8032, PET2001 } from './petBoards';
 import { QL, SPECTRUM, ZX81 } from './sinclairBoards';
 import { IBM3278, VIP7801, VT100, VT52 } from './terminalBoards';
-import { FM_TOWNS, HP_ENHANCED, NEWS, NEXT, SGI_AT101, SGI_GRANITE, SGI_INDY, SGI_SLATE, SUN_TYPE_5, SUN_TYPE_7 } from './workstationBoards';
+import { FM_TOWNS, HP_ENHANCED, NEWS, NEXT, SGI_AT101, SGI_GRANITE, SGI_INDY, SGI_SLATE, SUN_COMPACT_1, SUN_TYPE_5, SUN_TYPE_7 } from './workstationBoards';
 import { ALTO, PERQ, STAR, XEROX_1186, XEROX_6085 } from './xeroxBoards';
 
 /** The machines whose model stands behind one of these keyboards. The others have the page's own (OnScreenKeyboard). */
@@ -80,6 +80,7 @@ const STATIONS: [Board, string[]][] = [
   [SGI_SLATE, ['fuel']],
   [SUN_TYPE_5, ['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45']],
   [SUN_TYPE_7, ['solaris']],
+  [SUN_COMPACT_1, ['voyager']],
   [NEXT, ['nextstep']],
   [NEWS, ['newsos']],
   [FM_TOWNS, ['fmtowns']],
