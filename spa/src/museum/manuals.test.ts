@@ -12,7 +12,6 @@ const OLD = new Set<string>([
   'alpine',
   'amstradcpc',
   'apple2e',
-  'armeval',
   'atari800xl',
   'atarist',
   'bootos',
@@ -43,7 +42,6 @@ const OLD = new Set<string>([
   'perq',
   'riscos3',
   'sculpt',
-  'sinclairql',
   'svi328',
   'svi328cpm',
   'svi728',
@@ -54,7 +52,6 @@ const OLD = new Set<string>([
   'vax43bsd',
   'vision',
   'xenix',
-  'zxspectrum',
 ]);
 
 const words = (text: string) => text.split(/\s+/).length;
