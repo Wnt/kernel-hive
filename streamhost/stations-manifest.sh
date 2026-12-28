@@ -1613,8 +1613,8 @@ emit fuel \
   /data/vms/streamhost/stations/fuel/run/fb.shm --pointer abs \
   --input-backend mamesock --audio on --fps 60 --x11-runtime-file \
   "$T/fuel/x11-runtime.sh" --aux-file "$T/fuel/nspawn-inner.sh" --aux-file \
-  "$T/fuel/kh-reset.sh" --aux-file "$T/fuel/fuel.keymap" --env-append-file \
-  "$T/fuel/station.env.fixture"
+  "$T/fuel/kh-reset.sh" --aux-file "$T/fuel/fuel.keymap" --aux-file \
+  "$T/fuel/rn-wire.py" --env-append-file "$T/fuel/station.env.fixture"
 
 # ultra45 (slot 246): Sun Ultra 45's stand-in, Solaris 10 / Java Desktop System on LEMU sun4u (Ultra 5/10), TCG.
 emit ultra45 \
