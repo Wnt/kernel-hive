@@ -12,8 +12,8 @@ facts:
 hero: /posters/redhat62/desktop.webp
 images:
   - src: /posters/redhat62/desktop.webp
-    alt: A blue desktop with a help window, a file window, two red hat icons and a grey bar along the bottom
-    caption: The company is named after a red lacrosse cap that one of its founders wore as a student.
+    alt: A blue desktop with a search page in Netscape, a file window, a chat window and a grey bar along the bottom
+    caption: Netscape, a file window and a chat with HiveBot, a program that answers what you write. The foot at the lower left opens the menu.
 ---
 
 Much of Linux, the operating system on this PC, was written by people nobody paid. Red Hat sold it in a box, and by the summer of 1999, eight months before this version, the company was about to go on the stock exchange. As a thank-you, it e-mailed the volunteers and offered them shares at the starting price.

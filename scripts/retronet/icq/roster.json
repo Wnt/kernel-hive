@@ -267,6 +267,14 @@
       "client": "gaim064",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "proliant380",
+      "uin": "38100",
+      "nick": "proliant380",
+      "client": "icq2001b",
+      "ssiContacts": "bot",
+      "onboarded": true
     }
   ]
 }

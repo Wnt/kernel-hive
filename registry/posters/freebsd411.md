@@ -12,7 +12,7 @@ facts:
 hero: /posters/freebsd411/desktop.webp
 images:
   - src: /posters/freebsd411/desktop.webp
-    alt: A white window with a command prompt on a blue desktop, above a grey bar with icons, a window list and a clock
+    alt: A blue desktop with six icons, a white window with a command prompt, and a grey bar with icons, a window list and a clock
     caption: Commands are typed in the white window. The K at the lower left opens the list of programs.
 ---
 

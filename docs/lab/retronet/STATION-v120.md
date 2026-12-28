@@ -16,7 +16,7 @@ Solaris 9 with CDE opens the museum's web in Firefox 2, signs in to the ICQ gate
 
 ## How the disk was made
 
-The four scripts of `streamhost/stations/v120/guest/`, as root and in this order: `network.sh`, `programs.sh`, `session.sh`, `services.sh`; then `init 5`,
+The scripts of `streamhost/stations/v120/guest/`, as root and in this order: `network.sh`, `programs.sh`, `session.sh`, `services.sh`, `dead-entries.sh`, `desktop-links.sh`; then `init 5`,
 a cold boot, a login, the windows in place and `savevm golden`.
 
 - **Printing.** The LP filters were not registered ("There is no filter to convert the file content"), so `network.sh` runs `lpfilter`. `lp`, `/usr/ucb/lpr` and Firefox's Print dialog go to `hpm477` as PostScript over port 9100.
@@ -68,6 +68,7 @@ On the bench on the Mac: a stop of a minute with the ICQ connection cut, a new o
 
 - It remembers hardware addresses. A page sent right after the restore of a checkpoint that came from the bench never arrived. `ifconfig hme0 down; ifconfig hme0 up; ping hpm477` before
   `savevm`, on the real network, cured it.
+  On the bench: `set_link rn0 off`, `ifconfig hme0 down; ifconfig hme0 up`, check with `netstat -pn` that only the machine's own address is left (`arp -a` hangs on the name server), `stop`, `set_link rn0 on`, `savevm`.
 - It holds an open ICQ connection. For about 10 minutes after `savevm` the gateway still has the other end, and a restore in that time looks signed in but is not, until the gateway gives up. Wait 15 minutes before the first restore.
 
 Services that listen in the guest: 80 (Apache), 111 (rpcbind and the few RPC services of the desktop), 7100 (fonts), 898 and 5987 (the server of the Solaris

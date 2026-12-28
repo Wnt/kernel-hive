@@ -1,0 +1,85 @@
+ctlsock: MOVEA on a guest whose mouse driver accelerates
+
+Applies after mame-ctlsock-item-window-sized.patch (domainos). Env only: without
+MAME_CTL_ACCEL every station behaves as before.
+
+The closed loop takes one gain for a step of any size and learns it from what it
+sees. The Apollo Display Manager moves the cursor u + u*u/10 pixels for a packet
+of u counts: 1 for 1, 20 for 10, 120 for 30, 400 for 60. With one gain the loop
+threw the cursor from edge to edge and never came to rest.
+
+MAME_CTL_ACCEL=<k> says so: pixels = u + k*u*u, u = counts * MAME_CTL_GAIN_X/Y.
+A step is then sized by the inverse of the curve, rounded down, and the gain is
+not learned.
+
+--- a/src/osd/modules/ctlsock/ctlsock.cpp	2026-12-28 15:11:00.285700023 +0000
++++ b/src/osd/modules/ctlsock/ctlsock.cpp	2026-12-28 15:11:00.288700055 +0000
+@@ -571,6 +571,11 @@
+ 			m_gy0 = 1.0;
+ 		m_gx = m_gx0;
+ 		m_gy = m_gy0;
++		// A guest that accelerates: pixels = u + ACCEL * u * u, with u = counts * GAIN.
++		// With it set, a step is sized by the inverse and the gain is not learned.
++		m_acc = env_double("MAME_CTL_ACCEL", 0.0);
++		if (!(m_acc > 0.0) || m_acc > 10.0)
++			m_acc = 0.0;
+ 		m_rehome_px = env_long("MAME_CTL_REHOME_PX", 0);
+ 		if (m_rehome_px < 0)
+ 			m_rehome_px = 0;
+@@ -2625,8 +2630,8 @@
+ 		}
+ 		m_last_cx = cx;
+ 		m_last_cy = cy;
+-		m_infl_x += double(cx) * m_gx;
+-		m_infl_y += double(cy) * m_gy;
++		m_infl_x += counts_to_px(cx, m_gx);
++		m_infl_y += counts_to_px(cy, m_gy);
+ 		move_paced(cx, cy);
+ 		trace("closed act=step r=%d,%d err=%d,%d c=%d,%d infl=%.1f,%.1f g=%.2f,%.2f w=%d",
+ 				int(rpx), int(rpy), int(ex), int(ey), int(cx), int(cy),
+@@ -2814,7 +2819,14 @@
+ 	{
+ 		if (std::abs(eff) <= m_dead)
+ 			return 0;
+-		long c = long(std::trunc(double(eff) / (g * m_gain_margin)));
++		long c;
++		if (m_acc > 0.0)
++		{
++			double const u = (std::sqrt(1.0 + 4.0 * m_acc * std::abs(double(eff))) - 1.0) / (2.0 * m_acc);
++			c = long(std::trunc(std::copysign(u / g, double(eff))));
++		}
++		else
++			c = long(std::trunc(double(eff) / (g * m_gain_margin)));
+ 		if (c == 0)
+ 			c = (eff > 0) ? 1 : -1;  // sub-gain residue: one count is the
+ 			                         // smallest motion the wire can express
+@@ -2823,6 +2835,12 @@
+ 		return std::max(-m_move_step, std::min(m_move_step, c));
+ 	}
+ 
++	double counts_to_px(long c, double g) const
++	{
++		double const u = double(c) * g;
++		return u + m_acc * u * std::abs(u);
++	}
++
+ 	// Per-axis sign-reversal counter behind the oscillation latch.
+ 	static bool osc_latch(long c, int &lastsign, int &flips)
+ 	{
+@@ -2843,7 +2861,7 @@
+ 	// So g rises fast and falls slowly.
+ 	void learn_gain(char ax, long c, long d, bool lo_edge, bool hi_edge, double &g)
+ 	{
+-		if (std::abs(c) < GAIN_MIN_COUNTS)
++		if (m_acc > 0.0 || std::abs(c) < GAIN_MIN_COUNTS)
+ 			return;
+ 		if (lo_edge || hi_edge)
+ 			return;  // the guest clamped: a lower bound, not a measurement
+@@ -3488,6 +3506,7 @@
+ 	bool m_enabled = false;
+ 	bool m_trace = false;
+ 	long m_move_step = 120;
++	double m_acc = 0.0;
+ 	double m_move_window = 0.04;
+ 	double m_key_hold = 0.10;
+ 	double m_key_gap = 0.05;

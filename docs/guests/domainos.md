@@ -13,7 +13,7 @@ way: it has no boot-menu program of its own, and the exhibit is the vendor's
 own **Display Manager**, driven by function keys, not a typed command.
 
 **The Machine:** Domain/OS's Display Manager (DM) has no overlapping-window
-manager and, on this station, no working pointer — function keys ARE the
+manager — function keys ARE the
 interaction. `F1` opens a `Command:` bar at the bottom of the screen where a
 visitor can start a shell pad (`cp /com/sh`) or a live process display
 (`cp /com/pst`); `F11` aborts back to input; `F6` clears the command line;
@@ -67,15 +67,23 @@ drawshm capture target on this driver; the layout's own "XGA Screen
 not the layout name's advertised 1024×768.
 
 ## §Keyboard
-The Apollo keyboard is a **1200-baud serial device**, not a CPU-scanned
-matrix — `MAME_CTL_KEY_EXCL` (the pacing knob the `samcoupe`/`apple2e`
-matrix-scan stations depend on) does not apply here.
+The Apollo keyboard is a **1200-baud serial device**. Domain/OS puts it in the mode
+where it sends a code when a key goes down (`4e`), one when it comes up (`ce`), and
+`7f` while it is held, the first after 35 ms.
 
-MEASURED, framebuffer-verified this session: **180 ms per key EDGE** is the
-pacing that lands clean. At the module's default 80 ms, the Shift key lands
-one character late — `echo Apollo DN3500 Domain/OS SR10.4.1` arrived as
-`APollo dN#500 - dOmain/Os sr!0.4.1`. At ~180 ms per edge the same line typed
-byte-perfect, twice.
+**Fast typing (2026-12-28).** `MAME_CTL_KEY_EXCL=:kbd:keyboard`, hold 60, gap 20,
+`SH_KEY_MOD_LEAD_MS=15`. A 58-character line with 24 shifted ones came out exact at
+4, 8, 10, 12 and 14 characters a second, with each key overlapping the next, with
+Shift let go before its key, and sent in one burst. Three faults were behind it:
+
+- Without EXCL a key waited only for its own hold and gap, so the next key overtook
+  it: `hello` became `helol`. EXCL keeps every edge in the order it came.
+- The keyboard scans its keys by number every 5 ms, Shift last. A Shift that moved in
+  the same scan as its key was sent after it, and landed on the next letter. The lead
+  puts it in an earlier scan.
+- After about three keys that came up before their first `7f`, Domain/OS sets the
+  keyboard up again (`ff 10`, `ff 12 21`, `ff 01`), and the keys of that half second
+  are lost. A hold of 30 ms did this, 45 and 60 did not. Why it does so is not known.
 
 **The keyboard answers as a US one; the station has no charMap (2026-10-05).**
 At bring-up the shifted number row was measured as DEC-style (shift-2 `"`,
@@ -87,11 +95,17 @@ every US key bare and shifted at its US position, 2026-10-05): bare
 `-=[];'`,./` and, where Shift landed, `_+"~>?!$^&(` all came out as on a US
 board. So the charMap and `SH_KEY_MAP` are removed rather than rewritten, and
 `keyboard.physical` stays off: the visitor's keys already reach the guest at
-their US positions, which is right here. The same run lost Shift on about half
-the shifted keys (`@` as `2`, `{` as `[`, `:` as `;`), the open Shift problem
-under §Open, so `\` `|` `{` `}` `<` `@` `#` `%` `*` `)` were not seen as
-themselves and are not proven either way. Evidence:
+their US positions, which is right here. Evidence:
 `/data/vms/streamhost/stations/domainos/evidence/physical-charmap-2026-10-05/`.
+
+**The Apollo's own keys (2026-12-28).** On a double key the lower word is the plain
+press and the upper one needs Shift: F1 is CMD and Shift+F1 opens a SHELL, F11 is
+EXIT. `mame-apollo-kbd-mouse-keys.patch` gives the emulator what it had no field
+for, and the keymap puts it on scancodes no PC key uses: F0 to F9 on `0x64` to
+`0x6d`, DELETE on `0x6e`. The number pad types digits. Seen on the picture: the pad,
+its Enter, DELETE, and `` \ | ` ~ ' " ! @ # ^ : [ ] ``. F0 to F9 do nothing until the
+Display Manager is told what they mean: after `kd f1 es 'one' ke` F1 typed `one`, and
+F9 likewise. `0x2b` is now the backslash key; before, it typed `#` and `'`.
 
 MAME names Backspace, Tab and Return all `"Unnamed Key"` on this driver, so
 the daemon's name-only KEY lookup sent Backspace for every Enter — fixed by
@@ -99,23 +113,32 @@ the daemon's name-only KEY lookup sent Backspace for every Enter — fixed by
 `scripts/dev/mame-keymap.py` (see §Traps).
 
 ## §Pointer
-`stream.pointer.transport` is `none`, exactly as `apple2e` and `samcoupe`
-ship — but here the cause is **proven, not suspected**, and the next step is
-known. In `apollo_kbd.cpp`, `kbd_scan_timer()` only calls `read_mouse()` when
-`m_mode != KBD_MODE_0_COMPATIBILITY`; a gdb `dprintf` on
-`apollo_kbd_device::set_mode` recorded **zero** hits across a full boot,
-login and mouse-count burst, so the emulated keyboard never leaves
-compatibility mode and the mouse ports are never sampled. The ctlsock module
-applies pointer counts correctly (`STAT` shows them) — nothing moves because
-nothing is read. The unlock, read out of `rcv_complete()`: Domain/OS must
-send the keyboard the two bytes `0xFF 0x01` to reach
-`KBD_MODE_1_KEYSTATE`; `read_mouse()` then self-promotes to
-`KBD_MODE_2_RELATIVE_CURSOR_CONTROL` on the first motion. A likely trigger is
-the DM's own pointer init, which never runs on this disk — the DM prints
-`(CMDF) user_data/startup_dm.191 - name not found` on every boot. **Next
-step**: find or compose a `startup_dm` that completes the DM's own pointer
-init, or send `0xFF 0x01` directly from the daemon before handing off to the
-guest.
+Absolute since 2026-12-28. The visitor's place is stated as `MOVEA`, and the
+ctlsock module sends mouse counts until the guest's own cursor is there. It takes
+three things, all in the station's binary or fixture:
+
+- **The mouse packets.** `apollo_kbd.cpp` read the mouse only outside
+  compatibility mode, and Domain/OS never leaves that mode. The packet for it
+  (`0xdf`, buttons, dx, dy) was already written and never sent;
+  `mame-apollo-kbd-mouse-keys.patch` removes the gate. One packet each 50 ms: that
+  is the 1200-baud line, not the emulator.
+- **Where the cursor is.** The Display Manager keeps it in main memory, x then y,
+  16-bit big-endian, at `0x119FA4` from the start of RAM. The number belongs to the
+  golden: after a new disk or a cold boot, find it again. `SAVEST` with the cursor
+  in six known places, unpack the files (32-byte header, then zlib) and look for the
+  one word that follows; MAME keeps RAM as little-endian 32-bit words, so x reads
+  at `0x119FA6`. `CUR` on the control socket shows what the module reads.
+- **The acceleration.** u counts in a packet move the cursor u + u²/10 pixels.
+  `MAME_CTL_ACCEL` (`mame-ctlsock-accel.patch`) sizes each step by the inverse. With
+  the one learned gain the loop had before, the cursor ran from edge to edge.
+
+Measured on the published picture, eleven targets: the arrow's tip is within 1 px,
+except where the guest itself stops it (7 px from the left edge, 14 px from the
+bottom). A move across the screen takes about half a second.
+
+Left drag on a window's edge or corner resizes it. The middle button brings the
+window to the front. The right button switched the pad's Hold mode on in the one
+place it was tried.
 
 ## §Traps
 Three walls this station cost, and their fixes:
@@ -227,21 +250,9 @@ then Return. They replace a `demoProgram` that typed the same lines without
 `F1`, into a read-only pad, and so did nothing.
 
 ## §Open
-- **Shift and overlapping keys (2026-10-04, not fixed).** With `F1` first and
-  the typists' shape (Shift and its key back to back), the old binary and a
-  build with a 10 ms modifier lead both lost Shift on many characters
-  (`PRINT` as `priNT`/`PrinT`, `*` as `8`). Keys pressed while the previous
-  one is still down reorder: `the quick brown fox` arrived as `the quick rbwon
-  fox ujpms`. The rigs ran at 0.66 to 0.79 of real time against the live
-  station's 0.838, below its own speed, so these runs do not measure the lead.
-  Nothing was shipped: the live binary and env are unchanged. Evidence:
-  `/data/vms/streamhost/stations/domainos/evidence/shift-lead-2026-10-04/`.
-- **No charMap**: the keyboard answers as a US one on this build (§Keyboard,
-  2026-10-05). The Shift losses above leave `\ | { } < @ # % * )` unproven.
+- **No charMap**: the keyboard answers as a US one (§Keyboard).
 - **`labctl type` does not reach this guest**: its text goes in as one `POST`,
   and nothing arrives. Single key edges (`KEY`, as the daemon sends them) work.
-- **Pointer**: proven root cause, proven unlock mechanism, not yet
-  implemented — see §Pointer above.
 - **Clock, and the disk's shelf life**: the guest's calendar reads a day in 2003
   (a side effect of the CALENDAR-halt fix in §Traps) and shows in the process
   display — cosmetic. What is not cosmetic is that a composed disk's CALENDAR
@@ -274,10 +285,7 @@ then Return. They replace a `demoProgram` that typed the same lines without
 ## Build status (2026-09-09)
 - Host-native from day one (Rule 13) — no bridge kiosk was built for this
   station.
-- Keyboard: verified on the framebuffer at 180 ms/edge pacing, byte-perfect;
-  the DEC-style shifted number row and the missing `@`/`^` keys are
-  documented above, not yet reflected in a fleet-wide keymap change.
-- Pointer: OPEN, ships keyboard-only, `pointer.transport: "none"`, cause and
-  unlock both proven (see §Pointer).
+- Keyboard: exact at 14 characters a second, Shift included (§Keyboard).
+- Pointer: absolute since 2026-12-28 (see §Pointer).
 - Checkpoint: mechanism proven, capture pending the parallel checkpoint
   stream — see §Checkpoint.

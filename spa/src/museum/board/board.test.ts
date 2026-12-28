@@ -32,7 +32,7 @@ const DEAF: Record<string, RegExp> = {
   daybreak: /^(Numpad\w+|print|pad\.comma)$/, medley: /^(stop|center|print|NumpadDecimal|pad\.comma)$/, pdp11: /^(setup|Break|scroll)$/, its: /^(Break|scroll|repeat|copy|blank\.\d)$/,
   multics: /^(clear|F\d+|transmit|print|auto\.lf|local|erase\.page|tab\.set|(char|line)\.edit|seg\..*|text|attribute|blank\.\d)$/, mvs38: /^(blank\.1|blink|ident|click)$/,
   crayconsole: /^(Break|CapsLock|print|send\..*|back\.tab|tab\..*|line\..*|page\..*|char\..*|clear|protect|block|write\.protect|blank|prog\.[ab])$/,
-  domainos: /^(f\d|kp.*|delete|repeat|backslash|box\.left)$/,
+  domainos: /^repeat$/,
   besm6: /^(off|on|print|mp|par|ul|blink|erase|[di][lc]|etx|repeat|lock|Home)$/, pdp1: /^margin\.[lr]$/, pdp7: /^(here|repeat|Break)$/,
 };
 const PHONE = { wide: 390, high: 844 };
@@ -286,8 +286,8 @@ describe('keys of the Apollo', () => {
     const board = boardFor('domainos')!;
     expect(board.full.keys).toHaveLength(106);
     const sender = board.sender(() => control);
-    for (const id of ['shell.cmd', 'next.window', 'pop']) { sender.press(id); sender.release(id); }
-    expect(sent).toEqual(['+F1', '-F1', '+Insert', '-Insert', '+Delete', '-Delete']);
+    for (const id of ['shell.cmd', 'next.window', 'pop', 'f0', 'f9', 'delete']) { sender.press(id); sender.release(id); }
+    expect(sent).toEqual(['+F1', '-F1', '+Insert', '-Insert', '+Delete', '-Delete', '+ffca', '-ffca', '+f8', '-f8', '+20ac', '-20ac']);
   });
 });
 

@@ -12,8 +12,8 @@ facts:
 hero: /posters/qnx/desktop.webp
 images:
   - src: /posters/qnx/desktop.webp
-    alt: A pale blue desktop with a large spiral like a shell, and a grey strip of menus down the right side
-    caption: The bars at the lower right show how busy the computer is and how full its memory is.
+    alt: A pale blue desktop with an empty text editor, and a grey strip of menus down the right side
+    caption: Click a program in the strip on the right to start it. The bars lower down show how busy the computer is and how full its memory is.
 ---
 
 You may have used QNX without knowing it. It's an operating system for things that don't look like computers, such as factory machines, medical equipment and cars, and in 2011 alone it went into more than nine million car units, by its maker's count. It could also run an ordinary PC, with the desktop you see here, called Photon.

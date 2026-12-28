@@ -12,8 +12,8 @@ facts:
 hero: /posters/sculpt/desktop.webp
 images:
   - src: /posters/sculpt/desktop.webp
-    alt: A dark blue screen with small labelled boxes, some joined by lines, and the word Genode at the lower right
-    caption: The map with the program menu closed. The box called usb will tell you how much memory it uses.
+    alt: A dark blue screen with small labelled boxes joined by lines, and an open menu of thirteen programs
+    caption: The boxes are the parts of the running system. Tick a program in the menu and it's added to them.
 ---
 
 The boxes and lines behind the menu are a map of this operating system while it runs. Tick Asteroids, and a new box joins the map a few seconds before the game opens. Untick it and the box goes away.

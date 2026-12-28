@@ -28,4 +28,4 @@ The model you see here came out in 1988. With a disk and a 19-inch colour screen
 
 The Apollos in an office were on the same network, and each had a name. If Tom had a drawing on his computer that you needed, you opened it from your own desk as you would open any file, but with the name of his computer in front. This one is alone on its network.
 
-The real machine had a mouse too, but the museum hasn't got it to work, so here you use the keyboard. The windows are called pads. A pad keeps everything its program has written, so until you close it you can scroll back to the very first line.
+The mouse has three buttons. To change the size of a window, drag its edge with the left one. A click with the middle one brings a window to the front. The windows are called pads, and a pad keeps everything its program has written. Until you close it, you can scroll back to the very first line.

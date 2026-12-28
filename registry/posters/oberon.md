@@ -12,8 +12,8 @@ facts:
 hero: /posters/oberon/desktop.webp
 images:
   - src: /posters/oberon/desktop.webp
-    alt: An empty grey area on the left, and on the right two windows of text, System.Log above System.Tool
-    caption: The long list at the lower right is the nearest thing to a menu.
+    alt: A light grey screen divided into two columns, with an empty text and an empty picture on the left, and two lists of text and a set of drawing tools on the right
+    caption: A letter and a picture, both empty, with the drawing tools at the lower right. The long list above the tools is the nearest thing to a menu.
 ---
 
 Niklaus Wirth, the Zurich professor who created the programming language Pascal, spent part of 1985 at a research laboratory in California. While he sat drawing chips on one of the most advanced computers of the time, his colleague Jürg Gutknecht kept coming in through the open door, frustrated, with a chocolate bar in his hand. Gutknecht was trying to write a program for the same computer. Its operating system was enormous and there was little to read about it, and when the two of them asked the designers, they often couldn't understand the answers.

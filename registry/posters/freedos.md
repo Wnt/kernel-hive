@@ -12,8 +12,8 @@ facts:
 hero: /posters/freedos/desktop.webp
 images:
   - src: /posters/freedos/desktop.webp
-    alt: A text menu headed FreeDOS 1.3, Retro Games, with a numbered list of eight games
-    caption: An earlier menu. The list has changed since this picture was taken.
+    alt: A text menu in grey letters headed FreeDOS 1.3, Retro PC, with seven numbered games and six choices with a letter
+    caption: The menu you start from. Press a number for a game, or a letter for something else, such as W to write.
 ---
 
 Computers without Windows are often sold with FreeDOS on them. Hein-Pieter van Braam bought a laptop like that from HP in 2022 and wondered why it took so long to start. He looked at what was on the disk. The laptop was starting Linux, which logged itself in and opened an emulator, a program that imitates a whole computer, and FreeDOS was running inside that. The one in front of you runs in the same emulator.

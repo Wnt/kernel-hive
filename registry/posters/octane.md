@@ -12,7 +12,7 @@ facts:
 hero: /posters/octane/desktop.webp
 images:
   - src: /posters/octane/desktop.webp
-    alt: An empty blue-grey desktop with a small menu in the upper left corner and a column of icons, most with a green cube, down the right edge
+    alt: A blue-grey desktop with a small menu in the upper left corner, a chat list below it and a column of icons down the right edge
     caption: The icons with a green cube start programs from a CD made to show what an Octane could do.
   - src: /posters/octane/intro.webp
     alt: A window with a cube made of bent pipes, flames inside it, and the word Octane in fiery letters above

@@ -12,8 +12,8 @@ facts:
 hero: /posters/aros/desktop.webp
 images:
   - src: /posters/aros/desktop.webp
-    alt: A grey-blue desktop with a pattern of waves and the word aros, and a grey text window over some icons
-    caption: The grey window is the shell, where you type commands. It's closed when you arrive.
+    alt: A grey-blue desktop with a pattern of waves and the word aros, two columns of small icons and a thin white bar along the top
+    caption: Hold down the right mouse button and the white bar at the top turns into menus, as on an Amiga.
 ---
 
 Volunteers have been writing AROS since 1995. It's a free operating system that runs on ordinary PCs, among other computers, and is meant to be compatible with the Amiga's. The copy you see was built in July 2026.

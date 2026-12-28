@@ -12,8 +12,8 @@ facts:
 hero: /posters/ubuntu/desktop.webp
 images:
   - src: /posters/ubuntu/desktop.webp
-    alt: A plain brown desktop with the word ubuntu at the lower right, two icons at the left and light grey bars at the top and bottom
-    caption: The ramdisk is a part of the computer's memory that Ubuntu uses like a disk.
+    alt: A brown desktop with a chat program's login window, icons for a word processor, a spreadsheet and the GIMP, and light grey bars at the top and bottom
+    caption: Gaim, the chat program, signs in by itself. The four small squares at the lower right are four desktops, and you can switch between them.
 ---
 
 Some of the first users of Ubuntu got a photograph of people instead of this brown desktop. It's a free operating system, used in place of Windows, and a week before its first release in 2004 a trial version went out with young models on the login screen. A "calendar" could bring a new picture to the desktop every month.

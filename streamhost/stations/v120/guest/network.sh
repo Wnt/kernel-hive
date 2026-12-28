@@ -1,5 +1,5 @@
 #!/bin/sh
-# In the guest, as root, 1 of 4: static retronet address, name service, printer hpm477.
+# In the guest, as root, 1 of 6: static retronet address, name service, printer hpm477.
 N=sunfire
 IP=10.99.0.204
 rm -f /etc/dhcp.hme0 /etc/defaultrouter

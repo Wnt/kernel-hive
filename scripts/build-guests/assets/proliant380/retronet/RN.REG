@@ -1,0 +1,12 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Print\Monitors\Standard TCP/IP Port\Ports\IP_10.99.0.50]
+"Protocol"=dword:00000001
+"Version"=dword:00000001
+"HostName"=""
+"IPAddress"="10.99.0.50"
+"HWAddress"=""
+"PortNumber"=dword:0000238c
+"SNMP Community"="public"
+"SNMP Enabled"=dword:00000000
+"SNMP Index"=dword:00000001

@@ -1,6 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2006,SC2196 # Solaris 9: its Bourne shell has no $() and its /usr/bin/grep no -E
-# 4 of 4: close what lets others in. The desktop keeps ttdbserverd, cmsd, rstatd and the font server.
+# 4 of 6: close what lets others in. The desktop keeps ttdbserverd, cmsd, rstatd and the font server.
 f=/etc/inet/inetd.conf
 cp $f /tmp/i
 egrep '^#|^100083/|^100068/|^rstatd/|^fs[ 	]' /tmp/i >/tmp/j
