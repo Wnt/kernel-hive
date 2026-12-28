@@ -32,6 +32,9 @@ station=$1 name=$2
 shift 2
 out=/data/vms/sandbox/paper-guides/$station
 mkdir -p "$out"
+# A newer station-drive.py laid beside the pictures is used before the deployed one.
+drive=/data/vms/sandbox/paper-guides/station-drive.py
+[ -e "$drive" ] || drive=/data/kernel-hive/scripts/dev/station-drive.py
 awake=/run/guide-try
 mkdir -p "$awake"
 # Lock 8 is this station's own, held to the end of the call; 9 is only held while a turn is given.
@@ -99,7 +102,7 @@ step() {
   if [ $# -gt 0 ]; then
     # The lease of the step before is given back only when its last key has gone.
     for turn in 1 2 3 4 5 6 7 8 9 last; do
-      said=$(python3 /data/kernel-hive/scripts/dev/station-drive.py "$station" --reason 'trying its paper guide' -- "$@" 2>&1 8>&- 9>&-) && break
+      said=$(python3 "$drive" "$station" --reason 'trying its paper guide' -- "$@" 2>&1 8>&- 9>&-) && break
       if [ "$turn" = last ] || [[ $said != *REFUSED* ]]; then
         echo "$said" >&2
         return 1

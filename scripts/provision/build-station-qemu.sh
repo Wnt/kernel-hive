@@ -50,9 +50,9 @@ NAMES="station rhapsody beos oberon os213 cirrusfix cirrusfix2 ppc-fast ppc-s3 m
 SOURCE="" COMMIT="" TARGET="" EXTRA="" FLAGS=""
 recipe() {
   case "$1" in
-    station) SOURCE=pve TARGET=x86_64 EXTRA="0001 0002 0003" ;;
+    station) SOURCE=pve TARGET=x86_64 EXTRA="0001 0002 0003 0025" ;;
     rhapsody) SOURCE=fork COMMIT=c5449c80f228befd48de08df7dc7ea598730d2fb TARGET=i386 EXTRA="0006" FLAGS="$SMALL_FLAGS --enable-kvm" ;;
-    beos) SOURCE=fork COMMIT=c5449c80f228befd48de08df7dc7ea598730d2fb TARGET=x86_64 FLAGS="$FORK_FLAGS --disable-opengl" ;;
+    beos) SOURCE=fork COMMIT=c5449c80f228befd48de08df7dc7ea598730d2fb TARGET=x86_64 EXTRA="0025" FLAGS="$FORK_FLAGS --disable-opengl" ;;
     oberon) SOURCE=fork COMMIT=72825889f8b1aaafecf2f1e4bb30188776cf031a TARGET=x86_64 EXTRA="0021" FLAGS="$FORK_FLAGS --disable-opengl" ;;
     os213) SOURCE=fork COMMIT=72825889f8b1aaafecf2f1e4bb30188776cf031a TARGET=x86_64 FLAGS="$SMALL_FLAGS" ;;
     # The package's source once more; nt4's ISA Cirrus checkpoint needs 0005, nt351's must not have it.

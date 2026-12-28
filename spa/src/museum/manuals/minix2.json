@@ -1,42 +1,27 @@
 {
-  "title": "MINIX 2.0.4",
-  "subtitle": "The teaching Unix",
+  "title": "MINIX",
+  "subtitle": "MINIX 2, the teaching Unix",
   "pages": [
     {
-      "heading": "An operating system you can read",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "Andrew Tanenbaum wrote MINIX so that students could read a whole operating system. Its source is here. You are already logged in as root; the prompt is #."
+          "p": "Grey lines about the start of the computer. After the last #, a small line blinks: there you type orders to the computer, one in a line. Press Enter after each, and read the answer."
         },
         {
-          "type": [
-            "ls /usr/src",
-            "ls /usr/src/kernel",
-            "head -40 /usr/src/kernel/proc.c"
+          "task": "Write your name large"
+        },
+        {
+          "steps": [
+            "Type banner, a space and a short name in capitals, such as banner ANNA.",
+            "Press Enter."
           ]
         },
         {
-          "p": "The last one opens the heart of the kernel: the part that decides which program runs next."
+          "done": "Your name stands on the screen in very large letters."
         },
         {
-          "keys": [
-            [
-              "Delete",
-              "Stops a command; Ctrl+C does not"
-            ],
-            [
-              "Ctrl+D",
-              "End of what you are typing"
-            ],
-            [
-              "more file",
-              "Reads page by page; q leaves"
-            ],
-            [
-              "man ls",
-              "The manual page for ls"
-            ]
-          ]
+          "note": "Stuck? Press Delete (on a Mac fn and delete): that stops what is running, and # comes back."
         }
       ]
     },
@@ -44,79 +29,67 @@
       "heading": "Write a letter",
       "blocks": [
         {
-          "p": "MINIX has its own small screen editor, mined. Give it the name of your letter:"
+          "p": "The writing program is called mined. Begin where # is the last thing on the screen."
         },
         {
-          "type": [
-            "mined letter.txt"
+          "steps": [
+            "Type mined letter.txt and press Enter. An empty screen comes.",
+            "Write your letter. Enter begins a new line.",
+            "Finished? Hold Ctrl and press X.",
+            "After Save? (y/n) press y. The letter is kept, and # comes back.",
+            "Type cat letter.txt and press Enter."
           ]
         },
         {
-          "p": "An empty page opens. Just write; Enter begins a new line, and the arrow keys move about."
-        },
-        {
-          "keys": [
-            [
-              "Ctrl+W",
-              "Writes the letter to the disk"
-            ],
-            [
-              "Ctrl+X",
-              "Leaves the editor"
-            ],
-            [
-              "cat letter.txt",
-              "Shows the letter"
-            ],
-            [
-              "mined letter.txt",
-              "Opens it again"
-            ]
-          ]
+          "done": "Your letter appears on the screen."
         }
       ]
     },
     {
-      "heading": "Write a C program",
+      "heading": "Watch cells live and die",
       "blocks": [
         {
-          "p": "The compiler is here too. Type the program straight into a file:"
+          "p": "This is the Game of Life. Every star is a cell: with too few or too many neighbours it dies. Begin where # is the last thing on the screen."
+        },
+        {
+          "steps": [
+            "Type life and press Enter.",
+            "Watch. Nobody plays: the cells go on by themselves.",
+            "To stop, press Delete (on a Mac fn and delete)."
+          ]
+        },
+        {
+          "done": "Stars move, grow and vanish. After Delete, # comes back at the bottom."
+        }
+      ]
+    },
+    {
+      "heading": "Write a program",
+      "blocks": [
+        {
+          "p": "You write a program of one line in the language C, and the computer runs it. Begin where # is the last thing on the screen."
+        },
+        {
+          "steps": [
+            "Type the first two lines below, each with Enter. No answer comes yet.",
+            "Hold Ctrl and press D. The # comes back.",
+            "Type the third line and press Enter. Two warnings come. They do no harm.",
+            "When # is back, type the last line and press Enter."
+          ]
         },
         {
           "type": [
             "cat > hello.c",
-            "main()",
-            "{",
-            "  printf(\"Hello from MINIX\\n\");",
-            "}"
-          ]
-        },
-        {
-          "steps": [
-            "Press Ctrl+D on an empty line.",
-            "Compile it and run it:"
-          ]
-        },
-        {
-          "type": [
+            "main() { printf(\"hello, world\\n\"); }",
             "cc hello.c",
             "./a.out"
           ]
         },
         {
-          "p": "The compiler gives two warnings about old habits. The program works all the same."
+          "done": "The computer prints hello, world. That was your program."
         },
         {
-          "keys": [
-            [
-              "ls -l",
-              "Files with sizes and dates"
-            ],
-            [
-              "cd /usr/src",
-              "Go there; cd alone goes home"
-            ]
-          ]
+          "note": "Something else? Begin again with the first line, and look at each sign."
         }
       ]
     }

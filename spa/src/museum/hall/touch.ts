@@ -12,6 +12,8 @@ const THICK = 0.012;
 /** And for a part behind a flap: the simple model has that shut, and it can bulge. */
 const DEEP = 0.08;
 
+export type Teller = (station: string, words: LampWords | null) => void;
+
 export class Touch {
   constructor(
     private exact: ExactModels,
@@ -72,12 +74,12 @@ export class Touch {
     return node ? [node] : [];
   }
 
-  /** Hears with it what each machine says of its lamps (useDriveSound.ts). */
-  onTell: ((station: string, words: LampWords | null) => void) | null = null;
+  /** Hear with it what each machine says of its lamps (useDriveSound.ts, usePrinterSound.ts). */
+  readonly tellers = new Set<Teller>();
 
   /** What the machine says of its lamps and drives; null when nobody listens to it any more. */
   tell(part: number, station: string, words: LampWords | null) {
-    this.onTell?.(station, words);
+    this.tellers.forEach((teller) => teller(station, words));
     const machine = this.find(part, station);
     if (machine && this.exact.tell(machine, words)) this.redraw();
   }
@@ -88,8 +90,13 @@ export class Touch {
     if (!machine) return null;
     // A drive is where its lamp is.
     const node = lamp === undefined ? null : this.exact.model(machine)?.getObjectByName(`lamp_${lamp}`);
+    return this.toPoint((node ?? machine.holder).getWorldPosition(new Vector3()));
+  }
+
+  /** The same for a point of the hall. */
+  toPoint(at: Vector3) {
     const { origin, direction } = this.ray(null);
-    const way = (node ?? machine.holder).getWorldPosition(new Vector3()).sub(origin);
+    const way = at.clone().sub(origin);
     const right = new Vector3(-direction.z, 0, direction.x).normalize();
     return { far: way.length(), right: way.normalize().dot(right) };
   }

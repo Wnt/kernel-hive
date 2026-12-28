@@ -62,6 +62,13 @@ describe('how a picture is drawn into the glass', () => {
     expect(star.key).not.toBe(one.key);
   });
 
+  it('darkens on the coloured screen of the Indigo2 only what is darker than a light grey around it', () => {
+    const [indigo2, one] = [lit('indigo2'), lit('freedos')];
+    expect(indigo2.text).toContain('totalEmissiveRadiance *= mix(1.0, pow(');
+    expect(indigo2.text).not.toContain('emissive * pow(');
+    expect(indigo2.key).not.toBe(one.key);
+  });
+
   it('keeps the corners of the raster inside the glass', () => {
     const share = Number(/\) - 0\.5\) \/ ([\d.]+)/.exec(lit('cdc6600').text)![1]);
     // blender/hq/machines/cdc6600_console.py: a picture 270 mm wide behind an opening of 132 mm radius;

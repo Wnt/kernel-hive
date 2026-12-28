@@ -4,3 +4,5 @@
   second machine waits, already started, and takes the first one's place in about two seconds. It
   used to take from 20 seconds to over a minute.
 - The VAX now rests when nobody types: it uses a tenth of the processor time it did.
+- IBM MVS 3.8j no longer logs its visitor off after an hour of rest: it once greeted people with a
+  logon screen in place of its menu.

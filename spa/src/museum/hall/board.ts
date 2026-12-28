@@ -13,7 +13,7 @@ export interface StandingBoard extends Board { group: Group; target: Mesh; face:
 const BEFORE_DOOR = 10.6;
 const BESIDE_LANE = 2.6;
 /** Room taken on the floor, the visitor's own width included. */
-export const BOARD_ROOM = 0.65;
+export const BOARD_ROOM = 0.58;
 const [WIDE, HIGH] = [0.72, 1.575];
 
 export function boardsOf(parts: TourPart[]): Board[] {

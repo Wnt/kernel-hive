@@ -236,3 +236,151 @@ fn stat_states_the_degraded_mode_and_the_golden_state() {
     );
     assert!(line.contains("golden-state=unknown"), "{line}");
 }
+
+/// The guest's X server, as much of it as the sink talks to. `answering` is
+/// what a restore of the guest takes away: the connection stays open and every
+/// packet is accepted, but no reply comes.
+struct FakeX {
+    display: String,
+    answering: Arc<AtomicBool>,
+    connections: Arc<AtomicU64>,
+}
+
+impl FakeX {
+    fn start() -> Self {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let fake = Self {
+            display: format!("127.0.0.1:{}", port - 6000),
+            answering: Arc::new(AtomicBool::new(true)),
+            connections: Arc::new(AtomicU64::new(0)),
+        };
+        let (answering, connections) = (fake.answering.clone(), fake.connections.clone());
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let n = connections.fetch_add(1, Ordering::AcqRel) + 1;
+                let (answering, connections) = (answering.clone(), connections.clone());
+                std::thread::spawn(move || {
+                    // Only the newest connection is ever answered again: the
+                    // restored guest does not know the older ones.
+                    let alive = move || {
+                        answering.load(Ordering::Acquire)
+                            && connections.load(Ordering::Acquire) == n
+                    };
+                    let _ = Self::serve(stream.unwrap(), alive);
+                });
+            }
+        });
+        fake
+    }
+
+    fn serve(mut s: std::net::TcpStream, alive: impl Fn() -> bool) -> std::io::Result<()> {
+        use std::io::{Read as _, Write as _};
+        use x11rb::protocol::xproto::{Screen, Setup};
+        use x11rb::x11_utils::Serialize as _;
+        s.read_exact(&mut [0; 12])?;
+        let mut setup = Setup {
+            status: 1,
+            protocol_major_version: 11,
+            resource_id_mask: 0x1f_ffff,
+            maximum_request_length: 0xffff,
+            roots: vec![Screen {
+                root: 7,
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        setup.length = ((setup.serialize().len() - 8) / 4) as u16;
+        if alive() {
+            s.write_all(&setup.serialize())?;
+        }
+        let (mut seq, mut at) = (0u16, [0u8; 4]);
+        loop {
+            let mut head = [0; 4];
+            s.read_exact(&mut head)?;
+            let len = usize::from(u16::from_ne_bytes([head[2], head[3]])) * 4;
+            let mut body = vec![0; len - 4];
+            s.read_exact(&mut body)?;
+            seq = seq.wrapping_add(1);
+            match head[0] {
+                41 => at.copy_from_slice(&body[16..20]),
+                38 if alive() => {
+                    let mut reply = [0u8; 32];
+                    reply[0] = 1;
+                    reply[1] = 1;
+                    reply[2..4].copy_from_slice(&seq.to_ne_bytes());
+                    reply[8] = 7;
+                    reply[16..20].copy_from_slice(&at);
+                    s.write_all(&reply)?;
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn sink(&self, paused: fn() -> bool) -> X11WarpSink {
+        let shared = shared(HEALTH_STARTING);
+        let (display, s2) = (self.display.clone(), shared.clone());
+        std::thread::spawn(move || worker::run(display, s2, LIMIT, paused));
+        X11WarpSink { shared }
+    }
+}
+
+const LIMIT: Duration = Duration::from_millis(300);
+
+fn until(what: &str, mut done: impl FnMut() -> bool) {
+    let t0 = Instant::now();
+    while !done() {
+        assert!(t0.elapsed() < Duration::from_secs(15), "never: {what}");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+/// The station `ubuntu`, 2026-12-28: after a restore nobody answered on the old
+/// connection, and the worker waited for a click's readback until the daemon
+/// was restarted.
+#[test]
+fn a_click_that_is_never_answered_costs_a_reconnect_not_the_pointer() {
+    let x = FakeX::start();
+    let sink = x.sink(|| false);
+    until("healthy", || sink.health() == SinkHealth::Healthy);
+    x.answering.store(false, Ordering::Release);
+    sink.try_pointer_abs(ev(1, 40, 50, true)).unwrap();
+    until("noticed", || sink.health() != SinkHealth::Healthy);
+    assert_eq!(sink.shared.edge_pending.load(Ordering::Acquire), 0);
+    assert_eq!(sink.shared.counters.gaveup.load(Ordering::Relaxed), 1);
+    x.answering.store(true, Ordering::Release);
+    until("healthy again", || sink.health() == SinkHealth::Healthy);
+    sink.try_pointer_abs(ev(2, 60, 70, true)).unwrap();
+    until("confirmed", || {
+        sink.shared.counters.confirmed.load(Ordering::Relaxed) == 1
+    });
+}
+
+/// Moves ask nothing, so the worker asks by itself.
+#[test]
+fn a_dead_connection_is_noticed_without_a_click() {
+    let x = FakeX::start();
+    let sink = x.sink(|| false);
+    until("healthy", || sink.health() == SinkHealth::Healthy);
+    x.answering.store(false, Ordering::Release);
+    until("noticed", || sink.health() != SinkHealth::Healthy);
+    x.answering.store(true, Ordering::Release);
+    until("healthy again", || sink.health() == SinkHealth::Healthy);
+}
+
+/// A paused guest is silent too, and its connection is still good.
+#[test]
+fn a_paused_guest_keeps_its_connection() {
+    static PAUSED: AtomicBool = AtomicBool::new(false);
+    let x = FakeX::start();
+    let sink = x.sink(|| PAUSED.load(Ordering::Acquire));
+    until("healthy", || sink.health() == SinkHealth::Healthy);
+    PAUSED.store(true, Ordering::Release);
+    std::thread::sleep(Duration::from_millis(200));
+    x.answering.store(false, Ordering::Release);
+    sink.try_pointer_abs(ev(1, 40, 50, true)).unwrap();
+    std::thread::sleep(LIMIT * 5);
+    assert_eq!(sink.health(), SinkHealth::Healthy);
+    assert_eq!(x.connections.load(Ordering::Acquire), 1);
+}

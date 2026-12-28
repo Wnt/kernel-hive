@@ -21,6 +21,8 @@ interface Trip {
 }
 
 export const EYE = 1.6;
+/** How far the eyes come down to what stands on a table, for one who bends over it so far. */
+const DOWN = { by: 0.42, over: 0.2 };
 const PACE = { walk: 2.8, run: 5.6 };
 const WALKING_FOV = 68;
 const smooth = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
@@ -189,7 +191,7 @@ export class Visitor {
   }
 
   place(camera: PerspectiveCamera) {
-    camera.position.set(this.at[0], EYE, this.at[1]);
+    camera.position.set(this.at[0], EYE - DOWN.by * smooth(this.ground.over(...this.at) / DOWN.over), this.at[1]);
     camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
     const fov = (2 * Math.atan(tallnessOf(this.fov, camera.aspect)) * 180) / Math.PI;
     if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }

@@ -245,4 +245,15 @@ describe('at a machine in the hall', () => {
     tap(200, 780, { pointerType: 'mouse' });
     expect(held.step.mock.calls).toEqual([[1], [-2]]);
   });
+
+  it('under a guide that has the page to itself a machine hears nothing, and nobody gets up', () => {
+    const { asked, fire, tap, sent, onLeave, onKeyboard } = sit();
+    asked.paused = true;
+    tap(50, 50);
+    tap(100, 500);
+    tap(100, 700);
+    fire('pointermove', 100, 75, { pointerType: 'mouse', buttons: 0 });
+    vi.advanceTimersByTime(300);
+    expect([sent, onLeave.mock.calls, onKeyboard.mock.calls]).toEqual([[], [], []]);
+  });
 });

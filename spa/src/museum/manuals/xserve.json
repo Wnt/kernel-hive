@@ -1,0 +1,82 @@
+{
+  "title": "Apple Xserve",
+  "subtitle": "Mac OS X Server 10.5, 2007",
+  "pages": [
+    {
+      "heading": "What you see",
+      "blocks": [
+        {
+          "p": "A server: a computer that works for others. The window in front lists the people who may use it. One click on a picture in the bottom row starts a program."
+        },
+        {
+          "task": "See what this server shows the world"
+        },
+        {
+          "steps": [
+            "Click Safari, the blue compass, the fourth picture from the left. Wait ten seconds.",
+            "Click This Server, the first words in the grey row above the page."
+          ]
+        },
+        {
+          "done": "A web page opens: Welcome to Mac OS X Server. The Xserve itself sends it out."
+        },
+        {
+          "note": "Stuck? Click the red button at the top left of a window. That window goes away, and nothing breaks."
+        }
+      ]
+    },
+    {
+      "heading": "Publish a web page of your own",
+      "blocks": [
+        {
+          "steps": [
+            "Click Terminal, the black square in the row at the bottom.",
+            "In its white window type these lines, Enter after each. Your own words may replace Hello from me."
+          ]
+        },
+        {
+          "type": [
+            "cd /Library/WebServer/Documents",
+            "echo Hello from me > hi.html",
+            "open http://localhost/hi.html"
+          ]
+        },
+        {
+          "steps": [
+            "Wait some ten seconds, then click Safari, the blue compass."
+          ]
+        },
+        {
+          "done": "Safari shows a white page with your words at the top left. The server is sending it."
+        },
+        {
+          "note": "No such file? Click Terminal and type the three lines again. Use only letters and spaces in your words."
+        }
+      ]
+    },
+    {
+      "heading": "Write a name in giant letters",
+      "blocks": [
+        {
+          "steps": [
+            "Click Terminal, the black square in the row at the bottom.",
+            "Type the line below, with your own name in place of Anna, and press Enter."
+          ]
+        },
+        {
+          "type": [
+            "banner -w 60 Anna"
+          ]
+        },
+        {
+          "steps": [
+            "Drag the blue bar at the window's right edge up to the top."
+          ]
+        },
+        {
+          "done": "The letters stand on their sides, one below the other, as for a long strip of paper."
+        }
+      ]
+    }
+  ]
+}

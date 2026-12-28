@@ -853,15 +853,21 @@ than a wrong answer on a frame carrying a glyph it had not been taught.
 
 Some stations cannot be driven naively:
 
-- **`SH_WARPD_BUTTONS=qemu` stations (win311, os2warp, templeos)** split the planes:
+- **`SH_WARPD_BUTTONS=qemu` stations (win95, os2warp)** split the planes:
   buttons ride the instant PS/2 path, motion rides a warpd agent over a serial
-  socket. `SH_WARPD_BUTTON_DELAY_MS` (80 ms on win311) makes the daemon *hold
+  socket. `SH_WARPD_BUTTON_DELAY_MS` (80 ms on os2warp) makes the daemon *hold
   each button* until the cursor has provably caught up — and **every reposition
   re-arms that hold**. That is why a clean tap releases with NO coordinates: the
   cursor is already there, and re-sending it only held every click open ~81 ms.
   It is also why pen HOVER is muted for the double-tap window after a contact —
   moves and buttons ride separate streams, so a queued hover sample was being
   applied between the two clicks, moving the cursor off the pixel.
+- **A pointer agent that is a program needs the guest to run it.** Windows 3.x
+  shares the processor only when the program in front lets go. Paintbrush, and
+  any program that follows the button in a loop of its own, does not: a stroke
+  sent through the serial agent left two dots, one where the button went down and
+  one where it came up. The cure is a mouse driver, which reports from the
+  interrupt: `streamhost/guest-agents/win311/khmouse`.
 - **A keystroke burst into win311 loses its OPENING characters.** Typing
   `the kernel hive` into Program Manager's Run dialog from the real SPA left the
   field reading `nel hive` / `nel h` / `nel hiv` across four separate recordings

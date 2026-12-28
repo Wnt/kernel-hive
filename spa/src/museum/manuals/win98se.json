@@ -5,15 +5,15 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A green desk with small pictures at the left. Each is a program. To start one, point at it with the mouse and press the left button twice, quickly: a double-click. The open window is a chat, and HiveBot has written to you." },
+        { "p": "A green desk with small pictures. A double-click on a picture starts its program. The open window is a chat with the robot HiveBot." },
         { "task": "Answer HiveBot" },
         { "steps": [
           "Click in the empty white box of the chat window. It may say Offline: write anyway.",
           "Type hello, and click Send below it.",
-          "A window Offline messages may open. That is normal: click OK, and your line goes all the same."
+          "Does a window Offline messages open? Click OK."
         ] },
-        { "done": "Your line stands in the upper box, and within half a minute HiveBot answers below it." },
-        { "note": "Stuck? The X at the top right corner closes a window; if asked to save changes, click No. The chat comes back with a double-click on HiveBot at the right." }
+        { "done": "Your line stands in the upper box, and HiveBot soon answers below it." },
+        { "note": "Stuck? The X at the top right closes a window. Double-click HiveBot at the right for the chat." }
       ]
     },
     {

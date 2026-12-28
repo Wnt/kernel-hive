@@ -25,7 +25,7 @@ lamp ([HQ-LIVE-PARTS.md](HQ-LIVE-PARTS.md)). While that lamp is lit the page let
 irregular intervals. Such a machine sounds like its drive, but the single steps are not the ones the guest made.
 
 The sounds start after the first press or key, as browsers demand. One button in the bar of the
-hall silences every sound of the museum: the drives, the machines themselves, the music of the Atari ST and the printers.
+hall silences every sound of the museum: the drives, the machines themselves, the music of the Atari ST and the printers ([PRINTER-SOUNDS.md](PRINTER-SOUNDS.md)).
 The choice stays in the browser (`museumSound.ts`, and `spa/src/three/hush.ts`, which a new source of sound must ask too).
 
 ## A kit
@@ -174,6 +174,7 @@ by its kind or year is an estimate, and so are its numbers.
 | Sony NEWS | fd0 | Sony drive | `ps1fd35` | derived | 3 ms a step | 1.22, 2600 |
 | Sony NEWS | hd | Seagate ST1480N | `hdddosbox` | derived | 4412 rpm, seeks 2.5 to 14 ms | 0.77, 970 |
 | SGI Indy | hd | SCSI disk of 1993 | `wd102aa` | derived | 5400 rpm, seeks 2 to 10.5 ms | 0.91, 860 |
+| SGI Indigo2 | hd | SCSI disk of 1993 | `hdddosbox` | derived | 5400 rpm, seeks 2.5 to 11 ms | 1.1, 2050 |
 | SGI O2 | hd | SCSI disk of 1996 | `deskstar` | derived | 7200 rpm, seeks 1 to 9 ms | 0.85, 2700 |
 | SGI O2 | cd | drive of 1996 | `cdrom` | derived | turns 1.02 times as fast | 0.91, 1130 |
 | SGI Octane | hd | SCSI disk of 1997 | `deskstar` | derived | 7200 rpm, seeks 1 to 8.5 ms | 1.04, 1370 |

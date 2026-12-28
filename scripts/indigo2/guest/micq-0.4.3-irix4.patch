@@ -1,0 +1,79 @@
+micq 0.4.3 for IRIX 4.0.5's own cc, after sources.sh has made every unsigned char a char.
+
+msg_queue.c: the gateway acknowledges a packet with SEQ1 only, so every message was sent six times.
+
+--- a/Makefile
++++ b/Makefile
+@@ -1,48 +1,4 @@
+-# Anyone who knows how to make Makefiles please help out.
+-# I have no clue but this appears to work fairly well
+-# be sure to use gmake
+-CC = gcc
+-CFLAGS = -O4 -Wall -DUNIX -DANSI_COLOR 
+-CFLAGS += -DMAX_CONTACTS=255
+-CFLAGS += -DUSE_MREADLINE
+-#CFLAGS += -DCOLOR_SCHEME_A
+-#CFLAGS += -DCOLOR_SCHEME_B
+-CFLAGS += -DENGLISH_LANG
+-#CFLAGS += -DSPANISH_LANG
+-#CFLAGS += -DDUTCH_LANG
+-#CFLAGS += -DGERMAN_LANG
+-#CFLAGS += -DSWEDISH_LANG
+-#CFLAGS += -DCHINESE_LANG
+-#CFLAGS += -DBRAZIL_LANG
+-#CFLAGS += -DRUSSIAN_LANG
+-#CFLAGS += -DITALIAN_LANG
+-#CFLAGS += -DUKRAINIAN_LANG
+-#CFLAGS += -DSERBOCROATIAN_LANG
+-# Uncomment the below line for humorous messages
+-#CFLAGS += -DFUNNY_MSGS 
+-# uncomment the line below for debuging info
+-#CFLAGS += -g
+-CLIBS = 
+-#uncomment the line below if your using Solaris
+-#CLIBS= -lnsl -lsocket
+-#uncomment the line below if your using MiNT
+-#CLIBS= -lsocket
+-#uncomment the line below if your using NeXT
+-#CFLAGS += -posix
+-OBJS =file_util.o icq_response.o micq.o msg_queue.o rus_conv.o sendmsg.o \
+-      server.o  ui.o util.o  util_ui.o mreadline.o mselect.o
+-      
+-HEADERS = datatype.h micq.h ui.h msg_queue.h mreadline.h mselect.h
+-#
+-all : micq
+-
+-re : clean all
+-
+-micq : ${OBJS} ${HEADERS} 
+-	${CC} ${CFLAGS} -o micq ${OBJS} ${CLIBS}
+-
+-${OBJS} : ${HEADERS}
+-
+-clean :
+-	rm -f ${OBJS}
+-
++# IRIX 4.0.5: char is unsigned here, so the sources say plain char for a byte
++CFLAGS = -O -DUNIX -DMAX_CONTACTS=255 -DUSE_MREADLINE -DENGLISH_LANG
++micq: FORCE ; cc $(CFLAGS) -o micq *.c
++FORCE:
+--- a/msg_queue.c
++++ b/msg_queue.c
+@@ -123,7 +123,8 @@
+    for (i = 0; i < queue->entries; i++)
+    {
+        queued_msg = msg_queue_pop();
+-       if (queued_msg->seq != seq)
++       /* kernel-hive: the museum's gateway repeats SEQ1 in its ack and leaves SEQ2 0 */
++       if ( ( ( queued_msg->seq ^ seq ) & 0xFFFF ) != 0 )
+        {
+            msg_queue_push( queued_msg );
+        }
+--- a/ui.h
++++ b/ui.h
+@@ -48,4 +48,4 @@
+ static void Verbose_Function( void );
+ static void Random_Function( SOK_T sok );
+ static void Random_Set_Function( SOK_T sok );
+-static void Show_Ignore_Status( void );
++void Show_Ignore_Status( void );

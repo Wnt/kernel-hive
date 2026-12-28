@@ -15,6 +15,7 @@ emulated printer that other machines reach over the network ([`hpm477.md`](../gu
 | the hall asks every 3 s while one is in the room | `spa/src/museum/useMachinePrints.ts` |
 | which model prints for which station, and on what paper | `spa/src/museum/hall/machinePrinters.ts`, `forms.ts` |
 | the paper: it comes out, it lies there, one takes it in hand | `spa/src/museum/hall/paperwork.ts`, `printout.ts` |
+| everybody in the room hears it print | [PRINTER-SOUNDS.md](PRINTER-SOUNDS.md) |
 | the visitor takes it along, to read anywhere and to lay in the office printer's scanner | `spa/src/museum/pocket.ts`, `Carried.tsx` |
 
 The Cray's keeper cuts its own printouts ([`CRAY-MACHINE.md`](CRAY-MACHINE.md)); from the web server on it is the same.

@@ -2,6 +2,9 @@
 // and on what paper. What they printed comes from /prints/<station> (docs/lab/MACHINE-PRINTERS.md).
 import { A4_WIDE, FANFOLD, FANFOLD_128, LETTER, NARROW, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
 
+/** A recording of printers/kits, `rate` times as fast; duller than `lid` hertz behind a cover. */
+export interface PrinterSound { kit: string; rate?: number; level?: number; lid?: number }
+
 interface Common {
   /** Whose printouts these are: `<station>`, or `<station>.<printer>` for a machine's second printer. */
   station: string;
@@ -16,8 +19,12 @@ interface Common {
   /** Said to whoever sits at the machine, and to those who stand in the room. */
   notes: [string, string];
 }
+interface Heard extends Common {
+  /** What it sounds like (docs/lab/PRINTER-SOUNDS.md). */
+  sound: PrinterSound;
+}
 /** Its mesh `paper` shows the end of a web that runs out of a slot, `out` long, so many inches a second. */
-export interface RollPrinter extends Common {
+export interface RollPrinter extends Heard {
   kind: 'roll';
   out: number;
   speed: number;
@@ -28,7 +35,7 @@ export interface RollPrinter extends Common {
   clear?: number;
 }
 /** Its mesh `paper` is the last sheet in a tray. */
-interface TrayPrinter extends Common {
+interface TrayPrinter extends Heard {
   kind: 'tray';
   /** The top of a page comes out first and lies nearest to who stands in front. */
   turned?: true;
@@ -36,11 +43,12 @@ interface TrayPrinter extends Common {
 /** A printing terminal: the machine's console, line by line. The paper is `high` long, with the last line
  *  `under` above its foot. It is the machine's mesh `paper`, or a part of the picture of the model that stands
  *  with it: `area` of that from the top left, as shares. */
-export interface ConsolePrinter extends Common { kind: 'console'; area?: [number, number, number, number]; high: number; under: number }
+export interface ConsolePrinter extends Heard { kind: 'console'; area?: [number, number, number, number]; high: number; under: number }
 /** A printout that is laid on the machine's table, `at` a place on it, in metres from the middle of its foot. It is
  *  not the server that has it, but the page. */
 export interface DeskPrinter extends Common { kind: 'desk'; local: true; at: [number, number, number]; turn: number }
-export type MachinePrinter = RollPrinter | TrayPrinter | ConsolePrinter | DeskPrinter;
+export type HeardPrinter = RollPrinter | TrayPrinter | ConsolePrinter;
+export type MachinePrinter = HeardPrinter | DeskPrinter;
 
 const inches = (millimetres: number) => (millimetres / 25.4) * 100;
 
@@ -53,6 +61,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: ROLL,
     out: Math.round(inches(420)),
     speed: 1200 / 60 / 6,
+    sound: { kit: 'motor', level: 0.5 },
     notes: ['Your printout is on the Gould printer by the wall', 'The CRAY is printing on the Gould printer'],
   },
   {
@@ -65,6 +74,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     area: [0, 0, 1, 1],
     high: inches(387.4),
     under: 100,
+    sound: { kit: 'serial', rate: 1.25 },
     notes: ['', ''],
   },
   {
@@ -77,6 +87,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     area: [6 / 2048, 6 / 2048, 1776 / 2048, 1231 / 2048],
     high: inches(262),
     under: inches(28),
+    sound: { kit: 'serial', rate: 0.85 },
     notes: ['', ''],
   },
   {
@@ -87,6 +98,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: FANFOLD,
     out: Math.round(inches(340)),
     speed: 2000 / 60 / 6,
+    sound: { kit: 'line2200', rate: 0.9, level: 1.2, lid: 3500 },
     notes: ['Your job is on the 3211 printer', 'The 3211 is printing a job from MVS'],
   },
   {
@@ -97,6 +109,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: FANFOLD,
     out: Math.round(inches(325.5)),
     speed: 1000 / 60 / 6,
+    sound: { kit: 'line1100', rate: 0.9, level: 1.2, lid: 5000 },
     notes: ['Your printout is on the 501 printer', 'The CDC 6600 is printing on its 501'],
   },
   {
@@ -108,6 +121,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(428)),
     speed: 1.2,
     down: true,
+    sound: { kit: 'line430', rate: 0.95, level: 1.2 },
     notes: ['Your listing is on the АЦПУ-128 printer', 'The BESM-6 is printing on its АЦПУ-128'],
   },
   {
@@ -118,6 +132,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: A4_WIDE,
     high: inches(223),
     under: 12,
+    sound: { kit: 'typebars' },
     notes: ['', ''],
   },
   {
@@ -130,6 +145,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(267.8)),
     speed: 1,
     clear: inches(10),
+    sound: { kit: 'starlc10', rate: 0.88 },
     notes: ['Your page is on the MPS-803 printer', 'The Commodore 64 is printing on its MPS-803'],
   },
   {
@@ -142,6 +158,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(279.4)),
     speed: 1,
     clear: inches(10),
+    sound: { kit: 'matrix80' },
     notes: ['Your page is on the CBM 4022 printer', 'The CBM 8032 is printing on its CBM 4022'],
   },
   {
@@ -154,6 +171,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(252)),
     speed: 1,
     clear: inches(31),
+    sound: { kit: 'matrix120' },
     notes: ['Your page is on the ImageWriter', 'The Macintosh is printing on the ImageWriter'],
   },
   {
@@ -162,6 +180,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     machine: 'xerox8044',
     users: ['star'],
     form: LETTER,
+    sound: { kit: 'laser', rate: 0.9, level: 0.7 },
     notes: ['Your document is in the tray of the laser printer', 'The Star is printing on the laser printer'],
   },
   {
@@ -172,6 +191,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     users: ['perq'],
     form: LETTER,
     turned: true,
+    sound: { kit: 'smalllaser', level: 0.7 },
     notes: ['Your page is in the tray of the laser printer beside you', 'The PERQ has printed a page'],
   },
   {
@@ -194,6 +214,10 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: FANFOLD,
     high: inches(330),
     under: inches(12),
+    sound: { kit: 'line430', rate: 0.75 },
     notes: ['', ''],
   },
 ];
+
+/** Those that print where they stand. A listing on a table was brought there. */
+export const HEARD_PRINTERS = MACHINE_PRINTERS.filter((printer): printer is HeardPrinter => printer.kind !== 'desk');

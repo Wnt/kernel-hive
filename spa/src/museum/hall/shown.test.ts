@@ -85,8 +85,17 @@ describe('a printing terminal', () => {
       for (let t = 0; t < 4; t += 1 / 60) moved += Number(paperwork.update(1 / 60));
       return moved;
     };
-    return { place, redraw, run };
+    return { place, redraw, run, paperwork };
   };
+
+  it('is heard while it types, and not for what it had typed before one came', () => {
+    const { paperwork, run } = typing();
+    expect(paperwork.printing(printer.station)).toMatchObject({ x: 0, y: 0, z: 0 });
+    run();
+    expect(paperwork.printing(printer.station)).toBeNull();
+    paperwork.show(printer.station, 'c', 'ANEW\n', false);
+    expect(paperwork.printing(printer.station)).toBeNull();
+  });
 
   it('has its lines drawn anew without being motion', () => {
     const { redraw, run } = typing();

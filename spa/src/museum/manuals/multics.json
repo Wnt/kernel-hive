@@ -3,95 +3,97 @@
   "subtitle": "MR12.8, Honeywell DPS-8/M",
   "pages": [
     {
-      "heading": "It is waiting for you to speak",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "Two lines and no question: Multics expects you to know what to say. Capital and small letters matter."
+          "p": "Two yellow lines. The computer waits for you to say who you are."
+        },
+        {
+          "task": "Go in and look around"
         },
         {
           "steps": [
-            "Click the screen and type the line below.",
-            "At the password question, type multics (it does not show)."
+            "Type login Repair with a capital R, and press Enter.",
+            "It asks Password: Type multics and press Enter. It does not show.",
+            "Wait for a line that begins with a single r. It means ready.",
+            "Type who and press Enter."
           ]
         },
         {
-          "type": [
-            "login Repair"
-          ]
+          "done": "You see who uses the computer. Repair is you."
         },
         {
-          "p": "When a line beginning with r and some numbers appears, the system is ready. The numbers are the time and what your command cost."
-        },
-        {
-          "keys": [
-            [
-              "#",
-              "Rubs out the letter before it"
-            ],
-            [
-              "@",
-              "Throws the line away"
-            ]
-          ]
-        },
-        {
-          "note": "Backspace does not work here: # is older. So lisr#t means list."
+          "note": "Stuck? For a wrong letter type #: it takes back the letter before it. Backspace does not."
         }
       ]
     },
     {
-      "heading": "Ask the ancestor of Unix",
+      "heading": "Work out a sum",
       "blocks": [
         {
+          "p": "Start after a line that begins with r. Does the last line begin with Load? Go in first, as on page 1."
+        },
+        {
+          "steps": [
+            "Type calc and press Enter. No answer comes: it waits for your sum.",
+            "Type 22/7 and press Enter.",
+            "Type q and press Enter to leave the calculator."
+          ]
+        },
+        {
+          "done": "The answer stands after a = sign, with more than forty figures."
+        },
+        {
+          "note": "The * key means times: 7*5."
+        }
+      ]
+    },
+    {
+      "heading": "Write a postcard",
+      "blocks": [
+        {
+          "p": "Start after a line that begins with r. Does the last line begin with Load? Go in first, as on page 1."
+        },
+        {
+          "steps": [
+            "Type qedx and press Enter. Type a and press Enter. Now you can write.",
+            "Write your lines, Enter after each. # takes a letter back; Backspace does not.",
+            "Type the four lines below, each with Enter. They end, keep, leave and show."
+          ]
+        },
+        {
           "type": [
-            "who",
-            "date_time",
-            "list"
+            "\\f",
+            "w postcard",
+            "q",
+            "print postcard"
           ]
         },
         {
-          "p": "You see who is logged in, the date, and your files, which Multics calls segments. Now make one of your own and list again: there are two."
+          "done": "Your postcard appears with its name and the date above it."
         },
         {
-          "type": [
-            "create postcard",
-            "list"
+          "note": "No answer comes until the last line. The first of the four is the backslash key and an f."
+        }
+      ]
+    },
+    {
+      "heading": "Ask for help",
+      "blocks": [
+        {
+          "p": "Start after a line that begins with r. Does the last line begin with Load? Go in first, as on page 1."
+        },
+        {
+          "steps": [
+            "Type help and press Enter. A text comes, and the question More help?",
+            "Type yes and press Enter for the next piece, or no to stop."
           ]
         },
         {
-          "keys": [
-            [
-              "who",
-              "Who is on the system"
-            ],
-            [
-              "help",
-              "The help system"
-            ],
-            [
-              "list",
-              "Your segments"
-            ],
-            [
-              "Ctrl+C",
-              "Interrupts"
-            ],
-            [
-              "release",
-              "After Ctrl+C: drop that work"
-            ],
-            [
-              "logout",
-              "Leave; the banner returns"
-            ],
-            [
-              ">  and  <",
-              "Path separator; the parent"
-            ]
-          ]
+          "done": "After no, the line that begins with r comes back."
         },
         {
-          "note": "If the ready line says level 2, something is on hold. Type release."
+          "note": "Finished with the computer? Type logout and press Enter. The two lines of the start come back."
         }
       ]
     }

@@ -69,8 +69,8 @@ fn only_a_local_display_has_a_socket_file() {
 
 #[test]
 fn only_a_display_on_another_host_has_a_tcp_address() {
-    assert_eq!(x11_remote("10.0.0.5:0"), Some(("10.0.0.5", 6000)));
-    assert_eq!(x11_remote("127.0.0.1:80.0"), Some(("127.0.0.1", 6080)));
+    assert_eq!(x11_remote("10.0.0.5:0"), Some(("10.0.0.5", 6000, 0)));
+    assert_eq!(x11_remote("127.0.0.1:80.0"), Some(("127.0.0.1", 6080, 0)));
     for local in [":7", "unix:7", "/tmp/x:0", "nonsense"] {
         assert_eq!(x11_remote(local), None, "{local}");
     }
@@ -86,6 +86,6 @@ fn a_display_nobody_listens_on_fails_at_once() {
         return;
     }
     let t0 = std::time::Instant::now();
-    assert!(probe_remote_display(&format!("127.0.0.1:{}", port - 6000)).is_err());
+    assert!(connect_guest_display(&format!("127.0.0.1:{}", port - 6000)).is_err());
     assert!(t0.elapsed() < 2 * GUEST_CONNECT_LIMIT);
 }

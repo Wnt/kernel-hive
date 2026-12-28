@@ -28,6 +28,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 RELEASE = REPO / "spa/src/museum/hall/release.json"
+FLOOR = RELEASE.with_name("floor.json")  # where one can walk: packed with the release
 BUILD = REPO / "build/hall"
 WEBROOT = "/data/vms/streamhost/serve/webroot/hall"
 SETTLED = 60  # seconds without a change: nobody is writing to the folder
@@ -183,7 +184,7 @@ def publish(site, batch, ssh, trailers):
     run("nice", "-n19", tool, "push", "--ssh", ssh, stdout=subprocess.DEVNULL)
     words = "\n".join(f"{title}: {', '.join(names)}" for title, names in batch)
     if subprocess.run(["git", "diff", "--quiet", RELEASE], cwd=REPO, check=False).returncode:
-        run("git", "commit", "-q", "-m", f"Museum: a batch of machine models\n\n{words}", *trailers, RELEASE)
+        run("git", "commit", "-q", "-m", f"Museum: a batch of machine models\n\n{words}", *trailers, RELEASE, FLOOR)
     for _ in range(6):  # others push to main too, and its gate takes a while
         run("git", "fetch", "-q", "origin", "main")
         run("git", "merge", "-q", "--no-edit", "origin/main")

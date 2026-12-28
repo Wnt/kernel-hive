@@ -310,7 +310,10 @@ BounceOnModeset=1
 … -vga std …` (the ONLY launcher change is `-vga cirrus` → `-vga std`; SB16, ne2k,
 COM1 serial for the warpd agent, and the two IDE checkpoint disks are unchanged). The
 COM1 `KHPTR.EXE` warpd pointer agent is device-set-safe and auto-starts; it reads
-`GetSystemMetrics` so it lands 1:1 at 1024×768 with no code change.
+`GetSystemMetrics` so it lands 1:1 at 1024×768 with no code change. Since
+2026-12-28 the pointer is our own mouse driver instead, `khmouse.drv` on QEMU's
+VMware mouse (`streamhost/guest-agents/win311/khmouse`); the agent only keeps
+COM1 open for the telephone exchange.
 
 **Acceptance (all framebuffer-verified on a `/data/vms/sandbox/win311-vbesvga-*`
 clone, then re-verified on the live station):** readable Program Manager title/menu/

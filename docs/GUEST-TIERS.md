@@ -208,8 +208,8 @@ Generated from `registry/stations/*.json` and `registry/bridge-suites.json` — 
 same files the daemon and the UI read. Regenerate rather than hand-edit.
 
 Pointer methods across the 75 production tiles: `qemu-usb-tablet` 24, **none
-19**, `qemu-ps2-relative` 9, `warpd-agent` 5, `mame-ioport` 4,
-`qemu-guestram-abswrite` 3, `x11-warp-absolute` 2, `qemu-vmmouse` 2, and one
+19**, `qemu-ps2-relative` 9, `warpd-agent` 4, `mame-ioport` 4,
+`qemu-guestram-abswrite` 3, `x11-warp-absolute` 2, `qemu-vmmouse` 3, and one
 each of `gallery-hid`, `simh-light-pen`, `qemu-mga-closedloop`,
 `qemu-artist-closedloop`, `qemu-usb-hid-relative`, `qemu-usb-mouse-relative`, `qemu-adb-relative`,
 `x11-xtest`, `previous-tablet`, `xl1200-ivpv-abs`. Audio on 55 / off 20. Stream rate 30 fps on 41,
@@ -318,7 +318,7 @@ missing feature.
 | `w2kalpha` | 3 host-native | es40/host | `mame-ioport` | abs | — | off | 30 | telnet_e |
 | `win11` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | — |
 | `win2000` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | warpd_e |
-| `win311` | 1 direct-QEMU | tcg | `warpd-agent` | warpd | — | on | 30 | — |
+| `win311` | 1 direct-QEMU | tcg | `qemu-vmmouse` | abs | — | on | 30 | — |
 | `palmpc` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | — |
 | `win95` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | warpd_e |
 | `win98se` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | warpd_e |
