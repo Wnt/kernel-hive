@@ -47,7 +47,7 @@ describe.skipIf(!existsSync(HALL))('printers in the hall', () => {
       const sights = all.flatMap(({ sight }) => (sight ? [sight] : []));
       return all.filter(({ id, eye, holder: { elements: m } }) => eye && PRINTS.includes(id) && !besideSpot(
         [m[12], m[14]], [m[8], m[10]], eye,
-        (x, z) => ([index, -1].includes(ground.part(x, z)) ? ground.clearance(x, z) : -1), sights,
+        (x, z) => ([index, -1].includes(ground.part(x, z)) ? ground.planned(x, z) : -1), sights,
       )).map(({ id }) => `${id} in part ${index}`);
     }))).flat();
     expect(PRINTS).toContain('tru64');
