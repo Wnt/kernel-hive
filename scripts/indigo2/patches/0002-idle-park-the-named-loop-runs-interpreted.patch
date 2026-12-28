@@ -1,7 +1,7 @@
-From 2a3a5c91d483632c061ddb81724b31496beebecc Mon Sep 17 00:00:00 2001
+From 4e522f0d308e207465a830f6191518776896002c Mon Sep 17 00:00:00 2001
 From: kernel-hive <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 22:40:32 +0200
-Subject: [PATCH 2/3] idle park: the named loop runs interpreted
+Subject: [PATCH 2/4] idle park: the named loop runs interpreted
 
 IRIX 4.0.5's idle loop on the IP22 polls two words and fits in one compiled
 region, so it spun there until the next interrupt and idle_park never saw a
@@ -76,6 +76,3 @@ index a070f8a2..a5e7fb8c 100644
              if trigger || page.is_published(entry_offset) {
                  if page.is_runnable(entry_offset) {
                      let status = self.jit_entry_fetch(pc, t.is_cached());
--- 
-2.56.1
-

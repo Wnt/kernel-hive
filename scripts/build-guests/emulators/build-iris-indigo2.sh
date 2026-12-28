@@ -3,7 +3,7 @@
 # build-guests/emulators/build-iris-indigo2.sh SRC OUT — the Indigo2 station's Iris for
 # x86-64 Linux, cross-built in an arm64 Debian container on a development Mac.
 #
-# SRC is Wnt/iris, branch kernel-hive at 8579fbee, with scripts/indigo2/patches
+# SRC is Wnt/iris, branch kernel-hive at 88208014, with scripts/indigo2/patches
 # applied (git am). The compiler comes from its
 # rust-toolchain.toml. The result links against trixie's glibc 2.41. A new
 # binary needs a new golden: a snapshot names the binary it was made with.
