@@ -212,7 +212,7 @@ Pointer methods across the 75 production tiles: `qemu-usb-tablet` 24, **none
 `qemu-guestram-abswrite` 3, `x11-warp-absolute` 2, `qemu-vmmouse` 2, and one
 each of `gallery-hid`, `simh-light-pen`, `qemu-mga-closedloop`,
 `qemu-artist-closedloop`, `qemu-usb-hid-relative`, `qemu-usb-mouse-relative`, `qemu-adb-relative`,
-`x11-xtest`, `previous-tablet`. Audio on 55 / off 20. Stream rate 30 fps on 41,
+`x11-xtest`, `previous-tablet`, `xl1200-ivpv-abs`. Audio on 55 / off 20. Stream rate 30 fps on 41,
 60 fps on 32, and one each at 50 (`amigaos35`) and 25 (`amix`). Exec channel:
 none 47, `ssh` 14, `warpd_e` 5, `telnet_unix_e` 3, and one each of
 `serial_shell`, `serial_e`, `serialcsh_e`, `serialcon_e`, `serial_getty`,

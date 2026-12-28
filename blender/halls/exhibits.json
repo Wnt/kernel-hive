@@ -18,7 +18,13 @@
   {"id": "indigo2", "name": "Silicon Graphics Indigo2", "year": 1993},
   {"id": "voyager", "name": "SPARCstation Voyager", "year": 1994},
   {"id": "crayt3e", "name": "CRAY T3E", "year": 1995},
-  {"id": "onyx", "name": "Silicon Graphics Onyx", "year": 1996, "behind": 0.6},
+  {"id": "onyx2", "name": "Silicon Graphics Onyx2", "year": 1996, "behind": 0.6},
   {"id": "deepblue", "name": "IBM Deep Blue", "year": 1997, "behind": 0.65},
-  {"id": "ibmz14", "name": "IBM z14", "year": 2017, "behind": 0.35}
+  {"id": "ibmz14", "name": "IBM z14", "year": 2017, "behind": 0.35},
+  {"id": "cpu_ibm3033", "name": "IBM 3033 Processor", "year": 1977, "room": 1, "open": true},
+  {"id": "desk_ibm3036", "name": "IBM 3036 Console", "year": 1977, "room": 1, "open": true},
+  {"id": "pcdu_ibm3037", "name": "IBM 3037 Power and Coolant Distribution Unit", "year": 1977, "room": 1},
+  {"id": "tape_ibm3420", "name": "IBM 3420 Magnetic Tape Units", "year": 1970, "room": 1},
+  {"id": "ctl_ibm3830", "name": "IBM 3830 Storage Control", "year": 1972, "room": 1},
+  {"id": "dasd_ibm3350", "name": "IBM 3350 Direct Access Storage", "year": 1975, "room": 1}
 ]

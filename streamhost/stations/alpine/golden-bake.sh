@@ -27,17 +27,10 @@ type_line "echo 0 > /sys/class/graphics/fbcon/cursor_blink   # steady caret: kil
 type_line "printf '\\033[9;0]\\033[14;0]' > /dev/tty1         # no console blank / no VESA powerdown"
 type_line "EOF"
 type_line "chmod +x /root/fixture-tweaks.sh; sh /root/fixture-tweaks.sh"
-# --- clean banner (the keyboard-reactive fixture surface) ---
-type_line "cat > /root/banner <<'EOF'"
-type_line "  ============================================================"
-type_line "   ALPINE LINUX 3.24  --  GOLDEN TEST FIXTURE (resetMode=loadvm)"
-type_line "  ============================================================"
-type_line "   Keyboard-reactive surface: type below. Characters echo at the"
-type_line "   steady (non-blinking) caret; Left/Right arrows move the caret."
-type_line "   Reset: QMP 'loadvm golden' restores this exact screen, live."
-type_line "  ============================================================"
-type_line "EOF"
-type_line "clear; cat /root/banner"
+# --- log out and in again: the screen is Alpine's own ---
+type_line "rm -f /root/.ash_history; clear; exit"
+sleep 4
+type_line "root"
 sleep 1
 echo "[bake] savevm golden ..."
 python3 "$BASE/qmp.py" "$BASE/qmp.sock" '[{"execute":"human-monitor-command","arguments":{"command-line":"savevm golden"}}]'

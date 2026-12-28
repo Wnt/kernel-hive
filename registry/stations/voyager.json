@@ -178,8 +178,8 @@
     "touch": false,
     "resetMode": "loadvm",
     "snapshot": "golden",
-    "mouse": "PASS on the development Mac 2026-12-28, over artistptr/1: ten points, 0 px error, clicks in HotJava and Gaim. Not yet tried from a browser.",
-    "keyboard": "PASS on the development Mac 2026-12-28: typed in the terminal, HotJava and Gaim. Not yet tried from a browser.",
+    "mouse": "PASS on the development Mac 2026-12-28, over artistptr/1: ten points, 0 px error, clicks in HotJava and Gaim. PASS from a browser on labhost the same day, by mouse and by touch, 12 of 12 after a restore within seconds of the start.",
+    "keyboard": "PASS on the development Mac 2026-12-28: typed in the terminal, HotJava and Gaim. PASS from a browser on labhost the same day: a search in HotJava, a message to HiveBot, letters on the on-screen keyboard.",
     "fixture": "Solaris 2.6 CDE desktop as root, 1024x768 in 256 colours: HotJava on its welcome page, File Manager and a terminal behind it, Gaim with HiveBot on its list"
   },
   "spa": {

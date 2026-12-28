@@ -12,7 +12,11 @@ export const WAITING = 0.45;
 const LATCHES = /^(Shift|Control|Alt)(Left|Right)$/;
 const ONCE = /^(Caps|Num|Scroll)Lock$|^Meta|^Pause$|^PrintScreen$/;
 /** Keys that the wire knows by keysym only, or that it takes for a Mac's own by their code. */
-const KEYSYMS: Record<string, number> = { CapsLock: 0xffe5, Pause: 0xff13 };
+const KEYSYMS: Record<string, number> = {
+  CapsLock: 0xffe5, Pause: 0xff13,
+  // Keys that no PC has, for a station whose own keymap knows their scancodes, 64 to 6a (guestQuirks.ts).
+  Aux1: 0xffca, Aux2: 0xffcb, Aux3: 0xffcc, Aux4: 0xffcd, Aux5: 0xffce, Aux6: 0xe4, Aux7: 0xf6,
+};
 
 /** What a key sends, if not the code that is its id; nothing, if the machine does not hear it. */
 export type Codes = Record<string, string[]>;
