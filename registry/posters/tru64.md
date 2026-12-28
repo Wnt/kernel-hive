@@ -12,8 +12,8 @@ facts:
 hero: /posters/tru64/desktop.webp
 images:
   - src: /posters/tru64/desktop.webp
-    alt: A grey-blue desktop with a small Console Log window and a wide panel of icons along the bottom
-    caption: The panel starts the programs. This picture was taken before the chat program was added.
+    alt: A desktop in black, white and grey with a chat window, a list of names and a wide panel of icons along the bottom
+    caption: The panel starts the programs, and the N on it is for Netscape. HiveBot, which has written in the chat window, is a program.
 ---
 
 Celera, an American company racing to read the human genome, had 150 computers of this model, the Compaq ES40, all running Tru64 UNIX. The genome had been read in small pieces, and the computers had to work out which pieces belonged next to each other. Just comparing every piece with every other kept 40 of the machines busy for four or five days.
