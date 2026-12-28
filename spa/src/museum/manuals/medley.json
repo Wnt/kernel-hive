@@ -3,84 +3,58 @@
   "subtitle": "Xerox Lisp environment, 1987",
   "pages": [
     {
-      "heading": "Talk Lisp",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The window at the top left, the Exec, reads what you type and answers. Click in it first; nothing is heard before that. Lisp puts the verb first, and everything in brackets:"
-        },
-        {
-          "type": [
-            "(+ 40 2)"
-          ]
-        },
-        {
-          "p": "The answer is 42. It is worked out when the last bracket is closed and you press Enter."
-        },
-        {
-          "keys": [
-            [
-              "Click in the Exec",
-              "Gives it the keyboard"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "Ctrl+E",
-              "Stops what is running"
-            ]
-          ]
-        },
-        {
-          "note": "Too few brackets? It keeps waiting. Type ) until it answers. Do not type (LOGOUT): it turns the machine off."
-        }
+        { "p": "Three white windows on a grey desk: Exec for sums and programs, Viewer onto a sketch for drawings, and Letter for writing. Click in a window, and it hears your keys." },
+        { "task": "Write something" },
+        { "steps": [
+          "Click in the middle of the window Letter, at the lower right.",
+          "Type Dear visitor on the keyboard."
+        ] },
+        { "done": "Your words stand at the top of the window. A star comes before its name: * Letter." },
+        { "keys": [["Backspace", "Takes a letter back"]] },
+        { "note": "Stuck? Hold Ctrl and press E, then click in the window you want." }
       ]
     },
     {
-      "heading": "Write and draw",
+      "heading": "Draw a box and a circle",
       "blocks": [
-        {
-          "p": "Two more windows are open. Letter, at the lower right, is TEdit, the word processor. The one beside it is Sketch, for drawings."
-        },
-        {
-          "steps": [
-            "Click in the Letter window and type.",
-            "In the menu at the right edge of the drawing, click the picture of a box.",
-            "Press the left button in the drawing, drag, and let go. There is your box.",
-            "The shapes below it are lines, curves and circles."
-          ]
-        },
-        {
-          "note": "Click in the Exec again before you type Lisp. The keyboard belongs to the window you clicked last."
-        }
+        { "p": "You draw in the window Viewer onto a sketch, at the lower left. Its tools are the column at its right edge." },
+        { "steps": [
+          "Click the small box in the column, under TEXT BOX.",
+          "In the white, press the left button, move right and down, and let go. A box stands there.",
+          "Click the small circle in the column, the last one above Bit image.",
+          "Click in the white where the middle of the circle is to be.",
+          "Click again a little farther to the side."
+        ] },
+        { "done": "The circle goes through the place of your last click." },
+        { "keys": [["Undo", "In the column: takes the last thing away"]] }
       ]
     },
     {
-      "heading": "Teach it something new",
+      "heading": "Let it calculate",
       "blocks": [
-        {
-          "p": "Define the Fibonacci numbers, then ask for twelve of them. You can break the first line with Enter anywhere between words."
-        },
-        {
-          "type": [
-            "(defun fib (n) (if (< n 2) n",
-            "(+ (fib (- n 1)) (fib (- n 2)))))",
-            "(mapcar #'fib '(1 2 3 4 5 6 7 8 9 10 11 12))"
-          ]
-        },
-        {
-          "p": "It answers 1 1 2 3 5 8 and on to 144. Now one alone, 610, and a greeting:"
-        },
-        {
-          "type": [
-            "(fib 15)",
-            "(format t \"Hello from Xerox PARC~%\")"
-          ]
-        },
-        {
-          "p": "Then press the right mouse button on the grey background and hold it. That menu leads to the other tools. Let go outside it to choose nothing."
-        }
+        { "p": "This machine speaks Lisp. In Lisp the sign comes first, then the numbers, and brackets go round it all." },
+        { "steps": [
+          "Click in the middle of the window Exec, at the top left.",
+          "Type (+ 40 2) with the spaces, and press Enter."
+        ] },
+        { "done": "The answer 42 stands on the next line." },
+        { "note": "No answer? A bracket is missing: type ) and press Enter. Undefined car of form? A typing slip: type the line again." }
+      ]
+    },
+    {
+      "heading": "Teach it a new word",
+      "blocks": [
+        { "p": "You make a word, double, that doubles any number." },
+        { "steps": [
+          "Click in the middle of the window Exec, at the top left.",
+          "Type the first line and press Enter. The machine answers DOUBLE: it has learned the word.",
+          "Type the second line and press Enter."
+        ] },
+        { "type": ["(defun double (n) (* 2 n))", "(double 21)"] },
+        { "done": "The answer 42 stands on the next line. Try (double 1000) as well." },
+        { "note": "No answer? A bracket is missing: type ) and press Enter. Undefined means a typing slip: type the line again." }
       ]
     }
   ]

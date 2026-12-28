@@ -8,7 +8,7 @@
         { "p": "A dark screen with one line, ЭВМ-3,Т002: this machine and this terminal. You type a word and press Enter. The machine speaks Russian. Type the Latin letter that sounds alike, and the Russian one appears." },
         { "task": "Ask what time it is" },
         { "steps": ["Type VRE and press Enter. The screen shows ВРЕ."] },
-        { "done": "The next line begins with ДАТА, the date. After ВРЕМЯ stands the time in Finland." },
+        { "done": "The next line begins with ДАТА, the date. After ВРЕМЯ stands the machine's own time. Its clock stands still while nobody is here." },
         { "note": "Stuck? Or something else on the screen? Press F6 on your keyboard. The machine starts afresh, and after some ten seconds the first line is back." }
       ]
     },
@@ -33,10 +33,10 @@
         { "steps": [
           "Type IMQ VOLNA and press Enter. The Q gives the letter Я. Silence means yes.",
           "Type FOR PAK and press Enter. ШИФР, the job, appears. Soon the big АЦПУ-128 printer prints the wave.",
-          "Type KZM /0.05/0.01/ and press Enter. It puts 0.01 in place of 0.05, silently.",
+          "Type KZM /0.05/0.01/ and press Enter. It puts 0.01 in place of 0.05.",
           "Type FOR PAK and press Enter again."
         ] },
-        { "done": "The printer prints a second wave. It dies away much more slowly." },
+        { "done": "ЗАМЕН 000001 ШТ.: one number was changed. The printer prints a second wave, which dies away much more slowly." },
         { "keys": [["IMQ KRUGI", "Then FOR PAK: prints grey rings"], ["IMQ FERZI", "Then FOR PAK: prints eight queens"], ["VYD", "The program on the screen. Enter: next lines"]] }
       ]
     },
