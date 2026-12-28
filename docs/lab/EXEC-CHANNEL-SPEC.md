@@ -25,7 +25,7 @@ The museum is public and a visitor may be root in the machine next door.
 | | Requirement |
 |---|---|
 | S1 | **Only labhost can open it.** Allowed ways in, best first: a unix socket (serial line, QEMU guest agent); a loopback `hostfwd=tcp:127.0.0.1:…` on a `restrict=on` SLIRP card; the guest's own retronet address. |
-| S2 | On the retronet the port is `22`, `23`, `7777` or `7788`, and it is closed between stations (nft bridge table `kh_exec`). No new channel on the bridge is taken into use before that table is. |
+| S2 | On the retronet the port is `22`, `23`, `7777` or `7788`, and `retronet-fw` closes them between stations (nft bridge table `kh_exec`); a station does not start without the rule. A channel on any other port must first be added there. |
 | S3 | The channel gives the guest no new way **out**: no default route, no new card, no hole in the station's `RN-IN` chain. labhost dials; the guest replies. |
 | S4 | A secret per station, root-only inside the guest, and in the box-side `registry/local.env` (`EXEC_TOKEN_<ID>`). Never in the repository, a log or a picture. It is the second lock: a visitor who is root in the guest can read it, so S1 and S2 may not depend on it. |
 | S5 | Nothing in the website, the serving plane or the daemon can reach it. `labctl` on labhost, as root, is the only client. |
