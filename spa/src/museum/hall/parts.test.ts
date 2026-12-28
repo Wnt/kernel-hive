@@ -147,7 +147,7 @@ describe('what opens on a model', () => {
     expect(at()[1]).toBe(90);
     wait(2);
     expect(at()).toEqual([200, 0]);
-    expect(parts.update(0.05)).toBe(false);
+    expect(parts.update(0.05)).toEqual({ moved: false, lit: false });
   });
 
   it('takes the lamps on it along', () => {
