@@ -147,21 +147,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Machines of this family also ran the first Connection Machines, which had no console of their own. And on 15 March 1985 the company registered symbolics.com, the first name on the internet that ends in .com.',
     ],
   },
-  indigo2: {
-    short: 'SGI’s desktop workstation of 1993, in its first, teal case.',
-    facts: [
-      ['Year', '1993'],
-      ['Maker', 'Silicon Graphics'],
-      ['Processor', 'MIPS R4000, R4400 or R4600; later R8000 and R10000'],
-      ['Graphics', 'Here XZ; later the IMPACT boards'],
-      ['System', 'IRIX'],
-    ],
-    story: [
-      'The Indigo2 stood between the small Indy and SGI’s cabinets: a case for the desk with room for larger graphics boards.',
-      'The first ones were teal, like this. The later models with IMPACT graphics came in purple. In 1997 SGI brought out the Octane, which stands in this museum too.',
-      'Behind the door in the front are the drives, and everything inside can be reached once the top is off.',
-    ],
-  },
   crayt3e: {
     short: 'Hundreds of processors in two tall cabinets, cooled by liquid that comes through red and blue hoses.',
     facts: [
@@ -204,11 +189,15 @@ export const EXHIBITS: Record<string, Exhibit> = {
       ['Speed', 'A memory cycle of 2 microseconds'],
       ['Index registers', 'Seven; the 7090 before it had three'],
       ['Shown here', 'The console, two of the main frames and three tape units'],
+      ['Running', 'IBSYS, IBM’s own operating system, one FORTRAN job after another'],
     ],
     story: [
       'The 7094 came at the end of a line that began with the IBM 704 and its vacuum tubes. It could still run the older machines’ programs, and it could calculate with numbers of double length.',
       'The operator sat at the console, where rows of lamps showed what was in the registers. Programs and results came and went on magnetic tape.',
       'At MIT one of the first systems that let many people share one computer at the same time, CTSS, was developed on a 709, a 7090 and then a 7094. Its successor Multics is in this museum too.',
+      'The machine works while you are near it. The s709 emulator by Paul Pierce and Dave Pitts runs in your browser at the speed of the real one, so even a small program takes about a minute: most of that goes to reading the system and the compiler from tape. Choose a job for it or write one yourself, in the FORTRAN of the day.',
+      'The lamps show what is in the emulator’s registers at that moment. On the real console they changed far too fast to follow, and most of them looked half lit. The reels stand still here.',
+      'The listing on the table is what the machine wrote on tape. Such a tape was usually carried to a smaller computer, an IBM 1401, which printed it.',
       'The model follows a 7094 in a private collection. A complete machine had more frames than the two shown here.',
     ],
   },

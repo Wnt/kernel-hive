@@ -1,7 +1,8 @@
 // What there is to visit: the parts of the building, the places to stand in them
 // and the things to open.
-import { BOARD_ROOM, boardsOf, type Board } from './board';
+import { boardsOf, type Board } from './board';
 import { fetchFile, haveSmaller } from './files';
+import { loadFloors, type Floor } from './floor';
 import { placed } from './ground';
 import type { TourPart, Unit } from './place';
 import { aim, type View } from './visitor';
@@ -14,7 +15,13 @@ export interface Stop {
   at: [number, number];
   view: View;
 }
-export interface Tour { parts: TourPart[]; stops: Stop[]; boards: Board[] }
+export interface Tour {
+  parts: TourPart[];
+  stops: Stop[];
+  boards: Board[];
+  /** Where one can walk in each part. */
+  floors: (Floor | null)[];
+}
 /** What one can open: a machine, the card and the paper guide beside it, what its own printer printed, a "Take it apart" button on that card, the board at a
  *  room's entrance, or the sign on the printer that came beside a machine, which takes it away again. */
 export type Thing = { kind: 'machine' | 'card' | 'manual' | 'paper' | 'away'; part: number; station: string }
@@ -31,7 +38,11 @@ export const inOrder = ({ machines }: Pick<TourPart, 'machines'>, yearOf: (stati
   machines.map(({ id }) => id).filter((id) => yearOf(id) !== undefined).sort((a, b) => Number(yearOf(a)) - Number(yearOf(b))));
 
 export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
-  const { parts, phone } = await (await fetchFile('tour.json')).json() as { parts: TourPart[]; phone?: string[] };
+  const [{ parts, phone }, drawn] = await Promise.all([
+    fetchFile('tour.json').then((response) => response.json() as Promise<{ parts: TourPart[]; phone?: string[] }>),
+    // The baked plan does without: one only gets less close to everything.
+    loadFloors().catch((error: unknown) => { console.warn('[museum]', error); return []; }),
+  ]);
   haveSmaller(phone);
   // One that got a station after the hall was baked is used like any other.
   for (const machine of parts.flatMap(({ machines }) => machines)) {
@@ -55,7 +66,6 @@ export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
     });
   });
   const boards = boardsOf(parts);
-  // One walks round a board as round a table.
-  if (parts[0]) parts[0].walk.obstacles.push(...boards.map(({ at }): [number, number, number] => [...at, BOARD_ROOM]));
-  return { parts, stops, boards };
+  const floors = parts.map(({ file }) => drawn.find(({ plan }) => plan.file === file)?.floor ?? null);
+  return { parts, stops, boards, floors };
 }

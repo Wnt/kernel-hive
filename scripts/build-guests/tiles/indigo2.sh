@@ -17,7 +17,7 @@ TILE=indigo2
 OUT="${OUT:-/data/vms/streamhost/assets/$TILE}"
 STATION="${STATION:-/data/vms/streamhost/stations/$TILE}"
 DISK="${IRIS_DISK:-/data/vms/streamhost/assets/indigo2/disk/irix405-indigo2.raw}"
-DISK_SHA256=64c04ddc0fda5ef8f67d053bb46026231f05ce7a814d6de5513166780457f192
+DISK_SHA256=cbc7cd41d0320f1b4f0d60c631745a7b62addb972543a6b614201fe8e0b513a4
 FROM=""
 case "${1:-}" in
   --from) FROM="${2:?--from needs a directory}" ;;

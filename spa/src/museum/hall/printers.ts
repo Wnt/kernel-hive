@@ -99,7 +99,7 @@ export class Printers {
     this.sendAway();
     const { elements } = by.holder.matrixWorld;
     const spot = besideSpot([elements[12], elements[14]], [elements[8], elements[10]], this.visitor.at,
-      (x, z) => ([part, -1].includes(this.ground.part(x, z)) ? this.ground.clearance(x, z) : -1),
+      (x, z) => ([part, -1].includes(this.ground.part(x, z)) ? this.ground.planned(x, z) : -1),
       sightsOf(place, stops, { station: by.id, at: this.visitor.at }));
     if (!spot) return false;
     const machine = guestPrinter(place, spot, { name, color });

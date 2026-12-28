@@ -431,6 +431,9 @@ Read the plane end to end:
   connected tile=<tile>` on the first message. `no daemon input socket tile=<tile>`
   means the station's daemon has no input listener — an old daemon, or the bridge
   runtime dir is missing; video is unaffected, input is dropped.
+  `daemon closed the input tile=<tile>` is a restarted daemon or a turn that ended;
+  the client then logs `close label=input` and, unless its turn is over,
+  `webrtc-reconnect … reason=input closed`.
 - **Daemon** (`journalctl -u streamhost@<cell>`): `[webrtc-input] ingress
   listening at …` at boot, then `[webrtc-input] session admitted tile=<tile>` when
   the ticket verifies. `[webrtc-input] REJECTED reason=…` is a bad/expired ticket
