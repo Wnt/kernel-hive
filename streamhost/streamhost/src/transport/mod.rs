@@ -327,7 +327,7 @@ async fn handle_session(
                 } else {
                     "signal"
                 },
-                p.session_started(),
+                p.session_started_as(grant.view_only),
             )
             .await;
             Some(crate::idle::SessionGuard::new(p.clone()))

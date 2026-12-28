@@ -5,9 +5,11 @@
 //! These tests ARE the specification of the auto-pause policy: when a guest may
 //! be frozen, when it must be woken, and what a driver's wake lease overrides.
 use super::{
-    lease_live, read_result, reconcile_action, signal_pidfile, Action, Snapshot, LEASE_TTL,
+    grace_for, lease_live, read_result, reconcile_action, signal_pidfile, Action, Freezer,
+    IdlePauser, Snapshot, St, LEASE_TTL,
 };
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 const G: Duration = Duration::from_secs(60);
 
@@ -333,4 +335,49 @@ fn qmp_error_and_eof_reported() {
     assert!(read_result(&mut r).is_err());
     let mut r = std::io::Cursor::new(Vec::new());
     assert!(read_result(&mut r).is_err());
+}
+
+/// Only looked at: the short grace. Used by anybody, or never paused: the whole one.
+#[test]
+fn a_glance_gets_the_short_grace() {
+    assert_eq!(grace_for(false, G, secs(10)), secs(10));
+    assert_eq!(grace_for(true, G, secs(10)), G);
+    assert_eq!(grace_for(false, secs(5), secs(10)), secs(5));
+    assert_eq!(grace_for(false, G, Duration::MAX), G);
+    assert_eq!(grace_for(false, Duration::MAX, secs(10)), Duration::MAX);
+}
+
+/// What `attended` remembers, over sessions of both kinds.
+#[tokio::test]
+async fn whoever_could_use_it_is_remembered_until_the_pause() {
+    let p = IdlePauser {
+        freezer: Arc::new(Freezer::Signal {
+            pidfile: "/nonexistent".into(),
+            proc_match: None,
+        }),
+        grace: G,
+        looked: secs(10),
+        lease: String::new(),
+        started: Instant::now(),
+        warmup: Duration::ZERO,
+        st: tokio::sync::Mutex::new(St {
+            sessions: 0,
+            attended: false,
+            idle_since: Instant::now(),
+            paused: false,
+            heal_ticks: 0,
+        }),
+    };
+    p.session_started_as(true).await;
+    assert!(!p.st.lock().await.attended, "a look alone");
+    p.session_started_as(false).await;
+    p.session_ended().await;
+    assert!(p.st.lock().await.attended, "one of the two could use it");
+    p.session_ended().await;
+    p.session_started_as(true).await;
+    p.session_ended().await;
+    assert!(
+        p.st.lock().await.attended,
+        "a look afterwards changes nothing"
+    );
 }
