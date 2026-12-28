@@ -12,8 +12,8 @@ facts:
 hero: /posters/nt4/desktop.webp
 images:
   - src: /posters/nt4/desktop.webp
-    alt: A blue-green desktop with four icons down the left side, a Start button at the bottom left and a clock at the bottom right
-    caption: The desktop before the chat, fax and other programs were added.
+    alt: A blue-green desktop with icons down the left side, a chat window in the middle and a list of contacts at the right
+    caption: The chat list calls HiveBot offline, but it answers all the same.
 ---
 
 Microsoft sold this version of Windows, made for offices, in two editions. Workstation, the edition you see here, cost about 260 dollars in the shops. Server, for a computer that many others connect to, started at 730. The licence for Workstation allowed only ten computers to connect to it, and Microsoft told journalists that no setting could turn it into Server.

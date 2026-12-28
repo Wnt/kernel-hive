@@ -1,0 +1,12 @@
+# Sources: SCO XENIX
+- Version 2.3.4 of 1991: [1] docs/guests/xenix.md; [2] Wikipedia, Xenix
+- Licence from AT&T (1978), announced August 1980, name Unix not allowed: [2]
+- Before the IBM PC and DOS (August 1981): [2] for 1980; the PC's date is general knowledge, as the fact file says
+- One PC with terminals for a small office, far cheaper: [5] White, The History of XENIX, 2023
+- Debate at the beginning of 1985; left the business in 1989; the wake; the stories: [6] Robert Ferguson, 2014
+- 160 XENIX mail servers in April 1993, move to Exchange: [4] Wikipedia, History of Microsoft Exchange Server
+- Last replaced in 1996: [2]
+- Santa Cruz Operation, founded by Larry and Doug Michels, father and son: [2], [5]
+- Four sessions, Alt with F1 to F4: [1]
+- Hangman, Wanderer, vi work here: [3] paper guide
+- Caption: the picture

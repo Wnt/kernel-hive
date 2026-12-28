@@ -240,7 +240,7 @@
       "rio windows",
       "sam"
     ],
-    "blurb": "Bell Labs’ successor to Unix, still alive — everything is a file, over the network."
+    "blurb": "Write in the text editor, draw something in paint, or play a round of Mines while the cat keeps time."
   },
   "emulator": {
     "family": "QEMU",

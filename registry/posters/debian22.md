@@ -1,30 +1,23 @@
 ---
 title: Debian GNU/Linux 2.2
-subtitle: 2000 · "potato" · the first Debian with a packaged GNOME desktop
+subtitle: 2000 · Debian Project
+facts:
+  - Year: 2000
+  - Family: Debian GNU/Linux
+  - Processor: Intel x86 PC
+  - Memory: 256 MB
+  - System: Debian GNU/Linux 2.2
+  - Programs: GIMP, gnotepad+, Gnumeric
+  - Web browser: Netscape Navigator 4.77
 hero: /posters/debian22/desktop.webp
 images:
   - src: /posters/debian22/desktop.webp
-    alt: Debian GNU/Linux 2.2 running a GNOME 1.0 desktop under XFree86 3.3.6
-    caption: GNOME 1.0 on Debian 2.2 — the panel along the bottom edge, a gnome-terminal open on the desktop.
+    alt: A stone-coloured desktop with a red swirl, a file window, a black command window and a grey bar with a foot
+    caption: The foot on the bar belongs to GNOME, the desktop software.
 ---
-## Origins
 
-Debian GNU/Linux 2.2, code-named "potato" after the Mr. Potato Head character in *Toy Story*, was released on 14 August 2000 with Richard Braakman as release manager. It carried Linux kernel 2.2 (2.2.19 by the later point releases), XFree86 3.3.6, GNOME 1.0 and version 0.3 of apt, across roughly 3,900 binary packages for six architectures: i386, m68k, Alpha, SPARC, PowerPC and ARM.
+Debian is a version of Linux put together by volunteers, who gave this release the code name potato, after Mr. Potato Head in Toy Story. Every Debian release is called after a character in the Toy Story films, because Bruce Perens, who led the project when the custom began, worked at Pixar, where they were made. The unfinished version, in which things often break, is always sid, the boy next door who smashes toys.
 
-Potato belongs to the Debian of the Social Contract and the Debian Free Software Guidelines, adopted in 1997. Every package in `main` had to meet the DFSG; software that did not — including the Netscape browsers of the day — lived in `non-free`, outside the distribution proper. It was also the last Debian to install from the *boot-floppies* system; its successor, 3.0 "woody", began the move to debian-installer.
+The release is dedicated to Joel Klecker, who joined Debian in July 1997. Everybody knew him as Espy, the name he used in chat. He worked on Debian for Apple's PowerPC computers and on a library of code that nearly every program in the system depends on. He was outspoken and funny on the mailing lists. The editor of the news site Slashdot wrote that Espy had answered lots of his "dumb questions" over the years, and that he'd never known his real name.
 
-## Significance
-
-Potato is the release in which the pieces later distributions took for granted first fit together: a dependency-resolving package manager (apt) over a very large archive, a graphical desktop in `main`, and a release process run by volunteers to a stated policy rather than a schedule. Those properties made Debian the base that others built on; Knoppix, and after it Ubuntu, started from this archive.
-
-GNOME 1.0 itself was under a year old. Potato was the first Debian to ship it packaged and integrated — the panel, the gmc file manager, gnome-terminal and the control centre — alongside the older window managers and the fvwm-era X of XFree86 3.3.6.
-
-## What you're looking at
-
-A GNOME 1.0 desktop, logged in and waiting, with the GNOME panel and a gnome-terminal already focused. XFree86 3.3.6's SVGA server is driving an emulated Cirrus Logic card at 1024×768. The mouse is a PS/2 device reporting relative motion, so the pointer follows your drags rather than jumping to where you point. The guest has no network adapter at all: this is potato as it was on a desk in 2000, before the first `apt-get update`.
-
-Try `cat /etc/debian_version`, `uname -sr`, or `dpkg -l | grep -c '^ii'` to count what is installed.
-
-## Legacy
-
-Debian still releases from the same archive lineage, under the same Social Contract, and its package format and apt are the common ground of most of the Linux desktop. Potato is the last time that machinery could be seen whole on a single CD set, with a desktop small enough to run in 256 MB and floppies still in the box.
+For most of his three years with the project, Klecker was confined to bed with Duchenne muscular dystrophy, a disease that destroys the muscles. Hardly any of the others knew until near the end. He died on 11 July 2000, when he was 21. Debian 2.2 came out five weeks later, and the announcement calls it the Joel "Espy" Klecker release.

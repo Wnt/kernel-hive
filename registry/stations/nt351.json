@@ -235,7 +235,7 @@
       "File Manager",
       "Minesweeper"
     ],
-    "blurb": "The last workstation NT built around Program Manager — compact, blue, and unmistakably mid-1990s."
+    "blurb": "The programs sit as icons in windows called groups. Double-click Paintbrush to draw, or Write to type a letter."
   },
   "emulator": {
     "family": "QEMU",
