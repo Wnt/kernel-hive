@@ -5,8 +5,8 @@ import { useFirstPress } from './useFirstPress';
 
 const sendKey = vi.fn();
 const control = { sendKey };
-const AWAY = { live: false, blocked: false, control: null };
-const THERE = { live: true, blocked: false, control };
+const AWAY = { live: false, taken: false, control: null };
+const THERE = { live: true, taken: false, control };
 const PRESSED = [[0xffc3, true], [0xffc3, false]];
 let page: ReactTestRenderer;
 
@@ -38,7 +38,7 @@ it('presses once, when the machine is there', () => {
 });
 
 it('presses nothing in a machine that somebody else uses, nor when the turn comes', () => {
-  show({ ...AWAY, blocked: true });
+  show({ ...AWAY, taken: true });
   show(THERE);
   expect(sendKey).not.toHaveBeenCalled();
 });
@@ -46,7 +46,7 @@ it('presses nothing in a machine that somebody else uses, nor when the turn come
 it('waits for the word on whose turn it is', () => {
   act(() => { page = create(createElement(Probe, { part: 'button_pack_rt11', now: THERE })); });
   act(() => { vi.advanceTimersByTime(200); });
-  show({ ...AWAY, blocked: true }, 'button_pack_rt11');
+  show({ ...AWAY, taken: true }, 'button_pack_rt11');
   expect(sendKey).not.toHaveBeenCalled();
 });
 

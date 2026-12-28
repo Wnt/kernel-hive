@@ -23,6 +23,7 @@ import Icon from './icons';
 import { modelKeys } from './modelKeys';
 import { HOLD_MS, listenAtSeat } from './seatInput';
 import SeatCursor from './SeatCursor';
+import { taken } from '../three/turnState';
 import { useFirstPress } from './useFirstPress';
 import { usePicture } from './usePicture';
 import Waiting from './Waiting';
@@ -147,7 +148,7 @@ export default function Seat({ hall, canvas, part, vm, press, paused = false, on
     };
   }, [canvas, controller, glass, guideHand, hall, part, trackpadRef, vm.id]);
 
-  useFirstPress(vm.id, press, { live, blocked: turn.blocked, control });
+  useFirstPress(vm.id, press, { live, taken: taken(turn.now), control });
   usePicture(hall, glass, session);
   useEffect(() => {
     const deaf = onLamps(streamhostSignalFor(binding), (words) => hall.touch.tell(part, vm.id, heard(vm, words)));

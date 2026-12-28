@@ -10,19 +10,19 @@ const SETTLE_MS = 500;
  * down: once, when the connection is there. Whoever finds the machine in use by
  * somebody else has not pressed anything, also not when their turn comes.
  */
-export function useFirstPress(station: string, part: string | undefined, { live, blocked, control }: {
+export function useFirstPress(station: string, part: string | undefined, { live, taken, control }: {
   live: boolean;
-  blocked: boolean;
+  taken: boolean;
   control: Pick<StreamControlHandle, 'sendKey'> | null;
 }) {
   const left = useRef(part);
   useEffect(() => {
-    if (blocked) left.current = undefined;
+    if (taken) left.current = undefined;
     if (!left.current || !live || !control) return undefined;
     const timer = setTimeout(() => {
       if (left.current) pressButton(station, left.current, control);
       left.current = undefined;
     }, SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [blocked, control, live, station]);
+  }, [taken, control, live, station]);
 }
