@@ -50,12 +50,26 @@ def build(a, arts):
     m = materials(a)
     kit = parts(m, arts)
     glass = kit.pop("glass")[0]
+    edge = kit["border"][0]
+    edge.name = "caps_tube_border"  # not "tube_edge": build.py would export the far border as a third draw; "caps" keeps its normals
+    screen, border = geo.crt_face(
+        *case.GLASS, dim.RADIUS, dim.APEX, dim.MIDZ, dim.RASTER, m["screen"], m["tube"], 6, 1.0, 1.6
+    )
+    geo.bpy.data.objects.remove(screen)
+    geo.one_surface([glass, edge, border])
+    link = geo.bpy.context.collection.objects
+    link.unlink(border)  # the far shell takes it in
+
+    def far():
+        link.link(border)
+        return [*case.far(m["paint"], pl.material("far_blue", "#676a7b", 0.5)), border]
+
     group = [ob for obs in kit.values() for ob in obs]
     cbm.swatch(group, arts["swatch"], m["print"])
     return {
         "controls": gather({"monitor": group}, {"lamp_power": {"on": LIT}}, {}),
         "groups": {"monitor": group}, "glass": glass, "ground": paint(m["paint"]), "noao": (),
-        "far": lambda: case.far(m["paint"], pl.material("far_blue", "#676a7b", 0.5)), "far_size": 2048, "ao_size": {"monitor": (2048, 2048)}, "under": 60,
+        "far": far, "far_size": 2048, "ao_size": {"monitor": (2048, 2048)}, "under": 60,
     }  # fmt: skip
 
 

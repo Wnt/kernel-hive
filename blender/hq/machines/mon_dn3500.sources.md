@@ -35,7 +35,7 @@ Everything inside is an ESTIMATE: a colour chassis of the time built to the numb
 | Yoke, magnet rings, control board, chassis, posts, leads | - | all |
 | Order of the work | - | usual for monitors of this build |
 
-Parts carry no maker's names; markings that would be invented are left out. The parts are laid down level with the foot of the monitor, that is at the height of the system unit's lid.
+Parts carry no maker's names; markings that would be invented are left out. The parts are laid down level with the foot of the monitor, that is at the height of the system unit's lid. The head is first turned sideways on its foot, because the back wall of the museum's niche leaves no room to draw the cover off to the rear; that it turns a full 90 degrees is an ESTIMATE.
 
 ## Lamps
 

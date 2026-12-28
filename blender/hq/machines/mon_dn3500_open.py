@@ -11,10 +11,10 @@ from machines import mon_dn3500_dim as dim
 from machines import mon_dn3500_inart as inart
 from machines import mon_dn3500_inside as ins
 from machines import mon_dn3500_layout as lay
-from machines.h500_open import limits, way
+from machines.h500_open import POSES, Pose, limits, way
 
 STEPS = [
-    "Undo the four screws at the rear",
+    "Turn the monitor sideways on its foot, then undo the four screws at the rear",
     "Draw the cover off backwards and set it down",
     "Take off the shield, then pull the neck board off the tube",
     "Loosen the clamp and slide the yoke off the neck",
@@ -48,24 +48,38 @@ def open_art(a):
 
 
 REAR_UP, LEFT_UP = ((1, 0, 0), 90), ((0, 1, 0), 90)  # what looks to the rear, to the left, comes to look up
+SIDEWAYS = 90  # the head turned on its foot, rear to the left: behind the desk is no room to draw the cover off
+
+
+def squared(*turns):
+    """The turn back from SIDEWAYS and then `turns`, as one: two turns about a point do not add up in the player."""
+    m = geo.Matrix.Rotation(geo.math.radians(-SIDEWAYS), 3, "Z")
+    for axis, deg in turns:
+        m = geo.Matrix.Rotation(geo.math.radians(deg), 3, geo.Vector(axis)) @ m
+    axis, angle = m.to_quaternion().to_axis_angle()
+    return [(tuple(axis), geo.math.degrees(angle))]
 
 
 def ways(box):
-    def w(n, step, a, b, first, to, turns=(), **k):
-        return way(n, step, a, b, box[n], first, to, turns, **k)
+    head = POSES["front"] = Pose()
+    head.r = geo.Matrix.Rotation(geo.math.radians(SIDEWAYS), 3, "Z")
+
+    def w(n, step, a, b, first, to, turns=(), parent="front", **k):
+        turns = squared(*turns) if parent == "front" and n != "cover" else turns
+        return way(n, step, a, b, box[n], first, to, turns, parent=parent, **k)
 
     return {
-        "foot": [], "front": [], "chassis": [],
-        "screws": w("screws", 1, 0, 1, [(0, 60, 0)], (410, -350), [REAR_UP], high=430),
-        "cover": w("cover", 2, 0, 1, [(0, 372, 35.0)], (0, 484), high=70),
-        "neck_shield": w("neck_shield", 3, 0, 0.5, [(0, 60, 0)], (-420, -215), [REAR_UP], high=430),
-        "neck_board": w("neck_board", 3, 0.5, 1, [(0, 40, 0)], (-290, -215), [REAR_UP], high=430),
+        "foot": [], "front": [op.hinge(1, (0, 0, 0), (0, 0, 1), SIDEWAYS, (0, 0.5))], "chassis": [],
+        "screws": w("screws", 1, 0.5, 1, [(0, 60, 0)], (410, -350), [REAR_UP], high=430),
+        "cover": w("cover", 2, 0, 1, [(0, 372, 35.0)], (-640, 276), high=70),
+        "neck_shield": w("neck_shield", 3, 0, 0.5, [(0, 60, 0)], (-490, -235), [REAR_UP], high=430),
+        "neck_board": w("neck_board", 3, 0.5, 1, [(0, 40, 0)], (-350, -215), [REAR_UP], high=430),
         "yoke": w("yoke", 4, 0, 1, [(0, 180, 0)], (460, -130), [REAR_UP], high=430),
         "tube": w("tube", 5, 0, 1, [(0, 62, 0)], (400, 125), [REAR_UP], high=430, floor=8.6),
         "screen": [],
-        "degauss": w("degauss", 6, 0, 0.5, [(0, 330, 0)], (-400, 410), high=430, parent="tube"),
-        "video_board": w("video_board", 6, 0.5, 1, [(-30, 0, 0)], (-290, -70), [LEFT_UP], high=430),
-        "supply": w("supply", 7, 0, 0.5, [(0, 0, 30)], (-300, 130), high=430),
+        "degauss": w("degauss", 6, 0, 0.5, [(0, 330, 0)], (-640, -45), [((0, 0, 1), 180)], high=430, parent="tube"),
+        "video_board": w("video_board", 6, 0.5, 1, [(-30, 0, 0)], (-350, -70), [LEFT_UP], high=430),
+        "supply": w("supply", 7, 0, 0.5, [(0, 0, 30)], (-360, 130), high=430),
         "deflection": w("deflection", 7, 0.5, 1, [(0, 0, 30)], (300, -130), high=430),
         "controls": w("controls", 8, 0, 1, [(0, 50, 0)], (0, -290), [((1, 0, 0), -90)], high=430),
     }  # fmt: skip
@@ -126,10 +140,10 @@ def open_kit(a, arts):
     shut = mon.parts(m, arts)
     for ob in shut["fill"]:
         geo.bpy.data.objects.remove(ob)
-    # the head rides on the foot by its tray; the dark strip of the seam stays at the front
+    # the head turns on the foot with its tray; the dark strip of the seam stays at the front
     seam = [ob for ob in shut["cover"] if ob.name.startswith("seam")]
     objs = {
-        "foot": shut["foot"] + shut["tray"], "front": shut["front"] + seam, "chassis": ins.chassis(m) + shut["panel"], "screws": shut["screws"],
+        "foot": shut["foot"], "front": shut["front"] + shut["tray"] + seam, "chassis": ins.chassis(m) + shut["panel"], "screws": shut["screws"],
         "cover": [ob for ob in shut["cover"] if ob not in seam], "neck_shield": ins.shield(m), "neck_board": ins.neck(m, arts), "yoke": ins.yoke(m, arts),
         "tube": ins.tube(m, arts) + shut["border"], "screen": shut["glass"], "degauss": ins.degauss(m, arts), "video_board": ins.video(m, arts), "supply": ins.supply(m, arts),
         "deflection": ins.deflection(m, arts), "controls": ins.controls(m, arts),
@@ -140,7 +154,15 @@ def open_kit(a, arts):
             cbm.swatch(obs, arts["swatch"], m["print"])
     move = ways({n: limits(obs) for n, obs in objs.items()})
     parts = [
-        op.Part(n, title, objs[n], move[n], {"screen": "tube", "degauss": "tube"}.get(n), ao=ao, note=note)
+        op.Part(
+            n,
+            title,
+            objs[n],
+            move[n],
+            {"foot": None, "front": None, "screen": "tube", "degauss": "tube"}.get(n, "front"),
+            ao=ao,
+            note=note,
+        )
         for n, (title, note, ao) in NAMES.items()
     ]
     return {"parts": parts, "steps": STEPS, "replaces": ["monitor"], "at": mon.AT, "cables": leads()}
