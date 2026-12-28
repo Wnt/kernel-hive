@@ -10,12 +10,10 @@ const stations = Object.keys(guides);
 /** Guides written before docs/lab/PAPER-GUIDES.md that wait for their turn: this list only gets shorter. */
 const OLD = new Set<string>([
   'apple2e',
-  'datarover',
   'fmtowns',
   'lisa',
   'macsys1',
   'mvs38',
-  'vision',
 ]);
 
 const words = (text: string) => text.split(/\s+/).length;
