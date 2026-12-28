@@ -18,10 +18,40 @@ A build with 0011 to 0013 was tried on two stations and taken back: c3700 left t
 - Why the c3700 checkpoint with the pointer in the corner failed on the station and not on the Mac. "Homing that begins in the corner gets
   lost" was tested and is wrong: that checkpoint recovered better than the others.
 - The -58,-5 of p5550q: never reproduced. +140 and +40 px were seen, once each.
-- A jam that outlives every later `loadvm`, seen in two runs at half a core: the engine sends, the guest does not move. A lead: the mouse of
-  c3700 is USB (OHCI), its interrupt goes through the PIC of the PC87560, and the PIC is not in the vmstate of `pc87560-superio`. After a restore
-  `elcr` reads 00 while the guest's register 67h is 82. A stale `isr` or `line` could block the interrupt. The link to the jam is untested.
-  `pc87560-pic-vmstate-draft.py SOURCE_TREE` compiles and has not been run.
+- The cause of the jam. See the next section.
+
+## The jam: the guest no longer hears its mouse
+
+**On the station (28 December 2026, 16.24).** The old binary, the new launcher (tap on the retronet) and a checkpoint with the pointer at
+(1000,860): 0 of 20 pictures hit. The pointer stood at exactly (1000,860) in every one, so it did not move at all, although the daemon had all
+20 moves accepted and logged "ack deadline passed" once, before the first restore. The rest of the guest ran: `top` updated, Gaim signed on, the
+text cursor blinked. It was so from the first restore on. The earlier picture of c3700 "in the corner" fits the same: that checkpoint has its
+pointer in the corner. The old disk with the old launcher (`-nic user,model=tulip,restrict=on`) hit 20 of 20 with the same binary. Disk and
+network differ between the two, so the pictures alone do not say which of them matters.
+
+**On the Mac.** Seen in two container runs at half a core (patches 0013 and 0014); it outlived every later `loadvm`. Never seen with the native build.
+
+**Read in the source (LEMU a90cf450), not measured.** The mouse and the keyboard are USB. The interrupt goes OHCI, PC87560 PIC input 1, INTA of
+the USB function, Elroy input of slot 2. The tulip card does not pass through the PIC: it has its own Elroy input. What a `loadvm` into a running
+process restores:
+
+| State | Restored |
+|---|---|
+| OHCI registers, the PCI pin state of the USB function, the bus's interrupt counts | yes |
+| Elroy `ilr` and redirection registers | yes |
+| Elroy `irq_level` | only if it was not 0 in the checkpoint; else the value of before the load stays |
+| PIC `imr`, `irr`, `isr`, `line`, `elcr`, `irq_level` | **no** |
+
+Two ways to a permanent jam follow. If the load comes while a USB interrupt waits, `irr` and the PIC's `irq_level` stay 1 while the PCI pin goes
+back to 0: the PIC takes its output for raised already and never raises it again. If it comes while the guest serves the interrupt, `isr` stays set,
+and the restored guest never sends the EOI. Both outlive later loads. The network would matter only indirectly: packets that waited for the
+stopped guest keep it busy in its first milliseconds, just when `cont` and `loadvm` follow each other. That part is a guess.
+
+**Measured.** After a restore into a new process `elcr` reads 00 while the guest's register 67h is 82, with both checkpoints tried. That is the
+missing state, not yet the jam.
+
+**Not done.** The jam has not been provoked on purpose, and `pc87560-pic-vmstate-draft.py SOURCE_TREE` compiles and has not been run. A build that
+saves the PIC proves the cause only if the same station fails without it and works with it.
 
 ## Reproduction
 
