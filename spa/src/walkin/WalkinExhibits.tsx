@@ -43,10 +43,10 @@ function ExhibitCard({
         </span>
         {exhibit.blurb && <p className="walkin-exhibit-blurb">{exhibit.blurb}</p>}
         <span className={`walkin-tag${playable ? ' walkin-tag--playable' : ''}`}>
-          {playable ? 'You can play this one' : 'On display — not playable'}
+          {playable ? 'You can play this one' : 'On display'}
         </span>
         <button type="button" className="walkin-placard-open" onClick={onOpen}>
-          Read the placard
+          Read about it
         </button>
       </div>
     </article>
@@ -69,9 +69,7 @@ export default function WalkinExhibits() {
   return (
     <>
       <p className="walkin-lede">
-        The three machines you can use are a small corner of the collection. Everything below is
-        running in the same rack — restored, booted and photographed — and is here to be read about
-        rather than driven.
+        You can use three of the machines here. The others below you can read about.
       </p>
 
       <div className="walkin-section-head">
@@ -82,7 +80,7 @@ export default function WalkinExhibits() {
       {exhibits && exhibits.length === 0 && (
         <section className="walkin-notice walkin-notice--warn">
           <h2>The exhibition list is not available.</h2>
-          <p>The placards could not be fetched just now. The three playable machines are unaffected.</p>
+          <p>The list did not load. You can still use the three machines.</p>
         </section>
       )}
 

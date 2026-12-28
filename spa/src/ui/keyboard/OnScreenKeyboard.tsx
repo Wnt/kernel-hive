@@ -347,7 +347,7 @@ export function OnScreenKeyboard({
       type="button"
       className={['osk-key', 'osk-shift', shift === 'once' ? 'once' : '', shift === 'caps' ? 'caps' : '']
         .filter(Boolean).join(' ')}
-      title="Shift — tap: next letter · tap again: caps lock"
+      title="Shift. Tap: next letter · tap again: caps lock"
       onPointerDown={(e) => { e.preventDefault(); cycleShift(); }}
       onContextMenu={(e) => e.preventDefault()}
     >

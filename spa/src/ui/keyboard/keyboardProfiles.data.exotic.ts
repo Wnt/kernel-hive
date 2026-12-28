@@ -49,10 +49,10 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
       macro('caos-basic', 'BASIC',
         [...press(0x62), ...press(0x61), ...press(0x73), ...press(0x69), ...press(0x63),
           ...press(XK.Return)],
-        { hint: 'BASIC — starts HC-BASIC from ROM (typed unshifted: this machine’s plain letters are CAPITALS)' }),
+        { hint: 'BASIC: starts HC-BASIC from ROM (typed unshifted: this machine’s plain letters are CAPITALS)' }),
       macro('caos-menu', 'MENU',
         [...press(0x6d), ...press(0x65), ...press(0x6e), ...press(0x75), ...press(XK.Return)],
-        { hint: 'MENU — brings back the CAOS command list' }),
+        { hint: 'MENU: brings back the CAOS command list' }),
       tap('brk', 'Brk', XK.Escape, { hint: 'BRK (the KC’s break key)' }),
       tap('ret', '⏎', XK.Return),
       ...ARROWS,
@@ -62,7 +62,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
       tap('ins', 'Ins', XK.Insert),
       tap('del', 'Del', XK.Delete),
       tap('stop', 'Stop', XK.End, { hint: 'STOP' }),
-      latch('shiftlock', 'Shift Lock', XK.Caps_Lock, 'SHIFT LOCK — and remember shift gives LOWER case here'),
+      latch('shiftlock', 'Shift Lock', XK.Caps_Lock, 'SHIFT LOCK. Remember that shift gives LOWER case here'),
     ], [
       tap('kc-plus', '+', 0x3b, { hint: 'German layout: the host ; key' }),
       tap('kc-colon', ':', 0x2d, { hint: 'German layout: the host - key' }),
@@ -92,18 +92,18 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
     rows: [[
       macro('mode8', 'MODE 8', [...press(0x6d), ...press(0x6f), ...press(0x64), ...press(0x65),
         ...press(0x20), ...press(0x38), ...press(XK.Return)],
-      { hint: 'MODE 8 — the QL’s eight-colour television mode' }),
+      { hint: 'MODE 8: the QL’s eight-colour television mode' }),
       macro('mode4', 'MODE 4', [...press(0x6d), ...press(0x6f), ...press(0x64), ...press(0x65),
         ...press(0x20), ...press(0x34), ...press(XK.Return)],
-      { hint: 'MODE 4 — back to 512-pixel monitor mode' }),
+      { hint: 'MODE 4: back to 512-pixel monitor mode' }),
       macro('cls', 'CLS', [...press(0x63), ...press(0x6c), ...press(0x73), ...press(XK.Return)],
-        { hint: 'CLS — clear the command window' }),
+        { hint: 'CLS: clear the command window' }),
       tap('ret', '⏎', XK.Return),
       ...ARROWS,
     ]],
     moreRows: [[
       chord('break', 'Break', XK.Control_L, 0x20,
-        'CTRL+SPACE — the QL’s BREAK, stops a running program'),
+        'CTRL+SPACE: the QL’s BREAK, stops a running program'),
       tap('esc', 'Esc', XK.Escape),
     ], fkeyRow(1, 5)],
   },
@@ -130,7 +130,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
   bbcmicro: {
     family: 'bbcmicro',
     rows: [[
-      tap('esc', 'ESCAPE', XK.Escape, { hint: 'ESCAPE — stops a running program' }),
+      tap('esc', 'ESCAPE', XK.Escape, { hint: 'ESCAPE: stops a running program' }),
       tap('ret', '⏎', XK.Return),
       tap('bksp', '⌫', XK.BackSpace, { repeat: true }),
       ...ARROWS,
@@ -138,7 +138,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
     moreRows: [
       [
         tap('break', 'BREAK', F(12),
-          { danger: true, hint: 'BREAK — soft-resets the machine to its banner; your program is lost' }),
+          { danger: true, hint: 'BREAK: soft-resets the machine to its banner; your program is lost' }),
       ],
       [
         tap('f0', 'f0', F(1)), tap('f1', 'f1', F(2)), tap('f2', 'f2', F(3)),
@@ -170,8 +170,8 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
     family: 'armeval',
     rows: [[
       cmd('ab-list', 'LIST', 'LIST',
-        'LIST — the program back, re-listed from the tokens the ARM is holding'),
-      cmd('ab-run', 'RUN', 'RUN', 'RUN — run the program that is in memory'),
+        'LIST: shows the program in memory'),
+      cmd('ab-run', 'RUN', 'RUN', 'RUN: run the program that is in memory'),
       tap('ret', '\u23ce', XK.Return),
       tap('esc', 'ESCAPE', XK.Escape,
         { hint: 'ESCAPE \u2014 stops a running program ("Escape at line 20")' }),
@@ -200,11 +200,11 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
       // is lower case and needs no modifier at all.
       macro('alto-dir', '?',
         [dn(XK.Shift_L), ...press(0x2f), up(XK.Shift_L), ...press(XK.Return)],
-        { hint: '? — the Executive lists everything on the disk it can run' }),
+        { hint: '?: the Executive lists everything on the disk it can run' }),
       cmd('alto-bravo', 'BRAVO', 'bravo',
-        'Bravo 7.5 -- the first WYSIWYG word processor. Takes about half a minute to load'),
+        'Bravo 7.5: the first WYSIWYG word processor. Takes about half a minute to load'),
       cmd('alto-draw', 'DRAW', 'draw',
-        'Draw 5.2 -- the illustration program, with its icon palette down the left edge'),
+        'Draw 5.2: the illustration program, with its icon palette down the left edge'),
       // NO LAUREL BUTTON, and it is a deliberate absence. Laurel is the mail
       // reader, and it is the exhibit's most tempting third program -- but it
       // wants a Grapevine mail server, this station has no Ethernet, and it
@@ -229,7 +229,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
     ]],
     moreRows: [[
       macro('reset', 'Reset', [dn(XK.Control_L), ...press(F(2)), up(XK.Control_L)],
-        { danger: true, hint: 'Ctrl+Reset — cold-reboots the //e; tap twice to confirm' }),
+        { danger: true, hint: 'Ctrl+Reset: cold-reboots the //e; tap twice to confirm' }),
     ]],
   },
 
@@ -247,7 +247,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
   applegs: {
     family: 'applegs',
     rows: [[
-      latch('open-apple', '⌘', XK.Alt_L, 'Open Apple — Command in the Finder'),
+      latch('open-apple', '⌘', XK.Alt_L, 'Open Apple: Command in the Finder'),
       latch('option', '⌥', XK.Alt_R, 'Option'),
       latch('shift', 'Shift', XK.Shift_L),
       tap('esc', 'Esc', XK.Escape),
@@ -319,7 +319,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
       latch('opt', '⌥', XK.Alt_L, 'Option'),
       latch('shift', 'Shift', XK.Shift_L),
       tap('tab', 'Tab', XK.Tab),
-      tap('bsp', '⌫', XK.BackSpace, { hint: 'Backspace — the 128K has no forward Delete' }),
+      tap('bsp', '⌫', XK.BackSpace, { hint: 'Backspace: the 128K has no forward Delete' }),
       tap('ret', '⏎', XK.Return),
     ]],
     moreRows: [[
@@ -389,16 +389,16 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
   samcoupe: {
     family: 'samcoupe',
     rows: [[
-      latch('sc-cntrl', 'CNTRL', XK.Alt_L, 'CNTRL — the SAM’s own control key (host Left Alt)'),
-      latch('sc-symbol', 'SYMBOL', XK.Control_L, 'SYMBOL — the second symbols on the keys (host Left Ctrl)'),
-      latch('sc-edit', 'EDIT', XK.Alt_R, 'EDIT — recalls a BASIC line for editing (host Right Alt)'),
-      tap('sc-inv', 'INV', 0x2f, { hint: 'INV — inverse video' }),
-      tap('sc-del', 'DELETE', XK.BackSpace, { hint: 'DELETE — the SAM’s backspace' }),
+      latch('sc-cntrl', 'CNTRL', XK.Alt_L, 'CNTRL: the SAM’s own control key (host Left Alt)'),
+      latch('sc-symbol', 'SYMBOL', XK.Control_L, 'SYMBOL: the second symbols on the keys (host Left Ctrl)'),
+      latch('sc-edit', 'EDIT', XK.Alt_R, 'EDIT: recalls a BASIC line for editing (host Right Alt)'),
+      tap('sc-inv', 'INV', 0x2f, { hint: 'INV: inverse video' }),
+      tap('sc-del', 'DELETE', XK.BackSpace, { hint: 'DELETE: the SAM’s backspace' }),
       tap('sc-ret', '⏎', XK.Return),
       ...ARROWS,
     ]],
     moreRows: [[
-      tap('sc-f0', 'F0', F(10), { hint: 'F0 — the SAM numbers its function keys from zero' }),
+      tap('sc-f0', 'F0', F(10), { hint: 'F0: the SAM numbers its function keys from zero' }),
       tap('sc-f1', 'F1', F(1)),
       tap('sc-f2', 'F2', F(2)),
       tap('sc-f3', 'F3', F(3)),
@@ -408,15 +408,15 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
       tap('sc-f7', 'F7', F(7)),
       tap('sc-f8', 'F8', F(8)),
       tap('sc-f9', 'F9', F(9)),
-      tap('sc-esc', 'ESC', XK.Escape, { hint: 'ESC — breaks out of a running BASIC program' }),
+      tap('sc-esc', 'ESC', XK.Escape, { hint: 'ESC: breaks out of a running BASIC program' }),
     ]],
   },
 
   zxspectrum: {
     family: 'zxspectrum',
     rows: [[
-      latch('sym', 'SYM SHIFT', XK.Shift_R, 'SYMBOL SHIFT — the red symbols under the keys'),
-      latch('caps', 'CAPS SHIFT', XK.Shift_L, 'CAPS SHIFT — capitals, and the white symbols'),
+      latch('sym', 'SYM SHIFT', XK.Shift_R, 'SYMBOL SHIFT: the red symbols under the keys'),
+      latch('caps', 'CAPS SHIFT', XK.Shift_L, 'CAPS SHIFT: capitals, and the white symbols'),
       sym('quote', '"', 'p'),
       sym('semi', ';', 'o'),
       sym('comma', ',', 'n'),
@@ -434,7 +434,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
       // reach RND, INKEY$, PI and the colour statements.
       macro('extmode', 'EXT MODE',
         [dn(XK.Shift_L), dn(XK.Shift_R), up(XK.Shift_R), up(XK.Shift_L)],
-        { hint: 'CAPS SHIFT + SYMBOL SHIFT — the E cursor (RND, INKEY$, PI…)' }),
+        { hint: 'CAPS SHIFT + SYMBOL SHIFT: the E cursor (RND, INKEY$, PI…)' }),
       caps('sp-delete', 'DELETE', '0'),
       caps('sp-edit', 'EDIT', '1'),
       caps('sp-capslock', 'CAPS LOCK', '2'),
@@ -481,7 +481,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
     rows: [
       [
         ...ARROWS,
-        tap('a8-fire', 'FIRE', XK.Alt_L, { hint: 'Joystick 1 fire — the arrows above ARE the joystick' }),
+        tap('a8-fire', 'FIRE', XK.Alt_L, { hint: 'Joystick 1 fire. The arrows above are the joystick' }),
         tap('a8-ret', '\u23ce', XK.Return),
       ],
       [
@@ -520,7 +520,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
       VP_TEXT_PROPERTIES,
       [
         tap('para-tab', 'PARA TAB', XK.Tab, { hint: 'The Xerox tab key' }),
-        tap('new-para', 'NEW PARA', XK.Return, { hint: 'The Xerox return key — a new paragraph, not a new line' }),
+        tap('new-para', 'NEW PARA', XK.Return, { hint: 'The Xerox return key: a new paragraph, not a new line' }),
         tap('bs', '⌫', XK.BackSpace, { repeat: true }),
         latch('shift', 'Shift', XK.Shift_L),
         tap('lock', 'LOCK', XK.Caps_Lock),
@@ -544,7 +544,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
       levelVRow(STAR_LEVEL_V, ['defaults', 'expand']),
       [
         tap('para-tab', 'PARA TAB', XK.Tab, { hint: 'The Xerox tab key' }),
-        tap('new-para', 'NEW PARA', XK.Return, { hint: 'The Xerox return key — a new paragraph, not a new line' }),
+        tap('new-para', 'NEW PARA', XK.Return, { hint: 'The Xerox return key: a new paragraph, not a new line' }),
         tap('bs', '⌫', XK.BackSpace, { repeat: true }),
         latch('shift', 'Shift', XK.Shift_L),
         tap('lock', 'LOCK', XK.Caps_Lock),

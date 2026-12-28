@@ -11,6 +11,8 @@ export interface Panel {
   isLit: (lamp: string) => boolean;
   /** How far a part has turned, in radians, or gone, as a share of its way; null for one that stands still. */
   turnOf?: (part: string) => number | null;
+  /** How far down their columns the two loops of a tape hang, as shares of a column; null where the tape stands still. */
+  loopsOf?: (part: string) => [number, number] | null;
 }
 type Random = () => number;
 

@@ -1,0 +1,11 @@
+# Sources: SuSE Linux 6.4
+- Chameleon at the bottom left: spa/public/posters/suse64/desktop.webp (looked at)
+- Competition from 1 February 2000 at LinuxWorld, New York, public vote on the web, mascot long without a name: Slashdot, 7 February 2000, https://linux.slashdot.org/story/00/02/06/2346258/try-to-name-the-suse-mascot
+- Result on 1 March 2000: Slashdot, https://linux.slashdot.org/story/00/03/01/0754201/suse-name-the-mascot-contest-is-over
+- Geeko from gecko and geek: https://itsfoss.com/suse-linux-facts
+- In the shops in March 2000 (German version 27 March), six CDs, 580 pages: Der Standard, https://www.derstandard.at/story/197945/suse-linux-64-ist-da ; date from Slashdot, https://linux.slashdot.org/story/00/03/17/1039216/suse-64-announced
+- Founded 1992: https://en.wikipedia.org/wiki/SUSE_S.A.
+- 40-floppy sets of Slackware, translation, CDs, tired of the same bugs, first version 4.2: Bodo Bauer of SuSE, 30 January 1998, https://lwn.net/1998/0205/suse.html
+- Slackware is American: Linux Journal interview with Patrick Volkerding, https://www.linuxjournal.com/article/2750
+- 4.2 after 42: https://itsfoss.com/suse-linux-facts and https://www.abortretry.fail/p/the-history-of-suse
+- Card, Patience, KPaint, fax: docs/guests/suse64.md, spa/src/museum/manuals/suse64.json

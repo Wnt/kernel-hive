@@ -12,8 +12,8 @@ facts:
 hero: /posters/macos9/desktop.webp
 images:
   - src: /posters/macos9/desktop.webp
-    alt: A violet desktop with a chat list open on the left, icons down the right side and a strip of buttons at the bottom
-    caption: HiveBot, in the chat list on the left, is a robot.
+    alt: A violet desktop with a pattern of smiling faces and a column of icons down the right side
+    caption: Browse the Internet, among the icons, opens the museum's old web pages.
 ---
 
 At Apple's conference for programmers in May 2002, organ music played and a coffin rose out of the stage. Steve Jobs opened the lid and took out a box of Mac OS 9, the system on this computer. Apple had a successor, Mac OS X, and wanted programs written for the new one. The old system wasn't dead for Apple's customers, Jobs told the hall, "but it is dead for you". He laid down a flower and asked for a minute of silence.

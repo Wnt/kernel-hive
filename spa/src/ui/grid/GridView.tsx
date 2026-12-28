@@ -59,10 +59,10 @@ function eraOf(v: EnrichedVM): string {
 
 // A short evocative subtitle per era, purely decorative.
 const ERA_SUBTITLE: Record<string, string> = {
-  '1980s': 'The command line & the first windows',
-  '1990s': 'The desktop metaphor takes over',
-  '2000s': 'The web, the workstation',
-  '2010s': 'From-scratch revivals',
+  '1980s': 'Typed commands and the first windows',
+  '1990s': 'Windows, icons and the first web pages',
+  '2000s': 'Colourful desktops and pocket computers',
+  '2010s': 'Systems written by enthusiasts',
   '2020s': 'The modern era',
 };
 
@@ -415,7 +415,7 @@ export default function GridView({ onOpenPlacard, initialScope = 'playable', hea
               type="button"
               className={`grid-filter-toggle${canPrintOnly ? ' grid-filter-toggle--on' : ''}`}
               aria-pressed={canPrintOnly}
-              title="Only the stations that print to the HP M477 network printer"
+              title="Only the machines that print on the museum’s HP printer"
               onClick={() => setCanPrintOnly((on) => !on)}
             >
               {'\u{1F5A8}\uFE0E '}Can print
@@ -433,7 +433,7 @@ export default function GridView({ onOpenPlacard, initialScope = 'playable', hea
 
         {filtering && matchCount === 0 && (
           <div className="grid-empty grid-empty--nomatch">
-            {query.trim() ? `Nothing in the collection matches \u201C${query.trim()}\u201D.` : 'No station is set up to print yet.'}
+            {query.trim() ? `Nothing in the collection matches \u201C${query.trim()}\u201D.` : 'No machine prints yet.'}
           </div>
         )}
 

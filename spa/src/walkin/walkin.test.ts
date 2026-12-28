@@ -18,7 +18,7 @@ describe('reason codes', () => {
 
   it('says how long the session was, in the numbers the broker used', () => {
     expect(walkinReasonCopy('WALKIN_TTL', { ttlSeconds: 5400 }).title).toBe('Your 90 minutes are up.');
-    expect(walkinReasonCopy('WALKIN_IDLE', { idleSeconds: 600 }).title).toBe('Ended after 10 minutes idle.');
+    expect(walkinReasonCopy('WALKIN_IDLE', { idleSeconds: 600 }).title).toBe('Nothing happened for 10 minutes.');
     expect(walkinReasonCopy('WALKIN_TTL', { ttlSeconds: 600 }).title).toBe('Your 10 minutes are up.');
   });
 
@@ -27,18 +27,18 @@ describe('reason codes', () => {
     // intro time, another claim is refused with this same code until they
     // register, and a button that cannot work makes a wall read as a bug.
     const copy = walkinReasonCopy('WALKIN_ANON_BUDGET', { budgetSeconds: 300 });
-    expect(copy.title).toBe('Your 5 minutes of intro time are up.');
+    expect(copy.title).toBe('Your 5 minutes are up.');
     expect(copy.retryable).toBe(false);
     expect(copy.detail).toContain('still here');
     // The number follows the server, so a retuned budget cannot make it lie —
     // and it reads as MINUTES, this module's own convention elsewhere
-    // ('Your 90 minutes are up.', 'Ended after 10 minutes idle.'), not seconds.
+    // ('Your 90 minutes are up.', 'Nothing happened for 10 minutes.'), not seconds.
     expect(walkinReasonCopy('WALKIN_ANON_BUDGET', { budgetSeconds: 600 }).title)
-      .toBe('Your 10 minutes of intro time are up.');
+      .toBe('Your 10 minutes are up.');
     // No windows at all ⇒ the system fallback. `WalkinPlay.tsx`'s `EndedCard`
     // is the one production caller that never passes `budgetSeconds` — this
     // has to match the live server's default or that surface lies.
-    expect(walkinReasonCopy('WALKIN_ANON_BUDGET').title).toBe('Your 90 minutes of intro time are up.');
+    expect(walkinReasonCopy('WALKIN_ANON_BUDGET').title).toBe('Your 90 minutes are up.');
   });
 
   it('finds the budget code on the refusal body the server actually sends', () => {

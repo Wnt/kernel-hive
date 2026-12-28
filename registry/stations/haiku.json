@@ -240,7 +240,7 @@
       "WebPositive",
       "HaikuDepot"
     ],
-    "blurb": "The MIT-licensed, still-maintained successor to BeOS — the iconic yellow window tabs, faithfully reborn.",
+    "blurb": "Hold Shift and you can push a window’s yellow tab along its edge. Several windows can also be joined and moved together.",
     "notes": "Live streamhost tile. Official haiku-r1beta5 anyboot live CD. Archetype: beige-tower-crt; a bespoke BeBox (the dual-CPU BeOS workstation) would be the ideal era-accurate model."
   },
   "emulator": {

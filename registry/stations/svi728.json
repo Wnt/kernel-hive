@@ -154,7 +154,7 @@
     "iconicApps": [
       "MSX BASIC"
     ],
-    "blurb": "Spectravideo joins the MSX standard: a home computer with BASIC, colour graphics and sound, sharing a software platform with other manufacturers.",
+    "blurb": "A home computer for learning to program. There’s a word processor too, on a cassette that needs two and a half minutes to load.",
     "notes": "MSX-BASIC 1.0 on the International SVI-728. Use the demo in Controls, then press Enter to run it. Reset clears your program."
   },
   "emulator": {

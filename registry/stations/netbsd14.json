@@ -216,7 +216,7 @@
       "lynx",
       "micq"
     ],
-    "blurb": "NetBSD 1.4.1, August 1999: the portable BSD that ran one source tree on every architecture it touched, with sysinst, the new UVM memory system and pkgsrc \u2014 here on i386 under the last monolithic XFree86 3.3 server, a year before the 4.0 rewrite.",
+    "blurb": "The same system also ran on the Amiga, the Atari and the Macintosh. Play its Tetris, or say hello to the robot in the chat window.",
     "notes": "Live streamhost station. Boots to an XFree86 3.3.3.1 twm session on the Cirrus adapter with an xterm, xclock and xcalc; the pointer is absolute because the daemon warps the guest X server itself (x11warp over a loopback SLIRP forward) while clicks and keys ride the PS/2 path. Since 2026-09-03 it is also on the retronet: a second ne2k_pci on the tap netbsd14rn0 carries the web and ICQ planes, so the ready scene shows mICQ 0.4.12 signed in as UIN 17600 with HiveBot on the contact list and Lynx 2.8.2 on http://search.retronet/. disk.qcow2 is the single block device and carries the golden vmstate."
   },
   "emulator": {

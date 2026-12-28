@@ -1,30 +1,25 @@
 ---
 title: ToaruOS
-subtitle: 2026 · From-scratch hobby system
+subtitle: 2026 · K. Lange
+facts:
+  - Year: 2026
+  - Family: Unix-like, written from scratch
+  - Processor: 64-bit PC
+  - Memory: 1 GB
+  - System: ToaruOS 2.3
+  - Programs: Mines, Pong, Julia Fractals
+  - Web browser: None
 hero: /posters/toaruos/desktop.webp
 images:
   - src: /posters/toaruos/desktop.webp
-    alt: ToaruOS desktop with terminal and panel
-    caption: ToaruOS presents its own kernel, compositor, toolkit, shell, and applications as a coherent desktop.
+    alt: A dark photograph of pink blossom, with a grey window that says Welcome to ToaruOS in the middle and a column of icons on the left
+    caption: The green feathers to the left of the window belong to a bird sitting behind it.
 ---
-## Origins
 
-ToaruOS began in 2010 as a hobby operating-system project by Kevin Lange. It grew from experiments with low-level x86 development into a complete Unix-like environment containing an independently written kernel, C library, dynamic linker, shell, graphics stack, window compositor, widget toolkit, networking, and applications. The name is “toaru” — Japanese for “a certain,” as in the manga series it nods to — and its author has said it is also a wink at the placeholder names other hobby projects settle for, a joke its later releases largely outgrew.
+At the University of Illinois there was a course known for its final project, in which students wrote a simple operating system, the software that runs a computer and all its other programs. K. Lange's classmates took it. Lange was about to graduate early and wouldn't have got any credits for it, and in the winter of 2010 set out alone to write a system that met its requirements. Version 1.0 came out six years later.
 
-The project’s graphical identity centers on the Yutani compositor, native windows, panels, menus, Terminal, file utilities, editors, games, and demonstrations. It can also host ported software, but the desktop is not a conventional Linux distribution wrapped around a custom window manager. For its first two years the project was incubated by the University of Illinois ACM SIGOps student chapter, after which it was one person’s work — and its first stable release, version 1.0, waited until January 2017.
+By then others had contributed, mainly to the sound and the networking, and ToaruOS also relied on existing code for jobs such as drawing letters. In 2018 Lange began to replace all the borrowed code. The code that draws the letters is now the project's own, and so is the code that decodes the photograph on the desktop. ToaruOS comes to about 100,000 lines.
 
-## Significance
+Lange took that photograph too, from a window at home in the mountains of Chichibu, Japan. The bird is a warbling white-eye. If something is covering it, drag the window aside by its title bar.
 
-ToaruOS shows the educational reach of a coherent hobby system. Writing a kernel is a common learning exercise; maintaining the interfaces required by a graphical desktop, networking stack, userspace, and software ports is much rarer. Each application becomes a test of scheduling, memory, input, fonts, processes, libraries, and inter-process communication.
-
-The system also occupies a productive middle ground between historical imitation and research novelty. Its desktop uses recognizable panels, menus, and terminals, allowing visitors to explore it immediately, while the code beneath remains small enough for contributors to trace across layers.
-
-## What you're looking at
-
-The project dates from 2010, but the copy running here is ToaruOS 2.3.2, released in May 2026, and the exhibit is dated by it.
-
-## Legacy
-
-ToaruOS has served as a readable code base, a demonstration platform, and a sustained record of one operating system growing layer by layer. It proves that a hobby project can move beyond boot screens into an environment with a distinctive everyday character. Its legacy is pedagogical but also aesthetic: independent implementation need not produce an austere research console.
-
-Its author has also catalogued the wider hobby-OS landscape in a survey that counts HelenOS, KolibriOS, Haiku, and ReactOS — systems this museum exhibits in their own right — and every April 1 he ships PonyOS, a My Little Pony–themed edition that has become an annual tradition in its own right.
+Julia Fractals is one of the oldest programs here. It was already drawing its patterns in April 2011, before ToaruOS had any windows.

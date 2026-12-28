@@ -123,13 +123,13 @@ def loosen(groups, controls):
         about = {k: gl(d[k]) for k in ("press",) if k in d}
         if "tilt" in d:
             about["tilt"] = {way: [*gl(axis), deg] for way, (axis, deg) in d["tilt"].items()}
-        about |= {k: d[k] for k in ("on", "red", "amber", "name", "works", "behind", "rides") if k in d}
+        about |= {k: d[k] for k in ("on", "red", "amber", "name", "works", "behind", "rides", "runs") if k in d}
         if opens := d.get("open"):
             about["open"] = {k: gl(opens[k]) for k in ("move", "axis") if k in opens} | {
                 k: opens[k] for k in ("deg", "time") if k in opens
             }
         about |= {k: gl(d[k]) for k in ("spins", "slides") if k in d}
-        if about.keys() & {"on", "open", "works", "spins", "slides"} or name.startswith("button_"):
+        if about.keys() & {"on", "open", "works", "spins", "slides", "runs"} or name.startswith("button_"):
             about["of"] = d["of"]  # what a unit that opens replaces goes away with it
         if about:
             p["hq"] = json.dumps(about)

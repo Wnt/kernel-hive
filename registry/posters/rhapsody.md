@@ -12,8 +12,8 @@ facts:
 hero: /posters/rhapsody/desktop.webp
 images:
   - src: /posters/rhapsody/desktop.webp
-    alt: A lilac desktop with a grey menu line, icons down the right side and one window holding a folder called Mailboxes
-    caption: The top right corner says Workspace Manager, a name from NeXT. On a Mac it would say Finder.
+    alt: A lilac desktop with the Apple home page of May 1998 open in the OmniWeb browser, and folders and programs down the right side
+    caption: OmniWeb on Apple's home page of 8 May 1998, two days after the iMac was shown. The menu bar and windows look like Mac OS 8, but the programs in the column on the right end in .app, as they did in NeXT's system.
 ---
 
 When Apple bought Steve Jobs's company, NeXT, in 1996, it paid 400 million dollars, and what it wanted was an operating system. Rhapsody was the first one it made out of NeXT's. There was a version for the Mac and this one for ordinary PCs.

@@ -2,7 +2,7 @@
 
 Pictures are for comparison only and are not part of the repo. **T1** = photo of a 729 in a private collection (piercefuller.com). **T2** = photo of four 729 II units in the
 Computer History Museum, Wikimedia Commons. **T3** = close photos of a 729 there, Wikimedia Commons. **M5** = IBM 223-6988, 729 II, IV, V and VI customer engineering
-reference manual. **M1** = IBM GC22-6706-2, Physical Planning, page 48.
+reference manual. **V1** = short film of the four 729 units of the Computer History Museum at work, ibm-1401.info. **M1** = IBM GC22-6706-2, Physical Planning, page 48.
 
 | Item | Modelled | Source | Kind |
 |---|---|---|---|
@@ -13,9 +13,11 @@ reference manual. **M1** = IBM GC22-6706-2, Physical Planning, page 48.
 | Reels | 267 mm; clear file reel, white machine reel with three windows | T1, T2, M5 figure 35 | MEASURED |
 | Label on the file reel, sticker and raised lines on the machine reel | so that one sees the reels turn | T2 and other photos of 729 reels | seen, places ESTIMATE |
 | `reel_file_n`, `reel_machine_n` | each reel with its hub is a node of its own that turns on its shaft | | for the hall |
-| Rollers, head covers, columns | | T1, T3, M5 figure 35 | SCALED |
-| Tape path | from each reel into its column and across the head | M5 figure 35 | simplified |
-| Lowest point of each tape loop | six different heights | | ESTIMATE |
+| Rollers, head covers, columns | flanged rollers, prolay idlers, drive capstans | T1, T3, M5 figure 35 | SCALED |
+| Holes of the column switches | at a third and two thirds of each column | M5 page 47 | MEASURED, their size ESTIMATE |
+| Tape path | from the inner side of each reel round a roller, down and up the column, over the prolay idler, under the split guide, across the head | M5 figure 35 | SCALED |
+| Front edge of the tape | 2.4 mm, so that one sees it from the front; a real one is as thin as a hair | | our choice |
+| `tape_n` | a node of its own; the hall moves its loops about the holes of the switches | M5 pages 47 and 63, V1 | for the hall |
 | Front door | hinged at the right | M5 figure 17, M1 | seen |
 | Sliding window | goes down into the door, 424 mm | M5 figures 60 and 61 | seen, travel SCALED |
 | Panels and switches beside the columns | service panel left, clutch panel right, column switches | M5 figure 17 | SCALED, words not readable, left out |

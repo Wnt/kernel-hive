@@ -23,19 +23,19 @@ const COPY: Record<string, StationCopy> = {
   win311: {
     name: 'Windows 3.11',
     meta: '1993 · 386 PC · Program Manager',
-    blurb: 'Tiled windows, Solitaire and a Program Manager full of icons — the desktop that put Windows in every office.',
+    blurb: 'Play Solitaire or open Paintbrush in the Windows that offices used before Windows 95.',
     accent: '#7fb0d6',
   },
   os2warp: {
     name: 'OS/2 Warp 4',
     meta: '1996 · IBM · Workplace Shell',
-    blurb: "IBM's answer to Windows 95: an object desktop, speech recognition on the box, and a following that never quite let go.",
+    blurb: "IBM's rival to Windows 95. You could dictate to it.",
     accent: '#1e5aa8',
   },
   rhapsody: {
     name: 'Rhapsody DR2',
     meta: '1998 · Apple · the road to Mac OS X',
-    blurb: "NeXTSTEP wearing a Platinum face — Apple's developer release on the way to Mac OS X, complete with a Blue Box.",
+    blurb: "An early try at what became Mac OS X, which Apple gave only to programmers.",
     accent: '#8f8f9c',
   },
 };
