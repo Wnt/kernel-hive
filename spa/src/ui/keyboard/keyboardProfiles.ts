@@ -448,6 +448,7 @@ export const OS_FAMILY: Record<string, Family> = {
   irix: 'generic',
   indyr4400: 'generic',
   fuel: 'generic', // the same IRIX desktop on the Fuel
+  onyx2: 'generic', // the same IRIX desktop on the Onyx2
   octane: 'generic', // the same IRIX desktop on the Octane
   o2: 'generic', // the same IRIX desktop on the O2
   ninefront: 'plan9',

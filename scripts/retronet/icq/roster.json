@@ -188,6 +188,14 @@
       "client": "gaim0599",
       "ssiContacts": "bot",
       "onboarded": false
+    },
+    {
+      "station": "onyx2",
+      "uin": "62000",
+      "nick": "onyx2",
+      "client": "gaim064",
+      "ssiContacts": "bot",
+      "onboarded": false
     }
   ]
 }

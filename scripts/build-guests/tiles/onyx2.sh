@@ -18,7 +18,7 @@ TILE=onyx2
 OUT="${OUT:-/data/vms/streamhost/assets/$TILE}"
 STATION="${STATION:-/data/vms/streamhost/stations/$TILE}"
 DISK="${IRIS_DISK:-/data/vms/streamhost/assets/onyx2/disk/irix6530-onyx2.raw}"
-DISK_SHA256=242f375dbf60808fbda094eb4d91aacd477cbe0963261c6843540bb40a8fa357
+DISK_SHA256=ab3cb0bd3c807f8aea4925e4832ba9c503eda522d37790fa32fe33af96c397d9
 FROM=""
 case "${1:-}" in
   --from) FROM="${2:?--from needs a directory}" ;;
