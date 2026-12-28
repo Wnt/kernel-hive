@@ -12,8 +12,8 @@ facts:
 hero: /posters/vision/desktop.webp
 images:
   - src: /posters/vision/desktop.webp
-    alt: A black and white screen with a finely striped background, one window called Services, and a row of eight words along the bottom
-    caption: The windows have no buttons for closing or resizing. The words along the bottom do that.
+    alt: A black and white screen with a finely striped background, a window called Services listing Word, Calc and Graph, and a row of eight words along the bottom
+    caption: The three programs you can start. The windows have no buttons for closing or resizing. The words along the bottom do that.
 ---
 
 If you were working on a spreadsheet in 1981 and needed a phone number from your address file, you had to leave the spreadsheet, restart the computer and load the other program. To get back, you did it all again. VisiCorp, which published both programs, thought they should be open side by side, so it began work on Visi On, which gave the IBM PC windows and a mouse.
