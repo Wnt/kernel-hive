@@ -56,11 +56,12 @@ export function partOn(id: string, picture: Texture | null | undefined, name = '
   return wider > 1 ? [0, (1 - wider) / 2, 1, wider] : [(1 - 1 / wider) / 2, 0, 1 / wider, 1];
 }
 
-const fadedPast = (at: string) => `
+const fadedPast = (at: string, inside = 0) => `
 #ifdef USE_EMISSIVEMAP
-  // Fades over the one pixel past the edge: a hard cut climbs a bright picture's side in steps.
+  // Fades over one pixel: a hard cut climbs a bright picture's side in steps. That pixel is the one past
+  // the edge, or some way inside it where the picture goes on with another thing that would shine through.
   vec2 pastEdge = (abs(${at} - 0.5) - 0.5) / max(fwidth(${at}), vec2(1e-6));
-  vec2 shown = clamp(1.0 - pastEdge, 0.0, 1.0);
+  vec2 shown = clamp(${(1 - inside).toFixed(1)} - pastEdge, 0.0, 1.0);
   totalEmissiveRadiance *= shown.x * shown.y;
 #endif`;
 
@@ -85,7 +86,7 @@ export function darkOutside(material: MeshStandardMaterial, id = '', area?: Part
 #ifdef USE_EMISSIVEMAP
   totalEmissiveRadiance = emissive * pow(emissiveColor.rgb, vec3(${ink.toFixed(2)}));
 #endif` : '';
-  const lit = share ? onPair(share) : `#include <emissivemap_fragment>${inked}${fadedPast(area ? within(area) : 'vEmissiveMapUv')}`;
+  const lit = share ? onPair(share) : `#include <emissivemap_fragment>${inked}${area ? fadedPast(within(area), 3) : fadedPast('vEmissiveMapUv')}`;
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', lit);
   };
