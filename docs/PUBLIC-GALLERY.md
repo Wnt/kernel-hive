@@ -137,13 +137,15 @@ Turns need a station daemon that knows the end of a turn (`"ticket": 2` in its
   once. The printer has no turns. While the switch is off there is no limit on how
   many visitors use one station.
 * **Load guard**: when the running stations wait for a CPU core for more than the limit
-  (30 % of the time they want one, over the last minute), a station nobody is using gets no new visitor and so stays
+  (30 % of the time they want one, over the last minute, unless an admin sets another), a station nobody is using gets no new visitor and so stays
   paused, and no new walk-in copy is given out. Stations in use go on, and so do their
   lines. So does a station heard playing in the hall (`station_sounds.py`): its listeners keep it
   awake, and sitting down at it wakes nothing. It opens again after three minutes under 60 % of the limit. The number is
   waited / (waited + ran), summed over the stations' and walk-in copies' own control
   groups (`cpu.pressure`, `cpu.stat`), so it says how much of its speed a station loses.
-  Calm is 2 to 5 %; `scripts/dev/load-test/burn.sh` shows it filling up.
+  Only stations at work count (over 3 % of a core, or kept waiting 30 % of the time): some 175 sleeping
+  ones made up four fifths of the waiting on 2026-12-28, and the guard shut at a host with room.
+  With a third of the CPU free it is 3 to 6 %; `scripts/dev/load-test/burn.sh` shows it filling up.
 
 A page keeps its turn by asking `POST /turn` every fifteen seconds, and is forgotten
 after 90 seconds of silence. Coming back, it finds the rest of the same turn, or the line

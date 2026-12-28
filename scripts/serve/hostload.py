@@ -12,7 +12,9 @@ not a sample of an average. One reading a minute is stored (HOSTLOAD_DB), 48 hou
 
 `machines_wait` is about the machines alone, from the control group each runs in: of the
 time they wanted a core, the share they stood waiting for one. At 30 % they get 70 % of
-the speed they ask for.
+the speed they ask for. Only machines at work count: a sleeping one wakes for some
+microseconds at a time and waits about as long for each, and with nearly two hundred of
+them that was four fifths of all the waiting while the machines in use hardly waited.
 
 `Saturation` answers the load guard's question from that: did the machines wait too much
 over the last minute? How busy the CPU is does not tell it: a build that takes every idle
@@ -50,6 +52,10 @@ MACHINES = ("machines_waited", "machines_ran")
 MACHINE_GROUPS = ("system.slice/system-streamhost.slice/*.service", "walkin.slice/*.service")
 #: Machines that hardly run say nothing about a crowd: below this much of one core, all together.
 MACHINES_IDLE = 0.05
+#: A machine is at work when it ran for this share of a core since the last reading, or when it
+#: stood waiting for this share of the time: one that gets no core at all must not look asleep.
+AT_WORK_RAN = 0.03
+AT_WORK_WAITED = 0.3
 LEVELS = ("memory_used",)  # percent, as it was at the reading
 PRESSURES = TOTALS[:5]
 COLUMNS = ("ts", *TOTALS, *LEVELS, *MACHINES)
@@ -79,15 +85,18 @@ def read(proc: Path = Path("/proc")) -> dict:
 
 class Machines:
     """The machines' running totals, summed. A machine that was started again begins at zero,
-    so what is added is each one's own step since the last reading."""
+    so what is added is each one's own step since the last reading, if it was at work then."""
 
-    def __init__(self, cgroup: Path = Path("/sys/fs/cgroup")):
+    def __init__(self, cgroup: Path = Path("/sys/fs/cgroup"), clock=time.monotonic):
         self._cgroup = cgroup
+        self._clock = clock
+        self._at = clock()
         self._last: dict[Path, tuple[int, int]] = {}
         self._waited = self._ran = 0
 
     def read(self) -> dict:
-        now = {}
+        now, at = {}, self._clock()
+        micros, self._at = (at - self._at) * 1e6, at
         for group in (g for pattern in MACHINE_GROUPS for g in self._cgroup.glob(pattern)):
             try:
                 ran = int((group / "cpu.stat").read_text().split(None, 2)[1])
@@ -96,9 +105,12 @@ class Machines:
                 continue  # it has just gone
         for group, (waited, ran) in now.items():
             was = self._last.get(group)
-            if was and waited >= was[0] and ran >= was[1]:
-                self._waited += waited - was[0]
-                self._ran += ran - was[1]
+            if not was or waited < was[0] or ran < was[1]:
+                continue
+            waited, ran = waited - was[0], ran - was[1]
+            if ran >= AT_WORK_RAN * micros or waited >= AT_WORK_WAITED * micros:
+                self._waited += waited
+                self._ran += ran
         self._last = now
         return dict(zip(MACHINES, (self._waited, self._ran), strict=True))
 

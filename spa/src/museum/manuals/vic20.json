@@ -1,95 +1,74 @@
 {
   "title": "Commodore VIC-20",
-  "subtitle": "CBM BASIC V2 and Write Now!, 1980",
+  "subtitle": "The first home computer to sell a million, 1980",
   "pages": [
     {
-      "heading": "The friendly computer",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "READY. means that it waits for you. Type letters without Shift; with Shift they become graphic signs. Enter ends a line."
-        },
-        {
-          "type": [
-            "PRINT 2+2",
-            "POKE 36879,8"
-          ]
-        },
-        {
-          "p": "The second line turns the lights off: a black screen and border. POKE 36879,27 turns them on again. For a sound, turn up the volume and choose a note:"
-        },
-        {
-          "type": [
-            "POKE 36878,15",
-            "POKE 36876,220",
-            "POKE 36876,0"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Esc",
-              "RUN/STOP: stops a program"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "LIST",
-              "Shows your program"
-            ],
-            [
-              "NEW",
-              "Forgets it"
-            ]
-          ]
-        }
+        { "p": "Blue letters on white. READY. and the blinking square mean that the computer waits for an order: you type a line and press Enter, and it answers below. Type letters without Shift, signs as on your own keyboard." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+        ] },
+        { "done": "The number 4 stands under your line, and then READY. again." },
+        { "note": "Stuck? Hold Esc and press Page Up. The screen is empty again, and READY. stands at the top." }
       ]
     },
     {
-      "heading": "A letter in 22 columns",
+      "heading": "Turn off the lights",
       "blocks": [
-        {
-          "p": "In the slot at the back sits a cartridge: Write Now!, a word processor of 1983. It waits until you call it by its address in the memory:"
-        },
-        {
-          "type": [
-            "SYS 41000"
-          ]
-        },
-        {
-          "p": "Now type. Letters are small, and Shift makes capitals. The line you write is red; the finished ones are green. Enter ends a paragraph, and Backspace rubs out."
-        },
-        {
-          "p": "The screen breaks words at its edge. The printed page would have been 65 letters wide."
-        },
-        {
-          "note": "Reset takes you back to BASIC."
-        }
+        { "p": "Letters without Shift come out as capitals." },
+        { "steps": [
+          "Hold Esc and press Page Up. READY. stands at the top.",
+          "Type the first line and press Enter. The screen turns black, the letters dark blue.",
+          "Type the second line and press Enter. It turns white again."
+        ] },
+        { "type": [ "POKE 36879,8", "POKE 36879,27" ] },
+        { "done": "The screen is white, with the pale blue border it began with." },
+        { "note": "Your letters are hard to see on black, so type the second line slowly. Lost? Hold Esc and press Page Up." }
       ]
     },
     {
-      "heading": "Coloured balls",
+      "heading": "Play a note",
       "blocks": [
-        {
-          "p": "Only 22 letters fit on a line, and 3583 bytes in the memory. It is enough:"
-        },
-        {
-          "type": [
-            "10 PRINT CHR$(147)",
-            "20 X=INT(RND(1)*506)",
-            "30 POKE 7680+X,81",
-            "40 POKE 38400+X,INT(RND(1)*8)",
-            "50 GOTO 20",
-            "RUN"
-          ]
-        },
-        {
-          "p": "Line 30 puts a ball on the screen, and line 40 paints it. Press Esc to stop. Change 81 to 83 for hearts, or to 160 for solid squares."
-        },
-        {
-          "note": "?SYNTAX ERROR IN 40? Type line 40 again; it replaces the old one."
-        }
+        { "p": "Turn up the sound of your own phone or computer. Type letters without Shift." },
+        { "steps": [
+          "Hold Esc and press Page Up. READY. stands at the top.",
+          "Type the first line and press Enter. You hear nothing yet.",
+          "Type the second line and press Enter. A note begins.",
+          "Type the second line again with 230 in place of 220, and press Enter.",
+          "Type the third line and press Enter. It is quiet again."
+        ] },
+        { "type": [ "POKE 36878,15", "POKE 36876,220", "POKE 36876,0" ] },
+        { "done": "You heard two notes, the second one higher." },
+        { "note": "ERROR? Type the line again. Backspace rubs out a letter." }
+      ]
+    },
+    {
+      "heading": "Rain coloured balls",
+      "blocks": [
+        { "p": "The computer keeps numbered lines until you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "steps": [
+          "Hold Esc and press Page Up. READY. stands at the top.",
+          "Type the six lines. A long one runs onto the next row: press Enter only at its end."
+        ] },
+        { "type": [ "10 PRINT CHR$(147)", "20 X=INT(RND(1)*506)", "30 POKE 7680+X,81", "40 POKE 38400+X,INT(RND(1)*8)", "50 GOTO 20", "RUN" ] },
+        { "done": "Coloured balls fill the screen." },
+        { "keys": [["Esc", "Stops them: BREAK and READY. appear"]] },
+        { "note": "ERROR IN and a number? Type the line with that number again, then RUN." }
+      ]
+    },
+    {
+      "heading": "Write a letter",
+      "blocks": [
+        { "p": "The cartridge in the machine holds a program for writing. Leave this page for last: we know no way back from there to READY." },
+        { "steps": [
+          "Hold Esc and press Page Up. READY. stands at the top.",
+          "Type SYS 41000, the letters without Shift, and press Enter. READY. goes away.",
+          "Type your letter. Shift makes capitals here."
+        ] },
+        { "done": "Your words stand in the middle: the line you write is red, the ones before it are green." },
+        { "note": "ERROR after SYS 41000? Type it again. Backspace rubs out a letter." }
       ]
     }
   ]

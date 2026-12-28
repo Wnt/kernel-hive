@@ -251,7 +251,8 @@ export class ExactModels {
         glare = 0.5;
       }
       if (!parts && (part.name === 'paper' || material.name === PAPER_PAINT)) {
-        const own = material.userData.own as Texture | null | undefined ?? material.map;
+        // Null for a model without a picture of its own: the paper is blank again when the printout is gone.
+        const own = 'own' in material.userData ? material.userData.own as Texture | null : material.map;
         const print = (laid?.print && picture) || this.printed.get(machine);
         material.userData.own = own;
         if (typeof print !== 'function') material.map = print ?? own;

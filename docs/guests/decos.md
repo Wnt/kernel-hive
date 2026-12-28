@@ -1,9 +1,9 @@
 # DEC PDP-11 — RT-11 / RSX-11M / RSTS/E (udp/54126)
 
 **Guest:** a captured **Debian 13 (trixie) x86_64 kiosk** running **one fullscreen
-green-on-black xterm** whose only program is a chooser. Pressing `1`, `2` or `3`
-boots **RT-11 V5.3**, **RSX-11M V4.2 BL38** or **RSTS/E V9.6** on a simulated
-**DEC PDP-11** under **Open SIMH**. A **kiosk** — streamhost
+green-on-black xterm**, the console of a **DEC PDP-11** simulated by **Open SIMH**.
+It starts **RT-11 V5.3**; `F5`, `F6` and `F7` start **RT-11**, **RSX-11M V4.2 BL38**
+and **RSTS/E V9.6**. A **kiosk** — streamhost
 captures the Linux framebuffer + AC97 audio exactly like every other station. See
 **`streamhost/docs/BRIDGE.md`**.
 
@@ -22,26 +22,26 @@ ssh hostfwd 127.0.0.1:5829, 768 MB).
 
 A visitor cannot tell RT-11's `.` from RSX-11M's `>` from RSTS/E's `$`.
 Three stations would have read, on the exhibit floor, as one exhibit cloned by
-accident. So this is **one** station with a chooser, and the chooser is the
-placard:
+accident. So this is **one** station, and changing the system is what it was in the
+machine room: another disk pack in the drive, and a start.
 
-```
-    d i g i t a l   P D P - 1 1              simulated by Open SIMH
-================================================================================
+| Key | Pack | Prompt |
+|---|---|---|
+| `F5` | RT-11 V5.3, RL02, on an 11/73 | `.` |
+| `F6` | RSX-11M V4.2, RD52, on an 11/70 | `>` |
+| `F7` | RSTS/E V9.6, RD54, on an 11/70 | `$` |
 
-    One machine.  Three of the operating systems DEC sold for it.
+The terminal shows what the PDP-11 prints and nothing else. The paper guide in the hall
+says which key is which, and on a phone the keys stand on the VT100's second page
+(`VT100_PACKS`). `/opt/decos/console.py`
+([source](../../scripts/build-guests/assets/decos/console.py)) runs the simulator on a
+pseudo-terminal between it and the xterm:
 
-      1   RT-11 V5.3      single-user real-time monitor   11/73, RL02, prompt .
-
-      2   RSX-11M V4.2    multi-user real-time executive  11/70, RD52, prompt >
-
-      3   RSTS/E V9.6     multi-user timesharing system   11/70, RD54, prompt $
-            its installer's last step wants a second "Library" tape that no
-            longer exists anywhere, so it stops short: DCL answers, its
-            packaged commands were never wired up.
-
-    Press 1, 2 or 3.        Reset returns you to this screen.
-```
+- What SIMH says before the `@@BOOT@@` line of the `.ini` is dropped.
+- `Ctrl+E` does not reach SIMH; it would open its `sim>` prompt.
+- The `.ini` ends with `exit`, so a machine that halts ends the simulator, and the same
+  pack is started again.
+- `F1`–`F4` are not used: they are the VT100's `PF1`–`PF4`, which DEC's editors need.
 
 The `pdp11-add.md` research note warns that the three "cannot share a golden if
 the device set differs". That rule is about **QEMU** device sets and `loadvm
@@ -68,8 +68,8 @@ the Wayback CDX index for `ftp.trailing-edge.com` (3 723 URLs enumerated) has
 directory listings but essentially no file bodies; bitsavers carries V4.0 and
 V4.2 only; retrolib mirrors index pages whose `.bz2` bodies 404.
 
-What **is** reachable and proven end to end is **V4.2 BL38**, and the exhibit
-says `RSX-11M V4.2` on its own placard rather than pretending. The obvious
+What **is** reachable and proven end to end is **V4.2 BL38**, and the poster
+says `RSX-11M V4.2` rather than pretending. The obvious
 substitute — `rsx11m.com`'s `PiDP11_DU0.zip` — is **RSX-11M-PLUS V4.6**, which
 is *outside* the grant ("RSX-11M V4.3 or prior", "RSX-11M-PLUS V3.0 or prior")
 and was rejected for that reason.
@@ -234,7 +234,7 @@ md5 — so the exhibit a visitor sees is unchanged.
 **This was the station's first from-scratch build, ever**, and that is not a turn of
 phrase. Since the station landed, `install_kiosk` ran one
 `install -m 644 a b c /opt/decos/ini/`, which keeps each source's *basename*: the
-files arrived as `decos-rt11.ini` while `prep_rt11` and the chooser both read
+files arrived as `decos-rt11.ini` while `prep_rt11` and the chooser of that time both read
 `rt11.ini`. Nothing in the station could ever have found them. The step carried no
 `|| die` and logged "three .ini files installed" unconditionally, so it reported
 success while installing nothing usable — for months. The live exhibit worked
@@ -270,7 +270,7 @@ db40a858…71740  /opt/decos/ini/rt11.ini     876 B
 ```
 
 — byte-identical to `scripts/build-guests/assets/decos/{rt11,rsx,rsts}.ini`, at
-the names the chooser actually reads, with all three packs present beside them
+the names the kiosk actually reads, with all three packs present beside them
 (`rt11.dsk` 10 MB, `rsx.dsk` 31 MB, `rsts.dsk` 159 MB). `/etc/bridge/suite`
 reports `trixie` and the guest is `Debian GNU/Linux 13 (trixie)`.
 
@@ -278,7 +278,7 @@ reports `trixie` and the guest is `Debian GNU/Linux 13 (trixie)`.
 
 | state | host cost |
 |---|---|
-| checkpoint, nobody watching (**no simulator running**) | 0 |
+| checkpoint, nobody watching (the station is paused) | 0 |
 | RSX-11M V4.2 idle at `>` | 0.7–4 % of a guest vCPU |
 | RT-11 idle at `.`, `set cpu idle` only | **99 %** |
 | RT-11 idle at `.`, `set throttle 1000K` | 14 % |
@@ -301,20 +301,19 @@ Identical in shape to its kiosk siblings — see
 `streamhost/stations/decos/qemu-streamhost.sh`. **768 MB** is the station's memory and
 it is ample: the whole exhibit is one xterm plus at most one SIMH process whose
 largest configured PDP-11 has 4 MB of core (measured guest RSS 17–82 MB per
-simulator, guest total 708 MB with ~415 MB free at the chooser).
+simulator, guest total 708 MB with ~415 MB free with no simulator running).
 
 The kiosk launcher is:
 
 ```
 xterm -class DECOS -geometry 80x31+0+0 -fa "DejaVu Sans Mono" -fs 15 \
-      -fg '#33ff55' -bg '#000000' +sb -e /opt/decos/chooser.sh
+      -fg '#33ff55' -bg '#000000' +sb -e /opt/decos/console.py
 ```
 
 on a 1024×768 X root. There is **no window manager** in the bridge seed, so
 `-fullscreen` (which needs an EWMH manager to honour it) is not used; the
 terminal is sized by `-geometry`. Font size 15 measures **80 columns = x 3…962**
-of 1024; size 16 would want 1040 px and clip column 80. That measurement is also
-the station's readiness predicate — see below.
+of 1024; size 16 would want 1040 px and clip column 80.
 
 The kiosk profile starts X with `-nocursor`: this is a keyboard-only exhibit and
 without it the xterm I-beam sits in the middle of the captured framebuffer
@@ -329,7 +328,7 @@ and that was measured, not assumed: a 69-character line written to the console
 at a **0 ms** inter-character gap echoed and executed intact, 5 trials out of 5.
 What remains is the ordinary QEMU PS/2 → X → xterm path that `alpine`,
 `tinycore` and `haiku` already run unpaced, and the exhibit's own input
-requirement is **one digit**.
+requirement is **one key**.
 
 The station does run the **`vic20`/`plus4` canary binary**
 (`streamhost-bca88a2b…`), but not for pacing: the promoted fleet binary
@@ -363,55 +362,27 @@ keeping:
   `Template monitor's name?`, and the installer looped forever while the driver
   cheerfully reported progress. It now aborts after six identical answers.
 
-## Verification (2026-08-09 bookworm, re-run 2026-08-10 on trixie)
+## Verification
 
-Evidence in `/data/vms/streamhost/stations/decos/evidence/`. **The trixie rebuild
-regenerated five of these eight** (`cold-boot-chooser`, `ready-before-golden`,
-`golden-restored`, `keyboard-1-rt11`, `golden-restored-after-keyboard`); the
-other three still date from the 2026-08-09 bookworm build, because the builder's
-automated proof only presses `1`. Pressing `2` and `3` was therefore re-done by
-hand on the migrated station — see the table below the artifact list.
+By framebuffer, on a clone, 2026-12-28:
 
-| Artifact | Shows |
+| Step | What the screen showed |
 |---|---|
-| `cold-boot-chooser.png` | the chooser after a genuine cold boot with the quiet console in force |
-| `ready-before-golden.png` | the frame that was captured — the chooser, no simulator running |
-| `keyboard-1-rt11.png` | pressing `1` through QMP `input-send-event`: RT-11FB V05.03 and a `.` prompt |
-| `keyboard-3-rsts.png` | pressing `3`: RSTS/E V9.6 booting to timesharing and a DCL `$` |
-| `golden-restored-after-rsts.png` | reset from inside RSTS/E, back at the chooser with no simulator running |
-| `golden-restored.png` | `loadvm golden` returning to the captured chooser |
-| `golden-restored-after-keyboard.png` | the same, after the keyboard proof, with no simulator left running |
-| `live-tile-chooser.png` | the chooser as the **live `streamhost@decos`** station serves it |
+| start | `RT-11FB  V05.03`, `.TYPE V5USER.TXT`, DEC's text and the `.`; no line of SIMH |
+| `DIR/BRIEF`, `SHOW CONFIGURATION` | 206 files; `PDP 11/73A Processor`, `256KB of memory` |
+| `F6` | `RSX-11M V4.2 BL38  124.K MAPPED`, both `expect` lines answered, `>` in under 12 s |
+| `TIM`, `DEV` | the time; the list of devices |
+| `F7` | `RSTS V9.6-11 SYSGEN (DU0) INIT V9.6-11`, three `expect` lines answered, `?File _SY0:[0,1]START.COM not found`, `$` in under 14 s |
+| `DIRECTORY [1,2]` | 43 files, 3478 blocks |
+| `F5` | RT-11 again |
+| the simulator killed | RT-11 again by itself |
 
-Each chooser frame is asserted, not eyeballed: `pnmcrop -black -verbose` reports
-the bounding box of everything lit and the 80-column rule must span
-`x = 3…962`. A bare X root, a dead xterm, a font one size too large and a
-half-drawn screen all fail it. The keyboard proof additionally requires that a
-`pdp11` process exists afterwards and that the frame is no longer byte-identical
-to the captured chooser, and that after `loadvm golden` **no** simulator is
-running.
-
-### All three chooser entries, re-driven on trixie (2026-08-10)
-
-The builder only presses `1`, so the other two were driven by hand on the
-migrated station through `labctl key`, each from a fresh `labctl reset`:
-
-| Key | What the framebuffer showed |
-|---|---|
-| `1` | RT-11FB and a `.` prompt (the builder's own automated proof) |
-| `2` | `RSX-11M V4.2 BL38  124.K MAPPED` and an MCR `>` prompt, with **both** `expect` lines in `rsx.ini` firing — `@RSXDATE@` substituted to the real clock (`TIM 12:45 10-AUG-26`) and the terminal width answered `80.` |
-| `3` | `RSTS V9.6-11 SYSGEN (DU0) INIT V9.6-11`, all three `expect` lines answered (`9-AUG-90`, `10:00 AM`, start timesharing), ending at `?File _SY0:[0,1]START.COM not found` and a DCL `$` — the documented missing-Library-tape end state, unchanged from bookworm |
-
-Every one of those frames also carries `Open SIMH V4.1-0 Current  git commit id:
-a1f57fa3` in its banner, so the pin is legible on the exhibit itself. After the
-last of them, `labctl reset` returned the station to a chooser **byte-identical**
-to the pre-migration one (same PNG md5), with no simulator running — which is
-both the reset contract and the proof that driving the exhibit cannot leak into
-its checkpoint.
+The builder asserts the start state (`pnmcrop`: the lit pixels reach the prompt near the
+bottom edge, and a `pdp11` process runs) and `F6`, on every bake.
 
 ## Cold boot and rollback
 
-The checkpoint is the chooser, and a cold boot reaches the same chooser, so a clip's
+The checkpoint is RT-11 at its prompt, and a cold boot reaches the same screen, so a clip's
 last frame would hand off to the checkpoint's first frame cleanly. See
 `scripts/coldboot/decos-zero-input-prep.md`.
 
