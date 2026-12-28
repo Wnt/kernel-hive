@@ -15,6 +15,7 @@ images:
 A computer of 1960 usually stood behind glass. One handed in a stack of cards and came back for the answer
 the next day. The PDP-1 had a screen, a typewriter and a row of switches, and it answered the person who sat
 in front of it. Ben Gurley designed it in about three and a half months, and 53 were built.
+The price began at 120,000 dollars.
 
 Digital Equipment Corporation gave one to MIT, where students stayed up with it at night. In 1962 Steve
 Russell and his friends had two spaceships circling a star on its screen: Spacewar!, one of the first

@@ -150,7 +150,11 @@ reached even by a visitor with a real keyboard.
 - Reset mode: `relaunch`. No checkpoint and no statefile — kill `pdp10` by
   `mame.pid`, wipe `work/`, copy the pristine `rp0.dsk` back, start again. A
   device-set change therefore costs a rebuild, not a re-bake.
-- Boot: **32 s** from launcher start to a live DDT session (measured 2026-09-20,
+- Reset: **about 2 s** (2026-12-28). A second PDP-10 waits frozen at the greeting and takes the
+  first one's place; it holds about 34 MB and no CPU. How that works, and when it is not used:
+  [mvs38.md](mvs38.md), "Reset and standby". After the swap the keys and the console's prints
+  (`work/emulator.log`) go on.
+- Boot, when there is no usable spare: **32 s** from launcher start to a live DDT session (measured 2026-09-20,
   launcher return to return).
 - Keyboard proof: **PASS** — `:LISTF` typed over XTEST echoed byte-perfect at the
   DDT prompt and ITS answered `DSK: 0; .FILE. (DIR) - NON-EXISTENT DIRECTORY`;

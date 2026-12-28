@@ -80,5 +80,10 @@ export class Touch {
 
   shut(machine: HallMachine) { this.exact.parts.shut(machine); }
 
-  update(dt: number) { return this.exact.parts.update(dt); }
+  /** Moves on by dt seconds and says whether anything moved. */
+  update(dt: number): boolean {
+    const { moved, lit } = this.exact.parts.update(dt);
+    if (lit) this.redraw();
+    return moved;
+  }
 }

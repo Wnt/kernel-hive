@@ -27,7 +27,8 @@ import { advanceIntro, dropIntro, openIntro, showIntro } from './intro';
 import { listenToHall, type Asked, type Controls } from './input';
 import { keptWithout } from './keptWithout';
 import ManualReader from './ManualReader';
-import Carried from './Carried';
+import Carried, { LeftBehind } from './Carried';
+import { keepWhatOneCarries } from './keptPocket';
 import { pocket, type Printout } from './pocket';
 import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
@@ -227,8 +228,12 @@ function Visit({ tour, onError }: {
     };
   }, [lineup, lost, onError, tour]);
 
-  // A visitor's copy has no line to the museum's telephone exchange, and these guides tell of faxing.
-  useEffect(() => { if (open) hall.current?.manuals.putAway(stranger ? FAX_GUIDES : []); }, [open, stranger]);
+  // A visitor's copy has no line to the museum's telephone exchange: guides and pages about it are put away.
+  useEffect(() => {
+    if (!open || !hall.current) return;
+    hall.current.manuals.line = !stranger;
+    hall.current.manuals.putAway(stranger ? FAX_GUIDES : []);
+  }, [open, stranger]);
 
   useEffect(() => {
     if (!open || walked.current === stop) return;
@@ -320,6 +325,7 @@ function Visit({ tour, onError }: {
     setListed(null);
     setApart({ part: one.part, station: one.station, unit });
   };
+  useEffect(keepWhatOneCarries, []);
   const readCarried = (carried: Printout) => {
     letGo();
     setListed(null);
@@ -468,13 +474,13 @@ function Visit({ tour, onError }: {
           station={manual.station}
           printed={manual.printed}
           carried={manual.carried}
-          onBack={printer.putBack}
+          onLeft={printer.leave}
           onFull={() => printer.say(FULL)}
           onLeave={rise}
         />
       )}
       {open && !seated && !apart && reading === null && listed === null && <Carried onOpen={readCarried} />}
-      {(note || paper) && <p className="museum-pill is-low" role="status">{note || paper}</p>}
+      {note || paper ? <p className="museum-pill is-low" role="status">{note || paper}</p> : <LeftBehind />}
       {seat && seatVm?.id === PRINTER_STATION && hall.current && canvas.current && (
         <PrinterSeat
           hall={hall.current}

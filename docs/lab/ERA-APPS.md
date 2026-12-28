@@ -2,7 +2,7 @@
 
 A visitor must reach a program of the machine's era at once: a word processor, a drawing
 program or an office package, open or one double-click away. Command-line machines and home
-computers have it on their paper guide instead (`spa/src/museum/manuals/`).
+computers have it on their paper guide instead (`spa/src/museum/manuals/`, [`PAPER-GUIDES.md`](PAPER-GUIDES.md)).
 
 Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the start state.
 

@@ -19,6 +19,7 @@ import { bringLamps, LiveParts } from './parts';
 import { RoundPicture } from './round';
 import { inLine } from './turns';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
+import { pieceOf, seatedAt, surfaceName, surfaceOf } from './surfaces';
 import { wholeGlass } from './tube';
 
 export const DESK = 0.72;
@@ -261,12 +262,15 @@ export class ExactModels {
       if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial)) return;
       const { material } = part;
       let glare = 1;
-      if (part.name === 'screen' || part.parent?.name === 'screen') {
+      const name = surfaceName(machine.id, part);
+      const whole = name && (this.live.get(machine) ?? (group === far ? null : sharp) ?? screen);
+      const laid = whole ? surfaceOf(machine.id, name, whole) : null;
+      const picture = laid ? pieceOf(whole as Texture, name!, laid.area) : whole;
+      if (name === 'screen' || (laid && !laid.print)) {
         // The glass stays the model's own; only the picture is lit into it.
-        const picture = this.live.get(machine) ?? (group === far ? null : sharp) ?? screen;
         if (picture) {
-          const [left, top, width, height] = partOn(machine.id, picture);
-          darkOutside(material);
+          const [left, top, width, height] = partOn(machine.id, picture, name!);
+          darkOutside(material, machine.id, laid?.area);
           // The PDP-1's phosphor is pale in daylight, and thin dots of light would drown in it.
           const pale = Math.max(...material.color.toArray());
           if (pale > PALE) material.color.multiplyScalar(PALE / pale);
@@ -281,7 +285,7 @@ export class ExactModels {
       }
       if (!parts && (part.name === 'paper' || material.name === PAPER_PAINT)) {
         const own = material.userData.own as Texture | null | undefined ?? material.map;
-        const print = this.printed.get(machine);
+        const print = (laid?.print && picture) || this.printed.get(machine);
         material.userData.own = own;
         if (typeof print !== 'function') material.map = print ?? own;
         else if (own) material.map = print(own);
@@ -343,6 +347,11 @@ export class ExactModels {
     else if (!this.printed.delete(machine)) return;
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (exact) this.dressAll(exact);
+  }
+
+  /** What of a machine whoever sits at it looks at, by the name of the part. */
+  seatedAt(machine: HallMachine) {
+    return seatedAt(machine.id, this.live.get(machine) ?? this.poster(machine), this.parts.says(machine)?.on ?? []);
   }
 
   /** The model that stands there now: the near one once it has arrived. */

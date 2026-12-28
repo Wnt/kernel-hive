@@ -2,7 +2,8 @@
 // mode over all of itself, so most pictures do too. The desktops below were drawn
 // for a screen of another shape than the one that stands in the hall: they keep
 // their own proportions, between black bars.
-import type { MeshStandardMaterial, Texture } from 'three';
+import { ShaderChunk, type MeshStandardMaterial, type Texture } from 'three';
+import { surfaceOf } from './surfaces';
 
 /** Left, top, width and height, as shares of the picture; more than all of it leaves bars. */
 export type Part = [number, number, number, number];
@@ -12,6 +13,8 @@ const WHOLE: Part = [0, 0, 1, 1];
 const CUT: Record<string, Part> = {
   // Text or a menu to the very edge, on a tube whose picture runs on behind its bezel: all of it in sight.
   svi328cpm: [-0.032, -0.032, 1.064, 1.064], star: [-0.032, -0.032, 1.064, 1.064], amiga: [-0.012, -0.012, 1.024, 1.024],
+  // GEOS stands inside a black border, whose outermost dots a real set hides behind the bezel.
+  c64: [0.05, 0.05, 0.9, 0.9],
 };
 
 /** How much wider than high the glass is. */
@@ -23,6 +26,11 @@ const GLASS: Record<string, number> = {
   sculpt: 16 / 9, ninefront: 1.6, ultra45: 1.6,
 };
 
+/** Machines whose picture is two rasters side by side, each for a round tube of its own: how much
+ *  of the glass one takes. The dd60A's manual (82100010, page 4-2) has the raster square with its
+ *  corners just at the edge of the tube, so nothing drawn on it is cut off by the round glass. */
+const PAIR: Record<string, number> = { cdc6600: 0.71 };
+
 type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement | HTMLVideoElement;
 
 export function sizeOf(picture: Texture | null | undefined): [number, number] | null {
@@ -32,7 +40,9 @@ export function sizeOf(picture: Texture | null | undefined): [number, number] | 
   return 'displayWidth' in image ? [image.displayWidth, image.displayHeight] : [image.width, image.height];
 }
 
-export function partOn(id: string, picture: Texture | null | undefined): Part {
+export function partOn(id: string, picture: Texture | null | undefined, name = 'screen'): Part {
+  const own = surfaceOf(id, name, picture);
+  if (own) return own.area;
   const [wide, high] = sizeOf(picture) ?? [0, 0];
   if (!(id in GLASS) || !wide || !high) return CUT[id] ?? WHOLE;
   const wider = wide / high / GLASS[id];
@@ -41,20 +51,35 @@ export function partOn(id: string, picture: Texture | null | undefined): Part {
   return wider > 1 ? [0, (1 - wider) / 2, 1, wider] : [(1 - 1 / wider) / 2, 0, 1 / wider, 1];
 }
 
-const INSIDE = `#include <emissivemap_fragment>
+const fadedPast = (at: string) => `
 #ifdef USE_EMISSIVEMAP
   // Fades over the one pixel past the edge: a hard cut climbs a bright picture's side in steps.
-  vec2 pastEdge = (abs(vEmissiveMapUv - 0.5) - 0.5) / max(fwidth(vEmissiveMapUv), vec2(1e-6));
+  vec2 pastEdge = (abs(${at} - 0.5) - 0.5) / max(fwidth(${at}), vec2(1e-6));
   vec2 shown = clamp(1.0 - pastEdge, 0.0, 1.0);
   totalEmissiveRadiance *= shown.x * shown.y;
 #endif`;
 
+/** Each half of the picture on its own tube, around the tube's middle. */
+const onPair = (share: number) => `
+#ifdef USE_EMISSIVEMAP
+  float tube = step(0.5, vEmissiveMapUv.x);
+  vec2 onTube = (vec2(vEmissiveMapUv.x * 2.0 - tube, vEmissiveMapUv.y) - 0.5) / ${share.toFixed(4)} + 0.5;
+  vec2 pairUv = vec2((onTube.x + tube) * 0.5, onTube.y);
+#endif
+${ShaderChunk.emissivemap_fragment.replace(/vEmissiveMapUv/g, 'pairUv')}${fadedPast('onTube')}`;
+
+/** Where on its own part of a picture a point is, if that also shows other things (surfaces.ts). */
+const within = ([left, top, width, height]: Part) => (
+  `((vEmissiveMapUv - vec2(${left.toFixed(5)}, ${top.toFixed(5)})) / vec2(${width.toFixed(5)}, ${height.toFixed(5)}))`);
+
 /** Leaves the glass dark where the picture ends, rather than drawing its edge out. */
-export function darkOutside(material: MeshStandardMaterial) {
+export function darkOutside(material: MeshStandardMaterial, id = '', area?: Part) {
+  const share = PAIR[id];
+  const lit = share ? onPair(share) : `#include <emissivemap_fragment>${fadedPast(area ? within(area) : 'vEmissiveMapUv')}`;
   material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', INSIDE);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', lit);
   };
-  material.customProgramCacheKey = () => 'dark outside';
+  material.customProgramCacheKey = () => (share ? `dark outside, a pair of ${share}` : `dark outside${area ? ` ${area.join(' ')}` : ''}`);
 }
 
 /** As bright as a lamp may be in smooth glass. A flat panel that leans back mirrors the one above
