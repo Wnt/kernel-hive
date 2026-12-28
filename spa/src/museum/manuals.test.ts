@@ -10,8 +10,6 @@ const stations = Object.keys(guides);
 /** Guides written before docs/lab/PAPER-GUIDES.md that wait for their turn: this list only gets shorter. */
 const OLD = new Set<string>([
   'apple2e',
-  'atari800xl',
-  'chokanji',
   'datarover',
   'fmtowns',
   'lisa',
