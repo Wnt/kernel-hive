@@ -9,6 +9,7 @@
 // ============================================================================
 
 import type { ByteReader } from './byteReader';
+import { isHushed, onHush } from '../hush';
 import { noteAudioBlocked, noteAudioStart } from './analyticsEvents';
 
 /** So long most of a change takes when one walks past where the sound comes from. */
@@ -22,6 +23,7 @@ export class AudioPlayer {
   /** Where in a room it is heard from; null plays it as it came. */
   private placed: { level: number; side: number } | null = null;
   private panner: StereoPannerNode | null = null;
+  private readonly unhush = onHush(() => this.setGain());
   private playHead = 0;
   /** Session start, for `stream.audio.toFirstSampleMs`. The question that
    *  metric answers is the VISITOR's — how long after opening a machine does
@@ -218,14 +220,15 @@ export class AudioPlayer {
   private setGain() {
     const { audioCtx: ctx, audioGain: gain, placed } = this;
     if (!gain) return;
-    if (!ctx || !placed) { gain.gain.value = this.audioEnabled ? 1 : 0; return; }
+    const heard = this.audioEnabled && !isHushed();
+    if (!ctx || !placed) { gain.gain.value = heard ? 1 : 0; return; }
     if (!this.panner) {
       this.panner = ctx.createStereoPanner();
       gain.gain.value = 0; // it comes up, rather than being there at once
       gain.disconnect();
       gain.connect(this.panner).connect(ctx.destination);
     }
-    gain.gain.setTargetAtTime(this.audioEnabled ? placed.level : 0, ctx.currentTime, GLIDE_S);
+    gain.gain.setTargetAtTime(heard ? placed.level : 0, ctx.currentTime, GLIDE_S);
     this.panner.pan.setTargetAtTime(placed.side, ctx.currentTime, GLIDE_S);
   }
 
@@ -247,6 +250,7 @@ export class AudioPlayer {
   isEnabled(): boolean { return this.audioEnabled; }
 
   dispose() {
+    this.unhush();
     try { this.audioDecoder?.close(); } catch { /* noop */ }
     this.audioDecoder = null;
     try { this.audioGain?.disconnect(); } catch { /* noop */ }

@@ -4,7 +4,8 @@
 import {
   Box3, BoxGeometry, CanvasTexture, Group, Matrix4, Mesh, SRGBColorSpace, Vector3, type Object3D, type Texture,
 } from 'three';
-import { joinedName, type ExactModels } from './exact';
+import type { ExactModels } from './exact';
+import { joinedName } from './wholeModel';
 import { drawForm, STEP } from './forms';
 import { FURNITURE } from './guest';
 import { TIGHT } from './lean';

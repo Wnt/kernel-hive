@@ -9,7 +9,8 @@ from rooms import room_of, year_of
 
 # Machines to look at, with no station: id (of the exact model), name, year, "open" for
 # one that is walked round and so stands on the open floor of its room, and "behind" for the
-# metres to keep free at the back of one whose rear opens.
+# metres to keep free at the back of one whose rear opens. "room": the era it stands in, if not that
+# of its year, as the parts of an installation that stand together.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
 # Hidden stations that have their place already: the page leaves them out until they are listed.
 COMING = set()
@@ -123,7 +124,7 @@ def lineup():
     for station in COMING - {entry["id"] for entry in listed}:
         entry = json.loads((REGISTRY.parents[1] / f"registry/stations/{station}.json").read_text())
         listed.append({"id": station, "displayName": entry["museum"]["displayName"], "era_year": entry["era_year"], "order": 9999})
-    listed += [{"id": e["id"], "displayName": e["name"], "era_year": e["year"], "order": 10000 + i}
+    listed += [{"id": e["id"], "displayName": e["name"], "era_year": e["year"], "order": 10000 + i} | ({"room": e["room"]} if "room" in e else {})
                for i, e in enumerate(show().values())]
     return sorted(listed, key=lambda entry: (entry["era_year"], entry["order"]))
 
@@ -147,7 +148,7 @@ class Helper:
             if station in exact or station in index["exhibits"]:
                 self.about[station] = self.by_key[station] = {
                     "id": station, "name": entry["displayName"], "year": year,
-                    "room": room_of(year)}
+                    "room": entry.get("room", room_of(year))}
             else:
                 print("no model yet:", station)
         self.machines = []  # (id, 4 x 4 frame), in the order they were placed
