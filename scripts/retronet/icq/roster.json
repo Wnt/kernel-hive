@@ -220,6 +220,14 @@
       "client": "gaim0599",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "o2",
+      "uin": "63200",
+      "nick": "o2",
+      "client": "gaim064",
+      "ssiContacts": "bot",
+      "onboarded": true
     }
   ]
 }
