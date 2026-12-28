@@ -35,25 +35,34 @@ own dummy. The disks are not in the repo and not ours to pass on; `tiles/ultra80
 
 How it was installed: Entire Distribution with 64-bit support, host `ultra80`, `/` 5600 MB, swap 295 MB, `/export/home` 200 MB; root logs in without a
 password; `m64config -res 1280x1024x76 -depth 24` (needs `vram-mb=8`); StarOffice with `setup /net` into `/opt/office51` and the user part into
-`/Office51`. `/.dt/sessions/sessionetc` opens Netscape on `/export/home/web/index.html`, the Icon Editor and the terminal. It runs `xhost +`, because
-Netscape's static Xlib does not understand the cookie of the session. The base disk alone starts an older session: the last version is in the overlay.
+`/Office51`. `/.dt/sessions/sessionetc` opens Netscape on `/export/home/web/index.html`, the Icon Editor, the terminal and Gaim. It runs `xhost +local:`,
+because Netscape's static Xlib does not understand the cookie of the session. The base disk alone starts an older session: the last version is in the overlay.
 
 ## Checkpoint
 
 Taken on labhost with the station's own binary and device set. An earlier one from an arm64 Mac did not load ("Bad config data: i=0x31", the option
 ROM of the card, see the trap in v120.md), so `-global ati-rage-pro.romsize=16384` is part of the device set.
 
-To take it again: delete the snapshot, start without `-loadvm`, log in as `root` with an empty password, wait for the three windows, check that
+To take it again: delete the snapshot, start without `-loadvm`, log in as `root` with an empty password, wait for the four windows and HiveBot in Gaim's list, check that
 `xset q` says "DPMS is disabled", type `(sleep 5; /Office51/bin/soffice) &` in the terminal and click *Two* at once. Close the tips, open
 *New Drawing*, and drag the lower edge of the window up to y=930: it opens over the whole screen, and a visitor could not get back to *One*.
 Return to *One*, `sync; clear`, click the terminal's text area, `savevm golden`.
 
 **Trap:** a line longer than 256 characters typed into the terminal is cut.
 
+## The front panel
+
+Every item of the panel and of its menus was opened once on 28 December 2026. `guest/5-desktop.sh` repairs what did not work: *Find Web Page*, *Solaris
+Support* and *AnswerBook2* point to pages the museum has, *Netscape Communicator* and *Java demos* open a window of the Netscape that runs, and *This Host*
+is a plain terminal, because the original asks `dtspcd`, which is off. *Fish Tank* (8-bit screens only), *SunSolve Online*, *Open Floppy* and *Open CD-ROM* are gone, and so are
+the items of the Application Manager that need a diskette, a disc, a PC card, `powerd`, `dtspcd` or books on the disk.
+The padlock opens with Return: root has no password.
+
 ## Network
 
-`-nic user,restrict=on`, no forward. The guest has telnet and a root without a password, so it must stay unreachable. It is not on the retronet: a tap
-needs a new checkpoint.
+The retronet and nothing else: `10.99.0.205` on the on-board `hme0`, through the tap `ultra80rn0`. Web, ICQ and printing, the scripts that set the guest
+up, and the traps: [`STATION-ultra80.md`](../lab/retronet/STATION-ultra80.md). Root has no password, so nothing in the guest takes a login over the
+network: inetd keeps only `rpc.cmsd` (the calendar) and `rpc.rstatd` (the front panel's meter), the login screen answers no XDMCP, and the X server accepts local programs only.
 
 ## Measured on labhost, 27 December 2026
 

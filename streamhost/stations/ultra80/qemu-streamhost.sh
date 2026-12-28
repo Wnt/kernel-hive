@@ -12,6 +12,9 @@
 #
 # romsize=16384 belongs to the checkpoint. QEMU rounds the RAM block of the card option ROM to the page of the
 # host: a checkpoint saved with the default size on a Mac (16 KB pages) does not load here, nor the other way round.
+#
+# NETWORK: the retronet only (docs/lab/retronet/STATION-ultra80.md). `-net nic`, not `-device`: that fills the
+# on-board card of the machine (hme0) and gives its address to the IDPROM, where Solaris reads it.
 set -e
 D=/data/vms/streamhost/stations/ultra80
 L=/opt/qemu-lemu-2 # not /opt/qemu-lemu: without patch 0006 an idle Solaris 7 takes a whole core
@@ -20,6 +23,10 @@ DISK=$D/disk.qcow2 # overlay on assets/ultra80/ultra80-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock" "$D/ptr.sock"
+# The real MAC is box-local; the committed one is a placeholder. It is in the checkpoint, and in the IDPROM.
+RN_ULTRA80_MAC="$(sed -n 's/^RN_ULTRA80_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1)"
+RN_ULTRA80_MAC="${RN_ULTRA80_MAC:-02:00:00:00:00:cd}"
+"$D/rn-tapnet.sh" up
 LOADVM=""
 if "$L/bin/qemu-img" snapshot -l "$DISK" 2>/dev/null | grep -qw golden; then
   LOADVM="-loadvm golden -S"
@@ -32,7 +39,8 @@ nohup kh-emu-run ultra80 -- "$QEMU" -L "$L/share/qemu" \
   -prom-env output-device=screen:r1280x1024x76 \
   -display dbus,p2p=on -audio none \
   -drive file=$DISK,if=none,id=hd,format=qcow2,cache=writeback,aio=threads -device ide-hd,drive=hd,bus=ide.0,unit=0 \
-  -nic user,model=sunhme,hostname=ultra80,restrict=on -boot c \
+  -netdev tap,id=rn0,ifname=ultra80rn0,script=no,downscript=no \
+  -net nic,model=sunhme,netdev=rn0,macaddr="$RN_ULTRA80_MAC" -boot c \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
   -device kh-ptr,chardev=ptr0 \
