@@ -29,7 +29,6 @@ const OLD = new Set<string>([
   'mvs38',
   'ninefront',
   'sculpt',
-  'svi328',
   'templeos',
   'ubuntu',
   'vax43bsd',
