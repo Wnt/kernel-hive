@@ -1,41 +1,45 @@
 {
   "title": "Atari 1040ST",
-  "subtitle": "with a Roland MT-32 synthesizer",
+  "subtitle": "With a Roland MT-32 synthesizer",
   "pages": [
+    {
+      "heading": "What you see",
+      "blocks": [
+        { "p": "Small pictures on a grey desk: two quick clicks open one. Point at a word at the top and a list opens. Then click a line in it." },
+        { "task": "Play Pac-Man" },
+        { "steps": [
+          "Double-click PACMAN GEM. Wait for WELCOME TO PAC MAN.",
+          "Point at File at the top. Click New Game, then OK.",
+          "Move with the arrow keys: eat the dots and keep away from the ghost."
+        ] },
+        { "done": "The number after Score at the top grows with each dot." },
+        { "note": "Stuck? Or played enough? Point at File at the top and click Quit. The desk comes back." }
+      ]
+    },
     {
       "heading": "Play a song on the synthesizer",
       "blocks": [
-        {
-          "p": "The Atari ST had MIDI sockets built in, and musicians bought it for them. A lead goes from here to the Roland MT-32 beside it, which makes the sound."
-        },
-        {
-          "steps": [
-            "Double-click MASTERTRACKS on the desktop, or press F5.",
-            "Point at File, then click Open.",
-            "Click a song, for example UNDERWLD, then OK.",
-            "Press the space bar. Press it again to stop."
-          ]
-        },
-        {
-          "p": "Watch the display of the MT-32: a block stands for each part that sounds, and the name of a new instrument shows for a moment."
-        },
-        {
-          "note": "Menus open when you point at them. The first click on a window at the back only brings it to the front."
-        }
+        { "p": "Start at the grey desk. The Atari sends the notes, and the Roland MT-32 beside it makes the sound." },
+        { "steps": [
+          "Double-click MASTERTRACKS at the right. Wait for the window Track Sheet.",
+          "Point at File at the top and click Open. A list of three songs comes.",
+          "Click UNDERWLD, then OK. The names of the instruments come.",
+          "Press the space bar. Press it again to stop."
+        ] },
+        { "done": "CURRENT TIME at the bottom counts on, and you hear the song. Silent? Turn up your own sound." }
       ]
     },
     {
       "heading": "Change the music",
       "blocks": [
-        {
-          "steps": [
-            "While a song plays, click in the PLAY column of the Track Sheet: that part falls silent. Click again to bring it back.",
-            "Move the slider under TEMPO to play faster or slower."
-          ]
-        },
-        {
-          "p": "The songs are from the games Ultima Underworld I and II, and were written for this very synthesizer."
-        }
+        { "p": "Open the song as on the page before. Press the space bar, so that it plays." },
+        { "steps": [
+          "Under PLAY, click the black triangle of one instrument. It turns white, and that instrument falls silent.",
+          "Click the same place again to bring it back.",
+          "Under TEMPO, at the bottom left, click the arrow at the right ten times."
+        ] },
+        { "done": "The triangle is black again. The number beside TEMPO is higher, and the song is a little faster." },
+        { "note": "To leave, point at File and click Quit. It asks whether to save: click No." }
       ]
     }
   ]

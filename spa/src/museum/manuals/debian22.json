@@ -3,140 +3,81 @@
   "subtitle": "The Debian Project, 2000",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
+          "p": "The window at the left is Netscape, a browser for the web. The grey bar at the bottom has pictures of programs."
+        },
+        {
+          "task": "Search the old web"
         },
         {
           "steps": [
-            "Click the foot at the bottom left. Open Applications and choose Fax.",
-            "Click the Tel number button, click a name, then OK.",
-            "A greeting card is filled in already. Click Send fax.",
-            "The large box tells how the call goes. It takes about a minute."
+            "Click the long white box under the name AltaVista. The Netscape window comes to the front.",
+            "Type linux, or another word, and press Enter."
           ]
         },
         {
-          "note": "Then go to the machine you called and see what came."
+          "done": "A list of pages comes. A click on a blue line opens that page, as it was some 25 years ago."
+        },
+        {
+          "note": "Stuck? The button Back at the top left of Netscape brings the page before. Esc closes an open menu."
         }
       ]
     },
     {
-      "heading": "Your own letter",
+      "heading": "Write a letter",
       "blocks": [
         {
-          "p": "Click in the black Terminal window. Type this and press Enter:"
-        },
-        {
-          "type": [
-            "fax-ask"
-          ]
+          "p": "Begin at the grey bar at the bottom. Its third picture from the left is a sheet of paper with the word Note."
         },
         {
           "steps": [
-            "Type the number before a name and press Enter.",
-            "Type your letter. Press Enter after each line.",
-            "End it with a line that has only a full stop. The fax goes at once."
+            "Click the sheet. After about ten seconds the window gnotepad+ opens.",
+            "Type your letter. Press Enter for a new line."
           ]
+        },
+        {
+          "done": "Your words stand in the white part of the window."
         }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Draw a picture",
       "blocks": [
         {
-          "p": "This machine answers the telephone by itself. Its number is 555-0122: send it something from another machine."
+          "p": "Begin at the grey bar at the bottom. Its fourth picture from the left is the head of a grey dog."
         },
         {
           "steps": [
-            "Leave the machine as it is: no window has to be open.",
-            "When the call has ended, the fax opens in a window of its own.",
-            "Drag the page, or the bars beside it, to see the rest."
+            "Click the dog. Two windows open after some seconds. In GIMP Tip of the day click Close.",
+            "In the narrow window at the top left click File, then New. Press Enter. An empty sheet opens.",
+            "Click the brush: second row of small pictures from the bottom, in the middle.",
+            "Hold the left mouse button down on the white sheet and move the mouse."
           ]
+        },
+        {
+          "done": "A soft black line follows the mouse."
         }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Send a fax to the printer",
+      "line": true,
       "blocks": [
         {
-          "p": "All of them are in the address book already. A fax to the DataRover can take a minute or two to arrive."
+          "p": "This computer has a telephone line to the museum's big printer. A greeting card is ready to go."
         },
         {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
+          "steps": [
+            "Click the foot at the bottom left. Click Applications, then Fax in the second menu.",
+            "Click the button Tel number: in the new window. A list of names opens.",
+            "Click HP Printer, then OK. The number 555-0150 stands in the window.",
+            "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
           ]
+        },
+        {
+          "done": "One of the last lines says page OK, and the card lies in the big printer in this room."
         }
       ]
     }

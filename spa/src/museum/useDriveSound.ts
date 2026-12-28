@@ -1,0 +1,41 @@
+import { useEffect, type RefObject } from 'react';
+import type { RuntimeVMManifestEntry } from '../types';
+import { bindingFromManifest } from '../three/archetypeRegistry';
+import { onDrives } from '../three/streamClient/drives';
+import { streamhostSignalFor } from '../three/streamSignal';
+import type { Hall } from './hall/engine';
+import type { Teller } from './hall/touch';
+import { RoomDrives } from './drives/hear';
+import { DRIVES_OF } from './drives/machines';
+import { useMuseumSound } from './museumSound';
+import { onPress } from './pressed';
+
+/** Lets one hear the disk drives of the machine one sits at or stands before, whoever uses it: they
+ *  sound from their place in the machine, and only what the machine's session tells of is heard. */
+export function useDriveSound({ hall, open, part, machines, vms }: {
+  hall: RefObject<Hall | null>;
+  /** The hall stands there, and its tab can be seen. */
+  open: boolean;
+  part: number;
+  machines: { id: string }[];
+  /** The stations this visitor may use. */
+  vms: RuntimeVMManifestEntry[];
+}) {
+  const wanted = useMuseumSound();
+  useEffect(() => {
+    const touch = hall.current?.touch;
+    const here = vms.filter(({ id }) => DRIVES_OF[id] && machines.some((machine) => machine.id === id));
+    if (!open || !wanted || !touch || !here.length) return undefined;
+    const room = new RoomDrives((station, drive) => touch.toMachine(part, station, drive));
+    const deaf = here.map((vm) => onDrives(streamhostSignalFor(bindingFromManifest(vm)), (motions) => room.take(vm.id, motions)));
+    const tell: Teller = (station, words) => room.tell(station, words);
+    touch.tellers.add(tell);
+    const quiet = onPress(() => room.press());
+    return () => {
+      quiet();
+      touch.tellers.delete(tell);
+      deaf.forEach((stop) => stop());
+      room.end();
+    };
+  }, [hall, machines, open, part, vms, wanted]);
+}

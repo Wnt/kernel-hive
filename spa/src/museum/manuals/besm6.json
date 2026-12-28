@@ -1,45 +1,69 @@
 {
   "title": "BESM-6",
-  "subtitle": "The DISPAK system, Moscow, 1968",
+  "subtitle": "The big computer of Soviet science, 1968",
   "pages": [
     {
-      "heading": "Hand in a job",
+      "heading": "What you see",
       "blocks": [
-        { "p": "Most people who used a BESM-6 never touched it. They handed in a job on punched tape or cards, and fetched a listing later. Here the tape is in the reader, upper left. The paper of the line printer is below it." },
-        { "steps": ["Press 1. The first job is read, runs and is printed: a wave that dies away.", "Press Esc and then 2: a picture in shades of grey. The printer strikes some lines three times over.", "Press Esc and then 3: eight queens, of which none may take another."] },
-        { "keys": [["Esc, then 1 to 9", "Another job, the game or the terminal"], ["Page Up, Page Down", "Turn the paper"]] },
-        { "note": "After the results comes the bill: seconds, paper, tapes. In the hall the listing also comes out of the АЦПУ-128 printer, and you can take it in hand." }
+        { "p": "A dark screen with one line. You type a word and press Enter. The machine speaks Russian: type the Latin letter that sounds alike, and the Russian one appears." },
+        { "task": "Ask what time it is" },
+        { "steps": ["Type VRE and press Enter. The screen shows ВРЕ."] },
+        { "done": "The next line begins with ДАТА, the date. After ВРЕМЯ stands the machine's own time. Its clock stands still while nobody is here." },
+        { "note": "Stuck? Or something else on the screen? Press F6 on your keyboard. The machine starts afresh, and after some ten seconds the first line is back." }
       ]
     },
     {
-      "heading": "Change the program",
+      "heading": "Open the program library",
       "blocks": [
-        { "p": "Esc and 2 bring back the picture. Then change one number in it:" },
-        { "steps": ["Press Down seven times, to the line RINGS = 0.45, and then End.", "Press Backspace twice and type 9, so that it reads 0.9.", "Press F2 to run it. The rings are now half as wide."] },
-        { "p": "Job 7 is an empty desk for a Fortran program of your own. It prints the squares of 1 to 10 until you write something better." },
-        { "keys": [["F2", "Runs the job"], ["Tab", "Russian or Latin letters"]] },
-        { "note": "The grey lines say who you are and how much time and paper the job may use. Russian А and Latin A look alike, and to this machine they are one letter." }
+        { "p": "The library is called КРАБ. In it people wrote and ran their programs, each at a terminal like this one." },
+        { "steps": [
+          "Type KRAB and press Enter. Wait for the line with ** К Р А Б **.",
+          "Type NA; and press Enter. The ; gives the letter Ч. The machine asks КТО? Who?",
+          "Type 419999 and press Enter. The digits do not show, but КЛЮЧ- appears.",
+          "Type 1968, the key, and press Enter. It does not show, and no answer comes.",
+          "Type KTL and press Enter."
+        ] },
+        { "done": "The names of seven programs appear. The first is ВОЛНА." }
       ]
     },
     {
-      "heading": "Three buttons on the desk",
+      "heading": "Print a wave, then change it",
       "blocks": [
-        { "p": "The lamps at the upper right show the real registers. The operator's desk had buttons to go with them, and three of them work." },
-        { "keys": [["F5", "The clock generator, off and on"], ["F6", "Everything to zero"], ["F7", "A request from the operator"]] },
-        { "steps": ["Press F5. Every lamp stands still: the machine is stopped between two instructions. F5 again, and it goes on as if nothing had been.", "Press F7. The system answers with date and time on the operator's typewriter, below the lamps.", "Press F6. The memory is lost, and the system has to be loaded again. It takes some six seconds."] },
-        { "note": "The typewriter writes ДАЙ А0 after each start. With that the operator gives the machine its line printer." }
+        { "p": "Begin where page 2 ended, with the names of the programs on the screen. ВОЛНА, wave, is written in Fortran." },
+        { "steps": [
+          "Type IMQ VOLNA and press Enter. The Q gives the letter Я. Silence means yes.",
+          "Type FOR PAK and press Enter. ШИФР, the job, appears. Soon the big АЦПУ-128 printer prints the wave.",
+          "Type KZM /0.05/0.01/ and press Enter. It puts 0.01 in place of 0.05.",
+          "Type FOR PAK and press Enter again."
+        ] },
+        { "done": "ЗАМЕН 000001 ШТ.: one number was changed. The printer prints a second wave, which dies away much more slowly." },
+        { "keys": [["IMQ KRUGI", "Then FOR PAK: prints grey rings"], ["IMQ FERZI", "Then FOR PAK: prints eight queens"], ["VYD", "The program on the screen. Enter: next lines"]] }
       ]
     },
     {
-      "heading": "Fox and hounds",
+      "heading": "Press the buttons on the desk",
       "blocks": [
-        { "p": "Press Esc and 8. Three white pieces, ББ, try to pin the black one, ЧЧ. White may not step back. The machine asks two things in Russian, whether you need the rules and whether you want white. НЕТ is no and ДА is yes; the Latin letters that sound alike will do:" },
-        { "type": ["net", "da"] },
-        { "p": "Wait until the board is drawn and =-* stands under it. Then move by the numbers of the places, and wait for the answer:" },
-        { "type": ["0-2"] },
-        { "p": "МОЙ ХОД is the machine's move and ВАШ ХОД is yours." },
-        { "keys": [["sdausx", "СДАЮСЬ: I give up"], ["konec", "КОНЕЦ: the end"]] },
-        { "note": "The terminal is a Videoton-340 from Hungary. You can be the hunted one too: answer the second question with net." }
+        { "p": "The lamps on the desk show what the machine is working on. F5 and F7 on your keyboard press buttons beside them." },
+        { "steps": [
+          "Press F5 and look at the lamps. They stand still: the machine has stopped.",
+          "Press F5 again. The lamps flicker again: the machine goes on.",
+          "Press F7: the machine types the date and the time on the operator's typewriter near the lamps."
+        ] },
+        { "done": "They are the last lines on its paper." }
+      ]
+    },
+    {
+      "heading": "Play fox and hounds",
+      "blocks": [
+        { "p": "Begin at the first screen; F6 brings it back. You are the three hounds, ББ. Try to shut in the fox, ЧЧ." },
+        { "steps": [
+          "Type IGRA 419999 and press Enter. The game asks if you need the rules.",
+          "Type NET, no, and press Enter. It asks if you want to play white.",
+          "Type DA, yes, and press Enter. The board appears.",
+          "Type 0-2 and press Enter. Your hound goes from place 0 to place 2."
+        ] },
+        { "done": "The fox has moved too, away from place 5. ВАШ ХОД asks for your next move." },
+        { "note": "Hounds go along the lines, never back to the left. To end: KONEC, Enter, and once more KONEC, Enter." }
       ]
     }
   ]

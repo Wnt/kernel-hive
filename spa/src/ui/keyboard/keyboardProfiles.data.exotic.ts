@@ -471,7 +471,8 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
   // these buttons a phone visitor cannot move the menu bar at all.
   //
   // START / SELECT / OPTION are the three console keys beside the keyboard, on
-  // the :console port, and the keymap puts them on F1-F3. The Atari key (the
+  // the :console port, and the keymap puts them on F1-F3. RESET, above them on
+  // the real strip, is F5: it leaves a program for the disk's list. The Atari key (the
   // inverse-video key with the fuji on it) is Right Ctrl. BREAK is deliberately
   // ABSENT: the driver exposes it, but the generated keymap has no row for it,
   // so a button would be silent.
@@ -489,6 +490,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
         tap('a8-start', 'START', F(1), { hint: 'START \u2014 the console key beside the keyboard' }),
         tap('a8-select', 'SELECT', F(2), { hint: 'SELECT \u2014 console key' }),
         tap('a8-option', 'OPTION', F(3), { hint: 'OPTION \u2014 console key; held at power-on it disables BASIC' }),
+        tap('a8-reset', 'RESET', F(5), { hint: 'RESET \u2014 console key; back to the list of programs' }),
         tap('a8-esc', 'ESC', XK.Escape, { hint: 'ESC \u2014 leaves a MyPicoDos sub-directory' }),
       ],
     ],

@@ -54,7 +54,7 @@ BIOS=/data/vms/streamhost/firmware/bios-256k-int16if.bin
 nohup kh-emu-run win311 -- /opt/qemu-station/bin/qemu-system-i386 \
   -name streamhost-win311 \
   -accel tcg -m 64 -smp 1 \
-  -machine pc-i440fx-11.0 -cpu pentium \
+  -machine pc-i440fx-11.0,vmport=on -cpu pentium \
   -bios $BIOS \
   -rtc base=localtime \
   -boot c \

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { readingZoom } from './guideAside';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
 import { listenAtPapers } from './papersInput';
@@ -6,18 +7,18 @@ import { pocket, type Printout } from './pocket';
 
 /** Papers held up to be read: the guide of a machine, what its own printer printed, or what the visitor carries.
  *  A press beside them, or Escape, puts them down. */
-export default function ManualReader({ hall, canvas, part, station, printed, carried, onBack, onFull, onLeave }: {
+export default function ManualReader({ hall, canvas, part, station, printed = false, carried, onLeft, onFull, onLeave }: {
   hall: Hall;
   canvas: HTMLCanvasElement;
   part: number;
   station: string;
   /** Not the guide but what the machine's own printer printed. */
-  printed: boolean;
+  printed?: boolean;
   /** What the visitor carries, wherever it is from. */
   carried?: Printout;
-  onBack: (carried: Printout) => void;
+  onLeft?: (carried: Printout) => void;
   /** The visitor cannot carry more. */
-  onFull: () => void;
+  onFull?: () => void;
   /** byKey: Escape is still held down. */
   onLeave: (byKey: boolean) => void;
 }) {
@@ -29,9 +30,12 @@ export default function ManualReader({ hall, canvas, part, station, printed, car
     let left = false;
     const { held } = hall.manuals;
     const say = () => setWords(held.leaf?.words ?? '');
+    const fit = () => (carried || printed ? 1 : readingZoom(window.innerWidth, window.innerHeight));
+    const refit = () => { if (held.open) hall.unzoom(fit()); };
+    window.addEventListener('resize', refit);
     const step = (by: number) => {
       if (!held.step(by)) return false;
-      hall.unzoom();
+      hall.unzoom(fit());
       say();
       return true;
     };
@@ -44,8 +48,10 @@ export default function ManualReader({ hall, canvas, part, station, printed, car
     if (carried) hall.read(carried.leaves);
     (carried ? Promise.resolve(true) : hall.takeManual(part, station, printed)).then((taken) => {
       if (left) return;
-      if (taken) say();
-      else leave.current(false);
+      if (taken) {
+        hall.unzoom(fit());
+        say();
+      } else leave.current(false);
     }, (error: unknown) => {
       console.warn('[museum]', error);
       if (!left) leave.current(false);
@@ -54,9 +60,11 @@ export default function ManualReader({ hall, canvas, part, station, printed, car
       onStep: step,
       onSheet: press,
       onBack: (byKey) => leave.current(byKey),
+      scrolls: () => fit() > 1 && hall.zoomed < fit() * 1.05,
     }));
     return () => {
       left = true;
+      window.removeEventListener('resize', refit);
       stop();
       hall.putManual();
     };
@@ -64,24 +72,33 @@ export default function ManualReader({ hall, canvas, part, station, printed, car
 
   const take = () => {
     const torn = hall.torn(part, station);
-    if (torn && !pocket.take(torn)) onFull();
+    if (torn && !pocket.take(torn)) onFull?.();
     leave.current(false);
   };
   return (
     <>
       <p className="museum-heard" aria-live="polite">{words}</p>
-      {carried ? <PaperButton back onClick={() => { onBack(carried); leave.current(false); }} />
-        : printed && <PaperButton onClick={take} />}
+      {carried ? <CarriedButtons onKeep={() => leave.current(false)} onLeave={() => { onLeft?.(carried); leave.current(false); }} />
+        : printed && <TakeButton onClick={take} />}
     </>
   );
 }
 
-/** Takes the papers in hand along, or puts them back where they are from. */
-export function PaperButton({ back = false, onClick }: { back?: boolean; onClick: () => void }) {
+/** Takes the papers in hand along. */
+export function TakeButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" className="museum-take" onClick={onClick}>
-      <Icon name={back ? 'back' : 'bag'} />
-      {back ? 'Put it back' : 'Take it along'}
-    </button>
+    <div className="museum-takes">
+      <button type="button" className="museum-take" onClick={onClick}><Icon name="bag" />Take it along</button>
+    </div>
+  );
+}
+
+/** What becomes of a printout one carries and holds up. A press beside it keeps it, too. */
+export function CarriedButtons({ onKeep, onLeave }: { onKeep: () => void; onLeave: () => void }) {
+  return (
+    <div className="museum-takes">
+      <button type="button" className="museum-take is-leave" onClick={onLeave}>Leave it behind</button>
+      <button type="button" className="museum-take" onClick={onKeep}><Icon name="bag" />Keep it</button>
+    </div>
   );
 }

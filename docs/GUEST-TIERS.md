@@ -100,12 +100,12 @@ the schema but used by no station**.
 
 ## Membership
 
-- **Tier 1 (54)** — `aix432 alpine android aros aux beos blade1000 bootos c3700 chokanji
+- **Tier 1 (55)** — `aix432 alpine android aros aux beos blade1000 bootos c3700 chokanji
   freebsd411 freedos
   haiku helenos hpuxvue kolibrios macos753 macos9 minix2 msdoswin1 ninefront
   nt351 nt4 olo os2warp os213 p5550q postmarketos qnx ravynos reactos redhat62 redstar2
   redstar3 rhapsody
-  sailfishos sculpt serenityos solaris sunos414 suse64 templeos tinycore toaruos ultra45 ultra80 v120 win11 xserve
+  sailfishos sculpt serenityos solaris sunos414 suse64 templeos tinycore toaruos ultra45 ultra80 v120 voyager win11 xserve
   win2000 win311 win95 win98se winxp`
 - **Tier 2 (8)** — `alto apple2 atarist daybreak decos gt40
   pdp11 star`
@@ -208,11 +208,11 @@ Generated from `registry/stations/*.json` and `registry/bridge-suites.json` — 
 same files the daemon and the UI read. Regenerate rather than hand-edit.
 
 Pointer methods across the 75 production tiles: `qemu-usb-tablet` 24, **none
-19**, `qemu-ps2-relative` 9, `warpd-agent` 5, `mame-ioport` 4,
-`qemu-guestram-abswrite` 3, `x11-warp-absolute` 2, `qemu-vmmouse` 2, and one
+19**, `qemu-ps2-relative` 9, `warpd-agent` 4, `mame-ioport` 4,
+`qemu-guestram-abswrite` 3, `x11-warp-absolute` 2, `qemu-vmmouse` 3, and one
 each of `gallery-hid`, `simh-light-pen`, `qemu-mga-closedloop`,
 `qemu-artist-closedloop`, `qemu-usb-hid-relative`, `qemu-usb-mouse-relative`, `qemu-adb-relative`,
-`x11-xtest`, `previous-tablet`. Audio on 55 / off 20. Stream rate 30 fps on 41,
+`x11-xtest`, `previous-tablet`, `xl1200-ivpv-abs`. Audio on 55 / off 20. Stream rate 30 fps on 41,
 60 fps on 32, and one each at 50 (`amigaos35`) and 25 (`amix`). Exec channel:
 none 47, `ssh` 14, `warpd_e` 5, `telnet_unix_e` 3, and one each of
 `serial_shell`, `serial_e`, `serialcsh_e`, `serialcon_e`, `serial_getty`,
@@ -318,7 +318,7 @@ missing feature.
 | `w2kalpha` | 3 host-native | es40/host | `mame-ioport` | abs | — | off | 30 | telnet_e |
 | `win11` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | — |
 | `win2000` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | warpd_e |
-| `win311` | 1 direct-QEMU | tcg | `warpd-agent` | warpd | — | on | 30 | — |
+| `win311` | 1 direct-QEMU | tcg | `qemu-vmmouse` | abs | — | on | 30 | — |
 | `palmpc` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | — |
 | `win95` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | warpd_e |
 | `win98se` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | warpd_e |

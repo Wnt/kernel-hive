@@ -1,0 +1,16 @@
+format windows dll
+libpath %WATCOM%/lib286
+libpath %WATCOM%/lib286/win
+option description 'Microsoft Mouse - Version 8.20 (Kernel Hive absolute pointer)'
+option modname=MOUSE
+option nodefaultlibs
+option version=3.10
+segment type code preload fixed shared
+segment type data preload fixed
+export INQUIRE.1=Inquire resident
+export ENABLE.2=Enable resident
+export DISABLE.3=Disable resident
+export MOUSEGETINTVECT.4=MouseGetIntVect resident
+export WEP.8=WEP resident
+name khmouse.drv
+file khmouse.obj

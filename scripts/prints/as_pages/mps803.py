@@ -9,16 +9,15 @@ letters are left out.
 
 from __future__ import annotations
 
-from itertools import product
 from pathlib import Path
 
-from png import png
+from as_pages.needles import ACROSS, sheet
 
 ROM = Path("/data/vms/streamhost/assets/c64/vice-native/share/vice/PRINTER/mps803-D7811G-111-U32053A.bin")
 #: Where the 160 shapes begin in it, six columns each, the top dot in bit 0.
 SHAPES = 0xC3F
 
-ACROSS, CELL, TALL = 480, 6, 7
+CELL, TALL = 6, 7
 #: A form is 11 inches at 1/72, with the perforation every so many dot lines; a line of
 #: letters is 1/6 inch, and dot graphics leave no gap between the lines.
 FORM, LETTER_LINE = 792, 12
@@ -26,24 +25,6 @@ FORM, LETTER_LINE = 792, 12
 #: of the 792 lines and then feeds the rest: half of what it leaves is above the page.
 TOP = 20
 MOST_PAGES = 20
-
-#: 144 dots to the inch on a form 9.5 inches wide, the printed 8 inches in its middle.
-WIDE, LEFT, STEP = 1368, 108, 2.4
-#: The wire is 0.3 mm thick, 1.7 of the picture's dots; the ribbon makes it a little more.
-WIRE = 2.0
-
-
-def _ink() -> dict[bytes, bytes]:
-    """Five dots of a line, which are twelve of the picture: 0s and 1s -> greys."""
-    table = {}
-    for dots in product((0, 1), repeat=5):
-        grey = [0.0] * 12
-        for i, dot in enumerate(dots):
-            start = i * STEP + (STEP - WIRE) / 2
-            for x in range(12):
-                grey[x] += dot * max(0.0, min(start + WIRE, x + 1) - max(start, x))
-        table[bytes(dots)] = bytes(255 - round(225 * much) for much in grey)
-    return table
 
 
 def _shapes() -> dict[int, bytes]:
@@ -153,18 +134,7 @@ class Printer:
     def pages(self) -> list[bytes]:
         if any(self.line):
             self.advance()
-        table, white, edge = _ink(), b"\xff" * WIDE, b"\xff" * LEFT
-        found = []
-        for form in self.forms[:MOST_PAGES]:
-            rows = []
-            for y in range(FORM):
-                row = white
-                if y in form:
-                    line = bytes(form[y])
-                    row = edge + b"".join(table[line[i : i + 5]] for i in range(0, ACROSS, 5)) + edge
-                rows += (row, row)
-            found.append(png(WIDE, rows, bits=8))
-        return found
+        return [sheet({y * 2: row for y, row in form.items()}) for form in self.forms[:MOST_PAGES]]
 
 
 def pages(data: bytes) -> list[bytes]:

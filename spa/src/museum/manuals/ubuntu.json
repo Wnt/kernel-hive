@@ -3,140 +3,84 @@
   "subtitle": "Canonical, 2004",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
+          "p": "A brown desktop. Applications at the top left is a menu. A chat program opens its windows by itself: wait half a minute."
+        },
+        {
+          "task": "Play a game"
         },
         {
           "steps": [
-            "Open Applications, then Internet, and choose Fax.",
-            "Click the Tel number button, click a name, then OK.",
-            "A greeting card is filled in already. Click Send fax.",
-            "The large box tells how the call goes. It takes about a minute."
+            "Click Applications, then Games, then Mines. A window with brown squares opens.",
+            "Click any square.",
+            "Another window covers them? Click GNOME Mines in the bar at the bottom."
           ]
         },
         {
-          "note": "Then go to the machine you called and see what came."
+          "done": "The square opens. A number says how many squares around it hide a mine."
+        },
+        {
+          "note": "Stuck? The _ at the top right of a window puts it away, to the bar at the bottom. Esc closes an open menu."
         }
       ]
     },
     {
-      "heading": "Your own letter",
+      "heading": "Write a letter",
       "blocks": [
         {
-          "p": "Open Applications, then System Tools, and choose Terminal. Type this and press Enter:"
-        },
-        {
-          "type": [
-            "fax-ask"
-          ]
+          "p": "Begin on the brown desktop. If windows cover it, put them away with the _ at their top right."
         },
         {
           "steps": [
-            "Type the number before a name and press Enter.",
-            "Type your letter. Press Enter after each line.",
-            "End it with a line that has only a full stop. The fax goes at once."
+            "Double-click OpenOffice.org Word Processor at the top right. It opens after about 20 seconds.",
+            "Click on the white page and type your letter."
           ]
+        },
+        {
+          "done": "Your words stand on the page."
         }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Chat with HiveBot",
       "blocks": [
         {
-          "p": "This machine answers the telephone by itself. Its number is 555-0112: send it something from another machine."
+          "p": "HiveBot is the museum's chat robot. Its window HiveBot often opens by itself, with a greeting."
         },
         {
           "steps": [
-            "Leave the machine as it is: no window has to be open.",
-            "When the call has ended, the fax opens in a window of its own.",
-            "Drag the page, or the bars beside it, to see the rest."
+            "No window HiveBot yet? Click Sign on in Login, or double-click HiveBot in Buddy List.",
+            "Click the empty white box in the lower part of the window HiveBot.",
+            "Type Hello, who are you? and press Enter."
           ]
+        },
+        {
+          "done": "Your line stands in the upper box, and some seconds later HiveBot answers."
         }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Send a fax to the printer",
+      "line": true,
       "blocks": [
         {
-          "p": "All of them are in the address book already. A fax to the DataRover can take a minute or two to arrive."
+          "p": "This computer has a telephone line to the museum's big printer. A greeting card is ready to go."
         },
         {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
+          "steps": [
+            "Click Applications at the top left, then Internet, then Fax. The window efax-gtk opens.",
+            "Click the button Tel number: in that window. A list of names opens.",
+            "Click HP Printer, then OK. The number 555-0150 stands in the window.",
+            "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
           ]
+        },
+        {
+          "done": "One of the last lines says page OK, and the card lies in the big printer in this room."
+        },
+        {
+          "note": "Does a line say failed? Click Send fax again. Another window covers this one? Click efax-gtk in the bar at the bottom."
         }
       ]
     }

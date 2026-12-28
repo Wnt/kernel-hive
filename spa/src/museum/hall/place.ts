@@ -101,8 +101,9 @@ export interface HallMachine extends TourMachine {
   /** The paper guide beside it (manuals.ts): what to aim at, its sheets to draw a line round, and
    *  whether it lies on the machine's `own` desk and not on the hall's table. */
   guide?: { root: Group; target: Mesh; shapes: () => Object3D[]; own: boolean };
-  /** What its own printer printed (paperwork.ts): what to aim at, and what to draw a line round. */
-  paper?: { root: Group; target: Mesh; shapes: () => Object3D[] };
+  /** What its own printer printed (paperwork.ts): what to aim at, what to draw a line round, and whether it lies
+   *  in `root` itself and wants the machine's light. */
+  paper?: { root: Group; target: Mesh; shapes: () => Object3D[]; own: boolean };
   /** The sign that takes it away again, on a printer that came beside another machine. */
   sign?: Mesh;
 }
@@ -362,7 +363,8 @@ export const atlasOf = (part: Pick<TourPart, 'lightWidth'>) => forPhone(part, 'a
  *  deeper than their hollow is at the back: to where the walls open. */
 const ROOM_APART: Record<string, [number, number]> = {
   acpu128: [0.15, 0], gt40: [0.15, 0], vax43bsd: [0, 0.3], p5550q: [0.55, 0.45], g5: [-0.3, 0.3], ps2m80: [0.31, 0.45], fuel: [0.45, 0], macsys1: [0.15, 0.15],
-  onyx: [0.9, 0.35], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [-0.15, 2.2], ibmz14: [0, 1.3], beos: [0.15, 0], proliant380: [-0.15, 0], blade1000: [0.15, 0.9], tru64: [0.31, 0.6], ultra45: [0.15, 0.9], deepblue: [0.45, 0.75], ultra80: [0.15, 0.9], w2kalpha: [0.32, 0.6], g3aio: [0, 0.15],
+  tape_ibm3420: [0, 1.7], pcdu_ibm3037: [0, 2], ctl_ibm3830: [0, 1.0], dasd_ibm3350: [0, 1.0],
+  onyx2: [0.9, 0.35], symbolics: [0.61, 0], msxturbor: [0.15, 0], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [-0.15, 2.2], ibmz14: [0, 1.3], beos: [0.15, 0], proliant380: [-0.15, 0], blade1000: [0.15, 0.9], tru64: [0.31, 0.6], ultra45: [0.15, 0.9], deepblue: [0.45, 0.75], ultra80: [0.15, 0.9], w2kalpha: [0.32, 0.6], g3aio: [0, 0.15],
 };
 
 /** How far to the right and forward a machine moves to come apart, and turns. One that has a table

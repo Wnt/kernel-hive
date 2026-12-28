@@ -43,9 +43,9 @@ annex — [§*What the bridge era cost*](#what-the-bridge-era-cost).
 
 ## Acceptance criteria
 
-- Iris fork `Wnt/iris`, branch `kh-native-2612` pinned in the builder, features
-  `lightning,jitv2,gpujit,idle-pause`. BSD-3. The upstream base is `9c3e10b4`
-  (2026-12-22).
+- Iris fork `Wnt/iris`, branch `kernel-hive` at the commit pinned in the builder,
+  features `lightning,jitv2,gpujit,idle-pause`. BSD-3. The upstream base is
+  `b7f2e587` (2026-12-27).
 - IRIX 6.5.22, MIPS R4400, 256 MB (`banks = [128, 128, 0, 0]`), XL 24-bit.
 - **No QEMU, no QMP, no guest Debian, no X server.** `iris` runs on the host
   with no `DISPLAY` set and zero X11 fds (`ls -l /proc/<pid>/fd`) — the same
@@ -740,6 +740,14 @@ The previous binary and its goldens are parked on the box as
 belong together, and to the launcher and `station.env` of the commit before the
 switch. Stop the unit, move both back into place, revert that commit, run
 `station-up.sh indyr4400`.
+
+### Back to the Iris before 2026-12-28
+
+`assets/indyr4400/iris.pre-2712` (branch `kh-native-2612`) and
+`stations/indyr4400/state.pre-2712` belong together. Stop the unit, move both back
+into place, start it. A golden restores on another binary only with
+`KH_PROVENANCE=warn`; the golden in use was made from the older one that way and
+saved again.
 
 ## Cutover runbook
 

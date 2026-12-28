@@ -2,7 +2,7 @@
 # native.d/domainos.sh — host-native stanza for the Apollo DN3500 running
 # Domain/OS SR10.4.1 (the domainos wave, docs/lab/DOMAINOS-WAVE.md). Driver
 # dn3500 lives in apollo/apollo.cpp (DN_FLAGS = 0: no nag panel, and the
-# driver registers its state, so the shared launcher's SAVEST/LOADST
+# patches register its state, so the shared launcher's SAVEST/LOADST
 # checkpoint applies — the golden stream owns the verdict).
 #
 # The DN3500's default layout view paints the raster PLUS a function-key
@@ -56,7 +56,7 @@ NATIVE_MAME_ARGS=(-isa1 wdc -isa2 ctape -isa3 3c505 -view "Screen 0 Standard (4:
 # acking; a `-str` run skips the panel, which is why the build gate and a
 # race harness both "passed"). ui.ini's skip_warnings is only honoured with
 # the skip-warnings patch (atari800xl's finding), so it is stacked here too.
-NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-field-token.patch mame-irix-skip-warnings.patch mame-apollo-savestate.patch)
+NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-field-token.patch mame-irix-skip-warnings.patch mame-apollo-savestate.patch mame-apollo-savestate-devices.patch)
 NATIVE_SKIP_WARNINGS=1
 
 native_stage_roms() {

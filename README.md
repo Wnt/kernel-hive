@@ -1,11 +1,12 @@
 # Kernel Hive
 
-**Virtual computer museum streamed into your browser. 90+ operating systems
-ready for your interaction instantly, spanning from 1970 to modern times —
-with highly optimized round-trip latency.**
+**A computer museum you walk through in your browser. Step into the entrance
+hall, pick an era and sit down at a running machine: 90+ operating systems from
+1959 to today, on more than 140 machines, with highly optimized round-trip
+latency.**
 
 <a href="https://kernelhive.fi/brief">
-  <img src="docs/media/hero.webp" alt="Twenty desktops from the collection, side by side" width="100%">
+  <img src="docs/media/museum-hall.webp" alt="The entrance hall of the 3D museum: red carpets lead to eight doorways, one for each era from 1959–1979 to the 2020s, past desks with running machines" width="100%">
 </a>
 
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-informational)](LICENSE)
@@ -13,6 +14,10 @@ with highly optimized round-trip latency.**
 
 ## Major features
 
+- **A 3D museum is the front page.** An entrance hall and eight rooms, one for
+  each era. The screens on the desks are the real machines: click one and you
+  use it right there, in the room. Take a machine apart down to its chips, or
+  read the paper guide on its desk to learn what to type first.
 - **Instant machines.** Every guest launches from a full machine-state
   checkpoint — RAM, devices and disk together — and waits paused; the first
   visitor resumes it. A 1999 Alpha workstation is on screen in seconds.
@@ -46,31 +51,44 @@ with highly optimized round-trip latency.**
 - **A private 1990s internet.** Period browsers reach an archived 1998 web;
   ICQ, AIM and IRC connect the machines to each other and to a chatbot. No
   route to today. ([`docs/lab/RETRONET-BRIEF.md`](docs/lab/RETRONET-BRIEF.md))
-- **Walk in before signing up.** A stranger gets ninety minutes at the controls
-  with no account at all. Register with a passkey to get a private clone of
-  Windows 3.11, OS/2 Warp or Rhapsody, reaped after the visit.
-  ([`docs/lab/WALKIN-BRIEF.md`](docs/lab/WALKIN-BRIEF.md))
+- **No account needed.** Open the page and use the machines. There is nothing to
+  sign up for. ([`docs/PUBLIC-GALLERY.md`](docs/PUBLIC-GALLERY.md))
 
 ## Visit the museum
 
 **[kernelhive.fi](https://kernelhive.fi/brief)**
 
-No invitation or account is required to start: the front door opens into
-a 3D museum you can walk through, room by room, and sit down at a running machine
-for ninety minutes at the controls. The same collection is a plain page at
-[`/grid`](https://kernelhive.fi/grid). Register
-with a passkey for a private Windows 3.11, OS/2 Warp or Rhapsody clone.
-An invited account opens the whole floor: every live machine, its write-up,
-photographs of the real hardware, and the private 1990s internet. Sign-in uses
-passkeys; there is no password. The public path — edge, gates, media plane — is
-[`docs/PUBLIC-GALLERY.md`](docs/PUBLIC-GALLERY.md).
+The front page is the 3D museum. Walk from the entrance hall into a room, click a
+machine and use it where it stands. It works on a phone too. You need no account
+and no invitation; only Windows 11 is kept for invited visitors, who sign in
+with a passkey.
+
+Prefer a list? [`/grid`](https://kernelhive.fi/grid) has every machine on one
+plain page, and each machine has a page of its own at `/os/<id>`, with its
+write-up and photographs of the real hardware. The public path (edge, gates,
+media plane) is in [`docs/PUBLIC-GALLERY.md`](docs/PUBLIC-GALLERY.md).
 
 ## The lineup
 
 Every machine on the floor, by the decade it came from. Each one is a link
 straight into the running system.
 
+<img src="docs/media/hero.webp" alt="Twenty desktops from the collection, side by side" width="100%">
+
 <!-- lineup:start -->
+### 1959–1969
+
+<table>
+<tr>
+<td align="center"><a href="https://kernelhive.fi/os/pdp1"><img src="spa/public/posters/pdp1/desktop.webp" width="150" alt="DEC PDP-1"></a><br><sub>DEC PDP-1 · 1959</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/cdc6600"><img src="spa/public/posters/cdc6600/desktop.webp" width="150" alt="CDC 6600"></a><br><sub>CDC 6600 · 1964</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/pdp7"><img src="spa/public/posters/pdp7/desktop.webp" width="150" alt="DEC PDP-7"></a><br><sub>DEC PDP-7 · 1964</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/its"><img src="spa/public/posters/its/desktop.webp" width="150" alt="MIT ITS"></a><br><sub>MIT ITS · 1967</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/besm6"><img src="spa/public/posters/besm6/desktop.webp" width="150" alt="BESM-6"></a><br><sub>BESM-6 · 1968</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/multics"><img src="spa/public/posters/multics/desktop.webp" width="150" alt="Multics"></a><br><sub>Multics · 1969</sub></td>
+</tr>
+</table>
+
 ### 1970s
 
 <table>
@@ -155,52 +173,55 @@ straight into the running system.
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/a3000"><img src="spa/public/posters/a3000/desktop.webp" width="150" alt="Amiga 3000"></a><br><sub>Amiga 3000 · 1990</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/os213"><img src="spa/public/posters/os213/desktop.webp" width="150" alt="OS/2 1.3"></a><br><sub>OS/2 1.3 · 1990</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/symbolics"><img src="spa/public/posters/symbolics/desktop.webp" width="150" alt="Symbolics XL1200"></a><br><sub>Symbolics XL1200 · 1990</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/msxturbor"><img src="spa/public/posters/msxturbor/desktop.webp" width="150" alt="MSX turbo R"></a><br><sub>MSX turbo R · 1991</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/newsos"><img src="spa/public/posters/newsos/desktop.webp" width="150" alt="NEWS-OS 4.1R"></a><br><sub>NEWS-OS 4.1R · 1991</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/amix"><img src="spa/public/posters/amix/desktop.webp" width="150" alt="Amiga UNIX (AMIX)"></a><br><sub>Amiga UNIX (AMIX) · 1992</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/linux012"><img src="spa/public/posters/linux012/desktop.webp" width="150" alt="Linux 0.12"></a><br><sub>Linux 0.12 · 1992</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/linux012"><img src="spa/public/posters/linux012/desktop.webp" width="150" alt="Linux 0.12"></a><br><sub>Linux 0.12 · 1992</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/riscos3"><img src="spa/public/posters/riscos3/desktop.webp" width="150" alt="RISC OS 3.11"></a><br><sub>RISC OS 3.11 · 1992</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/aux"><img src="spa/public/posters/aux/desktop.webp" width="150" alt="A/UX 3.0.1"></a><br><sub>A/UX 3.0.1 · 1993</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/indigo2"><img src="spa/public/posters/indigo2/desktop.webp" width="150" alt="SGI Indigo2"></a><br><sub>SGI Indigo2 · 1993</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/indyr4400"><img src="spa/public/posters/indyr4400/desktop.webp" width="150" alt="SGI Indy R4400"></a><br><sub>SGI Indy R4400 · 1993</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/pcgeos"><img src="spa/public/posters/pcgeos/desktop.webp" width="150" alt="PC/GEOS Ensemble"></a><br><sub>PC/GEOS Ensemble · 1993</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/win311"><img src="spa/public/posters/win311/desktop.webp" width="150" alt="Windows 3.11"></a><br><sub>Windows 3.11 · 1993</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/msdoswin1"><img src="spa/public/posters/msdoswin1/desktop.webp" width="150" alt="MS-DOS 6.22 + Windows 1.0"></a><br><sub>MS-DOS 6.22 + Windows 1.0 · 1994</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/win311"><img src="spa/public/posters/win311/desktop.webp" width="150" alt="Windows 3.11"></a><br><sub>Windows 3.11 · 1993</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/msdoswin1"><img src="spa/public/posters/msdoswin1/desktop.webp" width="150" alt="MS-DOS 6.22 + Windows 1.0"></a><br><sub>MS-DOS 6.22 + Windows 1.0 · 1994</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/sunos414"><img src="spa/public/posters/sunos414/desktop.webp" width="150" alt="SunOS 4.1.4 / OpenWindows"></a><br><sub>SunOS 4.1.4 / OpenWindows · 1994</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/voyager"><img src="spa/public/posters/voyager/desktop.webp" width="150" alt="SPARCstation Voyager"></a><br><sub>SPARCstation Voyager · 1994</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/fmtowns"><img src="spa/public/posters/fmtowns/desktop.webp" width="150" alt="FM TOWNS"></a><br><sub>FM TOWNS · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/magiccap"><img src="spa/public/posters/magiccap/desktop.webp" width="150" alt="Magic Cap for Windows"></a><br><sub>Magic Cap for Windows · 1995</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/nextstep"><img src="spa/public/posters/nextstep/desktop.webp" width="150" alt="NeXTSTEP 3.3"></a><br><sub>NeXTSTEP 3.3 · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nt351"><img src="spa/public/posters/nt351/desktop.webp" width="150" alt="Windows NT 3.51"></a><br><sub>Windows NT 3.51 · 1995</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/win95"><img src="spa/public/posters/win95/desktop.webp" width="150" alt="Windows 95"></a><br><sub>Windows 95 · 1995</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.fi/os/hpuxvue"><img src="spa/public/posters/hpuxvue/desktop.webp" width="150" alt="HP-UX 10.20 / HP VUE"></a><br><sub>HP-UX 10.20 / HP VUE · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/macos753"><img src="spa/public/posters/macos753/desktop.webp" width="150" alt="Mac OS 7.5.3"></a><br><sub>Mac OS 7.5.3 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/nt4"><img src="spa/public/posters/nt4/desktop.webp" width="150" alt="Windows NT 4.0"></a><br><sub>Windows NT 4.0 · 1996</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/o2"><img src="spa/public/posters/o2/desktop.webp" width="150" alt="SGI O2"></a><br><sub>SGI O2 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/os2warp"><img src="spa/public/posters/os2warp/desktop.webp" width="150" alt="OS/2 Warp 4"></a><br><sub>OS/2 Warp 4 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/minix2"><img src="spa/public/posters/minix2/desktop.webp" width="150" alt="Minix 2.0.4"></a><br><sub>Minix 2.0.4 · 1997</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.fi/os/octane"><img src="spa/public/posters/octane/desktop.webp" width="150" alt="SGI Octane"></a><br><sub>SGI Octane · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/palmos"><img src="spa/public/posters/palmos/desktop.webp" width="150" alt="PalmPilot Professional (Palm OS 2.0)"></a><br><sub>PalmPilot Professional (Palm OS 2.0) · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/palmpc"><img src="spa/public/posters/palmpc/desktop.webp" width="150" alt="PalmPilot's PC (Windows 95)"></a><br><sub>PalmPilot's PC (Windows 95) · 1997</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/slackware"><img src="spa/public/posters/slackware/desktop.webp" width="150" alt="Slackware 3.4"></a><br><sub>Slackware 3.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/datarover"><img src="spa/public/posters/datarover/desktop.webp" width="150" alt="General Magic DataRover 840"></a><br><sub>General Magic DataRover 840 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/g3aio"><img src="spa/public/posters/g3aio/desktop.webp" width="150" alt="Power Macintosh G3 All-in-One"></a><br><sub>Power Macintosh G3 All-in-One · 1998</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.fi/os/rhapsody"><img src="spa/public/posters/rhapsody/desktop.webp" width="150" alt="Rhapsody DR2"></a><br><sub>Rhapsody DR2 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/aix432"><img src="spa/public/posters/aix432/desktop.webp" width="150" alt="IBM RS/6000 — AIX 4.3.3"></a><br><sub>IBM RS/6000 — AIX 4.3.3 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/netbsd14"><img src="spa/public/posters/netbsd14/desktop.webp" width="150" alt="NetBSD 1.4.1"></a><br><sub>NetBSD 1.4.1 · 1999</sub></td>
+</tr>
+<tr>
 <td align="center"><a href="https://kernelhive.fi/os/oberon"><img src="spa/public/posters/oberon/desktop.webp" width="150" alt="ETH Native Oberon 2.3.6"></a><br><sub>ETH Native Oberon 2.3.6 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/ultra80"><img src="spa/public/posters/ultra80/desktop.webp" width="150" alt="Sun Ultra 80"></a><br><sub>Sun Ultra 80 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/w2kalpha"><img src="spa/public/posters/w2kalpha/desktop.webp" width="150" alt="Windows 2000 for Alpha"></a><br><sub>Windows 2000 for Alpha · 1999</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.fi/os/win98se"><img src="spa/public/posters/win98se/desktop.webp" width="150" alt="Windows 98 SE"></a><br><sub>Windows 98 SE · 1999</sub></td>
 </tr>
 </table>
@@ -251,14 +272,6 @@ straight into the running system.
 
 <table>
 <tr>
-<td align="center"><a href="https://kernelhive.fi/os/pdp1"><img src="spa/public/posters/pdp1/desktop.webp" width="150" alt="DEC PDP-1"></a><br><sub>DEC PDP-1 · 1959</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/cdc6600"><img src="spa/public/posters/cdc6600/desktop.webp" width="150" alt="CDC 6600"></a><br><sub>CDC 6600 · 1964</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/pdp7"><img src="spa/public/posters/pdp7/desktop.webp" width="150" alt="DEC PDP-7"></a><br><sub>DEC PDP-7 · 1964</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/its"><img src="spa/public/posters/its/desktop.webp" width="150" alt="MIT ITS"></a><br><sub>MIT ITS · 1967</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/besm6"><img src="spa/public/posters/besm6/desktop.webp" width="150" alt="BESM-6"></a><br><sub>BESM-6 · 1968</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/multics"><img src="spa/public/posters/multics/desktop.webp" width="150" alt="Multics"></a><br><sub>Multics · 1969</sub></td>
-</tr>
-<tr>
 <td align="center"><a href="https://kernelhive.fi/os/qnx"><img src="spa/public/posters/qnx/desktop.webp" width="150" alt="QNX Neutrino 6.5"></a><br><sub>QNX Neutrino 6.5 · 2010</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/redstar3"><img src="spa/public/posters/redstar3/desktop.webp" width="150" alt="Red Star OS 3.0 Desktop"></a><br><sub>Red Star OS 3.0 Desktop · 2013</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/hpm477"><img src="spa/public/posters/hpm477/desktop.webp" width="150" alt="HP Color LaserJet Pro MFP M477fdw"></a><br><sub>HP Color LaserJet Pro MFP M477fdw · 2015</sub></td>
@@ -291,33 +304,30 @@ straight into the running system.
 </table>
 <!-- lineup:end -->
 
+
 ## Inside the museum
 
 <!-- museum-views:start -->
+<a href="https://kernelhive.fi/brief"><img src="docs/media/museum-room.webp" alt="The 1990–1994 room: a round table and green alcoves with period computers under a skylight, and a small map of the museum in the corner" width="100%"></a>
+
+*The 1990–1994 room, one of eight. The map in the corner shows where you are.*
+
+<a href="https://kernelhive.fi/os/indyr4400"><img src="docs/media/museum-indy.webp" alt="Sitting at the SGI Indy in the museum: the IRIX desktop on its monitor, the blue case below, keyboard and mouse in front" width="100%"></a>
+
+*At the controls of an SGI Indy. The IRIX desktop on its monitor is the running machine.*
+
+<a href="https://kernelhive.fi/os/c64basic"><img src="docs/media/museum-apart.webp" alt="A Commodore 64 taken apart in the museum: case, keyboard, circuit board, shield and screws hang above the desk, with a slider below" width="100%"></a>
+
+*A Commodore 64, taken apart. Drag the slider to put it back together.*
+
 <a href="https://kernelhive.fi/os/rhapsody"><img src="docs/media/museum-rhapsody.webp" alt="Rhapsody DR2 in the museum: OmniWeb on the archived 1998 apple.com beside a Terminal" width="100%"></a>
 
-*Rhapsody DR2. OmniWeb on the retronet's archived apple.com, May 1998.*
+*Rhapsody DR2 on its own page. OmniWeb on the retronet's archived apple.com, May 1998.*
 
-<a href="https://kernelhive.fi/brief"><img src="docs/media/museum-grid.webp" alt="The gallery grid, 1990s section: live thumbnails of Amiga 3000, NEWS-OS, Amiga UNIX, A/UX, PC/GEOS, SGI Indy, Windows 3.11, FreeDOS and MS-DOS with Windows 1.0" width="100%"></a>
+<a href="https://kernelhive.fi/grid"><img src="docs/media/museum-grid.webp" alt="The grid page: the 1990s section open, with cards for Amiga 3000, OS/2 1.3, MSX turbo R, NEWS-OS and Amiga UNIX" width="100%"></a>
 
-*The collection, grouped by decade. Every thumbnail is the machine's live framebuffer.*
-
-<a href="https://kernelhive.fi/os/indyr4400"><img src="docs/media/museum-exhibit-irix.webp" alt="Exhibit notes for the SGI Indy: year, lineage, architecture, iconic software, and the Indigo Magic Desktop with FSN" width="100%"></a>
-
-*Exhibit notes. Each machine carries its lineage, hardware, period software and a caption for what is on screen.*
-
-<a href="https://kernelhive.fi/brief"><img src="docs/media/museum-3d.webp" alt="The 3D museum: a rendered office floor of period workstations, each screen streaming its live machine, with a KC 85/4 placard in front" width="100%"></a>
-
-*The 3D museum. A walkable floor where every monitor is a live machine.*
+*The same collection as a list, at [`/grid`](https://kernelhive.fi/grid), grouped by decade.*
 <!-- museum-views:end -->
-
-
-
-
-
-
-
-
 
 ## How it works
 
@@ -359,27 +369,28 @@ the [`irix` branch README](https://github.com/Wnt/mame/tree/irix),
 The museum keeps a written account of every week. The latest one:
 
 <!-- release-notes:start -->
-### Week 9 · Spectravideo and the MSX family · 2026-09-27 09:00 – 2026-10-04 09:00
+### Week 21 · The museum becomes a building · 2026-12-20 09:00 – 2026-12-27 09:00
 
 #### Screenshots
 
 <table>
 <tr>
-<td><a href="https://kernelhive.fi/os/svi328"><img src="spa/public/posters/svi328/desktop.webp" width="200" alt="Spectravideo SV-328 — BASIC"></a><br><sub>Spectravideo SV-328 — BASIC</sub></td>
-<td><a href="https://kernelhive.fi/os/svi328cpm"><img src="spa/public/posters/svi328cpm/desktop.webp" width="200" alt="Spectravideo SV-328 — CP/M"></a><br><sub>Spectravideo SV-328 — CP/M</sub></td>
-<td><a href="https://kernelhive.fi/os/svi728"><img src="spa/public/posters/svi728/desktop.webp" width="200" alt="Spectravideo SVI-728 — BASIC"></a><br><sub>Spectravideo SVI-728 — BASIC</sub></td>
-<td><a href="https://kernelhive.fi/os/svi738"><img src="spa/public/posters/svi738/desktop.webp" width="200" alt="Spectravideo SVI-738 — CP/M"></a><br><sub>Spectravideo SVI-738 — CP/M</sub></td>
+<td><a href="https://kernelhive.fi/os/pdp1"><img src="spa/public/posters/pdp1/desktop.webp" width="200" alt="DEC PDP-1"></a><br><sub>DEC PDP-1</sub></td>
+<td><a href="https://kernelhive.fi/os/cdc6600"><img src="spa/public/posters/cdc6600/desktop.webp" width="200" alt="CDC 6600"></a><br><sub>CDC 6600</sub></td>
+<td><a href="https://kernelhive.fi/os/besm6"><img src="spa/public/posters/besm6/desktop.webp" width="200" alt="BESM-6"></a><br><sub>BESM-6</sub></td>
+<td><a href="https://kernelhive.fi/os/craystation"><img src="spa/public/posters/craystation/desktop.webp" width="200" alt="Cray X-MP operator station"></a><br><sub>Cray X-MP operator station</sub></td>
 </tr>
 <tr>
-<td><a href="https://kernelhive.fi/os/msxturbor"><img src="spa/public/posters/msxturbor/desktop.webp" width="200" alt="MSX turbo R"></a><br><sub>MSX turbo R</sub></td>
-<td><a href="https://kernelhive.fi/os/symbos"><img src="spa/public/posters/symbos/desktop.webp" width="200" alt="SymbOS on MSX2"></a><br><sub>SymbOS on MSX2</sub></td>
-<td><a href="https://kernelhive.fi/os/nokia9300"><img src="spa/public/posters/nokia9300/desktop.webp" width="200" alt="Nokia 9300 Communicator"></a><br><sub>Nokia 9300 Communicator</sub></td>
+<td><a href="https://kernelhive.fi/os/trs80m3"><img src="spa/public/posters/trs80m3/desktop.webp" width="200" alt="TRS-80 Model III"></a><br><sub>TRS-80 Model III</sub></td>
+<td><a href="https://kernelhive.fi/os/datarover"><img src="spa/public/posters/datarover/desktop.webp" width="200" alt="General Magic DataRover 840"></a><br><sub>General Magic DataRover 840</sub></td>
+<td><a href="https://kernelhive.fi/os/star"><img src="spa/public/posters/star/desktop.webp" width="200" alt="Xerox Star 8010"></a><br><sub>Xerox Star 8010</sub></td>
+<td><a href="https://kernelhive.fi/os/olo"><img src="spa/public/posters/olo/desktop.webp" width="200" alt="Olo 2026.12.20"></a><br><sub>Olo 2026.12.20</sub></td>
 </tr>
 </table>
 
-<u>A visitor's memories of Spectravideo BASIC and CP/M became six new machines on a single Saturday, tracing a line of *Z80* home computers from *1983* to *2025*.</u> The [SV-328](https://kernelhive.fi/os/svi328) switches on straight into Microsoft's **SV Extended BASIC**. [The same computer, expanded](https://kernelhive.fi/os/svi328cpm) with two 5¼-inch floppy drives and a green-screen 80-column card, boots **CP/M** instead. The [SVI-728](https://kernelhive.fi/os/svi728) is Spectravideo joining the shared *MSX* standard, and the [SVI-738 X'Press](https://kernelhive.fi/os/svi738) folds a 3½-inch drive and 80-column text into the case and runs CP/M on it. Then the family grows up: Panasonic's [FS-A1GT](https://kernelhive.fi/os/msxturbor), a *1991* *MSX turbo R*, opens its Japanese **MSX View** desktop, and [SymbOS 4.0](https://kernelhive.fi/os/symbos), written by enthusiasts and released in *2025*, gives a *1987* Philips MSX2 overlapping windows and preemptive multitasking.
+The *1960s* moved in. The [PDP-1](https://kernelhive.fi/os/pdp1) plays **Spacewar!** on its round tube, the [PDP-7](https://kernelhive.fi/os/pdp7) prints the Unix of *1969* on Teletype paper, and the Soviet [BESM-6](https://kernelhive.fi/os/besm6) speaks Russian. The [CDC 6600](https://kernelhive.fi/os/cdc6600) draws particle tracks on one of its two round screens and prints the photograph. At the *Cray X-MP*'s [operator station](https://kernelhive.fi/os/craystation), type SUBMIT,JMANDEL and the Mandelbrot set comes out on paper. The [TRS-80 Model III](https://kernelhive.fi/os/trs80m3) opens on a menu of games, General Magic's [DataRover 840](https://kernelhive.fi/os/datarover) runs the last **Magic Cap**, and the [PalmPilot](https://kernelhive.fi/os/palmos) can HotSync with [a PC of its own](https://kernelhive.fi/os/palmpc). [Olo](https://kernelhive.fi/os/olo), a *2026* desktop in the spirit of BeOS, is the newest system here.
 
-Read [week 9 in full](docs/RELEASE-NOTES.md#week-9), and every earlier week, in the [full archive](docs/RELEASE-NOTES.md).
+Read [week 21 in full](docs/RELEASE-NOTES.md#week-21), and every earlier week, in the [full archive](docs/RELEASE-NOTES.md).
 
 Every machine named here is live at [kernelhive.fi](https://kernelhive.fi/brief).
 <!-- release-notes:end -->
@@ -424,8 +435,8 @@ machine ("the lab box"), a single Proxmox host. The code is published for
 reading, reuse and reference; reproducing the full gallery is real work, and
 the docs describe that work rather than hiding it behind an installer.
 
-The public gallery is reachable over the internet, but every session is
-authenticated — by passkey, on an invited account or a self-registered one.
+The public museum is open to everyone at [kernelhive.fi](https://kernelhive.fi/brief),
+with no account. Administration is behind a passkey sign-in.
 
 </details>
 
@@ -483,7 +494,7 @@ builders, `labctl`).
 | Path | What lives there |
 | --- | --- |
 | `streamhost/` | Rust streaming daemon (WebTransport + in-process libx264/Opus), per-station launchers, in-guest agents, crate docs in `streamhost/docs/` — **GPL-2.0-or-later** |
-| `spa/` | The gallery front-end: Vite + React + TypeScript, WebCodecs decode |
+| `spa/` | The front-end: the 3D museum, the grid and the machine pages. Vite + React + TypeScript, WebCodecs decode |
 | `tests/e2e-live/` | Playwright suite that drives the *live* lab box — not run in CI |
 | `scripts/` | Ops tooling: `labctl` (unified box CLI), `build-guests/` (per-OS seed-image builders), `serve/` (HTTPS server for the SPA), `dev/` (build-and-deploy loop) — indexed in [`scripts/README.md`](scripts/README.md) |
 | `registry/` | The station registry (source of truth for the roster) and per-station poster prose |
@@ -527,7 +538,7 @@ without lab hardware, the CI quality gate, and PR expectations.
 
 <br>
 
-The repository is MIT-licensed (see `LICENSE`), with two exceptions:
+The repository is MIT-licensed (see `LICENSE`), with three exceptions:
 
 - `streamhost/` is **GPL-2.0-or-later** (see `streamhost/LICENSE`) because the
   daemon links the system libx264, which is GPL. The two trees are independent
@@ -540,5 +551,10 @@ The repository is MIT-licensed (see `LICENSE`), with two exceptions:
   `scripts/tools/fetch-poster-gallery.py` (re-check with
   `make poster-gallery-verify`). CC BY-SA images carry share-alike obligations
   on modified redistribution.
+- The drive sounds in `spa/src/museum/drives/kits/` are cut from **third-party recordings** under CC0, CC BY,
+  CC BY-SA and the GPL, and are not MIT. The maker, source and licence of each, and the texts of the GPL, are beside
+  them: [`NOTICE.md`](spa/src/museum/drives/kits/NOTICE.md).
+- The printer sounds in `spa/src/museum/printers/kits/` are **third-party recordings** too, under CC0, CC BY and
+  CC BY-SA: [`NOTICE.md`](spa/src/museum/printers/kits/NOTICE.md).
 
 </details>

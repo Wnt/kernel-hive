@@ -3,7 +3,7 @@
 # build-guests/emulators/build-iris-onyx2.sh SRC OUT — the Onyx2 station's Iris
 # for x86-64 Linux, cross-built in an arm64 Debian container on a development Mac.
 #
-# SRC is Wnt/iris, branch onyx2, 63c16771 or later. The compiler comes from its
+# SRC is Wnt/iris, branch onyx2, ae010a1d or later. The compiler comes from its
 # rust-toolchain.toml. The software rasterizer gains from AVX2, so the build is
 # for x86-64-v3 (any Intel server since 2013). The result links against
 # trixie's glibc 2.41. A new binary needs a new golden: a snapshot names the

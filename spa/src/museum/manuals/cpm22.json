@@ -1,139 +1,56 @@
 {
   "title": "Kaypro II",
-  "subtitle": "CP/M 2.2, 1982",
+  "subtitle": "A computer to carry, with CP/M 2.2, 1982",
   "pages": [
     {
-      "heading": "The portable office",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "A> means that disk drive A is listening. The list on the screen is what is on the disk. Type a command and press Enter; small letters are fine."
-        },
-        {
-          "type": [
-            "dir",
-            "dir b:",
-            "stat"
-          ]
-        },
-        {
-          "p": "The first two list drives A and B. STAT tells how much room is left on the disk."
-        },
-        {
-          "keys": [
-            [
-              "Ctrl+C",
-              "Back to A>, at an empty prompt"
-            ],
-            [
-              "Ctrl+S",
-              "Pauses a listing; any key goes on"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ]
-          ]
-        },
-        {
-          "note": "These symbols are not on this keyboard: # @ [ ] < > and the curly brackets."
-        }
+        { "p": "Green letters: a list of files. A> means that the computer waits for an order: you type it and press Enter. Backspace rubs out." },
+        { "task": "See what is on the second disk" },
+        { "steps": [
+          "Type DIR B: and press Enter."
+        ] },
+        { "done": "A shorter list comes. WS is a program for writing, PC one for tables." },
+        { "note": "Stuck? Press Enter: A> or B> comes. To leave the letter, hold Ctrl and press K, X. To leave the table, hold Ctrl and press X, C, then Y alone." }
       ]
     },
     {
-      "heading": "Write a letter, work out a sum",
+      "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "The office programs are on drive B. WordStar was the word processor of its day:"
-        },
-        {
-          "type": [
-            "b:",
-            "ws letter.txt"
-          ]
-        },
-        {
-          "p": "Wait for the empty page, then write; the menu above it shows the commands. To save and leave, hold Ctrl and press K, then press X."
-        },
-        {
-          "p": "Perfect Calc is a spreadsheet. PC alone gives an empty sheet:"
-        },
-        {
-          "type": [
-            "pc"
-          ]
-        },
-        {
-          "p": "Type 12, press Enter, then Ctrl+N to go down. Type 30, Enter, Ctrl+N. Then =a1+a2 and Enter: it says 42."
-        },
-        {
-          "keys": [
-            [
-              "Ctrl+X, Ctrl+C",
-              "Leaves Perfect Calc. It asks once; press Y"
-            ],
-            [
-              "ws letter.txt",
-              "Opens your letter again"
-            ],
-            [
-              "a:",
-              "Back to drive A"
-            ]
-          ]
-        },
-        {
-          "note": "Wait for B> before you type the next command; the disk drives take their time."
-        }
+        { "p": "Start at A> or B>. WordStar was the best known program for writing in its day." },
+        { "steps": [
+          "Type B: and press Enter. Now B> stands there.",
+          "Type WS LETTER.TXT and press Enter. Wait half a minute, until MAIN MENU stands at the top.",
+          "Type your letter below the menu. Del rubs out; Backspace only goes back.",
+          "Hold Ctrl and press K, then let go and press X: that saves your letter and leaves.",
+          "Wait for B>. Type TYPE LETTER.TXT and press Enter."
+        ] },
+        { "done": "Your letter stands on the screen, read from the disk." }
+      ]
+    },
+    {
+      "heading": "Let a table add up",
+      "blocks": [
+        { "p": "Start at A> or B>. PC, for Perfect Calc, works with numbers in rows." },
+        { "steps": [
+          "Type B: and press Enter, then PC and press Enter. Wait for an empty table.",
+          "Type 12 and press Enter. The down arrow goes one line down.",
+          "Type 30 and press Enter. Go down once more.",
+          "Type =a1+a2 with small letters and press Enter."
+        ] },
+        { "done": "42.00 stands below 12.00 and 30.00." },
+        { "note": "To leave, hold Ctrl down, press X and then C, and let go. After Ignore changes this session? press Y." }
       ]
     },
     {
       "heading": "Look inside a program",
       "blocks": [
-        {
-          "p": "DUMP shows a file as the machine sees it. Let it look at itself:"
-        },
-        {
-          "type": [
-            "dump dump.com"
-          ]
-        },
-        {
-          "p": "Hexadecimal numbers roll by, two digits for each byte. A name with a star matches many files:"
-        },
-        {
-          "type": [
-            "dir *.com",
-            "stat *.com"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "dir b:",
-              "What is on drive B"
-            ],
-            [
-              "b:",
-              "Move to drive B"
-            ],
-            [
-              "a:",
-              "Move back to drive A"
-            ],
-            [
-              "type b:printest.1",
-              "Shows a text file, here in German"
-            ],
-            [
-              "ren new=old",
-              "Renames a file"
-            ],
-            [
-              "era name.ext",
-              "Deletes a file, at once"
-            ]
-          ]
-        }
+        { "p": "Start at A> or B>." },
+        { "steps": [
+          "Type A: and press Enter. Now A> stands there.",
+          "Type DUMP DUMP.COM and press Enter."
+        ] },
+        { "done": "Rows of numbers and letters fill the screen: this is the program itself, as the machine sees it." }
       ]
     }
   ]

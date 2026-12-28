@@ -30,8 +30,9 @@
 #        - install the gallery pubkey as /root/.ssh/authorized_keys + start sshd
 #        - fixture tweaks: fbcon cursor_blink OFF (steady caret), console
 #          blank + VESA powerdown OFF (no idle animation, DPMS-proof)
-#        - clean ASCII fixture banner + fresh root prompt (the keyboard-
-#          reactive surface), then `savevm golden`
+#        - logs out and in again, so that the screen is Alpine's own: its
+#          greeting, the login, the welcome text and the prompt; then
+#          `savevm golden`
 #   5. PROVES the contract before declaring success:
 #        - ssh probe with the gallery key through a QMP-added hostfwd
 #        - idle determinism: two screendumps 5 s apart byte-identical
@@ -282,15 +283,6 @@ printf '\033[9;0]\033[14;0]' > /dev/tty1          # no console blank / no VESA p
 EOF
 chmod +x /root/fixture-tweaks.sh
 sh /root/fixture-tweaks.sh
-cat > /root/banner <<'EOF'
-  ============================================================
-   ALPINE LINUX @VER@  --  GOLDEN TEST FIXTURE (resetMode=loadvm)
-  ============================================================
-   Keyboard-reactive surface: type below. Characters echo at the
-   steady (non-blinking) caret; Left/Right arrows move the caret.
-   Reset: QMP 'loadvm golden' restores this exact screen, live.
-  ============================================================
-EOF
 echo PAYLOAD-OK
 PAYLOAD
 sed -i "s/@VER@/${ALPINE_VERSION}/" "${WORK}/payload/alpine-payload.sh"
@@ -402,8 +394,10 @@ log "ssh probe OK: $(echo "$probe" | tr '\n' ' ')"
 tweak="$("${SSH[@]}" 'cat /sys/class/graphics/fbcon/cursor_blink' 2>/dev/null || echo '?')"
 [[ "$tweak" == "0" ]] || warn "cursor_blink=$tweak (expected 0)"
 
-log "painting the clean fixture screen (banner + fresh prompt)"
-typeline "clear; cat /root/banner"
+log "logging out and in again: the screen shows Alpine's own greeting and prompt"
+typeline "rm -f /root/.ash_history; clear; exit"
+sleep 4
+typeline "root"
 sleep 2
 
 #==============================================================================
@@ -486,7 +480,7 @@ alpine tile artifact — built $(date -u +%Y-%m-%dT%H:%M:%SZ) by scripts/build-g
   ssh        : root@guest via gallery key ${GALLERY_KEY}.pub baked in authorized_keys;
                guest eth0 static 10.0.2.15/24 on the DEFAULT SLIRP NIC; forward is
                host-side (QMP hostfwd_add), production port 5881
-  fixture    : root tty1 console, ASCII banner, steady caret, blank/DPMS off
+  fixture    : root tty1 console, its own greeting and login, steady caret, blank/DPMS off
   verified   : cold-start -loadvm golden (fresh QEMU) -> idle-deterministic,
                ssh, dirty->loadvm byte-identical, ssh again after loadvm
 EOF

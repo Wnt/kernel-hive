@@ -32,12 +32,12 @@ function sit({ rel = false } = {}) {
   const zoom = vi.fn();
   const onLeave = vi.fn();
   const hall = {
-    seat: { settled: true }, zoom, onKeyboard: ([, y]: Vec2 & number[]) => y > 600,
+    seat: { settled: true }, zoom, onPanel: () => false, onKeyboard: ([, y]: Vec2 & number[]) => y > 600,
     screenAt: ([x, y]: number[], nearest: boolean) => (y < 300 || nearest ? [x / 400, Math.min(1, y / 300)] : null),
   } as unknown as Hall;
   const onKeyboard = vi.fn();
   /** A drive beside the screen, on the left. */
-  const hand = { at: ([x, y]: number[]) => (y > 300 && x < 20 ? 'tray_cd' : null), click: vi.fn() };
+  const hand = { at: ([x, y]: number[]) => (y > 300 && x < 20 ? 'tray_cd' : null), click: vi.fn(), nearer: vi.fn(() => false) };
   /** A guide beside the machine, at the foot of the page, and one on the desk. */
   const guided = { rayAt: ([x]: number[]) => x, redraw: () => {}, sheetAt: ([, y]: number[]) => (y > 760 ? 0 : null),
     manuals: { open: false, held: { at: 0, step: vi.fn((_by: number) => true), shareOf: (x: unknown) => (x as number) / 400 } } };
@@ -85,6 +85,12 @@ describe('at a machine in the hall', () => {
     tap(10, 400, { pointerType: 'mouse' });
     tap(10, 700);
     expect(hand.click.mock.calls).toEqual([['tray_cd'], ['tray_cd']]);
+    // A finger gets a lever that is too small for it closer first; the mouse hits it.
+    hand.nearer.mockReturnValue(true);
+    tap(10, 700);
+    expect(hand.click).toHaveBeenCalledTimes(2);
+    tap(10, 400, { pointerType: 'mouse' });
+    expect(hand.click).toHaveBeenCalledTimes(3);
     expect(onLeave).not.toHaveBeenCalled();
     tap(100, 400);
     expect(onLeave).toHaveBeenCalledTimes(1);
@@ -238,5 +244,16 @@ describe('at a machine in the hall', () => {
     held.step.mockReturnValueOnce(false);
     tap(200, 780, { pointerType: 'mouse' });
     expect(held.step.mock.calls).toEqual([[1], [-2]]);
+  });
+
+  it('under a guide that has the page to itself a machine hears nothing, and nobody gets up', () => {
+    const { asked, fire, tap, sent, onLeave, onKeyboard } = sit();
+    asked.paused = true;
+    tap(50, 50);
+    tap(100, 500);
+    tap(100, 700);
+    fire('pointermove', 100, 75, { pointerType: 'mouse', buttons: 0 });
+    vi.advanceTimersByTime(300);
+    expect([sent, onLeave.mock.calls, onKeyboard.mock.calls]).toEqual([[], [], []]);
   });
 });

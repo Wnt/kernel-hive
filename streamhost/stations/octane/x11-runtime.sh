@@ -4,7 +4,9 @@
 #
 # stations/indyr4400/x11-runtime.sh explains every step. What differs: the Octane
 # profile with IMPACT graphics at 1280x1024, one raw disk with an overlay, no X
-# server and no network. Guest RAM is a shared memory object, so /dev/shm in the
+# server. The container has no network: the guest's Ethernet is a unix socket in
+# run/, and rn-wire.py outside carries its frames to the station's tap on vmbr-rn
+# (IRIS_NET=retronet; off unplugs it). Guest RAM is a shared memory object, so /dev/shm in the
 # container must hold more than 256 MB.
 # IRIS_IDLE_LOOP is this disk's kernel's idle loop, in `nm -Bp /unix`: idler to
 # the end of idlerunq, and its caller, wait_for_interrupt to the end of idle.
@@ -19,7 +21,7 @@ BASE="${IRIS_BASE:-/data/vms/streamhost/stations/$TILE}"
 ASSETS="${IRIS_ASSETS:-/data/vms/streamhost/assets/$TILE}"
 BIN="${IRIS_BIN:-$ASSETS/iris}"
 ROOTFS="${IRIS_ROOTFS:-$ASSETS/rootfs}"
-DISK="${IRIS_DISK:-/data/vms/streamhost/assets/octane/disk/irix6530-octane.raw}"
+DISK="${IRIS_DISK:-/data/vms/streamhost/assets/octane/disk/irix6530-octane-rn.raw}"
 GEOM="${IRIS_GEOM:-1280x1024}"
 BANKS="${IRIS_MEM_BANKS:-[256]}"
 UIDBASE="${IRIS_UID_BASE:?a free 65536 id range}"
@@ -42,6 +44,15 @@ INNER="$BASE/nspawn-inner.sh"
 [ -f "$INNER" ] || INNER="$(dirname "$(readlink -f "$0")")/nspawn-inner.sh"
 RESET="$BASE/kh-reset.sh"
 [ -f "$RESET" ] || RESET="$(dirname "$(readlink -f "$0")")/kh-reset.sh"
+WPIDFILE="$BASE/wire.pid"
+NET="${IRIS_NET:-off}"
+NETSOCK="$RUN/net.sock"
+WIRE="$BASE/rn-wire.py"
+[ -f "$WIRE" ] || WIRE="$(dirname "$(readlink -f "$0")")/rn-wire.py"
+TAPNET="$BASE/rn-tapnet.sh"
+[ -f "$TAPNET" ] || TAPNET="$(dirname "$(readlink -f "$0")")/rn-tapnet.sh"
+# The real address is box-local. It must keep SGI's prefix, or IRIX finds no ef0.
+GUEST_MAC="${RN_TAP_GUEST_MAC:-$(sed -n 's/^[[:space:]]*RN_OCTANE_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1 | tr -d '\042\047')}"
 say() { printf 'iris[%s]: %s\n' "$TILE" "$*"; }
 die() {
   printf 'iris[%s]: %s\n' "$TILE" "$*" >&2
@@ -54,6 +65,15 @@ die() {
 [ -f "$INNER" ] || die "missing $INNER (it travels as an emit --aux-file)"
 [ -f "$RESET" ] || die "missing $RESET (it travels as an emit --aux-file)"
 [ -s "$KEYMAP" ] || die "no mamectl keymap at $KEYMAP"
+case "$NET" in
+  retronet)
+    [ -n "$GUEST_MAC" ] || die "IRIS_NET=retronet needs RN_OCTANE_MAC in registry/local.env"
+    [ -f "$TAPNET" ] || die "IRIS_NET=retronet needs $TAPNET (box-deploy installs it)"
+    [ -f "$WIRE" ] || die "missing $WIRE (it travels as an emit --aux-file)"
+    ;;
+  off) ;;
+  *) die "unknown IRIS_NET=$NET (retronet | off)" ;;
+esac
 station_emu_pids() {
   find /proc -mindepth 2 -maxdepth 2 -name exe -lname "$ASSETS/*" \
     -printf '%h\n' 2>/dev/null |
@@ -68,6 +88,13 @@ station_nspawn_pid() {
   [ "$(readlink "/proc/$p/exe" 2>/dev/null)" = "$(readlink -f "$(command -v systemd-nspawn)")" ] || return 1
   grep -qz -- "--machine=$MACHINE" "/proc/$p/cmdline" 2>/dev/null || return 1
   printf '%s\n' "$p"
+}
+reap_wire() {
+  local p
+  p="$(cat "$WPIDFILE" 2>/dev/null || true)"
+  case "$p" in '' | *[!0-9]*) return 0 ;; esac
+  if grep -qzx -- "$NETSOCK" "/proc/$p/cmdline" 2>/dev/null; then kill -TERM "$p" 2>/dev/null || true; fi
+  rm -f "$WPIDFILE"
 }
 reap_previous() {
   local p
@@ -96,6 +123,7 @@ PREV_INIT="$(nspawn_init_pids "$(cat "$NPIDFILE" 2>/dev/null || true)")"
 nspawn_stop_container "$(cat "$NPIDFILE" 2>/dev/null || true)" || true
 reap_previous ||
   die "previous iris still alive after SIGKILL: $(station_emu_pids | tr '\n' ' ')— refusing to start a second one into one mapping"
+reap_wire
 rm -f "$PIDFILE" "$NPIDFILE"
 KH_STATION_DIR="$BASE" KH_CHECKPOINT="${STATE:-golden}" KH_SAVES_DIR="$STATE_DIR"
 export KH_STATION_DIR KH_CHECKPOINT KH_SAVES_DIR
@@ -112,6 +140,10 @@ ln -sfn "$DISK" "$WORK/disk.raw"
 ln -sfn /state "$WORK/saves"
 # The PROM boots IRIX by itself, on the graphics console, only with this NVRAM.
 cp "$ASSETS/nvram.bin" "$ASSETS/flash.bin" "$WORK/"
+NETDEV='type = "none"'
+[ "$NET" = off ] || NETDEV="type = \"net\"
+backend = \"stream:unix:$NETSOCK\"
+mac = \"$GUEST_MAC\""
 cat >"$WORK/iris.toml" <<TOML
 banks    = $BANKS
 nvram    = "/work/nvram.bin"
@@ -130,7 +162,7 @@ at = "scsi0/t1"
 path = "/work/disk.raw"
 overlay = true
 [[devices]]
-type = "none"
+$NETDEV
 at = "ethernet"
 [[devices]]
 type = "audio"
@@ -140,6 +172,19 @@ TOML
 install -m 0755 -o "$UIDBASE" -g "$UIDBASE" "$INNER" "$WORK/nspawn-inner.sh"
 chown -R "$UIDBASE:$UIDBASE" "$WORK" "$RUN"
 chown "$UIDBASE:$UIDBASE" "$STATE_DIR"
+if [ "$NET" = retronet ]; then
+  # The guard, then the wire, then the machine. The wire outlives a LOADST.
+  RN_TAP_GUEST_MAC="$GUEST_MAC" bash "$TAPNET" up || die "rn-tapnet.sh up failed: refusing to start on the bridge unguarded"
+  python3 -I "$WIRE" --sock "$NETSOCK" --tap "${RN_TAP_IF:-octanern0}" --mac "$GUEST_MAC" --uid "$UIDBASE" \
+    >"$BASE/wire.log" 2>&1 </dev/null &
+  echo $! >"$WPIDFILE"
+  for _ in $(seq 1 40); do
+    [ -S "$NETSOCK" ] && break
+    kill -0 "$(cat "$WPIDFILE")" 2>/dev/null || die "rn-wire.py died: $(cat "$BASE/wire.log")"
+    sleep 0.1
+  done
+  [ -S "$NETSOCK" ] || die "rn-wire.py made no socket at $NETSOCK"
+fi
 STATE_BIND=(--bind-ro="$STATE_DIR:/state")
 [ "${IRIS_STATE_RW:-0}" = 1 ] && STATE_BIND=(--bind="$STATE_DIR:/state")
 BINDS=(--bind="$WORK:/work" --bind="$RUN" "${STATE_BIND[@]}")

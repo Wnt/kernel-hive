@@ -330,9 +330,9 @@ export const OS_FAMILY: Record<string, Family> = {
   multics: 'multics',
   craystation: 'cray', crayconsole: 'cray', // words, commas and Enter; + and - page
   cdc6600: 'cray', // a period and Enter end every command of the Chippewa Operating System
-  pdp1: 'generic', // Spacewar! and three more tapes: letters and digits; the keys stand on the screen
+  pdp1: 'generic', // Spacewar! and three more tapes: letters and digits; the keys stand on the paper guide
   pdp7: 'generic', // Unix of 1969 on a Teletype: no control characters; the card on the screen has the keys
-  besm6: 'generic', // a menu of numbers, F2, Tab and Esc; the window names its keys
+  besm6: 'generic', // a terminal: letters, Enter, and Tab for Russian or Latin
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into
   win95: 'windows', palmpc: 'windows', win98se: 'windows', win2000: 'windows', proliant380: 'windows', winxp: 'windows', reactos: 'windows',
   magiccap: 'windows', // Magic Cap for Windows (build 327) runs inside a win98se-class guest shell
@@ -343,6 +343,7 @@ export const OS_FAMILY: Record<string, Family> = {
   blade1000: 'suncde', // Solaris 8 with CDE
   ultra45: 'generic', // Solaris 10 with GNOME (Java Desktop System), not CDE
   ultra80: 'suncde', // Solaris 7 with CDE
+  voyager: 'suncde', // Solaris 2.6 with CDE
   c3700: 'suncde', // HP-UX 11i v2 with CDE
   p5550q: 'suncde', // AIX 5.3 with CDE
   hpuxvue: 'suncde', // HP VUE — the Motif desktop CDE was built from; the CDE chord set (F1 Help, edit chords) is VUE's too
@@ -450,7 +451,9 @@ export const OS_FAMILY: Record<string, Family> = {
   fuel: 'generic', // the same IRIX desktop on the Fuel
   onyx2: 'generic', // the same IRIX desktop on the Onyx2
   octane: 'generic', // the same IRIX desktop on the Octane
+  indigo2: 'generic', // IRIX 4 on the Indigo2
   o2: 'generic', // the same IRIX desktop on the O2
+  symbolics: 'generic', // Genera on the Symbolics XL1200: its own keys are F1 to F12
   ninefront: 'plan9',
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving
   // a Unix shell, so the generic Unix rows apply.
@@ -491,8 +494,8 @@ export const OS_FAMILY: Record<string, Family> = {
   // chords beyond the line-editing keys the machine prints itself (erase, ^U,
   // ^C, ^D), which the generic Unix rows already carry.
   pdp11: 'generic',
-  // A chooser and three DEC keyboard monitors (RT-11 KMON, MCR, DCL). The
-  // exhibit's only required input is the digit 1, 2 or 3.
+  // Three DEC keyboard monitors (RT-11 KMON, MCR, DCL). F5, F6 and F7 put their
+  // disk packs in the drive.
   decos: 'generic',
   // NOT a keyboard exhibit at all: the GT40's Lunar Lander reads the VT11 LIGHT
   // PEN and nothing else, so there is no layout to profile. This row exists to

@@ -35,7 +35,7 @@ boot ROMs and the winchester image.
 - **MAME `dn3500`** — emulation driver in `src/mame/apollo/apollo.cpp`,
   GPLv2 licensed. `grep -c 'save_item\|save_pointer' src/mame/apollo/*.cpp`
   is **0** in every file — the driver registers no save state of its own
-  (see §Checkpoint for what that means for this station's reset).
+  (see §Checkpoint for the two patches that add it).
 - **Boot ROMs** — `3500_boot_12191_7.bin`, sha256
   `7f1028f990027eead992204003dc85a6f411484e8a851af677db5dbe4a630584`, plus
   the `3c505` EtherLink Plus set (`0729-12_a.3h`, `0729-62_a.3f`,
@@ -136,7 +136,7 @@ Three walls this station cost, and their fixes:
    the two-digit year) satisfies it. What works: boot ONCE in Service mode
    and run `EX CALENDAR`, answering `W`, `N`, `Y`; that disk then boots
    Normal mode to the Display Manager. A visible consequence remains open:
-   the guest's clock reads **2003-01-10**, which shows in the process
+   the guest's clock reads a day in **2003**, which shows in the process
    display — a cosmetic item, not fixed this session.
 3. **The MD prompt does baud recognition on the first Return.** Apollo's MD
    boot-monitor drops characters typed before it has synced; press Return
@@ -157,7 +157,27 @@ memory untouched. The wave's `mame-apollo-savestate.patch` registers what the
 driver does not: the graphics device's image memory and its CR/ROP/write-enable
 registers and palette state, the keyboard's serial state machine and mouse
 counters (without which the keyboard wedges after a restore), and the
-machine-level DMA and CSR members. This station's checkpoint depends on it.
+machine-level DMA and CSR members.
+
+`mame-apollo-savestate-devices.patch` (2026-12-28) adds what was still missing.
+Until then every restore ended in a reboot: `cp /com/sh` from the golden brought
+up `REBOOTING`, and an untouched machine reset itself a minute or two after it
+came up. Two causes, both in the emulator:
+
+- State that was never saved: the CPU control and status registers, the DMA page
+  registers and address translation map, the DMA channels, the whole OMTI 8621
+  disk controller, and the 68k core's FPU registers and instruction cache.
+- `apollo_pic8259_slave_set_int_line` kept its last line level in a
+  function-static variable, which no save state reaches. In a fresh process it
+  disagreed with the restored interrupt controller, so the first disk interrupt
+  was dropped. The guest's disk driver waited 16 s, gave up and crashed. The
+  filter is gone.
+
+A fresh golden alone did not help: with the old binary, a checkpoint and disk
+taken in the same pause still reset in 4 of 5 restores. With the patch, three
+restores of the shipped pair (two copies and the live station) opened a shell pad
+and ran on, and the copies passed the old crash point. The save-state layout
+changed, so the old golden does not load in the new binary, or the reverse.
 
 **And the reset takes the SERVICE-RESTART path, not the fleet's fast
 in-process `LOADST`** — `SH_MAME_RESET_INPROCESS=0` in the fixture, honoured
@@ -184,10 +204,16 @@ after a restore — not before.
 
 - Golden savestate: the DM desktop, logged in, with the shell pads and the
   process display open (the scene in `registry/posters/domainos.md`'s hero).
-- File: `sta/dn3500/golden.sta`, 5 142 737 bytes, staged at
+- File: `sta/dn3500/golden.sta`, 5 149 152 bytes (2026-12-28), staged at
   `/data/vms/streamhost/stations/domainos/sta/dn3500/golden.sta`. It pairs
   with `cfg/dn3500.cfg` (Normal mode), `nvram/`, and the post-CALENDAR
-  `media/domainos-station.awd` — **one combination**, per AGENTS.md rule 6.
+  `media/domainos-station.awd` — **one combination**, per AGENTS.md rule 6. Disk
+  and savestate were taken in the same `PAUSE` of the same process. The replaced
+  binary, disk, golden, cfg and nvram are in
+  `/data/vms/streamhost/assets/domainos/pre-20261228-reset-fix/`, with checksums.
+- To take a new one: run `EX CALENDAR` in Service mode, then cold-boot in Normal
+  mode in a second process **within the same clock hour**, or the kernel halts on
+  a slow calendar. Log in, set the scene, `PAUSE`, copy the disk, `SAVEST`.
 - Restore proof: a fresh process launched `-state golden` paints the desktop
   within a few seconds of start (`rig2/r0-fromstate.png`); in-process `LOADST`
   acks in 130-131 ms and restores the machine, with the repaint caveat above.
@@ -195,15 +221,12 @@ after a restore — not before.
   ~30 s for the login, i.e. roughly 3 minutes — which is why the checkpoint
   exists at all.
 
+## §Stage menu
+Two registry `launchers` (2026-12-28): `F1`, then `cp /com/sh` or `cp /com/pst`,
+then Return. They replace a `demoProgram` that typed the same lines without
+`F1`, into a read-only pad, and so did nothing.
+
 ## §Open
-- **The stage-menu demo does nothing on the golden (2026-10-04).** Its lines
-  (`cp /com/pst`, `cp /com/sh`) are typed without `F1`, so on the golden the
-  keys land in a read-only pad: the message area says `Text is read-only` and
-  nothing opens (the process display and `pad0001` on screen are part of the
-  golden itself). With `F1` first, `cp /com/pst` opened a new process pad
-  (`pad0003`); the second line needs `F1` again. A `demoProgram` is text
-  only and cannot press `F1`. The station is hidden, so this waits for a
-  key-prefix feature or a golden with the cursor in the `Command:` bar.
 - **Shift and overlapping keys (2026-10-04, not fixed).** With `F1` first and
   the typists' shape (Shift and its key back to back), the old binary and a
   build with a 10 ms modifier lead both lost Shift on many characters
@@ -215,9 +238,11 @@ after a restore — not before.
   `/data/vms/streamhost/stations/domainos/evidence/shift-lead-2026-10-04/`.
 - **No charMap**: the keyboard answers as a US one on this build (§Keyboard,
   2026-10-05). The Shift losses above leave `\ | { } < @ # % * )` unproven.
+- **`labctl type` does not reach this guest**: its text goes in as one `POST`,
+  and nothing arrives. Single key edges (`KEY`, as the daemon sends them) work.
 - **Pointer**: proven root cause, proven unlock mechanism, not yet
   implemented — see §Pointer above.
-- **Clock, and the disk's shelf life**: the guest's calendar reads 2003-01-10
+- **Clock, and the disk's shelf life**: the guest's calendar reads a day in 2003
   (a side effect of the CALENDAR-halt fix in §Traps) and shows in the process
   display — cosmetic. What is not cosmetic is that a composed disk's CALENDAR
   answer expires against real host time, so `tiles/domainos.sh` has to be

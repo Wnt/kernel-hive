@@ -121,6 +121,9 @@ const READBACK_RELATIVE: u8 = 3;
 /// The held-button handoff for a window manager that grabs the X server.
 #[path = "x11_grab.rs"]
 mod grab;
+/// The thread that owns the connection to the guest's X server.
+#[path = "x11_warp_worker.rs"]
+mod worker;
 
 /// `SH_X11WARP_TRACE=on|1`: per-event tracing — ingress, every warp, every
 /// readback with its verdict. journald supplies the timestamps.
@@ -267,10 +270,15 @@ impl Shared {
         // doc). `golden-state` makes the launcher's runtime repair queryable
         // rather than merely logged.
         format!(
-            "accepted={} coalesced={} dropped={} overflow={} backend-down={} warps={} \
+            "health={} accepted={} coalesced={} dropped={} overflow={} backend-down={} warps={} \
              warp-confirmed={} warp-retries={} warp-gaveup={} hold-timeout={} arm-expired={} \
              grabs={} last-readback={} edge-witness=warp-confirmed-then-handoff \
              on-backend-down=motion-stops golden-state={} last-err={}",
+            match self.health.load(Ordering::Relaxed) {
+                HEALTH_HEALTHY => "healthy",
+                HEALTH_DOWN => "down",
+                _ => "starting",
+            },
             c.accepted.load(Ordering::Relaxed),
             c.coalesced.load(Ordering::Relaxed),
             c.dropped.load(Ordering::Relaxed),
@@ -387,7 +395,14 @@ impl X11WarpSink {
         }
         let _ = GATE.set(shared.clone());
         let worker_shared = shared.clone();
-        std::thread::spawn(move || worker(display, worker_shared));
+        std::thread::spawn(move || {
+            worker::run(
+                display,
+                worker_shared,
+                crate::guest_x11::REPLY_LIMIT,
+                crate::idle::guest_believed_paused,
+            )
+        });
         Arc::new(Self { shared })
     }
 
@@ -591,204 +606,7 @@ async fn wait_settled_on(shared: &Shared, timeout: Duration) {
     }
 }
 
-type X11Conn = x11rb::rust_connection::RustConnection;
-
-/// Connect and PROVE the round trip (one QueryPointer) before anything is
-/// allowed to believe in this server.
-fn connect_x11(display: &str) -> anyhow::Result<(X11Conn, u32)> {
-    use anyhow::Context as _;
-    use x11rb::connection::Connection as _;
-    use x11rb::protocol::xproto::ConnectionExt as _;
-    let (conn, screen) = crate::station_path::connect_x11(display).context("connect")?;
-    let root = conn.setup().roots[screen].root;
-    conn.query_pointer(root)
-        .context("QueryPointer probe")?
-        .reply()
-        .context("QueryPointer probe reply")?;
-    Ok((conn, root))
-}
-
-fn warp_to(conn: &X11Conn, root: u32, x: u32, y: u32) -> anyhow::Result<()> {
-    use anyhow::Context as _;
-    use x11rb::connection::Connection as _;
-    use x11rb::protocol::xproto::ConnectionExt as _;
-    conn.warp_pointer(x11rb::NONE, root, 0, 0, 0, 0, x as i16, y as i16)
-        .context("WarpPointer")?;
-    conn.flush().context("flush")?;
-    Ok(())
-}
-
-fn worker(display: String, shared: Arc<Shared>) {
-    let mut backoff_ms = 50u64;
-    while !shared.closed.load(Ordering::Acquire) {
-        shared.health.store(HEALTH_STARTING, Ordering::Release);
-        match connect_x11(&display) {
-            Ok((conn, root)) => {
-                eprintln!("[x11warp] connected, round trip proven display={display} root={root}");
-                shared
-                    .last_err
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner)
-                    .clear();
-                backoff_ms = 50;
-                if let Err(e) = run_connection(&shared, &Arc::new(conn), root) {
-                    shared.set_err(&format!("connection lost: {e:#}; reconnecting"));
-                }
-            }
-            Err(e) => {
-                shared.set_err(&format!(
-                    "connect {display} failed: {e:#}; retry {backoff_ms}ms"
-                ));
-            }
-        }
-        // Down between connections; disarm, drop the queues and release any
-        // held edges as GIVE-UPS — never as successes.
-        shared.health.store(HEALTH_DOWN, Ordering::Release);
-        shared.armed.store(false, Ordering::Release);
-        {
-            let mut p = shared
-                .pending
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            p.ordered.clear();
-            p.latest_move = None;
-        }
-        let held = shared.edge_pending.swap(0, Ordering::AcqRel);
-        if held > 0 {
-            shared.counters.gaveup.fetch_add(held, Ordering::Relaxed);
-            shared
-                .readback
-                .store(READBACK_UNCONFIRMED, Ordering::Release);
-        }
-        shared.settled.notify_waiters();
-        let guard = shared
-            .pending
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let _ = shared
-            .cv
-            .wait_timeout(guard, Duration::from_millis(backoff_ms));
-        backoff_ms = (backoff_ms * 2).min(1000);
-    }
-}
-
-fn run_connection(shared: &Shared, conn: &Arc<X11Conn>, root: u32) -> anyhow::Result<()> {
-    use x11rb::protocol::xproto::ConnectionExt as _;
-    // Restate the current browser-truth target once, then go Healthy.
-    let (cx, cy) = {
-        let p = shared
-            .pending
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        (p.cur_x, p.cur_y)
-    };
-    warp_to(conn, root, cx, cy)?;
-    shared.health.store(HEALTH_HEALTHY, Ordering::Release);
-    let mut last_stat = Instant::now();
-    // When the worker itself armed the window (set on confirm, below).
-    let mut armed_since: Option<Instant> = None;
-    let mut grabs = grab::Grabs::from_env(conn, root)?;
-
-    loop {
-        if last_stat.elapsed() >= Duration::from_secs(10) {
-            last_stat = Instant::now();
-            eprintln!("[input-router] x11warp {}", shared.stat_line());
-        }
-        if shared.closed.load(Ordering::Acquire) {
-            return Ok(());
-        }
-        // ARMED: apply nothing until edge_done() or the counted expiry.
-        if shared.armed.load(Ordering::Acquire) {
-            let since = *armed_since.get_or_insert_with(Instant::now);
-            if shared.expire_arm_if_due(since) {
-                armed_since = None;
-                continue;
-            }
-            let remaining = EDGE_HOLD_MAX
-                .saturating_sub(since.elapsed())
-                .max(Duration::from_millis(1));
-            let guard = shared
-                .pending
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            let _ = shared.cv.wait_timeout(guard, remaining);
-            continue;
-        }
-        armed_since = None;
-        let idle = match grabs.as_mut() {
-            Some(g) => g.poll(shared)?,
-            None => Duration::from_secs(1),
-        };
-
-        let Some(w) = shared.take_next() else {
-            let guard = shared
-                .pending
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            let _ = shared.cv.wait_timeout(guard, idle);
-            continue;
-        };
-
-        if let Some(g) = grabs.as_mut() {
-            g.take(shared, &w)?;
-            continue;
-        }
-
-        let started = Instant::now();
-        warp_to(conn, root, w.x, w.y)?;
-        shared.counters.warps.fetch_add(1, Ordering::Relaxed);
-        if trace_on() {
-            eprintln!("[x11warp-trace] warp {},{} verify={}", w.x, w.y, w.verify);
-        }
-        if !w.verify {
-            continue;
-        }
-        // VERIFIED RESTATE: the edge held behind this target is released only
-        // once the guest's own server reports the pointer AT the target — and
-        // the exclusion window is armed FIRST, so no motion can slip between
-        // the confirmation and the injection.
-        let mut ok = false;
-        for _try in 0..VERIFY_TRIES {
-            let r = conn.query_pointer(root)?.reply()?;
-            if (r.root_x as i32, r.root_y as i32) == (w.x as i32, w.y as i32) {
-                ok = true;
-                break;
-            }
-            shared.counters.retries.fetch_add(1, Ordering::Relaxed);
-            if trace_on() {
-                eprintln!(
-                    "[x11warp-trace] readback {},{} != target {},{}; re-warp",
-                    r.root_x, r.root_y, w.x, w.y
-                );
-            }
-            warp_to(conn, root, w.x, w.y)?;
-            shared.counters.warps.fetch_add(1, Ordering::Relaxed);
-        }
-        if ok {
-            shared.counters.confirmed.fetch_add(1, Ordering::Relaxed);
-            shared.armed.store(true, Ordering::Release);
-            armed_since = Some(Instant::now());
-            shared.release_edge(READBACK_CONFIRMED);
-            crate::input_telemetry::record_inject(
-                "x11warp",
-                1,
-                started.elapsed().as_micros() as u64,
-                None,
-            );
-        } else {
-            // Do NOT claim success: count the give-up, release the held edge
-            // as one, and go unhealthy — the reconnect must re-prove the
-            // round trip before this sink is believed again.
-            shared.counters.gaveup.fetch_add(1, Ordering::Relaxed);
-            shared.release_edge(READBACK_UNCONFIRMED);
-            anyhow::bail!(
-                "readback disagrees after {VERIFY_TRIES} tries: target {},{}",
-                w.x,
-                w.y
-            );
-        }
-    }
-}
+type X11Conn = crate::guest_x11::GuestX11;
 
 #[cfg(test)]
 #[path = "x11_warp_tests.rs"]

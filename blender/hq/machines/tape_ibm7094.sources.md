@@ -11,6 +11,8 @@ reference manual. **M1** = IBM GC22-6706-2, Physical Planning, page 48.
 | Operator's panel | address wheel, seven lights, five keys, their words and colours | T1, T2, M5 figure 4 | MEASURED |
 | Type plate | IBM 729 II, MAGNETIC TAPE UNIT | T2 | SCALED |
 | Reels | 267 mm; clear file reel, white machine reel with three windows | T1, T2, M5 figure 35 | MEASURED |
+| Label on the file reel, sticker and raised lines on the machine reel | so that one sees the reels turn | T2 and other photos of 729 reels | seen, places ESTIMATE |
+| `reel_file_n`, `reel_machine_n` | each reel with its hub is a node of its own that turns on its shaft | | for the hall |
 | Rollers, head covers, columns | | T1, T3, M5 figure 35 | SCALED |
 | Tape path | from each reel into its column and across the head | M5 figure 35 | simplified |
 | Lowest point of each tape loop | six different heights | | ESTIMATE |

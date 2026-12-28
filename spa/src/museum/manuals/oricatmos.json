@@ -1,116 +1,60 @@
 {
   "title": "Oric Atmos",
-  "subtitle": "Extended BASIC V1.1, 1984",
+  "subtitle": "The home computer that says ZAP, 1984",
   "pages": [
     {
-      "heading": "The one with ZAP",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "Ready means that it waits for you. Letters come out as capitals by themselves; the word CAPS in the corner says so. This BASIC has its own sound effects. Try them one at a time:"
-        },
-        {
-          "type": [
-            "ZAP",
-            "PING",
-            "SHOOT",
-            "EXPLODE"
-          ]
-        },
-        {
-          "p": "Then change the paper and the ink:"
-        },
-        {
-          "type": [
-            "PAPER 4:INK 3"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Ctrl+C",
-              "Stops a program"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "CLS",
-              "Clears the screen"
-            ],
-            [
-              "PAPER 7:INK 0",
-              "Black on white again"
-            ],
-            [
-              "LIST",
-              "Shows your program"
-            ],
-            [
-              "NEW",
-              "Forgets it"
-            ]
-          ]
-        }
+        { "p": "Ready and a blinking square mean that the computer waits. Type signs as on your own keyboard." },
+        { "task": "Make it go zap" },
+        { "steps": [
+          "Turn up your own sound.",
+          "Type ZAP and press Enter. Backspace rubs out a wrong letter.",
+          "Do the same with PING, then SHOOT, then EXPLODE."
+        ] },
+        { "done": "You hear each noise, and Ready comes back." },
+        { "note": "Stuck? Hold Ctrl and press C, which stops a program. Then type TEXT:CLS and press Enter: the screen is empty." }
       ]
     },
     {
-      "heading": "Sunburst",
+      "heading": "Change the colours",
       "blocks": [
-        {
-          "p": "A drawing in the graphics screen:"
-        },
-        {
-          "type": [
-            "20 HIRES:PAPER 0:INK 7",
-            "40 FOR A=0 TO 6.2 STEP 0.1",
-            "50 CURSET 120,100,3:DRAW 90*COS(A),90*SIN(A),1",
-            "60 NEXT",
-            "70 FOR R=15 TO 90 STEP 15",
-            "80 CURSET 120,100,3:CIRCLE R,1",
-            "90 NEXT",
-            "RUN"
-          ]
-        },
-        {
-          "p": "White rays and rings. CURSET moves the pen, and DRAW counts from there. Change INK 7 to INK 3 for yellow. Type TEXT to get the normal screen back."
-        },
-        {
-          "note": "If a line is wrong, type it again with the same number."
-        }
+        { "p": "PAPER is the colour behind the letters, INK the colour of the letters." },
+        { "steps": [
+          "Hold Ctrl and press C. Then type TEXT:CLS and press Enter.",
+          "Type the line below and press Enter.",
+          "Type it again with two other numbers, from 0 to 7."
+        ] },
+        { "type": ["PAPER 4:INK 3"] },
+        { "done": "With 4 and 3, yellow letters stand on blue." },
+        { "note": "The same number twice hides the letters. To have black on white again, type PAPER 7:INK 0 and press Enter." }
       ]
     },
     {
-      "heading": "Write with Author",
+      "heading": "Draw a sun",
       "blocks": [
-        {
-          "p": "Author is a word processor by Tansoft. Its cassette is already in the recorder."
-        },
-        {
-          "steps": [
-            "Type the line below, then Enter. The tape plays for about a minute and a half.",
-            "When the menu comes, press W to write.",
-            "It asks if it may destroy the old text. There is none: press Y.",
-            "Write. Shift gives capitals."
-          ]
-        },
-        {
-          "type": [
-            "CLOAD\"\""
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Esc",
-              "Back to the menu"
-            ],
-            [
-              "Reset button",
-              "Back to BASIC, tape rewound"
-            ]
-          ]
-        }
+        { "p": "The computer keeps numbered lines until you type RUN." },
+        { "steps": [
+          "Hold Ctrl and press C. Then type TEXT:CLS and press Enter.",
+          "Type the lines below. Press Enter after each one. A long one runs onto the next row."
+        ] },
+        { "type": ["NEW", "10 HIRES:PAPER 0:INK 3", "20 FOR A=0 TO 6.2 STEP 0.1", "30 CURSET 120,100,3:DRAW 90*COS(A),90*SIN(A),1", "40 NEXT", "RUN"] },
+        { "done": "Yellow rays grow round one point. To leave the picture, type TEXT and press Enter." },
+        { "note": "ERROR IN and a number? Type TEXT, then the line with that number again, then RUN." }
+      ]
+    },
+    {
+      "heading": "Write a letter",
+      "blocks": [
+        { "p": "Author, a program for writing, is on the cassette in the recorder. Do this page last: we found no way back from it." },
+        { "steps": [
+          "Hold Ctrl and press C. Then type TEXT:CLS and press Enter.",
+          "Type CLOAD\"\" and press Enter. After about a minute and a half a list of choices comes.",
+          "Press W, for Write. The screen turns black. Press Y: there is no old text to lose.",
+          "Type your letter. Shift makes capitals here."
+        ] },
+        { "done": "Your words stand in white, under WRITE a new text." },
+        { "keys": [["Esc", "Back to the list of choices"]] }
       ]
     }
   ]

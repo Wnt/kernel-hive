@@ -163,8 +163,8 @@ would lose ISPF's colour fields; a `-4`/`-5` model gives a screen size MVS
 
 **The font is bounded by the root window, not chosen for looks.** A 3270 is a
 fixed 80 columns, so the cell width must be ≤ 1024/80 = 12.8 px or x3270 maps
-itself wider than the framebuffer and the right-hand columns are simply not in
-the stream. MEASURED, menu bar off:
+itself wider than a 1024x768 framebuffer and the right-hand columns are simply not in
+the stream. MEASURED, menu bar off and scroll bar on:
 
 | font | window |
 |---|---|
@@ -174,6 +174,9 @@ the stream. MEASURED, menu bar off:
 | `3270gt16` | 741x412 |
 | `3270gt12` | 581x311 |
 | `3270` | 741x361 |
+
+With the scroll bar off as well the window is 806x513, and the root is 832x624: the
+smallest 4:3 picture that holds it, so that the letters are as large as they can be.
 
 A 3270 has no pointer and this station publishes none. Every AID key a visitor
 needs is on the face of the SPA's on-screen keyboard (family `tn3270`), and the
@@ -235,7 +238,7 @@ container holds the name. See [VISION-WAVE.md §2](../lab/VISION-WAVE.md).
 
 **The spare.** While the visitor uses the station a second machine boots in a unit of its own,
 `kh-spare-mvs38-<time>.service`, at a fifth of the usual CPU share. About two minutes after a
-reset it is at the ISPF menu, its 3211 has its classes, and it is frozen. It holds about 140 MB and
+reset it is at the ISPF menu, its 3211 has its classes, and it is frozen. It holds about 80 to 140 MB and
 no CPU. A reset stops the used machine, thaws the spare, checks that x3270 still shows the ISPF
 menu, moves its processes into the station's scope and its files from `spare/` to the station
 directory, points `/tmp/.X11-unix/X114` at its X socket, and starts the next spare. The mechanism
@@ -247,8 +250,22 @@ is `scripts/lib/station-spare.sh`; a launcher for another emulator without a che
 | the spare is still booting | the rest of its boot |
 | no spare, it failed the check, or the station's scripts, settings or disks have changed since it was made | an IPL |
 
-A reset of a station that has gone to sleep takes 10 s longer, with nobody watching:
-`stop-station-x11.sh` sends TERM to a frozen Hercules and waits for it before the KILL.
+A frozen Hercules does not answer TERM, and the DPS8M simulator of `multics` ignores it. The disks
+are thrown away anyway, so for a station with a spare `stop-station-x11.sh` sends KILL after 1 s.
+
+**Hours in the freezer.** MVS counts the time Hercules was stopped as waiting, and SMFPRM00 has
+`JWT=60`: a session that waits for an hour is cancelled (`ABEND S522`), about a second after the
+thaw, and the terminal is back at the TK5 logon screen. That met visitors on 2026-12-28 after a
+spare had rested for two hours. Two things prevent it:
+
+- `scripts/build-guests/mvs38/no-wait-limit.py` puts `TIME=1440` on the EXEC cards of the logon
+  procedures on `tk5res.390`, which takes the session out of the limit. The builder runs it; the
+  volume is the only one that differs from the pinned archive.
+- A spare that was frozen for more than ten minutes is checked 3 s after its thaw, and not at once.
+  Without its rest scene it is thrown away and the visitor waits for a boot.
+
+Proven on a clone with `JWT=1`: a spare frozen for longer than that lost its session with the old
+procedure and kept the menu with the new one.
 
 The two machines take turns with the names `kh-mvs38` and `kh-mvs38-b`, and with the socket
 directories. Stopping the station for a minute ends the spare too.
@@ -267,7 +284,7 @@ PROVEN 2026-09-20:
 - `ALLOC DA(VISITOR.TEST) NEW CATALOG` in the guest; `LISTDS` showed
   `HERC01.VISITOR.TEST` on volume `TSO003`. After a relaunch the same `LISTDS`
   answered `DATA SET HERC01.VISITOR.TEST NOT IN CATALOG`.
-- The seed's DASD volumes hash **identical to a fresh unzip** of the pinned
+- The seed's DASD volumes hashed **identical to a fresh unzip** of the pinned
   archive, either side of a session with writes — the read-only bind holds.
 - Idle standby: Hercules `SIGSTOP`ped for 180 s (state `T`) and `SIGCONT`ed,
   after which TSO answered `TIME` normally.

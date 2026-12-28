@@ -15,6 +15,7 @@ emulated printer that other machines reach over the network ([`hpm477.md`](../gu
 | the hall asks every 3 s while one is in the room | `spa/src/museum/useMachinePrints.ts` |
 | which model prints for which station, and on what paper | `spa/src/museum/hall/machinePrinters.ts`, `forms.ts` |
 | the paper: it comes out, it lies there, one takes it in hand | `spa/src/museum/hall/paperwork.ts`, `printout.ts` |
+| everybody in the room hears it print | [PRINTER-SOUNDS.md](PRINTER-SOUNDS.md) |
 | the visitor takes it along, to read anywhere and to lay in the office printer's scanner | `spa/src/museum/pocket.ts`, `Carried.tsx` |
 
 The Cray's keeper cuts its own printouts ([`CRAY-MACHINE.md`](CRAY-MACHINE.md)); from the web server on it is the same.
@@ -47,7 +48,7 @@ not trust. Bound every length, and allocate nothing by a number that comes from 
 
 A line that was printed over, after a return without a line feed, is laid together as one.
 
-## Three kinds of paper
+## Four kinds of paper
 
 - **`roll`**: paper that runs out of a slot. The model has a mesh `paper`, `out` millimetres of it.
   Of the last page of pictures only what is printed comes out, and `clear` more, which is where the printer's cover and
@@ -60,6 +61,8 @@ A line that was printed over, after a return without a line feed, is laid togeth
   that grows. The lines are typed on the model's own picture of paper (material `terminal.paper`), so
   such a model needs no change; `area` says where on that picture the printed sheet is. A terminal that is a
   machine of its own in the hall has a mesh `paper` instead, and neither `joined` nor `area`.
+- **`desk`**: a pile of folded forms that lies on the machine's table; `at` is the place in the model, in metres. The page itself
+  has the text, not the server: only the IBM 7094 has one ([`IBM7094.md`](IBM7094.md)).
 
 **Folded forms.** `FANFOLD` in `forms.ts` is a line printer's paper, 14 7/8 by 11 inches: a form has a `page`
 length, a form feed goes to the next fold, a page of more than 66 lines goes on over it. In the hand
@@ -80,6 +83,9 @@ code draws them. Its width is that of the whole form, pin holes included.
 `pages(data: bytes) -> list[bytes]` gives a PNG a page (`scripts/prints/png.py`; the service has no
 other library). A page is as wide as the whole paper, not as the printed line, and its dots are square: a
 printer with others has them stretched before. White is paper. 1,000 to 1,700 dots across are enough.
+
+Commodore's small needle printers share their paper, `as_pages/needles.py`: 480 dots a line at 60 to the inch. One on
+the IEEE-488 bus (`cbm8032`) needs the secondary address of each byte, `VICE_PRINTER_RAW_SA=1` in `station.env`.
 
 An emulator that writes a file a page has `"cut": "pages"`, and `file` is the folder: a page is
 laid out at once, and those that follow within `idle` seconds join it.

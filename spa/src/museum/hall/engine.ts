@@ -6,10 +6,9 @@ import {
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
 import { Bench } from './bench';
+import { BOARD_ROOM } from './board';
 import { BareTable, leaveOut } from './bare';
-import { clearCards, printCards } from './cards';
 import { faced } from './closest';
-import { printBoard, standBoard, type StandingBoard } from './board';
 import { TextureShelf } from './files';
 import { Glass } from './glass';
 import { Ground } from './ground';
@@ -21,17 +20,18 @@ import { hurries, RoomsAhead } from './nextRoom';
 import { Loupe } from './loupe';
 import { Manuals } from './manuals';
 import { Outline } from './outline';
-import { drawBoard, fontsReady, type Label } from './paper';
-import { buildPlace, gainOf, lightOf, type HallMachine, type Place, type Unit } from './place';
+import type { Label } from './paper';
+import { buildPlace, gainOf, lightOf, type Place, type Unit } from './place';
 import { Darkroom } from './picture';
 import { Printers } from './printers';
-import { Seat, screensOf } from './seat';
+import { Seat, watchedOn } from './seat';
 import { shapesOf } from './shapes';
 import type { Leaf } from './sheet';
 import { showShell } from './shell';
 import { viewWithSign } from './signInView';
+import { CRIMSON, Signs } from './signs';
 import { Spent } from './spent';
-import { inOrder, type Stop, type Thing, type Tour } from './tour';
+import type { Stop, Thing, Tour } from './tour';
 import { Touch } from './touch';
 import { thingUnder } from './under';
 import { shut, veilOf, type Veil } from './veil';
@@ -41,9 +41,10 @@ import { warm } from './warm';
 import { Visitor } from './visitor';
 import { written } from '../pocket';
 
-const CRIMSON = '#94131a';
 /** Rooms a phone holds besides the entrance hall. */
 const ROOMS = TIGHT ? 1 : 2;
+/** Pixels of the page that a finger needs to hit a lever and not the one beside it. */
+const FINGER_PX = 32;
 interface Events {
   /** Something in view changed that the page shows in words. */
   onMove: (state: { part: number; arrived: boolean; waiting: boolean }) => void;
@@ -96,8 +97,7 @@ export class Hall {
   onDrawn: (() => void) | null = null;
   private outline = new Outline();
   private darkroom: Darkroom;
-  private boards: StandingBoard[] = [];
-  private printedPart = -1;
+  private signs: Signs;
   private glass: Glass;
   /** The office printer's moving parts, and the one that comes beside a machine that prints. */
   readonly printers: Printers;
@@ -107,7 +107,7 @@ export class Hall {
   private rooms: RoomsAhead = new RoomsAhead({
     walls: (i, signal) => wallsAhead(this.tour.parts[i], signal, (share) => { this.veils[i]?.show(this.coming[i] ? share : null); this.redraw(); }),
     rest: (i, signal) => restAhead(this.tour.parts[i], signal), wanted: (i) => { this.veils[i]?.show(0); this.redraw(); },
-    build: (i) => (this.spare(this.printedPart).has(i) ? Promise.resolve() : this.fetchPart(i)), failed: (error) => this.events.onError(error),
+    build: (i) => (this.spare(this.signs.part).has(i) ? Promise.resolve() : this.fetchPart(i)), failed: (error) => this.events.onError(error),
   });
   /** Where the visitor was last sent. */
   private goal: Stop | null = null;
@@ -137,15 +137,17 @@ export class Hall {
       const model = machine.body ?? this.exact.model(machine);
       const bed = model && this.keys.use(model, this.seat.settled ? machine.id : null);
       return model && {
-        model, screens: quad ? [quad] : screensOf(model), pose: this.printers.poseOf(machine), keys: bed ? (close) => bed.corners(close) : undefined,
+        model, ...watchedOn(machine.id, model, quad, this.exact.seatedAt(machine)), pose: this.printers.poseOf(machine), keys: bed ? (close) => bed.corners(close) : undefined,
       };
-    }, () => this.redraw());
+    }, () => this.redraw(), () => this.unzoom());
     this.glass = new Glass(this.exact, this.seat, this.camera, canvas, (at) => { this.castFrom(at); return this.ray; }, () => this.redraw());
     this.touch = new Touch(this.exact, (part, station) => this.machine(part, station), (at) => this.rayAt(at), () => this.redraw());
-    this.ground = new Ground(tour.parts);
+    // One walks round a board as round a table.
+    this.ground = new Ground(tour.parts, tour.floors, tour.boards.map(({ at }) => [...at, BOARD_ROOM]));
     this.visitor = new Visitor(this.ground);
     this.printers = new Printers(this.exact, this.ground, this.visitor, () => this.redraw(), () => events.onPrinterLeft?.());
     this.manuals = new Manuals(this.scene, this.exact, () => this.redraw());
+    this.signs = new Signs(tour, labels, this.manuals, () => this.closed, () => this.redraw());
     this.places = tour.parts.map(() => null);
     this.coming = tour.parts.map(() => null);
     this.veils = tour.parts.map((part) => veilOf(part, this.scene));
@@ -188,7 +190,7 @@ export class Hall {
       this.places[index] = place;
       this.darkroom.open(place, !index);
       if (veil) this.scene.remove(veil);
-      if (!index) this.standBoards(place);
+      if (!index) this.signs.stand(place, this.scene);
       this.redraw();
     }).catch((error: unknown) => {
       this.coming[index] = null;
@@ -228,26 +230,6 @@ export class Hall {
       far: veil ? Math.hypot(veil.position.x - x, veil.position.z - z) : 0,
       needed: i === part || i === this.goal?.part,
     })), ROOMS));
-  }
-
-  private standBoards(hall: Place) {
-    this.boards = this.tour.boards.map((board) => standBoard(board, gainOf(hall.spec)));
-    this.scene.add(...this.boards.map(({ group }) => group));
-    void fontsReady().then(() => {
-      if (this.closed) return;
-      for (const board of this.boards) {
-        const { label, color } = this.tour.parts[board.part];
-        const labels = inOrder(this.tour.parts[board.part], (id) => this.labels.get(id)?.sorted ?? this.labels.get(id)?.year).map((id) => this.labels.get(id)!);
-        printBoard(board, drawBoard(label, color ?? CRIMSON, labels));
-      }
-      this.redraw();
-    });
-  }
-
-  /** How far machines are from where the visitor is now. */
-  private farFrom() {
-    const [x, z] = this.visitor.at;
-    return ({ holder: { matrixWorld: { elements } } }: HallMachine) => Math.hypot(elements[12] - x, elements[14] - z);
   }
 
   redraw() { this.dirty = true; }
@@ -315,10 +297,11 @@ export class Hall {
   /** Where on the page the screen of the machine in use is. */
   screenBox() { return this.seat.screenBox(this.camera, this.canvas.getBoundingClientRect()); }
 
-  get enlarged() { return this.loupe.zoom > 1.02; }
+  get zoomed() { return this.loupe.zoom; }
+  get enlarged() { return this.zoomed > 1.02; }
 
-  unzoom() {
-    this.loupe.away();
+  unzoom(to = 1) {
+    this.loupe.away(to);
     this.redraw();
   }
 
@@ -357,6 +340,24 @@ export class Hall {
 
   /** Whether a point of the page is on the keyboard of the machine in use. */
   onKeyboard(at: [number, number]) { return this.seat.overKeys(at, this.camera, this.canvas.getBoundingClientRect()); }
+
+  /** Whether it is on the panel that one looks at instead of a screen. */
+  onPanel(at: [number, number]) { return this.seat.overPanel(at, this.camera, this.canvas.getBoundingClientRect()); }
+
+  /** Brings a lever of that panel closer if it is too small for a finger; says whether it was. */
+  nearer(part: number, station: string, id: string, at: [number, number]) {
+    if (!this.onPanel(at)) return false;
+    const wide = this.touch.width(part, station, id, this.camera) * this.canvas.clientHeight;
+    if (wide >= FINGER_PX) return false;
+    const { zoom } = this.loupe;
+    this.zoom((FINGER_PX * 1.2) / wide, at, this.middleOfPage());
+    return this.loupe.zoom > zoom;
+  }
+
+  private middleOfPage(): [number, number] {
+    const { left, top, width, height } = this.canvas.getBoundingClientRect();
+    return [left + width / 2, top + height / 2];
+  }
 
   /** The ray through a point of the page. */
   rayAt(at: [number, number] | null) {
@@ -465,7 +466,7 @@ export class Hall {
     this.castFrom(at);
     const part = this.ground.part(...this.visitor.at);
     const place = this.places[part] ?? null;
-    return this.touch.under(this.ray.ray, part, place, thingUnder(this.ray, part, place, this.boards,
+    return this.touch.under(this.ray.ray, part, place, thingUnder(this.ray, part, place, this.signs.boards,
       (station) => { const machine = this.machine(part, station); return machine && (machine.body ?? this.exact.shape(machine)); }));
   }
 
@@ -494,7 +495,7 @@ export class Hall {
 
   private shapesOf(thing: Thing | null) {
     if (thing?.kind === 'part') return this.touch.shape(thing.part, thing.station, thing.id);
-    return shapesOf(thing, thing && thing.kind !== 'board' ? this.machine(thing.part, thing.station) : null, this.boards);
+    return shapesOf(thing, thing && thing.kind !== 'board' ? this.machine(thing.part, thing.station) : null, this.signs.boards);
   }
 
   private resize() {
@@ -526,11 +527,14 @@ export class Hall {
     };
     const walking = visitor.update(dt, loaded);
     const benching = this.bench.update(dt);
-    const pressing = this.keys.update(dt);
+    // Keys that go down are no motion of the hall, whose screen is read just then.
+    if (this.keys.update(dt)) this.redraw();
     const turning = this.printers.update(dt, this.seat.active);
+    const { writes } = this.printers;
+    if (writes) this.redraw();
     const opening = this.touch.update(dt);
     const leafing = this.manuals.update(dt);
-    const moving = this.seat.update(dt) || opening || leafing || benching || pressing || turning || walking;
+    const moving = this.seat.update(dt) || opening || leafing || benching || turning || walking;
     const part = Math.max(0, ground.part(...visitor.at));
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
@@ -545,13 +549,7 @@ export class Hall {
     }
     if (this.loupe.update(dt)) this.raise();
     if (now - this.lookedAt > 60) { this.look(now); this.seek(now); }
-    if (part !== this.printedPart && places[part]) {
-      clearCards(places[this.printedPart]);
-      this.printedPart = part;
-      const [color, over] = [this.tour.parts[part].color ?? CRIMSON, () => this.closed || this.printedPart !== part];
-      void printCards(places[part]!, this.labels, color, this.farFrom(), over, () => this.redraw());
-      void this.manuals.print(part, color, this.farFrom(), () => !over());
-    }
+    this.signs.print(part, places, visitor.at);
     const idle = !moving && !this.dirty;
     this.exact.lightNext(this.camera.position, idle);
     if (idle) { rush(true); return; }
@@ -571,9 +569,9 @@ export class Hall {
     const first = faced(visitor.moving, this.goal, this.thing);
     this.exact.update(this.camera.position, rush(hurries(this.coming, places, this.veils, visitor.at, this.goal?.part)),
       first && this.machine(first.part, first.station), visitor.moving && this.goal !== null);
-    for (const { group } of this.boards) group.visible = part === 0;
+    for (const { group } of this.signs.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
-    if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();
+    if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving, slight: writes })) this.redraw();
     if (this.bench.active) this.outline.set(this.bench.chosen);
     else if (this.seat.active) this.outline.set(this.printers.outlined);
     else if (this.manuals.open) this.outline.set([]);

@@ -84,7 +84,7 @@
 #
 # Usage:
 #   build-iris-native.sh [output-binary] [work-dir]
-#   IRIS_COMMIT=<sha> ...   # build one commit instead of the pinned branch
+#   IRIS_COMMIT=<sha> ...   # build another commit than the pinned one
 #                           # (records what it built either way)
 #   FORCE=1 ...             # re-clone instead of fetching into an existing tree
 #   JOBS=8 ...              # cap parallelism
@@ -96,12 +96,14 @@ set -euo pipefail
 # THE HOUSE PIN SHAPE, and not a matter of taste: `<PREFIX>FORK_URL` +
 # `<PREFIX>FORK_BRANCH` is what scripts/release_notes_pins.py scans for, and its
 # drift gate fails a fork that registry/release-notes/sources.json declares but
-# no build file pins. `IRIS_COMMIT` was also a lie: it holds a BRANCH.
+# no build file pins. The one branch serves all five Iris stations (indyr4400, indigo2,
+# o2, octane, fuel); IRIS_FORK_PIN is the commit to build.
 IRIS_FORK_URL="${IRIS_FORK_URL:-https://github.com/Wnt/iris}"
-IRIS_FORK_BRANCH="${IRIS_FORK_BRANCH:-kh-native-2612}"
+IRIS_FORK_BRANCH="${IRIS_FORK_BRANCH:-kernel-hive}"
+IRIS_FORK_PIN="${IRIS_FORK_PIN:-15c8429f5ac573074d08b145441944fbd9e2bb65}"
 IRIS_REPO="$IRIS_FORK_URL"
 # Bump deliberately, never by drift: the binary is one third of every checkpoint.
-IRIS_COMMIT="${IRIS_COMMIT:-$IRIS_FORK_BRANCH}"
+IRIS_COMMIT="${IRIS_COMMIT:-$IRIS_FORK_PIN}"
 IRIS_FEATURES="${IRIS_FEATURES:-lightning,jitv2,gpujit,idle-pause}"
 
 OUT="${1:-/data/vms/streamhost/assets/indyr4400/iris}"

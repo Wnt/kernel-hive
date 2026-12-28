@@ -3,124 +3,57 @@
   "subtitle": "Microsoft, 1993",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
-        },
-        {
-          "steps": [
-            "Double-click Mail and Fax in the Internet window.",
-            "Click Compose, then Address.",
-            "Click a name, then To, then OK.",
-            "Type a subject and a note. Click Send."
-          ]
-        },
-        {
-          "note": "The call starts in half a minute and takes about a minute. Then go to the other machine and see what came."
-        }
+        { "p": "Windows full of small pictures. Each picture is a program. Point at one with the mouse. Pressing the left button once is a click; twice, quickly, is a double-click and starts the program." },
+        { "task": "Ski down a hill" },
+        { "steps": [
+          "Double-click SkiFree, a face with a red cap, in the large window at the bottom left.",
+          "Move the mouse below the skier. He skis towards your pointer."
+        ] },
+        { "done": "Trees and flags go by, and the box at the top right counts your metres." },
+        { "note": "Stuck? Double-click the small box left of the program's name. The program closes. But leave the box beside Program Manager alone: it ends Windows." }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Write a page in Word",
       "blocks": [
-        {
-          "p": "This machine answers the telephone by itself. Its number is 555-0131: send it something from another machine."
-        },
-        {
-          "steps": [
-            "Leave Mail open: the phone is answered only while it is. It may be an icon.",
-            "When the call has ended, wait a minute. The fax comes to the Inbox.",
-            "Double-click the message, then the picture in it. Scale, 50% shows the whole width."
-          ]
-        },
-        {
-          "note": "If Mail has been closed, start Mail and Fax again and click OK. There is no password."
-        }
+        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click No." },
+        { "steps": [
+          "Double-click Microsoft Word in the window Office, at the top right. Wait until Tip of the Day appears.",
+          "Click OK in Tip of the Day. An empty page is left.",
+          "In the second row of buttons, click the small arrow beside the number 10. Numbers drop open.",
+          "Click 18 in the list.",
+          "Type Dear museum, and go on as you like. Backspace takes away a wrong letter."
+        ] },
+        { "done": "Your words stand on the white page, in letters large enough to read." }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Play Chip's Challenge",
       "blocks": [
-        {
-          "p": "All of them are in the address book already. A fax to the DataRover can take a minute or two to arrive."
-        },
-        {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
-          ]
-        }
+        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click No." },
+        { "steps": [
+          "Double-click Chip's Challenge in the bottom row of the large window at the bottom left.",
+          "Press the arrow keys. Chip, the small figure in the middle, walks one square at each press.",
+          "Walk over the chips, the grey squares with legs. A key opens the door of its colour."
+        ] },
+        { "done": "The number under CHIPS LEFT goes down with each chip. Get them all before TIME is 0." }
+      ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click No." },
+        { "steps": [
+          "Double-click Mail and Fax in the window Internet. The window Mail opens.",
+          "Click Compose at the top left, then Address.",
+          "Click HP Printer in the list, then To, then OK.",
+          "Click the line beside Subject and type Hello. Click the white sheet below and write.",
+          "Click Send, the button at the top left of the window you write in."
+        ] },
+        { "done": "A small box at the bottom left of the screen shows how the call goes. Leave Mail open. After about two minutes your fax comes out of the big printer in this room." }
       ]
     }
   ]

@@ -10,7 +10,7 @@ manager, with IRIX 6.5.30. The 3D hall has a rack of it as an exact model.
 - Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
 - Builders: `scripts/build-guests/tiles/onyx2.sh`, `scripts/build-guests/emulators/build-iris-onyx2.sh`
 - Login: `demos` without a password, logged in by itself. `root` has none either
-- State: hidden. **No golden has been made on labhost yet, so the station does not start**
+- State: hidden since 28 December 2026, `/os/onyx2`, until the hall is joined to it
 
 ## The machine
 
@@ -34,24 +34,31 @@ and the image's sum. The disk is not in this repo: it holds licensed software an
 ## Baking the golden
 
 As on [`fuel`](fuel.md): on labhost, again after every new binary, and with the tap down
-([`STATION-onyx2.md`](../lab/retronet/STATION-onyx2.md)). Fill `state/jit` first by opening each program once with the store writable.
+([`STATION-onyx2.md`](../lab/retronet/STATION-onyx2.md)). Then warm `state/jit`, on labhost itself, since the
+code is for its processor: from the golden with `IRIS_STATE_RW=1` open each program for about 50 s with a reset between them, in two
+rounds. Visitors get the store read-only, so what is missing is compiled again in every session.
 
 ## Measured
 
-On labhost (Xeon D-2146NT, limit of two cores, load 13 to 18), 2026-12-28, with an earlier build of the same branch and an empty store of
-compiled code:
+On labhost (Xeon D-2146NT, limit of two cores), 2026-12-28, with Iris `ae010a1d`:
 
 | | |
 |---|---|
-| Quake, 640x480 | 2.9 to 3.3 pictures a second |
-| Tux_and_Iris | 4.3 to 6.3 pictures a second |
-| Town | 0.9 pictures a second (first build, 2026-12-27) |
+| Cold boot to the settled desktop | about 10 minutes at a load under 12, 19 at a higher one; PROM memory test included |
+| Reset (`LOADST golden`) | 0.7 s |
+| Gaim signed in after a start or a reset | 13 to 20 s |
+| At rest, the desktop with Gaim | 8 % of a core, once the recompiler has nothing left to do |
+| Quake, 640x480 | 2.9 to 3.3 pictures a second (earlier build, empty store) |
+| Tux_and_Iris | 4.3 to 6.3 pictures a second (earlier build, empty store) |
 
-On the development Mac (M5), 2026-12-28, with the station's version of the source:
+- Mozilla, OpenOffice, NEdit, a shell and all seven 3D programs open.
+- The arrow lands within a pixel at four places.
+- From the guest only the gateway (web, ICQ) and the printer answer, also with a default route set by hand: not the host, the LAN, the
+  router, the internet or a neighbour.
+- With a cold store of compiled code one more core is busy: for 70 to 100 s after a start, and for as long as a program is new.
 
-- All seven 3D programs open from their icons. Windmill, Faces, Tux_and_Iris and Town draw 52 to 54 pictures a second.
-- Cold boot to the login prompt 66 s. `SAVEST` 2.2 to 2.6 s. After a restore into a new process the desktop is back and Gaim signs in after 9 s.
-- The pointer lands within a pixel over the desktop, OpenOffice's toolbar and its page.
-- IRIX's `sfplay` gives sound.
+On the development Mac (M5) Windmill, Faces, Tux_and_Iris and Town draw 52 to 54 pictures a second, and IRIX's `sfplay` gives sound.
 
-Not tried: the light demos on labhost, the station through a browser, a phone.
+Known: on labhost a few pixels of the launch effect can stay in a new shell window.
+
+Not tried: the station through a browser, a phone.

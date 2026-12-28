@@ -33,6 +33,7 @@ F-77A = DEC PDP-7 Maintenance Manual (1966), bitsavers.org. MEASURED = printed d
 | Teletype: keyboard, lid, letters | keys at 19.05 mm | F-77A figure 2-4, Oslo 2005 | SCALED; second legends of the keys ESTIMATE |
 | Teletype: stand | 405 wide, top at 625 mm | DEC's photograph, Oslo 2005 | SCALED |
 | Teletype: printer in the window, paper, cord | simplified | the cord's route is not seen | ESTIMATE |
+| Teletype: the sheet over its window, node `paper` | 213 x 246 mm above the typed line, in the shape of the station's picture of it | no picture shows a sheet in this machine | ESTIMATE |
 | How panels open | see `pdp7.py` | front and rear doors swing (F-77A); the rest | ESTIMATE |
 
 | View | Picture |

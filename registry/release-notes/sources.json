@@ -132,15 +132,15 @@
     },
     {
       "repo": "Wnt/iris",
-      "what": "Iris patches for the SGI Indy R4400 station (indyr4400) \u2014 the three host-native planes upstream has no equivalent of",
+      "what": "Iris patches for the SGI stations on Iris (indyr4400, indigo2 and o2 now; octane and fuel move to this branch next) \u2014 the three host-native planes upstream has no equivalent of, absolute pointers, idling and snapshot fixes",
       "branches": [
         {
-          "name": "kh-native-2612",
-          "what": "IFB1 shm frame publisher on the no-window branch, a mamectl/1 input listener, and the snapshot stack exposed as reset verbs, a FIFO audio sink, HAL2 state in snapshots, an idle-park fix for the IP22 idle loop \u2014 plus a dated-nightly toolchain pin",
+          "name": "kernel-hive",
+          "what": "IFB1 shm frame publisher on the no-window branch, a mamectl/1 input listener, and the snapshot stack exposed as reset verbs, a FIFO audio sink, HAL2 state in snapshots, an idle-park fix for the IP22 idle loop, and since 2026-12 the O2, Octane and Fuel work that was kept as patches in this repo \u2014 plus a dated-nightly toolchain pin",
           "pinnedBy": [
             "scripts/build-guests/emulators/build-iris-native.sh"
           ],
-          "pinNote": "the builder's IRIS_FORK_URL/IRIS_FORK_BRANCH pair is the pin; there is no submodule for this fork. Upstream (techomancer/iris, BSD-3) pins `channel = \"nightly\"` with no date, so the fork's rust-toolchain.toml carries the dated pin as well \u2014 the compiler is part of the checkpoint triple (golden + binary + device set are ONE combination), not an incidental build detail."
+          "pinNote": "the builder's IRIS_FORK_URL/IRIS_FORK_BRANCH pair names the branch and IRIS_FORK_PIN the commit; there is no submodule for this fork. Upstream (techomancer/iris, BSD-3) pins `channel = \"nightly\"` with no date, so the fork's rust-toolchain.toml carries the dated pin as well \u2014 the compiler is part of the checkpoint triple (golden + binary + device set are ONE combination), not an incidental build detail."
         }
       ],
       "excludes": []

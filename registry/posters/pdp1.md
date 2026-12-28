@@ -15,6 +15,7 @@ images:
 A computer of 1960 usually stood behind glass. One handed in a stack of cards and came back for the answer
 the next day. The PDP-1 had a screen, a typewriter and a row of switches, and it answered the person who sat
 in front of it. Ben Gurley designed it in about three and a half months, and 53 were built.
+The price began at 120,000 dollars.
 
 Digital Equipment Corporation gave one to MIT, where students stayed up with it at night. In 1962 Steve
 Russell and his friends had two spaceships circling a star on its screen: Spacewar!, one of the first
@@ -39,7 +40,7 @@ The round tube of the Type 30 display, drawn point for point.
 - **4, Expensive Typewriter.** A text editor on the console typewriter, ten characters a second. The first text
   in it was written for this museum.
 
-C opens the console: the lamps are the registers of the machine, and the switches work.
+In the museum's 3D hall C takes you to the console: the lamps are the registers of the machine, and its switches and
+levers work.
 
-The processor is the emulator of the PiDP-1 project. The window with the tube, the paper and the console is
-the museum's own.
+The processor is the emulator of the PiDP-1 project. The window with the tube and the paper is the museum's own.

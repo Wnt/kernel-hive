@@ -31,6 +31,36 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'This one is modelled after the X-MP/48 that was used at CERN and later stood in the corridors of the EPFL in Lausanne. One column and one power supply are under clear covers, as they were there. Only the mainframe is here: a complete system also had cabinets for its disks and its solid-state storage, and its cooling machinery in another room.',
     ],
   },
+  reader_ibm711: {
+    short: 'The operator’s card reader: 250 punched cards a minute.',
+    facts: [
+      ['Year', '1952, with the IBM 701'],
+      ['Maker', 'IBM'],
+      ['Speed', '250 cards a minute on the 704, 709, 7090 and 7094'],
+      ['Card', '80 columns, 187 x 83 mm'],
+      ['Size', '806 x 749 x 803 mm'],
+    ],
+    story: [
+      'It was made for IBM’s first large scientific computer, the 701, and stayed in use with those that followed, up to the 7094 beside it.',
+      'A computer of this price was too dear to wait for cards. Large centres copied whole jobs from cards to tape on a smaller machine, and used this reader for the operator’s control cards. The three in it now send the system to its jobs on tape.',
+      'Two rows of brushes read each card, one after the other.',
+    ],
+  },
+  printer_ibm716: {
+    short: 'The operator’s printer, with type wheels from an accounting machine.',
+    facts: [
+      ['Year', '1952, with the IBM 701'],
+      ['Maker', 'IBM'],
+      ['Speed', '150 lines a minute'],
+      ['Type', '120 wheels, one for each place on the line'],
+      ['Size', '1489 x 752 x 1194 mm'],
+    ],
+    story: [
+      'The printing part comes from IBM’s 407 accounting machine. Every place on the line has a wheel of its own, which turns until its letter faces the paper and then strikes.',
+      'With 150 lines a minute it was much too slow for the results of a 7094. Those went to tape and were printed elsewhere, while this one kept the operator informed.',
+      'Here it prints the messages of IBSYS, the 7094’s operating system, as the emulator sends them.',
+    ],
+  },
   ibm3211: {
     short: 'A line printer for the largest System/370 machines: up to 2,000 lines a minute.',
     facts: [
@@ -147,21 +177,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Machines of this family also ran the first Connection Machines, which had no console of their own. And on 15 March 1985 the company registered symbolics.com, the first name on the internet that ends in .com.',
     ],
   },
-  indigo2: {
-    short: 'SGI’s desktop workstation of 1993, in its first, teal case.',
-    facts: [
-      ['Year', '1993'],
-      ['Maker', 'Silicon Graphics'],
-      ['Processor', 'MIPS R4000, R4400 or R4600; later R8000 and R10000'],
-      ['Graphics', 'Here XZ; later the IMPACT boards'],
-      ['System', 'IRIX'],
-    ],
-    story: [
-      'The Indigo2 stood between the small Indy and SGI’s cabinets: a case for the desk with room for larger graphics boards.',
-      'The first ones were teal, like this. The later models with IMPACT graphics came in purple. In 1997 SGI brought out the Octane, which stands in this museum too.',
-      'Behind the door in the front are the drives, and everything inside can be reached once the top is off.',
-    ],
-  },
   crayt3e: {
     short: 'Hundreds of processors in two tall cabinets, cooled by liquid that comes through red and blue hoses.',
     facts: [
@@ -204,11 +219,16 @@ export const EXHIBITS: Record<string, Exhibit> = {
       ['Speed', 'A memory cycle of 2 microseconds'],
       ['Index registers', 'Seven; the 7090 before it had three'],
       ['Shown here', 'The console, two of the main frames and three tape units'],
+      ['Running', 'IBSYS, IBM’s own operating system, one FORTRAN job after another'],
     ],
     story: [
       'The 7094 came at the end of a line that began with the IBM 704 and its vacuum tubes. It could still run the older machines’ programs, and it could calculate with numbers of double length.',
       'The operator sat at the console, where rows of lamps showed what was in the registers. Programs and results came and went on magnetic tape.',
       'At MIT one of the first systems that let many people share one computer at the same time, CTSS, was developed on a 709, a 7090 and then a 7094. Its successor Multics is in this museum too.',
+      'The machine works while you are near it. The s709 emulator by Paul Pierce and Dave Pitts runs in your browser at the speed of the real one, so even a small program takes about a minute: most of that goes to reading the system and the compiler from tape. Choose a job for it or write one yourself, in the FORTRAN of the day.',
+      'The lamps show what is in the emulator’s registers at that moment. On the real console they changed far too fast to follow, and most of them looked half lit. The reels turn as the emulator reads and writes its tapes.',
+      'The listing on the table is what the machine wrote on tape. Such a tape was usually carried to a smaller computer, an IBM 1401, which printed it.',
+      'The card reader and the printer beside the console belong to the operator: the three cards in the reader send the system to its jobs on tape, and the printer tells what it is doing.',
       'The model follows a 7094 in a private collection. A complete machine had more frames than the two shown here.',
     ],
   },
@@ -263,36 +283,103 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'It works. What the CRAY here prints comes out of it, and you can take the paper in hand. Send it the job JMANDEL from the operator station, and a picture of the Mandelbrot set lies here a few seconds later.',
     ],
   },
-  voyager: {
-    short: 'A whole Sun workstation behind a flat colour screen. It had no fan and could run on a battery.',
+  onyx2: {
+    short: 'A graphics supercomputer as tall as a refrigerator, built to draw whole worlds in real time.',
     facts: [
-      ['Year', '1994'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processor', 'microSPARC II at 60 MHz'],
-      ['Memory', '16 MB, up to 80 MB'],
-      ['Screen', '12-inch colour panel, 1024 x 768'],
-      ['Weight', '13 pounds, 5.9 kg'],
-      ['Price', '14,999 dollars with the colour panel'],
-      ['System', 'Solaris 2.3'],
+      ['Year', '1996'],
+      ['Maker', 'Silicon Graphics'],
+      ['Graphics', 'InfiniteReality, here in its second version'],
+      ['Shown here', 'One graphics module over one computing module, with a 20 inch monitor beside them'],
+      ['System', 'IRIX'],
+      ['Size', '740 x 990 x 1850 mm, without the table'],
     ],
     story: [
-      'In March 1994 a Unix workstation was a box under a heavy picture tube. Sun put all of it behind a flat panel, on a third of the desk space of its SPARCstation 10, with Ethernet, SCSI, ISDN and stereo sound still on board. An infrared port on the front edge was meant for the pocket computers of the day.',
-      'Sun sold it both as a quiet desktop machine and as one to carry from place to place: there was a case for it, and a lithium-ion battery that was promised to last two hours. PC Week tried one that spring and called it “more of a luggable than a laptop”, too large to be used on an aeroplane.',
-      'A flat screen on a small foot with the computer behind it became an ordinary sight on desks about ten years later.',
+      'Flight simulators, wind tunnels on a screen, walks through buildings that did not exist yet: work like this needed a new picture sixty times a second, and in the 1990s that took a cabinet.',
+      'The Onyx2 followed the Onyx of 1993. Inside it is a close relative of the Origin 2000 server: the modules pass data through a network of links instead of one shared bus, so that a larger machine is made by joining more of them.',
     ],
   },
-  onyx: {
-    short: 'A graphics supercomputer the size of a refrigerator, built to draw whole worlds in real time.',
+  cpu_ibm3033: {
+    short: 'The processor of a large IBM mainframe of 1977: seven frames of circuits, cooled by water.',
     facts: [
-      ['Year', '1996; the first Onyx came out in 1993'],
-      ['Maker', 'Silicon Graphics'],
-      ['Processors', 'MIPS R10000 at 195 MHz, up to four on a board'],
-      ['Graphics', 'InfiniteReality'],
-      ['System', 'IRIX'],
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Family', 'System/370'],
+      ['Shown here', 'Model U16, with 16 MB of memory'],
+      ['Cooling', 'Water and air'],
+      ['Size', '5613 x 2965 x 1981 mm'],
     ],
     story: [
-      'Flight simulators, wind tunnels on a screen, walks through buildings that did not exist yet: work like this needed a new picture sixty times a second, and in 1996 that took a cabinet. InfiniteReality was designed for that rate, and it was made for the Onyx family alone.',
-      'Early development systems for the Nintendo 64 were Onyx machines as well. Together with the programs they cost from 100,000 to 250,000 dollars, for games that would run on a console a child could carry.',
+      'A bank or an airline ran on a machine like this one. It had no screen and hardly a switch of its own: its operators sat at the console in front of it, and everybody else at terminals, often in other buildings.',
+      'The frames stand in the shape of an H. Logic and memory are in the middle, the power supplies at the left end and the channels, which talk to the disks and tapes, at the back. The cables run under the raised floor.',
+      'The terminal by the door is connected to MVS, the system that such machines ran.',
+    ],
+  },
+  desk_ibm3036: {
+    short: 'The desk from which two operators ran the IBM 3033.',
+    facts: [
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Displays', 'Two, each with a keyboard and a processor of its own'],
+      ['Size', '1975 x 2286 x 1245 mm'],
+    ],
+    story: [
+      'The desk holds two stations that are alike. One was for running the machine, the other for looking after it, and either could take over the work of the other.',
+      'The small panel between the displays switches the whole installation on and off. A console with displays was still a new thing on machines of this size: the ones before it had walls of lamps and dials.',
+    ],
+  },
+  pcdu_ibm3037: {
+    short: 'The cabinet that fed the IBM 3033 with power and cool water.',
+    facts: [
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Power', 'Takes in current at 415 Hz and shares it out to the processor'],
+      ['Cooling', 'Two pumps and a heat exchanger'],
+      ['Size', '2451 x 813 x 1778 mm'],
+    ],
+    story: [
+      'The left part deals with electricity, the right part with water. The pumps drive the processor’s own water round, and the heat exchanger hands its warmth over to the cold water of the building.',
+      'The 3037 is as much a part of the computer as the processor: without it, the machine could not run.',
+    ],
+  },
+  tape_ibm3420: {
+    short: 'Three tape drives and their control unit, for reels of half inch tape.',
+    facts: [
+      ['Year', '1970'],
+      ['Maker', 'IBM'],
+      ['Shown here', 'A 3803 control unit at the left and three 3420 drives'],
+      ['Tape', 'Half an inch wide, nine tracks'],
+      ['Size', '3048 x 749 x 1702 mm'],
+    ],
+    story: [
+      'Tape was for copies, for archives and for sending data from one place to another. Operators fetched the reels from a library and hung them on the drives when the system asked for them.',
+      'The two tall columns under the reels hold loops of tape with a vacuum. The tape is so light there that it can start and stop in an instant, while the heavy reels follow behind.',
+    ],
+  },
+  ctl_ibm3830: {
+    short: 'The control unit between the mainframe and its disks.',
+    facts: [
+      ['Year', '1972, for this Model 2'],
+      ['Maker', 'IBM'],
+      ['Task', 'Carries out the processor’s orders to the disk drives'],
+      ['Size', '1575 x 813 x 1524 mm'],
+    ],
+    story: [
+      'A mainframe does not steer its disks itself. It hands the control unit a list of orders and goes on with other work, while this cabinet finds the place on the disk and moves the data.',
+      'The control unit is a small computer with a program of its own, which it reads from a diskette when it is switched on.',
+    ],
+  },
+  dasd_ibm3350: {
+    short: 'Four disk drives in two cabinets, with the disks sealed in under the windows.',
+    facts: [
+      ['Year', '1975'],
+      ['Maker', 'IBM'],
+      ['Capacity', '317.5 MB on a drive, 1,270 MB in all four'],
+      ['Disks', 'Eight of 14 inches in each drive'],
+      ['Size', '2286 x 851 x 1181 mm'],
+    ],
+    story: [
+      'Earlier large drives had packs of disks that an operator lifted out and changed. Here the disks and their heads are sealed together, which keeps the dust out and lets the heads fly closer.',
+      'IBM calls its disks direct access storage: a program can go straight to any place on them, without winding through all that comes before it, as on tape.',
     ],
   },
   elea9003: {
@@ -309,73 +396,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Olivetti made typewriters and calculators, and in the 1950s it set up a laboratory of its own for electronics, led by Mario Tchou. The Elea 9003 of 1959 was one of the first large computers in the world built with transistors throughout.',
       'Ettore Sottsass, a designer who worked for Olivetti as a consultant, drew it for the people who would stand among the cabinets all day. He won the Compasso d’Oro, Italy’s highest award for design, together with Tchou and Roberto Olivetti.',
       'Tchou died in a car crash in 1961, a year after Adriano Olivetti, and the company sold its electronics division in 1964. One Elea 9003 is kept in working order at a technical school in Tuscany.',
-    ],
-  },
-  pdp1: {
-    short: 'Digital’s first computer. One person could sit down at it, and some of them wrote Spacewar!',
-    facts: [
-      ['Year', '1959; first delivered in 1960'],
-      ['Maker', 'Digital Equipment Corporation'],
-      ['Designer', 'Ben Gurley'],
-      ['Word', '18 bits'],
-      ['Memory', '4,096 words of magnetic cores, more as an option'],
-      ['Price', 'From 120,000 dollars'],
-      ['Built', '53'],
-    ],
-    story: [
-      'A computer of 1960 usually stood behind glass. One handed in a stack of cards and came back for the answer the next day. The PDP-1 had a screen, a typewriter and a row of switches, and it answered the person who sat in front of it.',
-      'Ben Gurley designed it in about three and a half months. DEC gave one to MIT, where students stayed up with it at night. In 1962 Steve Russell and his friends had two spaceships circling a star on its round screen, firing at each other: Spacewar!, one of the first computer games.',
-      'Only 53 were built, but the way of working that began here, one person and one screen, is the one you are using now.',
-    ],
-  },
-  cdc6600: {
-    short: 'The fastest computer in the world from 1964 to 1969, designed by a team of 34.',
-    facts: [
-      ['Year', '1964'],
-      ['Maker', 'Control Data Corporation'],
-      ['Designers', 'Seymour Cray and Jim Thornton'],
-      ['Word', '60 bits'],
-      ['Speed', 'Up to 3 million floating-point operations a second'],
-      ['Cooling', 'Freon in pipes along the modules'],
-    ],
-    story: [
-      'Seymour Cray wanted to work away from the head office, so Control Data built him a laboratory near his home in Chippewa Falls. The computer that came out of it was about three times as fast as the one before it on top of the list, and it stayed the fastest for five years.',
-      'Its central processor does nothing but calculate. Ten small peripheral processors take care of the disks, the tapes and the two round screens on the desk. Transistors are packed so tightly between the circuit boards that air could not cool them, so Freon runs through the cabinet.',
-      'The head of IBM, Thomas Watson Jr., asked his staff in a famous memo how a laboratory of 34 people had beaten them. The answer stood in the next generation too: Cray went on to the CDC 7600 and to the Cray-1, whose descendant is in the room of 1984.',
-    ],
-  },
-  besm6: {
-    short: 'The Soviet Union’s own supercomputer. It was built for almost twenty years.',
-    facts: [
-      ['Year', '1968'],
-      ['Maker', 'SAM plant, Moscow'],
-      ['Designer', 'Sergei Lebedev and his institute in Moscow'],
-      ['Word', '48 bits'],
-      ['Speed', 'About a million operations a second'],
-      ['Built with', '60,000 transistors and 180,000 diodes'],
-      ['Built', '355, until 1987'],
-    ],
-    story: [
-      'BESM stands for Bolshaya Elektronno-Schetnaya Mashina, a large electronic calculating machine. The sixth of the line was designed in the 1960s by the team of Sergei Lebedev. It did not copy any Western machine: like the fastest of those it began on the next instructions before the last one was finished, with up to fourteen on the way at once.',
-      'It worked in universities, in design offices and in the space programme. In 1975 a BESM-6 was part of the control system for Apollo-Soyuz, the flight on which an American and a Soviet spacecraft met in orbit.',
-      'Modelled here are the four cabinets that the Science Museum in London has on show: the buffer registers, the control unit, the arithmetic unit and the control of the outside devices, each with a desk of its own. The magnetic core memory, the drums and the tape units stood apart from them.',
-      'The last of 355 left the factory in 1987. By then a generation of Soviet programmers had learned their trade on it.',
-    ],
-  },
-  pdp7: {
-    short: 'Unix was born on a machine like this in 1969, on one that nobody else was using.',
-    facts: [
-      ['Year', '1964'],
-      ['Maker', 'Digital Equipment Corporation'],
-      ['Word', '18 bits'],
-      ['Memory', '4,096 words, more as an option'],
-      ['Price', '72,000 dollars'],
-      ['Sold', '120, with the PDP-7A'],
-    ],
-    story: [
-      'The PDP-7 was a cheaper follower of the PDP-1, bought for laboratories and for work with displays. It would be a footnote but for one of them at Bell Labs in New Jersey.',
-      'Ken Thompson had written Space Travel, a game in which one flies through the solar system and tries to land. On the company’s large computer a round of it cost real money. He found a PDP-7 with a good screen that was little used, moved the game there, and then began to write the programs he missed: a file system, a shell, an editor. In 1969 that was Unix.',
-      'Many of the machines in the later rooms of this museum run something that goes back to it. A PDP-7 has been restored in Oslo.',
     ],
   },
 };

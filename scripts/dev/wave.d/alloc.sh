@@ -92,10 +92,13 @@ import sys
 sys.path.insert(0, "/data/kernel-hive/scripts")
 from stations_registry.generate import slot_refusal
 ports = json.load(open("/data/kernel-hive/registry/registry-v1.json"))
-slot = max(taken or {99}) + 1
-while slot_refusal(ports, slot) is not None:
-    slot += 1
-print(slot)
+top = max(taken or {99}) + 1
+# Above the relay ceiling every slot is refused for ever, so the search ends there
+# and goes on with the gaps below; with none left it prints nothing and we die.
+for slot in [*range(top, 256), *range(101, min(top, 256))]:
+    if slot not in taken and slot_refusal(ports, slot) is None:
+        print(slot)
+        break
 PY
   )"
 fi

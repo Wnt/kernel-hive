@@ -72,7 +72,7 @@ describe('the query has to survive being typed five different ways', () => {
   });
 
   it('irix finds the SGI machines, tru64 finds exactly one machine', () => {
-    expect(hits('irix')).toEqual(['irix', 'indyr4400', 'o2', 'octane', 'fuel', 'onyx2']);
+    expect(hits('irix')).toEqual(['irix', 'indyr4400', 'o2', 'octane', 'fuel', 'indigo2', 'onyx2']);
     expect(hits('tru64')).toEqual(['tru64']);
   });
 

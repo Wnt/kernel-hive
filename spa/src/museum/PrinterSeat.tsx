@@ -14,7 +14,7 @@ import { listenAtPrinter, type Under } from './printerInput';
 import { callsOf, offerOf } from './printouts';
 import { usePicture } from './usePicture';
 import Carried from './Carried';
-import { PaperButton } from './ManualReader';
+import { CarriedButtons, TakeButton } from './ManualReader';
 import { pocket, written, type Printout } from './pocket';
 import { FEED, type HallPrinter } from './usePrinters';
 import TurnNotice from '../ui/turn/TurnNotice';
@@ -118,11 +118,16 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
     hold(why, [...fit.map((one) => ({ ...written(one.leaves[0]), key: one.id })), ...taken, ...bin, ...library.map(({ name, title, preview }) => ({ key: name, pages: [preview], words: title }))]);
   }, [hardware, hold, printer]);
 
-  const read = (printout: Printout) => { hold('read', printout.leaves.map(written), printout); };
+  /** What was written on it when it was picked up. */
+  const before = useRef('');
+  const read = (printout: Printout) => {
+    before.current = pocket.markedAs(printout.leaves);
+    hold('read', printout.leaves.map(written), printout);
+  };
   const putCarried = () => {
-    // Its picture at the edge shows what was written on it.
-    if (reads && reads !== 'sheets') pocket.change(reads.id, {});
     putDown();
+    // Its picture at the edge shows what was written on it.
+    if (reads && reads !== 'sheets') pocket.settle(reads, before.current);
   };
 
   const lookClose = () => {
@@ -263,7 +268,7 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
         </button>
       </div>
       {reads === 'sheets' && (
-        <PaperButton
+        <TakeButton
           onClick={() => {
             const key = hall.printers.rig?.held.leaf?.key;
             putDown();
@@ -271,7 +276,7 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
           }}
         />
       )}
-      {reads && reads !== 'sheets' && <PaperButton back onClick={() => { putDown(); printer.putBack(reads); }} />}
+      {reads && reads !== 'sheets' && <CarriedButtons onKeep={putCarried} onLeave={() => { putDown(); printer.leave(reads); }} />}
       {!holds && !close && (
         <Carried
           away={printer.onScanner}

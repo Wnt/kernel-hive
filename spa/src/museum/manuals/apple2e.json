@@ -1,86 +1,58 @@
 {
   "title": "Apple //e",
-  "subtitle": "Enhanced, 128 KB, 1985",
+  "subtitle": "The Apple II of 1985, with a mouse",
   "pages": [
     {
-      "heading": "Draw with the mouse",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "Dazzle Draw paints in the sixteen colours of double hi-res, and has a mouse to do it with."
-        },
-        {
-          "steps": [
-            "Press 2 in the menu. At the picture press Space, then Return.",
-            "Hold the mouse button down on Tools, pull down to Paint Brush and let go.",
-            "Click a colour at the bottom, and draw."
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Undo",
-              "Takes back the last stroke"
-            ],
-            [
-              "Tools",
-              "Spray, fill, lines, text"
-            ],
-            [
-              "Reset button",
-              "Back to the menu"
-            ]
-          ]
-        }
+        { "p": "A list of three choices. You choose with one key. Behind B the computer itself waits: you type a line and press Enter, and it answers." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Press B. The sign ] appears at the left.",
+          "Type PRINT 2+2 and press Enter. The left arrow goes back over a wrong letter."
+        ] },
+        { "done": "The number 4 stands under your line." },
+        { "note": "Stuck? At a ] type RUN STARTUP and press Enter. The list comes back." }
+      ]
+    },
+    {
+      "heading": "Draw a fan of lines",
+      "blocks": [
+        { "p": "If the list is on the screen, press B first. Type signs as on your own keyboard." },
+        { "steps": [
+          "Type NEW and press Enter.",
+          "Type the lines below, each with Enter. A wrong line? Type it again, with its number."
+        ] },
+        { "type": ["10 HGR", "20 HCOLOR=3", "30 FOR X=0 TO 279 STEP 9", "40 HPLOT 140,80 TO X,0", "50 HPLOT 140,80 TO X,159", "60 NEXT", "RUN"] },
+        { "done": "White lines open from the middle, with a little green and violet." },
+        { "keys": [["TEXT", "With Enter, even if you cannot see it: letters again"], ["RUN STARTUP", "With Enter: back to the list"]] }
       ]
     },
     {
       "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "AppleWorks is a word processor, a spreadsheet and a card file in one."
-        },
-        {
-          "steps": [
-            "Press 1 in the menu. It asks for the date: press Return.",
-            "Press Return for Add files, then 3 and Return for the word processor.",
-            "Press Return for From scratch, type a name and press Return.",
-            "Write."
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Esc",
-              "Back, one step at a time"
-            ],
-            [
-              "Arrow keys",
-              "Move in the text"
-            ]
-          ]
-        }
+        { "p": "Begin at the list. (At a ] type RUN STARTUP and press Enter.) AppleWorks held the paperwork of many small firms." },
+        { "steps": [
+          "Press 1. When it asks for the date, press Enter. At Main Menu press Enter again.",
+          "Type 3 for Word Processor and press Enter. Press Enter again for From scratch.",
+          "Type a name for the letter, such as LETTER, and press Enter.",
+          "Type your letter. It comes in capitals. Backspace rubs out."
+        ] },
+        { "done": "Your words stand under a line of small marks." },
+        { "note": "To leave: Esc, 6, Enter, Y, 3, Enter, Y. In the list that comes, go down with the arrow to BASIC.SYSTEM and press Enter." }
       ]
     },
     {
-      "heading": "Or program it",
+      "heading": "Draw with the mouse",
       "blocks": [
-        {
-          "p": "Press B in the menu for Applesoft BASIC. The ] means that it waits for you. NEW clears the menu program out of the way."
-        },
-        {
-          "type": [
-            "NEW",
-            "10 HGR",
-            "20 HCOLOR=3",
-            "30 FOR X=0 TO 279 STEP 9",
-            "40 HPLOT 140,80 TO X,0",
-            "50 NEXT",
-            "RUN"
-          ]
-        },
-        {
-          "p": "A fan of lines. TEXT brings the words back, and RUN STARTUP the menu."
-        }
+        { "p": "Do this page last: we found no way back from it. Begin at the list. (At a ] type RUN STARTUP and press Enter.)" },
+        { "steps": [
+          "Press 2. When it asks for RETURN, press Enter.",
+          "Point at Tools at the top. Hold the mouse button, move down to Paint Brush, let go.",
+          "Click a colour at the bottom.",
+          "Hold the button down on the black sheet and move slowly."
+        ] },
+        { "done": "The brush leaves your colour behind it." }
       ]
     }
   ]

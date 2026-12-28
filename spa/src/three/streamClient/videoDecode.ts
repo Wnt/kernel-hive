@@ -32,6 +32,7 @@ import { isStaleAu } from './auGate';
 import { inputAcked } from './inputAck';
 import { NO_DECODE } from './closeReason';
 import { transportRoute } from '../transportRoute';
+import { readDrives } from './drives';
 import { readLamps } from './lamps';
 import { DECODER_FAIL_THRESHOLD, IS_FIREFOX } from './constants';
 import { isSoftwareDecodeLatched, latchSoftwareDecode } from './softwareDecodeLatch';
@@ -128,6 +129,8 @@ export async function handleParamsStreamImpl(this: StreamClient, br: ByteReader)
     if (bits != null) inputAcked(this, bits);
   } else if (subtype === 5) {
     await readLamps(this, br);
+  } else if (subtype === 6) {
+    await readDrives(this, br);
   } else {
     await br.readToEnd();
   }

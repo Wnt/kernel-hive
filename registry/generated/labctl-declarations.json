@@ -378,7 +378,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54233,
-      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, with the job or the Videoton terminal, the line printer's paper, the operator's typewriter and the lamps. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
+      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, the screen of the Videoton-340 user terminal T002. The line printer and the operator's typewriter print into files that the 3D hall lays on their paper. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
     },
     "blade1000": {
       "dir": "/data/vms/streamhost/stations/blade1000",
@@ -396,7 +396,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54245,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only, no exec channel: telnet is closed in the guest. On the retronet at 10.99.0.207 (sunhme, static address). Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "bootos": {
       "dir": "/data/vms/streamhost/stations/bootos",
@@ -450,7 +450,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54255,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel. On the retronet (10.99.0.209, static) with a packet filter in the guest that lets no connection in. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "c64": {
       "dir": "/data/vms/streamhost/stations/c64",
@@ -846,7 +846,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54236,
-      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. No network. Reset is loadvm golden; a warm restart from the guest is not tried."
+      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. On the retronet at 10.99.0.212 (its own GMAC, DHCP). Reset is loadvm golden; a warm restart from the guest is not tried."
     },
     "gt40": {
       "dir": "/data/vms/streamhost/stations/gt40",
@@ -938,6 +938,24 @@
       "udp_port": 54144,
       "notes": "exec = serial_shell: the golden bakes a LIVE root session on the guest's serial line (-sh on tty1p0, PS1 KHPROMPT>, reached on serial.sock in the station dir) -- there is NO getty to log in to, and Mosaic (a window of the exhibit scene) is a CHILD of that shell, so the client must never end the session. Client scripts/labctl.d/hpuxvueexec.py, no port, no password. MEASURED LIMIT: shell builtins are reliable (120/120 echo, 20/20 append+readback, 10/10 forking subshells) but running an EXTERNAL binary wedges the session about half the time, permanently -- the tty still echoes, nothing executes, and no getty respawns because init's respawn slot is held by the shell that is still there. exec reports a wedge as exit 125; the heal is `labctl reset hpuxvue` (loadvm golden), which also resets the visitor's scene, so it is the operator's call. A wedge does NOT stall the guest: the closed-loop pointer still converges exactly. See docs/guests/hpuxvue.md. POINTER ACCURACY: WITHIN 1 px, NOT EXACT. The Artist engine is a closed loop with ptr-deadband=1 and converges on abs(err) <= deadband on BOTH axes, so it is SPECIFIED to stop within one pixel -- `labctl abs x y` lands at x+/-1, y+/-1, converged and held. This is weaker than rhapsody's and macos753's exact landing: those use kh-ramabs, which has no deadband at all and tests literal equality, so 0 px is the correct strictness there and 1 px would hide a missed publish. Do not carry this tolerance to a ramabs station, and do not set ptr-deadband=0 to make a test pass -- the deadband is what stops the hunting that leaves window-border hotspots unmeasurable."
     },
+    "indigo2": {
+      "dir": "/data/vms/streamhost/stations/indigo2",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54248,
+      "notes": "SGI Indigo2 (MIPS R4400, IP22, XZ graphics) with IRIX 4.0.5H in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.216 (docs/guests/indigo2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/indigo2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Indigo2's own, not the Indy's."
+    },
     "indyr4400": {
       "dir": "/data/vms/streamhost/stations/indyr4400",
       "qmp": null,
@@ -990,7 +1008,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54216,
-      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: SIMH's PDP-10 (KS10) simulator runs MIT ITS inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is DZ11 line 0 on the CONTAINER's loopback port 10004, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/its/mame.pid) -n telnet 127.0.0.1 10004` — and only while no visitor is attached. mame.pid is the SIMH pdp10 HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The simulator console is NOT the museum surface: it goes to work/emulator.log and carries the `sim>` escape prompt. Reset=relaunch: kill pdp10 by mame.pid, wipe work/, copy the pristine rp0.dsk back and start again. Launcher stations/its/x11-runtime.sh, which execs the lane's shared engine stations/its/shared-terminal-runtime.sh; assets in assets/its (MANIFEST.sha256 pins the built tree)."
+      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: SIMH's PDP-10 (KS10) simulator runs MIT ITS inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is DZ11 line 0 on the CONTAINER's loopback port 10004, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/its/mame.pid) -n telnet 127.0.0.1 10004` — and only while no visitor is attached. mame.pid is the SIMH pdp10 HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The simulator console is NOT the museum surface: it goes to work/emulator.log and carries the `sim>` escape prompt. Reset=relaunch: kill pdp10 by mame.pid, wipe work/, copy the pristine rp0.dsk back and start again. Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/its/x11-runtime.sh, which execs the lane's shared engine stations/its/shared-terminal-runtime.sh; assets in assets/its (MANIFEST.sha256 pins the built tree)."
     },
     "kc854": {
       "dir": "/data/vms/streamhost/stations/kc854",
@@ -1278,7 +1296,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54217,
-      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: the DPS8M simulator runs Multics MR12.8 on an emulated DPS-8/M inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is FNP D channel d.h000 on the CONTAINER's loopback port 6180, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/multics/mame.pid) -n telnet 127.0.0.1 6180` — and only while no visitor is attached. mame.pid is the DPS8M `dps8` HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The operator console is NOT the museum surface: it goes to work/emulator.log and carries the `M-> ` attention prompt and BCE. Reset=relaunch: kill dps8 by mame.pid, wipe work/, reflink-copy the pristine baked RPV back and start again (MEASURED 2 min 24 s to a lit banner on a box at load 60; the 594 MB reflink copy itself is 1.35 s). Launcher stations/multics/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/multics (MANIFEST.sha256 pins them)."
+      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: the DPS8M simulator runs Multics MR12.8 on an emulated DPS-8/M inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is FNP D channel d.h000 on the CONTAINER's loopback port 6180, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/multics/mame.pid) -n telnet 127.0.0.1 6180` — and only while no visitor is attached. mame.pid is the DPS8M `dps8` HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The operator console is NOT the museum surface: it goes to work/emulator.log and carries the `M-> ` attention prompt and BCE. Reset=relaunch: kill dps8 by mame.pid, wipe work/, reflink-copy the pristine baked RPV back and start again (MEASURED 2 min 24 s to a lit banner on a box at load 60; the 594 MB reflink copy itself is 1.35 s). Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/multics/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/multics (MANIFEST.sha256 pins them)."
     },
     "mvs38": {
       "dir": "/data/vms/streamhost/stations/mvs38",
@@ -1440,7 +1458,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54234,
-      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's."
+      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.201 (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's."
     },
     "oberon": {
       "dir": "/data/vms/streamhost/stations/oberon",
@@ -1476,7 +1494,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54239,
-      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
+      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.202 (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
     },
     "olo": {
       "dir": "/data/vms/streamhost/stations/olo",
@@ -1710,7 +1728,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54231,
-      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one square window, the glass of the Type 30. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only."
+      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one window of 1920x1088: the glass of the Type 30 and beside it the paper of the typewriter. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only."
     },
     "pdp11": {
       "dir": "/data/vms/streamhost/stations/pdp11",
@@ -1746,7 +1764,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54232,
-      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper, the GRAPHIC-2 scope and a card of commands. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
+      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper at the left and the GRAPHIC-2 scope at the right. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
     },
     "perq": {
       "dir": "/data/vms/streamhost/stations/perq",
@@ -2252,6 +2270,24 @@
       "udp_port": 54224,
       "notes": "Host-native MAME 0.289; drawshm video, mamesock keys, FIFO audio, relaunch reset; offline keyboard-only station."
     },
+    "symbolics": {
+      "dir": "/data/vms/streamhost/stations/symbolics",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54242,
+      "notes": "HOST-NATIVE xl1200-emu with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer mamectl/1 -> ctl.sock, sound -> FIFO. The guest is on the retronet at 10.99.0.219 (static). Reset = LOADST golden on ctl.sock, about 0.1 s; a relaunch restores the same checkpoint. The disk is never written. XL1200_COLD=1 starts at the FEP prompt, for a new checkpoint."
+    },
     "symbos": {
       "dir": "/data/vms/streamhost/stations/symbos",
       "qmp": null,
@@ -2430,7 +2466,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54254,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel, the guest is on the retronet, its login services are closed. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "vax43bsd": {
       "dir": "/data/vms/streamhost/stations/vax43bsd",
@@ -2448,7 +2484,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54215,
-      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: Open SIMH's VAX-11/780 simulator runs 4.3BSD inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is DZ11 line 0 (tty00) on the CONTAINER's loopback port 10023, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/vax43bsd/mame.pid) -n telnet 127.0.0.1 10023` — and only while no visitor is attached. mame.pid is the SIMH vax780 HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The simulator console is NOT the museum surface: it goes to work/emulator.log and carries the `sim>` escape prompt. Reset=relaunch: kill vax780 by mame.pid, wipe work/, copy the pristine RA81 back and start again (~55 s to the login prompt). Launcher stations/vax43bsd/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/vax43bsd (MANIFEST.sha256 pins them)."
+      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: Open SIMH's VAX-11/780 simulator runs 4.3BSD inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is DZ11 line 0 (tty00) on the CONTAINER's loopback port 10023, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/vax43bsd/mame.pid) -n telnet 127.0.0.1 10023` — and only while no visitor is attached. mame.pid is the SIMH vax780 HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The simulator console is NOT the museum surface: it goes to work/emulator.log and carries the `sim>` escape prompt. Reset=relaunch: kill vax780 by mame.pid, wipe work/, copy the pristine RA81 back and start again (~55 s to the login prompt). Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/vax43bsd/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/vax43bsd (MANIFEST.sha256 pins them)."
     },
     "vic20": {
       "dir": "/data/vms/streamhost/stations/vic20",
@@ -2485,6 +2521,24 @@
       "console": "x11",
       "udp_port": 54194,
       "notes": "HOST-NATIVE, SANDBOXED: PCE (hampa.ch, GPL) pce-ibmpc runs inside a systemd-nspawn container with private PID/mount/net/IPC/UTS/user namespaces (host uid base 2162688, --volatile=overlay over a debootstrap minbase trixie rootfs, --private-network, capabilities dropped, @mount filtered, --no-new-privileges; the operator's host-application rule after the medley incident) an IBM 5160 XT (8088 @ 4.77 MHz, 640 KB, CGA, two 360 KB floppies, 10 MB XT fixed disk, Mouse Systems serial mouse on COM1) booting PC-DOS 2.00 into VisiCorp Visi On 1.0, inside a pinned 1280x800 Xvfb on :94; the daemon captures the X root (SH_CAPTURE=x11). PCE's x11 terminal draws CGA at scale 2 with its 4/3 aspect correction, so 640x200 becomes exactly 1280x800 and the Xvfb root IS the PCE window — root coordinates are window coordinates, no crop, no offset. No QEMU/QMP, no exec channel, no network (Visi On on PC-DOS 2.00 has no TCP/IP stack; the container has lo only). Keys: XTEST. COPY PROTECTION: VOAPP1.psi is the key disk and must be in A: whenever Visi On starts; it ships as PCE's own .psi (converted from the TransCopy .TC dump with PCE's psi tool) because the protection lives in the flux. Reset=relaunch: fresh copies of hd0.pbi + VOAPP1/2.psi from assets/vision/disk and a cold boot of the XT; vision-inner.sh types VISION at the C:\\> prompt. PCE's monitor is on FIFOs under the station's work/ (mon.in / mon.out) for disk swaps (`di 0 /work/VOAPP2.psi`). Drive it with xdotool on DISPLAY=:94 from labrun, or `labctl shot vision`. See docs/lab/VISION-WAVE.md."
+    },
+    "voyager": {
+      "dir": "/data/vms/streamhost/stations/voyager",
+      "qmp": "/data/vms/streamhost/stations/voyager/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54244,
+      "notes": "Framebuffer console only: no exec channel. The guest is on the retronet at 10.99.0.218. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "w2kalpha": {
       "dir": "/data/vms/streamhost/stations/w2kalpha",
@@ -2543,9 +2597,9 @@
     "win311": {
       "dir": "/data/vms/streamhost/stations/win311",
       "qmp": "/data/vms/streamhost/stations/win311/qmp.sock",
-      "pointer_mode": "warpd",
+      "pointer_mode": "abs",
       "warpd_port": null,
-      "warpd_addr": "unix:/data/vms/streamhost/stations/win311/serial.sock",
+      "warpd_addr": null,
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
@@ -2556,7 +2610,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54090,
-      "notes": "warpd agent on serial chardev unix:/data/vms/streamhost/stations/win311/serial.sock (no TCP port); fire-and-forget pointer, NOT an exec channel; no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "absolute pointer: QEMU's VMware mouse, read by our own Windows mouse driver khmouse.drv (streamhost/guest-agents/win311/khmouse); C:\\KHPTR.EXE still holds COM1, for the telephone exchange's wake line; no exec channel: use 'labctl sh' (blind)"
     },
     "win95": {
       "dir": "/data/vms/streamhost/stations/win95",
@@ -2646,7 +2700,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54243,
-      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. Network card on an empty hub. Reset is loadvm golden; a warm restart from the guest hangs."
+      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.215 (sungem, static); the port passes a short list of traffic only. Reset is loadvm golden; a warm restart from the guest hangs."
     },
     "zx81": {
       "dir": "/data/vms/streamhost/stations/zx81",

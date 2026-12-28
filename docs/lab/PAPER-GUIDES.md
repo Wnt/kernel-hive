@@ -9,7 +9,7 @@ may never have seen anything like it, and is standing up. Each guide is
 **Page 1** says how one talks to this machine, and then lets the reader succeed at one small thing.
 
 1. `heading`: always **What you see**.
-2. One `p` of at most 45 words: what is on the screen right now, and how one gives this machine
+2. One `p` of about 25 words, at most 40: what is on the screen right now, and how one gives this machine
    an order (type a line and press Enter; click a picture; fill in a form).
 3. A `task` and its steps: the smallest thing that gives a visible answer, in under a minute.
 4. A `note` that begins **Stuck?** and tells one way out that always works. It is the only place for it.
@@ -41,10 +41,19 @@ keyboard. A key that no step uses is not in the guide.
 - Say where a thing is when it is small or one of many: "at the top right".
 - No word from inside the machine: not session, prompt, shell, buffer, command panel, dialog, mount.
   When one cannot do without it, the sentence explains it: "A file is called a data set here."
-- Say what a wait looks like and how long it lasts.
+- Say what a wait looks like and how long it lasts, and where silence is the right answer.
+- `done` tells of what is there at the end, not of something that passed two steps ago.
+- Where a mistyped line gives an odd answer, say what it looks like and what to do.
 - Name keys as on the reader's own keyboard, and the machine's name for it when its key can be pressed
   in the hall: "Press F7, the OPEN key on the machine's own keyboard."
 - Say "Type HELLO and press Enter" in one step. A letter to press without Enter is "Press M".
+- Never Ctrl+W, Ctrl+N or Ctrl+T, nor Alt+F4: the reader's browser takes them first and closes the hall or opens a window.
+- A warning stands before the step it is about. Words after the steps are read when it is too late.
+- When a program asks, quote its question beside the answer: "At LEFT MARGIN? type 4 and press Enter."
+- To change one number of a line with several, name it: "with another number in place of 220".
+- Punctuation to press is named as a key: "press the / key, then S".
+- The hall has no reset button: it stands on the station's own page only. A page never tells to use it. Where a
+  program has no way out, the page comes last and says so first: "Do this page last: we found no way back from it."
 - British or American spelling as in the file already; short sentences; no jokes that stand in the way.
 
 ## Trying it
@@ -64,7 +73,8 @@ you are done. A step that cannot be tried is not printed.
     NODE_PATH=<dir with @napi-rs/canvas> node scripts/dev/guide-render.mjs <out dir> star
 
 draws the pages without a browser and fails when a page has so many words that its letters
-come out small. Beside a machine in use a page is about 450 pixels wide, so this matters.
+come out small: 34 at least, and 40 on the first page, the one everybody reads. The largest is 42.
+Beside a machine in use a page is about 450 pixels wide, so this matters.
 `spa/src/museum/manuals.test.ts` keeps the limits above.
 
 ## The review

@@ -292,7 +292,7 @@ box_sync_load_pairs() {
   box_sync_add_pair amiga-coldboot-unit streamhost/deploy/amiga-coldboot-watch.service /etc/systemd/system/amiga-coldboot-watch.service exact repo daemon-reload
   # Drop-ins, not template edits: each .conf says why.
   box_sync_add_pair openvms-start-timeout streamhost/deploy/streamhost@openvms.service.d/start-timeout.conf /etc/systemd/system/streamhost@openvms.service.d/start-timeout.conf exact repo daemon-reload
-  for name in g5 o2 octane fuel onyx2; do
+  for name in g5 o2 octane fuel indigo2 onyx2; do
     box_sync_add_pair "$name-start-limit" "streamhost/deploy/streamhost@$name.service.d/start-limit.conf" "/etc/systemd/system/streamhost@$name.service.d/start-limit.conf" exact repo daemon-reload
   done
   box_sync_add_pair sailfish-seriald-unit streamhost/deploy/seriald-sailfishos.service /etc/systemd/system/seriald-sailfishos.service exact repo daemon-reload

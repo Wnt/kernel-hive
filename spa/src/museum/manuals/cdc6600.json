@@ -3,23 +3,53 @@
   "subtitle": "Chippewa Operating System",
   "pages": [
     {
-      "heading": "Give it a job",
+      "heading": "What you see",
       "blocks": [
-        { "p": "The left screen is the log of the day, the right one the seven places for jobs. Place 7 is free. The first line asks for a job from tape there, the second says on which tape unit it is:" },
-        { "type": ["7.LOAD.", "7.ASSIGN51."] },
-        { "p": "The machine computes how particles fly apart in a bubble chamber. CERN bought its 6600 for such photographs in 1965. A positive charge bends one way, a negative one the other." },
-        { "p": "Any key ends the job and prints the last photograph." },
-        { "note": "Each line ends with a period and Enter. FORMAT ERROR means a slip of the finger: type the line again." }
+        { "p": "Two round screens over one keyboard. The left one is the machine's diary. The right one lists seven places where programs run. Every line ends in a period: type that too, then press Enter. Small letters will do." },
+        { "task": "Set the clock" },
+        { "steps": [
+          "Look at the clock at the top of the left screen.",
+          "Type TIME.13.45.00. and press Enter. While you type, your line stands at the bottom left."
+        ] },
+        { "done": "The clock goes on from 13.45.00." },
+        { "note": "Stuck? FORMAT ERROR means a typing slip: press Esc and type the line again. A picture fills the screens? Press the space bar." }
       ]
     },
     {
-      "heading": "Two screens, two eyes",
+      "heading": "Photograph flying particles",
       "blocks": [
-        { "p": "Control Data's engineers had a program like this for idle hours:" },
-        { "type": ["7.LOAD.", "7.ASSIGN52."] },
-        { "p": "Now press any key and look into the machine's memory, a part of it on each screen:" },
-        { "type": ["CD."] },
-        { "keys": [["AB.", "Back to the log and the jobs"], ["AH.", "The jobs that wait, on the right"], ["Esc", "Takes away the line you are typing"]] }
+        { "p": "Begin at the diary on the left screen. A picture there? Press the space bar. Only numbers? Type AB. with its period and press Enter." },
+        { "steps": [
+          "Type 7.LOAD. and press Enter. The right screen says REQUEST TAPE. under number 7.",
+          "Type 7.ASSIGN51. and press Enter. After some seconds tracks run over the left screen.",
+          "Watch a few of the pictures. Each has its number on the right screen, beside EVENT.",
+          "Press the space bar when you like one. The machine prints it, and the diary comes back."
+        ] },
+        { "done": "Your picture comes out of the CONTROL DATA 501, the printer in this room." }
+      ]
+    },
+    {
+      "heading": "Let the machine look at you",
+      "blocks": [
+        { "p": "Begin at the diary on the left screen. A picture there? Press the space bar. Only numbers? Type AB. with its period and press Enter." },
+        { "steps": [
+          "Type 7.LOAD. and press Enter. The right screen says REQUEST TAPE. under number 7.",
+          "Type 7.ASSIGN52. and press Enter. Wait some seconds."
+        ] },
+        { "done": "Each screen is an eye, and the two look about together." },
+        { "note": "Press the space bar to end it. The diary comes back." }
+      ]
+    },
+    {
+      "heading": "Look into the memory",
+      "blocks": [
+        { "p": "Begin where the left screen shows the diary, not a picture. A picture goes away when you press the space bar. Type each line with its last period." },
+        { "steps": [
+          "Type CD. and press Enter. Both screens fill with numbers: this is a part of the machine's memory.",
+          "Watch for a moment. Some of the numbers change while you look.",
+          "Type AB. and press Enter."
+        ] },
+        { "done": "The diary is on the left screen again, and the seven places are on the right one." }
       ]
     }
   ]

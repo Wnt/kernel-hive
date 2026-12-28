@@ -32,9 +32,17 @@ station=$1 name=$2
 shift 2
 out=/data/vms/sandbox/paper-guides/$station
 mkdir -p "$out"
+# A newer station-drive.py laid beside the pictures is used before the deployed one.
+drive=/data/vms/sandbox/paper-guides/station-drive.py
+[ -e "$drive" ] || drive=/data/kernel-hive/scripts/dev/station-drive.py
 awake=/run/guide-try
 mkdir -p "$awake"
-exec 9>/run/lock/guide-try.lock
+# Lock 8 is this station's own, held to the end of the call; 9 is only held while a turn is given.
+exec 8>"$awake/.$station.lock" 9>/run/lock/guide-try.lock
+flock -w 100 8 || {
+  echo "guide-try: another call is still working on $station" >&2
+  exit 4
+}
 # <station> was touched by its last call, <station>.came when its turn began, and
 # <station>.asked holds when it began to wait. Who has had a machine for four minutes lets
 # those who wait go first, and of them the one that has waited longest.
@@ -54,7 +62,7 @@ turn() {
   [ ! -e "$awake/$station.came" ] || mine=$now
   while read -r other; do
     if [ "$(<"$other")" -lt "$mine" ]; then return 1; fi
-  done < <(find "$awake" -name '*.asked' ! -name "$station.asked" -newermt '-20 seconds')
+  done < <(find "$awake" -name '*.asked' ! -name "$station.asked" -newermt '-60 seconds')
 }
 until flock -w 100 9 && turn; do
   flock -u 9
@@ -67,7 +75,14 @@ done
 rm -f "$awake/$station.asked"
 [ -e "$awake/$station.came" ] || touch "$awake/$station.came"
 touch "$awake/$station"
-trap 'touch "$awake/$station"' EXIT
+flock -u 9
+# The machine counts as awake as long as this call goes on, however long it takes.
+while kill -0 $$ 2>/dev/null; do
+  touch "$awake/$station"
+  sleep 20
+done 8>&- 9>&- </dev/null >/dev/null 2>&1 &
+beat=$!
+trap 'kill $beat 2>/dev/null; touch "$awake/$station"' EXIT
 
 sessions=$(labctl health --json "$station" | python3 -c 'import json, sys; print(json.load(sys.stdin)["sessions"])')
 [ "$sessions" = 0 ] || {
@@ -76,7 +91,7 @@ sessions=$(labctl health --json "$station" | python3 -c 'import json, sys; print
 }
 
 if [ "$name" = --reset ]; then
-  labctl reset "$station" 9>&-
+  labctl reset "$station" 8>&- 9>&-
   exit
 fi
 
@@ -87,7 +102,7 @@ step() {
   if [ $# -gt 0 ]; then
     # The lease of the step before is given back only when its last key has gone.
     for turn in 1 2 3 4 5 6 7 8 9 last; do
-      said=$(python3 /data/kernel-hive/scripts/dev/station-drive.py "$station" --reason 'trying its paper guide' -- "$@" 2>&1 9>&-) && break
+      said=$(python3 "$drive" "$station" --reason 'trying its paper guide' -- "$@" 2>&1 8>&- 9>&-) && break
       if [ "$turn" = last ] || [[ $said != *REFUSED* ]]; then
         echo "$said" >&2
         return 1
@@ -95,7 +110,7 @@ step() {
       sleep 1
     done
   fi
-  WAIT=$WAIT REST=$REST python3 - "$station" "$shot" 9>&- <<'PY'
+  WAIT=$WAIT REST=$REST python3 - "$station" "$shot" 8>&- 9>&- <<'PY'
 import os
 import subprocess
 import sys

@@ -6,20 +6,19 @@ import {
   PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector3,
   type Object3D, type Ray, type Texture, type WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchPacked, fetchTexture, modelFile, pictureOf, SMALL, type TextureShelf } from './files';
+import { fetchTexture, pictureOf, secondOf, SMALL, type TextureShelf } from './files';
 import { closest } from './closest';
 import { calmLamps, darkOutside, partOn } from './fit';
 import { Kit } from './kit';
-import { FAR_SIZES, LEAN, NEAR_SIZES, smallTextures, TIGHT } from './lean';
+import { LEAN, TIGHT } from './lean';
 import type { LampWords } from '../../three/streamClient/lamps';
 import { hasPanel } from './lightPanels';
 import { bringLamps, LiveParts } from './parts';
 import { RoundPicture } from './round';
 import { inLine } from './turns';
 import { cover, gainOf, type HallMachine, type Lamp, type Place, type Unit } from './place';
-import { wholeGlass } from './tube';
+import { pieceOf, seatedAt, surfaceName, surfaceOf } from './surfaces';
+import { fetchModel, fetchWhole, joinedName } from './wholeModel';
 
 export const DESK = 0.72;
 /** How much of the light falls back from the paper that lies out of a printer. */
@@ -45,6 +44,8 @@ interface Exact {
   screen: Texture | null;
   /** The same picture whole, while the near version is there. */
   sharp: Texture | null;
+  /** That of its other screen, if it has two. */
+  second: Texture | null;
   /** A kit of its parts stands in its place. */
   replaced: boolean;
   /** A model with moving parts that takes the place of both others. */
@@ -62,47 +63,6 @@ interface Exact {
 type Print = Texture | ((own: Texture) => Texture);
 /** A model whose paper is no mesh of its own has it in a material of this name. */
 const PAPER_PAINT = 'terminal.paper';
-
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const farLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-if (LEAN) {
-  loader.register(smallTextures(NEAR_SIZES));
-  farLoader.register(smallTextures(FAR_SIZES));
-}
-// Models are unpacked one at a time: a room full at once would stop the picture.
-let unpacking: Promise<unknown> = Promise.resolve();
-async function fetchModel(name: string, by = loader, signal?: AbortSignal) {
-  const raw = await fetchPacked(modelFile(name), signal);
-  const made = unpacking.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => {
-    if (signal?.aborted) throw new DOMException('not needed any more', 'AbortError');
-    return by.parseAsync(raw, '');
-  });
-  unpacking = made.catch(() => {});
-  const { scene } = await made;
-  const [, model, kind] = /([^/]+)\.(near|far|open)\.glb$/.exec(name)!;
-  wholeGlass(scene, model, kind === 'far');
-  return scene;
-}
-
-export const joinedName = (model: string) => `with ${model}`;
-
-/** A machine's model with those that belong to it, such as a cabinet's terminal. */
-async function fetchWhole({ hq, with: joined = [] }: HallMachine, kind: 'near' | 'far', signal?: AbortSignal) {
-  const [whole, ...others] = await Promise.all([hq!, ...joined.map(({ model }) => model)]
-    .map((name) => fetchModel(`hq/${name}.${kind}.glb`, kind === 'far' ? farLoader : loader, signal)));
-  others.forEach((other, i) => {
-    const { pos, rotY, screen } = joined[i];
-    const holder = new Group();
-    holder.name = joinedName(joined[i].model);
-    holder.position.set(...pos);
-    holder.rotation.y = rotY;
-    holder.add(other);
-    // The station's picture belongs on one screen only.
-    if (!screen) other.traverse((part) => { if (part.name === 'screen') part.name = 'glass'; });
-    whole.add(holder);
-  });
-  return whole;
-}
 
 /** Glass and glossy plastic, in which one sees the lamps and not only their shine. */
 const SMOOTH = 0.1;
@@ -197,7 +157,7 @@ export class ExactModels {
     if (machine.floor) cover(machine, far);
     const at = stand.getWorldPosition(new Vector3()).add(new Vector3(0, machine.floor ? 1 : 0.3, 0));
     const exact: Exact = {
-      machine, place, stand, far, near: null, stop: null, screen, sharp: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,
+      machine, place, stand, far, near: null, stop: null, screen, sharp: null, second: null, replaced: false, standIn: null, away: null, light: null, lit: null, at,
       box: new Box3().setFromObject(far),
     };
     this.dress(exact, far);
@@ -219,6 +179,7 @@ export class ExactModels {
     this.dropKit(exact.stand);
     exact.lit?.dispose();
     exact.sharp?.dispose();
+    exact.second?.dispose();
     if (machine.station === false) exact.screen?.dispose(); // its own copy
     const picture = pictureOf(machine);
     if (picture) this.shelf.giveBack(picture);
@@ -255,18 +216,21 @@ export class ExactModels {
   }
 
   /** `parts`: one that is taken apart, whose paper is its own. */
-  private dress({ screen, sharp, far, light, place, machine }: Exact, group: Object3D, parts = false) {
+  private dress({ screen, sharp, second, far, light, place, machine }: Exact, group: Object3D, parts = false) {
     const gain = gainOf(place.spec);
     group.traverse((part) => {
       if (!(part instanceof Mesh) || !(part.material instanceof MeshStandardMaterial)) return;
       const { material } = part;
       let glare = 1;
-      if (part.name === 'screen' || part.parent?.name === 'screen') {
+      const name = surfaceName(machine.id, part);
+      const whole = name && (this.live.get(machine) ?? (group === far ? null : sharp) ?? screen);
+      const laid = whole ? surfaceOf(machine.id, name, whole) : null;
+      const picture = laid ? pieceOf(whole as Texture, name!, laid.area) : whole;
+      if (name === 'screen' || (laid && !laid.print)) {
         // The glass stays the model's own; only the picture is lit into it.
-        const picture = this.live.get(machine) ?? (group === far ? null : sharp) ?? screen;
         if (picture) {
-          const [left, top, width, height] = partOn(machine.id, picture);
-          darkOutside(material);
+          const [left, top, width, height] = partOn(machine.id, picture, name!);
+          darkOutside(material, machine.id, laid?.area);
           // The PDP-1's phosphor is pale in daylight, and thin dots of light would drown in it.
           const pale = Math.max(...material.color.toArray());
           if (pale > PALE) material.color.multiplyScalar(PALE / pale);
@@ -276,12 +240,20 @@ export class ExactModels {
           material.emissiveMap = picture;
           material.emissiveIntensity = place.spec.screens * gain;
           // Lamps mirrored in the glass must not hide what one reads there.
-          glare = this.live.has(machine) ? 0.15 : 0.5;
+          glare = this.live.has(machine) ? laid?.glare ?? 0.15 : 0.5;
         }
       }
+      if (part.name === 'screen_b' && second) {
+        darkOutside(material);
+        material.emissive.set('#fff');
+        material.emissiveMap = second;
+        material.emissiveIntensity = place.spec.screens * gain;
+        glare = 0.5;
+      }
       if (!parts && (part.name === 'paper' || material.name === PAPER_PAINT)) {
-        const own = material.userData.own as Texture | null | undefined ?? material.map;
-        const print = this.printed.get(machine);
+        // Null for a model without a picture of its own: the paper is blank again when the printout is gone.
+        const own = 'own' in material.userData ? material.userData.own as Texture | null : material.map;
+        const print = (laid?.print && picture) || this.printed.get(machine);
         material.userData.own = own;
         if (typeof print !== 'function') material.map = print ?? own;
         else if (own) material.map = print(own);
@@ -307,8 +279,8 @@ export class ExactModels {
     else this.dressAll(exact);
   }
 
-  private modelsOf({ machine: { guide }, far, near, standIn }: Exact) {
-    return [far, near, standIn, guide?.own ? guide.root : null].filter((model) => model instanceof Object);
+  private modelsOf({ machine: { guide, paper }, far, near, standIn }: Exact) {
+    return [far, near, standIn, guide?.own ? guide.root : null, paper?.own ? paper.root : null].filter((model) => model instanceof Object);
   }
 
   private dressAll(exact: Exact) { for (const model of this.modelsOf(exact)) this.dress(exact, model); }
@@ -343,6 +315,11 @@ export class ExactModels {
     else if (!this.printed.delete(machine)) return;
     const exact = this.all.find((candidate) => candidate.machine === machine);
     if (exact) this.dressAll(exact);
+  }
+
+  /** What of a machine whoever sits at it looks at, by the name of the part. */
+  seatedAt(machine: HallMachine) {
+    return seatedAt(machine.id, this.live.get(machine) ?? this.poster(machine), this.parts.says(machine)?.on ?? []);
   }
 
   /** The model that stands there now: the near one once it has arrived. */
@@ -428,14 +405,23 @@ export class ExactModels {
     const stop = new AbortController();
     exact.stop = stop;
     const picture = exact.screen ? pictureOf(exact.machine) : null;
+    const other = secondOf(exact.machine);
     Promise.all([
       fetchWhole(exact.machine, 'near', stop.signal),
       picture ? fetchTexture(picture, { repeat: false }).catch(unlit) : null,
-    ]).then(async ([near, sharp]) => {
-      const drop = () => { this.dropKit(near); sharp?.dispose(); exact.sharp = null; };
+      other ? fetchTexture(other, { repeat: false }).catch(unlit) : null,
+    ]).then(async ([near, sharp, second]) => {
+      const drop = () => {
+        this.dropKit(near);
+        sharp?.dispose();
+        second?.dispose();
+        exact.sharp = exact.second = null;
+      };
       // Its room may have been left meanwhile, or the machine itself.
       if (!this.all.includes(exact)) { drop(); return; }
       exact.sharp = sharp;
+      exact.second = second;
+      if (second) second.channel = 2; // the model's third set of coordinates
       this.parts.prepare(near, exact.machine, this.isOn(exact), exact.machine.hq);
       this.dress(exact, near);
       await this.warmed(near, stop.signal);
@@ -469,7 +455,8 @@ export class ExactModels {
     this.dropKit(exact.near as Object3D);
     exact.near = null;
     exact.sharp?.dispose();
-    exact.sharp = null;
+    exact.second?.dispose();
+    exact.sharp = exact.second = null;
   }
 
   /** The parts of a machine that opens, lit like the machine itself. */
@@ -579,6 +566,7 @@ export class ExactModels {
     for (const exact of this.all) {
       exact.lit?.dispose();
       exact.sharp?.dispose();
+      exact.second?.dispose();
       if (exact.machine.station === false) exact.screen?.dispose(); // its own copy
       disposeTree(exact.stand);
     }

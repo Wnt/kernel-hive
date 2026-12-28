@@ -65,7 +65,7 @@ set tto 7b
 set dz lines=8
 set dz 7b
 att dz $PORT
-set cpu idle=32v
+set cpu idle=quasijarus
 load -o $ASSETS/media/boot42 0
 d r10 9
 d r11 0
@@ -74,9 +74,18 @@ expect "login: " echo KHBOOTREADY; go
 run 2
 CONF
 
-# The museum surface: one xterm on the DZ line. `telnet -E` is deliberate: it
-# drops one line of chrome AND removes the `^]` escape, so a visitor cannot
-# fall out of the exhibit into a telnet command prompt.
+# The line to the DZ11. `telnet -E` removes the `^]` escape, so a visitor cannot
+# fall out of the exhibit into a telnet command prompt. telnet and SIMH both greet
+# the caller; those lines are not the VAX's, so the screen is wiped once, when the
+# launcher has seen them arrive (work/greeted).
+rm -f "$WORK/greeted"
+cat >"$WORK/line.sh" <<LINE
+#!/bin/sh
+(until [ -e $WORK/greeted ]; do sleep 0.1; done; printf '\033[H\033[2J\033[3J') &
+exec telnet -E 127.0.0.1 $PORT
+LINE
+chmod 0755 "$WORK/line.sh"
+
 # The museum surface: one xterm on the DZ line. No window manager runs, so
 # xterm maps itself at exactly this size and offset and the rest of the root
 # window stays black. 80x24 is not a taste call — 4.3BSD's termcap `vt100` is
@@ -97,6 +106,6 @@ export KH_TERM_CLIENT_CMD="exec xterm -display '${SH_X11_DISPLAY}' \
 -bg black -fg '#33ff66' -cr '#33ff66' -b 0 -bw 0 +sb \
 -title '4.3BSD console' -xrm 'xterm*backarrowKey: false' \
 -xrm 'xterm*metaSendsEscape: true' \
--e telnet -E 127.0.0.1 ${PORT}"
+-e $WORK/line.sh"
 
 exec "$WORK/shared-terminal-runtime.sh"

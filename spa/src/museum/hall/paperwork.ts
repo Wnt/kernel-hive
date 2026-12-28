@@ -2,18 +2,21 @@
 // its printer stands, and the visitor can take the last printout in hand like a paper guide
 // (manuals.ts). There is one of each machine, so everybody sees the same paper.
 import {
-  Box3, BoxGeometry, CanvasTexture, Group, Matrix4, Mesh, SRGBColorSpace, Vector3, type Object3D, type Texture,
+  Box3, BoxGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3,
+  type BufferGeometry, type Material, type Object3D, type Texture,
 } from 'three';
-import { joinedName, type ExactModels } from './exact';
+import { DESK, type ExactModels } from './exact';
+import { joinedName } from './wholeModel';
 import { drawForm, STEP } from './forms';
 import { FURNITURE } from './guest';
 import { TIGHT } from './lean';
-import { MACHINE_PRINTERS, type ConsolePrinter, type MachinePrinter, type RollPrinter } from './machinePrinters';
+import { MACHINE_PRINTERS, type ConsolePrinter, type DeskPrinter, type MachinePrinter, type RollPrinter } from './machinePrinters';
 import type { HallMachine, Place } from './place';
 import {
   asFarAsPrinted, blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, penFor, PITCH, sheetOf, wordsOf, type Block,
 } from './printout';
-import type { Leaf, Whereabouts } from './sheet';
+import { sheetShape, type Leaf, type Whereabouts } from './sheet';
+import { inSight } from './shown';
 import { pocket, written } from '../pocket';
 
 /** The machines' name for the paper that lies out of them. */
@@ -23,6 +26,8 @@ const MOST = 4096;
 const RUN_OUT = 4;
 /** A console types so many lines a second, or faster when much is waiting, and is drawn anew so often. */
 const [LINES_S, CATCH_UP_S, DRAW_S] = [6, 4, 0.2];
+/** So long a sheet falls into its tray. */
+const FALL_S = 0.5;
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flat = (picture: CanvasTexture) => {
   picture.colorSpace = SRGBColorSpace;
@@ -48,21 +53,41 @@ export function grownBy(old: string[], now: string[]): number {
   return now.length;
 }
 
+/** Seconds that a console takes for so many lines (`move` below). */
+const typingTime = (lines: number) => {
+  const many = LINES_S * CATCH_UP_S;
+  return Math.min(lines, many) / LINES_S + CATCH_UP_S * Math.log(Math.max(1, lines / many));
+};
+
 /** One printer's paper. */
 abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
   protected machine: HallMachine | null = null;
   protected leaves: Leaf[] = [];
   protected id = '';
+  /** Seconds that the printer still works, for those who hear it (useMachinePrints.ts). */
+  protected works = 0;
 
-  constructor(readonly printer: Printer, protected exact: ExactModels, private redraw: () => void) {}
+  constructor(readonly printer: Printer, protected exact: ExactModels, protected redraw: () => void) {}
 
   /** What to draw a line round, and to lay a hand on. */
   protected abstract get sheet(): Object3D | null;
   /** The picture on it, for exact.ts; null leaves the model its own. */
   protected abstract get picture(): Texture | ((own: Texture) => Texture) | null;
   abstract show(id: string, printed: Printout, fresh: boolean): void;
-  /** True while something still comes out. */
-  abstract update(dt: number): boolean;
+  /** True while paper moves for somebody to see. Lines that are typed on it are only drawn anew. */
+  protected abstract move(dt: number): boolean;
+
+  update(dt: number): boolean {
+    this.works = Math.max(0, this.works - dt);
+    return this.move(dt);
+  }
+
+  /** Where the printer stands that prints now; null when it is at rest. */
+  get printing(): Vector3 | null {
+    return this.works > 0 && this.sheet ? new Box3().setFromObject(this.sheet).getCenter(new Vector3()) : null;
+  }
+
+  protected get seen() { return this.sheet !== null && inSight(this.sheet); }
   /** The machine was started anew: what it printed is gone. */
   abstract clear(): void;
 
@@ -95,7 +120,7 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
     root.matrix.copy(machine.holder.matrixWorld).invert().multiply(new Matrix4().makeTranslation(middle));
     machine.holder.add(root);
     root.updateMatrixWorld(true);
-    machine.paper = { root, target, shapes: () => (this.sheet ? [this.sheet] : []) };
+    machine.paper = { root, target, shapes: () => (this.sheet ? [this.sheet] : []), own: this.printer.kind === 'desk' };
   }
 
   private withdraw() {
@@ -162,7 +187,7 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
 interface Roll { picture: CanvasTexture; long: number; at: number }
 
 /** Paper that runs out of a slot, or lies in a tray. */
-class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
+class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter | DeskPrinter>> {
   private roll: Roll | null = null;
 
   protected override get away() { return pocket.has(`${this.printer.station}/${this.id}`); }
@@ -178,7 +203,10 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     const old = this.roll;
     if (this.away) this.roll = null;
     this.leaves = this.leavesOf(id, blocks, files);
+    this.works = 0;
     this.roll = printer.kind === 'roll' ? this.runOut(blocks, printer, fresh && !still()) : this.lie(blocks[blocks.length - 1]);
+    // Whoever wants no motion still hears it.
+    if (fresh) this.works = printer.kind === 'roll' ? (this.roll.long - printer.out) / (printer.speed * 100) : FALL_S;
     pictures?.forEach((picture) => picture.close());
     this.place();
     this.offer();
@@ -228,17 +256,17 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     picture.offset.set(0, this.top(this.roll, this.printer) / long);
   }
 
-  update(dt: number): boolean {
+  protected move(dt: number): boolean {
     const { roll, printer } = this;
     if (!roll || printer.kind !== 'roll' || roll.at >= roll.long) return false;
     roll.at = Math.min(roll.long, roll.at + printer.speed * 100 * dt);
     this.place();
-    return true;
+    return this.seen;
   }
 
   clear() {
     const { roll } = this;
-    [this.roll, this.leaves] = [null, []];
+    [this.roll, this.leaves, this.works] = [null, [], 0];
     this.offer();
     roll?.picture.dispose();
   }
@@ -326,27 +354,106 @@ class ConsolePaper extends Paper<ConsolePrinter> {
     this.lines = lines;
     this.fed = was + grown - lines.length;
     this.typed = fresh && !still() ? Math.max(0, lines.length - grown - waiting) : lines.length;
+    if (fresh) this.works = typingTime(still() ? grown : lines.length - this.typed);
     this.leaves = this.leavesOf(id, blocksOf(printed, this.printer.form));
     this.type();
     this.offer();
   }
 
-  update(dt: number): boolean {
+  protected move(dt: number): boolean {
     const left = this.lines.length - this.typed;
     if (left <= 0) return false;
     this.typed = Math.min(this.lines.length, this.typed + Math.max(LINES_S, left / CATCH_UP_S) * dt);
     this.waited += dt;
-    if (Math.floor(this.typed) === this.drawn || (this.waited < DRAW_S && this.typed < this.lines.length)) return true;
+    if (Math.floor(this.typed) === this.drawn || (this.waited < DRAW_S && this.typed < this.lines.length)) return false;
     this.waited = 0;
     this.type();
-    return true;
+    if (this.seen) this.redraw();
+    return false;
   }
 
   clear() {
-    [this.lines, this.leaves, this.typed] = [[], [], 0];
+    [this.lines, this.leaves, this.typed, this.works] = [[], [], 0, 0];
     this.offer();
     this.made?.picture.dispose();
     this.made = null;
+  }
+}
+
+/** Millimetres a listing of folded forms is thick, and the forms' hundredths of an inch in metres. */
+const PILE = 9;
+const INCH = 0.000254;
+
+/** A listing that somebody brought and laid on the table: a pile of folded forms with the first on top. */
+class DeskPaper extends Paper<DeskPrinter> {
+  private pile: Group | null = null;
+  private top: CanvasTexture | null = null;
+
+  protected override get away() { return pocket.has(`${this.printer.station}/${this.id}`); }
+  protected get sheet() { return this.pile; }
+  protected get picture() { return this.top; }
+
+  show(id: string, printed: Printout) {
+    if (typeof printed !== 'string') return;
+    const { printer: { form } } = this;
+    const blocks = blocksOf(printed, form);
+    if (!blocks.length) return;
+    const old = this.top;
+    this.leaves = this.leavesOf(id, blocks);
+    const pen = penFor(FAR, Math.round((FAR * form.page!) / form.roll));
+    pen.scale(FAR / form.roll, FAR / form.roll);
+    drawForm(pen, form, 0, form.page!);
+    drawBlock(pen, blocks[0], form, (form.roll - form.line) / 2, 0, 0.6);
+    this.top = flat(new CanvasTexture(pen.canvas));
+    this.offer();
+    old?.dispose();
+  }
+
+  protected override offer() {
+    const { machine, printer: { at, turn, form } } = this;
+    if (machine && !this.pile && this.leaves.length && !this.away) {
+      const [wide, deep, high] = [form.roll * INCH, form.page! * INCH, PILE / 1000];
+      const under = new Mesh(new BoxGeometry(wide, high, deep), new MeshStandardMaterial({ color: '#5b5850', roughness: 1 }));
+      const top = new Mesh(sheetShape(wide, deep), new MeshStandardMaterial({ roughness: 0.9 }));
+      top.name = PAPER;
+      top.rotation.x = -Math.PI / 2;
+      top.position.y = high / 2 + 0.0003;
+      this.pile = new Group().add(under, top);
+      this.pile.position.set(at[0], DESK + at[1] + high / 2, at[2]);
+      this.pile.rotation.y = turn;
+      machine.holder.add(this.pile);
+      this.pile.updateWorldMatrix(true, true);
+    }
+    super.offer();
+    if (!this.pile || !machine) return;
+    if (!machine.paper) { this.clearPile(); return; }
+    const { root } = machine.paper;
+    if (this.pile.parent !== root) root.attach(this.pile);
+    this.exact.relight(machine);
+  }
+
+  private clearPile() {
+    this.pile?.traverse((part) => {
+      if (!(part instanceof Mesh)) return;
+      (part.geometry as BufferGeometry).dispose();
+      (part.material as Material).dispose();
+    });
+    this.pile?.removeFromParent();
+    this.pile = null;
+  }
+
+  override forget(place: Place) {
+    if (this.machine && place.machines.includes(this.machine)) this.clearPile();
+    super.forget(place);
+  }
+
+  protected move() { return false; }
+
+  clear() {
+    const { top } = this;
+    [this.top, this.leaves] = [null, []];
+    this.offer();
+    top?.dispose();
   }
 }
 
@@ -357,7 +464,8 @@ export class Paperwork {
   constructor(exact: ExactModels, private lend: Lend, redraw: () => void) {
     this.ending = pocket.subscribe(() => { for (const paper of this.papers) paper.look(); });
     this.papers = MACHINE_PRINTERS.map((printer) => (
-      printer.kind === 'console' ? new ConsolePaper(printer, exact, redraw) : new LoosePaper(printer, exact, redraw)));
+      printer.kind === 'console' ? new ConsolePaper(printer, exact, redraw)
+        : printer.kind === 'desk' ? new DeskPaper(printer, exact, redraw) : new LoosePaper(printer, exact, redraw)));
   }
 
   private of(station: string) { return this.papers.find(({ printer }) => printer.station === station); }
@@ -368,6 +476,9 @@ export class Paperwork {
   show(station: string, id: string, printed: Printout, fresh: boolean) { this.of(station)?.show(id, printed, fresh); }
 
   clear(station: string) { this.of(station)?.clear(); }
+
+  /** Where a station's printer stands while it prints. */
+  printing(station: string) { return this.of(station)?.printing ?? null; }
 
   take(machine: HallMachine | null): boolean {
     return machine !== null && this.papers.some((paper) => paper.take(machine, this.lend, paper.printer.kind === 'console'));

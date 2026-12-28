@@ -7,13 +7,13 @@
   "listing": {
     "state": "hidden",
     "since": "2026-12-28",
-    "reason": "Waits for its first golden on labhost and for the hall, where it takes the place of the Onyx that is only looked at."
+    "reason": "The hall is not joined to it yet: the exact model onyx2 stands there as an exhibit."
   },
   "enabled": true,
   "build": {
     "rows": [
       {
-        "order": 153,
+        "order": 155,
         "prelude": "",
         "value": {
           "key": "onyx2",
@@ -46,14 +46,14 @@
     }
   },
   "render": {
-    "signalOrder": 153,
-    "stationsManifestOrder": 153,
+    "signalOrder": 155,
+    "stationsManifestOrder": 155,
     "stationsManifestPrelude": "\n# onyx2 — SGI Onyx2 (1996) with IRIX 6.5.30, contained: Iris from Wnt/iris branch onyx2. Hidden.\n",
     "bringUpGroup": 8,
-    "bindingOrder": 159,
+    "bindingOrder": 162,
     "bindingPrelude": "",
     "bindingComment": "ideal: the Onyx2 rack with SGI's 20-inch monitor",
-    "goldenOrder": 153
+    "goldenOrder": 155
   },
   "stream": {
     "transport": "streamhost",
@@ -97,7 +97,7 @@
       "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/onyx2/signaling.json",
       "SH_CERT_ROTATE_DAYS": "10"
     },
-    "bringUpOrder": 159,
+    "bringUpOrder": 162,
     "x11": {
       "display": ":251",
       "geometry": "1280x1024x32",
@@ -184,7 +184,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "Wnt/iris branch onyx2 @ 63c16771",
+    "version": "Wnt/iris branch onyx2 @ ae010a1d",
     "source": "scripts/build-guests/emulators/build-iris-onyx2.sh (features lightning,jitv2,gpujit,idle-pause, x86-64-v3), staged by scripts/build-guests/tiles/onyx2.sh",
     "driver": "SGI Onyx2 (onyx2_ip27)"
   },
