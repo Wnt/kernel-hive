@@ -30,7 +30,7 @@
       "heading": "Chat with HiveBot",
       "blocks": [
         {
-          "p": "HiveBot is the museum's chat robot. The dark blue window called ICQ is a chat line to it. Never mind the lines already there. If it is covered, click ICQ in the bottom row."
+          "p": "HiveBot is the museum's chat robot. The dark blue window ICQ is a chat line to it. It may show old lines. If it is covered, click ICQ at the bottom."
         },
         {
           "steps": [
@@ -102,8 +102,8 @@
           "steps": [
             "Click Start, then Fax. A window opens.",
             "It shows a list of names with numbers. Type 1, for HP Printer, and press Enter.",
-            "Type your letter. Press Enter after each line.",
-            "On a line of its own type a full stop, the . key, and press Enter. The call begins."
+            "Type your letter. Press Enter after each line. The next step begins the call.",
+            "On a line of its own type a full stop, the . key, and press Enter."
           ]
         },
         {
