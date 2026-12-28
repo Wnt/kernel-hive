@@ -62,6 +62,7 @@
  "icl": {"wave": 3, "lamps": ["cd", "tape", "fd0"], "opens": ["door_front", "tray_cd", "flap_fd0"], "ask": "the tray and the flap are behind door_front, which slides down first; lamp colours are an ESTIMATE"},
  "icl_mon": {"wave": 3, "lamps": ["monitor"], "opens": [], "ask": "lamp colour is an ESTIMATE"},
  "icl_set": {"wave": 3, "lamps": ["num", "caps", "scroll"], "opens": [], "ask": ""},
+ "hp370": {"wave": 3, "lamps": ["power", "hd", "monitor"], "opens": [], "ask": "lamp colours when lit are an ESTIMATE"},
  "tt030": {"wave": 3, "lamps": ["power", "fd0", "hd", "monitor"], "opens": ["flap_fd0"], "ask": "colours of fd0 and hd are an ESTIMATE"},
  "atarist": {"wave": 3, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0"], "ask": ""},
  "atari800xl": {"wave": 3, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "flap_cartridge", "flap_cartridge2"], "ask": ""},
