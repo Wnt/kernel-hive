@@ -227,7 +227,7 @@ def main():
             "ssh_port": "host TCP port fwd to guest sshd :22, or null",
             "exec_port": "port for REAL captured exec (ssh port or warpd port), or null",
             "exec_host": "host 'labctl exec' dials for this tile (warpd_e: GEXEC_HOST), or null=127.0.0.1",
-            "exec_kind": "ssh | warpd_e | serial_e | null — how 'labctl exec' reaches this tile",
+            "exec_kind": "ssh | sh_tcp | warpd_e | qga | serial_e | … | null — how 'labctl exec' reaches this tile",
             "exec_shell": "sh — the guest login shell spells the exit code $? (telnet_unix_e); "
             "absent/null means csh's $status, which is the sunos414 default",
             "exec_subshell": "true — run the command in a ( ) subshell (telnet_unix_e), so a bare "

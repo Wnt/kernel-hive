@@ -113,6 +113,15 @@ def exec_raw(argv):
         except shexec.ChannelError as err:
             die("exec: %s" % err, shexec.RC_CHANNEL)
         sys.exit(shexec.finish(shexec.run(c.get("exec_host") or "127.0.0.1", port, token, cmdline, timeout)))
+    if kind == "qga":
+        # win11: QEMU's guest agent on <dir>/qga.sock, so no port and no network.
+        # Runs as SYSTEM in session 0. Extra argv passes through (--timeout).
+        import qgaexec
+
+        timeout = qgaexec.DEFAULT_TIMEOUT
+        if "--timeout" in argv[2:]:
+            timeout = float(argv[argv.index("--timeout") + 1])
+        sys.exit(qgaexec.finish(qgaexec.run(c["dir"], cmdline, timeout)))
     if kind == "warpd_e" and port:
         # real captured exec over warpd's 'E' verb (gexec.py frames the reply and
         # exits with the guest's exit code). exec_host tells gexec.py where warpd

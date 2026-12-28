@@ -239,12 +239,19 @@ hard way:
   so nothing measures boot. On an encrypted image, dropping the TPM would boot
   straight into a recovery-key prompt.
 
-## Not wired yet
+## The exec channel
 
-`labctl` has no `qga` exec kind, so `labctl exec win11` does not work even though
-the guest agent is live on `qga.sock`. Use `labctl sh` (blind) or talk to the
-socket directly. Adding a `qga` exec kind would give this station a real captured
-stdout channel.
+`labctl exec win11 "<cmd>"` (`exec_kind: qga`) runs one `cmd.exe` command line
+through QEMU's guest agent on `<station dir>/qga.sock` and returns its output,
+stderr included, and its exit code. The client is
+[`scripts/labctl.d/qgaexec.py`](../../scripts/labctl.d/qgaexec.py). Nothing was added
+to the guest: the agent is a service, so it runs in the checkpoint and after a cold boot.
+
+- It runs as `SYSTEM` in session 0. A program with a window does not show on the desktop.
+- One line of at most 1,000 bytes. For PowerShell, use `powershell -EncodedCommand`.
+- The command and its output pass through `C:\Windows\Temp\khx-*`, deleted at the end
+  of the call. A program left in the background keeps its file until it ends.
+- The socket serves one client at a time; a second one waits up to 25 s, then gets 125.
 
 ---
 
