@@ -5,7 +5,7 @@ gives page, author and licence), `muut/kuvat/pdp1/`, `ehdokkaat/kuvat/`.
 
 **What it is.** The restored PDP-1 of the Computer History Museum: four bays with the console at the end, console typewriter on a table, Type 30 display with
 light pen. Main photos: `vasen.jpg` (V), `oikea.jpg` (O), `ohjauspaneeli.jpg` (P), `ehdokkaat/kuvat/pdp1-a-960.jpg` (A), `type30-45257.jpg`, `type30-67814.jpg`,
-`type30-23816.jpg` (T). Left out: chairs, books, amplifier, oscilloscope, the museum's other tables. Kept: the blue holder with tapes on the punch panel.
+`type30-23816.jpg` (T). Left out: chairs, books, amplifier, oscilloscope, the museum's other tables. Kept: the blue holder with eight folded tapes on the punch panel, six yellow and a white one at each end with printed arrows. The museum's tapes have their names written down the front; here the first four carry the names of the station's own four tapes, in a hand drawn for the model.
 
 **Second look, 23 December 2026.** 27 more colour photos of the same machine (Wikimedia Commons) were laid beside the model. Changed after them: the typewriter,
 the light pen (122 of metal in two thicknesses, black sleeve, lead in a loop: `PDP-1 light pen`), the DEC plate (`PDP-1 (2634996629)`) and the punch slot. Operator panel,
@@ -90,6 +90,8 @@ F17, figures 5-1 and 5-3 and pages 5-3 to 5-11, explain every lamp. All stand da
 | `lever_ad_2..17`, `lever_tw_0..17` | ADDRESS (2 to 5 its extension) and TEST WORD, up is on. All down; the photo's machine has two of the ADDRESS switches up, and the station raises those its program is started with | F17 p. 5-6, P | SEEN, angle SCALED |
 | `button_start`, `_stop`, `_continue`, `_examine`, `_deposit`, `_read_in` | levers of the ledge that spring back; DEPOSIT is lifted by 12 degrees, the others pressed down by 18 | the PiDP-1 project's own panel | way as there, angle ESTIMATE |
 | `paper` | the page in the typewriter, 216 wide and 282 long from the line typed last upwards: the station's picture of it lies there. Letter paper, bent back from 30 to 72 degrees off the vertical | | ESTIMATE; no photo here shows a page written on |
+
+`button_tape_1..4` are the first four paper tapes in the holder: Spacewar!, Minskytron, Snowflake and Expensive Typewriter. One lifts 26 mm and falls back, and the hall sends what F1 to F4 send. Which name stands on which tape, the size of the writing and the place of the arrows are ESTIMATES.
 
 Not made to move: POWER, and READER and TAPE FEED on the ledge, which do nothing in the station. The lamps in the window of the display table are drawn, dark.
 

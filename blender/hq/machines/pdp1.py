@@ -70,7 +70,7 @@ def build(a, arts):
     for z in (lay.S1, lay.S2, lay.S3, lay.SHELF[3] + 0.5):
         front += con.seam(m, z)
     panels["panel_header"] = out("console", con.header(m, arts), (0, 0, 1680), (0, -180, 0))
-    panels["panel_punch_left"] = out("console", left + con.rack(m), (0, 0, 1450), (0, -180, 0))
+    panels["panel_punch_left"] = out("console", left + con.rack(m, arts), (0, 0, 1450), (0, -180, 0))
     panels["panel_punch_right"] = out("console", right, (280, 0, 1450), (0, -180, 0))
     panels["panel_low"] = out("console", blue, (0, 0, 420), (0, -180, 0))
     tables, more = desk.display_table(m, arts)

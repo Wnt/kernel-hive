@@ -5,6 +5,7 @@ import os
 
 import art
 from art import Image
+from machines import handwritten as pen
 from machines import pdp1_layout as lay
 
 FONTS = os.environ.get("HQ_FONTS", "")
@@ -305,10 +306,37 @@ def keycap(w, h, items, k, ink, ground):
     return im.resize((round(w * k), round(h * k)), Image.LANCZOS)
 
 
+def tape(i, k):
+    """The front of the i-th folded tape in the holder, laid down with its top end to the left: the holes that drive it, its folds and what is
+    written on it. The two at the ends are white leaders printed with an arrow and TOP."""
+    q = k * 3
+    white, name = i in (0, 7), lay.TAPES.get(i)
+    long, wide = lay.TAPE
+    ground = rgb(FLAT["pd_tape2" if white else "pd_tape"][0])
+    im = Image.new("RGB", (round(long * q), round(wide * q)), ground)
+    d = art.ImageDraw.Draw(im)
+    hole = tuple(round(c * 0.42) for c in ground)
+    for n in range(int(long / 2.54)):  # ten to the inch, off the middle: three tracks lie on one side of them and five on the other
+        x, y = (n + 0.5) * 2.54, 9.9
+        d.ellipse([c * q for c in (x - 0.58, y - 0.58, x + 0.58, y + 0.58)], fill=hole)
+    fold = tuple(round(c * 0.86) for c in ground)
+    d.rectangle((62 * q, 0, 62.5 * q, wide * q), fill=fold)
+    ink = (44, 46, 58)
+    if white:
+        for x in (184,) if name else (70, 184):
+            line = [(x, 12.7), (x + 6, 8.4), (x + 6, 10.9), (x + 17, 10.9), (x + 17, 14.5), (x + 6, 14.5), (x + 6, 17), (x, 12.7)]
+            d.line([(a * q, b * q) for a, b in line], fill=ink, width=round(0.5 * q), joint="curve")
+            spaced(d, x + 21, 12.7, "TOP", 5.0, None, ink, q, "l", "Barlow-Medium.ttf")
+    if name:
+        cap = min(12.0, 176 / pen.width(name))
+        pen.write(im, name, 40 * q, 19.6 * q, cap * q, (38, 40, 62), 1.15 * q, i)
+    return im.resize((round(long * k), round(wide * k)), Image.LANCZOS)
+
+
 def artwork(a):
     from machines import pdp1_typewriter as tw
 
-    W, HH = 2048, 2560
+    W, HH = 2048, 3072
     sheet = Image.new("RGB", (W, HH), (120, 120, 120))
     shine = Image.new("RGB", (W, HH), (255, 140, 0))
     out = {}
@@ -329,6 +357,8 @@ def artwork(a):
     add("window", display_window(150, 62, 2.6), 1356, 1488, 0.25, 0.0)
     add("brushed", brushed(512, 256), 1356, 1660, 0.36, 0.62)
     add("turned", turned(128), 1612, 1336, 0.3, 0.8)
+    for i in range(8):
+        add(f"tape_{i}", tape(i, 4.2), 4 + 1012 * (i % 2), 2590 + 114 * (i // 2), 0.8, 0.0)
     # typewriter keys
     white = (225, 222, 212)
     ink_on = rgb(FLAT["pd_key"][0])
