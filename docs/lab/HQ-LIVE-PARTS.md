@@ -70,6 +70,12 @@ the emulated machine holds, such as the motor line of a floppy drive, read over 
 `ITEM`. Try a value first: while the machine reads a disk, `ITEM :fdc:0:35dd/0/m_mon` has to change. An emulator
 needs no new build for it, but only the first element of an array can be read.
 
+An emulator that tells nothing of its drives (Previous, es40, PCE) still moves the place at which it reads
+the file of a disk. `SH_DISK_LAMPS=hd=disk.dd cd=os.iso` names those files by the end of their path, and the streamhost
+follows them (`streamhost/streamhost/src/disk_lamps.rs`) in the process of `SH_IDLE_PAUSE_PIDFILE`: the lamp is lit while the place
+moves, and the way of a hard disk's arm goes to its sound. Look first whether `pos` in `/proc/<pid>/fdinfo/<fd>` moves while
+the machine reads: an emulator that uses `pread` leaves it where it is.
+
 The console of the PDP-11/70 shows the processor that Open SIMH simulates inside the QEMU guest: `run`, `master`,
 `kernel`, `super`, `user`, `address_<n>` and `data_<n>`, on a station with `SH_SIMH_PANEL` (`simh_panel.rs`). They are
 read from the guest's memory, at addresses that the golden settles. After a new golden, print the line again with
