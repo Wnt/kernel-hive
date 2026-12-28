@@ -29,11 +29,12 @@ def set_years(parts, entries):
     parts: the machines of each part, the entrance hall first, as cook.py wrote them.
     A station that has left the lineup keeps its year: the page leaves it out.
     """
+    placed = {entry["id"] for entry in entries if "room" in entry}  # by hand
     years = {entry["id"]: year_of(entry) for entry in entries}
     moved = []
     for room, machines in enumerate(parts, -1):
         for machine in machines:
             baked, machine["year"] = machine["year"], years.get(machine["id"], machine["year"])
-            if room >= 0 and machine["id"] in years and room != room_of(machine["year"]):
+            if room >= 0 and machine["id"] in years and machine["id"] not in placed and room != room_of(machine["year"]):
                 moved.append((machine["id"], baked, machine["year"]))
     return moved
