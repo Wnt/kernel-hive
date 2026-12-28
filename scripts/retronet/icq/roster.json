@@ -236,6 +236,13 @@
       "client": "pidgin",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "blade1000",
+      "uin": "31000",
+      "nick": "blade1000",
+      "client": "gaim0599",
+      "onboarded": true
     }
   ]
 }
