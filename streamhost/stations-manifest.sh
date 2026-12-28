@@ -1182,7 +1182,7 @@ emit lisa \
 # Manager desktop, host-native MAME dn3500 pinned to 0.276.
 emit domainos \
   --tile domainos --udp 54192 --x11 --x11-display :92 --capture shm \
-  --pointer none --input-backend mamesock --fps 60 --x11-runtime-file \
+  --pointer abs --input-backend mamesock --fps 60 --x11-runtime-file \
   "$T/mame-native/x11-runtime.sh" --aux-file "$T/domainos/domainos.keymap" \
   --env-append-file "$T/domainos/station.env.fixture"
 

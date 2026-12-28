@@ -13,7 +13,7 @@ way: it has no boot-menu program of its own, and the exhibit is the vendor's
 own **Display Manager**, driven by function keys, not a typed command.
 
 **The Machine:** Domain/OS's Display Manager (DM) has no overlapping-window
-manager and, on this station, no working pointer — function keys ARE the
+manager — function keys ARE the
 interaction. `F1` opens a `Command:` bar at the bottom of the screen where a
 visitor can start a shell pad (`cp /com/sh`) or a live process display
 (`cp /com/pst`); `F11` aborts back to input; `F6` clears the command line;
@@ -93,29 +93,46 @@ under §Open, so `\` `|` `{` `}` `<` `@` `#` `%` `*` `)` were not seen as
 themselves and are not proven either way. Evidence:
 `/data/vms/streamhost/stations/domainos/evidence/physical-charmap-2026-10-05/`.
 
+**The Apollo's own keys (2026-12-28).** On a double key the lower word is the plain
+press and the upper one needs Shift: F1 is CMD and Shift+F1 opens a SHELL, F11 is
+EXIT. `mame-apollo-kbd-mouse-keys.patch` gives the emulator what it had no field
+for, and the keymap puts it on scancodes no PC key uses: F0 to F9 on `0x64` to
+`0x6d`, DELETE on `0x6e`. The number pad types digits. Seen on the picture: the pad,
+its Enter, DELETE, and `` \ | ` ~ ' " ! @ # ^ : [ ] ``. F0 to F9 have not been seen
+to do anything yet. `0x2b` is now the backslash key; before, it typed `#` and `'`.
+
 MAME names Backspace, Tab and Return all `"Unnamed Key"` on this driver, so
 the daemon's name-only KEY lookup sent Backspace for every Enter — fixed by
 `mame-ctlsock-field-token.patch` plus the `name#KEYCODE_TOKEN` field specs in
 `scripts/dev/mame-keymap.py` (see §Traps).
 
 ## §Pointer
-`stream.pointer.transport` is `none`, exactly as `apple2e` and `samcoupe`
-ship — but here the cause is **proven, not suspected**, and the next step is
-known. In `apollo_kbd.cpp`, `kbd_scan_timer()` only calls `read_mouse()` when
-`m_mode != KBD_MODE_0_COMPATIBILITY`; a gdb `dprintf` on
-`apollo_kbd_device::set_mode` recorded **zero** hits across a full boot,
-login and mouse-count burst, so the emulated keyboard never leaves
-compatibility mode and the mouse ports are never sampled. The ctlsock module
-applies pointer counts correctly (`STAT` shows them) — nothing moves because
-nothing is read. The unlock, read out of `rcv_complete()`: Domain/OS must
-send the keyboard the two bytes `0xFF 0x01` to reach
-`KBD_MODE_1_KEYSTATE`; `read_mouse()` then self-promotes to
-`KBD_MODE_2_RELATIVE_CURSOR_CONTROL` on the first motion. A likely trigger is
-the DM's own pointer init, which never runs on this disk — the DM prints
-`(CMDF) user_data/startup_dm.191 - name not found` on every boot. **Next
-step**: find or compose a `startup_dm` that completes the DM's own pointer
-init, or send `0xFF 0x01` directly from the daemon before handing off to the
-guest.
+Absolute since 2026-12-28. The visitor's place is stated as `MOVEA`, and the
+ctlsock module sends mouse counts until the guest's own cursor is there. It takes
+three things, all in the station's binary or fixture:
+
+- **The mouse packets.** `apollo_kbd.cpp` read the mouse only outside
+  compatibility mode, and Domain/OS never leaves that mode. The packet for it
+  (`0xdf`, buttons, dx, dy) was already written and never sent;
+  `mame-apollo-kbd-mouse-keys.patch` removes the gate. One packet each 50 ms: that
+  is the 1200-baud line, not the emulator.
+- **Where the cursor is.** The Display Manager keeps it in main memory, x then y,
+  16-bit big-endian, at `0x119FA4` from the start of RAM. The number belongs to the
+  golden: after a new disk or a cold boot, find it again. `SAVEST` with the cursor
+  in six known places, unpack the files (32-byte header, then zlib) and look for the
+  one word that follows; MAME keeps RAM as little-endian 32-bit words, so x reads
+  at `0x119FA6`. `CUR` on the control socket shows what the module reads.
+- **The acceleration.** u counts in a packet move the cursor u + u²/10 pixels.
+  `MAME_CTL_ACCEL` (`mame-ctlsock-accel.patch`) sizes each step by the inverse. With
+  the one learned gain the loop had before, the cursor ran from edge to edge.
+
+Measured on the published picture, eleven targets: the arrow's tip is within 1 px,
+except where the guest itself stops it (7 px from the left edge, 14 px from the
+bottom). A move across the screen takes about half a second.
+
+Left drag on a window's edge or corner resizes it. The middle button brings the
+window to the front. The right button switched the pad's Hold mode on in the one
+place it was tried.
 
 ## §Traps
 Three walls this station cost, and their fixes:
@@ -236,12 +253,9 @@ then Return. They replace a `demoProgram` that typed the same lines without
   station's 0.838, below its own speed, so these runs do not measure the lead.
   Nothing was shipped: the live binary and env are unchanged. Evidence:
   `/data/vms/streamhost/stations/domainos/evidence/shift-lead-2026-10-04/`.
-- **No charMap**: the keyboard answers as a US one on this build (§Keyboard,
-  2026-10-05). The Shift losses above leave `\ | { } < @ # % * )` unproven.
+- **No charMap**: the keyboard answers as a US one (§Keyboard).
 - **`labctl type` does not reach this guest**: its text goes in as one `POST`,
   and nothing arrives. Single key edges (`KEY`, as the daemon sends them) work.
-- **Pointer**: proven root cause, proven unlock mechanism, not yet
-  implemented — see §Pointer above.
 - **Clock, and the disk's shelf life**: the guest's calendar reads a day in 2003
   (a side effect of the CALENDAR-halt fix in §Traps) and shows in the process
   display — cosmetic. What is not cosmetic is that a composed disk's CALENDAR
@@ -277,7 +291,6 @@ then Return. They replace a `demoProgram` that typed the same lines without
 - Keyboard: verified on the framebuffer at 180 ms/edge pacing, byte-perfect;
   the DEC-style shifted number row and the missing `@`/`^` keys are
   documented above, not yet reflected in a fleet-wide keymap change.
-- Pointer: OPEN, ships keyboard-only, `pointer.transport: "none"`, cause and
-  unlock both proven (see §Pointer).
+- Pointer: absolute since 2026-12-28 (see §Pointer).
 - Checkpoint: mechanism proven, capture pending the parallel checkpoint
   stream — see §Checkpoint.
