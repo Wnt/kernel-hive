@@ -25,10 +25,10 @@ export type PcFamily =
 // Menu keys ride the base row: the Win key arrived with Windows 95.
 const WINDOWS: KeyboardProfile = {
   family: 'windows',
-  rows: [NAV, [...MODS, tap('win', 'Win', XK.Super_L, { hint: 'Windows key — the Start menu' }), tap('menu', 'Menu', XK.Menu, { hint: 'Menu key — the context menu' })]],
+  rows: [NAV, [...MODS, tap('win', 'Win', XK.Super_L, { hint: 'Windows key: the Start menu' }), tap('menu', 'Menu', XK.Menu, { hint: 'Menu key: the context menu' })]],
   moreRows: [
     [ALT_TAB, ALT_F4, ctrlEsc('Start menu'), ALT_PRTSC],
-    [prtsc('Print Screen — copies the whole screen to the clipboard'), SCRLK, PAUSE, BREAK],
+    [prtsc('Print Screen: copies the whole screen to the clipboard'), SCRLK, PAUSE, BREAK],
     EDIT_NAV,
     fkeyRow(1, 12),
   ],
@@ -67,12 +67,12 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
   olo: {
     family: 'olo',
     rows: [NAV, [
-      latch('cmd', '⌘', XK.Super_L, 'Command — the Super key in Olo\'s Mac profile'),
+      latch('cmd', '⌘', XK.Super_L, 'Command: the Super key in Olo\'s Mac profile'),
       latch('shift', 'Shift', XK.Shift_L), CTRL_LATCH, latch('opt', '⌥', XK.Alt_L, 'Option (Alt)'),
     ]],
     moreRows: [
       [
-        chord('cmd-space', '⌘Space', XK.Super_L, 0x20, 'Command palette — type an app or a setting'),
+        chord('cmd-space', '⌘Space', XK.Super_L, 0x20, 'Command palette: type an app or a setting'),
         chord('cmd-tab', '⌘Tab', XK.Super_L, XK.Tab, 'Switch applications (Twitcher)'),
         chord('ctrl-up', '⌃↑', XK.Control_L, XK.Up, 'Overview of every window'),
         chord('cmd-n', '⌘N', XK.Super_L, 'n'.charCodeAt(0), 'New window'),
@@ -112,7 +112,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     rows: [
       [
         ctrlChar('ctrl-z', '^Z', 'z', 'Log in to ITS'),
-        tap('altmode', 'Altmode', XK.Escape, { hint: 'Esc — ITS calls it altmode' }),
+        tap('altmode', 'Altmode', XK.Escape, { hint: 'Esc: ITS calls it altmode' }),
         ctrlChar('ctrl-x', '^X', 'x', 'Emacs prefix'),
         ctrlChar('ctrl-c', '^C', 'c', 'Interrupt'),
         ctrlChar('ctrl-l', '^L', 'l', 'Redisplay'),
@@ -146,7 +146,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     rows: [
       [
         ctrlChar('ctrl-c', '^C', 'c', 'Interrupt'),
-        ctrlChar('ctrl-d', '^D', 'd', 'End of file — and how you log out'),
+        ctrlChar('ctrl-d', '^D', 'd', 'End of file, and how you log out'),
         ctrlChar('ctrl-u', '^U', 'u', 'Kill the whole line'),
         ctrlChar('ctrl-z', '^Z', 'z', 'Suspend the job'),
         tap('esc', 'Esc', XK.Escape, { hint: 'vi command mode' }),
@@ -167,7 +167,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
         ctrlChar('ctrl-w', '^W', 'w', 'Erase the last word'),
         ctrlChar('ctrl-r', '^R', 'r', 'Reprint the line'),
         ctrlChar('ctrl-l', '^L', 'l', 'Redisplay (vi)'),
-        ctrlChar('ctrl-bslash', '^\\', '\\', 'Quit — SIGQUIT'),
+        ctrlChar('ctrl-bslash', '^\\', '\\', 'Quit: SIGQUIT'),
         ch('|'), ch('~'), ch('/'),
       ],
     ],
@@ -206,7 +206,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
         tap('enter', 'Enter', XK.Return, { hint: 'Send the screen to the host' }),
         chord('clear', 'Clear', XK.Alt_L, 0x63, 'Clear the screen'),
         tap('reset', 'Reset', XK.Escape, { hint: 'Unlock the keyboard after X SYSTEM' }),
-        chord('pa1', 'PA1', XK.Alt_L, 0x31, 'Program Attention 1 — the TSO interrupt'),
+        chord('pa1', 'PA1', XK.Alt_L, 0x31, 'Program Attention 1: interrupts what is running'),
         tap('eraseeof', 'Erase EOF', XK.End, { hint: 'Erase to the end of the field' }),
         tap('tab', 'Tab', XK.Tab, { hint: 'Next input field' }),
         chord('backtab', '⇤', XK.Shift_L, XK.Tab, 'Previous input field'),
@@ -281,7 +281,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
       [
         ch('#'),
         ch('@'),
-        ctrlChar('ctrl-c', '^C', 'c', 'QUIT — suspends, and gives you a new command level'),
+        ctrlChar('ctrl-c', '^C', 'c', 'QUIT: suspends, and gives you a new command level'),
         ch('>'),
         ch('<'),
       ],
@@ -354,7 +354,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     rows: [NAV, MODS],
     moreRows: [
       [ctrlEsc('Task List'), ALT_TAB, ALT_F4, ALT_PRTSC],
-      [prtsc('Print Screen — copies the whole screen to the Clipboard'), SCRLK, PAUSE, BREAK],
+      [prtsc('Print Screen: copies the whole screen to the Clipboard'), SCRLK, PAUSE, BREAK],
       EDIT_NAV,
       fkeyRow(1, 12),
     ],
@@ -372,7 +372,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
       // Alt+F10 is the CUA MAXIMIZE shortcut (Alt+F4 close … Alt+F9 minimize,
       // Alt+F10 maximize) — label it as what it does. The system menu is
       // Alt+Space; ship it only after a live-station verification pass.
-      [ctrlEsc('Window List'), ALT_F4, chord('alt-f10', 'Maximize', XK.Alt_L, F(10), 'Alt+F10 — maximize window')],
+      [ctrlEsc('Window List'), ALT_F4, chord('alt-f10', 'Maximize', XK.Alt_L, F(10), 'Alt+F10: maximize window')],
       // No Print Screen: OS/2 sends it to the printer, and there is none.
       [SCRLK, PAUSE, BREAK],
       EDIT_NAV,
@@ -404,7 +404,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     rows: [
       [
         tap('back', 'Back', XK.Escape, { hint: 'Back (Esc)' }),
-        tap('home', 'Home', XF86_HOMEPAGE, { hint: 'Home — go to launcher' }),
+        tap('home', 'Home', XF86_HOMEPAGE, { hint: 'Home: go to launcher' }),
         tap('menu', 'Menu', XK.Menu),
         tap('bksp', '⌫', XK.BackSpace, { repeat: true }),
         tap('ret', '⏎', XK.Return),
@@ -418,7 +418,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     rows: [[
       tap('runstop', 'RUN/STOP', XK.Escape, { hint: 'RUN/STOP (VICE: Esc)' }),
       macro('warmstart', 'STOP+RESTORE', RUNSTOP_RESTORE,
-        { hint: 'RUN/STOP held, then RESTORE — clears the screen and brings BASIC back' }),
+        { hint: 'RUN/STOP held, then RESTORE: clears the screen and brings BASIC back' }),
       tap('cbm', 'C=', XK.Tab, { hint: 'Commodore key (VICE: Tab)' }),
       latch('ctrl', 'Ctrl', XK.Control_L),
       tap('ret', '⏎', XK.Return),
@@ -443,19 +443,19 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     family: 'plus4',
     rows: [[
       macro('suite', '3-PLUS-1', [...press(F(1)), ...press(XK.Return)],
-        { hint: 'F1 then RETURN — what the power-on screen tells you to press' }),
+        { hint: 'F1 then RETURN: what the power-on screen tells you to press' }),
       macro('to-word', 'Word', [...CBM_C, ...press(0x74), ...press(0x77), ...press(XK.Return)],
-        { hint: 'C= C then tw — the ROM word processor' }),
+        { hint: 'C= C then tw: the ROM word processor' }),
       macro('to-calc', 'Calc', [...CBM_C, ...press(0x74), ...press(0x63), ...press(XK.Return)],
-        { hint: 'C= C then tc — the ROM spreadsheet' }),
+        { hint: 'C= C then tc: the ROM spreadsheet' }),
       macro('to-file', 'File', [...CBM_C, ...press(0x74), ...press(0x66), ...press(XK.Return)],
-        { hint: 'C= C then tf — the ROM file manager' }),
+        { hint: 'C= C then tf: the ROM file manager' }),
       tap('ret', '⏎', XK.Return),
       ...ARROWS,
     ]],
     moreRows: [[
       tap('cbm', 'C=', XK.Tab, { hint: 'Commodore key (VICE: Tab)' }),
-      tap('runstop', 'RUN/STOP', XK.End, { hint: 'RUN/STOP — stops a running program (VICE: End)' }),
+      tap('runstop', 'RUN/STOP', XK.End, { hint: 'RUN/STOP: stops a running program (VICE: End)' }),
       tap('esc', 'ESC', XK.Escape, { hint: 'The Plus/4’s own ESC key' }),
       latch('ctrl', 'Ctrl', XK.Control_L),
     ], fkeyRow(1, 8)],
@@ -479,7 +479,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     rows: [[
       macro('boot-cpm', 'CP/M',
         [...press(0x62), ...press(0x6f), ...press(0x6f), ...press(0x74), ...press(XK.Return)],
-        { hint: 'BOOT — starts CP/M 3.0 on the Z80; the load takes about a minute' }),
+        { hint: 'BOOT: starts CP/M 3.0 on the Z80; the load takes about a minute' }),
       tap('runstop', 'RUN/STOP', XK.Escape, { hint: 'RUN/STOP (VICE: Esc)' }),
       tap('cbm', 'C=', XK.Tab, { hint: 'Commodore key (VICE: Tab)' }),
       latch('ctrl', 'Ctrl', XK.Control_L),
@@ -491,7 +491,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     // through the whole pipeline.
     moreRows: [[
       macro('warmstart', 'STOP+RESTORE', RUNSTOP_RESTORE,
-        { hint: 'RUN/STOP held, then RESTORE — clears the screen and brings BASIC back' }),
+        { hint: 'RUN/STOP held, then RESTORE: clears the screen and brings BASIC back' }),
     ], fkeyRow(1, 8)],
   },
 
@@ -508,7 +508,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
     family: 'pet',
     rows: [[
       tap('runstop', 'RUN/STOP', XK.Escape,
-        { hint: 'RUN/STOP — stops a running program (VICE: Esc)' }),
+        { hint: 'RUN/STOP: stops a running program (VICE: Esc)' }),
       tap('ret', '⏎', XK.Return),
       ...ARROWS,
     ]],
@@ -528,7 +528,7 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
       tap('pet-esc', 'ESC', F(1), { hint: "the business keyboard's own ESC (VICE: F1)" }),
       tap('clrhome', 'CLR/HOME', XK.Home, { hint: 'CLR/HOME (VICE: Home)' }),
       tap('rvsoff', 'RVS OFF', XK.Prior, { hint: 'Reverse off (VICE: PageUp)' }),
-      tap('rpt', 'RPT', XK.Next, { hint: 'RPT — key repeat (VICE: PageDown)' }),
+      tap('rpt', 'RPT', XK.Next, { hint: 'RPT: key repeat (VICE: PageDown)' }),
       tap('ret', '⏎', XK.Return),
       ...ARROWS,
     ]],
@@ -559,14 +559,14 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
   zx81: {
     family: 'zx81',
     rows: [[
-      latch('shift', 'SHIFT', XK.Shift_L, 'SHIFT — the red symbol on each key'),
-      tap('newline', 'NEWLINE', XK.Return, { hint: 'NEWLINE — the ZX81 has no Enter key' }),
+      latch('shift', 'SHIFT', XK.Shift_L, 'SHIFT: the red symbol on each key'),
+      tap('newline', 'NEWLINE', XK.Return, { hint: 'NEWLINE: the ZX81 has no Enter key' }),
       macro('rubout', 'RUBOUT', [dn(XK.Shift_L), ...press(0x30), up(XK.Shift_L)],
-        { hint: 'SHIFT+0 — the only way to delete; a keyword goes whole' }),
+        { hint: 'SHIFT+0: the only way to delete; a keyword goes whole' }),
       macro('zx-function', 'FUNCTION', [dn(XK.Shift_L), ...press(XK.Return), up(XK.Shift_L)],
-        { hint: 'SHIFT+NEWLINE — then a key gives the word printed BELOW it' }),
+        { hint: 'SHIFT+NEWLINE: then a key gives the word printed BELOW it' }),
       macro('break', 'BREAK', [dn(XK.Shift_L), ...press(0x20), up(XK.Shift_L)],
-        { hint: 'SHIFT+SPACE — stops a running program' }),
+        { hint: 'SHIFT+SPACE: stops a running program' }),
     ]],
   },
 
@@ -579,8 +579,8 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
   dragon: {
     family: 'dragon',
     rows: [[
-      tap('break', 'Break', XK.Escape, { hint: 'BREAK — stops a running BASIC program' }),
-      tap('clear', 'Clear', XK.Home, { hint: 'CLEAR — clears the screen' }),
+      tap('break', 'Break', XK.Escape, { hint: 'BREAK: stops a running BASIC program' }),
+      tap('clear', 'Clear', XK.Home, { hint: 'CLEAR: clears the screen' }),
       tap('ret', '⏎', XK.Return),
       ...ARROWS,
     ]],
@@ -589,10 +589,10 @@ export const PROFILES_PC: Record<PcFamily, KeyboardProfile> = {
   trs80m3: {
     family: 'trs80m3',
     rows: [[
-      tap('break', 'Break', XK.Escape, { hint: 'BREAK — stops a running BASIC program' }),
-      tap('clear', 'Clear', XK.Home, { hint: 'CLEAR — clears the screen' }),
+      tap('break', 'Break', XK.Escape, { hint: 'BREAK: stops a running BASIC program' }),
+      tap('clear', 'Clear', XK.Home, { hint: 'CLEAR: clears the screen' }),
       tap('ret', '⏎', XK.Return),
-      tap('reset', 'Reset', F(10), { hint: 'The orange reset button — back to the menu' }),
+      tap('reset', 'Reset', F(10), { hint: 'The orange reset button: back to the menu' }),
       ...ARROWS,
     ]],
   },

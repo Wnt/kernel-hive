@@ -5,7 +5,7 @@ import { exitReasonCopy } from './exitReason';
 //  bannerCopy — the connection banner's words, as a pure derivation.
 //
 //  'reconnecting' shows the cause-specific disconnect line; a 'spotty' banner
-//  while the LOCAL device is throttled is relabelled "Device under load" so a
+//  while the LOCAL device is throttled is relabelled "This device is busy" so a
 //  client-side stall is not mislabelled a network problem.
 // ---------------------------------------------------------------------------
 export function bannerCopy({
@@ -22,7 +22,7 @@ export function bannerCopy({
     restoreReconnect
       ? (restoring ? 'Restoring…' : 'Reconnecting…')
       : decoderUnsupported
-      ? "This browser can't play the live stream — the required video decoder (WebCodecs) or codec isn't supported. Open the gallery in Chrome, or on a desktop browser."
+      ? "This browser cannot show the live picture. Try Chrome, or a browser on a computer."
       : bannerState === 'reconnecting'
       ? (exitReasonCopy(exitReason) ?? 'Reconnecting…')
       // 'device-load' is the CLIENT's own verdict from its decode queue /
@@ -32,8 +32,8 @@ export function bannerCopy({
       // actually struggle — a tab full of tiles on a laptop — `deviceUnderLoad`
       // stayed false and the visitor was told their CONNECTION was spotty.
       : bannerState === 'device-load' || deviceUnderLoad
-        ? 'Device under load'
-        : 'Spotty connection';
+        ? 'This device is busy'
+        : 'Poor connection';
   return {
     bannerText,
     bannerIsDevice: bannerState === 'device-load' || (bannerState === 'spotty' && deviceUnderLoad),

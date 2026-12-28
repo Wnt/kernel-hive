@@ -131,9 +131,8 @@ export function LandingTop({ pinned = null }: { pinned?: string | null }) {
             <em>Try it out!</em>
           </h1>
           <p className="landing-hero__lede">
-            All exhibits in The Kernel Hive are real operating systems and machines running on
-            emulated hardware, streamed to your browser with low latency. Your input goes straight
-            into the guest. Break anything you like: the next visitor gets a pristine one.
+            Every machine in The Kernel Hive is a real old system running in an emulator, and you use it
+            in your browser. Break anything you like, because the next visitor gets a fresh copy.
           </p>
 
           {closed
@@ -141,19 +140,18 @@ export function LandingTop({ pinned = null }: { pinned?: string | null }) {
               <p className="landing-hero__note landing-hero__note--warn">
                 {WALKIN_CLOSED_COPY}{' '}
                 {hero.state?.notice
-                  ?? 'The drivable machines are switched off while the lab is being worked on — the rest of the collection is below, and it is all still here.'}
+                  ?? 'The machines are switched off for maintenance. You can still read about the whole collection below.'}
               </p>
             )
             : (
               <p className="landing-hero__meter">
-                <strong>{free}</strong> of {size || HERO_STATIONS.length * 3} guest stations are
+                <strong>{free}</strong> of {size || HERO_STATIONS.length * 3} machines are
                 free right now.
               </p>
             )}
 
           <p className="landing-hero__note">
-            Staying past the intro time only costs a passkey registration. No name, no email, no
-            password.
+            To stay longer, register with a passkey. No name, email or password is asked for.
           </p>
         </div>
 

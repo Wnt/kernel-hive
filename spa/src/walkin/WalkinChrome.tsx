@@ -25,9 +25,7 @@ export function WalkinChrome({ children }: { children: React.ReactNode }) {
         </header>
         {children}
         <footer className="walkin-foot">
-          Every machine here is a real operating system running on real emulated hardware in one
-          rack. Something wrong, or something you would like to see? Write to the address on the
-          museum&rsquo;s About page.
+          Something wrong, or something you would like to see? The address is on the museum&rsquo;s About page.
         </footer>
       </div>
     </div>

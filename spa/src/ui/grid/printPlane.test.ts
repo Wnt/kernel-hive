@@ -4,7 +4,7 @@ import { countCanPrint, matchesCanPrint, printChipLabel, printChipTitle } from '
 describe('printPlane', () => {
   it('labels a client and the printer, and nothing else', () => {
     expect(printChipLabel({ print: 'client' })).toBe('Prints');
-    expect(printChipTitle({ print: 'client' })).toMatch(/HP M477/);
+    expect(printChipTitle({ print: 'client' })).toMatch(/museum’s HP printer/);
     expect(printChipLabel({ print: 'printer' })).toBe('Network printer');
     expect(printChipTitle({ print: 'printer' })).toMatch(/network printer/);
     expect(printChipLabel({})).toBeNull();

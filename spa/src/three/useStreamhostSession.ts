@@ -313,10 +313,10 @@ export function useStreamhostSession(
       tel.transport();
       setPhase('connecting');
       setMessage(expectedRestore
-        ? 'Reconnecting to restored tile…'
+        ? 'Connecting again…'
         : liveReached
-          ? `Reconnecting to tile… (attempt ${attempt})`
-          : `Reconnecting to tile… (${attempt}/${retryLimit(false)})`);
+          ? `Connecting again… (attempt ${attempt})`
+          : `Connecting again… (${attempt}/${retryLimit(false)})`);
       retryTimer = window.setTimeout(startAttempt, delay);
     };
 
@@ -349,14 +349,14 @@ export function useStreamhostSession(
           if (cancelled || client !== nextClient || settling) return;
           controller?.setConnected(connected);
           if (connected) {
-            if (!attemptLive) { setPhase('connecting'); setMessage('Waiting for desktop…'); }
+            if (!attemptLive) { setPhase('connecting'); setMessage('Waiting for the picture…'); }
           } else {
             // The exact advertised-codec probe runs after signaling but before
             // WebTransport. A negative result is terminal once WebRTC has failed too.
             if (nextClient.getDecoderUnsupportedReason() && !transportRoute.canMove) {
               clearTimers();
               setPhase('error');
-              setMessage(lastError || 'This browser does not support the live stream video codec.');
+              setMessage(lastError || 'This browser cannot show the live picture.');
               return;
             }
             // This applies both before frame #1 and after a previously-live
@@ -396,14 +396,14 @@ export function useStreamhostSession(
       // not fetch signaling, open WebTransport, arm a watchdog, or schedule retry.
       if (nextClient.getDecoderUnsupportedReason() === 'api-unavailable') {
         setPhase('error');
-        setMessage('This browser does not provide the WebCodecs video decoder required for live streaming.');
+        setMessage('This browser cannot show the live picture.');
         return;
       }
 
       setPhase('connecting');
-      setMessage(expectedRestore ? 'Reconnecting to restored tile…'
-        : attempt === 0 && !liveReached ? 'Connecting to tile…'
-          : `Reconnecting to tile… (attempt ${Math.max(1, attempt)})`);
+      setMessage(expectedRestore ? 'Connecting again…'
+        : attempt === 0 && !liveReached ? 'Connecting…'
+          : `Connecting again… (attempt ${Math.max(1, attempt)})`);
 
       // Keyframe watchdog: the transport can be connected yet an idle station sends
       // no keyframe. If frame #1 never lands within the budget, retry.
@@ -450,7 +450,7 @@ export function useStreamhostSession(
       if (transportRoute.moved) watchdog = window.setTimeout(() => goBack('no-picture'), FALLBACK_TRIAL_MS);
       tel.transport();
       setPhase('connecting');
-      setMessage('Connecting via browser video fallback…');
+      setMessage('Connecting another way…');
       const next = new WebRtcFallbackClient({
         onTrack: (mediaStream) => {
           if (cancelled || fallback !== next) return;
@@ -478,18 +478,18 @@ export function useStreamhostSession(
             controller?.notifyConnected();
           } else if (state === 'reconnecting') {
             setPhase('connecting');
-            setMessage(`Reconnecting WebRTC… (attempt ${Math.max(1, snapshot.reconnectAttempt)})`);
+            setMessage(`Connecting again… (attempt ${Math.max(1, snapshot.reconnectAttempt)})`);
           } else if (state === 'stalled') {
             setPhase('connecting');
-            setMessage('WebRTC video stalled — recovering…');
+            setMessage('The picture stopped. Connecting again…');
           } else if (state === 'failed') {
             if (goBack('failed')) return;
             tel.gaveUp(liveReached);
             setPhase('error');
-            setMessage(`WebRTC fallback failed: ${error || 'connection failed'}`);
+            setMessage(`The connection failed${error ? `: ${error}` : ''}`);
           } else {
             setPhase('connecting');
-            setMessage('Waiting for native H.264 video…');
+            setMessage('Waiting for the picture…');
           }
         },
       });
@@ -517,7 +517,7 @@ export function useStreamhostSession(
         }
       } catch (error) {
         if (cancelled || fallback !== next || goBack('error')) return;
-        fail(`WebRTC fallback failed: ${String(error)}`);
+        fail(`The connection failed: ${String(error)}`);
       }
     };
 
@@ -535,13 +535,13 @@ export function useStreamhostSession(
       teardownAttempt();
       setExpectedReconnect('restore');
       setPhase('connecting');
-      setMessage('Restoring tile…');
+      setMessage('Resetting the machine…');
     };
     finishRestoreRef.current = () => {
       if (cancelled || !expectedRestore || restoreEndpointSettled) return;
       restoreEndpointSettled = true;
       setPhase('connecting');
-      setMessage('Reconnecting to restored tile…');
+      setMessage('Connecting again…');
       // First post-restore signal fetch is immediate. Only a genuinely not-yet-
       // ready host uses the short restore-specific retry sequence above.
       startSelected();
@@ -557,7 +557,7 @@ export function useStreamhostSession(
       reconnect: () => {
         tel.resumeReconnect(); // this return costs a full rebuild
         setPhase('connecting');
-        setMessage('Reconnecting to tile…');
+        setMessage('Connecting again…');
         reconnectRef.current();
       },
     });
@@ -573,7 +573,7 @@ export function useStreamhostSession(
     };
 
     setPhase('starting');
-    setMessage('Connecting to tile…');
+    setMessage('Connecting…');
     startSelected();
 
     return () => {

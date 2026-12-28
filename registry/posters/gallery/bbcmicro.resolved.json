@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/bbcmicro/gallery/01-acorn-bbc-micro.webp",
-      "alt": "An Acorn BBC Micro Model B keyboard computer photographed from the front, showing its function keys and red keyboard trim",
-      "caption": "The BBC Micro Model B, as it shipped in December 1981: 32 KB of memory, a full complement of ports, and BBC BASIC in ROM.",
+      "alt": "A cream BBC Micro with black keys and a row of ten red keys along the top, on a blue cloth",
+      "caption": "The red keys did whatever the program in use set them to do.",
       "author": "simon.inns",
       "license": "CC BY 2.0",
       "licenseId": "cc-by-2.0",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/bbcmicro/gallery/02-acorn-bbc-model-b-retrosystems-2010.webp",
-      "alt": "An Acorn BBC Model B computer displayed at a retrocomputing exhibition, shown at an angle",
-      "caption": "Acorn expected to sell twelve thousand of these. It sold well over a million, most of them into British schools.",
+      "alt": "A BBC Micro on a table at an exhibition, with a white disk box labelled Elite on top and other old computers around it",
+      "caption": "The box on top is Elite, a space trading game first written for this computer.",
       "author": "Soupmeister",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/bbcmicro/gallery/03-bbc-micro-model-b-rear-ports.webp",
-      "alt": "The rear panel of a BBC Micro Model B, showing its array of analogue, user, printer, and expansion ports",
-      "caption": "Every port on the back was documented and meant to be wired to something: an analogue port, a user port, a printer port, and the Tube.",
+      "alt": "The back edge of a BBC Micro, with round sockets labelled UHF out, video out, RGB, RS423, cassette and analogue in",
+      "caption": "The socket marked UHF out led to an ordinary television, and programs were kept on cassettes.",
       "author": "Barney Livingston",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/bbcmicro/gallery/04-model-b-with-arm7tdmi-coprocessor-7020151809.webp",
-      "alt": "A BBC Micro Model B fitted with a second-processor expansion board carrying an ARM7TDMI chip, connected via the Tube interface",
-      "caption": "The Tube interface let a second processor take over as the main CPU. Acorn's own next processor, the ARM, was first developed on a board plugged in here.",
+      "alt": "A BBC Micro with a black disk drive at the left, a white box on top and a monitor showing a colourful birthday greeting",
+      "caption": "The screen wishes the BBC Micro a happy 30th birthday. The white box holds an extra processor.",
       "author": "Trevor Johnson from Bristol, UK",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
