@@ -247,8 +247,8 @@ is `scripts/lib/station-spare.sh`; a launcher for another emulator without a che
 | the spare is still booting | the rest of its boot |
 | no spare, it failed the check, or the station's scripts, settings or disks have changed since it was made | an IPL |
 
-A reset of a station that has gone to sleep takes 10 s longer, with nobody watching:
-`stop-station-x11.sh` sends TERM to a frozen Hercules and waits for it before the KILL.
+A frozen Hercules does not answer TERM, and the DPS8M simulator of `multics` ignores it. The disks
+are thrown away anyway, so for a station with a spare `stop-station-x11.sh` sends KILL after 1 s.
 
 The two machines take turns with the names `kh-mvs38` and `kh-mvs38-b`, and with the socket
 directories. Stopping the station for a minute ends the spare too.
