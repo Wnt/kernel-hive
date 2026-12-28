@@ -139,27 +139,32 @@ fn x11_real_socket(path: PathBuf) -> Result<PathBuf> {
 /// no limit, a visitor who wakes the machine has a dead pointer until the next one.
 pub const GUEST_CONNECT_LIMIT: std::time::Duration = std::time::Duration::from_secs(1);
 
-/// The TCP address of a display on another host (`10.0.0.5:0` is port 6000).
-fn x11_remote(display: &str) -> Option<(&str, u16)> {
+/// The TCP address and screen of a display on another host (`10.0.0.5:0` is
+/// port 6000, screen 0).
+fn x11_remote(display: &str) -> Option<(&str, u16, usize)> {
     let (host, rest) = display.rsplit_once(':')?;
     if host.is_empty() || host.contains('/') || host == "unix" {
         return None;
     }
-    let number: u16 = rest.split('.').next()?.parse().ok()?;
-    Some((host, 6000u16.checked_add(number)?))
+    let (number, screen) = rest.split_once('.').unwrap_or((rest, "0"));
+    let port = 6000u16.checked_add(number.parse().ok()?)?;
+    Some((host, port, screen.parse().ok()?))
 }
 
-/// Reach a display on another host within `GUEST_CONNECT_LIMIT`, or fail so that
-/// the caller tries again. `x11rb::connect` itself has no limit.
-fn probe_remote_display(display: &str) -> Result<()> {
+/// Reach a guest's own X server within `GUEST_CONNECT_LIMIT`, or fail so that the
+/// caller tries again. Returns the screen the display names, too.
+pub fn connect_guest_display(display: &str) -> Result<(std::net::TcpStream, usize)> {
     use std::net::ToSocketAddrs as _;
-    let Some(target) = x11_remote(display) else {
-        return Ok(());
-    };
+    let (host, port, screen) = x11_remote(display).ok_or_else(|| {
+        Error::new(
+            ErrorKind::InvalidInput,
+            format!("{display} is not a host:display"),
+        )
+    })?;
     let mut last = Error::new(ErrorKind::NotFound, "display host has no address");
-    for addr in target.to_socket_addrs()? {
+    for addr in (host, port).to_socket_addrs()? {
         match std::net::TcpStream::connect_timeout(&addr, GUEST_CONNECT_LIMIT) {
-            Ok(_) => return Ok(()),
+            Ok(stream) => return Ok((stream, screen)),
             Err(e) => last = e,
         }
     }
@@ -167,14 +172,12 @@ fn probe_remote_display(display: &str) -> Result<()> {
 }
 
 /// `x11rb::connect`, then the same check on the X server behind the display.
-/// A display that is not local (a guest's own X server over TCP) has no socket
-/// file and passes.
+/// For displays of this host; a guest's own X server is `guest_x11::connect`'s.
 pub fn connect_x11(
     display: &str,
 ) -> anyhow::Result<(x11rb::rust_connection::RustConnection, usize)> {
     use anyhow::Context as _;
     use std::os::fd::AsFd as _;
-    probe_remote_display(display)?;
     let (conn, screen) = x11rb::connect(Some(display))?;
     let fd = conn.stream().as_fd();
     if sockopt(fd, libc::SO_DOMAIN, 0i32)? == libc::AF_UNIX {
