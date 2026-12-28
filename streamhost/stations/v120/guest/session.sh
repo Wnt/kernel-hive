@@ -1,6 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2006 # the Bourne shell of Solaris 9 has no $()
-# 3 of 4: Firefox home page, and both programs in the CDE session.
+# 3 of 6: Firefox home page, and both programs in the CDE session.
 P=$(ls -d /.mozilla/firefox/*.default)
 sed 's|http://sunfire/|http://search.retronet/|' "$P/user.js" >/tmp/u && cat /tmp/u >"$P/user.js"
 grep -c keyword.enabled "$P/user.js" || cat >>"$P/user.js" <<'X'

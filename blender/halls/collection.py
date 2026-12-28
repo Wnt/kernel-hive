@@ -13,7 +13,9 @@ from rooms import room_of, year_of
 # of its year, as the parts of an installation that stand together.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
 # Hidden stations that have their place already: the page leaves them out until they are listed.
-COMING = {"domainos"}
+COMING = {"domainos", "onyx2"}
+# The same metres as "behind", for a machine with a station.
+BEHIND = {"onyx2": 0.6}
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
 
 
@@ -121,9 +123,8 @@ def lineup():
     """Every station the gallery announces and the machines without one, oldest first. A showcase is only a poster."""
     manifest = json.loads(subprocess.check_output(["python3", REGISTRY, "emit", "gallery-manifest.json"]))
     listed = [entry for entry in manifest["entries"] if entry.get("listed") is not False and entry["transport"] != "showcase"]
-    for station in COMING - {entry["id"] for entry in listed}:
-        entry = json.loads((REGISTRY.parents[1] / f"registry/stations/{station}.json").read_text())
-        listed.append({"id": station, "displayName": entry["museum"]["displayName"], "era_year": entry["era_year"], "order": 9999})
+    # With the order they will have once they are listed: nothing may move then.
+    listed += [entry for entry in manifest["entries"] if entry["id"] in COMING and entry not in listed]
     listed += [{"id": e["id"], "displayName": e["name"], "era_year": e["year"], "order": 10000 + i} | ({"room": e["room"]} if "room" in e else {})
                for i, e in enumerate(show().values())]
     return sorted(listed, key=lambda entry: (entry["era_year"], entry["order"]))
@@ -139,7 +140,7 @@ class Helper:
         self.ends = ends or {}  # where the leads of the exact ones end on the table
         self.boxes, self.floor = boxes or {}, floor or {}
         self.open = {station for station, entry in show().items() if entry.get("open")}
-        self.behind = {station: entry["behind"] for station, entry in show().items() if "behind" in entry}
+        self.behind = BEHIND | {station: entry["behind"] for station, entry in show().items() if "behind" in entry}
         self.cards = {}  # key -> where its card stands and its turn, if not beside it on the table
         index = json.loads((out / "exhibits-index.json").read_text())
         self.about, self.by_key = {}, {}

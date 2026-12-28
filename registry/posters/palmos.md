@@ -1,42 +1,25 @@
 ---
-title: Palm OS — the pocket computer that expected a pen
-subtitle: 1997 · PalmPilot Professional · launcher, Graffiti and stylus-first computing
+title: PalmPilot Professional
+subtitle: 1997 · Palm, U.S. Robotics
+facts:
+  - Year: 1997
+  - Family: Palm handhelds
+  - Processor: Motorola DragonBall, 16 MHz
+  - Memory: 1 MB
+  - System: Palm OS 2.0
+  - Programs: Memo Pad, Date Book, Giraffe
+  - Web browser: None
 hero: /posters/palmos/desktop.webp
 images:
   - src: /posters/palmos/desktop.webp
-    alt: Palm OS on a small portrait handheld display with monochrome application icons, above the blank strip where the Graffiti writing area was printed
-    caption: Palm OS was designed around a pocket screen, a stylus and a few seconds of attention — not around shrinking a desktop computer.
+    alt: Twelve round black program icons on a grey-green screen, with the time and a battery bar below and an empty field at the bottom
+    caption: The left half of the empty field at the bottom is where you write letters with the pen.
 ---
 
-## Origins
+Jeff Hawkins made the first of these pocket computers out of wood, at home, in one night, with a chopstick cut short for a pen. He took it along to meetings and pretended to write on it. Ed Colligan, who was in charge of marketing, remembered the "funny looks" he got. "You're writing on a piece of wood, Jeff."
 
-Palm's breakthrough was not inventing the handheld computer. It was deciding what to leave out.
+Their company, Palm, had 27 employees and a couple of million dollars left. An earlier product had failed, partly, Hawkins thought, because it was far too slow. This time they timed everything against a paper diary and counted the steps. Press the first round button under the screen and your calendar is there at once.
 
-The first **PalmPilot** organizers appeared in 1996, small enough for a shirt pocket and focused on a tight set of tasks: calendar, contacts, notes and to-do lists. Instead of a miniature desktop with tiny menus, Palm built an interface around a stylus and a fixed writing area. **Graffiti** turned simplified pen strokes into characters, and **HotSync** made the handheld an extension of the computer on your desk rather than an isolated gadget.
+The wooden model had a stand with a button on it, and so does this one. Write a memo and press it, and the memo is copied to the Windows 95 computer beside it.
 
-Palm OS evolved quickly through the late 1990s. The **Palm III**, launched in 1998, refined the same basic idea rather than replacing it: press a hardware button and the right application is there; tap an object and it opens; write in the Graffiti area and text appears.
-
-## Significance
-
-Palm OS established the interaction grammar of the successful PDA. The machine was expected to wake instantly, preserve its state, and let you complete a small task before a desktop PC would have finished booting.
-
-That sounds ordinary now because phones inherited the expectation. It was not ordinary then. Contemporary handhelds often tried to reproduce a Windows-like desktop or carried a laptop-style keyboard. Palm made the opposite bet: design around the constraints of the pocket.
-
-The result created its own software ecosystem. Thousands of small Palm applications treated the organizer as a real programmable computer, while synchronization made address books and calendars portable years before cloud accounts made that invisible.
-
-## What you're looking at
-
-This exhibit is a **PalmPilot Professional** of 1997, a handheld built around the MC68328 ("DragonBall") processor with 1 MB of memory, running **Palm OS 2.0** in English. The interaction model is the one the whole Palm line kept: application icons, Graffiti, and the four hardware quick-launch buttons for Date Book, Address Book, To Do List and Memo Pad.
-
-The pointer in the browser stands in for the stylus. Tap, drag and write; this is an operating system where accurate absolute pointer input matters more than mouse acceleration or double-click timing. Unlike most other machines in this collection, Palm's touch input is not a mouse pretending to be a pen — it is a genuine absolute digitizer reading, and this exhibit drives it with a matching direct-write pointer route built for this station.
-
-## Legacy
-
-Palm OS sits between two worlds in this collection. Behind it are organizers and pen computers such as Psion and Newton; ahead are webOS, Symbian and the modern smartphone systems.
-
-Palm itself would later abandon this software foundation and build webOS, but the more important inheritance is behavioral: instant wake, small focused applications, synchronization, and the assumption that a pocket computer is something you consult continuously rather than sit down to use.
-
-## Sources
-
-- Palm OS 2.0 ROM preservation, PalmDB "palm-roms-complete" collection: https://palmdb.net/app/palm-roms-complete
-- MAME `palmpro` driver: `src/mame/palm/palm.cpp` (mainline MAME)
+Other companies were trying to build computers that could read anybody's handwriting, but Hawkins didn't think it could be done well. He wanted people to learn a simpler alphabet, in which each letter is one stroke of the pen and an A has no crossbar. "Everyone thought this was crazy," he said later, and about half the company would have liked a keyboard. Palm reckoned you could learn it in 20 minutes. One reviewer needed about four hours, and he had heard of people who caught themselves writing that way on the whiteboard in meetings.

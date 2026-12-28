@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/vic20/gallery/01-commodore-vic-20-fl.webp",
-      "alt": "A cream-coloured Commodore VIC-20 home computer photographed from the front-left against a white background",
-      "caption": "The case, keyboard and port layout the Commodore 64 would inherit two years later. Colour names run along the number row and graphics characters are printed on the front face of the keys, so pictures could be drawn out of type.",
+      "alt": "A cream-coloured Commodore VIC-20 with dark brown keys and four light brown keys at the right",
+      "caption": "The names of the colours are on the number keys, shortened to BLK, WHT, RED and so on.",
       "author": "Evan-Amos",
       "license": "Public domain",
       "licenseId": "pd",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/vic20/gallery/02-vic-20-display.webp",
-      "alt": "A museum display case holding a VIC-20 connected to a small television, with a cassette recorder, cartridge boxes, a modem and a manual arranged around it",
-      "caption": "The machine as a household actually met it: a television standing in for a monitor, a Datasette for storage, cartridge boxes, an open manual — and a VICMODEM beside the telephone it plugged into.",
+      "alt": "A VIC-20 in a glass case with a television, a telephone, a cassette recorder, cartridge boxes and an open manual",
+      "caption": "The small box beside the telephone is a modem, for reaching other computers over the line.",
       "author": "Traverson",
       "license": "CC BY-SA 4.0",
       "licenseId": "cc-by-sa-4.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/vic20/gallery/03-commodore-founder-jack-tramiel-and-vic20-product-manager-michael-tomczyk-celebrated-the-first-million-units-in-1982-which-jump-started-the-home-computer-revolution.webp",
-      "alt": "A black-and-white photograph of two men in suits standing in front of a banner reading CELEBRATING 1 MILLION VIC-20 COMPUTERS",
-      "caption": "Jack Tramiel, who founded Commodore, and Michael Tomczyk, the VIC-20's product manager, at the 1982 event marking the millionth machine — the first computer of any kind to reach that number.",
+      "alt": "Two smiling men in dark suits before a banner that reads Celebrating 1 Million VIC-20 Computers, in black and white",
+      "caption": "Commodore’s founder Jack Tramiel, left, and Michael Tomczyk, who managed the VIC-20, in 1982.",
       "author": "Michael Tomczyk",
       "license": "CC BY-SA 4.0",
       "licenseId": "cc-by-sa-4.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/vic20/gallery/04-vic-1001-keyboard.webp",
-      "alt": "Close view of a Commodore VIC-1001 keyboard, its keycaps carrying katakana characters alongside the Latin letters",
-      "caption": "The Japanese VIC-1001, which reached shops in 1980, a year before the machine was sold as the VIC-20 elsewhere. Katakana sits beside the Latin letters on every keycap, and the number row carries a yen sign.",
+      "alt": "A cream-coloured computer with dark keys that carry both Latin letters and Japanese signs, labelled VIC-1001",
+      "caption": "In Japan the computer was called VIC-1001. The yen sign is in the top row of keys.",
       "author": "Darklanlan",
       "license": "CC BY 4.0",
       "licenseId": "cc-by-4.0",
@@ -64,8 +64,8 @@
     },
     {
       "src": "/posters/vic20/gallery/05-commodore-vic-20-video-rf-adapter.webp",
-      "alt": "A small black metal radio-frequency adapter box with an attached cable ending in a round DIN plug",
-      "caption": "The radio-frequency adapter that made the whole thing affordable: it turned the computer's video output into a signal an ordinary television aerial socket would accept, so no monitor had to be bought.",
+      "alt": "A small black metal box with a round socket on its side and a coiled cable that ends in a round plug",
+      "caption": "This box sits between the computer and the aerial socket of an ordinary television.",
       "author": "Evan-Amos",
       "license": "Public domain",
       "licenseId": "pd",

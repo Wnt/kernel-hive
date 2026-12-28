@@ -153,7 +153,7 @@
     "iconicApps": [
       "SV BASIC"
     ],
-    "blurb": "BASIC at power-on, a full keyboard and room to expand: the SV-328 shows Spectravideo before it adopted the MSX standard.",
+    "blurb": "Six lines of BASIC, typed slowly, are enough to cover the screen with coloured balls. Press Enter to stop them.",
     "notes": "SV Extended BASIC 1.1 on the PAL SV-328. Type a program at the Ok prompt or use the demo in Controls. Reset clears the program from memory."
   },
   "emulator": {

@@ -1,6 +1,6 @@
 {
   "week": 1,
-  "title": "The museum opens its source",
+  "title": "The museum's source code is public",
   "start": "2026-08-07T14:37:08+03:00",
   "end": "2026-08-09T09:00:00+03:00",
   "commitCount": 16,
@@ -8,27 +8,27 @@
   "summary": [
     {
       "theme": "New stations",
-      "text": "Two Commodores joined the gallery, both picked after a survey of the *8-bit* and *16-bit* home-computer field. The [VIC-20](station:vic20) came first, and there is charmingly little to it: open the page and you are looking at the same friendly BASIC screen a child saw on a shop shelf, cursor blinking, ready for you to type. The [Plus/4](station:plus4) followed, the odder of the pair — Commodore built an office suite into the machine itself, so **3-PLUS-1** (a word processor, a spreadsheet and a card-file program) is there the instant it powers on, with one-tap buttons on the on-screen keyboard to reach each one. On its first day the Plus/4 opened mid-spreadsheet, which rather gave the game away; it now starts where the real machine starts, on the power-on screen that says \"3-PLUS-1 ON KEY F1\"."
+      "text": "Two home computers by Commodore are new, chosen after a survey of the *8-bit* and *16-bit* machines of the time. The [VIC-20](station:vic20) shows the screen that people saw when they tried it in a shop: a line about BASIC, its programming language, and a blinking cursor. You can start typing at once. The [Plus/4](station:plus4) is the less usual one, because Commodore built office programs into the computer itself. **3-PLUS-1** has a word processor, a spreadsheet and a card file. They're ready as soon as the machine is switched on, and the on-screen keyboard has a button for each. On its first day here the Plus/4 opened in the middle of a spreadsheet. Now it begins as the real machine does, with the message \"3-PLUS-1 ON KEY F1\"."
     },
     {
       "theme": "Major features",
-      "text": "On 7 August the <u>museum's source code went public</u>. Everything behind the gallery — the site you click through, the software that streams each machine to your browser, and the recipes that build the machines themselves — is now open for anyone to read, learn from, or run themselves, under the MIT licence, with the streaming code under GPL-2.0-or-later. The changes the museum makes to **MAME** and **QEMU** to keep old machines happy are published as public branches too, rather than hidden. A source link now sits in the gallery footer and on the sign-in page, so you can go from a running machine to the code that runs it in one click. Each machine's page also grew a carousel of photographs of the real hardware: over a hundred freely-licensed pictures, every one credited to its photographer. Then someone opened each picture at full size and read its caption — a \"tower-case system\" turned out to be plainly a laptop. Every caption is now written from the photograph you are actually looking at, and portrait pictures no longer arrive lying on their side."
+      "text": "On 7 August the <u>museum's source code was published</u>. Anyone can now read and reuse the web site, the programs that send each machine's screen to your browser, and the instructions for building the machines. The licence is MIT, except for the code that sends the pictures and sound, which is under GPL-2.0-or-later. We also publish our changes to **MAME** and **QEMU**, two of the emulators, the programs that imitate the old hardware. There's a link to the source at the bottom of the gallery and on the sign-in page. The page of each machine now has photographs of the real hardware too, more than a hundred in all. They're free to use, and every photographer is named. We then opened each picture at full size and compared it with its caption. One \"tower-case system\" was plainly a laptop. All the captions have been rewritten from the photographs, and upright pictures no longer lie on their side."
     },
     {
       "theme": "Quality improvements",
-      "text": "A visitor's typed-in program came back scrambled on the VIC-20, which turned out to be the museum typing faster than the machine could listen. Demonstrations now type at a pace each machine can keep up with, measured against that machine rather than guessed — a fix that also caught the [Amstrad CPC](station:amstradcpc) quietly rushing since the day it opened. And [IRIX](station:irix) now opens on a working desktop, icons and toolchest and all, instead of a login screen."
+      "text": "When the museum typed a visitor's program into the VIC-20, it arrived scrambled, because the keys came faster than the machine could read them. Example programs are now typed at a speed measured on each machine. The [Amstrad CPC](station:amstradcpc) had been getting its keys too fast since the day it opened, and that's been put right as well. [IRIX](station:irix) used to open on a login screen. Now you arrive at its desktop, with the icons and the menu ready to use."
     }
   ],
   "bullets": [
-    "The VIC-20 still greets a visitor the way it greeted a shopper: CBM BASIC V2, and 3583 BYTES FREE — every byte an unexpanded machine had",
-    "The *Commodore* key exists on no modern keyboard and on no phone at all, so the Plus/4's on-screen keyboard carries a labelled one of its own",
-    "Neither Commodore needs a cartridge or a disk: the emulator already carries their ROMs, the whole of **3-PLUS-1** included",
-    "IRIX types its own login one keystroke per tick — any faster and the machine panics before it ever reaches the desktop",
-    "The photographs on the [Windows NT 3.51](station:nt351) page are *DEC AlphaStations*: NT ran on far more than beige *x86* boxes",
-    "[9front](station:ninefront)'s page shows the Bell Labs it descends from — the *DMD 5620* terminal, Thompson and Ritchie, and Glenda, licensed by her creator",
-    "Period advertising is linked, never copied: an *AlphaServer* brochure and a television advert for [OS/2 Warp](station:os2warp)",
-    "One picture on the [Windows 95](station:win95) page showed a *386/16*, a machine below the floor **Windows 95** itself demands; it was replaced",
-    "Every gallery image is cleared against Wikimedia's own licence record by a script, which caught two invented file titles on its first run",
-    "A survey of the *PDP-11* family and of thirty more home computers went into the notes before any of them got a page"
+    "The VIC-20 starts with CBM BASIC V2 and 3583 BYTES FREE, which is all the memory you had for programs without an expansion",
+    "Modern keyboards and phones have no *Commodore* key, so the Plus/4's on-screen keyboard has one",
+    "Neither Commodore needs a cartridge or a disk, because their programs are in the machine's permanent memory, **3-PLUS-1** included",
+    "IRIX is logged in automatically, one key at a time; if the keys come any faster, the system crashes before it reaches the desktop",
+    "The photographs on the [Windows NT 3.51](station:nt351) page show *DEC AlphaStations*, because NT also ran on computers that weren't PCs",
+    "The [9front](station:ninefront) page has pictures from Bell Labs: the *DMD 5620* terminal, Thompson and Ritchie, and the rabbit Glenda, used by permission",
+    "We link to old advertising and don't copy it, for example an *AlphaServer* brochure and a television advert for [OS/2 Warp](station:os2warp)",
+    "A photograph on the [Windows 95](station:win95) page showed a *386/16*, a PC too slow for **Windows 95**, so we replaced it",
+    "A program checks the licence of every photograph at Wikimedia; on its first run it found two file names that didn't exist",
+    "We made notes on the *PDP-11* family and thirty more home computers before adding any of them"
   ]
 }

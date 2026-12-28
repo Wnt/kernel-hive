@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/aux/gallery/01-q8002.webp",
-      "alt": "A Macintosh Quadra 800 mini-tower seen from the front-left: beige case, CD-ROM and floppy drive bays at the top, the Apple logo and 'Macintosh Quadra 800' badge low on the front",
-      "caption": "The Macintosh Quadra 800 (1993) — Apple's 33 MHz 68040 mini-tower, the machine this station emulates. A/UX 3.0.1 was the release that added support for it.",
+      "alt": "A beige tower computer from the front left, with two drives at the top and a small rainbow apple near the bottom",
+      "caption": "The Macintosh Quadra 800, with the CD drive at the top and the floppy drive under it.",
       "author": "GeneralFreddy",
       "license": "CC BY 4.0",
       "licenseId": "cc-by-4.0",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/aux/gallery/02-apple-mac-quadra-800.webp",
-      "alt": "A Macintosh Quadra 800 tower photographed against white, showing the drive bays and the front panel with its power light and vents",
-      "caption": "Quadra 800 from the front. Under the beige is a 68040 with its PMMU and FPU — both of which A/UX requires; A/UX never ran on the FPU-less LC or Performa lines.",
+      "alt": "A cream Quadra 800 tower from the front right, with long rows of air slots low on its side",
+      "caption": "The bulges at the bottom of the side are the feet, which are part of the case.",
       "author": "Unknown",
       "license": "CC BY-SA 3.0",
       "licenseId": "cc-by-sa-3.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/aux/gallery/03-quadra-840av-macintosh-16-inch-color-display-appledesign-powered-speakers-apple-extended-keyboard-ii-apple-desktop-bus-mouse-ii.webp",
-      "alt": "A complete Macintosh desk: a Quadra 840AV mini-tower next to a 16-inch Apple colour display, AppleDesign powered speakers, an Apple Extended Keyboard II and an ADB Mouse II",
-      "caption": "The same tower chassis one step up — a Quadra 840AV — with the 16-inch Apple display, Extended Keyboard II and ADB Mouse II. That ADB mouse is the pointer this station drives, and why the cursor here is a tracked, relative one.",
+      "alt": "A Macintosh tower with a large monitor, two loudspeakers, a wide keyboard and a mouse on a white cloth",
+      "caption": "The Quadra 840AV, a faster model in the same case as the Quadra 800.",
       "author": "Gona.eu",
       "license": "CC BY-SA 3.0",
       "licenseId": "cc-by-sa-3.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/aux/gallery/04-macintosh-quadra-840av-logic-board-820-0382-10-661-1700.webp",
-      "alt": "The logic board of a Macintosh Quadra 840AV: the large 68040 processor under a heatsink, RAM SIMM sockets, three NuBus slots along one edge and the SCSI, ADB and serial ports",
-      "caption": "Inside the tower: a Quadra logic board with the 68040, RAM SIMMs, NuBus slots and the on-board SCSI. A/UX's autoconfig walked exactly this hardware at first boot and rebuilt its kernel to match.",
+      "alt": "A green circuit board with many square chips, two banks of memory sockets and three long pale slots",
+      "caption": "The main board of a Quadra 840AV. The processor is under the black heatsink at the right.",
       "author": "Gona.eu",
       "license": "CC BY-SA 3.0",
       "licenseId": "cc-by-sa-3.0",
@@ -64,8 +64,8 @@
     },
     {
       "src": "/posters/aux/gallery/05-aux-system-manuals.webp",
-      "alt": "One end of a long shelf of grey Apple A/UX 3.0 manuals: Command Reference, User Interface, System Administrator's Reference, Network System Administration and Local System Administration, each with the Apple logo on the spine",
-      "caption": "The A/UX 3.0 documentation set — a whole shelf of it. This was a commercial Unix sold to government and universities, and it came with the paperwork of one.",
+      "alt": "Five pale A/UX manuals side by side on a shelf, each with an apple and its title on the spine, in black and white",
+      "caption": "One end of a long shelf of A/UX manuals. Three of these five are about looking after the system.",
       "author": "Bill Woodcock",
       "license": "CC BY-SA 4.0",
       "licenseId": "cc-by-sa-4.0",

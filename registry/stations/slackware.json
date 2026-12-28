@@ -245,7 +245,7 @@
       "Arena",
       "micq"
     ],
-    "blurb": "Slackware 3.4 from October 1997: Linux 2.0.30, XFree86 3.3.1 and the fvwm95 desktop that made a Unix workstation look like Windows 95 — from the oldest distribution still run by its original maintainer.",
+    "blurb": "It looks like Windows 95 but runs Linux. Open Games in the Start menu and pick Xeyes for a pair of eyes that follow the mouse.",
     "notes": "Root filesystem composed host-side from the mirror's a/ap/x/xap/y .tgz series (no interactive setup); GRUB2 linux16 boots the stock bare.i zImage because the 1997 LILO boot floppy wedges at 'LI' under SeaBIOS. On the retronet since 2026-09-03: one NE2000 on a bridge port, statically addressed, browsing the museum corpus in Arena and signed in to the gateway as ICQ UIN 18400 with micq 0.4.3 built by the guest's own gcc."
   },
   "retronet": {

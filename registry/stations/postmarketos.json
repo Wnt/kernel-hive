@@ -221,7 +221,7 @@
       "Terminal",
       "Settings"
     ],
-    "blurb": "Real mainline Linux on the phone — a ten-year lifecycle for the PinePhone era."
+    "blurb": "Made so that old phones can stay in use. A text editor is open, ready for you to type."
   },
   "emulator": {
     "family": "QEMU",

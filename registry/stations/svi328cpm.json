@@ -155,7 +155,7 @@
     "iconicApps": [
       "MBASIC"
     ],
-    "blurb": "Disk drives and an 80-column display give the SV-328 a second role: a CP/M computer with BASIC and programming tools loaded from disk.",
+    "blurb": "A disk drive and a wider screen turned a home computer into a machine for WordStar, the best-known word processor of its day.",
     "notes": "CP/M-80 2.24 on an expanded SV-328 with an SV-806 80-column display. MBASIC starts BASIC-80; SYSTEM returns to CP/M. Reset discards programs and files created during the visit."
   },
   "emulator": {

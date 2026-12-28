@@ -12,7 +12,8 @@ import { Display, DISPLAY } from './display';
 import { panelOf, type Panel } from './lightPanels';
 import { asItIs } from './picture';
 import { inSight } from './shown';
-import { TURN_EVERY, Turner, type Turning } from './turner';
+import { TapeRun } from './tapeRun';
+import { Pace, Turner, type Turning } from './turner';
 
 type Three = [number, number, number];
 interface About extends Turning {
@@ -218,8 +219,8 @@ class Live {
   /** Those that stay where they are, and those on each part that moves. */
   private lamps: Lamps[];
   private display: Display | null;
-  private turners: Turner[] = [];
-  private frame = 0;
+  private turners: (Turner | TapeRun)[] = [];
+  private pace = new Pace();
 
   constructor(readonly model: Object3D, private name: string) {
     model.updateMatrixWorld(true);
@@ -229,7 +230,8 @@ class Live {
     if (this.panel?.turnOf) {
       model.traverse((node) => {
         const about = read(node);
-        if (about.spins || about.slides) this.turners.push(new Turner(node, about));
+        if (about.runs) this.turners.push(new TapeRun(node, about.runs));
+        else if (about.spins || about.slides) this.turners.push(new Turner(node, about));
       });
     }
     this.parts = named.filter(({ name }) => !LAMP.test(name)).map((node): Part => {
@@ -280,8 +282,7 @@ class Live {
     const { panel } = this;
     if (panel) {
       const lit = panel.play(dt) && this.light(this.state);
-      this.frame = (this.frame + 1) % TURN_EVERY;
-      return (this.frame === 0 && this.turners.map((one) => one.show(panel)).includes(true)) || lit;
+      return (this.pace.due(dt) && this.turners.map((one) => one.show(panel)).includes(true)) || lit;
     }
     if (!this.lamps.some(({ beats }) => beats)) return false;
     this.clock = (this.clock + dt) % (2 * BEAT_S);

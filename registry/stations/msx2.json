@@ -156,7 +156,7 @@
     "iconicApps": [
       "MSX-BASIC"
     ],
-    "blurb": "A home-computer standard instead of a single vendor machine \u2014 BASIC in ROM, cartridges, disks and MSX-DOS shared across machines from Sony, Panasonic, Philips and others.",
+    "blurb": "Type a line of BASIC to turn the whole screen red, or open the word processor and the drawing program from the floppy disk.",
     "notes": "Host-native station: MAME 0.289's nms8250 driver (Philips NMS 8250, ordinary MSX2 with one internal WD2793 floppy drive) runs on the host (drawshm frames, ctlsock keys, FIFO audio), no QEMU and no guest OS. -flop1 is a disk with a word processor and a drawing program (docs/guests/msx2.md). Keyboard-only exhibit (pointer transport none), like samcoupe/apple2e. See docs/lab/MSX2-WAVE.md for the record-wave ledger."
   },
   "emulator": {

@@ -1,41 +1,28 @@
 ---
 title: Power Mac G4 Cube
-subtitle: 2000 · Mac OS X 10.1 in a block of clear plastic
+subtitle: 2001 · Apple
+facts:
+  - Year: 2000, with Mac OS X 10.1 from 2001
+  - Family: Mac OS X
+  - Processor: PowerPC G4
+  - Memory: 512 MB
+  - System: Mac OS X 10.1
+  - Programs: iTunes, Chess, Stickies
+  - Web browser: None
 hero: /posters/g4cube/desktop.webp
 images:
   - src: /posters/g4cube/desktop.webp
-    alt: The blue desktop of Mac OS X 10.1 with a Finder window of programs and the Dock along the bottom
-    caption: Mac OS X 10.1, as you find it here.
+    alt: A blue desktop with an open window of program icons, and a row of larger icons along the bottom
+    caption: Internet Explorer is among the programs, but this computer has no network to use it on.
   - src: /posters/g4cube/machine.webp
-    alt: The Power Mac G4 Cube with its display, keyboard and round mouse
-    caption: The machine as it stands in the hall of this museum.
+    alt: A drawing of a silver cube in a clear plastic case, with a flat display, a keyboard with black keys and a clear oval mouse
+    caption: The two clear balls are the speakers, because the Cube has none inside.
 ---
-## Origins
 
-Apple showed the Cube in July 2000: a whole Power Mac in eight inches, hung in a block of clear plastic. Air
-rises through the middle and out at the top, so there is no fan. It cost 1,799 dollars without a display.
+You were meant to switch the Cube on with a wave of your hand. Steve Jobs, the head of Apple, didn't want to spoil the clear case of this small Macintosh by putting a hole in it for a button. But some Cubes began to turn themselves on and off as they pleased. One owner kept his in a conservatory, where the light and the heat set it off. The cure was masking tape over the sensor.
 
-One year later, on 3 July 2001, Apple stopped making it. Most of its customers had bought the larger Power Mac
-G4 instead.
+There's no fan inside. The air rises through the middle and leaves at the top, and if a sheet of paper was left there, the Cube shut down to keep from overheating.
 
-## Significance
+Before the launch in July 2000, Jobs told a journalist that every designer was going to buy one. It cost 1,799 dollars without a display, 200 more than the cheapest of the ordinary Power Macs that Apple announced that day, and most people chose those. Fewer than 150,000 Cubes were sold. In July 2001 Apple stopped making it, in a press release that spoke of putting the Cube "on ice" and of a small chance that it might return.
 
-The Cube was sold with Mac OS 9, but its year was also the year of the great change. Mac OS X came in March
-2001, with Unix underneath and a new face called Aqua: glassy buttons, soft shadows, and a Dock that swells
-under the pointer. Version 10.1 followed in September, much faster than the first.
-
-## What you're looking at
-
-A Power Mac G4 with Mac OS X 10.1, at 1024 by 768 dots. There is no password and no network.
-
-- **iTunes.** Choose the prelude in the list and play it.
-- **The Dock.** Run the pointer slowly along it.
-- **Chess and JMineSweeper.** The computer plays black.
-- **Terminal.** Type `uname -a` and press Return. This is the Unix underneath.
-
-The computer inside is a general Power Mac G4, not a copy of the Cube's own circuit board. It has no 3D
-graphics card, so games that need one do not run. The music was synthesised for this museum.
-
-**Further reading:** [Apple Introduces Revolutionary G4 Cube](https://www.apple.com/newsroom/2000/07/19Apple-Introduces-Revolutionary/) ·
-[Apple Puts Power Mac G4 Cube on Ice](https://www.apple.com/newsroom/2001/07/03Apple-Puts-Power-Mac-G4-Cube-on-Ice/) ·
-[Power Mac G4 Cube](https://en.wikipedia.org/wiki/Power_Mac_G4_Cube)
+Mac OS X 10.1, the system on the screen, came out that September. Open iTunes to hear a prelude by Bach. The button with a flower on it turns the music into moving lights.

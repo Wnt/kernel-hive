@@ -31,7 +31,7 @@ class TooSoon extends Error {
 //  Non-destructive host-side reset of THIS station to its curated checkpoint scene
 //  (the same clean starting state the input regression suite certifies). Same
 //  origin as the UI; no operator token required — the endpoint is LAN-gated
-//  and non-destructive, so the exhibit's "Restore to golden snapshot" button
+//  and non-destructive, so the exhibit's "Reset the machine" button
 //  works for any visitor. No confirmation prompt: the action is cheap, obvious
 //  from its label, and undone by using the exhibit again.
 //

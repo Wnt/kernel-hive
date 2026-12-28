@@ -210,7 +210,7 @@ export default function WalkinPlay() {
           <IdentityBadge />
           <span className="walkin-play-chrome-spacer" />
           <button type="button" className="walkin-btn walkin-btn--quiet" onClick={() => { void take(true); }}>
-            Reset — give me a fresh one
+            Start again with a fresh copy
           </button>
           <button type="button" className="walkin-btn walkin-btn--quiet" onClick={() => navigate('/walkin')}>
             Leave
@@ -281,7 +281,7 @@ function EndedCard({
   const detail =
     copy?.detail ??
     phase.message ??
-    `The connection to your ${os} was lost. Nothing is broken at the museum's end that a retry will not fix.`;
+    `The connection to your ${os} was lost. Try again.`;
   const retryable = copy?.retryable ?? true;
   // The way back in is never absent: a retryable end claims a fresh machine;
   // closed access re-asks the broker, the one party that knows whether the

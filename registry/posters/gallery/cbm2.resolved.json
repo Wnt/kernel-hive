@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/cbm2/gallery/01-commodore-cbm-610-thomas-cont-a.webp",
-      "alt": "A Commodore CBM 610 business computer, a low beige case with an integrated keyboard, photographed from the front",
-      "caption": "The CBM 610: a low-profile business machine with the keyboard built into the case, banking a megabyte of address space through a 6502-derived 6509.",
+      "alt": "A white Commodore computer with a rounded case, grey keys and a number pad, seen from above on a wooden floor",
+      "caption": "The Commodore CBM 610. The number pad has a key for a double zero.",
       "author": "Thomas Conté",
       "license": "CC BY-SA 2.0",
       "licenseId": "cc-by-sa-2.0",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/cbm2/gallery/02-1-1111-cbm610-04.webp",
-      "alt": "A Commodore CBM 610 business computer shown at an angle with its low-profile case",
-      "caption": "The CBM-II line sold in the tens of thousands, not the millions, and was quietly discontinued after Jack Tramiel left Commodore.",
+      "alt": "An opened computer on a workbench, with a green circuit board below and a metal power supply and loudspeaker in the lid",
+      "caption": "A CBM 610 with its lid up. The power supply is the metal box in the lid.",
       "author": "1-1111",
       "license": "CC BY 3.0",
       "licenseId": "cc-by-3.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/cbm2/gallery/03-cbm610-back.webp",
-      "alt": "The rear panel of a Commodore CBM 610, showing its IEEE-488 and other connectors",
-      "caption": "IEEE-488 on the back connected the CBM 610 to the same business drives and printers Commodore already sold — the right bus for Commodore's own peripherals, and the wrong one for everybody else's.",
+      "alt": "The back of a Commodore 610, with labelled sockets for video, cassette, cartridge, audio and more, and a red button",
+      "caption": "The red button at the left starts the computer afresh.",
       "author": "1-1111",
       "license": "CC BY 3.0",
       "licenseId": "cc-by-3.0",

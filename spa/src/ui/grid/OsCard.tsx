@@ -68,10 +68,10 @@ function CardBody({ vm, search }: { vm: EnrichedVM; search?: string }) {
           )}
         </span>
         {b.bootVideo && (
-          <span className="os-badge os-badge--bootvid" title="Boot capture available">▶ Boot</span>
+          <span className="os-badge os-badge--bootvid" title="Has a video of its start">▶ Boot</span>
         )}
         {b.hardwareInput && (
-          <span className="os-badge os-badge--hwinput" title="Native guest hardware input enabled">HW input</span>
+          <span className="os-badge os-badge--hwinput" title="Keyboard and mouse go to the machine directly">HW input</span>
         )}
         {/* A graphical exhibit whose pointer is relative only. Not a fault — the
             machine never had an absolute pointer, or we have not built one for
@@ -80,7 +80,7 @@ function CardBody({ vm, search }: { vm: EnrichedVM; search?: string }) {
         {b.relativePointerOnly && (
           <span
             className="os-badge os-badge--relptr"
-            title="Relative pointer only: the cursor moves by deltas, so it cannot track your finger 1:1"
+            title="The pointer moves like a laptop's touchpad and does not follow your finger exactly"
           >
             Rel. pointer
           </span>
@@ -151,7 +151,7 @@ export function OsCard({ vm, walkin, search, pool, held, cardRef, onKeyDown, onO
     // and waiting — the same gap StationSwitcher.tsx's chip had to fix.
     'aria-label': `${vm.displayName}, ${vm.year}. ${vm.blurb ?? ''} ${
       vm.closed ? CLOSED_TAG[vm.closed]
-        : placard ? 'On display — read the placard.'
+        : placard ? 'On display, read about it.'
         : isHeld ? `Held for you, ${formatHold(held!)} left.`
         : 'Open live.'
     }`,
@@ -172,7 +172,7 @@ export function OsCard({ vm, walkin, search, pool, held, cardRef, onKeyDown, onO
       >
         <CardBody vm={vm} />
         <span className="os-card-foot">
-          <span className="walkin-tag">{vm.closed ? CLOSED_TAG[vm.closed] : 'On display — read the placard'}</span>
+          <span className="walkin-tag">{vm.closed ? CLOSED_TAG[vm.closed] : 'On display, read about it'}</span>
         </span>
       </a>
     );

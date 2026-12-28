@@ -65,21 +65,21 @@ export function walkinReasonCopy(
       return {
         title: WALKIN_CLOSED_COPY,
         detail:
-          'The operator closed walk-in access while you were playing, so your machine was shut down. Nothing went wrong at your end.',
+          'The museum closed these machines while you were using one, so yours was shut down.',
         retryable: false,
       };
     case 'WALKIN_TTL':
       return {
         title: `Your ${ttlMinutes} minutes are up.`,
         detail:
-          'Every walk-in session is time-limited so the next visitor gets a turn. Take another machine whenever you like — you get a fresh one.',
+          'The time is limited so that everybody gets a turn. You can start a fresh machine whenever you like.',
         retryable: true,
       };
     case 'WALKIN_IDLE':
       return {
-        title: `Ended after ${idleMinutes} minutes idle.`,
+        title: `Nothing happened for ${idleMinutes} minutes.`,
         detail:
-          'Nothing was typed or clicked, so the machine was handed back to the pool. Claim another one to carry on.',
+          'The machine was freed for the next visitor. Start another one to carry on.',
         retryable: true,
       };
     // The conversion wall. This is the ONLY code whose copy is not an apology:
@@ -90,10 +90,10 @@ export function walkinReasonCopy(
     // as a bug.
     case 'WALKIN_ANON_BUDGET':
       return {
-        title: `Your ${budgetMinutes} minutes of intro time are up.`,
+        title: `Your ${budgetMinutes} minutes are up.`,
         detail:
-          'The machine is still here, exactly as you left it. Register with a passkey and you pick it up where '
-          + 'it is. No email, no password.',
+          'The machine is still here, just as you left it. Register with a passkey to go on. '
+          + 'No email or password is asked for.',
         retryable: false,
       };
   }

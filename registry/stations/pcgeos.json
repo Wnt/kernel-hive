@@ -223,7 +223,7 @@
       "Solitaire",
       "Tetris"
     ],
-    "blurb": "GeoWorks Ensemble: a preemptive-multitasking, object-oriented graphical desktop that ran in 640 KB on a 286 — the 1990 GUI that made Windows 3.0 look slow, kept alive as open-source PC/GEOS.",
+    "blurb": "Windows and icons for PCs that couldn’t cope with Microsoft’s. You can write a letter in GeoWrite, and GeoDraw is there for drawing.",
     "notes": "Live streamhost station. FreeDOS 1.3 boots straight into loader.exe; the whole desktop (Motif Redux look, taskbar, 800x600 VESA) is drawn by GEOS itself. Absolute pointer: the daemon writes the visitor's pixel straight into CTMOUSE's own coordinate (kh-ramabs) and GEOS's generic INT 33h driver picks it up, so the cursor maps 1:1. disk.qcow2 is the single block device and carries the golden vmstate, so a reset restores the FAT filesystem too."
   },
   "emulator": {

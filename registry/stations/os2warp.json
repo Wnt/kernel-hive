@@ -234,7 +234,7 @@
       "LaunchPad",
       "WebExplorer"
     ],
-    "blurb": "IBM’s 1996 \"Merlin\" — the object-oriented Workplace Shell that was famously \"a better DOS than DOS, a better Windows than Windows\".",
+    "blurb": "IBM’s rival to Windows had about 11 million users, and Windows had 140 million. There is chess to play, and DOOM.",
     "notes": "Live streamhost tile at 1024x768x64k (IBM GENGRADD on QEMU std VGA). Runs under TCG — it broke under KVM and was reverted — but remains fully interactive. Archetype: beige-tower-crt."
   },
   "emulator": {

@@ -1,0 +1,17 @@
+# Sources: Fujitsu FM TOWNS
+
+- Model of 1994, 486SX at 33 MHz, 6 MB: IPSJ, FM TOWNS II Fresh TV [1]; MAME source [9]
+- System disc of 1995, Towns OS V2.1 L51: docs/guests/fmtowns.md [8]
+- Text editor: [8][10]; calculator and CD player among the accessories: [8]
+- About 200 TV spots from 10 February 1989 with Yoko Minamino, not saying what was coming, "On 28 February the personal computer changes": Okawara, Mynavi [3]
+- CD drive as standard, first in the world by Fujitsu's own survey: [3], also IPSJ [2]
+- Tokyo Dome, 10 to 12 March 1989, ten days after, about 400 machines: [3][4]
+- Minamino the main attraction, cancelled two days before, filming, exhaustion: [3]
+- 180,000 came: [3][4]
+- One CD as much as 540 floppies, room for film and sound: [3]
+- CD games 1.5 times as long to make and twice the cost: PC Watch [4]
+- 52 programs in May 1989; sales of a few thousand in May after a quick start; quotation (our translation): [4]
+- 500,000 by November 1995: [4]
+- Starts from CD, programs take about a minute, double-click: [8][10]
+- Saving on the empty floppy (card): [8][10]
+- Caption: the picture [11], drive letters [8]

@@ -224,7 +224,7 @@
       "System.Directory",
       "Hello.Mod"
     ],
-    "blurb": "Niklaus Wirth and Jürg Gutknecht's Oberon: an entire operating system, compiler and tiling text desktop written by two people, where every word on screen is a command you execute with the middle mouse button — here as ETH's 1999 Native Oberon on a bare PC.",
+    "blurb": "The words on this screen are commands. Point at one and press Ctrl to run it.",
     "notes": "Live streamhost station. Native Oberon 2.3.6 boots from its own IDE partition (no host OS) into the System 3 Gadgets desktop at 1280x1024; the System.Tool text on the right is the menu: middle-click any command word (Ctrl+click on a two-button mouse) to run it, left-click to place the caret and type. Relative PS/2 pointer through the daemon's rel bridge (1.5 px per unit measured). disk.qcow2 is the single block device and carries the golden vmstate."
   },
   "emulator": {

@@ -1,26 +1,25 @@
 ---
-title: Rhapsody DR2
-subtitle: 1998 · Apple's Mac face on the NeXT operating system
+title: Rhapsody
+subtitle: 1998 · Apple
+facts:
+  - Year: 1998
+  - Family: NeXTSTEP, later Mac OS X
+  - Processor: Intel Pentium II
+  - Memory: 64 MB
+  - System: Rhapsody Developer Release 2
+  - Programs: TextEdit, MailViewer, Preview
+  - Web browser: OmniWeb 3.0
 hero: /posters/rhapsody/desktop.webp
 images:
   - src: /posters/rhapsody/desktop.webp
-    alt: The Rhapsody 5.1 DR2 desktop — Apple's Platinum grey menu bar across the top, a Finder window titled "guest — /Local/Users", and NeXT-style application icons down the right edge
-    caption: Rhapsody 5.1 DR2 for Intel at 1024×768 — the Platinum Finder (Mac OS 8's look) over the NeXT Workspace, the exact desktop the machine brings up for itself at login.
+    alt: A lilac desktop with the Apple home page of May 1998 open in the OmniWeb browser, and folders and programs down the right side
+    caption: OmniWeb on Apple's home page of 8 May 1998, two days after the iMac was shown. The menu bar and windows look like Mac OS 8, but the programs in the column on the right end in .app, as they did in NeXT's system.
 ---
-## Origins
 
-In December 1996 Apple bought NeXT, and with it NeXTSTEP/OPENSTEP — a Mach kernel with a BSD personality, Display PostScript, and the Objective-C application frameworks — to become the foundation of its next operating system. The plan, code-named Rhapsody, was to put the Macintosh look on top of that NeXT system: the Platinum appearance of Mac OS 8, a Mac-style menu bar and Finder, over the NeXT Workspace, NetInfo, and a Unix shell. Developer Release 1 shipped in the autumn of 1997, seeded to some 10,000 developers; **Developer Release 2 (Rhapsody 5.1, May 1998)** — this station — was the last release seeded to developers before Apple renamed the shipping product Mac OS X Server 1.0 in 1999.
+When Apple bought Steve Jobs's company, NeXT, in 1996, it paid 400 million dollars, and what it wanted was an operating system. Rhapsody was the first one it made out of NeXT's. There was a version for the Mac and this one for ordinary PCs.
 
-Like NeXTSTEP before it, Rhapsody was built for more than one processor. This is the **Intel** build, running on an ordinary PC of the period — the same 1998 hardware the NeXTSTEP 3.3 exhibit's Intel port would have run on — rather than a PowerPC Macintosh. Apple dropped the Intel version from the public roadmap after DR2; the next time it surfaced was as the secret Intel builds of Mac OS X, acknowledged at WWDC in 2005 and first shipped to the public in 2006.
+Programs written for the Mac had to be rewritten from the ground up to use what was new in Rhapsody. If you were going to do that, asked the Mac newsletter TidBITS, why not write for Windows? In May 1998 it counted 22 million people using the Mac, with more than 12,000 programs. Rhapsody had "essentially no applications and no users".
 
-## Significance
+That month, at a meeting in San Jose, Apple gave its developers the release you see here, and Jobs told them that the plan had changed. The next system would be Mac OS X, where old programs only needed a tune-up. Adobe showed Photoshop on it. A few engineers had moved it over in little more than a week, with time off for barbecues and visiting relatives.
 
-Rhapsody is the hinge between two systems shown elsewhere in this hall. Next to the NeXTSTEP station you can see what Apple kept — the Workspace, the Dock-like shelf, the installer, `bash` and Display PostScript underneath — and next to the Mac OS poster you can see what it added: the Platinum window chrome, the Apple menu, the Mac Finder. The "Yellow Box" (the NeXT frameworks, later Cocoa) and the "Blue Box" (a whole classic Mac OS running in a window for old applications) were the two halves of Apple's transition story: DR2 carried the Yellow Box on both PowerPC and Intel, while the PowerPC-only Blue Box had been shipping since the previous year as an add-on to DR1.
-
-## What you're looking at
-
-The Platinum Finder desktop over the NeXT Workspace at 1024×768 — Mac OS 8's grey menu bar, Finder windows and folder icons, drawn by Display PostScript on top of a Mach/BSD Unix. The application icons down the right edge (Mail, TextEdit, Preferences) and the vertical Workspace layout are pure NeXT; the menu bar, window chrome and Finder are the Mac face Apple grafted on. Open a Terminal from the Apple menu and you are in a Unix shell — `bash`, NetInfo, the whole NeXTSTEP substrate — under the Macintosh appearance.
-
-## Legacy
-
-Rhapsody became Mac OS X Server 1.0 (March 1999), still carrying Rhapsody's internal numbering as version 5.3, two steps beyond DR2's 5.1, and the first public release of what Apple would call Darwin. Then — with a new Aqua interface, Carbon for classic Mac applications, and the Cocoa name for the NeXT frameworks — it became Mac OS X 10.0 in 2001. Everything Apple ships today, from macOS to iOS, descends from the system on this screen.
+The idea of Apple's system on an ordinary PC lived on in secret. John Kullmann of Apple worked on it from 2000, and his wife remembers him showing it to a manager late in 2001 and having it running on a Sony laptop the same evening. In 2005 Apple announced that Macs would have Intel processors, like the PC here.

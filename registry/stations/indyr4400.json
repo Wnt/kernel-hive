@@ -180,7 +180,7 @@
       "the SGI toolchest",
       "File System Navigator"
     ],
-    "blurb": "SGI\u2019s 1993 Indy brought real workstation Unix to a friendly blue pizza-box. This one has the R4400, the 64-bit MIPS chip SGI also put in the Indigo\u00b2 and the Challenge servers, and 24-bit XL graphics. IRIX 6.5 was the last major SGI Unix, with the Indigo Magic Desktop and fsn, the 3D file browser of Jurassic Park.",
+    "blurb": "Nintendo 64 games were made on computers like this. Open fsn, a program seen in Jurassic Park, and fly over the files on the disk.",
     "notes": "Live streamhost station, HOST-NATIVE since the 2026-09 de-bridging (rule 13). Iris (github.com/techomancer/iris, BSD-3; the museum runs a fork), a userspace Rust SGI Indy emulator, runs directly on the host inside a systemd-nspawn container and publishes its own framebuffer and input planes -- there is no captured Debian kiosk, no QEMU, no X server and no window left in the path. It was a bridge until then, and the conversion is why: one pointer move took 361 ms to reach the framebuffer through QEMU PS/2 -> guest X -> winit -> llvmpipe -> dbus, against 68 ms for the host-native MAME `irix` sibling. It is the museum's one Indy since 2026-12-26, when `irix` was hidden and stopped. Pointer is absolute through a closed loop on Iris's VC2 hardware-cursor registers; sound comes from the emulated HAL2 over a named pipe; its Ethernet is on the museum's offline network: the web and the printer. archetype beige-tower-crt. See docs/guests/indyr4400.md."
   },
   "emulator": {

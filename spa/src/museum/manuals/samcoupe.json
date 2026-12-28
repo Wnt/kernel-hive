@@ -1,0 +1,61 @@
+{
+  "title": "SAM Coupé",
+  "subtitle": "The home computer of 1989, 512 K",
+  "pages": [
+    {
+      "heading": "What you see",
+      "blocks": [
+        { "p": "A menu: KERNEL HIVE - SAM COUPE. One key starts a line of it. B is SAM BASIC, where you type orders to the computer. The mouse does nothing." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Press B in the menu. At the bottom comes 0 OK, 9000:2.",
+          "Type PRINT 6*7 and press Enter."
+        ] },
+        { "done": "42 stands near the top of the screen." },
+        { "note": "Stuck? If no 42 comes, rub the line out with Backspace and type it again. For the menu, type BOOT and press Enter." }
+      ]
+    },
+    {
+      "heading": "Draw a fan of colours",
+      "blocks": [
+        { "p": "Begin in SAM BASIC. From the menu, B brings you there." },
+        { "steps": [
+          "Type NEW and press Enter. Coloured stripes come. Press Enter again: they go.",
+          "Type the lines below. Press Enter after each one.",
+          "Type RUN and press Enter."
+        ] },
+        { "type": ["10 MODE 4: PAPER 0: CLS", "20 FOR x=0 TO 255 STEP 8", "30 PEN 1+(x DIV 8) MOD 15", "40 PLOT 128,0: DRAW TO x,170", "50 NEXT x"] },
+        { "done": "A fan of coloured lines opens from the bottom of the screen." },
+        { "note": "A line will not go in? Rub it out with Backspace. A wrong one? Type it again, same number. For the menu, type BOOT and press Enter." }
+      ]
+    },
+    {
+      "heading": "Write a letter",
+      "blocks": [
+        { "p": "The Secretary is a program for writing. Begin in the menu. (In SAM BASIC, type BOOT and press Enter first.)" },
+        { "steps": [
+          "Press 4 and wait half a minute. LOAD THE SECRETARY stands in a grey bar.",
+          "Press Enter. After ten seconds a red bar with LINE:25 comes at the bottom.",
+          "Type your letter. It appears just above the red bar. Backspace rubs out."
+        ] },
+        { "done": "Your words stand above the red bar, and COLUMN counts as you type." },
+        { "note": "Esc ends the program, and your letter is lost: 15 BREAK into program appears. Then type BOOT and press Enter for the menu." }
+      ]
+    },
+    {
+      "heading": "Play Manic Miner",
+      "blocks": [
+        { "p": "Do this page last: no way back is known from this game. Begin in the menu. (In SAM BASIC, type BOOT and press Enter first.)" },
+        { "steps": [
+          "Press 1 and wait half a minute, until a sun and MANIC MINER appear.",
+          "Press Enter. Willy, the small man in red, stands at the bottom left.",
+          "Hold P, and in the same moment press Space too: he jumps to the right.",
+          "Let go of both when he stands on the blue ledge."
+        ] },
+        { "done": "Willy stands on the ledge above the floor." },
+        { "keys": [["O", "Walk left"], ["P", "Walk right"], ["Space", "Jump"], ["Esc", "End the game: the picture with the sun"]] },
+        { "note": "He fell or died? Press Esc, then Enter, and begin again. The aim is to walk into every blinking key." }
+      ]
+    }
+  ]
+}

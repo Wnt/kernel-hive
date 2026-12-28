@@ -226,7 +226,7 @@
       "Minesweeper",
       "Reversi"
     ],
-    "blurb": "Windows for Workgroups — the tiled Program Manager era, riding on top of DOS."
+    "blurb": "Clear a minefield or ski down a mountain, then write a letter in Word and print it on the museum’s printer."
   },
   "emulator": {
     "family": "QEMU",

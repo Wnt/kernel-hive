@@ -1,41 +1,29 @@
 ---
-title: SGI Fuel — IRIX 6.5
-subtitle: 2002 · The last of the small MIPS workstations
+title: Silicon Graphics Fuel
+subtitle: 2002 · Silicon Graphics
+facts:
+  - Year: 2002
+  - Family: Silicon Graphics workstations
+  - Processor: MIPS R14000, 500 MHz
+  - Memory: 512 MB
+  - System: IRIX 6.5
+  - Programs: Quake, OpenOffice, NEdit
+  - Web browser: Mozilla
 hero: /posters/fuel/desktop.webp
 images:
   - src: /posters/fuel/desktop.webp
-    alt: A plain slate Indigo Magic Desktop, with the Toolchest at the upper left and six icons with a blue cube down the right edge
-    caption: The desktop of the demos session at 1280 by 1024 pixels.
+    alt: An empty slate-blue desktop with a small menu in the upper left corner and eight icons down the right edge
+    caption: The icon called dumpster is the waste bin.
   - src: /posters/fuel/quake.webp
-    alt: A stone hall in Quake filling the screen, with an explosion ahead, the player's weapon and the status bar below
-    caption: SGI's own OpenGL build of Quake.
+    alt: The game Quake, with a gun barrel in front, a mossy brick hall, an explosion and a row of numbers along the bottom
+    caption: The 90 beside the face is how much health the player has left.
   - src: /posters/fuel/machine.webp
-    alt: The SGI Fuel, a tall red case, with its screen, keyboard and mouse
-    caption: The machine as it stands in the hall of this museum.
+    alt: A tall red computer case beside a slate-blue glass-tube monitor, with a dark keyboard and mouse
+    caption: Silicon Graphics described the colour as "bold fiery red".
 ---
-## Origins
 
-Silicon Graphics introduced the Fuel in January 2002. It took the place of the Octane2 as the company's single-processor desktop, and was built from parts of its big servers: the memory and I/O chips come from the Origin 3000 family, folded into one tall red case.
+The Fuel was made for work with large 3D pictures, in factories, in medicine and in the search for oil. The cheapest cost 11,495 dollars in January 2002, and Silicon Graphics pointed out that this was 35 per cent less than before for a computer of that class. A reader of the news site OSNews wrote: "I want one! I want one! I ... what's that you say? ... they cost how much???"
 
-## Significance
+The price didn't include sound. All the company's other workstations had it built in, but to hear anything from a Fuel you had to buy a sound card. The museum's Fuel has a card, so there's sound in Quake.
 
-The Fuel has one MIPS processor and one VPro graphics board, which draws textured, lit triangles in hardware. It was sold to people whose software already ran on IRIX: designers of cars and aircraft, chemists, film studios, makers of medical images. By then an ordinary PC with a games card was catching up at a fraction of the price. This one has the R14000 at 500 MHz, 512 megabytes of memory and the V12 board.
-
-## What you're looking at
-
-The `demos` user is logged in to the Indigo Magic Desktop, on IRIX 6.5.30, the last release of SGI's Unix. The Toolchest at the upper left opens every menu. The icons with a blue cube are programs: double-click one.
-
-- **Quake** is SGI's own OpenGL build, with the free first episode. Move the pointer into its window and press Esc for the menu.
-- **Tux_and_Iris** puts the Linux penguin next to an iris in OpenGL Performer. Drag to turn the scene; Esc leaves.
-- **Maze** is an Open Inventor toy.
-- **OpenOffice** is a complete office suite, version 1.0.3. It takes over a minute to start.
-- **Mozilla** is a web browser. There is no network here, so it shows pages from this disk.
-- **NEdit** is a plain text editor.
-
-For a Unix shell, choose Desktop, then Open Unix Shell, and try `hinv`, which lists the machine's hardware.
-
-The keys go to the window under the pointer. The 3D programs run slower here than on the real machine, because its graphics board is worked out in software: Quake and the penguin draw about five pictures a second.
-
-## Legacy
-
-The Fuel was among the last MIPS workstations SGI made, together with the four-processor Tezro of 2003. The company ended the MIPS and IRIX line in 2006.
+Quake is a game in which you shoot your way through dark halls full of monsters. A few people at Silicon Graphics got it running on the company's computers in 1997, and the company gave it away. The game's levels and monsters weren't included, so you had to get those from the version for PCs. The museum has added the first part of the game, which is free. It's jerky here, because the museum's server has to calculate every picture without the help of a graphics card.

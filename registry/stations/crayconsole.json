@@ -161,7 +161,7 @@
       "HELP",
       "CONFIG"
     ],
-    "blurb": "The Cray X-MP was the fastest computer in the world from 1983 to 1985. It had no screen and no keyboard of its own: a cabinet of smaller processors beside it, the I/O Subsystem, loaded its operating system and served its disks, tapes and consoles. This is the console of the first of them. Everything on it was typed by hand each time the Cray was started: START loads the Cray Operating System into the big machine, and STATION opens the operator's terminal on the other desk. Both terminals belong to one running machine. The list of devices above the prompt names the terminals it expects, AMPEX 80, and that is what you are sitting at. This product includes H-Storm technology developed by Andras Tantos and Modular Circuits.",
+    "blurb": "The supercomputer was started from this screen. Its users sat at other computers and sent their work in.",
     "notes": "One of two terminals of one emulated machine; the other is craystation. See docs/guests/crayconsole.md and docs/lab/CRAY-MACHINE.md."
   },
   "emulator": {
