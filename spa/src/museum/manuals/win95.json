@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A green desk with small pictures at the left. Each is a program. To start one, point at it with the mouse and press the left button twice, quickly: a double-click. The open window is a chat with HiveBot." },
+        { "p": "A green desk with small pictures at the left. Each is a program. To start one, point at it with the mouse and press the left button twice, quickly: a double-click. The window in the middle is a chat with HiveBot." },
         { "task": "Answer HiveBot" },
         { "steps": [
           "Click in the empty white box of the chat window.",
@@ -20,9 +20,9 @@
       "blocks": [
         { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
         { "steps": [
-          "Double-click Microsoft Word, the lowest picture at the left. A white page opens, with a paper clip.",
+          "Double-click Microsoft Word, the lowest picture at the left. A white page opens. Let the paper clip be.",
           "Type Dear museum, and go on as you like. Backspace takes away a wrong letter.",
-          "Click the small printer in the row of pictures at the top, the fourth from the left."
+          "Click the small printer in the upper row of small pictures, the fourth from the left."
         ] },
         { "done": "It asks nothing. Some seconds later the page lies in the tray of the big printer in this room." }
       ]

@@ -13,7 +13,7 @@
           "A window Offline messages may open. Click OK: your line goes all the same."
         ] },
         { "done": "Your line stands in the upper box, and HiveBot soon answers below it." },
-        { "note": "Stuck? The X at the top right corner closes a window; if asked to save changes, click No. The chat comes back with a double-click on HiveBot at the right." }
+        { "note": "Stuck? The X at the top right corner closes a window. Save changes? Click No. Double-click HiveBot at the right for the chat." }
       ]
     },
     {

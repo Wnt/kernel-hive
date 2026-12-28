@@ -12,7 +12,7 @@
           "Click the empty square to the right of the upper blue stone. A blue stone answers.",
           "Move the arrow over the board. Where it turns into a cross, you may click next."
         ] },
-        { "done": "A stone trapped between two of the other colour changes to that colour.." },
+        { "done": "A stone trapped between two of the other colour changes to that colour." },
         { "note": "Stuck? If a message stands there, click Ok. Then double-click the small box with three lines at the top left corner. The list is back." }
       ]
     },
