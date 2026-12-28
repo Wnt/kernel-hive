@@ -78,6 +78,9 @@ arbitrary. Do not re-expand this file; put the detail there.
 15. **Commit a station's `rn-tapnet.sh` only with a proven station** —
     `box-sync-pairs-retronet.sh` deploys every committed one fleet-wide, so an
     unproven tap script ships live on the next `box-deploy --apply`.
+16. **Run commands in a guest through its exec channel** (`labctl exec`), never by typing
+    them on its desktop. Exceptions: the guest has no channel, or the test is about the
+    keyboard, the pointer or a program on the screen.
 
 ## Where to look
 

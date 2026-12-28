@@ -311,3 +311,19 @@ The same reasoning applies one level up: don't commit the registry
 before the station that owns them is proven — `rn-onboard.sh --apply`
 writes `onboarded:false` for exactly this reason, and only `rn-verify.sh`
 flips it.
+
+## 15. Commands in a guest go through its exec channel
+
+`labctl exec <station> "<cmd>"` gives the real output and the exit code, needs no screenshot, and
+no window can take the keyboard from it. `labctl facts <station>` says whether a guest has one
+([`LABCTL.md`](LABCTL.md)). A command that only prepares, starts or checks something goes there.
+
+Type on the desktop only when
+
+- the guest has no exec channel, or
+- the test is about the keyboard, the pointer or a program a visitor sees.
+
+Then make sure of the window first: quit the chat program, and look at a picture before you type.
+On 2026-12-28 a fax test typed a command into Ubuntu's terminal. A chat window came to the front
+halfway, and two pieces of the command went to the BeOS machine as ICQ messages, where the operator
+found them.
