@@ -41,7 +41,9 @@ keyboard. A key that no step uses is not in the guide.
 - Say where a thing is when it is small or one of many: "at the top right".
 - No word from inside the machine: not session, prompt, shell, buffer, command panel, dialog, mount.
   When one cannot do without it, the sentence explains it: "A file is called a data set here."
-- Say what a wait looks like and how long it lasts.
+- Say what a wait looks like and how long it lasts, and where silence is the right answer.
+- `done` tells of what is there at the end, not of something that passed two steps ago.
+- Where a mistyped line gives an odd answer, say what it looks like and what to do.
 - Name keys as on the reader's own keyboard, and the machine's name for it when its key can be pressed
   in the hall: "Press F7, the OPEN key on the machine's own keyboard."
 - Say "Type HELLO and press Enter" in one step. A letter to press without Enter is "Press M".

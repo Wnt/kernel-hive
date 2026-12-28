@@ -1,9 +1,9 @@
 diff --git a/PDP18B/kh_g2.h b/PDP18B/kh_g2.h
 new file mode 100644
-index 0000000..fabce3d
+index 0000000..941df41
 --- /dev/null
 +++ b/PDP18B/kh_g2.h
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,42 @@
 +/* kh_g2.h - memory shared by SIMH's PDP-7 (GRAPHIC-2 display) and the station's window.
 + *
 + * SIMH draws the display list into line segments, as the real display processor did,
@@ -14,14 +14,15 @@ index 0000000..fabce3d
 +#define KH_G2_H 1
 +#include <stdint.h>
 +
-+#define KH_G2_MAGIC 0x37473201u
++#define KH_G2_MAGIC 0x37473202u
 +#define KH_G2_MAXSEG 16384
 +
 +typedef struct {
 +    int16_t x0, y0, x1, y1;             /* scope units, 0..1023, y upwards */
 +    uint8_t level;                      /* 0..3 */
 +    uint8_t blink;
-+    uint8_t pad[2];
++    uint8_t step;                       /* places from one dot to the next: 1, 2, 4 or 8 */
++    uint8_t pad;
 +    } kh_seg;
 +
 +typedef struct {
@@ -40,12 +41,13 @@ index 0000000..fabce3d
 +    volatile uint32_t tto_us;           /* microseconds a printed character takes; 0: SIMH's own */
 +    volatile uint32_t kips;             /* thousands of instructions a second; 0: as the script says */
 +    volatile uint32_t beat;             /* counts up while the window lives */
++    volatile uint32_t scope;            /* 1: whoever sits here looks at the display, 0: at the Teletype */
 +    kh_seg seg[KH_G2_MAXSEG];
 +    } kh_g2;
 +
 +#endif
 diff --git a/PDP18B/pdp18b_g2tty.c b/PDP18B/pdp18b_g2tty.c
-index baf5857..124839e 100644
+index baf5857..ab2059a 100644
 --- a/PDP18B/pdp18b_g2tty.c
 +++ b/PDP18B/pdp18b_g2tty.c
 @@ -115,6 +115,11 @@
@@ -60,7 +62,7 @@ index baf5857..124839e 100644
  int debug = 0;
  
  /* hardware registers */
-@@ -162,6 +167,63 @@ extern int32 api_vec[API_HLVL][32];
+@@ -162,6 +167,70 @@ extern int32 api_vec[API_HLVL][32];
  extern int32 tmxr_poll;
  extern int32 stop_inst;
  
@@ -81,6 +83,7 @@ index baf5857..124839e 100644
 +static uint8 kh_trap = 0;               /* display trap flag */
 +static uint32 kh_n;
 +static int32 kh_x, kh_y;
++static uint8 kh_step = 1;               /* places from one dot to the next */
 +
 +int32 g2cg_iot (int32 dev, int32 pulse, int32 dat);     /* device 042 */
 +int32 g2d2_iot (int32 dev, int32 pulse, int32 dat);     /* device 010 */
@@ -114,6 +117,12 @@ index baf5857..124839e 100644
 +return kh_on ()? (int32) kh->tto_us: 0;
 +}
 +
++/* For the lamps: those in the push buttons, and above them where the visitor looks */
++uint32 kh_lamps (void)
++{
++return kh_on ()? ((kh->lights >> 10) & 0377) | (kh->scope? 0400: 0): 0;
++}
++
 +static void kh_int (void)               /* the display's devices share one interrupt */
 +{
 +if (g2kb_done || g2bb_flag || kh_trap)
@@ -124,7 +133,7 @@ index baf5857..124839e 100644
  /* SIMH G2IN DEVICE */
  t_bool g2kb_test_done ();
  void g2kb_set_done ();
-@@ -195,7 +257,7 @@ t_stat g2_reset (DEVICE *dptr);
+@@ -195,7 +264,7 @@ t_stat g2_reset (DEVICE *dptr);
   *  g2in_mod     G2IN modifiers list
   */
  
@@ -133,7 +142,7 @@ index baf5857..124839e 100644
  
  UNIT g2in_unit = {
      UDATA (&g2in_svc, UNIT_IDLE|UNIT_ATTABLE, 0), KBD_POLL_WAIT
-@@ -254,9 +316,9 @@ DEVICE g2in_dev = {
+@@ -254,9 +323,9 @@ DEVICE g2in_dev = {
   *  g2out_mod     G2OUT modifiers list
   */
  
@@ -145,7 +154,7 @@ index baf5857..124839e 100644
  
  REG g2out_reg[] = {
      { ORDATA (DPYADDR, g2out_addr, 1) },
-@@ -322,6 +384,8 @@ else if (pulse == 024) {                /* "wbl" -- write buttons lights */
+@@ -322,6 +391,8 @@ else if (pulse == 024) {                /* "wbl" -- write buttons lights */
      if (dat == 0)
          g2out_clear();                  /* UNIX has ack'ed button press */
      g2bb_lbuf = dat;
@@ -154,7 +163,7 @@ index baf5857..124839e 100644
      }
  return dat;
  }
-@@ -331,6 +395,37 @@ t_stat g2in_svc (UNIT *uptr)
+@@ -331,6 +402,37 @@ t_stat g2in_svc (UNIT *uptr)
  {
  int32 ln, c;
  
@@ -192,7 +201,7 @@ index baf5857..124839e 100644
  if ((uptr->flags & UNIT_ATT) == 0)              /* attached? */
      return SCPE_OK;
  
-@@ -380,14 +475,14 @@ return g2kb_done != 0;
+@@ -380,14 +482,14 @@ return g2kb_done != 0;
  void g2kb_set_done ()
  {
  g2kb_done = 1;
@@ -209,7 +218,7 @@ index baf5857..124839e 100644
  return;
  }
  
-@@ -399,14 +494,14 @@ return g2bb_flag != 0;
+@@ -399,14 +501,14 @@ return g2bb_flag != 0;
  void g2bb_set_flag ()
  {
  g2bb_flag = 1;
@@ -226,7 +235,7 @@ index baf5857..124839e 100644
  return;
  }
  
-@@ -445,6 +540,153 @@ if (c == '\n') {                        /* was it a NL? */
+@@ -445,6 +547,157 @@ if (c == '\n') {                        /* was it a NL? */
  return 1;
  }
  
@@ -242,6 +251,7 @@ index baf5857..124839e 100644
 +    g->y1 = (int16_t) y;
 +    g->level = (uint8_t) level;
 +    g->blink = (uint8_t) blink;
++    g->step = kh_step;
 +    }
 +kh_x = x;
 +kh_y = y;
@@ -263,10 +273,12 @@ index baf5857..124839e 100644
 +    int32 mul = 1 << scale;
 +
 +    us += 4;
++    kh_step = 1;
 +    if (w & 0400000)                                    /* trap */
 +        break;
 +    switch (w >> 14) {
 +    case 000:                                           /* two characters */
++        kh_step = (uint8) mul;
 +        for (k = 0; k < 2; k++) {
 +            uint32 c = k? w & 0177: (w >> 7) & 0177;
 +            uint32 d, a;
@@ -327,6 +339,7 @@ index baf5857..124839e 100644
 +            us += 30;                                   /* settling delay */
 +        break;
 +    case 005:                                           /* two increments */
++        kh_step = (uint8) mul;
 +        for (k = 0; k < 2; k++) {
 +            uint32 m = k? w & 0177: (w >> 7) & 0177;
 +            int32 r = (int32) (m >> 4 & 7) * mul;
@@ -380,7 +393,7 @@ index baf5857..124839e 100644
  /* Device 05 IOT routine */
  int32 g2d1_iot (int32 dev, int32 pulse, int32 dat)
  {
-@@ -452,6 +694,18 @@ int32 g2d1_iot (int32 dev, int32 pulse, int32 dat)
+@@ -452,6 +705,18 @@ int32 g2d1_iot (int32 dev, int32 pulse, int32 dat)
   * UNIX text display command lists always end with a TRAP
   * and display output is restarted periodicly in timer PI service code
   */
@@ -399,7 +412,7 @@ index baf5857..124839e 100644
  if (g2_ldsc.conn && g2_ldsc.xmte && pulse == 047) { /* conn&ready, "beg" */
      g2out_addr = dat & 017777;
      g2out_process_display_list();
-@@ -562,7 +816,7 @@ else {
+@@ -562,7 +827,7 @@ else {
      g2in_dev.flags = g2in_dev.flags & ~DEV_DIS;
      g2out_dev.flags = g2out_dev.flags & ~DEV_DIS;
      }
@@ -408,7 +421,7 @@ index baf5857..124839e 100644
      sim_activate (&g2in_unit, tmxr_poll);               /* activate */
  else sim_cancel (&g2in_unit);                           /* else stop */
  
-@@ -573,6 +827,8 @@ g2bb_bbuf = 0;                                          /* clear buttons */
+@@ -573,6 +838,8 @@ g2bb_bbuf = 0;                                          /* clear buttons */
  g2bb_lbuf = 0;                                          /* clear lights */
  g2bb_clr_flag ();
  

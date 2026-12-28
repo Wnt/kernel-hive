@@ -12,34 +12,41 @@ So the display processor, the keyboard and the push buttons were Bell Labs' own,
 
 **What is not known of the PDP-7 version.** All three papers describe the GRAPHIC-2 on a PDP-9. That the first one, on the PDP-7, had the same monitor, keyboard and buttons is an ESTIMATE. A blog post on that PDP-7's service list (D. Losh) gives a 340 display and a 370 light pen in 1965 and an unknown custom display in 1969.
 
-H-340 = DEC Precision CRT Display Type 340 manual; F-75 = DEC Light Pen Type 370 manual; both mirrorservice.org. MEASURED = printed dimension; SCALED = measured in a picture; ESTIMATE = no source shows it.
+P-343 = photograph of a DEC Type 343 at the Computer History Museum, catalogue number 102621962: its places and sizes were worked out from
+the width of the cabinet. FILM = "The Incredible Machine", AT&T, 1968 (archive.org): a PDP-7's display and a light pen of Bell Labs at work, 9:19 to
+10:30. G-1 = W. H. Ninke, "GRAPHIC 1", Fall Joint Computer Conference, 1965. H-340 = DEC Precision CRT Display Type 340 manual; F-75 = DEC Light Pen Type 370 manual; both mirrorservice.org. MEASURED = printed dimension; SCALED = measured in a picture; ESTIMATE = no source shows it.
 
 | Item | Modelled | Source | |
 |---|---|---|---|
 | Cabinet: the display bay of a Type 340 | 559 x 845 x 1756 mm, with end panels on both sides | H-340, height and figure 1-1 | MEASURED; that a Type 343 had this bay is an ESTIMATE |
 | Colours: blue, off-white, charcoal, aluminium | as our PDP-7 | text of H-340 | tones ESTIMATE |
 | Table | 495 x 489 mm, top at 698.5 mm | H-340 | MEASURED |
-| Tube plate | 480 x 465 mm, leans back 30 degrees | H-340 text; photograph in H-340 | angle MEASURED, plate SCALED |
+| Tube plate | 480 x 465 mm, leans back 30 degrees | H-340 text; P-343 gives 488 +- 21 x 435 +- 18 mm and 22 +- 4 degrees | angle MEASURED in H-340, plate SCALED; the two do not agree on the angle |
 | Glass | round, opening 356 mm, radius 1016 mm | H-340 (16ADP7A, 40 in) | radius MEASURED, opening SCALED |
-| Picture | 278 x 208.5 mm | see below | a compromise |
-| Heights of strip, panels, louvres; knob, bracket, screws | see `graphic2_layout.py` | photograph in H-340 | SCALED |
-| Words on the name strip | the company's name as on the PDP-7 | the words on the 340 cannot be read | ESTIMATE; the coloured field stays empty |
-| Lead over the tube plate | black, to the right | photograph in H-340 | SCALED |
+| Picture | a square of 238 mm | H-340, 9 3/8 inches | MEASURED |
+| Name strip, ribbed panels, dark brow over the tube, oval hole, two screws, knob | strip 1203 to 1244 mm; see `graphic2_layout.py` | P-343 | SCALED |
+| Words on the name strip | DEC's name, PRECISION DISPLAY 343 | P-343 | drawn anew |
+| Cord of the light pen | over the table, up the right edge of the plate, into the oval hole | P-343 shows a lead on that way | what it belonged to is not said: ESTIMATE |
 | Rear doors | two leaves | H-340 text | shape ESTIMATE |
 | Casters, two screw pads in front | as the PDP-7 | H-340 figure 1-1 | look ESTIMATE |
 | Keyboard | four rows in the order of the Teletype Model 33 and a space bar | only "ASCII, seven bits" is known | shape, order, colours ESTIMATE |
 | Push buttons | eight in a row, 0 to 7, in a low dark box | number and light: Bell Labs; box: brochures of DEC's 338 and 339 | arrangement, size, colour of the light ESTIMATE |
-| Light pen | metal barrel, black tip, light pipe to the rear | F-75; brochures of the 338 and 339 | SCALED by eye |
+| Light pen | metal barrel with a thumb slide, black collar, white tip | FILM; F-75 | SCALED by eye |
 | Holder of the pen | block with two forks | | ESTIMATE |
 | Place beside the PDP-7 | at its right end, turned 30 degrees to the operator | DEC's PDP-7 brochure shows a machine with its display bay so | the place at Bell Labs is unknown: ESTIMATE |
 
 ## The picture
 
-The machine drew on a square of 9 3/8 inches (238 mm) in the middle of the round tube. The emulator's picture is 1440 x 1080: the square scope at the left, a card and the Teletype's paper at the right. The tube stays round and is not made wider; the 4:3 picture is laid whole on the curved glass, as large as the circle holds. The scope's own square then becomes about 208 mm, seven eighths of its real size, and stands left of the middle. The first picture, `graphic2_screen.py`, is a drawing of our own in the manner of Space Travel.
+The machine drew on a square of 9 3/8 inches (238 mm) in the middle of the round tube, and so does the model. The station's stream shows the Teletype's
+paper and the display side by side; the hall lays only the display on this glass (`spa/src/museum/hall/surfaces.ts`).
+
+`graphic2_screen.webp` is a drawing of our own for the time before a stream arrives. It is made of dots, as the memorandum of 1968 has every
+line and letter: 1 microsecond for a dot, and in scale 2, 4 or 8 only every second, fourth or eighth place is lit. Its colours are
+those of phosphor P7 (tube 16ADP7A in H-340; G-1: a blue flash, a yellow glow that stays); the tones are an ESTIMATE.
 
 ## Lamps
 
-`lamp_button_0` to `lamp_button_7`: the push buttons PB0 to PB7, lit by the program. Dark in the model.
+`lamp_button_0` to `lamp_button_7`: the push buttons PB0 to PB7, lit by the program. The station sends them as `button` (docs/guests/pdp7.md). Unix and Space Travel leave them dark.
 
 ## Inside
 

@@ -7,8 +7,8 @@ images:
     alt: The PDP-7 with its cabinets, its console and the Teletype
     caption: The machine as it stands in the hall of this museum.
   - src: /posters/pdp7/desktop.webp
-    alt: A Teletype's paper with a list of files, a compilation and the line HELLO, WORLD!; beside it a card of commands
-    caption: Unix of 1969 on the paper of the Teletype. A program in B has just been compiled and run.
+    alt: A Teletype's paper with a list of files, a compilation and the line HELLO, WORLD!; beside it a green circle, the Earth, in a square of thin lines on a dark screen
+    caption: Unix of 1969 on the paper of the Teletype. A program in B has been compiled and run, and Space Travel is on the round screen.
   - src: /posters/pdp7/graphic2.webp
     alt: A tall narrow cabinet with a round screen that leans back over a small table; on the table a keyboard, eight square buttons and a light pen
     caption: Bell Labs' GRAPHIC-2, the display beside the computer. No photograph of it is known, so the museum's model follows DEC's monitor of the same type and a light pen in a film of 1968.
@@ -65,8 +65,8 @@ model and does nothing here.
 
 ## What you're looking at
 
-The large sheet is the paper of a Teletype. It printed capitals only, whatever you typed. On the right are the
-display of the machine and a card of commands. You are logged in as Ken.
+At the left is the paper of a Teletype, which printed capitals only, whatever you typed. At the right is what the round
+screen shows. In the hall each is on its own machine. You are logged in as Ken.
 
 - **ls** shows the files, **cat notes** prints one.
 - **sh <make** compiles the program `hello.b`, and **a.out** runs it. That takes about ten seconds.
@@ -85,4 +85,4 @@ about the speed of the real machine. Each start begins from a fresh disk, and th
 - **The restoration:** the pdp7-unix project, github.com/DoctorWkt/pdp7-unix, under the GPL. Its tools are by Warren
   Toomey, with work by Phil Budne; the B compiler is by Robert Swierczek.
 - **The processor:** SIMH's 18-bit PDP simulator by Robert M. Supnik, here from the Open SIMH project.
-- **The museum's own:** the window with the paper, the display and the card, and the drawing of the display's lines in SIMH.
+- **The museum's own:** the window with the paper and the display, and the drawing of the display's lines in SIMH.

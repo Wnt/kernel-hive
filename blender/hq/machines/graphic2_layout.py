@@ -30,8 +30,12 @@ PC = (0.0, -134.75, 911.0)  # its middle
 TUBE = 178.0  # radius of the opening for the 16ADP7A
 RADIUS = 1016.0  # of the glass, 40 in
 APEX = 6.0  # the glass lies this far behind the face of the plate
-RASTER = (278.0, 208.5)  # 4:3, inside the round glass; the machine's own is a square of 238 mm
-KNOB = (-212.0, -198.0)
+RASTER = (238.0, 238.0)  # the picture inside the round glass
+KNOB = (-214.0, -183.0)
+SCREWS = (159.0, 217.0)  # beside the middle and above it: the two screws of the plate
+# dark sheet between the name strip and the tube plate, with the oval hole through which the light pen's cord comes out
+BROW = {"y": -12.0, "z0": 1092.0, "hole": (182.0, 1146.0, 20.0, 33.0)}
+RIB = 3.3  # pitch of the ribs of the upper panel
 
 # on the table
 T0 = MID - TD - 1.0  # front edge
