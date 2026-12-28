@@ -5,15 +5,15 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A list of names. Those that end in .EXE are programs. To start one, point at it with the mouse and press the left button twice, quickly: a double-click." },
+        { "p": "A list of names. Those that end in .EXE are programs. A double-click starts one." },
         { "task": "Play a round of Reversi" },
         { "steps": [
           "Double-click REVERSI.EXE in the second column. Your stones are red.",
-          "Click the empty square to the right of the upper blue stone. A blue stone answers.",
+          "Click the empty square right of the upper blue stone. A blue stone answers.",
           "Move the arrow over the board. Where it turns into a cross, you may click next."
         ] },
         { "done": "A stone trapped between two of the other colour changes to that colour." },
-        { "note": "Stuck? If a message stands there, click Ok. Then double-click the small box with three lines at the top left corner. The list is back." }
+        { "note": "Stuck? Click Ok in any message. Then double-click the small box with three lines at the top left. The list is back." }
       ]
     },
     {

@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Windows full of words, and the words are the buttons. Point at one of the orders among them and press the Ctrl key: the machine does what the word says. The middle mouse button does the same." },
+        { "p": "Windows full of words, and the words are the buttons. Point at one and press the Ctrl key: the machine does what the word says." },
         { "task": "Open the introduction" },
         { "steps": [
           "Find Script.Open, the dark words at the top of the window System.Tool, at the right.",

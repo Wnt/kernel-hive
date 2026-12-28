@@ -5,11 +5,11 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A window with small pictures, each of them a program, and a strip along the bottom. A program opens in two moves: two quick clicks on its picture, then one click on its new picture on the strip, to the left of the coloured squares." },
+        { "p": "A window with small pictures, and a strip along the bottom. A program opens in two moves: a double-click on its picture, then one click on its new picture on the strip." },
         { "task": "Use the calculator" },
         { "steps": [
           "Double-click the picture !Calc in the window. Its picture comes on the strip too.",
-          "Click that new picture on the strip. A calculator opens.",
+          "Click that new picture, left of the coloured squares. A calculator opens.",
           "Click 5, +, 2 and = on it."
         ] },
         { "done": "The calculator shows 7." },

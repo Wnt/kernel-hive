@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FAX_GUIDES } from './faxGuides';
 import { firstStep, forLine, wordsOf, type Manual } from './hall/manualPage';
+import { lettersOf } from './manualLetters';
 import spots from './manualSpots.json';
 
 const guides = Object.fromEntries(Object.entries(import.meta.glob<Manual>('./manuals/*.json', { eager: true, import: 'default' }))
@@ -9,7 +10,6 @@ const stations = Object.keys(guides);
 
 /** Guides written before docs/lab/PAPER-GUIDES.md that wait for their turn: this list only gets shorter. */
 const OLD = new Set<string>([
-  'alpine',
   'apple2e',
   'atari800xl',
   'atarist',
@@ -21,25 +21,15 @@ const OLD = new Set<string>([
   'fmtowns',
   'its',
   'kc854',
-  'linux012',
   'lisa',
   'macsys1',
-  'magiccap',
   'minix2',
-  'mpf2',
   'msx2',
   'msxturbor',
-  'multics',
   'mvs38',
   'ninefront',
-  'palmos',
-  'palmpc',
-  'pdp11',
-  'perq',
   'sculpt',
   'svi328',
-  'svi328cpm',
-  'svi728',
   'templeos',
   'ubuntu',
   'vax43bsd',
@@ -50,7 +40,8 @@ const OLD = new Set<string>([
 const words = (text: string) => text.split(/\s+/).length;
 
 /** What is wrong with a guide by the measures of docs/lab/PAPER-GUIDES.md. */
-function faults({ pages }: Manual): string[] {
+function faults(manual: Manual): string[] {
+  const { pages } = manual;
   const found: string[] = [];
   const say = (wrong: boolean, text: string) => { if (wrong) found.push(text); };
   say(pages.length < 2 || pages.length > 5, `${pages.length} pages: two to five`);
@@ -64,8 +55,12 @@ function faults({ pages }: Manual): string[] {
     tell(!steps.length || steps.length > 5, `${steps.length} steps: one to five, about four`);
     tell(!all('done').length, 'nothing says how one knows that it worked');
     for (const step of steps) tell(words(step) > 18, `a step of ${words(step)} words: "${step}"`);
-    tell(words(texts.join(' ')) > (at ? 30 : 45), `${words(texts.join(' '))} words before the steps`);
+    tell(words(texts.join(' ')) > (at ? 30 : 40), `${words(texts.join(' '))} words before the steps`);
     for (const note of notes) tell(words(note) > 30, `a note of ${words(note)} words`);
+    // The browser takes these for itself, and the hall is gone.
+    tell(/(Ctrl|Control)(\+| and press | and )[WNT]\b|Alt\+F4/.test(wordsOf(manual, pages[at])), 'a key that the browser takes');
+    const [letters, least] = [lettersOf(manual, at), at ? 34 : 40];
+    tell(letters < least, `letters of ${letters}, at least ${least}: too many words`);
     tell(all('type').length > 7, 'more than seven lines to type');
     tell(blocks.reduce((sum, block) => sum + ('keys' in block ? block.keys.length : 0), 0) > 5, 'more than five keys');
   });

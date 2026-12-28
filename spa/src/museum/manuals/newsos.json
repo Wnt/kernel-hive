@@ -6,7 +6,7 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "A small white window asks for your name. The computer lets you in as demo, without a password. Then three windows open: sxsession for the menus, sxedit for writing, sxbitmap for drawing."
+          "p": "A small white window asks for your name. Yours is demo, without a password. Then windows open for writing and for drawing."
         },
         {
           "task": "Go in and write"
@@ -23,7 +23,7 @@
           "done": "Hello stands at the top of the window sxedit."
         },
         {
-          "note": "Stuck? A click on the strip with a window's name brings that window to the front. Backspace takes a wrong letter away."
+          "note": "Stuck? A click on the strip with a window's name brings that window to the front."
         }
       ]
     },

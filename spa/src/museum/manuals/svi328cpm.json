@@ -3,117 +3,43 @@
   "subtitle": "CP/M 2.2 with a disk drive",
   "pages": [
     {
-      "heading": "From games to business",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "With an expansion box, this home computer became an office machine. A> means that disk drive A is listening. Look at the disk and read the note on it:"
-        },
-        {
-          "type": [
-            "DIR",
-            "TYPE WELCOME.TXT"
-          ]
-        },
-        {
-          "p": "Then load BASIC. It takes about twenty seconds; wait for Ok."
-        },
-        {
-          "type": [
-            "MBASIC"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Ctrl+C",
-              "Stops a program"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "SYSTEM",
-              "From BASIC back to A>"
-            ]
-          ]
-        },
-        {
-          "note": "Do not type while the disk is working."
-        }
+        { "p": "Green letters on black. A> means that the computer waits for an order: you type it and press Enter. Capitals or small letters, both are right." },
+        { "task": "See what is on the disk" },
+        { "steps": [
+          "Type DIR and press Enter. Backspace rubs out a wrong letter."
+        ] },
+        { "done": "A list of files comes, and then A> again." },
+        { "note": "Stuck? A menu at the top: hold Ctrl and press K, then X. Else hold Ctrl and press C. When Ok shows, type SYSTEM and press Enter." }
       ]
     },
     {
       "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "WordStar was the word processor of its day, sold with this computer. Start it with the name of your letter:"
-        },
-        {
-          "type": [
-            "WS LETTER.TXT"
-          ]
-        },
-        {
-          "p": "It takes about half a minute to load. Wait for the empty page, then write; the menu above it shows the commands. To save and leave, hold Ctrl and press K, then press X."
-        },
-        {
-          "keys": [
-            [
-              "DIR",
-              "Your letter is on the disk"
-            ],
-            [
-              "WS LETTER.TXT",
-              "Opens it again"
-            ],
-            [
-              "TYPE LETTER.TXT",
-              "Shows it without WordStar"
-            ]
-          ]
-        }
+        { "p": "WordStar was the best known program for writing in its day. If Ok stands on the screen, first type SYSTEM and press Enter." },
+        { "steps": [
+          "Type WS LETTER.TXT and press Enter. Wait about half a minute, until MAIN MENU stands at the top.",
+          "Type your letter below the menu. Enter begins a new line.",
+          "Hold Ctrl and press K, then let go and press X: that saves your letter and leaves.",
+          "Wait for A>. Type TYPE LETTER.TXT and press Enter."
+        ] },
+        { "done": "Your letter stands on the screen, read from the disk. In long lines a few letters may look odd." },
+        { "note": "Letters typed before the menu stands there are lost." }
       ]
     },
     {
-      "heading": "A first program",
+      "heading": "Draw a wave with stars",
       "blocks": [
-        {
-          "type": [
-            "NEW",
-            "10 PRINT \"SPECTRAVIDEO CP/M\"",
-            "20 FOR I=1 TO 5",
-            "30 PRINT I,I*I",
-            "40 NEXT I",
-            "RUN"
-          ]
-        },
-        {
-          "p": "It prints the title, then the numbers 1 to 5 with their squares. Change line 20 to count to 50: type it again with the same number, then RUN. Now save it, leave BASIC and find it on the disk:"
-        },
-        {
-          "type": [
-            "SAVE \"VISITOR\"",
-            "SYSTEM",
-            "DIR VISITOR.BAS"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "LIST",
-              "Shows the program"
-            ],
-            [
-              "NEW",
-              "Forgets it"
-            ],
-            [
-              "LOAD \"VISITOR\"",
-              "Brings it back"
-            ]
-          ]
-        }
+        { "p": "Type signs as on your own keyboard. Start at A>. If Ok shows, first type SYSTEM and press Enter." },
+        { "steps": [
+          "Type MBASIC and press Enter. Wait about 20 seconds for Ok.",
+          "Type the lines below. Press Enter after each one."
+        ] },
+        { "type": ["10 FOR X=0 TO 60", "20 PRINT TAB(17+15*SIN(X/5));\"*\"", "30 NEXT", "RUN"] },
+        { "done": "A wave of stars runs up the screen, and Ok comes back." },
+        { "keys": [["SYSTEM, Enter", "Back from Ok to A>"]] },
+        { "note": "Syntax error in 20? Press Enter, wait for Ok, type line 20 again, then RUN." }
       ]
     }
   ]

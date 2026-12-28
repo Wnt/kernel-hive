@@ -6,7 +6,7 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "A blue desktop with small pictures on the left. A double-click on a picture opens its program. The white window is for typed orders: you may close it. The bar at the bottom has a button for the chat with HiveBot, the museum's chat robot."
+          "p": "A blue desktop with small pictures. A double-click on a picture opens its program. The white window is for typed orders. HiveBot is the museum's chat robot."
         },
         {
           "task": "Answer HiveBot"

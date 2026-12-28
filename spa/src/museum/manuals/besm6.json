@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A dark screen with one line, ЭВМ-3,Т002: this machine and this terminal. You type a word and press Enter. The machine speaks Russian. Type the Latin letter that sounds alike, and the Russian one appears." },
+        { "p": "A dark screen with one line. You type a word and press Enter. The machine speaks Russian: type the Latin letter that sounds alike, and the Russian one appears." },
         { "task": "Ask what time it is" },
         { "steps": ["Type VRE and press Enter. The screen shows ВРЕ."] },
         { "done": "The next line begins with ДАТА, the date. After ВРЕМЯ stands the machine's own time. Its clock stands still while nobody is here." },
