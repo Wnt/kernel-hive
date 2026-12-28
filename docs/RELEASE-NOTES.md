@@ -4,6 +4,110 @@ Every week, newest first.
 
 Every machine named here is live at [kernelhive.fi](https://kernelhive.fi/brief).
 
+<a id="week-21"></a>
+
+## Week 21 · The museum becomes a building · 2026-12-20 09:00 – 2026-12-27 09:00
+
+### Screenshots
+
+<table>
+<tr>
+<td><a href="https://kernelhive.fi/os/pdp1"><img src="../spa/public/posters/pdp1/desktop.webp" width="200" alt="DEC PDP-1"></a><br><sub>DEC PDP-1</sub></td>
+<td><a href="https://kernelhive.fi/os/cdc6600"><img src="../spa/public/posters/cdc6600/desktop.webp" width="200" alt="CDC 6600"></a><br><sub>CDC 6600</sub></td>
+<td><a href="https://kernelhive.fi/os/besm6"><img src="../spa/public/posters/besm6/desktop.webp" width="200" alt="BESM-6"></a><br><sub>BESM-6</sub></td>
+<td><a href="https://kernelhive.fi/os/craystation"><img src="../spa/public/posters/craystation/desktop.webp" width="200" alt="Cray X-MP operator station"></a><br><sub>Cray X-MP operator station</sub></td>
+</tr>
+<tr>
+<td><a href="https://kernelhive.fi/os/trs80m3"><img src="../spa/public/posters/trs80m3/desktop.webp" width="200" alt="TRS-80 Model III"></a><br><sub>TRS-80 Model III</sub></td>
+<td><a href="https://kernelhive.fi/os/datarover"><img src="../spa/public/posters/datarover/desktop.webp" width="200" alt="General Magic DataRover 840"></a><br><sub>General Magic DataRover 840</sub></td>
+<td><a href="https://kernelhive.fi/os/star"><img src="../spa/public/posters/star/desktop.webp" width="200" alt="Xerox Star 8010"></a><br><sub>Xerox Star 8010</sub></td>
+<td><a href="https://kernelhive.fi/os/olo"><img src="../spa/public/posters/olo/desktop.webp" width="200" alt="Olo 2026.12.20"></a><br><sub>Olo 2026.12.20</sub></td>
+</tr>
+</table>
+
+### New stations
+
+The *1960s* moved in. The [PDP-1](https://kernelhive.fi/os/pdp1) plays **Spacewar!** on its round tube, the [PDP-7](https://kernelhive.fi/os/pdp7) prints the Unix of *1969* on Teletype paper, and the Soviet [BESM-6](https://kernelhive.fi/os/besm6) speaks Russian. The [CDC 6600](https://kernelhive.fi/os/cdc6600) draws particle tracks on one of its two round screens and prints the photograph. At the *Cray X-MP*'s [operator station](https://kernelhive.fi/os/craystation), type SUBMIT,JMANDEL and the Mandelbrot set comes out on paper. The [TRS-80 Model III](https://kernelhive.fi/os/trs80m3) opens on a menu of games, General Magic's [DataRover 840](https://kernelhive.fi/os/datarover) runs the last **Magic Cap**, and the [PalmPilot](https://kernelhive.fi/os/palmos) can HotSync with [a PC of its own](https://kernelhive.fi/os/palmpc). [Olo](https://kernelhive.fi/os/olo), a *2026* desktop in the spirit of BeOS, is the newest system here.
+
+### Major features
+
+<u>The front page is now a building you walk through: an entrance hall and eight rooms, one for each era, at the museum's new address, kernelhive.fi.</u> No account is needed. Click a machine to use it where it stands, or take it apart: a [Commodore 64](https://kernelhive.fi/os/c64) or an [SGI Indy](https://kernelhive.fi/os/indyr4400) opens step by step, down to its chips. Paper guides on the desks say what to type first. Then there is paper of your own. The [Xerox Star](https://kernelhive.fi/os/star), the [PERQ](https://kernelhive.fi/os/perq) and [MVS](https://kernelhive.fi/os/mvs38) print beside themselves, and many Windows, Mac and Unix machines share an [HP LaserJet](https://kernelhive.fi/os/hpm477). Pick up a sheet, write on it with a pen and lay it on the scanner. The museum even has its own telephone exchange, where a [Windows 95](https://kernelhive.fi/os/win95) PC can fax a [FreeBSD](https://kernelhive.fi/os/freebsd411) one.
+
+### Quality improvements
+
+Dozens of machines now greet you with something to do. The [Star](https://kernelhive.fi/os/star) opens on a blank document, [Visi On](https://kernelhive.fi/os/vision) has its Word, Calc and Graph of *1983* back, and each Amiga carries the **Deluxe Paint** of its own time. The [Indy](https://kernelhive.fi/os/indyr4400) has sound for the first time, and its swimming whales move about three times as smoothly. The [PalmPilot](https://kernelhive.fi/os/palmos) finally runs at its real speed, and its round buttons work. The games hidden in **Office 97** come up in full colour on [Windows 95](https://kernelhive.fi/os/win95): a flight simulator inside **Excel** and a pinball table inside **Word**.
+
+### Also this week
+
+- **Expensive Typewriter**, the [PDP-1](https://kernelhive.fi/os/pdp1)'s text editor, types your words at ten characters a second
+- On the [PDP-7](https://kernelhive.fi/os/pdp7), type st for **Space Travel**, the game Ken Thompson moved there before Unix existed
+- Write a program for the [BESM-6](https://kernelhive.fi/os/besm6) and get a listing back, with the bill for seconds and paper
+- The [Cray](https://kernelhive.fi/os/crayconsole)'s second terminal draws a map of the machine's channels when you type CONFIG
+- Lamps in the hall follow the machines: drives light up as they work, and the PDP-1's console shows its registers
+- Open the [office printer](https://kernelhive.fi/os/hpm477)'s doors, pull out its tray, or give it a paper jam and clear it
+- Send a postcard from the [DataRover](https://kernelhive.fi/os/datarover) as a fax; its processor makes the sounds of the phone line itself
+- On the [PERQ](https://kernelhive.fi/os/perq), **Mint** sets a letter in type on a screen shaped like the page
+- The [Atari ST](https://kernelhive.fi/os/atarist) plays **Master Tracks Pro** through a Roland *MT-32*, whose display lights up beside it
+- **Doom** and **Duke Nukem 3D** have their music on [FreeDOS](https://kernelhive.fi/os/freedos)
+- RUN/STOP + RESTORE works on the [Commodore 64](https://kernelhive.fi/os/c64basic) and [VIC-20](https://kernelhive.fi/os/vic20): hold Esc and press Page Up
+- **!Draw** draws again on [RISC OS 3.11](https://kernelhive.fi/os/riscos3)
+- [Genode Sculpt](https://kernelhive.fi/os/sculpt)'s menu now starts all thirteen of its programs, two emulated Ataris among them
+- [Mac OS 9](https://kernelhive.fi/os/macos9) signs in to **ICQ**, and [Panther](https://kernelhive.fi/os/macosx) to **iChat**, with the museum's chat robot in the list
+- The [Nokia 9300](https://kernelhive.fi/os/nokia9300) opens Word and Excel files from File manager and prints over the network
+- On a phone, the hall's keyboards are drawn after the machine's own
+- [Windows 11](https://kernelhive.fi/os/win11) is the one machine kept for invited visitors
+- Prefer a list? The grid of every machine moved to /grid
+
+*591,458 lines of code.*
+
+<a id="week-20"></a>
+
+## Weeks 10–20 · Type in a magazine listing · 2026-10-04 09:00 – 2026-12-20 09:00
+
+### Screenshots
+
+<table>
+<tr>
+<td><a href="https://kernelhive.fi/os/c64"><img src="../spa/public/posters/c64/desktop.webp" width="200" alt="Commodore 64"></a><br><sub>Commodore 64</sub></td>
+<td><a href="https://kernelhive.fi/os/c64basic"><img src="../spa/public/posters/c64basic/desktop.webp" width="200" alt="Commodore 64 BASIC"></a><br><sub>Commodore 64 BASIC</sub></td>
+<td><a href="https://kernelhive.fi/os/amstradcpc"><img src="../spa/public/posters/amstradcpc/desktop.webp" width="200" alt="Amstrad CPC 6128"></a><br><sub>Amstrad CPC 6128</sub></td>
+<td><a href="https://kernelhive.fi/os/vic20"><img src="../spa/public/posters/vic20/desktop.webp" width="200" alt="Commodore VIC-20"></a><br><sub>Commodore VIC-20</sub></td>
+</tr>
+<tr>
+<td><a href="https://kernelhive.fi/os/bbcmicro"><img src="../spa/public/posters/bbcmicro/desktop.webp" width="200" alt="Acorn BBC Micro Model B"></a><br><sub>Acorn BBC Micro Model B</sub></td>
+<td><a href="https://kernelhive.fi/os/sinclairql"><img src="../spa/public/posters/sinclairql/desktop.webp" width="200" alt="Sinclair QL"></a><br><sub>Sinclair QL</sub></td>
+<td><a href="https://kernelhive.fi/os/samcoupe"><img src="../spa/public/posters/samcoupe/desktop.webp" width="200" alt="SAM Coupé"></a><br><sub>SAM Coupé</sub></td>
+<td><a href="https://kernelhive.fi/os/zxspectrum"><img src="../spa/public/posters/zxspectrum/desktop.webp" width="200" alt="Sinclair ZX Spectrum 48K"></a><br><sub>Sinclair ZX Spectrum 48K</sub></td>
+</tr>
+</table>
+
+### New stations
+
+One machine arrived this autumn, and it is the one most people would name first. The museum already had a [Commodore 64](https://kernelhive.fi/os/c64) running the **GEOS** desktop; now a [second one](https://kernelhive.fi/os/c64basic) stops where every C64 started in *1982*, at 38911 BASIC BYTES FREE, READY and a blinking cursor. The [Amstrad CPC 6128](https://kernelhive.fi/os/amstradcpc) kept its place on the floor but got a new emulator underneath, because the old one lost keys whenever the museum was busy. It now types exactly what you type.
+
+### Major features
+
+<u>A visitor wanted to type in the listings from old computer magazines, so the BASIC machines now have a code editor: paste a program, press Type into machine, and watch it go in one key at a time.</u> It works on home computers from the [VIC-20](https://kernelhive.fi/os/vic20) and the [BBC Micro](https://kernelhive.fi/os/bbcmicro) to the [Sinclair QL](https://kernelhive.fi/os/sinclairql) and the [SAM Coupé](https://kernelhive.fi/os/samcoupe), and it colours the listing in each machine's own dialect. Characters the machine has no key for turn red before anything is typed. The [ZX Spectrum](https://kernelhive.fi/os/zxspectrum) and the [ZX81](https://kernelhive.fi/os/zx81) were the puzzle, because there one key is a whole word: P gives PRINT. The editor reads an ordinary listing and presses the keys a *1982* owner would have pressed. Every machine comes with short example programs and links to its manuals.
+
+### Quality improvements
+
+Typing became trustworthy. On the [BBC Micro](https://kernelhive.fi/os/bbcmicro), the [Atari 800XL](https://kernelhive.fi/os/atari800xl), the Japanese [FM TOWNS](https://kernelhive.fi/os/fmtowns) and other machines whose keyboards are not laid out like a PC's, a key now types the character printed on your own keyboard. On the Commodores a colon no longer turns into a bracket now and then, and the [Macintosh 128K](https://kernelhive.fi/os/macsys1) stopped losing Shift. Restore also means what it says on the machines with disks: a **Dazzle Draw** picture somebody saved on the [Apple //e](https://kernelhive.fi/os/apple2e) had been greeting visitors for four weeks. Now Restore puts in fresh disks.
+
+### Also this week
+
+- On the [Commodore 64](https://kernelhive.fi/os/c64basic), Diamond Rings draws all sixteen colours with a thousand POKEs, because BASIC V2 has no graphics commands
+- Quick Draw, also on that C64, times your reactions with the machine's own clock
+- The [Apple //e](https://kernelhive.fi/os/apple2e) joins the editor with a starburst, a prime checker and a letter-guessing game; press B on the boot menu for BASIC
+- The [ZX Spectrum](https://kernelhive.fi/os/zxspectrum)'s colour web shows off attribute clash, the famous two colours per square
+- Letter Dash fits in the *1 KB* of a [ZX81](https://kernelhive.fi/os/zx81), and the editor slows down with the machine as the listing grows
+- Curly quotes copied from a web page are swapped for plain ones with one click
+- The [Kaypro II](https://kernelhive.fi/os/cpm22) runs a German CP/M with Y and Z swapped; your keys are translated, so you no longer have to know
+- The [FM TOWNS](https://kernelhive.fi/os/fmtowns) command prompt takes a whole line typed at full speed
+- Programs saved on the [SAM Coupé](https://kernelhive.fi/os/samcoupe) last until Restore, then the next visitor starts clean
+- The outside monitoring service is gone from the site: what the museum measures about itself stays on its own computer
+
+*9,700 lines of code.*
+
 <a id="week-9"></a>
 
 ## Week 9 · Spectravideo and the MSX family · 2026-09-27 09:00 – 2026-10-04 09:00

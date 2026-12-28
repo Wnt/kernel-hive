@@ -382,6 +382,9 @@ export class LiveParts {
 
   private of(machine: object) { return [...this.made.values()].filter((one) => one.machine === machine).map(({ live }) => live); }
 
+  /** What the machine said last. */
+  says(machine: object) { return this.words.get(machine) ?? null; }
+
   /** Says whether anything looks different now. */
   tell(machine: object, on: boolean, words: LampWords | null): boolean {
     const before = this.words.get(machine)?.open ?? [];

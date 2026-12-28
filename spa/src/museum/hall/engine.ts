@@ -25,7 +25,7 @@ import { drawBoard, fontsReady, type Label } from './paper';
 import { buildPlace, gainOf, lightOf, type HallMachine, type Place, type Unit } from './place';
 import { Darkroom } from './picture';
 import { Printers } from './printers';
-import { Seat, screensOf } from './seat';
+import { Seat, watchedOn } from './seat';
 import { shapesOf } from './shapes';
 import type { Leaf } from './sheet';
 import { showShell } from './shell';
@@ -137,7 +137,7 @@ export class Hall {
       const model = machine.body ?? this.exact.model(machine);
       const bed = model && this.keys.use(model, this.seat.settled ? machine.id : null);
       return model && {
-        model, screens: quad ? [quad] : screensOf(model), pose: this.printers.poseOf(machine), keys: bed ? (close) => bed.corners(close) : undefined,
+        model, ...watchedOn(machine.id, model, quad, this.exact.seatedAt(machine)), pose: this.printers.poseOf(machine), keys: bed ? (close) => bed.corners(close) : undefined,
       };
     }, () => this.redraw());
     this.glass = new Glass(this.exact, this.seat, this.camera, canvas, (at) => { this.castFrom(at); return this.ray; }, () => this.redraw());
