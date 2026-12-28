@@ -7,7 +7,7 @@
 set -euo pipefail
 
 DISP="${SH_X11_DISPLAY:?}"
-Xvfb "$DISP" -screen 0 1440x1080x24 -nolisten tcp -noreset -ac >/work/xvfb.log 2>&1 &
+Xvfb "$DISP" -screen 0 1920x1080x24 -nolisten tcp -noreset -ac >/work/xvfb.log 2>&1 &
 XV=$!
 for _ in $(seq 1 100); do
   [ -S "/tmp/.X11-unix/X${DISP#:}" ] && break

@@ -28,7 +28,9 @@ def open_kit(a, arts, build):
     for ob in kit["groups"]["front"]:
         if ob.name.startswith("fill_"):  # the back of the reader's niche stays, or one would look into the empty bay
             ob.name = "niche_back"
-    got = op.closed(kit, "cabinet", "front", "table", "teletype")
+    kit["groups"]["paper"] = [kit.pop("glass")]
+    got = op.closed(kit, "cabinet", "front", "table", "teletype", "paper")
+    got["teletype"] += got.pop("paper")
     for obs in got.values():
         for ob in obs:
             for v in ob.data.vertices:
@@ -107,7 +109,7 @@ def open_kit(a, arts, build):
     return {
         "parts": parts,
         "steps": STEPS,
-        "replaces": ["cabinet", "front", "table", "teletype"],
+        "replaces": ["cabinet", "front", "table", "teletype", "paper"],
         "cables": cables,
         "at": (0, 0, 0),
     }
