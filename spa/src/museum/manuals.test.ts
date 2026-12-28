@@ -31,8 +31,6 @@ const OLD = new Set<string>([
   'multics',
   'mvs38',
   'ninefront',
-  'palmos',
-  'palmpc',
   'pdp11',
   'perq',
   'sculpt',

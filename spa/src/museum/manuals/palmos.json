@@ -3,39 +3,59 @@
   "subtitle": "Palm OS 2.0, in its HotSync cradle",
   "pages": [
     {
-      "heading": "Write something down",
+      "heading": "What you see",
       "blocks": [
-        {"p": "Your pointer is the pen. Tap a picture to start its program. The four round buttons start Date Book, Address Book, To Do List and Memo Pad."},
-        {"steps": [
-          "Press the round button on the right: Memo Pad.",
+        { "p": "Twelve pictures, one for each program. Your mouse is the pen: a click is a tap. The four round buttons below open the four programs used most." },
+        { "task": "Write a memo" },
+        { "steps": [
+          "Press the round button at the far right, or F4 on your keyboard. Memo Pad opens.",
           "Tap New.",
-          "Tap abc, at the bottom left of the writing area. A keyboard opens.",
-          "Type a line. Tap Done, and Done once more."
-        ]},
-        {"p": "Or write as people did, one letter over the other on the left half of the writing area. These strokes are Graffiti:"},
-        {"keys": [
-          ["A", "Up and down again, with no bar"],
-          ["L", "Down, then right"],
-          ["O", "A circle"],
-          ["T", "Right, then down"],
-          ["Space", "A line to the right"],
-          ["Delete", "A line to the left"]
-        ]}
+          "Tap abc, at the lower left of the framed field under the screen. A small keyboard opens.",
+          "Tap the letters of Hello.",
+          "Tap Done, and Done once more."
+        ] },
+        { "done": "Hello stands in the Memo List." },
+        { "note": "Stuck? Press F4. It always brings Memo Pad. If a memo is open, Done leads back to the list." }
       ]
     },
     {
-      "heading": "Press the button on the cradle",
+      "heading": "Write with the pen",
       "blocks": [
-        {"p": "The cradle's cable goes to a Windows 95 PC. One button makes the two agree."},
-        {"steps": [
-          "Press the HotSync button on the cradle, the one with two arrows. On your keyboard it is F9.",
+        { "p": "Every letter is one stroke, drawn in the framed field under the screen, on its left half. Hold the mouse button down while you draw." },
+        { "steps": [
+          "Press F4 for Memo Pad. If a memo is open, tap Done. Then tap New.",
+          "Draw an L: down, then to the right. Let go.",
+          "Draw an A without its crossbar, in one stroke: up to a peak, then down. Let go."
+        ] },
+        { "done": "La stands on the first line." },
+        { "keys": [["Line to the right", "A space"], ["Line to the left", "Takes a letter back"]] },
+        { "note": "Nothing comes? Draw larger, and not too fast." }
+      ]
+    },
+    {
+      "heading": "Calculate",
+      "blocks": [
+        { "steps": [
+          "Tap APPLICATIONS, the bent arrow under the screen. All programs come back.",
+          "Tap Calc.",
+          "Tap 6, then x at the right edge, then 7, then =."
+        ] },
+        { "done": "42 stands at the top." },
+        { "note": "C, at the lower left, begins anew." }
+      ]
+    },
+    {
+      "heading": "Send a memo to the PC",
+      "blocks": [
+        { "p": "The cradle is joined by a cable to The PalmPilot's PC. One button makes both hold the same." },
+        { "steps": [
+          "Write a memo, as page 1 tells. Leave Memo Pad open.",
+          "Press the button with two arrows on the cradle, or F9 on your keyboard.",
           "Wait for HotSync complete. It takes 10 to 40 seconds.",
-          "Go to the PalmPilot's PC: your memo is in its list.",
-          "Click New there, type a line, and press the cradle's button again.",
-          "Press Memo Pad on the PalmPilot: the line is in your pocket."
-        ]},
-        {"p": "Appointments, addresses and things to do go the same way."},
-        {"note": "If nothing happens, press Memo Pad and then the cradle's button. Restore puts back both machines, so nobody finds your notes."}
+          "Leave the PalmPilot. On the PC beside it, click Memo at the left edge."
+        ] },
+        { "done": "Your memo stands in the list on the PC." },
+        { "note": "Nothing happens at the button? Press F4 first, then press it again." }
       ]
     }
   ]
