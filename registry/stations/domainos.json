@@ -183,18 +183,25 @@
     "the station disk is the POST-CALENDAR disk composed by tiles/domainos.sh; the pristine media image halts in the boot ROM",
     "pointer OPEN: the emulated Apollo keyboard never leaves compatibility mode, so its mouse ports are never sampled — next step is making Domain/OS send 0xFF 0x01 (docs/guests/domainos.md)"
   ],
-  "demoProgram": {
-    "label": "Type a Display Manager command — `cp` runs a program in a new pad",
-    "lines": [
-      "cp /com/pst",
-      "cp /com/sh"
-    ],
-    "runCommand": "",
-    "perCharMs": 380
-  },
+  "launchers": [
+    {
+      "label": "Open a shell",
+      "hint": "F1 puts you on the Command: line; cp runs a program in a pad of its own. Try /com/ld in the new pad.",
+      "keys": ["f1"],
+      "command": "cp /com/sh",
+      "perCharMs": 380
+    },
+    {
+      "label": "Show the running processes",
+      "hint": "F1, then cp /com/pst: the process display in a pad of its own.",
+      "keys": ["f1"],
+      "command": "cp /com/pst",
+      "perCharMs": 380
+    }
+  ],
   "listing": {
     "state": "hidden",
-    "reason": "Hidden since the landing because the guest rebooted itself a minute or two after every restore. That was a fault in the emulator's saved state, fixed 2026-12-28 and checked on the live station (docs/guests/domainos.md, Checkpoint). Still hidden until the operator decides to show it; the type-in demo needs F1 first and does nothing as it is.",
+    "reason": "Hidden since the landing because the guest rebooted itself a minute or two after every restore. That was a fault in the emulator's saved state, fixed 2026-12-28 and checked on the live station (docs/guests/domainos.md, Checkpoint). Still hidden until the operator decides to show it.",
     "since": "2026-09-10"
   }
 }

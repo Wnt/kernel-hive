@@ -1604,7 +1604,8 @@ emit octane \
   --input-backend mamesock --audio on --fps 60 --x11-runtime-file \
   "$T/octane/x11-runtime.sh" --aux-file "$T/octane/nspawn-inner.sh" \
   --aux-file "$T/octane/kh-reset.sh" --aux-file "$T/octane/octane.keymap" \
-  --env-append-file "$T/octane/station.env.fixture"
+  --aux-file "$T/octane/rn-wire.py" --env-append-file \
+  "$T/octane/station.env.fixture"
 
 # fuel — SGI Fuel (2002) with IRIX 6.5.30, contained: Iris with the museum's Fuel patches.
 emit fuel \

@@ -8,8 +8,8 @@ Open to visitors since 27 December 2026.
 
 ## Emulator
 
-LEMU as in [v120.md](v120.md), with one more patch, in **its own prefix `/opt/qemu-lemu-2`** (sparc64 and `qemu-img` only). `v120`,
-`c3700` and `p5550q` are on `/opt/qemu-lemu-3`; prove a restore of each checkpoint here before it moves there too.
+LEMU as in [v120.md](v120.md), with one more patch, in **its own prefix `/opt/qemu-lemu-2`** (sparc64 and `qemu-img` only). The checkpoints of `v120`,
+`c3700` and `p5550q` stay on `/opt/qemu-lemu`; prove a restore of each before anybody joins the two.
 
 `0006-sparc64-idle-loop-across-a-page.patch`: LEMU recognises the idle loop of Solaris by its instructions, and puts the processor to sleep there. It
 looked at one 8 KB page only. In this kernel the call is at 0x10044014 and the loop begins on the page before, so the idle machine took 100 % of a core.

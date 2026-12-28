@@ -147,7 +147,7 @@ model; leave a way round it besides.
       'The operator sat at the console, where rows of lamps showed what was in the registers. Programs and results came and went on magnetic tape.',
       'At MIT one of the first systems that let many people share one computer at the same time, CTSS, was developed on a 709, a 7090 and then a 7094. Its successor Multics is in this museum too.',
       'The machine works while you are near it. The s709 emulator by Paul Pierce and Dave Pitts runs in your browser at the speed of the real one, so even a small program takes about a minute: most of that goes to reading the system and the compiler from tape. Choose a job for it or write one yourself, in the FORTRAN of the day.',
-      'The lamps show what is in the emulator’s registers at that moment. On the real console they changed far too fast to follow, and most of them looked half lit. The reels stand still here.',
+      'The lamps show what is in the emulator’s registers at that moment. On the real console they changed far too fast to follow, and most of them looked half lit. The reels turn as the emulator reads and writes its tapes.',
       'The listing on the table is what the machine wrote on tape. Such a tape was usually carried to a smaller computer, an IBM 1401, which printed it.',
       'The model follows a 7094 in a private collection. A complete machine had more frames than the two shown here.',
     ],

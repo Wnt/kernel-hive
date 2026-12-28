@@ -2,7 +2,7 @@
 # Launch station 'c3700' (slot 255): HP-UX 11i v2 with CDE on an hp workstation c3700.
 # Kill only by pidfile.
 #
-# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu-3, shared with
+# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu, shared with
 # v120: scripts/build-guests/emulators/build-qemu-lemu.sh. PA-RISC has no KVM: TCG only.
 # hpuxvue is the other HP: a B160L with HP-UX 10.20 and HP VUE on /opt/qemu-hppa.
 #
@@ -19,7 +19,7 @@
 # (docs/guests/c3700.md): a stock build there writes a checkpoint that does not load here.
 set -e
 D=/data/vms/streamhost/stations/c3700
-L=/opt/qemu-lemu-3
+L=/opt/qemu-lemu
 QEMU=$L/bin/qemu-system-hppa
 DISK=$D/disk.qcow2 # overlay on assets/c3700/c3700-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
@@ -44,7 +44,7 @@ nohup kh-emu-run c3700 -- "$QEMU" -L "$L/share/qemu" \
   -device tulip,netdev=rn0,mac="$RN_C3700_MAC" -device artist-pci -boot c -boot menu=off \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
-  -device kh-ptr,chardev=ptr0,reject-short=on \
+  -device kh-ptr,chardev=ptr0 \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \

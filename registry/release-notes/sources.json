@@ -132,7 +132,7 @@
     },
     {
       "repo": "Wnt/iris",
-      "what": "Iris patches for the SGI stations on Iris (indyr4400, indigo2 and o2 now; octane and fuel move to this branch next) \u2014 the three host-native planes upstream has no equivalent of, absolute pointers, idling and snapshot fixes",
+      "what": "Iris patches for the SGI stations on Iris (indyr4400, indigo2, o2 and octane now; fuel moves to this branch next) \u2014 the three host-native planes upstream has no equivalent of, absolute pointers, idling and snapshot fixes",
       "branches": [
         {
           "name": "kernel-hive",
