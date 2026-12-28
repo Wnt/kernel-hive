@@ -14,23 +14,28 @@ interface Surface {
 }
 interface Place {
   at: string;
-  unless: string;
+  /** The lamp word (LampWords.on) that sends the eye there, or that keeps it away. */
+  when?: string;
+  unless?: string;
   /** How much of its height one looks at, from the foot, and from how far above it, in radians: print is too small to read with all of it and the keys in sight. */
   low: number;
   down: number;
+  /** For a panel without a picture, which has no name of its own in the model: what is on it. */
+  parts?: RegExp;
 }
 interface Window {
   /** Only a picture of this size is laid out so: one of before the change fills the screen as it did. */
   size: [number, number];
   /** By the name of the node in the model, or in one that stands with it. */
   on: Record<string, Surface>;
-  /** Where one sits down, if not at the `screen`, and the lamp word that sends the eye to the screen (LampWords.on). */
-  seat?: Place;
+  /** Where one sits, if not at the `screen`: the first of these that the machine asks for. */
+  seats?: Place[];
 }
 
 /** An area in pixels, as in the source of the station's window. */
 const cut = ([wide, high]: [number, number], [left, top, w, h]: Area): Area => [left / wide, top / high, w / wide, h / high];
 const FULL_HD: [number, number] = [1920, 1080];
+const PDP1: [number, number] = [1920, 1088];
 const has = (table: object, key: string) => Object.prototype.hasOwnProperty.call(table, key);
 
 const WINDOWS: Record<string, Window> = {
@@ -40,7 +45,17 @@ const WINDOWS: Record<string, Window> = {
   pdp7: {
     size: FULL_HD,
     on: { screen: { area: cut(FULL_HD, [846, 6, 1068, 1068]), glare: 0.01 }, paper: { area: cut(FULL_HD, [0, 0, 836, 966]), print: true } },
-    seat: { at: 'paper', unless: 'scope', low: 0.62, down: 0.36 },
+    seats: [{ at: 'paper', unless: 'scope', low: 0.62, down: 0.36 }],
+  },
+  // scripts/pdp1/src/pdp1view.c: the glass of the tube is a square of 1088 (WIN), the typewriter's paper 832 wide.
+  // The operator's console is the model's own, and the key C goes there and back.
+  pdp1: {
+    size: PDP1,
+    on: { screen: { area: cut(PDP1, [0, 0, 1086, 1088]) }, paper: { area: cut(PDP1, [1092, 4, 824, 1082]), print: true } },
+    seats: [
+      { at: 'console', when: 'console', low: 1, down: 0.2, parts: /^(lever_|button_|lamp_pc_)/ },
+      { at: 'paper', when: 'typewriter', low: 0.62, down: 0.36 },
+    ],
   },
 };
 
@@ -67,15 +82,12 @@ export const surfaceName = (id: string, { name, parent }: Mesh): string | null =
 
 /** What whoever sits at the machine looks at. */
 export function seatedAt(id: string, picture: Texture | null, on: readonly string[]): string {
-  const seat = has(WINDOWS, id) ? WINDOWS[id].seat : undefined;
-  return seat && surfaceOf(id, seat.at, picture) && !on.includes(seat.unless) ? seat.at : 'screen';
+  if (!surfaceOf(id, 'screen', picture)) return 'screen';
+  return WINDOWS[id].seats?.find(({ when, unless }) => (!when || on.includes(when)) && !(unless && on.includes(unless)))?.at ?? 'screen';
 }
 
 /** How close one comes to that. */
-export const closeUp = (id: string, name: string) => {
-  const seat = has(WINDOWS, id) ? WINDOWS[id].seat : undefined;
-  return seat?.at === name ? seat : null;
-};
+export const closeUp = (id: string, name: string) => (has(WINDOWS, id) && WINDOWS[id].seats?.find(({ at }) => at === name)) || null;
 
 const pieces = new WeakMap<Texture, Map<string, Texture>>();
 

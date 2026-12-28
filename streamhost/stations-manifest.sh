@@ -1497,7 +1497,7 @@ emit palmpc \
   "$T/palmpc/station.env.fixture"
 
 # pdp1 — a DEC PDP-1 (1959) with Spacewar! and three more paper tapes, contained:
-# Xvfb + pdp1view, whose window is the round tube of the Type 30.
+# Xvfb + pdp1view, whose window is the round tube of the Type 30 and the typewriter’s paper.
 emit pdp1 \
   --tile pdp1 --udp 54231 --x11 --x11-display :231 --capture x11 --pointer \
   abs --input-backend x11test --audio off --fps 30 --x11-runtime-file \

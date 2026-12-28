@@ -42,6 +42,8 @@ import { written } from '../pocket';
 
 /** Rooms a phone holds besides the entrance hall. */
 const ROOMS = TIGHT ? 1 : 2;
+/** Pixels of the page that a finger needs to hit a lever and not the one beside it. */
+const FINGER_PX = 32;
 interface Events {
   /** Something in view changed that the page shows in words. */
   onMove: (state: { part: number; arrived: boolean; waiting: boolean }) => void;
@@ -136,7 +138,7 @@ export class Hall {
       return model && {
         model, ...watchedOn(machine.id, model, quad, this.exact.seatedAt(machine)), pose: this.printers.poseOf(machine), keys: bed ? (close) => bed.corners(close) : undefined,
       };
-    }, () => this.redraw());
+    }, () => this.redraw(), () => this.unzoom());
     this.glass = new Glass(this.exact, this.seat, this.camera, canvas, (at) => { this.castFrom(at); return this.ray; }, () => this.redraw());
     this.touch = new Touch(this.exact, (part, station) => this.machine(part, station), (at) => this.rayAt(at), () => this.redraw());
     this.ground = new Ground(tour.parts);
@@ -335,6 +337,24 @@ export class Hall {
 
   /** Whether a point of the page is on the keyboard of the machine in use. */
   onKeyboard(at: [number, number]) { return this.seat.overKeys(at, this.camera, this.canvas.getBoundingClientRect()); }
+
+  /** Whether it is on the panel that one looks at instead of a screen. */
+  onPanel(at: [number, number]) { return this.seat.overPanel(at, this.camera, this.canvas.getBoundingClientRect()); }
+
+  /** Brings a lever of that panel closer if it is too small for a finger; says whether it was. */
+  nearer(part: number, station: string, id: string, at: [number, number]) {
+    if (!this.onPanel(at)) return false;
+    const wide = this.touch.width(part, station, id, this.camera) * this.canvas.clientHeight;
+    if (wide >= FINGER_PX) return false;
+    const { zoom } = this.loupe;
+    this.zoom((FINGER_PX * 1.2) / wide, at, this.middleOfPage());
+    return this.loupe.zoom > zoom;
+  }
+
+  private middleOfPage(): [number, number] {
+    const { left, top, width, height } = this.canvas.getBoundingClientRect();
+    return [left + width / 2, top + height / 2];
+  }
 
   /** The ray through a point of the page. */
   rayAt(at: [number, number] | null) {
