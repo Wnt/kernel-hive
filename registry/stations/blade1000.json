@@ -221,7 +221,7 @@
       "CDE Front Panel",
       "dtterm"
     ],
-    "blurb": "Sun's first computer with the UltraSPARC III, with Solaris 8 and free software. A tiger is open in the GIMP for you to paint on, a newsletter waits in StarOffice, Netscape opens the museum's web, and HiveBot answers in the Buddy List.",
+    "blurb": "McLaren designed racing cars on Sun Blades. Here you’ll find a tiger to paint on and a newsletter that needs finishing.",
     "notes": "You are root, without a password, and a reset undoes everything you do. Click the globe for the museum's own web, and print a page with Netscape's Print button: it comes out of the museum's HP printer. The machine inside is the older Sun Ultra 5/10, so the heavier picture filters take minutes."
   },
   "emulator": {

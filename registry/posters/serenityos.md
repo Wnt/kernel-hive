@@ -1,32 +1,23 @@
 ---
 title: SerenityOS
-subtitle: 2026 · From-scratch Unix-like
+subtitle: 2026 · Andreas Kling and others
+facts:
+  - Year: 2026
+  - Family: Its own, after Unix
+  - Processor: 64 bit PC
+  - Memory: 2 GB
+  - System: SerenityOS
+  - Programs: PixelPaint, Solitaire, Chess
+  - Web browser: Browser
 hero: /posters/serenityos/desktop.webp
 images:
   - src: /posters/serenityos/desktop.webp
-    alt: SerenityOS desktop with its late-1990s-inspired interface
-    caption: SerenityOS joins a from-scratch kernel and userland to a deliberately familiar desktop.
+    alt: A dark grey desktop with twelve icons down the left side, a black Terminal window and a grey bar along the bottom
+    caption: More programs are under the Serenity button at the bottom left.
 ---
-## Origins
 
-SerenityOS began in 2018 as Andreas Kling’s personal recovery project: building an operating system from first principles and documenting the work publicly. Kling, a Swedish programmer who had spent years on Qt and six years at Apple working on WebKit, named it after the Serenity Prayer from the addiction recovery he completed that same year. It grew into a large open-source collaboration with its own kernel, C library, shell, graphical toolkit, window server, filesystems, network stack, development tools, and applications. Although Unix-like in concepts and interfaces, it is not a Linux distribution and does not reuse a conventional Unix userland.
+In October 2018 Andreas Kling, a Swedish programmer, had just spent three months at an addiction clinic. He was out of work, and without drugs the days seemed impossibly long. To fill them he started writing an operating system. He named it after the Serenity Prayer, which asks for the serenity to accept what you can't change and the courage to change what you can. In the Terminal window you'll see that the computer is called courage.
 
-The desktop deliberately recalls the late 1990s. Gray controls, beveled borders, patterned wallpapers, a taskbar, and compact applications evoke Windows 95-era visual density — an era this museum keeps itself, since the Windows 95 tile shows the real taskbar and bevels the look is paying homage to. That familiarity provides a stable surface on which independently implemented subsystems can be tested.
+Kling had worked at Apple, where he liked that most of the software was made under one roof. So everything in SerenityOS was to be written by the project itself, including the games and the web browser. He gave it the grey windows of the late 1990s because he was fond of them. Programmers who felt the same way joined in, and by 2024 more than a thousand people had contributed.
 
-## Significance
-
-SerenityOS made operating-system development unusually observable. Long-form videos and open discussions exposed debugging, design revisions, regressions, and incremental progress rather than presenting only finished releases. The project became both a working system and a substantial body of public technical education.
-
-Its applications ensure that kernel work is driven by real demands. PixelPaint exercises graphics and documents, games exercise timing and input, Terminal exercises processes and pseudo-terminals, and the browser effort forced increasingly capable networking, layout, JavaScript, and standards code. The browser engine later became the separate Ladybird project, illustrating how a subsystem can outgrow its original laboratory.
-
-## What you're looking at
-
-The project dates from 2018 and publishes no numbered releases. The system running here was built from its source code as it stood on 2 July 2026, and the exhibit is dated by that.
-
-The native LibGUI desktop presents applications such as Terminal, Solitaire, Minesweeper, and PixelPaint.
-
-The nostalgic appearance should not be mistaken for an old binary environment: the code is contemporary and independently written.
-
-## Legacy
-
-SerenityOS has already demonstrated the cultural value of building in public. It offers contributors a coherent system in which components normally treated as fixed infrastructure remain open to redesign. Its visual affection for an earlier desktop era creates continuity, while its from-scratch implementation ensures that continuity is interpretive rather than imitative.
+The browser began as a simple page viewer and grew until, in 2024, Kling made it a separate project called Ladybird and left SerenityOS to the others. Browser on this desktop is the version that stayed behind. With no internet here, it shows only its welcome page.

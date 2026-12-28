@@ -1,0 +1,11 @@
+# Sources: Xerox Alto
+- Year, family: Computer History Museum, https://www.computerhistory.org/revolution/input-output/14/347 ; IEEE Spectrum, Inside the PARC, https://spectrum.ieee.org/xerox-parc
+- Processor, about 160 chips of Xerox's design: IEEE Spectrum, Inside the PARC
+- Memory, no browser: registry/stations/alto.json, "museum"
+- System, screen of 606 by 808 dots, 8.5 by 11 inches: docs/guests/alto.md
+- Card, a bold word and a curve through four places; Bravo's half a minute: spa/src/museum/manuals/alto.json
+- About 200 Altos in use at PARC and other parts of Xerox, the plan for an Alto III turned down on 18 August 1976: IEEE Spectrum, Inside the PARC
+- The eighteen months, the three months, the bet ("reportedly"), the start on 22 November 1972, "Alto lives" on 1 April 1973: IEEE Spectrum, Inside the PARC
+- Typing edit in Bravo: Desktop Publishing Pioneer Meeting, 22 May 2017, https://archive.computerhistory.org/resources/access/text/2018/10/102738490-05-01-acc.pdf (the speaker is given as Schoch of PARC)
+- "If Bravo breaks", the record of what one did, deleting half of the document: Bravo Manual, Xerox 1979, https://xeroxparcarchive.computerhistory.org/_cd8_/altodocs/.BRAVOMANUAL.PRESS!2.pdf
+- Caption: the picture; spa/src/museum/manuals/alto.json

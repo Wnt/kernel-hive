@@ -119,7 +119,7 @@
     "iconicApps": [
       "Terminal.app"
     ],
-    "blurb": "A pre-alpha BSD wearing a Mac's clothes: global menu bar, Dock and Command-key shortcuts over FreeBSD 15. Four days after this build shipped, its makers threw the FreeBSD kernel away and deleted every release of this line \u2014 so 0.6.1 is the last ravynOS of its kind.",
+    "blurb": "A free imitation of the Mac’s desktop, still unfinished. The black icon in the Dock opens a window for typing commands.",
     "notes": "Live-ISO station: the guest boots the read-only 0.6.1 ISO and the golden holds the logged-in desktop. Cold boot stops at the LoginWindow and waits for a human, so the golden is what makes it an exhibit. No exec channel \u2014 the live image runs no sshd.",
     "periodBrowser": "none \u2014 0.6.x ships no browser at all; the clean-room Cocoa stack is nowhere near far enough along to host one"
   },

@@ -161,7 +161,7 @@
       "Dazzle Draw",
       "Applesoft BASIC"
     ],
-    "blurb": "The Apple II most people actually used: ProDOS, a 40-column boot menu, AppleWorks in 80 columns and Dazzle Draw in double hi-res on a 128 KB //e.",
+    "blurb": "Some 9,250 schools in California were offered a free Apple of this kind, together with a screen, a disk drive and the language Logo.",
     "notes": "Host-native station: MAME 0.289's apple2ee runs on the host (drawshm frames, ctlsock keys + mouse card, FIFO audio). Boots a ProDOS hard-disk volume (CFFA 2.0 in slot 7) whose STARTUP program is a one-key selector: AppleWorks, Dazzle Draw, BASIC prompt. Sibling of apple2 (GEOS); the pair shows the same hardware as it was used and as it was later persuaded to look."
   },
   "emulator": {

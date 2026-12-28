@@ -223,7 +223,7 @@
       "The Oracle",
       "After Egypt"
     ],
-    "blurb": "Terry Davis’ divine 640x480 16-colour temple — a ring-0, single-address-space OS written from scratch in HolyC.",
+    "blurb": "Terry Davis wrote every part of this system alone, down to the games and the song that plays in one of them.",
     "notes": "Live streamhost tile. PS/2 input only — TempleOS has no USB stack. Ring-0, single-address-space, no networking by design; CD-only ephemeral live boot."
   },
   "emulator": {
