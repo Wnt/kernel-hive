@@ -13,10 +13,9 @@
         ] },
         { "done": "A day in January 1970 comes, and a new @." },
         { "keys": [
-          ["Backspace", "Takes a letter back and types #"],
-          ["Tab", "To the round screen, and back to the paper"]
+          ["Backspace", "Takes a letter back and types #"]
         ] },
-        { "note": "Stuck? Press Esc and wait for an @. Letters in the wrong place? Press Tab." }
+        { "note": "Stuck? Press Esc and wait for an @." }
       ]
     },
     {
@@ -24,7 +23,7 @@
       "blocks": [
         { "p": "Begin at the @ on the paper." },
         { "steps": [
-          "Type st and press Enter. The game comes on the round screen. Do not press Tab.",
+          "Type st and press Enter. The game comes on the round screen.",
           "Your ship stands on the round Earth, where the two lines cross. An L there means: landed.",
           "Hold the up arrow key for two seconds. Ahead is down the screen, so the Earth moves up.",
           "Press the + key three times (with Shift, if yours needs it) to see farther.",
