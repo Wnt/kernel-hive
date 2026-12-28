@@ -12,7 +12,7 @@ facts:
 hero: /posters/openvms/desktop.webp
 images:
   - src: /posters/openvms/desktop.webp
-    alt: Light blue windows on a dark background, with a clock, a calculator, a list of files and a command window
+    alt: Light blue windows in brown frames on a dark background, with a clock, a calculator, a list of files, a notepad and a command window
     caption: The dollar sign in the front window means that OpenVMS is waiting for a command.
 ---
 
