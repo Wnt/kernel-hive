@@ -210,7 +210,7 @@
       "Falkon web browser",
       "Numpty Physics"
     ],
-    "blurb": "A microkernel desktop where the running system is a live, editable graph of components. Genode Labs\u2019 Sculpt turns the OS itself into the interface: every driver, service and application is a node you can add, connect and inspect on screen."
+    "blurb": "Every program you start here gets a sealed box and a place on the map. In the physics game, whatever you draw turns solid and falls."
   },
   "emulator": {
     "family": "QEMU",

@@ -220,7 +220,7 @@
       "MineSweeper",
       "3D Cube demo"
     ],
-    "blurb": "A complete graphical OS that fits on a single floppy — written in pure asm."
+    "blurb": "Paint in Animage, write in Tinypad or play Snake, all on an operating system that needs only 12 MB of memory."
   },
   "emulator": {
     "family": "QEMU",

@@ -45,8 +45,8 @@ latency.**
   OS, BeOS, Rhapsody, DOS GUIs), or the guest's own X server warped from
   outside (Amiga UNIX, the Linux and BSD fleet).
   ([`docs/lab/INPUT-DEBUGGING.md`](docs/lab/INPUT-DEBUGGING.md))
-- **Patched emulators.** MAME, QEMU, VICE, FS-UAE and es40 are all forked for
-  shared-memory scanout, control-socket input, savestates and the device models
+- **Patched emulators.** MAME, QEMU, VICE, FS-UAE, es40, Iris and EKA2L1 are all forked
+  for shared-memory scanout, control-socket input, savestates and the device models
   these machines needed — see [Emulator forks](#emulator-forks).
 - **A private 1990s internet.** Period browsers reach an archived 1998 web;
   ICQ, AIM and IRC connect the machines to each other and to a chatbot. No
@@ -142,14 +142,14 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/a1000"><img src="spa/public/posters/a1000/desktop.webp" width="150" alt="Amiga 1000"></a><br><sub>Amiga 1000 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/amstradcpc"><img src="spa/public/posters/amstradcpc/desktop.webp" width="150" alt="Amstrad CPC 6128"></a><br><sub>Amstrad CPC 6128 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2e"><img src="spa/public/posters/apple2e/desktop.webp" width="150" alt="Apple //e"></a><br><sub>Apple //e · 1985</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/atarist"><img src="spa/public/posters/atarist/desktop.webp" width="150" alt="Atari ST (EmuTOS GEM)"></a><br><sub>Atari ST (EmuTOS GEM) · 1985</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/c128"><img src="spa/public/posters/c128/desktop.webp" width="150" alt="Commodore 128"></a><br><sub>Commodore 128 · 1985</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.fi/os/c128"><img src="spa/public/posters/c128/desktop.webp" width="150" alt="Commodore 128"></a><br><sub>Commodore 128 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/daybreak"><img src="spa/public/posters/daybreak/desktop.webp" width="150" alt="Xerox 6085"></a><br><sub>Xerox 6085 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/svi738"><img src="spa/public/posters/svi738/desktop.webp" width="150" alt="Spectravideo SVI-738 — CP/M"></a><br><sub>Spectravideo SVI-738 — CP/M · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2gs"><img src="spa/public/posters/apple2gs/desktop.webp" width="150" alt="Apple IIGS"></a><br><sub>Apple IIGS · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/armeval"><img src="spa/public/posters/armeval/desktop.webp" width="150" alt="Acorn ARM Evaluation System"></a><br><sub>Acorn ARM Evaluation System · 1986</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/atarist"><img src="spa/public/posters/atarist/desktop.webp" width="150" alt="Atari ST (EmuTOS GEM)"></a><br><sub>Atari ST (EmuTOS GEM) · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/perq"><img src="spa/public/posters/perq/desktop.webp" width="150" alt="PERQ POS G.7"></a><br><sub>PERQ POS G.7 · 1986</sub></td>
 </tr>
 <tr>
@@ -204,21 +204,22 @@ straight into the running system.
 </tr>
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/o2"><img src="spa/public/posters/o2/desktop.webp" width="150" alt="SGI O2"></a><br><sub>SGI O2 · 1996</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/onyx2"><img src="spa/public/posters/onyx2/desktop.webp" width="150" alt="SGI Onyx2"></a><br><sub>SGI Onyx2 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/os2warp"><img src="spa/public/posters/os2warp/desktop.webp" width="150" alt="OS/2 Warp 4"></a><br><sub>OS/2 Warp 4 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/minix2"><img src="spa/public/posters/minix2/desktop.webp" width="150" alt="Minix 2.0.4"></a><br><sub>Minix 2.0.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/octane"><img src="spa/public/posters/octane/desktop.webp" width="150" alt="SGI Octane"></a><br><sub>SGI Octane · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/palmos"><img src="spa/public/posters/palmos/desktop.webp" width="150" alt="PalmPilot Professional (Palm OS 2.0)"></a><br><sub>PalmPilot Professional (Palm OS 2.0) · 1997</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/palmpc"><img src="spa/public/posters/palmpc/desktop.webp" width="150" alt="PalmPilot's PC (Windows 95)"></a><br><sub>PalmPilot's PC (Windows 95) · 1997</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/palmpc"><img src="spa/public/posters/palmpc/desktop.webp" width="150" alt="PalmPilot's PC (Windows 95)"></a><br><sub>PalmPilot's PC (Windows 95) · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/slackware"><img src="spa/public/posters/slackware/desktop.webp" width="150" alt="Slackware 3.4"></a><br><sub>Slackware 3.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/datarover"><img src="spa/public/posters/datarover/desktop.webp" width="150" alt="General Magic DataRover 840"></a><br><sub>General Magic DataRover 840 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/g3aio"><img src="spa/public/posters/g3aio/desktop.webp" width="150" alt="Power Macintosh G3 All-in-One"></a><br><sub>Power Macintosh G3 All-in-One · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/rhapsody"><img src="spa/public/posters/rhapsody/desktop.webp" width="150" alt="Rhapsody DR2"></a><br><sub>Rhapsody DR2 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/aix432"><img src="spa/public/posters/aix432/desktop.webp" width="150" alt="IBM RS/6000 — AIX 4.3.3"></a><br><sub>IBM RS/6000 — AIX 4.3.3 · 1999</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/netbsd14"><img src="spa/public/posters/netbsd14/desktop.webp" width="150" alt="NetBSD 1.4.1"></a><br><sub>NetBSD 1.4.1 · 1999</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/netbsd14"><img src="spa/public/posters/netbsd14/desktop.webp" width="150" alt="NetBSD 1.4.1"></a><br><sub>NetBSD 1.4.1 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/oberon"><img src="spa/public/posters/oberon/desktop.webp" width="150" alt="ETH Native Oberon 2.3.6"></a><br><sub>ETH Native Oberon 2.3.6 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/ultra80"><img src="spa/public/posters/ultra80/desktop.webp" width="150" alt="Sun Ultra 80"></a><br><sub>Sun Ultra 80 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/w2kalpha"><img src="spa/public/posters/w2kalpha/desktop.webp" width="150" alt="Windows 2000 for Alpha"></a><br><sub>Windows 2000 for Alpha · 1999</sub></td>
@@ -305,6 +306,8 @@ straight into the running system.
 <!-- lineup:end -->
 
 
+
+
 ## Inside the museum
 
 <!-- museum-views:start -->
@@ -341,24 +344,72 @@ is the map into the rest.
 
 ## Emulator forks
 
+### Machines that run because of this project
+
+Some of the museum's machines did not work in any emulator we found, or not in
+a current one, until we changed it:
+
+- **AIX 4.3.3 with its CDE desktop**, IBM RS/6000 (QEMU). We wrote the Matrox
+  graphics card that AIX has a driver for. Artyom Tarasenko's work boots AIX, and
+  Hervé Poussineau's S3 card gives the firmware its screen.
+  ([`aix432.md`](docs/guests/aix432.md))
+- **HP Color LaserJet M477** (QEMU). A model of the whole printer, made in a
+  sister project, runs HP's own firmware. The other machines print to it. Only
+  the last four of its patches are in this repository.
+  ([`hpm477.md`](docs/guests/hpm477.md))
+- **Nokia 9300 Communicator** (EKA2L1). The Symbian emulator learned Series 80:
+  the wide screen, the command buttons, the keyboard and the phone's own window
+  server. ([`nokia9300.md`](docs/guests/nokia9300.md))
+- **Space Travel on the PDP-7** (Open SIMH). SIMH knew only the text of the
+  GRAPHIC-2 display. Now it draws the lines too. ([`pdp7.md`](docs/guests/pdp7.md))
+- **Rhapsody DR2 for Intel** (QEMU). A patched QEMU 0.9 ran it, but in today's the
+  installer lost its disk interrupts. ([`rhapsody.md`](docs/guests/rhapsody.md))
+- **Solaris 2.6 on the SPARCstation Voyager** (LEMU, tenox7's QEMU). It died
+  before its first line with the machine's own cg6 graphics.
+  ([`voyager.md`](docs/guests/voyager.md))
+
+Others ran already, and we fixed or added something they needed:
+
+| Machine | Emulator | What we did |
+|---|---|---|
+| SGI Onyx2, O2, Octane, Fuel, Indigo2, Indy | [Iris](https://github.com/techomancer/iris) by techomancer | 3D models on the Onyx2 without missing faces, and its keyboard and snapshots, an O2 that starts every time and answers on the network, a pointer that no longer freezes on the Indigo2, less work for the host when idle ([our branch](https://github.com/Wnt/iris/tree/kernel-hive)) |
+| PalmPilot | MAME | Full speed instead of a seventh of it, working buttons and sleep, and HotSync with a Windows 95 PC |
+| Acorn with RISC OS 3 | MAME | Floating point, without which !Draw drew nothing |
+| Macintosh 128K | MAME | A printer port that prints, and no more keys that nobody pressed |
+| Atari 800XL | MAME | Star Raiders starts, and there is a RESET key |
+| Power Macintosh G3 All-in-One | [DingusPPC](https://github.com/dingusdev/dingusppc) | Ethernet |
+| Windows 2000 for Alpha, Tru64 UNIX | [es40](https://github.com/ES40-Emu/es40) | Savestates that restore, and a faster JIT compiler |
+| HP-UX 10.20, Mac OS 9, Mac OS X | QEMU | Clock, disk and network that survive a restore. Mac OS X needs half the host CPU |
+| Windows NT 4 | QEMU | Correct drawing and restore on the Cirrus graphics card |
+| Cray X-MP | cray-sim by Andras Tantos | A clock at full speed instead of a tenth |
+| IBM 7094 | s709 by Paul Pierce and David Pitts | Runs in the visitor's browser, with tapes, cards and printer at their real pace |
+
+The patches are in [`streamhost/qemu-patches/`](streamhost/qemu-patches/),
+[`scripts/build-guests/patches/`](scripts/build-guests/patches/) and the forks below.
+
+### The forks
+
 <!-- forks:start -->
-Every emulator behind the museum is forked and patched for headless, low-overhead
+These emulators have a fork of their own, patched for headless, low-overhead
 streaming: a shared-memory framebuffer instead of a window, a control socket for
 paced input with an absolute mouse, savestates that actually restore, and the
-device models the guests needed. One commit per patch, on the pinned branch.
+device models the guests needed. The patches to the other emulators are files in
+this repository.
 
 | Fork | Machines | What we patched | ≈ our diff |
 |---|---|---|---|
-| [Wnt/mame](https://github.com/Wnt/mame) (`irix`, `mpf2`) | SGI Indy, Microprofessor II | R4600 DRC cache, GIO64/Newport shared-memory framebuffer, a control-socket OSD module for headless input, PS/2 mouse and DMA/RTC fixes | 3.5k lines, 16 commits |
-| [Wnt/qemu](https://github.com/Wnt/qemu) (`kernel-hive`, `aix432-s3`) | Rhapsody, Mac OS 7.5.3, AIX, and the x86 fleet's patch set | dbus console fast-poll, a low-latency `gallery-hid` input device, Cirrus VGA vmstate and ROP fixes, PPC timebase migration, absolute pointer by writing guest RAM, closed-loop 1:1 pointer over the hardware cursor; AIX carries forward-ported S3 Trio and Matrox MGA models | 3.4k lines, 14 commits |
-| [Wnt/vice](https://github.com/Wnt/vice) (`kernel-hive/integrated`) | C64, C128, CBM-II, PET, Plus/4, VIC-20 | headless control-socket input with keymap, shared-memory framebuffer, CRTC restore fixes, raw-PCM audio FIFO, in-process save/load state via a CPU trap | 4.4k lines, 14 commits |
-| [Wnt/es40](https://github.com/Wnt/es40) (`main`) | Windows 2000 Alpha, Tru64 UNIX | JIT chain-exit and compile fixes, working savestate and instant resume, paced absolute pointer with per-guest gain, live checkpoint verb, host-freeze absorption | 1.6k lines, 19 commits |
-| [Wnt/fs-uae](https://github.com/Wnt/fs-uae) (`kernel-hive/integrated`) | Amiga 1000, Amiga 3000, AmigaOS 3.5, Amiga UNIX | headless native entry (no window, GL or X), shared-memory framebuffer, control socket with mousehack re-arm after restore, 48 kHz PCM FIFO, clean SIGTERM | 1.5k lines, 11 commits |
-| [Wnt/previous](https://github.com/Wnt/previous) (`kernel-hive`) | NeXTSTEP | shared-memory framebuffer, control-socket input paced to the keyboard floor, framebuffer republish and network down/up around checkpoints, raw-PCM audio FIFO | 1.7k lines, 12 commits |
+| [Wnt/mame](https://github.com/Wnt/mame) (`irix`, `mpf2`) | Microprofessor II, and the SGI Indy before it moved to Iris | R4600 DRC cache, GIO64/Newport shared-memory framebuffer, a control-socket OSD module for headless input, PS/2 mouse and DMA/RTC fixes | 3.5k lines, 16 commits |
+| [Wnt/qemu](https://github.com/Wnt/qemu) (`kernel-hive`, `aix432-s3`) | Rhapsody, Mac OS 7.5.3 to X, A/UX, AIX 4.3.3, HP-UX 10.20, SunOS 4.1.4, BeOS and more | dbus console fast-poll, a low-latency `gallery-hid` input device, Cirrus VGA vmstate and ROP fixes, PPC timebase migration, absolute pointer by writing guest RAM, closed-loop 1:1 pointer over the hardware cursor; a Matrox MGA model for AIX, beside Hervé Poussineau's S3 Trio and Artyom Tarasenko's AIX fixes | 7.0k lines, 30 commits |
+| [Wnt/vice](https://github.com/Wnt/vice) (`kernel-hive/integrated`) | C64, C128, CBM-II, PET, Plus/4, VIC-20 | headless control-socket input with keymap, shared-memory framebuffer, CRTC restore fixes, raw-PCM audio FIFO, in-process save/load state via a CPU trap, a GEOS pointer, printers, drive lamps | 5.5k lines, 25 commits |
+| [Wnt/es40](https://github.com/Wnt/es40) (`main`) | Windows 2000 Alpha, Tru64 UNIX | JIT chain-exit and compile fixes, working savestate and instant resume, paced absolute pointer with per-guest gain, live checkpoint verb, host-freeze absorption | 1.9k lines, 24 commits |
+| [Wnt/fs-uae](https://github.com/Wnt/fs-uae) (`kernel-hive/integrated`) | Amiga 1000, Amiga 3000, AmigaOS 3.5, Amiga UNIX | headless native entry (no window, GL or X), shared-memory framebuffer, control socket with mousehack re-arm after restore, 48 kHz PCM FIFO, clean SIGTERM, bounds checks on what the guest sends | 2.4k lines, 18 commits |
+| [Wnt/previous](https://github.com/Wnt/previous) (`kernel-hive`) | NeXTSTEP | shared-memory framebuffer, control-socket input paced to the keyboard floor, framebuffer republish and network down/up around checkpoints, raw-PCM audio FIFO | 1.9k lines, 12 commits |
+| [Wnt/iris](https://github.com/Wnt/iris) (`kernel-hive`, and `onyx2` for the Onyx2) | SGI Onyx2, O2, Octane, Fuel, Indigo2, Indy | absolute pointer over every graphics board, an idle guest that lets the host rest, snapshots with sound, O2 start and network fixes, a timer fix for the Indigo2 | 4.5k lines, 27 commits |
+| [Wnt/EKA2L1](https://github.com/Wnt/EKA2L1) (`s80-integration`) | Nokia 9300 Communicator | Series 80: window server, keyboard, command buttons and fonts, the phone's own ROM servers, opening documents, printing, a kiosk front end | 25.5k lines, 179 commits |
 
-Line counts are additions plus deletions in our own commits, measured against
-each fork's merge base on 2026-09-09; upstream history the branches carry is not
-counted. Design notes: [`docs/lab/ES40-FORK-BRIEF.md`](docs/lab/ES40-FORK-BRIEF.md),
+Line counts are additions plus deletions in our own commits, merges left out,
+measured on 2026-12-28. Code by others that we only brought in is not counted:
+the S3 Trio card, and the newer libslirp in FS-UAE. Design notes: [`docs/lab/ES40-FORK-BRIEF.md`](docs/lab/ES40-FORK-BRIEF.md),
 [`docs/lab/FSUAE-NATIVE-BRIEF.md`](docs/lab/FSUAE-NATIVE-BRIEF.md),
 the [`irix` branch README](https://github.com/Wnt/mame/tree/irix),
 [`streamhost/qemu-patches/`](streamhost/qemu-patches/).
@@ -369,7 +420,7 @@ the [`irix` branch README](https://github.com/Wnt/mame/tree/irix),
 The museum keeps a written account of every week. The latest one:
 
 <!-- release-notes:start -->
-### Week 21 · The museum becomes a building · 2026-12-20 09:00 – 2026-12-27 09:00
+### Week 21 · A museum you can walk through · 2026-12-20 09:00 – 2026-12-27 09:00
 
 #### Screenshots
 
@@ -388,7 +439,7 @@ The museum keeps a written account of every week. The latest one:
 </tr>
 </table>
 
-The *1960s* moved in. The [PDP-1](https://kernelhive.fi/os/pdp1) plays **Spacewar!** on its round tube, the [PDP-7](https://kernelhive.fi/os/pdp7) prints the Unix of *1969* on Teletype paper, and the Soviet [BESM-6](https://kernelhive.fi/os/besm6) speaks Russian. The [CDC 6600](https://kernelhive.fi/os/cdc6600) draws particle tracks on one of its two round screens and prints the photograph. At the *Cray X-MP*'s [operator station](https://kernelhive.fi/os/craystation), type SUBMIT,JMANDEL and the Mandelbrot set comes out on paper. The [TRS-80 Model III](https://kernelhive.fi/os/trs80m3) opens on a menu of games, General Magic's [DataRover 840](https://kernelhive.fi/os/datarover) runs the last **Magic Cap**, and the [PalmPilot](https://kernelhive.fi/os/palmos) can HotSync with [a PC of its own](https://kernelhive.fi/os/palmpc). [Olo](https://kernelhive.fi/os/olo), a *2026* desktop in the spirit of BeOS, is the newest system here.
+Four of the new machines are from the *1960s*. The [PDP-1](https://kernelhive.fi/os/pdp1) plays **Spacewar!** on its round screen, the [PDP-7](https://kernelhive.fi/os/pdp7) runs the Unix of *1969* and prints everything on paper, and the Soviet [BESM-6](https://kernelhive.fi/os/besm6) works in Russian. The fourth, the [CDC 6600](https://kernelhive.fi/os/cdc6600), has two round screens. It draws the tracks of particles on one of them and prints them as a photograph. On the [operator's terminal](https://kernelhive.fi/os/craystation) of a *Cray X-MP* you can type SUBMIT,JMANDEL, and a picture of the Mandelbrot set comes out of the printer. The [TRS-80 Model III](https://kernelhive.fi/os/trs80m3) starts with a menu of games. The [DataRover 840](https://kernelhive.fi/os/datarover) by General Magic has the last version of **Magic Cap**. The [PalmPilot](https://kernelhive.fi/os/palmos) now has [a PC beside it](https://kernelhive.fi/os/palmpc), and one button copies your notes and appointments between them. [Olo](https://kernelhive.fi/os/olo) of *2026*, a desktop modelled on BeOS, is the newest system here.
 
 Read [week 21 in full](docs/RELEASE-NOTES.md#week-21), and every earlier week, in the [full archive](docs/RELEASE-NOTES.md).
 

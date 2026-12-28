@@ -11,6 +11,7 @@ interface Turns {
   look: (state: Uint32Array) => void;
   go: (dt: number) => void;
   turnOf: (part: string) => number | null;
+  loopsOf?: (part: string) => [number, number] | null;
 }
 
 function panel(lit: (lamp: string, state: Uint32Array) => boolean, turns: Turns) {
@@ -30,6 +31,7 @@ function panel(lit: (lamp: string, state: Uint32Array) => boolean, turns: Turns)
     },
     isLit: (lamp: string) => state !== null && lit(lamp, state),
     turnOf: (part: string) => (calm ? null : turns.turnOf(part)),
+    loopsOf: (part: string) => (calm ? null : turns.loopsOf?.(part) ?? null),
   };
 }
 

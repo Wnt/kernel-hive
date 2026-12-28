@@ -56,7 +56,7 @@
       "Launchpad",
       "Terminal"
     ],
-    "blurb": "The modern Apple desktop on a Studio Display — currently a showcase poster awaiting a rebuilt guest.",
+    "blurb": "It can show an iPhone in a window on the Mac while the phone itself stays locked. We have only this panel, no computer.",
     "notes": "Showcase poster: VM 925 (the macOS guest) and the VNC->WebSocket bridge that fronted it were destroyed on 2026-07-14, so there is nothing to connect to; a rebuilt macOS tile is the pending fix."
   },
   "emulator": {

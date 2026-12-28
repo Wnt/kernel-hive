@@ -1,0 +1,11 @@
+# Sources: NetBSD 1.4.1
+- Toaster at LinuxWorld, San Francisco, August 2005; Technologic Systems, Arizona; two slices: https://blog.embeddedts.com/?p=503 ; Machine Design, 15 Sept 2005; Jesse Off's mail, 10 Aug 2005 (facts 5, 6, 7)
+- USB keyboard, four-line display with login prompt, MP3s while toasting: facts 5
+- Ran on Amiga, Atari, Macintosh (version 1.4, May 1999): announcement of 1.4 (facts 2)
+- Wanted it on many kinds of computer: the list of machines (facts 2) and the motto "Of course it runs NetBSD" (facts 13)
+- "every type of machine except perhaps your kitchen toaster": facts 5
+- Jesse Off, about a week; 60 seconds, half a centimetre, 800 watts: facts 5
+- Tetris adapted from a 1989 winner of the International Obfuscated C Code Contest: manual tetris(6) of NetBSD 1.4 (facts 8)
+- John Tromp, "Best game", a small block of signs; the keys J K L Space: https://www.ioccc.org/1989/tromp/index.html (facts 9) and tetris(6) (facts 8). Neither source names the other, so the note only sets them side by side
+- Calculator imitates the TI-30: manual xcalc(1) (facts 15)
+- Card, the chat robot HiveBot and Tetris: spa/src/museum/manuals/netbsd14.json (facts 4)

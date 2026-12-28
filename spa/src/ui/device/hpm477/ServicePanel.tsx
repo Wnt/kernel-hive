@@ -46,7 +46,7 @@ export function ServicePanel({ flags, act, hardware }: {
 
       <fieldset>
         <legend>Jam on the next page</legend>
-        <p className="dev-svc-note">Arms a jam for page 1 of the next job. Clear it through the doors.</p>
+        <p className="dev-svc-note">The first page of the next job will jam. Open the doors to take it out.</p>
         <div className="dev-svc-row">
           {JAM_CHOICES.map((j) => (
             <Btn key={`${j.kind}/${j.point}`} label={j.label} disabled={!live}
@@ -57,7 +57,7 @@ export function ServicePanel({ flags, act, hardware }: {
 
       <fieldset>
         <legend>Toner</legend>
-        <p className="dev-svc-note">Takes effect at the next power-on.</p>
+        <p className="dev-svc-note">You see the change when the printer is next switched on.</p>
         <div className="dev-svc-row">
           {SUPPLY_CHOICES.map((s) => (
             <Btn key={s.profile} label={s.label}

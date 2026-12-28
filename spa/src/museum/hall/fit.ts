@@ -36,9 +36,11 @@ const PAIR: Record<string, number> = { cdc6600: 0.71 };
  *  glass than in the picture such a line is all but gone. This gives it its ink back; white stays white. */
 const INK: Record<string, number> = { star: 2.5, symbolics: 2.5, daybreak: 2.5, perq: 2.5, medley: 2 };
 
-/** The same on a coloured screen, whose greys and colours must stay as they are: only what is darker than
- *  a light grey around it is darkened, as the letters of a menu are. */
-const COLOURED_INK: Record<string, number> = { indigo2: 3 };
+/** The same on all other screens, whose greys and colours must stay as they are: only what is darker than a
+ *  light grey close around it is darkened, as the letters of a menu are. */
+const INK_ON_GREY = 3;
+/** Greys made of black and white dots, which would come out as a pattern of their own. */
+const DOTTED = new Set(['apple2', 'datarover', 'macsys1', 'vision']);
 
 type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement | HTMLVideoElement;
 
@@ -69,16 +71,19 @@ const fadedPast = (at: string, inside = 0) => `
   totalEmissiveRadiance *= shown.x * shown.y;
 #endif`;
 
-/** The picture around a point is the same one, eight times coarser. */
-const inkOnGrey = (ink: number) => `
+/** The picture around a point is the same one, four times coarser. Where the glass has as many dots as the
+ *  picture, nothing is lost of a letter, and nothing is darkened. */
+const inkOnGrey = `
 #ifdef USE_EMISSIVEMAP
-  vec4 around = texture2D(emissiveMap, vEmissiveMapUv, 3.0);
+  vec2 dots = fwidth(vEmissiveMapUv) * vec2(textureSize(emissiveMap, 0));
+  vec4 around = texture2D(emissiveMap, vEmissiveMapUv, 2.0);
   #ifdef DECODE_VIDEO_TEXTURE_EMISSIVE
     around = sRGBTransferEOTF(around);
   #endif
   vec3 hues = max(abs(emissiveColor.rgb - emissiveColor.gbr), abs(around.rgb - around.gbr));
   float onGrey = smoothstep(0.2, 0.4, around.g) * (1.0 - smoothstep(0.05, 0.15, max(hues.r, max(hues.g, hues.b))));
-  totalEmissiveRadiance *= mix(1.0, pow(min(1.0, (emissiveColor.g + 0.01) / (around.g + 0.01)), ${ink.toFixed(2)}), onGrey);
+  float ink = ${INK_ON_GREY.toFixed(1)} * onGrey * smoothstep(1.0, 2.0, max(dots.x, dots.y));
+  totalEmissiveRadiance *= pow(min(1.0, (emissiveColor.g + 0.01) / (around.g + 0.01)), ink);
 #endif`;
 
 /** Each half of the picture on its own tube, around the tube's middle. */
@@ -97,16 +102,17 @@ const within = ([left, top, width, height]: Part) => (
 /** Leaves the glass dark where the picture ends, rather than drawing its edge out. */
 export function darkOutside(material: MeshStandardMaterial, id = '', area?: Part) {
   const share = PAIR[id];
-  const [ink, coloured] = [INK[id], COLOURED_INK[id]];
+  const ink = INK[id];
+  const onGrey = !ink && !DOTTED.has(id);
   const inked = ink ? `
 #ifdef USE_EMISSIVEMAP
   totalEmissiveRadiance = emissive * pow(emissiveColor.rgb, vec3(${ink.toFixed(2)}));
-#endif` : coloured ? inkOnGrey(coloured) : '';
+#endif` : onGrey ? inkOnGrey : '';
   const lit = share ? onPair(share) : `#include <emissivemap_fragment>${inked}${area ? fadedPast(within(area), 3) : fadedPast('vEmissiveMapUv')}`;
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', lit);
   };
-  material.customProgramCacheKey = () => (share ? `dark outside, a pair of ${share}` : `dark${ink ? ` ink ${ink}` : ''}${coloured ? ` coloured ink ${coloured}` : ''} outside${area ? ` ${area.join(' ')}` : ''}`);
+  material.customProgramCacheKey = () => (share ? `dark outside, a pair of ${share}` : `dark${ink ? ` ink ${ink}` : ''}${onGrey ? ' ink on grey' : ''} outside${area ? ` ${area.join(' ')}` : ''}`);
 }
 
 /** As bright as a lamp may be in smooth glass. A flat panel that leans back mirrors the one above

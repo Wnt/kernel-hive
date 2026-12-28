@@ -237,7 +237,7 @@
       "MPF-II BASIC",
       "the machine-language monitor"
     ],
-    "blurb": "Taiwan's first mass-market home computer — a chiclet-keyboard Apple II clone that boots straight to BASIC, in 6 colours on a television set.",
+    "blurb": "American customs held up this Taiwanese home computer in a dispute over copying from Apple. Here you can program it in BASIC, in six colours.",
     "notes": "Live streamhost tile. Emulator-in-captured-Linux BRIDGE tile: a captured Debian 12 kiosk runs MAME (mpf2 driver) emulating a Multitech MPF-II that boots its ROM BASIC; streamhost captures the Linux framebuffer + AC97 audio exactly like every other tile. Keyboard-only exhibit (no pointing device — the real machine had none); uses the beige-tower-crt fallback until a bespoke MPF-II archetype exists. See streamhost/docs/BRIDGE.md and docs/guests/mpf2.md."
   },
   "emulator": {

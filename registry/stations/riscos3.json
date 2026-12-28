@@ -160,7 +160,7 @@
       "!Draw",
       "!Paint"
     ],
-    "blurb": "Acorn's native ARM desktop — the icon bar, the Filer and the windowed applications that turned the ARM chip from an in-house processor experiment into a personal computer platform, five years before ARM licensed its first outside core.",
+    "blurb": "The whole desktop is stored in chips, along with programs for drawing, painting and writing, so the computer starts without a disk.",
     "notes": "Host-native station: MAME 0.289's aa310 (Acorn Archimedes 310) runs on the host — drawshm frames, ctlsock keys and pointer, no audio in the first wave. RISC OS 3.11 is ROM-resident (bios=311 on the A310 romset); nothing is installed and there is no disk image. MEASURED 2026-09-20 on the pinned 0.289 binary: cold power-on reaches the RISC OS 3.11 Desktop in 21 s, and the golden savestate restores the Apps Filer window scene to a BYTE-IDENTICAL framebuffer. The pointer is 1:1 ABSOLUTE: the VIDC1a's own hardware-cursor registers are the sensor for the ctlsock closed loop, and twenty spread landings over two runs stayed within 8 px X / 4 px Y with no give-ups (median within 2 px). All three Archimedes buttons work with their own semantics — Menu (middle) drops the Pinboard menu at the pointer, Select (left) on the icon bar's Apps icon opens the Resources:$.Apps Filer window, and Adjust (right) on that window's close icon opens the parent Resources:$ instead of closing. See docs/lab/RISCOS3-WAVE.md."
   },
   "emulator": {

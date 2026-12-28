@@ -218,7 +218,7 @@
       "GIMP",
       "jEdit"
     ],
-    "blurb": "One of the last two workstations Sun built around its own SPARC processors. Solaris 10 has a new desktop here, the Java Desktop System, with StarOffice and Java demonstrations to try.",
+    "blurb": "Write a page in StarOffice, Sun’s rival to Microsoft Office, and watch in a list how hard the computer has to work for it.",
     "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is a much older Sun Ultra 5/10, so StarOffice and the Java programs take a minute or two to open. No network: Mozilla shows pages stored on the machine itself."
   },
   "emulator": {

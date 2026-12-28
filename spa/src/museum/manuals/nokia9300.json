@@ -1,0 +1,65 @@
+{
+  "title": "Nokia 9300",
+  "subtitle": "Communicator, Series 80",
+  "pages": [
+    {
+      "heading": "What you see",
+      "blocks": [
+        { "p": "The screen has no pointer. Four buttons stand to the right of it, and each does what the word beside it says. Click the button, not the word." },
+        { "task": "Leave a note" },
+        { "steps": [
+          "Click the button beside Write note.",
+          "Write a few words on your keyboard.",
+          "Click the button beside Done, then the one beside Note list."
+        ] },
+        { "done": "Your note is in the list." },
+        { "note": "Stuck? Click the button beside Close, Cancel or Exit until you see Personal, Office and Media. Every page of this paper begins there." }
+      ]
+    },
+    {
+      "heading": "Play against the phone",
+      "blocks": [
+        { "p": "Begin with Personal, Office and Media on the screen. Your pieces are white. A black one between two of yours becomes white." },
+        { "steps": [
+          "With the arrow keys, go down and right until RMRReverse is marked. Press Enter.",
+          "Click the button beside Continue, then New, then Done.",
+          "Press an arrow key. A small arrow appears on the board.",
+          "With the arrow keys, move it to the empty square left of the upper black piece. Press Enter."
+        ] },
+        { "keys": [["Arrow keys", "Move"], ["Enter", "Puts your piece down"]] },
+        { "done": "A black piece turns white. Then the phone puts down a black one of its own." },
+        { "note": "To leave, click the button beside Exit." }
+      ]
+    },
+    {
+      "heading": "Write a day into the calendar",
+      "blocks": [
+        { "p": "Begin with Personal, Office and Media on the screen." },
+        { "steps": [
+          "With the arrow keys, go to Personal. Press Enter.",
+          "Go to Calendar. Press Enter.",
+          "Click the button beside Edit day, then the one beside New entry.",
+          "Write what happens today. The words appear beside Description.",
+          "Click the button beside Done."
+        ] },
+        { "done": "Your words stand under today's date." },
+        { "note": "To leave, click the button beside Exit two times." }
+      ]
+    },
+    {
+      "heading": "Open a page of the old web",
+      "blocks": [
+        { "p": "Begin with Personal, Office and Media on the screen." },
+        { "steps": [
+          "With the arrow keys, go to Media. Press Enter.",
+          "Go to Web. Press Enter.",
+          "Click the button beside Open Web address.",
+          "Write the address below. It replaces the old one. Click the button beside Go to."
+        ] },
+        { "type": ["www.altavista.com"] },
+        { "done": "After some twenty seconds, a web page from the 1990s opens." },
+        { "note": "To leave, click the button beside Exit two times." }
+      ]
+    }
+  ]
+}

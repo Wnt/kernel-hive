@@ -1,30 +1,27 @@
 ---
-title: Haiku R1/beta5
-subtitle: 2024 · BeOS successor
+title: Haiku
+subtitle: 2024 · Haiku Project
+facts:
+  - Year: 2024
+  - Family: BeOS
+  - Processor: 64-bit PC
+  - Memory: 2 GB
+  - System: Haiku R1/beta5
+  - Programs: StyledEdit, Icon-O-Matic, Terminal
+  - Web browser: WebPositive
 hero: /posters/haiku/desktop.webp
 images:
   - src: /posters/haiku/desktop.webp
-    alt: Haiku desktop with yellow-tabbed windows and Deskbar
-    caption: Tracker, Deskbar, and the distinctive yellow window tabs continue the BeOS interface tradition.
+    alt: A blue desktop with the word HAIKU and three leaves, a row of small icons at the top left and a small panel at the top right
+    caption: The blue feather in the top right corner opens the menu.
 ---
-## Origins
 
-Be Inc. developed BeOS in the 1990s for the BeBox and later for PowerPC and x86 personal computers. Its responsive interface, pervasive multithreading, metadata-rich filesystem, and strong multimedia performance attracted an enthusiastic technical community, but the platform did not secure a mass hardware market. Palm acquired Be’s assets in 2001, ending BeOS as an independent commercial system.
+Haiku is a rebuilt version of BeOS, an operating system whose web browser reported errors as three-line Japanese poems. If it couldn't find a page, it might say:
 
-The open-source project that became Haiku began that year under the name OpenBeOS. Rather than copying the appearance alone, contributors reimplemented the BeOS R5 interfaces so existing applications could run while the operating system gained a maintainable kernel, drivers, libraries, package system, and native applications — it took until April 2002 before Haiku could draw its first window. The name was adopted in 2004 after Palm's lawyers objected to a project carrying Be's name, and it pays a deliberate tribute to NetPositive, BeOS's own browser, whose error messages were genuine haiku. R1/beta5, released in 2024, represents a mature beta in a long compatibility project.
+"These three are certain: Death, taxes, and site not found. You, victim of one."
 
-## Significance
+In August 2001 Palm announced that it was buying Be, the company behind BeOS. On the users' mailing list somebody suggested writing the whole system again from scratch, and Michael Phipps, from Rochester, New York, took charge. He had once been so fed up with Windows 95 that he filled twenty pages with ideas for something better. A friend who read them told him that he'd just described BeOS.
 
-Haiku keeps alive an alternative desktop lineage that neither follows Unix conventions wholesale nor imitates Windows. Tracker treats files and metadata as first-class interface objects; Deskbar combines launching and running applications; replicants allow live components to be embedded in other contexts; and the app_server coordinates the system’s recognizable yellow-tabbed windows.
+Nobody was paid. The volunteers split BeOS into parts, wrote a replacement for each and tried it out inside a working BeOS. One of the first was the screen saver. By 2008 Haiku was complete enough to be used for building itself. It has been called Haiku since 2004, partly because of the poems and partly to stay clear of the BeOS trademark.
 
-The project is also evidence that compatibility can be used to preserve ideas, not merely old binaries. Developers can inspect and extend an MIT-licensed system while still encountering the interaction patterns of BeOS. Its modest community has sustained a coherent desktop rather than assembling unrelated components.
-
-## What you're looking at
-
-The desktop includes Tracker, Deskbar, WebPositive, HaikuDepot, and a Terminal. Window tabs are drawn by Haiku’s app_server.
-
-Menus open with Haiku timing, files are managed by Tracker, and applications run through native system services. The yellow tabs and compact Deskbar identify the lineage immediately.
-
-## Legacy
-
-Haiku has become the principal living continuation of BeOS concepts. It preserves a body of applications, documentation, and interface practice while providing new releases for contemporary hardware. This hall runs the original, too: the BeOS R5 tile is the system Haiku was built to outlive, frozen exactly where Be Inc. stopped, while its successor is still shipping. Its endurance complicates the usual account of operating systems as a sequence of market winners: a commercially discontinued design can remain technically fertile when its users rebuild it as common infrastructure.
+In 2012 one of the developers expected the finished version early the next year. The version on this computer is from September 2024 and is still a trial, the fifth beta, and a sixth has followed. Since 2021 donations have also paid for a full-time programmer.

@@ -110,7 +110,7 @@ export function StageMenu({
         <button
           style={S.menuBtn}
           onClick={run(onOpenPoster)}
-          title="Read the full exhibit information"
+          title="Read about this machine"
           aria-label="Exhibit info"
         >
           ⓘ
@@ -138,7 +138,7 @@ export function StageMenu({
             <button
               style={oskOpen ? { ...S.menuItem, ...S.btnOn } : S.menuItem}
               onClick={run(onToggleOsk)}
-              title="On-screen keyboard — the per-OS keys, including Ctrl+Alt+Del"
+              title="On-screen keyboard, with this machine's special keys"
             >
               {oskOpen ? '⌨ Keyboard · on' : '⌨ Keyboard'}
             </button>
@@ -149,7 +149,7 @@ export function StageMenu({
               style={demoState === 'err' ? { ...S.menuItem, ...S.btnErr } : item(demoState !== 'typing')}
               onClick={run(demoTypeIn)}
               disabled={demoState === 'typing'}
-              title="Type an era-authentic listing into the guest — you press ENTER to run it"
+              title="Type an example program into the machine. Press Enter to run it"
               aria-label={demoLabel}
             >
               {demoState === 'typing'
@@ -166,7 +166,7 @@ export function StageMenu({
               style={demoState === 'err' ? { ...S.menuItem, ...S.btnErr } : item(demoState !== 'typing')}
               onClick={run(() => onLaunch?.(index))}
               disabled={demoState === 'typing'}
-              title={launcher.hint ?? 'Types the command into the guest and runs it'}
+              title={launcher.hint ?? 'Types the command and runs it'}
               aria-label={launcher.label}
             >
               {`▶ ${launcher.label}`}
@@ -177,7 +177,7 @@ export function StageMenu({
             <button
               style={typeIn.open ? { ...S.menuItem, ...S.btnOn } : S.menuItem}
               onClick={run(typeIn.toggle)}
-              title="Write, paste or open a BASIC listing and have it typed into the machine"
+              title="Write, paste or open a BASIC program and have it typed in"
             >
               {typeIn.open ? '✎ Code editor · on' : '✎ Code editor'}
             </button>
@@ -190,7 +190,7 @@ export function StageMenu({
               style={restoreState === 'err' ? { ...S.menuItem, ...S.btnErr } : item(restoreState !== 'busy')}
               onClick={run(restoreToGolden)}
               disabled={restoreState === 'busy'}
-              title="Reset this exhibit to its clean golden fixture (host-side, non-destructive)"
+              title="Put this machine back to the state it started in"
             >
               {restoreState === 'busy'
                 ? '↺ Restoring…'
@@ -198,7 +198,7 @@ export function StageMenu({
                   ? '✓ Restored'
                   : restoreState === 'err'
                     ? '⚠ Restore failed'
-                    : '↺ Restore to golden snapshot'}
+                    : '↺ Reset the machine'}
             </button>
           )}
 
@@ -212,14 +212,14 @@ export function StageMenu({
             </button>
           )}
 
-          {/* Reload the page and reconnect the stream from scratch. A
+          {/* Reload the page from scratch. A
               standalone/installed PWA has no browser reload button, so a wedged
               client needs one here. Distinct from Restore above: that resets the
               GUEST host-side, this resets the CLIENT. */}
           <button
             style={S.menuItem}
             onClick={run(() => window.location.reload())}
-            title="Reload the page and reconnect the stream"
+            title="Reload the page"
           >
             ⟳ Reload
           </button>

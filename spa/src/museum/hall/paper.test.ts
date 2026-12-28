@@ -21,8 +21,9 @@ describe('text on a card', () => {
 describe('the few words on a card', () => {
   const long = 'and on it went '.repeat(12);
 
-  it('are the first sentence of the catalogue note', () => {
-    expect(inShort('The other Indy. Same case, faster chip.')).toBe('The other Indy.');
+  it('are the whole note when it is short, or else its first sentence', () => {
+    expect(inShort('The other Indy. Same case, faster chip.')).toBe('The other Indy. Same case, faster chip.');
+    expect(inShort(`The other Indy. Same case, ${long}`)).toBe('The other Indy.');
   });
 
   it('stop at the dash when the sentence is long', () => {
@@ -32,6 +33,6 @@ describe('the few words on a card', () => {
 
   it('are left out when they are too long or cut in the middle', () => {
     expect(inShort(long)).toBe('');
-    expect(inShort('A simulator (build 327. The last one).')).toBe('');
+    expect(inShort(`A simulator (build 327. The last one). ${long}`)).toBe('');
   });
 });

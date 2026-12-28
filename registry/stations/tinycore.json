@@ -224,7 +224,7 @@
       "Terminal",
       "Text editor"
     ],
-    "blurb": "A complete graphical Linux in ~16 MB — the whole OS lives in RAM."
+    "blurb": "After falling out with the makers of one small Linux, a programmer built a smaller one. Its text editor is in the row of icons."
   },
   "emulator": {
     "family": "QEMU",

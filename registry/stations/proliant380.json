@@ -58,13 +58,13 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54253,
-      "notes": "Windows 2000 Server domain controller on KVM, isolated: restrict=on network, no tap, no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine."
+      "notes": "Windows 2000 Server domain controller on KVM, on the retronet (tap proliant380rn0, 10.99.0.210 static, no default route), no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine."
     }
   },
   "render": {
     "signalOrder": 145,
     "stationsManifestOrder": 145,
-    "stationsManifestPrelude": "\n# proliant380 (VMID 253) — Windows 2000 Server SP4 with Active Directory, for the Compaq ProLiant DL380. Isolated: no tap.\n",
+    "stationsManifestPrelude": "\n# proliant380 (VMID 253) — Windows 2000 Server SP4 with Active Directory, for the Compaq ProLiant DL380. On the retronet: tap proliant380rn0.\n",
     "bringUpGroup": 3,
     "bindingOrder": 145,
     "bindingPrelude": "",
@@ -148,7 +148,7 @@
         "-display dbus,p2p=on",
         "-usb -device usb-tablet",
         "-drive file=/data/vms/streamhost/stations/proliant380/disk.qcow2,format=qcow2,if=ide,index=0,discard=unmap,detect-zeroes=unmap",
-        "-netdev user,id=n0,restrict=on -device rtl8139,netdev=n0",
+        "-netdev tap,id=n0,ifname=proliant380rn0,script=no,downscript=no -device rtl8139,netdev=n0",
         "-chardev socket,id=com1,path=$B/com1.sock,server=on,wait=off -serial chardev:com1",
         "-qmp unix:/data/vms/streamhost/stations/proliant380/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/proliant380/qemu.pid"
@@ -172,7 +172,7 @@
           "-display dbus,p2p=on",
           "-usb -device usb-tablet",
           "-drive file=/data/vms/streamhost/stations/proliant380/disk.qcow2,format=qcow2,if=ide,index=0,discard=unmap,detect-zeroes=unmap",
-          "-netdev user,id=n0,restrict=on -device rtl8139,netdev=n0",
+          "-netdev tap,id=n0,ifname=proliant380rn0,script=no,downscript=no -device rtl8139,netdev=n0",
           "-chardev socket,id=com1,path=$B/com1.sock,server=on,wait=off -serial chardev:com1",
           "-qmp unix:/data/vms/streamhost/stations/proliant380/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/proliant380/qemu.pid"
@@ -211,11 +211,13 @@
     "iconicApps": [
       "Active Directory Users and Computers",
       "DNS",
+      "Internet Explorer",
+      "ICQ 2001b",
       "Event Viewer",
       "Performance Monitor"
     ],
-    "blurb": "The office server: Windows 2000 Server with Active Directory, the address book and the door key of a whole company. Browse the staff of Aldermoor Instruments and create a user account for yourself.",
-    "notes": "The company is invented. Open People, right-click Visitors, then New and User to make your own account. Everything goes back when the machine is reset. The emulator is an ordinary PC, not Compaq's hardware."
+    "blurb": "Look up who reports to whom in a made-up company, and add yourself to its list in the folder for visitors.",
+    "notes": "The company is invented. Open People, right-click Visitors, then New and User to make your own account. Internet Explorer opens the museum's old web, ICQ has HiveBot on its list, and File, Print sends a page to the museum's HP printer. Everything goes back when the machine is reset. The emulator is an ordinary PC, not Compaq's hardware."
   },
   "emulator": {
     "family": "QEMU",
@@ -237,5 +239,14 @@
   "notes": [
     "All people and the company in the directory are invented.",
     "No Windows media, key or password is in the repo; docs/guests/proliant380.md has the source of the disc."
-  ]
+  ],
+  "retronet": {
+    "planes": ["web", "icq", "print"],
+    "address": "10.99.0.210",
+    "addressing": "static",
+    "link": "tap proliant380rn0 on vmbr-rn",
+    "guard": "PROLIANT380RN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-proliant380.md"
+  }
 }

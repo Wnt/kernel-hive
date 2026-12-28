@@ -1,0 +1,12 @@
+# Sources: QNX Neutrino 6.5
+- Version 6.5, July 2010: QNX press release (facts 1); the maker's full name, QNX Software Systems, is general knowledge and not spelt out in the fact file
+- Factories, medical devices, cars: toastytech and Fortune (facts 6b, 12); more than 9 million units for cars in 2011, company's count: Fortune, 5 April 2013 (facts 12)
+- Desktop called Photon: abortretry.fail (facts 10)
+- The floppy of 1997, contents, 1.44 MB, no hard drive needed: comp.os.qnx, 3 June 1997 (facts 7). It was the older version 4; the note says only "QNX"
+- Windows 95 broken down, Windows 98: Craig Hartnett, "What people are saying" (facts 9)
+- Dan Hildebrand, colleagues, within weeks, "even QNX couldn't": "How we did it", 1999 (facts 8)
+- ICON for Ontario's schools, with QNX: facts 10, 11
+- Trackball, command to write on every screen, trouble with the teacher: Jason Eckert (facts 11)
+- Card, Solitaire and Othello: program files on the live disc (facts 5); Games is in the strip (picture)
+- Caption: System Monitor in the picture
+- Firefox: on the disc (facts 5), but the machine has no way to a web (facts 4); the note does not send anyone to it

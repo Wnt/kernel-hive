@@ -1,6 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2006,SC2012,SC2162 # the Bourne shell of Solaris 9 has no $() and no read -r; the names have no odd characters
-# 2 of 4: Pidgin from the CD of pack-pidgin.py (pg.tar). Nothing in /usr/local is overwritten.
+# 2 of 6: Pidgin from the CD of pack-pidgin.py (pg.tar). Nothing in /usr/local is overwritten.
 mkdir -p /mnt/cd
 mount -F hsfs -o ro /dev/dsk/c0t2d0s0 /mnt/cd 2>/dev/null || mount -F hsfs -o ro /dev/dsk/c0t2d0s2 /mnt/cd 2>/dev/null
 F=$(ls /cdrom/*/*.[Tt][Aa][Rr]* /cdrom/*/*/*.TAR* /mnt/cd/*.[Tt][Aa][Rr]* 2>/dev/null | head -1)

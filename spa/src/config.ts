@@ -4,9 +4,9 @@ export const MUSEUM_NAME = 'The Kernel Hive';
 // Rotated in the app bar (see .appbar-tag in index.css) — order matches the
 // nth-child animation-delay rules there, so add/remove/reorder in both places.
 export const MUSEUM_TAGLINES = [
-  '90+ operating systems. One hive.',
-  'Explore · Experience · Break · Restore to golden',
+  'More than a hundred old systems.',
+  'Break anything you like. It can be reset.',
   "The internet's weirdest server room.",
-  'Vintage systems you can actually play with.',
-  'Your granpa\'s favourite OS. Still running.',
+  'Old computers that you can use.',
+  'Your grandpa\'s favourite OS. Still running.',
 ] as const;

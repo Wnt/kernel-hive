@@ -1,6 +1,6 @@
 {
   "week": 8,
-  "title": "A phone and twenty more",
+  "title": "A Nokia phone and twenty machines",
   "start": "2026-09-13T09:00:00+03:00",
   "end": "2026-09-27T09:00:00+03:00",
   "commitCount": 329,
@@ -8,36 +8,36 @@
   "summary": [
     {
       "theme": "New stations",
-      "text": "<u>The museum has its first phone: a [Nokia 9300 Communicator](station:nokia9300) from *2005*, running its own firmware, opens on the page as a drawing of the open clamshell whose every key you can press.</u> Type a letter in **Documents**, fill in a **Sheet**, or open **Web** and let its **Opera** browse the museum's archived web. Twenty more machines arrived in the same two weeks. The timesharing giants: [Multics](station:multics), [ITS](station:its), Berkeley's [4.3BSD](station:vax43bsd) on a *VAX-11/780*, and IBM's [MVS 3.8j](station:mvs38) on a *3270* terminal already logged into **ISPF**. Desktops from Pittsburgh to Tokyo: [Visi On](station:vision), the *1984* [Macintosh System 1.0](station:macsys1), the [PERQ](station:perq), the [Apple IIGS](station:apple2gs), [OS/2 1.3](station:os213), Fujitsu's [FM TOWNS](station:fmtowns), [RISC OS 3.11](station:riscos3), [Native Oberon](station:oberon) and General Magic's [Magic Cap](station:magiccap). Unix comes to the PC three ways, in [Linux 0.12](station:linux012), [Minix 2.0.4](station:minix2) and [SCO Xenix](station:xenix); [CP/M 2.2](station:cpm22) and the [MSX2](station:msx2) bring home computing, and a [PalmPilot](station:palmos) and [Mac OS X 10.3 Panther](station:macosx) carry the story into the 2000s."
+      "text": "<u>The museum has its first phone, a [Nokia 9300 Communicator](station:nokia9300) of *2005*.</u> The page shows it open, and you can press all its keys. You can write in **Documents**, fill in a **Sheet**, or open **Web** and read the museum's old web pages in **Opera**. Twenty more machines were added in these two weeks. Four are systems that many people used at once from their own terminals: [Multics](station:multics), [ITS](station:its), Berkeley's [4.3BSD](station:vax43bsd) on a *VAX-11/780*, and IBM's [MVS 3.8j](station:mvs38), which you use through a *3270* terminal that's already logged in. Nine have a graphical screen: [Visi On](station:vision), the *1984* [Macintosh System 1.0](station:macsys1), the [PERQ](station:perq), the [Apple IIGS](station:apple2gs), [OS/2 1.3](station:os213), Fujitsu's [FM TOWNS](station:fmtowns), [RISC OS 3.11](station:riscos3), [Native Oberon](station:oberon) and General Magic's [Magic Cap](station:magiccap). Three show Unix on the PC: [Linux 0.12](station:linux012), [Minix 2.0.4](station:minix2) and [SCO Xenix](station:xenix). The others are [CP/M 2.2](station:cpm22), the [MSX2](station:msx2) home computer, a [PalmPilot](station:palmos) and [Mac OS X 10.3 Panther](station:macosx)."
     },
     {
       "theme": "Major features",
-      "text": "The Communicator is the work of our own fork of **EKA2L1**, an open-source Symbian emulator built for other phones, which had to learn the 9300's wide screen, its command buttons beside the display and its keyboard before the Desk would even paint. For the first days the emulator drew the screen with its own stand-in for Symbian's window system. By the end, the phone's own window server, fonts and application framework run from its firmware instead, so what you see is what a 9300 drew. The front door learned manners too: the machine you are driving now lives in the address bar, so a reload keeps it, and wandering off to another machine and coming back within about five minutes finds yours exactly as you left it."
+      "text": "The Communicator runs in **EKA2L1**, an open-source emulator made for other phones with Nokia's Symbian system. We had to change it for the 9300's wide screen, the buttons beside the screen and the keyboard. In the first days the emulator drew the windows and letters itself. Now the phone's own software does that, so you see what the screen of a real 9300 showed. The machine you're using is now also in the address of the page, so it's still there when you reload. If you go to another machine and come back within about five minutes, you'll find yours as you left it."
     },
     {
       "theme": "Quality improvements",
-      "text": "[OS/2 1.3](station:os213)'s desktop used to be streaked with stripes; it draws clean now, and its screen changing mode can no longer freeze the picture for good. [Windows 3.11](station:win311) opens on a tidy **Program Manager** again. The period browsers on [Rhapsody](station:rhapsody) and [OS/2 Warp](station:os2warp) moved off a home page on which every click led nowhere, and Warp's **WebExplorer** now sits in a window beside the desktop instead of covering it."
+      "text": "The desktop of [OS/2 1.3](station:os213) no longer has stripes across it, and its picture no longer freezes when the system changes its screen mode. [Windows 3.11](station:win311) opens on a tidy **Program Manager** again. The browsers on [Rhapsody](station:rhapsody) and [OS/2 Warp](station:os2warp) used to open a page where none of the links worked, and now they start with another one. On Warp, **WebExplorer** opens in a smaller window, so you can see the desktop beside it."
     }
   ],
   "bullets": [
-    "Press F1–F4 for the Communicator's four command buttons and F5–F12 for its application keys: Desk, Telephone, Messaging, Web, Contacts and the rest",
-    "Restore brings the 9300 back to its Desk without the picture ever going dark",
-    "[ITS](station:its) has no passwords anywhere, by design: one Control-Z is the whole ritual of logging in",
-    "[Multics](station:multics) erases a character with # and a whole line with @, and Control-C opens a new command level you leave with **release**",
-    "[MVS 3.8j](station:mvs38) is the last release IBM ever put in the public domain, which is why anyone can still boot it",
-    "[4.3BSD](station:vax43bsd) greets you with \"Would you like to play a game?\" and a full games directory: adventure, backgammon, chess, fortune, hangman",
-    "[Linux 0.12](station:linux012) has no mouse and no network, because neither existed yet; its boot banner shows brand-new swapping to disk switching itself on",
-    "[Minix 2.0.4](station:minix2) drops you into a shell inside its own complete kernel source, ready to read",
-    "On [SCO Xenix](station:xenix), Alt-F2 opens a second login on the same machine: Multiscreen, the ancestor of Linux's virtual consoles",
-    "[Visi On](station:vision) shipped in December *1983*, ahead of both the Macintosh and Windows: overlapping windows, a mouse and a command strip along the bottom",
-    "[Macintosh System 1.0](station:macsys1) is the *128K* Mac as shipped, with **MacWrite** and **MacPaint** 1.0 on a second 400K floppy",
-    "[Native Oberon](station:oberon) treats every word on its screen as a command you run with the middle mouse button",
-    "[RISC OS 3.11](station:riscos3) has no disk at all, the whole system lives in *ROM*, and Select, Menu and Adjust keep their three separate meanings",
-    "[Apple IIGS](station:apple2gs) boots **GS/OS 6.0.1** into its colour Finder, in the Apple II family's *4096-colour* Super Hi-Res",
-    "The [Kaypro II](station:cpm22) boots the genuine *1982* **CP/M 2.2** floppy to the A> prompt, with **WordStar 3.3** on the second drive",
-    "The [MSX2](station:msx2) is a Philips NMS 8250, one of dozens of machines built to a shared standard, with **MSX-BASIC** waiting in *ROM*",
-    "Palm OS 3 never switches its screen on under emulation, so the [PalmPilot](station:palmos) is the *1997* Professional that Palm OS 2.0 shipped on",
-    "Most of the new desktops arrived with a pointer that lands exactly where you put it, down to the pixel",
-    "[Windows XP](station:winxp) and [Windows 2000](station:win2000) gained two Finnish games on the desktop: **Death Rally** and **Stair Dismount**"
+    "On the Communicator, F1 to F4 are the four buttons beside the screen and F5 to F12 the keys for its programs, such as Desk, Telephone and Web",
+    "Restore brings the 9300 back to its Desk without the picture going dark",
+    "[ITS](station:its) has no passwords, because its makers didn't want any; press Control-Z to log in",
+    "On [Multics](station:multics) you type # to erase a character and @ to erase the line; after Control-C, type **release** to go back",
+    "[MVS 3.8j](station:mvs38) is the last version that IBM put in the public domain, so anyone may still run it",
+    "[4.3BSD](station:vax43bsd) asks \"Would you like to play a game?\" and has adventure, backgammon, chess, fortune and hangman",
+    "[Linux 0.12](station:linux012) had no mouse or network yet; a line at the start shows that it can use the disk as extra memory, which was new",
+    "[Minix 2.0.4](station:minix2) opens in the folder with the source code of its own kernel, the core of the system, for you to read",
+    "On [SCO Xenix](station:xenix), Alt-F2 opens a second login on the same machine and Alt-F1 goes back; Linux later used the same keys",
+    "[Visi On](station:vision) went on sale in December *1983*, before the Macintosh and Windows, with overlapping windows and a mouse",
+    "[Macintosh System 1.0](station:macsys1) is the first Mac, with *128K* of memory, and has **MacWrite** and **MacPaint** 1.0 on a second floppy",
+    "In [Native Oberon](station:oberon) any word on the screen can be a command: click it with the middle mouse button to run it",
+    "[RISC OS 3.11](station:riscos3) needs no disk, as the system is in the computer's *ROM*; each of the three mouse buttons has its own job",
+    "The [Apple IIGS](station:apple2gs) starts **GS/OS 6.0.1**, whose desktop is in colour, chosen from *4096* shades",
+    "The [Kaypro II](station:cpm22) starts from the original *1982* **CP/M 2.2** floppy, with the word processor **WordStar 3.3** in the second drive",
+    "The [MSX2](station:msx2) here is a Philips NMS 8250; dozens of computers were built to the MSX standard, and this one starts in **MSX-BASIC**",
+    "The [PalmPilot](station:palmos) is the *1997* Professional with Palm OS 2.0, because Palm OS 3 never switched its screen on in the emulator",
+    "On most of the new machines with a mouse, the arrow goes exactly where you point",
+    "[Windows XP](station:winxp) and [Windows 2000](station:win2000) have two Finnish games on the desktop, **Death Rally** and **Stair Dismount**"
   ]
 }

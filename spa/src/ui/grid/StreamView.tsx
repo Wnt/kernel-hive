@@ -503,17 +503,17 @@ export default function StreamView({
 
         {streamable && decoderUnsupported ? (
           <PosterCard os={os} displayName={displayName}
-            note="Live streaming needs a browser with WebCodecs H.264 video decoding. Try Chrome, or a desktop browser." />
+            note="This browser cannot show the live picture. Try Chrome, or a browser on a computer." />
         ) : streamable ? (
           device ? (
             <DeviceStage drawing={device} handle={control} hardware={deviceHardware}>{picture}</DeviceStage>
           ) : picture
         ) : transport === 'showcase' ? (
           <PosterCard os={os} displayName={displayName}
-            note="Showcase exhibit — a poster and placard only. Not interactively streamable in this build." />
+            note="This machine can only be looked at and read about." />
         ) : (
           <PosterCard os={os} displayName={displayName}
-            note="This exhibit is not available on the 2D stream path." />
+            note="This machine cannot be used on this page." />
         )}
 
         {/* DEBUG OVERLAY — hidden by default; Cmd/Ctrl+N toggles. */}

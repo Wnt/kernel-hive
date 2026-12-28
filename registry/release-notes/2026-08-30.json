@@ -1,6 +1,6 @@
 {
   "week": 4,
-  "title": "The doors open to everyone",
+  "title": "You no longer need an invitation",
   "start": "2026-08-23T09:00:00+03:00",
   "end": "2026-08-30T09:00:00+03:00",
   "commitCount": 248,
@@ -8,28 +8,28 @@
   "summary": [
     {
       "theme": "New stations",
-      "text": "Three machines joined the floor, and one of them needed its graphics card built from scratch first. [AIX](station:aix432) is IBM's own Unix on IBM's own *PowerPC* workstation, and it refused to paint a desktop until the museum wrote that workstation's *Matrox* card into the emulator itself. The reward is a full **CDE** desktop, **Netscape Communicator**, and **Quake** running its demo loop on a *1999* RS/6000. [Mac OS 9](station:macos9) is the last classic Mac OS — one menu bar, no protected memory, the Finder as the whole machine — and the first *PowerPC* Macintosh here. [超漢字](station:chokanji) is the strangest arrival yet: Ken Sakamura's **BTRON** desktop, where every file is a 'real object', heir to the system Japan once planned for all its schools. That makes 72 machines, 68 of them open to visitors."
+      "text": "Three machines are new. [AIX](station:aix432) is IBM's own Unix, on an IBM RS/6000 workstation of *1999* with a *PowerPC* processor. It wouldn't show a desktop until we had added that workstation's *Matrox* graphics card to the emulator, the program that imitates the hardware. Now you can use its **CDE** desktop, browse with **Netscape Communicator** and watch **Quake** play its demo. [Mac OS 9](station:macos9) was the last version of the original Macintosh system, before Mac OS X. It's the first Macintosh here with a *PowerPC* processor. [超漢字](station:chokanji), or Chokanji, is a Japanese desktop system by Ken Sakamura, in which every file is called a 'real object'. It descends from **BTRON**, the system that Japan once planned to use in all its schools. The museum now has 72 machines, 68 of them open to visitors."
     },
     {
       "theme": "Major features",
-      "text": "<u>You no longer need an invitation to use the museum.</u> Anyone can sign up and be handed a machine of their own — [Windows 3.11](station:win311), [OS/2 Warp](station:os2warp) or [Rhapsody](station:rhapsody) — a private copy that is yours for the visit. Install something, break something, close the tab: the next visitor still gets a pristine one. The museum's private 1990s internet grew as well. Five more machines signed on to **ICQ**, taking the chat network to eleven: [Windows XP](station:winxp), [Windows 95](station:win95), OS/2 Warp on a client from before the protocol changed, [Windows 2000 on *Alpha*](station:w2kalpha) — running the ordinary *x86* client through the Alpha's own translator — and an [SGI Indy](station:irix), whose sign-in kept crashing the emulator until the fault was traced into its instruction translator and fixed. More machines browse the archived 1998 web too, each with the browser it would really have had: **Mosaic** on [HP-UX](station:hpuxvue), **WebExplorer** on OS/2, **OmniWeb** on Rhapsody."
+      "text": "<u>You no longer need an invitation to use the museum.</u> Anyone can sign up and get a private copy of [Windows 3.11](station:win311), [OS/2 Warp](station:os2warp) or [Rhapsody](station:rhapsody) for the visit. You can install things or break them, and the next visitor still gets a fresh copy. The museum's own 1990s network has grown too. Five more machines have the **ICQ** chat, which makes eleven. They are [Windows XP](station:winxp), [Windows 95](station:win95), OS/2 Warp, [Windows 2000 on the *Alpha*](station:w2kalpha) and an [SGI Indy](station:irix). The Alpha uses the ordinary PC version of ICQ, which it translates as it runs. On the Indy, signing in used to crash the emulator, and we found and repaired the fault. More machines can also open the archived web of 1998, each in a browser of its time: **Mosaic** on [HP-UX](station:hpuxvue), **WebExplorer** on OS/2 and **OmniWeb** on Rhapsody."
     },
     {
       "theme": "Quality improvements",
-      "text": "[Mac OS 9](station:macos9) used to wake up confused, because the emulator had never saved the machine's own clock; it now comes back exactly where you left it. [NeXTSTEP](station:nextstep) moved to a colour *NeXTstation*, and its double click works from a phone at last. [Windows 95](station:win95) drops off the chat network when it sits idle, and now dials back in by itself, with nothing to prod. The two *Alpha* machines share one build of their emulator, with a fix for mouse moves it had been quietly throwing away. And the museum keeps a written account of each week now, on its own About page — which is where you are reading this."
+      "text": "[Mac OS 9](station:macos9) got confused after a pause, because its clock hadn't been saved. Now it continues where you left it. [NeXTSTEP](station:nextstep) has moved to a *NeXTstation* with a colour screen, and you can double-click on it from a phone. When [Windows 95](station:win95) has been idle and loses its chat connection, it signs in again by itself. The two *Alpha* machines no longer lose some of your mouse movements. The museum also began writing these weekly notes, which you can find on the About page."
     }
   ],
   "bullets": [
-    "[AIX](station:aix432) brings **CDE**, the desktop nearly every Unix vendor settled on, running on the line that carried IBM's Unix into the POWER era",
-    "[超漢字](station:chokanji) files its documents in a 原紙箱, a 'master-paper box', around a kanji set built for scholarship rather than office work",
-    "Period sites now arrive as their most complete snapshot rather than their closest-dated one, so a 1997 page shows up with its pictures instead of grey boxes",
-    "[Windows 3.11](station:win311) reaches the archive in **Netscape 4.08** — a *1993* desktop on a 1998 web",
-    "[Windows XP](station:winxp) reads the same pages in **Internet Explorer 8**, five years of browser history apart",
-    "**Mosaic** could not read the archive's own search page until it was rebuilt in markup from Mosaic's own decade",
-    "[Mac OS 7.5.3](station:macos753) joined the period web this week, on emulated *68040* hardware",
-    "[Rhapsody](station:rhapsody) got **OmniWeb 3.0**, the NeXT-lineage browser, sitting on the desktop where you can find it",
-    "[OS/2 Warp](station:os2warp) chats through **ICQ/2 1.503i**, the OS/2 native build, speaking an older protocol nobody else here uses",
-    "The gallery installs onto a phone's home screen like an app, and its collection page pulls to refresh",
-    "The [SGI Indy](station:irix)'s browser stopped nagging on every launch: the setting that silences it is not the one you would guess"
+    "The **CDE** desktop on [AIX](station:aix432) was shared by nearly all the companies that sold Unix",
+    "[超漢字](station:chokanji) keeps new documents in a 原紙箱, a 'master-paper box', and its set of Chinese characters was made for scholars",
+    "For each old web site you now get the most complete copy near its date, so a page of 1997 has its pictures and no longer grey boxes",
+    "[Windows 3.11](station:win311) opens the old web in **Netscape 4.08**, so a desktop of *1993* shows pages of 1998",
+    "[Windows XP](station:winxp) opens the same pages in **Internet Explorer 8**",
+    "**Mosaic** couldn't show the museum's own search page until we rewrote the page in the HTML of Mosaic's time",
+    "[Mac OS 7.5.3](station:macos753), on a Macintosh with a *68040* processor, can open the old web as well",
+    "[Rhapsody](station:rhapsody) has the browser **OmniWeb 3.0**, first made for NeXT computers, and its icon is on the desktop",
+    "[OS/2 Warp](station:os2warp) chats with **ICQ/2 1.503i**, a version made for OS/2 that signs in by an older method",
+    "You can add the gallery to your phone's home screen like an app, and pull the list of machines down to refresh it",
+    "The browser on the [SGI Indy](station:irix) no longer shows the same message every time it starts"
   ]
 }

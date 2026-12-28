@@ -4,7 +4,7 @@ Symbolics, 1990 (launched in May of that year, [Computer Business Review](https:
 an Ivory processor with 40-bit tagged words, 16 megawords of memory, a black and white console, Genera 8.3. Host-native
 **[xl1200-emu](https://github.com/unya/xl1200-emu)** (MIT) at commit `4881fe1`, with our patch `streamhost/xl1200-emu-patches/0001-kh-station-plane.patch`.
 No QEMU and no X server. Its Ethernet is on the museum's own network ([`STATION-symbolics.md`](../lab/retronet/STATION-symbolics.md)).
-Slot 242, UDP 54242. **Hidden** (`listing.state`): it streams at `/os/symbolics` and is in no list. The hall's model is `xl1200`.
+Slot 242, UDP 54242. Open to visitors since 28 December 2026. The hall's model is `xl1200`.
 The hall's Symbolics 3600 is another machine, and only on show: no emulator of that family was found.
 
 ## Reproduce
@@ -20,7 +20,7 @@ belongs to its owners; the emulator's authors do not ship it either.
 | File | From | SHA-256 |
 |---|---|---|
 | `boot0.vhd`, the disk before our changes | archive.org, item `boot0.vhd`; the same as the MiSTer core of this machine names | `75b2f2daf0a483092b18cfe73c275899c13338006ebea989cd3b0beb81117758` |
-| `genera.vhd`, the station's disk | made from it as below | `6fd5662f2e18210dce39559953a48eb6b25ae21e1b063af1ce74fbfc4972c3b7` |
+| `genera.vhd`, the station's disk | made from it as below | `4a8e7f4c0ab5fcdb1fd8c870db4abb57154111ee94798020f2fbbcd74c82d59e` |
 | `rom.dump`, the boot ROM | the release 0.13 of xl1200-emu (`prom/custom-rom.dump`), written by its authors | `b4407feda1d6842d561e11a5e9e568bd30ff771fe044e78688a7a1d7f385bc84` |
 | `fep8.raw`, a small second disk with the emulator's drivers for Genera | made with the tools of xl1200-emu from its own Lisp sources | `7615a549a9339bccaa0fe7313eca723b5b98d616b7c9becc8c7113d9aca2f28a` |
 
@@ -62,6 +62,11 @@ Made on a copy of `boot0.vhd` with the files in `scripts/build-guests/tiles/symb
 `scsi commit 0` on the emulator's `--debug-sock` writes the changes to the image. Macsyma and the NS chip tools ask for a licence
 password at their start and are left alone. Genera's calendar runs 28 years behind (`--rtc-y2k-shift`), on the same weekday.
 
+**Run Display Hack ends a demo when its Listener is selected again.** A demo runs in the Listener's own process. Before
+28 December 2026 *Select L* hid the demo and left it waiting (*Output Hold* in the status line), and the Listener took no
+key but c-Abort; Life, Munching Squares, Worm and Crock all did this. The command typed by hand failed as well (*Cannot
+coerce ... into a string*), because its argument was compared with older input that was no string.
+
 ## The checkpoint
 
 `XL1200_COLD=1` in the launcher's environment starts the machine at the prompt of the FEP. Type `Hello`, then `Boot`, and in Genera `Login
@@ -69,7 +74,7 @@ Lisp-Machine`: 40 s in all. Type `Show Museum Guide`, park the pointer, send `SA
 `state/`. The checkpoint holds the memory and what was written to the disk, so it belongs to one disk image and one Ethernet address. It
 does not name the binary or its architecture: one taken on arm64 loads in the x86-64 build.
 
-Every visitor's clock starts at the moment of the checkpoint, 27 December 1998.
+Every visitor's clock starts at the moment of the checkpoint, 28 December 1998.
 
 ## Measured on the development Mac, 2026-12-28
 
@@ -95,7 +100,7 @@ A clone in a sandbox, by the branch's own launcher, held to one core at nice 19,
 
 Shipped binaries: `ivory-xl1200` `5f2ec3a9289f90e6e37182180dd4d60dde92a4801c5b7c3437db009f16eeb728`,
 `libivory_core.so` `2376cd4735b2d42c16659b19ab59e7763e6cd5b3178489fdcedebcac7a4bbd12`; `golden.snap`
-`0b344a4ce88826d85b16009e70f0f643586f79357613259f2c38686e83e11958`.
+`03e121011d4747cad8f0f88c7b3f5b1e016181f7f64c0841feebf6f0edd5c3c4`.
 
 In a browser on 28 December 2026: the picture, the pointer to the pixel, the beep, the lamps, Restore, and the drawn keyboard.
 `(read-char)` in the Listener named each of its 65 keys that make a character, alone and with Shift, then the modifiers of

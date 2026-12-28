@@ -135,7 +135,7 @@
       "deviceSetId": "winxp-current",
       "launcher": "streamhost/stations/winxp/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/winxp/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-1/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -159,7 +159,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-1/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",
@@ -217,7 +217,7 @@
       "Pinball",
       "Solitaire"
     ],
-    "blurb": "Bliss. The green hill and blue taskbar the whole world remembers."
+    "blurb": "The green hill on the screen is a real one, photographed in California in 1996. You can write a page in WordPad and print it on the museum’s big printer."
   },
   "emulator": {
     "family": "QEMU",

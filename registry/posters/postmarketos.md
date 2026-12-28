@@ -1,30 +1,23 @@
 ---
 title: postmarketOS
-subtitle: 2026 · Alpine Linux mobile
+subtitle: 2026 · The postmarketOS project
+facts:
+  - Year: 2026
+  - Family: Alpine Linux
+  - Processor: 64-bit PC
+  - Memory: 3 GB
+  - System: postmarketOS 26.06
+  - Programs: Text Editor, Console
+  - Web browser: None
 hero: /posters/postmarketos/desktop.webp
 images:
   - src: /posters/postmarketos/desktop.webp
-    alt: Portrait postmarketOS Phosh environment with GNOME Console
-    caption: A mainline-oriented mobile Linux system using Phosh on a tall touch display.
+    alt: A tall dark phone screen with an empty command line, a clock and a red battery sign
+    caption: The Console takes typed commands. The text editor wasn't there yet when this picture was taken.
 ---
-## Origins
 
-postmarketOS began in 2017 with a deliberately long view of mobile hardware. Conventional smartphones often receive a few years of vendor updates because their kernels, drivers, and Android userspaces are tightly bound to a product release. The project proposed a ten-year lifecycle instead, using Alpine Linux as a compact base and moving devices toward shared, upstream Linux components wherever possible.
+A ten-year-old PC could still do everyday work in 2017, but a ten-year-old phone couldn't, and the people behind postmarketOS wanted to change that. Their system replaces the software a phone came with. It's based on Alpine Linux, which took up only about 6 MB at the time.
 
-The distribution is not one universal phone image. Each phone is described by a single device package — kernel, firmware, boot method, hardware quirks — and everything else it runs is shared with every other phone in the project. Users may choose interfaces including Phosh, Plasma Mobile, Sxmo, or lightweight shells. Alpine’s apk package manager and ordinary Linux tools make the phone part of a familiar maintainable system rather than a sealed appliance; the Alpine Linux it is built on has its own tile in this gallery, and here it has been shrunk to fit a pocket.
+In 2024 the project showed off what somebody had done with a broken smartphone. They had connected a portable solar charger and put the phone in the attic of an apartment building, where it served a website called compost.party.
 
-## Significance
-
-postmarketOS treats device longevity as an operating-system problem. Mainline kernels can receive continuing security and subsystem work, shared packages reduce duplication, and community ports may keep hardware useful after a manufacturer stops shipping updates. The effort also exposes why mobile support is difficult: cameras, modems, power management, graphics, and suspend behavior often depend on undocumented or proprietary components.
-
-Its importance therefore lies as much in infrastructure as in finished daily-driver devices. The project creates test methods, packaging conventions, and upstream pressure that benefit mobile Linux broadly. It asks whether pocket computers can enter the same maintainable commons as servers and laptops.
-
-## What you're looking at
-
-The project dates from 2017, but the copy running here is postmarketOS v26.06, released in June 2026, and the exhibit is dated by it.
-
-postmarketOS v26.06 uses Phosh, the GNOME-derived phone shell. Firefox or GNOME Web can serve as browsers in a fuller installation, while Settings and other adaptive applications follow the narrow screen geometry.
-
-## Legacy
-
-postmarketOS helped turn mobile Linux from isolated vendor experiments into a coordinated distribution effort. It supports the wider ecosystem around devices such as the PinePhone and encourages applications that adapt across screen sizes. Its central legacy is still being written, but its museum significance is already clear: it reframes a disposable smartphone as a general computer that ought to remain repairable in software — the gallery’s answer to the Android tile, which is also Linux under the skin but lets the vendor decide how long the device lives.
+The name was a nuisance, being long, hard to pronounce and spelt in all sorts of ways. In September 2026, after a year and a half and more than 300 suggestions, the project became Nura, after the nuraghe, ancient stone buildings in Sardinia, many of which are still standing. The copy here dates from June and has the old name.

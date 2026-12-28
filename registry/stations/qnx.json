@@ -197,7 +197,7 @@
       "the app shelf",
       "Voyager"
     ],
-    "blurb": "A hard-real-time microkernel OS whose Photon microGUI once fit a web browser and a whole desktop onto a single floppy.",
+    "blurb": "Usually hidden inside cars and medical equipment, but this copy has a desktop, with Solitaire and Othello under Games.",
     "notes": "Live streamhost tile with a true 1:1 relative mouse — the guest owns a PS/2 pointer, so under pointer lock the SPA ships raw deltas straight to it. QNX 6.5.0 self-hosting live CD. Archetype: putty-lcd (early-2000s embedded/industrial panel-PC fit)."
   },
   "emulator": {

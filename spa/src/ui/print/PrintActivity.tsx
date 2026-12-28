@@ -78,7 +78,7 @@ export function PrinterMenuRow({ osId, style }: { osId: string; style: CSSProper
     <Link
       to={PRINTER_PATH}
       style={{ ...style, boxSizing: 'border-box', textDecoration: 'none' }}
-      title="This station prints to the HP M477 over the retronet: open the printer"
+      title="This machine prints on the museum’s HP printer: open the printer"
       onClick={() => reach('station.print.pill', 'act')}
     >
       {'\u{1F5A8}\uFE0E Printer: HP M477'}
@@ -124,7 +124,7 @@ export function PrintActivity({ osId }: { osId: string }) {
           {...local}
           className="print-pill"
           style={S.pill}
-          title="This station prints to the HP M477 over the retronet: open the printer"
+          title="This machine prints on the museum’s HP printer: open the printer"
           aria-label="Open the printer"
           onClick={() => reach('station.print.pill', 'act')}
         >

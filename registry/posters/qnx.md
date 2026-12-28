@@ -1,28 +1,23 @@
 ---
 title: QNX Neutrino 6.5
-subtitle: 2010 · Real-time microkernel
+subtitle: 2010 · QNX Software Systems
+facts:
+  - Year: 2010
+  - Family: QNX
+  - Processor: Intel x86, 32-bit
+  - Memory: 512 MB
+  - System: QNX Neutrino 6.5
+  - Programs: Solitaire, Othello, Video Poker
+  - Web browser: Firefox
 hero: /posters/qnx/desktop.webp
 images:
   - src: /posters/qnx/desktop.webp
-    alt: QNX Photon microGUI desktop and application shelf
-    caption: Photon places a compact graphical workstation above QNX’s message-passing real-time microkernel.
+    alt: A pale blue desktop with an empty text editor, and a grey strip of menus down the right side
+    caption: Click a program in the strip on the right to start it. The bars lower down show how busy the computer is and how full its memory is.
 ---
-## Origins
 
-QNX began in 1980, when Gordon Bell and Dan Dodge — students in the same real-time operating systems course at the University of Waterloo, where they had built a small kernel as coursework — decided it had a market and moved to the high-tech belt outside Ottawa to found the company that became QNX Software Systems. The product was called QUNIX, until a letter from AT&T's lawyers, who owned the UNIX trademark, shortened it to QNX; the company followed. Its defining architecture placed a small kernel at the center of message passing among processes, drivers, filesystems, and network services, and the first release, in 1982, ran on the Intel 8088. That foundation became a commercial platform for industrial control, telecommunications, vehicles, medical equipment, and other systems where timing and failure boundaries matter.
+You may have used QNX without knowing it. It's an operating system for things that don't look like computers, such as factory machines, medical equipment and cars, and in 2011 alone it went into more than nine million car units, by its maker's count. It could also run an ordinary PC, with the desktop you see here, called Photon.
 
-Neutrino, introduced in the 1990s, extended the architecture across several processor families. QNX 6.5, released in 2010, combined the microkernel with POSIX-oriented development tools, networking, filesystems, and the Photon microGUI. Photon itself followed QNX’s modular instincts and could provide an embedded panel or a complete desktop from the same components.
+In 1997 the company gave away a floppy disk with QNX on it. Its 1.44 megabytes held the operating system, a desktop with windows and a web browser. You put the disk in a PC, switched on, and could go on the web without a hard disk. One man's Windows 95 had broken down just as he was about to install Windows 98, so he used the floppy to get online and read what to do next. Dan Hildebrand had built the disk with colleagues within weeks, because people said not even QNX could do it.
 
-## Significance
-
-QNX demonstrates that an operating system may prioritize deterministic response and service isolation without abandoning a rich user environment. Drivers and services running outside the kernel can be restarted or constrained more readily than monolithic kernel components, while priority scheduling supports workloads with explicit deadlines. These qualities explain QNX’s presence in systems users rarely identify as computers.
-
-Its graphical history also includes the famous QNX demo disk, which compressed a bootable OS, desktop, networking, and web browser onto a floppy. The demonstration was theatrical, but it accurately expressed an engineering culture centered on small, composable services.
-
-## What you're looking at
-
-Photon presents the application shelf, pterm, and the period Voyager browser.
-
-## Legacy
-
-BlackBerry acquired QNX in 2010, and the system became especially prominent in automotive software while continuing across industrial fields. Its microkernel design remains a practical deployed architecture, not merely an academic proposal — the same bet appears on the BeOS tile in this gallery, and on the Haiku tile that carries BeOS on, where drivers and the desktop alike live outside a small kernel as replaceable processes. The Photon desktop in this exhibit makes that otherwise hidden infrastructure visible: a real-time system capable of presenting itself as an ordinary workstation.
+Children in Ontario knew QNX from school. In 1983 the Canadian province found no computer it thought good enough for classrooms, and had one made, the ICON. Jason Eckert, who learnt on one, remembers everybody trying to spin its trackball as fast as they could. A command that wrote on all the screens in the room usually got you into trouble with the teacher.

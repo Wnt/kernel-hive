@@ -221,46 +221,17 @@ on the framebuffer at landing:
   **identical desktop** (`after-reset.png`) with the disk re-copied from the
   immutable template.
 
-**The listing is HIDDEN**, because it does not reliably STAY there — see open
-item 0. Drop `listing.state: hidden` from `registry/stations/domainos.json`
-when that is understood; nothing else is waiting on it.
+**The listing is still HIDDEN.** The reset that kept it off the floor is fixed
+(2026-12-28); dropping `listing.state: hidden` from
+`registry/stations/domainos.json` is the operator's decision.
 
 ## Still open
 
-0. **The desktop does not stay up UNDER THE DAEMON — the one thing blocking the
-   listing.** The station loads the golden (`mame.log`'s heartbeat shows the
-   emulated clock jump ~300 s at start, so the state genuinely restores) and
-   reaches the Display Manager — then, within a minute or two, the guest is
-   found back at the boot ROM printing `>REBOOTING` / `SALVAGING BOOT VOL.` and
-   cold-booting to the `login:` bar. Frames keep publishing throughout, so it is
-   the machine resetting, not a frozen stream.
-
-   **Ruled out, each by test, not by argument:**
-   - *Disk drift* — fixed by the immutable disk template (wall 8); the guest
-     still resets with a byte-fresh copy every start.
-   - *The idle-pause SIGSTOP* — `SH_IDLE_PAUSE_SECS=0` live, restart, watched
-     3 minutes: still resets.
-   - *The standby pause* — `MAME_NATIVE_STANDBY_DELAY_S=0` as well, restart,
-     watched 3 minutes: still resets.
-   - *Typing* — it happens with no input at all.
-   - *A service restart* — none in the journal across any of it.
-
-   **The strongest remaining lead, and it is a sharp one.** A sandbox rig
-   launched exactly the same way (`-state golden`, same binary, same disk copy)
-   sat at the desktop for MINUTES and survived repeated `LOADST`s and typing.
-   The one thing the station has that the rig did not is **the daemon connected
-   to the ctlsock** — and the station's `mame.log` carries a line the rig's does
-   not: `ctlsock: MOVEA unsupported (no cursor items); interpreting MOVEA as
-   open-loop relative from the last target`. The daemon homes the pointer on
-   connect, so it is writing the Apollo keyboard's mouse ports (`:kbd:mouse2/3`)
-   right after the restore.
-
-   **Next test, cheap and decisive:** bring up a sandbox rig with `-state
-   golden`, leave it alone and confirm it survives 5 minutes; then connect and
-   issue the same homing `MOVEA` the daemon issues, and watch for the reset. If
-   that reproduces it, the fix is to stop the daemon homing a pointer this
-   station does not have (`stream.pointer.transport` is already `none` — find
-   why the homing still runs) rather than anything in the Apollo driver.
+0. **Closed 2026-12-28: the reset after a restore.** The guest rebooted a minute
+   or two after every restore, with or without the daemon; the pointer-homing
+   lead was wrong. The emulator lost its first disk interrupt after a restore and
+   did not save its disk controller. Fixed by
+   `mame-apollo-savestate-devices.patch` — `docs/guests/domainos.md` §Checkpoint.
 
 1. **Pointer** — §6 above, with the exact next step.
 1b. **The fast in-process reset** — off for this station, and the cause is
@@ -292,8 +263,8 @@ when that is understood; nothing else is waiting on it.
 
 | Thing | Where |
 |---|---|
-| The golden combination (state + disk + cfg + nvram), as staged | `/data/vms/streamhost/stations/domainos/{sta/dn3500/golden.sta,cfg,nvram}` + `assets/domainos/media/domainos-station.awd`. A reference copy is kept at `/data/vms/sandbox/domainos/golden/` |
-| The station binary | `/data/vms/streamhost/assets/domainos/mame-native/domainos` (sha256 `c2851abbecc0e666…`), built from `mame0276` + the fleet stack + `mame-apollo-savestate.patch` |
+| The golden combination (state + disk + cfg + nvram), as staged | `/data/vms/streamhost/stations/domainos/{sta/dn3500/golden.sta,cfg,nvram}` + `assets/domainos/media/domainos-station.awd`. `/data/vms/sandbox/domainos/golden/` holds the 2026-09-10 one, which only the old binary loads |
+| The station binary | `/data/vms/streamhost/assets/domainos/mame-native/domainos` built from `mame0276` + the fleet stack + `mame-apollo-savestate.patch` + `mame-apollo-savestate-devices.patch` (2026-12-28) |
 | A WARM 0.276 build tree | `/data/vms/sandbox/BUILD-native-domainos276-savestate` — kept on purpose: apollo/drawshm rebuild in seconds there, and open item 1b needs exactly that. Build only via `JOBS=6 build-mame-native.sh domainos <that dir>` so the shared ccache is used |
 | Pristine media + flat ROMs | `/data/vms/sandbox/domainos/media/` |
 | Tools that encode the hard-won facts | `/data/vms/sandbox/domainos/tools/` and `/data/vms/sandbox/domainos-finish/tools/`: `shmwait.py`, `shm2png.py`, `fbdiff.py`, `ktype2.py` (derives the char map from the keymap; `--gap` is required), `kpress.py` |

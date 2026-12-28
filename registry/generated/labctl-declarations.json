@@ -689,7 +689,7 @@
     "domainos": {
       "dir": "/data/vms/streamhost/stations/domainos",
       "qmp": null,
-      "pointer_mode": "none",
+      "pointer_mode": "abs",
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
@@ -702,7 +702,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54192,
-      "notes": "HOST-NATIVE: MAME 0.276 dn3500 (Apollo DN3500) runs on the host — no QEMU, no QMP, no exec channel. Frames drawshm->shm, keys ctlsock through the generated keymap, no audio. PINNED TO 0.276, NOT the fleet's 0.289: on 0.289 every Normal-mode boot is black forever (the boot ROM's keyboard self-test spins on the SIO). Keys need 180 ms per edge — at the fleet floor of 80 the Shift key lands one character late. Pointer transport is none: the emulated Apollo keyboard never leaves compatibility mode, so its mouse ports are never sampled (proven with gdb; see docs/guests/domainos.md). Launcher stations/mame-native/x11-runtime.sh."
+      "notes": "HOST-NATIVE: MAME 0.276 dn3500 (Apollo DN3500) runs on the host — no QEMU, no QMP, no exec channel. Frames drawshm->shm, keys ctlsock through the generated keymap, no audio. PINNED TO 0.276, NOT the fleet's 0.289: on 0.289 every Normal-mode boot is black forever (the boot ROM's keyboard self-test spins on the SIO). Keys go in one ordered queue (MAME_CTL_KEY_EXCL, hold 60, gap 20, Shift 15 ms ahead): exact at 14 characters a second. The pointer is absolute, read back from guest RAM (docs/guests/domainos.md). Launcher stations/mame-native/x11-runtime.sh."
     },
     "dragon32": {
       "dir": "/data/vms/streamhost/stations/dragon32",
@@ -1494,7 +1494,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54239,
-      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
+      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.202 (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
     },
     "olo": {
       "dir": "/data/vms/streamhost/stations/olo",
@@ -1513,6 +1513,24 @@
       "console": "fb",
       "udp_port": 54228,
       "notes": "exec: labctl exec olo \"<cmd>\" (ssh olo@127.0.0.1:5928, key gallery_guest_key; NOPASSWD sudo). In-session helpers in the guest: kh-olo-ipc '<json>' (one request to Olo's app_server: list_windows, place, activate, close), kh-olo-run <program> (start a program inside the logged-in session), kh-olo-scene (recompose the exhibit scene)."
+    },
+    "onyx2": {
+      "dir": "/data/vms/streamhost/stations/onyx2",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54251,
+      "notes": "SGI Onyx2 (MIPS R12000, IP27, InfiniteReality2) with IRIX 6.5.30 in Iris, in an nspawn container whose Ethernet is on the retronet at 10.99.0.217 (docs/guests/onyx2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/onyx2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Onyx2's own."
     },
     "openbsd": {
       "dir": "/data/vms/streamhost/stations/openbsd",
@@ -1836,7 +1854,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54253,
-      "notes": "Windows 2000 Server domain controller on KVM, isolated: restrict=on network, no tap, no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine."
+      "notes": "Windows 2000 Server domain controller on KVM, on the retronet (tap proliant380rn0, 10.99.0.210 static, no default route), no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine."
     },
     "ps2m80": {
       "dir": "/data/vms/streamhost/stations/ps2m80",

@@ -172,7 +172,7 @@
    "Jobs",
    "Fax"
   ],
-  "blurb": "The museum's office printer: an HP colour laser with a scanner, document feeder, fax and a 4.3-inch touch panel, running HP's own firmware. A dozen other stations print to it over the museum's private network. Touch the live panel, open the doors, jam the paper and clear it, and take the pages out of the bin.",
+  "blurb": "Print something on another computer in the museum, then come here and pick up the sheet. You can photocopy and send faxes too.",
   "notes": "Listed 2026-12-20 (agent hpm477-listing). Poster prose, hero and frames from the live station: the device drawing in the gallery and the panel through labctl shot."
  },
  "emulator": {

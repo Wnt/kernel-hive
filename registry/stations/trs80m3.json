@@ -173,7 +173,7 @@
       "Dancing Demon",
       "Scarfman"
     ],
-    "blurb": "Radio Shack's computer in one silver-grey case: keyboard, white screen and two disk drives. Pick a game from the menu, open the text editor, or write a program in BASIC.",
+    "blurb": "Write a tune and a demon will tap-dance to it. The menu also has a maze full of monsters, a text editor and an adventure in space.",
     "notes": "Type a number and press Enter. F10 is the reset button and brings the menu back; Esc is BREAK and Ctrl is CLEAR. Keyboard only. The games are shared with their owners' permission."
   },
   "emulator": {

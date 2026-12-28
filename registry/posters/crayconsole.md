@@ -1,51 +1,27 @@
 ---
-title: Cray X-MP I/O console
-subtitle: 1984 · the small computers that started the big one
+title: Cray X-MP, the console
+subtitle: 1984 · Cray Research
+facts:
+  - Year: 1984
+  - Family: Cray X-MP
+  - Processor: Cray X-MP, 105 MHz
+  - Memory: 32 MB
+  - System: COS 1.17
+  - Programs: HELP, CONFIG, FSTAT
+  - Web browser: None
 hero: /posters/crayconsole/desktop.webp
 images:
   - src: /posters/crayconsole/desktop.webp
-    alt: A white-on-black terminal showing a list of devices with AMPEX 80, IOP-0 KERNEL VERSION 4.2.2, and the commands START COS_117 DEADSTART and STATION
-    caption: The Cray has just been started from here. The list above names the terminals it expects, AMPEX 80.
+    alt: White text on a black screen, with a list of terminals and the last messages of a start
+    caption: AMPEX 80, marked with a star, is the terminal you are sitting at.
 ---
-## Origins
 
-Steve Chen's team took the Cray-1, tightened its clock to 9.5 nanoseconds and put two
-processors where there had been one. The X-MP was announced in 1982 and was the fastest computer
-in the world from 1983 to 1985. The models of 1984 had one, two or four processors; an X-MP/48
-like the one in this room could reach over 800 million calculations a second and cost about
-15 million dollars, disks not included.
+This is the screen from which a Cray supercomputer was started and watched. The line that says Sn302/25 and Leading Edge comes from a real Cray, number 302. It was set up for a company called Leading Edge in Port Melbourne, Australia. When it arrived, it had to be brought into the building through a hole in the wall. Museums Victoria now has its panels in a crate.
 
-It was built to do nothing but compute. A cabinet of smaller processors beside it, the I/O
-Subsystem, ran the disks, the tapes, the printer and the operators' screens, and other
-computers collected the work of the users and sent it over.
+Software for such a computer is hard to find today. Chris Fenton had built a small copy of an earlier Cray as a hobby and went looking for something to run on it. The Computer History Museum had nothing. Then a man who had once worked for Cray sent him a backup disk.
 
-## Significance
+The drive for reading the disk was 40 years old, as big as a washing machine, and Fenton couldn't get it to work properly. So he recorded the raw signal from the disk, a kind of magnetic photograph. Andras Tantos wrote a program that got the files out of it, and then another that behaves like the Cray, which is what you are using.
 
-A computer this fast could not be allowed to wait for a disk. So it never touched one: the I/O
-Subsystem did, two to four processors of 16 bits with a memory of their own, and the Cray found its
-data ready in a fast buffer. That division of labour is in every computer now, down to the
-controller inside a disk.
-
-The I/O Subsystem was also the only thing that could start the machine. It loaded the operating system
-into the Cray's memory and let it go. That was called a deadstart, and it was done by hand, from here.
-
-The system survived on one disk pack. A former Cray employee had kept it, Chris Fenton built a
-reader for it and copied it, and Andras Tantos wrote the simulator that made it start again. It is
-release 1.17 of the Cray Operating System, assembled in February 1989, five years younger than the
-machine beside it. The replacement was already on its way: Cray's own Unix, UNICOS.
+The other Cray screen in the museum belongs to the same machine, and there you can give it work.
 
 This product includes H-Storm technology developed by Andras Tantos and Modular Circuits.
-
-## What you're looking at
-
-The console of the first of the processors, IOP-0. There is no prompt; the cursor waits on an empty
-line.
-
-`START COS_117 DEADSTART` loaded the system into the Cray, and `STATION` opened the operator's
-terminal on the other desk. Both were typed when this machine was last started, and both terminals show
-the same running machine.
-
-`HELP` lists the commands. `CONFIG` draws the channels of this processor and what hangs on each:
-the expander with its printer, the fast channel to the Cray, and eight AMPEX 80, one of which is under
-your hands. `FSTAT` lists the files it starts from; `JMANDEL` among them is the job to run at the
-other desk.

@@ -1,38 +1,26 @@
 ---
 title: SPARCstation Voyager
-subtitle: 1994 · Sun Microsystems · Solaris 2.6 and HotJava
+subtitle: 1994 · Sun Microsystems
+facts:
+  - Year: 1994
+  - Family: Sun SPARCstation
+  - Processor: microSPARC II, 60 MHz
+  - Memory: 64 MB
+  - System: Solaris 2.6
+  - Programs: Gaim, File Manager, Terminal
+  - Web browser: HotJava 1.0
 hero: /posters/voyager/desktop.webp
 images:
   - src: /posters/voyager/desktop.webp
-    alt: A blue CDE desktop with a large HotJava window. Duke, Java's black and white mascot with a red nose, holds a cup beside the word Welcome. A file manager and a terminal look out from behind it, and a buddy list stands at the right.
-    caption: The desktop as you find it. HotJava opens on its own welcome page, with Duke, the mascot of Java.
+    alt: A blue desktop with a large browser window that says Welcome, beside a cartoon figure with a red nose and a blue cup
+    caption: The figure with the cup is Duke, drawn for a hand-held remote control that Sun's engineers showed in 1992.
   - src: /posters/voyager/chat.webp
-    alt: The same desktop with a chat window in front. HiveBot has answered a greeting.
-    caption: HiveBot answers on ICQ.
+    alt: The same desktop with a chat window, where voyager says hello from 1994 and HiveBot asks what it would like to talk about
+    caption: The museum added the chat program, and HiveBot answers within a few seconds.
 ---
-## Origins
 
-In March 1994 a Unix workstation was a box under a heavy picture tube. Sun put all of it behind a flat panel, with Ethernet, SCSI, ISDN and stereo sound still on board. The **Voyager** had a microSPARC II processor at 60 MHz and no fan, and an optional battery that was promised to last two hours. With the 12-inch colour screen it cost 14,999 dollars.
+Sun sold the Voyager as a "nomadic workstation", a powerful Unix computer you could take with you. A reviewer for the magazine PC Week had to take it apart to pack it. He thought it was too big to use on a plane and, at 13 pounds, about six kilos, "more of a luggable than a laptop". With the colour screen it cost 14,999 dollars. The battery was extra, and lasted two hours at best.
 
-## Significance
+The large window belongs to HotJava, Sun's web browser, which came out three years after the computer. It could run small programs inside a web page, written in Sun's new language, Java. Early in 1995, when the browser was still unfinished, a colleague wanted to show it at the TED conference in California. James Gosling, the creator of Java, was so horrified at the thought of it crashing in public that he went along to help. The audience was only half listening, he says, until he moved the mouse over a picture of a molecule and it turned. According to Sun, nothing on a web page had ever done that before, and the whole room went "Aaaaaaah!"
 
-In the same year people at Sun were writing a web browser in a new language of their own. They called it WebRunner, and showed it inside the company in September 1994. In May 1995 Sun presented it to the world as **HotJava**, together with the language, **Java**. It was the first browser that could run small programs inside a page.
-
-Version 1.0 came in 1997, and Sun put it on the CD of **Solaris 2.6**, the system you see here. The desktop is **CDE**, which Sun, HP, IBM and others had agreed on in 1993.
-
-## What you're looking at
-
-- **HotJava** shows its welcome page. Press the **house** for the museum's own web: old pages, kept on our server. Or type `www.sun.com` after `http://` in the Place line and see Sun's front page of 1998. There is no way out to the real internet.
-- **Gaim** is a messenger for ICQ. Double-click **HiveBot** and say hello; it answers.
-- **File Manager** and a **Terminal** look out from behind HotJava at the left. Click the edge of one to bring it forward. The terminal is a root shell. Try `uname -a` or `prtconf`.
-- The **front panel** is along the bottom, half under HotJava. Click it, and it comes forward too.
-
-You can print. Press the printer in HotJava, or type `lp /etc/motd` in the terminal, and the page goes to the museum's printer.
-
-You are root, the all-powerful user, and you may break anything. A reset brings everything back.
-
-Two things are not as they were in 1994. This Solaris is of May 1998, four years younger than the machine. And Gaim is a later program, which we built so that the machine can talk to the others in the museum.
-
-## Legacy
-
-A flat screen on a small foot with the computer behind it became an ordinary sight on desks about ten years later. HotJava was left behind by Netscape and Internet Explorer, which soon ran Java too. The language itself went on to run in banks, in phones and on servers all over the world.
+The button with the house on it opens a search page for the museum's collection of old websites. Sun's own site is there as it looked in 1998.

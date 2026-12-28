@@ -2,7 +2,7 @@
 # native.d/domainos.sh — host-native stanza for the Apollo DN3500 running
 # Domain/OS SR10.4.1 (the domainos wave, docs/lab/DOMAINOS-WAVE.md). Driver
 # dn3500 lives in apollo/apollo.cpp (DN_FLAGS = 0: no nag panel, and the
-# driver registers its state, so the shared launcher's SAVEST/LOADST
+# patches register its state, so the shared launcher's SAVEST/LOADST
 # checkpoint applies — the golden stream owns the verdict).
 #
 # The DN3500's default layout view paints the raster PLUS a function-key
@@ -39,16 +39,12 @@ NATIVE_BASE_PATCHES=(mame-ctlsock-0276.patch mame-drawshm-0276.patch mame-kiosk-
 # three are the driver's defaults — set explicitly so a MAME default change
 # can never silently drop one, exactly as samcoupe does for its drives.
 NATIVE_MAME_ARGS=(-isa1 wdc -isa2 ctape -isa3 3c505 -view "Screen 0 Standard (4:3)")
-# Pointer: the Apollo mouse hangs off the keyboard (apollo_kbd.cpp):
-# :kbd:mouse1 buttons ("Left/Right/Center mouse button"), :kbd:mouse2/3 =
-# IPT_MOUSE_X/Y as 8-bit fields the keyboard device DIFFERENCES per sample
-# (read_mouse: dx = x - last_x). That is the Apple II Mouse Card's shape
-# exactly, so this stanza carries apple2e's whole open-loop stack: ptr-tags
-# (rebind the engine to these tags/names, PTR_MOD 256), move-step-cap (a
-# write over 127 counts reads BACKWARDS through an 8-bit difference),
-# open-loop-gain (no readable cursor register — the DM draws its cursor in
-# software), home-drain and count-carry. The station fixture sets the
-# tags/names/modulus and the measured gain.
+# Pointer: the Apollo mouse hangs off the keyboard (apollo_kbd.cpp): :kbd:mouse1
+# buttons, :kbd:mouse2/3 = 8-bit axes the keyboard differences per sample, one
+# packet each 50 ms. apollo-kbd-mouse-keys sends those packets in compatibility
+# mode, the only mode Domain/OS uses. ram-cursor + item-window-sized read the
+# Display Manager's own cursor position out of main memory, and accel tells the
+# closed loop how the Display Manager accelerates. Numbers: the station fixture.
 # The 3C505 card's `3c505-nw.bin` has NO GOOD DUMP KNOWN, so every start
 # raises MAME's startup warning panel — and that panel PAUSES the machine
 # until a key is pressed, which a headless kiosk never sends (MEASURED
@@ -56,7 +52,7 @@ NATIVE_MAME_ARGS=(-isa1 wdc -isa2 ctape -isa3 3c505 -view "Screen 0 Standard (4:
 # acking; a `-str` run skips the panel, which is why the build gate and a
 # race harness both "passed"). ui.ini's skip_warnings is only honoured with
 # the skip-warnings patch (atari800xl's finding), so it is stacked here too.
-NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-field-token.patch mame-irix-skip-warnings.patch mame-apollo-savestate.patch)
+NATIVE_EXTRA_PATCHES=(mame-ctlsock-ptr-tags.patch mame-ctlsock-move-step-cap.patch mame-ctlsock-open-loop-gain.patch mame-ctlsock-home-drain.patch mame-ctlsock-count-carry.patch mame-ctlsock-field-token.patch mame-irix-skip-warnings.patch mame-apollo-savestate.patch mame-apollo-savestate-devices.patch mame-ctlsock-ram-cursor.patch mame-ctlsock-item-window-sized.patch mame-ctlsock-accel.patch mame-apollo-kbd-mouse-keys.patch)
 NATIVE_SKIP_WARNINGS=1
 
 native_stage_roms() {

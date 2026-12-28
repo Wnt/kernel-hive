@@ -164,7 +164,7 @@
       "Teach",
       "Desk accessories"
     ],
-    "blurb": "A colour icon desktop on a 65C816 — the Apple II family's last and strangest machine. GS/OS 6.0.1 boots into the Finder in 4096-colour Super Hi-Res, six months before the Macintosh got colour at all, on hardware that still runs every Apple II disk in the hall.",
+    "blurb": "GS stands for graphics and sound, and the sound chip came from a music synthesizer. AppleWorks GS will let you write or paint.",
     "notes": "Host-native station: MAME 0.289's apple2gs (ROM 3, 1 MB) runs on the host — drawshm frames, ctlsock keys and mouse through the macadb HLE, FIFO audio. Boots a ProDOS hard-disk volume (CFFA 2.0 in slot 7) straight into the GS/OS 6.0.1 Finder. Third member of the Apple II group with apple2 (GEOS) and apple2e (ProDOS): the same 1977 bus and the same floppies, shown as text, as a monochrome bolt-on desktop, and finally in colour. Pointer is the two-button ADB mouse (8-bit relative axes, MAME_CTL_PTR_MOD=256) — gains unmeasured, so the station ships keyboard-first and stream.pointer.transport stays 'none' until a two-target Finder readback proves it."
   },
   "emulator": {
