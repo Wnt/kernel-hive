@@ -17,7 +17,7 @@ sleep 0.3
 rm -f "$S" "$TILEDIR/qemu.pid"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup kh-emu-run msdoswin1 -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+nohup kh-emu-run msdoswin1 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-msdoswin1 \
   -enable-kvm -m 16 -smp 1 \

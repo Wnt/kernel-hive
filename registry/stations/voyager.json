@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window behind HotJava at the left has a root shell; click its strip first",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the cg6 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-3. No exec channel: telnet, rsh and the other logins are off."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the cg6 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. Commands: labctl exec."
       }
     },
     "labctl": {
@@ -45,13 +45,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.218",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54244,
-      "notes": "Framebuffer console only: no exec channel. The guest is on the retronet at 10.99.0.218. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "`labctl exec` is a root sh behind inetd on port 7788 (sh_tcp, scripts/build-guests/unix-exec). The guest is on the retronet at 10.99.0.218. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     }
   },
   "render": {
@@ -135,7 +136,7 @@
       "deviceSetId": "voyager-lemu-sun4m-cg6-1024x768",
       "launcher": "streamhost/stations/voyager/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/voyager/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-sparc",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-sparc",
       "machine": "Voyager",
       "accel": "tcg",
       "cpu": "Fujitsu MB86904",
@@ -143,7 +144,7 @@
       "smp": 1,
       "vga": "cg6",
       "deviceSetSummary": [
-        "/opt/qemu-museum-3/bin/qemu-system-sparc",
+        "/opt/qemu-museum-5/bin/qemu-system-sparc",
         "-M Voyager -m 64 -vga cg6 -g 1024x768x8",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/voyager/voyager-base.qcow2) -device scsi-hd,scsi-id=3, and an empty CD drive at SCSI id 6",
@@ -157,13 +158,13 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on labhost with this binary: some RAM blocks of the cg6 are 4 KB, so one from a host with 16 KB pages does not load"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-3",
+        "prefix": "/opt/qemu-museum-5",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
+        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "d28f194173cb470f93b8a117e37e77afa736951caace6e94b4fd99be9b665944",
+        "binarySha256": "9ccb9b2c77cf2af34ec820d354441277cb9b27b4d8e9d6bf8d95da1ba55b9e14",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
@@ -215,7 +216,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-3 (docs/lab/MUSEUM-QEMU.md)",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-5 (docs/lab/MUSEUM-QEMU.md)",
     "driver": "Voyager"
   },
   "ui": "desktop",

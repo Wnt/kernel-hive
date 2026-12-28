@@ -26,8 +26,8 @@ Three things make this station different from every other one on the plane:
   ICQ and a brand-new exec channel all ride it.
 - **It gained an exec channel it never had.** `inetd` + `in.telnetd` were already
   on the disk (the `tcpip` package); enabling them cost three lines in
-  `compose.sh` and gives `labctl exec slackware` on the shared `telnet_unix_e`
-  kind, with no agent and nothing downloaded.
+  `compose.sh`. Since 2026-12-28 the channel is `sh_tcp` on `:7788`
+  ([guest doc](../../guests/slackware.md#exec-channel)).
 
 Parents: [`ICQ-STATION.md`](ICQ-STATION.md) (the win98se pathfinder — the
 host-side tap/containment wiring is shared verbatim),
@@ -48,7 +48,7 @@ itself: [`docs/guests/slackware.md`](../../guests/slackware.md).
 | Browser | **Arena beta-2b** (`/usr/X11R6/bin/arena`, the `xap1/arena.tgz` package, June 1996), wrapped by `/usr/local/bin/webbrowser` |
 | ICQ | **micq 0.4.3**, UIN **`18400`**, to `10.99.0.2:4000/udp` (the pre-OSCAR legacy door), kept on the air by `/usr/local/bin/icq-session`. Password in `registry/local.env` `RETRONET_ICQ_SLACKWARE_PASS` |
 | Pointer | **absolute**, x11warp straight over the bridge: the daemon opens `10.99.0.31:6000`, `XWarpPointer` + `XQueryPointer` readback. `SH_X11WARP_DISPLAY=10.99.0.31:0` |
-| Exec | `labctl exec slackware "<cmd>"` → the guest's own `in.telnetd` at **`10.99.0.31:23`**, straight over the bridge. `exec_kind: telnet_unix_e` (shared with `sunos414`, `beos`, `aix432`), host client `/root/sunexec.py`, `SUN_RC='$?'` (the login shell is bash) and an empty password |
+| Exec | `labctl exec slackware "<cmd>"` → `sh_tcp`, a root shell behind the guest's inetd at **`10.99.0.31:7788`** since 2026-12-28 ([guest doc](../../guests/slackware.md#exec-channel)). `in.telnetd` at `:23` was the first channel; its installer still comes in that way |
 | Audio | unchanged: `sb16` + PC speaker on the dbus audiodev; the desktop only beeps |
 
 ## Which door, and why it is the proxy

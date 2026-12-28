@@ -140,7 +140,7 @@
       "deviceSetId": "nt4-i440fx11-isacirrus-1024x768-rop1-vmstate",
       "launcher": "streamhost/stations/nt4/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/nt4/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-i386",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-i386",
       "machine": "pc-i440fx-11.0,hpet=off,vmport=on",
       "accel": "kvm",
       "cpu": "pentium3",
@@ -148,7 +148,7 @@
       "smp": 1,
       "vga": "isa-cirrus-vga",
       "deviceSetSummary": [
-        "/opt/qemu-museum-3/bin/qemu-system-i386 -L /usr/share/kvm",
+        "/opt/qemu-museum-5/bin/qemu-system-i386 -L /usr/share/kvm",
         "-name streamhost-nt4",
         "-enable-kvm -m 256 -smp 1",
         "-machine pc-i440fx-11.0,hpet=off,vmport=on -cpu pentium3",
@@ -163,7 +163,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-3/bin/qemu-system-i386",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-i386",
         "machine": "pc-i440fx-11.0,hpet=off,vmport=on",
         "accel": "kvm",
         "cpu": "pentium3",
@@ -171,7 +171,7 @@
         "smp": 1,
         "vga": "isa-cirrus-vga",
         "deviceSetSummary": [
-          "/opt/qemu-museum-3/bin/qemu-system-i386 -L /usr/share/kvm",
+          "/opt/qemu-museum-5/bin/qemu-system-i386 -L /usr/share/kvm",
           "-name streamhost-nt4",
           "-enable-kvm -m 256 -smp 1",
           "-machine pc-i440fx-11.0,hpet=off,vmport=on -cpu pentium3",

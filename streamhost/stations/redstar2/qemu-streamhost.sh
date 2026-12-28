@@ -26,7 +26,7 @@ fi
 rm -f "$T/qmp.sock" "$T/reset-hmp.sock" "$T/qemu.pid"
 
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup kh-emu-run redstar2 -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+nohup kh-emu-run redstar2 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-redstar2 \
   -nodefaults \

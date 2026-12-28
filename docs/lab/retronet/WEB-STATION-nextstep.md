@@ -201,16 +201,16 @@ The network routes were tried in order:
 
 ## The exec channel, and one trap inside it
 
-`labctl exec nextstep` reaches the kiosk, not the NeXT
-([`../../guests/nextstep.md`](../../guests/nextstep.md) §8). The NeXT's own
-channel is telnet — `me` (no password) then `su` (no password) — driven by
-`nextstep-nstel.py`, which now takes `NSTEL_HOST`/`NSTEL_PORT` from the
+`labctl exec nextstep` runs a command in the NeXT's `/bin/sh` as root
+([`../../guests/nextstep.md`](../../guests/nextstep.md) §8). It is telnet: `me`,
+then `su`. The bake scripts use the older client
+`nextstep-nstel.py`, which takes `NSTEL_HOST`/`NSTEL_PORT` from the
 environment so the same client reaches the guest through Previous's SLIRP
 redirect during bring-up and directly on `10.99.0.25:23` afterwards.
 
 Three things about that channel are worth knowing before using it:
 
-- **Root's shell is `csh`.** Every command must be one line, and `2>&1` is a
+- **Root's shell is `csh`, and `nextstep-nstel.py` types into it.** Every command must be one line, and `2>&1` is a
   syntax error there — it silently produces nothing, which reads like a command
   that found nothing rather than one that never ran.
 - **`dwrite` under `su` writes ROOT's defaults.** The NeXTSTEP defaults database

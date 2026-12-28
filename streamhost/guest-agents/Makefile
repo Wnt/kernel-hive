@@ -35,7 +35,7 @@ MINGW    := i686-w64-mingw32-gcc
 W9FLAGS  := -O2 -s -mwindows -march=pentium -mtune=pentium -Wl,--no-insert-timestamp
 WCL386   := wcl386
 
-.PHONY: all check clean win9x win9x-exec win9x-swap win9x-serial os2 solaris ninefront
+.PHONY: all check clean win9x win9x-exec win9x-swap win9x-serial os2 os2-exec solaris ninefront
 
 all: win9x win9x-exec win9x-swap win9x-serial os2 solaris ninefront
 	@echo "== guest-agents: all buildable targets done =="
@@ -117,6 +117,11 @@ os2:
 	  echo "        then re-run: make os2"; \
 	fi
 
+# ---- OS/2 Warp : KHEXEC.EXE (exec agent, TCP 7788; scripts/build-guests/os2warp/enable-exec.sh)
+# Same OpenWatcom 1.9 and environment as os2.
+os2-exec:
+	cd $(HERE)os2 && $(WCL386) -zq -bt=os2 -l=os2v2 -bm -fe=KHEXEC.EXE khexec.c
+
 # ---- Solaris CDE : NO host build (python2.6 runs in-guest) -------------------
 # The agent is /opt/warpd/warpd.py (guest python2.6). Nothing to compile on the
 # host. Validate the source exists and, if a python2 is around, syntax-check it.
@@ -147,5 +152,5 @@ check:
 	@printf 'ninefront(in-guest 6c/6l)   : n/a on host\n'
 
 clean:
-	@rm -f "$(WIN9X_X)" "$(WIN9XE_X)" "$(OS2_X)" $(HERE)os2/*.o $(HERE)win9x/*.o
+	@rm -f "$(WIN9X_X)" "$(WIN9XE_X)" "$(OS2_X)" $(HERE)os2/KHEXEC.EXE $(HERE)os2/*.o $(HERE)win9x/*.o
 	@echo "[clean] removed built agent artifacts"

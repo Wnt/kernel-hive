@@ -88,7 +88,7 @@ supervise() {
 
   rm -f -- "$BRIDGE_QMP" "$VMS_QMP" "$SERIAL" "$BRIDGE_PID" "$VMS_PID"
   export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-  kh-emu-run openvms -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+  kh-emu-run openvms -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
     -L /opt/qemu-station/share/kvm \
     -name "$BRIDGE_NAME" \
     -enable-kvm -machine pc-i440fx-11.0 -cpu host -m 768 -smp 1 \
@@ -126,7 +126,7 @@ supervise() {
   # one listener: 10.0.2.2:$X11_PORT, the X display saved in the snapshot, is that
   # namespace's 127.0.0.1:$X11_PORT and leads to the bridge's Xorg (--reach).
   # Every X client opens its own connection.
-  kh-emu-run --reach "$X11_PORT" openvms -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+  kh-emu-run --reach "$X11_PORT" openvms -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
     -L /opt/qemu-station/share/kvm \
     -name "$VMS_NAME" \
     -enable-kvm -machine pc-q35-11.0 -cpu host -m 8192 -smp 2 \

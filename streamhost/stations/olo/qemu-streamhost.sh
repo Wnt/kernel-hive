@@ -56,7 +56,7 @@ qemu-img snapshot -l "$D/olo.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-lo
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run olo -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+nohup kh-emu-run olo -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name "streamhost-${OLO_NAME:-olo}" \
   -enable-kvm -m 4096 -smp cores=4,sockets=1 \

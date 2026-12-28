@@ -40,7 +40,7 @@ if [ -f "$RN_LOCAL_ENV" ]; then
   [ -n "$_m" ] && RN_UBUNTU_MAC="$_m"
 fi
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup kh-emu-run ubuntu -- /opt/qemu-museum-3/bin/qemu-system-x86_64 \
+nohup kh-emu-run ubuntu -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-ubuntu \
   -nodefaults \

@@ -52,13 +52,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
+      "exec_host": "10.99.0.37",
       "console": "fb",
       "udp_port": 54180,
-      "notes": "no exec channel: drive via QMP keys and read the framebuffer. Pointer MOTION is absolute through the guest X server (SH_INPUT_BACKEND=x11warp on SH_X11WARP_DISPLAY=127.0.0.1:80; the launcher publishes a loopback SLIRP forward 6080->10.0.2.15:6000 and the golden carries xhost +10.0.2.2). Buttons and keys ride the PS/2 path over D-Bus. SINGLE INJECTOR: nothing else may move this pointer. disk.qcow2 is the only block device and carries the golden vmstate under /opt/qemu-beos."
+      "notes": "Exec: sh_tcp, a root /bin/sh at 10.99.0.37:7788 behind an inetd that reads /etc/kh-exec.conf only (scripts/build-guests/suse64/enable-exec.sh). Pointer MOTION is absolute through the guest X server (SH_INPUT_BACKEND=x11warp on SH_X11WARP_DISPLAY=127.0.0.1:80; the launcher publishes a loopback SLIRP forward 6080->10.0.2.15:6000 and the golden carries xhost +10.0.2.2). Buttons and keys ride the PS/2 path over D-Bus. SINGLE INJECTOR: nothing else may move this pointer. disk.qcow2 is the only block device and carries the golden vmstate under /opt/qemu-beos."
     }
   },
   "render": {
@@ -143,7 +144,7 @@
       "deviceSetId": "suse64-kvm-noapic-cirrus-x11warp-retronet-golden",
       "launcher": "streamhost/stations/suse64/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/suse64/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off",
       "accel": "kvm",
       "cpu": "host",
@@ -170,13 +171,13 @@
         "reason": "pc-i440fx-11.0 under KVM (k_smp booted noapic; the install ran under TCG because 2.2 IDE PIO is a KVM exit per outw) with -vga cirrus (XFree86 3.3 SVGA cirrus driver), one IDE disk carrying the golden vmstate, ne2k_pci on SLIRP with the loopback X forward 6080->6000 for x11warp; no audio device"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-3",
+        "prefix": "/opt/qemu-museum-5",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
+        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "96dd3ae4bca8218b5ebb16d55d070ca04713057532457ba0be15c893066d6e78",
+        "binarySha256": "ae09b65dc6bd6ab1655f4eeac07d0b4a1af6f8abfc719b7ffb62906ba32ad189",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     },

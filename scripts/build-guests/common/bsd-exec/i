@@ -1,0 +1,37 @@
+#!/bin/sh
+# i: guest half of enable-exec for the BSD stations. Runs as root from the
+# transfer CD, next to kh-exec (its token already filled in). Prints nothing on
+# success. Safe to run twice.
+#
+# The channel gets an inetd process of its own, with this one service in a file
+# of its own. The guest's own inetd stays as it is: NetBSD's runs with -l and
+# would write a line into every root terminal at each call, and a HUP to it
+# makes portmap do the same.
+D=$(dirname "$0")
+P=/usr/local/libexec/kh-exec
+C=/etc/inetd.khexec
+F=
+case $(uname -s) in
+  # The defaults are 40 (NetBSD) or 256 starts a minute; past them inetd
+  # switches the service off for ten minutes.
+  FreeBSD) W=nowait/20/400 F="-R 1024 -p /var/run/inetd.khexec.pid" ;;
+  *) W=nowait.400 ;;
+esac
+
+umask 022
+mkdir -p /usr/local/libexec
+umask 077
+cat "$D/kh-exec" >$P && chown root $P && chmod 700 $P || exit 1
+echo "khexec stream tcp $W root $P kh-exec" >$C
+
+umask 022
+grep '^khexec[ 	]' /etc/services >/dev/null || {
+  echo
+  echo "khexec		7788/tcp"
+} >>/etc/services
+grep "$C" /etc/rc.local >/dev/null 2>&1 || {
+  echo
+  echo "/usr/sbin/inetd $F $C	# labctl exec"
+} >>/etc/rc.local
+# shellcheck disable=SC2009,SC2086 # NetBSD 1.4 has no pgrep; $F is a list of options
+ps -axww | grep "[i]netd .*$C" >/dev/null || /usr/sbin/inetd $F $C

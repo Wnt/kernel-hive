@@ -142,7 +142,7 @@
       "deviceSetId": "freebsd411-current",
       "launcher": "streamhost/stations/freebsd411/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/freebsd411/station.env.fixture",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off",
       "accel": "kvm",
       "cpu": "host",
@@ -171,13 +171,13 @@
         "reason": "pc-i440fx-11.0 under KVM with -vga std (XFree86 4.4.0 vesa, 1024x768x16), one SCSI disk on an lsi53c895a (FreeBSD sym, real DMA -- 4.11's ata driver gets no bus-master DMA on QEMU's PIIX3 and PIO under KVM is ~150 KB/s) carrying the golden vmstate, ne2k_pci on SLIRP with the loopback X forward 6078->6000 for x11warp; no audio device ; retronet 2026-09-03: a SECOND bridged NIC (e1000 -> guest em0, on tap freebsd411rn0, vmbr-rn, DHCP-reserved 10.99.0.35) for the web + ICQ planes -- e1000 and NOT rtl8139 because 4.11's rl(4) never transmits again after a vmstate restore (after -loadvm the address and routes survive but no frame ever reaches the tap and the bridge fdb never learns the MAC), while em(4) reprograms its rings and transmits immediately; measured and restore-proven 2026-09-03 on a clone, and restrict=on on the slirp backend so the pointer NIC hands the guest no route anywhere"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-3",
+        "prefix": "/opt/qemu-museum-5",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
+        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "96dd3ae4bca8218b5ebb16d55d070ca04713057532457ba0be15c893066d6e78",
+        "binarySha256": "ae09b65dc6bd6ab1655f4eeac07d0b4a1af6f8abfc719b7ffb62906ba32ad189",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     },

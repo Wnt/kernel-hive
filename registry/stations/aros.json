@@ -137,7 +137,7 @@
       ],
       "deviceSetId": "aros-usb-tablet",
       "launcher": "streamhost/stations/aros/qemu-streamhost.sh",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -160,7 +160,7 @@
         "-pidfile \"$BASE/qemu.pid\""
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

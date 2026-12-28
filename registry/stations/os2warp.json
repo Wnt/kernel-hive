@@ -54,13 +54,15 @@
       "warpd_port": null,
       "warpd_addr": "unix:/data/vms/streamhost/stations/os2warp/serial.sock",
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
+      "exec_port": 7788,
+      "exec_kind": "sh_tcp",
       "exec_user": null,
       "exec_key": null,
       "console": "fb",
       "udp_port": 54108,
-      "notes": "warpd agent on serial chardev unix:/data/vms/streamhost/stations/os2warp/serial.sock (no TCP port); fire-and-forget pointer, NOT an exec channel; no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "exec_host": "10.99.0.19",
+      "exec_shell": "line",
+      "notes": "pointer: warpd agent on the serial chardev serial.sock (fire-and-forget, no exec). exec: labctl exec os2warp \"<cmd>\" runs one CMD.EXE line in C:\\TCPIP\\KH\\KHEXEC.EXE (guest-agents/os2/khexec.c, port 7788, token EXEC_TOKEN_OS2WARP): stdout, stderr and the exit code. OS/2's own EXIT always gives 255; a program's or a REXX file's code arrives as it is"
     }
   },
   "render": {
@@ -153,7 +155,7 @@
       ],
       "deviceSetId": "os2warp-std-1024x768",
       "launcher": "streamhost/stations/os2warp/qemu-streamhost.sh",
-      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,usb=off",
       "accel": "tcg",
       "cpu": "pentium",
@@ -176,7 +178,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=off,usb=off",
         "accel": "tcg",
         "cpu": "pentium",

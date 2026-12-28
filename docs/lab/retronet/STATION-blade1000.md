@@ -56,5 +56,7 @@ Xsun has no `-nolisten`; the session says `xhost +localhost`, not `xhost +`). Th
 the printer could reach them. Everything else in `inetd.conf` is off, telnet, rsh, rlogin, rexec, ftp and ToolTalk's `ttdbserverd` among them, as are
 `statd`, `lockd`, XDMCP (`Dtlogin.requestPort: 0`) and syslog over the network (`syslogd -t`).
 
-For a test from inside, type `(stty -echo; exec sh) </dev/cua/a >/dev/cua/a 2>&1 &` in the Terminal window: a root shell then listens on the
+Port 7788 is the [exec channel](../EXEC-CHANNEL-SPEC.md), for labhost alone.
+
+Without that channel, type `(stty -echo; exec sh) </dev/cua/a >/dev/cua/a 2>&1 &` in the Terminal window: a root shell then listens on the
 station's `serial.sock` until the next reset.
