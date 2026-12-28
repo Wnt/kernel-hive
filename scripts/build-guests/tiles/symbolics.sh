@@ -9,7 +9,7 @@ DEST="${XL1200_ASSETS:-/data/vms/streamhost/assets/symbolics}"
 SUMS="
 rom.dump b4407feda1d6842d561e11a5e9e568bd30ff771fe044e78688a7a1d7f385bc84
 fep8.raw 7615a549a9339bccaa0fe7313eca723b5b98d616b7c9becc8c7113d9aca2f28a
-genera.vhd 6fd5662f2e18210dce39559953a48eb6b25ae21e1b063af1ce74fbfc4972c3b7"
+genera.vhd 4a8e7f4c0ab5fcdb1fd8c870db4abb57154111ee94798020f2fbbcd74c82d59e"
 
 if [ "${1:-}" = --from ]; then
   FROM="${2:?--from needs a directory}"
