@@ -3,11 +3,11 @@
 A Power Mac G4 Cube with Mac OS X 10.1 (5G64) on QEMU `mac99` under TCG.
 
 - Slot / UDP: `235` / `54235`
-- Machine: `-M mac99,via=cuda -cpu g4 -m 512`, 1024x768x32, no network card
+- Machine: `-M mac99,via=cuda -cpu g4 -m 512`, 1024x768x32, `sungem` network card on the retronet ([STATION-g4cube](../lab/retronet/STATION-g4cube.md))
 - Input: ADB keyboard; absolute pointer through `kh-ramabs` (`layout=point16be`)
 - Sound: `screamer` (qemu-patches 0022) to the D-Bus display
 - Reset: `loadvm golden`; checkpoint in `disk.qcow2`
-- Binary: `/opt/qemu-g4cube`; builder `scripts/build-guests/tiles/g4cube.sh`
+- Binary: `/opt/qemu-g4cube-24`, the recipe `g4cube-24` of `scripts/provision/build-station-qemu.sh`. `/opt/qemu-g4cube` (`scripts/build-guests/tiles/g4cube.sh`) is the same without `0024`; `xserve` runs it
 - Account: `Visitor`, no password (`guest/g4cube`)
 - State: open to visitors since 27 December 2026, `/os/g4cube`. `/posters/g4cube/desktop.webp` is the picture of
   the screen, `machine.webp` that of the whole machine
@@ -15,7 +15,7 @@ A Power Mac G4 Cube with Mac OS X 10.1 (5G64) on QEMU `mac99` under TCG.
 ## Why its own binary
 
 `/opt/qemu-ppc-fast` (`macosx`, `macos9`) has no `screamer`, and the checkpoint holds the state of that device.
-Neither binary restores the other's checkpoint. Patches: `0007`, `0013`, `0015` to `0020`, `0022`, `0023`, and
+Neither binary restores the other's checkpoint. Patches: `0007`, `0013`, `0015` to `0020`, `0022`, `0023`, `0024`, and
 `openbios-ppc` of mcayland/qemu `screamer-v10.2.0`, which tells the guest about the sound chip.
 
 ## Why via=cuda
@@ -26,7 +26,7 @@ keyboard and mouse from the ADB of the CUDA.
 ## The pointer address is bound to the checkpoint
 
 IOHIDSystem keeps the arrow as two big-endian int16 (x, y). In this checkpoint they are at guest-physical
-`0x016724f0`; the launcher holds the address. **A new checkpoint needs a new search**: place the arrow at several known
+`0x016734f0` (`0x016724f0` before the network card was added); the launcher holds the address. **A new checkpoint needs a new search**: place the arrow at several known
 points, `pmemsave` the memory each time and keep the addresses that hold the point every time. Several addresses
 follow the arrow and are only copies, among them the constant `0x1a8b4a4`: writing there moves nothing. Test each one with
 `kh-ramabs`, which verifies it at connect.
@@ -35,7 +35,8 @@ follow the arrow and are only copies, among them the constant `0x1a8b4a4`: writi
 
 Installed from the retail CD, build 5G64, with the drivers and languages that are not needed left out. Set by hand:
 automatic login, Sleep and screen saver Never, software update manual, the Dock's programs, one Finder window on
-Applications in icon view, a synthesised prelude in iTunes. The prelude is an AIFF file:
+Applications in icon view, a synthesised prelude in iTunes. Internet Explorer and Fire were put first in the Dock when the
+network came. The prelude is an AIFF file:
 iTunes decodes an MP3 ahead as fast as it can, which held a whole core of labhost. The guest clock runs on virtual time, so it stands still
 while the station is paused.
 

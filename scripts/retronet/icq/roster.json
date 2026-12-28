@@ -182,6 +182,14 @@
       "onboarded": true
     },
     {
+      "station": "g4cube",
+      "uin": "10100",
+      "nick": "g4cube",
+      "client": "fire104",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
       "station": "g3aio",
       "uin": "81000",
       "nick": "g3aio",

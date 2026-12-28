@@ -66,7 +66,7 @@ Nothing else was touched — no other station, no host service.
 
 1. `labctl exec win98se "<cmd>"` reads `exec_kind: warpd_e` + `exec_port: 57792`
    from the labctl matrix and runs `python3 /root/gexec.py 57792 "<cmd>"`
-   (`scripts/labctl.d/guest.py`, the `warpd_e` arm).
+   (`scripts/labctl.d/execchan.py`, the `warpd_e` arm).
 2. `gexec.py` connects to `127.0.0.1:57792`, which SLIRP forwards to the guest's
    `:7788`, and sends `E <cmd>\n`.
 3. The agent takes a free output slot `C:\WNEXEC.nnn` (64 of them), runs

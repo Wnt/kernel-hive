@@ -1546,7 +1546,7 @@ emit g5 \
   "$T/g5/qemu-streamhost.sh" --env-append-file "$T/g5/station.env.fixture"
 
 # g4cube (slot 235) — a Power Mac G4 Cube with Mac OS X 10.1 on QEMU mac99 under TCG,
-# from /opt/qemu-g4cube (the ppc fork plus the screamer sound chip). kh-ramabs pointer.
+# from /opt/qemu-g4cube-24 (the ppc fork plus the screamer sound chip). kh-ramabs pointer.
 emit g4cube \
   --tile g4cube --vmid 235 --udp 54235 --pointer abs --input-backend ramabs \
   --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio on --fps 30 \
