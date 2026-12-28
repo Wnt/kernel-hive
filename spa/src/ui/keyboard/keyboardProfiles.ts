@@ -45,7 +45,7 @@ export type Family =
   | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'trs80m3' | 'kc854' | 'sinclairql'
   | 'bbcmicro' | 'armeval' | 'alto' | 'xerox-dwarf' | 'xerox-star'
   | 'classicmac' | 'classicmac128' | 'applegs' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'cray' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
+  | 'multics' | 'cray' | 'nokia9300' | 'apollo' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // ---- row builders ---------------------------------------------------------
 
@@ -458,11 +458,10 @@ export const OS_FAMILY: Record<string, Family> = {
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving
   // a Unix shell, so the generic Unix rows apply.
   slackware: 'pc',
-  // Apollo DN3500, Domain/OS SR10.4.1: the Display Manager's shell pad is a
-  // Bourne shell, and the Apollo serial keyboard's shifted number row is the
-  // only thing unusual about it (carried by keyboards.ts charMap, not this
-  // OSK chord set) — no DM-specific chords to profile, so generic Unix rows.
-  domainos: 'generic',
+  // Apollo DN3500, Domain/OS SR10.4.1: the Display Manager's own keys (CMD,
+  // READ, EXIT …) are not on a PC keyboard. The shifted number row is carried
+  // by keyboards.ts charMap.
+  domainos: 'apollo',
   // Fujitsu FM TOWNS, Towns OS V2.1 L51: TownsMENU is a mouse-driven icon
   // desktop over a JIS keyboard (SH_KEY_MAP handles the JIS punctuation
   // shift table in keyboards.ts) — no TownsMENU-specific chord set has been
