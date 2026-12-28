@@ -198,10 +198,5 @@
       "command": "cp /com/pst",
       "perCharMs": 380
     }
-  ],
-  "listing": {
-    "state": "hidden",
-    "reason": "Hidden since the landing because the guest rebooted itself a minute or two after every restore. That was a fault in the emulator's saved state, fixed 2026-12-28 and checked on the live station (docs/guests/domainos.md, Checkpoint). Still hidden until the operator decides to show it.",
-    "since": "2026-09-10"
-  }
+  ]
 }
