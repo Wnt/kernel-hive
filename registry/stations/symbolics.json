@@ -185,7 +185,7 @@
     "resetMode": "relaunch",
     "snapshot": null,
     "mouse": "PASS on the development Mac 2026-12-28, over mamectl/1: links of the guide and of web pages. PASS from a browser on labhost, to the pixel.",
-    "keyboard": "PASS on the development Mac 2026-12-28: commands, Lisp forms and the editor. PASS from a browser on labhost, and every key of the drawn keyboard.",
+    "keyboard": "PASS on the development Mac 2026-12-28: commands, Lisp forms and the editor. PASS from a browser on labhost, and the keys of the drawn keyboard; a tap of Local or Repeat shows nothing.",
     "fixture": "Genera 8.3 at Dynamic Lisp Listener 1 with the museum's guide page, 1024x846, black and white"
   },
   "migrationExceptions": [],

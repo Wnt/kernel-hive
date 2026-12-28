@@ -1,5 +1,8 @@
 // One disk drive that is heard: what the machine says it did, played from recordings of a
-// real drive (docs/lab/DRIVE-SOUNDS.md). Nothing is pitch shifted, and nothing is made up.
+// real drive (docs/lab/DRIVE-SOUNDS.md). A drive that no one recorded is a relative of it, with its
+// own speed of the platters, the head and the arm, in its own case.
+
+import type { Box, Drive } from './machines';
 
 /** Where a recording starts in the sound file of a kit, and how long it is; seconds. */
 export type Cut = [from: number, length: number];
@@ -9,6 +12,8 @@ export interface Kit {
   start: Cut;
   loop: Cut;
   stop: Cut;
+  /** Turns a minute of the hard disk that was recorded. */
+  rpm?: number;
   /** How loud the motor is beside the head, where the recording has it too loud. */
   hum?: number;
   /** A head that steps by itself: a recording for each track, or one for all. */
@@ -33,6 +38,35 @@ const BEHIND_S = 0.25;
 const FADE_S = 0.06;
 /** Steps that ring together: how loud each of them is. */
 const RINGING = 0.6;
+/** Where the arm lands, beside where it set off. */
+const LANDING = 0.6;
+/** What rings louder is as loud as before on the whole. */
+const BODY_LEVEL = 0.7;
+const USUAL_SEEK: [number, number] = [5, 15];
+
+type Filter = readonly [type: 'peaking' | 'lowpass', hz: number, gain: number];
+
+type Way = { box: Box | null } & Pick<Drive, 'body' | 'level'>;
+
+/** The way from a drive to the room: its frame rings, the lid of the case dulls it, and the panels ring
+ *  along, their second mode higher and weaker. */
+export function wayOut(ctx: BaseAudioContext, { box, body, level = 1 }: Way, out: AudioNode): AudioNode {
+  const filters: Filter[] = [];
+  if (body) filters.push(['peaking', body, 12]);
+  if (box) filters.push(['lowpass', box.lid, 0], ['peaking', box.ring, 9], ['peaking', 2.4 * box.ring, 5]);
+  const last = ctx.createGain();
+  last.gain.value = level * (box?.level ?? 1) * (body ? BODY_LEVEL : 1);
+  last.connect(out);
+  return filters.reduceRight((next: AudioNode, [type, hz, gain]) => {
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = hz;
+    filter.gain.value = gain;
+    if (type === 'peaking') filter.Q.value = 2.5;
+    filter.connect(next);
+    return filter;
+  }, last);
+}
 
 export class Voice {
   private motor: { start: Sound | null; loop: Sound; from: number } | null = null;
@@ -45,17 +79,28 @@ export class Voice {
     private out: AudioNode,
     private buffer: AudioBuffer,
     private kit: Kit,
+    private own: Partial<Drive> = {},
     private random: () => number = Math.random,
   ) {}
 
-  private play([from, length]: Cut, at: number, gain = 1): Sound {
+  /** How much faster than the recorded one this drive turns. */
+  private get speed() {
+    return this.own.rpm && this.kit.rpm ? this.own.rpm / this.kit.rpm : 1;
+  }
+
+  private get pitch() {
+    return this.own.head ?? 1;
+  }
+
+  private play([from, length]: Cut, at: number, gain = 1, speed = 1): Sound {
     const source = this.ctx.createBufferSource();
     const level = this.ctx.createGain();
     source.buffer = this.buffer;
+    source.playbackRate.value = speed;
     level.gain.setValueAtTime(gain, at);
     source.connect(level).connect(this.out);
     source.start(at, from, length);
-    return { source, level, gain, end: at + length };
+    return { source, level, gain, end: at + length / speed };
   }
 
   /** Lets a sound that still goes on give way. */
@@ -73,6 +118,7 @@ export class Voice {
     const level = this.ctx.createGain();
     const gain = this.kit.hum ?? 1;
     Object.assign(source, { buffer: this.buffer, loop: true, loopStart: start, loopEnd: start + length });
+    source.playbackRate.value = this.speed;
     level.gain.setValueAtTime(0, from);
     level.gain.linearRampToValueAtTime(gain, from + FADE_S);
     source.connect(level).connect(this.out);
@@ -85,8 +131,8 @@ export class Voice {
     const { kit, motor } = this;
     if (on === Boolean(motor)) return;
     if (on) {
-      const start = already ? null : this.play(kit.start, at, kit.hum);
-      const from = already ? at : at + Math.max(0, kit.start[1] - FADE_S);
+      const start = already ? null : this.play(kit.start, at, kit.hum, this.speed);
+      const from = already ? at : at + Math.max(0, kit.start[1] / this.speed - FADE_S);
       this.motor = { start, loop: this.hum(from), from };
       return;
     }
@@ -98,7 +144,7 @@ export class Voice {
       motor!.loop.level.gain.setValueAtTime(0, 0);
       motor!.loop.source.stop(Math.max(at, motor!.from));
     } else this.yieldAt(motor!.loop, at, FADE_S);
-    this.play(kit.stop, at, kit.hum);
+    this.play(kit.stop, at, kit.hum, this.speed);
   }
 
   /** One of several recordings of the same, and never the one just heard. */
@@ -114,7 +160,7 @@ export class Voice {
     const cut = step ? step[Math.min(step.length, Math.max(1, (half + way) >> 1)) - 1] : one && this.oneOf(one);
     if (!cut) return;
     this.yieldAt(this.head, at, 0.03);
-    this.head = this.play(cut, at);
+    this.head = this.play(cut, at, 1, this.pitch);
   }
 
   seek(at: number, from: number, to: number) {
@@ -127,18 +173,19 @@ export class Voice {
       const { tracks } = kit.seek;
       const nearest = tracks.reduce((best, n, i) => (Math.abs(n - far) < Math.abs(tracks[best] - far) ? i : best), 0);
       this.yieldAt(this.head, at, 0.004);
-      this.head = this.play(kit.seek[to > from ? 'up' : 'down'][nearest], at);
+      this.head = this.play(kit.seek[to > from ? 'up' : 'down'][nearest], at, 1, this.pitch);
     } else this.step(at, 2 * from, Math.sign(to - from));
   }
 
   /** Every step rings on under the next one, as in the drive itself. */
   private steps(at: number, from: number, to: number) {
-    const { step, pace = 0.006 } = this.kit;
+    const { step } = this.kit;
+    const pace = this.own.step ? this.own.step / 1000 : this.kit.pace ?? 0.006;
     const way = Math.sign(to - from);
     this.yieldAt(this.head, at, 0.03);
     for (let i = 1; i <= Math.min(80, Math.abs(to - from)); i += 1) {
       const track = Math.min(step!.length, Math.max(1, from + way * i + 1));
-      this.head = this.play(step![track - 1], at + (i - 1) * pace, i > 1 ? RINGING : 1);
+      this.head = this.play(step![track - 1], at + (i - 1) * pace, i > 1 ? RINGING : 1, this.pitch);
     }
   }
 
@@ -149,15 +196,21 @@ export class Voice {
     if (at - wanted > BEHIND_S) return;
     const gain = 0.7 + 0.3 * this.random();
     this.yieldAt(this.head, at, 0.004);
-    const arrives = at + 0.006 + 0.036 * Math.sqrt(far);
+    const [near, average] = this.own.seek ?? USUAL_SEEK;
+    // The average seek crosses a third of the disk.
+    const arrives = at + (near + (average - near) * Math.sqrt(3 * far)) / 1000;
     if (one && (far < 0.02 || !go || !land)) {
-      this.head = this.play(this.oneOf(one), at, 0.8 * gain);
+      this.head = this.play(this.oneOf(one), at, 0.8 * gain, this.pitch);
+      if (far >= 0.02 && arrives - at > 0.004) {
+        this.yieldAt(this.head, arrives, 0.004);
+        this.head = this.play(this.oneOf(one), arrives, LANDING * gain, this.pitch);
+      }
       this.busy = arrives + 0.006;
       return;
     }
     if (!go || !land) return;
-    this.play(go, at, gain);
-    this.head = this.play(land, arrives, gain);
+    this.play(go, at, gain, this.pitch);
+    this.head = this.play(land, arrives, gain, this.pitch);
     this.busy = arrives + 0.008;
   }
 }

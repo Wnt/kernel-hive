@@ -99,4 +99,4 @@ Shipped binaries: `ivory-xl1200` `5f2ec3a9289f90e6e37182180dd4d60dde92a4801c5b7c
 
 In a browser on 28 December 2026: the picture, the pointer to the pixel, the beep, the lamps, Restore, and the drawn keyboard.
 `(read-char)` in the Listener named each of its 65 keys that make a character, alone and with Shift, then the modifiers of
-both sides. Caps Lock and Mode Lock stay down until the next press, as on the real keyboard. Local has nothing to do here.
+both sides. Caps Lock and Mode Lock stay down until the next press, as on the real keyboard. A tap of Local or Repeat shows nothing.

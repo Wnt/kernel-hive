@@ -5,7 +5,7 @@ import { onDrives } from '../three/streamClient/drives';
 import { streamhostSignalFor } from '../three/streamSignal';
 import type { Hall } from './hall/engine';
 import { RoomDrives } from './drives/hear';
-import { DRIVES_OF } from './drives/kits';
+import { DRIVES_OF } from './drives/machines';
 import { useMuseumSound } from './museumSound';
 
 /** Lets one hear the disk drives of the machine one sits at or stands before, whoever uses it: they

@@ -126,8 +126,11 @@ impl Told {
         }
     }
 
-    /// Takes in a line of the control socket; false when it is not about a lamp.
+    /// Takes in a line of the control socket; false when it is not about a lamp or a drive.
     pub fn hear(&self, line: &str) -> bool {
+        if crate::drives::hear(line) {
+            return true;
+        }
         let Some((word, state)) = line
             .strip_prefix("EV LAMP ")
             .and_then(|rest| rest.split_once(' '))
@@ -142,6 +145,7 @@ impl Told {
 
     /// The emulator is gone, and with it what it said.
     pub fn forget(&self) {
+        crate::drives::forget();
         let mut lit = self.lit.lock().unwrap();
         if !lit.is_empty() {
             lit.clear();
