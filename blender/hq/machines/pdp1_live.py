@@ -39,8 +39,9 @@ STATUS = (
 MODES = ("power", "single_step", "single_inst")
 SENSE, FLAGS, IR = bits("sense", 6, 1), bits("flag", 6, 1), bits("ir", 5)
 ADDRESS, WORD = bits("ad", 16, 2), bits("tw", 18)  # the ADDRESS switches, 2 to 5 its extension, and TEST WORD
-# levers of the ledge that spring back, and which way the operator moves them; READER and TAPE FEED stand still
-LEDGE = {"START": 1, "STOP": 1, "CONTINUE": 1, "EXAMINE": 1, "DEPOSIT": -1, "READ IN": 1}
+# levers of the ledge that spring back, and how far the operator moves them, degrees, ESTIMATE: down, but DEPOSIT up, which leans that way
+# already and would meet its ring at 13. READER and TAPE FEED stand still
+LEDGE = {"START": 18, "STOP": 18, "CONTINUE": 18, "EXAMINE": 18, "DEPOSIT": -12, "READ IN": 18}
 # the in-out panel, row by row as in pdp1_art.header_lamps()
 HEADER = [
     bits("ptr_buffer", 18),
@@ -88,12 +89,11 @@ def button(text):
 def ledge():
     """They rock on their pivot, so they have a tilt and no way to go."""
     return {
-        button(t): {"name": t, "press": (0, 0, 0), "tilt": {"press": ((1, 0, 0), way * SWING)}}
-        for t, way in LEDGE.items()
+        button(t): {"name": t, "press": (0, 0, 0), "tilt": {"press": ((1, 0, 0), deg)}}
+        for t, deg in LEDGE.items()
     }
 
 
-SWING = 18  # degrees, ESTIMATE
 FOOT = {"lever": 6, "button": 12}  # corners of the ring in which one begins: its middle is the pivot
 
 
@@ -112,7 +112,7 @@ def controls(groups, down):
             if name := ob.pop("control", None):
                 found.setdefault(name, (group, []))[1].append(ob)
     out = {}
-    for name, about in (levers(down) | ledge() | {"paper": {}} | {f"lamp_{n}": {"on": LIT} for n in LAMPS}).items():
+    for name, about in (levers(down) | ledge() | {f"lamp_{n}": {"on": LIT} for n in LAMPS}).items():
         group, obs = found.pop(name)
         co = [v.co for v in obs[0].data.vertices]
         if foot := FOOT.get(name.split("_")[0]):

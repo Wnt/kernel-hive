@@ -80,6 +80,7 @@ def build(a, arts):
     panels |= more
     lead, pen = desk.pen(m)
     typewriter = place(tw.build(m, arts), lay.TYPE["at"], lay.TYPE["rz"])
+    page = typed(m)
     groups = {
         "frame": body,
         "console": front,
@@ -102,8 +103,8 @@ def build(a, arts):
     slope = (0.0, lay.B[0] - lay.A[0], lay.B[1] - lay.A[1])
     parts = [o for p in panels.values() if p["of"] == "console" for o in p["parts"]]
     return {
-        "controls": live.controls({"console": [*groups["console"], *parts], "typewriter": typewriter}, slope),
-        "groups": groups, "glass": glass, "panels": panels, "bays": bays, "ground": paint(m["blue"]), "far": lambda: far(m), "far_extra": lambda: far_paper(m), "far_size": 2048,
+        "controls": live.controls({"console": [*groups["console"], *parts]}, slope),
+        "groups": groups, "glass": glass, "pages": [page], "panels": panels, "bays": bays, "ground": paint(m["blue"]), "far": lambda: far(m), "far_extra": lambda: far_paper(m), "far_size": 2048,
         "ao_size": {"frame": (2048, 2048), "console": (2048, 2048), "desk": (1024, 1024), "typewriter": (1024, 1024), "display": (1024, 1024)},
     }  # fmt: skip
 
@@ -119,12 +120,17 @@ def far(m):
     return place(distant.solids(m["blue"]), lay.SHIFT)
 
 
+def typed(m):
+    """The typed page in its place."""
+    return place(place([tw.page(m)], lay.TYPE["at"], lay.TYPE["rz"]), lay.SHIFT)[0]
+
+
 def far_paper(m):
     """The typed page is a surface of its own from afar too: the hall lays the station's paper on it by its name."""
     for name in (bpy.data.objects, bpy.data.meshes):
         if near := name.get("paper"):
             near.name = "paper_near"  # still there for the bake
-    return place(place([tw.page(m)], lay.TYPE["at"], lay.TYPE["rz"]), lay.SHIFT)
+    return [typed(m)]
 
 
 def open_art(a):
