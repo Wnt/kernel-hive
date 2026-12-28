@@ -10,7 +10,7 @@
 import type { StreamClient } from '../streamClient';
 import type { ByteReader } from './byteReader';
 
-export type DriveName = 'fd0' | 'fd1' | 'hd' | 'hd1';
+export type DriveName = 'fd0' | 'fd1' | 'hd' | 'hd1' | 'cd';
 export type Motion = {
   /** Milliseconds of the machine's time; wraps after 49 days. */
   ms: number;
