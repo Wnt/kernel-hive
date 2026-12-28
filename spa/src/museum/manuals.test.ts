@@ -52,8 +52,6 @@ const OLD = new Set<string>([
   'riscos3',
   'sculpt',
   'sinclairql',
-  'slackware',
-  'suse64',
   'svi328',
   'svi328cpm',
   'svi728',

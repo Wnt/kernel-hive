@@ -3,120 +3,111 @@
   "subtitle": "Patrick Volkerding, 1997",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
+          "p": "A green desktop with two windows and a clock. The row of large buttons at the bottom opens programs, and Start at the bottom left opens a menu."
+        },
+        {
+          "task": "Wake a pair of eyes"
         },
         {
           "steps": [
-            "Click the fax button in the row at the bottom right.",
-            "Type the number before a name and press Enter.",
+            "Click Start at the bottom left. A menu opens.",
+            "Click Games, then Xeyes in the second menu.",
+            "Move the mouse about."
+          ]
+        },
+        {
+          "done": "Two large eyes open and follow the mouse."
+        },
+        {
+          "note": "Stuck? The X at the top right of a window closes it. Leave the dark blue window open: page 2 needs it. Esc closes an open menu."
+        }
+      ]
+    },
+    {
+      "heading": "Chat with HiveBot",
+      "blocks": [
+        {
+          "p": "HiveBot is the museum's chat robot. The dark blue window called ICQ is a chat line to it. Never mind the lines already there. If it is covered, click ICQ in the bottom row."
+        },
+        {
+          "steps": [
+            "Click inside the dark blue window.",
+            "Type msg HiveBot and press Enter. The window asks msg>.",
+            "Type Hello, who are you? and press Enter.",
+            "Type a full stop, the . key, and press Enter. That sends the message."
+          ]
+        },
+        {
+          "done": "Message sent to HiveBot! appears, and an answer follows in a few seconds."
+        },
+        {
+          "note": "A slip in the first line? Press Enter and begin again. Later slips go along with the message, for Backspace does not work here."
+        }
+      ]
+    },
+    {
+      "heading": "Draw a picture",
+      "blocks": [
+        {
+          "p": "XPaint is a drawing program. Begin at the row of large buttons at the bottom."
+        },
+        {
+          "steps": [
+            "Click xpaint. A window with small tool pictures opens.",
+            "Press on File in that window and hold. Let go on the first line of its menu.",
+            "A white sheet opens. Below it, at the left, click a colour.",
+            "Hold the mouse button and draw slowly on the sheet."
+          ]
+        },
+        {
+          "done": "Your colour follows the mouse. If you move fast, it breaks into dots."
+        },
+        {
+          "note": "The window with the tool pictures has other tools: a spray can, circles, boxes."
+        }
+      ]
+    },
+    {
+      "heading": "Write a few lines",
+      "blocks": [
+        {
+          "p": "xedit is a plain sheet to write on. Begin at the row of large buttons at the bottom."
+        },
+        {
+          "steps": [
+            "Click xedit. A white window opens.",
+            "Click in the large white part of it, below the line that says no file yet.",
+            "Type what you like. Enter begins a new line."
+          ]
+        },
+        {
+          "done": "Your words stand in the window."
+        },
+        {
+          "note": "Backspace takes back a letter. The X at the top right closes the window."
+        }
+      ]
+    },
+    {
+      "heading": "Send a fax to the printer",
+      "line": true,
+      "blocks": [
+        {
+          "p": "This computer has a telephone line to the museum's big printer. Begin at Start, at the bottom left."
+        },
+        {
+          "steps": [
+            "Click Start, then Fax. A window opens.",
+            "It shows a list of names with numbers. Type 1, for HP Printer, and press Enter.",
             "Type your letter. Press Enter after each line.",
-            "End it with a line that has only a full stop. The fax goes at once."
+            "On a line of its own type a full stop, the . key, and press Enter. The call begins."
           ]
         },
         {
-          "note": "The window says when the fax has arrived. Press Enter to close it."
-        }
-      ]
-    },
-    {
-      "heading": "Get a fax",
-      "blocks": [
-        {
-          "p": "This machine answers the telephone by itself. Its number is 555-0115: send it something from another machine."
-        },
-        {
-          "steps": [
-            "Leave the machine as it is: no window has to be open.",
-            "When the call has ended, the fax opens in a window of its own.",
-            "Press Q there to close it."
-          ]
-        }
-      ]
-    },
-    {
-      "heading": "The museum's fax numbers",
-      "blocks": [
-        {
-          "p": "All of them are in the list already. A fax to the DataRover can take a minute or two to arrive."
-        },
-        {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
-          ]
+          "done": "After about a minute the window says The fax to HP Printer arrived. The paper lies in the big printer in this room."
         }
       ]
     }
