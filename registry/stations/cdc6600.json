@@ -156,7 +156,7 @@
       "BUBBLE",
       "EYE"
     ],
-    "blurb": "From 1964 to 1969 nothing computed faster than this. The two round screens are its console, and a small processor of their own draws every letter on them with a beam. Type 7.LOAD. and then 7.ASSIGN51. to hand the machine a job from a tape: it computes the tracks of particles in a bubble chamber, the work CERN bought its 6600 for in 1965, and draws them on the left screen while it measures them on the right one. Any key ends the job and prints the photograph. The operating system is the real one, written in Chippewa Falls in 1964 and 1965. This one carries out its instructions one after another, as its sister the 6400 did; the real 6600 worked on several at once.",
+    "blurb": "Two round screens, worked from one keyboard. Start EYE and they turn into a pair of eyes that look around the room together.",
     "notes": "See docs/guests/cdc6600.md. The jobs BUBBLE and EYE are the museum’s own."
   },
   "emulator": {
