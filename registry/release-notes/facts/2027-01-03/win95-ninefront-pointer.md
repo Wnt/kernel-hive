@@ -1,9 +1,7 @@
-# Windows 95 and 9front: the pointer answers at once
+# win95, ninefront: facts for release notes
 
-- Machines: win95, ninefront.
-- Before: after a restart of the machine's service, the first visitor's pointer
-  stood still for up to 40 seconds on Windows 95; after a reset the first
-  movement was lost and a click could land in the wrong place.
-- Now: the pointer moves from the first movement, after both.
-- Cause: the streaming service kept calling a sleeping guest, and the guest had to
-  work through the calls when it woke up. It calls only when there is something to say.
+**What changed for visitors:** the pointer of Windows 95 and 9front moves from the first movement. Before, after a restart of the machine's service
+the pointer of Windows 95 stood still for the first visitor for up to 40 seconds, and after a reset the first movement was lost and a press could land in the wrong place.
+
+**Under the hood:** the streaming service kept calling a sleeping machine, and on waking Windows 95 had to work through two hours of calls. It now
+calls only when there is something to say, and what a machine lost in a reset is said again.
