@@ -64,9 +64,10 @@ In the sandbox, with the station's launcher, tap and address, two cores at most.
 | The golden in a new process | about 3 s; `LOADST` in the running machine 0.3 to 0.7 s |
 | Idle after a restore | 6 to 17 % of one core |
 | A page from `lpr` | in `hpm477`'s list, without an error |
-| mICQ after a restore | not yet after 45 s, signed in again when looked at a minute or so later |
+| mICQ after a restore | not yet after 45 s, signed in again at 130 s |
 | From the guest, also after root adds a default route | open: 10.99.0.2:80 and 10.99.0.50:515; no connection: 10.99.0.46, 10.99.0.1:22 and :8443, labhost's LAN address, the router, 1.1.1.1:443 |
-| Ideas in Motion; the wire-frame F-15 | 10 to 15 and 16 frames a second |
+| Ideas in Motion; the wire-frame F-15 | 12 to 14 frames a second, both |
+| The pointer, moved every 0.4 s for 130 s from a restore on | never stood still |
 
 HiveBot has not answered here yet: it does not know 40500 until step 4.
 
