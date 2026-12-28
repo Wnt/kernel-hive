@@ -11,16 +11,12 @@ const stations = Object.keys(guides);
 const OLD = new Set<string>([
   'apple2e',
   'atari800xl',
-  'bootos',
   'chokanji',
   'datarover',
   'fmtowns',
   'lisa',
   'macsys1',
   'mvs38',
-  'ninefront',
-  'sculpt',
-  'templeos',
   'vision',
 ]);
 
