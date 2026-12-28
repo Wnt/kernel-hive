@@ -11,10 +11,10 @@ const stations = Object.keys(guides);
 const OLD = new Set<string>([
   'alpine', 'alto', 'amstradcpc', 'apple2e', 'armeval', 'atari800xl', 'atarist', 'bbcmicro', 'bootos',
   'c128', 'c64', 'c64basic', 'cbm2', 'cbm8032', 'cdc6600', 'chokanji', 'cpm22', 'crayconsole', 'craystation',
-  'datarover', 'daybreak', 'debian22', 'decos', 'dragon32', 'fmtowns', 'freebsd411', 'freedos', 'gt40', 'its',
+  'datarover', 'daybreak', 'debian22', 'dragon32', 'fmtowns', 'freebsd411', 'freedos', 'gt40', 'its',
   'kc854', 'linux012', 'lisa', 'macsys1', 'magiccap', 'medley', 'minix2', 'mpf2', 'msdoswin1', 'msx2', 'msxturbor',
   'multics', 'mvs38', 'netbsd14', 'newsos', 'ninefront', 'nt4', 'oberon', 'openbsd', 'oricatmos', 'os2warp',
-  'palmos', 'palmpc', 'pcbsd', 'pdp1', 'pdp11', 'perq', 'pet2001', 'plus4', 'redhat62', 'riscos3', 'sculpt',
+  'palmos', 'palmpc', 'pcbsd', 'pdp11', 'perq', 'pet2001', 'plus4', 'redhat62', 'riscos3', 'sculpt',
   'sinclairql', 'slackware', 'suse64', 'svi328', 'svi328cpm', 'svi728', 'svi738', 'templeos', 'trs80m3',
   'ubuntu', 'vax43bsd', 'vic20', 'vision', 'win2000', 'win311', 'win95', 'win98se', 'winxp', 'xenix', 'zx81',
   'zxspectrum',

@@ -301,6 +301,7 @@ straight into the running system.
 </table>
 <!-- lineup:end -->
 
+
 ## Inside the museum
 
 <!-- museum-views:start -->
@@ -548,6 +549,7 @@ The repository is MIT-licensed (see `LICENSE`), with three exceptions:
   `make poster-gallery-verify`). CC BY-SA images carry share-alike obligations
   on modified redistribution.
 - The drive sounds in `spa/src/museum/drives/kits/` are cut from **third-party recordings** under CC0, CC BY,
-  CC BY-SA and the GPL. The source and licence of each are in [`docs/lab/DRIVE-SOUNDS.md`](docs/lab/DRIVE-SOUNDS.md).
+  CC BY-SA and the GPL, and are not MIT. The maker, source and licence of each, and the texts of the GPL, are beside
+  them: [`NOTICE.md`](spa/src/museum/drives/kits/NOTICE.md).
 
 </details>
