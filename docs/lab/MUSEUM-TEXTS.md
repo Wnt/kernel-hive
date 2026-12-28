@@ -17,13 +17,23 @@ Title, subtitle and a few facts, for a glance. `scripts/poster_registry.py` refu
 |---|---|---|
 | `title` | The name of the machine, or of the system when that is what one comes for | 40 characters |
 | `subtitle` | `year · maker`, nothing else | 45 characters |
-| `facts` | Rows from this list, in this order, those that say something: Machine, Processor, Memory, System, Programs, Web browser | 5 rows, 45 characters each |
+| `facts` | The seven rows below, all of them and in this order, for every machine | 45 characters each |
 
-- A fact is a name or a number: "Motorola 68030, 25 MHz". No sentence, dash, arrow, bracket or explanation.
-- What the machine lacks has no row. "None, the web came later" is not a fact about it.
-- **Machine** only when the title is the system's name. **System** only when the title is the machine's.
-- **Programs** names at most three, and only such as a visitor can open here.
-- Family trees, versions and price go in the text, if anywhere.
+| Row | What it says | Example |
+|---|---|---|
+| Year | The year of the machine or of the system shown | 1988 |
+| Family | What it belongs to, in words a visitor understands | Apollo Domain workstations |
+| Processor | Its name, and the speed if known | Motorola 68030, 25 MHz |
+| Memory | An amount | 16 MB |
+| System | Name and version | Domain/OS SR10.4.1 |
+| Programs | At most three that a visitor can open here | geoWrite, geoPaint, calculator |
+| Web browser | Its name, or only "None" | None |
+
+The page itself puts an eighth, **Machine**, first when the hall knows which hardware stands there.
+
+- A fact is a name or a number. No sentence, dash, arrow, bracket or explanation.
+- "None, the web came later" is an explanation. "None" is enough.
+- Family trees, version histories and prices go in the text, if anywhere.
 
 ## A card in the hall
 
@@ -32,15 +42,16 @@ Say what this machine was for, or what one can do with it now.
 
 ## The story
 
-- 150 to 350 words, no headings. A long one may have a heading when a reader would look for that part.
-- Begin with what the thing is, in a sentence of at most 20 words.
-- Collect the facts first, from sources, and write from those. Do not reword the old text: its manner comes along.
-- Choose three or four things worth telling to a friend, and leave the rest out. Good ones are about people,
-  money, time, a mishap, or something that can be seen on the screen.
+- 150 to 300 words, no headings. A long one may have a heading when a reader would look for that part.
+- Settle first, in one sentence, what you would tell a friend about this machine. That decides where the text begins and
+  what is left out: a night at General Motors, half a minute's wait for a word processor, one computer shared in shifts.
+- Say early what the thing is, in passing if need be. A name nobody has explained yet stops the reader.
+- Tell a few things at length. Many short facts in a row are a list, however well each is put.
+- Good material is about people, money, time, a mishap, or something that can be seen on the screen.
 - Let the machine decide the order. Two notes that open or end the same way are one too many.
 - End when the last fact is told.
+- A word from inside computing is explained in passing or avoided. A number needs something to hold it against.
 - Backticks and other code marks are not drawn on the page: they would show as they are.
-- A word from inside computing is explained in passing or avoided.
 - What to press is on the paper guide. The note may explain what one sees and why it is slow.
 - Say so when we do not know, or when something does not work here.
 
@@ -60,6 +71,12 @@ Not single words but habits. One in a text may stand; two are a reason to write 
 - **"The result was", "What made X X was", "That is why", "None of this"** as joints between paragraphs.
 - **Everything explained.** A person leaves something out.
 
+Look at the texts side by side as well, for that is where most of it shows: the same skeleton (anecdote, company and date,
+what to do here), a dry closing line in each, the phone as the measure of everything, "and" or "so" as the only joint.
+
+The other fault of ours is English that sounds translated: "the manual of 1983" for "the 1983 manual", "the museum has not
+got it to work", "at its foot", "the system of IBM's large computers". Use the possessive and the contraction, and say it aloud.
+
 The opposite is no better: a row of short, equal sentences reads like a schoolbook. Join what belongs together,
 and let one sentence be long when it has much to carry.
 
@@ -70,9 +87,23 @@ advertisement, the maker's or a museum's page, before an encyclopedia. What Wiki
 not used without another source. List the sources, one for each claim, in `registry/posters/sources/<id>.md`, which
 no visitor sees. A claim of the old text that no source is found for is dropped.
 
+## How to write one
+
+1. Collect the facts with their sources into a list. Write from the list and never from the old text: its manner comes along.
+2. Read a page of prose by people, for its ease and not its words. The Computer History Museum's labels are good for this.
+3. Write two or three drafts apart from each other, each with its own way in (a person, the screen, an event). Different
+   agents that see only the list are best. Take the best one, and what is better in the others.
+4. Ask of the draft what still sounds like a machine, and mend it by thinking again what you wanted to say. Swapping words
+   does not help.
+
+The steps come from the public guides `humanizer`, `stop-slop` and `avoid-ai-writing`, and from Chakrabarty and others,
+"Can AI writing be salvaged?" (CHI 2025), read in December 2026. Their word lists were of little use to us.
+
 ## Before it goes out
 
-1. Two readers who do not know where the text comes from: one looks for formulas and advertising, one plays a
-   tired visitor. Each gets a handful of texts at once, among them one from another museum.
-2. Mend what they quote and ask new readers, until little is found.
-3. Read it against the machine's picture: is everything the text says is on the screen there?
+1. Two readers who do not know where the text comes from: one an English editor, one a tired visitor. Each gets a handful of
+   texts at once, among them one by people, from another museum. Aim at no more marks than that one gets.
+2. A third checks each claim against its source. In the samples this found more than the readers did: a story gets rounder
+   every time it is rewritten.
+3. Mend, and ask new readers, until little is found.
+4. Read it against the machine's picture: is everything the text says is on the screen there?

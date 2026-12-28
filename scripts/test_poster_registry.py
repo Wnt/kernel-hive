@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from poster_registry import PosterError, load_gallery, load_posters
+from poster_registry import FACT_LABELS, PosterError, load_gallery, load_posters
 from stations_registry.render import render_poster_docs
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -48,8 +48,13 @@ POSTER_MD_TOP = """---
 title: Test Machine
 subtitle: 1985 · Test Company
 facts:
+  - Year: 1985
+  - Family: Test computers
   - Processor: Zilog Z80, 4 MHz
   - Memory: 64 KB
+  - System: Test System 1.0
+  - Programs: Write, Paint
+  - Web browser: None
 ---
 The test machine shipped in 1985.
 """
@@ -122,7 +127,9 @@ class PosterTopTests(unittest.TestCase):
             return load_posters(root, {"widget"})[0]["widget"]
 
     def test_facts_reach_the_document(self) -> None:
-        self.assertEqual(self._load(POSTER_MD_TOP)["facts"], [["Processor", "Zilog Z80, 4 MHz"], ["Memory", "64 KB"]])
+        facts = self._load(POSTER_MD_TOP)["facts"]
+        self.assertEqual([label for label, _ in facts], list(FACT_LABELS))
+        self.assertEqual(facts[-1], ["Web browser", "None"])
 
     def test_crammed_tops_are_refused(self) -> None:
         for old, new in (
@@ -130,10 +137,10 @@ class PosterTopTests(unittest.TestCase):
             ("1985 · Test Company", "Test Company"),
             ("Zilog Z80, 4 MHz", "Zilog Z80 — the chip of a whole generation"),
             ("Zilog Z80, 4 MHz", "Zilog Z80 at 4 MHz with a second processor for graphics"),
-            ("Memory: 64 KB", "Web browser: none"),
-            ("Memory: 64 KB", "Lineage: Test One"),
-            ("Memory: 64 KB", "Machine: Test One"),
-            ("Memory: 64 KB", "Programs: Write, Paint, Draw, Count"),
+            ("Web browser: None", "Web browser: None, the web came later"),
+            ("Family: Test computers", "Lineage: Test One"),
+            ("  - Memory: 64 KB\n", ""),
+            ("Programs: Write, Paint", "Programs: Write, Paint, Draw, Count"),
         ):
             with self.subTest(new=new), self.assertRaises(PosterError):
                 self._load(POSTER_MD_TOP.replace(old, new))

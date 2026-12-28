@@ -144,7 +144,7 @@ export function About() {
           <Link to="/fleet">a table of all the machines</Link> and the emulators they run on.
         </p>
 
-        <h2 className="about-title about-title--notes">Free, and independent of the makers</h2>
+        <h2 className="about-title about-title--notes">Free and independent</h2>
         <p className="about-lede">
           The museum is free to visit, carries no paid advertising and sells nothing. The old
           advertisements beside some of the machines are there as history. The museum is not
@@ -156,32 +156,33 @@ export function About() {
         <h2 className="about-title">Programs and files stay here</h2>
         <p className="about-lede">
           There are no programs, disk images or ROMs to download, and you cannot copy a file from a
-          machine to your own computer. The machines are not connected to the internet either. You can
-          take one thing home: a page that you print or fax to the museum&rsquo;s printer can be saved
-          as a picture.
+          machine to your own computer. The machines are not connected to the internet either. The
+          only thing you can save is a page that you have printed or faxed to the museum&rsquo;s
+          printer. You get it as a picture.
         </p>
 
         <h2 className="about-title" id="counting">What the museum counts</h2>
         <p className="about-lede">
-          To see what is worth building, the museum counts what visitors do. The statistics show which
-          site or link people came from, their country and kind of device, how long they stayed, and
-          which rooms, cards and machines they opened. They also show how many clicks and key presses a
-          machine got, and when somebody printed a page, sent a fax, opened an old web page or wrote to
-          the chat robot.
+          To see what is worth building, the museum counts what visitors do. The statistics show
+          which site or link people came from, their country and kind of device, how long they
+          stayed, and which rooms, cards and machines they opened. They also show how many clicks
+          and key presses a machine got, and when somebody printed a page, sent a fax, opened one of
+          the old web pages kept here or wrote to the chatbot.
         </p>
         <p className="about-lede">
-          What you type, print, fax or write is not in the statistics. They contain no names, and your
-          internet address is not kept with your visit. A cookie that lasts a week tells one visitor
-          from another. The statistics stay on the museum&rsquo;s own computer, no company gets them,
-          and they are deleted after 400 days.
+          What you type, print, fax or write is not in the statistics. They contain no names, and
+          your internet address is not kept with your visit. A cookie that lasts a week tells one
+          visitor from another. The statistics stay on the museum&rsquo;s own computer, they are not
+          given to any company, and they are deleted after 400 days.
         </p>
 
         <h2 className="about-title" id="contact">Contact and rights holders</h2>
         <p className="about-lede">
           Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something
-          shown here and want it corrected or removed, please tell us which machine, text or picture it
-          is, what rights you hold and how to reach you. A machine can be taken out of use at once, and
-          when a request looks justified, that is done while it is being looked into.
+          shown here and want it corrected or removed, please say which machine, text or picture it
+          is, what rights you hold and how to reach you. A machine can be taken out of use at once.
+          If a request looks justified, the machine is closed first and the matter looked into after
+          that.
         </p>
 
         <h2 className="about-title about-title--notes">Release notes</h2>

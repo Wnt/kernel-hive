@@ -168,7 +168,7 @@
       "who",
       "help"
     ],
-    "blurb": "Dozens of people used one computer at the same time, each at their own terminal. Log in and ask who else is there.",
+    "blurb": "Computing was going to be supplied like the telephone, with a bill for what you used. One of its error messages is in Latin.",
     "notes": "Tier 3, EMULATED but CONTAINED and with no checkpoint: the DPS8M simulator (R3.1.0), the station's Xvfb and the visitor's xterm all run inside one systemd-nspawn container (private PID/mount/net/IPC/UTS/user namespaces, uid base 2555904, volatile overlay root, assets bound read-only, CAP_SYS_ADMIN dropped). The visitor surface is one 80x24 xterm on an FNP HSLA channel (d.h000 on a fresh container, d.h001 after a reconnect — measured stable, the FNP reuses it); the operator console — the `M-> ` attention prompt and BCE — is never on screen. The released MR12.8 QuickStart forces a password change on the first login, which no visitor should ever be shown, so the exhibit's RPV is baked once with that change already made and then shut down cleanly. No checkpoint: reset is a relaunch from that pristine RPV, reflink-copied in 1.35 s under load (0.126 s on an idle box). See docs/guests/multics.md."
   },
   "emulator": {

@@ -164,7 +164,7 @@
       "geoPaint",
       "the 1541 disk drive"
     ],
-    "blurb": "GEOS puts windows and a mouse on a small home computer. Write a letter, and print it on the printer next to it.",
+    "blurb": "GEOS, the program on the screen, was first meant for computers in airline seats. It gives this cheap home computer windows and icons.",
     "notes": "VICE's x64sc runs on the host, headless, and restores GEOS 2.0's deskTop from its own checkpoint, with a work disk in the 1541: geoWrite, geoPaint, the desk accessories and the fonts. The pointer is absolute (GEOS's own pointer variables; the button is the emulated 1351's). A Commodore MPS-803 is device 4, and what it prints comes out in the 3D hall. See docs/guests/c64.md."
   },
   "emulator": {

@@ -10,9 +10,8 @@ from typing import Any
 
 POSTER_KEYS = frozenset(("title", "subtitle", "facts", "hero", "images"))
 # The short facts at the top of a poster (docs/lab/MUSEUM-TEXTS.md, "The top").
-# They stand in this order, and there is no label for what a machine lacks.
-FACT_LABELS = ("Machine", "Processor", "Memory", "System", "Programs", "Web browser")
-FACTS_MOST = 5
+# Every note has all of them, in this order; the page puts the hall's Machine before them.
+FACT_LABELS = ("Year", "Family", "Processor", "Memory", "System", "Programs", "Web browser")
 FACT_LONGEST = 45
 TITLE_LONGEST = 40
 SUBTITLE = re.compile(r"^(?:About )?\d{4}s? · [^·]+$")
@@ -225,17 +224,13 @@ def _validate_top(front: dict[str, Any], path: Path) -> None:
         raise PosterError(
             f"{path}: subtitle must be 'year · maker', at most {SUBTITLE_LONGEST} characters: {subtitle!r}"
         )
-    if not 1 <= len(facts) <= FACTS_MOST:
-        raise PosterError(f"{path}: {len(facts)} facts, there must be 1 to {FACTS_MOST}")
     labels = [label for label, _ in facts]
-    if labels != [label for label in FACT_LABELS if label in labels]:
-        raise PosterError(
-            f"{path}: fact labels must be from {', '.join(FACT_LABELS)}, each once and in this order: {labels}"
-        )
+    if labels != list(FACT_LABELS):
+        raise PosterError(f"{path}: the facts must be {', '.join(FACT_LABELS)}, all and in this order: {labels}")
     for label, value in facts:
         if len(value) > FACT_LONGEST:
             raise PosterError(f"{path}: {label} is {len(value)} characters, at most {FACT_LONGEST}")
-        if FACT_CRAMMED.search(value) or value.lower().startswith("none"):
+        if FACT_CRAMMED.search(value) or (value.lower().startswith("none") and value != "None"):
             raise PosterError(f"{path}: {label} explains itself; say it in the text or leave it out: {value!r}")
         if label == "Programs" and value.count(",") > 2:
             raise PosterError(f"{path}: Programs names at most three")

@@ -156,7 +156,7 @@
       "Aegis shell",
       "pst process display"
     ],
-    "blurb": "An engineering computer of the 1980s. The first ARM processor, the ancestor of those in today’s phones, was designed on an Apollo.",
+    "blurb": "Engineers opened files on each other’s Apollo computers as if they were their own. The first ARM processor was designed on one.",
     "notes": "Host-native MAME dn3500, pinned to 0.276 (0.289 hangs this machine's Normal-mode boot). Keyboard-only: the pointer is an OPEN item with a known cause and a known unlock — see docs/guests/domainos.md. The guest clock reads 2003 because the boot ROM's CALENDAR check had to be answered once by hand when the disk was composed; cosmetic, and visible in the process display."
   },
   "emulator": {
