@@ -5,26 +5,27 @@
 
 chkconfig -f windowsystem on
 
-echo onyx2 > /etc/sys_id
-cat > /etc/hosts <<'X'
+echo onyx2 >/etc/sys_id
+cat >/etc/hosts <<'X'
 127.0.0.1	localhost
 192.0.2.10	onyx2
 X
-echo demos > /etc/autologin
+echo demos >/etc/autologin
 chown -R demos.demos /usr/demos 2>/dev/null
 
 # Services nobody at the museum's screen can use.
 for i in sendmail timed routed nfsd nfs tfxd esp webface_apache sgi_apache origami_tablet pmcd \
-	autofs lockd rtmond sdpd ts snetd sesdaemon savecore lp mkpd mediad mmscd cpumeter xf86config_autoconfig; do chkconfig -f $i off; done
+  autofs lockd rtmond sdpd ts snetd sesdaemon savecore lp mkpd mediad mmscd cpumeter xf86config_autoconfig; do chkconfig -f $i off; done
 
 # Only the freely distributed episodes stay: SGI's own Doom has its shareware
 # WAD, and Quake runs without pak1.pak.
 cd /usr/games && rm -rf chocolate-doom tyrquake/id1/pak1.pak tyrquake/id1/autoexec.cfg
 
 # The screen never blanks.
-sed 's/xset s 600 1200/xset s off/' /var/X11/xdm/Xlogin > /tmp/Xl && cp /tmp/Xl /var/X11/xdm/Xlogin; rm -f /tmp/Xl
+sed 's/xset s 600 1200/xset s off/' /var/X11/xdm/Xlogin >/tmp/Xl && cp /tmp/Xl /var/X11/xdm/Xlogin
+rm -f /tmp/Xl
 cd /usr/demos || exit 1
-cat > .sgisession <<'X'
+cat >.sgisession <<'X'
 #!/bin/sh
 /usr/bin/X11/xset s off
 /usr/bin/X11/xset -dpms 2>/dev/null
@@ -32,13 +33,13 @@ cat > .sgisession <<'X'
 /usr/bin/X11/xset m 1/1 0
 X
 chmod 755 .sgisession
-cat > .Sgiresources <<'X'
+cat >.Sgiresources <<'X'
 4DWm*curNewBackground:	1
 4DWm*Desk 1.backgroundDescription:	-solid #3B4A6B
 *multiClickTime:	900
 X
 mkdir -p .desktop-onyx2/0.0 Desktop
-cat > .desktop-onyx2/0.0/4Dwmsession <<'X'
+cat >.desktop-onyx2/0.0/4Dwmsession <<'X'
 application "ToolChest_Toolchest-Desk 1" {
    launchTime       "login"
    screen           "0"
@@ -52,7 +53,7 @@ rm -f Desktop/*.demo Desktop/Welcome_to_SGI Desktop/demos
 chown -R demos.demos /usr/demos/Desktop /usr/demos/.desktop-onyx2 /usr/demos/.sgisession /usr/demos/.Sgiresources
 
 # The launchers' icon and double click.
-cat > /usr/lib/filetype/install/khdemo.ftr <<'X'
+cat >/usr/lib/filetype/install/khdemo.ftr <<'X'
 #
 # kernel-hive: the visitors' demo launchers on the Onyx2's desktop.
 #
@@ -80,6 +81,9 @@ TYPE KHDemo
 		bgnline(); vertex(65.0,62.0); vertex(65.0,38.0); endline();
 	}
 X
-cd /usr/lib/filetype && make > /tmp/make.log 2>&1; tail -1 /tmp/make.log; rm -f /tmp/make.log
-sync; sync
+cd /usr/lib/filetype && make >/tmp/make.log 2>&1
+tail -1 /tmp/make.log
+rm -f /tmp/make.log
+sync
+sync
 echo SETUP-DONE

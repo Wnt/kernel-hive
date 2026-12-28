@@ -19,5 +19,8 @@ rm -f .mozilla/default/*/lock .mozilla/default/*/history.dat .desktop-onyx2/layo
 rm -rf .mozilla/default/*/Cache/* /var/tmp/vie /tmp/* /var/spool/cups/[cd]0* /var/tmp/gaim_demos.0
 for f in /var/adm/SYSLOG /var/log/cups/error_log /var/log/cups/access_log /var/log/cups/page_log; do cp /dev/null $f; done
 sync
-(sleep 2; init 0) >/dev/null 2>&1 &
+(
+  sleep 2
+  init 0
+) >/dev/null 2>&1 &
 echo FINISH-DONE

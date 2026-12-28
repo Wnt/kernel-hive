@@ -9,13 +9,13 @@ mkdir -p $B
 rm -f $D/*.demo $B/*.demo
 # launcher FILE FOLDER COMMAND : one icon
 launcher() {
-	cat >"$1" <<X
+  cat >"$1" <<X
 #!/bin/sh
 # kernel-hive: a program on the visitors' desktop.
 PATH=/usr/sbin:/usr/bin/X11:/usr/bin:/bin; export PATH
 cd $2 && exec $3
 X
-	chmod 755 "$1"
+  chmod 755 "$1"
 }
 I=/usr/demos/Inventor M=/usr/share/data/models P=/usr/share/Performer/data
 launcher $D/Windmill.demo $I "./gview /usr/demos/data/Inventor/windmill.iv"
