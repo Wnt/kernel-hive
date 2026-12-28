@@ -1,83 +1,84 @@
 {
   "title": "TempleOS",
-  "subtitle": "5.03, Terry A. Davis, 2017",
+  "subtitle": "by Terry A. Davis, version 5.03",
   "pages": [
     {
-      "heading": "The prompt is a compiler",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "One man wrote all of this: the system, the language and the games. The prompt T:/Home> takes HolyC, his own kind of C, and each line runs as soon as you press Enter. A line ends in a semicolon. Text in quotes is printed."
+          "p": "After T:/Home> you type orders to the computer. A list hangs at the top left? It goes when you move the mouse pointer down. One man made all of this alone."
         },
         {
-          "type": [
-            "\"Hello, visitor\\n\";",
-            "2+2;",
-            "Dir(\"T:/Demo/Games\");"
-          ]
-        },
-        {
-          "p": "You get the greeting, the answer 4 and a list of games."
-        },
-        {
-          "keys": [
-            [
-              "Enter",
-              "Runs the line"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "Ctrl+Alt+C",
-              "Stops a program"
-            ],
-            [
-              "F1",
-              "Help"
-            ],
-            [
-              "Shift+Esc",
-              "Leaves a help page"
-            ]
-          ]
-        },
-        {
-          "note": "At the prompt itself, leave Esc alone: it closes the window."
-        }
-      ]
-    },
-    {
-      "heading": "Count, and ask the oracle",
-      "blocks": [
-        {
-          "p": "A loop on one line, printing the squares:"
-        },
-        {
-          "type": [
-            "I64 i;",
-            "for (i=0;i<10;i++) \"%d \",i*i;"
-          ]
-        },
-        {
-          "p": "Davis believed that the machine could speak for God. Press F7 a few times: each press writes a word picked by chance. He took the results seriously."
+          "task": "Work out a sum"
         },
         {
           "steps": [
-            "Clear the words with Backspace before you type on.",
-            "Move the pointer to the very top of the screen: the menus open."
+            "Type 2+2; and press Enter. The ; is the semicolon key.",
+            "Try your own sum. The * key means times: 7*5;"
           ]
         },
         {
-          "note": "Everything runs with full power over the machine, so a wrong program can freeze it. Then use Reset."
+          "done": "After ans= the answer stands twice, first in computer code. The last number is the answer as you know it."
+        },
+        {
+          "note": "Stuck? Hold Ctrl and Alt and press C: that stops what is running. Backspace takes a wrong sign away."
         }
       ]
     },
     {
-      "heading": "Flap, bat, flap",
+      "heading": "Let it greet you",
       "blocks": [
         {
-          "p": "The games are HolyC programs too. This compiles one in an instant, then runs it:"
+          "p": "What stands between quotation marks is written on the screen. Begin where the last line is T: and a > with nothing after it."
+        },
+        {
+          "steps": [
+            "Type the line below and press Enter."
+          ]
+        },
+        {
+          "type": [
+            "\"Hello, visitor\\n\";"
+          ]
+        },
+        {
+          "done": "The computer writes Hello, visitor."
+        },
+        {
+          "note": "The \\ is the backslash key. \\n means: begin a new line."
+        }
+      ]
+    },
+    {
+      "heading": "Ask the oracle",
+      "blocks": [
+        {
+          "p": "The maker believed that God could speak through chance. One key writes words picked by chance. Begin where the last line is T: and a > with nothing after it."
+        },
+        {
+          "steps": [
+            "Press F7 four times (on some laptops Fn and F7).",
+            "Read the words. Then press Backspace until they are gone."
+          ]
+        },
+        {
+          "done": "Each press writes one more word."
+        }
+      ]
+    },
+    {
+      "heading": "Fly the bat",
+      "blocks": [
+        {
+          "p": "You are a bat and catch insects by night. Begin where the last line is T: and a > with nothing after it."
+        },
+        {
+          "steps": [
+            "Type the three lines below exactly, capitals too, each with Enter.",
+            "A small window says OKAY. Press Space.",
+            "Press Space to flap, and hold it down to glide.",
+            "To stop, hold Ctrl and Alt and press C. The > comes back."
+          ]
         },
         {
           "type": [
@@ -87,11 +88,7 @@
           ]
         },
         {
-          "steps": [
-            "Press Space to say OKAY.",
-            "Press Space to flap, and hold it down to glide. Eat the insects under the moon.",
-            "Esc ends the round, and Space starts the next one. Reset takes you back to the prompt."
-          ]
+          "done": "A blue bat stands under the moon and beats its wings."
         }
       ]
     }
