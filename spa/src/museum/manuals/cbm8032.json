@@ -69,7 +69,7 @@
           "Type your letter. Enter ends a paragraph."
         ] },
         { "done": "Your words stand on the screen, under a line that begins with Word Processor Four." },
-        { "note": "To print the letter on the CBM 4022, press F2, then o, then Enter. The screen changes for a while; then your text is there again." }
+        { "note": "To print the letter on the CBM 4022, press F2, then o, then Enter. The screen goes back to your text by itself." }
       ]
     }
   ]
