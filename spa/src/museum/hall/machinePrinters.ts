@@ -8,6 +8,8 @@ interface Common {
   /** The machine of the hall that has the paper, and the model that stands with it if the paper is on that. */
   machine: string;
   joined?: string;
+  /** The page prints on it, and no server is asked. */
+  local?: true;
   /** The stations whose users are told that their paper has come. */
   users: string[];
   form: Form;
@@ -35,7 +37,10 @@ interface TrayPrinter extends Common {
  *  `under` above its foot. It is the machine's mesh `paper`, or a part of the picture of the model that stands
  *  with it: `area` of that from the top left, as shares. */
 export interface ConsolePrinter extends Common { kind: 'console'; area?: [number, number, number, number]; high: number; under: number }
-export type MachinePrinter = RollPrinter | TrayPrinter | ConsolePrinter;
+/** A printout that is laid on the machine's table, `at` a place on it, in metres from the middle of its foot. It is
+ *  not the server that has it, but the page. */
+export interface DeskPrinter extends Common { kind: 'desk'; local: true; at: [number, number, number]; turn: number }
+export type MachinePrinter = RollPrinter | TrayPrinter | ConsolePrinter | DeskPrinter;
 
 const inches = (millimetres: number) => (millimetres / 25.4) * 100;
 
@@ -168,5 +173,27 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: LETTER,
     turned: true,
     notes: ['Your page is in the tray of the laser printer beside you', 'The PERQ has printed a page'],
+  },
+  {
+    kind: 'desk',
+    local: true,
+    station: 'ibm7094',
+    machine: 'ibm7094',
+    users: ['ibm7094'],
+    form: FANFOLD,
+    at: [-0.4, 0.737, 0.335],
+    turn: 0.05,
+    notes: ['Your listing is on the console’s table', ''],
+  },
+  {
+    kind: 'console',
+    local: true,
+    station: 'ibm716',
+    machine: 'printer_ibm716',
+    users: [],
+    form: FANFOLD,
+    high: inches(330),
+    under: inches(12),
+    notes: ['', ''],
   },
 ];

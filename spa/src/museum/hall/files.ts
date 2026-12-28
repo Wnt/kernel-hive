@@ -1,13 +1,15 @@
 import { LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
 import { take } from './ahead';
+import { HallMissing, patiently } from '../patiently';
 import { inTurn, LEAN, shrink, TIGHT } from './lean';
 import { version } from './release.json';
+
+export { HallMissing, patiently };
 
 // The hall's models and baked light are too big for git. They are published to
 // the server under /hall/<version>/ (scripts/dev/publish-hall.py), and
 // release.json names the version this build was made for.
-export class HallMissing extends Error {}
 
 const base: string = import.meta.env.VITE_HALL_BASE ?? '/hall/';
 // Some hosts know no .gz; hall-preview.sh names the packed files otherwise.
@@ -34,18 +36,6 @@ export const pictureOf = ({ id, station }: { id: string; station?: boolean }) =>
 /** What stands on the other screen of a machine that has two. Its far model has it painted on. */
 const SECOND: Record<string, string> = { desk_ibm3036: 'desk_ibm3036/second' };
 export const secondOf = ({ id }: { id: string }) => (id in SECOND ? publicAssetUrl(`/posters/${SECOND[id]}.webp`) : null);
-
-/** One line that drops among some hundred files is no reason to close the museum. */
-export async function patiently<T>(fetchIt: () => Promise<T>, waits = [400, 1500, 4000]): Promise<T> {
-  try {
-    return await fetchIt();
-  } catch (error) {
-    const [wait, ...rest] = waits;
-    if (wait === undefined || error instanceof HallMissing || (error as Error).name === 'AbortError') throw error;
-    await new Promise((resolve) => { setTimeout(resolve, wait); });
-    return patiently(fetchIt, rest);
-  }
-}
 
 export const fetchFile = (name: string, signal?: AbortSignal) => patiently(() => fetchOnce(name, signal));
 
