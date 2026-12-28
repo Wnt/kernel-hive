@@ -24,5 +24,7 @@
   {"id": "pcdu_ibm3037", "name": "IBM 3037 Power and Coolant Distribution Unit", "year": 1977, "room": 1},
   {"id": "tape_ibm3420", "name": "IBM 3420 Magnetic Tape Units", "year": 1970, "room": 1},
   {"id": "ctl_ibm3830", "name": "IBM 3830 Storage Control", "year": 1972, "room": 1},
-  {"id": "dasd_ibm3350", "name": "IBM 3350 Direct Access Storage", "year": 1975, "room": 1}
+  {"id": "dasd_ibm3350", "name": "IBM 3350 Direct Access Storage", "year": 1975, "room": 1},
+  {"id": "reader_ibm711", "name": "IBM 711 Card Reader", "year": 1952},
+  {"id": "printer_ibm716", "name": "IBM 716 Printer", "year": 1952}
 ]
