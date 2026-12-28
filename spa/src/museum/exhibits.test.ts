@@ -11,6 +11,10 @@ const tour = (machines: object[]) => ({ parts: [{ color: '#123456', machines }],
 const stations = Object.keys(import.meta.glob('../../../registry/stations/*.json'));
 const listed = exhibits.filter(({ id }) => !stations.includes(`../../../registry/stations/${id}.json`));
 
+// A station that is not open yet has no page of its own: its exhibit keeps its words until the listing goes.
+const hidden = Object.entries(import.meta.glob<{ listing?: { state?: string } }>('../../../registry/stations/*.json', { eager: true, import: 'default' }))
+  .filter(([, { listing }]) => listing?.state === 'hidden').map(([path]) => path);
+
 describe('machines without a station', () => {
   it('join the lineup as machines nobody drives', () => {
     const rows = exhibitRows(tour([
@@ -31,7 +35,8 @@ describe('machines without a station', () => {
   });
 
   it('have no brochure that would hide the poster of a station', () => {
-    for (const { id } of exhibits) if (!listed.some((one) => one.id === id)) expect(EXHIBITS[id], id).toBeUndefined();
+    const open = exhibits.filter(({ id }) => !listed.some((one) => one.id === id) && !hidden.includes(`../../../registry/stations/${id}.json`));
+    for (const { id } of open) expect(EXHIBITS[id], id).toBeUndefined();
   });
 
   it('all have their text and a picture', () => {
