@@ -8,6 +8,7 @@ IRIX 5 and the Indigo Magic Desktop. It runs SGI's own Elan demos in DemoBook, N
 - Network: the retronet at `10.99.0.216`, for the web, ICQ and printing: [`STATION-indigo2.md`](../lab/retronet/STATION-indigo2.md)
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
+- Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
 - Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-cross.sh`; Wnt/iris 15c8429f or later
 - Login: `demos` without a password, logged in when the golden is made. `root` and `guest` have none either
 - State: hidden since 27 December 2026, `/os/indigo2`, until the hall is joined to it

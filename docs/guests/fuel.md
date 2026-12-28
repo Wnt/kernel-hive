@@ -7,6 +7,7 @@ The museum's Fuel (Silicon Graphics, 2002): one MIPS R14000 at 500 MHz, 512 MB, 
 - What runs here: the Fuel's own build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine, about a second; a start is a new process that restores the same snapshot
+- Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
 - Builders: `scripts/build-guests/tiles/fuel.sh`, `scripts/build-guests/emulators/build-iris-fuel.sh`; patches in `scripts/fuel/patches`
 - Login: `demos` without a password, logged in by itself. `root` has none either
 - State: open to visitors, `/os/fuel`. `/posters/fuel/desktop.webp` is the picture of the screen,
