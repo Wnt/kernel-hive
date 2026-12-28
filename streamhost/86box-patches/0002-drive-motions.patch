@@ -1,0 +1,127 @@
+diff --git a/src/disk/hdd_image.c b/src/disk/hdd_image.c
+index 5f8e489..9ac7f4f 100644
+--- a/src/disk/hdd_image.c
++++ b/src/disk/hdd_image.c
+@@ -578,12 +578,26 @@ hdd_image_seek(uint8_t id, uint32_t sector)
+     return 0;
+ }
+ 
++/* Where the arm goes for these sectors, on a disk of KH_CYLINDERS; also when the disk is as fast as memory */
++static void
++hdd_image_arm(uint8_t id, uint32_t sector, uint32_t count)
++{
++    static int     arm[HDD_NUM];
++    uint64_t const sectors = (uint64_t) hdd_images[id].last_sector + 1;
++    int const      there   = (int) ((uint64_t) sector * KH_CYLINDERS / sectors);
++
++    if (there != arm[id])
++        kh_motion(id ? "hd1" : "hd", id, "seek", arm[id], there);
++    arm[id] = (int) (((uint64_t) sector + count) * KH_CYLINDERS / sectors);
++}
++
+ int
+ hdd_image_read(uint8_t id, uint32_t sector, uint32_t count, uint8_t *buffer)
+ {
+     int    non_transferred_sectors;
+     size_t num_read;
+ 
++    hdd_image_arm(id, sector, count);
+     if (hdd_images[id].type == HDD_IMAGE_VHD) {
+         hdd_images[id].vhd->error = 0;
+         non_transferred_sectors   = mvhd_read_sectors(hdd_images[id].vhd, sector, count, buffer);
+@@ -640,6 +654,7 @@ hdd_image_write(uint8_t id, uint32_t sector, uint32_t count, uint8_t *buffer)
+     int    non_transferred_sectors;
+     size_t num_write;
+ 
++    hdd_image_arm(id, sector, count);
+     if (hdd_images[id].type == HDD_IMAGE_VHD) {
+         hdd_images[id].vhd->error = 0;
+         non_transferred_sectors   = mvhd_write_sectors(hdd_images[id].vhd, sector, count, buffer);
+diff --git a/src/floppy/fdd.c b/src/floppy/fdd.c
+index dc85865..7a75803 100644
+--- a/src/floppy/fdd.c
++++ b/src/floppy/fdd.c
+@@ -42,6 +42,7 @@
+ #include <86box/fdd_td0.h>
+ #include <86box/fdc.h>
+ #include <86box/fdd_audio.h>
++#include <86box/kh_kiosk.h>
+ #include <86box/plat_floppy_ioctl.h>
+ 
+ /* Flags:
+@@ -419,6 +420,8 @@ fdd_seek(int drive, int track_diff)
+         fdd[drive].track = drive_types[fdd[drive].type].max_track;
+ 
+     fdd_changed[drive] = 0;
++    if (fdd[drive].track != old_track)
++        kh_motion(drive ? "fd1" : "fd0", drive, "seek", old_track, fdd[drive].track);
+ 
+     if (fdd[drive].turbo) {
+         fdd_do_seek(drive, fdd[drive].track);
+@@ -442,7 +445,8 @@ fdd_seek(int drive, int track_diff)
+         /* Get seek timings from audio profile configuration with direction awareness */
+         double   seek_time_us = fdd_audio_get_seek_time(drive, actual_track_diff, is_seek_down);
+         if (seek_time_us < 1) {
+-            seek_time_us = DEFAULT_SEEK_TIME_MS * 1000;
++            /* The step of a 3.5" drive, as measured from a recording, and then the head settles */
++            seek_time_us = (DEFAULT_SEEK_TIME_MS + 5.145 * actual_track_diff) * 1000;
+         }
+ 
+         fdd_log("Seek timing for drive %d: %.2f µs (%s)\n",
+@@ -785,6 +789,8 @@ fdd_set_motor_enable(int drive, int motor_enable)
+ {
+     fdd_log("fdd_set_motor_enable(%d, %d)\n", drive, motor_enable);
+     fdd_audio_set_motor_enable(drive, motor_enable);
++    if (!motor_enable != !motoron[drive])
++        kh_motion(drive ? "fd1" : "fd0", drive, "motor", !!motor_enable, 0);
+ 
+     if (motor_enable && !motoron[drive]) {
+         timer_set_delay_u64(&fdd_poll_time[drive], fdd_byteperiod(drive));
+diff --git a/src/include/86box/kh_kiosk.h b/src/include/86box/kh_kiosk.h
+index caed105..6aa26fb 100644
+--- a/src/include/86box/kh_kiosk.h
++++ b/src/include/86box/kh_kiosk.h
+@@ -7,6 +7,9 @@ extern int   kh_active(void);
+ extern int   kh_main(void);
+ extern FILE *kh_cow_open(const char *path);
+ extern void  kh_icon(int tag, int active);
++/* What a disk drive did, for the sound of it: "motor" on or off, "seek" from a cylinder to another */
++#define KH_CYLINDERS 1024
++extern void  kh_motion(const char *drive, int number, const char *what, int a, int b);
+ extern int   kh_cpu_resets;
+ extern int   kh_mouse_due; /* the PS/2 mouse reports even when nothing moved */
+ 
+diff --git a/src/unix/kh_kiosk.c b/src/unix/kh_kiosk.c
+index c1d4429..a5b7631 100644
+--- a/src/unix/kh_kiosk.c
++++ b/src/unix/kh_kiosk.c
+@@ -4,7 +4,8 @@
+  *                    <seq> KEY <0|1> <X11 keysym, decimal>
+  *                    <seq> KEYCLEAR
+  *                    <seq> PTR <x> <y> <w> <h> <buttons>   absolute place in a picture w by h
+- *                    <seq> LAMPS     "EV LAMP hd 1" now and on changes
++ *                    <seq> LAMPS     "EV LAMP hd 1" now and on changes, and "EV DRIVE <ms> <hd|hd1|fd0|fd1>
++ *                                    <motor|seek> <a> <b>" for every motion of a drive
+  *                  answered with "<seq> OK" or "<seq> ERR <why>"; and, for the reset tool,
+  *                    ping            "OK"
+  *                    quit            "OK bye": the guest is thrown away and a fresh one starts
+@@ -344,6 +345,19 @@ kh_icon(int tag, int active)
+         lamp_until[1] = guest_ms + 90;
+ }
+ 
++void
++kh_motion(const char *drive, int number, const char *what, int a, int b)
++{
++    char line[80];
++
++    if (number > 1)
++        return;
++    snprintf(line, sizeof(line), "EV DRIVE %llu %s %s %d %d\n", (unsigned long long) guest_ms, drive, what, a, b);
++    for (int c = 0; c < CLIENTS; c++)
++        if (client[c].lamps)
++            say(&client[c], line);
++}
++
+ static void
+ lamps(void)
+ {

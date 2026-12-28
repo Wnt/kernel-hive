@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FloorPlan from './FloorPlan';
 import Icon from './icons';
+import { driveSounds, useDriveSounds } from './useDriveSound';
 import type { Stop, Tour } from './hall/tour';
 import type { Visitor } from './hall/visitor';
 
@@ -30,6 +31,8 @@ export default function VisitPanel({ tour, part, walking, held, aimed, button, w
   onGo: (stop: Stop) => void;
 }) {
   const [plan, setPlan] = useState(false);
+  const sounds = useDriveSounds();
+  const soundLabel = sounds ? 'Turn the disk drive sounds off' : 'Turn the disk drive sounds on';
   useEffect(() => {
     if (walking) { setPlan(true); return undefined; }
     const timer = window.setTimeout(() => setPlan(false), PLAN_MS);
@@ -41,6 +44,9 @@ export default function VisitPanel({ tour, part, walking, held, aimed, button, w
         <span>
           <Link className="museum-icon" to="/grid" aria-label="All machines on one page" title="All machines on one page"><Icon name="grid" /></Link>
           <Link className="museum-icon" to="/about" aria-label="About the museum, and how to reach it" title="About the museum"><Icon name="about" /></Link>
+          <button type="button" className="museum-icon" aria-label={soundLabel} title={soundLabel} onClick={() => driveSounds.turn(!sounds)}>
+            <Icon name={sounds ? 'sound' : 'silent'} />
+          </button>
           {door && <a className="museum-icon" href="/login" aria-label={door} title={door}><Icon name="enter" /></a>}
         </span>
         <button type="button" className="museum-icon" aria-label="Find a machine or a room" title="Find a machine or a room" onClick={onFind}>

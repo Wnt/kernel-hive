@@ -21,6 +21,7 @@ mod clock;
 mod config;
 mod display_text;
 mod drive_ingress;
+mod drives;
 mod encode;
 mod idle;
 mod input;
