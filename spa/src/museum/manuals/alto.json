@@ -46,7 +46,7 @@
       "blocks": [
         { "p": "Do this page last, and stay in the drawing. The keys that leave it, Ctrl+Q and Enter, can close this whole web page on some computers." },
         { "steps": [
-          "In Bravo with READY at the top? Press Q, then Enter. If it asks, press Y. Your text goes.",
+          "In Bravo with READY at the top? Press Q, Enter, and Y if it asks. Your text goes.",
           "At the sign > type draw and press Enter. In ten seconds an empty square comes.",
           "With the left button, click four places in the square, like a wave. Each gets a cross.",
           "Press Esc."

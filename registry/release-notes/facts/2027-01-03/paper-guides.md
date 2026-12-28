@@ -2,7 +2,7 @@
 
 **What changed for visitors:** the paper guides beside the machines in the 3D hall are being written again for people who have never seen
 such a machine. The first page says in two or three sentences what is on the screen; each page after it is one thing to do, in five short
-steps at most, and ends with how to know that it worked. The letters are larger. New so far: the Xerox Star, the PDP-7 with the first Unix, the Commodore PET 2001, VIC-20, CBM 8032 and CBM 610, both screens of the Cray X-MP, the CDC 6600, Medley, the C128, the C64 in BASIC, the Plus/4, the GT40, OpenBSD, and Windows 1.0, 3.11, 95, 98 and NT 4. The CBM 8032 can print on the CBM 4022 beside it.
+steps at most, and ends with how to know that it worked. The letters are larger. New so far: the Xerox Star, the PDP-7 with the first Unix, the Commodore PET 2001, VIC-20, CBM 8032 and CBM 610, both screens of the Cray X-MP, the CDC 6600, Medley, the C128, the C64 in BASIC, the Plus/4, the GT40, OpenBSD, NetBSD, FreeBSD, Debian, SuSE, Slackware, the Alto, Oberon, the PDP-1, and Windows 1.0, 3.11, 95, 98, NT 4, 2000 and XP. The CBM 8032 can print on the CBM 4022 beside it.
 
 **Under the hood:** the steps are followed on the real machine, and each guide is read by reviewers who see only the paper and the start
 screen. A test holds the guides to the length and shape that `docs/lab/PAPER-GUIDES.md` describes.
