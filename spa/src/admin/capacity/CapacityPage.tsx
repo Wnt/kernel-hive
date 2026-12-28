@@ -20,7 +20,7 @@ const some: Record<'cpu' | 'io' | 'memory', Series> = {
 const CHARTS: Array<{ title: string; note: string; series: Series[] }> = [
   {
     title: 'Machines waiting for the CPU', series: [{ key: 'machines_wait', label: 'the machines waited' }],
-    note: 'Of the time the machines wanted a core, the share they had to wait for one. At 30 % they run at 70 % of the speed they ask for. The load guard goes by this.',
+    note: 'Of the time the machines wanted a core, the share they had to wait for one. At 30 % they run at 70 % of the speed they ask for. Sleeping machines are left out. The load guard goes by this.',
   },
   { title: 'Anything waiting for the CPU', series: [some.cpu], note: 'The share of the time in which at least one task on the host, a build or a backup too, had to wait for a core.' },
   {

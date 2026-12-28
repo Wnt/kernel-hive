@@ -57,7 +57,7 @@ describe('how a picture is drawn into the glass', () => {
 
   it('darkens the thin lines of the Star, and nobody else\'s', () => {
     const [star, one] = [lit('star'), lit('freedos')];
-    expect(star.text).toContain('emissive * pow(emissiveColor.rgb, vec3(2.00))');
+    expect(star.text).toContain('emissive * pow(emissiveColor.rgb, vec3(2.50))');
     expect(one.text).not.toContain('pow(');
     expect(star.key).not.toBe(one.key);
   });
