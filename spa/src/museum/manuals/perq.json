@@ -3,162 +3,56 @@
   "subtitle": "POS G.7, Three Rivers",
   "pages": [
     {
-      "heading": "A page that stands on end",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The PERQ was one of the first workstations you could buy with a picture screen and a pointer. The screen has the shape of a sheet of paper. You are already logged in as Guest; the top line shows where you are, and a clock."
-        },
-        {
-          "steps": [
-            "Click the screen.",
-            "Type a question mark and press Enter to see the commands.",
-            "List your files, then read a Pascal program:"
-          ]
-        },
-        {
-          "type": [
-            "?",
-            "directory",
-            "type mdtest.pas"
-          ]
-        },
-        {
-          "note": "Ctrl+C ends a long text. The arrow follows your mouse, but in this command window there is nothing to click. Type instead."
-        }
+        { "p": "A tall screen like a sheet of paper. The machine waits at the small triangle at the left, below the other lines. Type a word there and press Enter." },
+        { "task": "See what the machine can do" },
+        { "steps": [
+          "Type ? and press Enter."
+        ] },
+        { "done": "The Commands available are: stands there, with a long list below it." },
+        { "note": "Stuck? If the answer ends in not found, a word was mistyped: type it again. To stop a long text, hold Ctrl and press C." }
       ]
     },
     {
-      "heading": "Around the system",
+      "heading": "Write into a letter",
       "blocks": [
-        {
-          "p": "The operating system is written in Pascal, and the processor was made to run Pascal. Programs end in .RUN; to start one, type its name. The first line lists them all. The second races the processor against itself, multiplying and dividing."
-        },
-        {
-          "type": [
-            "dir >*.run",
-            "mdtest"
-          ]
-        },
-        {
-          "p": "Commands:"
-        },
-        {
-          "keys": [
-            [
-              "?",
-              "The list of commands"
-            ],
-            [
-              "help",
-              "Help by topic; Enter leaves it"
-            ],
-            [
-              "directory",
-              "Files in this directory"
-            ],
-            [
-              "details",
-              "About this machine"
-            ],
-            [
-              "type (file)",
-              "Shows a text file"
-            ],
-            [
-              "Ctrl+C",
-              "Stops a command"
-            ]
-          ]
-        },
-        {
-          "note": "Lost? Reset brings back the Guest prompt."
-        }
+        { "p": "Begin at the small triangle. A letter called letter.mss is ready for you. Pepper is the program that changes it." },
+        { "steps": [
+          "Type pepper letter.mss and press Enter. In ten seconds the letter is there.",
+          "Type Hello from the PERQ and press Enter.",
+          "To save, hold Ctrl. Press X, then S, and let Ctrl go.",
+          "To leave, hold Ctrl. Press X, then F, and let Ctrl go."
+        ] },
+        { "done": "The triangle is back, on an empty screen. Your line is kept in the letter." },
+        { "note": "Backspace takes a letter back." }
       ]
     },
     {
-      "heading": "Write something",
+      "heading": "See the letter in print",
       "blocks": [
-        {
-          "p": "There is a letter in your directory, letter.mss, waiting to be changed. Pepper is the easy editor: you type, and the words go in where the cursor stands."
-        },
-        {
-          "type": [
-            "pepper letter.mss"
-          ]
-        },
-        {
-          "p": "Hold Ctrl and press these:"
-        },
-        {
-          "keys": [
-            [
-              "Ctrl+P, Ctrl+N",
-              "Line up, line down"
-            ],
-            [
-              "Ctrl+F, Ctrl+B",
-              "One letter on, one back"
-            ],
-            [
-              "Ctrl+X, Ctrl+S",
-              "Save the file"
-            ],
-            [
-              "Ctrl+X, Ctrl+F",
-              "Leave Pepper"
-            ]
-          ]
-        },
-        {
-          "note": "The other editor, edit letter.mss, works with the mouse. Click a letter, press i, type, and press Insert when you are done. Then q, and u with Enter, saves and leaves."
-        },
-        {
-          "p": "The laser printer beside the PERQ is its own. To print a file as it is:"
-        },
-        {
-          "type": [
-            "cprint letter.mss"
-          ]
-        }
+        { "p": "Begin at the triangle. The program Mint makes a printed page of the letter. It asks its questions at the bottom of the screen." },
+        { "steps": [
+          "Type mint and press Enter. For up to a minute the screen stays empty.",
+          "At File to read from: type letter and press Enter.",
+          "At Output to Perq type p and press Enter. At both questions about Debug press Enter.",
+          "Wait about a minute, until a line at the bottom begins with Print on Perq.",
+          "Type p and press Enter. Then press Enter twice more, slowly."
+        ] },
+        { "done": "The page stands on the screen, with bold and slanted letters." },
+        { "note": "To leave Mint, type q and press Enter. Then type q and press Enter again." }
       ]
     },
     {
-      "heading": "See it in type",
+      "heading": "Print the letter",
       "blocks": [
-        {
-          "p": "Mint, written at Carnegie Mellon University, turns the letter into a printed page on the screen. It takes a minute or two to start. Then it asks four things:"
-        },
-        {
-          "type": [
-            "mint",
-            "letter",
-            "p",
-            "n",
-            "n"
-          ]
-        },
-        {
-          "p": "You can watch the lines being set. When it asks where to print, type p and press Enter three times. The first page appears, whole."
-        },
-        {
-          "keys": [
-            [
-              "Enter",
-              "The next page"
-            ],
-            [
-              "Ctrl+Shift+P",
-              "Print what the screen shows"
-            ],
-            [
-              "q, then q",
-              "Leave the pages, then Mint"
-            ]
-          ]
-        },
-        {
-          "note": "Ctrl+Shift+P prints from any program. If your browser takes those keys, use Caps Lock and Ctrl+P. In a letter, @b(word) makes a word bold and @i(word) italic. For a longer example, answer demo1 in place of letter."
-        }
+        { "p": "Begin at the triangle. The laser printer stands beside the PERQ." },
+        { "steps": [
+          "Type cprint letter.mss and press Enter.",
+          "Wait until the triangle is back.",
+          "Go to the printer and take the pages."
+        ] },
+        { "done": "The letter is on paper, as it stands in the machine." }
       ]
     }
   ]
