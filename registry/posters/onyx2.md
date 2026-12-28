@@ -1,47 +1,34 @@
 ---
-title: SGI Onyx2 — IRIX 6.5
-subtitle: 1996 · A graphics supercomputer in a rack
+title: Silicon Graphics Onyx2
+subtitle: 1996 · Silicon Graphics
+facts:
+  - Year: 1996
+  - Family: Silicon Graphics Onyx
+  - Processor: MIPS R12000, 270 MHz
+  - Memory: 1 GB
+  - System: IRIX 6.5
+  - Programs: Windmill, Faces, Maze
+  - Web browser: Mozilla
 hero: /posters/onyx2/desktop.webp
 images:
   - src: /posters/onyx2/desktop.webp
-    alt: A plain slate Indigo Magic Desktop, with a chat window at the upper left and a column of icons down the right edge
-    caption: The desktop of the demos session at 1280 by 1024 pixels.
+    alt: A plain slate-blue desktop with a chat window at the upper left and a column of icons down the right edge
+    caption: The chat window opens by itself. HiveBot is a program that answers what you write.
   - src: /posters/onyx2/windmill.webp
-    alt: A window with a red windmill on the left and, on the right, the same model as a tree of spheres and cones
-    caption: Windmill, one of SGI's Open Inventor demos. The right half shows how the model is put together.
+    alt: A window with a red windmill on the left and, on the right, blue and pink balls and two cones joined by lines
+    caption: The balls and cones on the right are a diagram of the parts the windmill is made of.
   - src: /posters/onyx2/town.webp
-    alt: A street in a town with houses, a street lamp and green hills behind, in a window on the desktop
-    caption: The town of OpenGL Performer.
+    alt: A small window with a wide empty road, large pale buildings and green hills, in front of an open folder with three icons
+    caption: Town is in the folder Big_3D_demos, with the programs that are slowest here.
   - src: /posters/onyx2/machine.webp
-    alt: The Onyx2 rack, a tall cabinet with dark violet covers, pale posts and a small display in the middle
-    caption: This museum's model of the rack, 185 centimetres tall.
+    alt: A tall computer cabinet with dark violet covers, pale posts and a small display in the middle
+    caption: The cabinet is 185 centimetres tall and could weigh up to 364 kilos.
 ---
-## Origins
 
-Silicon Graphics introduced the Onyx2 in 1996. It followed the Onyx of 1993, and was built from the same boards as the company's Origin 2000 servers: each board with processors brings its own memory, and all of them can use the memory of the others.
+When the Hayden Planetarium in New York reopened in February 2000, it had an Onyx2 with a three-dimensional map of the Milky Way in it. An ordinary star projector shows the sky as it looks from the Earth. With the Onyx2, the Hayden could take an audience of 429 out among the stars and through the Orion Nebula.
 
-## Significance
+Seven projectors covered the dome, each with a part of the picture, and the computer had a separate set of graphics boards for every one of them. The technique came from military flight simulators, where the view has to be drawn afresh many times a second as the pilot turns. A reviewer from Technology Review still found the computer's stars pale beside the crisp ones of the planetarium's new optical projector.
 
-The Onyx2 was made to draw whole worlds in real time: flight simulators, car design at full size, scientific data, walks through buildings that did not exist yet. Its graphics, InfiniteReality, take several boards of their own. The rack in this museum is the size of a refrigerator.
+The Onyx2 you're using is a smaller model than the Hayden's, made to stand beside a desk. It's also an emulated one: the museum's server does the work of its processor and its graphics boards, so the 3D programs run slowly.
 
-## What you're looking at
-
-The rack holds one set of graphics boards and one processor board. The computer you use is the same kind of Onyx2 in its smaller, deskside form: one MIPS R12000 processor at 270 MHz, one gigabyte of memory and one InfiniteReality2. The R12000 came two years after the first Onyx2. The system is IRIX 6.5.30, the last release of SGI's Unix, with the `demos` user logged in.
-
-The icons with a blue cube are programs: double-click one.
-
-- **Windmill** turns its sails. **Faces** melts one scanned head into the next.
-- **Wright_Flyer** is the first aeroplane. Drag to turn it.
-- **Maze** is a wooden box with a ball. Drag to tilt it.
-- **OpenOffice** is a complete office suite, version 1.0.3. It takes a while to start.
-- **Mozilla** opens the museum's own web of old pages, and **NEdit** is a plain text editor.
-- **Gaim** is a chat program. It opens by itself; HiveBot answers there.
-- The folder **Big_3D_demos** has a drive through a **Town**, **Tux_and_Iris**, and **Quake**.
-
-For a Unix shell, choose Desktop, then Open Unix Shell, and try `hinv`, which lists the machine's hardware.
-
-The keys go to the window under the pointer. This is where the museum's machine is furthest from the real one: InfiniteReality was built to draw sixty pictures a second, and here its boards are worked out in software. Quake and the penguin draw about three to six pictures a second, and the town fewer.
-
-## Legacy
-
-The Onyx 3000 followed in 2000. A few years later, graphics cards for ordinary PCs did the same work, and SGI ended the MIPS and IRIX line in 2006.
+Faces, on its desktop, turns one human head into another. A company called Cyberware supplied the heads. Its scanner had also been used on the actors in Star Trek IV, the film from 1986, in which the heads of the crew melt into one another as they travel through time.

@@ -417,7 +417,7 @@ the [`irix` branch README](https://github.com/Wnt/mame/tree/irix),
 The museum keeps a written account of every week. The latest one:
 
 <!-- release-notes:start -->
-### Week 21 · The museum becomes a building · 2026-12-20 09:00 – 2026-12-27 09:00
+### Week 21 · A museum you can walk through · 2026-12-20 09:00 – 2026-12-27 09:00
 
 #### Screenshots
 
@@ -436,7 +436,7 @@ The museum keeps a written account of every week. The latest one:
 </tr>
 </table>
 
-The *1960s* moved in. The [PDP-1](https://kernelhive.fi/os/pdp1) plays **Spacewar!** on its round tube, the [PDP-7](https://kernelhive.fi/os/pdp7) prints the Unix of *1969* on Teletype paper, and the Soviet [BESM-6](https://kernelhive.fi/os/besm6) speaks Russian. The [CDC 6600](https://kernelhive.fi/os/cdc6600) draws particle tracks on one of its two round screens and prints the photograph. At the *Cray X-MP*'s [operator station](https://kernelhive.fi/os/craystation), type SUBMIT,JMANDEL and the Mandelbrot set comes out on paper. The [TRS-80 Model III](https://kernelhive.fi/os/trs80m3) opens on a menu of games, General Magic's [DataRover 840](https://kernelhive.fi/os/datarover) runs the last **Magic Cap**, and the [PalmPilot](https://kernelhive.fi/os/palmos) can HotSync with [a PC of its own](https://kernelhive.fi/os/palmpc). [Olo](https://kernelhive.fi/os/olo), a *2026* desktop in the spirit of BeOS, is the newest system here.
+Four of the new machines are from the *1960s*. The [PDP-1](https://kernelhive.fi/os/pdp1) plays **Spacewar!** on its round screen, the [PDP-7](https://kernelhive.fi/os/pdp7) runs the Unix of *1969* and prints everything on paper, and the Soviet [BESM-6](https://kernelhive.fi/os/besm6) works in Russian. The fourth, the [CDC 6600](https://kernelhive.fi/os/cdc6600), has two round screens. It draws the tracks of particles on one of them and prints them as a photograph. On the [operator's terminal](https://kernelhive.fi/os/craystation) of a *Cray X-MP* you can type SUBMIT,JMANDEL, and a picture of the Mandelbrot set comes out of the printer. The [TRS-80 Model III](https://kernelhive.fi/os/trs80m3) starts with a menu of games. The [DataRover 840](https://kernelhive.fi/os/datarover) by General Magic has the last version of **Magic Cap**. The [PalmPilot](https://kernelhive.fi/os/palmos) now has [a PC beside it](https://kernelhive.fi/os/palmpc), and one button copies your notes and appointments between them. [Olo](https://kernelhive.fi/os/olo) of *2026*, a desktop modelled on BeOS, is the newest system here.
 
 Read [week 21 in full](docs/RELEASE-NOTES.md#week-21), and every earlier week, in the [full archive](docs/RELEASE-NOTES.md).
 

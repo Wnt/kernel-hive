@@ -214,7 +214,7 @@
       "Event Viewer",
       "Performance Monitor"
     ],
-    "blurb": "The office server: Windows 2000 Server with Active Directory, the address book and the door key of a whole company. Browse the staff of Aldermoor Instruments and create a user account for yourself.",
+    "blurb": "Look up who reports to whom in a made-up company, and add yourself to its list in the folder for visitors.",
     "notes": "The company is invented. Open People, right-click Visitors, then New and User to make your own account. Everything goes back when the machine is reset. The emulator is an ordinary PC, not Compaq's hardware."
   },
   "emulator": {

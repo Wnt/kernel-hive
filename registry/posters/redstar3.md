@@ -1,30 +1,23 @@
 ---
-title: Red Star OS 3.0 Desktop
-subtitle: 2013 · DPRK Linux distribution
+title: Red Star OS 3.0
+subtitle: 2013 · Korea Computer Center
+facts:
+  - Year: 2013
+  - Family: Red Star OS, a Linux
+  - Processor: Intel-compatible PC, 32-bit
+  - Memory: 1 GB
+  - System: Red Star OS 3.0
+  - Programs: Sogwang Office, text and image editors
+  - Web browser: Naenara
 hero: /posters/redstar3/desktop.webp
 images:
   - src: /posters/redstar3/desktop.webp
-    alt: Red Star OS 3.0 desktop with top menu bar and dock
-    caption: Version 3.0 reshapes its KDE and Fedora foundations into a conspicuously Mac-like desktop.
+    alt: A green desktop with a glowing arc of light, a grey menu bar with a red star at the top and a row of icons at the bottom
+    caption: The menus are in Korean, and the red star sits where a Mac has its apple.
 ---
-## Origins
 
-Red Star OS 3.0 appeared around 2013 as a later generation of North Korea’s domestic Linux distribution. Where version 2.0 displayed a conventional KDE 3-era environment — earlier Red Star versions had imitated the look of Windows XP, also exhibited in this hall — version 3.0 adopted a strongly Mac-like visual arrangement: a global top bar, centered dock, light window chrome, and carefully controlled desktop imagery. The change reportedly followed a 2013 photograph of the country’s leader at his desk beside an iMac. Its foundations still draw from Fedora-era Linux and KDE technologies; forensic studies of leaked copies place them on Fedora 11 packages and a 2011 kernel.
+With a menu bar along the top and a dock of icons at the bottom, this North Korean system looks a good deal like a Mac. The version before it, also in the museum, looked like Windows. One guess at the reason is a photograph of the country's leader at a desk with an iMac.
 
-The system includes a localized file manager, preferences, utilities, and Naenara, a Firefox-derived browser. These applications were intended for a computing environment in which software distribution and network access were institutionally bounded. Researchers examining copies of the system have reported mechanisms for marking media files and monitoring activity, features that place ordinary desktop interactions within a larger control system.
+Copies reached the internet in December 2014, and two German researchers, Florian Grunow and Niklaus Schiess, began to study them. They plugged in a USB stick with a Word document on it, and the document changed without being opened: Red Star had added the serial number of the computer's hard disk, in a simple code. When a file is passed on to somebody else with Red Star, that computer's number is added after the first, so it's possible to see whose hands the file has been through. Pictures and films are marked in the same way.
 
-## Significance
-
-Red Star OS 3.0 demonstrates that interface style can carry political and cultural meaning without revealing the architecture beneath it. The resemblance to macOS communicates modernity and coherence, while the underlying Linux components connect the system to an international open-source supply chain. Visual borrowing does not imply equivalent governance or use.
-
-As a preserved artifact, the distribution also demands restraint. It cannot stand for all North Korean computing, and behavior reported in one build should not be projected casually onto another. The museum therefore presents the software offline, identified by version, and lets the desktop itself remain the principal evidence.
-
-## What you're looking at
-
-The menubar, wallpaper, dock, file manager, system preferences, and Naenara browser are visible.
-
-The machine chosen to represent it is the **HP Compaq dc5800**, an ordinary office PC introduced in 2008. It is a stand-in for commodity hardware of the right age, not a claim about which computers ran Red Star OS in North Korea. The station emulates a generic x86 PC, not a dc5800.
-
-## Legacy
-
-Red Star OS 3.0 is frequently reproduced as an image of isolated national computing, yet its deeper value lies in the mixture it preserves: global commodity code, localized language, familiar visual references, and state-specific controls. Alongside version 2.0, it shows deliberate change over time rather than a single static curiosity. The pair documents how operating systems mediate institutions as surely as processors.
+Red Star also guards some of its own files. If you changed one, the computer would restart again and again. We've switched the regular check off here. One of the guarded files is the sound of a pig squealing. An old version of Kaspersky, a Russian antivirus program, used to play it on finding a virus, and Grunow and Schiess checked that the North Koreans had taken exactly the same file.

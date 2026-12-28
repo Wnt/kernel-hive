@@ -236,7 +236,7 @@
       "File Manager",
       "System Preferences"
     ],
-    "blurb": "A macOS-styled desktop distribution from the DPRK: Fedora/KDE foundations reshaped into a tightly controlled national-computing environment.",
+    "blurb": "Two German researchers took this North Korean system apart and found that it secretly marks people’s files.",
     "notes": "Private air-gapped preservation exhibit. The guest has no emulated network interface."
   },
   "emulator": {

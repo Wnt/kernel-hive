@@ -217,7 +217,7 @@
       "Gaim",
       "dtterm"
     ],
-    "blurb": "IBM's black tower for the back office, with AIX 5.3 and the CDE desktop. The System Manager, Firefox, a running vmstat, a terminal and the Gaim messenger are already open. Search the museum's own web of old pages, write to HiveBot, or print a page on the museum's printer.",
+    "blurb": "You have the administrator’s powers on this company server. Look through all that the System Manager controls, or browse the museum’s old web pages.",
     "notes": "You are root, without a password, and a reset undoes everything you do. The machine inside is a general IBM pSeries, not the p5 550Q itself. Firefox opens the museum's offline web, and its second tab is IBM's book of AIX commands. Nothing here reaches the real internet."
   },
   "emulator": {

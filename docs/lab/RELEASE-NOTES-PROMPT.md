@@ -168,18 +168,18 @@ Paste the brief output, then this block, into Claude Code:
 > commit subjects; where a subject is too terse to be trustworthy, read the
 > commit itself (`git show`) rather than guessing what it did.
 >
-> **Voice — enthusiastic.** This is a personal "living computer museum" the
-> operator is proud of, and the notes should read like someone genuinely
-> delighted to show you what got built this week. Concrete enthusiasm, not
-> marketing filler: the excitement comes from the actual achievements (a 1994
-> workstation dialling out to a period web server; a boot that went from 40
-> seconds to instant), never from adjectives bolted onto nothing.
+> **Voice — plain.** Follow [`MUSEUM-TEXTS.md`](MUSEUM-TEXTS.md), as every text
+> a visitor reads does. Say what a visitor can now do, or will notice, that was
+> not so last week. Explain a technical word or leave it out. A title says the
+> thing itself. No slogans, no wordplay, no praise of our own work, no sentence
+> that carries no fact. The eleven weeks of 2026 are written this way; read two
+> of them before you start.
 >
 > **Hard constraints on the voice:**
 >
 > - Never invent a fact, a number, a date or a capability. Every claim must
 >   trace to a commit. If you are unsure whether something landed or was only
->   attempted, say what the commits say or leave it out. An enthusiastic wrong
+>   attempted, say what the commits say or leave it out. A wrong
 >   claim is the worst possible output here.
 > - No hype words with no referent ("revolutionary", "game-changing",
 >   "blazing").
@@ -191,7 +191,7 @@ Paste the brief output, then this block, into Claude Code:
 >   follows the project because they love old computers. Every sentence has to
 >   earn its place with one of them — does it tell them something they can see,
 >   try, or find delightful? If it only means something to whoever maintains
->   the system, cut it. Three vivid sentences beat eight accurate ones nobody
+>   the system, cut it. Three short sentences beat eight that nobody
 >   finishes.
 > - **Never name an internal.** Banned outright: component and module names
 >   (`era-press`, `streamhost`, `ctlsock`, `vicectl`, `shmfb`, `warpd`, and the

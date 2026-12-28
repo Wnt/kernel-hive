@@ -1,6 +1,6 @@
 {
   "week": 5,
-  "title": "Nine Unixes in one night",
+  "title": "Nine Unix and Linux machines",
   "start": "2026-08-30T09:00:00+03:00",
   "end": "2026-09-06T09:00:00+03:00",
   "commitCount": 436,
@@ -8,37 +8,37 @@
   "summary": [
     {
       "theme": "New stations",
-      "text": "<u>Nine Unix and Linux machines arrived in a single night.</u> [Slackware 3.4](station:slackware) brings 1997's **fvwm95**, the desktop that made a Unix workstation look like Windows 95; [NetBSD 1.4.1](station:netbsd14) follows from 1999. The year 2000 gives three at once — [Red Hat Linux 6.2 \"Zoot\"](station:redhat62) with **GNOME 1.0**, [Debian 2.2 \"potato\"](station:debian22), and [SuSE Linux 6.4](station:suse64) with **KDE 1**, from the last spring SuSE spelled itself with a small u. [Ubuntu 4.10 \"Warty Warthog\"](station:ubuntu) is the very first Ubuntu, running off its live CD, so every reset returns to the same instant. [FreeBSD 4.11](station:freebsd411) closes the 4.x line with the full **KDE 3.3.2**; [PC-BSD 1.5.1](station:pcbsd) is FreeBSD made point-and-click; [OpenBSD 7.9](station:openbsd) stands at the modern end. Earlier in the week came [Amiga UNIX](station:amix), Commodore's *System V Release 4* with **OPEN LOOK**, in colour on the **A2410** card most owners never bought; [ravynOS](station:ravynos); [PC/GEOS Ensemble](station:pcgeos), a 1990 desktop in *640 KB on a 286*; and [bootOS](station:bootos), a whole operating system in *512 bytes*. That makes 87 machines, 85 of them open to visitors."
+      "text": "<u>Nine Unix and Linux machines were added in one night.</u> [Slackware 3.4](station:slackware) of 1997 has **fvwm95**, a desktop made to look like Windows 95, and [NetBSD 1.4.1](station:netbsd14) is from 1999. Three are from 2000: [Red Hat Linux 6.2 \"Zoot\"](station:redhat62) with the **GNOME 1.0** desktop, [Debian 2.2 \"potato\"](station:debian22), and [SuSE Linux 6.4](station:suse64) with **KDE 1**. [Ubuntu 4.10 \"Warty Warthog\"](station:ubuntu) is the very first Ubuntu, and it runs from the CD that let people try it without installing it. [FreeBSD 4.11](station:freebsd411) is the last of the 4.x versions and has the **KDE 3.3.2** desktop. [PC-BSD 1.5.1](station:pcbsd) is a FreeBSD made easier to install and use, and [OpenBSD 7.9](station:openbsd) is a present-day system. Earlier in the week came [Amiga UNIX](station:amix), Commodore's version of *System V Release 4*. It's shown in colour with the **A2410** graphics card, which most owners never bought. [ravynOS](station:ravynos) is here too, and so is [PC/GEOS Ensemble](station:pcgeos), a desktop of 1990 that ran in *640 KB on a 286*. The whole of [bootOS](station:bootos) takes up *512 bytes*. The museum has 87 machines, 85 of them open to visitors."
     },
     {
       "theme": "Major features",
-      "text": "Eight of the new arrivals joined the museum's private 1990s internet, browsing the archived web through the browser each would really have had, from **Netscape 4.77** on [Debian](station:debian22) to **Lynx** on [NetBSD](station:netbsd14). Seven signed on to the chat network too, taking it from eleven machines to nineteen. [Windows 3.11](station:win311) joined through the **AOL Instant Messenger** already sitting on its disk, and a bridge now relays between the AIM and ICQ halves, so a 1993 desktop can answer a message from a 2000 Linux box. A machine you have just reset signs itself back in, unprompted. The cursor landed on many more machines as well: [AIX](station:aix432) and [HP-UX](station:hpuxvue) read it back out of the graphics chip's own registers and steer until it agrees, while [Rhapsody](station:rhapsody), [Mac OS 7.5.3](station:macos753) and [BeOS](station:beos) have the coordinate written straight into the place each system keeps its own pointer. Cursor and hand now agree exactly."
+      "text": "Eight of the new machines can open the museum's old web pages, each in a browser of its time, from **Netscape 4.77** on [Debian](station:debian22) to the text browser **Lynx** on [NetBSD](station:netbsd14). Seven have joined the chat, which has grown from eleven machines to nineteen. [Windows 3.11](station:win311) uses the **AOL Instant Messenger** that was already on its disk. The museum passes messages between AOL's program and ICQ, so Windows 3.11 can write to a Linux machine. A machine you've just reset signs in again by itself. On more machines the arrow now goes exactly where you point: [AIX](station:aix432), [HP-UX](station:hpuxvue), [Rhapsody](station:rhapsody), [Mac OS 7.5.3](station:macos753) and [BeOS](station:beos). Before, it could lag behind your hand or end up in a corner."
     },
     {
       "theme": "Quality improvements",
-      "text": "[AIX](station:aix432) had stopped taking the keyboard and would lock itself out; [HP-UX](station:hpuxvue) looked broken the same way and turned out to be a focus trap, not a fault. Both type again. A key still held down when you close the tab is released now, so nobody arrives to a machine stuck on shift. The private machines handed to signed-in visitors used to leave everyone else on a blank front page; the museum renders one hall for all."
+      "text": "You can type on [AIX](station:aix432) again. It had stopped taking the keyboard and then locked its screen. On [HP-UX](station:hpuxvue) typing works again too. If you close the page while holding down a key, the machine now lets go of it, so the next visitor doesn't get a machine that's stuck on Shift. While somebody was signed in with a private machine, everyone else could see an empty front page, and that's been put right."
     }
   ],
   "bullets": [
-    "Each new arrival chats with its era's own client — **GtkICQ** on SuSE, **GnomeICU** on Debian, **mICQ** on NetBSD, **Kopete** on PC-BSD, **Gaim** on Ubuntu",
-    "The network's resident bot says hello about a minute after a machine signs in, and every station carries every other one in its contact list",
-    "[FreeBSD 4.11](station:freebsd411)'s network card went silent after every reset, so it was swapped for one that survives — the fault shows only on the wire",
-    "[NetBSD 1.4.1](station:netbsd14) needed a kernel built inside the guest: the stock 1999 one hangs on this hardware before it ever reaches the disk",
-    "[Slackware 3.4](station:slackware)'s 1997 boot floppy still wedges under a modern emulator, so the museum boots its kernel from a GRUB2 rescue disc instead",
-    "[FreeBSD 4.11](station:freebsd411) reads a CD one 16-bit word at a time, so it had to be installed on the slow software emulator and only then run at full speed",
-    "[Debian 2.2](station:debian22) writes an emulated disk just as slowly, so its root filesystem was assembled outside the machine and handed over finished",
-    "[Red Hat Linux 6.2](station:redhat62) installs itself from a kickstart file and [OpenBSD](station:openbsd) from a scripted installer — nobody answers a prompt",
-    "[SuSE Linux 6.4](station:suse64) is installed by SuSE's own graphical **YaST2** — what its CD really boots, not the text YaST everyone remembers",
-    "[Amiga UNIX](station:amix) installs from a 29-segment tape image, the way an *A3000UX* really did — roughly two hours of emulated restore",
-    "**OPEN LOOK** is the desktop Sun and AT&T backed against **Motif**; Amiga UNIX is the only machine here that runs it",
-    "[bootOS](station:bootos)'s floppy carries chess, a Doom, a BASIC and a Flappy Bird, each one sector long; you run one by typing its name",
-    "Type `enter` on bootOS and it takes a program as lines of hex; the 'Hello, world' from its own manual is the exhibit's demo button",
-    "[PC/GEOS Ensemble](station:pcgeos) boots straight into its desktop from FreeDOS, and its word processor stopped crashing once one font was dropped",
-    "[AIX](station:aix432)'s graphics card had to be identified from a driver's file name before its cursor could be read back at all",
-    "[Mac OS 7.5.3](station:macos753) keeps its pointer in low memory, and the museum writes it there the same way the system's own mouse driver does",
-    "[Rhapsody](station:rhapsody)'s pointer lives at an address belonging to one saved disk, so the emulator checks it before every write and refuses if it moved",
-    "A new tool finds the cursor in a captured frame, which is how each of these loops was proved rather than assumed",
-    "[OpenBSD](station:openbsd)'s tablet pointer needed one fix after X registered the same device twice, once with no calibration range",
-    "[ravynOS](station:ravynos) 0.6.1 is the last of its kind — days after this build, its makers threw the FreeBSD kernel away and deleted the line"
+    "Each new machine chats in a program of its time: **GtkICQ** on SuSE, **GnomeICU** on Debian, **mICQ** on NetBSD, **Kopete** on PC-BSD, **Gaim** on Ubuntu",
+    "The chat robot says hello about a minute after a machine signs in, and every machine has all the others in its contact list",
+    "[FreeBSD 4.11](station:freebsd411) lost its network after every reset, so we gave it another network card",
+    "[NetBSD 1.4.1](station:netbsd14) stopped while starting up, before it reached its disk, until we built it a new kernel, the core of the system",
+    "The *1997* boot floppy of [Slackware 3.4](station:slackware) doesn't work in a modern emulator, so the system is started from a CD",
+    "[FreeBSD 4.11](station:freebsd411) reads a CD two bytes at a time, which took so long that we installed it in a different emulator",
+    "[Debian 2.2](station:debian22) was as slow at writing its disk, so we prepared the disk outside the machine",
+    "[Red Hat Linux 6.2](station:redhat62) and [OpenBSD](station:openbsd) were installed automatically, with all the installer's questions answered in advance",
+    "[SuSE Linux 6.4](station:suse64) was installed with **YaST2**, SuSE's installer with windows, which its CD starts instead of the older text version",
+    "[Amiga UNIX](station:amix) was installed from a copy of its original tape, as on a real *A3000UX*, and that took about two hours",
+    "Sun and AT&T supported the **OPEN LOOK** desktop that you see on Amiga UNIX, while other Unix companies chose **Motif**",
+    "On the [bootOS](station:bootos) floppy you'll find chess, a BASIC, a Flappy Bird and a tiny Doom; type a name to run one",
+    "Type `enter` on bootOS to put in a program as numbers; the demo button does it with the 'Hello, world' from the manual",
+    "[PC/GEOS Ensemble](station:pcgeos) starts straight into its desktop, and its word processor no longer crashes since we removed one font",
+    "We had to find out which graphics card [AIX](station:aix432) was using, from the name of a file, before the arrow could be made to follow your mouse",
+    "On [Mac OS 7.5.3](station:macos753) the museum puts the arrow in place in the same way as the Mac's own mouse software",
+    "On [Rhapsody](station:rhapsody) the museum makes sure it's writing to the right place in memory each time it moves the arrow",
+    "We now check that an arrow lands where it should by finding it in a picture of the screen",
+    "On [OpenBSD](station:openbsd) the mouse was detected twice, and we had to correct that before the arrow followed properly",
+    "[ravynOS](station:ravynos) 0.6.1 is the last version based on FreeBSD; a few days later its makers dropped that base"
   ]
 }

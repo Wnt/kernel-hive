@@ -1,28 +1,25 @@
 ---
 title: Red Star OS 2.0
-subtitle: 2009 · DPRK Linux distribution
+subtitle: 2009 · Korea Computer Center
+facts:
+  - Year: 2009
+  - Family: Red Star OS, a Linux
+  - Processor: Intel-compatible PC, 32-bit
+  - Memory: 1 GB
+  - System: Red Star OS 2.0
+  - Programs: Text editor, image editor
+  - Web browser: Naenara
 hero: /posters/redstar2/desktop.webp
 images:
   - src: /posters/redstar2/desktop.webp
-    alt: Red Star OS 2.0 KDE desktop
-    caption: Red Star OS 2.0 presents a localized KDE 3.5-era environment.
+    alt: A pale blue desktop with flowing white lines, three icons at the upper left and a bar along the bottom with a red star at its left end
+    caption: The star on a cogwheel, below My Computer, opens an introduction to the system.
 ---
-## Origins
 
-Red Star OS is a Linux distribution developed in the Democratic People’s Republic of Korea for domestic computing. Version 2.0 was completed in June 2009 and reflects the conventions of Red Hat- and Fedora-derived systems of the period; when it shipped, it was priced at 2,000 North Korean won, roughly fifteen US dollars. Its desktop uses KDE 3.5 technology, localized into Korean and packaged with office, media, system, and network applications selected for a nationally managed software environment.
+A Russian student in North Korea had long heard that the country had an operating system of its own. It turned out to be on sale five minutes' walk from his dormitory. He bought the disc, wiped Windows XP off his old PC to make room and in February 2010 described what he saw on his blog, where news sites abroad picked it up.
 
-The distribution’s visible components include Naenara, a Firefox-derived web browser, and the Uri office suite, related to OpenOffice.org. Beneath those applications are recognizable free-software foundations — its kernel is the same Linux that this hall’s postmarketOS exhibit runs on modern phones. Their arrangement and modification illustrate how a general Linux ecosystem can be adapted within a state-directed computing policy. The first copies of the distribution to reach the open internet were leaked by a Russian student studying in Pyongyang.
+Red Star is a version of Linux, made by the Korea Computer Center in Pyongyang. It took him ten to fifteen minutes to install, and the only language on offer was Korean. When it started, the clock said that the year was 99. North Korea has its own calendar, in which 1912 is year 1.
 
-## Significance
+A second disc, with extra programs, cost twice as much as the system itself. On it was an antivirus program called Woodpecker. The student happened to have a small collection of viruses, and Woodpecker caught them at once. He also got Warcraft III, a game for Windows, to run without trouble. As for propaganda, he saw almost none, unless you counted the name.
 
-Red Star OS is historically important not because it introduced a novel kernel or desktop metaphor, but because it records computing as political infrastructure. Language, network boundaries, software distribution, and system administration are shaped by the institutions in which an operating system circulates. Later analyses of Red Star versions have drawn attention to monitoring and file-marking behavior, making careful version-specific interpretation essential.
-
-Version 2.0 also preserves an otherwise familiar KDE generation. Panels, the Control Center, Konqueror-era components, and desktop icons belong to a global free-software culture even as their branding and intended network context are particular to North Korea.
-
-## What you're looking at
-
-Naenara, Uri 2.0, OpenOffice.org components, and the KDE Control Center are available.
-
-## Legacy
-
-Red Star OS offers a rare preserved view of a nationally specific desktop distribution. Its free-software ancestry complicates simple divisions between open code and open institutions; the same components can be assembled under very different governance. Presented offline and with precise version labeling, the system serves as a primary software artifact rather than an exoticized imitation.
+Koreans told him that Red Star wasn't quite stable yet and that few places used it. Their own computers usually had Windows XP.
