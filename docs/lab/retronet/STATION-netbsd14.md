@@ -25,7 +25,7 @@ tap/containment wiring is shared), [`ICQ-STATION-solaris.md`](ICQ-STATION-solari
 | DNS | `/etc/resolv.conf` → `nameserver 10.99.0.2`, `domain retronet.lab` (SLIRP's `10.0.2.3` is unreachable under `restrict=on` and must not be listed); `/etc/nsswitch.conf` → `hosts: files dns`. **`files` must stay first** — the guest's X server reverse-resolves every TCP client, and the SLIRP peer `10.0.2.2` has to answer out of `/etc/hosts` or the x11warp handshake stalls |
 | Web | **seamless, no proxy.** Lynx 2.8.2 sends `Host:`, so it uses the gateway's `:80` origin door. Proven in-guest: `http://search.retronet/` renders the AltaVista-styled search page and `http://spacejam.com/` renders from the corpus |
 | ICQ | mICQ 0.4.12, `/usr/local/bin/micq`, config `/root/.micq/micqrc`, UIN `17600`, password `registry/local.env` `RETRONET_ICQ_NETBSD14_PASS`, server `10.99.0.2:5190` (the labhost door — routable from the guest over the bridge) |
-| Exec | **none.** This station has no exec channel: everything here was driven with `qmp-type.py` into the guest's xterm plus the framebuffer, with a transfer CD-ROM for files |
+| Exec | `labctl exec netbsd14`, `sh_tcp` on `10.99.0.32:7788` ([`netbsd14.md`](../../guests/netbsd14.md) §Exec channel). The retronet work below predates it and was driven with `qmp-type.py` into the guest's xterm, with a transfer CD-ROM for files |
 
 ## Two NICs, and why the pointer stayed on SLIRP
 
@@ -214,8 +214,7 @@ here because the retronet is what first made a window scroll.
   X and therefore no xterm to fix it from — recovery was a wscons console login
   (and the console eats the first characters after each prompt change, so type
   Enter, then the line, then Enter). Ship **whole files** on the CD.
-- **A one-way console log is worth setting up.** This station has no exec
-  channel. `-serial file:<host path>` plus `cmd >/dev/tty00 2>&1` in the guest
+- **A one-way console log is worth setting up.** Before the exec channel: `-serial file:<host path>` plus `cmd >/dev/tty00 2>&1` in the guest
   turns a blind framebuffer session into a readable build log. It is a
   **build-phase-only** flag: the golden was baked without it, on the exact
   station device set.
