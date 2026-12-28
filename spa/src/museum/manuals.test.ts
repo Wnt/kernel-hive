@@ -40,7 +40,6 @@ const OLD = new Set<string>([
   'msxturbor',
   'multics',
   'mvs38',
-  'netbsd14',
   'newsos',
   'ninefront',
   'oberon',
