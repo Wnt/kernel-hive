@@ -4,11 +4,11 @@ The museum's Indigo2 (Silicon Graphics, January 1993, teal): MIPS R4400, 128 MB,
 IRIX 5 and the Indigo Magic Desktop. It runs SGI's own Elan demos in DemoBook, NCSA Mosaic and an ICQ client. The 3D hall has its exact model.
 
 - Slot / UDP: `248` / `54248`; the display number `:248` is a label, there is no X server. Container uid base 3735552
-- What runs here: the Indigo2's own build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
+- What runs here: the SGI stations' common build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
 - Network: the retronet at `10.99.0.216`, for the web, ICQ and printing: [`STATION-indigo2.md`](../lab/retronet/STATION-indigo2.md)
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
-- Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-indigo2.sh`; patches in `scripts/indigo2/patches`
+- Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-cross.sh`; Wnt/iris 15c8429f or later
 - Login: `demos` without a password, logged in when the golden is made. `root` and `guest` have none either
 - State: hidden since 27 December 2026, `/os/indigo2`, until the hall is joined to it
 - Speed on labhost: 10 to 16 frames a second in moving 3D demos on two cores; the first run of each demo is slower, while its code is compiled
@@ -19,6 +19,9 @@ IRIX 5 and the Indigo Magic Desktop. It runs SGI's own Elan demos in DemoBook, N
 Iris profile `indigo2_ip22` with its built-in PROM, and an Express board of model `xz`. With no NVRAM files the PROM boots IRIX by itself to
 the login screen, and the Ethernet address of the configuration goes into the empty EEPROM; so the launcher ships no NVRAM.
 `gio_timeout_aborts = false`: IRIX 4 probes empty slots and does not expect a bus error.
+
+Iris before 15c8429f stops the pointer for ten seconds in every 57: IRIX 4 writes `Compare = 0` at each wrap of the CPU's counter, and Iris
+raised the timer interrupt again on every such write.
 
 `IRIS_IDLE_LOOP` (station.env) is the loop this disk's `/unix` idles in. After a kernel is relinked it must be looked up again, or the
 machine never rests.
