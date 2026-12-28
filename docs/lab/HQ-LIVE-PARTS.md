@@ -92,6 +92,10 @@ The Connection Machine CM-2 has sixteen such nodes too, `leds_front_0` to `leds_
 scattered over every door of its face. The same file plays them: every 100 to 250 ms each node goes on or off at random, half
 of them lit on average; all are dark while the machine is off.
 
+The IBM 7094 has no station either, but an emulator in the visitor's own browser. Its lamps are a panel of the same file, by the names of
+the registers: `accumulator_35`, `counter_21`, `drive_1_selected`. They show one state of the registers ten times a second, not the blur of thousands
+that the eye saw ([`IBM7094.md`](IBM7094.md)).
+
 A machine that no station runs may show one moment from a photo of it at work: `MOMENT` in `parts.ts` lists the lamps that are lit there, as on
 the panel of the ELEA 9003. They never change, and the page of the machine says so.
 

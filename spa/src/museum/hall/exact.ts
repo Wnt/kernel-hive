@@ -278,8 +278,8 @@ export class ExactModels {
     else this.dressAll(exact);
   }
 
-  private modelsOf({ machine: { guide }, far, near, standIn }: Exact) {
-    return [far, near, standIn, guide?.own ? guide.root : null].filter((model) => model instanceof Object);
+  private modelsOf({ machine: { guide, paper }, far, near, standIn }: Exact) {
+    return [far, near, standIn, guide?.own ? guide.root : null, paper?.own ? paper.root : null].filter((model) => model instanceof Object);
   }
 
   private dressAll(exact: Exact) { for (const model of this.modelsOf(exact)) this.dress(exact, model); }
