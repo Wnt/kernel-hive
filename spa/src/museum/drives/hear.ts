@@ -2,9 +2,10 @@
 import type { LampWords } from '../../three/streamClient/lamps';
 import type { DriveName, Motion } from '../../three/streamClient/drives';
 import { heardFrom } from '../hall/roomSound';
-import { DRIVES_OF, loadKit } from './kits';
+import { loadKit } from './kits';
 import { MachineDrives } from './machine';
-import { Voice } from './voice';
+import { DRIVES_OF } from './machines';
+import { Voice, wayOut } from './voice';
 
 const PLACE_MS = 100;
 /** So long most of a change takes when one walks past. */
@@ -34,18 +35,11 @@ class Machine {
     const [gain, panner] = [ctx.createGain(), ctx.createStereoPanner()];
     gain.gain.value = 0;
     gain.connect(panner).connect(this.out);
-    let into: AudioNode = gain;
-    if (heard.hz) {
-      const lid = ctx.createBiquadFilter();
-      Object.assign(lid, { type: 'lowpass' });
-      lid.frequency.value = heard.hz;
-      lid.connect(gain);
-      into = lid;
-    }
-    const one: Drive = { voice: null, gain, panner, level: heard.level * LEVEL };
+    const into = wayOut(ctx, heard, gain);
+    const one: Drive = { voice: null, gain, panner, level: LEVEL };
     this.drives.set(drive, one);
     loadKit(ctx, heard.kit).then(({ kit, buffer }) => {
-      one.voice = new Voice(ctx, into, buffer, kit);
+      one.voice = new Voice(ctx, into, buffer, kit, heard);
       this.heard.arrived(drive);
     }, () => this.drives.delete(drive));
     this.put();

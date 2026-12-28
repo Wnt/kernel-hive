@@ -60,4 +60,9 @@ describe('one picture for the paper and the tube', () => {
     expect(gone).toHaveBeenCalledOnce();
     expect(pieceOf(whole, 'paper', [0, 0, 0.4375, 0.9])).not.toBe(paper);
   });
+
+  it('has little glare on a black tube with thin letters, and says nothing of that for paper', () => {
+    expect(surfaceOf('pdp7', 'screen', window)!.glare).toBeLessThan(0.05);
+    expect(surfaceOf('pdp7', 'paper', window)!.glare).toBeUndefined();
+  });
 });

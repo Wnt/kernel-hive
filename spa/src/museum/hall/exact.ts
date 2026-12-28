@@ -240,7 +240,7 @@ export class ExactModels {
           material.emissiveMap = picture;
           material.emissiveIntensity = place.spec.screens * gain;
           // Lamps mirrored in the glass must not hide what one reads there.
-          glare = this.live.has(machine) ? 0.15 : 0.5;
+          glare = this.live.has(machine) ? laid?.glare ?? 0.15 : 0.5;
         }
       }
       if (part.name === 'screen_b' && second) {
