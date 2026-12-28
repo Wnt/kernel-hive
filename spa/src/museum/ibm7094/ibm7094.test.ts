@@ -102,7 +102,7 @@ test('the queue goes on by itself, and a visitor goes first', () => {
   end('one');
   expect(computer.snapshot()).toMatchObject({ phase: 'between', listing: { text: 'one', own: false } });
   // The paper goes on until its last line can be seen over the hood.
-  expect(computer.snapshot().paper).toMatch(/^END OF JOBS  1\n{26}$/);
+  expect(computer.snapshot().paper).toMatch(/^END OF JOBS {2}1\n{26}$/);
   expect(computer.lines).toBe(27);
   vi.runAllTimers();
   expect(sent[1].cards).toBe(b.cards);
