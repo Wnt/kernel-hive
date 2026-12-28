@@ -1,82 +1,68 @@
 {
   "title": "9front",
-  "subtitle": "Plan 9 from Bell Labs, continued",
+  "subtitle": "Plan 9, the system after Unix",
   "pages": [
     {
-      "heading": "After Unix",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "The people who made Unix tried again, and this is where it led. The window at the bottom right is a terminal, with term% as its prompt. Click after the prompt and type: letters land where you click."
+          "p": "Several windows. The one at the bottom right says term%: there you type orders to the computer."
         },
         {
-          "type": [
-            "date",
-            "cal",
-            "fortune",
-            "ls /bin/games",
-            "games/4s"
-          ]
-        },
-        {
-          "p": "The last line starts a game of falling blocks, steered with the mouse. Delete ends it."
-        },
-        {
-          "keys": [
-            [
-              "Delete",
-              "Stops a command, back to the prompt"
-            ],
-            [
-              "Up and down arrows",
-              "Scroll the window"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ]
-          ]
+          "task": "Draw a picture"
         },
         {
           "steps": [
-            "Hold the right button on the grey background.",
-            "Choose New and let go.",
-            "Hold the right button again and draw a rectangle: a new terminal."
+            "Click in that window. Type paint and press Enter. Colours come at its bottom.",
+            "Click a colour. Hold the mouse button down and draw above.",
+            "To stop, type q and press Enter."
           ]
+        },
+        {
+          "done": "Your lines stand in the window. After q, term% comes back."
+        },
+        {
+          "note": "Stuck? Click in that window and press Delete (on a Mac fn and delete): term% comes back."
         }
       ]
     },
     {
-      "heading": "Click on text",
+      "heading": "Play Mines",
       "blocks": [
         {
-          "p": "The large window at the left is Acme, an editor in which words are commands. Click with the middle button on Newcol in its top line, and a column opens. Click Del in the same way to close a window. The right button on a file name opens that file."
+          "p": "Ten mines lie under the squares. Do not open those. Begin in the window at the bottom right, where term% is the last line."
         },
         {
-          "keys": [
-            [
-              "Left button",
-              "Selects text"
-            ],
-            [
-              "Middle, in a terminal",
-              "Menu: cut, paste, snarf (copy)"
-            ],
-            [
-              "Middle, in Acme",
-              "Runs the word"
-            ],
-            [
-              "Right, in Acme",
-              "Opens or finds the word"
-            ],
-            [
-              "Right, on background",
-              "Menu: New, Move, Delete, Hide"
-            ]
+          "steps": [
+            "Click in the empty white of the window.",
+            "Type games/mines and press Enter. A field of grey squares comes.",
+            "Click a square to open it.",
+            "To stop, press Delete (on a Mac fn and delete): term% comes back."
           ]
         },
         {
-          "note": "Delete, in the background menu, turns the pointer into a cross. Click a window with the right button and it is gone. Do not type fshalt: it stops the machine."
+          "done": "Squares open. A number says how many squares around it hide a mine."
+        }
+      ]
+    },
+    {
+      "heading": "Find the lost days of 1752",
+      "blocks": [
+        {
+          "p": "The calendar here knows old times too. Begin in the window at the bottom right, where term% is the last line."
+        },
+        {
+          "steps": [
+            "Click in the empty white of the window.",
+            "Type cal 9 1752 and press Enter.",
+            "Look at the days after the 2nd."
+          ]
+        },
+        {
+          "done": "The 14th follows the 2nd. Britain changed its calendar that month, and eleven days were left out."
+        },
+        {
+          "note": "Backspace takes a wrong letter away."
         }
       ]
     }

@@ -1,0 +1,56 @@
+{
+  "title": "Power Mac G5",
+  "subtitle": "Mac OS X 10.4 Tiger, 2005",
+  "pages": [
+    {
+      "heading": "What you see",
+      "blocks": [
+        { "p": "A blue desktop. One click on a small picture in the row at the bottom, the Dock, starts a program. The museum's robot HiveBot greets you at the top right." },
+        { "task": "Answer HiveBot" },
+        { "steps": [
+          "Click its message, the bubble at the top right. The window Chat with HiveBot opens.",
+          "Click in the white line at the bottom of that window.",
+          "Type hello and press Enter."
+        ] },
+        { "done": "Your word stands in a bubble, and HiveBot answers." },
+        { "note": "Stuck? HiveBot can take a minute to come. If it does not, go on to page 2." }
+      ]
+    },
+    {
+      "heading": "Write a page and print it",
+      "blocks": [
+        { "steps": [
+          "Click TextEdit, the fifth picture from the left in the Dock: papers and a pen.",
+          "Type Dear museum, and go on as you like.",
+          "Click File at the top, then Print...",
+          "Click the button Print."
+        ] },
+        { "done": "In a minute or two your page lies in the big printer in this room." }
+      ]
+    },
+    {
+      "heading": "See the clock, the calendar and more",
+      "blocks": [
+        { "steps": [
+          "Click Dashboard, the fourth picture from the left in the Dock: a round black dial.",
+          "Wait some seconds. Try the calculator: click its keys.",
+          "Click an empty place on the screen."
+        ] },
+        { "done": "A calculator, a clock and a calendar float over the desktop, and go away with your last click." }
+      ]
+    },
+    {
+      "heading": "Help a penguin through the snow",
+      "blocks": [
+        { "steps": [
+          "Click SuperTux, the blue S with a penguin in the Dock. Wait for its title.",
+          "Press Enter twice. Hold the space bar to hurry the story along, until a map comes.",
+          "Press the down arrow. The penguin walks to the red dot. Press Enter.",
+          "Walk with the left and right arrows. Jump with the space bar, also against blocks marked ?."
+        ] },
+        { "done": "A block gives you a coin: COINS at the top right counts them." },
+        { "note": "To stop, press Escape, move down to Abort Level with the arrow, press Enter. On the map do the same with Quit Game, then Escape once more." }
+      ]
+    }
+  ]
+}

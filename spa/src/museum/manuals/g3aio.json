@@ -1,0 +1,70 @@
+{
+  "title": "Power Macintosh G3 All-in-One",
+  "subtitle": "Mac OS 8.1, 1998",
+  "pages": [
+    {
+      "heading": "What you see",
+      "blocks": [
+        { "p": "The desktop of a school Macintosh. A chat program starts by itself. Within a minute a window opens, and the museum's robot, called 10000, says hello." },
+        { "task": "Answer the robot" },
+        { "steps": [
+          "Click in the lower white box of the window Instant Message With: 10000.",
+          "Type a greeting or a question.",
+          "Click Send."
+        ] },
+        { "done": "The robot answers in the upper box." },
+        { "note": "Stuck? A box says that a connection was terminated? Click its OK button. No window comes? Go on to page 2." }
+      ]
+    },
+    {
+      "heading": "Paint with Kid Pix",
+      "blocks": [
+        { "steps": [
+          "Double-click (press twice, quickly) Kid Pix Studio Deluxe, right of the middle. Wait for a red screen.",
+          "Click the picture Kid Pix, in the middle at the top. A white page comes.",
+          "Click the paintbrush at the left, then the red in the colours below it.",
+          "Hold the mouse button down and move over the page."
+        ] },
+        { "done": "Red paint follows your mouse." }
+      ]
+    },
+    {
+      "heading": "Stamp a picture and print it",
+      "blocks": [
+        { "p": "Begin on the white page of Kid Pix, from page 2." },
+        { "steps": [
+          "Click the rubber stamp at the left, the eleventh tool from the top.",
+          "Click one of the small pictures below the page, then click on the page.",
+          "Click File at the top, then Print...",
+          "Click the button Print."
+        ] },
+        { "done": "In a minute or two your picture lies in the big printer in this room." }
+      ]
+    },
+    {
+      "heading": "Leave Kid Pix",
+      "blocks": [
+        { "steps": [
+          "Click File at the top, then Return to Picker.",
+          "If it asks whether to save your changes, click No. The red screen comes back.",
+          "Click File at the top, then Quit."
+        ] },
+        { "done": "You are back at the desktop with its icons." }
+      ]
+    },
+    {
+      "heading": "Travel the Oregon Trail of 1848",
+      "blocks": [
+        { "steps": [
+          "On the desktop, double-click OREGON TRAIL (press twice, quickly). Click Travel the Trail, then Continue.",
+          "Click in the box Name, type your name, and click OK.",
+          "In the store, click the white box beside Oxen and type 6. Beside Pounds of Food type 1000.",
+          "Click Buy. It asks when you want to start: click May.",
+          "Click Continue to set off."
+        ] },
+        { "done": "Your wagon rolls west, and the miles go up." },
+        { "note": "To stop, click File at the top, then Quit. It asks: Do you want to save this game before quitting? Click No." }
+      ]
+    }
+  ]
+}

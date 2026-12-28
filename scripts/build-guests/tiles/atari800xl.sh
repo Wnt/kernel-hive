@@ -267,6 +267,18 @@ ATR2="$WORK/hive2.atr"
 rm -f "$ATR" "$ATR2"
 "$DIR2ATR" -m -p -S -b MyPicoDos406N "$ATR" "$DISK/" || die "dir2atr failed (disk1)"
 "$DIR2ATR" -m -p -S "$ATR2" "$DISK2/" || die "dir2atr failed (disk2)"
+# A cold start (the RESET key) makes the OS beep on every disk transfer again
+# (SOUNDR=3). The boot code first stores DDEVIC=$31, which the OS has just done
+# itself; those five bytes become LDA #0, STA SOUNDR, NOP instead.
+python3 - "$ATR" <<'PY' || die "the MyPicoDos boot code is not the expected one"
+import sys
+b = bytearray(open(sys.argv[1], 'rb').read())
+at = 16 + 0x11
+if b[at:at + 5] != bytes.fromhex('a9318d0003'):
+    sys.exit(1)
+b[at:at + 5] = bytes.fromhex('a9008541ea')
+open(sys.argv[1], 'wb').write(b)
+PY
 
 # --- boot gate: the composed disk must reach a non-black frame in MAME, and
 # every title must actually LOAD (not just list) -- an enhanced-density image

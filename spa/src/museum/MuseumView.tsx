@@ -11,7 +11,6 @@ import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
 import { WALKIN_OS_IDS } from '../walkin/fixture';
-import { FAX_GUIDES } from './faxGuides';
 import { brochureOf, exhibitRows, yearOn } from './exhibits';
 import Finder from './Finder';
 import JobDesk from './ibm7094/JobDesk';
@@ -239,11 +238,9 @@ function Visit({ tour, onError }: {
     };
   }, [lineup, lost, onError, tour]);
 
-  // A visitor's copy has no line to the museum's telephone exchange: guides and pages about it are put away.
+  // A visitor's copy has no line to the museum's telephone exchange: the pages about it are left out.
   useEffect(() => {
-    if (!open || !hall.current) return;
-    hall.current.manuals.line = !stranger;
-    hall.current.manuals.putAway(stranger ? FAX_GUIDES : []);
+    if (open && hall.current) hall.current.manuals.line = !stranger;
   }, [open, stranger]);
 
   useEffect(() => {
