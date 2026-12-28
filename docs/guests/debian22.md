@@ -9,7 +9,8 @@ Debian GNU/Linux 2.2 "potato", released 2000-08-14: kernel 2.2.17 on the CD (2.2
 3.3.6, GNOME 1.0. i386. Installed from the archived boot-floppies `dbootstrap`
 installer, the same generation of Debian install experience as the contemporary
 `bootos`/`pcgeos` FreeDOS-era stations are to DOS. The station boots straight
-onto the GNOME 1.0 desktop. It is on the retronet only.
+onto the GNOME 1.0 desktop, air-gapped — no network device, no exec channel —
+the same isolation posture as `redstar2`.
 
 ## Media and provenance
 
@@ -125,30 +126,15 @@ the foot menu puts it on the panel ("Add this launcher to panel").
 
 ## Operator notes
 
-- **Exec channel**: `labctl exec debian22 "<cmd>"`, see *Exec channel*.
+- **Air-gapped**: no NIC, no `-netdev`, no network-class `-device`. Same
+  isolation posture as `redstar2` — `operator.labctl.exec_kind: none`.
+- **No exec channel** — drive the station with QMP keys/mouse and read the
+  framebuffer only.
 - **Reset**: `resetMode: loadvm`, checkpoint `golden`.
 - **Credentials**: root and `gallery` passwords live in the box's gitignored
   `registry/local.env` as `DEBIAN22_ROOT_PASS` / `DEBIAN22_GALLERY_PASS`, never in
   git. (The golden stream never wrote them; they were recovered against the
   builder's crypt hashes on 2026-12-20.)
-
-## Exec channel
-
-`exec_kind: sh_tcp` on `10.99.0.36:7788`
-([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)). The last line of
-`/etc/init.d/rcS` starts `/usr/sbin/inetd /etc/kh-exec.conf`, a file with our line
-only. The distribution's own inetd has no link in `rc2.d` and stays off.
-
-[`enable-exec.sh`](../../scripts/build-guests/debian22/enable-exec.sh) installs it in
-the live station: it types one line at text console 3 with the echo and the history
-off, logs out, goes back to the desktop and does the rest through the channel.
-Console 2 has no getty (the desktop has its inittab line), and X was on console 2, not 7,
-in the rehearsal.
-
-Rehearsed on a copy, 2026-12-29 (QEMU 11.2, TCG): output, exit codes, stderr,
-quoting, a background child, empty stdin, 1,000 characters in, 20 KB out, 60 calls
-in 2 s, a wrong token refused, the desktop unchanged, and an answer 17 s after the
-CD's `boot:` prompt on a cold boot.
 
 ## Retronet (web + ICQ + print planes; web/ICQ LIVE 2026-09-03)
 
@@ -177,7 +163,7 @@ restore and returns by itself.
 (port 515, queue `raw`). eth1 is already on `vmbr-rn` (10.99.0.36/24), so the
 printer is on-link; no route or guard change. The base system has no spooler, so
 the recipe installs one from CD1, which is still attached as `/dev/hdc`. It is
-typed into the golden's gnome-terminal over QMP (there was no exec channel yet), then captured
+typed into the golden's gnome-terminal over QMP (no exec channel), then captured
 into `golden`:
 
 ```sh

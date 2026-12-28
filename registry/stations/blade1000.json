@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-3. On the retronet at 10.99.0.207. Commands: labctl exec."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. On the retronet at 10.99.0.207. Commands: labctl exec."
       }
     },
     "labctl": {

@@ -52,14 +52,13 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": 7788,
-      "exec_kind": "sh_tcp",
-      "exec_user": "root",
+      "exec_port": null,
+      "exec_kind": "none",
+      "exec_user": null,
       "exec_key": null,
-      "exec_host": "10.99.0.36",
       "console": "fb",
       "udp_port": 54182,
-      "notes": "slirp ne2k_pci with restrict=on (only the loopback x11warp forward), rtl8139 tap debian22rn0 on vmbr-rn = retronet 10.99.0.36 (web + ICQ planes); pointer over x11warp only. Exec: sh_tcp, a root /bin/sh at 10.99.0.36:7788 behind an inetd that reads /etc/kh-exec.conf only (scripts/build-guests/debian22/enable-exec.sh)"
+      "notes": "slirp ne2k_pci with restrict=on (only the loopback x11warp forward), rtl8139 tap debian22rn0 on vmbr-rn = retronet 10.99.0.36 (web + ICQ planes); no exec channel; framebuffer/QMP/HMP + x11warp only"
     }
   },
   "render": {

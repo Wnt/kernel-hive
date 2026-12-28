@@ -54,14 +54,13 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": 7788,
-      "exec_kind": "sh_tcp",
-      "exec_user": "root",
+      "exec_port": null,
+      "exec_kind": "none",
+      "exec_user": null,
       "exec_key": null,
-      "exec_host": "10.99.0.30",
       "console": "fb",
       "udp_port": 54183,
-      "notes": "live-CD guest. NOT air-gapped since 2026-09-03: one rtl8139 on the retronet bridge vmbr-rn (tap ubunturn0, DHCP-reserved 10.99.0.30, no default route, guard chain UBUNTURN-IN), carrying the web plane (Firefox 0.9 -> gateway :80 corpus) and the ICQ plane (Gaim 1.0 -> 10.99.0.2:5190 as UIN 18300). docs/lab/retronet/STATION-ubuntu.md. Exec: sh_tcp, a root /bin/sh at 10.99.0.30:7788 behind kh-listen.py. It lives in the checkpoint only: the system is a CD, so a cold boot has no channel until scripts/build-guests/ubuntu/enable-exec.sh has run again."
+      "notes": "live-CD guest with no exec channel — framebuffer/QMP/HMP only. NOT air-gapped since 2026-09-03: one rtl8139 on the retronet bridge vmbr-rn (tap ubunturn0, DHCP-reserved 10.99.0.30, no default route, guard chain UBUNTURN-IN), carrying the web plane (Firefox 0.9 -> gateway :80 corpus) and the ICQ plane (Gaim 1.0 -> 10.99.0.2:5190 as UIN 18300). docs/lab/retronet/STATION-ubuntu.md"
     }
   },
   "render": {

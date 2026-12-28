@@ -77,7 +77,9 @@ as-built: [`../lab/retronet/STATION-ubuntu.md`](../lab/retronet/STATION-ubuntu.m
   buttons. See *Pointer status* below.
 - **Screen**: `-vga std` (Bochs VGA BIOS), XFree86 comes up at **640x480**
   (vesa, no DDC).
-- **Exec channel**: `labctl exec ubuntu "<cmd>"`, see *Exec channel* below.
+- **No exec channel.** `operator.labctl.exec_kind` is `none`, `console` is
+  `fb`: an air-gapped live-CD guest, driven by QMP keys/mouse and read off
+  the framebuffer only.
 
 ## Host-native capture path
 
@@ -152,25 +154,6 @@ port 6000 to `/tmp/.X11-unix/X0` for `10.99.0.1` only, and `xhost +local:`.
 Start both again before any re-bake from a cold boot:
 `xhost +local:; (setsid python .xfwd.py >/dev/null 2>&1 </dev/null &)`.
 
-## Exec channel
-
-`exec_kind: sh_tcp` on `10.99.0.30:7788`
-([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)). The live CD has no inetd, so
-[`kh-listen.py`](../../streamhost/guest-agents/unix-inetd/kh-listen.py) takes its place:
-it answers `10.99.0.1` only and starts one `kh-exec` per call.
-
-**It does not survive a cold boot, and it cannot**: the system is the CD, and
-`/usr/local/sbin` is in memory. Like the X forwarder it lives in the checkpoint. After
-a cold boot, run
-[`enable-exec.sh`](../../scripts/build-guests/ubuntu/enable-exec.sh) again before the
-recapture. The script types one line at text console 3, where the live CD keeps a
-root shell, and does the rest over the network. The desktop is not touched.
-
-Rehearsed on a clone booted from the ISO, 2026-12-29 (QEMU 11.2, TCG): output, exit
-codes, stderr, quoting, a background child, empty stdin, 1,000 characters in, 20 KB out,
-60 calls in 3 s, a wrong token refused, and the picture identical. A checkpoint
-taken there and restored in a new QEMU answered in 1 s with the same picture.
-
 ## Rollback
 
 The launcher, ISO and `ubuntu.qcow2` are one set — a `loadvm` reset or a
@@ -204,8 +187,8 @@ and adds the queue. Everything lives in the session's RAM, so the queue
 of the ISO loses it.
 
 **Recipe** — [`scripts/build-guests/assets/ubuntu/hive-printer.sh`](../../scripts/build-guests/assets/ubuntu/hive-printer.sh)
-(from the hw-emu S7 M1 proof). There was no exec channel then and there is no route to labhost, so it
-was typed in: Alt+F2 `gnome-terminal`, then a `cat > /tmp/hp.sh <<'KHEOF'`
+(from the hw-emu S7 M1 proof). No exec channel and no route to labhost, so it
+is typed in: Alt+F2 `gnome-terminal`, then a `cat > /tmp/hp.sh <<'KHEOF'`
 heredoc of the script with comment lines stripped (the file holds no tab and
 no backslash for that reason), then `sh /tmp/hp.sh 10.99.0.50`. Check the
 result (`lpstat -v` must name `socket://10.99.0.50:9100`), `rm /tmp/hp.sh`,
@@ -246,7 +229,7 @@ the restored session printed (bin page 35).
 - `kbd`: **Alt+F2** opens GNOME 2.8's Run Application dialog.
 - `kbd_reset`: **Escape** closes it.
 - `audio_trigger`: none (no audio device on this station).
-- **Exec channel**: `sh_tcp`, see *Exec channel*. The station is
+- **No exec channel** — everything is QMP keys/mouse plus the framebuffer. It is
   **not** air-gapped any more: it is on the retronet (10.99.0.30) and reaches
   the gateway CT and nothing else. To push a file into it, serve the file from
   CT 951 and `wget` it in the guest; the guard chain blocks every flow toward
