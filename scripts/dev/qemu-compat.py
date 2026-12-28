@@ -196,6 +196,8 @@ def start(side: str, prefix: str, exe: str, argv: list[str], options: argparse.N
         subprocess.run(["ip", "tuntap", "add", tap, "mode", "tap", "vnet_hdr"], check=True)
     command = clone(argv, where, tap)
     old = "/".join(exe.split("/")[:3])
+    if options.golden:
+        command += ["-loadvm", "golden"]
     if side == "new":
         for change in options.set:
             option, _, value = change.partition("=")
@@ -286,6 +288,7 @@ def main() -> int:
     parser.add_argument("--set", action="append", default=[])
     parser.add_argument("--add", action="append", default=[])
     parser.add_argument("--firmware")
+    parser.add_argument("--golden", action="store_true", help="load golden: the station itself was started cold")
     parser.add_argument("--tap", action="store_true", help="a tap that leads nowhere, for virtio-net")
     options = parser.parse_args()
     exe, argv = running(options.station)

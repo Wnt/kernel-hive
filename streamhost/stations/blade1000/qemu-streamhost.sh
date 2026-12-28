@@ -1,7 +1,8 @@
 #!/bin/bash
 # Launch station 'blade1000' (slot 245): Solaris 8 with CDE. Kill only by pidfile.
 #
-# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu-2:
+# The emulator is /opt/qemu-museum-2, docs/lab/MUSEUM-QEMU.md. The firmware is still that of the
+# LEMU build the checkpoint was made with, /opt/qemu-lemu-2:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. SPARC64 has no KVM: TCG only.
 # The machine it models is a Sun Ultra 5/10 (sun4u, UltraSPARC-IIi, OpenBoot 3.31),
 # not a Sun Blade 1000; Solaris says SUNW,Ultra-5_10 (docs/guests/blade1000.md).
@@ -20,7 +21,7 @@
 set -e
 D=/data/vms/streamhost/stations/blade1000
 L=/opt/qemu-lemu-2 # not /opt/qemu-lemu: it lacks patch 0006 for the idle loop
-QEMU=$L/bin/qemu-system-sparc64
+QEMU=/opt/qemu-museum-2/bin/qemu-system-sparc64
 DISK=$D/disk.qcow2 # overlay on assets/blade1000/blade1000-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

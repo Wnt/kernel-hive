@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window behind HotJava at the left has a root shell; click its strip first",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the cg6 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu-sparc. No exec channel: telnet, rsh and the other logins are off."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the cg6 hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-2. No exec channel: telnet, rsh and the other logins are off."
       }
     },
     "labctl": {
@@ -135,7 +135,7 @@
       "deviceSetId": "voyager-lemu-sun4m-cg6-1024x768",
       "launcher": "streamhost/stations/voyager/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/voyager/station.env.fixture",
-      "binary": "/opt/qemu-lemu-sparc/bin/qemu-system-sparc",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-sparc",
       "machine": "Voyager",
       "accel": "tcg",
       "cpu": "Fujitsu MB86904",
@@ -143,7 +143,7 @@
       "smp": 1,
       "vga": "cg6",
       "deviceSetSummary": [
-        "/opt/qemu-lemu-sparc/bin/qemu-system-sparc",
+        "/opt/qemu-museum-2/bin/qemu-system-sparc",
         "-M Voyager -m 64 -vga cg6 -g 1024x768x8",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/voyager/voyager-base.qcow2) -device scsi-hd,scsi-id=3, and an empty CD drive at SCSI id 6",
@@ -157,15 +157,9 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on labhost with this binary: some RAM blocks of the cg6 are 4 KB, so one from a host with 16 KB pages does not load"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-lemu-sparc",
-        "forkCommit": "a90cf450c111f38f674ba5853cf7ffc6d8a6f02d",
-        "patches": [
-          "streamhost/qemu-patches/lemu/0004-kh-ptr-closed-loop-for-any-hardware-cursor.patch",
-          "streamhost/qemu-patches/lemu/0005-dbus-display-fast-poll.patch",
-          "streamhost/qemu-patches/lemu/0008-cg6-hardware-cursor-for-kh-ptr.patch",
-          "streamhost/qemu-patches/lemu/0009-cg6-fonts-and-shapes.patch",
-          "streamhost/qemu-patches/lemu/0010-cgsix-fcode-within-768-kb.patch"
-        ],
+        "prefix": "/opt/qemu-museum-2",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
         "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
         "binarySha256": "abe5a9853f6afbfd2b0ea5b4b094a302ebf54f9ad5ef25bd6860fadda98c27ae",
         "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. Its own prefix: qemu-system-sparc and qemu-img only, all patches applied (the others do not touch sun4m). Cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
@@ -219,7 +213,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "scripts/build-guests/emulators/build-qemu-lemu.sh (github.com/tenox7/lemu a90cf450 with streamhost/qemu-patches/lemu), in /opt/qemu-lemu-sparc",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-2 (docs/lab/MUSEUM-QEMU.md)",
     "driver": "Voyager"
   },
   "ui": "desktop",

@@ -44,7 +44,7 @@
         "kbd_note": "Workspace Manager desktop; labctl exec gives a root shell over serial. Type into TextEdit/Terminal via labctl keys — unverified via UI",
         "audio_trigger": null,
         "validated": false,
-        "note": "ABSOLUTE pointer with no absolute device and no control loop: the kh-ramabs control object writes the commanded pixel into the guest's own pointer coordinate (guest-physical 0x0050fdac, Point{int16 x, int16 y}) and injects one 2-unit PS/2 nudge so the window server republishes it, then reads the coordinate back and re-issues on the ~5% of nudges that publish 0 px. The address is derived against ONE golden; the object verifies it at connect and refuses to write at all if it cannot. 1024x768 RGB:555/16 on Cirrus GD5446. Station QEMU /opt/qemu-rhapsody (i8259 lenient-cascade + kh-ramabs)."
+        "note": "ABSOLUTE pointer with no absolute device and no control loop: the kh-ramabs control object writes the commanded pixel into the guest's own pointer coordinate (guest-physical 0x0050fdac, Point{int16 x, int16 y}) and injects one 2-unit PS/2 nudge so the window server republishes it, then reads the coordinate back and re-issues on the ~5% of nudges that publish 0 px. The address is derived against ONE golden; the object verifies it at connect and refuses to write at all if it cannot. 1024x768 RGB:555/16 on Cirrus GD5446. Station QEMU /opt/qemu-museum-2 (i8259 lenient-cascade + kh-ramabs)."
       }
     },
     "labctl": {
@@ -70,7 +70,7 @@
     "goldenOrder": 63,
     "actionMapOrder": 37,
     "bringUpGroup": 0,
-    "stationsManifestPrelude": "\n# rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):\n#   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from\n#   /opt/qemu-rhapsody (kernel-hive fork + i8259 lenient-cascade patch, without\n#   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). TCG,\n#   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip\n#   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the\n#   daemon resumes); the checkpoint restores with OmniWeb 3.0 open on the\n#   corpus web.\n#   POINTER: absolute with no absolute device and no control loop — `-device\n#   kh-ramabs` writes the commanded pixel into Rhapsody's OWN pointer coordinate\n#   in guest RAM and publishes it with one 2-unit PS/2 nudge, so the hotspot is\n#   never in the path and the device set is unchanged (no golden recapture). The\n#   address is bound to the golden; kh-ramabs verifies it at connect and refuses\n#   every write otherwise. Needs the station binary rebuilt with qemu-patch 0007\n#   INSTALLED BEFORE this launcher.\n",
+    "stationsManifestPrelude": "\n# rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):\n#   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from\n#   /opt/qemu-museum-2 (kernel-hive fork + i8259 lenient-cascade patch, without\n#   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). TCG,\n#   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip\n#   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the\n#   daemon resumes); the checkpoint restores with OmniWeb 3.0 open on the\n#   corpus web.\n#   POINTER: absolute with no absolute device and no control loop — `-device\n#   kh-ramabs` writes the commanded pixel into Rhapsody's OWN pointer coordinate\n#   in guest RAM and publishes it with one 2-unit PS/2 nudge, so the hotspot is\n#   never in the path and the device set is unchanged (no golden recapture). The\n#   address is bound to the golden; kh-ramabs verifies it at connect and refuses\n#   every write otherwise. Needs the station binary rebuilt with qemu-patch 0007\n#   INSTALLED BEFORE this launcher.\n",
     "bindingPrelude": "",
     "bindingComment": "NeXTSTEP -> Rhapsody -> Mac OS X lineage"
   },
@@ -127,12 +127,12 @@
       "TextEdit"
     ],
     "blurb": "It looks like a Mac, but this is an ordinary PC. Apple gave the system to software developers to try out.",
-    "notes": "Intel build under TCG on a station-specific QEMU (/opt/qemu-rhapsody, i8259 lenient-cascade patch). Sits between the nextstep station and the macos poster."
+    "notes": "Intel build under TCG on a station-specific QEMU (/opt/qemu-museum-2, i8259 lenient-cascade patch). Sits between the nextstep station and the macos poster."
   },
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu @ kernel-hive (11.0.2 + fast-poll), built to /opt/qemu-rhapsody (i8259 lenient-cascade patch)"
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-2 (docs/lab/MUSEUM-QEMU.md)"
   },
   "ui": "desktop",
   "notes": [
@@ -189,7 +189,7 @@
       "deviceSetId": "rhapsody-dr2-tcg-p2-cirrus-tulip-1024x768",
       "launcher": "streamhost/stations/rhapsody/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/rhapsody/station.env.fixture",
-      "binary": "/opt/qemu-rhapsody/bin/qemu-system-i386",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-i386",
       "machine": "pc-i440fx-11.0",
       "accel": "tcg",
       "cpu": "pentium2",
@@ -197,7 +197,7 @@
       "smp": 1,
       "vga": "cirrus",
       "deviceSetSummary": [
-        "/opt/qemu-rhapsody/bin/qemu-system-i386",
+        "/opt/qemu-museum-2/bin/qemu-system-i386",
         "-name streamhost-rhapsody",
         "-accel tcg -m 64 -smp 1",
         "-machine pc-i440fx-11.0 -cpu pentium2",
