@@ -1,0 +1,10 @@
+pref("browser.startup.homepage", "http://c3700/");
+pref("startup.homepage_override_url", "");
+pref("browser.startup.homepage_override.mstone", "ignore");
+pref("browser.startup.homepage_override.1", false);
+pref("update_notifications.enabled", false);
+pref("browser.search.suggest.enabled", false);
+pref("network.proxy.type", 0);
+pref("network.dns.disableIPv6", true);
+pref("print.postscript.print_command", "lp -dhpm477");
+pref("print.postscript.paper_size", "A4");

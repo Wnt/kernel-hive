@@ -10,3 +10,5 @@
 - **MVS 3.8j:** the scroll bar is gone and the letters are larger.
 - **DEC PDP-1:** no line of keys, no card and no menu on the round tube. The keys stand on a new paper guide of five pages,
   and on a phone the names of the four tapes are on the second page of the typewriter's keyboard.
+  The console and the typewriter's paper have left the tube too: in the 3D hall the computer types on the paper of its own
+  typewriter, and C takes you to its real console, where 43 switches and 6 levers work.

@@ -159,6 +159,9 @@ const POSTER_INDEX = {
   "hpuxvue": {
     "hero": "/posters/hpuxvue/desktop.webp"
   },
+  "indigo2": {
+    "hero": "/posters/indigo2/desktop.webp"
+  },
   "indyr4400": {
     "hero": "/posters/indyr4400/desktop.webp"
   },

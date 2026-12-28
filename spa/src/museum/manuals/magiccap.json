@@ -3,116 +3,82 @@
   "subtitle": "General Magic, 1995",
   "pages": [
     {
-      "heading": "A desk in your hand",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "This was made for a small communicator with a touch screen, ten years too early. Your pointer is the finger. The room is the menu: touch a thing once to use it."
+          "p": "A desk in the window Magic Cap. It was drawn for a handheld computer without a mouse, so one click on a thing uses it."
+        },
+        {
+          "task": "Write in the notebook"
         },
         {
           "steps": [
-            "Click the datebook on the desk.",
-            "Click the desk, at the bottom left, to come back.",
-            "Click the notebook. Click the keyboard at the bottom and type a note. The small x closes the keyboard."
+            "Click the notebook, the pad of lined paper on the desk.",
+            "Type Hello.",
+            "Click the small desk at the bottom left of the window to go back."
           ]
         },
         {
-          "keys": [
-            [
-              "Telephone",
-              "Calls"
-            ],
-            [
-              "Name cards",
-              "The address book"
-            ],
-            [
-              "Postcard",
-              "Writes a message"
-            ],
-            [
-              "Notebook",
-              "Notes and drawings"
-            ],
-            [
-              "Datebook",
-              "The calendar"
-            ],
-            [
-              "Clock",
-              "The time, and the month"
-            ]
-          ]
+          "done": "The notebook keeps your words. Click it again to see them."
         },
         {
-          "note": "If the telephone says that the communications hardware is not installed, close the message. It has nobody to talk to, but the fax does: see page 3."
+          "note": "Stuck? Click the small desk at the bottom left of the window. Is the window gone? Click Magic Cap at the very bottom of the screen."
         }
       ]
     },
     {
-      "heading": "Out of the room",
+      "heading": "Let a lemon walk on a page",
       "blocks": [
         {
-          "p": "The pointing hand at the top right leads to the Hallway, with doors to other rooms. Along the bottom edge lie your tools:"
+          "p": "Begin at the desk: click the small desk at the bottom left of the window."
         },
         {
-          "keys": [
-            [
-              "Desk",
-              "Back to your desk"
-            ],
-            [
-              "Stamp",
-              "Little pictures to stick on"
-            ],
-            [
-              "Lamp",
-              "Commands for what you see"
-            ],
-            [
-              "Tote bag",
-              "Carries things between rooms"
-            ],
-            [
-              "Tools",
-              "Pencils to draw with"
-            ],
-            [
-              "Keyboard",
-              "Letters to touch"
-            ],
-            [
-              "?",
-              "At the top left: help"
-            ]
+          "steps": [
+            "Click the notebook on the desk.",
+            "Click the rubber stamp at the bottom, second from the left. The window Stamps opens.",
+            "In that window click ANIMATIONS, at the right.",
+            "Click the lemon."
           ]
         },
         {
-          "p": "Open the postcard, choose who it is for and click accept. Then click the stamp and pick one: it lands on the card. Two messages wait in the In box."
-        },
-        {
-          "note": "If the window is closed, double-click the Magic Cap icon behind it, and click OK when it speaks of the modem. Do not open a DOS window: it spoils the picture."
+          "done": "The lemon walks on the spot, on your page, and never stops."
         }
       ]
     },
     {
-      "heading": "Send a fax",
+      "heading": "Walk out into the town",
       "blocks": [
         {
-          "p": "This museum has a telephone exchange of its own, and this desk is on it. It can call the office printer and the other computers with a fax, and nobody else."
+          "p": "Begin at the desk: click the small desk at the bottom left of the window."
         },
         {
           "steps": [
-            "Click the postcard on the desk.",
-            "Choose HP Printer or one of the computers, and click accept.",
-            "Type your message, then click send.",
-            "Go to the machine you wrote to and see your card."
+            "Click the pointing hand at the top right, beside the word Hallway. You stand in a corridor.",
+            "Click the hand again, now beside Downtown. You are out in the street."
           ]
         },
         {
-          "p": "Others can fax this machine at 555-0197. When the call is over, wait a minute, then click Inbox at the bottom of the screen."
+          "done": "The word at the top left is Downtown. The small desk at the bottom left takes you home."
+        }
+      ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        {
+          "p": "Begin at the desk: click the small desk at the bottom left of the window."
         },
         {
-          "note": "The printer has this number in its phone book. Its Fax button asks to be set up: say No, then press the open book."
+          "steps": [
+            "Click the postcard with a pen on the desk.",
+            "In the list click HP Printer, then the button accept.",
+            "Click below Dear HP Printer, and write your message.",
+            "Click send at the top right."
+          ]
+        },
+        {
+          "done": "The box Sending fax goes away after half a minute. A little later your card lies in the big printer in this room."
         }
       ]
     }

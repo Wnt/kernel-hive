@@ -22,7 +22,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54236,
-      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. No network. Reset is loadvm golden; a warm restart from the guest is not tried."
+      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. On the retronet at 10.99.0.212 (its own GMAC, DHCP). Reset is loadvm golden; a warm restart from the guest is not tried."
     }
   },
   "render": {
@@ -102,7 +102,7 @@
         "--env-append-file",
         "$T/g5/station.env.fixture"
       ],
-      "deviceSetId": "g5-u3-k2-970fx2-1680x1050x32-usbtablet",
+      "deviceSetId": "g5-u3-k2-970fx2-1680x1050x32-usbtablet-gmac",
       "launcher": "streamhost/stations/g5/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/g5/station.env.fixture",
       "binary": "/opt/qemu-g5/bin/qemu-system-ppc64",
@@ -120,7 +120,7 @@
         "-g 1680x1050x32",
         "-display dbus,p2p=on,audiodev=snd0",
         "-global macio-newworld.audiodev=snd0",
-        "-nic none",
+        "-netdev tap,ifname=g5rn0 -net nic,model=sungem (the K2 GMAC, retronet, DHCP reservation)",
         "-device usb-tablet,bus=usb-bus.1",
         "-rtc base=2005-06-01T10:00:00,clock=vm",
         "-drive file=$D/disk.qcow2 on sata.0, then file=$D/nvram.qcow2,if=mtd",
@@ -141,7 +141,7 @@
     "snapshot": "golden",
     "mouse": "VERIFIED",
     "keyboard": "VERIFIED",
-    "fixture": "Quiet Mac OS X 10.4 Tiger Aqua desktop at 1680x1050 (Power Mac G5 with two processors under TCG, 1024 MB): no window open, Macintosh HD top right, the Dock along the bottom with Finder, Dashboard, TextEdit, Preview, AbiWord, VLC, NetHack, SuperTux, Calculator, Terminal, System Preferences and iTunes, cursor parked at (840,525). Account 'Visitor'/'visitor', no password. Sleep and screen saver Never, software update manual, no network."
+    "fixture": "Quiet Mac OS X 10.4 Tiger Aqua desktop at 1680x1050 (Power Mac G5 with two processors under TCG, 1024 MB): iChat's Buddy List top right, no other window, Macintosh HD top right, the Dock along the bottom with Finder, Safari, iChat, Dashboard, TextEdit, Preview, AbiWord, VLC, NetHack, SuperTux, Calculator, Terminal, System Preferences and iTunes, Finder in front, cursor parked at (840,525). iChat is captured signed out; the login item 'Sign In' waits for the gateway and signs it in within half a minute of a restore. Account 'Visitor'/'visitor', no password. Sleep and screen saver Never, software update manual."
   },
   "spa": {
     "archetypeId": "apple-studio",
@@ -161,6 +161,8 @@
     "accent": "#9AA3AD",
     "eraSoftware": [
       "iTunes",
+      "Safari",
+      "iChat AV",
       "Dashboard",
       "AbiWord",
       "NetHack",
@@ -173,10 +175,10 @@
     "iconicApps": [
       "iTunes",
       "Dashboard",
-      "AbiWord",
-      "Terminal"
+      "Safari",
+      "iChat AV"
     ],
-    "blurb": "A 64-bit Mac in an aluminium tower that breathes through its whole front. This one has two processors and runs Mac OS X 10.4 Tiger of 2005. Press F12 for the Dashboard, write a page in TextEdit, or play SuperTux. Programs open slowly: allow about fifteen seconds.",
+    "blurb": "A 64-bit Mac in an aluminium tower that breathes through its whole front. This one has two processors and runs Mac OS X 10.4 Tiger of 2005. Browse the museum's old web in Safari, chat with HiveBot in iChat, press F12 for the Dashboard, or print a page: it comes out of the museum's HP printer. Programs open slowly: allow about fifteen seconds.",
     "notes": "See docs/guests/g5.md. No 3D graphics card. The music in iTunes was synthesised for the museum."
   },
   "emulator": {
@@ -187,10 +189,24 @@
   },
   "ui": "desktop",
   "network": {
-    "status": "none",
-    "note": "No network card: -nic none."
+    "status": "host-only",
+    "note": "The machine's own GMAC (sungem) on a guarded tap of vmbr-rn, DHCP by reservation, no default route. Every name resolves to the retronet gateway."
   },
   "notes": [
-    "The 3D hall has had the exact model g5 since 2026-12. Listed since 2026-12-27."
-  ]
+    "The 3D hall has had the exact model g5 since 2026-12. Listed since 2026-12-27.",
+    "2026-12-27: retronet, Safari, iChat AV and printing to hpm477. docs/lab/retronet/STATION-g5.md"
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.212",
+    "addressing": "dhcp",
+    "link": "tap g5rn0 on vmbr-rn",
+    "guard": "G5RN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-g5.md"
+  }
 }

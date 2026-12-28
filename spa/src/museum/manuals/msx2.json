@@ -1,135 +1,55 @@
 {
   "title": "Philips NMS 8250",
-  "subtitle": "MSX2, MSX-BASIC 2.1",
+  "subtitle": "An MSX2 home computer with disk drives",
   "pages": [
     {
-      "heading": "Ok",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "MSX was a promise: many makers, one standard, the same programs. Ok means that BASIC waits for you. Enter ends a line."
-        },
-        {
-          "type": [
-            "PRINT 2+2",
-            "BEEP",
-            "PLAY \"CDEFGAB\"",
-            "COLOR 15,8"
-          ]
-        },
-        {
-          "p": "The machine beeps, plays a scale, and paints the screen red. COLOR 15,4,4 makes it blue again."
-        },
-        {
-          "keys": [
-            [
-              "Left+right Ctrl",
-              "Ctrl+STOP: stops a program"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "Arrow keys",
-              "Edit a line; then Enter"
-            ],
-            [
-              "LIST",
-              "Shows your program"
-            ],
-            [
-              "NEW",
-              "Forgets it"
-            ],
-            [
-              "SCREEN 0",
-              "The text screen"
-            ]
-          ]
-        }
+        { "p": "Ok and a white square mean that the computer waits. You type a line and press Enter, and it answers below." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+        ] },
+        { "done": "The number 4 stands under your line, and then Ok again." },
+        { "note": "Stuck? Press Enter. After a line with a mistake the computer says Syntax error, and then Ok: type the line once more." }
       ]
     },
     {
-      "heading": "A letter and a drawing",
+      "heading": "Change the colours",
       "blocks": [
-        {
-          "p": "The disk in the drive holds two programs. Compor is Philips' own word processor. Start it, wait for the ruler, and write:"
-        },
-        {
-          "type": [
-            "RUN\"COMPOR.BAS\""
-          ]
-        },
-        {
-          "p": "F5 shows its commands. To leave it, press Restore in the museum's menu. Then start Aackodraw & Paint, by Ben Kokx. It takes about half a minute; when its menu is there, press Esc for the drawing screen."
-        },
-        {
-          "type": [
-            "RUN\"DRAWPAIN.BAS\""
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Arrow keys",
-              "Move the pencil"
-            ],
-            [
-              "C, then Space",
-              "The middle of a circle"
-            ],
-            [
-              "Arrow, then Space",
-              "Its edge: the circle is drawn"
-            ],
-            [
-              "L, then Space",
-              "The start of a line"
-            ],
-            [
-              "Arrow, then Space",
-              "Its end"
-            ],
-            [
-              "Right Ctrl",
-              "STOP: puts the tool away"
-            ],
-            [
-              "Esc",
-              "The menu, and back"
-            ]
-          ]
-        },
-        {
-          "note": "Press one key at a time, and hold an arrow key down for a long way."
-        }
+        { "p": "The first number is the colour of the letters, the second that of the screen, the third that of the border." },
+        { "steps": [
+          "Type the line below and press Enter.",
+          "Type it again with other numbers, from 2 to 14, in place of the 8s."
+        ] },
+        { "type": ["COLOR 15,8,8"] },
+        { "done": "With 15,8,8 the whole screen is red." },
+        { "note": "COLOR 15,4,4 brings the blue back." }
       ]
     },
     {
-      "heading": "Sunset over the sea",
+      "heading": "Fill the screen with balls",
       "blocks": [
-        {
-          "type": [
-            "20 SCREEN 5:COLOR 15,9,1:CLS",
-            "30 COLOR=(9,7,3,1)",
-            "40 CIRCLE(128,110),46,11:PAINT(128,100),11",
-            "50 LINE(0,110)-(255,211),4,BF",
-            "60 FOR Y=116 TO 206 STEP 10",
-            "70 W=(Y-100)/2:LINE(128-W,Y)-(128+W,Y),11",
-            "80 NEXT Y",
-            "90 OPEN \"GRP:\" AS #1:PRESET(84,20)",
-            "100 PRINT #1,\"MSX2 SUNSET\"",
-            "110 IF INKEY$=\"\" GOTO 110",
-            "120 COLOR=NEW:COLOR 15,4,4",
-            "RUN"
-          ]
-        },
-        {
-          "p": "A sun sinks into the water, in an orange mixed by line 30. Press any key to return."
-        },
-        {
-          "note": "Syntax error in 40? Type line 40 again."
-        }
+        { "p": "The computer keeps numbered lines until you type RUN. Type signs as on your own keyboard." },
+        { "steps": [
+          "Type the lines below. Press Enter after each one."
+        ] },
+        { "type": ["NEW", "10 SCREEN 5:COLOR 15,1,1:CLS", "20 X=RND(1)*255:Y=RND(1)*190", "30 C=2+RND(1)*13", "40 CIRCLE(X,Y),20,C:PAINT(X,Y),C,C", "50 IF INKEY$=\"\" GOTO 20", "RUN"] },
+        { "done": "Coloured balls cover the black screen, one after another." },
+        { "keys": [["Enter", "Stops the balls. Ok comes back"], ["COLOR 15,4,4", "With Enter: brings the blue back"]] },
+        { "note": "Does it say error in 40? Type line 40 again and press Enter, then RUN." }
+      ]
+    },
+    {
+      "heading": "Write a letter",
+      "blocks": [
+        { "p": "Do this page last: we found no way back to the other pages. The disk holds Compor, a program for writing." },
+        { "steps": [
+          "Type the line below and press Enter. Wait about 20 seconds.",
+          "A ruler comes at the top of a black page. Type your letter below it."
+        ] },
+        { "type": ["RUN\"COMPOR.BAS\""] },
+        { "done": "Your words stand under the ruler. Enter begins a new line." }
       ]
     }
   ]

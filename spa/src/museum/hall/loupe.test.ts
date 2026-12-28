@@ -29,4 +29,16 @@ describe('the picture enlarged by hand', () => {
     expect(loupe.zoom).toBe(1);
     expect(steps).toBeGreaterThan(10);
   });
+
+  it('goes to the top of an enlarged page, also from further down on it', () => {
+    const loupe = new Loupe();
+    loupe.away(2);
+    while (loupe.update(1 / 60));
+    expect([loupe.zoom, loupe.x, loupe.y]).toEqual([2, 0.5, 0.25]);
+    loupe.enlarge(1, { box, from: [100, 700], to: [100, 100] });
+    expect(loupe.y).toBeCloseTo(0.625);
+    loupe.away(2);
+    while (loupe.update(1 / 60));
+    expect(loupe.y).toBe(0.25);
+  });
 });

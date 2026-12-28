@@ -268,10 +268,11 @@ export class Bundle {
   hold(camera: PerspectiveCamera, [across, down]: number[] = [0, 0]) {
     if (!this.open || !this.group.parent) return;
     const tall = 2 * FAR * Math.tan((camera.fov * Math.PI) / 360);
+    // At some machines nothing is seen as near as FAR.
+    const far = Math.max(1, (camera.near * 1.3) / FAR);
     if (this.aside) {
       // The picture is moved aside to make room for them, which they are not; up, over a
-      // keyboard of the page, they go with it. At some machines nothing is seen as near as FAR.
-      const far = Math.max(1, (camera.near * 1.3) / FAR);
+      // keyboard of the page, they go with it.
       const wide = tall * camera.aspect;
       const scale = Math.min((wide * Math.abs(this.aside) * 0.93) / WIDE, (tall * (1 - 2 * down) * 0.94) / HIGH);
       this.desk.scale.setScalar(far * scale);
@@ -287,8 +288,11 @@ export class Bundle {
     const { right, below } = this.beside ?? { right: 0, below: 0 };
     this.under = fits(0, below) > fits(2 * right, 0);
     const scale = this.under ? fits(0, below) : fits(2 * right, 0);
-    this.desk.scale.setScalar(scale);
-    this.desk.position.set(0, this.under ? (scale * below) / 2 : 0, -FAR);
+    // Over a machine in use they lie in the middle of the page, wherever its picture is moved to; enlarged (loupe.ts), it is moved no further.
+    const enlarged = camera.view ? camera.view.fullHeight / camera.view.height : 1;
+    this.desk.scale.setScalar(scale * far);
+    this.desk.position.set((across / enlarged) * tall * camera.aspect * far, ((this.under ? (scale * below) / 2 : 0) - (down / enlarged) * tall) * far, -FAR * far);
+    this.dark.position.z = -FAR * far - 0.3;
     this.dark.material.opacity = 0.78 * smooth(this.shown);
     this.place(camera);
   }

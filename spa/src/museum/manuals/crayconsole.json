@@ -3,40 +3,51 @@
   "subtitle": "I/O Subsystem, kernel console",
   "pages": [
     {
-      "heading": "The computers behind the computer",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "Smaller processors start the Cray and serve its disks. This is the console of the first. There is no prompt: the cursor waits on an empty line."
-        },
-        {
-          "type": [
-            "HELP",
-            "CONFIG"
-          ]
-        },
-        {
-          "p": "CONFIG draws what hangs on each channel. AMPEX 80 is the terminal in front of you, and CRAY 50MB is the way to the big machine."
-        }
+        { "p": "The lines with which the big Cray was started; the word error in them does no harm. The white block at the bottom left waits for you. Turn on Caps Lock: it wants capital letters." },
+        { "task": "Ask for the time" },
+        { "steps": [
+          "Type GETIME, with one T in the middle, and press Enter."
+        ] },
+        { "done": "The machine answers with its date and time, such as 12/28/86 00:06:35. Its year is 1986." },
+        { "keys": [["Backspace", "Takes a letter back"]] },
+        { "note": "Stuck? INVALID COMMAND means a typing slip or small letters. Type the line again, in capitals." }
       ]
     },
     {
-      "heading": "How it was started",
+      "heading": "See what is plugged into the Cray",
       "blocks": [
-        {
-          "p": "START COS_117 DEADSTART loaded the system into the Cray, and STATION opened the terminal on the other desk. Both were typed here."
-        },
-        {
-          "type": [
-            "GETIME",
-            "FSTAT"
-          ]
-        },
-        {
-          "p": "You see the clock and the files the machine starts from. JMANDEL is a job: run it from the other desk."
-        },
-        {
-          "note": "Resetting this console starts the whole Cray again, unless somebody is working at the other desk. It takes about 40 seconds and is worth watching."
-        }
+        { "p": "Begin at the white block at the bottom left, with capital letters. It takes a line whatever stands above it." },
+        { "steps": [
+          "Type CONFIG and press Enter. A table of numbered plugs fills the screen.",
+          "Find *47 AMPEX 80. That is the screen in front of you, marked with a star.",
+          "Find CRAY 50MB at 20 and 21. That is the way to the big machine."
+        ] },
+        { "done": "The table has the title IOP-0 CONFIGURATION, and the white block waits below it." }
+      ]
+    },
+    {
+      "heading": "List the files the Cray starts from",
+      "blocks": [
+        { "p": "Begin at the white block at the bottom left, with capital letters. It takes a line whatever stands above it." },
+        { "steps": [
+          "Type FSTAT and press Enter. A list with names, dates and sizes comes.",
+          "Find COS_117: the system that runs in the Cray now.",
+          "Find JMANDEL: a job that draws a picture. One starts it at the Cray's other screen, not here."
+        ] },
+        { "done": "The last line says FSTAT COMPLETE." }
+      ]
+    },
+    {
+      "heading": "Ask what a word does",
+      "blocks": [
+        { "p": "Begin at the white block at the bottom left, with capital letters. It takes a line whatever stands above it. CONFIG is one of the words this screen knows." },
+        { "steps": [
+          "Type HELP CONFIG with a space between, and press Enter."
+        ] },
+        { "done": "The screen says: Display the IOP configuration. An IOP is one of the small computers that serve the Cray." },
+        { "note": "Try HELP GETIME in the same way. INVALID COMMAND? Type the line again, in capitals." }
       ]
     }
   ]

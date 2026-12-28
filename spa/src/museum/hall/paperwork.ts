@@ -25,6 +25,8 @@ const MOST = 4096;
 const RUN_OUT = 4;
 /** A console types so many lines a second, or faster when much is waiting, and is drawn anew so often. */
 const [LINES_S, CATCH_UP_S, DRAW_S] = [6, 4, 0.2];
+/** So long a sheet falls into its tray. */
+const FALL_S = 0.5;
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flat = (picture: CanvasTexture) => {
   picture.colorSpace = SRGBColorSpace;
@@ -50,11 +52,19 @@ export function grownBy(old: string[], now: string[]): number {
   return now.length;
 }
 
+/** Seconds that a console takes for so many lines (`move` below). */
+const typingTime = (lines: number) => {
+  const many = LINES_S * CATCH_UP_S;
+  return Math.min(lines, many) / LINES_S + CATCH_UP_S * Math.log(Math.max(1, lines / many));
+};
+
 /** One printer's paper. */
 abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
   protected machine: HallMachine | null = null;
   protected leaves: Leaf[] = [];
   protected id = '';
+  /** Seconds that the printer still works, for those who hear it (useMachinePrints.ts). */
+  protected works = 0;
 
   constructor(readonly printer: Printer, protected exact: ExactModels, protected redraw: () => void) {}
 
@@ -64,7 +74,17 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
   protected abstract get picture(): Texture | ((own: Texture) => Texture) | null;
   abstract show(id: string, printed: Printout, fresh: boolean): void;
   /** True while paper moves for somebody to see. Lines that are typed on it are only drawn anew. */
-  abstract update(dt: number): boolean;
+  protected abstract move(dt: number): boolean;
+
+  update(dt: number): boolean {
+    this.works = Math.max(0, this.works - dt);
+    return this.move(dt);
+  }
+
+  /** Where the printer stands that prints now; null when it is at rest. */
+  get printing(): Vector3 | null {
+    return this.works > 0 && this.sheet ? new Box3().setFromObject(this.sheet).getCenter(new Vector3()) : null;
+  }
 
   protected get seen() { return this.sheet !== null && inSight(this.sheet); }
   /** The machine was started anew: what it printed is gone. */
@@ -182,7 +202,10 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     const old = this.roll;
     if (this.away) this.roll = null;
     this.leaves = this.leavesOf(id, blocks, files);
+    this.works = 0;
     this.roll = printer.kind === 'roll' ? this.runOut(blocks, printer, fresh && !still()) : this.lie(blocks[blocks.length - 1]);
+    // Whoever wants no motion still hears it.
+    if (fresh) this.works = printer.kind === 'roll' ? (this.roll.long - printer.out) / (printer.speed * 100) : FALL_S;
     pictures?.forEach((picture) => picture.close());
     this.place();
     this.offer();
@@ -232,7 +255,7 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     picture.offset.set(0, this.top(this.roll, this.printer) / long);
   }
 
-  update(dt: number): boolean {
+  protected move(dt: number): boolean {
     const { roll, printer } = this;
     if (!roll || printer.kind !== 'roll' || roll.at >= roll.long) return false;
     roll.at = Math.min(roll.long, roll.at + printer.speed * 100 * dt);
@@ -242,7 +265,7 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
 
   clear() {
     const { roll } = this;
-    [this.roll, this.leaves] = [null, []];
+    [this.roll, this.leaves, this.works] = [null, [], 0];
     this.offer();
     roll?.picture.dispose();
   }
@@ -330,12 +353,13 @@ class ConsolePaper extends Paper<ConsolePrinter> {
     this.lines = lines;
     this.fed = was + grown - lines.length;
     this.typed = fresh && !still() ? Math.max(0, lines.length - grown - waiting) : lines.length;
+    if (fresh) this.works = typingTime(still() ? grown : lines.length - this.typed);
     this.leaves = this.leavesOf(id, blocksOf(printed, this.printer.form));
     this.type();
     this.offer();
   }
 
-  update(dt: number): boolean {
+  protected move(dt: number): boolean {
     const left = this.lines.length - this.typed;
     if (left <= 0) return false;
     this.typed = Math.min(this.lines.length, this.typed + Math.max(LINES_S, left / CATCH_UP_S) * dt);
@@ -348,7 +372,7 @@ class ConsolePaper extends Paper<ConsolePrinter> {
   }
 
   clear() {
-    [this.lines, this.leaves, this.typed] = [[], [], 0];
+    [this.lines, this.leaves, this.typed, this.works] = [[], [], 0, 0];
     this.offer();
     this.made?.picture.dispose();
     this.made = null;
@@ -373,6 +397,9 @@ export class Paperwork {
   show(station: string, id: string, printed: Printout, fresh: boolean) { this.of(station)?.show(id, printed, fresh); }
 
   clear(station: string) { this.of(station)?.clear(); }
+
+  /** Where a station's printer stands while it prints. */
+  printing(station: string) { return this.of(station)?.printing ?? null; }
 
   take(machine: HallMachine | null): boolean {
     return machine !== null && this.papers.some((paper) => paper.take(machine, this.lend, paper.printer.kind === 'console'));

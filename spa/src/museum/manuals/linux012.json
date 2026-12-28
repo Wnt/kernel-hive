@@ -3,90 +3,71 @@
   "subtitle": "January 1992",
   "pages": [
     {
-      "heading": "Four months old",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "This is Linux before it was famous: a kernel by one student in Helsinki and a handful of borrowed tools. You are root, the administrator, and already logged in. The prompt is [/usr/root]#."
+          "p": "Grey lines. The last one is [/usr/root]# and a small blinking line: there you type orders to the computer. Press Enter after each, and read the answer."
         },
         {
-          "type": [
-            "ls /",
-            "ls /usr/bin",
-            "ls /bin"
+          "task": "Let it speak, and see its programs"
+        },
+        {
+          "steps": [
+            "Type echo Hello, visitor and press Enter.",
+            "Type ls /usr/bin and press Enter. The / is the slash key."
           ]
         },
         {
-          "p": "The second list is nearly every command there is. The third is shorter still: only mkswap, sh and vi."
+          "done": "First it says your words back. Then it lists nearly all the programs it has: 27 of them."
         },
         {
-          "keys": [
-            [
-              "Ctrl+C",
-              "Stops a command"
-            ],
-            [
-              "Ctrl+D",
-              "End of what you are typing"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ]
-          ]
+          "note": "Stuck? Hold Ctrl and press C. In the writing program press Esc, type :q! and press Enter. Then [/usr/root]# comes back."
         }
       ]
     },
     {
-      "heading": "Write a file",
+      "heading": "Write a letter",
       "blocks": [
         {
-          "p": "CAT copies what you type into a file. Finish with Ctrl+D on a line of its own."
-        },
-        {
-          "type": [
-            "cat > /tmp/note",
-            "hello from the museum"
-          ]
+          "p": "The writing program is called vi. Begin where [/usr/root]# is the last line."
         },
         {
           "steps": [
-            "Press Ctrl+D.",
-            "Read it back, search it with GREP, then remove it:"
+            "Type vi /tmp/letter and press Enter. An empty page comes, with signs ~ at the left.",
+            "Press the letter i. Now you can write. Enter begins a new line.",
+            "Finished? Press Esc. Type :wq and press Enter.",
+            "Type cat /tmp/letter and press Enter."
+          ]
+        },
+        {
+          "done": "Your letter appears on the screen."
+        },
+        {
+          "note": "In vi, Backspace takes a letter away, but it stays on the screen until you type over it."
+        }
+      ]
+    },
+    {
+      "heading": "Work out the table of seven",
+      "blocks": [
+        {
+          "p": "A short order can repeat itself. Begin where [/usr/root]# is the last line."
+        },
+        {
+          "steps": [
+            "Type the line below exactly, with its spaces, and press Enter."
           ]
         },
         {
           "type": [
-            "cat /tmp/note",
-            "grep museum /tmp/note",
-            "rm /tmp/note"
+            "for i in 1 2 3 4 5; do echo $[i*7]; done"
           ]
         },
         {
-          "keys": [
-            [
-              "cat file",
-              "Shows a file"
-            ],
-            [
-              "more file",
-              "Shows it page by page; q leaves"
-            ],
-            [
-              "head file",
-              "Its first lines"
-            ],
-            [
-              "cd /  and  pwd",
-              "Move about; where am I"
-            ],
-            [
-              "vi file",
-              "The editor; :q! leaves it"
-            ]
-          ]
+          "done": "Five lines come: 7, 14, 21, 28 and 35."
         },
         {
-          "note": "The disk is almost full, so keep your notes short. There is no network and no man page."
+          "note": "A line with > or an error came? Hold Ctrl and press C, and type it again."
         }
       ]
     }

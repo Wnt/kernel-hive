@@ -45,7 +45,7 @@ rm -f "$R/qmp.sock" "$R/serial.sock" "$R/qemu.pid"
 nohup qemu-system-i386 \
   -name streamhost-win311-rig \
   -accel tcg -m 64 -smp 1 \
-  -machine pc-i440fx-11.0 -cpu pentium \
+  -machine pc-i440fx-11.0,vmport=on -cpu pentium \
   -bios "$BIOS" \
   -rtc base=localtime \
   -boot c \

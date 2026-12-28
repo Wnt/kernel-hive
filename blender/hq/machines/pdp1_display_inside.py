@@ -176,6 +176,7 @@ def supplies(k):
 
 def open_kit(a, arts):
     kit = pdp1.build(a, arts)
+    kit["groups"]["typewriter"] += kit["pages"]  # nothing is typed on it here
     c = op.closed(kit, "desk", "display", "typewriter", "cables")
     for o in c.pop("cables"):  # the leads over the floor belong to the computer; the light pen's own stays
         if o.name.split(".")[0] == "penlead":
@@ -214,7 +215,7 @@ def open_kit(a, arts):
     return {
         "parts": parts,
         "steps": STEPS,
-        "replaces": ["desk", "display", "typewriter"],
+        "replaces": ["desk", "display", "typewriter", "paper"],
         "cables": [],
         "at": (0, 0, 0),
     }

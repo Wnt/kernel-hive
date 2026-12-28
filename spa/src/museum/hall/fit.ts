@@ -13,8 +13,9 @@ const WHOLE: Part = [0, 0, 1, 1];
 const CUT: Record<string, Part> = {
   // Text or a menu to the very edge, on a tube whose picture runs on behind its bezel: all of it in sight.
   svi328cpm: [-0.032, -0.032, 1.064, 1.064], star: [-0.032, -0.032, 1.064, 1.064], amiga: [-0.012, -0.012, 1.024, 1.024],
-  // GEOS stands inside a black border, whose outermost dots a real set hides behind the bezel.
-  c64: [0.05, 0.05, 0.9, 0.9],
+  // GEOS stands inside a black border, higher above and below than at the sides. As with the height knob
+  // of a real set, the same narrow rim is left all around.
+  c64: [0.05, 0.095, 0.9, 0.8],
 };
 
 /** How much wider than high the glass is. */
@@ -30,6 +31,14 @@ const GLASS: Record<string, number> = {
  *  of the glass one takes. The dd60A's manual (82100010, page 4-2) has the raster square with its
  *  corners just at the edge of the tube, so nothing drawn on it is cut off by the round glass. */
 const PAIR: Record<string, number> = { cdc6600: 0.71 };
+
+/** Machines that know only black and white, and draw lines one dot thin on white: with fewer dots on the
+ *  glass than in the picture such a line is all but gone. This gives it its ink back; white stays white. */
+const INK: Record<string, number> = { star: 2.5, symbolics: 2.5, daybreak: 2.5, perq: 2.5, medley: 2 };
+
+/** The same on a coloured screen, whose greys and colours must stay as they are: only what is darker than
+ *  a light grey around it is darkened, as the letters of a menu are. */
+const COLOURED_INK: Record<string, number> = { indigo2: 3 };
 
 type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement | HTMLVideoElement;
 
@@ -51,12 +60,25 @@ export function partOn(id: string, picture: Texture | null | undefined, name = '
   return wider > 1 ? [0, (1 - wider) / 2, 1, wider] : [(1 - 1 / wider) / 2, 0, 1 / wider, 1];
 }
 
-const fadedPast = (at: string) => `
+const fadedPast = (at: string, inside = 0) => `
 #ifdef USE_EMISSIVEMAP
-  // Fades over the one pixel past the edge: a hard cut climbs a bright picture's side in steps.
+  // Fades over one pixel: a hard cut climbs a bright picture's side in steps. That pixel is the one past
+  // the edge, or some way inside it where the picture goes on with another thing that would shine through.
   vec2 pastEdge = (abs(${at} - 0.5) - 0.5) / max(fwidth(${at}), vec2(1e-6));
-  vec2 shown = clamp(1.0 - pastEdge, 0.0, 1.0);
+  vec2 shown = clamp(${(1 - inside).toFixed(1)} - pastEdge, 0.0, 1.0);
   totalEmissiveRadiance *= shown.x * shown.y;
+#endif`;
+
+/** The picture around a point is the same one, eight times coarser. */
+const inkOnGrey = (ink: number) => `
+#ifdef USE_EMISSIVEMAP
+  vec4 around = texture2D(emissiveMap, vEmissiveMapUv, 3.0);
+  #ifdef DECODE_VIDEO_TEXTURE_EMISSIVE
+    around = sRGBTransferEOTF(around);
+  #endif
+  vec3 hues = max(abs(emissiveColor.rgb - emissiveColor.gbr), abs(around.rgb - around.gbr));
+  float onGrey = smoothstep(0.2, 0.4, around.g) * (1.0 - smoothstep(0.05, 0.15, max(hues.r, max(hues.g, hues.b))));
+  totalEmissiveRadiance *= mix(1.0, pow(min(1.0, (emissiveColor.g + 0.01) / (around.g + 0.01)), ${ink.toFixed(2)}), onGrey);
 #endif`;
 
 /** Each half of the picture on its own tube, around the tube's middle. */
@@ -75,11 +97,16 @@ const within = ([left, top, width, height]: Part) => (
 /** Leaves the glass dark where the picture ends, rather than drawing its edge out. */
 export function darkOutside(material: MeshStandardMaterial, id = '', area?: Part) {
   const share = PAIR[id];
-  const lit = share ? onPair(share) : `#include <emissivemap_fragment>${fadedPast(area ? within(area) : 'vEmissiveMapUv')}`;
+  const [ink, coloured] = [INK[id], COLOURED_INK[id]];
+  const inked = ink ? `
+#ifdef USE_EMISSIVEMAP
+  totalEmissiveRadiance = emissive * pow(emissiveColor.rgb, vec3(${ink.toFixed(2)}));
+#endif` : coloured ? inkOnGrey(coloured) : '';
+  const lit = share ? onPair(share) : `#include <emissivemap_fragment>${inked}${area ? fadedPast(within(area), 3) : fadedPast('vEmissiveMapUv')}`;
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', lit);
   };
-  material.customProgramCacheKey = () => (share ? `dark outside, a pair of ${share}` : `dark outside${area ? ` ${area.join(' ')}` : ''}`);
+  material.customProgramCacheKey = () => (share ? `dark outside, a pair of ${share}` : `dark${ink ? ` ink ${ink}` : ''}${coloured ? ` coloured ink ${coloured}` : ''} outside${area ? ` ${area.join(' ')}` : ''}`);
 }
 
 /** As bright as a lamp may be in smooth glass. A flat panel that leans back mirrors the one above

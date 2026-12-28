@@ -147,21 +147,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Machines of this family also ran the first Connection Machines, which had no console of their own. And on 15 March 1985 the company registered symbolics.com, the first name on the internet that ends in .com.',
     ],
   },
-  indigo2: {
-    short: 'SGI’s desktop workstation of 1993, in its first, teal case.',
-    facts: [
-      ['Year', '1993'],
-      ['Maker', 'Silicon Graphics'],
-      ['Processor', 'MIPS R4000, R4400 or R4600; later R8000 and R10000'],
-      ['Graphics', 'Here XZ; later the IMPACT boards'],
-      ['System', 'IRIX'],
-    ],
-    story: [
-      'The Indigo2 stood between the small Indy and SGI’s cabinets: a case for the desk with room for larger graphics boards.',
-      'The first ones were teal, like this. The later models with IMPACT graphics came in purple. In 1997 SGI brought out the Octane, which stands in this museum too.',
-      'Behind the door in the front are the drives, and everything inside can be reached once the top is off.',
-    ],
-  },
   crayt3e: {
     short: 'Hundreds of processors in two tall cabinets, cooled by liquid that comes through red and blue hoses.',
     facts: [
@@ -261,24 +246,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Dots can form letters or a drawing, so it was a plotter as well. Gould’s advertisement of 1973 promised twice the speed of any other printer and plotter for small computers.',
       'Cray’s manual of 1984 names a Gould 5000, or a similar one from Calcomp, among the devices of the I/O Subsystem. That is why it stands here, next to the operators’ terminals.',
       'It works. What the CRAY here prints comes out of it, and you can take the paper in hand. Send it the job JMANDEL from the operator station, and a picture of the Mandelbrot set lies here a few seconds later.',
-    ],
-  },
-  voyager: {
-    short: 'A whole Sun workstation behind a flat colour screen. It had no fan and could run on a battery.',
-    facts: [
-      ['Year', '1994'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processor', 'microSPARC II at 60 MHz'],
-      ['Memory', '16 MB, up to 80 MB'],
-      ['Screen', '12-inch colour panel, 1024 x 768'],
-      ['Weight', '13 pounds, 5.9 kg'],
-      ['Price', '14,999 dollars with the colour panel'],
-      ['System', 'Solaris 2.3'],
-    ],
-    story: [
-      'In March 1994 a Unix workstation was a box under a heavy picture tube. Sun put all of it behind a flat panel, on a third of the desk space of its SPARCstation 10, with Ethernet, SCSI, ISDN and stereo sound still on board. An infrared port on the front edge was meant for the pocket computers of the day.',
-      'Sun sold it both as a quiet desktop machine and as one to carry from place to place: there was a case for it, and a lithium-ion battery that was promised to last two hours. PC Week tried one that spring and called it “more of a luggable than a laptop”, too large to be used on an aeroplane.',
-      'A flat screen on a small foot with the computer behind it became an ordinary sight on desks about ten years later.',
     ],
   },
   onyx2: {

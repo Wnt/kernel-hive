@@ -14,6 +14,7 @@ import { deviceDrawingFor } from '../ui/device/deviceRegistry';
 import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import { boardFor } from './board';
 import MachineKeyboard from './board/MachineKeyboard';
+import ManualReader from './ManualReader';
 import type { Hall } from './hall/engine';
 import { useGuideAside } from './guideAside';
 import { pressButton } from './buttonKeys';
@@ -69,6 +70,8 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   /** A few buttons under a tall screen are large enough as they are. */
   const turnable = Boolean(drawing && !drawing.parts && !drawing.buttons);
   const { hand: guideHand, ...guide } = useGuideAside(hall, part, vm.id);
+  /** Something has the page to itself: the keys and the fingers are not the machine's. */
+  const covered = paused || guide.over;
   const directTouch = drawing?.touch === 'stream';
   const live = phase === 'live';
   // A copy that was taken back is over at once; behind the wall it may yet become the visitor's.
@@ -108,10 +111,10 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
   const { controller, trackpadRef } = fingers;
   const armed = fingers.badge.armMode === 'right-click';
 
-  const latest = useRef({ control, live, onInput, onLeave, onFull, noteInput, paused });
+  const latest = useRef({ control, live, onInput, onLeave, onFull, noteInput, paused: covered });
   useEffect(() => {
     controlRef.current = control;
-    latest.current = { control, live, onInput, onLeave, onFull, noteInput, paused };
+    latest.current = { control, live, onInput, onLeave, onFull, noteInput, paused: covered };
   });
 
   useEffect(() => {
@@ -131,7 +134,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       hand: { at: (at) => hall.touch.at(part, vm.id, at), click: (id) => {
         hall.touch.click(part, vm.id, id);
         pressButton(vm.id, id, latest.current.control);
-      } },
+      }, nearer: (id, at) => hall.nearer(part, vm.id, id, at) },
       keys,
       guide: guideHand,
     }));
@@ -177,54 +180,63 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
 
   return (
     <section aria-label={`Using ${vm.displayName}`}>
-      {pointed && fingers.trackpadMode && !pointerRel && (
+      {pointed && fingers.trackpadMode && !pointerRel && !guide.over && (
         <SeatCursor hall={hall} control={control} cursorRef={fingers.cursorRef} heldRef={fingers.heldRef} />
       )}
       <div ref={buttons} className="museum-corner">
-        {touch && pointed && !directTouch && (
-          <button
-            {...LOCAL_KEYS}
-            type="button"
-            className="museum-icon"
-            aria-label="Right-click with the next tap"
-            aria-pressed={armed}
-            onClick={() => fingers.setArm(armed ? 'none' : 'right-click')}
-          >
-            <Icon name="right" />
+        {guide.over ? (
+          <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Close the guide" title="Close the guide" onClick={guide.putAway}>
+            <Icon name="close" />
           </button>
+        ) : (
+          <>
+            {touch && pointed && !directTouch && (
+              <button
+                {...LOCAL_KEYS}
+                type="button"
+                className="museum-icon"
+                aria-label="Right-click with the next tap"
+                aria-pressed={armed}
+                onClick={() => fingers.setArm(armed ? 'none' : 'right-click')}
+              >
+                <Icon name="right" />
+              </button>
+            )}
+            {touch && turnable && keyed && (
+              <button
+                {...LOCAL_KEYS}
+                type="button"
+                className="museum-icon museum-turn"
+                aria-label="Turn the machine on its side"
+                aria-pressed={turned}
+                onClick={() => setTurned(!turned)}
+              >
+                <Icon name="turn" />
+              </button>
+            )}
+            {touch && !keyed && !keyboard && (
+              <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Keyboard" onClick={() => setKeyboard(true)}>
+                <Icon name="keyboard" />
+              </button>
+            )}
+            {guide.offered && (
+              <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Guide" title="Guide" aria-pressed={guide.shown} onClick={() => guide.toggle(!guide.shown)}>
+                <Icon name="guide" />
+              </button>
+            )}
+            <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Full page" title="Full page" onClick={onFull}>
+              <Icon name="full" />
+            </button>
+          </>
         )}
-        {touch && turnable && keyed && (
-          <button
-            {...LOCAL_KEYS}
-            type="button"
-            className="museum-icon museum-turn"
-            aria-label="Turn the machine on its side"
-            aria-pressed={turned}
-            onClick={() => setTurned(!turned)}
-          >
-            <Icon name="turn" />
-          </button>
-        )}
-        {touch && !keyed && !keyboard && (
-          <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Keyboard" onClick={() => setKeyboard(true)}>
-            <Icon name="keyboard" />
-          </button>
-        )}
-        {guide.offered && (
-          <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Guide" title="Guide" aria-pressed={guide.shown} onClick={() => guide.toggle(!guide.shown)}>
-            <Icon name="guide" />
-          </button>
-        )}
-        <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Full page" title="Full page" onClick={onFull}>
-          <Icon name="full" />
-        </button>
       </div>
+      {guide.over && <ManualReader hall={hall} canvas={canvas} part={part} station={vm.id} onLeave={guide.putAway} />}
       {guide.words && <p className="museum-heard" aria-live="polite">{guide.words}</p>}
       {holding && <p className="museum-pill museum-hold" style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}>Hold to step back</p>}
       {!paused && <TurnNotice turn={turn} name={vm.displayName} />}
-      {!holding && !paused && !turn.blocked && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
+      {!holding && !covered && !turn.blocked && <Waiting phase={phase} onRetry={onRetry ?? reconnectNow} />}
       {keyboard && (
-        <div ref={keys} className="museum-seat-keys" onPointerDownCapture={() => { if (live) onInput?.(); }}>
+        <div ref={keys} className="museum-seat-keys" style={guide.over ? { visibility: 'hidden' } : undefined} onPointerDownCapture={() => { if (live) onInput?.(); }}>
           {board ? <MachineKeyboard board={board} control={control} onClose={() => setKeyboard(false)} />
             : <OnScreenKeyboard handle={control} osId={vm.id} variant="sheet" onRequestClose={() => setKeyboard(false)} />}
         </div>

@@ -19,10 +19,12 @@ mod capture;
 mod cert;
 mod clock;
 mod config;
+mod disk_lamps;
 mod display_text;
 mod drive_ingress;
 mod drives;
 mod encode;
+mod guest_x11;
 mod idle;
 mod input;
 mod input_telemetry;
@@ -237,6 +239,7 @@ async fn main() -> Result<()> {
         lamps::install(&cfg.qmp_sock, cap.main_conn.clone());
     } else {
         lamps::install_registers();
+        disk_lamps::install();
     }
     // Before the pauser: IdlePauser::new keeps session bookkeeping alive for it.
     auto_reset::install_from_env(&cfg.tile);

@@ -3,69 +3,56 @@
   "subtitle": "Alto Executive, Xerox PARC",
   "pages": [
     {
-      "heading": "The first personal workstation",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The > at the top is the Alto Executive, waiting for the name of a program. There is no log-in. Capital or small letters both work, and the mouse has three buttons."
-        },
-        {
-          "steps": [
-            "Click the screen.",
-            "Type a question mark, without Enter, to see what is on the disk. At More? press Space.",
-            "Then start the word processor, and give it half a minute:"
-          ]
-        },
-        {
-          "type": [
-            "bravo"
-          ]
-        },
-        {
-          "note": "Do not start Laurel, the mail program. It waits for an office network that is gone, and there is no way back."
-        }
+        { "p": "A sheet with a few lines on it. The lowest sign > waits for the name of a program. Type the name and press Enter. Small letters will do." },
+        { "task": "Start Bravo, the word processor" },
+        { "steps": [
+          "Type bravo and press Enter. Wait: it takes about half a minute."
+        ] },
+        { "done": "The screen changes. Its top line now begins with the word READY, over a black bar." },
+        { "keys": [["Backspace", "Takes a letter back"]] },
+        { "note": "Stuck? The machine answers There is no subsystem named? You mistyped the name: type it again after the new >." }
       ]
     },
     {
-      "heading": "Bravo and Draw",
+      "heading": "Write a line",
       "blocks": [
-        {
-          "p": "Bravo, from 1974, was the first word processor to show the page as it would print. Commands are single letters: press I to insert, type your sentence, then press Esc to finish."
-        },
-        {
-          "keys": [
-            [
-              "Left button",
-              "Selects one character"
-            ],
-            [
-              "Middle button",
-              "Selects a whole word"
-            ],
-            [
-              "Right button",
-              "Stretches the selection"
-            ],
-            [
-              "I",
-              "Insert text"
-            ],
-            [
-              "Esc",
-              "Ends the insertion"
-            ]
-          ]
-        },
-        {
-          "p": "The disk also holds a drawing program. Its tools are the little pictures down the left edge. For a curve, click a few points with the left button, then press Esc."
-        },
-        {
-          "type": [
-            "draw"
-          ]
-        },
-        {
-          "note": "To go from one program to the other, use Reset: the Executive returns."
-        }
+        { "p": "First start Bravo, as page 1 tells. Always press the letter i before you write. Without it, Bravo takes each letter for an order." },
+        { "steps": [
+          "Press the i key, without Shift or Enter. The top line now begins with INSERT.",
+          "Type Hello from the Alto.",
+          "Press Esc. This ends the writing."
+        ] },
+        { "done": "Your line stands under the black bar, underlined, and the top line begins with READY again." },
+        { "note": "Does it say Illegal command - Hit DEL to continue? You typed without I. Press the Delete key (Del, not Backspace), and then i." }
+      ]
+    },
+    {
+      "heading": "Make a word bold",
+      "blocks": [
+        { "p": "Begin in Bravo with a line that you wrote, as page 2 tells. The top line must begin with READY." },
+        { "steps": [
+          "Click the first letter of a word with the left mouse button.",
+          "Click the last letter of the same word with the right button. Now only this word is underlined.",
+          "Press L, for look, and then B, for bold. No Shift, no Enter."
+        ] },
+        { "done": "The word stands there in bold letters." },
+        { "keys": [["D", "Deletes what is underlined"], ["U", "Takes the last order back"]] }
+      ]
+    },
+    {
+      "heading": "Draw a curve",
+      "blocks": [
+        { "p": "Do this page last, and stay in the drawing. The keys that leave it, Ctrl+Q and Enter, can close this whole web page on some computers." },
+        { "steps": [
+          "In Bravo with READY at the top? Press Q, Enter, and Y if it asks. Your text goes.",
+          "At the sign > type draw and press Enter. In ten seconds an empty square comes.",
+          "With the left button, click four places in the square, like a wave. Each gets a cross.",
+          "Press Esc."
+        ] },
+        { "done": "A smooth curve runs through your crosses. Click new places and press Esc for the next one." },
+        { "note": "For thicker lines, first click one of the slanted lines at the top left." }
       ]
     }
   ]
