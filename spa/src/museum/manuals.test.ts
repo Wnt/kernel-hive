@@ -26,7 +26,6 @@ const OLD = new Set<string>([
   'debian22',
   'dragon32',
   'fmtowns',
-  'freebsd411',
   'freedos',
   'its',
   'kc854',
