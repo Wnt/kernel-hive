@@ -1584,7 +1584,8 @@ emit ps2m80 \
   --tile ps2m80 --udp 54154 --x11 --x11-display :154 --capture shm --pointer \
   abs --input-backend viceptr --audio on --fps 60 --x11-runtime-file \
   "$T/ps2m80/x11-runtime.sh" --aux-file "$T/vice-native/us-layout.keysyms" \
-  --env-append-file "$T/ps2m80/station.env.fixture"
+  --aux-file "$T/ps2m80/rn-tapnet.sh" --env-append-file \
+  "$T/ps2m80/station.env.fixture"
 
 # p5550q (slot 250): IBM System p5 550Q's stand-in, AIX 5.3 / CDE on LEMU pseries, TCG. Hidden.
 emit p5550q \
