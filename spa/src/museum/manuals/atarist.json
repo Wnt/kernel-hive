@@ -13,7 +13,7 @@
           "Move with the arrow keys: eat the dots and keep away from the ghost."
         ] },
         { "done": "The number after Score at the top grows with each dot." },
-        { "note": "Stuck, or enough? Point at File at the top and click Quit. The desk comes back." }
+        { "note": "Stuck? Or played enough? Point at File at the top and click Quit. The desk comes back." }
       ]
     },
     {
