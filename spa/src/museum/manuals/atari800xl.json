@@ -5,23 +5,23 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "The programs on the disk. Each guide page starts here. We found no way back to this list, so read on and choose one page." },
-        { "task": "Fly up a river" },
+        { "p": "The programs on the disk, one on each line. The arrow keys move the bright bar, and Enter starts the program under it." },
+        { "task": "Write a letter" },
         { "steps": [
-          "Press the down arrow until the bright bar is on RIVRRAID.XEX, and press Enter.",
-          "When you see a river, press F1.",
-          "Press an arrow, and your plane flies. Left and right steer, up is faster, the left Alt shoots."
+          "See that the bar is on LASTWORD.XEX, and press Enter.",
+          "Wait until a ruler stands at the top. Error 130 below it does no harm.",
+          "Type your letter. Backspace rubs out."
         ] },
-        { "done": "You fly between the banks. Fly over FUEL to fill the tank." },
-        { "note": "Stuck? F1 begins a new game." }
+        { "done": "Your letter stands under the ruler, in small letters." },
+        { "note": "Stuck? Press F5 (on some laptops Fn and F5). In half a minute the list of programs is back." }
       ]
     },
     {
       "heading": "Draw a picture",
       "blocks": [
-        { "p": "Start at the list of programs. A joystick guided this drawing program. Your arrow keys and left Alt take its place." },
+        { "p": "Start at the list of programs. F5 brings it back. Your arrow keys and left Alt are the joystick." },
         { "steps": [
-          "Press the down arrow until the bar is on MICROPNT.XEX, and press Enter.",
+          "Press the arrows until the bar is on MICROPNT.XEX, and press Enter.",
           "Wait for MICRO-PAINTER. Press F1, which is the START key here, and then Enter.",
           "Press F2 until D (draw) stands in the top left corner. The small cross is your pen.",
           "Hold the left Alt down and press the arrows."
@@ -33,9 +33,9 @@
     {
       "heading": "Look for enemies in space",
       "blocks": [
-        { "p": "Start at the list of programs. Star Raiders was the game for which people bought an Atari." },
+        { "p": "Start at the list of programs. F5 brings it back. Star Raiders was the game for which people bought an Atari." },
         { "steps": [
-          "Press the down arrow until the bar is on STARRAID.XEX, and press Enter.",
+          "Press the arrows until the bar is on STARRAID.XEX, and press Enter.",
           "At the big picture press F1. Wait until STAR RAIDERS stands among the stars, and press F1 again.",
           "Turn your ship with the arrows. The left Alt shoots."
         ] },
@@ -44,15 +44,16 @@
       ]
     },
     {
-      "heading": "Write a letter",
+      "heading": "Fly up a river",
       "blocks": [
-        { "p": "Start at the list of programs. The Last Word writes with 80 letters on a line." },
+        { "p": "Do this page last: from this game F5 does not lead back to the list. Start at the list of programs." },
         { "steps": [
-          "See that the bar is on LASTWORD.XEX (the up arrow takes it there). Press Enter.",
-          "Wait until a ruler stands at the top. Error 130 below it does no harm.",
-          "Type your letter. Enter begins a new line. Backspace rubs out."
+          "Press the arrows until the bar is on RIVRRAID.XEX, and press Enter.",
+          "When you see a river, press F1.",
+          "Press an arrow, and your plane flies. Left and right steer, up is faster, the left Alt shoots."
         ] },
-        { "done": "Your letter stands under the ruler, in small letters." }
+        { "done": "You fly between the banks. Fly over FUEL to fill the tank." },
+        { "note": "F1 begins a new game." }
       ]
     }
   ]
