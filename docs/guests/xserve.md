@@ -3,9 +3,9 @@
 An Apple Xserve G4 with Mac OS X Server 10.5 Leopard (9A581) on QEMU `mac99` under TCG.
 
 - Slot / UDP: `243` / `54243`
-- Machine: `-machine mac99,via=pmu -cpu 7455 -m 1536`, 1024x768x32, renamed `RackMac1,2` by the `boot-command`
+- Machine: `-machine mac99,via=pmu -cpu 7455 -m 1536`, 1680x1050x32, renamed `RackMac1,2` by the `boot-command`
 - Input: USB keyboard of the machine; `usb-tablet`, absolute, corrected by the daemon
-- Network: a `sungem` card on an empty hub. Nothing leaves the process
+- Network: a `sungem` card on the retronet; web, iChat and printing, and what may pass: [`STATION-xserve.md`](../lab/retronet/STATION-xserve.md)
 - Sound: none
 - Reset: `loadvm golden`; checkpoint in `disk.qcow2`
 - Binary: `/opt/qemu-g4cube`, the package of [g4cube](g4cube.md)
@@ -20,7 +20,7 @@ QEMU calls its Mac `PowerMac3,1` at 450 MHz. The installer of 10.5 wants 867 MHz
 
 ## The pointer
 
-Leopard maps the middle 85 per cent of the tablet onto the whole screen. The daemon sends `0.85 x + 77` and `0.85 y + 58`
+Leopard maps the middle 85 per cent of the tablet onto the whole screen. The daemon sends `0.85 x + 126` and `0.85 y + 79`
 (`SH_CURSOR_SCALE`, `SH_CURSOR_OFF_X`, `SH_CURSOR_OFF_Y`).
 
 ## The disk
@@ -50,9 +50,12 @@ see `LOCAL-CHANGES.md` in the station folder.
 
 ## Speed
 
-Measured on the box on 2026-12-27 at a host load of 8 to 10, in per cent of one core: opening scene 31 to 44 once settled, one core in full
-for the first minutes of use. Memory 0.6 to 1.1 GB. Restore under 2 s. Safari and Terminal wait hidden in the checkpoint, because their
+These figures are of the earlier checkpoint at 1024x768, measured on the box on 2026-12-27 at a host load of 8 to 10, in per cent of one core: opening scene 31 to 44 once settled, one core in full
+for the first minutes of use. Memory 0.6 to 1.1 GB. Restore under 2 s. Safari and Terminal run without a window in the checkpoint, because their
 first start takes 30 s and more. Choosing a person in Workgroup Manager takes 30 to 60 s.
 
 Server Admin shows a busy wheel that never stops, and drawing it costs about a quarter of a core. So Workgroup Manager covers it in the
 checkpoint. The checkpoint is taken after 03:20 guest time, past the nightly maintenance of 03:15.
+
+On an Apple silicon Mac, one run each, at 1680x1050: idle 16 per cent of a core with the wheel covered, 23 with it in view. At 1024x768 it was
+19 with the wheel in view. A restore takes 0.5 s.

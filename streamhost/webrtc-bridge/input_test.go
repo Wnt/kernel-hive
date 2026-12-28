@@ -103,6 +103,71 @@ func TestForwardInputDialsHandshakeAndFrames(t *testing.T) {
 	}
 }
 
+type closedChannel chan struct{}
+
+func (c closedChannel) Close() error { close(c); return nil }
+
+func (c closedChannel) wait(t *testing.T) {
+	t.Helper()
+	select {
+	case <-c:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the input channel stayed open")
+	}
+}
+
+// A daemon that goes away (a reset that restarts it) must be told to the browser
+// at once: its channels close although the visitor does nothing.
+func TestDaemonGoneClosesTheInputChannels(t *testing.T) {
+	p := &platform{inputDir: t.TempDir()}
+	s := &peerSession{hub: &hub{tile: "c64", platform: p}}
+	ln, err := net.Listen("unix", p.inputSocketPath("c64"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	rel, reliable := make(closedChannel), make(closedChannel)
+	s.addInputChannel(rel)
+	s.addInputChannel(reliable)
+	s.forwardInput(inputChannelReliable, []byte("/wt/1.n.sig"))
+	conn, err := ln.Accept()
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-reliable:
+		t.Fatal("the channel closed while the daemon was there")
+	case <-time.After(50 * time.Millisecond):
+	}
+	_ = conn.Close()
+	rel.wait(t)
+	reliable.wait(t)
+
+	late := make(closedChannel)
+	s.addInputChannel(late)
+	late.wait(t)
+}
+
+// The peer's own end is no loss: nothing is left to tell.
+func TestClosingThePeerLeavesItsChannels(t *testing.T) {
+	p := &platform{inputDir: t.TempDir()}
+	s := &peerSession{hub: &hub{tile: "c64", platform: p}}
+	ln, err := net.Listen("unix", p.inputSocketPath("c64"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	ch := make(closedChannel)
+	s.addInputChannel(ch)
+	s.forwardInput(inputChannelReliable, []byte("/wt/1.n.sig"))
+	s.closeInput()
+	select {
+	case <-ch:
+		t.Fatal("closed by the peer's own end")
+	case <-time.After(50 * time.Millisecond):
+	}
+}
+
 func TestForwardInputMissingSocketIsInert(t *testing.T) {
 	p := &platform{inputDir: filepath.Join(t.TempDir(), "nope")}
 	h := &hub{tile: "win311", platform: p}

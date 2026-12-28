@@ -37,7 +37,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54243,
-      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. Network card on an empty hub. Reset is loadvm golden; a warm restart from the guest hangs."
+      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.215 (sungem, static); the port passes a short list of traffic only. Reset is loadvm golden; a warm restart from the guest hangs."
     }
   },
   "render": {
@@ -64,8 +64,8 @@
       "device": "usb-tablet",
       "scale": 0.85,
       "offset": [
-        77,
-        58
+        126,
+        79
       ]
     },
     "slot": 243
@@ -102,9 +102,9 @@
         "--cursor-scale",
         "0.85",
         "--cursor-off-x",
-        "77",
+        "126",
         "--cursor-off-y",
-        "58",
+        "79",
         "--audio",
         "off",
         "--fps",
@@ -114,7 +114,7 @@
         "--env-append-file",
         "$T/xserve/station.env.fixture"
       ],
-      "deviceSetId": "xserve-mac99-pmu-7455-1024x768x32-sungem-usbtablet",
+      "deviceSetId": "xserve-mac99-pmu-7455-1680x1050x32-sungem-rn-usbtablet",
       "launcher": "streamhost/stations/xserve/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/xserve/station.env.fixture",
       "binary": "/opt/qemu-g4cube/bin/qemu-system-ppc",
@@ -129,9 +129,9 @@
         "-name streamhost-xserve",
         "-accel tcg,tb-size=512 -m 1536",
         "-machine mac99,via=pmu -cpu 7455",
-        "-g 1024x768x32",
+        "-g 1680x1050x32",
         "-display dbus,p2p=on",
-        "-nic hubport,hubid=0,model=sungem (nothing else on the hub)",
+        "-netdev tap,ifname=xservern0 -device sungem (retronet, 10.99.0.215 beside the server's own 192.168.10.2)",
         "-device usb-tablet",
         "-rtc base=utc,clock=vm",
         "-prom-env boot-command: names the machine RackMac1,2",
@@ -153,7 +153,7 @@
     "snapshot": "golden",
     "mouse": "VERIFIED",
     "keyboard": "VERIFIED",
-    "fixture": "Mac OS X Server 10.5 Leopard at 1024x768 (Xserve G4 as mac99 under TCG, 1536 MB): Workgroup Manager in front with Emma Carter chosen, Server Admin behind it, Safari and Terminal running but hidden, the Dock along the bottom, cursor parked at (560,645). Both administration programs are signed in as a limited operator. Sleep and screen saver off, software update manual, no way out to any network."
+    "fixture": "Mac OS X Server 10.5 Leopard at 1680x1050 (Xserve G4 as mac99 under TCG, 1536 MB): Workgroup Manager in front with nobody chosen, Server Admin behind it, iChat's Buddy List top right, Safari and Terminal running without a window, the Dock along the bottom, cursor parked at (1300,330). Both administration programs are signed in as a limited operator. iChat is captured signed out; the login item 'Sign In' waits for the gateway and signs it in within a minute of a restore. Sleep and screen saver off, software update manual."
   },
   "spa": {
     "archetypeId": "apple-studio",
@@ -177,6 +177,7 @@
       "Open Directory",
       "Apache",
       "Safari",
+      "iChat",
       "Terminal"
     ],
     "periodBrowser": "Safari 3",
@@ -186,7 +187,7 @@
       "Safari",
       "Terminal"
     ],
-    "blurb": "Apple's flat server for the rack, with Mac OS X Server 10.5 Leopard of 2007. You are the operator of a small print studio: look up its people in Workgroup Manager, and stop and start its chat server in Server Admin. It is slow: allow a minute or more for most steps.",
+    "blurb": "Apple's flat server for the rack, with Mac OS X Server 10.5 Leopard of 2007. You are the operator of a small print studio: look up its people in Workgroup Manager, and stop and start its chat server in Server Admin. Safari opens the museum's old web, iChat has HiveBot in its list, and Print leads to the museum's HP printer. It is slow: allow a minute or more for most steps.",
     "notes": "See docs/guests/xserve.md. The machine in the hall is the Intel model of 2008; the emulated one is an Xserve G4. The print studio is invented."
   },
   "emulator": {
@@ -197,10 +198,24 @@
   },
   "ui": "desktop",
   "network": {
-    "status": "none",
-    "note": "The network card is on an empty hub: no way out of the emulator."
+    "status": "host-only",
+    "note": "The machine's own GMAC (sungem) on a guarded tap of vmbr-rn, static second address, no default route. The port talks to the retronet gateway and the printer only, by a list of allowed traffic in the launcher."
   },
   "notes": [
-    "The disk is our own installation, licensed and private to the box."
-  ]
+    "The disk is our own installation, licensed and private to the box.",
+    "2026-12-28: 1680x1050; retronet, Safari, iChat and printing to hpm477. docs/lab/retronet/STATION-xserve.md"
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.215",
+    "addressing": "static",
+    "link": "tap xservern0 on vmbr-rn",
+    "guard": "XSERVERN-IN",
+    "joined": "2026-12-28",
+    "doc": "docs/lab/retronet/STATION-xserve.md"
+  }
 }

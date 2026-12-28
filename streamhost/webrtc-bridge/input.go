@@ -8,6 +8,7 @@ package main
 
 import (
 	"encoding/binary"
+	"io"
 	"log"
 	"net"
 	"path/filepath"
@@ -58,6 +59,10 @@ func (p *platform) inputSocketPath(tile string) string {
 // and writes one framed record. A missing socket (a station whose daemon has no
 // input listener — env-gated, or a pre-input daemon) latches inputDown so video
 // keeps flowing and the failure is logged once, not per message.
+//
+// The latch is for this peer's whole life: a daemon that has restarted wants a
+// fresh ticket, which only the browser can fetch. So the browser is told, by
+// closing its input channels (loseInput).
 func (s *peerSession) forwardInput(channel byte, data []byte) {
 	if len(data) > maxInputRecordBytes {
 		return
@@ -71,25 +76,62 @@ func (s *peerSession) forwardInput(channel byte, data []byte) {
 		path := s.hub.platform.inputSocketPath(s.hub.tile)
 		conn, err := net.Dial("unix", path)
 		if err != nil {
-			s.inputDown = true
+			s.loseInput()
 			log.Printf("webrtc-input: no daemon input socket tile=%s (%v); input dropped, video unaffected", s.hub.tile, err)
 			return
 		}
 		if _, err := conn.Write([]byte(inputFeedMagic)); err != nil {
 			_ = conn.Close()
-			s.inputDown = true
+			s.loseInput()
 			log.Printf("webrtc-input: handshake write failed tile=%s: %v", s.hub.tile, err)
 			return
 		}
 		s.inputConn = conn
+		go s.watchInput(conn)
 		log.Printf("webrtc-input: peer input connected tile=%s -> %s", s.hub.tile, path)
 	}
 	if _, err := s.inputConn.Write(encodeInputFrame(channel, data)); err != nil {
 		_ = s.inputConn.Close()
 		s.inputConn = nil
-		s.inputDown = true
+		s.loseInput()
 		log.Printf("webrtc-input: forward failed tile=%s: %v", s.hub.tile, err)
 	}
+}
+
+// watchInput notices the daemon's end of the input closing at once, not at the
+// visitor's next move. The daemon never writes here, so a read only ever ends.
+func (s *peerSession) watchInput(conn net.Conn) {
+	_, _ = io.Copy(io.Discard, conn)
+	s.inputMu.Lock()
+	defer s.inputMu.Unlock()
+	if s.inputConn != conn {
+		return // closed from this side
+	}
+	_ = conn.Close()
+	s.inputConn = nil
+	s.loseInput()
+	log.Printf("webrtc-input: daemon closed the input tile=%s", s.hub.tile)
+}
+
+// loseInput drops this peer's input for good and closes its input channels, from
+// which the browser learns that it has to connect anew. Call with inputMu held.
+func (s *peerSession) loseInput() {
+	s.inputDown = true
+	for _, dc := range s.inputChannels {
+		go func() { _ = dc.Close() }()
+	}
+	s.inputChannels = nil
+}
+
+// addInputChannel remembers a channel to close when the input is lost.
+func (s *peerSession) addInputChannel(dc io.Closer) {
+	s.inputMu.Lock()
+	defer s.inputMu.Unlock()
+	if s.inputDown {
+		go func() { _ = dc.Close() }()
+		return
+	}
+	s.inputChannels = append(s.inputChannels, dc)
 }
 
 func (s *peerSession) closeInput() {

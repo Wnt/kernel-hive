@@ -6,6 +6,7 @@ import {
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
 import { Bench } from './bench';
+import { BOARD_ROOM } from './board';
 import { BareTable, leaveOut } from './bare';
 import { faced } from './closest';
 import { TextureShelf } from './files';
@@ -141,7 +142,8 @@ export class Hall {
     }, () => this.redraw(), () => this.unzoom());
     this.glass = new Glass(this.exact, this.seat, this.camera, canvas, (at) => { this.castFrom(at); return this.ray; }, () => this.redraw());
     this.touch = new Touch(this.exact, (part, station) => this.machine(part, station), (at) => this.rayAt(at), () => this.redraw());
-    this.ground = new Ground(tour.parts);
+    // One walks round a board as round a table.
+    this.ground = new Ground(tour.parts, tour.floors, tour.boards.map(({ at }) => [...at, BOARD_ROOM]));
     this.visitor = new Visitor(this.ground);
     this.printers = new Printers(this.exact, this.ground, this.visitor, () => this.redraw(), () => events.onPrinterLeft?.());
     this.manuals = new Manuals(this.scene, this.exact, () => this.redraw());
@@ -295,10 +297,11 @@ export class Hall {
   /** Where on the page the screen of the machine in use is. */
   screenBox() { return this.seat.screenBox(this.camera, this.canvas.getBoundingClientRect()); }
 
-  get enlarged() { return this.loupe.zoom > 1.02; }
+  get zoomed() { return this.loupe.zoom; }
+  get enlarged() { return this.zoomed > 1.02; }
 
-  unzoom() {
-    this.loupe.away();
+  unzoom(to = 1) {
+    this.loupe.away(to);
     this.redraw();
   }
 

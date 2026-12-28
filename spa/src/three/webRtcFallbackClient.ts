@@ -9,6 +9,7 @@ import { isHushed, onHush } from './hush';
 import { flushNow, logClientEvent } from './clientDebug';
 import { waitForIceGathering } from './iceGathering';
 import { WebRtcFallbackInputClient, type FallbackInputSink } from './webRtcFallbackInput';
+import { fetchWebRtcSignal, InputLosses, renewTicket, ticketOf, type AnswerDocument, type WebRtcSignal } from './webRtcSignal';
 
 const PLAYOUT_DELAY_URI = 'http://www.webrtc.org/experiments/rtp-hdrext/playout-delay';
 const ICE_GATHER_TIMEOUT_MS = 12_000;
@@ -17,27 +18,6 @@ const DISCONNECTED_GRACE_MS = 1_500;
 const DECODE_STALL_MS = 6_000;
 const RECONNECT_BACKOFF_MS = [0, 500, 1_000, 2_000, 4_000, 8_000];
 const MAX_INITIAL_FAILURES = 6;
-
-interface WebRtcSignal {
-  offerUrl: string;
-  iceServers?: RTCIceServer[];
-  jitterBufferTargetMs?: number;
-}
-
-interface SignalDocument {
-  webrtc?: WebRtcSignal;
-  /** The session ticket the serving plane minted for this connect (the same
-   *  `/wt/<exp>.<nonce>.<sig>` the WebTransport client uses as its path). On the
-   *  fallback it becomes the first message on the reliable input channel so the
-   *  daemon can verify an unticketed peer cannot inject input (empty on a
-   *  keyless LAN station, where the daemon's ticket gate is inert). */
-  path?: string;
-}
-
-interface AnswerDocument {
-  type?: RTCSdpType;
-  sdp?: string;
-}
 
 type WebRtcFallbackMediaState =
   | 'connecting'
@@ -109,7 +89,9 @@ export class WebRtcFallbackClient {
   // ticket-first). The adapter is stable and always writes the CURRENT pair.
   private inputRel: RTCDataChannel | null = null;
   private inputReliable: RTCDataChannel | null = null;
+  private signalEndpoint = '';
   private ticketPath = '';
+  private readonly inputLosses = new InputLosses();
   private ticketSent = false;
   private inputAdapter: WebRtcFallbackInputClient | null = null;
   // The bridge's Opus track, played through a dedicated (unmuted) element so
@@ -153,9 +135,7 @@ export class WebRtcFallbackClient {
    * capability. Once configured, connection failures recover in-session and do
    * not reject this method after the initial signal fetch. */
   async connect(signalEndpoint: string): Promise<boolean> {
-    const signalRes = await fetch(signalEndpoint, { cache: 'no-store' });
-    if (!signalRes.ok) throw new Error(`signal ${signalRes.status}`);
-    const signalDoc = await signalRes.json() as SignalDocument;
+    const signalDoc = await fetchWebRtcSignal(signalEndpoint);
     const webRtc = signalDoc.webrtc;
     if (!webRtc?.offerUrl) return false;
     if (typeof RTCPeerConnection === 'undefined') {
@@ -163,7 +143,8 @@ export class WebRtcFallbackClient {
     }
 
     this.signal = webRtc;
-    this.ticketPath = typeof signalDoc.path === 'string' ? signalDoc.path : '';
+    this.signalEndpoint = signalEndpoint;
+    this.ticketPath = ticketOf(signalDoc);
     this.configured = true;
     this.snapshot.configured = true;
     this.snapshot.jitterBufferTargetMs = Math.max(0, webRtc.jitterBufferTargetMs ?? 15);
@@ -188,6 +169,11 @@ export class WebRtcFallbackClient {
     this.snapshot.mediaState = this.snapshot.reconnectAttempt > 0 ? 'reconnecting' : 'connecting';
     this.snapshot.lastError = '';
     this.emitState(true);
+    if (this.snapshot.reconnectCount > 0) {
+      const renewed = await renewTicket(this.signalEndpoint);
+      if (this.disposed || this.generation !== generation) return;
+      if (renewed && renewed !== 'refused') this.ticketPath = renewed.ticket;
+    }
 
     const pc = new RTCPeerConnection({
       iceServers: Array.isArray(webRtc.iceServers) ? webRtc.iceServers : [],
@@ -334,10 +320,23 @@ export class WebRtcFallbackClient {
       // Ticket FIRST (ordered channel): the daemon reads the leading frame as the
       // credential, everything after it as records. Sent even when empty (keyless
       // LAN station) — the daemon's gate is inert there but still expects it.
-      try { this.inputReliable?.send(this.ticketPath); this.ticketSent = true; } catch { /* raced closed */ }
+      try { this.inputReliable?.send(this.ticketPath); this.ticketSent = true; this.inputLosses.opened(); } catch { /* raced closed */ }
       logClientEvent('webrtc-input', `open label=input ticket=${this.ticketPath ? 'present' : 'none'}`);
     };
-    this.inputReliable.onclose = () => { this.ticketSent = false; logClientEvent('webrtc-input', 'close label=input'); };
+    this.inputReliable.onclose = () => {
+      this.ticketSent = false;
+      logClientEvent('webrtc-input', 'close label=input');
+      void this.inputLost(pc, generation);
+    };
+  }
+
+  /** The bridge closes the input when the machine's daemon goes, as in a reset
+   *  that restarts it. The picture comes back on the same peer; keys and mouse
+   *  need a new one. A visitor whose turn is over keeps the picture they have. */
+  private async inputLost(pc: RTCPeerConnection, generation: number) {
+    if (!this.isCurrent(pc, generation) || !this.inputLosses.worthAnother()) return;
+    if (await renewTicket(this.signalEndpoint) === 'refused') return;
+    if (this.isCurrent(pc, generation)) this.scheduleReconnect('input closed');
   }
 
   writeInputDatagram(b: Uint8Array) { // FallbackInputSink write side

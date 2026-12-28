@@ -10,6 +10,8 @@ export interface Asked {
   onStep: (by: number) => void;
   /** A press beside the papers, or Escape. */
   onBack: (byKey: boolean) => void;
+  /** The page is as wide as it should be, and is only moved up and down. */
+  scrolls: () => boolean;
 }
 
 /** Mouse, touch and keys of a paper guide in hand: the papers part of printerInput.ts. */
@@ -59,7 +61,7 @@ export function listenAtPapers(canvas: HTMLCanvasElement, hall: Hall, ask: () =>
     grip.far = Math.max(grip.far, Math.hypot(to[0] - grip.from[0], to[1] - grip.from[1]));
     if (grip.far <= CLICK_PX) return;
     // An enlarged page is moved about to be read; a whole one is drawn aside.
-    if (hall.enlarged) { hall.zoom(1, at, to); return; }
+    if (hall.enlarged) { hall.zoom(1, at, ask().scrolls() ? [at[0], to[1]] : to); return; }
     if (!grip.draws) held.grab(hall.rayAt(grip.from));
     grip.draws = true;
     held.drag(hall.rayAt(to));
@@ -90,7 +92,9 @@ export function listenAtPapers(canvas: HTMLCanvasElement, hall: Hall, ask: () =>
   }, { signal });
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
-    hall.zoom(wheelZoom(event), [event.clientX, event.clientY]);
+    const { clientX: x, clientY: y, ctrlKey, deltaY } = event;
+    if (!ctrlKey && ask().scrolls()) hall.zoom(1, [x, y], [x, y - deltaY]);
+    else hall.zoom(wheelZoom(event), [x, y]);
   }, { passive: false, signal });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
 

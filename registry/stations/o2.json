@@ -37,7 +37,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54234,
-      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's."
+      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.201 (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's."
     }
   },
   "render": {
@@ -128,6 +128,8 @@
         "$T/o2/kh-reset.sh",
         "--aux-file",
         "$T/o2/o2.keymap",
+        "--aux-file",
+        "$T/o2/rn-wire.py",
         "--env-append-file",
         "$T/o2/station.env.fixture"
       ],
@@ -135,6 +137,7 @@
         "streamhost/stations/o2/nspawn-inner.sh",
         "streamhost/stations/o2/kh-reset.sh",
         "streamhost/stations/o2/o2.keymap",
+        "streamhost/stations/o2/rn-wire.py",
         "streamhost/stations/o2/station.env.fixture"
       ]
     }
@@ -161,20 +164,22 @@
       "ElectroPaint",
       "the IRIX media player"
     ],
-    "periodBrowser": "Netscape Navigator / Communicator for IRIX",
+    "periodBrowser": "Mozilla 1.7 for IRIX",
     "iconicApps": [
       "Drive_Town, a textured town in OpenGL Performer",
       "ElectroPaint",
       "the SGI Toolchest",
-      "the O2Cam icons"
+      "the O2Cam icons",
+      "Mozilla on the museum’s web",
+      "Gaim, with HiveBot on its list"
     ],
-    "blurb": "SGI’s small workstation of 1996, the Indy’s successor. Processor, graphics and video share one memory, so a texture could be as large as the memory allowed. It has the 1600SW, a wide flat panel from a time when most desks had a glass tube. Double-click Drive_Town to drive through a textured town: hold the left button to speed up, steer with the pointer, and press Esc to leave. Here it draws about three pictures a second.",
+    "blurb": "SGI’s small workstation of 1996, the Indy’s successor. Processor, graphics and video share one memory, so a texture could be as large as the memory allowed. It has the 1600SW, a wide flat panel from a time when most desks had a glass tube. Double-click Drive_Town to drive through a textured town: hold the left button to speed up, steer with the pointer, and press Esc to leave. Here it draws about three pictures a second. Mozilla opens the museum’s own web of old pages, Gaim has HiveBot on its list, and what you print goes to the museum’s printer.",
     "notes": "See docs/guests/o2.md."
   },
   "emulator": {
     "family": "Iris",
-    "version": "techomancer/iris 97c9fff7 with Wnt/iris kh-native-2612 @ 40d13b40 merged in and scripts/o2/patches",
-    "source": "scripts/build-guests/emulators/build-iris-o2.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/o2.sh",
+    "version": "fork Wnt/iris, branch kernel-hive @ 15c8429f",
+    "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/o2.sh",
     "driver": "SGI O2 (o2_ip32)"
   },
   "ui": "desktop",
@@ -186,12 +191,25 @@
     "snapshot": null,
     "mouse": "PASS through a visitor's browser on the station, 2026-12-27: Desktop in the Toolchest opened its menu, icons opened on a double-click, the pointer steered the car in Drive_Town.",
     "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: hinv and ls typed in a Unix shell, and Esc closed the town.",
-    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1600x1024: the Toolchest upper left, a plain teal background, and down the right edge the microphone and camera icons and six demos with a blue cube."
+    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1600x1024: the Toolchest upper left, a plain teal background, and down the right edge the microphone and camera icons and six demos with a blue cube. Beside them are Web_Browser and Gaim, and Gaim’s buddy list with HiveBot is under the Toolchest."
   },
   "migrationExceptions": [],
   "network": {
-    "status": "none",
-    "note": "No network plane and no retronet: the machine’s Ethernet is switched off and the container has only a loopback."
+    "status": "host-only",
+    "note": "retronet: the O2's on-board Ethernet (MACE MAC-110, ec0) leaves the container as frames on a unix socket (Iris backend stream:unix), and rn-wire.py on the host carries them to the tap o2rn0 on vmbr-rn. The container keeps --private-network with only lo. Static 10.99.0.201/24 in the guest, no default route. docs/lab/retronet/STATION-o2.md"
+  },
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.201",
+    "addressing": "static",
+    "link": "tap o2rn0 on vmbr-rn",
+    "guard": "O2RN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-o2.md"
   },
   "notes": [
     "The 3D hall has had the exact model o2 since 2026-12. Listed since 2026-12-27. Left to the next hall round: take o2 out of LIT and EXHIBITS in spa/src/museum."

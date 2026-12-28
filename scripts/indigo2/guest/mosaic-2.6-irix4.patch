@@ -1,0 +1,269 @@
+NCSA Mosaic 2.6 for IRIX 4.0.5's own cc, and for the museum's web.
+
+Makefile: no WAIS, DTM or HDF. HTTP.c sends a Host header. HTMLformat.c lays a table out as plain
+text and pictures, a row to a line: drawn, the layout tables of later pages were empty boxes. gui-dialogs.c
+prints PostScript unless told otherwise.
+
+--- a/Makefile
++++ b/Makefile
+@@ -3,6 +3,8 @@
+ # You shouldn't need to touch any of the Makefiles in the various
+ # subdirectories if you configure this Makefile correctly.
+ 
++# The default configuration is for SGI IRIX 4.0.x.
++
+ # If you need to make serious changes to get Mosaic to compile on your
+ # platform, send context diffs to mosaic-x@ncsa.uiuc.edu.
+ 
+@@ -10,18 +12,18 @@
+ 
+ RANLIB = /bin/true
+ #### On non-SGI's, this should be ranlib.
+-RANLIB = ranlib
++# RANLIB = ranlib
+ 
+ CC = cc
+ #### On Sun's, this should be gcc (ANSI required).
+-CC = gcc
++# CC = gcc
+ 
+ 
+ #### For a few files in the source, some compilers may need to be kicked
+ #### in K&R mode.  E.g., on SGI's, -cckr does this.
+ knrflag = -cckr
+ #### On most systems, no flag is needed.
+-knrflag =
++# knrflag =
+ 
+ 
+ #### Random system configuration flags.
+@@ -35,7 +37,7 @@
+ #### For Convex whatever, do -DCONVEX
+ #### For SCO ODT 3.0, do -DSCO -DSVR4 -DMOTIF1_2
+ #### For Motorola SVR4, do -DSVR4 -DMOTOROLA -DMOTIF1_2
+-sysconfigflags = 
++sysconfigflags = -DMO_IRIX4 -Wf,-XNl5000
+ 
+ #### System libraries.
+ syslibs = -lPW -lsun -lmalloc
+@@ -44,9 +46,9 @@
+ #### For most other Motif platforms:
+ # syslibs = -lPW
+ #### For Sun's and Ultrix and HP and BSD/386:
+-syslibs =
++# syslibs =
+ #### For Sun's with no DNS:
+-#  syslibs = -lresolv
++# syslibs = -lresolv
+ #### For SCO ODT:
+ # syslibs = -lPW -lsocket -lmalloc
+ #### For Dell SVR4:
+@@ -72,7 +74,7 @@
+ #### X library locations.
+ xlibs = -lXm_s -lXmu -lXt_s -lX11_s
+ #### For Sun's (at least running stock X/Motif as installed on our machines):
+-xlibs = /usr/lib/libXm.a /usr/lib/libXmu.a /usr/lib/libXt.a /usr/lib/libXext.a /usr/lib/libX11.a -lm
++# xlibs = /usr/lib/libXm.a /usr/lib/libXmu.a /usr/lib/libXt.a /usr/lib/libXext.a /usr/lib/libX11.a -lm
+ #### For HP-UX 8.00:
+ # xlibs = -L/usr/lib/Motif1.1 -lXm -L/usr/lib/X11R4 -lXmu -lXt -lX11
+ #### For HP-UX 9.01: The X11R5 libraries are here on our systems
+@@ -110,24 +112,22 @@
+ #### If your platform is not one of the above, then either do not compile
+ #### with HDF/DTM support or try hacking libdtm/makefile.
+ 
+-#dtmmachtype = sun
++#dtmmachtype = sgi
+ #dtmdirs = libdtm libnet
+ #dtmlibs = ../libnet/libnet.a ../libdtm/libdtm.a
+ #dtmflags = -DHAVE_DTM -I.. -I../libnet
+-hdfdir = /hdf2/scratch/sxu/4.0b1_SunOS
+-hdflibs = $(hdfdir)/lib/libnetcdf.a $(hdfdir)/lib/libdf.a
+-hdfflags = -DHAVE_HDF -DHDF -I$(hdfdir)/include
++#hdfdir = /hdf2/scratch/sxu/4.0b1_IRIX_4.0
++#hdflibs = $(hdfdir)/lib/libnetcdf.a.old $(hdfdir)/lib/libdf.a.old
++#hdfflags = -DHAVE_HDF -DHDF -I$(hdfdir)/include
+ 
+-
+ #### JPEG SUPPORT
+ #### For inline JPEG support, the following should be defined:
+ #### The library used is Independent JPEG Group (IJG's) 5.0a.
+ 
+-jpegdir = /X11/mosaic/libjpeg/sun4
++jpegdir = /usr/people/guest/src/jpeg
+ jpeglibs = $(jpegdir)/libjpeg.a
+ jpegflags = -I$(jpegdir) -DHAVE_JPEG
+ 
+-
+ #### DIRECT WAIS SUPPORT
+ 
+ #### If you want to have Mosaic be able to communicate directly with
+@@ -143,12 +143,13 @@
+ 
+ #### -lm is required for freeWAIS 0.1, as ceil() is used.
+ 
+-waisroot = /X11/mosaic/freeWAIS-0.202-sun
+-waisflags = -DDIRECT_WAIS -I$(waisroot)/ir
+-waislibdir = $(waisroot)/bin
+-waislibs = $(waislibdir)/inv.a $(waislibdir)/wais.a $(waislibdir)/libftw.a -lm
++waisroot =
++waisflags =
++waislibdir =
++waislibs =
+ 
+ 
++
+ #### PEM/PGP SUPPORT
+ ####
+ #### PEM stands for Privacy Enhanced Mail.
+@@ -171,6 +172,7 @@
+ # PEM_FLAG = -DPEM_AUTH
+ 
+ 
++
+ #### Customization flags:
+ #### . If you want Mosaic to come up with monochrome colors by default,
+ ####   use -DMONO_DEFAULT
+@@ -182,10 +184,34 @@
+ customflags =
+ 
+ 
++
++#### SOCKS SUPPORT
++####
++#### SOCKS is a toolkit that allows Internet applications to be
++#### operated on systems inside firewalls in some instances.  This
++#### version of Mosaic includes support for compiling with SOCKS
++#### support enabled; you will need the version of SOCKS found at:
++####
++####   file://ftp.nec.com/pub/security/socks.cstc
++####
++#### SOCKS and the SOCKS support code in Mosaic are NOT supported by
++#### NCSA; if you choose to use SOCKS and/or Mosaic compiled with
++#### SOCKS, you are on your own.  Note that DTM and WAIS have not been
++#### SOCKS-ified and therefore will probably not work under SOCKS.
++####
++#### Normally, do not compile with SOCKS enabled; therefore, use the
++#### following lines.
++socksflags = 
++sockslibs = 
++#### To compile with SOCKS support, use the following lines:
++# socksflags = -DSOCKS
++# sockslibs = /usr/local/lib/libsocks.a
++
++
+ # ---------------------- END OF CUSTOMIZABLE OPTIONS -------------------------
+ 
+ 
+-CFLAGS = -g $(sysconfigflags)
++CFLAGS = -O $(sysconfigflags) $(socksflags)
+ 
+ # Don't worry about these -- for development purposes only.
+ PURIFY = purify
+@@ -224,7 +250,7 @@
+ 
+ libnet::
+ 	@echo --- Building libnet
+-	cd libnet; make CC=$(CC) RANLIB=$(RANLIB) CFLAGS="$(CFLAGS) $(dtmflags)"
++	cd libnet; make CC=$(CC) RANLIB=$(RANLIB) CFLAGS="$(CFLAGS) $(xinc) $(dtmflags)"
+ 
+ libdtm::
+ 	@echo --- Building libdtm
+--- a/libhtmlw/HTMLformat.c
++++ b/libhtmlw/HTMLformat.c
+@@ -4616,8 +4616,16 @@
+ 		case M_LINEBREAK:
+ 			LineFeed(hw, x, y);
+ 			break;
++		/* kernel-hive: 2.6 draws a table as an empty box when it holds a
++		   form, an image or a table; as in 2.4, its contents are text */
+ 		case M_TABLE:
+-			TablePlace(hw, mptr, x, y, Width);
++		case M_TABLE_ROW:
++			ConditionalLineFeed(hw, x, y, 1);
++			break;
++		case M_TABLE_HEADER:
++		case M_TABLE_DATA:
++			if (!mark->is_end)
++				*x = *x + 8;
+ 			break;
+ 		default:
+ 			break;
+--- a/libwww2/HTTP.c
++++ b/libwww2/HTTP.c
+@@ -230,6 +230,16 @@
+               HTLibraryVersion, CR, LF);
+       StrAllocCat(command, line);
+ 
++      /* kernel-hive: servers that share an address choose the site by this */
++      {
++        char *kh = HTParse(arg, "", PARSE_HOST);
++        if (kh && *kh && strlen(kh) < 200) {
++          sprintf(line, "Host: %s%c%c", kh, CR, LF);
++          StrAllocCat(command, line);
++        }
++        if (kh) free(kh);
++      }
++
+       /* HTTP Referer field, specifies back-link URL   - amb */
+       if (HTReferer)
+ 	{
+--- a/src/gui-dialogs.c
++++ b/src/gui-dialogs.c
+@@ -99,7 +99,17 @@
+   { NULL },
+ };
+ 
++/* kernel-hive: the museum's printer takes PostScript, so print that unless told otherwise */
++static XmxOptionMenuStruct print_opts[] =
++{
++  { "PostScript",     mo_postscript,     XmxSet },
++  { "Formatted Text", mo_formatted_text, XmxNotSet },
++  { "Plain Text",     mo_plaintext,      XmxNotSet },
++  { "HTML",           mo_html,           XmxNotSet },
++  { NULL },
++};
+ 
++
+ static XmxCallback (save_print_header_cb)
+ {
+   mo_window *win = mo_fetch_window_by_id (XmxExtractUniqid ((int)client_data));
+@@ -1241,7 +1251,7 @@
+         format_label = XmxMakeLabel (workarea, "Format for printed document:");
+         win->print_fmtmenu = XmxRMakeOptionMenu (workarea, "",
+                                                 print_fmtmenu_cb, 
+-                                                format_opts);
++                                                print_opts);
+ 
+         XmxSetArg(XmNtopOffset, 7);
+         XmxSetConstraints
+@@ -1258,7 +1268,8 @@
+ 		 XmATTACH_FORM, XmATTACH_NONE,
+ 		 format_label,NULL,NULL,NULL);
+ 
+-        print_sensitive(win,mo_plaintext);
++        win->print_format = mo_postscript;
++        print_sensitive(win,mo_postscript);
+       }
+ 
+       dialog_sep = XmxMakeHorizontalSeparator (print_form);
+--- a/src/mosaic.h
++++ b/src/mosaic.h
+@@ -92,6 +92,7 @@
+   "http://www.ncsa.uiuc.edu/SDG/Software/XMosaic"
+ #endif
+ 
++#define HOME_PAGE_DEFAULT "http://search.retronet/"
+ #ifndef HOME_PAGE_DEFAULT
+ /* This must be a straight string as it is included into a struct; 
+    no tricks. */
+--- a/src/readJPEG.c
++++ b/src/readJPEG.c
+@@ -24,7 +24,7 @@
+ typedef struct my_error_mgr * my_error_ptr;
+ 
+ 
+-METHODDEF void
++METHODDEF(void)
+ my_error_exit (j_common_ptr cinfo)
+ {
+ 	my_error_ptr myerr = (my_error_ptr) cinfo->err;

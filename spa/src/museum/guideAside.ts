@@ -25,6 +25,20 @@ export function roomFor(wide: number, high: number, right = false): number {
   return share * wide < LEAST ? 0 : share;
 }
 
+/** A page this wide, in pixels, is easy to read; beside it there is room for a button and for a press beside it. */
+const [READ, BESIDE] = [520, 128];
+/** In a window lower than this, such as a phone's on its side, a whole page is too small to read. */
+const LOW = 500;
+
+/** How many times a guide is enlarged in a window for its words to be large enough; it is then read from its top down. */
+export function readingZoom(wide: number, high: number): number {
+  if (high >= LOW) return 1;
+  // As large as bundle.ts holds up a whole page.
+  const whole = Math.min((high * 0.94) / HIGH, wide * 0.92);
+  const zoom = Math.min(READ, wide - BESIDE) / whole;
+  return zoom < 1.15 ? 1 : zoom;
+}
+
 type Point = Pick<PointerEvent, 'pointerId' | 'clientX' | 'clientY' | 'button' | 'type'>;
 type Papers = Pick<Hall['manuals']['held'], 'step' | 'at' | 'shareOf'>;
 export type GuidedHall = Pick<Hall, 'sheetAt' | 'rayAt' | 'redraw'> & { manuals: { open: boolean; held: Papers } };
@@ -73,19 +87,21 @@ export class GuideHand {
   }
 }
 
-/** Keeps the paper guide of the machine in use beside it, for whoever wants it there. */
+/** Keeps the paper guide of the machine in use beside it, for whoever wants it there. On a page without room for both,
+ *  such as a phone's, it lies `over` the machine instead (ManualReader.tsx), until it is put away. */
 export function useGuideAside(hall: Hall, part: number, station: string) {
   const right = AT_RIGHT.has(station);
   const [wanted, setWanted] = useState(kept);
   const [room, setRoom] = useState(() => roomFor(window.innerWidth, window.innerHeight, right));
+  const [over, setOver] = useState(false);
   const [words, setWords] = useState('');
   useEffect(() => {
     const measure = () => setRoom(roomFor(window.innerWidth, window.innerHeight, right));
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, [right]);
-  const offered = room > 0 && hall.guide(part, station) !== null;
-  const shown = offered && wanted;
+  const offered = hall.guide(part, station) !== null;
+  const shown = offered && room > 0 && wanted && !over;
   const say = useCallback(() => setWords(hall.manuals.held.leaf?.words ?? ''), [hall]);
   // Before it is taken, for it to come straight to its place.
   useEffect(() => {
@@ -111,7 +127,12 @@ export function useGuideAside(hall: Hall, part: number, station: string) {
     };
   }, [hall, part, say, shown, station]);
 
-  const toggle = useCallback((on: boolean) => { kept = on; setWanted(on); }, []);
+  const toggle = useCallback((on: boolean) => {
+    if (!room) { setOver(on); return; }
+    kept = on;
+    setWanted(on);
+  }, [room]);
+  const putAway = useCallback(() => setOver(false), []);
   const offer = useRef(offered);
   useEffect(() => { offer.current = offered; }, [offered]);
   const hand = useMemo(() => {
@@ -124,5 +145,5 @@ export function useGuideAside(hall: Hall, part: number, station: string) {
     };
     return new GuideHand(hall, lying, () => toggle(true), say);
   }, [hall, part, say, station, toggle]);
-  return { offered, shown, toggle, hand, words };
+  return { offered, shown, over: offered && over, putAway, toggle, hand, words };
 }

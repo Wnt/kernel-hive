@@ -68,7 +68,8 @@ works, on a station with `SH_LOAD_LAMPS=1` (`load_lamps.rs`). One processor ligh
 A MAME station names what lights its lamps in `SH_MAME_LAMPS` (`streamhost/streamhost/src/mame_lamps.rs`): values that
 the emulated machine holds, such as the motor line of a floppy drive, read over the control socket with mamectl's
 `ITEM`. Try a value first: while the machine reads a disk, `ITEM :fdc:0:35dd/0/m_mon` has to change. An emulator
-needs no new build for it, but only the first element of an array can be read.
+needs no new build for it, but only the first element of an array can be read. The timers of a device are
+in that list too: the Apollo's disk controller keeps no address to look at, but starts one for each read.
 
 An emulator that tells nothing of its drives (Previous, es40, PCE) still moves the place at which it reads
 the file of a disk. `SH_DISK_LAMPS=hd=disk.dd cd=os.iso` names those files by the end of their path, and the streamhost
