@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchPacked, HallMissing, haveSmaller, modelFile, patiently, pictureOf, TextureShelf } from './files';
+import { fetchPacked, HallMissing, haveSmaller, modelFile, patiently, pictureOf, secondOf, TextureShelf } from './files';
 
 describe('fetching the hall', () => {
   it('tries again when the line drops', async () => {
@@ -63,11 +63,16 @@ describe('the file of a model', () => {
 });
 
 describe('the picture on a machine\'s glass', () => {
+  it('is one for each screen of the console with two', () => {
+    expect([pictureOf({ id: 'desk_ibm3036', station: false }), secondOf({ id: 'desk_ibm3036' }), secondOf({ id: 'c64' })])
+      .toEqual([expect.stringMatching(/screen\.webp$/), expect.stringMatching(/second\.webp$/), null]);
+  });
+
   it('is what its screen shows, also on the printer, whose first poster is a drawing of itself', () => {
     expect(pictureOf({ id: 'indyr4400' })).toMatch(/\/posters\/indyr4400\/desktop\.webp$/);
     expect(pictureOf({ id: 'hpm477' })).toMatch(/\/posters\/hpm477\/panel\.webp$/);
     expect(pictureOf({ id: 'indigo2', station: false })).toMatch(/\/posters\/irix\/desktop\.webp$/);
-    expect(pictureOf({ id: 'onyx', station: false })).toBeNull();
+    expect(pictureOf({ id: 'cm5', station: false })).toBeNull();
   });
 });
 

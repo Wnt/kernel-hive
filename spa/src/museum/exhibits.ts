@@ -281,18 +281,103 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'A flat screen on a small foot with the computer behind it became an ordinary sight on desks about ten years later.',
     ],
   },
-  onyx: {
-    short: 'A graphics supercomputer the size of a refrigerator, built to draw whole worlds in real time.',
+  onyx2: {
+    short: 'A graphics supercomputer as tall as a refrigerator, built to draw whole worlds in real time.',
     facts: [
-      ['Year', '1996; the first Onyx came out in 1993'],
+      ['Year', '1996'],
       ['Maker', 'Silicon Graphics'],
-      ['Processors', 'MIPS R10000 at 195 MHz, up to four on a board'],
-      ['Graphics', 'InfiniteReality'],
+      ['Graphics', 'InfiniteReality, here in its second version'],
+      ['Shown here', 'One graphics module over one computing module, with a 20 inch monitor beside them'],
       ['System', 'IRIX'],
+      ['Size', '740 x 990 x 1850 mm, without the table'],
     ],
     story: [
-      'Flight simulators, wind tunnels on a screen, walks through buildings that did not exist yet: work like this needed a new picture sixty times a second, and in 1996 that took a cabinet. InfiniteReality was designed for that rate, and it was made for the Onyx family alone.',
-      'Early development systems for the Nintendo 64 were Onyx machines as well. Together with the programs they cost from 100,000 to 250,000 dollars, for games that would run on a console a child could carry.',
+      'Flight simulators, wind tunnels on a screen, walks through buildings that did not exist yet: work like this needed a new picture sixty times a second, and in the 1990s that took a cabinet.',
+      'The Onyx2 followed the Onyx of 1993. Inside it is a close relative of the Origin 2000 server: the modules pass data through a network of links instead of one shared bus, so that a larger machine is made by joining more of them.',
+    ],
+  },
+  cpu_ibm3033: {
+    short: 'The processor of a large IBM mainframe of 1977: seven frames of circuits, cooled by water.',
+    facts: [
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Family', 'System/370'],
+      ['Shown here', 'Model U16, with 16 MB of memory'],
+      ['Cooling', 'Water and air'],
+      ['Size', '5613 x 2965 x 1981 mm'],
+    ],
+    story: [
+      'A bank or an airline ran on a machine like this one. It had no screen and hardly a switch of its own: its operators sat at the console in front of it, and everybody else at terminals, often in other buildings.',
+      'The frames stand in the shape of an H. Logic and memory are in the middle, the power supplies at the left end and the channels, which talk to the disks and tapes, at the back. The cables run under the raised floor.',
+      'The terminal by the door is connected to MVS, the system that such machines ran.',
+    ],
+  },
+  desk_ibm3036: {
+    short: 'The desk from which two operators ran the IBM 3033.',
+    facts: [
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Displays', 'Two, each with a keyboard and a processor of its own'],
+      ['Size', '1975 x 2286 x 1245 mm'],
+    ],
+    story: [
+      'The desk holds two stations that are alike. One was for running the machine, the other for looking after it, and either could take over the work of the other.',
+      'The small panel between the displays switches the whole installation on and off. A console with displays was still a new thing on machines of this size: the ones before it had walls of lamps and dials.',
+    ],
+  },
+  pcdu_ibm3037: {
+    short: 'The cabinet that fed the IBM 3033 with power and cool water.',
+    facts: [
+      ['Year', '1977'],
+      ['Maker', 'IBM'],
+      ['Power', 'Takes in current at 415 Hz and shares it out to the processor'],
+      ['Cooling', 'Two pumps and a heat exchanger'],
+      ['Size', '2451 x 813 x 1778 mm'],
+    ],
+    story: [
+      'The left part deals with electricity, the right part with water. The pumps drive the processor’s own water round, and the heat exchanger hands its warmth over to the cold water of the building.',
+      'The 3037 is as much a part of the computer as the processor: without it, the machine could not run.',
+    ],
+  },
+  tape_ibm3420: {
+    short: 'Three tape drives and their control unit, for reels of half inch tape.',
+    facts: [
+      ['Year', '1970'],
+      ['Maker', 'IBM'],
+      ['Shown here', 'A 3803 control unit at the left and three 3420 drives'],
+      ['Tape', 'Half an inch wide, nine tracks'],
+      ['Size', '3048 x 749 x 1702 mm'],
+    ],
+    story: [
+      'Tape was for copies, for archives and for sending data from one place to another. Operators fetched the reels from a library and hung them on the drives when the system asked for them.',
+      'The two tall columns under the reels hold loops of tape with a vacuum. The tape is so light there that it can start and stop in an instant, while the heavy reels follow behind.',
+    ],
+  },
+  ctl_ibm3830: {
+    short: 'The control unit between the mainframe and its disks.',
+    facts: [
+      ['Year', '1972, for this Model 2'],
+      ['Maker', 'IBM'],
+      ['Task', 'Carries out the processor’s orders to the disk drives'],
+      ['Size', '1575 x 813 x 1524 mm'],
+    ],
+    story: [
+      'A mainframe does not steer its disks itself. It hands the control unit a list of orders and goes on with other work, while this cabinet finds the place on the disk and moves the data.',
+      'The control unit is a small computer with a program of its own, which it reads from a diskette when it is switched on.',
+    ],
+  },
+  dasd_ibm3350: {
+    short: 'Four disk drives in two cabinets, with the disks sealed in under the windows.',
+    facts: [
+      ['Year', '1975'],
+      ['Maker', 'IBM'],
+      ['Capacity', '317.5 MB on a drive, 1,270 MB in all four'],
+      ['Disks', 'Eight of 14 inches in each drive'],
+      ['Size', '2286 x 851 x 1181 mm'],
+    ],
+    story: [
+      'Earlier large drives had packs of disks that an operator lifted out and changed. Here the disks and their heads are sealed together, which keeps the dust out and lets the heads fly closer.',
+      'IBM calls its disks direct access storage: a program can go straight to any place on them, without winding through all that comes before it, as on tape.',
     ],
   },
   elea9003: {

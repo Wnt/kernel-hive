@@ -25,11 +25,16 @@ const posterOf = (station: string) => publicAssetUrl(`/posters/${station}/${SCRE
 const LIT: Record<string, string> = {
   voyager: 'voyager/screen',
   indigo2: 'irix/desktop',
+  desk_ibm3036: 'desk_ibm3036/screen',
 };
 export const pictureOf = ({ id, station }: { id: string; station?: boolean }) => {
   if (station !== false) return posterOf(id);
   return id in LIT ? publicAssetUrl(`/posters/${LIT[id]}.webp`) : null;
 };
+
+/** What stands on the other screen of a machine that has two. Its far model has it painted on. */
+const SECOND: Record<string, string> = { desk_ibm3036: 'desk_ibm3036/second' };
+export const secondOf = ({ id }: { id: string }) => (id in SECOND ? publicAssetUrl(`/posters/${SECOND[id]}.webp`) : null);
 
 /** One line that drops among some hundred files is no reason to close the museum. */
 export async function patiently<T>(fetchIt: () => Promise<T>, waits = [400, 1500, 4000]): Promise<T> {
