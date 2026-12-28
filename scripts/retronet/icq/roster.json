@@ -198,6 +198,14 @@
       "onboarded": false
     },
     {
+      "station": "ultra45",
+      "uin": "34500",
+      "nick": "ultra45",
+      "client": "gaim1.5",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
       "station": "xserve",
       "uin": "10500",
       "nick": "xserve",
@@ -275,6 +283,14 @@
       "client": "icq2001b",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "ps2m80",
+      "uin": "88000",
+      "nick": "ps2m80",
+      "client": "micq043",
+      "onboarded": true,
+      "ssiContacts": "bot"
     }
   ]
 }

@@ -22,6 +22,7 @@ import { askForHall } from './hall/first';
 import { watchStation } from './hall/liveStream';
 import type { Unit } from './hall/place';
 import { loadTour, type Stop, type Thing, type Tour } from './hall/tour';
+import { holdsProgram } from './buttonKeys';
 import { did, hallOpened } from '../data/presence';
 import { beginHallEpisode, endHallEpisode, noteHallApproach, noteHallOpen } from './hallEngagement';
 import { advanceIntro, dropIntro, openIntro, showIntro } from './intro';
@@ -161,8 +162,8 @@ function Visit({ tour, onError }: {
   const [jobs, setJobs] = useState(false);
   /** The machine being taken apart. */
   const [apart, setApart] = useState<{ part: number; station: string; unit: Unit } | null>(null);
-  /** The machine being used. */
-  const [seat, setSeat] = useState<{ part: number; station: string } | null>(null);
+  /** The machine being used, and what on it one clicked to sit down there. */
+  const [seat, setSeat] = useState<{ part: number; station: string; press?: string } | null>(null);
   /** The paper guide being read, a machine's printout, or one that the visitor carries. */
   const [manual, setManual] = useState<{ part: number; station: string; printed: boolean; carried?: Printout } | null>(null);
   const seatVm = lineup.find(({ id }) => id === seat?.station);
@@ -313,7 +314,7 @@ function Visit({ tour, onError }: {
   const station = seen?.station ?? null;
   const part = seen?.part ?? 0;
   /** Uses a machine where it stands, or on its own page if its screen and keys are not enough for that. */
-  const sitAt = (id: string) => {
+  const sitAt = (id: string, press?: string) => {
     if (id === BATCH_MACHINE) { did('sit', id); showJobs(); return; }
     const at = state.part;
     const wantedVm = lineup.find((one) => one.id === id);
@@ -329,7 +330,7 @@ function Visit({ tour, onError }: {
     setReading(null);
     setListed(null);
     (document.activeElement as HTMLElement | null)?.blur();
-    setSeat({ part: at, station: id });
+    setSeat({ part: at, station: id, press });
   };
   const takeApart = (one: { part: number; station: string }, unit: Unit) => {
     did('apart', one.station);
@@ -354,7 +355,10 @@ function Visit({ tour, onError }: {
     open: (chosen) => {
       if (chosen.kind === 'board') showList(chosen.part);
       else if (chosen.kind === 'away') forget();
-      else if (chosen.kind === 'part') hall.current?.touch.click(chosen.part, chosen.station, chosen.id);
+      else if (chosen.kind === 'part') {
+        hall.current?.touch.click(chosen.part, chosen.station, chosen.id);
+        if (holdsProgram(chosen.station, chosen.id)) sitAt(chosen.station, chosen.id);
+      }
       else if (chosen.kind === 'card') read(chosen.station);
       else if (chosen.kind === 'manual' || chosen.kind === 'paper') {
         const printed = chosen.kind === 'paper';
@@ -536,6 +540,7 @@ function Visit({ tour, onError }: {
           canvas={canvas.current}
           part={seat.part}
           vm={seatVm}
+          press={seat.press}
           onLeave={rise}
           onFull={() => enter(seatVm.id)}
         />

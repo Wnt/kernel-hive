@@ -8,7 +8,7 @@ DISK="${PS2_DISK:?the installed hard disk image}"
 NVR="${PS2_NVR:?the directory with the two .nvr files}"
 CFG="${PS2_CFG:?the 86box.cfg of the installation}"
 ROMS="${PS2_ROMS:?a ROM directory of 86Box}"
-SHA=f7bca57b39130eb147e61e8c156774bd141a766030346b534ae647bddd7f841b
+SHA=2ba81c59724b8c5d7278c9867170c380fc6a9070b697e366e9e4d3ba3c61be2a
 printf '%s  %s\n' "$SHA" "$DISK" | sha256sum --check --status
 mkdir -p "$DEST/media"
 install -m 444 "$DISK" "$DEST/media/hd.img"

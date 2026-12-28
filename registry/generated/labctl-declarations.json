@@ -1872,7 +1872,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54154,
-      "notes": "HOST-NATIVE 86Box with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys, absolute pointer and lamps vicectl/1 -> ctl.sock, sound -> FIFO. Launcher stations/ps2m80/x11-runtime.sh. The process in mame.pid has booted OS/2 and forks a copy for each visitor; reset = quit on ctl.sock."
+      "notes": "HOST-NATIVE 86Box with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys, absolute pointer and lamps vicectl/1 -> ctl.sock, sound -> FIFO. Launcher stations/ps2m80/x11-runtime.sh. The process in mame.pid has booted OS/2 and forks a copy for each visitor; reset = quit on ctl.sock. Ethernet is a WD8013EP/A on tap ps2m80rn0 (KH_NET)."
     },
     "qnx": {
       "dir": "/data/vms/streamhost/stations/qnx",
@@ -2430,7 +2430,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54246,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel, the guest is on the retronet (10.99.0.206) and offers no login there. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "ultra80": {
       "dir": "/data/vms/streamhost/stations/ultra80",
