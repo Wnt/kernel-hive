@@ -33,5 +33,5 @@ for f in micq/*; do
 done
 patch -s -p1 -d micq <"$HERE/micq-0.4.3-irix4.patch"
 mkdir museum
-cp "$HERE"/{museum.sh,icq-session,icq-window,internet.menu} museum/
+cp "$HERE"/{museum.sh,icq-session,icq-window,internet.menu,aiff.menu} museum/
 cp mosaic/app-defaults.color-sgi museum/Mosaic.ad

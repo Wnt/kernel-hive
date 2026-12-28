@@ -1,0 +1,82 @@
+{
+  "title": "Silicon Graphics Indigo2",
+  "subtitle": "IRIX 4.0.5H, 1993",
+  "pages": [
+    {
+      "heading": "What you see",
+      "blocks": [
+        { "p": "A machine for drawing in three dimensions. The books on the shelf hold its show pieces. Click a book to open it, and double-click a picture in it." },
+        { "task": "Turn an aeroplane over in your hand" },
+        {
+          "steps": [
+            "Click Elan Quick Demos, the first book on the top shelf.",
+            "Double-click the yellow aeroplane, flip X29. Wait ten seconds.",
+            "Hold the mouse button down and drag."
+          ]
+        },
+        { "done": "The aeroplane turns with your hand, and the light moves over its wings." },
+        { "note": "Stuck? Put the arrow on the window that is in the way and press Esc." }
+      ]
+    },
+    {
+      "heading": "Set a drawing in motion",
+      "blocks": [
+        { "p": "Begin at the column of grey buttons at the top left." },
+        {
+          "steps": [
+            "Click Elan Quick Demos, the fifth button from the top. A list opens beside it.",
+            "Click Ideas. Wait some fifteen seconds for a window with the words ideas in motion.",
+            "Click in that window."
+          ]
+        },
+        { "done": "A knot of grey pipe tumbles over a table and throws a shadow. The machine draws each picture as you watch." },
+        { "note": "To put it away, leave the arrow on its window and press Esc." }
+      ]
+    },
+    {
+      "heading": "Play Beethoven",
+      "blocks": [
+        { "p": "Begin at the column of grey buttons at the top left. Turn your sound on." },
+        {
+          "steps": [
+            "Click Audio Demos, the last button but one.",
+            "In the list that opens, click Play AIFF at the bottom. A second list opens.",
+            "Click Beethoven's Ninth."
+          ]
+        },
+        { "done": "The Ninth Symphony plays for about a minute. Nothing changes on the screen." },
+        { "note": "The words in grey are programs that are not on this machine. Clicking them does nothing." }
+      ]
+    },
+    {
+      "heading": "Talk with HiveBot",
+      "blocks": [
+        {
+          "steps": [
+            "Click in the black window named ICQ, at the bottom left.",
+            "Type the line below and press Enter. Your own words may replace hello."
+          ]
+        },
+        { "type": ["msg HiveBot/hello"] },
+        { "steps": ["Wait some ten seconds.", "To answer, type r, a space and your words, and press Enter."] },
+        { "done": "HiveBot's words stand under the line HiveBot - Instant Message." }
+      ]
+    },
+    {
+      "heading": "Search the web of the 1990s",
+      "blocks": [
+        { "p": "Begin at the column of grey buttons at the top left." },
+        {
+          "steps": [
+            "Click Internet, the fourth button, and then NCSA Mosaic in the list. Wait some twenty seconds.",
+            "Click in the empty box beside Search.",
+            "Type amiga and press Enter.",
+            "Click one of the blue lines."
+          ]
+        },
+        { "done": "The page you chose opens. Back, at the bottom left of the window, returns to the list." },
+        { "note": "To put Mosaic away, click Close Window at the bottom." }
+      ]
+    }
+  ]
+}

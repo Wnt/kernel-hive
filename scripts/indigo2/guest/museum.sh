@@ -71,7 +71,7 @@ strip /usr/local/bin/micq
 cp icq-session icq-window /usr/local/bin
 chmod 755 /usr/local/bin/*
 
-# the demos account: mICQ's settings, the ICQ window, Mosaic and ICQ in the Toolchest
+# the demos account: mICQ's settings, the ICQ window, Mosaic, ICQ and the sounds in the Toolchest
 D=/usr/demos
 cat >$D/.micqrc <<F
 UIN $UIN
@@ -91,7 +91,11 @@ chmod 600 $D/.micqrc
 awk '/^\/usr\/bin\/X11\/xhost \+/ { print "/usr/bin/X11/xhost +localhost"; print "/usr/bin/X11/xhost +indigo2"; next }
 /^exec .*reaper/ { print "/usr/local/bin/icq-window &"; print "" }
 { print }' $D/.xsession.dist >$D/.xsession
-nawk '/^Menu System/ { while ((getline l < "internet.menu") > 0) print l; print "" }
+# (the menu of sounds names five files that are on no disc: aiff.menu names the ones that are here)
+nawk '/^Menu AiffMenu/ { while ((getline l < "aiff.menu") > 0) print l; skip = 1 }
+$0 == "" { skip = 0 }
+skip == 1 { next }
+/^Menu System/ { while ((getline l < "internet.menu") > 0) print l; print "" }
 { print }
 /"Tools".*f.menu Tools/ { print "     no-label           f.separator"; print "    \"Internet\"          f.menu Internet" }' $D/.chestrc.dist >$D/.chestrc
 chmod 755 $D/.xsession
