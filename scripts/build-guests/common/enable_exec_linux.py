@@ -11,9 +11,10 @@ is reached with --qmp/--host/--port. Contract: docs/lab/EXEC-CHANNEL-SPEC.md.
    line, the boot hook. Then it is read back and compared.
 Safe to run again: a station whose channel answers skips step 1.
 
-The token comes from EXEC_TOKEN_<ID> and the root password, where a
-login is needed, from <ID>_ROOT_PASS, both
-in the box-side registry/local.env (KH_EXEC_TOKEN and KH_ROOT_PASS override).
+The token comes from EXEC_TOKEN_<ID> in the box-side registry/local.env (KH_EXEC_TOKEN
+overrides it), and the root password, where a login is needed, from KH_ROOT_PASS or
+<ID>_ROOT_PASS there. Do not add a password to local.env that is an ordinary word: the
+push gate refuses every text that has a value of that file in it.
 Not done here: `checkpoint-guard recapture` and `scripts/dev/exec-accept.sh`.
 """
 
