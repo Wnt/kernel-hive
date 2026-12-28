@@ -47,6 +47,7 @@ const STEADY = new RegExp(`^(${[
 const RUNS: Record<string, RegExp> = {
   star8010: /^mp_([0-6]|[7-9]|1[0-24-9]|2[1-6])$/,
   gt40: /^data_\d+$/,
+  dn3500: /^(pwr|a|d)$/, // as in a photo of a DN3000 at its login picture
 };
 /** One moment of a machine that no station runs, by the name of the model: the lamps that a photo of it at work shows lit. */
 const MOMENT: Record<string, RegExp> = {

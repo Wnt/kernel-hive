@@ -365,6 +365,7 @@ const ROOM_APART: Record<string, [number, number]> = {
   acpu128: [0.15, 0], gt40: [0.15, 0], vax43bsd: [0, 0.3], p5550q: [0.55, 0.45], g5: [-0.3, 0.3], ps2m80: [0.31, 0.45], fuel: [0.45, 0], macsys1: [0.15, 0.15],
   tape_ibm3420: [0, 1.7], pcdu_ibm3037: [0, 2], ctl_ibm3830: [0, 1.0], dasd_ibm3350: [0, 1.0],
   onyx2: [0.9, 0.35], symbolics: [0.61, 0], msxturbor: [0.15, 0], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [-0.15, 2.2], ibmz14: [0, 1.3], beos: [0.15, 0], proliant380: [-0.15, 0], blade1000: [0.15, 0.9], tru64: [0.31, 0.6], ultra45: [0.15, 0.9], deepblue: [0.45, 0.75], ultra80: [0.15, 0.9], w2kalpha: [0.32, 0.6], g3aio: [0, 0.15],
+  domainos: [0, 0.3], perq: [0.3, 0], daybreak: [0, 0.15], medley: [0, 0.15],
 };
 
 /** How far to the right and forward a machine moves to come apart, and turns. One that has a table

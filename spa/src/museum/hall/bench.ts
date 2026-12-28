@@ -32,8 +32,8 @@ const ASIDE_STEPS = 3;
 const TURN_S = 2.2;
 /** As high as the rug before a machine: boards laid on the floor lie on it, not under. */
 const RUG = 0.025;
-/** How far forward one that only stands with a machine comes, when its parts need more room behind it. */
-const JOINED_APART: Record<string, number> = { mon_xl1200: 0.5 };
+/** How far to the right and forward one that only stands with a machine comes, when its parts need more room. */
+const JOINED_APART: Record<string, [number, number]> = { mon_xl1200: [0, 0.5], mon_dn3500: [0.15, 0], lbpcx: [-0.15, 0], mt32: [-0.15, 0] };
 const HOME = { yaw: 0.35, pitch: 0.55, zoom: 1 };
 /** Seconds in which a press shows the other side. */
 const OTHER_SIDE_S = 1.6;
@@ -253,7 +253,7 @@ export class Bench {
     const { joined } = this.unit;
     if (!joined || JOINED_APART[joined]) {
       const gone = smooth(Math.min(1, t / (this.lead || ASIDE_STEPS)));
-      const [right, forward, turn] = joined ? [0, JOINED_APART[joined], 0] : this.machine.aside;
+      const [right, forward, turn] = joined ? [...JOINED_APART[joined], 0] : this.machine.aside;
       const [x, y, z] = this.unit.pos ?? [0, 0, 0];
       this.kit.scene.rotation.y = (this.unit.rotY ?? 0) + turn * gone;
       this.kit.scene.position.set(x + right * gone, y + (this.machine.floor && !joined ? RUG * gone : 0), z + forward * gone);
