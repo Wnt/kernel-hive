@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A grey desk with a white sheet on it, ready to be written on. The small pictures at the right are a printer, the sheet itself and a folder. You click one, then press a key: the next pages tell which." },
+        { "p": "A grey desk with a white sheet on it, ready to be written on. The small pictures at the right are a printer, the sheet itself and a folder." },
         { "task": "Write something" },
         { "steps": [
           "Type Hello on the keyboard."

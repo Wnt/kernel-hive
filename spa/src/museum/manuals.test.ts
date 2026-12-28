@@ -36,7 +36,6 @@ const OLD = new Set<string>([
   'perq',
   'sculpt',
   'svi328',
-  'svi728',
   'templeos',
   'ubuntu',
   'vax43bsd',
@@ -64,6 +63,8 @@ function faults(manual: Manual): string[] {
     for (const step of steps) tell(words(step) > 18, `a step of ${words(step)} words: "${step}"`);
     tell(words(texts.join(' ')) > (at ? 30 : 40), `${words(texts.join(' '))} words before the steps`);
     for (const note of notes) tell(words(note) > 30, `a note of ${words(note)} words`);
+    // The browser takes these for itself, and the hall is gone.
+    tell(/(Ctrl|Control)(\+| and press | and )[WNT]\b|Alt\+F4/.test(wordsOf(manual, pages[at])), 'a key that the browser takes');
     const [letters, least] = [lettersOf(manual, at), at ? 34 : 40];
     tell(letters < least, `letters of ${letters}, at least ${least}: too many words`);
     tell(all('type').length > 7, 'more than seven lines to type');

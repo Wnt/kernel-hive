@@ -47,6 +47,7 @@ keyboard. A key that no step uses is not in the guide.
 - Name keys as on the reader's own keyboard, and the machine's name for it when its key can be pressed
   in the hall: "Press F7, the OPEN key on the machine's own keyboard."
 - Say "Type HELLO and press Enter" in one step. A letter to press without Enter is "Press M".
+- Never Ctrl+W, Ctrl+N or Ctrl+T, nor Alt+F4: the reader's browser takes them first and closes the hall or opens a window.
 - A warning stands before the step it is about. Words after the steps are read when it is too late.
 - When a program asks, quote its question beside the answer: "At LEFT MARGIN? type 4 and press Enter."
 - To change one number of a line with several, name it: "with another number in place of 220".
