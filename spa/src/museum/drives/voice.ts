@@ -24,6 +24,9 @@ export interface Kit {
   seek?: { tracks: number[]; up: Cut[]; down: Cut[] };
   /** Seeks of one track, or the shortest of a hard disk. */
   one?: Cut[];
+  /** The tray of a CD drive. */
+  open?: Cut;
+  close?: Cut;
   /** The arm of a hard disk, setting off and landing. */
   go?: Cut;
   land?: Cut;
@@ -85,7 +88,8 @@ export class Voice {
 
   /** How much faster than the recorded one this drive turns. */
   private get speed() {
-    return this.own.rpm && this.kit.rpm ? this.own.rpm / this.kit.rpm : 1;
+    const { rpm, turn = 1 } = this.own;
+    return rpm && this.kit.rpm ? rpm / this.kit.rpm : turn;
   }
 
   private get pitch() {
@@ -145,6 +149,11 @@ export class Voice {
       motor!.loop.source.stop(Math.max(at, motor!.from));
     } else this.yieldAt(motor!.loop, at, FADE_S);
     this.play(kit.stop, at, kit.hum, this.speed);
+  }
+
+  tray(at: number, out: boolean) {
+    const cut = this.kit[out ? 'open' : 'close'];
+    if (cut && !this.own.trayless) this.play(cut, at, 1, this.pitch);
   }
 
   /** One of several recordings of the same, and never the one just heard. */
