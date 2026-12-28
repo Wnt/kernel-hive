@@ -8,7 +8,7 @@
 
 Runs on labhost, as root. It reads the command line of the station's running QEMU, copies the writable
 disks and starts one clone with the old binary and one with the new, confined like the station and off
-every network. Both get the same input. The result is one picture: old on the left, new on the right.
+every network. Both get the same input. The result is one picture: old in the top row, new below.
 The running station is only read.
 """
 
@@ -92,6 +92,8 @@ def clone(argv: list[str], where: Path) -> list[str]:
             continue
         if name == "-chardev" and SOCKET_FD.match(value):
             ident = field(value, "id")
+            if ident.startswith("khemu"):  # kh-emu-run's own, for -qmp
+                continue
             value = f"null,id={ident}"
             if ident == "ptr0" and ptr:
                 value = f"socket,id=ptr0,path={where}/ptr.sock,server=on,wait=off"
@@ -108,7 +110,7 @@ def clone(argv: list[str], where: Path) -> list[str]:
         elif name == "-object" and field(value, "mem-path"):
             value = value.replace(field(value, "mem-path"), copy(field(value, "mem-path"), where))
         elif name == "-drive" and field(value, "file") and "readonly=on" not in value:
-            if field(value, "format") != "raw" or field(value, "media") != "cdrom":
+            if field(value, "media") != "cdrom" and not field(value, "file").endswith(".iso"):
                 value = value.replace(field(value, "file"), copy(field(value, "file"), where))
         out += [name] + ([value] if len(option) == 2 else [])
     return out + ["-S", "-qmp", f"unix:{where}/qmp.sock,server=on,wait=off", "-pidfile", f"{where}/qemu.pid"]
@@ -219,6 +221,8 @@ def ready(where: Path, limit: float) -> Qmp:
         try:
             return Qmp(where / "qmp.sock")
         except (OSError, ValueError):
+            if time.time() > end - limit + 3 and not (where / "qemu.pid").exists():
+                break
             time.sleep(0.2)
     raise RuntimeError("no answer: " + (where / "qemu.log").read_text()[-900:])
 
@@ -230,10 +234,10 @@ def exercise(where: Path, options: argparse.Namespace) -> list[Path]:
     qmp("cont")
     time.sleep(options.settle)
     qmp.shot(shots[1])
-    qmp.move(*(float(v) for v in options.at.split(",")), options.click)
+    qmp.keys(options.keys.encode().decode("unicode_escape"))
     time.sleep(options.settle)
     qmp.shot(shots[2])
-    qmp.keys(options.keys.encode().decode("unicode_escape"))
+    qmp.move(*(float(v) for v in options.at.split(",")), options.click)
     time.sleep(options.settle)
     qmp.shot(shots[3])
     print(f"{where.name}: {qmp('query-status')['status']}; {(where / 'qemu.log').read_text()[-400:].strip()}")  # type: ignore[index]
@@ -268,8 +272,9 @@ def main() -> int:
             print(f"{side}: FAILED: {error}")
         if not options.keep:
             stop(where)
-            for image in (p for p in where.iterdir() if p.suffix in (".qcow2", ".img", ".raw")):
-                image.unlink()
+            for left in where.iterdir():
+                if left.suffix not in (".png", ".log") and left.name != "command":
+                    left.unlink()
     if rows:
         sheet = ROOT / options.station / "sheet.png"
         subprocess.run(["montage", *rows, "-tile", "4x", "-geometry", "480x360+4+4", str(sheet)], check=True)
