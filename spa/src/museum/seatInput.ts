@@ -129,7 +129,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     event.preventDefault();
     // A long press has no click, and would leave its own to the next one.
     aside = null;
-    if (!hall.seat.settled) return;
+    if (!hall.seat.settled || ask().paused) return;
     ask().control?.setAudioEnabled(true);
     const { pointerId, pointerType, clientX, clientY } = event;
     if (pointerType === 'touch') {
@@ -175,6 +175,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     chord.down(handOf(event), point.x, point.y);
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
+    if (ask().paused) return;
     if (pinching) {
       if (fingers.size !== 2 || !fingers.has(event.pointerId)) return;
       const { by, from, to } = pinch(fingers, event);
@@ -268,6 +269,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
   }, { signal });
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();
+    if (ask().paused) return;
     if (event.ctrlKey) {
       pan.stop();
       hall.zoom(wheelZoom(event), [event.clientX, event.clientY]);
