@@ -23,7 +23,8 @@
 #        hard failure naming the holder (AGENTS.md rule 7), never a silent bump.
 #        Idempotent for the same session; --retronet also writes the reservation
 #        + RN_<ID>_MAC into the BOX-side registry/local.env and re-renders DHCP
-#        in CT 951 (a local.env edit alone is NOT live).
+#        in CT 951 (a local.env edit alone is NOT live). --dry-run prints the
+#        same numbers and claims and writes nothing, .wave.env included.
 #
 # land   the landing window as one lock with a FIFO queue on the box, so no
 #        coordinator has to issue "go". `begin` polls until the window is
@@ -45,7 +46,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-LABRUN="$SCRIPT_DIR/labrun"
+LABRUN="${KH_WAVE_LABRUN:-$SCRIPT_DIR/labrun}" # the override is scripts/test_wave_alloc.py's only
 QUEUE_SH="$SCRIPT_DIR/wave.d/queue.sh"
 ALLOC_SH="$SCRIPT_DIR/wave.d/alloc.sh"
 BOX_STATE_DIR="${KH_WAVE_BOX_STATE_DIR:-/run/kh-wave}"
@@ -98,7 +99,12 @@ cmd_alloc() {
   step "alloc $id (retronet=$rn x11warp=$x11 apply=$apply) as session $KH_SESSION"
   local out
   out="$("$LABRUN" "$ALLOC_SH" "$id" "$KH_SESSION" "$rn" "$x11" "$apply")" ||
-    die "allocation refused — nothing was written; see the reason above"
+    die "allocation refused; see the reason above. Claims it printed as taken stay yours: kh-claim ls --mine"
+  if [ "$apply" = 0 ]; then
+    step "dry run: nothing was claimed or written"
+    printf '%s\n' "$out" | sed 's/^/   /'
+    return 0
+  fi
 
   local envfile="$REPO_ROOT/.wave.env"
   {
