@@ -7,4 +7,6 @@ work, though the real keyboard has none.
 **Under the hood:** it runs on xl1200-emu with the museum's own patch, on the museum's network. The guide page and a small text browser in
 Lisp were written for the museum. A reset restores a saved state in about a tenth of a second.
 
-Links: https://kernelhive.madekivi.fi/os/symbolics
+Links: https://kernelhive.fi/os/symbolics
+
+**In the hall:** it stands in the room of 1990 to 1994, cabinet beside the table. The cabinet and the monitor both come apart.
