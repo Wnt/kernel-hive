@@ -12,8 +12,8 @@ facts:
 hero: /posters/dragon32/desktop.webp
 images:
   - src: /posters/dragon32/desktop.webp
-    alt: White capital letters on black, with two copyright lines for Dragon Data and Microsoft and the word OK
-    caption: Switched on and ready. On the machine itself the letters are dark and the page is green.
+    alt: Dark green capital letters on a bright green page, with two copyright lines for Dragon Data and Microsoft and the word OK
+    caption: Switched on and ready. Type a line of BASIC and press Enter.
 ---
 
 Mettoy, a company in Swansea, made Corgi toy cars. In the autumn of 1981 Tony Clarke, one of its senior managers, saw that children were leaving toys for computers and started a project to build one.

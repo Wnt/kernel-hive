@@ -17,16 +17,16 @@ const DARK = new Set([
   ...FUNCTIONS, 'again', 'read', 'save.edit', 'abort.exit', 'help.hold', 'pop', ...PAD,
 ]);
 
-/** What each key is to the station: a key of a PC by streamhost/stations/domainos/domainos.keymap. */
+/** What each key is to the station: a key of a PC by streamhost/stations/domainos/domainos.keymap. The Aux keys are for those that no PC has. */
 const CODES: Record<string, string> = {
   'shell.cmd': 'F1', 'cut.copy': 'F2', 'undo.paste': 'F3', 'move.grow': 'F4', 'ins.mark': 'F5', 'line.del': 'F6', 'char.del': 'F7', again: 'F8', read: 'F9', 'save.edit': 'F10', 'abort.exit': 'F11', 'help.hold': 'F12',
-  home: 'Home', end: 'End', 'box.right': 'NumpadMultiply', 'next.window': 'Insert', 'roll.up': 'PageUp', 'roll.down': 'PageDown', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', pop: 'Delete',
+  home: 'Home', end: 'End', 'box.left': 'NumpadDivide', 'box.right': 'NumpadMultiply', 'next.window': 'Insert', 'roll.up': 'PageUp', 'roll.down': 'PageDown', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', pop: 'Delete',
   escape: 'Escape', tab: 'Tab', backspace: 'Backspace', return: 'Enter', 'caps.lock': 'CapsLock', 'control.l': 'ControlLeft', 'shift.l': 'ShiftLeft', 'shift.r': 'ShiftRight', space: 'Space',
-  minus: 'Minus', equals: 'Equal', backquote: 'Backquote', 'bracket.open': 'BracketLeft', 'bracket.close': 'BracketRight', semicolon: 'Semicolon', quote: 'Quote', comma: 'Comma', period: 'Period', slash: 'Slash',
+  minus: 'Minus', equals: 'Equal', backquote: 'Backquote', 'bracket.open': 'BracketLeft', 'bracket.close': 'BracketRight', semicolon: 'Semicolon', quote: 'Quote', backslash: 'Backslash', delete: 'Aux11', comma: 'Comma', period: 'Period', slash: 'Slash',
+  'kp.plus': 'NumpadAdd', 'kp.minus': 'NumpadSubtract', 'kp.period': 'NumpadDecimal', 'kp.enter': 'NumpadEnter',
+  ...Object.fromEntries(FUNCTIONS.map((id, i) => [id, `Aux${i + 1}`])), ...Object.fromEntries(DIGITS.map((n) => [`kp${n}`, `Numpad${n}`])),
   ...Object.fromEntries(DIGITS.map((id) => [id, `Digit${id}`])), ...Object.fromEntries([...Q, ...A, ...Z].map((id) => [id, `Key${id.toUpperCase()}`])),
 };
-/** The emulator has no way in for these yet. */
-const SILENT = [...FUNCTIONS, ...PAD, 'delete', 'repeat', 'backslash', 'box.left'];
 
 /** An arrow with something on either side of it. */
 const arrow = (glyph: Glyph, name: string, before: string, after: string): HomeKey => {
@@ -52,7 +52,7 @@ export const APOLLO: Board = homeBoard({
     minus: '_|-', equals: '+|=', backquote: '~|`', 'bracket.open': '{|[', 'bracket.close': '}|]', backslash: '||\\', semicolon: ':|;', quote: '"|\'', comma: '<|,', period: '>|.', slash: '?|/',
   },
   tone: (id) => (DARK.has(id) ? 'dark' : 'light'),
-  codes: { ...Object.fromEntries(Object.entries(CODES).map(([id, code]) => [id, [code]])), ...Object.fromEntries(SILENT.map((id) => [id, []])) },
+  codes: { ...Object.fromEntries(Object.entries(CODES).map(([id, code]) => [id, [code]])), repeat: [] },
   latches: /^(shift|control)\.[lr]$/,
   blocks: [
     { at: [0, 0], rows: [
@@ -79,9 +79,11 @@ export const APOLLO: Board = homeBoard({
   more: [
     ['shell.cmd', 'read', 'save.edit', 'abort.exit', 'help.hold', 'again', 'pop'].map(half),
     [...EDIT, 'next.window'].map(half),
-    ['minus', 'equals', 'backquote', 'bracket.open', 'bracket.close', 'semicolon', 'quote', 'slash'],
-    ['escape', 'home', 'up', 'end', 'roll.up', 'box.right'].map(half),
-    ['caps.lock', 'left', 'down', 'right', 'roll.down'].map(half),
+    ['minus', 'equals', 'backquote', 'bracket.open', 'bracket.close', 'semicolon', 'quote', 'slash', 'backslash'],
+    ['escape', 'home', 'up', 'end', 'roll.up', 'box.left', 'box.right'].map(half),
+    ['caps.lock', 'left', 'down', 'right', 'roll.down', 'delete'].map(half),
+    FUNCTIONS,
   ] satisfies Row[],
+  pad: [['kp7', 'kp8', 'kp9', 'kp.plus'], ['kp4', 'kp5', 'kp6', 'kp.minus'], ['kp1', 'kp2', 'kp3', 'kp.enter'], [['kp0', 2], 'kp.period', 1]],
   middle: [3.67, 19.67, 1],
 });

@@ -13,7 +13,7 @@ hero: /posters/magiccap/desktop.webp
 images:
   - src: /posters/magiccap/desktop.webp
     alt: A window on a Windows desktop, showing a drawn desk with a telephone, name cards, a postcard, a notebook and a datebook
-    caption: The lorry at the lower right takes away the rubbish.
+    caption: Click a thing on the desk to use it. The lorry at the lower right takes away the rubbish.
 ---
 
 Anybody with a PC could have a pocket computer for nothing in December 1995, or at least the software of one. General Magic made Magic Cap for small touchscreen devices that sent faxes and electronic mail. The first from Sony had cost 995 dollars the year before. Now the company put a version for Windows on its website, free to download, and this one was in colour.

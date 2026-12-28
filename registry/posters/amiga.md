@@ -12,8 +12,8 @@ facts:
 hero: /posters/amiga/desktop.webp
 images:
   - src: /posters/amiga/desktop.webp
-    alt: A blue screen with a white bar along the top, a red arrow, and icons for two disks named RAM DISK and Workbench1.3
-    caption: The desktop before the program disks go in, with the free memory counted in bytes at the top.
+    alt: A blue screen with a white bar along the top, a red arrow, and icons for four disks at the right
+    caption: The disks KindWords and DeluxePaintIII hold a word processor and a paint program. The number at the top is the free memory, counted in bytes.
 ---
 
 George Robbins, who designed most of the Amiga 500 with Bob Welland, practically lived at Commodore's offices in Pennsylvania and often forgot to do his laundry. His colleagues kept buying him new shirts and quietly threw the old ones away. During development the computer was called Rock Lobster, after the song by the B-52's, and the name is on its circuit board.

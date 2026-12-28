@@ -12,8 +12,8 @@ facts:
 hero: /posters/atari800xl/desktop.webp
 images:
   - src: /posters/atari800xl/desktop.webp
-    alt: A list of seven file names in grey letters on a black screen, the first one highlighted, with a list of keys below
-    caption: The disk's contents, which have changed a little since this picture was taken.
+    alt: A list of five file names in grey letters on a black screen, the first one highlighted, with a list of keys below
+    caption: "What's on the disk. Choose with the arrow keys and press Return: LASTWORD is a word processor, and RIVRRAID is the game River Raid."
   - src: /posters/atari800xl/loading.webp
     alt: The same black screen with the space for file names empty
     caption: The list goes blank while a program loads, which takes as long as it did from a real disk drive.

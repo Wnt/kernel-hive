@@ -12,8 +12,8 @@ facts:
 hero: /posters/lisa/desktop.webp
 images:
   - src: /posters/lisa/desktop.webp
-    alt: An empty grey desk with four menus at the top and small pictures of a computer, a wastebasket, a clipboard and a disk below
-    caption: Each dot on a Lisa's screen is half as tall again as it is wide.
+    alt: A grey desk with four menus at the top and six small pictures at the bottom, from a letter to a disk
+    caption: The letter and the pad of drawing paper are at the lower left. The wastebasket beside them has a pencil sticking out.
 ---
 
 "I'm not a dolt, why is the software calling me a dolt?" The man who asked this was trying out the Lisa before it was finished. From the summer of 1981 Larry Tesler, who worked on it at Apple, had friends and family use the computer while the team watched. Its messages had two buttons, "Do It" and "Cancel", and the man had read the first one as "Dolt". Apple changed it to "OK", which the team had avoided at first as too colloquial.

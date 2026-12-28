@@ -20,7 +20,7 @@
           "done": "The last lines count them: 206 Files. The dot is back."
         },
         {
-          "note": "Stuck? Press F5 on your keyboard. The key goes to the machine, not to your browser: the machine starts again, and after some five seconds the first text is back."
+          "note": "Stuck? Start the machine again: press F5, which goes to the machine and not to your browser. After some five seconds the first text is back."
         }
       ]
     },
@@ -28,7 +28,7 @@
       "heading": "Ask the machine what it is",
       "blocks": [
         {
-          "p": "Begin at the dot of RT-11; F5 brings it back."
+          "p": "Begin at the dot of RT-11. Another system is on? Page 3 tells how to put the RT-11 pack back."
         },
         {
           "steps": [
@@ -47,27 +47,27 @@
       "heading": "Start the system for factories",
       "blocks": [
         {
-          "p": "The system stood on a disk pack, a stack of disks that one could lift out. Here three keys change the pack."
+          "p": "Each system has its own disk pack, a stack of disks that one lifts out of the drive. A key changes the pack and starts the machine:"
         },
         {
           "keys": [
             [
               "F5",
-              "RT-11, for laboratories"
+              "The RT-11 pack, for laboratories"
             ],
             [
               "F6",
-              "RSX-11M, for factories"
+              "The RSX-11M pack, for factories"
             ],
             [
               "F7",
-              "RSTS/E, for schools"
+              "The RSTS/E pack, for schools"
             ]
           ]
         },
         {
           "steps": [
-            "Press F6 and wait some ten seconds, until > stands alone on the last line. This is RSX-11M.",
+            "Put in the RSX-11M pack: press F6. After some ten seconds > stands alone on the last line.",
             "Type TIM and press Enter. It tells the time and the date.",
             "Type DEV and press Enter."
           ]
@@ -88,7 +88,7 @@
         },
         {
           "steps": [
-            "Press F7 and wait some fifteen seconds, until $ stands on the last line.",
+            "Put in the RSTS/E pack: press F7. After some fifteen seconds $ stands on the last line.",
             "Type DIRECTORY [1,2] with its square brackets and press Enter."
           ]
         },

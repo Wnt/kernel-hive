@@ -12,8 +12,8 @@ facts:
 hero: /posters/hpuxvue/desktop.webp
 images:
   - src: /posters/hpuxvue/desktop.webp
-    alt: A welcome window with a drawing of a computer, a window full of folders, and a bar of buttons along the bottom
-    caption: The welcome window and the File Manager. The buttons One to Six switch between six separate workspaces.
+    alt: The web page of the film Space Jam in Mosaic, a window full of folders, an empty text editor and a bar of buttons along the bottom
+    caption: The page of the film Space Jam in Mosaic, an early web browser. The buttons One to Six switch between six separate workspaces.
 ---
 
 The bar along the bottom of this screen goes back to June 1988, when Steve Anderson, a designer at Hewlett-Packard, was teaching himself an animation program. As an exercise he drew a strip of controls that stayed in place while the scene above it changed, and called it a dashboard. The strip became part of VUE, the software that let people use HP's Unix workstations with a mouse. The name didn't last, because a car's dashboard has a steering wheel and indicators, and nobody could say what those would be on a computer. After trying a briefcase, a stereo and a remote control, the team settled on "front panel".

@@ -12,8 +12,8 @@ facts:
 hero: /posters/debian22/desktop.webp
 images:
   - src: /posters/debian22/desktop.webp
-    alt: A stone-coloured desktop with a red swirl, a file window, a black command window and a grey bar with a foot
-    caption: The foot on the bar belongs to GNOME, the desktop software.
+    alt: A stone-coloured desktop with a red swirl, a search page in Netscape, a black command window and a grey bar with a foot
+    caption: The red swirl is Debian's emblem. The foot on the bar belongs to GNOME, the desktop software, and opens the menu.
 ---
 
 Debian is a version of Linux put together by volunteers, who gave this release the code name potato, after Mr. Potato Head in Toy Story. Every Debian release is called after a character in the Toy Story films, because Bruce Perens, who led the project when the custom began, worked at Pixar, where they were made. The unfinished version, in which things often break, is always sid, the boy next door who smashes toys.
