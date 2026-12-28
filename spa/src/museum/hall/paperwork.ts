@@ -14,6 +14,7 @@ import {
   asFarAsPrinted, blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, penFor, PITCH, sheetOf, wordsOf, type Block,
 } from './printout';
 import type { Leaf, Whereabouts } from './sheet';
+import { inSight } from './shown';
 import { pocket, written } from '../pocket';
 
 /** The machines' name for the paper that lies out of them. */
@@ -54,15 +55,17 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
   protected leaves: Leaf[] = [];
   protected id = '';
 
-  constructor(readonly printer: Printer, protected exact: ExactModels, private redraw: () => void) {}
+  constructor(readonly printer: Printer, protected exact: ExactModels, protected redraw: () => void) {}
 
   /** What to draw a line round, and to lay a hand on. */
   protected abstract get sheet(): Object3D | null;
   /** The picture on it, for exact.ts; null leaves the model its own. */
   protected abstract get picture(): Texture | ((own: Texture) => Texture) | null;
   abstract show(id: string, printed: Printout, fresh: boolean): void;
-  /** True while something still comes out. */
+  /** True while paper moves for somebody to see. Lines that are typed on it are only drawn anew. */
   abstract update(dt: number): boolean;
+
+  protected get seen() { return this.sheet !== null && inSight(this.sheet); }
   /** The machine was started anew: what it printed is gone. */
   abstract clear(): void;
 
@@ -233,7 +236,7 @@ class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
     if (!roll || printer.kind !== 'roll' || roll.at >= roll.long) return false;
     roll.at = Math.min(roll.long, roll.at + printer.speed * 100 * dt);
     this.place();
-    return true;
+    return this.seen;
   }
 
   clear() {
@@ -336,10 +339,11 @@ class ConsolePaper extends Paper<ConsolePrinter> {
     if (left <= 0) return false;
     this.typed = Math.min(this.lines.length, this.typed + Math.max(LINES_S, left / CATCH_UP_S) * dt);
     this.waited += dt;
-    if (Math.floor(this.typed) === this.drawn || (this.waited < DRAW_S && this.typed < this.lines.length)) return true;
+    if (Math.floor(this.typed) === this.drawn || (this.waited < DRAW_S && this.typed < this.lines.length)) return false;
     this.waited = 0;
     this.type();
-    return true;
+    if (this.seen) this.redraw();
+    return false;
   }
 
   clear() {

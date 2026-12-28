@@ -48,6 +48,8 @@ export class PrinterRig {
   readonly held: Bundle;
   /** The pens beside them. */
   readonly writer: Writer;
+  /** Only a pen moved, over a sheet that is read meanwhile. */
+  writes = false;
   /** Those in the bin, on the table and on the glass. */
   readonly loose: LooseSheets<'bin' | 'pile' | 'glass'>;
   private pens = new Map(PEN_NAMES.map((name) => [name as string, penOnTable(name)]));
@@ -222,7 +224,7 @@ export class PrinterRig {
   update(dt: number): boolean {
     this.unfold();
     let moved = this.held.update(dt);
-    moved = this.writer.update(dt) || moved;
+    this.writes = this.writer.update(dt);
     moved = this.loose.update(dt) || moved;
     for (const joint of this.joints.values()) moved = joint.update(dt) || moved;
     if (this.yaw.now !== this.yaw.goal) {

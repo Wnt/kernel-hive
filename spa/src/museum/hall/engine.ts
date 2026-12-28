@@ -526,11 +526,14 @@ export class Hall {
     };
     const walking = visitor.update(dt, loaded);
     const benching = this.bench.update(dt);
-    const pressing = this.keys.update(dt);
+    // Keys that go down are no motion of the hall, whose screen is read just then.
+    if (this.keys.update(dt)) this.redraw();
     const turning = this.printers.update(dt, this.seat.active);
+    const { writes } = this.printers;
+    if (writes) this.redraw();
     const opening = this.touch.update(dt);
     const leafing = this.manuals.update(dt);
-    const moving = this.seat.update(dt) || opening || leafing || benching || pressing || turning || walking;
+    const moving = this.seat.update(dt) || opening || leafing || benching || turning || walking;
     const part = Math.max(0, ground.part(...visitor.at));
     const state = { part, arrived: !visitor.moving, waiting: visitor.moving && !walking };
     const words = JSON.stringify(state);
@@ -573,7 +576,7 @@ export class Hall {
       first && this.machine(first.part, first.station), visitor.moving && this.goal !== null);
     for (const { group } of this.boards) group.visible = part === 0;
     this.renderer.setClearColor(0x000000, 1);
-    if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving })) this.redraw();
+    if (this.darkroom.draw(this.scene, this.camera, { part, still: this.seat.active, dt, moving, slight: writes })) this.redraw();
     if (this.bench.active) this.outline.set(this.bench.chosen);
     else if (this.seat.active) this.outline.set(this.printers.outlined);
     else if (this.manuals.open) this.outline.set([]);

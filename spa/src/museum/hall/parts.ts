@@ -11,6 +11,7 @@ import type { LampWords } from '../../three/streamClient/lamps';
 import { Display, DISPLAY } from './display';
 import { panelOf, type Panel } from './lightPanels';
 import { asItIs } from './picture';
+import { inSight } from './shown';
 
 type Three = [number, number, number];
 interface About {
@@ -192,6 +193,10 @@ interface Part {
   goal: number;
 }
 
+/** What is different: something is on its way, or only other lamps are lit. That is one new picture and no
+ *  motion, for which the hall would be drawn less finely (picture.ts). */
+interface Change { moved: boolean; lit: boolean }
+
 /** The lamps and moving parts of one model. */
 class Live {
   private parts: Part[];
@@ -319,8 +324,10 @@ class Live {
     }
   }
 
-  update(dt: number): boolean {
-    let moved = this.beat(dt);
+  /** `seen`: its lamps are in the hall for somebody to see, and go on and off. */
+  update(dt: number, seen: boolean): Change {
+    const lit = seen && this.beat(dt);
+    let moved = false;
     for (const part of this.parts) {
       const { about, share, goal } = part;
       if (share === goal) continue;
@@ -332,7 +339,7 @@ class Live {
       if (!about.open && part.share === 1) part.goal = 0; // a button comes up again
       this.pose(part);
     }
-    return moved;
+    return { moved, lit };
   }
 
   private pose({ node, about: { open, press }, at, turned, share }: Part) {
@@ -404,9 +411,14 @@ export class LiveParts {
 
   shut(machine: object) { for (const live of this.of(machine)) live.shut(); }
 
-  update(dt: number) {
-    let moving = false;
-    for (const { live } of this.made.values()) moving = live.update(dt) || moving;
-    return moving;
+  update(dt: number): Change {
+    const all = { moved: false, lit: false };
+    // Models are kept after their room was left, and nobody sees the panels of those.
+    for (const [model, { live }] of this.made) {
+      const { moved, lit } = live.update(dt, inSight(model));
+      all.moved ||= moved;
+      all.lit ||= lit;
+    }
+    return all;
   }
 }
