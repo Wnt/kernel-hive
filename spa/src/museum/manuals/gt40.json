@@ -3,79 +3,56 @@
   "subtitle": "Moonlander, 1973",
   "pages": [
     {
-      "heading": "Land with a pen of light",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "There is no keyboard. You hold a light pen: point at the glass and hold the left mouse button down to touch it. You are already falling, so be quick."
-        },
-        {
-          "keys": [
-            [
-              "Bar at the right",
-              "Throttle: slide along it"
-            ],
-            [
-              "Large arrows",
-              "Turn fast, left or right"
-            ],
-            [
-              "Small arrows",
-              "Turn slowly"
-            ],
-            [
-              "Words at the right",
-              "Choose an instrument"
-            ]
-          ]
-        },
-        {
-          "steps": [
-            "Turn until the ship stands upright.",
-            "Slide the throttle up to fall more slowly.",
-            "Watch the height and the speeds at the top."
-          ]
-        },
-        {
-          "note": "The first landing usually fails. The machine tells you so, and starts again by itself."
-        }
+        { "p": "The Moon, and your ship falling towards it. There is no keyboard. You hold a light pen: point at a green line and hold the left mouse button down, and the pen touches it." },
+        { "task": "Give the engine full power" },
+        { "steps": [
+          "Find the tall bar at the right. The number beside it, 75%, is the engine's power.",
+          "Point at the bar near its top. Hold the mouse button, slide up to the end, let go."
+        ] },
+        { "done": "The number says 100%, and the ship's flame is longer." },
+        { "note": "Stuck? Crashed? Take your hand off and wait. The next flight begins by itself after some seconds." }
       ]
     },
     {
-      "heading": "Better flying",
+      "heading": "Turn the ship",
       "blocks": [
-        {
-          "p": "Four instruments fit along the top. To change one, touch a word in the list, such as FUEL LEFT. Then touch the instrument it should replace. The pen feels only lit lines: slide along the word with the button held."
-        },
-        {
-          "keys": [
-            [
-              "HEIGHT",
-              "Distance to the ground below"
-            ],
-            [
-              "VER VEL",
-              "Speed downwards"
-            ],
-            [
-              "HOR VEL",
-              "Speed sideways"
-            ],
-            [
-              "ANGLE",
-              "How far you lean"
-            ],
-            [
-              "FUEL LEFT",
-              "What is left"
-            ]
-          ]
-        },
-        {
-          "p": "You come in from the left with a lot of speed sideways. Lean against it first and brake, then stand up and come down gently. Near the ground, the picture jumps closer."
-        },
-        {
-          "note": "The wide plain at the right is the easiest place. Somebody has opened a restaurant there. Try to land beside it, not on it."
-        }
+        { "p": "Begin at any moment of a flight. The two large arrows are at the right, under the bar." },
+        { "steps": [
+          "Hold the mouse button on the line of the large right arrow. The ship turns clockwise.",
+          "Let go when the ship stands upright and its flame points down.",
+          "Too far? Hold the large arrow that points left."
+        ] },
+        { "done": "The ship stands upright and turns no more." },
+        { "note": "The two small arrows above them do the same, but slowly." }
+      ]
+    },
+    {
+      "heading": "Stop the fall",
+      "blocks": [
+        { "p": "A new flight begins by itself after a crash, high up at the left. HOR VEL at the top is the speed sideways, VER VEL downwards." },
+        { "steps": [
+          "At once, hold the mouse button on the tall bar and slide to its top: 100%.",
+          "Do not turn: the ship leans the right way. In half a minute HOR VEL is near 0.",
+          "Then hold the large arrow that points right until the ship stands upright.",
+          "Watch VER VEL go from about -300 to -200, -100 and 0: you fall more slowly."
+        ] },
+        { "done": "VER VEL is near 0: for a moment the ship hangs over the Moon." },
+        { "note": "VER VEL above 0 means that the ship climbs again: slide the bar down a little. A crash is no harm, for the next flight comes by itself." }
+      ]
+    },
+    {
+      "heading": "Choose another instrument",
+      "blocks": [
+        { "p": "Four numbers with their names stand in a row at the top. The list at the lower right has more. You can begin at any moment of a flight." },
+        { "steps": [
+          "Hold the mouse button and slide along the words FUEL LEFT in the list.",
+          "Let go. The words blink: they are chosen.",
+          "Slide in the same way along the word HEIGHT at the top."
+        ] },
+        { "done": "FUEL LEFT stands at the top in its place, with a number that goes down." },
+        { "note": "The pen feels only green lines. Nothing blinks? Slide along the words again, slowly." }
       ]
     }
   ]

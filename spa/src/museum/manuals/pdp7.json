@@ -14,7 +14,7 @@
         { "done": "The Teletype types a day in January 1970, and a new @." },
         { "keys": [
           ["Backspace", "Takes a letter back and types #"],
-          ["Tab", "Your keys go to the round screen. Type nothing until its @ comes. Tab again: back to the paper"]
+          ["Tab", "Your keys go to the round screen. Wait a few seconds for its @; after a game none comes, but you can type. Tab again: back to the paper"]
         ] },
         { "note": "Stuck? Press Esc and wait for an @. Your letters come in the wrong place? Press Tab." }
       ]

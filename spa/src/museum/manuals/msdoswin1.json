@@ -3,73 +3,54 @@
   "subtitle": "On MS-DOS, 1985",
   "pages": [
     {
-      "heading": "The first Windows",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The window with the list of files is the MS-DOS Executive. It is the desktop: there are no icons yet. Files ending in .EXE are programs."
-        },
-        {
-          "steps": [
-            "Double-click REVERSI.EXE, or CALC.EXE, or CLOCK.EXE.",
-            "The Executive is now the small disk at the bottom left. Double-click it to get the list back, and start another program.",
-            "The windows share the screen like tiles; they do not overlap.",
-            "Click a window to use it."
-          ]
-        },
-        {
-          "p": "From the keyboard, a letter jumps to the next file that begins with it, and Enter starts it. N and Enter opens the Notepad."
-        },
-        {
-          "note": "To open a menu, hold the button down, move to the line you want, and let go. Double-click the box at the top left corner of a window to close it."
-        }
+        { "p": "A list of names. Those that end in .EXE are programs. To start one, point at it with the mouse and press the left button twice, quickly: a double-click." },
+        { "task": "Play a round of Reversi" },
+        { "steps": [
+          "Double-click REVERSI.EXE in the second column. Your stones are red.",
+          "Click the empty square to the right of the upper blue stone. A blue stone answers.",
+          "Move the arrow over the board. Where it turns into a cross, you may click next."
+        ] },
+        { "done": "A stone trapped between two of the other colour changes to that colour.." },
+        { "note": "Stuck? If a message stands there, click Ok. Then double-click the small box with three lines at the top left corner. The list is back." }
       ]
     },
     {
-      "heading": "Paint, and play Reversi",
+      "heading": "Draw a picture",
       "blocks": [
-        {
-          "p": "PAINT.EXE has its tools along the top; hold the left button to draw. In Reversi you are red: trap blue between two of yours, and it turns red. You may click where the pointer becomes a cross."
-        },
-        {
-          "keys": [
-            [
-              "Click",
-              "Select"
-            ],
-            [
-              "Hold, move, let go",
-              "Choose from a menu"
-            ],
-            [
-              "Double-click",
-              "Start a program"
-            ],
-            [
-              "Letter, then Enter",
-              "Find a file and start it"
-            ],
-            [
-              "Arrow keys",
-              "Move through the list"
-            ],
-            [
-              "File menu",
-              "Run, copy, rename, delete"
-            ],
-            [
-              "View menu",
-              "Changes the list of files"
-            ]
-          ]
-        },
-        {
-          "p": "If you close Windows itself, you are in DOS, at C:\\>. This brings Windows back:"
-        },
-        {
-          "type": [
-            "win"
-          ]
-        }
+        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click No." },
+        { "steps": [
+          "Double-click PAINT.EXE, near the bottom of the first column.",
+          "Move the arrow to the white sheet. It becomes a pencil. Hold the left button down and draw.",
+          "Two rows of tools stand at the top. Click the dark circle, ninth in the lower row.",
+          "Hold the button down on the sheet, move a short way to the side and down, let go."
+        ] },
+        { "done": "There is a round spot on your drawing. The other shapes beside the circle are drawn in the same way." }
+      ]
+    },
+    {
+      "heading": "Write a page",
+      "blocks": [
+        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click No." },
+        { "steps": [
+          "Double-click WRITE.EXE, the last name in the second column.",
+          "Type Dear museum. Backspace takes away a wrong letter.",
+          "Double-click the word museum. It turns black.",
+          "Point at Character in the yellow bar and hold the left button down. A list drops open.",
+          "Still holding, move down to Italic, and let go."
+        ] },
+        { "done": "The word museum leans to the right. Click somewhere else to take away the black." }
+      ]
+    },
+    {
+      "heading": "See what time it is",
+      "blocks": [
+        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click No." },
+        { "steps": [
+          "Double-click CLOCK.EXE in the first column."
+        ] },
+        { "done": "A clock with three hands fills the screen, and the thin one goes round once a minute. It may tell another time than your own clock." }
       ]
     }
   ]

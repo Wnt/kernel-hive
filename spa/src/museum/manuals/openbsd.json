@@ -3,121 +3,69 @@
   "subtitle": "The OpenBSD Project, 2026",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
-        },
-        {
-          "steps": [
-            "Hold the left button down on the empty desktop, move to fax, and let go.",
-            "Type the number before a name and press Enter.",
-            "Type your letter. Press Enter after each line.",
-            "End it with a line that has only a full stop. The fax goes at once."
-          ]
-        },
-        {
-          "note": "The window says when the fax has arrived. Press Enter to close it."
-        }
+        { "p": "A dark blue desktop with a large white window at the top left, a sheet for text below it, a calculator, a clock, and two eyes that follow the mouse. A window takes what you type while the mouse pointer is in it." },
+        { "task": "Work out 7 times 5" },
+        { "steps": [
+          "Click 7 on the calculator at the right.",
+          "Click * at the right edge of the calculator, then 5.",
+          "Click = in the bottom right corner."
+        ] },
+        { "done": "The top line of the calculator says 35." },
+        { "note": "Stuck? A click on the strip with a window's name lays the window on top. Esc closes a menu. Backspace takes a wrong letter away." }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Write a few lines",
       "blocks": [
-        {
-          "p": "This machine answers the telephone by itself. Its number is 555-0130: send it something from another machine."
-        },
-        {
-          "steps": [
-            "Leave the machine as it is: no window has to be open.",
-            "When the call has ended, the fax opens in a window of its own.",
-            "Press Q there to close it."
-          ]
-        }
+        { "p": "The window xedit at the bottom is a sheet for text. Its lower half, under the strip that says Read - Write, is empty." },
+        { "steps": [
+          "Click in the empty lower half of the window.",
+          "Type a few words. Press Enter for a new line."
+        ] },
+        { "done": "Your words stand under the strip that says Read - Write." }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Find the lost days of 1752",
       "blocks": [
-        {
-          "p": "All of them are in the list already. A fax to the DataRover can take a minute or two to arrive."
-        },
-        {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
-          ]
-        }
+        { "p": "Begin at the large white window at the top left. Is another window on it? Click the strip that says root@openbsd." },
+        { "steps": [
+          "Click in the window, beside openbsd#.",
+          "Type the line below. Mind the spaces. Then press Enter."
+        ] },
+        { "type": ["cal 9 1752"] },
+        { "done": "After the 2nd of September comes the 14th. Britain changed its calendar then, and eleven days never were." },
+        { "note": "Try the month you were born in. For May 1980 the line is: cal 5 1980" }
+      ]
+    },
+    {
+      "heading": "Draw with squares",
+      "blocks": [
+        { "p": "Begin on the empty blue desktop, between the eyes and the calculator." },
+        { "steps": [
+          "Click the empty blue. A menu opens.",
+          "Click bitmap in the menu. A window with a net of squares opens at the left.",
+          "Click a few squares.",
+          "Click Filled Circle at the left. In the net, press the mouse button, move a little, let go."
+        ] },
+        { "done": "The squares you clicked are black, and a round spot stands where you pressed." },
+        { "note": "Undo at the bottom left takes the last thing away." }
+      ]
+    },
+    {
+      "heading": "Send a fax to the printer",
+      "line": true,
+      "blocks": [
+        { "p": "This computer has a telephone line to the museum's big printer. Begin on the empty blue desktop." },
+        { "steps": [
+          "Click the empty blue between the eyes and the calculator. Click fax in the menu.",
+          "Move the mouse into the new window. Type 1, for HP Printer in its list, and press Enter.",
+          "Type a short letter here. Press Enter after each line.",
+          "On a new line type only a period, the . key, and press Enter. The call begins."
+        ] },
+        { "done": "After about a minute the window says that the fax arrived, and the paper lies in the big printer. Press Enter to close the window." }
       ]
     }
   ]

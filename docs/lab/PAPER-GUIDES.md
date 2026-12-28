@@ -51,6 +51,8 @@ keyboard. A key that no step uses is not in the guide.
 - When a program asks, quote its question beside the answer: "At LEFT MARGIN? type 4 and press Enter."
 - To change one number of a line with several, name it: "with another number in place of 220".
 - Punctuation to press is named as a key: "press the / key, then S".
+- The hall has no reset button: it stands on the station's own page only. A page never tells to use it. Where a
+  program has no way out, the page comes last and says so first: "Do this page last: we found no way back from it."
 - British or American spelling as in the file already; short sentences; no jokes that stand in the way.
 
 ## Trying it
