@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MACHINE_PRINTERS } from '../hall/machinePrinters';
+import { HEARD_PRINTERS } from '../hall/machinePrinters';
 import { RoomPrinters, type Printing } from './hear';
 import { goesOn, kitNames } from './kits';
 import { TYPEWRITERS } from './typewriter';
@@ -26,7 +26,7 @@ class FakeContext {
   close() { this.state = 'closed'; return Promise.resolve(); }
 }
 
-const printer = (station: string) => MACHINE_PRINTERS.filter((one) => one.station === station);
+const printer = (station: string) => HEARD_PRINTERS.filter((one) => one.station === station);
 
 describe('a printer that prints', () => {
   let at: ReturnType<Printing> = null;
@@ -109,14 +109,14 @@ describe('a printer that prints', () => {
 
 describe('the recordings', () => {
   it('are there for every printer, and none is left over', () => {
-    const used = [...MACHINE_PRINTERS.map(({ sound }) => sound), ...Object.values(TYPEWRITERS)].map((sound) => sound!.kit);
+    const used = [...HEARD_PRINTERS.map(({ sound }) => sound), ...Object.values(TYPEWRITERS)].map((sound) => sound!.kit);
     expect([...new Set(used)].sort()).toEqual(kitNames().sort());
   });
   it('let no two printers sound the same', () => {
-    const sounds = MACHINE_PRINTERS.map(({ sound }) => `${sound.kit} ${sound.rate ?? 1}`);
+    const sounds = HEARD_PRINTERS.map(({ sound }) => `${sound.kit} ${sound.rate ?? 1}`);
     expect(new Set(sounds).size).toBe(sounds.length);
   });
   it('go on where the paper runs, and end by themselves where a sheet falls', () => {
-    for (const { kind, sound } of MACHINE_PRINTERS) expect(goesOn(sound.kit)).toBe(kind !== 'tray');
+    for (const { kind, sound } of HEARD_PRINTERS) expect(goesOn(sound.kit)).toBe(kind !== 'tray');
   });
 });

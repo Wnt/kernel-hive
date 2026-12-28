@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import type { Hall } from './hall/engine';
-import { MACHINE_PRINTERS } from './hall/machinePrinters';
+import { HEARD_PRINTERS } from './hall/machinePrinters';
 import type { Teller } from './hall/touch';
 import { useMuseumSound } from './museumSound';
 import { onPress } from './pressed';
@@ -17,7 +17,7 @@ export function usePrinterSound({ hall, open, part, machines }: {
 }) {
   const wanted = useMuseumSound();
   useEffect(() => {
-    const here = MACHINE_PRINTERS.filter(({ machine }) => machines.some(({ id }) => id === machine));
+    const here = HEARD_PRINTERS.filter(({ machine }) => machines.some(({ id }) => id === machine));
     const touch = hall.current?.touch;
     if (!open || !wanted || !touch || !(here.length || machines.some(({ id }) => TYPEWRITERS[id]))) return undefined;
     const room = new RoomPrinters(here, (station) => {

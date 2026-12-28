@@ -48,7 +48,7 @@ not trust. Bound every length, and allocate nothing by a number that comes from 
 
 A line that was printed over, after a return without a line feed, is laid together as one.
 
-## Three kinds of paper
+## Four kinds of paper
 
 - **`roll`**: paper that runs out of a slot. The model has a mesh `paper`, `out` millimetres of it.
   Of the last page of pictures only what is printed comes out, and `clear` more, which is where the printer's cover and
@@ -61,6 +61,8 @@ A line that was printed over, after a return without a line feed, is laid togeth
   that grows. The lines are typed on the model's own picture of paper (material `terminal.paper`), so
   such a model needs no change; `area` says where on that picture the printed sheet is. A terminal that is a
   machine of its own in the hall has a mesh `paper` instead, and neither `joined` nor `area`.
+- **`desk`**: a pile of folded forms that lies on the machine's table; `at` is the place in the model, in metres. The page itself
+  has the text, not the server: only the IBM 7094 has one ([`IBM7094.md`](IBM7094.md)).
 
 **Folded forms.** `FANFOLD` in `forms.ts` is a line printer's paper, 14 7/8 by 11 inches: a form has a `page`
 length, a form feed goes to the next fold, a page of more than 66 lines goes on over it. In the hand

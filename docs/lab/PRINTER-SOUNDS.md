@@ -14,6 +14,7 @@ recording of the museum's own models was found, so each is a relative of the sam
 | IBM 3211 (MVS) | `line2200` | an IBM line printer, 1100 lines a minute, laid over itself | 2000 lines a minute, dull behind its cover |
 | CDC 501 | `line1100` | the same line printer | 1000 lines a minute, a little dull |
 | АЦПУ-128 (BESM-6) | `line430` | single lines of it, 7 a second | about 400 lines a minute |
+| IBM 716 (IBM 7094) | `line430` | the same | 0.75 times as fast; a short burst for each line, 150 a minute. The real one struck with type wheels |
 | Consul 254 (BESM-6) | `typebars` | strokes of an electric typewriter, 10 a second | as put together |
 | Typewriter of the PDP-1 | `strokes` | single strokes of the same typewriter | one for each stroke of the machine |
 | Teletype of the PDP-7 | `strokes` | the same | 0.8 times as fast, a little dull |

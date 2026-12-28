@@ -1,7 +1,7 @@
 """Three IBM 729 II tape units side by side, addresses 1, 2 and 3. A companion of ibm7094.
 
 Origin on the floor under the middle unit, front -Y, millimetres. Groups drive_1 .. drive_3. By hand: door_drive_n, the front door hinged at
-the right, and door_window_n, the glass that slides down in it. Sources: tape_ibm7094.sources.md.
+the right, and door_window_n, the glass that slides down in it. The hall turns reel_file_n and reel_machine_n, each with its hub, as the tape runs. Sources: tape_ibm7094.sources.md.
 """
 
 import openable
@@ -33,6 +33,9 @@ def open_art(a):
 
 def about(name):
     words = name.split("_")
+    if words[0] == "reel":  # its origin on the shaft; the hub is latched to it
+        x = case.HUBS[words[1] == "machine"]
+        return {"at": (PITCH * (int(words[2]) - 2) + x, case.F + 72, case.HUBS[2]), "spins": (0, -1, 0)}
     if words[0] == "lamp":
         return {"on": LIT.get("_".join(words[3:]), "#ff5a3c")}
     n = int(words[-1])
@@ -67,6 +70,9 @@ def drive(m, arts, n):
     parts["window"] = [kit.mark(o, f"door_window_{n}") for o in case.window(arts, p, m["glass"], cx)]
     parts["panel"] = case.panel(m, arts, p, cx, n)
     (parts["reel_file"], parts["hub_file"]), (parts["reel_machine"], parts["hub_machine"]) = case.reels(arts, p, cx)
+    for side in ("file", "machine"):
+        for o in (*parts[f"reel_{side}"], *parts[f"hub_{side}"]):
+            kit.mark(o, f"reel_{side}_{n}")
     parts["transport"] = case.transport(arts, p, cx, case.LOOPS[n - 1])
     parts["blue_cover"] = case.blue_cover(m, cx)
     parts["service"] = case.service(arts, p, cx)
