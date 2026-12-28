@@ -40,7 +40,7 @@ The round tube of the Type 30 display, drawn point for point.
 - **4, Expensive Typewriter.** A text editor on the console typewriter, ten characters a second. The first text
   in it was written for this museum.
 
-C opens the console: the lamps are the registers of the machine, and the switches work.
+In the museum's 3D hall C takes you to the console: the lamps are the registers of the machine, and its switches and
+levers work.
 
-The processor is the emulator of the PiDP-1 project. The window with the tube, the paper and the console is
-the museum's own.
+The processor is the emulator of the PiDP-1 project. The window with the tube and the paper is the museum's own.

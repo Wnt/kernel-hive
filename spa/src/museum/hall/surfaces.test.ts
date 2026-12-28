@@ -44,6 +44,16 @@ describe('one picture for the paper and the tube', () => {
     expect(seatedAt('besm6', window, [])).toBe('screen');
   });
 
+  it('sends one to the typewriter of the PDP-1 and to its console when the machine asks for it', () => {
+    const wide = picture(1920, 1088);
+    expect(seatedAt('pdp1', wide, ['run'])).toBe('screen');
+    expect(seatedAt('pdp1', wide, ['typewriter'])).toBe('paper');
+    expect(seatedAt('pdp1', wide, ['console'])).toBe('console');
+    // The poster is of the tube alone.
+    expect(seatedAt('pdp1', picture(1088, 1088), ['console'])).toBe('screen');
+    expect(partOn('pdp1', picture(1088, 1088))).toEqual([0, 0, 1, 1]);
+  });
+
   it('shares one image, follows its frames and goes with it', () => {
     const whole = picture(1920, 1080);
     const paper = pieceOf(whole, 'paper', [0, 0, 0.4375, 0.9]);

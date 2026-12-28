@@ -1692,7 +1692,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54231,
-      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one square window, the glass of the Type 30. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only."
+      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one window of 1920x1088: the glass of the Type 30 and beside it the paper of the typewriter. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only."
     },
     "pdp11": {
       "dir": "/data/vms/streamhost/stations/pdp11",

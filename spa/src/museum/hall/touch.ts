@@ -1,6 +1,6 @@
 // What a visitor opens and shuts on a machine with a hand, and the lamps it shows by
 // itself: ties the live parts of the models (parts.ts) to the machines that stand there.
-import { Vector3, type Ray } from 'three';
+import { Vector3, type PerspectiveCamera, type Ray } from 'three';
 import type { LampWords } from '../../three/streamClient/lamps';
 import type { ExactModels } from './exact';
 import type { HallMachine, Place } from './place';
@@ -47,6 +47,16 @@ export class Touch {
     return (machine && this.on(machine, this.ray(at))?.id) ?? null;
   }
 
+  /** How wide the place is that one hits a part by, as a share of the height of the picture. */
+  width(part: number, station: string, id: string, camera: PerspectiveCamera) {
+    const machine = this.find(part, station);
+    const model = machine && this.exact.model(machine);
+    const room = model && this.exact.parts.room(model, id);
+    if (!room) return 0;
+    const up = new Vector3(0, 1, 0).transformDirection(camera.matrixWorld).multiplyScalar(room.wide / 2);
+    return Math.abs(room.at.clone().add(up).project(camera).y - room.at.clone().sub(up).project(camera).y) / 2;
+  }
+
   click(part: number, station: string, id: string) {
     const machine = this.find(part, station);
     const model = machine && this.exact.model(machine);
@@ -78,8 +88,13 @@ export class Touch {
     if (!machine) return null;
     // A drive is where its lamp is.
     const node = lamp === undefined ? null : this.exact.model(machine)?.getObjectByName(`lamp_${lamp}`);
+    return this.toPoint((node ?? machine.holder).getWorldPosition(new Vector3()));
+  }
+
+  /** The same for a point of the hall. */
+  toPoint(at: Vector3) {
     const { origin, direction } = this.ray(null);
-    const way = (node ?? machine.holder).getWorldPosition(new Vector3()).sub(origin);
+    const way = at.clone().sub(origin);
     const right = new Vector3(-direction.z, 0, direction.x).normalize();
     return { far: way.length(), right: way.normalize().dot(right) };
   }

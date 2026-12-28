@@ -551,5 +551,7 @@ The repository is MIT-licensed (see `LICENSE`), with three exceptions:
 - The drive sounds in `spa/src/museum/drives/kits/` are cut from **third-party recordings** under CC0, CC BY,
   CC BY-SA and the GPL, and are not MIT. The maker, source and licence of each, and the texts of the GPL, are beside
   them: [`NOTICE.md`](spa/src/museum/drives/kits/NOTICE.md).
+- The printer sounds in `spa/src/museum/printers/kits/` are **third-party recordings** too, under CC0, CC BY and
+  CC BY-SA: [`NOTICE.md`](spa/src/museum/printers/kits/NOTICE.md).
 
 </details>

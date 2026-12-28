@@ -131,7 +131,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
       hand: { at: (at) => hall.touch.at(part, vm.id, at), click: (id) => {
         hall.touch.click(part, vm.id, id);
         pressButton(vm.id, id, latest.current.control);
-      } },
+      }, nearer: (id, at) => hall.nearer(part, vm.id, id, at) },
       keys,
       guide: guideHand,
     }));

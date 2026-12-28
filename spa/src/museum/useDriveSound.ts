@@ -7,6 +7,7 @@ import type { Hall } from './hall/engine';
 import { RoomDrives } from './drives/hear';
 import { DRIVES_OF } from './drives/machines';
 import { useMuseumSound } from './museumSound';
+import { onPress } from './pressed';
 
 /** Lets one hear the disk drives of the machine one sits at or stands before, whoever uses it: they
  *  sound from their place in the machine, and only what the machine's session tells of is heard. */
@@ -28,12 +29,9 @@ export function useDriveSound({ hall, open, part, machines, vms }: {
     const deaf = here.map((vm) => onDrives(streamhostSignalFor(bindingFromManifest(vm)), (motions) => room.take(vm.id, motions)));
     const tell = (station: string, words: Parameters<NonNullable<typeof touch.onTell>>[1]) => room.tell(station, words);
     touch.onTell = tell;
-    const press = () => room.press();
-    if (navigator.userActivation?.hasBeenActive) press();
-    const presses = ['pointerdown', 'pointerup', 'keydown'] as const;
-    presses.forEach((name) => window.addEventListener(name, press, { capture: true, passive: true }));
+    const quiet = onPress(() => room.press());
     return () => {
-      presses.forEach((name) => window.removeEventListener(name, press, { capture: true }));
+      quiet();
       if (touch.onTell === tell) touch.onTell = null;
       deaf.forEach((stop) => stop());
       room.end();

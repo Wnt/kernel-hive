@@ -1,5 +1,5 @@
-/* The museum's PDP-1: one X11 window with the Type 30 display, the console
- * typewriter and the operator's console, around the processor of the PiDP-1
+/* The museum's PDP-1: one X11 window with the Type 30 display and, beside it,
+ * the paper of the console typewriter, around the processor of the PiDP-1
  * project (Angelo Papenhoff's blincolnlights/pdp1/pdp1.c, MIT) with a plain
  * Type 30 (pdp1-type30.patch).
  *
@@ -7,6 +7,9 @@
  * and telnet typewriter: no GPIO, no GPU, no sockets, one thread.  The machine
  * runs in slices of one picture, so that the picture and the machine keep
  * step, also after the process was stopped for a while.
+ *
+ * The operator's console is not drawn: it stands in the museum's 3D hall, whose
+ * model shows its lamps (PDP1_LAMPS) and sends its switches (onswitch).
  *
  * usage: pdp1view   (PDP1_ASSETS: folder with tapes/ and font.ttf;
  *                    PDP1_LAMPS: file for the lamps of the museum's 3D model)
@@ -30,7 +33,6 @@
 #include <X11/keysym.h>
 #include <ft2build.h>
 #include FT_FREETYPE_H
-#include <png.h>
 #ifdef __SSE2__
 #include <emmintrin.h>
 #endif
@@ -57,17 +59,14 @@ enum {
 	MARGIN = 32,
 	TILE = 32,
 	NT = WIN/TILE,
-	PANELW = 800, PANELH = 448, PANELX = (WIN-PANELW)/2,
-	SMALL = WIN/2,	/* the tube beside the open console */
-	SMALLY = 16,
-	PANELY = SMALLY + SMALL + 14,
-	PAPERX = 74, PAPERW = WIN - 2*PAPERX, PAPERY = 490, PAPERH = WIN - 24 - PAPERY,
+	PAPER = 832,	/* the sheet at its right, 216 mm of letter paper */
+	WIDE = WIN + PAPER,
 };
 
 static PDP1 machine, *pdp = &machine;
 static const char *assets = "/opt/pdp1";
 static int fps = 30;
-static u32 *screen;	/* WIN x WIN, 0x00rrggbb */
+static u32 *screen;	/* WIDE x WIN, 0x00rrggbb */
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec*1e-9; }
 
 /* --------------------------------------------------------------- programs */
@@ -240,21 +239,7 @@ static void cleartube(void)
 	memset(lit, 0, sizeof lit);
 }
 
-/* ----------------------------------------------------- pictures and letters */
-typedef struct { int w, h; u8 *px; } Image;	/* rgba */
-
-static Image loadpng(const void *mem, size_t len)
-{
-	png_image p = { .version = PNG_IMAGE_VERSION };
-	Image m = { 0 };
-	if(!png_image_begin_read_from_memory(&p, mem, len)) panic("bad picture");
-	p.format = PNG_FORMAT_RGBA;
-	m.w = p.width, m.h = p.height;
-	m.px = malloc(PNG_IMAGE_SIZE(p));
-	if(!png_image_finish_read(&p, nil, m.px, 0, nil)) panic("bad picture");
-	return m;
-}
-
+/* ------------------------------------------------------------------ letters */
 static inline void blend(u32 *d, int r, int g, int b, int a)
 {
 	int R = *d>>16 & 255, G = *d>>8 & 255, B = *d & 255;
@@ -262,21 +247,11 @@ static inline void blend(u32 *d, int r, int g, int b, int a)
 	*d = R<<16 | G<<8 | B;
 }
 
-static void drawimage(Image *m, int x, int y, int alpha)
-{
-	for(int j = 0; j < m->h; j++)
-		for(int i = 0; i < m->w; i++) {
-			u8 *p = m->px + 4*(j*m->w + i);
-			if(p[3]) blend(&screen[(y+j)*WIN + x+i], p[0], p[1], p[2], p[3]*alpha/255);
-		}
-}
-
-static void fill(int x, int y, int w, int h, u32 c, int a)
+static void fill(int x, int y, int w, int h, u32 c)
 {
 	for(int j = y; j < y+h; j++)
 		for(int i = x; i < x+w; i++)
-			if(a == 255) screen[j*WIN+i] = c;
-			else blend(&screen[j*WIN+i], c>>16, c>>8 & 255, c & 255, a);
+			screen[j*WIDE+i] = c;
 }
 
 typedef struct { int w, h, left, top; u8 *px; } Glyph;
@@ -306,51 +281,23 @@ static void putch(int f, int c, int x, int y, u32 col, int a)
 	for(int j = 0; j < g->h; j++)
 		for(int i = 0; i < g->w; i++) {
 			int px = x+g->left+i, py = y-g->top+j;
-			if(px >= 0 && px < WIN && py >= 0 && py < WIN)
-				blend(&screen[py*WIN+px], col>>16, col>>8 & 255, col & 255, g->px[j*g->w+i]*a/255);
+			if(px >= 0 && px < WIDE && py >= 0 && py < WIN)
+				blend(&screen[py*WIDE+px], col>>16, col>>8 & 255, col & 255, g->px[j*g->w+i]*a/255);
 		}
 }
 
 /* ------------------------------------------------------ the operator's console */
-#define SDL_Texture Image	/* the project's table of lamps and switches */
-typedef struct { int x, y, w, h; } SDL_Rect;
-typedef struct Grid { float xoff, yoff, xscl, yscl; } Grid;
-typedef struct Element Element;
-struct Element { SDL_Texture *tex; Grid *grid; float x, y; int state, active; SDL_Rect r; };
-#include "art/panelart.inc"
-#include "art/pdp1art.inc"
-static Image paneltex, lamptex[2], switchtex[2], hswitchtex[2], keytex[3];
-static Grid grid1, grid2;
-#include "vpanel_pdp1/elements.inc"
-static Element *extsw, *tasw, *twsw, *miscsw, *sssw;
-static u32 lampsum[nelem(lights)], lampn;
+/* The switches, in the order in which they are numbered for onswitch. */
+enum { EXTEND = 0, ADDRESS = 1, WORD = 17, POWER = 35, STEP = 36, INST = 37, SENSE = 38, NSWITCH = 44 };
+static u8 sw[NSWITCH];
+/* The levers of the ledge, after them.  They spring back: each counts the
+ * pictures for which it is still held. */
+enum { START, STOP, CONTINUE, EXAMINE, DEPOSIT, READIN, NLEVER };
+static u8 held[NLEVER];
 static bool readinkey;
 
-static void initconsole(void)
-{
-#define LOAD(t, n) t = loadpng(n##_png, n##_png_len)
-	LOAD(paneltex, pdp1_panel);
-	LOAD(lamptex[0], lamp_off); LOAD(lamptex[1], lamp_on);
-	LOAD(switchtex[0], switch_d); LOAD(switchtex[1], switch_u);
-	LOAD(hswitchtex[0], switch_r); LOAD(hswitchtex[1], switch_l);
-	LOAD(keytex[0], key_n); LOAD(keytex[1], key_d); LOAD(keytex[2], key_u);
-	float scl = 800.0/500.0;	/* mm to pixels */
-	grid1 = (Grid){ 4.5*scl + 12.95*scl/2, 2.56*scl, 12.95*scl, 12.9*scl };
-	grid2 = grid1;
-	grid2.xoff = 1.05*scl + grid2.xscl/2;
-	Element *of[] = { lights, switches, keys };
-	int n[] = { nelem(lights), nelem(switches), nelem(keys) };
-	for(int k = 0; k < 3; k++)
-		for(int i = 0; i < n[k]; i++) {
-			Element *e = &of[k][i];
-			e->r = (SDL_Rect){ e->grid->xoff - e->tex->w/2 + e->grid->xscl*e->x,
-				e->grid->yoff - e->tex->h/2 + e->grid->yscl*e->y, e->tex->w, e->tex->h };
-		}
-	extsw = switches, tasw = extsw+1, twsw = tasw+16, miscsw = twsw+18, sssw = miscsw+3;
-}
-
-static void setsw(Element *e, int n, int v) { for(int i = 0; i < n; i++) e[i].state = v>>(n-1-i) & 1; }
-static int getsw(Element *e, int n) { int v = 0; for(int i = 0; i < n; i++) v = v<<1 | e[i].state; return v; }
+static void setsw(int at, int n, int v) { for(int i = 0; i < n; i++) sw[at+i] = v>>(n-1-i) & 1; }
+static int getsw(int at, int n) { int v = 0; for(int i = 0; i < n; i++) v = v<<1 | sw[at+i]; return v; }
 
 /* The lamps for a front end outside: PDP1_LAMPS names a file, a ring of
  * samples of what the lamps show, 250 a second of the machine's time.  The
@@ -363,7 +310,9 @@ static u64 lampdue;
 /* The words of a sample, in order: the lamps' names in the model, and what
  * they show.  The first name or number of a word is its bit 2^0.  All 168
  * lamps of the console and of the in-out panel over it, each from the
- * flip-flop that the project's own panel1.c gives it. */
+ * flip-flop that the project's own panel1.c gives it.  Then what are no lamps:
+ * `typewriter' and `console' say where the visitor looks, and `lever_...' how
+ * the switches stand. */
 #define ONE(...) bits((int[]){ __VA_ARGS__ }, sizeof (int[]){ __VA_ARGS__ }/sizeof(int))
 #define LAMPTABLE(X) \
 	X("ac:17-0", p->ac) \
@@ -383,7 +332,9 @@ static u64 lampdue;
 	X("tyi_buffer:17-12+tyi_status+tyo_black+tyo+tyo_nac", \
 	  p->tb & 077 | ONE(p->tbs, !p->tbb, p->tyo, p->tcp)<<6)	/* TBB set is red */ \
 	X("ptp_buffer:8-1+ptp_on+ptp_nac", p->pb & 0377 | ONE(p->punon, p->pcp)<<8) \
-	X("defer_2+ov_2", ONE(p->df2, p->ov2))
+	X("defer_2+ov_2+typewriter+console+lever_extend+lever_single_step+lever_single_inst+lever_sense:6-1+lever_tw:17-0+lever_ad:17-2", \
+	  ONE(p->df2, p->ov2, prog == TYPEWRITER, consoleopen, sw[EXTEND], sw[STEP], sw[INST]) \
+	  | (u64)getsw(SENSE, 6)<<7 | (u64)getsw(WORD, 18)<<13 | (u64)getsw(ADDRESS, 16)<<31)
 static u64 bits(const int *on, int n) { u64 v = 0; while(n--) v = v<<1 | !!on[n]; return v; }
 #define NAMEOF(name, value) name,
 #define VALUEOF(name, value) value,
@@ -416,69 +367,10 @@ static void samplelamps(PDP1 *p)
 	__atomic_store_n(&lamps->head, lamps->head + 1, __ATOMIC_RELEASE);
 }
 
-/* The machine shows its lamps at a random moment of every cycle; what one
- * sees is how long each was on.  Every 16th look is enough. */
 void updatelights(PDP1 *p, Panel *unused)
 {
-	static u32 skip;
 	(void)unused;
 	if(lamps && p->simtime >= lampdue && !fast) samplelamps(p);
-	if(!(consoleopen || prog == TYPEWRITER) || fast || p->run && skip++ & 15) return;
-	u32 *s = lampsum;
-#define LAMPS(v, n) for(int i = n-1; i >= 0; i--) *s++ += (v)>>i & 1
-	LAMPS(p->epc | p->pc, 16);
-	LAMPS(p->ema | p->ma, 16);
-	LAMPS(p->mb, 18);
-	LAMPS(p->ac, 18);
-	LAMPS(p->io, 18);
-	*s++ += !!p->run; *s++ += !!p->cyc; *s++ += !!p->df1; *s++ += !!p->hsc;
-	*s++ += p->bc & 1; *s++ += p->bc>>1 & 1; *s++ += !!p->ov1; *s++ += !!p->rim;
-	*s++ += !!p->sbm; *s++ += !!p->exd; *s++ += !!p->ioh; *s++ += !!p->ioc; *s++ += !!p->ios;
-	*s++ += p->power_sw; *s++ += p->single_cyc_sw; *s++ += p->single_inst_sw;
-	LAMPS(p->ss, 6);
-	LAMPS(p->pf, 6);
-	LAMPS(p->ir, 5);
-	lampn++;
-}
-
-static void drawconsole(int y)
-{
-	static u8 level[nelem(lights)];
-	static u32 sheet[PANELW*PANELH];	/* the panel without what moves */
-	if(!sheet[0])
-		for(int i = 0; i < PANELW*PANELH; i++) {
-			u8 *p = paneltex.px + 4*i;
-			blend(&sheet[i], p[0], p[1], p[2], p[3]*215/255);	/* paint, no lamp */
-		}
-	for(int i = 0; i < PANELH; i++)
-		memcpy(&screen[(y+i)*WIN + PANELX], &sheet[i*PANELW], PANELW*4);
-	for(int i = 0; i < (int)nelem(lights); i++) {
-		Element *e = &lights[i];
-		int v = lampn ? 255*sqrt((double)lampsum[i]/lampn) : 0;
-		level[i] = (level[i] + v)/2;	/* a filament is slower than a picture */
-		drawimage(&lamptex[0], PANELX+e->r.x, y+e->r.y, 255);
-		drawimage(&lamptex[1], PANELX+e->r.x, y+e->r.y, level[i]);
-	}
-	memset(lampsum, 0, sizeof lampsum);
-	lampn = 0;
-	for(int i = 0; i < (int)nelem(switches); i++)
-		drawimage(&switches[i].tex[switches[i].state], PANELX+switches[i].r.x, y+switches[i].r.y, 255);
-	for(int i = 0; i < (int)nelem(keys); i++)
-		drawimage(&keys[i].tex[keys[i].state], PANELX+keys[i].r.x, y+keys[i].r.y, 255);
-}
-
-static bool over(Element *e, int x, int y)
-{
-	return x >= e->r.x-2 && x < e->r.x+e->r.w+2 && y >= e->r.y-2 && y < e->r.y+e->r.h+2;
-}
-
-static void consolemouse(int x, int y, int down)
-{
-	for(int i = 0; i < (int)nelem(keys); i++)	/* the keys spring back; DEPOSIT is lifted */
-		keys[i].state = down && over(&keys[i], x, y) ? i == 4 ? 2 : 1 : 0;
-	if(down)
-		for(int i = 0; i < (int)nelem(switches); i++)
-			if(over(&switches[i], x, y)) { switches[i].state ^= 1; break; }
 }
 
 /* ------------------------------------------------------------- the typewriter */
@@ -559,19 +451,24 @@ static void typeoutput(void)
 		else strike(c & 0177);
 }
 
+/* What of the typewriter one would see change. */
+static u32 papernow(void)
+{
+	return paper[curline].n<<20 ^ curline<<12 ^ carriage<<1 ^ red ^ prog<<28;
+}
+
 static void drawpaper(void)
 {
-	int step = 23, rows = (PAPERH-30)/step;
-	fill(PAPERX, PAPERY, PAPERW, PAPERH, 0xd6cfba, 255);
-	for(int r = 0; r < rows && r < LINES; r++) {
-		int l = (curline+LINES-r)%LINES, y = PAPERY + PAPERH - 22 - r*step;
-		glyph(0, 'x');
+	enum { STEP_Y = 24, LEFT = WIN + 20 };
+	fill(WIN, 0, PAPER, WIN, 0xd6cfba);
+	glyph(0, 'x');
+	for(int r = 0; r < WIN/STEP_Y-1 && r < LINES; r++) {
+		int l = (curline+LINES-r)%LINES, y = WIN - 20 - r*STEP_Y;
 		for(int i = 0; i < paper[l].n; i++)
-			putch(0, paper[l].s[i].ch, PAPERX+26+paper[l].s[i].col*fonts[0].adv, y,
+			putch(0, paper[l].s[i].ch, LEFT+paper[l].s[i].col*fonts[0].adv, y,
 				paper[l].s[i].red ? 0xa01818 : 0x201c18, 235);
 	}
-	int x = PAPERX + 26 + carriage*fonts[0].adv, y = PAPERY + PAPERH - 17;
-	fill(x, y, fonts[0].adv, 3, red ? 0xa01818 : 0x605848, 255);	/* the type guide */
+	fill(LEFT + carriage*fonts[0].adv, WIN-15, fonts[0].adv, 3, red ? 0xa01818 : 0x605848);	/* the type guide */
 }
 
 /* ----------------------------------------------------------------- the machine */
@@ -601,22 +498,21 @@ static int control(int s)
 
 static void switchesin(void)
 {
-	int ta = getsw(tasw, 16);
-	pdp->extend_sw = extsw->state;
+	int ta = getsw(ADDRESS, 16);
+	pdp->extend_sw = sw[EXTEND];
 	pdp->eta = ta & EXTMASK;
 	pdp->ta = ta & ADDRMASK;
-	pdp->tw = getsw(twsw, 18);
-	pdp->ss = getsw(sssw, 6);
-	pdp->power_sw = miscsw[0].state;
-	pdp->single_cyc_sw = miscsw[1].state;
-	pdp->single_inst_sw = miscsw[2].state;
-	pdp->start_sw = !!keys[0].state;
-	pdp->stop_sw = !!keys[1].state;
-	pdp->continue_sw = !!keys[2].state;
-	pdp->examine_sw = !!keys[3].state;
-	pdp->deposit_sw = !!keys[4].state;
-	pdp->readin_sw = !!keys[5].state || readinkey;
-	pdp->tape_feed = !!keys[7].state;
+	pdp->tw = getsw(WORD, 18);
+	pdp->ss = getsw(SENSE, 6);
+	pdp->power_sw = sw[POWER];
+	pdp->single_cyc_sw = sw[STEP];
+	pdp->single_inst_sw = sw[INST];
+	pdp->start_sw = !!held[START];
+	pdp->stop_sw = !!held[STOP];
+	pdp->continue_sw = !!held[CONTINUE];
+	pdp->examine_sw = !!held[EXAMINE];
+	pdp->deposit_sw = !!held[DEPOSIT];
+	pdp->readin_sw = !!held[READIN] || readinkey;
 	pdp->spcwar1 = control(0);
 	pdp->spcwar2 = control(1);
 }
@@ -683,11 +579,11 @@ static void loadprogram(int n)
 	prog = n;
 	consoleopen = false;
 	memset(ship, 0, sizeof ship);
-	setsw(switches, nelem(switches), 0);
-	for(int i = 0; i < (int)nelem(keys); i++) keys[i].state = 0;
-	miscsw[0].state = 1;
-	setsw(tasw, 16, programs[n].start);
-	setsw(twsw, 18, programs[n].tw);
+	memset(sw, 0, sizeof sw);
+	memset(held, 0, sizeof held);
+	sw[POWER] = 1;
+	setsw(ADDRESS, 16, programs[n].start);
+	setsw(WORD, 18, programs[n].tw);
 
 	char c;
 	while(typfd >= 0 && read(typfd, &c, 1) == 1) ;
@@ -751,7 +647,7 @@ static void openwindow(void)
 	dpy = XOpenDisplay(nil);
 	if(!dpy) panic("no X display");
 	int s = DefaultScreen(dpy);
-	win = XCreateSimpleWindow(dpy, RootWindow(dpy, s), 0, 0, WIN, WIN, 0, 0, 0);
+	win = XCreateSimpleWindow(dpy, RootWindow(dpy, s), 0, 0, WIDE, WIN, 0, 0, 0);
 	XStoreName(dpy, win, "DEC PDP-1");
 	XSelectInput(dpy, win, KeyPressMask|KeyReleaseMask|ButtonPressMask|ButtonReleaseMask|PointerMotionMask|
 		ExposureMask|StructureNotifyMask);
@@ -762,7 +658,7 @@ static void openwindow(void)
 	if(depth != 24) panic("the display must be 24 bits deep");
 	useshm = XShmQueryExtension(dpy) && !getenv("PDP1_NOSHM");
 	if(useshm) {
-		image = XShmCreateImage(dpy, v, depth, ZPixmap, nil, &shm, WIN, WIN);
+		image = XShmCreateImage(dpy, v, depth, ZPixmap, nil, &shm, WIDE, WIN);
 		shm.shmid = shmget(IPC_PRIVATE, image->bytes_per_line*WIN, IPC_CREAT|0600);
 		if(shm.shmid < 0) useshm = false;
 		else {
@@ -776,7 +672,7 @@ static void openwindow(void)
 		}
 	}
 	if(!useshm)
-		image = XCreateImage(dpy, v, depth, ZPixmap, 0, calloc(WIN*WIN, 4), WIN, WIN, 32, 0);
+		image = XCreateImage(dpy, v, depth, ZPixmap, 0, calloc(WIDE*WIN, 4), WIDE, WIN, 32, 0);
 	screen = (u32*)image->data;
 	XMapWindow(dpy, win);
 	XEvent e;
@@ -793,7 +689,7 @@ static void put(int x, int y, int w, int h)
 
 static void copytube(int x, int y, int w, int h)
 {
-	for(int j = y; j < y+h; j++) memcpy(screen+j*WIN+x, tube+j*WIN+x, w*4);
+	for(int j = y; j < y+h; j++) memcpy(screen+j*WIDE+x, tube+j*WIN+x, w*4);
 }
 
 /* Nothing of the museum's own is written on the glass: which key does what
@@ -803,31 +699,15 @@ static void compose(bool all)
 	static u8 changed[NT*NT];
 
 	agetube(changed);
-	if(consoleopen || prog == TYPEWRITER) {
-		static int skip;
-		if(!all && fps > 30 && skip++ & 1) return;
-		memset(screen, 0, WIN*WIN*4);
-		if(prog == TYPEWRITER) {
-			drawconsole(18);
-			drawpaper();
-		} else {
-			/* the brightest of four points: a mean would lose the stars */
-			for(int y = 0; y < SMALL; y++)
-				for(int x = 0; x < SMALL; x++) {
-					u32 *a = tube + 2*y*WIN + 2*x, m = a[0], c;
-					c = a[1]; if((c & 0xff00) > (m & 0xff00)) m = c;
-					c = a[WIN]; if((c & 0xff00) > (m & 0xff00)) m = c;
-					c = a[WIN+1]; if((c & 0xff00) > (m & 0xff00)) m = c;
-					screen[(y+SMALLY)*WIN + (WIN-SMALL)/2 + x] = m;
-				}
-			drawconsole(PANELY);
-		}
-		put(0, 0, WIN, WIN);
-		return;
+	static u32 typed;
+	if(all || typed != papernow()) {
+		typed = papernow();
+		drawpaper();
+		if(!all) put(WIN, 0, PAPER, WIN);
 	}
 	if(all) {
 		copytube(0, 0, WIN, WIN);
-		put(0, 0, WIN, WIN);
+		put(0, 0, WIDE, WIN);
 		return;
 	}
 	for(int r = 0; r < NT; r++)
@@ -842,8 +722,21 @@ static void compose(bool all)
 
 /* ---------------------------------------------------------------------- input */
 static bool redraw = true;
-static void openconsole(bool on) { if(prog != TYPEWRITER) consoleopen = on; redraw = true; }
 static void act(int i) { loadprogram(i); redraw = true; }
+
+/* The switches of the model in the hall.  A click on one arrives as two of the
+ * keys F5 to F12, the digits of its number to the base of 8. */
+enum { HOLD = 5 };	/* pictures for which a lever is held */
+static void onswitch(int digit)
+{
+	static int first = -1;
+	static double when;
+	if(first < 0 || now()-when > 1) { first = digit; when = now(); return; }
+	int n = first*8 + digit;
+	first = -1;
+	if(n < NSWITCH) { if(n != POWER) sw[n] ^= 1; }
+	else if(n < NSWITCH+NLEVER) held[n-NSWITCH] = HOLD;
+}
 
 static const struct { KeySym k; u8 ship, what; } controls[] = {
 	{ XK_a, 0, 0 }, { XK_d, 0, 1 }, { XK_w, 0, 2 }, { XK_s, 0, 3 }, { XK_q, 0, 4 },
@@ -866,7 +759,8 @@ static void onkey(XKeyEvent *e, bool down)
 			}
 	if(!down || repeat && prog != TYPEWRITER) return;
 	if(k >= XK_F1 && k < XK_F1+NPROG) { act(k-XK_F1); return; }
-	if(k == XK_Escape) { openconsole(false); return; }
+	if(k >= XK_F5 && k <= XK_F12) { onswitch(k-XK_F5); return; }
+	if(k == XK_Escape) { consoleopen = false; return; }
 	if(prog == TYPEWRITER) {
 		int u = (u8)s[0] >= ' ' && (u8)s[0] < 127 ? (u8)s[0] : full;
 		switch(full) {
@@ -888,26 +782,22 @@ static void onkey(XKeyEvent *e, bool down)
 		return;
 	}
 	if(k >= XK_1 && k < XK_1+NPROG) act(k-XK_1);
-	else if(k == XK_c) openconsole(!consoleopen);
+	else if(k == XK_c) consoleopen = !consoleopen;	/* the hall takes the visitor there */
 	else if(k == XK_space && prog == MINSKYTRON) {
 		static const int nice[] = { 0677721, 0776655, 0776633, 0676767, 0667733, 0777777, 0466722, 0772277, 0557722, 0457654 };
 		static int i;
 		i = (i+1) % nelem(nice);
-		setsw(twsw, 18, nice[i]);
-		keys[0].state = 1;	/* START again: the program looks at the switches only then */
+		setsw(WORD, 18, nice[i]);
+		held[START] = 1;	/* START again: the program looks at the switches only then */
 	} else if(k == XK_space && prog == SNOWFLAKE)
-		sssw[1].state ^= 1;
+		sw[SENSE+1] ^= 1;
 }
 
 static void onbutton(int x, int y, bool down)
 {
-	if(consoleopen || prog == TYPEWRITER) {
-		consolemouse(x-PANELX, y-(prog == TYPEWRITER ? 18 : PANELY), down);
-	} else {
-		/* the light pen */
-		pdp->penx = x-MARGIN, pdp->peny = 1023-(y-MARGIN);
-		pdp->pendown = down;
-	}
+	/* the light pen */
+	pdp->penx = x-MARGIN, pdp->peny = 1023-(y-MARGIN);
+	pdp->pendown = down && x < WIN;
 }
 
 static void events(void)
@@ -948,11 +838,10 @@ int main(int argc, char **argv)
 	FT_Library ft;
 	snprintf(path, sizeof path, "%s/font.ttf", assets);
 	if(FT_Init_FreeType(&ft) || FT_New_Face(ft, path, 0, &face)) panic("no font %s", path);
-	fonts[0].size = 22;
+	fonts[0].size = 20;
 
 	initlamps();
 	inittube();
-	initconsole();
 	socketpair(AF_UNIX, SOCK_STREAM|SOCK_NONBLOCK, 0, fd);
 	pdp->r_fd = pdp->p_fd = -1;
 	pdp->penr = 5;
@@ -976,7 +865,7 @@ int main(int argc, char **argv)
 		dpytime = pdp->dpy[0].last/1000;
 		run(slice);
 		flushdpy(&pdp->dpy[0]);
-		if(prog == MINSKYTRON && keys[0].state == 1 && !consoleopen) keys[0].state = 0;
+		for(int i = 0; i < NLEVER; i++) if(held[i]) held[i]--;
 		typeoutput();
 		compose(redraw);
 		redraw = false;
