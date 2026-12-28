@@ -491,8 +491,8 @@ export const OS_FAMILY: Record<string, Family> = {
   // chords beyond the line-editing keys the machine prints itself (erase, ^U,
   // ^C, ^D), which the generic Unix rows already carry.
   pdp11: 'generic',
-  // A chooser and three DEC keyboard monitors (RT-11 KMON, MCR, DCL). The
-  // exhibit's only required input is the digit 1, 2 or 3.
+  // Three DEC keyboard monitors (RT-11 KMON, MCR, DCL). F5, F6 and F7 put their
+  // disk packs in the drive.
   decos: 'generic',
   // NOT a keyboard exhibit at all: the GT40's Lunar Lander reads the VT11 LIGHT
   // PEN and nothing else, so there is no layout to profile. This row exists to
