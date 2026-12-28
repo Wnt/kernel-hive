@@ -8,7 +8,7 @@
 #define KH_G2_H 1
 #include <stdint.h>
 
-#define KH_G2_MAGIC 0x37473202u
+#define KH_G2_MAGIC 0x37473203u
 #define KH_G2_MAXSEG 16384
 
 typedef struct {
@@ -36,6 +36,7 @@ typedef struct {
     volatile uint32_t kips;             /* thousands of instructions a second; 0: as the script says */
     volatile uint32_t beat;             /* counts up while the window lives */
     volatile uint32_t scope;            /* 1: whoever sits here looks at the display, 0: at the Teletype */
+    volatile uint32_t strikes;          /* counts what the Teletype prints, for its sound */
     kh_seg seg[KH_G2_MAXSEG];
     } kh_g2;
 

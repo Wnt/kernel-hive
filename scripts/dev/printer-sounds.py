@@ -109,24 +109,26 @@ def slow_line_printer() -> np.ndarray:
     return made
 
 
-def typebars() -> np.ndarray:
-    """Strokes of the typewriter at the ten a second of a console, and its carriage going back."""
-    chance = np.random.default_rng(254)
+def strokes() -> list[np.ndarray]:
+    """Single strokes of the typewriter, 0.14 s each."""
     source = heard("typewriter", 18, 28)
     levels = loudness(source)
-    strokes = [
-        i
-        for i in range(3, len(levels) - 14)
-        if levels[i] == levels[i - 3 : i + 14].max() and levels[i] > 0.35 * levels.max()
-    ]
+    peaks = [i for i in range(3, len(levels) - 14) if levels[i] == levels[i - 3 : i + 14].max()]
+    found = [(i - 2) * (RATE // 100) for i in peaks if levels[i] > 0.35 * levels.max()]
+    return [shaped(source[first : first + int(0.14 * RATE)], 30, 5) for first in found]
+
+
+def typebars() -> np.ndarray:
+    """Strokes at the ten a second of a console, and the carriage going back."""
+    chance = np.random.default_rng(254)
+    struck = strokes()
     back = shaped(heard("typewriter", 14.55, 15.45), 20, 20)
     made = np.zeros(10 * RATE)
     at = 0.03
     for line in (21, 34, 12):
         for column in range(line):
             if column % 6 != 5:
-                first = (strokes[chance.integers(len(strokes))] - 2) * (RATE // 100)
-                stroke = shaped(source[first : first + int(0.14 * RATE)], 30, 5)
+                stroke = struck[chance.integers(len(struck))]
                 begin = int((at + chance.normal(0, 0.004)) * RATE)
                 made[max(0, begin) : max(0, begin) + len(stroke)] += stroke * chance.uniform(0.75, 1)
             at += 0.1
@@ -156,6 +158,8 @@ MADE: dict[str, Callable[[], np.ndarray]] = {
     "line1100": lambda: line_printer(203, 110),
     "line2200": fast_line_printer,
     "line430": slow_line_printer,
+    # One after another, for typewriters that tell of each stroke; STROKE_S in printers/typewriter.ts is their length.
+    "strokes": lambda: np.concatenate(strokes()[:16]),
     "typebars": typebars,
     "laser": lambda: last_sheet("laser", 26.35, 37.5),
     "smalllaser": lambda: last_sheet("small", 7.4, 16.5),

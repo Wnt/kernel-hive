@@ -177,7 +177,7 @@ function Visit({ tour, onError }: {
   useHush();
   useRoomSound({ hall, open: open && !hidden, part: state.part, machines, seat: seat?.station ?? null, vms: mine });
   useDriveSound({ hall, open: open && !hidden, part: state.part, machines, vms: mine });
-  usePrinterSound({ hall, open: open && !hidden, machines });
+  usePrinterSound({ hall, open: open && !hidden, part: state.part, machines });
   const paper = useMachinePrints({ hall, open, machines: tour.parts[state.part].machines, using: seat?.station ?? null });
   const printerLeft = useRef(forget);
   useEffect(() => { printerLeft.current = forget; });

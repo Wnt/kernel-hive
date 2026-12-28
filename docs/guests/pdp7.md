@@ -85,6 +85,8 @@ fills the tube alone, as before, so the page and the station can be released in 
 
 A visitor sits at the Teletype. When a program takes the scope, or Tab sends the keyboard there, the window sets `scope`
 in the shared memory; it goes out with the lamps (bit 8 of the word that holds the eight push buttons) and the eye moves to the tube.
+Above it are four bits, `strikes`, in which the window counts what the Teletype prints: the hall plays a stroke for each
+([PRINTER-SOUNDS.md](../lab/PRINTER-SOUNDS.md)).
 In Unix's own hands the lamps of the push buttons are dark.
 
 ## Paper guide

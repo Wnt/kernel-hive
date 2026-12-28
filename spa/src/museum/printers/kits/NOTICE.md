@@ -16,7 +16,7 @@ form that site plays them in.
 | `starlc10` | Star LC-10 (Wikimedia Commons) | https://commons.wikimedia.org/wiki/File:Star-LC-10-printer-01.ogg | public domain |
 | `serial` | IBM, matrix printer (Beeld en Geluid, Wikimedia Commons) | https://commons.wikimedia.org/wiki/File:Matrix_van_een_printer_zonder_ponsband_-_SoundCloud_-_Beeld_en_Geluid.ogg | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `line1100`, `line2200`, `line430` | IBM, line printer (Beeld en Geluid, Wikimedia Commons) | https://commons.wikimedia.org/wiki/File:Printer_-_SoundCloud_-_Beeld_en_Geluid.ogg | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| `typebars` | Smith-Corona Prestige Auto 12, electric typewriter (lonemonk, Wikimedia Commons) | https://commons.wikimedia.org/wiki/File:Smith-Corona_Prestige_Auto_12_typing.ogg | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `typebars`, `strokes` | Smith-Corona Prestige Auto 12, electric typewriter (lonemonk, Wikimedia Commons) | https://commons.wikimedia.org/wiki/File:Smith-Corona_Prestige_Auto_12_typing.ogg | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `laser` | Laser printer multiple pages (SamsterBirdies, Freesound) | https://freesound.org/people/SamsterBirdies/sounds/758569/ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `smalllaser` | Laser Printer (alexdarek, Freesound) | https://freesound.org/people/alexdarek/sounds/693696/ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `motor` | Laser Printer.wav (Primitv094, Freesound) | https://freesound.org/people/Primitv094/sounds/639711/ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |

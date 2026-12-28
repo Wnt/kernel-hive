@@ -306,13 +306,14 @@ static int getsw(int at, int n) { int v = 0; for(int i = 0; i < n; i++) v = v<<1
 enum { LAMP_RING = 64, LAMP_WORDS = 16, LAMP_NS = 4*1000*1000 };
 static struct Lamps { u32 head, pad; u64 w[LAMP_RING][LAMP_WORDS]; } *lamps;
 static u64 lampdue;
+static u32 strikes;
 
 /* The words of a sample, in order: the lamps' names in the model, and what
  * they show.  The first name or number of a word is its bit 2^0.  All 168
  * lamps of the console and of the in-out panel over it, each from the
  * flip-flop that the project's own panel1.c gives it.  Then what are no lamps:
- * `typewriter' and `console' say where the visitor looks, and `lever_...' how
- * the switches stand. */
+ * `typewriter' and `console' say where the visitor looks, `lever_...' how the
+ * switches stand, and `strikes' counts what the typewriter prints, for its sound. */
 #define ONE(...) bits((int[]){ __VA_ARGS__ }, sizeof (int[]){ __VA_ARGS__ }/sizeof(int))
 #define LAMPTABLE(X) \
 	X("ac:17-0", p->ac) \
@@ -332,9 +333,10 @@ static u64 lampdue;
 	X("tyi_buffer:17-12+tyi_status+tyo_black+tyo+tyo_nac", \
 	  p->tb & 077 | ONE(p->tbs, !p->tbb, p->tyo, p->tcp)<<6)	/* TBB set is red */ \
 	X("ptp_buffer:8-1+ptp_on+ptp_nac", p->pb & 0377 | ONE(p->punon, p->pcp)<<8) \
-	X("defer_2+ov_2+typewriter+console+lever_extend+lever_single_step+lever_single_inst+lever_sense:6-1+lever_tw:17-0+lever_ad:17-2", \
+	X("defer_2+ov_2+typewriter+console+lever_extend+lever_single_step+lever_single_inst+lever_sense:6-1+lever_tw:17-0+lever_ad:17-2+strikes:0-3", \
 	  ONE(p->df2, p->ov2, prog == TYPEWRITER, consoleopen, sw[EXTEND], sw[STEP], sw[INST]) \
-	  | (u64)getsw(SENSE, 6)<<7 | (u64)getsw(WORD, 18)<<13 | (u64)getsw(ADDRESS, 16)<<31)
+	  | (u64)getsw(SENSE, 6)<<7 | (u64)getsw(WORD, 18)<<13 | (u64)getsw(ADDRESS, 16)<<31 \
+	  | (u64)(strikes & 017)<<47)
 static u64 bits(const int *on, int n) { u64 v = 0; while(n--) v = v<<1 | !!on[n]; return v; }
 #define NAMEOF(name, value) name,
 #define VALUEOF(name, value) value,
@@ -401,6 +403,7 @@ static void strike(int c)
 	if(c == 074) { upper = 1; return; }
 	u = fio2uni[upper<<6 | c];
 	struck = now();
+	if(u) strikes++;
 	switch(u) {
 	case 0: return;
 	case '\n': curline = (curline+1)%LINES; paper[curline].n = 0; carriage = 0; return;

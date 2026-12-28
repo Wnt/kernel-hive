@@ -4,6 +4,7 @@ import { bindingFromManifest } from '../three/archetypeRegistry';
 import { onDrives } from '../three/streamClient/drives';
 import { streamhostSignalFor } from '../three/streamSignal';
 import type { Hall } from './hall/engine';
+import type { Teller } from './hall/touch';
 import { RoomDrives } from './drives/hear';
 import { DRIVES_OF } from './drives/machines';
 import { useMuseumSound } from './museumSound';
@@ -27,12 +28,12 @@ export function useDriveSound({ hall, open, part, machines, vms }: {
     if (!open || !wanted || !touch || !here.length) return undefined;
     const room = new RoomDrives((station, drive) => touch.toMachine(part, station, drive));
     const deaf = here.map((vm) => onDrives(streamhostSignalFor(bindingFromManifest(vm)), (motions) => room.take(vm.id, motions)));
-    const tell = (station: string, words: Parameters<NonNullable<typeof touch.onTell>>[1]) => room.tell(station, words);
-    touch.onTell = tell;
+    const tell: Teller = (station, words) => room.tell(station, words);
+    touch.tellers.add(tell);
     const quiet = onPress(() => room.press());
     return () => {
       quiet();
-      if (touch.onTell === tell) touch.onTell = null;
+      touch.tellers.delete(tell);
       deaf.forEach((stop) => stop());
       room.end();
     };

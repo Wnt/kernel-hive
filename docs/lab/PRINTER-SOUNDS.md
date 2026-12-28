@@ -15,6 +15,8 @@ recording of the museum's own models was found, so each is a relative of the sam
 | CDC 501 | `line1100` | the same line printer | 1000 lines a minute, a little dull |
 | АЦПУ-128 (BESM-6) | `line430` | single lines of it, 7 a second | about 400 lines a minute |
 | Consul 254 (BESM-6) | `typebars` | strokes of an electric typewriter, 10 a second | as put together |
+| Typewriter of the PDP-1 | `strokes` | single strokes of the same typewriter | one for each stroke of the machine |
+| Teletype of the PDP-7 | `strokes` | the same | 0.8 times as fast, a little dull |
 | Gould 5000 (CRAY) | `motor` | the motor of a laser printer: this one has no hammers | quiet |
 | Xerox laser printer (Star) | `laser` | the last sheet of a job, and the motors running down | 0.9 times as fast |
 | LBP-CX (PERQ) | `smalllaser` | the same of a small one | as recorded |
@@ -36,8 +38,12 @@ A recording is fetched when its printer first prints.
 The button that silences every sound of the hall ends these too: the page then keeps no sound of a printer at all
 (`useMuseumSound`). They start after the first press or key, as browsers demand.
 
-Not heard: the typewriters of the PDP-1 and the PDP-7. Their paper is a part of the machine's picture, and the page is
-not told when they type.
+## Typewriters in the machine's picture
+
+The paper of the PDP-1 and the PDP-7 is a part of their picture, so it says nothing to the page. Instead `pdp1view` and
+`pdp7-glass` count every stroke, in four bits among the machine's lamps (`strikes:0-3` in `SH_REGISTER_LAMPS`). The page
+hears the count ten times a second and plays as many strokes as it grew by (`printers/typewriter.ts`). It hears it from the
+machine one sits at or stands before, like the drives.
 
 ## A new printer
 
