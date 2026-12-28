@@ -23,6 +23,7 @@ mod display_text;
 mod drive_ingress;
 mod drives;
 mod encode;
+mod guest_x11;
 mod idle;
 mod input;
 mod input_telemetry;

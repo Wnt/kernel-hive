@@ -11,7 +11,7 @@
 # The container's Debian tree is not here: the station reads that of the CDC 6600
 # (tiles/cdc6600.sh --rootfs).
 #
-# Needs: gcc patch libx11-dev libxext-dev libfreetype-dev libpng-dev, a few seconds.
+# Needs: gcc patch libx11-dev libxext-dev libfreetype-dev, a few seconds.
 # usage: pdp1.sh [--build] [--stage]   (none: both)
 # env:   WORK (the bench, default /data/vms/sandbox/pdp1-build) · LAB (lab)
 # =============================================================================

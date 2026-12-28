@@ -2,6 +2,9 @@
 // and on what paper. What they printed comes from /prints/<station> (docs/lab/MACHINE-PRINTERS.md).
 import { A4_WIDE, FANFOLD, FANFOLD_128, LETTER, NARROW, ROLL, WIDE_BARS, WIDE_RULED, type Form } from './forms';
 
+/** A recording of printers/kits, `rate` times as fast; duller than `lid` hertz behind a cover. */
+export interface PrinterSound { kit: string; rate?: number; level?: number; lid?: number }
+
 interface Common {
   /** Whose printouts these are: `<station>`, or `<station>.<printer>` for a machine's second printer. */
   station: string;
@@ -11,6 +14,8 @@ interface Common {
   /** The stations whose users are told that their paper has come. */
   users: string[];
   form: Form;
+  /** What it sounds like (docs/lab/PRINTER-SOUNDS.md). */
+  sound: PrinterSound;
   /** Said to whoever sits at the machine, and to those who stand in the room. */
   notes: [string, string];
 }
@@ -48,6 +53,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: ROLL,
     out: Math.round(inches(420)),
     speed: 1200 / 60 / 6,
+    sound: { kit: 'motor', level: 0.5 },
     notes: ['Your printout is on the Gould printer by the wall', 'The CRAY is printing on the Gould printer'],
   },
   {
@@ -60,6 +66,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     area: [0, 0, 1, 1],
     high: inches(387.4),
     under: 100,
+    sound: { kit: 'serial', rate: 1.25 },
     notes: ['', ''],
   },
   {
@@ -72,6 +79,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     area: [6 / 2048, 6 / 2048, 1776 / 2048, 1231 / 2048],
     high: inches(262),
     under: inches(28),
+    sound: { kit: 'serial', rate: 0.85 },
     notes: ['', ''],
   },
   {
@@ -82,6 +90,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: FANFOLD,
     out: Math.round(inches(340)),
     speed: 2000 / 60 / 6,
+    sound: { kit: 'line2200', rate: 0.9, level: 1.2, lid: 3500 },
     notes: ['Your job is on the 3211 printer', 'The 3211 is printing a job from MVS'],
   },
   {
@@ -92,6 +101,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: FANFOLD,
     out: Math.round(inches(325.5)),
     speed: 1000 / 60 / 6,
+    sound: { kit: 'line1100', rate: 0.9, level: 1.2, lid: 5000 },
     notes: ['Your printout is on the 501 printer', 'The CDC 6600 is printing on its 501'],
   },
   {
@@ -103,6 +113,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(428)),
     speed: 1.2,
     down: true,
+    sound: { kit: 'line430', rate: 0.95, level: 1.2 },
     notes: ['Your listing is on the АЦПУ-128 printer', 'The BESM-6 is printing on its АЦПУ-128'],
   },
   {
@@ -113,6 +124,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     form: A4_WIDE,
     high: inches(223),
     under: 12,
+    sound: { kit: 'typebars' },
     notes: ['', ''],
   },
   {
@@ -125,6 +137,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(267.8)),
     speed: 1,
     clear: inches(10),
+    sound: { kit: 'starlc10', rate: 0.88 },
     notes: ['Your page is on the MPS-803 printer', 'The Commodore 64 is printing on its MPS-803'],
   },
   {
@@ -137,6 +150,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(279.4)),
     speed: 1,
     clear: inches(10),
+    sound: { kit: 'matrix80' },
     notes: ['Your page is on the CBM 4022 printer', 'The CBM 8032 is printing on its CBM 4022'],
   },
   {
@@ -149,6 +163,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     out: Math.round(inches(252)),
     speed: 1,
     clear: inches(31),
+    sound: { kit: 'matrix120' },
     notes: ['Your page is on the ImageWriter', 'The Macintosh is printing on the ImageWriter'],
   },
   {
@@ -157,6 +172,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     machine: 'xerox8044',
     users: ['star'],
     form: LETTER,
+    sound: { kit: 'laser', rate: 0.9, level: 0.7 },
     notes: ['Your document is in the tray of the laser printer', 'The Star is printing on the laser printer'],
   },
   {
@@ -167,6 +183,7 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     users: ['perq'],
     form: LETTER,
     turned: true,
+    sound: { kit: 'smalllaser', level: 0.7 },
     notes: ['Your page is in the tray of the laser printer beside you', 'The PERQ has printed a page'],
   },
 ];

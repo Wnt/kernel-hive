@@ -84,7 +84,8 @@ def main():
                 n[p.name.split(".")[0]] = n.get(p.name.split(".")[0], 0) + pl.tris(p)
             print("[hq]", gname, sorted(n.items(), key=lambda q: -q[1])[:14])
         groups.append(geo.join(parts, gname))
-    glass = [kit["glass"]] if kit.get("glass") else []  # a server or cabinet without a screen has none
+    pages = kit.get("pages", [])  # paper that shows what the station prints; far_extra makes the far version's own
+    glass = [*([kit["glass"]] if kit.get("glass") else []), *pages]  # a server or cabinet without a screen has none
     for o in glass:
         pl.order_layers(o, ("art",))  # its picture UV must be TEXCOORD_0
     floor = geo.box("floor", (4000, 4000, 2), (0, 0, -2.2), None, 0)
@@ -156,7 +157,7 @@ def main():
                 bpy.data.objects.remove(kit["glass"])
                 light[0].name = light[0].data.name = called
             glass = light
-        pl.export([far, *extra, *glass], f"{out}/{name}.far.glb")
+        pl.export([far, *extra, *(o for o in glass if o not in pages)], f"{out}/{name}.far.glb")
     print(f"[hq] done {time.time() - t0:.1f}s", flush=True)
 
 

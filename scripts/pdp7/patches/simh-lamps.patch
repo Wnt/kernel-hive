@@ -2,7 +2,7 @@ diff --git a/PDP18B/pdp18b_cpu.c b/PDP18B/pdp18b_cpu.c
 index 7ae54a0..c0854d7 100644
 --- a/PDP18B/pdp18b_cpu.c
 +++ b/PDP18B/pdp18b_cpu.c
-@@ -573,6 +573,157 @@ DEVICE cpu_dev = {
+@@ -573,6 +573,158 @@ DEVICE cpu_dev = {
      NULL, NULL, NULL
      };
  
@@ -69,7 +69,8 @@ index 7ae54a0..c0854d7 100644
 +    X (9, 0, "tt_buffer:7-0", tti_unit.buf & 0377) \
 +    X (9, 8, "tt_flag", TST_INT (TTI) != 0) \
 +    X (10, 0, "button:7-0", kh_lamps () & 0377) \
-+    X (10, 8, "scope", kh_lamps () >> 8)
++    X (10, 8, "scope", (kh_lamps () >> 8) & 1) \
++    X (10, 9, "strikes:0-3", kh_lamps () >> 9)
 +
 +static void lamp_open (void)
 +{
@@ -160,7 +161,7 @@ index 7ae54a0..c0854d7 100644
  t_stat sim_instr (void)
  {
  int32 api_int, api_usmd, skp;
-@@ -583,6 +734,7 @@ t_stat reason;
+@@ -583,6 +735,7 @@ t_stat reason;
  if (build_dev_tab ())                                   /* build, chk tables */
      return SCPE_STOP;
  PC = PC & AMASK;                                        /* clean variables */
@@ -168,7 +169,7 @@ index 7ae54a0..c0854d7 100644
  LAC = LAC & LACMASK;
  MQ = MQ & DMASK;
  reason = 0;
-@@ -621,6 +773,7 @@ while (reason == 0) {                                   /* loop until halted */
+@@ -621,6 +774,7 @@ while (reason == 0) {                                   /* loop until halted */
          memm = 1;                                       /* extend on */
          emir_pending = trap_pending = 0;                /* emir, trap off */
          usmd = usmd_buf = 0;                            /* user mode off */
@@ -176,7 +177,7 @@ index 7ae54a0..c0854d7 100644
          Write (0, MB, WR);                              /* save in 0 */
          PC = 2;                                         /* fetch next from 2 */
          }
-@@ -634,6 +787,7 @@ while (reason == 0) {                                   /* loop until halted */
+@@ -634,6 +788,7 @@ while (reason == 0) {                                   /* loop until halted */
          memm = 0;                                       /* extend off */
          emir_pending = rest_pending = 0;                /* emir, restore off */
          usmd = usmd_buf = 0;                            /* user mode off */
@@ -184,7 +185,7 @@ index 7ae54a0..c0854d7 100644
          Write (0, MB, WR);                              /* physical write */
          PC = 1;                                         /* fetch next from 1 */
          }
-@@ -1703,6 +1857,7 @@ while (reason == 0) {                                   /* loop until halted */
+@@ -1703,6 +1858,7 @@ while (reason == 0) {                                   /* loop until halted */
  
  /* Simulation halted */
  
@@ -192,7 +193,7 @@ index 7ae54a0..c0854d7 100644
  iors = upd_iors ();                                     /* get IORS */
  pcq_r->qptr = pcq_p;                                    /* update pc q ptr */
  return reason;
-@@ -1765,12 +1920,14 @@ ma = ma & AMASK;
+@@ -1765,12 +1921,14 @@ ma = ma & AMASK;
  if (MEM_ADDR_OK (ma))
      *dat = M[ma] & DMASK;
  else *dat = 0;

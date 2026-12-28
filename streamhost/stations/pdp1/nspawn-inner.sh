@@ -2,13 +2,14 @@
 # =============================================================================
 # stations/pdp1/nspawn-inner.sh — PID 2 INSIDE the PDP-1's container.
 #
-# Xvfb and pdp1view, whose window of 1088x1088 is the glass of the Type 30 one
-# sees in its hood: 251 mm, of which the raster of 1024x1024 points takes 235.
+# Xvfb and pdp1view, whose window has at the left 1088x1088 pixels for the glass
+# of the Type 30 that one sees in its hood: 251 mm, of which the raster of
+# 1024x1024 points takes 235. The other 832 are the paper of the typewriter.
 # =============================================================================
 set -euo pipefail
 
 DISP="${SH_X11_DISPLAY:?}"
-Xvfb "$DISP" -screen 0 1088x1088x24 -nolisten tcp -noreset -ac >/work/xvfb.log 2>&1 &
+Xvfb "$DISP" -screen 0 1920x1088x24 -nolisten tcp -noreset -ac >/work/xvfb.log 2>&1 &
 XV=$!
 for _ in $(seq 1 100); do
   [ -S "/tmp/.X11-unix/X${DISP#:}" ] && break

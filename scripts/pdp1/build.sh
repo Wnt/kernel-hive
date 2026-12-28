@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the PDP-1's program on Debian: build.sh <pidp1 checkout> <output folder>
-# Needs gcc patch libx11-dev libxext-dev libfreetype-dev libpng-dev, and the
+# Needs gcc patch libx11-dev libxext-dev libfreetype-dev, and the
 # checkout with its submodule src/blincolnlights.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -15,7 +15,7 @@ cc=("${CC:-gcc}" -std=gnu11 -O3 "${MARCH:--march=x86-64-v2}" -DTYPE30 -I"$T/pdp1
 "${cc[@]}" -w -c -o "$T/pdp1.o" "$T/pdp1/pdp1.c"
 "${cc[@]}" -Wall -Wextra -Wno-parentheses -Wno-sign-compare -Wno-unused-result -Wno-pointer-sign \
   -Wno-missing-field-initializers -o "$OUT/bin/pdp1view" "$HERE/src/pdp1view.c" "$T/pdp1.o" \
-  -lX11 -lXext -lfreetype -lpng16 -lm
+  -lX11 -lXext -lfreetype -lm
 cp "$SRC"/tapes/{spacewar48.rim,snowflake_sa-100.bin,et.rim} "$OUT/tapes/"
 # The project's tapes/minskytron.rim has no program at its start address; this is Peter Samson's tape.
 cp "$B/pdp1/tapes/minskytron.rim" "$OUT/tapes/"

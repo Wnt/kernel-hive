@@ -23,6 +23,8 @@ interface About {
   rides?: string;
   works?: string;
   press?: Three;
+  /** How a button turns when it is pressed: axis and degrees. */
+  tilt?: { press?: [...Three, number] };
 }
 /** What the machine is doing now: whether it is on, and what its emulator tells of it. */
 export interface State { on: boolean; words: LampWords | null; beat?: boolean; model?: string; panel?: Panel | null }
@@ -34,6 +36,7 @@ const LAMP = /^lamp_(.+)$/;
 const ARM = /_arm$/;
 const OPENS = /^(tray|door|lid|flap|lever)_/;
 const BUTTON = /^button_/;
+const LEVER = /^lever_/;
 /** Lamps that are lit as long as the machine is on: all is well, the network is plugged in. */
 const STEADY = new RegExp(`^(${[
   'power|monitor|mains|run|supply(_\\d+)?|diag_\\d+|link|lan_link|switch|ready|online|select|std|column|mouse|source_0',
@@ -88,6 +91,14 @@ export function isLit(name: string, { on, words, beat = true, model = '', panel 
   const value = words.bits?.[register];
   if (value !== undefined) return Math.floor(value / 2 ** Number(bit)) % 2 === 1; // more bits than >> takes
   return words.on.includes(name === 'hd_0' ? 'hd' : TRAFFIC.test(name) ? 'net' : name);
+}
+
+/** How a lever stands, by its whole name, on a machine that tells of its switches; undefined where it does not. */
+function standsUp(id: string, { has, on, bits }: LampWords): boolean | undefined {
+  if (has.includes(id)) return on.includes(id);
+  const [, row, bit] = BIT.exec(id) ?? [];
+  const value = bits?.[row];
+  return value === undefined ? undefined : Math.floor(value / 2 ** Number(bit)) % 2 === 1;
 }
 
 /** Puts copies of a model's lamps on another one of the same machine, whose own are painted on. */
@@ -191,6 +202,8 @@ interface Part {
   /** How far open, or down for a button, from 0 to 1, and where it is going. */
   share: number;
   goal: number;
+  /** How the machine itself said last that a lever stands. */
+  told?: boolean;
 }
 
 /** What is different: something is on its way, or only other lamps are lit. That is one new picture and no
@@ -301,6 +314,30 @@ class Live {
     if (target?.about.open) this.move(target, target.goal ? 0 : 1);
   }
 
+  /** Moves the levers as the switches of the machine stand, which a program can change too; says whether any did.
+   *  One that the visitor has just thrown is there already. */
+  follow(words: LampWords | null) {
+    let moved = false;
+    for (const part of this.parts) {
+      const up = words && LEVER.test(part.id) ? standsUp(part.id, words) : undefined;
+      if (up === part.told) continue;
+      part.told = up;
+      if (up === undefined || part.goal === Number(up)) continue;
+      this.move(part, Number(up));
+      moved = true;
+    }
+    return moved;
+  }
+
+  /** Where a part is hit, in the hall, and how wide that place is on its narrow side, in metres. */
+  room(id: string) {
+    const part = this.parts.find((one) => one.id === id);
+    if (!part) return null;
+    const { box, node } = part;
+    const size = box.getSize(new Vector3()).multiply(node.getWorldScale(new Vector3()));
+    return { at: box.getCenter(new Vector3()).applyMatrix4(node.matrixWorld), wide: Math.min(size.x, size.y) };
+  }
+
   /** What stands before a part is opened with it, and what is behind it shut. A door takes its arm along. */
   private move(part: Part, goal: number) {
     part.goal = goal;
@@ -319,7 +356,7 @@ class Live {
 
   shut() {
     for (const part of this.parts) {
-      Object.assign(part, { share: 0, goal: 0 });
+      Object.assign(part, { share: 0, goal: 0, told: undefined });
       this.pose(part);
     }
   }
@@ -342,15 +379,14 @@ class Live {
     return { moved, lit };
   }
 
-  private pose({ node, about: { open, press }, at, turned, share }: Part) {
+  private pose({ node, about: { open, press, tilt }, at, turned, share }: Part) {
     const by = ease(share);
     const way = open?.move ?? press;
     node.position.copy(at);
     if (way) node.position.addScaledVector(new Vector3(...way), by);
     node.quaternion.copy(turned);
-    if (open?.axis) {
-      node.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(...open.axis).normalize(), ((open.deg ?? 0) * by * Math.PI) / 180));
-    }
+    const [x, y, z, deg] = open?.axis ? [...open.axis, open.deg ?? 0] : tilt?.press ?? [1, 0, 0, 0];
+    if (deg) node.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(x, y, z).normalize(), (deg * by * Math.PI) / 180));
     node.updateMatrixWorld(true);
   }
 }
@@ -368,6 +404,7 @@ export class LiveParts {
     const words = this.words.get(machine) ?? null;
     live.light({ on, words });
     for (const drive of words?.open ?? []) live.set(drive, true);
+    live.follow(words);
   }
 
   has(model: Object3D) { return this.made.has(model); }
@@ -392,7 +429,7 @@ export class LiveParts {
     else this.words.delete(machine);
     let changed = false;
     for (const live of this.of(machine)) {
-      changed = live.light({ on, words }) || changed;
+      changed = [live.light({ on, words }), live.follow(words)].includes(true) || changed;
       // Only what the machine moves itself: a drive the visitor opened stays open.
       for (const drive of new Set([...before, ...words?.open ?? []])) {
         const open = words?.open.includes(drive) ?? false;
@@ -407,6 +444,8 @@ export class LiveParts {
   hit(model: Object3D, ray: Ray) { return this.made.get(model)?.live.hit(ray) ?? null; }
 
   node(model: Object3D, id: string) { return this.made.get(model)?.live.node(id) ?? null; }
+
+  room(model: Object3D, id: string) { return this.made.get(model)?.live.room(id) ?? null; }
 
   about(model: Object3D, id: string) { return this.made.get(model)?.live.tell(id) ?? null; }
 

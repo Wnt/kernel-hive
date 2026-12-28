@@ -87,8 +87,11 @@ F17, figures 5-1 and 5-3 and pages 5-3 to 5-11, explain every lamp. All stand da
 | SINGLE STEP, SINGLE INST. | stand to the right, on is to the left | F17 p. 5-7, P | SEEN, angle SCALED |
 | Sense switches | down is off, up is on; all six off, so that they agree with the dark lamps (switch 1 is on in P) | F17 p. 5-6, P | SEEN, angle SCALED |
 | EXTEND switch | up is on | F17 p. 5-7 | SEEN |
+| `lever_ad_2..17`, `lever_tw_0..17` | ADDRESS (2 to 5 its extension) and TEST WORD, up is on. All down; the photo's machine has two of the ADDRESS switches up, and the station raises those its program is started with | F17 p. 5-6, P | SEEN, angle SCALED |
+| `button_start`, `_stop`, `_continue`, `_examine`, `_deposit`, `_read_in` | levers of the ledge that spring back; DEPOSIT is lifted by 12 degrees, the others pressed down by 18 | the PiDP-1 project's own panel | way as there, angle ESTIMATE |
+| `paper` | the page in the typewriter, 216 wide and 282 long from the line typed last upwards: the station's picture of it lies there. Letter paper, bent back from 30 to 72 degrees off the vertical | | ESTIMATE; no photo here shows a page written on |
 
-Not made to move: the 34 address and test word switches (one draw each), POWER, the eight levers of the ledge (they spring back, which the hall can only do along a straight line). The lamps in the window of the display table are drawn, dark.
+Not made to move: POWER, and READER and TAPE FEED on the ledge, which do nothing in the station. The lamps in the window of the display table are drawn, dark.
 
 ## Inside
 

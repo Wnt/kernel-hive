@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..941df41
 --- /dev/null
 +++ b/PDP18B/kh_g2.h
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,43 @@
 +/* kh_g2.h - memory shared by SIMH's PDP-7 (GRAPHIC-2 display) and the station's window.
 + *
 + * SIMH draws the display list into line segments, as the real display processor did,
@@ -14,7 +14,7 @@ index 0000000..941df41
 +#define KH_G2_H 1
 +#include <stdint.h>
 +
-+#define KH_G2_MAGIC 0x37473202u
++#define KH_G2_MAGIC 0x37473203u
 +#define KH_G2_MAXSEG 16384
 +
 +typedef struct {
@@ -42,6 +42,7 @@ index 0000000..941df41
 +    volatile uint32_t kips;             /* thousands of instructions a second; 0: as the script says */
 +    volatile uint32_t beat;             /* counts up while the window lives */
 +    volatile uint32_t scope;            /* 1: whoever sits here looks at the display, 0: at the Teletype */
++    volatile uint32_t strikes;          /* counts what the Teletype prints, for its sound */
 +    kh_seg seg[KH_G2_MAXSEG];
 +    } kh_g2;
 +
@@ -117,10 +118,10 @@ index baf5857..ab2059a 100644
 +return kh_on ()? (int32) kh->tto_us: 0;
 +}
 +
-+/* For the lamps: those in the push buttons, and above them where the visitor looks */
++/* For the lamps: those in the push buttons, above them where the visitor looks and what the Teletype printed */
 +uint32 kh_lamps (void)
 +{
-+return kh_on ()? ((kh->lights >> 10) & 0377) | (kh->scope? 0400: 0): 0;
++return kh_on ()? ((kh->lights >> 10) & 0377) | (kh->scope? 0400: 0) | ((kh->strikes & 017) << 9): 0;
 +}
 +
 +static void kh_int (void)               /* the display's devices share one interrupt */

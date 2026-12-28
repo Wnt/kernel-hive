@@ -1,7 +1,7 @@
 import { Box3, BoxGeometry, Group, Mesh, PerspectiveCamera, PlaneGeometry, Vector3 } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HallMachine } from './place';
-import { deskOf, lookAtDesk, NEAREST, Seat, screensOf, type Pose } from './seat';
+import { deskOf, lookAtDesk, NEAREST, Seat, screensOf, watchedOn, type Pose } from './seat';
 
 const FRONT = new Vector3(0, 0, 1);
 
@@ -149,5 +149,42 @@ describe('going from the office printer to a computer', () => {
     expect(nearAt(desktop)).toBeCloseTo(NEAREST);
     expect(nearAt(printer)).toBeCloseTo(1.4);
     expect(nearAt(desktop)).toBeCloseTo(NEAREST);
+  });
+});
+
+describe('a machine that sends the eye to its panel of switches', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('shows all of the panel, takes no pointer there, and comes back to the screen', () => {
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    const model = computer();
+    const levers = [-3, -2.6].map((x, i) => {
+      const lever = new Mesh(new BoxGeometry(0.01, 0.02, 0.01));
+      lever.name = `lever_tw_${i}`;
+      lever.position.set(x, 1, 0.1);
+      model.add(lever);
+      return lever;
+    });
+    let at = 'screen';
+    const elsewhere = vi.fn();
+    const seat = new Seat(() => ({ model, ...watchedOn('pdp1', model, null, at) }), () => {}, elsewhere);
+    const camera = new PerspectiveCamera(60, 1.6, 0.05, 250);
+    const settle = () => { for (let i = 0; i < 200; i += 1) { seat.update(0.05); seat.place(camera, 1600, 1000); camera.updateMatrixWorld(); } };
+    const box = { left: 0, top: 0, width: 1600, height: 1000 } as DOMRect;
+    seat.sit({ holder: new Group() } as unknown as HallMachine);
+    settle();
+    expect(seat.atPanel).toBe(false);
+    expect(seat.overPanel([800, 500], camera, box)).toBe(false);
+    at = 'console';
+    settle();
+    expect(elsewhere).toHaveBeenCalledOnce();
+    expect(seat.screens).toEqual([]);
+    for (const lever of levers) expect(Math.abs(lever.getWorldPosition(new Vector3()).project(camera).x)).toBeLessThan(1);
+    expect(seat.overPanel([800, 500], camera, box)).toBe(true);
+    expect(seat.overPanel([800, 100], camera, box)).toBe(false);
+    at = 'screen';
+    settle();
+    expect(seat.atPanel).toBe(false);
+    expect(seat.screens).toHaveLength(1);
   });
 });

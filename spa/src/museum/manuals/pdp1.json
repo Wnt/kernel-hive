@@ -22,7 +22,7 @@
           "done": "The ship turns, its engine pushes it, and each press of S sends another dot."
         },
         {
-          "note": "Stuck? Press F1 (on some laptops Fn and F1). The machine reads the tape again, and the game begins anew."
+          "note": "Stuck? Press F1 on your keyboard. The machine reads the tape again, and the game begins anew."
         }
       ]
     },
@@ -70,38 +70,40 @@
       "heading": "Change the tape",
       "blocks": [
         {
-          "p": "Programs came on punched paper tape. The keys F1 to F4 at the top of your keyboard put another tape in the reader."
+          "p": "Programs came on punched paper tape. The number keys put another tape in the reader."
         },
         {
           "keys": [
             [
-              "F1",
+              "1",
               "Spacewar!"
             ],
             [
-              "F2",
+              "2",
               "Minskytron"
             ],
             [
-              "F3",
+              "3",
               "Snowflake"
             ],
             [
-              "F4",
+              "4",
               "Expensive Typewriter"
             ]
           ]
         },
         {
           "steps": [
-            "Press F2 and watch for a moment. Curves come and go.",
+            "Press 2 and watch for a moment. Curves come and go.",
             "Press the space bar for other curves.",
-            "Press F3. A crystal of moving dots comes.",
-            "Now press the space bar here too."
+            "Press 3. A crystal of moving dots comes. Now press the space bar here too."
           ]
         },
         {
           "done": "Another crystal grows on the screen."
+        },
+        {
+          "note": "Marvin Minsky's three circles made the students ask what else the tube could do. Spacewar! was the answer."
         }
       ]
     },
@@ -109,22 +111,21 @@
       "heading": "Stop the computer",
       "blocks": [
         {
-          "p": "The computer's panel of switches can be shown under the picture. Click its switches with the mouse."
+          "p": "The computer's switches are on its own console. The C key takes you there, and back to the screen."
         },
         {
           "steps": [
-            "Press F1 for Spacewar!, and then C. The panel opens.",
-            "At the right, find SENSE SWITCHES and click the switch over the 6. The star goes out.",
-            "Click STOP. The picture fades, for the stopped program no longer draws it.",
-            "Click CONTINUE. The picture is back.",
-            "Press C to put the panel away."
+            "Press F1 for Spacewar!, and then C. The console comes into view.",
+            "Under SENSE SWITCHES, click the switch numbered 6. The lamp above it lights.",
+            "Press C to return to the screen. The star in the middle is gone.",
+            "Press C, click the big lever STOP below, and press C again."
           ]
         },
         {
-          "done": "The whole screen shows the game again."
+          "done": "The screen goes dark: only the running program kept the picture there."
         },
         {
-          "note": "Press F1 to have the game back as it was, with its star."
+          "note": "To go on, press C, click CONTINUE, and press C. On a phone, the first tap zooms in on a switch, the second flips it."
         }
       ]
     },
@@ -133,18 +134,18 @@
       "blocks": [
         {
           "steps": [
-            "Press F4. The machine types a letter on paper. It ends with: now it is your turn.",
-            "Press the A key, then Enter. It means: add lines.",
-            "Type greetings from 1961 without a slip, and press Enter. Backspace mends nothing here.",
-            "Now press Backspace. It ends the adding, and the paper shows nothing.",
-            "Press the W key, then Enter. It means: write."
+            "Press F4. Wait for the end of the letter: now it is your turn.",
+            "Type a and press Enter. It means: add lines.",
+            "Type greetings from 1961 without a slip, in small letters, and press Enter.",
+            "Press Backspace, which ends the adding. The paper shows nothing.",
+            "Type w and press Enter. It means: write."
           ]
         },
         {
           "done": "The computer writes the whole letter again, with your line at its end."
         },
         {
-          "note": "Use small letters. Red, jumbled text? The A and Enter were missing: press F4 and begin again. F1 brings the game back."
+          "note": "Red, jumbled text? The a and Enter were missing: press F4 and begin again. The numbers belong to the text here, so F1 to F4 change the tape."
         }
       ]
     }
