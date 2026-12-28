@@ -17,3 +17,5 @@ Traps:
 - A missing newline at the end of `inetd.conf` or `services` loses the last line.
 - `xinetd` and `launchd` want their own form of the same thing; Solaris 10 wants
   `inetconv` after step 3.
+- Solaris stations: [`enable-exec.py`](../../../scripts/build-guests/unix-exec/enable-exec.py)
+  does all four steps on the running guest.

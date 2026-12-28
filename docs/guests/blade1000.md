@@ -59,6 +59,9 @@ retronet. So take the port off the bridge, run `arp -d 10.99.0.2; arp -d 10.99.0
 On the retronet at `10.99.0.207` since 27 December 2026: the museum's web in Netscape, ICQ with Gaim, printing on `hpm477`, no route out.
 [STATION-blade1000.md](../lab/retronet/STATION-blade1000.md) has the setup and what is closed. Root has no password, so telnet stays shut.
 
+`labctl exec blade1000 "<cmd>"` is a root `/bin/sh` behind the guest's inetd, [`sh_tcp`](../lab/EXEC-CHANNEL-SPEC.md). After a new checkpoint without it:
+`scripts/build-guests/unix-exec/enable-exec.py blade1000` on labhost, then recapture.
+
 Measured on the test bench (M5 Mac) after a restore of this disk: Gaim signed in within 10 s, the globe's page was open within 40 s of the click, a page printed
 from Netscape reached the printer, idle CPU 2 % of one core. StarOffice's print button also reached the printer.
 
