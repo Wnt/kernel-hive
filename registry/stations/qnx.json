@@ -116,7 +116,7 @@
       ],
       "deviceSetId": "qnx-current",
       "launcher": "streamhost/stations/qnx/qemu-streamhost.sh",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -139,7 +139,7 @@
         "-pidfile /data/vms/streamhost/stations/qnx/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

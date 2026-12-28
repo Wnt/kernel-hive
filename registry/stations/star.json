@@ -120,7 +120,7 @@
       "deviceSetId": "star-current",
       "launcher": "streamhost/stations/star/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/star/station.env.fixture",
-      "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "accel": "kvm",
       "cpu": "host",
       "memoryMB": 1536,
@@ -142,7 +142,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-station/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,vmport=off",
         "accel": "kvm",
         "cpu": "host",

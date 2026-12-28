@@ -70,7 +70,8 @@ qemu-img snapshot -l "$D/ravynos-golden.qcow2" 2>/dev/null | grep -qw golden && 
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run ravynos -- /opt/qemu-station/bin/qemu-system-x86_64 \
+nohup kh-emu-run ravynos -- /opt/qemu-museum-2/bin/qemu-system-x86_64 \
+  -L /opt/qemu-station/share/kvm \
   -name streamhost-ravynos \
   -enable-kvm -m 4096 -smp cores=4,sockets=1 \
   -machine pc-q35-11.0 -cpu host \
