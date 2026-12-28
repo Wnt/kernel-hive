@@ -221,15 +221,12 @@ after a restore — not before.
   ~30 s for the login, i.e. roughly 3 minutes — which is why the checkpoint
   exists at all.
 
+## §Stage menu
+Two registry `launchers` (2026-12-28): `F1`, then `cp /com/sh` or `cp /com/pst`,
+then Return. They replace a `demoProgram` that typed the same lines without
+`F1`, into a read-only pad, and so did nothing.
+
 ## §Open
-- **The stage-menu demo does nothing on the golden (2026-10-04).** Its lines
-  (`cp /com/pst`, `cp /com/sh`) are typed without `F1`, so on the golden the
-  keys land in a read-only pad: the message area says `Text is read-only` and
-  nothing opens (the process display and `pad0001` on screen are part of the
-  golden itself). With `F1` first, `cp /com/pst` opened a new process pad
-  (`pad0003`); the second line needs `F1` again. A `demoProgram` is text
-  only and cannot press `F1`. The station is hidden, so this waits for a
-  key-prefix feature or a golden with the cursor in the `Command:` bar.
 - **Shift and overlapping keys (2026-10-04, not fixed).** With `F1` first and
   the typists' shape (Shift and its key back to back), the old binary and a
   build with a 10 ms modifier lead both lost Shift on many characters
