@@ -29,6 +29,7 @@ in `blender/hq/panels.py` cuts them loose after the shade is baked. Millimetres,
 | `behind` | what must be open first; the hall opens it by itself, and closes in the other order |
 | `works` | the part a button opens and closes; a part without a button is clicked itself |
 | `rides` | on a lamp or a part: the part it sits on, such as `tray_cd`, so that it goes along with it |
+| `press`, `tilt` | how far a button goes in, in mm; `{"press": (axis, degrees)}` for one that rocks, with `press` (0, 0, 0) |
 | `name` | short English name, the label of the part |
 
 In the file each of these nodes also names its group: `"of": "system"`. When an open unit replaces that group, they go away with it.
@@ -56,6 +57,9 @@ The state comes with the station's stream (`KIND_PARAMS` subtype 5, `streamhost/
 QEMU station from the operation counts of its drives, which `kh-emu-run` serves on `lamps.sock`, and from the lock lamps
 the guest sets; on a station whose emulator has a control socket of ours (VICE, FS-UAE) from the emulator itself, which
 answers the verb `LAMPS` with a line `EV LAMP fd0 1` for every change. An emulator without the verb leaves its lamps dark.
+A switch that the machine itself knows stands as the machine says: a register lamp named like the lever, `lever_extend` or
+`lever_tw:17-0` for a row of them, moves it, whoever threw it. What a click on it does in the machine is in
+`spa/src/museum/buttonKeys.ts`. The PDP-1's console works so.
 `heartbeat` goes on and off for as long as the machine is on.
 
 The columns of a BeBox, `load0_<n>` and `load1_<n>` from the lowest up, show how hard each processor of the QEMU guest

@@ -111,22 +111,21 @@
       "heading": "Stop the computer",
       "blocks": [
         {
-          "p": "The machine's console can be laid under the picture. Click its switches with the mouse."
+          "p": "The computer's switches are on its own console. The C key takes you there, and back to the screen."
         },
         {
           "steps": [
-            "Press 1 for Spacewar!, and then C. The console opens.",
-            "Click the lever over number 6 of the SENSE SWITCHES. The star in the middle goes out.",
-            "Click STOP.",
-            "Click CONTINUE.",
-            "Press C to put the console away."
+            "Press 1 for Spacewar!, and then C. The console comes into view.",
+            "Under SENSE SWITCHES, click the switch numbered 6. The lamp above it lights.",
+            "Press C to return to the screen. The star in the middle is gone.",
+            "Press C, click the big lever STOP below, and press C again."
           ]
         },
         {
-          "done": "At STOP the picture fades: only the program kept it there. At CONTINUE it is back."
+          "done": "The screen goes dark: only the running program kept the picture there."
         },
         {
-          "note": "Press 1 to have the game back as it was, with its star."
+          "note": "To go on, press C, click CONTINUE, and press C. On a phone, the first tap zooms in on a switch, the second flips it."
         }
       ]
     },

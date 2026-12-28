@@ -33,6 +33,13 @@ SHELL = [
     (-130, 12),
 ]
 TILT = math.degrees(math.atan2(30, 124))
+PLATEN = (62.0, 128.0, 224.0)  # its middle
+ROUND = 21.8  # radius of the paper on it
+LEAVES = 30.0  # degrees above the middle of the platen where the paper leaves it
+BAIL = 12.0  # from there to the line typed last, which has to be seen over the paper bail and its rollers
+WIDE = 216.0  # letter paper; the station's picture of it is 832 by 1088 pixels, and LONG gives it that shape
+LONG = WIDE * 1088 / 832
+ROWS = 28
 DECK = (296.0, 121.0)  # the plate round the keys
 
 
@@ -191,23 +198,56 @@ def build(m, arts):
     return out + carriage(m, arts)
 
 
+def way():
+    """The paper from the typed line upwards, as ROWS + 1 even points of (y, z): on from the platen, and bending back more and more."""
+    a = math.radians(LEAVES)
+    _, y, z = PLATEN
+    y, z, out = y - ROUND * math.cos(a), z + ROUND * math.sin(a), []
+    y, z = y + BAIL * math.sin(a), z + BAIL * math.cos(a)
+    for i in range(ROWS + 1):
+        out.append((y, z))
+        a = math.radians(LEAVES + 42 * (i / ROWS) ** 1.5)  # off the vertical
+        y, z = y + LONG / ROWS * math.sin(a), z + LONG / ROWS * math.cos(a)
+    return out
+
+
+def sheet(m):
+    """The sheet itself, from under the front of the platen up into sight."""
+    _, y, z = PLATEN
+    turn = [math.radians(-60 + (60 + LEAVES) * i / 9) for i in range(10)]
+    pts = [(y - ROUND * math.cos(t), z + ROUND * math.sin(t)) for t in turn] + way()
+    back = []
+    for i, (py, pz) in enumerate(pts):
+        (y0, z0), (y1, z1) = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        n = math.dist((y0, z0), (y1, z1))
+        back.append((py + 0.5 * (z1 - z0) / n, pz - 0.5 * (y1 - y0) / n))
+    ob = geo.prism("sheet", pts + back[::-1], "x", PLATEN[0] - WIDE / 2, PLATEN[0] + WIDE / 2, m["pd_paper"])
+    geo.shade(ob, math.radians(60))
+    return ob
+
+
+def page(m):
+    """What is typed: one surface on the front of the sheet, v = 0 (Blender) at the typed line, where the hall lays the station's own paper."""
+    pts = way()
+
+    def at(u, v):
+        i = round((v + 0.5) * ROWS)
+        (y0, z0), (y1, z1) = pts[max(i - 1, 0)], pts[min(i + 1, ROWS)]
+        n = math.dist((y0, z0), (y1, z1))
+        return geo.Vector((PLATEN[0] + WIDE * u, pts[i][0] - 0.4 * (z1 - z0) / n, pts[i][1] + 0.4 * (y1 - y0) / n))
+
+    return geo.wrap_decal("paper", at, m["paper"], (0, 0, 1, 1), 1, ROWS)
+
+
 def carriage(m, arts):
     """Platen with its paper, end plates, knobs, paper bail and levers. The carriage stands to the right, as in the photo."""
     out = []
-    cx, y, z, half = 62.0, 128.0, 224.0, 238.0
+    (cx, y, z), half = PLATEN, 238.0
     x0, x1 = cx - half, cx + half
     out.append(geo.cylinder("platen", 21, x0, x1, "x", m["pd_rubber"], (y, z), 28))
     out.append(geo.box("rail", (2 * half, 40, 14), (cx, y + 4, 178), m["pd_steel"], 2, 1))
     out.append(geo.box("tray", (2 * half - 12, 5, 40), (cx, y + 32, 200), m["tw"], 2, 1))
-    paper = []
-    for i in range(15):  # up the front, round the platen, back over the paper table
-        t = math.radians(-60 + 170 * i / 14)
-        paper.append((y - 21.8 * math.cos(t), z + 21.8 * math.sin(t)))
-    paper += [(y + 34, z + 26), (y + 60, z + 24)]
-    inner = [(a + 0.0, b - 0.5) for a, b in reversed(paper)]
-    sheet = geo.prism("paper", paper + inner, "x", cx - 200, cx + 196, m["pd_paper"])
-    geo.shade(sheet, math.radians(60))
-    out.append(sheet)
+    out.append(sheet(m))
     # end housings as wide as a hand, open slots on top with their levers, ribbed grey knobs
     side = [(y - 30, 176), (y - 36, 184), (y - 36, 226), (y - 30, 246), (y - 16, 260), (y + 4, 265), (y + 46, 263), (y + 56, 254), (y + 56, 196), (y + 48, 176)]
     for s, x in ((-1, x0), (1, x1)):
@@ -227,7 +267,7 @@ def carriage(m, arts):
     out.append(geo.box("front", (2 * half, 3, 30), (cx, y - 29, 186), m["pd_black"], 0.6, 1))
     out.append(geo.decal("scale", 97, 12, (HW + 47, y - 30.8, 203), (1, 0, 0), (0, 0, 1), m["print"], arts["scale"]))
     out.append(geo.cylinder("bail", 2.6, x0 + 4, x1 - 4, "x", m["pd_steel"], (y - 26, z + 16), 10))
-    for x in (cx - 118, cx + 20, cx + 140):
+    for x in (cx - 90, cx + 20, cx + 140):
         out.append(geo.cylinder("roller", 7.5, x, x + 17, "x", m["pd_rubber"], (y - 26, z + 16), 14, 1))
     # rack bar that stands out at the left
     out.append(geo.box("rackbar", (70, 12, 9), (x0 - 60, y + 20, 184), m["pd_steel"], 1, 1))
