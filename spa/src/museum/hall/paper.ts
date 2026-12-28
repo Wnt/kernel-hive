@@ -61,9 +61,10 @@ export function write(pen: CanvasRenderingContext2D, text: string, at: {
 
 const LONGEST = 155;
 
-/** The part of a catalogue note that a card has room for: its first sentence, or
+/** The part of a catalogue note that a card has room for: all of a short one, else its first sentence, or
  *  what that says before its dash or colon. Nothing when that is too long as well. */
 export function inShort(blurb: string): string {
+  if (blurb.length <= LONGEST) return blurb;
   const [sentence] = blurb.split(/(?<=[.!?])\s+(?=[\p{Lu}\d“"])/u);
   const before = [' — ', ': ', '; '].map((mark) => `${sentence.split(mark)[0].replace(/[\s,;:.]+$/, '')}.`);
   const short = [sentence, ...before].find((text) => text.length <= LONGEST) ?? '';

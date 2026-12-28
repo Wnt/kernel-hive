@@ -184,7 +184,7 @@
       "Chess",
       "Terminal"
     ],
-    "blurb": "An eight-inch computer hung in a block of clear plastic and cooled without a fan. Apple sold the Cube for one year. This one runs Mac OS X 10.1 of September 2001: glassy buttons, a Dock that swells under the pointer, and Unix underneath. Play the prelude in iTunes, or a game of chess.",
+    "blurb": "An eight-inch computer suspended in clear plastic. Steve Jobs expected to sell a million, mostly to designers and other professionals.",
     "notes": "See docs/guests/g4cube.md. The computer is QEMU’s generic Power Mac G4, not a model of the Cube’s own board: no 3D graphics card. The music is a recording synthesised for the museum."
   },
   "emulator": {

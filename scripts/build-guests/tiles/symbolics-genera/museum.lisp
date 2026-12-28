@@ -239,11 +239,34 @@
 ;;; The welcome text.  Every underlined line is a command presentation: the mouse runs it, and the Listener
 ;;; shows the command as if it had been typed.
 
+;;; A demo runs in the Listener's own process.  Select L hides the demo's window but does not end the demo, and
+;;; then nothing reads the keys of the Listener.  So a demo ends when its Listener is selected again.
+
+(defun run-until-reselected (function window)
+  (let ((process scl:*current-process*) (tag (list 'demo)) (running t))
+    (scl:process-run-function "Display hack watcher"
+      #'(lambda ()
+          (loop with away = nil and back = 0
+                while running
+                do (sleep 1/4)
+                   (cond ((not (eq tv:selected-window window)) (setq away t back 0))
+                         (away (incf back)))
+                   ;; Twice, for a demo that is on its way out by itself.
+                   (when (and running (> back 1))
+                     (scl:process-interrupt process #'(lambda () (when running (throw tag nil))))
+                     (return)))))
+    (catch tag
+      (unwind-protect (funcall function)
+        (setq running nil)))))
+
+;;; The test is EQUALP because it also sees the older input of the Listener, and that is not only strings.
+
 (cp:define-command (com-run-display-hack :command-table "Global" :name "Run Display Hack")
-    ((name `((dw:member-sequence ,(mapcar #'first hacks:*demo-alist*) :test string-equal))
+    ((name `((dw:member-sequence ,(mapcar #'first hacks:*demo-alist*) :test equalp))
            :prompt "hack"))
   (let ((demo (assoc name hacks:*demo-alist* :test #'string-equal)))
-    (when demo (eval (getf (rest demo) :value))))
+    (when demo
+      (run-until-reselected #'(lambda () (eval (getf (rest demo) :value))) *terminal-io*)))
   (values))
 
 (defparameter *museum-guide*

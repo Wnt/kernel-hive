@@ -1,0 +1,14 @@
+# Sources: Silicon Graphics Indy
+- Card, Nintendo 64 games were made on Indys: https://retroreversing.com/official-n64-devkit
+- fsn seen in Jurassic Park; pedestals, boxes, height for size, colour for age: SGI's fsn page, https://web.archive.org/web/20070409024417/http://www.sgi.com/fun/freeware/3d_navigator.html
+- The line from the film, and that the computer in it was a Crimson: https://www.starringthecomputer.com/feature.html?f=11
+- fsn icon at the right edge; a click on a pedestal flies there: docs/guests/irix.md, spa/public/posters/indyr4400/desktop.webp
+- The Indy came out in July 1993: SGI press release, https://archive.irixnet.org/siliconsurf/news/aug_03.html
+- The company's entry model: SGI press release, 3 January 1994, https://archive.irixnet.org/siliconsurf/news/jan_02.html
+- 4,995 dollars without a hard disk: http://www.sgistuff.net/hardware/systems/indy.html and the release of July 1993
+- Camera, video mail, "looking like a baddie robot in RoboCop 2": Simon Rockman, Personal Computer World, September 1993, https://digibarn.com/collections/articles/sgi-indy/index.html
+- The memo of 5 October 1993, 500 priority 1 and 2 bugs, growing memory and weekly reboot, menus 25 seconds behind, "Well, at least we met the deadline": Tom Davis, Software Usability II, https://www.seriss.com/people/erco/sgi-irix-bloat-document.txt
+- The version here is IRIX 6.5: docs/guests/indyr4400.md; from May 1998: https://en.wikipedia.org/wiki/IRIX
+- Stolen memory, and two years without a restart: University of York, https://www.york.ac.uk/computer-science/about/news/50-years/exhibition/sgi-indy/
+- Year 1994 and processor of this model: SGI press release, 3 January 1994
+- Caption, Toolchest and Netscape under Internet: docs/guests/indyr4400.md

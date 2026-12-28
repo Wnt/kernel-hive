@@ -161,7 +161,7 @@
       "STMSG",
       "AUDIT"
     ],
-    "blurb": "The Cray X-MP was the fastest computer in the world from 1983 to 1985. It had no screen and no keyboard of its own: work came to it as batch jobs, and an operator watched them pass on a plain white-on-black terminal like this one. Type SUBMIT,JMANDEL and the job goes into the queue, is computed with vector instructions, and comes out of the line printer seconds later as the Mandelbrot set in letters and dots. The system is the real one, the Cray Operating System 1.17, which a former Cray employee's disk pack preserved, Chris Fenton read and Andras Tantos brought back to life in a simulator. This release was assembled in February 1989, five years after the machine beside it. This product includes H-Storm technology developed by Andras Tantos and Modular Circuits.",
+    "blurb": "It has calculated for weather researchers, an oil company and a film studio. Give it a job, and the answer comes out of the printer by the wall.",
     "notes": "One of two terminals of one emulated machine; the other is crayconsole. See docs/guests/craystation.md and docs/lab/CRAY-MACHINE.md."
   },
   "emulator": {

@@ -1,0 +1,13 @@
+# Sources: Silicon Graphics Octane
+- Aki's 60,000 hairs, each animated separately; cost 137 million, box office 85.1 million dollars; Square Pictures closed in late January 2002: https://en.wikipedia.org/wiki/Final_Fantasy:_The_Spirits_Within
+- 40 Octanes at the start, 167 at the opening in July 2001; realistic humans the major difficulty; about 100 additions to Maya, for hair and for cloth: SGI press release, 11 July 2001, https://www.linuxtoday.com/high-performance/final-fantasy-movie-powered-by-silicon-graphics-octane-and-sgi-origin-systems/
+- 1997, from 25,000 dollars: Diagnostic Imaging, February 1997, https://www.diagnosticimaging.com/view/sgi-rolls-out-new-octane-workstation
+- Egghead, punk hair, mascot of Paradigm Simulation; the audience steering him past frying pans and forks, 1994 or 1996, on bigger Silicon Graphics computers: Unseen64, https://www.unseen64.net/?p=2877
+- Egghead made by Paradigm: SGI's page for the O2 Demo CD, https://discmaster.textfiles.com/file/8983/SGI%20General%20&%20Platform%20Demos%206.5.12%20-%20Disc%201.iso/html/O2DemosIntro.html
+- Reflectors held in the hand, cameras that see the light: Cinematrix, https://web.archive.org/web/2001/http://www.cinematrix.com/
+- Egghead's ride is 3 to 4 pictures a second, drawn in software: docs/guests/octane.md
+- Browser on the museum's old pages, and printing: docs/lab/retronet/STATION-octane.md
+- Card and caption, the demo programs from the CD "OCTANE Demos 1.3" (terrain in flight, egg): docs/guests/octane.md
+- Captions, logo of pipes and the space bar: docs/guests/octane.md, spa/public/posters/octane/intro.webp
+- Caption, weight 24.3 kg: https://archive.irixnet.org/sgistuff/hardware/systems/octane.html
+- Processor, memory, system, programs: docs/guests/octane.md, scripts/octane/guest/guest-setup-2.sh

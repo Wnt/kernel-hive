@@ -45,8 +45,8 @@ latency.**
   OS, BeOS, Rhapsody, DOS GUIs), or the guest's own X server warped from
   outside (Amiga UNIX, the Linux and BSD fleet).
   ([`docs/lab/INPUT-DEBUGGING.md`](docs/lab/INPUT-DEBUGGING.md))
-- **Patched emulators.** MAME, QEMU, VICE, FS-UAE and es40 are all forked for
-  shared-memory scanout, control-socket input, savestates and the device models
+- **Patched emulators.** MAME, QEMU, VICE, FS-UAE, es40, Iris and EKA2L1 are all forked
+  for shared-memory scanout, control-socket input, savestates and the device models
   these machines needed — see [Emulator forks](#emulator-forks).
 - **A private 1990s internet.** Period browsers reach an archived 1998 web;
   ICQ, AIM and IRC connect the machines to each other and to a chatbot. No
@@ -341,24 +341,72 @@ is the map into the rest.
 
 ## Emulator forks
 
+### Machines that run because of this project
+
+Some of the museum's machines did not work in any emulator we found, or not in
+a current one, until we changed it:
+
+- **AIX 4.3.3 with its CDE desktop**, IBM RS/6000 (QEMU). We wrote the Matrox
+  graphics card that AIX has a driver for. Artyom Tarasenko's work boots AIX, and
+  Hervé Poussineau's S3 card gives the firmware its screen.
+  ([`aix432.md`](docs/guests/aix432.md))
+- **HP Color LaserJet M477** (QEMU). A model of the whole printer, made in a
+  sister project, runs HP's own firmware. The other machines print to it. Only
+  the last four of its patches are in this repository.
+  ([`hpm477.md`](docs/guests/hpm477.md))
+- **Nokia 9300 Communicator** (EKA2L1). The Symbian emulator learned Series 80:
+  the wide screen, the command buttons, the keyboard and the phone's own window
+  server. ([`nokia9300.md`](docs/guests/nokia9300.md))
+- **Space Travel on the PDP-7** (Open SIMH). SIMH knew only the text of the
+  GRAPHIC-2 display. Now it draws the lines too. ([`pdp7.md`](docs/guests/pdp7.md))
+- **Rhapsody DR2 for Intel** (QEMU). A patched QEMU 0.9 ran it, but in today's the
+  installer lost its disk interrupts. ([`rhapsody.md`](docs/guests/rhapsody.md))
+- **Solaris 2.6 on the SPARCstation Voyager** (LEMU, tenox7's QEMU). It died
+  before its first line with the machine's own cg6 graphics.
+  ([`voyager.md`](docs/guests/voyager.md))
+
+Others ran already, and we fixed or added something they needed:
+
+| Machine | Emulator | What we did |
+|---|---|---|
+| SGI O2, Octane, Fuel, Indigo2, Indy | [Iris](https://github.com/techomancer/iris) by techomancer | An O2 that starts every time and answers on the network, a pointer that no longer freezes on the Indigo2, less work for the host when idle ([our branch](https://github.com/Wnt/iris/tree/kernel-hive)) |
+| PalmPilot | MAME | Full speed instead of a seventh of it, working buttons and sleep, and HotSync with a Windows 95 PC |
+| Acorn with RISC OS 3 | MAME | Floating point, without which !Draw drew nothing |
+| Macintosh 128K | MAME | A printer port that prints, and no more keys that nobody pressed |
+| Atari 800XL | MAME | Star Raiders starts, and there is a RESET key |
+| Power Macintosh G3 All-in-One | [DingusPPC](https://github.com/dingusdev/dingusppc) | Ethernet |
+| Windows 2000 for Alpha, Tru64 UNIX | [es40](https://github.com/ES40-Emu/es40) | Savestates that restore, and a faster JIT compiler |
+| HP-UX 10.20, Mac OS 9, Mac OS X | QEMU | Clock, disk and network that survive a restore. Mac OS X needs half the host CPU |
+| Windows NT 4 | QEMU | Correct drawing and restore on the Cirrus graphics card |
+| Cray X-MP | cray-sim by Andras Tantos | A clock at full speed instead of a tenth |
+| IBM 7094 | s709 by Paul Pierce and David Pitts | Runs in the visitor's browser, with tapes, cards and printer at their real pace |
+
+The patches are in [`streamhost/qemu-patches/`](streamhost/qemu-patches/),
+[`scripts/build-guests/patches/`](scripts/build-guests/patches/) and the forks below.
+
+### The forks
+
 <!-- forks:start -->
-Every emulator behind the museum is forked and patched for headless, low-overhead
+These emulators have a fork of their own, patched for headless, low-overhead
 streaming: a shared-memory framebuffer instead of a window, a control socket for
 paced input with an absolute mouse, savestates that actually restore, and the
-device models the guests needed. One commit per patch, on the pinned branch.
+device models the guests needed. The patches to the other emulators are files in
+this repository.
 
 | Fork | Machines | What we patched | ≈ our diff |
 |---|---|---|---|
-| [Wnt/mame](https://github.com/Wnt/mame) (`irix`, `mpf2`) | SGI Indy, Microprofessor II | R4600 DRC cache, GIO64/Newport shared-memory framebuffer, a control-socket OSD module for headless input, PS/2 mouse and DMA/RTC fixes | 3.5k lines, 16 commits |
-| [Wnt/qemu](https://github.com/Wnt/qemu) (`kernel-hive`, `aix432-s3`) | Rhapsody, Mac OS 7.5.3, AIX, and the x86 fleet's patch set | dbus console fast-poll, a low-latency `gallery-hid` input device, Cirrus VGA vmstate and ROP fixes, PPC timebase migration, absolute pointer by writing guest RAM, closed-loop 1:1 pointer over the hardware cursor; AIX carries forward-ported S3 Trio and Matrox MGA models | 3.4k lines, 14 commits |
-| [Wnt/vice](https://github.com/Wnt/vice) (`kernel-hive/integrated`) | C64, C128, CBM-II, PET, Plus/4, VIC-20 | headless control-socket input with keymap, shared-memory framebuffer, CRTC restore fixes, raw-PCM audio FIFO, in-process save/load state via a CPU trap | 4.4k lines, 14 commits |
-| [Wnt/es40](https://github.com/Wnt/es40) (`main`) | Windows 2000 Alpha, Tru64 UNIX | JIT chain-exit and compile fixes, working savestate and instant resume, paced absolute pointer with per-guest gain, live checkpoint verb, host-freeze absorption | 1.6k lines, 19 commits |
-| [Wnt/fs-uae](https://github.com/Wnt/fs-uae) (`kernel-hive/integrated`) | Amiga 1000, Amiga 3000, AmigaOS 3.5, Amiga UNIX | headless native entry (no window, GL or X), shared-memory framebuffer, control socket with mousehack re-arm after restore, 48 kHz PCM FIFO, clean SIGTERM | 1.5k lines, 11 commits |
-| [Wnt/previous](https://github.com/Wnt/previous) (`kernel-hive`) | NeXTSTEP | shared-memory framebuffer, control-socket input paced to the keyboard floor, framebuffer republish and network down/up around checkpoints, raw-PCM audio FIFO | 1.7k lines, 12 commits |
+| [Wnt/mame](https://github.com/Wnt/mame) (`irix`, `mpf2`) | Microprofessor II, and the SGI Indy before it moved to Iris | R4600 DRC cache, GIO64/Newport shared-memory framebuffer, a control-socket OSD module for headless input, PS/2 mouse and DMA/RTC fixes | 3.5k lines, 16 commits |
+| [Wnt/qemu](https://github.com/Wnt/qemu) (`kernel-hive`, `aix432-s3`) | Rhapsody, Mac OS 7.5.3 to X, A/UX, AIX 4.3.3, HP-UX 10.20, SunOS 4.1.4, BeOS and more | dbus console fast-poll, a low-latency `gallery-hid` input device, Cirrus VGA vmstate and ROP fixes, PPC timebase migration, absolute pointer by writing guest RAM, closed-loop 1:1 pointer over the hardware cursor; a Matrox MGA model for AIX, beside Hervé Poussineau's S3 Trio and Artyom Tarasenko's AIX fixes | 7.0k lines, 30 commits |
+| [Wnt/vice](https://github.com/Wnt/vice) (`kernel-hive/integrated`) | C64, C128, CBM-II, PET, Plus/4, VIC-20 | headless control-socket input with keymap, shared-memory framebuffer, CRTC restore fixes, raw-PCM audio FIFO, in-process save/load state via a CPU trap, a GEOS pointer, printers, drive lamps | 5.5k lines, 25 commits |
+| [Wnt/es40](https://github.com/Wnt/es40) (`main`) | Windows 2000 Alpha, Tru64 UNIX | JIT chain-exit and compile fixes, working savestate and instant resume, paced absolute pointer with per-guest gain, live checkpoint verb, host-freeze absorption | 1.9k lines, 24 commits |
+| [Wnt/fs-uae](https://github.com/Wnt/fs-uae) (`kernel-hive/integrated`) | Amiga 1000, Amiga 3000, AmigaOS 3.5, Amiga UNIX | headless native entry (no window, GL or X), shared-memory framebuffer, control socket with mousehack re-arm after restore, 48 kHz PCM FIFO, clean SIGTERM, bounds checks on what the guest sends | 2.4k lines, 18 commits |
+| [Wnt/previous](https://github.com/Wnt/previous) (`kernel-hive`) | NeXTSTEP | shared-memory framebuffer, control-socket input paced to the keyboard floor, framebuffer republish and network down/up around checkpoints, raw-PCM audio FIFO | 1.9k lines, 12 commits |
+| [Wnt/iris](https://github.com/Wnt/iris) (`kernel-hive`) | SGI O2, Octane, Fuel, Indigo2, Indy | absolute pointer over every graphics board, an idle guest that lets the host rest, snapshots with sound, O2 start and network fixes, a timer fix for the Indigo2 | 4.5k lines, 27 commits |
+| [Wnt/EKA2L1](https://github.com/Wnt/EKA2L1) (`s80-integration`) | Nokia 9300 Communicator | Series 80: window server, keyboard, command buttons and fonts, the phone's own ROM servers, opening documents, printing, a kiosk front end | 25.5k lines, 179 commits |
 
-Line counts are additions plus deletions in our own commits, measured against
-each fork's merge base on 2026-09-09; upstream history the branches carry is not
-counted. Design notes: [`docs/lab/ES40-FORK-BRIEF.md`](docs/lab/ES40-FORK-BRIEF.md),
+Line counts are additions plus deletions in our own commits, merges left out,
+measured on 2026-12-28. Code by others that we only brought in is not counted:
+the S3 Trio card, and the newer libslirp in FS-UAE. Design notes: [`docs/lab/ES40-FORK-BRIEF.md`](docs/lab/ES40-FORK-BRIEF.md),
 [`docs/lab/FSUAE-NATIVE-BRIEF.md`](docs/lab/FSUAE-NATIVE-BRIEF.md),
 the [`irix` branch README](https://github.com/Wnt/mame/tree/irix),
 [`streamhost/qemu-patches/`](streamhost/qemu-patches/).

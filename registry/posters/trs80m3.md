@@ -1,36 +1,26 @@
 ---
 title: TRS-80 Model III
-subtitle: 1980 · Tandy Radio Shack · LDOS and Microsoft BASIC
+subtitle: 1980 · Radio Shack
+facts:
+  - Year: 1980
+  - Family: TRS-80
+  - Processor: Zilog Z80, 2 MHz
+  - Memory: 48 KB
+  - System: LDOS 5.3.1
+  - Programs: Dancing Demon, Scarfman, Android Nim
+  - Web browser: None
 hero: /posters/trs80m3/desktop.webp
 images:
   - src: /posters/trs80m3/desktop.webp
-    alt: The menu of the TRS-80 Model III, white capital letters on black, with sixteen numbered choices.
-    caption: Sixty-four characters across, sixteen lines down. Type a number and press Enter.
+    alt: A menu in white capitals on black, with sixteen numbered choices under the headings Arcade, Thinking and Tools
+    caption: The museum wrote this menu. It did not come with the computer.
   - src: /posters/trs80m3/scarfman.webp
-    alt: Scarfman on the TRS-80, a maze drawn with large white blocks.
-    caption: Scarfman, a maze game of the Cornsoft Group. The whole screen is 128 by 48 blocks.
+    alt: A maze of thick white lines and dots on black, with several monsters in it and the score at the bottom
+    caption: Monsters that look up in Scarfman are hunting you, and those that look down are running away.
 ---
-## Origins
 
-Radio Shack sold batteries, resistors and stereos in thousands of shops. In 1977 it put a computer on the same shelves, the TRS-80, and for some years sold more computers than anybody else. The Model III followed in the summer of 1980. The first TRS-80 had been a keyboard, a monitor, a box of extra memory and several disk drives, all joined with cables. In the Model III everything sat in one silver-grey case: a Z80 processor at 2 MHz, a 12-inch white screen, a full keyboard with a number pad, and room for two disk drives beside the screen.
+Number 7 on the menu is a demon who tap-dances. Leo Christopherson wrote it. He taught mathematics and science at a junior high school in Tacoma, Washington, and ran a computer club there after lessons. Radio Shack, the American chain of shops that made and sold this computer, put the Dancing Demon in its catalogue for 9.95 dollars. "He depends on you to write his music, and choreograph the dance to fit," the catalogue said. To hear the music you had to connect the computer to an amplifier. Here you can hear it without.
 
-## Significance
+Christopherson also wrote number 9, Android Nim, to teach his pupils binary numbers, the ones and zeros that computers count with. You and the computer take turns to remove androids from three rows. It plays perfectly, but it is a bad loser. When it sees that it can't win, it tries moves that are against the rules, and after the game it insults you.
 
-This was the computer of American schools and small offices in the early 1980s. It had no colour and no sound chip. Its graphics were blocks, six to a character, 128 across and 48 down. Programmers drew dancing demons and mazes with them all the same, and made sound by switching the cassette output on and off, so that owners put an amplifier on the cassette cable.
-
-## What you're looking at
-
-A Model III with 48 KB of memory and two disk drives. The lower drive holds LDOS, a disk operating system that many owners preferred to Radio Shack's own TRSDOS. It starts a menu that we made for the museum. The upper drive holds the programs.
-
-Type a number and press **Enter**.
-
-- **1 to 7** are arcade games and shows. *Snake Eggs*, *Bee Wary* and *Dancing Demon* are by Leo Christopherson, who was known for animation on this screen. The Demon dances to his own music.
-- **8 to 13** are for thinking: checkers, nim against a row of androids, two adventures, a memory game and Conway's Life.
-- **14** opens a text editor with an empty page. Just type.
-- **15** lists the disk. **16** gives you BASIC.
-
-**Esc** is the BREAK key, **Ctrl** is CLEAR, and the arrow keys are the arrow keys. **F10** is the orange reset button: it starts the machine again and brings the menu back.
-
-## Legacy
-
-Radio Shack made the Model 4 in 1983, which could run everything the Model III could, and then moved on to PC compatibles. Many of the programs here survive because their owners allowed it: Roy Soltoff of MISOSYS gave his permission to share LDOS and the games he held, and Tim Mann keeps them online.
+Radio Shack's earlier computer, the Model I, was a set of separate boxes. The cables between them worked as aerials and disturbed radios and televisions nearby, and from January 1981 there were to be new American rules against that. Radio Shack decided that a repair would take too much work. It stopped making the Model I, and the Model III has everything in one case, with a single plug for the wall.

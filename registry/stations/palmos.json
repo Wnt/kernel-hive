@@ -165,7 +165,7 @@
       "Memo Pad",
       "Graffiti"
     ],
-    "blurb": "The pocket organizer that made the stylus practical \u2014 instant-on address book, calendar and memos, Graffiti handwriting, and a whole software ecosystem built for a few seconds of attention at a time.",
+    "blurb": "A diary, address book and notepad for the pocket, with a pen whose alphabet every owner had to learn.",
     "notes": "Host-native station: MAME 0.289's palmpro driver (src/mame/palm/palm.cpp, PalmPilot Professional, MC68328 \"DragonBall\") runs on the host -- drawshm frames, ctlsock pen input, no QEMU and no guest OS. ROM: palmos20-en-pro.rom (1 048 576 B), byte-exact match (SHA-1 535bd9548365d300f85f514f318460443a021476) for the 2.0epro BIOS option the driver defines, sourced from palmdb.net's palm-roms-complete collection. The wave opened on the later Palm III (palmiii) and its Palm OS 3.x ROMs: those boot and draw the Palm Computing Platform splash into guest RAM, but never enable the MC68328's LCD controller, so the screen stays blank forever -- a genuine gap in this emulation, measured and written up in docs/lab/PALMOS-WAVE.md. Palm OS 2.0 on the same hardware displays correctly, so the exhibit is the machine and the OS that actually run. Pointer: Palm's pen is IPT_LIGHTGUN_X/Y, a true ABSOLUTE analog ioport field (PORT_MINMAX(0,0xa0)), not a relative mouse like every other MAME station -- mame-ctlsock-abs-fields.patch makes MOVEA write the field directly, scaled from the published 160x220 surface into the field's own range. The published surface is the driver's visarea: the LCD is the top 160x160 and the rows below it are the printed Graffiti silkscreen, unlit on real hardware too, but tappable -- that is how the Applications button works."
   },
   "emulator": {

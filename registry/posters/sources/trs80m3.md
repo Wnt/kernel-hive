@@ -1,0 +1,13 @@
+# Sources: TRS-80 Model III
+- Leo Christopherson, his school and the club: Creative Computing, June 1981, p. 66, https://archive.org/details/creativecomputing-1981-06
+- Dancing Demon, 9.95 dollars, the quotation, music written by the user (also the card): TRS-80 Microcomputer News, vol. 2 no. 6, August 1980, archive.org
+- The amplifier: Dancing Demon manual, Tandy 1980, https://archive.org/details/Dancing_Demon_1980_Tandy
+- Sound works here, LDOS 5.3.1, 48 KB, the museum's menu (caption), no browser: docs/guests/trs80m3.md
+- Numbers 7 and 9, the text editor and the adventure (card): spa/src/museum/manuals/trs80m3.json and the picture
+- The adventure in space, Star Wars with new names (card): The Digital Antiquarian, https://www.filfre.net/2011/06/dog-star-adventure/
+- Android Nim, three rows, perfect play, illegal moves, insults, made to teach binary: Matthew Reed, https://www.trs-80.org/android-nim.html
+- Scarfman's monsters (caption, card): Matthew Reed, https://www.trs-80.org/scarfman.html
+- Model I's cables, radios and televisions, rules from 1 January 1981: Matthew Reed, https://www.trs-80.org/why-was-the-model-i-discontinued.html
+- The repair judged too much work (Jon Shirley, March 1981): Matthew Reed, https://www.trs-80.org/was-the-model-iii-created-to-replace-the-model-i.html
+- One mains plug, processor and speed: Wikipedia, TRS-80, https://en.wikipedia.org/wiki/TRS-80
+- 1980: TRS-80 Microcomputer News, vol. 2 no. 7, September 1980, https://archive.org/details/TRS-80_Microcomputer_News_Volume_2_Issue_07_1980-09_Radio_Shack_US
