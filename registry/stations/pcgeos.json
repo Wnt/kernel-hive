@@ -180,13 +180,14 @@
         "note": "Guest-physical address of CTMOUSE's own pointer coordinate (int16 x, int16 y, little-endian) -- the input kh-ramabs writes; GEOS's mouse driver (the zip's default [mouse] entry) takes the absolute CX/DX from CTMOUSE's INT 33h callback, so the guest republishes it after one 1-unit nudge. Valid ONLY for the golden named in derivedAgainstGolden (loadvm restores RAM verbatim). Re-derive after every re-bake with scripts/dev/pcgeos-ramabs-derive.py (four-position pmemsave bias search over the first 1 MB, then the device's own connect-time write probe per candidate, ~3 minutes). The search returned six (0,0)-bias addresses on each of two bakes (0x76e0 0x76e4 0x931e 0x936a and two GEOS-side copies); exactly one verified both times — CTMOUSE loads before GEOS, so its data segment did not move. Five MOVEA targets incl. (20,560) and (780,30) landed pixel-exact in the framebuffer, hotspot (0,0)."
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-beos",
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
-        "forkCommit": "c5449c80f228befd48de08df7dc7ea598730d2fb",
-        "base": "QEMU 11.0.2 (the same version as the host pve-qemu-kvm 11.0.2-1, so machine type pc-i440fx-11.0 is unchanged)",
-        "configure": "--target-list=x86_64-softmmu --enable-slirp --enable-dbus-display --disable-opengl --disable-werror --disable-tools",
-        "binarySha256": "90baceeb55935aa28c0f7637cb5218cda41bd24413ea870d2637c43415708669",
-        "note": "Same installed build as beos (/opt/qemu-beos); see beos.json for provenance."
+        "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "768bcf7873a13a16934889403ac8afd29510178f6a367538a3893f39bcf284df",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     },
     "bringUpOrder": 78

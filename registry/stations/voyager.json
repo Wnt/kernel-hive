@@ -158,11 +158,13 @@
       },
       "qemuBuild": {
         "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
         "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
         "patches": [],
-        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
-        "binarySha256": "abe5a9853f6afbfd2b0ea5b4b094a302ebf54f9ad5ef25bd6860fadda98c27ae",
-        "note": "github.com/tenox7/lemu, a QEMU 11.1.93 branch. Its own prefix: qemu-system-sparc and qemu-img only, all patches applied (the others do not touch sun4m). Cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38)."
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "07aeb4d694523ce6968e6f191dd8f2bdfa6611c282800f7e407e85bd6a5f19aa",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
   },

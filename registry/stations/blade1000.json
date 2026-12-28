@@ -158,11 +158,13 @@
       },
       "qemuBuild": {
         "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
         "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
         "patches": [],
-        "configure": "scripts/build-guests/emulators/build-qemu-lemu.sh",
-        "binarySha256": "404ca1a2f430303a4b700d6b4ff097db41318ff9f2a0e3fc6799d1621a236ac9",
-        "note": "The same package as ultra80: github.com/tenox7/lemu, a QEMU 11.1.93 branch, with patch 0006 for the idle loop. Cross-built for Ubuntu 24.04 amd64 (needs glibc 2.38); sparc64 and qemu-img only."
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "35caadcca96ded3869700468a029423eea439464c235a5c3f21fdc90e9b97a0e",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
   },
