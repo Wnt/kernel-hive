@@ -120,7 +120,7 @@
       "deviceSetId": "macos9-mac99-pmu-g4-1024x768x32-sungem",
       "launcher": "streamhost/stations/macos9/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/macos9/station.env.fixture",
-      "binary": "/opt/qemu-ppc-fast/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-ppc",
       "machine": "mac99",
       "accel": "tcg",
       "cpu": "g4",
@@ -128,7 +128,7 @@
       "smp": 1,
       "vga": "std",
       "deviceSetSummary": [
-        "/opt/qemu-ppc-fast/bin/qemu-system-ppc",
+        "/opt/qemu-museum-2/bin/qemu-system-ppc",
         "-name streamhost-macos9",
         "-accel tcg -m 512",
         "-M mac99,via=pmu -cpu g4",
