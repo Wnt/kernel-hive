@@ -40,7 +40,6 @@ const OLD = new Set<string>([
   'svi328',
   'svi328cpm',
   'svi728',
-  'svi738',
   'templeos',
   'ubuntu',
   'vax43bsd',
