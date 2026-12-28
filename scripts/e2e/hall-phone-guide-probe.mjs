@@ -64,6 +64,11 @@ async function visit(station, shape) {
     const { manuals: { open, held }, seat } = window.__museumHall;
     return { open, at: held.at, of: held.leaves.length, seated: seat.settled };
   });
+  /** Where on the page the head and the foot of the sheet are: an A4 sheet, in millimetres from its middle. */
+  const edges = () => page.evaluate(() => {
+    const { manuals: { held }, camera } = window.__museumHall;
+    return [148.5, -148.5].map((y) => ((1 - held.desk.localToWorld(window.__probed.at.clone().set(0, y, 0)).project(camera).y) / 2) * window.innerHeight);
+  });
   await page.locator('[aria-label="Guide"]').tap();
   await page.waitForTimeout(2500);
   await shot('2-guide');
@@ -76,6 +81,8 @@ async function visit(station, shape) {
     const finger = await context.newCDPSession(page);
     const touch = (type, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: width / 2, y }] });
     const top = await page.evaluate(() => window.__museumHall.loupe.y);
+    const [head] = await edges();
+    if (head < 0 || head > height * 0.2) fault(`the head of the page is at ${Math.round(head)} of ${height}`);
     await touch('touchStart', height - 40);
     for (let y = height - 60; y > 40; y -= 20) await touch('touchMove', y);
     await touch('touchEnd');
@@ -83,6 +90,15 @@ async function visit(station, shape) {
     await shot('2-further-down');
     if (!(await page.evaluate(() => window.__museumHall.loupe.y) > top)) fault('the page does not move up under a finger');
     if ((await state()).at !== 0) fault('a finger that moves the page turned it');
+    for (let i = 0; i < 6; i += 1) {
+      await touch('touchStart', height - 40);
+      for (let y = height - 60; y > 40; y -= 40) await touch('touchMove', y);
+      await touch('touchEnd');
+    }
+    await page.waitForTimeout(500);
+    await shot('2-foot');
+    const foot = (await edges())[1];
+    if (foot > height || foot < height * 0.8) fault(`the foot of the page is at ${Math.round(foot)} of ${height}`);
   }
   await page.touchscreen.tap(width / 2, height / 2);
   await page.waitForTimeout(1500);
