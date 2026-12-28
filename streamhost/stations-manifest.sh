@@ -1560,7 +1560,8 @@ emit o2 \
   /data/vms/streamhost/stations/o2/run/fb.shm --pointer abs --input-backend \
   mamesock --audio on --fps 60 --x11-runtime-file "$T/o2/x11-runtime.sh" \
   --aux-file "$T/o2/nspawn-inner.sh" --aux-file "$T/o2/kh-reset.sh" \
-  --aux-file "$T/o2/o2.keymap" --env-append-file "$T/o2/station.env.fixture"
+  --aux-file "$T/o2/o2.keymap" --aux-file "$T/o2/rn-wire.py" \
+  --env-append-file "$T/o2/station.env.fixture"
 
 # c3700 (slot 255): hp workstation c3700, HP-UX 11i v2 / CDE on LEMU C3700, TCG. Hidden.
 emit c3700 \

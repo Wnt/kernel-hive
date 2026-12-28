@@ -4,8 +4,11 @@
 # demos, signed in to the museum's OSCAR server. IRIX's Bourne shell: no $(...).
 # The password stays on the disk image; it is in no file of this repo.
 # shellcheck disable=SC2006 # this shell has no other way
-UIN=$1 NAME=$2 PW=`cat "$3"`
-test -n "$PW" || { echo "no password"; exit 1; }
+UIN=$1 NAME=$2 PW=$(cat "$3")
+test -n "$PW" || {
+  echo "no password"
+  exit 1
+}
 test -f /usr/freeware/bin/gaim || (cd / && tar xf "$4")
 H=/usr/demos
 umask 077

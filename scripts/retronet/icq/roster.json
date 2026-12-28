@@ -235,7 +235,7 @@
       "nick": "v120",
       "client": "pidgin",
       "ssiContacts": "bot",
-      "onboarded": false
+      "onboarded": true
     }
   ]
 }
