@@ -70,7 +70,7 @@
       "heading": "Change the tape",
       "blocks": [
         {
-          "p": "Programs came on punched paper tape. The number keys put another tape in the reader."
+          "p": "Programs came on punched paper tape. The number keys, or F1 to F4, put another tape in the reader."
         },
         {
           "keys": [
