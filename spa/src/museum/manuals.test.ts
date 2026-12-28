@@ -12,13 +12,11 @@ const stations = Object.keys(guides);
 const OLD = new Set<string>([
   'apple2e',
   'atari800xl',
-  'atarist',
   'bootos',
   'chokanji',
   'cpm22',
   'datarover',
   'fmtowns',
-  'its',
   'kc854',
   'lisa',
   'macsys1',
@@ -29,7 +27,6 @@ const OLD = new Set<string>([
   'templeos',
   'ubuntu',
   'vision',
-  'xenix',
 ]);
 
 const words = (text: string) => text.split(/\s+/).length;
