@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, type RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
 import type { RuntimeVMManifestEntry } from '../types';
 import { bindingFromManifest } from '../three/archetypeRegistry';
 import { onDrives } from '../three/streamClient/drives';
@@ -6,23 +6,7 @@ import { streamhostSignalFor } from '../three/streamSignal';
 import type { Hall } from './hall/engine';
 import { RoomDrives } from './drives/hear';
 import { DRIVES_OF } from './drives/kits';
-
-const KEPT = 'museum-drive-sounds';
-const listeners = new Set<() => void>();
-const read = () => { try { return localStorage.getItem(KEPT) !== 'off'; } catch { return true; } };
-let on = read();
-
-/** Whether the disk drives are heard; the visitor's choice is kept. */
-export const driveSounds = {
-  subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
-  isOn: () => on,
-  turn(next: boolean) {
-    on = next;
-    try { localStorage.setItem(KEPT, next ? 'on' : 'off'); } catch { /* for this visit only */ }
-    listeners.forEach((listener) => listener());
-  },
-};
-export const useDriveSounds = () => useSyncExternalStore(driveSounds.subscribe, driveSounds.isOn);
+import { useMuseumSound } from './museumSound';
 
 /** Lets one hear the disk drives of the machine one sits at or stands before, whoever uses it: they
  *  sound from their place in the machine, and only what the machine's session tells of is heard. */
@@ -35,7 +19,7 @@ export function useDriveSound({ hall, open, part, machines, vms }: {
   /** The stations this visitor may use. */
   vms: RuntimeVMManifestEntry[];
 }) {
-  const wanted = useDriveSounds();
+  const wanted = useMuseumSound();
   useEffect(() => {
     const touch = hall.current?.touch;
     const here = vms.filter(({ id }) => DRIVES_OF[id] && machines.some((machine) => machine.id === id));

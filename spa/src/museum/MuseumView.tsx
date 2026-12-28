@@ -37,6 +37,7 @@ import ThumbStick from './ThumbStick';
 import { useMachinePrints } from './useMachinePrints';
 import { FULL, usePrinters } from './usePrinters';
 import { useDriveSound } from './useDriveSound';
+import { useHush } from './museumSound';
 import { useRoomSound } from './useRoomSound';
 import VisitPanel from './VisitPanel';
 import WalkinSeat from './WalkinSeat';
@@ -172,6 +173,7 @@ function Visit({ tour, onError }: {
   });
   const mine = useMemo(() => lineup.filter((one) => mayDrive(role, one.transport)), [lineup, role]);
   const { machines } = tour.parts[state.part];
+  useHush();
   useRoomSound({ hall, open: open && !hidden, part: state.part, machines, seat: seat?.station ?? null, vms: mine });
   useDriveSound({ hall, open: open && !hidden, part: state.part, machines, vms: mine });
   const paper = useMachinePrints({ hall, open, machines: tour.parts[state.part].machines, using: seat?.station ?? null });
