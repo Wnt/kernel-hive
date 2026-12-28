@@ -29,6 +29,6 @@ When the Hayden Planetarium in New York reopened in February 2000, it had an Ony
 
 Seven projectors covered the dome, each with a part of the picture, and the computer had a separate set of graphics boards for every one of them. The technique came from military flight simulators, where the view has to be drawn afresh many times a second as the pilot turns. A reviewer from Technology Review still found the computer's stars pale beside the crisp ones of the planetarium's new optical projector.
 
-The Onyx2 you're using is a smaller model than the Hayden's, made to stand beside a desk. It's also an emulated one: the museum's server does the work of its processor and its graphics boards, so the 3D programs run slowly.
+The tall cabinet in our hall is a model of the bigger kind. The Onyx2 you're using is the smaller one that stood beside a desk, and it's emulated: the museum's server does the work of its processor and its graphics boards, so the 3D programs run slowly.
 
 Faces, on its desktop, turns one human head into another. A company called Cyberware supplied the heads. Its scanner had also been used on the actors in Star Trek IV, the film from 1986, in which the heads of the crew melt into one another as they travel through time.
