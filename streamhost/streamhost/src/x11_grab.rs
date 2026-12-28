@@ -110,17 +110,25 @@ pub(super) struct Grabs {
     pinged: Instant,
 }
 
+/// The asker may still wait for a reply that will never come.
+impl Drop for Grabs {
+    fn drop(&mut self) {
+        self.conn.stream().close();
+    }
+}
+
 impl Grabs {
     pub(super) fn from_env(conn: &Arc<X11Conn>, root: u32) -> anyhow::Result<Option<Self>> {
         if !enabled(std::env::var("SH_X11WARP_GRAB").ok().as_deref()) {
             return Ok(None);
         }
+        conn.stream().unlimited();
         let grabs = Self::new(conn, root);
         grabs.unit_gain()?;
         Ok(Some(grabs))
     }
 
-    /// The reply is awaited on its own thread: x11rb has no bounded wait.
+    /// The reply is awaited on its own thread: a grab may outlast any limit.
     fn new(conn: &Arc<X11Conn>, root: u32) -> Self {
         use x11rb::protocol::xproto::ConnectionExt as _;
         let (ask, asked) = std::sync::mpsc::channel::<(u32, u32)>();
