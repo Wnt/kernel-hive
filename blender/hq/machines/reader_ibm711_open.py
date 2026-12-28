@@ -49,7 +49,7 @@ def kit(a, arts, closed):
     ajar = [hg(1, ((da + db) / 2, 3 - case.D, dc), X, 42, span=(0, 0.45))]
     parts = [
         P("frame", "Frame on casters", [*sort["base"], *make["frame"]], ao=big, note="Angle iron, welded. The whole reader rolls on four casters."),
-        P("panel_top", "Top cover", [*sort["top"], *sort["keys"]], [mv(2, (0, 0, 620))], ao=big, note="It carries the three keys and the five lamps, and a loose tray for the next deck of cards."),
+        P("panel_top", "Top cover", [*sort["top"], *sort["keys"]], [mv(2, (0, 0, 14), (0, 0.05)), mv(2, (0, 12, 0), (0.05, 0.1)), mv(2, (0, 0, 606), (0.1, 1))], ao=big, note="It carries the three keys and the five lamps, and a loose tray for the next deck of cards."),
         P("panel_front", "Front cover", [*sort["front"], *sort["lining"]], [mv(4, (0, -860, 0))], ao=big, note="Stainless steel lines the opening for the cards. The black switch is the main line switch."),
         P("panel_door", "Door of the control panel", sort["door"], ajar, parent="panel_front", ao=mid, note="It tips forward on its foot."),
         P("control_panel", "Control panel", sort["plugboard"], [mv(1, (0, -88, 8), (0.45, 0.6)), mv(1, (0, -260, 330), (0.6, 1))], ao=mid,

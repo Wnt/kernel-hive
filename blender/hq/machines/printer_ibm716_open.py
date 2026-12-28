@@ -55,7 +55,7 @@ def kit(a, arts, closed):
         P("panel_left", "End cover, left", sort["side_left"], [mv(3, (-520, 0, 0))], ao=mid, note="The fuses are behind it."),
         P("panel_right", "End cover, right", sort["side_right"], [mv(3, (700, 0, 0))], ao=mid, note="It has the door of the control panel."),
         P("panel_door", "Door of the control panel", sort["door"], [hg(1, (case.W - 3, (y0 + y1) / 2, z0), (0, 1, 0), 44, span=(0, 0.45))], parent="panel_right", ao=mid, note="It tips out on its foot, 12 1/2 inches."),
-        P("control_panel", "Control panel", sort["plugboard"], [mv(1, (70, 0, 5), (0.45, 0.6)), mv(1, (260, 0, 380), (0.6, 1))], ao=mid,
+        P("control_panel", "Control panel", sort["plugboard"], [mv(1, (70, 0, 5), (0.45, 0.6)), mv(1, (260, 0, 720), (0.6, 1))], ao=mid,
           note="Two halves. The user wires which bits of the computer's words go to which of the 120 printing positions."),
         P("contact_frame", "Connector frame", sort["well"], ao=mid, note="Its spring contacts meet the wires of the control panel."),
         P("panel_rear", "Rear covers", sort["rear"], [mv(4, (0, 760, 0))], ao=mid, note="The manual shows the printer only without them, so their louvres are our estimate."),
