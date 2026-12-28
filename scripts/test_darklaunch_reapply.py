@@ -177,6 +177,25 @@ class RestoreOverlayTest(unittest.TestCase):
         self.assertEqual(list(self.golden()), ["freedos"])
 
 
+class ReadableTest(unittest.TestCase):
+    """2026-12-28: smoke-rig.sh came in with labrun's umask 077, the documents were left
+    0600, and the web server (its own user) answered 404 for every station."""
+
+    def test_the_web_server_can_read_them_whatever_the_umask(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        serve = fake_serve(tmp)
+        rig = fake_rig(tmp, "zzrig", 54999)
+        live = [serve / "tiles.json", serve / "webroot/gallery-manifest.json"]
+        for doc in live:
+            doc.chmod(0o644)
+        for args in (("publish", "zzrig", "--rig", str(rig), "--like", "freedos"), ("reapply",), ("withdraw", "zzrig")):
+            command = [sys.executable, str(TOOL), *args, "--serve-root", str(serve)]
+            done = subprocess.run(command, capture_output=True, text=True, umask=0o077)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            for doc in live:
+                self.assertEqual(doc.stat().st_mode & 0o777, 0o644, f"{args[0]}: {doc.name}")
+
+
 class DeployWiringTest(unittest.TestCase):
     """The root fix is only a fix if publish_manifests actually calls it."""
 
