@@ -34,6 +34,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0022 | `mac99-screamer-sound` | `g4cube` — the sound chip of a `mac99`, from mcayland/qemu `screamer-v10.2.0`, with a vmstate and the volume taken from the new register value. Needs the OpenBIOS of the same branch (not yet on the fork) |
 | 0023 | `ppc-hardfloat-single-precision` | `g4cube` — a PowerPC guest's scalar floating point on the host's FPU, bit for bit the same results; any `ppc` station may take it, no vmstate change (not yet on the fork) |
 | 0024 | `sungem-receive-again-after-a-full-ring` | `macos9`, `macosx` and any Mac with the `sungem` card — after a long pause the guest sent but never received again, over every later `loadvm` too |
+| 0025 | `rtl8139-receive-again-after-a-full-ring` | `ubuntu`, `winxp`, `win2000`, `proliant380`, `chokanji` and any station with an `rtl8139` on a tap — the same deafness after a long pause (not yet on the fork) |
 
 `0019` and `0020` belong in **every** QEMU a station runs. Drop them when the base
 version is v11.0.5 or newer. They change display code only: no vmstate, no device.
@@ -279,6 +280,22 @@ are answered on the tap and asked again, and `RXDMA_DONE` stands still. Read it 
 running guest with HMP `xp /1wx 0x82204104` (kick: `0x82204100`; bytes swapped).
 Reproduced on a clone with a tap of its own: `stop`, 600 broadcast frames, `cont`, one
 ARP request to the guest. The vmstate format does not change.
+
+## `0025-rtl8139-receive-again-after-a-full-ring.patch` — Ubuntu without pointer or network
+
+`hw/net/rtl8139.c`, and the same `net/net.c` change as `0024`; a build takes one of
+the two. Linux's `8139too` takes a limited number of packets per poll and acknowledges
+the interrupt after each. When a paused guest wakes to a full tap, the poll can end
+with the ring full and nothing pending; the next packet waits for room, so no
+interrupt ever comes. Station `ubuntu` lost its pointer with it, because the daemon
+reaches the guest's X server over that card.
+
+The signs: the guest's ARP requests are answered and asked again, and in a running
+guest the registers of the card's I/O range (HMP `info pci`, then `i /1hx`) stand
+still with the interrupt status `+0x3e` at 0 and less than 1514 bytes between the
+writer `+0x3a` and the reader `+0x38` plus 16. Reproduced on a clone with a tap of its
+own: `stop`, 1500 broadcast frames of mixed sizes, `cont`, `ping`. The vmstate format
+does not change.
 
 ## `seabios/` — firmware patches (not QEMU, not on the fork)
 
