@@ -129,6 +129,18 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
   },
   {
     kind: 'roll',
+    station: 'cbm8032',
+    machine: 'cbm8032',
+    joined: 'cbm4022',
+    users: ['cbm8032'],
+    form: NARROW,
+    out: Math.round(inches(279.4)),
+    speed: 1,
+    clear: inches(10),
+    notes: ['Your page is on the CBM 4022 printer', 'The CBM 8032 is printing on its CBM 4022'],
+  },
+  {
+    kind: 'roll',
     station: 'macsys1',
     machine: 'macsys1',
     joined: 'imagewriter',
