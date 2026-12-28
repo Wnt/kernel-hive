@@ -34,7 +34,7 @@ mine" — the same rule as AGENTS.md rule 7, applied to a filename.
 | 0022 | `mac99-screamer-sound` | `g4cube` — the sound chip of a `mac99`, from mcayland/qemu `screamer-v10.2.0`, with a vmstate and the volume taken from the new register value. Needs the OpenBIOS of the same branch (not yet on the fork) |
 | 0023 | `ppc-hardfloat-single-precision` | `g4cube` — a PowerPC guest's scalar floating point on the host's FPU, bit for bit the same results; any `ppc` station may take it, no vmstate change (not yet on the fork) |
 | 0024 | `sungem-receive-again-after-a-full-ring` | `macos9`, `macosx` and any Mac with the `sungem` card — after a long pause the guest sent but never received again, over every later `loadvm` too |
-| 0025 | `rtl8139-receive-again-after-a-full-ring` | `ubuntu`, `winxp`, `win2000`, `proliant380`, `chokanji` and any station with an `rtl8139` on a tap — the same deafness after a long pause (not yet on the fork) |
+| 0025 | `rtl8139-receive-again-after-a-full-ring` | `ubuntu`, `winxp`, `win2000`, `proliant380`, `chokanji`, `beos` and any station with an `rtl8139` on a tap — the same deafness after a long pause (not yet on the fork) |
 
 `0019` and `0020` belong in **every** QEMU a station runs. Drop them when the base
 version is v11.0.5 or newer. They change display code only: no vmstate, no device.
@@ -61,7 +61,7 @@ independently applicable — worse than naming what the thing actually is:
 patch and takes **no** number; a new *device* takes the next number. If you are
 adding a `layout=` or a `publish=` value, you are in the first case.
 
-Next free: **0025**. Add your row in the same commit that adds the patch, so the
+Next free: **0026**. Add your row in the same commit that adds the patch, so the
 number and the claim land together rather than the claim living in someone's
 chat scrollback.
 
@@ -288,12 +288,15 @@ the two. Linux's `8139too` takes a limited number of packets per poll and acknow
 the interrupt after each. When a paused guest wakes to a full tap, the poll can end
 with the ring full and nothing pending; the next packet waits for room, so no
 interrupt ever comes. Station `ubuntu` lost its pointer with it, because the daemon
-reaches the guest's X server over that card.
+reaches the guest's X server over that card. BeOS R5 instead takes the overflow interrupt and restarts the
+receiver through `RxConfig`, which empties the ring; the packets that waited for room
+were not tried again, so it went deaf on the first such wake.
 
 The signs: the guest's ARP requests are answered and asked again, and in a running
 guest the registers of the card's I/O range (HMP `info pci`, then `i /1hx`) stand
 still with the interrupt status `+0x3e` at 0 and less than 1514 bytes between the
-writer `+0x3a` and the reader `+0x38` plus 16. Reproduced on a clone with a tap of its
+writer `+0x3a` and the reader `+0x38` plus 16 (`beos`: the ring empty, both at their
+reset values, and the missed count `+0x4c` above 0). Reproduced on a clone with a tap of its
 own: `stop`, 1500 broadcast frames of mixed sizes, `cont`, `ping`. The vmstate format
 does not change.
 
