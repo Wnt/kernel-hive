@@ -17,13 +17,13 @@ ATI Rage, no Remote Insight. The poster says so.
 A volume licence disc: Setup asked for no product key. The licence is the operator's matter. Nothing of it is in the repo.
 Recipe: `scripts/build-guests/tiles/proliant380.sh`, with `assets/proliant380/`; the header says what is by hand.
 
-## Network: none, on purpose
+## Network: the retronet
 
-A domain controller runs a DNS server and wants to be asked. This one has QEMU's own network with `restrict=on`: no tap, no bridge,
-no way to the retronet or the internet, and `kh-emu-run` leaves it only a loopback on labhost. The card must stay, because
-without a link Windows takes the address away and Active Directory loses its DNS. DHCP Server is not installed.
+Since 27 December 2026 the machine is on the retronet at `10.99.0.210`: the museum's web in Internet Explorer, the printer `hpm477` and ICQ.
+It has its own DNS for `aldermoor.local` and asks the gateway for every other name, and an IPsec policy lets it talk to the gateway and the printer
+only: [`STATION-proliant380.md`](../lab/retronet/STATION-proliant380.md). DHCP Server is not installed.
 
-Signing in from the station `win2000` would need both machines on one bridge, DNS for `aldermoor.local`, a computer account,
+Signing in from the station `win2000` would still need a hole in that policy, DNS for `aldermoor.local`, a computer account,
 clocks less than five minutes apart and a new checkpoint of `win2000`. Not done.
 
 ## Clock
@@ -33,7 +33,7 @@ directory, the Kerberos tickets and the clock always agree. Do not change it to 
 
 ## Checkpoint
 
-Captured on 26 December 2026 on labhost, KVM, `/opt/qemu-station` 11.0.2, with the station's own launcher. Cold boot, then
+(The checkpoint before the retronet. The new one is made as in `STATION-proliant380.md`.) Captured on 26 December 2026 on labhost, KVM, `/opt/qemu-station` 11.0.2, with the station's own launcher. Cold boot, then
 `PREP.CMD` from a CD (deletes `C:\KHIVE`, which held the rendered password, sets the dates of the sample files, removes the dialler
 icon), disc out, console maximised, tree opened at *People*, columns widened, pointer parked at 700,560, `savevm golden`.
 

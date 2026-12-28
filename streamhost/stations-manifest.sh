@@ -1570,7 +1570,7 @@ emit c3700 \
   --fps 30 --launcher-file "$T/c3700/qemu-streamhost.sh" --env-append-file \
   "$T/c3700/station.env.fixture"
 
-# proliant380 (VMID 253) — Windows 2000 Server SP4 with Active Directory, for the Compaq ProLiant DL380. Isolated: no tap.
+# proliant380 (VMID 253) — Windows 2000 Server SP4 with Active Directory, for the Compaq ProLiant DL380. On the retronet: tap proliant380rn0.
 emit proliant380 \
   --tile proliant380 --vmid 253 --udp 54253 --pointer abs --audio off --fps \
   30 --launcher-file "$T/proliant380/qemu-streamhost.sh" --env-append-file \
