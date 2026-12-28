@@ -200,11 +200,17 @@ def start(side: str, prefix: str, exe: str, argv: list[str], options: argparse.N
             command += shlex.split(extra)
         if "x86" in exe or "i386" in exe:
             pin(command, "i386" in exe)
+        share = next((d for d in ("qemu", "kvm") if Path(f"{old}/share/{d}").is_dir()), "qemu")
         if "-L" not in command:
-            share = next((d for d in ("qemu", "kvm") if Path(f"{old}/share/{d}").is_dir()), "qemu")
             command += ["-L", options.firmware or f"{old}/share/{share}"]
+        elif options.firmware:
+            command[command.index("-L") + 1] = options.firmware
     binary = f"{prefix}/bin/{Path(exe).name}"
-    run = ["kh-emu-run", "--slot", str(SLOTS[side]), "--dir", str(where), "--ro", old, f"compat-{side}", "--"]
+    run = ["kh-emu-run", "--slot", str(SLOTS[side]), "--dir", str(where), "--ro", old]
+    for word in command:
+        if field(word, "mem-path"):
+            run += ["--rw", field(word, "mem-path")]
+    run += [f"compat-{side}", "--"]
     with open(where / "qemu.log", "wb") as log:
         (where / "command").write_text(shlex.join([*run, binary, *command]) + "\n")
         subprocess.Popen(
