@@ -24,13 +24,11 @@ const OLD = new Set<string>([
   'macsys1',
   'minix2',
   'msx2',
-  'msxturbor',
   'mvs38',
   'ninefront',
   'sculpt',
   'templeos',
   'ubuntu',
-  'vax43bsd',
   'vision',
   'xenix',
 ]);
