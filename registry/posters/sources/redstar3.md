@@ -1,0 +1,13 @@
+# Sources: Red Star OS 3.0
+- 2013, a Linux, Korea Computer Center: fact file [1][2]
+- PC 32-bit, 1 GB: [6] docs/guests/redstar3.md
+- Sogwang Office [1][3], text editor, image editor [7]; Naenara [1][4]
+- Looks like a Mac, version 2 like Windows, photograph of the leader with an iMac as a possible reason: [1] 32C3 talk, [2]
+- Copies on the internet in December 2014, Grunow and Schiess, German: [1]
+- USB stick, unopened Word document changed: [3] Grunow, 16 July 2015
+- Hard disk serial number in a simple code, next computer's number added after it, so one can see who passed it on; pictures and films too: [1]
+- Guarded files, endless restart: [1][4]. The check is switched off here: [6]
+- Pig squeal from old Kaspersky, "it's exactly the wav file from Kaspersky; we verified this": [1]
+- Card, "secretly": the file changed without being opened and without a notice, [3]
+- Menus in Korean, red star at the left of the bar: [10], picture looked at
+- Not told: whether the marking works on our machine was not tested [6]

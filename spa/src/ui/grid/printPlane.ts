@@ -19,8 +19,8 @@ export function printChipLabel(vm: PrintFact): string | null {
 
 /** Tooltip and accessible name for the chip. */
 export function printChipTitle(vm: PrintFact): string | null {
-  if (vm.print === 'client') return 'Prints to the HP M477 over the retronet: open the printer';
-  if (vm.print === 'printer') return 'The HP M477 network printer the other stations print to';
+  if (vm.print === 'client') return 'Prints on the museum’s HP printer: open the printer';
+  if (vm.print === 'printer') return 'The printer that the other machines print on';
   return null;
 }
 

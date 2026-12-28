@@ -1,0 +1,11 @@
+# Sources: RISC OS 5.30
+- Year, system, 27 developers, 27 April 2024, oldest fault reported in 2011, chips for the Risc PC: RISC OS Open, 27 April 2024, https://riscosopen.org/news/articles/2024/04/27/risc-os-5-30-now-available
+- Phoebe, "She's Alive!" on 15 September 1998, RISC OS 4.0 started that morning, closed on 17 September, deposits paid back, two assembled, both in museums, the Cambridge one works: 4corn Computers with the Centre for Computing History, https://4corn.co.uk/articles/phoebe
+- Bright yellow front, over 70 people lost their jobs: Robert McMordie, https://mcmordie.co.uk/acornhistory/phoebe.shtml
+- 150 to 300 ordered: Centre for Computing History, https://www.computinghistory.org.uk/det/16644/acorn-phoebe
+- Acorn stopped making desktop computers in 1998 (card): The Register, June 2012, https://www.theregister.com/2012/06/01/acorn_archimedes_is_25_years_old/
+- Open source since 2018, Raspberry Pi Zero at 15 dollars (note and card): The Register, 2 May 2024, https://www.theregister.com/2024/05/02/rool_530_is_here/
+- The Risc PC is from 1994: Chris's Acorns, https://chrisacorns.computinghistory.org.uk/Computers/RiscPC600.html
+- Memory 128 MB: docs/guests/riscos.md (the registry says 256; not settled)
+- Panel only, no programs, no browser: docs/guests/riscos.md; registry/stations/riscos.json
+- The Archimedes with RISC OS 3.11 of 1992: docs/guests/riscos3.md

@@ -126,7 +126,7 @@
       "Terminal",
       "TextEdit"
     ],
-    "blurb": "Apple's Mac OS 8 face grafted onto the NeXT operating system it had just bought — the 1998 developer release where Mac OS X begins.",
+    "blurb": "It looks like a Mac, but this is an ordinary PC. Apple gave the system to software developers to try out.",
     "notes": "Intel build under TCG on a station-specific QEMU (/opt/qemu-rhapsody, i8259 lenient-cascade patch). Sits between the nextstep station and the macos poster."
   },
   "emulator": {

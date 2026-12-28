@@ -189,7 +189,7 @@
       "System Preferences",
       "iChat AV"
     ],
-    "blurb": "Aqua arrives: Apple’s NeXT-derived Unix foundation becomes the Macintosh, with protected memory, the Dock and a rebuilt Finder on the same PowerPC machine as the classic Mac OS it replaced.",
+    "blurb": "Look up Apple’s web page from May 1998 in Safari, or write to HiveBot, the museum’s robot, who answers in iChat.",
     "notes": "Mac OS X 10.3 Panther on QEMU mac99 under TCG, on the same emulated Power Mac G4 as the macos9 exhibit. 10.2 Jaguar was the first target and panics on this machine inside IOSCSIMultimediaCommandsDevice/IODVDStorageFamily (its ATAPI CD stack cannot drive the emulated optical device) — do not switch back. Unlike macos9 this guest drives QEMU's usb-tablet natively, so the pointer is truly absolute at unity scale. Installed from disc 1 alone, customised down to Essential System Software + BSD Subsystem (1.1 GB, which is also what removes the installer's demand for disc 2). On the retronet with a messenger and the museum printer."
   },
   "emulator": {

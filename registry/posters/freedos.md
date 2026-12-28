@@ -1,32 +1,23 @@
 ---
 title: FreeDOS 1.3
-subtitle: 2022 · DOS-compatible
+subtitle: 2022 · Jim Hall and volunteers
+facts:
+  - Year: 2022
+  - Family: DOS
+  - Processor: Intel-compatible PC, 32-bit
+  - Memory: 64 MB
+  - System: FreeDOS 1.3
+  - Programs: Doom, Microsoft Word 5.5, Deluxe Paint II
+  - Web browser: Arachne 1.99
 hero: /posters/freedos/desktop.webp
 images:
   - src: /posters/freedos/desktop.webp
-    alt: FreeDOS command prompt on a text-mode screen
-    caption: FreeCOM waits at C:\>, preserving the direct command-line conventions of the DOS PC.
+    alt: A text menu in grey letters headed FreeDOS 1.3, Retro PC, with seven numbered games and six choices with a letter
+    caption: The menu you start from. Press a number for a game, or a letter for something else, such as W to write.
 ---
-## Origins
 
-In June 1994, after Microsoft announced that future consumer Windows releases would no longer be sold with a separately supported MS-DOS, programmer Jim Hall proposed a free replacement. The project first appeared as PD-DOS, then Free-DOS, and eventually FreeDOS. Its goal was practical compatibility: a freely distributable operating system able to run familiar DOS applications, games, batch files, and utilities on IBM PC-compatible hardware.
+Computers without Windows are often sold with FreeDOS on them. Hein-Pieter van Braam bought a laptop like that from HP in 2022 and wondered why it took so long to start. He looked at what was on the disk. The laptop was starting Linux, which logged itself in and opened an emulator, a program that imitates a whole computer, and FreeDOS was running inside that. The one in front of you runs in the same emulator.
 
-FreeDOS is not a recovered Microsoft source tree. Its kernel, FreeCOM command interpreter, utilities, and supporting tools were independently developed and distributed under free-software licenses. Decades of releases have since incorporated modern storage support, improved installers, networking tools, editors, compilers, and package management while retaining the real-mode assumptions expected by old programs. Version 1.3, released in 2022, represents a maintained system rather than an abandoned replica.
+DOS is what PCs ran before Windows. In 1994 Jim Hall, a physics student in Wisconsin, was doing his lab work and essays in DOS when he read in computer magazines that the next Windows would do away with it. He hadn't liked Windows 3.1 and wanted nothing to do with the next one if it was anything like that. He asked on the net who was writing a free DOS. Nobody was, so he announced that he would.
 
-## Significance
-
-The project turned DOS from a proprietary product generation into an open compatibility platform. It remains useful for running period software, updating firmware, controlling industrial equipment, teaching low-level PC concepts, and maintaining machines whose workflows never migrated. Because the source can be studied and rebuilt, FreeDOS also makes the conventions beneath early PC software unusually accessible.
-
-Its command line reveals a computing model different from the windowed desktops nearby. Programs often own the entire display; configuration is expressed through text files; drive letters describe storage; and a small collection of commands forms the user’s navigational vocabulary. The apparent simplicity rests on close knowledge of BIOS services, segmented memory, and hardware compatibility.
-
-## What you're looking at
-
-The project dates from 1994, but the copy running here is FreeDOS 1.3, released on 20 February 2022, and the exhibit is dated by it.
-
-FreeDOS 1.3 boots to its FreeCOM `C:\>` prompt. COMMAND.COM-compatible syntax, `EDIT`, file utilities, and batch processing run at the prompt.
-
-The clean prompt is the characteristic shell from which applications take over the computer.
-
-## Legacy
-
-FreeDOS has now existed far longer than the commercial DOS era that inspired it. Its endurance demonstrates the value of compatibility when software outlives vendors, machines, and distribution media. The project keeps a foundational stratum of PC culture executable, while its open implementation allows that history to be examined rather than merely replayed.
+Others joined him, and version 1.0 was ready twelve years later. By then Microsoft had given up its own DOS. FreeDOS is still being worked on, and a new version came out in April 2025. Somebody has even built it into a pinball machine, where it counts the score.

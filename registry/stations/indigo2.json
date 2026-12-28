@@ -172,7 +172,7 @@
       "Backseat Driver",
       "the SGI Toolchest"
     ],
-    "blurb": "SGI’s graphics workstation of 1993 with the system it was sold with, IRIX 4: Unix from before OpenGL and before SGI’s icon desktop. A shelf of coloured books holds SGI’s own demos. Open a book and start one: fly a plane, drive a car on a country road, turn a Porsche or a chair made of wood and metal. The Toolchest at the upper left opens NCSA Mosaic on the museum’s own web of old pages, HiveBot chats in the ICQ window, and what you print goes to the museum’s printer.",
+    "blurb": "Each coloured book on the screen holds demonstrations of what the computer could draw. There’s also a flight simulator to crash.",
     "notes": "See docs/guests/indigo2.md."
   },
   "emulator": {

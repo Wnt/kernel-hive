@@ -212,7 +212,7 @@
       "hpterm",
       "SAM"
     ],
-    "blurb": "HP’s own Visual User Environment — the Motif desktop that CDE was built from — on the PA-RISC workstation Unix of the HP 9000 line.",
+    "blurb": "With the bar of buttons at the bottom of the screen, people could use a Unix workstation without knowing the operating system.",
     "notes": "Second non-CDE Motif workstation desktop in the hall (HP VUE 3.0 — what CDE was derived from); PA-RISC under TCG on a standalone qemu-system-hppa build."
   },
   "emulator": {

@@ -69,9 +69,9 @@ describe('heroCaption', () => {
     // A visitor who is not told the page took the machine back assumes it
     // broke, and reloads — the one reaction that makes the pool worse.
     expect(heroCaption('stopped', 'win311', 'never-driven')).toMatch(/still there\?/i);
-    expect(heroCaption('stopped', 'win311', 'hidden')).toMatch(/background/i);
-    expect(heroCaption('stopped', 'win311', 'left')).toMatch(/gone back to the pool/i);
-    expect(heroCaption('stopped', 'win311')).toMatch(/gone back to the pool/i);
+    expect(heroCaption('stopped', 'win311', 'hidden')).toMatch(/left this tab/i);
+    expect(heroCaption('stopped', 'win311', 'left')).toMatch(/freed for the next visitor/i);
+    expect(heroCaption('stopped', 'win311')).toMatch(/freed for the next visitor/i);
   });
 
   it('names the machine it is offering back, not "another one"', () => {
@@ -96,15 +96,15 @@ describe('heroCaption', () => {
     for (const stop of ['never-driven', 'hidden', 'idle', 'left'] as const) {
       const line = heroCaption('stopped', 'win311', stop);
       expect(line).not.toMatch(/disconnect/i);
-      expect(line).toMatch(/bring it back/i);
+      expect(line).toMatch(/start a clean copy/i);
     }
   });
 
   it('does not start counting a minute the visitor has not started', () => {
     const waiting = heroCaption('running', 'win311', undefined, false);
-    expect(waiting).toMatch(/intro time does not start until you click or type/i);
+    expect(waiting).toMatch(/time starts when you click or type/i);
     expect(heroCaption('running', 'win311', undefined, true))
-      .not.toMatch(/intro time does not start until you click or type/i);
+      .not.toMatch(/time starts when you click or type/i);
   });
 
   it('always has words, for every state', () => {

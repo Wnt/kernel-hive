@@ -230,7 +230,7 @@
       "PalmPilot Desktop",
       "HotSync Manager"
     ],
-    "blurb": "The Compaq Deskpro 2000 on the other end of the PalmPilot's cradle. Press the cradle's button, and what you wrote on the PalmPilot is here; what you write here goes back into the pocket."
+    "blurb": "Type a memo here, press the button on the cradle of the PalmPilot next to it, and your words appear on the small screen."
   },
   "emulator": {
     "family": "QEMU",

@@ -1,0 +1,11 @@
+# Sources: The first Macintosh
+- Half past five on Monday, six o'clock to the factory, the call from Jobs, the coffee beans, the hang and the space bar: Andy Hertzfeld, "Real Artists Ship" [6]
+- The disk was the Write/Paint master, 16 January 1984: Hertzfeld, "Intro Demo" [7]; the disk on this screen: spa/public/posters/macsys1/desktop.webp [3]
+- 24 January 1984, the spoken words: Hertzfeld, "The Times They Are A-Changin'" [8]
+- The show did not fit in 128K, the 512K prototype: Hertzfeld, "Intro Demo" [7]
+- Price 2,495 dollars: Apple press release, 24 January 1984 [5]
+- Warhol, Mick and Jade Jagger, Bill Atkinson, the machine left with her: Hertzfeld, "A Mac For Mick" [9]
+- MacPaint written by Bill Atkinson: Hertzfeld, "MacPaint Evolution" [11]
+- Captions, dots for grey and the greeting: the pictures and docs/guests/macsys1.md [2, 3]
+- Card, printing on the ImageWriter: docs/guests/macsys1.md, manuals/macsys1.json [2, 4]
+- Rows: registry/stations/macsys1.json, press release, Wikipedia Macintosh 128K [1, 5, 12]

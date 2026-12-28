@@ -187,21 +187,21 @@ type LevelVKey =
   | 'skip' | 'defaults' | 'expand';
 
 const LEVEL_V_META: Record<LevelVKey, { label: string; hint: string }> = {
-  next: { label: 'NEXT', hint: 'NEXT — move to the next field. The logon sheet asks for this key by name' },
+  next: { label: 'NEXT', hint: 'NEXT: move to the next field. The logon sheet asks for this key by name' },
   open: { label: 'OPEN', hint: 'OPEN the selected icon or document' },
-  props: { label: 'PROPS', hint: 'PROPERTIES — the property sheet for the selection' },
+  props: { label: 'PROPS', hint: 'PROPERTIES: the property sheet for the selection' },
   move: { label: 'MOVE', hint: 'MOVE the selection, then indicate where' },
   copy: { label: 'COPY', hint: 'COPY the selection, then indicate where' },
-  same: { label: 'SAME', hint: 'SAME — give the selection the properties of the next thing you point at' },
-  again: { label: 'AGAIN', hint: 'AGAIN — repeat the last action' },
+  same: { label: 'SAME', hint: 'SAME: give the selection the properties of the next thing you point at' },
+  again: { label: 'AGAIN', hint: 'AGAIN: repeat the last action' },
   find: { label: 'FIND', hint: 'FIND' },
   undo: { label: 'UNDO', hint: 'UNDO the last action' },
   help: { label: 'HELP', hint: 'HELP' },
   stop: { label: 'STOP', hint: 'STOP the operation in progress' },
   delete: { label: 'DELETE', hint: 'DELETE the selection' },
   skip: { label: 'SKIP', hint: 'SKIP to the next field without filling this one' },
-  defaults: { label: 'DEFAULTS', hint: 'DEFAULTS — restore this sheet to its default values' },
-  expand: { label: 'EXPAND', hint: 'EXPAND / DEFN — expand the abbreviation at the caret' },
+  defaults: { label: 'DEFAULTS', hint: 'DEFAULTS: restore this sheet to its default values' },
+  expand: { label: 'EXPAND', hint: 'EXPAND / DEFN: expand the abbreviation at the caret' },
 };
 
 /** How one machine emits one Level-V key. */
@@ -449,6 +449,7 @@ export const OS_FAMILY: Record<string, Family> = {
   irix: 'generic',
   indyr4400: 'generic',
   fuel: 'generic', // the same IRIX desktop on the Fuel
+  onyx2: 'generic', // the same IRIX desktop on the Onyx2
   octane: 'generic', // the same IRIX desktop on the Octane
   indigo2: 'generic', // IRIX 4 on the Indigo2
   o2: 'generic', // the same IRIX desktop on the O2

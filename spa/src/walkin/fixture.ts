@@ -32,7 +32,7 @@ function state(): WalkinState {
     return {
       access: 'closed',
       pools: [],
-      notice: 'The walk-in machines are off while the lab is being worked on.',
+      notice: 'The machines are switched off for maintenance.',
     };
   }
   return {

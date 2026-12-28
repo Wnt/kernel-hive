@@ -225,7 +225,7 @@
       "Calculator",
       "Jigsaw Puzzle"
     ],
-    "blurb": "The Macintosh at its most familiar — grey desktop, one menu bar, a Trash in the corner — running on the 68040 Quadra that closed out the pre-PowerPC era.",
+    "blurb": "Write a letter in AppleWorks and print it, or start Netscape and look around the museum’s own 1990s web.",
     "notes": "The only station in the lineup emulating a 68000-family machine. Everything here is drawn by an OS with no protected memory and no command line at all."
   },
   "emulator": {

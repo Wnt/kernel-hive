@@ -229,20 +229,20 @@ export async function journeyWalkin(page, ctx) {
  *  DRIVEN THROUGH THE UI, NOT A BARE fetch(). The client-side station.restore /
  *  station.restore.toRestoredMs telemetry (the click-to-picture-back latency the
  *  operator wants to measure — useRestoreFlow.ts) fires ONLY from
- *  restoreToGolden(), wired to StageMenu.tsx's "Restore to golden snapshot"
+ *  restoreToGolden(), wired to StageMenu.tsx's "Reset the machine"
  *  button. A raw POST /restore/<id> still resets the host but never runs that
  *  hook, so no span is produced. Open the ☰ menu, click the real button. */
 async function restoreToGolden(page, station, { safety, manifest, log }) {
   if (!safety.resetGate.eligible(station)) return false;
   try {
     await page.getByRole('button', { name: 'Controls' }).click({ timeout: 5000 });
-    const restoreBtn = page.getByRole('button', { name: /Restore to golden snapshot/ });
+    const restoreBtn = page.getByRole('button', { name: /Reset the machine/ });
     await restoreBtn.waitFor({ state: 'visible', timeout: 5000 });
     const clickedAt = Date.now();
     await restoreBtn.click({ timeout: 5000 });
     safety.resetGate.record(station);
     manifest?.reset(station);
-    log?.(`reset ${station}: clicked "Restore to golden snapshot"`);
+    log?.(`reset ${station}: clicked "Reset the machine"`);
     // The click starts a reconnect (connecting -> live); wait for the picture
     // to actually come back, which is what a real visitor watches for.
     const back = await waitForVideo(page, 45000);

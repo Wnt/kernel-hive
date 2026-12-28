@@ -164,16 +164,16 @@ export function StatusOverlays({
             // Explicit decoder-failure chip: suppresses the generic stall chip
             // (the stall watchdog also latches when the decoder never paints).
             <span style={{ ...S.chip, ...S.chipDecoderFail }}>
-              <span style={S.chipDot} />No video · decoder failing{decoderErrShort ? `: ${decoderErrShort}` : ''}
+              <span style={S.chipDot} />No picture · this device cannot decode it{decoderErrShort ? `: ${decoderErrShort}` : ''}
             </span>
           ) : frameStalled && !restoreReconnect && (
             <span style={{ ...S.chip, ...S.chipStall }}>
-              <span style={S.chipDot} />No video · stream stalled
+              <span style={S.chipDot} />No picture · nothing is arriving
             </span>
           )}
           {deviceUnderLoad && (
             <span style={{ ...S.chip, ...S.chipLoad }}>
-              <span style={S.chipDot} />Device under load{cpuCritical ? ' · critical' : ''}
+              <span style={S.chipDot} />This device is busy{cpuCritical ? ' · critical' : ''}
             </span>
           )}
           {lowBattery && (

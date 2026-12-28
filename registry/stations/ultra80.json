@@ -215,7 +215,7 @@
       "Netscape Communicator",
       "dtterm"
     ],
-    "blurb": "A Sun workstation for people who drew chips and buildings, with the CDE desktop of Solaris 7. Netscape, an icon editor and a terminal are open, and an empty StarOffice drawing waits in workspace Two.",
+    "blurb": "Built for chip designers, stock traders and oil companies. The Icon Editor is open, with a paint bucket you can change square by square.",
     "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is the smaller Sun Ultra 5/10 with one processor. No network: Netscape shows pages stored on the machine itself."
   },
   "emulator": {

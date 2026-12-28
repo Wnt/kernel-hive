@@ -6,7 +6,6 @@ Set-up shown: one InfiniteReality pipe (GE, one RM/TM, DG5-2) and one node board
 import math
 
 import geo
-import ports as pt
 
 from machines.ibm_live import tag
 from machines.onyx2_shape import handle, label, screws, slab

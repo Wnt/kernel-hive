@@ -226,7 +226,7 @@
       "EDIT",
       "QBASIC"
     ],
-    "blurb": "The C:\\> prompt of MS-DOS 6.22 (1994) with Microsoft’s first Windows 1.0 (1985) layered on top — the tiled-window dawn before the desktop metaphor.",
+    "blurb": "There are no icons to click, only a list of file names. Behind them are a drawing program, a clock and a board game.",
     "notes": "Live streamhost tile. One combined image: boots MS-DOS 6.22 to C:\\> and launches Windows 1.01 via WIN — presented here as a single exhibit. Archetype: beige-ibm-pc (the boxy DOS-era CRT + IBM-PC fit)."
   },
   "emulator": {

@@ -220,7 +220,7 @@
       "Minesweeper",
       "Paint"
     ],
-    "blurb": "The classic Explorer shell on the NT kernel. The teal desktop that brought the Windows 95 look to enterprise NT."
+    "blurb": "The Start button came from Windows 95, but this Windows was meant for the office. Wait half a minute and a chat robot will write to you."
   },
   "emulator": {
     "family": "QEMU",

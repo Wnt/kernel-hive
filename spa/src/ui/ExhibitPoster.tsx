@@ -232,7 +232,7 @@ export default function ExhibitPoster({
         tabIndex={-1}
       >
         <header className="exhibit-poster-header">
-          <p className="exhibit-poster-kicker">Operating Systems Gallery · Exhibit notes</p>
+          <p className="exhibit-poster-kicker">Kernel Hive · Exhibit notes</p>
           <h1 id={titleId}>{poster.title}</h1>
           <p className="exhibit-poster-subtitle">{poster.subtitle}</p>
           {vm.closed && <p className="exhibit-poster-closed">{closedWords(vm.closed)}</p>}
@@ -240,7 +240,7 @@ export default function ExhibitPoster({
         </header>
 
         <dl className="exhibit-poster-facts" aria-label="Exhibit facts">
-          {(brochure?.facts ?? [...(machine ? [['Machine', machine]] : []), ...factRows(vm)]).map(([label, value]) => (
+          {(brochure?.facts ?? [...(machine ? [['Machine', machine]] : []), ...(poster.facts ?? factRows(vm))]).map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>

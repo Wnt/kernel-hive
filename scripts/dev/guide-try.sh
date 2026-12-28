@@ -11,16 +11,17 @@
 #
 # The records go the way a visitor's do (station-drive.py), and the picture is the
 # machine's own. Prints the picture's path, readable on CT950 as well. A station with a
-# visitor on it is refused. The box serves the public, so calls take turns: one machine
-# is awake for this at a time while the load is under 24, two under 16, three under 12 (one
-# sleeps a minute after its last call), and none above that. Who has had a machine for four
-# minutes lets others go first; a station in /run/guide-try/first.list need not wait. Exit 4: no turn came in 100 seconds; do something else and
+# visitor on it is refused. The box serves the public, so calls take turns: one machine is
+# awake for this at a time (it sleeps a minute after its last call), none while the load is 16
+# or more, none beside a build or the tests (kh-raskas.lock), and none at all while
+# /run/guide-try/stop.all exists. Who has had a machine for four minutes lets others go first;
+# a station in /run/guide-try/first.list need not wait. Exit 4: no turn came in 100 seconds; do something else and
 # ask again. WAIT is the most seconds to wait (default 20), REST how long the picture must stand still (default 2).
 set -euo pipefail
 
 if [ -z "${GUIDE_TRY_ON_BOX:-}" ]; then
   [ $# -ge 2 ] || {
-    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
   }
   words=""
@@ -38,7 +39,7 @@ drive=/data/vms/sandbox/paper-guides/station-drive.py
 awake=/run/guide-try
 mkdir -p "$awake"
 # Lock 8 is this station's own, held to the end of the call; 9 is only held while a turn is given.
-exec 8>"$awake/.$station.lock" 9>/run/lock/guide-try.lock
+exec 7>>/data/vms/sandbox/kh-raskas.lock 8>"$awake/.$station.lock" 9>/run/lock/guide-try.lock
 flock -w 100 8 || {
   echo "guide-try: another call is still working on $station" >&2
   exit 4
@@ -55,7 +56,9 @@ turn() {
   touch "$awake/$station.asked"
   load=$(cut -d. -f1 /proc/loadavg)
   others=$(find "$awake" -type f ! -name '*.*' -newermt '-75 seconds' ! -name "$station" | wc -l)
-  if [ "$load" -ge $((others == 0 ? 24 : others == 1 ? 16 : others == 2 ? 12 : 0)) ]; then return 1; fi
+  if [ "$load" -ge 16 ] || [ "$others" -gt 0 ] || [ -e "$awake/stop.all" ]; then return 1; fi
+  # No trial beside a build or the tests, and none of those beside a trial.
+  flock -n 7 || return 1
   if grep -qsx "$station" "$awake/first.list"; then return 0; fi
   if [ -e "$awake/$station.came" ] && [ $((now - $(stat -c %Y "$awake/$station.came"))) -lt 240 ]; then return 0; fi
   mine=$(<"$awake/$station.asked")
@@ -66,6 +69,7 @@ turn() {
 }
 until flock -w 100 9 && turn; do
   flock -u 9
+  flock -u 7
   [ $SECONDS -lt 100 ] || {
     echo "guide-try: no turn (load $(cut -d' ' -f1 /proc/loadavg); awake: $(find "$awake" -type f ! -name '*.*' -newermt '-75 seconds' -printf '%f '))" >&2
     exit 4
@@ -80,7 +84,7 @@ flock -u 9
 while kill -0 $$ 2>/dev/null; do
   touch "$awake/$station"
   sleep 20
-done 8>&- 9>&- </dev/null >/dev/null 2>&1 &
+done 7>&- 8>&- 9>&- </dev/null >/dev/null 2>&1 &
 beat=$!
 trap 'kill $beat 2>/dev/null; touch "$awake/$station"' EXIT
 
@@ -91,7 +95,7 @@ sessions=$(labctl health --json "$station" | python3 -c 'import json, sys; print
 }
 
 if [ "$name" = --reset ]; then
-  labctl reset "$station" 8>&- 9>&-
+  labctl reset "$station" 7>&- 8>&- 9>&-
   exit
 fi
 
@@ -102,7 +106,7 @@ step() {
   if [ $# -gt 0 ]; then
     # The lease of the step before is given back only when its last key has gone.
     for turn in 1 2 3 4 5 6 7 8 9 last; do
-      said=$(python3 "$drive" "$station" --reason 'trying its paper guide' -- "$@" 2>&1 8>&- 9>&-) && break
+      said=$(python3 "$drive" "$station" --reason 'trying its paper guide' -- "$@" 2>&1 7>&- 8>&- 9>&-) && break
       if [ "$turn" = last ] || [[ $said != *REFUSED* ]]; then
         echo "$said" >&2
         return 1
@@ -110,7 +114,7 @@ step() {
       sleep 1
     done
   fi
-  WAIT=$WAIT REST=$REST python3 - "$station" "$shot" 8>&- 9>&- <<'PY'
+  WAIT=$WAIT REST=$REST python3 - "$station" "$shot" 7>&- 8>&- 9>&- <<'PY'
 import os
 import subprocess
 import sys

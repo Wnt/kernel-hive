@@ -10,15 +10,15 @@
 #                         with scripts/octane/guest (docs/guests/octane.md) and copied here.
 #
 # usage: octane.sh [--from DIR]   DIR holds iris, flash.bin, nvram.bin and, the
-#                             first time, irix6530-octane.raw
+#                             first time, irix6530-octane-rn.raw
 # =============================================================================
 set -euo pipefail
 
 TILE=octane
 OUT="${OUT:-/data/vms/streamhost/assets/$TILE}"
 STATION="${STATION:-/data/vms/streamhost/stations/$TILE}"
-DISK="${IRIS_DISK:-/data/vms/streamhost/assets/octane/disk/irix6530-octane.raw}"
-DISK_SHA256=8153a50018d620dd7e4612a76d866475f21a71e9d4fbaa0b9719a45437b58a6d
+DISK="${IRIS_DISK:-/data/vms/streamhost/assets/octane/disk/irix6530-octane-rn.raw}"
+DISK_SHA256=3c283506c5e5ac39a4ae35582af2f41ba05b35bd6d8221c7e0b16efe3264768a
 FROM=""
 case "${1:-}" in
   --from) FROM="${2:?--from needs a directory}" ;;
@@ -45,7 +45,7 @@ if [ -n "$FROM" ]; then
     mv "$DISK.part" "$DISK"
   }
 fi
-[ -x "$OUT/iris" ] || die "no $OUT/iris: build it with emulators/build-iris-octane.sh and give its folder with --from"
+[ -x "$OUT/iris" ] || die "no $OUT/iris: build it with emulators/build-iris-cross.sh and give its folder with --from"
 [ -f "$DISK" ] || die "no $DISK: see docs/guests/octane.md, The disk"
 echo "$DISK_SHA256  $DISK" | sha256sum -c - || die "$DISK is not the station's disk"
 

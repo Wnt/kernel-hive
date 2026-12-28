@@ -225,7 +225,7 @@
       "Netscape Navigator 4.77",
       "GnomeICU 0.90b"
     ],
-    "blurb": "Debian 2.2 \"potato\" (14 August 2000): Linux 2.2, XFree86 3.3.6 and the first packaged GNOME desktop, with apt 0.3 over roughly 3,900 packages on six architectures \u2014 the last release installed from boot-floppies.",
+    "blurb": "Roughly 500 volunteers built this system over the internet. Netscape is open, with a search page for the old web.",
     "notes": "Air-gapped streamhost station: no NIC, no exec channel. PS/2 relative pointer (XFree86 3.3.6 has no tablet protocol) \u2014 visitors drag rather than point. Golden restores onto a logged-in GNOME 1.0 desktop with gnome-terminal focused."
   },
   "emulator": {

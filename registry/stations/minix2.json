@@ -211,7 +211,7 @@
       "mined",
       "ACK cc"
     ],
-    "blurb": "A whole UNIX small enough to read: Minix 2 keeps its own source in /usr/src, a microkernel written so a student could get through all of it in a term. It is the system Linus Torvalds was running in 1991 when he decided to write his own \u2014 and the one Tanenbaum used to argue, in public, that he shouldn't have."
+    "blurb": "Made for students who wanted to see how an operating system works inside. You can still read its source code here."
   },
   "emulator": {
     "family": "QEMU",

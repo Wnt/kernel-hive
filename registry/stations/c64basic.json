@@ -182,7 +182,7 @@
       "the SID chip",
       "the 1541 disk drive"
     ],
-    "blurb": "The best-selling single computer model of all time, as it greeted its owners: 38911 BASIC bytes free, a blinking cursor, and a language with no graphics or sound commands — so you POKEd the chips directly.",
+    "blurb": "It starts in BASIC and waits for you to type something. Ask it what 2+2 is, or turn the border of the screen red.",
     "notes": "Live streamhost tile. The second Commodore 64 in the museum: the c64 station boots the GEOS desktop, this one stops where every C64 started, at the BASIC V2 READY prompt, so the type-in code editor has a C64 to type into. HOST-NATIVE: VICE 3.10.0's x64sc (the same binary as the c64 station) emulates a PAL breadbin (-model c64: 6569 VIC-II, 6581 SID) on the host, headless, and the exhibit is restored from an untouched cold-boot checkpoint. Keyboard-only exhibit (no pointer device). See docs/guests/c64basic.md."
   },
   "emulator": {

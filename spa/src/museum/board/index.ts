@@ -1,3 +1,4 @@
+import { APOLLO } from './apolloBoard';
 import { A1000, A3000, A500 } from './amigaBoards';
 import { APPLE_IIE, APPLE_IIE_F2, APPLE_IIGS } from './appleBoards';
 import { ATARI_800XL, ATARI_ST } from './atariBoards';
@@ -77,7 +78,7 @@ const STATIONS: [Board, string[]][] = [
   [HP_ENHANCED, ['hpuxvue', 'c3700']],
   [SGI_AT101, ['irix', 'indigo2']],
   [SGI_INDY, ['indyr4400']],
-  [SGI_GRANITE, ['o2', 'octane']],
+  [SGI_GRANITE, ['o2', 'octane', 'onyx2']],
   [SGI_SLATE, ['fuel']],
   [SUN_TYPE_5, ['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45']],
   [SUN_TYPE_7, ['solaris']],
@@ -102,6 +103,7 @@ const STATIONS: [Board, string[]][] = [
   [TELETYPE_33, ['pdp7']],
   [TRS80, ['trs80m3']],
   [SYMBOLICS, ['symbolics']],
+  [APOLLO, ['domainos']],
 ];
 const BOARDS = new Map(STATIONS.flatMap(([board, ids]) => ids.map((id) => [id, board] as const)));
 

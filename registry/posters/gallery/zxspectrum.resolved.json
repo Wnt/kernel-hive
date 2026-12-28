@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/zxspectrum/gallery/01-zxspectrum48k.webp",
-      "alt": "A Sinclair ZX Spectrum 48K computer with its grey rubber keyboard, photographed from above",
-      "caption": "The ZX Spectrum, launched 23 April 1982, kept Sinclair's one-key-one-keyword BASIC but added colour, sound, and forty rubber keys.",
+      "alt": "A black ZX Spectrum with grey rubber keys, coloured words around them and a rainbow stripe at the lower right",
+      "caption": "The Spectrum could show colours, and their names are printed above the number keys.",
       "author": "Bill Bertram",
       "license": "CC BY-SA 2.5",
       "licenseId": "cc-by-sa-2.5",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/zxspectrum/gallery/02-sinclair-zx-spectrum-1982-1.webp",
-      "alt": "A Sinclair ZX Spectrum 48K computer viewed from the front, showing its black case and grey rubber keyboard",
-      "caption": "A single Ferranti uncommitted logic array replaced most of the board a machine like this would otherwise have needed, and gave the Spectrum its price and its personality.",
+      "alt": "A ZX Spectrum on a green museum stand, joined by a short cable to a small black box, with a joystick behind",
+      "caption": "The box on the left is a Microdrive, which kept programs on small tape cartridges.",
       "author": "Jzh2074",
       "license": "CC BY-SA 4.0",
       "licenseId": "cc-by-sa-4.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/zxspectrum/gallery/03-zx-spectrum-showing-rubber-key-mat.webp",
-      "alt": "A Sinclair ZX Spectrum 48K with its metal keyboard template removed, exposing the single-piece bluish-grey rubber key mat underneath",
-      "caption": "Steve Vickers' tokenising BASIC spared the rubber keyboard from constant use by making one keypress enter a whole command — PRINT, GO TO, RUN — rather than a single letter.",
+      "alt": "A ZX Spectrum without its black front plate, showing that all the grey keys are part of one rubber sheet",
+      "caption": "With the front plate off one can see that the forty keys are a single sheet of rubber.",
       "author": "Multicherry",
       "license": "CC BY-SA 4.0",
       "licenseId": "cc-by-sa-4.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/zxspectrum/gallery/04-zx-spectrum-3126220123.webp",
-      "alt": "A Sinclair ZX Spectrum 48K computer photographed at an angle, showing its rainbow stripe logo and rubber keyboard",
-      "caption": "The rainbow stripe below the keyboard advertised the Spectrum's colour display, a first for a Sinclair computer.",
+      "alt": "A close view of grey rubber keys with white and red words on them, and more words in green and red between the rows",
+      "caption": "Each letter key carries a letter, a command and a red sign, with two more words above and below it.",
       "author": "Marcin Wichary from San Francisco, Calif.",
       "license": "CC BY 2.0",
       "licenseId": "cc-by-2.0",
@@ -64,8 +64,8 @@
     },
     {
       "src": "/posters/zxspectrum/gallery/05-sinclair-zx-spectrum-7091646959.webp",
-      "alt": "A Sinclair ZX Spectrum 48K computer, shown close up with its keyboard and edge connector visible",
-      "caption": "Attribute clash — two moving objects forced to share the ink and paper colour of an 8×8 pixel block — became the Spectrum's most recognisable visual signature.",
+      "alt": "A ZX Spectrum seen from the front left, with a rainbow stripe across the right end of its keyboard",
+      "caption": "The stripe at the right has four colours: red, yellow, green and blue.",
       "author": "ccwoodcock",
       "license": "CC BY 2.0",
       "licenseId": "cc-by-2.0",
