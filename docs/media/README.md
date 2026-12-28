@@ -9,7 +9,7 @@ set in Inter (`fonts/`, SIL OFL) at 3x and downscaled once, so nothing is
 resampled twice. Upload it under Settings → Social preview after a re-render. The
 `museum-*.webp` views are screenshots of the public museum at
 [kernelhive.fi](https://kernelhive.fi/), resized to 1600 px: `museum-hall` (the
-picture at the top of the README), `museum-room`, `museum-apart`,
+picture at the top of the README), `museum-room`, `museum-indy`, `museum-apart`,
 `museum-rhapsody` and `museum-grid`. All but `museum-rhapsody` were taken
 without signing in, on 2026-12-28.
 

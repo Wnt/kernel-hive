@@ -1521,7 +1521,7 @@ emit trs80m3 \
   "$T/trs80m3/station.env.fixture"
 
 # besm6 — a BESM-6 (1968) with DISPAK, contained:
-# Xvfb + glass (the job, the terminal, the paper and the lamps) + SIMH.
+# Xvfb + glass (the screen of its Videoton-340 terminal) + SIMH.
 emit besm6 \
   --tile besm6 --udp 54233 --x11 --x11-display :233 --capture x11 --pointer \
   none --input-backend x11test --audio off --fps 25 --x11-runtime-file \
