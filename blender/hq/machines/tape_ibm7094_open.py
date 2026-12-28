@@ -54,6 +54,7 @@ def kit(a, arts, closed):
     art, mat = arts["in"], kits.print_material(a, "tape_ibm7094_in")
     cx = 750
     clear_rail(sort["frame"])
+    lead_file, loops, lead_machine = sort["tape"]
     doors = rear.column_doors(art, mat, glass, cx)
     new = {
         "clutch_l": works.clutch(art, mat, cx, -1), "clutch_r": works.clutch(art, mat, cx, 1), "cap_l": works.capstan(art, mat, cx, -1), "cap_r": works.capstan(art, mat, cx, 1),
@@ -76,10 +77,10 @@ def kit(a, arts, closed):
           note="The operator pushes it down to change a reel. A spring drum balances its weight."),
         P("panel", "Operator's panel", sort["panel"], ao=mid,
           note="The wheel at the left sets the address of the unit. Five keys work the unit by hand. The lamps tell its state to the operator."),
-        P("reel_file", "File reel", sort["reel_file"], [mv(3, (0, -430, 0))], note="The reel that is brought from the library, 10 1/2 inches across, with up to 2400 feet of half-inch tape."),
-        P("reel_machine", "Machine reel", sort["reel_machine"], [mv(3, (0, -330, 0))], note="It stays on the unit and takes the tape up."),
+        P("reel_file", "File reel", [*sort["reel_file"], lead_file], [mv(3, (0, -430, 0))], note="The reel that is brought from the library, 10 1/2 inches across, with up to 2400 feet of half-inch tape."),
+        P("reel_machine", "Machine reel", [*sort["reel_machine"], lead_machine], [mv(3, (0, -330, 0))], note="It stays on the unit and takes the tape up."),
         P("blue_cover", "Cover of the read amplifiers", sort["blue_cover"], [mv(4, (0, -500, 0), (0, 0.4)), mv(4, (-430, 0, 0), (0.4, 0.7))], ao=mid, note="The blue strip between the two vacuum columns."),
-        P("transport", "Tape transport", sort["transport"], [mv(6, (0, -230, 0))], ao=big,
+        P("transport", "Tape transport", [*sort["transport"], loops], [mv(6, (0, -230, 0))], ao=big,
           note="Deck, rollers, head and vacuum columns. A vacuum pulls a loop of tape down in each column, so that the tape at the head can start in a few thousandths of a second while the heavy reels follow later."),
         P("hubs", "Reel hubs", [*sort["hub_file"], *sort["hub_machine"]], parent="transport", note="A turn of the square latch locks the reel."),
         P("column_door_left", "Glass door, left column", new["col_l"], [op.hinge(4, (cx - 201, case.DECK - 50, 700), Z, -95, span=(0.4, 1))], parent="transport", ao=mid, note="It closes the column airtight, so that the vacuum can hold the loop."),

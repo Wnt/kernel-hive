@@ -7,6 +7,7 @@ import math
 
 import geo
 from machines import tape_ibm7094_art as art
+from machines import tape_ibm7094_run as run
 from machines.ibm7094_kit import K, box, mark
 
 W, D, H = 368.3, 431.8, 1752.6  # half width, half depth, height
@@ -19,7 +20,8 @@ BAR = (1169, 1183)
 WINDOW = 424  # travel of the sliding glass
 HUBS = (-146, 146, 1485)
 REEL = 133.4  # 10 1/2 in
-LOOPS = ((640, 860), (930, 520), (760, 700))  # lowest point of the tape in the left and right column, drive by drive
+TAPE = DECK - 46  # front edge of the tape, on the reels as in the columns
+REELS = TAPE - 5  # front of the reels
 
 
 def disc(k, name, x, y, z, r, n=40):
@@ -141,37 +143,39 @@ def reels(arts, mat, cx):
     for i, x in enumerate(HUBS[:2]):
         k = K(arts, mat)
         col = "reelwhite" if i else "clear"
-        k.at(cx + x, 0, HUBS[2]).tube([(REEL, F + 62), (REEL, F + 64.5)], col, "y", 40)
-        k.tube([(REEL, F + 80), (REEL, F + 83)], col, "y", 40)
-        k.tube([(88 if i else 112, F + 64), (88 if i else 112, F + 80)], "tapeedge", "y", 32)
+        k.at(cx + x, 0, HUBS[2]).tube([(REEL, REELS), (REEL, REELS + 2.5)], col, "y", 40)
+        k.tube([(REEL, REELS + 20), (REEL, REELS + 23)], col, "y", 40)
+        k.tube([(run.PACKS[i], REELS + 2), (run.PACKS[i], REELS + 20)], "tapeedge", "y", 32)
         k.at()
-        disc(k, "reel_white" if i else "reel_clear", cx + x, F + 61.7, HUBS[2], REEL)
+        disc(k, "reel_white" if i else "reel_clear", cx + x, REELS - 0.3, HUBS[2], REEL)
         h = K(arts, mat)
-        h.at(cx + x, 0, HUBS[2]).tube([(46, F + 48), (49, F + 51), (49, DECK)], "steel", "y", 28)
+        h.at(cx + x, 0, HUBS[2]).tube([(46, REELS - 14), (49, REELS - 11), (49, DECK)], "steel", "y", 28)
         h.at()
-        disc(h, "hub", cx + x, F + 47.7, HUBS[2], 46, 28)
+        disc(h, "hub", cx + x, REELS - 14.3, HUBS[2], 46, 28)
         out.append(([k.out(f"reel_{i}")], [h.out(f"hub_{i}")]))
     return out
 
 
-def transport(arts, mat, cx, loops):
-    """Deck with hubs' neighbours: rollers, capstans, head, columns and the tape in them."""
+def transport(arts, mat, cx):
+    """Deck with hubs' neighbours: rollers, capstans, head and columns."""
     k = K(arts, mat)
     k.at(cx)
     k.slab(-338, 338, DECK, DECK + 12, 1125, 1640, "deck")
     k.slab(-206, 206, DECK, DECK + 12, 128, 1125, "deck2")
     for s in (-1, 1):
-        for x, z, r, y in ((157, 1313, 24, 62), (75, 1315, 17, 62), (108, 1337, 13, 58)):
-            k.at(cx + s * x, 0, z)
-            k.tube(
-                [(r - 3, DECK - y), (r, DECK - y + 2), (r, DECK - y + 9), (r - 3, DECK - y + 11), (r - 3, DECK)],
-                "steel" if x != 108 else "rubber",
-                "y",
-                20,
-            )
-            k.tube([(r - 3.5, DECK - y - 0.6), (r - 3.5, DECK - y)], "black" if x != 108 else "steel", "y", 20)
-        k.at(cx + s * 112, 0, 1284, ry=-s * 45)
-        k.slab(-6, 6, DECK - 52, DECK - 44, -22, 22, "steel", 1)
+        for (x, z, r), col in ((run.OUTER, "steel"), (run.GUIDE, "steel"), (run.IDLER, "rubber")):
+            k.at(cx + s * x, 0, z)  # the tape runs between two flanges
+            f = 2.5 if col == "steel" else 0
+            r -= 0.5  # clear of the tape on it
+            rim = [(r - 3, DECK - 53), (r + f, DECK - 52), (r + f, DECK - 48), (r, DECK - 47)] if f else [(r, DECK - 52)]
+            back = [(r, DECK - 32), (r + f, DECK - 31), (r + f, DECK - 28), (r - 4, DECK - 27)] if f else [(r, DECK - 28)]
+            k.tube([*rim, *back, (r - 4, DECK)], col, "y", 16)
+            k.tube([(r - 3.5, DECK - 53.6), (r - 3.5, DECK - 53)], "black", "y", 16)
+        k.at(cx + s * 108, 0, 1337).tube([(10, DECK - 52), (13, DECK - 50), (13, DECK)], "rubber", "y", 12)
+        k.tube([(9.5, DECK - 52.6), (9.5, DECK - 52)], "steel", "y", 12)
+        k.at(cx + s * 135, 0, 1287).tube([(9.5, DECK - 49), (9.5, DECK)], "steel", "y", 12)  # drive capstan
+        k.at(cx + s * 97, 0, 1275, ry=-s * 45)  # arm of the prolay idler
+        k.slab(-5, 5, DECK - 60, DECK - 54, -22, 19, "steel", 1)
         k.at(cx)
         for a, b, z in ((183, 202, 1300), (103, 121, 1262)):
             p, q = sorted((s * a, s * b))
@@ -180,6 +184,9 @@ def transport(arts, mat, cx, loops):
         k.slab(p, q, DECK - 6, DECK, 165, 1150, "column")
         k.slab(p, q, DECK - 30, DECK, 1150, 1225, "deck2")
         k.slab(p, q, DECK - 40, DECK - 6, 165, 178, "black")
+        for z in run.HOLES:
+            k.at(cx + s * 152, 0, z).tube([(4, DECK - 6.4), (4, DECK - 6)], "void", "y", 12)
+        k.at(cx)
         for z in (420, 950):
             p, q = sorted((s * 106, s * 116))
             k.slab(p, q, DECK - 53, DECK - 46, z, z + 62, "bar", 1.0)
@@ -194,55 +201,40 @@ def transport(arts, mat, cx, loops):
             (w - 3, w, z0 + 3, z1 - 3),
         ):
             k.slab(a, b, DECK - y - 0.8, DECK - y, c, d, "bar")
-    k.slab(-60, 60, DECK - 34, DECK, 1284, 1318, "black")
-    k.slab(-40, 40, DECK - 46, DECK - 34, 1288, 1300, "steel", 1.0)
+    k.slab(-56, 56, DECK - 33, DECK, 1284, 1318, "black")
+    k.slab(-40, 40, DECK - 48, DECK - 33, 1288, 1300, "steel", 1.0)
     for x in (-46, -20, 20, 46):
-        k.slab(x - 7, x + 7, DECK - 50, DECK - 34, 1303, 1316, "steel", 1.5)
+        k.slab(x - 7, x + 7, DECK - 50, DECK - 33, 1303, 1316, "steel", 1.5)
     k.slab(-24, 24, DECK - 26, DECK, 1440, 1530, "black", 3)
     k.at(cx - 258, 0, 1325).tube([(5, DECK - 10), (5, DECK)], "steel", "y", 12)
     k.at()
-    tape(k, cx, loops)
     return [k.out("transport")]
 
 
-def tape(k, cx, loops):
-    """Half-inch tape: from each reel over its roller down the column, round the loop, up and across the head."""
-    y = DECK - 34
-    for s, low in zip((-1, 1), loops, strict=True):
-        r = 27
-        arc = [
-            (152 - r * math.cos(math.radians(a)) * -1, low + r - r * math.sin(math.radians(a)))
-            for a in range(0, 181, 20)
-        ]
-        edge = 84 if s > 0 else 108
-        path = [
-            (146 + edge * 0.9, HUBS[2] - edge * 0.44),
-            (182, 1316),
-            (179, 1290),
-            *arc,
-            (125, 1290),
-            (92, 1318),
-            (58, 1301),
-            (0, 1301),
-        ]
-        for (xa, za), (xb, zb) in zip(path, path[1:], strict=False):
-            n = k._add(
-                [(cx + s * xa, y, za), (cx + s * xb, y, zb), (cx + s * xb, y + 12.7, zb), (cx + s * xa, y + 12.7, za)]
-            )
-            k.poly([n, n + 1, n + 2, n + 3], "tape")
-            k.poly([n + 3, n + 2, n + 1, n], "tape")
-        # edge towards the viewer, so that the loop reads from the front
-        for (xa, za), (xb, zb) in zip(path, path[1:], strict=False):
-            d = math.hypot(xb - xa, zb - za) or 1
-            nx, nz = -(zb - za) / d * 0.6, (xb - xa) / d * 0.6
-            q = [
-                (cx + s * (xa - nx), y, za - nz),
-                (cx + s * (xb - nx), y, zb - nz),
-                (cx + s * (xb + nx), y, zb + nz),
-                (cx + s * (xa + nx), y, za + nz),
-            ]
-            n = k._add(q if s > 0 else q[::-1])
-            k.poly([n, n + 1, n + 2, n + 3], "tape")
+def tape(arts, mat, cx):
+    """The half-inch tape: from the file reel to its first roller, from there to the last one, and to the machine reel. The hall draws
+    it anew as it runs (`runs`, docs/lab/HQ-LIVE-PARTS.md)."""
+    path = run.path()
+    # each reel takes its end along when it is taken off, cut just clear of the roller
+    a, b = (tuple(q + (p - q) * 0.2 for p, q in zip(*ends, strict=True)) for ends in (path[:2], path[:-3:-1]))
+    return [strip(arts, mat, cx, part) for part in ([path[0], a], [a, *path[1:-1], b], [b, path[-1]])]
+
+
+def strip(arts, mat, cx, path):
+    k = K(arts, mat)
+    for (xa, za), (xb, zb) in zip(path, path[1:], strict=False):
+        n = k._add(
+            [(cx + xa, TAPE, za), (cx + xb, TAPE, zb), (cx + xb, TAPE + run.WIDE, zb), (cx + xa, TAPE + run.WIDE, za)]
+        )
+        k.poly([n, n + 1, n + 2, n + 3], "tape")
+        # an edge towards the viewer, so that the loop reads from the front
+        f = run.EDGE / 2 / (math.hypot(xb - xa, zb - za) or 1)
+        dx, dz = -(zb - za) * f, (xb - xa) * f
+        n = k._add(
+            [(cx + x + q * dx, TAPE, z + q * dz) for x, z, q in ((xa, za, -1), (xb, zb, -1), (xb, zb, 1), (xa, za, 1))]
+        )
+        k.poly([n, n + 1, n + 2, n + 3], "taperim")
+    return k.out("tape")
 
 
 def blue_cover(m, cx):
@@ -274,7 +266,7 @@ def far(m, c):
     for cx in (-750, 0, 750):
         out.append(box("f", cx - W, cx + W, F + 78, D, 66, H, c))
         # the reels are drawn on a flat front of the deck, just before the hubs
-        out.append(box("f", cx - W + 20, cx + W - 20, F + 46, F + 78, BAR[1], HEAD[0], c))
+        out.append(box("f", cx - W + 20, cx + W - 20, F + 62, F + 78, BAR[1], HEAD[0], c))
         for s in (-1, 1):
             a, b = sorted((cx + s * (W - 6), cx + s * W))
             out.append(box("f", a, b, F + 38, F + 78, 96, H, c))
