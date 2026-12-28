@@ -151,7 +151,7 @@
       "launcher": "streamhost/stations/palmpc/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/palmpc/station.env.fixture",
       "auxFiles": [],
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm",
       "accel": "kvm",
       "cpu": "pentium,-apic",
@@ -174,7 +174,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=off,usb=off,kernel-irqchip=off,accel=kvm",
         "accel": "kvm",
         "cpu": "pentium,-apic",

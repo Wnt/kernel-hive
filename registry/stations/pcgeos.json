@@ -146,7 +146,7 @@
       "deviceSetId": "pcgeos-ramabs-800x600",
       "launcher": "streamhost/stations/pcgeos/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/pcgeos/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0",
       "accel": "kvm",
       "cpu": "host",
@@ -180,13 +180,13 @@
         "note": "Guest-physical address of CTMOUSE's own pointer coordinate (int16 x, int16 y, little-endian) -- the input kh-ramabs writes; GEOS's mouse driver (the zip's default [mouse] entry) takes the absolute CX/DX from CTMOUSE's INT 33h callback, so the guest republishes it after one 1-unit nudge. Valid ONLY for the golden named in derivedAgainstGolden (loadvm restores RAM verbatim). Re-derive after every re-bake with scripts/dev/pcgeos-ramabs-derive.py (four-position pmemsave bias search over the first 1 MB, then the device's own connect-time write probe per candidate, ~3 minutes). The search returned six (0,0)-bias addresses on each of two bakes (0x76e0 0x76e4 0x931e 0x936a and two GEOS-side copies); exactly one verified both times — CTMOUSE loads before GEOS, so its data segment did not move. Five MOVEA targets incl. (20,560) and (780,30) landed pixel-exact in the framebuffer, hotspot (0,0)."
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-2",
+        "prefix": "/opt/qemu-museum-3",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "768bcf7873a13a16934889403ac8afd29510178f6a367538a3893f39bcf284df",
+        "binarySha256": "96dd3ae4bca8218b5ebb16d55d070ca04713057532457ba0be15c893066d6e78",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     },

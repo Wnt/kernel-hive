@@ -147,7 +147,7 @@
       "deviceSetId": "tinycore-current",
       "launcher": "streamhost/stations/tinycore/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/tinycore/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
       "machine": "pc",
       "accel": "kvm",
       "cpu": "host",
@@ -169,7 +169,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
         "machine": "pc",
         "accel": "kvm",
         "cpu": "host",

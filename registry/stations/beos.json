@@ -198,7 +198,7 @@
       "deviceSetId": "beos-r5-tcg-p3-std-1024x768-rtl8139-rn",
       "launcher": "streamhost/stations/beos/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/beos/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "tcg",
       "cpu": "pentium3",
@@ -223,7 +223,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "tcg",
         "cpu": "pentium3",
@@ -260,13 +260,13 @@
         "note": "Guest-physical address of BeOS R5 app_server's own pointer coordinate -- the input the kh-ramabs control object writes, as two little-endian int32. Valid ONLY for the golden named in derivedAgainstGolden: `loadvm golden` restores RAM verbatim, so the address is fixed for the life of THAT checkpoint and no longer, and a re-bake moves it. Re-derive after every re-bake with the four-sample pmemsave bias search in docs/lab/BEOS-ABSOLUTE-POINTER.md. THE SEARCH ALONE CANNOT PICK IT: this bake returned 16 tracking addresses in four bias families, and the (1,0) family alone held four -- 0x02a8ff44, 0x02a904e8, 0x03a5fae4 and 0x03a5faec -- every one of which tracks the pointer perfectly. Only a WRITE TEST separates them, and kh-ramabs' own connect-time probe is that test: it writes a deliberately wrong value, reads it back to prove the write landed, then requires the guest to correct it via the injected nudge. Exactly one address passed (probefail=0, pos=69,747); the other three failed identically with 'probe wanted 69,747, guest holds 77,740'. A stale address degrades this station to its relative path rather than corrupting guest memory."
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-2",
+        "prefix": "/opt/qemu-museum-3",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "forkCommit": "5ff84b27ab4b54c57e7beca9ed99246def69b9f0",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "768bcf7873a13a16934889403ac8afd29510178f6a367538a3893f39bcf284df",
+        "binarySha256": "96dd3ae4bca8218b5ebb16d55d070ca04713057532457ba0be15c893066d6e78",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     },

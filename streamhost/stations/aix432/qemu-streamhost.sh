@@ -100,7 +100,7 @@
 set -e
 D=/data/vms/streamhost/stations/aix432
 A=/data/vms/streamhost/assets/aix432
-QEMU=/opt/qemu-museum-2/bin/qemu-system-ppc
+QEMU=/opt/qemu-museum-3/bin/qemu-system-ppc
 DISK=$D/aix432-golden.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

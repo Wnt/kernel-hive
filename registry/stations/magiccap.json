@@ -150,7 +150,7 @@
         "streamhost/stations/magiccap/shot.sh",
         "streamhost/stations/magiccap/sk.py"
       ],
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=on",
       "accel": "kvm",
       "cpu": "pentium3",
@@ -176,7 +176,7 @@
         "-pidfile $B/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-3/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,acpi=on",
         "accel": "kvm",
         "cpu": "pentium3",

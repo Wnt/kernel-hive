@@ -7,7 +7,7 @@ the branch and what is left out on purpose. The recipe is
 
 ```bash
 flock /data/vms/sandbox/kh-raskas.lock nice -n 19 scripts/provision/build-museum-qemu.sh build
-scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-2
+scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-3
 ```
 
 A new build gets the next number and never replaces an old directory, because a checkpoint, its
@@ -45,7 +45,7 @@ If the checkpoint loads, keep it. If it does not, bring the machine up cold in t
 
 ### The proof, per station
 
-`scripts/dev/qemu-compat.py <station> --new /opt/qemu-museum-1`, run on labhost, makes the first
+`scripts/dev/qemu-compat.py <station> --new /opt/qemu-museum-3`, run on labhost, makes the first
 comparison: it clones the running station twice, once per build, gives both the same pointer and keys, and
 puts the screens side by side. A station that was started cold and has a checkpoint needs `--golden`.
 
@@ -62,8 +62,7 @@ back at once and look for the cause on the clone.
 ## Known differences
 
 - Sections named `pbs-state`, which the Proxmox build writes, are read and dropped.
-- `aix432` needs `-M 40p,x-old-pci-slots=on`: LEMU moved the PCI bridge to another slot. In
-  `/opt/qemu-museum-2` only `qemu-system-ppc` has the option; it was rebuilt from 5f1c9c153d.
+- `aix432` needs `-M 40p,x-old-pci-slots=on`: LEMU moved the PCI bridge to another slot.
 - `nt351`'s old checkpoint came from a build without patch 0005, which saved the wrong memory for its ISA
   Cirrus card. The new build loads it with a black screen and a running guest. `scripts/dev/vga-regs.py`
   copies the card's registers from a clone on the old build; after that `checkpoint-guard recapture`.

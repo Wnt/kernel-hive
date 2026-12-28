@@ -182,7 +182,7 @@
       "deviceSetId": "sunos414-ss5-cg3-64mb",
       "launcher": "streamhost/stations/sunos414/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/sunos414/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-sparc",
+      "binary": "/opt/qemu-museum-3/bin/qemu-system-sparc",
       "machine": "SS-5",
       "accel": "tcg",
       "cpu": "sparc",
@@ -190,7 +190,7 @@
       "smp": 1,
       "vga": "cg3",
       "deviceSetSummary": [
-        "/opt/qemu-museum-2/bin/qemu-system-sparc -L /opt/qemu-sparc/share/qemu",
+        "/opt/qemu-museum-3/bin/qemu-system-sparc -L /opt/qemu-sparc/share/qemu",
         "-name streamhost-sunos414",
         "-M SS-5 -accel tcg -m 64 -vga cg3",
         "-display dbus,p2p=on,audiodev=snd0 -audiodev dbus,id=snd0,...",
