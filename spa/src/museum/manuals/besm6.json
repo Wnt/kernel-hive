@@ -9,7 +9,7 @@
         { "task": "Ask what time it is" },
         { "steps": ["Type VRE and press Enter. The screen shows ВРЕ."] },
         { "done": "The next line begins with ДАТА, the date. After ВРЕМЯ stands the machine's own time. Its clock stands still while nobody is here." },
-        { "note": "Stuck? Or something else on the screen? Press F6 on your keyboard. The machine starts afresh, and after some ten seconds the first line is back." }
+        { "note": "Stuck? Or something else on the screen? F6 on your keyboard presses the machine's reset button. After some ten seconds the first line is back." }
       ]
     },
     {
@@ -43,7 +43,7 @@
     {
       "heading": "Press the buttons on the desk",
       "blocks": [
-        { "p": "The lamps on the desk show what the machine is working on. F5 and F7 on your keyboard press buttons beside them." },
+        { "p": "The lamps on the desk show what the machine is working on. The buttons beside them can be clicked. F5 and F7 on your keyboard press the same buttons." },
         { "steps": [
           "Press F5 and look at the lamps. They stand still: the machine has stopped.",
           "Press F5 again. The lamps flicker again: the machine goes on.",
