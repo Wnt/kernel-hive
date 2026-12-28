@@ -158,6 +158,7 @@ box_sync_load_pairs() {
     /usr/local/lib/labctl/guest_wake.py exact repo
   box_sync_add_pair clone-guard scripts/lib/clone-guard.sh /usr/local/bin/clone-guard exact repo
   box_sync_add_pair kh-claim scripts/lib/kh-claim.sh /usr/local/bin/kh-claim exact repo
+  box_sync_add_pair kh-viewers scripts/host/kh-viewers.py /usr/local/bin/kh-viewers exact repo
   box_sync_add_pair kh-session scripts/lib/kh-session.sh /usr/local/lib/kh-session.sh exact repo
   box_sync_add_pair xvfb-alloc scripts/lib/xvfb-alloc.sh /usr/local/bin/xvfb-alloc exact repo
   # Sourced by every nspawn launcher (must deploy before the re-emitted launchers).
