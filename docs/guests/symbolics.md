@@ -33,6 +33,8 @@ belongs to its owners; the emulator's authors do not ship it either.
 - **Restore**: `SAVEST` and `LOADST <name>` in `KH_STATE_DIR`. The state of the VME bus controller was missing from the emulator's
   snapshots; without it the restored pointer was dead.
 - **Sound**: 48 kHz s16le stereo to `KH_AUDIO_FIFO`.
+- **Lamps**: the verb `LAMPS`, looked at ten times a second. `fault`, `run`, `u1` and `u0` are the four bits that the FEP and Lisp
+  write to the processor board; `rcv`, `cd` and `xmt` are packets on the Ethernet; `12v` and `scsi` show a supply and stay lit.
 - **Builds with SDL 3.2**, which Debian 13 has.
 - **Its core library is loaded in place.** The emulator copies it to the temporary directory first, to be able to reload it, and
   `kh-emu-run` lets nothing run from there.
@@ -88,10 +90,11 @@ A clone in a sandbox, by the branch's own launcher, held to one core at nice 19,
 | `LOADST golden` | 210 to 244 ms |
 | idle, at the Listener | 24 % of a core, 81 MB of memory; stopped when nobody watches |
 | pointer, letters, `[ ] { } \ |` through the daemon | right on the picture |
+| lamps, 8 s | idle: `run` lit, `u0` blinks twice a second, `u1`, `fault` and the network dark. While a page is fetched `u1`, `rcv` and `xmt` flicker |
 | web page, manual, print | work ([`STATION-symbolics.md`](../lab/retronet/STATION-symbolics.md)) |
 
-Shipped binaries: `ivory-xl1200` `311fdb2940af6c4e20312f8a0e662b5056f39252f02e1ad1b58e51c5ffa5e3a2`,
-`libivory_core.so` `31a6e9e8bed35816e81af9ee5647236b435aee09751c9e714755fd3161aedc5c`; `golden.snap`
+Shipped binaries: `ivory-xl1200` `28fe7934f95adfc5efa14be1538e5586993c5954a000487239d6499476b610f0`,
+`libivory_core.so` `e4cb2bc81f067e212d5c58fbd78c7e30603b041fc7af9c39c016944295c788d5`; `golden.snap`
 `0b344a4ce88826d85b16009e70f0f643586f79357613259f2c38686e83e11958`.
 
 Not tried yet: a browser, sound through the daemon, the drawn keyboard on the machine.

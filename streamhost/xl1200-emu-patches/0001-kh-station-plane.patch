@@ -150,10 +150,10 @@ index f658090..b0f4b3e 100644
  }
 diff --git a/emu/src/shell/kh_plane.c b/emu/src/shell/kh_plane.c
 new file mode 100644
-index 0000000..3fb3955
+index 0000000..e9f985c
 --- /dev/null
 +++ b/emu/src/shell/kh_plane.c
-@@ -0,0 +1,708 @@
+@@ -0,0 +1,757 @@
 +/*
 + * SPDX-License-Identifier: MIT
 + *
@@ -205,6 +205,8 @@ index 0000000..3fb3955
 +#define KH_MAGIC       UINT32_C(0x31424649) /* 'IFB1' */
 +#define KH_MAP_BYTES   (KH_HDR + (size_t)KH_W * KH_H * 4U)
 +#define KH_FRAME_NS    UINT64_C(16000000)
++#define KH_LAMP_NS     UINT64_C(100000000)
++#define KH_LAMPS       9U
 +
 +#define KH_VC_BLACK    UINT32_C(0x04)
 +#define KH_VC_ENABLE   UINT32_C(0x02)
@@ -225,6 +227,7 @@ index 0000000..3fb3955
 +    bool        overflow;
 +    char        held[KH_MAX_HELD][KH_NAME_CAP];
 +    uint8_t     buttons;
++    bool        lamps; /* wants to hear of them */
 +} KhClient;
 +
 +struct KhPlane {
@@ -242,6 +245,11 @@ index 0000000..3fb3955
 +    uint32_t       ptr_x, ptr_y;
 +    uint8_t        buttons;
 +    uint64_t       verbs, errors, life;
++
++    /* lamps, a bit each in the order of k_lamps */
++    uint32_t lit;
++    uint64_t eth_seen[3];
++    uint64_t next_lamp_ns;
 +
 +    /* snapshots */
 +    char state_dir[384];
@@ -546,6 +554,34 @@ index 0000000..3fb3955
 +    return emu_ipc_write_nonblock(&c->ep, buf, (size_t)n) == n;
 +}
 +
++/* The lights on the boards at the rear, as render_status_bar_snap() has them: four
++ * bits that Lisp writes, two that show a supply, three for the Ethernet. */
++static const char *const k_lamps[KH_LAMPS] = {
++    "u0", "u1", "run", "fault", "12v", "scsi", "rcv", "cd", "xmt"
++};
++
++static bool kh_say_lamps(KhClient *c, uint32_t lit, uint32_t which) {
++    for (uint32_t i = 0U; i < KH_LAMPS; i++) {
++        if (((which >> i) & 1U) != 0U &&
++            !kh_send(c, "EV LAMP %s %u\n", k_lamps[i], (lit >> i) & 1U)) {
++            return false;
++        }
++    }
++    return true;
++}
++
++static uint32_t kh_look_at_lamps(KhPlane *kp, const MerlinBoard *board) {
++    const uint64_t eth[3] = { board->eth.rx_packets, board->eth.cd_events, board->eth.tx_packets };
++    uint32_t lit = (board->leds & 0xFU) | 0x30U;
++    for (uint32_t i = 0U; i < 3U; i++) {
++        if (eth[i] != kp->eth_seen[i]) {
++            lit |= 0x40U << i;
++        }
++        kp->eth_seen[i] = eth[i];
++    }
++    return lit;
++}
++
 +static uint8_t kh_button_bit(char digit) {
 +    switch (digit) {
 +    case '1': return KH_BTN_LEFT;
@@ -629,6 +665,8 @@ index 0000000..3fb3955
 +        }
 +    } else if (strcmp(verb, "PING") == 0 || strcmp(verb, "SYNC") == 0) {
 +        /* Verbs apply in order, so the reply itself is the answer. */
++    } else if (strcmp(verb, "LAMPS") == 0) {
++        c->lamps = kh_say_lamps(c, kp->lit, UINT32_MAX);
 +    } else if (strcmp(verb, "CUR") == 0) {
 +        snprintf(data, sizeof(data), " x=%u y=%u btn=%u", kp->ptr_x, kp->ptr_y, kp->buttons);
 +    } else if (strcmp(verb, "STAT") == 0) {
@@ -855,6 +893,17 @@ index 0000000..3fb3955
 +    if (kp->map != NULL && now >= kp->next_frame_ns) {
 +        kp->next_frame_ns = now + KH_FRAME_NS;
 +        kh_publish(kp, &board->console, mem);
++    }
++    if (now >= kp->next_lamp_ns) {
++        kp->next_lamp_ns = now + KH_LAMP_NS;
++        const uint32_t lit = kh_look_at_lamps(kp, board);
++        for (uint32_t i = 0U; i < KH_MAX_CLIENTS; i++) {
++            KhClient *c = &kp->clients[i];
++            if (c->lamps && !kh_say_lamps(c, lit, lit ^ kp->lit)) {
++                kh_drop_client(kp, &cx, c);
++            }
++        }
++        kp->lit = lit;
 +    }
 +    if (kp->fifo_path[0] != '\0' && dbg->audio_host != NULL) {
 +        kh_audio(kp, (Xl1200Audio *)dbg->audio_host, now);
