@@ -204,6 +204,14 @@
       "client": "micq043",
       "ssiContacts": "bot",
       "onboarded": false
+    },
+    {
+      "station": "g5",
+      "uin": "10400",
+      "nick": "g5",
+      "client": "ichat3",
+      "ssiContacts": "bot",
+      "onboarded": false
     }
   ]
 }
