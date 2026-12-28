@@ -11,9 +11,9 @@
 # baked in at golden time (Stage 2, see docs/guests/nt351.md).
 #
 # DISPLAY / MAINTENANCE: NT uses its accelerated Cirrus driver at
-# 1024x768x16bpp. This tile therefore pins the dedicated QEMU build carrying
-# streamhost/qemu-patches/0004-cirrus-blt-rop1-fill.patch. Rebuild that binary
-# under /opt/qemu-cirrusfix whenever the packaged QEMU version changes.
+# 1024x768x16bpp. The binary is the museum QEMU (docs/lab/MUSEUM-QEMU.md), which
+# carries 0004-cirrus-blt-rop1-fill.patch. Its checkpoint holds the Cirrus
+# registers; one captured by /opt/qemu-cirrusfix does not, and restores black.
 #
 # GOLDEN FIXTURE MODE (resetMode=loadvm, see GOLDEN.md):
 #   * Boots the persistent tile-LOCAL golden qcow2 (NO -snapshot) so QMP
@@ -34,7 +34,7 @@ qemu-img snapshot -l "$D/nt351-golden.qcow2" 2>/dev/null | grep -qw golden && LO
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run nt351 -- /opt/qemu-cirrusfix/bin/qemu-system-i386 \
+nohup kh-emu-run nt351 -- /opt/qemu-museum-2/bin/qemu-system-x86_64 \
   -L /usr/share/kvm \
   -name streamhost-nt351 \
   -accel tcg -m 64 -smp 1 \

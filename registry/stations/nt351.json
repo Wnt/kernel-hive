@@ -155,7 +155,7 @@
       "deviceSetId": "nt351-isacirrus-1024x768-rop1fix",
       "launcher": "streamhost/stations/nt351/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/nt351/station.env.fixture",
-      "binary": "/opt/qemu-cirrusfix/bin/qemu-system-i386",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "isapc",
       "accel": "tcg",
       "cpu": "486",
@@ -163,7 +163,7 @@
       "smp": 1,
       "vga": "isa-cirrus-vga",
       "deviceSetSummary": [
-        "/opt/qemu-cirrusfix/bin/qemu-system-i386 -L /usr/share/kvm",
+        "/opt/qemu-museum-2/bin/qemu-system-x86_64 -L /usr/share/kvm",
         "-name streamhost-nt351",
         "-accel tcg -m 64 -smp 1",
         "-machine isapc -cpu 486",
@@ -178,7 +178,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-cirrusfix/bin/qemu-system-i386",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "machine": "isapc",
         "accel": "tcg",
         "cpu": "486",
@@ -186,7 +186,7 @@
         "smp": 1,
         "vga": "isa-cirrus-vga",
         "deviceSetSummary": [
-          "/opt/qemu-cirrusfix/bin/qemu-system-i386 -L /usr/share/kvm",
+          "/opt/qemu-museum-2/bin/qemu-system-x86_64 -L /usr/share/kvm",
           "-name streamhost-nt351",
           "-accel tcg -m 64 -smp 1",
           "-machine isapc -cpu 486",
