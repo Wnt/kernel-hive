@@ -12,8 +12,8 @@ facts:
 hero: /posters/star/desktop.webp
 images:
   - src: /posters/star/desktop.webp
-    alt: A plain grey screen with a thin white line and the word Help at the top, and one folder called Directory at the bottom right
-    caption: The desk with everything cleared away. The line at the top counts the free space on the disk.
+    alt: A grey screen with an empty white page called Blank Document, and icons for a printer, a document and a folder at the lower right
+    caption: An empty page, ready for typing. The line at the top counts the free space on the disk.
 ---
 
 The Xerox Star was a computer for offices, and its designers filled the screen with small pictures of things people had in an office already, such as paper, folders and a printer. To print a letter, you moved it onto the picture of the printer.
