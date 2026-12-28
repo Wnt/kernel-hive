@@ -123,7 +123,7 @@ export const SOROBAN = homeBoard({
     ...signs({ Digit1: ['1', '"'], Digit2: ['2', "'"], Digit3: ['3', '~'], Digit7: ['7', '<'], Digit8: ['8', '>'], open: ['(', '['], close: [')', ']'], under: ['_', '|'], Minus: ['-', '+'], Comma: [',', '='], Slash: ['/', '?'] }),
     Digit4: { print: '⊃|4', sent: char('4', '#') }, Digit5: { print: '∨|5', sent: char('5', '!') }, Digit6: { print: '∧|6', sent: char('6', '&') }, Digit9: { print: '↑|9', sent: char('9', '^') }, Digit0: { print: '→|0', sent: char('0', '\\') },
     over: { print: '‾|·', name: 'Middle dot', sent: char('@', '@') }, Period: { print: '×|.', sent: char('.', '*') }, ...WAYS, ...shift('SHIFT\n↑', 'SHIFT\n↓'), Space, ...nothing({ 'margin.l': 'MAR\nREL', 'margin.r': 'MAR\nSET' }),
-    Tab: word('TAB\nKEY', TAB, 'Tab'), Backspace: word('BACK\nSPACE', BACKSPACE), Enter: word('RETURN', RETURN), Escape: word('ESC', ESCAPE), F1: word('F1', F(1)), F2: word('F2', F(2)), F3: word('F3', F(3)), F4: word('F4', F(4)),
+    Tab: word('TAB\nKEY', TAB, 'Tab'), Backspace: word('BACK\nSPACE', BACKSPACE), Enter: word('RETURN', RETURN), Escape: word('ESC', ESCAPE), F1: word('SPACE\nWAR!', F(1), 'Spacewar!, F1'), F2: word('MINSKY\nTRON', F(2), 'Minskytron, F2'), F3: word('SNOW\nFLAKE', F(3), 'Snowflake, F3'), F4: word('TYPE\nWRITER', F(4), 'Expensive Typewriter, F4'),
   },
   blocks: [
     { at: [1.155, 0.7], rows: [[...DIGITS, 'open', 'close']] }, { at: [1.59, 1.7], rows: [[...Q, 'under']] }, { at: [1.806, 2.7], rows: [[...A, 'Minus', 'over']] }, { at: [2.283, 3.7], rows: [[...Z, 'Comma', 'Period', 'Slash']] },

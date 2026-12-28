@@ -163,8 +163,8 @@ would lose ISPF's colour fields; a `-4`/`-5` model gives a screen size MVS
 
 **The font is bounded by the root window, not chosen for looks.** A 3270 is a
 fixed 80 columns, so the cell width must be ≤ 1024/80 = 12.8 px or x3270 maps
-itself wider than the framebuffer and the right-hand columns are simply not in
-the stream. MEASURED, menu bar off:
+itself wider than a 1024x768 framebuffer and the right-hand columns are simply not in
+the stream. MEASURED, menu bar off and scroll bar on:
 
 | font | window |
 |---|---|
@@ -174,6 +174,9 @@ the stream. MEASURED, menu bar off:
 | `3270gt16` | 741x412 |
 | `3270gt12` | 581x311 |
 | `3270` | 741x361 |
+
+With the scroll bar off as well the window is 806x513, and the root is 832x624: the
+smallest 4:3 picture that holds it, so that the letters are as large as they can be.
 
 A 3270 has no pointer and this station publishes none. Every AID key a visitor
 needs is on the face of the SPA's on-screen keyboard (family `tn3270`), and the

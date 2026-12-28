@@ -158,6 +158,8 @@ export KH_TERM_READY_TIMEOUT_S="${MVS38_READY_TIMEOUT_S:-420}"
 #      3270gt32 1461x816 · 3270gt24 1141x614 · 3270-20 821x513
 #      3270gt16  741x412 · 3270gt12  581x311 · 3270    741x361
 #    3270-20 is the largest that fits 1024x768, and the first two do not.
+#    Without the scroll bar 3270-20 is 806x513, and MVS38_GEOM is 832x624, the
+#    smallest 4:3 root around it.
 #  * x3270 finds a keymap ONLY as a resource. `-keymap /work/kh.keymap` and
 #    `-keymap kh` with the file at $HOME/.x3270/kh both answer
 #    `Cannot find keymap`; `-keymap kh` plus a `*keymap.kh:` resource whose
