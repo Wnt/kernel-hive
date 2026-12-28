@@ -347,15 +347,19 @@ export class Darkroom {
     for (const ratio of [1, Infinity]) this.picture?.draw(scene, camera, { outside: true, still: false, dt: 0, motion: ratio === 1, ratio, bare: false });
   }
 
-  /** Says whether the next picture will differ although nothing in the hall moves. */
-  draw(scene: Scene, camera: PerspectiveCamera, { part, still, dt, moving }: { part: number; still: boolean; dt: number; moving: boolean }) {
+  /** Says whether the next picture will differ although nothing in the hall moves. What only looks different,
+   *  such as a lamp or a screen, is not `moving`: the picture would go back and forth between coarse and sharp.
+   *  `slight`: a pen moves over a page one reads. Only a slow computer draws that as motion, or the pen would lag. */
+  draw(scene: Scene, camera: PerspectiveCamera, { part, still, dt, moving, slight }: {
+    part: number; still: boolean; dt: number; moving: boolean; slight: boolean;
+  }) {
     const { picture, pace } = this;
     if (picture) {
       const now = performance.now();
       const turned = !this.eye.equals(camera.matrixWorld) || !this.lens.equals(camera.projectionMatrix);
       this.eye.copy(camera.matrixWorld);
       this.lens.copy(camera.projectionMatrix);
-      if (moving || turned) this.movedAt = now;
+      if (moving || turned || (slight && pace.moving.bare)) this.movedAt = now;
       const motion = now - this.movedAt < RESTS_MS;
       pace.on(this.renderer.getPixelRatio());
       if (motion && this.wasMoving) pace.saw(dt, this.clock.last, atWork());

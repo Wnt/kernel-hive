@@ -378,7 +378,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54233,
-      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, with the job or the Videoton terminal, the line printer's paper, the operator's typewriter and the lamps. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
+      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, the screen of the Videoton-340 user terminal T002. The line printer and the operator's typewriter print into files that the 3D hall lays on their paper. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
     },
     "blade1000": {
       "dir": "/data/vms/streamhost/stations/blade1000",

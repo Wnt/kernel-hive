@@ -96,10 +96,10 @@ class PreviewSelectionTests(unittest.TestCase):
 
 class DecadeGroupingTests(unittest.TestCase):
     def test_buckets_by_decade(self):
-        rows = [_row("a", 1975), _row("b", 1988), _row("c", 1999), _row("d", 2015), _row("e", 2023)]
+        rows = [_row("p", 1959), _row("a", 1975), _row("b", 1988), _row("c", 1999), _row("d", 2015), _row("e", 2023)]
         groups = lib.group_by_decade(rows)
         labels = [g[0] for g in groups]
-        self.assertEqual(labels, ["1970s", "1980s", "1990s", "2010s–2020s"])
+        self.assertEqual(labels, ["1959–1969", "1970s", "1980s", "1990s", "2010s–2020s"])
 
     def test_excludes_posters_and_yearless_rows(self):
         rows = [_row("a", 1980), _row("b", 1985, lifecycle="showcase")]

@@ -7,8 +7,8 @@ images:
     alt: The cabinets and desks of the BESM-6 with their rows of lamps
     caption: The machine as it stands in the hall of this museum.
   - src: /posters/besm6/desktop.webp
-    alt: A Fortran program on a sheet, lamps, and rings in shades of grey on a line printer's paper
-    caption: A picture of the line printer. It strikes a line up to three times without moving the paper.
+    alt: Green Russian and Latin letters on a dark terminal, the first lines of a program in Fortran
+    caption: A program in the library KRAB, ready to be changed and run.
   - src: /posters/besm6/game.webp
     alt: Green Russian letters on a dark terminal, with a board of numbers
     caption: Fox and hounds at the terminal, against the machine.
@@ -31,19 +31,21 @@ themselves, and those are what you use here: the system is DISPAK, and it speaks
 
 ## What you're looking at
 
-Press a number. The job on the left is read from tape, the system runs it, and the line printer lists the
-program, its results and the bill for seconds and paper.
+The screen of a Videoton-340, a Hungarian terminal with 16 lines of 80 letters. Tens of them could work with one BESM-6.
+You type a word and press **Enter**. For a Russian letter, type the Latin one that sounds alike; **Tab** changes between
+Russian and Latin letters.
 
-- **1 to 6** are ready jobs in Fortran, Pascal, Algol and two assemblers.
-- **7** is a program for you to write. Change what is in black and press **F2** to run it.
-- **8** is fox and hounds, and **9** the terminal. **Tab** changes between Russian and Latin letters; for a Russian
-  letter, type the Latin one that sounds alike.
-- **Esc** goes back to the menu, and **Page Up** and **Page Down** turn the paper.
+- **VRE** tells the time.
+- **KRAB** opens a library in which people kept, changed and ran their programs. Your number is 419999 and the key 1968.
+  It holds programs in Fortran, Pascal, Algol and two assemblers. The line printer lists what you run.
+- **IGRA 419999** is fox and hounds, against the machine.
 
-The lamps show the real registers: the write buffers, the accumulator, the interrupts and the program counter.
+The guide beside the machine shows each of these step by step.
 
-The operating system, the compilers and the game are the original ones, from copies of disks. The machine runs about
-four times as fast as the original.
+The lamps in the 3D hall show the real registers: the write buffers, the accumulator, the interrupts and the program counter.
+
+The operating system, the library, the compilers and the game are the original ones, from copies of disks. The machine
+runs about four times as fast as the original.
 
 ## Who made it
 
@@ -52,4 +54,5 @@ four times as fast as the original.
   was written by E. V. Golenkova and S. A. Lyubsky in the department of V. F. Tyurin.
 - **The disks and the manuals:** the BESM-6 community's archive, besm6.github.io.
 - **The machine:** the BESM-6 simulator by Leonid Broukhis and Serge Vakulenko, github.com/besm6/simh, built on SIMH.
-- **The museum's own:** the picture around them, the example programs and the editor.
+- **The library KRAB:** the computing centre of Moscow University.
+- **The museum's own:** the example programs.
