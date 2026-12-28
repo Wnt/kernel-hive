@@ -13,10 +13,12 @@ const NOTE = MACHINE_PRINTERS.find(({ station }) => station === BATCH_MACHINE)!.
 
 /** Runs the IBM 7094 while a visitor is near it, and lays what it printed on its table. Tells whoever wrote a program of
  *  their own that it is there. */
-export function useBatchMachine({ hall, open, part, machines }: {
+export function useBatchMachine({ hall, open, desk, part, machines }: {
   hall: RefObject<Hall | null>;
   /** The hall stands there, and its tab can be seen. */
   open: boolean;
+  /** One sits at the job desk, which says itself that a listing has come. */
+  desk: boolean;
   part: number;
   machines: { id: string }[];
 }): string {
@@ -39,14 +41,20 @@ export function useBatchMachine({ hall, open, part, machines }: {
   const { listing } = useSyncExternalStore(computer.subscribe, computer.snapshot);
   const [note, setNote] = useState('');
   const told = useRef(listing);
+  const sits = useRef(desk);
+  useEffect(() => { sits.current = desk; }, [desk]);
   useEffect(() => {
     if (!open || !listing) return undefined;
     hall.current?.manuals.paperwork.show(BATCH_MACHINE, listing.id, listing.text, true);
     if (told.current === listing || !listing.own) return undefined;
     told.current = listing;
+    if (sits.current) return undefined;
     setNote(NOTE);
     const timer = window.setTimeout(() => setNote(''), NOTE_MS);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      setNote('');
+    };
   }, [hall, listing, open]);
   return note;
 }

@@ -181,8 +181,7 @@ function Visit({ tour, onError }: {
   useRoomSound({ hall, open: open && !hidden, part: state.part, machines, seat: seat?.station ?? null, vms: mine });
   useDriveSound({ hall, open: open && !hidden, part: state.part, machines, vms: mine });
   const paper = useMachinePrints({ hall, open, machines: tour.parts[state.part].machines, using: seat?.station ?? null });
-  const listed7094 = useBatchMachine({ hall, open: open && !hidden, part: state.part, machines });
-  const told = jobs ? '' : listed7094; // the desk says it itself
+  const told = useBatchMachine({ hall, open: open && !hidden, desk: jobs, part: state.part, machines });
   const printerLeft = useRef(forget);
   useEffect(() => { printerLeft.current = forget; });
   // The mouse was captured when something was opened, so closing it takes it back.
