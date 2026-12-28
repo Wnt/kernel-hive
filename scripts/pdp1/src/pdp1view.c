@@ -443,11 +443,27 @@ static void typeuni(int u)
 	}
 }
 
+/* What the visitor strikes while the machine writes waits until it is done, or
+ * the letters of both would stand among each other.  A Return may make it
+ * write, so what comes after one waits a moment too. */
+static struct { u16 u[64]; int n; double quiet; } waiting;
+
+static void typewaiting(void)
+{
+	int i = 0;
+	while(i < waiting.n && now() > waiting.quiet) {
+		typeuni(waiting.u[i]);
+		if(waiting.u[i++] == '\n') waiting.quiet = now() + 0.3;
+	}
+	waiting.n -= i;
+	memmove(waiting.u, waiting.u+i, waiting.n*sizeof waiting.u[0]);
+}
+
 static void typeoutput(void)
 {
 	char c;
 	while(read(typfd, &c, 1) == 1)
-		if((c & 077) == 060) red = c>>6 & 1;	/* only the ribbon moved */
+		if(waiting.quiet = now() + 0.3, (c & 077) == 060) red = c>>6 & 1;	/* only the ribbon moved */
 		else strike(c & 0177);
 }
 
@@ -589,6 +605,7 @@ static void loadprogram(int n)
 	while(typfd >= 0 && read(typfd, &c, 1) == 1) ;
 	while(typfd >= 0 && read(pdp->typ_fd.fd, &c, 1) == 1) ;
 	typpending = 0;
+	waiting.n = 0;
 	pdp->typ_fd.ready = 0;
 	memset(paper, 0, sizeof paper);
 	curline = carriage = upper = red = 0;
@@ -778,7 +795,7 @@ static void onkey(XKeyEvent *e, bool down)
 		case XK_semicolon: u = ','; break;
 		case XK_colon: u = '.'; break;
 		}
-		if(typpending < 64 && u < 0x2300) typeuni(u);
+		if(waiting.n < (int)nelem(waiting.u) && u < 0x2300) waiting.u[waiting.n++] = u;
 		return;
 	}
 	if(k >= XK_1 && k < XK_1+NPROG) act(k-XK_1);
@@ -861,6 +878,7 @@ int main(int argc, char **argv)
 	for(;;) {
 		double a = now();
 		events();
+		typewaiting();
 		frameend = pdp->simtime/1000 + slice/1000;
 		dpytime = pdp->dpy[0].last/1000;
 		run(slice);
