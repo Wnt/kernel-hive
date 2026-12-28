@@ -579,9 +579,8 @@ Two things the measurement itself taught, and both still apply:
 - **The SCC telnet channel is single-client and wedges.** A timed-out command
   leaves a shell (or a running `awk`) on the getty and every later login fails;
   root's `.login` also asks `TERM = (vt100)` and swallows the next line as the
-  answer. Host-native this channel is replaced outright by `serial-send` /
-  `wait-serial` / `serial-read` on Iris's own control socket, which is
-  single-purpose and does not wedge.
+  answer. `labctl exec` (`iris_serial`) answers that question, interrupts a command
+  that is out of time and logs out after each call.
 
 The harness lives in `scripts/build-guests/irix/iris-perf/` (`measure.py` for an
 Iris clone over QMP + ssh, `hosttime.py` inside the kiosk, `mame-measure.py` for
@@ -659,15 +658,14 @@ neither.
   (`/var/netscape/mozilla/defaults/pref/museum.js`). Open Web Browser and Start.Demos
   open Netscape.
 
-- **Iris's own `--ci-socket` costs the frame plane, so the exec channel is off.**
+- **Iris's own `--ci-socket` costs the frame plane, so it stays off.**
   Measured 2026-09-10 on the integration rig: with the ci socket armed, the Indy
   ran **ten minutes at ~200 % CPU and published no frame at all**; with it empty,
   the first frame landed **19 s** after launch. The cause is not `--ci` the mode
   — the fork already un-welded those — it is that the ci SCC backend and
   `Ioc::new_ci` travel with the *socket*, and one of them is what REX3 does not
-  survive. The station therefore ships with `IRIS_CI_SOCK` empty and has no
-  serial exec channel; `labctl exec` has nothing to offer here. Everything an
-  operator needs is on the `mamectl/1` socket instead. Narrowing which of the
+  survive. The station therefore ships with `IRIS_CI_SOCK` empty; `labctl exec`
+  uses the console line instead (below), and the rest is on the `mamectl/1` socket. Narrowing which of the
   two it is, is a bounded next task.
 - **Two upstream defects found while reading Iris**, both worth a PR to
   `techomancer/iris`: `save_screenshot` writes the blue byte as the PNG's red
@@ -682,8 +680,8 @@ beside the local pages, and it prints (below). No ICQ, no mail. Wiring, address,
 containment and the bake: [`STATION-indyr4400.md`](../lab/retronet/STATION-indyr4400.md).
 
 `ttyd1` is a getty with a passwordless root, on `127.0.0.1:8881` in the container's
-netns. It is a text console into the guest, and the easiest way to run commands there:
-`nsenter -t $(cat .../mame.pid) -n` and a TCP client. Log out before a `SAVEST`.
+netns. `labctl exec indyr4400 "<cmd>"` runs commands there. By hand: `nsenter -t $(cat .../mame.pid) -n`
+and a TCP client. Log out before a `SAVEST`.
 
 ## Printing to hpm477
 

@@ -11,6 +11,7 @@ IRIX 6.5.30 and SGI's own Octane demos. The 3D hall has its exact model.
 - Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
 - Builders: `scripts/build-guests/tiles/octane.sh`, `scripts/build-guests/emulators/build-iris-cross.sh` (Wnt/iris, branch `kernel-hive`, the commit `build-iris-native.sh` pins)
 - Login: `demos` without a password, logged in by itself. `root` has none either
+- Commands: `labctl exec octane "<cmd>"` (`iris_serial`), over the getty on the console line, port 8880. Log out of the console before a `SAVEST`
 - State: open to visitors since 27 December 2026, `/os/octane`. `/posters/octane/desktop.webp` is the picture of the screen,
   `machine.webp` that of the whole machine
 - CPU: the launcher limits its own scope to two cores (`IRIS_CPU_QUOTA`); the daemon is outside that limit

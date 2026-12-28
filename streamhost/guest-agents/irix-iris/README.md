@@ -1,5 +1,10 @@
 # IRIX exec channel for the **Iris** tile (`indyr4400`)
 
+> **History.** The kiosk this page describes is gone. `labctl exec` on the Iris
+> stations is `exec_kind: iris_serial`
+> ([`irisexec.py`](../../../scripts/labctl.d/irisexec.py)); `iexec.py` stays for the
+> bridge-era tools in `scripts/build-guests/irix/iris-perf/`.
+
 > **STATUS: works, verified live — but NOT durable and NOT wired.** The copy
 > that lived in the kiosk at `/root/iexec.py` was **never in the golden**: a
 > `systemctl restart` (which starts with `-loadvm golden`) deleted it, measured

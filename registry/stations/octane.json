@@ -31,13 +31,13 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 8880,
+      "exec_kind": "iris_serial",
+      "exec_user": "root",
       "exec_key": null,
       "console": "x11",
       "udp_port": 54239,
-      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.202 (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
+      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.202 (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's. exec = iris_serial: a getty on the console line, 127.0.0.1:8880 in the same netns; docs/lab/EXEC-CHANNEL-SPEC.md."
     }
   },
   "render": {

@@ -43,6 +43,8 @@ A command runs in the machine a visitor may be using. Look first (`labctl who`,
 | Windows NT, 2000, XP, 9x | `warpd_e` | [`warpnet.c`](retronet/EXEC-CHANNEL.md) on port 7788 |
 | Guest with QEMU's guest agent | `qga` | virtio-serial, no network |
 | Guest with a current sshd | `ssh` | the shared guest key |
+| IRIX in Iris | `iris_serial` | IRIX's own getty on the console line, which Iris serves in the container's network namespace ([`irisexec.py`](../../scripts/labctl.d/irisexec.py)) |
+| A login on QEMU's serial line, no password | `serial_login` | the same client on `<dir>/serial.sock` (HP-UX, `c3700`) |
 | No network, but a free serial line | `serial_sh` | a root `/bin/sh` that the guest's startup keeps on COM1; `-serial unix:<dir>/serial.sock` in the launcher ([`serialsh.py`](../../scripts/labctl.d/serialsh.py)) |
 | A simulator's terminal multiplexer | `dz_sh` | a login on a second line, from inside the container's network namespace ([`dzsh.py`](../../scripts/labctl.d/dzsh.py)) |
 | The same, where a login is wanted | `serial_getty`, `serialcon_e` | a getty |
