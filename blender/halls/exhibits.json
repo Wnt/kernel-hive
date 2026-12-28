@@ -16,7 +16,6 @@
   {"id": "cm2", "name": "Connection Machine CM-2", "year": 1987},
   {"id": "cm5", "name": "Connection Machine CM-5", "year": 1991, "open": true},
   {"id": "crayt3e", "name": "CRAY T3E", "year": 1995},
-  {"id": "onyx2", "name": "Silicon Graphics Onyx2", "year": 1996, "behind": 0.6},
   {"id": "deepblue", "name": "IBM Deep Blue", "year": 1997, "behind": 0.65},
   {"id": "ibmz14", "name": "IBM z14", "year": 2017, "behind": 0.35},
   {"id": "cpu_ibm3033", "name": "IBM 3033 Processor", "year": 1977, "room": 1, "open": true},

@@ -283,21 +283,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'It works. What the CRAY here prints comes out of it, and you can take the paper in hand. Send it the job JMANDEL from the operator station, and a picture of the Mandelbrot set lies here a few seconds later.',
     ],
   },
-  onyx2: {
-    short: 'A graphics supercomputer as tall as a refrigerator, built to draw whole worlds in real time.',
-    facts: [
-      ['Year', '1996'],
-      ['Maker', 'Silicon Graphics'],
-      ['Graphics', 'InfiniteReality, here in its second version'],
-      ['Shown here', 'One graphics module over one computing module, with a 20 inch monitor beside them'],
-      ['System', 'IRIX'],
-      ['Size', '740 x 990 x 1850 mm, without the table'],
-    ],
-    story: [
-      'Flight simulators, wind tunnels on a screen, walks through buildings that did not exist yet: work like this needed a new picture sixty times a second, and in the 1990s that took a cabinet.',
-      'The Onyx2 followed the Onyx of 1993. Inside it is a close relative of the Origin 2000 server: the modules pass data through a network of links instead of one shared bus, so that a larger machine is made by joining more of them.',
-    ],
-  },
   cpu_ibm3033: {
     short: 'The processor of a large IBM mainframe of 1977: seven frames of circuits, cooled by water.',
     facts: [
