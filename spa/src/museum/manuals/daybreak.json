@@ -12,7 +12,7 @@
           "Write on. Backspace takes away a wrong letter."
         ] },
         { "done": "Your words stand on the sheet, small and black, as the printer would print them." },
-        { "note": "Stuck? Click Close in the grey bar at the top of the window. For a sheet to write on, click Blank Document at the right, press Ctrl+O, then click Edit at its top." }
+        { "note": "Stuck? Click Close at the top of the window. For a sheet to write on, click Blank Document at the right, press Ctrl+O, then click Edit at its top." }
       ]
     },
     {
@@ -32,7 +32,7 @@
       "heading": "Let the machine add up",
       "blocks": [
         { "steps": [
-          "Click Blank Spreadsheet at the right. Hold Ctrl and press O, for OPEN. In ten seconds the boxes are there.",
+          "Click Blank Spreadsheet at the right. Hold Ctrl and press O. In ten seconds the boxes are there.",
           "Click the box below the letter A, in line 1. Type 12 and press Enter.",
           "Click the box in line 2, under the 12. Type 30 and press Enter.",
           "Click the box in line 3, under the 30. Type +A1+A2 and press Enter."
