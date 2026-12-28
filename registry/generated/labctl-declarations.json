@@ -828,7 +828,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54235,
-      "notes": "Mac OS X 10.1 under TCG on mac99,via=cuda (ADB keyboard and mouse). Absolute pointer through kh-ramabs: while the daemon holds ptr.sock nothing else may move the mouse. Sound through screamer. No network. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+      "notes": "Mac OS X 10.1 under TCG on mac99,via=cuda (ADB keyboard and mouse). Absolute pointer through kh-ramabs: while the daemon holds ptr.sock nothing else may move the mouse. Sound through screamer. On the retronet (sungem, 10.99.0.211). Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
     },
     "g5": {
       "dir": "/data/vms/streamhost/stations/g5",

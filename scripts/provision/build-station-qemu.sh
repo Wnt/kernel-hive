@@ -40,13 +40,16 @@ PVE_FIRMWARE="${PVE_FIRMWARE:-/usr/share/kvm}"
 SLIRP_URL="${SLIRP_URL:-https://gitlab.freedesktop.org/slirp/libslirp.git}"
 SLIRP_TAG=v4.9.9
 
+SCREAMER_OPENBIOS="${SCREAMER_OPENBIOS:-https://raw.githubusercontent.com/mcayland/qemu/a3a5fd7967/pc-bios/openbios-ppc}"
+SCREAMER_OPENBIOS_SHA256=51e6d5e98985db5c7523dfea817cbacc2cdc883e6fc20e39567ba5ab101cda98
+
 HARDEN_CFLAGS="-O2 -fstack-protector-strong -fstack-clash-protection -fcf-protection -Wformat -Werror=format-security"
 HARDEN_LDFLAGS="-Wl,-z,relro -Wl,-z,now"
 
 FORK_FLAGS="--enable-slirp --enable-dbus-display --disable-docs --disable-werror --disable-tools"
 SMALL_FLAGS="$FORK_FLAGS --disable-gtk --disable-sdl --disable-vnc --disable-spice --disable-opengl --disable-xkbcommon"
 
-NAMES="station rhapsody beos oberon os213 cirrusfix cirrusfix2 ppc-fast ppc-s3 m68k hppa sparc"
+NAMES="station rhapsody beos oberon os213 cirrusfix cirrusfix2 ppc-fast g4cube-24 ppc-s3 m68k hppa sparc"
 SOURCE="" COMMIT="" TARGET="" EXTRA="" FLAGS=""
 recipe() {
   case "$1" in
@@ -60,6 +63,8 @@ recipe() {
     # nt4's checkpoint was captured by the 32-bit target, whose CPU state differs.
     cirrusfix2) SOURCE=pve TARGET=i386 EXTRA="0001 0002 0003 0004 0005" ;;
     ppc-fast) SOURCE=fork COMMIT=67f7e8b1e9f1b036cffaf50e3fc15271c21972dd TARGET=ppc EXTRA="0013 0015 0016 0017 0018 0024" FLAGS="$SMALL_FLAGS" ;;
+    # The Cube's own directory: xserve stays on /opt/qemu-g4cube (tiles/g4cube.sh, without 0024). The fork has an older 0007, see prepare_source.
+    g4cube-24) SOURCE=fork COMMIT=67f7e8b1e9f1b036cffaf50e3fc15271c21972dd TARGET=ppc EXTRA="0013 0015 0016 0017 0018 0021 0022 0023 0024" FLAGS="$SMALL_FLAGS --enable-png" ;;
     ppc-s3) SOURCE=fork COMMIT=00e0220301b08042c385959c5f3e07fff885cbe4 TARGET=ppc FLAGS="$FORK_FLAGS --disable-opengl" ;;
     m68k) SOURCE=fork COMMIT=72825889f8b1aaafecf2f1e4bb30188776cf031a TARGET=m68k EXTRA="0013 0014" FLAGS="$SMALL_FLAGS" ;;
     hppa) SOURCE=fork COMMIT=1686b93f5ee23030198f4d7ed343b295deda15f4 TARGET=hppa FLAGS="$SMALL_FLAGS" ;;
@@ -116,6 +121,13 @@ prepare_source() { # <name> <src>
   else
     fetch_commit "$FORK_URL" "$COMMIT" "$src"
     rm -rf "$src/.git"
+  fi
+  if [ "$name" = g4cube-24 ]; then
+    # The maintained 0007 (layout=point16be), and the OpenBIOS that announces the sound chip of 0022.
+    rm "$src/hw/misc/kh-ramabs.c"
+    (cd "$src" && git apply --include='hw/misc/kh-ramabs.c' "$PATCHES"/0007-*.patch) || die "0007 does not apply"
+    curl -fsSL "$SCREAMER_OPENBIOS" -o "$src/pc-bios/openbios-ppc"
+    echo "$SCREAMER_OPENBIOS_SHA256  $src/pc-bios/openbios-ppc" | sha256sum -c --quiet || die "unexpected OpenBIOS"
   fi
   for n in $EXTRA; do
     p="$(ls "$PATCHES/$n"-*.patch)"
