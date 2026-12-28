@@ -180,11 +180,18 @@ Two goldens exist, one combination each with the same binary and device set:
 | `amix-system.hdf.golden-unified-20260901` | `X -tiga` on the A2410 | 1024×768, depth 8 | `/data/vms/sandbox/amix/rig/`, sha256 `0da364ed…` — shipped 2026-09-01: the colour golden plus the pointer network, `xhost +slirphost` in both `/etc/kh-xsession` and `/etc/kh-xsession.mono`; halted per the bake rule |
 | **`amix-system.hdf.golden-scene-20260902`** | `X -tiga` on the A2410 | 1024×768, depth 8 | `/data/vms/sandbox/amix/rig/`, sha256 `8c2e175c…` — **the one to ship**: the unified golden with the deterministic `/etc/kh-xsession` (olwm first, xterm frame over the origin); the previous session kept as `/etc/kh-xsession.20260901`; halted per the bake rule |
 
-- **Since 2026-12-26** the installed golden (sha256 `bcf4d862…`) also starts
+- **Since 2026-12-26** the golden (sha256 `bcf4d862…`) also starts
   `xedit -geometry 486x270+20+440` after the calculator, so a visitor has a page to type on.
   It was baked by the rule below: change `/etc/kh-xsession` in the guest, halt, copy the disk.
   The one before is `disk/amix-system.hdf.golden.bak-20261226-era-apps`. X11's `bitmap` is no
   drawing program for this machine: it hangs `X -tiga`.
+- **Since 2026-12-28** the installed golden (sha256 `47ddc910…`) has two repairs, baked by the
+  same rule. The one before is `disk/amix-system.hdf.golden.bak-20261228-keep`.
+  1. **xboard plays.** `gnuchessr`, its engine, is in `/usr/public/bin`, which was not on the
+     session's `PATH`; the first move ended in `Broken Pipe`. Now it answers 1. e4 at once.
+  2. **`/etc/kh-keep`** runs after `xhost`: at 8, 16 and 24 s it starts again whichever of the
+     four clients is missing, then runs `xrefresh` once, because olwm left the Calculator's
+     frame unpainted in 5 of 12 plain boots of the old disk (0 of 4 on this one).
 - **A test rig must not run the station's own `x11-runtime.sh`.** The script has the live
   station's directory written into it, and starting it clears that station's scratch
   directory and pidfile.
@@ -523,6 +530,10 @@ bottom-right corner).
    and not refused peer connections (stress-tested 8/8). If a visitor ever
    meets a two-client scene on the new golden, read those files before the
    next reset overwrites the disk, and raise the count here.
+   **2026-12-28:** the live station came up without xclock after two resets. 23 cold boots of
+   the same golden on a rig (10 of them with the daemon's connections imitated) all had it, so
+   the cause is still unknown. `/etc/kh-keep` brings back what is lost (tried by killing
+   xclock); the `/tmp/<client>.err` files still tell why.
 3. **Instrumented boots of the OLD session are in
    `/data/vms/sandbox/amix-scene/rig/diagboots.log`** (per-client exit status
    and stderr, frame classification per boot) for anyone re-deriving the race.

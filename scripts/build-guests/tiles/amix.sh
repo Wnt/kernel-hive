@@ -241,7 +241,8 @@ exec /bin/sh
 # first they raced olwm (2026-09-02): a window that mapped before olwm was up
 # was ADOPTED (frame stacked 27 px above the requested position) instead of
 # placed through MapRequest, and about one cold boot in five lost xclock.
-PATH=/usr/bin:/usr/bin/X11:/usr/ucb:/etc:/usr/sbin; export PATH; HOME=/; export HOME
+# /usr/public/bin holds gnuchessr, the engine that xboard starts
+PATH=/usr/bin:/usr/bin/X11:/usr/ucb:/etc:/usr/sbin:/usr/public/bin; export PATH; HOME=/; export HOME
 xrdb -merge /etc/kh-xres
 xsetroot -solid SteelBlue
 (
@@ -260,9 +261,22 @@ xsetroot -solid SteelBlue
   # screen centre (where the X server starts the pointer), so the shell
   # holds the keyboard from the first frame with no warp of our own.
   xterm -bg white -fg black -geometry 86x30+0+0 -T "Amiga UNIX 2.1" -e /etc/kh-shell 2>/tmp/xterm.err &
-  /usr/bin/X11/xhost +slirphost >/tmp/xhost.log 2>&1
+  /usr/bin/X11/xhost +slirphost >/tmp/xhost.log 2>&1; /etc/kh-keep
 ) &
 exec olwm 2>/tmp/olwm.err
+--- /etc/kh-keep (chmod 755)
+#!/bin/sh
+# A window of the scene that was lost while the machine started comes back.
+for t in 1 2 3; do
+  sleep 8
+  ps -ef >/tmp/keep.ps
+  grep 'xclock' /tmp/keep.ps >/dev/null || xclock -bg LightYellow -fg black -hd black -hl red -geometry 120x120+860+30 2>>/tmp/xclock.err &
+  grep 'xcalc' /tmp/keep.ps >/dev/null || xcalc -bg gray85 -geometry +640+60 2>>/tmp/xcalc.err &
+  grep 'xedit' /tmp/keep.ps >/dev/null || xedit -geometry 486x270+20+440 2>>/tmp/xedit.err &
+  grep 'xterm' /tmp/keep.ps >/dev/null || xterm -bg white -fg black -geometry 86x30+0+0 -T "Amiga UNIX 2.1" -e /etc/kh-shell 2>>/tmp/xterm.err &
+done
+# olwm leaves the Calculator's frame white in some boots; this paints it
+xrefresh 2>/dev/null
 --- append to /etc/inittab (drop -tiga for the mono golden)
 xw:2:respawn:/usr/bin/X11/xinit /etc/kh-xsession -- /usr/bin/X11/X -tiga >/dev/null 2>&1
 SCENE
