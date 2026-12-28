@@ -39,7 +39,7 @@ want() {
   local out rc
   "$LABCTL" exec "$S" "$4" >"$TMP/out" 2>"$TMP/err"
   rc=$?
-  out="$(tr -d '\r' <"$TMP/out" | head -1)"
+  out="$(tr -d '\r' <"$TMP/out" | head -1 | sed 's/ *$//')"
   [ "$rc" = "$1" ] && [ "$out" = "$2" ]
   say $? "$3 (rc $rc, '$out')"
 }
@@ -58,15 +58,22 @@ unix_checks() {
 
 dos_checks() {
   want 0 khok "output and exit code 0" 'echo khok'
-  "$LABCTL" exec "$S" "dir C:\\" >"$TMP/dir" 2>/dev/null
   local n
+  # OS/2's EXIT takes no number, so the code comes from a program that is not there.
+  if [ "$KIND" != warpd_e ]; then
+    "$LABCTL" exec "$S" 'khnosuch' >/dev/null 2>&1
+    n=$?
+    case "$n" in 0 | 124 | 125) false ;; esac
+    say $? "a failure gives the guest's exit code (rc $n)"
+  fi
+  "$LABCTL" exec "$S" "dir C:\\" >"$TMP/dir" 2>/dev/null
   n="$(wc -c <"$TMP/dir")"
   [ "$n" -gt 0 ]
   say $? "dir of the C drive prints something ($n bytes)"
 }
 
 checks() {
-  if "$LABCTL" exec "$S" 'uname' 2>/dev/null | grep -q '[A-Za-z]' && [ "$KIND" != warpd_e ]; then unix_checks; else dos_checks; fi
+  if [ "$KIND" != warpd_e ] && [ "$("$LABCTL" exec "$S" 'expr 1 + 1' 2>/dev/null | tr -d '\r')" = 2 ]; then unix_checks; else dos_checks; fi
 }
 
 "$LABCTL" shot "$S" "$TMP/a.png" >/dev/null 2>&1

@@ -35,6 +35,8 @@ The scripts are in `scripts/build-guests/tiles/voyager-solaris`, run as root in 
    first one gets them. *Suspend System* and *Power Manager* are out of the workspace menu.
 6. `6-seal.sh`: `inetd` keeps Calendar, ToolTalk and the load meter; telnet, ftp and the r-commands are off, and so is XDMCP. Caches away, free space zeroed.
 
+7. `scripts/build-guests/unix-exec/enable-exec.py`, on labhost: the line of the [exec channel](../EXEC-CHANNEL-SPEC.md) in `inetd.conf`, port 7788.
+
 ## Measured on labhost, 2026-12-28
 
 | What | Result |

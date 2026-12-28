@@ -52,13 +52,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": "none",
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
+      "exec_host": "10.99.0.33",
       "console": "fb",
       "udp_port": 54181,
-      "notes": "kickstart-installed Red Hat Linux 6.2; SLIRP ne2k_pci with a loopback-only X forward (x11warp pointer); reset is loadvm golden"
+      "notes": "kickstart-installed Red Hat Linux 6.2; SLIRP ne2k_pci with a loopback-only X forward (x11warp pointer); reset is loadvm golden. Exec: sh_tcp, a root /bin/sh at 10.99.0.33:7788 behind an inetd that reads /etc/kh-exec.conf only (scripts/build-guests/redhat62/enable-exec.sh); the distribution's own inetd services stay off."
     }
   },
   "render": {

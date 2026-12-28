@@ -39,6 +39,11 @@ It has to be taken on labhost. Some RAM blocks of the cg6 are 4 KB, and a host w
 To take it: start without `-loadvm`, log in as `root` with an empty password, wait for the four programs (a minute and a half). Close HiveBot's greeting.
 Drag HotJava 78 pixels to the right, so that its left edge is at x=100. Rest the pointer at 860,600, `stop`, `savevm golden`.
 
+## Commands
+
+`labctl exec voyager "<cmd>"` is a root `/bin/sh` behind the guest's inetd, [`sh_tcp`](../lab/EXEC-CHANNEL-SPEC.md). After a new checkpoint without it:
+`scripts/build-guests/unix-exec/enable-exec.py voyager` on labhost, then recapture.
+
 ## Things to know
 
 * The X server accelerates the mouse; `/.dt/sessions/sessionetc` runs `xset m 1 1`, and `kh-ptr` misses by hundreds of pixels without it.

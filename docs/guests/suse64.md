@@ -154,14 +154,28 @@ since 2026-12-24. `lpr` is installed and `lpd` starts at boot.
 10 s), then click in the konsole. The new ICQ window takes the focus, and what
 was being typed goes to it.
 
+## Exec channel
+
+`exec_kind: sh_tcp` on `10.99.0.37:7788`
+([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)). `/sbin/init.d/boot.local`
+starts `/usr/sbin/inetd /etc/kh-exec.conf`, a file with our line only, separate from
+the distribution's inetd.
+
+[`enable-exec.sh`](../../scripts/build-guests/suse64/enable-exec.sh) installs it in the
+live station: it types one line at text console 2 with the echo and the history off,
+logs out, goes back to the desktop and does the rest through the channel. It does not
+use the konsole on the desktop.
+
+Rehearsed on a copy, 2026-12-29 (QEMU 11.2, TCG): output, exit codes, stderr,
+quoting, a background child, empty stdin, 1,000 characters in, 20 KB out, 60 calls
+in 2 s, a wrong token refused, console 2 back at a clean login prompt, the desktop
+unchanged, and an answer 23 s after a cold power-on.
+
 ## Known gaps / next
 
 - **Not yet measured:** key pacing (fleet floor 40/40 shipped), audio (none
   declared), the kcontrol screensaver page (KDE 1's `kssrc` is empty = no saver,
   and `xset s off -dpms` runs in `.xinitrc`).
-- **No exec channel.** As with several of the fleet's small stations, there is
-  no ssh/serial path in — everything is QMP keys/mouse plus the x11warp
-  pointer and the framebuffer.
 - **Network beyond the X forward not evaluated.** `ne2k_pci` is present on
   SLIRP for the pointer's loopback X connection; joining retronet is a
   follow-up, not part of this wave.

@@ -52,12 +52,12 @@
       "warpd_addr": null,
       "ssh_port": null,
       "exec_port": null,
-      "exec_kind": null,
+      "exec_kind": "qga",
       "exec_user": null,
       "exec_key": null,
       "console": "fb",
       "udp_port": 54123,
-      "notes": "qemu-guest-agent is live on the virtio-serial channel at qga.sock (wga.py); labctl has no qga exec_kind yet, so use 'labctl sh' (blind) or the socket directly"
+      "notes": "exec: labctl exec win11 \"<cmd>\" runs cmd.exe through QEMU's guest agent on qga.sock (scripts/labctl.d/qgaexec.py): stdout, stderr and the exit code, no network. It runs as SYSTEM in session 0, so a program with a window does not appear on the desktop"
     }
   },
   "render": {
