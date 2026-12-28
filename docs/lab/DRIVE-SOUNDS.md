@@ -17,7 +17,8 @@ recording of a real drive. Nothing is synthesised and nothing is pitch shifted; 
 `seek` has the cylinders it goes from and to; a hard disk gives them as 1/1024 of the disk.
 
 These emulators tell motions: VICE (`vicectl_drive_motion`) and 86Box
-(`streamhost/86box-patches/0002-drive-motions.patch`). Every other machine tells only whether a drive is busy, for its
+(`streamhost/86box-patches/0002-drive-motions.patch`). Until their new builds run,
+these too are heard by their lamps. Every other machine tells only whether a drive is busy, for its
 lamp ([HQ-LIVE-PARTS.md](HQ-LIVE-PARTS.md)). While that lamp is lit the page lets the motor turn and the head move at
 irregular intervals. Such a machine sounds like its drive, but the single steps are not the ones the guest made.
 
