@@ -1,30 +1,25 @@
 ---
 title: RISC OS 5.30
-subtitle: 2024 · Acorn ARM desktop
+subtitle: 2024 · RISC OS Open
+facts:
+  - Year: 2024
+  - Family: Acorn RISC OS
+  - Processor: ARM
+  - Memory: 128 MB
+  - System: RISC OS 5.30
+  - Programs: None
+  - Web browser: None
 hero: /posters/riscos/desktop.webp
 images:
   - src: /posters/riscos/desktop.webp
-    alt: RISC OS
-    caption: RISC OS.
+    alt: A dim amusement arcade with a row of old game machines and red stools
+    caption: An amusement arcade, standing in until we have a picture of RISC OS.
 ---
-## Origins
 
-Acorn developed RISC OS for its ARM-based Archimedes computers, releasing the named system in 1989 after the earlier Arthur environment. The operating system was designed alongside the first ARM processors, whose reduced instruction set emerged from Acorn’s search for an efficient successor to the 6502 — the chip this hall also exhibits in the BBC Micro, whose own operating system was the direct ancestor of RISC OS. RISC OS placed a graphical desktop, filing system, fonts, applications, and BASIC programming environment on machines that became especially prominent in British education.
+In September 1998 the British company Acorn had a new computer almost ready. It was called Phoebe, it had a bright yellow front, and it was going to run a new version of RISC OS, the operating system of Acorn's desktop computers. On the 15th a message went out to outside programmers: "She's alive!" The new circuit board had started up for the first time that morning. Two days later Acorn closed the whole division, and more than 70 people lost their jobs.
 
-Its interface developed conventions distinct from the Macintosh and Windows. Drives and running applications occupy an icon bar along the bottom of the screen; the pinboard supplies a backdrop for files and icons; applications are packaged as directories whose names begin with an exclamation mark; and a three-button mouse assigns Select, Menu, and Adjust consistent roles.
+No more than 300 Phoebes had been ordered, and the deposits were paid back. Only two were ever put together. Both are in museums, and the one in Cambridge still works.
 
-## Significance
+RISC OS carried on without Acorn. It's now open source, which means that anyone may read and change the program, and in April 2024 a group of 27 developers brought out version 5.30. You can run it on a Raspberry Pi Zero, a tiny computer that costs about 15 dollars, or buy it as a set of chips to plug into an Acorn from 1994. One of the faults they mended had been on the list since 2011.
 
-RISC OS is inseparable from the early history of ARM, an architecture that later spread through mobile and embedded computing worldwide. Yet the desktop is not merely a footnote to processor design. Applications such as Draw, Paint, Impression, and educational software supported a substantial culture of graphics, publishing, programming, and classroom use — by 1996, RISC OS had shipped on more than 500,000 machines.
-
-The system’s cooperative multitasking and single-user assumptions differ sharply from contemporary protected desktop operating systems. Those limitations coexist with a responsive, compact environment whose file and font technologies were sophisticated for their time.
-
-## What you're looking at
-
-RISC OS 5.30 is a 2024 release from RISC OS Open, with the icon bar, pinboard, Filer, !Draw, !Paint, StrongED, and NetSurf.
-
-The machine shown with it is the **Acorn Risc PC**, launched in April 1994 with a case built from stackable slices. The pairing is thirty years apart but real: RISC OS Open still publishes 5.30 for the Risc PC. This exhibit is a poster, with no live system behind it; when it did run here, it ran in RPCEmu, an emulator of the Risc PC.
-
-## Legacy
-
-RISC OS survives through RISC OS Open, commercial custodians, emulator users, and new ARM hardware. Its continuity connects Acorn classrooms directly to the architecture now inside billions of devices, while preserving an interface that followed its own logic. The system’s icon bar and application directories remain reminders that graphical desktops never had only one inevitable form.
+There's only this panel for version 5.30, but the Archimedes in this museum runs RISC OS from 1992, and you can use that.

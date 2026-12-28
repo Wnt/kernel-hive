@@ -215,7 +215,7 @@
       "Java 2D Demo",
       "dtterm"
     ],
-    "blurb": "HP's own Unix on HP's own processor, with the CDE desktop that HP, IBM and Sun shared. It browses the web of its day, prints to the HP printer in the hall and chats: say hello to HiveBot in Gaim. The coffee cup on the front panel starts a Java show.",
+    "blurb": "Sold to engineers in the car and aircraft industries. Here it has a web browser, a chat program and four desktops to switch between.",
     "notes": "You are root, without a password, and a reset undoes everything you do. Search in Mozilla opens the museum's old web pages; Print, or lp in the terminal, sends a page to the printer. For the desktop that came before CDE, see the HP with HP VUE."
   },
   "emulator": {

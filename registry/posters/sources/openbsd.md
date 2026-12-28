@@ -1,0 +1,14 @@
+# Sources: OpenBSD
+- Will shut down without funding "to keep the lights on"; electricity 20,000 dollars; machines in Canada: The Register, 17 Jan 2014, https://www.theregister.co.uk/2014/01/17/openbsd_money_appeal/
+- Mircea Popescu in the chat room, settled in less than four hours: https://i-programmer.info/news/136-open-source/6858-openbsd-appeals-for-funding.html
+- Paid in bitcoins: https://en.wikipedia.org/wiki/OpenBSD
+- Asked to resign from NetBSD on 20 December 1994, the reasons, "too much code to mention": https://mail-index.netbsd.org/netbsd-users/1994/12/23/0000.html
+- Begun in October 1995: https://www.linux.com/news/theo-de-raadt-gives-it-all-openbsd/
+- Code read file by file since the summer of 1996: https://www.openbsd.org/security.html
+- OpenSSH comes from the project: https://www.openssh.com/history.html
+- "watches what you do and reports to the Boss": https://man.openbsd.org/OpenBSD-7.9/xeyes.1
+- "exactly 46.144 unidentified bugs", and it draws the window frames: https://man.openbsd.org/OpenBSD-7.9/fvwm.1
+- Menu on the blue background, bitmap draws with squares, a window takes keys while the pointer is in it: spa/src/museum/manuals/openbsd.json
+- Calculator imitates the TI-30: https://man.openbsd.org/xcalc.1
+- Year of 7.9: https://www.openbsd.org/79.html ; processor, memory, programs: docs/guests/openbsd.md, registry/stations/openbsd.json
+- Card, "Only two remote holes in the default install, in a heck of a long time!": https://www.openbsd.org/
