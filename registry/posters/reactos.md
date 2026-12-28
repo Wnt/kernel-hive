@@ -12,8 +12,8 @@ facts:
 hero: /posters/reactos/desktop.webp
 images:
   - src: /posters/reactos/desktop.webp
-    alt: A plain blue desktop with an empty Notepad window, a Start button, and small text at the lower right
-    caption: The text at the lower right names the version of Windows that ReactOS tells programs it is.
+    alt: A plain blue desktop with a column of icons on the left and an empty Notepad window
+    caption: The Start button and the icons look like those of Windows 2000. The lines at the bottom right say that this is ReactOS 0.4.14 and that it tells programs it's Windows NT 5.2.
 ---
 
 ReactOS looks like Windows and is meant to run the same programs, but none of Microsoft's code is in it. People have been writing it from scratch since the 1990s, and they give it away free.
