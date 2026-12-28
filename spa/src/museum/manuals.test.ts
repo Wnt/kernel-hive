@@ -38,7 +38,6 @@ const OLD = new Set<string>([
   'perq',
   'sculpt',
   'svi328',
-  'svi328cpm',
   'svi728',
   'templeos',
   'ubuntu',
