@@ -184,8 +184,8 @@
     "touch": false,
     "resetMode": "relaunch",
     "snapshot": null,
-    "mouse": "PASS on the development Mac 2026-12-28, over mamectl/1: links of the guide and of web pages. Not yet tried from a browser.",
-    "keyboard": "PASS on the development Mac 2026-12-28: commands, Lisp forms and the editor. Not yet tried from a browser.",
+    "mouse": "PASS on the development Mac 2026-12-28, over mamectl/1: links of the guide and of web pages. PASS from a browser on labhost, to the pixel.",
+    "keyboard": "PASS on the development Mac 2026-12-28: commands, Lisp forms and the editor. PASS from a browser on labhost, and every key of the drawn keyboard.",
     "fixture": "Genera 8.3 at Dynamic Lisp Listener 1 with the museum's guide page, 1024x846, black and white"
   },
   "migrationExceptions": [],
@@ -210,7 +210,7 @@
   },
   "listing": {
     "state": "hidden",
-    "reason": "New on 28 December 2026. It waits for the test on labhost and in a browser; drop this block to announce it.",
+    "reason": "New on 28 December 2026. Tried on labhost and in a browser; drop this block to announce it.",
     "since": "2026-12-28"
   }
 }

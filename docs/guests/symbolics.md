@@ -93,8 +93,10 @@ A clone in a sandbox, by the branch's own launcher, held to one core at nice 19,
 | lamps, 8 s | idle: `run` lit, `u0` blinks twice a second, `u1`, `fault` and the network dark. While a page is fetched `u1`, `rcv` and `xmt` flicker |
 | web page, manual, print | work ([`STATION-symbolics.md`](../lab/retronet/STATION-symbolics.md)) |
 
-Shipped binaries: `ivory-xl1200` `28fe7934f95adfc5efa14be1538e5586993c5954a000487239d6499476b610f0`,
-`libivory_core.so` `e4cb2bc81f067e212d5c58fbd78c7e30603b041fc7af9c39c016944295c788d5`; `golden.snap`
+Shipped binaries: `ivory-xl1200` `5f2ec3a9289f90e6e37182180dd4d60dde92a4801c5b7c3437db009f16eeb728`,
+`libivory_core.so` `2376cd4735b2d42c16659b19ab59e7763e6cd5b3178489fdcedebcac7a4bbd12`; `golden.snap`
 `0b344a4ce88826d85b16009e70f0f643586f79357613259f2c38686e83e11958`.
 
-Not tried yet: a browser, sound through the daemon, the drawn keyboard on the machine.
+In a browser on 28 December 2026: the picture, the pointer to the pixel, the beep, the lamps, Restore, and the drawn keyboard.
+`(read-char)` in the Listener named each of its 65 keys that make a character, alone and with Shift, then the modifiers of
+both sides. Caps Lock and Mode Lock stay down until the next press, as on the real keyboard. Local has nothing to do here.
