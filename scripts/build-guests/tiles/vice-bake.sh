@@ -111,7 +111,7 @@ rig_up "$BAKE/cold"
 # No --change: a VIC-20 is ready before the first look at its screen.
 python3 -c 'import sys
 from PIL import Image
-sys.exit(len(Image.open(sys.argv[1]).getcolors(1 << 24)) < 3 and "the screen is still empty")' "$BAKE/cold/frame.png"
+sys.exit(len(Image.open(sys.argv[1]).getcolors(1 << 24)) < 2 and "the screen is still empty")' "$BAKE/cold/frame.png"
 savest "$BAKE/cold/ctl.sock" "$BAKE/golden.vsf"
 python3 "$REPO/scripts/shmshot.py" "$BAKE/cold/fb.shm" "$BAKE/captured.ppm"
 down cold

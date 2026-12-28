@@ -62,18 +62,24 @@ export class Touch {
     return node ? [node] : [];
   }
 
+  /** Hears with it what each machine says of its lamps (useDriveSound.ts). */
+  onTell: ((station: string, words: LampWords | null) => void) | null = null;
+
   /** What the machine says of its lamps and drives; null when nobody listens to it any more. */
   tell(part: number, station: string, words: LampWords | null) {
+    this.onTell?.(station, words);
     const machine = this.find(part, station);
     if (machine && this.exact.tell(machine, words)) this.redraw();
   }
 
-  /** How far away a machine is, and how much to the right of where one looks, from -1 to 1. */
-  toMachine(part: number, station: string): { far: number; right: number } | null {
+  /** How far away a machine is, or its drive with that lamp, and how much to the right of where one looks, from -1 to 1. */
+  toMachine(part: number, station: string, lamp?: string): { far: number; right: number } | null {
     const machine = this.find(part, station);
     if (!machine) return null;
+    // A drive is where its lamp is.
+    const node = lamp === undefined ? null : this.exact.model(machine)?.getObjectByName(`lamp_${lamp}`);
     const { origin, direction } = this.ray(null);
-    const way = machine.holder.getWorldPosition(new Vector3()).sub(origin);
+    const way = (node ?? machine.holder).getWorldPosition(new Vector3()).sub(origin);
     const right = new Vector3(-direction.z, 0, direction.x).normalize();
     return { far: way.length(), right: way.normalize().dot(right) };
   }

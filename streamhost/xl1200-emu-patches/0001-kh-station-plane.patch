@@ -1,0 +1,1056 @@
+diff --git a/emu/Makefile b/emu/Makefile
+index d1cf0b7..10861cb 100644
+--- a/emu/Makefile
++++ b/emu/Makefile
+@@ -264,6 +264,7 @@ SHELL_SRCS := \
+ 	$(SRC_DIR)/shell/emu_ipc.c \
+ 	$(EMU_SCRIPT_SRCS) \
+ 	$(SRC_DIR)/shell/serial_host.c \
++	$(SRC_DIR)/shell/kh_plane.c \
+ 	$(SRC_DIR)/shell/pv_rpc_host.c \
+ 	$(SRC_DIR)/shell/snapshot.c \
+ 	$(SRC_DIR)/shell/bug_report.c \
+diff --git a/emu/include/ivory_emu.h b/emu/include/ivory_emu.h
+index 28576c9..82be1f5 100644
+--- a/emu/include/ivory_emu.h
++++ b/emu/include/ivory_emu.h
+@@ -670,6 +670,11 @@ void        vme_bus_raise_slave_irq(VmeBus *bus);
+ uint32_t    vme_bus_pending_merlin_irqs(const VmeBus *bus);
+ void        vme_bus_refresh_irqs(MerlinBoard *board);
+ void        vme_bus_notify_irq_change(MerlinBoard *board);
++
++/* Bus-bridge registers (VIC068 interrupt masks and address modes) for snapshots. */
++#define VME_BUS_SNAP_BYTES 280U
++void vme_bus_save_bridge(const VmeBus *bus, uint8_t *buf);
++void vme_bus_load_bridge(VmeBus *bus, const uint8_t *buf);
+ void        vme_bus_rebind_ops(VmeBus *bus);
+ uint32_t    vme_bus_shuffle32(uint32_t val, uint32_t mode);
+ 
+diff --git a/emu/include/kh_plane.h b/emu/include/kh_plane.h
+new file mode 100644
+index 0000000..1c42dd4
+--- /dev/null
++++ b/emu/include/kh_plane.h
+@@ -0,0 +1,31 @@
++/*
++ * SPDX-License-Identifier: MIT
++ *
++ * kh_plane.h — Kernel Hive station plane (frame publisher + control socket)
++ *
++ * Everything here is gated on environment variables. With none of them set the
++ * emulator behaves exactly as upstream.
++ *
++ *   KH_SHM_PATH    file to publish finished frames into (IFB1 layout)
++ *   KH_CTL_SOCK    AF_UNIX path to serve the mamectl/1 line protocol on
++ *   KH_STATE_DIR   directory SAVEST/LOADST <name> resolve <name>.snap in
++ *   KH_AUDIO_FIFO  existing FIFO to write 48 kHz s16le stereo into
++ */
++#ifndef KH_PLANE_H
++#define KH_PLANE_H
++
++#include "ivory_core_api.h"
++#include "ivory_shell.h"
++
++typedef struct KhPlane KhPlane;
++
++/* NULL when no KH_* variable is set, or (with *failed) on a setup error. */
++KhPlane *kh_plane_open(bool *failed);
++void     kh_plane_close(KhPlane *kp);
++
++/* Call with the machine state locked. Returns true when guest input was
++ * injected or the machine state was replaced, so the CPU thread is woken. */
++bool     kh_plane_poll(KhPlane *kp, DebugCtlServer *dbg, const IvoryCoreApi *api,
++                       IvoryCpu *cpu, MerlinBoard *board, IvoryMem *mem);
++
++#endif /* KH_PLANE_H */
+diff --git a/emu/src/shell/core_loader.c b/emu/src/shell/core_loader.c
+index f658090..b0f4b3e 100644
+--- a/emu/src/shell/core_loader.c
++++ b/emu/src/shell/core_loader.c
+@@ -250,6 +250,13 @@ IvoryStatus ivory_core_loader_open(IvoryCoreLoader *loader, const char *so_path,
+     return ivory_core_loader_reload(loader, so_path, err_buf, err_cap);
+ }
+ 
++/* Removes the private copy of the core, but not the core itself when that was loaded in place. */
++static void drop_copy(const char *copy, const char *source) {
++    if (strcmp(copy, source) != 0) {
++        (void)emu_unlink_file(copy);
++    }
++}
++
+ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+                                              const char *so_path_or_null,
+                                              const MerlinBoard *board_or_null,
+@@ -290,7 +297,12 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+         return IVORY_ERR_INVALID_ARG;
+     }
+ 
+-    if (!copy_core_file(resolved_src, tmp_path, err_buf, err_cap)) {
++    /* A station runs where nothing under the temporary directory may be executed, and never reloads its core. */
++    bool in_place = getenv("KH_CTL_SOCK") != NULL;
++    if (in_place) {
++        snprintf(tmp_path, sizeof(tmp_path), "%s", resolved_src);
++    }
++    if (!in_place && !copy_core_file(resolved_src, tmp_path, err_buf, err_cap)) {
+         return IVORY_ERR_IO;
+     }
+ 
+@@ -299,7 +311,7 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+         char derr[256];
+         emu_dlerror_str(derr, sizeof(derr));
+         set_err(err_buf, err_cap, "emu_dlopen('%s') failed: %s", resolved_src, derr);
+-        (void)emu_unlink_file(tmp_path);
++        drop_copy(tmp_path, resolved_src);
+         return IVORY_ERR_IO;
+     }
+ 
+@@ -313,14 +325,14 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+         emu_dlerror_str(derr, sizeof(derr));
+         set_err(err_buf, err_cap, "emu_dlsym('ivory_core_get_api') failed: %s", derr);
+         emu_dlclose(handle);
+-        (void)emu_unlink_file(tmp_path);
++        drop_copy(tmp_path, resolved_src);
+         return IVORY_ERR_BAD_FORMAT;
+     }
+ 
+     const IvoryCoreApi *new_api = sym.fn();
+     if (!validate_core_api(new_api, err_buf, err_cap)) {
+         emu_dlclose(handle);
+-        (void)emu_unlink_file(tmp_path);
++        drop_copy(tmp_path, resolved_src);
+         return IVORY_ERR_BAD_FORMAT;
+     }
+ 
+@@ -335,7 +347,7 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+                         "FrameThrower ctx mismatch (live v%u/%uB vs new v%u/%uB); reload aborted",
+                         live_ver, live_size, new_api->ft_ctx_version, new_api->ft_ctx_size);
+                 emu_dlclose(handle);
+-                (void)emu_unlink_file(tmp_path);
++                drop_copy(tmp_path, resolved_src);
+                 return IVORY_ERR_BAD_FORMAT;
+             }
+         }
+@@ -348,7 +360,7 @@ IvoryStatus ivory_core_loader_reload_checked(IvoryCoreLoader *loader,
+         loader->dl_handle = NULL;
+     }
+     if (loader->active_tmp_path[0] != '\0') {
+-        (void)emu_unlink_file(loader->active_tmp_path);
++        drop_copy(loader->active_tmp_path, loader->source_path);
+         loader->active_tmp_path[0] = '\0';
+     }
+ 
+@@ -378,7 +390,7 @@ void ivory_core_loader_close(IvoryCoreLoader *loader) {
+         emu_dlclose(loader->dl_handle);
+     }
+     if (loader->active_tmp_path[0] != '\0') {
+-        (void)emu_unlink_file(loader->active_tmp_path);
++        drop_copy(loader->active_tmp_path, loader->source_path);
+     }
+     memset(loader, 0, sizeof(*loader));
+ }
+diff --git a/emu/src/shell/kh_plane.c b/emu/src/shell/kh_plane.c
+new file mode 100644
+index 0000000..e9f985c
+--- /dev/null
++++ b/emu/src/shell/kh_plane.c
+@@ -0,0 +1,757 @@
++/*
++ * SPDX-License-Identifier: MIT
++ *
++ * kh_plane.c — Kernel Hive station plane. See include/kh_plane.h.
++ *
++ * Frames: the 1024x846 window of the console that the glass shows is copied out
++ * of the 1-bpp VRAM into a file mapping, under a seqlock, only when it changed.
++ * Pixels are plain black and white; no display effect is applied.
++ *
++ * Input: absolute pointer through the IVPV card, keys by Symbolics key name.
++ */
++
++#include "kh_plane.h"
++
++#include "emu_ipc.h"
++#include "emu_os.h"
++#include "ivory_audio.h"
++#include "ivory_snapshot.h"
++
++#ifdef _WIN32
++KhPlane *kh_plane_open(bool *failed) { *failed = false; return NULL; }
++void kh_plane_close(KhPlane *kp) { (void)kp; }
++bool kh_plane_poll(KhPlane *kp, DebugCtlServer *dbg, const IvoryCoreApi *api,
++                   IvoryCpu *cpu, MerlinBoard *board, IvoryMem *mem) {
++    (void)kp; (void)dbg; (void)api; (void)cpu; (void)board; (void)mem;
++    return false;
++}
++#else
++
++#include <ctype.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <inttypes.h>
++#include <signal.h>
++#include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++#define KH_W           XL1200_OVERSCAN_TRIM_W
++#define KH_H           XL1200_OVERSCAN_TRIM_H
++#define KH_X0          XL1200_OVERSCAN_TRIM_X
++#define KH_Y0          XL1200_OVERSCAN_TRIM_Y
++#define KH_ROW_WORDS   (KH_W / 32U)
++#define KH_HDR         64U
++#define KH_MAGIC       UINT32_C(0x31424649) /* 'IFB1' */
++#define KH_MAP_BYTES   (KH_HDR + (size_t)KH_W * KH_H * 4U)
++#define KH_FRAME_NS    UINT64_C(16000000)
++#define KH_LAMP_NS     UINT64_C(100000000)
++#define KH_LAMPS       9U
++
++#define KH_VC_BLACK    UINT32_C(0x04)
++#define KH_VC_ENABLE   UINT32_C(0x02)
++
++#define KH_MAX_CLIENTS 4U
++#define KH_LINE_CAP    256U
++#define KH_MAX_HELD    16U
++#define KH_NAME_CAP    16U
++
++#define KH_BTN_LEFT    0x1U
++#define KH_BTN_MIDDLE  0x2U
++#define KH_BTN_RIGHT   0x4U
++
++typedef struct KhClient {
++    EmuEndpoint ep;
++    char        line[KH_LINE_CAP];
++    size_t      len;
++    bool        overflow;
++    char        held[KH_MAX_HELD][KH_NAME_CAP];
++    uint8_t     buttons;
++    bool        lamps; /* wants to hear of them */
++} KhClient;
++
++struct KhPlane {
++    /* frame publisher */
++    uint8_t *map;
++    uint64_t seq;
++    uint64_t next_frame_ns;
++    uint64_t frames;
++    bool     force;
++    uint32_t shadow[KH_H][KH_ROW_WORDS]; /* 1 = white */
++
++    /* control socket */
++    EmuLocalServer srv;
++    KhClient       clients[KH_MAX_CLIENTS];
++    uint32_t       ptr_x, ptr_y;
++    uint8_t        buttons;
++    uint64_t       verbs, errors, life;
++
++    /* lamps, a bit each in the order of k_lamps */
++    uint32_t lit;
++    uint64_t eth_seen[3];
++    uint64_t next_lamp_ns;
++
++    /* snapshots */
++    char state_dir[384];
++
++    /* audio */
++    char     fifo_path[384];
++    int      fifo_fd;
++    uint64_t audio_last_ns;
++    uint64_t audio_retry_ns;
++};
++
++typedef struct KhCtx {
++    DebugCtlServer     *dbg;
++    const IvoryCoreApi *api;
++    IvoryCpu           *cpu;
++    MerlinBoard        *board;
++    IvoryMem           *mem;
++    bool                injected;
++} KhCtx;
++
++/* ---- frames -------------------------------------------------------------- */
++
++static bool kh_shm_open(KhPlane *kp, const char *path) {
++    int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
++    if (fd < 0) {
++        fprintf(stderr, "[kh] cannot open %s: %s\n", path, strerror(errno));
++        return false;
++    }
++    if (ftruncate(fd, (off_t)KH_MAP_BYTES) != 0) {
++        fprintf(stderr, "[kh] cannot size %s: %s\n", path, strerror(errno));
++        close(fd);
++        return false;
++    }
++    void *m = mmap(NULL, KH_MAP_BYTES, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++    close(fd);
++    if (m == MAP_FAILED) {
++        fprintf(stderr, "[kh] cannot map %s: %s\n", path, strerror(errno));
++        return false;
++    }
++    kp->map = (uint8_t *)m;
++    /* Continue an earlier process's sequence, so a reader that kept the mapping
++     * across a restart sees a new number and not a frozen one. */
++    uint64_t old = 0U;
++    memcpy(&old, kp->map + 24, sizeof(old));
++    kp->seq = (old + 1U) & ~UINT64_C(1);
++    kp->force = true;
++    return true;
++}
++
++static void kh_store_seq(KhPlane *kp, uint64_t v) {
++    __atomic_store_n((uint64_t *)(void *)(kp->map + 24), v, __ATOMIC_RELEASE);
++}
++
++static void kh_publish(KhPlane *kp, const Xl1200Console *con, const IvoryMem *mem) {
++    const uint32_t stride = con->words_per_line != 0U ? con->words_per_line
++                                                      : XL1200_CONSOLE_WORDS_PER_LINE;
++    const bool lit = (con->video_ctrl & KH_VC_ENABLE) != 0U &&
++                     (con->video_ctrl & KH_VC_BLACK) == 0U && mem->vram != NULL;
++    const uint32_t inv = (con->video_ctrl & 1U) == 0U ? UINT32_MAX : 0U;
++    uint32_t x0 = KH_ROW_WORDS, x1 = 0U, y0 = KH_H, y1 = 0U;
++
++    for (uint32_t y = 0U; y < KH_H; y++) {
++        const IvoryWord *src = lit ? &mem->vram[(size_t)(KH_Y0 + y) * stride + (KH_X0 >> 5)]
++                                   : NULL;
++        for (uint32_t w = 0U; w < KH_ROW_WORDS; w++) {
++            uint32_t v = 0U;
++            if (src != NULL) {
++                const uint32_t sh = KH_X0 & 31U;
++                v = (uint32_t)src[w].q.pointer >> sh;
++                if (sh != 0U) {
++                    v |= (uint32_t)src[w + 1U].q.pointer << (32U - sh);
++                }
++                v ^= inv;
++            }
++            if (kp->force || v != kp->shadow[y][w]) {
++                kp->shadow[y][w] = v;
++                if (w < x0) { x0 = w; }
++                if (w + 1U > x1) { x1 = w + 1U; }
++                if (y < y0) { y0 = y; }
++                y1 = y + 1U;
++            }
++        }
++    }
++    if (y0 >= y1) {
++        return;
++    }
++
++    kh_store_seq(kp, kp->seq + 1U);
++    __atomic_thread_fence(__ATOMIC_SEQ_CST);
++    const uint32_t head[6] = { KH_MAGIC, 1U, KH_W, KH_H, KH_W * 4U, 32U };
++    const uint32_t dirty[4] = { x0 * 32U, y0, x1 * 32U, y1 };
++    memcpy(kp->map, head, sizeof(head));
++    memcpy(kp->map + 32, dirty, sizeof(dirty));
++    for (uint32_t y = y0; y < y1; y++) {
++        uint32_t *dst = (uint32_t *)(void *)(kp->map + KH_HDR) + (size_t)y * KH_W + x0 * 32U;
++        for (uint32_t w = x0; w < x1; w++) {
++            const uint32_t v = kp->shadow[y][w];
++            for (uint32_t b = 0U; b < 32U; b++) {
++                *dst++ = ((v >> b) & 1U) != 0U ? UINT32_C(0xFFFFFFFF) : UINT32_C(0xFF000000);
++            }
++        }
++    }
++    kp->seq += 2U;
++    kh_store_seq(kp, kp->seq);
++    kp->force = false;
++    kp->frames++;
++}
++
++/* ---- guest input --------------------------------------------------------- */
++
++static void kh_pointer(KhPlane *kp, KhCtx *cx) {
++    if (cx->api->vme_ivpv_push_mouse_abs == NULL) {
++        return;
++    }
++    cx->api->vme_ivpv_push_mouse_abs(cx->board, 0U, (uint16_t)(KH_X0 + kp->ptr_x),
++                                     (uint16_t)(KH_Y0 + kp->ptr_y), true, kp->buttons, 0);
++    cx->injected = true;
++}
++
++static bool kh_push(KhCtx *cx, const char *name, bool down) {
++    if (!cx->api->console_hw_push_named_key(&cx->board->console, name, down, !down)) {
++        return false;
++    }
++    cx->board->dma_service_pending |= 0x01U;
++    cx->injected = true;
++    return true;
++}
++
++static int kh_held_slot(const KhClient *c, const char *name) {
++    for (uint32_t i = 0U; i < KH_MAX_HELD; i++) {
++        if (strcmp(c->held[i], name) == 0) {
++            return (int)i;
++        }
++    }
++    return -1;
++}
++
++static bool kh_is_held(const KhPlane *kp, const char *name) {
++    for (uint32_t i = 0U; i < KH_MAX_CLIENTS; i++) {
++        if (kh_held_slot(&kp->clients[i], name) >= 0) {
++            return true;
++        }
++    }
++    return false;
++}
++
++/* The three US keys with [ { ] } \ | on them. A Symbolics keyboard has the same
++ * characters on other keys, some of them on the other side of Shift, so these
++ * fields name the US key and the character is what is kept. Shift is put right
++ * for the one key press and then put back as the visitor holds it. */
++static bool kh_key(const KhPlane *kp, KhCtx *cx, const char *name, bool down) {
++    static const struct {
++        const char *us;
++        const char *plain;     /* Symbolics key without Shift held */
++        bool        plain_shift;
++        const char *shifted;   /* Symbolics key with Shift held */
++        bool        shifted_shift;
++    } k_us[3] = {
++        { "us-lbracket",  "(",  true,  "\\", true  },
++        { "us-rbracket",  ")",  true,  "|",  true  },
++        { "us-backslash", "\\", false, "|",  false }
++    };
++    /* A Symbolics keyboard has no arrows. The editor and the Listener move with
++     * these chords; the modifier is held for the one key press only. */
++    static const struct { const char *us; const char *mod; const char *key; } k_move[5] = {
++        { "us-left", "lctrl", "b" }, { "us-right", "lctrl", "f" }, { "us-up", "lctrl", "p" },
++        { "us-down", "lctrl", "n" }, { "us-pageup", "lmeta", "scroll" }
++    };
++    for (uint32_t i = 0U; i < 5U; i++) {
++        if (strcmp(name, k_move[i].us) == 0) {
++            const bool held = kh_is_held(kp, k_move[i].mod);
++            if (!down) {
++                return kh_push(cx, k_move[i].key, false);
++            }
++            return (held || kh_push(cx, k_move[i].mod, true)) && kh_push(cx, k_move[i].key, true) &&
++                   (held || kh_push(cx, k_move[i].mod, false));
++        }
++    }
++    const bool l = kh_is_held(kp, "lshift");
++    const bool r = kh_is_held(kp, "rshift");
++    for (uint32_t i = 0U; i < 3U; i++) {
++        if (strcmp(name, k_us[i].us) != 0) {
++            continue;
++        }
++        if (!down) {
++            /* Shift may have changed since the press; an extra release is harmless. */
++            return kh_push(cx, k_us[i].plain, false) && kh_push(cx, k_us[i].shifted, false);
++        }
++        const char *key = (l || r) ? k_us[i].shifted : k_us[i].plain;
++        const bool want = (l || r) ? k_us[i].shifted_shift : k_us[i].plain_shift;
++        if (want && !l && !r) {
++            return kh_push(cx, "lshift", true) && kh_push(cx, key, true) &&
++                   kh_push(cx, "lshift", false);
++        }
++        if (!want && (l || r)) {
++            return (!l || kh_push(cx, "lshift", false)) && (!r || kh_push(cx, "rshift", false)) &&
++                   kh_push(cx, key, true) &&
++                   (!l || kh_push(cx, "lshift", true)) && (!r || kh_push(cx, "rshift", true));
++        }
++        return kh_push(cx, key, true);
++    }
++    return kh_push(cx, name, down);
++}
++
++static uint8_t kh_all_buttons(const KhPlane *kp) {
++    uint8_t m = 0U;
++    for (uint32_t i = 0U; i < KH_MAX_CLIENTS; i++) {
++        m |= kp->clients[i].buttons;
++    }
++    return m;
++}
++
++/* A client that goes away must not leave a key or a button stuck down. */
++static void kh_drop_client(KhPlane *kp, KhCtx *cx, KhClient *c) {
++    for (uint32_t i = 0U; i < KH_MAX_HELD; i++) {
++        if (c->held[i][0] != '\0') {
++            (void)kh_key(kp, cx, c->held[i], false);
++        }
++    }
++    emu_ipc_endpoint_close(&c->ep);
++    memset(c, 0, sizeof(*c));
++    emu_ipc_endpoint_init(&c->ep);
++    const uint8_t b = kh_all_buttons(kp);
++    if (b != kp->buttons) {
++        kp->buttons = b;
++        kh_pointer(kp, cx);
++    }
++}
++
++/* ---- snapshots ----------------------------------------------------------- */
++
++static bool kh_state_path(const KhPlane *kp, const char *name, char *out, size_t cap) {
++    if (kp->state_dir[0] == '\0' || name[0] == '\0' || strlen(name) > 48U) {
++        return false;
++    }
++    for (const char *p = name; *p != '\0'; p++) {
++        if (!isalnum((unsigned char)*p) && *p != '-' && *p != '_') {
++            return false;
++        }
++    }
++    return snprintf(out, cap, "%s/%s.snap", kp->state_dir, name) < (int)cap;
++}
++
++static IvoryStatus kh_save(KhCtx *cx, const char *path) {
++    char tmp[512];
++    if (snprintf(tmp, sizeof(tmp), "%s.tmp", path) >= (int)sizeof(tmp)) {
++        return IVORY_ERR_INVALID_ARG;
++    }
++    IvoryStatus st = ivory_snap_save_file(tmp, cx->cpu, cx->mem, cx->board,
++                                          cx->dbg->ckpts, cx->api);
++    if (st != IVORY_OK) {
++        (void)unlink(tmp);
++        return st;
++    }
++    return rename(tmp, path) == 0 ? IVORY_OK : IVORY_ERR_IO;
++}
++
++static IvoryStatus kh_load(KhPlane *kp, KhCtx *cx, const char *path) {
++    DebugCtlServer *dbg = cx->dbg;
++    IvoryStatus st = ivory_snap_load_file(path, cx->cpu, cx->mem, cx->board, dbg->ckpts, cx->api);
++    if (st != IVORY_OK) {
++        return st;
++    }
++    cx->api->ivory_mem_watch_clear_hit(cx->mem);
++    dbg->paused = false;
++    dbg->break_hit = false;
++    cx->cpu->external_clock = dbg->realtime_clock;
++    debug_ctl_clock_reset_anchor(dbg);
++    cx->board->console.cpu_halted = cx->cpu->halted;
++    cx->board->console.cpu_paused = false;
++    if (dbg->audio_host != NULL) {
++        Xl1200Audio *audio = (Xl1200Audio *)dbg->audio_host;
++        sdl_audio_set_clock_source(audio, &cx->cpu->microsecond_clock);
++        Xl1200AudioCallback acb;
++        sdl_audio_fill_callback(audio, &acb);
++        merlin_set_audio_callback(cx->board, &acb);
++        sdl_audio_set_silenced(audio, cx->cpu->halted);
++    }
++    /* The restored guest has no key or button down. */
++    for (uint32_t i = 0U; i < KH_MAX_CLIENTS; i++) {
++        memset(kp->clients[i].held, 0, sizeof(kp->clients[i].held));
++        kp->clients[i].buttons = 0U;
++    }
++    kp->buttons = 0U;
++    kp->force = true;
++    cx->injected = true;
++    return IVORY_OK;
++}
++
++/* ---- mamectl/1 ----------------------------------------------------------- */
++
++static bool kh_send(KhClient *c, const char *fmt, ...) {
++    char buf[512];
++    va_list ap;
++    va_start(ap, fmt);
++    int n = vsnprintf(buf, sizeof(buf), fmt, ap);
++    va_end(ap);
++    if (n < 0 || n >= (int)sizeof(buf)) {
++        return false;
++    }
++    /* A reader that has stopped reading is dropped, never waited for. */
++    return emu_ipc_write_nonblock(&c->ep, buf, (size_t)n) == n;
++}
++
++/* The lights on the boards at the rear, as render_status_bar_snap() has them: four
++ * bits that Lisp writes, two that show a supply, three for the Ethernet. */
++static const char *const k_lamps[KH_LAMPS] = {
++    "u0", "u1", "run", "fault", "12v", "scsi", "rcv", "cd", "xmt"
++};
++
++static bool kh_say_lamps(KhClient *c, uint32_t lit, uint32_t which) {
++    for (uint32_t i = 0U; i < KH_LAMPS; i++) {
++        if (((which >> i) & 1U) != 0U &&
++            !kh_send(c, "EV LAMP %s %u\n", k_lamps[i], (lit >> i) & 1U)) {
++            return false;
++        }
++    }
++    return true;
++}
++
++static uint32_t kh_look_at_lamps(KhPlane *kp, const MerlinBoard *board) {
++    const uint64_t eth[3] = { board->eth.rx_packets, board->eth.cd_events, board->eth.tx_packets };
++    uint32_t lit = (board->leds & 0xFU) | 0x30U;
++    for (uint32_t i = 0U; i < 3U; i++) {
++        if (eth[i] != kp->eth_seen[i]) {
++            lit |= 0x40U << i;
++        }
++        kp->eth_seen[i] = eth[i];
++    }
++    return lit;
++}
++
++static uint8_t kh_button_bit(char digit) {
++    switch (digit) {
++    case '1': return KH_BTN_LEFT;
++    case '2': return KH_BTN_RIGHT;
++    case '3': return KH_BTN_MIDDLE;
++    default:  return 0U;
++    }
++}
++
++static bool kh_verb(KhPlane *kp, KhCtx *cx, KhClient *c, char *line) {
++    char *save = NULL;
++    const char *seq = strtok_r(line, " \t\r", &save);
++    if (seq == NULL) {
++        return true;
++    }
++    const char *verb = strtok_r(NULL, " \t\r", &save);
++    const bool quiet = strcmp(seq, "-") == 0;
++    const char *err = NULL;
++    char data[320] = "";
++
++    kp->verbs++;
++    if (!quiet && strspn(seq, "0123456789") != strlen(seq)) {
++        kp->errors++;
++        return kh_send(c, "0 ERR badline no sequence number\n");
++    }
++    if (verb == NULL) {
++        err = "badline no verb";
++    } else if (strcmp(verb, "MOVEA") == 0) {
++        const char *sx = strtok_r(NULL, " \t\r", &save);
++        const char *sy = strtok_r(NULL, " \t\r", &save);
++        char *ex = NULL, *ey = NULL;
++        long x = sx ? strtol(sx, &ex, 10) : 0;
++        long y = sy ? strtol(sy, &ey, 10) : 0;
++        if (sx == NULL || sy == NULL || *ex != '\0' || *ey != '\0') {
++            err = "badarg MOVEA x y";
++        } else {
++            kp->ptr_x = x < 0 ? 0U : x >= (long)KH_W ? KH_W - 1U : (uint32_t)x;
++            kp->ptr_y = y < 0 ? 0U : y >= (long)KH_H ? KH_H - 1U : (uint32_t)y;
++            kh_pointer(kp, cx);
++        }
++    } else if (strncmp(verb, "DOWN", 4) == 0 || strncmp(verb, "UP", 2) == 0) {
++        const bool down = verb[0] == 'D';
++        const char *digit = verb + (down ? 4 : 2);
++        const uint8_t bit = digit[0] != '\0' && digit[1] == '\0' ? kh_button_bit(digit[0]) : 0U;
++        if (bit == 0U) {
++            err = "badverb no such button";
++        } else {
++            c->buttons = down ? (uint8_t)(c->buttons | bit) : (uint8_t)(c->buttons & ~bit);
++            const uint8_t all = kh_all_buttons(kp);
++            if (all != kp->buttons) {
++                kp->buttons = all;
++                kh_pointer(kp, cx);
++            }
++        }
++    } else if (strcmp(verb, "KEY") == 0) {
++        const char *st = strtok_r(NULL, " \t\r", &save);
++        const char *port = strtok_r(NULL, " \t\r", &save);
++        const char *name = strtok_r(NULL, " \t\r", &save);
++        if (st == NULL || port == NULL || name == NULL || (st[0] != '0' && st[0] != '1') ||
++            st[1] != '\0' || strlen(name) >= KH_NAME_CAP) {
++            err = "badarg KEY 0|1 port name";
++        } else if (strcmp(port, "kbd") != 0) {
++            err = "noport kbd is the only port";
++        } else {
++            const bool down = st[0] == '1';
++            int slot = kh_held_slot(c, name);
++            if (down && slot < 0) {
++                slot = kh_held_slot(c, "");
++                if (slot < 0) {
++                    err = "busy too many keys down";
++                } else if (!kh_key(kp, cx, name, true)) {
++                    err = "badarg no such key";
++                } else {
++                    snprintf(c->held[slot], KH_NAME_CAP, "%s", name);
++                }
++            } else if (!down && slot >= 0) {
++                (void)kh_key(kp, cx, name, false);
++                c->held[slot][0] = '\0';
++            }
++            /* A repeated down or an up of a key that is up changes nothing. */
++        }
++    } else if (strcmp(verb, "PING") == 0 || strcmp(verb, "SYNC") == 0) {
++        /* Verbs apply in order, so the reply itself is the answer. */
++    } else if (strcmp(verb, "LAMPS") == 0) {
++        c->lamps = kh_say_lamps(c, kp->lit, UINT32_MAX);
++    } else if (strcmp(verb, "CUR") == 0) {
++        snprintf(data, sizeof(data), " x=%u y=%u btn=%u", kp->ptr_x, kp->ptr_y, kp->buttons);
++    } else if (strcmp(verb, "STAT") == 0) {
++        snprintf(data, sizeof(data),
++                 " verbs=%" PRIu64 " errors=%" PRIu64 " life=%" PRIu64 " frames=%" PRIu64
++                 " seq=%" PRIu64 " instr=%" PRIu64 " halted=%d",
++                 kp->verbs, kp->errors, kp->life, kp->frames, kp->seq,
++                 cx->cpu->instr_count, cx->cpu->halted ? 1 : 0);
++    } else if (strcmp(verb, "FBSYNC") == 0) {
++        kp->force = true;
++        if (kp->map != NULL) {
++            kh_publish(kp, &cx->board->console, cx->mem);
++        }
++    } else if (strcmp(verb, "SAVEST") == 0 || strcmp(verb, "LOADST") == 0) {
++        const char *name = strtok_r(NULL, " \t\r", &save);
++        char path[512];
++        if (name == NULL || !kh_state_path(kp, name, path, sizeof(path))) {
++            err = "badarg state name";
++        } else {
++            const bool load = verb[0] == 'L';
++            const uint64_t t0 = emu_mono_ns();
++            const IvoryStatus rc = load ? kh_load(kp, cx, path) : kh_save(cx, path);
++            if (rc != IVORY_OK) {
++                fprintf(stderr, "[kh] %s %s failed: status %d\n", verb, path, (int)rc);
++                err = "unsupported snapshot refused";
++            } else {
++                if (load && kp->map != NULL) {
++                    kh_publish(kp, &cx->board->console, cx->mem);
++                }
++                kp->life++;
++                snprintf(data, sizeof(data), " ms=%" PRIu64,
++                         (emu_mono_ns() - t0) / UINT64_C(1000000));
++            }
++        }
++    } else {
++        err = "badverb not served here";
++    }
++
++    if (err != NULL) {
++        kp->errors++;
++    }
++    if (quiet) {
++        return true;
++    }
++    return err != NULL ? kh_send(c, "%s ERR %s\n", seq, err)
++                       : kh_send(c, "%s OK%s\n", seq, data);
++}
++
++static void kh_serve(KhPlane *kp, KhCtx *cx) {
++    EmuEndpoint ep;
++    emu_ipc_endpoint_init(&ep);
++    while (emu_ipc_local_server_accept(&kp->srv, &ep) == 1) {
++        KhClient *slot = NULL;
++        for (uint32_t i = 0U; i < KH_MAX_CLIENTS && slot == NULL; i++) {
++            if (!emu_ipc_endpoint_is_open(&kp->clients[i].ep)) {
++                slot = &kp->clients[i];
++            }
++        }
++        if (slot == NULL) {
++            emu_ipc_endpoint_close(&ep);
++        } else {
++            memset(slot, 0, sizeof(*slot));
++            slot->ep = ep;
++            if (!kh_send(slot, "HELLO mamectl/1 kh-xl1200 xl1200 "
++                               "caps=movea,key,savest,loadst,fbsync screen=%ux%u\n",
++                         KH_W, KH_H)) {
++                kh_drop_client(kp, cx, slot);
++            }
++        }
++        emu_ipc_endpoint_init(&ep);
++    }
++
++    for (uint32_t i = 0U; i < KH_MAX_CLIENTS; i++) {
++        KhClient *c = &kp->clients[i];
++        bool ok = emu_ipc_endpoint_is_open(&c->ep);
++        /* Bounded, so one client cannot hold the machine lock for ever. */
++        for (uint32_t reads = 0U; ok && reads < 16U; reads++) {
++            char buf[512];
++            const int64_t n = emu_ipc_read_nonblock(&c->ep, buf, sizeof(buf));
++            if (n == 0) {
++                break;
++            }
++            ok = n > 0;
++            for (int64_t k = 0; ok && k < n; k++) {
++                if (buf[k] != '\n') {
++                    if (c->len + 1U < KH_LINE_CAP) {
++                        c->line[c->len++] = buf[k];
++                    } else {
++                        c->overflow = true;
++                    }
++                    continue;
++                }
++                c->line[c->len] = '\0';
++                c->len = 0U;
++                if (c->overflow) {
++                    c->overflow = false;
++                    ok = kh_send(c, "0 ERR badline too long\n");
++                } else {
++                    ok = kh_verb(kp, cx, c, c->line);
++                }
++            }
++        }
++        if (!ok && emu_ipc_endpoint_is_open(&c->ep)) {
++            kh_drop_client(kp, cx, c);
++        }
++    }
++}
++
++/* ---- audio --------------------------------------------------------------- */
++
++static void kh_audio(KhPlane *kp, Xl1200Audio *audio, uint64_t now) {
++    if (kp->fifo_fd < 0) {
++        if (now < kp->audio_retry_ns) {
++            return;
++        }
++        kp->audio_retry_ns = now + UINT64_C(500000000);
++        kp->fifo_fd = open(kp->fifo_path, O_WRONLY | O_NONBLOCK | O_CLOEXEC);
++        if (kp->fifo_fd < 0) {
++            return; /* no reader yet */
++        }
++        kp->audio_last_ns = now;
++    }
++    int16_t mono[2400];
++    int16_t stereo[4800];
++    const uint64_t ns_per = UINT64_C(1000000000) / XL1200_AUDIO_SAMPLE_RATE;
++    uint64_t want = (now - kp->audio_last_ns) / ns_per;
++    if (want < 480U) {
++        return;
++    }
++    if (want > 2400U) { /* stopped for a while: do not play the gap */
++        want = 2400U;
++        kp->audio_last_ns = now;
++    } else {
++        kp->audio_last_ns += want * UINT64_C(1000000000) / XL1200_AUDIO_SAMPLE_RATE;
++    }
++    memset(mono, 0, sizeof(mono));
++    sdl_audio_render_samples(audio, mono, (size_t)want);
++    for (uint64_t i = 0U; i < want; i++) {
++        stereo[2U * i] = mono[i];
++        stereo[2U * i + 1U] = mono[i];
++    }
++    const ssize_t w = write(kp->fifo_fd, stereo, (size_t)want * 4U);
++    if (w < 0 && errno != EAGAIN && errno != EINTR) {
++        close(kp->fifo_fd);
++        kp->fifo_fd = -1;
++    }
++}
++
++/* ---- life cycle ---------------------------------------------------------- */
++
++static const char *kh_env(const char *name) {
++    const char *v = getenv(name);
++    return v != NULL && v[0] != '\0' ? v : NULL;
++}
++
++KhPlane *kh_plane_open(bool *failed) {
++    const char *shm = kh_env("KH_SHM_PATH");
++    const char *sock = kh_env("KH_CTL_SOCK");
++    const char *dir = kh_env("KH_STATE_DIR");
++    const char *fifo = kh_env("KH_AUDIO_FIFO");
++    *failed = false;
++    if (shm == NULL && sock == NULL && fifo == NULL) {
++        return NULL;
++    }
++    KhPlane *kp = (KhPlane *)calloc(1U, sizeof(*kp));
++    if (kp == NULL) {
++        *failed = true;
++        return NULL;
++    }
++    kp->fifo_fd = -1;
++    kp->ptr_x = KH_W / 2U;
++    kp->ptr_y = KH_H / 2U;
++    emu_ipc_local_server_init(&kp->srv);
++    for (uint32_t i = 0U; i < KH_MAX_CLIENTS; i++) {
++        emu_ipc_endpoint_init(&kp->clients[i].ep);
++    }
++    snprintf(kp->state_dir, sizeof(kp->state_dir), "%s", dir != NULL ? dir : "");
++    snprintf(kp->fifo_path, sizeof(kp->fifo_path), "%s", fifo != NULL ? fifo : "");
++    (void)signal(SIGPIPE, SIG_IGN);
++
++    char err[256] = "";
++    if ((shm != NULL && !kh_shm_open(kp, shm)) ||
++        (sock != NULL && !emu_ipc_local_server_open(&kp->srv, sock, err, sizeof(err)))) {
++        if (err[0] != '\0') {
++            fprintf(stderr, "[kh] control socket: %s\n", err);
++        }
++        *failed = true;
++        kh_plane_close(kp);
++        return NULL;
++    }
++    fprintf(stderr, "[kh] station plane up: shm=%s ctl=%s\n", shm ? shm : "-", sock ? sock : "-");
++    return kp;
++}
++
++void kh_plane_close(KhPlane *kp) {
++    if (kp == NULL) {
++        return;
++    }
++    for (uint32_t i = 0U; i < KH_MAX_CLIENTS; i++) {
++        emu_ipc_endpoint_close(&kp->clients[i].ep);
++    }
++    if (kp->srv.active) {
++        emu_ipc_local_server_close(&kp->srv);
++    }
++    if (kp->map != NULL) {
++        munmap(kp->map, KH_MAP_BYTES);
++    }
++    if (kp->fifo_fd >= 0) {
++        close(kp->fifo_fd);
++    }
++    free(kp);
++}
++
++bool kh_plane_poll(KhPlane *kp, DebugCtlServer *dbg, const IvoryCoreApi *api,
++                   IvoryCpu *cpu, MerlinBoard *board, IvoryMem *mem) {
++    if (kp == NULL || api == NULL) {
++        return false;
++    }
++    KhCtx cx = { dbg, api, cpu, board, mem, false };
++    if (kp->srv.active) {
++        kh_serve(kp, &cx);
++    }
++    const uint64_t now = emu_mono_ns();
++    if (kp->map != NULL && now >= kp->next_frame_ns) {
++        kp->next_frame_ns = now + KH_FRAME_NS;
++        kh_publish(kp, &board->console, mem);
++    }
++    if (now >= kp->next_lamp_ns) {
++        kp->next_lamp_ns = now + KH_LAMP_NS;
++        const uint32_t lit = kh_look_at_lamps(kp, board);
++        for (uint32_t i = 0U; i < KH_MAX_CLIENTS; i++) {
++            KhClient *c = &kp->clients[i];
++            if (c->lamps && !kh_say_lamps(c, lit, lit ^ kp->lit)) {
++                kh_drop_client(kp, &cx, c);
++            }
++        }
++        kp->lit = lit;
++    }
++    if (kp->fifo_path[0] != '\0' && dbg->audio_host != NULL) {
++        kh_audio(kp, (Xl1200Audio *)dbg->audio_host, now);
++    }
++    return cx.injected;
++}
++#endif
+diff --git a/emu/src/shell/main.c b/emu/src/shell/main.c
+index 5c59e29..c9b2a9e 100644
+--- a/emu/src/shell/main.c
++++ b/emu/src/shell/main.c
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "main_internal.h"
++#include "kh_plane.h"
+ 
+ volatile sig_atomic_t g_stop_requested = 0;
+ 
+@@ -3091,6 +3092,11 @@ int main(int argc, char **argv) {
+                 }
+             }
+ 
++            bool kh_failed = false;
++            KhPlane *kh = kh_plane_open(&kh_failed);
++            if (kh_failed) {
++                exit_code = 1;
++            }
+             if (emu_started && exit_code == 0) {
+                 uint32_t last_color_dirty_seq[SDL_CONSOLE_MAX_COLOR_HEADS];
+                 bool last_color_active[SDL_CONSOLE_MAX_COLOR_HEADS];
+@@ -3107,6 +3113,7 @@ int main(int argc, char **argv) {
+                     uint32_t hooks = 0U;
+                     bool has_tasks = (script_ctx != NULL && emu_script_task_count(script_ctx) > 0U);
+                     if (sdl_opened || dbg.active || script_ctx != NULL || pv_rpc_host != NULL ||
++                        kh != NULL ||
+                         rt.ft_vin != NULL || rt.ft_vout != NULL) {
+                         bool color_present_now[SDL_CONSOLE_MAX_COLOR_HEADS];
+                         uint32_t *color_present_ptr[SDL_CONSOLE_MAX_COLOR_HEADS];
+@@ -3144,6 +3151,9 @@ int main(int argc, char **argv) {
+                                 rt_signal_stop(&rt);
+                             }
+                         }
++                        if (kh_plane_poll(kh, &dbg, core_loader.api, cpu, board, mem)) {
++                            dbg_handled = true;
++                        }
+                         hooks = rt.pending_hooks;
+                         rt.pending_hooks = 0U;
+                         bool had_input = main_drain_panel_flags(&rt, &board->console) ||
+@@ -3256,6 +3266,7 @@ int main(int argc, char **argv) {
+                     }
+                 }
+             }
++            kh_plane_close(kh);
+             if (rt.ft_vin) {
+                 ft_video_in_close(rt.ft_vin);
+                 rt.ft_vin = NULL;
+diff --git a/emu/src/shell/video_in.c b/emu/src/shell/video_in.c
+index 56209cd..f4f111d 100644
+--- a/emu/src/shell/video_in.c
++++ b/emu/src/shell/video_in.c
+@@ -13,6 +13,13 @@
+ 
+ #include <SDL3/SDL.h>
+ 
++#if !SDL_VERSION_ATLEAST(3, 4, 0)
++/* SDL 3.2 returns a plain int with the same values. */
++typedef int SDL_CameraPermissionState;
++#define SDL_CAMERA_PERMISSION_STATE_DENIED  (-1)
++#define SDL_CAMERA_PERMISSION_STATE_PENDING 0
++#endif
++
+ #include <ctype.h>
+ #include <stdatomic.h>
+ #include <stdarg.h>
+diff --git a/emu/src/vme/vme_bus.c b/emu/src/vme/vme_bus.c
+index dd3b7c0..6550784 100644
+--- a/emu/src/vme/vme_bus.c
++++ b/emu/src/vme/vme_bus.c
+@@ -751,6 +751,33 @@ void vme_bus_notify_irq_change(MerlinBoard *board) {
+         (vme_bits & board->irq_ctrl.raw & UINT32_C(0x0C));
+ }
+ 
++/* Without these a snapshot loaded into a fresh process has every VME level
++ * masked, and no card interrupt reaches the guest again. */
++void vme_bus_save_bridge(const VmeBus *bus, uint8_t *buf) {
++    const uint32_t w[6] = {
++        bus->direct_am, bus->polled_data, bus->polled_write_addr,
++        bus->polled_read_addr, bus->polled_am, bus->slave_irq_pending ? 1U : 0U
++    };
++    memcpy(buf, bus->vic_regs, 0x100U);
++    for (uint32_t i = 0U; i < 24U; i++) {
++        buf[0x100U + i] = (uint8_t)(w[i >> 2] >> (8U * (i & 3U)));
++    }
++}
++
++void vme_bus_load_bridge(VmeBus *bus, const uint8_t *buf) {
++    uint32_t w[6] = { 0U };
++    memcpy(bus->vic_regs, buf, 0x100U);
++    for (uint32_t i = 0U; i < 24U; i++) {
++        w[i >> 2] |= (uint32_t)buf[0x100U + i] << (8U * (i & 3U));
++    }
++    bus->direct_am = w[0];
++    bus->polled_data = w[1];
++    bus->polled_write_addr = w[2];
++    bus->polled_read_addr = w[3];
++    bus->polled_am = w[4];
++    bus->slave_irq_pending = w[5] != 0U;
++}
++
+ static bool vme_try_ack_level(VmeBus *bus, uint8_t level, uint8_t *out_vec) {
+     uint8_t bit = (uint8_t)(1U << (level - 1U));
+     for (uint32_t i = 0U; i < VME_MAX_DEVICES; i++) {
+diff --git a/emu/src/vme/vme_ivpv.c b/emu/src/vme/vme_ivpv.c
+index 80ba6f3..8e80464 100644
+--- a/emu/src/vme/vme_ivpv.c
++++ b/emu/src/vme/vme_ivpv.c
+@@ -714,9 +714,9 @@ size_t vme_ivpv_save_state(const MerlinBoard *board, uint8_t *buf, size_t cap) {
+         return 0U;
+     }
+     if (buf == NULL) {
+-        return IVPV_SNAP_BYTES;
++        return IVPV_SNAP_BYTES + VME_BUS_SNAP_BYTES;
+     }
+-    if (cap < IVPV_SNAP_BYTES) {
++    if (cap < IVPV_SNAP_BYTES + VME_BUS_SNAP_BYTES) {
+         return 0U;
+     }
+ 
+@@ -747,7 +747,8 @@ size_t vme_ivpv_save_state(const MerlinBoard *board, uint8_t *buf, size_t cap) {
+     ivpv_put_le32(buf + pos, card->clip_pma);        pos += 4U;
+     ivpv_put_le32(buf + pos, card->clip_len);        pos += 4U;
+     ivpv_put_le32(buf + pos, (card->board != NULL) ? card->board->pv_idle_yield_us : 0U); pos += 4U;
+-    return pos;
++    vme_bus_save_bridge(board->vme, buf + pos);
++    return pos + VME_BUS_SNAP_BYTES;
+ }
+ 
+ IvoryStatus vme_ivpv_load_state(MerlinBoard *board, const uint8_t *buf, size_t len) {
+@@ -815,6 +816,10 @@ IvoryStatus vme_ivpv_load_state(MerlinBoard *board, const uint8_t *buf, size_t l
+     if (card->board != NULL) {
+         card->board->pv_idle_yield_us = yield_us;
+     }
++    /* Snapshots written before the bridge block was added end here. */
++    if (len >= IVPV_SNAP_BYTES + VME_BUS_SNAP_BYTES) {
++        vme_bus_load_bridge(board->vme, buf + IVPV_SNAP_BYTES);
++    }
+ 
+     ivpv_refresh_irq(card);
+     if (card->host_cb.on_ctrl_change != NULL) {

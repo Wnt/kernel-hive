@@ -34,6 +34,11 @@ SOURCES = {
         ZIMMERS + "pet/prod/visicalc-norom.d64.gz",
         "222b6bbffde55efe7015563c19c8954090c6db76e3691a63b3399e631ef3071c",
     ),
+    # The firmware of the CBM 4022 printer: scripts/prints/as_pages/cbm4022.py reads the letters from it.
+    "cbm4022": (
+        ZIMMERS + "firmware/printers/4022/901490-01.bin",
+        "fc6700d35750e33ac01b79a0a7f1f81f6b913750754ae9478048c8c381c4ff23",
+    ),
     "cursor4": (
         ZIMMERS + "magazines/cursor/CURSOR04.d64.gz",
         "bdcb0b003eed296a91d22a73eadb12661983330b322262617d40de20ff879f81",
@@ -177,6 +182,7 @@ class Builder:
             (sheet["vc demo,s"], "vc demo,s"),
             (words["example letter"], "example letter"),
         ]
+        self.plain("cbm4022", "cbm4022-901490-01.bin")
         return self.disk("office.d80", "office,80", "d80", entries)
 
     def pet2001(self):

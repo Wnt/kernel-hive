@@ -15,7 +15,7 @@ describe('a machine that needs room to come apart', () => {
   });
 
   it('comes forward too when its parts are wider than the hollow', () => {
-    const [right, forward] = asideOf({ key: 'onyx', with: [table] }, matrix, stops);
+    const [right, forward] = asideOf({ key: 'onyx2', with: [table] }, matrix, stops);
     expect(right).toBeGreaterThan(0.5);
     expect(forward).toBeGreaterThan(0.2);
   });

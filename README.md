@@ -534,7 +534,7 @@ without lab hardware, the CI quality gate, and PR expectations.
 
 <br>
 
-The repository is MIT-licensed (see `LICENSE`), with two exceptions:
+The repository is MIT-licensed (see `LICENSE`), with three exceptions:
 
 - `streamhost/` is **GPL-2.0-or-later** (see `streamhost/LICENSE`) because the
   daemon links the system libx264, which is GPL. The two trees are independent
@@ -547,5 +547,7 @@ The repository is MIT-licensed (see `LICENSE`), with two exceptions:
   `scripts/tools/fetch-poster-gallery.py` (re-check with
   `make poster-gallery-verify`). CC BY-SA images carry share-alike obligations
   on modified redistribution.
+- The drive sounds in `spa/src/museum/drives/kits/` are cut from **third-party recordings** under CC0, CC BY,
+  CC BY-SA and the GPL. The source and licence of each are in [`docs/lab/DRIVE-SOUNDS.md`](docs/lab/DRIVE-SOUNDS.md).
 
 </details>

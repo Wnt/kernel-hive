@@ -451,6 +451,7 @@ export const OS_FAMILY: Record<string, Family> = {
   fuel: 'generic', // the same IRIX desktop on the Fuel
   octane: 'generic', // the same IRIX desktop on the Octane
   o2: 'generic', // the same IRIX desktop on the O2
+  symbolics: 'generic', // Genera on the Symbolics XL1200: its own keys are F1 to F12
   ninefront: 'plan9',
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving
   // a Unix shell, so the generic Unix rows apply.
