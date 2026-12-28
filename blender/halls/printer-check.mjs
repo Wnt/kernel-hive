@@ -76,7 +76,10 @@ await context.route('**/mfp/hpm477/**', (route) => {
     if (name.startsWith('paper/')) {
       calls.push(name);
       const rows = inflateSync(request.postDataBuffer());
-      pictures.push({ on: name.slice(6), size: rows.length });
+      // The first line written goes through here, 35 mm left of the middle and 15 below it.
+      const [x, y] = [Math.round((0.5 - 35 / 210) * 1240), Math.round((0.5 + 15 / 297) * 1754)];
+      const inked = [-2, 0, 2].every((dx) => [-2, 0, 2].every((dy) => rows[((y + dy) * 1240 + x + dx) * 3] < 70));
+      pictures.push({ on: name.slice(6), size: rows.length, inked });
       writeFileSync(`${out}-paper-${pictures.length}.ppm`, Buffer.concat([Buffer.from('P6\n1240 1754\n255\n'), rows.subarray(0, 1240 * 1754 * 3)]));
       return json(route, laidOn(name.slice(6), `sheet-17352${12345 + pictures.length}-paper`));
     }
@@ -305,6 +308,32 @@ if (!process.env.ONLY) {
 
 const pocketed = () => page.evaluate(() => [...document.querySelectorAll('.museum-carried')].map((one) => (one.classList.contains('is-away') ? 'away' : 'here')).join());
 const middleOf = async (selector) => { const { x, y, width: w, height: h } = await page.locator(selector).first().boundingBox(); return [x + w / 2, y + h / 2]; };
+/** How many strokes the browser keeps for each sheet one carries. */
+const keptStrokes = () => page.evaluate(() => new Promise((resolve) => {
+  const request = indexedDB.open('museum-pocket', 1);
+  request.onsuccess = () => {
+    const all = request.result.transaction('states').objectStore('states').getAll();
+    all.onsuccess = () => { request.result.close(); resolve(JSON.stringify(all.result.map(({ marks }) => marks.map(([front]) => front.length)))); };
+  };
+  request.onerror = () => resolve('no store');
+}));
+/** Writes a line on the first sheets of what one carries. */
+const writeOnCarried = async (count, name) => {
+  await press(await middleOf('.museum-carried'));
+  await wait(1800);
+  const under = await page.evaluate(() => window.__museumHall.printers.rig.held.under);
+  const marker = under ? [0, -189] : [155, 0];
+  for (let sheet = 0; sheet < count; sheet += 1) {
+    if (sheet) { await page.keyboard.press('ArrowRight'); await wait(1200); }
+    await press(await onSheet(...marker));
+    await wait(600);
+    await drag(await onSheet(-70, -40 + 20 * sheet), await onSheet(70, 60 + 20 * sheet));
+    await wait(500);
+    await shoot(`${name}-${sheet + 1}`);
+    if (await penInHand()) await press(await onSheet(...marker));
+    await wait(400);
+  }
+};
 /** Takes another machine's printout along, writes on it, and has the office printer scan it. */
 const carryAcross = async () => {
   await go('acpu128');
@@ -339,18 +368,29 @@ const carryAcross = async () => {
   await sit();
   await wait(2500);
   check(`and still there in the printer's room: ${await pocketed()}`, await pocketed() === 'here');
+  await writeOnCarried(2, 'listing-written');
+  await press(await middleOf('.museum-take:not(.is-leave)'));
+  await wait(1500);
+  check(`written on, it is still carried: ${await pocketed()}, ${await keptStrokes()}`, await pocketed() === 'here' && await keptStrokes() === '[[1,1]]');
+  await page.reload();
+  await page.waitForFunction(() => window.__museumHall?.places[0], null, { timeout: 60000 });
+  await wait(2000);
+  check(`and after the page was loaded anew: ${await pocketed()}, ${await keptStrokes()}`, await pocketed() === 'here' && await keptStrokes() === '[[1,1]]');
+  await shoot('loaded-anew');
+  await go('hpm477');
+  await wait(2000);
+  await sit();
+  await wait(2500);
   await press(await middleOf('.museum-carried'));
   await wait(1800);
-  const under = await page.evaluate(() => window.__museumHall.printers.rig.held.under);
-  await press(await onSheet(...(under ? [0, -189] : [155, 0])));
-  await wait(600);
-  await drag(await onSheet(-70, -40), await onSheet(70, 60));
-  await wait(500);
-  await shoot('listing-written');
-  await press(await onSheet(...(under ? [0, -189] : [155, 0])));
-  await wait(400);
-  await page.keyboard.press('Escape');
-  await wait(1500);
+  await shoot('read-after-loading');
+  await press(await middleOf('.museum-take.is-leave'));
+  await wait(1200);
+  const gone = await pocketed();
+  await shoot('left-behind');
+  await press(await middleOf('.museum-pill button'));
+  await wait(1200);
+  check(`left behind by mistake and taken back: ${await pocketed()}, ${await keptStrokes()}`, gone === '' && await pocketed() === 'here' && await keptStrokes() === '[[1,1]]');
   await use('lid-up-for-listing', [180, 380, 90]);
   await drag(await middleOf('.museum-carried'), await at([40, 354, -20]), 'listing-to-the-glass');
   await wait(1200);
@@ -360,15 +400,23 @@ const carryAcross = async () => {
   await drag(await middleOf('.museum-carried'), await at([30, 412, -60]), 'listing-to-the-feeder');
   await wait(6000);
   check(`both sheets are in the feeder: ${JSON.stringify(pictures)}, ${await pocketed()}`, pictures.length === 2 && pictures.every(({ on, size }) => on === 'feeder' && size === 1240 * 1754 * 3) && await pocketed() === 'away');
+  check('the line is where it was drawn', pictures[0]?.inked);
   await shoot('listing-in-the-feeder');
+  await writeOnCarried(1, 'written-in-the-feeder');
+  await press(await middleOf('.museum-take:not(.is-leave)'));
+  await wait(1500);
+  check(`written on since, it can go there again: ${await pocketed()}`, await pocketed() === 'here');
+  await drag(await middleOf('.museum-carried'), await at([30, 412, -60]), 'listing-again');
+  await wait(6000);
+  check(`in place of what lay there: ${unit.scanner.feeder.sheets}, ${pictures.length}, ${await pocketed()}`, unit.scanner.feeder.sheets === 2 && pictures.length === 4 && await pocketed() === 'away');
   await use('listing-out', [30, 400, 20], 'feeder {"sheets":0}');
   await wait(3500);
   check(`one has it in hand again: ${await pocketed()}`, await pocketed() === 'here');
   await press(await middleOf('.museum-carried'));
   await wait(1500);
-  await press(await middleOf('.museum-take'));
+  await press(await middleOf('.museum-take.is-leave'));
   await wait(1200);
-  check('and it is put back', await pocketed() === '');
+  check('and it is left behind', await pocketed() === '');
   if (touch) await press([12, height - 12]);
   else await page.keyboard.press('Escape');
   await wait(1800);

@@ -37,7 +37,7 @@ rq0   RA81, work copy of bsd43-ra81.dsk   (root ra0a, /usr ra0h, /home ra0g)
 ts    TS11, 43.tap attached read-only     (kernel probes ts0; mt/tar still work)
 dz    DZ11, lines=8, 7b, telnet listener  (the visitor line, tty00..tty07)
 rq1-3, rp, rl, tq, tu, lpt   disabled
-tti/tto 7b · cpu idle=32v
+tti/tto 7b · cpu idle=quasijarus
 ```
 
 No Ethernet — this station is deliberately an island: 4.3BSD's networking on
@@ -87,7 +87,7 @@ its readiness token (`KHBOOTREADY`) for free.
 
 **Launch time measured 2026-09-20: 53-60 s wall** (reap the previous launch,
 boot, and get the login banner onto the framebuffer). Cold boot alone, process
-start to `login:` on the console, is **~53 s** with `set cpu idle=32v`; the
+start to `login:` on the console, is **~53 s** with `set cpu idle=quasijarus`; the
 bulk of it is the boot-time `fsck` of `ra0a`/`ra0h`/`ra0g` — the seed is
 halted clean so fsck finds nothing to salvage.
 
@@ -117,18 +117,25 @@ about 2000 lit pixels and a cursor blink about 90.
 
 ## Reset and fixture
 
-`SH_RESET_MODE=relaunch`, no statefile: kill by `mame.pid`
-(`/proc/<pid>/exe` under the asset dir, never a cmdline grep), `rm -rf work/`,
-copy the pristine seed RA81 back in, relaunch. `SH_IDLE_PAUSE_SECS=60` — the
-daemon SIGSTOPs the simulator after 60 s idle and the launcher's own standby
-hook freezes it ~30 s after boot settles, so a frozen VAX between visitors
-costs no core.
+`SH_RESET_MODE=relaunch`, no statefile. A second VAX waits frozen at the `login:` prompt while the
+visitor uses the first, and a reset puts it in the first one's place: **about 2 s** for the swap
+(2026-12-28), against 53 to 76 s for a boot. With no usable spare the launcher boots one: `rm -rf
+work/`, copy the pristine seed RA81 back in, start the simulator. How the spare works, and when it
+is not used: [mvs38.md](mvs38.md), "Reset and standby". The spare holds about 40 MB and no CPU.
+After the swap the keys, 4.3BSD's clock and the console's prints (`work/emulator.log`) go on.
+
+`SH_IDLE_PAUSE_SECS=60`: the daemon stops the simulator when nobody has used the station for a
+minute.
 
 **Reset proven 2026-09-20**: `echo VISITOR-WAS-HERE > /VISITORWASHERE` typed
 into the guest, then relaunch → `/VISITORWASHERE not found`, and the seed
 `bsd43-ra81.dsk` sha256
 `a99158ea72e318f6f5bc8cf7705e0f07c28b3ac92576d11811165f8e90f77a5d` unchanged
 before and after.
+
+`set cpu idle=quasijarus` is the setting that recognises 4.3BSD's idle loop: at the `login:`
+prompt the simulator uses about 9 % of a core. With `idle=32v`, used until 2026-12-28, it used
+95 % whenever it was not stopped.
 
 The simulator carries `scripts/build-guests/patches/simh-idle-after-host-stop.patch`: without
 it a long stop can make SIMH sleep on for minutes (measured on `its`, [its.md](its.md)).
@@ -162,7 +169,7 @@ ssh lab 'touch /run/streamhost/wake/vax43bsd.lease   # TTL 90 s; re-touch for lo
          grep State /proc/$(cat /data/vms/streamhost/stations/vax43bsd/mame.pid)/status   # want S, not T
          DISPLAY=:115 xdotool key --clearmodifiers Return'
 ssh lab 'labctl shot vax43bsd'      # reads the X root
-ssh lab 'labctl reset vax43bsd'     # relaunch: new pid, pristine seed in ~53-60 s'
+ssh lab 'labctl reset vax43bsd'     # the spare in ~2 s, or a boot in ~53-76 s'
 ```
 
 To reach the DZ line itself from the host for debugging (bypassing the
@@ -179,8 +186,8 @@ this is the only way in from outside the guest's own xterm.
 
 **Not** to `journalctl -u streamhost@vax43bsd`. `ensure-station-x11.sh` runs
 `x11-runtime.sh` inside a transient `qcap-vax43bsd-<epoch>.scope`, so every line
-the launcher prints — the pid summary, the login-banner gate, the standby
-freeze, and the WARNING when the banner never arrived — is journalled under the
+the launcher prints — the pid summary, the login-banner gate, the spare's
+swap, and the WARNING when the banner never arrived — is journalled under the
 syslog identifier **`ensure-station-qemu.sh`**, with no unit filter that finds
 it. Grepping the station unit returns nothing and looks exactly like a launcher
 that printed nothing (this cost a detour on landing day):
@@ -189,12 +196,12 @@ that printed nothing (this cost a detour on landing day):
 ssh lab 'journalctl --since "10 min ago" | grep "vax43bsd\[vax43bsd\]"'
 ```
 
-A healthy relaunch prints three lines there, in order:
+A healthy boot prints two lines there, in order (a swap prints one, `spare[vax43bsd]: … is the
+spare, at its rest scene`):
 
 ```
 vax43bsd[vax43bsd]: login banner on the framebuffer (3046 -> 5500 lit px)
 vax43bsd[vax43bsd]: vax780=… xvfb=… nspawn=… display=:115 … dz=10023 …
-vax43bsd[vax43bsd]: standby — frozen at the 4.3BSD login (pid …; first session wakes it)
 ```
 
 The first is the one that matters: it is the launcher asserting, from the

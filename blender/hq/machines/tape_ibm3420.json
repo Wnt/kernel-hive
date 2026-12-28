@@ -1,0 +1,326 @@
+{
+ "name": "IBM 3803 tape control and 3420 tape units",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    -2.1,
+    1.75,
+    4.0
+   ],
+   [
+    0,
+    0.82,
+    0
+   ],
+   38,
+   1600,
+   1000
+  ],
+  "edesta": [
+   [
+    0,
+    1.1,
+    5.6
+   ],
+   [
+    0,
+    0.86,
+    0
+   ],
+   34,
+   1700,
+   1050
+  ],
+  "takaa": [
+   [
+    2.3,
+    1.7,
+    -4.2
+   ],
+   [
+    0,
+    0.82,
+    0
+   ],
+   38,
+   1600,
+   1000
+  ],
+  "yksi": [
+   [
+    1.0,
+    1.35,
+    2.9
+   ],
+   [
+    0.42,
+    0.88,
+    0.2
+   ],
+   36,
+   1200,
+   1400
+  ],
+  "ohjain": [
+   [
+    0.38,
+    1.75,
+    1.15
+   ],
+   [
+    0.38,
+    1.62,
+    0.24
+   ],
+   32,
+   1500,
+   900
+  ],
+  "kansi": [
+   [
+    0.38,
+    1.4,
+    1.45
+   ],
+   [
+    0.38,
+    1.27,
+    0.27
+   ],
+   34,
+   1400,
+   1200
+  ],
+  "ohjausyksikko": [
+   [
+    -1.5,
+    1.35,
+    2.3
+   ],
+   [
+    -1.14,
+    0.9,
+    0.2
+   ],
+   42,
+   1100,
+   1400
+  ],
+  "ref_front": [
+   [
+    0.38,
+    1.0,
+    3.3
+   ],
+   [
+    0.38,
+    0.85,
+    0.3
+   ],
+   30.5,
+   900,
+   1500
+  ],
+  "ref_row": [
+   [
+    -1.3,
+    1.55,
+    1.35
+   ],
+   [
+    1.2,
+    0.95,
+    0.25
+   ],
+   62,
+   1500,
+   1060
+  ],
+  "kaukaa": [
+   [
+    -4,
+    2.2,
+    8
+   ],
+   [
+    0,
+    0.8,
+    0
+   ],
+   24,
+   1400,
+   900
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 3803 Model 2 and 3420 Model 6, 1973; shown as about 1981",
+  "intro": "An IBM 3803 Tape Control and three IBM 3420 magnetic tape units. The tape threads itself into two vacuum columns, and the window of each unit is raised and lowered by a motor.",
+  "dims": [
+   [
+    "Row",
+    "3048 mm wide. Each 3420 is 762 x 749 x 1702 mm (30 x 29.5 x 67 in) with its operator's panel, the 3803 is 762 x 711 x 1524 mm. Both from IBM's physical planning manual GC22-7064."
+   ],
+   [
+    "Tape",
+    "Half an inch wide, reels of 267 mm (10 1/2 in), nine tracks, 1600 or 6250 bytes an inch."
+   ],
+   [
+    "Source",
+    "IBM's subsystem description GA32-0021, maintenance library volumes 1 to 4, parts catalogue S132-0004, reference guide S229-5910, and photos of a 3420 Model 5 and a 3803 in the virtual museum of Newcastle University."
+   ],
+   [
+    "Inside",
+    "Tape unit 1 comes apart: deck, reel motors, capstan motor, columns, hoses, pumps, power supply and logic gate. The other units and the tape control open their doors and gates."
+   ],
+   [
+    "Estimates",
+    "The blue of the bar and of the front door of the 3803, all depths behind the covers, the travel of the window, and the heights of the tape loops."
+   ],
+   [
+    "Estimates inside",
+    "All that is behind the cover of the DC supply of the 3803. The sizes of the pumps, motors and supplies, read from drawings, the parts on the boards, and how far each part travels when the unit comes apart."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -2.1,
+     1.75,
+     4.0
+    ],
+    [
+     0,
+     0.82,
+     0
+    ]
+   ],
+   [
+    "One tape unit",
+    [
+     1.0,
+     1.35,
+     2.9
+    ],
+    [
+     0.42,
+     0.88,
+     0.2
+    ]
+   ],
+   [
+    "Reels and head",
+    [
+     0.38,
+     1.4,
+     1.45
+    ],
+    [
+     0.38,
+     1.27,
+     0.27
+    ]
+   ],
+   [
+    "Operator's panel",
+    [
+     0.38,
+     1.75,
+     1.15
+    ],
+    [
+     0.38,
+     1.62,
+     0.24
+    ]
+   ],
+   [
+    "Tape control",
+    [
+     -1.5,
+     1.35,
+     2.3
+    ],
+    [
+     -1.14,
+     0.9,
+     0.2
+    ]
+   ],
+   [
+    "Rear",
+    [
+     2.3,
+     1.7,
+     -4.2
+    ],
+    [
+     0,
+     0.82,
+     0
+    ]
+   ]
+  ]
+ },
+ "open": [
+  {
+   "unit": "tape_ibm3420",
+   "name": "IBM 3803 and 3420 tape subsystem",
+   "views": {
+    "0": [
+     [
+      -1.6,
+      1.7,
+      4.6
+     ],
+     [
+      0,
+      0.85,
+      0.2
+     ],
+     36
+    ],
+    "4": [
+     [
+      -1.4,
+      1.8,
+      4.8
+     ],
+     [
+      0.1,
+      0.95,
+      0.3
+     ],
+     38
+    ],
+    "8": [
+     [
+      -1.2,
+      1.9,
+      5.2
+     ],
+     [
+      0.2,
+      1.15,
+      0.4
+     ],
+     40
+    ],
+    "15": [
+     [
+      -1.6,
+      2.0,
+      5.6
+     ],
+     [
+      0.1,
+      1.2,
+      0.3
+     ],
+     40
+    ]
+   }
+  }
+ ]
+}

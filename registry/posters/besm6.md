@@ -18,7 +18,11 @@ images:
 The BESM-6 was designed in the 1960s by Sergei Lebedev and his institute in Moscow, and it did not copy any
 Western machine. It works on words of 48 bits, about a million operations a second. 355 were built, the last in 1987.
 
-It stood in universities, in design offices and in the space programme.
+It stood in universities, in design offices and in the space programme. In 1975 a BESM-6 was part of the control system
+for Apollo-Soyuz, the flight on which an American and a Soviet spacecraft met in orbit.
+
+The cabinets in the hall are modelled after the four that the Science Museum in London has on show: the buffer registers, the
+control unit, the arithmetic unit and the control of the outside devices.
 
 ## Significance
 
