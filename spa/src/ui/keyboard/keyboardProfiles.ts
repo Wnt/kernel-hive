@@ -330,7 +330,7 @@ export const OS_FAMILY: Record<string, Family> = {
   multics: 'multics',
   craystation: 'cray', crayconsole: 'cray', // words, commas and Enter; + and - page
   cdc6600: 'cray', // a period and Enter end every command of the Chippewa Operating System
-  pdp1: 'generic', // Spacewar! and three more tapes: letters and digits; the keys stand on the screen
+  pdp1: 'generic', // Spacewar! and three more tapes: letters and digits; the keys stand on the paper guide
   pdp7: 'generic', // Unix of 1969 on a Teletype: no control characters; the card on the screen has the keys
   besm6: 'generic', // a terminal: letters, Enter, and Tab for Russian or Latin
   suse64: 'pc', // KDE 1.1.2 with a konsole open — the generic Unix rows are what a visitor types into

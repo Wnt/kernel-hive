@@ -1,4 +1,4 @@
-# alpine, decos, vax43bsd, mvs38 — facts for release notes
+# alpine, decos, vax43bsd, mvs38, pdp1 — facts for release notes
 
 **What changed:** these screens show only what the machine itself says.
 
@@ -8,3 +8,5 @@
 - **Alpine Linux:** Alpine's own greeting and welcome text in place of a test banner.
 - **VAX with 4.3BSD:** the connection lines above the login are gone.
 - **MVS 3.8j:** the scroll bar is gone and the letters are larger.
+- **DEC PDP-1:** no line of keys, no card and no menu on the round tube. The keys stand on a new paper guide of five pages,
+  and on a phone the names of the four tapes are on the second page of the typewriter's keyboard.
