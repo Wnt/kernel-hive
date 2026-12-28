@@ -10,7 +10,7 @@ manager, with IRIX 6.5.30. The 3D hall has a rack of it as an exact model.
 - Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
 - Builders: `scripts/build-guests/tiles/onyx2.sh`, `scripts/build-guests/emulators/build-iris-onyx2.sh`
 - Login: `demos` without a password, logged in by itself. `root` has none either
-- State: hidden since 28 December 2026, `/os/onyx2`, until the hall is joined to it
+- State: open since 28 December 2026, `/os/onyx2`
 
 ## The machine
 

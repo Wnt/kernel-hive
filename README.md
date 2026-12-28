@@ -142,14 +142,14 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/a1000"><img src="spa/public/posters/a1000/desktop.webp" width="150" alt="Amiga 1000"></a><br><sub>Amiga 1000 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/amstradcpc"><img src="spa/public/posters/amstradcpc/desktop.webp" width="150" alt="Amstrad CPC 6128"></a><br><sub>Amstrad CPC 6128 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2e"><img src="spa/public/posters/apple2e/desktop.webp" width="150" alt="Apple //e"></a><br><sub>Apple //e · 1985</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/atarist"><img src="spa/public/posters/atarist/desktop.webp" width="150" alt="Atari ST (EmuTOS GEM)"></a><br><sub>Atari ST (EmuTOS GEM) · 1985</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/c128"><img src="spa/public/posters/c128/desktop.webp" width="150" alt="Commodore 128"></a><br><sub>Commodore 128 · 1985</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="https://kernelhive.fi/os/c128"><img src="spa/public/posters/c128/desktop.webp" width="150" alt="Commodore 128"></a><br><sub>Commodore 128 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/daybreak"><img src="spa/public/posters/daybreak/desktop.webp" width="150" alt="Xerox 6085"></a><br><sub>Xerox 6085 · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/svi738"><img src="spa/public/posters/svi738/desktop.webp" width="150" alt="Spectravideo SVI-738 — CP/M"></a><br><sub>Spectravideo SVI-738 — CP/M · 1985</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/apple2gs"><img src="spa/public/posters/apple2gs/desktop.webp" width="150" alt="Apple IIGS"></a><br><sub>Apple IIGS · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/armeval"><img src="spa/public/posters/armeval/desktop.webp" width="150" alt="Acorn ARM Evaluation System"></a><br><sub>Acorn ARM Evaluation System · 1986</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/atarist"><img src="spa/public/posters/atarist/desktop.webp" width="150" alt="Atari ST (EmuTOS GEM)"></a><br><sub>Atari ST (EmuTOS GEM) · 1986</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/perq"><img src="spa/public/posters/perq/desktop.webp" width="150" alt="PERQ POS G.7"></a><br><sub>PERQ POS G.7 · 1986</sub></td>
 </tr>
 <tr>
@@ -204,21 +204,22 @@ straight into the running system.
 </tr>
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/o2"><img src="spa/public/posters/o2/desktop.webp" width="150" alt="SGI O2"></a><br><sub>SGI O2 · 1996</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/onyx2"><img src="spa/public/posters/onyx2/desktop.webp" width="150" alt="SGI Onyx2"></a><br><sub>SGI Onyx2 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/os2warp"><img src="spa/public/posters/os2warp/desktop.webp" width="150" alt="OS/2 Warp 4"></a><br><sub>OS/2 Warp 4 · 1996</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/minix2"><img src="spa/public/posters/minix2/desktop.webp" width="150" alt="Minix 2.0.4"></a><br><sub>Minix 2.0.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/octane"><img src="spa/public/posters/octane/desktop.webp" width="150" alt="SGI Octane"></a><br><sub>SGI Octane · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/palmos"><img src="spa/public/posters/palmos/desktop.webp" width="150" alt="PalmPilot Professional (Palm OS 2.0)"></a><br><sub>PalmPilot Professional (Palm OS 2.0) · 1997</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/palmpc"><img src="spa/public/posters/palmpc/desktop.webp" width="150" alt="PalmPilot's PC (Windows 95)"></a><br><sub>PalmPilot's PC (Windows 95) · 1997</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/palmpc"><img src="spa/public/posters/palmpc/desktop.webp" width="150" alt="PalmPilot's PC (Windows 95)"></a><br><sub>PalmPilot's PC (Windows 95) · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/slackware"><img src="spa/public/posters/slackware/desktop.webp" width="150" alt="Slackware 3.4"></a><br><sub>Slackware 3.4 · 1997</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/datarover"><img src="spa/public/posters/datarover/desktop.webp" width="150" alt="General Magic DataRover 840"></a><br><sub>General Magic DataRover 840 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/g3aio"><img src="spa/public/posters/g3aio/desktop.webp" width="150" alt="Power Macintosh G3 All-in-One"></a><br><sub>Power Macintosh G3 All-in-One · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/rhapsody"><img src="spa/public/posters/rhapsody/desktop.webp" width="150" alt="Rhapsody DR2"></a><br><sub>Rhapsody DR2 · 1998</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/aix432"><img src="spa/public/posters/aix432/desktop.webp" width="150" alt="IBM RS/6000 — AIX 4.3.3"></a><br><sub>IBM RS/6000 — AIX 4.3.3 · 1999</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/netbsd14"><img src="spa/public/posters/netbsd14/desktop.webp" width="150" alt="NetBSD 1.4.1"></a><br><sub>NetBSD 1.4.1 · 1999</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/netbsd14"><img src="spa/public/posters/netbsd14/desktop.webp" width="150" alt="NetBSD 1.4.1"></a><br><sub>NetBSD 1.4.1 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/oberon"><img src="spa/public/posters/oberon/desktop.webp" width="150" alt="ETH Native Oberon 2.3.6"></a><br><sub>ETH Native Oberon 2.3.6 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/ultra80"><img src="spa/public/posters/ultra80/desktop.webp" width="150" alt="Sun Ultra 80"></a><br><sub>Sun Ultra 80 · 1999</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/w2kalpha"><img src="spa/public/posters/w2kalpha/desktop.webp" width="150" alt="Windows 2000 for Alpha"></a><br><sub>Windows 2000 for Alpha · 1999</sub></td>
@@ -305,6 +306,7 @@ straight into the running system.
 <!-- lineup:end -->
 
 
+
 ## Inside the museum
 
 <!-- museum-views:start -->
@@ -369,7 +371,7 @@ Others ran already, and we fixed or added something they needed:
 
 | Machine | Emulator | What we did |
 |---|---|---|
-| SGI O2, Octane, Fuel, Indigo2, Indy | [Iris](https://github.com/techomancer/iris) by techomancer | An O2 that starts every time and answers on the network, a pointer that no longer freezes on the Indigo2, less work for the host when idle ([our branch](https://github.com/Wnt/iris/tree/kernel-hive)) |
+| SGI Onyx2, O2, Octane, Fuel, Indigo2, Indy | [Iris](https://github.com/techomancer/iris) by techomancer | 3D models on the Onyx2 without missing faces, and its keyboard and snapshots, an O2 that starts every time and answers on the network, a pointer that no longer freezes on the Indigo2, less work for the host when idle ([our branch](https://github.com/Wnt/iris/tree/kernel-hive)) |
 | PalmPilot | MAME | Full speed instead of a seventh of it, working buttons and sleep, and HotSync with a Windows 95 PC |
 | Acorn with RISC OS 3 | MAME | Floating point, without which !Draw drew nothing |
 | Macintosh 128K | MAME | A printer port that prints, and no more keys that nobody pressed |
@@ -401,7 +403,7 @@ this repository.
 | [Wnt/es40](https://github.com/Wnt/es40) (`main`) | Windows 2000 Alpha, Tru64 UNIX | JIT chain-exit and compile fixes, working savestate and instant resume, paced absolute pointer with per-guest gain, live checkpoint verb, host-freeze absorption | 1.9k lines, 24 commits |
 | [Wnt/fs-uae](https://github.com/Wnt/fs-uae) (`kernel-hive/integrated`) | Amiga 1000, Amiga 3000, AmigaOS 3.5, Amiga UNIX | headless native entry (no window, GL or X), shared-memory framebuffer, control socket with mousehack re-arm after restore, 48 kHz PCM FIFO, clean SIGTERM, bounds checks on what the guest sends | 2.4k lines, 18 commits |
 | [Wnt/previous](https://github.com/Wnt/previous) (`kernel-hive`) | NeXTSTEP | shared-memory framebuffer, control-socket input paced to the keyboard floor, framebuffer republish and network down/up around checkpoints, raw-PCM audio FIFO | 1.9k lines, 12 commits |
-| [Wnt/iris](https://github.com/Wnt/iris) (`kernel-hive`) | SGI O2, Octane, Fuel, Indigo2, Indy | absolute pointer over every graphics board, an idle guest that lets the host rest, snapshots with sound, O2 start and network fixes, a timer fix for the Indigo2 | 4.5k lines, 27 commits |
+| [Wnt/iris](https://github.com/Wnt/iris) (`kernel-hive`, and `onyx2` for the Onyx2) | SGI Onyx2, O2, Octane, Fuel, Indigo2, Indy | absolute pointer over every graphics board, an idle guest that lets the host rest, snapshots with sound, O2 start and network fixes, a timer fix for the Indigo2 | 4.5k lines, 27 commits |
 | [Wnt/EKA2L1](https://github.com/Wnt/EKA2L1) (`s80-integration`) | Nokia 9300 Communicator | Series 80: window server, keyboard, command buttons and fonts, the phone's own ROM servers, opening documents, printing, a kiosk front end | 25.5k lines, 179 commits |
 
 Line counts are additions plus deletions in our own commits, merges left out,
