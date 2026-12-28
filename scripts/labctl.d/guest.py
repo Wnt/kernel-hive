@@ -7,7 +7,7 @@ labctl.d/capture only — never from labctl.
 
 import os, re, signal, subprocess, sys, time
 
-from common import TILES_DIR, cdrv, die, ensure_running, hmp, is_x11_tile, read_env, tile_conf
+from common import TILES_DIR, cdrv, die, ensure_running, hmp, is_x11_tile, read_env, relative_pointer, tile_conf
 from keys import key_pacing, send_chords_paced, type_text, warn_unpaced
 from capture import capture_png_any
 from guestout import run_printable, split_raw
@@ -496,7 +496,7 @@ def cmd_reset(argv):
     # HMP loadvm prints nothing on success; any 'Error'/'no such' means failure.
     if re.search(r"[Ee]rror|no such|does not|Device", out):
         die("reset failed:\n%s" % out.strip())
-    if read_env(os.path.join(c["dir"], "station.env")).get("SH_INPUT_BACKEND") == "dbus-rel":
+    if relative_pointer(read_env(os.path.join(c["dir"], "station.env"))):
         rehome_pointer_bridge(name)
     print("ok: %s restored to golden snapshot (loadvm golden)" % name)
 
