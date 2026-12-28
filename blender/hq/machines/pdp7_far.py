@@ -85,8 +85,7 @@ def printer(mat):
     )
     keys = slab("keys", -217, 93, 22, 120, 0, 10, mat)
     out += tty.on_deck([keys], 0)
-    path = [(-10, 190), (0, zt + 14), (16, zt + 48), (44, zt + 78), (84, zt + 92), (120, zt + 84), (146, zt + 60)]
-    out.append(tty.sheet(path, 3, mat))
+    out.append(tty.sheet([(y + 2, z) for y, z in tty.way()[::4]], 3, mat))
     out = [geo.move(o, (0, 0, B)) for o in out]
     x = 202.5
     arch = [

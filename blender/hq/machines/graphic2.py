@@ -33,7 +33,7 @@ def materials(a):
         "print": pl.material(
             "g2_print", "#ffffff", 0.45, tex=f"{a}/graphic2_print.png", shine=f"{a}/graphic2_shine.png"
         ),
-        "caps": pl.material("g2_caps", "#d8d3c4", 0.45, tex=f"{a}/graphic2_keys.png"),
+        "caps": pl.material("g2_caps", "#ffffff", 0.45, tex=f"{a}/graphic2_keys.png"),
         "screen": pl.material("screen", "#59645a", 0.12),
         "tube": pl.material("g2_tube", "#59645a", 0.12),
     }
@@ -54,7 +54,7 @@ def build(a, arts, units=None):
     """`units`, a dict, gets the objects of the things on the table by name: for the version that comes apart."""
     m = materials(a)
     fixed = cabinet.frame(m)
-    panels = cabinet.doors(m) | cabinet.panels(m)
+    panels = cabinet.doors(m) | cabinet.panels(m, arts)
     front, screen = desk.plate(m)
     front += desk.strip(m, arts)
     buttons, controls = desk.lamps(m, arts)
@@ -62,7 +62,7 @@ def build(a, arts, units=None):
         "table": cabinet.table(m),
         "keyboard": desk.typing(m, arts),
         "button_box": buttons,
-        "light_pen": desk.pen(m),
+        "light_pen": desk.pen(m, units is None),
         "leads": desk.leads(m),
     }
     if units is not None:
