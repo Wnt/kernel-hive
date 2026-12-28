@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A PC with one program, PalmPilot Desktop. It keeps a copy of what is in the small PalmPilot, which is joined to it by a cable. The pictures at the left, Date to Memo, open its pages. Click with the mouse." },
+        { "p": "A PC with one program. It keeps a copy of what is in the PalmPilot beside it. The pictures at the left, Date to Memo, open its pages." },
         { "task": "Write a memo" },
         { "steps": [
           "Click New, below the list.",

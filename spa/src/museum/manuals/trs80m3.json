@@ -13,7 +13,7 @@
           "It asks how many performances: press Enter."
         ] },
         { "done": "The demon dances to music. Silent? Turn up your own sound." },
-        { "note": "Stuck, or no list? Press F10 (on some laptops Fn and F10). After a few seconds the list is back." }
+        { "note": "Stuck? No list? Press F10 (on some laptops Fn and F10). After a few seconds the list is back." }
       ]
     },
     {

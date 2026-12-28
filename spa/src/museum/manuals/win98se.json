@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A green desk with small pictures. A double-click on a picture starts its program. The open window is a chat with HiveBot, a program that writes back." },
+        { "p": "A green desk with small pictures. A double-click on a picture starts its program. The open window is a chat with the robot HiveBot." },
         { "task": "Answer HiveBot" },
         { "steps": [
           "Click in the empty white box of the chat window. It may say Offline: write anyway.",
