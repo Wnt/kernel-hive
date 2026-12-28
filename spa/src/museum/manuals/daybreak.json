@@ -3,82 +3,42 @@
   "subtitle": "ViewPoint 2.0.5, the Star's faster and cheaper successor",
   "pages": [
     {
-      "heading": "Write a page",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "A blank document is open and waiting. This is what the 6085 was made for: you see the page as the laser printer will print it."
-        },
-        {
-          "steps": [
-            "Type. The words appear on the page.",
-            "Click further down in your text to go on from there.",
-            "Click Save&Edit in the title bar to keep the page and go on writing.",
-            "Click Close to put it away."
-          ]
-        },
-        {
-          "p": "Blank Spreadsheet, on the right, is for numbers. Click it and press Ctrl+O, which stands for the key OPEN of the real keyboard."
-        },
-        {
-          "note": "Want another page? Click Blank Document, press Ctrl+C, then click on the grey desktop. The copy lands there."
-        }
+        { "p": "A grey desk with a sheet of white paper on it, called Blank Document. It is ready to be written on." },
+        { "task": "Write on the paper" },
+        { "steps": [
+          "Type Dear museum, without clicking anywhere first.",
+          "Write on. Backspace takes away a wrong letter."
+        ] },
+        { "done": "Your words stand on the sheet, small and black, as the printer would print them." },
+        { "note": "Stuck? Click Close in the grey bar at the top of the window. For a sheet to write on, click Blank Document at the right, press Ctrl+O, then click Edit at its top." }
       ]
     },
     {
-      "heading": "Point, then say what",
+      "heading": "Write in bold and underline it twice",
       "blocks": [
-        {
-          "p": "You are looking at a desktop with paper on it and, bottom right, a file drawer called Directory. You select a thing with the mouse, then press the key that says what to do with it."
-        },
-        {
-          "steps": [
-            "Click the Directory icon, bottom right. It turns dark.",
-            "Press Ctrl+O. On the real keyboard that key says OPEN.",
-            "Click the line Workstation, and press Ctrl+O to go in. Do the same with Basic Icons.",
-            "Click Close in the title bar to put it away."
-          ]
-        },
-        {
-          "note": "Press the mouse button and the keys calmly. This machine misses very short taps."
-        }
+        { "p": "Begin with some writing on the sheet, as page 1 tells." },
+        { "steps": [
+          "Hold Ctrl and press P. On the machine's own keyboard this key says PROPERTIES.",
+          "A form opens after a few seconds. Click Bold, then on the same line, after Underline, click Double.",
+          "Click Done at the top of the form.",
+          "Go on typing."
+        ] },
+        { "done": "The new words are black and thick, with two lines below them." }
       ]
     },
     {
-      "heading": "The verbs",
+      "heading": "Let the machine add up",
       "blocks": [
-        {
-          "p": "The 6085 had a block of keys with words on them. Here you hold Ctrl and press the first letter of the word:"
-        },
-        {
-          "keys": [
-            [
-              "Ctrl+O",
-              "OPEN what is selected"
-            ],
-            [
-              "Ctrl+P",
-              "PROPERTIES: its name and more"
-            ],
-            [
-              "Ctrl+C",
-              "COPY, then click where to"
-            ],
-            [
-              "Ctrl+M",
-              "MOVE, then click where to"
-            ],
-            [
-              "Delete",
-              "DELETE, then click YES at the top"
-            ]
-          ]
-        },
-        {
-          "p": "The left button selects. The right button stretches the selection to where you click. Messages and questions appear in the line at the top of the screen."
-        },
-        {
-          "note": "The Star next to the older machines in this museum runs the same software. Compare the speed."
-        }
+        { "steps": [
+          "Click Blank Spreadsheet at the right. Hold Ctrl and press O, for OPEN. In ten seconds the boxes are there.",
+          "Click the box below the letter A, in line 1. Type 12 and press Enter.",
+          "Click the box in line 2, under the 12. Type 30 and press Enter.",
+          "Click the box in line 3, under the 30. Type +A1+A2 and press Enter."
+        ] },
+        { "done": "42 stands in line 3, below the two numbers." },
+        { "note": "Close, at the top right of the window, puts the numbers away." }
       ]
     }
   ]

@@ -17,7 +17,6 @@ const OLD = new Set<string>([
   'chokanji',
   'cpm22',
   'datarover',
-  'daybreak',
   'fmtowns',
   'its',
   'kc854',
