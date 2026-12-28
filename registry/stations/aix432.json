@@ -197,7 +197,7 @@
       "Netscape Communicator",
       "Quake"
     ],
-    "blurb": "IBM's own Unix on IBM's own PowerPC workstation: AIX 4.3.3 booting to a full CDE desktop on an RS/6000, the machine that carried IBM's Unix business from the 1990s into the POWER era — and the desktop every other workstation vendor eventually standardised on.",
+    "blurb": "The web site of the 1998 Winter Olympics ran on 143 RS/6000 processors. At its busiest it had 103,000 hits in a minute.",
     "notes": "The real 7020-40P shipped a PowerPC 601; QEMU has no 601 model, so the exhibit runs a 604 — which is precisely why the genuine IBM boot ROM asserts 'time went negative' on its 601 clock path and needs PREP_TB_FREQ=15000000 plus a skipped POST settimeofday to boot at all. Graphics are a Matrox MGA device model written for this station and claimed by AIX as the GXT130P: the first natively graphical AIX under emulation we know of, against a Virtual OS Museum that reaches CDE only over XDMCP. It is AIX 4.3.3 and not the originally scoped 4.3.2 because 4.3.2's installer kernel stops driving the emulated LSI 53c810 after one retry cycle — measured, see docs/lab/research/candidate-aix.md."
   },
   "emulator": {

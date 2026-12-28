@@ -59,9 +59,9 @@ def faults(j, wanted):
             yield f"{name}: rides {about['rides']}, which is not there"
         if "works" in about and (about["works"] not in parts or not any(about.get("press", ()))):
             yield f"{name}: works {about['works']}, which is not there, or has no press"
-    turns = {n: a for n, a in nodes.items() if "spins" in a or "slides" in a}
+    turns = {n: a for n, a in nodes.items() if a.keys() & {"spins", "slides", "runs"}}
     for name, about in turns.items():
-        if not any(about.get("spins", ())) and not any(about.get("slides", ())):
+        if not about.get("runs") and not any(about.get("spins", ())) and not any(about.get("slides", ())):
             yield f"{name}: neither turns nor slides"
     if wanted is None:
         yield "not in live_parts.json"

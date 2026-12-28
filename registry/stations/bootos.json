@@ -220,7 +220,7 @@
       "bootBASIC",
       "fbird"
     ],
-    "blurb": "An entire operating system in one 512-byte boot sector — a shell, a filesystem and a hex program loader — plus a floppy of games that are each exactly one sector: chess, a Doom-style raycaster, BASIC, a Flappy Bird, Space Invaders, Tetris.",
+    "blurb": "Invaders, a maze game and a chess player, each squeezed into half a kilobyte, on an operating system no bigger than they are.",
     "notes": "Live streamhost station. Keyboard-only (bootOS reads the BIOS keyboard, int 16h; there is no pointer device). The guest is the 360K floppy as qcow2, so loadvm restores the directory as well as RAM — anything a visitor `enter`s is gone at the next reset. Type `dir` for the programs, a program's name to run it; most games end with int 0x20 back at the `$` prompt or need Ctrl+Alt+Del (a warm boot returns to bootOS). The type-in demo needs the empty line: `enter` reads hex lines until it gets one."
   },
   "emulator": {

@@ -88,7 +88,7 @@ describe('releaseWeekViews', () => {
   it('notes a week summarised from another repository, naming that source', () => {
     const views = releaseWeekViews(doc([week(1), week(0, { source: 'osgallery' })]));
     expect(views[1].sourceNote).toBe(
-      'Before the repository was public — summarised from the private osgallery history.',
+      'From the time before the source code was public, from the private osgallery history.',
     );
   });
 

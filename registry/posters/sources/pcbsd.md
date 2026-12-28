@@ -1,0 +1,11 @@
+# Sources: PC-BSD 1.5.1
+- Vancouver, Washington, teenager, Windows 95 on the telephone: FreeBSD Foundation, 28 April 2016 (facts 5)
+- Provider's servers on FreeBSD, the administrator who swore by it, the Linux server broken into in under 24 hours, FreeBSD "secure and reliable for its entire lifetime": DistroWatch Weekly, 25 Aug 2008 (facts 4)
+- Begun in early 2005 in his free time: Linux.com, 13 Oct 2006 (facts 8)
+- For people from Windows or a Mac, one file to download and double-click: OSnews, 19 July 2005 (facts 6)
+- The "big mess" of dependencies, one file per program: facts 4
+- The two readers' comments: KDE News, 5 Sept 2006 (facts 7); the source says "custodian" and "school teachers"
+- iXsystems, a server maker, bought it in October 2006, full-time work: facts 8
+- TrueOS, given up in 2020: https://www.truenas.com/trueos-discontinuation/ (facts 9), Wikipedia (facts 10)
+- Card, letter in KWrite printed on the museum's printer: spa/src/museum/manuals/pcbsd.json (facts 3)
+- Captions: the pictures; the flame as menu button, facts "Other facts"; account "visitor" and the ticked box Auto-login, picture 2

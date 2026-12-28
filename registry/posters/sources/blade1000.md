@@ -1,0 +1,16 @@
+# Sources: Sun Blade 1000
+
+- Introduced in autumn 2000: The Register [1], Wikipedia [2]
+- Memory, Solaris 8, programs, Netscape 4.76: docs/guests/blade1000.md, registry [10]
+- Processor row: an UltraSPARC in both the real one (III) [1][3] and the imitated one (IIi) [10]
+- Sold to engineers and scientists; McLaren designed its cars on them (card): SPARC International, 2001, Sun's own advertising [11]
+- 42,000 employees with a workstation and a Windows laptop, cheaper than licences, code released: Simon Phipps in The H Open, 2010 [6]
+- StarDivision German, maker of StarOffice, bought 1999: [6][7]
+- StarOffice 7 from November 2003: Wikipedia [14]
+- Tiger made with Adobe Illustrator, dated 12 April 1990, no artist: Sweigart [4], Talk:Ghostscript [5]
+- Came with Ghostscript by 1993: [4][5]
+- Question of 2017 to former Sun and Adobe people, interns as a guess: Talk:Ghostscript [5]
+- The GIMP a free painting program: Burgess [8]
+- Right button for the menus, painting, Apply Canvas within 15 seconds, newsletter under Two: [10]
+- Emulator imitates an Ultra 5/10 and Solaris says so: [10]
+- Captions: the pictures [15]

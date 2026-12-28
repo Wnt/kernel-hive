@@ -62,7 +62,7 @@ function formatRange(week: ReleaseWeek): string {
 
 function sourceNote(week: ReleaseWeek): string | null {
   if (typeof week.source !== 'string' || week.source === '') return null;
-  return `Before the repository was public — summarised from the private ${week.source} history.`;
+  return `From the time before the source code was public, from the private ${week.source} history.`;
 }
 
 /** The weeks of a release-notes document, newest first, ready to render. */

@@ -120,16 +120,16 @@ export function heroCaption(
       // and a page that does not say so is a page that starts spending a
       // minute somebody is still reading their way towards.
       return engaged
-        ? `Your keys and your mouse are going straight into ${name}. Nothing is recorded, and the next visitor gets a clean copy.`
-        : `Your input goes straight into ${name}. Your intro time does not start until you click or type. Look as long as you like first.`;
+        ? `You are using ${name}. Nothing you type is recorded, and the next visitor gets a clean copy.`
+        : `${name} is ready. Your time starts when you click or type.`;
     case 'connecting':
-      return `Waking ${name} up. The picture is live the moment it appears — no plugin, no download.`;
+      return `Waking ${name} up.`;
     case 'queued':
-      return 'Every copy of that machine is in use right now. Wait a moment and try again, or pick another from the row below.';
+      return 'Every copy of that machine is in use. Try again in a moment, or pick another below.';
     case 'stopped':
       return stoppedLine(stop, name);
     case 'poster':
-      return 'A still, not a stream — this browser cannot receive a live picture.';
+      return 'This is a still picture, because this browser cannot show the live one.';
   }
 }
 
@@ -143,7 +143,7 @@ export function heroCaption(
  * that cannot stream can still read every placard in the museum.
  */
 export const POSTER_FALLBACK_CAPTION =
-  'The collection below is all still here: every exhibit has its placard, its photographs and the story of what it was for.';
+  'You can still read about every machine in the collection below.';
 
 /**
  * Why the machine went away, in the visitor's terms.
@@ -160,12 +160,12 @@ function stoppedLine(stop: StopReason | undefined, name: string): string {
   // this page could tell that a visitor would actually notice.
   switch (stop) {
     case 'never-driven':
-      return `Still there? Nothing was clicked or typed, so ${name} went back to the pool for the next visitor. Bring it back whenever you like. It will be a clean copy, and your intro time has not started.`;
+      return `Still there? Nothing was clicked or typed, so ${name} was freed for the next visitor. You can start a clean copy whenever you like, and your time has not begun.`;
     case 'idle':
-      return `Nothing was clicked or typed for a while, so ${name} went back to the pool for the next visitor. Bring it back whenever you like. It will be a clean copy.`;
+      return `Nothing was clicked or typed for a while, so ${name} was freed for the next visitor. You can start a clean copy whenever you like.`;
     case 'hidden':
-      return `This tab went to the background, so ${name} went back to the pool instead of being held for nobody. Bring it back whenever you like. It will be a clean copy.`;
+      return `You left this tab, so ${name} was freed for the next visitor. You can start a clean copy whenever you like.`;
     default:
-      return `${name} has gone back to the pool. Bring it back whenever you like. It will be a clean copy.`;
+      return `${name} was freed for the next visitor. You can start a clean copy whenever you like.`;
   }
 }

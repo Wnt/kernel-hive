@@ -1,0 +1,11 @@
+# Sources: Atari 800XL
+- Year, family: Wikipedia, Atari 8-bit computers, https://en.wikipedia.org/wiki/Atari_8-bit_computers ; registry/stations/atari800xl.json
+- Processor, memory, no browser: registry/stations/atari800xl.json, "museum"
+- System, programs on the disk (card and rows), two games: docs/guests/atari800xl.md; spa/src/museum/manuals/atari800xl.json
+- River Raid put on the list on 13 December 1984, the youth welfare office and "paramilitärische Ausbildung", now rated from 0: PC Games, https://www.pcgames.de/Spiele-Thema-239104/Specials/Spielen-Verboten-Indizierte-Videospiele-die-bizarre-Geschichte-vom-Sonderfall-Deutschland-1454660/4/
+- What the list meant for minors: PC Games, https://www.pcgames.de/Spiele-Thema-239104/Specials/Index-Listenstreichungen-BPJS-1259178/
+- "until the early 2000s": the first article gives 20 January 2003, the second 2002
+- Flying, shooting, FUEL: spa/src/museum/manuals/atari800xl.json
+- Carol Shaw, Atari 2600 first, 4 KB, the river from a pseudorandom generator, tanks and balloons added: interview, Vintage Computing and Gaming, https://www.vintagecomputing.com/index.php/archives/800/vcg-interview-carol-shaw-the-first-female-video-game-developer
+- Doug Neubauer, sound chip POKEY, Star Wars, about six months, tired of the game, explosions and the signed divide: interview in Halcyon Days, https://www.dadgum.com/halcyon/BOOK/NEUBAUER.HTM
+- Captions: the pictures; docs/guests/atari800xl.md (the present list; loading speed as from a real drive)

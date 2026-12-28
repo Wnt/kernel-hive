@@ -67,9 +67,9 @@ def clutch(arts, mat, cx, s):
             -4, 4, -11, 11, -1, 4, "steel"
         )
     k.at(cx + x, 0, HZ)
-    k.tube(drum(k, CENTRE, 3), "steel", "y", 40)
+    k.tube(drum(k, CENTRE, 3), "steel", "y", 36)
     k.tube([(62, CENTRE + 40), (62, REAR - 7)], "coil", "y", 28)
-    k.tube(drum(k, REAR, 3), "steel", "y", 40)
+    k.tube(drum(k, REAR, 3), "steel", "y", 36)
     e = REAR + 3 * PITCH + 7
     k.tube(
         [(64, e), (62, e + 4), (52, e + 4.4), (52, e + 7), (44, e + 7.4), (44, e + 10), (30, e + 10.4), (30, e + 14)],

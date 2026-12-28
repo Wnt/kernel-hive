@@ -1,0 +1,11 @@
+# Sources: Chokanji 4
+- 2001, on sale 21 December 2001; about 170,000 characters; Takasaki; red marks in mail: ASCII, 27 November 2001, https://ascii.jp/elem/000/000/327/327675/
+- This version, 4.202, listed 12 April 2006: Personal Media, https://www.chokanji.com/support/ck4/chokanjians/ver_info4.html ; docs/guests/chokanji.md
+- Processor, memory: docs/guests/chokanji.md
+- Kinds of paper, tools come with the sheet: spa/src/museum/manuals/chokanji.json; the picture (names translated from the Japanese)
+- Basic Browser 4.500: docs/lab/retronet/WEB-STATION-chokanji.md
+- TRON, Ken Sakamura, Tokyo, 1984; Callon's opinion: a year late, no programs, the schools' old programs did not run, NEC's share of 80 to 90 per cent, saving face: Wikipedia, TRON project (cites Callon, Divided Sun, 1995, pp. 51-54), https://en.wikipedia.org/wiki/TRON_project
+- Chosen for schools in 1987: Computergram / Tech Monitor, 9 November 1987, https://techmonitor.ai/?p=202162
+- 2.2 million computers, MS-DOS excluded, list of trade barriers with rice and leather shoes, papers of 28 June 1989: USTR text quoted by Koichi Nakashima, https://qiita.com/ko1nksm/items/cb00ad7dce21a8655a0e
+- No folders, links between sheets: Wikipedia, BTRON, https://en.wikipedia.org/wiki/BTRON
+- Caption: the picture

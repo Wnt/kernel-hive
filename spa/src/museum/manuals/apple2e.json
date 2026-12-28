@@ -45,14 +45,15 @@
     {
       "heading": "Draw with the mouse",
       "blocks": [
-        { "p": "Do this page last: we found no way back from it. Begin at the list. (At a ] type RUN STARTUP and press Enter.)" },
+        { "p": "Dazzle Draw paints in the 16 colours of the machine. Begin at the list. (At a ] type RUN STARTUP and press Enter.)" },
         { "steps": [
           "Press 2. When it asks for RETURN, press Enter.",
           "Point at Tools at the top. Hold the mouse button, move down to Paint Brush, let go.",
           "Click a colour at the bottom.",
           "Hold the button down on the black sheet and move slowly."
         ] },
-        { "done": "The brush leaves your colour behind it." }
+        { "done": "The brush leaves your colour behind it." },
+        { "note": "To leave: hold Ctrl and press F12, the RESET key here (on some laptops Fn too). After the sign * type C700G and press Enter. The list comes back." }
       ]
     }
   ]

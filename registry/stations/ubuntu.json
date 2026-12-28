@@ -227,7 +227,7 @@
       "OpenOffice.org",
       "GIMP"
     ],
-    "blurb": "The first Ubuntu, October 2004: a Debian-derived distribution with one desktop, GNOME 2.8 in the brown Human theme, on a single CD. This is the live session, so nothing is installed and every reset returns the same instant."
+    "blurb": "Chat with the museum’s robot, write a letter in OpenOffice or play Mines. All of it runs from a single CD."
   },
   "network": {
     "status": "host-only",

@@ -10,31 +10,31 @@ const base = {
 };
 
 describe('bannerCopy — the words a visitor actually reads', () => {
-  it('says "Device under load" for the client-measured device verdict', () => {
+  it('says "This device is busy" for the client-measured device verdict', () => {
     // The 2026-09-02 reading this exists for: six decoders on one Intel Mac,
     // loss 0.0 and RTT 8 ms, and the banner blamed the CONNECTION.
     // PressureObserver is Chrome-desktop-only, so `deviceUnderLoad` is false on
     // most machines that struggle — the banner state has to carry it itself.
     const c = bannerCopy({ ...base, bannerState: 'device-load' });
-    expect(c.bannerText).toBe('Device under load');
+    expect(c.bannerText).toBe('This device is busy');
     expect(c.bannerIsDevice).toBe(true);
   });
 
-  it('still says "Spotty connection" for a real network verdict', () => {
+  it('still says "Poor connection" for a real network verdict', () => {
     const c = bannerCopy({ ...base, bannerState: 'spotty' });
-    expect(c.bannerText).toBe('Spotty connection');
+    expect(c.bannerText).toBe('Poor connection');
     expect(c.bannerIsDevice).toBe(false);
   });
 
   it('keeps the PressureObserver relabel when it IS available', () => {
     const c = bannerCopy({ ...base, bannerState: 'spotty', deviceUnderLoad: true });
-    expect(c.bannerText).toBe('Device under load');
+    expect(c.bannerText).toBe('This device is busy');
     expect(c.bannerIsDevice).toBe(true);
   });
 
   it('never lets device wording outrank a reconnect', () => {
     const c = bannerCopy({ ...base, bannerState: 'reconnecting', deviceUnderLoad: true });
-    expect(c.bannerText).not.toBe('Device under load');
+    expect(c.bannerText).not.toBe('This device is busy');
     expect(c.bannerIsDevice).toBe(false);
   });
 

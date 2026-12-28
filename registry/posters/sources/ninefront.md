@@ -1,0 +1,12 @@
+# Sources: 9front
+- Release of 24 January 2026: https://9front.org/releases/2026/01/24/0/ (facts 1)
+- Plan 9 from the late 1980s, Bell Labs, the same group as Unix: 9front FQA 0 (facts 6)
+- Named after the film: Wikipedia, Plan 9 from Bell Labs (facts 9)
+- The call, September "or so" 1992, the dinner, the placemat, running by Friday, "wished we had kept it": Rob Pike's mails of 2003, https://www.cl.cam.ac.uk/~mgk25/ucs/utf-8-history.txt (facts 5)
+- About 99 per cent of websites use UTF-8: 99.1 %, https://w3techs.com/technologies/details/en-utf8 , read 28 December 2026 (not in the fact file; looked up for this note)
+- Web browsers as the reason: Russ Cox ("no hope of keeping up with web browsers") and Rob Pike (about a year after he joined Google; also for want of a C++ compiler), FQA 0 at 0.2.3 (facts 6)
+- 9front split off in 2011: facts 7, 8
+- cal, September 1752, eleven days: manual cal(1) (facts 12)
+- Caption, Kit-Cat Klock since 1932: Wikipedia (facts 11); the likeness is by eye, so "looks like"
+- Card, paint, Mines, cal: spa/src/museum/manuals/ninefront.json (facts 4)
+- Mothra: on the disk, but the machine has no network (facts 3); the note does not send anyone to it

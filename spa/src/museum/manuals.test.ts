@@ -7,12 +7,6 @@ const guides = Object.fromEntries(Object.entries(import.meta.glob<Manual>('./man
   .map(([path, manual]) => [path.replace(/^.*\/|\.json$/g, ''), manual]));
 const stations = Object.keys(guides);
 
-/** Guides written before docs/lab/PAPER-GUIDES.md that wait for their turn: this list only gets shorter. */
-const OLD = new Set<string>([
-  'fmtowns',
-  'mvs38',
-]);
-
 const words = (text: string) => text.split(/\s+/).length;
 
 /** What is wrong with a guide by the measures of docs/lab/PAPER-GUIDES.md. */
@@ -59,7 +53,7 @@ describe('the paper guides', () => {
     const page = { heading: 'a', blocks: [] };
     const manual = { title: 't', subtitle: 's', pages: [page, { ...page, line: true }] };
     expect([true, false].map((line) => forLine(manual, line).pages.length)).toEqual([2, 1]);
-    for (const station of stations.filter((id) => !OLD.has(id))) {
+    for (const station of stations) {
       const { pages } = guides[station];
       // They come last, so that the numbers of the other pages hold for everybody.
       const first = pages.findIndex(({ line }) => line);
@@ -68,7 +62,7 @@ describe('the paper guides', () => {
     }
   });
 
-  it.each(stations.filter((id) => !OLD.has(id)))('%s is short enough to follow', (station) => {
+  it.each(stations)('%s is short enough to follow', (station) => {
     expect(faults(guides[station])).toEqual([]);
   });
 

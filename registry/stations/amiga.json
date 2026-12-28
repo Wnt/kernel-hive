@@ -163,7 +163,7 @@
       "the insert-disk hand",
       "the floppy-drive click"
     ],
-    "blurb": "A 1987 home computer whose custom chips (blitter + copper + 4-channel Paula sound) gave it colour multitasking and arcade graphics the PC and Mac couldn’t touch for years — booting the real Kickstart 1.3 + Workbench 1.3 on a genuine 68000.",
+    "blurb": "Commodore sold more of these than of any other Amiga. With Deluxe Paint III you can draw a picture on it and then make it move.",
     "notes": "Host-native without X: FS-UAE (fork github.com/Wnt/fs-uae, branch kernel-hive/integrated; A500 model, OCS, 512 KB chip + 512 KB slow) runs headless -- shm frames, ctlsock keys and an absolute pointer. Kickstart 1.3 r34.005 + the Danish Workbench 1.3 (34.20) boot disk (preservation-class, never committed). Reset = relaunch from a fresh floppy copy and a savestate of the desktop. Was a Debian kiosk until 2026-12-23. See docs/guests/amiga500.md."
   },
   "emulator": {

@@ -12,8 +12,8 @@ facts:
 hero: /posters/win95/desktop.webp
 images:
   - src: /posters/win95/desktop.webp
-    alt: A green desktop with the Start menu open at the lower left and a column of icons above it, among them My Computer and Recycle Bin
-    caption: Two of the icons are games, Duke Nukem 3D and GTA, and both can be played here.
+    alt: A blue-green desktop with two columns of icons, an empty mailbox window, a chat window and a short list of contacts
+    caption: HiveBot, the museum's robot, has written before you came. Two of the icons are games, Duke Nukem 3D and GTA.
 ---
 
 It took beginners more than nine and a half minutes, on average, to find a program and open it if they couldn't see it at once. Microsoft measured this on Windows 3.1, the version before Windows 95. When beginners shrank a window out of the way, they thought it was gone. They started the same program again and again until the computer ran out of memory.

@@ -12,8 +12,8 @@ facts:
 hero: /posters/winxp/desktop.webp
 images:
   - src: /posters/winxp/desktop.webp
-    alt: A green hill under a blue sky with white clouds, and the Start menu open at the lower left
-    caption: The Start menu is open, and Administrator is the name of the user.
+    alt: The green hill under a blue sky, with Internet Explorer open on an old Microsoft start page, a chat list at the right and icons down the left side
+    caption: The headlines on the open page are from January 1998.
 ---
 
 The background picture of Windows XP is a photograph of a real hill in California, near the county line between Napa and Sonoma. Charles O'Rear, who had worked for National Geographic, was driving to see his girlfriend in January 1996 when he noticed how green the grass was. He put his camera on a tripod, took four pictures and got back into his truck. A few years earlier a pest had forced the growers to pull out the vines on the hill.

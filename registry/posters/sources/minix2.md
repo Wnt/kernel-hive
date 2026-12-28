@@ -1,0 +1,11 @@
+# Sources: MINIX 2
+- Version 2.0.4, November 2003: [1] Woodhull, Minix versions; [2] OSNews, January 2004
+- Taught from the book by John Lions; AT&T's licence for Version 7 ended it; wrote his own: [7] Severance, IEEE Computer, July 2014
+- Small enough to teach: [5] Tanenbaum, Some Notes, 2004
+- Name from mini-Unix: [3] Wikipedia, Minix
+- The crash after 15 minutes, the imitation PC, van Renesse, interrupt 15, the message: [7]
+- 1987, source code printed in the textbook: [5]
+- Torvalds bought a PC to run MINIX and wrote his own system on it: [7], [5]
+- Source code in /usr/src, on the screen: [4] docs/guests/minix2.md, and the picture
+- C compiler, mined, Life work here: [6] paper guide
+- Card: [5], [4]
