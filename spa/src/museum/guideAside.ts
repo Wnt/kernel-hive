@@ -25,6 +25,20 @@ export function roomFor(wide: number, high: number, right = false): number {
   return share * wide < LEAST ? 0 : share;
 }
 
+/** A page this wide, in pixels, is easy to read; beside it there is room for a button and for a press beside it. */
+const [READ, BESIDE] = [520, 128];
+/** In a window lower than this, such as a phone's on its side, a whole page is too small to read. */
+const LOW = 500;
+
+/** How many times a guide is enlarged in a window for its words to be large enough; it is then read from its top down. */
+export function readingZoom(wide: number, high: number): number {
+  if (high >= LOW) return 1;
+  // As large as bundle.ts holds up a whole page.
+  const whole = Math.min((high * 0.94) / HIGH, wide * 0.92);
+  const zoom = Math.min(READ, wide - BESIDE) / whole;
+  return zoom < 1.15 ? 1 : zoom;
+}
+
 type Point = Pick<PointerEvent, 'pointerId' | 'clientX' | 'clientY' | 'button' | 'type'>;
 type Papers = Pick<Hall['manuals']['held'], 'step' | 'at' | 'shareOf'>;
 export type GuidedHall = Pick<Hall, 'sheetAt' | 'rayAt' | 'redraw'> & { manuals: { open: boolean; held: Papers } };

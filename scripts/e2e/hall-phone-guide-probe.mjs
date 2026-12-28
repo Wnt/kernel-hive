@@ -71,6 +71,19 @@ async function visit(station, shape) {
   console.log(name, 'keyboard', had, 'guide', JSON.stringify(now));
   if (!now.open) fault('the guide did not come');
   if (await board()) fault('the keyboard lies over the guide');
+  if (shape === 'side' && engine === 'chromium') {
+    // The page is read from its top down, with a finger that turns no page.
+    const finger = await context.newCDPSession(page);
+    const touch = (type, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: width / 2, y }] });
+    const top = await page.evaluate(() => window.__museumHall.loupe.y);
+    await touch('touchStart', height - 40);
+    for (let y = height - 60; y > 40; y -= 20) await touch('touchMove', y);
+    await touch('touchEnd');
+    await page.waitForTimeout(500);
+    await shot('2-further-down');
+    if (!(await page.evaluate(() => window.__museumHall.loupe.y) > top)) fault('the page does not move up under a finger');
+    if ((await state()).at !== 0) fault('a finger that moves the page turned it');
+  }
   await page.touchscreen.tap(width / 2, height / 2);
   await page.waitForTimeout(1500);
   await shot('3-next-page');
