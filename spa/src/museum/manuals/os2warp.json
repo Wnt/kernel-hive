@@ -3,125 +3,57 @@
   "subtitle": "IBM, 1996",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
-        },
-        {
-          "steps": [
-            "Double-click FaxWorks for OS/2 on the desktop.",
-            "Open the Fax menu and choose Send.",
-            "Click Enable at the top: that gives the fax a cover sheet.",
-            "Click Phone book and double-click a name.",
-            "Type your message under Comments and click Send."
-          ]
-        },
-        {
-          "note": "The small window at the bottom left tells how the call goes."
-        }
+        { "p": "A blue desk with small pictures. Each is a program. To start one, point at it with the mouse and press the left button twice, quickly: a double-click. The large window shows a page of the web of 1997." },
+        { "task": "Turn the pages of the web" },
+        { "steps": [
+          "Click the blue word Employment, under CORPORATE INFO. Another page comes.",
+          "Click the arrow that points left, above the page."
+        ] },
+        { "done": "The first page is back. Every blue word is a way to another page." },
+        { "note": "Stuck? Double-click the small picture at the top left corner of a window. It closes; if it asks, click OK or Discard. Double-click WebExplorer (LAN) for the web." }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Write a page and print it",
       "blocks": [
-        {
-          "p": "FaxWorks answers the telephone while its small window is open. Its number is 555-0140: send it something from another machine."
-        },
-        {
-          "steps": [
-            "When a fax has come, the small window says “1 rcvd”.",
-            "Double-click FaxWorks for OS/2.",
-            "Open the Fax menu and choose Open received."
-          ]
-        },
-        {
-          "note": "If the small window is gone, start FaxWorks and choose Fax, Receive, All calls."
-        }
+        { "p": "Begin at the pictures on the blue desk. Is a window in the way? Double-click the small picture at its top left corner; if it asks, click OK or Discard." },
+        { "steps": [
+          "Double-click System Editor (EPM), in the top row. A small window opens.",
+          "Type Dear museum, and go on as you like. Backspace takes away a wrong letter.",
+          "Click the picture named Print, above your text. The window Print document opens.",
+          "Click Print at the bottom of that window."
+        ] },
+        { "done": "Some seconds later the page lies in the tray of the big printer in this room." }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Clear the table of tiles",
       "blocks": [
-        {
-          "p": "All of them are in the phone book already. A fax to the DataRover can take a minute or two to arrive."
-        },
-        {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Red Hat 6.2",
-              "555-0162"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
-          ]
-        }
+        { "p": "Begin at the pictures on the blue desk. Is a window in the way? Double-click the small picture at its top left corner; if it asks, click OK or Discard." },
+        { "steps": [
+          "Double-click Mahjongg, in the top row. A small window asks for a level. Click OK.",
+          "Look for two tiles with the same picture at the ends of the rows, left or right.",
+          "Click the one, then the other."
+        ] },
+        { "done": "Both tiles are gone, and the number at the right falls from 144 to 142. Go on as long as you find a pair." },
+        { "note": "Only a tile that is free at its left or right side, with none on top of it, can be taken." }
+      ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        { "p": "Begin at the pictures on the blue desk. A window in the way? Double-click the small picture at its top left corner." },
+        { "steps": [
+          "Double-click the picture FaxWorks for OS/2 at the top left. Click Fax in its top row, then Send.",
+          "Is the small box beside Enable empty? Click it.",
+          "Click Phone book, and double-click HP Printer.",
+          "Click the box under Comments and write your letter.",
+          "Click Send, at the bottom left of the window."
+        ] },
+        { "done": "Leave FaxWorks open. When its small window at the bottom left says sent and Fax idle, your fax comes out of the big printer in this room." }
       ]
     }
   ]

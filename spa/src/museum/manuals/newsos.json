@@ -3,75 +3,87 @@
   "subtitle": "NEWS-OS 4.1R, 1991",
   "pages": [
     {
-      "heading": "Log in",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "Sony built this Unix workstation for its own engineers. The sharp black and white screen is a flat panel, a rare thing in its day."
+          "p": "A small white window asks for your name. The computer lets you in as demo, without a password. Then three windows open: sxsession for the menus, sxedit for writing, sxbitmap for drawing."
+        },
+        {
+          "task": "Go in and write"
         },
         {
           "steps": [
-            "Click the login field.",
+            "Click the white box to the right of the word login.",
             "Type demo and press Enter.",
-            "There is no password: the desktop opens by itself.",
-            "Wait until Text Editor and Bitmap Editor are open. Then type a letter, or draw in the squares of the Bitmap Editor."
+            "Wait about a minute, until the window sxedit stands at the top right.",
+            "Click in its large white part and type Hello."
           ]
         },
         {
-          "p": "A window called sxsession opens. Its three words at the top, Session, Environment and Application, are the menus."
+          "done": "Hello stands at the top of the window sxedit."
         },
         {
-          "note": "Menus do not open with a click. Press the button, hold it, move down slowly to the line you want, and let go when it turns black. After a reset the machine needs about two minutes to start."
+          "note": "Stuck? A click on the strip with a window's name brings that window to the front. Backspace takes a wrong letter away."
         }
       ]
     },
     {
-      "heading": "A 1991 desktop and the Unix below",
+      "heading": "Draw a picture",
       "blocks": [
         {
-          "p": "Hold the Application menu and choose Terminal Emulator. Point at the new window and type:"
+          "p": "The window sxbitmap at the bottom right has a grid of small squares and eight tools beside it. Go in as demo first, as on the first page."
         },
         {
-          "type": [
-            "w",
-            "cat /etc/motd",
-            "cal 7 1991",
-            "man ls"
+          "steps": [
+            "Click the strip with the name sxbitmap. The window comes to the front.",
+            "Click the dark oval, the lowest tool on the left.",
+            "Hold the mouse button in the grid, move down to the right, and let go."
           ]
         },
         {
-          "keys": [
-            [
-              "Space",
-              "Next page of a manual page"
-            ],
-            [
-              "q",
-              "Leaves it"
-            ],
-            [
-              "Ctrl+C",
-              "Stops a command"
-            ],
-            [
-              "ls /usr/games",
-              "The games. Try /usr/games/worms"
-            ],
-            [
-              "ps ax",
-              "What is running"
-            ],
-            [
-              "df",
-              "Room on the disks"
-            ],
-            [
-              "exit",
-              "Closes the terminal"
-            ]
+          "done": "A black oval stands in the grid."
+        },
+        {
+          "note": "Click the pencil at the top left to draw by hand. Hold the button and move slowly."
+        }
+      ]
+    },
+    {
+      "heading": "Turn the calendar",
+      "blocks": [
+        {
+          "p": "The first page tells how to go in as demo. The calendar is in a menu, which stays open only while you hold the mouse button."
+        },
+        {
+          "steps": [
+            "Press on Application in the window sxsession and hold. The menu opens.",
+            "Move down to Calendar and let go. A small calendar opens.",
+            "Click Mar, or another month that is not shown. If nothing changes, click once more.",
+            "Click the left one of the two years below the months. That goes one year back."
           ]
         },
         {
-          "p": "The same menu has Bitmap Editor and Text Editor for a second page, and File Manager, which shows the directories as pictures."
+          "done": "The calendar shows that month, and the date stands above it."
+        },
+        {
+          "note": "Click a day and type: the words go into the white box under the calendar."
+        }
+      ]
+    },
+    {
+      "heading": "See the disk as pictures",
+      "blocks": [
+        {
+          "p": "The first page tells how to go in as demo. The File Manager shows the disk as pictures of folders."
+        },
+        {
+          "steps": [
+            "Press on Application in the window sxsession and hold. The menu opens.",
+            "Move to File Manager, the first line, and let go."
+          ]
+        },
+        {
+          "done": "After some seconds a window full of folders opens."
         }
       ]
     }
