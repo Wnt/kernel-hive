@@ -6,7 +6,7 @@ import { pocket, type Printout } from './pocket';
 
 /** Papers held up to be read: the guide of a machine, what its own printer printed, or what the visitor carries.
  *  A press beside them, or Escape, puts them down. */
-export default function ManualReader({ hall, canvas, part, station, printed, carried, onBack, onFull, onLeave }: {
+export default function ManualReader({ hall, canvas, part, station, printed, carried, onLeft, onFull, onLeave }: {
   hall: Hall;
   canvas: HTMLCanvasElement;
   part: number;
@@ -15,7 +15,7 @@ export default function ManualReader({ hall, canvas, part, station, printed, car
   printed: boolean;
   /** What the visitor carries, wherever it is from. */
   carried?: Printout;
-  onBack: (carried: Printout) => void;
+  onLeft: (carried: Printout) => void;
   /** The visitor cannot carry more. */
   onFull: () => void;
   /** byKey: Escape is still held down. */
@@ -70,18 +70,27 @@ export default function ManualReader({ hall, canvas, part, station, printed, car
   return (
     <>
       <p className="museum-heard" aria-live="polite">{words}</p>
-      {carried ? <PaperButton back onClick={() => { onBack(carried); leave.current(false); }} />
-        : printed && <PaperButton onClick={take} />}
+      {carried ? <CarriedButtons onKeep={() => leave.current(false)} onLeave={() => { onLeft(carried); leave.current(false); }} />
+        : printed && <TakeButton onClick={take} />}
     </>
   );
 }
 
-/** Takes the papers in hand along, or puts them back where they are from. */
-export function PaperButton({ back = false, onClick }: { back?: boolean; onClick: () => void }) {
+/** Takes the papers in hand along. */
+export function TakeButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" className="museum-take" onClick={onClick}>
-      <Icon name={back ? 'back' : 'bag'} />
-      {back ? 'Put it back' : 'Take it along'}
-    </button>
+    <div className="museum-takes">
+      <button type="button" className="museum-take" onClick={onClick}><Icon name="bag" />Take it along</button>
+    </div>
+  );
+}
+
+/** What becomes of a printout one carries and holds up. A press beside it keeps it, too. */
+export function CarriedButtons({ onKeep, onLeave }: { onKeep: () => void; onLeave: () => void }) {
+  return (
+    <div className="museum-takes">
+      <button type="button" className="museum-take is-leave" onClick={onLeave}>Leave it behind</button>
+      <button type="button" className="museum-take" onClick={onKeep}><Icon name="bag" />Keep it</button>
+    </div>
   );
 }

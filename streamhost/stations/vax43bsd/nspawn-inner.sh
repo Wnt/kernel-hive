@@ -65,7 +65,7 @@ set tto 7b
 set dz lines=8
 set dz 7b
 att dz $PORT
-set cpu idle=32v
+set cpu idle=quasijarus
 load -o $ASSETS/media/boot42 0
 d r10 9
 d r11 0
