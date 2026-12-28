@@ -378,7 +378,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54233,
-      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, with the job or the Videoton terminal, the line printer's paper, the operator's typewriter and the lamps. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
+      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, the screen of the Videoton-340 user terminal T002. The line printer and the operator's typewriter print into files that the 3D hall lays on their paper. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
     },
     "blade1000": {
       "dir": "/data/vms/streamhost/stations/blade1000",
@@ -1728,7 +1728,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54232,
-      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper, the GRAPHIC-2 scope and a card of commands. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
+      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper at the left and the GRAPHIC-2 scope at the right. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
     },
     "perq": {
       "dir": "/data/vms/streamhost/stations/perq",
@@ -2485,6 +2485,24 @@
       "console": "x11",
       "udp_port": 54194,
       "notes": "HOST-NATIVE, SANDBOXED: PCE (hampa.ch, GPL) pce-ibmpc runs inside a systemd-nspawn container with private PID/mount/net/IPC/UTS/user namespaces (host uid base 2162688, --volatile=overlay over a debootstrap minbase trixie rootfs, --private-network, capabilities dropped, @mount filtered, --no-new-privileges; the operator's host-application rule after the medley incident) an IBM 5160 XT (8088 @ 4.77 MHz, 640 KB, CGA, two 360 KB floppies, 10 MB XT fixed disk, Mouse Systems serial mouse on COM1) booting PC-DOS 2.00 into VisiCorp Visi On 1.0, inside a pinned 1280x800 Xvfb on :94; the daemon captures the X root (SH_CAPTURE=x11). PCE's x11 terminal draws CGA at scale 2 with its 4/3 aspect correction, so 640x200 becomes exactly 1280x800 and the Xvfb root IS the PCE window — root coordinates are window coordinates, no crop, no offset. No QEMU/QMP, no exec channel, no network (Visi On on PC-DOS 2.00 has no TCP/IP stack; the container has lo only). Keys: XTEST. COPY PROTECTION: VOAPP1.psi is the key disk and must be in A: whenever Visi On starts; it ships as PCE's own .psi (converted from the TransCopy .TC dump with PCE's psi tool) because the protection lives in the flux. Reset=relaunch: fresh copies of hd0.pbi + VOAPP1/2.psi from assets/vision/disk and a cold boot of the XT; vision-inner.sh types VISION at the C:\\> prompt. PCE's monitor is on FIFOs under the station's work/ (mon.in / mon.out) for disk swaps (`di 0 /work/VOAPP2.psi`). Drive it with xdotool on DISPLAY=:94 from labrun, or `labctl shot vision`. See docs/lab/VISION-WAVE.md."
+    },
+    "voyager": {
+      "dir": "/data/vms/streamhost/stations/voyager",
+      "qmp": "/data/vms/streamhost/stations/voyager/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54244,
+      "notes": "Framebuffer console only: no exec channel. The guest is on the retronet at 10.99.0.218. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "w2kalpha": {
       "dir": "/data/vms/streamhost/stations/w2kalpha",

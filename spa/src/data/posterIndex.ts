@@ -423,6 +423,9 @@ const POSTER_INDEX = {
   "vision": {
     "hero": "/posters/vision/desktop.webp"
   },
+  "voyager": {
+    "hero": "/posters/voyager/desktop.webp"
+  },
   "w2kalpha": {
     "hero": "/posters/w2kalpha/dxdiag.webp"
   },

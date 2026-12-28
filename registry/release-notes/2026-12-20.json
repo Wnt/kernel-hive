@@ -1,0 +1,34 @@
+{
+  "week": 20,
+  "title": "Type in a magazine listing",
+  "start": "2026-10-04T09:00:00+03:00",
+  "end": "2026-12-20T09:00:00+02:00",
+  "commitCount": 93,
+  "codeLines": 9700,
+  "summary": [
+    {
+      "theme": "New stations",
+      "text": "One machine arrived this autumn, and it is the one most people would name first. The museum already had a [Commodore 64](station:c64) running the **GEOS** desktop; now a [second one](station:c64basic) stops where every C64 started in *1982*, at 38911 BASIC BYTES FREE, READY and a blinking cursor. The [Amstrad CPC 6128](station:amstradcpc) kept its place on the floor but got a new emulator underneath, because the old one lost keys whenever the museum was busy. It now types exactly what you type."
+    },
+    {
+      "theme": "Major features",
+      "text": "<u>A visitor wanted to type in the listings from old computer magazines, so the BASIC machines now have a code editor: paste a program, press Type into machine, and watch it go in one key at a time.</u> It works on home computers from the [VIC-20](station:vic20) and the [BBC Micro](station:bbcmicro) to the [Sinclair QL](station:sinclairql) and the [SAM Coupé](station:samcoupe), and it colours the listing in each machine's own dialect. Characters the machine has no key for turn red before anything is typed. The [ZX Spectrum](station:zxspectrum) and the [ZX81](station:zx81) were the puzzle, because there one key is a whole word: P gives PRINT. The editor reads an ordinary listing and presses the keys a *1982* owner would have pressed. Every machine comes with short example programs and links to its manuals."
+    },
+    {
+      "theme": "Quality improvements",
+      "text": "Typing became trustworthy. On the [BBC Micro](station:bbcmicro), the [Atari 800XL](station:atari800xl), the Japanese [FM TOWNS](station:fmtowns) and other machines whose keyboards are not laid out like a PC's, a key now types the character printed on your own keyboard. On the Commodores a colon no longer turns into a bracket now and then, and the [Macintosh 128K](station:macsys1) stopped losing Shift. Restore also means what it says on the machines with disks: a **Dazzle Draw** picture somebody saved on the [Apple //e](station:apple2e) had been greeting visitors for four weeks. Now Restore puts in fresh disks."
+    }
+  ],
+  "bullets": [
+    "On the [Commodore 64](station:c64basic), Diamond Rings draws all sixteen colours with a thousand POKEs, because BASIC V2 has no graphics commands",
+    "Quick Draw, also on that C64, times your reactions with the machine's own clock",
+    "The [Apple //e](station:apple2e) joins the editor with a starburst, a prime checker and a letter-guessing game; press B on the boot menu for BASIC",
+    "The [ZX Spectrum](station:zxspectrum)'s colour web shows off attribute clash, the famous two colours per square",
+    "Letter Dash fits in the *1 KB* of a [ZX81](station:zx81), and the editor slows down with the machine as the listing grows",
+    "Curly quotes copied from a web page are swapped for plain ones with one click",
+    "The [Kaypro II](station:cpm22) runs a German CP/M with Y and Z swapped; your keys are translated, so you no longer have to know",
+    "The [FM TOWNS](station:fmtowns) command prompt takes a whole line typed at full speed",
+    "Programs saved on the [SAM Coupé](station:samcoupe) last until Restore, then the next visitor starts clean",
+    "The outside monitoring service is gone from the site: what the museum measures about itself stays on its own computer"
+  ]
+}

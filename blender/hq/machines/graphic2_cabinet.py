@@ -3,7 +3,7 @@
 import geo
 from machines import graphic2_layout as lay
 from machines.pdp7_cabinet import caster, pan
-from machines.pdp7_front import screw, slab, turned
+from machines.pdp7_front import printed, screw, slab, turned
 
 X, HX = lay.W / 2, lay.HX
 
@@ -64,7 +64,7 @@ def frame(m):
         out.append(slab("end_rail", a, b, lay.MID + 10, lay.D - 9, lay.SKIRT, lay.SKIRT + 6, m["p7_edge"]))
         a, b = sides(s, HX - 26, HX - 0.5)
         for y in (24, lay.D - 62):
-            out.append(slab("post", a, b, y, y + 38, lay.SKIRT + 14, lay.H - 8, m["p7_steel"]))
+            out.append(slab("post", a, b, y, y + 38, lay.SKIRT + 14, lay.H - 8, m["blue"]))
         for y, turn in ((125, 24 * s), (563, 180 - 20 * s)):
             out += caster(m, s * 160, y, turn)
         # screw pad that keeps the bay from tipping over the table
@@ -89,10 +89,11 @@ def frame(m):
     return out
 
 
-def panels(m):
+def panels(m, arts):
     """Dark panels over and under the desk, and the bright kick plate."""
     x, y = lay.IN / 2 - 1, lay.FACE
     up = [pan("upper", -x, x, lay.STRIP1 + 2, lay.UP1, y, 18, m["g2_charcoal"])]
+    printed(up[0], m["print"], arts["ribs"], -x, x, lay.STRIP1 + 2, lay.UP1)
     low = [pan("lower", -x, x, lay.KICK1 + 3, lay.LOW1, y, 18, m["g2_charcoal"])]
     for i in (-1, 0, 1):
         for z in (lay.LOW1 - 34, lay.LOW1 - 62):

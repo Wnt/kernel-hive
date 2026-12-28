@@ -1,0 +1,187 @@
+{
+ "name": "Keyboard, mouse and leads of the XL1200",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    1.25,
+    1.5,
+    1.15
+   ],
+   [
+    0.72,
+    0.74,
+    0.17
+   ],
+   32,
+   1500,
+   1000
+  ],
+  "ref_nappis": [
+   [
+    0.648,
+    1.75,
+    0.255
+   ],
+   [
+    0.648,
+    0.73,
+    0.224
+   ],
+   15.6,
+   1439,
+   692
+  ],
+  "ref_vasen": [
+   [
+    0.6,
+    0.93,
+    0.41
+   ],
+   [
+    0.522,
+    0.735,
+    0.213
+   ],
+   30,
+   1280,
+   960
+  ],
+  "ref_oikea": [
+   [
+    0.7,
+    0.93,
+    0.41
+   ],
+   [
+    0.785,
+    0.735,
+    0.213
+   ],
+   30,
+   1280,
+   960
+  ],
+  "kulma": [
+   [
+    0.42,
+    0.9,
+    0.62
+   ],
+   [
+    0.63,
+    0.73,
+    0.22
+   ],
+   30,
+   1500,
+   900
+  ],
+  "hiiri": [
+   [
+    1.06,
+    0.93,
+    0.4
+   ],
+   [
+    0.926,
+    0.735,
+    0.23
+   ],
+   20,
+   1300,
+   1000
+  ],
+  "liittimet": [
+   [
+    0.68,
+    0.8,
+    0.42
+   ],
+   [
+    0.68,
+    0.735,
+    0.02
+   ],
+   38,
+   1500,
+   700
+  ],
+  "takaa": [
+   [
+    -0.5,
+    1.1,
+    -1.7
+   ],
+   [
+    0.35,
+    0.4,
+    -0.35
+   ],
+   40,
+   1400,
+   1100
+  ],
+  "torni": [
+   [
+    -0.35,
+    0.5,
+    -0.85
+   ],
+   [
+    -0.03,
+    0.23,
+    -0.35
+   ],
+   30,
+   1200,
+   1000
+  ]
+ },
+ "page": {
+  "maker_year": "Symbolics, about 1990",
+  "intro": "The 88-key keyboard with its red modifier keys, the three-button Logitech mouse, and the leads of the console.",
+  "dims": [
+   [
+    "Keyboard",
+    "415 x 195 mm, from a square photo scaled by the pitch of its keys"
+   ],
+   [
+    "Mouse",
+    "67 x 95 x 25 mm (Logitech P7-3F, measured by the Computer History Museum)"
+   ],
+   [
+    "Estimates",
+    "Heights and slope of the keyboard, the sides and underside of the mouse, the leads and their plugs, where the leads run"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     1.25,
+     1.5,
+     1.15
+    ],
+    [
+     0.72,
+     0.74,
+     0.17
+    ]
+   ],
+   [
+    "Keyboard",
+    [
+     0.648,
+     1.25,
+     0.62
+    ],
+    [
+     0.648,
+     0.735,
+     0.22
+    ]
+   ]
+  ]
+ }
+}

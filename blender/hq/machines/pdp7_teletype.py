@@ -7,6 +7,7 @@ from machines import pdp7_layout as lay
 from machines.pdp7_front import inset, printed, slab, turned
 
 W, D, H = lay.TW / 2, lay.TD / 2, lay.TH
+LONG = 246.5  # of the paper above the typed line: 213 mm wide, it has the shape of its part of the station's picture
 SPLIT = 112.5  # between the lid and the right-hand cover
 B = lay.STAND
 DECK = ((-D, 70.0), (-96.0, 112.0))  # slope with the keyboard
@@ -90,7 +91,35 @@ def sheet(path, t, mat):
         n = math.dist(a, b)
         dy, dz = t * (b[1] - a[1]) / n, -t * (b[0] - a[0]) / n
         loops.append([geo.Vector(p) for p in ((-167, y, z), (46, y, z), (46, y + dy, z + dz), (-167, y + dy, z + dz))])
-    return geo.loft("paper", loops, mat)
+    return geo.loft("sheet", loops, mat)
+
+
+ROWS = 24  # of the sheet, along its length
+
+
+def way():
+    """The paper from the typed line upwards, as ROWS + 1 even points of (y, z) over the pan: up, and bending back more and more. No
+    picture of this machine shows a sheet in it: ESTIMATE."""
+    y, z, out = -13.0, H - 38.0, []
+    for i in range(ROWS + 1):
+        out.append((y, z))
+        a = math.radians(4 + 62 * (i / ROWS) ** 1.5)  # off the vertical
+        y, z = y + LONG / ROWS * math.sin(a), z + LONG / ROWS * math.cos(a)
+    return out
+
+
+def page(m):
+    """What is typed: one surface on the front of the sheet, v = 0 (Blender) at the typed line, where the hall lays the station's own paper."""
+    pts = way()
+
+    def at(u, v):
+        i = round((v + 0.5) * ROWS)
+        (y0, z0), (y1, z1) = pts[max(i - 1, 0)], pts[min(i + 1, ROWS)]
+        n = math.dist((y0, z0), (y1, z1))
+        return geo.Vector((-60.5 + 213 * u, pts[i][0] - 0.4 * (z1 - z0) / n, pts[i][1] + 0.4 * (y1 - y0) / n))
+
+    ob = geo.wrap_decal("paper", at, m["paper"], (0, 0, 1, 1), 1, ROWS)
+    return put([geo.move(ob, (0, 0, B + 1.5))])[0]
 
 
 def lid(m, arts):
@@ -119,19 +148,7 @@ def lid(m, arts):
     out.append(geo.cylinder("rail", 4, -171, 49, "x", m["p7_steel"], (-38, z - 6), 8))
     out.append(slab("carriage", -96, -56, -52, -18, z - 18, z + 10, m["p7_steel"], 2, 1))
     out.append(turned("type", [(9, -10), (9, -20), (7, -21)], m["p7_black"], -76, z + 8, 14))
-    # paper: up from the platen and back over the lid
-    path = [
-        (-12, z - 4),
-        (-13, z + 8),
-        (-9, z + 26),
-        (0, zt + 14),
-        (16, zt + 48),
-        (44, zt + 78),
-        (84, zt + 92),
-        (120, zt + 84),
-        (146, zt + 60),
-    ]
-    out.append(sheet(path, 1.2, m["p7_paper"]))
+    out.append(sheet(way(), 1.2, m["p7_paper"]))
     return out
 
 

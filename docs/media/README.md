@@ -7,8 +7,11 @@ station registry by `scripts/readme-media.py` (never hand-edit them).
 every tile is one LANCZOS pass from its source screenshot, and the text band is
 set in Inter (`fonts/`, SIL OFL) at 3x and downscaled once, so nothing is
 resampled twice. Upload it under Settings → Social preview after a re-render. The
-`museum-*.webp` views are operator screenshots of the gallery, resized to
-1600 px.
+`museum-*.webp` views are screenshots of the public museum at
+[kernelhive.fi](https://kernelhive.fi/), resized to 1600 px: `museum-hall` (the
+picture at the top of the README), `museum-room`, `museum-indy`, `museum-apart`,
+`museum-rhapsody` and `museum-grid`. All but `museum-rhapsody` were taken
+without signing in, on 2026-12-28.
 
 **The demo GIF was removed on 2026-09-09**: the first recording's direction was
 too poor to lead the README with, and a better one may come later. The capture

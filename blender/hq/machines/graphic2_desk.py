@@ -6,8 +6,9 @@ import geo
 import keyboard as kb
 from machines import graphic2_art as print_art
 from machines import graphic2_layout as lay
-from machines.pdp7_front import printed, screw, slab, stick, turned
+from machines.pdp7_front import printed, slab, stick, turned
 
+CORNER = (218.0, -288.0, lay.TABLE + 8.0)  # where the pen's cord leaves the table for the edge of the tube plate
 LIT = "#ffd587"  # ESTIMATE: a small incandescent bulb behind the cap
 
 
@@ -36,37 +37,36 @@ def plate(m):
     rim = geo.loft("rim", [circle(r + 2, 1.0), circle(r, 1.4), circle(r, 27)], m["p7_black"], False, False)
     edge, screen = tube(m)
     out = [ob, rim, edge]
-    out += [screw(m, s * (w / 2 - 15), h / 2 - 15, 0, 3.6) for s in (-1, 1)]
+    sx, sz = lay.SCREWS
+    for s in (-1, 1):  # round heads without a slot
+        out.append(turned("screw", [(7.5, 0), (7.5, -3.4), (6.6, -4.6)], m["p7_chrome"], s * sx, sz, 20))
     kx, kz = lay.KNOB
-    out.append(turned("knob", [(15, 0), (15, -3), (13, -4), (12.4, -30), (11.4, -31)], m["p7_chrome"], kx, kz, 28))
-    out.append(turned("knob_cap", [(10.6, -30.8), (10.6, -31.6), (9.8, -32)], m["p7_black"], kx, kz, 24))
-    # bracket on the upper edge, with the lead that leaves it to the right
-    out.append(slab("bracket", -72, 70, 2, 24, h / 2, h / 2 + 9, m["p7_kick"], 0.8, 1))
-    out.append(turned("bracket_post", [(4, 14), (4, 6), (2.5, 5)], m["p7_steel"], -22, h / 2 + 14, 10))
+    out.append(turned("knob", [(10.6, 0), (10.6, -3), (9.6, -4), (9.2, -25), (8.4, -26)], m["p7_chrome"], kx, kz, 28))
+    out.append(turned("knob_cap", [(7.8, -25.8), (7.8, -26.6), (7.0, -27)], m["p7_black"], kx, kz, 24))
     out = on_plate(out)
     on_plate([screen])
-    top = (lay.PC[1] + h / 2 * math.sin(math.radians(lay.TILT)), lay.PC[2] + h / 2 * math.cos(math.radians(lay.TILT)))
-    out.append(
-        geo.tube(
-            "lead",
-            [
-                (62, top[0] + 14, top[1] + 9),
-                (110, top[0] + 18, top[1] + 12),
-                (170, top[0] + 26, top[1] + 44),
-                (238, top[0] + 30, top[1] + 66),
-            ],
-            3.2,
-            m["g2_lead"],
-            8,
-            5,
-        )
-    )
+    out.append(brow(m))
     return out, screen
+
+
+def brow(m):
+    """The dark sheet over the tube plate, with the oval hole."""
+    x, y, (hx, hz, w, h) = lay.IN / 2 - 1, lay.BROW["y"], lay.BROW["hole"]
+    ob = slab("brow", -x, x, y, y + 2, lay.BROW["z0"], lay.RECESS1 + 2, m["g2_charcoal"])
+    oval = geo.prism("oval", geo.rrect(w, h, w / 2 - 0.01, 8, hx, hz), "y", y - 6, y + 8, None)
+    geo.cut(ob, [oval])
+    return ob
+
+
+def on_face(x, z, off):
+    """A point `off` in front of the tube plate, z along the plate from its middle."""
+    a = math.radians(lay.TILT)
+    return (x, lay.PC[1] + z * math.sin(a) - off * math.cos(a), lay.PC[2] + z * math.cos(a) + off * math.sin(a))
 
 
 def strip(m, arts):
     x, y = lay.IN / 2 - 0.5, lay.FACE - 2
-    ob = slab("strip", -x, x, y, y + 14, lay.RECESS1 + 0.5, lay.STRIP1 - 0.5, m["p7_white"], 0.6, 1)
+    ob = slab("strip", -x, x, y, y + 14, lay.RECESS1 + 0.5, lay.STRIP1 + 0.8, m["p7_white"], 0.6, 1)
     return [printed(ob, m["print"], arts["strip"], -x, x, lay.RECESS1 + 0.5, lay.STRIP1 - 0.5)]
 
 
@@ -130,7 +130,7 @@ def lamps(m, arts):
     return out, controls
 
 
-def pen(m):
+def pen(m, whole=True):
     """Light pen in its holder, its light pipe led away to the rear."""
     p, z = lay.PEN, lay.TABLE
     x, y0, y1 = p["x"], p["y"], p["y"] + p["d"]
@@ -148,24 +148,35 @@ def pen(m):
         ]
         out.append(geo.prism("fork", fork, "y", y, y + 9, m["g2_case"], 0.8, 1))
     c = z + 23.0
-    out.append(turned("pen_tip", [(6.4, 0), (4.2, -13), (3.4, -15), (2.6, -14.4)], m["p7_black"], x, c, 20))
-    geo.move(out[-1], (0, y0 + 24, 0))
-    out.append(turned("pen", [(6.6, 0), (7.4, -1.5), (7.4, -92), (6.6, -93), (6.6, -118)], m["p7_kick"], x, c, 24))
-    geo.move(out[-1], (0, y0 + 142, 0))
-    out.append(turned("pen_ring", [(8.4, 0), (8.4, -7)], m["p7_black"], x, c, 24))
-    geo.move(out[-1], (0, y0 + 76, 0))
-    out.append(stick("pen_neck", (x, y0 + 140, c), (x, y1 - 2, c), 5.4, 3.4, m["p7_black"], 14))
-    t = z + 3.4
+    f = y0 + 24  # rear end of the collar; the tip looks to the user
+    out.append(turned("pen_tip", [(5.0, 0), (4.0, -12.0), (3.4, -12.6)], m["g2_tip"], x, c, 20))
+    geo.move(out[-1], (0, f - 10, 0))
+    collar = [(6.9, 0), (6.9, -3.2), (6.2, -3.7), (6.2, -5.0), (6.9, -5.5), (6.9, -8.0), (6.0, -9.0), (5.2, -10.2)]
+    out.append(turned("pen_collar", collar, m["p7_black"], x, c, 20))
+    geo.move(out[-1], (0, f, 0))
+    out.append(turned("pen", [(5.8, 0), (7.4, -1.2), (7.4, -116.5), (7.0, -117)], m["g2_barrel"], x, c, 24))
+    geo.move(out[-1], (0, y0 + 141, 0))
+    # thumb slide of the shutter: a ribbed button in a slot along the top
+    s0, s1 = f + 22, f + 46
+    out.append(slab("pen_slot", x - 2.4, x + 2.4, s0, s1, c + 6.6, c + 7.5, m["p7_black"], 0.3, 1))
+    out.append(slab("pen_slide", x - 3.2, x + 3.2, s0 + 4, s0 + 15, c + 6.8, c + 8.9, m["p7_chrome"], 0.4, 1))
+    for k in range(5):
+        q = s0 + 5.2 + 2.1 * k
+        out.append(slab("pen_rib", x - 3.0, x + 3.0, q, q + 1.0, c + 8.8, c + 9.7, m["p7_chrome"]))
+    out.append(stick("pen_neck", (x, y0 + 140, c), (x, y1 - 2, c), 5.4, 3.6, m["p7_black"], 14))
+    t = z + 3.8
     way = [
         (x, y1 - 8, c),
-        (x + 1, y1 + 16, c - 3),
-        (x + 6, y1 + 44, t + 3),
-        (x + 2, y1 + 82, t),
-        (x - 16, y1 + 124, t),
-        (x - 14, lay.MID - 40, t),
-        (x - 14, lay.MID + 20, t),
+        (x + 2, y1 + 16, c - 3),
+        (x + 9, y1 + 44, t + 3),
+        (x + 12, y1 + 82, t),
+        CORNER,
     ]
-    out.append(geo.tube("lead", way, 2.9, m["g2_lead"], 8, 6))
+    if whole:  # up in front of the right edge of the tube plate, over it and into the oval hole
+        hx, hz = lay.BROW["hole"][:2]
+        way += [on_face(227, -170, 9), on_face(229, -60, 5), on_face(228, 80, 5), on_face(222, 190, 8)]
+        way += [(206, -46, hz + 2), (hx + 3, -24, hz + 4), (hx, 8, hz)]
+    out.append(geo.tube("lead", way, 3.3, m["g2_lead"], 8, 6))
     return out
 
 

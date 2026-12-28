@@ -146,7 +146,7 @@ export class Glass {
   }
 
   /** The part of the picture that fills the glass. */
-  private get shown() { return partOn(this.live?.machine.id ?? '', this.live?.picture); }
+  private get shown() { return partOn(this.live?.machine.id ?? '', this.live?.picture, this.live ? this.exact.seatedAt(this.live.machine) : undefined); }
 
   /** Where on the page a point of the picture is; for one that is not on the glass, the nearest that is. */
   pageOf([across, down]: Point): Point | null {

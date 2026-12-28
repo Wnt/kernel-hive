@@ -1,7 +1,7 @@
 """DEC PDP-7 (Digital Equipment Corporation, 1964): the basic machine of three bays with its operator console, photoelectric tape reader, tape
 punch, table and Teletype Model 33 KSR, as on DEC's own photograph, which also shows two DECtape Transport Type 555 units. Colours after the machine
 at the University of Oslo. Origin on the floor in the middle of the middle bay, on the front plane of the outer bays; front -Y. Sizes and
-what is left out: pdp7.sources.md. There is no screen.
+what is left out: pdp7.sources.md. The node `paper` is what the Teletype types: the hall lays the paper of the station's picture on it.
 
 How it opens:
 1. panel_front_*, panel_rear_*: the leaves of the doors swing out on their outer edges.
@@ -49,6 +49,7 @@ def materials(a):
         "blue": pl.material("p7_blue", "#4e6f83", 0.5, normal=0.5, grain=a),
         "print": pl.material("p7_print", "#ffffff", 0.45, tex=f"{a}/pdp7_print.png", shine=f"{a}/pdp7_shine.png"),
     }
+    m["paper"] = pl.material("paper", "#f0e8d0", 0.85)
     for n, (c, rough, _) in print_art.FLAT.items():  # stand-ins: swatch() turns them all into `print`
         m[n] = pl.material(n, c, rough)
     return m
@@ -106,7 +107,7 @@ def build(a, arts):
     hx, end = lay.BAY / 2, lay.W / 2 - lay.END
     return {
         "controls": live.controls({"front": desk}),
-        "groups": {"cabinet": fixed, "front": desk, "table": top, "teletype": typer}, "panels": panels,
+        "groups": {"cabinet": fixed, "front": desk, "table": top, "teletype": typer}, "panels": panels, "glass": teletype.page(m),
         "bays": {"left": ((-end + 30, 70, 90), (-hx - 30, 620, 1690)), "middle": ((-hx + 30, 70, 90), (hx - 30, 620, 1690)), "right": ((hx + 30, 70, 90), (end - 30, 620, 1690))},
         "ground": paint(m["blue"]), "far": lambda: far(m), "far_size": 2048,
         "ao_size": {"cabinet": (2048, 2048), "front": (2048, 2048), "table": (1024, 1024), "teletype": (1024, 1024)},

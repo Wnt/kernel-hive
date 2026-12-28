@@ -28,6 +28,24 @@ export default function Carried({ away, onOpen, onDrag, onDrop }: {
   );
 }
 
+const UNDO_MS = 20_000;
+
+/** Says that a printout was left behind, and gives it back. */
+export function LeftBehind() {
+  const left = useSyncExternalStore(pocket.subscribe, pocket.leftBehind);
+  useEffect(() => {
+    if (!left) return undefined;
+    const timer = window.setTimeout(() => pocket.forget(), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [left]);
+  return left && (
+    <p className="museum-pill is-low" role="status">
+      Left behind
+      <button type="button" onClick={() => pocket.takeBack()}>Take it back</button>
+    </p>
+  );
+}
+
 function Paper({ printout, number, away, onOpen, onDrag, onDrop }: {
   printout: Printout;
   number: number;

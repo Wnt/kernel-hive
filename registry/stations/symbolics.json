@@ -45,7 +45,7 @@
     "stationsManifestOrder": 153,
     "stationsManifestPrelude": "\n# symbolics (slot 242): Symbolics XL1200, Genera 8.3 on xl1200-emu.\n",
     "bringUpGroup": 8,
-    "bindingOrder": 159,
+    "bindingOrder": 160,
     "bindingPrelude": "",
     "bindingComment": "ideal: the XL1200 with its own console",
     "goldenOrder": 153
@@ -92,7 +92,7 @@
       "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/symbolics/signaling.json",
       "SH_CERT_ROTATE_DAYS": "10"
     },
-    "bringUpOrder": 159,
+    "bringUpOrder": 160,
     "x11": {
       "display": ":238",
       "geometry": "1024x846x32",
