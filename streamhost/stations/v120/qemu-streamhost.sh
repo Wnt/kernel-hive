@@ -13,6 +13,11 @@
 # romsize=16384: the checkpoint was taken on an arm64 Mac, whose pages are 16 KB. QEMU rounds the
 # RAM block of the card option ROM to the page of the host, so with the default size (8 KB)
 # a checkpoint from there does not load here. The fixed size makes both sides equal.
+#
+# NIC: the hme on the board, a real port of the retronet (rn-tapnet.sh), static address, no default
+# route. `-net nic` puts it in the board's own place (network@1,1 = hme0); `-device` would add a second
+# card. The MAC is also the machine's IDPROM address and is in the checkpoint: the real one is
+# RN_V120_MAC in the box's registry/local.env. docs/lab/retronet/STATION-v120.md
 set -e
 D=/data/vms/streamhost/stations/v120
 L=/opt/qemu-lemu
@@ -21,6 +26,10 @@ DISK=$D/disk.qcow2 # overlay on assets/v120/v120-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/serial.sock" "$D/ptr.sock"
+RN_V120_MAC="$(sed -n 's/^RN_V120_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1)"
+RN_V120_MAC="${RN_V120_MAC:-02:00:00:00:00:cc}"
+# The tap and its guard chain first: a guest never starts uncontained.
+"$D/rn-tapnet.sh" up
 LOADVM=""
 if "$L/bin/qemu-img" snapshot -l "$DISK" 2>/dev/null | grep -qw golden; then
   LOADVM="-loadvm golden -S"
@@ -33,7 +42,8 @@ nohup kh-emu-run v120 -- "$QEMU" -L "$L/share/qemu" \
   -prom-env output-device=screen:r1280x1024x76 \
   -display dbus,p2p=on -audio none \
   -drive file=$DISK,if=none,id=hd,format=qcow2,cache=writeback,aio=threads -device ide-hd,drive=hd,bus=ide.0,unit=0 \
-  -nic user,model=sunhme,hostname=sunfire,restrict=on -boot c \
+  -netdev tap,id=rn0,ifname=v120rn0,script=no,downscript=no \
+  -net nic,model=sunhme,netdev=rn0,macaddr="$RN_V120_MAC" -boot c \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
   -device kh-ptr,chardev=ptr0 \

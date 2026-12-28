@@ -10,15 +10,15 @@
 #                         with scripts/o2/guest (docs/guests/o2.md) and copied here.
 #
 # usage: o2.sh [--from DIR]   DIR holds iris, flash.bin, flash.bin.rtc and, the
-#                             first time, irix6530-o2-disk.raw
+#                             first time, irix6530-o2-rn-disk.raw
 # =============================================================================
 set -euo pipefail
 
 TILE=o2
 OUT="${OUT:-/data/vms/streamhost/assets/$TILE}"
 STATION="${STATION:-/data/vms/streamhost/stations/$TILE}"
-DISK="${IRIS_DISK:-/data/vms/streamhost/assets/o2/disk/irix6530-o2-disk.raw}"
-DISK_SHA256=a8137c278701147d25c4ff27a55d58770d1f52cea6dca51de2546d26ac598fc0
+DISK="${IRIS_DISK:-/data/vms/streamhost/assets/o2/disk/irix6530-o2-rn-disk.raw}"
+DISK_SHA256=471ffe418a89798222dc8513909be6b18339cf1ebb902dd3752e1c4c322207ae
 FROM=""
 case "${1:-}" in
   --from) FROM="${2:?--from needs a directory}" ;;
