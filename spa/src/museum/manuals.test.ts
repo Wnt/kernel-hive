@@ -26,7 +26,6 @@ const OLD = new Set<string>([
   'macsys1',
   'magiccap',
   'minix2',
-  'mpf2',
   'msx2',
   'msxturbor',
   'multics',
