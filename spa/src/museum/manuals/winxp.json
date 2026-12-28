@@ -36,7 +36,7 @@
           "Double-click Paint, the cup of brushes above WordPad.",
           "Double-click the blue bar at the top of the Paint window, unless it fills the screen already.",
           "Hold the left mouse button down and draw a loop whose ends touch.",
-          "Click a colour at the bottom left, then the tipping paint pot at the top left.",
+          "Click a bright colour at the bottom left, then the tipping paint pot at the top left.",
           "Click inside your loop."
         ] },
         { "done": "The loop is full of your colour. Click the pencil at the left to draw on." },
@@ -50,7 +50,7 @@
         { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
         { "steps": [
           "Double-click Send a Fax at the left. Click Next, then Address Book.",
-          "Click HP Printer, then To, then OK. Click Next.",
+          "Click HP Printer, then the button To, then OK. Click Next.",
           "Click the box at Subject line and type Hello. Click the white box under Note and write.",
           "Click Next twice, then Finish."
         ] },
