@@ -306,6 +306,13 @@ class PosterTableTest(unittest.TestCase):
 
         return parse_markdown(body, Path("t.md"))
 
+    def test_bullet_goes_on_over_indented_lines(self):
+        blocks = self.parse("- One goes\n  on **here**\n  and here.\n- Two.\n\nAfter.\n")
+        self.assertEqual([b["kind"] for b in blocks], ["list", "paragraph"])
+        self.assertEqual(len(blocks[0]["items"]), 2)
+        self.assertEqual(blocks[0]["items"][0][0], {"kind": "text", "text": "One goes on "})
+        self.assertEqual(blocks[0]["items"][0][2], {"kind": "text", "text": " and here."})
+
     def test_table_becomes_one_block_with_inline_cells(self):
         blocks = self.parse(
             "Intro.\n\n| Part | Detail |\n|---|:---|\n| **CPU** | ARM, 1200 MHz |\n| RAM | 256 MB |\n\nAfter.\n"

@@ -137,5 +137,7 @@ them on the sheet in hand, and what is written stays on it as strokes (`hall/ink
 printer draws on its own picture of the page ([hpm477.md](../../docs/guests/hpm477.md)).
 A printout can be taken along through the museum, the machines' own as well as the office printer's: `pocket.ts`
 holds what the visitor carries, `Carried.tsx` shows it at the edge of the picture, and drawn from there onto the
-office printer it goes to the scanner.
+office printer it goes to the scanner. It stays the visitor's until they choose "Leave it behind", which can be
+undone: neither a scan nor another room takes it, and `keptPocket.ts` keeps the paper and the writing in the
+browser (IndexedDB, 30 days), also what is written on sheets on the table, for when the page is loaded anew.
 `printer-check.mjs` tries all of it in a browser against a made-up printer.

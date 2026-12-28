@@ -66,6 +66,8 @@ export interface Sheet {
   pages: SheetPage[];
   /** Highest page serial: how new the sheet is. */
   newest: number;
+  /** When it was printed, by the printer's clock. */
+  printed?: string;
   /** True while the sheet is lying in the output bin. */
   inBin: boolean;
   /** Where it came from (E6); undefined while the front end does not know yet. */
@@ -150,6 +152,7 @@ export function groupSheets(records: readonly PageRecord[] | null | undefined, b
       key,
       pages,
       newest: Math.max(...recs.map((r) => r.serial)),
+      printed: recs[0].time ?? undefined,
       inBin: pages.some((p) => !p.taken),
       origin: recs.map(senderOf).find((s) => s !== undefined),
       job: recs.map((r) => r.job).find((j): j is number => typeof j === 'number'),

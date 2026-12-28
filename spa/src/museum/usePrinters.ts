@@ -21,6 +21,7 @@ const SHEET_MS = 600;
 const BASE = `/mfp/${PRINTER_STATION}`;
 
 export const FULL = 'You cannot carry more: put something back first';
+const THERE = 'It is in the scanner already';
 export const FEED = 'Several sheets go into the feeder on top';
 
 /** A printer beside the machine it was printed from, and the jobs it came for. */
@@ -41,8 +42,8 @@ export interface HallPrinter {
   take: () => void;
   /** Takes a printed sheet along, with the others of its job; true as `pull` says it. */
   carry: (key: string) => boolean;
-  /** Puts one of the printouts one carries back on the table, if it is from there. */
-  putBack: (printout: Printout) => void;
+  /** Leaves one of the printouts one carries behind: on the table, if it is from there. */
+  leave: (printout: Printout) => void;
   /** Lays one on the glass, or all its sheets into the feeder. */
   layCarried: (printout: Printout, on: Scanned) => void;
   /** Whether it is there. */
@@ -100,6 +101,7 @@ export function usePrinters({ hall, part, home, using, nameOf }: {
     const first = feeder[0]?.front;
     const { ink } = hall.current!.printers;
     if (listing.length) {
+      pocket.lie(new Map(listing.flatMap(({ pages, printed = '' }) => pages.map(({ url }) => [url, printed] as const))));
       ink.keep(new Set(listing.flatMap(({ pages }) => pages.map(({ url }) => url))));
       const newest = Math.max(...listing.map((sheet) => sheet.newest));
       // Started anew it gives other sheets the same names.
@@ -182,7 +184,7 @@ export function usePrinters({ hall, part, home, using, nameOf }: {
     return last;
   }, [hardware, sheets]);
 
-  const putBack = useCallback((printout: Printout) => {
+  const leave = useCallback((printout: Printout) => {
     const { listing } = hardware.sheets.snapshot();
     printout.sheets?.forEach((key, i) => {
       listing.find((sheet) => sheet.key === key)?.pages.forEach(({ url }, side) => {
@@ -190,7 +192,7 @@ export function usePrinters({ hall, part, home, using, nameOf }: {
         if (page) pocket.ink.copy(page, url);
       });
     });
-    pocket.drop(printout.id);
+    pocket.leave(printout.id);
   }, [hardware]);
 
   const lies = useCallback((printout: Printout) => {
@@ -199,13 +201,17 @@ export function usePrinters({ hall, part, home, using, nameOf }: {
   }, [hardware]);
 
   const layCarried = useCallback((printout: Printout, on: Scanned) => {
-    if (lies(printout)) return;
+    if (lies(printout)) { setNote(THERE); return; }
     if (on === 'glass' && printout.leaves.length > 1) { setNote(FEED); return; }
     const { scanner } = hardware;
     const { id } = printout;
     pocket.laid();
-    pocket.change(id, { going: true, laid: [] });
+    const stale = new Set(printout.laid);
+    pocket.change(id, { going: true, laid: [], anew: false });
     const send = async () => {
+      // What lay there before it was written on makes room, unless others lie with it.
+      const { feeder } = scanner.snapshot();
+      if (feeder.length && feeder.every(({ front }) => stale.has(front)) && !await scanner.loadFeeder([])) { setNote(refusalOf(scanner.snapshot().error)); return; }
       const laid: string[] = [];
       for (const leaf of printout.leaves) {
         const { pages } = written(leaf);
@@ -280,7 +286,7 @@ export function usePrinters({ hall, part, home, using, nameOf }: {
   }, [hall]);
 
   const printer = useMemo((): HallPrinter => ({
-    hardware, sheets, tell, lay, lift, pull, take, carry, putBack, layCarried, onScanner: lies, say: setNote,
-  }), [carry, hardware, lay, layCarried, lies, lift, pull, putBack, sheets, take, tell]);
+    hardware, sheets, tell, lay, lift, pull, take, carry, leave, layCarried, onScanner: lies, say: setNote,
+  }), [carry, hardware, lay, layCarried, lies, leave, lift, pull, sheets, take, tell]);
   return { printer, note, forget };
 }
