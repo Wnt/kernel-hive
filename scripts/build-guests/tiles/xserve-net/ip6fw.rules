@@ -1,0 +1,2 @@
+add 100 allow ipv6 from any to any via lo0
+add 65000 deny ipv6 from any to any

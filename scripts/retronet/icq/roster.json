@@ -198,6 +198,14 @@
       "onboarded": false
     },
     {
+      "station": "xserve",
+      "uin": "10500",
+      "nick": "xserve",
+      "client": "ichat4",
+      "ssiContacts": "bot",
+      "onboarded": true
+    },
+    {
       "station": "indigo2",
       "uin": "40500",
       "nick": "indigo2",

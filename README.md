@@ -305,9 +305,6 @@ straight into the running system.
 <!-- lineup:end -->
 
 
-
-
-
 ## Inside the museum
 
 <!-- museum-views:start -->
