@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 
 
 def _load(name: str, path) -> object:
@@ -159,6 +160,13 @@ class ClaimTest(unittest.TestCase):
         for state in ("stale", "dead"):
             claims = [{"class": "sandbox", "name": "beos-abs2", "session": "beos-abs2", "state": state, "purpose": ""}]
             self.assertIsNone(ROLLOUT.claim_owner("beos", entry, claims), state)
+
+    def test_our_own_claim_does_not_park_the_station(self):
+        claims = [{"class": "station", "name": "beos", "session": "me", "state": "held", "purpose": ""}]
+        with unittest.mock.patch.dict("os.environ", {"KH_SESSION": "me"}):
+            self.assertIsNone(ROLLOUT.claim_owner("beos", station("beos", udp=54143), claims))
+        with unittest.mock.patch.dict("os.environ", {"KH_SESSION": "other"}):
+            self.assertEqual(ROLLOUT.claim_owner("beos", station("beos", udp=54143), claims), "me")
 
 
 class ClassifyTest(unittest.TestCase):

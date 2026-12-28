@@ -5,19 +5,10 @@
 # HP-UX 10.20 with HP VUE on an emulated HP 9000/778 (Visualize B160L,
 # PA-7300LC) — a foreign-architecture QEMU station in the macos753 mould.
 #
-# THE BINARY IS NOT pve-qemu. The fleet package ships no hppa target, so this
-# station runs a standalone build of the kernel-hive QEMU fork
-# (github.com/Wnt/qemu, branch kernel-hive) installed at /opt/qemu-hppa; the
-# SeaBIOS-hppa firmware (hppa-firmware.img) is the one that build installs
-# beside it under share/qemu, found by the binary's default -L path. Rebuild:
-#   ../configure --target-list=hppa-softmmu --enable-slirp --enable-dbus-display \
-#     --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice \
-#     --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-hppa
-#   ninja && ninja install
-# The fork MUST include the 2026-12-20 hppa loadvm fixes (Wnt/qemu 1686b93f5e:
-# dino post_load + interval-timer re-arm). An older binary restores the golden
-# with the SCSI/NIC BARs unmapped and the guest clock stopped: the desktop
-# draws, but no uncached binary, menu, dialog or print job ever completes.
+# THE BINARY is the museum QEMU (docs/lab/MUSEUM-QEMU.md). `legacy-fw=on` and the
+# firmware of /opt/qemu-hppa belong to the checkpoint: it was captured when the
+# B160L's CPU answered at 0xfffb0000, and HP-UX remembers that address. Without
+# the option the restored desktop stands still.
 #
 # TCG, NO KVM. PA-RISC has no hardware acceleration path; the station burns a
 # host core whenever the guest runs. `-d nochain` is part of the recipe HP-UX
@@ -76,7 +67,7 @@
 set -e
 D=/data/vms/streamhost/stations/hpuxvue
 A=/data/vms/streamhost/assets/hpuxvue
-QEMU=/opt/qemu-hppa/bin/qemu-system-hppa
+QEMU=/opt/qemu-museum-2/bin/qemu-system-hppa
 DISK=$D/hpuxvue-golden.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
@@ -116,7 +107,8 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM/$BOOT must word-split into flags
 nohup kh-emu-run hpuxvue -- "$QEMU" \
   -name streamhost-hpuxvue \
-  -M B160L -accel tcg,thread=multi -smp 1 -m 512 -d nochain \
+  -L /opt/qemu-hppa/share/qemu \
+  -M B160L,legacy-fw=on -accel tcg,thread=multi -smp 1 -m 512 -d nochain \
   -display dbus,p2p=on \
   -drive if=scsi,bus=0,index=6,file=$DISK,format=qcow2,cache=writeback,aio=threads \
   -drive if=scsi,bus=0,index=2,media=cdrom,file=$A/disc1.iso,format=raw,readonly=on \

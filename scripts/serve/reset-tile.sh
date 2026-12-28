@@ -130,6 +130,16 @@ trap 'settle_use $?' EXIT
 
 envval() { sed -n "s/^$1=//p" "$ENVF" 2>/dev/null | tail -1; }
 
+# relative_pointer: does the daemon drive a relative mouse? As parse_input_backend() in
+# streamhost: the backend by name, or the older SH_POINTER=rel with none of its own.
+relative_pointer() {
+  case "$(envval SH_INPUT_BACKEND)" in
+    dbus-rel) return 0 ;;
+    '' | dbus) [ "$(envval SH_POINTER)" = rel ] ;;
+    *) return 1 ;;
+  esac
+}
+
 # scene_wait: after a COLD relaunch, block until the new emulator is at its
 # rest scene, and print how long that took (nothing when there is nothing to
 # wait on). A cold relaunch is a boot, not a restore: msx2 needs ~12 s to
@@ -401,14 +411,13 @@ case "$RESETMODE" in
       # dead-reckoning model. SIGUSR2 = "guest state replaced" -> the bridge
       # re-homes on the next motion (streamhost rel_bridge.rs; the daemon only
       # listens when SH_REL_HOME_ON includes `reset`). Best effort, never fatal.
-      if grep -q '^SH_INPUT_BACKEND=dbus-rel$' "$ENVF" 2>/dev/null; then
+      if relative_pointer; then
         REL_PID="$(systemctl show -p MainPID --value "streamhost@${TILEDIR}.service" 2>/dev/null)"
         case "$REL_PID" in
           '' | 0 | *[!0-9]*) ;;
           *)
-            # Only to a daemon that handles it: SIGUSR2's default action ends the
-            # process, and a later SH_INPUT_BACKEND line (oberon: ramabs) or a
-            # missing `reset` trigger leaves it unhandled.
+            # Only to a daemon that handles it (it has the `reset` trigger):
+            # SIGUSR2's default action ends the process.
             REL_CGT="$(awk '/^SigCgt:/ {print $2}' "/proc/$REL_PID/status" 2>/dev/null)"
             if [ $((0x${REL_CGT:-0} & 0x800)) -ne 0 ]; then
               kill -USR2 "$REL_PID" 2>/dev/null || true

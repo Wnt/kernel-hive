@@ -135,7 +135,7 @@
       "deviceSetId": "hpuxvue-b160l-pa7300lc-1280x1024",
       "launcher": "streamhost/stations/hpuxvue/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/hpuxvue/station.env.fixture",
-      "binary": "/opt/qemu-hppa/bin/qemu-system-hppa",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-hppa",
       "machine": "B160L",
       "accel": "tcg",
       "cpu": "hppa",
@@ -143,9 +143,9 @@
       "smp": 1,
       "vga": "artist",
       "deviceSetSummary": [
-        "/opt/qemu-hppa/bin/qemu-system-hppa",
+        "/opt/qemu-museum-2/bin/qemu-system-hppa",
         "-name streamhost-hpuxvue",
-        "-M B160L -accel tcg,thread=multi -smp 1 -m 512 -d nochain",
+        "-M B160L,legacy-fw=on -accel tcg,thread=multi -smp 1 -m 512 -d nochain",
         "-display dbus,p2p=on",
         "-chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off -global artist.ptrctl=ptr0 (the closed-loop pointer engine's control socket in hw/display/artist.c; the daemon speaks artistptr/1 over it)",
         "-drive if=scsi,bus=0,index=6,file=$D/hpuxvue-golden.qcow2,format=qcow2,cache=writeback,aio=threads",
@@ -159,15 +159,14 @@
         "reason": "tracked verbatim launcher IS the deployed launcher; the golden checkpoint (re-baked 2026-08-24) was captured with this exact device set (CD attached, same ISO) on the standalone /opt/qemu-hppa build. The closed-loop pointer was then ARMED without a re-bake, and does not need one: the engine in hw/display/artist.c adds no migration state (cursor_pos/cursor_cntrl were already in vmstate_artist) and the ptrctl chardev is a backend, not a vmstate section, so the device set is unchanged for loadvm purposes and the 2026-08-24 golden still restores -- RESTORE-PROVEN under this binary with the loop armed, on the sandbox ptrloop rig. binarySha256 is the build this branch's 0008-artist-closed-loop-pointer.patch produces (kernel-hive + that patch); it is NOT yet what /opt/qemu-hppa holds, because this branch is not deployed. INSTALL ORDER MATTERS: the QEMU binary must be in place BEFORE this launcher, because -global artist.ptrctl=ptr0 on the previous binary is an unknown property and QEMU refuses to start; likewise the streamhost binary before the env fixture (SH_INPUT_BACKEND=artistctl panics an older daemon)."
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-hppa",
-        "forkCommit": "1686b93f5ee23030198f4d7ed343b295deda15f4",
-        "patches": [
-          "streamhost/qemu-patches/0008-artist-closed-loop-pointer.patch",
-          "streamhost/qemu-patches/0011-hppa-loadvm-pci-windows-and-interval-timer.patch"
-        ],
-        "configure": "--target-list=hppa-softmmu --enable-slirp --enable-dbus-display --disable-docs --disable-gtk --disable-sdl --disable-vnc --disable-spice --disable-opengl --disable-werror --disable-tools --prefix=/opt/qemu-hppa",
-        "binarySha256": "2a41fa79fec5d3ac3b7d8b9ec4e9a5eb7f37debab496e93efb8e0bbc694bee29",
-        "note": "2026-12-20: rebuilt from fork 1686b93f5e (0008 + 0011, the hppa loadvm fixes); binarySha256 read from the INSTALLED file and equal to the running exe; the 2026-12-20 golden was recaptured and restore-proven under it (checkpoint-guard SSIM 0.999981, then a cold service restart). Previous binary kept as <path>.pre-loadvm-fix-20261220T133950Z. Earlier: built from fork c5449c80 with 0008 only -- 0006 is rhapsody's x86 i8259 fix and does not apply to hppa. binarySha256 read from the INSTALLED file, not a build log. RESTORE-PROVEN on the live station: loadvm golden succeeded under this binary with -global artist.ptrctl=ptr0 accepted on a real machine start, running inode equal to the on-disk inode. That start is also the only available validation of the ptrctl property: an argument-only probe cannot distinguish a valid property from an invalid one, because QEMU's chardev check runs first. Previous binary kept as <path>.pre-abs-bak (76ef7ce9...), which has ZERO ptrctl strings -- the launcher passes -global artist.ptrctl unconditionally, so binary and launcher roll back together or not at all."
+        "prefix": "/opt/qemu-museum-2",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "9ff2601072d572f8b38ffa02302575a798ef48f0",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "e231a4479e3b0e829590a8b8a8a781f62323d5f96dcf639cd6c0bbca28357fcf",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
   },

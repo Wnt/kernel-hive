@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower left has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu-2. No network exec channel."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-lemu-2. On the retronet at 10.99.0.205; no exec channel: the guest offers no login over the network."
       }
     },
     "labctl": {
@@ -51,7 +51,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54247,
-      "notes": "Framebuffer console only: no exec channel, the guest has no reachable network. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Framebuffer console only: no exec channel. On the retronet at 10.99.0.205 (hme0, static), telnet and the rest of inetd are off. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     }
   },
   "render": {
@@ -132,7 +132,7 @@
         "--env-append-file",
         "$T/ultra80/station.env.fixture"
       ],
-      "deviceSetId": "ultra80-lemu-sun4u-ragepro-1280x1024",
+      "deviceSetId": "ultra80-lemu-sun4u-ragepro-1280x1024-rn",
       "launcher": "streamhost/stations/ultra80/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/ultra80/station.env.fixture",
       "binary": "/opt/qemu-lemu-2/bin/qemu-system-sparc64",
@@ -147,7 +147,7 @@
         "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/ultra80/ultra80-base.qcow2) -device ide-hd",
-        "-nic user,model=sunhme,hostname=ultra80,restrict=on",
+        "-netdev tap,id=rn0,ifname=ultra80rn0 -net nic,model=sunhme,netdev=rn0,macaddr=$RN_ULTRA80_MAC (the on-board hme0, on the retronet)",
         "-serial unix:$D/serial.sock",
         "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
         "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
@@ -182,7 +182,7 @@
     "snapshot": "golden",
     "mouse": "PASS on the hidden station 2026-12-27, through the daemon (artistctl -> kh-ptr): targets 200,200 and 1000,700 on the framebuffer, clicks in the terminal and on workspace Two. Not yet tried from a browser.",
     "keyboard": "PASS on the hidden station 2026-12-27, through the daemon: uname -a; dtcalc & typed in the terminal opened the calculator. Not yet tried from a browser.",
-    "fixture": "Solaris 7 CDE desktop as root, 1280x1024 in 24 bits: Netscape on a local page, Icon Editor and a terminal; StarOffice Draw in workspace Two"
+    "fixture": "Solaris 7 CDE desktop as root, 1280x1024 in 24 bits: Netscape on a local page, Icon Editor, a terminal and Gaim signed in; StarOffice Draw in workspace Two"
   },
   "spa": {
     "archetypeId": "beige-tower-crt",
@@ -205,6 +205,7 @@
       "CDE, the Common Desktop Environment",
       "StarOffice 5.1",
       "Netscape Communicator 4.51",
+      "Gaim 0.59.9",
       "Java"
     ],
     "periodBrowser": "Netscape Communicator 4.51",
@@ -216,7 +217,7 @@
       "dtterm"
     ],
     "blurb": "Built for chip designers, stock traders and oil companies. The Icon Editor is open, with a paint bucket you can change square by square.",
-    "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is the smaller Sun Ultra 5/10 with one processor. No network: Netscape shows pages stored on the machine itself."
+    "notes": "You are root, without a password, and a reset undoes everything you do. The emulated machine inside is the smaller Sun Ultra 5/10 with one processor. On the museum's own network: Netscape opens the old web, the messenger finds HiveBot, and what you print comes out of the museum's HP printer."
   },
   "emulator": {
     "family": "QEMU",
@@ -227,5 +228,18 @@
   "ui": "desktop",
   "notes": [
     "The disk is our own installation from Sun's CDs, carried in by hand; docs/guests/ultra80.md has the origin of the media and the hashes."
-  ]
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.205",
+    "addressing": "static",
+    "link": "tap ultra80rn0 on vmbr-rn",
+    "guard": "ULTRA80RN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-ultra80.md"
+  }
 }

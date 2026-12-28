@@ -62,13 +62,15 @@ back at once and look for the cause on the clone.
 ## Known differences
 
 - Sections named `pbs-state`, which the Proxmox build writes, are read and dropped.
-- `aix432` needs a new checkpoint: its machine has the PCI bridge in another slot in LEMU's version.
-- `nt351` runs a build without patch 0005, so the state of its ISA Cirrus card has another layout. It needs
-  a new checkpoint.
-- `hpuxvue` needs a new checkpoint: the CPU addresses of the B160L changed in LEMU, and the old checkpoint
-  loads but hangs.
+- `aix432` needs `-M 40p,x-old-pci-slots=on`: LEMU moved the PCI bridge to another slot. In
+  `/opt/qemu-museum-2` only `qemu-system-ppc` has the option; it was rebuilt from 5f1c9c153d.
+- `nt351`'s old checkpoint came from a build without patch 0005, which saved the wrong memory for its ISA
+  Cirrus card. The new build loads it with a black screen and a running guest. `scripts/dev/vga-regs.py`
+  copies the card's registers from a clone on the old build; after that `checkpoint-guard recapture`.
+- `hpuxvue` needs `-M B160L,legacy-fw=on`: the CPU addresses of the B160L changed in LEMU, and without the
+  option the old checkpoint loads but hangs.
 - `g5` loads its old checkpoint only with `-global pci-ohci.x-eight-packet-state=on`: the OHCI of cat7's
   branch saves eight packets, ours one. Drop the option when the station gets a new checkpoint.
 - `solaris` needs `-L /opt/qemu-station/share/kvm`; the firmware directory it names is outside the
   confinement of the emulator.
-- `PREP_TB_FREQ` is gone. The 40P sets the clock of its own 604.
+- `PREP_TB_FREQ` is gone. The 40P sets the clock of its own 604, 15 MHz.
