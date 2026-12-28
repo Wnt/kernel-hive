@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { blocks, FREE, nextAskMs, readTurn, timeLeft, turnStation, turnWords, type TurnState } from './turnState';
+import { blocks, FREE, nextAskMs, readTurn, taken, timeLeft, turnStation, turnWords, type TurnState } from './turnState';
 
 describe('turnState', () => {
+  it('knows a machine that somebody else is at, with turns and without', () => {
+    expect(taken(FREE)).toBe(false);
+    expect(taken(readTurn({ state: 'free', others: 1 }))).toBe(true);
+    expect(taken({ state: 'playing', secondsLeft: 60, waiting: 0 })).toBe(false);
+    expect(taken({ state: 'waiting', place: 1, waiting: 1, atMostSeconds: 60 })).toBe(true);
+  });
+
   it('has turns at a station, and none at a visitor’s own copy', () => {
     expect(turnStation('/signal/win95.json')).toBe('win95');
     expect(turnStation('/walkin/signal/abc.json')).toBeNull();
