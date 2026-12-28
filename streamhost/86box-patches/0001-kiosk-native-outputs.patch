@@ -96,6 +96,403 @@ index 0000000..caed105
 +extern int   kh_mouse_due; /* the PS/2 mouse reports even when nothing moved */
 +
 +#endif
+diff --git a/src/include/86box/net_kh.h b/src/include/86box/net_kh.h
+new file mode 100644
+index 0000000..cf04d5b
+--- /dev/null
++++ b/src/include/86box/net_kh.h
+@@ -0,0 +1,7 @@
++#ifndef EMU_NET_KH_H
++#define EMU_NET_KH_H
++extern int            net_kh_present(void);
++extern void           net_kh_mac(uint8_t *mac);
++extern void           net_kh_take_over(void);
++extern const netdrv_t net_kh_drv;
++#endif
+diff --git a/src/network/CMakeLists.txt b/src/network/CMakeLists.txt
+index 26f8f69..2b81656 100644
+--- a/src/network/CMakeLists.txt
++++ b/src/network/CMakeLists.txt
+@@ -29,6 +29,7 @@ list(APPEND net_sources
+     net_plip.c
+     net_event.c
+     net_null.c
++    net_kh.c
+     net_tulip.c
+     net_smc_epic100.c
+     net_rtl8139.c
+diff --git a/src/network/net_kh.c b/src/network/net_kh.c
+new file mode 100644
+index 0000000..4724586
+--- /dev/null
++++ b/src/network/net_kh.c
+@@ -0,0 +1,290 @@
++/* The other end of the Ethernet cable (Kernel Hive), without a thread: a guest timer looks at it.
++ *
++ * KH_NET=tap:NAME       an existing tap (Linux); IFF_VNET_HDR is not used
++ * KH_NET=tcp:IPV4:PORT  a byte stream: 32-bit big-endian length, then the frame, as QEMU's -netdev stream
++ * KH_NET_MAC=aa:bb:...  the card's address, whole
++ *
++ * It takes the place of the network type in the configuration file. A tap is opened once, before the
++ * golden machine is made, and every copy has the same one; a stream is opened by each copy itself.
++ */
++#include <arpa/inet.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <netinet/in.h>
++#include <netinet/tcp.h>
++#include <stdarg.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <time.h>
++#include <unistd.h>
++#include <sys/ioctl.h>
++#include <sys/socket.h>
++#ifdef __linux__
++#    include <linux/if.h>
++#    include <linux/if_tun.h>
++#endif
++#include <86box/86box.h>
++#include <86box/device.h>
++#include <86box/timer.h>
++#include <86box/thread.h>
++#include <86box/network.h>
++#include <86box/net_kh.h>
++#include <86box/plat_unused.h>
++
++#define FRAME  1514
++#define PERIOD 500 /* guest microseconds */
++
++static int     fd = -1;
++static int     stream;
++static time_t  tried;
++static uint8_t in[65536], out[65536];
++static int     in_len, out_len;
++
++typedef struct net_kh_t {
++    netcard_t *card;
++    pc_timer_t timer;
++    netpkt_t   tx, rx;
++    int        waiting; /* rx holds a frame the card had no room for */
++} net_kh_t;
++
++static const char *
++where(void)
++{
++    const char *s = getenv("KH_NET");
++
++    return s && *s ? s : NULL;
++}
++
++int
++net_kh_present(void)
++{
++    return where() != NULL;
++}
++
++void
++net_kh_mac(uint8_t *mac)
++{
++    const char *s = getenv("KH_NET_MAC");
++    unsigned    v[6];
++
++    if (s && sscanf(s, "%2x:%2x:%2x:%2x:%2x:%2x", v, v + 1, v + 2, v + 3, v + 4, v + 5) == 6)
++        for (int i = 0; i < 6; i++)
++            mac[i] = v[i];
++}
++
++static void
++hang_up(void)
++{
++    if (fd >= 0)
++        close(fd);
++    fd     = -1;
++    in_len = out_len = 0;
++}
++
++static bool
++up(void)
++{
++    char host[64];
++    int  port;
++    int  s;
++
++    if (fd >= 0)
++        return true;
++    if (!where() || time(NULL) == tried)
++        return false;
++    tried = time(NULL);
++    if (sscanf(where(), "tcp:%63[0-9.]:%d", host, &port) == 2) {
++        struct sockaddr_in sa  = { .sin_family = AF_INET, .sin_port = htons(port) };
++        int                one = 1;
++
++        inet_pton(AF_INET, host, &sa.sin_addr);
++        s = socket(AF_INET, SOCK_STREAM, 0);
++        if (s < 0 || connect(s, (struct sockaddr *) &sa, sizeof(sa)) < 0) {
++            if (s >= 0)
++                close(s);
++            return false;
++        }
++        setsockopt(s, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
++        stream = 1;
++#ifdef __linux__
++    } else if (!strncmp(where(), "tap:", 4)) {
++        struct ifreq r = { 0 };
++
++        snprintf(r.ifr_name, IFNAMSIZ, "%s", where() + 4);
++        r.ifr_flags = IFF_TAP | IFF_NO_PI;
++        s           = open("/dev/net/tun", O_RDWR);
++        if (s < 0 || ioctl(s, TUNSETIFF, &r) < 0) {
++            perror(where());
++            if (s >= 0)
++                close(s);
++            return false;
++        }
++        stream = 0;
++#endif
++    } else {
++        fprintf(stderr, "KH_NET=%s: not understood\n", where());
++        return false;
++    }
++    fd = s;
++    fcntl(fd, F_SETFL, O_NONBLOCK);
++    fcntl(fd, F_SETFD, FD_CLOEXEC);
++    return true;
++}
++
++static void
++flush(void)
++{
++    while (out_len) {
++        ssize_t n = write(fd, out, out_len);
++
++        if (n <= 0) {
++            if (n < 0 && errno != EAGAIN && errno != EINTR)
++                hang_up();
++            return;
++        }
++        out_len -= n;
++        memmove(out, out + n, out_len);
++    }
++}
++
++/* never waits: a frame that does not fit is lost, as on a real cable */
++static void
++wire_send(const uint8_t *p, int len)
++{
++    if (len < 14 || len > FRAME || !up())
++        return;
++    if (!stream) {
++        (void) !write(fd, p, len);
++        return;
++    }
++    if (out_len + 4 + len <= (int) sizeof(out)) {
++        out[out_len]     = out[out_len + 1] = 0;
++        out[out_len + 2] = len >> 8;
++        out[out_len + 3] = len;
++        memcpy(out + out_len + 4, p, len);
++        out_len += 4 + len;
++    }
++    flush();
++}
++
++static int
++wire_receive(uint8_t *p)
++{
++    ssize_t n;
++
++    if (!up())
++        return 0;
++    if (!stream) {
++        n = read(fd, in, sizeof(in));
++        if (n < 14 || n > FRAME)
++            return 0;
++        memcpy(p, in, n);
++        return n;
++    }
++    flush();
++    if (fd < 0)
++        return 0;
++    if (in_len < 4 + FRAME) {
++        n = read(fd, in + in_len, sizeof(in) - in_len);
++        if (n > 0)
++            in_len += n;
++        else if (n == 0 || (errno != EAGAIN && errno != EINTR)) {
++            hang_up();
++            return 0;
++        }
++    }
++    while (in_len >= 4) {
++        uint32_t const len = (uint32_t) in[0] << 24 | in[1] << 16 | in[2] << 8 | in[3];
++
++        if (len > 9000) {
++            hang_up();
++            return 0;
++        }
++        if (in_len < (int) (4 + len))
++            return 0;
++        if (len >= 14 && len <= FRAME)
++            memcpy(p, in + 4, len);
++        in_len -= 4 + len;
++        memmove(in, in + 4 + len, in_len);
++        if (len >= 14 && len <= FRAME)
++            return len;
++    }
++    return 0;
++}
++
++/* a fresh copy of the golden machine: nothing old is waiting */
++void
++net_kh_take_over(void)
++{
++    if (!where())
++        return;
++    if (stream) {
++        hang_up();
++        tried = 0;
++    } else if (fd >= 0)
++        for (int i = 0; i < 4096 && read(fd, in, sizeof(in)) > 0; i++) { }
++}
++
++static void
++notify(void *priv)
++{
++    net_kh_t *k = priv;
++
++    while (network_tx_popv(k->card, &k->tx, 1))
++        wire_send(k->tx.data, k->tx.len);
++}
++
++static void
++look(void *priv)
++{
++    net_kh_t *k = priv;
++
++    for (int i = 0; i < NET_QUEUE_LEN; i++) {
++        if (!k->waiting) {
++            int len = wire_receive(k->rx.data);
++
++            if (!len)
++                break;
++            if (len < 60) { /* a card never sees a frame shorter than this */
++                memset(k->rx.data + len, 0, 60 - len);
++                len = 60;
++            }
++            k->rx.len  = len;
++            k->waiting = 1;
++        }
++        if (!network_rx_put_pkt(k->card, &k->rx))
++            break;
++        k->waiting = 0;
++    }
++    timer_on_auto(&k->timer, PERIOD);
++}
++
++static void *
++net_kh_init(const netcard_t *card, UNUSED(const uint8_t *mac), UNUSED(void *priv), UNUSED(char *err))
++{
++    net_kh_t *k = calloc(1, sizeof(net_kh_t));
++
++    k->card    = (netcard_t *) card;
++    k->tx.data = calloc(1, NET_MAX_FRAME);
++    k->rx.data = calloc(1, NET_MAX_FRAME);
++    up();
++    timer_add(&k->timer, look, k, 0);
++    timer_on_auto(&k->timer, PERIOD);
++    return k;
++}
++
++static void
++net_kh_close(void *priv)
++{
++    net_kh_t *k = priv;
++
++    timer_stop(&k->timer);
++    free(k->tx.data);
++    free(k->rx.data);
++    free(k);
++}
++
++const netdrv_t net_kh_drv = { &notify, &net_kh_init, &net_kh_close, NULL };
+diff --git a/src/network/net_wd8003.c b/src/network/net_wd8003.c
+index 26259ae..13d7b6c 100644
+--- a/src/network/net_wd8003.c
++++ b/src/network/net_wd8003.c
+@@ -60,6 +60,7 @@
+ #include <86box/timer.h>
+ #include <86box/thread.h>
+ #include <86box/network.h>
++#include <86box/net_kh.h>
+ #include <86box/net_dp8390.h>
+ #include <86box/net_wd8003.h>
+ #include <86box/plat_fallthrough.h>
+@@ -110,6 +111,7 @@ typedef struct wd_t {
+     const char   *name;
+     uint32_t      base_address;
+     int           irq;
++    uint8_t       irq_state;
+ 
+     /* POS registers, MCA boards only */
+     uint8_t pos_regs[8];
+@@ -146,11 +148,21 @@ static const int we_int_table[4] = { 2, 3, 4, 7 };
+ static void
+ wd_interrupt(void *priv, int set)
+ {
+-    const wd_t *dev = (wd_t *) priv;
++    wd_t *dev = (wd_t *) priv;
+ 
+     if (!(dev->irr & WE_IRR_ENABLE_IRQ))
+         return;
+ 
++    /* The Micro Channel's interrupts are levels: the line stays up until the driver has seen to everything.
++       As an edge, one that comes while the driver is at work is lost, and the card is silent from then on. */
++    if (dev->board_chip & WE_ID_BUS_MCA) {
++        if (set)
++            picintlevel(1 << dev->irq, &dev->irq_state);
++        else
++            picintclevel(1 << dev->irq, &dev->irq_state);
++        return;
++    }
++
+     if (set)
+         picint(1 << dev->irq);
+     else
+@@ -676,6 +688,8 @@ wd_init(const device_t *info)
+         dev->maclocal[5] = (mac & 0xff);
+     }
+ 
++    net_kh_mac(dev->maclocal);
++
+     if ((dev->board == WD8003ETA) || (dev->board == WD8003EA) || dev->board == WD8013EPA) {
+         if (dev->board == WD8013EPA)
+             mca_add(wd_mca_read, wd_8013epa_mca_write, wd_mca_feedb, NULL, dev);
+diff --git a/src/network/network.c b/src/network/network.c
+index da506de..1db303f 100644
+--- a/src/network/network.c
++++ b/src/network/network.c
+@@ -63,6 +63,7 @@
+ #include <86box/ui.h>
+ #include <86box/timer.h>
+ #include <86box/network.h>
++#include <86box/net_kh.h>
+ #include <86box/net_ne2000.h>
+ #include <86box/net_pcnet.h>
+ #include <86box/net_wd8003.h>
+@@ -494,7 +495,10 @@ network_attach(void *card_drv, uint8_t *mac, NETRXCB rx, NETSETLINKSTATE set_lin
+         net_type = NET_TYPE_SLIRP;
+     }
+ 
+-    switch (net_type) {
++    if (net_kh_present()) {
++        card->host_drv      = net_kh_drv;
++        card->host_drv.priv = card->host_drv.init(card, mac, NULL, net_drv_error);
++    } else switch (net_type) {
+         case NET_TYPE_SLIRP:
+             card->host_drv      = net_slirp_drv;
+             card->host_drv.priv = card->host_drv.init(card, mac, NULL, net_drv_error);
 diff --git a/src/sound/CMakeLists.txt b/src/sound/CMakeLists.txt
 index 8a5b322..83e10a2 100644
 --- a/src/sound/CMakeLists.txt
@@ -182,10 +579,10 @@ index 4319d8b..cd8375a 100644
  if(USE_SDL_SHADER)
 diff --git a/src/unix/kh_kiosk.c b/src/unix/kh_kiosk.c
 new file mode 100644
-index 0000000..c1d4429
+index 0000000..42d7371
 --- /dev/null
 +++ b/src/unix/kh_kiosk.c
-@@ -0,0 +1,910 @@
+@@ -0,0 +1,917 @@
 +/* Unattended exhibit (Kernel Hive): no window, no sound card, one thread, one control socket.
 + *
 + * KH_CTL=<path>    turns it on. Unix stream socket, up to four clients, vicectl/1 lines:
@@ -201,6 +598,7 @@ index 0000000..c1d4429
 + * KH_READY=<path>  written ("ready <pid>") when the desktop is up
 + * KH_SETTLE, KH_MIN, KH_MAX   guest seconds: the picture must rest this long, not before, at the latest
 + * KH_PTR=<x address, offset of y>   where the guest keeps its pointer
++ * KH_NET, KH_NET_MAC   the network, see net_kh.c
 + * KH_DEV=1         verbs for building the exhibit only
 + *
 + * The guest boots as fast as the host allows. Once the picture rests, the process freezes there as the
@@ -232,6 +630,10 @@ index 0000000..c1d4429
 +#include <86box/mem.h>
 +#include <86box/mouse.h>
 +#include <86box/nvr.h>
++#include <86box/thread.h>
++#include <86box/timer.h>
++#include <86box/network.h>
++#include <86box/net_kh.h>
 +#include <86box/plat.h>
 +#include <86box/sound.h>
 +#include <86box/ui.h>
@@ -1076,8 +1478,10 @@ index 0000000..c1d4429
 +        }
 +        if (!golden_done && settle && guest_ms >= least && (guest_ms - changed_ms >= settle || guest_ms >= most)) {
 +            fprintf(stderr, "kh: at rest since guest ms %llu\n", (unsigned long long) changed_ms);
++            net_kh_take_over(); /* the golden machine itself holds no connection */
 +            golden();
 +            kh_cpu_resets = 0;
++            net_kh_take_over();
 +            fast_forward = 0;
 +            if (shm) { /* the last visitor's picture goes at once */
 +                shm_begin();

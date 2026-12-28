@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54154,
-      "notes": "HOST-NATIVE 86Box with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys, absolute pointer and lamps vicectl/1 -> ctl.sock, sound -> FIFO. Launcher stations/ps2m80/x11-runtime.sh. The process in mame.pid has booted OS/2 and forks a copy for each visitor; reset = quit on ctl.sock."
+      "notes": "HOST-NATIVE 86Box with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys, absolute pointer and lamps vicectl/1 -> ctl.sock, sound -> FIFO. Launcher stations/ps2m80/x11-runtime.sh. The process in mame.pid has booted OS/2 and forks a copy for each visitor; reset = quit on ctl.sock. Ethernet is a WD8013EP/A on tap ps2m80rn0 (KH_NET)."
     }
   },
   "render": {
@@ -121,11 +121,14 @@
         "$T/ps2m80/x11-runtime.sh",
         "--aux-file",
         "$T/vice-native/us-layout.keysyms",
+        "--aux-file",
+        "$T/ps2m80/rn-tapnet.sh",
         "--env-append-file",
         "$T/ps2m80/station.env.fixture"
       ],
       "auxFiles": [
         "streamhost/stations/vice-native/us-layout.keysyms",
+        "streamhost/stations/ps2m80/rn-tapnet.sh",
         "streamhost/stations/ps2m80/station.env.fixture"
       ]
     }
@@ -150,18 +153,22 @@
       "DeScribe",
       "Lotus 1-2-3 for OS/2",
       "WordPerfect",
-      "IBM DisplayWrite"
+      "IBM DisplayWrite",
+      "Lynx 2.7.1",
+      "MICQ 0.43"
     ],
-    "periodBrowser": "None: OS/2 2.0 is from 1992, a year before the first browser most people met",
+    "periodBrowser": "Lynx 2.7.1, a browser of 1997 that shows text only",
     "iconicApps": [
       "Workplace Shell",
       "DeScribe",
       "Klondike Solitaire",
       "OS/2 Chess",
-      "Enhanced Editor"
+      "Enhanced Editor",
+      "Lynx",
+      "MICQ"
     ],
-    "blurb": "IBM's floor-standing PS/2 with the first 32-bit OS/2 and its Workplace Shell of 1992, where every thing on the desktop is an object. Write in DeScribe, play Klondike, or press the right mouse button on anything.",
-    "notes": "Double-click opens, and the right mouse button brings an object’s own menu. OS/2 1.3 next door is the last one made with Microsoft; OS/2 Warp 4 is this desktop four years on."
+    "blurb": "IBM's floor-standing PS/2 with the first 32-bit OS/2 and its Workplace Shell of 1992, where every thing on the desktop is an object. Write in DeScribe and print it on the office printer, read the web of the 1990s as plain text, or play Klondike.",
+    "notes": "Double-click opens, and the right mouse button brings an object’s own menu. Print from DeScribe with Ctrl+P: the page comes out of the HP printer in the office. Web opens the museum’s own web in Lynx: arrow keys move, Enter follows a link, and p prints. In ICQ, type msg HiveBot/hello and press Enter. OS/2 1.3 next door is the last one made with Microsoft; OS/2 Warp 4 is this desktop four years on."
   },
   "emulator": {
     "family": "86BOX",
@@ -178,9 +185,26 @@
     "snapshot": null,
     "mouse": "PASS",
     "keyboard": "PASS",
-    "fixture": "The Workplace Shell of OS/2 2.0 with all windows closed: a forked copy of a machine that has just started."
+    "fixture": "The Workplace Shell of OS/2 2.0 with all windows closed and icons for DeScribe, Lynx and MICQ: a forked copy of a machine that has just started."
   },
   "notes": [
     "OS/2, DeScribe and the ROMs are not in the repo; docs/guests/ps2m80.md has the hash of the disk image."
-  ]
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.214",
+    "addressing": "static",
+    "link": "tap ps2m80rn0 on vmbr-rn",
+    "guard": "PS2M80RN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-ps2m80.md"
+  },
+  "network": {
+    "status": "host-only",
+    "note": "a WD8013EP/A for the Micro Channel on a guarded tap of vmbr-rn, in a network namespace of its own; static address, no default route. Every name resolves to the retronet gateway."
+  }
 }
