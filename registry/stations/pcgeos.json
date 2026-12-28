@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "pcgeos",
-  "era_year": 1993,
+  "era_year": 1990,
   "enabled": true,
   "build": {
     "rows": [
@@ -201,7 +201,7 @@
   "museum": {
     "id": "pcgeos",
     "displayName": "PC/GEOS Ensemble",
-    "year": 1993,
+    "year": 1990,
     "lineage": "GeoWorks Ensemble → NewDeal Office → Breadbox Ensemble → PC/GEOS (open source 2018)",
     "arch": "i386 (runs on a 286 in 640 KB), on FreeDOS 1.3",
     "ramMB": 64,

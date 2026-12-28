@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "irix",
-  "era_year": 1993,
+  "era_year": 1994,
   "enabled": true,
   "build": {
     "rows": []
@@ -131,7 +131,7 @@
   "museum": {
     "id": "irix",
     "displayName": "SGI Indy",
-    "year": 1993,
+    "year": 1994,
     "lineage": "SGI IRIX / System V Unix",
     "arch": "MIPS R4600 (MIPS III, 64-bit)",
     "ramMB": 256,

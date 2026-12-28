@@ -5,7 +5,7 @@ facts:
   - Year: 2026
   - Family: Linux
   - Processor: Intel-compatible PC, 64-bit
-  - Memory: 1024 MB
+  - Memory: 1 GB
   - System: Alpine Linux 3.24
   - Programs: vi, cal, top
   - Web browser: None

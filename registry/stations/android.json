@@ -206,7 +206,7 @@
     "year": 2018,
     "lineage": "Linux (AOSP)",
     "arch": "x86_64",
-    "ramMB": 2048,
+    "ramMB": 3072,
     "era": "2010s",
     "accent": "#3ddc84",
     "eraSoftware": [

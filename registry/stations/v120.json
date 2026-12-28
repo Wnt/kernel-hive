@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "v120",
-  "era_year": 2001,
+  "era_year": 2002,
   "stationDir": "v120",
   "lifecycle": "production",
   "enabled": true,
@@ -193,7 +193,7 @@
   "museum": {
     "id": "v120",
     "displayName": "Sun Fire V120",
-    "year": 2001,
+    "year": 2002,
     "lineage": "SunOS → Solaris 2 → Solaris 9",
     "arch": "UltraSPARC-IIi, 64-bit SPARC",
     "ramMB": 512,

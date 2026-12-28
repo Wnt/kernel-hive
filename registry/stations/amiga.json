@@ -147,7 +147,7 @@
     "lineage": "Commodore Amiga / AmigaOS",
     "arch": "Motorola 68000 (16/32-bit)",
     "ramMB": 0,
-    "ramKB": 512,
+    "ramKB": 1024,
     "era": "1980s",
     "accent": "#0055AA",
     "eraSoftware": [

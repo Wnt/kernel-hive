@@ -207,7 +207,7 @@
     "year": 2026,
     "lineage": "Alpine Linux mobile",
     "arch": "ARM",
-    "ramMB": 2048,
+    "ramMB": 3072,
     "era": "2020s",
     "accent": "#008b4b",
     "eraSoftware": [

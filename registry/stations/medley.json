@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "medley",
-  "era_year": 1987,
+  "era_year": 1988,
   "enabled": true,
   "build": {
     "rows": [
@@ -137,7 +137,7 @@
   "museum": {
     "id": "medley",
     "displayName": "Interlisp Medley",
-    "year": 1987,
+    "year": 1988,
     "lineage": "Xerox PARC Interlisp-D (1981) → Medley (Xerox AIS / Envos / Venue, 1987) → open-source Interlisp project (2020– )",
     "arch": "Xerox 1186 'Daybreak' Lisp workstation (Mesa-microcoded 8086-class CPU) — here the maiko byte-code VM on the host, 256 MB Lisp virtual memory, 1024x768 bitmap display",
     "ramMB": 256,

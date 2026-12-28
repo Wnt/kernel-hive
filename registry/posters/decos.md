@@ -5,7 +5,7 @@ facts:
   - Year: 1970, with systems from the 1980s
   - Family: DEC minicomputers
   - Processor: DEC PDP-11/73
-  - Memory: 256 KB
+  - Memory: 256 KB or 4 MB, depending on the system
   - System: RT-11, RSX-11M, RSTS/E
   - Programs: None
   - Web browser: None

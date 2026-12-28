@@ -207,7 +207,7 @@
     "year": 2000,
     "lineage": "Windows NT 5.0",
     "arch": "i386",
-    "ramMB": 128,
+    "ramMB": 512,
     "era": "2000s",
     "accent": "#5b6fc9",
     "eraSoftware": [

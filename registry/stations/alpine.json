@@ -193,7 +193,7 @@
     "year": 2026,
     "lineage": "musl + BusyBox Linux",
     "arch": "x86_64",
-    "ramMB": 256,
+    "ramMB": 1024,
     "era": "2020s",
     "accent": "#0d597f",
     "eraSoftware": [

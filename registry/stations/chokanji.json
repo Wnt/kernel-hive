@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "chokanji",
-  "era_year": 2002,
+  "era_year": 2006,
   "stationDir": "chokanji",
   "lifecycle": "production",
   "enabled": true,
@@ -190,7 +190,7 @@
   "museum": {
     "id": "chokanji",
     "displayName": "Chokanji (超漢字)",
-    "year": 2002,
+    "year": 2006,
     "lineage": "TRON / BTRON3 (Ken Sakamura, Personal Media)",
     "arch": "i386",
     "ramMB": 256,

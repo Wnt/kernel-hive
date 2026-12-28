@@ -207,11 +207,11 @@
   "museum": {
     "id": "msdoswin1",
     "displayName": "MS-DOS 6.22 + Windows 1.0",
-    "year": 1994,
+    "year": 1985,
     "lineage": "Microsoft MS-DOS / Windows",
     "arch": "i386",
     "ramMB": 16,
-    "era": "1990s",
+    "era": "1980s",
     "accent": "#c8a24a",
     "eraSoftware": [
       "COMMAND.COM",

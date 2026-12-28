@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "indyr4400",
-  "era_year": 1993,
+  "era_year": 1994,
   "stationDir": "indyr4400",
   "lifecycle": "production",
   "enabled": true,
@@ -160,7 +160,7 @@
   "museum": {
     "id": "indyr4400",
     "displayName": "SGI Indy R4400",
-    "year": 1993,
+    "year": 1994,
     "lineage": "SGI IRIX / System V Unix",
     "arch": "MIPS R4400 (MIPS III, 64-bit)",
     "ramMB": 256,

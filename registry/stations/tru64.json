@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "tru64",
-  "era_year": 2003,
+  "era_year": 2002,
   "enabled": true,
   "build": {
     "rows": []
@@ -122,7 +122,7 @@
   "museum": {
     "id": "tru64",
     "displayName": "Tru64 UNIX",
-    "year": 2003,
+    "year": 2002,
     "lineage": "OSF/1 — Digital UNIX — Tru64",
     "arch": "DEC Alpha 21264 (EV68, 64-bit)",
     "ramMB": 512,

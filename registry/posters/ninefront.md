@@ -5,7 +5,7 @@ facts:
   - Year: 2026
   - Family: Plan 9 from Bell Labs
   - Processor: x86-64
-  - Memory: 512 MB
+  - Memory: 1 GB
   - System: 9front
   - Programs: acme, paint, Mines
   - Web browser: Mothra

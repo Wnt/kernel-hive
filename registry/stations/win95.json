@@ -225,7 +225,7 @@
     "year": 1995,
     "lineage": "Windows 9x",
     "arch": "i386",
-    "ramMB": 64,
+    "ramMB": 256,
     "era": "1990s",
     "accent": "#2f8f5b",
     "eraSoftware": [

@@ -202,7 +202,7 @@
     "year": 2026,
     "lineage": "Commodore Amiga → AROS",
     "arch": "i386",
-    "ramMB": 256,
+    "ramMB": 512,
     "era": "2020s",
     "accent": "#e87a17",
     "eraSoftware": [

@@ -240,7 +240,7 @@
     "year": 2026,
     "lineage": "Mer / MeeGo (Jolla)",
     "arch": "ARM",
-    "ramMB": 2048,
+    "ramMB": 1536,
     "era": "2020s",
     "accent": "#e60d42",
     "eraSoftware": [

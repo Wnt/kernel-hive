@@ -211,7 +211,7 @@
     "year": 2005,
     "lineage": "SunOS / System V Unix",
     "arch": "x86_64",
-    "ramMB": 512,
+    "ramMB": 3072,
     "era": "2000s",
     "accent": "#d68a3a",
     "eraSoftware": [

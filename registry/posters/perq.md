@@ -1,8 +1,8 @@
 ---
 title: PERQ 1
-subtitle: 1980 · Three Rivers Computer
+subtitle: 1986 · Three Rivers Computer
 facts:
-  - Year: 1980
+  - Year: 1980, with POS G.7 from 1986
   - Family: PERQ
   - Processor: Three Rivers 16-bit processor
   - Memory: 2 MB

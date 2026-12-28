@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "msx2",
-  "era_year": 1987,
+  "era_year": 1986,
   "enabled": true,
   "build": {
     "rows": [
@@ -140,7 +140,7 @@
   "museum": {
     "id": "msx2",
     "displayName": "MSX2",
-    "year": 1987,
+    "year": 1986,
     "lineage": "MSX standard \u2192 MSX2 (Philips NMS 8250, 1987)",
     "arch": "Zilog Z80A, 3.58 MHz, Yamaha V9938 VDP (MSX2 video)",
     "ramMB": 0,

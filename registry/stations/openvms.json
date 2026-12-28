@@ -197,7 +197,7 @@
     "year": 2024,
     "lineage": "VMS / OpenVMS",
     "arch": "x86_64",
-    "ramMB": 8960,
+    "ramMB": 8192,
     "era": "2020s",
     "accent": "#00a6d6",
     "eraSoftware": [

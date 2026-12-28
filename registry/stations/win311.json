@@ -210,7 +210,7 @@
     "year": 1993,
     "lineage": "MS-DOS + Windows 3.x",
     "arch": "i386",
-    "ramMB": 16,
+    "ramMB": 64,
     "era": "1990s",
     "accent": "#7fb0d6",
     "eraSoftware": [

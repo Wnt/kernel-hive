@@ -1,8 +1,8 @@
 ---
 title: Chokanji 4
-subtitle: 2001 · Personal Media
+subtitle: 2006 · Personal Media
 facts:
-  - Year: 2001, this version from 2006
+  - Year: 2006, the first version from 1999
   - Family: Japan's TRON systems
   - Processor: x86 PC
   - Memory: 256 MB

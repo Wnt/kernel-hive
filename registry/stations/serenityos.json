@@ -197,7 +197,7 @@
     "year": 2026,
     "lineage": "From-scratch Unix-like",
     "arch": "x86_64",
-    "ramMB": 1024,
+    "ramMB": 2048,
     "era": "2020s",
     "accent": "#c95a8f",
     "eraSoftware": [

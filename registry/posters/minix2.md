@@ -1,8 +1,8 @@
 ---
 title: MINIX 2
-subtitle: 2003 · Andrew S. Tanenbaum
+subtitle: 1997 · Andrew S. Tanenbaum
 facts:
-  - Year: 2003
+  - Year: 1997, this version from 2003
   - Family: Unix
   - Processor: Intel-compatible PC, 32-bit
   - Memory: 32 MB

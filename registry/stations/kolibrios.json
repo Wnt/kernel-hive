@@ -204,7 +204,7 @@
     "year": 2004,
     "lineage": "MenuetOS / hand-written x86 assembly",
     "arch": "i386",
-    "ramMB": 128,
+    "ramMB": 256,
     "notes": "Entire GUI OS in assembly; boots off a floppy in under a second.",
     "accent": "#39c6d6",
     "era": "2000s",

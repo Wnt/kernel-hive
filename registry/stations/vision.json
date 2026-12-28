@@ -141,7 +141,8 @@
     "year": 1983,
     "lineage": "VisiCorp Visi On (IBM PC XT)",
     "arch": "Intel 8088 @ 4.77 MHz, 640 KB RAM, CGA 640x200 mono graphics, 10 MB XT fixed disk, Mouse Systems serial mouse on COM1",
-    "ramMB": 1,
+    "ramMB": 0,
+    "ramKB": 640,
     "era": "1980s",
     "accent": "#7FB069",
     "eraSoftware": [
