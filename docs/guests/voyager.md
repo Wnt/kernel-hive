@@ -1,6 +1,6 @@
 # SPARCstation Voyager (`voyager`)
 
-Solaris 2.6 5/98 with CDE and HotJava 1.0, for the 3D model of a SPARCstation Voyager. Slot 244, UDP 54244, TCG. Hidden until it is tried on labhost.
+Solaris 2.6 5/98 with CDE and HotJava 1.0, for the 3D model of a SPARCstation Voyager. Slot 244, UDP 54244, TCG.
 
 LEMU's machine `Voyager` is a sun4m with a microSPARC II, OpenBIOS and the TurboGX (cg6) of the real one, here with 64 MB. The picture has the
 1024x768 of the machine's own 12-inch panel, in 256 colours. HotJava on its welcome page is what a photograph of a real Voyager shows.
@@ -14,7 +14,9 @@ LEMU as in [v120.md](v120.md), 32-bit SPARC alone, in its own prefix `/opt/qemu-
 * `0010`: the card's FCode took whole megabytes of addresses, OpenBIOS has 768 KB. Solaris 2.6 died with "Trap 0x29" before its first line,
   on every sun4m with a cg6. The compiled `QEMU,cgsix.bin` is beside the patches.
 * `0011`: `reject-short=on` of `kh-ptr`. Once under load, just after a restore, homing took a stop 18 pixels short of the corner for the corner,
-  and the pointer of that session was 20 pixels off. When counts are lost farther out, homing gives up after 6 s; seen once in 12 restores at a quarter of a core.
+  and the pointer of that session was 20 pixels off. `0012` does the same for counts lost farther out.
+* `0012`: a station restored within seconds of its start had its pointer up to 380 pixels off for the whole session, since what `kh-ptr` had
+  reckoned was about the guest before the restore. With `reject-short=on` it sees the restore and finds the pointer again.
 
 ## Disk
 
@@ -51,5 +53,6 @@ Drag HotJava 78 pixels to the right, so that its left edge is at x=100. Rest the
 | restore into a new process | the same picture |
 | idle, CDE, HotJava and Gaim open | 17 % of a core, 160 MB of memory, host load 35 |
 | pointer | 24 restores, a session at once after each, 12 of them at a quarter of a core: 0 px error, 75 to 852 ms |
+| pointer from a browser, restored 0 to 3 s after the start | 12 of 12 on the spot or a pixel off (`0012`); without it some hundred pixels off |
 
 On the development Mac: ten points, 0 px error, 37 to 356 ms; idle 4 % of a core.
