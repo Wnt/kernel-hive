@@ -43,7 +43,6 @@ const OLD = new Set<string>([
   'os2warp',
   'palmos',
   'palmpc',
-  'pcbsd',
   'pdp11',
   'perq',
   'riscos3',
