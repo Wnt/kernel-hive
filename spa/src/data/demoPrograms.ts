@@ -119,15 +119,6 @@ const DEMO_PROGRAMS = {
     "runCommand": "dpkg -l | grep -c '^ii'",
     "perCharMs": 60
   },
-  "domainos": {
-    "label": "Type a Display Manager command — `cp` runs a program in a new pad",
-    "lines": [
-      "cp /com/pst",
-      "cp /com/sh"
-    ],
-    "runCommand": "",
-    "perCharMs": 380
-  },
   "dragon32": {
     "label": "Type in a demo program",
     "lines": [
@@ -633,6 +624,30 @@ export function typeInFor(osId: string): TypeInConfig | undefined {
 }
 
 const LAUNCHERS = {
+  "domainos": [
+    {
+      "label": "Open a shell",
+      "hint": "F1 puts you on the Command: line; cp runs a program in a pad of its own. Try /com/ld in the new pad.",
+      "chords": [
+        [
+          59
+        ]
+      ],
+      "command": "cp /com/sh",
+      "perCharMs": 380
+    },
+    {
+      "label": "Show the running processes",
+      "hint": "F1, then cp /com/pst: the process display in a pad of its own.",
+      "chords": [
+        [
+          59
+        ]
+      ],
+      "command": "cp /com/pst",
+      "perCharMs": 380
+    }
+  ],
   "win95": [
     {
       "label": "Excel 97 flight simulator",

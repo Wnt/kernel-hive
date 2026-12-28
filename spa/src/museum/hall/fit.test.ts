@@ -58,15 +58,18 @@ describe('how a picture is drawn into the glass', () => {
   it('darkens the thin lines of the Star, and nobody else\'s', () => {
     const [star, one] = [lit('star'), lit('freedos')];
     expect(star.text).toContain('emissive * pow(emissiveColor.rgb, vec3(2.50))');
-    expect(one.text).not.toContain('pow(');
+    expect(one.text).not.toContain('emissive * pow(');
     expect(star.key).not.toBe(one.key);
   });
 
-  it('darkens on the coloured screen of the Indigo2 only what is darker than a light grey around it', () => {
-    const [indigo2, one] = [lit('indigo2'), lit('freedos')];
-    expect(indigo2.text).toContain('totalEmissiveRadiance *= mix(1.0, pow(');
+  it('darkens on a coloured screen only what is darker than a light grey around it', () => {
+    const [indigo2, star, dotted] = [lit('indigo2'), lit('star'), lit('datarover')];
+    expect(indigo2.text).toContain('* onGrey *');
     expect(indigo2.text).not.toContain('emissive * pow(');
-    expect(indigo2.key).not.toBe(one.key);
+    for (const { text, key } of [star, dotted]) {
+      expect(text).not.toContain('onGrey');
+      expect(key).not.toBe(indigo2.key);
+    }
   });
 
   it('keeps the corners of the raster inside the glass', () => {

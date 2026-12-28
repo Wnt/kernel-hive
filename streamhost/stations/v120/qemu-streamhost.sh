@@ -1,7 +1,7 @@
 #!/bin/bash
 # Launch station 'v120' (slot 254): Solaris 9 with CDE. Kill only by pidfile.
 #
-# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu-3:
+# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. SPARC64 has no KVM: TCG only.
 # The machine it models is a Sun Ultra 5/10 (sun4u, UltraSPARC-IIi, OpenBoot 3.31),
 # not a Sun Fire V120; Solaris says SUNW,Ultra-5_10 (docs/guests/v120.md).
@@ -20,7 +20,7 @@
 # RN_V120_MAC in the box's registry/local.env. docs/lab/retronet/STATION-v120.md
 set -e
 D=/data/vms/streamhost/stations/v120
-L=/opt/qemu-lemu-3
+L=/opt/qemu-lemu
 QEMU=$L/bin/qemu-system-sparc64
 DISK=$D/disk.qcow2 # overlay on assets/v120/v120-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
@@ -46,7 +46,7 @@ nohup kh-emu-run v120 -- "$QEMU" -L "$L/share/qemu" \
   -net nic,model=sunhme,netdev=rn0,macaddr="$RN_V120_MAC" -boot c \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
-  -device kh-ptr,chardev=ptr0,reject-short=on \
+  -device kh-ptr,chardev=ptr0 \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
