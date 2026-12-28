@@ -9,12 +9,16 @@ interrupt again. Here the next packet waited for room in the ring, no interrupt
 ever came, and the card stayed deaf for good. Now the interrupt stays pending for
 as long as the ring has no room.
 
+BeOS takes the overflow interrupt and restarts the receiver through RxConfig,
+which empties the ring. The packets that waited for room were never told, so that
+guest went deaf too. Now a RxConfig write and an enabled receiver look at them.
+
 As with sungem (0024, the same change of net.c), the state survived a loadvm:
 receive_disabled stayed set for the restored card, whose ring has room.
 ---
 --- a/hw/net/rtl8139.c
 +++ b/hw/net/rtl8139.c
-@@ -791,6 +791,15 @@
+@@ -791,6 +791,15 @@ static bool rtl8139_cp_rx_valid(RTL8139S
      return !(s->RxRingAddrLO == 0 && s->RxRingAddrHI == 0);
  }
  
@@ -30,7 +34,29 @@ receive_disabled stayed set for the restored card, whose ring has room.
  static bool rtl8139_can_receive(NetClientState *nc)
  {
      RTL8139State *s = qemu_get_nic_opaque(nc);
-@@ -2627,6 +2636,16 @@
+@@ -1368,6 +1377,11 @@ static void rtl8139_ChipCmd_write(RTL813
+     val &= ~CmdReset;
+ 
+     s->bChipCmdState = val;
++
++    if (val & CmdRxEnb) {
++        /* a packet may be waiting since the ring was full */
++        qemu_flush_queued_packets(qemu_get_queue(s->nic));
++    }
+ }
+ 
+ static int rtl8139_RxBufferEmpty(RTL8139State *s)
+@@ -1725,6 +1739,9 @@ static void rtl8139_RxConfig_write(RTL81
+     rtl8139_reset_rxring(s, 8192 << ((s->RxConfig >> 11) & 0x3));
+ 
+     DPRINTF("RxConfig write reset buffer size to %d\n", s->RxBufferSize);
++
++    /* the ring is empty now, so try to receive */
++    qemu_flush_queued_packets(qemu_get_queue(s->nic));
+ }
+ 
+ static uint32_t rtl8139_RxConfig_read(RTL8139State *s)
+@@ -2627,6 +2644,16 @@ static void rtl8139_IntrStatus_write(RTL
      s->IntrStatus = 0;
      rtl8139_update_irq(s);
  
@@ -49,7 +75,7 @@ receive_disabled stayed set for the restored card, whose ring has room.
      rtl8139_update_irq(s);
 --- a/net/net.c
 +++ b/net/net.c
-@@ -718,6 +718,12 @@
+@@ -718,6 +718,12 @@ void qemu_flush_or_purge_queued_packets(
      } else if (purge) {
          /* Unable to empty the queue, purge remaining packets */
          qemu_net_queue_purge(nc->incoming_queue, nc->peer);

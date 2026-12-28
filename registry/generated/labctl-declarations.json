@@ -2561,9 +2561,9 @@
     "win311": {
       "dir": "/data/vms/streamhost/stations/win311",
       "qmp": "/data/vms/streamhost/stations/win311/qmp.sock",
-      "pointer_mode": "warpd",
+      "pointer_mode": "abs",
       "warpd_port": null,
-      "warpd_addr": "unix:/data/vms/streamhost/stations/win311/serial.sock",
+      "warpd_addr": null,
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
@@ -2574,7 +2574,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54090,
-      "notes": "warpd agent on serial chardev unix:/data/vms/streamhost/stations/win311/serial.sock (no TCP port); fire-and-forget pointer, NOT an exec channel; no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "absolute pointer: QEMU's VMware mouse, read by our own Windows mouse driver khmouse.drv (streamhost/guest-agents/win311/khmouse); C:\\KHPTR.EXE still holds COM1, for the telephone exchange's wake line; no exec channel: use 'labctl sh' (blind)"
     },
     "win95": {
       "dir": "/data/vms/streamhost/stations/win95",

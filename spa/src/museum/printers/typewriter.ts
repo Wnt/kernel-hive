@@ -4,7 +4,7 @@ import { loadSound } from './kits';
 import { Spot, type Whereabouts } from './spot';
 
 export const TYPEWRITERS: Record<string, PrinterSound | undefined> = {
-  pdp1: { kit: 'strokes' },
+  pdp1: { kit: 'strokes', level: 2 },
   // The type cylinder of a Teletype, heavier than the bars.
   pdp7: { kit: 'strokes', rate: 0.8, lid: 6000 },
 };

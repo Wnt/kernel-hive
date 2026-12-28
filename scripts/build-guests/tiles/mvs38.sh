@@ -126,6 +126,10 @@ LD_LIBRARY_PATH="\$PWD/hercules/linux/64/lib:\$PWD/hercules/linux/64/lib/hercule
 # unzip, and the swap into place is atomic.
 rm -rf "$ASSETS/tk5.staging"
 cp -a . "$ASSETS/tk5.staging"
+# The museum's one change to the disks: a TSO session may wait for ever.
+python3 - "$ASSETS/tk5.staging" <<'PY'
+$(cat "$HERE/../mvs38/no-wait-limit.py")
+PY
 chown -R root:root "$ASSETS/tk5.staging"
 rm -rf "$ASSETS/tk5"
 mv "$ASSETS/tk5.staging" "$ASSETS/tk5"

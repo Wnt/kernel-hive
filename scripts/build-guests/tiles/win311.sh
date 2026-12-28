@@ -84,6 +84,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ASSET_DIR="${SCRIPT_DIR}/../assets/win311"
 GALLERY_GRP_ASSET="${ASSET_DIR}/GALLERY.GRP" # Program Manager "Gallery Games" group
 AGENT_SRC="${SCRIPT_DIR}/../../../streamhost/guest-agents/win311/agent.c"
+MOUSE_SRC="${SCRIPT_DIR}/../../../streamhost/guest-agents/win311/khmouse"
 WATCOM_ROOT="${WATCOM:-/opt/watcom}"
 
 # --- C: base image (rtts/win311 prebuilt WfW 3.11 + MS-DOS 6.22) -------------
@@ -329,6 +330,14 @@ MTOOLSRC="$MTOOLSRC_C" mcopy -o "$winini_new" "c:/WINDOWS/WIN.INI"
 MTOOLSRC="$MTOOLSRC_C" mtype "c:/WINDOWS/WIN.INI" | tr -d '\r' | grep -xF 'load=C:\KHPTR.EXE' >/dev/null ||
   die "WIN.INI agent autostart verification failed"
 log "C: serial agent installed; Windows autostart is load=C:\\KHPTR.EXE"
+
+# The mouse. Our own driver takes MOUSE.DRV's place and reads QEMU's VMware mouse
+# from the PS/2 interrupt: an absolute pointer that moves whatever program is in
+# front (streamhost/guest-agents/win311/khmouse). Microsoft's stays as MOUSE.OLD.
+log "C: building the absolute mouse driver as C:\\WINDOWS\\SYSTEM\\MOUSE.DRV"
+WATCOM="$WATCOM_ROOT" "$MOUSE_SRC/build.sh" "$RUN_DIR/MOUSE.DRV"
+MTOOLSRC="$MTOOLSRC_C" mren "c:/WINDOWS/SYSTEM/MOUSE.DRV" MOUSE.OLD
+MTOOLSRC="$MTOOLSRC_C" mcopy -o "$RUN_DIR/MOUSE.DRV" "c:/WINDOWS/SYSTEM/MOUSE.DRV"
 
 # ---------------------------------------------------------------------------
 # 2b. FONT/TEXT FIX — force the CPU-rendered STANDARD VGA display driver.
@@ -610,7 +619,7 @@ else
   log "WARN: $WIN311_BIOS missing — verify boot uses the stock SeaBIOS (no golden is baked in this mode)"
 fi
 nice -n15 "$QEMU_BIN" \
-  -machine pc-i440fx-11.0 -accel tcg -cpu pentium -m 64 -smp 1 \
+  -machine pc-i440fx-11.0,vmport=on -accel tcg -cpu pentium -m 64 -smp 1 \
   "${BIOS_ARGS[@]}" \
   -rtc base=localtime -boot c \
   -drive "file=${VERIFY_C},format=${VERIFY_C_FMT},if=ide" \

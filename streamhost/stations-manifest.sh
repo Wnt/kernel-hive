@@ -307,35 +307,31 @@ emit winxp \
 # ---------------------------------------------------------------------------
 # GROUP E — Win9x / DOS / OS/2: PS/2-only (usb=off), Sound Blaster 16 (only
 #           inbox codec that works), acpi=off/kernel-irqchip=off, legacy
-#           -cpu pentium*. rel/warpd pointer. ALL VERBATIM (golden fixtures).
+#           -cpu pentium*. rel/warpd/vmmouse pointer. ALL VERBATIM (golden fixtures).
 # ---------------------------------------------------------------------------
 
 # win311 (VMID 90) — Windows 3.11, sb16, two golden qcow2 disks (tile-local,
-#   NO -snapshot; savevm/loadvm 'golden' persists). VERBATIM LAUNCHER with the
-#   COM1 serial chardev (serial.sock) for the in-guest agent.
-# POINTER=warpd (hybrid): usb=off => PS/2 RELATIVE-only mouse, and the Win3.x
-# DOS mouse driver applies acceleration so an abs->rel bridge desyncs. Fix
-# (guest-agents/win311/agent.c): an in-guest Win16 agent OpenComm("COM1")s and
-# SetCursorPos()es the cursor absolutely from the warpd M/P/R/B protocol over
-# COM1. SH_WARPD_BUTTONS=qemu keeps MOTION on the agent but routes BUTTONS
-# through the real QEMU PS/2 device for true window-manager semantics. The COM1
-# device comes from machine 'pc'. Its backend is a hub: serial.sock for the
-# agent, wake.sock for the telephone exchange, which keeps idle Windows awake
-# during a fax call. COM2 is the fax modem (docs/lab/MUSEUM-PHONE.md).
-# LAG+DRAG FIX (baked 2026-07-08): AGENT.EXE coalesces moves per COM1 drain
-# batch; the two-channel race is closed by SH_WARPD_BUTTON_DELAY_MS=80 with
-# SH_WARPD_PACE_MS=8 write pacing (empirical floor 50; 80 = 0 races observed).
+#   NO -snapshot; savevm/loadvm 'golden' persists). VERBATIM LAUNCHER.
+# POINTER=abs: machine 'pc' has QEMU's VMware mouse (vmport), and the guest runs
+# our own mouse driver for it, khmouse.drv (guest-agents/win311/khmouse), which
+# reports from the PS/2 mouse's interrupt. The serial agent it replaced moved the
+# pointer with SetCursorPos from a program, which Windows 3.x does not run while
+# another program follows the button in its own loop: Paintbrush drew two dots.
+# SH_ABS_PACE_MS=20: a movement costs this guest several milliseconds, and at 100
+# a second Paintbrush no longer gets a turn; at 50 it draws a clean circle.
+# COM1: KHPTR.EXE (guest-agents/win311/agent.c) still holds the port. Its backend
+# is a hub: serial.sock, and wake.sock for the telephone exchange, which keeps
+# idle Windows awake during a fax call. COM2 is the fax modem
+# (docs/lab/MUSEUM-PHONE.md).
 # RETRONET (2026-08-25): ne2k_pci backend user->tap win311rn0 on vmbr-rn, unique
 # MAC from local.env RN_WIN311_MAC (placeholder 02:00:00:00:00:1b committed),
 # DHCP 10.99.0.27 from CT 951, fail-closed WIN311RN-IN via rn-tapnet.sh. Golden
 # re-baked cold on the patched INT16h SeaBIOS with the lease + Netscape 4.08
 # homepage baked in. See docs/lab/retronet/WEB-STATION-win311.md.
 emit win311 \
-  --tile win311 --vmid 90 --udp 54090 --pointer warpd --warpd-addr \
-  unix:/data/vms/streamhost/stations/win311/serial.sock --warpd-buttons qemu \
-  --warpd-pace-ms 30 --warpd-button-delay-ms 80 --audio on --fps 30 \
-  --launcher-file "$T/win311/qemu-streamhost.sh" --env-append-file \
-  "$T/win311/station.env.fixture"
+  --tile win311 --vmid 90 --udp 54090 --pointer abs --abs-pace-ms 20 --audio \
+  on --fps 30 --launcher-file "$T/win311/qemu-streamhost.sh" \
+  --env-append-file "$T/win311/station.env.fixture"
 
 # win95 (VMID 91) — Win95 OSR2.5 (950 C, 4.00.1111), sb16, pcnet NIC; machine carries accel=kvm.
 #   VERBATIM LAUNCHER: boots the tile-LOCAL win95-golden.qcow2 (gallery
