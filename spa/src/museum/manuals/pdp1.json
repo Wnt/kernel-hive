@@ -111,21 +111,21 @@
       "heading": "Stop the computer",
       "blocks": [
         {
-          "p": "The computer's switches are on its own console, at the end of the blue cabinets."
+          "p": "The computer's switches are on its own console. The C key takes you there, and back to the screen."
         },
         {
           "steps": [
-            "Press 1 for Spacewar!, and then C. You stand at the console.",
-            "Click switch 6 of the SENSE SWITCHES. The lamp above it lights.",
-            "Press C to go back. The star in the middle is gone.",
-            "Press C, click the big lever STOP, and press C again."
+            "Press 1 for Spacewar!, and then C. The console comes into view.",
+            "Under SENSE SWITCHES, click the switch numbered 6. The lamp above it lights.",
+            "Press C to return to the screen. The star in the middle is gone.",
+            "Press C, click the big lever STOP below, and press C again."
           ]
         },
         {
-          "done": "The tube is dark: only the running program kept the picture there."
+          "done": "The screen goes dark: only the running program kept the picture there."
         },
         {
-          "note": "Press C, click CONTINUE, press C: the game goes on. On a phone, the first tap on a switch brings it closer, the next one moves it."
+          "note": "To go on, press C, click CONTINUE, and press C. On a phone, the first tap zooms in on a switch, the second flips it."
         }
       ]
     },
