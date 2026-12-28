@@ -195,7 +195,7 @@ caused — it is a bidirectional ledger and a stale entry fails too.
 - TS/JS — `cd spa && npx eslint . --max-warnings=0 && npx knip` (+ `npm run build`)
 - Rust — `cd streamhost && cargo fmt --all --check && cargo clippy --all-targets -- -D warnings`
 - Python — `ruff check scripts && ruff format --check scripts`
-- Bash — `shfmt -d $(scripts/lint/shell-sources.sh) && shellcheck $(scripts/lint/shell-sources.sh)`
+- Bash — `mapfile -t files < <(bash scripts/lint/shell-sources.sh) && shfmt -d "${files[@]}" && shellcheck "${files[@]}"`
 - All — `node scripts/check-file-size.mjs --strict` and `make station-registry-check`
 
 Why the gate is shaped this way: [`AGENT-CI-EXIT-RULE.md`](AGENT-CI-EXIT-RULE.md).
