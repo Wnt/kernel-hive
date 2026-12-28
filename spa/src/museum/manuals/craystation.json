@@ -3,53 +3,53 @@
   "subtitle": "COS 1.17, operator station",
   "pages": [
     {
-      "heading": "Send a job to the Cray",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The big machine has no screen. You hand it work as a job and it answers on paper. Capital letters are easiest; small ones work too."
-        },
-        {
-          "type": [
-            "SUBMIT,JMANDEL",
-            "STATUS"
-          ]
-        },
-        {
-          "p": "The queue shows your job. Its state changes as it waits, runs and goes to the printer. A few seconds later the Mandelbrot set is on paper."
-        },
-        {
-          "note": "NO INPUT STREAM ASSIGNABLE means that the job before is still on its way in. Type the line again."
-        }
+        { "p": "A list of the work that waits for the big Cray; END OF DATA ends it. The lowest sign >, at the bottom left, waits for you. Turn on Caps Lock: it wants capital letters." },
+        { "task": "See all the words it knows" },
+        { "steps": [
+          "Type HELP and press Enter. A table of some eighty words fills the screen.",
+          "Type STATUS and press Enter."
+        ] },
+        { "done": "The list with the title CRAY SYSTEM STATUS is back." },
+        { "keys": [["Backspace", "Takes a letter back"]] },
+        { "note": "Stuck? INVALID COMMAND KEYWORD means a typing slip or small letters. Type the line again, in capitals." }
       ]
     },
     {
-      "heading": "Look behind the queue",
+      "heading": "Let the Cray draw a picture",
       "blocks": [
-        {
-          "type": [
-            "SUBMIT,JAUDIT",
-            "STMSG,INFO"
-          ]
-        },
-        {
-          "p": "The first prints what is kept on the disks. The second shows what the system said while it was starting."
-        },
-        {
-          "keys": [
-            [
-              "+",
-              "Next page of a long list"
-            ],
-            [
-              "STATUS",
-              "Back to the queue"
-            ],
-            [
-              "SNAP",
-              "Prints this screen"
-            ]
-          ]
-        }
+        { "p": "Begin at the lowest sign >, with capital letters. The Cray has no screen for pictures: it answers on paper." },
+        { "steps": [
+          "Type SUBMIT,JMANDEL with a comma and no space, and press Enter.",
+          "Only a new > comes, and no message: that is right. The Cray draws for some seconds.",
+          "Go to the printer by the wall with the name GOULD."
+        ] },
+        { "done": "A long sheet comes out of the printer: the Mandelbrot set, a famous shape made of numbers." },
+        { "note": "NO INPUT STREAM ASSIGNABLE? The picture before is still on its way. Type the line again after a moment. INVALID COMMAND KEYWORD? Type it again, in capitals." }
+      ]
+    },
+    {
+      "heading": "Look at the Cray's disks",
+      "blocks": [
+        { "p": "Begin at the lowest sign >, with capital letters. It takes a line whatever the screen shows above it." },
+        { "steps": [
+          "Type STORAGE and press Enter. FREE tells how much of each disk is empty.",
+          "Type DISK and press Enter. Now READS and WRITES count what each disk has done.",
+          "Type STATUS and press Enter."
+        ] },
+        { "done": "The list with the title CRAY SYSTEM STATUS is back." }
+      ]
+    },
+    {
+      "heading": "Ask what a word does",
+      "blocks": [
+        { "p": "Begin at the lowest sign >, with capital letters. SUBMIT is one of the words this screen knows." },
+        { "steps": [
+          "Type HELP,SUBMIT with a comma and no space, and press Enter."
+        ] },
+        { "done": "The screen says: Submit a job for execution. A job is a piece of work for the Cray." },
+        { "note": "HELP alone shows all the words. Try HELP, a comma and one of them. Type STATUS to get back to the list." }
       ]
     }
   ]
