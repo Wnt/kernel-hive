@@ -48,9 +48,9 @@ On labhost (Xeon D-2146NT, limit of two cores), 2026-12-28, with Iris `ae010a1d`
 | Reset (`LOADST golden`) | 0.7 s |
 | Gaim signed in after a start or a reset | 13 to 20 s |
 | At rest, the desktop with Gaim | 8 % of a core, once the recompiler has nothing left to do |
-| Windmill, Faces, warm store | 7.3 and 9.5 pictures a second |
-| Code taken from the warm store | 99 % at rest, about 90 % in Mozilla, 85 % over a tour of the programs |
-| Memory | 3.5 GB after a restore, so the launcher raises the limit of its scope from 3 to 6 GB (`IRIS_MEMORY_MAX`) |
+| Windmill, Faces, warm store | 7 to 8 and 9.5 pictures a second |
+| Code taken from the warm store | 99 % at rest, 90 % in Mozilla, 88 % over a tour of the programs (8 869 files, 298 MB, after three rounds) |
+| Memory | 3.5 GB after a restore, 4.0 to 4.5 GB once programs have run; forty resets in a row add nothing. It stays taken while the machine is paused. So the launcher raises the limit of its scope from 3 to 6 GB (`IRIS_MEMORY_MAX`) |
 | Quake, 640x480 | 2.9 to 3.3 pictures a second (earlier build, empty store) |
 | Tux_and_Iris | 4.3 to 6.3 pictures a second (earlier build, empty store) |
 
@@ -64,4 +64,5 @@ On the development Mac (M5) Windmill, Faces, Tux_and_Iris and Town draw 52 to 54
 
 Known: on labhost a few pixels of the launch effect can stay in a new shell window.
 
-Not tried: the station through a browser, a phone.
+Tried through the station's page: the chat with HiveBot, Windmill, NEdit, Mozilla, the restore, and at phone size a finger as the
+pointer and the on-screen keys. Not tried: a real phone.
