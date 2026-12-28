@@ -3,141 +3,70 @@
   "subtitle": "Red Hat, 2000",
   "pages": [
     {
-      "heading": "Send a fax",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
-        },
-        {
-          "steps": [
-            "Click the foot at the bottom left. Open Internet and choose Fax.",
-            "Click the Tel number button, click a name, then OK.",
-            "A greeting card is filled in already. Click Send fax.",
-            "The large box tells how the call goes. It takes about a minute."
-          ]
-        },
-        {
-          "note": "Then go to the machine you called and see what came."
-        }
+        { "p": "Many open windows, and a grey bar with pictures along the bottom. The window at the top right, 10000 - Gaim, is a chat with HiveBot, the museum's chat robot. It writes to you." },
+        { "task": "Answer HiveBot" },
+        { "steps": [
+          "Click the empty white box in the lower part of the chat window.",
+          "Type Hello, who are you? and press Enter."
+        ] },
+        { "done": "Your line stands in the chat. Some seconds later HiveBot answers, with its name in red." },
+        { "note": "Stuck? A click on 10000 - Gaim in the bar at the bottom brings the chat back. If it vanishes, click again. Backspace takes a wrong letter away." }
       ]
     },
     {
-      "heading": "Your own letter",
+      "heading": "Draw a picture",
       "blocks": [
-        {
-          "p": "Click the small screen in the bar at the bottom: a terminal opens. Type this and press Enter:"
-        },
-        {
-          "type": [
-            "fax-ask"
-          ]
-        },
-        {
-          "steps": [
-            "Type the number before a name and press Enter.",
-            "Type your letter. Press Enter after each line.",
-            "End it with a line that has only a full stop. The fax goes at once."
-          ]
-        }
+        { "p": "Begin at the grey bar at the bottom. To the right of the foot stands the head of a grey dog." },
+        { "steps": [
+          "Click the dog. Some seconds later a narrow window with small tools opens at the top left.",
+          "In that window click File, then New. A window with Width and Height opens.",
+          "Press Enter. An empty white sheet opens.",
+          "Click the brush: second row of small pictures from the bottom, in the middle.",
+          "Hold the left mouse button down on the white sheet and move the mouse."
+        ] },
+        { "done": "A soft black line follows the mouse." }
       ]
     },
     {
-      "heading": "Get a fax",
+      "heading": "Search the old web",
       "blocks": [
-        {
-          "p": "This machine answers the telephone by itself. Its number is 555-0162: send it something from another machine."
-        },
-        {
-          "steps": [
-            "Leave the machine as it is: no window has to be open.",
-            "When the call has ended, the fax opens in a window of its own.",
-            "Drag the page, or the bars beside it, to see the rest."
-          ]
-        }
+        { "p": "The large window at the left, Netscape, shows the search page AltaVista. Other windows cover part of it." },
+        { "steps": [
+          "Click the long white box under the name AltaVista. Netscape comes to the front.",
+          "Type linux, or another word, and press Enter.",
+          "A list of pages comes. Click a blue line in it."
+        ] },
+        { "done": "That page opens, as it was some 25 years ago." },
+        { "note": "No list? Try another word. The button Back at the top left brings the list back. Only pages that the museum has kept will open." }
       ]
     },
     {
-      "heading": "The museum's fax numbers",
+      "heading": "Play Gnome Mines",
       "blocks": [
-        {
-          "p": "All of them are in the address book already. A fax to the DataRover can take a minute or two to arrive."
-        },
-        {
-          "keys": [
-            [
-              "HP Printer",
-              "555-0150"
-            ],
-            [
-              "DataRover 840",
-              "555-0184"
-            ],
-            [
-              "Debian 2.2",
-              "555-0122"
-            ],
-            [
-              "FreeBSD",
-              "555-0141"
-            ],
-            [
-              "Magic Cap",
-              "555-0197"
-            ],
-            [
-              "NetBSD",
-              "555-0114"
-            ],
-            [
-              "OS/2 Warp",
-              "555-0140"
-            ],
-            [
-              "OpenBSD",
-              "555-0130"
-            ],
-            [
-              "PC-BSD",
-              "555-0108"
-            ],
-            [
-              "Slackware",
-              "555-0115"
-            ],
-            [
-              "SuSE Linux 6.4",
-              "555-0164"
-            ],
-            [
-              "Ubuntu",
-              "555-0112"
-            ],
-            [
-              "Windows 2000",
-              "555-0120"
-            ],
-            [
-              "Windows 3.11",
-              "555-0131"
-            ],
-            [
-              "Windows 95",
-              "555-0195"
-            ],
-            [
-              "Windows 98",
-              "555-0198"
-            ],
-            [
-              "Windows NT 4.0",
-              "555-0196"
-            ],
-            [
-              "Windows XP",
-              "555-0101"
-            ]
-          ]
-        }
+        { "p": "Some of the small squares hide a mine. Open all the others. Begin at the grey bar at the bottom." },
+        { "steps": [
+          "Click the foot near the left end of the bar. A menu opens.",
+          "Click Games, then Gnome Mines in the second menu. A small window with grey squares opens.",
+          "Click any square."
+        ] },
+        { "done": "Squares open. A number says how many of the squares around it hide a mine." },
+        { "note": "The Esc key closes an open menu. A click on the yellow face begins a new game." }
+      ]
+    },
+    {
+      "heading": "Send a fax to the printer",
+      "line": true,
+      "blocks": [
+        { "p": "This computer has a telephone line to the museum's big printer. A greeting card is ready to go." },
+        { "steps": [
+          "Click the foot near the left end of the grey bar. Click Internet, then Fax.",
+          "Click the button Tel number: in the new window. A list of names opens.",
+          "Click HP Printer, then OK. The number 555-0150 stands in the window.",
+          "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
+        ] },
+        { "done": "One of the last lines says page OK, and the card lies in the big printer in this room." }
       ]
     }
   ]

@@ -46,7 +46,6 @@ const OLD = new Set<string>([
   'pcbsd',
   'pdp11',
   'perq',
-  'redhat62',
   'riscos3',
   'sculpt',
   'sinclairql',
