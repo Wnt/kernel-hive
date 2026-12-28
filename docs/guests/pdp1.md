@@ -51,6 +51,9 @@ with the names of the tapes on the second page of its keyboard.
 In Expensive Typewriter: `w` Enter writes the text, `a` Enter adds lines until Enter and Backspace, `2l` one line,
 `2d` deletes it, `2c` changes it, `k` clears all.
 What a visitor types while the machine writes waits until it is done.
+Commands are typed in red, text in black. A letter that is no command gets a red `X` from the program itself (`742772`, upper
+case x, in `et_eng.mac`), and a line that is wrong gets a `?`: `good` without `a` Enter first comes out as `gXoXoXd`, or
+`gooXXXd` when typed fast. That is how the program answers, not a fault of the station.
 
 A tape is read at full speed, in 0.2 to 0.7 s; the lever READ IN on the console reads it at the real 400 characters a second.
 The tape `minskytron.rim` is the one of the submodule blincolnlights; the one in PiDP-1's `tapes/` has no program

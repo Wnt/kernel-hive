@@ -145,7 +145,7 @@
           "done": "The computer writes the whole letter again, with your line at its end."
         },
         {
-          "note": "Red, jumbled text? The a and Enter were missing: press F4 and begin again. The numbers belong to the text here, so F1 to F4 change the tape."
+          "note": "A red X after your letters? The a of step 2 was missing: press Enter and go back to step 2. F1 to F4 change the tape."
         }
       ]
     }
