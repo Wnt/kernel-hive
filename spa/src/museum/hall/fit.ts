@@ -34,7 +34,7 @@ const PAIR: Record<string, number> = { cdc6600: 0.71 };
 
 /** Machines that know only black and white, and draw lines one dot thin on white: with fewer dots on the
  *  glass than in the picture such a line is all but gone. This gives it its ink back; white stays white. */
-const INK: Record<string, number> = { star: 2.5 };
+const INK: Record<string, number> = { star: 2.5, symbolics: 2.5, daybreak: 2.5, perq: 2.5, medley: 2 };
 
 type Image = VideoFrame | HTMLImageElement | ImageBitmap | HTMLCanvasElement | HTMLVideoElement;
 
