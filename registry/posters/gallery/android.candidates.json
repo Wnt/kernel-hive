@@ -4,14 +4,14 @@
   "images": [
     {
       "commonsFile": "File:Pixel 3 と Pixel 3 XL を初触。本体をギュッと握ると Google Assistant が立ち上がるのがおもしろい。 ワシントンDC (44519013945).jpg",
-      "alt": "Pixel 3 and Pixel 3 XL phones on angled charging stands along a shop display table, with price cards beside them",
-      "caption": "The Google Pixel 3, nearest the camera, on a shop display with the larger Pixel 3 XL; both were sold with Android 9.",
+      "alt": "Three Pixel phones on stands along a wooden shop table, with price cards beside them and a lit Pixel sign behind",
+      "caption": "The nearest phone is a Pixel 3. The one behind it, with a notch at the top of its screen, is the larger 3 XL.",
       "role": "photo"
     },
     {
       "commonsFile": "File:HTC Dream opened.jpg",
-      "alt": "A white HTC Dream smartphone with its slide-open QWERTY keyboard exposed",
-      "caption": "The HTC Dream in its slide-open configuration, revealing the QWERTY keyboard beneath the touchscreen.",
+      "alt": "A white phone with its screen slid up to show a small keyboard, and a clock and four icons on the screen",
+      "caption": "The HTC Dream from 2008, the first phone sold with Android. This one is set to German.",
       "role": "photo"
     }
   ]

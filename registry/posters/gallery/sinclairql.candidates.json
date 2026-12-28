@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Sinclair QL (RetroMadrid 2018).jpg",
-      "alt": "A Sinclair QL home computer, a flat black wedge the size of a keyboard, photographed from the front",
-      "caption": "Announced 12 January 1984, twelve days before the Macintosh, the QL was Clive Sinclair's move to leave the toy market behind.",
+      "alt": "A long, flat black computer with a built-in keyboard on a glass shelf, seen from the right",
+      "caption": "The two slots for tape cartridges are in the front edge, to the right of the keys.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Working-Sinclair-QL.jpg",
-      "alt": "A Sinclair QL computer connected to a monitor and switched on, shown as a complete working system",
-      "caption": "Inside the wedge sat a Motorola 68008 — a 32-bit processor with an eight-bit bus, at a price Sinclair could bear.",
+      "alt": "A black Sinclair QL on a desk in front of a small television, with an open manual and a screwdriver beside it",
+      "caption": "A QL at work with a Daewoo television, and a tape cartridge in each slot.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Sinclair QL Top.jpg",
-      "alt": "Overhead view of a Sinclair QL computer showing its full keyboard layout",
-      "caption": "QDOS multitasked pre-emptively out of 48 KB of ROM, at a time when the Macintosh and the IBM PC ran one program at a time.",
+      "alt": "A Sinclair QL from straight above, with black keys on the left and a ribbed blank panel on the right",
+      "caption": "The five keys in a column at the far left are the function keys, F1 to F5.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Sinclair QL Microdrive cartridge.jpg",
-      "alt": "A Sinclair QL Microdrive cartridge, a small tape-loop cartridge about the size of a matchbox",
-      "caption": "Storage came from two built-in Microdrives — a continuous loop of tape, fast for its kind but never reliable enough for work you cared about.",
+      "alt": "A small black plastic cartridge with a label that says DEMO and a strip of tape showing in a notch at its edge",
+      "caption": "A Microdrive cartridge. The tape inside is one endless loop.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Sincalir-QL-68008-Processor.jpg",
-      "alt": "Close-up view of the Motorola 68008 processor chip removed from a Sinclair QL circuit board",
-      "caption": "The 68008 gave the QL a 32-bit-class processor for the price of an eight-bit one, the compromise that made the machine possible at £399.",
+      "alt": "A long purple chip with a gold square in the middle, sitting in its socket on a green circuit board",
+      "caption": "The QL’s processor, a Motorola 68008. Its number is on the gold square.",
       "role": "photo"
     }
   ]

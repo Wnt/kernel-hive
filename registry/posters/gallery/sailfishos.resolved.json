@@ -63,19 +63,19 @@
       "height": 1067
     },
     {
-      "src": "/posters/sailfishos/gallery/05-jolla-sailfish-tablet-mwc-2015.webp",
-      "alt": "Two hands holding a tablet whose screen shows a grid of small tiles, one of them a clock at 10:04",
-      "caption": "The Jolla Tablet at a trade fair in 2015. Each tile is a program that is still running.",
-      "author": "Kārlis Dambrāns",
-      "license": "CC BY 2.0",
-      "licenseId": "cc-by-2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "src": "/posters/sailfishos/gallery/05-jolla-phone.webp",
+      "alt": "A black phone lying on its box, plugged into a cable, with the word Sailfish and a progress bar on its dark screen",
+      "caption": "The Jolla phone starting up, on top of the box it came in.",
+      "author": "Badener",
+      "license": "CC BY 3.0",
+      "licenseId": "cc-by-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
       "shareAlike": false,
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jolla_Sailfish_tablet_-_MWC_2015.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jolla_phone.jpg",
       "sourceName": "Wikimedia Commons",
-      "sha256": "3beb4bd4988a6a78c746da7e78cc36e2645531c56a535ed4907fab59bdbac0a9",
-      "width": 1600,
-      "height": 1067
+      "sha256": "49704c25b12395a64fac89e2e75ed8fd2f8949029fa90ef39cd08884197ae654",
+      "width": 1067,
+      "height": 1600
     }
   ]
 }

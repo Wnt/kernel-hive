@@ -4,26 +4,26 @@
   "images": [
     {
       "commonsFile": "File:DEC AlphaStation 600A.jpg",
-      "alt": "A DEC AlphaStation 600A workstation tower photographed from the front",
-      "caption": "A DEC AlphaStation 600A — the class of Alpha workstation Windows NT targeted through the 1990s, before Compaq ended the port in 1999.",
+      "alt": "A beige tower with a CD drive and a floppy drive at the top and a badge that reads AlphaStation 600A",
+      "caption": "An AlphaStation 600A. The small window above the badge is a display for messages.",
       "role": "photo"
     },
     {
       "commonsFile": "File:AlphaStation 500 400 (4139803972).jpg",
-      "alt": "A DEC AlphaStation 500/400 workstation case",
-      "caption": "An AlphaStation 500/400, one generation of the desktop Alpha hardware Windows NT and Windows 2000 RC2 were built and tested against.",
+      "alt": "An open computer case from above, with circuit boards, cables and a yellow high voltage sticker on the power supply",
+      "caption": "The inside of an AlphaStation 500. The processor is under the metal fins near the top.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Digital AlphaStation 200 (1).jpg",
-      "alt": "A Digital Equipment Corporation AlphaStation 200 4/233 workstation on display at a vintage computer fair",
-      "caption": "A Digital AlphaStation 200 4/233 — an entry-level Alpha workstation from the same NT-on-Alpha era, preserved and shown at a vintage computer fair.",
+      "alt": "A flat white computer labelled AlphaStation 200 on top of another one, with a small network box on its lid",
+      "caption": "The AlphaStation 200 is the upper of the two computers. The box on top is for connecting terminals.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Alpha21164 600MHz.jpg",
-      "alt": "A close-up photograph of a DEC Alpha 21164 600 MHz processor chip",
-      "caption": "The Alpha 21164 processor: DEC's out-of-order successor chip, the family whose 21264 revision the Windows 2000 RC2 dxdiag panel names outright.",
+      "alt": "A square purple chip with a gold plate and two threaded bolts, marked Samsung Electronics and Alpha 21164",
+      "caption": "An Alpha processor made by Samsung. The two bolts hold a block of metal that cools it.",
       "role": "photo"
     }
   ]

@@ -4,20 +4,20 @@
   "images": [
     {
       "commonsFile": "File:Acorn Risc PC 600.jpg",
-      "alt": "An Acorn Risc PC 600 desktop computer in an off-white case of two stacked slices, with an optical drive and a floppy drive in the lower one",
-      "caption": "The Acorn Risc PC 600 with two case slices; the case was designed to grow by stacking more of them.",
+      "alt": "A pale grey computer built of two layers, with a disc drive and a floppy drive in the lower one",
+      "caption": "An Acorn Risc PC with two layers. The case could be made taller by adding more of them.",
       "role": "photo"
     },
     {
       "commonsFile": "File:RiscPC-slice-back 01.png",
-      "alt": "The rear of a single case slice from the Acorn RiscPC's modular stacking case, showing two blank expansion-slot backplates",
-      "caption": "The RiscPC's case was built from stackable modular slices; this is the back of one slice, with expansion-slot covers for its two internal card bays.",
+      "alt": "A single empty layer of a computer case seen from behind, with two metal plates over its openings",
+      "caption": "One layer by itself, from the back. The metal plates cover the places for extra cards.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Acorn-RiscPC-PC-Card.jpg",
-      "alt": "An Acorn RiscPC PC Card, a heatsinked x86 co-processor card that plugs into the RiscPC's internal expansion connector",
-      "caption": "A PC CPU card for the RiscPC, a second-processor expansion that let the machine run PC-compatible software alongside RISC OS.",
+      "alt": "A small green circuit board with a black finned block, a chip marked Aleph One Limited and a wide plug",
+      "caption": "This card holds a second processor, so that a Risc PC could run programs for ordinary PCs.",
       "role": "photo"
     }
   ]

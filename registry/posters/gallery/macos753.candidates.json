@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Q8002.jpg",
-      "alt": "A Macintosh Quadra 800 desktop computer case, a beige tower-style Macintosh from 1993",
-      "caption": "A Macintosh Quadra 800 — the 1993 machine this exhibit's Mac OS 7.5.3 boots from, built around Motorola's 68040.",
+      "alt": "A beige tower computer seen from the front, with a disc drive, a floppy slot and a coloured apple",
+      "caption": "A Macintosh Quadra 800, with the CD drive at the top and the floppy disk drive under it.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Apple mac quadra 800.jpg",
-      "alt": "An Apple Macintosh Quadra 800 computer, beige case, photographed for a computer museum collection",
-      "caption": "The Quadra 800 was the last and fastest of the 68000-family Macintoshes, the line every Mac had used since 1984.",
+      "alt": "The same kind of beige tower seen from the side, with rows of slits along the bottom and round feet",
+      "caption": "The Quadra 800 from the side. The slits at the bottom let air through.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Apple Museum (Prague) Quadra 700 (1991).jpg",
-      "alt": "A Macintosh Quadra 700 on display at the Apple Museum in Prague",
-      "caption": "A sibling model, the Quadra 700 of 1991, from the same 68040-based generation of Macintosh workstations.",
+      "alt": "A tall screen, a slim beige computer, a keyboard and a mouse in a white display case",
+      "caption": "A Quadra 700 of 1991 in Prague. The upright screen has the shape of a sheet of paper.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Macintosh Quadra 610.jpg",
-      "alt": "A Macintosh Quadra 610 desktop computer, a compact beige case Macintosh from the early 1990s",
-      "caption": "The Quadra 610's compact case shows how far the same 68040-based family stretched, from tower to pizza-box.",
+      "alt": "A low, flat, beige computer on a wooden table, with an apple and the name Quadra 610 on the front",
+      "caption": "The Quadra 610, a flat relative of the Quadra 800, made to lie on a desk.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Quadra 605 insides.jpg",
-      "alt": "The interior of a Macintosh Quadra 605, showing its logic board and 68040-family components",
-      "caption": "Inside the case: the Motorola 68040 logic board that ran System 7.5.3, the last processor family classic Mac OS ever used.",
+      "alt": "An opened flat computer with a green circuit board, a hard disk, a fan and a round loudspeaker",
+      "caption": "Inside a Quadra 605. The large grey square on the green board is the processor.",
       "role": "photo"
     }
   ]

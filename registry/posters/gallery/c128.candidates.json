@@ -4,26 +4,26 @@
   "images": [
     {
       "commonsFile": "File:Commodore-128.jpg",
-      "alt": "A beige Commodore 128 home computer with a full-width keyboard and numeric keypad, photographed from above",
-      "caption": "The Commodore 128, wider than a C64 to hold a full numeric keypad and function keys, and three computers in one case.",
+      "alt": "A pale Commodore 128 with a wide keyboard and a number pad, seen from the front at an angle",
+      "caption": "The Commodore 128. The Commodore 64 before it had no number pad.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore 128 Tietokonemuseo.JPG",
-      "alt": "A Commodore 128 computer on display in a computer museum",
-      "caption": "Designed against a punishing schedule by a small hardware team led by Bil Herd, in time for the January 1985 Consumer Electronics Show.",
+      "alt": "A Commodore 128 on a dark shelf with a joystick and two games standing on it and an information card in Finnish",
+      "caption": "In a computer museum in Helsinki. The keyboard has the letters Å, Ä and Ö.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore 128 set-up with a 1541, 1571, 1200 baud Modem, and two displays (filtered).jpg",
-      "alt": "A Commodore 128 computer connected to two external disk drives, a modem, and two monitors",
-      "caption": "The 1571 drive could read the actual MFM disk formats other CP/M machines wrote, so a home computer bought for games could read an office's floppies.",
+      "alt": "Two disk drives and a modem stacked between two lit screens, one with lines of a BASIC program in pale blue",
+      "caption": "A Commodore 128 owner’s desk in 1989. The box at the top of the pile is a modem, for the telephone line.",
       "role": "photo"
     },
     {
       "commonsFile": "File:C128 running CPM.jpg",
-      "alt": "A Commodore 128 computer with its monitor displaying a CP/M boot sequence and command prompt",
-      "caption": "Press the exhibit's CP/M button and the Z80 takes the bus: this is the operating system that ran the office before MS-DOS did.",
+      "alt": "A Commodore 128 with a disk drive and a monitor behind it, the screen full of commands and error messages",
+      "caption": "After three refused dates the owner has typed: CPM is not Y2K compliant!",
       "role": "photo"
     }
   ]

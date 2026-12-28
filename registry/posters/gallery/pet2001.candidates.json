@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Commodore PET 2001.jpg",
-      "alt": "A Commodore PET 2001 computer, a sheet-metal trapezoid with built-in monitor, chiclet keyboard and cassette deck, photographed from the front",
-      "caption": "Screen, keyboard, cassette deck and computer sealed into one metal case — in 1977 nothing else you could buy arrived like this.",
+      "alt": "A white computer with a blue-framed screen, small keys and a built-in cassette player, on a red stand",
+      "caption": "A PET in a museum in Paris, with the lid of the cassette player open.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore PET 2001 (1).jpg",
-      "alt": "A Commodore PET 2001 computer shown at an angle, with its monitor, chiclet keyboard and built-in cassette deck visible",
-      "caption": "Chuck Peddle's argument to Jack Tramiel was that Commodore should sell a whole computer, not just the 6502 chip inside it.",
+      "alt": "A white computer seen straight from the front, with a blue-framed screen above a blue nameplate",
+      "caption": "The number keys have a block of their own at the right, and the letter keys stand in straight columns.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore pet 2001 internal cassette recorder.jpg",
-      "alt": "Close-up view of the built-in cassette recorder on the front panel of a Commodore PET 2001",
-      "caption": "The cassette deck was built into the case itself — no recorder to buy separately, no cables to wire up.",
+      "alt": "A close view of a cassette player with five black buttons, built into a computer beside its keyboard",
+      "caption": "Programs are kept on ordinary cassettes, and the buttons are those of a cassette recorder.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore-pet-tastatur.jpg",
-      "alt": "Close-up view of the calculator-style chiclet keyboard and numeric keypad on a Commodore PET 2001",
-      "caption": "The PET's calculator-style chiclet keys were disliked from the start; Commodore replaced them with a full-travel keyboard in 1979.",
+      "alt": "A close view of small square cream keys with letters and signs, a red space bar and a number block",
+      "caption": "Above each letter is a small sign, such as a heart or a line, for drawing pictures out of text.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Commodore PET2001.jpg",
-      "alt": "A Commodore PET 2001 computer photographed from the front, showing its integrated monitor, keyboard and cassette deck",
-      "caption": "The PET's character set and screen-poking habits carried on into the VIC-20 and Commodore 64, machines that sold in the millions.",
+      "alt": "A white and black computer with a screen, keyboard and cassette player in one body, on a white background",
+      "caption": "On this PET the frame round the screen is black. Others have a blue one.",
       "role": "photo"
     }
   ]

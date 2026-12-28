@@ -4,32 +4,32 @@
   "images": [
     {
       "commonsFile": "File:Compaq Alphaserver ES40, DEC server and Dell monitor.jpg",
-      "alt": "A Compaq AlphaServer ES40 tower next to another DEC server and a monitor",
-      "caption": "A Compaq AlphaServer ES40 — the exact class of machine emulated here, DEC's own iron built around its own 64-bit Alpha processor.",
+      "alt": "A large blue-grey server beside a smaller white one that has a Dell screen on it, with a keyboard lying on top",
+      "caption": "The blue one is the AlphaServer ES40. The smaller white one is an older server from Digital.",
       "role": "photo"
     },
     {
       "commonsFile": "File:AlphaServer ES40 close-up - IMG 0622.jpg",
-      "alt": "A close-up view of an AlphaServer ES40 chassis with its front panel and drive bays visible",
-      "caption": "The ES40's front bays, built for the workload Tru64 5.1B was engineered against: DEC hardware running the operating system DEC wrote for it.",
+      "alt": "A grey control panel labelled AlphaServer ES40, with three buttons and a green display that reads System is down",
+      "caption": "The small display on the front of an ES40, reporting that the computer is not running.",
       "role": "photo"
     },
     {
       "commonsFile": "File:DECAlphaServer2100APed.jpg",
-      "alt": "A DEC AlphaServer 2100A pedestal-chassis server tower, photographed from the front",
-      "caption": "A DEC AlphaServer 2100A pedestal server — an earlier member of the same AlphaServer line Tru64 was tested against release after release.",
+      "alt": "A pale grey floor-standing server with a black top panel that reads AlphaServer 2100A, and a mouse lying on it",
+      "caption": "An AlphaServer 2100A, with the badge of Digital, the company that made it.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Inside a DEC AlphaServer 1000A 5-400.jpg",
-      "alt": "The interior of a decommissioned DEC AlphaServer 1000A, showing the CPU board and heat sink mounting",
-      "caption": "Inside an AlphaServer: the CPU board and its heat sink, the kind of Alpha silicon Tru64's AdvFS and TruCluster were built to drive.",
+      "alt": "An open computer with a large circuit board, a silver block of metal fins on it and rows of memory boards behind",
+      "caption": "Inside an AlphaServer 1000A. The processor is under the metal fins, which carry its heat away.",
       "role": "photo"
     },
     {
       "commonsFile": "File:AlphaServer-2100-guts.jpg",
-      "alt": "The interior of a DEC AlphaServer 2100 with its case open, showing internal boards and cabling",
-      "caption": "The inside of an AlphaServer 2100 — server-class Alpha hardware from the same family line as the ES40 emulated here.",
+      "alt": "The inside of a tall server, with broad grey ribbon cables, circuit boards in slots and a large round fan",
+      "caption": "An AlphaServer 2100 opened. The two silver blocks at the lower left cool the two processors.",
       "role": "photo"
     }
   ]

@@ -4,26 +4,26 @@
   "images": [
     {
       "commonsFile": "File:PinePhone-Pro-Plasma-Mobile.jpg",
-      "alt": "PinePhone Pro displaying Plasma Mobile interface on its screen",
-      "caption": "The PinePhone Pro running Plasma Mobile, emphasizing privacy with dedicated hardware kill switches for sensors.",
+      "alt": "A black smartphone in a wooden stand outdoors, with three small icons on its screen",
+      "caption": "A PinePhone Pro, a phone made for Linux. The fish is the web browser, called Angelfish.",
       "role": "photo"
     },
     {
       "commonsFile": "File:PinePhone Beta Edition.png",
-      "alt": "Rendered illustration of PinePhone Beta Edition in black, angled view",
-      "caption": "The PinePhone Beta Edition, the affordable Linux smartphone bringing postmarketOS to a mass-market form factor.",
+      "alt": "Three views of a black smartphone, its front with a purple screen, its back and its side",
+      "caption": "A drawing of the PinePhone. The pine cone beside the camera is its maker’s sign.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Nokia N900-1.jpg",
-      "alt": "Nokia N900 communicator held at an angle, showing the full device with keyboard visible",
-      "caption": "The Nokia N900 internet tablet, the original postmarketOS revival target, running Linux and supporting package management.",
+      "alt": "A black phone with its keyboard slid out from under the screen, on a white background",
+      "caption": "A Nokia N900 of 2009, with Russian and Latin letters on the keys.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Nokia N900.JPG",
-      "alt": "Nokia N900 photographed straight-on, closed, with its screen off and keyboard slid shut",
-      "caption": "The Nokia N900 closed, its slide-out QWERTY keyboard hidden beneath the touchscreen, 2009.",
+      "alt": "A black phone with its keyboard slid out, standing tilted on a dark table",
+      "caption": "The N900 has a stand at the back and can be propped up on a table.",
       "role": "photo"
     }
   ]

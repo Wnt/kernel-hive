@@ -406,7 +406,7 @@ Period advertising, referenced by outbound link only (not redistributed here):
 | `02-jolla-phone-white-back-01.webp` | Erik Lundin | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:Jolla_phone_white_back_01.jpg) |
 | `03-jolla-phone-white-right-01.webp` | Erik Lundin | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:Jolla_phone_white_right_01.jpg) |
 | `04-jolla-tablet-16928861447.webp` | Maurizio Pesce from Milan, Italia | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jolla_Tablet_(16928861447).jpg) |
-| `05-jolla-sailfish-tablet-mwc-2015.webp` | Kārlis Dambrāns | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jolla_Sailfish_tablet_-_MWC_2015.jpg) |
+| `05-jolla-phone.webp` | Badener | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jolla_phone.jpg) |
 
 ## sinclairql
 
@@ -506,7 +506,7 @@ Period advertising, referenced by outbound link only (not redistributed here):
 | `01-ibm-thinkcentre-a30-8191.webp` | Piotr Doroszewski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:IBM_ThinkCentre_A30_(8191).jpg) |
 | `02-ibm-thinkcentre-a30-img-4399.webp` | The Serial Port | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:IBM_ThinkCentre_A30_(IMG_4399).jpeg) |
 | `03-ibm-thinkcentre-a50-1.webp` | The Serial Port | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) ⚖️ | [Commons](https://commons.wikimedia.org/wiki/File:IBM_thinkcentre_a50_1.jpeg) |
-| `04-ibm-thinkpad-a31p-transnote-and-two-workpads.webp` | FAndrey | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:IBM_ThinkPad_A31p,_transNote_and_two_WorkPads.jpg) |
+| `04-thinkpad-t42-1.webp` | aaltonen | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:ThinkPad_T42_(1).jpg) |
 | `05-dell-latitude-d610.webp` | zencat7 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Dell_Latitude_D610.jpg) |
 | `06-dell-inspiron-6000-and-latitude-d610.webp` | Craig Wyzik from Olympia, WA, USA | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Dell_Inspiron_6000_and_Latitude_D610.jpg) |
 

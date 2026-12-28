@@ -4,20 +4,20 @@
   "images": [
     {
       "commonsFile": "File:Dell Dimension 2100 (D2100 1).jpg",
-      "alt": "A Dell Dimension 2100 desktop computer, a dark grey tower system with a \"Designed for Windows XP\" badge, photographed against a neutral background",
-      "caption": "The Dell Dimension 2100, a budget commodity desktop from 2001, represents the tail end of the era when Windows 98 SE machines were still common in homes alongside newer Windows XP systems like this one.",
+      "alt": "A dark grey Dell tower with a CD drive, a floppy disk slot and two small stickers near the bottom",
+      "caption": "A Dell Dimension 2100. Its sticker is for Windows XP, which followed Windows 98 in the home.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Compaq Presario 5000.jpg",
-      "alt": "A Compaq Presario 5000 desktop computer tower in white and translucent blue, shown from the front with its CD-RW, floppy, and USB bays",
-      "caption": "The Compaq Presario 5000 series brought translucent, iMac-influenced styling to the consumer desktop tower around 2000-2001.",
+      "alt": "A white tower with a see-through blue front, a CD writer, a floppy drive and the name Compaq Presario",
+      "caption": "A Compaq Presario 5000. The two small sockets at the right of the floppy drive are for USB.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Compaq Presario top down.jpg",
-      "alt": "A full Compaq Presario desktop setup: beige CRT monitor running Microsoft Works, tower case, keyboard, mouse, and an Epson inkjet printer",
-      "caption": "A complete Compaq Presario desktop setup of the Windows 98 era, monitor, tower, keyboard, and printer, as it would have sat on a home desk.",
+      "alt": "A beige Compaq screen, tower, keyboard and mouse on a table, with an Epson printer at the back",
+      "caption": "A Compaq Presario with a document open in Microsoft Works.",
       "role": "photo"
     }
   ]

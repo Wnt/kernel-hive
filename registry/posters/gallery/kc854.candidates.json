@@ -4,26 +4,26 @@
   "images": [
     {
       "commonsFile": "File:TSD-KC85-4-kol.jpg",
-      "alt": "A KC 85/4 home computer in its case, photographed from the front showing the keyboard and cassette port",
-      "caption": "The KC 85/4 shipped in 1988 from VEB Mikroelektronik in Mühlhausen, Thuringia, the last major revision of the line.",
+      "alt": "A dark television-like monitor, a small keyboard and four flat grey boxes in a stack, on a metal shelf",
+      "caption": "The computer is the box marked KC 85/4. The one at the top is a disk drive.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Heimcomputer KC 85 TSD.JPG",
-      "alt": "A KC 85 home computer on display, shown with its case and keyboard in a technical collection",
-      "caption": "Inside was a U880, an East German Z80 clone built without a licence from Zilog.",
+      "alt": "A monitor with a keyboard in front and a stack of flat boxes at the right, with a museum label in German",
+      "caption": "A KC 85/4 in the Technical Collections in Dresden. The keyboard is separate and joined by a cable.",
       "role": "photo"
     },
     {
       "commonsFile": "File:KC85, Eastern Germany Homecomputer (3497498967).jpg",
-      "alt": "A KC 85 series East German home computer, photographed showing its full case and keyboard",
-      "caption": "The machine's slots let it grow: RAM and ROM modules, a floppy interface, an assembler, all pushed into the side of the case.",
+      "alt": "Five flat grey boxes in a stack with cables plugged into the front and a small printer on top",
+      "caption": "Extra parts slide into the slots in the front. The printer on top is East German too, a Robotron.",
       "role": "photo"
     },
     {
       "commonsFile": "File:KC85 (34000684590).jpg",
-      "alt": "A KC 85 series computer with its keyboard and case visible, photographed at an angle",
-      "caption": "CAOS, the Cassette Aided Operating System, prints its own command menu at power-on so the first screen is also the documentation.",
+      "alt": "Two stacks of grey boxes with keyboards on a table, and a flat screen showing a list of files",
+      "caption": "Two KC 85/4 computers at a festival for old computers in 2017. The flat screen is much younger.",
       "role": "photo"
     }
   ]

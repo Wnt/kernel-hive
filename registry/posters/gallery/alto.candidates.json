@@ -4,26 +4,26 @@
   "images": [
     {
       "commonsFile": "File:Xerox Alto computer.jpg",
-      "alt": "A Xerox Alto minicomputer cabinet beside its keyboard, mouse, and tall portrait-format bitmap display",
-      "caption": "The Alto's cabinet held a full minicomputer's worth of logic, wheeled up beside a desk rather than housed in a machine room.",
+      "alt": "A tall beige screen on a stand with a keyboard and a yellow mouse in front, on a white table",
+      "caption": "The Alto’s screen is upright, like a sheet of paper.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Xerox Alto mit Rechner.JPG",
-      "alt": "A Xerox Alto system with its processor cabinet, portrait display, keyboard, and mouse set up together",
-      "caption": "About two thousand Altos were built at Xerox PARC and given away inside the company and to a handful of universities; none were ever sold.",
+      "alt": "An Alto with its tall screen and keyboard standing on a cabinet with wheels and a disk drive in the front",
+      "caption": "The computer is the cabinet underneath, and the coloured buttons belong to its disk drive.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Xerox Alto at the Computer History Museum.jpg",
-      "alt": "A preserved Xerox Alto on display, showing the processor cabinet and portrait monitor",
-      "caption": "A surviving Alto, decades later: the machine that first put overlapping windows, a mouse, and Ethernet in front of one person at a desk.",
+      "alt": "An Alto screen and keyboard on a wooden table in a museum, with a sign asking visitors not to touch",
+      "caption": "At the lower left is the edge of a second, smaller keyboard with only five keys.",
       "role": "photo"
     },
     {
       "commonsFile": "File:Xerox Alto keyset.jpg",
-      "alt": "Close-up of the Xerox Alto's five-key chorded keyset, a separate input device beside the keyboard",
-      "caption": "Beside the keyboard sat a five-key chorded keyset, borrowed from Doug Engelbart's oN-Line System, for issuing commands with one hand.",
+      "alt": "A small beige box with five long black keys side by side and a cable behind it",
+      "caption": "The five keys were pressed together in chords by one hand, while the other hand used the mouse.",
       "role": "photo"
     }
   ]
