@@ -1,0 +1,109 @@
+kernel-hive: kh-ptr: know where the pointer is again after a restore
+
+A session homes the pointer once, when the daemon connects, and reckons from
+there by the counts it sends. A restore puts the pointer back where the
+checkpoint had it. If it came while homing was under way, the rest of the counts
+died with the old guest and homing gave up; if it came just after, and the
+checkpoint's cursor image had not been measured yet, the old reckoning stayed.
+Either way every click of the session was hundreds of pixels off: voyager,
+restored within seconds of its start. With reject-short=on the device sees the
+virtual clock go back, reads the position off a known image, and homes again if
+it cannot. A pause without a restore changes nothing.
+
+--- a/hw/display/kh-ptr.c
++++ b/hw/display/kh-ptr.c
+@@ -94,6 +94,7 @@
+     unsigned ptr_edge_head, ptr_edge_tail;
+     uint32_t ptr_btn_state;
+     int64_t ptr_edge_gap_until;
++    int64_t ptr_seen_ms;        /* virtual clock at the last window */
+ 
+     /*
+      * Where the pointer is by the counts sent since it was last known. With
+@@ -604,8 +605,8 @@
+     KHPtrState *s = opaque;
+     int x, y, px, py, ex, ey, sx, sy, cap;
+ 
+-    timer_mod(s->ptr_timer,
+-              qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + s->ptr_window_ms);
++    s->ptr_seen_ms = qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL);
++    timer_mod(s->ptr_timer, s->ptr_seen_ms + s->ptr_window_ms);
+ 
+     if (!s->ptr_open) {
+         return;
+@@ -823,6 +824,15 @@
+             s->ptr_rx[s->ptr_rxlen++] = buf[i];
+         }
+     }
++}
++
++static void khptr_home_start(KHPtrState *s)
++{
++    s->ptr_home_state = PTR_HOME_KICK;
++    s->ptr_home_win = 0;
++    s->ptr_home_kick = 0;
++    s->ptr_home_still = 0;
++    s->ptr_home_moved = false;
+ }
+ 
+ static void khptr_event(void *opaque, QEMUChrEvent ev)
+@@ -841,11 +851,7 @@
+         s->ptr_hot_exact = false;
+         s->ptr_hot_x = s->ptr_hot_y = 0;
+         /* Force ONE clamp per session so the hotspot is named, never guessed. */
+-        s->ptr_home_state = PTR_HOME_KICK;
+-        s->ptr_home_win = 0;
+-        s->ptr_home_kick = 0;
+-        s->ptr_home_still = 0;
+-        s->ptr_home_moved = false;
++        khptr_home_start(s);
+         khptr_send(s, "HELLO artistptr/1 caps=movea,btn,sync,stat "
+                            "surf=%dx%d\n", khptr_w(s), khptr_h(s));
+         break;
+@@ -859,6 +865,36 @@
+ }
+ 
+ /*
++ * What the counts sent say about the pointer ends with the guest they were sent
++ * to. A restore rewinds the virtual clock, and the pointer is then where the
++ * checkpoint had it: read that off the sprite if its hotspot is known, and home
++ * again if it is not, or if the stop came before homing was done.
++ */
++static void khptr_after_stop(KHPtrState *s)
++{
++    bool restored = qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) < s->ptr_seen_ms;
++    uint32_t sig = khptr_glyph_sig(s);
++    int x, y, hx, hy;
++
++    s->ptr_seen_ms = 0;
++    if (s->ptr_home_state == PTR_HOME_DONE && s->ptr_hot_exact && !restored) {
++        return;
++    }
++    if (s->ptr_home_state == PTR_HOME_DONE && khptr_reading(s, &x, &y) &&
++        khptr_glyph_recall(s, sig, &hx, &hy)) {
++        s->ptr_hot_x = hx;
++        s->ptr_hot_y = hy;
++        s->ptr_hot_exact = true;
++        s->ptr_last_sig = sig;
++        s->ptr_dx = x + hx;
++        s->ptr_dy = y + hy;
++        return;
++    }
++    s->ptr_last_sig = 0;
++    khptr_home_start(s);
++}
++
++/*
+  * RESTORE IS NOT A PAUSE, AND THE VIRTUAL CLOCK IS WHY.
+  *
+  * The window timer is a QEMU_CLOCK_VIRTUAL timer that re-arms itself, from
+@@ -915,6 +951,9 @@
+     s->ptr_osc = 0;
+     s->ptr_wait = 0;
+     s->ptr_edge_gap_until = 0;
++    if (s->ptr_reject_short && s->ptr_open) {
++        khptr_after_stop(s);
++    }
+     timer_mod(s->ptr_timer,
+               qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + s->ptr_window_ms);
+ }
