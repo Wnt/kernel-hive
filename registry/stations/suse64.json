@@ -143,7 +143,7 @@
       "deviceSetId": "suse64-kvm-noapic-cirrus-x11warp-retronet-golden",
       "launcher": "streamhost/stations/suse64/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/suse64/station.env.fixture",
-      "binary": "/opt/qemu-beos/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off",
       "accel": "kvm",
       "cpu": "host",
@@ -171,7 +171,7 @@
       },
       "qemuBuild": {
         "prefix": "/opt/qemu-beos",
-        "binary": "/opt/qemu-beos/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
         "forkCommit": "c5449c80f228befd48de08df7dc7ea598730d2fb",
         "base": "QEMU 11.0.2 (the same version as the host pve-qemu-kvm 11.0.2-1, so machine type pc-i440fx-11.0 is unchanged)",
         "configure": "--target-list=x86_64-softmmu --enable-slirp --enable-dbus-display --disable-opengl --disable-werror --disable-tools",
