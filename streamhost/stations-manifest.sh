@@ -1633,7 +1633,7 @@ emit blade1000 \
 # from /opt/qemu-g4cube. Absolute pointer (usb-tablet) with Leopard's 0.85 taken back.
 emit xserve \
   --tile xserve --vmid 243 --udp 54243 --pointer abs --cursor-scale 0.85 \
-  --cursor-off-x 77 --cursor-off-y 58 --audio off --fps 30 --launcher-file \
+  --cursor-off-x 126 --cursor-off-y 79 --audio off --fps 30 --launcher-file \
   "$T/xserve/qemu-streamhost.sh" --env-append-file \
   "$T/xserve/station.env.fixture"
 

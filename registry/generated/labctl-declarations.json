@@ -2682,7 +2682,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54243,
-      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. Network card on an empty hub. Reset is loadvm golden; a warm restart from the guest hangs."
+      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.215 (sungem, static); the port passes a short list of traffic only. Reset is loadvm golden; a warm restart from the guest hangs."
     },
     "zx81": {
       "dir": "/data/vms/streamhost/stations/zx81",
