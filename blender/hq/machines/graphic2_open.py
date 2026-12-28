@@ -23,7 +23,7 @@ STEPS = (
     "Take off the socket, the shield and the coils",
 )
 AXIS = (0.0, math.cos(math.radians(lay.TILT)), -math.sin(math.radians(lay.TILT)))  # of the tube, to the rear
-ON_PLATE = ("tube_plate", "rim", "knob", "knob_cap", "bracket", "bracket_post")
+ON_PLATE = ("tube_plate", "rim", "knob", "knob_cap")
 
 
 def round_glass(edge):
@@ -103,7 +103,7 @@ def open_kit(a, arts, build):
         P("button_box", "Push buttons", own["button_box"], parent="table", ao=(256, 256), note="Eight buttons. The program can light each of them. The shape of the box is an estimate."),
         P("light_pen", "Light pen", own["light_pen"], parent="table", ao=(256, 256), note="It sees the light of the point being drawn, so the computer knows what the user points at. Shape after DEC's Type 370, its holder an estimate."),
         P("tube_plate", "Tube plate", tube([]) + plate, [move(6, (0, -60, 0), (0, 0.12)), move(6, along(out), (0.12, 1)), op.hinge(7, lay.PC, (0, 0, 1), -80)], ao=(512, 512), note="Leans back 30 degrees. The knob at the lower left sets the gain of the light pen."),
-        P("screen", "Screen", got["screen"], [], **tubes, note="The computer steers the beam from point to point; nothing is scanned."),
+        P("screen", "Screen", got["screen"], [], **tubes, note="Nothing is scanned: a list in the computer's memory sends the beam from dot to dot, and starts again before the dots have faded."),
         P("picture_tube", "Picture tube 16ADP7A", tube([*glass, label]) + edge, **tubes, ao=(512, 512), note="Round, 16 inches, with the P7 phosphor that glows on for a moment. The length is an estimate."),
         P("tube_casting", "Assembly casting", tube(inn.casting(m)), **tubes, ao=(256, 256), note="Carries the tube, the coils and the shield; six screws hold it in the bay."),
         P("coils", "Focus and deflection coils", tube(inn.coils(m)), [move(8, along(262), (0.3, 1))], **tubes, ao=(256, 256), note="They steer and focus the beam. Three bolts hold them to the casting."),
