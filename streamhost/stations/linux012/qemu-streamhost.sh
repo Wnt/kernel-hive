@@ -57,8 +57,8 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
 qemu-img snapshot -l /data/vms/streamhost/stations/linux012/disk.qcow2 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run linux012 -- /opt/qemu-museum-2/bin/qemu-system-i386 \
-  -L /opt/qemu-station/share/kvm -cpu kvm32 \
+nohup kh-emu-run linux012 -- /opt/qemu-museum-2/bin/qemu-system-x86_64 \
+  -L /opt/qemu-station/share/kvm -cpu kvm64 \
   -name streamhost-linux012 \
   -enable-kvm -m 16 -smp 1 \
   -machine pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0 \

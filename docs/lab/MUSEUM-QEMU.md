@@ -37,7 +37,8 @@ below where they apply. Nothing else in the launcher changes in the same step.
 3. **Firmware comes from the old build.** The size of a ROM is part of the checkpoint. Keep `-L` on the
    old `share` directory for as long as the old checkpoint is in use.
 4. **32-bit and 64-bit x86 differ.** A checkpoint from `qemu-system-i386` loads only in
-   `qemu-system-i386`.
+   `qemu-system-i386`. In `/opt/qemu-station` that name is a link to `qemu-system-x86_64`, so its stations
+   go to `qemu-system-x86_64` here, with `-cpu kvm64` where the launcher names no CPU.
 
 If the checkpoint loads, keep it. If it does not, bring the machine up cold in the same scene and use
 `checkpoint-guard recapture`. The old binary and the old checkpoint stay until the station is proven.
