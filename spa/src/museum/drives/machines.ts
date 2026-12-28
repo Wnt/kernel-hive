@@ -10,6 +10,10 @@ export interface Drive {
   step?: number;
   /** Turns a minute of a hard disk. */
   rpm?: number;
+  /** How fast a disc turns beside that of the recorded CD drive. */
+  turn?: number;
+  /** A CD drive that takes the disc through a slot or in a caddy. */
+  trayless?: boolean;
   /** Milliseconds that the arm takes to the next track, and on average. */
   seek?: [near: number, average: number];
   /** How high its head sounds beside the recorded one: a heavy arm lower, a light one higher. */
@@ -109,7 +113,8 @@ const TYPES: Type[] = [
   // FM TOWNS
   { stations: 'fmtowns', box: { lid: 5000, ring: 425, level: 0.55 },
     fd0: { kit: 'teacfd235a', step: 3, head: 1, body: 1810, level: 0.95 },
-    fd1: { kit: 'teacfd235a', step: 3, head: 0.95, body: 2080, level: 1.3 } },
+    fd1: { kit: 'teacfd235a', step: 3, head: 0.95, body: 2080, level: 1.3 },
+    cd: { kit: 'cdrom', turn: 0.75, trayless: true, head: 0.82, body: 300, level: 1.2 } },
   // Kaypro II
   { stations: 'cpm22', box: { lid: 11000, ring: 285, level: 0.95 },
     fd0: { kit: 'fd55', step: 6, head: 0.82, body: 300, level: 0.75 },
@@ -146,63 +151,79 @@ const TYPES: Type[] = [
   // Gateway 2000
   { stations: 'magiccap slackware tinycore win95', box: { lid: 5000, ring: 320, level: 0.55 },
     fd0: { kit: 'samsungsfd321', step: 3, head: 1.22, body: 2600, level: 4.6 },
-    hd: { kit: 'hdddosbox', rpm: 4500, seek: [3, 11], head: 1.15, body: 3800, level: 0.64 } },
+    hd: { kit: 'hdddosbox', rpm: 4500, seek: [3, 11], head: 1.15, body: 3800, level: 0.64 },
+    cd: { kit: 'cdrom', turn: 0.95, head: 0.89, body: 2030, level: 0.9 } },
   // BeBox
   { stations: 'beos', box: { lid: 5000, ring: 325, level: 0.55 },
     fd0: { kit: 'eib35', step: 3, head: 1, body: 2600, level: 0.9 },
-    hd: { kit: 'wd102aa', rpm: 5400, seek: [3, 12], head: 0.7, body: 350, level: 1.2 } },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [3, 12], head: 0.7, body: 350, level: 1.2 },
+    cd: { kit: 'cdrom', turn: 1, head: 0.9, body: 490, level: 1.1 } },
   // IBM PC 300PL
   { stations: 'netbsd14 nt4 oberon', box: { lid: 5500, ring: 295, level: 0.6 },
     fd0: { kit: 'alps', head: 0.82, body: 300, level: 1.7 },
-    hd: { kit: 'deskstar', rpm: 7200, seek: [2.2, 9], head: 0.7, body: 350, level: 1.1 } },
+    hd: { kit: 'deskstar', rpm: 7200, seek: [2.2, 9], head: 0.7, body: 350, level: 1.1 },
+    cd: { kit: 'cdrom', turn: 1.3, head: 1.08, body: 1340, level: 1 } },
   // Dell Dimension XPS T500
   { stations: 'debian22 redhat62 rhapsody suse64', box: { lid: 5500, ring: 300, level: 0.6 },
     fd0: { kit: 'necfd1231a', step: 3, head: 1.22, body: 2600, level: 1.6 },
-    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [2, 9], head: 0.75, body: 910, level: 1.6 } },
+    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [2, 9], head: 0.75, body: 910, level: 1.6 },
+    cd: { kit: 'cdrom', turn: 1.38, head: 1.15, body: 420, level: 1.2 } },
   // Compaq Presario 5000
   { stations: 'win98se', box: { lid: 5500, ring: 345, level: 0.6 },
     fd0: { kit: 'samsungsfd321', step: 3, head: 0.82, body: 300, level: 5 },
-    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.18, body: 2090, level: 0.7 } },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.18, body: 2090, level: 0.7 },
+    cd: { kit: 'cdrom', turn: 1.32, head: 1.1, body: 330, level: 1.2 } },
   // Compaq Deskpro EN
   { stations: 'chokanji reactos win2000', box: { lid: 6000, ring: 510, level: 0.65 },
     fd0: { kit: 'necfd1231b', step: 3, head: 1, body: 1270, level: 3.1 },
-    hd: { kit: 'deskstar', rpm: 7200, seek: [1.2, 8.9], head: 0.94, body: 490, level: 0.97 } },
+    hd: { kit: 'deskstar', rpm: 7200, seek: [1.2, 8.9], head: 0.94, body: 490, level: 0.97 },
+    cd: { kit: 'cdrom', turn: 1.35, head: 1.11, body: 750, level: 0.78 } },
   // Dell Dimension 8100
   { stations: 'aros freebsd411 helenos kolibrios ubuntu winxp', box: { lid: 5000, ring: 285, level: 0.55 },
     fd0: { kit: 'necfd1231c', step: 3, head: 1, body: 1810, level: 2.2 },
-    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1.5, 9], head: 0.7, body: 350, level: 1 } },
+    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1.5, 9], head: 0.7, body: 350, level: 1 },
+    cd: { kit: 'cdrom', turn: 1.45, head: 1.22, body: 1230, level: 0.99 } },
   // HP Compaq dc5800
   { stations: 'alpine pcbsd redstar2 redstar3 templeos toaruos', box: { lid: 6000, ring: 360, level: 0.65 },
-    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.8, body: 2360, level: 1.4 } },
+    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.8, body: 2360, level: 1.4 },
+    cd: { kit: 'cdrom', turn: 1.42, head: 1.2, body: 540, level: 1 } },
   // Siemens SIMATIC Microbox PC
   { stations: 'qnx', box: { lid: 5800, ring: 1100, level: 0.4 },
     hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 12], head: 0.76, body: 1150, level: 0.66 } },
   // Compaq ProLiant DL380
   { stations: 'proliant380', box: { lid: 6500, ring: 195, level: 0.6 },
     fd0: { kit: 'teacfd235c', step: 3, head: 1.22, body: 2600, level: 2 },
-    hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.6, 5.2], head: 1.22, body: 3800, level: 1.6 } },
+    hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.6, 5.2], head: 1.22, body: 3800, level: 1.6 },
+    cd: { kit: 'cdrom', turn: 1.12, head: 0.94, body: 630, level: 0.94 } },
   // IBM RS/6000 40P
   { stations: 'aix432', box: { lid: 5500, ring: 295, level: 0.6 },
     fd0: { kit: 'necfd1231a', step: 3, head: 0.82, body: 300, level: 1.8 },
-    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10], head: 0.99, body: 2820, level: 0.93 } },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10], head: 0.99, body: 2820, level: 0.93 },
+    cd: { kit: 'cdrom', turn: 0.82, head: 0.85, body: 1580, level: 0.78 } },
   // Macintosh Quadra 800
   { stations: 'aux macos753', box: { lid: 5000, ring: 405, level: 0.55 },
-    hd: { kit: 'hdddosbox', rpm: 4500, seek: [3, 12], head: 1.04, body: 1370, level: 0.86 } },
+    hd: { kit: 'hdddosbox', rpm: 4500, seek: [3, 12], head: 1.04, body: 1370, level: 0.86 },
+    cd: { kit: 'cdrom', turn: 0.85, trayless: true, head: 0.86, body: 380, level: 1.1 } },
   // Power Macintosh G3 All-in-One
   { stations: 'g3aio', box: { lid: 5000, ring: 270, level: 0.6 },
-    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.4, body: 1550, level: 0.7 } },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.4, body: 1550, level: 0.7 },
+    cd: { kit: 'cdrom', turn: 1.18, head: 0.99, body: 810, level: 0.79 } },
   // Power Mac G4
   { stations: 'macos9 macosx', box: { lid: 5000, ring: 300, level: 0.55 },
-    hd: { kit: 'deskstar', rpm: 7200, seek: [2, 9], head: 0.77, body: 970, level: 1.1 } },
+    hd: { kit: 'deskstar', rpm: 7200, seek: [2, 9], head: 0.77, body: 970, level: 1.1 },
+    cd: { kit: 'cdrom', turn: 1.24, head: 1.03, body: 1040, level: 0.93 } },
   // Power Mac G4 Cube
   { stations: 'g4cube', box: { lid: 5800, ring: 1100, level: 0.4 },
-    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.28, body: 470, level: 1.1 } },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.28, body: 470, level: 1.1 },
+    cd: { kit: 'cdrom', turn: 1.15, trayless: true, head: 0.96, body: 1450, level: 1.1 } },
   // Power Mac G5
   { stations: 'g5', box: { lid: 3800, ring: 245, level: 0.5 },
-    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.86, body: 440, level: 1 } },
+    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.86, body: 440, level: 1 },
+    cd: { kit: 'cdrom', turn: 1.4, head: 1.17, body: 960, level: 0.99 } },
   // Xserve
   { stations: 'xserve', box: { lid: 6500, ring: 150, level: 0.6 },
-    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 1.06, body: 560, level: 0.96 } },
+    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 1.06, body: 560, level: 0.96 },
+    cd: { kit: 'cdrom', turn: 1.16, head: 0.97, body: 350, level: 1.3 } },
   // NeXTstation
   { stations: 'nextstep', box: { lid: 6000, ring: 400, level: 0.65 },
     hd: { kit: 'hdddosbox', rpm: 4412, seek: [2.5, 14], head: 0.7, body: 350, level: 0.94 } },
@@ -215,40 +236,50 @@ const TYPES: Type[] = [
     hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10.5], head: 0.91, body: 860, level: 0.63 } },
   // SGI O2
   { stations: 'o2', box: { lid: 5500, ring: 700, level: 0.6 },
-    hd: { kit: 'deskstar', rpm: 7200, seek: [1, 9], head: 0.85, body: 2700, level: 0.85 } },
+    hd: { kit: 'deskstar', rpm: 7200, seek: [1, 9], head: 0.85, body: 2700, level: 0.85 },
+    cd: { kit: 'cdrom', turn: 1.02, head: 0.91, body: 1130, level: 0.81 } },
   // SGI Octane
   { stations: 'octane', box: { lid: 3800, ring: 340, level: 0.5 },
     hd: { kit: 'deskstar', rpm: 7200, seek: [1, 8.5], head: 1.04, body: 1370, level: 1.5 } },
   // SGI Fuel
   { stations: 'fuel', box: { lid: 5000, ring: 245, level: 0.55 },
-    hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.6, 5], head: 1.31, body: 720, level: 0.8 } },
+    hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.6, 5], head: 1.31, body: 720, level: 0.8 },
+    cd: { kit: 'cdrom', turn: 1.28, head: 1.06, body: 580, level: 1 } },
   // SPARCstation 5
   { stations: 'sunos414', box: { lid: 6000, ring: 340, level: 0.65 },
-    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10], head: 1.08, body: 640, level: 0.91 } },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10], head: 1.08, body: 640, level: 0.91 },
+    cd: { kit: 'cdrom', turn: 0.8, head: 0.83, body: 690, level: 0.67 } },
   // Sun Ultra 20
   { stations: 'solaris', box: { lid: 5500, ring: 295, level: 0.6 },
-    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.92, body: 1150, level: 1.5 } },
+    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.92, body: 1150, level: 1.5 },
+    cd: { kit: 'cdrom', turn: 1.41, head: 1.18, body: 2200, level: 0.74 } },
   // Sun Ultra 45
   { stations: 'ultra45', box: { lid: 5000, ring: 220, level: 0.55 },
-    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.99, body: 2990, level: 1.5 } },
+    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.99, body: 2990, level: 1.5 },
+    cd: { kit: 'cdrom', turn: 1.36, trayless: true, head: 1.13, body: 1720, level: 1 } },
   // Sun Ultra 80
   { stations: 'ultra80', box: { lid: 3800, ring: 210, level: 0.5 },
     hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.6, 5.5], head: 1.14, body: 1460, level: 1.8 } },
   // Sun Blade 1000
   { stations: 'blade1000', box: { lid: 3800, ring: 210, level: 0.5 },
-    hd: { kit: 'deskstar', rpm: 10000, seek: [0.6, 5.5], head: 1.15, body: 3800, level: 1.3 } },
+    hd: { kit: 'deskstar', rpm: 10000, seek: [0.6, 5.5], head: 1.15, body: 3800, level: 1.3 },
+    cd: { kit: 'cdrom', turn: 1.22, head: 1.02, body: 450, level: 1.4 } },
   // Sun Fire V120
   { stations: 'v120', box: { lid: 6500, ring: 260, level: 0.6 },
-    hd: { kit: 'deskstar', rpm: 10000, seek: [0.4, 4.7], head: 1.4, body: 1920, level: 1.1 } },
+    hd: { kit: 'deskstar', rpm: 10000, seek: [0.4, 4.7], head: 1.4, body: 1920, level: 1.1 },
+    cd: { kit: 'cdrom', turn: 1.1, head: 0.93, body: 2600, level: 0.94 } },
   // HP B160L
   { stations: 'hpuxvue', box: { lid: 5500, ring: 280, level: 0.6 },
-    hd: { kit: 'hdddosbox', rpm: 5400, seek: [2, 10], head: 1.27, body: 690, level: 1.1 } },
+    hd: { kit: 'hdddosbox', rpm: 5400, seek: [2, 10], head: 1.27, body: 690, level: 1.1 },
+    cd: { kit: 'cdrom', turn: 0.92, head: 0.87, body: 880, level: 0.79 } },
   // HP workstation c3700
   { stations: 'c3700', box: { lid: 5000, ring: 255, level: 0.55 },
-    hd: { kit: 'deskstar', rpm: 10000, seek: [0.6, 4.9], head: 1.27, body: 690, level: 1.4 } },
+    hd: { kit: 'deskstar', rpm: 10000, seek: [0.6, 4.9], head: 1.27, body: 690, level: 1.4 },
+    cd: { kit: 'cdrom', turn: 1.25, head: 1.05, body: 2390, level: 0.89 } },
   // AlphaServer ES40
   { stations: 'tru64 w2kalpha', box: { lid: 6500, ring: 140, level: 0.6 },
-    hd: { kit: 'hdddosbox', rpm: 7200, seek: [1, 8], head: 1.4, body: 1920, level: 0.9 } },
+    hd: { kit: 'hdddosbox', rpm: 7200, seek: [1, 8], head: 1.4, body: 1920, level: 0.9 },
+    cd: { kit: 'cdrom', turn: 1.2, head: 1, body: 1870, level: 0.77 } },
   // IBM System p5 550Q
   { stations: 'p5550q', box: { lid: 6500, ring: 150, level: 0.6 },
     hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.4, 4.7], head: 1.4, body: 1860, level: 1.6 } },

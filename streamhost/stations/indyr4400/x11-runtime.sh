@@ -316,14 +316,13 @@ ln -sfn /state "$WORK/saves"
 # port is either the offline retronet bridge or an unplugged cable. The real MAC
 # is box-local (rule 1); Iris writes it into the blank NVRAM of a cold boot, and a
 # restored golden carries its own copy, so the two must be the same address.
-NETDEV='type = "none"'
-if [ "$NET" = retronet ]; then
-  GUEST_MAC="${RN_TAP_GUEST_MAC:-$(sed -n 's/^[[:space:]]*RN_INDYR4400_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1 | tr -d '\042\047')}"
-  [ -n "$GUEST_MAC" ] || die "no RN_INDYR4400_MAC in the box's registry/local.env"
-  NETDEV="type = \"net\"
-backend = \"stream:unix:$NETSOCK\"
-mac = \"$GUEST_MAC\""
-fi
+GUEST_MAC="${RN_TAP_GUEST_MAC:-$(sed -n 's/^[[:space:]]*RN_INDYR4400_MAC=//p' /data/kernel-hive/registry/local.env 2>/dev/null | tail -1 | tr -d '\042\047')}"
+[ -n "$GUEST_MAC" ] || [ "$NET" != retronet ] || die "no RN_INDYR4400_MAC in the box's registry/local.env"
+# Iris refuses an Indy with an empty Ethernet slot, so the unplugged cable is the
+# same stream with nothing listening on the socket.
+NETDEV="type = \"net\"
+backend = \"stream:unix:$NETSOCK\"${GUEST_MAC:+
+mac = \"$GUEST_MAC\"}"
 cat >"$WORK/iris.toml" <<TOML
 # iris.toml — written fresh by x11-runtime.sh on every launch; edit the
 # launcher, not this file. disk.raw is a SYMLINK to the read-only asset and

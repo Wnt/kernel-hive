@@ -52,7 +52,7 @@ x3270 -display "$DISP" -model "$MODEL" -efont "$FONT" -charset us \
   -keymap kh -xrm "*keymap.kh: $KEYMAP_RES" \
   -scriptport "$SPORT" \
   -xrm "*title: $TITLE" -xrm "*iconName: $TITLE" \
-  -xrm '*menuBar: false' -xrm '*keypadOn: false' \
+  -xrm '*menuBar: false' -xrm '*keypadOn: false' -xrm '*scrollBar: false' \
   -xrm '*font: fixed' -xrm '*labelFont: fixed' \
   -xrm '*visualBell: true' \
   "127.0.0.1:$PORT" &

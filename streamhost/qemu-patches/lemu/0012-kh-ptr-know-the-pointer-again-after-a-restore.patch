@@ -10,6 +10,12 @@ restored within seconds of its start. With reject-short=on the device sees the
 virtual clock go back, reads the position off a known image, and homes again if
 it cannot. A pause without a restore changes nothing.
 
+Homing itself now also asks for the rest when the guest has lost counts far from
+the corner; it used to wait for them, give up, and take the place for the corner.
+And when a new cursor image stands farther from the reckoned pointer than an image
+can, a packet was lost in the guest's full queue: home again, three times in a row
+at most, and then go on to the target.
+
 --- a/hw/display/kh-ptr.c
 +++ b/hw/display/kh-ptr.c
 @@ -94,6 +94,7 @@
@@ -20,20 +26,17 @@ it cannot. A pause without a restore changes nothing.
  
      /*
       * Where the pointer is by the counts sent since it was last known. With
-@@ -604,8 +605,8 @@
-     KHPtrState *s = opaque;
-     int x, y, px, py, ex, ey, sx, sy, cap;
+@@ -108,6 +109,7 @@
  
--    timer_mod(s->ptr_timer,
--              qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + s->ptr_window_ms);
-+    s->ptr_seen_ms = qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL);
-+    timer_mod(s->ptr_timer, s->ptr_seen_ms + s->ptr_window_ms);
+     uint32_t ptr_reaims;
+     uint32_t ptr_giveups;
++    int ptr_rehomes;            /* in a row, because the reckoning was off */
+ };
  
-     if (!s->ptr_open) {
-         return;
-@@ -823,6 +824,15 @@
-             s->ptr_rx[s->ptr_rxlen++] = buf[i];
-         }
+ #define PTR_SPRITE_MAX      64      /* hotspot must live in here */
+@@ -331,6 +333,15 @@
+         s->ptr_edge_gap_until = now + s->ptr_btn_gap_ms;
+         s->ptr_edge_head++;
      }
 +}
 +
@@ -46,8 +49,82 @@ it cannot. A pause without a restore changes nothing.
 +    s->ptr_home_moved = false;
  }
  
- static void khptr_event(void *opaque, QEMUChrEvent ev)
-@@ -841,11 +851,7 @@
+ /*
+@@ -419,14 +430,15 @@
+ 
+     /*
+      * A sprite that starts right of or below the corner would have a negative
+-     * hotspot, and there is none: the guest has stopped short with counts still
+-     * queued, as a busy one does right after a loadvm. Ask it for more.
++     * hotspot, and there is none: the guest has stopped short, with counts
++     * still queued or lost, as a busy one does right after a loadvm. However
++     * far out it stands, ask it for the rest.
+      */
+-    if (s->ptr_reject_short && s->ptr_home_moved && at_corner &&
+-        (x > 0 || y > 0)) {
++    if (s->ptr_reject_short && (x > 0 || y > 0)) {
+         at_corner = false;
+-        if (s->ptr_home_still && s->ptr_home_still % PTR_HOME_STILL == 0) {
+-            khptr_inject(s, -PTR_SPRITE_MAX, -PTR_SPRITE_MAX);
++        if (s->ptr_home_still && s->ptr_home_still % (int)s->ptr_still == 0) {
++            khptr_inject(s, -MAX(x, 0) - PTR_SPRITE_MAX,
++                         -MAX(y, 0) - PTR_SPRITE_MAX);
+         }
+     }
+ 
+@@ -524,10 +536,21 @@
+         if (hx < 0 || hy < 0 || !khptr_hot_sane(hx, hy)) {
+             s->ptr_hot_exact = false;   /* honest: this glyph is unmeasured */
+             s->ptr_last_sig = sig;
++            if (s->ptr_reject_short && s->ptr_linear && s->ptr_rehomes < 3) {
++                /*
++                 * No image is that far from its pointer: a packet was lost in a
++                 * full queue, and the reckoning is off. Start from the corner
++                 * again; a target waits until that is done.
++                 */
++                s->ptr_rehomes++;
++                s->ptr_last_sig = 0;
++                khptr_home_start(s);
++            }
+             return false;
+         }
+         khptr_glyph_store(s, sig, hx, hy);
+         s->ptr_hot_exact = true;
++        s->ptr_rehomes = 0;
+         if (s->ptr_trace) {
+             qemu_log("kh-ptr: image %08x hotspot %d,%d\n", sig, hx, hy);
+         }
+@@ -585,7 +608,7 @@
+         /* a new image, at rest where the counts put it */
+         s->ptr_last_sig ^= sig == s->ptr_last_sig;
+         khptr_track_glyph(s, x, y, true);
+-        if (s->ptr_hot_exact) {
++        if (s->ptr_hot_exact || s->ptr_home_state != PTR_HOME_DONE) {
+             return;                         /* the next window accepts it */
+         }
+     } else if (++s->ptr_osc < 8) {
+@@ -604,8 +627,8 @@
+     KHPtrState *s = opaque;
+     int x, y, px, py, ex, ey, sx, sy, cap;
+ 
+-    timer_mod(s->ptr_timer,
+-              qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + s->ptr_window_ms);
++    s->ptr_seen_ms = qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL);
++    timer_mod(s->ptr_timer, s->ptr_seen_ms + s->ptr_window_ms);
+ 
+     if (!s->ptr_open) {
+         return;
+@@ -629,6 +652,9 @@
+     if (!s->ptr_have_target) {
+         /* At rest is the only safe moment to learn a glyph's hotspot. */
+         khptr_track_glyph(s, x, y, true);
++        if (s->ptr_home_state != PTR_HOME_DONE) {
++            return;
++        }
+         if (s->ptr_hot_exact) {
+             s->ptr_dx = x + s->ptr_hot_x;
+             s->ptr_dy = y + s->ptr_hot_y;
+@@ -841,11 +867,7 @@
          s->ptr_hot_exact = false;
          s->ptr_hot_x = s->ptr_hot_y = 0;
          /* Force ONE clamp per session so the hotspot is named, never guessed. */
@@ -60,7 +137,7 @@ it cannot. A pause without a restore changes nothing.
          khptr_send(s, "HELLO artistptr/1 caps=movea,btn,sync,stat "
                             "surf=%dx%d\n", khptr_w(s), khptr_h(s));
          break;
-@@ -859,6 +865,36 @@
+@@ -859,6 +881,36 @@
  }
  
  /*
@@ -97,7 +174,7 @@ it cannot. A pause without a restore changes nothing.
   * RESTORE IS NOT A PAUSE, AND THE VIRTUAL CLOCK IS WHY.
   *
   * The window timer is a QEMU_CLOCK_VIRTUAL timer that re-arms itself, from
-@@ -915,6 +951,9 @@
+@@ -915,6 +967,9 @@
      s->ptr_osc = 0;
      s->ptr_wait = 0;
      s->ptr_edge_gap_until = 0;
