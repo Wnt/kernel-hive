@@ -1,67 +1,26 @@
 ---
-title: MSX turbo R
-subtitle: Early 1990s · Panasonic FS-A1GT · MSX View
+title: Panasonic FS-A1GT
+subtitle: 1991 · Panasonic
+facts:
+  - Year: 1991
+  - Family: MSX home computers
+  - Processor: R800 and Zilog Z80A
+  - Memory: 512 KB
+  - System: MSX View
+  - Programs: ViewDRAW, ViewPAINT, ViewTED
+  - Web browser: None
 hero: /posters/msxturbor/desktop.webp
 images:
   - src: /posters/msxturbor/desktop.webp
-    alt: Panasonic FS-A1GT running its Japanese MSX View desktop
-    caption: Original Japanese MSX View on the Panasonic FS-A1GT.
+    alt: A white window on a beige background, with four small pictures in a row and a menu in Japanese above them
+    caption: The picture marked A1 stands for the programs that Panasonic built into the computer.
   - src: /posters/msxturbor/draw.webp
-    alt: ViewDRAW 1.1 showing a rectangle on its drawing page
-    caption: ViewDRAW 1.1, opened from the desktop’s Tools menu.
+    alt: A drawing program with a ruled white page, one rectangle on it, and a column of tools on the left
+    caption: To draw a shape, click where it starts and click again where it ends.
 ---
-## Origins
 
-The MSX standard joined hardware from several manufacturers around compatible
-software and peripherals. Panasonic's FS-A1GT took that family into the early
-1990s with an R800 processor alongside the familiar Z80, 512 KiB of RAM and
-built-in MSX-DOS 2 and MSX View software. Its Japanese desktop offered a way
-to find files and open applications with a mouse.
+Kazuhiko Nishi wanted a colour Macintosh for the home, at less than 100,000 yen. He was the head of the Japanese company ASCII and the father of MSX, a common design for home computers that different firms could build and sell under their own names. In the summer of 1992 MSX Magazine reminded him of that wish. He answered that they'd come closer to it. An MSX with a disk drive and MSX View, the windows and small pictures you see on this screen, now cost about that much. This one was 99,800 yen.
 
-## Significance
+By then Panasonic was the only manufacturer left, and it sold the computer only in Japan. A word processor, an address book, a calculator and a program for printing video cassette labels were built in. One firm, which specialised in management, sold it in a package with a modem, a video cassette and a course on 30 floppy disks.
 
-The FS-A1GT shows how far the MSX family had developed beyond its early
-BASIC-and-cartridge machines. Panasonic combined a faster processor and more
-memory with drawing, painting and text tools. A home computer could now offer
-several routes into its software: the BASIC prompt, a disk command line and
-a graphical desktop.
-
-MSX View makes that change visible. Menus and icons organize work that an
-earlier MSX user would have approached through typed commands. The Japanese
-labels and text-entry system also place this particular machine in the market
-for which Panasonic designed it.
-
-## What you're looking at
-
-An emulated **Panasonic FS-A1GT**, running its original Japanese MSX View
-environment with the matching system disk. The opening screen is VSHELL,
-the shell from which you browse disks and launch tools. ViewDRAW 1.1 is the
-drawing application shown in the second image.
-
-### Try it
-
-Open the top menu 道具 (Tools), then choose DRAW, PAINT, or TED (the text
-editor). The original interface is Japanese; application names in that menu
-are written in Latin letters. Double-click a disk or folder icon to browse.
-The 内蔵ソフト icon opens Panasonic’s separate built-in software menu.
-In DRAW, click a tool, click the first corner, move, then click again to
-finish the object. The text tool (文) creates a box the same way; then type.
-The original Japanese input mode may show kana; press Enter to commit the text.
-To save, open DRAW’s top-left menu and choose **保存** (Save), select drive A,
-wait for the directory listing, enter a filename in the bottom field, then
-click **保存**.
-
-**Restore to golden snapshot** returns the computer to its original disks and
-settings, discarding your changes. This exhibit is offline.
-
-## Legacy
-
-The turbo R belongs to the later Panasonic branch of MSX history. It extends
-the family represented by the museum's Spectravideo and Philips machines,
-while giving it a distinctly early-1990s desktop. Compare it with the SymbOS
-station: MSX View shows software supplied for a contemporary computer, while
-SymbOS shows what enthusiasts later built for older MSX hardware.
-
-## Sources
-
-- [Panasonic FS-A1GT Technical Guide, No. 107](https://hansotten.file-hunter.com/uploads/files/panasonicturborgtsm.pdf)
+Nishi knew that times were changing for MSX. He still promised in the interview to carry on, by putting the whole computer on a single chip and bringing the price down, and he ended by thanking the five million people around the world who used one. No new model followed. Production of this one stopped in 1993, and Panasonic turned to a games console, the 3DO.

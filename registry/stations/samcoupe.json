@@ -164,7 +164,7 @@
       "Manic Miner",
       "Splat!"
     ],
-    "blurb": "The Spectrum's Welsh successor: a 6 MHz Z80B with 512 KB, a 128-colour palette and a floppy drive in the case. Boots SAMDOS into a one-key menu — Manic Miner, Mr. Pac, Splat!, The Secretary word processor, and SAM BASIC to type into.",
+    "blurb": "Pick a game or a word processor from the menu with a single key. The games take about twenty seconds to load from disk.",
     "notes": "Host-native station: MAME 0.289's samcoupe driver runs on the host (drawshm frames, ctlsock keys, FIFO audio), ROM v3.1, no QEMU and no guest OS. -flop1 is hive.mgt, an 800K SAMDOS 2.0 disk composed on the host by scripts/build-guests/tiles/samcoupe.sh; SAMDOS auto-runs the first file whose name starts with 'auto', which is the SAM BASIC menu. Keyboard-only exhibit (pointer transport none), like apple2e. Titles load from floppy in ~20-25 s. See docs/lab/SAMCOUPE-WAVE.md."
   },
   "emulator": {
