@@ -36,12 +36,15 @@ One dot is one pixel. Colours and decay are those of the project's p7sim; the br
 
 | key | what happens |
 |---|---|
-| `1` `2` `3` `4` | Spacewar!, Minskytron, Snowflake, Expensive Typewriter (there: F1 to F4) |
+| `1` `2` `3` `4`, or F1 to F4 | Spacewar!, Minskytron, Snowflake, Expensive Typewriter (there only F1 to F4) |
 | A D W S, Q | the Needle turns, thrusts, fires; hyperspace |
 | J L I K or arrows, U | the Wedge |
 | space | Minskytron: new switches. Snowflake: sense switch 2 |
 | C | the console, whose switches answer the pointer |
-| Esc | the menu |
+| Esc | closes the console |
+
+Nothing of this is written on the glass (since 28 December 2026): the paper guide says it, and a phone has F1 to F4
+with the names of the tapes on the second page of its keyboard.
 
 In Expensive Typewriter: `w` Enter writes the text, `a` Enter adds lines until Enter and Backspace, `2l` one line,
 `2d` deletes it, `2c` changes it, `k` clears all.
@@ -75,8 +78,8 @@ On the station the video costs more than the machine: with Spacewar! Xvfb takes 
 ## In the hall
 
 Listed since 26 December 2026. `/posters/pdp1/desktop.webp` is the picture of the screen, `machine.webp` that of the whole
-machine. There are no buttons of its own for a phone yet.
+machine.
 
 ## Paper guide
 
-`spa/src/museum/manuals/pdp1.json`. Every step in it was tried on a copy of the machine on 26 December 2026.
+`spa/src/museum/manuals/pdp1.json`. Every step in it was tried on a copy of the machine on 28 December 2026.

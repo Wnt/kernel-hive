@@ -8,7 +8,7 @@ const words = (...on: string[]) => ({ by: 'qemu', has: ['hd', 'fd0'], on, open: 
 
 describe('the drives of a machine', () => {
   let now = 100;
-  const voice = { turn: vi.fn(), step: vi.fn(), seek: vi.fn() };
+  const voice = { turn: vi.fn(), step: vi.fn(), seek: vi.fn(), tray: vi.fn() };
   const made = () => new MachineDrives(() => now, () => voice as unknown as Voice, () => 0.5);
   const pass = (ms: number) => { now += ms / 1000; vi.advanceTimersByTime(ms); };
   beforeEach(() => {
@@ -76,6 +76,18 @@ describe('the drives of a machine', () => {
     expect(voice.turn).toHaveBeenCalledTimes(2);
     pass(5000);
     expect(voice.turn).toHaveBeenCalledTimes(2);
+  });
+
+  it('let the tray be heard when it moves, not when it was out already', () => {
+    const drives = made();
+    const cd = (...open: string[]) => ({ by: 'qemu', has: ['cd'], on: [], open });
+    drives.show(cd('cd'));
+    expect(voice.tray).not.toHaveBeenCalled();
+    drives.show(cd());
+    expect(voice.tray).toHaveBeenLastCalledWith(expect.anything(), false);
+    drives.show(cd('cd'));
+    expect(voice.tray).toHaveBeenLastCalledWith(expect.anything(), true);
+    expect(voice.tray).toHaveBeenCalledTimes(2);
   });
 
   it('take up what turned while the recordings were fetched', () => {

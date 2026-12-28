@@ -14,7 +14,7 @@ import { KAYPRO, KC85, MPF2, SAM } from './otherBoards';
 import { CBM610, CBM8032, PET2001 } from './petBoards';
 import { QL, SPECTRUM, ZX81 } from './sinclairBoards';
 import { SYMBOLICS } from './symbolicsBoard';
-import { IBM3278, VIP7801, VT100, VT52 } from './terminalBoards';
+import { IBM3278, VIP7801, VT100, VT100_PACKS, VT52 } from './terminalBoards';
 import { FM_TOWNS, HP_ENHANCED, NEWS, NEXT, SGI_AT101, SGI_GRANITE, SGI_INDY, SGI_SLATE, SUN_COMPACT_1, SUN_TYPE_5, SUN_TYPE_7 } from './workstationBoards';
 import { ALTO, PERQ, STAR, XEROX_1186, XEROX_6085 } from './xeroxBoards';
 
@@ -90,7 +90,8 @@ const STATIONS: [Board, string[]][] = [
   [XEROX_6085, ['daybreak']],
   [XEROX_1186, ['medley']],
   [PERQ, ['perq']],
-  [VT100, ['pdp11', 'decos', 'vax43bsd']],
+  [VT100, ['pdp11', 'vax43bsd']],
+  [VT100_PACKS, ['decos']],
   [VT52, ['its']],
   [VIP7801, ['multics']],
   [IBM3278, ['mvs38']],

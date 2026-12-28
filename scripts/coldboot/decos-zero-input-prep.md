@@ -9,17 +9,14 @@ read-only) and rewrites SSH 5829→6829. Before recording it stops `getty@tty1`
 and reaps any simulator over clone SSH; after capture it starts the kiosk again.
 Bridge kind intentionally skips `savevm`.
 
-**Zero input is genuine, and a cold boot reaches the fixture.** The golden is
-the chooser and nothing else — no simulator is running inside it — and a cold
-boot arrives at exactly that chooser, so a clip's last frame hands off to the
-golden's first frame cleanly. Nothing is typed at any point.
+**Zero input is genuine, and a cold boot reaches the fixture.** The golden is RT-11 at
+its prompt, and a cold boot arrives at the same screen, so a clip's last frame hands off
+to the golden's first frame cleanly. Nothing is typed at any point.
 
-Ready means the full placard painted: the 80-column rule of `=` drawn edge to
-edge, all three numbered entries, and the line
-`Press 1, 2 or 3.        Reset returns you to this screen.` The mechanical test
-the builder uses is the same one to use here — `pnmcrop -black -verbose` on the
-frame must report a lit bounding box spanning `x = 3…962` of 1024. Canvas is the
-QEMU kiosk's scanout at 30 fps; the X root is 1024×768.
+Ready means that DEC's welcome text is printed and the `.` prompt stands below it. The
+builder's test is the one to use here: `pnmcrop -black -verbose` reports lit pixels
+within 80 px of the bottom edge. Canvas is the QEMU kiosk's scanout at 30 fps; the X root
+is 1024×768.
 
 **The kiosk reaps orphaned simulators with `SIGKILL`, and the prep command must
 too.** SIMH catches `SIGTERM`, stops the simulated CPU and then keeps spinning

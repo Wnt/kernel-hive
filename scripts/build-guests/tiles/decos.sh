@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 # =============================================================================
 # build-guests/tiles/decos.sh — the DEC PDP-11 station: ONE machine and THREE of the
-# operating systems DEC sold for it, behind a chooser, as a thin overlay on the
+# operating systems DEC sold for it, as a thin overlay on the
 # frozen bridge base (scripts/build-guests/lib/bridge-base.sh).
 #
 # GUEST : a captured Debian-13 (trixie) kiosk running ONE fullscreen xterm, green on
-#         black, whose only program is /opt/decos/chooser.sh. Pressing 1, 2 or 3
-#         boots RT-11 V5.3, RSX-11M V4.2 or RSTS/E V9.6 under Open SIMH.
+#         black, whose only program is /opt/decos/console.py (assets/decos). It starts
+#         RT-11 V5.3 under Open SIMH; F5, F6 and F7 put the pack of RT-11, RSX-11M V4.2
+#         or RSTS/E V9.6 in the drive. The simulator's own lines stay off the screen,
+#         and the choice is told in the paper guide.
 # TYPE  : "emulator bridge" station — overlay + per-station /etc/bridge/launch.sh + an
-#         INTERNAL qcow2 `golden` taken AT THE CHOOSER with NO simulator running
+#         INTERNAL qcow2 `golden` taken AT RT-11'S PROMPT
 #         (resetMode=loadvm). Traps below; measurements in the guest doc.
 #
 # ONE TILE, NOT THREE, because three near-identical green-on-black terminals
-# differing only in the prompt read as one exhibit cloned by accident, and the
-# chooser is the cheapest placard in the building. The pdp11-add.md warning that
-# they "cannot share a golden if the device set differs" is about QEMU device
-# sets; here that set belongs to the Debian kiosk and never changes.
+# differing only in the prompt read as one exhibit cloned by accident. The
+# pdp11-add.md warning that they "cannot share a golden if the device set
+# differs" is about QEMU device sets; here that set belongs to the Debian kiosk
+# and never changes.
 # SIMH IS BUILT INTO THE OVERLAY (the amiga.sh precedent): the frozen base ships
 # VICE/cap32/LinApple, not SIMH, so this builds Open SIMH pinned at a1f57fa3
 # into the overlay. Every dependency is already there because the base builds
@@ -176,68 +178,6 @@ except OSError: pass
 log.close()
 sys.exit(1 if bad else 0)
 EOS
-# The placard's rule is EXACTLY 80 '=' characters: its drawn width is the station's
-# readiness predicate AND its proof that no 80-column screen is clipped, so do
-# not shorten it. The golden idles in the read at the bottom, no simulator.
-read -r -d '' CHOOSER <<'EOS' || true
-#!/bin/bash
-# PDP-11 exhibit chooser (kiosk 'decos'). Built by build-guests/tiles/decos.sh.
-set -u
-D=/opt/decos
-W=/tmp/decos   # NOT /run: root-owned, and the kiosk runs as 'bridge'
-mkdir -p "$W"
-run() {
-  local id=$1 pack=$2 name=$3
-  if [ ! -s "$D/disks/$pack" ]; then
-    printf '\n\n    %s is not installed on this exhibit.\n' "$name"
-    printf '    See docs/guests/decos.md.  Press any key to go back.\n'
-    read -rsn1 _
-    return
-  fi
-  # Fresh sparse copy per visit; masters are 444, and cp copies the mode.
-  cp --sparse=always -f "$D/disks/$pack" "$W/$pack" || return
-  chmod 644 "$W/$pack"
-  sed -e "s|@DISK@|$W/$pack|g" \
-    -e "s|@RSXDATE@|$(date '+%H:%M %d-%b-%y' | tr '[:lower:]' '[:upper:]')|g" \
-    "$D/ini/$id.ini" > "$W/$id.ini"
-  clear
-  /usr/local/bin/pdp11 "$W/$id.ini"
-  rm -f "$W/$pack" "$W/$id.ini"
-}
-placard() {
-  cat << 'PLACARD'
-
-    d i g i t a l   P D P - 1 1              simulated by Open SIMH
-================================================================================
-
-    One machine.  Three of the operating systems DEC sold for it.
-
-
-      1   RT-11 V5.3      single-user real-time monitor   11/73, RL02, prompt .
-
-      2   RSX-11M V4.2    multi-user real-time executive  11/70, RD52, prompt >
-
-      3   RSTS/E V9.6     multi-user timesharing system   11/70, RD54, prompt $
-            its installer's last step wants a second "Library" tape that no
-            longer exists anywhere, so it stops short: DCL answers, its
-            packaged commands were never wired up.
-
-    Press 1, 2 or 3.        Reset returns you to this screen.
-
-PLACARD
-}
-
-while :; do
-  clear
-  placard
-  read -rsn1 key
-  case "$key" in
-    1) run rt11 rt11.dsk "RT-11 V5.3" ;;
-    2) run rsx rsx.dsk "RSX-11M V4.2" ;;
-    3) run rsts rsts.dsk "RSTS/E V9.6" ;;
-  esac
-done
-EOS
 read -r -d '' LAUNCH <<'EOS' || true
 #!/bin/bash
 # PDP-11 (decos) kiosk launcher. There is no window manager in the bridge base,
@@ -250,7 +190,7 @@ pkill -u "$(id -u)" -KILL -x pdp11 2> /dev/null || true
 exec xterm -class DECOS -title decos -geometry 80x31+0+0 \
   -fa "DejaVu Sans Mono" -fs 15 \
   -fg "#33ff55" -bg "#000000" -cr "#33ff55" -bc -bcf 500 -bcn 500 \
-  +sb -e /opt/decos/chooser.sh
+  +sb -e /opt/decos/console.py
 EOS
 read -r -d '' PROFILE <<'EOS' || true
 # Bridge kiosk session (decos overlay). X with NO core pointer cursor
@@ -264,7 +204,7 @@ if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
 fi
 EOS
 # The three SIMH configurations live in assets/decos/{rt11,rsx,rsts}.ini, NOT in
-# heredocs here: they are data, they are what the chooser and prep_rt11 read by
+# heredocs here: they are data, they are what console.py and prep_rt11 read by
 # name, and the file-size budget is not the place to lose them.
 # PROVENANCE: RECOVERED FROM THE LIVE decos GUEST ON 2026-08-10, and they are
 # authoritative for that reason. Until that day install_kiosk installed them into
@@ -328,21 +268,24 @@ capture() {
 # would crop off each edge, i.e. the bounding box of everything lit; the rule is
 # the widest thing on screen, so its right edge is both "the kiosk is up" and
 # "no 80-column screen is clipped". An oversized font or a dead xterm fail it.
-wait_for_chooser() {
-  local crop l r
+# RT-11 has printed DEC's own welcome and waits at its prompt, which stands on a line of
+# its own near the bottom of the picture. A bare X root, a dead xterm and a half-drawn
+# screen all fail.
+wait_for_prompt() {
+  local crop l b
   for _ in $(seq 1 60); do
-    if capture "$1" 2>/dev/null; then
+    if capture "$1" 2>/dev/null && guest "pgrep -u bridge -x pdp11 > /dev/null"; then
       crop=$(pnmcrop -black -verbose "$EVIDENCE/$1.ppm" 2>&1 >/dev/null || true)
       l=$(echo "$crop" | sed -n 's/.*Cropping \([0-9]*\) pixels from the left.*/\1/p')
-      r=$(echo "$crop" | sed -n 's/.*Cropping \([0-9]*\) pixels from the right.*/\1/p')
-      if [ -n "$l" ] && [ -n "$r" ] && [ "$l" -lt 16 ] && [ "$r" -ge 1 ] && [ "$r" -le 124 ]; then
-        log "chooser drawn: lit pixels span x=$l..$((1023 - r))"
+      b=$(echo "$crop" | sed -n 's/.*Cropping \([0-9]*\) pixels from the bottom.*/\1/p')
+      if [ -n "$l" ] && [ -n "$b" ] && [ "$l" -lt 16 ] && [ "$b" -ge 1 ] && [ "$b" -le 80 ]; then
+        log "RT-11 is at its prompt"
         return 0
       fi
     fi
     sleep 3
   done
-  die "the PDP-11 chooser never drew its full 80-column rule"
+  die "RT-11 never came to its prompt"
 }
 install_simh() {
   guest "command -v gcc make git pkg-config > /dev/null" ||
@@ -454,14 +397,14 @@ prep_rsts() {
 }
 # ONE EXPLICIT DESTINATION PER .ini, AND A `|| die`. `install a b c DIR/` keeps
 # each source's BASENAME, so the three files landed as /opt/decos/ini/decos-*.ini
-# while prep_rt11 and the chooser read /opt/decos/ini/<id>.ini — and because the
+# while prep_rt11 and console.py read /opt/decos/ini/<id>.ini — and because the
 # guest command carried no `|| die`, this function logged "three .ini files
 # installed" every time while installing nothing usable. Fixed 2026-08-10, after
 # a from-scratch build died at "sed: can't read /opt/decos/ini/rt11.ini".
 install_kiosk() {
   local d f n
   d=$(mktemp -d)
-  printf '%s\n' "$CHOOSER" >"$d/chooser.sh"
+  cp "$ASSETS_DIR/console.py" "$d/console.py"
   printf '%s\n' "$LAUNCH" >"$d/launch.sh"
   printf '%s\n' "$PROFILE" >"$d/bash_profile"
   for n in rt11 rsx rsts; do
@@ -471,7 +414,7 @@ install_kiosk() {
   for f in "$d"/*; do push "$f" "/tmp/decos-$(basename "$f")"; done
   rm -rf "$d"
   guest "set -e
-    install -m 755 /tmp/decos-chooser.sh /opt/decos/chooser.sh
+    install -m 755 /tmp/decos-console.py /opt/decos/console.py
     install -m 755 /tmp/decos-launch.sh /etc/bridge/launch.sh
     install -m 644 -o bridge -g bridge /tmp/decos-bash_profile /home/bridge/.bash_profile
     install -m 644 /tmp/decos-rt11.ini /opt/decos/ini/rt11.ini
@@ -479,8 +422,8 @@ install_kiosk() {
     install -m 644 /tmp/decos-rsts.ini /opt/decos/ini/rsts.ini
     rm -f /tmp/decos-*
     for n in rt11 rsx rsts; do [ -s /opt/decos/ini/\$n.ini ] || exit 1; done" ||
-    die "the kiosk chooser/launcher/.ini files did not install into the overlay"
-  log "kiosk chooser, launcher and three .ini files installed"
+    die "the kiosk console/launcher/.ini files did not install into the overlay"
+  log "kiosk console, launcher and three .ini files installed"
 }
 quiet_console() {
   guest "set -e
@@ -503,24 +446,22 @@ bake_golden() {
   hmp "loadvm golden" >/dev/null
   log "golden snapshot baked and restore-verified"
 }
-# Press "1" through QEMU's own input path, unpaced; require a simulator running
-# afterwards and a screen that is no longer the chooser. Runs AFTER the bake
-# against the restored fixture, so nothing it types can reach the golden.
+# Press F6 through QEMU's own input path, unpaced; require another system on the
+# screen. Runs AFTER the bake against the restored fixture, so nothing it types can
+# reach the golden.
 keyboard_proof() {
-  python3 /root/cdrv.py "$QMP" key 1 >/dev/null
+  python3 /root/cdrv.py "$QMP" key f6 >/dev/null
   sleep 25
-  capture keyboard-1-rt11
-  guest "pgrep -u bridge -x pdp11 > /dev/null" ||
-    die "pressing 1 did not start a simulator"
-  cmp -s "$EVIDENCE/ready-before-golden.ppm" "$EVIDENCE/keyboard-1-rt11.ppm" &&
-    die "pressing 1 left the chooser on screen"
-  log "keyboard proof 1/2: '1' booted RT-11 under SIMH"
+  capture keyboard-f6-rsx
+  guest "pgrep -u bridge -f '^pdp11 /tmp/decos/rsx.ini' > /dev/null" ||
+    die "F6 did not start RSX-11M"
+  cmp -s "$EVIDENCE/ready-before-golden.ppm" "$EVIDENCE/keyboard-f6-rsx.ppm" &&
+    die "F6 left RT-11 on screen"
+  log "keyboard proof 1/2: F6 booted RSX-11M under SIMH"
   hmp "loadvm golden" >/dev/null
   sleep 4
-  wait_for_chooser golden-restored-after-keyboard
-  guest "pgrep -u bridge -x pdp11 > /dev/null" &&
-    die "the restored golden has a simulator running; it must idle at the chooser"
-  log "keyboard proof 2/2: loadvm golden returned to the bare chooser"
+  wait_for_prompt golden-restored-after-keyboard
+  log "keyboard proof 2/2: loadvm golden returned to RT-11"
 }
 # ---- main -------------------------------------------------------------------
 [ -f "$BRIDGE_BASE" ] || die "missing bridge base $BRIDGE_BASE (build it: lib/bridge-base.sh --suite <registry/bridge-suites.json>)"
@@ -554,16 +495,16 @@ install_kiosk # before the preps: they drive the very .ini files that ship
 guest "[ -s /opt/decos/disks/rt11.dsk ]" 2>/dev/null || prep_rt11
 guest "[ -s /opt/decos/disks/rsx.dsk ]" 2>/dev/null || prep_rsx
 # RSTS/E is allowed to fail: the exhibit is shippable with two systems and a
-# third chooser entry that says plainly it is not installed.
+# third key that does nothing.
 if [ "$SKIP_RSTS" -eq 0 ] && ! guest "[ -s /opt/decos/disks/rsts.dsk ]" 2>/dev/null; then
-  prep_rsts || log "WARNING: RSTS/E V9.6 did not install; the chooser will say so"
+  prep_rsts || log "WARNING: RSTS/E V9.6 did not install; F7 will do nothing"
 fi
 guest "chmod 444 /opt/decos/disks/*.dsk"
 quiet_console
 guest "pkill -u bridge -KILL -x pdp11 2> /dev/null || true
   sleep 1; systemctl reset-failed getty@tty1; systemctl restart getty@tty1"
 sleep 6
-wait_for_chooser cold-boot-chooser
+wait_for_prompt cold-boot-rt11
 # One clean cold boot with the quiet console in force, then bake. Bake from a
 # curated COLD boot, never from a screen that has carried verification output.
 stop_qemu
@@ -571,13 +512,11 @@ stop_qemu
 boot_tile
 wait_ssh
 sleep 6
-wait_for_chooser ready-before-golden
+wait_for_prompt ready-before-golden
 guest "pgrep -u bridge -x xterm > /dev/null" || die "the kiosk xterm is not running"
-guest "pgrep -u bridge -x pdp11 > /dev/null" &&
-  die "a simulator is running: the golden must idle at the chooser"
 bake_golden
 sleep 4
-wait_for_chooser golden-restored
+wait_for_prompt golden-restored
 keyboard_proof
-log "PASS: chooser fixture baked, restored, keyboard-driven. tile=$TILE" \
+log "PASS: fixture baked, restored, keyboard-driven. tile=$TILE" \
   "vmid=$VMID udp=$UDP ssh=$SSH_PORT mem=${MEM}M evidence=$EVIDENCE"
