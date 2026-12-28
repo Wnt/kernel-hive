@@ -6,7 +6,7 @@ describe('printPlane', () => {
     expect(printChipLabel({ print: 'client' })).toBe('Prints');
     expect(printChipTitle({ print: 'client' })).toMatch(/museum’s HP printer/);
     expect(printChipLabel({ print: 'printer' })).toBe('Network printer');
-    expect(printChipTitle({ print: 'printer' })).toMatch(/network printer/);
+    expect(printChipTitle({ print: 'printer' })).toMatch(/other machines print on/);
     expect(printChipLabel({})).toBeNull();
     expect(printChipTitle({})).toBeNull();
   });
