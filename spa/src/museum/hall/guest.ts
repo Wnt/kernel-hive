@@ -52,7 +52,7 @@ export function besideSpot(
 ): { at: Point; rotY: number } | null {
   const length = Math.hypot(...facing) || 1;
   const [fx, fz] = facing.map((share) => share / length);
-  for (let ahead = 0.3; ahead < 1.75; ahead += 0.1) {
+  for (let ahead = 0.3; ahead < 2.05; ahead += 0.1) {
     for (const side of SIDES) {
       const x = at[0] + fx * ahead + fz * side;
       const z = at[1] + fz * ahead - fx * side;
