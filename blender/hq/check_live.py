@@ -62,7 +62,7 @@ def faults(j, wanted):
     if wanted is None:
         yield "not in live_parts.json"
         return
-    expected = {f"lamp_{n}" for n in spread(wanted["lamps"])} | set(wanted["opens"])
+    expected = {f"lamp_{n}" for n in spread(wanted["lamps"])} | set(spread(wanted["opens"]))
     for name in sorted(expected ^ {*lamps, *parts}):
         yield f"{name}: in the {'list' if name in expected else 'model'} only"
 

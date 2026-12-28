@@ -46,6 +46,7 @@ def materials(a):
         "tube": pl.material("pd_tube", "#747f60", 0.12),
         "print": pl.material("pd_print", "#ffffff", 0.45, tex=f"{a}/pdp1_print.png", shine=f"{a}/pdp1_shine.png"),
     }
+    m["paper"] = pl.material("paper", "#e9e7de", 0.85)
     for n, (c, rough, _) in print_art.FLAT.items():  # stand-ins: swatch() turns them all into `print`
         m[n] = pl.material(n, c, rough)
     return m
@@ -101,8 +102,8 @@ def build(a, arts):
     slope = (0.0, lay.B[0] - lay.A[0], lay.B[1] - lay.A[1])
     parts = [o for p in panels.values() if p["of"] == "console" for o in p["parts"]]
     return {
-        "controls": live.controls({"console": [*groups["console"], *parts]}, slope),
-        "groups": groups, "glass": glass, "panels": panels, "bays": bays, "ground": paint(m["blue"]), "far": lambda: far(m), "far_size": 2048,
+        "controls": live.controls({"console": [*groups["console"], *parts], "typewriter": typewriter}, slope),
+        "groups": groups, "glass": glass, "panels": panels, "bays": bays, "ground": paint(m["blue"]), "far": lambda: far(m), "far_extra": lambda: far_paper(m), "far_size": 2048,
         "ao_size": {"frame": (2048, 2048), "console": (2048, 2048), "desk": (1024, 1024), "typewriter": (1024, 1024), "display": (1024, 1024)},
     }  # fmt: skip
 
@@ -116,6 +117,14 @@ def far(m):
                 mat.node_tree.links.remove(ln)
             sock.default_value = 0
     return place(distant.solids(m["blue"]), lay.SHIFT)
+
+
+def far_paper(m):
+    """The typed page is a surface of its own from afar too: the hall lays the station's paper on it by its name."""
+    for name in (bpy.data.objects, bpy.data.meshes):
+        if near := name.get("paper"):
+            near.name = "paper_near"  # still there for the bake
+    return place(place([tw.page(m)], lay.TYPE["at"], lay.TYPE["rz"]), lay.SHIFT)
 
 
 def open_art(a):

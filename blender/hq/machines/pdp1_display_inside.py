@@ -214,7 +214,7 @@ def open_kit(a, arts):
     return {
         "parts": parts,
         "steps": STEPS,
-        "replaces": ["desk", "display", "typewriter"],
+        "replaces": ["desk", "display", "typewriter", "paper"],
         "cables": [],
         "at": (0, 0, 0),
     }
