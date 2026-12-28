@@ -5,7 +5,6 @@ import math
 
 import geo
 import keyboard as kb
-from machines import pdp1_live as live
 
 HW = 203.0  # half width of the shell
 TOP = (5.2, 4.6)  # how much smaller a key's top is than its pitch
@@ -248,7 +247,7 @@ def carriage(m, arts):
     out.append(geo.cylinder("platen", 21, x0, x1, "x", m["pd_rubber"], (y, z), 28))
     out.append(geo.box("rail", (2 * half, 40, 14), (cx, y + 4, 178), m["pd_steel"], 2, 1))
     out.append(geo.box("tray", (2 * half - 12, 5, 40), (cx, y + 32, 200), m["tw"], 2, 1))
-    out += [sheet(m), *live.mark("paper", page(m))]
+    out.append(sheet(m))
     # end housings as wide as a hand, open slots on top with their levers, ribbed grey knobs
     side = [(y - 30, 176), (y - 36, 184), (y - 36, 226), (y - 30, 246), (y - 16, 260), (y + 4, 265), (y + 46, 263), (y + 56, 254), (y + 56, 196), (y + 48, 176)]
     for s, x in ((-1, x0), (1, x1)):
