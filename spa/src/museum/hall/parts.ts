@@ -12,9 +12,10 @@ import { Display, DISPLAY } from './display';
 import { panelOf, type Panel } from './lightPanels';
 import { asItIs } from './picture';
 import { inSight } from './shown';
+import { TURN_EVERY, Turner, type Turning } from './turner';
 
 type Three = [number, number, number];
-interface About {
+interface About extends Turning {
   on?: string;
   name?: string;
   open?: { move?: Three; axis?: Three; deg?: number; time?: number };
@@ -203,12 +204,20 @@ class Live {
   /** Those that stay where they are, and those on each part that moves. */
   private lamps: Lamps[];
   private display: Display | null;
+  private turners: Turner[] = [];
+  private frame = 0;
 
   constructor(readonly model: Object3D, private name: string) {
     model.updateMatrixWorld(true);
     this.panel = panelOf(name);
     const named: Object3D[] = [];
     model.traverse((node) => { if (LAMP.test(node.name) || OPENS.test(node.name) || BUTTON.test(node.name)) named.push(node); });
+    if (this.panel?.turnOf) {
+      model.traverse((node) => {
+        const about = read(node);
+        if (about.spins || about.slides) this.turners.push(new Turner(node, about));
+      });
+    }
     this.parts = named.filter(({ name }) => !LAMP.test(name)).map((node): Part => {
       const box = new Box3();
       const frame = node.matrixWorld.clone().invert();
@@ -239,7 +248,7 @@ class Live {
     this.display = glass instanceof Mesh ? new Display(glass) : null;
   }
 
-  get empty() { return !this.parts.length && !this.lamps.length && !this.display; }
+  get empty() { return !this.turners.length && !this.parts.length && !this.lamps.length && !this.display; }
 
   private state: State = { on: false, words: null };
   private clock = 0;
@@ -254,7 +263,12 @@ class Live {
 
   private beat(dt: number) {
     if (!this.state.on) return false;
-    if (this.panel) return this.panel.play(dt) && this.light(this.state);
+    const { panel } = this;
+    if (panel) {
+      const lit = panel.play(dt) && this.light(this.state);
+      this.frame = (this.frame + 1) % TURN_EVERY;
+      return (this.frame === 0 && this.turners.map((one) => one.show(panel)).includes(true)) || lit;
+    }
     if (!this.lamps.some(({ beats }) => beats)) return false;
     this.clock = (this.clock + dt) % (2 * BEAT_S);
     return this.light(this.state);

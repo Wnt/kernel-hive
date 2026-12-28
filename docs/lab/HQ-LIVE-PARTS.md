@@ -30,6 +30,7 @@ in `blender/hq/panels.py` cuts them loose after the shade is baked. Millimetres,
 | `works` | the part a button opens and closes; a part without a button is clicked itself |
 | `rides` | on a lamp or a part: the part it sits on, such as `tray_cd`, so that it goes along with it |
 | `name` | short English name, the label of the part |
+| `spins`, `slides` | an axis about `at`, or a way in mm: what turns or goes by itself while the machine works, such as `reel_file_1`, `drum_stacker` or `cards_hopper`. The machine's panel (`turnOf` in `spa/src/museum/hall/lightPanels.ts`) says how far, in radians or as a share of the way. List such nodes under `turns` in `live_parts.json` |
 
 In the file each of these nodes also names its group: `"of": "system"`. When an open unit replaces that group, they go away with it.
 

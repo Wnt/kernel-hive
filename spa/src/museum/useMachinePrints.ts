@@ -22,7 +22,7 @@ export function useMachinePrints({ hall, open, machines, using }: {
   using: string | null;
 }): string {
   const [printed, setPrinted] = useState<{ id: string; by: MachinePrinter } | null>(null);
-  const here = useMemo(() => MACHINE_PRINTERS.filter(({ kind, machine }) => kind !== 'desk' && machines.some(({ id }) => id === machine)), [machines]);
+  const here = useMemo(() => MACHINE_PRINTERS.filter(({ local, machine }) => !local && machines.some(({ id }) => id === machine)), [machines]);
   useEffect(() => {
     if (!open || !here.length) return undefined;
     let timer = 0;

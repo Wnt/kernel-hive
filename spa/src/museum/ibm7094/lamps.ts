@@ -17,7 +17,7 @@ const FLAGS: Record<string, number> = {
 };
 /** The tape units that stand here, by the number on their dial: the system, the jobs and the listing. The first two
  *  have reels that cannot be written on. */
-const UNITS = [1, 3, 4];
+export const UNITS = [1, 3, 4];
 const PROTECTED = 2;
 const CHANNELS = 4;
 
@@ -30,6 +30,9 @@ function register(name: string, bit: number, state: Uint32Array): boolean | null
   const index = /^index_([a-g])$/.exec(name);
   return index ? ((state[INDEX + index[1].charCodeAt(0) - 97] >>> (17 - bit)) & 1) === 1 : null;
 }
+
+/** The card reader and the printer on channel A, as the channel selects them. */
+const [READER, PRINTER] = [0o321, 0o361];
 
 const busy = (state: Uint32Array, channel: number) => channel < CHANNELS && state[SELECT + channel] > 0;
 
@@ -53,3 +56,11 @@ export function isLampLit(lamp: string, state: Uint32Array): boolean {
   const [, name, bit] = /^(.+)_(\d+)$/.exec(lamp) ?? [];
   return name !== undefined && register(name, Number(bit), state) === true;
 }
+
+const selected = (state: Uint32Array, device: number) => busy(state, 0) && state[UNIT] === device;
+export const isReading = (state: Uint32Array) => selected(state, READER);
+/** Both are the computer's from the START key on. Nothing jams, blows a fuse or runs out of paper here. */
+const device = (unit: number) => (lamp: string, state: Uint32Array) => (
+  lamp === 'power' || lamp === 'ready' || (lamp === 'selected' && selected(state, unit)));
+export const isReaderLit = device(READER);
+export const isPrinterLit = device(PRINTER);

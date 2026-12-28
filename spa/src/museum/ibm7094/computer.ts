@@ -15,21 +15,30 @@ export interface Status {
   seconds: number;
   /** The last lines on the printer at the console. */
   log: string[];
+  /** All that is on the paper of the 716, whichever job it was. */
+  paper: string;
   listing: Listing | null;
 }
 type Port = Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'>;
 const LOG_LINES = 4;
+/** Lines of the 716 that are kept, some pages, and the blank ones between two jobs. */
+const [KEPT, BLANK] = [300, 3];
 
 export class Computer {
   private worker: Port | null = null;
   private listeners = new Set<() => void>();
-  private status: Status = { phase: 'off', job: null, seconds: 0, log: [], listing: null };
+  private status: Status = { phase: 'off', job: null, seconds: 0, log: [], paper: '', listing: null };
   private next = 0;
   private run = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** What the lamps show, and how many times that has changed. */
   lamps: Uint32Array | null = null;
   looks = 0;
+  /** Lines printed since the page was opened. */
+  lines = 0;
+  private paper: string[] = [];
+  /** Those of the job on the machine. */
+  private heard = 0;
 
   constructor(private make: () => Port, private jobs: Job[] = JOBS) {}
 
@@ -46,6 +55,16 @@ export class Computer {
   private show(state: Uint32Array | null) {
     this.lamps = state;
     this.looks += 1;
+  }
+
+  private print(log: string[]) {
+    if (log.length <= this.heard) return;
+    const fresh = log.slice(this.heard);
+    if (!this.heard && this.paper.length) fresh.unshift(...Array.from({ length: BLANK }, () => ''));
+    this.heard = log.length;
+    this.lines += fresh.length;
+    this.paper = [...this.paper, ...fresh].slice(-KEPT);
+    this.set({ paper: this.paper.join('\n') });
   }
 
   /** Switches it on, with the job it had, from the start of that. */
@@ -79,6 +98,7 @@ export class Computer {
   private load(job: Job) {
     clearTimeout(this.timer);
     this.run += 1;
+    this.heard = 0;
     if (!job.own) this.next = (this.jobs.indexOf(job) + 1) % this.jobs.length;
     this.set({ phase: 'loading', job, seconds: 0, log: [] });
     const task: Task = { run: this.run, cards: job.cards, own: job.own === true };
@@ -98,7 +118,8 @@ export class Computer {
     if (told.run !== this.run || !this.worker) return;
     if (told.kind === 'failed') { this.fail(told.why); return; }
     this.show(told.state);
-    const [seconds, log] = [Math.floor(told.state[0] / CYCLES_S), told.log.slice(-LOG_LINES)];
+    if (told.log.some(Boolean)) this.print(told.log);
+    const [seconds, log] = [Math.floor(told.state[0] / CYCLES_S), told.log.map((line) => line.trim()).filter(Boolean).slice(-LOG_LINES)];
     if (told.kind === 'lamps') {
       const { status } = this;
       if (status.phase !== 'running' || status.seconds !== seconds || status.log.join() !== log.join()) this.set({ phase: 'running', seconds, log });

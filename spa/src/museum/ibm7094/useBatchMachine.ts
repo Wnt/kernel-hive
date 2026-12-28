@@ -5,6 +5,7 @@ import { MACHINE_PRINTERS } from '../hall/machinePrinters';
 import { computer } from './computer';
 
 export const BATCH_MACHINE = 'ibm7094';
+const PRINTER = 'ibm716';
 /** Metres within which it is switched on. It goes on running until one leaves its room. */
 const NEAR = LEAN ? 5 : 14;
 const LOOK_MS = 500;
@@ -38,7 +39,10 @@ export function useBatchMachine({ hall, open, desk, part, machines }: {
     };
   }, [hall, here, part]);
 
-  const { listing } = useSyncExternalStore(computer.subscribe, computer.snapshot);
+  const { listing, paper } = useSyncExternalStore(computer.subscribe, computer.snapshot);
+  useEffect(() => {
+    if (open && paper) hall.current?.manuals.paperwork.show(PRINTER, 'log', paper, true);
+  }, [hall, open, paper]);
   const [note, setNote] = useState('');
   const told = useRef(listing);
   const sits = useRef(desk);

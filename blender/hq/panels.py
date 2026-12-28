@@ -71,7 +71,13 @@ def apart(groups, controls, by=1000.0):
         ob = next(o for o in groups if o.name == d["of"])
         if "open" in d:
             faces = ob.data.attributes["control"].data
-            lifted.append((ob.data, sorted({v for p in ob.data.polygons if faces[p.index].value == i for v in p.vertices}), i * by))
+            lifted.append(
+                (
+                    ob.data,
+                    sorted({v for p in ob.data.polygons if faces[p.index].value == i for v in p.vertices}),
+                    i * by,
+                )
+            )
 
     def lift(sign):
         for me, corners, z in lifted:
@@ -122,7 +128,8 @@ def loosen(groups, controls):
             about["open"] = {k: gl(opens[k]) for k in ("move", "axis") if k in opens} | {
                 k: opens[k] for k in ("deg", "time") if k in opens
             }
-        if about.keys() & {"on", "open", "works"} or name.startswith("button_"):
+        about |= {k: gl(d[k]) for k in ("spins", "slides") if k in d}
+        if about.keys() & {"on", "open", "works", "spins", "slides"} or name.startswith("button_"):
             about["of"] = d["of"]  # what a unit that opens replaces goes away with it
         if about:
             p["hq"] = json.dumps(about)

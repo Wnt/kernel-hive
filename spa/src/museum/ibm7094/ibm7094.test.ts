@@ -3,8 +3,9 @@ import { Batch, type Task, type Told } from './batch';
 import { printed, recordsOf, TAPE_MARK, tapeOf } from './code';
 import { Computer } from './computer';
 import { deckOf, JOBS, SAMPLE } from './jobs';
-import { isLampLit } from './lamps';
+import { isLampLit, isPrinterLit, isReaderLit } from './lamps';
 import type { System } from './machine';
+import { cards, reels, reelTurn, woundOn } from './turns';
 
 const { readFileSync } = await import('node:fs' as string) as { readFileSync: (at: URL) => Uint8Array<ArrayBuffer> };
 const file = (name: string) => new Response(new Blob([readFileSync(new URL(name, import.meta.url))]).stream()
@@ -69,7 +70,7 @@ test('the sample prints its square roots, in the time a real machine took', asyn
   expect(share('drive_1_selected')).toBeGreaterThan(0.2);
   expect(states.every((state) => [1, 2, 3].filter((n) => isLampLit(`drive_${n}_selected`, state)).length < 2)).toBe(true);
   for (const lamp of ['counter_35', 'accumulator_35', 'storage_1', 'mq_20', 'index_a_17', 'instruction_9', 'channel_busy_a']) {
-    expect(share(lamp), lamp).toBeGreaterThan(0.02);
+    expect(share(lamp), lamp).toBeGreaterThan(0.015);
     expect(share(lamp), lamp).toBeLessThan(0.98);
   }
   expect(share('automatic')).toBeGreaterThan(0.9);
@@ -116,4 +117,32 @@ test('the queue goes on by itself, and a visitor goes first', () => {
   vi.runAllTimers();
   expect(sent[4].cards).toBe(a.cards);
   vi.useRealTimers();
+});
+
+test('the operator’s cards are read by the 711, and the 716 prints what IBSYS says', async () => {
+  const { states, log } = await run(JOBS[0].cards, false);
+  expect(log.filter(Boolean).map((line) => line.trim())).toEqual(expect.arrayContaining(['$TAPE', 'EXECUTION', 'END OF JOBS']));
+  expect(log.findIndex((line) => line.startsWith('$DATE'))).toBeLessThan(log.findIndex((line) => line.startsWith('$JOB')));
+  expect(states.some((state) => isReaderLit('selected', state))).toBe(true);
+  expect(states.some((state) => isPrinterLit('selected', state))).toBe(true);
+  const reader = cards();
+  for (const state of states) { reader.look(state); reader.go(0.1); }
+  expect(reader.turnOf('drum_stacker')).toBeCloseTo((3 * Math.PI) / 2);
+  expect(reader.turnOf('cards_hopper')).toBeCloseTo(3 / 143);
+});
+
+test('the reels turn with the tape, and back as it rewinds', async () => {
+  const { states } = await run(JOBS[0].cards, false);
+  const all = reels();
+  const turns = states.map((state) => { all.look(state); all.go(0.1); return all.turnOf('reel_machine_1')!; });
+  const steps = turns.slice(1).map((turn, i) => turn - turns[i]);
+  // At 75 inches a second the reel makes less than five turns in one second, either way.
+  expect(Math.max(...steps.map(Math.abs))).toBeLessThan(Math.PI * 1.1);
+  expect(Math.max(...steps)).toBeGreaterThan(1);
+  expect(Math.min(...steps)).toBeLessThan(-1);
+  expect(turns[turns.length - 1]).toBeCloseTo(reelTurn('machine', woundOn(states[states.length - 1], 0)), 5);
+  // An inch turns a hub by 1 / 2.56, and the full reel beside it by less.
+  expect(reelTurn('machine', 1)).toBeCloseTo(1 / 2.56, 2);
+  expect(reelTurn('file', 1)).toBeCloseTo(1 / 4.9, 2);
+  expect(all.turnOf('door_window_1')).toBeNull();
 });

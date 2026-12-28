@@ -1,0 +1,342 @@
+{
+ "name": "IBM 716 printer",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    1.5,
+    1.7,
+    2.7
+   ],
+   [
+    0,
+    0.6,
+    0
+   ],
+   32,
+   1600,
+   1300
+  ],
+  "ref_ohje": [
+   [
+    1.45,
+    1.62,
+    3.6
+   ],
+   [
+    0.02,
+    0.6,
+    0
+   ],
+   25,
+   1600,
+   1400
+  ],
+  "ref_pierce": [
+   [
+    -2.2,
+    1.65,
+    1.9
+   ],
+   [
+    -0.5,
+    0.75,
+    0.1
+   ],
+   26,
+   1200,
+   1500
+  ],
+  "edesta": [
+   [
+    0,
+    0.7,
+    4.6
+   ],
+   [
+    0,
+    0.6,
+    0
+   ],
+   20,
+   1500,
+   1200
+  ],
+  "napit": [
+   [
+    0.42,
+    1.4,
+    1.0
+   ],
+   [
+    0.38,
+    1.02,
+    0.2
+   ],
+   32,
+   1500,
+   900
+  ],
+  "vaunu": [
+   [
+    -0.2,
+    1.75,
+    1.1
+   ],
+   [
+    -0.05,
+    1.12,
+    0
+   ],
+   36,
+   1600,
+   1100
+  ],
+  "takaa": [
+   [
+    1.6,
+    1.7,
+    -2.8
+   ],
+   [
+    0,
+    0.6,
+    0
+   ],
+   32,
+   1500,
+   1200
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 1950s",
+  "intro": "IBM 716 Printer, the printer on the line of the 704, 709, 7090 and 7094. It printed messages for the operator at 150 lines a minute. Long listings went to tape and were printed on another machine.",
+  "dims": [
+   [
+    "Size",
+    "1489 × 752 mm (58 5/8 × 29 5/8 in) and 1194 mm (47 in) high without paper, from IBM's installation manual."
+   ],
+   [
+    "Outside",
+    "IBM's own photo and two photos of printers at work and in a private collection."
+   ],
+   [
+    "Inside",
+    "IBM's manual for its service engineers shows the printer without covers from the front, the rear and one end."
+   ],
+   [
+    "Type wheels",
+    "120 wheels with 47 characters each. IBM took the print unit and the drive over from its 407 accounting machine."
+   ],
+   [
+    "Estimates",
+    "The colours of the lamps, the depth at which each unit stands, the rear covers, the order in which the parts come off, and the wiring of the control panel."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     1.5,
+     1.7,
+     2.7
+    ],
+    [
+     0,
+     0.6,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.8,
+     4.4
+    ],
+    [
+     0,
+     0.62,
+     0
+    ]
+   ],
+   [
+    "Keys and lamps",
+    [
+     0.42,
+     1.45,
+     1.05
+    ],
+    [
+     0.38,
+     1.02,
+     0.2
+    ]
+   ],
+   [
+    "Carriage and paper",
+    [
+     -0.2,
+     1.75,
+     1.1
+    ],
+    [
+     -0.05,
+     1.12,
+     0
+    ]
+   ],
+   [
+    "Rear",
+    [
+     1.6,
+     1.7,
+     -2.8
+    ],
+    [
+     0,
+     0.6,
+     0
+    ]
+   ]
+  ]
+ },
+ "open": [
+  {
+   "unit": "printer_ibm716",
+   "name": "IBM 716 printer",
+   "views": {
+    "0": [
+     [
+      1.7,
+      1.7,
+      3.1
+     ],
+     [
+      0,
+      0.62,
+      0
+     ],
+     36
+    ],
+    "1": [
+     [
+      2.5,
+      1.6,
+      2.3
+     ],
+     [
+      0.35,
+      0.65,
+      0
+     ],
+     36
+    ],
+    "2": [
+     [
+      1.7,
+      2.0,
+      3.6
+     ],
+     [
+      0,
+      0.95,
+      0
+     ],
+     40
+    ],
+    "3": [
+     [
+      1.9,
+      2.0,
+      4.0
+     ],
+     [
+      0,
+      0.95,
+      0
+     ],
+     42
+    ],
+    "4": [
+     [
+      -1.9,
+      2.0,
+      4.2
+     ],
+     [
+      0,
+      0.9,
+      0.2
+     ],
+     42
+    ],
+    "5": [
+     [
+      -1.6,
+      2.0,
+      4.0
+     ],
+     [
+      0,
+      1.0,
+      0
+     ],
+     42
+    ],
+    "6": [
+     [
+      -1.9,
+      1.9,
+      3.8
+     ],
+     [
+      0,
+      0.8,
+      0.2
+     ],
+     40
+    ],
+    "7": [
+     [
+      -1.5,
+      2.1,
+      3.7
+     ],
+     [
+      0,
+      0.95,
+      0
+     ],
+     42
+    ],
+    "8": [
+     [
+      -2.4,
+      2.0,
+      -3.6
+     ],
+     [
+      0,
+      0.8,
+      -0.2
+     ],
+     42
+    ],
+    "9": [
+     [
+      -2.4,
+      2.3,
+      4.4
+     ],
+     [
+      0,
+      0.85,
+      0.2
+     ],
+     42
+    ]
+   }
+  }
+ ]
+}

@@ -1,14 +1,16 @@
 // The light panels of the hall. No emulator runs the Connection Machines, so the hall plays what
 // their panels showed: rows that run on the CM-5, a random flicker on the CM-2 (docs/lab/HQ-LIVE-PARTS.md).
-// The IBM 7094 runs in the visitor's own browser, and its lamps show what is in its registers (docs/lab/IBM7094.md).
+// The IBM 7094 runs in the visitor's own browser: its lamps show what is in its registers, and its reels turn with its tapes (docs/lab/IBM7094.md).
 // What is lit is given by the name of the lamp's node.
-import { panelOf7094 } from '../ibm7094/panel';
+import { panelOf711, panelOf716, panelOf7094 } from '../ibm7094/panel';
 
 /** A panel at work. */
 export interface Panel {
   /** Goes on by so many seconds; true when other lamps are lit than before. */
   play: (dt: number) => boolean;
   isLit: (lamp: string) => boolean;
+  /** How far a part has turned, in radians, or gone, as a share of its way; null for one that stands still. */
+  turnOf?: (part: string) => number | null;
 }
 type Random = () => number;
 
@@ -59,7 +61,9 @@ function flickering(random: Random): Panel {
   return { play: ticking(() => 0.1 + 0.15 * random(), next), isLit: (lamp) => lit.has(lamp) };
 }
 
-const PANELS: Record<string, (random: Random) => Panel> = { cm5: running, cm2: flickering, ibm7094: panelOf7094 };
+const PANELS: Record<string, (random: Random) => Panel> = {
+  cm5: running, cm2: flickering, ibm7094: panelOf7094, reader_ibm711: panelOf711, printer_ibm716: panelOf716,
+};
 
 /** The panel of that model, if it has one. */
 export const panelOf = (model: string, random: Random = Math.random): Panel | null => PANELS[model]?.(random) ?? null;
