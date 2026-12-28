@@ -1,6 +1,6 @@
 # SPARCstation Voyager (`voyager`)
 
-Solaris 2.6 5/98 with CDE and HotJava 1.0, for the 3D model of a SPARCstation Voyager. Slot 244, UDP 54244, TCG. Hidden until the hall opens it.
+Solaris 2.6 5/98 with CDE and HotJava 1.0, for the 3D model of a SPARCstation Voyager. Slot 244, UDP 54244, TCG.
 
 LEMU's machine `Voyager` is a sun4m with a microSPARC II, OpenBIOS and the TurboGX (cg6) of the real one, here with 64 MB. The picture has the
 1024x768 of the machine's own 12-inch panel, in 256 colours. HotJava on its welcome page is what a photograph of a real Voyager shows.

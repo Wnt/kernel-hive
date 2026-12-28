@@ -16,7 +16,6 @@
   {"id": "cm2", "name": "Connection Machine CM-2", "year": 1987},
   {"id": "cm5", "name": "Connection Machine CM-5", "year": 1991, "open": true},
   {"id": "indigo2", "name": "Silicon Graphics Indigo2", "year": 1993},
-  {"id": "voyager", "name": "SPARCstation Voyager", "year": 1994},
   {"id": "crayt3e", "name": "CRAY T3E", "year": 1995},
   {"id": "onyx2", "name": "Silicon Graphics Onyx2", "year": 1996, "behind": 0.6},
   {"id": "deepblue", "name": "IBM Deep Blue", "year": 1997, "behind": 0.65},

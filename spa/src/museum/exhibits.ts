@@ -263,24 +263,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'It works. What the CRAY here prints comes out of it, and you can take the paper in hand. Send it the job JMANDEL from the operator station, and a picture of the Mandelbrot set lies here a few seconds later.',
     ],
   },
-  voyager: {
-    short: 'A whole Sun workstation behind a flat colour screen. It had no fan and could run on a battery.',
-    facts: [
-      ['Year', '1994'],
-      ['Maker', 'Sun Microsystems'],
-      ['Processor', 'microSPARC II at 60 MHz'],
-      ['Memory', '16 MB, up to 80 MB'],
-      ['Screen', '12-inch colour panel, 1024 x 768'],
-      ['Weight', '13 pounds, 5.9 kg'],
-      ['Price', '14,999 dollars with the colour panel'],
-      ['System', 'Solaris 2.3'],
-    ],
-    story: [
-      'In March 1994 a Unix workstation was a box under a heavy picture tube. Sun put all of it behind a flat panel, on a third of the desk space of its SPARCstation 10, with Ethernet, SCSI, ISDN and stereo sound still on board. An infrared port on the front edge was meant for the pocket computers of the day.',
-      'Sun sold it both as a quiet desktop machine and as one to carry from place to place: there was a case for it, and a lithium-ion battery that was promised to last two hours. PC Week tried one that spring and called it “more of a luggable than a laptop”, too large to be used on an aeroplane.',
-      'A flat screen on a small foot with the computer behind it became an ordinary sight on desks about ten years later.',
-    ],
-  },
   onyx2: {
     short: 'A graphics supercomputer as tall as a refrigerator, built to draw whole worlds in real time.',
     facts: [
