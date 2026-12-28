@@ -117,7 +117,7 @@
       "deviceSetId": "xserve-mac99-pmu-7455-1680x1050x32-sungem-rn-usbtablet",
       "launcher": "streamhost/stations/xserve/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/xserve/station.env.fixture",
-      "binary": "/opt/qemu-g4cube/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-museum-2/bin/qemu-system-ppc",
       "machine": "mac99",
       "accel": "tcg",
       "cpu": "7455",
@@ -125,7 +125,7 @@
       "smp": 1,
       "vga": "std",
       "deviceSetSummary": [
-        "/opt/qemu-g4cube/bin/qemu-system-ppc",
+        "/opt/qemu-museum-2/bin/qemu-system-ppc",
         "-name streamhost-xserve",
         "-accel tcg,tb-size=512 -m 1536",
         "-machine mac99,via=pmu -cpu 7455",

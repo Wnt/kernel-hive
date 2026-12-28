@@ -42,7 +42,7 @@
 set -e
 D=/data/vms/streamhost/stations/aux
 A=/data/vms/streamhost/assets/aux
-QEMU=/opt/qemu-m68k/bin/qemu-system-m68k
+QEMU=/opt/qemu-museum-2/bin/qemu-system-m68k
 DISK=$D/aux-golden.qcow2
 PRAM=$D/pram-golden.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
@@ -76,6 +76,7 @@ fi
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM/$INSTALL must word-split into flags (or vanish)
 nohup kh-emu-run aux -- "$QEMU" \
+  -L /opt/qemu-m68k/share/qemu \
   -name streamhost-aux \
   -accel tcg -m 128 \
   -M q800,audiodev=snd0 -cpu m68040 \
