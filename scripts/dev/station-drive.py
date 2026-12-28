@@ -116,6 +116,8 @@ XT = {
     "slash": 0x35,
     "rshift": 0x36,
     "alt": 0x38,
+    "rctrl": 0xE01D,
+    "ralt": 0xE038,
     "meta": 0xE05B,
     "space": 0x39,
     "capslock": 0x3A,
