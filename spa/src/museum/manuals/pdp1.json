@@ -22,7 +22,7 @@
           "done": "The ship turns and moves, and each S sends a dot."
         },
         {
-          "note": "Stuck? Read the game's tape in again: press F1 on your keyboard. The game begins anew."
+          "note": "Stuck? Click the first tape in the blue rack, or press F1. The game begins anew."
         }
       ]
     },
@@ -30,7 +30,7 @@
       "heading": "Play against somebody",
       "blocks": [
         {
-          "p": "Another tape is in? Press F1 first. Two play at one keyboard. The ship that begins at the top is the Needle, the one below the Wedge."
+          "p": "Another tape is in? Click the first one, or press F1. Two can play. The ship that begins at the top is the Needle, the one below the Wedge."
         },
         {
           "keys": [
@@ -70,7 +70,7 @@
       "heading": "Change the tape",
       "blocks": [
         {
-          "p": "Every program is a punched paper tape. Another tape in the reader is another program. A number key, or F1 to F4, changes the tape:"
+          "p": "Every program is a punched paper tape. Four stand in the blue rack above the console. On a phone the keys do the same:"
         },
         {
           "keys": [
@@ -94,9 +94,9 @@
         },
         {
           "steps": [
-            "Put in the Minskytron tape: press 2. Curves come and go.",
+            "Click the second tape, Minskytron. Curves come and go.",
             "Press the space bar for other curves.",
-            "Put in the Snowflake tape: press 3. A crystal of moving dots comes. Press the space bar again."
+            "Click the third tape, Snowflake. A crystal of moving dots comes. Press the space bar again."
           ]
         },
         {
@@ -115,7 +115,7 @@
         },
         {
           "steps": [
-            "Put in the Spacewar! tape with F1. Then press C: the console comes into view.",
+            "Click the first tape, Spacewar!, or press F1. Then press C: the console comes into view.",
             "Under SENSE SWITCHES, click the switch numbered 6. The lamp above it lights.",
             "Press C to return to the screen. The star in the middle is gone.",
             "Press C, click the big lever STOP below, and press C again."
@@ -134,7 +134,7 @@
       "blocks": [
         {
           "steps": [
-            "Put in the Expensive Typewriter tape: press F4. When the letter ends, it is your turn.",
+            "Click the fourth tape, or press F4. When the letter ends, it is your turn.",
             "Type a and press Enter. It means: add lines.",
             "Type greetings from 1961 without a slip, in small letters, and press Enter.",
             "Press Backspace, which ends the adding. The paper shows nothing.",

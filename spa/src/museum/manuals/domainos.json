@@ -14,13 +14,13 @@
         ] },
         { "type": ["/usr/games/dmoire"] },
         { "done": "A star of lines moves across the screen." },
-        { "note": "Stuck? Or seen enough? Press Ctrl+Q. The drawing stops, and the $ comes back." }
+        { "note": "Stuck? Or seen enough? Click Exit in the menu, then Confirm. The $ comes back." }
       ]
     },
     {
       "heading": "Solve the number puzzle",
       "blocks": [
-        { "p": "Begin at the $ of the green window. No $? Press Ctrl+Q." },
+        { "p": "Begin at the $ of the green window. The drawing is on? Click Exit, then Confirm." },
         { "steps": [
           "Write the line below and press Enter.",
           "Fifteen yellow numbers appear in the top left corner. Click Mix above them.",
@@ -35,12 +35,13 @@
     {
       "heading": "Read the help",
       "blocks": [
-        { "p": "Begin at the $ of the green window. No $? Press Ctrl+Q." },
+        { "p": "The machine has its own manual, in windows. Begin at the $ of the green window." },
         { "steps": [
           "Write the line below and press Enter."
         ] },
         { "type": ["/com/help windows"] },
-        { "done": "A new window opens and tells how windows work on this machine." }
+        { "done": "A new window opens and tells how windows work on this machine." },
+        { "note": "To close it, press F11. That is the Apollo's key Exit." }
       ]
     },
     {
