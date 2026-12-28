@@ -249,7 +249,7 @@
       "Calculator",
       "Viewer"
     ],
-    "blurb": "A from-scratch microkernel research OS — a whole desktop built on message passing."
+    "blurb": "A student in Prague wrote the first part of this system to pass a course. More than eighty people have worked on it since."
   },
   "emulator": {
     "family": "QEMU",

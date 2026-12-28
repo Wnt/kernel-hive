@@ -168,7 +168,7 @@
       "Datebook",
       "Telephone"
     ],
-    "blurb": "The last Magic Cap communicator, from 1998: a screen you write on with a pen, where the programs are things on a desk, the desk is in a room, and the room opens on a hallway and a town. It runs from the machine's own ROM.",
+    "blurb": "Write a postcard with the pen and send it to the museum’s big printer. It goes by telephone, as a fax, and takes a minute or two.",
     "notes": "Host-native station: the datarover840 driver of github.com/ddanila/mame (a fork of MAME 0.289, 2026) runs General Magic's own ROM, Magic Cap 3.1.2j, on an emulated Toshiba TMPR3902U. Pen: absolute light-gun fields, written by MOVEA through mame-ctlsock-abs-fields.patch and calibrated once with the same map. Keyboard: the driver's AT keyboard on the Magic Bus. The museum's build adds a faster path for cached fetches and loads (mame-r3900-fast-path.patch) and the real pace of the frames between the processor and the pen and phone chip (mame-datarover-sib-frames.patch). The fax modem is software inside Magic Cap: its telephone line leaves the emulator as sound on a unix socket, and the museum's telephone exchange answers in sound (scripts/phone/soundmodem.py). The machine's clock starts at 6 January 1998 at every reset."
   },
   "emulator": {

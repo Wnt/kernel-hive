@@ -1,0 +1,11 @@
+# Sources: OS/2 Warp 4
+- The users' day of 26 October 1996, Tim Bryce, 130 places, 22 countries, New Zealand to Honolulu, belief in IBM's commitment: press release "OS/2 Warp customers rally around Merlin", 6 September 1996 [9]
+- Only the plan was found: remark in the fact file, story 2
+- IBM had already decided to "de-emphasize" OS/2: OS/2 Museum, "OS/2 Warp 4" [6]
+- Headset in the box for a limited time, to show that it worked ("no gimmick"): Federal Computer Week, November 1996 [7]
+- Training to one's voice, each word separately: OS/2 Museum [6]
+- The speech program is not on this machine: docs/guests/os2warp.md [2]
+- WebExplorer showing its age, Netscape not ready, the icon: OS/2 Museum [6]; the icon here leads to no Netscape: docs/guests/os2warp.md [2]
+- New York transport authority, MetroCard, out of passengers' sight, still in use in 2019: Tedium, 13 June 2019 [10] (version of OS/2 not known, so the note says only OS/2)
+- Card, 11 million against 140 million users: Tech Monitor, September 1996 [13]; chess and DOOM: docs/guests/os2warp.md [2]
+- Rows: registry/stations/os2warp.json, docs/guests/os2warp.md, IBM announcement 296-375, Wikipedia OS/2 [1, 2, 5, 12]

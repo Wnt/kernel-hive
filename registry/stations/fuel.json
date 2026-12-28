@@ -168,7 +168,7 @@
       "the SGI Toolchest",
       "OpenOffice.org 1.0"
     ],
-    "blurb": "SGI’s last single-processor MIPS workstation, sold from 2002 and built from parts of its big servers. Its VPro board draws textured 3D in hardware. Double-click Quake for SGI’s own OpenGL build, or Tux_and_Iris to turn a penguin and an iris around with the mouse. OpenOffice, Mozilla and a text editor are there too.",
+    "blurb": "Try the shooting game Quake. A few people at Silicon Graphics got it running on the company’s computers in 1997.",
     "notes": "See docs/guests/fuel.md."
   },
   "emulator": {
