@@ -12,8 +12,8 @@ facts:
 hero: /posters/os2warp/desktop.webp
 images:
   - src: /posters/os2warp/desktop.webp
-    alt: A nearly empty blue desktop with the words OS/2 Warp in large letters, a bar along the top and a few folders
-    caption: The Shredder is where you throw things away.
+    alt: A blue desktop with OS/2 icons, IBM's web browser on a Xerox page, and a small fax window at the bottom left
+    caption: IBM's own browser, WebExplorer, on the Xerox home page of about 1997. The small window at the bottom waits for a fax, and the shredder below is where you throw things away.
 ---
 
 OS/2 was IBM's alternative to Windows, and in the autumn of 1996 its users planned to show the new version all over the world on the same day. Volunteers led by Tim Bryce of Palm Harbor, Florida, signed up 130 places in 22 countries, among them computer shops, universities and internet cafés. On 26 October it was to start at nine in the morning in New Zealand and finish 35 hours later in Honolulu. It was meant to show that they trusted IBM to stand by OS/2. By then IBM's managers had already decided to put less into it.

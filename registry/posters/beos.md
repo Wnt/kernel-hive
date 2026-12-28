@@ -12,8 +12,8 @@ facts:
 hero: /posters/beos/desktop.webp
 images:
   - src: /posters/beos/desktop.webp
-    alt: A blue desktop with one text window, a disk icon, and a small panel with a clock at the top right
-    caption: The title of a window sits on a yellow tab, which covers only part of the top edge.
+    alt: A blue desktop with a web page of BeOS programs in a window, a small chat window and a panel with a clock at the top right
+    caption: NetPositive, the browser that came with BeOS, on a page where people picked up programs. The title sits on a yellow tab, which covers only part of the top edge.
 ---
 
 In the late 1990s a company called Be offered this operating system free to any large PC maker that would install it beside Windows. Only Hitachi ever sold such a computer, the Flora Prius, in Japan. BeOS was on its disk, but the start-up had been changed so that buyers never saw it. According to Scot Hacker, who wrote about BeOS at the time, Hitachi had apparently had a visit from Microsoft just before. Be published instructions for finding the hidden system, and later sued Microsoft, which paid 23 million dollars to settle without admitting anything.

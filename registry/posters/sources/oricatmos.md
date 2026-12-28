@@ -1,0 +1,11 @@
+# Sources: Oric Atmos
+- ZAP, PING, SHOOT, EXPLODE are BASIC commands and sound here: fact file [1][6]
+- British home computer starting in BASIC, BASIC 1.1: [1][5][7]
+- Kaufman at Shell, North Sea databases, kit computer (Microtan) from Tangerine, phone calls, job, six months of letters, wrote the sound commands: The Register 2013 [1], his own account
+- Tangerine designed the Oric: [1]
+- Commands made for the Oric-1, also on the Atmos: [1][6]
+- Atmos is the second model, bigger keyboard, worst BASIC faults removed: [1]
+- French televisions, converter, cheap cable, spare parts for the socket (Paul Johnson): [1]
+- Most popular home computer in France in summer 1984: nosher.net [2]
+- Receivership 2 February 1985: [1][3]; bought by the French firm Eureka: [1]
+- Caption, CAPS types capitals: [5][6][7], picture looked at
