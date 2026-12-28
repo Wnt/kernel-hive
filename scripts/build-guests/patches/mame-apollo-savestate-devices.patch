@@ -1,0 +1,186 @@
+diff --git a/src/devices/bus/isa/omti8621.cpp b/src/devices/bus/isa/omti8621.cpp
+index 3c88e654..00c1f877 100644
+--- a/src/devices/bus/isa/omti8621.cpp
++++ b/src/devices/bus/isa/omti8621.cpp
+@@ -291,6 +291,63 @@ void omti8621_device::device_start()
+ 
+ 	our_disks[0] = subdevice<omti_disk_image_device>(OMTI_DISK0_TAG);
+ 	our_disks[1] = subdevice<omti_disk_image_device>(OMTI_DISK1_TAG);
++
++	// CHECKPOINT: the controller was not in the save state at all, so a
++	// fresh process that loaded one had it at reset: interrupt and DMA
++	// masked off, and any transfer in progress gone.
++	m_data_buffer_id = 0;
++	save_item(NAME(m_omti_state));
++	save_item(NAME(m_status_port));
++	save_item(NAME(m_config_port));
++	save_item(NAME(m_mask_port));
++	save_item(NAME(m_command_buffer));
++	save_item(NAME(m_command_length));
++	save_item(NAME(m_command_index));
++	save_item(NAME(m_command_status));
++	save_item(NAME(m_sector_buffer));
++	save_item(NAME(m_data_buffer_id));
++	save_item(NAME(m_data_length));
++	save_item(NAME(m_data_index));
++	save_item(NAME(m_sense_data));
++	save_item(NAME(m_diskaddr_ecc_error));
++	save_item(NAME(m_diskaddr_format_bad_track));
++	save_item(NAME(m_alternate_track_buffer));
++	save_item(NAME(m_alternate_track_address));
++	save_item(NAME(m_moten));
++	for (int i = 0; i <= OMTI_MAX_LUN; i++)
++	{
++		save_item(NAME(our_disks[i]->m_config_data), i);
++		save_item(NAME(our_disks[i]->m_esdi_defect_list), i);
++	}
++	machine().save().register_presave(save_prepost_delegate(FUNC(omti8621_device::presave), this));
++	machine().save().register_postload(save_prepost_delegate(FUNC(omti8621_device::postload), this));
++}
++
++uint8_t *omti8621_device::data_buffer(uint8_t id)
++{
++	switch (id)
++	{
++	case 1: return m_sense_data;
++	case 2: return m_alternate_track_buffer;
++	case 3: return our_disks[0]->m_config_data;
++	case 4: return our_disks[1]->m_config_data;
++	case 5: return our_disks[0]->m_esdi_defect_list;
++	case 6: return our_disks[1]->m_esdi_defect_list;
++	default: return &m_sector_buffer[0];
++	}
++}
++
++void omti8621_device::presave()
++{
++	m_data_buffer_id = 0;
++	for (uint8_t id = 1; id <= 6; id++)
++		if (m_data_buffer == data_buffer(id))
++			m_data_buffer_id = id;
++}
++
++void omti8621_device::postload()
++{
++	m_data_buffer = data_buffer(m_data_buffer_id);
+ }
+ 
+ /*-------------------------------------------------
+diff --git a/src/devices/bus/isa/omti8621.h b/src/devices/bus/isa/omti8621.h
+index 11d4263a..630f8c7d 100644
+--- a/src/devices/bus/isa/omti8621.h
++++ b/src/devices/bus/isa/omti8621.h
+@@ -118,6 +118,12 @@ private:
+ 
+ 	bool m_installed;
+ 
++	// CHECKPOINT: which buffer m_data_buffer points into, for the save state
++	uint8_t m_data_buffer_id;
++	uint8_t *data_buffer(uint8_t id);
++	void presave();
++	void postload();
++
+ 	void clear_sense_data();
+ 	void set_sense_data(uint8_t code, const uint8_t * cdb);
+ 	void set_configuration_data(uint8_t lun);
+diff --git a/src/devices/cpu/m68000/m68kcpu.cpp b/src/devices/cpu/m68000/m68kcpu.cpp
+index 19d1063e..0100ebfe 100644
+--- a/src/devices/cpu/m68000/m68kcpu.cpp
++++ b/src/devices/cpu/m68000/m68kcpu.cpp
+@@ -1102,6 +1102,18 @@ void m68000_musashi_device::init_cpu_common(void)
+ 	save_item(NAME(m_mmu_atc_tag));
+ 	save_item(NAME(m_mmu_atc_data));
+ 
++	// CHECKPOINT: the FPU and the instruction cache were not in the save state.
++	save_item(NAME(m_has_fpu));
++	save_item(STRUCT_MEMBER(m_fpr, signExp));
++	save_item(STRUCT_MEMBER(m_fpr, signif));
++	save_item(NAME(m_fpiar));
++	save_item(NAME(m_fpsr));
++	save_item(NAME(m_fpcr));
++	save_item(NAME(m_fpu_just_reset));
++	save_item(NAME(m_ic_address));
++	save_item(NAME(m_ic_data));
++	save_item(NAME(m_ic_valid));
++
+ 	set_icountptr(m_icount);
+ 	m_icount = 0;
+ 
+diff --git a/src/mame/apollo/apollo.cpp b/src/mame/apollo/apollo.cpp
+index 5a75fa3d..a3c26b98 100644
+--- a/src/mame/apollo/apollo.cpp
++++ b/src/mame/apollo/apollo.cpp
+@@ -964,6 +964,12 @@ void apollo_state::machine_start(){
+ 	// like everything else in this device set — a station's reset is an
+ 	// in-process LOADST, so these must be registered for the restored CPU
+ 	// to see a DMA/timer state consistent with the restored RAM.
++	save_item(NAME(cache_control_register));
++	save_item(NAME(cache_status_register));
++	save_item(NAME(task_alias_register));
++	save_item(NAME(latch_page_on_parity_error_register));
++	save_item(NAME(master_req_register));
++	apollo_m_save_state();
+ 	save_item(NAME(ptm_counter));
+ 	save_item(NAME(sio_output_data));
+ 	save_item(NAME(m_dma_channel));
+diff --git a/src/mame/apollo/apollo.h b/src/mame/apollo/apollo.h
+index ba0e414d..7ae56adc 100644
+--- a/src/mame/apollo/apollo.h
++++ b/src/mame/apollo/apollo.h
+@@ -283,6 +283,7 @@ private:
+ 	void select_dma_channel(int channel, bool state);
+ 
+ 	void apollo_reset_instr_callback(int state);
++	void apollo_m_save_state();
+ 
+ 	void common(machine_config &config);
+ 	void apollo(machine_config &config);
+diff --git a/src/mame/apollo/apollo_m.cpp b/src/mame/apollo/apollo_m.cpp
+index d93f1d40..30189c31 100644
+--- a/src/mame/apollo/apollo_m.cpp
++++ b/src/mame/apollo/apollo_m.cpp
+@@ -329,6 +329,24 @@ static const uint8_t channel2page_register[8] = { 7, 3, 1, 2, 0, 11, 9, 10};
+ static uint8_t dn3000_dma_channel1 = 1; // 1 = memory/ctape, 2 = floppy dma channel
+ static uint8_t dn3000_dma_channel2 = 5; // 5 = memory dma channel
+ 
++/*-------------------------------------------------
++ CHECKPOINT: the CPU control/status registers, the DMA page registers and
++ the DN3500 address translation map are file statics, so nothing saved them.
++ A fresh process that loads a state had them at their power-on values: the
++ first disk transfer then went through an empty translation map into
++ physical page 0, and the machine reset itself within a minute or two.
++ -------------------------------------------------*/
++
++void apollo_state::apollo_m_save_state()
++{
++	save_item(NAME(cpu_status_register));
++	save_item(NAME(cpu_control_register));
++	save_item(NAME(address_translation_map));
++	save_item(NAME(dma_page_register));
++	save_item(NAME(dn3000_dma_channel1));
++	save_item(NAME(dn3000_dma_channel2));
++}
++
+ /*-------------------------------------------------
+  DN3000/DN3500 DMA Controller 1 at 0x9000/0x10c00
+  -------------------------------------------------*/
+@@ -636,13 +654,12 @@ void apollo_state::apollo_pic8259_master_set_int_line(int state) {
+ }
+ 
+ void apollo_state::apollo_pic8259_slave_set_int_line(int state) {
+-	static int interrupt_line = -1;
+-	if (state != interrupt_line) {
+-		device_t *device = m_pic8259_slave;
+-		DLOG1(("apollo_pic8259_slave_set_int_line: %x", state));
+-		interrupt_line = state;
+-		apollo_pic_set_irq_line(3, state);
+-	}
++	// CHECKPOINT: this kept the last level in a function static and passed on
++	// changes only. The static is not part of the save state, so after a
++	// restore it could hold the level of the moment before it, and then the
++	// first disk interrupt was never passed on: the disk driver timed out
++	// and Domain/OS crashed. The master ignores a repeated level by itself.
++	apollo_pic_set_irq_line(3, state);
+ }
+ 
+ //##########################################################################
