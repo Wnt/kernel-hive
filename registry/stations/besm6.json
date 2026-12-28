@@ -157,7 +157,7 @@
       "Eight queens in Pascal",
       "Fox and hounds"
     ],
-    "blurb": "The big computer of Soviet science, designed in Moscow under Sergei Lebedev and built until 1987. This one runs DISPAK, an operating system written for it, from copies of its disks. You sit at a Videoton-340, a Hungarian terminal of 16 lines. Type KRAB to open the library in which people at Moscow University kept their programs, change one and send it to the machine: the line printer lists it with its results. There is Fortran, Pascal, Algol and two assemblers, and the machine plays fox and hounds. It speaks Russian; type the Latin letter that sounds alike. The lamps show the real registers. The example programs are the museum’s own, and the machine runs about four times as fast as the original.",
+    "blurb": "It speaks only Russian, but it will play fox and hounds with you, or draw a wave on the big line printer.",
     "notes": "See docs/guests/besm6.md."
   },
   "emulator": {

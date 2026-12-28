@@ -1,0 +1,12 @@
+# Sources: Rhapsody
+- NeXT bought for 400 million dollars, announced 20 December 1996: Apple press release [8]
+- Rhapsody made from NeXT's system: Wikipedia, Rhapsody [13]; Mac and PC versions: Apple press release 13 October 1997 [9], BetaWiki [5]
+- Programs to be rewritten, "why not rewrite for Windows NT": TidBITS, 18 May 1998 [7]
+- 22 million users, 12,000 programs, "essentially no applications and no users": TidBITS, 11 May 1998 [6]
+- San Jose meeting, this release given out there, Mac OS X announced, tune-up, Photoshop in a little over a week with barbecues and relatives: TidBITS, 11 May 1998 [6]
+- "For now, the answer is no" about Intel: TidBITS, 18 May 1998 [7]
+- John Kullmann from 2000, December 2001, the Sony Vaio, 7:30, the plane to Japan: Kim Scheinberg's account via MacRumors, 9 June 2012 [10] (her husband disputes who bought the Vaio, so the note does not say)
+- Apple's move to Intel announced in 2005: MacRumors [10]
+- Caption, Workspace Manager: spa/public/posters/rhapsody/desktop.webp and Wikipedia [3, 13]
+- Card, an ordinary PC, looks like a Mac, given to developers: docs/guests/rhapsody.md, the picture, TidBITS [2, 3, 6]
+- Rows: registry/stations/rhapsody.json, docs/guests/rhapsody.md, WEB-BROWSER-rhapsody.md [1, 2, 4]

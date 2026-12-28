@@ -224,6 +224,7 @@ MANIFEST=(
   "indigo2        |tiles/indigo2.sh                                      |assets/indigo2              |retro       |~1m                                    |full                         |the Iris binary of the SGI Indigo2, the nspawn mount points and the checked IRIX 4.0.5H disk (host-native, no QEMU)"
   "symbolics      |tiles/symbolics.sh                                    |assets/symbolics            |licensed    |~1m                                    |supplied                     |the xl1200-emu binary, the boot ROM and the Genera 8.3 disk with the museum additions, hashes verified; the disk and the checkpoint are carried in by hand (docs/guests/symbolics.md)"
   "voyager        |tiles/voyager.sh                                      |streamhost/assets/voyager   |licensed    |~1m                                    |supplied                     |voyager-base.qcow2 (Solaris 2.6 with CDE and HotJava), hash verified; carried in by hand, the checkpoint is taken by docs/guests/voyager.md"
+  "onyx2          |tiles/onyx2.sh                                        |assets/onyx2                |retro       |~1m                                    |full                         |the Iris binary of the SGI Onyx2, the PROM and its settings, the nspawn mount points and the checked IRIX 6.5.30 disk (host-native, no QEMU)"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters

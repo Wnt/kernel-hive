@@ -181,7 +181,7 @@
       "WordPro",
       "the built-in machine-language monitor"
     ],
-    "blurb": "Commodore's office computer: 80 columns of green text, 32 KB, a proper business keyboard, and no colour, no sprites and no sound chip at all. Everything its home-computer siblings are famous for is deliberately missing.",
+    "blurb": "An office computer with a word processor, a spreadsheet and a working printer. A computer like it once steered the cranes in a warehouse.",
     "notes": "VICE's xpet -model 8032 runs on the host, headless, and restores the machine's own untouched power-on screen. VICE bundles the Commodore ROMs. An 8050 drive holds WordPro 4 and VisiCalc 1.70. A Commodore CBM 4022 is device 4, and what it prints comes out in the 3D hall. The registry demoProgram is a BASIC 4.0 times table that fills all 80 columns. Keyboard-only exhibit. See docs/guests/cbm8032.md."
   },
   "emulator": {

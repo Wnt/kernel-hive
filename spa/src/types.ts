@@ -163,6 +163,9 @@ export interface PosterAdLink {
 export interface PosterDoc {
   title: string;
   subtitle: string;
+  /** The short facts at the top, as rows of label and value. A poster without
+   *  them still shows the station's catalogue fields. */
+  facts?: [string, string][];
   hero?: string;
   images: PosterImage[];
   blocks: PosterBlock[];

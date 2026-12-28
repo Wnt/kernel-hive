@@ -187,7 +187,7 @@
       "Safari",
       "Terminal"
     ],
-    "blurb": "Apple's flat server for the rack, with Mac OS X Server 10.5 Leopard of 2007. You are the operator of a small print studio: look up its people in Workgroup Manager, and stop and start its chat server in Server Admin. Safari opens the museum's old web, iChat has HiveBot in its list, and Print leads to the museum's HP printer. It is slow: allow a minute or more for most steps.",
+    "blurb": "A flat Mac that looks after the files, web pages and chat of an office. Here you run it for an invented print studio.",
     "notes": "See docs/guests/xserve.md. The machine in the hall is the Intel model of 2008; the emulated one is an Xserve G4. The print studio is invented."
   },
   "emulator": {

@@ -1494,7 +1494,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54239,
-      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
+      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.202 (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
     },
     "olo": {
       "dir": "/data/vms/streamhost/stations/olo",
@@ -1513,6 +1513,24 @@
       "console": "fb",
       "udp_port": 54228,
       "notes": "exec: labctl exec olo \"<cmd>\" (ssh olo@127.0.0.1:5928, key gallery_guest_key; NOPASSWD sudo). In-session helpers in the guest: kh-olo-ipc '<json>' (one request to Olo's app_server: list_windows, place, activate, close), kh-olo-run <program> (start a program inside the logged-in session), kh-olo-scene (recompose the exhibit scene)."
+    },
+    "onyx2": {
+      "dir": "/data/vms/streamhost/stations/onyx2",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "x11",
+      "udp_port": 54251,
+      "notes": "SGI Onyx2 (MIPS R12000, IP27, InfiniteReality2) with IRIX 6.5.30 in Iris, in an nspawn container whose Ethernet is on the retronet at 10.99.0.217 (docs/guests/onyx2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/onyx2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Onyx2's own."
     },
     "openbsd": {
       "dir": "/data/vms/streamhost/stations/openbsd",

@@ -1,14 +1,13 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useReleaseNotes } from '../data/releaseNotes';
-import { useSession } from '../data/SessionContext';
 import { posterFor } from '../data/posterIndex';
 import { releaseWeekViews, type WeekView } from './releaseNotesView';
 import { parseMarkup, plainText, stationPath, type MarkupToken } from './releaseNotesMarkup';
 import './About.css';
 
 // /about — what this project is, plus the weekly release notes.
-// The prose is sourced from README.md's opening and deliberately states no
+// The prose follows docs/lab/MUSEUM-TEXTS.md and deliberately states no
 // counts (the lineup changes; /fleet is the live answer). The notes come from
 // /release-notes.json, which scripts/release-notes.py LAYS OUT from the
 // hand-written registry/release-notes/*.json — no week's words are generated
@@ -122,7 +121,6 @@ function ReleaseNotes() {
 }
 
 export function About() {
-  const guest = useSession().role === 'guest';
   const { hash } = useLocation();
   // The browser looked for the heading before this page was drawn.
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash]);
@@ -131,59 +129,33 @@ export function About() {
       <div className="about-inner">
         <h2 className="about-title">About Kernel Hive</h2>
         <p className="about-lede">
-          Kernel Hive is a &ldquo;living computer museum&rdquo;: a single host runs vintage and
-          exotic operating systems as live emulated or virtualised guests — from 1980s home
-          computers to hobby OSes still under active development — and streams each one,
-          interactively, into a web browser. A visitor can watch a guest boot, move its pointer and
-          type into it; {guest
-            ? 'the gallery is open to anyone on the internet, without an account.'
-            : 'the gallery is reachable over the internet but gated behind passkey sign-in, so sessions are authenticated rather than open to the world.'}
+          Kernel Hive is a museum of old computers that you can use in your browser. Each one runs its
+          original software in an emulator, a program that imitates the old computer. The code is{' '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">on GitHub</a>, and{' '}
+          <Link to="/fleet">all the machines are in this table</Link>.
         </p>
         <p className="about-lede">
-          It is a personal home-lab project, not a product: everything is built against one specific
-          machine. The code is published for reading, reuse and reference at{' '}
-          <a href={REPO_URL} target="_blank" rel="noreferrer">{REPO_URL}</a>. For what is running
-          right now — every station, its emulator and its I/O paths — see the{' '}
-          <Link to="/fleet">fleet table</Link>.
+          The museum is a private hobby. It is free, has no paid advertising and is not connected with
+          the makers of the machines. Names and trademarks belong to their owners.
+        </p>
+        <p className="about-lede">
+          Nothing can be copied out of the machines, except pages sent to the museum&rsquo;s printer,
+          which you can save as pictures.
         </p>
 
-        <h2 className="about-title about-title--notes">What the museum is, and is not</h2>
+        <h2 className="about-title" id="counting">What is counted</h2>
         <p className="about-lede">
-          Kernel Hive is a private hobby project. It is free to visit, it carries no paid
-          advertising and it sells nothing. Period advertisements on the posters are there as
-          history. The museum is not affiliated with, endorsed by or sponsored by the makers of the
-          systems and machines it shows. Their names and trademarks belong to their owners and are
-          used here only to say what each exhibit is.
+          The museum counts where visitors come from and what they open and use, but not what they
+          type, print, fax or write. It keeps no names, and no internet address with the visit. A
+          cookie tells visitors apart for a week. The numbers are not given to anyone and are deleted
+          after 400 days.
         </p>
 
-        <h2 className="about-title">Programs and files stay in the machines</h2>
+        <h2 className="about-title" id="contact">Contact</h2>
         <p className="about-lede">
-          Every system runs on the museum&rsquo;s own computer. Your browser gets the picture and
-          the sound, and sends back what you type and where you point. The museum offers no
-          programs, disk images or ROMs for download, there is no way to copy files from a machine
-          to your own computer, and the machines have no connection to the internet. The one thing
-          you can take with you is a picture: a page you print or fax to the museum&rsquo;s printer
-          can be saved as an image.
-        </p>
-
-        <h2 className="about-title" id="counting">What the museum counts</h2>
-        <p className="about-lede">
-          To see what is worth building, the museum counts what its visitors do: the site or link
-          they came by, the country and kind of device, how long they stayed, which rooms,
-          cards and machines they opened, how many clicks and key presses a machine got, and that a page was
-          printed, a fax sent, an old web page opened or a message written to the chat robot. It
-          counts them only: what you type, print, fax or write is not in these statistics. A visit has no
-          name in them, and your internet address is not kept with it. One cookie, which lasts a week, tells one
-          visitor from the next. The counting is done on the museum&rsquo;s own computer, no other
-          company gets it, and it is deleted after 400 days.
-        </p>
-
-        <h2 className="about-title" id="contact">Contact and rights holders</h2>
-        <p className="about-lede">
-          Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something
-          shown here and want it corrected or removed, say which machine, text or picture it is,
-          what right you hold and how to reach you. A machine can be taken out of use at once, and
-          when a request looks justified that is done while it is being looked into.
+          <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something here and want
+          it corrected or removed, say what it is and what rights you hold. A machine can be closed at
+          once.
         </p>
 
         <h2 className="about-title about-title--notes">Release notes</h2>
