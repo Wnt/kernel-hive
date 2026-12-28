@@ -1,7 +1,7 @@
 """Three IBM 729 II tape units side by side, addresses 1, 2 and 3. A companion of ibm7094.
 
 Origin on the floor under the middle unit, front -Y, millimetres. Groups drive_1 .. drive_3. By hand: door_drive_n, the front door hinged at
-the right, and door_window_n, the glass that slides down in it. The hall turns reel_file_n and reel_machine_n, each with its hub, as the tape runs. Sources: tape_ibm7094.sources.md.
+the right, and door_window_n, the glass that slides down in it. The hall turns reel_file_n and reel_machine_n, each with its hub, and moves tape_n. Sources: tape_ibm7094.sources.md.
 """
 
 import openable
@@ -10,6 +10,7 @@ from machines import ibm7094_kit as kit
 from machines import paint
 from machines import tape_ibm7094_art as pic
 from machines import tape_ibm7094_case as case
+from machines import tape_ibm7094_run as run
 
 PITCH = 750
 LIT = {
@@ -35,7 +36,9 @@ def about(name):
     words = name.split("_")
     if words[0] == "reel":  # its origin on the shaft; the hub is latched to it
         x = case.HUBS[words[1] == "machine"]
-        return {"at": (PITCH * (int(words[2]) - 2) + x, case.F + 72, case.HUBS[2]), "spins": (0, -1, 0)}
+        return {"at": (PITCH * (int(words[2]) - 2) + x, case.REELS + 10, case.HUBS[2]), "spins": (0, -1, 0)}
+    if words[0] == "tape":
+        return {"at": (PITCH * (int(words[1]) - 2), case.TAPE, 0), "runs": run.runs()}
     if words[0] == "lamp":
         return {"on": LIT.get("_".join(words[3:]), "#ff5a3c")}
     n = int(words[-1])
@@ -73,7 +76,8 @@ def drive(m, arts, n):
     for side in ("file", "machine"):
         for o in (*parts[f"reel_{side}"], *parts[f"hub_{side}"]):
             kit.mark(o, f"reel_{side}_{n}")
-    parts["transport"] = case.transport(arts, p, cx, case.LOOPS[n - 1])
+    parts["transport"] = case.transport(arts, p, cx)
+    parts["tape"] = [kit.mark(o, f"tape_{n}") for o in case.tape(arts, p, cx)]
     parts["blue_cover"] = case.blue_cover(m, cx)
     parts["service"] = case.service(arts, p, cx)
     for k, obs in parts.items():
