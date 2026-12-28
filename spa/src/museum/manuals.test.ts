@@ -14,7 +14,6 @@ const OLD = new Set<string>([
   'atari800xl',
   'atarist',
   'bootos',
-  'c64',
   'chokanji',
   'cpm22',
   'datarover',
