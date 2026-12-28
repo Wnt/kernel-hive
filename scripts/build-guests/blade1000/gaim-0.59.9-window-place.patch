@@ -1,0 +1,13 @@
+--- a/src/buddy.c
++++ b/src/buddy.c
+@@ -2454,6 +2454,10 @@
+ #endif
+ 
+ 	if (e->send_event) {	/* Is a position event */
++		/* Retronet: the place of the window manager's frame, not of our window inside it.
++		 * The list is placed by its frame, so the inner place moved it down by a
++		 * title bar's height at every new sign-on. */
++		gdk_window_get_root_origin(blist->window, &x, &y);
+ 		if (blist_pos.x != x || blist_pos.y != y)
+ 			save = 1;
+ 		blist_pos.x = x;

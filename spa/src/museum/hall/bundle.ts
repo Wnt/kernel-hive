@@ -288,9 +288,10 @@ export class Bundle {
     const { right, below } = this.beside ?? { right: 0, below: 0 };
     this.under = fits(0, below) > fits(2 * right, 0);
     const scale = this.under ? fits(0, below) : fits(2 * right, 0);
-    // Over a machine in use they lie in the middle of the page, wherever its picture is moved to.
+    // Over a machine in use they lie in the middle of the page, wherever its picture is moved to; enlarged (loupe.ts), it is moved no further.
+    const enlarged = camera.view ? camera.view.fullHeight / camera.view.height : 1;
     this.desk.scale.setScalar(scale * far);
-    this.desk.position.set(across * tall * camera.aspect * far, ((this.under ? (scale * below) / 2 : 0) - down * tall) * far, -FAR * far);
+    this.desk.position.set((across / enlarged) * tall * camera.aspect * far, ((this.under ? (scale * below) / 2 : 0) - (down / enlarged) * tall) * far, -FAR * far);
     this.dark.position.z = -FAR * far - 0.3;
     this.dark.material.opacity = 0.78 * smooth(this.shown);
     this.place(camera);

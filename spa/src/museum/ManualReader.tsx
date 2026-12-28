@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { readingZoom } from './guideAside';
 import type { Hall } from './hall/engine';
 import Icon from './icons';
 import { listenAtPapers } from './papersInput';
@@ -29,9 +30,12 @@ export default function ManualReader({ hall, canvas, part, station, printed = fa
     let left = false;
     const { held } = hall.manuals;
     const say = () => setWords(held.leaf?.words ?? '');
+    const fit = () => (carried || printed ? 1 : readingZoom(window.innerWidth, window.innerHeight));
+    const refit = () => { if (held.open) hall.unzoom(fit()); };
+    window.addEventListener('resize', refit);
     const step = (by: number) => {
       if (!held.step(by)) return false;
-      hall.unzoom();
+      hall.unzoom(fit());
       say();
       return true;
     };
@@ -44,8 +48,10 @@ export default function ManualReader({ hall, canvas, part, station, printed = fa
     if (carried) hall.read(carried.leaves);
     (carried ? Promise.resolve(true) : hall.takeManual(part, station, printed)).then((taken) => {
       if (left) return;
-      if (taken) say();
-      else leave.current(false);
+      if (taken) {
+        hall.unzoom(fit());
+        say();
+      } else leave.current(false);
     }, (error: unknown) => {
       console.warn('[museum]', error);
       if (!left) leave.current(false);
@@ -54,9 +60,11 @@ export default function ManualReader({ hall, canvas, part, station, printed = fa
       onStep: step,
       onSheet: press,
       onBack: (byKey) => leave.current(byKey),
+      scrolls: () => fit() > 1 && hall.zoomed < fit() * 1.05,
     }));
     return () => {
       left = true;
+      window.removeEventListener('resize', refit);
       stop();
       hall.putManual();
     };

@@ -178,8 +178,8 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "techomancer/iris 97c9fff7 with Wnt/iris kh-native-2612 @ 40d13b40 merged in and scripts/o2/patches",
-    "source": "scripts/build-guests/emulators/build-iris-o2.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/o2.sh",
+    "version": "fork Wnt/iris, branch kernel-hive @ 15c8429f",
+    "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/o2.sh",
     "driver": "SGI O2 (o2_ip32)"
   },
   "ui": "desktop",
