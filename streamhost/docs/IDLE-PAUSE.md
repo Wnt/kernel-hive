@@ -40,6 +40,12 @@ driver work (HLT TSRs etc.) needed.
   The guest stops executing and its CPU goes to ~0. Pause ≠ `loadvm`: guest RAM
   and device state are untouched, so the tiles without a golden snapshot
   (serenityos, toaruos, sailfishos — see the `labctl` matrix) are safe.
+* **Only looked at → `SH_IDLE_PAUSE_LOOKED_SECS` (default 10 s; `0` = off).**
+  When every session since the last pause had a ticket that cannot send input,
+  the guest freezes this soon after the last one left. A session that may send
+  input, input itself, a wake lease or a daemon start brings the whole grace
+  back until the next pause. A glance of 5 s cost 60–73 % less CPU on nt4, beos,
+  macosx and apple2gs (2026-12-28).
 * **Session accepted → thaw + forced keyframe** (before video priming),
   so the visitor sees the live screen sub-second. A tile that was paused
   mid-boot visibly finishes booting in front of the visitor — this is the
