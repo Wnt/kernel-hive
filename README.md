@@ -161,6 +161,7 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/apple2"><img src="spa/public/posters/apple2/desktop.webp" width="150" alt="Apple II"></a><br><sub>Apple II · 1988</sub></td>
 </tr>
 <tr>
+<td align="center"><a href="https://kernelhive.fi/os/domainos"><img src="spa/public/posters/domainos/desktop.webp" width="150" alt="Apollo Domain/OS"></a><br><sub>Apollo Domain/OS · 1988</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/kc854"><img src="spa/public/posters/kc854/desktop.webp" width="150" alt="KC 85/4"></a><br><sub>KC 85/4 · 1988</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/medley"><img src="spa/public/posters/medley/desktop.webp" width="150" alt="Interlisp Medley"></a><br><sub>Interlisp Medley · 1988</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/samcoupe"><img src="spa/public/posters/samcoupe/desktop.webp" width="150" alt="SAM Coupé"></a><br><sub>SAM Coupé · 1989</sub></td>
@@ -304,6 +305,7 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
+
 
 
 
