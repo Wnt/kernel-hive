@@ -239,6 +239,7 @@ by its kind or year is an estimate, and so are its numbers.
 
 The makers: Trackers-World.NET (Denise), Andrés del Campo (RetroDriveSounds), Shiru (Flopster), Marco Bortolin
 (IBMulator), and on Wikimedia Commons Morn, Darklanlan, TheDragonFire300, AlepouTheFox, Malenki and Eib. The pieces are cut,
-levelled, high-pass filtered and looped. A kit keeps the licence of its recording.
+levelled, high-pass filtered and looped. A kit keeps the licence of its recording
+([NOTICE.md](../../spa/src/museum/drives/kits/NOTICE.md), beside the sounds). A new kit gets a row there too.
 
 Not used: the sounds of 86Box (no clear licence) and `MaverickUK/HDDSynth_Samples` (nine good hard disks, no licence).
