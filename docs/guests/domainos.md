@@ -98,8 +98,9 @@ press and the upper one needs Shift: F1 is CMD and Shift+F1 opens a SHELL, F11 i
 EXIT. `mame-apollo-kbd-mouse-keys.patch` gives the emulator what it had no field
 for, and the keymap puts it on scancodes no PC key uses: F0 to F9 on `0x64` to
 `0x6d`, DELETE on `0x6e`. The number pad types digits. Seen on the picture: the pad,
-its Enter, DELETE, and `` \ | ` ~ ' " ! @ # ^ : [ ] ``. F0 to F9 have not been seen
-to do anything yet. `0x2b` is now the backslash key; before, it typed `#` and `'`.
+its Enter, DELETE, and `` \ | ` ~ ' " ! @ # ^ : [ ] ``. F0 to F9 do nothing until the
+Display Manager is told what they mean: after `kd f1 es 'one' ke` F1 typed `one`, and
+F9 likewise. `0x2b` is now the backslash key; before, it typed `#` and `'`.
 
 MAME names Backspace, Tab and Return all `"Unnamed Key"` on this driver, so
 the daemon's name-only KEY lookup sent Backspace for every Enter — fixed by
