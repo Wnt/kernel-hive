@@ -251,6 +251,14 @@
       "nick": "blade1000",
       "client": "gaim0599",
       "onboarded": true
+    },
+    {
+      "station": "octane",
+      "uin": "63000",
+      "nick": "octane",
+      "client": "gaim064",
+      "ssiContacts": "bot",
+      "onboarded": true
     }
   ]
 }

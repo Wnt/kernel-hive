@@ -5,6 +5,7 @@ IRIX 6.5.30 and SGI's own Octane demos. The 3D hall has its exact model.
 
 - Slot / UDP: `239` / `54239`; the display number `:239` is a label, there is no X server. Container uid base 3145728
 - What runs here: the Octane's own build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
+- Network: the retronet at `10.99.0.202`, for the web, ICQ and printing: [`STATION-octane.md`](../lab/retronet/STATION-octane.md)
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine, under a second; a start is a new process that restores the same snapshot
 - Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
@@ -29,11 +30,13 @@ The pointer is exact only after a restore: in a cold boot Iris takes the first c
 
 ## The disk
 
-`/data/vms/streamhost/assets/octane/disk/irix6530-octane.raw`, 8 GiB with holes (2.1 GB), its sha256 in the tile script. It is the
+`/data/vms/streamhost/assets/octane/disk/irix6530-octane-rn.raw`, 8 GiB with holes (2.2 GB), its sha256 in the tile script. It is the
 public IRIX 6.5.30 disk image for the Octane with games, with "OCTANE Demos 1.3" installed (`inst`, `set rulesoverride on`) and
 changed by `scripts/octane/guest`: `guest-setup.sh` logs `demos` in, switches off services, stops the screen saver and removes
 compilers and other bulk; `guest-setup-2.sh` puts seven demos on the desktop and removes those that lack a library or want a web
-browser. The image itself is not in this repo.
+browser. A second pass put it on the retronet: `retronet-bake.sh`, `icq-bake.sh`, a cold boot, `retronet-finish.sh`. The image is not in
+this repo: it holds the station's ICQ password too. The disk from before the retronet is `irix6530-octane.raw` (`8153a500…58a6d`); it
+needs `IRIS_NET=off` and its own golden.
 
 `guest-setup.sh` removes nothing under `/usr/lib32/internal`: the desktop needs those libraries.
 
@@ -43,7 +46,7 @@ The disk is raw, not a CHD: a snapshot carries the overlay of a raw disk, but no
 
 As on [`o2`](o2.md): a snapshot names the host architecture and the binary, so it is made on labhost, and again after every new
 binary. Start the launcher in a sandbox with `IRIS_STATE=` and `IRIS_STATE_RW=1`, wait for the desktop and for the recompiler to
-finish, park the pointer and send `SAVEST golden`. `state/jit` keeps the recompiled code between runs.
+finish, with Gaim signed in and nothing else open, park the pointer and send `SAVEST golden`. `state/jit` keeps the recompiled code between runs.
 
 Then run the demos for some minutes with the store writable (one start with `IRIS_STATE_RW=1`): until their code is in `state/jit`,
 the compiler takes up to half of the two cores.
