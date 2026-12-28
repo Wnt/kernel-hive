@@ -21,8 +21,9 @@ export interface Status {
 }
 type Port = Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'>;
 const LOG_LINES = 4;
-/** Lines of the 716 that are kept, some pages, and the blank ones between two jobs. */
-const [KEPT, BLANK] = [300, 3];
+/** Lines of the 716 that are kept, some pages. After a job the operator moves the paper on by the blank ones, until what
+ *  is printed comes out from under the hood. */
+const [KEPT, BLANK] = [300, 26];
 
 export class Computer {
   private worker: Port | null = null;
@@ -60,8 +61,10 @@ export class Computer {
   private print(log: string[]) {
     if (log.length <= this.heard) return;
     const fresh = log.slice(this.heard);
-    if (!this.heard && this.paper.length) fresh.unshift(...Array.from({ length: BLANK }, () => ''));
     this.heard = log.length;
+    this.feed(fresh);
+  }
+  private feed(fresh: string[]) {
     this.lines += fresh.length;
     this.paper = [...this.paper, ...fresh].slice(-KEPT);
     this.set({ paper: this.paper.join('\n') });
@@ -126,6 +129,7 @@ export class Computer {
       return;
     }
     const job = this.status.job!;
+    this.feed(Array.from({ length: BLANK }, () => ''));
     this.set({
       phase: 'between', seconds, log,
       listing: { id: `${Date.now().toString(36)}-${told.run}`, name: job.name, text: told.listing, end: told.end, own: job.own === true },

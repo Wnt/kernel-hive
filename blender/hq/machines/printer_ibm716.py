@@ -71,10 +71,10 @@ def build(a, arts):
     m = materials(a)
     got = pieces(m, arts)
     sheet = got.pop("paper")
-    groups = {"printer": [o for obs in got.values() for o in obs], "paper": sheet}
-    return {
-        "groups": groups, "controls": kit.gather(groups, about), "ground": paint(m["ground"]), "far": lambda: far(m), "far_size": 1024,
-        "ao_size": {"printer": (2048, 2048), "paper": (256, 256)}, "under": 84,
+    groups = {"printer": [o for obs in got.values() for o in obs]}
+    return {  # the hall prints on the sheet, so it is made like a screen: its picture lies in the first set of coordinates
+        "groups": groups, "glass": sheet[0], "controls": kit.gather(groups, about), "ground": paint(m["ground"]), "far": lambda: far(m), "far_size": 1024,
+        "ao_size": {"printer": (2048, 2048)}, "under": 84,
     }  # fmt: skip
 
 
@@ -86,4 +86,6 @@ def far(m):
 def open_kit(a, arts):
     from machines import printer_ibm716_open
 
-    return printer_ibm716_open.kit(a, arts, openable.closed(build(a, arts), "printer", "paper"))
+    made = build(a, arts)
+    made["groups"]["paper"] = [made.pop("glass")]  # a part like any other here
+    return printer_ibm716_open.kit(a, arts, openable.closed(made, "printer", "paper"))
