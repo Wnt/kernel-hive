@@ -20,7 +20,6 @@ const OLD = new Set<string>([
   'kc854',
   'lisa',
   'macsys1',
-  'msx2',
   'mvs38',
   'ninefront',
   'sculpt',
