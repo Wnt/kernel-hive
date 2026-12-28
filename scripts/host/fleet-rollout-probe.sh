@@ -9,7 +9,8 @@
 #
 #   fleet-rollout-probe.sh state              one JSON doc for the WHOLE fleet:
 #                                             unit states, guest run/pause state,
-#                                             session activity, kh-claim registry
+#                                             session activity or a fresh wake lease
+#                                             (a fax, a printing), kh-claim registry
 #   fleet-rollout-probe.sh state <tile>...    the same for named tiles only, plus
 #                                             the daemon-readiness fact (its own
 #                                             `LISTENING udp/ ... tile=<t>` line
@@ -68,7 +69,7 @@ case "$MODE" in
 esac
 
 exec python3 - "$MODE" "$@" <<'PY'
-import json, os, subprocess, sys, threading
+import json, os, subprocess, sys, threading, time
 
 sys.path.insert(0, "/usr/local/lib/labctl")
 from common import is_shm_tile, is_x11_tile, load_matrix, pause_pidfile, proc_stopped, shm_path  # noqa: E402
@@ -139,6 +140,14 @@ def session_activity(name):
             return busy
     except OSError:
         return None
+
+
+def at_work(name, wake="/run/streamhost/wake"):
+    """Does something hold its wake lease: a fax call, a printing, a driver? It is as busy as with a visitor."""
+    try:
+        return time.time() - os.stat("%s/%s.lease" % (wake, name)).st_mtime < 90  # LEASE_TTL of idle.rs
+    except OSError:
+        return False
 
 
 def busy_from(newest_first):
@@ -222,7 +231,7 @@ def cmd_state(only):
         }
         if conf is not None and unit.get("active") == "active":
             row["guest"], row["paused"] = guest_state(name, conf)
-            row["busy"] = session_activity(name)
+            row["busy"] = at_work(name) or session_activity(name)
             if only:  # readiness costs a journal read per tile; only when asked
                 row["main_pid"], row["listening"] = readiness(name)
         tiles[name] = row

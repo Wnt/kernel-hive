@@ -1,0 +1,34 @@
+# /etc/systemd/system/kh-awake.service
+[Unit]
+Description=kernel-hive: a machine that prints stays awake until the paper is out
+Documentation=file:///data/kernel-hive/docs/lab/MACHINE-PRINTERS.md
+RequiresMountsFor=/data/kernel-hive /data/vms/streamhost
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# Root, as the leases are root's; of root's rights only the one to look into every directory.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/prints/awake.py
+Restart=always
+RestartSec=2
+UMask=0022
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_UNIX AF_INET
+NoNewPrivileges=yes
+ProtectSystem=strict
+# The stations' daemons make it too, whoever comes first.
+RuntimeDirectory=streamhost/wake
+RuntimeDirectoryPreserve=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/etc/kh -/etc/shadow -/root
+SystemCallFilter=@system-service
+MemoryMax=128M
+CPUQuota=20%
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

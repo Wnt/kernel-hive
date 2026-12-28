@@ -48,6 +48,16 @@ not trust. Bound every length, and allocate nothing by a number that comes from 
 
 A line that was printed over, after a return without a line feed, is laid together as one.
 
+## A machine that prints stays awake
+
+A visitor prints and leaves. A minute later the machine would be paused in the middle of the job.
+`kh-awake.service` (`scripts/prints/awake.py`) prevents it. It watches the files above, but not a
+console's log, and asks the HP printer whose jobs it receives, holds or prints. It holds the wake lease
+of those machines, and of the printer: no sleep, no idle reset, no restart by a fleet rollout. The
+lease ends 90 s after the last sign of printing. A job that hangs holds its machine for half an hour
+at the most. What a guest does before the first byte leaves it cannot be seen from outside; the
+minute of grace after the visitor covers it. `journalctl -u kh-awake` says who printed, and for how long.
+
 ## Four kinds of paper
 
 - **`roll`**: paper that runs out of a slot. The model has a mesh `paper`, `out` millimetres of it.
@@ -99,7 +109,7 @@ A station that is reset by `loadvm` keeps its emulator, and so its file. `SH_RES
 ## Try it
 
 `python3 -I scripts/prints/keeper.py --stations <folder> --out <folder>` runs against a clone's
-directory. `python3 -m unittest scripts/test_prints_keeper.py scripts/test_station_prints.py` are the tests.
+directory. `python3 -m unittest scripts/test_prints_keeper.py scripts/test_prints_awake.py scripts/test_station_prints.py` are the tests.
 On a new host, once: `useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-prints`,
 then `systemctl enable --now kh-prints`. A new source file needs `systemctl restart kh-prints`.
 On labhost: `journalctl -u kh-prints`, `ls /run/kh-prints/*`.

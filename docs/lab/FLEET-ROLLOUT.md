@@ -287,6 +287,9 @@ capture.
   whole token in a claim's name, session or purpose — because the two errors are
   not symmetric: over-skipping costs a deferred restart, under-skipping costs
   somebody's work.
+* **A station with a fresh wake lease**: it faxes or prints (`kh-phone`, `kh-awake`), or
+  somebody drives it. It counts as visited. Restarting one by hand? Look first:
+  `find /run/streamhost/wake -name '*.lease' -mmin -2`.
 * **A station with a visitor connected right now.** `--include-busy` overrides.
   Asked again right before each wave, because a roll outlasts the plan's check.
   A station whose journal does not answer is skipped too. The probe goes back as

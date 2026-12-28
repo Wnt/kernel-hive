@@ -277,6 +277,7 @@ box_sync_load_pairs() {
   for name in phone hotsync cray prints; do
     box_sync_add_pair "kh-$name-unit" "scripts/$name/kh-$name.service" "/etc/systemd/system/kh-$name.service" exact repo daemon-reload
   done
+  box_sync_add_pair kh-awake-unit scripts/prints/kh-awake.service /etc/systemd/system/kh-awake.service exact repo daemon-reload
   box_sync_add_pair solaris-cdrv streamhost/guest-agents/solaris/cdrv.py /root/cdrv.py exact repo
   box_sync_add_pair solaris-gexec streamhost/guest-agents/solaris/gexec.py /root/gexec.py exact repo
   box_sync_add_pair irix-irixexec streamhost/guest-agents/irix/irixexec.py /root/irixexec.py exact repo
@@ -285,8 +286,7 @@ box_sync_load_pairs() {
   box_sync_add_pair newsos-exec streamhost/guest-agents/newsos/newsosexec.py /root/newsosexec.py exact repo
   box_sync_add_pair qmp-hmp scripts/qmp_hmp.py /root/qmp_hmp.py exact repo
   box_sync_add_pair shmshot scripts/shmshot.py /root/shmshot.py exact repo
-  # Deployed with a real address baked in (same 2026-08-11 discovery as
-  # serve/gen-local-ca.sh): scrub keeps the live value on push.
+  # Deployed with a real address in it, like serve/gen-local-ca.sh: scrub keeps the live value on push.
   box_sync_add_pair mobile-netem scripts/dev/mobile-netem.sh /usr/local/bin/mobile-netem scrub repo
   box_sync_add_pair amiga-coldboot-watch scripts/coldboot/amiga-coldboot-watch.sh /usr/local/bin/amiga-coldboot-watch.sh exact repo
   box_sync_add_pair amiga-coldboot-unit streamhost/deploy/amiga-coldboot-watch.service /etc/systemd/system/amiga-coldboot-watch.service exact repo daemon-reload

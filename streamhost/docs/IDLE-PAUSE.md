@@ -180,6 +180,7 @@ The daemon writes the time of the last input as the mtime of
   which starts the guest from its golden. Nobody's input since then means no reset;
 * **input only.** A page left open does not keep a station. Input over QMP
   (`labctl`, `qmp-type.py`) is not seen, and a live wake lease withholds the reset;
+  a machine that faxes or prints has one (`kh-phone`, `kh-awake`);
 * **one station at a time**, 20 s apart, the longest unused first, and none while the
   host's CPU use is 80 % or more;
 * **a stopped or withdrawn station stays stopped**, and a paused one is paused again
