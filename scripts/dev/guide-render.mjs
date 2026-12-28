@@ -2,7 +2,7 @@
 //     NODE_PATH=<dir with @napi-rs/canvas> node scripts/dev/guide-render.mjs <out dir> <station|file.json> ...
 // It runs the page's own drawing code (spa/src/museum/hall/manualPage.ts), so what does
 // not fit here does not fit in the hall. Says how large each page's letters came out:
-// under 34 the page has too many words (docs/lab/PAPER-GUIDES.md).
+// under 34, or 40 on the first page, there are too many words (docs/lab/PAPER-GUIDES.md).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire, registerHooks } from 'node:module';
 import { basename, dirname, join } from 'node:path';
@@ -38,7 +38,6 @@ const { drawManual } = await import(join(museum, 'hall/manualPage.ts'));
 const [out, ...guides] = process.argv.slice(2);
 if (!guides.length) throw new Error('usage: guide-render.mjs <out dir> <station|file.json> ...');
 mkdirSync(out, { recursive: true });
-const LEAST = 34;
 let bad = 0;
 for (const guide of guides) {
   const manual = JSON.parse(readFileSync(guide.endsWith('.json') ? guide : join(museum, `manuals/${guide}.json`), 'utf8'));
@@ -47,8 +46,9 @@ for (const guide of guides) {
     const canvas = drawManual(manual, i, '#9b3a37', 700);
     const path = join(out, `${basename(guide, '.json')}-${i + 1}.png`);
     writeFileSync(path, canvas.toBuffer('image/png'));
-    if (letters < LEAST) bad += 1;
-    console.log(path, `letters ${letters}${letters < LEAST ? '  TOO MANY WORDS' : ''}`);
+    const small = letters < (i ? 34 : 40);
+    if (small) bad += 1;
+    console.log(path, `letters ${letters}${small ? '  TOO MANY WORDS' : ''}`);
   });
 }
 process.exitCode = bad ? 1 : 0;

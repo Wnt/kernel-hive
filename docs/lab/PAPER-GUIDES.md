@@ -9,7 +9,7 @@ may never have seen anything like it, and is standing up. Each guide is
 **Page 1** says how one talks to this machine, and then lets the reader succeed at one small thing.
 
 1. `heading`: always **What you see**.
-2. One `p` of at most 45 words: what is on the screen right now, and how one gives this machine
+2. One `p` of about 25 words, at most 40: what is on the screen right now, and how one gives this machine
    an order (type a line and press Enter; click a picture; fill in a form).
 3. A `task` and its steps: the smallest thing that gives a visible answer, in under a minute.
 4. A `note` that begins **Stuck?** and tells one way out that always works. It is the only place for it.
@@ -72,7 +72,8 @@ you are done. A step that cannot be tried is not printed.
     NODE_PATH=<dir with @napi-rs/canvas> node scripts/dev/guide-render.mjs <out dir> star
 
 draws the pages without a browser and fails when a page has so many words that its letters
-come out small. Beside a machine in use a page is about 450 pixels wide, so this matters.
+come out small: 34 at least, and 40 on the first page, the one everybody reads. The largest is 42.
+Beside a machine in use a page is about 450 pixels wide, so this matters.
 `spa/src/museum/manuals.test.ts` keeps the limits above.
 
 ## The review

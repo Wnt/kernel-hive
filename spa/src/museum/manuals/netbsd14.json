@@ -6,7 +6,7 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "A blue desktop with a clock, a calculator and four white windows. A window takes what you type while the mouse pointer is in it. A click on its green title bar lays it on top."
+          "p": "A blue desktop with four white windows. A window takes what you type while the mouse pointer is in it."
         },
         {
           "task": "Talk to HiveBot"
@@ -23,10 +23,10 @@
           ]
         },
         {
-          "done": "Your line stands in the window. Some seconds later a new blue line that begins with HiveBot comes below it. Other lines may pass between."
+          "done": "Your line stands in the window. Some seconds later a blue line that begins with HiveBot comes below."
         },
         {
-          "note": "Stuck? Backspace takes a wrong letter away. HiveBot must be spelled with a large H and a large B."
+          "note": "Stuck? Is a window hidden? Click its green title bar."
         }
       ]
     },

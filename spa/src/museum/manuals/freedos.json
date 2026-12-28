@@ -5,15 +5,15 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A list of programs, each with a number or a letter before it. Press that one key and the program starts. When you leave a program, the list comes back." },
+        { "p": "A list of programs, each with a number or a letter. Press that one key." },
         { "task": "Play Commander Keen" },
         { "steps": [
-          "Press 5. When the big title comes, press the space bar, then Enter. A map opens.",
-          "Walk with the arrow keys: a little down, then right, onto the blue city.",
-          "Press Ctrl. You are inside, and now Ctrl jumps. Nothing? Walk closer."
+          "Press 5. At the big title press the space bar, then Enter. A map opens.",
+          "Walk with the arrow keys, down a little, then right, onto the blue city.",
+          "Press Ctrl. You are inside, and now Ctrl jumps."
         ] },
-        { "done": "Walk to the right and jump for the red lollipops." },
-        { "note": "Stuck? In Keen, press Esc, then D. The list comes back. On a Mac, let go of the arrow keys before you press Ctrl." }
+        { "done": "Go right and jump for the red lollipops." },
+        { "note": "Stuck? Press Esc, then D: the list comes back. On a Mac, let go of the arrow keys before Ctrl." }
       ]
     },
     {

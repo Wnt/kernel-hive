@@ -5,15 +5,15 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Black letters on white. Ready and a blinking square mean that the computer waits: you type a line and press Enter, and it answers. Letters become capitals by themselves. Type signs as on your own keyboard." },
+        { "p": "Ready and a blinking square mean that the computer waits. Type signs as on your own keyboard." },
         { "task": "Make it go zap" },
         { "steps": [
-          "Turn up the sound of your own phone or computer.",
+          "Turn up your own sound.",
           "Type ZAP and press Enter. Backspace rubs out a wrong letter.",
           "Do the same with PING, then SHOOT, then EXPLODE."
         ] },
-        { "done": "You hear each noise, and Ready comes back. Silent? Click the screen once and try again." },
-        { "note": "Stuck? Hold Ctrl and press C, which stops a program. Then type TEXT:CLS and press Enter: the screen is empty, with Ready at the top." }
+        { "done": "You hear each noise, and Ready comes back." },
+        { "note": "Stuck? Hold Ctrl and press C, which stops a program. Then type TEXT:CLS and press Enter: the screen is empty." }
       ]
     },
     {

@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A blue desk with small pictures. Each is a program. To start one, point at it with the mouse and press the left button twice, quickly: a double-click. The large window shows a page of the web of 1997." },
+        { "p": "A blue desk with small pictures. A double-click on a picture starts its program. The large window shows a page of the web of 1997." },
         { "task": "Turn the pages of the web" },
         { "steps": [
           "Click the blue word Employment, under CORPORATE INFO. Another page comes.",

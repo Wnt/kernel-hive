@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A white screen with a small black K. It means that the next key gives a whole word: one press on P writes PRINT. After that the K is an L, and the keys give single letters." },
+        { "p": "A small black K means that the next key gives a whole word: P writes PRINT. After that the K is an L, and the keys give single letters." },
         { "task": "Let it count" },
         { "steps": [
           "Press P once. PRINT appears.",

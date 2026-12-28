@@ -6,7 +6,7 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "Two small ships and a star between them, on a round screen. This is the game Spacewar! The star pulls the ships in: in about eight seconds they are gone. A moment later the next round begins by itself."
+          "p": "The game Spacewar!: two small ships and a star that pulls them in. After some eight seconds the next round begins."
         },
         {
           "task": "Fly the upper ship"
@@ -15,14 +15,14 @@
           "steps": [
             "As a round begins, hold D for a second. The ship turns.",
             "Hold W for a second. Its engine pushes it the way it points.",
-            "Press S. A dot of light flies ahead of the ship: a torpedo."
+            "Press S. A dot flies ahead of the ship: a torpedo."
           ]
         },
         {
-          "done": "The ship turns, its engine pushes it, and each press of S sends another dot."
+          "done": "The ship turns and moves, and each S sends a dot."
         },
         {
-          "note": "Stuck? Press F1 on your keyboard. The machine reads the tape again, and the game begins anew."
+          "note": "Stuck? Press F1 on your keyboard. The game begins anew."
         }
       ]
     },

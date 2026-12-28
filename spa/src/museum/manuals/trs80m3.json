@@ -5,15 +5,15 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A list of sixteen programs, each with a number. YOUR CHOICE? asks for one: you type its number and press Enter. After a few seconds the program starts." },
+        { "p": "A list of sixteen programs. To start one, type its number and press Enter." },
         { "task": "Let the demon dance" },
         { "steps": [
-          "No list on the screen? Press F10. Type 7, press Enter, and wait for MENU FOR DANCING DEMON.",
-          "Press 6, without Enter. It asks for the speed: press Enter.",
-          "It asks for the number of performances: press Enter again."
+          "Type 7, press Enter, and wait for MENU FOR DANCING DEMON.",
+          "Press 6. It asks for the speed: press Enter.",
+          "It asks how many performances: press Enter."
         ] },
-        { "done": "The demon dances on his stage to music. Silent? Turn up the sound of your own phone or computer." },
-        { "note": "Stuck? Press F10 (on some laptops Fn and F10). It is the machine's orange reset button: after a few seconds the list is back." }
+        { "done": "The demon dances to music. Silent? Turn up your own sound." },
+        { "note": "Stuck, or no list? Press F10 (on some laptops Fn and F10). After a few seconds the list is back." }
       ]
     },
     {

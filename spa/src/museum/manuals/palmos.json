@@ -5,12 +5,12 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Twelve pictures, one for each program. Your mouse is the pen: a click is a tap. The four round buttons below open the four programs used most." },
+        { "p": "Twelve pictures, one for each program. Your mouse is the pen: a click is a tap. The four round buttons below open programs too." },
         { "task": "Write a memo" },
         { "steps": [
           "Press the round button at the far right, or F4 on your keyboard. Memo Pad opens.",
           "Tap New.",
-          "Tap abc, at the lower left of the framed field under the screen. A small keyboard opens.",
+          "Tap abc, at the lower left under the screen. A small keyboard opens.",
           "Tap the letters of Hello.",
           "Tap Done, and Done once more."
         ] },
@@ -47,7 +47,7 @@
     {
       "heading": "Send a memo to the PC",
       "blocks": [
-        { "p": "The cradle is joined by a cable to The PalmPilot's PC. One button makes both hold the same." },
+        { "p": "The cradle is joined by a cable to the PalmPilot's PC. One button makes both hold the same." },
         { "steps": [
           "Write a memo, as page 1 tells. Leave Memo Pad open.",
           "Press the button with two arrows on the cradle, or F9 on your keyboard.",
