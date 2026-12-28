@@ -49,6 +49,8 @@ Say what this machine was for, or what one can do with it now.
   what is left out: a night at General Motors, half a minute's wait for a word processor, one computer shared in shifts.
 - Say early what the thing is, in passing if need be. A name nobody has explained yet stops the reader.
 - Tell a few things at length. Many short facts in a row are a list, however well each is put.
+- Take out every sentence nobody would miss: what the picture or its caption shows already, what was said a line
+  earlier, a lead-in such as "People did use it". Then look once more.
 - Good material is about people, money, time, a mishap, or something that can be seen on the screen.
 - Let the machine decide the order. Two notes that open or end the same way are one too many.
 - End when the last fact is told.
@@ -56,6 +58,12 @@ Say what this machine was for, or what one can do with it now.
 - Backticks and other code marks are not drawn on the page: they would show as they are.
 - What to press is on the paper guide. The note may explain what one sees and why it is slow.
 - Say so when we do not know, or when something does not work here.
+
+## Pages about the museum, such as /about
+
+What the visitor needs to know or we have to say, once, in the fewest words. No reasons, no reassurance, no lists of
+examples. `/about` is under 200 words; its promises (nothing out of the machines, what is counted, 400 days, the contact
+for rights holders) must stay true and may be shortened but not dropped.
 
 ## What gives a model away
 

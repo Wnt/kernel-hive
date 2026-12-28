@@ -26,6 +26,6 @@ Apollo Computer, in Massachusetts, made computers for engineers, normally one pe
 
 The model you see here came out in 1988. With a disk and a 19-inch colour screen it cost from about 20,000 dollars.
 
-The Apollos in an office were on the same network, and each had a name. If Tom had a drawing on his computer that you needed, you opened it from your own desk as you would open any file, but with the name of his computer in front. There is nobody to borrow from here, as this is the only Apollo on its network.
+The Apollos in an office were on the same network, and each had a name. If Tom had a drawing on his computer that you needed, you opened it from your own desk as you would open any file, but with the name of his computer in front. This one is alone on its network.
 
-You will have to manage without a mouse. The real machine had one, but the museum hasn't got it to work, so everything is done from the keyboard. The windows are called pads. A pad keeps everything its program has written, so until you close it you can scroll back to the very first line.
+The real machine had a mouse too, but the museum hasn't got it to work, so here you use the keyboard. The windows are called pads. A pad keeps everything its program has written, so until you close it you can scroll back to the very first line.

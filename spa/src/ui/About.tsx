@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useReleaseNotes } from '../data/releaseNotes';
-import { useSession } from '../data/SessionContext';
 import { posterFor } from '../data/posterIndex';
 import { releaseWeekViews, type WeekView } from './releaseNotesView';
 import { parseMarkup, plainText, stationPath, type MarkupToken } from './releaseNotesMarkup';
@@ -122,7 +121,6 @@ function ReleaseNotes() {
 }
 
 export function About() {
-  const guest = useSession().role === 'guest';
   const { hash } = useLocation();
   // The browser looked for the heading before this page was drawn.
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash]);
@@ -131,58 +129,33 @@ export function About() {
       <div className="about-inner">
         <h2 className="about-title">About Kernel Hive</h2>
         <p className="about-lede">
-          Kernel Hive is a museum of old computers that you can use. Most of them are from the 1960s to
-          the 2000s, and a few are newer. Each one runs its original software in an emulator, a program
-          that imitates the old computer. Nearly all of them run on a single server, which sends the
-          picture to your browser and takes your key presses and clicks back to the machine. {guest
-            ? 'The museum is open to everyone, and you do not need an account.'
-            : 'You are signed in with a passkey.'}
+          Kernel Hive is a museum of old computers that you can use in your browser. Each one runs its
+          original software in an emulator, a program that imitates the old computer. The code is{' '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">on GitHub</a>, and{' '}
+          <Link to="/fleet">all the machines are in this table</Link>.
         </p>
         <p className="about-lede">
-          Kernel Hive is a private hobby. Its code is{' '}
-          <a href={REPO_URL} target="_blank" rel="noreferrer">on GitHub</a>, and there is{' '}
-          <Link to="/fleet">a table of all the machines</Link> and the emulators they run on.
+          The museum is a private hobby. It is free, has no paid advertising and is not connected with
+          the makers of the machines. Names and trademarks belong to their owners.
         </p>
-
-        <h2 className="about-title about-title--notes">Free and independent</h2>
         <p className="about-lede">
-          The museum is free to visit, carries no paid advertising and sells nothing. The old
-          advertisements beside some of the machines are there as history. The museum is not
-          affiliated with, endorsed by or sponsored by the makers of the systems and machines it
-          shows. Their names and trademarks belong to their owners and are used only to say what each
-          exhibit is.
+          Nothing can be copied out of the machines, except pages sent to the museum&rsquo;s printer,
+          which you can save as pictures.
         </p>
 
-        <h2 className="about-title">Programs and files stay here</h2>
+        <h2 className="about-title" id="counting">What is counted</h2>
         <p className="about-lede">
-          There are no programs, disk images or ROMs to download, and you cannot copy a file from a
-          machine to your own computer. The machines are not connected to the internet either. The
-          only thing you can save is a page that you have printed or faxed to the museum&rsquo;s
-          printer. You get it as a picture.
+          The museum counts where visitors come from and what they open and use, but not what they
+          type, print, fax or write. It keeps no names, and no internet address with the visit. A
+          cookie tells visitors apart for a week. The numbers are not given to anyone and are deleted
+          after 400 days.
         </p>
 
-        <h2 className="about-title" id="counting">What the museum counts</h2>
+        <h2 className="about-title" id="contact">Contact</h2>
         <p className="about-lede">
-          To see what is worth building, the museum counts what visitors do. The statistics show
-          which site or link people came from, their country and kind of device, how long they
-          stayed, and which rooms, cards and machines they opened. They also show how many clicks
-          and key presses a machine got, and when somebody printed a page, sent a fax, opened one of
-          the old web pages kept here or wrote to the chatbot.
-        </p>
-        <p className="about-lede">
-          What you type, print, fax or write is not in the statistics. They contain no names, and
-          your internet address is not kept with your visit. A cookie that lasts a week tells one
-          visitor from another. The statistics stay on the museum&rsquo;s own computer, they are not
-          given to any company, and they are deleted after 400 days.
-        </p>
-
-        <h2 className="about-title" id="contact">Contact and rights holders</h2>
-        <p className="about-lede">
-          Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something
-          shown here and want it corrected or removed, please say which machine, text or picture it
-          is, what rights you hold and how to reach you. A machine can be taken out of use at once.
-          If a request looks justified, the machine is closed first and the matter looked into after
-          that.
+          <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you hold the rights to something here and want
+          it corrected or removed, say what it is and what rights you hold. A machine can be closed at
+          once.
         </p>
 
         <h2 className="about-title about-title--notes">Release notes</h2>
