@@ -1,98 +1,57 @@
 {
   "title": "Amstrad CPC 6128",
-  "subtitle": "Locomotive BASIC 1.1, 1985",
+  "subtitle": "Computer, screen and disc drive in one box, 1985",
   "pages": [
     {
-      "heading": "Write or draw",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The disc in the drive holds Protext, a word processor, and The Advanced OCP Art Studio, a drawing program. Type one of these and press Enter. Loading takes about half a minute."
-        },
-        {
-          "type": [
-            "RUN\"PROTEXT",
-            "RUN\"STUDIO"
-          ]
-        },
-        {
-          "p": "Protext: press Esc and type your text. Esc goes back to the command line."
-        },
-        {
-          "p": "Art Studio: the arrow keys move the pointer and Space is its button. Open Shapes with Space, then Space on Rectangles. Space sets the first corner; move, and Space sets the opposite one."
-        },
-        {
-          "note": "Ctrl+H in Protext shows the keys."
-        }
+        { "p": "Yellow letters on blue. Ready and a square mean that the computer waits: you type a line and press Enter, and it answers below. Capitals or small letters, both are right. Type signs as on your own keyboard." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+        ] },
+        { "done": "The number 4 stands under your line, and then Ready again." },
+        { "note": "Stuck? Press Esc twice, which stops a program. Then press Enter. Two yellow bars on the screen? Page 3 tells how to leave." }
       ]
     },
     {
-      "heading": "Ready",
+      "heading": "Colour the border",
       "blocks": [
-        {
-          "p": "Ready means the computer waits for you. Type a line and press Enter. Every key gives what is printed on it. Try these one at a time:"
-        },
-        {
-          "type": [
-            "PRINT 2+2",
-            "BORDER 6",
-            "SOUND 1,100,50",
-            "MODE 0"
-          ]
-        },
-        {
-          "p": "The frame turns bright red, the speaker beeps, and the letters become twice as wide."
-        },
-        {
-          "keys": [
-            [
-              "Esc",
-              "Pauses; a second Esc stops"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "MODE 1",
-              "The normal screen again"
-            ],
-            [
-              "BORDER 1",
-              "The blue frame again"
-            ],
-            [
-              "NEW",
-              "Forgets the program"
-            ]
-          ]
-        }
+        { "p": "Type signs as on your own keyboard." },
+        { "steps": [
+          "Press Esc twice, then Enter.",
+          "Type the line below and press Enter.",
+          "Type it again with another number from 0 to 26."
+        ] },
+        { "type": ["BORDER 6"] },
+        { "done": "With 6, the border around the screen is bright red." },
+        { "note": "BORDER 1 brings the blue border back." }
       ]
     },
     {
-      "heading": "String art",
+      "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "Numbered lines are kept as a program. Type RUN to start it."
-        },
-        {
-          "type": [
-            "20 MODE 0:BORDER 0:INK 0,0:INK 5,13",
-            "30 FOR I=0 TO 20",
-            "40 X=I*32:Y=I*20:C=I MOD 13+1",
-            "50 MOVE 0,400-Y:DRAW X,0,C",
-            "60 MOVE 0,Y:DRAW X,400,C",
-            "70 MOVE 640,400-Y:DRAW 640-X,0,C",
-            "80 MOVE 640,Y:DRAW 640-X,400,C",
-            "90 NEXT",
-            "RUN"
-          ]
-        },
-        {
-          "p": "Straight lines bend into curves in every corner. MODE 1 and LIST show your program again."
-        },
-        {
-          "note": "Syntax error in 40? Type line 40 again; it replaces the old one."
-        }
+        { "p": "The disc holds Protext, a program for writing." },
+        { "steps": [
+          "Press Esc twice, then Enter.",
+          "Type RUN\"PROTEXT and press Enter. Wait half a minute, until two yellow bars stand on the screen.",
+          "Press Esc once: the square jumps to the top. Type your letter."
+        ] },
+        { "done": "Your words stand under the first yellow bar. To leave, press Esc, type BASIC and press Enter." }
+      ]
+    },
+    {
+      "heading": "Draw with straight lines",
+      "blocks": [
+        { "p": "Type signs as on your own keyboard." },
+        { "steps": [
+          "Press Esc twice, then Enter. Type NEW and press Enter.",
+          "Type the lines below. Press Enter after each one."
+        ] },
+        { "type": ["10 MODE 0:BORDER 0:INK 0,0:INK 5,13", "20 FOR I=0 TO 20", "30 X=I*32:Y=I*20:C=I MOD 13+1", "40 MOVE 0,400-Y:DRAW X,0,C", "50 MOVE 640,Y:DRAW 640-X,400,C", "60 NEXT", "RUN"] },
+        { "done": "Straight lines in many colours form two curves, at the bottom left and the top right." },
+        { "note": "Does it say Syntax error in 30? Press Esc, type line 30 again, then RUN." },
+        { "note": "To have the blue screen back, type MODE 1:BORDER 1:INK 0,1 and press Enter." }
       ]
     }
   ]

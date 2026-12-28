@@ -1,179 +1,71 @@
 {
   "title": "FreeDOS 1.3",
-  "subtitle": "A free DOS, full of 1990s games",
+  "subtitle": "A free DOS with games of the 1990s",
   "pages": [
     {
-      "heading": "Pick a game",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "Press one key from the menu; no Enter. The menu returns when you leave a game."
-        },
-        {
-          "keys": [
-            [
-              "1",
-              "Doom"
-            ],
-            [
-              "2",
-              "Freedoom"
-            ],
-            [
-              "3",
-              "Duke Nukem 3D"
-            ],
-            [
-              "4",
-              "Quake"
-            ],
-            [
-              "5",
-              "Commander Keen 1"
-            ],
-            [
-              "6",
-              "Cosmo's Cosmic Adventure"
-            ],
-            [
-              "7",
-              "Jill of the Jungle"
-            ],
-            [
-              "A",
-              "Arachne, a web browser"
-            ],
-            [
-              "F",
-              "Fax"
-            ],
-            [
-              "C",
-              "The command prompt"
-            ]
-          ]
-        },
-        {
-          "note": "To leave a game press Esc. Doom, Duke and Quake show a menu with Quit in it; Cosmo and Keen ask at once. In Jill, press Q. In Arachne, Alt+X leaves."
-        }
+        { "p": "A list of programs, each with a number or a letter before it. Press that one key and the program starts. When you leave a program, the list comes back." },
+        { "task": "Play Commander Keen" },
+        { "steps": [
+          "Press 5. When the big title comes, press the space bar, then Enter. A map opens.",
+          "Walk with the arrow keys: a little down, then right, onto the blue city.",
+          "Press Ctrl. You are inside, and now Ctrl jumps. Nothing? Walk closer."
+        ] },
+        { "done": "Walk to the right and jump for the red lollipops." },
+        { "note": "Stuck? In Keen, press Esc, then D. The list comes back. On a Mac, let go of the arrow keys before you press Ctrl." }
       ]
     },
     {
-      "heading": "Write and paint",
+      "heading": "Play Doom",
       "blocks": [
-        {
-          "p": "This PC could do more than play. Press W at the menu for Microsoft Word 5.5, and write on the blue page."
-        },
-        {
-          "keys": [
-            [
-              "Alt+F",
-              "The File menu; Esc closes it"
-            ],
-            [
-              "Alt+F4",
-              "Leaves Word; N if you will not save"
-            ]
-          ]
-        },
-        {
-          "p": "Press P at the menu for Deluxe Paint II. Hold the mouse button and draw. The tools stand on the right, the colours below them."
-        },
-        {
-          "keys": [
-            [
-              "Shift+Q",
-              "Leaves; N if you will not save"
-            ]
-          ]
-        }
+        { "p": "Begin at the list of programs." },
+        { "steps": [
+          "Press 1 and wait for the title picture.",
+          "Press Esc, then Enter three times. You stand in a hall.",
+          "Walk and turn with the arrow keys. Ctrl shoots.",
+          "To leave, press Esc, then the Up arrow, then Enter, then Y."
+        ] },
+        { "done": "The list of programs is back." }
       ]
     },
     {
-      "heading": "Doom in a minute, and DOS itself",
+      "heading": "Paint a picture",
       "blocks": [
-        {
-          "keys": [
-            [
-              "Arrow keys",
-              "Walk and turn"
-            ],
-            [
-              "Ctrl",
-              "Shoot"
-            ],
-            [
-              "Space",
-              "Open doors, press switches"
-            ],
-            [
-              "Shift",
-              "Run"
-            ],
-            [
-              "1 to 7",
-              "Change weapon"
-            ],
-            [
-              "Tab",
-              "The map"
-            ],
-            [
-              "Esc",
-              "Menu"
-            ]
-          ]
-        },
-        {
-          "p": "For DOS, press C at the menu. DIR lists the files, VER tells the version, and MENU brings the games back."
-        },
-        {
-          "type": [
-            "dir",
-            "ver",
-            "menu"
-          ]
-        },
-        {
-          "note": "If a listing runs too fast, add /p to stop at each page: dir /p"
-        }
+        { "p": "Begin at the list of programs." },
+        { "steps": [
+          "Press P. A white sheet opens.",
+          "Hold the left mouse button down and draw.",
+          "Click a colour at the bottom right, and draw again.",
+          "To leave, hold Shift and press Q. It asks Save changes before quitting? Press N."
+        ] },
+        { "done": "The list of programs is back." }
       ]
     },
     {
-      "heading": "Send a fax",
+      "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "This museum has a telephone exchange of its own, and this computer has a fax modem on it. It can call the other machines and the office printer, and nobody else."
-        },
-        {
-          "steps": [
-            "Press F at the menu.",
-            "Press the letter beside a name.",
-            "Type your letter. Press Enter after each line.",
-            "Press F6, then Enter. The fax goes at once and takes about a minute."
-          ]
-        },
-        {
-          "p": "This machine answers only while it waits. Its number is 555-0106."
-        },
-        {
-          "keys": [
-            [
-              "1",
-              "Wait for a fax"
-            ],
-            [
-              "2",
-              "Read the faxes that came"
-            ],
-            [
-              "0",
-              "Back to the games"
-            ]
-          ]
-        },
-        {
-          "note": "In a fax you read, Alt+S makes it smaller, the arrow keys move it, and Esc closes it."
-        }
+        { "p": "Begin at the list of programs." },
+        { "steps": [
+          "Press W. A blue page opens.",
+          "Type Dear museum, and go on as you like. Backspace takes away a wrong letter.",
+          "To leave, hold Alt and press F. Then press X, and N when it asks to save."
+        ] },
+        { "done": "The list of programs is back." }
+      ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        { "p": "Begin at the list of programs." },
+        { "steps": [
+          "Press F. A list of names comes. Press A, for HP Printer.",
+          "Type a short message. Press Enter at the end of each line.",
+          "Press F6 (on some laptops Fn and F6), then Enter. The call takes about a minute.",
+          "When it says Press any key to continue, press the space bar. Then press 0."
+        ] },
+        { "done": "The list of programs is back, and your fax lies in the tray of the big printer in this room." }
       ]
     }
   ]

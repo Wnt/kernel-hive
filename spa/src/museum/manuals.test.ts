@@ -10,7 +10,6 @@ const stations = Object.keys(guides);
 /** Guides written before docs/lab/PAPER-GUIDES.md that wait for their turn: this list only gets shorter. */
 const OLD = new Set<string>([
   'alpine',
-  'amstradcpc',
   'apple2e',
   'atari800xl',
   'atarist',
@@ -20,9 +19,7 @@ const OLD = new Set<string>([
   'cpm22',
   'datarover',
   'daybreak',
-  'dragon32',
   'fmtowns',
-  'freedos',
   'its',
   'kc854',
   'linux012',
@@ -40,7 +37,6 @@ const OLD = new Set<string>([
   'palmpc',
   'pdp11',
   'perq',
-  'riscos3',
   'sculpt',
   'svi328',
   'svi328cpm',

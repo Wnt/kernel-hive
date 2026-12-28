@@ -1,108 +1,59 @@
 {
   "title": "Dragon 32",
-  "subtitle": "Extended Color BASIC, 1982",
+  "subtitle": "The home computer from Wales, 1982",
   "pages": [
     {
-      "heading": "OK, says the Dragon",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The Dragon was made in Wales. OK means that it waits for you. All letters are capitals; Shift makes no difference. Enter ends a line."
-        },
-        {
-          "type": [
-            "PRINT 3*7",
-            "SOUND 200,10",
-            "PLAY \"CDEFGAB\"",
-            "CLS 3"
-          ]
-        },
-        {
-          "p": "Wait for OK before each line, or letters get lost. It counts, beeps, plays a scale and changes the colour of the screen. CLS alone makes it green again."
-        },
-        {
-          "keys": [
-            [
-              "End",
-              "BREAK: stops a program"
-            ],
-            [
-              "Left arrow",
-              "Rubs out"
-            ],
-            [
-              "Home",
-              "CLEAR: empties the screen"
-            ],
-            [
-              "LIST",
-              "Shows your program"
-            ],
-            [
-              "NEW",
-              "Forgets it"
-            ]
-          ]
-        },
-        {
-          "note": "?SN ERROR means a typing mistake. Type the line again."
-        }
+        { "p": "Dark letters on green. OK and a blinking square mean that the computer waits: you type a line and press Enter, and it answers below. All letters are capitals here. Type signs as on your own keyboard." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Type PRINT 2+2 and press Enter. The left arrow rubs out a wrong letter."
+        ] },
+        { "done": "The number 4 stands under your line, and then OK again." },
+        { "note": "Stuck? Hold End for a second, which stops a program. Then press Home, which empties the screen. On a Mac: Fn and the right arrow, Fn and the left arrow." }
       ]
     },
     {
-      "heading": "Circles in circles",
+      "heading": "Play a tune",
       "blocks": [
-        {
-          "p": "Graphics are part of this BASIC. Type the program, then RUN:"
-        },
-        {
-          "type": [
-            "10 PMODE 3,1",
-            "20 PCLS",
-            "30 SCREEN 1,0",
-            "40 FOR R=2 TO 90 STEP 4",
-            "50 CIRCLE(128,96),R,RND(4)",
-            "60 NEXT R",
-            "70 GOTO 40",
-            "RUN"
-          ]
-        },
-        {
-          "p": "Coloured rings open like a flower and change for ever. Hold End down for a second to stop; the text returns."
-        },
-        {
-          "p": "Now try STEP 1 in line 40, or one more number in line 50, which squeezes the circles:"
-        },
-        {
-          "type": [
-            "50 CIRCLE(128,96),R,RND(4),.5",
-            "RUN"
-          ]
-        }
+        { "p": "Turn up the sound of your own phone or computer. Type signs as on your own keyboard." },
+        { "steps": [
+          "Hold End for a second, then press Home. The screen is empty now.",
+          "Type the line below and press Enter.",
+          "Type it again with your own notes, from A to G, between the two \"."
+        ] },
+        { "type": ["PLAY \"CDEFGAB\""] },
+        { "done": "You hear the notes one after another, and then OK comes back." },
+        { "note": "ERROR? Type the line again. The left arrow rubs out a letter." }
       ]
     },
     {
-      "heading": "Write with Telewriter",
+      "heading": "Draw rings",
       "blocks": [
-        {
-          "p": "Telewriter is a word processor. Its cassette is already in the recorder."
-        },
-        {
-          "type": [
-            "CLOADM"
-          ]
-        },
-        {
-          "steps": [
-            "Wait about a minute until OK comes back.",
-            "Type EXEC, then Enter.",
-            "Press Enter once more: a menu opens.",
-            "Press C for CREATE. A white page opens.",
-            "Hold Shift and press 0 for small letters. Write."
-          ]
-        },
-        {
-          "note": "The Reset button brings BASIC back and rewinds the tape."
-        }
+        { "p": "The computer keeps numbered lines until you type RUN. Type signs as on your own keyboard." },
+        { "steps": [
+          "Hold End for a second, then press Home. The screen is empty now.",
+          "Type the lines below. Press Enter after each one."
+        ] },
+        { "type": ["NEW", "10 PMODE 3,1:PCLS:SCREEN 1,0", "20 FOR R=2 TO 90 STEP 4", "30 CIRCLE(128,96),R,RND(4)", "40 NEXT R:GOTO 20", "RUN"] },
+        { "done": "Coloured rings open one round the other, and change their colours for ever." },
+        { "keys": [["End", "Hold it for a second: the rings stop, and OK comes back"]] },
+        { "note": "Does it say ERROR IN 30? Type line 30 again, then RUN." }
+      ]
+    },
+    {
+      "heading": "Write a letter",
+      "blocks": [
+        { "p": "Do this page last: we found no way back from it. Type signs as on your own keyboard." },
+        { "steps": [
+          "Hold End for a second, then press Home. The screen is empty now.",
+          "Type CLOADM and press Enter. Wait about a minute, until F TELE/G and then OK appear.",
+          "Type EXEC and press Enter. Press Enter once more: a list opens, with CREATE at the top.",
+          "Press C. A white page opens.",
+          "Hold Shift and press 0: that gives small letters. Type your letter."
+        ] },
+        { "done": "Your words stand on the white page, in small letters." }
       ]
     }
   ]
