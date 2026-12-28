@@ -138,12 +138,12 @@ class Turns:
         if exempt:
             s.players[visitor] = now
             s.exempt.add(visitor)
-            return {"state": "free"}
+            return self._free(s, visitor)
         if not on:
             if s.players or not self._no_room(station):
                 if visitor in s.players or len(s.players) < MAX_PLAYERS:
                     s.players[visitor] = now
-                return {"state": "free"}
+                return self._free(s, visitor)
             return {"state": "resting"}
         if s.holder == visitor:
             s.players[visitor] = now
@@ -171,6 +171,12 @@ class Turns:
         s.over.pop(visitor, None)
         s.line[visitor] = [now, address]
         return self._waiting(s, visitor, now)
+
+    @staticmethod
+    def _free(s, visitor) -> dict:
+        """`others`: who else is at it now, for a page that would change what they all see."""
+        others = sum(1 for v in s.players if v != visitor)
+        return {"state": "free"} | ({"others": others} if others else {})
 
     def _start(self, s, visitor, now) -> dict:
         s.offered = None

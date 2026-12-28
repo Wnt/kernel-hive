@@ -31,6 +31,19 @@
       ]
     },
     {
+      "heading": "Play chess",
+      "blocks": [
+        { "p": "You have the white pieces. Begin with # in the window Amiga UNIX 2.1. No #? Put the pointer there and press Ctrl+C." },
+        { "steps": [
+          "Put the pointer into that window. Write xboard and press Enter.",
+          "A chessboard opens over the other windows. Drag a white pawn two squares forward.",
+          "Wait for the machine to move a black piece. Then it is your turn again."
+        ] },
+        { "done": "A black piece has moved, and White's clock runs." },
+        { "note": "To leave, click Quit at the top right of the board." }
+      ]
+    },
+    {
       "heading": "Walk into a dungeon",
       "blocks": [
         { "p": "A game told in words. Begin with # in the window Amiga UNIX 2.1. No #? Put the pointer there and press Ctrl+C." },

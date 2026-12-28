@@ -15,7 +15,7 @@ Open to visitors since 27 December 2026.
 | File | Bytes | SHA-256 |
 |---|---|---|
 | `assets/ultra45/ultra45-base.qcow2` | 1 158 528 512 | `0cea3010d8ce1a0ae121f294dd6886bcfff7be14a6da3b0dee11afdd0c957f57` |
-| `stations/ultra45/disk.qcow2`, an overlay with the checkpoint, before the first start | 1 550 647 455 | `68c5bcad43b6e6aa285572a95e51c289d95de2710b554a6c852c07d23b419ac7` |
+| `stations/ultra45/disk.qcow2`, an overlay with the checkpoint, before the first start | 964 558 919 | `ff5aeb80b35d9e21a9f797822e0721226a9fb0bdb563447790e109b7bd2c1986` |
 
 Our own installation from Sun's DVD, archive.org item `solaris-10-6-06-enterprise-system`, `Solaris10_606_Sparc.iso`, 4 180 193 280 bytes, SHA-1
 `cd61740d2fce9d38852ae3285110de664ede5370` as the item states it. Only the parts that the installation needs were fetched, so the sum of the
@@ -23,7 +23,7 @@ whole image was not checked. The disks are not in the repo and not ours to pass 
 
 - Root logs in without a password. The screen is 24 bits (`m64config -depth 24`, needs `vram-mb=8`).
 - `/.dt/sessions/lastsession` holds `/usr/dt/config/Xsession.jds` **without a newline**; that makes the Java Desktop System the default.
-- Mozilla opens `/usr/share/ultra45/index.html`. `/.gnome2/session-manual` starts `/usr/share/ultra45/autostart`: the terminal with `prstat`.
+- Mozilla opens `/usr/share/ultra45/index.html`. `/.gnome2/session-manual` starts `/usr/share/ultra45/autostart`: Mozilla, the terminal with `prstat`, Gaim.
 - That autostart, jEdit and the size of the Mozilla window are only in the overlay. The base disk alone opens a small Mozilla window.
 - `/.xscreensaver` has mode off and no lock, and `/usr/openwin/bin/xset q` says "DPMS is disabled". A checkpoint tried with a host clock five
   months ahead kept its picture.
@@ -34,16 +34,30 @@ whole image was not checked. The disks are not in the repo and not ours to pass 
 
 ## Checkpoint
 
-Called `golden`, taken on labhost with the station's own binary and device set, from a session that was first saved on an arm64 Mac. That works because
+Called `golden`, taken on an arm64 Mac with the station's device set and the same emulator source. The one before it was carried from the Mac to labhost, which works because
 `ati-rage-pro.romsize=16384` was set on both sides from the start (the trap is in v120.md).
 
-To take it again: start without `-loadvm`, log in as `root` with an empty password, wait for Mozilla and the `prstat` terminal, check that
-`/usr/openwin/bin/xset q` says "DPMS is disabled", `sync`, close the extra terminal, click the empty desktop, wait half a minute, `savevm golden`.
+To take it again: start without `-loadvm`, log in as `root` with an empty password, wait for Mozilla, the `prstat` terminal and Gaim with HiveBot, drag
+Mozilla by its title bar to the right of the icons and click the title of the terminal, check that
+`/usr/openwin/bin/xset q` says "DPMS is disabled". Start Java once: `mozilla -remote "openURL(file:///usr/jdk/instances/jdk1.5.0/demo/applets/Clock/example1.html,new-window)"`,
+wait for the clock and close that window; `java_vm` stays. Then `sync`, close the extra terminal, click the empty desktop at 1120,480 (the arrow, where the
+checkpoints have always had it), wait half a minute, `savevm golden`.
+
+**Why Java is already running:** on a slow host the first applet leaves its page empty while the Java machine starts. With the emulator held to a tenth of the
+time on a Mac, the *Spreadsheet* page was still empty after 60 s and complete after 90 s. No trial left it empty for good, so a slow start is
+the likely cause of the empty page visitors saw, not a proven one. With `java_vm` in the checkpoint, all nine applets were there within 45 s at 12 % of the time,
+and *Spreadsheet* within 6 s at full speed. Idle load on the Mac stays at 3 to 5 % of a core.
+
+**Menus, December 2026:** every desktop icon, panel button and Launch menu entry was opened once. Removed, because they showed only an error or nothing: On-Screen
+Keyboard, Keyboard (accessibility), New Login in a Nested Window, Update Manager (menu and panel), SmartCard Console, the two Java IM demo links, Performance Meter,
+Screen Resolution, Lock Screen, the `printers:///` entry, and Mozilla's bookmark folder *Java Desktop System*. The commands are in
+[`ultra45-retronet.sh`](../../scripts/retronet/guest/ultra45-retronet.sh).
 
 ## Network
 
-`-nic user,restrict=on`, no forward. The guest has telnet and a root without a password, so it must stay unreachable. It is not on the retronet: a tap
-needs a new checkpoint.
+On the retronet at `10.99.0.206`, a fixed address without a default route: Mozilla opens the museum's web, Gaim has HiveBot on its list, and `lp`, Mozilla
+and StarOffice print on [`hpm477`](hpm477.md). Solaris' own IP Filter lets nothing in but ping, and telnet is off.
+How it is made, and how to take the checkpoint again: [`STATION-ultra45.md`](../lab/retronet/STATION-ultra45.md).
 
 ## Measured on labhost, 27 December 2026
 

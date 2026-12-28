@@ -140,13 +140,13 @@ compare with `sum` (`sum -r` on Linux).
 
 **The re-bake** was done in a clone: the launcher with its own serial ports in
 `es40.cfg` and `adapter` on a veth pair without a bridge. The checkpoint loads on
-the station although both differ. The old pair is
-`assets/tru64/checkpoint.bak-print-20261224`.
+the station although both differ. The live checkpoint is newer:
+[`ICQ-STATION-tru64.md`](../lab/retronet/ICQ-STATION-tru64.md#golden-lineage--rollback-full-paths).
 
 ## The browser
 
 **Graphical: Netscape Navigator 4.76** (`/usr/bin/X11/netscape` -> `netscape4`,
-shipped with Tru64 5.1B). It runs fine at the exhibit's TrueColor 1280x1024 —
+shipped with Tru64 5.1B). It runs fine at the exhibit's 1280x1024 in 256 colours —
 full chrome, live web over the NIC (confirmed on `http://info.cern.ch/`, the
 first website). It is now the exhibit's browser: `/usr/local/bin/webbrowser`
 launches it, a `Netscape.dt` COMMAND action exists in
@@ -177,7 +177,7 @@ fallback. Build notes, because none of it is guessable:
   why the first fetches worked and the first window did not.
 - Run it `-nocolor`. With the colour style on this 8-plane visual it renders
   black on black — a window that looks broken but is working. (The graphical
-  Netscape 4.76 above runs at TrueColor, so it is not subject to this.)
+  Netscape 4.76 above draws its own colours and is not subject to this.)
 
 ## Screen: 1280x1024 (2026-08-17)
 
@@ -190,7 +190,10 @@ dtlogin server file does it:
 `-screen WxH` is a Tru64 X option (`X -help`, "Device Dependent Usage"), and
 `-a 1 -t 0` pins pointer acceleration flat at the server rather than trusting
 the session. Depth stays 8 planes — period-correct for CDE, and 1280x1024x8 is
-1.25 MB of the emulated S3's VRAM. Restarting X after a change is
+1.25 MB of the emulated S3's VRAM. The guest's line also says `-class TrueColor`;
+the server ignores it, and the one visual is 8-bit PseudoColor. All programs share
+its 256 colour cells, so whatever starts before CDE can leave the desktop black and
+white: [`ICQ-STATION-tru64.md`](../lab/retronet/ICQ-STATION-tru64.md#the-desktop-in-colour--gaim-starts-after-cde). Restarting X after a change is
 `/sbin/init.d/xlogin stop`, kill any surviving `dtlogin`, then `start`; the
 station's own reset does it for free by restoring the checkpoint.
 

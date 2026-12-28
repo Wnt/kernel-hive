@@ -31,6 +31,8 @@ export type Thing = { kind: 'machine' | 'card' | 'manual' | 'paper' | 'away'; pa
   | { kind: 'board'; part: number };
 
 const FOV = { machine: 44, room: 64 };
+/** Metres to look higher at a machine with something to click on its top. */
+const HIGHER: Record<string, number> = { decos: 0.25 };
 
 /** The machines of a room in the one order every list of them has: by year, and
  *  those of a year as they stand in the hall. */
@@ -61,7 +63,7 @@ export async function loadTour(listed: ReadonlySet<string>): Promise<Tour> {
         part: index,
         station: machine?.id ?? null,
         at,
-        view: { ...aim(at, [x, stop.look[1], z]), fov: machine ? FOV.machine : FOV.room },
+        view: { ...aim(at, [x, stop.look[1] + (HIGHER[machine?.id ?? ''] ?? 0), z]), fov: machine ? FOV.machine : FOV.room },
       }];
     });
   });

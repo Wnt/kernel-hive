@@ -278,12 +278,13 @@ session with its config under `/home/guest/`.
 `streamhost/stations/tru64/9999.icq-fixture`) exports
 `LD_LIBRARY_PATH=/usr/local/lib` — Tru64's loader will not find the Disc-5
 shared libraries otherwise, and a CDE `Xsession.d` script inherits almost
-nothing — and launches **`/usr/local/bin/cmaphold &` then `/usr/local/bin/gaim
-&`** (cmaphold first, so the colormap anchor cells exist before Gaim allocates —
-see §window chrome). This is the **cold-boot fallback path only**: on the normal
+nothing — waits until `dtwm` and its front panel are up, and then launches
+**`/usr/local/bin/cmaphold` and `/usr/local/bin/gaim`** (cmaphold first, so the
+colormap anchor cells exist before Gaim allocates — see §window chrome; the wait
+is what keeps [the desktop itself in colour](#the-desktop-in-colour--gaim-starts-after-cde)). This is the **cold-boot fallback path only**: on the normal
 checkpoint-restore path both cmaphold and Gaim are already running inside the
 baked RAM snapshot and `Xsession.d` does not run, so it cannot double-launch.
-The previous climm fixture is kept on the guest as `9999.icq-fixture.bak-climm`.
+The older fixtures are in the guest's `/var/adm/xsession-old/`.
 
 **Silent sign-in** comes from `/home/guest/.gaimrc`, hand-authored to the exact
 byte layout `gaimrc.c` writes (the parser is tab-exact — it compares against
@@ -563,6 +564,28 @@ reuse the buddy-list style instead of re-realising it) — a source change plus 
 ~40-min rebuild, recorded here as follow-up. A station relaunch resets the
 colormap to the golden's fresh state, so a periodic reset is the other lever.
 
+## The desktop in colour — Gaim starts after CDE
+
+Until 2026-12-28 the restored desktop was black and white: backdrop, window
+frames and front panel dithered, while Gaim's own text and smileys had colours.
+`xrdb -query` showed `*background: #FFFFFFFFFFFF`, `*foreground: #000000000000`,
+and `~guest/.dt/startlog` said `Cannot allocate colormap entry for default
+background`.
+
+`Xsession` runs `Xsession.d` **before** it starts `dtsession`, and Gaim takes
+nearly every free cell of the 256 for its colour cube. A `dtsession` that finds
+no cells falls back to its two-colour mode for the life of the session, and the
+checkpoint keeps that session. The checkpoint had been baked from such a session
+since 2026-08-23; the re-bake of 2026-12-24 carried it on.
+
+- The fixture now waits for `dtwm`, then 45 s for the front panel's icons, and
+  only then starts `cmaphold` and Gaim. Gaim makes do with the cells left over.
+- `Xsession` runs **every** file in that directory, `*.bak` ones too. Keep old
+  copies in `/var/adm/xsession-old/`.
+- To restart the session without a cold boot: `/sbin/init.d/xlogin stop`, kill
+  what is left of X and `dtlogin`, `/sbin/init.d/xlogin start`; about 3 minutes
+  to a signed-in Gaim. `dxconsole` comes up with it: close it before a bake.
+
 ## Golden lineage & rollback (FULL paths)
 
 This station's "golden" is an es40 **checkpoint** (savestate + the disk it was
@@ -570,19 +593,23 @@ baked from + `rom/`), not a QEMU snapshot. See
 [`docs/guests/tru64.md`](../../guests/tru64.md#checkpoint-restore).
 
 - **LIVE checkpoint:** `assets/tru64/checkpoint/{tru64.axp,tru64.img,rom/}` —
-  re-baked **2026-08-23 to add the web browser** (a CDE Front-Panel "Web" icon
-  launching Netscape 4.76 on the corpus —
-  [`WEB-BROWSER-tru64.md`](WEB-BROWSER-tru64.md)) on top of the window-chrome fix:
-  the disk carries the browser launcher bits (`RetronetWeb.{dt,fp}`,
-  `/etc/dt/config/C/sys.dtwmrc`, `/usr/local/bin/webbrowser`, guest
-  `.netscape/preferences.js` homed on `http://search.retronet/`) alongside
-  `/home/guest/.gtkrc` + `/usr/local/bin/cmaphold`, and the baked RAM holds
-  cmaphold + Gaim with **grey** chrome, the buddy list composed top-right (HiveBot
-  online by name), the greeting chat window, and the Web icon on the panel. Baked
-  via the serial menu's save-and-exit (option 5), so state and disk are an atomic
-  pair.
-  - `tru64.axp` sha256 `030b726af4a644198741e16d9f1d1ee87fdd5827dd692508d46a6855f7debe2d` (274 641 799 bytes)
-  - `tru64.img` sha256 `14730c97986a585ce2e09b267bc84f7853a2ee70c5e35611adebcc6c2de4dab1`
+  re-baked **2026-12-28** from a new CDE session, so the desktop is in colour
+  (above). The scene: HiveBot's greeting, the buddy list at 300x640 top-right,
+  the Web icon on the panel. The browser, the printer queue and the chrome fix
+  are on the disk as before. `SHA256SUMS` is beside it. Baked in a clone with the
+  serial menu's save-and-exit (option 5), so state and disk are an atomic pair.
+  - `tru64.axp` sha256 `4bae962c64c7a30236bd5af1ecefb0824e238e105f1d8422b830bf190d161eea`
+  - `tru64.img` sha256 `b6a9927cf720219dd9af6e24a61b8a7908eabc1eaaa3da18cd035a6fc3f33352`
+- **Pre-colour backup** (the black-and-white one):
+  `assets/tru64/checkpoint.bak-colour-20261228/`, with `SHA256SUMS`.
+  - **Rollback:** `systemctl stop streamhost@tru64`, swap the two directories'
+    names, `systemctl start streamhost@tru64`.
+- **A clone that must sign in or print** needs the station's own address. Stop
+  the station, then `RN_TAP_IF_H=<clone's veth> rn-tapnet.sh up` puts the clone
+  on vmbr-rn behind the same guard chain. `kh-emu-netns down` ends it.
+
+The entries below are history: none of those directories exists any more.
+
 - **Pre-browser backup** (the window-chrome-fixed Gaim golden — the rollback for
   the browser change): `assets/tru64/checkpoint.bak-prebrowser-20260823/`,
   byte-verified against the source before anything was touched, with a
@@ -610,7 +637,7 @@ baked from + `rom/`), not a QEMU snapshot. See
   - **Rollback:** `systemctl stop streamhost@tru64`, copy that dir's
     `tru64.axp`/`tru64.img`/`rom` over `checkpoint/`, `systemctl start
     streamhost@tru64`. climm 0.6.4 and its `~/.climm/` are still installed on
-    the disk and `9999.icq-fixture.bak-climm` is still beside the live fixture,
+    the disk and its fixture is in `/var/adm/xsession-old/`,
     so the terminal exhibit comes back exactly as it was.
 - **Pre-DHCP backup:** `assets/tru64/checkpoint.bak-predhcp-20260821/`.
 - **Pre-swap backup** (the WAN/internet checkpoint):

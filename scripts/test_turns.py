@@ -40,6 +40,15 @@ class Base(unittest.TestCase):
 
 
 class TestTurns(Base):
+    def test_without_turns_a_page_hears_how_many_more_are_there(self):
+        self.on = False
+        self.assertEqual(self.ask("a"), {"state": "free"})
+        self.assertEqual(self.ask("b"), {"state": "free", "others": 1})
+        self.assertEqual(self.ask("a"), {"state": "free", "others": 1})
+        self.assertEqual(self.ask("root", exempt=True), {"state": "free", "others": 2})
+        self.wait(turns.ABSENT_SECS + 15, "a")
+        self.assertEqual(self.ask("a"), {"state": "free"})
+
     def test_one_plays_and_the_others_stand_in_line_in_order(self):
         self.assertEqual(self.state("a"), "playing")
         self.assertEqual(self.ask("b"), {"state": "waiting", "place": 1, "waiting": 1, "atMostSeconds": HOUR})

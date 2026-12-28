@@ -20,7 +20,7 @@
           "done": "The last lines count them: 206 Files. The dot is back."
         },
         {
-          "note": "Stuck? Start the machine again: press F5, which goes to the machine and not to your browser. After some five seconds the first text is back."
+          "note": "Stuck? Click the RT-11 disk pack on top of the cabinets (or press F5). The machine starts again, and after some five seconds the first text is back."
         }
       ]
     },
@@ -28,7 +28,7 @@
       "heading": "Ask the machine what it is",
       "blocks": [
         {
-          "p": "Begin at the dot of RT-11. Another system is on? Page 3 tells how to put the RT-11 pack back."
+          "p": "Begin at the dot of RT-11. Another system is on? Click the RT-11 disk pack on top of the cabinets."
         },
         {
           "steps": [
@@ -47,7 +47,7 @@
       "heading": "Start the system for factories",
       "blocks": [
         {
-          "p": "Each system has its own disk pack, a stack of disks that one lifts out of the drive. A key changes the pack and starts the machine:"
+          "p": "Each system has its own disk pack, a stack of disks. Three stand on top of the cabinets. On a phone the keys do the same:"
         },
         {
           "keys": [
@@ -67,7 +67,7 @@
         },
         {
           "steps": [
-            "Put in the RSX-11M pack: press F6. After some ten seconds > stands alone on the last line.",
+            "Click the pack RSX-11M. After some ten seconds > stands alone on the last line.",
             "Type TIM and press Enter. It tells the time and the date.",
             "Type DEV and press Enter."
           ]
@@ -88,7 +88,7 @@
         },
         {
           "steps": [
-            "Put in the RSTS/E pack: press F7. After some fifteen seconds $ stands on the last line.",
+            "Click the disk pack RSTS/E on the cabinets, or press F7. After some fifteen seconds $ stands there.",
             "Type DIRECTORY [1,2] with its square brackets and press Enter."
           ]
         },

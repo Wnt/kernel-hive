@@ -31,8 +31,25 @@
 #     those exact greys (+ derived shades and chat primaries) so Gaim's later
 #     re-allocations share the held cells and can never fall back to black.
 # cmaphold must start BEFORE gaim so the anchor cells exist first.
+#
+# BOTH MUST START AFTER THE DESKTOP. Gaim takes nearly every free cell for its
+# colour cube. Xsession runs this file before it starts dtsession, and a
+# dtsession that finds no cells gives the whole desktop two colours, black and
+# white, for the life of the session. So wait for dtwm and its front panel here.
+#
+# Xsession runs EVERY file in this directory, *.bak ones too: keep old copies
+# somewhere else.
 LD_LIBRARY_PATH=/usr/local/lib
 export LD_LIBRARY_PATH
-/usr/local/bin/cmaphold >/dev/null 2>&1 &
-sleep 1
-/usr/local/bin/gaim &
+(
+  n=0
+  until ps -ef | grep '[d]twm' >/dev/null; do
+    n=`expr $n + 1`
+    [ $n -gt 300 ] && break
+    sleep 2
+  done
+  sleep 45
+  /usr/local/bin/cmaphold >/dev/null 2>&1 &
+  sleep 1
+  exec /usr/local/bin/gaim
+) >/dev/null 2>&1 &

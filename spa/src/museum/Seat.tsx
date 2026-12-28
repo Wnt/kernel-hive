@@ -23,6 +23,8 @@ import Icon from './icons';
 import { modelKeys } from './modelKeys';
 import { HOLD_MS, listenAtSeat } from './seatInput';
 import SeatCursor from './SeatCursor';
+import { taken } from '../three/turnState';
+import { useFirstPress } from './useFirstPress';
 import { usePicture } from './usePicture';
 import Waiting from './Waiting';
 
@@ -38,12 +40,14 @@ const WHOLE = { mode: 'none', s: 1, x: 0, y: 0 } as GestureState;
  * and keys go to it. The session is the station page's own (useLiveStream), so it
  * wakes a sleeping station and comes back after a lost connection in the same way.
  */
-export default function Seat({ hall, canvas, part, vm, paused = false, onInput, onRetry, onLeave, onFull }: {
+export default function Seat({ hall, canvas, part, vm, press, paused = false, onInput, onRetry, onLeave, onFull }: {
   hall: Hall;
   /** The hall's picture on the page. */
   canvas: HTMLCanvasElement;
   part: number;
   vm: RuntimeVMManifestEntry;
+  /** The button on its model that brought the visitor here. */
+  press?: string;
   /** Something lies over the machine and has the keys and the pointer. */
   paused?: boolean;
   /** Something was done to the machine. */
@@ -144,6 +148,7 @@ export default function Seat({ hall, canvas, part, vm, paused = false, onInput, 
     };
   }, [canvas, controller, glass, guideHand, hall, part, trackpadRef, vm.id]);
 
+  useFirstPress(vm.id, press, { live, taken: taken(turn.now), control });
   usePicture(hall, glass, session);
   useEffect(() => {
     const deaf = onLamps(streamhostSignalFor(binding), (words) => hall.touch.tell(part, vm.id, heard(vm, words)));

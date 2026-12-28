@@ -11,7 +11,8 @@ If Not WinWait($P, "", 8) Then
 	Exit
 EndIf
 Local $lb = ControlGetHandle($P, "", "ListBox1")
-ControlCommand($P, "", "ListBox1", "SelectString", "Connections")
+Sleep(500)                                                            ; the first page is still being built
+ControlClick($P, "", "ListBox1", "left", 1, 60, 50)                   ; Connections, the third line: selecting it by name does not turn the page
 Local $tab = 0, $t0 = TimerInit()
 While $tab = 0 And TimerDiff($t0) < 3000                              ; the page's own tab control, once it is up
 	Sleep(100)

@@ -7,7 +7,8 @@
 // ============================================================================
 
 export type TurnState =
-  | { state: 'free' }
+  /** `others`: how many more are at the machine, which no turns keep them from. */
+  | { state: 'free'; others?: number }
   | { state: 'playing'; secondsLeft: number; waiting: number }
   | { state: 'waiting'; place: number; waiting: number; atMostSeconds: number }
   | { state: 'ready'; secondsLeft: number }
@@ -46,6 +47,9 @@ export function turnStation(signal: string): string | null {
 export function blocks(turn: TurnState): boolean {
   return turn.state !== 'free' && turn.state !== 'playing';
 }
+
+/** Whether what one does to the machine now is done to somebody else's work too. */
+export const taken = (turn: TurnState): boolean => blocks(turn) || (turn.state === 'free' && (turn.others ?? 0) > 0);
 
 /** When to ask again: at the latest a beat from now, and as soon as a time runs out. */
 export function nextAskMs(turn: TurnState): number {
