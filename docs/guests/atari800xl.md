@@ -114,10 +114,21 @@ override is needed** to move the MyPicoDos highlight bar — `P1 Down`/`P1 Up`
 move it one entry per press (measured, moved BOULDER.XEX → DROPZONE.XEX and
 back). On real hardware the same navigation is Ctrl+`-`/`=`/`+`/`*`, but
 those chords are not the transport this station uses. RETURN loads the
-highlighted file. Left Alt is joystick fire (Button 1). F1/F2/F3 map to
-Start/Select/Option. Right Ctrl is the Atari (inverse-video) key. Backspace
-is BackS/Delete. Reset re-boots `D1:` and lands back on the menu — there is
-no way to get stuck.
+highlighted file. Left Alt is joystick fire (Button 1). F1/F2/F3/F5 are the
+console keys Start/Select/Option/Reset. Right Ctrl is the Atari (inverse-video)
+key. Backspace is BackS/Delete.
+
+**RESET (F5).** MAME has no field for this key, so until 2026-12-28 nothing
+pressed it and a program could not be left.
+`scripts/build-guests/patches/mame-atari-xl-reset-key.patch` adds the port
+`:reset`: the key pulls the machine's /RST line (CPU, PIA, ANTIC), RAM stays, and
+the OS ROM does the rest. The savestate signature is unchanged (`2e5e7e4d`).
+Measured on a clone: from The Last Word, Micro-Painter and Star Raiders the
+machine starts cold and is at the list again within 23 s. River Raid catches the
+reset and begins again from its title, so its way back is Restore. The cold start turns
+the drive's beeps on again, so the disk's boot code clears `SOUNDR` first
+(`tiles/atari800xl.sh`): about two seconds of beeps, then silent loads.
+Start, Select and Option were tried in River Raid the same day: all three work.
 
 MEASURED: the generated keymap's 64/82 fields matched against source plus the
 override rows above.
@@ -276,7 +287,8 @@ and `x11-runtime.sh.pre-mediareset-20261005` in the station dir.
 
 `MICROPNT.XEX` on D1: is Micro-Painter (Bob Bishop and Harry Tarnoff, Datasoft 1982), the
 drawing program beside The Last Word. Two down arrows and RETURN start it. The disk is
-`hive.atr` sha256 `80d27e33ed8d185f91b9303f5775372c0df264ef3817f79a412c52b8f89667e1`; the
+`hive.atr` sha256 `d1e1f32111e1bd066c609ea82f30659c8d49b4ecfcaa6f9587351e5e011d98b7` (2026-12-28: five
+bytes of the boot code for RESET, before that `80d27e33…`); the
 golden was made anew on it, with `quiet-sio.lua`, because the menu picture changed.
 
 - Source: archive.org item `cssa8d_Micro_Painter_1982_Datasoft_US`, 5 275 bytes, sha256

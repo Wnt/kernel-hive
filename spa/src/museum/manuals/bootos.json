@@ -1,89 +1,94 @@
 {
   "title": "bootOS",
-  "subtitle": "An operating system in 512 bytes",
+  "subtitle": "a system of 512 bytes",
   "pages": [
     {
-      "heading": "Everything here is tiny",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "The whole operating system fits in 512 bytes, less than this page of text. So does every program on the floppy. The $ is the prompt. Ask for the directory:"
+          "p": "A black screen with a $. There you type the name of a program. The whole system is as long as 512 letters of text."
         },
         {
-          "type": [
-            "dir"
+          "task": "Draw a heart"
+        },
+        {
+          "steps": [
+            "Type heart and press Enter. A heart comes.",
+            "Press Esc. The $ comes back."
           ]
         },
         {
-          "p": "To run a program, type its name. Start with a gentle one:"
+          "done": "A red heart stands on the screen. After Esc the $ is back."
         },
         {
-          "type": [
-            "heart"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "fbird",
-              "Flap between the pipes"
-            ],
-            [
-              "pillman",
-              "Eat the dots"
-            ],
-            [
-              "cubicdoom",
-              "A first-person shooter"
-            ],
-            [
-              "tetranglix",
-              "Falling blocks"
-            ],
-            [
-              "atomchess",
-              "Chess"
-            ],
-            [
-              "bootle",
-              "Guess the word"
-            ],
-            [
-              "pi",
-              "Digits of pi"
-            ]
-          ]
-        },
-        {
-          "note": "Ctrl+Alt+Del gets you out of any game and back to the $ in a moment. A wrong name answers Oops."
+          "note": "Stuck? Press Esc. Oops means that the name was wrong: type it again. Backspace takes back a letter, though you still see it."
         }
       ]
     },
     {
-      "heading": "Type in a program, byte by byte",
+      "heading": "Eat the dots",
       "blocks": [
         {
-          "p": "No language, just the numbers the processor eats. Type enter, then the three lines at the h prompt:"
-        },
-        {
-          "type": [
-            "enter",
-            "bb 17 7c 8a 07 84 c0 74 0c 53 b4 0e bb 0f 00 cd",
-            "10 5b 43 eb ee cd 20 48 65 6c 6c 6f 2c 20 77 6f",
-            "72 6c 64 0d 0a 00"
-          ]
+          "p": "You are the yellow ball. The ghosts must not catch you. Begin after a $, which may stand at the top left. No $? Press Esc."
         },
         {
           "steps": [
-            "Press Enter once more on an empty line.",
-            "At the * type a name for it: hello",
-            "Back at the $, type hello again to run it."
+            "Type pillman and press Enter. A blue maze comes.",
+            "Steer with the arrow keys.",
+            "To stop, press Esc."
           ]
         },
         {
-          "p": "It says Hello, world. You have written machine code."
+          "done": "The ball eats the green dots on its way."
+        }
+      ]
+    },
+    {
+      "heading": "Play chess",
+      "blocks": [
+        {
+          "p": "The capital letters at the bottom are your men, the small ones the computer's. Begin after a $. No $? Press Esc."
         },
         {
-          "note": "Backspace works, but does not wipe the letter on the screen. Do not type format: it empties the floppy without asking."
+          "steps": [
+            "Type atomchess and press Enter. Two rows of letters at each end are the men.",
+            "Type d2d4, without Enter. Your pawn goes two squares forward.",
+            "When the board comes again, type your next move: from where, to where.",
+            "To stop, press Esc."
+          ]
+        },
+        {
+          "done": "The computer moves too, and shows the board again."
+        },
+        {
+          "note": "It does not look whether your move is allowed. The lines count from 1 at the bottom, the letters from a at the left."
+        }
+      ]
+    },
+    {
+      "heading": "Write a program",
+      "blocks": [
+        {
+          "p": "You write the table of seven in BASIC. Begin after a $. Look at lines 30 and 40 before run: a mistake there, and the numbers never end."
+        },
+        {
+          "steps": [
+            "Type the lines below, each with Enter. A mistake? Type that line again, number and all.",
+            "To leave BASIC, type system and press Enter."
+          ]
+        },
+        {
+          "type": [
+            "basic",
+            "10 a=1",
+            "20 print a*7",
+            "30 a=a+1",
+            "40 if a-11 goto 20",
+            "run"
+          ]
+        },
+        {
+          "done": "After run ten numbers come, from 7 to 70. After system the $ is back."
         }
       ]
     }

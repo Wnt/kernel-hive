@@ -3,74 +3,80 @@
   "subtitle": "超漢字, a BTRON desktop from Japan",
   "pages": [
     {
-      "heading": "A desktop without programs",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "On this Japanese system you never start a program. You take a sheet of paper, and the right tool comes with it. The tall window at the right, 原紙箱, is the box of blank paper."
+          "p": "A Japanese desk, with a box of papers at the right. Take a sheet, and its tool comes with it."
         },
         {
-          "keys": [
-            [
-              "原稿用紙",
-              "Writing paper"
-            ],
-            [
-              "画用紙",
-              "Drawing paper"
-            ],
-            [
-              "計算用紙",
-              "A spreadsheet"
-            ],
-            [
-              "カード用紙",
-              "Cards"
-            ],
-            [
-              "ブラウザ用紙",
-              "The web browser"
-            ],
-            [
-              "設定",
-              "The button for OK"
-            ]
-          ]
+          "task": "Draw a picture"
         },
         {
           "steps": [
-            "Double-click a sheet.",
-            "A small window asks for its name. Keep the name it suggests: click 設定."
+            "Double-click 画用紙, the second line in the box: press the left mouse button twice, quickly.",
+            "A green frame opens. Click the box 設定 at its right.",
+            "Click the small pencil in the row of pictures above the sheet.",
+            "Hold the left button down and draw."
           ]
+        },
+        {
+          "done": "Your line is on the sheet."
+        },
+        {
+          "note": "Stuck? To make a green frame go away, click the box 取り消し at its left."
         }
       ]
     },
     {
-      "heading": "Surf the web of 2002",
+      "heading": "Put a sheet away",
       "blocks": [
         {
-          "p": "Double-click ブラウザ用紙, the third row in the box, and click 設定. The browser opens at the Chokanji home page. Click its links."
+          "p": "Do this with any open sheet. Leave the window 超漢字 alone: closing that one ends everything."
         },
         {
-          "p": "The window at the upper left holds news from the makers, パーソナルメディアからのお知らせ. Double-click it. Each blue strip you see inside a document is a door to another document; double-click it to go through. Paper and links were the whole idea."
-        },
-        {
-          "keys": [
-            [
-              "Double-click",
-              "Opens a strip or a sheet"
-            ],
-            [
-              "Right button",
-              "The menu; 終了, its first line, closes the sheet"
-            ],
-            [
-              "Key right of ;",
-              "Types a colon (Japanese keys)"
-            ]
+          "steps": [
+            "Double-click the tiny picture at the top left corner of the sheet's window, before its name.",
+            "A green frame asks whether to keep what you did. Click the box 保存 at its right."
           ]
         },
         {
-          "note": "The pointer is a hand and starts slowly. Move it with small strokes."
+          "done": "The sheet is gone, and a small strip with its name lies in the window at the top left."
+        }
+      ]
+    },
+    {
+      "heading": "Write a letter",
+      "blocks": [
+        {
+          "p": "Is a sheet covering the box at the right? Page 2 tells how to put it away."
+        },
+        {
+          "steps": [
+            "Double-click 原稿用紙, writing paper, the first line in the box at the right.",
+            "A green frame asks for a name. Click the box 設定 at its right.",
+            "Type Dear museum, and press Enter. Write on."
+          ]
+        },
+        {
+          "done": "Your words stand on the white sheet."
+        }
+      ]
+    },
+    {
+      "heading": "Read the makers' web page of 2005",
+      "blocks": [
+        {
+          "p": "Is a sheet covering the box at the right? Page 2 tells how to put it away."
+        },
+        {
+          "steps": [
+            "Double-click ブラウザ用紙, the third line in the box at the right.",
+            "Click the box 設定 in the green frame. Wait 15 seconds: a page about 超漢字 comes.",
+            "Click a blue underlined line."
+          ]
+        },
+        {
+          "done": "Another page comes."
         }
       ]
     }

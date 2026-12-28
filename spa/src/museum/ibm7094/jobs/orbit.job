@@ -1,0 +1,47 @@
+$JOB           SATELLITE ORBIT
+$EXECUTE       IBJOB
+$IBJOB         GO
+$IBFTC ORBIT    NODECK
+C     A SATELLITE ROUND THE EARTH, FOLLOWED FOR ONE TURN BY THE METHOD
+C     OF RUNGE AND KUTTA. KILOMETERS AND SECONDS.
+      DIMENSION S(4), T(4), D(4), Q(4), A(4), B(4)
+      DATA A /0.5, 0.5, 1.0, 0.0/, B /1.0, 2.0, 2.0, 1.0/
+      GM = 398600.0
+      S(1) = 6539.0
+      S(2) = 0.0
+      S(3) = 0.0
+      S(4) = 7.844
+      H = 10.0
+      TIME = 0.0
+      WRITE (6,90)
+      DO 50 N = 1, 541
+      R = SQRT(S(1)**2 + S(2)**2)
+      V = SQRT(S(3)**2 + S(4)**2)
+      IF (MOD(N-1,12) .NE. 0) GO TO 20
+      ALT = R - 6378.0
+      ANG = ATAN2(S(2), S(1)) * 57.29578
+      TM = TIME / 60.0
+      WRITE (6,91) TM, S(1), S(2), ALT, V, ANG
+   20 DO 25 I = 1, 4
+      T(I) = S(I)
+   25 Q(I) = 0.0
+      DO 40 K = 1, 4
+      R3 = (T(1)**2 + T(2)**2)**1.5
+      D(1) = T(3)
+      D(2) = T(4)
+      D(3) = -GM * T(1) / R3
+      D(4) = -GM * T(2) / R3
+      DO 40 I = 1, 4
+      Q(I) = Q(I) + B(K) * D(I)
+   40 T(I) = S(I) + A(K) * H * D(I)
+      DO 45 I = 1, 4
+   45 S(I) = S(I) + H * Q(I) / 6.0
+   50 TIME = TIME + H
+      STOP
+   90 FORMAT (28H1A SATELLITE ROUND THE EARTH /
+     1 32H0  MINUTES          X          Y,
+     2 27H   HEIGHT    SPEED    ANGLE /
+     3 32H                   KM         KM,
+     4 27H       KM     KM/S      DEG //)
+   91 FORMAT (1X, F9.1, 2F11.1, F9.1, F9.3, F9.1)
+      END

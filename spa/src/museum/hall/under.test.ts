@@ -36,4 +36,10 @@ describe('what one aims at', () => {
     eye.set(0, 1.6, 6);
     expect(under(0.3, 0.72, 0.3)).toBeNull();
   });
+
+  it('is the machine too for one who bends over its table, but only where it is', () => {
+    eye.set(0, 1.2, 0.35);
+    expect(under(0, 0.9, -0.1)).toEqual({ kind: 'machine', part: 1, station: 'its' });
+    expect(under(1, 1.2, 0)).toBeNull();
+  });
 });

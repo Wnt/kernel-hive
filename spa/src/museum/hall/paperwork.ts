@@ -2,19 +2,20 @@
 // its printer stands, and the visitor can take the last printout in hand like a paper guide
 // (manuals.ts). There is one of each machine, so everybody sees the same paper.
 import {
-  Box3, BoxGeometry, CanvasTexture, Group, Matrix4, Mesh, SRGBColorSpace, Vector3, type Object3D, type Texture,
+  Box3, BoxGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3,
+  type BufferGeometry, type Material, type Object3D, type Texture,
 } from 'three';
-import type { ExactModels } from './exact';
+import { DESK, type ExactModels } from './exact';
 import { joinedName } from './wholeModel';
 import { drawForm, STEP } from './forms';
 import { FURNITURE } from './guest';
 import { TIGHT } from './lean';
-import { MACHINE_PRINTERS, type ConsolePrinter, type MachinePrinter, type RollPrinter } from './machinePrinters';
+import { MACHINE_PRINTERS, type ConsolePrinter, type DeskPrinter, type MachinePrinter, type RollPrinter } from './machinePrinters';
 import type { HallMachine, Place } from './place';
 import {
   asFarAsPrinted, blocksFrom, blocksOf, drawBlock, drawRoll, drawSheet, lengthOf, penFor, PITCH, sheetOf, wordsOf, type Block,
 } from './printout';
-import type { Leaf, Whereabouts } from './sheet';
+import { sheetShape, type Leaf, type Whereabouts } from './sheet';
 import { inSight } from './shown';
 import { pocket, written } from '../pocket';
 
@@ -119,7 +120,7 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
     root.matrix.copy(machine.holder.matrixWorld).invert().multiply(new Matrix4().makeTranslation(middle));
     machine.holder.add(root);
     root.updateMatrixWorld(true);
-    machine.paper = { root, target, shapes: () => (this.sheet ? [this.sheet] : []) };
+    machine.paper = { root, target, shapes: () => (this.sheet ? [this.sheet] : []), own: this.printer.kind === 'desk' };
   }
 
   private withdraw() {
@@ -186,7 +187,7 @@ abstract class Paper<Printer extends MachinePrinter = MachinePrinter> {
 interface Roll { picture: CanvasTexture; long: number; at: number }
 
 /** Paper that runs out of a slot, or lies in a tray. */
-class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter>> {
+class LoosePaper extends Paper<Exclude<MachinePrinter, ConsolePrinter | DeskPrinter>> {
   private roll: Roll | null = null;
 
   protected override get away() { return pocket.has(`${this.printer.station}/${this.id}`); }
@@ -379,6 +380,83 @@ class ConsolePaper extends Paper<ConsolePrinter> {
   }
 }
 
+/** Millimetres a listing of folded forms is thick, and the forms' hundredths of an inch in metres. */
+const PILE = 9;
+const INCH = 0.000254;
+
+/** A listing that somebody brought and laid on the table: a pile of folded forms with the first on top. */
+class DeskPaper extends Paper<DeskPrinter> {
+  private pile: Group | null = null;
+  private top: CanvasTexture | null = null;
+
+  protected override get away() { return pocket.has(`${this.printer.station}/${this.id}`); }
+  protected get sheet() { return this.pile; }
+  protected get picture() { return this.top; }
+
+  show(id: string, printed: Printout) {
+    if (typeof printed !== 'string') return;
+    const { printer: { form } } = this;
+    const blocks = blocksOf(printed, form);
+    if (!blocks.length) return;
+    const old = this.top;
+    this.leaves = this.leavesOf(id, blocks);
+    const pen = penFor(FAR, Math.round((FAR * form.page!) / form.roll));
+    pen.scale(FAR / form.roll, FAR / form.roll);
+    drawForm(pen, form, 0, form.page!);
+    drawBlock(pen, blocks[0], form, (form.roll - form.line) / 2, 0, 0.6);
+    this.top = flat(new CanvasTexture(pen.canvas));
+    this.offer();
+    old?.dispose();
+  }
+
+  protected override offer() {
+    const { machine, printer: { at, turn, form } } = this;
+    if (machine && !this.pile && this.leaves.length && !this.away) {
+      const [wide, deep, high] = [form.roll * INCH, form.page! * INCH, PILE / 1000];
+      const under = new Mesh(new BoxGeometry(wide, high, deep), new MeshStandardMaterial({ color: '#5b5850', roughness: 1 }));
+      const top = new Mesh(sheetShape(wide, deep), new MeshStandardMaterial({ roughness: 0.9 }));
+      top.name = PAPER;
+      top.rotation.x = -Math.PI / 2;
+      top.position.y = high / 2 + 0.0003;
+      this.pile = new Group().add(under, top);
+      this.pile.position.set(at[0], DESK + at[1] + high / 2, at[2]);
+      this.pile.rotation.y = turn;
+      machine.holder.add(this.pile);
+      this.pile.updateWorldMatrix(true, true);
+    }
+    super.offer();
+    if (!this.pile || !machine) return;
+    if (!machine.paper) { this.clearPile(); return; }
+    const { root } = machine.paper;
+    if (this.pile.parent !== root) root.attach(this.pile);
+    this.exact.relight(machine);
+  }
+
+  private clearPile() {
+    this.pile?.traverse((part) => {
+      if (!(part instanceof Mesh)) return;
+      (part.geometry as BufferGeometry).dispose();
+      (part.material as Material).dispose();
+    });
+    this.pile?.removeFromParent();
+    this.pile = null;
+  }
+
+  override forget(place: Place) {
+    if (this.machine && place.machines.includes(this.machine)) this.clearPile();
+    super.forget(place);
+  }
+
+  protected move() { return false; }
+
+  clear() {
+    const { top } = this;
+    [this.top, this.leaves] = [null, []];
+    this.offer();
+    top?.dispose();
+  }
+}
+
 export class Paperwork {
   private papers: Paper[];
   private ending: () => void;
@@ -386,7 +464,8 @@ export class Paperwork {
   constructor(exact: ExactModels, private lend: Lend, redraw: () => void) {
     this.ending = pocket.subscribe(() => { for (const paper of this.papers) paper.look(); });
     this.papers = MACHINE_PRINTERS.map((printer) => (
-      printer.kind === 'console' ? new ConsolePaper(printer, exact, redraw) : new LoosePaper(printer, exact, redraw)));
+      printer.kind === 'console' ? new ConsolePaper(printer, exact, redraw)
+        : printer.kind === 'desk' ? new DeskPaper(printer, exact, redraw) : new LoosePaper(printer, exact, redraw)));
   }
 
   private of(station: string) { return this.papers.find(({ printer }) => printer.station === station); }

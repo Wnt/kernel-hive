@@ -82,3 +82,84 @@ describe('WebRtcFallbackClient picture size', () => {
     client.dispose();
   });
 });
+
+// A reset that restarts the machine's daemon: the picture returns on the same peer,
+// and the bridge closes the input channels.
+describe('WebRtcFallbackClient input that the server closed', () => {
+  type Channel = { label: string; sent: unknown[]; readyState: string; onopen?: (() => void) | null; onclose?: (() => void) | null };
+  let channels: Channel[] = [];
+  let signals: (() => { ok: boolean; status?: number; json?: () => Promise<unknown> })[] = [];
+  let signalled = 0;
+  class InputPeer extends Peer {
+    createDataChannel(label = '') {
+      const ch = { label, sent: [] as unknown[], readyState: 'open', send(b: unknown) { this.sent.push(b); }, close() {} };
+      channels.push(ch);
+      return ch;
+    }
+  }
+  const signal = (path: string) => () => ({ ok: true, json: () => Promise.resolve({ webrtc: { offerUrl: '/offer' }, path }) });
+  const inputs = () => channels.filter((ch) => ch.label === 'input');
+  const last = () => inputs()[inputs().length - 1];
+
+  beforeEach(() => {
+    channels = []; signalled = 0; video = {}; settings = {};
+    vi.useFakeTimers();
+    vi.stubGlobal('window', globalThis);
+    vi.stubGlobal('RTCPeerConnection', InputPeer);
+    vi.stubGlobal('document', { createElement: () => ({ play: () => Promise.resolve(), pause() {} }) });
+    vi.stubGlobal('fetch', (url: string) => {
+      if (url !== '/signal') return Promise.resolve({ ok: true, json: () => Promise.resolve({ type: 'answer', sdp: '' }) });
+      return Promise.resolve(signals[Math.min(signalled++, signals.length - 1)]());
+    });
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('connects anew with a fresh ticket', async () => {
+    signals = [signal('/wt/old'), signal('/wt/new')];
+    const { client, seen } = await connect();
+    last().onopen?.();
+    expect(last().sent).toEqual(['/wt/old']);
+    await vi.advanceTimersByTimeAsync(60_000);
+    last().onclose?.();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(seen).toContain('reconnecting');
+    expect(inputs()).toHaveLength(2);
+    last().onopen?.();
+    expect(last().sent).toEqual(['/wt/new']);
+    client.dispose();
+  });
+
+  it('waits for no answer from a machine that is restarting', async () => {
+    signals = [signal('/wt/old'), () => ({ ok: false, status: 503 }), signal('/wt/new')];
+    const { client } = await connect();
+    last().onopen?.();
+    last().onclose?.();
+    await vi.advanceTimersByTimeAsync(100);
+    last().onopen?.();
+    expect(last().sent).toEqual(['/wt/new']);
+    client.dispose();
+  });
+
+  it('leaves the picture to a visitor whose turn is over', async () => {
+    signals = [signal('/wt/old'), () => ({ ok: false, status: 423 })];
+    const { client, seen } = await connect();
+    last().onopen?.();
+    last().onclose?.();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(inputs()).toHaveLength(1);
+    expect(seen).not.toContain('reconnecting');
+    client.dispose();
+  });
+
+  it('stops when every input is closed at once', async () => {
+    signals = [signal('/wt/one')];
+    const { client } = await connect();
+    for (let i = 0; i < 8; i += 1) {
+      last().onopen?.();
+      last().onclose?.();
+      await vi.advanceTimersByTimeAsync(9_000);
+    }
+    expect(inputs()).toHaveLength(4);
+    client.dispose();
+  });
+});

@@ -11,16 +11,20 @@ interface Common {
   /** The machine of the hall that has the paper, and the model that stands with it if the paper is on that. */
   machine: string;
   joined?: string;
+  /** The page prints on it, and no server is asked. */
+  local?: true;
   /** The stations whose users are told that their paper has come. */
   users: string[];
   form: Form;
-  /** What it sounds like (docs/lab/PRINTER-SOUNDS.md). */
-  sound: PrinterSound;
   /** Said to whoever sits at the machine, and to those who stand in the room. */
   notes: [string, string];
 }
+interface Heard extends Common {
+  /** What it sounds like (docs/lab/PRINTER-SOUNDS.md). */
+  sound: PrinterSound;
+}
 /** Its mesh `paper` shows the end of a web that runs out of a slot, `out` long, so many inches a second. */
-export interface RollPrinter extends Common {
+export interface RollPrinter extends Heard {
   kind: 'roll';
   out: number;
   speed: number;
@@ -31,7 +35,7 @@ export interface RollPrinter extends Common {
   clear?: number;
 }
 /** Its mesh `paper` is the last sheet in a tray. */
-interface TrayPrinter extends Common {
+interface TrayPrinter extends Heard {
   kind: 'tray';
   /** The top of a page comes out first and lies nearest to who stands in front. */
   turned?: true;
@@ -39,8 +43,12 @@ interface TrayPrinter extends Common {
 /** A printing terminal: the machine's console, line by line. The paper is `high` long, with the last line
  *  `under` above its foot. It is the machine's mesh `paper`, or a part of the picture of the model that stands
  *  with it: `area` of that from the top left, as shares. */
-export interface ConsolePrinter extends Common { kind: 'console'; area?: [number, number, number, number]; high: number; under: number }
-export type MachinePrinter = RollPrinter | TrayPrinter | ConsolePrinter;
+export interface ConsolePrinter extends Heard { kind: 'console'; area?: [number, number, number, number]; high: number; under: number }
+/** A printout that is laid on the machine's table, `at` a place on it, in metres from the middle of its foot. It is
+ *  not the server that has it, but the page. */
+export interface DeskPrinter extends Common { kind: 'desk'; local: true; at: [number, number, number]; turn: number }
+export type HeardPrinter = RollPrinter | TrayPrinter | ConsolePrinter;
+export type MachinePrinter = HeardPrinter | DeskPrinter;
 
 const inches = (millimetres: number) => (millimetres / 25.4) * 100;
 
@@ -186,4 +194,30 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
     sound: { kit: 'smalllaser', level: 0.7 },
     notes: ['Your page is in the tray of the laser printer beside you', 'The PERQ has printed a page'],
   },
+  {
+    kind: 'desk',
+    local: true,
+    station: 'ibm7094',
+    machine: 'ibm7094',
+    users: ['ibm7094'],
+    form: FANFOLD,
+    at: [-0.4, 0.737, 0.335],
+    turn: 0.05,
+    notes: ['Your listing is on the console’s table', ''],
+  },
+  {
+    kind: 'console',
+    local: true,
+    station: 'ibm716',
+    machine: 'printer_ibm716',
+    users: [],
+    form: FANFOLD,
+    high: inches(330),
+    under: inches(12),
+    sound: { kit: 'line430', rate: 0.75 },
+    notes: ['', ''],
+  },
 ];
+
+/** Those that print where they stand. A listing on a table was brought there. */
+export const HEARD_PRINTERS = MACHINE_PRINTERS.filter((printer): printer is HeardPrinter => printer.kind !== 'desk');

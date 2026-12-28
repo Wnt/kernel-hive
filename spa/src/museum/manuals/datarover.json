@@ -3,36 +3,54 @@
   "subtitle": "General Magic, 1998",
   "pages": [
     {
-      "heading": "A desk in your hand",
+      "heading": "What you see",
       "blocks": [
-        {"p": "Your pointer is the pen. The room is the menu: touch a thing once to use it."},
-        {"steps": [
-          "Touch the notebook on the desk.",
-          "Touch the keyboard at the bottom and type a note. The small x closes the keyboard.",
-          "Touch the desk, at the bottom left, to come back.",
-          "Touch the hand at the top right: it leads to the Hallway. Once more: Downtown."
-        ]},
-        {"keys": [
-          ["Telephone", "Calls"],
-          ["Name cards", "The address book"],
-          ["Postcard", "Writes a message"],
-          ["Notebook", "Notes and drawings"],
-          ["Datebook", "The calendar"],
-          ["In and Out", "Your post"]
-        ]}
+        { "p": "A desk drawn on the screen of a handheld computer. The mouse is your pen: touch a thing once, not too quickly, to use it." },
+        { "task": "Write in the notebook" },
+        { "steps": [
+          "Touch the notebook, the pad of lined paper on the desk.",
+          "Touch the small keyboard at the bottom of the screen, then type Hello on your own keyboard."
+        ] },
+        { "done": "Your words stand on the page." },
+        { "note": "Stuck? Touch the small desk at the bottom left. It leads back. If drawn letter keys cover it, touch the small x at their bottom right first." }
       ]
     },
     {
-      "heading": "By telephone",
+      "heading": "Let a lemon walk across a page",
       "blocks": [
-        {"p": "This museum has a telephone exchange of its own, and the DataRover is on it. Its processor whistles and hears the sounds of the line itself."},
-        {"steps": [
-          "Touch the postcard on the desk.",
-          "Choose HP Printer or one of the computers, and touch accept.",
-          "Type your message, or draw it with the pen. Then touch send.",
-          "When the call is over, go to the machine you wrote to. The exchange keeps the fax and passes it on, so give it a minute or two."
-        ]},
-        {"p": "Others can fax this machine at 555-0184. The fax can take a minute or two to arrive. The DataRover rings twice and answers by itself. Then touch the In box, the fax, and the small page to see it whole."}
+        { "p": "Begin at the desk: touch the small desk at the bottom left." },
+        { "steps": [
+          "Touch the notebook on the desk.",
+          "Touch the rubber stamp at the bottom, second from the left. The window Stamps opens.",
+          "At the right of the window, touch the drawer ANIMATIONS.",
+          "Touch the lemon."
+        ] },
+        { "done": "The lemon stands on your page and never stops walking." }
+      ]
+    },
+    {
+      "heading": "Walk out into the town",
+      "blocks": [
+        { "p": "Begin at the desk: touch the small desk at the bottom left." },
+        { "steps": [
+          "Touch the pointing hand at the top right, beside the word Hallway. You stand in a corridor.",
+          "Touch the hand again, now beside Downtown."
+        ] },
+        { "done": "The word at the top left is Downtown. The small desk at the bottom left takes you home." }
+      ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        { "p": "Begin at the desk: touch the small desk at the bottom left." },
+        { "steps": [
+          "Touch the postcard with a pen on the desk. A list of names opens.",
+          "Touch the tab GHI at the right of the list, then HP Printer, then the button accept.",
+          "Type your message on your own keyboard.",
+          "Touch send at the top right."
+        ] },
+        { "done": "The box Sending fax goes away after half a minute. In a minute or two your card lies in the big printer in this room." }
       ]
     }
   ]

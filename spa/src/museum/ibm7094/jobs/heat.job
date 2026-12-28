@@ -1,0 +1,38 @@
+$JOB           HOT PLATE
+$EXECUTE       IBJOB
+$IBJOB         GO
+$IBFTC PLATE   NODECK
+C     A SQUARE PLATE WITH TWO HOT EDGES, UNTIL ITS TEMPERATURE SETTLES.
+C     LAPLACES EQUATION BY OVERRELAXATION.
+      REAL U(61,41)
+      INTEGER LINE(61), MARK(11)
+      DATA MARK /1H ,1H.,1H-,1H/,1H=,1H+,1HO,1HX,1HA,1HB,1HM/
+      DO 10 I = 1, 61
+      DO 10 J = 1, 41
+   10 U(I,J) = 0.0
+      DO 15 J = 1, 41
+   15 U(1,J) = 100.0
+      DO 16 I = 1, 61
+   16 U(I,41) = 100.0 * FLOAT(61-I) / 60.0
+      DO 30 N = 1, 200
+      BIG = 0.0
+      DO 20 J = 2, 40
+      DO 20 I = 2, 60
+      D = 0.25*(U(I-1,J) + U(I+1,J) + U(I,J-1) + U(I,J+1)) - U(I,J)
+      IF (ABS(D) .GT. BIG) BIG = ABS(D)
+   20 U(I,J) = U(I,J) + 1.85 * D
+      IF (BIG .LT. 0.01) GO TO 40
+   30 CONTINUE
+   40 WRITE (6,90) N
+      DO 60 J = 1, 41
+      DO 50 I = 1, 61
+      K = IFIX(U(I,J) / 10.0) + 1
+   50 LINE(I) = MARK(K)
+   60 WRITE (6,91) LINE
+      WRITE (6,92)
+      STOP
+   90 FORMAT (18H1A HOT PLATE AFTER, I4, 7H ROUNDS /)
+   91 FORMAT (20X, 61A1)
+   92 FORMAT (27H0EVERY SIGN IS TEN DEGREES,,
+     1 31H  FROM  . - / = + O X A B  TO M)
+      END

@@ -9,7 +9,8 @@ They are too big for git. pack writes build/hall/<version>/ (which `npm run dev`
 serves too) and spa/src/museum/hall/release.json: the version, and the size and
 sha256 of every file. The version is a digest of those sums, so a published
 folder never changes and browsers may keep it for good. Older versions stay on
-the server until somebody removes them, so an open page keeps working.
+the server until somebody removes them, so an open page keeps working. pack also
+draws floor.json, where a visitor can walk (blender/halls/floor.mjs): commit both.
 
 push is safe to repeat. Run it BEFORE the SPA deploy that carries the new
 release.json: serve-https-spa.sh runs check and refuses to deploy without.
@@ -58,6 +59,9 @@ def pack(folder):
     ready.rename(BUILD / version)
     RELEASE.write_text(json.dumps({"version": version, "files": files}, indent=2) + "\n")
     print(version, len(files), "files,", round(sum(f["size"] for f in files.values()) / 1e6, 1), "MB")
+    # Where one can walk between what stands there now: spa/src/museum/hall/floor.json.
+    if subprocess.run(["node", str(REPO / "blender/halls/floor.mjs")], check=False).returncode:
+        sys.exit("packed, but its floors are not drawn: run node blender/halls/floor.mjs before the commit")
 
 
 def release():

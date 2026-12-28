@@ -1,0 +1,25 @@
+.job-desk header { flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 8px 6px 16px; }
+.job-desk h2 { flex: 1; margin: 0; font: 700 19px/1.2 var(--font-ui); }
+.job-desk p { margin: 0; font: 500 14px/1.4 var(--font-ui); color: var(--ink-soft); }
+.job-now { flex: none; padding: 0 16px 12px; border-bottom: 1px solid var(--line-strong); }
+.job-now > p { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.job-now pre {
+  height: 5.8em; margin: 8px 0 0; padding: 8px 10px; overflow: hidden; border-radius: 4px; background: #f3f2ea; color: #33333c;
+  font: 12px/1.3 Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+.job-listing { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.job-listing button { flex: none; }
+.job-desk li button { padding: 9px 8px; }
+.job-desk li button:disabled { opacity: 0.5; cursor: default; }
+.job-desk .museum-button.is-main { border-color: transparent; background: var(--accent); color: #fff; }
+.job-desk .museum-button:disabled { opacity: 0.5; cursor: default; }
+.museum .job-desk form { flex: 1; min-height: 0; flex-direction: column; gap: 10px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
+.job-desk textarea {
+  flex: 1; min-height: 90px; padding: 10px; border: 1px solid var(--line-strong); border-radius: 8px; resize: none;
+  background: var(--paper); color: var(--ink); white-space: pre; overflow: auto;
+  font: 13px/1.45 Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+.job-desk form > div { display: flex; justify-content: space-between; }
+/* Safari enlarges the page for smaller letters in a field. */
+@media (pointer: coarse) { .job-desk textarea { font-size: 16px; } }
+@media (max-width: 759px) { .job-now pre { height: 3.2em; } }

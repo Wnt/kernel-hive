@@ -1245,7 +1245,8 @@ def centrepiece(kit, helper, stops, key, rug=True, stand_at=None):
     turned(kit, "copper", [(0.13, 0.017), (0.13, 0.03), (0.012, 0.034), (0.012, 0.9)], side, front, sides=32)
     turned(kit, "white", [(0.0, 0.9), (0.15, 0.9), (0.16, 0.91), (0.15, 0.92), (0, 0.92)], side, front, sides=32)
     high, half = max(y1 + 0.75, 2.75), max(0.8, r * 0.62)
-    light_ring(kit, half, high, 10, 48)
+    if station not in SHARES_RUG:
+        light_ring(kit, half, high, 10, 48)
     # From where all of a wide one fits in the picture, and the card beside one to look into.
     away = AWAY.get(station, 2.6) if turn else min(2.65, max(1.9, 0.6 * (x1 - x0)))
     at = stand_at or (0.25, front + away)
@@ -1386,11 +1387,13 @@ FORWARD = {"deepblue": 0.35}
 FACES_DOOR = {"deepblue"}
 ISLANDS = {4: 4}
 # Where the card of a long one stands, seen from the way in: its right front corner is out of sight there.
-CARD_AT = {"cm5": (-1.4, 3.05), "cpu_ibm3033": (-2.0, 1.75)}
+CARD_AT = {"cm5": (-1.4, 3.05), "cpu_ibm3033": (-2.0, 1.75), "ibm7094": (1.2, 2.2)}  # the last clear of the printer beside it
 # Walked round, with a door that opens where its card would stand.
 OPENS_WIDE = {"cdc501"}
 # What stands on the open floor at the side of one that is walked round: where, from it, and how turned.
-AT_SIDE = {"cdc6600": ("cdc501", 4.45, 0.7, -0.3)}  # its rug beside the other's, and a way past the wall
+AT_SIDE = {"cdc6600": [("cdc501", 4.45, 0.7, -0.3)],  # its rug beside the other's, and a way past the wall
+           "ibm7094": [("reader_ibm711", -2.2, 1.55, math.radians(12)), ("printer_ibm716", 2.6, 1.55, math.radians(-12))]}
+SHARES_RUG = {"reader_ibm711", "printer_ibm716"}  # and its light: these belong to the console between them
 # What belongs to one that is walked round but stands by the wall next to it, in one wide
 # hollow: the operators of a CRAY sat at terminals of their own. Each is a machine of its own.
 BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000"),
@@ -1492,9 +1495,9 @@ def room(kit, helper, era=2):
         keys = [key for key in keys if helper.by_key[key]["id"] not in there.ids()]
     free = [key for key in keys if helper.by_key[key]["id"] in helper.open]
     rows = {k for key in free for k in BESIDE.get(helper.by_key[key]["id"], ()) if k in keys}
-    sides = {key: (other, *AT_SIDE[name][1:]) for key in free for other in keys
-             if (name := helper.by_key[key]["id"]) in AT_SIDE and helper.by_key[other]["id"] == AT_SIDE[name][0]}
-    apart = {*free, *(other for other, *_ in sides.values())}
+    sides = {key: [(other, *where) for name, *where in AT_SIDE.get(helper.by_key[key]["id"], ())
+                   for other in keys if helper.by_key[other]["id"] == name] for key in free}
+    apart = {*free, *(other for row in sides.values() for other, *_ in row)}
     apart |= {partner(helper, key) for key in keys} - {None}
     keys = [key for key in keys if key not in apart | rows]
     pairs = {key: (key, *also) for key in keys
@@ -1546,10 +1549,9 @@ def room(kit, helper, era=2):
     for key, (x, z, turn) in zip(free, GIANTS_AT if giants else [(0, plan.z * 0.36, 0)]):
         with kit.at(x, 0, z, turn):
             obstacles += centrepiece(kit, helper, stops, key)
-        if key in sides:
-            other, dx, dz, turned_by = sides[key]
+        for other, dx, dz, turned_by in sides[key]:
             with kit.at(x + dx, 0, z + dz, turned_by):
-                obstacles += centrepiece(kit, helper, stops, other)
+                obstacles += centrepiece(kit, helper, stops, other, helper.by_key[other]["id"] not in SHARES_RUG)
     rims, outline = [lid(shell)], room_outline(plan, threshold := plan.z + lobby)
     if own:
         rim, outline, taken_there = own_room(kit, helper, stops, shell, around.index(own), own, plan, outline)

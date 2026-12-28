@@ -50,11 +50,6 @@
     "bindingComment": "ideal: the teal Indigo2 with SGI's 20-inch tube",
     "goldenOrder": 154
   },
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-27",
-    "reason": "The hall is not joined to it yet: the exact model indigo2 stands there as an exhibit with a still picture on its screen."
-  },
   "stream": {
     "transport": "streamhost",
     "udpPort": 54248,

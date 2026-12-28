@@ -1,85 +1,95 @@
 {
-  "title": "MIT ITS",
-  "subtitle": "Incompatible Timesharing System, PDP-10",
+  "title": "ITS",
+  "subtitle": "the hackers' system of MIT",
   "pages": [
     {
-      "heading": "Is anybody there?",
+      "heading": "What you see",
       "blocks": [
         {
-          "p": "The text on the screen is the whole welcome. Nobody asks for a password: at MIT's AI Lab, passwords were considered rude. You are talking to DDT, which is both the debugger and the command line."
+          "p": "White lines that end with Happy hacking! Type orders to the computer in capital letters, and press Enter after each."
+        },
+        {
+          "task": "Begin the Adventure"
         },
         {
           "steps": [
-            "Click the screen, so that it hears your keys.",
-            "Press ? for the short help."
+            "Turn Caps Lock on: all letters must be capitals.",
+            "Type :ADVENT and press Enter.",
+            "After WOULD YOU LIKE INSTRUCTIONS? type NO and press Enter."
           ]
         },
         {
-          "p": "Commands start with a colon. This one lists the system directory, with some files from 1977 and 1978:"
+          "done": "The story begins: you stand at the end of a road, before a small brick building."
         },
         {
-          "type": [
-            ":LISTF SYS;"
-          ]
-        },
-        {
-          "note": "At --More-- press Space for the next page, or Backspace to stop. A * at the start of a line means DDT is listening."
+          "note": "Stuck? Hold Ctrl and press Z. Then type :KILL and press Enter. After the * that comes, begin again with 2."
         }
       ]
     },
     {
-      "heading": "Read the manual, 1980s style",
+      "heading": "Go on in the Adventure",
       "blocks": [
         {
-          "p": "INFO is a small web of help pages from before there was a web. Start it. Then type MITS and press Enter to follow the menu line called ITS: M is for menu."
+          "p": "You give orders of one or two words, in capital letters. Begin in the story, as on the first page."
+        },
+        {
+          "steps": [
+            "Type the word ENTER, then press the Enter key. You go into the building.",
+            "Type TAKE LAMP, then OUT, then DOWN, and press Enter after each.",
+            "Screen full? New text begins again at the top, over the old. If --More-- comes, press Space first."
+          ]
+        },
+        {
+          "done": "OK means that you have the lamp. DOWN leads you into the valley with the stream."
+        },
+        {
+          "note": "To stop, hold Ctrl and press Z. Type :KILL and press Enter."
+        }
+      ]
+    },
+    {
+      "heading": "Talk to Eliza",
+      "blocks": [
+        {
+          "p": "Eliza answers like a psychiatrist. Begin on the start screen or after a lone *, with Caps Lock on."
+        },
+        {
+          "steps": [
+            "Type the line below and press Enter. After some seconds it says SPEAK UP!",
+            "Type I AM TIRED OF MUSEUMS and press Enter twice.",
+            "Read the answer. Write again, and press Enter twice each time.",
+            "To stop, hold Ctrl and press Z. Type :KILL and press Enter."
+          ]
         },
         {
           "type": [
-            ":INFO"
+            ":LISP GAMES;ELIZA (INIT)"
           ]
         },
         {
-          "keys": [
-            [
-              "Q",
-              "Leaves INFO"
-            ],
-            [
-              "D",
-              "INFO: back to the first page"
-            ],
-            [
-              "H",
-              "INFO: a lesson for beginners"
-            ],
-            [
-              "Ctrl+Z",
-              "Calls DDT back from any program"
-            ],
-            [
-              "Ctrl+L",
-              "In DDT: clears the screen"
-            ],
-            [
-              "Esc",
-              "The Altmode key, shown as $"
-            ],
-            [
-              "?",
-              "Short help in DDT"
-            ],
-            [
-              ":?",
-              "Lists the colon commands"
-            ],
-            [
-              ":LISTF SYS;",
-              "Lists the directory SYS"
-            ]
+          "done": "Eliza asks: IS IT BECAUSE YOU ARE TIRED OF MUSEUMS THAT YOU CAME TO ME"
+        }
+      ]
+    },
+    {
+      "heading": "See the list of games",
+      "blocks": [
+        {
+          "p": "Begin on the start screen or after a lone *, with Caps Lock on."
+        },
+        {
+          "steps": [
+            "Type the line below and press Enter.",
+            "If --More-- stands at the bottom, press Space for the rest."
           ]
         },
         {
-          "note": "A directory name ends in a semicolon. LISTF with no name finds nothing."
+          "type": [
+            ":LISTF GAMES;"
+          ]
+        },
+        {
+          "done": "A list of files comes. Among them you find CHESS, ELIZA and TREK. At the end a * comes."
         }
       ]
     }

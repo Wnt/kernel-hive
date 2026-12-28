@@ -179,6 +179,9 @@ try:
     except FileNotFoundError:
         pass
     with open(os.open(req + ".tmp", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644), "w") as w:
+        # the emulator is another user, and the caller's umask (027 in the
+        # gallery service, 077 in labrun) would hide the request from it
+        os.fchmod(w.fileno(), 0o644)
         w.write(nonce + "\n")
     os.rename(req + ".tmp", req)
     # the hook answers at the paused machine's frame pace (~40-50 ms) plus the
