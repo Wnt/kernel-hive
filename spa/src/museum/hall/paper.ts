@@ -132,7 +132,7 @@ export function drawCard({ name, machine, year, blurb = '' }: Label, color: stri
     return name.split(/\s+/).every((word) => measure(word) <= width) && wrap(measure, name, width, 9).length <= 3;
   }) ?? 34;
   y = write(pen, name, { x: edge, y: y + 8, width, most: 4, weight: 700, size, color: INK, leading: 1.08 });
-  if (machine && machine !== name) {
+  if (machine && machine.toLowerCase() !== name.toLowerCase()) {
     y = write(pen, machine, { x: edge, y: y + 10, width, most: 2, weight: 500, size: 32, color: SOFT });
   }
   const words = inShort(blurb);
