@@ -23,6 +23,7 @@ import importlib.util
 import os
 import re
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -128,6 +129,11 @@ def type_at_console(a: argparse.Namespace, line: str, password: str) -> None:
             time.sleep(0.12)
         keys("ret")
 
+    def shot() -> bytes:
+        with tempfile.TemporaryDirectory() as d:
+            return qt.dump_screen(q.s, q._readline, Path(d) / "s.ppm").read_bytes()
+
+    before = shot()
     keys(f"ctrl-alt-f{a.vt}")
     time.sleep(3)
     # A fresh prompt first: anything already typed at this getty is thrown away.
@@ -145,7 +151,18 @@ def type_at_console(a: argparse.Namespace, line: str, password: str) -> None:
     time.sleep(3)
     text("clear; exit")
     time.sleep(3)
-    keys(f"ctrl-alt-f{a.x_vt}")
+    # X takes the first free console at its start, so its number can differ per boot.
+    for vt in dict.fromkeys((a.x_vt, 7, 2, 8)):
+        if vt == a.vt:
+            continue
+        keys(f"ctrl-alt-f{vt}")
+        time.sleep(3)
+        after = shot()
+        changed = sum(x != y for x, y in zip(before, after, strict=False)) / len(before)
+        if len(after) == len(before) and changed < 0.05:
+            print(f"the desktop is back on console {vt} ({changed:.2%} of the picture's bytes differ)")
+            return
+    die("the desktop did not come back as it was; look at the screen")
 
 
 def over_telnet(a: argparse.Namespace, line: str) -> None:
@@ -176,7 +193,7 @@ def main() -> int:
     ap.add_argument("--via", choices=("console", "telnet"), default="console")
     ap.add_argument("--telnet-port", type=int, default=23)
     ap.add_argument("--vt", type=int, default=2, help="console with a login prompt")
-    ap.add_argument("--x-vt", type=int, default=7, help="console the desktop is on")
+    ap.add_argument("--x-vt", type=int, default=7, help="console the desktop is on (tried first)")
     ap.add_argument("--inetd", choices=("own", "shared"), default="own")
     ap.add_argument("--boot", help="boot script that starts our inetd (--inetd own)")
     a = ap.parse_args()
