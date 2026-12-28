@@ -67,15 +67,23 @@ drawshm capture target on this driver; the layout's own "XGA Screen
 not the layout name's advertised 1024×768.
 
 ## §Keyboard
-The Apollo keyboard is a **1200-baud serial device**, not a CPU-scanned
-matrix — `MAME_CTL_KEY_EXCL` (the pacing knob the `samcoupe`/`apple2e`
-matrix-scan stations depend on) does not apply here.
+The Apollo keyboard is a **1200-baud serial device**. Domain/OS puts it in the mode
+where it sends a code when a key goes down (`4e`), one when it comes up (`ce`), and
+`7f` while it is held, the first after 35 ms.
 
-MEASURED, framebuffer-verified this session: **180 ms per key EDGE** is the
-pacing that lands clean. At the module's default 80 ms, the Shift key lands
-one character late — `echo Apollo DN3500 Domain/OS SR10.4.1` arrived as
-`APollo dN#500 - dOmain/Os sr!0.4.1`. At ~180 ms per edge the same line typed
-byte-perfect, twice.
+**Fast typing (2026-12-28).** `MAME_CTL_KEY_EXCL=:kbd:keyboard`, hold 60, gap 20,
+`SH_KEY_MOD_LEAD_MS=15`. A 58-character line with 24 shifted ones came out exact at
+4, 8, 10, 12 and 14 characters a second, with each key overlapping the next, with
+Shift let go before its key, and sent in one burst. Three faults were behind it:
+
+- Without EXCL a key waited only for its own hold and gap, so the next key overtook
+  it: `hello` became `helol`. EXCL keeps every edge in the order it came.
+- The keyboard scans its keys by number every 5 ms, Shift last. A Shift that moved in
+  the same scan as its key was sent after it, and landed on the next letter. The lead
+  puts it in an earlier scan.
+- After about three keys that came up before their first `7f`, Domain/OS sets the
+  keyboard up again (`ff 10`, `ff 12 21`, `ff 01`), and the keys of that half second
+  are lost. A hold of 30 ms did this, 45 and 60 did not. Why it does so is not known.
 
 **The keyboard answers as a US one; the station has no charMap (2026-10-05).**
 At bring-up the shifted number row was measured as DEC-style (shift-2 `"`,
@@ -87,10 +95,7 @@ every US key bare and shifted at its US position, 2026-10-05): bare
 `-=[];'`,./` and, where Shift landed, `_+"~>?!$^&(` all came out as on a US
 board. So the charMap and `SH_KEY_MAP` are removed rather than rewritten, and
 `keyboard.physical` stays off: the visitor's keys already reach the guest at
-their US positions, which is right here. The same run lost Shift on about half
-the shifted keys (`@` as `2`, `{` as `[`, `:` as `;`), the open Shift problem
-under §Open, so `\` `|` `{` `}` `<` `@` `#` `%` `*` `)` were not seen as
-themselves and are not proven either way. Evidence:
+their US positions, which is right here. Evidence:
 `/data/vms/streamhost/stations/domainos/evidence/physical-charmap-2026-10-05/`.
 
 **The Apollo's own keys (2026-12-28).** On a double key the lower word is the plain
@@ -245,15 +250,6 @@ then Return. They replace a `demoProgram` that typed the same lines without
 `F1`, into a read-only pad, and so did nothing.
 
 ## §Open
-- **Shift and overlapping keys (2026-10-04, not fixed).** With `F1` first and
-  the typists' shape (Shift and its key back to back), the old binary and a
-  build with a 10 ms modifier lead both lost Shift on many characters
-  (`PRINT` as `priNT`/`PrinT`, `*` as `8`). Keys pressed while the previous
-  one is still down reorder: `the quick brown fox` arrived as `the quick rbwon
-  fox ujpms`. The rigs ran at 0.66 to 0.79 of real time against the live
-  station's 0.838, below its own speed, so these runs do not measure the lead.
-  Nothing was shipped: the live binary and env are unchanged. Evidence:
-  `/data/vms/streamhost/stations/domainos/evidence/shift-lead-2026-10-04/`.
 - **No charMap**: the keyboard answers as a US one (§Keyboard).
 - **`labctl type` does not reach this guest**: its text goes in as one `POST`,
   and nothing arrives. Single key edges (`KEY`, as the daemon sends them) work.
@@ -289,9 +285,7 @@ then Return. They replace a `demoProgram` that typed the same lines without
 ## Build status (2026-09-09)
 - Host-native from day one (Rule 13) — no bridge kiosk was built for this
   station.
-- Keyboard: verified on the framebuffer at 180 ms/edge pacing, byte-perfect;
-  the DEC-style shifted number row and the missing `@`/`^` keys are
-  documented above, not yet reflected in a fleet-wide keymap change.
+- Keyboard: exact at 14 characters a second, Shift included (§Keyboard).
 - Pointer: absolute since 2026-12-28 (see §Pointer).
 - Checkpoint: mechanism proven, capture pending the parallel checkpoint
   stream — see §Checkpoint.
