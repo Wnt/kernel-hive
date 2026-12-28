@@ -133,6 +133,9 @@
       "heading": "Write with the computer",
       "blocks": [
         {
+          "p": "Commands come out red, your text black. If you forget step 2, the computer answers your letters with a red X. Then press Enter, and return to step 2."
+        },
+        {
           "steps": [
             "Press 4. Wait for the end of the letter: now it is your turn.",
             "Type a and press Enter. It means: add lines.",
