@@ -1,123 +1,59 @@
 {
   "title": "BBC Micro",
-  "subtitle": "Model B, 1981",
+  "subtitle": "The computer of the schools and of television, 1981",
   "pages": [
     {
-      "heading": "The computer on television",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "The > means BBC BASIC is waiting. Letters come out as capitals by themselves. Type a line, press Enter:"
-        },
-        {
-          "type": [
-            "PRINT 355/113",
-            "SOUND 1,-15,150,20",
-            "VDU 7"
-          ]
-        },
-        {
-          "p": "You get a very good pi, a note and a beep. If it answers Mistake, it did not understand: type the line again."
-        },
-        {
-          "keys": [
-            [
-              "Esc",
-              "Stops a program"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "Arrow keys and End",
-              "Copy text from the screen"
-            ],
-            [
-              "LIST",
-              "Shows your program"
-            ],
-            [
-              "NEW",
-              "Forgets it"
-            ]
-          ]
-        },
-        {
-          "note": "Leave F12 alone: it is the BREAK key, and it restarts the machine."
-        }
+        { "p": "White letters on black. The > means that the computer waits for an order: you type a line and press Enter, and it answers below. Letters become capitals by themselves. Type signs as on your own keyboard." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+        ] },
+        { "done": "The number 4 stands under your line, and then the > again." },
+        { "note": "Stuck? Press Esc: it stops a program, and a new > appears. No >? Press Esc once more, type *BASIC and press Enter." }
       ]
     },
     {
-      "heading": "A fan of colours",
+      "heading": "Draw a fan of colours",
       "blocks": [
-        {
-          "p": "Five lines are enough for a picture. RUN starts it."
-        },
-        {
-          "type": [
-            "10 MODE 1",
-            "20 FOR I=0 TO 1279 STEP 16",
-            "30 GCOL 0,1+I MOD 3",
-            "40 MOVE 640,512:DRAW I,1023",
-            "50 NEXT",
-            "RUN"
-          ]
-        },
-        {
-          "p": "Red, yellow and white lines spread from the middle of the screen. Now change one line: STEP 40 in line 20 opens the fan, and DRAW I,0 in line 40 turns it upside down."
-        },
-        {
-          "keys": [
-            [
-              "MODE 7",
-              "The text screen again"
-            ],
-            [
-              "*HELP",
-              "The system and its ROMs"
-            ]
-          ]
-        }
+        { "p": "The computer keeps numbered lines until you type RUN. Type signs as on your own keyboard." },
+        { "steps": [
+          "Press Esc. A new > appears.",
+          "Type the lines below. Press Enter after each one."
+        ] },
+        { "type": ["NEW", "10 MODE 1", "20 FOR I=0 TO 1279 STEP 16", "30 GCOL 0,1+I MOD 3", "40 MOVE 640,512:DRAW I,1023", "50 NEXT", "RUN"] },
+        { "done": "Red, yellow and white rays open like a fan. To leave the picture, type MODE 7 and press Enter." },
+        { "note": "Does it say Mistake at line, with a number? Type the line with that number again, then RUN." }
       ]
     },
     {
-      "heading": "A letter and a sum",
+      "heading": "Write a letter",
       "blocks": [
-        {
-          "p": "Offices and schools bought their programs as chips and pushed them into spare sockets. Two are in this machine. The first is the word processor Wordwise:"
-        },
-        {
-          "type": [
-            "*W."
-          ]
-        },
-        {
-          "steps": [
-            "It asks for Old text? Press N.",
-            "The menu appears. Press Esc, and write.",
-            "Press Esc again for the menu. 7 shows the page as it would be printed.",
-            "Type *BASIC in the menu to go back to the >."
-          ]
-        },
-        {
-          "p": "The second is the spreadsheet ViewSheet:"
-        },
-        {
-          "type": [
-            "*SHEET"
-          ]
-        },
-        {
-          "steps": [
-            "Press Esc. The sheet opens at A1.",
-            "Type 10 and Enter, then the down arrow. Type 20 and Enter, then the down arrow.",
-            "Type A1+A2 and Enter. It answers 30.",
-            "Press Esc and type *BASIC to leave."
-          ]
-        },
-        {
-          "note": "For small letters, press Caps Lock once."
-        }
+        { "p": "Wordwise, a program for writing, sits in the computer as a chip." },
+        { "steps": [
+          "Press Esc. A new > appears. Type *W. with the full stop and press Enter.",
+          "The screen asks Old text? Press N, and a list of eight choices appears.",
+          "Press Esc. Type your letter between Start and End.",
+          "Press Esc for the list, then 7. Your letter comes as it would on paper.",
+          "Press any key for the list. To leave, type *BASIC and press Enter."
+        ] },
+        { "done": "The > is back, and the computer waits for orders." },
+        { "keys": [["Caps Lock", "Small letters. Press it again when the letter is done"]] }
+      ]
+    },
+    {
+      "heading": "Let a table add up",
+      "blocks": [
+        { "p": "ViewSheet, a program for tables, is another chip." },
+        { "steps": [
+          "Press Esc. Type *SHEET and press Enter. Press Esc again: an empty table opens.",
+          "Type 10 and press Enter. Press the down arrow. Type 20 and press Enter.",
+          "Press the down arrow. Type A1+A2 and press Enter. The table shows 30.",
+          "Press the up arrow. Type 35 and press Enter."
+        ] },
+        { "done": "The sum changes by itself: 45 stands under 10 and 35." },
+        { "note": "To leave, press Esc, type *BASIC and press Enter. The > comes back." }
       ]
     }
   ]
