@@ -96,7 +96,7 @@ set -euo pipefail
 # THE HOUSE PIN SHAPE, and not a matter of taste: `<PREFIX>FORK_URL` +
 # `<PREFIX>FORK_BRANCH` is what scripts/release_notes_pins.py scans for, and its
 # drift gate fails a fork that registry/release-notes/sources.json declares but
-# no build file pins. The one branch serves all four Iris stations (indyr4400,
+# no build file pins. The one branch serves all five Iris stations (indyr4400, indigo2,
 # o2, octane, fuel); IRIS_FORK_PIN is the commit to build.
 IRIS_FORK_URL="${IRIS_FORK_URL:-https://github.com/Wnt/iris}"
 IRIS_FORK_BRANCH="${IRIS_FORK_BRANCH:-kernel-hive}"
