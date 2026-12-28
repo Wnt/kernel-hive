@@ -12,7 +12,6 @@ const OLD = new Set<string>([
   'apple2e',
   'fmtowns',
   'lisa',
-  'macsys1',
   'mvs38',
 ]);
 
