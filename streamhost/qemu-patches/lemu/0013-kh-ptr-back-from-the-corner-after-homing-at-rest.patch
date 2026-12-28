@@ -1,0 +1,31 @@
+kernel-hive: kh-ptr: back from the corner after homing at rest
+
+With reject-short=on a cursor image that stands too far from the reckoned pointer
+sends the pointer to the corner to be measured again, and "a target waits until
+that is done". A pointer that had already arrived has no target any more: if its
+image changed after that, it was homed and left in the corner, with STAT saying
+aiming=0 home=measured, until the next move. Seen on v120 in one round of 37 over
+restores. Make the place where it was the target, so that it comes back.
+
+--- a/hw/display/kh-ptr.c
++++ b/hw/display/kh-ptr.c
+@@ -544,6 +544,19 @@
+                  */
+                 s->ptr_rehomes++;
+                 s->ptr_last_sig = 0;
++                if (!s->ptr_have_target) {
++                    /* It had arrived: go back there, do not stay in the corner */
++                    s->ptr_tx = MAX(0, MIN(khptr_w(s) - 1, s->ptr_dx));
++                    s->ptr_ty = MAX(0, MIN(khptr_h(s) - 1, s->ptr_dy));
++                    s->ptr_have_target = true;
++                    s->ptr_osc = 0;
++                    s->ptr_wait = 0;
++                }
++                if (s->ptr_trace) {
++                    qemu_log("kh-ptr: image %08x at %d,%d is not at %d,%d: "
++                             "home, then %d,%d\n", sig, x, y, s->ptr_dx,
++                             s->ptr_dy, s->ptr_tx, s->ptr_ty);
++                }
+                 khptr_home_start(s);
+             }
+             return false;

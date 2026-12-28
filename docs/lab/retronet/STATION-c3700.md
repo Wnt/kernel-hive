@@ -117,4 +117,7 @@ A copy of the station in a sandbox on the real retronet, one core; the station i
 - **The buddy list moves by one window frame** (6 and 27 pixels) every time Gaim signs in again. `.gaimrc` starts it a little too high for that reason.
 - **HP-UX neither writes over nor removes a running program**, so `bake.sh` stops Gaim and `cmaphold` first.
 - **Mozilla asks for a profile** if the disk comes from a checkpoint, because its lock is still there. `sessionetc` removes the lock.
+- **`kh-ptr` runs with `reject-short=on`** (patches 0011 to 0013). Without it a guest too slow to take all the counts before homing gives up
+  leaves the pointer off by hundreds of pixels. The fault lives in the QEMU process, not in the checkpoint. To test, keep one client connected
+  over five restores and aim at the terminal: a pointer that has been over the desktop hides the fault, and so does a fast machine.
 - `perl -0` cannot match a zero byte; `bake.sh` uses `-0777`.

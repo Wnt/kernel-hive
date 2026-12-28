@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build LEMU (github.com/tenox7/lemu, GPL-2.0, a branch of QEMU 11.1.93) with our patches, for the
 # stations that need its machines: SPARC64 sun4u with OpenBoot and Rage Pro, POWER pSeries, HP C3700.
-#   LEMU_BUILD=<scratch> LEMU_PREFIX=/opt/qemu-lemu build-qemu-lemu.sh
+#   LEMU_BUILD=<scratch> LEMU_PREFIX=/opt/qemu-lemu-3 build-qemu-lemu.sh
 # LEMU_TARGETS=sparc builds the 32-bit SPARC machines alone (voyager, /opt/qemu-lemu-sparc).
 # The checkpoints of its stations depend on this binary: build into a new prefix and prove a restore first.
 set -euo pipefail

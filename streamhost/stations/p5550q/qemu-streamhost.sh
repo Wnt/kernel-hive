@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Launch station 'p5550q' (slot 250): AIX 5.3 with CDE. Kill only by pidfile.
 #
-# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu:
+# The emulator is LEMU (a QEMU 11.1.93 branch) with our patches, in /opt/qemu-lemu-3:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. TCG only. The machine it models is QEMU's
 # own pSeries with a POWER7 in POWER6 mode, not an IBM System p5 550Q; AIX says
 # "IBM pSeries (emulated by qemu)" (docs/guests/p5550q.md). The firmware variables below come from the kit the disk came with.
@@ -18,7 +18,7 @@
 # docs/lab/retronet/STATION-p5550q.md
 set -e
 D=/data/vms/streamhost/stations/p5550q
-L=/opt/qemu-lemu
+L=/opt/qemu-lemu-3
 QEMU=$L/bin/qemu-system-ppc64
 DISK=$D/disk.qcow2 # overlay on assets/p5550q/p5550q-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
@@ -108,7 +108,7 @@ nohup kh-emu-run p5550q -- "$QEMU" -L "$L/share/qemu" \
   -display dbus,p2p=on -audio none -vga none \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
-  -device kh-ptr,chardev=ptr0,gain-x100=50,knee=65,knee-gain-x100=800 \
+  -device kh-ptr,chardev=ptr0,reject-short=on,gain-x100=50,knee=65,knee-gain-x100=800 \
   -prom-env input-device=keyboard \
   -prom-env output-device=screen \
   -prom-env 'use-nvramrc?=true' \
