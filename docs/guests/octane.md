@@ -4,12 +4,12 @@ The museum's Octane (Silicon Graphics, 1997): one MIPS R10000 at 195 MHz, 256 MB
 IRIX 6.5.30 and SGI's own Octane demos. The 3D hall has its exact model.
 
 - Slot / UDP: `239` / `54239`; the display number `:239` is a label, there is no X server. Container uid base 3145728
-- What runs here: the Octane's own build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
+- What runs here: [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container
 - Network: the retronet at `10.99.0.202`, for the web, ICQ and printing: [`STATION-octane.md`](../lab/retronet/STATION-octane.md)
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine, under a second; a start is a new process that restores the same snapshot
 - Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
-- Builders: `scripts/build-guests/tiles/octane.sh`, `scripts/build-guests/emulators/build-iris-octane.sh`; patches in `scripts/octane/patches`
+- Builders: `scripts/build-guests/tiles/octane.sh`, `scripts/build-guests/emulators/build-iris-cross.sh` (Wnt/iris, branch `kernel-hive`, the commit `build-iris-native.sh` pins)
 - Login: `demos` without a password, logged in by itself. `root` has none either
 - State: open to visitors since 27 December 2026, `/os/octane`. `/posters/octane/desktop.webp` is the picture of the screen,
   `machine.webp` that of the whole machine
@@ -47,9 +47,11 @@ The disk is raw, not a CHD: a snapshot carries the overlay of a raw disk, but no
 As on [`o2`](o2.md): a snapshot names the host architecture and the binary, so it is made on labhost, and again after every new
 binary. Start the launcher in a sandbox with `IRIS_STATE=` and `IRIS_STATE_RW=1`, wait for the desktop and for the recompiler to
 finish, with Gaim signed in and nothing else open, park the pointer and send `SAVEST golden`. `state/jit` keeps the recompiled code between runs.
+When only the binary changed, the old golden can be converted, as on the O2.
 
 Then run the demos for some minutes with the store writable (one start with `IRIS_STATE_RW=1`): until their code is in `state/jit`,
-the compiler takes up to half of the two cores.
+the compiler takes up to half of the two cores. Without that code an idle desktop took a whole core; with it, 6 to 9 % within ten
+seconds of a restore (28 December 2026).
 
 ## Measured on labhost, 2026-12-27
 
