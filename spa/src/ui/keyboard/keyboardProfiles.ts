@@ -45,7 +45,7 @@ export type Family =
   | 'zxspectrum' | 'atari800xl' | 'zx81' | 'dragon' | 'trs80m3' | 'kc854' | 'sinclairql'
   | 'bbcmicro' | 'armeval' | 'alto' | 'xerox-dwarf' | 'xerox-star'
   | 'classicmac' | 'classicmac128' | 'applegs' | 'its' | 'bsd-tty' | 'tn3270'
-  | 'multics' | 'cray' | 'nokia9300' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
+  | 'multics' | 'cray' | 'nokia9300' | 'apollo' | 'pc' | 'windows-es40' | 'dos-xt' | 'olo';
 
 // ---- row builders ---------------------------------------------------------
 
@@ -187,21 +187,21 @@ type LevelVKey =
   | 'skip' | 'defaults' | 'expand';
 
 const LEVEL_V_META: Record<LevelVKey, { label: string; hint: string }> = {
-  next: { label: 'NEXT', hint: 'NEXT — move to the next field. The logon sheet asks for this key by name' },
+  next: { label: 'NEXT', hint: 'NEXT: move to the next field. The logon sheet asks for this key by name' },
   open: { label: 'OPEN', hint: 'OPEN the selected icon or document' },
-  props: { label: 'PROPS', hint: 'PROPERTIES — the property sheet for the selection' },
+  props: { label: 'PROPS', hint: 'PROPERTIES: the property sheet for the selection' },
   move: { label: 'MOVE', hint: 'MOVE the selection, then indicate where' },
   copy: { label: 'COPY', hint: 'COPY the selection, then indicate where' },
-  same: { label: 'SAME', hint: 'SAME — give the selection the properties of the next thing you point at' },
-  again: { label: 'AGAIN', hint: 'AGAIN — repeat the last action' },
+  same: { label: 'SAME', hint: 'SAME: give the selection the properties of the next thing you point at' },
+  again: { label: 'AGAIN', hint: 'AGAIN: repeat the last action' },
   find: { label: 'FIND', hint: 'FIND' },
   undo: { label: 'UNDO', hint: 'UNDO the last action' },
   help: { label: 'HELP', hint: 'HELP' },
   stop: { label: 'STOP', hint: 'STOP the operation in progress' },
   delete: { label: 'DELETE', hint: 'DELETE the selection' },
   skip: { label: 'SKIP', hint: 'SKIP to the next field without filling this one' },
-  defaults: { label: 'DEFAULTS', hint: 'DEFAULTS — restore this sheet to its default values' },
-  expand: { label: 'EXPAND', hint: 'EXPAND / DEFN — expand the abbreviation at the caret' },
+  defaults: { label: 'DEFAULTS', hint: 'DEFAULTS: restore this sheet to its default values' },
+  expand: { label: 'EXPAND', hint: 'EXPAND / DEFN: expand the abbreviation at the caret' },
 };
 
 /** How one machine emits one Level-V key. */
@@ -458,11 +458,10 @@ export const OS_FAMILY: Record<string, Family> = {
   // Slackware 3.4: fvwm95 over XFree86 with xterm/bash — a PC keyboard driving
   // a Unix shell, so the generic Unix rows apply.
   slackware: 'pc',
-  // Apollo DN3500, Domain/OS SR10.4.1: the Display Manager's shell pad is a
-  // Bourne shell, and the Apollo serial keyboard's shifted number row is the
-  // only thing unusual about it (carried by keyboards.ts charMap, not this
-  // OSK chord set) — no DM-specific chords to profile, so generic Unix rows.
-  domainos: 'generic',
+  // Apollo DN3500, Domain/OS SR10.4.1: the Display Manager's own keys (CMD,
+  // READ, EXIT …) are not on a PC keyboard. The shifted number row is carried
+  // by keyboards.ts charMap.
+  domainos: 'apollo',
   // Fujitsu FM TOWNS, Towns OS V2.1 L51: TownsMENU is a mouse-driven icon
   // desktop over a JIS keyboard (SH_KEY_MAP handles the JIS punctuation
   // shift table in keyboards.ts) — no TownsMENU-specific chord set has been

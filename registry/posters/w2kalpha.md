@@ -1,32 +1,26 @@
 ---
-title: Windows 2000 for Alpha — RC2
-subtitle: 1999 · the Windows that never shipped
+title: Windows 2000 for Alpha
+subtitle: 1999 · Microsoft, Compaq
+facts:
+  - Year: 1999
+  - Family: Windows NT
+  - Processor: Alpha 21264
+  - Memory: 512 MB
+  - System: Windows 2000 RC2, build 2128
+  - Programs: WordPad, Paint, ICQ
+  - Web browser: Internet Explorer 5
 hero: /posters/w2kalpha/dxdiag.webp
 images:
   - src: /posters/w2kalpha/dxdiag.webp
-    alt: The Windows 2000 DirectX Diagnostic Tool on the Alpha guest, its System page reporting the processor outright as "Alpha 21264 Model A - Pass 2", the computer name W2KALPHA, Windows 2000 build 2128, and 512 MB of RAM
-    caption: The DirectX Diagnostic Tool names the hardware directly — Processor "Alpha 21264 Model A - Pass 2", a DEC Alpha rather than the Intel or AMD chip inside an ordinary PC.
+    alt: A Windows 2000 desktop with the DirectX Diagnostic Tool open, listing the processor, the memory and the date
+    caption: The processor line names an Alpha. The corner of the desktop says Evaluation copy.
+  - src: /posters/w2kalpha/desktop.webp
+    alt: The same desktop with the System Properties window open
+    caption: System Properties gives the processor as DEC-221264. DEC is short for Digital.
 ---
-## Origins
 
-Digital Equipment Corporation launched the Alpha AXP architecture in 1992 as a clean-sheet 64-bit RISC design, and for most of the decade it was simply the fastest processor money could buy. Windows NT was on Alpha from the very beginning — NT 3.1 shipped for it in 1993 — and through NT 4.0 the Alpha remained the flagship non-Intel port, complete with FX!32, the binary translator that ran ordinary x86 Windows applications on Alpha at usable speed. DEC's engineers liked to point out that NT's famous portability was not an abstraction: it was tested, released, and sold on their hardware.
+At Christmas 2000 a 350 MB file was going round the web with a Windows in it that had been cancelled. It was Windows 2000 for computers with an Alpha, a processor designed by Digital, and it was build 2128, the same as you see here. Only the day before, the news site The Register had assured its readers that build 2128 was "firmly under lock and key".
 
-Windows 2000 — NT 5.0 — was to continue that line, and Microsoft carried the Alpha port through every beta. The machine emulated here, Compaq's AlphaServer ES40, was the platform at the end of that road: a server built around the 21264, the out-of-order Alpha that traded blows with everything else in the industry, on the Tsunami "Clipper" chipset that System Properties names on screen.
+The project had ended in August 1999. Compaq, which had bought Digital, told about 100 engineers working on Windows for the Alpha that they'd be laid off or moved to other jobs. Windows accounted for less than 2 per cent of the Alpha servers it sold. Microsoft wouldn't carry on alone, although Windows 2000 was by then nearly ready.
 
-## Significance
-
-In August 1999, Compaq — which had bought DEC the year before — announced it was ending support for Windows NT on Alpha, and Microsoft stopped the port. The cut fell close to home: reports put it at a hundred engineers at the DECwest campus, a few miles from Microsoft's own, let go in the same week. The timing gave the story its edge: Windows 2000 was feature-complete and weeks from Release Candidate 2. Build 2128, stamped September 1999, was produced for Alpha as well as x86 — and then the Alpha version simply never shipped. No retail box, no support lifecycle, no service packs. The 64-bit Windows work that had been pathfinding on Alpha moved over to Intel's coming Itanium instead, which meant the first 64-bit Windows the public ever saw arrived years later on a different architecture.
-
-Release Candidate 2 for Alpha survived anyway, the way interesting software does, and became a small legend among collectors: a complete, working, professional operating system for a dead platform — the last Windows for Alpha in existence.
-
-## What you're looking at
-
-The exhibit runs Windows 2000 Professional, build 2128, on a clean desktop at 1280×1024. On screen is the **DirectX Diagnostic Tool** — Microsoft's `dxdiag`, familiar from any Windows of the era — whose System page names the hardware directly: an "Alpha 21264" processor, the computer W2KALPHA, 512 MB of RAM. This is a DEC Alpha, not the Intel or AMD chip inside an ordinary PC.
-
-The second window is the more surprising one: **x86 Program Optimization** (`x86prog`, reached from System Properties → Advanced → Performance Options). Because the Alpha is not an x86 chip, ordinary 32-bit Windows programs cannot run on it directly — they are translated as they run by **FX!32**, the binary translator that carried x86 software across to Alpha through the NT years. The panel lists the programs FX!32 has translated and cached as native Alpha code — Winamp 2.5e and its installer, Solitaire, FreeCell, Minesweeper, Calculator, Notepad — each at 100%.
-
-Everything around them is exactly the Windows 2000 the world remembers — the same Explorer shell, the same desktop icons, the same taskbar — which is precisely the point. This was not a port in progress; it was a finished Windows, able to run the everyday software of its day, on the wrong side of a business decision.
-
-## Legacy
-
-Alpha's own story ended in stages — Compaq wound the architecture down and the design teams dispersed, taking their ideas into AMD's Athlon and Opteron and into Intel — but NT's multi-architecture discipline, which Alpha did more than any other platform to keep honest, is why Windows later moved to x86-64 and ARM with its kernel intact. The emulated AlphaServer ES40 running this exhibit is itself a piece of preservation engineering: es40, an open-source emulation of the real machine's firmware, chipset, and devices, faithful enough that an operating system Microsoft never released boots on hardware that no longer needs to exist. It is the same machine the museum's Tru64 UNIX exhibit runs: two exhibits, one server — the port that never shipped, and the system that did.
+An Alpha can't run ordinary PC programs directly. Software called FX!32 imitates a PC the first time you open one, then translates the program in the background so that it runs faster the next time. ICQ, the chat program on this desktop, works that way. Its installer did too, and after seven and a half hours it still hadn't got to the actual installing, so we installed ICQ on another computer and moved it across.

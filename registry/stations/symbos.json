@@ -161,7 +161,7 @@
       "Pocket Calculator",
       "Task Manager"
     ],
-    "blurb": "Windows, files and multitasking on a Z80: SymbOS 4.0 brings later enthusiast software to an expanded Philips MSX2.",
+    "blurb": "Windows, a Start button and several programs open together, on a home computer almost forty years older than the software.",
     "notes": "SymbOS 4.0 (2025) on a Philips NMS 8250 (1987) with a 512 KiB memory expansion. Open Notepad, Pocket Calculator or Game of Life from the desktop. Reset discards saved work."
   },
   "emulator": {

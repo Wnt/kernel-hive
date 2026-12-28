@@ -1,38 +1,26 @@
 ---
 title: Compaq ProLiant DL380
-subtitle: 2000 · Compaq · Windows 2000 Server with Active Directory
+subtitle: 2000 · Compaq
+facts:
+  - Year: 2000
+  - Family: Compaq ProLiant servers
+  - Processor: Intel Pentium III
+  - Memory: 512 MB
+  - System: Windows 2000 Server
+  - Programs: Active Directory, DNS, Event Viewer
+  - Web browser: Internet Explorer 5
 hero: /posters/proliant380/desktop.webp
 images:
   - src: /posters/proliant380/desktop.webp
-    alt: The console Active Directory Users and Computers, with the departments of Aldermoor Instruments in a tree on the left and in a list on the right.
-    caption: Active Directory Users and Computers. The folder People holds the staff of an invented company, department by department.
+    alt: A window with a tree of folders at the left and a list of nine departments with descriptions at the right
+    caption: Visitors, the last folder in the list, is where you can make an account.
   - src: /posters/proliant380/new-user.webp
-    alt: The properties of a user account just made in the Visitors folder.
-    caption: Vera Visitor has just got an account in the folder Visitors. This is the work an administrator did when somebody started on Monday.
+    alt: A form headed Vera Visitor Properties, with many tabs, a drawn head and empty fields for telephone and e-mail
+    caption: Each account has a form like this. The manager's name is under Organization.
 ---
-## Origins
 
-The ProLiant DL380 was Compaq's server for the office: 13 centimetres high, made to be screwed into a rack, with one or two Pentium III processors and drives that could be changed while it ran. Compaq sold this first model from the end of 1999 until 2001. HP bought Compaq in 2002 and kept the name, and a ProLiant DL380 is still made today.
+The folders on this screen hold everyone who works at Aldermoor Instruments, a company the museum has made up. Open a department, double-click one of the 67 people and you'll see their room and telephone number. In a real company, a server like this also checks who is signing in and what each of them may open. It's called a domain controller, and the software, Microsoft's Active Directory, was new in 2000.
 
-Windows 2000 Server came out in February 2000. Its great novelty was **Active Directory**. Before it, a Windows network kept its users in a plain list, and a large company had many such lists. Active Directory put people, computers, printers and groups into one tree, which could be arranged like the company itself.
+In 2017 the Danish shipping company Maersk had about 150 domain controllers around the world, not this model but doing the same job. Each kept a copy of the others, and that was the only backup. Then a malicious program called NotPetya wiped them at the same moment. Without them, the IT staff couldn't recover anything else.
 
-## Significance
-
-When somebody signed in to an office computer in the 2000s, a server like this one in a locked room decided whether they could. It is called a domain controller. It checked the password, and it knew which folders and printers that person might use. Most office workers used Active Directory every morning and never heard its name. Its descendants still do the same work.
-
-## What you're looking at
-
-You sit at the server itself, signed in as the administrator of **Aldermoor Instruments**, a company that we invented, with 67 people, their groups and their computers.
-
-- **Look around.** Open the departments under *People*. Double-click somebody to see their room, their telephone number and, under *Organization*, their manager.
-- **Make yourself an account.** Right-click *Visitors*, choose *New* and then *User*, type a name and a logon name, and click *Next* until you are done.
-- **Change something.** Right-click a user to reset the password, disable the account or move the person to another department.
-- **Close the console** and the desktop is behind it: the company's files, the event log and the performance monitor.
-
-You cannot break anything for long: when the machine is reset, the directory is as it was, and your account is gone.
-
-The museum does not emulate the DL380 itself. The computer that runs here is an ordinary PC with a Pentium III, made by the emulator QEMU, without Compaq's drive controller or its management chips. Windows and its directory are the real ones. The machine is not connected to any network, so nobody can sign in to it from another computer. Its calendar always starts on 16 March 2001.
-
-## Legacy
-
-Windows NT 4.0 Workstation and Windows 2000 stand elsewhere in the museum. They are the kind of computers that signed in to a server like this.
+After calls to hundreds of colleagues, they found a single one intact, in Ghana, where a power cut had taken it offline before the attack. The connection from there was so slow that copying the data would have taken days, and nobody in the Ghana office had a British visa. So one of them flew to Nigeria with the hard disk and handed it over at the airport to a colleague, who took it on to London. Customers, meanwhile, were booking shipping containers over WhatsApp.

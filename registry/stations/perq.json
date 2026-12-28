@@ -158,7 +158,7 @@
       "Pepper",
       "Mint"
     ],
-    "blurb": "The first commercial workstation with a bitmapped display and a pointing device — Pittsburgh, 1980, a year before the Xerox Star. Its 16-bit CPU has no fixed instruction set: writable microcode makes it a Pascal machine, and so is POS.",
+    "blurb": "The screen is as tall as a sheet of paper, so a whole page fits on it. A letter is waiting there for you to change and print.",
     "notes": "Live streamhost station, HOST-NATIVE and CONTAINED: PERQemu 0.9.5 (J. Dersch and S. Boondoggle, GPLv3) runs on Mono inside a systemd-nspawn sandbox with an Xvfb of its own; the daemon captures the X root and drives XTEST. The PERQ's portrait screen is 768x1024 and the root is 768x1048 — PERQemu shrinks its window below any root exactly 1024 lines tall, so the extra 24 lines buy a full-size, non-panning display. Reset = relaunch from a pristine copy of the POS G.7 disk; PERQemu 0.9.5 has no save state, and a cold boot to the shell takes about 45 s. See docs/guests/perq.md and docs/lab/PERQ-WAVE.md."
   },
   "emulator": {

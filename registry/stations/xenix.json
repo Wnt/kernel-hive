@@ -207,7 +207,7 @@
       "nroff",
       "Microsoft C for Xenix"
     ],
-    "blurb": "Microsoft's own Unix, grown up on the 386 — and the reason your Linux box switches consoles with Alt+F2."
+    "blurb": "Small offices ran several desks from a single PC with this. There are games on it too, such as Hangman and Wanderer."
   },
   "emulator": {
     "family": "QEMU",

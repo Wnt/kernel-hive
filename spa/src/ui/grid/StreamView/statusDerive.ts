@@ -35,13 +35,13 @@ export function deriveStatus(a: {
   // otherwise have to guess (a poster, a degraded transport, input not yet
   // attached, an outright failure).
   const statusLabel = isShowcase
-    ? `${a.displayName} — SHOWCASE`
+    ? `${a.displayName}`
     : a.live
       ? a.nativeWebRtcFallback
-        ? `${a.displayName} — LIVE · WebRTC fallback`
+        ? `${a.displayName} · WebRTC`
         : a.connected
         ? a.displayName
-        : `${a.displayName} — LIVE (connecting input…)`
+        : `${a.displayName} (connecting the keyboard…)`
       : a.phase === 'error'
         ? a.message || 'stream unavailable'
         : a.message || `Connecting to ${a.displayName}…`;

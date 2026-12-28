@@ -168,7 +168,7 @@
       "Peek",
       "Life"
     ],
-    "blurb": "A workstation whose processor runs Lisp and whose whole system, from the disk to the mouse pointer, is one Lisp program. Click an underlined line to open the manual, the editor or a page of the old web. Or type (+ 1 2) and press Return, then point at the answer: it is still a live object.",
+    "blurb": "A computer built for one programming language, Lisp. An answer it gave you earlier can be clicked and used again.",
     "notes": "The machine has keys that yours lacks: F1 is Select, F6 is Abort, F8 is Help and F10 is End. Select, then L, brings back the Listener. The link to the web, the guide page and the command Run Display Hack were written for this museum; the rest is Genera as Symbolics shipped it. Nothing here reaches the real internet, and a reset undoes everything."
   },
   "emulator": {

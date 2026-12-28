@@ -1,0 +1,12 @@
+# Sources: ravynOS
+- Likes Apple's elegance, not how closed the hardware is; wants it as elegant, with useful Mac apps maybe one day: ravynOS FAQ, https://ravynos.com/faq
+- Project online early in 2021 (31 January): https://api.github.com/repos/ravynsoft/ravynos
+- "mostly as a joke and a challenge"; others contribute: Zoë Knox, 29 Oct 2025, https://github.com/ravynsoft/ravynos/discussions/529 ; drawings by a volunteer, https://github.com/ravynsoft/ravynos/discussions/449
+- Only public documents, by people who have never seen the proprietary code: https://ravynos.com/faq
+- 0.6.1 dated 25 October 2025: https://mirrors.nomadlogic.org/ravynOS/releases/0.6.1/
+- Built on FreeBSD; given up four days later for Darwin; the Mac's program format would be a slog; hardware support and performance lost: https://github.com/ravynsoft/ravynos/discussions/529
+- July 2026, a very minimal Darwin version with a shell to try: https://github.com/ravynsoft/ravynos/discussions/565
+- That version has no desktop: docs/guests/ravynos.md
+- Terminal works, file manager left out of 0.6, processor, memory, vim: docs/guests/ravynos.md, registry/stations/ravynos.json
+- Raven Muninn is the mascot: https://ravynos.com/faq ; its place in the menu bar: the picture
+- Card, unfinished: "not polished, not completed", https://ravynos.com/ ; black icon is Terminal: docs/guests/ravynos.md

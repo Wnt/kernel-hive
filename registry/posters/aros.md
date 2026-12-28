@@ -1,30 +1,25 @@
 ---
 title: AROS
-subtitle: 2026 · Open Amiga lineage
+subtitle: 2026 · The AROS volunteers
+facts:
+  - Year: 2026, begun in 1995
+  - Family: Commodore Amiga
+  - Processor: 32-bit PC processor
+  - Memory: 512 MB
+  - System: AROS
+  - Programs: Soliton, XInvaders3D, MUIMine
+  - Web browser: None
 hero: /posters/aros/desktop.webp
 images:
   - src: /posters/aros/desktop.webp
-    alt: AROS Wanderer desktop with Amiga-style icons
-    caption: Wanderer reinterprets the Workbench environment on a free, independently implemented operating system.
+    alt: A grey-blue desktop with a pattern of waves and the word aros, and a grey text window over some icons
+    caption: The grey window is the shell, where you type commands. It's closed when you arrive.
 ---
-## Origins
 
-The AROS Research Operating System began in 1995, when Amiga owners faced an uncertain future after Commodore’s collapse. Its developers set out to reproduce the documented AmigaOS 3.1 programming interface in an open, portable implementation. The name is a recursive one: the project began as the "Amiga Research Operating System" and later dropped the Amiga to avoid the trademark. The project could not distribute Commodore’s Kickstart ROM or source code, so compatible behavior had to be written independently.
+Volunteers have been writing AROS since 1995. It's a free operating system that runs on ordinary PCs, among other computers, and is meant to be compatible with the Amiga's. The copy you see was built in July 2026.
 
-AROS gradually expanded from an API reimplementation into a complete operating system with its own kernel, drivers, libraries, command shell, and graphical environment. It has run on several processor families, though the PC-compatible i386 build remains one of its most approachable forms. Wanderer, its default desktop, takes the role held by Workbench while allowing the project to evolve beyond exact visual reproduction.
+The Amiga's owner was in trouble in 1993, so a group of fans decided to rescue the computer. They would obtain the source code, which is the system as its programmers had written it, and improve it themselves. Two years later they still had no source code and were still arguing about what to do with it. Aaron Digulla, who was fed up with this, asked on their mailing list what was the least that everybody could agree on. They settled on writing a new system from scratch that would do what version 3.1 of the Amiga's did.
 
-## Significance
+By 2006 the project had 370 registered developers, although Digulla reckoned that for years only three or four had been active at a time. He'd stopped working on it himself, and had given away his Amiga along with 12,000 floppy disks.
 
-AROS preserves a distinctive branch of operating-system design. AmigaOS used pre-emptive multitasking, shared libraries, message ports, lightweight processes, assignable paths, and an always-present RAM disk in ways unlike mainstream Windows or Unix systems. Recreating those conventions makes old source code and user habits available without requiring original ROM licenses or aging hardware.
-
-Compatibility is necessarily uneven because applications often relied on undocumented behavior or direct access to Amiga hardware. The project went so far as to write a free, open-source replacement for the Kickstart ROM itself, so AROS can boot a genuine Amiga in place of Commodore’s silicon. The project’s value therefore lies not only in binary fidelity, but in keeping the design space alive and modifiable. It is preservation through continued engineering.
-
-## What you're looking at
-
-AROS is published as nightly builds rather than finished versions. The one running here is the build of 1 July 2026, and the exhibit is dated by it.
-
-The Wanderer desktop presents familiar Workbench-like volumes, a RAM Disk, and the orange-accented visual identity of a modern AROS distribution.
-
-## Legacy
-
-AROS has outlived several commercial attempts to revive Amiga computing. It supplies code to related projects, offers a bridge for developers interested in Amiga APIs, and demonstrates how a community can reconstruct a platform around published behavior. Beside the Amiga 500 exhibit, it forms a useful pair: one preserves the original 1980s system, while the other shows its concepts continuing as open software. The project’s mascot is a cat named Kitty, adopted in 2002 — the kind of detail only a community this old accumulates.
+Soliton, on the desktop, is a card game, and MUIMine is a hunt for hidden mines. This copy runs from a CD, so nothing you change is kept after a reset.

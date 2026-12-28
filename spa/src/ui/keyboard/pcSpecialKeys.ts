@@ -34,9 +34,9 @@ export const EDIT_NAV: KeyRow = [
 
 export const prtsc = (hint: string): KeyDef => tap('prtsc', 'PrtSc', XK.Print, { hint });
 export const SCRLK = tap('scrlk', 'ScrLk', XK.Scroll_Lock, { hint: 'Scroll Lock' });
-export const PAUSE = tap('pause', 'Pause', XK.Pause, { hint: 'Pause — halts scrolling output until the next key' });
+export const PAUSE = tap('pause', 'Pause', XK.Pause, { hint: 'Pause: halts scrolling output until the next key' });
 /** Ctrl+Pause IS the Break key on an enhanced keyboard (it sends E0 46). */
-export const BREAK = chord('break', 'Break', XK.Control_L, XK.Pause, 'Ctrl+Break — interrupts the running program');
+export const BREAK = chord('break', 'Break', XK.Control_L, XK.Pause, 'Ctrl+Break: interrupts the running program');
 /** Alt+PrtSc: Windows copies the ACTIVE WINDOW (not the screen) to the clipboard. */
 export const ALT_PRTSC = chord('alt-prtsc', 'Alt+PrtSc', XK.Alt_L, XK.Print, 'Copy the active window to the clipboard');
 

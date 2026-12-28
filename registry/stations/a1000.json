@@ -159,7 +159,7 @@
       "Preferences",
       "Say, the speech synthesizer on the Extras disk"
     ],
-    "blurb": "The first Amiga: Commodore's 1985 desktop with custom chips for graphics, sound and disks, multitasking in colour when most personal computers ran one program at a time — and with the designers' signatures moulded inside the lid. It boots Workbench 1.2 from a floppy, as every A1000 did; on this model the Kickstart operating system came on a disk too.",
+    "blurb": "Andy Warhol painted on the first Amiga when it was shown to the public. There’s a paint program on this one for you.",
     "notes": "Host-native without X: FS-UAE (fork github.com/Wnt/fs-uae, branch kernel-hive/integrated; A1000 model, OCS, 512 KB chip) runs headless -- shm frames, ctlsock keys/pointer, no Xvfb, no XTEST. Media: Kickstart 1.2 r33.180 ROM image + Workbench 1.2 rev 33.56 / Extras ADFs from archive.org (preservation-class, never committed). Reset = relaunch: a cold boot from fresh copies of the disks (~55 s to the desktop, measured on the prior Xvfb launcher). OPEN: the authentic Kickstart-from-floppy bootstrap (A1000 boot ROM + Kickstart disk in DF0) reset-loops in this FS-UAE build; shipped with the Kickstart 1.2 image in the ROM slot -- the shared fsuae-native launcher does not implement the bootstrap-ROM branch. Distinct from amiga (A500 / Workbench 1.3 bridge kiosk) and amigaos35 (A4000 / OS 3.5). See docs/guests/a1000.md."
   },
   "emulator": {

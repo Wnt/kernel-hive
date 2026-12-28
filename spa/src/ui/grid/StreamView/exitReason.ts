@@ -7,14 +7,14 @@ import type { StreamExitReason } from '../../../three/streamClient';
 // ---------------------------------------------------------------------------
 export function exitReasonCopy(reason: StreamExitReason | null | undefined): string | null {
   switch (reason) {
-    case 'user-exit': return 'Session closed by you';
-    case 'transport-down': return 'Session ended — connection lost';
-    case 'ping-timeout': return 'Session ended — the tile stopped responding';
-    case 'stream-stalled': return 'Session ended — the video stream stalled';
-    case 'no-decode': return 'Session ended — this browser does not decode the video';
-    case 'input-lost': return 'Session ended — keys and clicks did not arrive';
-    case 'device-sleep': return 'Session paused — this device went to sleep';
-    case 'server-finished': return 'Session ended — the exhibit closed the stream';
+    case 'user-exit': return 'You closed the connection';
+    case 'transport-down': return 'The connection was lost';
+    case 'ping-timeout': return 'The machine stopped answering';
+    case 'stream-stalled': return 'The picture stopped coming';
+    case 'no-decode': return 'This browser cannot show the video';
+    case 'input-lost': return 'Keys and clicks did not get through';
+    case 'device-sleep': return 'Paused while this device was asleep';
+    case 'server-finished': return 'The machine closed the connection';
     default: return null;
   }
 }

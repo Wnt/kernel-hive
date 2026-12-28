@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/nextstep/gallery/01-nextcube.webp",
-      "alt": "A black magnesium NeXTcube computer shown from the front, a one-foot cube with the NeXT logo on its face",
-      "caption": "The NeXTcube: a one-foot magnesium cube finished in matte black, unveiled in 1988 as the machine a university workstation should have been.",
+      "alt": "A black cube-shaped computer with ribs round its middle and a small coloured NeXT logo on the front",
+      "caption": "The NeXTcube. The ribs run all the way round the case.",
       "author": "Unknown",
       "license": "CC BY-SA 3.0",
       "licenseId": "cc-by-sa-3.0",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/nextstep/gallery/02-19920405-nextcube-hannovermesse1992.webp",
-      "alt": "A NeXTcube computer with its monitor and keyboard on display at the Hannover Messe trade fair in 1992",
-      "caption": "A NeXTcube on the show floor at Hannover Messe, 1992, near the end of NeXT's four and a half years making hardware.",
+      "alt": "A black and white view of a NeXT computer, its screen, keyboard, mouse and printer on wooden pallets",
+      "caption": "A NeXTcube at the Hanover trade fair in 1992. The flat box at the right is its laser printer.",
       "author": "Krajazz",
       "license": "CC BY-SA 3.0",
       "licenseId": "cc-by-sa-3.0",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/nextstep/gallery/03-nextcube-1990-center-for-computer-research-in-music-and-acoustics-ccrma-stanford-university-2015-04-26-01-47-06-by-daniel-hartwig.webp",
-      "alt": "A NeXTcube and its greyscale monitor on a desk, photographed in a university research setting",
-      "caption": "A 1990 NeXTcube in a university lab — the setting Steve Jobs designed the machine for, and where NeXTSTEP machines like this one hosted the first web browser.",
+      "alt": "A black screen, keyboard, mouse and cube-shaped computer on a black desk, with a small slanted box in front",
+      "caption": "A NeXTcube at Stanford University’s centre for computer music.",
       "author": "Daniel Hartwig from Des Moines, IA, USA",
       "license": "CC BY 2.0",
       "licenseId": "cc-by-2.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/nextstep/gallery/04-next-cubes-and-nextstation-48930235377.webp",
-      "alt": "Multiple NeXT computers displayed together, including NeXTcube towers and a NeXTstation, in a museum exhibit",
-      "caption": "NeXTcube and NeXTstation side by side — the cube's expandable tower and the cheaper, flatter NeXTstation that followed it in 1990.",
+      "alt": "Two men sit at NeXT computers on a long table, with two black cubes stacked between the screens",
+      "caption": "Two cubes at a festival for old computers in Berlin in 2019. The big sign behind them is NeXT’s logo.",
       "author": "stiefkind",
       "license": "CC0",
       "licenseId": "cc0",
@@ -64,8 +64,8 @@
     },
     {
       "src": "/posters/nextstep/gallery/05-nextcube-motherboard.webp",
-      "alt": "The internal motherboard of a NeXTcube, showing its Motorola 68030 processor and custom NeXT chipset",
-      "caption": "Inside the cube: the 68030 processor and NeXT's custom logic, driving a Mach microkernel and Display PostScript windowing years ahead of its time.",
+      "alt": "A square circuit board with rows of memory at the top left and several large purple chips",
+      "caption": "The main board of a NeXTcube. The processor is under the black fins at the lower left.",
       "author": "Autopilot",
       "license": "CC BY-SA 4.0",
       "licenseId": "cc-by-sa-4.0",
@@ -79,8 +79,8 @@
     },
     {
       "src": "/posters/nextstep/gallery/06-next-cube-15450397722.webp",
-      "alt": "A NeXTcube computer photographed at an angle showing its matte black magnesium case and side profile",
-      "caption": "The cube's matte black magnesium case, cast rather than injection-molded — one reason the hardware arrived late and expensive.",
+      "alt": "A black cube next to a black screen that shows a page of text, with a keyboard and mouse on a pale table",
+      "caption": "The page on the screen was made with FrameMaker, a program for laying out books and manuals.",
       "author": "Kai Wegner from Berlin, Deutschland",
       "license": "CC BY 2.0",
       "licenseId": "cc-by-2.0",

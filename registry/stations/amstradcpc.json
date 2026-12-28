@@ -215,7 +215,7 @@
       "CP/M Plus",
       "The Advanced OCP Art Studio"
     ],
-    "blurb": "The British 8-bit all-in-one — an integrated Z80 micro with monitor and disk drive that boots to the iconic yellow-on-blue Locomotive BASIC Ready prompt.",
+    "blurb": "A home computer with a disc drive built in. The people who made it called it the Big Idiot.",
     "notes": "Live streamhost station, HOST-NATIVE since 2026-10-04: MAME 0.289's cpc6128 driver runs on the host (drawshm frames, ctlsock keys through a generated keymap, AY-3-8912 sound through a FIFO), replacing the Caprice32 kiosk whose keys were lost whenever the lab was busy. Locomotive BASIC 1.1 and AMSDOS from the Amstrad ROMs (redistributable by Amstrad's permission; never committed). archetype beige-tower-crt (ideal: a bespoke CPC 6128 + CTM monitor). See docs/guests/amstradcpc.md."
   },
   "emulator": {

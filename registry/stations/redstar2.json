@@ -214,7 +214,7 @@
       "Uri 2.0 office suite",
       "KDE Control Center"
     ],
-    "blurb": "A preserved KDE-era North Korean desktop distribution, presented offline with no network hardware."
+    "blurb": "North Korea’s version of Linux, with every menu in Korean. Click on the red star in the bottom corner to see what’s there."
   },
   "emulator": {
     "family": "QEMU",

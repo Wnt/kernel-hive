@@ -3,120 +3,52 @@
   "subtitle": "A mainframe, through ISPF",
   "pages": [
     {
-      "heading": "How to talk to a mainframe",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "You are logged on as HERC01. The menu is a form: you fill in a field, and nothing happens until you press Enter. The cursor waits after Option ===>."
-        },
-        {
-          "steps": [
-            "Type 6 and press Enter: the command panel.",
-            "Type TIME and press Enter.",
-            "Press Enter again at *** to go on.",
-            "Press F3 to go back."
-          ]
-        },
-        {
-          "keys": [
-            [
-              "F3",
-              "Back"
-            ],
-            [
-              "F7 and F8",
-              "Page up and down"
-            ],
-            [
-              "Tab",
-              "Next field"
-            ],
-            [
-              "Esc",
-              "Frees a locked keyboard"
-            ],
-            [
-              "End",
-              "Clears to the end of the field"
-            ]
-          ]
-        },
-        {
-          "note": "An X at the bottom means wait. Red arrows beside it mean you typed where there is no field: press Esc, then Tab."
-        }
+        { "p": "A menu with a number or a letter before each line. Your typing appears after Option ===>, at the top. Nothing happens until you press Enter." },
+        { "task": "Ask the mainframe for the time" },
+        { "steps": [
+          "Type 6 and press Enter.",
+          "On the new screen type TIME and press Enter. A red line gives time and date.",
+          "Press Enter once more to go on.",
+          "Press F3 to come back to the menu."
+        ] },
+        { "done": "The menu stands there again." },
+        { "note": "Stuck? If no key works, press Esc. If the screen says READY, type ISPF and press Enter." }
       ]
     },
     {
       "heading": "Make a data set",
       "blocks": [
-        {
-          "p": "A file is called a data set here. In option 6, make one and ask about it. Press Enter at each ***."
-        },
-        {
-          "type": [
-            "ALLOC DA(VISITOR.TEST) NEW CATALOG",
-            "LISTDS VISITOR.TEST"
-          ]
-        },
-        {
-          "p": "Now look at the rest of the main menu:"
-        },
-        {
-          "keys": [
-            [
-              "1",
-              "Browse: type 'SYS1.PARMLIB' at Data Set Name"
-            ],
-            [
-              "2",
-              "Edit"
-            ],
-            [
-              "3",
-              "Utilities"
-            ],
-            [
-              "6",
-              "Command: type TSO commands"
-            ],
-            [
-              "T",
-              "Tutorial"
-            ],
-            [
-              "X",
-              "Exit"
-            ]
-          ]
-        },
-        {
-          "note": "If you fall out of the menu, the screen says READY. Type ISPF to return."
-        }
+        { "p": "A file is called a data set here. This makes an empty one and looks it up. Begin at the menu. (Elsewhere? F3 leads back.)" },
+        { "steps": [
+          "Type 6 and press Enter.",
+          "Type the first line below and press Enter. At the bottom you read TSO Command Executed.",
+          "Type the second line and press Enter. Read the red answer."
+        ] },
+        { "type": [
+          "ALLOC DA(VISITOR.TEST) NEW CATALOG",
+          "LISTDS VISITOR.TEST"
+        ] },
+        { "done": "In red stands HERC01.VISITOR.TEST, and below VOLUMES the name of its disk." },
+        { "note": "Afterwards press Enter at the three red stars. F3 then brings back the menu." }
       ]
     },
     {
-      "heading": "Run a job and read its paper",
+      "heading": "Run a job on paper",
       "blocks": [
-        {
-          "p": "Big work was never typed in and waited for. One handed over a job, and fetched its paper from the printer. In option 6, type:"
-        },
-        {
-          "type": [
-            "SUBMIT 'SYS2.JCLLIB(TESTRPG)'"
-          ]
-        },
-        {
-          "p": "MVS compiles a small RPG program and runs it. After some seconds the 3211 line printer types it all out: a page with the job's name in large letters, the log, the program, and what the program had to say."
-        },
-        {
-          "steps": [
-            "Go to the printer and take the paper in your hand.",
-            "Turn the pages until HELLO, WORLD.",
-            "Before the next job, press Enter until the line after ===> is empty."
-          ]
-        },
-        {
-          "note": "PRINTOFF 'SYS2.JCLLIB(CREDITS)' prints a text as it is, without a job."
-        }
+        { "p": "Large work was handed over as a job, and its answer came on paper. Begin at the menu. (Elsewhere? F3 leads back.)" },
+        { "steps": [
+          "Type 6 and press Enter.",
+          "Type the line below and press Enter. The mark ' stands at both ends of the name.",
+          "It says SUBMITTED. Step back, and go to the IBM 3211, the large printer in this room.",
+          "Take the paper and turn its pages to the last."
+        ] },
+        { "type": [
+          "SUBMIT 'SYS2.JCLLIB(TESTRPG)'"
+        ] },
+        { "done": "HELLO, WORLD stands on the last page, after ten pages of the machine's own notes. The printing begins after some fifteen seconds." },
+        { "note": "To go back to the menu, press Enter until the stars are gone, then F3." }
       ]
     }
   ]

@@ -40,7 +40,7 @@ export function KeyboardToggleBadge({ onOpen }: { onOpen: () => void }) {
         style={BTN}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={onOpen}
-        title="On-screen keyboard — the per-OS keys, including Ctrl+Alt+Del"
+        title="On-screen keyboard, with this machine's special keys"
       >
         ⌨ Keyboard
       </button>

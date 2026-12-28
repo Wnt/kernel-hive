@@ -1,0 +1,11 @@
+# Sources: Silicon Graphics Fuel
+- Announced 29 January 2002; 500 MHz, 512 MB, V10 graphics for 11,495 dollars; 35 per cent below the previous entry price; meant for manufacturing, medical scanners, oil and gas; "bold fiery red chassis" (caption): SGI press release, https://web.archive.org/web/2002/http://www.sgi.com/newsroom/press_releases/2002/january/fuel.html
+- "I want one! I want one!": anonymous reader's comment, OSNews, 29-30 January 2002, https://www.osnews.com/story/578/sgi-introduces-silicon-graphics-fuel-visual-workstation/
+- The only SGI workstation without built-in sound, owners put in a sound card: https://archive.irixnet.org/sgistuff/hardware/systems/fuel.html
+- Sound card in the museum's machine, sound in Quake: streamhost/stations/fuel/x11-runtime.sh, docs/guests/fuel.md
+- Quake for SGI made largely by individual employees, 1997, released without support, game data not included and taken from the PC version (also the card): readme of the port, https://www.siliconbunny.com/mirrors/ftp.sgi.com/sgi/quake/doc/quake1.html
+- The free first episode is installed: scripts/fuel/guest/guest-setup.sh
+- Every picture is calculated by the museum's server, 4 to 7 a second: docs/guests/fuel.md
+- Sale of the Fuel and SGI's other MIPS computers with IRIX ended on 29 December 2006: SGI notice, https://web.archive.org/web/2006/http://www.sgi.com/support/mips_irix.html
+- Processor, memory, system, programs, browser: docs/guests/fuel.md, scripts/fuel/guest/guest-setup.sh
+- Captions, dumpster and the game's status bar: spa/public/posters/fuel/desktop.webp, quake.webp

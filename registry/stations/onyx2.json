@@ -4,11 +4,6 @@
   "era_year": 1996,
   "stationDir": "onyx2",
   "lifecycle": "production",
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-28",
-    "reason": "The hall is not joined to it yet: the exact model onyx2 stands there as an exhibit."
-  },
   "enabled": true,
   "build": {
     "rows": [
@@ -179,7 +174,7 @@
       "the SGI Toolchest",
       "OpenOffice.org 1.0"
     ],
-    "blurb": "A graphics supercomputer the size of a refrigerator, built for flight simulators and walks through buildings that did not exist yet. Double-click Windmill, Faces or Wright_Flyer for SGI’s own 3D demos; the folder Big_3D_demos holds a drive through a town, a penguin and Quake, which are slow here. Mozilla opens the museum’s own web of old pages, HiveBot answers in Gaim, and what you print goes to the museum’s printer.",
+    "blurb": "In Maze you roll a marble past the holes by tilting the floor. The hardest level is called masochist.",
     "notes": "See docs/guests/onyx2.md."
   },
   "emulator": {

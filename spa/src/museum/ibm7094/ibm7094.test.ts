@@ -134,18 +134,43 @@ test('the operator’s cards are read by the 711, and the 716 prints what IBSYS 
   expect(reader.turnOf('cards_hopper')).toBeCloseTo(3 / 143);
 });
 
-test('the reels turn with the tape, and back as it rewinds', async () => {
+test('the reels follow the loops of the tape by jerks, and go back as it rewinds', async () => {
   const { states } = await run(JOBS[0].cards, false);
   const all = reels();
-  const turns = states.map((state) => { all.look(state); all.go(0.1); return all.turnOf('reel_machine_1')!; });
+  const [turns, left, right, wound]: number[][] = [[], [], [], []];
+  for (const state of states) {
+    all.look(state);
+    for (let i = 0; i < 5; i += 1) {
+      all.go(0.02);
+      turns.push(all.turnOf('reel_machine_1')!);
+      const [a, b] = all.loopsOf('tape_1')!;
+      left.push(a);
+      right.push(b);
+      wound.push(woundOn(state, 0));
+    }
+  }
+  // The tape is neither pulled out of a column nor drawn down to its bottom: at most 7 inches go past a hole.
+  for (const loop of [left, right]) {
+    expect(Math.min(...loop)).toBeGreaterThan(1 / 3 - 7 / 42.4);
+    expect(Math.max(...loop)).toBeLessThan(2 / 3 + 7 / 42.4);
+  }
+  // Forward the left loop hangs about the upper hole and the right one about the lower, and the other way as it rewinds.
+  const mean = (loop: number[], from: number, to: number) => loop.slice(from * 50, to * 50).reduce((sum, x) => sum + x, 0) / (50 * (to - from));
+  expect(mean(left, 8, 12)).toBeLessThan(0.45);
+  expect(mean(right, 8, 12)).toBeGreaterThan(0.55);
+  const back = Math.ceil(wound.lastIndexOf(Math.max(...wound)) / 50);
+  expect(mean(left, back + 3, back + 7)).toBeGreaterThan(0.55);
+  expect(mean(right, back + 3, back + 7)).toBeLessThan(0.45);
+  // While the tape runs on, the reel turns to the right, and rests between two jerks.
   const steps = turns.slice(1).map((turn, i) => turn - turns[i]);
-  // At 75 inches a second the reel makes less than five turns in one second, either way.
-  expect(Math.max(...steps.map(Math.abs))).toBeLessThan(Math.PI * 1.1);
-  expect(Math.max(...steps)).toBeGreaterThan(1);
-  expect(Math.min(...steps)).toBeLessThan(-1);
-  expect(turns[turns.length - 1]).toBeCloseTo(reelTurn('machine', woundOn(states[states.length - 1], 0)), 5);
+  const reading = steps.slice(8 * 50, 12 * 50);
+  expect(Math.max(...reading)).toBeLessThan(1e-6);
+  const still = reading.filter((step) => step > -1e-6).length / reading.length;
+  expect(still).toBeGreaterThan(0.2);
+  expect(still).toBeLessThan(0.8);
+  expect(Math.max(...steps)).toBeGreaterThan(0.2);
   // An inch turns a hub by 1 / 2.56, and the full reel beside it by less.
-  expect(reelTurn('machine', 1)).toBeCloseTo(1 / 2.56, 2);
-  expect(reelTurn('file', 1)).toBeCloseTo(1 / 4.9, 2);
+  expect(reelTurn('machine', 1)).toBeCloseTo(-1 / 2.56, 2);
+  expect(reelTurn('file', 1)).toBeCloseTo(-1 / 4.9, 2);
   expect(all.turnOf('door_window_1')).toBeNull();
 });

@@ -96,7 +96,7 @@ export function ConversionGate(props: {
             <p className="gate-welcome-kicker">Your key is made.</p>
             <p className="gate-welcome-handle">{justRegistered}</p>
             <p className="gate-copy">
-              That is your handle here — the whole account. Nothing else about you is on file.
+              This is your name here. The museum stores nothing else about you.
             </p>
             <div className="gate-actions">
               <button
@@ -111,14 +111,13 @@ export function ConversionGate(props: {
         ) : (
           <>
             <p className="gate-lede">
-              But your {stationTitle} station is still here, exactly as you left it.
+              But your {stationTitle} is still here, just as you left it.
             </p>
 
             {capable ? (
               <>
                 <p className="gate-copy">
-                  We kindly ask you to register with The Kernel Hive. All it takes is a passkey. This is how we
-                  keep bot traffic out.
+                  To go on, please register with a passkey. It keeps the bots out.
                 </p>
                 <div className="gate-actions">
                   <button
@@ -141,8 +140,7 @@ export function ConversionGate(props: {
               </>
             ) : (
               <p className="gate-copy">
-                This browser cannot create or use a passkey, so neither button here would do anything — that is
-                the plain truth, not a bug. A current Safari, Chrome, Edge or Firefox can.
+                This browser cannot use passkeys. A current Safari, Chrome, Edge or Firefox can.
                 Already have an account? <a className="gate-link" href="/login">Try signing in from there.</a>
               </p>
             )}

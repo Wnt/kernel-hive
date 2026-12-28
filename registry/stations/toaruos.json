@@ -236,7 +236,7 @@
       "Bomberman-style demo",
       "Clock widget"
     ],
-    "blurb": "One developer's from-scratch UNIX with a real windowing compositor."
+    "blurb": "A complete operating system that began as a student’s spare-time project, with games, a calculator and a file browser to try."
   },
   "emulator": {
     "family": "QEMU",

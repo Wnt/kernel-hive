@@ -1,6 +1,6 @@
 {
   "week": 21,
-  "title": "The museum becomes a building",
+  "title": "A museum you can walk through",
   "start": "2026-12-20T09:00:00+02:00",
   "end": "2026-12-27T09:00:00+02:00",
   "commitCount": 1453,
@@ -8,36 +8,36 @@
   "summary": [
     {
       "theme": "New stations",
-      "text": "The *1960s* moved in. The [PDP-1](station:pdp1) plays **Spacewar!** on its round tube, the [PDP-7](station:pdp7) prints the Unix of *1969* on Teletype paper, and the Soviet [BESM-6](station:besm6) speaks Russian. The [CDC 6600](station:cdc6600) draws particle tracks on one of its two round screens and prints the photograph. At the *Cray X-MP*'s [operator station](station:craystation), type SUBMIT,JMANDEL and the Mandelbrot set comes out on paper. The [TRS-80 Model III](station:trs80m3) opens on a menu of games, General Magic's [DataRover 840](station:datarover) runs the last **Magic Cap**, and the [PalmPilot](station:palmos) can HotSync with [a PC of its own](station:palmpc). [Olo](station:olo), a *2026* desktop in the spirit of BeOS, is the newest system here."
+      "text": "Four of the new machines are from the *1960s*. The [PDP-1](station:pdp1) plays **Spacewar!** on its round screen, the [PDP-7](station:pdp7) runs the Unix of *1969* and prints everything on paper, and the Soviet [BESM-6](station:besm6) works in Russian. The fourth, the [CDC 6600](station:cdc6600), has two round screens. It draws the tracks of particles on one of them and prints them as a photograph. On the [operator's terminal](station:craystation) of a *Cray X-MP* you can type SUBMIT,JMANDEL, and a picture of the Mandelbrot set comes out of the printer. The [TRS-80 Model III](station:trs80m3) starts with a menu of games. The [DataRover 840](station:datarover) by General Magic has the last version of **Magic Cap**. The [PalmPilot](station:palmos) now has [a PC beside it](station:palmpc), and one button copies your notes and appointments between them. [Olo](station:olo) of *2026*, a desktop modelled on BeOS, is the newest system here."
     },
     {
       "theme": "Major features",
-      "text": "<u>The front page is now a building you walk through: an entrance hall and eight rooms, one for each era, at the museum's new address, kernelhive.fi.</u> No account is needed. Click a machine to use it where it stands, or take it apart: a [Commodore 64](station:c64) or an [SGI Indy](station:indyr4400) opens step by step, down to its chips. Paper guides on the desks say what to type first. Then there is paper of your own. The [Xerox Star](station:star), the [PERQ](station:perq) and [MVS](station:mvs38) print beside themselves, and many Windows, Mac and Unix machines share an [HP LaserJet](station:hpm477). Pick up a sheet, write on it with a pen and lay it on the scanner. The museum even has its own telephone exchange, where a [Windows 95](station:win95) PC can fax a [FreeBSD](station:freebsd411) one."
+      "text": "<u>The front page is now a building you can walk through, with an entrance hall and eight rooms, one for each era.</u> Its new address is kernelhive.fi, and you don't need an account. Click a machine to use it where it stands. You can also take some of them apart, down to the chips, such as the [Commodore 64](station:c64) and the [SGI Indy](station:indyr4400). On many tables there's a paper guide that says what to type first. The [Xerox Star](station:star), the [PERQ](station:perq) and [MVS](station:mvs38) have printers of their own, and many of the Windows, Mac and Unix machines share an [HP LaserJet](station:hpm477). You can write on a printed sheet with a pen and lay it on the scanner. Machines can also fax each other over the museum's own telephone exchange, for example from [Windows 95](station:win95) to [FreeBSD](station:freebsd411)."
     },
     {
       "theme": "Quality improvements",
-      "text": "Dozens of machines now greet you with something to do. The [Star](station:star) opens on a blank document, [Visi On](station:vision) has its Word, Calc and Graph of *1983* back, and each Amiga carries the **Deluxe Paint** of its own time. The [Indy](station:indyr4400) has sound for the first time, and its swimming whales move about three times as smoothly. The [PalmPilot](station:palmos) finally runs at its real speed, and its round buttons work. The games hidden in **Office 97** come up in full colour on [Windows 95](station:win95): a flight simulator inside **Excel** and a pinball table inside **Word**."
+      "text": "On dozens of machines you now have a program of their time to start with. The [Star](station:star) opens with an empty document, [Visi On](station:vision) has its Word, Calc and Graph programs of *1983*, and each Amiga has a version of **Deluxe Paint** from its own time. The [Indy](station:indyr4400) has sound for the first time, and its demo with swimming whales runs about three times as smoothly. The [PalmPilot](station:palmos) was much too slow and now runs at its real speed, and its round buttons work. On [Windows 95](station:win95) you can play the two games hidden in **Office 97**, a flight simulator in **Excel** and a pinball table in **Word**. Their colours used to be garbled."
     }
   ],
   "bullets": [
-    "**Expensive Typewriter**, the [PDP-1](station:pdp1)'s text editor, types your words at ten characters a second",
-    "On the [PDP-7](station:pdp7), type st for **Space Travel**, the game Ken Thompson moved there before Unix existed",
-    "Write a program for the [BESM-6](station:besm6) and get a listing back, with the bill for seconds and paper",
-    "The [Cray](station:crayconsole)'s second terminal draws a map of the machine's channels when you type CONFIG",
-    "Lamps in the hall follow the machines: drives light up as they work, and the PDP-1's console shows its registers",
-    "Open the [office printer](station:hpm477)'s doors, pull out its tray, or give it a paper jam and clear it",
-    "Send a postcard from the [DataRover](station:datarover) as a fax; its processor makes the sounds of the phone line itself",
-    "On the [PERQ](station:perq), **Mint** sets a letter in type on a screen shaped like the page",
-    "The [Atari ST](station:atarist) plays **Master Tracks Pro** through a Roland *MT-32*, whose display lights up beside it",
-    "**Doom** and **Duke Nukem 3D** have their music on [FreeDOS](station:freedos)",
-    "RUN/STOP + RESTORE works on the [Commodore 64](station:c64basic) and [VIC-20](station:vic20): hold Esc and press Page Up",
-    "**!Draw** draws again on [RISC OS 3.11](station:riscos3)",
-    "[Genode Sculpt](station:sculpt)'s menu now starts all thirteen of its programs, two emulated Ataris among them",
-    "[Mac OS 9](station:macos9) signs in to **ICQ**, and [Panther](station:macosx) to **iChat**, with the museum's chat robot in the list",
-    "The [Nokia 9300](station:nokia9300) opens Word and Excel files from File manager and prints over the network",
-    "On a phone, the hall's keyboards are drawn after the machine's own",
-    "[Windows 11](station:win11) is the one machine kept for invited visitors",
-    "Prefer a list? The grid of every machine moved to /grid"
+    "The [PDP-1](station:pdp1) has an early text editor called **Expensive Typewriter**, which types what you write at ten characters a second",
+    "On the [PDP-7](station:pdp7), type st for **Space Travel**, a game that Ken Thompson brought to this computer before there was a Unix",
+    "You can write a program for the [BESM-6](station:besm6) and get it back on paper, with a bill for the seconds and the paper used",
+    "On the [Cray's second terminal](station:crayconsole), type CONFIG and it draws a map of the machine's connections",
+    "In the hall the lamps on disk drives light up when the drives are working, and those on the PDP-1 show what's in its processor",
+    "You can open the doors of the [office printer](station:hpm477), pull out its tray, or give it a paper jam and clear it",
+    "You can send a postcard from the [DataRover](station:datarover) as a fax, and its processor makes the sounds of the phone line itself",
+    "On the [PERQ](station:perq), a program called **Mint** lays out a letter for printing, on a screen shaped like a sheet of paper",
+    "The [Atari ST](station:atarist) plays music with **Master Tracks Pro** through a Roland *MT-32*, whose display lights up beside it",
+    "**Doom** and **Duke Nukem 3D** now have music on [FreeDOS](station:freedos)",
+    "On the [Commodore 64](station:c64basic) and [VIC-20](station:vic20), hold Esc and press Page Up for RUN/STOP + RESTORE, which gets you back to BASIC",
+    "The drawing program **!Draw** works again on [RISC OS 3.11](station:riscos3)",
+    "All thirteen programs in the menu of [Genode Sculpt](station:sculpt) now start, among them two that imitate Atari computers",
+    "[Mac OS 9](station:macos9) now has **ICQ** and [Panther](station:macosx) has **iChat**, both with the museum's chat robot in the list",
+    "The [Nokia 9300](station:nokia9300) can open Word and Excel files from its File manager, and it can print",
+    "If you're on a phone in the hall, the keyboard on your screen looks like the machine's own",
+    "[Windows 11](station:win11) is now only for invited visitors",
+    "If you'd rather have a list, all the machines are at /grid"
   ],
   "screenshots": ["pdp1", "cdc6600", "besm6", "craystation", "trs80m3", "datarover", "star", "olo"]
 }

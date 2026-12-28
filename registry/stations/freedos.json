@@ -211,7 +211,7 @@
       "Nibbles",
       "DOOM (shareware)"
     ],
-    "blurb": "The DOS command prompt that never died — C:\\> is still alive and well."
+    "blurb": "Press 1 for Doom or W for Microsoft Word. The system that runs them was begun by a student who didn’t want Windows."
   },
   "emulator": {
     "family": "QEMU",

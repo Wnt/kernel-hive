@@ -1,6 +1,6 @@
 {
   "week": 3,
-  "title": "The museum gets its own internet",
+  "title": "ICQ and 1990s web pages",
   "start": "2026-08-16T09:00:00+03:00",
   "end": "2026-08-23T09:00:00+03:00",
   "commitCount": 336,
@@ -8,28 +8,28 @@
   "summary": [
     {
       "theme": "New stations",
-      "text": "Seven machines joined the floor, each installed from original media the museum tracked down itself. [NEWS-OS](station:newsos) is Sony's own Unix, running on a *1991* *MIPS* laptop. [A/UX](station:aux) is Apple's strangest hybrid: a Unix root prompt living inside the Macintosh Finder. [SunOS](station:sunos414) brings up **OPEN LOOK** and [HP-UX](station:hpuxvue) answers with **HP VUE** — two rival visions of what a *1990s* Unix workstation should look like. [Rhapsody](station:rhapsody) is the missing link between NeXT and Mac OS X, the NeXT system wearing a Mac face. [BeOS](station:beos) is the fast, doomed upstart of the late nineties. And [Mac OS 7.5.3](station:macos753) runs on emulated *68040* hardware. [Tru64 UNIX](station:tru64), which arrived last week, got past the licensing wall that kept it shut, so the museum now stands at 68 machines, 65 of them open to visitors."
+      "text": "Seven machines are new, all installed from original disks and CDs that we found ourselves. [NEWS-OS](station:newsos) is Sony's own Unix, on a *1991* laptop with a *MIPS* processor. [A/UX](station:aux) is Apple's Unix, where a Unix command line opens in a window of the Macintosh desktop. [SunOS](station:sunos414) has the **OPEN LOOK** desktop and [HP-UX](station:hpuxvue) has **HP VUE**, so you can compare two companies' ideas of a Unix desktop in the *1990s*. [Rhapsody](station:rhapsody) came between NeXT's system and Mac OS X: it's the NeXT system with the look of a Mac. [BeOS](station:beos) was a new system of the late 1990s that didn't last. [Mac OS 7.5.3](station:macos753) runs on a Macintosh with a *68040* processor. [Tru64 UNIX](station:tru64), added last week, couldn't be used at first because of its licence check, and now it can. The museum has 68 machines, 65 of them open to visitors."
     },
     {
       "theme": "Major features",
-      "text": "The museum now has <u>a private 1990s internet with no way out</u>. Sign into **ICQ** on [Windows 98 SE](station:win98se) and you can message someone at a [Solaris](station:solaris) workstation — or at [Windows 2000](station:win2000), [NT 4](station:nt4), the [Tru64](station:tru64) *Alpha*, or [BeOS](station:beos). All six carry each other in their contact lists, and a chatbot named HiveBot says hello about thirty seconds after one wakes up. Open **Internet Explorer 5** on that same Windows 98 and you land on 1998 web pages exactly as they were: real archived captures, nothing later than the end of 2000, so period sites work the way they did then, or break the way they did then. There is a period search engine over them too, with **AltaVista**-styled results and a **Yahoo!**-styled directory. BeOS browses the same pages in **NetPositive**. Nothing on that network can reach today's internet."
+      "text": "The museum now has <u>its own small internet, cut off from the real one</u>. On [Windows 98 SE](station:win98se) you can open **ICQ**, a chat program of the time, and write to somebody at [Solaris](station:solaris), [Windows 2000](station:win2000), [NT 4](station:nt4), [Tru64](station:tru64) or [BeOS](station:beos). All six have each other in their contact lists. About thirty seconds after a machine wakes up, a chat robot called HiveBot says hello. Open **Internet Explorer 5** on the same Windows 98 and you can read web pages of 1998, from copies kept in an archive. Nothing is later than the end of 2000, and pages that didn't work well then don't work well here either. There's a search page that looks like **AltaVista** and a directory that looks like **Yahoo!**. BeOS opens the same pages in its own browser, **NetPositive**."
     },
     {
       "theme": "Quality improvements",
-      "text": "Machines that used to make you wait mostly don't any more. The [Tru64](station:tru64) *Alpha* puts its **CDE** desktop on screen in about six seconds instead of a seven-to-ten-minute boot; [Windows 2000 on *Alpha*](station:w2kalpha) comes back complete in three seconds instead of eighty; [Mac OS 7.5.3](station:macos753) returns in a third of a second, pixel for pixel where you left it. Typing got honest: [Windows 3.11](station:win311) no longer freezes after a few dozen keystrokes, the [VIC-20](station:vic20) stopped quietly swallowing letters, and [NEWS-OS](station:newsos) no longer scrambles a fast-typed line. Dragging on the Apple machines holds all the way to where you let go, and the Commodore machines stopped clicking through the speakers on every reset. Every machine's write-up is now checked against primary sources and linked to its relatives on the floor."
+      "text": "Several machines are ready much sooner. The desktop of [Tru64](station:tru64), called **CDE**, appears in about six seconds, where it used to take seven to ten minutes. [Windows 2000 on the *Alpha*](station:w2kalpha) needs three seconds and used to need eighty, and [Mac OS 7.5.3](station:macos753) comes back in a third of a second. [Windows 3.11](station:win311) no longer freezes after a few dozen keystrokes, the [VIC-20](station:vic20) no longer loses letters, and [NEWS-OS](station:newsos) keeps fast typing in order. On the Apple machines you can drag something all the way to where you let go. The Commodores no longer click in the speakers at every reset. We've also begun checking the texts about the machines against original sources, and each now links to related machines."
     }
   ],
   "bullets": [
-    "Ask twice for a page the archive is missing and the museum goes and mirrors it, so its 1990s web grows from what visitors actually try to visit",
-    "The Unix machines chat in a real window now: **Pidgin** on [Solaris](station:solaris), **Gaim** on the [Tru64](station:tru64) *Alpha*, in place of a terminal client",
-    "[BeOS](station:beos) signs on through an older, pre-OSCAR door than anything else on the network — the only machine here that still speaks it",
-    "The collection opens as a folding index by decade, and the filter above it understands the shorthand people actually type",
-    "[Sony's NEWS portable](station:newsos) folds a 1120x780 monochrome LCD over its *R3000*: the line was Japan's answer to Sun, sold to its universities",
-    "[Apple's Unix](station:aux) arrived with **QuickTime**, man pages and a shelf of Unix games — fortune, wump — sitting under the Finder",
-    "**HP VUE** is the desktop **CDE** was built from, so [HP-UX](station:hpuxvue) now stands beside the CDE machines as their ancestor",
-    "[SunOS](station:sunos414) is placed deliberately next to the CDE Solaris machine: same vendor, same *SPARC*, the rival desktop that lost",
-    "Photographs of the real hardware sit beside the write-ups now — the BeBox, a Quadra 800, an HP 9000 B180L",
-    "The picture stops dropping to a soft, low-detail mode for no reason: the stream had been reading its own keyframes as a slow connection",
-    "The space bar on the [Sinclair QL](station:sinclairql) typed nothing at all. It types now, and a burst-typed line keeps its order"
+    "If you asked twice for a page we didn't have, the museum fetched it from the archive, so its old web grew with what visitors looked for",
+    "[Solaris](station:solaris) now chats in **Pidgin** and [Tru64](station:tru64) in **Gaim**, both programs with real windows; before, they used a text screen",
+    "[BeOS](station:beos) signs in to the chat with an older method than the other machines",
+    "The list of machines is now arranged by decade in sections you can fold, and its search understands common short names",
+    "[Sony's laptop](station:newsos) has a black-and-white screen of 1120x780 dots and an *R3000* processor; Sony sold the series to Japanese universities",
+    "[Apple's Unix](station:aux) came with **QuickTime**, its manual pages and Unix games such as fortune and wump",
+    "The **CDE** desktop was developed from **HP VUE**, which you can see on [HP-UX](station:hpuxvue)",
+    "[SunOS](station:sunos414) stands beside Solaris, because Sun gave up its **OPEN LOOK** desktop and changed to CDE",
+    "The texts now have photographs of the real computers beside them, such as the BeBox, a Quadra 800 and an HP 9000 B180L",
+    "The picture no longer turns blurred for no reason; the museum had taken its own large picture updates for a slow connection",
+    "The space bar on the [Sinclair QL](station:sinclairql) works now, and a line typed quickly keeps its order"
   ]
 }

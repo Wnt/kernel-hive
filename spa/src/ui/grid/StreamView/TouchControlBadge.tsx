@@ -61,7 +61,7 @@ export function TouchControlBadge({
         aria-pressed={armMode === 'right-click'}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={toggle('right-click')}
-        title="Arm a one-shot right-click for your next tap or pen stroke — hold and drag it to use a spring-loaded menu"
+        title="Your next tap is a right-click. Hold and drag to pick from a menu"
       >
         {armMode === 'right-click' ? '⊕ Right-click · armed' : '⊕ Right-click'}
       </button>

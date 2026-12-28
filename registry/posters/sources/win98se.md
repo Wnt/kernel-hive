@@ -1,0 +1,11 @@
+# Sources: Windows 98 Second Edition
+- Year, Second Edition on 10 June 1999, shared internet connection, 19.95 dollars plus postage, Internet Explorer 5: Microsoft, https://news.microsoft.com/source/1999/06/10/microsoft-announces-immediate-availability-of-windows-98-second-edition/
+- Family: Wikipedia, https://en.wikipedia.org/wiki/Windows_98
+- Processor, memory: streamhost/stations/win98se/qemu-streamhost.sh
+- Programs, printing, fax in about two minutes (card): docs/lab/ERA-APPS.md; spa/src/museum/manuals/win98se.json; Minesweeper in the picture
+- The crash on 20 April 1998, the scanner, Gates's words, the other computer: Deseret News, 21 April 1998, https://www.deseret.com/1998/4/21/19375697/gates-has-crash-landing-at-98-demo/
+- Chicago: https://www.route-fifty.com/digital-government/1998/05/folder-switch-in-windy-city-leaves-windows-98-scan-in-general-shock/290522/
+- On sale from 25 June 1998: Microsoft, https://news.microsoft.com/source/1998/06/25/microsoft-announces-immediate-availability-of-windows-98-in-more-than-40-countries/
+- The tested scanner, the one from the shop, the power, the helmet: Raymond Chen, https://devblogs.microsoft.com/oldnewthing/20240521-00/?p=109786
+- ICQ and HiveBot, "Offline": spa/src/museum/manuals/win98se.json; docs/lab/retronet/ICQ-STATION.md
+- Caption: the picture, a lost game of Minesweeper

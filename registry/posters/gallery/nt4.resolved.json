@@ -4,8 +4,8 @@
   "images": [
     {
       "src": "/posters/nt4/gallery/01-compaq-deskpro-466-front-view.webp",
-      "alt": "The front panel of a beige Compaq Deskpro 466 desktop computer, a low-profile case with a monitor stacked on top",
-      "caption": "Compaq's Deskpro line was a common sight running NT 4.0 Workstation in mid-90s offices, valued for the manageability features Compaq built into its business desktops.",
+      "alt": "The front of a flat beige computer with the name Compaq Deskpro and a floppy disk drive",
+      "caption": "A Compaq Deskpro 466, an office computer. The edge above it is the foot of a monitor.",
       "author": "Jim Leonard",
       "license": "CC BY 3.0",
       "licenseId": "cc-by-3.0",
@@ -19,8 +19,8 @@
     },
     {
       "src": "/posters/nt4/gallery/02-compaq-deskpro-6333-crop.webp",
-      "alt": "A Compaq Deskpro tower computer, beige plastic case, with CD-ROM and floppy drive bays visible",
-      "caption": "A Pentium-class Deskpro of the kind IT departments standardized on when they moved from Windows NT 3.51 to the Explorer-shelled NT 4.0 in 1996.",
+      "alt": "A beige Compaq tower on a carpet, with two disc drives above a floppy drive that sits loose in its opening",
+      "caption": "A Deskpro of the late 1990s that somebody has rebuilt. The floppy drive does not fit its opening.",
       "author": "Demache at English Wikipedia",
       "license": "Public domain",
       "licenseId": "pd",
@@ -34,8 +34,8 @@
     },
     {
       "src": "/posters/nt4/gallery/03-hp-pc-workstation-x-class-16.webp",
-      "alt": "An HP PC Workstation X-Class grey tower case with front drive bays and HP Visualize branding",
-      "caption": "Workstation-class PCs like this HP X-Class targeted the Pentium Pro/II buyers NT 4.0 Workstation was built for: engineers running CAD and technical software that needed real multitasking.",
+      "alt": "A dark grey tower with cream and lilac parts and the words HP Visualize Workstations on its side",
+      "caption": "A Hewlett-Packard workstation. The panel at the lower right has a small display of its own.",
       "author": "Thomas Schanz",
       "license": "CC BY-SA 4.0",
       "licenseId": "cc-by-sa-4.0",
@@ -49,8 +49,8 @@
     },
     {
       "src": "/posters/nt4/gallery/04-compaq-proliant-2500.webp",
-      "alt": "A Compaq ProLiant 2500 tower server case, beige with front bezel and status lights",
-      "caption": "On the server side, towers like the Compaq ProLiant 2500 ran Windows NT Server 4.0 as file, print, and early web servers, a role NT was rapidly winning from Novell NetWare in the late 1990s.",
+      "alt": "A tall beige Compaq tower with a dark see-through door, on a trolley among cables",
+      "caption": "A Compaq ProLiant 2500, a server. The drives are behind the dark door, which has a lock.",
       "author": "Tommy Karlsson",
       "license": "Public domain",
       "licenseId": "pd",
