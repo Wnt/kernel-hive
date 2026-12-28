@@ -1,110 +1,69 @@
 {
   "title": "Commodore PET 2001",
-  "subtitle": "The first PET and an editor on cassette, 1977",
+  "subtitle": "One of the first computers sold ready to use, 1977",
   "pages": [
     {
-      "heading": "7167 bytes free",
+      "heading": "What you see",
       "blocks": [
-        {
-          "p": "One of the first computers sold ready to use. Type without Shift: letters are capitals, and with Shift they become graphic signs. Enter ends a line."
-        },
-        {
-          "type": [
-            "PRINT 2+2",
-            "PRINT \"HELLO 1977\"",
-            "PRINT 7167/1024"
-          ]
-        },
-        {
-          "keys": [
-            [
-              "Esc",
-              "RUN/STOP: stops a program"
-            ],
-            [
-              "Backspace",
-              "Rubs out"
-            ],
-            [
-              "LIST",
-              "Shows your program"
-            ],
-            [
-              "RUN",
-              "Starts it"
-            ],
-            [
-              "NEW",
-              "Forgets it"
-            ]
-          ]
-        }
+        { "p": "Pale letters on black. READY. and the square below it mean that the computer waits for an order: you type a line and press Enter, and it answers below. Type letters without Shift, signs as on your own keyboard." },
+        { "task": "Let it count" },
+        { "steps": [
+          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+        ] },
+        { "done": "The number 4 stands under your line, and then READY. again." },
+        { "note": "Stuck? Press Esc, then Enter: READY. comes back. To empty the screen, hold Shift and press Home." }
       ]
     },
     {
-      "heading": "An editor on cassette",
+      "heading": "Draw with hearts and lines",
       "blocks": [
-        {
-          "p": "Programs came on cassettes. The one in the recorder holds CED, a screen editor from the magazine Cursor, October 1978. Hold Shift and press Esc: it loads and starts."
-        },
-        {
-          "p": "WANT DIRECTIONS? Press Enter to begin at once; that takes half a minute. Or type Y and press Enter to read how it works first."
-        },
-        {
-          "p": "Then type anywhere on the screen, slowly: the editor is written in BASIC. The arrow keys move the cursor. There are three pages. The π key gives commands; here it is Shift with Page Down:"
-        },
-        {
-          "keys": [
-            [
-              "π, then 2",
-              "To page two"
-            ],
-            [
-              "π, then 1",
-              "Back to page one"
-            ],
-            [
-              "π, then Shift with D",
-              "Graphic signs, for drawing"
-            ],
-            [
-              "π, then D",
-              "Small letters again"
-            ]
-          ]
-        },
-        {
-          "note": "With graphic signs on, hold Shift: S is a heart and A a spade."
-        }
+        { "p": "With Shift, the letter keys give small pictures instead of letters. Do not press Enter: it writes READY. into your picture." },
+        { "steps": [
+          "Press Esc. Then hold Shift and press Home. The screen is empty now.",
+          "Hold Shift and type S, A, Z and X.",
+          "Go on with Shift and other letters. The arrow keys move the square anywhere."
+        ] },
+        { "done": "A heart, a spade, a diamond and a club stand on the screen, and then your own picture." }
       ]
     },
     {
-      "heading": "Snow of circles",
+      "heading": "Let it snow circles",
       "blocks": [
-        {
-          "p": "The PET has no graphics commands. You put signs straight into the memory of the screen, which begins at 32768:"
-        },
-        {
-          "type": [
-            "10 PRINT CHR$(147)",
-            "20 X=INT(RND(1)*1000)",
-            "30 POKE 32768+X,81",
-            "40 GOTO 20",
-            "RUN"
-          ]
-        },
-        {
-          "p": "Circles fall on the screen until it is full. Press Esc to stop. For another sign, change 81; 83 is a heart. Then draw a wave:"
-        },
-        {
-          "type": [
-            "NEW",
-            "10 FOR I=0 TO 40",
-            "20 PRINT TAB(18+INT(15*SIN(I/4)));\"*\"",
-            "30 NEXT I",
-            "RUN"
-          ]
-        }
+        { "p": "The computer keeps numbered lines until you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "steps": [
+          "Press Esc. Then hold Shift and press Home. The screen is empty now.",
+          "Type the six lines below. Press Enter after each one."
+        ] },
+        { "type": [ "NEW", "10 PRINT CHR$(147)", "20 X=INT(RND(1)*1000)", "30 POKE 32768+X,81", "40 GOTO 20", "RUN" ] },
+        { "done": "Circles appear all over the screen, more and more of them." },
+        { "keys": [["Esc", "Stops it: BREAK and READY. appear"]] },
+        { "note": "ERROR IN and a number? Type the line with that number again, then RUN." }
+      ]
+    },
+    {
+      "heading": "Draw a wave",
+      "blocks": [
+        { "p": "The computer keeps numbered lines until you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "steps": [
+          "Press Esc. Then hold Shift and press Home. The screen is empty now.",
+          "Type the five lines below. Press Enter after each one."
+        ] },
+        { "type": [ "NEW", "10 FOR I=0 TO 40", "20 PRINT TAB(18+INT(15*SIN(I/4)));\"*\"", "30 NEXT I", "RUN" ] },
+        { "done": "A wave of stars rolls up the screen, and READY. stands under it." },
+        { "note": "ERROR IN and a number? Type the line with that number again, then RUN." }
+      ]
+    },
+    {
+      "heading": "Write with a program from the cassette",
+      "blocks": [
+        { "p": "Programs came on cassettes. The one in the machine holds CED, a program for writing." },
+        { "steps": [
+          "Hold Shift and press Esc. Some messages come. Wait until it asks WANT DIRECTIONS?",
+          "Press Enter. The screen stays black for about half a minute.",
+          "When a grey square stands at the top left, type slowly. Shift makes capitals here."
+        ] },
+        { "done": "Your words stand on the screen. The arrow keys move the square to another place." },
+        { "note": "Press Esc when you have finished. READY. comes back." }
       ]
     }
   ]
