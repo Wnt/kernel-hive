@@ -147,21 +147,6 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Machines of this family also ran the first Connection Machines, which had no console of their own. And on 15 March 1985 the company registered symbolics.com, the first name on the internet that ends in .com.',
     ],
   },
-  indigo2: {
-    short: 'SGI’s desktop workstation of 1993, in its first, teal case.',
-    facts: [
-      ['Year', '1993'],
-      ['Maker', 'Silicon Graphics'],
-      ['Processor', 'MIPS R4000, R4400 or R4600; later R8000 and R10000'],
-      ['Graphics', 'Here XZ; later the IMPACT boards'],
-      ['System', 'IRIX'],
-    ],
-    story: [
-      'The Indigo2 stood between the small Indy and SGI’s cabinets: a case for the desk with room for larger graphics boards.',
-      'The first ones were teal, like this. The later models with IMPACT graphics came in purple. In 1997 SGI brought out the Octane, which stands in this museum too.',
-      'Behind the door in the front are the drives, and everything inside can be reached once the top is off.',
-    ],
-  },
   crayt3e: {
     short: 'Hundreds of processors in two tall cabinets, cooled by liquid that comes through red and blue hoses.',
     facts: [

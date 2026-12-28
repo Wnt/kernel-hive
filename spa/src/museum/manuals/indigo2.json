@@ -59,7 +59,8 @@
         },
         { "type": ["msg HiveBot/hello"] },
         { "steps": ["Wait some ten seconds.", "To answer, type r, a space and your words, and press Enter."] },
-        { "done": "HiveBot's words stand under the line HiveBot - Instant Message." }
+        { "done": "HiveBot's words stand under the line HiveBot - Instant Message." },
+        { "note": "No answer? The machine may still be signing in. Wait a minute and type the line again." }
       ]
     },
     {
