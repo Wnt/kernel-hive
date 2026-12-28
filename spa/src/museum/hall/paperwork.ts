@@ -53,7 +53,7 @@ export function grownBy(old: string[], now: string[]): number {
 }
 
 /** Seconds that a console takes for so many lines (`move` below). */
-export const typingTime = (lines: number) => {
+const typingTime = (lines: number) => {
   const many = LINES_S * CATCH_UP_S;
   return Math.min(lines, many) / LINES_S + CATCH_UP_S * Math.log(Math.max(1, lines / many));
 };
