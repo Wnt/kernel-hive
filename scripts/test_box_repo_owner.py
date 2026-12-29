@@ -73,6 +73,14 @@ class BoxRepoOwner(unittest.TestCase):
         self.run_script("status")
         self.assertEqual(before, (index.stat().st_ino, index.read_bytes()))
 
+    def test_an_index_that_somebody_else_writes_stays_readable(self):
+        self.run_script("status")
+        os.utime(self.box / "old.txt", (1, 1))
+        subprocess.run(
+            ["bash", "-c", f"umask 077; git -C {self.box} status"], env=self.env, check=True, capture_output=True
+        )
+        self.assertEqual(0o644, (self.box / ".git" / "index").stat().st_mode & 0o777)
+
 
 if __name__ == "__main__":
     unittest.main()

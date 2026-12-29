@@ -149,6 +149,9 @@ cd "$dir" || die "cannot enter $dir"
 if [ -n "$ssh_cmd" ]; then
   git config core.sshCommand "$ssh_cmd"
 fi
+# Root's umask is 077, and any command of root's here (`ssh lab git status`) may write the index anew:
+# the dev user must still be able to read it.
+git config core.sharedRepository 0644
 git config --global --get-all safe.directory | grep -qxF "$dir" ||
   git config --global --add safe.directory "$dir"
 
