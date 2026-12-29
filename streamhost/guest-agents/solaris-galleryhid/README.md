@@ -53,6 +53,18 @@ module, and re-enables CDE even on error:
 Stopping CDE also stops a relay launched from that desktop session, which is
 why an in-session synchronous reload is not reliable.
 
+## Memory corruption in builds before 29 December 2026
+
+`ghid_copyout_result` handed `mcopyout()` the block that the message already
+carried in `b_cont`. `mcopyout()` frees that block and then links it, so every
+transparent ioctl of Xorg (at its start) corrupted the kernel's memory. The
+guest hangs later, with one processor walking a message block that is linked to
+itself: at a login on `ultra40`, at a logout on `solaris`. To see it at once,
+put `set kmem_flags=0xf` in `/etc/system`, run `bootadm update-archive` and
+restart: the faulty build panics at the first start of Xorg with
+`ghid_copyout_result` on the stack. A checkpoint keeps the old driver in its
+memory, so a fixed module needs a cold start and a new checkpoint.
+
 ## VUID contract
 
 The mouse open is exclusive. `VUIDSFORMAT` accepts only `VUID_FIRM_EVENT`;

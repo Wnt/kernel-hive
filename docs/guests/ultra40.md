@@ -83,4 +83,5 @@ On the retronet at `10.99.0.6`, fixed, without a default route: Mozilla opens th
 | CPU of one core | 1 % idle with `prstat` |
 | memory (RSS) | 650 MB after a restore |
 
-Not measured yet: the video stream at 1920x1200 and what it costs, and the sound in a browser.
+With one viewer on the live station at 1920x1200, windows dragged and Java 2D Demo running, 11 samples of 5 s: the emulator took 7 to 91 % of one core and the
+stream daemon 5 to 69 %, at most 160 % together. A frame was encoded in about 5 ms, and the stream ran at 43 to 50 frames a second while the picture moved.

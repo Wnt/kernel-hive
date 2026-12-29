@@ -5,3 +5,5 @@ StarOffice opens in about five seconds where the Ultra 45 needs about a minute. 
 
 **Under the hood:** the museum's common QEMU with KVM. While it was built we found and corrected a fault in our own Solaris pointer driver that
 corrupted the kernel's memory.
+
+The same fault froze the Ultra 20 (`solaris`) when a visitor logged out of its desktop. It has the corrected driver since 29 December 2026.

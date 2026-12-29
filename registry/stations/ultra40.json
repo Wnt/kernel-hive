@@ -34,7 +34,7 @@
     "kbd_reset": "Escape",
     "kbd_note": "no terminal has a shell prompt at the start: double-click Terminal on the desktop",
     "audio_trigger": "audioplay /usr/demo/SOUND/sounds/sample.au",
-    "validated": false,
+    "validated": true,
     "note": "gallery-hid absolute pointer over gallery-hid.sock, driver galleryhid in the guest. KVM station on /opt/qemu-museum-8. Commands go through the exec channel (labctl exec)."
    }
   },

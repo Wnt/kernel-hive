@@ -1,7 +1,7 @@
 # ultra40 on the retronet — web + icq (as built)
 
-**Status: proven in a sandbox rig on 29 December 2026.** Mozilla opens the museum's web, Gaim 1.5.0 signs in as UIN 16000 and HiveBot answers, StarOffice prints
-on `hpm477`. Not on the live station yet.
+**Status: live since 29 December 2026.** Mozilla opens the museum's web, Gaim 1.5.0 signs in as UIN 16000 and HiveBot answers, StarOffice prints
+on `hpm477`. `rn-verify.sh ultra40` is OK on the live station, and Gaim signed in there by itself.
 
 Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md) (the web plane and the
 addressing ledger), [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md) (which IM client this era
@@ -78,4 +78,4 @@ From labhost, only ping and port 7788 answer: 21, 22, 111 and 6000 are closed by
 
 ## Open
 
-- `rn-verify.sh ultra40` and a signed-in frame on the live station, then `onboarded: true` in the roster.
+- The fleet-wide `seed_contacts.py ssi --apply` has not been run for this station: the other machines do not have it on their lists yet.

@@ -306,7 +306,19 @@ demonstrably online but invisible to the greeter is this bug, not the network.
 
 ## Golden lineage & rollback (FULL paths)
 
-- **LIVE golden:** internal snapshot **`golden`** (~1.01 GiB, 2026-08-22 14:23:38)
+- **LIVE golden since 2026-12-29:** internal snapshot `golden` (719 MiB) in
+  `/data/vms/streamhost/stations/solaris/solariscde-golden.qcow2`, sha256 before the first
+  start `34b436c85784dd9ada5a4e7365dc8edcbdc15b90db5b8839adc2c98d34f8c3b8`. A cold start with
+  the corrected pointer driver ([its README](../../../streamhost/guest-agents/solaris-galleryhid/README.md),
+  "Memory corruption"): the old one hung the kernel when a visitor logged out of CDE. On the
+  screen: Pidgin's Buddy List and HiveBot's window, the Icon Editor
+  (`dticon -geometry +820+90`) and the Text Editor (`dtpad -geometry 76x24+90+570`).
+  `svc:/application/management/dmi` is disabled: its `snmpXdmid` used one processor all the time.
+  It was made in a clone, in a network namespace that had `10.99.0.1` and `10.99.0.2` for
+  itself and passed 5190 and 80 to the real gateway; the guest's ARP entries for both were
+  deleted just before `savevm`. Rollback: `solariscde-golden.qcow2.bak-20261229-old-driver`
+  in the same directory (the golden of 2026-12-26).
+- **Older golden:** internal snapshot **`golden`** (~1.01 GiB, 2026-08-22 14:23:38)
   in `/data/vms/streamhost/stations/solaris/solariscde-golden.qcow2`.
   **Tap-native + DHCP + Pidgin** — captured with `e1000g1` DHCP-BOUND on the
   reserved `10.99.0.14` (DNS `10.99.0.2`, no default route), Pidgin signed on and
