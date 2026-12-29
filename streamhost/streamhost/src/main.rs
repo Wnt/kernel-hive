@@ -61,6 +61,7 @@ mod transport;
 mod vice_keymap;
 mod vice_sock;
 mod warpd;
+mod warpd_nudge;
 mod webrtc_bridge;
 mod webrtc_input;
 mod x11_input;

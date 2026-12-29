@@ -398,6 +398,7 @@ async fn send_button(cap: &Capture, btn: u32, down: bool) {
     let Some(conn) = cap.main_conn.as_ref() else {
         return;
     };
+    crate::warpd_nudge::note_button(btn, down);
     let m = if down { "Press" } else { "Release" };
     let _ = conn
         .call_method(None::<&str>, CONSOLE, Some(I_MOUSE), m, &(btn,))

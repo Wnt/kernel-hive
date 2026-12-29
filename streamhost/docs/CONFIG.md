@@ -43,6 +43,7 @@ the patched QEMU, not by streamhost (see CAPTURE-FASTPOLL.md).
 | `SH_WARPD_WHEEL` | `--warpd-wheel` | `auto` | `agent` or `qemu`; `auto` follows `SH_WARPD_BUTTONS` (OS/2 uses agent wheel with QEMU buttons) | input |
 | `SH_WARPD_PACE_MS` | `--warpd-pace-ms` | `8` (max 50) | Min ms between writes to the warpd agent | warpd |
 | `SH_WARPD_BUTTON_DELAY_MS` | `--warpd-button-delay-ms` | `0` (max 250) | Hybrid-buttons race guard: hold a qemu-routed button this long after the last warpd motion (slow serial agents) | input |
+| `SH_WARPD_NUDGE` | — | `off` | `on`: while a button is down, a real PS/2 move of +1 and -1 follows every position the agent gets. OS/2 draws a dragged window only when a mouse interrupt comes; live on os2warp. Needs `SH_WARPD_BUTTONS=qemu` | warpd_nudge |
 | `SH_GHID_SOCKET` | — | `<tile dir>/gallery-hid.sock` | QEMU gallery-hid chardev socket; used only by explicit `gallery-hid` | realtime_input |
 | `SH_INPUT_BENCH_ADDR` | — | unset | Loopback-only Stage-D measurement ingress; feeds the production router and does not select a backend | realtime_input |
 | `SH_LEGACY_KBD` | `--legacy-kbd` | `off` | Pre-1986 keypad-scancode quirk: remap the browser's 0xE0-extended cursor/nav scancodes to bare numeric-keypad codes for guests whose keyboard driver predates the 101-key Enhanced layout (Windows 1.x/2.x); live on msdoswin1 | input |
