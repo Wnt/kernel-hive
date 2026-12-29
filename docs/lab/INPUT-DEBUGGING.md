@@ -911,6 +911,13 @@ Some stations cannot be driven naively:
   menu, and a grabbed server reads nobody else's requests. Test it with a
   `QueryPointer` during the drag; the fix is `SH_X11WARP_GRAB=relative`
   ([`../guests/sunos414.md`](../guests/sunos414.md#dragging-a-window-olwm-grabs-the-x-server)).
+  Measured on clones of every `x11warp` station, 2026-12-29: twm (netbsd14) and mwm (ataritt,
+  drsnx) grab for a move, Enlightenment (redhat62), fvwm95 (slackware) and debian22's window
+  manager for a resize only, KDE (suse64, freebsd411, pcbsd), ubuntu and tinycore did not. Try the
+  resize too: a move that works proves nothing about it.
+- **A title bar that answers no click at all, with the pointer moving normally, is a modifier
+  left down in the guest.** `QueryPointer`'s mask shows it (0x1 Shift, 0x2 Caps Lock, 0x4 Ctrl);
+  `key-trace.py` shows the press without a release.
 
 ## Thresholds, and what they are sized against
 

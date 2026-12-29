@@ -39,7 +39,7 @@ import {
 // streamClient/keysym.ts (ts-src 600-line hard cap).
 import { XK, keysymFromKeyboardEvent } from './streamClient/keysym';
 import { createKeyHold } from './keyHold';
-import { createHeldKeys } from './heldKeys';
+import { createHeldKeys, syncModifiers } from './heldKeys';
 import { createCmdClick } from './cmdClick';
 import { withSyntheticInput } from './usageStats';
 import { createSyntheticTyping } from './syntheticTyping';
@@ -97,7 +97,7 @@ export interface StreamControlHandle {
   sendMouseButton(button: number, down: boolean, guestX?: number, guestY?: number): void;
   sendWheel(dx: number, dy: number): void;
   sendKey(keysym: number, down: boolean): void;
-  sendKeyEvent(e: { key: string; location?: number; code?: string; getModifierState?: (k: string) => boolean }, down: boolean): number | null;
+  sendKeyEvent(e: { key: string; location?: number; code?: string; getModifierState?: (k: string) => boolean; timeStamp?: number }, down: boolean): number | null;
   typeText(text: string): void;
   /** Set1 scancodes pressed in order and released in reverse (syntheticTyping.ts). */
   typeChord(chord: KeyChord): void;
@@ -193,6 +193,7 @@ export function createStreamController(
   // What each physical key put on the wire as a real make (heldKeys.ts).
   const held = createHeldKeys((sc, down) => rawScancode(sc, down));
   const cmdClick = createCmdClick(config.osId, held); // a Mac's middle button
+  const stopSyncing = syncModifiers(held);
   let lastClipboard = '';
   let disposed = false;
   let bootDismissed = false;
@@ -330,7 +331,7 @@ export function createStreamController(
   };
 
   const sendKeyEvent = (
-    e: { key: string; location?: number; code?: string; getModifierState?: (k: string) => boolean },
+    e: { key: string; location?: number; code?: string; getModifierState?: (k: string) => boolean; timeStamp?: number },
     down: boolean,
   ) => {
     const ks = keysymFromKeyboardEvent(e);
@@ -399,7 +400,7 @@ export function createStreamController(
     // POSITIONAL path: physical KeyboardEvent.code → set1 (Enter/Tab/Esc/arrows/
     // F-keys/modifiers/numpad, letter-shortcuts, and any char we can't ASCII-map).
     const sc = codeToScancode(e.code);
-    if (sc != null && down) { tappedCodes.delete(code); held.press(code, sc); }
+    if (sc != null && down) { tappedCodes.delete(code); held.press(code, sc); held.names(code, e); }
     else if (sc != null) rawScancode(sc, false);
     else if (ks != null) sendKey(ks, down); // fallback for odd keys w/o a code
     return ks;
@@ -584,6 +585,7 @@ export function createStreamController(
       if (disposed) return;
       for (const button of downButtons) sendMouseButton(button, false);
       disposed = true;
+      stopSyncing();
       // Keys still down at session end = a release never forwarded (the
       // other end of station.key.orphanedRelease); released below, but counted.
       if (downScancodes.size) reach('station.key.stuckAtSessionEnd', 'auto');
