@@ -27,7 +27,7 @@ services, corpus, addressing — is the **retronet**.
   station. Device sets are sacred (`loadvm` requires them unchanged), so the
   plan prefers attachment paths that touch **netdev options only**, and every
   launcher change is proven on a clone before the station adopts it.
-- **Era protocols end-to-end.** Real HTTP/1.0, real OSCAR, real IRC — the
+- **Era protocols end-to-end.** Real HTTP/1.0, real OSCAR — the
   authenticity *is* the exhibit. Modernity lives only behind the gateway.
 - **Private by construction.** Retronet is available to invited visitors and
   supported walk-in clones ([`WALKIN-BRIEF.md`](WALKIN-BRIEF.md)). It is
@@ -49,9 +49,9 @@ block. The precedents worth copying and the trap worth fearing:
 | `win311`, `msdoswin1`, `aux`, `sunos414`, `newsos`, `macos753`, … | no NIC in the device set | Joining needs a device-set change → **cold recapture** — late waves only |
 
 Era client software is already curated: `../catalog/software-catalog.md` plans
-Netscape 2.02 + Trumpet Winsock (win311), Communicator 4.x + IE5 (win9x), mIRC,
-Arachne (freedos). This epic adds the chat clients (ICQ 99/2000b, AIM 5.x, MSN
-6/7) to that catalog and installs them; media comes from the lab's archival
+Netscape 2.02 + Trumpet Winsock (win311), Communicator 4.x + IE5 (win9x),
+Arachne (freedos). This epic adds the chat clients (ICQ 99/2000b, AIM
+5.x) to that catalog and installs them; media comes from the lab's archival
 sources as always ([`../catalog/os-media-catalog.md`](../catalog/os-media-catalog.md)).
 
 ## 3. Topology
@@ -122,10 +122,10 @@ nothing from the corpus is ever committed to this public repo.
 
 | Service | Server | Clients on stations | Notes |
 |---|---|---|---|
-| IRC | ngIRCd (or similar small RFC1459 daemon) | mIRC (win9x+), ircII/BitchX (unix guests), Ircle (mac), Vision (haiku/beos) | Cheapest, most portable — first service up |
 | ICQ + AIM | **Retro AIM Server** (open-source OSCAR reimplementation; serves AIM 5.x-era and ICQ 2000b-era clients) | ICQ 99a–2000b, AIM 4/5 (win9x/NT/2000/XP), Mac AIM | One daemon, two nostalgia brands. Verify upstream state at build time |
-| MSN Messenger | Escargot-class MSNP server reimplementation | MSN 4–7 (win98se/2000/XP) | Heavier eval (license, deps) — **decide in P4, not v1** |
 | Email | SMTP/POP3 (Outlook Express, Netscape Mail) | — | Parking lot — charming, not core |
+
+IRC and MSN Messenger were planned and never built; both were dropped on 2026-12-30.
 
 **Signed in before the scene is captured.** Accounts are pre-provisioned
 server-side, **one persona per station**; lab-local, nothing federates, and no
@@ -153,16 +153,14 @@ The bots are the retronet's staff — and its doorbell:
   and sends a hello tuned to the station ("hey, is that the Windows 98
   machine?"). The era client does the rest — message window, sound, tray
   flash — a real desktop notification that leads the visitor to the
-  messenger. IM toast where the station has an IM client, an IRC query
-  elsewhere. Sign-on-triggered, so back-to-back visitors with no idle pause
-  between them share one greeting; accepted.
-- **The conversation partner.** A SmarterChild homage on ICQ/AIM (and MSN if
-  it lands): backed by the lab's local LLM worker (the same router the qwen
-  agents use), with a tight persona prompt, era-plausible tone, reply length
+  messenger. Only stations with an IM client are greeted. Sign-on-triggered,
+  so back-to-back visitors with no idle pause between them share one greeting;
+  accepted.
+- **The conversation partner.** A SmarterChild homage on ICQ/AIM: backed by the
+  lab's local LLM worker (the same router the qwen agents use), with a tight persona prompt, era-plausible tone, reply length
   caps, request rate caps, and a canned-ELIZA fallback when the GPU is busy.
   Typing-delay pacing so it feels like 1999, not an API. Greeter and partner
   are naturally the same buddy — the greeting is just its opening line.
-- **ELIZA** on IRC (`#lobby`) — period-perfect, zero dependencies, canned logic.
 
 Bots connect as ordinary protocol clients to the same servers — no special
 server hooks, so they prove the client path daily by existing. Bot memory is
@@ -206,11 +204,11 @@ nicety.
 
 | Phase | Delivers | Exit criterion |
 |---|---|---|
-| **P0 — gateway + first light** | Gateway CT, ngIRCd, proxy serving a hand-made 3-site corpus, reached from `tru64` (no station changes at all) | Netscape 4.76 on tru64 renders a 1996 page via the proxy; joins `#lobby` — shots |
-| **P1 — second station** | `win98se` joins over Lane A pinholes; mIRC connected as its persona, IE5/Netscape4 proxied; clone-proven first, scene recaptured connected | tru64↔win98se IRC conversation, framebuffer-proven both ends |
+| **P0 — gateway + first light** | Gateway CT, proxy serving a hand-made 3-site corpus, reached from `tru64` (no station changes at all) | Netscape 4.76 on tru64 renders a 1996 page via the proxy — shots |
+| **P1 — second station** | `win98se` joins over Lane A pinholes, IE5/Netscape4 proxied; clone-proven first, scene recaptured connected | Both stations render corpus pages, framebuffer-proven |
 | **P2 — ICQ/AIM + the greeting** | Retro AIM Server up; ICQ+AIM clients with personas signed in on the wave-2 Windows stations, scenes recaptured connected; greeter + ELIZA | Restore `win98se` from its checkpoint: the persona auto-reconnects and the greeting + desktop notification land within ~30 s — shots; plus a station-to-station ICQ message |
 | **P3 — the real corpus** | `era-press` pipeline + ~25-site corpus + local search engine; browser-matrix validation | Search → click → render on three different era browsers |
-| **P4 — MSN decision + smart bot** | MSN server eval (license/effort) and go/no-go; LLM-backed persona buddy with pacing | Persona bot passes the "feels like 1999" eyeball |
+| **P4 — smart bot** | LLM-backed persona buddy with pacing | Persona bot passes the "feels like 1999" eyeball |
 | **P5 — the fleet** | Wave-3 cold recaptures, Lane B bridge + exotics, UI badges, catalog/docs consolidation | Each wave's per-station acceptance shots |
 
 Rough size: P0 M, P1 S, P2 M, P3 M–L, P4 M, P5 L (ongoing, wave-paced).
@@ -220,8 +218,7 @@ Rough size: P0 M, P1 S, P2 M, P3 M–L, P4 M, P5 L (ongoing, wave-paced).
 1. Gateway home: dedicated CT (recommended) — pick the CT id.
 2. The starter corpus list — 25 sites of operator taste, plus the search
    engine's period skin (AltaVista? Yahoo directory? both?).
-3. Chat lineup for v1: IRC + ICQ + AIM (recommended); MSN deferred to P4 —
-   agree?
+3. Chat lineup: decided — ICQ and AIM only.
 4. Persona naming: the greeter/partner buddy's name, and the per-station
    account handles the visitor sees (one homage buddy + ELIZA to start?).
 5. Wave-2 station order — which two stations after `tru64`/`win98se`?
