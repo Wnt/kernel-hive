@@ -129,7 +129,7 @@ def in_blender(path, what):
     blender = os.environ.get("BLENDER") or shutil.which("blender")
     if not blender:
         return [f"--{what} needs Blender: put it on PATH or in BLENDER"]
-    run = [blender, "-b", "--python-exit-code", "3", "--python", f"{HERE}/check_{what}.py", "--", path]
+    run = [blender, "-b", "-noaudio", "--python-exit-code", "3", "--python", f"{HERE}/check_{what}.py", "--", path]
     out = subprocess.run(run, capture_output=True, text=True)
     tag = what.upper() + " "
     lines = [x[len(tag) :] for x in out.stdout.splitlines() if x.startswith(tag)]
