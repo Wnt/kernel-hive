@@ -1,8 +1,7 @@
 //! A modifier the guest still holds after everybody let go of it.
 //!
-//! netbsd14 loses about one key release in a hundred when a mouse event reaches
-//! its X server within some 6 ms (2026-12-29, measured on a clone with QMP alone;
-//! the kernel read the scancode, so QEMU had delivered it). A lost Shift is one
+//! netbsd14 lost 1 to 5 % of its key edges to a getty on the terminal that its X
+//! server reads (fixed in the guest 2026-12-29). A lost release of Shift is one
 //! nobody can see: twm answers no click with a modifier, so no window moves again
 //! until the station is reset.
 //!

@@ -918,9 +918,10 @@ Some stations cannot be driven naively:
 - **A title bar that answers no click at all, with the pointer moving normally, is a modifier
   left down in the guest.** `QueryPointer`'s mask shows it (0x1 Shift, 0x2 Caps Lock, 0x4 Ctrl);
   `key-trace.py` shows the press without a release. When the release IS in the trace, the guest
-  lost it: netbsd14's X server loses about one key release in a hundred when a mouse event comes
-  within some 6 ms before it, though its kernel read the scancode (`pckbd_kbd_read_data 0xaa`;
-  measured with QMP alone). So a press on an `x11warp` station first releases every Shift, Ctrl and
+  lost it: on netbsd14 a getty
+  read the same terminal as the X server and took 1 to 5 % of the scancodes (fixed 2026-12-29). When
+  a guest loses keys at any pace, look with `labctl exec` for a getty or login on X's terminal: a
+  login whose user name is a row of control characters has them. So a press on an `x11warp` station first releases every Shift, Ctrl and
   Alt that the guest holds and no session does (`x11_mods.rs`, `[x11warp] the guest holds a
   modifier nobody does` in the log).
 - **`RelMotion ERR ... Mouse is not relative`**: QEMU's D-Bus refuses relative motion as long as the
