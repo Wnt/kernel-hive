@@ -20,7 +20,7 @@ import type { DeviceAction, DeviceFlags, DeviceHardware } from '../deviceTypes';
 import { m477Offer } from './drawing';
 import { m477Flags, type M477Pages, type M477State, type M477Ui } from './logic';
 import model from './m477.json';
-import { groupSheets, type PageRecord } from './sheets';
+import { groupSheets, sheetsOut, type PageLists, type PageRecord } from './sheets';
 import { createSheetsStore, type SheetsPort } from './sheetsStore';
 import { m477ServiceFlags, SERVICE_API, type M477Service } from './service';
 import { createScannerStore, type ScannerPort } from './scannerStore';
@@ -101,7 +101,7 @@ export function createM477Hardware({ base, fetchFn, pollMs = 1300 }: PortOptions
       if (!s.ok || !p.ok) return;
       state = (await s.json()) as M477State;
       pages = (await p.json()) as M477Pages;
-      sheets.setRecords(pages.tray as PageRecord[] | undefined);
+      sheets.setRecords(sheetsOut(pages as PageLists, !!(state.engine as { jammed?: boolean } | undefined)?.jammed));
       const svc = state as M477State & M477Service;
       scanner.setUnit(svc.scanner, svc.scan);
       publish();

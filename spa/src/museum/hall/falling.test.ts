@@ -88,6 +88,24 @@ describe('falling sheets', () => {
     expect(worst(loose, camera, ['3', '2', '1'])).toBeLessThan(2);
   }, 30_000);
 
+  it('one that still comes out can be taken hold of, and stays in the hand', () => {
+    const { loose, camera } = hall();
+    loose.lay({ bin: [], pile: [] });
+    loose.lay({ bin: [leaf('1')], pile: [] }, '1');
+    for (let i = 0; i < 40; i += 1) loose.update(1 / 60);
+    const { items } = loose as unknown as { items: Map<string, { sheet: Sheet; does: string }> };
+    const item = items.get('1')!;
+    const middle = () => { const { at } = item.sheet.cloth; let z = 0; for (let i = 2; i < at.length; i += 3) z += at[i]; return z / (at.length / 3); };
+    const was = middle();
+    expect(item.does).toBe('feed');
+    expect(loose.grab(rayTo(camera, -28, 290, 150))).toBe(true);
+    for (let i = 0; i < 30; i += 1) loose.update(1 / 60);
+    expect(Math.abs(middle() - was)).toBeLessThan(25);
+    loose.letGo();
+    for (let i = 0; i < 240 && loose.update(1 / 60); i += 1);
+    expect(Math.abs(middle() - IN_BIN.at[2])).toBeLessThan(10);
+  });
+
   it.each([[0, -60], [40, 80], [-80, 10]])('one drawn off the bin by %i, %i hides those under it', (dx, dy) => {
     const { loose, camera } = hall();
     const keys = ['3', '2', '1'];

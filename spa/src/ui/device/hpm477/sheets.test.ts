@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clean, groupJobs, groupSheets, originText, pageUrl, senderOf, sheetCaption, type PageRecord } from './sheets';
+import { clean, groupJobs, groupSheets, originText, pageUrl, senderOf, sheetCaption, sheetsOut, type PageRecord } from './sheets';
 import { createSheetsStore } from './sheetsStore';
 
 const B = '/mfp/hpm477';
@@ -51,6 +51,30 @@ describe('groupSheets', () => {
   it('builds the image url under /pages/', () => {
     expect(groupSheets([rec(1)], B)[0].pages[0].url).toBe('/mfp/hpm477/pages/p000001-cmyk.png');
     expect(pageUrl(B, 'a b.png')).toBe('/mfp/hpm477/pages/a%20b.png');
+  });
+});
+
+describe('a sheet on its way out', () => {
+  const unknown = (serial: number) => rec(serial, { state: 'unknown', sheet: undefined, run: 0 });
+  const inside = (serial: number, sheet = serial) => rec(serial, { state: 'in-printer', sheet, run: 0 });
+  const keys = (...of: Parameters<typeof sheetsOut>) => groupSheets(sheetsOut(...of), B).map(({ key }) => key);
+
+  it('is the same sheet from its first picture to the bin', () => {
+    expect(keys({ tray: [unknown(1)] })).toEqual(['p1']);
+    expect(keys({ tray: [], in_printer: [inside(1)] })).toEqual(['p1']);
+    expect(keys({ tray: [rec(1, { run: 0 })] })).toEqual(['p1']);
+  });
+
+  it('comes before the next one, and the other side of it is no sheet of its own', () => {
+    expect(keys({ tray: [unknown(2)], in_printer: [inside(1)] })).toEqual(['p1']);
+    expect(keys({ tray: [rec(1, { run: 0 }), unknown(2)] })).toEqual(['p2', 'p1']);
+    const side = { run: 0, sheet: 1, duplex: true };
+    expect(keys({ tray: [rec(2, { ...side, face: 'front' }), rec(1, { ...side, face: 'back' })] })).toEqual(['p1']);
+  });
+
+  it('does not come out while paper is stuck, and pages of a run that ended stay', () => {
+    expect(keys({ tray: [rec(1)], in_printer: [inside(2)] }, true)).toEqual(['p1']);
+    expect(keys({ tray: [1, 2].map((serial) => rec(serial, { state: 'unknown', run: null, sheet: undefined })) })).toEqual(['p2', 'p1']);
   });
 });
 
