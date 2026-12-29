@@ -2,8 +2,8 @@
 # The checkpoint is a finished desktop; no boot clip is recorded for this station yet.
 bootrec_scaffold_ultra45() {
   BR_BOOT_KIND="vmstate"
-  BR_CANVAS_W=1280
-  BR_CANVAS_H=1024
+  BR_CANVAS_W=1600
+  BR_CANVAS_H=1000
   BR_FPS=30
   BR_HAS_AUDIO=0
   BR_DISKS="disk.qcow2"

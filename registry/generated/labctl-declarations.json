@@ -90,7 +90,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54137,
-      "notes": "exec: labctl exec alto \"<cmd>\" (ssh root@:5843, key bridge_key) reaches the Debian KIOSK, not the Alto -- the emulated machine has no shell and no network. Drive the Alto itself with labctl type/key (it is paced at 66/66 ms, two Alto fields) or with the tile's own alto-drive.py, which leads modifiers by a gap and can measure ink in a rect."
+      "notes": "exec: labctl exec alto \"<cmd>\" (ssh root@:5843, key bridge_key) reaches the Debian KIOSK, not the Alto -- the emulated machine has no shell; its only network is a private wire to the print server in the same kiosk (docs/guests/alto.md). Drive the Alto itself with labctl type/key (it is paced at 66/66 ms, two Alto fields) or with the tile's own alto-drive.py, which leads modifiers by a gap and can measure ink in a rect."
     },
     "amiga": {
       "dir": "/data/vms/streamhost/stations/amiga",
@@ -2493,16 +2493,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.206",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54246,
-      "notes": "Framebuffer console only: no exec channel, the guest is on the retronet (10.99.0.206) and offers no login there. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Exec: sh_tcp, a root /bin/sh at 10.99.0.206:7788, an SMF service of the guest's inetd (scripts/build-guests/unix-exec/enable-exec.py); IP Filter lets only 10.99.0.1 reach it. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "ultra80": {
       "dir": "/data/vms/streamhost/stations/ultra80",

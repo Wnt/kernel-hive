@@ -27,7 +27,7 @@ because the firewall's module is put into the network stack when `hme0` comes up
 - **Address:** `/etc/hostname.hme0`, `/etc/inet/hosts` and `ipnodes`, `/etc/resolv.conf` with `10.99.0.2`, `files dns` in `nsswitch.conf`. No
   `/etc/defaultrouter`. Without that file Solaris starts `in.routed`, which could learn a default route from another machine, so routing is off with
   `routeadm`.
-- **Firewall:** IP Filter, part of Solaris 10. Out: everything, with state. In: ping, and TCP segments with ACK set, which open nothing. That closes X11 (6000) and the ports that the GNOME
+- **Firewall:** IP Filter, part of Solaris 10. Out: everything, with state. In: ping, the exec channel's port 7788 from `10.99.0.1` alone, and TCP segments with ACK set, which open nothing. That closes X11 (6000) and the ports that the GNOME
   programs open, without touching the desktop. Telnet, rsh and the RPC services are off as well.
 - **Web:** a bookmark *Museum Web* in Mozilla's toolbar and a link on the start page lead to `http://search.retronet/`. The start page stays the
   home page. The bookmark folder *Java Desktop System* is gone: its links went to a Sun redirector that no web copy has.
@@ -77,7 +77,7 @@ Proven on a new emulator process, with the old connection cut on the gateway's s
 The same holds on the bench after `route add default 10.99.0.1`. Still to measure on labhost, with and without that route: `10.99.0.1:22` and `:8443`, the box
 on its own network, the router, `1.1.1.1`, and another station (`10.99.0.46`), which must not answer.
 
-Telnet is closed, so a test that wants text back types `sh -i </dev/cua/a >/dev/cua/a 2>&1 &` in the guest's terminal and has a root shell on `serial.sock`.
+Telnet is closed. Commands go through the exec channel, `labctl exec ultra45`.
 
 ## Open
 

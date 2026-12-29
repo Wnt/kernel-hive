@@ -25,16 +25,16 @@ ssh hostfwd 127.0.0.1:5843).
 
 | | |
 |---|---|
-| Emulator | ContrAlto 2 pinned at `e3681fbc30d129172b4c306aaee8c4e71ae1a458`, plus `scripts/build-guests/patches/contralto2-wmless-kiosk.patch` |
+| Emulator | ContrAlto 2 pinned at `e3681fbc30d129172b4c306aaee8c4e71ae1a458`, plus `contralto2-wmless-kiosk.patch` and `contralto2-dover.patch` in `scripts/build-guests/patches/` |
 | Machine | `SystemType = TwoKRom` — the Alto II XM's 2K control ROM |
-| Media | none staged. The microcode PROMs and eight Diablo packs ship inside the emulator's repository; the exhibit's pack is `Disks/nonprog.dsk`, sha256 `2696bc0d…a289`, asserted by the builder |
-| Device set | `qemu-system-x86_64 -machine pc-i440fx-11.0 -m 1024 -smp 2 -cpu host`, IDE qcow2 overlay, `-vga std`, dbus display + AC97, `-usb -device usb-tablet`, `e1000` on SLIRP with `hostfwd 5843→22` |
+| Media | two packs of the print server from bitsavers, by hash. The microcode PROMs and eight Diablo packs ship inside the emulator's repository; the exhibit's pack is `Disks/nonprog.dsk`, sha256 `2696bc0d…a289`, asserted by the builder |
+| Device set | `qemu-system-x86_64 -machine pc-i440fx-11.0 -m 1024 -smp 3 -cpu host`, IDE qcow2 overlay, `-vga std`, dbus display + AC97, `-usb -device usb-tablet`, `e1000` on SLIRP with `hostfwd 5843→22`, a virtio serial port `printer` that writes `printer.png` in the station dir |
 | Kiosk canvas | **608×808, portrait** |
 | Ready state | the **Alto Executive** banner and `>` prompt, cold, untouched |
 | Reset | `loadvm` snapshot `golden` |
 | Pointer | absolute `usb-tablet`; three buttons RED/YELLOW/BLUE = left/middle/right |
 | Keyboard | `SH_KEY_MIN_HOLD_MS=66`, `SH_KEY_MIN_GAP_MS=66` (two Alto fields) |
-| Login | none. The Alto has no user accounts and no network in this station |
+| Login | none. The Alto has no user accounts; its Ethernet has one other machine, the print server |
 
 ## The machine, and why its screen is the exhibit
 
@@ -203,6 +203,9 @@ One field is 33 ms; the station ships two, **66/66**. Worth stating plainly beca
 the other two Xerox stations in the same wave need ~400 ms holds under Darkstar and
 Dwarf: **that is not a fleet-wide constant.**
 
+The emulator keeps the changes of keys and buttons in order and gives each to the Alto for two fields, so a press is
+not lost when the host is late (`contralto2-dover.patch`). Before that, one letter in about fifty was lost under load.
+
 **Modifiers must lead by a full gap.** Pressing `shift` and the letter in one QMP
 event lost the capital every time — `Bravo` arrived as `ravo` and the Executive
 answered `There is no subsystem named ravo.`, which reads exactly like a missing
@@ -234,7 +237,7 @@ Alto case is not different enough to overturn that. So:
 
 **There is no LAUREL button, and that is a measured decision.** Laurel is the
 mail reader and the obvious third program to offer, but it wants a Grapevine
-mail server, this station has no Ethernet, and on the station it answers with a blank
+mail server, there is none on its Ethernet, and on the station it answers with a blank
 page and an hourglass cursor — 45 seconds, zero ink pixels anywhere, no way
 back to the Executive. A dead end is worse than an absent button. It stays in
 the placard's era-software list, where it belongs, and off the keyboard.
@@ -243,12 +246,36 @@ the placard's era-software list, where it belongs, and off the keyboard.
 machine answering "what can I run", and it is the closest thing the Alto has to
 `plus4`'s power-on screen advertising its own suite.
 
+## The printer
+
+Bravo's `H` (Hardcopy) and `Return` print the document, and the paper comes out of the Dover beside the Alto in the
+3D hall about half a minute later. Every step is Xerox's own software:
+
+1. Bravo writes a Press file and sends it over the Alto's Ethernet to the address that `PRESS:` names in `User.Cm`: `43#`.
+2. A second Alto in the same kiosk, address 43 octal, runs **Spruce 11.2**, Xerox's print server. It has no screen; it is
+   the program `DoverServer` (`scripts/build-guests/tiles/alto-dover/server/`) around ContrAlto's own machine.
+3. Spruce draws the pages for its Orbit board, which feeds the laser of the **Dover**: 384 dots to the inch, Letter.
+   Spruce puts a break page with the user's name before each document, as it did at PARC.
+4. `DoverServer` writes the pages as PNG pictures to the port `printer`, and `kh-prints` takes them from `printer.png`
+   (`scripts/prints/sources/alto.json`, [MACHINE-PRINTERS.md](../lab/MACHINE-PRINTERS.md)).
+
+The two Altos are on a wire of their own, `local:42442:42443` on the kiosk's loopback. The print server runs as the user
+`dover` and only on the time the visitor's Alto leaves over (`CPUSchedulingPolicy=idle`): with an equal share the
+visitor's Alto lost key presses. It stands still and costs nothing after 90 of its seconds without a packet, and ten
+seconds after a job. **Bake the checkpoint while it sleeps**: `journalctl -b -u dover -o cat | tail -1` says `asleep`.
+
+A new address in `User.Cm` counts only after `bravo/i` has been run once; it takes a minute, and keys typed meanwhile are
+lost. The builder does both on the pack, before the pack goes into the kiosk (`setpress.py`, `bravo-init.script`).
+
+`DoverServer script OUTPUT SCRIPT CONFIG...` drives several Altos by a script, without any kiosk: the way to test a print.
+Run it from its own folder, where the microcode is.
+
 ## Cost
 
 | | |
 |---|---|
 | ContrAlto RSS (in guest) | ~180 MB |
-| CPU | ~170–190 % of a core while the Alto runs (`ThrottleSpeed = True` holds it near real Alto speed) |
+| CPU | ~110 % of a core while the Alto runs, nearly all of it the microcode; ~165 % before `contralto2-dover.patch`. One core more while the printer works. `ThrottleSpeed = True` holds it near real Alto speed |
 | Guest RAM | 1024 MB |
 | Overlay | thin qcow2 on the shared bridge seed; ~150 MB of emulator tree plus the checkpoint |
 
@@ -266,7 +293,7 @@ curl -ksS -X POST https://192.0.2.10:8443/restore/alto
 ```
 
 `labctl exec` reaches the kiosk, not the emulated machine: the Alto has no shell
-and no network in this station. To drive the Alto itself use `labctl type/key`
+in this station. To drive the Alto itself use `labctl type/key`
 (paced at 66/66) or the station's own `alto-drive.py`, which additionally leads
 modifiers by a gap and can count ink in a rectangle of the framebuffer:
 
@@ -296,8 +323,7 @@ launcher restores.
 - **No boot video.** A cold boot reaches the same Executive the checkpoint restores
   to, so a clip is possible; it is simply not recorded yet. See
   `scripts/coldboot/alto-zero-input-prep.md`.
-- **No Ethernet.** `HostPacketInterfaceType = None`. Two Altos talking to each
-  other over PUP would be a wonderful exhibit and is not this one.
+- **Nobody else on the Ethernet.** The print server is the only other machine there.
 - **Smalltalk-76 is not on the shipped pack.** The Virtual OS Museum catalogues a
   Smalltalk-76 Alto pack that was never fetched; `nonprog.dsk` has the Bravo/Draw
   office story instead. A second pack is a future question, not a defect — see

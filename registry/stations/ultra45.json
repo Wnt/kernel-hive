@@ -27,7 +27,7 @@
     "actionMap": {
       "key": "ultra45",
       "value": {
-        "os": "Solaris 10 6/06 (LEMU sun4u, Sun Ultra 5/10)",
+        "os": "Solaris 10 6/06 (QEMU sun4u, Sun Ultra 5/10)",
         "win": "qemu",
         "mouse": "cde-desktop",
         "kbd": "term:gnome-terminal",
@@ -35,7 +35,7 @@
         "kbd_note": "no terminal has a shell prompt at the start: double-click Terminal on the desktop (67,785) and wait half a minute",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. No network exec channel: telnet is closed in the guest."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-8. Commands go through the exec channel (labctl exec)."
       }
     },
     "labctl": {
@@ -45,13 +45,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
+      "exec_host": "10.99.0.206",
       "console": "fb",
       "udp_port": 54246,
-      "notes": "Framebuffer console only: no exec channel, the guest is on the retronet (10.99.0.206) and offers no login there. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Exec: sh_tcp, a root /bin/sh at 10.99.0.206:7788, an SMF service of the guest's inetd (scripts/build-guests/unix-exec/enable-exec.py); IP Filter lets only 10.99.0.1 reach it. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     }
   },
   "render": {
@@ -133,10 +134,10 @@
         "--env-append-file",
         "$T/ultra45/station.env.fixture"
       ],
-      "deviceSetId": "ultra45-lemu-sun4u-ragepro-1280x1024-rn",
+      "deviceSetId": "ultra45-lemu-sun4u-ragepro-1600x1000-rn",
       "launcher": "streamhost/stations/ultra45/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/ultra45/station.env.fixture",
-      "binary": "/opt/qemu-museum-5/bin/qemu-system-sparc64",
+      "binary": "/opt/qemu-museum-8/bin/qemu-system-sparc64",
       "machine": "sun4u",
       "accel": "tcg",
       "cpu": "TI UltraSparc IIi",
@@ -144,13 +145,14 @@
       "smp": 1,
       "vga": "ati",
       "deviceSetSummary": [
-        "/opt/qemu-museum-5/bin/qemu-system-sparc64",
+        "/opt/qemu-museum-8/bin/qemu-system-sparc64",
         "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 768",
+        "-prom-env nvramrc (names the root node SUNW,A70; counts at a cold start only)",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/ultra45/ultra45-base.qcow2) -device ide-hd",
         "-netdev tap,id=rn0,ifname=ultra45rn0 -net nic,model=sunhme,netdev=rn0,macaddr=<RN_ULTRA45_MAC> (the motherboard hme0, a guarded port on vmbr-rn)",
         "-serial unix:$D/serial.sock",
-        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0,reject-short=on (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
         "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
       ],
       "launcherParity": {
@@ -158,13 +160,13 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; romsize=16384 keeps the RAM block of the option ROM the same on a host with 16 KB pages"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-5",
+        "prefix": "/opt/qemu-museum-8",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
+        "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "403c9fc3e9629fda263af356429a71b60aabdfe872c4a1482d84cd9696c1ba47",
+        "binarySha256": "5e9e66b656c61aacdc9cdf35e46286b096d1cf0f740556241462f12d2bae589b",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
@@ -177,7 +179,7 @@
     "snapshot": "golden",
     "mouse": "PASS 2026-12-27 from a browser through the daemon (artistctl -> kh-ptr): twelve moves, seen after 67 to 302 ms, before and after a restore; double clicks on icons.",
     "keyboard": "PASS 2026-12-27 from a browser through the daemon: a sentence in StarOffice and uname -a with | ~ { } @ # $ in the terminal.",
-    "fixture": "Solaris 10 with the Java Desktop System as root, 1280x1024 in 24 bits: Mozilla on a local start page, the messenger with HiveBot on its list, and a terminal that runs prstat"
+    "fixture": "Solaris 10 with the Java Desktop System as root, 1600x1000 in 24 bits: Mozilla on a local start page, the messenger with HiveBot on its list, and a terminal that runs prstat"
   },
   "spa": {
     "archetypeId": "beige-tower-crt",
@@ -219,7 +221,7 @@
   },
   "network": {
     "status": "host-only",
-    "note": "retronet web, messenger and printing: the machine's own hme0 on the persistent tap ultra45rn0, enslaved to vmbr-rn (a bridge with no uplink), fixed address 10.99.0.206/24, DNS 10.99.0.2, no default route. Solaris' own IP Filter lets nothing in but ping. The card is part of the checkpoint. docs/lab/retronet/STATION-ultra45.md"
+    "note": "retronet web, messenger and printing: the machine's own hme0 on the persistent tap ultra45rn0, enslaved to vmbr-rn (a bridge with no uplink), fixed address 10.99.0.206/24, DNS 10.99.0.2, no default route. Solaris' own IP Filter lets nothing in but ping and, from the host alone, the exec channel. The card is part of the checkpoint. docs/lab/retronet/STATION-ultra45.md"
   },
   "retronet": {
     "planes": [
@@ -237,7 +239,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-5",
+    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-8",
     "driver": "sun4u"
   },
   "ui": "desktop",
