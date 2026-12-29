@@ -84,6 +84,7 @@
       "method": "qemu-usb-tablet",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "usb-tablet (ums0 -> wsmouse1, X ws driver calibrated 0..32767)",
       "scale": 1.0,
       "offset": [

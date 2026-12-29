@@ -85,6 +85,7 @@
       "method": "x11-warp-absolute",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "guest XFree86 3.3.6 server (motion) + PS/2 (buttons)",
       "scale": 1.0,
       "offset": [

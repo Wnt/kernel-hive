@@ -86,6 +86,7 @@
       "method": "x11-warp-absolute",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "guest X server (motion) + ps2 (buttons)",
       "scale": 1.0,
       "offset": [

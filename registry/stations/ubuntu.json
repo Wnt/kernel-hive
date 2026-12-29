@@ -87,6 +87,7 @@
       "method": "x11-warp-tablet-buttons",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "guest X server (motion) + usb-tablet (buttons)",
       "scale": 1.0,
       "offset": [

@@ -62,6 +62,7 @@
       "method": "iris-vc2-closedloop",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "vc1-hardware-cursor",
       "scale": 1.0,
       "offset": [

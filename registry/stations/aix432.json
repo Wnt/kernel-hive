@@ -72,6 +72,7 @@
       "method": "qemu-mga-closedloop",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "i8042-ps2-mouse",
       "scale": 1.0,
       "offset": [

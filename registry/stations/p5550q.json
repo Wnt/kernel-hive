@@ -76,6 +76,7 @@
       "method": "qemu-khptr-closedloop",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "usb-mouse",
       "scale": 1.0,
       "offset": [

@@ -40,6 +40,7 @@ import {
 import { XK, keysymFromKeyboardEvent } from './streamClient/keysym';
 import { createKeyHold } from './keyHold';
 import { createHeldKeys } from './heldKeys';
+import { createCmdClick } from './cmdClick';
 import { withSyntheticInput } from './usageStats';
 import { createSyntheticTyping } from './syntheticTyping';
 import type { KeyChord } from '../types';
@@ -191,6 +192,7 @@ export function createStreamController(
   const suppressedMods = new Set<string>();
   // What each physical key put on the wire as a real make (heldKeys.ts).
   const held = createHeldKeys((sc, down) => rawScancode(sc, down));
+  const cmdClick = createCmdClick(config.osId, held); // a Mac's middle button
   let lastClipboard = '';
   let disposed = false;
   let bootDismissed = false;
@@ -218,8 +220,9 @@ export function createStreamController(
     if (!disposed) client.sendRehomeHint();
   };
 
-  const sendMouseButton = (button: number, down: boolean, x?: number, y?: number) => {
+  const sendMouseButton = (asked: number, down: boolean, x?: number, y?: number) => {
     if (disposed) return;
+    const button = cmdClick.button(asked, down);
     // The position rides IN the button record (one atomic, ordered, reliable
     // message) rather than as a separate datagram the network could reorder
     // behind it or drop — that race pressed at the previous point and then slid
@@ -342,6 +345,8 @@ export function createStreamController(
       client.sendKeyScancode(CAPS_LOCK_SCANCODE, false);
       return ks;
     }
+    // The model's own keys come here too, and carry no modifier state: not a Mac's Command.
+    if (e.getModifierState && cmdClick.key(code, down)) return ks;
     // A release goes by the physical key, ahead of all the gating below: whatever
     // was really pressed comes up, AltGr's modifiers included, and only then is
     // the keyup half of a tap (sendCharEvent) swallowed.
@@ -408,6 +413,7 @@ export function createStreamController(
     for (const sc of downScancodes) client.sendKeyScancode(sc, false);
     downScancodes.clear();
     held.clear(); // same lifetime as downScancodes
+    cmdClick.clear();
   };
 
   const holdKeyboard = () => keyHold.hold(() => {
@@ -449,7 +455,7 @@ export function createStreamController(
   const setConnected = (open: boolean) => {
     if (state.channelOpen === open) return;
     state.channelOpen = open;
-    if (!open) { downScancodes.clear(); held.clear(); }
+    if (!open) { downScancodes.clear(); held.clear(); cmdClick.clear(); }
     emit();
   };
 

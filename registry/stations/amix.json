@@ -62,6 +62,7 @@
       "method": "x11-warp-absolute",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "guest X server (X -tiga on the A2410; motion via loopback slirp redirect) + amiga-mouse/keyboard over XTEST (buttons, keys)",
       "scale": 1.0,
       "offset": [

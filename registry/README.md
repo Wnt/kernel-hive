@@ -396,6 +396,12 @@ so it is cross-checked here rather than duplicated. They ride into the rendered
 `index.json` with the rest of each row, and are deliberately kept out of the
 SPA bundle, which renders none of them.
 
+`stream.pointer.threeButton: true` (optional) marks a Unix or Linux desktop that uses
+the middle button, as a rule to paste the text selected last. A Mac's trackpad has no
+such button, so on these machines the page sends Command + click as the middle one
+(`spa/src/three/cmdClick.ts`, bundled as `spa/src/data/threeButtonMice.ts`). Leave it out
+where the visitor's Command key means something with a click, as on the Macs and NeXTSTEP.
+
 ### The hardware plane (`mfp`)
 
 A station that is a DEVICE with parts beyond its screen — the HP M477 printer's
