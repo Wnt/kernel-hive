@@ -85,7 +85,7 @@ const STATIONS: [Board, string[]][] = [
   [SGI_INDY, ['indyr4400']],
   [SGI_GRANITE, ['o2', 'octane', 'onyx2']],
   [SGI_SLATE, ['fuel']],
-  [SUN_TYPE_5, ['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45']],
+  [SUN_TYPE_5, ['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'ultra40']],
   [SUN_TYPE_7, ['solaris']],
   [SUN_COMPACT_1, ['voyager']],
   [NEXT, ['nextstep']],

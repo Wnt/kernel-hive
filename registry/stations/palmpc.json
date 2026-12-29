@@ -42,7 +42,7 @@
         "kbd_note": "Super opens Start menu",
         "audio_trigger": "tone",
         "validated": true,
-        "note": "800x600; SB16; no network card"
+        "note": "800x600; SB16; pcnet on the retronet"
       }
     },
     "labctl": {
@@ -58,13 +58,13 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54249,
-      "notes": "No network card, so no exec and no UI agent: use labctl key, type and shot. Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both. No exec because it runs one program at a time, so an agent would replace the exhibit."
+      "notes": "No exec and no UI agent: use labctl key, type and shot. The network card is there for the printer hpm477 (docs/lab/retronet/STATION-palmpc.md). Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both. No exec because it runs one program at a time, so an agent would replace the exhibit."
     }
   },
   "render": {
     "signalOrder": 127,
     "stationsManifestOrder": 106,
-    "stationsManifestPrelude": "\n# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.0, no\n#   network card. COM1 is the HotSync cradle's cable, COM2 the pointer agent (warpcom.c).\n",
+    "stationsManifestPrelude": "\n# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.1.\n#   A retronet card for the printer hpm477 (10.99.0.7, tap palmpcrn0). COM1 is the HotSync cradle's cable, COM2 the pointer agent (warpcom.c).\n",
     "bringUpGroup": 4,
     "bindingOrder": 134,
     "bindingPrelude": "",
@@ -167,7 +167,7 @@
         "-vga std",
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
-        "-drive file=\"$DISK\",format=qcow2,if=ide -nic none",
+        "-drive file=\"$DISK\",format=qcow2,if=ide -netdev tap,id=n0,ifname=palmpcrn0,script=no,downscript=no -device pcnet,netdev=n0,mac=\"$RN_PALMPC_MAC\"",
         "-chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1",
         "-chardev socket,id=com2,path=$D/com2.sock,server=on,wait=off -serial chardev:com2",
         "-qmp unix:$D/qmp.sock,server=on,wait=off",
@@ -190,7 +190,7 @@
           "-vga std",
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
-          "-drive file=\"$DISK\",format=qcow2,if=ide -nic none",
+          "-drive file=\"$DISK\",format=qcow2,if=ide -netdev tap,id=n0,ifname=palmpcrn0,script=no,downscript=no -device pcnet,netdev=n0,mac=\"$RN_PALMPC_MAC\"",
           "-chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1",
           "-chardev socket,id=com2,path=$D/com2.sock,server=on,wait=off -serial chardev:com2",
           "-qmp unix:$D/qmp.sock,server=on,wait=off",
@@ -199,7 +199,7 @@
       },
       "launcherParity": {
         "status": "byte-identical",
-        "reason": "tracked launcher is the live one; the checkpoint of 2026-12-26 was made from a cold boot on this device set"
+        "reason": "tracked launcher is the live one; the checkpoint of 2026-12-29 was made from a cold boot on this device set, network card included"
       }
     },
     "bringUpOrder": 134
@@ -220,8 +220,8 @@
     "era": "1990s",
     "accent": "#5f7a6d",
     "eraSoftware": [
-      "PalmPilot Desktop 2.0",
-      "HotSync Manager 2.0",
+      "PalmPilot Desktop 2.1",
+      "HotSync Manager 2.0.1",
       "Microsoft Office 97 SR-1 (Word, Excel, PowerPoint, Access)",
       "Notepad"
     ],
@@ -238,8 +238,8 @@
     "source": "pve-qemu-kvm 11.0.2-1 (host package; machine types pc-*-11.0)"
   },
   "network": {
-    "status": "none",
-    "note": "No network card in the device set. Two serial ports: COM1 is the HotSync cradle of station palmos, COM2 the pointer."
+    "status": "host-only",
+    "note": "pcnet on a tap (palmpcrn0) on the offline retronet bridge vmbr-rn, 10.99.0.7 by DHCP, no default route: there to print to hpm477. The guard chain PALMPCRN-IN drops new connections to labhost, and the peer filter leaves only the gateway and the printer. Two serial ports: COM1 is the HotSync cradle of station palmos, COM2 the pointer."
   },
   "ui": "desktop",
   "reset": {
@@ -250,9 +250,20 @@
     "snapshot": "golden",
     "mouse": "PROVEN 2026-12-26 on a clone: exact on menus, buttons and lists through the COM2 agent; a click 10 ms after the last move lands 8 times of 8",
     "keyboard": "PROVEN 2026-12-26 on a clone: a memo typed into PalmPilot Desktop",
-    "fixture": "Windows 95 at 800x600 with PalmPilot Desktop 2.0 on its Memo page (two memos, user Museum Visitor), HotSync Manager waiting on COM1; both machines think it is 1 January 1997. Reset together with palmos."
+    "fixture": "Windows 95 at 800x600 with PalmPilot Desktop 2.1 on its Memo page (two memos, five expenses of a trip to New York, user Museum Visitor), HotSync Manager waiting on COM1, HP M477 as the printer; both machines think it is 1 January 1997. Reset together with palmos."
   },
   "notes": [
     "The far end of the PalmPilot's HotSync cable: docs/guests/palmpc.md, scripts/hotsync/."
-  ]
+  ],
+  "retronet": {
+    "planes": [
+      "print"
+    ],
+    "address": "10.99.0.7",
+    "addressing": "dhcp",
+    "link": "tap palmpcrn0 on vmbr-rn",
+    "guard": "PALMPCRN-IN",
+    "joined": "2026-12-29",
+    "doc": "docs/lab/retronet/STATION-palmpc.md"
+  }
 }

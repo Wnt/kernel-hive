@@ -1,6 +1,6 @@
-# win2008 on the retronet: web, messenger and print
+# win2008 on the retronet: print
 
-Windows Server 2008 for Itanium. Parents: [`GATEWAY.md`](GATEWAY.md), [`ICQ-STATION-win2000.md`](ICQ-STATION-win2000.md).
+Windows Server 2008 for Itanium. Parents: [`GATEWAY.md`](GATEWAY.md).
 
 ## Allocation
 
@@ -11,17 +11,12 @@ Windows Server 2008 for Itanium. Parents: [`GATEWAY.md`](GATEWAY.md), [`ICQ-STAT
 | tap / bridge | `win2008rn0` on `vmbr-rn`, made by `streamhost/stations/win2008/rn-tapnet.sh up`, which the launcher runs on every start |
 | guard chain | `WIN2008RN-IN`: ESTABLISHED,RELATED RETURN, everything the guest opens toward labhost DROP |
 | NIC | e1000, built into the machine |
-| messenger | ICQ 2001b, UIN `15900`, OSCAR, TCP 5190 |
 | joined | 2026-12-29 |
 
-## Web
+## Web and messenger
 
-Internet Explorer 7 opens `http://search.retronet/`. Enhanced Security Configuration and the phishing filter are off. With the first one off, Internet Explorer opens its own warning page at each start until `IEHardenIENoWarn` = 1 is under `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap`.
-
-## Messenger
-
-ICQ 2001b build 3659, installed from a CD image, an x86 program that Windows translates. *Launch ICQ on startup* is on and HiveBot is on the server's list. How to save the checkpoint so that it signs on quickly: [`docs/guests/win2008.md`](../../guests/win2008.md).
+None. Internet Explorer 7 and ICQ 2001b were on the disk for a day and were taken off on 29 December 2026 because they were too slow: [`docs/guests/win2008.md`](../../guests/win2008.md). The ICQ account `15900` is still on the gateway, unused.
 
 ## Print
 
-`HP Color LaserJet M477 (hpm477)`, the default printer, raw port 9100 of `10.99.0.50`, with the *HP Color LaserJet 4700 PS* driver that comes with Windows for Itanium. A page from Notepad arrived as PostScript at the test bench's printer.
+`HP Color LaserJet M477 (hpm477)`, the default printer, raw port 9100 of `10.99.0.50`, with the *HP Color LaserJet 4700 PS* driver that comes with Windows for Itanium. Two pages from Notepad came out of the museum's printer, 2026-12-29.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { livenessVerdict, PING_STRIKES, SILENCE_MS } from './liveness';
+import { frameStallMs, livenessVerdict, PING_STRIKES, SILENCE_MS } from './liveness';
 
 describe('liveness verdict', () => {
   it('is ok while pings are answering', () => {
@@ -26,5 +26,17 @@ describe('liveness verdict', () => {
   it('never calls a session that has received nothing yet LOST', () => {
     // That session belongs to the connect ladder's keyframe budget, not here.
     expect(livenessVerdict({ consecutiveTimeouts: 20, msSinceServerData: null })).toBe('suspect');
+  });
+});
+
+describe('the frame watchdog', () => {
+  it('waits longer than a still screen does between two frames', () => {
+    expect(frameStallMs(2500, true)).toBe(4000);
+    expect(frameStallMs(5000, true)).toBeGreaterThan(5000);
+  });
+
+  it('is never quicker than two seconds, nor slower for a session that has shown nothing', () => {
+    expect(frameStallMs(100, true)).toBe(2000);
+    expect(frameStallMs(2500, false)).toBe(2000);
   });
 });

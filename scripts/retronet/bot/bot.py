@@ -101,6 +101,7 @@ STATION_BLURB: dict[str, str] = {
     "voyager": "a Sun SPARCstation Voyager, a portable workstation, running Solaris 2.6",
     "v120": "a Sun Fire V120 server running Solaris 9 with the CDE desktop",
     "ultra80": "a Sun Ultra 80 workstation running Solaris 7 with the CDE desktop",
+    "ultra40": "a Sun Ultra 40 workstation running Solaris 10",
     "ultra45": "a Sun Ultra 45 workstation running Solaris 10",
     "blade1000": "a Sun Blade 1000 workstation running Solaris 8 with the CDE desktop",
     "p5550q": "an IBM System p5 550Q server running AIX 5.3 with the CDE desktop",

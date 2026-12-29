@@ -84,6 +84,16 @@ TCP/IP 1.2.x for Xenix 386, add the NIC to the device set, and **re-bake the
 golden** — a new NIC is a device-set change, a new checkpoint, a new restore
 proof (rule 6).
 
+## labctl exec
+
+`exec_kind` `serial_sh`: a root `/bin/sh` on COM1 (`tty1a`), whose host end is `serial.sock` in the station directory.
+`scripts/build-guests/xenix/enable-exec.sh` puts it in, on a clone, from tty12, so the scene on tty01 stays.
+
+- cron starts `/etc/kh-serial`: once from `at`, and from the end of `/etc/rc` a minute after a cold start. getty
+  cannot: its login program must be a binary, without arguments.
+- The shell has no controlling terminal, so a command that runs over its time (124) holds the line until it ends or
+  the station is reset.
+
 ## Reset
 
 `loadvm golden` — see `streamhost/stations/xenix/qemu-streamhost.sh`.

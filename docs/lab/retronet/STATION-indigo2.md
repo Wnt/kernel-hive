@@ -33,8 +33,11 @@ device, so a golden made with the port empty does not fit.
 - **Address**: `/etc/hosts`, `/usr/etc/resolv.conf` (IRIX 4's place for it), a /24 mask, no route out.
 - **Web**: NCSA Mosaic 2.6 of 1995, the last one with a makefile for IRIX 4, built in the guest with SGI's own `cc` and libjpeg 6b.
   It sends a `Host` header, which the museum's web needs, and lays tables out line by line: drawn, the layout tables of later pages were
-  empty boxes. The Toolchest's new Internet menu opens it at `http://search.retronet/`.
+  empty boxes. The Toolchest's new Internet menu opens it at SGI's own page for the machine,
+  `http://www.sgi.com/Products/hardware/Indigo2/products/`.
 - **Printing**: `lpr`'s default queue is `hpm477` (LPD). Mosaic's Print sends PostScript to it.
+  jot, Showcase and the image tools ask `lp`, which had no printer. `lp-queue.sh` gives it a queue `hpm477` and makes it the
+  default; the queue's interface script passes PostScript on to `lpr`, a picture through `tops` and text through `lptops`.
 - **ICQ**: mICQ 0.4.3 as on [`slackware`](STATION-slackware.md), with one more fix. The gateway acknowledges a packet with the first sequence
   number only and leaves the second 0; mICQ compared both, so it sent every message six times. `icq-session` starts it again when it gives
   up, as after a reset.

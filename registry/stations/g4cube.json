@@ -16,13 +16,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_kind": "sh_tcp",
+      "exec_user": "visitor",
       "exec_key": null,
+      "exec_host": "10.99.0.211",
       "console": "fb",
       "udp_port": 54235,
-      "notes": "Mac OS X 10.1 under TCG on mac99,via=cuda (ADB keyboard and mouse). Absolute pointer through kh-ramabs: while the daemon holds ptr.sock nothing else may move the mouse. Sound through screamer. On the retronet (sungem, 10.99.0.211). Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+      "notes": "Mac OS X 10.1 under TCG on mac99,via=cuda (ADB keyboard and mouse). Absolute pointer through kh-ramabs: while the daemon holds ptr.sock nothing else may move the mouse. Sound through screamer. On the retronet (sungem, 10.99.0.211). exec = sh_tcp on 10.99.0.211:7788 as visitor, not root: kh-exec in perl, in the checkpoint only (docs/guests/g4cube.md). It answers once the machine has its address, a few seconds after it wakes. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
     }
   },
   "render": {

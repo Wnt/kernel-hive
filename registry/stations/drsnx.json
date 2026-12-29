@@ -44,7 +44,7 @@
         "kbd_note": "The UNIX Desktop has no terminal open; xtetris takes keys after Start",
         "audio_trigger": null,
         "validated": false,
-        "note": "1024x768, pointer x11warp (x11-warp-absolute). TCG station on /opt/qemu-museum-8."
+        "note": "1024x768, pointer x11warp (x11-warp-absolute). KVM station on /opt/qemu-museum-9."
       }
     },
     "labctl": {
@@ -67,7 +67,7 @@
   "render": {
     "signalOrder": 156,
     "stationsManifestOrder": 156,
-    "stationsManifestPrelude": "\n# drsnx (slot 155): ICL DRS/NX 7 (LEMU isapc, Pentium), TCG.\n",
+    "stationsManifestPrelude": "\n# drsnx (slot 155): ICL DRS/NX 7 (LEMU isapc, Pentium), KVM.\n",
     "bringUpGroup": 0,
     "bindingOrder": 163,
     "bindingPrelude": "",
@@ -146,15 +146,15 @@
       "deviceSetId": "drsnx-lemu-isapc",
       "launcher": "streamhost/stations/drsnx/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/drsnx/station.env.fixture",
-      "binary": "/opt/qemu-museum-8/bin/qemu-system-i386",
+      "binary": "/opt/qemu-museum-9/bin/qemu-system-i386",
       "machine": "isapc",
-      "accel": "tcg",
+      "accel": "kvm",
       "cpu": "pentium",
       "memoryMB": 32,
       "smp": 1,
       "vga": "et4000",
       "deviceSetSummary": [
-        "/opt/qemu-museum-8/bin/qemu-system-i386",
+        "/opt/qemu-museum-9/bin/qemu-system-i386",
         "-M isapc -cpu pentium -m 32 -rtc base=1995-06-01 -no-fd-bootchk -boot order=c,menu=off",
         "-vga none -device et4000",
         "-drive file=$D/disk.qcow2 (overlay on assets/drsnx/drsnx-base.qcow2) -device ide-hd,cmd-during-drq=on,cyls=1015,heads=16,secs=63",
@@ -168,7 +168,7 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set and MAC"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-8",
+        "prefix": "/opt/qemu-museum-9",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
         "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
@@ -227,7 +227,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-8 (docs/lab/MUSEUM-QEMU.md)",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-9 (docs/lab/MUSEUM-QEMU.md)",
     "driver": "isapc"
   },
   "ui": "desktop",

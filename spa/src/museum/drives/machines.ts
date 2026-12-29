@@ -265,6 +265,10 @@ const TYPES: Type[] = [
   { stations: 'ultra45', box: { lid: 5000, ring: 220, level: 0.55 },
     hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.99, body: 2990, level: 1.5 },
     cd: { kit: 'cdrom', turn: 1.36, trayless: true, head: 1.13, body: 1720, level: 1 } },
+  // Sun Ultra 40
+  { stations: 'ultra40', box: { lid: 5000, ring: 215, level: 0.6 },
+    hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 1.03, body: 2750, level: 1.5 },
+    cd: { kit: 'cdrom', turn: 1.36, trayless: true, head: 1.1, body: 1800, level: 1 } },
   // Sun Ultra 80
   { stations: 'ultra80', box: { lid: 3800, ring: 210, level: 0.5 },
     hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.6, 5.5], head: 1.14, body: 1460, level: 1.8 } },

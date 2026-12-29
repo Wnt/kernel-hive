@@ -16,10 +16,10 @@
 //  Keys are ALIAS KEYS: lowercased, every non-alphanumeric character removed
 //  (stationSearch.aliasKey). Values are PHRASES, tried as alternatives — a chunk
 //  matches when ANY one of its phrases matches, and a phrase matches when ALL of
-//  its terms prefix-match something in the station's text.
+//  its words are found side by side, each in full. An alias adds to what the word finds itself.
 //
-//  Deliberately small. stationSearch splits terms at letter/digit boundaries, so
-//  `nt4`, `win3`, `win31`, `win311`, `98se`, `xp`, `3.11` and `windows2000`
+//  Deliberately small. stationSearch reads a typed word across several terms, so
+//  `nt4`, `win3`, `win311`, `winxp`, `redhat`, `os2`, `3.11` and `windows2000`
 //  already land on the right station with no entry here. Add an alias only for a
 //  shorthand whose letters appear NOWHERE in the station's own words.
 // ============================================================================
@@ -42,21 +42,24 @@ export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
   '311': ['windows 3.11'],          // typed as "3.11", punctuation stripped
   win9x: ['windows 95', 'windows 98'],
   winnt: ['windows nt'],
-  msft: ['microsoft'],
+  msft: ['microsoft', 'windows'],
+  microsoft: ['windows'],
+
+  // ---- Makers, where a machine goes by its model or its system alone. ----
+  apple: ['mac', 'macintosh', 'lisa'],
+  sun: ['solaris', 'sparcstation'],
+  silicon: ['sgi'],
+  graphics: ['sgi'],
+  hewlett: ['hp'],
+  packard: ['hp'],
 
   speccy: ['zx spectrum'],
 
-  // ---- DOS. "dos" alone already hits MS-DOS and the DOS-era label; FreeDOS
-  //      spells its name as one word, so the prefix rule needs the whole word. --
-  dos: ['dos', 'freedos'],
-  msdos: ['ms dos'],
   pcdos: ['dos'],
 
-  // ---- Mac. "Mac OS 7.5.3" is two words, "macOS Sequoia" is one — a visitor
-  //      typing either spelling means both machines. ----
-  macos: ['macos', 'mac os'],
-  osx: ['mac os x', 'macos', 'rhapsody'],
-  macosx: ['mac os x', 'macos', 'rhapsody'],
+  // ---- Mac OS X was later macOS, and Rhapsody before it. ----
+  osx: ['mac os x', 'darwin', 'rhapsody'],
+  macosx: ['darwin', 'rhapsody'],
   classicmacos: ['mac os 7'],
 
   // ---- The UNIX family. No registry field declares family membership, and the

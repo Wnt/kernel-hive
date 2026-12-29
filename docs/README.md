@@ -162,10 +162,11 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/winxp.md](guests/winxp.md) | Windows XP Pro SP3 seed build. |
 | [guests/xenix.md](guests/xenix.md) | SCO Xenix System V/386 2.3.4 (1989) — text-console-only QEMU station, pre-installed disk, KVM required (every exec dies under TCG); Multiscreen (Alt-F1..Alt-F4) is the exhibit; no pointer, retronet OPEN (SCO TCP/IP was a separate product). |
 | [guests/UNDOCUMENTED.md](guests/UNDOCUMENTED.md) | Stub index for the stations without a dedicated doc (build-script + manifest pointers). |
-| [guests/palmpc.md](guests/palmpc.md) | The PalmPilot's PC: Windows 95 with PalmPilot Desktop 2.0 on the HotSync cradle of `palmos`; no network card, the pointer on COM2. |
+| [guests/palmpc.md](guests/palmpc.md) | The PalmPilot's PC: Windows 95 with PalmPilot Desktop 2.1 on the HotSync cradle of `palmos`; the pointer on COM2, prints to `hpm477`. |
 | [guests/p5550q.md](guests/p5550q.md) | IBM System p5 550Q: AIX 5.3 with CDE on LEMU pseries, the Forth that mends its device tree, smitty and topas; web, ICQ and print on the retronet. Hidden. |
 | [guests/c3700.md](guests/c3700.md) | hp workstation c3700: HP-UX 11i v2 with CDE, SAM, Mozilla and Java on LEMU; why its checkpoint needs a Mac build of its own. Hidden. |
 | [guests/blade1000.md](guests/blade1000.md) | Sun Blade 1000: Solaris 8 7/03 with CDE, the GIMP, Emacs, StarOffice 7 and Netscape on LEMU, our own installation, the emulator package of ultra80. |
+| [guests/ultra40.md](guests/ultra40.md) | Sun Ultra 40: Solaris 10 6/06 x86 with the Java Desktop System under KVM at 1920x1200; our own installation, the traps, how the checkpoint is taken. |
 | [guests/ultra45.md](guests/ultra45.md) | Sun Ultra 45: Solaris 10 6/06 with the Java Desktop System and StarOffice 7 on the museum's common QEMU, our own installation; how it got the name of the Ultra 45, and what made it faster. |
 | [guests/xserve.md](guests/xserve.md) | Apple Xserve: Mac OS X Server 10.5 Leopard on QEMU as an Xserve G4, the emulator package of g4cube, a corrected tablet, a limited operator. |
 | [guests/ultra80.md](guests/ultra80.md) | Sun Ultra 80: Solaris 7 with CDE and StarOffice on LEMU, our own installation, the idle-loop patch that needs its own emulator package. Hidden. |

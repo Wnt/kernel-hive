@@ -40,6 +40,19 @@
         { "done": "Your memo stands in the list on the PalmPilot." },
         { "note": "It works in the other direction as well: a memo written on the PalmPilot comes to this list." }
       ]
+    },
+    {
+      "heading": "Make an expense report",
+      "blocks": [
+        { "p": "The PalmPilot's owner has been to New York. What the trip cost is on this PC already." },
+        { "steps": [
+          "Click {Expense} at the left edge. Excel opens, with a small window in front.",
+          "Click {Create...} in that window, and wait a few seconds. A claim form comes, with five lines.",
+          "Click the small printer in the upper row of small pictures, the fourth from the left."
+        ] },
+        { "done": "It asks nothing. Some seconds later the claim form lies in the tray of the big printer in this room." },
+        { "note": "To leave, click the X in the top right corner of the screen, then {No}." }
+      ]
     }
   ]
 }

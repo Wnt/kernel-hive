@@ -197,6 +197,10 @@ static int b64enc(const unsigned char *in, int n, char *out) {
 
 /* send() can return short on Win9x's Winsock; loop until the whole buffer is out. */
 static int sendall(SOCKET c, const char *b, int n) {
+#ifdef WARP_COM
+    DWORD put;
+    return WriteFile((HANDLE)c, b, (DWORD)n, &put, NULL) && (int)put == n ? 0 : -1;
+#endif
     int off = 0;
     while (off < n) {
         int w = send(c, b + off, n - off, 0);
@@ -518,6 +522,42 @@ static void serve(SOCKET ls, SOCKET c) {
     closesocket(c);
 }
 
+#ifdef WARP_COM
+/* The 'E' verb alone, on a serial port, for a guest whose network is closed to labhost
+ * (proliant380): make win9x-exec-com. The host end of the line is a root-only socket, so
+ * there is no key. Clients come and go unseen here; each starts with an empty line. */
+int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
+    static char line[1200];
+    char rb[512];
+    int ll = 0;
+    (void)hI; (void)hP; (void)cmd; (void)show;
+    for (;;) {
+        DCB dcb;
+        COMMTIMEOUTS to = { MAXDWORD, MAXDWORD, 60000, 0, 0 };  /* return with the first byte */
+        DWORD n, i;
+        HANDLE h = CreateFileA(WARP_COM, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
+        if (h == INVALID_HANDLE_VALUE) { Sleep(5000); continue; }
+        ZeroMemory(&dcb, sizeof(dcb));
+        dcb.DCBlength = sizeof(dcb);
+        BuildCommDCBA("baud=115200 parity=N data=8 stop=1", &dcb);
+        SetCommState(h, &dcb);
+        SetCommTimeouts(h, &to);
+        while (ReadFile(h, rb, sizeof(rb), &n, NULL)) {
+            for (i = 0; i < n; i++) {
+                if (rb[i] == '\n' || rb[i] == '\r') {
+                    line[ll] = 0;
+                    ll = 0;
+                    if (is_exec(line)) exec_reply((SOCKET)h, exec_arg(line));
+                } else if (ll < (int)sizeof(line) - 1) {
+                    line[ll++] = rb[i];
+                }
+            }
+        }
+        CloseHandle(h);
+        Sleep(1000);
+    }
+}
+#else
 int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
     (void)hI; (void)hP; (void)cmd; (void)show;
     logline("warpnet start");
@@ -551,3 +591,4 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
         Sleep(500);
     }
 }
+#endif

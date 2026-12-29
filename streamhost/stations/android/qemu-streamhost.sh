@@ -23,7 +23,7 @@ if qemu-img snapshot -l "$DISK" | grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+golde
 fi
 [ -f "$T/qemu.pid" ] && kill "$(cat "$T/qemu.pid")" 2>/dev/null || true
 sleep 0.3
-rm -f "$T/qmp.sock" "$T/qemu.pid" "$T/reset-hmp.sock"
+rm -f "$T/qmp.sock" "$T/serial.sock" "$T/qemu.pid" "$T/reset-hmp.sock"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 nohup kh-emu-run android -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
@@ -39,6 +39,7 @@ nohup kh-emu-run android -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0 \
   -usb -device usb-tablet \
   -drive file="$DISK",if=none,id=hd0,format=qcow2 -device virtio-blk-pci,drive=hd0 -netdev user,id=n0,restrict=on -device virtio-net-pci,netdev=n0 \
+  -serial unix:"$T/serial.sock",server=on,wait=off \
   -qmp unix:"$T/qmp.sock",server=on,wait=off \
   -monitor unix:"$T/reset-hmp.sock",server,nowait \
   -pidfile "$T/qemu.pid" \

@@ -6,8 +6,6 @@ import socket
 import sys
 import tempfile
 import unittest
-from functools import partial
-from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -15,7 +13,6 @@ import door  # noqa: E402
 import exchange  # noqa: E402
 from faxend import dcs_mod  # noqa: E402
 from pagemodem import EOL, t4  # noqa: E402
-from patch import Patch  # noqa: E402
 from test_exchange import FakeUnit  # noqa: E402
 
 WHITE = "010011011" + "00110101"  # 1728 white dots
@@ -109,11 +106,8 @@ class LineTest(unittest.TestCase):
         sent = self.line.modem.outbox[0]
         kept = []
         self.memory[1].modem.take = kept.append
-        with mock.patch.object(exchange, "Patch", partial(Patch, clock=lambda: int(self.clock.t * 1e9))):
-            for _ in range(800):
-                self.clock.t += 0.1
-                self.ex.poll_keepers()
-                self.ex.poll_patches()
+        self.ex.poll_keepers()  # at once: no call between two lines that keep faxes
+        self.assertEqual((self.line.patch, self.line.modem.outbox, len(kept)), (None, [], 1))
         self.assertEqual([p.data for f in kept for p in f.pages], [p.data for p in sent.pages])
 
     def test_two_pages(self):

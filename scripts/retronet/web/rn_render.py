@@ -10,9 +10,8 @@ they are trivial to unit-test and the same output is reproducible byte for byte.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
 
-from rn_index import Hit, Query, parse_query
+from rn_index import Hit, Query, make_snippet, parse_query, term_pattern
 
 DOCTYPE = '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">'
 CHARSET = "iso-8859-1"
@@ -53,20 +52,17 @@ def page(title: str, body: str, *, bgcolor: str = "#ffffff") -> str:
     )
 
 
-def _needle_regex(needles: Iterable[str]) -> re.Pattern[str] | None:
-    parts = [re.escape(n) for n in sorted({n for n in needles if n}, key=len, reverse=True)]
-    if not parts:
-        return None
-    return re.compile("(" + "|".join(parts) + ")", re.IGNORECASE)
-
-
 def mark_terms(snippet: str, q: Query) -> str:
-    """Escape a snippet, then bold the query terms/phrases inside it."""
-    escaped = esc(snippet)
-    rx = _needle_regex(list(q.phrases) + q.positive)
-    if rx is None:
-        return escaped
-    return rx.sub(r"<b>\1</b>", escaped)
+    """Escape a snippet, with the query's terms in it bold: whole words, as they were searched."""
+    if q.is_empty:
+        return esc(snippet)
+    longest_first = sorted(q.positive, key=len, reverse=True)
+    rx = re.compile("|".join(term_pattern(t) for t in longest_first), re.IGNORECASE)
+    out, at = [], 0
+    for m in rx.finditer(snippet):
+        out += [esc(snippet[at : m.start()]), "<b>", esc(m.group()), "</b>"]
+        at = m.end()
+    return "".join(out) + esc(snippet[at:])
 
 
 # --- search UI --------------------------------------------------------------
@@ -120,8 +116,8 @@ def _footer() -> str:
     )
 
 
-def _result_item(hit: Hit, q: Query) -> str:
-    snippet = mark_terms(hit.snippet, q) if hit.snippet else "<i>(no preview available)</i>"
+def _result_item(hit: Hit, q: Query, snippet_len: int) -> str:
+    snippet = mark_terms(make_snippet(hit.doc, q, snippet_len), q) or "<i>(no preview available)</i>"
     return (
         "<p>\n"
         f'<b><a href="{esc(hit.doc.url)}">{esc(hit.doc.title)}</a></b><br>\n'
@@ -157,7 +153,7 @@ def esc_url(text: str) -> str:
     return esc(quote(text, safe=""))
 
 
-def results_page(query: str, hits: list[Hit], page_no: int, per_page: int) -> str:
+def results_page(query: str, hits: list[Hit], page_no: int, per_page: int, snippet_len: int = 160) -> str:
     q = parse_query(query)
     header = _masthead("AltaVista", "#0000cc", _TAGLINE) + "<hr>\n"
     header += '<table border="0" cellpadding="4"><tr><td>\n' + _searchbox(query) + "</td></tr></table>\n"
@@ -186,7 +182,7 @@ def results_page(query: str, hits: list[Hit], page_no: int, per_page: int) -> st
         f"of about <b>{total}</b> matching the query "
         f"<b>{esc(query)}</b>.</font></p>\n"
     )
-    items = "".join(_result_item(h, q) for h in shown)
+    items = "".join(_result_item(h, q, snippet_len) for h in shown)
     body = header + summary + items + _pagination(query, page_no, per_page, total) + _footer()
     return page(f"AltaVista: {query}", body)
 

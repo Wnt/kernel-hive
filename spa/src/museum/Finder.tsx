@@ -6,7 +6,7 @@ import { findMachines } from './finderSearch';
 import { inOrder, type Stop, type Tour } from './hall/tour';
 
 const touch = window.matchMedia('(pointer: coarse)').matches;
-interface Row { key: string; vm: EnrichedVM; year: number | string; stop: Stop | null }
+interface Row { key: string; vm: EnrichedVM; year: number | string; stop: Stop | null; aside?: string }
 
 /** The way to any machine: every room with its machines, and a search through them all. */
 export default function Finder({ tour, lineup, part, here, onRoom, onGo, onElsewhere, onClose }: {
@@ -87,7 +87,7 @@ export default function Finder({ tour, lineup, part, here, onRoom, onGo, onElsew
               <img src={publicAssetUrl(`/posters/${row.vm.id}/desktop.webp`)} alt="" loading="lazy" />
               <span>
                 <b>{row.vm.displayName}</b>
-                {row.stop ? row.year : `${row.year}, not in the hall yet`}
+                {[row.year, row.aside, row.stop ? '' : 'not in the hall yet'].filter(Boolean).join(', ')}
               </span>
             </button>
           </li>

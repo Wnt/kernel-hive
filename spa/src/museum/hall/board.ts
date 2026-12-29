@@ -38,7 +38,8 @@ export function shadow(wide = 1.5, deep = 0.75) {
     map: new CanvasTexture(canvas), transparent: true, depthWrite: false, toneMapped: false,
   }));
   made.rotation.x = -Math.PI / 2;
-  made.position.y = 0.012;
+  // Above the carpet lanes and the round spots on them (kaari.py: LANE_Y, 0.018).
+  made.position.y = 0.024;
   return made;
 }
 

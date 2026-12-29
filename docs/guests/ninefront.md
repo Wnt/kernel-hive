@@ -54,6 +54,14 @@ Verified by framebuffer screendumps: cursor tracks `M x y` 1:1 at (60,60),
 (970,710), (512,384) after cold boot, and after `loadvm golden` restore;
 `P 3/R 3` opens and operates the rio button-3 menu.
 
+## Commands: `labctl exec ninefront "<cmd>"`
+
+`sh_tcp`: host port 17704 is the guest's 7788, open on labhost's loopback only and behind the station's token
+(`EXEC_TOKEN_NINEFRONT`). `aux/listen1` runs `/bin/ape/sh` as `glenda`, the host owner. Plan 9's own commands are on the
+path; the POSIX ones are in `/bin/ape` (`/bin/ape/expr`). Exit codes of `sh` arrive as they are, a Plan 9 command's error
+string as 1. The listener lives in the checkpoint and is in no file, so a cold boot loses it. To put it into a new
+checkpoint, on a clone: `QMP=… scripts/build-guests/ninefront-exec/enable-exec.sh <host> <port>`, then `savevm golden`.
+
 ## Guest facts / driving
 
 - Network: SLIRP via virtio-net; in-guest `ip/ipconfig` (DHCP 10.0.2.15) +

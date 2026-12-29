@@ -17,6 +17,7 @@
 #                    device table; do NOT put cyls=/heads=/secs= on the -drive
 #                    (QEMU 11 rejects them for qcow2 -- they belong on
 #                    -device ide-hd, and auto beat explicit here anyway).
+#   -serial          COM1 is the machine's own; serial.sock is its host end.
 #   -vga std         ISA VGA; the guest is text mode (80x25) the whole time.
 # No NIC: SCO TCP/IP for Xenix is a separate product — retronet is OPEN.
 #
@@ -28,7 +29,7 @@
 set -e
 [ -f "/data/vms/streamhost/stations/xenix/qemu.pid" ] && kill "$(cat "/data/vms/streamhost/stations/xenix/qemu.pid")" 2>/dev/null || true
 sleep 0.3
-rm -f "/data/vms/streamhost/stations/xenix/qmp.sock" "/data/vms/streamhost/stations/xenix/qemu.pid"
+rm -f "/data/vms/streamhost/stations/xenix/qmp.sock" "/data/vms/streamhost/stations/xenix/serial.sock" "/data/vms/streamhost/stations/xenix/qemu.pid"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms (default 4).
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
@@ -48,6 +49,7 @@ nohup kh-emu-run xenix -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   \
   -drive file=/data/gallery-guests/Xenix/xenix.qcow2,format=qcow2,if=ide,index=0,media=disk \
   -net nic -net user,restrict=on \
+  -serial unix:/data/vms/streamhost/stations/xenix/serial.sock,server=on,wait=off \
   -qmp unix:/data/vms/streamhost/stations/xenix/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/xenix/qemu.pid \
   >"/data/vms/streamhost/stations/xenix/qemu.log" 2>&1 &

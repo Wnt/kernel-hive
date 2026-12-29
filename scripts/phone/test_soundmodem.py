@@ -444,16 +444,45 @@ class LineTest(unittest.TestCase):
     def test_a_sound_line_that_cannot_start_leaves_the_others(self):
         self.assertEqual(exchange.modem_lines([{"name": "x", "kind": "sound"}], None, None), [])
 
-    def test_a_machine_that_is_gone_ends_its_call(self):
-        delivery = self.memory[3].modem
+    def test_a_fax_of_the_printer_is_handed_over_without_a_call(self):
+        delivery, pages = self.memory[3].modem, [Page(DCS, some_page(n)) for n in (1, 2)]
+        delivery.take(Fax(list(pages), b"tsi", tries=2), "408 555 0184")
+        self.ex.poll_keepers()
+        (fax,) = self.line.modem.inbox
+        self.assertEqual((fax.pages, fax.sender, fax.tries), (pages, b"tsi", 0))
+        self.assertEqual((delivery.call, delivery.outbox, self.line.patch), (None, [], None))
+        self.ex.poll_keepers()
+        self.assertIsNotNone(self.line.modem.ringing_since)
+
+    def test_a_full_line_is_offered_the_fax_again(self):
+        delivery, m = self.memory[3].modem, self.line.modem
+        clock = delivery.clock = Clock()
+        m.inbox += [Fax([Page(DCS, b"x")], again=1e12) for _ in range(exchange.BOX)]
         delivery.take(Fax([Page(DCS, some_page())]), "408 555 0184")
         self.ex.poll_keepers()
-        self.line.modem.call = "up"
+        self.assertEqual((len(m.inbox), len(delivery.outbox), delivery.outbox[0].busy), (exchange.BOX, 1, 1))
+        m.inbox.pop()
+        clock.t += 51
+        self.ex.poll_keepers()
+        self.assertEqual((len(m.inbox), delivery.outbox), (exchange.BOX, []))
+
+    def test_a_fax_for_the_printer_is_handed_to_its_memory(self):
+        self.line.modem.outbox.append(Fax([Page(DCS, some_page())], number="5550150"))
+        self.ex.poll_keepers()
+        (fax,) = self.memory[1].modem.outbox
+        self.assertEqual((fax.number, fax.pages), (self.unit.number, [Page(DCS, some_page())]))
+        self.assertEqual(self.line.modem.outbox, [])
+
+    def test_a_machine_that_is_gone_ends_its_call(self):
+        m = self.line.modem
+        self.machine.sendall(bytes(96))
+        self.ex.serial(self.line)
+        m.call = "up"
         self.machine.close()
         self.ex.serial(self.line)
-        self.assertIsNone(self.line.modem.call)
-        self.ex.poll_patches()
-        self.assertEqual((delivery.call, len(delivery.outbox)), (None, 1))
+        self.assertIsNone(m.call)
+        self.ex.poll_keepers()
+        self.assertIsNone(self.line.conn)
 
 
 if __name__ == "__main__":

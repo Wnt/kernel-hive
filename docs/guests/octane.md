@@ -11,6 +11,7 @@ IRIX 6.5.30 and SGI's own Octane demos. The 3D hall has its exact model.
 - Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
 - Builders: `scripts/build-guests/tiles/octane.sh`, `scripts/build-guests/emulators/build-iris-cross.sh` (Wnt/iris, branch `kernel-hive`, the commit `build-iris-native.sh` pins)
 - Login: `demos` without a password, logged in by itself. `root` has none either
+- Commands: `labctl exec octane "<cmd>"` (`iris_serial`), over the getty on the console line, port 8880. Log out of the console before a `SAVEST`
 - State: open to visitors since 27 December 2026, `/os/octane`. `/posters/octane/desktop.webp` is the picture of the screen,
   `machine.webp` that of the whole machine
 - CPU: the launcher limits its own scope to two cores (`IRIS_CPU_QUOTA`); the daemon is outside that limit
@@ -79,5 +80,7 @@ Within the limit of two cores, on a Xeon D-2146NT, with the compiled code of the
 - Two viewers with Octane_Intro for 2.5 minutes: the stations' waiting, which closes machines to visitors at 30 %, was 9.4 % at most
   (one-minute mean).
 - Reset: 12 of 12, 0.7 to 1.0 s by the API. Without a viewer the machine pauses within a minute and takes nothing.
+- After a rest: Iris fa2eee33 leaves the pause out of the machine's clock. Before it, IRIX woke and worked through every clock tick
+  it had missed, and the pointer stood still meanwhile: most of a minute after 3.5 h. The guest's clock now falls behind by its rests.
 
 Not tried: a phone, and the public page as a signed-in visitor.

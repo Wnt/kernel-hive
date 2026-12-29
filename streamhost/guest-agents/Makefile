@@ -8,6 +8,7 @@
 # Targets:
 #   make win9x      Win95/98SE  : i686-w64-mingw32-gcc  -> win9x/warpnet.exe
 #   make win9x-exec Win98SE     : same source, -DWARP_PORT=7788 -> win9x/warpnet7788.exe
+#   make win9x-exec-com proliant380 : same source on COM1 -> win9x/warpcom1.exe
 #   make win9x-serial palmpc  : win9x/warpcom.c, the pointer agent on a serial port
 #   make os2        OS/2 Warp   : OpenWatcom 1.9 wcl386 -> os2/WARPD.EXE
 #   make solaris    Solaris CDE : NO build (python2.6 runs in-guest) — validates only
@@ -35,7 +36,7 @@ MINGW    := i686-w64-mingw32-gcc
 W9FLAGS  := -O2 -s -mwindows -march=pentium -mtune=pentium -Wl,--no-insert-timestamp
 WCL386   := wcl386
 
-.PHONY: all check clean win9x win9x-exec win9x-swap win9x-serial os2 os2-exec solaris ninefront
+.PHONY: all check clean win9x win9x-exec win9x-exec-com win9x-swap win9x-serial os2 os2-exec solaris ninefront
 
 all: win9x win9x-exec win9x-swap win9x-serial os2 solaris ninefront
 	@echo "== guest-agents: all buildable targets done =="
@@ -82,6 +83,10 @@ win9x-exec:
 	  echo "          apt-get update && apt-get install -y gcc-mingw-w64-i686"; \
 	  echo "        (provides $(MINGW)); then re-run: make win9x-exec"; \
 	fi
+
+# ---- Windows 2000 : warpcom1.exe (the exec verb on COM1, proliant380) ------------------------
+win9x-exec-com:
+	cd $(HERE)win9x && $(MINGW) $(W9FLAGS) -DWARP_COM='"COM1"' -o warpcom1.exe warpnet.c -lwsock32
 
 # ---- Win9x/NT : wswap.exe (replace a running agent in place) ------------------
 # One call through the OLD agent's exec channel swaps it for a new build with no

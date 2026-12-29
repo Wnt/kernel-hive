@@ -196,7 +196,7 @@ and refuses every write otherwise, leaving the station to fall back to its
 relative path rather than scribbling on guest memory.
 
 First station: `rhapsody` (Rhapsody 5.1 DR2 for Intel, `Point{int16 x, int16 y}`
-at `0x0050fdac`). Applied by `scripts/build-guests/tiles/rhapsody.sh` on top of
+at `0x00515dac`). Applied by `scripts/build-guests/tiles/rhapsody.sh` on top of
 `0006` into `/opt/qemu-rhapsody`; **not** part of the pve-qemu quilt series.
 Rationale, the four-`pmemsave` recipe for deriving an address, and the rule-9
 proof: [`docs/lab/RHAPSODY-ABSOLUTE-POINTER.md`](../../docs/lab/RHAPSODY-ABSOLUTE-POINTER.md).

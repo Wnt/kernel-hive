@@ -9,6 +9,7 @@ VMS_DISK="$D/openvms-community.qcow2"
 VMS_VARS="$D/OVMF_VARS.qcow2"
 OVMF_CODE="${OPENVMS_OVMF_CODE:-/usr/share/pve-edk2-firmware/OVMF_CODE_4M.fd}"
 X11_PORT="${OPENVMS_X11_PORT:-6610}"
+EXEC_PORT="${OPENVMS_EXEC_PORT:-17705}" # labctl exec: the guest's own sshd
 BRIDGE_SSH_PORT="${OPENVMS_BRIDGE_SSH_PORT:-59284}"
 BRIDGE_KEY="${OPENVMS_BRIDGE_KEY:-/data/vms/bridge/bridge_key}"
 BRIDGE_NAME="${OPENVMS_BRIDGE_NAME:-streamhost-openvms-decwindows-bridge-vmid-84}"
@@ -136,7 +137,7 @@ supervise() {
     -boot order=c,menu=off \
     -drive if=none,id=osdisk,format=qcow2,file="$VMS_DISK" \
     -device ide-hd,drive=osdisk,bus=ide.0,bootindex=1 \
-    -netdev user,id=n0,ipv6=off \
+    -netdev user,id=n0,ipv6=off,hostfwd=tcp:127.0.0.1:"$EXEC_PORT"-:22 \
     -device e1000,netdev=n0 \
     -chardev socket,id=ser0,path="$SERIAL",server=on,wait=off \
     -serial chardev:ser0 \

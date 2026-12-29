@@ -46,6 +46,19 @@ describe('whose sheets they are', () => {
     expect(sheetsFrom(sheets, 'win95', new Set([5, 6])).map(({ job }) => job)).toEqual([5]);
   });
 
+  it('shows there the copies and reports made at the printer since, too', () => {
+    const more = groupSheets([
+      { serial: 1, image: 'a.png', source: 'copy', job: 4 },
+      { serial: 2, image: 'b.png', source: 'network', station: 'win2000', job: 5 },
+      { serial: 3, image: 'c.png', source: 'copy', job: 6 },
+      { serial: 4, image: 'd.png', source: 'network', station: 'irix', job: 7 },
+      { serial: 5, image: 'e.png', source: 'local', job: 8 },
+      { serial: 6, image: 'f.png' },
+    ], '/mfp/hpm477');
+    expect(sheetsFrom(more, 'win2000', new Set([5])).map(({ job }) => job)).toEqual([8, 6, 5]);
+    expect(sheetsFrom(more, 'win2000', new Set())).toEqual([]);
+  });
+
   it('reads the job out of a print notice, and the sender off a sheet', () => {
     expect(jobOf('2026-12-23T07:00:00#12')).toBe(12);
     expect(jobOf('odd')).toBeNull();

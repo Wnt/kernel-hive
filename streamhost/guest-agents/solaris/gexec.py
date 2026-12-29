@@ -11,6 +11,8 @@
 # the guest's own bridge IP (exec_host in the registry) and <port> is the guest's
 # actual listen port (7788), reached directly. See docs/lab/retronet/ICQ-STATION.md.
 #
+# A host that starts with "/" is a unix socket: the guest's serial line (proliant380, warpd_com).
+#
 # $GEXEC_TOKEN, when set, is sent first as 'K <token>': warpnet.c asks for it in a
 # guest that has a key file. Exit 124 = no answer in time, 125 = the channel failed.
 import socket, sys, base64, os
@@ -32,7 +34,18 @@ if "\n" in cmd or "\r" in cmd:
     fail(125, "the command must be one line")
 buf = b""
 try:
-    s = socket.create_connection((host, port), 25)
+    if host.startswith("/"):
+        s = socket.socket(socket.AF_UNIX)
+        s.connect(host)
+        s.settimeout(0.3)
+        try:  # what an earlier caller did not wait for
+            while s.recv(65536):
+                pass
+        except socket.timeout:
+            pass
+        s.sendall(b"\n")
+    else:
+        s = socket.create_connection((host, port), 25)
 except OSError as err:
     fail(125, "%s:%d: %s" % (host, port, err))
 s.settimeout(130)

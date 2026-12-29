@@ -54,13 +54,13 @@
       "warpd_port": 57793,
       "warpd_addr": "127.0.0.1:57793",
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 17704,
+      "exec_kind": "sh_tcp",
+      "exec_user": "glenda",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54096,
-      "notes": "warpd agent on host port 57793 (guest :7777); fire-and-forget pointer, NOT an exec channel; Exec: not built yet: aux/listen1 with kh-exec in APE sh behind a second hostfwd, first run on a clone. rc returns text as its status, so APE sh runs the command. Use 'labctl sh' (blind) and the framebuffer."
+      "notes": "warpd agent on host port 57793 (guest :7777); fire-and-forget pointer, not an exec channel. exec = sh_tcp on 127.0.0.1:17704 (guest :7788) as glenda, the host owner: aux/listen1 with /bin/ape/sh, in the checkpoint only (docs/guests/ninefront.md). The POSIX tools are in /bin/ape."
     }
   },
   "render": {
@@ -151,7 +151,7 @@
         "--boot",
         "c",
         "--extra",
-        "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0",
+        "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777,hostfwd=tcp:127.0.0.1:17704-:7788 -device virtio-net-pci,netdev=n0",
         "--loadvm-launch",
         "/data/gallery-guests/9front/9front-11554.amd64.qcow2"
       ],
@@ -164,7 +164,7 @@
       "audioDevice": "hda",
       "inputDevice": "ps2",
       "boot": "c",
-      "extraArgs": "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0 -loadvm golden",
+      "extraArgs": "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777,hostfwd=tcp:127.0.0.1:17704-:7788 -device virtio-net-pci,netdev=n0 -loadvm golden",
       "accel": "kvm",
       "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "deviceSetSummary": [
@@ -176,7 +176,7 @@
         "-vga std",
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0",
-        "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0 -loadvm golden",
+        "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777,hostfwd=tcp:127.0.0.1:17704-:7788 -device virtio-net-pci,netdev=n0 -loadvm golden",
         "-qmp unix:/data/vms/streamhost/stations/ninefront/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/ninefront/qemu.pid"
       ],
@@ -197,7 +197,7 @@
           "-vga std",
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0",
-          "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0 -loadvm golden",
+          "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777,hostfwd=tcp:127.0.0.1:17704-:7788 -device virtio-net-pci,netdev=n0 -loadvm golden",
           "-qmp unix:/data/vms/streamhost/stations/ninefront/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/ninefront/qemu.pid"
         ]

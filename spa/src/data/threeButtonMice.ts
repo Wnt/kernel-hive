@@ -38,6 +38,7 @@ const THREE_BUTTONS: ReadonlySet<string> = new Set([
   'tinycore',
   'tru64',
   'ubuntu',
+  'ultra40',
   'ultra45',
   'ultra80',
   'v120',

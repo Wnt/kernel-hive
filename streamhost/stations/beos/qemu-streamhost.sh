@@ -3,9 +3,9 @@
 # Kill only by pidfile.
 #
 # BeOS R5 Professional 5.0.3 (Be Inc., 2000) — the original behind the haiku
-# station. Native x86 on the i440fx PC machine, but under TCG: the R5 kernel
-# takes #GP under KVM (idle-thread trap 0d with pentium2/pentium3, a later hang
-# with qemu32 — unhandled MSR reads that TCG returns 0 for). Pentium III class,
+# station. Native x86 on the i440fx PC machine under KVM since 2026-12-29. The
+# R5 kernel writes MSR 0 and has no handler for the #GP KVM gives for it, hence
+# lenient-msrs=on (QEMU then ignores the write, as TCG does). Pentium III class,
 # one CPU, 512 MB (R5 caps RAM well below 1 GB). PS/2 keyboard + mouse: R5 has
 # no absolute-tablet driver; the pointer is driven relative through browser
 # pointer-lock (pointerRel, the qnx pattern).
@@ -21,7 +21,7 @@
 # time under the production capture path. See docs/lab/retronet/STATION-beos.md.
 # NO audio device: both
 # QEMU AC97 (R5 i801 driver) and ES1370 (es137x) stall the guest the moment the
-# media_server opens them under TCG — open item in docs/guests/beos.md. See docs/guests/beos.md
+# media_server opened them, under TCG (not tried again under KVM) — an open item in docs/guests/beos.md. See there
 # for the two blockers that had to be fixed INSIDE the volume (config_manager/isa
 # removed; multiprocessor_support disabled so PCI IRQs route through the PIC).
 #
@@ -34,6 +34,11 @@
 #   * If a 'golden' snapshot exists, boots STRAIGHT INTO it (-loadvm golden -S,
 #     frozen at the fixture until the daemon resumes it). The first-ever bake
 #     (no snapshot yet) launches cold.
+#   * DISK ON DMA: R5's ata driver does PIO one word at a time, a KVM exit each,
+#     and that is slower than TCG. It takes DMA only from a disk and a controller
+#     the BIOS has already set up for it, and it knows no mode above UDMA 4, while
+#     QEMU's disk comes up in UDMA 5. So a cold boot is held before its first
+#     instruction and set to UDMA 2 below; the golden then carries the setting.
 #
 # RETRONET BRIDGE (2026-08-22): n0 is a real bridged NIC on vmbr-rn, NOT slirp.
 # rn-tapnet.sh (called `up` just below, idempotently, exactly like
@@ -59,7 +64,7 @@ D=/data/vms/streamhost/stations/beos
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid"
-LOADVM=""
+LOADVM="-S" # cold: held for the DMA setting below
 qemu-img snapshot -l "$D/beos-golden.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # Retronet link: create/enslave the vmbr-rn tap + arm the guest-containment
 # chain BEFORE QEMU opens it (script=no means QEMU attaches to an EXISTING tap,
@@ -131,11 +136,11 @@ if [ -n "${KH_RAMABS_ADDR:-}" ]; then
     -device "kh-ramabs,chardev=ptr0,addr=$KH_RAMABS_ADDR,layout=point32le,width=1024,height=768,nudge-units=1,nudge-px=1,settle-ms=${KH_RAMABS_SETTLE_MS:-150}"
   )
 fi
-# shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run beos -- "${BEOS_QEMU:-/opt/qemu-museum-5/bin/qemu-system-x86_64}" \
+# shellcheck disable=SC2086 # $LOADVM must word-split
+nohup kh-emu-run beos -- "${BEOS_QEMU:-/opt/qemu-museum-9/bin/qemu-system-x86_64}" \
   -L /opt/qemu-beos/share/qemu \
   -name streamhost-beos \
-  -accel tcg -m 512 -smp 1 \
+  -accel kvm,lenient-msrs=on -m 512 -smp 1 \
   -machine pc-i440fx-11.0 -cpu pentium3 \
   -rtc base=localtime \
   -drive file=$D/beos-golden.qcow2,format=qcow2,if=ide,index=0 -boot c \
@@ -152,4 +157,24 @@ for i in $(seq 1 40); do
   [ -S "$D/qmp.sock" ] && [ -f "$D/qemu.pid" ] && break
   sleep 0.5
 done
-echo "tile beos qemu pid=$(cat "$D/qemu.pid" 2>/dev/null) qmp=$D/qmp.sock udp=54143 loadvm='${LOADVM:-<none: cold boot>}' (golden, no -snapshot)"
+if [ "$LOADVM" = "-S" ]; then
+  python3 - "$D/qmp.sock" <<'PY'
+# The master disk: IDENTIFY, a soft reset, SET FEATURES "transfer mode UDMA 2" (without the first
+# two QEMU's drive does not take the third). Then the PIIX3's PCI command (bus master) and UDMA enable.
+import json, socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1])
+f = s.makefile("rw")
+f.readline()
+io = """o /b 0x1f6 0xa0; o /b 0x1f7 0xec; i /b 0x1f7; o /b 0x3f6 6; o /b 0x3f6 2; i /b 0x1f7
+o /b 0x1f6 0xa0; o /b 0x1f1 3; o /b 0x1f2 0x42; o /b 0x1f7 0xef; i /b 0x1f7
+o /w 0xcf8 0x80000904; o /h 0xcfc 7; o /w 0xcf8 0x80000948; o /b 0xcfc 1""".replace("\n", ";")
+hmp = [("human-monitor-command", {"command-line": c.strip()}) for c in io.split(";")]
+for name, args in [("qmp_capabilities", {}), *hmp, ("cont", {})]:
+    f.write(json.dumps({"execute": name, "arguments": args}) + "\n")
+    f.flush()
+    while "event" in json.loads(f.readline()):
+        pass
+PY
+fi
+echo "tile beos qemu pid=$(cat "$D/qemu.pid" 2>/dev/null) qmp=$D/qmp.sock udp=54143 loadvm='$LOADVM' (golden, no -snapshot)"

@@ -26,6 +26,11 @@
 #include <sys/errno.h>
 #include <sys/systm.h>
 
+/* Solaris 10 6/06 has the interrupt calls but not yet this macro of its later updates. */
+#ifndef DDI_INTR_PRI
+#define DDI_INTR_PRI(pri) ((void *)((uintptr_t)(pri)))
+#endif
+
 #define GHID_NAME                       "galleryhid"
 
 /* gallery-hid-proto.h v1 constants (the QEMU header is authoritative). */
@@ -471,7 +476,12 @@ ghid_copyout_result(queue_t *wq, mblk_t *mp, size_t size)
                 return (EINVAL);
         iocstate = (ghid_iocstate_t *)private->b_rptr;
         iocstate->stage = GHID_IOC_GETRESULT;
-        mcopyout(mp, private, size, iocstate->user_addr, mp->b_cont);
+        /*
+         * The data is already in mp->b_cont. Handing it to mcopyout() would free it
+         * first and then link the freed block.
+         */
+        mp->b_cont->b_wptr = mp->b_cont->b_rptr + size;
+        mcopyout(mp, private, size, iocstate->user_addr, NULL);
         qreply(wq, mp);
         return (0);
 }

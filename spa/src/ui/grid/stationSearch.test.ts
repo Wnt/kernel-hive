@@ -78,11 +78,12 @@ describe('the query has to survive being typed five different ways', () => {
   });
 
   it('dos finds the DOS machines, including the one that spells it FreeDOS', () => {
-    // fmtowns matches on its eraSoftware entry "MS-DOS 6.2 for FM TOWNS"
-    // (Towns OS's kernel) — a real hit, not noise. msx2 is absent: the disk
-    // in its drive holds a word processor and a drawing program, not MSX-DOS.
+    // A name that ends in DOS is one: AmigaDOS, DragonDOS, ProDOS, MyPicoDos.
+    // msx2 is absent: the disk in its drive holds a word processor and a
+    // drawing program, not MSX-DOS.
     expect(hits('dos')).toEqual([
-      'freedos', 'win311', 'msdoswin1', 'pcgeos', 'atari800xl', 'fmtowns', 'vision', 'msxturbor', 'symbos',
+      'freedos', 'win311', 'aros', 'msdoswin1', 'apple2', 'amiga', 'dragon32', 'amigaos35', 'pcgeos', 'apple2e',
+      'atari800xl', 'a1000', 'a3000', 'fmtowns', 'vision', 'msxturbor', 'symbos',
     ]);
   });
 });

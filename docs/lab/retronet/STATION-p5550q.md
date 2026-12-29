@@ -47,6 +47,9 @@ They are the steps of 27 December 2026 put in order; they have not been run agai
 
 Headers used: `glib-devel-1.2.10-2`, `gtkplus-devel-1.2.10-3` (IBM AIX Toolbox), removed after the build.
 
+6. `scripts/build-guests/unix-exec/enable-exec.py`, on labhost: the line of the [exec channel](../EXEC-CHANNEL-SPEC.md) in
+   `inetd.conf`, and a filter rule for `10.99.0.1` to port 7788 before the one that denies the rest.
+
 ## The checkpoint
 
 Cold boot, log in as root, wait for the five programs. Firefox opens in the corner: drag it to 440,20.
