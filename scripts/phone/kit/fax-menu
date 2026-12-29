@@ -8,6 +8,13 @@ put() { # <file> <line, as awk finds it> <new line> [before] : once
   T="$3" W=$4 awk "/$2/ && ENVIRON[\"W\"] { print ENVIRON[\"T\"] } { print } /$2/ && !ENVIRON[\"W\"] { print ENVIRON[\"T\"] }" $1 >/tmp/.fax.x && cat /tmp/.fax.x >$1; }
 session() { put $1 "${2:-^exec }" '/usr/local/bin/fax-start &' before; } # before the line that starts the desktop
 boot() { grep "$2" $1 >/dev/null 2>&1 || echo "$2" >>$1; }
+# KDE's own address book, where KdeprintFax looks for fax numbers: the same names as efax-gtk's.
+# Cards that somebody else has put there stay.
+kde_book() {
+  A=$HOME/.kde/share/apps/kabc; mkdir -p $A; [ -f $A/std.vcf ] || : >$A/std.vcf
+  { awk '/^BEGIN:VCARD/ { c = ""; m = 0 } { c = c $0 "\n" } /^UID:museum-fax/ { m = 1 } /^END:VCARD/ && !m { printf "%s\n", c }' $A/std.vcf
+    awk -F"`printf '\003'`" '{ printf "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:museum-fax-%s\r\nFN:%s\r\nN:%s;;;;\r\nTEL;TYPE=FAX:%s\r\nEND:VCARD\r\n\r\n", $2, $1, $1, $2 }' $HOME/.efax-gtk_addressbook
+  } >/tmp/.fax.v; cat /tmp/.fax.v >$A/std.vcf; rm -f /tmp/.fax.v; chown $OWNER $A $A/std.vcf; }
 case $1 in
 ubuntu) entry '[Desktop Entry]' gnome-dev-printer.png >/usr/share/applications/efax-gtk.desktop
   echo 'Categories=GNOME;Application;Network;' >>/usr/share/applications/efax-gtk.desktop;;
@@ -22,6 +29,7 @@ freebsd411|pcbsd) mkdir -p /usr/local/share/applications/kde $HOME/.kde/Autostar
   { entry '[Desktop Entry]' kdeprintfax; echo 'Categories=Qt;KDE;Network;'; } >/usr/local/share/applications/kde/Fax.desktop
   { echo '#!/bin/sh'; echo 'exec /usr/local/bin/fax-start'; } >$HOME/.kde/Autostart/fax-start; chmod 755 $HOME/.kde/Autostart/fax-start
   entry '[Desktop Entry]' kdeprintfax >$HOME/Desktop/Fax.desktop; chown -R $OWNER $HOME/.kde/Autostart $HOME/Desktop
+  kde_book
   if [ $1 = pcbsd ]; then boot /etc/devfs.conf 'perm cuad0 0666'; else boot /etc/rc.conf 'linux_enable="YES"'; fi;;
 netbsd14) session /etc/kh-xsession '^if .*ctwm'; put $HOME/.twmrc '^"Twm"' '"Fax"	!"/usr/local/bin/fax &"';;
 openbsd) session $HOME/.xinitrc; put $HOME/.fvwmrc '^. "xcalc ' '+ "fax           send a fax"     Exec exec /usr/local/bin/fax'

@@ -211,11 +211,27 @@ puts the scripts in `/usr/local/bin` and `conf.<station>` in `/etc/museumfax`;
 - `fax` opens efax-gtk with a greeting ready. `fax-ask` asks for a name and a letter in a
   terminal, on every one of them; on Slackware and OpenBSD it is all there is.
 - The printer called Fax (`fax-spool`, `fax-desk`) opens what is printed on it in efax-gtk.
+- **KDE 3 (FreeBSD, PC-BSD) has a fax program of its own**, KdeprintFax: the printer "Send to
+  Fax" in every KDE print dialog. It reads KDE's address book, `~/.kde/share/apps/kabc/std.vcf`,
+  which `fax-menu` fills from efax-gtk's book. It sends by running efax's script by name, `fax
+  … send <number> <file>`, and here that is the kit's `fax`: given `send` it calls at once and
+  opens no window (until 28 December 2026 it opened efax-gtk, and the number had to be chosen
+  twice). KdeprintFax shows its exit code and its output (Fax, View Log). KDE 1 and GNOME
+  have no such program.
 - efax-gtk 2 needs GTK 2, which only Ubuntu has. The others get efax-gtk 1.0.1a from Debian
   3.0 with its own libraries in `/usr/local/museumfax`, started through its own `ld-linux.so.2`.
   FreeBSD, PC-BSD and NetBSD run the same files with their Linux emulation.
 - The binaries are not in git. `kit.tgz` (that tree), `bin.openbsd.tgz`, `efax-src.tgz`, `efax-gtkrc`, BGFAX
   1.70 and the WinFax PRO 10 CD are in the media archive as `museum-fax/…`.
+
+A new checkpoint for one of these machines is made in a clone and its disk swapped in.
+**The clone must be saved with the station's own kinds of network.** A `user` network has a
+state of its own in the checkpoint: with one more of them than the launcher has, the station
+does not start (`Unknown section or instance 'slirp' 1`). Put a hub between the card and the
+clone's extra network, and `netdev_del` that network before `savevm`; the card's link stays up.
+Load the result once with the launcher's own number of `user` networks before the swap.
+PC-BSD's Kopete signs out as soon as it cannot reach the museum's network: send it the signal
+STOP before the work, and save while a job in the guest waits 25 s to send it CONT.
 
 ## Walk-in copies have no line
 
