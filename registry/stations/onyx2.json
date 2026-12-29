@@ -180,7 +180,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "Wnt/iris branch onyx2 @ ae010a1d",
+    "version": "Wnt/iris branch onyx2 @ 8b8c1cd8",
     "source": "scripts/build-guests/emulators/build-iris-onyx2.sh (features lightning,jitv2,gpujit,idle-pause, x86-64-v3), staged by scripts/build-guests/tiles/onyx2.sh",
     "driver": "SGI Onyx2 (onyx2_ip27)"
   },
