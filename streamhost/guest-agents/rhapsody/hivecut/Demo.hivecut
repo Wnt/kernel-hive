@@ -1,0 +1,30 @@
+{
+    format = "HiveCut 1";
+    off = ("0", "0", "0", "0", "0", "0");
+    clips = (
+        {track = "2"; start = "0"; length = "135"; fadeIn = "9"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1953"; file = "NotThisOne.mov";},
+        {track = "2"; start = "135"; length = "135"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "1"; overlap = "20"; link = "0"; in = "195"; file = "NotThisOne.mov";},
+        {track = "2"; start = "270"; length = "135"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "1"; overlap = "20"; link = "0"; in = "420"; file = "NotThisOne.mov";},
+        {track = "2"; start = "405"; length = "120"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "2"; overlap = "20"; link = "0"; in = "648"; file = "NotThisOne.mov";},
+        {track = "2"; start = "525"; length = "27"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1125"; file = "NotThisOne.mov";},
+        {track = "2"; start = "552"; length = "27"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1164"; file = "NotThisOne.mov";},
+        {track = "2"; start = "579"; length = "27"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1206"; file = "NotThisOne.mov";},
+        {track = "2"; start = "606"; length = "27"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1245"; file = "NotThisOne.mov";},
+        {track = "2"; start = "633"; length = "27"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1287"; file = "NotThisOne.mov";},
+        {track = "2"; start = "660"; length = "27"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1323"; file = "NotThisOne.mov";},
+        {track = "2"; start = "687"; length = "27"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1365"; file = "NotThisOne.mov";},
+        {track = "2"; start = "714"; length = "27"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "1413"; file = "NotThisOne.mov";},
+        {track = "2"; start = "741"; length = "159"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "1"; overlap = "20"; link = "0"; in = "1515"; file = "NotThisOne.mov";},
+        {track = "1"; start = "780"; length = "57"; fadeIn = "9"; fadeOut = "9"; level = "100"; place = "5"; transition = "0"; overlap = "0"; link = "0"; in = "2091"; file = "NotThisOne.mov";},
+        {track = "2"; start = "900"; length = "180"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "2"; transition = "0"; overlap = "0"; link = "0"; in = "735"; file = "FaxYourBestie.mov";},
+        {track = "1"; start = "900"; length = "180"; fadeIn = "15"; fadeOut = "0"; level = "100"; place = "3"; transition = "0"; overlap = "0"; link = "0"; in = "0"; file = "HallTour.mov";},
+        {track = "2"; start = "1080"; length = "198"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "1"; in = "0"; file = "Ident.mov";},
+        {track = "0"; start = "27"; length = "96"; fadeIn = "12"; fadeOut = "12"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "0"; title = "Kernel Hive";},
+        {track = "0"; start = "156"; length = "96"; fadeIn = "9"; fadeOut = "9"; level = "100"; place = "6"; transition = "0"; overlap = "0"; link = "0"; in = "0"; title = "NeXT Cube";},
+        {track = "0"; start = "294"; length = "96"; fadeIn = "9"; fadeOut = "9"; level = "100"; place = "6"; transition = "0"; overlap = "0"; link = "0"; in = "0"; title = "Cray X-MP";},
+        {track = "0"; start = "750"; length = "132"; fadeIn = "9"; fadeOut = "9"; level = "100"; place = "6"; transition = "0"; overlap = "0"; link = "0"; in = "0"; title = "Commodore 64";},
+        {track = "3"; start = "0"; length = "1098"; fadeIn = "0"; fadeOut = "45"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "39"; file = "Prelude.mov";},
+        {track = "4"; start = "900"; length = "180"; fadeIn = "6"; fadeOut = "15"; level = "45"; place = "0"; transition = "0"; overlap = "0"; link = "0"; in = "0"; file = "FaxSounds.mov";},
+        {track = "5"; start = "1080"; length = "198"; fadeIn = "0"; fadeOut = "0"; level = "100"; place = "0"; transition = "0"; overlap = "0"; link = "1"; in = "0"; file = "Ident.mov";}
+    );
+}
