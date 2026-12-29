@@ -11,6 +11,7 @@ from common import TILES_DIR, cdrv, die, ensure_running, hmp, is_x11_tile, read_
 from keys import key_pacing, send_chords_paced, type_text, warn_unpaced
 from capture import capture_png_any
 from mamereset import media_reset, scene_wait
+from printout import empty_printout
 
 SOL_CLONE = "/data/vms/sandbox/launch-clone.sh"
 GENERIC_CLONE = "/data/vms/sandbox/clone-tile.sh"
@@ -292,7 +293,9 @@ def cmd_reset(argv):
     # HMP loadvm prints nothing on success; any 'Error'/'no such' means failure.
     if re.search(r"[Ee]rror|no such|does not|Device", out):
         die("reset failed:\n%s" % out.strip())
-    if relative_pointer(read_env(os.path.join(c["dir"], "station.env"))):
+    env = read_env(os.path.join(c["dir"], "station.env"))
+    empty_printout(c["dir"], env)
+    if relative_pointer(env):
         rehome_pointer_bridge(name)
     print("ok: %s restored to golden snapshot (loadvm golden)" % name)
 

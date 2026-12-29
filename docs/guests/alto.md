@@ -324,6 +324,8 @@ launcher restores.
   to, so a clip is possible; it is simply not recorded yet. See
   `scripts/coldboot/alto-zero-input-prep.md`.
 - **Nobody else on the Ethernet.** The print server is the only other machine there.
+- **The date is December 31, 1900**, on the break page and in Bravo. The Alto has no clock that keeps the date: it asks
+  a time server on the Ethernet when it starts, and there is none.
 - **Smalltalk-76 is not on the shipped pack.** The Virtual OS Museum catalogues a
   Smalltalk-76 Alto pack that was never fetched; `nonprog.dsk` has the Bravo/Draw
   office story instead. A second pack is a future question, not a defect — see
