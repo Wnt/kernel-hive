@@ -10,7 +10,7 @@
       "file": "input.bas",
       "kind": "input",
       "title": "Day of the Week",
-      "description": "Type any date and the CBM 610 works out which day of the week it falls on, using Zeller's congruence; year 0 stops."
+      "description": "Type any date and the CBM 710 works out which day of the week it falls on, using Zeller's congruence; year 0 stops."
     },
     {
       "file": "game.bas",
@@ -30,7 +30,7 @@
       "title": "Commodore 700 Reference Manual (1982)",
       "url": "https://archive.org/details/commodore-700-reference-manual",
       "lang": "en",
-      "note": "Reference manual for the CBM-II family, written for the 700 models; the 610 runs the same BASIC 4.0+. Scan at the Internet Archive."
+      "note": "Reference manual for the CBM-II family, written for the 700 models, like this one. Scan at the Internet Archive."
     }
   ]
 }

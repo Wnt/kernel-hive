@@ -1,4 +1,11 @@
-# Commodore CBM 610 (PAL) — gallery station notes (udp/54111)
+# Commodore CBM 710 (PAL) — gallery station notes (udp/54111)
+
+**Since the hall shows a 710, the station runs one**: host-native `xcbm2 -model 710` (it was `-model 610`). Same 6509,
+128 KB, BASIC and KERNAL; its own character ROM `chargen-901232-01.bin` draws letters 14 lines high, so the picture is
+**704x732** (610: 704x532) and the web page shows it as 4:3 (`presentAspect.ts`). Tried in a clone on 2026-12-29:
+cold boot and restored checkpoint identical to the pixel, every task of the paper guide typed at the live pacing, SuperScript II
+loaded and written in, about 12 % of a core. To go live: deploy, `vice-bake.sh cbm2 --force`, look at the screen. The rest of
+this page is from the 610 and the time of the kiosk.
 
 **Guest:** a captured **Debian 13 (trixie) x86_64 kiosk** running **VICE `xcbm2 -model
 610`**, emulating a **PAL Commodore CBM 610** — the CBM-II / B-series business

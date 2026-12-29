@@ -8,4 +8,4 @@
 - The computer here is emulated on a PC; 128 means KB; the Commodore 128 came three years later: docs/guests/cbm2.md
 - Word processor SuperScript II in the drive, stars in BASIC (card): docs/guests/cbm2.md and spa/src/museum/manuals/cbm2.json
 - The 710 with a built-in 12-inch screen, 6509 at 2 MHz, 128 KB: http://www.zimmers.net/cbmpics/cb7xx.html ; the low machines (610, B128) had no screen: https://www.homecomputermuseum.nl/en/collectie/commodore/commodore-710/
-- The emulated model is the 610: docs/guests/cbm2.md
+- The emulated model is the 710: docs/guests/cbm2.md
