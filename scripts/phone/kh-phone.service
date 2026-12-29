@@ -13,9 +13,9 @@ Type=simple
 # made anew at every station start) and touches the wake leases in /run/streamhost.
 # Neither has a network: no call can leave the box.
 ExecStartPre=+/bin/sh -c 'getent passwd kh-phone >/dev/null || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin kh-phone'
-# The printer's fax memory (memory.py): a fax that was taken for the printer outlives a restart.
+# The printer's fax memory (memory.py, outgoing.py): a fax that was taken outlives a restart.
 StateDirectory=kh-phone
-ExecStartPre=+/usr/bin/install -d -m 0700 -o kh-phone -g kh-phone /var/lib/kh-phone/faxes
+ExecStartPre=+/usr/bin/install -d -m 0700 -o kh-phone -g kh-phone /var/lib/kh-phone/faxes /var/lib/kh-phone/outgoing
 ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/phone/exchange.py --config /data/kernel-hive/scripts/phone/exchange.json --user kh-phone
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_SETUID CAP_SETGID
 Restart=always

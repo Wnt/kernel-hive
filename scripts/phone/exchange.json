@@ -5,6 +5,7 @@
     "unit": "/var/lib/kh-hpm477/unit",
     "number": "408 555 0150",
     "faxes": "/var/lib/kh-phone/faxes",
+    "outgoing": "/var/lib/kh-phone/outgoing",
     "cord": true,
     "title": "HP Printer"
   },
