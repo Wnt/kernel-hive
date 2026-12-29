@@ -193,7 +193,7 @@ interrupt. The emulator's idle CPU use is the same as before, about 40 % of a co
 
 - Builder: `scripts/build-guests/tiles/rhapsody.sh` (TODO — recipe from the rig)
 - Canonical output: `rhapsody-golden.qcow2` + internal `golden` snapshot
-- QEMU: `/opt/qemu-museum-12/bin/qemu-system-i386`, `pc-i440fx-11.0`, KVM with
+- QEMU: `/opt/qemu-museum-14/bin/qemu-system-i386`, `pc-i440fx-11.0`, KVM with
   `kernel-irqchip=split`, `pentium2`, 64 MB, `-vga cirrus`
   (GD5446, 800x600x16), IDE disk 2 GB, `-device tulip` on the retronet tap
   `rhaprn0` (was `-device i82557b` user-net), PS/2 mouse, COM1 to
@@ -253,6 +253,18 @@ a guessed one behaves as a magnet rather than a small error.
 fractional accumulator, so a 2-unit nudge is 1 px on 38 of 40 measured trials and
 **0 px on the other 2**. The read-back catches those. It is a re-issued absolute
 write, not a loop step: no gain, and each attempt is complete in itself.
+
+**`ps2-resync=on` keeps the driver in step.** DR2's PS/2 driver can miss a byte of
+a 3-byte mouse packet when the guest is busy (typing, or a host stall is enough).
+It then reads the flag byte as motion: every nudge lands 10 to 28 px off and
+clicks miss. Only 200 to 400 ms without a single byte bring it back, and a moving
+hand never leaves that silence: on `/opt/qemu-museum-12`, which publishes while
+the hand moves, 51 of 64 button edges landed under load, and no `settle-ms` cured
+it. A nudge that is lost or lands on one axis only leaves the pointer within 1 px
+of the written or the wanted place, so a landing further off means that the driver
+is out of step. `kh-ramabs` then sends one filler byte `0x00` and repeats the
+write. One or two fillers bring the driver back: 104 of 104 edges landed in 75 s
+under load, with about one filler in 80 landings.
 
 **The address is bound to the golden, and the device fails closed.**
 `0x00515dac` is not architectural — it is fixed only because `loadvm golden`

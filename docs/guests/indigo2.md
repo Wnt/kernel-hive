@@ -9,7 +9,7 @@ IRIX 5 and the Indigo Magic Desktop. It runs SGI's own Elan demos in DemoBook, N
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
 - Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
-- Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-cross.sh`; Wnt/iris cf3d285a or later
+- Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-cross.sh`; Wnt/iris 246433c8 or later (before it a restore could lose part of the outgoing packets)
 - Login: `demos` without a password, logged in when the golden is made. `root` and `guest` have none either
 - Commands: `labctl exec indigo2 "<cmd>"` (`iris_serial`), over the getty on the console line, port 8881. Log out of the console before a `SAVEST`
 - State: open since 28 December 2026, `/os/indigo2`
@@ -60,3 +60,7 @@ As on [`o2`](o2.md): a snapshot names the host architecture and the binary, so i
 Start the launcher in a sandbox with `IRIS_STATE=` and `IRIS_STATE_RW=1`. At the login screen double-click the picture `demos`. A welcome with
 sound plays for about forty seconds: wait until it is silent, ICQ has HiveBot online and the compiler rests, park the pointer on the
 shelf and send `SAVEST golden`. `state/jit` keeps the recompiled code between runs: open the demos once with the store writable.
+
+To change a golden instead: restore it with the cable out, move the pointer at least every minute (after four without it the sharks come, and a
+`SAVEST` would keep them), make the change over the console line, run `icq-hold.sh`, log out, move the pointer and save. The console
+line loses bytes of a long burst: send a file a line at a time and compare its size. `double-click.sh` allows 900 ms for a double click.

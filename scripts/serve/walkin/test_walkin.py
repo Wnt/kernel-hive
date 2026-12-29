@@ -284,7 +284,8 @@ class LauncherTests(unittest.TestCase):
         )
 
     def test_reads_the_stations_own_command_line(self):
-        self.assertEqual(self.parsed.binary, "/opt/qemu-museum-5/bin/qemu-system-x86_64")
+        # Any version: a station moves to a new museum QEMU without a change here.
+        self.assertRegex(self.parsed.binary, r"^/opt/qemu-museum-\d+/bin/qemu-system-x86_64$")
         self.assertIn("-device", self.parsed.argv)
         self.assertIn("pcnet,netdev=n0,mac=02:00:00:00:00:13", self.parsed.argv)
 
@@ -394,10 +395,10 @@ class LauncherTests(unittest.TestCase):
             REPO / "streamhost/stations/rhapsody/qemu-streamhost.sh",
             presets={"B": str(REPO / "streamhost/stations/rhapsody"), "LOADVM": "-loadvm golden -S"},
         )
-        self.assertEqual(parsed.binary, "/opt/qemu-museum-8/bin/qemu-system-i386")
+        self.assertRegex(parsed.binary, r"^/opt/qemu-museum-\d+/bin/qemu-system-i386$")
         self.assertIn(
             "kh-ramabs,chardev=ptr0,addr=0x00515dac,layout=point16le,width=1024,height=768,"
-            "nudge-units=2,nudge-px=1,trace=off",
+            "nudge-units=2,nudge-px=1,ps2-resync=on,trace=off",
             parsed.argv,
         )
 

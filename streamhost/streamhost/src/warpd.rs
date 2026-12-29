@@ -164,6 +164,7 @@ async fn serve(
             eprintln!("[warpd] {addr} write failed -> reconnect");
             return true; // `held` goes to the next connection
         }
+        crate::warpd_nudge::note_sent(&out);
         held.clear();
         last = Some((out, std::time::Instant::now()));
         if pace_ms > 0 {

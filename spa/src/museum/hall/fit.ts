@@ -16,6 +16,8 @@ const CUT: Record<string, Part> = {
   // GEOS stands inside a black border, higher above and below than at the sides. As with the height knob
   // of a real set, the same narrow rim is left all around.
   c64: [0.05, 0.095, 0.9, 0.8],
+  // 512 by 342 dots, sent between black bars of 42 of 768 lines. The Macintosh's own black rim is on the model.
+  macsys1: [0, 0.0547, 1, 0.8906],
 };
 
 /** How much wider than high the glass is. */

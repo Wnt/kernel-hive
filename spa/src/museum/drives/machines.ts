@@ -200,12 +200,12 @@ const TYPES: Type[] = [
     fd0: { kit: 'teacfd235c', step: 3, head: 1.22, body: 2600, level: 2 },
     hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.6, 5.2], head: 1.22, body: 3800, level: 1.6 },
     cd: { kit: 'cdrom', turn: 1.12, head: 0.94, body: 630, level: 0.94 } },
-  // IBM RS/6000 40P
+  // IBM RS/6000 S80
   { stations: 'aix432', box: { lid: 5500, ring: 295, level: 0.6 },
     fd0: { kit: 'necfd1231a', step: 3, head: 0.82, body: 300, level: 1.8 },
-    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10], head: 0.99, body: 2820, level: 0.93 },
+    hd: { kit: 'toshibahdwr', rpm: 10000, seek: [0.6, 5.4], head: 1.18, body: 2820, level: 1.3 },
     cd: { kit: 'cdrom', turn: 0.82, head: 0.85, body: 1580, level: 0.78 } },
-  // Macintosh Quadra 800
+  // Workgroup Server 95 and Macintosh Quadra 800
   { stations: 'aux macos753', box: { lid: 5000, ring: 405, level: 0.55 },
     hd: { kit: 'hdddosbox', rpm: 4500, seek: [3, 12], head: 1.04, body: 1370, level: 0.86 },
     cd: { kit: 'cdrom', turn: 0.85, trayless: true, head: 0.86, body: 380, level: 1.1 } },
@@ -226,10 +226,10 @@ const TYPES: Type[] = [
     hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.86, body: 440, level: 1 },
     cd: { kit: 'cdrom', turn: 1.4, head: 1.17, body: 960, level: 0.99 } },
   // Xserve
-  { stations: 'xserve', box: { lid: 6500, ring: 150, level: 0.6 },
+  { stations: 'xserve xserve2008', box: { lid: 6500, ring: 150, level: 0.6 },
     hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 1.06, body: 560, level: 0.96 },
     cd: { kit: 'cdrom', turn: 1.16, head: 0.97, body: 350, level: 1.3 } },
-  // NeXTstation
+  // NeXTcube
   { stations: 'nextstep', box: { lid: 6000, ring: 400, level: 0.65 },
     hd: { kit: 'hdddosbox', rpm: 4412, seek: [2.5, 14], head: 0.7, body: 350, level: 0.94 } },
   // Sony NEWS

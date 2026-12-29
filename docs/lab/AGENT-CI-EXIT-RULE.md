@@ -74,7 +74,8 @@ python3 -m unittest discover -s scripts -p 'test_*.py'   # quality.yml, beside r
 
 Everything above is a property of the commit. This one is a property of the
 **machine**, so GitHub Actions can never run it: it needs `ssh lab`. It lives in
-`.claude/hooks/pre-push-gate.sh`, probe-gated, and asks one question.
+`scripts/lib/pre-push-box-state.sh`, which `.claude/hooks/pre-push-gate.sh` runs,
+probe-gated, and asks one question.
 
 **Is there a live labhost file that no commit accounts for?** That is a hand
 edit on the box, or an install left half done — the only box condition worth
@@ -84,7 +85,7 @@ blocking a push over. A live file is accounted for when it matches any of:
 |---|---|
 | **`.deployed-rev`** — the sha `box-install.sh` last actually wrote | the row is simply **not deployed yet**. This is the baseline, deliberately not the checkout's HEAD: moving the checkout installs nothing, so it must not be able to redden anyone's push |
 | the **box checkout** (`/data/kernel-hive` HEAD) | live equals what a deploy would write |
-| **your own working tree** | you installed your own station's file from your own branch before pushing it. Legitimate, and now silent — it used to force people to install from the box checkout at an identical commit purely to produce no drift row |
+| **the commit you push** | the gate hashes the live file and the committed one and compares them, from any checkout, a worktree under `/home` too. A file it cannot read is a failure with that reason, never a match. You installed your own station's file from your own branch before pushing it. Legitimate, and now silent — it used to force people to install from the box checkout at an identical commit purely to produce no drift row |
 
 Anything left over is **named**: the pair label (usually the station), its
 repo-side path, and why it was kept. And the failure is **scoped** — it fails

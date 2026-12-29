@@ -53,6 +53,7 @@ On a Mac, against the museum's own web and ICQ server and a stand-in for the pri
 | `ping` 10.99.0.2; default routes | replies; none |
 | `search.retronet` and `www.sgi.com` in Mosaic | shown, with pictures |
 | `lpr` of a text; Print in Mosaic | the text and 168 kB of PostScript came out at port 515 |
+| `lp` of a text and of a picture; jot; Showcase, 2026-12-29 | pages came out right from `lp` and jot; Showcase lists `hpm477` |
 | Restored in a new process | mICQ signed in again within a minute, HiveBot greeted |
 | "are you there" to HiveBot | sent once, answered in the window |
 | Idle after a restore | 1.2 % of one M5 core |

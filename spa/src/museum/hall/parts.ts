@@ -65,6 +65,8 @@ const TRAFFIC = /^(net_0|socket|(nic|lan)_active(_0)?)$/;
 /** A lamp for one bit of a register. */
 const BIT = /^(.+)_(\d+)$/;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
+/** The one disk of a machine with a row of them: the first, or each drive of an array, which reads and writes across them all. */
+const DISKS = /^(hd_0|drive_\d+)$/;
 /** Millimetres round a part, within which one still hits it. */
 const SLACK = 4;
 const PRESS_S = 0.12;
@@ -93,7 +95,7 @@ export function isLit(name: string, { on, words, beat = true, model = '', panel 
   const [, register, bit] = BIT.exec(name) ?? [];
   const value = words.bits?.[register];
   if (value !== undefined) return Math.floor(value / 2 ** Number(bit)) % 2 === 1; // more bits than >> takes
-  return words.on.includes(name === 'hd_0' ? 'hd' : TRAFFIC.test(name) ? 'net' : name);
+  return words.on.includes(DISKS.test(name) ? 'hd' : TRAFFIC.test(name) ? 'net' : name);
 }
 
 /** How a lever stands, by its whole name, on a machine that tells of its switches; undefined where it does not. */

@@ -39,6 +39,12 @@ It has to be taken on labhost. Some RAM blocks of the cg6 are 4 KB, and a host w
 To take it: start without `-loadvm`, log in as `root` with an empty password, wait for the four programs (a minute and a half). Close HiveBot's greeting.
 Drag HotJava 78 pixels to the right, so that its left edge is at x=100. Rest the pointer at 860,600, `stop`, `savevm golden`.
 
+The one in use is from 2026-12-30: the one before it, restored in a clone, with [`cmaphold`](../lab/retronet/STATION-voyager.md#the-colours-of-gaims-windows)
+started and saved again. The old disk is beside it as `disk.qcow2.pre-gaimvarit-20261230`, with its hash.
+
+**A clone for a small change** keeps the ARP table right when its tap ends in a network namespace whose interface has the MAC of `vmbr-rn` and
+the address `10.99.0.1` alone. `labctl.d/shexec.py` works from there, and Gaim keeps waiting instead of signing off.
+
 ## Commands
 
 `labctl exec voyager "<cmd>"` is a root `/bin/sh` behind the guest's inetd, [`sh_tcp`](../lab/EXEC-CHANNEL-SPEC.md). After a new checkpoint without it:

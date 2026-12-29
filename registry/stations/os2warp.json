@@ -68,7 +68,7 @@
   "render": {
     "signalOrder": 20,
     "stationsManifestOrder": 18,
-    "stationsManifestPrelude": "\n# os2warp (VMID 108) — KVM since 2026-12-29, with the museum QEMU's PIC fix.\n#   pc,acpi=off,usb=off, -cpu pentium, std VGA, sb16, pcnet NIC, PS/2. VERBATIM\n#   LAUNCHER: COM1 serial chardev (serial.sock) + conditional -loadvm golden\n#   (no -snapshot — savevm/loadvm persist; the OS/2 register nag never returns).\n# DISPLAY: Warp 4.52 (MCP2) + IBM GENGRADD at 1024x768x64k on -vga std.\n#   -global VGA.vgamem_mb=2 is LOAD-BEARING: GENPMI's mode tables hold 64 VESA\n#   modes and SeaVGABIOS reports 93 at the 16 MB default, overflowing them\n#   (trap c0000005 at display init). 2 MB trims the list to 46. See\n#   docs/guests/os2warp.md.\n# POINTER: in-guest warpd agent (guest-agents/os2/warpd_os2.c -> C:\\WARPD.EXE,\n#   PM WinSetPointerPos, Y-flipped) over COM1. Critical enablers: DosDevIOCtl\n#   SET_DCBINFO forcing MODE_NOWAIT_READ_TIMEOUT, a PM message queue, and\n#   MouSetPtrPos mirroring each warp into OS/2's native mouse subsystem. Buttons\n#   ride the real QEMU PS/2 device (--warpd-buttons qemu) for PM capture, frame\n#   sizing, menus, and double-clicks; the 80ms guard orders serial motion first.\n",
+    "stationsManifestPrelude": "\n# os2warp (VMID 108) — KVM since 2026-12-29, with the museum QEMU's PIC fix.\n#   pc,acpi=off,usb=off, -cpu pentium, std VGA, sb16, pcnet NIC, PS/2. VERBATIM\n#   LAUNCHER: COM1 serial chardev (serial.sock) + conditional -loadvm golden\n#   (no -snapshot — savevm/loadvm persist; the OS/2 register nag never returns).\n# DISPLAY: Warp 4.52 (MCP2) + IBM GENGRADD at 1280x1024x64k on -vga std.\n#   -global VGA.vgamem_mb=4 and the VGA.romfile are LOAD-BEARING: GENPMI's mode\n#   tables hold 64 VESA modes and SeaVGABIOS reports 69 with 4 MB, overflowing\n#   them (trap c0000005 at display init). Our copy of the BIOS lists 52. See\n#   docs/guests/os2warp.md.\n# POINTER: in-guest warpd agent (guest-agents/os2/warpd_os2.c -> C:\\WARPD.EXE,\n#   PM WinSetPointerPos, Y-flipped) over COM1. Critical enablers: DosDevIOCtl\n#   SET_DCBINFO forcing MODE_NOWAIT_READ_TIMEOUT, a PM message queue, and\n#   MouSetPtrPos mirroring each warp into OS/2's native mouse subsystem. Buttons\n#   ride the real QEMU PS/2 device (--warpd-buttons qemu) for PM capture, frame\n#   sizing, menus, and double-clicks; the 80ms guard orders serial motion first.\n#   SH_WARPD_NUDGE=on: during a drag the real mouse moves +1/-1 after each\n#   agent move, because PM draws the outline only when that interrupt comes.\n",
     "bringUpGroup": 4,
     "bindingOrder": 22,
     "bindingPrelude": "",
@@ -151,17 +151,20 @@
         "--fps",
         "30",
         "--launcher-file",
-        "$T/os2warp/qemu-streamhost.sh"
+        "$T/os2warp/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/os2warp/station.env.fixture"
       ],
-      "deviceSetId": "os2warp-std-1024x768",
+      "deviceSetId": "os2warp-std-1280x1024",
       "launcher": "streamhost/stations/os2warp/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/os2warp/station.env.fixture",
       "binary": "/opt/qemu-museum-9/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,usb=off",
       "accel": "kvm",
       "cpu": "pentium",
       "memoryMB": 256,
       "smp": 1,
-      "vga": "std -global VGA.vgamem_mb=2",
+      "vga": "std -global VGA.vgamem_mb=4 -global VGA.romfile=/data/vms/streamhost/assets/os2warp/vgabios-52modes.bin",
       "deviceSetSummary": [
         "-name streamhost-os2warp",
         "-accel kvm,lenient-msrs=on -m 256 -smp 1",
@@ -184,7 +187,7 @@
         "cpu": "pentium",
         "memoryMB": 256,
         "smp": 1,
-        "vga": "std -global VGA.vgamem_mb=2",
+        "vga": "std -global VGA.vgamem_mb=4 -global VGA.romfile=/data/vms/streamhost/assets/os2warp/vgabios-52modes.bin",
         "deviceSetSummary": [
           "-name streamhost-os2warp",
           "-accel kvm,lenient-msrs=on -m 256 -smp 1",
@@ -237,7 +240,7 @@
       "WebExplorer"
     ],
     "blurb": "IBM’s rival to Windows had about 11 million users, and Windows had 140 million. There is chess to play, and DOOM.",
-    "notes": "Live streamhost tile at 1024x768x64k (IBM GENGRADD on QEMU std VGA). Runs under KVM since 2026-12-29. Archetype: beige-tower-crt."
+    "notes": "Live streamhost tile at 1280x1024x64k (IBM GENGRADD on QEMU std VGA). Runs under KVM since 2026-12-29. Archetype: beige-tower-crt."
   },
   "emulator": {
     "family": "QEMU",
@@ -253,7 +256,7 @@
     "snapshot": "golden",
     "mouse": "PASS",
     "keyboard": "SKIP",
-    "fixture": "OS/2 Warp 4.52 Workplace Shell at 1024x768; no window holds keyboard focus so echo is state-dependent. System Editor on the desktop."
+    "fixture": "OS/2 Warp 4.52 Workplace Shell at 1280x1024; no window holds keyboard focus so echo is state-dependent. System Editor on the desktop."
   },
   "migrationExceptions": [],
   "network": {

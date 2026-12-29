@@ -116,7 +116,7 @@ A typed filter must go through `sh`: root's shell is `csh`, which expands `!`.
 
 ## Checkpoint
 
-`golden` in `disk.qcow2` (the only block device), recaptured **2026-12-23** after a
+`golden` in `disk.qcow2` (the only block device), last changed **2026-12-29** (getty stopped, §Known limits); recaptured 2026-12-23 after a
 clean cold boot with the pointer repair (below); the device set is that of
 **2026-09-03 08:55:46**, on the retronet device set under `/opt/qemu-beos`: VM_SIZE 41.8 MiB,
 VM_CLOCK 0000:00:58.659. (The pre-retronet golden was 38.6 MiB / `0000:01:01.205`
@@ -202,9 +202,19 @@ the short version:
   now relative (`SH_X11WARP_GRAB=relative`), exactly 1:1 at acceleration 1/1. (2) With
   Shift down twm answers no click on a title bar, and Command + Shift + 5 on a Mac left
   Shift down in the guest. The page now lets go of a modifier that a later event says is
-  up (`spa/src/three/heldKeys.ts`). (3) The X server itself loses about one key release in a
-  hundred when a mouse event comes within 6 ms before it. The daemon therefore reads the
-  modifiers at every press and first releases those that no visitor holds (`x11_mods.rs`).
+  up (`spa/src/three/heldKeys.ts`). (3) Shift stuck in the guest because its release was lost (next item).
+  The daemon also reads the modifiers at every press and first releases those that no
+  visitor holds (`x11_mods.rs`).
+- **FIXED 2026-12-29: keys vanished and the whole picture jumped.** `/etc/ttys` had a getty on
+  `ttyE0`, the terminal that X reads the keyboard from. getty and then login took 1 to 5 % of the
+  scancodes, a lost release left Shift down. When that login ended, init started a new getty: the picture jumped
+  sideways and 29 rows up, and the keyboard was dead until the reset. `ttyE0` is now `off`
+  (`apply-x.sh`). In the checkpoint the getty of the running session is stopped with
+  `kill -STOP`; never end it or send init a HUP, because init then revokes the terminal under X. Measured on a clone:
+  0 of 356 letters and 0 of 184 Shifts lost.
+- **A checkpoint made in a clone needs the museum's network backends.** With SLIRP on the second
+  card too, the vmstate has a second `slirp` section, and QEMU with the tap refuses it. Use
+  `-netdev hubport` for that card in the clone.
 - **Key pacing is 60/60, not the 40/40 floor** — at 40/40 the guest dropped 3 of
   37 typed characters; demoProgram.perCharMs is 120 to match.
 - **FIXED 2026-09-03 — XFree86 repainted a scroll wrong.** Any window that

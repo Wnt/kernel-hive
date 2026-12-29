@@ -415,7 +415,9 @@ def covered(light, wide=7):
         return values
 
     bright = light.mean(axis=2)
-    return bright < 0.2 * slide(slide(bright, np.max), np.min)
+    around = slide(slide(bright, np.max), np.min)
+    # In a deep shadow every other point is that much darker than its neighbours, by noise alone.
+    return (bright < 0.2 * around) & (around > 0.12)
 
 
 def nearest(known):

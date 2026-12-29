@@ -24,5 +24,8 @@ echo 'nameserver 10.0.2.3' >/etc/resolv.conf
 grep slirphost /etc/hosts >/dev/null || echo '10.0.2.2 slirphost' >>/etc/hosts
 grep kh-xsession /etc/rc.local >/dev/null || echo '(cd / && /usr/X11R6/bin/xinit /etc/kh-xsession -- /usr/X11R6/bin/X > /var/log/xinit.log 2>&1) &' >>/etc/rc.local
 ls -l /usr/X11R6/bin/X /usr/X11R6/bin/ctwm /usr/X11R6/bin/twm 2>&1
+# no getty on ttyE0: X reads its keyboard there, and a getty takes some of the scancodes
+sed '/^ttyE0/s/on secure/off secure/' /etc/ttys >/etc/ttys.new && cat /etc/ttys.new >/etc/ttys
+rm -f /etc/ttys.new
 sync
 echo APPLY-X-DONE

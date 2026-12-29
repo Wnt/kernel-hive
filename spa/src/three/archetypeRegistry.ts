@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (158 of the 160
+//    - transport   : how its LIVE framebuffer texture is obtained (159 of the 161
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 158 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 159 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -199,7 +199,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   beos:        { osId: 'beos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3466a0', eraLabel: '2000 · BeOS R5 Professional', pointerRel: false }, // BeOS<->Haiku pairing
   newsos:      { osId: 'newsos', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#7a6f9b', eraLabel: '1991 · NEWS-OS 4.1R — Sony NWS-3260', pointerRel: false },
   sunos414:    { osId: 'sunos414', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#7c3aed', eraLabel: '1994 · SunOS 4.1.4 — OpenWindows', pointerRel: false },
-  aux:         { osId: 'aux', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6b7f8e', eraLabel: '1993 · A/UX 3.0.1 — Quadra 800', pointerRel: false },
+  aux:         { osId: 'aux', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6b7f8e', eraLabel: '1993 · A/UX 3.0.1 — Workgroup Server 95', pointerRel: false },
   rhapsody:    { osId: 'rhapsody', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#7a8fb0', eraLabel: '1998 · Rhapsody DR2 — Apple/NeXT', pointerRel: false }, // NeXTSTEP -> Rhapsody -> Mac OS X lineage
   chokanji:    { osId: 'chokanji', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#2f6fb0', eraLabel: '2002 · 超漢字 / BTRON3', pointerRel: true },
   macos9:      { osId: 'macos9', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#9a9ad1', eraLabel: '2001 · Mac OS 9.2.2 — Power Mac G4', pointerRel: true },
@@ -291,6 +291,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   bebox:       { osId: 'bebox', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3a56c5', eraLabel: '1995 · BeBox · BeOS 1.1', pointerRel: false },
   win2008:     { osId: 'win2008', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3f7f9f', eraLabel: '2002 · HP Workstation zx6000 · Windows Server 2008', pointerRel: false },
   ultra40:     { osId: 'ultra40', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#54529c', eraLabel: '2006 · Sun Ultra 40 · Solaris 10 and the Java Desktop System', pointerRel: false },
+  xserve2008:  { osId: 'xserve2008', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#8a94a6', eraLabel: '2007 · Apple Xserve (Early 2008) · Mac OS X Server 10.5', pointerRel: false },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

@@ -27,4 +27,4 @@ None for this release.
 
 ## Print
 
-Writer sends PostScript to the raw port 9100 of `10.99.0.50`, `HP Color LaserJet M477 (hpm477)`. BeOS 1.1d7 has no printing of its own. A page came out of the printer on 2026-12-29, about a minute after *Print*.
+Writer sends PostScript to the raw port 9100 of `10.99.0.50`, `HP Color LaserJet M477 (hpm477)`. BeOS 1.1d7 has no printing of its own. A page came out of the printer on 2026-12-29.

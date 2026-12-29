@@ -477,6 +477,9 @@ const POSTER_INDEX = {
   "xserve": {
     "hero": "/posters/xserve/desktop.webp"
   },
+  "xserve2008": {
+    "hero": "/posters/xserve2008/desktop.webp"
+  },
   "zx81": {
     "hero": "/posters/zx81/desktop.webp"
   },

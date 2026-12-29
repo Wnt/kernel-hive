@@ -4,7 +4,7 @@ ICL's Unix System V Release 4.2 for its Intel servers, with ICL's own desktop. S
 
 ## Emulator
 
-LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-13`, with `-accel kvm,lenient-msrs=on`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
+LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-14`, with `-accel kvm,lenient-msrs=on`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
 
 ## Disk
 
@@ -51,9 +51,11 @@ On labhost in the museum network, one core and nice 19, 2026-12-29: restore into
 KVM took over from TCG on 2026-12-29 with the same checkpoint. On clones, TCG then KVM: a counting loop in `awk` 3.60 s and 0.16 s,
 `cat` of many files 20.7 s and 15.1 s, 12.8 MB raw from the disk 5.8 s and 3.4 s, idle 3 to 4 % and 1.8 %. `xtetris` plays at the same speed.
 
-`/opt/qemu-museum-13` draws three to ten times as fast under KVM as version 9, the same picture to the pixel: a full scroll of a
-580x480 window 62 ms instead of 270, a line of text 1 ms instead of 11. Every move of the ET4000's segment had cost a change of KVM's
-memory slots, some 1000 for a newly raised window. Before, a background window dragged by its title for less than 1.5 s was
+An X server moves the ET4000's 64K segment every few lines, some 1000 times for a newly raised window. Under KVM each move was a
+change of KVM's memory slots, which also drops the mappings of all guest memory. `/opt/qemu-museum-14` keeps one fixed slot on a
+second mapping of the video memory and moves only that mapping. `x11perf`, version 13 then 14, ms: 100x100 rectangle 3.3 and 0.21,
+500x500 rectangle 15.5 and 1.1, scroll 100x100 22.7 and 0.52, scroll 500x500 46 and 3.6, a character 0.0148 and 0.0036. The
+picture stays the same as the X server's own dump of it. Before, a background window dragged by its title for less than 1.5 s was
 raised but not moved, because mwm saw the press only after the release. Now 0.6 s is enough. A drag of 0.3 s still only raises
 it, as it did under TCG.
 

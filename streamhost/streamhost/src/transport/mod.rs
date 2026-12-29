@@ -130,6 +130,8 @@ pub async fn serve(
         ));
     }
 
+    crate::warpd_nudge::spawn(&cap, &cfg);
+
     // Held-key teardown reaper (key_state.rs), ONE per station like the pacer
     // above — see its module doc for why sessions get their OWN fresh
     // `KeyState` yet release through this one shared channel/task.

@@ -30,6 +30,13 @@ describe('the part of a picture that fills the glass', () => {
     expect(partOn('macosx', null)).toEqual([0, 0, 1, 1]);
   });
 
+  it('shows the Macintosh\'s own 512 by 342 dots, without the bars they are sent between', () => {
+    const [left, top, width, height] = partOn('macsys1', picture(1024, 768));
+    expect([left, width]).toEqual([0, 1]);
+    expect(top * 768).toBeCloseTo(42, 0);
+    expect((width * 1024) / (height * 768)).toBeCloseTo(512 / 342, 2);
+  });
+
   it('leaves the same narrow rim on all four sides of GEOS', () => {
     // The desktop in the station's picture of 768 by 544: columns 64 to 704, rows 70 to 470.
     const [left, top, width, height] = partOn('c64', picture(768, 544));
