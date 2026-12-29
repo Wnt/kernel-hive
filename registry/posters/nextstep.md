@@ -24,6 +24,6 @@ The same computer sent out the pages, as the world's first web server, so it had
 
 You needed a NeXT to run WorldWideWeb, and the company only ever sold about 50,000 computers. Most people first met the web as plain text on some other machine, where every link had a number, and one journalist called it "a way of finding information by typing numbers".
 
-The colour in this cube comes from a second board called the NeXTdimension, with a processor of its own, which sold for 3,995 dollars. What you're using is an imitation of a smaller model, the flat NeXTstation Color. It has the same main processor and the same number of dots on the screen.
+The cube on show gets its colour from an extra board called the NeXTdimension, which has a processor of its own and sold for 3,995 dollars. The computer you're using is an imitation of a smaller NeXT, the flat NeXTstation Color, with the same main processor.
 
-This copy of the browser dates from January 1992. A link opens in a new window, and if the window stays empty and says "Connecting...", the page can't be reached from here. OmniWeb, a browser from 1997, has more pages to show.
+This copy of the browser dates from January 1992. A link opens in a new window, and if the window stays empty and says "Connecting...", the page can't be reached from here. OmniWeb, a browser from 1997, can open more pages.

@@ -409,6 +409,30 @@ The Dock's last icon is Tim Berners-Lee's own browser: the `WorldWideWeb.app` of
 - To drag an icon into the Dock with `station-drive.py`, start with a few short
   moves after `down`; one long jump does not start the drag.
 
+## The cube with a NeXTdimension: tried 2026-12-29, not used
+
+The hall shows a NeXTcube with a NeXTdimension. The emulator can be one (`nMachineType = 1`, `bNBIC = TRUE`,
+`[Dimension] bEnabled0 = TRUE, nConsoleSlot = 2`, 16 MB banks, `ND_step1_v43.BIN`, `[Screen] nSingleModeSlot = 2`), and
+NeXTSTEP 3.3 boots on it from the same disk, in colour, on the NeXTdimension's screen. The shm export needs one more line:
+`fbshm_publish(dst, dst_pitch)` in `Screen_BlitDimension()`. The tablet lands at 0 px and the criu restore works.
+
+It is slower, so the station stays a NeXTstation Color. Both on the same two cores, nice 19, no network:
+
+| | NeXTstation Color | cube + NeXTdimension |
+|---|---|---|
+| Cold boot to the Workspace | 64 s | 97 to 100 s |
+| 20,000 turns of an awk loop | 5.4 and 7.6 s | 5.1 and 7.1 s |
+| 1,500 lines in Terminal | 7.2 to 8.8 s | 8.2 to 10.2 s |
+| Pictures a second while a window is dragged | 33 | 26 |
+| Busy threads | 2 | 3 (the i860 is one) |
+
+The third thread wants a core of its own, and two were all the test had, so with three the gap may close; the machine
+would still cost a core more for as long as someone uses it.
+
+**A bake straight after a cold boot fails** with `Can't lookup mount=… for fd=0 path=/dev/null` (seen here, network off, with
+the launcher as it is): the emulator holds a stdin and a log opened outside its mount namespace. In the clone, opening
+both again inside the jail, just before `setpriv`, cured it.
+
 ## 7. Standby
 
 `SH_IDLE_PAUSE_SECS=60` with `SH_IDLE_PAUSE_PIDFILE` and
