@@ -46,12 +46,12 @@
       "warpd_addr": null,
       "ssh_port": null,
       "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_login",
+      "exec_user": "root",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54255,
-      "notes": "Framebuffer console only: no exec channel. On the retronet (10.99.0.209, static) with a packet filter in the guest that lets no connection in. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "exec = serial_login: HP-UX's own login on the serial line, serial.sock (scripts/labctl.d/irisexec.py). On the retronet (10.99.0.209, static) with a packet filter in the guest that lets no connection in. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     }
   },
   "render": {

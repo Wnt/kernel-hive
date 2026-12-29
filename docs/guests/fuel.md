@@ -12,6 +12,7 @@ The museum's Fuel (Silicon Graphics, 2002): one MIPS R14000 at 500 MHz, 512 MB, 
 - Builders: `scripts/build-guests/tiles/fuel.sh`, `scripts/build-guests/emulators/build-iris-cross.sh` (Wnt/iris, branch
   `kernel-hive`, the commit `build-iris-native.sh` pins; snapshots of this binary: [Baking the golden](#baking-the-golden))
 - Login: `demos` without a password, logged in by itself. `root` has none either
+- Commands: `labctl exec fuel "<cmd>"` (`iris_serial`), over the getty on the console line, port 8882, the L1. Log out of the console before a `SAVEST`
 - State: open to visitors, `/os/fuel`. `/posters/fuel/desktop.webp` is the picture of the screen,
   `machine.webp` that of the whole machine
 - CPU: the launcher limits its own scope to two cores (`IRIS_CPU_QUOTA`); the daemon is outside that limit
