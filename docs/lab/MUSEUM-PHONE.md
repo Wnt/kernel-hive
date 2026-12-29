@@ -16,7 +16,7 @@ inside the box. Every line below was proven in both directions on a clone first.
 | a line of sound | `scripts/phone/soundmodem.py`, `faxend.py`, `pump.py`, `bell.py` |
 | phone books for the guests | `scripts/phone/phonebook.py` |
 | fax programs for UNIX and FreeDOS guests | `scripts/phone/kit/` |
-| tests | `python3 scripts/phone/test_exchange.py`, `test_ecm.py`, `test_memory.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
+| tests | `python3 scripts/phone/test_exchange.py`, `test_patch.py`, `test_ecm.py`, `test_memory.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
 | sockets | `com1.sock`, `com2.sock` in the station's own directory, made by its QEMU |
 | log | `journalctl -u kh-phone` (JSON lines: calls, AT commands, T.30 frames) |
 
