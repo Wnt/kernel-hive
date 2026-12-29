@@ -110,7 +110,7 @@ nohup kh-emu-run rhapsody -- "$QEMU" \
   -serial file:$D/serial.log \
   $LOADVM \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
-  -device kh-ramabs,chardev=ptr0,addr=0x00515dac,layout=point16le,width=1024,height=768,nudge-units=2,nudge-px=1,trace=${PTR_TRACE:-off} \
+  -device kh-ramabs,chardev=ptr0,addr=0x00515dac,layout=point16le,width=1024,height=768,nudge-units=2,nudge-px=1,settle-ms=100,trace=${PTR_TRACE:-off} \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &
