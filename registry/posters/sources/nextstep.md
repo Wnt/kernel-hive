@@ -10,3 +10,5 @@
 - Year 1994: Unigram-X no. 517, 12 December 1994, https://www.levenez.com/NeXTSTEP/magazine/Unigram-X-517-1994-12-12.pdf
 - Processor, memory, programs: docs/guests/nextstep.md
 - Caption: the picture itself
+- NeXTdimension 3,995 dollars: price list kept by Simson Garfinkel, https://simson.net/ref/NeXT/specifications.htm ; its own processor (Intel i860), needs a cube: NeXT's leaflet of 1992 (N6012)
+- 21-inch colour display 1120 x 832: NeXT's specifications, same site; the emulated machine is a NeXTstation Color at 1120 x 832: docs/guests/nextstep.md
