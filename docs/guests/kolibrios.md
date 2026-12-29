@@ -18,15 +18,17 @@ re-select the mode at the boot menu to recapture. NOTE: the live checkpoint scen
 a **clean auto-booted desktop** (taskbar clock on), not a TINYPAD-open surface
 as older notes below imply.
 
+## Network, NetSurf and ICQ (2026-12-29)
+
+The station is on the retronet: [`STATION-kolibrios.md`](../lab/retronet/STATION-kolibrios.md). It boots from the museum's own
+CD, `kolibri-retronet.iso`, and that page tells how the CD and the golden are made. The older notes below about TINYPAD, the
+user-mode network card and `live-rebake.sh` describe earlier goldens.
+
 ## Shortcuts to programs that are not on the CD (2026-12-23)
 
-App+ and the Game Center list programs that this English CD does not carry. In
-the golden's RAM disk a `;` stands before these lines, so that no icon does
-nothing: `FPlay` (it needs a file name), `Cubeline` and `Guide` in
-`/sys/settings/app_plus.ini`; `Dungeons`, `Klavisha` and `Millioneer` in
-`/sys/settings/games.ini`. A golden made from a cold boot needs the same edit:
-in the Shell `tinypad /sys/settings/app_plus.ini`, Ctrl+S, Alt+X; then
-`checkpoint-guard recapture kolibrios`.
+App+ and the Game Center list programs that this English CD does not carry: `FPlay` (it needs a file name), `Cubeline` and
+`Guide` in `app_plus.ini`; `Dungeons`, `Klavisha` and `Millioneer` in `games.ini`. A `;` stands before these lines, so
+that no icon does nothing. `make-cd.sh` puts it there.
 
 ## Clean rebuild trial (2026-07-14)
 
