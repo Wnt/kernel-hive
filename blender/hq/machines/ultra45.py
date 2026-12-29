@@ -1,5 +1,5 @@
-"""Sun Ultra 45 (2006, UltraSPARC IIIi) with the desk mates it was sold with: the 24.1-inch LCD X7197A and the Type 7
-keyboard and mouse, imported unchanged from the Ultra 20's shared drawing.
+"""Sun Ultra 45 (2006, UltraSPARC IIIi) with the Type 7 keyboard and mouse, imported unchanged from the Ultra 20's shared drawing.
+The display beside it is a model of its own, mon_x7203a: the 24.1-inch LCD X7203A of August 2006.
 
 MEASURED  tower 445 x 205 x 569.15 mm; with the stabilizer turned out 462.10 high, 274.78 wide, 580.19 deep (Service and
           Diagnostics Manual 819-1892-12, table B-1 and figures B-1, B-2).
@@ -23,6 +23,7 @@ import ultra
 import ultra_art
 import ultra_ports as ports
 from machines import merge, paint, place
+from machines import mon_x7203a as display
 from machines import ultra45_art as drawn
 from machines import ultra45_case as case
 from machines import ultra45_live as live
@@ -84,7 +85,8 @@ def cables(m, arts):
     back = AT[1] + case.B
     ux, uy, uz = spot(60.4, rear.PLATE, 266.3)
     vx, vy, vz = spot(48.1, rear.CARDS, 85.0)
-    kx, my, sx = AT_KEYS[0], AT_MOUSE[0], AT_MON[0]
+    kx, my = AT_KEYS[0], AT_MOUSE[0]
+    hx, hy, hz = (p + q for p, q in zip(display.hd15(), AT_MON, strict=True))
     out = [
         geo.tube("kcable", [(kx - 166, -176, 5), (kx - 166, -150, 3.2), (kx - 200, -112, 3.2), (-164, -40, 3.2), (-172, 120, 3.2),
                             (-176, back + 20, 3.2), (-186, back + 66, 12), (-206, back + 84, 70), (ux + 8, back + 82, uz - 50),
@@ -92,13 +94,15 @@ def cables(m, arts):
         geo.tube("mcable", [(my + 5, -201, 10), (my + 8, -186, 6), (my - 4, -156, 2.2), (my - 60, -122, 2.2), (my - 160, -112, 2.2),
                             (kx + 88, -84, 2.2), (kx + 52, -72, 7), (kx + 46, -88, 14.6), (kx + 46, -117, 15.3)],
                  1.9, m["cable"], 6, 4),
-        geo.tube("vcable", [(sx + 124, 50, 134), (sx + 120, 66, 118), (sx + 108, 110, 30), (sx + 60, 190, 4.2), (0, back + 14, 4.2),
+        geo.tube("vcable", [(hx, hy - 1, hz - 56), (hx, hy + 1, hz - 84), (hx + 4, hy + 34, 66), (hx + 2, 170, 14), (hx - 26, 206, 4.2), (0, back + 14, 4.2),
                             (-110, back + 60, 4.2), (-176, back + 92, 14), (-222, back + 96, 56), (vx + 10, back + 76, vz - 2),
                             (vx, vy + 72, vz), (vx, vy + 58, vz)], 4.0, m["cable"], 9, 4),
     ]  # fmt: skip
     for ob in ports.usb_plug(m, arts, 2.4):
         out.append(geo.move(geo.move(ob, rot=(0, 90, 0)), (ux, uy + 0.6, uz)))
     out += place(rear.plug(m), (vx, vy + 5.0, vz))
+    for ob in rear.plug(m):  # and its other end, up into the display's recess
+        out.append(geo.move(ob, (hx, hy, hz - 5.0), (-90 + ultra.TILT, 0, 0)))
     for ob in ports.usb_plug(m, arts, 1.9):
         out.append(geo.move(ob, (kx + ultra.KPORT, -162.4, 15.3)))
     return out
@@ -130,11 +134,8 @@ def build(a, arts):
         "panel_media": door(case.media(t, own, drawn.FRONT), (0, case.F, 405), 3, move=tuple(-55 * q for q in along)),
         "panel_supply": door(rear.supply(t, own), (0, case.B, 33), 3, move=tuple(60 * q for q in along)),
     }
-    mon, glass = ultra.monitor(m, arts)
-    place([*mon, glass], AT_MON)
     keys = place(ultra.keyboard(m, arts), AT_KEYS)
     mouse = place(ultra.mouse(m, arts), AT_MOUSE, -6)
-    merge(mon, [(m["tube"], m["dark"]), (m["neck"], m["shell"]), (m["silver"], m["steel"])])
     merge(keys, [(m["steel"], m["kcase"])])
     merge(mouse, [(m["black"], m["dark"]), (m["cable"], m["mlight"])])
 
@@ -142,18 +143,17 @@ def build(a, arts):
     merge(wires, [(m["steel"], m["cable"])])  # the plugs' shells are inside their sockets
 
     def far():
-        return [*tilt(case.far(t, rear.ell(1.5, 1.5, r=0.5))), *place(case.far_foot(t, lean), AT), *place(ultra.far_monitor(m), AT_MON),
+        return [*tilt(case.far(t, rear.ell(1.5, 1.5, r=0.5))), *place(case.far_foot(t, lean), AT),
                 *place(ultra.far_keyboard(m), AT_KEYS), *place(ultra.far_mouse(m), AT_MOUSE, -6)]  # fmt: skip
 
     lo, hi = (-80, case.F + 80, 80), (98, case.B - 48, 415)
-    groups = {"system": tower, "monitor": mon, "keyboard": keys, "mouse": mouse, "cables": wires}
+    groups = {"system": tower, "keyboard": keys, "mouse": mouse, "cables": wires}
     seen = groups | {
         "system": tower + [ob for d in doors.values() for ob in d["parts"]]
     }  # the front's module slides out
     return {
         "groups": groups,
         "controls": gather(seen, live.TABLE),
-        "glass": glass,
         "ground": paint(t["silver"]),
         "far": far,
         "far_size": 2048,
