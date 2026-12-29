@@ -1,0 +1,138 @@
+{
+ "name": "Keyboard, mouse and leads of the RS/6000 S80 console",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    2.2,
+    1.4,
+    1.4
+   ],
+   [
+    1.63,
+    0.7,
+    0.2
+   ],
+   34,
+   1400,
+   1000
+  ],
+  "johdot": [
+   [
+    2.4,
+    1.4,
+    -2.4
+   ],
+   [
+    1.1,
+    0.3,
+    -0.4
+   ],
+   36,
+   1400,
+   1000
+  ],
+  "nappaimisto": [
+   [
+    1.62,
+    1.15,
+    0.95
+   ],
+   [
+    1.62,
+    0.74,
+    0.36
+   ],
+   30,
+   1600,
+   1000
+  ],
+  "hiiri": [
+   [
+    2.1,
+    0.95,
+    0.75
+   ],
+   [
+    1.9,
+    0.74,
+    0.36
+   ],
+   22,
+   1300,
+   1000
+  ],
+  "ref_kuva": [
+   [
+    1.75,
+    1.12,
+    1.55
+   ],
+   [
+    1.68,
+    0.74,
+    0.36
+   ],
+   20,
+   1600,
+   800
+  ],
+  "hiiri_edesta": [
+   [
+    1.86,
+    1.0,
+    0.02
+   ],
+   [
+    1.905,
+    0.735,
+    0.38
+   ],
+   14,
+   1300,
+   1000
+  ]
+ },
+ "page": {
+  "maker_year": "IBM, 1999",
+  "intro": "IBM's black 101-key keyboard with palm rest and its black three-button mouse, with their leads and that of the display to the first I/O rack.",
+  "dims": [
+   [
+    "Keyboard",
+    "452 mm wide; the case and key plan IBM also used for the PC 300PL, without the Windows keys, after IBM's photos of RS/6000 sets of 1998 to 2000"
+   ],
+   [
+    "Estimates",
+    "Section of the palm rest, heights, the middle button of the mouse and its size, the way of the leads"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     2.2,
+     1.4,
+     1.4
+    ],
+    [
+     1.63,
+     0.7,
+     0.2
+    ]
+   ],
+   [
+    "Keyboard",
+    [
+     1.62,
+     1.15,
+     0.95
+    ],
+    [
+     1.62,
+     0.74,
+     0.36
+    ]
+   ]
+  ]
+ }
+}
