@@ -1608,7 +1608,7 @@ emit octane \
   --aux-file "$T/octane/rn-wire.py" --env-append-file \
   "$T/octane/station.env.fixture"
 
-# fuel — SGI Fuel (2002) with IRIX 6.5.30, contained: Iris with the museum's Fuel patches.
+# fuel — SGI Fuel (2002) with IRIX 6.5.30, contained: Iris from the museum's kernel-hive branch.
 emit fuel \
   --tile fuel --udp 54238 --x11 --x11-display :238 --capture shm --shm-path \
   /data/vms/streamhost/stations/fuel/run/fb.shm --pointer abs \
