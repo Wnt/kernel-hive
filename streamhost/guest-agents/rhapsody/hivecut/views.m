@@ -164,6 +164,13 @@ const unsigned char *title_mask(const Clip *c)
     return YES;
 }
 
+- (void)dealloc
+{
+    [rep release];
+    free(small);
+    [super dealloc];
+}
+
 - (void)render
 {
     int x, y, k, row = CW * 6;

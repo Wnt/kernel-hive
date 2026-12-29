@@ -1,9 +1,0 @@
-{
-    NSExecutable = HiveCut;
-    NSIcon = "HiveCut.tiff";
-    NSPrincipalClass = NSApplication;
-    NSHumanReadableShortVersion = "1.0";
-    NSExtensions = {
-        hivecut = {NSIcon = "HiveCut.tiff"; };
-    };
-}

@@ -1,0 +1,8 @@
+# HiveCut decodes video, so it needs the better optimizer.
+OPTIMIZE_BUILD_CFLAGS = -O2
+
+# What to compile again when a header changes.
+O = $(OFILE_DIR)
+$(O)/main.i386.o $(O)/timeline.i386.o $(O)/views.i386.o $(O)/player.i386.o: app.h edit.h movie.h
+$(O)/edit.i386.o $(O)/movie.i386.o: edit.h movie.h cinepak.h
+$(O)/cinepak.i386.o: cinepak.h
