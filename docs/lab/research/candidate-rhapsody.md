@@ -1,5 +1,9 @@
 # Candidate: Rhapsody 5.1 for Intel (Mac OS X Server 1.x era)
 
+> **Status 2026-12-29: LIVE as station `rhapsody`.** Current facts are in
+> [`docs/guests/rhapsody.md`](../../guests/rhapsody.md). What follows is the research
+> from before it was built, and its own status lines are from that time.
+
 **Status (2026-08-18): IN BRING-UP — station `rhapsody`, dark-launched at
 `/os/rhapsody`.** Media sourced and hashed, the installer boots on this box's
 QEMU, the one real blocker (a guest PIC race that stock QEMU makes constant) is

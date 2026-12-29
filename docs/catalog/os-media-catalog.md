@@ -1,9 +1,12 @@
 # Kernel Hive — verified install-media & boot-recipe catalog
 
+> **The living list is on GitHub: the [`wishlist` label](https://github.com/Wnt/kernel-hive/issues?q=is%3Aissue+is%3Aopen+label%3Awishlist).** One
+> ticket per system or machine that the museum lacks. This document stays the
+> place for media and boot recipes.
+
 A **verified installation-media + boot-recipe catalog** for candidate operating
 systems that could join the OS gallery. The current roster is registry-derived;
-`python3 scripts/stations-registry.py count` currently reports **92 lineup entries:
-90 production streamhost tiles and 2 showcase posters**. For each candidate OS it records
+`python3 scripts/stations-registry.py count` reports it. For each candidate OS it records
 **where the install media lives**, its **licensing posture**, the **format**,
 whether a **ROM** is needed, an approximate **size**, an **effort/feasibility/
 museum-value** score, the exact **boot recipe** (QEMU flags or emulator command),
@@ -130,6 +133,10 @@ shared base `/data/vms/bridge/bridge-base.qcow2` already ships VICE `x64sc` +
 ---
 
 ## Ranked build order — what to build next
+
+> Written in the summer of 2026. What is still missing has a ticket under the
+> [`wishlist` label](https://github.com/Wnt/kernel-hive/issues?q=is%3Aissue+is%3Aopen+label%3Awishlist);
+> what each row became is under [Coverage](#coverage-vs-the-current-registry-lineup).
 
 Synthesized from the family `topPicks` + `feasibility`/`effort`/`museumValue`.
 MV = museum value (1–5).
@@ -560,24 +567,33 @@ Notable recipe / gotchas (station `chokanji`, LIVE):
 
 ## Coverage vs the current registry lineup
 
-The registry is now 92 lineup entries: 90 production streamhost tiles and 2
-showcase posters (macOS, RISC OS — both static, no live guest). Most of the
+Two entries are showcase posters (macOS, RISC OS 5 — both static, no live guest).
+Most of the
 BSD/UNIX/DOS-GUI/classic-Mac/NT/home-computer/minicomputer candidates this
 catalog originally scoped are built; run
 `python3 scripts/stations-registry.py count` for the live count instead of
 trusting a number in this doc.
 
-Remaining gaps this catalog identified and has not yet filled:
-- **No pre-CDE non-Solaris commercial UNIX beyond what shipped** → UnixWare/SCO
+Gaps this catalog identified, with their status on 2026-12-29:
+- **No pre-CDE non-Solaris commercial UNIX beyond what shipped** → UnixWare/SCO, [#90](https://github.com/Wnt/kernel-hive/issues/90)
   (HP-UX, SunOS 4.1.4 and IRIX all shipped as `hpuxvue`, `sunos414`, `irix`).
-- **No TV/watch OS** → LibreELEC, Pebble, Android TV.
-- **No pre-iPhone smartphone era** → Symbian S60, BlackBerry 10/pre-10, Palm OS,
-  Windows Mobile/CE, webOS, MeeGo/Maemo.
-- **No mainframe / minicomputer / teletype wing** → MVS 3.8j (3270), Multics,
-  TOPS-20, ITS, Research UNIX v6/v7, CP/M-80 (Altair). (PDP-11 2.11BSD shipped
-  as `pdp11`; these six do not.)
-- **No FM Towns, Magic Cap, DESQview/X** — see the backlog table in
-  `docs/lab/ADD-NEW-OS-PLAYBOOK.md` §1 for the current unbuilt candidate list.
+- **No TV/watch OS** → LibreELEC [#103](https://github.com/Wnt/kernel-hive/issues/103), Pebble [#100](https://github.com/Wnt/kernel-hive/issues/100), AsteroidOS
+  [#107](https://github.com/Wnt/kernel-hive/issues/107).
+- **Handhelds and telephones**: Palm OS (`palmos`) and Symbian Series 80
+  (`nokia9300`) are live. Open: Symbian S60 [#53](https://github.com/Wnt/kernel-hive/issues/53), BlackBerry 10 [#101](https://github.com/Wnt/kernel-hive/issues/101),
+  Windows CE [#106](https://github.com/Wnt/kernel-hive/issues/106), webOS [#58](https://github.com/Wnt/kernel-hive/issues/58), MeeGo [#102](https://github.com/Wnt/kernel-hive/issues/102), Maemo
+  [#105](https://github.com/Wnt/kernel-hive/issues/105), Firefox OS [#104](https://github.com/Wnt/kernel-hive/issues/104).
+- **Mainframes and minicomputers**: `mvs38`, `multics`, `its`, `pdp11` and
+  `cpm22` are live. Open: TOPS-20 [#97](https://github.com/Wnt/kernel-hive/issues/97), Research UNIX V7 [#98](https://github.com/Wnt/kernel-hive/issues/98),
+  the Altair 8800 [#108](https://github.com/Wnt/kernel-hive/issues/108).
+- **Desktops**: FM Towns (`fmtowns`) and Magic Cap (`magiccap`, `datarover`) are
+  live. Open: DESQview/X [#91](https://github.com/Wnt/kernel-hive/issues/91), OpenGEM [#89](https://github.com/Wnt/kernel-hive/issues/89), Syllable
+  [#88](https://github.com/Wnt/kernel-hive/issues/88), A2/Bluebottle [#132](https://github.com/Wnt/kernel-hive/issues/132), Inferno [#99](https://github.com/Wnt/kernel-hive/issues/99).
+- **Left without a ticket on purpose**: Android TV, webOS TV, Tizen, Wear OS and
+  Fire OS (Android and Linux variants of what is here), Ubuntu Touch and Openmoko
+  (`postmarketos` covers them), BlackBerry before 10 and Windows Mobile (only
+  inside a simulator on Windows), CP/M-86, modern FreeBSD and NetBSD, Mac OS 7.1,
+  AIX 7.2 (no graphics), and everything under Parked and Dead-ends.
 
 Deliberate "original vs recreation" pairings (add only intentionally): BeOS↔Haiku,
 Inferno/serial-UNIX↔9front, A2↔(book Project Oberon RISC5), BB10↔QNX,
