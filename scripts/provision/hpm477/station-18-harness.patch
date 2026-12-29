@@ -1,0 +1,73 @@
+--- a/hw-emu/harness/live/jobtap.py
++++ b/hw-emu/harness/live/jobtap.py
+@@ -835,6 +835,7 @@
+         self.activity = 0.0
+         self.idle_since = None
+         self.status, self.copying_at, self.polled_at = None, None, 0.0
++        self.copy_due = False           # a copy has begun and has no line in the printer's log yet
+         self.skip_existing = True       # at the baseline the pages already out belong to nobody
+         self.rebased = 0
+         self.dirty = False
+@@ -926,12 +927,18 @@
+         self.dirty = True
+ 
+     # -- the printer's log ----------------------------------------------------------------------------------
++    def copy_started(self, now):
++        """A copy was begun from outside the panel: the next line without a sender is its."""
++        self.copying_at, self.copy_due = now, True
++
+     def log(self, entries, now, status=None):
+         """A reading of the printer's log (entries, oldest first; None: no answer) and of its status."""
+         if status:
+-            self.status = status
+             if status == 'copying':
++                if self.status != 'copying':
++                    self.copy_due = True
+                 self.copying_at = now
++            self.status = status
+         if entries is None:
+             return
+         self.polled_at = now
+@@ -1016,7 +1023,9 @@
+             if hit:
+                 hit[0]['match'] = 'the job name'
+                 return hit[0]
+-        elif self.copying_at is not None and now - self.copying_at < 45.0 and self.status != 'processing':
++        elif self.copying_at is not None and now - self.copying_at < 45.0 and self.status != 'processing' \
++                and (self.copy_due or not rest):    # a copy that has its line leaves the next one to a job that waits
++            self.copy_due = False
+             return self._new_job(now, source='copy')
+         plain = [j for j in rest if bool(j.get('pjl_name')) == bool(e['job'])] or rest
+         if plain:
+--- a/hw-emu/harness/live/ui/frontend.py
++++ b/hw-emu/harness/live/ui/frontend.py
+@@ -1349,7 +1349,7 @@
+         t0 = time.monotonic()
+         if self.book is not None:
+             with self.book_lock:
+-                self.book.copying_at = time.time()      # the next job without a sender is this copy
++                self.book.copy_started(time.time())     # the next job without a sender is this copy
+         try:
+             while self.snmp_s and time.monotonic() - t0 < 180:      # as _scan: the panel ignores taps during a job
+                 if (self.status or {}).get('console') == 'Ready':
+--- a/hw-emu/harness/tests_lib/test_station.py
++++ b/hw-emu/harness/tests_lib/test_station.py
+@@ -1270,6 +1270,18 @@
+         self.assertEqual(b.of_page(2)['source'], 'local')
+         self.assertEqual([j['id'] for j in b.jobs], [1, 2])
+ 
++    def test_a_print_job_that_comes_during_a_copy(self):
++        b = jobtap.JobBook()
++        b.log([], 0.0, 'ready')
++        b.pages([], 0.0)
++        b.log([], 10.0, 'copying')
++        b.wire([wjob(1, 'raw', 12.0, 20.0)], 20.0)
++        b.log([line(1)], 21.0, 'copying')               # the copy's line; the status stays for a while
++        b.log([line(1)], 24.0, 'copying')
++        b.log([line(1), line(1)], 30.0, 'printing')     # and 9 s later the line of the job
++        b.pages([prec(1, 0), prec(2, 1)], 31.0)
++        self.assertEqual([b.of_page(n)['source'] for n in (1, 2)], ['copy', 'network'])
++
+     def test_waits_for_a_page_that_is_still_converted(self):
+         b = jobtap.JobBook()
+         b.log([], 0.0)

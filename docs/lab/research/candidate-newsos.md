@@ -1,5 +1,10 @@
 # Candidate: Sony NEWS-OS on a NEWS workstation (MAME `nws5000x`)
 
+> **Status 2026-12-29: LIVE as station `newsos`.** Current facts are in
+> [`docs/guests/newsos.md`](../../guests/newsos.md). What follows is the research
+> from before it was built, and its own status lines are from that time.
+> What shipped is NEWS-OS 4.1R on a Sony NEWS laptop, not the machine planned here.
+
 **Target: NEWS-OS 4.2.1aRD on `nws5000x` (MIPS R4400, APbus) under MAME
 0.250.** Tier 3, host-native, ROM required. The driver has no local
 framebuffer, so capture is planned around an Xvfb-hosted X server the guest

@@ -49,7 +49,7 @@ latency.**
   for shared-memory scanout, control-socket input, savestates and the device models
   these machines needed — see [Emulator forks](#emulator-forks).
 - **A private 1990s internet.** Period browsers reach an archived 1998 web;
-  ICQ, AIM and IRC connect the machines to each other and to a chatbot. No
+  ICQ and AIM connect the machines to each other and to a chatbot. No
   route to today. ([`docs/lab/RETRONET-BRIEF.md`](docs/lab/RETRONET-BRIEF.md))
 - **No account needed.** Open the page and use the machines. There is nothing to
   sign up for. ([`docs/PUBLIC-GALLERY.md`](docs/PUBLIC-GALLERY.md))

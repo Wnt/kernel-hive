@@ -47,6 +47,7 @@ was re-frozen halfway through and never saw it".
 
 from __future__ import annotations
 
+import atexit
 import os
 import threading
 import time
@@ -58,6 +59,20 @@ LEASE_DIR = os.environ.get("SH_WAKE_LEASE_DIR", "/run/streamhost/wake")
 
 # Must be comfortably under LEASE_TTL in streamhost/streamhost/src/idle.rs (90 s).
 REFRESH_SECS = 20.0
+
+# How long the daemon counts a touch: LEASE_TTL in idle.rs.
+LEASE_TTL = 90.0
+
+# How long a machine stays awake after a finished command (`WakeLease.release`).
+# The daemon pauses at its next tick once the lease is over, so this is all the
+# time there is for "type, wait a moment, take a picture". Longer than
+# REFRESH_SECS, so another driver's next touch always comes in time.
+TAIL_SECS = 30.0
+
+# This process's latest touch of each lease file, and the latest one it found
+# there from somebody else. The file holds one mtime, so our touch hides theirs.
+_OURS: dict[str, int] = {}
+_THEIRS: dict[str, int] = {}
 
 
 class GuestPaused(RuntimeError):
@@ -105,8 +120,12 @@ def touch_lease(station: str) -> bool:
     path = lease_path(station)
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        found = os.stat(path).st_mtime_ns if os.path.exists(path) else None
+        if found is not None and found != _OURS.get(path):
+            _THEIRS[path] = found
         with open(path, "a"):
             os.utime(path, None)
+        _OURS[path] = os.stat(path).st_mtime_ns
         return True
     except OSError:
         return False
@@ -142,6 +161,25 @@ class WakeLease:
         self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=1)
+
+    def release(self) -> None:
+        """Stop, and let the machine sleep after ``TAIL_SECS`` instead of the full TTL.
+
+        Only our own mark is shortened. If somebody else touched the file after
+        us it is theirs now and stays; if they did before us, their time is put
+        back, so they keep the 90 s they asked for.
+        """
+        self.__exit__()
+        if not self.held:
+            return
+        path = lease_path(self.station)
+        tail = time.time_ns() - int((LEASE_TTL - TAIL_SECS) * 1e9)
+        try:
+            if os.stat(path).st_mtime_ns == _OURS.get(path):
+                mtime = min(max(tail, _THEIRS.get(path, 0)), _OURS[path])
+                os.utime(path, ns=(mtime, mtime))
+        except OSError:
+            pass  # it expires on its own
 
 
 def is_running(execute) -> bool:
@@ -210,7 +248,8 @@ def hold_lease(station: str) -> WakeLease:
     ``with`` block around every path is churn for no benefit — while the thing
     that matters, "do not re-freeze the guest until this command is finished",
     is exactly process lifetime. The refresher is a daemon thread, so it dies
-    with the process and the lease then expires on its own.
+    with the process. A normal exit releases the lease (`WakeLease.release`);
+    after a kill it expires on its own.
 
     Idempotent per station: a second call returns the lease already held.
     """
@@ -218,5 +257,6 @@ def hold_lease(station: str) -> WakeLease:
     if lease is None:
         lease = WakeLease(station)
         lease.__enter__()
+        atexit.register(lease.release)
         _HELD[station] = lease
     return lease

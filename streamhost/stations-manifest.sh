@@ -808,8 +808,7 @@ emit star \
 
 # daybreak (VMID 239) — Dwarf/Draco (Java, OpenJDK 17) -> Xerox 6085 "Daybreak"
 #   -> ViewPoint 2.0.5, logged in. ssh 5849. Silent exhibit (no Xerox sound
-#   hardware in Dwarf). Fixture stanza pins SH_IDLE_PAUSE_SECS=0 (never
-#   QMP-freeze the kiosk out from under the watcher) and a 400 ms key hold.
+#   hardware in Dwarf). Fixture stanza pins a 400 ms key hold.
 emit daybreak \
   --tile daybreak --vmid 239 --udp 54139 --pointer abs --cursor-scale 1.0 \
   --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 60 --launcher-file \

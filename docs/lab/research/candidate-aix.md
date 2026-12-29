@@ -1,5 +1,9 @@
 # Candidate: AIX on an emulated PowerPC RS/6000
 
+> **Status 2026-12-29: LIVE as station `aix432`.** Current facts are in
+> [`docs/guests/aix432.md`](../../guests/aix432.md). What follows is the research
+> from before it was built, and its own status lines are from that time.
+
 **Target: IBM AIX 4.3 on `qemu-system-ppc -M 40p`, with a native framebuffer.**
 Tier 1, direct framebuffer capture, firmware ROM required. The station id is
 `aix432`.
