@@ -1,34 +1,30 @@
 // ============================================================================
-//  STATION SEARCH — the grid's client-side filter
+//  STATION SEARCH — one matcher for every "find a machine" field: the hall's
+//  list, the 2D grid's filter and the admin's list of machines
 //  ---------------------------------------------------------------------------
-//  Four rules, and the reason it feels right is that the first two apply to
-//  BOTH sides of the comparison:
+//  1. TERMS, not strings. Text becomes runs of letters and runs of digits, cut
+//     also where a name changes case: "Windows 3.11" -> windows,3,11 and
+//     "FreeBSD" -> free,bsd. A term is matched from its start, so `bsd` finds
+//     FreeBSD, but `in` does not find Windows.
+//  2. A TYPED WORD MAY COVER SEVERAL TERMS IN A ROW, a piece from the start of
+//     each: `win2` is win|2 in "Windows 2000", `redhat` is red|hat, `win311`
+//     is win|3|11. It has to be one run in ONE field. Taken apart and looked
+//     up freely, `c64` would find anything with a c-word and 64 KB of memory.
+//  3. AND across the typed words, OR inside one word's aliases. An alias
+//     (searchAliases.ts) ADDS to what the word finds by itself, and it already
+//     counts while it is being typed. Between them these make the list shrink
+//     as one types: `win2k` finds nothing that `win2` did not.
+//  4. EVERYTHING THAT MATCHES IS SHOWN, best first (rankOf). A good match never
+//     hides the others: the hall used to stop at machines with the word in
+//     their name, so `solaris` found one machine of seven.
+//  5. A BARE NUMBER is a version or a year, so it is looked up only where those
+//     live. Otherwise `3` also finds the 3.5 MHz Z80 in an `arch` string. From
+//     four digits on it may also be a processor (`6502`, `68000`), in full.
 //
-//  1. TERMS, not strings. Text becomes runs of letters and runs of digits, so
-//     "Windows 3.11", "win3.11" and "windows 3 11" all reduce to the same
-//     terms. Splitting at the letter/digit boundary is what makes `win2000`,
-//     `nt4`, `win31` and `98se` work without a single alias entry.
-//  2. PREFIX per term, never substring. Substring search makes `3` match
-//     "Windows 3.11", "NT 3.51", "Mac OS 7.5.3" and "A/UX 3.0.1" at once — the
-//     `3` inside "7.5.3" is not what anybody meant, and a filter that behaves
-//     that way reads as broken. A term prefix keeps `3` to the machines whose
-//     version starts with 3, and still lets `win` reach "Windows".
-//  3. AND across what was typed, OR inside one word's aliases. Every
-//     whitespace-separated chunk must match; a chunk the alias table knows
-//     (searchAliases.ts) matches if ANY of its phrases does.
-//  4. A BARE NUMBER is a version or a year, so it is looked up only in the
-//     fields that carry versions and years. Otherwise `3` also finds the
-//     3.5 MHz Z80 in an `arch` string and the "OmniWeb 3" in an app list, and
-//     `2000` finds every station in the 2000s.
-//
-//  The searchable text is assembled from the registry-derived manifest fields
-//  only — no station fact is re-typed here. The two free-prose fields are
-//  deliberately left out: `notes` is the operator's technical note (kiosk
-//  distro, capture backend, MAME driver) and made half the fleet answer to
-//  `linux`; `blurb` is curator prose thick with cross-references, and made
-//  `windows 2000` match Windows XP. What is left is identity plus the curated
-//  period-software lists, so `solitaire`, `netscape` and `workbench` still find
-//  their machines without dragging the rest of the collection along.
+//  The searchable text comes from the registry-derived manifest fields only.
+//  Two free-prose fields are deliberately left out: `notes` is the operator's
+//  technical note and made half the fleet answer to `linux`; `blurb` is curator
+//  prose thick with cross-references, and made `windows 2000` match Windows XP.
 // ============================================================================
 
 import { SEARCH_ALIASES } from './searchAliases';
@@ -45,94 +41,142 @@ export interface SearchableStation {
   periodBrowser?: string;
   eraSoftware?: readonly string[];
   iconicApps?: readonly string[];
+  /** The computer it stands on in the hall, where that is known. */
+  hardware?: string;
 }
 
-/** One station's searchable terms, in the two pools rule 4 distinguishes. */
-export interface StationTerms {
-  /** Where a version or a year can legitimately live: name, lineage, year, label. */
-  readonly versions: readonly string[];
-  /** Those plus arch and the curated software lists — everything else. */
-  readonly all: readonly string[];
+interface Term {
+  readonly text: string;
+  /** Joined to the one before by a point, as the 11 of 3.11 is. */
+  readonly pointed: boolean;
 }
 
-/** All terms must prefix-match. */
+/** One text of a station, and how much finding a word in it says. */
+interface Field {
+  readonly terms: readonly Term[];
+  /** The station itself: its names and what it runs. Then its family, then its insides. */
+  readonly rank: number;
+  readonly kind: 'name' | 'lineage' | 'inside';
+}
+export type StationTerms = readonly Field[];
+
+/** What was typed between two punctuation marks. Each begins a term of its own. */
 type Phrase = readonly string[];
-/** Any phrase may match — one typed word, or whatever it is an alias for. */
-type Chunk = readonly Phrase[];
+/** `floor` is the best it can count for. What an alias stands for has to be there in whole words. */
+interface Choice { readonly phrase: Phrase; readonly floor: number; readonly alias?: boolean }
+/** Any choice may match — one typed word, or whatever it is an alias for. */
+type Chunk = readonly Choice[];
 /** Every chunk must match. An empty query is an empty list: everything matches. */
 export type StationQuery = readonly Chunk[];
 
-const DIGITS = /^[0-9]+$/;
+const NAME = 1;
+const RUNS = 2;
+const LINEAGE = 3;
+const INSIDE = 4;
 
-function fold(text: string): string {
-  return text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+const DIGITS = /^\p{Nd}+$/u;
+const plain = (text: string) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+
+function termsOf(text: string): Term[] {
+  const cut = plain(text).replace(/(\p{Ll})(?=\p{Lu})/gu, '$1 ');
+  return [...cut.matchAll(/\p{L}+|\p{Nd}+/gu)].map((found) => ({
+    text: found[0].toLowerCase(),
+    pointed: /\p{Nd}\.$/u.test(cut.slice(0, found.index)),
+  }));
 }
 
 /** Lowercase runs of letters / runs of digits. "Windows 3.11" -> windows,3,11. */
-export function terms(text: string): string[] {
-  return fold(text).match(/[a-z]+|[0-9]+/g) ?? [];
-}
+export const terms = (text: string): string[] => termsOf(text).map((term) => term.text);
 
 /** How a typed word is looked up in SEARCH_ALIASES: folded, alphanumerics only. */
 export function aliasKey(word: string): string {
-  return fold(word).replace(/[^a-z0-9]+/g, '');
+  return plain(word).toLowerCase().replace(/[^\p{L}\p{Nd}]+/gu, '');
 }
 
-const ALIASES = new Map(Object.entries(SEARCH_ALIASES));
+const ALIASES = Object.entries(SEARCH_ALIASES);
 
-/** What a known shorthand stands for. */
-export function aliasOf(word: string): readonly string[] | undefined {
-  return ALIASES.get(aliasKey(word));
-}
-
-function sortedTerms(...text: string[]): string[] {
-  return [...new Set(terms(text.join(' ')))].sort();
-}
-
-/** The term pools a station is matched against. */
+/** The texts a station is found by. */
 export function stationTerms(vm: SearchableStation): StationTerms {
-  const versions = sortedTerms(
-    vm.id,
-    vm.displayName,
-    String(vm.year),
-    vm.lineage,
-    vm.eraLabel ?? '',
-  );
-  const all = [...new Set([...versions, ...terms([
-    vm.arch,
-    vm.periodBrowser ?? '',
-    (vm.eraSoftware ?? []).join(' '),
-    (vm.iconicApps ?? []).join(' '),
-  ].join(' '))])].sort();
-  return { versions, all };
+  const field = (rank: number, kind: Field['kind']) => (text: string): Field => ({ terms: termsOf(text), rank, kind });
+  return [
+    ...[vm.displayName, vm.id, vm.hardware ?? ''].map(field(NAME, 'name')),
+    ...[String(vm.year), vm.eraLabel ?? ''].map(field(RUNS, 'name')),
+    field(LINEAGE, 'lineage')(vm.lineage),
+    ...[vm.arch, vm.periodBrowser ?? '', ...vm.eraSoftware ?? [], ...vm.iconicApps ?? []].map(field(INSIDE, 'inside')),
+  ].filter((one) => one.terms.length);
 }
+
+const phraseOf = (text: string): Phrase => plain(text).toLowerCase().match(/[\p{L}\p{Nd}]+/gu) ?? [];
 
 /** Parse what was typed into chunks of alternative phrases. */
 export function parseQuery(query: string): StationQuery {
-  const chunks: Chunk[] = [];
-  for (const word of query.split(/\s+/)) {
-    if (!word) continue;
-    // An alias REPLACES the word rather than widening it. "w2k" spelled out
-    // term by term is w/2/k, three prefixes that reach half the collection; the
-    // table already lists the literal spelling wherever it should still count
-    // (`dos` keeps 'dos', `unix` keeps 'unix'), so a shorthand means exactly
-    // what the table says it means and nothing more.
-    const phrases: Phrase[] = [];
-    for (const expansion of aliasOf(word) ?? [word]) {
-      const phrase = terms(expansion);
-      if (phrase.length > 0) phrases.push(phrase);
-    }
-    if (phrases.length > 0) chunks.push(phrases);
-  }
-  return chunks;
+  return query.split(/\s+/).map((word) => {
+    const key = aliasKey(word);
+    // One letter begins too many of them.
+    const meant = ALIASES.filter(([alias]) => alias === key || (key.length > 1 && alias.startsWith(key)));
+    return [
+      { phrase: phraseOf(word), floor: 0 },
+      ...meant.flatMap(([alias, phrases]) => phrases.map((text) => (
+        // One that is still being typed is a guess.
+        { phrase: phraseOf(text), floor: alias === key ? NAME : LINEAGE, alias: true }))),
+    ].filter(({ phrase }) => phrase.length);
+  }).filter((chunk) => chunk.length);
 }
 
-/** Does this station's term pools satisfy the parsed query? */
-export function matchesQuery(station: StationTerms, query: StationQuery): boolean {
-  return query.every((chunk) => chunk.some(
-    (phrase) => phrase.every((term) => {
-      const pool = DIGITS.test(term) ? station.versions : station.all;
-      return pool.some((candidate) => candidate.startsWith(term));
-    }),
-  ));
+/** How the phrase lies in the terms from `at` on: whether every term is there to its end, or null. */
+function runFrom({ terms: all, kind }: Field, at: number, phrase: Phrase): { whole: boolean } | null {
+  const step = (term: number, part: number, from: number, whole: boolean): { whole: boolean } | null => {
+    const typed = phrase[part].slice(from);
+    const { text = '', pointed = false } = all[term] ?? {};
+    // Digits typed straight after digits are one version, "311" for 3.11, or nothing.
+    if (from && DIGITS.test(phrase[part][from - 1]) && DIGITS.test(text) && !pointed) return null;
+    let same = 0;
+    while (same < typed.length && typed[same] === text[same]) same += 1;
+    // Half the texts have a "machine" in them, which is not what "mac" is typed for.
+    if (same < 4 && /^machines?$/.test(text)) return null;
+    // The longest piece first, then shorter ones: "macos" is mac|os in "Mac OS".
+    for (let taken = same; taken > 0; taken -= 1) {
+      const full = taken === text.length;
+      if (taken === typed.length) {
+        if (part + 1 === phrase.length) return { whole: whole && full };
+        const rest = step(term + 1, part + 1, 0, whole && full);
+        if (rest) return rest;
+      } else if (full || (!DIGITS.test(text) && (taken > 2 || (kind === 'name' && DIGITS.test(typed[taken]))))) {
+        // A word may be cut short before the next: "win" of Windows, or the "c" of "c64".
+        const rest = step(term + 1, part, from + taken, whole && full);
+        if (rest) return rest;
+      }
+    }
+    return null;
+  };
+  return step(at, 0, 0, true);
 }
+
+function rankIn(field: Field, { phrase, alias }: Choice): number | null {
+  const number = phrase.length === 1 && DIGITS.test(phrase[0]);
+  if (number && field.kind === 'inside') {
+    return phrase[0].length > 3 && field.terms.some(({ text }) => text === phrase[0]) ? field.rank : null;
+  }
+  const runs = field.terms.flatMap((_, at) => runFrom(field, at, phrase) ?? []);
+  const whole = runs.some((run) => run.whole);
+  if (!runs.length || (alias && !whole)) return null;
+  return field.rank === NAME && whole ? 0 : field.rank;
+}
+
+function best(station: StationTerms, choice: Choice): number {
+  return Math.max(choice.floor, Math.min(...station.map((field) => rankIn(field, choice) ?? Infinity)));
+}
+
+/** How well a station answers the query, 0 the best, or null when it does not. */
+export function rankOf(station: StationTerms, query: StationQuery): number | null {
+  const each = query.map((chunk) => Math.min(...chunk.map((choice) => best(station, choice))));
+  const worst = Math.max(0, ...each);
+  if (worst === Infinity) return null;
+  if (query.length < 2) return worst;
+  // Words that stand together in the name, "os 2" in "OS/2", before the same words apart.
+  const together = best(station, { phrase: query.flatMap(([typed]) => typed.phrase), floor: 0 });
+  return Math.min(together, Math.max(worst, NAME));
+}
+
+/** Does this station answer the query? */
+export const matchesQuery = (station: StationTerms, query: StationQuery): boolean => rankOf(station, query) !== null;

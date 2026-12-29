@@ -1,3 +1,4 @@
+import { matchesQuery, parseQuery, stationTerms } from '../../ui/grid/stationSearch';
 import type { Access, Machine } from './machinesApi';
 
 export const POSITIONS: Array<{ value: Access; label: string }> = [
@@ -14,10 +15,10 @@ export const runs = (machine: string) => RUNNING[machine] ?? 'not known';
 
 /** The rows to show: those that are not open to everyone first, then by name. */
 export function shownMachines(rows: readonly Machine[], names: ReadonlyMap<string, string>, search: string) {
-  const wanted = search.trim().toLowerCase();
+  const wanted = parseQuery(search);
   return rows
     .map((row) => ({ ...row, name: names.get(row.id) ?? row.id }))
-    .filter((row) => `${row.name} ${row.id}`.toLowerCase().includes(wanted))
+    .filter(({ id, name }) => matchesQuery(stationTerms({ id, displayName: name, year: '', lineage: '', arch: '' }), wanted))
     .sort((a, b) => Number(a.access === 'everyone') - Number(b.access === 'everyone') || a.name.localeCompare(b.name));
 }
 
