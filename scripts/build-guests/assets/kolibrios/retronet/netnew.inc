@@ -275,3 +275,51 @@ net_rest:
     mov [hrf], 0
   @@:
     ret
+
+; a second start: bring the window of the running client to the front and end.
+; Two clients with one number would throw each other off the server for ever.
+only_one:
+    pusha
+    mov eax, 9
+    mov ebx, nbuf        ; this process
+    mov ecx, -1
+    int 0x40
+    mov ebp, eax         ; the highest slot
+    xor edx, edx
+  .slot:
+    inc edx
+    cmp edx, ebp
+    ja .alone
+    mov eax, 9
+    mov ebx, nbuf+1024
+    mov ecx, edx
+    int 0x40
+    cmp word [nbuf+1024+50], 9   ; 9: a free slot
+    je .slot
+    mov eax, dword [nbuf+1024+30]
+    cmp eax, dword [nbuf+30] ; only an older one counts, so two starts at once leave one
+    jae .slot
+    mov esi, nbuf+10
+    mov edi, nbuf+1024+10
+    mov ecx, 11
+    cld
+    repe cmpsb
+    jne .slot
+    mov eax, 18
+    mov ebx, 22
+    mov ecx, 2           ; out of the taskbar, by slot
+    int 0x40
+    mov eax, 18
+    mov ebx, 3
+    mov ecx, edx         ; and on top
+    int 0x40
+    or eax, -1
+    int 0x40
+  .alone:
+    mov edi, nbuf        ; the rest of the program believes in empty buffers
+    mov ecx, 512
+    xor eax, eax
+    cld
+    rep stosd
+    popa
+    ret

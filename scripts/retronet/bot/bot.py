@@ -74,6 +74,10 @@ GREETINGS: dict[str, list[str]] = {
     "p5550q": ["hey, is that the AIX box? big iron :)", "hi! someone on the IBM?"],
     "c3700": ["hey, someone on the HP-UX box? :)", "hi! that's the HP workstation, isn't it?"],
     "ps2m80": ["whoa, a PS/2 online? :)", "hey! is that OS/2 on the big old IBM?"],
+    "kolibrios": [
+        "hey, is that KolibriOS? the one that fits on a floppy? :)",
+        "hi! someone on the tiny OS written in assembly?",
+    ],
     "_default": ["hey! someone's online :)", "hi there — what machine is that?"],
 }
 
@@ -107,6 +111,7 @@ STATION_BLURB: dict[str, str] = {
     "g5": "a Power Mac G5 running Mac OS X 10.4",
     "xserve": "an Apple Xserve running Mac OS X Server",
     "ps2m80": "an IBM PS/2 Model 80 running OS/2 2.0",
+    "kolibrios": "a PC running KolibriOS, a tiny operating system written in assembly that fits on one floppy disk",
 }
 
 SYSTEM_PROMPT = """You are {name}, a chat bot that has lived on the internet since 1999. \

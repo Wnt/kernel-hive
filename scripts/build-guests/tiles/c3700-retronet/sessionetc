@@ -1,8 +1,10 @@
 #!/usr/bin/sh
-PATH=/usr/bin:/usr/dt/bin:/usr/bin/X11:/usr/contrib/bin/X11:/usr/sbin:$PATH; export PATH
+PATH=/usr/bin:/usr/dt/bin:/usr/bin/X11:/usr/contrib/bin/X11:/usr/sbin:$PATH
+export PATH
 xset s off
 xset m 1 1
 /usr/local/bin/cmaphold >/dev/null 2>&1 &
+/usr/local/bin/kbdelay >/dev/null 2>&1
 dtterm -geometry 80x19+15+500 -title "System activity (top)" -e /usr/bin/top -s 5 &
 dtterm -geometry 68x13+625+650 -title "Terminal" &
 sam &
