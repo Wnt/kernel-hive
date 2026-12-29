@@ -439,9 +439,9 @@ def crop_screen():
     fills the same 4:3 raster with the same 80 x 24 and has such tall characters."""
     here = Path(__file__).resolve().parent
     pic = art.Image.open(here.parents[2] / "spa/public/posters/mvs38/desktop.webp").convert("RGB")
-    if pic.size != (1024, 768):
+    if pic.size != (832, 624):
         raise SystemExit(f"mvs38/desktop.webp has changed to {pic.size}: find the terminal window again")
-    text = pic.crop((103, 129, 908, 639)).point(lambda v: 0 if v < 30 else round((v - 30) * 255 / 225))  # its grey ground to black
+    text = pic.crop((15, 57, 820, 567)).point(lambda v: 0 if v < 30 else round((v - 30) * 255 / 225))  # its grey ground to black
     out = art.Image.new("RGB", (821, 528))
     out.paste(text, (8, 9))
     out.save(here / "ibm3033_screen.webp", lossless=True)
