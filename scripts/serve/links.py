@@ -85,11 +85,15 @@ def link_of(path: object) -> str:
 
 def taken(link: str, gate, webroot: Path | None = None) -> bool:
     """Whether the museum uses `/link` or anything below it already. `gate` is auth/gate.py."""
+    return link in first_parts(gate) or (webroot is not None and (webroot / link).exists())
+
+
+def first_parts(gate) -> frozenset:
+    """The first part of every address the museum uses for something, without its suffix."""
     audience = gate.audience
     paths = (gate.OPEN_PATHS, gate.OPEN_PREFIXES, gate.WALKIN_PATHS, gate.WALKIN_PREFIXES, gate.ANON_PATHS)
     paths += (audience.VIEWER_PATHS, audience.VIEWER_PREFIXES, audience.GUEST_PATHS, audience.GUEST_PREFIXES)
-    first = {p.split("/")[1].split(".")[0] for group in paths for p in group}
-    return link in first or link in _ROUTES or (webroot is not None and (webroot / link).exists())
+    return _ROUTES | {p.split("/")[1].split(".")[0] for group in paths for p in group}
 
 
 def _name(said: object) -> str:

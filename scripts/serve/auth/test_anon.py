@@ -315,6 +315,9 @@ class TestAnonFence(unittest.TestCase):
                     # published release notes drawn on the same page.
                     "/about",
                     "/release-notes.json",
+                    # What search engines ask for first; it names public pages only.
+                    "/robots.txt",
+                    "/sitemap.xml",
                 }
             ),
         )

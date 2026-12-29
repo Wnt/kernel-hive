@@ -192,6 +192,14 @@ typed text is kept in `state/visits.db`. Rows go after 400 days. Admins, robots 
 home network are left out of the figures. The totals of `usage-stats.json`, which began
 in August 2026 and carry no dates, are shown beside them.
 
+**Search engines and link previews** (`serve/search_pages.py`, public listener only). The app is one
+HTML file; the server puts the title, description, share picture and text of the page asked for into
+it, from `gallery-manifest.json` and `poster-docs.json`. `/robots.txt` lets robots read every page and
+its files, and keeps them from what connects to a machine (`/signal/` and the like). `/sitemap.xml`
+has the public pages and every machine on display; one with `listed: false` is left out and its page
+says `noindex`. An address the museum uses for nothing is a 404 with the app in it, which opens the
+hall. A new page of the app needs its words in `PAGES` there and in `spa/src/data/pageTitle.ts`.
+
 The front page has other addresses, one for each public link: `/go`, `/start` and so on
 (`serve/links.py`). Each answers with the front page, names `/` as the canonical address
 in its `Link` header, and becomes `/` in the address bar; the visit is counted under it.

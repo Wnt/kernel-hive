@@ -87,8 +87,10 @@
          to light too, so a dark-mode OS cannot paint dark chrome around it. -->
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f3f0e7" />
-    <title>The Kernel Hive</title>
-    <meta name="description" content="A 3D virtual computer museum — inspect vintage machines, then step in and remote-control a live guest OS." />
+    <!-- The public server puts each page's own title, description and text here
+         (scripts/serve/search_pages.py); spa/src/data/pageTitle.ts goes on from there. -->
+    <title>The Kernel Hive, a computer museum in your browser</title>
+    <meta name="description" content="Walk through a 3D computer museum, sit down at a machine and use it. The computers run live, from 1959 to today, and no account is needed." />
     <!-- The server's Content-Security-Policy allows the inline scripts in this file
          by hash, computed from the served bytes (serve/http_guard.py): no nonce, no
          inline event handlers. This classic script must stay

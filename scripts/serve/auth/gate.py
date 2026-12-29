@@ -133,6 +133,9 @@ OPEN_PATHS = frozenset(
         # can ask for. The release notes are drawn on the same page.
         "/about",
         "/release-notes.json",
+        # What search engines ask for first (serve/search_pages.py).
+        "/robots.txt",
+        "/sitemap.xml",
     }
 )
 # /ui/ is the sign-in and people-management page bundle. It is open in full,
