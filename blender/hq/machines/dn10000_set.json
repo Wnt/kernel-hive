@@ -1,0 +1,112 @@
+{
+ "name": "Keyboard, mouse and leads of the Apollo DN10000",
+ "part": true,
+ "page": {
+  "maker_year": "Apollo Computer, 1988",
+  "intro": "The keyboard and mouse Apollo sold with its workstations of these years, with the leads of the DN10000.",
+  "dims": [
+   [
+    "Keyboard and mouse",
+    "The same as in the Apollo DN3500 set"
+   ],
+   [
+    "Leads of the monitor",
+    "2.4 m, by the maker"
+   ],
+   [
+    "Estimates",
+    "Where the leads run, which three of the four video sockets they use, the plugs"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.1,
+     1.5,
+     1.3
+    ],
+    [
+     -0.75,
+     0.7,
+     0.1
+    ]
+   ],
+   [
+    "Leads",
+    [
+     -0.9,
+     1.0,
+     -1.7
+    ],
+    [
+     -0.45,
+     0.5,
+     -0.2
+    ]
+   ]
+  ]
+ },
+ "views": {
+  "yleis": [
+   [
+    -0.1,
+    1.5,
+    1.3
+   ],
+   [
+    -0.75,
+    0.7,
+    0.1
+   ],
+   36,
+   1600,
+   1000
+  ],
+  "nappaimet": [
+   [
+    -0.76,
+    1.35,
+    0.75
+   ],
+   [
+    -0.76,
+    0.72,
+    0.2
+   ],
+   36,
+   1600,
+   900
+  ],
+  "takaa": [
+   [
+    -0.9,
+    1.0,
+    -1.7
+   ],
+   [
+    -0.45,
+    0.5,
+    -0.2
+   ],
+   40,
+   1600,
+   1200
+  ],
+  "liitin": [
+   [
+    -0.1,
+    0.75,
+    -1.0
+   ],
+   [
+    0.1,
+    0.5,
+    -0.3
+   ],
+   30,
+   1500,
+   1000
+  ]
+ }
+}
