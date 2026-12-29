@@ -1,0 +1,1166 @@
+/* HiveCut, a multi-track video editor for Rhapsody DR2. The window, the menus and the commands. */
+#import "app.h"
+#import <math.h>
+#import <stdlib.h>
+#import <string.h>
+
+App *app;
+
+static NSString *const layoutNames[LAYOUTS] = {@"Whole picture", @"Fill the frame", @"Left half", @"Right half",
+                                               @"Top left", @"Top right", @"Bottom left", @"Bottom right"};
+static NSString *const transitionNames[TRANSITIONS] = {@"Cut", @"Dissolve", @"Wipe"};
+
+NSButton *pushButton(NSString *title, NSRect r, id target, SEL action, NSView *in)
+{
+    NSButton *b = [[NSButton alloc] initWithFrame:r];
+    [b setTitle:title];
+    [b setFont:[NSFont systemFontOfSize:10]];
+    [b setTarget:target];
+    [b setAction:action];
+    [in addSubview:b];
+    return [b autorelease];
+}
+
+NSTextField *label(NSString *text, NSRect r, NSView *in)
+{
+    NSTextField *t = [[NSTextField alloc] initWithFrame:r];
+    [t setStringValue:text];
+    [t setFont:[NSFont systemFontOfSize:10]];
+    [t setBezeled:NO];
+    [t setBordered:NO];
+    [t setEditable:NO];
+    [t setSelectable:NO];
+    [t setDrawsBackground:NO];
+    [in addSubview:t];
+    return [t autorelease];
+}
+
+static NSSlider *slider(float lo, float hi, NSRect r, SEL action, NSView *in)
+{
+    NSSlider *s = [[NSSlider alloc] initWithFrame:r];
+    [s setMinValue:lo];
+    [s setMaxValue:hi];
+    [s setContinuous:YES];
+    [s setTarget:app];
+    [s setAction:action];
+    [in addSubview:s];
+    return [s autorelease];
+}
+
+static NSPopUpButton *popup(NSString *const *names, int n, NSRect r, SEL action, NSView *in)
+{
+    NSPopUpButton *p = [[NSPopUpButton alloc] initWithFrame:r pullsDown:NO];
+    int i;
+    for (i = 0; i < n; i++)
+        [p addItemWithTitle:names[i]];
+    [p setAutoenablesItems:NO];
+    [p setFont:[NSFont systemFontOfSize:10]];
+    [p setTarget:app];
+    [p setAction:action];
+    [in addSubview:p];
+    return [p autorelease];
+}
+
+static NSMenu *submenu(NSMenu *bar, NSString *title)
+{
+    NSMenu *m = [[NSMenu alloc] initWithTitle:title];
+    [bar setSubmenu:m forItem:[bar addItemWithTitle:title action:NULL keyEquivalent:@""]];
+    return [m autorelease];
+}
+
+@interface App (Commands)
+- (void)setSnap:(id)sender;
+- (void)zoomTo:(id)sender;
+- (void)zoomToFit:(id)sender;
+- (void)tune:(id)sender;
+- (void)choose:(id)sender;
+- (void)retitle:(id)sender;
+- (void)start:(id)sender;
+- (void)end:(id)sender;
+- (void)back:(id)sender;
+- (void)forward:(id)sender;
+- (void)previousCut:(id)sender;
+- (void)nextCut:(id)sender;
+- (void)split:(id)sender;
+- (void)deleteClips:(id)sender;
+- (void)undo:(id)sender;
+- (void)redo:(id)sender;
+- (void)addTitle:(id)sender;
+- (void)refreshWindowTitle;
+@end
+
+@implementation App
+
+/* ---- building ---- */
+
+- (void)buildMenus
+{
+    NSMenu *bar = [[NSMenu alloc] initWithTitle:@"HiveCut"], *m;
+    m = submenu(bar, @"File");
+    [m addItemWithTitle:@"New" action:@selector(newProject:) keyEquivalent:@"n"];
+    [m addItemWithTitle:@"Open..." action:@selector(open:) keyEquivalent:@"o"];
+    [m addItemWithTitle:@"Open the Demo" action:@selector(openDemo:) keyEquivalent:@""];
+    [m addItemWithTitle:@"Save" action:@selector(save:) keyEquivalent:@"s"];
+    [m addItemWithTitle:@"Save As..." action:@selector(saveAs:) keyEquivalent:@"S"];
+    [m addItemWithTitle:@"Import Movie..." action:@selector(importMovie:) keyEquivalent:@"I"];
+    [m addItemWithTitle:@"Make Movie..." action:@selector(makeMovie:) keyEquivalent:@"m"];
+    [m addItemWithTitle:@"Quit HiveCut" action:@selector(terminate:) keyEquivalent:@"q"];
+    m = submenu(bar, @"Edit");
+    /* NSWindow has an undo: of its own and would take these two from the responder chain. */
+    [[m addItemWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"z"] setTarget:self];
+    [[m addItemWithTitle:@"Redo" action:@selector(redo:) keyEquivalent:@"Z"] setTarget:self];
+    [m addItemWithTitle:@"Cut" action:@selector(cut:) keyEquivalent:@"x"];
+    [m addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
+    [m addItemWithTitle:@"Paste at Playhead" action:@selector(paste:) keyEquivalent:@"v"];
+    [m addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
+    m = submenu(bar, @"Clip");
+    [m addItemWithTitle:@"Add to Timeline" action:@selector(insertSelected:) keyEquivalent:@"i"];
+    [m addItemWithTitle:@"Add Title" action:@selector(addTitle:) keyEquivalent:@"t"];
+    [m addItemWithTitle:@"Split at Playhead" action:@selector(split:) keyEquivalent:@"b"];
+    [m addItemWithTitle:@"Delete" action:@selector(deleteClips:) keyEquivalent:@""];
+    [m addItemWithTitle:@"Delete and Close Gap" action:@selector(rippleDelete:) keyEquivalent:@"d"];
+    [m addItemWithTitle:@"Unlink Picture and Sound" action:@selector(unlinkClips:) keyEquivalent:@"u"];
+    m = submenu(bar, @"View");
+    [m addItemWithTitle:@"Zoom In" action:@selector(zoomIn:) keyEquivalent:@"+"];
+    [m addItemWithTitle:@"Zoom Out" action:@selector(zoomOut:) keyEquivalent:@"-"];
+    [m addItemWithTitle:@"Whole Project" action:@selector(zoomToFit:) keyEquivalent:@"0"];
+    [m addItemWithTitle:@"Play or Stop" action:@selector(togglePlay:) keyEquivalent:@"p"];
+    [NSApp setMainMenu:bar];
+}
+
+- (void)build
+{
+    NSRect screen = [[NSScreen mainScreen] frame], r;
+    int big = screen.size.width >= 1500, zoomBy = big ? 2 : 1;
+    float w = big ? 1480 : screen.size.width - 14, h = screen.size.height - 52, gap = 8, top, x, y;
+    float mw = CW * zoomBy, mh = CH * zoomBy, iw = 216, lw = w - mw - iw - 4 * gap, tl;
+    NSView *v;
+    NSScrollView *sv;
+    if (h > 1100)
+        h = 1100;
+    project = (Edit *)calloc(1, sizeof(Edit));
+    preview = (Edit *)calloc(1, sizeof(Edit));
+    shown = project;
+    snap = YES;
+    undo = [[NSMutableArray alloc] init];
+    redo = [[NSMutableArray alloc] init];
+    player = [[Player alloc] init];
+    [self buildMenus];
+
+    r = NSMakeRect(big ? 12 : 4, screen.size.height - h - 46, w, h);
+    window = [[NSWindow alloc] initWithContentRect:r styleMask:NSTitledWindowMask | NSMiniaturizableWindowMask
+                                           backing:NSBackingStoreBuffered defer:NO];
+    [window setReleasedWhenClosed:NO];
+    v = [window contentView];
+    top = h - gap;
+
+    /* the library */
+    label(@"Clips: click to see one, drag it to a track", NSMakeRect(gap, top - 14, lw, 14), v);
+    sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(gap, top - mh - 34, lw, mh + 16)];
+    [sv setHasVerticalScroller:YES];
+    [sv setBorderType:NSBezelBorder];
+    library = [[Library alloc] initWithFrame:NSMakeRect(0, 0, lw - 24, mh)];
+    [sv setDocumentView:library];
+    [v addSubview:sv];
+
+    /* the monitor and its buttons */
+    x = gap * 2 + lw;
+    what = label(@"Timeline", NSMakeRect(x, top - 14, mw - 90, 14), v);
+    clock = label(timecode(0), NSMakeRect(x + mw - 86, top - 14, 86, 14), v);
+    [clock setAlignment:NSRightTextAlignment];
+    monitor = [[Monitor alloc] initWithFrame:NSMakeRect(x, top - mh - 18, mw, mh)];
+    [v addSubview:monitor];
+    y = top - mh - 46;
+    {
+        float bx = x + mw / 2 - 157;
+        pushButton(@"Start", NSMakeRect(bx, y, 50, 24), self, @selector(start:), v);
+        pushButton(@"< Cut", NSMakeRect(bx + 54, y, 50, 24), self, @selector(previousCut:), v);
+        playButton = pushButton(@"Play", NSMakeRect(bx + 108, y, 98, 24), self, @selector(togglePlay:), v);
+        pushButton(@"Cut >", NSMakeRect(bx + 210, y, 50, 24), self, @selector(nextCut:), v);
+        pushButton(@"End", NSMakeRect(bx + 264, y, 50, 24), self, @selector(end:), v);
+    }
+
+    /* the inspector */
+    x += mw + gap;
+    y = top - 14;
+    label(@"Selected clip", NSMakeRect(x, y, iw, 14), v);
+    y -= 28;
+    label(@"Place", NSMakeRect(x, y + 3, 60, 14), v);
+    layout = popup(layoutNames, LAYOUTS, NSMakeRect(x + 62, y, iw - 62, 21), @selector(choose:), v);
+    y -= 27;
+    label(@"Begins with", NSMakeRect(x, y + 3, 62, 14), v);
+    transition = popup(transitionNames, TRANSITIONS, NSMakeRect(x + 62, y, iw - 62, 21), @selector(choose:), v);
+    y -= 26;
+    levelLabel = label(@"", NSMakeRect(x, y + 1, 92, 14), v);
+    level = slider(0, 100, NSMakeRect(x + 94, y, iw - 94, 16), @selector(tune:), v);
+    y -= 23;
+    volumeLabel = label(@"", NSMakeRect(x, y + 1, 92, 14), v);
+    volume = slider(0, 200, NSMakeRect(x + 94, y, iw - 94, 16), @selector(tune:), v);
+    y -= 23;
+    fadeInLabel = label(@"", NSMakeRect(x, y + 1, 92, 14), v);
+    fadeIn = slider(0, 90, NSMakeRect(x + 94, y, iw - 94, 16), @selector(tune:), v);
+    y -= 23;
+    fadeOutLabel = label(@"", NSMakeRect(x, y + 1, 92, 14), v);
+    fadeOut = slider(0, 90, NSMakeRect(x + 94, y, iw - 94, 16), @selector(tune:), v);
+    y -= 28;
+    label(@"Title text", NSMakeRect(x, y + 3, 62, 14), v);
+    titleText = [[NSTextField alloc] initWithFrame:NSMakeRect(x + 62, y, iw - 62, 21)];
+    [titleText setFont:[NSFont systemFontOfSize:11]];
+    [titleText setTarget:self];
+    [titleText setAction:@selector(retitle:)];
+    [titleText setDelegate:self];
+    [v addSubview:titleText];
+    y -= 34;
+    pushButton(@"Add Title", NSMakeRect(x, y, iw / 2 - 3, 24), self, @selector(addTitle:), v);
+    pushButton(@"Make Movie...", NSMakeRect(x + iw / 2 + 3, y, iw / 2 - 3, 24), self, @selector(makeMovie:), v);
+
+    /* the tools above the timeline */
+    y = top - mh - 80;
+    x = gap;
+    pushButton(@"Split", NSMakeRect(x, y, 56, 24), self, @selector(split:), v);
+    pushButton(@"Delete", NSMakeRect(x + 60, y, 56, 24), self, @selector(deleteClips:), v);
+    pushButton(@"Undo", NSMakeRect(x + 128, y, 56, 24), self, @selector(undo:), v);
+    pushButton(@"Redo", NSMakeRect(x + 188, y, 56, 24), self, @selector(redo:), v);
+    snapButton = pushButton(@"Snap to edges", NSMakeRect(x + 258, y + 3, 110, 18), self, @selector(setSnap:), v);
+    [snapButton setButtonType:NSSwitchButton];
+    [snapButton setState:1];
+    x = w - gap;
+    zoom = slider(0, 1, NSMakeRect(x - 236, y + 4, 140, 16), @selector(zoomTo:), v);
+    label(@"Zoom", NSMakeRect(x - 272, y + 5, 34, 14), v);
+    pushButton(@"Whole Project", NSMakeRect(x - 90, y, 90, 24), self, @selector(zoomToFit:), v);
+
+    /* the timeline */
+    tl = y - 6 - gap;
+    sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(gap + 66, gap, w - 2 * gap - 66, tl)];
+    [sv setHasHorizontalScroller:YES];
+    [sv setBorderType:NSBezelBorder];
+    timeline = [[Timeline alloc] initWithFrame:NSMakeRect(0, 0, 400, [sv contentSize].height)];
+    [sv setDocumentView:timeline];
+    [v addSubview:sv];
+    {
+        NSRect c = [[sv contentView] frame]; /* the heads stand level with the tracks */
+        float above = [sv isFlipped] ? c.origin.y : tl - NSMaxY(c);
+        heads = [[TrackHeads alloc] initWithFrame:NSMakeRect(gap, gap + tl - above - c.size.height, 66, c.size.height)];
+        [v addSubview:heads];
+    }
+    [self selectionChanged];
+    [self refreshWindowTitle];
+}
+
+/* ---- media and the library ---- */
+
+- (void)addItem:(int)m in:(int)from length:(int)len name:(const char *)name
+{
+    Item *it = &items[itemCount];
+    if (m < 0 || itemCount == 128 || from >= media[m].len)
+        return;
+    it->media = m;
+    it->in = from;
+    it->len = len < 1 || from + len > media[m].len ? media[m].len - from : len;
+    it->silent = !media[m].movie->rate;
+    strncpy(it->name, name, sizeof it->name - 1);
+    itemCount++;
+}
+
+/* Library.txt, one clip a line: file, first second, last second, name[, silent] */
+- (void)loadFolder:(NSString *)folder
+{
+    FILE *f = fopen([[folder stringByAppendingPathComponent:@"Library.txt"] fileSystemRepresentation], "r");
+    char line[256];
+    while (f && fgets(line, sizeof line, f)) {
+        char file[64], name[48], more[16];
+        double a, b;
+        int n;
+        more[0] = 0;
+        n = sscanf(line, "%63[^,], %lf, %lf, %47[^,\n], %15[a-z]", file, &a, &b, name, more);
+        if (n < 4 || line[0] == '#')
+            continue;
+        n = itemCount;
+        [self addItem:media_add([[folder stringByAppendingPathComponent:[NSString stringWithCString:file]]
+                          fileSystemRepresentation])
+                   in:(int)(a * FPS + 0.5)
+               length:(int)((b - a) * FPS + 0.5)
+                 name:name];
+        if (itemCount > n && !strcmp(more, "silent"))
+            items[n].silent = 1;
+    }
+    if (f)
+        fclose(f);
+    [library resize];
+}
+
+- (void)importFile:(NSString *)file
+{
+    int m = media_add([file fileSystemRepresentation]), n = itemCount;
+    if (m < 0) {
+        NSRunAlertPanel(@"HiveCut", @"%@ is not a movie this program can read. It takes QuickTime movies with "
+                                    @"Cinepak pictures and 16-bit sound.", @"OK", nil, nil, [file lastPathComponent]);
+        return;
+    }
+    [self addItem:m in:0 length:media[m].len name:[[[file lastPathComponent] stringByDeletingPathExtension] cString]];
+    [library resize];
+    if (itemCount > n) {
+        library->selected = n;
+        [library scrollPoint:NSMakePoint(0, 100000)];
+        [self showItem:n];
+    }
+}
+
+- (void)importMovie:(id)sender
+{
+    NSOpenPanel *p = [NSOpenPanel openPanel];
+    if ([p runModalForDirectory:nil file:nil types:[NSArray arrayWithObject:@"mov"]])
+        [self importFile:[p filename]];
+}
+
+/* The shortest clip of the library that holds the frame where this one starts. */
+- (const char *)nameOf:(const Clip *)c
+{
+    int i, best = -1;
+    for (i = 0; i < itemCount; i++)
+        if (items[i].media == c->media && c->in >= items[i].in && c->in < items[i].in + items[i].len &&
+            (best < 0 || items[i].len < items[best].len))
+            best = i;
+    return best < 0 ? media[c->media].file : items[best].name;
+}
+
+/* ---- what the monitor shows ---- */
+
+- (int)frame
+{
+    return at[shown == preview];
+}
+
+- (void)refreshClock
+{
+    [clock setStringValue:timecode([self frame])];
+}
+
+- (void)goTo:(int)frame
+{
+    int k = shown == preview, old = at[k], end = edit_length(shown);
+    if (player->playing && !player->ticking)
+        [player stop];
+    frame = frame > end ? end : frame < 0 ? 0 : frame;
+    at[k] = frame;
+    [monitor show];
+    [self refreshClock];
+    if (shown == project && old != frame) {
+        [timeline movePlayheadFrom:old to:frame];
+        [timeline revealPlayhead];
+    }
+}
+
+- (void)showProject
+{
+    [player stop];
+    if (shown == project)
+        return;
+    shown = project;
+    library->selected = -1;
+    [library setNeedsDisplay:YES];
+    [self refreshWindowTitle];
+    [monitor show];
+    [self refreshClock];
+}
+
+- (void)showItem:(int)i
+{
+    Clip c;
+    Item *it = &items[i];
+    [player stop];
+    memset(&c, 0, sizeof c);
+    preview->n = 0;
+    c.media = it->media;
+    c.in = it->in;
+    c.len = it->len;
+    c.level = 100;
+    if (media[it->media].movie->w) {
+        c.track = 2;
+        edit_add(preview, &c);
+    }
+    if (!it->silent) {
+        c.track = 3;
+        edit_add(preview, &c);
+    }
+    shown = preview;
+    at[1] = 0;
+    [what setStringValue:[NSString stringWithFormat:@"Clip: %s", it->name]];
+    [player play];
+}
+
+- (void)togglePlay:(id)sender
+{
+    if (player->playing)
+        [player stop];
+    else
+        [player play];
+}
+
+- (void)start:(id)sender
+{
+    [self goTo:0];
+}
+
+- (void)end:(id)sender
+{
+    [self goTo:edit_length(shown)];
+}
+
+- (void)back:(id)sender
+{
+    [self goTo:[self frame] - 1];
+}
+
+- (void)forward:(id)sender
+{
+    [self goTo:[self frame] + 1];
+}
+
+- (void)jump:(int)way
+{
+    int i, now, best;
+    now = [self frame];
+    best = way < 0 ? 0 : edit_length(shown);
+    for (i = 0; i < shown->n * 2; i++) {
+        const Clip *c = &shown->c[i / 2];
+        int f = i & 1 ? c->start + c->len : c->start;
+        if (way < 0 ? f < now && f > best : f > now && f < best)
+            best = f;
+    }
+    [self goTo:best];
+}
+
+- (void)previousCut:(id)sender
+{
+    [self jump:-1];
+}
+
+- (void)nextCut:(id)sender
+{
+    [self jump:1];
+}
+
+/* ---- changes and Undo ---- */
+
+- (void)refreshWindowTitle
+{
+    NSString *n = path ? [[path lastPathComponent] stringByDeletingPathExtension] : @"Untitled";
+    [window setTitle:[NSString stringWithFormat:@"HiveCut - %@", n]];
+    if (shown == project)
+        [what setStringValue:[NSString stringWithFormat:@"Timeline: %@", n]];
+}
+
+- (NSData *)snapshot
+{
+    return [NSData dataWithBytes:project length:sizeof(Edit) - (MAXCLIPS - project->n) * sizeof(Clip)];
+}
+
+- (void)restore:(NSData *)d
+{
+    [d getBytes:project];
+}
+
+- (void)keep
+{
+    tuning = nil;
+    [undo addObject:[self snapshot]];
+    if ([undo count] > 60)
+        [undo removeObjectAtIndex:0];
+    [redo removeAllObjects];
+}
+
+- (void)changed
+{
+    int end = edit_length(project);
+    [player stop];
+    if (at[0] > end)
+        at[0] = end;
+    [timeline resize];
+    [heads setNeedsDisplay:YES];
+    if (shown != project)
+        [self showProject];
+    else
+        [monitor show];
+    [self refreshClock];
+    [self selectionChanged];
+    [window setDocumentEdited:YES];
+}
+
+- (void)undo:(id)sender
+{
+    if (![undo count])
+        return;
+    [redo addObject:[self snapshot]];
+    [self restore:[undo lastObject]];
+    [undo removeLastObject];
+    [self changed];
+}
+
+- (void)redo:(id)sender
+{
+    if (![redo count])
+        return;
+    [undo addObject:[self snapshot]];
+    [self restore:[redo lastObject]];
+    [redo removeLastObject];
+    [self changed];
+}
+
+/* ---- the inspector ---- */
+
+/* The first selected clip that has a picture (sound NO) or sound (YES), or nothing. */
+- (Clip *)selected:(BOOL)sound
+{
+    int i;
+    for (i = 0; i < project->n; i++)
+        if (project->c[i].selected && (project->c[i].track >= PICTURES) == sound)
+            return &project->c[i];
+    return 0;
+}
+
+- (void)refreshSliders
+{
+    Clip *p = [self selected:NO], *s = [self selected:YES], *any = p ? p : s;
+    [level setEnabled:p != 0];
+    [volume setEnabled:s != 0];
+    [fadeIn setEnabled:any != 0];
+    [fadeOut setEnabled:any != 0];
+    [level setIntValue:p ? p->level : 100];
+    [volume setIntValue:s ? s->level : 100];
+    [fadeIn setIntValue:any ? any->fade_in : 0];
+    [fadeOut setIntValue:any ? any->fade_out : 0];
+    [levelLabel setStringValue:[NSString stringWithFormat:@"Opacity %d %%", p ? p->level : 100]];
+    [volumeLabel setStringValue:[NSString stringWithFormat:@"Volume %d %%", s ? s->level : 100]];
+    [fadeInLabel setStringValue:[NSString stringWithFormat:@"Fade in %.1f s", any ? any->fade_in / (float)FPS : 0]];
+    [fadeOutLabel setStringValue:[NSString stringWithFormat:@"Fade out %.1f s", any ? any->fade_out / (float)FPS : 0]];
+}
+
+- (void)selectionChanged
+{
+    Clip *p = [self selected:NO];
+    BOOL title = p && p->media == TITLE;
+    int i, n = title ? 2 : LAYOUTS;
+    tuning = nil;
+    if ([layout numberOfItems] != n) {
+        [layout removeAllItems];
+        for (i = 0; i < n; i++)
+            [layout addItemWithTitle:!title ? layoutNames[i] : i ? (NSString *)@"Lower third" : (NSString *)@"Centred"];
+    }
+    [layout setEnabled:p != 0];
+    [transition setEnabled:p != 0];
+    [layout selectItemAtIndex:!p ? 0 : title ? p->layout != FULL : p->layout];
+    [transition selectItemAtIndex:p ? p->transition : 0];
+    [titleText setEditable:title];
+    [titleText setStringValue:title ? [NSString stringWithCString:p->text] : @""];
+    [self refreshSliders];
+}
+
+- (void)tune:(id)sender
+{
+    int i, v = [sender intValue];
+    if (![self selected:NO] && ![self selected:YES])
+        return;
+    if (tuning != sender) {
+        [self keep];
+        tuning = sender;
+    }
+    [player stop];
+    for (i = 0; i < project->n; i++) {
+        Clip *c = &project->c[i];
+        if (!c->selected)
+            continue;
+        if ((sender == level && c->track < PICTURES) || (sender == volume && c->track >= PICTURES))
+            c->level = v;
+        else if (sender == fadeIn)
+            c->fade_in = MIN(v, c->len / 2);
+        else if (sender == fadeOut)
+            c->fade_out = MIN(v, c->len / 2);
+    }
+    [self refreshSliders];
+    [timeline setNeedsDisplay:YES];
+    if (shown == project)
+        [monitor show];
+    [window setDocumentEdited:YES];
+}
+
+- (void)choose:(id)sender
+{
+    int i, v = [sender indexOfSelectedItem];
+    if (![self selected:NO])
+        return;
+    [self keep];
+    for (i = 0; i < project->n; i++) {
+        Clip *c = &project->c[i];
+        if (!c->selected || c->track >= PICTURES)
+            continue;
+        if (sender == layout)
+            c->layout = c->media == TITLE && v ? BOTTOM_LEFT : v;
+        else {
+            c->transition = v;
+            c->trans_len = MIN(20, c->len / 2);
+        }
+    }
+    [self changed];
+}
+
+- (void)retitle:(id)sender
+{
+    Clip *p = [self selected:NO];
+    const char *s = [[titleText stringValue] lossyCString];
+    if (!p || p->media != TITLE || !strncmp(p->text, s, sizeof p->text - 1))
+        return;
+    if (tuning != titleText) {
+        [self keep];
+        tuning = titleText;
+        p = [self selected:NO];
+    }
+    memset(p->text, 0, sizeof p->text);
+    strncpy(p->text, s, sizeof p->text - 1);
+    [timeline setNeedsDisplay:YES];
+    if (shown == project)
+        [monitor show];
+    [window setDocumentEdited:YES];
+}
+
+- (void)controlTextDidChange:(NSNotification *)n
+{
+    [self retitle:titleText];
+}
+
+/* ---- editing ---- */
+
+- (int)snapped:(int)frame except:(int)link
+{
+    int i, best = frame, near = (int)(8 / timeline->scale) + 1;
+    if (!snap)
+        return frame;
+    for (i = -2; i < project->n * 2; i++) {
+        int f = i == -2 ? 0 : at[0];
+        if (i >= 0) {
+            const Clip *c = &project->c[i / 2];
+            if ((link > 0 && c->link == link) || i / 2 == -2 - link || (link == -1000 && c->selected))
+                continue;
+            f = i & 1 ? c->start + c->len : c->start;
+        }
+        if (abs(f - frame) < near) {
+            near = abs(f - frame);
+            best = f;
+        }
+    }
+    return best;
+}
+
+- (int)insertItem:(int)i at:(int)frame track:(int)track
+{
+    Item *it = &items[i];
+    Clip c;
+    int picture = media[it->media].movie->w && track < PICTURES;
+    int sound = !it->silent && media[it->media].movie->rate;
+    if (!picture && !sound)
+        return frame;
+    [self keep];
+    edit_select(project, -1, 0);
+    memset(&c, 0, sizeof c);
+    c.media = it->media;
+    c.start = frame;
+    c.in = it->in;
+    c.len = it->len;
+    c.level = 100;
+    c.selected = 1;
+    if (picture && sound)
+        c.link = ++project->next_link;
+    if (picture) {
+        c.track = track;
+        edit_add(project, &c);
+    }
+    if (sound) { /* V1 goes with A1, V2 with A2, V3 with A3 */
+        c.track = track < PICTURES ? TRACKS - 1 - track : track;
+        edit_add(project, &c);
+    }
+    [self changed];
+    return frame + it->len;
+}
+
+- (void)appendItem:(int)i
+{
+    int to = [self insertItem:i at:at[0] track:2];
+    [self goTo:to];
+}
+
+- (void)insertSelected:(id)sender
+{
+    if (library->selected >= 0 && library->selected < itemCount)
+        [self appendItem:library->selected];
+}
+
+- (void)addTitle:(id)sender
+{
+    Clip c;
+    [self keep];
+    edit_select(project, -1, 0);
+    memset(&c, 0, sizeof c);
+    c.media = TITLE;
+    c.start = at[0];
+    c.len = 3 * FPS;
+    c.level = 100;
+    c.fade_in = c.fade_out = 10;
+    c.selected = 1;
+    strcpy(c.text, "New title");
+    edit_add(project, &c);
+    [self changed];
+    [self goTo:at[0] + 15];
+    [window makeFirstResponder:titleText];
+    [titleText selectText:self];
+}
+
+- (void)split:(id)sender
+{
+    [self showProject];
+    [self keep];
+    if (edit_split(project, at[0]))
+        [self changed];
+    else
+        [undo removeLastObject];
+}
+
+- (BOOL)anySelected
+{
+    return [self selected:NO] || [self selected:YES];
+}
+
+- (void)deleteClips:(id)sender
+{
+    int i;
+    if (![self anySelected])
+        return;
+    [self keep];
+    for (i = project->n - 1; i >= 0; i--)
+        if (project->c[i].selected)
+            edit_remove(project, i);
+    [self changed];
+}
+
+- (void)rippleDelete:(id)sender
+{
+    int i, from = 100000000, to = 0;
+    for (i = 0; i < project->n; i++)
+        if (project->c[i].selected) {
+            from = MIN(from, project->c[i].start);
+            to = MAX(to, project->c[i].start + project->c[i].len);
+        }
+    if (to <= from)
+        return;
+    [self keep];
+    for (i = 0; i < TRACKS; i++) /* the time goes, on every track, so that all stays in step */
+        edit_clear_range(project, i, from, to);
+    for (i = 0; i < project->n; i++)
+        if (project->c[i].start >= to)
+            project->c[i].start -= to - from;
+    [self changed];
+    [self goTo:from];
+}
+
+- (void)unlinkClips:(id)sender
+{
+    int i;
+    if (![self anySelected])
+        return;
+    [self keep];
+    for (i = 0; i < project->n; i++)
+        if (project->c[i].selected)
+            project->c[i].link = 0;
+    [self changed];
+}
+
+- (void)copy:(id)sender
+{
+    int i;
+    if (![self anySelected])
+        return;
+    copied = 0;
+    for (i = 0; i < project->n && copied < 32; i++)
+        if (project->c[i].selected)
+            clipboard[copied++] = project->c[i];
+}
+
+- (void)cut:(id)sender
+{
+    [self copy:sender];
+    [self deleteClips:sender];
+}
+
+- (void)paste:(id)sender
+{
+    int i, k, first = 100000000, end = 0, base = project->next_link;
+    if (!copied)
+        return;
+    [self showProject];
+    [self keep];
+    edit_select(project, -1, 0);
+    for (i = 0; i < copied; i++)
+        first = MIN(first, clipboard[i].start);
+    for (i = 0; i < copied; i++) {
+        Clip c = clipboard[i];
+        c.start += at[0] - first;
+        if (c.link) /* a new number, the same for the clips that shared the old one */
+            for (k = 0; k <= i; k++)
+                if (clipboard[k].link == c.link) {
+                    c.link = base + 1 + k;
+                    break;
+                }
+        end = MAX(end, c.start + c.len);
+        edit_add(project, &c);
+    }
+    project->next_link = base + copied;
+    [self changed];
+    [self goTo:end];
+}
+
+- (void)selectAll:(id)sender
+{
+    int i;
+    for (i = 0; i < project->n; i++)
+        project->c[i].selected = 1;
+    [self selectionChanged];
+    [timeline setNeedsDisplay:YES];
+}
+
+- (void)setSnap:(id)sender
+{
+    snap = [sender state] != 0;
+}
+
+/* ---- zoom: 0 is 0.05 points a frame, 1 is 12 ---- */
+
+#define ZOOM_LOW 0.05
+#define ZOOM_SPAN 240.0
+
+- (void)scaleTo:(double)s
+{
+    s = s < ZOOM_LOW ? ZOOM_LOW : s > ZOOM_LOW * ZOOM_SPAN ? ZOOM_LOW * ZOOM_SPAN : s;
+    [zoom setDoubleValue:log(s / ZOOM_LOW) / log(ZOOM_SPAN)];
+    [timeline setScale:s];
+}
+
+- (void)zoomTo:(id)sender
+{
+    [timeline setScale:ZOOM_LOW * exp([sender doubleValue] * log(ZOOM_SPAN))];
+}
+
+- (void)zoomIn:(id)sender
+{
+    [self scaleTo:timeline->scale * 1.5];
+}
+
+- (void)zoomOut:(id)sender
+{
+    [self scaleTo:timeline->scale / 1.5];
+}
+
+- (void)zoomToFit:(id)sender
+{
+    int n = edit_length(project);
+    [self scaleTo:([[timeline superview] bounds].size.width - 24) / (n < 10 * FPS ? 10 * FPS : n)];
+    [timeline scrollPoint:NSMakePoint(0, 0)];
+}
+
+/* ---- files ---- */
+
+static const char *const fields[] = {"track", "start", "in",         "length",  "fadeIn", "fadeOut",
+                                     "level", "place", "transition", "overlap", "link"};
+
+static int *field(Clip *c, int i)
+{
+    int *const p[] = {&c->track, &c->start,  &c->in,         &c->len,       &c->fade_in, &c->fade_out,
+                      &c->level, &c->layout, &c->transition, &c->trans_len, &c->link};
+    return p[i];
+}
+
+- (BOOL)writeProject:(NSString *)file
+{
+    NSMutableArray *list = [NSMutableArray array], *off = [NSMutableArray array];
+    int i, k;
+    for (i = 0; i < project->n; i++) {
+        Clip *c = &project->c[i];
+        NSMutableDictionary *d = [NSMutableDictionary dictionary];
+        for (k = 0; k < 11; k++)
+            [d setObject:[NSString stringWithFormat:@"%d", *field(c, k)] forKey:[NSString stringWithCString:fields[k]]];
+        if (c->media == TITLE)
+            [d setObject:[NSString stringWithCString:c->text] forKey:@"title"];
+        else
+            [d setObject:[NSString stringWithCString:media[c->media].file] forKey:@"file"];
+        [list addObject:d];
+    }
+    for (i = 0; i < TRACKS; i++)
+        [off addObject:project->muted[i] ? @"1" : @"0"];
+    return [[NSDictionary dictionaryWithObjectsAndKeys:@"HiveCut 1", @"format", list, @"clips", off, @"off", nil]
+        writeToFile:file
+         atomically:YES];
+}
+
+- (BOOL)openProject:(NSString *)file
+{
+    NSDictionary *all = [NSDictionary dictionaryWithContentsOfFile:file];
+    NSArray *list = [all objectForKey:@"clips"], *off = [all objectForKey:@"off"];
+    Edit *e;
+    int i, k, lost = 0;
+    if (![[all objectForKey:@"format"] isEqual:@"HiveCut 1"])
+        return NO;
+    e = (Edit *)calloc(1, sizeof(Edit));
+    for (i = 0; i < (int)[off count] && i < TRACKS; i++)
+        e->muted[i] = [[off objectAtIndex:i] intValue];
+    for (i = 0; i < (int)[list count] && e->n < MAXCLIPS; i++) {
+        NSDictionary *d = [list objectAtIndex:i];
+        NSString *title = [d objectForKey:@"title"];
+        Clip c;
+        memset(&c, 0, sizeof c);
+        for (k = 0; k < 11; k++)
+            *field(&c, k) = [[d objectForKey:[NSString stringWithCString:fields[k]]] intValue];
+        if (title) {
+            c.media = TITLE;
+            strncpy(c.text, [title lossyCString], sizeof c.text - 1);
+        } else {
+            for (k = 0; k < media_count; k++)
+                if ([[d objectForKey:@"file"] isEqual:[NSString stringWithCString:media[k].file]])
+                    break;
+            if (k == media_count) {
+                lost++;
+                continue;
+            }
+            c.media = k;
+        }
+        if (c.track < 0 || c.track >= TRACKS || c.start < 0 || c.in < 0 || c.len < 1 || c.layout < 0 ||
+            c.layout >= LAYOUTS || c.transition < 0 || c.transition >= TRANSITIONS || c.level < 0 || c.level > 200 ||
+            c.fade_in < 0 || c.fade_out < 0 || c.trans_len < 0 || c.len > edit_limit(e, &c)) {
+            lost++;
+            continue;
+        }
+        if (c.link > e->next_link)
+            e->next_link = c.link;
+        edit_add(e, &c);
+    }
+    [player stop];
+    memcpy(project, e, sizeof(Edit));
+    free(e);
+    [undo removeAllObjects];
+    [redo removeAllObjects];
+    [path autorelease];
+    path = [file copy];
+    at[0] = 0;
+    shown = project;
+    [self changed];
+    [self zoomToFit:self];
+    [self refreshWindowTitle];
+    [window setDocumentEdited:NO];
+    if (lost)
+        NSRunAlertPanel(@"HiveCut", @"%d clips were left out: their movies are not in the library.", @"OK", nil, nil,
+                        lost);
+    return YES;
+}
+
+/* NO when the user wants to go back and save first. */
+- (BOOL)mayDiscard
+{
+    if (![window isDocumentEdited])
+        return YES;
+    switch (NSRunAlertPanel(@"HiveCut", @"Save the changes to this project first?", @"Save", @"Don't Save", @"Cancel")) {
+    case NSAlertDefaultReturn:
+        [self performSelector:@selector(save:) withObject:self];
+        return ![window isDocumentEdited];
+    case NSAlertAlternateReturn:
+        return YES;
+    default:
+        return NO;
+    }
+}
+
+- (void)newProject:(id)sender
+{
+    if (![self mayDiscard])
+        return;
+    memset(project, 0, sizeof(Edit));
+    [undo removeAllObjects];
+    [redo removeAllObjects];
+    [path autorelease];
+    path = nil;
+    at[0] = 0;
+    [self changed];
+    [self zoomToFit:self];
+    [self refreshWindowTitle];
+    [window setDocumentEdited:NO];
+}
+
+- (void)open:(id)sender
+{
+    NSOpenPanel *p = [NSOpenPanel openPanel];
+    if ([self mayDiscard] && [p runModalForDirectory:NSHomeDirectory() file:nil
+                                               types:[NSArray arrayWithObject:@"hivecut"]] &&
+        ![self openProject:[p filename]])
+        NSRunAlertPanel(@"HiveCut", @"%@ is not a HiveCut project.", @"OK", nil, nil, [[p filename] lastPathComponent]);
+}
+
+- (void)openDemo:(id)sender
+{
+    if ([self mayDiscard]) {
+        [self openProject:[[NSBundle mainBundle] pathForResource:@"Demo" ofType:@"hivecut"]];
+        [path release]; /* Save must not write into the program */
+        path = nil;
+        [self refreshWindowTitle];
+    }
+}
+
+- (void)saveAs:(id)sender
+{
+    NSSavePanel *p = [NSSavePanel savePanel];
+    [p setTitle:@"Save Project"];
+    [p setRequiredFileType:@"hivecut"];
+    if (![p runModalForDirectory:NSHomeDirectory() file:path ? [path lastPathComponent] : @"My Movie"])
+        return;
+    if (![self writeProject:[p filename]]) {
+        NSRunAlertPanel(@"HiveCut", @"The project could not be saved there.", @"OK", nil, nil);
+        return;
+    }
+    [path autorelease];
+    path = [[p filename] copy];
+    [window setDocumentEdited:NO];
+    [self refreshWindowTitle];
+}
+
+- (void)save:(id)sender
+{
+    if (path && [self writeProject:path])
+        [window setDocumentEdited:NO];
+    else
+        [self saveAs:sender];
+}
+
+/* ---- Make Movie ---- */
+
+- (void)stopMaking:(id)sender
+{
+    [NSApp stopModalWithCode:1];
+}
+
+- (void)makeMovie:(id)sender
+{
+    NSSavePanel *p = [NSSavePanel savePanel];
+    int f, end = edit_length(project), bad = 0, stopped = 0;
+    unsigned char *rgb;
+    static short sound[SPF * 2];
+    NSString *file;
+    NSPanel *panel;
+    NSTextField *line;
+    NSProgressIndicator *bar;
+    NSModalSession s;
+    MovieOut *o;
+    double began = [NSDate timeIntervalSinceReferenceDate];
+    [player stop];
+    if (!end) {
+        NSRunAlertPanel(@"HiveCut", @"The timeline is empty.", @"OK", nil, nil);
+        return;
+    }
+    [p setTitle:@"Make Movie"];
+    [p setRequiredFileType:@"mov"];
+    if (![p runModalForDirectory:NSHomeDirectory() file:@"My Movie"])
+        return;
+    file = [[[p filename] retain] autorelease];
+    for (f = 0; f < media_count; f++) /* writing over a movie that is being read would lose both */
+        if (!strcmp(media[f].file, [[file lastPathComponent] fileSystemRepresentation])) {
+            NSRunAlertPanel(@"HiveCut", @"A clip in the library has that name. Choose another one.", @"OK", nil, nil);
+            return;
+        }
+    o = movie_create([file fileSystemRepresentation], CW, CH, FPS, RATE, 24);
+    if (!o) {
+        NSRunAlertPanel(@"HiveCut", @"The movie could not be written there.", @"OK", nil, nil);
+        return;
+    }
+    panel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, 340, 96) styleMask:NSTitledWindowMask
+                                         backing:NSBackingStoreBuffered defer:NO];
+    [panel setTitle:@"Making the Movie"];
+    line = label(@"", NSMakeRect(16, 66, 308, 16), [panel contentView]);
+    bar = [[NSProgressIndicator alloc] initWithFrame:NSMakeRect(16, 44, 308, 16)];
+    [bar setIndeterminate:NO];
+    [bar setMinValue:0];
+    [bar setMaxValue:end];
+    [[panel contentView] addSubview:bar];
+    pushButton(@"Stop", NSMakeRect(254, 10, 70, 24), self, @selector(stopMaking:), [panel contentView]);
+    [panel center];
+    [self showProject];
+    rgb = (unsigned char *)malloc(CW * CH * 3);
+    s = [NSApp beginModalSessionForWindow:panel];
+    began = [NSDate timeIntervalSinceReferenceDate];
+    for (f = 0; f < end && !bad && !stopped; f++) {
+        NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+        edit_picture(project, f, rgb);
+        edit_sound(project, f, sound);
+        bad = movie_add(o, rgb, sound);
+        if (f % 5 == 0) {
+            double took = [NSDate timeIntervalSinceReferenceDate] - began;
+            [bar setDoubleValue:f];
+            [line setStringValue:[NSString stringWithFormat:@"%@ of %@, about %d s left", timecode(f), timecode(end),
+                                                            f ? (int)(took * (end - f) / f) + 1 : 0]];
+            stopped = [NSApp runModalSession:s] != NSRunContinuesResponse;
+        }
+        [pool release];
+    }
+    [NSApp endModalSession:s];
+    [panel close];
+    [bar release];
+    free(rgb);
+    bad |= movie_finish(o);
+    if (bad || stopped)
+        [[NSFileManager defaultManager] removeFileAtPath:file handler:nil];
+    if (bad)
+        NSRunAlertPanel(@"HiveCut", @"The movie could not be written. Is the disk full?", @"OK", nil, nil);
+    [window makeKeyAndOrderFront:self];
+    if (!bad && !stopped)
+        [self importFile:file]; /* the finished movie is a clip too */
+}
+
+/* ---- the application's delegate ---- */
+
+- (void)applicationDidFinishLaunching:(NSNotification *)n
+{
+    [window makeKeyAndOrderFront:self];
+    [window makeFirstResponder:timeline];
+    [NSApp activateIgnoringOtherApps:YES];
+}
+
+- (BOOL)applicationShouldTerminate:(id)sender
+{
+    [player stop];
+    return [self mayDiscard];
+}
+
+- (BOOL)application:(NSApplication *)a openFile:(NSString *)file
+{
+    if ([[file pathExtension] isEqual:@"mov"]) {
+        [self importFile:file];
+        return YES;
+    }
+    return [self mayDiscard] && [self openProject:file];
+}
+
+@end
+
+int main(int argc, const char *argv[])
+{
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+    NSString *clips = @"/Local/Movies";
+    int i;
+    [NSApplication sharedApplication];
+    app = [[App alloc] init];
+    [app build];
+    [app loadFolder:clips];
+    if (!app->itemCount)
+        [app loadFolder:[[NSBundle mainBundle] resourcePath]];
+    [NSApp setDelegate:app];
+    [app openDemo:app];
+    for (i = 1; i + 1 < argc; i++)
+        if (!strcmp(argv[i], "-open"))
+            [app openProject:[NSString stringWithCString:argv[i + 1]]];
+    [pool release];
+    [NSApp run];
+    return 0;
+}

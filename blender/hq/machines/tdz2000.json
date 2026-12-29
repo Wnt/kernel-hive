@@ -1,0 +1,556 @@
+{
+ "name": "Intergraph TDZ 2000",
+ "stations": [],
+ "screen": "spa/public/posters/rhapsody/desktop.webp",
+ "page": {
+  "maker_year": "Intergraph Computer Systems, 1997",
+  "intro": "A graphics workstation with two Pentium II processors, shown on its wide expansion base. Intergraph's TDZ machines did film effects, animation, engineering drawing and video editing. Avid's DS editor began in 1998 as Softimage DS, and its first release ran on Intergraph workstations with Windows NT. The machine you use here is not an Intergraph: it is an ordinary emulated Pentium II PC that runs Rhapsody, Apple's system on the way from NeXT to Mac OS X.",
+  "dims": [
+   [
+    "Tower",
+    "200 x 562 x 513 mm (width x height at the front x depth), without its skirt"
+   ],
+   [
+    "Tower on its base",
+    "426 x 734 x 558 mm (width x height x depth)"
+   ],
+   [
+    "Front and base",
+    "Places solved from Intergraph's own press pictures, the badges from close photos"
+   ],
+   [
+    "Back",
+    "From the setup guide's drawing, a video of a machine made in 1997, and a photo of the sister model GL2"
+   ],
+   [
+    "Estimates",
+    "The back of the base, colours of the lit lamps, the empty small badge: no picture shows its words clearly"
+   ],
+   [
+    "Inside",
+    "The base stays shut: no picture shows its inside"
+   ],
+   [
+    "Estimates inside",
+    "Layouts of the four cards, small parts of the main board, which leads go where, and the order in which it comes apart. The cards are those that Rhapsody for Intel had drivers for, chosen by the museum, not a factory set"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     1.1,
+     1.35,
+     2.5
+    ],
+    [
+     -0.4,
+     0.6,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0.25,
+     0.75,
+     1.5
+    ],
+    [
+     0,
+     0.42,
+     0.2
+    ]
+   ],
+   [
+    "Door",
+    [
+     -0.16,
+     0.75,
+     0.95
+    ],
+    [
+     0,
+     0.58,
+     0.24
+    ]
+   ],
+   [
+    "Rear",
+    [
+     0.55,
+     0.85,
+     -1.35
+    ],
+    [
+     0,
+     0.4,
+     -0.25
+    ]
+   ]
+  ]
+ },
+ "views": {
+  "yleis": [
+   [
+    1.05,
+    1.4,
+    2.75
+   ],
+   [
+    -0.45,
+    0.56,
+    0
+   ],
+   31,
+   1500,
+   1200
+  ],
+  "oikea": [
+   [
+    1.0,
+    1.05,
+    1.7
+   ],
+   [
+    0,
+    0.36,
+    0
+   ],
+   28,
+   1500,
+   1200
+  ],
+  "vasen": [
+   [
+    -1.1,
+    1.0,
+    1.6
+   ],
+   [
+    0,
+    0.36,
+    0
+   ],
+   28,
+   1500,
+   1200
+  ],
+  "edesta": [
+   [
+    0,
+    0.4,
+    3.6
+   ],
+   [
+    0,
+    0.37,
+    0
+   ],
+   13,
+   1300,
+   1400
+  ],
+  "kylki": [
+   [
+    3.6,
+    0.4,
+    0
+   ],
+   [
+    0,
+    0.37,
+    0
+   ],
+   13,
+   1300,
+   1300
+  ],
+  "takaa": [
+   [
+    0,
+    0.4,
+    -3.6
+   ],
+   [
+    0,
+    0.37,
+    0
+   ],
+   13,
+   1300,
+   1400
+  ],
+  "takayla": [
+   [
+    -0.7,
+    1.15,
+    -1.3
+   ],
+   [
+    0,
+    0.4,
+    -0.1
+   ],
+   28,
+   1500,
+   1200
+  ],
+  "portit": [
+   [
+    0.12,
+    0.62,
+    -0.85
+   ],
+   [
+    0.02,
+    0.5,
+    -0.27
+   ],
+   28,
+   1200,
+   1300
+  ],
+  "kortit": [
+   [
+    0.05,
+    0.4,
+    -0.8
+   ],
+   [
+    0.0,
+    0.32,
+    -0.27
+   ],
+   24,
+   1500,
+   1200
+  ],
+  "tunnus": [
+   [
+    0.12,
+    0.75,
+    0.75
+   ],
+   [
+    0,
+    0.6,
+    0.24
+   ],
+   20,
+   1500,
+   1200
+  ],
+  "jalka": [
+   [
+    0.15,
+    0.42,
+    0.85
+   ],
+   [
+    0,
+    0.2,
+    0.25
+   ],
+   22,
+   1500,
+   1200
+  ],
+  "ovi": [
+   [
+    -0.16,
+    0.68,
+    0.85
+   ],
+   [
+    0,
+    0.6,
+    0.24
+   ],
+   20,
+   1500,
+   1200
+  ],
+  "kirjaimet": [
+   [
+    0.0,
+    0.42,
+    0.6
+   ],
+   [
+    0,
+    0.215,
+    0.26
+   ],
+   17,
+   1300,
+   732
+  ],
+  "jalusta": [
+   [
+    -0.75,
+    0.5,
+    1.1
+   ],
+   [
+    0,
+    0.1,
+    0.15
+   ],
+   24,
+   1500,
+   1200
+  ],
+  "alhaalta": [
+   [
+    0.7,
+    0.12,
+    1.2
+   ],
+   [
+    0,
+    0.35,
+    0
+   ],
+   30,
+   1500,
+   1200
+  ],
+  "asema": [
+   [
+    0.3,
+    1.45,
+    3.1
+   ],
+   [
+    -0.55,
+    0.62,
+    0
+   ],
+   32,
+   1600,
+   1100
+  ],
+  "asema_takaa": [
+   [
+    -0.5,
+    1.5,
+    -2.6
+   ],
+   [
+    -0.45,
+    0.55,
+    0
+   ],
+   32,
+   1600,
+   1100
+  ],
+  "ref_p05": [
+   [
+    -1.8132,
+    0.7493,
+    3.9606
+   ],
+   [
+    -0.5041,
+    0.3754,
+    0.234
+   ],
+   15.592,
+   1920,
+   1440
+  ],
+  "ref_p13": [
+   [
+    -1.3314,
+    0.0369,
+    2.281
+   ],
+   [
+    -0.4095,
+    0.3991,
+    0.234
+   ],
+   23.286,
+   1920,
+   1440
+  ],
+  "ref_p15": [
+   [
+    -0.6447,
+    0.9493,
+    2.7853
+   ],
+   [
+    -0.0505,
+    0.4048,
+    0.234
+   ],
+   20.487,
+   1920,
+   1440
+  ],
+  "ref_p17": [
+   [
+    -0.0192,
+    0.3283,
+    2.4883
+   ],
+   [
+    0.7156,
+    0.2535,
+    0.234
+   ],
+   37.044,
+   1920,
+   1440
+  ],
+  "ref_p08": [
+   [
+    -0.534,
+    0.7889,
+    1.9119
+   ],
+   [
+    0.2377,
+    0.4567,
+    0.234
+   ],
+   22.433,
+   1920,
+   1440
+  ]
+ },
+ "with": [
+  {
+   "model": "table_es40",
+   "pos": [
+    -0.96,
+    0,
+    0
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "mon_interview21",
+   "pos": [
+    -1.0,
+    0.72,
+    -0.17
+   ],
+   "rotY": 0,
+   "screen": true
+  },
+  {
+   "model": "set_tdz2000",
+   "pos": [
+    -1.0,
+    0.72,
+    0
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "jaz1gb",
+   "pos": [
+    -0.6,
+    0.72,
+    -0.06
+   ],
+   "rotY": 0
+  }
+ ],
+ "open": [
+  {
+   "unit": "tdz2000",
+   "name": "Tower",
+   "views": {
+    "0": [
+     [
+      1.1,
+      1.0,
+      1.7
+     ],
+     [
+      0,
+      0.36,
+      0
+     ]
+    ],
+    "2": [
+     [
+      -1.0,
+      1.0,
+      0.9
+     ],
+     [
+      0,
+      0.42,
+      0
+     ]
+    ],
+    "3": [
+     [
+      -0.9,
+      0.85,
+      0.45
+     ],
+     [
+      0,
+      0.42,
+      -0.05
+     ]
+    ],
+    "4": [
+     [
+      -0.9,
+      0.9,
+      0.5
+     ],
+     [
+      0,
+      0.42,
+      -0.05
+     ]
+    ],
+    "5": [
+     [
+      -0.9,
+      0.9,
+      1.5
+     ],
+     [
+      0,
+      0.3,
+      0.2
+     ]
+    ],
+    "8": [
+     [
+      -0.85,
+      0.95,
+      1.0
+     ],
+     [
+      0,
+      0.4,
+      0.1
+     ]
+    ],
+    "10": [
+     [
+      1.1,
+      2.0,
+      2.6
+     ],
+     [
+      0.35,
+      0.15,
+      0.25
+     ]
+    ]
+   }
+  }
+ ]
+}

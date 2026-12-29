@@ -490,6 +490,19 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
   `SH_CURSOR_SCALE=2.09`, `SH_REL_MAX_STEP=24` — is now the ROLLBACK path, not
   the shipped one.)
 
+## HiveCut, the video editor
+
+A multi-track editor written for this station, with the museum's trailers as its clips. The source,
+the build and the clip format are in
+[`streamhost/guest-agents/rhapsody/hivecut/`](../../streamhost/guest-agents/rhapsody/hivecut/README.md).
+It is built in the guest with the system's own compiler.
+
+- The program is in `/Local/Applications`, with a copy in the guest account's home folder.
+- The clips are on a UFS disk labelled `Movies`, mounted at `/Local/Movies` from `/etc/fstab`. Make
+  the label in a clone with `/sbin/disk -l Movies -i /dev/rhd1a`. A second disk without a label
+  makes the Workspace ask to initialize it at every login.
+- The Workspace starts only programs that carry an `__ICON` segment.
+
 ## Open
 
 - Operator eyeball of desktop/pointer feel/keyboard at `/os/rhapsody`, then

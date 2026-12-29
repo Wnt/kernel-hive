@@ -17,7 +17,7 @@ set -euo pipefail
 WORK="${WORK:-/data/vms/sandbox/museum-qemu-build}"
 JOBS="${JOBS:-2}"
 FORK_URL="${FORK_URL:-https://github.com/Wnt/qemu.git}"
-COMMIT="${COMMIT:-e4032c633cdcb033da486b1c32b58d9fe85c8cb9}"
+COMMIT="${COMMIT:-2cd5e6068ddaea65d307e85e2574a9fb650c9b8b}"
 TARGETS="${TARGETS:-i386 x86_64 ppc ppc64 m68k hppa sparc sparc64 arm ia64}"
 SLIRP_URL="${SLIRP_URL:-https://gitlab.freedesktop.org/slirp/libslirp.git}"
 SLIRP_TAG=v4.9.9

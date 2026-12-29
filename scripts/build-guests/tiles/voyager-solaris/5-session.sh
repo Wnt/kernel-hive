@@ -16,6 +16,8 @@ PATH=/usr/dt/bin:/usr/openwin/bin:/usr/bin:/usr/sbin; export PATH
 # kh-ptr needs a pointer without acceleration; the screen never goes black
 xset m 1 1; xset s off; xset s noblank; xset b 0
 xsetroot -solid '#5c8ac6'
+# keeps the greys of Gaim's windows in the colour map; before every other program
+/opt/icq/bin/cmaphold >/dev/null 2>&1 &
 dtfile -geometry 420x300+0+0 &
 dtterm -geometry 60x18+8+210 -title Terminal &
 sleep 8

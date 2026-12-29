@@ -19,9 +19,8 @@
 #     UNIT: the golden is baked under that binary and the ADDRESS IS BOUND TO THE GOLDEN
 #     (re-bake => re-derive with scripts/dev/pcgeos-ramabs-derive.py). FAIL CLOSED: no
 #     KH_RAMABS_ADDR => no device, relative pointer; a stale address is refused by the
-#     device's connect-time probe instead of corrupting guest memory. settle-ms=100: GEOS
-#     takes that long to look at the mouse while it draws a window outline; with less, the
-#     repeated nudges add up and the window lands up to 20 px from the hand.
+#     device's connect-time probe instead of corrupting guest memory. nudge-units-y=2: GEOS
+#     scales y down, so one unit of y is lost every second time.
 #   * SINGLE INJECTOR: while ptr.sock is connected nothing else may push motion or a
 #     button edge at this mouse.
 # Kill only by pidfile.
@@ -36,7 +35,7 @@ if [ -n "${KH_RAMABS_ADDR:-}" ]; then
   rm -f "$BASE/ptr.sock"
   PTR_ARGS=(
     -chardev "socket,id=ptr0,path=$BASE/ptr.sock,server=on,wait=off"
-    -device "kh-ramabs,chardev=ptr0,addr=$KH_RAMABS_ADDR,layout=point16le,width=800,height=600,nudge-units=1,nudge-px=1,settle-ms=100,trace=${PTR_TRACE:-off}"
+    -device "kh-ramabs,chardev=ptr0,addr=$KH_RAMABS_ADDR,layout=point16le,width=800,height=600,nudge-units=1,nudge-px=1,nudge-units-y=2,trace=${PTR_TRACE:-off}"
   )
 fi
 [ -f "$DISK" ] || cp /data/gallery-guests/PCGEOS/pcgeos.qcow2 "$DISK"
@@ -45,7 +44,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
 qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run pcgeos -- "${PCGEOS_QEMU:-/opt/qemu-museum-12/bin/qemu-system-x86_64}" \
+nohup kh-emu-run pcgeos -- "${PCGEOS_QEMU:-/opt/qemu-museum-15/bin/qemu-system-x86_64}" \
   -L /opt/qemu-beos/share/qemu \
   -name streamhost-pcgeos \
   -enable-kvm -m 64 -smp 2 \

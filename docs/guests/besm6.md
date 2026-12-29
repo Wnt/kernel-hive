@@ -104,6 +104,7 @@ The emulator writes its registers into `work/lamps.bin`, 250 times a second. The
 - The year is wrong, and differently in each place: `ВРЕ` says 96, a listing 09. The cause is not known.
 - The machine's messages are in Russian; only the paper guide is in English.
 - DISPAK's clock stands still while the station is paused.
+- DISPAK does not finish its start if it is told a time from 00.00 to 00.59. The patch tells it 01 for the hour, and glass sets the clock right with a request as soon as the terminal answers.
 
 ## Rights
 

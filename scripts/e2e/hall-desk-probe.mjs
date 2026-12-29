@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(`${process.env.NODE_PATH ?? process.cwd()}/`)('playwright');
 const [,, base, out, ...chosen] = process.argv;
-const stations = chosen.length ? chosen : ['star', 'c64', 'win311', 'zx81', 'atari800xl', 'crayconsole', 'g4cube', 'svi738'];
+const stations = chosen.length ? chosen : ['star', 'c64', 'win311', 'zx81', 'atari800xl', 'crayconsole', 'g3aio', 'svi738'];
 const [width, height] = (process.env.SIZE ?? '1440x900').split('x').map(Number);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: !process.env.HEADED });
