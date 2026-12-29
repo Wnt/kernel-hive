@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (152 of the 154
+//    - transport   : how its LIVE framebuffer texture is obtained (156 of the 158
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 152 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 156 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -285,6 +285,10 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   symbolics:   { osId: 'symbolics', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#4f7d8c', eraLabel: '1990 · Symbolics XL1200 · Genera 8.3' }, // ideal: the XL1200 with its own console
   indigo2:     { osId: 'indigo2', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#1E8C8C', eraLabel: '1993 · SGI Indigo2 — IRIX 4' }, // ideal: the teal Indigo2 with SGI's 20-inch tube
   onyx2:       { osId: 'onyx2', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#5B4A8A', eraLabel: '1996 · SGI Onyx2 — IRIX 6.5' }, // ideal: the Onyx2 rack with SGI's 20-inch monitor
+  drsnx:       { osId: 'drsnx', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6fcfb8', eraLabel: '1993 · ICL DRS/NX 7', pointerRel: false },
+  ataritt:     { osId: 'ataritt', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#8a8f98', eraLabel: '1990 · Atari TT030 · Atari System V', pointerRel: false },
+  hp370:       { osId: 'hp370', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f7fa8', eraLabel: '1988 · HP 9000 Model 370 · HP-UX 7.0', pointerRel: true },
+  bebox:       { osId: 'bebox', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3a56c5', eraLabel: '1995 · BeBox · BeOS 1.1', pointerRel: false },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */
