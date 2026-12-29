@@ -5,8 +5,8 @@
 # Windows NT 3.51 Workstation — the last Program-Manager-shell NT. Native x86,
 # but on the legacy ISA machine: NT 3.51's HAL predates PCI plug-and-play, so it
 # wants an ISA PC with a 486-class CPU and an NE2000-ISA NIC. `-M isapc` is
-# REQUIRED (a PCI i440fx machine bluescreens the 3.51 kernel); isapc has no KVM
-# path, so this tile runs under TCG (fine — NT 3.51 is tiny). No USB on isapc, so
+# REQUIRED (a PCI i440fx machine bluescreens the 3.51 kernel). It runs on KVM;
+# lenient-msrs answers the MSRs a 486 guest's KVM lacks. No USB on isapc, so
 # the pointer is PS/2 relative and reaches 1:1 via the cursor_scale calibration
 # baked in at golden time (Stage 2, see docs/guests/nt351.md).
 #
@@ -34,10 +34,10 @@ qemu-img snapshot -l "$D/nt351-golden.qcow2" 2>/dev/null | grep -qw golden && LO
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run nt351 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
+nohup kh-emu-run nt351 -- /opt/qemu-museum-9/bin/qemu-system-x86_64 \
   -L /usr/share/kvm \
   -name streamhost-nt351 \
-  -accel tcg -m 64 -smp 1 \
+  -accel kvm,lenient-msrs=on -m 64 -smp 1 \
   -machine isapc -cpu 486 \
   -rtc base=localtime \
   -cdrom /data/gallery-guests/Nt351/NTWKS351_UPD.iso -boot order=c,menu=off \

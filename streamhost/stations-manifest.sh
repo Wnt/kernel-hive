@@ -567,7 +567,7 @@ emit amstradcpc \
   "$T/amstradcpc/station.env.fixture"
 
 # nt351 (VMID 83) — Windows NT Workstation 3.51 on the ISA-only machine.
-#   TCG/486/64 MiB, 480 MiB FAT16 IDE disk, ISA Cirrus, SB16, NE2000 at
+#   KVM/486/64 MiB, 480 MiB FAT16 IDE disk, ISA Cirrus, SB16, NE2000 at
 #   0x300/IRQ9. VERBATIM launcher with conditional -loadvm golden. The disk is
 #   deliberately below the legacy 504 MiB CHS boundary: a 1 GiB install reaches
 #   the desktop during Setup but cannot cold-boot through isapc's 16-head BIOS.
@@ -928,7 +928,7 @@ emit aux \
 
 # rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):
 #   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from
-#   /opt/qemu-museum-8 (kernel-hive fork + i8259 lenient-cascade patch, without
+#   /opt/qemu-museum-12 (kernel-hive fork + i8259 lenient-cascade patch, without
 #   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). KVM,
 #   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip
 #   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the

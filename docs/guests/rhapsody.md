@@ -193,7 +193,7 @@ interrupt. The emulator's idle CPU use is the same as before, about 40 % of a co
 
 - Builder: `scripts/build-guests/tiles/rhapsody.sh` (TODO — recipe from the rig)
 - Canonical output: `rhapsody-golden.qcow2` + internal `golden` snapshot
-- QEMU: `/opt/qemu-museum-8/bin/qemu-system-i386`, `pc-i440fx-11.0`, KVM with
+- QEMU: `/opt/qemu-museum-12/bin/qemu-system-i386`, `pc-i440fx-11.0`, KVM with
   `kernel-irqchip=split`, `pentium2`, 64 MB, `-vga cirrus`
   (GD5446, 800x600x16), IDE disk 2 GB, `-device tulip` on the retronet tap
   `rhaprn0` (was `-device i82557b` user-net), PS/2 mouse, COM1 to
