@@ -18,7 +18,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54188,
-      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless (no DISPLAY, no GL). Frames publish into SH_SHM_PATH (drawshm-format shm), keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared streamhost/stations/fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel, no Xvfb/XTEST. Reset=relaunch: fresh work disk(s) copied from disk/*.golden on every launch, cold boot, no statefile. Launcher stations/fsuae-native/x11-runtime.sh (shared with a1000/a3000; amigaos35/amix stay on the Xvfb+XTEST path, rule 13)."
+      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless (no DISPLAY, no GL). Frames publish into SH_SHM_PATH (drawshm-format shm), keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared streamhost/stations/fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel, no Xvfb/XTEST. Reset=relaunch: fresh work disk(s) copied from disk/*.golden on every launch, cold boot, no statefile. Launcher stations/fsuae-native/x11-runtime.sh (shared with a1000/a3000; amigaos35/amix stay on the Xvfb+XTEST path, rule 13). No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "a3000": {
       "dir": "/data/vms/streamhost/stations/a3000",
@@ -36,7 +36,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54189,
-      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless (no DISPLAY, no GL). Frames publish into SH_SHM_PATH (drawshm-format shm), keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared streamhost/stations/fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel, no Xvfb/XTEST. Reset=relaunch: fresh work disk(s) copied from disk/*.golden on every launch, cold boot, no statefile. Launcher stations/fsuae-native/x11-runtime.sh (shared with a1000/a3000; amigaos35/amix stay on the Xvfb+XTEST path, rule 13)."
+      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless (no DISPLAY, no GL). Frames publish into SH_SHM_PATH (drawshm-format shm), keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared streamhost/stations/fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel, no Xvfb/XTEST. Reset=relaunch: fresh work disk(s) copied from disk/*.golden on every launch, cold boot, no statefile. Launcher stations/fsuae-native/x11-runtime.sh (shared with a1000/a3000; amigaos35/amix stay on the Xvfb+XTEST path, rule 13). No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "aix432": {
       "dir": "/data/vms/streamhost/stations/aix432",
@@ -108,7 +108,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54118,
-      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless. Frames publish into SH_SHM_PATH, keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel. Reset=relaunch: a fresh copy of the golden floppy plus the paired savestate sta/Default/'Saved State 1.uss' (~1 s to the desktop). Launcher stations/fsuae-native/x11-runtime.sh."
+      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless. Frames publish into SH_SHM_PATH, keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel. Reset=relaunch: a fresh copy of the golden floppy plus the paired savestate sta/Default/'Saved State 1.uss' (~1 s to the desktop). Launcher stations/fsuae-native/x11-runtime.sh. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "amigaos35": {
       "dir": "/data/vms/streamhost/stations/amigaos35",
@@ -126,7 +126,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54151,
-      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless (no DISPLAY, no GL). Frames publish into SH_SHM_PATH (drawshm-format shm), keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared streamhost/stations/fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel, no Xvfb/XTEST. Reset=relaunch: fresh work HDF copied from disk/amigaos35-system.hdf.golden on every launch, cold boot (~10s to desktop, measured on the rig), no statefile — UAE savestates were already rejected for this station (docs/guests/amigaos35.md), and the faster cold boot removes the reason to revisit that. Launcher stations/fsuae-native/x11-runtime.sh (shared with a1000/a3000/amix)."
+      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless (no DISPLAY, no GL). Frames publish into SH_SHM_PATH (drawshm-format shm), keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared streamhost/stations/fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel, no Xvfb/XTEST. Reset=relaunch: fresh work HDF copied from disk/amigaos35-system.hdf.golden on every launch, cold boot (~10s to desktop, measured on the rig), no statefile — UAE savestates were already rejected for this station (docs/guests/amigaos35.md), and the faster cold boot removes the reason to revisit that. Launcher stations/fsuae-native/x11-runtime.sh (shared with a1000/a3000/amix). No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "amix": {
       "dir": "/data/vms/streamhost/stations/amix",
@@ -144,7 +144,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54172,
-      "notes": "HOST-NATIVE: FS-UAE 3.2.35 (its OWN copy at assets/amix/fsuae-native, built from the merged source with fsuae-slirp-hostfwd.patch, FSUAE_STATION=amix) runs an Amiga 3000 (68030+MMU, Kickstart 2.04 r37.175) with an A2410 TIGA board on the host inside a pinned 1024x768 Xvfb; the guest's X -tiga server drives the board (OPEN LOOK, 256 colours) and the daemon captures the X root (SH_CAPTURE=x11). No QEMU/QMP, no exec channel (in.telnetd does listen on 23 inside the guest -- a cheap follow-up). POINTER: ABSOLUTE via the GUEST's X server (SH_INPUT_BACKEND=x11test + SH_X11TEST_MOTION=warp + SH_X11WARP_DISPLAY=127.0.0.1:72). The UAE mousehack is an AmigaOS trap AMIX never registers, so any XTEST motion is relative+accelerated there; instead the A2065 runs on slirp and the launcher adds a LOOPBACK-ONLY redirect 127.0.0.1:6072 -> 10.0.2.15:6000 (the board's X server listens on the same :0); the daemon warps (XWarpPointer) and reads back (XQueryPointer); buttons/keys ride XTEST into the Xvfb with each button edge held until the warp is confirmed. Single injector: never push motion at this guest by another path (no xdotool mousemove on the live Xvfb). The pointer is dead while the guest X server is (boot ~90 s; x11warp-check.log says ok / STALE GOLDEN / TIMED OUT). In RTG mode the capture is identity-mapped (no stretch, zoom only affects the boot console). Golden (unified 2026-09-01) carries the colour session, /etc/inet/hosts amix=10.0.2.15 + slirphost=10.0.2.2 (rc.inet brings aen0 up; NO default route), and xhost +slirphost in both /etc/kh-xsession and /etc/kh-xsession.mono. Reset=relaunch: cold boot of a fresh work HDF copied from disk/amix-system.hdf.golden; no statefile. Framebuffer-proven 2026-09-01 on the shipping binary at 1024x768: readback exact and sprite on target at 16 points incl. all four corners, residual 0 px; click and keys proven by guest response (docs/guests/amix.md). Launcher stations/amix/x11-runtime.sh."
+      "notes": "HOST-NATIVE: FS-UAE 3.2.35 (its OWN copy at assets/amix/fsuae-native, built from the merged source with fsuae-slirp-hostfwd.patch, FSUAE_STATION=amix) runs an Amiga 3000 (68030+MMU, Kickstart 2.04 r37.175) with an A2410 TIGA board on the host inside a pinned 1024x768 Xvfb; the guest's X -tiga server drives the board (OPEN LOOK, 256 colours) and the daemon captures the X root (SH_CAPTURE=x11). No QEMU/QMP, no exec channel. POINTER: ABSOLUTE via the GUEST's X server (SH_INPUT_BACKEND=x11test + SH_X11TEST_MOTION=warp + SH_X11WARP_DISPLAY=127.0.0.1:72). The UAE mousehack is an AmigaOS trap AMIX never registers, so any XTEST motion is relative+accelerated there; instead the A2065 runs on slirp and the launcher adds a LOOPBACK-ONLY redirect 127.0.0.1:6072 -> 10.0.2.15:6000 (the board's X server listens on the same :0); the daemon warps (XWarpPointer) and reads back (XQueryPointer); buttons/keys ride XTEST into the Xvfb with each button edge held until the warp is confirmed. Single injector: never push motion at this guest by another path (no xdotool mousemove on the live Xvfb). The pointer is dead while the guest X server is (boot ~90 s; x11warp-check.log says ok / STALE GOLDEN / TIMED OUT). In RTG mode the capture is identity-mapped (no stretch, zoom only affects the boot console). Golden (unified 2026-09-01) carries the colour session, /etc/inet/hosts amix=10.0.2.15 + slirphost=10.0.2.2 (rc.inet brings aen0 up; NO default route), and xhost +slirphost in both /etc/kh-xsession and /etc/kh-xsession.mono. Reset=relaunch: cold boot of a fresh work HDF copied from disk/amix-system.hdf.golden; no statefile. Framebuffer-proven 2026-09-01 on the shipping binary at 1024x768: readback exact and sprite on target at 16 points incl. all four corners, residual 0 px; click and keys proven by guest response (docs/guests/amix.md). Launcher stations/amix/x11-runtime.sh. Exec: not built yet: an inetd line with kh-exec in the golden HDF and a second SLIRP forward, first run on a copy."
     },
     "amstradcpc": {
       "dir": "/data/vms/streamhost/stations/amstradcpc",
@@ -162,7 +162,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54119,
-      "notes": "HOST-NATIVE (de-bridged): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/amstradcpc/sta."
+      "notes": "HOST-NATIVE (de-bridged): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/amstradcpc/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "android": {
       "dir": "/data/vms/streamhost/stations/android",
@@ -180,7 +180,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54101,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "Exec: not built yet: an init service with toybox nc and kh-exec behind a hostfwd, first run on a clone on labhost. Use 'labctl sh' (blind) and the framebuffer."
     },
     "apple2": {
       "dir": "/data/vms/streamhost/stations/apple2",
@@ -216,7 +216,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54185,
-      "notes": "HOST-NATIVE (de-bridged): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/apple2e/sta."
+      "notes": "HOST-NATIVE (de-bridged): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/apple2e/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "apple2gs": {
       "dir": "/data/vms/streamhost/stations/apple2gs",
@@ -234,7 +234,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54204,
-      "notes": "HOST-NATIVE (de-bridged): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/apple2gs/sta."
+      "notes": "HOST-NATIVE (de-bridged): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/apple2gs/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "armeval": {
       "dir": "/data/vms/streamhost/stations/armeval",
@@ -252,7 +252,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54135,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/armeval/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/armeval/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "aros": {
       "dir": "/data/vms/streamhost/stations/aros",
@@ -270,7 +270,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54110,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because its shell gives a program outside neither the output nor the exit code; an agent would have to be written for it (from its documentation, not tried). Use 'labctl sh' (blind) and the framebuffer."
     },
     "atari800xl": {
       "dir": "/data/vms/streamhost/stations/atari800xl",
@@ -288,7 +288,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54186,
-      "notes": "HOST-NATIVE (native from day one): MAME 0.289 runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/atari800xl/sta."
+      "notes": "HOST-NATIVE (native from day one): MAME 0.289 runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/atari800xl/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "atarist": {
       "dir": "/data/vms/streamhost/stations/atarist",
@@ -360,7 +360,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54129,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/bbcmicro/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/bbcmicro/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "bebox": {
       "dir": "/data/vms/streamhost/stations/bebox",
@@ -414,7 +414,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54233,
-      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, the screen of the Videoton-340 user terminal T002. The line printer and the operator's typewriter print into files that the 3D hall lays on their paper. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only."
+      "notes": "SIMH's BESM-6 with DISPAK in an nspawn container (docs/guests/besm6.md): Xvfb and one window, glass, the screen of the Videoton-340 user terminal T002. The line printer and the operator's typewriter print into files that the 3D hall lays on their paper. `labctl shot` reads the X root. mame.pid is glass's host pid; the daemon SIGSTOPs it when nobody watches and nspawn-inner.sh stops the emulator with it. Reset=relaunch, DISPAK up in about 5 s. The container tree is perq's, read-only. No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "blade1000": {
       "dir": "/data/vms/streamhost/stations/blade1000",
@@ -450,7 +450,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54174,
-      "notes": "keyboard-only (bootOS reads the BIOS keyboard, no pointer at all); no exec channel: type at the $ prompt via 'labctl type' and read the framebuffer. floppy.qcow2 is the ONLY block device and carries the 'golden' vmstate — never delete or replace it; recapture only via checkpoint-guard. Sample screendumps at a fixed instant (stop; screendump; cont): the 9x2 px text caret blinks and is the only thing that ever differs between two samples of the prompt."
+      "notes": "keyboard-only (bootOS reads the BIOS keyboard, no pointer at all); no exec channel: type at the $ prompt via 'labctl type' and read the framebuffer. floppy.qcow2 is the ONLY block device and carries the 'golden' vmstate — never delete or replace it; recapture only via checkpoint-guard. Sample screendumps at a fixed instant (stop; screendump; cont): the 9x2 px text caret blinks and is the only thing that ever differs between two samples of the prompt. No exec because it runs one program at a time, so an agent would replace the exhibit."
     },
     "c128": {
       "dir": "/data/vms/streamhost/stations/c128",
@@ -468,7 +468,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54087,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c128/sta/golden.vsf. Publishes the VDC (80-column) canvas, not the VICII: x128 has two canvases and VICE_NATIVE_SHM_CHIP=VDC is what picks it. The CP/M disk is attached to drive 8 by the launcher's restore command block; the visitor boots it by typing BOOT."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c128/sta/golden.vsf. Publishes the VDC (80-column) canvas, not the VICII: x128 has two canvases and VICE_NATIVE_SHM_CHIP=VDC is what picks it. The CP/M disk is attached to drive 8 by the launcher's restore command block; the visitor boots it by typing BOOT. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "c3700": {
       "dir": "/data/vms/streamhost/stations/c3700",
@@ -504,7 +504,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54114,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64/sta/golden.vsf. The pointer is absolute (vicectl PTR into GEOS's own mouseXPos/mouseYPos, button = the emulated 1351's). A Commodore MPS-803 is device 4: its bytes go to emu/print.prn, kh-prints draws them."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64/sta/golden.vsf. The pointer is absolute (vicectl PTR into GEOS's own mouseXPos/mouseYPos, button = the emulated 1351's). A Commodore MPS-803 is device 4: its bytes go to emu/print.prn, kh-prints draws them. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "c64basic": {
       "dir": "/data/vms/streamhost/stations/c64basic",
@@ -522,7 +522,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54226,
-      "notes": "HOST-NATIVE: VICE x64sc runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (IFB1), keys vicectl + the shared us-layout keysym table, audio -sounddev fifo -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64basic/sta/golden.vsf. Same x64sc as the c64 (GEOS) station, in its own asset dir. Keyboard-only: drive it with labctl type/key, read it with labctl shot."
+      "notes": "HOST-NATIVE: VICE x64sc runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (IFB1), keys vicectl + the shared us-layout keysym table, audio -sounddev fifo -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64basic/sta/golden.vsf. Same x64sc as the c64 (GEOS) station, in its own asset dir. Keyboard-only: drive it with labctl type/key, read it with labctl shot. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "cbm2": {
       "dir": "/data/vms/streamhost/stations/cbm2",
@@ -540,7 +540,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54111,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/cbm2/sta/golden.vsf."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/cbm2/sta/golden.vsf. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "cbm8032": {
       "dir": "/data/vms/streamhost/stations/cbm8032",
@@ -558,7 +558,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54109,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/cbm8032/sta/golden.vsf."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/cbm8032/sta/golden.vsf. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "cdc6600": {
       "dir": "/data/vms/streamhost/stations/cdc6600",
@@ -576,7 +576,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54230,
-      "notes": "DtCyber with the Chippewa Operating System in an nspawn container (docs/guests/cdc6600.md): Xvfb and one 2:1 window, the console's left tube in the left half and its right tube in the right half. `labctl shot` reads the X root. mame.pid is dtcyber's host pid; the daemon SIGSTOPs it when nobody watches and it sets the machine's clock when it wakes. Reset=relaunch: a deadstart from tape on empty disks, about 10 s in all. What the guest prints: work/LP1612_C13."
+      "notes": "DtCyber with the Chippewa Operating System in an nspawn container (docs/guests/cdc6600.md): Xvfb and one 2:1 window, the console's left tube in the left half and its right tube in the right half. `labctl shot` reads the X root. mame.pid is dtcyber's host pid; the daemon SIGSTOPs it when nobody watches and it sets the machine's clock when it wakes. Reset=relaunch: a deadstart from tape on empty disks, about 10 s in all. What the guest prints: work/LP1612_C13. No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "chokanji": {
       "dir": "/data/vms/streamhost/stations/chokanji",
@@ -594,7 +594,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54149,
-      "notes": "BTRON3 / B-right/V (超漢字), Ken Sakamura's TRON. Verbatim launcher. Relative PS/2 mouse — machine pc-i440fx-11.0,vmport=off removes the vmmouse the ex-VMware disk would otherwise bind, so injected motion reaches the guest. No exec channel. On the retronet web plane since 2026-08-23: rtl8139 on the persistent tap chokanjirn0 (vmbr-rn), statically addressed in-guest at 10.99.0.21 because BTRON3 has no DHCP client. resetMode=loadvm (golden inside chokanji.qcow2, COLD re-baked 2026-08-23 when the NIC changed the device set). See docs/guests/chokanji.md."
+      "notes": "BTRON3 / B-right/V (超漢字), Ken Sakamura's TRON. Verbatim launcher. Relative PS/2 mouse — machine pc-i440fx-11.0,vmport=off removes the vmmouse the ex-VMware disk would otherwise bind, so injected motion reaches the guest. No exec channel. On the retronet web plane since 2026-08-23: rtl8139 on the persistent tap chokanjirn0 (vmbr-rn), statically addressed in-guest at 10.99.0.21 because BTRON3 has no DHCP client. resetMode=loadvm (golden inside chokanji.qcow2, COLD re-baked 2026-08-23 when the NIC changed the device set). See docs/guests/chokanji.md. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "cpm22": {
       "dir": "/data/vms/streamhost/stations/cpm22",
@@ -612,7 +612,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54206,
-      "notes": "HOST-NATIVE (native from day one): MAME 0.289 (kayproii driver) runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, no audio (keyboard-only text exhibit). Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/cpm22/sta."
+      "notes": "HOST-NATIVE (native from day one): MAME 0.289 (kayproii driver) runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, no audio (keyboard-only text exhibit). Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/cpm22/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "crayconsole": {
       "dir": "/data/vms/streamhost/stations/crayconsole",
@@ -630,7 +630,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54153,
-      "notes": "A TERMINAL, NOT A MACHINE: this station is a container with Xvfb, one xterm and a bridge to /run/kh-cray/kernel/tty.sock. The machine is kh-cray.service (scripts/cray/cray-machine.py, docs/lab/CRAY-MACHINE.md), one for this station and craystation. `labctl shot` reads the X root; both consoles as text and the machine's state: `echo status | socat - UNIX-CONNECT:/run/kh-cray/ctl.sock`. mame.pid is the bridge's host pid: the daemon stops it when nobody watches, and the machine stops itself 6 s after the last of the two bridges. Reset=relaunch: the launcher asks the service for a fresh machine (`reset kernel`), which it refuses while a visitor has typed at the other console in the last 10 minutes; COS is up again in about 40 s, on screen."
+      "notes": "A TERMINAL, NOT A MACHINE: this station is a container with Xvfb, one xterm and a bridge to /run/kh-cray/kernel/tty.sock. The machine is kh-cray.service (scripts/cray/cray-machine.py, docs/lab/CRAY-MACHINE.md), one for this station and craystation. `labctl shot` reads the X root; both consoles as text and the machine's state: `echo status | socat - UNIX-CONNECT:/run/kh-cray/ctl.sock`. mame.pid is the bridge's host pid: the daemon stops it when nobody watches, and the machine stops itself 6 s after the last of the two bridges. Reset=relaunch: the launcher asks the service for a fresh machine (`reset kernel`), which it refuses while a visitor has typed at the other console in the last 10 minutes; COS is up again in about 40 s, on screen. No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "craystation": {
       "dir": "/data/vms/streamhost/stations/craystation",
@@ -648,7 +648,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54152,
-      "notes": "A TERMINAL, NOT A MACHINE: this station is a container with Xvfb, one xterm and a bridge to /run/kh-cray/station/tty.sock. The machine is kh-cray.service (scripts/cray/cray-machine.py, docs/lab/CRAY-MACHINE.md), one for this station and crayconsole. `labctl shot` reads the X root; both consoles as text and the machine's state: `echo status | socat - UNIX-CONNECT:/run/kh-cray/ctl.sock`. mame.pid is the bridge's host pid: the daemon stops it when nobody watches, and the machine stops itself 6 s after the last of the two bridges. Reset=relaunch: the launcher asks the service for a fresh machine (`reset station`), which it refuses while a visitor has typed at the other console in the last 10 minutes; COS is up again in about 40 s, on screen."
+      "notes": "A TERMINAL, NOT A MACHINE: this station is a container with Xvfb, one xterm and a bridge to /run/kh-cray/station/tty.sock. The machine is kh-cray.service (scripts/cray/cray-machine.py, docs/lab/CRAY-MACHINE.md), one for this station and crayconsole. `labctl shot` reads the X root; both consoles as text and the machine's state: `echo status | socat - UNIX-CONNECT:/run/kh-cray/ctl.sock`. mame.pid is the bridge's host pid: the daemon stops it when nobody watches, and the machine stops itself 6 s after the last of the two bridges. Reset=relaunch: the launcher asks the service for a fresh machine (`reset station`), which it refuses while a visitor has typed at the other console in the last 10 minutes; COS is up again in about 40 s, on screen. No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "datarover": {
       "dir": "/data/vms/streamhost/stations/datarover",
@@ -666,7 +666,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54229,
-      "notes": "HOST-NATIVE: MAME datarover840 (ddanila's fork of 0.289) on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. The modem's sound is on phone.sock. Reset restores sta/datarover840/golden.sta."
+      "notes": "HOST-NATIVE: MAME datarover840 (ddanila's fork of 0.289) on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. The modem's sound is on phone.sock. Reset restores sta/datarover840/golden.sta. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "daybreak": {
       "dir": "/data/vms/streamhost/stations/daybreak",
@@ -693,16 +693,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_host": null,
-      "exec_kind": "none",
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.36",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54182,
-      "notes": "slirp ne2k_pci with restrict=on (only the loopback x11warp forward), rtl8139 tap debian22rn0 on vmbr-rn = retronet 10.99.0.36 (web + ICQ planes); no exec channel; framebuffer/QMP/HMP + x11warp only"
+      "notes": "slirp ne2k_pci with restrict=on (only the loopback x11warp forward), rtl8139 tap debian22rn0 on vmbr-rn = retronet 10.99.0.36 (web + ICQ planes); pointer over x11warp only. Exec: sh_tcp, a root /bin/sh at 10.99.0.36:7788 behind an inetd that reads /etc/kh-exec.conf only (scripts/build-guests/debian22/enable-exec.sh)"
     },
     "decos": {
       "dir": "/data/vms/streamhost/stations/decos",
@@ -738,7 +738,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54192,
-      "notes": "HOST-NATIVE: MAME 0.276 dn3500 (Apollo DN3500) runs on the host — no QEMU, no QMP, no exec channel. Frames drawshm->shm, keys ctlsock through the generated keymap, no audio. PINNED TO 0.276, NOT the fleet's 0.289: on 0.289 every Normal-mode boot is black forever (the boot ROM's keyboard self-test spins on the SIO). Keys go in one ordered queue (MAME_CTL_KEY_EXCL, hold 60, gap 20, Shift 15 ms ahead): exact at 14 characters a second. The pointer is absolute, read back from guest RAM (docs/guests/domainos.md). Launcher stations/mame-native/x11-runtime.sh."
+      "notes": "HOST-NATIVE: MAME 0.276 dn3500 (Apollo DN3500) runs on the host — no QEMU, no QMP, no exec channel. Frames drawshm->shm, keys ctlsock through the generated keymap, no audio. PINNED TO 0.276, NOT the fleet's 0.289: on 0.289 every Normal-mode boot is black forever (the boot ROM's keyboard self-test spins on the SIO). Keys go in one ordered queue (MAME_CTL_KEY_EXCL, hold 60, gap 20, Shift 15 ms ahead): exact at 14 characters a second. The pointer is absolute, read back from guest RAM (docs/guests/domainos.md). Launcher stations/mame-native/x11-runtime.sh. No exec because the way in is a serial device this MAME setup does not have, and a new device means a new checkpoint."
     },
     "dragon32": {
       "dir": "/data/vms/streamhost/stations/dragon32",
@@ -756,7 +756,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54130,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/dragon32/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/dragon32/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "drsnx": {
       "dir": "/data/vms/streamhost/stations/drsnx",
@@ -792,7 +792,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54196,
-      "notes": "HOST-NATIVE (native from day one): MAME 0.289 runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/fmtowns/sta."
+      "notes": "HOST-NATIVE (native from day one): MAME 0.289 runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/fmtowns/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "freebsd411": {
       "dir": "/data/vms/streamhost/stations/freebsd411",
@@ -828,7 +828,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54095,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because it runs one program at a time, so an agent would replace the exhibit. Use 'labctl sh' (blind) and the framebuffer."
     },
     "fuel": {
       "dir": "/data/vms/streamhost/stations/fuel",
@@ -864,7 +864,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54237,
-      "notes": "HOST-NATIVE DingusPPC with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/g3aio/x11-runtime.sh; reset=a fresh forked copy of the ready desktop through reset.sock; mame.pid keeps the golden state, g3.pid names the copy that runs. Super is Command, Alt is Option. Ethernet is its own BMAC on tap g3aiorn0 (DPPC_NET); only the running copy has the cable."
+      "notes": "HOST-NATIVE DingusPPC with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/g3aio/x11-runtime.sh; reset=a fresh forked copy of the ready desktop through reset.sock; mame.pid keeps the golden state, g3.pid names the copy that runs. Super is Command, Alt is Option. Ethernet is its own BMAC on tap g3aiorn0 (DPPC_NET); only the running copy has the cable. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "g4cube": {
       "dir": "/data/vms/streamhost/stations/g4cube",
@@ -954,7 +954,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54099,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because its shell bdsh does not hand on exit codes or collect output (from its documentation, not tried). Use 'labctl sh' (blind) and the framebuffer."
     },
     "hp370": {
       "dir": "/data/vms/streamhost/stations/hp370",
@@ -990,7 +990,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54227,
-      "notes": "A PRINTER, not a computer: the HP Color LaserJet Pro MFP M477fdw's own firmware (build 20201022) on the emulator project's patched QEMU (11.1.4 + patches 0001-0139, 'main25' + E3, machine hp-neptune, TCG, 1 vCPU), box-local, run as an unprivileged user under -sandbox on. TWO PLANES: the 480x272 touch-panel LCD is an ordinary QEMU graphic console and an absolute pointer of QEMU's input layer (-global hp-neptune-panel.abs-input=on): SH_CAPTURE=qemu over -display dbus,p2p=on, SH_INPUT_BACKEND=dbus-abs, so `labctl abs X Y` / `labctl click` (button 0) is a touch at that panel pixel and `labctl shot hpm477` is a QMP screendump; moves while pressed are a drag, hover does nothing. Everything else (doors, trays, paper, jams, the output bin and its page images, the panel's Back/Home/Help keys) is the front end's HTTP API on 127.0.0.1:31477 (SH_MFP_PORT, registry mfp.port), reached from the browser through the gated /mfp/hpm477/ route; POST /api/key {\"key\":\"back|home|help\"} and /api/touch {\"x\",\"y\"} still work on labhost. No keyboard, no exec channel. ALWAYS ON (SH_IDLE_PAUSE_SECS=0): other stations print to it while nobody watches. Reset = restart (resumes a box-local checkpoint: Ready ~7 s, responsive ~10 s later; a cold boot of the seed when there is none). See docs/guests/hpm477.md."
+      "notes": "A PRINTER, not a computer: the HP Color LaserJet Pro MFP M477fdw's own firmware (build 20201022) on the emulator project's patched QEMU (11.1.4 + patches 0001-0139, 'main25' + E3, machine hp-neptune, TCG, 1 vCPU), box-local, run as an unprivileged user under -sandbox on. TWO PLANES: the 480x272 touch-panel LCD is an ordinary QEMU graphic console and an absolute pointer of QEMU's input layer (-global hp-neptune-panel.abs-input=on): SH_CAPTURE=qemu over -display dbus,p2p=on, SH_INPUT_BACKEND=dbus-abs, so `labctl abs X Y` / `labctl click` (button 0) is a touch at that panel pixel and `labctl shot hpm477` is a QMP screendump; moves while pressed are a drag, hover does nothing. Everything else (doors, trays, paper, jams, the output bin and its page images, the panel's Back/Home/Help keys) is the front end's HTTP API on 127.0.0.1:31477 (SH_MFP_PORT, registry mfp.port), reached from the browser through the gated /mfp/hpm477/ route; POST /api/key {\"key\":\"back|home|help\"} and /api/touch {\"x\",\"y\"} still work on labhost. No keyboard, no exec channel. ALWAYS ON (SH_IDLE_PAUSE_SECS=0): other stations print to it while nobody watches. Reset = restart (resumes a box-local checkpoint: Ready ~7 s, responsive ~10 s later; a cold boot of the seed when there is none). See docs/guests/hpm477.md. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "hpuxvue": {
       "dir": "/data/vms/streamhost/stations/hpuxvue",
@@ -1080,7 +1080,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54216,
-      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: SIMH's PDP-10 (KS10) simulator runs MIT ITS inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is DZ11 line 0 on the CONTAINER's loopback port 10004, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/its/mame.pid) -n telnet 127.0.0.1 10004` — and only while no visitor is attached. mame.pid is the SIMH pdp10 HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The simulator console is NOT the museum surface: it goes to work/emulator.log and carries the `sim>` escape prompt. Reset=relaunch: kill pdp10 by mame.pid, wipe work/, copy the pristine rp0.dsk back and start again. Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/its/x11-runtime.sh, which execs the lane's shared engine stations/its/shared-terminal-runtime.sh; assets in assets/its (MANIFEST.sha256 pins the built tree)."
+      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: SIMH's PDP-10 (KS10) simulator runs MIT ITS inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is DZ11 line 0 on the CONTAINER's loopback port 10004, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/its/mame.pid) -n telnet 127.0.0.1 10004` — and only while no visitor is attached. mame.pid is the SIMH pdp10 HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The simulator console is NOT the museum surface: it goes to work/emulator.log and carries the `sim>` escape prompt. Reset=relaunch: kill pdp10 by mame.pid, wipe work/, copy the pristine rp0.dsk back and start again. Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/its/x11-runtime.sh, which execs the lane's shared engine stations/its/shared-terminal-runtime.sh; assets in assets/its (MANIFEST.sha256 pins the built tree). No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "kc854": {
       "dir": "/data/vms/streamhost/stations/kc854",
@@ -1098,7 +1098,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54132,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/kc854/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/kc854/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "kolibrios": {
       "dir": "/data/vms/streamhost/stations/kolibrios",
@@ -1116,7 +1116,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54097,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because its shell gives a program outside neither the output nor the exit code; an agent would have to be written for it (from its documentation, not tried). Use 'labctl sh' (blind) and the framebuffer."
     },
     "linux012": {
       "dir": "/data/vms/streamhost/stations/linux012",
@@ -1152,7 +1152,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54193,
-      "notes": "HOST-NATIVE, SANDBOXED: LisaEm 2.0.0 (assets/lisa/lisaem, the upstream AppImage extracted; its GTK 3 closure in assets/lisa/lib) runs — inside a systemd-nspawn container with private PID/mount/net/user namespaces (host uid range 200000+, read-only rootfs skeleton with the host /usr bound in, only the station's work/ and x11/ dirs writable, capabilities dropped, @mount filtered; the operator's host-application rule after the medley incident) — an Apple Lisa 2 (68000 5 MHz, 1 MB, boot ROM rev H, 5 MB ProFile) on the host inside a pinned 720x498 Xvfb on :93; the daemon captures the X root (SH_CAPTURE=x11). No QEMU/QMP, no exec channel, no network. POINTER: ABSOLUTE via XTEST (SH_INPUT_BACKEND=x11test, SH_X11TEST_ABS=1): the root is the Lisa video, LisaEm maps the host pointer 1:1 onto the Lisa mouse; buttons held 250 ms (SH_BTN_MIN_HOLD_MS). Keys: XTEST. The launcher (stations/lisa/x11-runtime.sh) collapses the wx menubar via gtk.css, resizes the window to 720 wide and moves it to y=-42 so only the Lisa is captured — a negative X offset breaks GDK button delivery, so never move it horizontally. Reset=relaunch: fresh copy of disk/lisa-profile.dc42.golden + cold boot; the launcher clicks the ProFile icon at the ROM's STARTUP FROM menu 4 s after launch; desktop ~150 s later. Drive it with xdotool on DISPLAY=:93 from labrun (mousemove X Y mousedown 1 sleep 0.15 mouseup 1) or `labctl shot lisa`. LisaEm's own menus are the collapsed 2 px strip above the root — reach them only by keyboard if ever needed."
+      "notes": "HOST-NATIVE, SANDBOXED: LisaEm 2.0.0 (assets/lisa/lisaem, the upstream AppImage extracted; its GTK 3 closure in assets/lisa/lib) runs — inside a systemd-nspawn container with private PID/mount/net/user namespaces (host uid range 200000+, read-only rootfs skeleton with the host /usr bound in, only the station's work/ and x11/ dirs writable, capabilities dropped, @mount filtered; the operator's host-application rule after the medley incident) — an Apple Lisa 2 (68000 5 MHz, 1 MB, boot ROM rev H, 5 MB ProFile) on the host inside a pinned 720x498 Xvfb on :93; the daemon captures the X root (SH_CAPTURE=x11). No QEMU/QMP, no exec channel, no network. POINTER: ABSOLUTE via XTEST (SH_INPUT_BACKEND=x11test, SH_X11TEST_ABS=1): the root is the Lisa video, LisaEm maps the host pointer 1:1 onto the Lisa mouse; buttons held 250 ms (SH_BTN_MIN_HOLD_MS). Keys: XTEST. The launcher (stations/lisa/x11-runtime.sh) collapses the wx menubar via gtk.css, resizes the window to 720 wide and moves it to y=-42 so only the Lisa is captured — a negative X offset breaks GDK button delivery, so never move it horizontally. Reset=relaunch: fresh copy of disk/lisa-profile.dc42.golden + cold boot; the launcher clicks the ProFile icon at the ROM's STARTUP FROM menu 4 s after launch; desktop ~150 s later. Drive it with xdotool on DISPLAY=:93 from labrun (mousemove X Y mousedown 1 sleep 0.15 mouseup 1) or `labctl shot lisa`. LisaEm's own menus are the collapsed 2 px strip above the root — reach them only by keyboard if ever needed. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "macos753": {
       "dir": "/data/vms/streamhost/stations/macos753",
@@ -1170,7 +1170,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54142,
-      "notes": "no exec channel: System 7.5.3 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. The pointer is ABSOLUTE via `-device kh-ramabs` writing Mac OS's own low-memory globals; `labctl abs x y` lands on the commanded pixel. Drive a CLONE with scripts/install-vision/adb_pointer.py, never this dir."
+      "notes": "no exec channel: System 7.5.3 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. The pointer is ABSOLUTE via `-device kh-ramabs` writing Mac OS's own low-memory globals; `labctl abs x y` lands on the commanded pixel. Drive a CLONE with scripts/install-vision/adb_pointer.py, never this dir. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "macos9": {
       "dir": "/data/vms/streamhost/stations/macos9",
@@ -1188,7 +1188,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54150,
-      "notes": "no exec channel: Mac OS 9 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. On the retronet at 10.99.0.44 (sungem, DHCP). Warm reset is BROKEN on -M mac99 (system_reset hangs at the exception vector, NIP=0x4): reset is loadvm golden, cold boot is a fresh QEMU process, never system_reset."
+      "notes": "no exec channel: Mac OS 9 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. On the retronet at 10.99.0.44 (sungem, DHCP). Warm reset is BROKEN on -M mac99 (system_reset hangs at the exception vector, NIP=0x4): reset is loadvm golden, cold boot is a fresh QEMU process, never system_reset. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "macosx": {
       "dir": "/data/vms/streamhost/stations/macosx",
@@ -1224,7 +1224,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54199,
-      "notes": "HOST-NATIVE (de-bridged): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/macsys1/sta."
+      "notes": "HOST-NATIVE (de-bridged): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/macsys1/sta. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "magiccap": {
       "dir": "/data/vms/streamhost/stations/magiccap",
@@ -1242,7 +1242,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54197,
-      "notes": "no exec channel: drive via QMP keys and read the framebuffer. The netdev is slirp with restrict=on and no hostfwd, so nothing on the host reaches the guest. Until 2026-12-21 this entry carried win98se's exec declaration (10.99.0.10:7788), copied with the image it was built from: `labctl exec magiccap` ran its command in win98se."
+      "notes": "no exec channel: drive via QMP keys and read the framebuffer. The netdev is slirp with restrict=on and no hostfwd, so nothing on the host reaches the guest. Until 2026-12-21 this entry carried win98se's exec declaration (10.99.0.10:7788), copied with the image it was built from: `labctl exec magiccap` ran its command in win98se. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "medley": {
       "dir": "/data/vms/streamhost/stations/medley",
@@ -1260,7 +1260,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54191,
-      "notes": "HOST-NATIVE, NOT AN EMULATED MACHINE: the maiko Lisp VM (github.com/Interlisp/medley, MIT; release medley-260826, linux x86_64 build) renders Medley's display into an X window under a pinned 1024x768 Xvfb; the daemon captures the X root (SH_CAPTURE=x11) and drives input over XTEST (SH_INPUT_BACKEND=x11test, SH_X11TEST_ABS=1: true absolute motion in root coordinates, buttons and keys as XTEST edges). No QEMU/QMP, no disk image, no exec channel — `labctl shot` reads the X root; to drive it by hand use xdotool on the station's display (only while no visitor is attached). Reset=relaunch: kill maiko by mame.pid, wipe work/, exec the release full.sysout again (~2 s to the Exec). Launcher stations/medley/x11-runtime.sh; assets in assets/medley (MANIFEST.sha256 pins the tarball)."
+      "notes": "HOST-NATIVE, NOT AN EMULATED MACHINE: the maiko Lisp VM (github.com/Interlisp/medley, MIT; release medley-260826, linux x86_64 build) renders Medley's display into an X window under a pinned 1024x768 Xvfb; the daemon captures the X root (SH_CAPTURE=x11) and drives input over XTEST (SH_INPUT_BACKEND=x11test, SH_X11TEST_ABS=1: true absolute motion in root coordinates, buttons and keys as XTEST edges). No QEMU/QMP, no disk image, no exec channel — `labctl shot` reads the X root; to drive it by hand use xdotool on the station's display (only while no visitor is attached). Reset=relaunch: kill maiko by mame.pid, wipe work/, exec the release full.sysout again (~2 s to the Exec). Launcher stations/medley/x11-runtime.sh; assets in assets/medley (MANIFEST.sha256 pins the tarball). No exec because it is a Lisp machine in a Linux process, and a shell there would be the emulator's, not the exhibit's."
     },
     "minix2": {
       "dir": "/data/vms/streamhost/stations/minix2",
@@ -1296,7 +1296,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54124,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/mpf2/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/mpf2/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "msdoswin1": {
       "dir": "/data/vms/streamhost/stations/msdoswin1",
@@ -1314,7 +1314,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54113,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because it runs one program at a time, so an agent would replace the exhibit. Use 'labctl sh' (blind) and the framebuffer."
     },
     "msx2": {
       "dir": "/data/vms/streamhost/stations/msx2",
@@ -1332,7 +1332,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54211,
-      "notes": "HOST-NATIVE (native from day one): MAME 0.289's nms8250 (Philips NMS 8250, MSX2) runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch (checkpoint TBD — see docs/lab/MSX2-WAVE.md)."
+      "notes": "HOST-NATIVE (native from day one): MAME 0.289's nms8250 (Philips NMS 8250, MSX2) runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch (checkpoint TBD — see docs/lab/MSX2-WAVE.md). No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "msxturbor": {
       "dir": "/data/vms/streamhost/stations/msxturbor",
@@ -1350,7 +1350,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54220,
-      "notes": "Host-native openMSX 21.0: native FrameSource to IFB1, mamectl-compatible allowlisted matrix/mouse adapter, 48 kHz stereo PCM FIFO. No guest networking. Relaunch discards disk, SRAM and CMOS changes."
+      "notes": "Host-native openMSX 21.0: native FrameSource to IFB1, mamectl-compatible allowlisted matrix/mouse adapter, 48 kHz stereo PCM FIFO. No guest networking. Relaunch discards disk, SRAM and CMOS changes. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "multics": {
       "dir": "/data/vms/streamhost/stations/multics",
@@ -1368,7 +1368,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54217,
-      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: the DPS8M simulator runs Multics MR12.8 on an emulated DPS-8/M inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is FNP D channel d.h000 on the CONTAINER's loopback port 6180, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/multics/mame.pid) -n telnet 127.0.0.1 6180` — and only while no visitor is attached. mame.pid is the DPS8M `dps8` HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The operator console is NOT the museum surface: it goes to work/emulator.log and carries the `M-> ` attention prompt and BCE. Reset=relaunch: kill dps8 by mame.pid, wipe work/, reflink-copy the pristine baked RPV back and start again (MEASURED 2 min 24 s to a lit banner on a box at load 60; the 594 MB reflink copy itself is 1.35 s). Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/multics/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/multics (MANIFEST.sha256 pins them)."
+      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: the DPS8M simulator runs Multics MR12.8 on an emulated DPS-8/M inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is FNP D channel d.h000 on the CONTAINER's loopback port 6180, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/multics/mame.pid) -n telnet 127.0.0.1 6180` — and only while no visitor is attached. mame.pid is the DPS8M `dps8` HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The operator console is NOT the museum surface: it goes to work/emulator.log and carries the `M-> ` attention prompt and BCE. Reset=relaunch: kill dps8 by mame.pid, wipe work/, reflink-copy the pristine baked RPV back and start again (MEASURED 2 min 24 s to a lit banner on a box at load 60; the 594 MB reflink copy itself is 1.35 s). Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/multics/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/multics (MANIFEST.sha256 pins them). No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "mvs38": {
       "dir": "/data/vms/streamhost/stations/mvs38",
@@ -1386,7 +1386,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54214,
-      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: Hercules runs IBM MVS 3.8j (the TK5 distribution) inside a systemd-nspawn container together with the station's Xvfb and one x3270; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — a 3270 data stream carries none. No QMP and no exec channel: `labctl shot` reads the X root. The visitor terminal is VTAM local device 00C0 on the CONTAINER's loopback CNSLPORT 3270, so it claims no host port and is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/mvs38/mame.pid) -n c3270 127.0.0.1:3270` — and only while no visitor is attached. mame.pid is the Hercules HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. THE MVS OPERATOR CONSOLE IS NOT THE MUSEUM SURFACE and is not on a 3270 at all: TK5CONS=intcons puts it on device 0009 3215-C, an integrated console whose whole traffic goes to work/emulator.log. That is also where the readiness gate reads `IKT005I TCAS IS INITIALIZED` — the CNSLPORT listener opens 39 s earlier and means nothing. Reset=relaunch: kill Hercules by mame.pid, wipe work/, rebuild work/tk5 from the read-only TK5 tree and start again. Launcher stations/mvs38/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/mvs38 (MANIFEST.sha256 pins the upstream zip)."
+      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: Hercules runs IBM MVS 3.8j (the TK5 distribution) inside a systemd-nspawn container together with the station's Xvfb and one x3270; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — a 3270 data stream carries none. No QMP and no exec channel: `labctl shot` reads the X root. The visitor terminal is VTAM local device 00C0 on the CONTAINER's loopback CNSLPORT 3270, so it claims no host port and is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/mvs38/mame.pid) -n c3270 127.0.0.1:3270` — and only while no visitor is attached. mame.pid is the Hercules HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. THE MVS OPERATOR CONSOLE IS NOT THE MUSEUM SURFACE and is not on a 3270 at all: TK5CONS=intcons puts it on device 0009 3215-C, an integrated console whose whole traffic goes to work/emulator.log. That is also where the readiness gate reads `IKT005I TCAS IS INITIALIZED` — the CNSLPORT listener opens 39 s earlier and means nothing. Reset=relaunch: kill Hercules by mame.pid, wipe work/, rebuild work/tk5 from the read-only TK5 tree and start again. Launcher stations/mvs38/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/mvs38 (MANIFEST.sha256 pins the upstream zip). No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "netbsd14": {
       "dir": "/data/vms/streamhost/stations/netbsd14",
@@ -1458,7 +1458,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54096,
-      "notes": "warpd agent on host port 57793 (guest :7777); fire-and-forget pointer, NOT an exec channel; no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "warpd agent on host port 57793 (guest :7777); fire-and-forget pointer, NOT an exec channel; Exec: not built yet: aux/listen1 with kh-exec in APE sh behind a second hostfwd, first run on a clone. rc returns text as its status, so APE sh runs the command. Use 'labctl sh' (blind) and the framebuffer."
     },
     "nokia9300": {
       "dir": "/data/vms/streamhost/stations/nokia9300",
@@ -1548,7 +1548,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54195,
-      "notes": "no exec channel: drive via QMP keys and the ramabs pointer socket, and read the framebuffer. Pointer is ABSOLUTE 1:1 via kh-ramabs writing Oberon's own (y,x) coordinate at 0x140160 (layout point32le_yx) — SINGLE INJECTOR: while ptr.sock is connected nothing else may push motion or a button edge. Three mouse buttons are the whole UI (middle executes the command word under the pointer). disk.qcow2 is the ONLY block device and carries the 'golden' vmstate; the empty qcow2 floppy carries its half of the same snapshot, so both files move together. Binary is /opt/qemu-oberon; recapture only via checkpoint-guard, then re-derive KH_RAMABS_ADDR with scripts/dev/oberon-ramabs-derive.py."
+      "notes": "no exec channel: drive via QMP keys and the ramabs pointer socket, and read the framebuffer. Pointer is ABSOLUTE 1:1 via kh-ramabs writing Oberon's own (y,x) coordinate at 0x140160 (layout point32le_yx) — SINGLE INJECTOR: while ptr.sock is connected nothing else may push motion or a button edge. Three mouse buttons are the whole UI (middle executes the command word under the pointer). disk.qcow2 is the ONLY block device and carries the 'golden' vmstate; the empty qcow2 floppy carries its half of the same snapshot, so both files move together. Binary is /opt/qemu-oberon; recapture only via checkpoint-guard, then re-derive KH_RAMABS_ADDR with scripts/dev/oberon-ramabs-derive.py. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "octane": {
       "dir": "/data/vms/streamhost/stations/octane",
@@ -1611,16 +1611,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 5877,
       "exec_host": null,
-      "exec_kind": null,
+      "exec_kind": "sh_tcp",
       "exec_user": null,
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54177,
-      "notes": "no exec channel: drive via QMP keys and read the framebuffer. usb-tablet absolute pointer (X InputClass MinX/MaxX 0..32767). disk.qcow2 is the only block device and carries the golden vmstate."
+      "notes": "exec: a root /bin/sh behind an inetd with one line (/etc/inetd.khexec, started from /etc/rc.local), guest port 7788, reached through the launcher's hostfwd 127.0.0.1:5877 on the restrict=on SLIRP card; token EXEC_TOKEN_OPENBSD in local.env. Put in by scripts/build-guests/openbsd/enable-exec.sh. usb-tablet absolute pointer (X InputClass MinX/MaxX 0..32767). disk.qcow2 is the only block device and carries the golden vmstate."
     },
     "openvms": {
       "dir": "/data/vms/streamhost/stations/openvms",
@@ -1656,7 +1656,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54131,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/oricatmos/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/oricatmos/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "os213": {
       "dir": "/data/vms/streamhost/stations/os213",
@@ -1674,7 +1674,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54203,
-      "notes": "PS/2 mouse, ABSOLUTE 1:1 via kh-ramabs writing OS/2 1.3 Presentation Manager's own pointer coordinate at 0x253ca (layout point16le_yx) -- isapc has no USB, so usb-tablet is unavailable, but kh-ramabs writes the guest's own RAM variable instead of relying on a device. SINGLE INJECTOR: while ptr.sock is connected nothing else -- no QMP input-send-event, no labctl pointer helper -- may push motion or a button edge at this mouse. No exec channel and no network at all (OS/2 1.3 ships no TCP/IP stack): use `labctl sh` (blind) or the framebuffer. Binary is /opt/qemu-os213; the golden is baked under it and the address is bound to that golden -- re-derive with docs/guests/os213.md §Pointer's recipe after any re-bake."
+      "notes": "PS/2 mouse, ABSOLUTE 1:1 via kh-ramabs writing OS/2 1.3 Presentation Manager's own pointer coordinate at 0x253ca (layout point16le_yx) -- isapc has no USB, so usb-tablet is unavailable, but kh-ramabs writes the guest's own RAM variable instead of relying on a device. SINGLE INJECTOR: while ptr.sock is connected nothing else -- no QMP input-send-event, no labctl pointer helper -- may push motion or a button edge at this mouse. No exec channel and no network at all (OS/2 1.3 ships no TCP/IP stack): use `labctl sh` (blind) or the framebuffer. Binary is /opt/qemu-os213; the golden is baked under it and the address is bound to that golden -- re-derive with docs/guests/os213.md §Pointer's recipe after any re-bake. No exec because OS/2 1.3 needs a 16-bit agent on COM1 that nobody has written."
     },
     "os2warp": {
       "dir": "/data/vms/streamhost/stations/os2warp",
@@ -1728,7 +1728,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54207,
-      "notes": "HOST-NATIVE: MAME 0.289 palmpro on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. Frames drawshm->shm, pen through ctlsock's absolute-field bind (MAME_CTL_ABS=1), buttons through palmos.keymap, no audio. Reset restores sta/palmpro/golden.sta."
+      "notes": "HOST-NATIVE: MAME 0.289 palmpro on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. Frames drawshm->shm, pen through ctlsock's absolute-field bind (MAME_CTL_ABS=1), buttons through palmos.keymap, no audio. Reset restores sta/palmpro/golden.sta. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "palmpc": {
       "dir": "/data/vms/streamhost/stations/palmpc",
@@ -1746,7 +1746,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54249,
-      "notes": "No network card, so no exec and no UI agent: use labctl key, type and shot. Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both."
+      "notes": "No network card, so no exec and no UI agent: use labctl key, type and shot. Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both. No exec because it runs one program at a time, so an agent would replace the exhibit."
     },
     "pcbsd": {
       "dir": "/data/vms/streamhost/stations/pcbsd",
@@ -1782,7 +1782,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54175,
-      "notes": "no exec channel: drive via QMP keys and read the framebuffer. Pointer is ABSOLUTE via the kh-ramabs control object on <dir>/ptr.sock (labctl mctl): the commanded pixel is written into CTMOUSE's own coordinate and published with one 1-unit PS/2 nudge. SINGLE INJECTOR - while that socket is connected nothing else may push motion or button edges at this mouse. disk.qcow2 is the ONLY block device and carries the 'golden' vmstate (FreeDOS FAT16 + C:\\ENSEMBLE), baked under /opt/qemu-beos -- never delete or replace it; recapture only via checkpoint-guard, and re-derive KH_RAMABS_ADDR after."
+      "notes": "no exec channel: drive via QMP keys and read the framebuffer. Pointer is ABSOLUTE via the kh-ramabs control object on <dir>/ptr.sock (labctl mctl): the commanded pixel is written into CTMOUSE's own coordinate and published with one 1-unit PS/2 nudge. SINGLE INJECTOR - while that socket is connected nothing else may push motion or button edges at this mouse. disk.qcow2 is the ONLY block device and carries the 'golden' vmstate (FreeDOS FAT16 + C:\\ENSEMBLE), baked under /opt/qemu-beos -- never delete or replace it; recapture only via checkpoint-guard, and re-derive KH_RAMABS_ADDR after. No exec because it runs one program at a time, so an agent would replace the exhibit."
     },
     "pdp1": {
       "dir": "/data/vms/streamhost/stations/pdp1",
@@ -1800,7 +1800,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54231,
-      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one window of 1920x1088: the glass of the Type 30 and beside it the paper of the typewriter. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only."
+      "notes": "pdp1view (the PiDP-1 project's processor, the museum's window) in an nspawn container (docs/guests/pdp1.md): Xvfb and one window of 1920x1088: the glass of the Type 30 and beside it the paper of the typewriter. `labctl shot` reads the X root. mame.pid is pdp1view's host pid; the daemon SIGSTOPs it when nobody watches and the machine's time stands still. Reset=relaunch, under a second. The container tree is cdc6600's, read-only. No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "pdp11": {
       "dir": "/data/vms/streamhost/stations/pdp11",
@@ -1836,7 +1836,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54232,
-      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper at the left and the GRAPHIC-2 scope at the right. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
+      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper at the left and the GRAPHIC-2 scope at the right. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only. No exec because the exhibit is a terminal or a simulator with its own operator console."
     },
     "perq": {
       "dir": "/data/vms/streamhost/stations/perq",
@@ -1854,7 +1854,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54198,
-      "notes": "HOST-NATIVE, SANDBOXED: PERQemu 0.9.5 (C# on Mono, SDL2; github.com/skeezicsb/PERQemu, GPLv3) emulates a Three Rivers PERQ-1A (16K CPU, 2 MB, CIO+OIO, 768x1024 portrait display, Kriz tablet, 14-inch Shugart) running POS G.7 — inside a systemd-nspawn container with private PID/mount/net/user/ipc/uts namespaces (host uid range 2359296+, read-only debootstrap trixie rootfs, only work/ and the X socket dir writable, capabilities dropped, @mount filtered; the operator's host-application rule after the medley incident). Xvfb :98 at 768x1048 lives INSIDE the container; the daemon captures the X root (SH_CAPTURE=x11). No QEMU/QMP, no exec channel, no network. LOGIN: user `guest`, empty password, at the `Please enter your name:` prompt (press Return first to accept the default date). KEYS: XTEST, proven drop-free at 80 ms/char. POINTER: PASS — XTEST absolute, the Kriz tablet is absolute and PERQemu maps the host pointer 1:1 onto it; two-target readback in docs/lab/PERQ-WAVE.md §Pointer. PERQemu NEEDS A TTY: its CLI GetLine() is the emulator's clock, so perq-inner.sh runs mono under script(1) with an explicit stty size; without it the machine never ticks (docs/lab/PERQ-WAVE.md §Walls). Reset=relaunch: fresh copy of Disks/g7text.prqm + cold boot, shell in ~45 s; PERQemu 0.9.5 has no save state. Drive it with xdotool on DISPLAY=:98 from labrun, or `labctl shot perq`."
+      "notes": "HOST-NATIVE, SANDBOXED: PERQemu 0.9.5 (C# on Mono, SDL2; github.com/skeezicsb/PERQemu, GPLv3) emulates a Three Rivers PERQ-1A (16K CPU, 2 MB, CIO+OIO, 768x1024 portrait display, Kriz tablet, 14-inch Shugart) running POS G.7 — inside a systemd-nspawn container with private PID/mount/net/user/ipc/uts namespaces (host uid range 2359296+, read-only debootstrap trixie rootfs, only work/ and the X socket dir writable, capabilities dropped, @mount filtered; the operator's host-application rule after the medley incident). Xvfb :98 at 768x1048 lives INSIDE the container; the daemon captures the X root (SH_CAPTURE=x11). No QEMU/QMP, no exec channel, no network. LOGIN: user `guest`, empty password, at the `Please enter your name:` prompt (press Return first to accept the default date). KEYS: XTEST, proven drop-free at 80 ms/char. POINTER: PASS — XTEST absolute, the Kriz tablet is absolute and PERQemu maps the host pointer 1:1 onto it; two-target readback in docs/lab/PERQ-WAVE.md §Pointer. PERQemu NEEDS A TTY: its CLI GetLine() is the emulator's clock, so perq-inner.sh runs mono under script(1) with an explicit stty size; without it the machine never ticks (docs/lab/PERQ-WAVE.md §Walls). Reset=relaunch: fresh copy of Disks/g7text.prqm + cold boot, shell in ~45 s; PERQemu 0.9.5 has no save state. Drive it with xdotool on DISPLAY=:98 from labrun, or `labctl shot perq`. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "pet2001": {
       "dir": "/data/vms/streamhost/stations/pet2001",
@@ -1872,7 +1872,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54088,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/pet2001/sta/golden.vsf."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/pet2001/sta/golden.vsf. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "plus4": {
       "dir": "/data/vms/streamhost/stations/plus4",
@@ -1890,7 +1890,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54086,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/plus4/sta/golden.vsf."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/plus4/sta/golden.vsf. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "postmarketos": {
       "dir": "/data/vms/streamhost/stations/postmarketos",
@@ -1926,7 +1926,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54253,
-      "notes": "Windows 2000 Server domain controller on KVM, on the retronet (tap proliant380rn0, 10.99.0.210 static, no default route), no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine."
+      "notes": "Windows 2000 Server domain controller on KVM, on the retronet (tap proliant380rn0, 10.99.0.210 static, no default route), no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine. Exec: not built yet: warpnet.c on 7788 as on win2000, first run on a clone."
     },
     "ps2m80": {
       "dir": "/data/vms/streamhost/stations/ps2m80",
@@ -1944,7 +1944,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54154,
-      "notes": "HOST-NATIVE 86Box with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys, absolute pointer and lamps vicectl/1 -> ctl.sock, sound -> FIFO. Launcher stations/ps2m80/x11-runtime.sh. The process in mame.pid has booted OS/2 and forks a copy for each visitor; reset = quit on ctl.sock. Ethernet is a WD8013EP/A on tap ps2m80rn0 (KH_NET)."
+      "notes": "HOST-NATIVE 86Box with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys, absolute pointer and lamps vicectl/1 -> ctl.sock, sound -> FIFO. Launcher stations/ps2m80/x11-runtime.sh. The process in mame.pid has booted OS/2 and forks a copy for each visitor; reset = quit on ctl.sock. Ethernet is a WD8013EP/A on tap ps2m80rn0 (KH_NET). No exec because OS/2 1.3 needs a 16-bit agent on COM1 that nobody has written."
     },
     "qnx": {
       "dir": "/data/vms/streamhost/stations/qnx",
@@ -1998,7 +1998,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54106,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec channel: nothing carries an agent into the running live CD (docs/guests/reactos.md). It would go into the ISO at the next bake. Until then: labctl sh (blind) and the framebuffer."
     },
     "redhat62": {
       "dir": "/data/vms/streamhost/stations/redhat62",
@@ -2052,7 +2052,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54121,
-      "notes": "air-gapped guest: no NIC and no exec/SSH channel; framebuffer/QMP only"
+      "notes": "air-gapped guest: no NIC and no exec/SSH channel; framebuffer/QMP only. No exec because the machine has no network card and no serial port on purpose, and either would be a new device."
     },
     "rhapsody": {
       "dir": "/data/vms/streamhost/stations/rhapsody",
@@ -2088,7 +2088,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54213,
-      "notes": "HOST-NATIVE (de-bridged from day one): MAME 0.289's aa310 (Acorn Archimedes 310) runs on the host — no QEMU/QMP, no guest OS to shell into, no exec channel. Frames drawshm->shm, keys and the pointer over ctlsock. RISC OS 3.11 is entirely ROM-resident (bios=311); there is no disk image. Launcher stations/mame-native/x11-runtime.sh; reset relaunches and restores sta/aa310/golden.sta. The pointer is a CLOSED LOOP on the VIDC's own hardware-cursor registers (m_crtc_regs[6]/[14]) — three buttons: Select/Menu/Adjust."
+      "notes": "HOST-NATIVE (de-bridged from day one): MAME 0.289's aa310 (Acorn Archimedes 310) runs on the host — no QEMU/QMP, no guest OS to shell into, no exec channel. Frames drawshm->shm, keys and the pointer over ctlsock. RISC OS 3.11 is entirely ROM-resident (bios=311); there is no disk image. Launcher stations/mame-native/x11-runtime.sh; reset relaunches and restores sta/aa310/golden.sta. The pointer is a CLOSED LOOP on the VIDC's own hardware-cursor registers (m_crtc_regs[6]/[14]) — three buttons: Select/Menu/Adjust. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "sailfishos": {
       "dir": "/data/vms/streamhost/stations/sailfishos",
@@ -2106,7 +2106,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54104,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because the station is hidden and starts from -snapshot without a checkpoint; a Linux agent over a hostfwd fits when it returns. Use 'labctl sh' (blind) and the framebuffer."
     },
     "samcoupe": {
       "dir": "/data/vms/streamhost/stations/samcoupe",
@@ -2124,7 +2124,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54187,
-      "notes": "HOST-NATIVE (native from day one): MAME 0.289 runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/samcoupe/sta."
+      "notes": "HOST-NATIVE (native from day one): MAME 0.289 runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/samcoupe/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "sculpt": {
       "dir": "/data/vms/streamhost/stations/sculpt",
@@ -2142,7 +2142,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54190,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because the system has no command interpreter that returns text and an exit code. Use 'labctl sh' (blind) and the framebuffer."
     },
     "serenityos": {
       "dir": "/data/vms/streamhost/stations/serenityos",
@@ -2160,7 +2160,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54102,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec channel: the stock Shell cannot answer a serial line (docs/guests/serenityos.md, 'labctl exec'). It needs an agent in the seed image. Until then: labctl sh (blind) and the framebuffer."
     },
     "sinclairql": {
       "dir": "/data/vms/streamhost/stations/sinclairql",
@@ -2178,7 +2178,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54133,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/sinclairql/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/sinclairql/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "slackware": {
       "dir": "/data/vms/streamhost/stations/slackware",
@@ -2286,7 +2286,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54221,
-      "notes": "Offline native MAME: drawshm framebuffer, mamesock keyboard, FIFO audio; no QEMU or network."
+      "notes": "Offline native MAME: drawshm framebuffer, mamesock keyboard, FIFO audio; no QEMU or network. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "svi328cpm": {
       "dir": "/data/vms/streamhost/stations/svi328cpm",
@@ -2304,7 +2304,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54222,
-      "notes": "Offline native MAME: drawshm framebuffer, mamesock keyboard, FIFO audio; no QEMU or network."
+      "notes": "Offline native MAME: drawshm framebuffer, mamesock keyboard, FIFO audio; no QEMU or network. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "svi728": {
       "dir": "/data/vms/streamhost/stations/svi728",
@@ -2322,7 +2322,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54223,
-      "notes": "Host-native MAME 0.289; drawshm video, mamesock keys, FIFO audio, relaunch reset; offline keyboard-only station."
+      "notes": "Host-native MAME 0.289; drawshm video, mamesock keys, FIFO audio, relaunch reset; offline keyboard-only station. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "svi738": {
       "dir": "/data/vms/streamhost/stations/svi738",
@@ -2340,7 +2340,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54224,
-      "notes": "Host-native MAME 0.289; drawshm video, mamesock keys, FIFO audio, relaunch reset; offline keyboard-only station."
+      "notes": "Host-native MAME 0.289; drawshm video, mamesock keys, FIFO audio, relaunch reset; offline keyboard-only station. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "symbolics": {
       "dir": "/data/vms/streamhost/stations/symbolics",
@@ -2358,7 +2358,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54242,
-      "notes": "HOST-NATIVE xl1200-emu with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer mamectl/1 -> ctl.sock, sound -> FIFO. The guest is on the retronet at 10.99.0.219 (static). Reset = LOADST golden on ctl.sock, about 0.1 s; a relaunch restores the same checkpoint. The disk is never written. XL1200_COLD=1 starts at the FEP prompt, for a new checkpoint."
+      "notes": "HOST-NATIVE xl1200-emu with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer mamectl/1 -> ctl.sock, sound -> FIFO. The guest is on the retronet at 10.99.0.219 (static). Reset = LOADST golden on ctl.sock, about 0.1 s; a relaunch restores the same checkpoint. The disk is never written. XL1200_COLD=1 starts at the FEP prompt, for a new checkpoint. No exec because the system has no command interpreter that returns text and an exit code."
     },
     "symbos": {
       "dir": "/data/vms/streamhost/stations/symbos",
@@ -2376,7 +2376,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54225,
-      "notes": "Host-native MAME nms8250 with 512 KiB mapper, MSX mouse and DOS1/SymbOS 4.0 floppy. drawshm capture, mamesock keyboard/pointer, cold reset from immutable disk template."
+      "notes": "Host-native MAME nms8250 with 512 KiB mapper, MSX mouse and DOS1/SymbOS 4.0 floppy. drawshm capture, mamesock keyboard/pointer, cold reset from immutable disk template. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "templeos": {
       "dir": "/data/vms/streamhost/stations/templeos",
@@ -2394,7 +2394,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54105,
-      "notes": "warpd agent on serial chardev unix:/data/vms/streamhost/stations/templeos/serial.sock (no TCP port); fire-and-forget pointer, NOT an exec channel; no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "warpd agent on serial chardev unix:/data/vms/streamhost/stations/templeos/serial.sock (no TCP port); fire-and-forget pointer, NOT an exec channel; No exec because the system has no command interpreter that returns text and an exit code. Use 'labctl sh' (blind) and the framebuffer."
     },
     "tinycore": {
       "dir": "/data/vms/streamhost/stations/tinycore",
@@ -2448,7 +2448,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54252,
-      "notes": "HOST-NATIVE sdl2trs with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and drive lamps vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/trs80m3/x11-runtime.sh; reset=relaunch with fresh diskettes. F10 is the reset button of the machine."
+      "notes": "HOST-NATIVE sdl2trs with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and drive lamps vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/trs80m3/x11-runtime.sh; reset=relaunch with fresh diskettes. F10 is the reset button of the machine. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "tru64": {
       "dir": "/data/vms/streamhost/stations/tru64",
@@ -2547,16 +2547,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 10023,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "dz_sh",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54215,
-      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: Open SIMH's VAX-11/780 simulator runs 4.3BSD inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP and no exec channel: `labctl shot` reads the X root. The visitor line is DZ11 line 0 (tty00) on the CONTAINER's loopback port 10023, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/vax43bsd/mame.pid) -n telnet 127.0.0.1 10023` — and only while no visitor is attached. mame.pid is the SIMH vax780 HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The simulator console is NOT the museum surface: it goes to work/emulator.log and carries the `sim>` escape prompt. Reset=relaunch: kill vax780 by mame.pid, wipe work/, copy the pristine RA81 back and start again (~55 s to the login prompt). Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/vax43bsd/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/vax43bsd (MANIFEST.sha256 pins them)."
+      "notes": "EMULATED MACHINE, CONTAINED, NO CHECKPOINT: Open SIMH's VAX-11/780 simulator runs 4.3BSD inside a systemd-nspawn container together with the station's Xvfb and one xterm; the daemon captures the X root (SH_CAPTURE=x11) and types over XTEST (SH_INPUT_BACKEND=x11test). There is no pointer — this is a terminal exhibit. No QMP: `labctl shot` reads the X root. exec = dz_sh: a root login on the DZ11's next free line, from the container's network namespace. The visitor line is DZ11 line 0 (tty00) on the CONTAINER's loopback port 10023, so it is unreachable from labhost; to drive the guest by hand, enter the container's netns — `nsenter -t $(cat /data/vms/streamhost/stations/vax43bsd/mame.pid) -n telnet 127.0.0.1 10023` — and only while no visitor is attached. mame.pid is the SIMH vax780 HOST pid (idle freezer and reap-by-exe), nspawn.pid the supervisor. The simulator console is NOT the museum surface: it goes to work/emulator.log and carries the `sim>` escape prompt. Reset=relaunch: kill vax780 by mame.pid, wipe work/, copy the pristine RA81 back and start again (~55 s to the login prompt). Since 2026-12-28 a second machine waits, booted and frozen, and a reset swaps it in: about 2 s (docs/guests/mvs38.md, 'Reset and standby'); the boot described here is what happens with no usable spare. Launcher stations/vax43bsd/x11-runtime.sh, which execs the lane's shared engine docs/lab/record-wave/shared-terminal-runtime.sh; assets in assets/vax43bsd (MANIFEST.sha256 pins them)."
     },
     "vic20": {
       "dir": "/data/vms/streamhost/stations/vic20",
@@ -2574,7 +2574,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54085,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/vic20/sta/golden.vsf."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/vic20/sta/golden.vsf. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "vision": {
       "dir": "/data/vms/streamhost/stations/vision",
@@ -2592,7 +2592,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54194,
-      "notes": "HOST-NATIVE, SANDBOXED: PCE (hampa.ch, GPL) pce-ibmpc runs inside a systemd-nspawn container with private PID/mount/net/IPC/UTS/user namespaces (host uid base 2162688, --volatile=overlay over a debootstrap minbase trixie rootfs, --private-network, capabilities dropped, @mount filtered, --no-new-privileges; the operator's host-application rule after the medley incident) an IBM 5160 XT (8088 @ 4.77 MHz, 640 KB, CGA, two 360 KB floppies, 10 MB XT fixed disk, Mouse Systems serial mouse on COM1) booting PC-DOS 2.00 into VisiCorp Visi On 1.0, inside a pinned 1280x800 Xvfb on :94; the daemon captures the X root (SH_CAPTURE=x11). PCE's x11 terminal draws CGA at scale 2 with its 4/3 aspect correction, so 640x200 becomes exactly 1280x800 and the Xvfb root IS the PCE window — root coordinates are window coordinates, no crop, no offset. No QEMU/QMP, no exec channel, no network (Visi On on PC-DOS 2.00 has no TCP/IP stack; the container has lo only). Keys: XTEST. COPY PROTECTION: VOAPP1.psi is the key disk and must be in A: whenever Visi On starts; it ships as PCE's own .psi (converted from the TransCopy .TC dump with PCE's psi tool) because the protection lives in the flux. Reset=relaunch: fresh copies of hd0.pbi + VOAPP1/2.psi from assets/vision/disk and a cold boot of the XT; vision-inner.sh types VISION at the C:\\> prompt. PCE's monitor is on FIFOs under the station's work/ (mon.in / mon.out) for disk swaps (`di 0 /work/VOAPP2.psi`). Drive it with xdotool on DISPLAY=:94 from labrun, or `labctl shot vision`. See docs/lab/VISION-WAVE.md."
+      "notes": "HOST-NATIVE, SANDBOXED: PCE (hampa.ch, GPL) pce-ibmpc runs inside a systemd-nspawn container with private PID/mount/net/IPC/UTS/user namespaces (host uid base 2162688, --volatile=overlay over a debootstrap minbase trixie rootfs, --private-network, capabilities dropped, @mount filtered, --no-new-privileges; the operator's host-application rule after the medley incident) an IBM 5160 XT (8088 @ 4.77 MHz, 640 KB, CGA, two 360 KB floppies, 10 MB XT fixed disk, Mouse Systems serial mouse on COM1) booting PC-DOS 2.00 into VisiCorp Visi On 1.0, inside a pinned 1280x800 Xvfb on :94; the daemon captures the X root (SH_CAPTURE=x11). PCE's x11 terminal draws CGA at scale 2 with its 4/3 aspect correction, so 640x200 becomes exactly 1280x800 and the Xvfb root IS the PCE window — root coordinates are window coordinates, no crop, no offset. No QEMU/QMP, no exec channel, no network (Visi On on PC-DOS 2.00 has no TCP/IP stack; the container has lo only). Keys: XTEST. COPY PROTECTION: VOAPP1.psi is the key disk and must be in A: whenever Visi On starts; it ships as PCE's own .psi (converted from the TransCopy .TC dump with PCE's psi tool) because the protection lives in the flux. Reset=relaunch: fresh copies of hd0.pbi + VOAPP1/2.psi from assets/vision/disk and a cold boot of the XT; vision-inner.sh types VISION at the C:\\> prompt. PCE's monitor is on FIFOs under the station's work/ (mon.in / mon.out) for disk swaps (`di 0 /work/VOAPP2.psi`). Drive it with xdotool on DISPLAY=:94 from labrun, or `labctl shot vision`. See docs/lab/VISION-WAVE.md. No exec because it runs one program at a time, so an agent would replace the exhibit."
     },
     "voyager": {
       "dir": "/data/vms/streamhost/stations/voyager",
@@ -2745,16 +2745,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_host": null,
-      "exec_kind": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.18",
+      "exec_kind": "warpd_e",
       "exec_user": null,
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54094,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec: labctl exec winxp \"<cmd>\" runs one cmd.exe line as Administrator in C:\\WARPNET.EXE (guest-agents/win9x/warpnet.c, port 7788, token EXEC_TOKEN_WINXP): stdout, stderr and the exit code, no window. XP's firewall lets only labhost in"
     },
     "xenix": {
       "dir": "/data/vms/streamhost/stations/xenix",
@@ -2790,7 +2790,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54243,
-      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.215 (sungem, static); the port passes a short list of traffic only. Reset is loadvm golden; a warm restart from the guest hangs."
+      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.215 (sungem, static); the port passes a short list of traffic only. Reset is loadvm golden; a warm restart from the guest hangs. Exec: not built yet: launchd with kh-exec as on g5 (docs/lab/EXEC-MACOSX.md)."
     },
     "zx81": {
       "dir": "/data/vms/streamhost/stations/zx81",
@@ -2808,7 +2808,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54128,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/zx81/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/zx81/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     },
     "zxspectrum": {
       "dir": "/data/vms/streamhost/stations/zxspectrum",
@@ -2826,7 +2826,7 @@
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54127,
-      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/zxspectrum/sta."
+      "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/zxspectrum/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   }
 }

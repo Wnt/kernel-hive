@@ -60,7 +60,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54113,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because it runs one program at a time, so an agent would replace the exhibit. Use 'labctl sh' (blind) and the framebuffer."
     }
   },
   "render": {

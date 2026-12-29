@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54154,
-      "notes": "HOST-NATIVE 86Box with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys, absolute pointer and lamps vicectl/1 -> ctl.sock, sound -> FIFO. Launcher stations/ps2m80/x11-runtime.sh. The process in mame.pid has booted OS/2 and forks a copy for each visitor; reset = quit on ctl.sock. Ethernet is a WD8013EP/A on tap ps2m80rn0 (KH_NET)."
+      "notes": "HOST-NATIVE 86Box with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys, absolute pointer and lamps vicectl/1 -> ctl.sock, sound -> FIFO. Launcher stations/ps2m80/x11-runtime.sh. The process in mame.pid has booted OS/2 and forks a copy for each visitor; reset = quit on ctl.sock. Ethernet is a WD8013EP/A on tap ps2m80rn0 (KH_NET). No exec because OS/2 1.3 needs a 16-bit agent on COM1 that nobody has written."
     }
   },
   "render": {

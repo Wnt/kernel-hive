@@ -50,13 +50,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
+      "exec_port": 7788,
+      "exec_kind": "warpd_e",
       "exec_user": null,
       "exec_key": null,
       "console": "fb",
       "udp_port": 54094,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "exec_host": "10.99.0.18",
+      "notes": "exec: labctl exec winxp \"<cmd>\" runs one cmd.exe line as Administrator in C:\\WARPNET.EXE (guest-agents/win9x/warpnet.c, port 7788, token EXEC_TOKEN_WINXP): stdout, stderr and the exit code, no window. XP's firewall lets only labhost in"
     }
   },
   "render": {

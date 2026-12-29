@@ -56,7 +56,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54190,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because the system has no command interpreter that returns text and an exit code. Use 'labctl sh' (blind) and the framebuffer."
     }
   },
   "render": {

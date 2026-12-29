@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54220,
-      "notes": "Host-native openMSX 21.0: native FrameSource to IFB1, mamectl-compatible allowlisted matrix/mouse adapter, 48 kHz stereo PCM FIFO. No guest networking. Relaunch discards disk, SRAM and CMOS changes."
+      "notes": "Host-native openMSX 21.0: native FrameSource to IFB1, mamectl-compatible allowlisted matrix/mouse adapter, 48 kHz stereo PCM FIFO. No guest networking. Relaunch discards disk, SRAM and CMOS changes. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

@@ -71,6 +71,10 @@ What every channel must do, how to choose one for a new station, and the safety 
    for output, and runs the command in a SUBSHELL so a bare `exit 3` returns 3
    instead of killing the session. stdout and stderr arrive merged — it is one
    serial line.
+   `serial_sh` (guests without a network) talks to a root `/bin/sh` that the guest's
+   startup keeps on COM1, through `serial.sock` in the station directory. One client at
+   a time. After a timeout (124) the command is interrupted and the line freed. CR LF
+   in the output becomes LF.
 2. **In-guest agent (warpd family)** — pointer + exec over a hostfwd, under the
    `labctl` layer. Captured and live on `solaris`, `ninefront`, `win95`, and
    `win311`/`os2warp`/`templeos` over serial. Sources in

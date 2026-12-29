@@ -51,7 +51,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54142,
-      "notes": "no exec channel: System 7.5.3 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. The pointer is ABSOLUTE via `-device kh-ramabs` writing Mac OS's own low-memory globals; `labctl abs x y` lands on the commanded pixel. Drive a CLONE with scripts/install-vision/adb_pointer.py, never this dir."
+      "notes": "no exec channel: System 7.5.3 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. The pointer is ABSOLUTE via `-device kh-ramabs` writing Mac OS's own low-memory globals; `labctl abs x y` lands on the commanded pixel. Drive a CLONE with scripts/install-vision/adb_pointer.py, never this dir. No exec because the system has no command interpreter that returns text and an exit code."
     }
   },
   "render": {

@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54229,
-      "notes": "HOST-NATIVE: MAME datarover840 (ddanila's fork of 0.289) on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. The modem's sound is on phone.sock. Reset restores sta/datarover840/golden.sta."
+      "notes": "HOST-NATIVE: MAME datarover840 (ddanila's fork of 0.289) on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. The modem's sound is on phone.sock. Reset restores sta/datarover840/golden.sta. No exec because the system has no command interpreter that returns text and an exit code."
     }
   },
   "render": {

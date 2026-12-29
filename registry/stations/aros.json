@@ -60,7 +60,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54110,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because its shell gives a program outside neither the output nor the exit code; an agent would have to be written for it (from its documentation, not tried). Use 'labctl sh' (blind) and the framebuffer."
     }
   },
   "render": {

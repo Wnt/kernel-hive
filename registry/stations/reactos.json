@@ -62,7 +62,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54106,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec channel: nothing carries an agent into the running live CD (docs/guests/reactos.md). It would go into the ISO at the next bake. Until then: labctl sh (blind) and the framebuffer."
     }
   },
   "render": {

@@ -58,7 +58,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54253,
-      "notes": "Windows 2000 Server domain controller on KVM, on the retronet (tap proliant380rn0, 10.99.0.210 static, no default route), no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine."
+      "notes": "Windows 2000 Server domain controller on KVM, on the retronet (tap proliant380rn0, 10.99.0.210 static, no default route), no exec channel. Drive it on the framebuffer. COM1 is com1.sock: a program in the guest can print to it (EVENTS.VBS in docs/guests/proliant380.md). The clock starts on 16 March 2001 and runs with the machine. Exec: not built yet: warpnet.c on 7788 as on win2000, first run on a clone."
     }
   },
   "render": {

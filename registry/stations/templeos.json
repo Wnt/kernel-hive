@@ -60,7 +60,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54105,
-      "notes": "warpd agent on serial chardev unix:/data/vms/streamhost/stations/templeos/serial.sock (no TCP port); fire-and-forget pointer, NOT an exec channel; no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "warpd agent on serial chardev unix:/data/vms/streamhost/stations/templeos/serial.sock (no TCP port); fire-and-forget pointer, NOT an exec channel; No exec because the system has no command interpreter that returns text and an exit code. Use 'labctl sh' (blind) and the framebuffer."
     }
   },
   "render": {

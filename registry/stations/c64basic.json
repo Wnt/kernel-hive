@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54226,
-      "notes": "HOST-NATIVE: VICE x64sc runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (IFB1), keys vicectl + the shared us-layout keysym table, audio -sounddev fifo -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64basic/sta/golden.vsf. Same x64sc as the c64 (GEOS) station, in its own asset dir. Keyboard-only: drive it with labctl type/key, read it with labctl shot."
+      "notes": "HOST-NATIVE: VICE x64sc runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (IFB1), keys vicectl + the shared us-layout keysym table, audio -sounddev fifo -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64basic/sta/golden.vsf. Same x64sc as the c64 (GEOS) station, in its own asset dir. Keyboard-only: drive it with labctl type/key, read it with labctl shot. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

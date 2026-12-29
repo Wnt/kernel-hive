@@ -31,6 +31,17 @@ def qmp_command(path, command, arguments=None, timeout=3):
         conn.close()
 
 
+def journal_match(name):
+    """The journal of the service's current run only: that of the whole boot
+    can take longer to read than the health check waits."""
+    unit = "streamhost@%s.service" % name
+    r = subprocess.run(
+        ["systemctl", "show", unit, "-p", "InvocationID", "--value"], capture_output=True, text=True, timeout=5
+    )
+    run = r.stdout.strip()
+    return ["_SYSTEMD_INVOCATION_ID=" + run] if re.fullmatch("[0-9a-f]{32}", run) else ["-u", unit, "-b"]
+
+
 def journal_health(name):
     """Read the daemon's existing systemd journal surface for its current
     invocation. SESSION_ACCEPTED/SESSION_ENDED are paired by the daemon. The
@@ -46,7 +57,7 @@ def journal_health(name):
     }
     try:
         r = subprocess.run(
-            ["journalctl", "-u", "streamhost@%s.service" % name, "-b", "--no-pager", "-o", "json"],
+            ["journalctl", *journal_match(name), "--no-pager", "-o", "json", "--output-fields=MESSAGE"],
             capture_output=True,
             text=True,
             timeout=15,

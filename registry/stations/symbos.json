@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54225,
-      "notes": "Host-native MAME nms8250 with 512 KiB mapper, MSX mouse and DOS1/SymbOS 4.0 floppy. drawshm capture, mamesock keyboard/pointer, cold reset from immutable disk template."
+      "notes": "Host-native MAME nms8250 with 512 KiB mapper, MSX mouse and DOS1/SymbOS 4.0 floppy. drawshm capture, mamesock keyboard/pointer, cold reset from immutable disk template. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

@@ -45,7 +45,7 @@ nohup kh-emu-run openbsd -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
-  -netdev user,id=n0,restrict=on -device virtio-net-pci,netdev=n0 \
+  -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5877-10.0.2.15:7788 -device virtio-net-pci,netdev=n0 \
   -chardev socket,id=com1,path=/data/vms/streamhost/stations/openbsd/com1.sock,server=on,wait=off -serial chardev:com1 \
   -qmp unix:/data/vms/streamhost/stations/openbsd/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/openbsd/qemu.pid \

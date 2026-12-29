@@ -30,7 +30,7 @@ remains the authority on the bridge itself.
 | Seamless web | DNS = `10.99.0.2` (via DHCP) + **no IE proxy** → type any URL: the name resolves to the gateway and its `:80` origin serves the corpus. `ProxyEnable=0`, no `ProxyServer` |
 | Browser | **Internet Explorer 8** (`8.0.6001.18702`). Home page `http://home.microsoft.com/`; first-run wizard permanently suppressed |
 | Desktop icon | `%USERPROFILE%\Desktop\Internet Explorer.lnk`, a copy of the stock Start-menu shortcut |
-| Exec | **none.** `labctl sh winxp` is blind; drive the GUI with the framebuffer + `labctl key`/`type` + the station's own `drive.py` (absolute pointer) |
+| Exec | `labctl exec winxp "<cmd>"`, see [below](#the-exec-channel). The GUI is driven with the framebuffer + `labctl key`/`type` + the station's own `drive.py` (absolute pointer) |
 | Launcher | `streamhost/stations/winxp/qemu-streamhost.sh` (KVM, `-cpu host`, `-machine pc-i440fx-11.0`, std-VGA 1920×1200, AC97 audio, usb-tablet → absolute pointer) |
 
 ## The browser was IE8, not IE6
@@ -69,7 +69,7 @@ on a `loadvm` station, means it returns forever. The three RunOnce values above
 retire it; proven by closing IE completely and relaunching from the desktop icon
 with no wizard.
 
-## Windows Firewall — left ON, one hole
+## Windows Firewall — left ON, two holes
 
 XP's firewall is **inbound-only and stateful**, so the guest's own outbound ICMP,
 DNS and HTTP were never blocked; `ping 10.99.0.2` worked before any firewall
@@ -88,8 +88,8 @@ netsh firewall set icmpsetting 8 enable     # allow inbound echo request
 connection from a sibling out of this guest; it is not the layer that provides
 containment toward labhost or the internet (that is topology + no default route
 + the `WINXPRN-IN` chain). Disabling it would trade a real protection for
-nothing — inbound echo is all the retronet actually wanted. Opening **no TCP
-port** keeps the guest's listeners unreachable from the bridge.
+nothing — inbound echo is all the retronet actually wanted. The one TCP port that is
+open, 7788 of the exec channel, is open to labhost's address only.
 
 That rule survived the ICQ wave intact: ICQ's first-run *Windows Security Alert*
 was answered **Keep Blocking**, so the client still has no firewall exception and
@@ -112,8 +112,7 @@ keeps the no-WAN posture. Proven from inside the guest on the new-MAC lease:
 
 The reverse direction is deliberately asymmetric: labhost and the CT **can**
 reach the guest (both ping `10.99.0.18`, TTL 128), because the guard chain
-filters only what the guest *initiates* toward labhost. That is what a future
-labhost-initiated exec channel would ride.
+filters only what the guest *initiates* toward labhost. The exec channel rides that.
 
 `retronet-fw` runs with `bridge-nf-call-iptables=0`, so guest↔CT traffic is pure
 L2 and never touches these chains — the retronet reaching the retronet.
@@ -164,7 +163,7 @@ nothing. `rn-tapnet.sh down` removes the tap and the guard chain.)
   *Local Area Connection 2* / "Realtek RTL8139 Family PCI Fast Ethernet NIC #2".
   This is expected and harmless — the old instance is a ghost with no config,
   and the new one takes DHCP defaults, which is exactly what is wanted.
-- **There is no exec channel.** Everything in-guest was driven through the
+- **Before the exec channel** everything in-guest was driven through the
   framebuffer: `labctl key winxp <qcode> [qcode…]` (space-separated qcodes make
   ONE chord — `meta_l r` for Win+R; a hyphenated `meta_l-r` is silently accepted
   and does nothing), `labctl type`, and the station's own
@@ -186,6 +185,24 @@ nothing. `rn-tapnet.sh down` removes the tap and the guard chain.)
   build. A plain **copy of the stock `Internet Explorer.lnk` onto the Desktop**
   is what works, and it is also more honest for an exhibit: it is a real
   shortcut a visitor can move, rename or delete.
+
+## The exec channel
+
+`labctl exec winxp "<cmd>"` runs one `cmd.exe` line as Administrator and returns stdout,
+stderr and the exit code ([the rules](../EXEC-CHANNEL-SPEC.md)). The guest side is
+`C:\WARPNET.EXE` ([`warpnet.c`](EXEC-CHANNEL.md)) on port 7788, started by the `Run` key
+at logon. `C:\WARPNET.KEY` holds the station's token, `EXEC_TOKEN_WINXP` in the box-side
+`registry/local.env`. The firewall opens the port to labhost alone:
+
+```
+netsh firewall add portopening TCP 7788 warpnet ENABLE CUSTOM 10.99.0.1
+```
+
+Install or renew it on the live station with
+[`enable-exec.sh`](../../../scripts/build-guests/winxp/enable-exec.sh) (about 40 s), then
+recapture. It types one line into Start > Run and takes that line off the list again.
+Inserting a disc makes XP open a window; the script puts the station's own disc back
+while the `ShellHWDetection` service is stopped, so no window is left.
 
 ## Operating it
 

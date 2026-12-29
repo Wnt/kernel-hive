@@ -49,6 +49,13 @@ class LabctlHealthTest(unittest.TestCase):
         self.assertEqual(state["guard_mb"], 2048)
         self.assertEqual(state["last_damage_us"], 16)
 
+    def test_journal_match_is_the_current_run_or_the_boot(self):
+        run = "0a" * 16
+        boot = ["-u", "streamhost@irix.service", "-b"]
+        for out, match in ((run + "\n", ["_SYSTEMD_INVOCATION_ID=" + run]), ("\n", boot)):
+            with mock.patch.object(health.subprocess, "run", return_value=types.SimpleNamespace(stdout=out)):
+                self.assertEqual(health.journal_match("irix"), match)
+
     def test_env_reader_never_sources_shell(self):
         with tempfile.NamedTemporaryFile("w", delete=False) as env:
             env.write("SH_QEMU_RSS_GUARD_MB=512\n")

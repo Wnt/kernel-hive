@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54232,
-      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper at the left and the GRAPHIC-2 scope at the right. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only."
+      "notes": "SIMH's PDP-7 with Unix of 1969 in an nspawn container (docs/guests/pdp7.md): Xvfb and one window, pdp7-glass, with the Teletype's paper at the left and the GRAPHIC-2 scope at the right. `labctl shot` reads the X root. mame.pid is pdp7-glass's host pid; the daemon SIGSTOPs it when nobody watches and SIMH then stops itself. Reset=relaunch from a fresh copy of the disk, under 7 s to the prompt. The container tree is cdc6600's, read-only. No exec because the exhibit is a terminal or a simulator with its own operator console."
     }
   },
   "render": {

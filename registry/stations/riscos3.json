@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54213,
-      "notes": "HOST-NATIVE (de-bridged from day one): MAME 0.289's aa310 (Acorn Archimedes 310) runs on the host — no QEMU/QMP, no guest OS to shell into, no exec channel. Frames drawshm->shm, keys and the pointer over ctlsock. RISC OS 3.11 is entirely ROM-resident (bios=311); there is no disk image. Launcher stations/mame-native/x11-runtime.sh; reset relaunches and restores sta/aa310/golden.sta. The pointer is a CLOSED LOOP on the VIDC's own hardware-cursor registers (m_crtc_regs[6]/[14]) — three buttons: Select/Menu/Adjust."
+      "notes": "HOST-NATIVE (de-bridged from day one): MAME 0.289's aa310 (Acorn Archimedes 310) runs on the host — no QEMU/QMP, no guest OS to shell into, no exec channel. Frames drawshm->shm, keys and the pointer over ctlsock. RISC OS 3.11 is entirely ROM-resident (bios=311); there is no disk image. Launcher stations/mame-native/x11-runtime.sh; reset relaunches and restores sta/aa310/golden.sta. The pointer is a CLOSED LOOP on the VIDC's own hardware-cursor registers (m_crtc_regs[6]/[14]) — three buttons: Select/Menu/Adjust. No exec because the system has no command interpreter that returns text and an exit code."
     }
   },
   "render": {

@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54192,
-      "notes": "HOST-NATIVE: MAME 0.276 dn3500 (Apollo DN3500) runs on the host — no QEMU, no QMP, no exec channel. Frames drawshm->shm, keys ctlsock through the generated keymap, no audio. PINNED TO 0.276, NOT the fleet's 0.289: on 0.289 every Normal-mode boot is black forever (the boot ROM's keyboard self-test spins on the SIO). Keys go in one ordered queue (MAME_CTL_KEY_EXCL, hold 60, gap 20, Shift 15 ms ahead): exact at 14 characters a second. The pointer is absolute, read back from guest RAM (docs/guests/domainos.md). Launcher stations/mame-native/x11-runtime.sh."
+      "notes": "HOST-NATIVE: MAME 0.276 dn3500 (Apollo DN3500) runs on the host — no QEMU, no QMP, no exec channel. Frames drawshm->shm, keys ctlsock through the generated keymap, no audio. PINNED TO 0.276, NOT the fleet's 0.289: on 0.289 every Normal-mode boot is black forever (the boot ROM's keyboard self-test spins on the SIO). Keys go in one ordered queue (MAME_CTL_KEY_EXCL, hold 60, gap 20, Shift 15 ms ahead): exact at 14 characters a second. The pointer is absolute, read back from guest RAM (docs/guests/domainos.md). Launcher stations/mame-native/x11-runtime.sh. No exec because the way in is a serial device this MAME setup does not have, and a new device means a new checkpoint."
     }
   },
   "render": {

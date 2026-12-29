@@ -36,7 +36,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54150,
-      "notes": "no exec channel: Mac OS 9 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. On the retronet at 10.99.0.44 (sungem, DHCP). Warm reset is BROKEN on -M mac99 (system_reset hangs at the exception vector, NIP=0x4): reset is loadvm golden, cold boot is a fresh QEMU process, never system_reset."
+      "notes": "no exec channel: Mac OS 9 has no shell, no telnet and no serial console - the framebuffer is the only observation surface. On the retronet at 10.99.0.44 (sungem, DHCP). Warm reset is BROKEN on -M mac99 (system_reset hangs at the exception vector, NIP=0x4): reset is loadvm golden, cold boot is a fresh QEMU process, never system_reset. No exec because the system has no command interpreter that returns text and an exit code."
     }
   },
   "render": {
