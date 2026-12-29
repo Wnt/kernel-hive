@@ -16,6 +16,8 @@ from machines.ultra45_case import pierced
 
 PORTS = ((387.9, 15.0, 13.0, 27.0, "ink"), (358.8, 31.0, 10.0, 18.0, "serial"), (319.8, 31.0, 10.0, 18.0, "serial"), (289.2, 13.6, 14.0, 16.4, "steel"), (266.3, 13.6, 14.0, 16.4, "steel"), (235.5, 32.0, 18.5, 16.4, "steel"))  # fmt: skip
 
+BANKS = ((0, 1, 2, 3), (4, 5, 6, 7))  # memory slots of each processor
+
 
 def Kit(arts, frame=((0, 0, 0), ((1, 0, 0), (0, 1, 0), (0, 0, 1)))):
     return gateway_boards.Kit({"gwin": arts["xt"]}, frame)
@@ -30,14 +32,14 @@ def spot(a, h, z=0.0):
     return (lay.AT[0] - z, lay.AT[1] - a, lay.AT[2] + h)
 
 
-def mm(px):
+def mm(px, lay=lay):
     return px / lay.K
 
 
 # --- small parts --------------------------------------------------------------------------------------
 
 
-def coil(k, x, y, ln, wide, up, core):
+def coil(k, x, y, ln, wide, up, core, lay=lay):
     """Wound ring standing on edge."""
     k.at(*lay.at(x, y), 0, 90 if up else 0)
     r = ln / 2 - 0.7
@@ -59,7 +61,8 @@ def coil(k, x, y, ln, wide, up, core):
         "y",
         14,
     )
-    for deg in (0, 28, -28, 180, 208, 152):
+    more = (14, -14, 42, -42, 166, 194, 138, 222) if core == "grey" else ()  # the close windings of dark coils
+    for deg in (0, 28, -28, 180, 208, 152, *more):
         c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
         k.wire(
             [
@@ -73,7 +76,7 @@ def coil(k, x, y, ln, wide, up, core):
     k.m = keep
 
 
-def discretes(k):
+def discretes(k, lay=lay):
     for x, y, dia, h, turn in lay.CANS:
         k.at(*lay.at(x, y, h), 0)
         r = dia / 2
@@ -87,7 +90,7 @@ def discretes(k):
             n = k._add([(r * 0.88 * math.cos(t), r * 0.88 * math.sin(t), h + 0.04) for t in q])
             k.poly([n + i for i in range(6)], "violet")
     for x, y, a, b, up, core in lay.COILS:
-        coil(k, x, y, a, b, up, core)
+        coil(k, x, y, a, b, up, core, lay)
     for x, y, side in lay.FETS:
         k.at(*lay.at(x, y), 0, {"n": 0, "s": 180, "e": -90, "w": 90}[side])
         k.box(6.2, 5.6, 2.2, "chip", y=-0.7, z=0.15, taper=0.15)
@@ -96,7 +99,7 @@ def discretes(k):
             k.box(0.9, 1.8, 0.5, "tin", x=i * 2.2, y=-4.2, z=0.05)
     for x, y, a, b, h, sides, name in lay.CHIPS:
         k.at(*lay.at(x, y), 0)
-        a, b = mm(a), mm(b)
+        a, b = mm(a, lay), mm(b, lay)
         legs = 1.4 if sides else 0
         k.box(
             a - (legs if sides in "xb" and sides else 0),
@@ -120,10 +123,10 @@ def discretes(k):
                 ]
                 k.quad(q, n)
     for x, y, a, b in lay.CRYSTALS:
-        k.at(*lay.at(x, y), 0).box(mm(a), mm(b), 3.2, "crystal", z=0.1, taper=0.5)
+        k.at(*lay.at(x, y), 0).box(mm(a, lay), mm(b, lay), 3.2, "crystal", z=0.1, taper=0.5)
     for n, (x, y, a, b) in lay.BGA.items():
-        k.at(*lay.at(x, y), 0).box(mm(a), mm(a), 1.0, "boardgreen", z=0.5)
-        k.box(mm(b), mm(b), 1.1, "chip", z=1.5, taper=0.8, top=n if n == "uli" else None)
+        k.at(*lay.at(x, y), 0).box(mm(a, lay), mm(a, lay), 1.0, "boardgreen", z=0.5)
+        k.box(mm(b, lay), mm(b, lay), 1.1, "chip", z=1.5, taper=0.8, top=n if n == "uli" else None)
         if n == "sas":
             k.at(*lay.at(x, y), 2.62).coin(8.6, 0.02, "sas", 24)
     for x, y, a, b in lay.HEADERS:
@@ -132,8 +135,8 @@ def discretes(k):
             for j in range(b):
                 k.box(0.64, 0.64, 6.0, "gilt", (i - (a - 1) / 2) * 2.54, (j - (b - 1) / 2) * 2.54, 2.4)
     x, y, a, b = lay.MEZZ
-    k.at(*lay.at(x, y), 0).box(mm(a), mm(b), 5.4, "ink", z=0.1)
-    k.box(mm(a) - 5, 1.6, 0.1, "steeld", z=5.5)
+    k.at(*lay.at(x, y), 0).box(mm(a, lay), mm(b, lay), 5.4, "ink", z=0.1)
+    k.box(mm(a, lay) - 5, 1.6, 0.1, "steeld", z=5.5)
     for x, y in lay.SCREWS:
         k.at(*lay.at(x, y), 0).tube(
             [(4.0, 0.05), (4.0, 1.0), (3.4, 2.0), (1.6, 2.5), (1.4, 1.6, "ink")], "tin", "z", 14
@@ -178,15 +181,7 @@ def sockets(k):
             if ln > 70:  # retention latch at the front end
                 k.box(5.0, 6.0, 9.0, "white", ln / 2 + 2.6, 0, 0.2)
                 k.box(9.0, 3.0, 2.4, "white", ln / 2 + 7.0, 0, 7.0, floor=True)
-    for y, blue in lay.DIMMS:
-        a, h = lay.at(lay.DIMM_X, y)
-        k.at(a, h, 0).box(
-            130.0, 6.8, 7.0, "slotblue" if blue else "slotblack", z=0.1, top="s:blue" if blue else "s:black"
-        )
-        for s in (-1, 1):
-            k.box(7.4, 7.0, 9.0, "slotblue" if blue else "slotblack", s * 69.0, 0, 0.1)
-            k.box(4.6, 5.0, 12.4, "white", s * 70.4, 0, 8.0)
-            k.box(2.0, 5.0, 4.0, "white", s * 72.6, 0, 16.0, floor=True)
+    dimm_slots(k)
     for i in range(2):  # processor sockets, two pale strips beside each, bushes for the cooler's screws
         a, h = cpu_mid(i)
         k.at(a, h, 0).box(54, 54, 3.0, "ink", z=0.2)
@@ -197,12 +192,24 @@ def sockets(k):
             k.at(*lay.at(x, y), 0).tube([(3.0, 0.1), (3.0, 5.6), (1.6, 5.6), (1.5, 3.0, "ink")], "tin", "z", 12)
 
 
+def dimm_slots(k, lay=lay):
+    for y, blue in lay.DIMMS:
+        a, h = lay.at(lay.DIMM_X, y)
+        k.at(a, h, 0).box(
+            130.0, 6.8, 7.0, "slotblue" if blue else "slotblack", z=0.1, top="s:blue" if blue else "s:black"
+        )
+        for s in (-1, 1):
+            k.box(7.4, 7.0, 9.0, "slotblue" if blue else "slotblack", s * 69.0, 0, 0.1)
+            k.box(4.6, 5.0, 12.4, "white", s * 70.4, 0, 8.0)
+            k.box(2.0, 5.0, 4.0, "white", s * 72.6, 0, 16.0, floor=True)
+
+
 def foot_screws(i):
     return [(x, y) for x in (290, 431) for y in ((178, 243), (303, 369))[i]]
 
 
-def edge(k):
-    """Sockets along the front edge, their mouths to the front, and the plugs' own latches left out."""
+def edge_body(k, lay=lay, pin="copper"):
+    """Draws a socket on the front edge, its mouth to the front."""
     a = lay.W
 
     def body(n, deep, high, col, top=None, over=0.0, pins=0.0):
@@ -225,10 +232,16 @@ def edge(k):
             for i in range(int(ln / pins)):
                 for z in (3.4, 7.6):
                     b = h + (i - (int(ln / pins) - 1) / 2) * pins
-                    k.at(a - deep + over - 1.5, b, z).box(3.4, 0.9, 0.9, "copper", floor=True)
-                    k.at(a - deep + over - 3.0, b, 0).box(0.9, 0.9, z + 0.8, "copper")
+                    k.at(a - deep + over - 1.5, b, z).box(3.4, 0.9, 0.9, pin, floor=True)
+                    k.at(a - deep + over - 3.0, b, 0).box(0.9, 0.9, z + 0.8, pin)
         return h, ln
 
+    return body
+
+
+def edge(k):
+    """Sockets along the front edge; the plugs' own latches are left out."""
+    body = edge_body(k)
     body("j3", 9, 9.6, "ink", "j3", 0, 2.4)
     body("j11", 8.6, 9.6, "ink", "j11")
     body("j20", 9, 10.6, "ink", "p6", 0, 4.2)
@@ -244,9 +257,9 @@ def edge(k):
     k.at(*lay.at(*lay.P5), 0).box(13, 6, 7.0, "white", z=0.2)
 
 
-def ports(k):
+def ports(k, sockets=PORTS):
     """Bodies behind the plate at the rear; their faces belong to the closed model."""
-    for z, wide, deep, high, col in PORTS:
+    for z, wide, deep, high, col in sockets:
         k.at(deep / 2 - 0.9, z - lay.AT[2], 0).box(deep + 0.6, wide, high, col, z=0.3, taper=0.1)
         if col == "serial":
             k.at(deep + 1.2, z - lay.AT[2], 0).box(3.0, wide - 7, high - 5, "ink", z=0.3)
@@ -414,7 +427,7 @@ def cooler(m, arts, i):
     return [metal, k.make("bits_coolerfan", m["inside"])]
 
 
-def memory(m, arts, slots):
+def memory(m, arts, slots, lay=lay):
     k = onboard(arts)
     for i in slots:
         a, h = lay.at(lay.DIMM_X, lay.DIMMS[i][0])
@@ -448,14 +461,14 @@ def nvram(m, arts):
     return [k.make("bits_nvram", m["inside"])]
 
 
-def battery(m, arts):
+def battery(m, arts, lay=lay):
     k = onboard(arts)
     k.at(*lay.at(*lay.BATTERY), 2.8).tube([(9.6, 0), (10.0, 0.3), (10.0, 2.7), (9.6, 3.0)], "cap", "z", 28)
     k.coin(9.5, 3.03, "battery", 28)
     return [k.make("bits_battery", m["inside"])]
 
 
-def holder(k):
+def holder(k, lay=lay):
     """Black ring of the battery, on the board."""
     k.at(*lay.at(*lay.BATTERY), 0).tube([(11.4, 0.1), (11.4, 4.6), (10.4, 4.6), (10.4, 2.6)], "ink", "z", 28)
     k.box(5, 1.2, 6.0, "tin", y=11.2, z=0.2)

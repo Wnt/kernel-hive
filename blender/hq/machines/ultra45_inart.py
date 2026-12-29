@@ -245,7 +245,7 @@ def uli():
     return im.rotate(90)
 
 
-def dimm(face):
+def dimm(face, name="1GB PC2700R ECC REG"):
     """Registered DDR module, 133.35 x 30.5 mm: nine chips a side, two registers in front. Its label is an estimate."""
     k = 5.4
     im, d = canvas(133.35, 30.5, k, (26, 92, 58))
@@ -263,14 +263,14 @@ def dimm(face):
         for x, w in ((58, 60), (68, 0)):
             if w:
                 d.rectangle((44 * k, 1.4 * k, 90 * k, 8.4 * k), fill=(236, 236, 230))
-                put(im, 67 * k, 3.6 * k, "1GB PC2700R ECC REG", 2.6 * k, (50, 50, 54), PB)
+                put(im, 67 * k, 3.6 * k, name, 2.6 * k, (50, 50, 54), PB)
                 bars(d, 48 * k, 5.4 * k, 38 * k, 2.2 * k, "dimm")
     else:
         d.rectangle((52 * k, 16 * k, 84 * k, 22 * k), outline=(150, 176, 156), width=1)
     return im
 
 
-def slot(ln, wide, body, rows, pitch, gap=None):
+def slot(ln, wide, body, rows, pitch, gap=None, gold=(190, 158, 84)):
     """Slot seen from its mouth."""
     k = 5
     im, d = canvas(ln, wide, k, body)
@@ -283,9 +283,7 @@ def slot(ln, wide, body, rows, pitch, gap=None):
                 (x * k, (wide / 2 + s - 0.55) * k, (x + pitch * 0.55) * k, (wide / 2 + s + 0.55) * k), fill=dark
             )
         for s in (-0.8, 0.8):
-            d.rectangle(
-                (x * k, (wide / 2 + s - 0.2) * k, (x + pitch * 0.5) * k, (wide / 2 + s + 0.2) * k), fill=(190, 158, 84)
-            )
+            d.rectangle((x * k, (wide / 2 + s - 0.2) * k, (x + pitch * 0.5) * k, (wide / 2 + s + 0.2) * k), fill=gold)
     if gap:
         d.rectangle(((gap - 1) * k, (wide / 2 - 1.2) * k, (gap + 1) * k, (wide / 2 + 1.2) * k), fill=body)
     return im
@@ -302,11 +300,11 @@ def cells(n, m, pitch, body, hole=0.62, k=6):
     return im
 
 
-def ribbon(k=4):
+def ribbon(k=4, mark=(168, 52, 48)):
     im, d = canvas(6, 50, k, COLOURS["ribbon"])
     for i in range(40):
         d.line((0, (0.6 + 1.25 * i) * k, 6 * k, (0.6 + 1.25 * i) * k), fill=(128, 128, 127), width=1)
-    d.line((0, 1 * k, 6 * k, 1 * k), fill=(168, 52, 48), width=3)
+    d.line((0, 1 * k, 6 * k, 1 * k), fill=mark, width=3)
     return im
 
 
@@ -369,7 +367,8 @@ def fingers(k=6):
 # --- labels --------------------------------------------------------------------------------------
 
 
-def artwork(a):
+def artwork(a, own=None):
+    """`own` holds the pictures a sister machine draws otherwise."""
     C = COLOURS
     white = (236, 236, 230)
     pics = {
@@ -387,6 +386,7 @@ def artwork(a):
     pics |= {f"hdd{i}": hdd(i) for i in range(4)}
     pics |= {f"legs{n}": legs(n) for n in (8, 14, 20, 24)}
     pics |= {"c:" + n: Image.new("RGB", (14, 14), c) for n, c in C.items()}
+    pics |= own or {}
     w = 2700
     at, used = pack(pics, w, 5000)
     h = math.ceil(used / 8) * 8

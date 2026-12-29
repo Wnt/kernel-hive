@@ -81,12 +81,13 @@ def spot(x, y, z):
     return (x + AT[0], case.B + d * math.cos(a) - z * math.sin(a) + AT[1], d * math.sin(a) + z * math.cos(a) + AT[2])
 
 
-def cables(m, arts):
+def cables(m, arts, usb=(60.4, 266.3), video=(48.1, 85.0), plug=rear.plug, screen=display.hd15):
+    """`usb` and `video` are the rear sockets in use, `plug` draws the video plug and `screen` gives its mouth on the display."""
     back = AT[1] + case.B
-    ux, uy, uz = spot(60.4, rear.PLATE, 266.3)
-    vx, vy, vz = spot(48.1, rear.CARDS, 85.0)
+    ux, uy, uz = spot(usb[0], rear.PLATE, usb[1])
+    vx, vy, vz = spot(video[0], rear.CARDS, video[1])
     kx, my = AT_KEYS[0], AT_MOUSE[0]
-    hx, hy, hz = (p + q for p, q in zip(display.hd15(), AT_MON, strict=True))
+    hx, hy, hz = (p + q for p, q in zip(screen(), AT_MON, strict=True))
     out = [
         geo.tube("kcable", [(kx - 166, -176, 5), (kx - 166, -150, 3.2), (kx - 200, -112, 3.2), (-164, -40, 3.2), (-172, 120, 3.2),
                             (-176, back + 20, 3.2), (-186, back + 66, 12), (-206, back + 84, 70), (ux + 8, back + 82, uz - 50),
@@ -100,8 +101,8 @@ def cables(m, arts):
     ]  # fmt: skip
     for ob in ports.usb_plug(m, arts, 2.4):
         out.append(geo.move(geo.move(ob, rot=(0, 90, 0)), (ux, uy + 0.6, uz)))
-    out += place(rear.plug(m), (vx, vy + 5.0, vz))
-    for ob in rear.plug(m):  # and its other end, up into the display's recess
+    out += place(plug(m), (vx, vy + 5.0, vz))
+    for ob in plug(m):  # and its other end, up into the display's recess
         out.append(geo.move(ob, (hx, hy, hz - 5.0), (-90 + ultra.TILT, 0, 0)))
     for ob in ports.usb_plug(m, arts, 1.9):
         out.append(geo.move(ob, (kx + ultra.KPORT, -162.4, 15.3)))
@@ -109,13 +110,17 @@ def cables(m, arts):
 
 
 def build(a, arts):
+    return assemble(a, arts, arts["u45"], rear, drawn.FRONT, drawn.IO, case.CTRL, live.TABLE, cables)
+
+
+def assemble(a, arts, own, rear, legends, plate, ctrl, table, cables):
+    """The set round a tower of this case. The Ultra 40 comes with a rear, front controls, lamps and cables of its own."""
     m, t = materials(a)
-    own = arts["u45"]
     body = [
         *case.chassis(t, own),
         *case.bezel(t, own),
         *rear.panel(t, own),
-        *rear.io(t, own, drawn.IO),
+        *rear.io(t, own, plate),
         *rear.cards(t, own),
         *rear.dim(t, own),
     ]
@@ -131,7 +136,7 @@ def build(a, arts):
             case.cover(t, own), (-case.XO, 0, case.LIP + 0.6), 1, axis=along, deg=-62, move=(-200, 0, 0)
         ),
         "panel_access": door(case.access(t, own), (-86, 0, 250), 2, move=(-130, 0, 0)),
-        "panel_media": door(case.media(t, own, drawn.FRONT), (0, case.F, 405), 3, move=tuple(-55 * q for q in along)),
+        "panel_media": door(case.media(t, own, legends, ctrl), (0, case.F, 405), 3, move=tuple(-55 * q for q in along)),
         "panel_supply": door(rear.supply(t, own), (0, case.B, 33), 3, move=tuple(60 * q for q in along)),
     }
     keys = place(ultra.keyboard(m, arts), AT_KEYS)
@@ -153,7 +158,7 @@ def build(a, arts):
     }  # the front's module slides out
     return {
         "groups": groups,
-        "controls": gather(seen, live.TABLE),
+        "controls": gather(seen, table),
         "ground": paint(t["silver"]),
         "far": far,
         "far_size": 2048,
