@@ -138,6 +138,10 @@ control socket (`bell`: path, port, field).
 - **A gap in the sound costs the page.** The emulator waits up to a second for each word of the
   exchange (`mame-datarover-phone-wait.patch`). With the driver's own 50 ms the modem heard silence
   whenever the server was busy, and the calls broke at a different point each time.
+- **Two restarts of `kh-phone` in a row unplug the DataRover.** Its emulator accepts a connection only
+  when the machine uses its telephone, and one can wait. After a restart nobody phoned on, the old one
+  still waits, the new one is refused (`EAGAIN`), and nobody can fax the machine. If the log has no
+  `serial-open` for `datarover` after a restart, restart that station while `kh-viewers` says `free` (2026-12-29).
 - Two sounds never overlap: a signal waits for the one before it, and 75 ms.
 
 ```json
