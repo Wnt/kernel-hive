@@ -141,7 +141,7 @@
   },
   "museum": {
     "id": "macsys1",
-    "displayName": "Macintosh System 1.0",
+    "displayName": "Macintosh 512K",
     "year": 1984,
     "lineage": "Apple Macintosh / classic Mac OS",
     "arch": "Motorola 68000, 7.8336 MHz, 512 KB RAM, 512x342 1-bit",

@@ -1,4 +1,4 @@
-# Sources: The first Macintosh
+# Sources: Macintosh 512K
 - Half past five on Monday, six o'clock to the factory, the call from Jobs, the coffee beans, the hang and the space bar: Andy Hertzfeld, "Real Artists Ship" [6]
 - The disk was the Write/Paint master, 16 January 1984: Hertzfeld, "Intro Demo" [7]; the disk on this screen: spa/public/posters/macsys1/desktop.webp [3]
 - 24 January 1984, the spoken words: Hertzfeld, "The Times They Are A-Changin'" [8]
