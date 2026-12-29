@@ -140,7 +140,8 @@ Its paper bends and falls: `hall/cloth.ts` is one sheet as a grid of points,
 `hall/sheet.ts` draws it, `hall/loose.ts` has piles that lie somewhere and are drawn from,
 `hall/bundle.ts` the papers one holds and leafs through. A drag takes a sheet out of the
 bin and drops it on the table; a tap takes the whole pile in hand. Dropped over the glass
-or the feeder it goes to the scanner. Two pens lie beside the pile (`hall/pens.ts`): one writes with
+or the feeder it goes to the scanner. Two pens lie beside the pile (`hall/pens.ts`), and over the paper a red point of
+a few pixels shows where the one in hand will touch it: one writes with
 them on the sheet in hand, and what is written stays on it as strokes (`hall/ink.ts`), which the
 printer draws on its own picture of the page ([hpm477.md](../../docs/guests/hpm477.md)).
 A printout can be taken along through the museum, the machines' own as well as the office printer's: `pocket.ts`

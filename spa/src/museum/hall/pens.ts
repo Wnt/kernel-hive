@@ -2,8 +2,9 @@
 // used on a sheet held before the eyes. On the desk of a Bundle all is in the
 // millimetres of its top sheet.
 import {
-  Color, Float32BufferAttribute, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Vector2, Vector3,
-  type BufferGeometry, type Object3D, type Ray,
+  Color, Float32BufferAttribute, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Points, PointsMaterial, Quaternion,
+  Vector2, Vector3,
+  BufferGeometry, type Object3D, type Ray,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Bundle } from './bundle';
@@ -92,6 +93,32 @@ const OVER = 9;
 const ROUND = 12;
 const UP = new Vector3(0, 1, 0);
 
+/** The point where a pen would touch the paper: pixels of the page, whatever its size, on a white one that keeps it off the text. */
+const POINT: [color: string, wide: number][] = [['#ffffff', 5], ['#e0261b', 2.5]];
+
+/** It is part of the picture, not of the paper: nothing of it is written, scanned or copied. */
+function touchPoint(): Group {
+  const point = new Group();
+  POINT.forEach(([color, wide], i) => {
+    const dot = new Points(new BufferGeometry().setAttribute('position', new Float32BufferAttribute([0, 0, 0], 3)), new PointsMaterial({
+      color, size: wide, sizeAttenuation: false, transparent: true, depthTest: false, toneMapped: false, fog: false,
+    }));
+    dot.renderOrder = 41 + i;
+    dot.frustumCulled = false;
+    asItIs(dot);
+    const { onBeforeRender } = dot;
+    dot.onBeforeRender = (...given) => {
+      onBeforeRender.apply(dot, given);
+      // A picture that moves may be drawn smaller than the page shows it.
+      const [renderer] = given;
+      dot.material.size = wide * ((renderer.getRenderTarget()?.height ?? NaN) / renderer.getDrawingBufferSize(new Vector2()).y || 1);
+    };
+    point.add(dot);
+  });
+  point.visible = false;
+  return point;
+}
+
 /** The pens at the sheet in hand, and the one a visitor writes with. */
 export class Writer {
   /** The one in hand. */
@@ -100,6 +127,9 @@ export class Writer {
   private group = new Group();
   /** Where the hand is with it; null: it waits beside the sheet. */
   private hand: Vector3 | null = null;
+  /** Where the eye is. */
+  private eye = new Vector3(0, 0, 1);
+  private point = touchPoint();
   private down = false;
   private ready: unknown = null;
   private laid = false;
@@ -117,6 +147,7 @@ export class Writer {
       this.group.add(mesh);
       this.pens.set(name, { mesh, at: mesh.position, way: mesh.quaternion });
     }
+    this.group.add(this.point);
     this.group.visible = false;
     held.desk.add(this.group);
   }
@@ -176,9 +207,18 @@ export class Writer {
   /** The hand moves with the pen over the sheet, or beside it, where the pen waits. */
   hover(ray: Ray) {
     if (!this.pen) return;
-    this.hand = this.on(ray) ? this.held.spot(ray) : null;
+    this.reach(ray);
+    if (!this.on(ray)) this.hand = null;
     this.redraw();
   }
+
+  private reach(ray: Ray) {
+    this.hand = this.held.spot(ray);
+    this.eye = this.held.desk.worldToLocal(ray.origin.clone());
+  }
+
+  /** So high over the paper at the hand, and seen from the eye right where it will touch. */
+  private above(hand: Vector3, high: number) { return hand.clone().lerp(this.eye, high / this.eye.z); }
 
   /** Puts the pen on the paper; false when there is no pen in hand or no paper under it. */
   write(ray: Ray): boolean {
@@ -193,7 +233,7 @@ export class Writer {
   /** And draws on; over the edge of the sheet it leaves the paper. */
   go(ray: Ray) {
     const at = this.on(ray);
-    this.hand = this.held.spot(ray);
+    this.reach(ray);
     if (!at) {
       this.ink.end();
       this.down = false;
@@ -220,11 +260,13 @@ export class Writer {
   update(dt: number): boolean {
     if (!this.open) return false;
     this.prepare();
+    this.point.visible = this.pen !== null && this.hand !== null && !this.down;
+    if (this.hand) this.point.position.copy(this.hand);
     let moved = false;
     for (const [name, { at, way }] of this.pens) {
       const mine = name === this.pen;
       const rest = restOf(name, this.held.under);
-      const to = mine && this.hand ? this.hand.clone().setZ(this.down ? 1.2 : OVER) : rest.at.clone();
+      const to = mine && this.hand ? this.above(this.hand, this.down ? 1.2 : OVER) : rest.at.clone();
       // The one in hand that waits is lifted a little out of its place.
       if (mine && !this.hand) to.add(this.held.under ? new Vector3(14, 5, 24) : new Vector3(-9, 14, 24));
       const lean = new Quaternion().setFromUnitVectors(UP, mine && this.hand ? LEAN : rest.way);
@@ -240,6 +282,7 @@ export class Writer {
   dispose() {
     this.group.removeFromParent();
     for (const { mesh } of this.pens.values()) { mesh.geometry.dispose(); mesh.material.dispose(); }
+    for (const dot of this.point.children as Points<BufferGeometry, PointsMaterial>[]) { dot.geometry.dispose(); dot.material.dispose(); }
   }
 }
 

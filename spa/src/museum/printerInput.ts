@@ -193,9 +193,11 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
       else if (!sheets && !touches) rig()?.turn(dx, dy);
       return;
     }
-    if (event.pointerType === 'touch' || event.timeStamp - hoveredAt < HOVER_MS || !hall.seat.settled) return;
-    hoveredAt = event.timeStamp;
+    if (event.pointerType === 'touch' || !hall.seat.settled) return;
+    // The pen is always where the mouse is, or it would not write where it is seen.
     rig()?.writer.hover(hall.rayAt(to));
+    if (event.timeStamp - hoveredAt < HOVER_MS) return;
+    hoveredAt = event.timeStamp;
     ask().onHover(underAt(to));
   }, { signal });
 
