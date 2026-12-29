@@ -83,6 +83,13 @@ What every channel must do, how to choose one for a new station, and the safety 
    (124) the command is interrupted and the line freed. Printable ASCII, tabs and
    newlines only.
    `serial_login` (`c3700`) is the same client on the login of HP-UX's serial line, `serial.sock`.
+   **The machine sleeps about 30 s after your command ends** when nobody else is
+   on it. If something you started in it needs longer, keep the command running
+   until it is done, or hold `guest_wake.WakeLease(station)`; otherwise the
+   machine stands still meanwhile and a later picture shows an unfinished job.
+   `kh-viewers` shows it as free soon after a command too, so for work in many
+   short commands take `kh-claim take station <tile>` first and release it after.
+
 2. **In-guest agent (warpd family)** — pointer + exec over a hostfwd, under the
    `labctl` layer. Captured and live on `solaris`, `ninefront`, `win95`, and
    `win311`/`os2warp`/`templeos` over serial. Sources in
