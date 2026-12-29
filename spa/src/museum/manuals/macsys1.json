@@ -61,7 +61,7 @@
       "blocks": [
         { "p": "Begin at the grey desk, as you leave a program with {Quit} in its {File} list. PageMaker lays out whole pages. It is slow to start: about a minute." },
         { "steps": [
-          "Double-click the grey disk {PageMaker}, then {Quick Tour} in its window. Wait until the page stands on the screen.",
+          "Double-click the grey disk {PageMaker}, then {Quick Tour} in its window. Wait until the page shows.",
           "Point at {File}, hold the button down, move to {Print...} and let go.",
           "Click {OK}. The two pages take about three minutes.",
           "Step back from the Macintosh and take the pages from the printer beside it."
