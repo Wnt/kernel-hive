@@ -54,9 +54,9 @@ interface Term {
 /** One text of a station, and how much finding a word in it says. */
 interface Field {
   readonly terms: readonly Term[];
-  /** The station itself: its names and what it runs. Then its family, then its insides. */
+  /** The station itself: its name, then what it runs. Then its family, then its insides. */
   readonly rank: number;
-  readonly kind: 'name' | 'lineage' | 'inside';
+  readonly kind: 'title' | 'id' | 'name' | 'lineage' | 'inside';
 }
 export type StationTerms = readonly Field[];
 
@@ -69,6 +69,7 @@ type Chunk = readonly Choice[];
 /** Every chunk must match. An empty query is an empty list: everything matches. */
 export type StationQuery = readonly Chunk[];
 
+const TITLE = 0;
 const NAME = 1;
 const RUNS = 2;
 const LINEAGE = 3;
@@ -99,7 +100,10 @@ const ALIASES = Object.entries(SEARCH_ALIASES);
 export function stationTerms(vm: SearchableStation): StationTerms {
   const field = (rank: number, kind: Field['kind']) => (text: string): Field => ({ terms: termsOf(text), rank, kind });
   return [
-    ...[vm.displayName, vm.id, vm.hardware ?? ''].map(field(NAME, 'name')),
+    field(TITLE, 'title')(vm.displayName),
+    // Nobody sees the id, so a piece of it must not lift a station over the names.
+    field(RUNS, 'id')(vm.id),
+    field(NAME, 'name')(vm.hardware ?? ''),
     ...[String(vm.year), vm.eraLabel ?? ''].map(field(RUNS, 'name')),
     field(LINEAGE, 'lineage')(vm.lineage),
     ...[vm.arch, vm.periodBrowser ?? '', ...vm.eraSoftware ?? [], ...vm.iconicApps ?? []].map(field(INSIDE, 'inside')),
@@ -123,9 +127,12 @@ export function parseQuery(query: string): StationQuery {
   }).filter((chunk) => chunk.length);
 }
 
-/** How the phrase lies in the terms from `at` on: whether every term is there to its end, or null. */
-function runFrom({ terms: all, kind }: Field, at: number, phrase: Phrase): { whole: boolean } | null {
-  const step = (term: number, part: number, from: number, whole: boolean): { whole: boolean } | null => {
+/** A run of terms the phrase lies in. */
+interface Run { readonly at: number; readonly end: number; /** Every term is there to its end. */ readonly whole: boolean }
+
+function runFrom({ terms: all, kind }: Field, at: number, phrase: Phrase): Run | null {
+  const named = kind !== 'lineage' && kind !== 'inside';
+  const step = (term: number, part: number, from: number, whole: boolean): Run | null => {
     const typed = phrase[part].slice(from);
     const { text = '', pointed = false } = all[term] ?? {};
     // Digits typed straight after digits are one version, "311" for 3.11, or nothing.
@@ -138,10 +145,10 @@ function runFrom({ terms: all, kind }: Field, at: number, phrase: Phrase): { who
     for (let taken = same; taken > 0; taken -= 1) {
       const full = taken === text.length;
       if (taken === typed.length) {
-        if (part + 1 === phrase.length) return { whole: whole && full };
+        if (part + 1 === phrase.length) return { at, end: term + 1, whole: whole && full };
         const rest = step(term + 1, part + 1, 0, whole && full);
         if (rest) return rest;
-      } else if (full || (!DIGITS.test(text) && (taken > 2 || (kind === 'name' && DIGITS.test(typed[taken]))))) {
+      } else if (full || (!DIGITS.test(text) && (taken > 2 || (named && DIGITS.test(typed[taken]))))) {
         // A word may be cut short before the next: "win" of Windows, or the "c" of "c64".
         const rest = step(term + 1, part, from + taken, whole && full);
         if (rest) return rest;
@@ -157,14 +164,21 @@ function rankIn(field: Field, { phrase, alias }: Choice): number | null {
   if (number && field.kind === 'inside') {
     return phrase[0].length > 3 && field.terms.some(({ text }) => text === phrase[0]) ? field.rank : null;
   }
-  const runs = field.terms.flatMap((_, at) => runFrom(field, at, phrase) ?? []);
-  const whole = runs.some((run) => run.whole);
-  if (!runs.length || (alias && !whole)) return null;
-  return field.rank === NAME && whole ? 0 : field.rank;
+  const last = field.terms.length;
+  const runs = field.terms.flatMap((_, at) => runFrom(field, at, phrase) ?? []).filter(({ whole }) => whole || !alias);
+  if (!runs.length) return null;
+  // The start of a name before its middle, then whole words before their beginnings, and
+  // last a match that reaches the end: "Windows 2000" before "Windows 2000 for Alpha".
+  if (field.kind === 'title') {
+    return Math.min(...runs.map(({ at, end, whole }) => (at ? 0.5 : 0) + (whole ? 0 : 0.25) + (end === last ? 0 : 0.1)));
+  }
+  if (field.kind === 'id' && runs.some(({ at, end, whole }) => !at && whole && end === last)) return TITLE;
+  return field.rank;
 }
 
 function best(station: StationTerms, choice: Choice): number {
-  return Math.max(choice.floor, Math.min(...station.map((field) => rankIn(field, choice) ?? Infinity)));
+  const rank = Math.min(...station.map((field) => rankIn(field, choice) ?? Infinity));
+  return rank < NAME ? choice.floor + rank : Math.max(choice.floor, rank);
 }
 
 /** How well a station answers the query, 0 the best, or null when it does not. */
