@@ -24,7 +24,7 @@ images:
 
 Apollo Computer, in Massachusetts, made computers for engineers, normally one per person. In 1984 the engineers at Acorn, in Cambridge, England, had one Apollo between them, an older model than the ones here, and they took shifts at it. They were designing a processor, the chip that does a computer's work. It was the first ARM, and there is an ARM in nearly every phone now.
 
-The grey box on show is the DN10000 of 1988, which Apollo called a personal supercomputer. It took up to four processors of Apollo's own design, weighed 127 kilos with one disk and could be pushed under a desk. As a workstation it cost from 79,900 to 235,900 dollars. The computer you're using is an imitation of a more ordinary Apollo of the same year, the DN3500, which cost from about 20,000 with a disk and a 19-inch colour screen. Both ran Domain/OS.
+The big beige box on show is the DN10000 of 1988, which Apollo called a personal supercomputer. It took up to four processors of Apollo's own design, weighed 127 kilos with one disk and could be pushed under a desk. As a workstation it cost from 79,900 to 235,900 dollars. The computer you're using is an imitation of a more ordinary Apollo of the same year, the DN3500, which cost from about 20,000 with a disk and a 19-inch colour screen. Both ran Domain/OS.
 
 The Apollos in an office were on the same network, and each had a name. If Tom had a drawing on his computer that you needed, you opened it from your own desk as you would open any file, but with the name of his computer in front. This one has no neighbours to try it with.
 
