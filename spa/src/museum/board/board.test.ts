@@ -26,7 +26,7 @@ const DEAF: Record<string, RegExp> = {
   riscos3: /^(PrintScreen|ScrollLock|Break|NumLock|Pound|pad\.hash|NumpadDivide)$/, msx2: /^Bar$/, svi728: /^Bar$/, svi738: /^Bar$/, symbos: /^Dead$/, svi328: /^(Select|Print)$/,
   msxturbor: /^(Under|Cancel|Do|Pause|Select|Numpad(Multiply|Add))$/, mpf2: /^(Logo|Reset|fire\.[lr])$/,
   lisa: /^option/, aux: /^(pad\.equals|power)$/, macos9: MAC_PRO, g4cube: MAC_PRO, g5: /^(pad\.equals|vol\.\w+|mute|eject|F16)$/, xserve: /^(pad\.equals|eject|Insert|F1[6-9])$/, g3aio: /^(pad\.equals|power)$/, indyr4400: /^(CapsLock|PrintScreen|Pause)$/,
-  ...Object.fromEntries(['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'solaris', 'voyager'].map((id) => [id, /^(Stop|Again|Props|Undo|Front|Copy|Open|Paste|Find|Cut|Help|blank|sound\.\d)$/])),
+  ...Object.fromEntries(['sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'ultra40', 'solaris', 'voyager'].map((id) => [id, /^(Stop|Again|Props|Undo|Front|Copy|Open|Paste|Find|Cut|Help|blank|sound\.\d)$/])),
   nextstep: /^(vol|sun)\.|^power$/, newsos: /^(kana|nonconvert|convert|under|do)$/,
   fmtowns: /^(Break|Copy|dictionary|word\..*|line\..*|width|katakana|cancel|nonconvert|convert|do|under|pf\..*|pad\..*)$/,
   daybreak: /^(Numpad\w+|print|pad\.comma)$/, medley: /^(stop|center|print|NumpadDecimal|pad\.comma)$/, pdp11: /^(setup|Break|scroll)$/, its: /^(Break|scroll|repeat|copy|blank\.\d)$/,

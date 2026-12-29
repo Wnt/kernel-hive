@@ -189,10 +189,16 @@ export class Manuals {
     const leaves = manual.pages.map((page, i) => (
       this.leafOf(machine, i, wordsOf(manual, page), () => drawManual(manual, i, color, NEAR))));
     this.taken = pile;
+    this.shadeUnder(pile, false);
     this.held.show(leaves, pile.loose.places());
     pile.loose.hide(leaves.map(({ key }) => key));
     this.redraw();
     return true;
+  }
+
+  /** The dark edge on the desk goes with the paper that throws it. */
+  private shadeUnder({ root }: Pile, on: boolean) {
+    for (const part of root.children) if (part instanceof Mesh && part.material === this.shade.material) part.visible = on;
   }
 
   /** Holds up papers that are no guide, such as the CRAY's printouts, from where they lie or a pocket, open at one of them. */
@@ -210,6 +216,7 @@ export class Manuals {
     // With the first page on top again.
     this.held.step(-this.held.at);
     this.taken?.loose.comeBack(this.held.places());
+    if (this.taken) this.shadeUnder(this.taken, true);
     this.taken = null;
     this.held.show([]);
     this.inHand.dispose();
