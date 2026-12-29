@@ -32,10 +32,24 @@ The scripts are in `scripts/build-guests/tiles/voyager-solaris`, run as root in 
    weak in the file; every function it uses is in the older library. The buddy list is saved with `m 1`, otherwise the
    privacy mode of the server's list hides HiveBot from the second sign-in on.
 5. `5-session.sh`: what CDE opens at login. HotJava starts 40 seconds before Gaim: both want most of the 256 colours, and the
-   first one gets them. *Suspend System* and *Power Manager* are out of the workspace menu.
+   first one gets them. `cmaphold` starts before both, see [the colours](#the-colours-of-gaims-windows). *Suspend System* and *Power Manager* are out of the workspace menu.
 6. `6-seal.sh`: `inetd` keeps Calendar, ToolTalk and the load meter; telnet, ftp and the r-commands are off, and so is XDMCP. Caches away, free space zeroed.
 
 7. `scripts/build-guests/unix-exec/enable-exec.py`, on labhost: the line of the [exec channel](../EXEC-CHANNEL-SPEC.md) in `inetd.conf`, port 7788.
+
+## The colours of Gaim's windows
+
+Until 2026-12-30 Gaim's windows could turn nearly black with black text while a visitor used the machine. All programs share the 256 cells of
+one colour map. When Gaim signs in again, as it does after every restore, it gives the 14 cells of its greys and its selection blue back to
+the X server. HotJava then fills them with the colours of a page's pictures (cell 204 went from `d6d6d6` to `171f22`), and windows of Gaim still use the old
+cells. A map that is full before Gaim starts does no harm: GTK+ takes the nearest colours there are.
+
+`/opt/icq/bin/cmaphold` asks for the same colours, read-only, and never ends, so the cells are never free. It is `cmaphold.c`, built by
+`cmaphold.sh`: compiled on the host with clang, linked in the guest, which has `ld` but no compiler. `sessionetc` starts it first.
+`tru64` and `c3700` have a program of the same name for the same reason.
+
+To try it: `cmaphold fill &` takes every cell that becomes free. Then break Gaim's connection. Without the holder all 14 cells change, with it
+the greys stay. The colour map can be read with `xwd -root`.
 
 ## Measured on labhost, 2026-12-28
 
@@ -44,6 +58,7 @@ The scripts are in `scripts/build-guests/tiles/voyager-solaris`, run as root in 
 | HotJava's Home button | the search page of the retronet within 14 s |
 | ICQ | HiveBot signed on, answered in 6 s |
 | print | `lp /etc/motd`: a page out of `hpm477` in 15 s |
+| print from HotJava, 2026-12-30 | a page of 76 KB is with a fast receiver 5 s after the *Print* button; the rest of the wait is the printer's |
 | neighbours | the gateway and the printer answer a ping; the host and other stations do not |
 
 ## Measured on the development Mac, 2026-12-28
