@@ -176,7 +176,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kernel-hive @ cf3d285a",
+    "version": "fork Wnt/iris, branch kernel-hive @ fa2eee33",
     "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/octane.sh",
     "driver": "SGI Octane (octane_ip30)"
   },
