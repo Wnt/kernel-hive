@@ -8,3 +8,6 @@ position restarted the wait. BeOS had the same fault. In a one-second sweep Rhap
 average; now it is under one.
 
 Links: https://kernelhive.madekivi.fi/os/rhapsody https://kernelhive.madekivi.fi/os/os213
+
+On Rhapsody the first version of this made clicks miss by 28 pixels while the machine was busy: its mouse driver had lost
+its place in the mouse packets and needs 100 ms of silence to find it again. Fixed the same evening.

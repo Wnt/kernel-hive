@@ -254,6 +254,16 @@ fractional accumulator, so a 2-unit nudge is 1 px on 38 of 40 measured trials an
 **0 px on the other 2**. The read-back catches those. It is a re-issued absolute
 write, not a loop step: no gain, and each attempt is complete in itself.
 
+**`settle-ms=100` is the wait before a re-issue, and a shorter one breaks the
+pointer.** DR2's PS/2 driver can lose its place in the 3-byte mouse packets when
+the guest is busy (typing, or a host stall is enough). It then reads the flag
+byte `0x08` as a movement, which the acceleration turns into the same 28 px every
+time, and clicks miss. The driver finds the packet start again only after the
+mouse has been silent for more than 50 ms and less than 100 ms. With a re-issue
+every 24 ms that silence never came. Clone test, 120 moves/s with typing or
+stalls: 51 of 64 button edges landed at 24 ms, 20 of 32 at 50 ms, 40 of 40 at
+100 ms.
+
 **The address is bound to the golden, and the device fails closed.**
 `0x00515dac` is not architectural — it is fixed only because `loadvm golden`
 restores RAM verbatim, so it is valid for the life of *that* checkpoint.
