@@ -5,11 +5,11 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A dark screen with one line. You type a word and press Enter. The machine speaks Russian: type the Latin letter that sounds alike, and the Russian one appears." },
+        { "p": "A dark screen with one line. You type a word and press {Enter}. The machine speaks Russian: type the Latin letter that sounds alike, and the Russian one appears." },
         { "task": "Ask what time it is" },
-        { "steps": ["Type VRE and press Enter. The screen shows ВРЕ."] },
+        { "steps": ["Type `VRE` and press {Enter}. The screen shows ВРЕ."] },
         { "done": "The next line begins with ДАТА, the date. After ВРЕМЯ stands the machine's own time. Its clock stands still while nobody is here." },
-        { "note": "Stuck? Or something else on the screen? F6 on your keyboard presses the machine's reset button. After some ten seconds the first line is back." }
+        { "note": "Stuck? Or something else on the screen? {F6} on your keyboard presses the machine's reset button. After some ten seconds the first line is back." }
       ]
     },
     {
@@ -17,11 +17,11 @@
       "blocks": [
         { "p": "The library is called КРАБ. In it people wrote and ran their programs, each at a terminal like this one." },
         { "steps": [
-          "Type KRAB and press Enter. Wait for the line with ** К Р А Б **.",
-          "Type NA; and press Enter. The ; gives the letter Ч. The machine asks КТО? Who?",
-          "Type 419999 and press Enter. The digits do not show, but КЛЮЧ- appears.",
-          "Type 1968, the key, and press Enter. It does not show, and no answer comes.",
-          "Type KTL and press Enter."
+          "Type `KRAB` and press {Enter}. Wait for the line with ** К Р А Б **.",
+          "Type `NA;` and press {Enter}. The ; gives the letter Ч. The machine asks КТО? Who?",
+          "Type `419999` and press {Enter}. The digits do not show, but КЛЮЧ- appears.",
+          "Type `1968`, the key, and press {Enter}. It does not show, and no answer comes.",
+          "Type `KTL` and press {Enter}."
         ] },
         { "done": "The names of seven programs appear. The first is ВОЛНА." }
       ]
@@ -29,25 +29,25 @@
     {
       "heading": "Print a wave, then change it",
       "blocks": [
-        { "p": "Begin where page 2 ended, with the names of the programs on the screen. ВОЛНА, wave, is written in Fortran." },
+        { "p": "ВОЛНА, wave, is a Fortran program in the library КРАБ. Not in the library? Type `KRAB`, `NA;`, `419999`, `1968` and `KTL`, one by one, each with {Enter}." },
         { "steps": [
-          "Type IMQ VOLNA and press Enter. The Q gives the letter Я. Silence means yes.",
-          "Type FOR PAK and press Enter. ШИФР, the job, appears. Soon the big АЦПУ-128 printer prints the wave.",
-          "Type KZM /0.05/0.01/ and press Enter. It puts 0.01 in place of 0.05.",
-          "Type FOR PAK and press Enter again."
+          "Type `IMQ VOLNA` and press {Enter}. The Q gives the letter Я. Silence means yes.",
+          "Type `FOR PAK` and press {Enter}. ШИФР, the job, appears. Soon the big АЦПУ-128 printer prints the wave.",
+          "Type `KZM /0.05/0.01/` and press {Enter}. It puts 0.01 in place of 0.05.",
+          "Type `FOR PAK` and press {Enter} again."
         ] },
         { "done": "ЗАМЕН 000001 ШТ.: one number was changed. The printer prints a second wave, which dies away much more slowly." },
-        { "keys": [["IMQ KRUGI", "Then FOR PAK: prints grey rings"], ["IMQ FERZI", "Then FOR PAK: prints eight queens"], ["VYD", "The program on the screen. Enter: next lines"]] }
+        { "keys": [["IMQ KRUGI", "Then `FOR PAK`: prints grey rings"], ["IMQ FERZI", "Then `FOR PAK`: prints eight queens"], ["VYD", "The program on the screen. {Enter}: next lines"]] }
       ]
     },
     {
       "heading": "Press the buttons on the desk",
       "blocks": [
-        { "p": "The lamps on the desk show what the machine is working on. The buttons beside them can be clicked. F5 and F7 on your keyboard press the same buttons." },
+        { "p": "The lamps on the desk show what the machine is working on. The buttons beside them can be clicked. {F5} and {F7} on your keyboard press the same buttons." },
         { "steps": [
-          "Press F5 and look at the lamps. They stand still: the machine has stopped.",
-          "Press F5 again. The lamps flicker again: the machine goes on.",
-          "Press F7: the machine types the date and the time on the operator's typewriter near the lamps."
+          "Press {F5} and look at the lamps. They stand still: the machine has stopped.",
+          "Press {F5} again. The lamps flicker again: the machine goes on.",
+          "Press {F7}: the machine types the date and the time on the operator's typewriter near the lamps."
         ] },
         { "done": "They are the last lines on its paper." }
       ]
@@ -55,15 +55,15 @@
     {
       "heading": "Play fox and hounds",
       "blocks": [
-        { "p": "Begin at the first screen; F6 brings it back. You are the three hounds, ББ. Try to shut in the fox, ЧЧ." },
+        { "p": "Begin at the first screen; {F6} brings it back. You are the three hounds, ББ. Try to shut in the fox, ЧЧ." },
         { "steps": [
-          "Type IGRA 419999 and press Enter. The game asks if you need the rules.",
-          "Type NET, no, and press Enter. It asks if you want to play white.",
-          "Type DA, yes, and press Enter. The board appears.",
-          "Type 0-2 and press Enter. Your hound goes from place 0 to place 2."
+          "Type `IGRA 419999` and press {Enter}. The game asks if you need the rules.",
+          "Type `NET`, no, and press {Enter}. It asks if you want to play white.",
+          "Type `DA`, yes, and press {Enter}. The board appears.",
+          "Type `0-2` and press {Enter}. Your hound goes from place 0 to place 2."
         ] },
         { "done": "The fox has moved too, away from place 5. ВАШ ХОД asks for your next move." },
-        { "note": "Hounds go along the lines, never back to the left. To end: KONEC, Enter, and once more KONEC, Enter." }
+        { "note": "Hounds go along the lines, never back to the left. To end: `KONEC`, {Enter}, and once more `KONEC`, {Enter}." }
       ]
     }
   ]

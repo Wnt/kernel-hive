@@ -11,7 +11,7 @@
           "Click the small square before 3d gears. Wait ten seconds."
         ] },
         { "done": "Three toothed wheels, red, green and blue, turn in a window. Click the square again, and the window goes." },
-        { "note": "Stuck? Is the menu gone? Click the small +, a little right of Settings." }
+        { "note": "Stuck? Is the menu gone? Click the small {+}, a little right of Settings." }
       ]
     },
     {
@@ -19,10 +19,10 @@
       "blocks": [
         { "p": "You are the red triangle in space. Keep away from the grey rocks, or shoot them." },
         { "steps": [
-          "In the grey menu (gone? click the +), click the small square before asteroids. Wait ten seconds.",
+          "In the grey menu (gone? click the {+}), click the small square before asteroids. Wait ten seconds.",
           "Click in the black window, so that it gets your keys.",
-          "Turn with the arrow keys left and right. The up arrow pushes you forward.",
-          "Press Space to shoot."
+          "Turn with the {arrow keys} left and right. The {up arrow} pushes you forward.",
+          "Press {Space} to shoot."
         ] },
         { "done": "The triangle turns and flies. What leaves at one edge comes back at the other." },
         { "note": "To end the game, click the square before asteroids again. Drag the window aside by its top bar if it covers the menu." }
@@ -33,7 +33,7 @@
       "blocks": [
         { "p": "Physics game is a sheet of paper on which every drawing has weight. In its middle hang the words Numpty Physics." },
         { "steps": [
-          "In the grey menu (gone? click the +), click the small square before physics game. Wait 15 seconds.",
+          "In the grey menu (gone? click the {+}), click the small square before physics game. Wait 15 seconds.",
           "Point just left of the words Numpty Physics. Hold the mouse button down.",
           "Draw a line to the right, through the words, and let go."
         ] },
@@ -45,9 +45,9 @@
       "heading": "Calculate",
       "blocks": [
         { "steps": [
-          "In the grey menu (gone? click the +), click the small square before calculator. Wait ten seconds.",
+          "In the grey menu (gone? click the {+}), click the small square before calculator. Wait ten seconds.",
           "Click in the dark green window that opens.",
-          "Type 6*7 and press Enter."
+          "Type `6*7` and press {Enter}."
         ] },
         { "done": "42 stands in the next line, and beside it the same number as computers write it." },
         { "note": "To end, click the square before calculator again." }
@@ -56,14 +56,14 @@
     {
       "heading": "Read the map",
       "blocks": [
-        { "p": "Each box is a part of the running system. A line shows what a part may use. Close windows of other pages first." },
+        { "p": "Each box is a part of the running system. A line shows what a part may use. Close the programs that are open first." },
         { "steps": [
           "Click on the empty blue background. The menu goes, and the map lies open.",
-          "Click the box usb, not usb hid.",
+          "Click the box {usb}, not usb hid.",
           "Click it again."
         ] },
         { "done": "The box opens and tells how much memory the part uses. The second click closes it." },
-        { "note": "The small +, a little right of Settings, brings the menu back." }
+        { "note": "The small {+}, a little right of Settings, brings the menu back." }
       ]
     }
   ]

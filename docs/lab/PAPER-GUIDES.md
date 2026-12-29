@@ -18,8 +18,9 @@ may never have seen anything like it, and is standing up. Each guide is
 
 1. `heading`: what the reader will have done, beginning with a verb. "Write a letter and print it",
    not "Bravo and Draw", "The verbs" or "Ready".
-2. If the task does not begin at the start screen, the first step or one short `p` says where it
-   begins and how to get there. A reader may open the guide at any page.
+2. Each page stands by itself. If the task does not begin at the start screen, the first step or one short `p`
+   says how to get there, in so many keys and clicks: "No sheet? Click {Blank Document} and press {F7}." No page
+   sends the reader to another one, neither "as on page 1" nor "page 4 brings it back".
 3. `steps`: about four. One step is one action, in at most 18 words. Not five actions behind one number.
 4. `done`: how one knows that it worked. What is on the screen, or on which printer the paper is.
 5. `type` for lines to type in, exactly as typed. At most 7 lines.
@@ -33,6 +34,18 @@ and so is the history: the card beside the machine tells that.
 
 `keys` is for keys that the steps on the same page use and whose names or places differ from the reader's
 keyboard. A key that no step uses is not in the guide.
+
+## What the hand does stands out
+
+Every order and every key has a mark in the text, and the paper draws it in a box of its own:
+
+- `` `...` `` round what one types: ``Type `cal 9 1752` and press {Enter}.``
+- `{...}` round what one presses or clicks and that has a name: a key (`{Enter}`, `{Ctrl} and press {C}`), a button of
+  the machine, a word on the screen (`Click {File}, then {Print}.`).
+
+The marks work in `p`, `task`, `steps`, `done`, `note` and in the second column of `keys`. Lines of `type` and the first
+column of `keys` stand out by themselves and have none, nor have headings. Full stops and commas stay outside. What has
+no name ("a number beside the gap") and what the screen only shows ("READY comes back") is not marked.
 
 ## The words
 
@@ -75,7 +88,8 @@ you are done. A step that cannot be tried is not printed.
 draws the pages without a browser and fails when a page has so many words that its letters
 come out small: 34 at least, and 40 on the first page, the one everybody reads. The largest is 42.
 Beside a machine in use a page is about 450 pixels wide, so this matters.
-`spa/src/museum/manuals.test.ts` keeps the limits above.
+`spa/src/museum/manuals.test.ts` keeps the limits above, and `manualMarks.test.ts` the marks and the rule that
+no page sends the reader to another.
 
 ## The review
 

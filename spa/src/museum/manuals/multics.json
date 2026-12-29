@@ -13,17 +13,17 @@
         },
         {
           "steps": [
-            "Type login Repair with a capital R, and press Enter.",
-            "It asks Password: Type multics and press Enter. It does not show.",
+            "Type `login Repair` with a capital R, and press {Enter}.",
+            "It asks Password: Type `multics` and press {Enter}. It does not show.",
             "Wait for a line that begins with a single r. It means ready.",
-            "Type who and press Enter."
+            "Type `who` and press {Enter}."
           ]
         },
         {
           "done": "You see who uses the computer. Repair is you."
         },
         {
-          "note": "Stuck? For a wrong letter type #: it takes back the letter before it. Backspace does not."
+          "note": "Stuck? For a wrong letter type `#`: it takes back the letter before it. {Backspace} does not."
         }
       ]
     },
@@ -31,20 +31,20 @@
       "heading": "Work out a sum",
       "blocks": [
         {
-          "p": "Start after a line that begins with r. Does the last line begin with Load? Go in first, as on page 1."
+          "p": "The computer waits when the last line begins with r. It begins with Load? Type `login Repair`, press {Enter}, then `multics` and press {Enter}."
         },
         {
           "steps": [
-            "Type calc and press Enter. No answer comes: it waits for your sum.",
-            "Type 22/7 and press Enter.",
-            "Type q and press Enter to leave the calculator."
+            "Type `calc` and press {Enter}. No answer comes: it waits for your sum.",
+            "Type `22/7` and press {Enter}.",
+            "Type `q` and press {Enter} to leave the calculator."
           ]
         },
         {
           "done": "The answer stands after a = sign, with more than forty figures."
         },
         {
-          "note": "The * key means times: 7*5."
+          "note": "The {*} key means times: `7*5`."
         }
       ]
     },
@@ -52,13 +52,13 @@
       "heading": "Write a postcard",
       "blocks": [
         {
-          "p": "Start after a line that begins with r. Does the last line begin with Load? Go in first, as on page 1."
+          "p": "The computer waits when the last line begins with r. It begins with Load? Type `login Repair`, press {Enter}, then `multics` and press {Enter}."
         },
         {
           "steps": [
-            "Type qedx and press Enter. Type a and press Enter. Now you can write.",
-            "Write your lines, Enter after each. # takes a letter back; Backspace does not.",
-            "Type the four lines below, each with Enter. They end, keep, leave and show."
+            "Type `qedx` and press {Enter}. Type `a` and press {Enter}. Now you can write.",
+            "Write your lines, {Enter} after each. {#} takes a letter back; {Backspace} does not.",
+            "Type the four lines below, each with {Enter}. They end, keep, leave and show."
           ]
         },
         {
@@ -73,7 +73,7 @@
           "done": "Your postcard appears with its name and the date above it."
         },
         {
-          "note": "No answer comes until the last line. The first of the four is the backslash key and an f."
+          "note": "No answer comes until the last line. The first of the four is the {backslash} key and an {f}."
         }
       ]
     },
@@ -81,19 +81,19 @@
       "heading": "Ask for help",
       "blocks": [
         {
-          "p": "Start after a line that begins with r. Does the last line begin with Load? Go in first, as on page 1."
+          "p": "The computer waits when the last line begins with r. It begins with Load? Type `login Repair`, press {Enter}, then `multics` and press {Enter}."
         },
         {
           "steps": [
-            "Type help and press Enter. A text comes, and the question More help?",
-            "Type yes and press Enter for the next piece, or no to stop."
+            "Type `help` and press {Enter}. A text comes, and the question More help?",
+            "Type `yes` and press {Enter} for the next piece, or `no` to stop."
           ]
         },
         {
           "done": "After no, the line that begins with r comes back."
         },
         {
-          "note": "Finished with the computer? Type logout and press Enter. The two lines of the start come back."
+          "note": "Finished with the computer? Type `logout` and press {Enter}. The two lines of the start come back."
         }
       ]
     }

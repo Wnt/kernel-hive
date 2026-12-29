@@ -5,13 +5,13 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Green letters on black. The word ready. and a blinking square mean that the computer waits for an order: you type a line and press Enter, and it answers below. Type small letters." },
+        { "p": "Green letters on black. The word ready. and a blinking square mean that the computer waits for an order: you type a line and press {Enter}, and it answers below. Type small letters." },
         { "task": "Let it count" },
         { "steps": [
-          "Type print 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `print 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then ready. again." },
-        { "note": "Stuck? Press Esc, then Enter. The word error does no harm. Type your line once more." }
+        { "note": "Stuck? Press {Esc}, then {Enter}. The word error does no harm. Type your line once more." }
       ]
     },
     {
@@ -19,28 +19,28 @@
       "blocks": [
         { "p": "VisiCalc is a table that calculates. Begin at the word ready. Type small letters." },
         { "steps": [
-          "Type the first line and press Enter. When ready. comes back, type run and Enter.",
+          "Type the first line and press {Enter}. When ready. comes back, type `run` and {Enter}.",
           "Wait half a minute, until the table comes.",
-          "Type 12 and press Enter. Press the down arrow, type 8 and press Enter.",
-          "Press the down arrow, type the last line and press Enter. The sum is 20.",
-          "Press the up arrow, type 30 and press Enter."
+          "Type `12` and press {Enter}. Press the {down arrow}, type `8` and press {Enter}.",
+          "Press the {down arrow}, type the last line and press {Enter}. The sum is 20.",
+          "Press the {up arrow}, type `30` and press {Enter}."
         ] },
         { "type": [ "dload\"visicalc\"", "run", "@sum(a1.a2)" ] },
         { "done": "The sum has changed to 42 by itself." },
-        { "note": "The word error before the table comes? Type the line again. To leave the table, press the / key, then s, q and y. The word ready. comes back." }
+        { "note": "The word error before the table comes? Type the line again. To leave the table, press the {/} key, then {s}, {q} and {y}. The word ready. comes back." }
       ]
     },
     {
       "heading": "Draw a wave",
       "blocks": [
-        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type run. Type small letters." },
+        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type `run`. Type small letters." },
         { "steps": [
-          "Press Esc. Then hold Shift and press Home. The screen is empty now.",
-          "Type the five lines below. Press Enter after each one."
+          "Press {Esc}. Then hold {Shift} and press {Home}. The screen is empty now.",
+          "Type the five lines below. Press {Enter} after each one."
         ] },
         { "type": [ "new", "10 for i=0 to 60", "20 print tab(38+int(30*sin(i/5)));\"*\"", "30 next i", "run" ] },
         { "done": "A wave of stars rolls up the screen, and ready. stands under it." },
-        { "note": "The word error and a number? Type the line with that number again, then run." }
+        { "note": "The word error and a number? Type the line with that number again, then `run`." }
       ]
     },
     {
@@ -48,13 +48,13 @@
       "blocks": [
         { "p": "The printer beside the machine, the CBM 4022, prints it. Begin at the word ready. Small letters, but your own words may have capitals." },
         { "steps": [
-          "Type the first line and press Enter.",
-          "Type the second line, with your own words between the quotation marks, and press Enter.",
-          "Type the third line and press Enter."
+          "Type the first line and press {Enter}.",
+          "Type the second line, with your own words between the quotation marks, and press {Enter}.",
+          "Type the third line and press {Enter}."
         ] },
         { "type": [ "open4,4,7", "print#4,\"Hello, Office\"", "close4" ] },
         { "done": "Some seconds later your words come out of the printer on paper." },
-        { "note": "The word error? Type close4 and press Enter, then begin again with the first line." }
+        { "note": "The word error? Type `close4` and press {Enter}, then begin again with the first line." }
       ]
     },
     {
@@ -62,14 +62,14 @@
       "blocks": [
         { "p": "Do this page last: we found no way back from it. Begin at the word ready. The disk in the drive holds a program for writing." },
         { "steps": [
-          "Hold Shift and press Esc. Wait about twenty seconds, until it asks How many for main text?",
-          "Type 158 and press Enter. It asks Printer Device #? Type 4 and press Enter.",
-          "It asks PET, ASCII, or Spinwriter? Press p.",
-          "It asks Disk Drive Device #? Type 8 and press Enter.",
-          "Type your letter. Enter ends a paragraph."
+          "Hold {Shift} and press {Esc}. Wait about twenty seconds, until it asks How many for main text?",
+          "Type `158` and press {Enter}. It asks Printer Device #? Type `4` and press {Enter}.",
+          "It asks PET, ASCII, or Spinwriter? Press {p}.",
+          "It asks Disk Drive Device #? Type `8` and press {Enter}.",
+          "Type your letter. {Enter} ends a paragraph."
         ] },
         { "done": "Your words stand on the screen, under a line that begins with Word Processor Four." },
-        { "note": "To print the letter on the CBM 4022, press F2, then o, then Enter. OUTPUT stands at the top while it prints." }
+        { "note": "To print the letter on the CBM 4022, press {F2}, then {o}, then {Enter}. OUTPUT stands at the top while it prints." }
       ]
     }
   ]

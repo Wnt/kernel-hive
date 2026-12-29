@@ -5,26 +5,26 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "White letters on black. The > means that the computer waits for an order: you type a line and press Enter, and it answers below. Letters become capitals by themselves. Type signs as on your own keyboard." },
+        { "p": "White letters on black. The > means that the computer waits for an order: you type a line and press {Enter}, and it answers below. Letters become capitals by themselves. Type signs as on your own keyboard." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then the > again." },
-        { "note": "Stuck? Press Esc: it stops a program, and a new > appears. No >? Press Esc once more, type *BASIC and press Enter." }
+        { "note": "Stuck? Press {Esc}: it stops a program, and a new > appears. No >? Press {Esc} once more, type `*BASIC` and press {Enter}." }
       ]
     },
     {
       "heading": "Draw a fan of colours",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN. Type signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines until you type `RUN`. Type signs as on your own keyboard." },
         { "steps": [
-          "Press Esc. A new > appears.",
-          "Type the lines below. Press Enter after each one."
+          "Press {Esc}. A new > appears.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["NEW", "10 MODE 1", "20 FOR I=0 TO 1279 STEP 16", "30 GCOL 0,1+I MOD 3", "40 MOVE 640,512:DRAW I,1023", "50 NEXT", "RUN"] },
-        { "done": "Red, yellow and white rays open like a fan. To leave the picture, type MODE 7 and press Enter." },
-        { "note": "Does it say Mistake at line, with a number? Type the line with that number again, then RUN." }
+        { "done": "Red, yellow and white rays open like a fan. To leave the picture, type `MODE 7` and press {Enter}." },
+        { "note": "Does it say Mistake at line, with a number? Type the line with that number again, then `RUN`." }
       ]
     },
     {
@@ -32,11 +32,11 @@
       "blocks": [
         { "p": "Wordwise, a program for writing, sits in the computer as a chip." },
         { "steps": [
-          "Press Esc. A new > appears. Type *W. with the full stop and press Enter.",
-          "The screen asks Old text? Press N, and a list of eight choices appears.",
-          "Press Esc. Type your letter between Start and End.",
-          "Press Esc for the list, then 7. Your letter comes as it would on paper.",
-          "Press any key for the list. To leave, type *BASIC and press Enter."
+          "Press {Esc}. A new > appears. Type `*W.` with the full stop and press {Enter}.",
+          "The screen asks Old text? Press {N}, and a list of eight choices appears.",
+          "Press {Esc}. Type your letter between Start and End.",
+          "Press {Esc} for the list, then {7}. Your letter comes as it would on paper.",
+          "Press any key for the list. To leave, type `*BASIC` and press {Enter}."
         ] },
         { "done": "The > is back, and the computer waits for orders." },
         { "keys": [["Caps Lock", "Small letters. Press it again when the letter is done"]] }
@@ -47,13 +47,13 @@
       "blocks": [
         { "p": "ViewSheet, a program for tables, is another chip." },
         { "steps": [
-          "Press Esc. Type *SHEET and press Enter. Press Esc again: an empty table opens.",
-          "Type 10 and press Enter. Press the down arrow. Type 20 and press Enter.",
-          "Press the down arrow. Type A1+A2 and press Enter. The table shows 30.",
-          "Press the up arrow. Type 35 and press Enter."
+          "Press {Esc}. Type `*SHEET` and press {Enter}. Press {Esc} again: an empty table opens.",
+          "Type `10` and press {Enter}. Press the {down arrow}. Type `20` and press {Enter}.",
+          "Press the {down arrow}. Type `A1+A2` and press {Enter}. The table shows 30.",
+          "Press the {up arrow}. Type `35` and press {Enter}."
         ] },
         { "done": "The sum changes by itself: 45 stands under 10 and 35." },
-        { "note": "To leave, press Esc, type *BASIC and press Enter. The > comes back." }
+        { "note": "To leave, press {Esc}, type `*BASIC` and press {Enter}. The > comes back." }
       ]
     }
   ]

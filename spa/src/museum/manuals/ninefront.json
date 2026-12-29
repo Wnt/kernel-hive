@@ -13,16 +13,16 @@
         },
         {
           "steps": [
-            "Click in that window. Type paint and press Enter. Colours come at its bottom.",
+            "Click in that window. Type `paint` and press {Enter}. Colours come at its bottom.",
             "Click a colour. Hold the mouse button down and draw above.",
-            "To stop, type q and press Enter."
+            "To stop, type `q` and press {Enter}."
           ]
         },
         {
           "done": "Your lines stand in the window. After q, term% comes back."
         },
         {
-          "note": "Stuck? Click in that window and press Delete (on a Mac fn and delete): term% comes back."
+          "note": "Stuck? Click in that window and press {Delete} (on a Mac {fn} and {delete}): term% comes back."
         }
       ]
     },
@@ -35,9 +35,9 @@
         {
           "steps": [
             "Click in the empty white of the window.",
-            "Type games/mines and press Enter. A field of grey squares comes.",
+            "Type `games/mines` and press {Enter}. A field of grey squares comes.",
             "Click a square to open it.",
-            "To stop, press Delete (on a Mac fn and delete): term% comes back."
+            "To stop, press {Delete} (on a Mac {fn} and {delete}): term% comes back."
           ]
         },
         {
@@ -54,7 +54,7 @@
         {
           "steps": [
             "Click in the empty white of the window.",
-            "Type cal 9 1752 and press Enter.",
+            "Type `cal 9 1752` and press {Enter}.",
             "Look at the days after the 2nd."
           ]
         },
@@ -62,7 +62,7 @@
           "done": "The 14th follows the 2nd. Britain changed its calendar that month, and eleven days were left out."
         },
         {
-          "note": "Backspace takes a wrong letter away."
+          "note": "{Backspace} takes a wrong letter away."
         }
       ]
     }

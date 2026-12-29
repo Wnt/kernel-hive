@@ -8,10 +8,10 @@
         { "p": "A grey desk with two disks at the right. To open a thing, double-click it: click twice, quickly." },
         { "task": "Write on a sheet of paper" },
         { "steps": [
-          "Double-click Write/Paint. Wait ten seconds for its window.",
-          "Double-click MacPaint, for drawing. Wait until a white sheet called untitled is open.",
-          "Click the letter A among the tools at the left, then the sheet.",
-          "Type Hello from 1984"
+          "Double-click {Write/Paint}. Wait ten seconds for its window.",
+          "Double-click {MacPaint}, for drawing. Wait until a white sheet called untitled is open.",
+          "Click the letter {A} among the tools at the left, then the sheet.",
+          "Type `Hello from 1984`"
         ] },
         { "done": "Your words stand on the sheet." },
         { "note": "Stuck? Nothing opens? Double-click faster, on the picture itself." }
@@ -20,7 +20,7 @@
     {
       "heading": "Draw and fill",
       "blocks": [
-        { "p": "Begin with the sheet of MacPaint open, as page 1 tells. The tools are at the left, the patterns below." },
+        { "p": "No sheet open? Double-click {Write/Paint}, then {MacPaint}, and wait until it comes. The tools are at the left, the patterns below." },
         { "steps": [
           "Among the tools, click the empty box with sharp corners.",
           "On the sheet, hold the mouse button down, move down to the right and let go.",
@@ -28,7 +28,7 @@
           "Click the paint can, then the inside of your box."
         ] },
         { "done": "Your box is full of bricks." },
-        { "note": "All the sheet turned to bricks? Point at Edit in the top line, hold the button down, move to Undo and let go. Then click well inside the box." }
+        { "note": "All the sheet turned to bricks? Point at {Edit} in the top line, hold the button down, move to {Undo} and let go. Then click well inside the box." }
       ]
     },
     {
@@ -36,8 +36,8 @@
       "blocks": [
         { "p": "Begin with your picture on the sheet. The printer beside the Macintosh is an ImageWriter. It strikes the paper dot by dot." },
         { "steps": [
-          "Point at File in the top line. Hold the mouse button down: a list opens.",
-          "Keep holding, move down to Print, and let go. It begins at once, for about half a minute.",
+          "Point at {File} in the top line. Hold the mouse button down: a list opens.",
+          "Keep holding, move down to {Print}, and let go. It begins at once, for about half a minute.",
           "Step back from the Macintosh and take the page from the printer beside it."
         ] },
         { "done": "Your picture is on paper, dot for dot as on the screen." }
@@ -49,8 +49,8 @@
         { "p": "Begin with the sheet of MacPaint open. This page wipes your picture away and closes MacPaint." },
         { "steps": [
           "Double-click the eraser among the tools. The sheet is white again.",
-          "To leave, point at File, hold the button down, move to Quit and let go.",
-          "A box asks whether to save your changes. Click No."
+          "To leave, point at {File}, hold the button down, move to {Quit} and let go.",
+          "A box asks whether to save your changes. Click {No}."
         ] },
         { "done": "The grey desk is back, with the window Write/Paint open. MacPaint waits in it." }
       ]

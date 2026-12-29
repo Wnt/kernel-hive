@@ -11,7 +11,7 @@
           "Double-click the picture on the right, a hammer with a question mark."
         ] },
         { "done": "Pictures and Japanese words tell about MSX View and MIDI, one after another." },
-        { "note": "Stuck? Press Esc, which closes a list or a box. The show ends when you press any key." }
+        { "note": "Stuck? Press {Esc}, which closes a list or a box. The show ends when you press any key." }
       ]
     },
     {
@@ -19,14 +19,14 @@
       "blocks": [
         { "p": "Begin where VSHELL stands at the top left." },
         { "steps": [
-          "Click 道具, the second Japanese word at the top. A list opens.",
-          "Click DRAW and wait for a page with lines.",
+          "Click {道具}, the second Japanese word at the top. A list opens.",
+          "Click {DRAW} and wait for a page with lines.",
           "Click the plain box in the column at the left, the fourth picture. It turns black.",
           "Click on the page, move the mouse, and click again. A box stands there.",
           "Click the circle below it. Click on the page, move, click again."
         ] },
         { "done": "A box and a circle stand on the page." },
-        { "note": "To leave, click ViewDRAW 1.1 at the top left, then 終了, then はい." }
+        { "note": "To leave, click {ViewDRAW 1.1} at the top left, then {終了}, then {はい}." }
       ]
     },
     {
@@ -34,14 +34,14 @@
       "blocks": [
         { "p": "Begin where VSHELL stands at the top left." },
         { "steps": [
-          "Click 道具, the second Japanese word at the top. A list opens.",
-          "Click TED and wait for a white page.",
+          "Click {道具}, the second Japanese word at the top. A list opens.",
+          "Click {TED} and wait for a white page.",
           "Type any letters. Each key writes a Japanese sign, not the letter on it.",
-          "Press Enter to keep them."
+          "Press {Enter} to keep them."
         ] },
         { "done": "Your row of signs stands on the page." },
         { "keys": [["Right Alt", "Once: from now on our own letters"]] },
-        { "note": "To leave, click ViewTED 1.1 at the top left, then 終了, then はい." }
+        { "note": "To leave, click {ViewTED 1.1} at the top left, then {終了}, then {はい}." }
       ]
     }
   ]

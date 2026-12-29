@@ -5,13 +5,13 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "White letters on black. The > means that the computer waits for an order: you type a line and press Enter, and it answers below. Letters become capitals by themselves. Type signs as on your own keyboard." },
+        { "p": "White letters on black. The > means that the computer waits for an order: you type a line and press {Enter}, and it answers below. Letters become capitals by themselves. Type signs as on your own keyboard." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then the > again." },
-        { "note": "Stuck? Press Esc, and a new > appears. A white bar at the bottom? Hold Shift and press F5, then Enter. Small letters? Press Caps Lock once." }
+        { "note": "Stuck? Press {Esc}, and a new > appears. A white bar at the bottom? Hold {Shift} and press {F5}, then {Enter}. Small letters? Press {Caps Lock} once." }
       ]
     },
     {
@@ -19,12 +19,12 @@
       "blocks": [
         { "p": "Phones today have an ARM processor. This is the first one. Let it count to 20,000 and time itself." },
         { "steps": [
-          "Press Esc. A new > appears.",
-          "Type the lines below. Press Enter after each one."
+          "Press {Esc}. A new > appears.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["NEW", "10 T%=TIME", "20 FOR I%=1 TO 20000:NEXT", "30 PRINT (TIME-T%)/100", "RUN"] },
         { "done": "It answers about 0.22: less than a quarter of a second." },
-        { "note": "A word instead of a number? Type the lines again, from NEW." }
+        { "note": "A word instead of a number? Type the lines again, from `NEW`." }
       ]
     },
     {
@@ -32,12 +32,12 @@
       "blocks": [
         { "p": "Type signs as on your own keyboard. Letters become capitals by themselves." },
         { "steps": [
-          "Press Esc. A new > appears.",
-          "Type the lines below. Press Enter after each one."
+          "Press {Esc}. A new > appears.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["NEW", "10 MODE 1", "20 FOR I%=0 TO 1279 STEP 16", "30 GCOL 0,1+I% MOD 3", "40 MOVE 640,512:DRAW I%,1023", "50 NEXT", "RUN"] },
-        { "done": "Red, yellow and white rays open like a fan. To leave the picture, type MODE 7 and press Enter." },
-        { "note": "The > and no picture? Type the lines again, from NEW." }
+        { "done": "Red, yellow and white rays open like a fan. To leave the picture, type `MODE 7` and press {Enter}." },
+        { "note": "The > and no picture? Type the lines again, from `NEW`." }
       ]
     },
     {
@@ -45,9 +45,9 @@
       "blocks": [
         { "p": "Twin is the editor in which Acorn wrote its first ARM programs." },
         { "steps": [
-          "Press Esc. A new > appears. Type TWIN and press Enter.",
+          "Press {Esc}. A new > appears. Type `TWIN` and press {Enter}.",
           "Wait about ten seconds, until a white bar stands at the bottom of an empty page.",
-          "Press Caps Lock once, for small letters. Type your letter."
+          "Press {Caps Lock} once, for small letters. Type your letter."
         ] },
         { "done": "Your words stand at the top of the page." },
         { "keys": [["Caps Lock", "Press it again before you leave: the > wants capitals"], ["Shift+F5, Enter", "Leaves Twin, back to the >"]] }
