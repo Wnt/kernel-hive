@@ -42,7 +42,7 @@ const PRESENT_ASPECT: Record<string, PresentAspect> = {
   amiga: { w: 4, h: 3 },
   msdoswin1: { w: 4, h: 3 },
   freedos: { w: 4, h: 3 },
-  // CBM 710: 704x732, letters 14 lines high, on the 4:3 tube of its own case.
+  // CBM 720: 704x732, letters 14 lines high, on the 4:3 tube of its own case.
   cbm2: { w: 4, h: 3 },
   // irix is the odd one out: not a CRT-stretch station at all, but a PIN. The SGI
   // Indy's XL graphics drove a 5:4 1280x1024 monitor, and the emulated Newport

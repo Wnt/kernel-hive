@@ -10,7 +10,7 @@
       "file": "input.bas",
       "kind": "input",
       "title": "Day of the Week",
-      "description": "Type any date and the CBM 710 works out which day of the week it falls on, using Zeller's congruence; year 0 stops."
+      "description": "Type any date and the CBM 720 works out which day of the week it falls on, using Zeller's congruence; year 0 stops."
     },
     {
       "file": "game.bas",

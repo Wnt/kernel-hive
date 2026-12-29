@@ -1,11 +1,11 @@
-# Sources: Commodore CBM 710
+# Sources: Commodore CBM 720
 - Package for 1,195 dollars, list price 4,008.95: Protecto Enterprizes, advertisement, Byte, August 1984 (scan), https://www.insectria.org/b128/protecto-1195.jpg
 - Protecto a mail-order firm in Illinois, 610 called B128 in America, no help for buyers, club founded May 1985 by Norman Deletzke, more than 11,000 addresses, over 3,000 members, about 40 processor boards from Commodore: "The Dusk of the Day", https://www.insectria.org/b128/dusk.html
 - About 3,000 of the series sold by dealers (a collector's estimate): "The Dawn of a New Age", https://www.insectria.org/b128/dawn.html
 - Commodore let the club copy its technical documents: licence of 10 February 1986 (scan), https://www.insectria.org/b128/cbmletter.jpg
 - The boards were for CP/M-86 and MS-DOS and never reached the shops: Wikipedia, Commodore CBM-II, https://en.wikipedia.org/wiki/Commodore_CBM-II
 - Thank-you letter, "can it emulate the IBM?": scan, https://www.insectria.org/b128/emulate.jpg
-- The computer here is emulated on a PC; 128 means KB; the Commodore 128 came three years later: docs/guests/cbm2.md
+- The computer here is emulated on a PC; the number on the start screen is the memory in KB; the Commodore 128 came three years later: docs/guests/cbm2.md
 - Word processor SuperScript II in the drive, stars in BASIC (card): docs/guests/cbm2.md and spa/src/museum/manuals/cbm2.json
-- The 710 with a built-in 12-inch screen, 6509 at 2 MHz, 128 KB: http://www.zimmers.net/cbmpics/cb7xx.html ; the low machines (610, B128) had no screen: https://www.homecomputermuseum.nl/en/collectie/commodore/commodore-710/
-- The emulated model is the 710: docs/guests/cbm2.md
+- The 720 with a built-in 12-inch screen, 6509 at 2 MHz, 256 KB, the top of the series beside the 128 KB 710: http://www.zimmers.net/cbmpics/cb720.html and http://www.zimmers.net/cbmpics/cb7xx.html ; the series 1982, the 720 with 256 KB: https://en.wikipedia.org/wiki/Commodore_CBM-II ; the low machines (610, B128) had no screen: https://www.homecomputermuseum.nl/en/collectie/commodore/commodore-710/
+- The emulated model is the 720: docs/guests/cbm2.md

@@ -108,10 +108,20 @@ mkdir -p "$BAKE/cold" "$BAKE/restored"
 
 echo "== bake: cold boot $LINE"
 rig_up "$BAKE/cold"
-# No --change: a VIC-20 is ready before the first look at its screen.
-python3 -c 'import sys
+# No --change: a VIC-20 is ready before the first look at its screen. A CBM 720
+# tests its 256 KB for longer than the settle, with nothing but the cursor on
+# the screen: look again. 700 px is the cursor allowance of the proof below.
+drawn() {
+  python3 -c 'import sys
 from PIL import Image
-sys.exit(len(Image.open(sys.argv[1]).getcolors(1 << 24)) < 2 and "the screen is still empty")' "$BAKE/cold/frame.png"
+im = Image.open(sys.argv[1])
+sys.exit(im.width * im.height - max(im.getcolors(1 << 24))[0] <= 700)' "$1"
+}
+for _ in 1 2 3 4 5; do
+  drawn "$BAKE/cold/frame.png" && break
+  python3 "$FBWAIT" --shm "$BAKE/cold/fb.shm" --settle 6 --tolerance 1200 --timeout 60 --out "$BAKE/cold/frame.png" >&2
+done
+drawn "$BAKE/cold/frame.png" || die "the screen is still empty"
 savest "$BAKE/cold/ctl.sock" "$BAKE/golden.vsf"
 python3 "$REPO/scripts/shmshot.py" "$BAKE/cold/fb.shm" "$BAKE/captured.ppm"
 down cold
