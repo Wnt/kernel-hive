@@ -131,7 +131,7 @@ straight into the running system.
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/craystation"><img src="spa/public/posters/craystation/desktop.webp" width="150" alt="Cray X-MP operator station"></a><br><sub>Cray X-MP operator station · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/lisa"><img src="spa/public/posters/lisa/desktop.webp" width="150" alt="Lisa Office System 3.1"></a><br><sub>Lisa Office System 3.1 · 1984</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/macsys1"><img src="spa/public/posters/macsys1/desktop.webp" width="150" alt="Macintosh System 1.0"></a><br><sub>Macintosh System 1.0 · 1984</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/macsys1"><img src="spa/public/posters/macsys1/desktop.webp" width="150" alt="Macintosh 512K"></a><br><sub>Macintosh 512K · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/oricatmos"><img src="spa/public/posters/oricatmos/desktop.webp" width="150" alt="Oric Atmos"></a><br><sub>Oric Atmos · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/plus4"><img src="spa/public/posters/plus4/desktop.webp" width="150" alt="Commodore Plus/4"></a><br><sub>Commodore Plus/4 · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/sinclairql"><img src="spa/public/posters/sinclairql/desktop.webp" width="150" alt="Sinclair QL"></a><br><sub>Sinclair QL · 1984</sub></td>
@@ -314,6 +314,7 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
+
 
 
 
