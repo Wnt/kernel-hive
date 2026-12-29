@@ -33,7 +33,7 @@ The real MAC is box-local, `RN_BEBOX_MAC` in `registry/local.env`; it is in the 
 * **Writer** is ours. Be's own list of June 1997 has no word processor for this release, and the release cannot print. One font, size and alignment for the whole text, in plain text files. It prints PostScript to `10.99.0.50:9100`, and the lines break on paper where they do on the screen.
 * **The documentation** in `/boot/documentation`, 217 pages, belonged to no program and a double click did nothing. The pages now have Orb's signature.
 
-To get the files in: type `fetch.cpp` in over the serial line, build it, and let it fetch the rest from a server on `10.99.0.2:7777`.
+To get the files in: type `fetch.cpp` in over the serial line, build it, and let it fetch the rest from a server on `10.99.0.9:7777`. Not from `10.99.0.2`: the guest keeps the MAC of whoever it last spoke to, the checkpoint keeps it too, and with the wrong one for the gateway no name is ever found.
 
 ## Lamps
 

@@ -1,4 +1,8 @@
-/* fetch NAME FILE: gets NAME from the build machine, 10.99.0.2:7777, which sends it when it has read the line. */
+/*
+ * fetch NAME FILE: gets NAME from the build machine, 10.99.0.9:7777, which sends it when it has read the line.
+ * Not from 10.99.0.2: the guest would keep the build machine's MAC for it in the checkpoint, and then
+ * never find the museum's gateway.
+ */
 #include <socket.h>
 #include <stdio.h>
 #include <string.h>
@@ -12,7 +16,7 @@ int main(int argc, char **argv)
 	memset(&to, 0, sizeof(to));
 	to.sin_family = AF_INET;
 	to.sin_port = 7777;
-	to.sin_addr.s_addr = 0x0a630002;
+	to.sin_addr.s_addr = 0x0a630009;
 	if (connect(s, (struct sockaddr *)&to, sizeof(to)) < 0) { printf("no answer\n"); return 1; }
 	send(s, argv[1], strlen(argv[1]), 0);
 	send(s, "\n", 1, 0);
