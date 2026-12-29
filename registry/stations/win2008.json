@@ -185,7 +185,7 @@
     "snapshot": "golden",
     "mouse": "Tried in a clone on labhost 2026-12-29, 29 to 65 ms. Not yet tried from a browser.",
     "keyboard": "Not yet tried from a browser.",
-    "fixture": "Windows Server 2008 at 1280x1024: the System window, and ICQ with an open conversation"
+    "fixture": "Windows Server 2008 at 1280x1024: the System window, Internet Explorer on the museum's search page, and ICQ with an open conversation"
   },
   "spa": {
     "archetypeId": "beige-tower-crt",
@@ -205,16 +205,16 @@
     "accent": "#3f7f9f",
     "eraSoftware": [
       "Windows Server 2008",
-      "Task Manager",
+      "Internet Explorer 7",
       "ICQ 2001b"
     ],
     "periodBrowser": "Internet Explorer 7",
     "iconicApps": [
-      "Task Manager",
+      "Internet Explorer",
       "ICQ",
       "Notepad"
     ],
-    "blurb": "A Windows server with an Itanium processor, which HP paid Intel to go on making. You can browse the museum's web on it.",
+    "blurb": "A Windows server with an Itanium processor, which HP paid Intel to go on making. You can browse the museum's web on it, slowly: the first link takes about a minute.",
     "notes": "You are signed in as the administrator, who may change anything. A reset undoes it. Nothing here reaches the real internet."
   },
   "emulator": {
@@ -239,10 +239,5 @@
     "guard": "WIN2008RN-IN",
     "joined": "2026-12-29",
     "doc": "docs/lab/retronet/STATION-win2008.md"
-  },
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-29",
-    "reason": "Dark launch at /os/win2008, until the station has been tried by a person and has its place in the hall."
   }
 }

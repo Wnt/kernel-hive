@@ -24,4 +24,4 @@ ICQ 2001b build 3659, installed from a CD image, an x86 program that Windows tra
 
 ## Print
 
-`HP Color LaserJet M477 (hpm477)`, the default printer, raw port 9100 of `10.99.0.50`, with the *HP Color LaserJet 4700 PS* driver that comes with Windows for Itanium. A page from Notepad arrived as PostScript at the test bench's printer.
+`HP Color LaserJet M477 (hpm477)`, the default printer, raw port 9100 of `10.99.0.50`, with the *HP Color LaserJet 4700 PS* driver that comes with Windows for Itanium. Two pages from Notepad came out of the museum's printer, 2026-12-29.
