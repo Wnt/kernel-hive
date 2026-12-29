@@ -342,6 +342,7 @@ export const OS_FAMILY: Record<string, Family> = {
   w2kalpha: 'windows-es40', // W2K RC2 on Alpha — the same NT 5.0 Explorer shell as win2000
   v120: 'suncde', // Solaris 9 with CDE
   blade1000: 'suncde', // Solaris 8 with CDE
+  ultra40: 'generic', // the same desktop as ultra45
   ultra45: 'generic', // Solaris 10 with GNOME (Java Desktop System), not CDE
   ultra80: 'suncde', // Solaris 7 with CDE
   voyager: 'suncde', // Solaris 2.6 with CDE

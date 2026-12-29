@@ -1,0 +1,244 @@
+{
+ "schemaVersion": 1,
+ "id": "ultra40",
+ "era_year": 2006,
+ "stationDir": "ultra40",
+ "lifecycle": "production",
+ "enabled": true,
+ "build": {
+  "rows": [
+   {
+    "order": 161,
+    "prelude": "",
+    "value": {
+     "key": "ultra40",
+     "script": "tiles/ultra40.sh",
+     "outputDir": "streamhost/assets/ultra40",
+     "class": "licensed",
+     "estimated": "~40m",
+     "automation": "supplied",
+     "produces": "ultra40-base.qcow2 (Solaris 10 6/06 x86, Java Desktop System), hash verified; made from Sun's DVD as docs/guests/ultra40.md tells",
+     "flags": []
+    }
+   }
+  ]
+ },
+ "operator": {
+  "actionMap": {
+   "key": "ultra40",
+   "value": {
+    "os": "Solaris 10 6/06 x86 (QEMU/KVM, Opteron 240)",
+    "win": "qemu",
+    "mouse": "cde-desktop",
+    "kbd": "term:gnome-terminal",
+    "kbd_reset": "Escape",
+    "kbd_note": "no terminal has a shell prompt at the start: double-click Terminal on the desktop",
+    "audio_trigger": null,
+    "validated": false,
+    "note": "gallery-hid absolute pointer over gallery-hid.sock, driver galleryhid in the guest. KVM station on /opt/qemu-museum-8. Commands go through the exec channel (labctl exec)."
+   }
+  },
+  "labctl": {
+   "dir": "/data/vms/streamhost/stations/ultra40",
+   "qmp": "/data/vms/streamhost/stations/ultra40/qmp.sock",
+   "pointer_mode": "abs",
+   "warpd_port": null,
+   "warpd_addr": null,
+   "ssh_port": null,
+   "exec_port": 7788,
+   "exec_kind": "sh_tcp",
+   "exec_user": "root",
+   "exec_key": null,
+   "exec_host": "10.99.0.6",
+   "console": "fb",
+   "udp_port": 54160,
+   "notes": "Exec: sh_tcp, a root /bin/sh at 10.99.0.6:7788, an SMF service of the guest's inetd; IP Filter lets only 10.99.0.1 reach it. Pointer absolute through gallery-hid-pci. Reset = loadvm golden."
+  }
+ },
+ "render": {
+  "stationsManifestOrder": 161,
+  "bindingOrder": 168,
+  "goldenOrder": 161,
+  "bringUpGroup": 7,
+  "signalOrder": 161,
+  "actionMapOrder": 85,
+  "stationsManifestPrelude": "\n# ultra40 (slot 160): Sun Ultra 40, Solaris 10 / Java Desktop System x86 under KVM.\n",
+  "bindingPrelude": ""
+ },
+ "stream": {
+  "transport": "streamhost",
+  "udpPort": 54160,
+  "fps": 60,
+  "audio": true,
+  "touch": false,
+  "pointer": {
+   "transport": "abs",
+   "backend": "gallery-hid",
+   "method": "gallery-hid",
+   "absolute": true,
+   "present": true,
+   "threeButton": true,
+   "device": "gallery-hid-pci",
+   "scale": 1.0,
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "slot": 160
+ },
+ "guestDoc": "docs/guests/ultra40.md",
+ "credentialsRef": "guest/ultra40",
+ "runtime": {
+  "stationEnv": {
+   "SH_STATION": "ultra40",
+   "SH_QMP": "/data/vms/streamhost/stations/ultra40/qmp.sock",
+   "SH_PORT": "54160",
+   "SH_FPS": "60",
+   "SH_HOST_IP": "192.0.2.10",
+   "SH_ADVERTISE_HOST": "192.0.2.10",
+   "SH_AUDIO": "on",
+   "SH_HASH_FILE": "/data/vms/streamhost/stations/ultra40/cert_hash_b64.txt",
+   "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/ultra40/signaling.json",
+   "SH_CERT_ROTATE_DAYS": "10",
+   "SH_AUDIO_BITRATE": "96000",
+   "SH_INPUT_BACKEND": "gallery-hid"
+  },
+  "bringUpOrder": 168,
+  "vmidLabel": 160,
+  "qemu": {
+   "mode": "verbatim",
+   "emitArgs": [
+    "--tile",
+    "ultra40",
+    "--vmid",
+    "160",
+    "--udp",
+    "54160",
+    "--pointer",
+    "abs",
+    "--input-backend",
+    "gallery-hid",
+    "--audio",
+    "on",
+    "--fps",
+    "60",
+    "--launcher-file",
+    "$T/ultra40/qemu-streamhost.sh",
+    "--env-append-file",
+    "$T/ultra40/station.env.fixture"
+   ],
+   "deviceSetId": "ultra40-i440fx-kvm-opteron-ghid-rn",
+   "launcher": "streamhost/stations/ultra40/qemu-streamhost.sh",
+   "envFixture": "streamhost/stations/ultra40/station.env.fixture",
+   "binary": "/opt/qemu-museum-8/bin/qemu-system-x86_64",
+   "machine": "pc-i440fx-11.0",
+   "accel": "kvm",
+   "cpu": "Opteron_G1-v1",
+   "memoryMB": 1024,
+   "smp": 1,
+   "vga": "std",
+   "deviceSetSummary": [
+    "/opt/qemu-museum-8/bin/qemu-system-x86_64",
+    "-enable-kvm -m 1024 -smp 1 -machine pc-i440fx-11.0 -cpu Opteron_G1-v1 -rtc base=localtime",
+    "-device VGA,vgamem_mb=16,addr=0x2 (1920x1200, 24 bits)",
+    "-display dbus,p2p=on,audiodev=snd0",
+    "-audiodev dbus -device AC97,addr=0x4",
+    "-drive file=$D/disk.qcow2,if=ide,index=0 (overlay on assets/ultra40/ultra40-base.qcow2)",
+    "-netdev tap,id=rn0,ifname=ultra40rn0 -device e1000,mac=<RN_ULTRA40_MAC>,addr=0x3 (a guarded port on vmbr-rn)",
+    "-chardev socket,id=ghid0,path=$D/gallery-hid.sock -device gallery-hid-pci,addr=0x1e",
+    "-serial unix:$D/serial.sock",
+    "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+   ],
+   "launcherParity": {
+    "status": "byte-identical",
+    "reason": "the tracked verbatim launcher is the deployed launcher"
+   },
+   "qemuBuild": {
+    "prefix": "/opt/qemu-museum-8",
+    "forkUrl": "github.com/Wnt/qemu",
+    "forkBranch": "museum",
+    "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
+    "patches": [],
+    "configure": "scripts/provision/build-museum-qemu.sh",
+    "binarySha256": "ca4471838ae2a39aa3c4d4d21398af34f27b40e1f5937214ce0f641ff33ac909",
+    "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
+   },
+   "patchedDevice": "gallery-hid-pci"
+  }
+ },
+ "reset": {
+  "stationDir": "ultra40",
+  "pointer": "abs",
+  "touch": false,
+  "resetMode": "loadvm",
+  "snapshot": "golden",
+  "mouse": "SKIP",
+  "keyboard": "SKIP",
+  "fixture": "Solaris 10 with the Java Desktop System as root, 1920x1200 in 24 bits: Mozilla on a local start page, the messenger with HiveBot on its list, and a terminal that runs prstat"
+ },
+ "spa": {
+  "archetypeId": "beige-tower-crt",
+  "transport": "streamhost",
+  "accentColor": "#54529c",
+  "eraLabel": "2006 · Sun Ultra 40 · Solaris 10 and the Java Desktop System",
+  "pointerRel": false
+ },
+ "museum": {
+  "id": "ultra40",
+  "displayName": "Sun Ultra 40",
+  "year": 2006,
+  "lineage": "SunOS → Solaris 2 → Solaris 10",
+  "arch": "AMD Opteron, 64-bit x86",
+  "ramMB": 1024,
+  "era": "2000s",
+  "accent": "#54529c",
+  "eraSoftware": [
+   "Solaris 10 6/06",
+   "Java Desktop System 3, built on GNOME",
+   "StarOffice 7",
+   "Mozilla 1.7",
+   "Gaim",
+   "Java 5",
+   "GIMP",
+   "jEdit"
+  ],
+  "periodBrowser": "Mozilla 1.7",
+  "iconicApps": [
+   "StarOffice 7",
+   "Java 2D Demo",
+   "SwingSet2",
+   "Mozilla",
+   "GIMP",
+   "jEdit"
+  ],
+  "blurb": "Sun’s workstation with an AMD processor, on sale from the same day as the Ultra 45 beside it. Open StarOffice on both and see which is ready first.",
+  "notes": "You are root, without a password, and a reset undoes everything you do. The desktop is that of the Ultra 45, but this machine runs at full speed. On the museum's own network: Mozilla opens the old web, the messenger finds HiveBot, and what you print comes out of the museum's HP printer."
+ },
+ "network": {
+  "status": "host-only",
+  "note": "retronet web, messenger and printing: e1000 on the persistent tap ultra40rn0, enslaved to vmbr-rn (a bridge with no uplink), fixed address 10.99.0.6/24, DNS 10.99.0.2, no default route. Solaris' own IP Filter lets nothing in but ping and, from the host alone, the exec channel. The card is part of the checkpoint. docs/lab/retronet/STATION-ultra40.md"
+ },
+ "emulator": {
+  "family": "QEMU",
+  "version": "11.2.0",
+  "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-8",
+  "driver": "pc-i440fx"
+ },
+ "ui": "desktop",
+ "notes": [
+  "The disk is our own installation from Sun's DVD image; docs/guests/ultra40.md has the origin and the hashes."
+ ],
+ "retronet": {
+  "planes": [
+   "web",
+   "icq"
+  ],
+  "address": "10.99.0.6",
+  "addressing": "static",
+  "link": "tap ultra40rn0 on vmbr-rn",
+  "guard": "ULTRA40RN-IN",
+  "joined": "2026-12-29",
+  "doc": "docs/lab/retronet/STATION-ultra40.md"
+ }
+}

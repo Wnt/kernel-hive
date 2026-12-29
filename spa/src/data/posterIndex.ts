@@ -423,6 +423,9 @@ const POSTER_INDEX = {
   "ubuntu": {
     "hero": "/posters/ubuntu/desktop.webp"
   },
+  "ultra40": {
+    "hero": "/posters/ultra40/desktop.webp"
+  },
   "ultra45": {
     "hero": "/posters/ultra45/screen.webp"
   },

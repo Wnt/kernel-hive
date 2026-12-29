@@ -331,6 +331,13 @@
       "client": "icq2001b",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "ultra40",
+      "uin": "16000",
+      "nick": "ultra40",
+      "client": "gaim1.5",
+      "onboarded": false
     }
   ]
 }
