@@ -45,7 +45,7 @@
   "render": {
     "signalOrder": 56,
     "stationsManifestOrder": 54,
-    "stationsManifestPrelude": "\n# daybreak (VMID 239) — Dwarf/Draco (Java, OpenJDK 17) -> Xerox 6085 \"Daybreak\"\n#   -> ViewPoint 2.0.5, logged in. ssh 5849. Silent exhibit (no Xerox sound\n#   hardware in Dwarf). Fixture stanza pins SH_IDLE_PAUSE_SECS=0 (never\n#   QMP-freeze the kiosk out from under the watcher) and a 400 ms key hold.\n",
+    "stationsManifestPrelude": "\n# daybreak (VMID 239) — Dwarf/Draco (Java, OpenJDK 17) -> Xerox 6085 \"Daybreak\"\n#   -> ViewPoint 2.0.5, logged in. ssh 5849. Silent exhibit (no Xerox sound\n#   hardware in Dwarf). Fixture stanza pins a 400 ms key hold.\n",
     "bringUpGroup": 6,
     "bindingOrder": 61,
     "bindingPrelude": "",
