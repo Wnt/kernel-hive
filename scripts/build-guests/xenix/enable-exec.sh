@@ -2,13 +2,12 @@
 # enable-exec.sh: a root shell on the serial line of the live xenix station, for
 # `labctl exec` (exec_kind serial_sh). Contract: docs/lab/EXEC-CHANNEL-SPEC.md.
 #
-# Runs on labhost as root, on the station fresh from its checkpoint, started by
+# Runs on labhost as root, on a clone fresh from its checkpoint, started by
 # the launcher that has `-serial unix:<dir>/serial.sock`, with nobody using it.
 # Works on Multiscreen tty12, which nobody is logged in to, and goes back to
 # tty01: the exhibit's screens keep their text. Recapture afterwards.
 #
-# NOT RUN YET: Xenix runs only under KVM (docs/guests/xenix.md), so there was no
-# rehearsal on another machine. Look at the pictures in $OUT.
+# Xenix runs only under KVM (docs/guests/xenix.md). Look at the pictures in $OUT.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 DIR="${DIR:-/data/vms/streamhost/stations/xenix}"
@@ -22,21 +21,22 @@ shot() { "$QMP_TYPE" --qmp "$QMP" --out "$OUT" --shot >/dev/null && mv "$OUT/cur
 
 shot before
 keys alt-f12
-WAIT=6 type_text '\nroot\n'
+WAIT=5 type_text '\n'
+WAIT=6 type_text 'root\n'
 type_text 'clear\n'
 shot login
 
-# getty owns the line, so the shell gets it as its controlling terminal and init
-# brings it back. Entry Z of gettydefs starts our program in place of login: the
-# first line labctl sends is taken as the name, and its retry finds the shell.
-# getty may guess an upper-case terminal from that name; -lcase undoes it.
-type_text 'cat >/etc/kh-serial\n:\nstty sane 9600 cs8 clocal -lcase -echo intr "^c"\nPATH=/bin:/usr/bin:/etc HOME=/ PS1= PS2=\nexport PATH HOME PS1 PS2\nexec /bin/sh\n'
+# getty cannot start it: it execs a binary without arguments only, and asks for a name
+# first. So cron does, now and (from /etc/rc) at a cold start. The shell then has no
+# controlling terminal: Control-C does not reach a command that runs too long, and the
+# line is busy until it ends or the station is reset.
+type_text 'cat >/etc/kh-serial\nexec </dev/tty1a >/dev/tty1a 2>&1\nstty sane 9600 cs8 clocal -echo intr "^c"\nPATH=/bin:/usr/bin:/etc HOME=/ PS1= PS2=\nexport PATH HOME PS1 PS2\ncd /\ntrap : 2\nwhile :; do /bin/sh; done\n'
 keys ctrl-d
-type_text 'chmod 700 /etc/kh-serial\n'
-type_text '(echo; echo "Z # B9600 CLOCAL # B9600 CS8 SANE CLOCAL TAB3 #khx# Z # /etc/kh-serial"; echo) >>/etc/gettydefs\n'
-type_text 'sed "s/^0mtty1a/0Ztty1a/" /etc/ttys >/tmp/t; cat /tmp/t >/etc/ttys; rm /tmp/t\n'
-WAIT=5 type_text 'enable tty1a; grep tty1a /etc/ttys; tail -3 /etc/gettydefs\n'
+type_text 'cat >>/etc/rc\necho ". /etc/kh-serial" | at now + 1 minute >/dev/null 2>&1\n'
+keys ctrl-d
+type_text 'chmod 700 /etc/kh-serial; clear; tail -12 /etc/rc; echo ". /etc/kh-serial" | at now + 1 minute; date\n'
 shot installed
+sleep 70
 type_text 'clear; exit\n'
 keys alt-f1
 

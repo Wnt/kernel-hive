@@ -43,12 +43,12 @@
       "warpd_addr": null,
       "ssh_port": null,
       "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54202,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec = serial_sh: cron starts /etc/kh-serial, a root /bin/sh, on COM1 (serial.sock in the station directory). A command that times out holds the line until it ends or the station is reset (docs/guests/xenix.md)."
     }
   },
   "render": {
@@ -144,6 +144,7 @@
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
         "-drive file=/data/gallery-guests/Xenix/xenix.qcow2,format=qcow2,if=ide,index=0,media=disk",
         "-net nic -net user,restrict=on",
+        "-serial unix:/data/vms/streamhost/stations/xenix/serial.sock,server=on,wait=off",
         "-qmp unix:/data/vms/streamhost/stations/xenix/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/xenix/qemu.pid"
       ],
@@ -166,6 +167,7 @@
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
           "-drive file=/data/gallery-guests/Xenix/xenix.qcow2,format=qcow2,if=ide,index=0,media=disk",
           "-net nic -net user,restrict=on",
+          "-serial unix:/data/vms/streamhost/stations/xenix/serial.sock,server=on,wait=off",
           "-qmp unix:/data/vms/streamhost/stations/xenix/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/xenix/qemu.pid"
         ]

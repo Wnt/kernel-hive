@@ -2765,14 +2765,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54202,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec = serial_sh: cron starts /etc/kh-serial, a root /bin/sh, on COM1 (serial.sock in the station directory). A command that times out holds the line until it ends or the station is reset (docs/guests/xenix.md)."
     },
     "xserve": {
       "dir": "/data/vms/streamhost/stations/xserve",
