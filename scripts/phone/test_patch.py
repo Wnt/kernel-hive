@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import sys
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import exchange
@@ -131,6 +132,24 @@ class BigPage(unittest.TestCase):
         self.run_for(6)
         self.assertEqual([e.split()[1] for e in self.b.events], ["on", "off"])
         self.assertEqual(bytes(self.b.got).replace(b"\x00", b""), b"\x21\x43" * 1500 + b"\x01\x21" * 1500)
+
+    def test_a_slow_machine_with_a_white_page_is_heard_as_one_carrier(self):
+        # The Power Mac G5, 2026-12-29: less than the line takes, in little pieces. The far efax
+        # listens for the carrier for 3 s, and hears the page only up to the first silence.
+        lines = [b"\x35\x9b" + bytes([1 + n % 255, 0x80 | n // 255]) for n in range(2000)]
+        page = bytearray(b"".join(b"\x00\x01" + line for line in lines) + b"\x00\x01")
+        with unittest.mock.patch("time.monotonic", lambda: self.t / exchange.NS):
+            began = None
+            while page:
+                self.run_for(0.02, page, 800)
+                if began is None and self.b.events:
+                    began = self.t / exchange.NS
+            self.end()
+            self.run_for(6)
+        self.assertLess(began, 2.0)
+        self.assertEqual([e.split()[1] for e in self.b.events], ["on", "off"])
+        got = [part.strip(b"\x00") for part in bytes(self.b.got).split(b"\x00\x01")]
+        self.assertEqual([part for part in got if part], lines)
 
     def test_a_test_signal_and_hdlc_frames_are_taken_whole(self):
         self.a._tx_data(bytes(2701))
