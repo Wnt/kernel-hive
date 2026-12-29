@@ -24,4 +24,4 @@ For a year he flew back and forth and had an office in California, in the same c
 
 The window of folders on the screen is the Finder. Its list down the left side was new in Panther, and if you drag something out of the list, it disappears in a puff of smoke.
 
-The display was the largest Apple sold when Panther came out, 23 inches across, and it had cost 3,499 dollars when it was new in 2002. It was made for the Power Mac G4. The museum's G4 is an imitation, and it draws a slightly smaller picture than the display could show.
+The display, 23 inches from corner to corner, came out in 2002 for the Power Mac G4, at 3,499 dollars, and it was still the largest Apple sold when Panther arrived. The G4 you're using is an imitation, and its picture is smaller than the display could show.
