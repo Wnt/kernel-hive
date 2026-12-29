@@ -4,6 +4,13 @@ A paper guide lies beside a machine in the 3D hall. The reader has never seen th
 may never have seen anything like it, and is standing up. Each guide is
 `spa/src/museum/manuals/<station>.json`; `hall/manualPage.ts` draws it.
 
+## Which machines have one
+
+Only those whose system is odd or hard for a visitor of today: a prompt, a home computer, a desktop with ways of its own.
+A system that works as people expect, such as Mac OS X or Windows from 95 on, has no paper on its desk. Anything a visitor
+would not find there alone, such as how to send a fax, is told in a sentence or two of the exhibit note.
+To take a guide away, delete its file and its rows in `spa/src/museum/manualSpots.json`.
+
 ## The shape
 
 **Page 1** says how one talks to this machine, and then lets the reader succeed at one small thing.

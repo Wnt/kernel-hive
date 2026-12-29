@@ -512,7 +512,10 @@ static void step (double t)
             /* First come the simulator's greeting and noise. Then DISPAK answers a Return with
              * the names of the machine and the terminal: with that line the picture begins. */
             if (has (said, sn, "ЭВМ-3,Т002")) {
+                time_t at = time (0);
                 user_ready = 1;
+                if (lamps && localtime (&at)->tm_hour == 0)
+                    lamps->request = 1;         /* DISPAK was told 01 for its start: set the clock right */
                 for (int i = 0; i < sn; i++)
                     term_put (said[i]);
                 term_put ('\r');

@@ -56,7 +56,8 @@ Say what this machine was for, or what one can do with it now.
 - End when the last fact is told.
 - A word from inside computing is explained in passing or avoided. A number needs something to hold it against.
 - Backticks and other code marks are not drawn on the page: they would show as they are.
-- What to press is on the paper guide. The note may explain what one sees and why it is slow.
+- What to press is on the paper guide. A familiar system has none, and its note may say in a sentence or two how to do
+  what is hard to find, such as sending a fax. Otherwise the note may explain what one sees and why it is slow.
 - Say so when we do not know, or when something does not work here.
 
 ## Pages about the museum, such as /about

@@ -120,7 +120,7 @@ Each picture needs `bundle.update(dt)`, `loose.update(dt)` and `bundle.hold(came
 `printerInput.ts` shows the pointer's part: `grab`, `drag` and `letGo` with `hall.rayAt(point)`.
 
 Paper guides lie beside the machines that greet one with only a prompt, or with a desktop
-unlike today's. The words are in `spa/src/museum/manuals/<station>.json`;
+unlike today's, and beside no others. The words are in `spa/src/museum/manuals/<station>.json`;
 [`PAPER-GUIDES.md`](../../docs/lab/PAPER-GUIDES.md) says how to write, try and review them.
 `hall/manualPage.ts` draws a page with letters as large as it has room for, and
 `hall/manuals.ts` lays the sheets on the desk and hands them to the visitor. Try a
