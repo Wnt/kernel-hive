@@ -237,4 +237,4 @@ else
 fi
 
 # The caller reads a failing source as "this file is missing".
-return 0
+:
