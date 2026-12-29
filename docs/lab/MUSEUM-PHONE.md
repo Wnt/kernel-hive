@@ -15,9 +15,10 @@ inside the box. Every line below was proven in both directions on a clone first.
 | the printer's own faxes | `scripts/phone/outgoing.py` |
 | a call between two stations | `scripts/phone/patch.py` |
 | a line of sound | `scripts/phone/soundmodem.py`, `faxend.py`, `pump.py`, `bell.py` |
+| a line of whole pages | `scripts/phone/pagemodem.py` |
 | phone books for the guests | `scripts/phone/phonebook.py` |
 | fax programs for UNIX and FreeDOS guests | `scripts/phone/kit/` |
-| tests | `python3 scripts/phone/test_exchange.py`, `test_patch.py`, `test_ecm.py`, `test_memory.py`, `test_outgoing.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
+| tests | `python3 scripts/phone/test_exchange.py`, `test_patch.py`, `test_ecm.py`, `test_memory.py`, `test_outgoing.py`, `test_pagemodem.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
 | sockets | `com1.sock`, `com2.sock` in the station's own directory, made by its QEMU |
 | log | `journalctl -u kh-phone` (JSON lines: calls, AT commands, T.30 frames) |
 
@@ -146,6 +147,21 @@ control socket (`bell`: path, port, field).
           "port": ":PHONE_RING", "field": "Incoming telephone ring"}}
 ```
 
+## A line of whole pages
+
+The Nokia 9300 is a telephone, and its fax modem is a chip that its own fax program speaks to
+through the telephony server. EKA2L1 has a model of that server's fax calls
+(`services/etel/fax.cpp` in the fork), and the model hands the exchange finished pages: scan
+lines in T.4 code, over the unix socket that `EKA2L1_FAX_SOCKET` names. `pagemodem.py` has the
+few words of that socket in its head comment. From there it is `farend.py`'s work: the
+exchange takes the fax whole, the phone says "sent", and then the call is made, with the same
+retries and the same `FAX DROPPED`.
+
+- **The phone only calls out.** Its line has no number, so nobody can dial it; 555-0193
+  stays in `reserved` and is the sender's name on the page (`defaults.sender`).
+- **A call to a number that is not there ends at once** with `NO CARRIER`, and with no exchange
+  at the socket the phone says that there is no dial tone.
+
 ## Lines
 
 | number | who | program |
@@ -171,6 +187,7 @@ control socket (`bell`: path, port, field).
 | (408) 555-0196 | `nt4` | WinFax PRO 10 |
 | (408) 555-0106 | `freedos` | BGFAX 1.70, in the menu under F |
 | (408) 555-0184 | `datarover` | Magic Cap's own fax, over a line of sound |
+| none | `nokia9300` | the phone's own fax, which only calls out: Documents, Send, Via fax |
 
 FreeDOS answers only while a visitor has chosen to wait for a fax, so it is in no phone book
 (it has no `title`).
@@ -215,8 +232,8 @@ line has `one_page` and the exchange passes on "that was the last page". Without
    The UNIX machines need no window: see below.
 5. Turn the guest's own power saving off: Windows 98 switches its monitor off after 15
    minutes, and a call then finds a black screen.
-6. Write the paper guide, `spa/src/museum/manuals/<id>.json`, and add the new name to the others'
-   last page: a test compares every list there with `exchange.json`. In FreeDOS the names are in
+6. Write the paper guide, `spa/src/museum/manuals/<id>.json`, with a page about the fax
+   (`"line": true`): a test checks the names and numbers on it against `exchange.json`. In FreeDOS the names are in
    `kit/freedos/FAX.BAT`.
 7. Send the first fax after a reset *to* the station. A checkpoint can look right and still
    fail that one.

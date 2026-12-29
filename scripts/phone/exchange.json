@@ -173,6 +173,14 @@
         "port": ":PHONE_RING",
         "field": "Incoming telephone ring"
       }
+    },
+    {
+      "name": "nokia9300",
+      "station": "nokia9300",
+      "number": "",
+      "kind": "pages",
+      "socket": "/data/vms/streamhost/stations/nokia9300/work/run/fax.sock",
+      "defaults": { "sender": "408 555 0193" }
     }
   ],
   "reserved": {

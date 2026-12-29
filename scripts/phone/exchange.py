@@ -12,7 +12,8 @@ One process on labhost. It has two kinds of lines:
     keeps connecting to it. What the guest finds on its COM port is a Class 1 fax modem (lib/faxmodem.Modem of
     the emulator project's package: AT commands on one side, the unit's line on
     the other). A machine whose fax modem is its own software has a `sound` line: its
-    socket carries the samples of the line, and soundmodem.py is what it hears.
+    socket carries the samples of the line, and soundmodem.py is what it hears. A phone whose
+    modem is a model in its emulator hands over whole pages (`pages`, pagemodem.py).
 
 A fax for the printer's number is taken here and given to the printer afterwards (memory.py):
 its clock is too slow for a caller while it prints. A fax from the printer to a machine's number is
@@ -50,6 +51,7 @@ import door  # noqa: E402
 from memory import Giver, Taker  # noqa: E402
 from modem import digits, museum_modem  # noqa: E402
 from outgoing import Delivery, Pickup  # noqa: E402
+from pagemodem import PageModem  # noqa: E402
 from patch import Patch  # noqa: E402
 from unitline import UnitLine, log  # noqa: E402
 
@@ -385,7 +387,7 @@ class Exchange:
         for ln in self.lines:
             if not ln.there() and time.monotonic() >= ln.next_try and ln.connect():
                 log("serial-open", line=ln.name)
-                if ln.keeps:
+                if hasattr(ln.modem, "bell"):
                     ln.modem.bell(False)  # an exchange before us may have died while it rang
 
     def hear(self) -> None:
@@ -427,7 +429,9 @@ class Exchange:
         log("serial-closed", line=ln.name)
         # Not modem.dte_gone(): that would also forget the guest's modem settings, and a
         # guest restored from its checkpoint believes the ones it made are in force.
-        if ln.modem.offhook or ln.modem.call:
+        if hasattr(ln.modem, "gone"):
+            ln.modem.gone()
+        elif ln.modem.offhook or ln.modem.call:
             ln.modem._hangup()
             ln.modem.tx = None
             ln.modem.mode, ln.modem.wait = "cmd", None
@@ -492,15 +496,17 @@ def modem_lines(cfgs: list[dict], modem_class, dial) -> list[ModemLine]:
         try:
             out.append(modem_line(cfg, modem_class, dial))
         except Exception as e:
-            if cfg.get("kind") != "sound":
+            if "kind" not in cfg:
                 raise
             log("no-sound-line", line=cfg.get("name"), error=f"{type(e).__name__}: {e}"[:200])
     return out
 
 
 def modem_line(cfg: dict, modem_class, dial) -> ModemLine:
-    if cfg.get("kind") != "sound":
+    if "kind" not in cfg:
         return ModemLine(cfg, modem_class, dial)
+    if cfg["kind"] == "pages":
+        return ModemLine(cfg, PageModem, dial)
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # before numpy: each thread takes memory
     from bell import Bell  # noqa: PLC0415 - only a sound line needs numpy and libspandsp
     from soundmodem import SoundModem  # noqa: PLC0415
