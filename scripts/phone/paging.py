@@ -16,6 +16,8 @@ from __future__ import annotations
 NS = 1_000_000_000
 PIECE_S = 2.5  # the longest piece, and as much waits here before the machine is stopped
 SHORT_S = 1.0  # no shorter piece while there is time
+WAIT_S = 1.2  # after so long the carrier starts with less: efax listens for it for 3 s
+LEAST_S = 0.4  # but with this much, and only if a line's end is in the first bytes
 LATE_NS = 700_000_000  # the line runs dry: whatever there is goes out now
 
 
@@ -37,9 +39,12 @@ class Page:
         self.last = -1  # the last byte sent
 
     @staticmethod
-    def ready(tx: dict) -> bool:
-        """Enough of it is here to begin."""
-        return len(tx["data"]) >= PIECE_S * rate_of(tx["mod"])
+    def ready(tx: dict, waited: float = 0.0) -> bool:
+        """Enough of it is here to begin. A white page comes slowly from a slow machine (the Power
+        Mac G5 gives 900 bytes a second); it is filled up with zeros on the way."""
+        # Error correction begins with flags: whether that is a page takes more bytes to tell.
+        early = waited >= WAIT_S and 0 in tx["data"][:32]
+        return len(tx["data"]) >= (LEAST_S if early else PIECE_S) * rate_of(tx["mod"])
 
     def full(self) -> bool:
         return not self.ended and len(self.data) >= PIECE_S * self.rate
@@ -54,19 +59,27 @@ class Page:
         """The next piece, for `self.end`: the line's command. None while there is nothing to do."""
         if self.waits:
             return None
-        late = self.sent > 0 and self.end - now < LATE_NS
-        if not self.data:
-            # Zeros between two lines of a page are allowed (T.4, fill), and only there.
-            if self.ended or not late or not self.out or self.last != 0:
-                return None
-            piece = bytes(int(SHORT_S * self.rate))
-            self.fill += len(piece)
-        else:
-            if len(self.data) < SHORT_S * self.rate and not (late or self.ended):
-                return None
+        late = not self.sent or self.end - now < LATE_NS
+        if not self.data and (self.ended or not late):
+            return None
+        least = int(SHORT_S * self.rate)
+        if len(self.data) < least and not (late or self.ended):
+            return None
+        # A machine that gives less than the line takes: the line is kept busy with zeros, or each
+        # little piece would be a carrier of its own and the receiver would hear only the first.
+        # Between two lines of a page they are allowed (T.4, fill), and only there.
+        thin = len(self.data) < least and not self.ended
+        if thin and self.last == 0 and 0 not in self.data:
+            piece = b""  # half a line: it waits for its end
+        elif self.data:
             piece = self._cut()
-            if self.sent and self.end < now:
-                self.gaps += 1
+        else:
+            return None
+        if thin and (piece or b"\0")[-1] == 0:
+            self.fill += least - len(piece)
+            piece += bytes(least - len(piece))
+        if self.sent and self.end < now:
+            self.gaps += 1
         first = not self.sent
         self.sent += len(piece)
         self.last = piece[-1]
@@ -78,7 +91,7 @@ class Page:
         n = min(len(self.data), int(PIECE_S * self.rate))
         if not (self.ended and n == len(self.data)):
             # Behind a zero byte, which is in an end of line, there could be fill.
-            zero = self.data.rfind(0, n // 2, n)
+            zero = self.data.rfind(0, n // 2 if n >= SHORT_S * self.rate else 0, n)
             n = zero + 1 if zero >= 0 else n
         piece = bytes(self.data[:n])
         del self.data[:n]

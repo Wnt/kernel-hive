@@ -78,7 +78,8 @@ done
 SHA="$(git -C "$REPO" rev-parse HEAD)"
 SHORT="$(git -C "$REPO" rev-parse --short HEAD)"
 BRANCH="$(git -C "$REPO" rev-parse --abbrev-ref HEAD)"
-DIRTY="$(git -C "$REPO" status --porcelain --untracked-files=no | wc -l)"
+# No optional locks: root's status would write the index anew, as root's own, and lock the dev user out.
+DIRTY="$(GIT_OPTIONAL_LOCKS=0 git -C "$REPO" status --porcelain --untracked-files=no | wc -l)"
 if [ "$DIRTY" != 0 ] && [ "$APPLY" = 1 ]; then
   echo "box-install: REFUSED — $REPO has $DIRTY uncommitted change(s); install a commit, not an edit" >&2
   exit 1

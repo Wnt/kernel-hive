@@ -240,6 +240,13 @@ async fn main() -> Result<()> {
     } else {
         lamps::install_registers();
         disk_lamps::install();
+        if let Some(pidfile) = cfg.idle_pause_pidfile.clone() {
+            tokio::spawn(capture::watch_process(
+                cfg.tile.clone(),
+                pidfile,
+                cfg.idle_pause_proc_match.clone(),
+            ));
+        }
     }
     // Before the pauser: IdlePauser::new keeps session bookkeeping alive for it.
     auto_reset::install_from_env(&cfg.tile);

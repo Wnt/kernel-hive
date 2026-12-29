@@ -12,11 +12,12 @@ One process on labhost. It has two kinds of lines:
     keeps connecting to it. What the guest finds on its COM port is a Class 1 fax modem (lib/faxmodem.Modem of
     the emulator project's package: AT commands on one side, the unit's line on
     the other). A machine whose fax modem is its own software has a `sound` line: its
-    socket carries the samples of the line, and soundmodem.py is what it hears.
+    socket carries the samples of the line, and soundmodem.py is what it hears. A phone whose
+    modem is a model in its emulator hands over whole pages (`pages`, pagemodem.py).
 
 A fax for the printer's number is taken here and given to the printer afterwards (memory.py):
-its clock is too slow for a caller while it prints. Any number the
-printer dials that is a modem's rings that modem; a modem that dials another modem
+its clock is too slow for a caller while it prints. A fax from the printer to a machine's number is
+taken here too, and then the machine is called (outgoing.py). A modem that dials another modem
 gets a direct line to it (patch.py). Every other number is not connected (NO
 CARRIER, or endless ringing for the printer). NOTHING HERE CAN LEAVE THE BOX:
 there is no network socket and no trunk, only unix sockets named in the
@@ -49,6 +50,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import door  # noqa: E402
 from memory import Giver, Taker  # noqa: E402
 from modem import digits, museum_modem  # noqa: E402
+from outgoing import Delivery, Pickup  # noqa: E402
+from pagemodem import PageModem  # noqa: E402
 from patch import Patch  # noqa: E402
 from unitline import UnitLine, log  # noqa: E402
 
@@ -278,7 +281,8 @@ class Exchange:
     def place_call(self, ln: ModemLine) -> bool:
         dialled = ln.modem.dialled
         # Only the memory calls the printer itself; everybody else gets the memory.
-        others = [] if ln.inside else [x for x in self.lines if x is not ln]
+        to_unit = ln.inside and same_number(dialled, self.unit.number)
+        others = [] if to_unit else [x for x in self.lines if x is not ln]
         called = next((x for x in others if same_number(dialled, x.number)), None)
         if called is not None and called.there():
             if called is self.owner or called.patch or called.engaged():
@@ -289,7 +293,7 @@ class Exchange:
             ln.patch = called.patch = Patch(ln.modem, called.modem)
             self.next_lease = 0.0
             return True
-        if not (ln.inside and same_number(dialled, self.unit.number)):
+        if not to_unit:
             log("not-connected", line=ln.name, dialled=dialled)
             self.refuse(ln, "NO CARRIER")
             return False
@@ -309,18 +313,19 @@ class Exchange:
         ln.modem._result(word)
 
     def unit_dialled(self, t: int) -> None:
-        """The printer went to ringback: ring the modem whose number it dialled."""
+        """The printer went to ringback: outgoing.py takes its fax for the machine it dialled."""
         number = str(self.unit.qom("dialled") or "")
         ln = next((x for x in self.lines if not x.inside and same_number(number, x.number)), None)
-        if ln is None or ln.conn is None or (ln.keeps and ln.engaged()):
+        pickup = next(x for x in self.lines if isinstance(x.modem, Pickup))
+        if ln is None or ln.conn is None or pickup.engaged():
             # Unanswered ringing, like a number nobody picks up.
             log("printer-dialled", dialled=number, rings=None)
             return
         log("printer-dialled", dialled=number, rings=ln.name)
-        self.owner = ln
+        self.owner, pickup.modem.number = pickup, ln.number
         self.next_lease = 0.0
         self.refresh_leases()
-        ln.modem.line_event(t, "state dialling -> ringback")
+        pickup.modem.line_event(t, "state dialling -> ringback")
 
     def poll_patches(self) -> None:
         for p in {id(ln.patch): ln.patch for ln in self.lines if ln.patch}.values():
@@ -382,7 +387,7 @@ class Exchange:
         for ln in self.lines:
             if not ln.there() and time.monotonic() >= ln.next_try and ln.connect():
                 log("serial-open", line=ln.name)
-                if ln.keeps:
+                if hasattr(ln.modem, "bell"):
                     ln.modem.bell(False)  # an exchange before us may have died while it rang
 
     def hear(self) -> None:
@@ -424,7 +429,9 @@ class Exchange:
         log("serial-closed", line=ln.name)
         # Not modem.dte_gone(): that would also forget the guest's modem settings, and a
         # guest restored from its checkpoint believes the ones it made are in force.
-        if ln.modem.offhook or ln.modem.call:
+        if hasattr(ln.modem, "gone"):
+            ln.modem.gone()
+        elif ln.modem.offhook or ln.modem.call:
             ln.modem._hangup()
             ln.modem.tx = None
             ln.modem.mode, ln.modem.wait = "cmd", None
@@ -467,11 +474,16 @@ class Exchange:
 
 
 def memory_lines(cfg: dict) -> list[ModemLine]:
-    """The printer's fax memory: who answers its number, and who calls it."""
-    giver = Giver(cfg["number"], cfg.get("faxes"))
-    taker = Taker(cfg["number"], giver)
+    """The printer's two memories: who answers its number and who calls it, and the same for the
+    faxes it sends itself."""
+    giver, delivery = Giver(cfg["number"], cfg.get("faxes")), Delivery(cfg.get("outgoing"))
     out = []
-    for name, number, modem in (("memory-in", cfg["number"], taker), ("memory-out", "", giver)):
+    for name, number, modem in (
+        ("memory-in", cfg["number"], Taker(cfg["number"], giver)),
+        ("memory-out", "", giver),
+        ("outgoing-in", "", Pickup(delivery)),
+        ("outgoing-out", "", delivery),
+    ):
         line = {"name": name, "station": cfg["station"], "number": number}
         out.append(ModemLine(line, lambda number, modem=modem: modem, None))
         out[-1].inside = True
@@ -484,15 +496,17 @@ def modem_lines(cfgs: list[dict], modem_class, dial) -> list[ModemLine]:
         try:
             out.append(modem_line(cfg, modem_class, dial))
         except Exception as e:
-            if cfg.get("kind") != "sound":
+            if "kind" not in cfg:
                 raise
             log("no-sound-line", line=cfg.get("name"), error=f"{type(e).__name__}: {e}"[:200])
     return out
 
 
 def modem_line(cfg: dict, modem_class, dial) -> ModemLine:
-    if cfg.get("kind") != "sound":
+    if "kind" not in cfg:
         return ModemLine(cfg, modem_class, dial)
+    if cfg["kind"] == "pages":
+        return ModemLine(cfg, PageModem, dial)
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # before numpy: each thread takes memory
     from bell import Bell  # noqa: PLC0415 - only a sound line needs numpy and libspandsp
     from soundmodem import SoundModem  # noqa: PLC0415

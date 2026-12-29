@@ -353,7 +353,7 @@ class Calls(unittest.TestCase):
         self.assertEqual((self.unit.sent, a.patch.over), ([], False))
 
     def test_the_memory_calls_the_printer_while_it_takes_another_fax(self):
-        a, (taker, giver) = self.lines[0], self.memory
+        a, (taker, giver, *_) = self.lines[0], self.memory
         giver.modem.take(Fax([Page(b"", b"x")]))
         a.modem._dial("T5550150")
         self.ex.pump(a)
@@ -409,15 +409,27 @@ class Calls(unittest.TestCase):
             self.ex.serial(a)
             self.assertIsNone(a.conn)
 
-    def test_the_printer_rings_the_modem_it_dialled(self):
-        self.lines[1].conn = object()
-        self.unit.dialled = "5550102"
-        self.unit.pending = [(4, "state dialling -> ringback")]
-        self.lines[1].flush_out = lambda: None
-        self.ex.poll_unit()
-        self.assertEqual(self.lines[1].modem.events, ["state dialling -> ringback"])
-        self.assertEqual(self.lines[0].modem.events, [])
-        self.assertEqual(sorted(self.leased), ["b", "printer"])
+    def test_the_printers_fax_is_taken_for_the_machine_it_dialled(self):
+        pickup = self.memory[2]
+        for here, owner in ((None, None), (object(), pickup)):  # a machine that is off, and one that is on
+            self.lines[1].conn = here
+            self.unit.dialled = "5550102"
+            self.unit.pending = [(4, "state dialling -> ringback")]
+            self.ex.poll_unit()
+            self.assertIs(self.ex.owner, owner)
+        self.assertEqual((pickup.modem.call, pickup.modem.number), ("ringing-in", "408 555 0102"))
+        self.assertEqual([ln.modem.events for ln in self.lines], [[], []])
+        self.assertEqual(self.leased, ["printer"])
+
+    def test_the_machine_is_called_with_the_printers_fax(self):
+        b, delivery = self.lines[1], self.memory[3]
+        b.conn, far = socket.socketpair()
+        self.addCleanup(far.close)
+        delivery.modem.take(Fax([Page(b"", b"x")]), b.number)
+        self.ex.poll_keepers()
+        self.assertIsNone(self.ex.owner)
+        self.assertIs(b.patch, delivery.patch)
+        self.assertIsNotNone(b.patch)
 
 
 class StationToStation(unittest.TestCase):
