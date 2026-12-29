@@ -39,12 +39,12 @@ on the live origin — see [`docs/lab/research/workflow-friction-2026-08.md`](..
 only on the rows your push touches.** "Box behind main" is a note. A live file
 is *accounted for* if it matches what was last installed (`.deployed-rev`, not
 the checkout — so moving the checkout can never redden anyone's push), or the
-checkout, or your own working tree; installing your own station's file from
+checkout, or the commit you push; installing your own station's file from
 your own branch before you push it is therefore a legitimate, silent act rather
 than a workaround. Anything left over is named — station or pair label, plus
 its repo path — and it fails only the push that touches that row; for every
-other push it is a visible warning. See the "box state" section of
-`.claude/hooks/pre-push-gate.sh` and
+other push it is a visible warning. See
+`scripts/lib/pre-push-box-state.sh` and
 [`docs/lab/AGENT-CI-EXIT-RULE.md`](../docs/lab/AGENT-CI-EXIT-RULE.md).
 
 **How many visitors the public museum carries**: [`scripts/dev/load-test/`](dev/load-test/README.md).
@@ -58,7 +58,7 @@ repo copy, then sync in the same change** — never let them drift.
 labctl-matrix, and registry tree mirrors.
 
 **Historically this was also a hard pre-push gate on drift** (superseded by
-the box-state check above). `.claude/hooks/pre-push-gate.sh` probes
+the box-state check above). `scripts/lib/pre-push-box-state.sh` probes
 `ssh lab` (4 s `ConnectTimeout`); if the box answers, any drift **blocks the
 push**, and if it does not, the check skips with a message and never fails. It
 is intentionally absent from `.github/workflows/quality.yml` — CI cannot reach
