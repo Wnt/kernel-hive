@@ -31,7 +31,7 @@
     "goldenOrder": 113,
     "bringUpGroup": 8,
     "signalOrder": 134,
-    "stationsManifestPrelude": "\n# g4cube (slot 235) — a Power Mac G4 Cube with Mac OS X 10.1 on QEMU mac99 under TCG,\n# from /opt/qemu-museum-5 (with the screamer sound chip). kh-ramabs pointer.\n",
+    "stationsManifestPrelude": "\n# g4cube (slot 235) — a Power Mac G4 Cube with Mac OS X 10.1 on QEMU mac99 under TCG,\n# from /opt/qemu-museum-7 (with the screamer sound chip). kh-ramabs pointer.\n",
     "bindingPrelude": ""
   },
   "stream": {
@@ -112,7 +112,7 @@
       "deviceSetId": "g4cube-mac99-cuda-g4-1024x768x32-screamer-sungem-ramabs",
       "launcher": "streamhost/stations/g4cube/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/g4cube/station.env.fixture",
-      "binary": "/opt/qemu-museum-5/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-museum-7/bin/qemu-system-ppc",
       "machine": "mac99",
       "accel": "tcg",
       "cpu": "g4",
@@ -120,7 +120,7 @@
       "smp": 1,
       "vga": "std",
       "deviceSetSummary": [
-        "/opt/qemu-museum-5/bin/qemu-system-ppc",
+        "/opt/qemu-museum-7/bin/qemu-system-ppc",
         "-name streamhost-g4cube",
         "-accel tcg -m 512",
         "-machine mac99,via=cuda -cpu g4",
@@ -192,7 +192,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-5",
+    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-7",
     "driver": "mac99"
   },
   "ui": "desktop",

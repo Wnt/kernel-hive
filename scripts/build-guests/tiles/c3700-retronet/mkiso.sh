@@ -8,7 +8,7 @@ R="$H/../../../.."
 W="$(mktemp -d)"
 trap 'rm -rf "$W"' EXIT
 umask 077
-cp "$1/gaim.bin" "$1/cmaphold" "$H"/{bake.sh,gaim.dt,gaim.fp,hpm477.lp} "$W"
+cp "$1/gaim.bin" "$1/cmaphold" "$H"/{bake.sh,gaim.dt,gaim.fp,hpm477.lp,kbdelay} "$W"
 cp "$H/ipf.conf" "$W/ipf.con"
 cp "$H/zz-local.js" "$W/zzlocal.js"
 cp "$H/index.html" "$W/index.htm"

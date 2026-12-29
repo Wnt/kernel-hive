@@ -37,13 +37,13 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54238,
-      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.203 (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Fuel's own, not the Indy's."
+      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.203 (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. Serial console: 127.0.0.1:8882 in the same netns."
     }
   },
   "render": {
     "signalOrder": 150,
     "stationsManifestOrder": 150,
-    "stationsManifestPrelude": "\n# fuel — SGI Fuel (2002) with IRIX 6.5.30, contained: Iris with the museum's Fuel patches.\n",
+    "stationsManifestPrelude": "\n# fuel — SGI Fuel (2002) with IRIX 6.5.30, contained: Iris from the museum's kernel-hive branch.\n",
     "bringUpGroup": 8,
     "bindingOrder": 155,
     "bindingPrelude": "",
@@ -177,8 +177,8 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kernel-hive @ 15c8429f",
-    "source": "scripts/build-guests/emulators/build-iris-fuel.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/fuel.sh",
+    "version": "fork Wnt/iris, branch kernel-hive @ cf3d285a",
+    "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/fuel.sh",
     "driver": "SGI Fuel (fuel_ip34)"
   },
   "ui": "desktop",
@@ -190,7 +190,7 @@
     "snapshot": null,
     "mouse": "PASS through a visitor's browser on the station, 2026-12-27: the Toolchest opened its menu, all six programs opened on a double-click, and dragging tilted the maze.",
     "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: a line typed in NEdit, hinv in a Unix shell, Esc and Enter to start a new game in Quake, Esc to leave Tux_and_Iris.",
-    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a plain slate background, and down the right edge the microphone, the dumpster, six programs with a blue cube and Gaim with a speech bubble; under the Toolchest Gaim’s Buddy List opens by itself some seconds after the reset."
+    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, dark Gotham colours on a violet background with the SGI logo, the Icon Catalog at its Demos page with gr_osview below it, and down the right edge the microphone, the dumpster, six programs with a blue cube and Gaim with a speech bubble; under the Toolchest Gaim’s Buddy List opens by itself some seconds after the reset."
   },
   "migrationExceptions": [],
   "network": {

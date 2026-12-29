@@ -54,6 +54,7 @@ put "$C/gaim.bin" /usr/local/bin/gaim 755
 # block list, and the gateway hides everybody, HiveBot too. So it always saves 1 (allow all).
 perl -0777 -pi -e 's/\0m %d\n\0/\0m 1\n\0\0/' /usr/local/bin/gaim
 put "$C/cmaphold" /usr/local/bin/cmaphold 755
+put "$C/kbdelay" /usr/local/bin/kbdelay 755
 rm -rf /.gaim
 put "$C/gaimrc" /.gaimrc 600
 put "$C/gtkrc" /.gtkrc 644

@@ -139,6 +139,25 @@ def machine_error(env):
     return None
 
 
+def emulator_error(env):
+    """What is wrong with the emulator process of a station without QEMU, or None.
+    The daemon keeps serving the last frame of an emulator that is gone, so ask /proc.
+    A paused one is stopped, not gone."""
+    pidfile = env.get("SH_IDLE_PAUSE_PIDFILE")
+    if not pidfile:
+        return None
+    try:
+        with open(pidfile) as f:
+            pid = int(f.read().strip())
+        with open("/proc/%d/cmdline" % pid, "rb") as f:
+            cmdline = f.read().replace(b"\0", b" ").decode(errors="replace")
+    except (OSError, ValueError):
+        return "the emulator is not running (%s)" % pidfile
+    if not cmdline or env.get("SH_IDLE_PAUSE_PROC_MATCH", "") not in cmdline:
+        return "the emulator is not running (pid %d of %s is something else)" % (pid, pidfile)
+    return None
+
+
 def tile_health(name, c):
     service = svc_state(name)
     log = journal_health(name)
@@ -178,6 +197,10 @@ def tile_health(name, c):
     if headroom_mb is not None and headroom_mb < 0:
         healthy = False
     machine = machine_error(env)
+    emulator = emulator_error(env) if x11 else None
+    if emulator:
+        qemu = "x11 (dead)"
+        machine = machine or emulator
     if machine:
         healthy = False
     return {

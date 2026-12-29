@@ -15,7 +15,8 @@
 //   * `listener` : the p2p Listener server (Unix.Map + v1 copy path), `CapStats`,
 //                  and `register_listener`.
 //   * `guard`    : the guest-QEMU RSS guard (recycles the listener on backlog).
-//   * `guest_lost` : ends the daemon when that QEMU process is gone.
+//   * `guest_lost` : ends the daemon when that QEMU process is gone, or the
+//                  emulator process of a station without QEMU.
 //   * this file  : constants, the `Capture` handle, the QMP handshake, and
 //                  `connect()` wiring it all together.
 //
@@ -63,6 +64,7 @@ mod listener;
 mod shm;
 mod x11;
 
+pub use guest_lost::watch_process;
 pub use shm::connect_shm;
 pub use x11::connect_x11;
 

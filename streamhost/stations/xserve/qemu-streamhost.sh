@@ -83,7 +83,7 @@ M='RackMac1,2'
 BOOT="dev / \" $M\" encode-string \" model\" property \" $M\" encode-string \" MacRISC2\" encode-string encode+ \" MacRISC\" encode-string encode+ \" Power Macintosh\" encode-string encode+ \" compatible\" property device-end boot hd:,\\\\:tbxi"
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup kh-emu-run xserve -- "/opt/qemu-museum-5/bin/qemu-system-ppc" -L "$Q/share/qemu" \
+nohup kh-emu-run xserve -- "/opt/qemu-museum-7/bin/qemu-system-ppc" -L "$Q/share/qemu" \
   -name streamhost-xserve \
   -accel tcg,tb-size=512 -m 1536 \
   -machine mac99,via=pmu -cpu 7455 \

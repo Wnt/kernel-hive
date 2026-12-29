@@ -40,7 +40,7 @@ class Spool:
             return
         name = self.names.setdefault(id(fax), os.path.join(self.dir, f"{time.time_ns()}.json"))
         pages = [[p.dcs.hex(), base64.b64encode(p.data).decode()] for p in fax.pages]
-        row = {"kept": fax.kept, "tries": fax.tries, "sender": fax.sender.hex(), "pages": pages}
+        row = {"to": fax.number, "kept": fax.kept, "tries": fax.tries, "sender": fax.sender.hex(), "pages": pages}
         with open(name + ".new", "w", encoding="utf-8") as f:
             json.dump(row, f)
             f.flush()
@@ -61,7 +61,7 @@ class Spool:
                 with open(path, encoding="utf-8") as f:
                     row = json.load(f)
                 pages = [Page(bytes.fromhex(dcs), base64.b64decode(data)) for dcs, data in row["pages"]]
-                fax = Fax(pages, bytes.fromhex(row["sender"]), tries=row["tries"], kept=row["kept"])
+                fax = Fax(pages, bytes.fromhex(row["sender"]), row.get("to", ""), row["tries"], kept=row["kept"])
             except (OSError, ValueError, KeyError, TypeError):  # cut off, or not ours
                 with contextlib.suppress(OSError):
                     os.unlink(path)
@@ -89,17 +89,18 @@ class Giver(FarEnd):
     """Calls the printer with what the Taker took. The pages go with error correction: ecm.py says why."""
 
     ecm = True
+    patient = True  # nobody picks up: called again until KEEP_S is over
 
     def __init__(self, number: str, directory: str | None = None, wall=time.time, **kw) -> None:
         super().__init__("", **kw)
         self.to, self.wall, self.spool = number, wall, Spool(directory)
         for fax in self.spool.load():
-            fax.number = number
+            fax.number = fax.number or number
             self.outbox.append(fax)
             self._note("a fax from before the restart", pages=len(fax.pages))
 
-    def take(self, fax: Fax) -> None:
-        fax.number, fax.kept = self.to, self.wall()
+    def take(self, fax: Fax, to: str = "") -> None:
+        fax.number, fax.kept = to or self.to, self.wall()
         self.outbox.append(fax)
         self._save(fax)
 
@@ -117,7 +118,7 @@ class Giver(FarEnd):
 
     def _later(self, box: list[Fax], end=None, busy: bool = False) -> None:
         fax = box[0]
-        super()._later(box, end, busy or not isinstance(end, Sender))
+        super()._later(box, end, busy or (self.patient and not isinstance(end, Sender)))
         if box and box[0] is fax:
             self._save(fax)
         else:

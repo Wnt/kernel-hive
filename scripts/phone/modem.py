@@ -106,13 +106,20 @@ def museum_modem(base, find_hdlc=lambda data: None):
 
         def _tx_data(self, got):
             super()._tx_data(got)
+            self._start_page()
+            self._feed_line()
+
+        def _start_page(self):
             tx = self.tx
-            if self._page is None and tx["kind"] == "ftm" and not tx.get("whole") and Page.ready(tx):
+            if self._page is not None or self.mode != "data-tx" or tx["kind"] != "ftm" or tx.get("whole"):
+                return
+            if Page.ready(tx, time.monotonic() - tx.setdefault("since", time.monotonic())):
+                if not any(tx["data"]):  # a test signal
+                    return
                 if self.is_hdlc(bytes(tx["data"])):
                     tx["whole"] = True
-                elif any(tx["data"]):
+                else:
                     self._begin_page(tx)
-            self._feed_line()
 
         def _begin_page(self, tx):
             self._page = Page(tx)
@@ -201,6 +208,7 @@ def museum_modem(base, find_hdlc=lambda data: None):
 
         def tick(self, now):
             super().tick(now)
+            self._start_page()
             self._feed_line()
             # S1 counts the rings: At Work Fax reads it, and never the word RING.
             self.s[1] = self.rings if self.call == "ringing-in" else 0

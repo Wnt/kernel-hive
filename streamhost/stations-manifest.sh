@@ -1547,7 +1547,7 @@ emit g5 \
   "$T/g5/qemu-streamhost.sh" --env-append-file "$T/g5/station.env.fixture"
 
 # g4cube (slot 235) — a Power Mac G4 Cube with Mac OS X 10.1 on QEMU mac99 under TCG,
-# from /opt/qemu-museum-5 (with the screamer sound chip). kh-ramabs pointer.
+# from /opt/qemu-museum-7 (with the screamer sound chip). kh-ramabs pointer.
 emit g4cube \
   --tile g4cube --vmid 235 --udp 54235 --pointer abs --input-backend ramabs \
   --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio on --fps 30 \
@@ -1608,7 +1608,7 @@ emit octane \
   --aux-file "$T/octane/rn-wire.py" --env-append-file \
   "$T/octane/station.env.fixture"
 
-# fuel — SGI Fuel (2002) with IRIX 6.5.30, contained: Iris with the museum's Fuel patches.
+# fuel — SGI Fuel (2002) with IRIX 6.5.30, contained: Iris from the museum's kernel-hive branch.
 emit fuel \
   --tile fuel --udp 54238 --x11 --x11-display :238 --capture shm --shm-path \
   /data/vms/streamhost/stations/fuel/run/fb.shm --pointer abs \
