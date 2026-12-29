@@ -1,0 +1,213 @@
+{
+ "name": "Xerox Dover laser printer",
+ "paper_out": {
+  "pos": [-0.639, 0.8, 0.0405],
+  "width": 0.2794,
+  "dir": [-0.8141, -0.5807, 0]
+ },
+ "page": {
+  "maker_year": "1976",
+  "intro": "Laser printer built at Xerox PARC from a Xerox 7000 copier. Its lens system, logic and console were taken out, and a laser scanner, new electronics and new top covers were put in. An Alto with Orbit cards sent it the page as dots, some 350 to the inch, and it printed about one page a second.",
+  "dims": [
+   [
+    "Printer",
+    "1651 × 820 × 1137 mm (width, depth, height) with the top covers shut. The body without the covers is 1044 mm high."
+   ],
+   [
+    "Shape",
+    "Worked out from the Computer History Museum's front photo. Its camera was solved with the length in the Xerox 7000 manual, 65 in, and the photo then fits within about 2 pixels. The museum itself gives 68 in, but with that length the body would be 1091 mm high instead of the published 41 1/2 in."
+   ],
+   [
+    "Top covers",
+    "Both are raised in the photo. Their shut place follows from their hinges. They open to 65 degrees."
+   ],
+   [
+    "Paper",
+    "US Letter, 215.9 × 279.4 mm. The paper goes in at the right end and comes out at the left, long edge first and face up, with the top of the page toward the rear."
+   ],
+   [
+    "Control console",
+    "It is under the right top cover. Its layout follows the drawing in the maintenance binder. The lamp colours are from the parts list."
+   ],
+   [
+    "Under the covers",
+    "Places from the museum's photo from above: power supply, five logic modules, laser scanner, covers of the drum and the toner."
+   ],
+   [
+    "Behind the front doors",
+    "Drum, developer, brush, fuser and paper transports from the drawings and photos of the Xerox 7000 manual. Their sizes are estimates."
+   ],
+   [
+    "Colours",
+    "Matched to the photo. The rear is not in any photo that we have, so its colour is an estimate."
+   ],
+   [
+    "Lettering",
+    "The stuck-on letters cut from a carton that the museum's machine carries were left out. So were labels that cannot be read."
+   ],
+   [
+    "Estimates",
+    "The rear details, the places of the mains cord and of the cable to the Alto, all depths under the covers, and the order in which the parts come out."
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [-2.1, 1.7, 2.6],
+    [0, 0.58, 0]
+   ],
+   [
+    "Front",
+    [0, 1.0, 4.2],
+    [0, 0.56, 0]
+   ],
+   [
+    "As in the museum's photo",
+    [-0.004, 1.187, 3.978],
+    [-0.004, 0.9535, 0.978]
+   ],
+   [
+    "Printout",
+    [-1.6, 1.55, 0.55],
+    [-0.72, 0.75, 0.04]
+   ],
+   [
+    "Paper feeder",
+    [1.8, 1.25, 0.95],
+    [0.72, 0.45, 0.03]
+   ],
+   [
+    "Rear",
+    [1.7, 1.5, -3.0],
+    [0, 0.58, 0]
+   ]
+  ]
+ },
+ "views": {
+  "chm": [
+   [-0.004, 1.187, 3.978],
+   [-0.004, 0.9535, 0.978],
+   31.44,
+   900,
+   982
+  ],
+  "front": [
+   [0.0, 1.0, 4.2],
+   [0, 0.56, 0],
+   30,
+   1400,
+   1000
+  ],
+  "leftfront": [
+   [-2.1, 1.6, 2.4],
+   [-0.05, 0.6, 0],
+   32,
+   1400,
+   1000
+  ],
+  "rightfront": [
+   [2.2, 1.5, 2.3],
+   [0.05, 0.6, 0],
+   32,
+   1400,
+   1000
+  ],
+  "rear": [
+   [1.6, 1.5, -3.0],
+   [0.0, 0.58, 0],
+   32,
+   1400,
+   1000
+  ],
+  "tray": [
+   [-1.5, 1.5, 0.75],
+   [-0.72, 0.78, 0.04],
+   30,
+   1200,
+   900
+  ],
+  "feeder": [
+   [1.7, 1.2, 0.6],
+   [0.72, 0.45, 0.03],
+   32,
+   1200,
+   900
+  ],
+  "corner15": [
+   [-0.72, 1.18, 0.56],
+   [-0.62, 1.03, 0.37],
+   40,
+   1200,
+   900
+  ],
+  "doors15": [
+   [-0.1, 1.04, 0.56],
+   [-0.02, 0.98, 0.38],
+   40,
+   1200,
+   900
+  ],
+  "caster15": [
+   [-0.62, 0.12, 0.62],
+   [-0.55, 0.09, 0.27],
+   40,
+   1200,
+   900
+  ],
+  "eye": [
+   [-0.75, 1.6, 0.99],
+   [-0.72, 0.75, 0.05],
+   34,
+   1000,
+   1200
+  ]
+ },
+ "open": [
+  {
+   "unit": "xeroxdover",
+   "name": "Printer",
+   "views": {
+    "0": [
+     [-1.9, 1.7, 2.6],
+     [0, 0.6, 0]
+    ],
+    "1": [
+     [-2.1, 1.9, 2.2],
+     [-0.35, 0.75, 0]
+    ],
+    "2": [
+     [-1.55, 2.33, 3.48],
+     [-0.05, 0.95, 0]
+    ],
+    "3": [
+     [-0.22, 1.91, 4.26],
+     [0, 0.85, 0]
+    ],
+    "4": [
+     [0.68, 2.06, 4.37],
+     [0.05, 0.8, 0]
+    ],
+    "5": [
+     [-0.7, 2.56, 4.02],
+     [-0.1, 1.0, 0.3]
+    ],
+    "6": [
+     [-1.17, 2.56, 4.04],
+     [-0.15, 1.0, 0.2]
+    ],
+    "7": [
+     [0.98, 2.43, 3.95],
+     [0.15, 1.0, 0.1]
+    ],
+    "8": [
+     [0.44, 1.81, 4.34],
+     [0.05, 0.8, 0.2]
+    ],
+    "10": [
+     [-1.68, 2.06, 4.19],
+     [-0.02, 0.85, 0.2]
+    ]
+   }
+  }
+ ]
+}
