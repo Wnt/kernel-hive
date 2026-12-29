@@ -186,9 +186,9 @@ Two causes that look the same to a visitor. Tell them apart before touching the 
   `scripts/dev/x11warp-lag.py --display 127.0.0.1:<n>`: it prints every stall. Linux's 8390
   driver acknowledges the receive interrupt after it has emptied the ring. A packet that
   comes between the two steps stays there without an interrupt until the next one, and
-  slirp waits 1.5 s before it sends again. It hits `ne2k_pci` and `ne2k_isa` guests on slirp
-  most. The QEMU device looks at the ring again 1 ms after the last packet, from museum
-  build after number 5 on. No checkpoint has to be taken again for it.
+  slirp waits 1.5 s before it sends again. It hits `ne2k_pci` and `ne2k_isa` guests on
+  slirp most. From museum build 6 on the QEMU device looks at the ring again 1 ms after
+  such an acknowledge. No checkpoint has to be taken again for it.
 
 ## Driving a keyboard-only guest's GUI wizard: warp, read back, then click
 
