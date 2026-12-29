@@ -36,4 +36,6 @@ A root shell is on `serial.sock`, for one user at a time. The serial device of B
 
 ## Measured
 
-On the development Mac, 2026-12-29: 32 of 32 pointer targets exact, 18 to 120 ms, the first one 420 ms; idle 12 % of a core, 33 % with the CPU Monitor open. On labhost with an earlier checkpoint: about 30 ms.
+On labhost in the museum network, 2026-12-29: restore, eight of eight pointer targets exact, pointer 33 to 80 ms on the screen, idle 43 to 57 % of a core with the CPU Monitor open.
+
+A paused BeBox still takes 10 to 13 % of a core. The emulator can leave its clock enabled when it stops, and the timer that switches between the two processors then wakes it 4,000 times a second. A correction is written but not yet in a build.

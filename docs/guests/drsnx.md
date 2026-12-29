@@ -42,4 +42,4 @@ commands only: no browser, ICQ client or print queue is in the checkpoint yet, s
 
 ## Measured
 
-On the development Mac, 2026-12-29: restore into a new process, pointer 4 to 25 ms, idle 0.5 % of a core. On labhost with an earlier checkpoint: 14 to 23 ms, idle 4 %.
+On labhost in the museum network, one core and nice 19, 2026-12-29: restore into a new process, pointer 20 to 70 ms on the screen, idle 4 to 5 % of a core, under 1 % when paused. `exec-accept.sh drsnx` passed. The X server accepts labhost because the session runs `xhost +gateway`, and `gateway` is 10.99.0.1 in the guest's `/etc/hosts`.
