@@ -164,7 +164,7 @@ one broken line, and the account was invisible to Kopete. `\012` is eaten too.
 
 ## Driving Kopete's Add-Account wizard by keyboard — the map, measured
 
-There is no exec channel and the station's pointer is x11warp (the rig's QMP
+The station had no exec channel then, and its pointer is x11warp (the rig's QMP
 PS/2 relative mouse is **not** accurate enough — a click aimed at the UIN field
 landed on the root window and took focus off the dialog). So the wizard is
 driven by **keys only**, and its focus chain is not what you would guess. This

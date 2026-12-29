@@ -141,6 +141,22 @@ never moves on it, so it is not in the device set; X acceleration
 makes 1 unit ≈ 3.5 px under KDE (≈2 px in the installer). Timezone was left at the
 installer default (America/Los_Angeles); NTP and usage statistics unchecked.
 
+## Exec channel
+
+`labctl exec pcbsd "<cmd>"`: a root `/bin/sh` on `10.99.0.29:7788`, `exec_kind: sh_tcp`
+([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)).
+`scripts/build-guests/pcbsd/enable-exec.sh` puts it into the live station from a
+transfer CD and leaves the picture as it was. It asks for root's password in `ROOT_PW`.
+
+- An inetd with this one line, `/etc/inetd.khexec`, started from `/etc/rc.local`.
+  PC-BSD's own `inetd.conf` stays off.
+- pf needs no new rule: the retronet pair on `em1` already lets it in.
+- The Konsole belongs to `visitor`, so root logs in on the second text console
+  (Ctrl-Alt-F2). The desktop is on the **fifth** (Alt-F5), not the ninth.
+- KDE asks what to do with any CD it sees. The script stops `hald-addon-storage`
+  while the CD is in.
+- A cold boot answers on the channel some minutes before the desktop is up.
+
 ## Fax
 
 (408) 555-0108 on the museum's telephone exchange ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)), a modem on COM1 (`cuad0`). efax-gtk as a Linux program: the menu, Internet, Fax. It answers

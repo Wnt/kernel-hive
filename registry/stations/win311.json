@@ -60,7 +60,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54090,
-      "notes": "absolute pointer: QEMU's VMware mouse, read by our own Windows mouse driver khmouse.drv (streamhost/guest-agents/win311/khmouse); C:\\KHPTR.EXE still holds COM1, for the telephone exchange's wake line; no exec channel: use 'labctl sh' (blind)"
+      "notes": "absolute pointer: QEMU's VMware mouse, read by our own Windows mouse driver khmouse.drv (streamhost/guest-agents/win311/khmouse); C:\\KHPTR.EXE still holds COM1, for the telephone exchange's wake line; no exec channel, use 'labctl sh' (blind): Windows blanks the screen each time it makes a DOS box, a hidden box kept waiting answers in 6 to 14 s, and COMMAND.COM takes 120 characters"
     }
   },
   "render": {

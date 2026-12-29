@@ -54,8 +54,8 @@ the golden was baked and is served under (KVM) is.
 - NIC: `ne2k_pci` on SLIRP, with a host loopback forward
   `6078 → 10.0.2.15:6000` for the X pointer route (below).
 - No audio device.
-- **No exec channel.** `operator.labctl.exec_kind` is `null`: drive the
-  station with `labctl key`/`type`/`shot` and read the framebuffer.
+- **Exec channel:** `labctl exec freebsd411 "<cmd>"`, a root `/bin/sh` on
+  `10.99.0.35:7788` (§Exec channel).
 
 ## The pointer is absolute, through the guest's X server
 
@@ -103,11 +103,21 @@ Reset restores `disk.qcow2` to the golden checkpoint.
 ## Known limits
 
 - No audio device declared.
-- No exec channel — driven entirely through QMP keys/pointer and the
-  framebuffer, same as `netbsd14`.
 - Shares the X + KDE bring-up tail with the `pcbsd` wave (FreeBSD 6.3, KDE
   3.5.8, display `:79`) — the two waves coordinate on whoever solves a piece
   first.
+
+## Exec channel
+
+`exec_kind: sh_tcp` ([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)).
+`scripts/build-guests/freebsd411/enable-exec.sh` puts it into the live station and
+leaves the picture as it was. It asks for root's password in `ROOT_PW`.
+
+- An inetd with this one line, `/etc/inetd.khexec`, started from `/etc/rc.local`.
+  `rc.conf` keeps `inetd_enable="NO"`, so nothing else comes up.
+- The machine has no CD drive: QEMU adds an empty one only when no disk is a
+  `scsi-hd`. The script types its two files on the second text console
+  (Ctrl-Alt-F2, echo off, some three minutes); the desktop is on the ninth.
 
 ## Retronet
 
