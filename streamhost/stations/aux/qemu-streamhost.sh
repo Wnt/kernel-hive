@@ -42,7 +42,7 @@
 set -e
 D=/data/vms/streamhost/stations/aux
 A=/data/vms/streamhost/assets/aux
-QEMU=/opt/qemu-museum-5/bin/qemu-system-m68k
+QEMU=/opt/qemu-museum-7/bin/qemu-system-m68k
 DISK=$D/aux-golden.qcow2
 PRAM=$D/pram-golden.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true

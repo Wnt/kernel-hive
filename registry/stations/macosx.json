@@ -119,7 +119,7 @@
       "deviceSetId": "macosx-mac99-pmu-g4-1680x1050x32-usbtablet-sungem",
       "launcher": "streamhost/stations/macosx/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/macosx/station.env.fixture",
-      "binary": "/opt/qemu-museum-5/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-museum-7/bin/qemu-system-ppc",
       "machine": "mac99",
       "accel": "tcg",
       "cpu": "g4",
@@ -127,7 +127,7 @@
       "smp": 1,
       "vga": "std",
       "deviceSetSummary": [
-        "/opt/qemu-museum-5/bin/qemu-system-ppc",
+        "/opt/qemu-museum-7/bin/qemu-system-ppc",
         "-name streamhost-macosx",
         "-accel tcg -m 1024",
         "-M mac99,via=pmu -cpu g4",
