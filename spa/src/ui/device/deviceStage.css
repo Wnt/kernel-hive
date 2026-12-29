@@ -226,4 +226,6 @@
 .scan-choice:disabled { opacity: 0.55; }
 /* hpm477 printer sound (hpm477/sound/SoundToggle.tsx) */
 .m477-sound { display: inline-flex; align-items: center; gap: 6px; }
+.m477-sound-btn { min-width: 88px; } /* "Sound on" and "Sound off" are equally wide, so the row stands still */
 .m477-sound-vol { width: 84px; accent-color: var(--dev-ink); }
+.m477-sound-vol:disabled { opacity: 0.45; }
