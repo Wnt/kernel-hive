@@ -12,7 +12,7 @@ facts:
 hero: /posters/indigo2/desktop.webp
 images:
   - src: /posters/indigo2/desktop.webp
-    alt: A speckled purple desktop with grey buttons, two shelves of coloured books, and a black chat window
+    alt: A speckled purple desktop with grey buttons, two shelves of coloured books, a black chat window and a round clock
     caption: The book called Not Installed is for the demonstrations that aren't on this computer.
   - src: /posters/indigo2/flight.webp
     alt: The view along a grey runway with three buildings in the distance, above a panel of round instruments

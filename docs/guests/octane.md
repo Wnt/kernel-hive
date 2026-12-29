@@ -42,6 +42,13 @@ needs `IRIS_NET=off` and its own golden.
 
 The disk is raw, not a CHD: a snapshot carries the overlay of a raw disk, but not that of a CHD.
 
+## The start view
+
+The colours of the scheme Mendocino, a green marble background, the Icon Catalog at its DesktopTools page, `gmemusage`, and the screen saver ElectroPaint (`ep`) after five minutes. `scripts/sgi/start-view.sh octane 1`, then `2` makes it on
+the restored golden. It is on the overlay in the snapshot, not on the disk: a cold boot has the old desktop. The SGI stations have
+start views of their own, so that they do not look alike. Log out of the serial console before the `SAVEST`, and empty the ARP table
+(`arp -d`), or the machine looks for its neighbours at old addresses after every reset.
+
 ## Baking the golden
 
 As on [`o2`](o2.md): a snapshot names the host architecture and the binary, so it is made on labhost, and again after every new

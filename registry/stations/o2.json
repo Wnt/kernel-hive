@@ -179,7 +179,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kernel-hive @ 15c8429f",
+    "version": "fork Wnt/iris, branch kernel-hive @ cf3d285a",
     "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/o2.sh",
     "driver": "SGI O2 (o2_ip32)"
   },
@@ -192,7 +192,7 @@
     "snapshot": null,
     "mouse": "PASS through a visitor's browser on the station, 2026-12-27: Desktop in the Toolchest opened its menu, icons opened on a double-click, the pointer steered the car in Drive_Town.",
     "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: hinv and ls typed in a Unix shell, and Esc closed the town.",
-    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1600x1024: the Toolchest upper left, a plain teal background, and down the right edge the microphone and camera icons and six demos with a blue cube. Beside them are Web_Browser and Gaim, and Gaim’s buddy list with HiveBot is under the Toolchest."
+    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1600x1024: the Toolchest upper left, a plain teal background, the Icon Catalog at its MediaTools page, a picture of an iris and a clock below it, and down the right edge the microphone and camera icons and six demos with a blue cube. Beside them are Web_Browser and Gaim, and Gaim’s buddy list with HiveBot is under the Toolchest."
   },
   "migrationExceptions": [],
   "network": {

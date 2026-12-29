@@ -12,7 +12,7 @@ facts:
 hero: /posters/onyx2/desktop.webp
 images:
   - src: /posters/onyx2/desktop.webp
-    alt: A plain slate-blue desktop with a chat window at the upper left and a column of icons down the right edge
+    alt: A brown stone-patterned desktop with a chat window at the upper left, a dark blue window of text behind it, a window with five icons, and a column of icons down the right edge
     caption: The chat window opens by itself. HiveBot is a program that answers what you write.
   - src: /posters/onyx2/windmill.webp
     alt: A window with a red windmill on the left and, on the right, blue and pink balls and two cones joined by lines

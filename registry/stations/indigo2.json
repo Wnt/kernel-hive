@@ -178,7 +178,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kernel-hive @ 15c8429f",
+    "version": "fork Wnt/iris, branch kernel-hive @ cf3d285a",
     "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/indigo2.sh",
     "driver": "SGI Indigo2 (indigo2_ip22)"
   },
@@ -191,7 +191,7 @@
     "snapshot": null,
     "mouse": "PASS on the development Mac, 2026-12-27: the Toolchest and its submenus, the books of DemoBook, menus and buttons of Mosaic. Not yet through a visitor's browser.",
     "keyboard": "PASS on the development Mac, 2026-12-27: addresses typed in Mosaic, messages in mICQ. Not yet through a visitor's browser.",
-    "fixture": "IRIX 4.0.5H at 1280x1024 on a purple and green speckled background: the Toolchest upper left, a console window at the top, DemoBook 2.0 as two shelves of coloured books, and the ICQ window lower left with HiveBot online."
+    "fixture": "IRIX 4.0.5H at 1280x1024 on a purple and green speckled background: the Toolchest upper left, a console window at the top, DemoBook 2.0 as two shelves of coloured books, the ICQ window lower left with HiveBot online, and a clock lower right."
   },
   "migrationExceptions": [],
   "network": {

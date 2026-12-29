@@ -12,7 +12,7 @@ facts:
 hero: /posters/indyr4400/desktop.webp
 images:
   - src: /posters/indyr4400/desktop.webp
-    alt: A speckled teal desktop with a menu in the upper left corner, eight icons down the right edge and a red mouse arrow
+    alt: A speckled teal desktop with a menu in the upper left corner, a blue window full of small pictures, a dark window with rows of text, and icons down the right edge
     caption: The menu in the corner is called the Toolchest. Netscape is under Internet.
 ---
 
