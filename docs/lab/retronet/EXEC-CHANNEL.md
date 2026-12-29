@@ -43,6 +43,14 @@ E <cmd>   ->  O <base64 of stdout, first 16 KB>\n X <exit code>\n .\n
 V         ->  (no reply) force a display-mode reset — see "the DOS-box wedge"
 ```
 
+### On Windows NT and later, and with a key
+
+The same agent on NT runs `cmd /d /s /c "<cmd>"` with no console window and empty stdin,
+and returns stdout and stderr together; the display reset is a Win9x matter and is left
+out. If the guest has `C:\WARPNET.KEY`, every connection must begin with `K <token>`, the
+file's first line. `labctl` sends it when `registry/local.env` has `EXEC_TOKEN_<ID>`.
+winxp has a key and this build; the older stations keep the build they were given.
+
 ## The golden backup — how to undo all of this
 
 The checkpoint was recaptured on **2026-08-20 20:03:55** with the agent running

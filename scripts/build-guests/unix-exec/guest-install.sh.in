@@ -1,5 +1,5 @@
 # shellcheck shell=sh disable=SC2006,SC2009,SC2046,SC2162
-# guest-install.sh.in: the exec channel (exec_kind sh_tcp) in a Solaris 2.6 to 10 guest.
+# guest-install.sh.in: the exec channel (exec_kind sh_tcp) in a Solaris 2.6 to 10 or AIX 5 guest.
 # Run as root in the guest by enable-exec.py, after it has written /usr/sbin/kh-exec.
 # Safe to run twice. It adds one line per file and starts no other service.
 S=/etc/services
@@ -26,8 +26,24 @@ case "`uname -s` `uname -r`" in
     grep '^khexec' $I >/dev/null || echo "$L" >>$I
     kill -HUP `ps -e | awk '$NF == "inetd" {print $1}'`
     ;;
+  AIX*)
+    grep '^khexec' $I >/dev/null || echo "$L" >>$I
+    refresh -s inetd
+    # The guest's packet filter: labhost alone, and only this port, before the rule that denies the rest.
+    if lsfilt -v 4 -O | grep '|eq|7788|' >/dev/null; then :; else
+      n=`lsfilt -v 4 -O | awk -F'|' '$2 == "deny" && $18 == "en0" {print $1; exit}'`
+      [ -n "$n" ] && genfilt -v 4 -n "$n" -a P -s 10.99.0.1 -m 255.255.255.255 -d 0.0.0.0 -M 0.0.0.0 \
+        -g N -c tcp -o gt -p 1023 -O eq -P 7788 -r B -w I -l N -f Y -i en0 && mkfilt -v 4 -u
+    fi
+    ;;
   *) echo "kh-exec: unknown system" ;;
 esac
 sync
-sleep 3
-netstat -an | grep '7788 ' | grep LISTEN >/dev/null && echo KH-LISTENS
+# AIX's inetd needs a few seconds.
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  if netstat -an | grep '7788 ' | grep LISTEN >/dev/null; then
+    echo KH-LISTENS
+    break
+  fi
+  sleep 2
+done

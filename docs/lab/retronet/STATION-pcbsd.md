@@ -30,7 +30,7 @@ it in, restart the station) is the coordinator's step, not this one's.
 | Web plane | **Konqueror 3.5.8 (KHTML), no proxy configured.** `http://search.retronet/` renders the period AltaVista page. Frame: `/data/vms/sandbox/pcbsd/abs/w1.png` |
 | ICQ plane | **Kopete 0.12.7** (`kdenetwork-kopete-0.12.7`, `/usr/local/bin/kopete`), UIN **17900**, server `10.99.0.2:5190`, autostarted and auto-signed-in |
 | Persona / bot | UIN `17900` (pcbsd) / UIN `10000` (HiveBot); passwords in `registry/local.env` `RETRONET_ICQ_*` |
-| Pointer / exec | unchanged: absolute **x11warp** through `em0` (`x11ptr.py 127.0.0.1 6079 X,Y`). No exec channel. Pointer readback stays exact with `restrict=on` |
+| Pointer / exec | unchanged: absolute **x11warp** through `em0` (`x11ptr.py 127.0.0.1 6079 X,Y`). Exec: `sh_tcp` on `10.99.0.29:7788` ([`pcbsd.md`](../../guests/pcbsd.md) §Exec channel). Pointer readback stays exact with `restrict=on` |
 
 ## Guest-side changes (all on the golden's disk)
 
@@ -166,7 +166,7 @@ Staged (not promoted) at `/data/vms/streamhost/stations/pcbsd/disk.qcow2.rn`,
   press; Firefox on this plane is untested.
 - **No reconnect-after-network-loss test.** Kopete's OSCAR plugin reconnects on
   its own, but that was not exercised here.
-- The station has **no exec channel**, so everything above was driven through the
+- Everything above predates the exec channel and was driven through the
   framebuffer and x11warp; there is no scripted regression for it.
 
 ## Reconnect after a golden restore — proven on the live station

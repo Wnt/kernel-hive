@@ -14,6 +14,8 @@ usage (labhost, or CT950 — it hops to labhost by itself):
   guest-cd.py insert (--station ID | --qmp SOCK) [--drive ide1-cd0] [--label L] DIR|FILE...
       builds a Joliet+RockRidge ISO of the given files/dirs (a DIR's contents land at the
       root) under /data/vms/sandbox/guest-cd/<station|sock-hash>.iso and inserts it
+      --image: the one FILE is a disc image already; insert it as it is (puts back the
+      disc a station's launcher names, which `eject` alone does not)
   guest-cd.py eject  (--station ID | --qmp SOCK) [--drive ide1-cd0]
   guest-cd.py status (--station ID | --qmp SOCK)
 Eject before a checkpoint recapture, so the golden holds an empty drive like before.
@@ -79,6 +81,17 @@ class QMP:
         return self.cmd("human-monitor-command", **{"command-line": line}).get("return", "")
 
 
+def build(paths: list[str], label: str, iso: str) -> None:
+    with tempfile.TemporaryDirectory(dir=OUT) as stage:
+        for p in paths:
+            if os.path.isdir(p):
+                subprocess.check_call(["cp", "-r", "--", os.path.join(p, "."), stage])
+            else:
+                subprocess.check_call(["cp", "--", p, stage])
+        subprocess.check_call(["genisoimage", "-quiet", "-J", "-r", "-V", label, "-o", iso + ".new", stage])
+    os.replace(iso + ".new", iso)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("verb", choices=["insert", "eject", "status"])
@@ -87,6 +100,7 @@ def main() -> int:
     who.add_argument("--qmp")
     ap.add_argument("--drive", default="ide1-cd0")
     ap.add_argument("--label", default="KHPUSH")
+    ap.add_argument("--image", action="store_true")
     ap.add_argument("paths", nargs="*")
     a = ap.parse_args()
 
@@ -101,17 +115,13 @@ def main() -> int:
     if a.verb == "insert":
         if not a.paths:
             ap.error("insert needs files or directories")
+        if a.image and len(a.paths) != 1:
+            ap.error("--image takes one file")
         os.makedirs(OUT, exist_ok=True)
         tag = a.station or hashlib.sha1(sock.encode()).hexdigest()[:10]
-        iso = os.path.join(OUT, f"{tag}.iso")
-        with tempfile.TemporaryDirectory(dir=OUT) as stage:
-            for p in a.paths:
-                if os.path.isdir(p):
-                    subprocess.check_call(["cp", "-r", "--", os.path.join(p, "."), stage])
-                else:
-                    subprocess.check_call(["cp", "--", p, stage])
-            subprocess.check_call(["genisoimage", "-quiet", "-J", "-r", "-V", a.label, "-o", iso + ".new", stage])
-        os.replace(iso + ".new", iso)
+        iso = a.paths[0] if a.image else os.path.join(OUT, f"{tag}.iso")
+        if not a.image:
+            build(a.paths, a.label, iso)
         disc = q.hand_over(iso)
         r = q.cmd("blockdev-change-medium", id=a.drive, filename=disc, format="raw", **{"read-only-mode": "read-only"})
         if "error" in r:

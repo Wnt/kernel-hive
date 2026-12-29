@@ -3,8 +3,9 @@
 #
 # usage (on labhost): exec-accept.sh <station> [--no-reset]
 #
-# Runs harmless commands only and leaves no file in the guest. The reset puts
-# the station back to its checkpoint, so run it only when nobody is using it.
+# Runs harmless commands only and leaves no file in the guest. It moves the pointer, and
+# the reset puts the station back to its checkpoint, so it refuses unless kh-viewers says
+# that nobody is using it. An installation is tried in a clone; this is the last look.
 # UNIX guests get every check; a Windows or OS/2 shell gets the subset it can
 # answer. Exit 0 = every check passed.
 set -u
@@ -25,6 +26,12 @@ PORT="$(field exec_port)"
 [ -n "$KIND" ] && [ "$KIND" != none ] || {
   echo "exec-accept: $S declares no exec_kind" >&2
   exit 2
+}
+
+said="$(kh-viewers "$S" 2>/dev/null)"
+[ "$said" = "free $S" ] || {
+  echo "exec-accept: ${said:-kh-viewers did not answer}; try again when it says free" >&2
+  exit 6
 }
 
 say() {
@@ -101,6 +108,11 @@ if [ "$RESET" = 1 ]; then
   sleep 3
   want 0 khok "exec after the reset" 'echo khok'
 fi
+
+# A channel must not cost the visitor anything: the pointer still follows at once.
+"$(dirname "$0")/pointer-delay.py" "$S" >"$TMP/ptr" 2>&1
+say $? "the pointer follows ($(tail -1 "$TMP/ptr"))"
+[ "$RESET" = 0 ] || "$LABCTL" reset "$S" >/dev/null 2>&1
 
 # S1/S2: the gateway CT stands in for a neighbour on the bridge.
 if [ -n "$HOST" ] && [ -n "$PORT" ]; then
