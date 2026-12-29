@@ -1,0 +1,14 @@
+# kh-exec.rc: the guest half of exec_kind "sh_tcp" on 9front (ninefront): one /bin/ape/sh per
+# call as glenda, the host owner, behind the station's token. enable-exec.sh sends it to a rc
+# in the terminal window; it is in no file afterwards and lives in the checkpoint only.
+rfork ens
+KHT=@TOKEN@
+aux/listen1 -t 'tcp!*!7788' /bin/rc -c 'rfork en
+t=`{read}
+if(~ $t $KHT){
+	KHT=()
+	t=()
+	cd /
+	echo KHX1
+	exec /bin/ape/sh >[2=1]
+}' </dev/null >/dev/null >[2=1] &

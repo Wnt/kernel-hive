@@ -251,7 +251,7 @@ emit ninefront \
   --warpd-addr 127.0.0.1:57793 --audio on --audio-dev hda --input-dev ps2 \
   --mem 1024 --smp 2 --machine pc-q35-11.0 --cpu host --vga std --fps 60 \
   --boot c --extra \
-  "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777 -device virtio-net-pci,netdev=n0" \
+  "-drive file=/data/gallery-guests/9front/9front-11554.amd64.qcow2,if=none,id=hd0,format=qcow2 -device ide-hd,drive=hd0,bus=ide.0 -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:57793-:7777,hostfwd=tcp:127.0.0.1:17704-:7788 -device virtio-net-pci,netdev=n0" \
   --loadvm-launch /data/gallery-guests/9front/9front-11554.amd64.qcow2
 
 # ---------------------------------------------------------------------------

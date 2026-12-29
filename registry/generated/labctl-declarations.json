@@ -173,14 +173,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54101,
-      "notes": "Exec: not built yet: an init service with toybox nc and kh-exec behind a hostfwd, first run on a clone on labhost. Use 'labctl sh' (blind) and the framebuffer."
+      "notes": "exec = serial_sh: a root sh on ttyS0 (serial.sock in the station directory), in the checkpoint only; the guest has no network on purpose (scripts/build-guests/android-exec/enable-exec.sh)."
     },
     "apple2": {
       "dir": "/data/vms/streamhost/stations/apple2",
@@ -1449,16 +1449,16 @@
       "warpd_port": 57793,
       "warpd_addr": "127.0.0.1:57793",
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 17704,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "sh_tcp",
+      "exec_user": "glenda",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54096,
-      "notes": "warpd agent on host port 57793 (guest :7777); fire-and-forget pointer, NOT an exec channel; Exec: not built yet: aux/listen1 with kh-exec in APE sh behind a second hostfwd, first run on a clone. rc returns text as its status, so APE sh runs the command. Use 'labctl sh' (blind) and the framebuffer."
+      "notes": "warpd agent on host port 57793 (guest :7777); fire-and-forget pointer, not an exec channel. exec = sh_tcp on 127.0.0.1:17704 (guest :7788) as glenda, the host owner: aux/listen1 with /bin/ape/sh, in the checkpoint only (docs/guests/ninefront.md). The POSIX tools are in /bin/ape."
     },
     "nokia9300": {
       "dir": "/data/vms/streamhost/stations/nokia9300",
