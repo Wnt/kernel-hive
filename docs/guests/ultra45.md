@@ -35,8 +35,10 @@ same work from the same checkpoint, single runs on a busy host:
 | `digest` of two libraries | 3.6 | 2.1 |
 | `find` over 6453 files | 5.4 | 2.3 |
 | a Perl loop | 8.2 | 3.7 |
-| StarOffice, double click to the document window | 108 (110 s by the clock) | 66 (67 s) |
-| Terminal, double click to the window | 20 (22 s) | 14 (15 s) |
+| Terminal, double click to the window | 20 (22 s by the clock) | 14 (15 s) |
+
+StarOffice, from the double click until the document is drawn, by the clock, two runs each on the final checkpoint: 111 and 95 s on build 5, 60 and 56 s
+on build 8. Its empty window frame appears 4 to 8 s before that, so a window is not yet a program one can write in.
 
 Solid fills and screen copies of the Rage Pro go a row at a time. 1500 random ones gave the same video memory in both builds.
 
