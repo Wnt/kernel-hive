@@ -24,11 +24,14 @@ WAIT=5 type_text 'exec /bin/sh\n'
 type_text 'unset HISTFILE; id; grep tty0 /etc/inittab; ls -l /dev/tty0 /dev/modem\n'
 shot found
 # cat and ctrl-d, not sed's q: this sed reads ahead and eats the next command.
-type_text 'cat >/etc/kh-serial\n#!/bin/sh\nstty sane 9600 cs8 clocal -echo intr "^c" </dev/tty0\nPATH=/bin:/usr/bin:/etc:/usr/ucb HOME=/ PS1= PS2=\nexport PATH HOME PS1 PS2\nexec /bin/sh -i </dev/tty0 >/dev/tty0 2>&1\n'
+# init opens the port and it stays open: the last close resets it to a raw line, which
+# gives the shell its input four characters at a time and knows no Control-C. The
+# script does not open it itself: this sh would read the rest of the script from there.
+type_text 'cat >/etc/kh-serial\nstty sane 9600 cs8 -parenb -istrip clocal -echo intr "^c"\nPATH=/bin:/usr/bin:/etc:/usr/ucb HOME=/ PS1= PS2=\nexport PATH HOME PS1 PS2\nexec /bin/sh -i\n'
 keys ctrl-d
 type_text 'chmod 700 /etc/kh-serial; cp /etc/inittab /etc/inittab.kh; ls -l /etc/inittab*\n'
 # The stock getty line for tty0 is off; the port is ours alone.
-type_text 'test -s /etc/inittab.kh && echo "kh:2:respawn:/etc/kh-serial" >>/etc/inittab\n'
+type_text 'test -s /etc/inittab.kh && echo "kh:2:respawn:/bin/sh /etc/kh-serial </dev/tty0 >/dev/tty0 2>&1" >>/etc/inittab\n'
 WAIT=8 type_text 'telinit q; tail -3 /etc/inittab; ps -ef | grep kh-; sync\n'
 shot installed
 WAIT="${CLOSE_WAIT:-6}" keys meta_l-w

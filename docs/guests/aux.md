@@ -176,8 +176,8 @@ modem port. `scripts/build-guests/aux/enable-exec.sh` puts it in, on a clone, fr
 closes again; the inittab from before is `/etc/inittab.kh`.
 
 - This `sed` reads ahead: `sed '/END/q'` at the terminal eats the commands typed after it. Use `cat` and Control-D.
-- After a pause the guest loses characters of a long line for a few seconds. `serialsh.py` waits until two long
-  lines have come through whole.
+- init opens the port (the redirections are in the inittab line) and it stays open. The last close resets it to a raw
+  line: the shell then gets its input four characters at a time, and Control-C does nothing.
 
 ## Rollback
 
