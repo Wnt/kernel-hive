@@ -72,12 +72,9 @@ What that bought, and what it cost:
 **The start page — deliberately pointed back into the corpus.** IE 4.01 setup
 repoints the home page at its own `www.microsoft.com/IE/IE401/DOWNLOAD/...`
 page, which is **not** archived, so it lands on the museum's *Not in the
-Museum's Internet* miss. It was set back to **`http://home.microsoft.com/`**,
-which **is** in the corpus (300 pages) and renders as the January 27 1998
-*Microsoft Internet Start* — headlines, Lycos search box, Dow/Nasdaq quotes, and
-a banner reading *"Internet Explorer 4.0 Is Here"*. So the browser's own **Home**
-button lands on a real archived page with nothing else configured, and the page
-happens to advertise the very browser now rendering it. The value lives in
+Museum's Internet* miss. It now opens
+**`http://www.microsoft.com/misc/mstw/`**, "Microsoft This Week!" of 4 February
+1999, which the corpus has with every picture ([`START-PAGES.md`](START-PAGES.md)). The value lives in
 `HKCU\...\Internet Explorer\Main\Start Page` (`USER.DAT`), so it survives a
 cold boot.
 
@@ -195,7 +192,7 @@ L2 and never touches these chains.
   ESTAB connection to `10.99.0.13:7777`;
 - `labctl exec win95 "ver"` → `Windows 95. [Version 4.00.1111]`;
 - a **click sent over the bridge** lands on **Internet Explorer**, and **IE 4.01
-  renders `home.microsoft.com` from the corpus**.
+  renders its start page from the corpus**.
 
 ## Golden lineage & rollback (FULL paths)
 

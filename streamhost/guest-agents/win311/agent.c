@@ -31,6 +31,7 @@ void WINAPI mouse_event( UINT, UINT, UINT, UINT, DWORD );
 static int   gCom = -1;          /* comm device id */
 static char  gLine[256];         /* current line accumulator */
 static int   gLen = 0;
+static DWORD gAwake = 0;         /* do not let Windows idle before this tick */
 static int   gScrW = 640;        /* screen size (queried at startup) */
 static int   gScrH = 480;
 
@@ -171,6 +172,12 @@ static void apply( char *s )
     }
 }
 
+/* An empty line means "stay awake": the museum's telephone exchange sends one
+ * every 20 ms while a fax call is up. Idle Windows halts the CPU here, and the
+ * interrupt of a byte alone does not always give the other programs a turn: the
+ * fax driver then left its modem unread for up to 10 s and lost the call. */
+#define AWAKE_MS 2000
+
 /* Drain whatever bytes are waiting on COM1 and dispatch complete lines. */
 static void drain( void )
 {
@@ -185,6 +192,7 @@ static void drain( void )
             c = buf[i];
             if( c == '\n' || c == '\r' ) {
                 if( gLen > 0 ) { gLine[gLen] = 0; apply( gLine ); gLen = 0; }
+                else if( c == '\n' ) gAwake = GetTickCount() + AWAKE_MS;
             } else if( gLen < (int)sizeof(gLine) - 1 ) {
                 gLine[gLen++] = c;
             }
@@ -260,7 +268,15 @@ int PASCAL WinMain( HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmdln, int show )
     SetTimer( hwnd, 1, 55, NULL );               /* fallback drain */
     drain();
 
-    while( GetMessage( &msg, NULL, 0, 0 ) ) {
+    for( ;; ) {
+        /* PeekMessage gives every other program its turn, and Windows no idle time */
+        if( gAwake != 0 ) {
+            if( !PeekMessage( &msg, NULL, 0, 0, PM_REMOVE ) ) {
+                if( (LONG)( GetTickCount() - gAwake ) > 0 ) gAwake = 0;
+                continue;
+            }
+            if( msg.message == WM_QUIT ) break;
+        } else if( !GetMessage( &msg, NULL, 0, 0 ) ) break;
         TranslateMessage( &msg );
         DispatchMessage( &msg );
     }

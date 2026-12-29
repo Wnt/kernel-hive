@@ -1,7 +1,7 @@
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
 Set env = sh.Environment("PROCESS")
-home = "http://home.microsoft.com/"
+home = "http://www.microsoft.com/misc/mstw/"
 prof = env("USERPROFILE")
 allu = env("ALLUSERSPROFILE")
 q = Chr(34)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "win2008",
-  "era_year": 2008,
+  "era_year": 2002,
   "stationDir": "win2008",
   "lifecycle": "production",
   "enabled": true,
@@ -191,13 +191,13 @@
     "archetypeId": "beige-tower-crt",
     "transport": "streamhost",
     "accentColor": "#3f7f9f",
-    "eraLabel": "2008 · HP Integrity rx2660 · Windows Server 2008",
+    "eraLabel": "2002 · HP Workstation zx6000 · Windows Server 2008",
     "pointerRel": false
   },
   "museum": {
     "id": "win2008",
-    "displayName": "HP Integrity rx2660",
-    "year": 2008,
+    "displayName": "HP Workstation zx6000",
+    "year": 2002,
     "lineage": "Windows NT 6.0",
     "arch": "Itanium 2, 64-bit",
     "ramMB": 2048,
@@ -214,7 +214,7 @@
       "Calculator",
       "WordPad"
     ],
-    "blurb": "A Windows server with an Itanium processor, which HP paid Intel to go on making. You can draw in its Paint, or do sums on a calculator made for the Itanium.",
+    "blurb": "A workstation for 3D work, with an Itanium processor. HP stopped selling it after two years. You can draw in its Paint.",
     "notes": "You are signed in as the administrator, who may change anything. A reset undoes it. Nothing here reaches the real internet."
   },
   "emulator": {

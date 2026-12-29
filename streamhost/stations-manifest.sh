@@ -313,7 +313,8 @@ emit winxp \
 # ---------------------------------------------------------------------------
 
 # win311 (VMID 90) — Windows 3.11, sb16, two golden qcow2 disks (tile-local,
-#   NO -snapshot; savevm/loadvm 'golden' persists). VERBATIM LAUNCHER.
+#   NO -snapshot; savevm/loadvm 'golden' persists). VERBATIM LAUNCHER. KVM since
+#   2026-12-29; WIN386.EXE on C: is patched for it (docs/guests/win9x.md).
 # POINTER=abs: machine 'pc' has QEMU's VMware mouse (vmport), and the guest runs
 # our own mouse driver for it, khmouse.drv (guest-agents/win311/khmouse), which
 # reports from the PS/2 mouse's interrupt. The serial agent it replaced moved the

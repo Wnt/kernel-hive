@@ -340,8 +340,8 @@ the **fleet resolution target was raised 1024×768 → 1920×1200** (packed-VBEM
   `-vga std` renders it full-frame; the mode persists across reboot.
 - **Checkpoint scene** (`streamhost/stations/winxp/golden-bake.sh`, resetMode=loadvm):
   station-local `winxp-golden.qcow2` (copy of the pristine `WinXPpro/winxp.qcow2`) with
-  an internal `savevm golden` checkpoint. **Internet Explorer 8 maximised on the retronet
-  corpus page `http://home.microsoft.com/`** ("Microsoft Internet Start"), with an Internet
+  an internal `savevm golden` checkpoint. **Internet Explorer 8 on the retronet
+  corpus page `http://www.microsoft.com/misc/mstw/`** ("Microsoft This Week!"), with an Internet
   Explorer shortcut on the Bliss desktop behind it; screensaver OFF, powercfg "Always On" + timeouts 0,
   tray clock hidden (`HideClock=1`), caret quieted (`CursorBlinkRate=2000000000`),
   Security Center (`wscsvc`) + Automatic Updates (`wuauserv`) disabled. **Two

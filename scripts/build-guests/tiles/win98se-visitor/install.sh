@@ -40,7 +40,7 @@ import re
 import sys
 
 d = sys.argv[1] + "/"
-HOME = "http://home.microsoft.com/"
+HOME = "http://www.microsoft.com/misc/mstw/"
 
 
 def write(name, text):

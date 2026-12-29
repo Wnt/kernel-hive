@@ -83,6 +83,14 @@ bytes of a page are the sender's own.
   minutes from the printer to the DataRover (2026-12-29). `fax delivered` on such a line means that the other
   line has it; the machine has it when its own call ends.
 - **XOFF is a pause, five seconds at most**, and never page data.
+- **A machine that is too fast is stopped, in the way it asked for.** Without a word from it the exchange
+  just stops reading its serial port. Microsoft At Work Fax (`win311`) asks for XON and XOFF with `AT\Q1` and `AT&K4`,
+  takes a port that does not move for a dead modem, and breaks the page off after two seconds: from 28 to
+  29 December 2026 it could not send. It now gets the XOFF it asked for.
+- **A page nobody finishes ends after five seconds without data**, with `ERROR`, as T.31 says. A machine that is put back
+  to its start in the middle of a page leaves its modem waiting for the rest, and nothing closes the serial
+  port: the machine had no modem until its station was restarted. A modem whose far end has hung up goes on
+  the hook by itself after ten seconds.
 - **The phone wakes a paused station, and nothing disturbs a call.** While a call is up, and
   90 s after, the exchange holds the wake lease of the machines in it, the printer's too. So none
   is put to sleep or back to its start state, and a fleet rollout leaves it for later. After an
@@ -93,7 +101,8 @@ bytes of a page are the sender's own.
   serial port only when something else wakes it, and its fax program then misses the
   answers of its own modem. Its line has `wake` in `exchange.json`: a second socket on the
   pointer agent's port (a QEMU `hub`), where the exchange writes a line feed every 20 ms
-  during a call and 30 s after the last modem command. The agent ignores an empty line.
+  during a call and 30 s after the last modem command. The agent takes an empty line as
+  "stay awake" and gives Windows no idle time for two seconds.
 - **A machine that waits for calls needs its modem as it left it.** The nine UNIX machines'
   checkpoints were saved with `efax` waiting, after its modem commands. `left_as` in
   `exchange.json` is that modem's state, given to the line when the exchange itself starts;

@@ -8,8 +8,8 @@ import type { DemoState } from './useDemoProgram';
 // ---------------------------------------------------------------------------
 //  StageMenu — the exhibit's ONLY chrome: the back escape alone in the stage's
 //  top-left corner, and the info + hamburger buttons in the top-right. There is
-//  no top bar; the picture runs edge to edge and nothing sits between the
-//  visitor and the guest until they ask for it.
+//  no top bar, and the buttons never lie on the picture: where its own bars are
+//  too narrow for them, it gives way (roomFor.ts).
 //
 //  THE TWO THINGS A VISITOR REACHES FOR MOST — what am I looking at, and how do
 //  I get out — sit outside the hamburger rather than inside it, one tap instead
@@ -99,13 +99,13 @@ export function StageMenu({
 
   return (
     <>
-      <DockedControl order={1} corner={S.backWrap}>
+      <DockedControl order={1} corner={S.backWrap} name="back">
         <button style={S.menuBtn} onClick={run(exit)} title="Back to the gallery" aria-label="Back to the gallery">
           ←
         </button>
       </DockedControl>
 
-      <DockedControl order={2} corner={S.menuWrap} elRef={wrapRef}>
+      <DockedControl order={2} corner={S.menuWrap} name="menu" elRef={wrapRef}>
       {posterAvailable && onOpenPoster && (
         <button
           style={S.menuBtn}
@@ -128,7 +128,7 @@ export function StageMenu({
       </button>
 
       {open && (
-        <div style={S.menuPanel} role="menu">
+        <div className="sv-menu-panel" style={S.menuPanel} role="menu">
           <div style={S.menuHead}>
             <span style={{ ...S.dot, background: dotColor, color: dotColor, flex: '0 0 auto' }} />
             <span style={S.menuHeadText}>{statusLabel}</span>

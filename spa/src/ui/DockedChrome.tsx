@@ -25,6 +25,7 @@ export function DockedControl({
   corner,
   elRef,
   touchBadge = false,
+  name,
   children,
 }: {
   /** Reading order in the docked control row. */
@@ -35,6 +36,8 @@ export function DockedControl({
   /** Gone while the film of the boot plays, whose own buttons are in the same place (styles.ts).
    *  All of it: this wrapper takes taps too. */
   touchBadge?: boolean;
+  /** What PictureRoom finds the page's own corner buttons by. */
+  name?: 'back' | 'menu';
   children: ReactNode;
 }) {
   const dock = useChromeDock();
@@ -44,6 +47,7 @@ export function DockedControl({
       ref={elRef}
       style={into ? dockItem(order) : corner}
       data-touch-badge={touchBadge ? '' : undefined}
+      data-chrome={name}
       onPointerDown={swallow}
       onPointerUp={swallow}
       onPointerMove={swallow}

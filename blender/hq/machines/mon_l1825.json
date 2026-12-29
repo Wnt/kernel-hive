@@ -1,0 +1,205 @@
+{
+ "name": "HP L1825 display",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    -0.5,
+    0.5,
+    0.95
+   ],
+   [
+    0,
+    0.22,
+    -0.05
+   ],
+   32,
+   1400,
+   1100
+  ],
+  "ref_edesta": [
+   [
+    0,
+    0.25,
+    2.6
+   ],
+   [
+    0,
+    0.21,
+    0
+   ],
+   11.5,
+   1100,
+   1300
+  ],
+  "ref_takaa": [
+   [
+    0,
+    0.25,
+    -2.7
+   ],
+   [
+    0,
+    0.21,
+    0
+   ],
+   11.5,
+   1100,
+   1300
+  ],
+  "ref_kylki": [
+   [
+    2.8,
+    0.25,
+    -0.09
+   ],
+   [
+    0,
+    0.21,
+    -0.09
+   ],
+   11,
+   1100,
+   1300
+  ],
+  "takaa": [
+   [
+    0.5,
+    0.45,
+    -0.95
+   ],
+   [
+    0,
+    0.22,
+    -0.05
+   ],
+   32,
+   1400,
+   1100
+  ],
+  "napit": [
+   [
+    0.03,
+    0.13,
+    0.36
+   ],
+   [
+    0.03,
+    0.105,
+    0
+   ],
+   36,
+   1600,
+   700
+  ],
+  "liitannat": [
+   [
+    -0.04,
+    -0.02,
+    -0.36
+   ],
+   [
+    -0.04,
+    0.2,
+    -0.06
+   ],
+   40,
+   1500,
+   1000
+  ]
+ },
+ "page": {
+  "maker_year": "HP, 2003",
+  "intro": "HP's 18.1-inch flat panel with a silver front, one of the displays HP offered for the zx6000 workstation.",
+  "dims": [
+   [
+    "Picture",
+    "359.0 x 287.2 mm, 1280 x 1024 pixels"
+   ],
+   [
+    "Size",
+    "Head 396 x 337 mm, scaled from straight-on photographs of a real one"
+   ],
+   [
+    "Estimates",
+    "Height on the column, depth of the recess with the sockets, colours of the lamp"
+   ],
+   [
+    "Left out",
+    "Serial number, the dealer's stickers, cords"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.5,
+     0.5,
+     0.95
+    ],
+    [
+     0,
+     0.22,
+     -0.05
+    ],
+    32
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.25,
+     2.6
+    ],
+    [
+     0,
+     0.21,
+     0
+    ],
+    11.5
+   ],
+   [
+    "Rear",
+    [
+     0.5,
+     0.45,
+     -0.95
+    ],
+    [
+     0,
+     0.22,
+     -0.05
+    ],
+    32
+   ],
+   [
+    "Buttons",
+    [
+     0.03,
+     0.13,
+     0.36
+    ],
+    [
+     0.03,
+     0.105,
+     0
+    ],
+    36
+   ],
+   [
+    "Sockets",
+    [
+     -0.04,
+     -0.02,
+     -0.36
+    ],
+    [
+     -0.04,
+     0.2,
+     -0.06
+    ],
+    40
+   ]
+  ]
+ }
+}

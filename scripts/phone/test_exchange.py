@@ -29,7 +29,7 @@ class FakeModem:
     def __init__(self, number=""):
         self.number, self.now, self.log = number, 0, []
         self.mode, self.wait, self.call, self.offhook = "cmd", None, None, False
-        self.out, self._cmds, self.events = [], [], []
+        self.out, self._cmds, self.events, self._out = [], [], [], bytearray()
         self.s, self.rings = [0] * 16, 0
         self.stats = {"frames_in": 0}
         self.got, self.typed = bytearray(), bytearray()

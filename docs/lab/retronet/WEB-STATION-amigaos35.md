@@ -1,7 +1,7 @@
 # amigaos35 on the retronet web plane
 
 **LIVE 2026-08-25.** The AmigaOS 3.5 station browses the corpus seamlessly with
-its OS-bundled **AWeb II 3.3 SE**; home page `http://www.amiga.de/` (the real
+its OS-bundled **AWeb II 3.3 SE**; home page `http://www.amiga.de/amigaos35/` (the real
 1999 Haage & Partner-era portal, mirrored in the corpus). Web plane only — no
 ICQ (AmigaOS OSCAR clients are a possible future add; no roster row exists).
 
@@ -45,7 +45,7 @@ Two firsts, both structural:
 | Default route | none — the netns has only the link route; the emulated OS cannot add one |
 | DNS | `/etc/netns/rn-amigaos35/resolv.conf` → 10.99.0.2 (bind-mounted by `ip netns exec`) |
 | Seamless web | yes — AWeb sends `Host:`, no proxy configured |
-| Browser | AWeb II 3.3 SE (on the OS 3.5 CD; `Internet/AWeb`), desktop icon `AWeb-II`, home `http://www.amiga.de/` |
+| Browser | AWeb II 3.3 SE (on the OS 3.5 CD; `Internet/AWeb`), desktop icon `AWeb-II`, home `http://www.amiga.de/amigaos35/` |
 | Golden | `disk/amigaos35-system.hdf.golden` alone (no statefile) — cold-boot reset |
 | Guard | `AMIGAOS35RN-IN` at INPUT 1, scoped to 10.99.0.26; per-interface suffix rule for rigs |
 | Exec | none (no exec channel on this station) |
@@ -70,7 +70,7 @@ default route.
 
 Production streamhost instance (under `streamhost@amigaos35`, inside the
 cage): cold boot → curated desktop → double-click `AWeb-II` → AWeb II loads
-`http://www.amiga.de/` from the corpus — boing balls, language flags, the
+`http://www.amiga.de/` from the corpus (the start page until 2026-12-29) — boing balls, language flags, the
 "AMIGA OS3.5" banner — on the framebuffer. Also proven during bring-up:
 `http://search.retronet/` renders (era-press HTML 3.2), and the first
 corpus-miss browse journals into the crawl demand queue like every station.

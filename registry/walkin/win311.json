@@ -15,7 +15,7 @@
     "discardOnKill": true
   },
   "launcher": "streamhost/stations/win311/qemu-streamhost.sh",
-  "binary": "/opt/qemu-museum-6/bin/qemu-system-x86_64",
+  "binary": "/opt/qemu-museum-9/bin/qemu-system-x86_64",
   "overrides": {
     "netdev": {
       "type": "tap",
@@ -39,7 +39,7 @@
     "-device sb16,audiodev=snd0",
     "-machine pc-i440fx-11.0",
     "-cpu pentium",
-    "-accel tcg",
+    "-accel kvm,lenient-msrs=on",
     "-vga std",
     "-m 64"
   ]

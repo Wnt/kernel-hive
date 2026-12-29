@@ -3,9 +3,8 @@
 **Status: LIVE.** `winxp` reaches the retronet web over a **real bridged NIC** on
 `vmbr-rn`, on **DHCP** with a **unique MAC**, and browses the period corpus in
 **Internet Explorer 8** with **no proxy configured**. Open the station and the
-golden scene is already IE, maximised, rendering
-`http://home.microsoft.com/` — "Microsoft Internet Start", the canonical era
-start page — served from the museum's corpus. An **Internet Explorer** shortcut
+golden scene is already IE, rendering
+`http://www.microsoft.com/misc/mstw/`, "Microsoft This Week!" of 4 February 1999, served from the museum's corpus. An **Internet Explorer** shortcut
 sits on the desktop behind it, so a visitor who closes the browser can get it
 back with one obvious double-click.
 
@@ -28,7 +27,7 @@ remains the authority on the bridge itself.
 | Tap | `winxprn0`, persistent, enslaved to `vmbr-rn`, created + guarded by `streamhost/stations/winxp/rn-tapnet.sh up` from the launcher on EVERY start (chain `WINXPRN-IN`, scoped to the guest IP) |
 | Guest IP | **DHCP** — `retronet-dhcp` reserves `RN_WINXP_MAC → 10.99.0.18/24`, DNS `10.99.0.2`, **and NO default gateway** (containment stays Lock 1: no default route) |
 | Seamless web | DNS = `10.99.0.2` (via DHCP) + **no IE proxy** → type any URL: the name resolves to the gateway and its `:80` origin serves the corpus. `ProxyEnable=0`, no `ProxyServer` |
-| Browser | **Internet Explorer 8** (`8.0.6001.18702`). Home page `http://home.microsoft.com/`; first-run wizard permanently suppressed |
+| Browser | **Internet Explorer 8** (`8.0.6001.18702`). Home page `http://www.microsoft.com/misc/mstw/`; first-run wizard permanently suppressed |
 | Desktop icon | `%USERPROFILE%\Desktop\Internet Explorer.lnk`, a copy of the stock Start-menu shortcut |
 | Exec | `labctl exec winxp "<cmd>"`, see [below](#the-exec-channel). The GUI is driven with the framebuffer + `labctl key`/`type` + the station's own `drive.py` (absolute pointer) |
 | Launcher | `streamhost/stations/winxp/qemu-streamhost.sh` (KVM, `-cpu host`, `-machine pc-i440fx-11.0`, std-VGA 1920×1200, AC97 audio, usb-tablet → absolute pointer) |
@@ -51,7 +50,7 @@ machine-wide:
 
 ```
 HKCU\...\Internet Settings          ProxyEnable = 0        (seamless web; no proxy)
-HKCU\...\Internet Explorer\Main     Start Page  = http://home.microsoft.com/
+HKCU\...\Internet Explorer\Main     Start Page  = http://www.microsoft.com/misc/mstw/
 HKCU\...\Internet Explorer\Main     RunOnceComplete = 1    (kill the first-run wizard)
 HKCU\...\Internet Explorer\Main     RunOnceHasShown = 1
 HKLM\...\Internet Explorer\Main     DisableFirstRunCustomize = 1
@@ -60,8 +59,9 @@ HKLM\...\Internet Explorer\Main     DisableFirstRunCustomize = 1
 The stock home page was `http://go.microsoft.com/fwlink/?LinkId=69157`, which
 resolves to the gateway like everything else and lands on the period *"Not in
 the Museum's Internet"* 404 — authentic, but a poor first impression.
-`home.microsoft.com` is **in the corpus** (a 30 KB real capture) and is the era's
-own IE start page, so it is the right first thing a visitor sees.
+The page chosen instead is **in the corpus** with all 19 pictures
+([`START-PAGES.md`](START-PAGES.md)); `home.microsoft.com`, used until 2026-12-29,
+lacks 18.
 
 **The first-run wizard must be suppressed, not dismissed.** Its "Ask me later"
 button opens a second tab and the wizard returns on the next launch — which,
@@ -106,7 +106,7 @@ keeps the no-WAN posture. Proven from inside the guest on the new-MAC lease:
 | From the guest to… | Result | Lock |
 |---|---|---|
 | CT `10.99.0.2` (the `:80` corpus origin) | **Reply**, TTL 64, 0 % loss | intra-bridge L2 (the point) |
-| `cnn.com`, `home.microsoft.com` → `10.99.0.2` | **Resolves + renders** | DNS hijack (retronet-dns), no proxy |
+| `cnn.com`, `www.microsoft.com` → `10.99.0.2` | **Resolves + renders** | DNS hijack (retronet-dns), no proxy |
 | labhost bridge `10.99.0.1` | **Request timed out** | the `WINXPRN-IN` guard chain |
 | internet `1.1.1.1` (by IP) | **Destination host unreachable** | no default route (Lock 1) |
 
@@ -119,10 +119,9 @@ L2 and never touches these chains — the retronet reaching the retronet.
 
 ## Golden lineage & rollback (FULL paths)
 
-- **LIVE golden:** internal snapshot **`golden`** (ID 1, ~234 MiB, 2026-08-23
-  12:48) in `/data/vms/streamhost/stations/winxp/winxp-golden.qcow2`.
-  **Tap-native + DHCP + the unique MAC**, captured with **IE8 maximised on
-  `home.microsoft.com`** and the desktop shortcut in place. `labctl reset winxp`
+- **LIVE golden:** internal snapshot **`golden`** (2026-12-29) in `/data/vms/streamhost/stations/winxp/winxp-golden.qcow2`.
+  **Tap-native + DHCP + the unique MAC**, captured with **IE8 on
+  `www.microsoft.com/misc/mstw/`** and the desktop shortcut in place. `labctl reset winxp`
   = `loadvm golden`.
 - **Full-disk byte-copy backup of the pre-retronet golden** (QEMU stopped,
   SHA256-verified):
