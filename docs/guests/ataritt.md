@@ -41,4 +41,4 @@ commands only: no browser, ICQ client or print queue is in the checkpoint yet, s
 
 ## Measured
 
-In a Linux container on the development Mac, 2026-12-29, three times ten seconds each: 40 % of a core idle without the patch, 1.4 to 1.9 % with it. On labhost the checkpoint from the Mac loads and answers on the tap.
+On labhost in the museum network with /opt/qemu-museum-6, one core and nice 19, 2026-12-29: restore, three of three pointer targets exact, pointer 25 to 93 ms on the screen, idle 10 % of a core. In a Linux container on the development Mac: 40 % idle before the emulator was corrected, 1.4 to 1.9 % after.

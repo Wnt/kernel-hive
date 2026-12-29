@@ -138,6 +138,11 @@ control socket (`bell`: path, port, field).
 - **A gap in the sound costs the page.** The emulator waits up to a second for each word of the
   exchange (`mame-datarover-phone-wait.patch`). With the driver's own 50 ms the modem heard silence
   whenever the server was busy, and the calls broke at a different point each time.
+- **Its connection outlives a restart of `kh-phone`.** The emulator accepts one only when the machine uses
+  its telephone, and two can wait: after two restarts nobody phoned between, a third connection was
+  refused and nobody could fax the machine (2026-12-29). `door.py` therefore leaves the connection with
+  systemd (`FileDescriptorStoreMax=` in the unit). `systemctl stop` gives it up, `restart` does not. If the log has
+  no `serial-open` for `datarover` after a start, restart that station while `kh-viewers` says `free`.
 - Two sounds never overlap: a signal waits for the one before it, and 75 ms.
 
 ```json
@@ -185,6 +190,7 @@ retries and the same `FAX DROPPED`.
 | (408) 555-0115 | `slackware`, COM2 | efax, with `fax-ask` in a terminal window |
 | (408) 555-0130 | `openbsd` | efax, with `fax-ask` in a terminal window |
 | (408) 555-0196 | `nt4` | WinFax PRO 10 |
+| (408) 555-0105 | `g5` | Mac OS X's own fax: Fax PDF in every Print window |
 | (408) 555-0106 | `freedos` | BGFAX 1.70, in the menu under F |
 | (408) 555-0184 | `datarover` | Magic Cap's own fax, over a line of sound |
 | none | `nokia9300` | the phone's own fax, which only calls out: Documents, Send, Via fax |

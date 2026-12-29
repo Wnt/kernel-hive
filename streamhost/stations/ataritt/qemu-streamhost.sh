@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Launch station 'ataritt' (slot 156): Atari TT030 with Atari System V. Kill only by pidfile.
 #
-# The emulator is /opt/qemu-museum-4, docs/lab/MUSEUM-QEMU.md: machine ataritt, a 68030 in TCG.
+# The emulator is /opt/qemu-museum-6, docs/lab/MUSEUM-QEMU.md: machine ataritt, a 68030 in TCG.
 # docs/guests/ataritt.md
 #
 # COLD BOOT: Atari's boot loader and the kernel time their delay loops with an 8-bit counter. On a
@@ -20,7 +20,7 @@
 set -e
 D=/data/vms/streamhost/stations/ataritt
 A=/data/vms/streamhost/assets/ataritt
-Q=/opt/qemu-museum-4
+Q=/opt/qemu-museum-6
 DISK=$D/disk.qcow2 # overlay on the base disk in $A
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

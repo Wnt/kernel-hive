@@ -1,11 +1,12 @@
 import { APOLLO } from './apolloBoard';
 import { A1000, A3000, A500 } from './amigaBoards';
 import { APPLE_IIE, APPLE_IIE_F2, APPLE_IIGS } from './appleBoards';
-import { ATARI_800XL, ATARI_ST } from './atariBoards';
+import { ATARI_800XL, ATARI_ST, ATARI_TT } from './atariBoards';
 import type { Board } from './boardTypes';
 import { ARCHIMEDES, BBC, CPC, DRAGON, ORIC } from './britishBoards';
-import { BEBOX, COMPAQ_386, COMPAQ_INTERNET, COMPAQ_RT101, HP_KU0316, K380, KB216, KB7953, MODEL_F, QUIETKEY_LIGHT, THINKPAD } from './morePcBoards';
+import { BEBOX, COMPAQ_386, COMPAQ_INTERNET, COMPAQ_RT101, HP_KU0316, ICL, K380, KB216, KB7953, MODEL_F, PRIUS, QUIETKEY_LIGHT, THINKPAD } from './morePcBoards';
 import { COMPAQ, GATEWAY, MODEL_M, QUIETKEY } from './pcBoards';
+import { HP_ITF } from './hilBoard';
 import { CDC6600, DIALOGUE_80, SOROBAN, TELETYPE_33, TRS80, VT340 } from './firstBoards';
 import { APPLE_ALUMINIUM, APPLE_WHITE } from './laterMacBoards';
 import { C128, C64, PLUS4, VIC20 } from './commodoreBoards';
@@ -31,7 +32,9 @@ const STATIONS: [Board, string[]][] = [
   [COMPAQ_386, ['xenix', 'linux012', 'os213']],
   [COMPAQ_RT101, ['nt351', 'palmpc']],
   [COMPAQ_INTERNET, ['win98se']],
-  [BEBOX, ['beos']],
+  [BEBOX, ['bebox']],
+  [PRIUS, ['beos']],
+  [ICL, ['drsnx']],
   [MODEL_F, ['vision', 'msdoswin1', 'bootos']],
   [THINKPAD, ['ninefront', 'openbsd']],
   [K380, ['haiku', 'ravynos', 'olo', 'win11']],
@@ -47,6 +50,7 @@ const STATIONS: [Board, string[]][] = [
   [A1000, ['a1000']],
   [A3000, ['a3000', 'amix']],
   [ATARI_ST, ['atarist']],
+  [ATARI_TT, ['ataritt']],
   [ATARI_800XL, ['atari800xl']],
   [APPLE_IIE, ['apple2e']],
   [APPLE_IIE_F2, ['apple2']],
@@ -76,6 +80,7 @@ const STATIONS: [Board, string[]][] = [
   [APPLE_WHITE, ['g5']],
   [APPLE_ALUMINIUM, ['xserve']],
   [HP_ENHANCED, ['hpuxvue', 'c3700']],
+  [HP_ITF, ['hp370']],
   [SGI_AT101, ['irix', 'indigo2']],
   [SGI_INDY, ['indyr4400']],
   [SGI_GRANITE, ['o2', 'octane', 'onyx2']],

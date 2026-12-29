@@ -9,7 +9,7 @@ IRIX 5 and the Indigo Magic Desktop. It runs SGI's own Elan demos in DemoBook, N
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
 - Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
-- Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-cross.sh`; Wnt/iris 15c8429f or later
+- Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-cross.sh`; Wnt/iris cf3d285a or later
 - Login: `demos` without a password, logged in when the golden is made. `root` and `guest` have none either
 - State: open since 28 December 2026, `/os/indigo2`
 - Speed on labhost: 12 to 14 frames a second in moving 3D demos on two cores; the first run of each demo is slower, while its code is compiled
@@ -45,6 +45,13 @@ repo: it holds SGI's software and the station's ICQ password. Made on the develo
 4. A clean shutdown, and the disk is copied with nothing running.
 
 `4DWm*interactivePlacement: false` lets windows open by themselves; the default waits for a click for each one.
+
+## The start view
+
+DemoBook, the console and ICQ as before, a PostScript clock (`xdpsclock`), and the sharks of `atlantis` as a screen saver after four minutes. `scripts/sgi/start-view.sh indigo2 1` makes it on
+the restored golden. It is on the overlay in the snapshot, not on the disk: a cold boot has the old desktop. The SGI stations have
+start views of their own, so that they do not look alike. Log out of the serial console before the `SAVEST`, and empty the ARP table
+(`arp -d`), or the machine looks for its neighbours at old addresses after every reset.
 
 ## Baking the golden
 

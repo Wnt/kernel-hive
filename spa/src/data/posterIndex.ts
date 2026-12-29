@@ -453,6 +453,9 @@ const POSTER_INDEX = {
   "win2000": {
     "hero": "/posters/win2000/desktop.webp"
   },
+  "win2008": {
+    "hero": "/posters/win2008/desktop.webp"
+  },
   "win311": {
     "hero": "/posters/win311/desktop.webp"
   },

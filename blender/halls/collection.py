@@ -13,7 +13,9 @@ from rooms import room_of, year_of
 # of its year, as the parts of an installation that stand together.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
 # Hidden stations that have their place already: the page leaves them out until they are listed.
-COMING: set[str] = set()
+COMING: set[str] = {"drsnx", "ataritt", "hp370", "bebox", "win2008"}
+# The same for stations that the registry does not have yet: id -> name and year.
+RESERVED: dict[str, tuple[str, int]] = {}
 # The same metres as "behind", for a machine with a station.
 BEHIND = {"onyx2": 0.6}
 REGISTRY = Path(__file__).resolve().parents[2] / "scripts/stations-registry.py"
@@ -125,6 +127,8 @@ def lineup():
     listed = [entry for entry in manifest["entries"] if entry.get("listed") is not False and entry["transport"] != "showcase"]
     # With the order they will have once they are listed: nothing may move then.
     listed += [entry for entry in manifest["entries"] if entry["id"] in COMING and entry not in listed]
+    known = {entry["id"] for entry in manifest["entries"]}
+    listed += [{"id": key, "displayName": name, "era_year": year, "order": 9999} for key, (name, year) in RESERVED.items() if key not in known]
     listed += [{"id": e["id"], "displayName": e["name"], "era_year": e["year"], "order": 10000 + i} | ({"room": e["room"]} if "room" in e else {})
                for i, e in enumerate(show().values())]
     return sorted(listed, key=lambda entry: (entry["era_year"], entry["order"]))

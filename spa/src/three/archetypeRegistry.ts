@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (156 of the 158
+//    - transport   : how its LIVE framebuffer texture is obtained (157 of the 159
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 156 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 157 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -186,7 +186,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   oricatmos:   { osId: 'oricatmos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#D8402F', eraLabel: '1984 · Oric Atmos (Extended BASIC V1.1)' },
   kc854:       { osId: 'kc854', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3FD8D0', eraLabel: '1988 · KC 85/4 (CAOS 4.2)' },
   sinclairql:  { osId: 'sinclairql', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#2EE65A', eraLabel: '1984 · Sinclair QL (QDOS · SuperBASIC)' },
-  nextstep:    { osId: 'nextstep', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#8C8C8C', eraLabel: '1995 · NeXTSTEP 3.3 (NeXTcube)' },
+  nextstep:    { osId: 'nextstep', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#8C8C8C', eraLabel: '1994 · NeXTSTEP 3.3 (NeXTcube)' },
   armeval:     { osId: 'armeval', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#0000FF', eraLabel: '1986 · ARM Evaluation System (ARM BBC Basic V)' },
   indyr4400:   { osId: 'indyr4400', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3E6E9E', eraLabel: '1993 · SGI Indy R4400 — IRIX 6.5' },
   alto:        { osId: 'alto', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#9FE3EA', eraLabel: '1973 · Alto II XM (portrait page display)' },
@@ -235,7 +235,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   minix2:      { osId: 'minix2', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#c8a24a', eraLabel: '1997 · Tanenbaum\'s teaching microkernel', pointerRel: false },
   macsys1:     { osId: 'macsys1', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#8C8274', eraLabel: '1984 · Macintosh 128K — System 1.0' },
   apple2gs:    { osId: 'apple2gs', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3F7FBF', eraLabel: '1986 · Apple IIGS — GS/OS 6.0.1', pointerRel: false },
-  xenix:       { osId: 'xenix', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#4f8a8b', eraLabel: '1989 · Unix on the PC' },
+  xenix:       { osId: 'xenix', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#4f8a8b', eraLabel: '1991 · Unix on the PC' },
   os213:       { osId: 'os213', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#2d4f8e', eraLabel: '1990 · OS/2 1.3 Presentation Manager', pointerRel: false },
   msx2:        { osId: 'msx2', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#376ca8', eraLabel: '1987 · MSX2 (Philips NMS 8250) — MSX-BASIC' },
   cpm22:       { osId: 'cpm22', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#6b9d70', eraLabel: '1982 · CP/M 2.2 (Kaypro II)' },
@@ -287,8 +287,9 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   onyx2:       { osId: 'onyx2', archetypeId: 'putty-lcd', transport: 'streamhost', accentColor: '#5B4A8A', eraLabel: '1996 · SGI Onyx2 — IRIX 6.5' }, // ideal: the Onyx2 rack with SGI's 20-inch monitor
   drsnx:       { osId: 'drsnx', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#6fcfb8', eraLabel: '1993 · ICL DRS/NX 7', pointerRel: false },
   ataritt:     { osId: 'ataritt', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#8a8f98', eraLabel: '1990 · Atari TT030 · Atari System V', pointerRel: false },
-  hp370:       { osId: 'hp370', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f7fa8', eraLabel: '1988 · HP 9000 Model 370 · HP-UX 7.0', pointerRel: true },
+  hp370:       { osId: 'hp370', archetypeId: 'sparc-pizzabox', transport: 'streamhost', accentColor: '#4f7fa8', eraLabel: '1988 · HP 9000 Model 370 · HP-UX 7.0', pointerRel: false },
   bebox:       { osId: 'bebox', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3a56c5', eraLabel: '1995 · BeBox · BeOS 1.1', pointerRel: false },
+  win2008:     { osId: 'win2008', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3f7f9f', eraLabel: '2008 · HP Integrity rx2660 · Windows Server 2008', pointerRel: false },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */

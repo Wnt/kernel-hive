@@ -146,7 +146,9 @@ class TheDoor(unittest.TestCase):
     def test_only_what_is_named(self):
         ours, theirs = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         leases = os.path.join(self.dir, "wake")
-        t = threading.Thread(target=door.serve, args=(theirs, {"line:a": self.path}, {"a"}, leases))
+        t = threading.Thread(
+            target=door.serve, args=(theirs, {"line:a": self.path}, {"a"}, leases, door.Kept(set(), {}))
+        )
         t.start()
         d = door.Door(ours)
         with d.open("line:a") as s:
@@ -162,6 +164,33 @@ class TheDoor(unittest.TestCase):
         t.join(5)
         theirs.close()
         self.assertFalse(t.is_alive())
+
+    def test_a_kept_connection_is_there_after_a_restart(self):
+        note = os.path.join(self.dir, "notify")
+        systemd = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.addCleanup(systemd.close)
+        systemd.bind(note)
+        systemd.settimeout(2)
+        first = door.Kept({"line.a"}, {"NOTIFY_SOCKET": note})
+        first.open("line:a", self.path).close()
+        self.assertEqual(systemd.recv(200), b"FDSTOREREMOVE=1\nFDNAME=line.a")
+        said, (fd,), _, _ = socket.recv_fds(systemd, 200, 1)
+        self.assertEqual(said, b"FDSTORE=1\nFDNAME=line.a")
+        machine, _ = self.srv.accept()
+        self.addCleanup(machine.close)
+
+        second = door.Kept({"line.a"}, {"NOTIFY_SOCKET": note})
+        second.found["line.a"] = socket.socket(fileno=fd)  # as systemd hands it over
+        with second.open("line:a", self.path) as again:
+            again.sendall(b"hello")
+        self.assertEqual(machine.recv(9), b"hello")
+
+        dead, end = socket.socketpair()
+        end.close()
+        second.found["line.a"] = dead  # the station has started anew meanwhile
+        second.open("line:a", self.path).close()
+        self.srv.settimeout(2)
+        self.srv.accept()[0].close()
 
     def test_the_exit_code_comes_through(self):
         code = (

@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "id": "win2008",
+  "era_year": 2008,
+  "stationDir": "win2008",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 160,
+        "prelude": "",
+        "value": {
+          "key": "win2008",
+          "script": "tiles/win2008.sh",
+          "outputDir": "streamhost/assets/win2008",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "win2008-base.qcow2 (Windows Server 2008 for Itanium-Based Systems) and the EFI variables, hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/win2008.md)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "win2008",
+      "value": {
+        "os": "Windows Server 2008 for Itanium (LEMU itanium2-vpc)",
+        "win": "qemu",
+        "mouse": {
+          "a": [
+            60,
+            300
+          ],
+          "b": [
+            560,
+            900
+          ]
+        },
+        "kbd": "none",
+        "kbd_reset": "Escape",
+        "kbd_note": "Start, Run, notepad first",
+        "audio_trigger": null,
+        "validated": false,
+        "note": "1280x1024, pointer dbus-abs (qemu-usb-tablet). TCG station on /opt/qemu-museum-8."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/win2008",
+      "qmp": "/data/vms/streamhost/stations/win2008/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.5",
+      "exec_kind": "warpd_e",
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54159,
+      "notes": "cmd.exe through the exec channel, WARPNET.EXE at 10.99.0.5:7788, with a key. Pointer: dbus-abs. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 160,
+    "bindingOrder": 167,
+    "goldenOrder": 160,
+    "bringUpGroup": 7,
+    "signalOrder": 160,
+    "actionMapOrder": 84,
+    "stationsManifestPrelude": "\n# win2008 (slot 159): Windows Server 2008 for Itanium (LEMU itanium2-vpc), TCG.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54159,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "dbus-abs",
+      "method": "qemu-usb-tablet",
+      "absolute": true,
+      "present": true,
+      "device": "usb-tablet",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 159
+  },
+  "guestDoc": "docs/guests/win2008.md",
+  "credentialsRef": "guest/win2008",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "win2008",
+      "SH_QMP": "/data/vms/streamhost/stations/win2008/qmp.sock",
+      "SH_PORT": "54159",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/win2008/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/win2008/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 167,
+    "vmidLabel": 159,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "win2008",
+        "--vmid",
+        "159",
+        "--udp",
+        "54159",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "dbus-abs",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/win2008/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/win2008/station.env.fixture"
+      ],
+      "deviceSetId": "win2008-lemu-itanium2-vpc",
+      "launcher": "streamhost/stations/win2008/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/win2008/station.env.fixture",
+      "binary": "/opt/qemu-museum-8/bin/qemu-system-ia64",
+      "machine": "itanium2-vpc",
+      "accel": "tcg",
+      "cpu": "itanium2",
+      "memoryMB": 2048,
+      "smp": 1,
+      "vga": "default",
+      "deviceSetSummary": [
+        "/opt/qemu-museum-8/bin/qemu-system-ia64",
+        "-M itanium2-vpc,nvram=$D/nvram.bin -m 2G (usb-tablet and usb-kbd are built into the machine)",
+        "-drive file=$D/disk.qcow2 (overlay on assets/win2008/win2008-base.qcow2) -drive media=cdrom (empty)",
+        "-netdev tap,id=rn0,ifname=win2008rn0 -net nic,netdev=rn0",
+        "-display dbus,p2p=on -audio none",
+        "-serial unix:$D/serial.sock",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set and MAC"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-museum-8",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "357382a72df0265e55dca01ac96306e1148f8a3593c3c2a3286aa0b6e18f4b0a",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "win2008",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "Tried in a clone on labhost 2026-12-29, 29 to 65 ms. Not yet tried from a browser.",
+    "keyboard": "Not yet tried from a browser.",
+    "fixture": "Windows Server 2008 at 1280x1024: the System window, Task Manager and ICQ"
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#3f7f9f",
+    "eraLabel": "2008 · HP Integrity rx2660 · Windows Server 2008",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "win2008",
+    "displayName": "HP Integrity rx2660",
+    "year": 2008,
+    "lineage": "Windows NT 6.0",
+    "arch": "Itanium 2, 64-bit",
+    "ramMB": 2048,
+    "era": "2000s",
+    "accent": "#3f7f9f",
+    "eraSoftware": [
+      "Windows Server 2008",
+      "Task Manager",
+      "ICQ 2001b"
+    ],
+    "periodBrowser": "Internet Explorer 7",
+    "iconicApps": [
+      "Task Manager",
+      "ICQ",
+      "Notepad"
+    ],
+    "blurb": "A Windows server with an Itanium processor, which HP paid Intel to go on making. You can browse the museum's web on it.",
+    "notes": "You are signed in as the administrator, who may change anything. A reset undoes it. Nothing here reaches the real internet."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.2.0",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-8 (docs/lab/MUSEUM-QEMU.md)",
+    "driver": "itanium2-vpc"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is carried in by hand; docs/guests/win2008.md has the origin of the media and the hashes."
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.5",
+    "addressing": "static",
+    "link": "tap win2008rn0 on vmbr-rn",
+    "guard": "WIN2008RN-IN",
+    "joined": "2026-12-29",
+    "doc": "docs/lab/retronet/STATION-win2008.md"
+  },
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-29",
+    "reason": "Dark launch at /os/win2008, until the station has been tried by a person and has its place in the hall."
+  }
+}

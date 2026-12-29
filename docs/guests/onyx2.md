@@ -31,6 +31,13 @@ Quake tints the whole screen when something is picked up, as SGI's build does. I
 IRIX 6.5.30 disk image for the IP27 family with games, changed once by `scripts/onyx2/guest`; `make-disk.sh` has the order of the steps
 and the image's sum. The disk is not in this repo: it holds licensed software and the ICQ password.
 
+## The start view
+
+The colours of the scheme Arizona, a brown granite background, a shell with the output of `hinv`, the Icon Catalog at its Applications page, and `xlock`'s flames as a screen saver after three minutes. `scripts/sgi/start-view.sh onyx2 1`, then `2` makes it on
+the restored golden. It is on the overlay in the snapshot, not on the disk: a cold boot has the old desktop. The SGI stations have
+start views of their own, so that they do not look alike. Log out of the serial console before the `SAVEST`, and empty the ARP table
+(`arp -d`), or the machine looks for its neighbours at old addresses after every reset.
+
 ## Baking the golden
 
 As on [`fuel`](fuel.md): on labhost, again after every new binary, and with the tap down

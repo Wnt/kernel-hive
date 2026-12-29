@@ -528,7 +528,8 @@ def main(argv: list[str] | None = None) -> int:
     paths |= {f"wake:{m['name']}": m["wake"] for m in cfg["modems"] if m.get("wake")}
     paths |= {f"bell:{m['name']}": m["bell"]["path"] for m in cfg["modems"] if m.get("bell")}
     stations = {m["station"] for m in cfg["modems"]} | {cfg["printer"]["station"]}
-    doors = door.split(paths, stations, cfg.get("lease_dir", "/run/streamhost/wake"), args.user)
+    keep = {f"line:{m['name']}" for m in cfg["modems"] if m.get("kind") == "sound"}
+    doors = door.split(paths, stations, cfg.get("lease_dir", "/run/streamhost/wake"), args.user, keep)
 
     # Only the child comes here: from now on no rights, and guests' bytes.
     harness = os.path.join(cfg["package"], "hw-emu", "harness")

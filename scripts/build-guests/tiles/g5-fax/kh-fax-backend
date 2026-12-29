@@ -1,0 +1,14 @@
+#!/bin/bash
+# /usr/libexec/cups/backend/fax, in place of the link to Apple's own. kh-fax-answer says why.
+B=/System/Library/Printers/Libraries/Fax/Contents/MacOS/Fax
+[ $# = 0 ] && exec $B
+A=/var/run/kh-fax.answer
+echo $$ >/var/run/kh-fax.send
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  P=$(cat $A 2>/dev/null)
+  [ "$P" ] && kill -0 "$P" 2>/dev/null || break
+  grep -q "waiting for activity" /var/spool/fax/tty.*."$P" 2>/dev/null && break
+  sleep 1
+done
+# CUPS gives the device as the name of the program, which a script never sees.
+exec -a "$DEVICE_URI" $B "$@"

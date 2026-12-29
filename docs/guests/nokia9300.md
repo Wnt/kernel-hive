@@ -36,10 +36,10 @@ buttons below it, a joystick and the keyboard.
 ## Emulator
 
 **EKA2L1**, the Symbian emulator, from our fork `github.com/Wnt/EKA2L1`,
-branch **`s80-integration` @ `cad16c8cb`** (GPL-3; pinned in
+branch **`s80-integration` @ `5f91da86c`** (GPL-3; pinned in
 `tiles/nokia9300.sh`), run on the **full ROM stack**. It is `0dd7cab29` (agent
-I10) plus the content wave of 2026-09-28, `s80-open-doc` of 2026-12-20 and the connection
-work of 2026-12-23:
+I10) plus the content wave of 2026-09-28, `s80-open-doc` of 2026-12-20, the connection
+work of 2026-12-23 and the fax work of 2026-12-29:
 
 - **`s80-content` @ `93df7a8fb`** (CB1; ekatests 358/358): `--install-drive
   <c|d|e>` for headless SIS installs (default C: on Series 80; the install no
@@ -96,6 +96,20 @@ work of 2026-12-23:
     the type opens it, so Desk › Nokia.com opens Web on its address.
 - **Summer time @ `cad16c8cb`** (2026-12-23; ekatests 368/368): see Golden ›
   Time zone.
+- **Faxes @ `5f91da86c`** (2026-12-29; ekatests 369/369): see Fax. In the same build:
+  - `EKA2L1_ROM_MSV` leaves the message server to the ROM (`MsvServer`). The
+    emulator's own one gave the fax program a wrong service, and Documents ›
+    Send › Via fax closed the program with `Fax MTMUI 2`.
+  - `RApaLsSession::GetAppIcon(uid, 0|1|2)` asks for a size (24, 32 or 48
+    pixels), not for a place in the application's icon list. The file dialogs
+    and Insert object got the 64x50 Desk icon of Images. A list row is as high
+    as its tallest icon, so Insert object opened scrolled past its rows.
+  - `KDefaultDrive` is the drive of the session's own path. Saving a card in
+    Contacts asked for it, and the emulator fell over.
+  - The SMS socket's parameters, listing and sending, and the registration query
+    3093, answer "not supported" at once. Messaging froze when a visitor had
+    looked at the SIM card's numbers in the recipient list, and a text message
+    stayed at "Sending". It now ends as Failed in the Outbox.
 
 `0dd7cab29` itself is every Series 80 branch of the 2026-09-24/25 wave merged
 onto upstream master `39858137e` by agents I2–I10:
@@ -122,8 +136,9 @@ onto upstream master `39858137e` by agents I2–I10:
 
 The ROM switches are set by the fixture (`NOKIA_EMU_ENV`, one `--setenv` per
 word): **`EKA2L1_ROM_WSERV=1`** (the ROM's `ewsrv.exe`; it also selects ROM
-Eikon) and **`EKA2L1_ROM_FBS=1`** (the ROM's `fbserv.exe`,
-`Z:\System\Libs\fbserv.exe` in the log). The switches are presence-tested:
+Eikon), **`EKA2L1_ROM_FBS=1`** (the ROM's `fbserv.exe`,
+`Z:\System\Libs\fbserv.exe` in the log) and **`EKA2L1_ROM_MSV=1`** (the ROM's
+message server). `EKA2L1_FAX_SOCKET=/work/run/fax.sock` is the fax line. The switches are presence-tested:
 remove one to disable it, never assign 0. Never set `EKA2L1_ROM_STARTER` or
 `EKA2L1_PRESTART` — the fork's runtime `wsini.ini` overlay starts SysState
 through the ROM window-server shell and the default prestart starts
@@ -132,8 +147,8 @@ server and FBS (the pre-switch station).
 
 Built on labhost by `scripts/build-guests/emulators/build-eka2l1.sh` (pinned
 fork commit, trixie build root under nspawn, shared ccache, mold; the configure
-stamp is gated, so the binary logs `EKA2L1 v0.0.1 (s80-integration-cad16c8cb)`),
-sha256 `f17234f8…02d5`. The configure stamp carries the branch as well as the
+stamp is gated, so the binary logs `EKA2L1 v0.0.1 (s80-integration-5f91da86c)`),
+sha256 `98aabafe…da25`. The configure stamp carries the branch as well as the
 pin: `version.h` bakes `<branch>-<sha>`, so a pin built first under a test
 branch reconfigures when it is built again as `s80-integration`. The station runs the whole installed tree (`compat/
 patch/ resources/ scripts/ tools/` beside `eka2l1_qt`), not the binary alone.
@@ -153,9 +168,10 @@ llvmpipe works.
 
 An EKA2L1 XDG data root: `EKA2L1/config.yml` and
 `EKA2L1/data/{devices.yml, roms/rae-6/SYM.ROM, drives/{c,d,e,z}}`.
-**Golden v5** (2026-12-20) = golden v4 (2026-09-28, agent CB3: golden v3.1 +
-the content wave's 172-file delta) + three print-settings files (see Print
-settings), with the SysState overlay laid over it at install.
+**Golden v6** (2026-12-29) = golden v4 (2026-09-28, agent CB3: golden v3.1 +
+the content wave's 172-file delta) + three print-settings files (v5, see Print
+settings) + the fax files (v6, see Contacts and language), with the SysState
+overlay laid over it at install.
 
 ### Base (v3.1)
 
@@ -241,16 +257,33 @@ list are kept in `/data/assets-staging/symbian-s80/nokia9300-content-v5/`.
   and Calendar opened with the same choice. The connection and printer are
   stored in `System.ini`, not in each app's own `.ini`.
 
+### Contacts and language (v6)
+
+The delta and its sha256 list are kept in
+`/data/assets-staging/symbian-s80/nokia9300-content-v6/`.
+
+- `C:\System\Data\Contacts.cdb` (17 824 B): the museum's 19 fax numbers, one
+  card each with Company and Fax, and the phone's own card, "Nokia 9300" with
+  555-0193, which the cover sheet prints as the sender. Typed into Contacts on
+  a rig, so it is the device's own file. A new number in the exchange needs a
+  new card here.
+- `config.yml` `language: 10` and `Z:\system\bootdata\languages.txt` (UTF-16LE
+  with BOM: `10,d`, 51, 83, 76). The dump's language is American English, 10,
+  and the ROM looks for its fax cover sheets in `Documents\Templates\Fax\10`;
+  with the emulator's default, 1, it says "Fax cover page template is missing".
+  Without the list, or with one in ASCII, the emulator goes back to 1 or does
+  not start.
+
 ### Ledger and install
 
-- Golden v5: **3430 files, 89 950 096 B**, tree manifest sha256
-  `26332955df9dc04f1e0c107a91a5d20fe46af49ae906200dbd54871a6ced7d06` (sha256 of
+- Golden v6: **3432 files, 89 967 959 B**, tree manifest sha256
+  `1d99220abcf12644d1408610f4e0833759a069aab8f7981673a59906f5eb58d5` (sha256 of
   `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum` inside the
   root). `SYM.ROM` 17 825 792 B, sha256
   `ca4b0bc929519b046994c8501b0135b688d8d7910d6669f4791805e3ab373596`.
 - Staged on labhost at `/data/assets-staging/symbian-s80/nokia9300-golden/xdg`
   (+ `MANIFEST.sha256`); the previous goldens are kept beside it as
-  `xdg.v4` (+ `MANIFEST.sha256.v4`), `xdg.v3.1` (+ `MANIFEST.sha256.v3.1`),
+  `xdg.v5` (+ `MANIFEST.sha256.v5`), `xdg.v4` (+ `MANIFEST.sha256.v4`), `xdg.v3.1` (+ `MANIFEST.sha256.v3.1`),
   `xdg.v3`, `xdg.v2`, `xdg.v1`.
   `tiles/nokia9300.sh --golden` hash-gates it, lays the overlay over it and
   installs `$STATION/golden`, keeping the previous as `golden.prev`.
@@ -506,6 +539,27 @@ ESock: no IrDA, no Bluetooth and no bridge.
 - Research: the 2026-12-20 findings (user guide pages, the ROM's print stack,
   the measured jobs) are folded into this section.
 
+## Fax
+
+The phone faxes with its own programs, and the pages go out through the museum's
+exchange ([MUSEUM-PHONE.md](../lab/MUSEUM-PHONE.md), "A line of whole pages").
+Nobody can call it. Proven in a clone on 2026-12-29 from the frames and from the
+decoded pages:
+
+- Documents › File › Send › Via fax: the editor opens with a cover sheet;
+  Recipient takes the number from Contacts, or one is typed; Send dials. Two
+  pages arrive, the cover sheet and the document, and the message is in Sent.
+- Messaging › Write message › Fax: the same, with a letter typed under the
+  cover fields. This is the way the paper guide in the hall shows.
+- The path: `msgfaxeditor.app` → Outbox → the ROM's `MsvServer` (`faxs.dll`,
+  pages rendered by `FAXPRNT2.PDL`) → `faxcli.dll` → the ETel line "Fax"
+  (`services/etel/fax.cpp` in the fork) → `/work/run/fax.sock` → `kh-phone`.
+- The message server sends only when the system agent says there is a network.
+  The emulator says so while `EKA2L1_FAX_SOCKET` is set; the status pane still
+  draws its no-network picture.
+- Messaging needs about ten seconds on its first opening; keys typed before
+  that are lost.
+
 ## Dark launch (before the branch lands)
 
 `/os/nokia9300` is a sandbox rig published with
@@ -531,28 +585,19 @@ LIVE display before it can be patched for an x11 rig.
 
 ## Rollback
 
-The previous build, `s80-integration` @ `ddc13d3ab` (sha256 `7092a39a…ec93`; the
-clock is an hour ahead in winter), is kept as `assets/nokia9300/eka2l1.prev`, and
-the one before it, `d9bd13ac9` (sha256 `201a6f33…b986`), as `eka2l1.d9bd13ac9`.
-Both run on the same golden v5:
+The previous combination, `s80-integration` @ `cad16c8cb` (sha256
+`f17234f8…02d5`) with golden v5, is kept as `assets/nokia9300/eka2l1.prev` and
+`stations/nokia9300/golden.prev`. The old build ignores the two new words in
+`NOKIA_EMU_ENV`, so the fixture can stay. One command:
 
 ```bash
-ssh lab 'A=/data/vms/streamhost/assets/nokia9300; mv $A/eka2l1 $A/eka2l1.cad16c8cb && mv $A/eka2l1.prev $A/eka2l1 && systemctl restart streamhost@nokia9300'
+ssh lab 'A=/data/vms/streamhost/assets/nokia9300 S=/data/vms/streamhost/stations/nokia9300; mv $A/eka2l1 $A/eka2l1.v6 && mv $A/eka2l1.prev $A/eka2l1 && mv $S/golden $S/golden.v6 && mv $S/golden.prev $S/golden && systemctl restart streamhost@nokia9300'
 ```
 
-The build before those, `0c22e86bb`, is kept as `assets/nokia9300/eka2l1.0c22e86bb`,
-and its golden v4 (no print settings) + the SysState overlay as
-`stations/nokia9300/golden.prev`. The pair is the exact pre-2026-12-20
-combination (the fixture did not change). One command:
-
-```bash
-ssh lab 'A=/data/vms/streamhost/assets/nokia9300 S=/data/vms/streamhost/stations/nokia9300; mv $A/eka2l1 $A/eka2l1.v5 && mv $A/eka2l1.0c22e86bb $A/eka2l1 && mv $S/golden $S/golden.v5 && mv $S/golden.prev $S/golden && systemctl restart streamhost@nokia9300'
-```
-
-A lasting rollback also re-pins `tiles/nokia9300.sh` to `0c22e86bb` with the
-v4 ledger (3428 files, 89 949 483 B, tree `a9c98801…e0b0`) and restores the
-staged `xdg.v4` as `xdg`. Golden v4 with the new binary is also a working
-pair: it only lacks the print settings. Older combinations stay on the box: the HLE-only
+A lasting rollback also re-pins `tiles/nokia9300.sh` to `cad16c8cb` with the
+v5 ledger (3430 files, 89 950 096 B, tree `26332955…7d06`) and restores the
+staged `xdg.v5` as `xdg`. Older builds that run on golden v5 are kept as
+`eka2l1.d9bd13ac9` and `eka2l1.0c22e86bb`. Older combinations stay on the box: the HLE-only
 build `e7198fd8c` as `assets/nokia9300/eka2l1.hle-e7198fd8c` with
 `stations/nokia9300/golden.hle-v3.1` (the golden without the SysState
 overlay) and an empty `NOKIA_EMU_ENV`.

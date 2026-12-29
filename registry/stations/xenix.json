@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "xenix",
-  "era_year": 1989,
+  "era_year": 1991,
   "enabled": true,
   "build": {
     "rows": [
@@ -181,18 +181,18 @@
     "archetypeId": "beige-ibm-pc",
     "transport": "streamhost",
     "accentColor": "#4f8a8b",
-    "eraLabel": "1989 · Unix on the PC"
+    "eraLabel": "1991 · Unix on the PC"
   },
   "museum": {
     "id": "xenix",
     "displayName": "SCO Xenix 386",
-    "year": 1989,
+    "year": 1991,
     "lineage": "Microsoft's Unix (AT&T V7 → System V), sold to SCO in 1987",
     "arch": "i386",
     "ramMB": 16,
     "notes": "Microsoft sold Unix before it sold DOS. Xenix was the most-installed Unix of the 1980s; Multiscreen (Alt+F1..F4) is where Linux's virtual consoles come from.",
     "accent": "#4f8a8b",
-    "era": "1980s",
+    "era": "1990s",
     "eraSoftware": [
       "sh / csh",
       "vi",
@@ -233,7 +233,7 @@
     "retronet OPEN: SCO TCP/IP for Xenix is a separate product; no NIC in the device set and no rn-tapnet.sh committed (AGENTS.md rule 15)."
   ],
   "demoProgram": {
-    "label": "Look around a 1989 Unix",
+    "label": "Look around a 1991 Unix",
     "lines": [
       "uname -a",
       "who",

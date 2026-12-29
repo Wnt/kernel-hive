@@ -53,6 +53,14 @@ Empty the ARP table first, with the port still off the bridge: `arp -an` in Term
 quit Terminal. A golden made on a bench otherwise keeps the hardware address of the bench's gateway: on labhost the first one
 (2026-12-27) had no web and no iChat for about 3 minutes after the restore.
 
+**With the exec channel** the ARP table needs no Terminal: `(sleep 5; arp -d -a) &` through the channel, then nothing more goes to
+the guest. In a clone give the card a hub (`-netdev hubport,id=rn0,hubid=5`) and hang the user network with the channel on the same
+hub (`-netdev user,id=u0,ipv6=off,... -netdev hubport,id=h1,hubid=5,netdev=u0`); `netdev_del h1` and `netdev_del u0` before `savevm`. Without
+`ipv6=off` the Mac keeps an address and a router that the retronet does not have. The card's link stays up, and the checkpoint holds no user network, which the station does not have.
+
+**The fax** ([`g5.md`](../../guests/g5.md#the-fax)) must be waiting when the golden is saved: `ps ax | grep efax` shows it, and the last
+line in `/var/spool/fax/tty.*` is *waiting for activity*. Run `tiles/g5-fax/clean.sh` before `clean.sh`, never while it waits.
+
 The applet asks System Events every 15 s whether iChat runs, and iChat whether it is offline. If so, it tries the gateway and logs in.
 If the visitor quits iChat, it stays quit.
 

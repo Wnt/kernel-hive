@@ -104,7 +104,7 @@ A guest that draws its pages itself sends PNG files one after the other (`"as": 
 greys, at most 1700 by 2200. Each is unpacked, checked and made anew; a wrong one is left out.
 
 A station that is reset by `loadvm` keeps its emulator, and so its file. `SH_RESET_EMPTY=<file>` in
-`station.env` makes `reset-tile.sh` empty it; the emulator must write with `append=on`.
+`station.env` makes `reset-tile.sh` and `labctl reset` empty it; the emulator must write with `append=on`.
 
 ## Try it
 

@@ -6,10 +6,11 @@ import { DIGITS, LETTER_ROWS } from './pcKeys';
 const [Q, A, Z] = LETTER_ROWS;
 const F = Array.from({ length: 10 }, (_, i) => `F${i + 1}`);
 
-/** The 1040ST. Its emulator hears Help and Undo under Print Screen and Scroll Lock. */
-export const ATARI_ST = homeBoard({
+/** The keys that the 1040ST and the TT have in common, and what is their own. */
+const atari = (shell: string, well: string, f: string, wide: number, codes?: Record<string, string[]>) => homeBoard({
+  codes,
   look: {
-    shell: '#b9b4a3', well: '#4c4940', tones: { light: '#d3cdbc', f: '#aeb0ae' }, ink: '#686058', font: 'Helvetica, Arial, "Liberation Sans", sans-serif', weight: 700,
+    shell, well, tones: { light: '#d3cdbc', f }, ink: '#686058', font: 'Helvetica, Arial, "Liberation Sans", sans-serif', weight: 700,
     slope: { side: 3, back: 2, front: 6 }, round: 4,
   },
   type: { one: 14.5, pair: 11, word: 7.5, corner: true },
@@ -21,7 +22,7 @@ export const ATARI_ST = homeBoard({
   },
   tone: (id) => (/^F\d/.test(id) ? 'f' : undefined),
   blocks: [
-    { at: [0, 0], rows: [F.map((id) => [id, 1.52])], h: 0.62 },
+    { at: [0, 0], rows: [F.map((id) => [id, wide])], h: 0.62 },
     { at: [0, 1], rows: [
       ['Escape', ...DIGITS, 'Minus', 'Equal', 'Backquote', ['Backspace', 1.5]], [['Tab', 1.5], ...Q, 'BracketLeft', 'BracketRight', 1, 'Delete'],
       [['ControlLeft', 1.75], ...A, 'Semicolon', 'Quote', 1.75, 'Backslash'], [['ShiftLeft', 2.25], ...Z, 'Comma', 'Period', 'Slash', ['ShiftRight', 1.5]],
@@ -45,6 +46,10 @@ export const ATARI_ST = homeBoard({
   ],
   middle: [0, 15, 1],
 });
+/** Its emulator hears Help and Undo under Print Screen and Scroll Lock. */
+export const ATARI_ST = atari('#b9b4a3', '#4c4940', '#aeb0ae', 1.52);
+/** The TT's function keys are straight, and its emulator has Help and Undo under F11 and F12. */
+export const ATARI_TT = atari('#c3bdac', '#4c4940', '#c9c4b4', 1.55, { PrintScreen: ['F11'], ScrollLock: ['F12'] });
 
 const arrow = (way: 'up' | 'down' | 'left' | 'right', upper: string, lower: string) => ({
   name: lower, print: [{ glyph: way, x: 0.3, y: 0.25, size: 5 }, { text: upper, x: 0.66, y: 0.25, size: 11, anchor: 'middle' as const }, { text: lower, x: 0.5, y: 0.73, size: 13, anchor: 'middle' as const }],

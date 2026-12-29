@@ -21,8 +21,9 @@ const { Matrix4, PerspectiveCamera, Vector3, Vector4 } = await load('build/three
 const { GLTFLoader } = await load('examples/jsm/loaders/GLTFLoader.js');
 const { MeshoptDecoder } = await load('examples/jsm/libs/meshopt_decoder.module.js');
 
-// tube.ts reads the file this writes.
+// tube.ts reads the file this writes, and the page's own files name each other without the .ts.
 registerHooks({
+  resolve: (name, about, next) => next(/^\.\.?\/[^.]+$/.test(name) && about.parentURL?.endsWith('.ts') ? `${name}.ts` : name, about),
   load: (url, about, next) => (url.endsWith('/tubes.json') ? { format: 'json', source: '{}', shortCircuit: true } : next(url, about)),
 });
 const { deskOf, lookAtDesk } = await import('../../spa/src/museum/hall/seat.ts');

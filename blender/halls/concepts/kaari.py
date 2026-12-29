@@ -1089,8 +1089,9 @@ def standing(kit, helper, stops, bay, key, aside=0.12):
     # Far enough back to see a wide one from end to end.
     # And a tall one from top to bottom; room() sees to it that this is not in the middle's way.
     away = max(z + z1, 0.0) + max(1.45 * y1, 1.25 if bay.wide < 1.4 else 1.9 if bay.wide < 2.4 else 2.5) + STEP_BACK.get(station, 0.0)
-    stand, look = kit.place([(x / 2, 0, away), (x / 2, min(0.72 * y1, 1.15), z + z1 - 0.3)])
-    facing = kit.turn((0, 0, 1))
+    aside = STEP_ASIDE.get(station, 0.0)
+    stand, look = kit.place([(x / 2 + aside, 0, away), (x / 2, min(0.72 * y1, 1.15), z + z1 - 0.3)])
+    facing = kit.turn((aside, 0, away - (z + z1 - 0.3)))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist(), "card": kit.place([(side, 0, front)])[0][[0, 2]].tolist()})
 
@@ -1112,8 +1113,10 @@ def niche(kit, helper, stops, shell, k, key, bay):
     if bay.box:
         with kit.at(foot[0], 0, foot[2], turn):
             # The room's floor ends 0.95 m behind the wall, which bends away from a wide bay.
-            side, start = bay.half + 0.5, bay.half**2 / 9 - 0.6
-            kit.strip(bay.ground, [(-side, 0.003, start), (side, 0.003, start)],
+            # This one reaches out from under the machine, whose shadow would show where the two meet.
+            side, (_, (_, _, z1)), z0 = bay.half + 0.5, bay.box, bay.box[0][2]
+            start = max(bay.half**2 / 9 - 0.6, min(0.08 - bay.deep - z0 + z1 + bay.behind + 0.3, 0.9))
+            kit.strip(bay.ground, [(-bay.half, 0.003, start), (bay.half, 0.003, start)],
                       [(-side, 0.003, -bay.deep - 0.02), (side, 0.003, -bay.deep - 0.02)], "up")
             if bay.row:
                 standing_row(kit, helper, stops, bay, key)
@@ -1220,7 +1223,7 @@ def light_ring(kit, half, high, count, watts, lean=0.0):
 # calls the round side the rear: the front is the opening of the C with the name plate, seen a
 # little from the side as on Cray's own brochure, so that the coloured doors show too.
 TURNED = {"crayxmp": math.radians(180 + 25), "cm5": math.radians(20 - 90),  # its lamps are on the ends of its cabinets
-          "xerox8044": math.radians(40)}  # its left side, where the paper comes out, to the visitor
+          "xerox8044": math.radians(40), "xeroxdover": math.radians(35)}  # the left side, where the paper comes out, to the visitor
 
 
 def centrepiece(kit, helper, stops, key, rug=True, stand_at=None):
@@ -1381,6 +1384,8 @@ WAY_HALF, WAY_HIGH, WAY_LONG = 1.35, 2.2, 3.0  # the way there
 FURTHER = {2: 3.0, 3: 3.5, 4: 6.0, 5: 4.5}
 # These are seen from further off: a low tower beside its table would be cut off at the bottom.
 STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45}
+# And where one stands to the side of the middle: the tray of this printer has a high plate in front.
+STEP_ASIDE = {"xeroxdover": -1.0}
 # These come further out of their hollow, whose arch would cut or hide the top corners of a wide, tall one.
 FORWARD = {"deepblue": 0.35}
 # This one stands straight before the door: first of its year, with as many on the island (5 at most) as brings it there.
@@ -1399,9 +1404,9 @@ SHARES_RUG = {"reader_ibm711", "printer_ibm716"}  # and its light: these belong 
 BESIDE = {"crayxmp": ("crayconsole", "craystation", "gould5000"),
           "besm6": ("acpu128", "consul254")}
 SPREADS = {"gould5000": 0.25, "acpu128": 0.15, "ibm3211": 0.12, "xerox8044": 0.3, "cm2": 0.3, "ibmz14": 0.25,
-           "crayt3e": 0.5, "symbolics3600": 0.4, "deepblue": 0.45}  # metres kept free on both sides, where its panels go when it comes apart
+           "crayt3e": 0.5, "symbolics3600": 0.4, "deepblue": 0.45, "xeroxdover": 0.3}  # metres kept free on both sides, where its panels go when it comes apart
 # And what belongs to one that stands by the wall itself: both get one hollow, in its place.
-WITH_IT = {"star": ("xerox8044",)}
+WITH_IT = {"star": ("xerox8044",), "alto": ("xeroxdover",)}
 DESK = 1.0
 # Those with a printer or a synthesizer on their table: never on the island, where there is no room for it.
 ON_TABLE = {"c64", "cbm8032", "macsys1", "atarist", "perq", "palmos"}

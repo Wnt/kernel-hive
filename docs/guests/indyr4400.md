@@ -349,6 +349,13 @@ of this probe pressed the Toolchest at guest x≈5 instead of x=52 and read a
 340 px error. Compute the `object-fit: contain` rect first. The station was
 never wrong; the probe was.
 
+## The start view
+
+The Icon Catalog at its Demos page, `top` in a shell, and the screen saver Octahedra (`bongo`) after a minute. `scripts/sgi/start-view.sh indy 2` makes it on
+the restored golden. It is on the overlay in the snapshot, not on the disk: a cold boot has the old desktop. The SGI stations have
+start views of their own, so that they do not look alike. Log out of the serial console before the `SAVEST`, and empty the ARP table
+(`arp -d`), or the machine looks for its neighbours at old addresses after every reset.
+
 ## Reset and checkpoint
 
 `SH_RESET_MODE=relaunch`, resolved inside the launcher to Iris's **in-process

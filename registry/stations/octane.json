@@ -176,7 +176,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kernel-hive @ 15c8429f",
+    "version": "fork Wnt/iris, branch kernel-hive @ cf3d285a",
     "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/octane.sh",
     "driver": "SGI Octane (octane_ip30)"
   },
@@ -189,7 +189,7 @@
     "snapshot": null,
     "mouse": "PASS through a visitor's browser on the station, 2026-12-27: the Toolchest opened its menu, all seven demos opened on a double-click, and dragging turned the engine, the cabinet and the head.",
     "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: hinv and ls typed in a Unix shell; the space bar and Esc in Octane_Intro.",
-    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a plain blue-grey background, down the right edge the microphone, seven demos with a green cube, Web_Browser and Gaim, and the Gaim buddy list in the lower left corner."
+    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a green marble background, the Icon Catalog at its DesktopTools page with gmemusage below it, down the right edge the microphone, seven demos with a green cube, Web_Browser and Gaim, and the Gaim buddy list in the lower left corner."
   },
   "migrationExceptions": [],
   "network": {

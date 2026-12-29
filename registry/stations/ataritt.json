@@ -44,7 +44,7 @@
         "kbd_note": "the xterm has a root shell; click it first",
         "audio_trigger": null,
         "validated": false,
-        "note": "1280x960, pointer x11warp (x11-warp-absolute). TCG station on /opt/qemu-museum-4."
+        "note": "1280x960, pointer x11warp (x11-warp-absolute). TCG station on /opt/qemu-museum-6."
       }
     },
     "labctl": {
@@ -146,7 +146,7 @@
       "deviceSetId": "ataritt-lemu-ataritt",
       "launcher": "streamhost/stations/ataritt/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/ataritt/station.env.fixture",
-      "binary": "/opt/qemu-museum-4/bin/qemu-system-m68k",
+      "binary": "/opt/qemu-museum-6/bin/qemu-system-m68k",
       "machine": "ataritt",
       "accel": "tcg",
       "cpu": "m68030",
@@ -154,7 +154,7 @@
       "smp": 1,
       "vga": "TT shifter",
       "deviceSetSummary": [
-        "/opt/qemu-museum-4/bin/qemu-system-m68k",
+        "/opt/qemu-museum-6/bin/qemu-system-m68k",
         "-M ataritt,riebl-addr=0x10000 -m 64 -bios $A/tos306us.img",
         "-drive file=$D/disk.qcow2 (overlay on assets/ataritt/ataritt-base.qcow2),if=scsi,index=0",
         "-netdev tap,id=rn0,ifname=atarittrn0 -net nic,model=atari-riebl,netdev=rn0",
@@ -167,13 +167,13 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set and MAC"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-4",
+        "prefix": "/opt/qemu-museum-6",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "66961f7e6311beb890a6b3aa51158e3b39ac1308",
+        "forkCommit": "85b2552d401be845c26b57eebfda27e655cdd761",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "8f96aacaf23cc1bb72b1fe2acbe7f3414ed09f514682b4e4268c9453181d88f4",
+        "binarySha256": "7ccc90674891d2c3a9d666af4ff60892d6b9aab1048f07989d23f944780d1527",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
@@ -224,7 +224,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-4 (docs/lab/MUSEUM-QEMU.md)",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-6 (docs/lab/MUSEUM-QEMU.md)",
     "driver": "ataritt"
   },
   "ui": "desktop",
