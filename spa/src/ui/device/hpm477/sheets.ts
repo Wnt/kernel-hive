@@ -10,7 +10,7 @@
 //
 //  Where a sheet came from (emulator delivery station-6, E6): about 2 s after a
 //  page is out its record names its job, the job's `source` (network, copy,
-//  local) and, for a network job, the sender's address, protocol and what the
+//  fax, local) and, for a network job, the sender's address, protocol and what the
 //  job says about itself (`user`, `host`, `name`). The /mfp route adds
 //  `station`, the registry id at the sender's address. `user`, `host` and
 //  `name` are whatever a guest put in its job: untrusted text, rendered only as
@@ -49,6 +49,7 @@ export interface PageRecord {
 export type Origin =
   | { kind: 'network'; station: string | null; proto: string | null; user: string | null; host: string | null; name: string | null }
   | { kind: 'copy' }
+  | { kind: 'fax' }
   | { kind: 'local' };
 
 interface SheetPage {
@@ -89,7 +90,7 @@ const STATION_ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
 
 /** Where a page record came from (E6), or undefined while its job is not known. */
 export function senderOf(rec: PageRecord): Origin | undefined {
-  if (rec.source === 'copy') return { kind: 'copy' };
+  if (rec.source === 'copy' || rec.source === 'fax') return { kind: rec.source };
   if (rec.source === 'local') return { kind: 'local' };
   if (rec.source !== 'network') return undefined;
   const station = typeof rec.station === 'string' && STATION_ID.test(rec.station) ? rec.station : null;
@@ -100,10 +101,11 @@ export function senderOf(rec: PageRecord): Origin | undefined {
 const PROTO_NAMES: Record<string, string> = { raw: 'raw 9100', lpd: 'LPD', ipp: 'IPP' };
 
 /** The line under a sheet: "Sent by Solaris 9 (LPD, root@sun, motd)", "Copy from the glass/feeder",
- *  "Printer report". `titleOf` names a station id (the gallery's display name). */
+ *  "Fax", "Printer report". `titleOf` names a station id (the gallery's display name). */
 export function originText(o: Origin | undefined, titleOf: (id: string) => string | undefined): string | null {
   if (!o) return null;
   if (o.kind === 'copy') return 'Copy from the glass/feeder';
+  if (o.kind === 'fax') return 'Fax';
   if (o.kind === 'local') return 'Printer report';
   const who = o.station ? (titleOf(o.station) ?? o.station) : 'another computer on the network';
   const userHost = o.user && o.host ? `${o.user}@${o.host}` : (o.user ?? (o.host ? `@${o.host}` : null));
