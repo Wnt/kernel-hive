@@ -5,10 +5,10 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "The lines with which the big Cray was started; the word error in them does no harm. The white block at the bottom left waits for you. Turn on Caps Lock: it wants capital letters." },
+        { "p": "The lines with which the big Cray was started; the word error in them does no harm. The white block at the bottom left waits for you. Turn on {Caps Lock}: it wants capital letters." },
         { "task": "Ask for the time" },
         { "steps": [
-          "Type GETIME, with one T in the middle, and press Enter."
+          "Type `GETIME`, with one T in the middle, and press {Enter}."
         ] },
         { "done": "The machine answers with its date and time, such as 12/28/86 00:06:35. Its year is 1986." },
         { "keys": [["Backspace", "Takes a letter back"]] },
@@ -20,7 +20,7 @@
       "blocks": [
         { "p": "Begin at the white block at the bottom left, with capital letters. It takes a line whatever stands above it." },
         { "steps": [
-          "Type CONFIG and press Enter. A table of numbered plugs fills the screen.",
+          "Type `CONFIG` and press {Enter}. A table of numbered plugs fills the screen.",
           "Find *47 AMPEX 80. That is the screen in front of you, marked with a star.",
           "Find CRAY 50MB at 20 and 21. That is the way to the big machine."
         ] },
@@ -32,7 +32,7 @@
       "blocks": [
         { "p": "Begin at the white block at the bottom left, with capital letters. It takes a line whatever stands above it." },
         { "steps": [
-          "Type FSTAT and press Enter. A list with names, dates and sizes comes.",
+          "Type `FSTAT` and press {Enter}. A list with names, dates and sizes comes.",
           "Find COS_117: the system that runs in the Cray now.",
           "Find JMANDEL: a job that draws a picture. One starts it at the Cray's other screen, not here."
         ] },
@@ -44,10 +44,10 @@
       "blocks": [
         { "p": "Begin at the white block at the bottom left, with capital letters. It takes a line whatever stands above it. CONFIG is one of the words this screen knows." },
         { "steps": [
-          "Type HELP CONFIG with a space between, and press Enter."
+          "Type `HELP CONFIG` with a space between, and press {Enter}."
         ] },
         { "done": "The screen says: Display the IOP configuration. An IOP is one of the small computers that serve the Cray." },
-        { "note": "Try HELP GETIME in the same way. INVALID COMMAND? Type the line again, in capitals." }
+        { "note": "Try `HELP GETIME` in the same way. INVALID COMMAND? Type the line again, in capitals." }
       ]
     }
   ]

@@ -9,10 +9,10 @@
         { "task": "Answer HiveBot" },
         { "steps": [
           "Click the empty white box in the lower part of the chat window.",
-          "Type Hello, who are you? and press Enter."
+          "Type `Hello, who are you?` and press {Enter}."
         ] },
         { "done": "Your line stands in the chat. Some seconds later HiveBot answers, with its name in red." },
-        { "note": "Stuck? A click on 10000 - Gaim in the bar at the bottom brings the chat back. If it vanishes, click again. Backspace takes a wrong letter away." }
+        { "note": "Stuck? A click on {10000 - Gaim} in the bar at the bottom brings the chat back. If it vanishes, click again. {Backspace} takes a wrong letter away." }
       ]
     },
     {
@@ -21,8 +21,8 @@
         { "p": "Begin at the grey bar at the bottom. To the right of the foot stands the head of a grey dog." },
         { "steps": [
           "Click the dog. Some seconds later a narrow window with small tools opens at the top left.",
-          "In that window click File, then New. A window with Width and Height opens.",
-          "Press Enter. An empty white sheet opens.",
+          "In that window click {File}, then {New}. A window with Width and Height opens.",
+          "Press {Enter}. An empty white sheet opens.",
           "Click the brush: second row of small pictures from the bottom, in the middle.",
           "Hold the left mouse button down on the white sheet and move the mouse."
         ] },
@@ -35,7 +35,7 @@
         { "p": "The large window at the left, Netscape, shows the search page AltaVista. Other windows cover part of it." },
         { "steps": [
           "Click the long white box under the name AltaVista. Netscape comes to the front.",
-          "Type linux, or another word, and press Enter.",
+          "Type `linux`, or another word, and press {Enter}.",
           "A list of pages comes. Click a blue line in it."
         ] },
         { "done": "That page opens, as it was some 25 years ago." },
@@ -48,11 +48,11 @@
         { "p": "Some of the small squares hide a mine. Open all the others. Begin at the grey bar at the bottom." },
         { "steps": [
           "Click the foot near the left end of the bar. A menu opens.",
-          "Click Games, then Gnome Mines in the second menu. A small window with grey squares opens.",
+          "Click {Games}, then {Gnome Mines} in the second menu. A small window with grey squares opens.",
           "Click any square."
         ] },
         { "done": "Squares open. A number says how many of the squares around it hide a mine." },
-        { "note": "The Esc key closes an open menu. A click on the yellow face begins a new game." }
+        { "note": "The {Esc} key closes an open menu. A click on the yellow face begins a new game." }
       ]
     },
     {
@@ -61,10 +61,10 @@
       "blocks": [
         { "p": "This computer has a telephone line to the museum's big printer. A greeting card is ready to go." },
         { "steps": [
-          "Click the foot near the left end of the grey bar. Click Internet, then Fax.",
-          "Click the button Tel number: in the new window. A list of names opens.",
-          "Click HP Printer, then OK. The number 555-0150 stands in the window.",
-          "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
+          "Click the foot near the left end of the grey bar. Click {Internet}, then {Fax}.",
+          "Click the button {Tel number:} in the new window. A list of names opens.",
+          "Click {HP Printer}, then {OK}. The number 555-0150 stands in the window.",
+          "Click {Send fax}, and wait about a minute. Lines of text tell how the call goes."
         ] },
         { "done": "One of the last lines says page OK, and the card lies in the big printer in this room." }
       ]

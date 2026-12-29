@@ -6,22 +6,22 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "The last line on the screen says login: and waits for a name. One uses this computer by typing a line and pressing Enter."
+          "p": "The last line on the screen says login: and waits for a name. One uses this computer by typing a line and pressing {Enter}."
         },
         {
           "task": "Go in and get a saying"
         },
         {
           "steps": [
-            "Does it say login:? Type root in small letters and press Enter. Then kernelhive# comes.",
-            "Type fortune and press Enter."
+            "Does it say login:? Type `root` in small letters and press {Enter}. Then kernelhive# comes.",
+            "Type `fortune` and press {Enter}."
           ]
         },
         {
-          "done": "The computer prints a saying. Type fortune again for another one."
+          "done": "The computer prints a saying. Type `fortune` again for another one."
         },
         {
-          "note": "Stuck? Hold Ctrl and press C: that stops what is running, and kernelhive# comes back. Backspace takes a wrong letter away."
+          "note": "Stuck? Hold {Ctrl} and press {C}: that stops what is running, and kernelhive# comes back. {Backspace} takes a wrong letter away."
         }
       ]
     },
@@ -29,14 +29,14 @@
       "heading": "Talk to the doctor",
       "blocks": [
         {
-          "p": "A program that answers like a psychiatrist. No kernelhive# at the bottom? Hold Ctrl and press C. Does it say login:? Type root and press Enter."
+          "p": "A program that answers like a psychiatrist. No kernelhive# at the bottom? Hold {Ctrl} and press {C}. Does it say login:? Type `root` and press {Enter}."
         },
         {
           "steps": [
-            "After kernelhive# type doctor and press Enter. It says speak up!",
-            "Type I am tired of museums. Then press Enter twice.",
-            "Read the answer. Write again, and press Enter twice each time.",
-            "To end it, hold Ctrl and press C, then press Enter twice."
+            "After kernelhive# type `doctor` and press {Enter}. It says speak up!",
+            "Type `I am tired of museums`. Then press {Enter} twice.",
+            "Read the answer. Write `again`, and press {Enter} twice each time.",
+            "To end it, hold {Ctrl} and press {C}, then press {Enter} twice."
           ]
         },
         {
@@ -48,14 +48,14 @@
       "heading": "Explore Zork",
       "blocks": [
         {
-          "p": "You decide what happens in this story. No kernelhive# at the bottom? Hold Ctrl and press C, then Enter twice. Does it say login:? Type root and press Enter."
+          "p": "You decide what happens in this story. No kernelhive# at the bottom? Hold {Ctrl} and press {C}, then {Enter} twice. Does it say login:? Type `root` and press {Enter}."
         },
         {
           "steps": [
-            "After kernelhive# type zork and press Enter. You stand in a field by a white house.",
-            "After the sign > type open mailbox and press Enter.",
-            "Go on in the same way, one line at a time: north, east, open window, enter house.",
-            "To stop, type quit and press Enter. When it asks, type y and press Enter."
+            "After kernelhive# type `zork` and press {Enter}. You stand in a field by a white house.",
+            "After the sign > type `open mailbox` and press {Enter}.",
+            "Go on in the same way, one line at a time: `north`, `east`, `open window`, `enter house`.",
+            "To stop, type `quit` and press {Enter}. When it asks, type `y` and press {Enter}."
           ]
         },
         {
@@ -67,13 +67,13 @@
       "heading": "Play hangman",
       "blocks": [
         {
-          "p": "Guess the word before the man hangs. No kernelhive# at the bottom? Hold Ctrl and press C, then Enter twice. Does it say login:? Type root and press Enter."
+          "p": "Guess the word before the man hangs. No kernelhive# at the bottom? Hold {Ctrl} and press {C}, then {Enter} twice. Does it say login:? Type `root` and press {Enter}."
         },
         {
           "steps": [
-            "After kernelhive# type hangman and press Enter. Each dash after Word: is one letter.",
-            "Press a small letter, without Enter.",
-            "To stop, hold Ctrl and press C."
+            "After kernelhive# type `hangman` and press {Enter}. Each dash after Word: is one letter.",
+            "Press a small letter, without {Enter}.",
+            "To stop, hold {Ctrl} and press {C}."
           ]
         },
         {

@@ -13,16 +13,16 @@
         },
         {
           "steps": [
-            "Click Life, in the list under Display hacks.",
+            "Click {Life}, in the list under Display hacks.",
             "A small window opens. Its dots live, die and are born by a simple rule.",
-            "Press F10 to end it. The screen calls this key End."
+            "Press {F10} to end it. The screen calls this key End."
           ]
         },
         {
           "done": "The small window is gone."
         },
         {
-          "note": "Stuck? If the small window is open, press F10. If you mistyped at Command:, press F6."
+          "note": "Stuck? If the small window is open, press {F10}. If you mistyped at Command:, press {F6}."
         }
       ]
     },
@@ -34,9 +34,9 @@
         },
         {
           "steps": [
-            "Type (+ 1 2) and press Enter. It answers 3.",
-            "Type the first line below and press Enter. It answers DOUBLE: it has learned the word.",
-            "Type the second line and press Enter."
+            "Type `(+ 1 2)` and press {Enter}. It answers 3.",
+            "Type the first line below and press {Enter}. It answers DOUBLE: it has learned the word.",
+            "Type the second line and press {Enter}."
           ]
         },
         {
@@ -49,7 +49,7 @@
           "done": "The machine answers 42. It knows a word more than before."
         },
         {
-          "note": "Another answer, or a long message? Press F6 and type the line again."
+          "note": "Another answer, or a long message? Press {F6} and type the line again."
         }
       ]
     },
@@ -61,16 +61,16 @@
         },
         {
           "steps": [
-            "Click Editor, in the list under Look around.",
-            "Type Hello from a Lisp machine.",
-            "To come back, press F1, which the screen calls Select. Let go, then press L."
+            "Click {Editor}, in the list under Look around.",
+            "Type `Hello from a Lisp machine`.",
+            "To come back, press {F1}, which the screen calls Select. Let go, then press {L}."
           ]
         },
         {
-          "done": "The list is back. Click Editor again, and your words are still there."
+          "done": "The list is back. Click {Editor} again, and your words are still there."
         },
         {
-          "note": "No list on the screen? Press F6, type Show Museum Guide and press Enter."
+          "note": "No list on the screen? Press {F6}, type `Show Museum Guide` and press {Enter}."
         }
       ]
     },
@@ -82,9 +82,9 @@
         },
         {
           "steps": [
-            "Click Web pages, in the list under Look around. In fifteen seconds a page of links appears.",
-            "Click any underlined word to go there. At **MORE** press Space to read on.",
-            "To see the list again, press F6, type Show Museum Guide and press Enter."
+            "Click {Web pages}, in the list under Look around. In fifteen seconds a page of links appears.",
+            "Click any underlined word to go there. At **MORE** press {Space} to read on.",
+            "To see the list again, press {F6}, type `Show Museum Guide` and press {Enter}."
           ]
         },
         {

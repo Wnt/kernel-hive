@@ -5,26 +5,26 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A white field, a red field and a black strip. The machine says nothing, but it waits for you. What you type appears in green in the black strip. Press Enter at the end of a line." },
+        { "p": "A white field, a red field and a black strip. The machine says nothing, but it waits for you. What you type appears in green in the black strip. Press {Enter} at the end of a line." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Hold Ctrl and press the left arrow to rub out a letter."
+          "Type `PRINT 2+2` and press {Enter}. Hold {Ctrl} and press the {left arrow} to rub out a letter."
         ] },
         { "done": "The number 4 stands at the top left of the red field." },
-        { "note": "Stuck? Hold Ctrl and press Space, which stops a program. Then press Enter and type your line once more. Quill and Easel: their pages tell the way out." }
+        { "note": "Stuck? Hold {Ctrl} and press {Space}, which stops a program. Then press {Enter} and type your line once more. In Quill press {F3}, {Q}, {A}, in Easel {F3}, {Q}, {Enter}." }
       ]
     },
     {
       "heading": "Draw a sunburst",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN. Capitals or small letters, both are right." },
+        { "p": "The computer keeps numbered lines until you type `RUN`. Capitals or small letters, both are right." },
         { "steps": [
-          "Hold Ctrl and press Space, which stops a program. Then press Enter.",
-          "Type the lines below. Press Enter after each one."
+          "Hold {Ctrl} and press {Space}, which stops a program. Then press {Enter}.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["NEW", "10 MODE 8:PAPER 0:CLS:SCALE 100,0,0", "20 FOR a=0 TO 354 STEP 6", "30 INK a DIV 6 MOD 7+1", "40 LINE 47,50 TO 47+44*COS(RAD(a)),50+44*SIN(RAD(a))", "50 END FOR a", "RUN"] },
         { "done": "Sixty rays in seven colours stand round one point." },
-        { "note": "Does it say bad line? Type that line again. For the smaller letters, type MODE 4 and press Enter." }
+        { "note": "Does it say bad line? Type that line again. For the smaller letters, type `MODE 4` and press {Enter}." }
       ]
     },
     {
@@ -32,10 +32,10 @@
       "blocks": [
         { "p": "Quill is the program for writing that came with every QL. Its small tape is in the machine already." },
         { "steps": [
-          "Hold Ctrl and press Space, which stops a program. Then press Enter.",
-          "Type LRUN mdv1_quill and press Enter.",
+          "Hold {Ctrl} and press {Space}, which stops a program. Then press {Enter}.",
+          "Type `LRUN mdv1_quill` and press {Enter}.",
           "Wait about half a minute, until boxes with HELP and COMMANDS stand at the top.",
-          "Type your letter. Hold Ctrl and press the left arrow to rub out."
+          "Type your letter. Hold {Ctrl} and press the {left arrow} to rub out."
         ] },
         { "done": "Your words stand in green on the page, and WORDS: at the bottom counts them." },
         { "keys": [["F3, Q, A", "Leaves Quill, and the letter is gone. The black screen waits for your next line"]] }
@@ -46,9 +46,9 @@
       "blocks": [
         { "p": "Easel is the QL's program for charts." },
         { "steps": [
-          "Hold Ctrl and press Space, which stops a program. Then press Enter.",
-          "Type LRUN mdv2_easel and press Enter. After half a minute an empty chart appears.",
-          "Type 10 and press Enter. Type 20 and press Enter. Type 15 and press Enter."
+          "Hold {Ctrl} and press {Space}, which stops a program. Then press {Enter}.",
+          "Type `LRUN mdv2_easel` and press {Enter}. After half a minute an empty chart appears.",
+          "Type `10` and press {Enter}. Type `20` and press {Enter}. Type `15` and press {Enter}."
         ] },
         { "done": "Three green bars stand over Jan, Feb and Mar." },
         { "keys": [["F3, Q, Enter", "Leaves Easel. The black screen waits for your next line"]] }

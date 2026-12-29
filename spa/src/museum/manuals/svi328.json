@@ -5,13 +5,13 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Ok and a white square mean that the computer waits. You type a line and press Enter, and it answers below. Type slowly: it misses keys when you hurry." },
+        { "p": "Ok and a white square mean that the computer waits. You type a line and press {Enter}, and it answers below. Type slowly: it misses keys when you hurry." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then Ok again." },
-        { "note": "Stuck? Hold Ctrl and press End (on a Mac fn and right arrow). That stops a program. Then type your line once more." }
+        { "note": "Stuck? Hold {Ctrl} and press {End} (on a Mac {fn} and {right arrow}). That stops a program. Then type your line once more." }
       ]
     },
     {
@@ -19,25 +19,25 @@
       "blocks": [
         { "p": "The first number is the colour of the letters, the second that of the screen, the third that of the border." },
         { "steps": [
-          "Type the line below and press Enter.",
+          "Type the line below and press {Enter}.",
           "Type it again with other numbers, from 2 to 14, in place of the 8s."
         ] },
         { "type": ["COLOR 15,8,8"] },
         { "done": "With 15,8,8 the whole screen is red." },
-        { "note": "COLOR 15,4,7 brings the blue back." }
+        { "note": "`COLOR 15,4,7` brings the blue back." }
       ]
     },
     {
       "heading": "Fill the screen with balls",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN. Type signs as on your own keyboard, and slowly." },
+        { "p": "The computer keeps numbered lines until you type `RUN`. Type signs as on your own keyboard, and slowly." },
         { "steps": [
-          "Type the lines below. Press Enter after each one."
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["NEW", "10 SCREEN 1:COLOR 15,1,1:CLS", "20 X=30+RND(1)*190:Y=30+RND(1)*130", "30 C=2+RND(1)*13", "40 CIRCLE(X,Y),20,C:PAINT(X,Y),C", "50 IF INKEY$=\"\" GOTO 20", "RUN"] },
         { "done": "Coloured balls cover the black screen, one after another." },
-        { "keys": [["Enter", "Stops the balls. Ok comes back"], ["COLOR 15,4,7", "With Enter: brings the blue back"]] },
-        { "note": "Does it say error in 40? Type line 40 again and press Enter, then RUN." }
+        { "keys": [["Enter", "Stops the balls. Ok comes back"], ["COLOR 15,4,7", "With {Enter}: brings the blue back"]] },
+        { "note": "Does it say error in 40? Type line 40 again and press {Enter}, then `RUN`." }
       ]
     },
     {
@@ -45,12 +45,12 @@
       "blocks": [
         { "p": "Do this page last: we found no way back to the other pages. The tape with JustWrite Jr., a program for writing, is in already." },
         { "steps": [
-          "Type the line below and press Enter.",
+          "Type the line below and press {Enter}.",
           "Wait two minutes, until JustWrite Jr. Selection Menu stands on the screen.",
-          "Press E. An empty frame opens. Type your letter in it."
+          "Press {E}. An empty frame opens. Type your letter in it."
         ] },
         { "type": ["BLOAD\"CAS:\",R"] },
-        { "done": "Your words stand in the frame. Enter begins a new line." },
+        { "done": "Your words stand in the frame. {Enter} begins a new line." },
         { "note": "Syntax error at once? Type the line again." }
       ]
     }

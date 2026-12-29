@@ -8,7 +8,7 @@
         { "p": "Windows full of small pictures. Each picture is a program. Point at one with the mouse. Pressing the left button once is a click; twice, quickly, is a double-click and starts the program." },
         { "task": "Ski down a hill" },
         { "steps": [
-          "Double-click SkiFree, a face with a red cap, in the large window at the bottom left.",
+          "Double-click {SkiFree}, a face with a red cap, in the large window at the bottom left.",
           "Move the mouse below the skier. He skis towards your pointer."
         ] },
         { "done": "Trees and flags go by, and the box at the top right counts your metres." },
@@ -18,13 +18,13 @@
     {
       "heading": "Write a page in Word",
       "blocks": [
-        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click No." },
+        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click {No}." },
         { "steps": [
-          "Double-click Microsoft Word in the window Office, at the top right. Wait until Tip of the Day appears.",
-          "Click OK in Tip of the Day. An empty page is left.",
+          "Double-click {Microsoft Word} in the window Office, at the top right. Wait until Tip of the Day appears.",
+          "Click {OK} in Tip of the Day. An empty page is left.",
           "In the second row of buttons, click the small arrow beside the number 10. Numbers drop open.",
-          "Click 18 in the list.",
-          "Type Dear museum, and go on as you like. Backspace takes away a wrong letter."
+          "Click {18} in the list.",
+          "Type `Dear museum`, and go on as you like. {Backspace} takes away a wrong letter."
         ] },
         { "done": "Your words stand on the white page, in letters large enough to read." }
       ]
@@ -32,10 +32,10 @@
     {
       "heading": "Play Chip's Challenge",
       "blocks": [
-        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click No." },
+        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click {No}." },
         { "steps": [
-          "Double-click Chip's Challenge in the bottom row of the large window at the bottom left.",
-          "Press the arrow keys. Chip, the small figure in the middle, walks one square at each press.",
+          "Double-click {Chip's Challenge} in the bottom row of the large window at the bottom left.",
+          "Press the {arrow keys}. Chip, the small figure in the middle, walks one square at each press.",
           "Walk over the chips, the grey squares with legs. A key opens the door of its colour."
         ] },
         { "done": "The number under CHIPS LEFT goes down with each chip. Get them all before TIME is 0." }
@@ -45,13 +45,13 @@
       "heading": "Send a fax to the museum's printer",
       "line": true,
       "blocks": [
-        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click No." },
+        { "p": "Begin at the windows full of small pictures. A program in the way? Double-click the small box left of its name. Save changes? Click {No}." },
         { "steps": [
-          "Double-click Mail and Fax in the window Internet. The window Mail opens.",
-          "Click Compose at the top left, then Address.",
-          "Click HP Printer in the list, then To, then OK.",
-          "Click the line beside Subject and type Hello. Click the white sheet below and write.",
-          "Click Send, the button at the top left of the window you write in."
+          "Double-click {Mail and Fax} in the window Internet. The window Mail opens.",
+          "Click {Compose} at the top left, then {Address}.",
+          "Click {HP Printer} in the list, then {To}, then {OK}.",
+          "Click the line beside Subject and type `Hello`. Click the white sheet below and write.",
+          "Click {Send}, the button at the top left of the window you write in."
         ] },
         { "done": "A small box at the bottom left of the screen shows how the call goes. Leave Mail open. After about two minutes your fax comes out of the big printer in this room." }
       ]

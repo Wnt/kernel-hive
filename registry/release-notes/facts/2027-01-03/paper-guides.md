@@ -6,3 +6,4 @@ steps at most, and ends with how to know that it worked. The letters are larger.
 
 **Under the hood:** the steps are followed on the real machine, and each guide is read by reviewers who see only the paper and the start
 screen. A test holds the guides to the length and shape that `docs/lab/PAPER-GUIDES.md` describes.
+- In all 95 paper guides, what one types and every key, button or word to click now stands out in a box of its own. Each page works by itself: none asks the reader to do an earlier page first.

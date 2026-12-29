@@ -8,22 +8,22 @@
         { "p": "One window, Services, and a strip of words along the bottom. You click a word, and then the thing it is about." },
         { "task": "Make the window fill the screen" },
         { "steps": [
-          "Click FULL in the strip at the bottom. A line above it asks: Full which window?",
+          "Click {FULL} in the strip at the bottom. A line above it asks: Full which window?",
           "Click in the middle of the window.",
-          "To get the old size back, click OPEN in the strip, then the window."
+          "To get the old size back, click {OPEN} in the strip, then the window."
         ] },
         { "done": "The window grows to the whole screen, and shrinks again." },
-        { "note": "Stuck? Click STOP, the last word in the strip. It cancels the word you clicked before. A black screen? Wait a minute or two." }
+        { "note": "Stuck? Click {STOP}, the last word in the strip. It cancels the word you clicked before. A black screen? Wait a minute or two." }
       ]
     },
     {
       "heading": "Write a letter",
       "blocks": [
         { "steps": [
-          "Click start at the bottom of the window Services, then click Word above it.",
-          "Wait half a minute, until the window asks for a name. Type Letter and press Enter.",
-          "Wait half a minute more. At the bottom of the new window click create.",
-          "Type your letter. Backspace takes away a wrong letter."
+          "Click {start} at the bottom of the window Services, then click {Word} above it.",
+          "Wait half a minute, until the window asks for a name. Type `Letter` and press {Enter}.",
+          "Wait half a minute more. At the bottom of the new window click {create}.",
+          "Type your letter. {Backspace} takes away a wrong letter."
         ] },
         { "done": "Your words stand in the window Letter." }
       ]
@@ -32,11 +32,11 @@
       "heading": "Let the machine add up",
       "blocks": [
         { "steps": [
-          "Click start at the bottom of the window Services, then click Calc above it.",
-          "After half a minute type the name Sums and press Enter. Half a minute later click create, below.",
-          "Type 12 and press Enter. It goes to the first box, at the top left.",
-          "Click the box under it, type 30 and press Enter.",
-          "Click the box under that, type +A1+A2 (first box plus second) and press Enter."
+          "Click {start} at the bottom of the window Services, then click {Calc} above it.",
+          "After half a minute type the name `Sums` and press {Enter}. Half a minute later click {create}, below.",
+          "Type `12` and press {Enter}. It goes to the first box, at the top left.",
+          "Click the box under it, type `30` and press {Enter}.",
+          "Click the box under that, type `+A1+A2` (first box plus second) and press {Enter}."
         ] },
         { "done": "42.00 stands in the third box." }
       ]
@@ -45,10 +45,10 @@
       "heading": "Ask the machine for help",
       "blocks": [
         { "steps": [
-          "Click HELP in the strip at the bottom. The line above asks: Select what you need help with.",
+          "Click {HELP} in the strip at the bottom. The line above asks: Select what you need help with.",
           "Click another word of the strip, such as OPEN."
         ] },
-        { "done": "A window Help opens and explains the word. Click quit at its bottom right to put it away." }
+        { "done": "A window Help opens and explains the word. Click {quit} at its bottom right to put it away." }
       ]
     }
   ]

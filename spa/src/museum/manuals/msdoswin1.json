@@ -8,20 +8,20 @@
         { "p": "A list of names. Those that end in .EXE are programs. A double-click starts one." },
         { "task": "Play a round of Reversi" },
         { "steps": [
-          "Double-click REVERSI.EXE in the second column. Your stones are red.",
+          "Double-click {REVERSI.EXE} in the second column. Your stones are red.",
           "Click the empty square right of the upper blue stone. A blue stone answers.",
           "Move the arrow over the board. Where it turns into a cross, you may click next."
         ] },
         { "done": "A stone trapped between two of the other colour changes to that colour." },
-        { "note": "Stuck? Click Ok in any message. Then double-click the small box with three lines at the top left. The list is back." }
+        { "note": "Stuck? Click {Ok} in any message. Then double-click the small box with three lines at the top left. The list is back." }
       ]
     },
     {
       "heading": "Draw a picture",
       "blocks": [
-        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click No." },
+        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click {No}." },
         { "steps": [
-          "Double-click PAINT.EXE, near the bottom of the first column.",
+          "Double-click {PAINT.EXE}, near the bottom of the first column.",
           "Move the arrow to the white sheet. It becomes a pencil. Hold the left button down and draw.",
           "Two rows of tools stand at the top. Click the dark circle, ninth in the lower row.",
           "Hold the button down on the sheet, move a short way to the side and down, let go."
@@ -32,13 +32,13 @@
     {
       "heading": "Write a page",
       "blocks": [
-        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click No." },
+        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click {No}." },
         { "steps": [
-          "Double-click WRITE.EXE, the last name in the second column.",
-          "Type Dear museum. Backspace takes away a wrong letter.",
+          "Double-click {WRITE.EXE}, the last name in the second column.",
+          "Type `Dear museum`. {Backspace} takes away a wrong letter.",
           "Double-click the word museum. It turns black.",
-          "Point at Character in the yellow bar and hold the left button down. A list drops open.",
-          "Still holding, move down to Italic, and let go."
+          "Point at {Character} in the yellow bar and hold the left button down. A list drops open.",
+          "Still holding, move down to {Italic}, and let go."
         ] },
         { "done": "The word museum leans to the right. Click somewhere else to take away the black." }
       ]
@@ -46,9 +46,9 @@
     {
       "heading": "See what time it is",
       "blocks": [
-        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click No." },
+        { "p": "Begin at the list of names. A program in the way? Double-click the box at its top left corner. If it asks Save current changes, click {No}." },
         { "steps": [
-          "Double-click CLOCK.EXE in the first column."
+          "Double-click {CLOCK.EXE} in the first column."
         ] },
         { "done": "A clock with three hands fills the screen, and the thin one goes round once a minute. It may tell another time than your own clock." }
       ]

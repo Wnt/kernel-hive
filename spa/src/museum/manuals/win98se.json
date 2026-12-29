@@ -9,20 +9,20 @@
         { "task": "Answer HiveBot" },
         { "steps": [
           "Click in the empty white box of the chat window. It may say Offline: write anyway.",
-          "Type hello, and click Send below it.",
-          "Does a window Offline messages open? Click OK."
+          "Type `hello`, and click {Send} below it.",
+          "Does a window Offline messages open? Click {OK}."
         ] },
         { "done": "Your line stands in the upper box, and HiveBot soon answers below it." },
-        { "note": "Stuck? The X at the top right closes a window. Double-click HiveBot at the right for the chat." }
+        { "note": "Stuck? The X at the top right closes a window. Double-click {HiveBot} at the right for the chat." }
       ]
     },
     {
       "heading": "Write a page and print it",
       "blocks": [
-        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the {X} at its top right corner; if it asks to save changes, click {No}." },
         { "steps": [
-          "Double-click WordPad, the lowest picture at the left. An empty white page opens.",
-          "Type Dear museum, and go on as you like. Backspace takes away a wrong letter.",
+          "Double-click {WordPad}, the lowest picture at the left. An empty white page opens.",
+          "Type `Dear museum`, and go on as you like. {Backspace} takes away a wrong letter.",
           "Click the small printer in the row of pictures above your page, the fourth from the left."
         ] },
         { "done": "It asks nothing. Some seconds later the page lies in the tray of the big printer in this room." }
@@ -31,29 +31,29 @@
     {
       "heading": "Paint a picture",
       "blocks": [
-        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the {X} at its top right corner; if it asks to save changes, click {No}." },
         { "steps": [
-          "Double-click Paint, the cup of brushes near the bottom left.",
+          "Double-click {Paint}, the cup of brushes near the bottom left.",
           "Double-click the blue bar at the top of the Paint window, unless it fills the screen already.",
           "Hold the left mouse button down and draw a loop whose ends touch.",
           "Click a colour at the bottom left, then the tipping paint pot at the top left.",
           "Click inside your loop."
         ] },
         { "done": "The loop is full of your colour. Click the pencil at the left to draw on." },
-        { "note": "Is the whole sheet full of colour? Hold Ctrl and press Z. That takes back the last thing you did." }
+        { "note": "Is the whole sheet full of colour? Hold {Ctrl} and press {Z}. That takes back the last thing you did." }
       ]
     },
     {
       "heading": "Send a fax to the museum's printer",
       "line": true,
       "blocks": [
-        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the X at its top right corner; if it asks to save changes, click No." },
+        { "p": "Begin at the small pictures at the left. Is a window in the way? Click the {X} at its top right corner; if it asks to save changes, click {No}." },
         { "steps": [
-          "Double-click Send a Fax at the left. The window Compose New Fax opens.",
-          "Click Address Book, then HP Printer, then To, then OK.",
-          "Click Next, and Next again.",
-          "Click the box under Subject and type Hello. Click the box under Note and write.",
-          "Click Next twice, then Finish."
+          "Double-click {Send a Fax} at the left. The window Compose New Fax opens.",
+          "Click {Address Book}, then {HP Printer}, then {To}, then {OK}.",
+          "Click {Next}, and Next again.",
+          "Click the box under Subject and type `Hello`. Click the box under Note and write.",
+          "Click {Next} twice, then {Finish}."
         ] },
         { "done": "A small new window shows the call. After about two minutes your fax comes out of the big printer in this room." }
       ]

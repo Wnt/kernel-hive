@@ -8,22 +8,22 @@
         { "p": "A window with small pictures, and a strip along the bottom. A program opens in two moves: a double-click on its picture, then one click on its new picture on the strip." },
         { "task": "Use the calculator" },
         { "steps": [
-          "Double-click the picture !Calc in the window. Its picture comes on the strip too.",
+          "Double-click the picture {!Calc} in the window. Its picture comes on the strip too.",
           "Click that new picture, left of the coloured squares. A calculator opens.",
-          "Click 5, +, 2 and = on it."
+          "Click {5}, +, 2 and = on it."
         ] },
         { "done": "The calculator shows 7." },
-        { "note": "Stuck? Click Apps, at the left of the strip. The window with the programs comes to the front." }
+        { "note": "Stuck? Click {Apps}, at the left of the strip. The window with the programs comes to the front." }
       ]
     },
     {
       "heading": "Write a page",
       "blocks": [
         { "steps": [
-          "Click Apps, at the left of the strip at the bottom.",
-          "Double-click !Edit in the window that comes to the front.",
+          "Click {Apps}, at the left of the strip at the bottom.",
+          "Double-click {!Edit} in the window that comes to the front.",
           "Click its new picture on the strip, the leftmost one at the right side. A white page opens.",
-          "Type your text. Enter begins a new line."
+          "Type your text. {Enter} begins a new line."
         ] },
         { "done": "Your words stand on the page." }
       ]
@@ -32,11 +32,11 @@
       "heading": "Draw a picture",
       "blocks": [
         { "steps": [
-          "Click Apps on the strip. Double-click !Draw. Click its new picture, the leftmost at the right side.",
+          "Click {Apps} on the strip. Double-click {!Draw}. Click its new picture, the leftmost at the right side.",
           "Click the oval in the column of small pictures at the left of the white sheet.",
           "Click on the sheet, move the mouse, and click again: an oval stands there.",
           "In that column click the box. Click for one corner, move, click for the other.",
-          "Click the T in the column. Click on the sheet and type a word."
+          "Click the {T} in the column. Click on the sheet and type a word."
         ] },
         { "done": "An oval, a box and your word stand on the sheet." },
         { "note": "There is no need to hold the button while you move: click, move, click." }

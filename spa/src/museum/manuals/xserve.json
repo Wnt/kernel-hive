@@ -13,8 +13,8 @@
         },
         {
           "steps": [
-            "Click Safari, the blue compass, the fourth picture from the left. Wait ten seconds.",
-            "Click This Server, the first words in the grey row above the page."
+            "Click {Safari}, the blue compass, the fourth picture from the left. Wait ten seconds.",
+            "Click {This Server}, the first words in the grey row above the page."
           ]
         },
         {
@@ -30,8 +30,8 @@
       "blocks": [
         {
           "steps": [
-            "Click Terminal, the black square in the row at the bottom.",
-            "In its white window type these lines, Enter after each. Your own words may replace Hello from me."
+            "Click {Terminal}, the black square in the row at the bottom.",
+            "In its white window type these lines, {Enter} after each. Your own words may replace Hello from me."
           ]
         },
         {
@@ -43,14 +43,14 @@
         },
         {
           "steps": [
-            "Wait some ten seconds, then click Safari, the blue compass."
+            "Wait some ten seconds, then click {Safari}, the blue compass."
           ]
         },
         {
           "done": "Safari shows a white page with your words at the top left. The server is sending it."
         },
         {
-          "note": "No such file? Click Terminal and type the three lines again. Use only letters and spaces in your words."
+          "note": "No such file? Click {Terminal} and type the three lines again. Use only letters and spaces in your words."
         }
       ]
     },
@@ -59,8 +59,8 @@
       "blocks": [
         {
           "steps": [
-            "Click Terminal, the black square in the row at the bottom.",
-            "Type the line below, with your own name in place of Anna, and press Enter."
+            "Click {Terminal}, the black square in the row at the bottom.",
+            "Type the line below, with your own name in place of Anna, and press {Enter}."
           ]
         },
         {

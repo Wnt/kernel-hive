@@ -6,15 +6,15 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "The last green line says login: and waits for a name. You type a line, press Enter, and read the answer."
+          "p": "The last green line says login: and waits for a name. You type a line, press {Enter}, and read the answer."
         },
         {
           "task": "Go in and get a saying"
         },
         {
           "steps": [
-            "Type root in small letters and press Enter. A # comes. Is it there already? Go to 2.",
-            "Type the line below and press Enter."
+            "Type `root` in small letters and press {Enter}. A # comes. Is it there already? Go to 2.",
+            "Type the line below and press {Enter}."
           ]
         },
         {
@@ -26,7 +26,7 @@
           "done": "The computer prints a saying. The same line again gives another one."
         },
         {
-          "note": "Stuck? Hold Ctrl and press C: that stops what is running, and # comes back."
+          "note": "Stuck? Hold {Ctrl} and press {C}: that stops what is running, and # comes back."
         }
       ]
     },
@@ -34,13 +34,13 @@
       "heading": "Turn your name into Morse",
       "blocks": [
         {
-          "p": "Dit is short, daw is long. No # at the bottom? Hold Ctrl and press C. Does it say login:? Type root and press Enter."
+          "p": "Dit is short, daw is long. No # at the bottom? Hold {Ctrl} and press {C}. Does it say login:? Type `root` and press {Enter}."
         },
         {
           "steps": [
-            "After # type the line below and press Enter. Nothing more appears: the program waits.",
-            "Type your name and press Enter.",
-            "To stop, hold Ctrl and press C."
+            "After # type the line below and press {Enter}. Nothing more appears: the program waits.",
+            "Type your name and press {Enter}.",
+            "To stop, hold {Ctrl} and press {C}."
           ]
         },
         {
@@ -57,13 +57,13 @@
       "heading": "Play hangman",
       "blocks": [
         {
-          "p": "Guess the word before the man hangs. No # at the bottom? Hold Ctrl and press C. Does it say login:? Type root and press Enter."
+          "p": "Guess the word before the man hangs. No # at the bottom? Hold {Ctrl} and press {C}. Does it say login:? Type `root` and press {Enter}."
         },
         {
           "steps": [
-            "After # type the line below and press Enter. Each dash after Word: is one letter.",
-            "Press a small letter, without Enter.",
-            "To stop, hold Ctrl and press C."
+            "After # type the line below and press {Enter}. Each dash after Word: is one letter.",
+            "Press a small letter, without {Enter}.",
+            "To stop, hold {Ctrl} and press {C}."
           ]
         },
         {
@@ -80,14 +80,14 @@
       "heading": "Write a program",
       "blocks": [
         {
-          "p": "A program in the language C. No # at the bottom? Hold Ctrl and press C. Does it say login:? Type root and press Enter."
+          "p": "A program in the language C. No # at the bottom? Hold {Ctrl} and press {C}. Does it say login:? Type `root` and press {Enter}."
         },
         {
           "steps": [
-            "Type the first two lines below, each with Enter. No answer comes yet.",
-            "Hold Ctrl and press D. The # comes back.",
-            "Type the third line and press Enter. Wait until # comes back.",
-            "Type the last line and press Enter."
+            "Type the first two lines below, each with {Enter}. No answer comes yet.",
+            "Hold {Ctrl} and press {D}. The # comes back.",
+            "Type the third line and press {Enter}. Wait until # comes back.",
+            "Type the last line and press {Enter}."
           ]
         },
         {
@@ -102,7 +102,7 @@
           "done": "The computer prints hello, world. That was your program."
         },
         {
-          "note": "Backspace takes a wrong letter back. An error with a line number? Begin again with the first line. Before the n stands \\, the backslash."
+          "note": "{Backspace} takes a wrong letter back. An error with a line number? Begin again with the first line. Before the n stands \\, the backslash."
         }
       ]
     }

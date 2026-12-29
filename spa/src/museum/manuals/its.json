@@ -6,23 +6,23 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "White lines that end with Happy hacking! Type orders to the computer in capital letters, and press Enter after each."
+          "p": "White lines that end with Happy hacking! Type orders to the computer in capital letters, and press {Enter} after each."
         },
         {
           "task": "Begin the Adventure"
         },
         {
           "steps": [
-            "Turn Caps Lock on: all letters must be capitals.",
-            "Type :ADVENT and press Enter.",
-            "After WOULD YOU LIKE INSTRUCTIONS? type NO and press Enter."
+            "Turn {Caps Lock} on: all letters must be capitals.",
+            "Type `:ADVENT` and press {Enter}.",
+            "After WOULD YOU LIKE INSTRUCTIONS? type `NO` and press {Enter}."
           ]
         },
         {
           "done": "The story begins: you stand at the end of a road, before a small brick building."
         },
         {
-          "note": "Stuck? Hold Ctrl and press Z. Then type :KILL and press Enter. After the * that comes, begin again with 2."
+          "note": "Stuck? Hold {Ctrl} and press {Z}. Then type `:KILL` and press {Enter}. After the * that comes, begin again with 2."
         }
       ]
     },
@@ -30,20 +30,20 @@
       "heading": "Go on in the Adventure",
       "blocks": [
         {
-          "p": "You give orders of one or two words, in capital letters. Begin in the story, as on the first page."
+          "p": "Orders are one or two words, in capital letters. Not in the story? Type `:ADVENT` and press {Enter}, then `NO` and press {Enter} again."
         },
         {
           "steps": [
-            "Type the word ENTER, then press the Enter key. You go into the building.",
-            "Type TAKE LAMP, then OUT, then DOWN, and press Enter after each.",
-            "Screen full? New text begins again at the top, over the old. If --More-- comes, press Space first."
+            "Type the word `ENTER`, then press the {Enter} key. You go into the building.",
+            "Type `TAKE LAMP`, then `OUT`, then `DOWN`, and press {Enter} after each.",
+            "Screen full? New text begins again at the top, over the old. If --More-- comes, press {Space} first."
           ]
         },
         {
           "done": "OK means that you have the lamp. DOWN leads you into the valley with the stream."
         },
         {
-          "note": "To stop, hold Ctrl and press Z. Type :KILL and press Enter."
+          "note": "To stop, hold {Ctrl} and press {Z}. Type `:KILL` and press {Enter}."
         }
       ]
     },
@@ -51,14 +51,14 @@
       "heading": "Talk to Eliza",
       "blocks": [
         {
-          "p": "Eliza answers like a psychiatrist. Begin on the start screen or after a lone *, with Caps Lock on."
+          "p": "Eliza answers like a psychiatrist. Begin on the start screen or after a lone *, with {Caps Lock} on."
         },
         {
           "steps": [
-            "Type the line below and press Enter. After some seconds it says SPEAK UP!",
-            "Type I AM TIRED OF MUSEUMS and press Enter twice.",
-            "Read the answer. Write again, and press Enter twice each time.",
-            "To stop, hold Ctrl and press Z. Type :KILL and press Enter."
+            "Type the line below and press {Enter}. After some seconds it says SPEAK UP!",
+            "Type `I AM TIRED OF MUSEUMS` and press {Enter} twice.",
+            "Read the answer. Write `again`, and press {Enter} twice each time.",
+            "To stop, hold {Ctrl} and press {Z}. Type `:KILL` and press {Enter}."
           ]
         },
         {
@@ -75,12 +75,12 @@
       "heading": "See the list of games",
       "blocks": [
         {
-          "p": "Begin on the start screen or after a lone *, with Caps Lock on."
+          "p": "Begin on the start screen or after a lone *, with {Caps Lock} on."
         },
         {
           "steps": [
-            "Type the line below and press Enter.",
-            "If --More-- stands at the bottom, press Space for the rest."
+            "Type the line below and press {Enter}.",
+            "If --More-- stands at the bottom, press {Space} for the rest."
           ]
         },
         {

@@ -5,40 +5,40 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Pale blue letters on black. READY. and a blinking square mean that the computer waits: you type a line and press Enter, and it answers below. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "Pale blue letters on black. READY. and a blinking square mean that the computer waits: you type a line and press {Enter}, and it answers below. Type letters without {Shift}, signs as on your own keyboard." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then READY. again." },
-        { "note": "Stuck? Press Esc, then Enter. The word ERROR does no harm. Type your line once more." }
+        { "note": "Stuck? Press {Esc}, then {Enter}. The word ERROR does no harm. Type your line once more." }
       ]
     },
     {
       "heading": "Play a tune",
       "blocks": [
-        { "p": "Turn up the sound of your own phone or computer. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "Turn up the sound of your own phone or computer. Type letters without {Shift}, signs as on your own keyboard." },
         { "steps": [
-          "Press Esc. Then hold Shift and press Home. The screen is empty now.",
-          "Type the line below and press Enter.",
+          "Press {Esc}. Then hold {Shift} and press {Home}. The screen is empty now.",
+          "Type the line below and press {Enter}.",
           "Type it again with your own notes, from A to G, between the quotation marks."
         ] },
         { "type": [ "PLAY \"CDEFGAB\"" ] },
         { "done": "You hear the notes one after another, and then READY. comes back." },
-        { "note": "ERROR? Type the line again. Backspace rubs out a letter." }
+        { "note": "ERROR? Type the line again. {Backspace} rubs out a letter." }
       ]
     },
     {
       "heading": "Draw a rainbow",
       "blocks": [
-        { "p": "The computer keeps numbered lines, and answers when you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines, and answers when you type `RUN`. Type letters without {Shift}, signs as on your own keyboard." },
         { "steps": [
-          "Press Esc. Then hold Shift and press Home. The screen is empty now.",
-          "Type the lines below, with Enter after each. In line 40, one space stands between the quotation marks."
+          "Press {Esc}. Then hold {Shift} and press {Home}. The screen is empty now.",
+          "Type the lines below, with {Enter} after each. In line 40, one space stands between the quotation marks."
         ] },
         { "type": [ "10 SCNCLR:COLOR 6,1", "20 FOR K=0 TO 6:READ C:COLOR 5,C", "30 FOR X=0 TO 78:Y=6+K+INT(5*SIN(X/8)+.5)", "40 CHAR 1,X,Y,\" \",1:NEXT X,K", "50 DATA 3,11,8,14,4,15,5", "60 COLOR 5,4", "RUN" ] },
         { "done": "Seven coloured waves cross the screen slowly, one under the other." },
-        { "note": "ERROR IN and a number? Type the line with that number again, then RUN." }
+        { "note": "ERROR IN and a number? Type the line with that number again, then `RUN`." }
       ]
     },
     {
@@ -46,13 +46,13 @@
       "blocks": [
         { "p": "The disk holds a program for writing. Do this page last: we found no way back from it." },
         { "steps": [
-          "Press Esc. Then hold Shift and press Home. The screen is empty now.",
-          "Type the line below, letters without Shift, and press Enter. Wait until SpeedScript 128 appears.",
-          "Type your letter. Shift makes capitals here."
+          "Press {Esc}. Then hold {Shift} and press {Home}. The screen is empty now.",
+          "Type the line below, letters without {Shift}, and press {Enter}. Wait until SpeedScript 128 appears.",
+          "Type your letter. {Shift} makes capitals here."
         ] },
         { "type": [ "RUN\"SPEEDSCRIPT\",U9" ] },
         { "done": "Your words stand on the screen in white." },
-        { "note": "ERROR? Type the line again. Backspace rubs out a letter." }
+        { "note": "ERROR? Type the line again. {Backspace} rubs out a letter." }
       ]
     }
   ]

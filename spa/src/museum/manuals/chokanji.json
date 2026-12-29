@@ -13,8 +13,8 @@
         },
         {
           "steps": [
-            "Double-click 画用紙, the second line in the box: press the left mouse button twice, quickly.",
-            "A green frame opens. Click the box 設定 at its right.",
+            "Double-click {画用紙}, the second line in the box: press the left mouse button twice, quickly.",
+            "A green frame opens. Click the box {設定} at its right.",
             "Click the small pencil in the row of pictures above the sheet.",
             "Hold the left button down and draw."
           ]
@@ -23,7 +23,7 @@
           "done": "Your line is on the sheet."
         },
         {
-          "note": "Stuck? To make a green frame go away, click the box 取り消し at its left."
+          "note": "Stuck? To make a green frame go away, click the box {取り消し} at its left."
         }
       ]
     },
@@ -36,7 +36,7 @@
         {
           "steps": [
             "Double-click the tiny picture at the top left corner of the sheet's window, before its name.",
-            "A green frame asks whether to keep what you did. Click the box 保存 at its right."
+            "A green frame asks whether to keep what you did. Click the box {保存} at its right."
           ]
         },
         {
@@ -48,13 +48,13 @@
       "heading": "Write a letter",
       "blocks": [
         {
-          "p": "Is a sheet covering the box at the right? Page 2 tells how to put it away."
+          "p": "Is a sheet covering the box at the right? Double-click the tiny picture at the top left corner of its window, then click {保存}."
         },
         {
           "steps": [
-            "Double-click 原稿用紙, writing paper, the first line in the box at the right.",
-            "A green frame asks for a name. Click the box 設定 at its right.",
-            "Type Dear museum, and press Enter. Write on."
+            "Double-click {原稿用紙}, writing paper, the first line in the box at the right.",
+            "A green frame asks for a name. Click the box {設定} at its right.",
+            "Type `Dear museum`, and press {Enter}. Write on."
           ]
         },
         {
@@ -66,12 +66,12 @@
       "heading": "Read the makers' web page of 2005",
       "blocks": [
         {
-          "p": "Is a sheet covering the box at the right? Page 2 tells how to put it away."
+          "p": "Is a sheet covering the box at the right? Double-click the tiny picture at the top left corner of its window, then click {保存}."
         },
         {
           "steps": [
-            "Double-click ブラウザ用紙, the third line in the box at the right.",
-            "Click the box 設定 in the green frame. Wait 15 seconds: a page about 超漢字 comes.",
+            "Double-click {ブラウザ用紙}, the third line in the box at the right.",
+            "Click the box {設定} in the green frame. Wait 15 seconds: a page about 超漢字 comes.",
             "Click a blue underlined line."
           ]
         },

@@ -5,42 +5,42 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Black letters on white, in a violet frame. READY. and a blinking square mean that the computer waits: you type a line and press Enter, and it answers below. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "Black letters on white, in a violet frame. READY. and a blinking square mean that the computer waits: you type a line and press {Enter}, and it answers below. Type letters without {Shift}, signs as on your own keyboard." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then READY. again." },
-        { "note": "Stuck? Press End, then Enter. ?SYNTAX ERROR means a typing slip and does no harm. Type your line once more." }
+        { "note": "Stuck? Press {End}, then {Enter}. ?SYNTAX ERROR means a typing slip and does no harm. Type your line once more." }
       ]
     },
     {
       "heading": "Draw rings",
       "blocks": [
-        { "p": "The computer keeps numbered lines, and answers when you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines, and answers when you type `RUN`. Type letters without {Shift}, signs as on your own keyboard." },
         { "steps": [
-          "Press End. Then hold Shift and press Home. The screen is empty now.",
-          "Type the seven lines, with Enter after each.",
-          "Wait until nine rings stand inside each other. Then press the space bar."
+          "Press {End}. Then hold {Shift} and press {Home}. The screen is empty now.",
+          "Type the seven lines, with {Enter} after each.",
+          "Wait until nine rings stand inside each other. Then press the {space bar}."
         ] },
         { "type": [ "10 GRAPHIC 1,1", "20 FOR R=10 TO 90 STEP 10", "30 CIRCLE 1,160,100,R", "40 NEXT", "50 GETKEY A$", "60 GRAPHIC 0", "RUN" ] },
         { "done": "The rings go away and READY. is back." },
-        { "note": "ERROR IN and a number? Type the line with that number again, then RUN." }
+        { "note": "ERROR IN and a number? Type the line with that number again, then `RUN`." }
       ]
     },
     {
       "heading": "Change the colours",
       "blocks": [
-        { "p": "Type letters without Shift, signs as on your own keyboard." },
+        { "p": "Type letters without {Shift}, signs as on your own keyboard." },
         { "steps": [
-          "Press End. Then hold Shift and press Home. The screen is empty now.",
-          "Type the first line and press Enter. The frame turns green.",
-          "Type the second line and press Enter. The middle of the screen turns yellow.",
+          "Press {End}. Then hold {Shift} and press {Home}. The screen is empty now.",
+          "Type the first line and press {Enter}. The frame turns green.",
+          "Type the second line and press {Enter}. The middle of the screen turns yellow.",
           "Type a line again with another last number, from 2 to 16."
         ] },
         { "type": [ "COLOR 4,6", "COLOR 0,8" ] },
         { "done": "The screen has the colours you chose." },
-        { "note": "ERROR? Type the line again. Backspace rubs out a letter." }
+        { "note": "ERROR? Type the line again. {Backspace} rubs out a letter." }
       ]
     },
     {
@@ -48,8 +48,8 @@
       "blocks": [
         { "p": "The program for writing is built in. Do this page and the next one last: we found no way back to READY." },
         { "steps": [
-          "At READY., press F1, then Enter. The screen turns black.",
-          "Type your letter. Shift makes capitals here. Enter ends a paragraph."
+          "At READY., press {F1}, then {Enter}. The screen turns black.",
+          "Type your letter. {Shift} makes capitals here. {Enter} ends a paragraph."
         ] },
         { "done": "Your words stand on the screen in yellow." }
       ]
@@ -57,15 +57,15 @@
     {
       "heading": "Fill in a table",
       "blocks": [
-        { "p": "Begin with your letter on the screen. At READY. instead? Press F1, then Enter. We found no way back to READY. from here." },
+        { "p": "Begin with your letter on the screen. At READY. instead? Press {F1}, then {Enter}. We found no way back to READY. from here." },
         { "steps": [
-          "Hold Tab and press C. W> appears near the bottom.",
-          "Type tc and press Enter. A table opens.",
-          "Type 12 and press Enter.",
-          "Press the down arrow, type 8 and press Enter."
+          "Hold {Tab} and press {C}. W> appears near the bottom.",
+          "Type `tc` and press {Enter}. A table opens.",
+          "Type `12` and press {Enter}.",
+          "Press the {down arrow}, type `8` and press {Enter}."
         ] },
         { "done": "12 and 8 stand under each other in the table." },
-        { "note": "To go back to your letter, hold Tab and press C, type tw and press Enter." }
+        { "note": "To go back to your letter, hold {Tab} and press {C}, type `tw` and press {Enter}." }
       ]
     }
   ]
