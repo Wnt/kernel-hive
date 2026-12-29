@@ -1,0 +1,270 @@
+ContrAlto 2: a printer on the Alto, and an emulator that rests when it has nothing to draw.
+
+Applied by scripts/build-guests/tiles/alto.sh after contralto2-wmless-kiosk.patch, on the same pin.
+
+1. DoverROS: a program may bring its own page sink (PageSink). The print server without a screen
+   (tiles/alto-dover/server) writes PNG pages with it.
+2. UDPEncapsulation: the interface name `local:PORT:PEER` puts exactly two Altos of one computer on a wire
+   of their own, on the loopback only. Upstream broadcasts to a whole network. `Received` tells of each
+   packet, so that the server can sleep until one comes. The socket also closes without an exception now.
+3. Log: the calls are left out when they are compiled. The main loop built their arguments each step.
+4. AltoUIViewModel: a field equal to the last one is not drawn again.
+5. HighResolutionTimer: it sleeps between ticks. The spinning took a quarter of a core.
+6. AltoUIViewModel: each key and button change stands for two fields. On a busy host a short press
+   began and ended between two looks of the Alto at its keyboard, and the letter was lost.
+
+diff --git a/ContraltoLib/IO/DoverROS.cs b/ContraltoLib/IO/DoverROS.cs
+index 336fed6..7eba556 100644
+--- a/ContraltoLib/IO/DoverROS.cs
++++ b/ContraltoLib/IO/DoverROS.cs
+@@ -56,6 +56,11 @@ namespace Contralto.IO
+     /// </summary>
+     public class DoverROS
+     {
++        /// <summary>
++        /// Where pages go instead of a PDF file, if anybody says so.
++        /// </summary>
++        public static Func<IPageSink>? PageSink;
++
+         public DoverROS(AltoSystem system)
+         {
+             _system = system;
+@@ -467,7 +472,11 @@ namespace Contralto.IO
+             // Select the appropriate output based on the configuration.
+             // For now it's either PDF or nothing.
+             //
+-            if (_system.Configuration.EnablePrinting)
++            if (PageSink != null)
++            {
++                _pageOutput = PageSink();
++            }
++            else if (_system.Configuration.EnablePrinting)
+             {
+                 _pageOutput = new PdfPageSink(_system.Configuration);
+             }
+diff --git a/ContraltoLib/IO/UDPEncapsulation.cs b/ContraltoLib/IO/UDPEncapsulation.cs
+index ab23a79..0d251aa 100644
+--- a/ContraltoLib/IO/UDPEncapsulation.cs
++++ b/ContraltoLib/IO/UDPEncapsulation.cs
+@@ -38,6 +38,16 @@ namespace Contralto.IO
+         {
+             _shutdown = false;
+ 
++            // "local:PORT:PEER": another Alto on this same host, over loopback.
++            string[] local = interfaceName.Split(':');
++            if (local.Length == 3 && local[0] == "local")
++            {
++                _udpClient = new UdpClient(new IPEndPoint(IPAddress.Loopback, int.Parse(local[1])));
++                _broadcastEndpoint = new IPEndPoint(IPAddress.Loopback, int.Parse(local[2]));
++                _thisIPAddress = IPAddress.None;
++                return;
++            }
++
+             // Try to set up UDP client.
+             try
+             {
+@@ -115,13 +125,14 @@ namespace Contralto.IO
+ 
+         public void Shutdown()
+         {
++            // Shut down the reciever thread.
++            _shutdown = true;
++
+             if (_udpClient != null)
+             {
+                 _udpClient.Close();
+             }
+ 
+-            // Shut down the reciever thread.
+-            _shutdown = true;
+             if (_receiveThread != null)
+             {
+                 _receiveThread.Join();
+@@ -196,7 +207,15 @@ namespace Contralto.IO
+ 
+             while (!_shutdown)
+             {
+-                byte[] data = _udpClient.Receive(ref groupEndPoint);
++                byte[] data;
++                try
++                {
++                    data = _udpClient.Receive(ref groupEndPoint);
++                }
++                catch (Exception e) when (_shutdown && (e is SocketException || e is ObjectDisposedException))
++                {
++                    break;
++                }
+                 
+                 //
+                 // Sanitize the data (at least make sure the length is valid):
+@@ -211,6 +230,7 @@ namespace Contralto.IO
+                 if (!groupEndPoint.Address.Equals(_thisIPAddress))
+                 {
+                     Log.Write(LogComponent.HostNetworkInterface, "Received UDP-encapsulated 3mbit packet.");
++                    Received?.Invoke(data);
+                     _callback?.Invoke(new System.IO.MemoryStream(data));
+                 }
+             }
+@@ -231,6 +251,11 @@ namespace Contralto.IO
+             return new IPAddress(broadcastAddress);
+         } 
+ 
++        /// <summary>
++        /// Told of each packet before the controller gets it: its length (one word), then the packet.
++        /// </summary>
++        public static Action<byte[]>? Received;
++
+         // Callback delegate for received data.
+         private ReceivePacketDelegate? _callback;
+ 
+diff --git a/ContraltoLib/Logging/Log.cs b/ContraltoLib/Logging/Log.cs
+index 88b3ed0..183c934 100644
+--- a/ContraltoLib/Logging/Log.cs
++++ b/ContraltoLib/Logging/Log.cs
+@@ -105,15 +105,19 @@ namespace Contralto.Logging
+         /// <summary>
+         /// Logs a message without specifying type/severity for terseness;
+         /// will not log if Type has been set to None.
++        /// Kiosk: the calls are left out of the build, and with them the arrays and octal strings
++        /// they make for each microinstruction, whether anybody logs or not.
+         /// </summary>
+         /// <param name="level"></param>
+         /// <param name="message"></param>
+         /// <param name="args"></param>
++        [System.Diagnostics.Conditional("CONTRALTO_LOG")]
+         public static void Write(LogComponent component, string message, params object[] args)
+         {
+             Write(LogType.Normal, component, message, args);
+         }
+ 
++        [System.Diagnostics.Conditional("CONTRALTO_LOG")]
+         public static void Write(LogType type, LogComponent component, string message, params object[] args)
+         {
+             if ((_type & type) != 0 &&
+diff --git a/ContraltoUI/HighResolutionTimer.cs b/ContraltoUI/HighResolutionTimer.cs
+index 1d9cccf..a469e28 100644
+--- a/ContraltoUI/HighResolutionTimer.cs
++++ b/ContraltoUI/HighResolutionTimer.cs
+@@ -140,15 +140,9 @@ namespace ContraltoUI
+                         break;
+                     }
+ 
+-                    if (diff < 1.0f)
+-                    {
+-                        Thread.SpinWait(10);
+-                    }
+-                    else if (diff < 5.0f)
+-                    {
+-                        Thread.SpinWait(100);
+-                    }
+-                    else if (diff < 15.0f)
++                    // Kiosk: sleep, never spin. The next tick is counted from the start, so a wait that
++                    // runs a little long does not add up, and a spinning thread costs a quarter of a core.
++                    if (diff < 15.0f)
+                     {
+                         Thread.Sleep(1);
+                     }
+diff --git a/ContraltoUI/ViewModels/AltoUIViewModel.cs b/ContraltoUI/ViewModels/AltoUIViewModel.cs
+index 2eb6c62..d3a713d 100644
+--- a/ContraltoUI/ViewModels/AltoUIViewModel.cs
++++ b/ContraltoUI/ViewModels/AltoUIViewModel.cs
+@@ -29,6 +29,7 @@ using System.Runtime.InteropServices;
+ using System;
+ using Avalonia.Input;
+ using Contralto.IO;
++using System.Collections.Concurrent;
+ using System.Collections.Generic;
+ using ReactiveUI;
+ using Avalonia.Controls.ApplicationLifetimes;
+@@ -845,7 +846,8 @@ public partial class AltoUIViewModel : ViewModelBase, IAltoDisplay
+         // Handle non-modifier keys here
+         if (_keyMap.ContainsKey(e.Key))
+         {
+-            _system.Keyboard.KeyDown(_keyMap[e.Key]);
++            AltoKey key = _keyMap[e.Key];
++            _presses.Enqueue(() => _system.Keyboard.KeyDown(key));
+         }
+ 
+         if (_keysetMap.ContainsKey(e.Key))
+@@ -865,7 +867,8 @@ public partial class AltoUIViewModel : ViewModelBase, IAltoDisplay
+         // Handle non-modifier keys here
+         if (_keyMap.ContainsKey(e.Key))
+         {
+-            _system.Keyboard.KeyUp(_keyMap[e.Key]);
++            AltoKey key = _keyMap[e.Key];
++            _presses.Enqueue(() => _system.Keyboard.KeyUp(key));
+         }
+ 
+         if (_keysetMap.ContainsKey(e.Key))
+@@ -895,7 +898,7 @@ public partial class AltoUIViewModel : ViewModelBase, IAltoDisplay
+ 
+         }
+         AltoMouseButton buttons = (left ? AltoMouseButton.Left : 0) | (middle ? AltoMouseButton.Middle : 0) | (right ? AltoMouseButton.Right : 0);
+-        _system.MouseAndKeyset.MouseDown(buttons);
++        _presses.Enqueue(() => _system.MouseAndKeyset.MouseDown(buttons));
+     }
+ 
+     public void OnMouseUp(bool left, bool middle, bool right)
+@@ -907,7 +910,7 @@ public partial class AltoUIViewModel : ViewModelBase, IAltoDisplay
+         }
+ 
+         AltoMouseButton buttons = (left ? AltoMouseButton.Left : 0) | (middle ? AltoMouseButton.Middle : 0) | (right ? AltoMouseButton.Right : 0);
+-        _system.MouseAndKeyset.MouseUp(buttons);
++        _presses.Enqueue(() => _system.MouseAndKeyset.MouseUp(buttons));
+     }
+ 
+     // IAltoDisplay implementation
+@@ -1050,23 +1053,42 @@ public partial class AltoUIViewModel : ViewModelBase, IAltoDisplay
+         }
+     }
+ 
++    private byte[] _shownBuffer = Array.Empty<byte>();
++
++    // Kiosk: the Alto looks at its keys and buttons once a field. When the host is late, a short press
++    // began and ended between two looks and was lost. So each change stands for two fields, in order.
++    private readonly ConcurrentQueue<Action> _presses = new();
++    private bool _secondField;
++
+     public void Render()
+     {
+-        ExpandBitmapToARGB();
+-
+-        using (var frameBuffer = _currentBitmap.Lock())
++        _secondField = !_secondField;
++        if (_secondField && _presses.TryDequeue(out Action? press))
+         {
+-            Marshal.Copy(_32bppDisplayBuffer, 0, frameBuffer.Address, _32bppDisplayBuffer.Length);
++            press();
+         }
+ 
+-        // The double-buffering we're doing here makes the display more stable at higher framerates but the real reason
+-        // we're doing this is that modifying a WriteableBitmap doesn't invalidate the Image it's bound
+-        // to so we do this to invalidate the property and force it to update.
++        // Kiosk: a field that is the same as the last one is not drawn again. The Alto repaints its
++        // screen 60 times a second, and drawing each of them costs more than the machine itself.
++        if (_system.Configuration.SlowPhosphorSimulation || !_1bppDisplayBuffer.AsSpan().SequenceEqual(_shownBuffer))
++        {
++            _shownBuffer = (byte[])_1bppDisplayBuffer.Clone();
++            ExpandBitmapToARGB();
+ 
+-        // The below doesn't work but would be a nice way to scale w/out interpolation, should Avalonia/Skia ever fix the issue
+-        //Bitmap scaledBitmap = _currentBitmap.CreateScaledBitmap(new PixelSize(ALTO_DISPLAY_WIDTH * 2, ALTO_DISPLAY_HEIGHT * 2), BitmapInterpolationMode.None);
+-        DisplayBitmap = _currentBitmap;
+-        SwapBuffers();
++            using (var frameBuffer = _currentBitmap.Lock())
++            {
++                Marshal.Copy(_32bppDisplayBuffer, 0, frameBuffer.Address, _32bppDisplayBuffer.Length);
++            }
++
++            // The double-buffering we're doing here makes the display more stable at higher framerates but the real reason
++            // we're doing this is that modifying a WriteableBitmap doesn't invalidate the Image it's bound
++            // to so we do this to invalidate the property and force it to update.
++
++            // The below doesn't work but would be a nice way to scale w/out interpolation, should Avalonia/Skia ever fix the issue
++            //Bitmap scaledBitmap = _currentBitmap.CreateScaledBitmap(new PixelSize(ALTO_DISPLAY_WIDTH * 2, ALTO_DISPLAY_HEIGHT * 2), BitmapInterpolationMode.None);
++            DisplayBitmap = _currentBitmap;
++            SwapBuffers();
++        }
+ 
+         // Delay (if necessary) if we're speed-throttling execution
+         if (_system.Configuration.ThrottleSpeed)

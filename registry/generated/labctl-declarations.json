@@ -90,7 +90,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54137,
-      "notes": "exec: labctl exec alto \"<cmd>\" (ssh root@:5843, key bridge_key) reaches the Debian KIOSK, not the Alto -- the emulated machine has no shell and no network. Drive the Alto itself with labctl type/key (it is paced at 66/66 ms, two Alto fields) or with the tile's own alto-drive.py, which leads modifiers by a gap and can measure ink in a rect."
+      "notes": "exec: labctl exec alto \"<cmd>\" (ssh root@:5843, key bridge_key) reaches the Debian KIOSK, not the Alto -- the emulated machine has no shell; its only network is a private wire to the print server in the same kiosk (docs/guests/alto.md). Drive the Alto itself with labctl type/key (it is paced at 66/66 ms, two Alto fields) or with the tile's own alto-drive.py, which leads modifiers by a gap and can measure ink in a rect."
     },
     "amiga": {
       "dir": "/data/vms/streamhost/stations/amiga",

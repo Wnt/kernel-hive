@@ -1,0 +1,35 @@
+# In the Alto's kiosk: the second Alto, which is the print server, and its Dover.
+# It reads what a visitor's document holds, so it has no right it does not need.
+[Unit]
+Description=Spruce print server and Dover printer for the Alto
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=/opt/bridge/alto/dover/server
+ExecStart=/opt/bridge/alto/dover/server/DoverServer serve /opt/bridge/alto/dover/spruce.cfg /dev/virtio-ports/printer /opt/bridge/alto/dover/start.script
+Environment=DOTNET_gcServer=0 DOTNET_EnableDiagnostics=0
+User=dover
+SupplementaryGroups=lp
+Restart=always
+RestartSec=2
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=char-virtio-portsdev w
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+MemoryMax=400M
+TasksMax=100
+# Only the time the visitor's Alto leaves over: it loses key presses when it falls behind.
+CPUSchedulingPolicy=idle
+
+[Install]
+WantedBy=multi-user.target

@@ -185,6 +185,15 @@ export const MACHINE_PRINTERS: MachinePrinter[] = [
   },
   {
     kind: 'tray',
+    station: 'alto',
+    machine: 'xeroxdover',
+    users: ['alto'],
+    form: LETTER,
+    sound: { kit: 'laser' },
+    notes: ['Your page is in the tray of the Dover, the big laser printer', 'The Alto is printing on its Dover'],
+  },
+  {
+    kind: 'tray',
     station: 'perq',
     machine: 'perq',
     joined: 'lbpcx',
