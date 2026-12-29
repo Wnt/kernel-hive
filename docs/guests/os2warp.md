@@ -55,7 +55,7 @@ services:
     shm_size: 1gb
     ports: ["8108:8080","53900-53919:53900-53919/udp"]
     volumes: ["./gallery-guests:/guests:ro"]
-    devices: ["/dev/kvm:/dev/kvm"]     # present for parity; OS/2 runs TCG, not KVM
+    devices: ["/dev/kvm:/dev/kvm"]     # this old compose file ran TCG
     environment:
       NEKO_SCREEN: "1280x720@30"
       NEKO_PASSWORD: "neko"
@@ -108,8 +108,7 @@ qemu-system-x86_64 -machine pc,acpi=off,usb=off -cpu pentium -m 128 -smp 1 \
 
 ## OS/2-under-QEMU pitfalls captured into the profile (all verified)
 
-- **TCG ONLY.** OS/2 will **not** boot under KVM / hardware virtualisation. The
-  station leaves `/dev/kvm` mapped for parity but QEMU runs pure TCG for this guest.
+- **KVM** since 2026-12-29, see [KVM](#kvm) below.
 - **`acpi=off,usb=off`.** OS/2 Warp 4 predates ACPI (leaving it on wedges boot);
   it has **no USB stack**, so `usb-tablet` gives no cursor → **PS/2 mouse only**
   (relative pointer; the gallery's neko input maps to it fine).
@@ -166,24 +165,31 @@ fallback is the identical 6-step keystroke path documented in the script body.
 
 ---
 
-## Perf rollout — KVM test-then-adopt result (2026-07-04)
+## KVM
 
-The perf plan classified :8108 as **test-then-adopt** (try KVM, revert if it does
-not fully boot + accept input). **Empirically re-tested and REVERTED to TCG.**
+The station runs on KVM since 2026-12-29, with `/opt/qemu-museum-9` and `-accel kvm,lenient-msrs=on`.
+Measured in clones with the same load:
 
-- **Change tested:** added `-enable-kvm` to `QEMU_EXTRA` (kept `-cpu pentium`,
-  `pc,acpi=off,usb=off`, Cirrus), `--force-recreate`.
-- **Result:** QEMU stayed up (no crash-loop) but the guest **hung at the MBR
-  handoff** — framebuffer frozen at SeaBIOS `Booting from Hard Disk...` for 60 s+
-  (byte-identical neko screenshots); the OS/2 kernel never loaded. Classic OS/2
-  triple-fault under hardware virtualisation.
-- **Reverted:** restored the TCG compose (`docker-compose.os2warp.yml`) from a
-  pre-test backup + recreated. Verified: WPS desktop renders (neko shot ~141 KB,
-  matching baseline; clock ticking) and input reaches the guest — harness
-  `gallery-input-probe.py` mouse probe = **5 hits / 0 misses** (framebuffer
-  changes on every injected cursor move). **`reverted=true`.**
-- **Conclusion:** the "TCG ONLY" pitfall above is confirmed by measurement, not
-  just lore. Do **not** flip this station to KVM.
+| | TCG | KVM |
+|---|---|---|
+| A command over the exec channel | 0.36 s | 0.02 s |
+| `dir C:\ /s > nul` | 8.0–8.5 s | 0.9–1.4 s |
+| CPU while idle | 15.7 % of a core | 9.9 % |
+
+- **The binary must have our PIC patch** (`hw/i386/kvm/i8259`, in `MUSEUM.md` of the QEMU branch). KVM's
+  8259 takes the level of IRQ 0 from the snapshot, sees no new edge, and the timer is dead: the screen
+  stands still.
+- **A cold boot works too**, in about two minutes with the disk check. In July 2026 KVM hung at "Booting from
+  Hard Disk"; that was an older QEMU with a Cirrus card, and nobody has looked for the reason.
+- DOOM and the double-click behave as before. FaxWorks sends and receives.
+- The machine makes no sound, on TCG or KVM: MMPM/2 has no driver for the SB16 (`PLAY.CMD` says
+  "Invalid Device Name given").
+- **In a test clone, tell the guest who 10.99.0.1 is.** The checkpoint holds the ARP entry of the real host. A
+  cage with another MAC gets no answer after a restore, and that looks like a dead network. Before a
+  `savevm` in a cage, put the real MAC back the same way.
+- **The exchange must be on COM2 while you make a checkpoint.** Without a modem FaxWorks puts up "Fax modem on
+  'FMD2' does not respond correctly" within a minute.
+
 - **Audio-buffer knob (gallery-wide):** applied automatically at the image layer —
   the current `neko-qemu:latest` `launch-qemu.sh` emits
   `-audiodev pa,id=snd,out.buffer-length=100000,out.latency=50000` by default, so a
@@ -244,7 +250,7 @@ tile, and resized the Mahjongg window by dragging its bottom border. The wheel
 mapping is also corrected: protocol 4/5 sends `WM_VSCROLL` with
 `SB_LINEUP`/`SB_LINEDOWN` instead of collapsing both directions to PM button 3.
 
-**Latest-wins move coalescing (2026-07-26).** Under `-accel tcg` a starved guest
+**Latest-wins move coalescing (2026-07-26).** A starved guest (then on TCG)
 applies moves (`WinSetPointerPos` + `MouSetPtrPos` + capture posts) slower than the
 daemon's paced ~33 fresh positions/s, so the OLD per-`M` `DosRead` loop let an
 unbounded backlog pile up in the COM RX buffer and the cursor rubber-banded ever
@@ -444,7 +450,7 @@ so its banners say *"Installing OS/2 Warp Server for e-business"* and it runs
 ### The in-place-UPDATE recipe (preserves C: apps + non-\OS2 files)
 
 Launcher: `-vga std -m 256 -cpu pentium -machine pc-i440fx-11.0,acpi=off,usb=off`
-TCG; disk = `qemu-img snapshot -a golden` copy of `os2.qcow2`; both ISOs as IDE
+TCG then; disk = `qemu-img snapshot -a golden` copy of `os2.qcow2`; both ISOs as IDE
 cdrom `index=1,2`. **Offline (nbd, FAT16) disk prep — the three gotchas that a
 bare "update over existing" hits:**
 
@@ -637,7 +643,7 @@ the offline disk surgery and the clone launcher; run it on labhost against a
 - Checkpoint: the 4.52 apps-preserved build recaptured at 1024×768 →
   `/data/gallery-guests/OS2Warp/os2.qcow2`.
 - Launcher `tiles/os2warp/qemu-streamhost.sh`: `-vga cirrus` → `-vga std -global
-  VGA.vgamem_mb=2`, `-m 128` → `-m 256`. Everything else — TCG, `-cpu pentium`,
+  VGA.vgamem_mb=2`, `-m 128` → `-m 256`. Everything else — `-cpu pentium`,
   `acpi=off,usb=off`, sb16, pcnet, the COM1 warpd chardev — is unchanged.
 - `registry/stations/os2warp.json` retargeted (`deviceSetId` `os2warp-std-1024x768`,
   memory 256, fps **60 → 30** to match every other hi-res station at 2.56× the pixels)
@@ -720,7 +726,7 @@ stopped-QEMU post-reset screendumps were byte-identical.
 - **Kernel 14.104a** (Scott Garfinkle's last free "testcase" build,
   `w420050811.zip` from os2site — so the "free 14.096+ kernels ship only with
   ArcaOS/eCS" claim is itself false) — installs, but **traps `000e` at early boot**
-  on this QEMU/TCG configuration. Not needed anyway.
+  on QEMU with TCG (not tried on KVM). Not needed anyway.
 - **eCo's free `genpmi.dll` + generic `SVGADATA.PMI`** from `panorama-20051228.zip`
   — untestable past the kernel trap above, and moot now.
 - **Arca Noae Panorama** (US$49/yr drivers subscription) and an **ArcaOS/eCS seed

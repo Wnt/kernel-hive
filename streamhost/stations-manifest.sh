@@ -396,7 +396,7 @@ emit msdoswin1 \
   "$T/msdoswin1/qemu-streamhost.sh" --aux-file "$T/msdoswin1/qmpc.py" \
   --env-append-file "$T/msdoswin1/station.env.fixture"
 
-# os2warp (VMID 108) — *** TCG ONLY *** (OS/2 Warp 4 will NOT boot under KVM).
+# os2warp (VMID 108) — KVM since 2026-12-29, with the museum QEMU's PIC fix.
 #   pc,acpi=off,usb=off, -cpu pentium, std VGA, sb16, pcnet NIC, PS/2. VERBATIM
 #   LAUNCHER: COM1 serial chardev (serial.sock) + conditional -loadvm golden
 #   (no -snapshot — savevm/loadvm persist; the OS/2 register nag never returns).
@@ -567,7 +567,7 @@ emit amstradcpc \
   "$T/amstradcpc/station.env.fixture"
 
 # nt351 (VMID 83) — Windows NT Workstation 3.51 on the ISA-only machine.
-#   TCG/486/64 MiB, 480 MiB FAT16 IDE disk, ISA Cirrus, SB16, NE2000 at
+#   KVM/486/64 MiB, 480 MiB FAT16 IDE disk, ISA Cirrus, SB16, NE2000 at
 #   0x300/IRQ9. VERBATIM launcher with conditional -loadvm golden. The disk is
 #   deliberately below the legacy 504 MiB CHS boundary: a 1 GiB install reaches
 #   the desktop during Setup but cannot cold-boot through isapc's 16-head BIOS.
@@ -888,7 +888,7 @@ emit hpuxvue \
 #   under SeaBIOS) and multiprocessor_support disabled (PCI IRQs via the PIC).
 emit beos \
   --tile beos --vmid 143 --udp 54143 --pointer abs --input-backend ramabs \
-  --audio off --fps 30 --launcher-file "$T/beos/qemu-streamhost.sh" \
+  --audio on --fps 30 --launcher-file "$T/beos/qemu-streamhost.sh" \
   --env-append-file "$T/beos/station.env.fixture"
 
 # newsos (slot 148) — Sony NEWS-OS 4.1R on an NWS-3260 (MIPS R3000, 1120x780

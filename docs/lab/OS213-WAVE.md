@@ -9,7 +9,7 @@ Runs beside four other station waves tonight (`macsys1`, `apple2gs`, `minix2`,
 **Sibling is `nt351`, NOT `os2warp`.** `stations-registry.py new os213 --like os2warp`
 hard-fails: os2warp has no `streamhost/stations/os2warp/station.env.fixture` (only
 `qemu-streamhost.sh`, `rn-tapnet.sh`, `wi-tapnet.sh`), and the scaffold requires one.
-`nt351` is the better match regardless — TCG on `-machine isapc -cpu 486`, `ui: desktop`,
+`nt351` is the better match regardless — KVM (TCG until 2026-12) on `-machine isapc -cpu 486`, `ui: desktop`,
 `qemu-ps2-relative` pointer, `loadvm golden` fixture, and no retronet/tap lines to strip.
 
 ## Ledger — from `scripts/dev/wave.sh alloc os213`

@@ -47,7 +47,7 @@ The guest itself: [`docs/guests/beos.md`](../../guests/beos.md).
 | Exec | `labctl exec beos "<cmd>"` → **R5's own telnetd at `10.99.0.16:23`, straight over the bridge**. `exec_kind: telnet_unix_e` (the existing kind, shared with sunos414), host client `/root/sunexec.py`. No agent in the guest, no hostfwd, no new protocol. §The exec channel |
 | File transfer | **R5's own ftpd at `10.99.0.16:21`**, same login, enabled by the same checkbox. §Delivering files into the guest |
 | ICQ | **ICBM .71** (`/boot/home/apps/ICBM/ICBM.x86`), UIN **`50000`**, auto-login, to `icq.mirabilis.com:4000` — the shipped default hostname, which `retronet-dns` answers with `10.99.0.2`, so no server override is configured anywhere. Kept signed on by `icbm-watchdog.sh`. §The ICQ client |
-| Audio | still **OFF**, deliberately, and untouched by this work. |
+| Audio | AC97 since 2026-12-29, see [`beos.md`](../../guests/beos.md). |
 
 ## The NIC had to change — ne2k_pci → rtl8139
 
@@ -289,6 +289,11 @@ looks like. It polls the gateway until it answers, then opens the browser.
 Keeping this as a boot script rather than hand-arranging windows before the bake
 means the fixture is **reproducible from a cold boot**, not only from `loadvm`,
 which is what made the MAC re-bake and the golden re-bake cheap and repeatable.
+
+**A bake in a cage.** Let ICMP to the gateway through: R5's `ping` never gives up, and `UserBootscript` waits on
+its first one for ever (`kill` it, and the next one answers). Keep ICQ's port shut. Just before the `savevm` add
+the lines `LoginSuccessful` and `Disconnection finished` to `/boot/home/icbm.log`: the watchdog then starts ICBM
+anew within ten seconds of a restore. NetPositive's own home page is under Edit, Preferences.
 
 ## Containment — proven from inside the guest (`10.99.0.16`)
 

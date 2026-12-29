@@ -34,6 +34,7 @@ fine too. News, film and music sites are not start pages.
    - **amigaos35**: no exec channel. Edit the `HOME` line of `Prefs/Env-Archive/AWeb3SE/network` in the
      disk image with amitools' `xdftool`.
    - **os2warp**: `HomePage` in `C:\MPTN\ETC\EXPLORE.INI`.
+   - **beos**: the address in `UserBootscript`, and Edit, Preferences in NetPositive.
    - **Opera** on win98se and win2000 has its own page in `operaprefs.ini`.
 3. Save the golden, run `qemu-img check` on it (`-r leaks` mends lost clusters), restore it in a fresh clone, open the browser and look.
 4. Put the disk in place while `kh-viewers` says `free`, and keep the old one.

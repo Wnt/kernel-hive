@@ -19,9 +19,8 @@
 # pegged at 100% CPU. It is a load-dependent bug: the same page loaded cleanly on
 # a rig with -display none (more CPU for the guest) and killed the link every
 # time under the production capture path. See docs/lab/retronet/STATION-beos.md.
-# NO audio device: both
-# QEMU AC97 (R5 i801 driver) and ES1370 (es137x) stall the guest the moment the
-# media_server opened them, under TCG (not tried again under KVM) — an open item in docs/guests/beos.md. See there
+# Sound: AC97 (R5's i801 driver). It needs museum-11 or later: before, the card held its
+# interrupt line up and R5 hung in its first sound. See docs/guests/beos.md, also
 # for the two blockers that had to be fixed INSIDE the volume (config_manager/isa
 # removed; multiprocessor_support disabled so PCI IRQs route through the PIC).
 #
@@ -133,11 +132,11 @@ if [ -n "${KH_RAMABS_ADDR:-}" ]; then
   rm -f "$D/ptr.sock"
   PTR_ARGS=(
     -chardev "socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off"
-    -device "kh-ramabs,chardev=ptr0,addr=$KH_RAMABS_ADDR,layout=point32le,width=1024,height=768,nudge-units=1,nudge-px=1,settle-ms=${KH_RAMABS_SETTLE_MS:-150}"
+    -device "kh-ramabs,chardev=ptr0,addr=$KH_RAMABS_ADDR,layout=point32le,width=1024,height=768,nudge-units=1,nudge-px=1,settle-ms=${KH_RAMABS_SETTLE_MS:-24}"
   )
 fi
 # shellcheck disable=SC2086 # $LOADVM must word-split
-nohup kh-emu-run beos -- "${BEOS_QEMU:-/opt/qemu-museum-9/bin/qemu-system-x86_64}" \
+nohup kh-emu-run beos -- "${BEOS_QEMU:-/opt/qemu-museum-12/bin/qemu-system-x86_64}" \
   -L /opt/qemu-beos/share/qemu \
   -name streamhost-beos \
   -accel kvm,lenient-msrs=on -m 512 -smp 1 \
@@ -145,8 +144,10 @@ nohup kh-emu-run beos -- "${BEOS_QEMU:-/opt/qemu-museum-9/bin/qemu-system-x86_64
   -rtc base=localtime \
   -drive file=$D/beos-golden.qcow2,format=qcow2,if=ide,index=0 -boot c \
   -vga std \
-  -display dbus,p2p=on \
+  -display dbus,p2p=on,audiodev=snd0 \
+  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
   -netdev tap,id=n0,ifname=beosrn0,script=no,downscript=no -device rtl8139,netdev=n0,mac="$RN_BEOS_MAC" \
+  -device AC97,audiodev=snd0 \
   -serial file:$D/serial.log \
   $LOADVM \
   "${PTR_ARGS[@]}" \

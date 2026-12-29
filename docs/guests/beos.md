@@ -99,7 +99,7 @@ station's device set uses.
 
 ### KVM: MSR 0, and a disk that must come up on DMA
 
-The station runs on KVM since 2026-12-29 (`/opt/qemu-museum-9`). Two things had kept it on TCG:
+The station runs on KVM since 2026-12-29 (`/opt/qemu-museum-12`). Two things had kept it on TCG:
 
 - **R5 writes MSR 0** (a machine check register of the Pentium) in its idle thread. KVM answers with a real
   `#GP`, trap `0d`, and R5 stops. TCG ignores the write, and so does `-accel kvm,lenient-msrs=on`.
@@ -128,7 +128,7 @@ qemu-system-x86_64 -accel kvm,lenient-msrs=on -M pc-i440fx-11.0 -cpu pentium3 \
   -device rtl8139,netdev=n0,mac=<unique> \
     -netdev tap,id=n0,ifname=beosrn0,script=no,downscript=no \
   <PS/2 keyboard + PS/2 mouse> \
-  <no audio device — see Open items>
+  -audiodev dbus,id=snd0,... -device AC97,audiodev=snd0
 ```
 
 - `-smp 1`: R5 is single-CPU era.
@@ -164,13 +164,18 @@ qemu-system-x86_64 -accel kvm,lenient-msrs=on -M pc-i440fx-11.0 -cpu pentium3 \
   is re-derived after every re-bake; the device verifies it at connect and
   refuses every write otherwise, so a stale address degrades the station to its
   relative path rather than corrupting guest memory. The current value is
-  `0x039e9ae4`, derived against the 2026-12-29 bake. **The search alone
+  `0x038b7ae4`, derived against the 2026-12-29 bake. **The search alone
   cannot pick it**: the 2026-08-31 bake produced four addresses in the same bias family
   that all track the pointer perfectly, and only kh-ramabs' own connect-time
   write test separated them.
   Full derivation, the disproof of both adapter routes, and the framebuffer
   proof: [`docs/lab/BEOS-ABSOLUTE-POINTER.md`](../lab/BEOS-ABSOLUTE-POINTER.md).
-- Audio: none (see Open items — both R5-supported QEMU codecs stall the guest).
+- **Sound: AC97 on R5's own `i801` driver**, since 2026-12-29 (the driver says "This Codec is not tested, hope it works!"
+  on COM1). It needs `/opt/qemu-museum-12`. Before, R5 hung in its first sound, on TCG and KVM alike: the driver
+  runs with the "last buffer" interrupt disabled and never clears that status bit, and QEMU's card then
+  held the interrupt line up for good. The guest did nothing but serve the interrupt. ES1370 stalled too and was not tried again.
+  To hear it: `/boot/beos/apps/MediaPlayer /boot/beos/etc/sounds/BeStartup.wav`, in a telnet session that
+  stays open until it ends.
 - Pointer path: `--pointer abs --input-backend ramabs`, UI `pointerRel: false`.
   `SH_POINTER=rel` was **retired in the same commit** — it was the legacy
   relative knob, and leaving it beside `SH_INPUT_BACKEND=ramabs` would be two
@@ -282,12 +287,6 @@ lineup (operator decision 2026-08-18: no clone-only proof gate for stations).
 
 ## Open items
 
-- **Audio**: shipped OFF. Both QEMU `AC97` (R5 `i801` driver, "Codec is not
-  tested") and `ES1370` (R5 `es137x`) attach, but the guest stalls the moment
-  the media_server opens the device (Deskbar clock stops, Terminal never
-  paints) — with MP-table routing and in PIC mode alike. Untested next steps:
-  `sb16` (ISA, needs the removed ISA config manager? — check `awe64`/`sb16`
-  drivers), or a KDL dump at the stall.
 - **Builder automation**: `scripts/build-guests/tiles/beos.sh` encodes the
   recipe above but has not been run end-to-end; its first-boot completion
   signal is a fixed wait (TODO: serial marker).
@@ -306,8 +305,6 @@ lineup (operator decision 2026-08-18: no clone-only proof gate for stations).
   behind the guest's own `date`, cursor gone, keys ignored — with `bash`,
   `net_server` and `ps` all answering normally over the exec channel). A reboot
   clears it.
-- **Sound under KVM**: both codecs were tried under TCG only. The guest is no longer starved, so they are worth
-  another try.
 - **Golden**: baked 2026-08-18 by hand (QMP `savevm golden` on the production
   launcher; relaunch with `-loadvm golden -S` restores a byte-identical frame).
   The clone-only proof `scripts/lib/checkpoint-verify.sh beos` (bootrec arm

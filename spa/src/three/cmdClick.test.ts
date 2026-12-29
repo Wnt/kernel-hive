@@ -8,10 +8,15 @@ import type { StreamClient } from './streamClient';
 vi.mock('../analytics', () => ({ reach: vi.fn() }));
 import { reach } from '../analytics';
 
+/** The listeners that read every event's modifiers. */
+let heard: ((e: unknown) => void)[] = [];
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(reach).mockClear();
+  heard = [];
   vi.stubGlobal('window', {
+    addEventListener: (_: string, listener: (e: unknown) => void) => { heard.push(listener); },
     setInterval: (...a: Parameters<typeof setInterval>) => setInterval(...a),
     clearInterval: (id: Parameters<typeof clearInterval>[0]) => clearInterval(id),
     setTimeout: (...a: Parameters<typeof setTimeout>) => setTimeout(...a),
@@ -33,9 +38,16 @@ function sit(osId = 'redhat62', platform = 'MacIntel') {
   } as unknown as StreamClient;
   const { handle } = createStreamController(client, { getResolution: () => ({ w: 640, h: 480 }), osId });
   const mods = new Set<string>();
+  let now = 0;
   const key = (code: string, name: string, down: boolean) => {
     if (name === 'Meta' || name === 'Shift') mods[down ? 'add' : 'delete'](name);
-    handle.sendKeyEvent({ key: name, code, getModifierState: (m) => mods.has(m) }, down);
+    handle.sendKeyEvent({ key: name, code, timeStamp: ++now, getModifierState: (m) => mods.has(m) }, down);
+  };
+  /** The Mac took the keyboard: the key is up, and the page was never told. */
+  const lose = (name: string) => { mods.delete(name); };
+  const move = () => {
+    now++;
+    for (const l of new Set(heard)) l({ isTrusted: true, timeStamp: now, getModifierState: (m: string) => mods.has(m) });
   };
   const cmd = (down: boolean, code = 'MetaLeft') => key(code, 'Meta', down);
   const pressed = new Set<number>();
@@ -45,7 +57,7 @@ function sit(osId = 'redhat62', platform = 'MacIntel') {
     if (down) chord.down(event, 5, 5); else chord.up(event, 5, 5);
   };
   const click = (button = 0) => { mouse(true, button); mouse(false, button); };
-  return { handle, sent, key, cmd, mouse, click, pressed };
+  return { handle, sent, key, cmd, mouse, click, pressed, lose, move };
 }
 
 describe('Command + click', () => {
@@ -134,6 +146,31 @@ describe('Command without a click', () => {
     cmd(true); handle.releaseAllKeys(); cmd(false); click();
     vi.runOnlyPendingTimers();
     expect(sent).toEqual(['+0', '-0']);
+  });
+});
+
+describe('Command + Shift + 5, whose releases a Mac keeps to itself', () => {
+  it('leaves nothing down, and the next click is the left button', () => {
+    const { cmd, key, click, lose, move, sent } = sit();
+    cmd(true); key('ShiftLeft', 'Shift', true); key('Digit5', '5', true);
+    lose('Meta'); lose('Shift'); move();
+    for (const name of ['Cmd', 'Shift', '6']) expect(sent.filter((s) => s.slice(1) === name)).toEqual([`+${name}`, `-${name}`]);
+    sent.length = 0;
+    click();
+    expect(sent).toEqual(['+0', '-0']);
+  });
+
+  it('a Command that waited alone is no tap, and is forgotten', () => {
+    const { cmd, click, lose, move, sent } = sit();
+    cmd(true); lose('Meta'); move(); click();
+    vi.runOnlyPendingTimers();
+    expect(sent).toEqual(['+0', '-0']);
+  });
+
+  it('a Command that is down stays the middle button while the mouse moves', () => {
+    const { cmd, click, move, sent } = sit();
+    cmd(true); move(); click();
+    expect(sent).toEqual(['+1', '-1']);
   });
 });
 
