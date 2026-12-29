@@ -1,15 +1,14 @@
 {
   "title": "Apple Macintosh",
-  "subtitle": "The first one, 1984, with its ImageWriter",
+  "subtitle": "1984, with its ImageWriter",
   "pages": [
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A grey desk with two disks at the right. To open a thing, double-click it: click twice, quickly." },
+        { "p": "A grey desk with an open window, {Write/Paint}, and four disks at the right. To open a thing, double-click it: click twice, quickly." },
         { "task": "Write on a sheet of paper" },
         { "steps": [
-          "Double-click {Write/Paint}. Wait ten seconds for its window.",
-          "Double-click {MacPaint}, for drawing. Wait until a white sheet called untitled is open.",
+          "Double-click {MacPaint}, for drawing. Wait until a white sheet called untitled is open, about 15 seconds.",
           "Click the letter {A} among the tools at the left, then the sheet.",
           "Type `Hello from 1984`"
         ] },
@@ -20,7 +19,7 @@
     {
       "heading": "Draw and fill",
       "blocks": [
-        { "p": "No sheet open? Double-click {Write/Paint}, then {MacPaint}, and wait until it comes. The tools are at the left, the patterns below." },
+        { "p": "No sheet open? Double-click {MacPaint} in the window Write/Paint, and wait until it comes. The tools are at the left, the patterns below." },
         { "steps": [
           "Among the tools, click the empty box with sharp corners.",
           "On the sheet, hold the mouse button down, move down to the right and let go.",
@@ -44,15 +43,31 @@
       ]
     },
     {
-      "heading": "Begin again",
+      "heading": "Change a budget",
       "blocks": [
-        { "p": "Begin with the sheet of MacPaint open. This page wipes your picture away and closes MacPaint." },
+        { "p": "Begin at the grey desk. A program is open? Point at {File}, hold the button down, move to {Quit}, let go. Asked to save? Click {No}." },
         { "steps": [
-          "Double-click the eraser among the tools. The sheet is white again.",
-          "To leave, point at {File}, hold the button down, move to {Quit} and let go.",
-          "A box asks whether to save your changes. Click {No}."
+          "Double-click the grey disk {Multiplan Master}. Its window opens.",
+          "Double-click {Budget}. The Macintosh changes its disk by itself. Wait half a minute.",
+          "Click the number `420`, beside Food.",
+          "Type `500` and press {Enter}."
         ] },
-        { "done": "The grey desk is back, with the window Write/Paint open. MacPaint waits in it." }
+        { "done": "The Total goes from 1175 to 1255." },
+        { "note": "No such disk? Point at {File} in the top line, hold the button down, move to {Eject} and let go. The next disk goes in. Do it until yours comes." }
+      ]
+    },
+    {
+      "heading": "Print a newspaper",
+      "blocks": [
+        { "p": "Begin at the grey desk, as you leave a program with {Quit} in its {File} list. PageMaker lays out whole pages. It is slow to start: about a minute." },
+        { "steps": [
+          "Double-click the grey disk {PageMaker}, then {Quick Tour} in its window. Wait until the page stands on the screen.",
+          "Point at {File}, hold the button down, move to {Print...} and let go.",
+          "Click {OK}. The two pages take about three minutes.",
+          "Step back from the Macintosh and take the pages from the printer beside it."
+        ] },
+        { "done": "You have a newspaper called Special Edition, with the head of Aldus Manutius." },
+        { "note": "No such disk? Point at {File} in the top line, hold the button down, move to {Eject} and let go. The next disk goes in. Do it until yours comes." }
       ]
     }
   ]

@@ -9,3 +9,5 @@
 - Captions, dots for grey and the greeting: the pictures and docs/guests/macsys1.md [2, 3]
 - Card, printing on the ImageWriter: docs/guests/macsys1.md, manuals/macsys1.json [2, 4]
 - Rows: registry/stations/macsys1.json, press release, Wikipedia Macintosh 128K [1, 5, 12]
+- The 512K sold from 10 September 1984: https://www.computinghistory.org.uk/det/5810/Apple-launches-the-Macintosh-512K/
+- PageMaker introduced for the 512K Macintosh in 1985: "Desktop Publishing with the Mac", https://tech-insider.org/software/research/1985/05.html

@@ -1244,7 +1244,7 @@ emit xenix \
   --launcher-file "$T/xenix/qemu-streamhost.sh" --env-append-file \
   "$T/xenix/station.env.fixture"
 
-# macsys1 (VMID 199) — Macintosh 128K, System 1.0 / Finder 1.0 (1984), host-native MAME mac128k.
+# macsys1 (VMID 199) — Macintosh 512K, System 1.0 / Finder 1.0 (1984), host-native MAME mac512k.
 emit macsys1 \
   --tile macsys1 --udp 54199 --x11 --x11-display :73 --capture shm --pointer \
   abs --input-backend mamesock --audio on --fps 60 --x11-runtime-file \

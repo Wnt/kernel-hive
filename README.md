@@ -394,7 +394,7 @@ Others ran already, and we fixed or added something they needed:
 | SGI Onyx2, O2, Octane, Fuel, Indigo2, Indy | [Iris](https://github.com/techomancer/iris) by techomancer | 3D models on the Onyx2 without missing faces, and its keyboard and snapshots, an O2 that starts every time and answers on the network, a pointer that no longer freezes on the Indigo2, less work for the host when idle ([our branch](https://github.com/Wnt/iris/tree/kernel-hive)) |
 | PalmPilot | MAME | Full speed instead of a seventh of it, working buttons and sleep, and HotSync with a Windows 95 PC |
 | Acorn with RISC OS 3 | MAME | Floating point, without which !Draw drew nothing |
-| Macintosh 128K | MAME | A printer port that prints, and no more keys that nobody pressed |
+| Macintosh 512K | MAME | A printer port that prints, no more keys that nobody pressed, and diskettes that change when the Mac asks |
 | Atari 800XL | MAME | Star Raiders starts, and there is a RESET key |
 | Power Macintosh G3 All-in-One | [DingusPPC](https://github.com/dingusdev/dingusppc) | Ethernet |
 | Windows 2000 for Alpha, Tru64 UNIX | [es40](https://github.com/ES40-Emu/es40) | Savestates that restore, and a faster JIT compiler |
