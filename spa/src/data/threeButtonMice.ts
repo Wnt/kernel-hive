@@ -10,6 +10,7 @@ const THREE_BUTTONS: ReadonlySet<string> = new Set([
   'domainos',
   'drsnx',
   'freebsd411',
+  'fuel',
   'hp370',
   'hpuxvue',
   'indigo2',
