@@ -12,11 +12,12 @@ inside the box. Every line below was proven in both directions on a clone first.
 | the printer's line | `scripts/phone/unitline.py` |
 | a long page on its way | `scripts/phone/paging.py` |
 | the printer's fax memory | `scripts/phone/memory.py`; `farend.py`, the exchange's own fax end; `ecm.py`, error correction |
+| the printer's own faxes | `scripts/phone/outgoing.py` |
 | a call between two stations | `scripts/phone/patch.py` |
 | a line of sound | `scripts/phone/soundmodem.py`, `faxend.py`, `pump.py`, `bell.py` |
 | phone books for the guests | `scripts/phone/phonebook.py` |
 | fax programs for UNIX and FreeDOS guests | `scripts/phone/kit/` |
-| tests | `python3 scripts/phone/test_exchange.py`, `test_patch.py`, `test_ecm.py`, `test_memory.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
+| tests | `python3 scripts/phone/test_exchange.py`, `test_patch.py`, `test_ecm.py`, `test_memory.py`, `test_outgoing.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
 | sockets | `com1.sock`, `com2.sock` in the station's own directory, made by its QEMU |
 | log | `journalctl -u kh-phone` (JSON lines: calls, AT commands, T.30 frames) |
 
@@ -59,10 +60,22 @@ bytes of a page are the sender's own.
 - **A page goes out while the guest still gives it.** The modem once took the whole page
   before it sent a byte. A page of pictures is 200 KB, which NT 4.0 gives in 18 s, and the
   printer hangs up after 12 s of silence: the second page of a fax was lost (2026-12-28).
+- **A slow guest's page is one carrier.** A Power Mac G5 gives its page more slowly than the line takes it, in
+  short bursts. The carrier starts 1.2 s after `AT+FTM` at the latest, and zero bits fill the gaps, but only
+  after a zero byte, where T.4 allows them. A block with error correction has no such place, so a page is recognised by a zero
+  byte in its first 32 bytes, and anything else waits until it is complete.
 - **A page to the printer has error correction, whatever the sender speaks.** The printer
   restarts itself when a page without it takes more than a minute, 70 KB at 9600 bit/s.
   The memory puts the mode into the sender's DCS (`ecm.py`), cuts the page into blocks of 25 s and asks the
-  printer after each. Faxes the printer sends, and those between two stations, are untouched.
+  printer after each. Faxes between two stations are untouched.
+- **A fax the printer sends stops here too, in both senses.** `Pickup` in `outgoing.py` answers in the name of
+  the machine that was dialled and takes the pages with error correction: the printer repeats every block that
+  did not come through. `Delivery` then calls the machine in the wall's time. Before (2026-12-29) the pages went straight
+  through without error correction, a hundred bytes were missing now and then, `efax` rejected four faxes of eight, and the
+  printer never repeats a rejected page. Now the exchange repeats it, three times in a call. Four calls are made, a
+  busy or stopped machine is called every 50 s for a quarter of an hour, and then the log says `FAX DROPPED`.
+  They wait in `/var/lib/kh-phone/outgoing`. The printer says "sent" before the machine rings; a page takes about two
+  minutes in all instead of one and a half. A fax to the DataRover goes the same way and then over its line of sound.
 - **XOFF is a pause, five seconds at most**, and never page data.
 - **The phone wakes a paused station, and nothing disturbs a call.** While a call is up, and
   90 s after, the exchange holds the wake lease of the machines in it, the printer's too. So none
