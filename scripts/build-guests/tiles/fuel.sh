@@ -45,7 +45,7 @@ if [ -n "$FROM" ]; then
     mv "$DISK.part" "$DISK"
   }
 fi
-[ -x "$OUT/iris" ] || die "no $OUT/iris: build it with emulators/build-iris-fuel.sh and give its folder with --from"
+[ -x "$OUT/iris" ] || die "no $OUT/iris: build it with emulators/build-iris-cross.sh and give its folder with --from"
 [ -f "$DISK" ] || die "no $DISK: see docs/guests/fuel.md, The disk"
 echo "$DISK_SHA256  $DISK" | sha256sum -c - || die "$DISK is not the station's disk"
 
