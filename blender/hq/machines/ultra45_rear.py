@@ -32,7 +32,10 @@ IO_BOXES = {
 
 class Holes:
     """A field of pointy-topped hexagonal holes in staggered rows: outline of the field, and its perforated sheets.
-    `rows` maps a row to its first and last column; columns run to the viewer's right (-X)."""
+    `rows` maps a row to its first and last column; columns run to the viewer's right (-X). A `tight` field cuts its sheets
+    row by row, so that they stay clear of what lies in the field's notches."""
+
+    tight = False
 
     def __init__(self, rows, x0, z0, pitch, row):
         self.at, self.step = (x0, z0), (pitch, row)
@@ -70,17 +73,19 @@ class Holes:
     def sheets(self, m, y, front="meshr"):
         """Four sheets, 1 mm of steel in all; the front one lies just behind the panel's face."""
         x0, x1, z0, z1 = self.box
-        spans, prev = [], None
-        for r, (c0, _) in self.rows.items():  # one sheet for each run of rows starting at the same column
-            if prev is None or abs(c0 - prev) > 1:
+        spans, prev, far = [], None, {}
+        for r, (c0, c1) in self.rows.items():  # one sheet for each run of rows starting at the same column
+            if prev is None or abs(c0 - prev) > 1 or (self.tight and (c0, c1) != self.rows[r - 1]):
                 spans.append([r, r, c0])
             spans[-1][1], prev = r, c0
             spans[-1][2] = min(spans[-1][2], c0)
+            end = x0 if not self.tight else self.at[0] - (c1 + 0.5 - 0.5 * (r % 2)) * self.pitch
+            far[len(spans) - 1] = min(far.get(len(spans) - 1, end), end)
         areas = []
-        for r0, r1, c0 in spans:  # they must not reach over what lies beside a narrower part
+        for i, (r0, r1, c0) in enumerate(spans):  # they must not reach over what lies beside a narrower part
             top = z1 + 0.4 if r0 == 0 else self.at[1] - (r0 - 0.7) * self.row
             low = z0 - 0.4 if r1 == max(self.rows) else self.at[1] - (r1 + 0.7) * self.row
-            areas.append(rect(x0 - 0.4, min(x1, self.at[0] - (c0 - 1) * self.pitch) + 0.4, low, top))
+            areas.append(rect(far[i] - 0.4, min(x1, self.at[0] - (c0 - 1) * self.pitch) + 0.4, low, top))
         out = []
         for pts in areas:
             out += [layers("rearb", pts, [(y - 0.95, 1), (y - 0.65, 1), (y - 0.35, 1)], m["meshb"], self.at, self.step, True),
@@ -115,8 +120,10 @@ def ell(d, dz, lift=0.0, r=5.0):
     return [(x - (0.9 * d if x < -18 else 0), z) for x, z in pts]  # beside the slots the wall stands almost straight
 
 
-def panel(m, arts):
-    main, side, _ = fields()
+def panel(m, arts, main=None, rivets=RIVETS, cuts=(rect(-57.8, -54.7, 82.8, 89.7),), extras=None):
+    """`main`, `rivets` and `cuts` are the Ultra 45's own unless a sister model gives others; `extras` draws what goes with them."""
+    own, side, _ = fields()
+    main = main or own
     p = []
     # folded rim of the wrap: top strip and the one on the viewer's left, mitred where they meet
     c = 10.9
@@ -128,10 +135,8 @@ def panel(m, arts):
     p.append(geo.prism("tab", corner, "y", B - 1.0, B - 0.05, m["silver"]))
     p.append(block("strip", -99.6, -86, PANEL - 1.0, PANEL, 434.0, 443.0, m["galv"]))
     outer = [(-99.6, 7.2), (-86.3, 7.2), (-86.3, 65.6), (91.8, 65.6), (91.8, 434.6), (-99.6, 434.6)]
-    lock = rect(-57.8, -54.7, 82.8, 89.7)
-    p.append(pierced("panel", outer, [ell(0, 0), main.outline, lock], "y", PANEL, 1, m["galv"]))
+    p.append(pierced("panel", outer, [ell(0, 0), main.outline, *cuts], "y", PANEL, 1, m["galv"]))
     p += main.sheets(m, PANEL)
-    p.append(block("fill_lock", -59, -53, PANEL - 6, PANEL - 3, 81, 91, m["dark"]))
     walls = [geo.xz(ell(0, 0), PANEL), geo.xz(ell(0.5, 0.5), PANEL - 0.25), geo.xz(ell(1.0, 1.1), PANEL - 1.2),
              geo.xz(ell(4.2, 5.0, -2.0, 3.6), FLOOR + 0.8), geo.xz(ell(4.8, 5.6, -2.0, 3.2), FLOOR)]  # fmt: skip
     p.append(geo.loft("recess", walls, m["galv"], False, False))
@@ -139,13 +144,17 @@ def panel(m, arts):
     p.append(pierced("floor", ell(4.8, 5.6, -2.0, 3.2), [ports_at, cards_at], "y", FLOOR, 1, m["galv"]))
     p.append(pierced("ioplate", rect(28.6, 75.8, 211.6, 413.4, 3, 2), [side.outline], "y", PLATE, 1, m["galv"]))
     p += side.sheets(m, PLATE, "meshi")
-    for x, z, inner in RIVETS:
+    for x, z, inner in rivets:
         p += rivet(m, arts, x, z, PANEL if inner else B)
-    # staple for a padlock
+    return p + (extras or fittings)(m) + labels(m, arts)
+
+
+def fittings(m):
+    """Dark behind the lock slot, and the staple for a padlock, drawn out."""
     x, z0, z1 = -69.1, 235.0, 262.0
-    p.append(geo.tube("staple", [(x, PANEL - 1, z0), (x, B + 5.5, z0), (x, B + 7.8, z0 + 2.4), (x, B + 7.8, z1 - 2.4), (x, B + 5.5, z1),
-                                 (x, PANEL - 1, z1)], 2.1, m["steel"], 8, 3))  # fmt: skip
-    return p + labels(m, arts)
+    return [block("fill_lock", -59, -53, PANEL - 6, PANEL - 3, 81, 91, m["dark"]),
+            geo.tube("staple", [(x, PANEL - 1, z0), (x, B + 5.5, z0), (x, B + 7.8, z0 + 2.4), (x, B + 7.8, z1 - 2.4), (x, B + 5.5, z1),
+                                (x, PANEL - 1, z1)], 2.1, m["steel"], 8, 3)]  # fmt: skip
 
 
 def rivet(m, arts, x, z, y):
@@ -164,7 +173,9 @@ def labels(m, arts):
     y, down, left = PANEL + 0.14, (0, 0, -1), (-1, 0, 0)
     p = [geo.decal(name, 180.4, 16.4, (-82.8, y, 427.8 - 90.2 - 180.4 * i), down, left, m["print"], arts[name][0])
          for i, name in enumerate(("strip1", "strip2"))]  # fmt: skip
-    p.append(geo.decal("slots", 128.4, 17.2, (-42.8, y, 133.6), down, left, m["print"], arts["slots"][0]))
+    p.append(
+        geo.decal("slots", 17.2 * arts["slots"][1], 17.2, (-42.8, y, 133.6), down, left, m["print"], arts["slots"][0])
+    )
     return p
 
 
@@ -238,19 +249,19 @@ def serial(m, arts, x, z, y):
     return p
 
 
-def network(m, arts, x, z, y):
+def network(m, arts, x, z, y, lamps=live.NETWORK):
     """Shielded double RJ45 housing."""
     a, b = rect(x - 7.7, x + 7.7, z - 16.8, z + 16.8), rect(x - 6.8, x + 6.8, z - 15.3, z + 15.3)
     loops = [geo.xz(a, y - 0.5), geo.xz(a, y + 1.5), geo.xz(b, y + 1.5), geo.xz(b, y + 0.7)]
     p = [geo.loft("rj", loops, m["steel"], False, False), ports.plate(m, arts, "rj2", b, y + 0.75)]
-    for what, colour, dz in live.NETWORK:
+    for what, colour, dz in lamps:
         lens = block("live_lamp_" + what, x - 5.95, x - 3.25, y + 0.6, y + 0.95, z + dz - 1.35, z + dz + 1.35, None)
         p.append(paint(lens, m, arts, colour))
     return p
 
 
-def cards(m, arts):
-    """Five blank slot covers with two pressed ribs, round bars between the slots, and the graphics card's bracket."""
+def covers(m, used):
+    """Six slots: blank covers with two pressed ribs on all but the one `used`, and round bars between them."""
     p, y = [], CARDS
 
     def rib(x0, x1, z0, z1):
@@ -260,7 +271,9 @@ def cards(m, arts):
         ]
         return geo.loft("rib", loops, m["galv"], False, True)
 
-    for i in range(5):
+    for i in range(6):
+        if i == used:
+            continue
         top = 191.6 - 20.04 * i
         p.append(block("blank", -31.4, 65.9, y - 1.0, y, top - 16.2, top + 0.6, m["galv"]))
         p += [rib(-29.2, 63.3, z - 3.4, z) for z in (top - 1.3, top - 9.0)]
@@ -270,7 +283,12 @@ def cards(m, arts):
         p.append(geo.cylinder("bar", 1.8, -31.2, 65.2, "x", m["galv"], (y + 0.6, z), 12))
         p.append(block("finger", 73.4, 74.4, FLOOR - 0.6, FLOOR + 1.6, z - 17.6, z - 4.4, m["dark"]))
     p.append(block("fill_cards", -36, 71, y - 6, y - 5, 76, 200, m["dark"]))
-    z = 85.0
+    return p
+
+
+def cards(m, arts):
+    """The slots and the graphics card's bracket in the last of them."""
+    p, y, z = covers(m, 5), CARDS, 85.0
     p.append(block("bracket", -31.6, 65.6, y - 1.0, y + 0.1, z - 7.2, z + 7.0, m["dark"]))
     p += hd15(m, arts, 48.1, z, y + 0.1)
     p += ports.dvi(m, arts, 10.4, z, y + 0.1)

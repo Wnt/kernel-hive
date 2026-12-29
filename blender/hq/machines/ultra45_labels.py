@@ -44,7 +44,7 @@ def fan_label(k=8):
     return im
 
 
-def supply_label(k=4):
+def supply_label(k=4, numbers=("API PN: 4FS35-471G", "Sun Fru PN: 300-2127-01", "API4FS35")):
     """The two labels on the supply's lid, side by side as on the spare part's photo; serial numbers and dates left out."""
     im, d = canvas(165, 92, k, COLOURS["steeld"])
     ink = (40, 42, 48)
@@ -55,20 +55,20 @@ def supply_label(k=4):
         put(im, x * k, y * k, t, mm * k, ink, spec, 0, "lm")
 
     bars(d, 6 * k, 25 * k, 30 * k, 4 * k, "u45api")
-    text(6, 32, "API PN: 4FS35-471G", 3.2)
+    text(6, 32, numbers[0], 3.2)
     d.rectangle((27 * k, 38 * k, 54 * k, 51 * k), fill=(236, 212, 40))
     d.polygon([(28.5 * k, 49.6 * k), (39 * k, 49.6 * k), (33.8 * k, 39.6 * k)], fill=ink)
     d.ellipse((41.4 * k, 39 * k, 52.4 * k, 50 * k), outline=ink, width=4)
     d.line((43.4 * k, 41 * k, 50.6 * k, 48 * k), fill=ink, width=4)
     d.line((0, 56 * k, 56 * k, 56 * k), fill=ink, width=2)
     bars(d, 4 * k, 68 * k, 34 * k, 4 * k, "u45fru")
-    text(4, 76, "Sun Fru PN: 300-2127-01", 3.4)
+    text(4, 76, numbers[1], 3.4)
     text(4, 83, "ASSEMBLED IN CHINA", 3.2)
     d.rectangle((61 * k, 4 * k, 87 * k, 15 * k), fill=(238, 239, 238), outline=ink, width=3)
     d.rectangle((74 * k, 4 * k, 87 * k, 15 * k), fill=ink)
     put(im, 67.4 * k, 9 * k, "Ac", 9 * k, ink, PB)
     put(im, 80.6 * k, 10 * k, "Bel", 8 * k, (238, 239, 238), PB)
-    text(76, 21, "API4FS35", 3.6)
+    text(76, 21, numbers[2], 3.6)
     for i, t in enumerate(
         (
             "AC INPUT: 100V~, 13.0A, 50-60Hz",

@@ -31,6 +31,7 @@ ROOF = H / 2 - 297.0
 BACK = (-1, 0, 0)
 LAMP = {"lamp_monitor": {"on": "#5fe03c", "amber": "#ffb21a"}}
 HD15 = -75.0  # socket the Ultra 45 uses, facing down at height ROOF, depth SOCKET
+DVI = 52.0
 SOCKET = 45.0
 
 
@@ -180,8 +181,8 @@ def sockets(m, arts):
         out.extend(parts)
 
     down(up.inlet(m, 0, 0, 0), 100)
-    dvi = up.chamfer(0, 0, 24.4, 7.2, 1.7, 0.7)
-    down([up.shell(m, dvi, 0.9, -0.5, 5.4, 1.4), up.plate(m, arts, "dvi", dvi, 4.1), *up.standoff(m, -16.4, 0, 0), *up.standoff(m, 16.4, 0, 0)], 52)  # fmt: skip
+    face = up.chamfer(0, 0, 24.4, 7.2, 1.7, 0.7)
+    down([up.shell(m, face, 0.9, -0.5, 5.4, 1.4), up.plate(m, arts, "dvi", face, 4.1), *up.standoff(m, -16.4, 0, 0), *up.standoff(m, 16.4, 0, 0)], DVI)  # fmt: skip
     for x, c in ((25, "rca_g"), (11, "rca_b"), (-3, "rca_r"), (-17, "rca_y")):
         down([geo.cylinder("rcab", 5.4, -0.5, 1.6, "y", m[c], (0, 0), 20, 0.3), geo.cylinder("rca", 4.1, 1, 8, "y", m["steel"], (0, 0), 16, 0.3),
               geo.cylinder("rcah", 1.7, 7.9, 8.1, "y", m["void"], (0, 0), 10)], x)  # fmt: skip
@@ -240,11 +241,15 @@ def rear(m, arts):
     return out
 
 
-def hd15():
-    """Middle of the analog socket's mouth, for the cable of the machine it stands beside."""
+def dvi():
+    return hd15(DVI)
+
+
+def hd15(x=HD15):
+    """Middle of the analog socket's mouth, or of the DVI socket's, for the cable of the machine it stands beside."""
     y0, z0 = ultra.BALL1[0], ultra.TOP - ultra.BALL1[1]
     t, y, z = math.radians(ultra.TILT), SOCKET - ultra.BALL1[0], ROOF + TOP - H / 2 - z0
-    return HD15, y0 + y * math.cos(t) - z * math.sin(t), z0 + y * math.sin(t) + z * math.cos(t)
+    return x, y0 + y * math.cos(t) - z * math.sin(t), z0 + y * math.sin(t) + z * math.cos(t)
 
 
 def foot(m, arts, sx):
