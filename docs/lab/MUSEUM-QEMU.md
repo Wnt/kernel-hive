@@ -7,7 +7,7 @@ the branch and what is left out on purpose. The recipe is
 
 ```bash
 flock /data/vms/sandbox/kh-raskas.lock nice -n 19 scripts/provision/build-museum-qemu.sh build
-scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-6
+scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-7
 ```
 
 A new build gets the next number and never replaces an old directory, because a checkpoint, its
