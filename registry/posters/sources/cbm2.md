@@ -1,4 +1,4 @@
-# Sources: Commodore CBM 610
+# Sources: Commodore CBM 710
 - Package for 1,195 dollars, list price 4,008.95: Protecto Enterprizes, advertisement, Byte, August 1984 (scan), https://www.insectria.org/b128/protecto-1195.jpg
 - Protecto a mail-order firm in Illinois, 610 called B128 in America, no help for buyers, club founded May 1985 by Norman Deletzke, more than 11,000 addresses, over 3,000 members, about 40 processor boards from Commodore: "The Dusk of the Day", https://www.insectria.org/b128/dusk.html
 - About 3,000 of the series sold by dealers (a collector's estimate): "The Dawn of a New Age", https://www.insectria.org/b128/dawn.html
@@ -7,3 +7,5 @@
 - Thank-you letter, "can it emulate the IBM?": scan, https://www.insectria.org/b128/emulate.jpg
 - The computer here is emulated on a PC; 128 means KB; the Commodore 128 came three years later: docs/guests/cbm2.md
 - Word processor SuperScript II in the drive, stars in BASIC (card): docs/guests/cbm2.md and spa/src/museum/manuals/cbm2.json
+- The 710 with a built-in 12-inch screen, 6509 at 2 MHz, 128 KB: http://www.zimmers.net/cbmpics/cb7xx.html ; the low machines (610, B128) had no screen: https://www.homecomputermuseum.nl/en/collectie/commodore/commodore-710/
+- The emulated model is the 610: docs/guests/cbm2.md

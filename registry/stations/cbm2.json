@@ -134,11 +134,11 @@
     "archetypeId": "beige-ibm-pc",
     "transport": "streamhost",
     "accentColor": "#55D544",
-    "eraLabel": "1982 · CBM 610 (BASIC 128, 6509)"
+    "eraLabel": "1982 · CBM 710 (BASIC 128, 6509)"
   },
   "museum": {
     "id": "cbm2",
-    "displayName": "Commodore CBM 610",
+    "displayName": "Commodore CBM 710",
     "year": 1982,
     "lineage": "Commodore CBM-II / B-series (MOS 6509, 6545 CRTC, SID)",
     "arch": "MOS 6509, 2 MHz, 128 KB RAM",
