@@ -1,0 +1,254 @@
+{
+ "name": "Xserve RAID",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    -0.55,
+    0.42,
+    1.15
+   ],
+   [
+    0,
+    0.05,
+    0.12
+   ],
+   30,
+   1500,
+   950
+  ],
+  "ref_edesta": [
+   [
+    0,
+    0.0665,
+    2.6
+   ],
+   [
+    0,
+    0.0665,
+    0.38
+   ],
+   3.7,
+   1930,
+   560
+  ],
+  "ref_takaa": [
+   [
+    0,
+    0.0665,
+    -2.3
+   ],
+   [
+    0,
+    0.0665,
+    -0.07
+   ],
+   3.75,
+   1950,
+   600
+  ],
+  "ref_kulma": [
+   [
+    0.75,
+    0.5,
+    1.15
+   ],
+   [
+    0.03,
+    0.04,
+    0.12
+   ],
+   27,
+   1500,
+   1000
+  ],
+  "takaa": [
+   [
+    0.45,
+    0.35,
+    -0.85
+   ],
+   [
+    0,
+    0.05,
+    -0.02
+   ],
+   32,
+   1500,
+   950
+  ],
+  "napit": [
+   [
+    -0.15,
+    0.16,
+    0.62
+   ],
+   [
+    -0.145,
+    0.115,
+    0.38
+   ],
+   22,
+   1700,
+   700
+  ],
+  "valot": [
+   [
+    0.06,
+    0.1,
+    0.72
+   ],
+   [
+    0,
+    0.066,
+    0.38
+   ],
+   24,
+   1000,
+   1100
+  ],
+  "ohjain": [
+   [
+    -0.08,
+    0.17,
+    -0.32
+   ],
+   [
+    0,
+    0.1,
+    -0.07
+   ],
+   36,
+   1700,
+   800
+  ],
+  "virta": [
+   [
+    0.2,
+    0.12,
+    -0.36
+   ],
+   [
+    0.15,
+    0.06,
+    -0.07
+   ],
+   30,
+   1400,
+   1100
+  ],
+  "sivu": [
+   [
+    1.7,
+    0.2,
+    0.1
+   ],
+   [
+    0,
+    0.06,
+    0.147
+   ],
+   9,
+   1500,
+   700
+  ]
+ },
+ "page": {
+  "maker_year": "Apple, 2004",
+  "intro": "Apple's 3U storage unit with fourteen drives and two RAID controllers, in the version of January 2004 that was sold until February 2008.",
+  "dims": [
+   [
+    "Size",
+    "482.6 x 133 x 467 mm, from Apple's Technology Overview of January 2004"
+   ],
+   [
+    "Front",
+    "Scaled from a straight photograph, 19 inches over the ears"
+   ],
+   [
+    "Rear",
+    "Scaled from Apple's photograph and drawing"
+   ],
+   [
+    "Estimates",
+    "Thickness of the bezel, depths of the module faces, colours of the lit lamps"
+   ],
+   [
+    "Left out",
+    "Serial numbers, the wording of the warning label"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.55,
+     0.42,
+     1.15
+    ],
+    [
+     0,
+     0.05,
+     0.12
+    ],
+    30
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.0665,
+     2.6
+    ],
+    [
+     0,
+     0.0665,
+     0.38
+    ],
+    3.7
+   ],
+   [
+    "Rear",
+    [
+     0.45,
+     0.35,
+     -0.85
+    ],
+    [
+     0,
+     0.05,
+     -0.02
+    ],
+    32
+   ],
+   [
+    "Buttons",
+    [
+     -0.15,
+     0.16,
+     0.62
+    ],
+    [
+     -0.145,
+     0.115,
+     0.38
+    ],
+    22
+   ],
+   [
+    "Controller",
+    [
+     -0.08,
+     0.17,
+     -0.32
+    ],
+    [
+     0,
+     0.1,
+     -0.07
+    ],
+    36
+   ]
+  ]
+ }
+}

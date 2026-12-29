@@ -50,15 +50,16 @@ def case(m, arts):
     return [k.make("bits_case", m["inmetal"])]
 
 
-def supply(m, arts):
+def supply(m, arts, seat=0):
     """The long tin box of the power supply with its label; its rear face is the closed model's."""
     k = kit(arts)
-    bx(k, -148.3, -77.8, 417.6, 724.9, 1.05, 41.2, "case")
-    pic(k, "psulabel", (-113, 560, 41.23), (1, 0, 0), (0, 1, 0), 60, 110)
+    q = -72.7 * seat
+    bx(k, q - 148.3, q - 77.8, 417.6, 724.9, 1.05, 41.2, "case")
+    pic(k, "psulabel", (q - 113, 560, 41.23), (1, 0, 0), (0, 1, 0), 60, 110)
     for x in (-131, -95):
-        bx(k, x - 14, x + 14, 414.0, 417.8, 8, 20, "sock")
+        bx(k, q + x - 14, q + x + 14, 414.0, 417.8, 8, 20, "sock")
     for i in range(14):
-        bx(k, -143.5 + 4.6 * i, -141 + 4.6 * i, 417.55, 417.62, 26, 36, "dark")
+        bx(k, q - 143.5 + 4.6 * i, q - 141 + 4.6 * i, 417.55, 417.62, 26, 36, "dark")
     return [k.make("bits_psu", m["inmetal"])]
 
 
