@@ -9,3 +9,5 @@
 - Model imitated here, ES40; Netscape, printing, panel: [3] guest doc; old web pages: [6]; buttons One to Four: [3][14]
 - Gaim added after the picture: [5][14]
 - 5.1B of 2002: [1][2]
+- GS320: up to 32 processors, 200 cm wide with its power cabinet, up to 983 kg: Compaq, AlphaServer GS80, GS160 and GS320 Technical Summary, https://www.cs.northwestern.edu/~hardav/images/AlphaServer_GS80_GS160_GS320_Technical_Summary.pdf
+- ES40 up to four processors: [8], and https://en.wikipedia.org/wiki/AlphaServer
