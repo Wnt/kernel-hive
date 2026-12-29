@@ -2,9 +2,11 @@
 # Launch tile 'os2warp' (VMID 108) QEMU with the streamhost display wiring.
 # Kill only by pidfile. This REPLACES the neko capture for this one tile during
 # its pilot; neko is restored by ROLLBACK.md.
-# DISPLAY: 1024x768x64k via IBM GENGRADD on -vga std. vgamem_mb=2 is LOAD-BEARING:
-# GENPMI's mode buffers hold 64 VESA modes and SeaVGABIOS reports 93 at the 16 MB
-# default, overflowing them (trap c0000005 at display init). 2 MB -> 46 modes.
+# DISPLAY: 1280x1024x64k via IBM GENGRADD on -vga std. The mode needs vgamem_mb=4, and
+# GENPMI's mode buffers hold 64 VESA modes: SeaVGABIOS reports 69 with 4 MB (93 with 16), which
+# overflows them (trap c0000005 at display init). So the card gets our copy of the QEMU BIOS with
+# the modes from 0x175 up taken out (52 left): make-vgabios.py. BIOS, vgamem_mb and checkpoint
+# go together.
 # POINTER: in-guest warpd agent (C:\WARPD.EXE, PM WinSetPointerPos) over COM1, a
 # device-set-safe unix-socket serial chardev on the default serial0. The golden
 # RAM snapshot is baked with WARPD.EXE already running, and we boot straight into
@@ -58,7 +60,7 @@ nohup kh-emu-run os2warp -- /opt/qemu-museum-9/bin/qemu-system-x86_64 \
   -machine pc-i440fx-11.0,acpi=off,usb=off -cpu pentium \
   -rtc base=localtime \
   -boot c \
-  -vga std -global VGA.vgamem_mb=2 \
+  -vga std -global VGA.vgamem_mb=4 -global VGA.romfile=/data/vms/streamhost/assets/os2warp/vgabios-52modes.bin \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   -chardev socket,id=ser0,path=$D/serial.sock,server=on,wait=off -serial chardev:ser0 \

@@ -11,3 +11,5 @@
 - The last A/UX, 3.1.1, in 1995: https://en.wikipedia.org/wiki/A/UX
 - Card, Apple's big server of 1993 ran on A/UX: TidBITS, as above
 - Text Editor on the desktop: docs/lab/ERA-APPS.md. Captions: the pictures
+- Workgroup Server 95, March 1993, 68040, delivered with A/UX 3.0.1: Apple's System Fact Sheet ; TidBITS, as above
+- The emulated machine is a Quadra 800: docs/guests/aux.md ; from 1993, 68040: https://en.wikipedia.org/wiki/Macintosh_Quadra_800

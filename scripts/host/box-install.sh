@@ -72,10 +72,16 @@ done
   exit 2
 }
 
+# A worktree made on the workstation has a .git that names a path labhost does
+# not have. The rows git lists would be missing from the table without a word.
+SHA="$(git -C "$REPO" rev-parse --verify HEAD)" || {
+  echo "box-install: git cannot open $REPO on this machine; nothing was compared" >&2
+  exit 2
+}
+
 # shellcheck disable=SC1091
 . "$REPO/scripts/lib/box-sync-pairs.sh"
 
-SHA="$(git -C "$REPO" rev-parse HEAD)"
 SHORT="$(git -C "$REPO" rev-parse --short HEAD)"
 BRANCH="$(git -C "$REPO" rev-parse --abbrev-ref HEAD)"
 # No optional locks: root's status would write the index anew, as root's own, and lock the dev user out.
@@ -159,6 +165,15 @@ for i in "${!BOX_SYNC_LABELS[@]}"; do
     n_change=$((n_change + 1))
     PLAN_I+=("$i")
   fi
+done
+
+# An asked label that names no row was compared with nothing: that is no answer.
+for w in ${WANT[@]+"${WANT[@]}"}; do
+  known=0
+  for l in "${BOX_SYNC_LABELS[@]}"; do [ "$l" = "$w" ] && known=1; done
+  [ "$known" = 1 ] && continue
+  REFUSED+=("$w (no such row in the pair table of $REPO)")
+  n_refuse=$((n_refuse + 1))
 done
 
 if [ "$JSON" = 1 ]; then

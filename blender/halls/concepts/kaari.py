@@ -491,7 +491,7 @@ TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little 
 
 # Metres to the right: a machine whose parts need room when it comes apart, or whose
 # screen and keyboard all stand on one side of it. One looks from the middle all the same.
-ASIDE = {"fmtowns": -0.12, "beos": -0.24, "aix432": 0.1, "xserve": -0.1, "proliant380": -0.1}
+ASIDE = {"fmtowns": -0.12, "beos": -0.24, "xserve": -0.1, "proliant380": -0.1}
 # How far forward the card stands of one so wide and deep that it would hide half of it.
 CARD_FRONT = {"xserve": 0.26, "proliant380": 0.2}
 
@@ -1383,7 +1383,7 @@ WAY_HALF, WAY_HIGH, WAY_LONG = 1.35, 2.2, 3.0  # the way there
 # How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
 FURTHER = {2: 3.0, 3: 3.5, 4: 6.0, 5: 4.5}
 # These are seen from further off: a low tower beside its table would be cut off at the bottom.
-STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45}
+STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45, "aix432": 0.7}  # the last: its two cabinets and their table
 # And where one stands to the side of the middle: the tray of this printer has a high plate in front.
 STEP_ASIDE = {"xeroxdover": -1.0}
 # These come further out of their hollow, whose arch would cut or hide the top corners of a wide, tall one.

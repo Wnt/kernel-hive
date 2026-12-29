@@ -5,13 +5,13 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A blue desk with small pictures. A double-click on a picture starts its program. The large window shows a page of the web of 1997." },
+        { "p": "A blue desk with small pictures. A double-click on a picture starts its program. The large window shows IBM's web page of May 1998." },
         { "task": "Turn the pages of the web" },
         { "steps": [
-          "Click the blue word {Employment}, under CORPORATE INFO. Another page comes.",
+          "Click the dark blue words {IBM serves Web solutions}, at the right. Another page comes.",
           "Click the arrow that points left, above the page."
         ] },
-        { "done": "The first page is back. Every blue word is a way to another page." },
+        { "done": "The first page is back. Dark blue words are ways to other pages." },
         { "note": "Stuck? Double-click the small picture at the top left corner of a window. It closes; if it asks, click {OK} or {Discard}. Double-click {WebExplorer (LAN)} for the web." }
       ]
     },
