@@ -17,7 +17,7 @@ import JobDesk from './ibm7094/JobDesk';
 import { BATCH_MACHINE, useBatchMachine } from './ibm7094/useBatchMachine';
 import { Hall } from './hall/engine';
 import { forgetAhead, onArriving } from './hall/ahead';
-import { HallMissing } from './hall/files';
+import { HallGone, HallMissing } from './hall/files';
 import { askForHall } from './hall/first';
 import { watchStation } from './hall/liveStream';
 import type { Unit } from './hall/place';
@@ -34,6 +34,7 @@ import { keepWhatOneCarries } from './keptPocket';
 import { pocket, type Printout } from './pocket';
 import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
+import { renewPage, reportGone } from './staleHall';
 import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
 import { useMachinePrints } from './useMachinePrints';
@@ -80,6 +81,9 @@ export default function MuseumView() {
   const listed = useMemo(() => new Set(lineup.map(({ id }) => id)), [lineup]);
   const [tour, setTour] = useState<Tour | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const fail = useCallback((reason: unknown) => {
+    if (!(reason instanceof HallGone && renewPage(reason))) setError(reason);
+  }, []);
   useEffect(() => {
     beginHallEpisode();
     showIntro();
@@ -96,13 +100,13 @@ export default function MuseumView() {
     let left = false;
     loadTour(listed).then(
       (loaded) => { if (!left) setTour(loaded); },
-      (reason: unknown) => { if (!left) setError(reason); },
+      (reason: unknown) => { if (!left) fail(reason); },
     );
     return () => { left = true; };
-  }, [listed]);
+  }, [fail, listed]);
   if (error) return <Closed error={error} />;
   if (!tour) return null; // the intro plays
-  return <Visit tour={tour} onError={setError} />;
+  return <Visit tour={tour} onError={fail} />;
 }
 
 function Closed({ error }: { error: unknown }) {
@@ -201,6 +205,8 @@ function Visit({ tour, onError }: {
       name: vm.displayName, year: yearOn(vm), sorted: vm.era_year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
     }]));
     let made: Hall;
+    /** Where the visitor is, which the address does not tell of one who walks. */
+    let room: string | undefined;
     const drawn = canvas.current!;
     const anew = () => {
       setApart(null);
@@ -212,7 +218,18 @@ function Visit({ tour, onError }: {
     };
     try {
       made = new Hall(drawn, tour, labels, {
-        onMove: setState, onThing: setThing, onError: (error) => console.warn('[museum]', error),
+        onMove: (now) => {
+          setState(now);
+          room = now.part ? `room:${now.part}` : undefined;
+        },
+        onThing: setThing,
+        onError: (error) => {
+          console.warn('[museum]', error);
+          // Not under the hands of somebody who uses a machine.
+          if (!(error instanceof HallGone)) return;
+          if (hall.current?.away) reportGone(error);
+          else renewPage(error, room);
+        },
         onPrinterLeft: () => printerLeft.current(),
         onLost: anew,
       });

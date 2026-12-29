@@ -43,12 +43,12 @@
       "warpd_addr": null,
       "ssh_port": null,
       "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54205,
-      "notes": "no exec channel: use 'labctl sh' (blind, QMP keyboard) — Linux 0.12 predates every Linux networking stack (the first was 0.96b, mid-1992), so there is no in-guest network to reach"
+      "notes": "exec = serial_sh: a root shell that /etc/rc keeps on COM1 (/etc/kh-serial), reached on serial.sock in the station directory. The guest has few commands and no uname, sleep or wc (docs/guests/linux012.md)."
     }
   },
   "render": {
@@ -147,6 +147,7 @@
         "-drive file=/data/vms/streamhost/stations/linux012/disk2.qcow2,format=qcow2,if=none,id=hd1",
         "-device ide-hd,drive=hd1,bus=ide.0,unit=1,cyls=64,heads=16,secs=32",
         "-net nic -net user,restrict=on",
+        "-serial unix:/data/vms/streamhost/stations/linux012/serial.sock,server=on,wait=off",
         "-qmp unix:/data/vms/streamhost/stations/linux012/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/linux012/qemu.pid"
       ],
@@ -173,6 +174,7 @@
           "-drive file=/data/vms/streamhost/stations/linux012/disk2.qcow2,format=qcow2,if=none,id=hd1",
           "-device ide-hd,drive=hd1,bus=ide.0,unit=1,cyls=64,heads=16,secs=32",
           "-net nic -net user,restrict=on",
+          "-serial unix:/data/vms/streamhost/stations/linux012/serial.sock,server=on,wait=off",
           "-qmp unix:/data/vms/streamhost/stations/linux012/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/linux012/qemu.pid"
         ]

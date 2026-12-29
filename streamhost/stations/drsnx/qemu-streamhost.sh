@@ -28,7 +28,10 @@ RN_DRSNX_MAC="${RN_DRSNX_MAC:-02:00:00:00:00:2f}"
 "$D/rn-tapnet.sh" up
 LOADVM=""
 if "$Q/bin/qemu-img" snapshot -l "$DISK" 2>/dev/null | grep -qw golden; then
-  LOADVM="-loadvm golden -S"
+  # No -S here: the X server stops listening for good if a caller has given up by the time it
+  # answers. streamhost asks nothing of a guest it has paused itself, but it does not know of a -S
+  # and would leave such calls waiting. It pauses the running guest after a minute.
+  LOADVM="-loadvm golden"
 fi
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags

@@ -37,6 +37,8 @@
 #     from the BIOS drive table, so the geometry must be pinned rather than left
 #     to QEMU's size-based guess, which a future qemu-img could change.
 #
+#   - COM1 is the machine's own; its host end is serial.sock, for `labctl exec`.
+#
 #   - -m 16 -smp 1: 0.12 is uniprocessor and caps at 16 MB. Partition 2 of hda
 #     is a real swap area (SWAP_DEV 0x0302 was already in the 1992 boot sector),
 #     so the kernel prints "Swap device ok" and 0.12's headline feature — it was
@@ -51,7 +53,7 @@
 set -e
 [ -f "/data/vms/streamhost/stations/linux012/qemu.pid" ] && kill "$(cat "/data/vms/streamhost/stations/linux012/qemu.pid")" 2>/dev/null || true
 sleep 0.3
-rm -f "/data/vms/streamhost/stations/linux012/qmp.sock" "/data/vms/streamhost/stations/linux012/qemu.pid"
+rm -f "/data/vms/streamhost/stations/linux012/qmp.sock" "/data/vms/streamhost/stations/linux012/serial.sock" "/data/vms/streamhost/stations/linux012/qemu.pid"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms (default 4).
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
@@ -75,6 +77,7 @@ nohup kh-emu-run linux012 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -drive file=/data/vms/streamhost/stations/linux012/disk2.qcow2,format=qcow2,if=none,id=hd1 \
   -device ide-hd,drive=hd1,bus=ide.0,unit=1,cyls=64,heads=16,secs=32 \
   -net nic -net user,restrict=on \
+  -serial unix:/data/vms/streamhost/stations/linux012/serial.sock,server=on,wait=off \
   -qmp unix:/data/vms/streamhost/stations/linux012/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/linux012/qemu.pid \
   >"/data/vms/streamhost/stations/linux012/qemu.log" 2>&1 &

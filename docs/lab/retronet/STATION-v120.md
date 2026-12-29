@@ -72,7 +72,8 @@ On the bench on the Mac: a stop of a minute with the ICQ connection cut, a new o
 - It holds an open ICQ connection. For about 10 minutes after `savevm` the gateway still has the other end, and a restore in that time looks signed in but is not, until the gateway gives up. Wait 15 minutes before the first restore.
 
 Services that listen in the guest: 80 (Apache), 111 (rpcbind and the few RPC services of the desktop), 7100 (fonts), 898 and 5987 (the server of the Solaris
-Management Console). The last is a login, and root has no password; without it the console here would be empty. The peer filter lets only the gateway and
+Management Console). The last is a login, and root has no password; without it the console here would be empty. 7788 is the
+[exec channel](../EXEC-CHANNEL-SPEC.md), for labhost alone. The peer filter lets only the gateway and
 the printer reach these ports, no other station. Closed in the guest: telnet, ftp, rsh, rlogin, rexec, ssh, dtspcd, lpd, X11.
 
 Not measured: whether another station can reach this one. The filter is the same table as for the way out.
