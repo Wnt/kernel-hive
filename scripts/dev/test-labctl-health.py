@@ -66,7 +66,7 @@ class LabctlHealthTest(unittest.TestCase):
             env = {"SH_IDLE_PAUSE_PIDFILE": pidfile, "SH_IDLE_PAUSE_PROC_MATCH": "sleep 61"}
             try:
                 self.assertIn("not running", emulator_error(env))
-                pathlib.Path(pidfile).write_text("%d\n" % child.pid)
+                pathlib.Path(pidfile).write_text(f"{child.pid}\n")
                 child.send_signal(signal.SIGSTOP)
                 self.assertIsNone(emulator_error(env))
                 self.assertIn("something else", emulator_error({**env, "SH_IDLE_PAUSE_PROC_MATCH": "assets/fuel/iris"}))
