@@ -1,6 +1,6 @@
 # Adding pre-reset Windows Longhorn (and the WinFS question)
 
-Status: **research, 2026-08-09.** Nothing is built, no registry entry exists, no
+Status: **not built; on the wishlist as [#111](https://github.com/Wnt/kernel-hive/issues/111). Research, 2026-08-09.** Nothing is built, no registry entry exists, no
 slot is claimed. This is the feasibility study
 [`ADD-NEW-OS-PLAYBOOK.md`](../ADD-NEW-OS-PLAYBOOK.md) §1 expects before a
 candidate enters the backlog.
