@@ -27,7 +27,7 @@ installed at all.
 | Stack | IBM **MPTS/NDIS** (`PROTMAN.OS2` + `MACS\PCNTND.OS2`) + **MPTN TCP/IP** (`SOCKETS.SYS`, `AFOS2.SYS`, `AFINET.SYS`, `IFNDIS.SYS`), DHCP client `DHCPSTRT`/`DHCPCD` |
 | Browser | **IBM WebExplorer** `C:\TCPIP\BIN\EXPLORE.EXE`, via the gateway's **proxy door `10.99.0.2:3128`** (it has no `Host:` header — see below). Home page `http://www.xerox.com/`, `AutoLoad=Yes` |
 | Pointer / exec | warpd agent on a **COM1 unix-socket serial chardev** — *not* on the netdev, so the slirp->tap swap cost nothing on the pointer path. Exec: `C:\TCPIP\KH\KHEXEC.EXE` on `10.99.0.19:7788` — [`docs/guests/os2warp.md`](../../guests/os2warp.md#the-exec-channel) |
-| Launcher | `streamhost/stations/os2warp/qemu-streamhost.sh` (TCG, `-cpu pentium`, `pc-i440fx-11.0,acpi=off,usb=off`, `-vga std -global VGA.vgamem_mb=2`, sb16, 1024x768x64k via IBM GENGRADD) |
+| Launcher | `streamhost/stations/os2warp/qemu-streamhost.sh` (KVM, `-cpu pentium`, `pc-i440fx-11.0,acpi=off,usb=off`, `-vga std` with 4 MB and our VGA BIOS, sb16, 1280x1024x64k via IBM GENGRADD) |
 
 ## The stack repair — nothing was installed, everything was already there
 
@@ -254,8 +254,8 @@ Then revert `registry/stations/os2warp.json`'s `network` block and drop the
   which is why the prep script keeps its backups in `C:\GALLERY\RNBAK\` and never
   beside the original. Pre-existing debt; nothing here adds to it.
 - **Do not disturb the video config.** The guest is pinned to IBM **GENGRADD** at
-  1024x768x64k (`SET C1=GENGRADD,SBFILTER,VGAGRADD`, `-vga std -global
-  VGA.vgamem_mb=2`). Any PMI-based alternative traps `c0000005`. The prep script
+  1280x1024x64k (`SET C1=GENGRADD,SBFILTER,VGAGRADD`, `-vga std` with our VGA BIOS,
+  [`docs/guests/os2warp.md`](../../guests/os2warp.md)). Any PMI-based alternative traps `c0000005`. The prep script
   never writes a video line and asserts the GENGRADD line survived.
 - **A Web page (WPUrl) object needs a working directory.** Without one it starts
   WebExplorer in `C:\`, whose root is full, and every page ends in *Cannot open

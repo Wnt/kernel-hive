@@ -5,8 +5,8 @@
 **Build script:** `scripts/build-guests/tiles/os2warp.sh` (from-scratch, reproducible, `bash -n` clean)
 **Checkpoint image (labhost):** `/data/gallery-guests/OS2Warp/os2.qcow2` → in container `/guests/OS2Warp/os2.qcow2`
 **Proof screenshot:** `/data/gallery-guests/OS2Warp/os2-warp4-desktop.png`
-**Status:** LIVE + framebuffer-verified. **Warp 4.52 (MCP2) at 1024×768×64k**
-on `-vga std` via IBM GENGRADD (2026-07-27) — see "SOLVED" at the end of this doc;
+**Status:** LIVE + framebuffer-verified. **Warp 4.52 (MCP2) at 1280×1024×64k** (since 2026-12-29)
+on `-vga std` via IBM GENGRADD — see "1280×1024" below and "SOLVED" at the end of this doc;
 the 640×480 sections below are historical. **On the retronet since 2026-08-23**
 with a working IBM TCP/IP stack and IBM WebExplorer browsing the local web corpus
 — see [`docs/lab/retronet/WEB-STATION-os2warp.md`](../lab/retronet/WEB-STATION-os2warp.md).
@@ -184,11 +184,57 @@ Measured in clones with the same load:
 - DOOM and the double-click behave as before. FaxWorks sends and receives.
 - The machine makes no sound, on TCG or KVM: MMPM/2 has no driver for the SB16 (`PLAY.CMD` says
   "Invalid Device Name given").
+- **Ctrl+Alt+Del hangs at the logo**, and so does a reset of the emulated PC. Start a new QEMU instead.
 - **In a test clone, tell the guest who 10.99.0.1 is.** The checkpoint holds the ARP entry of the real host. A
   cage with another MAC gets no answer after a restore, and that looks like a dead network. Before a
   `savevm` in a cage, put the real MAC back the same way.
 - **The exchange must be on COM2 while you make a checkpoint.** Without a modem FaxWorks puts up "Fax modem on
   'FMD2' does not respond correctly" within a minute.
+
+## 1280×1024 in 65,536 colours
+
+Since 2026-12-29; before that 1024×768. "SOLVED" below tells why the number of VESA modes matters:
+IBM's GENPMI has room for 64 and traps with more.
+
+| `VGA.vgamem_mb` | 1280×1024×64k | modes listed | |
+|---|---|---|---|
+| 2 | no, 2.5 MB is needed | 46 | works |
+| 4 | yes | 69 | trap `c0000005` |
+| 4, with our copy of the BIOS | yes | 52 | works |
+
+- `streamhost/stations/os2warp/make-vgabios.py <QEMU's vgabios-stdvga.bin> <out>` makes the copy: it takes
+  out the modes from 0x175 up, all of them larger than this card's memory or this desktop. The launcher
+  names it with `VGA.romfile`; on labhost it is `/data/vms/streamhost/assets/os2warp/vgabios-52modes.bin`.
+  **BIOS, `vgamem_mb` and checkpoint go together.** The walk-in copies use the same launcher, so their seed
+  disk changes in the same minute.
+- The mode is set in OS2.INI (application `PM_DISPLAYDRIVERS`, key `DEFAULTSYSTEMRESOLUTION`), or in
+  System Setup, System, Screen; it takes effect at the next cold boot.
+- The desktop objects stand at percentages of the screen (`STARTUP.CMD`) and need no change.
+
+A checkpoint for this station is made in a clone on a private bridge with three namespaces that carry the
+real addresses and MACs of 10.99.0.1, .2 and .50: DHCP from `scripts/retronet/web/dhcp.py`, the web proxy
+passed through a unix socket (`socat -t90`; with the default, WebExplorer says that the server stopped
+sending), a private `scripts/phone/exchange.py` on COM2. Then the ARP table is right and the network has the
+station's own kind (`tap`), so nothing has to be undone before `savevm`.
+
+## Dragging a window: `SH_WARPD_NUDGE`
+
+A dragged window's outline stood still while the pointer went on, then jumped (2026-12-29). PM's
+move loop takes the position from the pointer when a **mouse interrupt** comes, and the agent's
+`WinSetPointerPos` makes none; without one the outline followed every 0.3 to 0.5 s. KVM is not the
+reason: the same checkpoint did it under TCG with the QEMU from before the change.
+
+With `SH_WARPD_NUDGE=on` streamhost sends the PS/2 mouse one count right and one left after each position
+it gives the agent while a button is down (`warpd_nudge.rs`). The pointer ends where the agent put it.
+Mean distance between outline and pointer, in pixels, five drags of 60 to 180 pixels:
+
+| | off | on |
+|---|---|---|
+| Checkpoint of 1024×768 | 4–24, at most 82 | 1–7, at most 21 |
+| Checkpoint of 1280×1024 | 2–6, at most 18 | 2–5, at most 22 |
+
+The newer checkpoint does well without it too. Nobody knows what differs: it was saved eleven minutes after a cold
+boot, the older one after two hours of use. The switch stays on for the machine that has been used for a while.
 
 - **Audio-buffer knob (gallery-wide):** applied automatically at the image layer —
   the current `neko-qemu:latest` `launch-qemu.sh` emits
@@ -537,7 +583,7 @@ move, `C x y` click, `D/U`).
 
 ---
 
-## SOLVED — 1024×768×64k via IBM GENGRADD + `vgamem_mb=2` (2026-07-27d, LIVE)
+## SOLVED (the first step) — 1024×768×64k via IBM GENGRADD + `vgamem_mb=2` (2026-07-27d, LIVE)
 
 Four rounds of investigation blamed a missing **VBE Protected Mode Interface**
 (fn `4F0Ah`) in QEMU's SeaVGABIOS. That hypothesis was **false**, and disproving it
@@ -586,7 +632,7 @@ ceiling.
 -vga std -global VGA.vgamem_mb=2
 ```
 
-No patched QEMU, no custom VGA BIOS ROM, no `romfile=`, no quilt patch, no binary
+For 1024×768: no patched QEMU, no custom VGA BIOS ROM, no quilt patch, no binary
 patching of IBM's DLLs, and no licence purchase. The `pve/00xx` SeaVGABIOS-PMI
 patch that issue #15 proposed as the lead path would have been **dead code**.
 
