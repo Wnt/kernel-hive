@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Launch station 'drsnx' (slot 155): ICL DRS/NX 7, UNIX System V 4.2 with the UNIX Desktop. Kill only by pidfile.
 #
-# The emulator is /opt/qemu-museum-13, docs/lab/MUSEUM-QEMU.md: an ISA PC, a Pentium in KVM. The idle
+# The emulator is /opt/qemu-museum-14, docs/lab/MUSEUM-QEMU.md: an ISA PC, a Pentium in KVM. The idle
 # loop of this kernel spins; the disk image has a HLT there. docs/guests/drsnx.md
 #
 # SCREEN: an ET4000 at 1024x768 in 256 colours, the card the system's own X server knows.
@@ -17,7 +17,7 @@
 set -e
 D=/data/vms/streamhost/stations/drsnx
 A=/data/vms/streamhost/assets/drsnx
-Q=/opt/qemu-museum-13
+Q=/opt/qemu-museum-14
 DISK=$D/disk.qcow2 # overlay on the base disk in $A
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
