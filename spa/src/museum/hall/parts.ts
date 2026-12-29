@@ -65,6 +65,8 @@ const TRAFFIC = /^(net_0|socket|(nic|lan)_active(_0)?)$/;
 /** A lamp for one bit of a register. */
 const BIT = /^(.+)_(\d+)$/;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
+/** A drive in a box of its own, by the name of the model: its lamp is for that drive alone. */
+const BOXED: Record<string, string[]> = { jaz1gb: ['jaz'] };
 /** The one disk of a machine with a row of them: the first, or each drive of an array, which reads and writes across them all. */
 const DISKS = /^(hd_0|drive_\d+)$/;
 /** Millimetres round a part, within which one still hits it. */
@@ -91,7 +93,7 @@ export function isLit(name: string, { on, words, beat = true, model = '', panel 
   if (words?.has.includes(name)) return words.on.includes(name);
   if (STEADY.test(name) || RUNS[model]?.test(name)) return true;
   if (!words) return false;
-  if (name === 'drive') return DRIVES.some((drive) => words.on.includes(drive));
+  if (name === 'drive') return (BOXED[model] ?? DRIVES).some((drive) => words.on.includes(drive));
   const [, register, bit] = BIT.exec(name) ?? [];
   const value = words.bits?.[register];
   if (value !== undefined) return Math.floor(value / 2 ** Number(bit)) % 2 === 1; // more bits than >> takes

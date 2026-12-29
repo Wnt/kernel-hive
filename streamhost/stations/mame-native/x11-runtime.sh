@@ -27,6 +27,10 @@
 #   MAME_NATIVE_DISK_TEMPLATE    "<src>:<dest> ..." — every disk the station
 #                        mounts, copied fresh from an immutable template at
 #                        each start (see below); -flopN/-hardN name the dest
+#   MAME_NATIVE_DISK_BOX "<src>:<dest> ..." — diskettes that wait beside the
+#                        machine, in no drive at the start. The media hook puts
+#                        one in when the guest empties a drive (media-hook.sh)
+#   MAME_NATIVE_DISK_ASK mac = put in the diskette the Macintosh asks for
 #   MAME_NATIVE_STANDBY_DELAY_S  settle before the standby freeze (see below)
 #   MAME_NATIVE_STANDBY_CLOCK    wall (default) | emulated: which clock the
 #                        delay is counted on for a COLD boot (see below)
@@ -232,7 +236,12 @@ fi
 # copies in-process through the media hook below.
 MEDIA_SRC=()
 MEDIA_DST=()
-for tpl in ${MAME_NATIVE_DISK_TEMPLATE:-}; do
+MEDIA_BOX=()
+for tpl in ${MAME_NATIVE_DISK_TEMPLATE:-} ${MAME_NATIVE_DISK_BOX:+--box $MAME_NATIVE_DISK_BOX}; do
+  if [ "$tpl" = --box ]; then
+    MEDIA_BOX=("ask:${MAME_NATIVE_DISK_ASK:-}")
+    continue
+  fi
   src="${tpl%%:*}"
   dst="$OWN/${tpl#*:}"
   [ -n "$src" ] && [ "$dst" != "$OWN/" ] && [ "$src" != "$tpl" ] || {
@@ -251,8 +260,12 @@ for tpl in ${MAME_NATIVE_DISK_TEMPLATE:-}; do
   mv -f "$dst.tmp" "$dst"
   [ -w "$src" ] && [ "$(id -u)" != 0 ] &&
     echo "mame-native[$TILE]: WARNING template $src is writable — chmod a-w it" >&2
-  MEDIA_SRC+=("$src")
-  MEDIA_DST+=("$BASE/${tpl#*:}")
+  if [ "${#MEDIA_BOX[@]}" -gt 0 ]; then
+    MEDIA_BOX+=("box:$src:$BASE/${tpl#*:}")
+  else
+    MEDIA_SRC+=("$src")
+    MEDIA_DST+=("$BASE/${tpl#*:}")
+  fi
   [ "${#RUN[@]}" -gt 0 ] && RUN+=(--ro "$src")
   echo "mame-native[$TILE]: disk template $src -> $dst ($(stat -c %s "$dst") bytes)"
 done
@@ -276,7 +289,7 @@ case " ${EXTRA[*]-} " in *" pty "*) [ "${#RUN[@]}" -gt 0 ] && RUN+=(--pty) ;; es
 HOOK="$BASE/media-hook"
 rm -rf "$HOOK"
 rm -f "$BASE/media-reset.armed" "$BASE/media-reset.req" "$BASE/media-reset.ack"
-if [ "${#MEDIA_DST[@]}" -gt 0 ] && [ "${#STARG[@]}" -eq 4 ] && [ "${SH_MAME_RESET_INPROCESS:-1}" != 0 ]; then
+if [ "${#MEDIA_DST[@]}" -gt 0 ] && { [ "${#STARG[@]}" -eq 4 ] || [ "${#MEDIA_BOX[@]}" -gt 0 ]; } && [ "${SH_MAME_RESET_INPROCESS:-1}" != 0 ]; then
   COMPANION="$(dirname "$(readlink -f "$0")")/media-hook.sh"
   case " ${EXTRA[*]-} " in
     *" -pluginspath "*)
@@ -288,7 +301,7 @@ if [ "${#MEDIA_DST[@]}" -gt 0 ] && [ "${#STARG[@]}" -eq 4 ] && [ "${SH_MAME_RESE
       else
         pairs=()
         for i in "${!MEDIA_DST[@]}"; do pairs+=("${MEDIA_SRC[$i]}:${MEDIA_DST[$i]}"); done
-        bash "$COMPANION" --arm "$BASE" "${pairs[@]}"
+        bash "$COMPANION" --arm "$BASE" "${pairs[@]}" ${MEDIA_BOX[@]+"${MEDIA_BOX[@]}"}
         EXTRA+=(-pluginspath "$HOOK")
         [ "${#RUN[@]}" -gt 0 ] && RUN+=(--ro "$HOOK")
         echo "mame-native[$TILE]: media hook for ${#MEDIA_DST[@]} image(s) (in-process Restore swaps fresh copies)"

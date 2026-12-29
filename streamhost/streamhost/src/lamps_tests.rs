@@ -29,6 +29,7 @@ fn drives_have_the_words_of_the_models() {
         ("cdrom", true, Some("cd")),
         ("floppy0", true, Some("fd0")),
         ("floppy1", true, Some("fd1")),
+        ("jaz", true, Some("jaz")),
         ("pflash0", false, None),
         ("sd0", true, None),
     ] {

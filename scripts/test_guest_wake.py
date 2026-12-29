@@ -18,6 +18,7 @@ stated directly here.
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 import tempfile
 import time
@@ -171,6 +172,43 @@ class Lease(unittest.TestCase):
             # refresh writes to /run during the reconciler's read-only audit.
             lease.__exit__()
             self.mod._HELD.pop("st", None)
+
+    def age(self) -> float:
+        return time.time() - Path(lease_path("st")).stat().st_mtime
+
+    def test_release_leaves_a_short_tail(self):
+        """The machine sleeps TAIL_SECS after a command, not the whole TTL."""
+        lease = WakeLease("st").__enter__()
+        lease.release()
+        self.assertAlmostEqual(self.age(), self.mod.LEASE_TTL - self.mod.TAIL_SECS, delta=2)
+
+    def test_release_leaves_a_later_touch_alone(self):
+        lease = WakeLease("st").__enter__()
+        path = Path(lease_path("st"))
+        os.utime(path, (time.time() + 1, time.time() + 1))
+        theirs = path.stat().st_mtime_ns
+        lease.release()
+        self.assertEqual(path.stat().st_mtime_ns, theirs)
+
+    def test_release_gives_an_earlier_touch_back(self):
+        """Somebody asked for 90 s ten seconds ago: 80 of them are still theirs."""
+        path = Path(lease_path("st"))
+        path.touch()
+        os.utime(path, (time.time() - 10, time.time() - 10))
+        theirs = path.stat().st_mtime_ns
+        lease = WakeLease("st", refresh=0.02).__enter__()
+        time.sleep(0.1)
+        lease.release()
+        self.assertEqual(path.stat().st_mtime_ns, theirs)
+
+    def test_the_tail_outlasts_another_drivers_refresh(self):
+        self.assertGreater(self.mod.TAIL_SECS, self.mod.REFRESH_SECS + 5)
+
+    def test_hold_lease_releases_at_a_normal_exit(self):
+        code = "import guest_wake, sys; guest_wake.hold_lease('st'); sys.exit(3)"
+        env = {**os.environ, "SH_WAKE_LEASE_DIR": self.tmp.name, "PYTHONPATH": str(Path(self.mod.__file__).parent)}
+        self.assertEqual(subprocess.run([sys.executable, "-c", code], env=env).returncode, 3)
+        self.assertAlmostEqual(self.age(), self.mod.LEASE_TTL - self.mod.TAIL_SECS, delta=2)
 
     def test_an_unwritable_lease_dir_does_not_break_the_caller(self):
         """A lease is a nicety; verification is the guarantee. A driver that

@@ -9,7 +9,9 @@
 # mame-irix-skip-warnings.patch (no MACHINE_NOT_WORKING nag panel to pause a
 # headless kiosk) NOR MAME_NATIVE_CHECKPOINT=0: the shared launcher's
 # checkpoint restore applies unmodified, exactly like apple2e.
-NATIVE_DRIVER=mac128k
+# Since 2026-12-30 the station runs mac512k, from the same source file and binary: the same machine with 512 KB
+# and the revised 64K ROM. The binary still knows mac128k, for the way back.
+NATIVE_DRIVER=mac512k
 NATIVE_SUBTARGET=mac128
 NATIVE_SOURCES=src/mame/apple/mac128.cpp
 # The Mac 128K's video is 512x342 1-bit. The station publishes the fleet
@@ -79,6 +81,9 @@ native_stage_roms() {
   python3 "$HERE/../../debridge-convert/stage-romset.py" \
     "$OUT" mac128k "$flat" "$roms" \
     mac128k mackbd_m0110
+  python3 "$HERE/../../debridge-convert/stage-romset.py" \
+    "$OUT" mac512k "$flat" "$roms" \
+    mac512k mackbd_m0110
 }
 
 # Power-on with NO floppy attached is the Mac's own "insert disk" screen: the

@@ -1,5 +1,9 @@
 # Home-computer candidates: Commodore, the Britons, and the GDR
 
+> **The living list is on GitHub: the [`wishlist` label](https://github.com/Wnt/kernel-hive/issues?q=is%3Aissue+is%3Aopen+label%3Awishlist).** One
+> ticket per system or machine that the museum lacks. Status here is from
+> 2026-12-29.
+
 Status: **research, 2026-08-08 — most of the wishlist has since been built.**
 This is the feasibility study behind an operator-proposed expansion of the
 lineup, in the form [`ADD-NEW-OS-PLAYBOOK.md`](../ADD-NEW-OS-PLAYBOOK.md) §1
@@ -23,9 +27,12 @@ a registry entry. §2's "VICE covers the whole Commodore 8-bit wishlist" claim
 is proven rather than predicted. Two costs the study did not predict are
 recorded in the `vic20` guest doc: VICE segfaults when its stdout is not a
 terminal, and the base's installed VIC20 ROM set is missing its BASIC ROM.
-The Amigas are noted in §4.4; still unbuilt from this study: the KIM-1
-(§4.1), the 264-line siblings C16/C116 (§4.3), A2000/A4000 (§4.4), the
-Archimedes desktop (§4.7), and the GDR siblings beyond KC 85/4 (§4.9).
+The Amigas are noted in §4.4, and the Archimedes desktop (§4.7) is live as
+`riscos3`. Still wanted, with tickets: the KIM-1 with the LC 80
+([#93](https://github.com/Wnt/kernel-hive/issues/93)), the ZX80 ([#94](https://github.com/Wnt/kernel-hive/issues/94)), the Z1013 ([#95](https://github.com/Wnt/kernel-hive/issues/95)) and the
+VIC-1001 ([#96](https://github.com/Wnt/kernel-hive/issues/96)). No ticket, because they are too close to stations that
+exist: C16/C116, A2000/A4000, the Spectrum 128 family, the Swedish VIC-20, and
+the KC 85/2, KC 87 and A5105 (MAME marks the last two not working).
 
 Companion study for the minicomputer end of the same wishlist:
 [`pdp11-add.md`](pdp11-add.md).
@@ -209,7 +216,7 @@ labhost's MAME can already tell all three acts of it:
 |---|---|---|---|
 | 1. The machine that taught Britain to program | **BBC Micro Model B** | `bbcb` (also `bbca`, `bbcbp`, `bbcm` Master 128, `bbcmc` Master Compact, `electron`) | **BUILT → `bbcmicro`** |
 | 2. **The first ARM product ever sold** | **ARM Evaluation System** — an ARM 2nd processor on the BBC Micro's Tube | `bbc_tube_arm` (a Tube co-processor option on the `bbcb`/`bbcm` drivers), plus `bbcmarm` "BBC Master (ARM Evaluation)" and `aa500` "Acorn A500 Development System" | **BUILT → `armeval`** |
-| 3. The ARM desktop | **Archimedes A310**, RISC OS | `aa310` (also `aa305`, `aa440`, `aa3000`, `aa4`, `aa5000`) | unbuilt — `riscos` is a static showcase poster, not a streaming Archimedes station |
+| 3. The ARM desktop | **Archimedes A310**, RISC OS | `aa310` (also `aa305`, `aa440`, `aa3000`, `aa4`, `aa5000`) | **BUILT → `riscos3`** |
 
 The anecdote the wishlist asks for is real and well documented: the first ARM
 silicon arrived on **26 April 1985**, worked first time, and the ammeter in
@@ -359,10 +366,10 @@ Each phase is independently shippable and ends with a green quality gate.
 |---|---|---|---|
 | **0** | Nothing new — build `mame-bridge.sh` / `vice-bridge.sh` and prove them by **rebuilding an existing station** | The abstraction gets proven against a known-good fixture before it is trusted with new machines. | done |
 | **1 — the stories** | **C128** (CP/M on a Commodore), **BBC Micro + ARM Evaluation System**, **ZX Spectrum 48K**, **Amiga 1000** | Four exhibits, four narratives a visitor can be told in one sentence each. Highest value per gigabyte. | **BUILT** — `c128`, `bbcmicro`, `armeval`, `zxspectrum`, `a1000` |
-| **2 — the origins** | **KIM-1**, **PET 2001/CBM 8032**, **VIC-20**, **LC 80** | The pre-64 Commodore arc, and the KIM-1/LC-80 pairing across the Wall. | partly built — `pet2001`, `cbm8032`, `vic20` shipped; KIM-1 and LC 80 still open |
-| **3 — the Britons** | **Archimedes A310**, **Oric Atmos**, **Dragon 32**, **Sinclair QL**, **ZX81** | Depends on settling the Archimedes emulator question first. | partly built — `oricatmos`, `dragon32`, `sinclairql`, `zx81` shipped; Archimedes still open (§4.7) |
-| **4 — the misfires and the GDR** | **Plus/4** (+ C16/C116 as posters), **KC 85/4**, **Z1013** | The most niche, and the most fun to write placards for. | partly built — `plus4`, `kc854` shipped; C16/C116, Z1013 still placard-only |
-| **5 — regional and cosmetic** | **VIC-1001**, **VIC-20 SE**; C64C / SX-64 / A2000 as **scene assets and posters** | Only after §3's policy is agreed, and only if memory allows. | still open |
+| **2 — the origins** | **KIM-1**, **PET 2001/CBM 8032**, **VIC-20**, **LC 80** | The pre-64 Commodore arc, and the KIM-1/LC-80 pairing across the Wall. | partly built — `pet2001`, `cbm8032`, `vic20` shipped; KIM-1 and LC 80 are [#93](https://github.com/Wnt/kernel-hive/issues/93) |
+| **3 — the Britons** | **Archimedes A310**, **Oric Atmos**, **Dragon 32**, **Sinclair QL**, **ZX81** | Depended on settling the Archimedes emulator question first. | **BUILT** — `oricatmos`, `dragon32`, `sinclairql`, `zx81`, `riscos3` |
+| **4 — the misfires and the GDR** | **Plus/4** (+ C16/C116 as posters), **KC 85/4**, **Z1013** | The most niche, and the most fun to write placards for. | partly built — `plus4`, `kc854` shipped; Z1013 is [#95](https://github.com/Wnt/kernel-hive/issues/95); C16/C116 placard-only |
+| **5 — regional and cosmetic** | **VIC-1001**, **VIC-20 SE**; C64C / SX-64 / A2000 as **scene assets and posters** | Only after §3's policy is agreed, and only if memory allows. | VIC-1001 is [#96](https://github.com/Wnt/kernel-hive/issues/96); the rest has no ticket |
 
 ## 8. Open questions for the operator
 

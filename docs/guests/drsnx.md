@@ -59,6 +59,16 @@ picture stays the same as the X server's own dump of it. Before, a background wi
 raised but not moved, because mwm saw the press only after the release. Now 0.6 s is enough. A drag of 0.3 s still only raises
 it, as it did under TCG.
 
-## The launcher does not use -S
+## A connection given up makes the X server deaf
 
-One connection request whose caller has given up by the time the X server answers makes the server stop listening on port 6000 for good, and with it goes the pointer. Such requests wait in the tap while the machine is paused. `streamhost` asks nothing of a machine that it has paused itself, but it does not know of the `-S` other launchers start with, so with `-S` the first visitor eight seconds or more after a start had no pointer until a reset. Without `-S` the X server answered in six tries out of six, after pauses of up to 200 s.
+A connection request reaches the X server while the machine stands still (paused, or in a restore), and the caller has given up by
+the time the machine goes on: the X server then stops listening on port 6000 for good and takes a whole core. The picture stands
+still, mouse and keys do nothing, the commands time out. Only a reset or a new start helps. On a clone this happened in 5 of 11
+stops of five seconds with a daemon that gave up after one second.
+
+`streamhost` since `296fec54c` waits ten seconds of the machine's running time, and without a limit while it knows the machine is
+paused: 0 of 19. So `labctl reset` is safe also when the pointer has no connection, for example after a visitor has shut the machine
+down from the desktop. On 2026-12-30 such a reset had frozen the station for half an hour.
+
+The launcher starts the machine without `-S`, because the daemon did not know of that pause. Anything else that connects to port
+6000 has to wait out a pause, too. The Atari TT's UNIX (`ataritt`) does not have the fault: four of four given-up requests did no harm.

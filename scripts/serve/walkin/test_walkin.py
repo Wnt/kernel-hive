@@ -397,7 +397,7 @@ class LauncherTests(unittest.TestCase):
         )
         self.assertRegex(parsed.binary, r"^/opt/qemu-museum-\d+/bin/qemu-system-i386$")
         self.assertIn(
-            "kh-ramabs,chardev=ptr0,addr=0x00515dac,layout=point16le,width=1024,height=768,"
+            "kh-ramabs,chardev=ptr0,addr=0x0081f1ac,layout=point16le,width=1600,height=1200,"
             "nudge-units=2,nudge-px=1,ps2-resync=on,trace=off",
             parsed.argv,
         )

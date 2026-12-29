@@ -1,5 +1,10 @@
 # A second OS on the w2kalpha machine — candidate survey
 
+> **Status 2026-12-29:** Tru64 is live as `tru64`. The others are not on the
+> [wishlist](https://github.com/Wnt/kernel-hive/issues?q=is%3Aissue+is%3Aopen+label%3Awishlist): NetBSD and OpenVMS
+> are in the museum on other machines, and a second system on this one would add
+> little for a visitor.
+
 **Written 2026-08-11.** Desk research only: no labhost access this session, nothing
 installed, nothing measured here. Every claim below is sourced or explicitly
 marked **UNVERIFIED**. Companion to
