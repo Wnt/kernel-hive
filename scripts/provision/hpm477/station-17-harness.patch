@@ -1,0 +1,21 @@
+--- a/hw-emu/harness/live/liveunit.py
++++ b/hw-emu/harness/live/liveunit.py
+@@ -97,7 +97,7 @@
+ def default_icount(qemu=None):
+     """The supervisor's -icount string: LIVE_ICOUNT_PACED when the binary (default host.QEMU_BIN) has pace."""
+     return LIVE_ICOUNT_PACED if pace_supported(qemu or host.QEMU_BIN) else LIVE_ICOUNT
+-ENGINE_ARGS = '--timed --top-ms 300 --pick-gap-ms 200 --min-path-ms 1200 --exit-ms 300'
++ENGINE_ARGS = '--timed --top-ms 300 --pick-gap-ms 200 --min-path-ms 600 --exit-ms 200'
+ ENGINE_SCRIPT = os.path.join(HERE, 'engine_live.py')      # engine/engine_page.py + the announced slot
+ VIDEO_ARGS = ['-global', 'hp-neptune-uart.bridge-timed=on', '-global', 'hp-neptune-video.engine-top=on']
+ JOB_PCAP = 'jobs.pcap'                    # in the run directory (QEMU's working directory)
+--- a/hw-emu/harness/tests_lib/test_station.py
++++ b/hw-emu/harness/tests_lib/test_station.py
+@@ -748,6 +748,7 @@
+         f.phase = lambda: 'ready'
+         f._scanner, f._scanner_lock = {'t': 0.0, 'pid': None, 'view': None}, threading.Lock()
+         f._lib, f._lib_lock, f._scans_lock, f.scan_state = None, threading.Lock(), threading.Lock(), None
++        f._laid = []
+         f._scan_proven = None
+         f.originals_dir = library_dir()
+         f.feeder_dir, f.scans_dir = os.path.join(self.d, 'feeder'), os.path.join(self.d, 'scans')
