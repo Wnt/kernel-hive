@@ -44,7 +44,7 @@
         "kbd_note": "open Edit or Terminal in the apps window first",
         "audio_trigger": null,
         "validated": false,
-        "note": "1024x768, pointer artistctl (qemu-khptr-closedloop). TCG station on /opt/qemu-museum-4."
+        "note": "1024x768, pointer artistctl (qemu-khptr-closedloop). TCG station on /opt/qemu-museum-8."
       }
     },
     "labctl": {
@@ -144,7 +144,7 @@
       "deviceSetId": "bebox-lemu-bebox",
       "launcher": "streamhost/stations/bebox/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/bebox/station.env.fixture",
-      "binary": "/opt/qemu-museum-4/bin/qemu-system-ppc",
+      "binary": "/opt/qemu-museum-8/bin/qemu-system-ppc",
       "machine": "bebox",
       "accel": "tcg",
       "cpu": "603",
@@ -152,7 +152,7 @@
       "smp": 2,
       "vga": "cirrus GD5434",
       "deviceSetSummary": [
-        "/opt/qemu-museum-4/bin/qemu-system-ppc",
+        "/opt/qemu-museum-8/bin/qemu-system-ppc",
         "-M bebox,slice=1000 -m 32 (two CPUs)",
         "-drive if=pflash,file=$A/flash.bin,readonly=on",
         "-drive file=$D/disk.qcow2 (overlay on assets/bebox/bebox-base.qcow2) -device scsi-hd,scsi-id=0, and an empty CD drive at SCSI id 3",
@@ -167,13 +167,13 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set and MAC"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-4",
+        "prefix": "/opt/qemu-museum-8",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "66961f7e6311beb890a6b3aa51158e3b39ac1308",
+        "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "dec26b4206efe16e0aad71706b2e3e06616826b5496f4f26d8787f2052a2992c",
+        "binarySha256": "344862f017f011a3045bfb81f0d8c3c209c29893f376a8cb135911229c3a82a8",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
@@ -224,8 +224,8 @@
   },
   "emulator": {
     "family": "QEMU",
-    "version": "11.1.93",
-    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-4 (docs/lab/MUSEUM-QEMU.md)",
+    "version": "11.2.0",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-8 (docs/lab/MUSEUM-QEMU.md)",
     "driver": "bebox"
   },
   "ui": "desktop",

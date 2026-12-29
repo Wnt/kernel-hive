@@ -17,7 +17,7 @@ Our own installation from the CD, archive.org item `be-os-1-1d-7`. Not in the re
 
 ## Checkpoint
 
-From the bare desktop: the folder `apps`, `Mandelbrot`, `Clock` and `Pulse`, whose window is called *CPU Monitor*. It was taken on the development Mac without a network back end of QEMU's own (`slirp`) in the machine: a checkpoint with one refuses to load where the station has a tap, and `netdev_del` does not remove it. The Mac ran the network in a second QEMU, joined over a UDP socket.
+From the bare desktop: the folder `apps`, `Mandelbrot`, `Clock` and `Pulse`, whose window is called *CPU Monitor*. That window is active, or the first click on its buttons would only raise it. It was taken on the development Mac without a network back end of QEMU's own (`slirp`) in the machine: a checkpoint with one refuses to load where the station has a tap, and `netdev_del` does not remove it. The Mac ran the network in a second QEMU, joined over a UDP socket.
 
 ## Network
 
@@ -36,6 +36,8 @@ A root shell is on `serial.sock`, for one user at a time. The serial device of B
 
 ## Measured
 
-On labhost in the museum network, 2026-12-29: restore, eight of eight pointer targets exact, pointer 33 to 80 ms on the screen, idle 43 to 57 % of a core with the CPU Monitor open.
+On labhost in the museum network, 2026-12-29: restore, eight of eight pointer targets exact, pointer 17 to 118 ms on the screen, idle 42 to 57 % of a core with the CPU Monitor open.
 
-A paused BeBox still takes 10 to 13 % of a core. The emulator can leave its clock enabled when it stops, and the timer that switches between the two processors then wakes it 4,000 times a second. A correction is written but not yet in a build.
+Paused it takes 1 %. That needs `/opt/qemu-museum-7` or later: before it the timer that switches between the two processors went on waking a stopped machine 4,000 times a second.
+
+The checkpoint needs `/opt/qemu-museum-8`. Earlier builds did not save the colours of the Cirrus board's pointer, and the white hand came back black.

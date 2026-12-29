@@ -323,6 +323,14 @@
       "client": "ki0130",
       "ssiContacts": "bot",
       "onboarded": true
+    },
+    {
+      "station": "win2008",
+      "uin": "15900",
+      "nick": "win2008",
+      "client": "icq2001b",
+      "ssiContacts": "bot",
+      "onboarded": true
     }
   ]
 }

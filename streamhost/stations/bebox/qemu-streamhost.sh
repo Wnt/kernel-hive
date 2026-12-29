@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Launch station 'bebox' (slot 158): the BeBox with BeOS 1.1d7. Kill only by pidfile.
 #
-# The emulator is /opt/qemu-museum-4, docs/lab/MUSEUM-QEMU.md: machine bebox, two 603e in TCG.
+# The emulator is /opt/qemu-museum-8, docs/lab/MUSEUM-QEMU.md: machine bebox, two 603e in TCG.
 # docs/guests/bebox.md
 #
 # slice=1000: the two CPUs take turns on one host thread. QEMU's default of 100 us takes 70 % of a
@@ -24,7 +24,7 @@
 set -e
 D=/data/vms/streamhost/stations/bebox
 A=/data/vms/streamhost/assets/bebox
-Q=/opt/qemu-museum-4
+Q=/opt/qemu-museum-8
 DISK=$D/disk.qcow2 # overlay on the base disk in $A
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

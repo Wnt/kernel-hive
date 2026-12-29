@@ -224,7 +224,7 @@
                 "qemu-vmmouse",
                 "qemu-ps2-relative",
                 "qemu-adb-relative",
-                "qemu-hil-relative",
+                "qemu-hil-tablet",
                 "qemu-usb-hid-relative",
                 "qemu-usb-mouse-relative",
                 "gallery-hid",

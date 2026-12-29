@@ -19,11 +19,14 @@ Changed on it:
 
 * The idle loop of the kernel spun. At `d00bd512` in memory `74 d3` became `74 07`, and `d00bd528` in the padding holds `f4 eb c9`: halt, then back into the loop. Two places on the disk. 100 % of a core became 6.5 %.
 * `/etc/hosts` has `10.99.0.1 gateway`, and `.olinitrc` of the user `owner` runs `xhost +gateway`. Without the name the X server hangs in a reverse lookup when the pointer connects.
+* The keyboard is American: five lines of `/usr/lib/keyboard/keys` (the British ones are in `keys.uk-museum`) for the console, and `.Xmodmap-us`, run by `.olinitrc`, for the X server.
 * `.olinitrc` also puts the wave of ICL's login screen, `/usr/X/lib/pixmaps/usl128.xpm`, on the desktop.
 
 ## Checkpoint
 
 Log in as `owner`: the name, Enter, the password, Enter; Tab does not go to the password. Then as `owner`: `xtetris -geometry +20+300`, `oclock -geometry 140x140+850+570`, `xv -geometry +350+100 /usr/lib/X11/images/tallship.gif`. It was taken on the development Mac without a network back end of QEMU's own (`slirp`) in the machine: a checkpoint with one refuses to load where the station has a tap, and `netdev_del` does not remove it. The Mac ran the network in a second QEMU, joined over a UDP socket.
+
+Empty the ARP table before saving: `arp -d 10.99.0.1; arp -d 10.99.0.2` in the background, some seconds after the last command. `arp -a` hangs in a name lookup. One checkpoint kept the Mac's address for `10.99.0.1`: after a reset the answers went to nobody, the daemon's connections to the X server broke off half made, and the X server then ran in a circle, deaf to mouse and keys until the station was started anew.
 
 ## Network
 
@@ -42,4 +45,4 @@ commands only: no browser, ICQ client or print queue is in the checkpoint yet, s
 
 ## Measured
 
-On labhost in the museum network, one core and nice 19, 2026-12-29: restore into a new process, pointer 20 to 70 ms on the screen, idle 4 to 5 % of a core, under 1 % when paused. `exec-accept.sh drsnx` passed. The X server accepts labhost because the session runs `xhost +gateway`, and `gateway` is 10.99.0.1 in the guest's `/etc/hosts`.
+On labhost in the museum network, one core and nice 19, 2026-12-29: restore into a new process, pointer 20 to 70 ms on the screen, idle 4 to 5 % of a core, under 1 % when paused. `exec-accept.sh drsnx` passed. Ten resets out of ten with the mouse and keys in use: commands, pointer and keys came back. The X server accepts labhost because the session runs `xhost +gateway`, and `gateway` is 10.99.0.1 in the guest's `/etc/hosts`.
