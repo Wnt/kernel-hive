@@ -353,7 +353,13 @@ never wrong; the probe was.
 
 The Icon Catalog at its Demos page, `top` in a shell, and the screen saver Octahedra (`bongo`) after a minute. `scripts/sgi/start-view.sh indy 2` makes it on
 the restored golden. It is on the overlay in the snapshot, not on the disk: a cold boot has the old desktop. The SGI stations have
-start views of their own, so that they do not look alike. Log out of the serial console before the `SAVEST`, and empty the ARP table
+start views of their own, so that they do not look alike.
+
+`*multiClickTime: 900` in `/usr/demos/.Sgiresources` gives a visitor 0.9 s for a double-click, as on the Fuel. Without it the desktop opened
+nothing when the presses were 200 ms or more apart. It is on the overlay too. After a change run `xrdb -merge`, then start `fm -b` and
+`iconcatalog` again: they read it only at their start.
+
+Log out of the serial console before the `SAVEST`, and empty the ARP table
 (`arp -d`), or the machine looks for its neighbours at old addresses after every reset.
 
 ## Reset and checkpoint
@@ -745,6 +751,11 @@ The previous binary and its goldens are parked on the box as
 belong together, and to the launcher and `station.env` of the commit before the
 switch. Stop the unit, move both back into place, revert that commit, run
 `station-up.sh indyr4400`.
+
+### Back to the Iris before 2026-12-29
+
+`assets/indyr4400/iris.pre-246433c8` and `stations/indyr4400/state.pre-246433c8` belong together, as below. That Iris can lose about half
+of the packets the guest sends after a reset: the network thread of the machine before the reset stayed alive beside the new one.
 
 ### Back to the Iris before 2026-12-28
 
