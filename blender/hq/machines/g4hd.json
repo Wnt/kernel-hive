@@ -1,0 +1,152 @@
+{"name": "Apple Power Mac G4 with Cinema HD Display", "screen": "spa/public/posters/macosx/desktop.webp", "views": {
+"yleis": [[0.62, 0.8, 1.9], [0.0, 0.2, 0], 30, 1600, 1100],
+"edesta": [[0, 0.35, 3.6], [0, 0.24, 0], 17, 1600, 1000],
+"takaa": [[-0.7, 0.75, -1.8], [0.0, 0.2, 0], 32, 1600, 1100],
+"takakylki": [[0.9, 0.6, -1.6], [0.05, 0.2, 0], 32, 1600, 1100],
+"paalta": [[0, 2.4, 0.01], [0, 0, 0], 30, 1600, 1300],
+"tetu": [[0.276, 0.214, 1.43], [0.276, 0.214, -0.07], 18, 1000, 1500, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"mdd": [[0.896, 0.56, 0.93], [0.276, 0.205, -0.07], 27, 1200, 1450, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"cf": [[1.226, 0.62, 0.95], [0.276, 0.205, -0.07], 23, 1206, 1400, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"cb": [[1.326, 0.56, -0.75], [0.336, 0.215, -0.17], 20, 1440, 1700, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"hero": [[0.776, 0.33, 1.0], [0.276, 0.21, -0.020000000000000004], 22, 1000, 1500, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"ttaka": [[0.276, 0.216, -1.43], [0.276, 0.216, -0.07], 18, 1000, 1500, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"portit": [[0.44600000000000006, 0.26, -0.52], [0.326, 0.19, -0.26], 26, 1100, 1400, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"portit15": [[0.376, 0.17, -0.41], [0.34400000000000003, 0.16, -0.26], 38, 1100, 1200, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"jakit": [[0.35,0.13,-0.36],[0.35,0.115,-0.26],36,1200,800,["monitor","keyboard","caps","mouse","cables"]],
+"slotit": [[0.396, 0.36, -0.47], [0.30600000000000005, 0.3, -0.24], 30, 1300, 1100, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"virta": [[0.256, 0.27, -0.42], [0.22100000000000003, 0.262, -0.25], 30, 1200, 1000, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"peili": [[0.366, 0.27, 0.34], [0.276, 0.212, 0.12], 30, 1300, 1100, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"napit": [[0.326, 0.28, 0.24], [0.29100000000000004, 0.25, 0.12], 34, 1300, 900, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"kaiutin": [[0.34600000000000003, 0.35, 0.24], [0.276, 0.33, 0.12], 34, 1200, 1000, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"imuaukot": [[0.336, 0.15, 0.27], [0.276, 0.108, 0.12], 34, 1300, 900, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"salpa": [[0.696, 0.38, -0.01], [0.376, 0.3, -0.07], 24, 1300, 1300, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"kylki": [[1.776, 0.33, -0.07], [0.276, 0.214, -0.07], 19, 1200, 1200, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"kahva": [[0.506, 0.48, 0.35], [0.29600000000000004, 0.37, 0.1], 30, 1300, 1000, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"jalka": [[0.536, 0.04, 0.36], [0.35600000000000004, 0.08, 0.12], 17, 1400, 1100, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"pohja": [[0.47600000000000003, -0.9, 0.23], [0.276, 0.03, -0.07], 28, 1000, 1300, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"luukku": [[1.326, 0.9, 0.43], [0.35600000000000004, 0.15, -0.07], 34, 1400, 1200, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"luukkutaka": [[0.976, 0.6, -0.97], [0.35600000000000004, 0.18, -0.07], 34, 1400, 1200, ["monitor", "keyboard", "caps", "mouse", "cables"]],
+"naytto": [[-0.19, 0.3, 1.6], [-0.19, 0.25, 0.07], 26, 1500, 1200, ["system", "keyboard", "caps", "mouse", "cables"]],
+"nayttotaka": [[0.1, 0.5, -1.2], [-0.19, 0.22, 0.0], 30, 1400, 1200, ["system", "keyboard", "caps", "mouse", "cables"]],
+"nappaimisto": [[-0.19, 0.42, 0.592], [-0.19, 0.01, 0.254], 42, 1700, 800],
+"hiiri": [[0.24, 0.17, 0.475], [0.112, 0.014, 0.28], 28, 1300, 1000],
+"johdot": [[0.15, 0.55, -0.95], [0.08, 0.12, -0.2], 38, 1500, 1100],
+"adc": [[0.47600000000000003, 0.36, -0.52], [0.326, 0.25, -0.3], 30, 1300, 1000],
+"usbnaytto": [[0.12, 0.3, -0.45], [-0.01, 0.13, -0.0], 30, 1300, 1000, ["system"]]
+},
+"page": {
+ "maker_year": "Apple, 2003",
+ "intro": "The last and fastest Power Mac G4, with two 1.42 GHz processors, mirrored drive doors and FireWire 800, together with the 23-inch Cinema HD Display in clear acrylic, the black Pro Keyboard and the Pro Mouse, modelled from photographs and Apple's service manual.",
+ "dims": [
+  [
+   "Computer",
+   "226 × 467 × 432 mm (published size; details scaled from photos)"
+  ],
+  [
+   "Display",
+   "614 × 488 × 187 mm or more (published size); 23-inch flat panel, 1920 × 1200"
+  ],
+  [
+   "Keyboard",
+   "19.05 mm pitch, 109 keys, US layout; case about 452 × 144 mm, scaled from photos"
+  ],
+  [
+   "Mouse",
+   "about 62 × 111 mm, scaled from photos; height estimated"
+  ]
+ ],
+ "cams": [
+  [
+   "Overview",
+   [
+    0.62,
+    0.8,
+    1.9
+   ],
+   [
+    0.0,
+    0.2,
+    0
+   ]
+  ],
+  [
+   "Front",
+   [
+    0,
+    0.35,
+    1.9
+   ],
+   [
+    0,
+    0.22,
+    0
+   ]
+  ],
+  [
+   "Computer",
+   [
+    0.776,
+    0.33,
+    1.0
+   ],
+   [
+    0.276,
+    0.21,
+    -0.020000000000000004
+   ]
+  ],
+  [
+   "Keyboard",
+   [
+    -0.19,
+    0.42,
+    0.592
+   ],
+   [
+    -0.19,
+    0.01,
+    0.254
+   ]
+  ],
+  [
+   "Mouse",
+   [
+    0.24,
+    0.17,
+    0.475
+   ],
+   [
+    0.112,
+    0.014,
+    0.28
+   ]
+  ],
+  [
+   "Rear",
+   [
+    -0.7,
+    0.75,
+    -1.8
+   ],
+   [
+    0.0,
+    0.2,
+    0
+   ]
+  ],
+  [
+   "Ports",
+   [
+    0.44600000000000006,
+    0.26,
+    -0.52
+   ],
+   [
+    0.326,
+    0.19,
+    -0.26
+   ]
+  ]
+ ]
+},
+"open": [{"unit": "g4hd", "name": "Computer", "views": {"0": [[0.62, 0.62, 1.23], [0.276, 0.215, -0.07]], "1": [[1.25, 1.15, 1.25], [0.46, 0.14, -0.05]], "3": [[0.95, 1.35, 1.75], [0.1, 0.12, 0.05]], "10": [[0.75, 1.45, 2.05], [0.02, 0.06, 0.1]]}}]}

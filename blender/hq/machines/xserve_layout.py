@@ -12,12 +12,13 @@ CPUS = ((54.0, 448.0), (-28.0, 448.0))  # A, B
 SINK = (79.0, 88.5)
 HOLES = (18.0, 39.6)
 DIMMS = tuple(111.6 + 13.45 * i for i in range(8))
-FITTED = (0, 2, 4, 6)
+FITTED = (0, 2, 4, 6)  # of the plain server; the full one fills all eight
 DIMM_D = (368.0, 506.0)
 NORTH = (-53.0, 493.5, 61.0, 545.0, 84.0)  # fins, then how far the plate with the two heat pipes runs on
 SOUTH = (-37.0, 595.0, 22.0, 637.0)
 RISERS = ((63.7, 572.6, 737.0, 575.0), (194.0, 572.6, 737.0, 640.0))  # x of the card, d0, d1, where its slot begins
-RISER_Z = (12.0, 41.0)
+RISER_Z = (12.0, 42.0)
+RISER_PLUG = 38.2  # height of the slot: a card hangs with its parts down behind a bracket whose opening ends at 39
 VIDEO = (70.0, 636.0, 160.5, 738.0)
 VIDEO_Z = 16.6
 VIDEO_SCREWS = ((73.5, 641.5), (74.0, 720.0), (150.5, 641.5), (150.5, 733.0))
@@ -172,4 +173,13 @@ REST = {
     "riser_1": (-236, -206), "riser_2": (-190, -206), "lock_rod": (-140, -214), "front_board": (-650, -362), "optical": (-486, -390), "psu_blank": (-370, -390),
     "drive_1": (662, -311), "drive_2": (662, -73), "drive_3": (662, 165),
 }  # fmt: skip
+REST_FULL = REST | {
+    "ram": (-409, -190),
+    "power_board": (-533, -190),
+    "video": (-303, -190),
+    "backplane": (-505, -41),
+    "psu_2": (-104, -312),
+    "fibre": (-362, -394),
+    "lock_rod": (-158, -214),
+}
 LID = (-724.0, 494.0)  # its left edge, and the middle of its thickness

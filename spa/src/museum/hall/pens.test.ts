@@ -1,4 +1,4 @@
-import { Group, PerspectiveCamera, Ray, Vector3 } from 'three';
+import { Group, PerspectiveCamera, Ray, Vector3, type Object3D } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Bundle } from './bundle';
 import { Ink, thin, type Stroke } from './ink';
@@ -107,6 +107,35 @@ describe.each([['a desk', 1.6, false], ['a phone', 0.46, true]] as const)('the p
     writer.go(ray(30, 0));
     writer.lift();
     expect(ink.marksOn(URL).marks).toHaveLength(1);
+  });
+
+  it('point at the very spot where they will write, wherever on the sheet that is', () => {
+    const { held, writer, ink, ray, settle } = table();
+    const [point] = held.desk.children.flatMap(({ children }) => children).filter(({ children }) => children.length === 2 && children[0].type === 'Points');
+    const tip = () => (writer as unknown as { pens: Map<string, { mesh: Object3D }> }).pens.get(writer.pen!)!.mesh;
+    const seen = (thing: Object3D) => { held.desk.updateWorldMatrix(true, true); return thing.getWorldPosition(new Vector3()).project(camera); };
+    for (const pen of ['ball', 'marker'] as const) {
+      writer.take(pen);
+      settle();
+      expect(point.visible).toBe(false);
+      for (const [x, y] of [[-90, 130], [0, 0], [95, -140]]) {
+        writer.hover(ray(x, y));
+        settle();
+        expect(point.visible).toBe(true);
+        const [shown, over, there] = [seen(point), seen(tip()), held.desk.localToWorld(new Vector3(x, y, 0)).project(camera)];
+        expect(Math.hypot(shown.x - there.x, shown.y - there.y)).toBeLessThan(1e-5);
+        expect(Math.hypot(over.x - there.x, over.y - there.y)).toBeLessThan(5e-4);
+        writer.write(ray(x, y));
+        writer.update(1 / 60);
+        expect(point.visible).toBe(false);
+        writer.lift(true);
+        const [u, v] = ink.marksOn(URL).marks.slice(-1)[0].at;
+        expect([(u / 10000 - 0.5) * 210, (0.5 - v / 10000) * 297]).toEqual([expect.closeTo(x, 0), expect.closeTo(y, 0)]);
+      }
+      writer.hover(ray(120, 0));
+      writer.update(1 / 60);
+      expect(point.visible).toBe(false);
+    }
   });
 
   it('write where they are put down, not beyond the edge, and only while one is in hand', () => {

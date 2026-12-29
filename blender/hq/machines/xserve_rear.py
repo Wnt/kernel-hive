@@ -62,7 +62,7 @@ def fields():
     return out, two, low, mid
 
 
-def plate(m):
+def plate(m, open_slot=None):
     """The chassis' own rear: lower strip with the ports, and the piece between the slots."""
     one, two, low, mid = fields()
     e = ETH
@@ -85,8 +85,9 @@ def plate(m):
         (-220.4, 23.0),
     ]
     parts = [sheet("rear_plate", flip(out_), [flip(h) for h in holes], FLOOR, FLOOR - 1.0, m["steel"], back=True)]
-    for (a, b), h in zip(SLOT, (one, two), strict=True):
-        parts.append(
+    for n, ((a, b), h) in enumerate(zip(SLOT, (one, two), strict=True)):
+        cover = [] if n == open_slot else parts
+        cover.append(
             sheet(
                 "slot_cover",
                 flip(rect(a - 0.8, b + 0.8, SZ[0] - 1.4, SZ[1] + 1.4)),
@@ -422,9 +423,16 @@ def inlet_at(which=0):
     return rear(132.8 + 72.7 * which), B - 1.9, up(15.5)
 
 
-def rear_side(m, arts):
-    """(fixed parts, power supply, blank of bay 2, tag, {name: lens})"""
-    body = plate(m)
+def blank_plate(m, a, b):
+    """Filler of the second bay."""
+    out = [block("blank_face", rear(a), rear(b), B - 6.6, B - 5.6, up(-1.71), up(37.54), m["nickel"], 0.3)]
+    out.append(block("blank_body", rear(a), rear(b), B - 60, B - 6.6, up(-1.7), up(-1.0), m["nickel"]))
+    return out
+
+
+def rear_side(m, arts, full=False):
+    """(fixed parts, power supply, blank of bay 2, tag, {name: lens}). `full`: a second supply in place of the blank, a card in slot 1."""
+    body = plate(m, 1 if full else None)
     lamps = {}
     q, more = network(m, arts)
     body += q + serial(m, arts) + minidvi(m, arts)
@@ -474,8 +482,11 @@ def rear_side(m, arts):
     psu, led = supply(m, arts, PSU)
     lamps["lamp_supply"] = led
     a, b = 149.63 + 1.3, 219.61
-    blank = [block("blank_face", rear(a), rear(b), B - 6.6, B - 5.6, up(-1.71), up(37.54), m["nickel"], 0.3)]
-    blank.append(block("blank_body", rear(a), rear(b), B - 60, B - 6.6, up(-1.7), up(-1.0), m["nickel"]))
+    if full:
+        blank, led = supply(m, arts, tuple(v + 72.7 for v in PSU))
+        lamps["lamp_supply_1"] = led
+    else:
+        blank = blank_plate(m, a, b)
     # mouth of the bay behind the blank, and the wall between the two bays
     body.append(block("bay_divider", rear(149.63), rear(148.85), B - 62, B - 1.8, 0.8, up(38.7), m["steel"]))
     body.append(block("bay_edge", rear(77.6), rear(76.9), B - 60, FLOOR, 0.8, up(38.7), m["steel"]))

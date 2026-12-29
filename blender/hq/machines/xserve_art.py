@@ -306,6 +306,7 @@ def artwork(a):
     put("two", ga.numeral("2"))
     put("cinema", ga.lines([(3.0, "Cinema Display")], 24, ga.GREY))
     put("cinema_low", ga.lines([(3.0, "Designed by Apple in California   Model No. A1081")], 11, ga.GREY))
+    put("cinema_low23", ga.lines([(3.0, "Designed by Apple in California   Model No. A1082")], 11, ga.GREY))
     dt = art.Atlas(2048, 1024, pad=6)
     for name, p in sorted(late[False], key=lambda q: -q[1].height):
         out[name] = (dt.add(p), p.width / p.height)

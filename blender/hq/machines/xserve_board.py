@@ -240,11 +240,11 @@ def cooler(m, arts, i):
     return [k.make("bits_sink", m["inmetal"])]
 
 
-def memory(m, arts):
+def memory(m, arts, slots=lay.FITTED):
     """Four fully buffered DIMMs under tin spreaders with their clips."""
     k = kit(arts, lay.ZB)
     mid = sum(lay.DIMM_D) / 2
-    for i in lay.FITTED:
+    for i in slots:
         x = lay.DIMMS[i]
         k.at(x, mid).box(1.3, 133.35, 30.35, "rampcb", z=2.2, floor=True)
         bx(k, x - 0.72, x + 0.72, mid - 60, mid + 60, 2.25, 5, "gold")
@@ -261,6 +261,7 @@ def riser(m, arts, i):
     """Riser card: one PCI Express connector on the side away from the drives' lock."""
     x, d0, d1, _ = lay.RISERS[i]
     z0, z1 = lay.RISER_Z
+    p = lay.RISER_PLUG
     k = kit(arts)
     w, h, c = d1 - d0, z1 - z0, ((d0 + d1) / 2, (z0 + z1) / 2)
     pic(k, "riser1", (x + 0.8, *c), (0, 1, 0), (0, 0, 1), w, h)
@@ -277,13 +278,13 @@ def riser(m, arts, i):
             [(x - 0.8 * s, d, z0), (x + 0.8 * s, d, z0), (x + 0.8 * s, d, z1), (x - 0.8 * s, d, z1)],
             [*(arts["xt"]["patch"]["navy"] * 2)],
         )
-    bx(k, x - 12, x - 0.8, 610, 699, 25.6, 33.6, "sock")
+    bx(k, x - 12, x - 0.8, 610, 699, p - 4.2, p + 4.2, "sock")
     k.at().quad(
-        [(x - 12.02, 696, 28.7), (x - 12.02, 613, 28.7), (x - 12.02, 613, 30.5), (x - 12.02, 696, 30.5)],
+        [(x - 12.02, 696, p - 0.9), (x - 12.02, 613, p - 0.9), (x - 12.02, 613, p + 0.9), (x - 12.02, 696, p + 0.9)],
         [*(arts["xt"]["patch"]["dark"] * 2)],
     )
-    bx(k, x - 6, x - 0.8, 600, 609.8, 26.6, 32.6, "sock")
-    bx(k, x - 13.0, x - 9, 588, 602, 27.6, 31.6, "sock")
+    bx(k, x - 6, x - 0.8, 600, 609.8, p - 3.2, p + 3.2, "sock")
+    bx(k, x - 13.0, x - 9, 588, 602, p - 2.0, p + 2.0, "sock")
     return [k.make("bits_riser", m["inside"])]
 
 

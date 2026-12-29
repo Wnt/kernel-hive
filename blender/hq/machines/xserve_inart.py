@@ -4,6 +4,7 @@ Everything is drawn from xserve_layout.py. Serial numbers, bar codes with conten
 import math
 import random
 
+from machines import xserve_fibre_art as xserve_fibre
 from machines import xserve_layout as lay
 from machines.dc5800_labels import Image, put
 from machines.dl380g9_inart import Sheet
@@ -15,7 +16,7 @@ INK = (222, 226, 232)
 C = COLOURS | {
     "navy": (11, 31, 78), "copper": (196, 112, 70), "copperd": (150, 80, 48), "solderc": (224, 170, 140), "bronze": (128, 116, 88), "bronzel": (206, 198, 176), "plate": (196, 184, 156), "duct": (60, 73, 80), "ductd": (44, 54, 60),
     "cover": (196, 205, 206), "tant": (226, 172, 58), "purple": (84, 58, 150), "silver": (178, 179, 177), "case": (204, 200, 190), "cased": (168, 165, 156), "film": (24, 25, 27), "orange": (206, 112, 30), "brass": (190, 156, 84),
-    "white": (232, 232, 228), "sock": (30, 31, 33), "nylon": (222, 220, 206), "zinc": (166, 168, 166), "frame": (188, 184, 172), "fanb": (26, 27, 29), "rampcb": (30, 92, 60),
+    "white": (232, 232, 228), "sock": (30, 31, 33), "nylon": (222, 220, 206), "zinc": (166, 168, 166), "frame": (188, 184, 172), "fanb": (26, 27, 29), "fcgreen": (12, 92, 68), "gilt": (206, 168, 92), "rampcb": (30, 92, 60),
 }  # fmt: skip
 
 
@@ -402,6 +403,7 @@ def artwork(a):
         "smc": chip(13, 13, ((0.5, 0.4, "SMC", 2.4, PB),)), "enet": chip(12, 12, ((0.5, 0.45, "ETHERNET", 1.5, P),)), "ics": chip(10.5, 15, ((0.5, 0.5, "ICS", 2.6, PB),)), "flash": chip(21.7, 11.2, ((0.5, 0.5, "FLASH", 2.0, P),)),
         "flash2": chip(9.7, 20.8, ((0.5, 0.5, "FLASH", 1.8, P),)), "r36": chip(11, 10.8, ((0.5, 0.5, "R36", 3.0, P),), bg=(98, 96, 90)),
     }  # fmt: skip
+    pics |= xserve_fibre.pictures()
     pics |= {"c:" + n: Image.new("RGB", (14, 14), c) for n, c in C.items()}
     w = 3072
     at, used = pack(pics, w, 5000)

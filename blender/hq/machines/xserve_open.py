@@ -14,7 +14,7 @@ from machines import xserve_units as unit
 from machines.xserve_kit import B, F
 
 STEPS = ["Slide the server forward in its rack", "Undo the two thumbscrews at the rear and lift off the cover", "Slide out the power supply and the filler, pull out the three drive modules", "Release the optical drive and lift it out",
-         "Unscrew the air duct, then lift out the fan array", "Take out the lock rod, the cables and the front panel board", "Lift out the memory, the two riser cards and the graphics card", "Lift out the drive backplane and the power board",
+         "Unscrew the air duct, then lift out the fan array", "Take out the lock rod, the cables and the front panel board", "Lift out the memory, the cards and their two risers", "Lift out the drive backplane and the power board",
          "Unscrew the copper coolers and lift out the processors", "Loosen nine thumbscrews and lift out the logic board"]  # fmt: skip
 CLEAR = 262.0  # a part is carried this high above the desk: over the rack and all that lies there
 
@@ -44,13 +44,18 @@ def box(objs):
 
 def sort(objs):
     """Objects of the closed server by the part they leave with."""
-    out = {n: [] for n in ("chassis", "board", "panel", "video", "psu", "blank", "drive0", "drive1", "drive2")}
+    out = {
+        n: []
+        for n in ("chassis", "board", "panel", "video", "psu", "blank", "drive0", "drive1", "drive2", "fibre", "psu_2")
+    }
     for o in objs:
         n = base(o)
         lo, hi = box([o])
         x, y, z = ((p + q) / 2 for p, q in zip(lo, hi, strict=True))
         key = "chassis"
-        if "drive" in o:
+        if "unit" in o:
+            key = o["unit"]
+        elif "drive" in o:
             key = f"drive{o['drive']}"
         elif n.startswith(("psu_", "fan_", "guard_", "clip_")):
             key = "psu"
@@ -101,10 +106,15 @@ def carry(objs, pid, step, t0, t1, first=(0, 0, 0), spin=None, home=None, cut=0.
     return motions, (x - half[0], y - half[1], x + half[0], y + half[1])
 
 
-def open_kit(a, arts):
-    from machines import xserve as server
+def open_kit(a, arts, server=None):
+    """`server`: the module that builds the closed model; one that has `FULL` set brings a second supply, eight DIMMs and a card."""
+    from machines import xserve_fibre as fibre
     from machines import xserve_case as rack
 
+    if server is None:
+        from machines import xserve as server
+    full = getattr(server, "FULL", False)
+    rest = lay.REST_FULL if full else lay.REST
     at = server.UNIT
     old = op.closed(server.build(a, arts), "system", "rack")
     m = materials({q.name.split(".")[0]: q for q in pl.bpy.data.materials}, a)
@@ -117,7 +127,7 @@ def open_kit(a, arts):
 
     def part(pid, name, new, step, t0, t1, note, have=(), first=(0, 0, 0), spin=None, cut=0.12, **kw):
         objs = [*have, *place(new, at)]
-        motions, lies[pid] = carry(objs, pid, step, t0, t1, first, spin, cut=cut)
+        motions, lies[pid] = carry(objs, pid, step, t0, t1, first, spin, home=rest[pid], cut=cut)
         parts.append(op.Part(pid, name, objs, motions, parent="chassis", note=note, **kw))
 
     add(
@@ -125,7 +135,8 @@ def open_kit(a, arts):
         "Desk rack",
         [],
         [],
-        "A plain four-unit rack. The server fills its top unit; blanking panels close the other three.",
+        "A plain four-unit rack. The server fills its top unit"
+        + (", the Xserve RAID the three below." if full else "; blanking panels close the other three."),
         old["rack"],
         ao=(1024, 1024),
     )
@@ -171,23 +182,21 @@ def open_kit(a, arts):
         3,
         0.1,
         0.8,
-        "750 watts. The second bay takes a spare that can take over.",
+        "750 watts. "
+        + (
+            "If one of the two fails, the other carries the server alone."
+            if full
+            else "The second bay takes a spare that can take over."
+        ),
         was["psu"],
         first=(0, 352, 0),
         cut=0.34,
         ao=(512, 512),
     )
-    part(
-        "psu_blank",
-        "Bay filler",
-        [],
-        3,
-        0.52,
-        1,
-        "Keeps the cooling air from escaping through the empty bay.",
-        was["blank"],
-        first=(0, 80, 0),
-    )
+    if full:
+        part("psu_2", "Second power supply", unit.supply(m, arts, 1), 3, 0.3, 0.95, "A spare of 750 watts. It can be changed while the server runs.", was["psu_2"], first=(0, 352, 0), cut=0.34, ao=(512, 512))  # fmt: skip
+    else:
+        part("psu_blank", "Bay filler", [], 3, 0.52, 1, "Keeps the cooling air from escaping through the empty bay.", was["blank"], first=(0, 80, 0))  # fmt: skip
     for i in (2, 1, 0):
         objs = [*was[f"drive{i}"], *place(unit.drive_board(m, arts, i), at)]
         lo, hi = box(objs)
@@ -272,12 +281,16 @@ def open_kit(a, arts):
     part(
         "ram",
         "Memory modules",
-        board.memory(m, arts),
+        board.memory(m, arts, range(8) if full else lay.FITTED),
         7,
         0,
         0.55,
-        "Four fully buffered DIMMs. The board has eight slots, for up to 32 GB.",
+        "Eight fully buffered DIMMs of 4 GB: 32 GB, the most this server takes."
+        if full
+        else "Four fully buffered DIMMs. The board has eight slots, for up to 32 GB.",
     )
+    if full:
+        part("fibre", "Fibre Channel card", fibre.inside(m, arts), 7, 0.1, 0.65, "Apple's card with two ports of 4 gigabits, made by LSI. One cable goes to each controller of the Xserve RAID.", was["fibre"], first=(0, -14, 0), spin=((0, 1, 0), 180))  # fmt: skip
     for i in (0, 1):
         part(f"riser_{i + 1}", f"Riser card {i + 1}", board.riser(m, arts, i), 7, 0.2 + 0.1 * i, 0.75 + 0.1 * i, "Turns a PCI Express slot on its side, so that a card can lie flat.", spin=((0, 1, 0), 90))  # fmt: skip
     part(

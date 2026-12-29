@@ -177,7 +177,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kernel-hive @ cf3d285a",
+    "version": "fork Wnt/iris, branch kernel-hive @ 246433c8",
     "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/fuel.sh",
     "driver": "SGI Fuel (fuel_ip34)"
   },

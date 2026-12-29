@@ -26,7 +26,7 @@ SWATCH = {
     # the server
     "plastic": "#5b6468", "funnel": "#7e898d", "lever": "#5a6971", "inlet": "#34383b", "lens": "#1d2022", "lens_g": "#8fa695", "lens_c": "#b9bdbf",
     "nickel": "#cdc9bf", "zinc": "#b3b2ac", "tag": "#c3cbd0", "lilac": "#c9c8d6", "disk": "#c6c8c8", "fan": "#25282a", "cord": "#1c1d1f", "blank": "#26282b",
-    "washer": "#17181a", "under": "#eceded", "ball": "#8d9295", "side": "#dfe1e1",
+    "fcage": "#cfcfc9", "fccable": "#1d1e21", "washer": "#17181a", "under": "#eceded", "ball": "#8d9295", "side": "#dfe1e1",
 }  # fmt: skip
 
 

@@ -137,7 +137,8 @@ def post(m, s, y, d):
     return out
 
 
-def rack(m, arts):
+def rack(m, arts, blank=3):
+    """`blank`: how many closing panels stand under the server; 0 leaves the three units to an Xserve RAID."""
     k, out = m["rack"], []
     for s in (-1, 1):
         out += post(m, s, Y0, -1) + post(m, s, Y1, 1)
@@ -177,7 +178,7 @@ def rack(m, arts):
             )
     for y in (Y0 + 4, Y1 - 6):
         out.append(block("rack_cross", -RACK_W / 2 + 3, RACK_W / 2 - 3, y - 1.8, y + 1.8, FOOT + 3, U1 + 1.2, k, 0.5))
-    for n in range(3):
+    for n in range(blank):
         out += blanking(m, arts, U1 + PITCH * n)
     return out
 

@@ -6,7 +6,9 @@
 # docs/guests/win2008.md
 #
 # keep-tbs=on: a reset keeps the translated code of the pages that it did not change. Without it
-# the first pencil strokes in Paint after every reset are straight lines.
+# the first pencil strokes in Paint after every reset are straight lines. warm-up.py draws in Paint
+# before the daemon starts, so the first visitor after a start has the translations too. It takes
+# about a minute.
 #
 # SCREEN: 1280x1024 in 32-bit colour.
 #
@@ -51,4 +53,7 @@ for _ in $(seq 1 40); do
   [ -S "$D/qmp.sock" ] && [ -f "$D/qemu.pid" ] && break
   sleep 0.5
 done
+if [ -n "$LOADVM" ]; then
+  timeout -k 30 110 "$D/warm-up.py" "$D/qmp.sock" 3 || echo "warm-up: failed, the first strokes will be slow"
+fi
 echo "station win2008 qemu pid=$(cat "$D/qemu.pid" 2>/dev/null) qmp=$D/qmp.sock udp=54159 loadvm='${LOADVM:-<none>}'"

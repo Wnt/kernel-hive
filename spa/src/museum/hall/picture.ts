@@ -6,7 +6,7 @@ import {
   AddEquation, Box3, CustomBlending, DepthTexture, Matrix4, Mesh, MeshBasicMaterial, OneFactor,
   NormalBlending, OneMinusSrcAlphaFactor, OrthographicCamera, PerspectiveCamera, PlaneGeometry, ShaderMaterial, SrcAlphaFactor,
   UnsignedIntType, Vector2, Vector3, WebGLRenderTarget, ZeroFactor,
-  type BufferGeometry, type IUniform, type Material, type Object3D, type Scene, type Texture, type WebGLRenderer,
+  type IUniform, type Material, type Object3D, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
 import { CardClock } from './clock';
 import { COPIES, Film } from './film';
@@ -130,7 +130,7 @@ const SUN = { way: new Vector3(0.42, -1, -0.62).normalize(), color: new Vector3(
 const LOOK = { glow: 0.07, beams: 0.012, corners: 0.2 };
 
 /** Keeps the tone curve and the sunbeams off a see-through thing that is to be read. */
-export function asItIs(mesh: Mesh<BufferGeometry, Material>) {
+export function asItIs(mesh: Object3D & { material: Material }) {
   Object.assign(mesh.material, {
     blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
   });
