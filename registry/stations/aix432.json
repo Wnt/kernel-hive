@@ -177,7 +177,7 @@
     "displayName": "IBM RS/6000 — AIX 4.3.3",
     "year": 1999,
     "lineage": "IBM AIX (System V Unix)",
-    "arch": "PowerPC 601 (PReP, 32-bit)",
+    "arch": "PowerPC 604 (PReP, 32-bit)",
     "ramMB": 128,
     "era": "1990s",
     "accent": "#2f6ea8",
