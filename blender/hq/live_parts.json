@@ -72,6 +72,7 @@
  "nextcube": {"wave": 3, "lamps": ["caps"], "opens": [], "ask": ""},
  "wgs95": {"wave": 3, "lamps": ["power", "monitor", "caps", "num", "scroll"], "opens": [], "ask": "the two lights of the tape drive are modelled unlit; the slot of the tape drive shows no door hinge in any source"},
  "lisapro": {"wave": 3, "lamps": ["power", "switch", "ready"], "opens": [], "ask": ""},
+ "g4hd": {"wave": 3, "lamps": ["power", "monitor", "caps", "num"], "opens": ["door_cd", "tray_cd"], "ask": ""},
  "tt030": {"wave": 3, "lamps": ["power", "fd0", "hd", "monitor"], "opens": ["flap_fd0"], "ask": "colours of fd0 and hd are an ESTIMATE"},
  "atarist": {"wave": 3, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0"], "ask": ""},
  "atari800xl": {"wave": 3, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "flap_cartridge", "flap_cartridge2"], "ask": ""},
