@@ -396,11 +396,13 @@ so it is cross-checked here rather than duplicated. They ride into the rendered
 `index.json` with the rest of each row, and are deliberately kept out of the
 SPA bundle, which renders none of them.
 
-`stream.pointer.threeButton: true` (optional) marks a Unix or Linux desktop that uses
-the middle button, as a rule to paste the text selected last. A Mac's trackpad has no
+`stream.pointer.threeButton: true` (optional) marks a desktop whose ordinary use needs
+the middle button: Unix and Linux paste the text selected last with it, and OpenVMS,
+Medley and 9front have work of their own for it. A Mac's trackpad has no
 such button, so on these machines the page sends Command + click as the middle one
 (`spa/src/three/cmdClick.ts`, bundled as `spa/src/data/threeButtonMice.ts`). Leave it out
-where the visitor's Command key means something with a click, as on the Macs and NeXTSTEP.
+where the visitor's Command key means something with a click, as on the Macs and
+NeXTSTEP, or is a key of the machine's own, as Super on the Symbolics.
 
 ### The hardware plane (`mfp`)
 
