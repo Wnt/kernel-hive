@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""enable-exec.py: put the exec channel (exec_kind sh_tcp) into a RUNNING Solaris station.
+"""enable-exec.py: put the exec channel (exec_kind sh_tcp) into a RUNNING Solaris or AIX station.
 
 Contract: docs/lab/EXEC-CHANNEL-SPEC.md. Runs on labhost as root, on the station as
 its checkpoint restores it, before `checkpoint-guard recapture`:
 
     enable-exec.py <station>
     KH_EXEC_TOKEN=... enable-exec.py <station> --qmp S --serial S --to 127.0.0.1:PORT   # a rehearsal copy
+
+Reset the station first and wait until its messenger has signed in again: while it does,
+its window takes the keyboard. If this script stops half way, reset the station.
 
 These guests have no way in but the desktop, so one line is typed in the Terminal
 window: a root shell on the serial port. Everything else goes over that port, and the
@@ -22,6 +25,7 @@ import re
 import socket
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,14 +39,20 @@ from labqmp import dump_screen  # noqa: E402
 STATIONS = Path("/data/vms/streamhost/stations")
 KH_EXEC = ROOT / "streamhost/guest-agents/unix-inetd/kh-exec.sh"
 
+# root's shell on AIX is ksh, which keeps a history: a new one starts an empty file.
+KSH_END = "rm -f /.sh_history;clear;exec ksh"
+
 # tabs: Alt+Tab presses from the checkpoint's active window to the Terminal. The way back
 # is Alt+Tab until `front`, a title bar point as below, says that window is active again.
 # title: a point in the Terminal's title bar and its colour while that window is active.
 # No command is typed until it is.
+# tty: None where Solaris has no node for the serial port the machine has (v120): a small
+# kh-exec is typed instead, unseen, and the real one goes in through it.
 # open: ultra45 has no Terminal open. Its desktop has the keyboard: typing a name picks
 # the icon and Return opens it. Afterwards a click where the pointer rests, on the bare
 # desktop, takes the selection away again.
 CONFIG = {
+    "v120": {"ip": "10.99.0.204", "tabs": 0, "title": (720, 668, "b24d7a"), "tty": None},
     "voyager": {
         "ip": "10.99.0.218",
         "tabs": 2,
@@ -53,6 +63,7 @@ CONFIG = {
     "blade1000": {"ip": "10.99.0.207", "tabs": 0, "title": (608, 654, "c87058"), "tty": "/dev/cua/a"},
     "ultra80": {"ip": "10.99.0.205", "tabs": 0, "title": (96, 718, "d9a046"), "tty": "/dev/cua/a"},
     "ultra45": {"ip": "10.99.0.206", "tabs": 0, "open": "term", "title": (60, 14, "5d53c0"), "tty": "/dev/cua/a"},
+    "p5550q": {"ip": "10.99.0.208", "tabs": 0, "title": (480, 460, "eda870"), "tty": "/dev/vty0", "end": KSH_END},
 }
 KEYS = {
     " ": "spc",
@@ -63,8 +74,40 @@ KEYS = {
     "\n": "ret",
     ";": "semicolon",
     "-": "minus",
+    "#": "shift-3",
+    "!": "shift-1",
+    "$": "shift-4",
+    "(": "shift-9",
+    ")": "shift-0",
+    "*": "shift-8",
+    "|": "shift-backslash",
+    "'": "apostrophe",
+    "=": "equal",
+    "{": "shift-bracket_left",
+    "}": "shift-bracket_right",
+    ".": "dot",
+    "_": "shift-minus",
+    "`": "grave_accent",
     '"': "shift-apostrophe",
 }
+
+# Typed with the echo off, so neither the window nor its scrollback shows it.
+BOOTSTRAP = """stty -echo
+umask 077
+cat >/usr/sbin/kh-exec <<'E'
+#!/bin/sh
+read t
+case $t in
+@TOKEN@) echo KHX1; exec /bin/sh;;
+esac
+E
+chmod 700 /usr/sbin/kh-exec
+echo 'khexec 7788/tcp' >>/etc/services
+echo 'khexec stream tcp nowait root /usr/sbin/kh-exec kh-exec' >>/etc/inetd.conf
+kill -HUP `ps -e | grep inetd | cut -c1-6`
+umask 022
+stty echo
+"""
 
 
 class Qmp:
@@ -92,7 +135,7 @@ class Qmp:
 
     def type(self, text: str) -> None:
         for ch in text:
-            self.key(KEYS.get(ch, ch))
+            self.key(KEYS.get(ch, f"shift-{ch.lower()}" if ch.isupper() else ch))
 
     def click(self) -> None:
         """Where the pointer rests; it is not moved."""
@@ -158,12 +201,22 @@ class Serial:
         return self.seen.split(b"KH-END")[0].decode("latin-1").replace("\r", "")
 
 
-def upload(tty: Serial, path: str, text: str) -> None:
+def over_channel(host: str, port: int, token: str) -> Callable[..., str]:
+    def run(text: str, seconds: float = 60) -> str:
+        code, out, diag = shexec.run(host, port, token, text, seconds)
+        if diag:
+            raise SystemExit(f"enable-exec: {code}: {diag}")
+        return out.decode("latin-1")
+
+    return run
+
+
+def upload(run: Callable[..., str], path: str, text: str) -> None:
     """A here-document, then the guest's own count of it: a serial port drops bytes silently."""
     want = len(text.encode())
     for _ in range(3):
-        tty.run(f"umask 077; cat > {path} <<'KH-EOF'\n{text.rstrip()}\nKH-EOF")
-        if re.search(rf"\b{want}\b", tty.run(f"wc -c < {path}")):
+        run(f"umask 077; cat > {path} <<'KH-EOF'\n{text.rstrip()}\nKH-EOF")
+        if re.search(rf"\b{want}\b", run(f"wc -c < {path}")):
             return
     raise SystemExit(f"enable-exec: {path} did not arrive whole")
 
@@ -201,17 +254,28 @@ def main() -> int:
             time.sleep(4)
         if "open" in conf:
             time.sleep(5)  # the window comes before its prompt
-        q.type(f"sh <{conf['tty']} >{conf['tty']} 2>&1 &\n")
-        time.sleep(3)
         try:
-            tty.run("stty -echo; PS1=; PS2=")
-            upload(tty, "/usr/sbin/kh-exec", KH_EXEC.read_text().replace("@TOKEN@", token))
-            upload(tty, "/tmp/kh-inst", (HERE / "guest-install.sh.in").read_text())
-            print(tty.run("sh /tmp/kh-inst 2>&1; rm -f /tmp/kh-inst", 180).strip())
+            if conf["tty"]:
+                q.type(f"sh <{conf['tty']} >{conf['tty']} 2>&1 &")
+                if not q.active(conf["title"], focus):  # a messenger that lost its server opens a window
+                    raise SystemExit("enable-exec: the Terminal lost the keyboard; reset the station")
+                q.key("ret")
+                time.sleep(3)
+                tty.run("stty -echo; PS1=; PS2=")
+                run = tty.run
+            else:
+                q.type(BOOTSTRAP.replace("@TOKEN@", token))
+                time.sleep(3)
+                run = over_channel(host, int(port), token)
+            upload(run, "/usr/sbin/kh-exec.new", KH_EXEC.read_text().replace("@TOKEN@", token))
+            run("chmod 700 /usr/sbin/kh-exec.new; mv /usr/sbin/kh-exec.new /usr/sbin/kh-exec")
+            upload(run, "/tmp/kh-inst", (HERE / "guest-install.sh.in").read_text())
+            print(run("sh /tmp/kh-inst 2>&1; rm -f /tmp/kh-inst", 180).strip())
         finally:
-            tty.put("exit")
-            time.sleep(1)
-            q.type("exit\n" if "open" in conf else "clear\n")
+            if conf["tty"]:
+                tty.put("exit")
+                time.sleep(1)
+            q.type(("exit" if "open" in conf else conf.get("end", "clear")) + "\n")
             time.sleep(6 if "open" in conf else 1)
             if "open" in conf:
                 q.click()

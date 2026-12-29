@@ -76,6 +76,7 @@
       "method": "mame-ioport",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "news-hid-mouse",
       "scale": 1.0,
       "offset": [

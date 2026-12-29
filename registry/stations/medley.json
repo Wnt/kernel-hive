@@ -62,6 +62,7 @@
       "method": "x11-xtest",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "Xvfb root pointer over XTEST (maiko reads X motion directly; readback exact on the smoke rig)",
       "scale": 1.0,
       "offset": [

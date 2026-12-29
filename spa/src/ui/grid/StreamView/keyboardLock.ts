@@ -116,3 +116,23 @@ function ownsActivation(t: EventTarget | null): boolean {
 export function isDeviceKeyTabNav(t: EventTarget | null, key: string): boolean {
   return key === 'Tab' && ownsActivation(t);
 }
+
+// A mouse or a finger leaves the focus on what it pressed: the button would then keep
+// the Enter, Space and Tab meant for the guest, and a slider every key. So a click gives
+// them back. Whoever came to a control with the keyboard keeps it (their click has no
+// `detail`), and so does what is typed into, a list of choices, and a dialog.
+const PRESSED_INPUTS = ['button', 'submit', 'reset', 'checkbox', 'radio', 'range'];
+
+export function givesKeysBack(el: Element | null): boolean {
+  if (!el || el.closest('[role="dialog"]') || (el as HTMLElement).isContentEditable) return false;
+  if (el.tagName === 'INPUT') return PRESSED_INPUTS.includes((el as HTMLInputElement).type);
+  return el.tagName !== 'TEXTAREA' && el.tagName !== 'SELECT';
+}
+
+/** For as long as `signal` lasts. In the capture phase, before the click opens something that takes the focus itself. */
+export function giveKeysBackAfterClicks(signal: AbortSignal): void {
+  window.addEventListener('click', (event) => {
+    const focused = document.activeElement as HTMLElement | null;
+    if (event.detail > 0 && focused !== document.body && givesKeysBack(focused)) focused?.blur();
+  }, { capture: true, signal });
+}

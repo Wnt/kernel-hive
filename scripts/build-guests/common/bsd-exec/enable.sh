@@ -16,6 +16,7 @@ GUEST_CD="${GUEST_CD:-$ROOT/scripts/dev/guest-cd.py}"
 QMP_TYPE="${QMP_TYPE:-$ROOT/scripts/dev/qmp-type.py}"
 LOCAL_ENV="${LABCTL_LOCAL_ENV:-/data/kernel-hive/registry/local.env}"
 
+MEDIA="${MEDIA:-cd}"
 # Lower case and no shifted character: some of these guests drop or latch shift.
 # shellcheck disable=SC2034 # the station's script types it
 INSTALL="mount -rt cd9660 ${CDDEV:-/dev/cd0a} /mnt;sh /mnt/i;umount /mnt;clear"
@@ -26,6 +27,22 @@ shot() { "$QMP_TYPE" --station "$STATION" --out "$OUT" --shot >/dev/null && mv "
 
 insert_cd() { "$GUEST_CD" insert --station "$STATION" "$STAGE" >/dev/null; }
 eject_cd() { "$GUEST_CD" eject --station "$STATION" >/dev/null; }
+
+# For a guest without a CD drive: type the two files, comments left out, with the
+# echo off. They go to qmp-type through its stdin side, so that the token is in no
+# picture and in no process list. About 1,300 keys, three minutes.
+type_files() {
+  local f
+  type_text 'umask 077;stty -echo\n'
+  for f in kh-exec i; do
+    { echo "cat >/tmp/$f <<'KHEOF'" && sed '1!{/^ *#/d;}' "$STAGE/$f" && echo KHEOF; } |
+      python3 -c 'import runpy, sys
+tool, station, out = sys.argv[1:]
+sys.argv = [tool, "--station", station, "--out", out, "--wait", "2", "--raw", sys.stdin.read()]
+runpy.run_path(tool, run_name="__main__")' "$QMP_TYPE" "$STATION" "$OUT" >/dev/null
+  done
+  type_text 'stty echo\n'
+}
 
 # For a guest with spare text consoles the desktop is left alone: root logs in
 # on the second console, installs, and logs out again.
@@ -41,16 +58,21 @@ vt_install() {
   WAIT=6 type_text "$ROOT_PW\n"
   WAIT=2 type_text "${NOHIST-unset savehist;}exec sh\n"
   [ -z "${2:-}" ] || type_text "$2\n"
-  insert_cd
-  WAIT=6 type_text "$INSTALL\n"
-  eject_cd
+  if [ "$MEDIA" = keyboard ]; then
+    type_files
+    WAIT=6 type_text 'sh /tmp/i;rm /tmp/i /tmp/kh-exec\n'
+  else
+    insert_cd
+    WAIT=6 type_text "$INSTALL\n"
+    eject_cd
+  fi
   [ -z "${3:-}" ] || type_text "$3\n"
   WAIT=3 type_text 'clear;exit\n'
   WAIT=6 type_keys "$1"
 }
 
 cleanup() {
-  "$GUEST_CD" eject --station "$STATION" >/dev/null 2>&1 || true
+  [ "$MEDIA" = keyboard ] || "$GUEST_CD" eject --station "$STATION" >/dev/null 2>&1 || true
   rm -rf "${STAGE:?}"
   # The transfer CD holds the token.
   rm -f "/data/vms/sandbox/guest-cd/$STATION.iso"

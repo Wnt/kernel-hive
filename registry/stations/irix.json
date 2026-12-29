@@ -46,6 +46,7 @@
       "method": "mame-ioport",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "ioport-ps2",
       "scale": 1.0,
       "offset": [

@@ -22,6 +22,7 @@ GENERATED = {
     "spa/src/data/posterIndex.ts",
     "spa/src/data/demoPrograms.ts",
     "spa/src/data/keyboards.ts",
+    "spa/src/data/threeButtonMice.ts",
 }
 EXTS = (".ts", ".tsx", ".js", ".jsx", ".rs", ".py", ".sh", ".c", ".h", ".cpp", ".patch")
 

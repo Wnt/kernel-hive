@@ -28,6 +28,7 @@ from .render import (
     render_emit_invocation,
     render_keyboards,
     render_poster_index,
+    render_three_button_mice,
     template,
 )
 from .validate_rules import validate
@@ -136,6 +137,7 @@ def generated() -> OrderedDict[str, bytes]:
     out["spa/src/data/posterIndex.ts"] = render_poster_index(posters)
     out["spa/src/data/demoPrograms.ts"] = render_demo_programs(rows)
     out["spa/src/data/keyboards.ts"] = render_keyboards(rows)
+    out["spa/src/data/threeButtonMice.ts"] = render_three_button_mice(rows)
     out["spa/src/data/keywordKeys.ts"] = render_keyword_keys(rows)
 
     declarations = OrderedDict(

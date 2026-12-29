@@ -31,7 +31,12 @@
  *              "warpd_e") drives this agent UNCHANGED.
  *   V          re-set the display mode (see note 2). Sent automatically after
  *              every 'E'; also usable on its own to un-wedge a framebuffer.
+ *   K <token>  the exec token. Needed first on every connection, before any other
+ *              verb, when C:\WARPNET.KEY exists; its first line is the token.
  *   QUIT       close this connection
+ *
+ * On Windows NT and later 'E' runs `cmd /d /s /c "<cmd>"` with no console window,
+ * empty stdin, and stdout and stderr together; the two notes below do not apply.
  *
  * Two Win9x-specific limits on 'E', both deliberate:
  *   1. COMMAND.COM has no `2>&1` (that is an NT cmd.exe feature), so only
@@ -91,6 +96,7 @@
 #define EXEC_OUT_FMT    "C:\\WNEXEC.%03d"
 #define EXEC_SLOTS      64
 #define EXEC_MAX        16384
+#define KEY_FILE        "C:\\WARPNET.KEY"
 #define EXEC_TIMEOUT_MS 120000
 
 static void logline(const char *s) {
@@ -244,6 +250,8 @@ static int run_exec(const char *cmd, char *out, int outmax, int *rc) {
     DWORD code = 127, got = 0;
     int len = 0, timed_out = 0;
     HANDLE h;
+    int nt = !(GetVersion() & 0x80000000);
+    HANDLE in = NULL, sink = NULL;
 
     *rc = 127;
     if (!GetEnvironmentVariableA("COMSPEC", comspec, sizeof(comspec)))
@@ -256,12 +264,10 @@ static int run_exec(const char *cmd, char *out, int outmax, int *rc) {
             "warpnet: every C:\\WNEXEC.nnn output file is held open by a program an "
             "earlier exec started; close those programs\r\n");
     }
-    if (lstrlenA(comspec) + lstrlenA(cmd) + lstrlenA(outpath) + 8 > (int)sizeof(cl)) {
+    if (lstrlenA(comspec) + lstrlenA(cmd) + lstrlenA(outpath) + 16 > (int)sizeof(cl)) {
         DeleteFileA(outpath);
         return exec_note(out, 0, outmax, "warpnet: command line too long\r\n");
     }
-    wsprintfA(cl, "%s /c %s >%s", comspec, cmd, outpath);
-
     ZeroMemory(&si, sizeof(si));
     si.cb = sizeof(si);
     si.dwFlags = STARTF_USESHOWWINDOW;
@@ -270,7 +276,31 @@ static int run_exec(const char *cmd, char *out, int outmax, int *rc) {
     si.wShowWindow = SW_SHOWMINNOACTIVE;   /* windowed + never steals focus */
     ZeroMemory(&pi, sizeof(pi));
 
-    if (!CreateProcessA(NULL, cl, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+    /* No wsprintf here: it stops at 1024 characters. */
+    lstrcpyA(cl, comspec);
+    if (nt) {
+        /* Handles instead of ">file": they cover every part of "a & b" and stderr. */
+        SECURITY_ATTRIBUTES sa = { sizeof(sa), NULL, TRUE };
+        sink = CreateFileA(outpath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                           &sa, OPEN_EXISTING, 0, NULL);
+        in = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                         &sa, OPEN_EXISTING, 0, NULL);
+        si.dwFlags = STARTF_USESTDHANDLES;
+        si.hStdInput = in;
+        si.hStdOutput = si.hStdError = sink;
+        lstrcatA(cl, " /d /s /c \"");
+        lstrcatA(cl, cmd);
+        lstrcatA(cl, "\"");
+    } else {
+        lstrcatA(cl, " /c ");
+        lstrcatA(cl, cmd);
+        lstrcatA(cl, " >");
+        lstrcatA(cl, outpath);
+    }
+    h = (HANDLE)CreateProcessA(NULL, cl, NULL, NULL, nt, nt ? CREATE_NO_WINDOW : 0,
+                               NULL, nt ? "C:\\" : NULL, &si, &pi);
+    if (nt) { CloseHandle(in); CloseHandle(sink); }
+    if (!h) {
         logline("exec: CreateProcess failed");
         DeleteFileA(outpath);
         *rc = 127;
@@ -286,7 +316,7 @@ static int run_exec(const char *cmd, char *out, int outmax, int *rc) {
     CloseHandle(pi.hProcess);
     *rc = timed_out ? 124 : (int)code;
 
-    video_kick();   /* the VDM has exited: put the CRTC back -- see header note 2 */
+    if (!nt) video_kick();   /* the VDM has exited: put the CRTC back -- see header note 2 */
 
     h = CreateFileA(outpath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
                     NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -337,6 +367,15 @@ static int is_move(const char *s) {
     return (*s == 'M' || *s == 'm');
 }
 
+/* Do not let exec's children inherit a socket: a program left running would hold the
+ * connection and the port. Looked up by name, so that a Windows without the call
+ * still starts this program. */
+static void keep_private(SOCKET s) {
+    BOOL (WINAPI *set)(HANDLE, DWORD, DWORD) = (BOOL (WINAPI *)(HANDLE, DWORD, DWORD))
+        (void *)GetProcAddress(GetModuleHandleA("KERNEL32"), "SetHandleInformation");
+    if (set) set((HANDLE)s, HANDLE_FLAG_INHERIT, 0);
+}
+
 /* LAYER 2 coalescing: Win95's Winsock1.1+PCnet drains slowly, so a single recv
  * chunk often carries dozens of queued moves. Replaying every M one-by-one makes
  * the cursor rubber-band across all the stale positions. Instead we hold only the
@@ -351,6 +390,7 @@ static int is_move(const char *s) {
  * the daemon never reconnects. The listener takeover below is the real fix. */
 static void setup_client(SOCKET c) {
     int one = 1;
+    keep_private(c);
     setsockopt(c, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof(one));
     setsockopt(c, SOL_SOCKET, SO_KEEPALIVE, (char*)&one, sizeof(one));
 }
@@ -382,7 +422,23 @@ static void setup_client(SOCKET c) {
  * current peer is dead. Hand over -- close the old socket, serve the new one.
  * Last writer wins, and a wedge heals on the next reconnect instead of lasting
  * until someone reboots the guest. */
+/* The token from KEY_FILE; 0 when this guest has none and every caller is served. */
+static int load_key(char *key, int max) {
+    DWORD n = 0;
+    HANDLE h = CreateFileA(KEY_FILE, GENERIC_READ, FILE_SHARE_READ, NULL,
+                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    ReadFile(h, key, max - 1, &n, NULL);
+    CloseHandle(h);
+    key[n] = 0;
+    for (n = 0; key[n] && key[n] != '\r' && key[n] != '\n'; n++) ;
+    key[n] = 0;
+    return 1;
+}
+
 static void serve(SOCKET ls, SOCKET c) {
+    char key[80];
+    int locked = load_key(key, sizeof(key));
     char line[1200]; int ll = 0;        /* long enough for a real 'E' command line */
     char pend[256]; int havePend = 0;   /* latest deferred move, if any */
     char rb[512];
@@ -407,6 +463,7 @@ static void serve(SOCKET ls, SOCKET c) {
                 closesocket(c);
                 c = nc;
                 setup_client(c);
+                locked = load_key(key, sizeof(key));
                 ll = 0;
                 logline("client taken over");
                 continue;
@@ -422,6 +479,15 @@ static void serve(SOCKET ls, SOCKET c) {
             if (ch == '\n' || ch == '\r') {
                 if (ll > 0) {
                     line[ll] = 0; ll = 0;
+                    if (locked) {
+                        if (line[0] != 'K' || line[1] != ' ' || !key[0]
+                            || lstrcmpA(line + 2, key) != 0) {
+                            closesocket(c);
+                            return;
+                        }
+                        locked = 0;
+                        continue;
+                    }
                     if (line[0]=='Q'||line[0]=='q') {
                         if (havePend) { handle(pend); havePend = 0; }
                         closesocket(c); return;
@@ -462,6 +528,7 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR cmd, int show) {
     for (;;) {   /* re-create the listener if it ever fails (e.g. stack not up yet) */
         SOCKET ls = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
         if (ls == INVALID_SOCKET) { Sleep(1000); continue; }
+        keep_private(ls);
         int one = 1;
         setsockopt(ls, SOL_SOCKET, SO_REUSEADDR, (char*)&one, sizeof(one));
         struct sockaddr_in sa;
