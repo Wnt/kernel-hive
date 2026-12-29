@@ -80,5 +80,7 @@ Within the limit of two cores, on a Xeon D-2146NT, with the compiled code of the
 - Two viewers with Octane_Intro for 2.5 minutes: the stations' waiting, which closes machines to visitors at 30 %, was 9.4 % at most
   (one-minute mean).
 - Reset: 12 of 12, 0.7 to 1.0 s by the API. Without a viewer the machine pauses within a minute and takes nothing.
+- After a rest: Iris fa2eee33 leaves the pause out of the machine's clock. Before it, IRIX woke and worked through every clock tick
+  it had missed, and the pointer stood still meanwhile: most of a minute after 3.5 h. The guest's clock now falls behind by its rests.
 
 Not tried: a phone, and the public page as a signed-in visitor.
