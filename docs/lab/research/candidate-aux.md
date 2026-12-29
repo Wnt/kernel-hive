@@ -1,5 +1,10 @@
 # Candidate: Apple A/UX 3.1.1
 
+> **Status 2026-12-29: LIVE as station `aux`.** Current facts are in
+> [`docs/guests/aux.md`](../../guests/aux.md). What follows is the research
+> from before it was built, and its own status lines are from that time.
+> The version that shipped is A/UX 3.0.1.
+
 **Target: A/UX 3.1.1 on QEMU `q800`, with a patched QEMU build and an extra
 Nubus-framebuffer ROM.** Tier 1, reuses the `macos753` pattern (same machine,
 same capture shape); the QEMU fork is the main new work. Fallback if the

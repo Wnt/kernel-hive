@@ -1,5 +1,9 @@
 # Candidate: SunOS 4.1.4 / Solaris 1.1.2 (OpenWindows / OpenLook)
 
+> **Status 2026-12-29: LIVE as station `sunos414`.** Current facts are in
+> [`docs/guests/sunos414.md`](../../guests/sunos414.md). What follows is the research
+> from before it was built, and its own status lines are from that time.
+
 **Target: SunOS 4.1.4 on `qemu-system-sparc -M SS-5` with `-vga cg3`, running
 OpenWindows 3.x.** Tier 1, direct framebuffer capture, no PROM to source.
 Fallback if the QEMU/OpenBIOS path proves harder than the catalog's score
