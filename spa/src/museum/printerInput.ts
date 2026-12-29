@@ -4,6 +4,7 @@ import type { PenName } from './hall/ink';
 import type { Scanned } from './hall/printer';
 import type { Aimed } from './hall/printers';
 import { pinch, wheelZoom } from './input';
+import { giveKeysBackAfterClicks } from '../ui/grid/StreamView/keyboardLock';
 
 const CLICK_PX = 7;
 /** A finger presses the panel this late, in case another one follows it to zoom. */
@@ -252,6 +253,7 @@ export function listenAtPrinter(canvas: HTMLCanvasElement, hall: Hall, ask: () =
   canvas.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
 
   // --- keys ------------------------------------------------------------------------
+  giveKeysBackAfterClicks(signal);
   window.addEventListener('keydown', (event) => {
     const { sheets } = ask();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
