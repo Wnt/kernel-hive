@@ -182,8 +182,8 @@ class Handler(BaseHTTPRequestHandler):
             page_no = max(1, int((params.get("pg") or ["1"])[0]))
         except ValueError:
             page_no = 1
-        hits = search(STATE.index, query, STATE.cfg.snippet) if query.strip() else []
-        body = rn_render.results_page(query, hits, page_no, STATE.cfg.per_page)
+        hits = search(STATE.index, query) if query.strip() else []
+        body = rn_render.results_page(query, hits, page_no, STATE.cfg.per_page, STATE.cfg.snippet)
         self._html(body, head_only)
 
     # --- responses ----------------------------------------------------------
@@ -383,7 +383,7 @@ def cmd_selftest() -> int:
     idx = build_index(fixture)
     assert idx.n_docs >= 3, f"fixture should index >=3 docs, got {idx.n_docs}"
 
-    hits = search(idx, "modem", 160)
+    hits = search(idx, "modem")
     assert hits, "expected hits for 'modem'"
     assert all(h.doc.url.startswith("http://") for h in hits), "hits must carry corpus URLs"
 
@@ -395,12 +395,12 @@ def cmd_selftest() -> int:
     assert b"http://" in raw, "results must link to corpus pages"
 
     # +required / -excluded / "phrase"
-    plus = search(idx, "+guestbook", 160)
+    plus = search(idx, "+guestbook")
     assert plus, "expected a hit for +guestbook"
-    minus_all = {h.doc.url for h in search(idx, "web", 160)}
-    minus_some = {h.doc.url for h in search(idx, "web -guestbook", 160)}
+    minus_all = {h.doc.url for h in search(idx, "web")}
+    minus_some = {h.doc.url for h in search(idx, "web -guestbook")}
     assert minus_some <= minus_all and len(minus_some) < len(minus_all), "-term must remove docs"
-    phrase = search(idx, '"under construction"', 160)
+    phrase = search(idx, '"under construction"')
     assert phrase, 'expected a hit for the phrase "under construction"'
 
     sites = load_sites(os.path.join(fixture, "sites.json"))
@@ -441,7 +441,7 @@ def cmd_selftest() -> int:
 
     # empty/absent corpus is tolerated
     empty = build_index(os.path.join(HERE, "fixtures", "does-not-exist"))
-    assert empty.n_docs == 0 and not search(empty, "anything", 160)
+    assert empty.n_docs == 0 and not search(empty, "anything")
     rn_render.to_bytes(rn_render.directory_page([]))  # empty directory renders
 
     # conditional-reindex fingerprint: sees the fixture, is stable when unchanged,
