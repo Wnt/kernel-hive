@@ -148,7 +148,10 @@ Turns need a station daemon that knows the end of a turn (`"ticket": 2` in its
   With a third of the CPU free it is 3 to 6 %; `scripts/dev/load-test/burn.sh` shows it filling up.
 
 A page keeps its turn by asking `POST /turn` every fifteen seconds, and is forgotten
-after 90 seconds of silence. Coming back, it finds the rest of the same turn, or the line
+after 90 seconds of silence. A page that has shown no picture for 30 seconds
+(`PICTURE_SECS`; time in a hidden tab does not count) loses the turn as soon as somebody
+else asks, so a robot or a network that lets no stream through holds nobody up. The first
+picture settles it for that turn. Coming back, it finds the rest of the same turn, or the line
 if somebody has played since. A stream whose page went silent may run on while the station
 is free; the next player's ticket, which ends later, makes the station close it and refuse
 it from then on, so two never play at once. The rules do not rest on the page: `/signal`, the reset and
