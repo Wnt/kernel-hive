@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54222,
-      "notes": "Offline native MAME: drawshm framebuffer, mamesock keyboard, FIFO audio; no QEMU or network."
+      "notes": "Offline native MAME: drawshm framebuffer, mamesock keyboard, FIFO audio; no QEMU or network. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

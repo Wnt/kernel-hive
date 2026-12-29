@@ -39,7 +39,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54114,
-      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64/sta/golden.vsf. The pointer is absolute (vicectl PTR into GEOS's own mouseXPos/mouseYPos, button = the emulated 1351's). A Commodore MPS-803 is device 4: its bytes go to emu/print.prn, kh-prints draws them."
+      "notes": "HOST-NATIVE (de-bridged): VICE runs on the host, headless, no QEMU/QMP, no guest OS, no X, no exec channel. Frames VICE_SHM_PATH->shm (the same IFB1 wire format drawshm uses), keys vicectl + the shared us-layout keysym table, audio -sounddev wav -> FIFO. Launcher stations/vice-native/x11-runtime.sh; reset=relaunch restores the checkpoint in /data/vms/streamhost/stations/c64/sta/golden.vsf. The pointer is absolute (vicectl PTR into GEOS's own mouseXPos/mouseYPos, button = the emulated 1351's). A Commodore MPS-803 is device 4: its bytes go to emu/print.prn, kh-prints draws them. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

@@ -161,8 +161,8 @@ it a long stop can make SIMH sleep on for minutes (measured on `its`, [its.md](i
 
 ## Driving it by hand
 
-There is no QMP and no exec channel; the DZ line is the only input surface and
-it lives inside the container's private network namespace, so it is not
+`labctl exec` runs a command (next section). There is no QMP; the DZ line is the
+only input surface and it lives inside the container's private network namespace, so it is not
 reachable from labhost as a normal TCP port. With no visitor attached the
 daemon SIGSTOPs the simulator after 60 s idle — hold the wake lease first, or
 input silently queues against a stopped process:
@@ -184,6 +184,17 @@ ssh lab 'nsenter -t $(cat /data/vms/streamhost/stations/vax43bsd/mame.pid) -n py
 
 — the port is on the container's own loopback behind `--private-network`, so
 this is the only way in from outside the guest's own xterm.
+
+### labctl exec
+
+`exec_kind` `dz_sh` (`scripts/labctl.d/dzsh.py`): the client enters the container's network namespace
+through `mame.pid`, takes the DZ11's next free line, logs in as root and hangs up afterwards. Nothing
+is installed in the guest, so a reset or a rebuilt seed changes nothing. A call takes 4 to 6 s, most of
+it getty and login.
+
+- While a call lasts, `who` shows a second `root`, and each one leaves a line in `wtmp` until the reset.
+- The lines are 7-bit: letters outside ASCII do not come through.
+- `exit` does nothing in this interactive `/bin/sh`; the client ends it with `kill -9 $$`.
 
 ### Where the launcher's own messages go
 

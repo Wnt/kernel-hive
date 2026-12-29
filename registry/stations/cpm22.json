@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54206,
-      "notes": "HOST-NATIVE (native from day one): MAME 0.289 (kayproii driver) runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, no audio (keyboard-only text exhibit). Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/cpm22/sta."
+      "notes": "HOST-NATIVE (native from day one): MAME 0.289 (kayproii driver) runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, no audio (keyboard-only text exhibit). Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/cpm22/sta. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

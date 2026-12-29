@@ -29,6 +29,7 @@
 # station and saved with `checkpoint-guard recapture postmarketos`: in Console,
 #   (gnome-text-editor >/dev/null 2>&1 &)
 # so that an empty document lies open for the visitor.
+# `labctl exec` comes from scripts/build-guests/postmarketos/enable-exec.sh.
 #
 #   PMOS_SKIP_DOWNLOAD, PMOS_FORCE, PMOS_NO_VERIFY, ... pass to postmarketos.sh
 #

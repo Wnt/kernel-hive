@@ -137,3 +137,16 @@ seed.
   the completed desktop and terminal paint.
 - Corrected the optional EFI-kernel source path to
   `Kernel/EFIPrekernel/Kernel.efi`; the direct multiboot station does not use it.
+
+## labctl exec: what the serial line needs
+
+A `[Shell@ttyS0]` service with `KeepAlive=1` and `SystemModes=graphical` in `/etc/SystemServer.ini` starts,
+but the stock Shell is not usable as the far end of `serial_sh`:
+
+- On a tty it runs its line editor: only the prompt's escape codes came out, and no command was answered.
+- With its error output elsewhere it printed nothing for the lines sent to it.
+- It has no `read` and no `eval`, also with `--posix`, so the usual loop cannot be written in it.
+
+Not tried: a loop that takes a line with `head -n 1` and runs it with `source`, or a small C++ agent from
+the Serenity toolchain. Either goes into the seed `_disk_image`; the station restarts from it, so there is no
+checkpoint to make.

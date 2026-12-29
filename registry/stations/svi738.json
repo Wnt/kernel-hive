@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54224,
-      "notes": "Host-native MAME 0.289; drawshm video, mamesock keys, FIFO audio, relaunch reset; offline keyboard-only station."
+      "notes": "Host-native MAME 0.289; drawshm video, mamesock keys, FIFO audio, relaunch reset; offline keyboard-only station. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

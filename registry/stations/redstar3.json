@@ -64,7 +64,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54121,
-      "notes": "air-gapped guest: no NIC and no exec/SSH channel; framebuffer/QMP only"
+      "notes": "air-gapped guest: no NIC and no exec/SSH channel; framebuffer/QMP only. No exec because the machine has no network card and no serial port on purpose, and either would be a new device."
     }
   },
   "render": {

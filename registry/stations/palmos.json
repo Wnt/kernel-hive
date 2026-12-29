@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54207,
-      "notes": "HOST-NATIVE: MAME 0.289 palmpro on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. Frames drawshm->shm, pen through ctlsock's absolute-field bind (MAME_CTL_ABS=1), buttons through palmos.keymap, no audio. Reset restores sta/palmpro/golden.sta."
+      "notes": "HOST-NATIVE: MAME 0.289 palmpro on the host, confined by kh-emu-run, no QEMU/QMP, no exec channel. Frames drawshm->shm, pen through ctlsock's absolute-field bind (MAME_CTL_ABS=1), buttons through palmos.keymap, no audio. Reset restores sta/palmpro/golden.sta. No exec because the system has no command interpreter that returns text and an exit code."
     }
   },
   "render": {

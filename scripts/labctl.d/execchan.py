@@ -99,6 +99,27 @@ def exec_raw(argv):
         if diag:
             sys.stderr.write("labctl exec: " + diag + "\n")
         sys.exit(code)
+    if kind == "serial_sh":
+        # A guest without a network: a root /bin/sh that its own startup keeps on
+        # COM1 (`<dir>/serial.sock`). No login and no port; the station DIRECTORY
+        # is the address. Extra argv passes through (--timeout).
+        import serialsh
+
+        timeout = serialsh.DEFAULT_TIMEOUT
+        if "--timeout" in argv[2:]:
+            timeout = float(argv[argv.index("--timeout") + 1])
+        sys.exit(serialsh.finish(serialsh.run(c["dir"], cmdline, timeout)))
+    if kind == "dz_sh" and port:
+        # vax43bsd: a login on the next free line of SIMH's DZ11, whose port is
+        # on the container's own loopback; mame.pid names the simulator, whose
+        # network namespace is entered. Extra argv passes through (--timeout).
+        import dzsh
+
+        timeout = dzsh.DEFAULT_TIMEOUT
+        if "--timeout" in argv[2:]:
+            timeout = float(argv[argv.index("--timeout") + 1])
+        pidfile = os.path.join(c["dir"], "mame.pid")
+        sys.exit(dzsh.finish(dzsh.run(pidfile, port, c.get("exec_user") or "root", cmdline, timeout)))
     if kind == "sh_tcp" and port:
         # A root /bin/sh behind inetd, one process per call, opened with the
         # station's token. The tile's own address unless exec_host is unset

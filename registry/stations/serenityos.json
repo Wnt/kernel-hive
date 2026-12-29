@@ -60,7 +60,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54102,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec channel: the stock Shell cannot answer a serial line (docs/guests/serenityos.md, 'labctl exec'). It needs an agent in the seed image. Until then: labctl sh (blind) and the framebuffer."
     }
   },
   "render": {

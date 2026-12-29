@@ -43,7 +43,9 @@ A command runs in the machine a visitor may be using. Look first (`labctl who`,
 | Windows NT, 2000, XP, 9x | `warpd_e` | [`warpnet.c`](retronet/EXEC-CHANNEL.md) on port 7788 |
 | Guest with QEMU's guest agent | `qga` | virtio-serial, no network |
 | Guest with a current sshd | `ssh` | the shared guest key |
-| No card, but a free serial line | `serial_getty`, `serialcon_e` | a getty |
+| No network, but a free serial line | `serial_sh` | a root `/bin/sh` that the guest's startup keeps on COM1; `-serial unix:<dir>/serial.sock` in the launcher ([`serialsh.py`](../../scripts/labctl.d/serialsh.py)) |
+| A simulator's terminal multiplexer | `dz_sh` | a login on a second line, from inside the container's network namespace ([`dzsh.py`](../../scripts/labctl.d/dzsh.py)) |
+| The same, where a login is wanted | `serial_getty`, `serialcon_e` | a getty |
 | `telnet_*`, `serial_*` already in service | leave as is | a working channel is not converted |
 
 A station with a live `/dev/tty` emulator host (`ssh` with `bridge_key`) reaches the
@@ -79,3 +81,6 @@ Any one of these is enough. Write the reason in the station's `notes`.
 - The only way in needs a new device, and the cold boot it forces costs more than the
   channel gives.
 - The exhibit is a terminal or a simulator with its own operator console.
+
+A note that starts with `No exec because` is a decision. `Exec: prepared` and `Exec: not built yet` are
+open work.

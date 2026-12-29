@@ -1,0 +1,96 @@
+#!/bin/kuroko
+'''
+labctl exec for ToaruOS: the guest half of exec_kind "serial_sh".
+
+esh has no eval and no subshell, so this program answers the lines that
+scripts/labctl.d/serialsh.py sends to a Bourne shell, and gives the command
+itself to `esh -c`. A Control-C while a command runs kills it.
+'''
+import fileio
+import os
+import poll
+import _waitpid
+
+let script = '/tmp/.kh-serial'
+let tty = os.open('/dev/ttyS0', os.O_RDWR)
+for fd in range(3):
+    os.dup2(tty, fd)
+os.system('/bin/stty raw -echo')
+
+let events = poll.PollObject()
+events.register(0, poll.POLLIN)
+
+def say(text):
+    let data = text.encode()
+    while len(data):
+        let n = os.write(1, data)
+        data = data[n:]
+
+def unquote(text):
+    # 'a'\\''b' as pieces() in serialsh.py writes it; None while a quote is open,
+    # for the command has a line break there.
+    let out = ''
+    let quoted = False
+    let escaped = False
+    for ch in text:
+        if escaped:
+            out += ch
+            escaped = False
+        elif ch == "'":
+            quoted = not quoted
+        elif ch == '\\' and not quoted:
+            escaped = True
+        else:
+            out += ch
+    return None if quoted else out
+
+def run(cmd):
+    let args = ['esh', '-c', cmd]
+    if '\n' in cmd:
+        # `esh -c` runs the first line only.
+        with fileio.open(script, 'w') as f:
+            f.write(cmd + '\n')
+        args = ['esh', script]
+    let pid = os.fork()
+    if pid == 0:
+        os.dup2(os.open('/dev/null', os.O_RDONLY), 0)
+        os.close(tty)
+        os.execv('/bin/esh', args)
+        os.exit(127)
+    while True:
+        let done, status = _waitpid.waitpid(pid, _waitpid.WNOHANG)
+        if done == pid:
+            return (status >> 8) & 255 if not (status & 127) else 128 + (status & 127)
+        if events.poll(50) and 3 in os.read(0, 64):
+            os.kill(pid, 9)
+
+let cmd = ''
+
+def answer(line):
+    if line.startswith("echo KH''B_"):
+        let ident = line[11:23]
+        say(f'KHB_{ident}\n')
+        let code = run(cmd)
+        say(f'\nKHE_{ident}_{code}\n')
+    elif line.startswith("echo KH''"):
+        say('KH' + line[9:] + '\n')
+    elif line.startswith('KHC=$KHC'):
+        let part = unquote(line[8:])
+        if part is None: return False
+        cmd += part
+    elif line == 'KHC=':
+        cmd = ''
+    return True
+
+let line = []
+while True:
+    for byte in os.read(0, 512):
+        if byte == 3:
+            line = []
+        elif byte == 10:
+            if answer(bytes(line).decode()):
+                line = []
+            else:
+                line.append(byte)
+        else:
+            line.append(byte)

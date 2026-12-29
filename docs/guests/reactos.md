@@ -28,6 +28,14 @@
 - Start > Help and Support does nothing: 0.4.14 has no help to show, and its Explorer ignores
   the `NoSMHelp` policy that would hide the entry.
 
+## Why there is no `labctl exec`
+
+The network works (e1000, DHCP, 10.0.2.15) and the agent would be `warpnet.c`, but nothing carries a file
+into the running guest: the only CD drive holds the system itself, a floppy breaks it (above), and COM1
+belongs to the kernel debugger (`/DEBUGPORT=COM1`). The live CD's own `telnetd` starts with
+`net start telnetd` and listens on port 23, but it answers nobody, not even `telnet 127.0.0.1` in the
+guest. The way in is the ISO: put `WARPNET.EXE` and a Run entry into it and bake the checkpoint anew.
+
 **OS:** ReactOS **0.4.14** (build `0.4.14-release-125-g5b02d38`, reports NT 5.2 / Build 3790). Open-source (GPLv2 / LGPLv2.1 / BSD components — NOT abandonware; official ReactOS SourceForge release). Binary/driver-compatible Windows NT 5 (2000/XP-era) clone. Boots the **live CD** to a Windows-2000-style desktop (Start menu, taskbar, ReactOS Explorer). Era ~mid-2000s.
 
 ### ⚠️ VERSION PIN — use 0.4.14, NOT 0.4.15

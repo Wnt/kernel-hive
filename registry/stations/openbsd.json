@@ -52,13 +52,13 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
+      "exec_port": 5877,
+      "exec_kind": "sh_tcp",
       "exec_user": null,
       "exec_key": null,
       "console": "fb",
       "udp_port": 54177,
-      "notes": "no exec channel: drive via QMP keys and read the framebuffer. usb-tablet absolute pointer (X InputClass MinX/MaxX 0..32767). disk.qcow2 is the only block device and carries the golden vmstate."
+      "notes": "exec: a root /bin/sh behind an inetd with one line (/etc/inetd.khexec, started from /etc/rc.local), guest port 7788, reached through the launcher's hostfwd 127.0.0.1:5877 on the restrict=on SLIRP card; token EXEC_TOKEN_OPENBSD in local.env. Put in by scripts/build-guests/openbsd/enable-exec.sh. usb-tablet absolute pointer (X InputClass MinX/MaxX 0..32767). disk.qcow2 is the only block device and carries the golden vmstate."
     }
   },
   "render": {

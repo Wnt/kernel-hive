@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54252,
-      "notes": "HOST-NATIVE sdl2trs with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and drive lamps vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/trs80m3/x11-runtime.sh; reset=relaunch with fresh diskettes. F10 is the reset button of the machine."
+      "notes": "HOST-NATIVE sdl2trs with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and drive lamps vicectl/1 -> ctl.sock with the shared us-layout keysym table, sound -> FIFO. Launcher stations/trs80m3/x11-runtime.sh; reset=relaunch with fresh diskettes. F10 is the reset button of the machine. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

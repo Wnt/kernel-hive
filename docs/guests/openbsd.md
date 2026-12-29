@@ -21,8 +21,8 @@ xcalc up on login — no packages installed, everything from the base sets.
 - Archetype: `putty-lcd`; era year **2026** (`museum.year`), lineage
   `4.4BSD-Lite → NetBSD 1.0 → OpenBSD 1.2 (1996, Theo de Raadt) → 7.9 (2026)`
 - License class: **free/open**, BSD
-- Credentials reference only (never values): `guest/openbsd` — root password
-  `kernelhive`, no user account, **no sshd** (no exec channel at all).
+- Credentials reference only (never values): `guest/openbsd` — a root password,
+  no user account, **no sshd**.
 
 ### Media and pins
 
@@ -99,7 +99,8 @@ qemu-system-x86_64 -name streamhost-openbsd \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
   -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
-  -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+  -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5877-10.0.2.15:7788 \
+  -device virtio-net-pci,netdev=n0 \
   [-loadvm golden -S] \
   -qmp unix:$BASE/qmp.sock,server=on,wait=off -pidfile $BASE/qemu.pid
 ```
@@ -116,10 +117,9 @@ qemu-system-x86_64 -name streamhost-openbsd \
   why it needs an extra Xorg config to actually behave that way.
 - **AC97** audio into the dbus audiodev.
 - **`virtio-net-pci`** on user-mode (SLIRP) networking — install-time only
-  (the loopback HTTP set server); the running station has no exec channel.
-- **No exec channel.** `operator.labctl.exec_kind` is `null`, `console` is
-  `fb`: sshd is off, so the station is driven entirely by QMP keys/mouse and
-  proven by reading the framebuffer.
+  (the loopback HTTP set server); the running station uses it for the exec channel only.
+- **Exec channel:** `labctl exec openbsd "<cmd>"`, a root `/bin/sh`
+  (§Exec channel). sshd stays off.
 
 ## The pointer wall and its fix
 
@@ -193,8 +193,8 @@ autologin box; the password exists for the record, not for any driving path.
 
 ## Operating notes
 
-`labctl`: no exec channel — drive via QMP keys and mouse, and read the
-framebuffer for proof (rule 9: the framebuffer is the only proof a guest
+Run commands with `labctl exec openbsd "<cmd>"`. For what must happen on the
+screen, use QMP keys and mouse and read the framebuffer for proof (rule 9: the framebuffer is the only proof a guest
 reacted). fvwm is focus-follows-mouse, so keystrokes go to whatever window
 the pointer sits over — move the pointer into the xterm before typing.
 Left- or right-click the desktop background for the fvwm RootMenu,
@@ -205,6 +205,21 @@ middle-click for the WindowList.
 Delete the station's `disk.qcow2` (the only block device, carrying the
 golden vmstate) and re-copy from the builder's pristine output:
 `/data/gallery-guests/OPENBSD/openbsd.qcow2`.
+
+## Exec channel
+
+`exec_kind: sh_tcp` ([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)): labhost's
+`127.0.0.1:5877` is forwarded to the guest's 7788 on the `restrict=on` card, so the
+guest still has no way out. The forward is a setting of the backend; the device set
+and the golden are not affected. `scripts/build-guests/openbsd/enable-exec.sh` puts the
+guest side into a clone from a transfer CD, through the root xterm, and leaves
+the picture as it was.
+
+- An inetd with this one line, `/etc/inetd.khexec`, started from `/etc/rc.local`.
+  OpenBSD 7.9 ships no `inetd.conf`, and none is made.
+- The first mount after a change of disc fails; the script mounts twice.
+- **Do not switch to a text console** (Ctrl-Alt-F2): the vesa server comes back with a
+  black screen.
 
 ## Fax
 

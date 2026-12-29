@@ -82,7 +82,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54104,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "No exec because the station is hidden and starts from -snapshot without a checkpoint; a Linux agent over a hostfwd fits when it returns. Use 'labctl sh' (blind) and the framebuffer."
     }
   },
   "render": {

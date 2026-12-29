@@ -35,7 +35,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54230,
-      "notes": "DtCyber with the Chippewa Operating System in an nspawn container (docs/guests/cdc6600.md): Xvfb and one 2:1 window, the console's left tube in the left half and its right tube in the right half. `labctl shot` reads the X root. mame.pid is dtcyber's host pid; the daemon SIGSTOPs it when nobody watches and it sets the machine's clock when it wakes. Reset=relaunch: a deadstart from tape on empty disks, about 10 s in all. What the guest prints: work/LP1612_C13."
+      "notes": "DtCyber with the Chippewa Operating System in an nspawn container (docs/guests/cdc6600.md): Xvfb and one 2:1 window, the console's left tube in the left half and its right tube in the right half. `labctl shot` reads the X root. mame.pid is dtcyber's host pid; the daemon SIGSTOPs it when nobody watches and it sets the machine's clock when it wakes. Reset=relaunch: a deadstart from tape on empty disks, about 10 s in all. What the guest prints: work/LP1612_C13. No exec because the exhibit is a terminal or a simulator with its own operator console."
     }
   },
   "render": {

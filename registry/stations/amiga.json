@@ -39,7 +39,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54118,
-      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless. Frames publish into SH_SHM_PATH, keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel. Reset=relaunch: a fresh copy of the golden floppy plus the paired savestate sta/Default/'Saved State 1.uss' (~1 s to the desktop). Launcher stations/fsuae-native/x11-runtime.sh."
+      "notes": "HOST-NATIVE, no X: FS-UAE (github.com/Wnt/fs-uae, branch kernel-hive/integrated) runs on the host headless. Frames publish into SH_SHM_PATH, keys and the absolute pointer (mousehack) ride the ctlsock (SH_MAMECTL_SOCK) with the shared fsuae-native/amiga.keymap, audio into SH_AUDIO_FIFO. No QEMU/QMP, no guest Linux, no exec channel. Reset=relaunch: a fresh copy of the golden floppy plus the paired savestate sta/Default/'Saved State 1.uss' (~1 s to the desktop). Launcher stations/fsuae-native/x11-runtime.sh. No exec because it is a home computer without a shell that another program can call; an agent would take the machine from the visitor."
     }
   },
   "render": {

@@ -60,7 +60,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54101,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "Exec: not built yet: an init service with toybox nc and kh-exec behind a hostfwd, first run on a clone on labhost. Use 'labctl sh' (blind) and the framebuffer."
     }
   },
   "render": {

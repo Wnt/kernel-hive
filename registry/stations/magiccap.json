@@ -57,7 +57,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54197,
-      "notes": "no exec channel: drive via QMP keys and read the framebuffer. The netdev is slirp with restrict=on and no hostfwd, so nothing on the host reaches the guest. Until 2026-12-21 this entry carried win98se's exec declaration (10.99.0.10:7788), copied with the image it was built from: `labctl exec magiccap` ran its command in win98se."
+      "notes": "no exec channel: drive via QMP keys and read the framebuffer. The netdev is slirp with restrict=on and no hostfwd, so nothing on the host reaches the guest. Until 2026-12-21 this entry carried win98se's exec declaration (10.99.0.10:7788), copied with the image it was built from: `labctl exec magiccap` ran its command in win98se. No exec because the system has no command interpreter that returns text and an exit code."
     }
   },
   "render": {

@@ -156,8 +156,8 @@ iso_has_games() {
   command -v xorriso >/dev/null 2>&1 || return 1
   tmpr="$(mktemp "${WORK_DIR}/ram.XXXXXX")"
   if xorriso -osirrox on -indev "$iso" -extract /ramdisk.igz "$tmpr" 2>/dev/null && [[ -s "$tmpr" ]]; then
-    gzip -dc "$tmpr" 2>/dev/null | tar tf - 2>/dev/null |
-      grep -qi 'home/local/Desktop/5_pong.launcher' && found=1
+    [[ "$(gzip -dc "$tmpr" 2>/dev/null | tar tf - 2>/dev/null |
+      grep -cE '^(home/local/Desktop/5_pong.launcher|etc/kh-serial.krk)$')" -eq 2 ]] && found=1
   fi
   rm -f "$tmpr"
   [[ "$found" -eq 1 ]]
@@ -207,6 +207,12 @@ bake_desktop_games() {
     install -m0644 "$ASSETS_DIR/Desktop/$f.launcher" "$bwd/stage/home/local/Desktop/$f.launcher"
   done
   (cd "$bwd/stage" && tar --append --format=ustar -f "$bwd/ramdisk.tar" home/local/Desktop/*.launcher)
+  # A root shell on COM1 for `labctl exec` (docs/guests/toaruos.md).
+  mkdir -p "$bwd/stage/etc/startup.d"
+  install -m0755 "$ASSETS_DIR/exec/60_exec.sh" "$bwd/stage/etc/startup.d/"
+  install -m0644 "$ASSETS_DIR/exec/kh-serial.krk" "$bwd/stage/etc/"
+  (cd "$bwd/stage" && tar --append --format=ustar --owner=0 --group=0 -f "$bwd/ramdisk.tar" \
+    etc/startup.d/60_exec.sh etc/kh-serial.krk)
   gzip -c "$bwd/ramdisk.tar" >"$bwd/ramdisk.igz.new"
   # 3. remaster: overwrite /ramdisk.igz on a copy of the stock ISO, boot record intact
   rm -f "$ISO_PATH"

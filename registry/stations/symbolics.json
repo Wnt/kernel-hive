@@ -37,7 +37,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54242,
-      "notes": "HOST-NATIVE xl1200-emu with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer mamectl/1 -> ctl.sock, sound -> FIFO. The guest is on the retronet at 10.99.0.219 (static). Reset = LOADST golden on ctl.sock, about 0.1 s; a relaunch restores the same checkpoint. The disk is never written. XL1200_COLD=1 starts at the FEP prompt, for a new checkpoint."
+      "notes": "HOST-NATIVE xl1200-emu with our patch: no QEMU, no X, no exec channel. Frames IFB1 -> fb.shm, keys and an absolute pointer mamectl/1 -> ctl.sock, sound -> FIFO. The guest is on the retronet at 10.99.0.219 (static). Reset = LOADST golden on ctl.sock, about 0.1 s; a relaunch restores the same checkpoint. The disk is never written. XL1200_COLD=1 starts at the FEP prompt, for a new checkpoint. No exec because the system has no command interpreter that returns text and an exit code."
     }
   },
   "render": {

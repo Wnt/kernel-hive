@@ -60,7 +60,7 @@
       "exec_key": null,
       "console": "fb",
       "udp_port": 54096,
-      "notes": "warpd agent on host port 57793 (guest :7777); fire-and-forget pointer, NOT an exec channel; no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "warpd agent on host port 57793 (guest :7777); fire-and-forget pointer, NOT an exec channel; Exec: not built yet: aux/listen1 with kh-exec in APE sh behind a second hostfwd, first run on a clone. rc returns text as its status, so APE sh runs the command. Use 'labctl sh' (blind) and the framebuffer."
     }
   },
   "render": {
