@@ -134,6 +134,9 @@ by its kind or year is an estimate, and so are its numbers.
 | BeBox | fd0 | 1.44 MB drive | `eib35` | derived | 3 ms a step | 1, 2600 |
 | BeBox | hd | Quantum Fireball | `wd102aa` | derived | 5400 rpm, seeks 3 to 12 ms | 0.7, 350 |
 | BeBox | cd | drive of 1995 | `cdrom` | derived | turns 1 times as fast | 0.9, 490 |
+| Hitachi Flora Prius 330J | fd0 | 1.44 MB drive | `mitsumid359` | derived | 3 ms a step | 1.15, 2600 |
+| Hitachi Flora Prius 330J | hd | IDE disk of 1998 | `wd102aa` | derived | 5400 rpm, seeks 2 to 11 ms | 0.9, 2050 |
+| Hitachi Flora Prius 330J | cd | drive of 1998 | `cdrom` | derived | turns 1.25 times as fast | 1.05, 1340 |
 | IBM PC 300PL | fd0 | 1.44 MB drive | `alps` | derived | as recorded | 0.82, 300 |
 | IBM PC 300PL | hd | IBM Deskstar DPTA-373420 | `deskstar` | derived | 7200 rpm, seeks 2.2 to 9 ms | 0.7, 350 |
 | IBM PC 300PL | cd | drive of 1999 | `cdrom` | derived | turns 1.3 times as fast | 1.08, 1340 |

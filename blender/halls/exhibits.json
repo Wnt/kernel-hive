@@ -9,6 +9,7 @@
   {"id": "acpu128", "name": "АЦПУ-128", "year": 1968},
   {"id": "consul254", "name": "Consul 254", "year": 1972},
   {"id": "ibm3211", "name": "IBM 3211", "year": 1981},
+  {"id": "xeroxdover", "name": "Xerox Dover", "year": 1976},
   {"id": "xerox8044", "name": "Xerox 8044", "year": 1981},
   {"id": "symbolics3600", "name": "Symbolics 3600", "year": 1983, "behind": 0.3},
   {"id": "crayxmp", "name": "CRAY X-MP/48", "year": 1984, "open": true},

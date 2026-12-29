@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "nextstep",
-  "era_year": 1995,
+  "era_year": 1994,
   "stationDir": "nextstep",
   "lifecycle": "production",
   "enabled": true,
@@ -141,12 +141,12 @@
     "archetypeId": "mono-terminal",
     "transport": "streamhost",
     "accentColor": "#8C8C8C",
-    "eraLabel": "1995 \u00b7 NeXTSTEP 3.3 (NeXTcube)"
+    "eraLabel": "1994 \u00b7 NeXTSTEP 3.3 (NeXTcube)"
   },
   "museum": {
     "id": "nextstep",
     "displayName": "NeXTSTEP 3.3",
-    "year": 1995,
+    "year": 1994,
     "lineage": "NeXT Computer",
     "arch": "Motorola 68040, 25 MHz (NeXTstation Color)",
     "ramMB": 32,

@@ -448,7 +448,7 @@ const DEMO_PROGRAMS = {
     "perCharMs": 170
   },
   "xenix": {
-    "label": "Look around a 1989 Unix",
+    "label": "Look around a 1991 Unix",
     "lines": [
       "uname -a",
       "who",

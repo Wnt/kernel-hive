@@ -10,13 +10,13 @@ import { Keys } from './Keys';
 
 const PC = Object.fromEntries([
   'win311', 'win95', 'win2000', 'winxp', 'pcbsd', 'debian22', 'nt4', 'os213', 'nt351', 'win98se', 'beos', 'msdoswin1', 'openbsd', 'win11', 'sculpt',
-  'hpuxvue', 'c3700', 'irix', 'indyr4400', 'o2', 'fuel',
+  'bebox', 'drsnx', 'hpuxvue', 'c3700', 'irix', 'indyr4400', 'o2', 'fuel',
 ].map((id) => [id, boardFor(id)!]));
 const VIC = boardFor('vic20')!;
 const HOME = [
   'vic20', 'c64', 'c128', 'plus4', 'pet2001', 'cbm8032', 'cbm2', 'amiga', 'a1000', 'a3000', 'atarist', 'atari800xl', 'apple2e', 'apple2', 'apple2gs', 'zxspectrum', 'zx81', 'sinclairql', 'bbcmicro',
   'riscos3', 'amstradcpc', 'oricatmos', 'dragon32', 'samcoupe', 'kc854', 'msx2', 'symbos', 'svi728', 'svi738', 'svi328', 'msxturbor', 'cpm22', 'mpf2', 'macsys1', 'lisa', 'aux', 'macos9', 'sunos414', 'v120', 'blade1000', 'ultra80', 'ultra45', 'solaris', 'voyager', 'nextstep', 'newsos', 'fmtowns', 'alto', 'star', 'daybreak', 'medley', 'perq', 'pdp11', 'its', 'multics', 'mvs38',
-  'g3aio', 'g4cube', 'g5', 'xserve', 'crayconsole', 'besm6', 'cdc6600', 'pdp1', 'pdp7', 'trs80m3', 'voyager', 'symbolics', 'domainos',
+  'g3aio', 'g4cube', 'g5', 'xserve', 'crayconsole', 'besm6', 'cdc6600', 'pdp1', 'pdp7', 'trs80m3', 'voyager', 'symbolics', 'domainos', 'ataritt', 'hp370',
 ];
 const ALL: [string, Board][] = [...Object.entries(PC), ...HOME.map((id): [string, Board] => [id, boardFor(id)!])];
 const MAC_PRO = /^(pad\.equals|vol\.\w+|mute|eject)$/;
@@ -32,7 +32,7 @@ const DEAF: Record<string, RegExp> = {
   daybreak: /^(Numpad\w+|print|pad\.comma)$/, medley: /^(stop|center|print|NumpadDecimal|pad\.comma)$/, pdp11: /^(setup|Break|scroll)$/, its: /^(Break|scroll|repeat|copy|blank\.\d)$/,
   multics: /^(clear|F\d+|transmit|print|auto\.lf|local|erase\.page|tab\.set|(char|line)\.edit|seg\..*|text|attribute|blank\.\d)$/, mvs38: /^(blank\.1|blink|ident|click)$/,
   crayconsole: /^(Break|CapsLock|print|send\..*|back\.tab|tab\..*|line\..*|page\..*|char\..*|clear|protect|block|write\.protect|blank|prog\.[ab])$/,
-  domainos: /^repeat$/,
+  domainos: /^repeat$/, hp370: /^(stop|menu|user|(clear|insert|delete)\.\w+|blank\.[lr])$/,
   besm6: /^(off|on|print|mp|par|ul|blink|erase|[di][lc]|etx|repeat|lock|Home)$/, pdp1: /^margin\.[lr]$/, pdp7: /^(here|repeat|Break)$/,
 };
 const PHONE = { wide: 390, high: 844 };
@@ -71,7 +71,7 @@ describe('the keyboards', () => {
   it.each(ALL)('%s: a phone reaches every key of the real one', (station, board) => {
     const reached = new Set(board.narrow.flatMap(({ keys }) => keys.map(({ id }) => id)));
     // The second key of a pair does what the first does; Gateway's own macro keys do nothing here.
-    const doubles = /^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn|^ctrl\.r$|^symbol\.r$|^option\.right$|^tab\.right$|^(control|meta|super|hyper)\.r$/;
+    const doubles = /^IntlBackslash$|^(Shift|Control|Alt|Meta)Right$|^shift\.r$|\.left$|^way\.|^macro\.|^page\.|^Fn|^ctrl\.r$|^symbol\.r$|^option\.right$|^tab\.right$|^(control|meta|super|hyper)\.r$/;
     expect(board.full.keys.map(({ id }) => id).filter((id) => !reached.has(id) && !doubles.test(id) && !DEAF[station]?.test(id))).toEqual([]);
   });
 
