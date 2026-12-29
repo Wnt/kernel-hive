@@ -396,7 +396,7 @@ emit msdoswin1 \
   "$T/msdoswin1/qemu-streamhost.sh" --aux-file "$T/msdoswin1/qmpc.py" \
   --env-append-file "$T/msdoswin1/station.env.fixture"
 
-# os2warp (VMID 108) — *** TCG ONLY *** (OS/2 Warp 4 will NOT boot under KVM).
+# os2warp (VMID 108) — KVM since 2026-12-29, with the museum QEMU's PIC fix.
 #   pc,acpi=off,usb=off, -cpu pentium, std VGA, sb16, pcnet NIC, PS/2. VERBATIM
 #   LAUNCHER: COM1 serial chardev (serial.sock) + conditional -loadvm golden
 #   (no -snapshot — savevm/loadvm persist; the OS/2 register nag never returns).
