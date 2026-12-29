@@ -1746,7 +1746,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54249,
-      "notes": "No network card, so no exec and no UI agent: use labctl key, type and shot. Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both. No exec because it runs one program at a time, so an agent would replace the exhibit."
+      "notes": "No exec and no UI agent: use labctl key, type and shot. The network card is there for the printer hpm477 (docs/lab/retronet/STATION-palmpc.md). Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both. No exec because it runs one program at a time, so an agent would replace the exhibit."
     },
     "pcbsd": {
       "dir": "/data/vms/streamhost/stations/pcbsd",

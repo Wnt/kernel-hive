@@ -109,7 +109,7 @@ are independent.
 - On the PC, HotSync Manager runs and PalmPilot Desktop shows the Memo page.
 - Both think it is 1 January 1997, so an appointment for today is today's on both.
 
-**The PC** is station `palmpc`, with no network card: [palmpc.md](palmpc.md). COM1 must be free: Microsoft
+**The PC** is station `palmpc`: [palmpc.md](palmpc.md). COM1 must be free: Microsoft
 Fax holds it and keeps it when its programs are ended. The software is on "PalmPilot Personal Edition
 (USA)", item `redump-id-140199` of archive.org, `PILOTSFW\WINDOWS\VERS2P0\DISK1\SETUP.EXE`; the
 upgrade to 2.1 that must follow it is in [palmpc.md](palmpc.md#expense-and-excel-97).
