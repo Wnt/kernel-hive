@@ -7,6 +7,8 @@ import io
 import json
 import os
 import pathlib
+import signal
+import subprocess
 import tempfile
 import types
 import unittest
@@ -54,6 +56,26 @@ class LabctlHealthTest(unittest.TestCase):
         pathlib.Path(path).unlink()
         self.assertEqual(values["SH_QEMU_RSS_GUARD_MB"], "512")
         self.assertEqual(values["BAD"], "$(touch /tmp/must-not-run)")
+
+    def test_a_dead_emulator_is_an_error_and_a_paused_one_is_not(self):
+        emulator_error = importlib.import_module("health").emulator_error
+        self.assertIsNone(emulator_error({}))
+        child = subprocess.Popen(["sleep", "61"])
+        with tempfile.TemporaryDirectory() as d:
+            pidfile = os.path.join(d, "mame.pid")
+            env = {"SH_IDLE_PAUSE_PIDFILE": pidfile, "SH_IDLE_PAUSE_PROC_MATCH": "sleep 61"}
+            try:
+                self.assertIn("not running", emulator_error(env))
+                pathlib.Path(pidfile).write_text("%d\n" % child.pid)
+                child.send_signal(signal.SIGSTOP)
+                self.assertIsNone(emulator_error(env))
+                self.assertIn("something else", emulator_error({**env, "SH_IDLE_PAUSE_PROC_MATCH": "assets/fuel/iris"}))
+            finally:
+                child.kill()
+            os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)  # a zombie by now
+            self.assertIn("not running", emulator_error(env))
+            child.wait()
+            self.assertIn("not running", emulator_error(env))
 
     def test_age_format(self):
         self.assertEqual(LABCTL.age_text(None), "?")
