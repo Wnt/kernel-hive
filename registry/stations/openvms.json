@@ -44,13 +44,13 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": 59284,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
-      "exec_key": null,
+      "exec_port": 17705,
+      "exec_kind": "ssh_vms",
+      "exec_user": "system",
+      "exec_key": "/root/.ssh/gallery_guest_key",
       "console": "fb",
       "udp_port": 54084,
-      "notes": "dual-VM DECwindows bridge; qmp is the captured Xorg bridge; reset_mode=restart cold-replays fresh X connections"
+      "notes": "dual-VM DECwindows bridge; qmp is the captured Xorg bridge; reset_mode=restart cold-replays fresh X connections. exec = ssh_vms: one DCL command as SYSTEM over the guest's own sshd on 127.0.0.1:17705 (docs/guests/openvms.md). ssh_port is the bridge, the Debian X server around the exhibit."
     }
   },
   "render": {

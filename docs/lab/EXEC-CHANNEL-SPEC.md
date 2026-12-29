@@ -41,8 +41,10 @@ A command runs in the machine a visitor may be using. Look first (`labctl who`,
 |---|---|---|
 | UNIX with inetd and a network card | `sh_tcp` | [`kh-exec.sh`](../../streamhost/guest-agents/unix-inetd/README.md) on port 7788. The default for new work. |
 | Windows NT, 2000, XP, 9x | `warpd_e` | [`warpnet.c`](retronet/EXEC-CHANNEL.md) on port 7788 |
+| The same, with its network closed to labhost | `warpd_com` | the same agent built for COM1, whose host end is `<dir>/com1.sock` (`proliant380`) |
 | Guest with QEMU's guest agent | `qga` | virtio-serial, no network |
 | Guest with a current sshd | `ssh` | the shared guest key |
+| OpenVMS | `ssh_vms` | the same, and `KH_EXEC.COM` for `$STATUS` ([`vmsexec.py`](../../scripts/labctl.d/vmsexec.py)) |
 | IRIX in Iris | `iris_serial` | IRIX's own getty on the console line, which Iris serves in the container's network namespace ([`irisexec.py`](../../scripts/labctl.d/irisexec.py)) |
 | A login on QEMU's serial line, no password | `serial_login` | the same client on `<dir>/serial.sock` (HP-UX, `c3700`) |
 | No network, but a free serial line | `serial_sh` | a root `/bin/sh` that the guest's startup keeps on COM1; `-serial unix:<dir>/serial.sock` in the launcher ([`serialsh.py`](../../scripts/labctl.d/serialsh.py)) |

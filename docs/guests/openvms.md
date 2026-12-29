@@ -135,6 +135,21 @@ restart. The restart creates a fresh bridge Xorg process, a fresh OpenVMS
 SLIRP process, restores the pre-connect snapshot, and replays every fixture
 connection.
 
+## Exec
+
+`labctl exec openvms '<DCL command>'` (`exec_kind` `ssh_vms`) runs one DCL command as SYSTEM over the guest's own
+sshd, `127.0.0.1:17705` on labhost, with labhost's guest key. That sshd returns 0 for every command, so
+`SYS$MANAGER:KH_EXEC.COM` prints `$STATUS` after the output and
+[`vmsexec.py`](../../scripts/labctl.d/vmsexec.py) makes the exit code of it: an odd status is a success, 0; an even one gives its low
+byte, and stderr has the whole status. `LOGOUT` ends the session, which is a channel fault (125).
+
+Two things about that sshd: it drops output that is on its way when the client's input ends, so the client keeps its input
+open; and a subshell of `PIPE` ends the output, so the command's output goes to a file first.
+
+[`enable-exec.sh`](../../scripts/build-guests/openvms-exec/enable-exec.sh) puts both files into a copy of the two disks and
+leaves the machine stopped inside the procedure's first `WAIT`, ready for `savevm leanx-preconnect`. Do not
+send anything to `serial.sock` meanwhile: the VGA console stopped answering after that, the one time it was tried.
+
 ## Acceptance and rollback
 
 Promotion is gated in a unique production-mirror clone before any live file is

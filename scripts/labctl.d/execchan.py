@@ -186,6 +186,10 @@ def exec_raw(argv):
             pass  # an agent without a key file takes no token
         r = subprocess.run(["python3", GEXEC, str(port), cmdline], env=env)
         sys.exit(r.returncode)
+    if kind == "warpd_com":
+        # The same verb on COM1, whose host end is <dir>/com1.sock (proliant380: its network is closed).
+        env = {**os.environ, "GEXEC_HOST": os.path.join(c["dir"], "com1.sock")}
+        sys.exit(subprocess.run(["python3", GEXEC, "0", cmdline], env=env).returncode)
     if kind == "telnet_e":
         # w2kalpha: captured exec over the guest W2K Telnet Server on the
         # host-only veth. w2ktelnetexec.py logs in (user from exec_user, blank
@@ -251,7 +255,7 @@ def exec_raw(argv):
                         hmp(qmp, "cont", timeout=10)
                     except Exception:
                         pass
-    if kind == "ssh" and port:
+    if kind in ("ssh", "ssh_vms") and port:
         user = c.get("exec_user") or "root"
         key = c.get("exec_key")
         cmd = [
@@ -267,6 +271,11 @@ def exec_raw(argv):
         ]
         if key:
             cmd += ["-i", key]
+        if kind == "ssh_vms":
+            import shexec
+            import vmsexec
+
+            sys.exit(shexec.finish(vmsexec.run([*cmd, "-q", "-o", "BatchMode=yes", f"{user}@127.0.0.1"], cmdline)))
         cmd += ["%s@127.0.0.1" % user, cmdline]
         r = subprocess.run(cmd, capture_output=True, text=True)
         sys.stdout.write(r.stdout)

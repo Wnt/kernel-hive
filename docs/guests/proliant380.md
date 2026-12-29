@@ -62,5 +62,16 @@ Known and harmless in the log: w32time 62 (no outside time source), Netlogon 578
 Disk 34 and NTDS 1094 (a domain controller turns the write cache off). "At least one service failed" is silenced by
 `NoPopupsOnBoot`; the one Service Control Manager error in the log is Messenger 2119, once, before the promotion.
 
-`assets/proliant380/EVENTS.VBS` prints every error and warning: put it on a CD with `guest-cd.py`, run
-`cscript //nologo D:\EVENTS.VBS > COM1` in the guest, and read `com1.sock`. Take the disc out before a recapture.
+`assets/proliant380/EVENTS.VBS` prints every error and warning: put it on a CD with `guest-cd.py` in a clone and run
+`cscript //nologo D:\EVENTS.VBS` with the exec channel. Take the disc out before a recapture.
+
+## Exec
+
+`labctl exec proliant380 "<cmd>"` runs one `cmd.exe` line as Administrator and returns its output and code. The guest's network is
+closed to labhost on purpose, so the agent is on the serial line: `C:\WINNT\WARPCOM1.EXE`, which is
+[`warpnet.c`](../../streamhost/guest-agents/win9x/warpnet.c) built with `make win9x-exec-com`, holds COM1, whose host end is `com1.sock`.
+It starts with every sign-in (`HKLM\...\Run`, `WarpCom`). Nothing else can open COM1 while it runs. Output is cut at 16 KB.
+
+[`enable-exec.sh`](../../scripts/build-guests/proliant380-exec/enable-exec.sh) puts it into a clone. In a clone without a server the
+messenger leaves a notice in the tray within seconds if its connection is refused: drop its packets to port 5190 instead
+of refusing them, and save the checkpoint as soon as the script is done.
