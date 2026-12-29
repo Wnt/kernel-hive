@@ -185,7 +185,7 @@
     "snapshot": "golden",
     "mouse": "Tried in a clone on labhost 2026-12-29, 29 to 65 ms. Not yet tried from a browser.",
     "keyboard": "Not yet tried from a browser.",
-    "fixture": "Windows Server 2008 at 1280x1024: the System window, Internet Explorer on the museum's search page, and ICQ with an open conversation"
+    "fixture": "Windows Server 2008 at 1280x1024: the System window, an empty Paint and the scientific Calculator"
   },
   "spa": {
     "archetypeId": "beige-tower-crt",
@@ -205,16 +205,16 @@
     "accent": "#3f7f9f",
     "eraSoftware": [
       "Windows Server 2008",
-      "Internet Explorer 7",
-      "ICQ 2001b"
+      "Paint",
+      "WordPad"
     ],
-    "periodBrowser": "Internet Explorer 7",
+    "periodBrowser": "none",
     "iconicApps": [
-      "Internet Explorer",
-      "ICQ",
-      "Notepad"
+      "Paint",
+      "Calculator",
+      "WordPad"
     ],
-    "blurb": "A Windows server with an Itanium processor, which HP paid Intel to go on making. You can browse the museum's web on it, slowly: the first link takes about a minute.",
+    "blurb": "A Windows server with an Itanium processor, which HP paid Intel to go on making. You can draw in its Paint, or do sums on a calculator made for the Itanium.",
     "notes": "You are signed in as the administrator, who may change anything. A reset undoes it. Nothing here reaches the real internet."
   },
   "emulator": {
@@ -229,8 +229,6 @@
   ],
   "retronet": {
     "planes": [
-      "web",
-      "icq",
       "print"
     ],
     "address": "10.99.0.5",
