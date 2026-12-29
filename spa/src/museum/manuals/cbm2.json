@@ -5,39 +5,39 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "The word ready. and a blinking square mean that the computer waits: you type a line and press Enter, and it answers below. Type small letters." },
+        { "p": "The word ready. and a blinking square mean that the computer waits: you type a line and press {Enter}, and it answers below. Type small letters." },
         { "task": "Let it count" },
         { "steps": [
-          "Type print 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `print 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then ready. again." },
-        { "note": "Stuck? Press Page Up, then Enter. The word error does no harm. Type your line once more." }
+        { "note": "Stuck? Press {Page Up}, then {Enter}. The word error does no harm. Type your line once more." }
       ]
     },
     {
       "heading": "Draw a wave",
       "blocks": [
-        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type run. Type small letters." },
+        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type `run`. Type small letters." },
         { "steps": [
-          "Press Page Up. Then hold Shift and press Home. The screen is empty now.",
-          "Type the five lines below. Press Enter after each one."
+          "Press {Page Up}. Then hold {Shift} and press {Home}. The screen is empty now.",
+          "Type the five lines below. Press {Enter} after each one."
         ] },
         { "type": [ "new", "10 for i=0 to 60", "20 print tab(38+int(30*sin(i/5)));\"*\"", "30 next i", "run" ] },
         { "done": "A wave of stars rolls up the screen, and ready. stands under it." },
-        { "note": "The word error and a number? Type the line with that number again, then run." }
+        { "note": "The word error and a number? Type the line with that number again, then `run`." }
       ]
     },
     {
       "heading": "Print the times tables",
       "blocks": [
-        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type run. Type small letters." },
+        { "p": "Begin at the word ready. The computer keeps numbered lines, and answers when you type `run`. Type small letters." },
         { "steps": [
-          "Press Page Up. Then hold Shift and press Home. The screen is empty now.",
-          "Type the lines below. Press Enter after each one."
+          "Press {Page Up}. Then hold {Shift} and press {Home}. The screen is empty now.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": [ "new", "10 for r=1 to 12", "20 for c=1 to 8", "30 print tab((c-1)*10);r*c;", "40 next c:print:next r", "run" ] },
         { "done": "Twelve rows of numbers stand on the screen, from 1 to 96." },
-        { "note": "The word error and a number? Type the line with that number again, then run." }
+        { "note": "The word error and a number? Type the line with that number again, then `run`." }
       ]
     },
     {
@@ -45,9 +45,9 @@
       "blocks": [
         { "p": "Do this page last: we found no way back from it. Begin at the word ready. The disk in the drive holds a program for writing." },
         { "steps": [
-          "Hold Shift and press Page Up. In half a minute the name Superscript II and three questions come.",
-          "The answers are filled in already. Press Enter three times, and count to three before each.",
-          "Type your letter. Enter ends a paragraph."
+          "Hold {Shift} and press {Page Up}. In half a minute the name Superscript II and three questions come.",
+          "The answers are filled in already. Press {Enter} three times, and count to three before each.",
+          "Type your letter. {Enter} ends a paragraph."
         ] },
         { "done": "Your words stand under a bright line that begins with EDIT." }
       ]

@@ -14,7 +14,7 @@
         {
           "steps": [
             "Click the notebook, the pad of lined paper on the desk.",
-            "Type Hello.",
+            "Type `Hello`.",
             "Click the small desk at the bottom left of the window to go back."
           ]
         },
@@ -22,7 +22,7 @@
           "done": "The notebook keeps your words. Click it again to see them."
         },
         {
-          "note": "Stuck? Click the small desk at the bottom left of the window. Is the window gone? Click Magic Cap at the very bottom of the screen."
+          "note": "Stuck? Click the small desk at the bottom left of the window. Is the window gone? Click {Magic Cap} at the very bottom of the screen."
         }
       ]
     },
@@ -36,7 +36,7 @@
           "steps": [
             "Click the notebook on the desk.",
             "Click the rubber stamp at the bottom, second from the left. The window Stamps opens.",
-            "In that window click ANIMATIONS, at the right.",
+            "In that window click {ANIMATIONS}, at the right.",
             "Click the lemon."
           ]
         },
@@ -72,9 +72,9 @@
         {
           "steps": [
             "Click the postcard with a pen on the desk.",
-            "In the list click HP Printer, then the button accept.",
+            "In the list click {HP Printer}, then the button {accept}.",
             "Click below Dear HP Printer, and write your message.",
-            "Click send at the top right."
+            "Click {send} at the top right."
           ]
         },
         {

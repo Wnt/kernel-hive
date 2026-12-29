@@ -13,8 +13,8 @@
         },
         {
           "steps": [
-            "Click Start at the bottom left. A menu opens.",
-            "Click Games, then Xeyes in the second menu.",
+            "Click {Start} at the bottom left. A menu opens.",
+            "Click {Games}, then {Xeyes} in the second menu.",
             "Move the mouse about."
           ]
         },
@@ -22,7 +22,7 @@
           "done": "Two large eyes open and follow the mouse."
         },
         {
-          "note": "Stuck? The X at the top right of a window closes it. Leave the dark blue window open: page 2 needs it. Esc closes an open menu."
+          "note": "Stuck? The X at the top right of a window closes it. Leave the dark blue window open: it is the chat. {Esc} closes an open menu."
         }
       ]
     },
@@ -30,21 +30,21 @@
       "heading": "Chat with HiveBot",
       "blocks": [
         {
-          "p": "HiveBot is the museum's chat robot. The dark blue window ICQ is a chat line to it. Old lines may stand there. If covered, click ICQ at the bottom."
+          "p": "HiveBot is the museum's chat robot. The dark blue window ICQ is a chat line to it. Old lines may stand there. If covered, click {ICQ} at the bottom."
         },
         {
           "steps": [
             "Click inside the dark blue window.",
-            "Type msg HiveBot and press Enter. The window asks msg>.",
-            "Type Hello, who are you? and press Enter.",
-            "Type a full stop, the . key, and press Enter. That sends the message."
+            "Type `msg HiveBot` and press {Enter}. The window asks msg>.",
+            "Type `Hello, who are you?` and press {Enter}.",
+            "Type a full stop, the {.} key, and press {Enter}. That sends the message."
           ]
         },
         {
           "done": "Message sent to HiveBot! appears, and an answer follows in a few seconds."
         },
         {
-          "note": "A slip in the first line? Press Enter and begin again. Later slips go along with the message, for Backspace does not work here."
+          "note": "A slip in the first line? Press {Enter} and begin again. Later slips go along with the message, for {Backspace} does not work here."
         }
       ]
     },
@@ -56,8 +56,8 @@
         },
         {
           "steps": [
-            "Click xpaint. A window with small tool pictures opens.",
-            "Press on File in that window and hold. Let go on the first line of its menu.",
+            "Click {xpaint}. A window with small tool pictures opens.",
+            "Press on {File} in that window and hold. Let go on the first line of its menu.",
             "A white sheet opens. Below it, at the left, click a colour.",
             "Hold the mouse button and draw slowly on the sheet."
           ]
@@ -78,16 +78,16 @@
         },
         {
           "steps": [
-            "Click xedit. A white window opens.",
+            "Click {xedit}. A white window opens.",
             "Click in the large white part of it, below the line that says no file yet.",
-            "Type what you like. Enter begins a new line."
+            "Type what you like. {Enter} begins a new line."
           ]
         },
         {
           "done": "Your words stand in the window."
         },
         {
-          "note": "Backspace takes back a letter. The X at the top right closes the window."
+          "note": "{Backspace} takes back a letter. The X at the top right closes the window."
         }
       ]
     },
@@ -100,10 +100,10 @@
         },
         {
           "steps": [
-            "Click Start, then Fax. A window opens.",
-            "It shows a list of names with numbers. Type 1, for HP Printer, and press Enter.",
-            "Type your letter. Press Enter after each line. The next step begins the call.",
-            "On a line of its own type a full stop, the . key, and press Enter."
+            "Click {Start}, then {Fax}. A window opens.",
+            "It shows a list of names with numbers. Type `1`, for HP Printer, and press {Enter}.",
+            "Type your letter. Press {Enter} after each line. The next step begins the call.",
+            "On a line of its own type a full stop, the {.} key, and press {Enter}."
           ]
         },
         {

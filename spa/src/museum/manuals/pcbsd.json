@@ -13,15 +13,15 @@
         },
         {
           "steps": [
-            "Click the button HiveBot in the bar at the bottom. The chat comes to the front.",
-            "Click the lower white box. Type Hello, who are you? and press Enter."
+            "Click the button {HiveBot} in the bar at the bottom. The chat comes to the front.",
+            "Click the lower white box. Type `Hello, who are you?` and press {Enter}."
           ]
         },
         {
           "done": "Your line stands in the chat, and some seconds later HiveBot answers."
         },
         {
-          "note": "Stuck? If the window says Offline, wait half a minute and try again. The X at the top right closes other windows; if asked to save, click Discard."
+          "note": "Stuck? If the window says Offline, wait half a minute and try again. The X at the top right closes other windows; if asked to save, click {Discard}."
         }
       ]
     },
@@ -33,9 +33,9 @@
         },
         {
           "steps": [
-            "Double-click KWrite. Wait until its window opens, and type your letter.",
+            "Double-click {KWrite}. Wait until its window opens, and type your letter.",
             "Click the small printer in the row of pictures at the top of that window.",
-            "The window Print opens. The name hpm477 stands in it already. Click Print."
+            "The window Print opens. The name hpm477 stands in it already. Click {Print}."
           ]
         },
         {
@@ -51,7 +51,7 @@
         },
         {
           "steps": [
-            "Double-click KolourPaint, the brush. Some seconds later its window opens.",
+            "Double-click {KolourPaint}, the brush. Some seconds later its window opens.",
             "Click a dark colour among the small squares under the white sheet.",
             "Hold the left mouse button down on the white sheet and move the mouse."
           ]
@@ -70,10 +70,10 @@
         },
         {
           "steps": [
-            "Double-click Fax on the left of the desktop.",
-            "Click the button Tel number: in the new window. A list of names opens.",
-            "Click HP Printer, then OK. The number 555-0150 stands in the window.",
-            "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
+            "Double-click {Fax} on the left of the desktop.",
+            "Click the button {Tel number:} in the new window. A list of names opens.",
+            "Click {HP Printer}, then {OK}. The number 555-0150 stands in the window.",
+            "Click {Send fax}, and wait about a minute. Lines of text tell how the call goes."
           ]
         },
         {

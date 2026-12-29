@@ -227,6 +227,7 @@ emit helenos \
 #   state.qcow2 (virtio) holds the golden snapshot; conditional -loadvm golden.
 # POINTER=abs (Pattern A): KolibriOS's native USB HID stack consumes usb-tablet
 # absolute coordinates 1:1; golden re-baked 2026-07-13 with the tablet present.
+# NETWORK: retronet tap kolibriosrn0, 10.99.0.4 by DHCP (docs/lab/retronet/STATION-kolibrios.md).
 emit kolibrios \
   --tile kolibrios --vmid 97 --udp 54097 --pointer abs --audio on --fps 30 \
   --launcher-file "$T/kolibrios/qemu-streamhost.sh" --env-append-file \

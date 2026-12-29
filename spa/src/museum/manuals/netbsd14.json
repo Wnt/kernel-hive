@@ -14,7 +14,7 @@
         {
           "steps": [
             "Move the mouse into the window ICQ at the bottom left, and click.",
-            "Type the line below and press Enter."
+            "Type the line below and press {Enter}."
           ]
         },
         {
@@ -38,10 +38,10 @@
         },
         {
           "steps": [
-            "Click the title bar NetBSD 1.4.1. The window lies on top.",
-            "Move the pointer into the white part. Type the line below and press Enter.",
-            "The game begins. J moves a piece left, L right, K turns it, Space drops it.",
-            "Press Q to stop, then Enter to see the scores."
+            "Click the title bar {NetBSD 1.4.1}. The window lies on top.",
+            "Move the pointer into the white part. Type the line below and press {Enter}.",
+            "The game begins. {J} moves a piece left, {L} right, {K} turns it, {Space} drops it.",
+            "Press {Q} to stop, then {Enter} to see the scores."
           ]
         },
         {
@@ -62,16 +62,16 @@
         },
         {
           "steps": [
-            "Click in the window. Type linux, or another word, and press Enter. A list of pages comes.",
-            "Press the Down arrow twice. The highlight goes to the first title in the list.",
-            "Press Enter."
+            "Click in the window. Type `linux`, or another word, and press {Enter}. A list of pages comes.",
+            "Press the {Down arrow} twice. The highlight goes to the first title in the list.",
+            "Press {Enter}."
           ]
         },
         {
-          "done": "That page opens. The Left arrow brings the list back."
+          "done": "That page opens. The {Left arrow} brings the list back."
         },
         {
-          "note": "Space shows the next part of a long page."
+          "note": "{Space} shows the next part of a long page."
         }
       ]
     },
@@ -83,9 +83,9 @@
         },
         {
           "steps": [
-            "Click the title bar xedit. The window lies on top.",
+            "Click the title bar {xedit}. The window lies on top.",
             "Click in the empty lower half.",
-            "Type a few words. Press Enter for a new line."
+            "Type a few words. Press {Enter} for a new line."
           ]
         },
         {
@@ -102,10 +102,10 @@
         },
         {
           "steps": [
-            "Hold the left mouse button on the blue desktop. In the menu, move to Fax and let go.",
-            "Click Tel number: in the new window. A list of names opens.",
-            "Click HP Printer, then OK. The number 555-0150 stands in the window.",
-            "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
+            "Hold the left mouse button on the blue desktop. In the menu, move to {Fax} and let go.",
+            "Click {Tel number:} in the new window. A list of names opens.",
+            "Click {HP Printer}, then {OK}. The number 555-0150 stands in the window.",
+            "Click {Send fax}, and wait about a minute. Lines of text tell how the call goes."
           ]
         },
         {

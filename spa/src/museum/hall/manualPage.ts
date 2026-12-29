@@ -1,9 +1,10 @@
 // The pages of the paper guides that lie beside machines with nothing but a
 // prompt, or with a desktop unlike today's. A guide is ../manuals/<station>.json.
+import { KEYS, box, mono, plain, writeMarked } from './marked';
 import { INK, SOFT, font, sheet, write } from './paper';
 
 /** One piece of a page; `task` heads a second thing on it, `done` is how one knows that it worked, `type` is
- *  what one types in, `keys` a key and what it does. docs/lab/PAPER-GUIDES.md says how to write them. */
+ *  what one types in, `keys` a key and what it does. Words have the marks of marked.ts. docs/lab/PAPER-GUIDES.md says how to write them. */
 type Block = { p: string } | { task: string } | { steps: string[] } | { done: string } | { type: string[] }
   | { keys: [key: string, does: string][] } | { note: string };
 /** A page with `line` tells of telephoning, which the copy of a machine that a stranger uses cannot do. */
@@ -13,8 +14,6 @@ export interface Manual { title: string; subtitle: string; pages: ManualPage[] }
 const [WIDE, HIGH, EDGE] = [1000, 1414, 76];
 const FOOT = HIGH - 64;
 const SIZES = [42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22];
-const KEYS = '#ece5d8';
-const mono = (size: number) => `600 ${size}px ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace`;
 
 /** A guide as one reads it who has a telephone line, or none. */
 export const forLine = (manual: Manual, line: boolean): Manual => (
@@ -22,20 +21,10 @@ export const forLine = (manual: Manual, line: boolean): Manual => (
 
 /** A page in plain words, for those who hear it. */
 export const wordsOf = ({ title }: Manual, { heading, blocks }: ManualPage) => [title, heading, ...blocks.flatMap((block) => {
-  if ('p' in block) return [block.p];
-  if ('note' in block) return [block.note];
-  if ('task' in block) return [block.task];
-  if ('done' in block) return [block.done];
-  if ('steps' in block) return block.steps;
-  return 'type' in block ? block.type : block.keys.map(([key, does]) => `${key}: ${does}`);
+  if ('type' in block) return block.type;
+  if ('keys' in block) return block.keys.map(([key, does]) => `${key}: ${plain(does)}`);
+  return Object.values(block as Record<string, string | string[]>).flat().map(plain);
 })].join('\n');
-
-function box(pen: CanvasRenderingContext2D, x: number, y: number, wide: number, high: number, color: string) {
-  pen.fillStyle = color;
-  pen.beginPath();
-  pen.roundRect(x, y, wide, high, 9);
-  pen.fill();
-}
 
 /** The number of a list's first step: a list goes on where only lines to type have come between. */
 export function firstStep(blocks: Block[], at: number): number {
@@ -47,7 +36,7 @@ export function firstStep(blocks: Block[], at: number): number {
 function put(pen: CanvasRenderingContext2D, block: Block, y: number, size: number, color: string, first: number): number {
   const width = WIDE - EDGE * 2;
   const text = (words: string, x: number, top: number, wide: number, ink = INK, weight = 500, by = 1) => (
-    write(pen, words, { x, y: top, width: wide, most: 99, weight, size: size * by, color: ink, leading: 1.36 }));
+    writeMarked(pen, words, { x, y: top, width: wide, weight, size: size * by, color: ink, leading: 1.36 }));
   if ('p' in block) return text(block.p, EDGE, y, width);
   if ('task' in block) return text(block.task, EDGE, y + size * 0.3, width, INK, 700, 1.15) - size * 0.2;
   if ('done' in block) {

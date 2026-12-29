@@ -9,7 +9,7 @@
         { "task": "Write in the notebook" },
         { "steps": [
           "Touch the notebook, the pad of lined paper on the desk.",
-          "Touch the small keyboard at the bottom of the screen, then type Hello on your own keyboard."
+          "Touch the small keyboard at the bottom of the screen, then type `Hello` on your own keyboard."
         ] },
         { "done": "Your words stand on the page." },
         { "note": "Stuck? Touch the small desk at the bottom left. It leads back. If drawn letter keys cover it, touch the small x at their bottom right first." }
@@ -22,7 +22,7 @@
         { "steps": [
           "Touch the notebook on the desk.",
           "Touch the rubber stamp at the bottom, second from the left. The window Stamps opens.",
-          "At the right of the window, touch the drawer ANIMATIONS.",
+          "At the right of the window, touch the drawer {ANIMATIONS}.",
           "Touch the lemon."
         ] },
         { "done": "The lemon stands on your page and never stops walking." }
@@ -46,9 +46,9 @@
         { "p": "Begin at the desk: touch the small desk at the bottom left." },
         { "steps": [
           "Touch the postcard with a pen on the desk. A list of names opens.",
-          "Touch the tab GHI at the right of the list, then HP Printer, then the button accept.",
+          "Touch the tab {GHI} at the right of the list, then {HP Printer}, then the button {accept}.",
           "Type your message on your own keyboard.",
-          "Touch send at the top right."
+          "Touch {send} at the top right."
         ] },
         { "done": "The box Sending fax goes away after half a minute. In a minute or two your card lies in the big printer in this room." }
       ]

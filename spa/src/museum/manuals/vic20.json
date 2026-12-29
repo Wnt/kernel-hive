@@ -5,57 +5,57 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Blue letters on white. READY. and the blinking square mean that the computer waits for an order: you type a line and press Enter, and it answers below. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "Blue letters on white. READY. and the blinking square mean that the computer waits for an order: you type a line and press {Enter}, and it answers below. Type letters without {Shift}, signs as on your own keyboard." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then READY. again." },
-        { "note": "Stuck? Hold Esc and press Page Up. The screen is empty again, and READY. stands at the top." }
+        { "note": "Stuck? Hold {Esc} and press {Page Up}. The screen is empty again, and READY. stands at the top." }
       ]
     },
     {
       "heading": "Turn off the lights",
       "blocks": [
-        { "p": "Letters without Shift come out as capitals." },
+        { "p": "Letters without {Shift} come out as capitals." },
         { "steps": [
-          "Hold Esc and press Page Up. READY. stands at the top.",
-          "Type the first line and press Enter. The screen turns black, the letters dark blue.",
-          "Type the second line and press Enter. It turns white again."
+          "Hold {Esc} and press {Page Up}. READY. stands at the top.",
+          "Type the first line and press {Enter}. The screen turns black, the letters dark blue.",
+          "Type the second line and press {Enter}. It turns white again."
         ] },
         { "type": [ "POKE 36879,8", "POKE 36879,27" ] },
         { "done": "The screen is white, with the pale blue border it began with." },
-        { "note": "Your letters are hard to see on black, so type the second line slowly. Lost? Hold Esc and press Page Up." }
+        { "note": "Your letters are hard to see on black, so type the second line slowly. Lost? Hold {Esc} and press {Page Up}." }
       ]
     },
     {
       "heading": "Play a note",
       "blocks": [
-        { "p": "Turn up the sound of your own phone or computer. Type letters without Shift." },
+        { "p": "Turn up the sound of your own phone or computer. Type letters without {Shift}." },
         { "steps": [
-          "Hold Esc and press Page Up. READY. stands at the top.",
-          "Type the first line and press Enter. You hear nothing yet.",
-          "Type the second line and press Enter. A note begins.",
-          "Type the second line again with 230 in place of 220, and press Enter.",
-          "Type the third line and press Enter. It is quiet again."
+          "Hold {Esc} and press {Page Up}. READY. stands at the top.",
+          "Type the first line and press {Enter}. You hear nothing yet.",
+          "Type the second line and press {Enter}. A note begins.",
+          "Type the second line again with 230 in place of 220, and press {Enter}.",
+          "Type the third line and press {Enter}. It is quiet again."
         ] },
         { "type": [ "POKE 36878,15", "POKE 36876,220", "POKE 36876,0" ] },
         { "done": "You heard two notes, the second one higher." },
-        { "note": "ERROR? Type the line again. Backspace rubs out a letter." }
+        { "note": "ERROR? Type the line again. {Backspace} rubs out a letter." }
       ]
     },
     {
       "heading": "Rain coloured balls",
       "blocks": [
-        { "p": "The computer keeps numbered lines, and answers when you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines, and answers when you type `RUN`. Type letters without {Shift}, signs as on your own keyboard." },
         { "steps": [
-          "Hold Esc and press Page Up. READY. stands at the top.",
-          "Type the six lines. A long one runs onto the next row: press Enter only at its end."
+          "Hold {Esc} and press {Page Up}. READY. stands at the top.",
+          "Type the six lines. A long one runs onto the next row: press {Enter} only at its end."
         ] },
         { "type": [ "10 PRINT CHR$(147)", "20 X=INT(RND(1)*506)", "30 POKE 7680+X,81", "40 POKE 38400+X,INT(RND(1)*8)", "50 GOTO 20", "RUN" ] },
         { "done": "Coloured balls fill the screen." },
         { "keys": [["Esc", "Stops them: BREAK and READY. appear"]] },
-        { "note": "ERROR IN and a number? Type the line with that number again, then RUN." }
+        { "note": "ERROR IN and a number? Type the line with that number again, then `RUN`." }
       ]
     },
     {
@@ -63,12 +63,12 @@
       "blocks": [
         { "p": "The cartridge in the machine holds a program for writing. Leave this page for last: we know no way back from there to READY." },
         { "steps": [
-          "Hold Esc and press Page Up. READY. stands at the top.",
-          "Type SYS 41000, the letters without Shift, and press Enter. READY. goes away.",
-          "Type your letter. Shift makes capitals here."
+          "Hold {Esc} and press {Page Up}. READY. stands at the top.",
+          "Type `SYS 41000`, the letters without {Shift}, and press {Enter}. READY. goes away.",
+          "Type your letter. {Shift} makes capitals here."
         ] },
         { "done": "Your words stand in the middle: the line you write is red, the ones before it are green." },
-        { "note": "ERROR after SYS 41000? Type it again. Backspace rubs out a letter." }
+        { "note": "ERROR after SYS 41000? Type it again. {Backspace} rubs out a letter." }
       ]
     }
   ]

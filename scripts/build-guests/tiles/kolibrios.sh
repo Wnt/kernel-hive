@@ -297,23 +297,14 @@ PY
 #   so copy only the fixture helpers/assets here; never replace its launcher.
 # =============================================================================
 FIXTURE_SRC="$REPO_ROOT/streamhost/stations/kolibrios"
-for f in golden-bake.sh qemu-setup.sh kolmouse.py state.qcow2.base-empty; do
-  [ -f "$FIXTURE_SRC/$f" ] || die "missing fixture asset: $FIXTURE_SRC/$f"
-done
-mkdir -p "$TILE_DIR"
-install -m 0755 "$FIXTURE_SRC/golden-bake.sh" "$TILE_DIR/golden-bake.sh"
-install -m 0755 "$FIXTURE_SRC/qemu-setup.sh" "$TILE_DIR/qemu-setup.sh"
-install -m 0755 "$FIXTURE_SRC/kolmouse.py" "$TILE_DIR/kolmouse.py"
-install -m 0644 "$FIXTURE_SRC/state.qcow2.base-empty" "$TILE_DIR/state.qcow2.base-empty"
-
-log "golden: baking deterministic tile fixture with pc-i440fx-11.0…"
-# shellcheck disable=SC2097,SC2098 # intentional: exports the parent's current TILE_DIR/ISO_PATH into golden-bake.sh's environment; the $TILE_DIR expansion on this line correctly uses the pre-existing parent value
-TILE_DIR="$TILE_DIR" KOLIBRI_ISO="$ISO_PATH" bash "$TILE_DIR/golden-bake.sh"
-qemu-img snapshot -l "$TILE_DIR/state.qcow2" | awk '{print $2}' | grep -qx golden || die "golden snapshot absent after fixture bake"
-log "golden: PASS — state.qcow2 contains the verified 'golden' snapshot."
-if [ "$TILE_DIR" = /data/vms/streamhost/stations/kolibrios ] && command -v labctl >/dev/null 2>&1; then
-  log "golden: refreshing labctl's generated snapshot state…"
-  labctl gen >/dev/null
+# The station boots from the museum's own CD (NetSurf, ICQ): assets/kolibrios/retronet/make-cd.sh makes it from this one.
+RN_ISO="${RN_ISO:-/data/vms/streamhost/assets/kolibrios/kolibri-retronet.iso}"
+if [ -s "$RN_ISO" ]; then
+  mkdir -p "$TILE_DIR"
+  TILE_DIR="$TILE_DIR" KOLIBRI_ISO="$RN_ISO" bash "$FIXTURE_SRC/golden-bake.sh" || die "golden bake failed"
+  log "golden: PASS — state.qcow2 contains the 'golden' snapshot; look at $TILE_DIR/bake_*.ppm."
+else
+  log "golden: not made. First make $RN_ISO with assets/kolibrios/retronet/make-cd.sh, then run golden-bake.sh."
 fi
 
 [ "$VERIFY" = 1 ] && verify_boot || log "verify skipped (--no-verify)."

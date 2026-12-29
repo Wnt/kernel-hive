@@ -13,16 +13,16 @@
         },
         {
           "steps": [
-            "As a round begins, hold D for a second. The ship turns.",
-            "Hold W for a second. Its engine pushes it the way it points.",
-            "Press S. A dot flies ahead of the ship: a torpedo."
+            "As a round begins, hold {D} for a second. The ship turns.",
+            "Hold {W} for a second. Its engine pushes it the way it points.",
+            "Press {S}. A dot flies ahead of the ship: a torpedo."
           ]
         },
         {
           "done": "The ship turns and moves, and each S sends a dot."
         },
         {
-          "note": "Stuck? Click the first tape in the blue rack, or press F1. The game begins anew."
+          "note": "Stuck? Click the first tape in the blue rack, or press {F1}. The game begins anew."
         }
       ]
     },
@@ -30,7 +30,7 @@
       "heading": "Play against somebody",
       "blocks": [
         {
-          "p": "Another tape is in? Click the first one, or press F1. Two can play. The ship that begins at the top is the Needle, the one below the Wedge."
+          "p": "Another tape is in? Click the first one, or press {F1}. Two can play. The ship that begins at the top is the Needle, the one below the Wedge."
         },
         {
           "keys": [
@@ -95,8 +95,8 @@
         {
           "steps": [
             "Click the second tape, Minskytron. Curves come and go.",
-            "Press the space bar for other curves.",
-            "Click the third tape, Snowflake. A crystal of moving dots comes. Press the space bar again."
+            "Press the {space bar} for other curves.",
+            "Click the third tape, Snowflake. A crystal of moving dots comes. Press the {space bar} again."
           ]
         },
         {
@@ -111,21 +111,21 @@
       "heading": "Stop the computer",
       "blocks": [
         {
-          "p": "The computer's switches are on its own console. The C key takes you there, and back to the screen."
+          "p": "The computer's switches are on its own console. The {C} key takes you there, and back to the screen."
         },
         {
           "steps": [
-            "Click the first tape, Spacewar!, or press F1. Then press C: the console comes into view.",
+            "Click the first tape, Spacewar!, or press {F1}. Then press {C}: the console comes into view.",
             "Under SENSE SWITCHES, click the switch numbered 6. The lamp above it lights.",
-            "Press C to return to the screen. The star in the middle is gone.",
-            "Press C, click the big lever STOP below, and press C again."
+            "Press {C} to return to the screen. The star in the middle is gone.",
+            "Press {C}, click the big lever STOP below, and press {C} again."
           ]
         },
         {
           "done": "The screen goes dark: only the running program kept the picture there."
         },
         {
-          "note": "To go on, press C, click CONTINUE, and press C. On a phone, the first tap zooms in on a switch, the second flips it."
+          "note": "To go on, press {C}, click {CONTINUE}, and press {C}. On a phone, the first tap zooms in on a switch, the second flips it."
         }
       ]
     },
@@ -134,18 +134,18 @@
       "blocks": [
         {
           "steps": [
-            "Click the fourth tape, or press F4. When the letter ends, it is your turn.",
-            "Type a and press Enter. It means: add lines.",
-            "Type greetings from 1961 without a slip, in small letters, and press Enter.",
-            "Press Backspace, which ends the adding. The paper shows nothing.",
-            "Type w and press Enter. It means: write."
+            "Click the fourth tape, or press {F4}. When the letter ends, it is your turn.",
+            "Type `a` and press {Enter}. It means: add lines.",
+            "Type `greetings from 1961` without a slip, in small letters, and press {Enter}.",
+            "Press {Backspace}, which ends the adding. The paper shows nothing.",
+            "Type `w` and press {Enter}. It means: write."
           ]
         },
         {
           "done": "The computer writes the whole letter again, with your line at its end."
         },
         {
-          "note": "A red X after your letters? The a of step 2 was missing: press Enter and go back to step 2. F1 to F4 change the tape."
+          "note": "A red X after your letters? The a of step 2 was missing: press {Enter} and go back to step 2. {F1} to {F4} change the tape."
         }
       ]
     }

@@ -8,12 +8,12 @@
         { "p": "A dark blue desktop with windows, and two eyes that follow the mouse. A window takes what you type while the mouse pointer is in it." },
         { "task": "Work out 7 times 5" },
         { "steps": [
-          "Click 7 on the calculator at the right.",
-          "Click * at the right edge of the calculator, then 5.",
-          "Click = in the bottom right corner."
+          "Click {7} on the calculator at the right.",
+          "Click * at the right edge of the calculator, then {5}.",
+          "Click {=} in the bottom right corner."
         ] },
         { "done": "The top line of the calculator says 35." },
-        { "note": "Stuck? A click on the strip with a window's name lays the window on top. Esc closes a menu. Backspace takes a wrong letter away." }
+        { "note": "Stuck? A click on the strip with a window's name lays the window on top. {Esc} closes a menu. {Backspace} takes a wrong letter away." }
       ]
     },
     {
@@ -22,7 +22,7 @@
         { "p": "The window xedit at the bottom is a sheet for text. Its lower half, under the strip that says Read - Write, is empty." },
         { "steps": [
           "Click in the empty lower half of the window.",
-          "Type a few words. Press Enter for a new line."
+          "Type a few words. Press {Enter} for a new line."
         ] },
         { "done": "Your words stand under the strip that says Read - Write." }
       ]
@@ -30,14 +30,14 @@
     {
       "heading": "Find the lost days of 1752",
       "blocks": [
-        { "p": "Begin at the large white window at the top left. Is another window on it? Click the strip that says root@openbsd." },
+        { "p": "Begin at the large white window at the top left. Is another window on it? Click the strip that says {root@openbsd}." },
         { "steps": [
           "Click in the window, beside openbsd#.",
-          "Type the line below. Mind the spaces. Then press Enter."
+          "Type the line below. Mind the spaces. Then press {Enter}."
         ] },
         { "type": ["cal 9 1752"] },
         { "done": "After the 2nd of September comes the 14th. Britain changed its calendar then, and eleven days never were." },
-        { "note": "Try the month you were born in. For May 1980 the line is: cal 5 1980" }
+        { "note": "Try the month you were born in. For May 1980 the line is: `cal 5 1980`" }
       ]
     },
     {
@@ -46,9 +46,9 @@
         { "p": "Begin on the empty blue desktop, between the eyes and the calculator." },
         { "steps": [
           "Click the empty blue. A menu opens.",
-          "Click bitmap in the menu. A window with a net of squares opens at the left.",
+          "Click {bitmap} in the menu. A window with a net of squares opens at the left.",
           "Click a few squares.",
-          "Click Filled Circle at the left. In the net, press the mouse button, move a little, let go."
+          "Click {Filled Circle} at the left. In the net, press the mouse button, move a little, let go."
         ] },
         { "done": "The squares you clicked are black, and a round spot stands where you pressed." },
         { "note": "Undo at the bottom left takes the last thing away." }
@@ -60,12 +60,12 @@
       "blocks": [
         { "p": "This computer has a telephone line to the museum's big printer. Begin on the empty blue desktop." },
         { "steps": [
-          "Click the empty blue between the eyes and the calculator. Click fax in the menu.",
-          "Move the mouse into the new window. Type 1, for HP Printer in its list, and press Enter.",
-          "Type a short letter here. Press Enter after each line.",
-          "On a new line type only a period, the . key, and press Enter. The call begins."
+          "Click the empty blue between the eyes and the calculator. Click {fax} in the menu.",
+          "Move the mouse into the new window. Type `1`, for HP Printer in its list, and press {Enter}.",
+          "Type a short letter here. Press {Enter} after each line.",
+          "On a new line type only a period, the {.} key, and press {Enter}. The call begins."
         ] },
-        { "done": "After about a minute the window says that the fax arrived, and the paper lies in the big printer. Press Enter to close the window." }
+        { "done": "After about a minute the window says that the fax arrived, and the paper lies in the big printer. Press {Enter} to close the window." }
       ]
     }
   ]
