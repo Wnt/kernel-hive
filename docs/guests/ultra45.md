@@ -3,8 +3,18 @@
 Solaris 10 6/06 (kernel patch 118833-17) with the Java Desktop System 3 (GNOME), for the 3D model of a Sun Ultra 45. Slot 246, UDP 54246, TCG.
 Open to visitors since 27 December 2026.
 
-**What the machine is not.** LEMU's `sun4u` is a Sun Ultra 5/10: one UltraSPARC-IIi at 360 MHz, OpenBoot 3.31, ATI Rage Pro, IDE disk. Solaris says
-`SUNW,Ultra-5_10`. The Ultra 45 had one or two UltraSPARC IIIi at 1.6 GHz. The poster and the start page say so.
+**What the machine is not.** QEMU's `sun4u` is a Sun Ultra 5/10: one UltraSPARC-IIi at 360 MHz, OpenBoot 3.31, ATI Rage Pro, IDE disk.
+The Ultra 45 had one or two UltraSPARC IIIi at 1.6 GHz. The poster and the start page say so, and so does `psrinfo -v`.
+
+**The name is the Ultra 45's.** `uname -i` and `prtconf` say `SUNW,A70` and `prtdiag` says *Sun Ultra 45 Workstation*, as on the real machine:
+
+- `nvramrc`, given with `-prom-env` in the launcher, renames the root node before the boot. It works at a cold start only, and a checkpoint keeps the
+  result. The NVRAM itself is not in a checkpoint: `eeprom` before `savevm` and a new process lose it.
+- Solaris looks for its modules under the platform's name. `/platform/SUNW,A70` is a copy of `SUNW,Ultra-5_10`, `/usr/platform/SUNW,A70` a link to it,
+  and Sun's own, for the real hardware, stand beside them as `SUNW,A70.orig`.
+
+**A real Ultra 45 in QEMU** was looked at in December 2026: QEMU knows the UltraSPARC IIIi as a processor only, without its PCI bridges and without a
+machine, and no download of the Ultra 45's OpenBoot was found. It would not be faster either, as the processor stays emulated.
 
 ## Emulator
 

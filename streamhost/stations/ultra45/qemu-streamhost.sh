@@ -5,7 +5,9 @@
 # LEMU build the checkpoint was made with, /opt/qemu-lemu-2:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. SPARC64 has no KVM: TCG only.
 # The machine it models is a Sun Ultra 5/10 (sun4u, UltraSPARC-IIi, OpenBoot 3.31),
-# not an Ultra 45; Solaris says SUNW,Ultra-5_10 (docs/guests/ultra45.md).
+# not an Ultra 45. The machine's name is all that is changed: NVRAMRC below renames the root node to that of the
+# Ultra 45, SUNW,A70, before Solaris starts. The processor stays what it is (docs/guests/ultra45.md).
+# It counts at a cold start only; the checkpoint has the name already.
 #
 # POINTER: a serial Sun mouse, relative on the wire. kh-ptr reads the hardware cursor of
 # the Rage Pro back and converges on the daemon's target, over artistptr/1. While its
@@ -33,12 +35,15 @@ LOADVM=""
 if "$L/bin/qemu-img" snapshot -l "$DISK" 2>/dev/null | grep -qw golden; then
   LOADVM="-loadvm golden -S"
 fi
+NVRAMRC='probe-all install-console suppress-banner dev / " SUNW,A70" encode-string " name" property'
+# OpenBoot computes banner-name at every reading until it is deleted.
+NVRAMRC+=' " banner-name" delete-property " Sun Ultra 45 Workstation" encode-string " banner-name" property device-end'
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
 nohup kh-emu-run ultra45 -- "$QEMU" -L "$L/share/qemu" \
   -name streamhost-ultra45 \
   -M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 768 \
-  -prom-env output-device=screen:r1280x1024x76 \
+  -prom-env output-device=screen:r1280x1024x76 -prom-env 'use-nvramrc?=true' -prom-env "nvramrc=$NVRAMRC" \
   -display dbus,p2p=on -audio none \
   -drive file=$DISK,if=none,id=hd,format=qcow2,cache=writeback,aio=threads -device ide-hd,drive=hd,bus=ide.0,unit=0 \
   -netdev tap,id=rn0,ifname=ultra45rn0,script=no,downscript=no \
