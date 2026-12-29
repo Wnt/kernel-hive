@@ -15,8 +15,8 @@ from machines import prius330j_layout as lay
 from machines import prius330j_units as units
 
 UX, UY, UZ = machine.UNIT
-STEPS = ["Take the cover off to the left", "Lift off the steel cover with the diskette drive", "Unplug the drives and take out the CD-ROM drive", "Take out the hard disk and its bracket",
-         "Take out the power supply", "Pull out the riser board", "Lift out the main board", "Take off the processor, the memory and the battery"]  # fmt: skip
+STEPS = ["Take the cover off to the left", "Lift off the steel cover with the diskette drive", "Unplug the drives and take out the CD-ROM drive", "Take out the power supply",
+         "Take out the hard disk and its bracket", "Pull out the riser board", "Lift out the main board", "Take off the processor, the memory and the battery"]  # fmt: skip
 LEADS = ["#e07a34", "#1c1c1e", "#1c1c1e", "#ce2222", "#ce2222", "#e0be28", "#1c1c1e", "#dedcd6", "#2a62b4", "#1c1c1e"]
 
 
@@ -107,22 +107,22 @@ def on_board(step, objs, board, target, to, first, sp, turn=None, thick=None):
     return out
 
 
-def flat(n, a, b):
-    """Flat cable that the player draws between two parts."""
+def flat(n, a, b, reach=(16, 16)):
+    """Flat cable that the player draws between two parts; `reach`: how far each end runs straight on."""
     ends = [op.end(p, (x + UX, y + UY, z + UZ), way, row) for p, (x, y, z), way, row in (a, b)]
     return {
         "wires": ["#b0482f", *["#b9b6b0", "#a9a6a0"] * (n // 2)][:n],
         "r": 0.45,
         "flat": True,
-        "reach": [16, 16],
+        "reach": list(reach),
         "a": ends[0],
         "b": ends[1],
     }
 
 
-def loose(wires, r, a, b):
+def loose(wires, r, a, b, reach):
     ends = [op.end(p, (x + UX, y + UY, z + UZ), way, row) for p, (x, y, z), way, row in (a, b)]
-    return {"wires": wires, "r": r, "a": ends[0], "b": ends[1]}
+    return {"wires": wires, "r": r, "reach": list(reach), "a": ends[0], "b": ends[1]}
 
 
 def free_rear(objs):
@@ -179,13 +179,18 @@ def open_kit(a, arts):
     make("drive_diskette", units.diskette(m, arts))
     add("drive_diskette", "Diskette drive", [], "3.5-inch, a slim one.", parent="panel_steel", **mid)
     plug = make("cable_diskette", units.ribbon_plug(m, arts, *lay.FLOPPY, 17, "bits_fdplug"))
-    add("cable_diskette", "Diskette drive cable", lay_down(2, plug, (-135, 205), sp=(0.5, 1), rest=18), "34 wires.")
+    add(
+        "cable_diskette",
+        "Diskette drive cable",
+        lay_down(2, plug, (-135, 205), sp=(0, 0.75), first=(0, 0, 0), rest=18),
+        "34 wires.",
+    )
 
     leads = make("cable_power", units.drive_leads(m, arts))
     add(
         "cable_power",
         "Drive power leads",
-        lay_down(3, leads, (-18, 128), sp=(0, 0.6), first=(0, 5, 0)),
+        lay_down(3, leads, (-18, 55), sp=(0, 0.6), first=(0, 5, 0)),
         "One plug each for the hard disk and the CD-ROM drive.",
     )
     cd = make("drive_cdrom", units.cdrom(m, arts), old["cd"])
@@ -196,37 +201,55 @@ def open_kit(a, arts):
         "24-speed. It is as flat as the drives of portable computers.",
         **mid,
     )
-    plug = make("cable_cdrom", units.ribbon_plug(m, arts, lay.IDE[0], lay.IDE[1][1], 20, "bits_cdplug"))
-    add("cable_cdrom", "CD-ROM cable", lay_down(3, plug, (-232, 48), sp=(0.0, 0.62)), "40 wires.")
+    plug = make("cable_cdrom", units.ribbon_plug(m, arts, *lay.IDE[1], 20, "bits_cdplug"))
+    add(
+        "cable_cdrom",
+        "CD-ROM cable",
+        lay_down(
+            3,
+            plug,
+            (-232, 48),
+            sp=(0.3, 1),
+            pull=(-110, 0, 0),
+            first=(0, 0, 0),
+            when=((0.32, 0.55), (0.36, 0.6), (0.66, 0.84)),
+        ),
+        "40 wires.",
+    )
 
+    power = make("cable_main", units.main_plug(m, arts))
+    add("cable_main", "Main power lead", lay_down(4, power, (62, 128), sp=(0.35, 1)), "Feeds the main board.")
+    psu = make("psu", units.supply(m, arts), old["psu"])
+    add(
+        "psu",
+        "Power supply",
+        lay_down(4, psu, (18, 235), sp=(0.35, 1), first=(0, -6, 0)),
+        "Holds the mains switch and the mains socket.",
+        **mid,
+    )
     frame = make("drive_cage", units.bracket(m, arts))
     add(
         "drive_cage",
         "Drive bracket",
-        lay_down(4, frame, (-355, -215), sp=(0, 0.7)),
+        lay_down(5, frame, (-355, -215), sp=(0, 0.7)),
         "Holds the hard disk behind the CD-ROM drive.",
     )
     disk = make("drive_disk", units.disk(m, arts))
     add(
         "drive_disk",
         "Hard disk",
-        lay_down(4, disk, (-194, -250), sp=(0.35, 1)),
+        lay_down(5, disk, (-194, -250), sp=(0.35, 1)),
         "6.4 GB. BeOS and Windows 98 were both on it.",
         **mid,
     )
-    plug = make("cable_disk", units.ribbon_plug(m, arts, lay.IDE[0], lay.IDE[1][0], 20, "bits_diskplug"))
-    add("cable_disk", "Hard disk cable", lay_down(4, plug, (-124, -152), sp=(0.1, 0.72)), "40 wires.")
-
-    power = make("cable_main", units.main_plug(m, arts))
-    add("cable_main", "Main power lead", lay_down(5, power, (62, 128), sp=(0, 0.45)), "Feeds the main board.")
-    psu = make("psu", units.supply(m, arts), old["psu"])
+    plug = make("cable_disk", units.ribbon_plug(m, arts, *lay.IDE[0], 20, "bits_diskplug"))
     add(
-        "psu",
-        "Power supply",
-        lay_down(5, psu, (18, 235), sp=(0.35, 1), first=(0, -12, 0)),
-        "Holds the mains switch and the mains socket.",
-        **mid,
+        "cable_disk",
+        "Hard disk cable",
+        lay_down(5, plug, (-122, -142), sp=(0.35, 1), pull=(-110, 0, 0), first=(0, 0, 0)),
+        "40 wires.",
     )
+
     card = make("board_riser", [boards.riser(m, arts)])
     add(
         "board_riser",
@@ -286,17 +309,18 @@ def open_kit(a, arts):
         **on,
     )
 
-    def top(h, up=12.8):
-        return boards.spot(lay.IDE[0], h, up)
+    def top(place, up=12.8):
+        return boards.spot(*place, up)
 
-    left, rear, along, tall = (-1, 0, 0), (0, 1, 0), (0, 1.27, 0), (0, 0, 1.27)
+    left, rear, front, along, tall = (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 1.27, 0), (0, 0, 1.27)
     zc = (units.HDD[4] + units.HDD[5]) / 2 - 5.5
+    # each way is chosen so that nothing is cut, closed or at any step
     cables = [
-        flat(40, ("cable_disk", top(lay.IDE[1][0]), left, along), ("drive_disk", (0, units.HDD[3] + 2, zc), rear, tall)),
-        flat(40, ("cable_cdrom", top(lay.IDE[1][1]), left, along), ("drive_cdrom", (-28, units.CD[3] + 8, units.CD[4] + 53), rear, tall)),
-        flat(34, ("cable_diskette", top(lay.FLOPPY[1]), left, along), ("drive_diskette", (-29.7, units.FDD[3] + 4.4, units.FDD[4] + 47), rear, tall)),
-        flat(26, ("cable_parallel", boards.spot(*lay.PARALLEL, 12.8), left, along), ("chassis", (27, 312, 257), (0, -1, 0), tall)),
-        loose(LEADS, 0.9, ("psu", (-14, 199, 184), (0, -1, 0), (0, 0, 2.2)), ("cable_main", boards.spot(*lay.POWER, 16), left, (0, 3.6, 0))),
-        loose(["#ce2222", "#1c1c1e", "#1c1c1e", "#e0be28"], 0.9, ("psu", (-14, 199, 198), (0, -1, 0), (0, 0, 2.2)), ("cable_power", (0, units.HP[1] + 6, units.HP[2] - 3), rear, (0, 0, 2.4))),
+        flat(40, ("cable_disk", top(lay.IDE[0]), left, along), ("drive_disk", (3, units.HDD[3] + 2.6, zc), rear, tall), (4, 7)),
+        flat(40, ("cable_cdrom", top(lay.IDE[1]), left, along), ("drive_cdrom", (-28, units.CD[3] + 8, units.CD[4] + 53), rear, tall), (86, 40)),
+        flat(34, ("cable_diskette", top(lay.FLOPPY), left, along), ("drive_diskette", (-29.7, units.FDD[3] + 4.6, units.FDD[4] + 47), rear, tall), (52, 6)),
+        flat(26, ("cable_parallel", top(lay.PARALLEL), left, along), ("chassis", (27, 312, 257), front, tall)),
+        loose(LEADS, 0.9, ("psu", (-8, 198.6, 167), front, (0, 0, 1.9)), ("cable_main", top(lay.POWER, 16.2), left, (0, 3.6, 0)), (5, 6)),
+        loose(["#ce2222", "#1c1c1e", "#1c1c1e", "#e0be28"], 0.9, ("psu", (-18, 198.4, 198), (-0.94, -0.34, 0), (0, 0, 2.2)), ("cable_power", (0, units.HP[1] + 6.2, units.HP[2] - 3), rear, (0, 0, 2.4)), (3, 5)),
     ]  # fmt: skip
     return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0), "cables": cables}

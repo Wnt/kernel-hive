@@ -105,7 +105,14 @@ class GuardFixture:
         }
 
     def env(self) -> dict[str, str]:
-        return {"CPG_STATIONS_ROOT": str(self.root)}
+        return {"CPG_STATIONS_ROOT": str(self.root), "CPG_VIEWERS": str(self.viewers("free faketile"))}
+
+    def viewers(self, says: str) -> Path:
+        """A kh-viewers that gives one answer."""
+        tool = Path(self.root).parent / "viewers"
+        tool.write_text(f"#!/bin/bash\necho '{says}'\n")
+        tool.chmod(0o755)
+        return tool
 
 
 class RollbackRefusesWithoutRecordedBackups(unittest.TestCase):
@@ -318,7 +325,7 @@ cpg_promote() { echo PROMOTED >> "$QLOG"; }
         self.sock = socket.socket(socket.AF_UNIX)
         self.sock.bind(str(self.fx.dir / "qmp.sock"))
         self.qlog = Path(self.tmp.name) / "qmp.log"
-        self.env = {"CPG_STATIONS_ROOT": str(self.fx.root), "QLOG": str(self.qlog)}
+        self.env = {**self.fx.env(), "QLOG": str(self.qlog)}
 
     def tearDown(self) -> None:
         self.sock.close()

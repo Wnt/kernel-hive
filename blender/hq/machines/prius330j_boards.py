@@ -118,8 +118,8 @@ def mainboard(m, arts):
     for q in lay.COILS:
         coil(k, *q)
     rear_bodies(k)
-    for h in lay.IDE[1]:
-        header(k, lay.IDE[0], h, 20, 58)
+    for a, h in lay.IDE:
+        header(k, a, h, 20, 58)
     header(k, *lay.FLOPPY, 17, 50)
     header(k, *lay.PARALLEL, 13, 40)
     a, h = lay.POWER

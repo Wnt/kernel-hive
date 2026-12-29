@@ -100,7 +100,8 @@ No picture of an opened 330J, or of its main board, was found. The inside follow
 | Sheet metal | blue-grey; steel cover with a long raised frame with round corners, an oval window, a short rib and hooks | DK3 | SCALED by eye, about 5 mm |
 | Side that comes off | the left one: the cover side of DK3 lies on that side of the drives | DK3, DR | read from the sister |
 | Diskette drive | on the steel cover, 12.6 mm thick | the slot is that close to the cover | place ESTIMATE |
-| Drive bracket | sheet between the two drives, two round holes | DK3 | shape ESTIMATE |
+| Drive bracket | sheet between the two drives, two round holes; it ends 46 mm before the rear of the hard disk, to leave room for the cables | DK3 | shape and length ESTIMATE |
+| Places of the cable headers on the board, ways of the cables, power supply out before the hard disk | chosen by us so that the cables keep clear of the parts around them | - | ESTIMATE |
 | CD-ROM drive | slim, one corner cut back, blank label | DK3 | SCALED; the drive of 1998 ESTIMATE |
 | Hard disk | 3.5-inch, blank label | DK3 (a corner of it is seen); 6.4 GB from PR | ESTIMATE |
 | Power supply | 151 x 135 x 117 mm, yellow warning field with its sign, black catch | DK3; the small print is left out | SCALED |

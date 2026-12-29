@@ -78,6 +78,12 @@ with a freshly started browser and no window yet clicked, `CPG_DIRTY_TEXT` and
 the `tab`/`esc` fallback both change **0 px** and the guard refuses — correctly,
 and without deleting anything.
 
+**Nobody may be using it.** `recapture`, `resume` and a confirmed `rollback` ask `kh-viewers`
+first and stop (exit 6, nothing changed) unless it says `free`; `recapture` asks again after
+the backup, which can take minutes. A clone is not asked about: its station dir and all its
+checkpoint disks lie below `/data/vms/sandbox`. `CPG_FORCE=1` goes past the question, and
+is for one case only: a station that is broken under its visitor.
+
 Knobs, all env: `CPG_LABEL` (default `golden`), `CPG_STAGING_LABEL` (default
 `cpg-staging`), `CPG_DIRTY_TEXT`, `CPG_SSIM_MIN` (default `0.999`), `CPG_IDLE_SECONDS`,
 `CPG_SETTLE`, `CPG_STATIONS_ROOT` (point it at a sandbox to exercise the guard on a
