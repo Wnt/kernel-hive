@@ -8,54 +8,54 @@
         { "p": "A list of words that the computer knows, each behind a % sign. BASIC starts the part that counts and draws." },
         { "task": "Let it count" },
         { "steps": [
-          "Turn Caps Lock on: all orders are in capitals. Type BASIC and press Enter.",
-          "Wait for MEMORY END ? and press Enter once more.",
-          "Type PRINT 2+2 and press Enter. The left arrow goes back over a wrong letter."
+          "Turn {Caps Lock} on: all orders are in capitals. Type `BASIC` and press {Enter}.",
+          "Wait for MEMORY END ? and press {Enter} once more.",
+          "Type `PRINT 2+2` and press {Enter}. The {left arrow} goes back over a wrong letter."
         ] },
         { "done": "The number 4 stands under your line." },
-        { "note": "Stuck? Hold Esc for a second. Then type BYE and press Enter: % comes back, and you begin at step 1 again." }
+        { "note": "Stuck? Hold {Esc} for a second. Then type `BYE` and press {Enter}: % comes back, and you begin at step 1 again." }
       ]
     },
     {
       "heading": "Draw coloured rings",
       "blocks": [
-        { "p": "Begin at the > of BASIC. At a %, type BASIC and press Enter, wait for MEMORY END ? and press Enter again." },
+        { "p": "Begin at the > of BASIC. At a %, type `BASIC` and press {Enter}, wait for MEMORY END ? and press {Enter} again." },
         { "steps": [
-          "Turn Caps Lock on. Type NEW and press Enter.",
-          "Type the lines below. Press Enter after each one."
+          "Turn {Caps Lock} on. Type `NEW` and press {Enter}.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["20 CLS", "30 FOR I=2 TO 7", "40 CIRCLE 160,128,I*18,I", "50 NEXT I", "RUN"] },
         { "done": "Six rings grow around each other, each in its own colour." },
-        { "note": "To clear the screen, type CLS and press Enter." }
+        { "note": "To clear the screen, type `CLS` and press {Enter}." }
       ]
     },
     {
       "heading": "Fill the screen with hello",
       "blocks": [
-        { "p": "Begin at the > of BASIC. At a %, type BASIC and press Enter, wait for MEMORY END ? and press Enter again." },
+        { "p": "Begin at the > of BASIC. At a %, type `BASIC` and press {Enter}, wait for MEMORY END ? and press {Enter} again." },
         { "steps": [
-          "Turn Caps Lock on. Type NEW and press Enter.",
-          "Type the lines below. Press Enter after each one.",
-          "When you have seen enough, hold Esc down for a second: > comes back."
+          "Turn {Caps Lock} on. Type `NEW` and press {Enter}.",
+          "Type the lines below. Press {Enter} after each one.",
+          "When you have seen enough, hold {Esc} down for a second: > comes back."
         ] },
         { "type": ["10 PRINT \"HELLO \";", "20 GOTO 10", "RUN"] },
-        { "done": "The word runs over the whole screen until you hold Esc." },
+        { "done": "The word runs over the whole screen until you hold {Esc}." },
         { "note": "Any word between the quotation marks will do. Your own name, for example." }
       ]
     },
     {
       "heading": "Draw a circle",
       "blocks": [
-        { "p": "A drawing program without a mouse. At a > type BYE and press Enter first, so that you see %." },
+        { "p": "A drawing program without a mouse. At a > type `BYE` and press {Enter} first, so that you see %." },
         { "steps": [
-          "Type PAINT in capitals and press Enter. When KC PLUS stands there, press Enter again.",
-          "Press F3 four times. In the pictures at the left the circle turns dark.",
-          "Press Enter. That is the middle.",
-          "Hold Shift and the right arrow for a second, then press Enter."
+          "Type `PAINT` in capitals and press {Enter}. When KC PLUS stands there, press {Enter} again.",
+          "Press {F3} four times. In the pictures at the left the circle turns dark.",
+          "Press {Enter}. That is the middle.",
+          "Hold {Shift} and the {right arrow} for a second, then press {Enter}."
         ] },
         { "done": "A circle stands on the grey paper." },
         { "keys": [["Shift + arrows", "Go to another place"]] },
-        { "note": "To leave, press F1, then Enter. Go to CAOS-Menu with the down arrow, and press Enter. The % sign comes back." }
+        { "note": "To leave, press {F1}, then {Enter}. Go to CAOS-Menu with the {down arrow}, and press {Enter}. The % sign comes back." }
       ]
     }
   ]

@@ -9,11 +9,11 @@
         { "task": "Make it go zap" },
         { "steps": [
           "Turn up your own sound.",
-          "Type ZAP and press Enter. Backspace rubs out a wrong letter.",
-          "Do the same with PING, then SHOOT, then EXPLODE."
+          "Type `ZAP` and press {Enter}. {Backspace} rubs out a wrong letter.",
+          "Do the same with `PING`, then `SHOOT`, then `EXPLODE`."
         ] },
         { "done": "You hear each noise, and Ready comes back." },
-        { "note": "Stuck? Hold Ctrl and press C, which stops a program. Then type TEXT:CLS and press Enter: the screen is empty." }
+        { "note": "Stuck? Hold {Ctrl} and press {C}, which stops a program. Then type `TEXT:CLS` and press {Enter}: the screen is empty." }
       ]
     },
     {
@@ -21,26 +21,26 @@
       "blocks": [
         { "p": "PAPER is the colour behind the letters, INK the colour of the letters." },
         { "steps": [
-          "Hold Ctrl and press C. Then type TEXT:CLS and press Enter.",
-          "Type the line below and press Enter.",
+          "Hold {Ctrl} and press {C}. Then type `TEXT:CLS` and press {Enter}.",
+          "Type the line below and press {Enter}.",
           "Type it again with two other numbers, from 0 to 7."
         ] },
         { "type": ["PAPER 4:INK 3"] },
         { "done": "With 4 and 3, yellow letters stand on blue." },
-        { "note": "The same number twice hides the letters. To have black on white again, type PAPER 7:INK 0 and press Enter." }
+        { "note": "The same number twice hides the letters. To have black on white again, type `PAPER 7:INK 0` and press {Enter}." }
       ]
     },
     {
       "heading": "Draw a sun",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN." },
+        { "p": "The computer keeps numbered lines until you type `RUN`." },
         { "steps": [
-          "Hold Ctrl and press C. Then type TEXT:CLS and press Enter.",
-          "Type the lines below. Press Enter after each one. A long one runs onto the next row."
+          "Hold {Ctrl} and press {C}. Then type `TEXT:CLS` and press {Enter}.",
+          "Type the lines below. Press {Enter} after each one. A long one runs onto the next row."
         ] },
         { "type": ["NEW", "10 HIRES:PAPER 0:INK 3", "20 FOR A=0 TO 6.2 STEP 0.1", "30 CURSET 120,100,3:DRAW 90*COS(A),90*SIN(A),1", "40 NEXT", "RUN"] },
-        { "done": "Yellow rays grow round one point. To leave the picture, type TEXT and press Enter." },
-        { "note": "ERROR IN and a number? Type TEXT, then the line with that number again, then RUN." }
+        { "done": "Yellow rays grow round one point. To leave the picture, type `TEXT` and press {Enter}." },
+        { "note": "ERROR IN and a number? Type `TEXT`, then the line with that number again, then `RUN`." }
       ]
     },
     {
@@ -48,10 +48,10 @@
       "blocks": [
         { "p": "Author, a program for writing, is on the cassette in the recorder. Do this page last: we found no way back from it." },
         { "steps": [
-          "Hold Ctrl and press C. Then type TEXT:CLS and press Enter.",
-          "Type CLOAD\"\" and press Enter. After about a minute and a half a list of choices comes.",
-          "Press W, for Write. The screen turns black. Press Y: there is no old text to lose.",
-          "Type your letter. Shift makes capitals here."
+          "Hold {Ctrl} and press {C}. Then type `TEXT:CLS` and press {Enter}.",
+          "Type `CLOAD\"\"` and press {Enter}. After about a minute and a half a list of choices comes.",
+          "Press {W}, for Write. The screen turns black. Press {Y}: there is no old text to lose.",
+          "Type your letter. {Shift} makes capitals here."
         ] },
         { "done": "Your words stand in white, under WRITE a new text." },
         { "keys": [["Esc", "Back to the list of choices"]] }

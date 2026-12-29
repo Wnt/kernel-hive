@@ -14,9 +14,9 @@
         {
           "steps": [
             "Click the white box to the right of the word login.",
-            "Type demo and press Enter.",
+            "Type `demo` and press {Enter}.",
             "Wait about a minute, until the window sxedit stands at the top right.",
-            "Click in its large white part and type Hello."
+            "Click in its large white part and type `Hello`."
           ]
         },
         {
@@ -31,11 +31,11 @@
       "heading": "Draw a picture",
       "blocks": [
         {
-          "p": "The window sxbitmap at the bottom right has a grid of small squares and eight tools beside it. Go in as demo first, as on the first page."
+          "p": "The window sxbitmap has a grid of squares, with tools beside it. A window asks your name? Click its white box, type `demo`, press {Enter}, wait a minute."
         },
         {
           "steps": [
-            "Click the strip with the name sxbitmap. The window comes to the front.",
+            "Click the strip with the name {sxbitmap}. The window comes to the front.",
             "Click the dark oval, the lowest tool on the left.",
             "Hold the mouse button in the grid, move down to the right, and let go."
           ]
@@ -52,13 +52,13 @@
       "heading": "Turn the calendar",
       "blocks": [
         {
-          "p": "The first page tells how to go in as demo. The calendar is in a menu, which stays open only while you hold the mouse button."
+          "p": "The menu stays open only while you hold the mouse button. A window asks your name? Click its white box, type `demo`, press {Enter}, wait a minute."
         },
         {
           "steps": [
-            "Press on Application in the window sxsession and hold. The menu opens.",
-            "Move down to Calendar and let go. A small calendar opens.",
-            "Click Mar, or another month that is not shown. If nothing changes, click once more.",
+            "Press on {Application} in the window sxsession and hold. The menu opens.",
+            "Move down to {Calendar} and let go. A small calendar opens.",
+            "Click {Mar}, or another month that is not shown. If nothing changes, click once more.",
             "Click the left one of the two years below the months. That goes one year back."
           ]
         },
@@ -74,12 +74,12 @@
       "heading": "See the disk as pictures",
       "blocks": [
         {
-          "p": "The first page tells how to go in as demo. The File Manager shows the disk as pictures of folders."
+          "p": "The File Manager shows the disk as pictures of folders. A window asks your name? Click its white box, type `demo`, press {Enter}, wait a minute."
         },
         {
           "steps": [
-            "Press on Application in the window sxsession and hold. The menu opens.",
-            "Move to File Manager, the first line, and let go."
+            "Press on {Application} in the window sxsession and hold. The menu opens.",
+            "Move to {File Manager}, the first line, and let go."
           ]
         },
         {

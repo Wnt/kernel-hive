@@ -5,42 +5,42 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A blue screen. READY. and a blinking square mean that the computer waits for an order: you type a line and press Enter, and it answers below. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "A blue screen. READY. and a blinking square mean that the computer waits for an order: you type a line and press {Enter}, and it answers below. Type letters without {Shift}, signs as on your own keyboard." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then READY. again." },
-        { "note": "Stuck? Hold Esc and press Page Up. The screen is empty again, and READY. stands at the top." }
+        { "note": "Stuck? Hold {Esc} and press {Page Up}. The screen is empty again, and READY. stands at the top." }
       ]
     },
     {
       "heading": "Change the colours",
       "blocks": [
-        { "p": "Type letters without Shift, signs as on your own keyboard." },
+        { "p": "Type letters without {Shift}, signs as on your own keyboard." },
         { "steps": [
-          "Hold Esc and press Page Up. READY. stands at the top.",
-          "Type the first line and press Enter. The border turns red.",
-          "Type the second line and press Enter. The middle of the screen turns black.",
+          "Hold {Esc} and press {Page Up}. READY. stands at the top.",
+          "Type the first line and press {Enter}. The border turns red.",
+          "Type the second line and press {Enter}. The middle of the screen turns black.",
           "Type a line again with another number from 0 to 15 at its end."
         ] },
         { "type": [ "POKE 53280,2", "POKE 53281,0" ] },
         { "done": "The screen has the colours you chose." },
-        { "note": "ERROR? Type the line again. Writing gone, or blue wanted again? Hold Esc and press Page Up." }
+        { "note": "ERROR? Type the line again. Writing gone, or blue wanted again? Hold {Esc} and press {Page Up}." }
       ]
     },
     {
       "heading": "Draw an endless maze",
       "blocks": [
-        { "p": "The computer keeps numbered lines, and answers when you type RUN. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines, and answers when you type `RUN`. Type letters without {Shift}, signs as on your own keyboard." },
         { "steps": [
-          "Hold Esc and press Page Up. READY. stands at the top.",
-          "Type the three lines below. Press Enter after each one."
+          "Hold {Esc} and press {Page Up}. READY. stands at the top.",
+          "Type the three lines below. Press {Enter} after each one."
         ] },
         { "type": [ "NEW", "10 PRINT CHR$(205.5+RND(1)); : GOTO 10", "RUN" ] },
         { "done": "A maze fills the screen and grows on and on." },
         { "keys": [["Esc", "Stops it: BREAK and READY. appear"]] },
-        { "note": "ERROR IN and a number? Type the line with that number again, then RUN." }
+        { "note": "ERROR IN and a number? Type the line with that number again, then `RUN`." }
       ]
     },
     {
@@ -48,14 +48,14 @@
       "blocks": [
         { "p": "The disk in the drive holds a program for writing. Do this page last: we found no way back from it." },
         { "steps": [
-          "Hold Esc and press Page Up. READY. stands at the top.",
-          "Type LOAD\"*\",8 without Shift for the letters and press Enter. Wait until READY. comes back.",
-          "Type RUN and press Enter. LOADING EASY SCRIPT stays for almost a minute.",
-          "EASY SCRIPT asks three questions and has answered them already. Press Enter three times.",
-          "Type your letter. Shift makes capitals here."
+          "Hold {Esc} and press {Page Up}. READY. stands at the top.",
+          "Type `LOAD\"*\",8` without {Shift} for the letters and press {Enter}. Wait until READY. comes back.",
+          "Type `RUN` and press {Enter}. LOADING EASY SCRIPT stays for almost a minute.",
+          "EASY SCRIPT asks three questions and has answered them already. Press {Enter} three times.",
+          "Type your letter. {Shift} makes capitals here."
         ] },
         { "done": "Your words stand on the grey screen, under EDIT :MODE." },
-        { "note": "ERROR after step 2 or 3? Type that line again. Backspace rubs out a letter." }
+        { "note": "ERROR after step 2 or 3? Type that line again. {Backspace} rubs out a letter." }
       ]
     }
   ]

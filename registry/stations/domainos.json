@@ -60,6 +60,7 @@
       "method": "mame-guestram-readloop",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "apollo-keyboard-mouse",
       "scale": 1.0,
       "offset": [

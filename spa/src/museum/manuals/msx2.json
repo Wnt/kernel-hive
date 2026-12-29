@@ -5,13 +5,13 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Ok and a white square mean that the computer waits. You type a line and press Enter, and it answers below." },
+        { "p": "Ok and a white square mean that the computer waits. You type a line and press {Enter}, and it answers below." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Backspace rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then Ok again." },
-        { "note": "Stuck? Press Enter. After a line with a mistake the computer says Syntax error, and then Ok: type the line once more." }
+        { "note": "Stuck? Press {Enter}. After a line with a mistake the computer says Syntax error, and then Ok: type the line once more." }
       ]
     },
     {
@@ -19,25 +19,25 @@
       "blocks": [
         { "p": "The first number is the colour of the letters, the second that of the screen, the third that of the border." },
         { "steps": [
-          "Type the line below and press Enter.",
+          "Type the line below and press {Enter}.",
           "Type it again with other numbers, from 2 to 14, in place of the 8s."
         ] },
         { "type": ["COLOR 15,8,8"] },
         { "done": "With 15,8,8 the whole screen is red." },
-        { "note": "COLOR 15,4,4 brings the blue back." }
+        { "note": "`COLOR 15,4,4` brings the blue back." }
       ]
     },
     {
       "heading": "Fill the screen with balls",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN. Type signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines until you type `RUN`. Type signs as on your own keyboard." },
         { "steps": [
-          "Type the lines below. Press Enter after each one."
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["NEW", "10 SCREEN 5:COLOR 15,1,1:CLS", "20 X=RND(1)*255:Y=RND(1)*190", "30 C=2+RND(1)*13", "40 CIRCLE(X,Y),20,C:PAINT(X,Y),C,C", "50 IF INKEY$=\"\" GOTO 20", "RUN"] },
         { "done": "Coloured balls cover the black screen, one after another." },
-        { "keys": [["Enter", "Stops the balls. Ok comes back"], ["COLOR 15,4,4", "With Enter: brings the blue back"]] },
-        { "note": "Does it say error in 40? Type line 40 again and press Enter, then RUN." }
+        { "keys": [["Enter", "Stops the balls. Ok comes back"], ["COLOR 15,4,4", "With {Enter}: brings the blue back"]] },
+        { "note": "Does it say error in 40? Type line 40 again and press {Enter}, then `RUN`." }
       ]
     },
     {
@@ -45,11 +45,11 @@
       "blocks": [
         { "p": "Do this page last: we found no way back to the other pages. The disk holds Compor, a program for writing." },
         { "steps": [
-          "Type the line below and press Enter. Wait about 20 seconds.",
+          "Type the line below and press {Enter}. Wait about 20 seconds.",
           "A ruler comes at the top of a black page. Type your letter below it."
         ] },
         { "type": ["RUN\"COMPOR.BAS\""] },
-        { "done": "Your words stand under the ruler. Enter begins a new line." }
+        { "done": "Your words stand under the ruler. {Enter} begins a new line." }
       ]
     }
   ]

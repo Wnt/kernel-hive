@@ -35,6 +35,7 @@ GENERATED = [
     "spa/src/data/posterIndex.ts",
     "spa/src/data/demoPrograms.ts",
     "spa/src/data/keyboards.ts",
+    "spa/src/data/threeButtonMice.ts",
     "spa/src/three/archetypeRegistry.ts",
     "streamhost/bring-up-all.sh",
     "streamhost/stations-manifest.sh",

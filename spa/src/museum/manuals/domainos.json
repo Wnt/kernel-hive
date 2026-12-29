@@ -9,27 +9,27 @@
         { "task": "Let the machine draw" },
         { "steps": [
           "Put the pointer beside that $.",
-          "Write the line below and press Enter.",
-          "A menu opens on the left. Click Pentagram."
+          "Write the line below and press {Enter}.",
+          "A menu opens on the left. Click {Pentagram}."
         ] },
         { "type": ["/usr/games/dmoire"] },
         { "done": "A star of lines moves across the screen." },
-        { "note": "Stuck? Or seen enough? Click Exit in the menu, then Confirm. The $ comes back." }
+        { "note": "Stuck? Or seen enough? Click {Exit} in the menu, then {Confirm}. The $ comes back." }
       ]
     },
     {
       "heading": "Solve the number puzzle",
       "blocks": [
-        { "p": "Begin at the $ of the green window. The drawing is on? Click Exit, then Confirm." },
+        { "p": "Begin at the $ of the green window. The drawing is on? Click {Exit}, then {Confirm}." },
         { "steps": [
-          "Write the line below and press Enter.",
-          "Fifteen yellow numbers appear in the top left corner. Click Mix above them.",
+          "Write the line below and press {Enter}.",
+          "Fifteen yellow numbers appear in the top left corner. Click {Mix} above them.",
           "Click a number beside the grey gap. It moves into the gap.",
           "Bring them back into order, 1 to 15."
         ] },
         { "type": ["/usr/games/puzzle"] },
         { "done": "The number beside the gap moves when you click it." },
-        { "note": "To leave, click Exit above the numbers." }
+        { "note": "To leave, click {Exit} above the numbers." }
       ]
     },
     {
@@ -37,20 +37,20 @@
       "blocks": [
         { "p": "The machine has its own manual, in windows. Begin at the $ of the green window." },
         { "steps": [
-          "Write the line below and press Enter."
+          "Write the line below and press {Enter}."
         ] },
         { "type": ["/com/help windows"] },
         { "done": "A new window opens and tells how windows work on this machine." },
-        { "note": "To close it, press F11. That is the Apollo's key Exit." }
+        { "note": "To close it, press {F11}. That is the Apollo's key Exit." }
       ]
     },
     {
       "heading": "Open a window of your own",
       "blocks": [
-        { "p": "The line Command: at the foot of the screen gives orders to the screen itself. The key F1 takes you there." },
+        { "p": "The line Command: at the foot of the screen gives orders to the screen itself. The key {F1} takes you there." },
         { "steps": [
-          "Press F1.",
-          "Write the line below and press Enter."
+          "Press {F1}.",
+          "Write the line below and press {Enter}."
         ] },
         { "type": ["cp /com/sh"] },
         { "done": "A new window with a $ opens, and you can write in it at once." }

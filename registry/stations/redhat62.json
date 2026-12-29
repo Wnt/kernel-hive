@@ -86,6 +86,7 @@
       "method": "x11-warp-absolute",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "guest XFree86 3.3.6 server (motion) + PS/2 (buttons)",
       "scale": 1.0,
       "offset": [
@@ -144,7 +145,7 @@
       "deviceSetId": "redhat62-cirrus-slirp-rntap",
       "launcher": "streamhost/stations/redhat62/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/redhat62/station.env.fixture",
-      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-6/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -166,7 +167,7 @@
         "-pidfile \"$T/qemu.pid\""
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-6/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

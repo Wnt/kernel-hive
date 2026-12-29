@@ -5,13 +5,13 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "White letters on black. > and a white square mean that the computer waits: you type a line and press Enter, and it answers below. All letters are capitals here. Type signs as on your own keyboard." },
+        { "p": "White letters on black. > and a white square mean that the computer waits: you type a line and press {Enter}, and it answers below. All letters are capitals here. Type signs as on your own keyboard." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. Wrong letter? Press Backspace, then type on from there."
+          "Type `PRINT 2+2` and press {Enter}. Wrong letter? Press {Backspace}, then type on from there."
         ] },
         { "done": "The number 4 stands under your line, and then > again." },
-        { "note": "Stuck? Hold Ctrl and press C, which stops a program. Then type TEXT and press Enter: you see letters again." }
+        { "note": "Stuck? Hold {Ctrl} and press {C}, which stops a program. Then type `TEXT` and press {Enter}: you see letters again." }
       ]
     },
     {
@@ -19,8 +19,8 @@
       "blocks": [
         { "p": "Type signs as on your own keyboard." },
         { "steps": [
-          "Hold Ctrl and press C. Then type TEXT and press Enter.",
-          "Type the line below and press Enter.",
+          "Hold {Ctrl} and press {C}. Then type `TEXT` and press {Enter}.",
+          "Type the line below and press {Enter}.",
           "Type it again and see what comes this time."
         ] },
         { "type": ["PRINT INT(RND(1)*6)+1"] },
@@ -31,15 +31,15 @@
     {
       "heading": "Fill the screen with hello",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN." },
+        { "p": "The computer keeps numbered lines until you type `RUN`." },
         { "steps": [
-          "Hold Ctrl and press C. Then type TEXT and press Enter.",
-          "Type the lines below. Press Enter after each one."
+          "Hold {Ctrl} and press {C}. Then type `TEXT` and press {Enter}.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["NEW", "10 PRINT \"HELLO TAIWAN \";", "20 GOTO 10", "RUN"] },
         { "done": "HELLO TAIWAN runs over the whole screen, for ever." },
         { "keys": [["Ctrl+C", "Stops it. > comes back"]] },
-        { "note": "Does it say ERROR IN 10? Type line 10 again and press Enter, then RUN." }
+        { "note": "Does it say ERROR IN 10? Type line 10 again and press {Enter}, then `RUN`." }
       ]
     },
     {
@@ -47,13 +47,13 @@
       "blocks": [
         { "p": "Type signs as on your own keyboard." },
         { "steps": [
-          "Hold Ctrl and press C. Type TEXT and press Enter. Type NEW and press Enter.",
-          "Type the lines below. Press Enter after each one."
+          "Hold {Ctrl} and press {C}. Type `TEXT` and press {Enter}. Type `NEW` and press {Enter}.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["10 HGR", "20 FOR X=0 TO 279 STEP 7", "30 HCOLOR=1+INT(RND(1)*7)", "40 HPLOT X,0 TO 279-X,159", "50 NEXT", "60 GOTO 20", "RUN"] },
         { "done": "Coloured lines make a fan, then change colour again and again, for ever." },
         { "keys": [["Ctrl+C", "Stops the lines"]] },
-        { "note": "No lines? Type TEXT and press Enter. Does it say ERROR IN 30? Type line 30 again, press Enter, then RUN." }
+        { "note": "No lines? Type `TEXT` and press {Enter}. Does it say ERROR IN 30? Type line 30 again, press {Enter}, then `RUN`." }
       ]
     }
   ]

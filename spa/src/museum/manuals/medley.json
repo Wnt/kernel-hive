@@ -9,11 +9,11 @@
         { "task": "Write something" },
         { "steps": [
           "Click in the middle of the window Letter, at the lower right.",
-          "Type Dear visitor on the keyboard."
+          "Type `Dear visitor` on the keyboard."
         ] },
         { "done": "Your words stand at the top of the window. A star comes before its name: * Letter." },
         { "keys": [["Backspace", "Takes a letter back"]] },
-        { "note": "Stuck? Hold Ctrl and press E, then click in the window you want." }
+        { "note": "Stuck? Hold {Ctrl} and press {E}, then click in the window you want." }
       ]
     },
     {
@@ -37,10 +37,10 @@
         { "p": "This machine speaks Lisp. In Lisp the sign comes first, then the numbers, and brackets go round it all." },
         { "steps": [
           "Click in the middle of the window Exec, at the top left.",
-          "Type (+ 40 2) with the spaces, and press Enter."
+          "Type `(+ 40 2)` with the spaces, and press {Enter}."
         ] },
         { "done": "The answer 42 stands on the next line." },
-        { "note": "No answer? A bracket is missing: type ) and press Enter. Undefined car of form? A typing slip: type the line again." }
+        { "note": "No answer? A bracket is missing: type `)` and press {Enter}. Undefined car of form? A typing slip: type the line again." }
       ]
     },
     {
@@ -49,12 +49,12 @@
         { "p": "You make a word, double, that doubles any number." },
         { "steps": [
           "Click in the middle of the window Exec, at the top left.",
-          "Type the first line and press Enter. The machine answers DOUBLE: it has learned the word.",
-          "Type the second line and press Enter."
+          "Type the first line and press {Enter}. The machine answers DOUBLE: it has learned the word.",
+          "Type the second line and press {Enter}."
         ] },
         { "type": ["(defun double (n) (* 2 n))", "(double 21)"] },
         { "done": "The answer 42 stands on the next line. Try (double 1000) as well." },
-        { "note": "No answer? A bracket is missing: type ) and press Enter. Undefined means a typing slip: type the line again." }
+        { "note": "No answer? A bracket is missing: type `)` and press {Enter}. Undefined means a typing slip: type the line again." }
       ]
     }
   ]

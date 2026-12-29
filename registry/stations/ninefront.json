@@ -86,6 +86,7 @@
       "method": "warpd-agent",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "ps2",
       "scale": 1.0,
       "offset": [

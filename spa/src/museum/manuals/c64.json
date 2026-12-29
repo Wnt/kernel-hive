@@ -8,11 +8,11 @@
         { "p": "A grey desk with an open window, Work Disk. Each small picture in it is a program. You open one with a double-click: two quick clicks. The machine is slow, so wait a few seconds after each step." },
         { "task": "Use the calculator" },
         { "steps": [
-          "Double-click the picture calculator.",
-          "Click 5, +, 2 and = on it."
+          "Double-click the picture {calculator}.",
+          "Click {5}, +, 2 and = on it."
         ] },
         { "done": "The calculator shows 7. The small button at its own top right corner puts it away." },
-        { "note": "Stuck? In a program that fills the screen, click file at the top left, then quit. The desk with Work Disk comes back." }
+        { "note": "Stuck? In a program that fills the screen, click {file} at the top left, then {quit}. The desk with Work Disk comes back." }
       ]
     },
     {
@@ -20,13 +20,13 @@
       "blocks": [
         { "p": "Start from the desk with the window Work Disk." },
         { "steps": [
-          "Double-click GEOWRITE. Wait about half a minute, until a box says Please Select Option.",
-          "Click Create, type a name of your own and press Enter. Wait for the white page.",
+          "Double-click {GEOWRITE}. Wait about half a minute, until a box says Please Select Option.",
+          "Click {Create}, type a name of your own and press {Enter}. Wait for the white page.",
           "Type your letter.",
-          "Click file at the top left, then print. In the box Print... click OK."
+          "Click {file} at the top left, then {print}. In the box Print... click {OK}."
         ] },
         { "done": "The printer beside the machine, the MPS-803, prints your letter. That takes about half a minute." },
-        { "note": "Back to the desk: click file, then quit." }
+        { "note": "Back to the desk: click {file}, then {quit}." }
       ]
     },
     {
@@ -34,13 +34,13 @@
       "blocks": [
         { "p": "Start from the desk with the window Work Disk." },
         { "steps": [
-          "Double-click GEOPAINT. Wait about half a minute, until a box says Please Select Option.",
-          "Click Create, type a new name and press Enter. Wait for the white sheet.",
+          "Double-click {GEOPAINT}. Wait about half a minute, until a box says Please Select Option.",
+          "Click {Create}, type a new name and press {Enter}. Wait for the white sheet.",
           "Click once on the sheet, then move the mouse slowly, no button held: a line follows it.",
           "Click again to end the line."
         ] },
         { "done": "Your line stays on the sheet." },
-        { "note": "Back to the desk: click file at the top left, then quit." }
+        { "note": "Back to the desk: click {file} at the top left, then {quit}." }
       ]
     }
   ]

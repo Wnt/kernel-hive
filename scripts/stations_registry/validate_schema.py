@@ -114,6 +114,9 @@ def validate_schema_shape(rows: list[dict[str, Any]], errors: list[str]) -> None
                     fail(errors, row, f"streamhost entry missing {key}")
             if stream.get("pointer", {}).get("transport") not in pointers:
                 fail(errors, row, "invalid pointer transport")
+            three = stream.get("pointer", {}).get("threeButton")
+            if three is not None and (three is not True or not stream["pointer"].get("present")):
+                fail(errors, row, "stream.pointer.threeButton is true or absent, and needs a pointer that is present")
             runtime = row.get("runtime", {})
             # x11 stations are the non-QEMU streamhost runtime (issue #20 / IRIX):
             # an Xvfb+emulator captured via SH_CAPTURE=x11. They carry a

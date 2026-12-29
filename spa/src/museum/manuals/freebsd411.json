@@ -13,15 +13,15 @@
         },
         {
           "steps": [
-            "Click KWrite, the blue book at the top. Wait until its window opens.",
-            "Type Hello on the keyboard."
+            "Click {KWrite}, the blue book at the top. Wait until its window opens.",
+            "Type `Hello` on the keyboard."
           ]
         },
         {
           "done": "Hello stands at the top of the new window KWrite."
         },
         {
-          "note": "Stuck? The X at the top right of a window closes it. Click Discard if it asks Do you want to save it? Esc closes a menu."
+          "note": "Stuck? The X at the top right of a window closes it. Click {Discard} if it asks Do you want to save it? {Esc} closes a menu."
         }
       ]
     },
@@ -29,11 +29,11 @@
       "heading": "Draw a picture",
       "blocks": [
         {
-          "p": "Begin at the pictures at the top of the desktop. If a window covers them, close it with the X at its top right. Save it? Click Discard."
+          "p": "Begin at the pictures at the top of the desktop. If a window covers them, close it with the X at its top right. Save it? Click {Discard}."
         },
         {
           "steps": [
-            "Click KolourPaint, the palette. Some seconds later its window opens.",
+            "Click {KolourPaint}, the palette. Some seconds later its window opens.",
             "Click a dark colour among the small squares under the white sheet.",
             "Hold the left mouse button down on the white sheet and move the mouse."
           ]
@@ -47,13 +47,13 @@
       "heading": "Search the old web",
       "blocks": [
         {
-          "p": "Begin at the pictures on the left. If a window covers them, close it with the X at its top right. Save it? Click Discard."
+          "p": "Begin at the pictures on the left. If a window covers them, close it with the X at its top right. Save it? Click {Discard}."
         },
         {
           "steps": [
-            "Click Web, the globe on the left. The page AltaVista opens after some seconds.",
-            "Click the white box beside Search, type games, and press Enter.",
-            "If it asks Are you sure you wish to continue? click Send Unencrypted.",
+            "Click {Web}, the globe on the left. The page AltaVista opens after some seconds.",
+            "Click the white box beside Search, type `games`, and press {Enter}.",
+            "If it asks Are you sure you wish to continue? click {Send Unencrypted}.",
             "A list of pages comes. Click one of the blue underlined titles."
           ]
         },
@@ -70,7 +70,7 @@
         },
         {
           "steps": [
-            "Click the K. A menu opens. Click Games, then Card Games, then Patience Card Game.",
+            "Click the {K}. A menu opens. Click {Games}, then {Card Games}, then {Patience Card Game}.",
             "Hold the mouse button on a card and drag it onto one that is one higher, other colour.",
             "No card fits? Click the blue pack at the top left. It turns up a new card."
           ]
@@ -89,10 +89,10 @@
         },
         {
           "steps": [
-            "Click Fax at the top of the desktop. If a window covers it, close the window first.",
-            "Click the button Tel number: in the new window. A list of names opens.",
-            "Click HP Printer, then OK. The number 555-0150 stands in the window.",
-            "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
+            "Click {Fax} at the top of the desktop. If a window covers it, close the window first.",
+            "Click the button {Tel number:} in the new window. A list of names opens.",
+            "Click {HP Printer}, then {OK}. The number 555-0150 stands in the window.",
+            "Click {Send fax}, and wait about a minute. Lines of text tell how the call goes."
           ]
         },
         {

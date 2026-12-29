@@ -6,22 +6,22 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "A black screen that says Welcome to SCO XENIX. After the # you type orders to the computer in small letters. Press Enter after each."
+          "p": "A black screen that says Welcome to SCO XENIX. After the # you type orders to the computer in small letters. Press {Enter} after each."
         },
         {
           "task": "Write your name large"
         },
         {
           "steps": [
-            "Type banner, a space and a short name in capitals, such as banner ANNA.",
-            "Press Enter."
+            "Type `banner`, a space and a short name in capitals, such as `banner ANNA`.",
+            "Press {Enter}."
           ]
         },
         {
           "done": "Your name stands on the screen in very large letters."
         },
         {
-          "note": "Stuck? Press Delete (on a Mac fn and delete): that stops what is running, and # comes back."
+          "note": "Stuck? Press {Delete} (on a Mac {fn} and {delete}): that stops what is running, and # comes back."
         }
       ]
     },
@@ -33,9 +33,9 @@
         },
         {
           "steps": [
-            "Type the line below and press Enter. Its last sign is the minus key.",
-            "Each dot after word: is one letter. Type a small letter and press Enter.",
-            "To stop, press Delete (on a Mac fn and delete)."
+            "Type the line below and press {Enter}. Its last sign is the minus key.",
+            "Each dot after word: is one letter. Type a small letter and press {Enter}.",
+            "To stop, press {Delete} (on a Mac {fn} and {delete})."
           ]
         },
         {
@@ -56,17 +56,17 @@
         },
         {
           "steps": [
-            "Type vi letter.txt and press Enter. An empty page comes, with signs ~ at the left.",
-            "Press the letter i. Now you can write. Enter begins a new line.",
-            "Finished? Press Esc. Type :wq and press Enter.",
-            "Type cat letter.txt and press Enter."
+            "Type `vi letter.txt` and press {Enter}. An empty page comes, with signs ~ at the left.",
+            "Press the letter {i}. Now you can write. {Enter} begins a new line.",
+            "Finished? Press {Esc}. Type `:wq` and press {Enter}.",
+            "Type `cat letter.txt` and press {Enter}."
           ]
         },
         {
           "done": "Your letter appears on the screen."
         },
         {
-          "note": "Lost in it? Press Esc, type :q! and press Enter. The # comes back, and the letter is thrown away."
+          "note": "Lost in it? Press {Esc}, type `:q!` and press {Enter}. The # comes back, and the letter is thrown away."
         }
       ]
     },
@@ -78,10 +78,10 @@
         },
         {
           "steps": [
-            "Type the line below and press Enter. A coloured picture comes.",
-            "Press j nine times, down to a green bag. Then press h for a second bag.",
+            "Type the line below and press {Enter}. A coloured picture comes.",
+            "Press {j} nine times, down to a green bag. Then press {h} for a second bag.",
             "Go on: h is left, l right, j down and k up.",
-            "To stop, press q. At Play again? press Enter alone: # comes back."
+            "To stop, press {q}. At Play again? press {Enter} alone: # comes back."
           ]
         },
         {

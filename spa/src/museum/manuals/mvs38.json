@@ -5,42 +5,42 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A menu with a number or a letter before each line. Your typing appears after Option ===>, at the top. Nothing happens until you press Enter." },
+        { "p": "A menu with a number or a letter before each line. Your typing appears after Option ===>, at the top. Nothing happens until you press {Enter}." },
         { "task": "Ask the mainframe for the time" },
         { "steps": [
-          "Type 6 and press Enter.",
-          "On the new screen type TIME and press Enter. A red line gives time and date.",
-          "Press Enter once more to go on.",
-          "Press F3 to come back to the menu."
+          "Type `6` and press {Enter}.",
+          "On the new screen type `TIME` and press {Enter}. A red line gives time and date.",
+          "Press {Enter} once more to go on.",
+          "Press {F3} to come back to the menu."
         ] },
         { "done": "The menu stands there again." },
-        { "note": "Stuck? If no key works, press Esc. If the screen says READY, type ISPF and press Enter." }
+        { "note": "Stuck? If no key works, press {Esc}. If the screen says READY, type `ISPF` and press {Enter}." }
       ]
     },
     {
       "heading": "Make a data set",
       "blocks": [
-        { "p": "A file is called a data set here. This makes an empty one and looks it up. Begin at the menu. (Elsewhere? F3 leads back.)" },
+        { "p": "A file is called a data set here. This makes an empty one and looks it up. Begin at the menu. (Elsewhere? {F3} leads back.)" },
         { "steps": [
-          "Type 6 and press Enter.",
-          "Type the first line below and press Enter. At the bottom you read TSO Command Executed.",
-          "Type the second line and press Enter. Read the red answer."
+          "Type `6` and press {Enter}.",
+          "Type the first line below and press {Enter}. At the bottom you read TSO Command Executed.",
+          "Type the second line and press {Enter}. Read the red answer."
         ] },
         { "type": [
           "ALLOC DA(VISITOR.TEST) NEW CATALOG",
           "LISTDS VISITOR.TEST"
         ] },
         { "done": "In red stands HERC01.VISITOR.TEST, and below VOLUMES the name of its disk." },
-        { "note": "Afterwards press Enter at the three red stars. F3 then brings back the menu." }
+        { "note": "Afterwards press {Enter} at the three red stars. {F3} then brings back the menu." }
       ]
     },
     {
       "heading": "Run a job on paper",
       "blocks": [
-        { "p": "Large work was handed over as a job, and its answer came on paper. Begin at the menu. (Elsewhere? F3 leads back.)" },
+        { "p": "Large work was handed over as a job, and its answer came on paper. Begin at the menu. (Elsewhere? {F3} leads back.)" },
         { "steps": [
-          "Type 6 and press Enter.",
-          "Type the line below and press Enter. The mark ' stands at both ends of the name.",
+          "Type `6` and press {Enter}.",
+          "Type the line below and press {Enter}. The mark ' stands at both ends of the name.",
           "It says SUBMITTED. Step back, and go to the IBM 3211, the large printer in this room.",
           "Take the paper and turn its pages to the last."
         ] },
@@ -48,7 +48,7 @@
           "SUBMIT 'SYS2.JCLLIB(TESTRPG)'"
         ] },
         { "done": "HELLO, WORLD stands on the last page, after ten pages of the machine's own notes. The printing begins after some fifteen seconds." },
-        { "note": "To go back to the menu, press Enter until the stars are gone, then F3." }
+        { "note": "To go back to the menu, press {Enter} until the stars are gone, then {F3}." }
       ]
     }
   ]

@@ -6,22 +6,22 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "Grey lines. The last one is [/usr/root]# and a small blinking line: there you type orders to the computer. Press Enter after each, and read the answer."
+          "p": "Grey lines. The last one is [/usr/root]# and a small blinking line: there you type orders to the computer. Press {Enter} after each, and read the answer."
         },
         {
           "task": "Let it speak, and see its programs"
         },
         {
           "steps": [
-            "Type echo Hello, visitor and press Enter.",
-            "Type ls /usr/bin and press Enter. The / is the slash key."
+            "Type `echo Hello, visitor` and press {Enter}.",
+            "Type `ls /usr/bin` and press {Enter}. The / is the slash key."
           ]
         },
         {
           "done": "First it says your words back. Then it lists nearly all the programs it has: 27 of them."
         },
         {
-          "note": "Stuck? Hold Ctrl and press C. In the writing program press Esc, type :q! and press Enter. Then [/usr/root]# comes back."
+          "note": "Stuck? Hold {Ctrl} and press {C}. In the writing program press {Esc}, type `:q!` and press {Enter}. Then [/usr/root]# comes back."
         }
       ]
     },
@@ -33,17 +33,17 @@
         },
         {
           "steps": [
-            "Type vi /tmp/letter and press Enter. An empty page comes, with signs ~ at the left.",
-            "Press the letter i. Now you can write. Enter begins a new line.",
-            "Finished? Press Esc. Type :wq and press Enter.",
-            "Type cat /tmp/letter and press Enter."
+            "Type `vi /tmp/letter` and press {Enter}. An empty page comes, with signs ~ at the left.",
+            "Press the letter {i}. Now you can write. {Enter} begins a new line.",
+            "Finished? Press {Esc}. Type `:wq` and press {Enter}.",
+            "Type `cat /tmp/letter` and press {Enter}."
           ]
         },
         {
           "done": "Your letter appears on the screen."
         },
         {
-          "note": "In vi, Backspace takes a letter away, but it stays on the screen until you type over it."
+          "note": "In vi, {Backspace} takes a letter away, but it stays on the screen until you type over it."
         }
       ]
     },
@@ -55,7 +55,7 @@
         },
         {
           "steps": [
-            "Type the line below exactly, with its spaces, and press Enter."
+            "Type the line below exactly, with its spaces, and press {Enter}."
           ]
         },
         {
@@ -67,7 +67,7 @@
           "done": "Five lines come: 7, 14, 21, 28 and 35."
         },
         {
-          "note": "A line with > or an error came? Hold Ctrl and press C, and type it again."
+          "note": "A line with > or an error came? Hold {Ctrl} and press {C}, and type it again."
         }
       ]
     }

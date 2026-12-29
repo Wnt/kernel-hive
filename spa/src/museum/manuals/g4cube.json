@@ -8,7 +8,7 @@
         { "p": "A blue desk with a row of pictures along the bottom. Each is a program, and one click starts it. The window in the middle is not needed." },
         { "task": "Play a piece of music" },
         { "steps": [
-          "Click iTunes, the notes on a disc, second from the left in the row.",
+          "Click {iTunes}, the notes on a disc, second from the left in the row.",
           "Wait some 15 seconds for its silver window.",
           "Click the round button with the triangle, at its top left."
         ] },
@@ -19,7 +19,7 @@
     {
       "heading": "Turn the music into pictures",
       "blocks": [
-        { "p": "Page 1 tells how to play the music in iTunes. If it is over, click the round button again." },
+        { "p": "The music must play. If not, click {iTunes}, the notes on a disc in the bottom row, then the round button with the triangle." },
         { "steps": [
           "Click the button with a flower at the bottom of the iTunes window, the second from the right.",
           "Watch the lights for a while.",
@@ -48,7 +48,7 @@
         { "steps": [
           "Click the yellow slips of paper in the row at the bottom.",
           "Click the yellow note at the top left.",
-          "Type Come back tomorrow, or whatever the next visitor should read."
+          "Type `Come back tomorrow`, or whatever the next visitor should read."
         ] },
         { "done": "Your words stand on the yellow note." }
       ]

@@ -68,7 +68,7 @@
   "render": {
     "signalOrder": 15,
     "stationsManifestOrder": 7,
-    "stationsManifestPrelude": "\n# kolibrios (VMID 97) — LiveCD, usb-tablet, AC97. VERBATIM LAUNCHER:\n#   state.qcow2 (virtio) holds the golden snapshot; conditional -loadvm golden.\n# POINTER=abs (Pattern A): KolibriOS's native USB HID stack consumes usb-tablet\n# absolute coordinates 1:1; golden re-baked 2026-07-13 with the tablet present.\n",
+    "stationsManifestPrelude": "\n# kolibrios (VMID 97) — LiveCD, usb-tablet, AC97. VERBATIM LAUNCHER:\n#   state.qcow2 (virtio) holds the golden snapshot; conditional -loadvm golden.\n# POINTER=abs (Pattern A): KolibriOS's native USB HID stack consumes usb-tablet\n# absolute coordinates 1:1; golden re-baked 2026-07-13 with the tablet present.\n# NETWORK: retronet tap kolibriosrn0, 10.99.0.4 by DHCP (docs/lab/retronet/STATION-kolibrios.md).\n",
     "bringUpGroup": 1,
     "bindingOrder": 1,
     "bindingPrelude": "",
@@ -151,13 +151,13 @@
         "-enable-kvm -m 256 -smp 2",
         "-machine pc-i440fx-11.0 -cpu host",
         "-rtc base=localtime",
-        "-cdrom /data/gallery-guests/KolibriOS/kolibri.iso -boot d",
+        "-cdrom /data/vms/streamhost/assets/kolibrios/kolibri-retronet.iso -boot d",
         "-vga std",
         "-usb -device usb-tablet",
         "-drive file=\"$BASE/state.qcow2\",if=virtio,format=qcow2",
         "-display dbus,p2p=on,audiodev=snd0",
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0",
-        "-net nic -net user,restrict=on",
+        "-netdev tap,id=rn0,ifname=kolibriosrn0,script=no,downscript=no -device e1000,netdev=rn0,mac=\"$RN_KOLIBRIOS_MAC\"",
         "-qmp unix:\"$BASE/qmp.sock\",server=on,wait=off",
         "-pidfile \"$BASE/qemu.pid\""
       ],
@@ -174,13 +174,13 @@
           "-enable-kvm -m 256 -smp 2",
           "-machine pc-i440fx-11.0 -cpu host",
           "-rtc base=localtime",
-          "-cdrom /data/gallery-guests/KolibriOS/kolibri.iso -boot d",
+          "-cdrom /data/vms/streamhost/assets/kolibrios/kolibri-retronet.iso -boot d",
           "-vga std",
           "-usb -device usb-tablet",
           "-drive file=\"$BASE/state.qcow2\",if=virtio,format=qcow2",
           "-display dbus,p2p=on,audiodev=snd0",
           "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0",
-          "-net nic -net user,restrict=on",
+          "-netdev tap,id=rn0,ifname=kolibriosrn0,script=no,downscript=no -device e1000,netdev=rn0,mac=\"$RN_KOLIBRIOS_MAC\"",
           "-qmp unix:\"$BASE/qmp.sock\",server=on,wait=off",
           "-pidfile \"$BASE/qemu.pid\""
         ]
@@ -214,13 +214,25 @@
       "Fasm IDE",
       "Animage paint"
     ],
-    "periodBrowser": "WebView (HTMLv)",
+    "periodBrowser": "NetSurf 3.4",
     "iconicApps": [
-      "Fara (dungeon crawler)",
-      "MineSweeper",
-      "3D Cube demo"
+      "NetSurf",
+      "ICQ client for Kolibri",
+      "Tinypad"
     ],
-    "blurb": "Paint in Animage, write in Tinypad or play Snake, all on an operating system that needs only 12 MB of memory."
+    "blurb": "Browse the museum web in NetSurf, chat on ICQ or play Snake, all on an operating system that needs only 12 MB of memory."
+  },
+  "retronet": {
+    "planes": [
+      "web",
+      "icq"
+    ],
+    "address": "10.99.0.4",
+    "addressing": "dhcp",
+    "link": "tap kolibriosrn0 on vmbr-rn",
+    "guard": "KOLIBRIOSRN-IN",
+    "joined": "2026-12-29",
+    "doc": "docs/lab/retronet/STATION-kolibrios.md"
   },
   "emulator": {
     "family": "QEMU",

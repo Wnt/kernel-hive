@@ -6,22 +6,22 @@
       "heading": "What you see",
       "blocks": [
         {
-          "p": "Grey lines about the start of the computer. After the last #, a small line blinks: there you type orders to the computer, one in a line. Press Enter after each, and read the answer."
+          "p": "Grey lines about the start of the computer. After the last #, a small line blinks: there you type orders to the computer, one in a line. Press {Enter} after each, and read the answer."
         },
         {
           "task": "Write your name large"
         },
         {
           "steps": [
-            "Type banner, a space and a short name in capitals, such as banner ANNA.",
-            "Press Enter."
+            "Type `banner`, a space and a short name in capitals, such as `banner ANNA`.",
+            "Press {Enter}."
           ]
         },
         {
           "done": "Your name stands on the screen in very large letters."
         },
         {
-          "note": "Stuck? Press Delete (on a Mac fn and delete): that stops what is running, and # comes back."
+          "note": "Stuck? Press {Delete} (on a Mac {fn} and {delete}): that stops what is running, and # comes back."
         }
       ]
     },
@@ -33,11 +33,11 @@
         },
         {
           "steps": [
-            "Type mined letter.txt and press Enter. An empty screen comes.",
-            "Write your letter. Enter begins a new line.",
-            "Finished? Hold Ctrl and press X.",
-            "After Save? (y/n) press y. The letter is kept, and # comes back.",
-            "Type cat letter.txt and press Enter."
+            "Type `mined letter.txt` and press {Enter}. An empty screen comes.",
+            "Write your letter. {Enter} begins a new line.",
+            "Finished? Hold {Ctrl} and press {X}.",
+            "After Save? (y/n) press {y}. The letter is kept, and # comes back.",
+            "Type `cat letter.txt` and press {Enter}."
           ]
         },
         {
@@ -53,9 +53,9 @@
         },
         {
           "steps": [
-            "Type life and press Enter.",
+            "Type `life` and press {Enter}.",
             "Watch. Nobody plays: the cells go on by themselves.",
-            "To stop, press Delete (on a Mac fn and delete)."
+            "To stop, press {Delete} (on a Mac {fn} and {delete})."
           ]
         },
         {
@@ -71,10 +71,10 @@
         },
         {
           "steps": [
-            "Type the first two lines below, each with Enter. No answer comes yet.",
-            "Hold Ctrl and press D. The # comes back.",
-            "Type the third line and press Enter. Two warnings come. They do no harm.",
-            "When # is back, type the last line and press Enter."
+            "Type the first two lines below, each with {Enter}. No answer comes yet.",
+            "Hold {Ctrl} and press {D}. The # comes back.",
+            "Type the third line and press {Enter}. Two warnings come. They do no harm.",
+            "When # is back, type the last line and press {Enter}."
           ]
         },
         {

@@ -13,15 +13,15 @@
         },
         {
           "steps": [
-            "Type 2+2; and press Enter. The ; is the semicolon key.",
-            "Try your own sum. The * key means times: 7*5;"
+            "Type `2+2;` and press {Enter}. The ; is the semicolon key.",
+            "Try your own sum. The {*} key means times: `7*5;`"
           ]
         },
         {
           "done": "After ans= the answer stands twice, first in computer code. The last number is the answer as you know it."
         },
         {
-          "note": "Stuck? Hold Ctrl and Alt and press C: that stops what is running. Backspace takes a wrong sign away."
+          "note": "Stuck? Hold {Ctrl} and {Alt} and press {C}: that stops what is running. {Backspace} takes a wrong sign away."
         }
       ]
     },
@@ -33,7 +33,7 @@
         },
         {
           "steps": [
-            "Type the line below and press Enter."
+            "Type the line below and press {Enter}."
           ]
         },
         {
@@ -57,8 +57,8 @@
         },
         {
           "steps": [
-            "Press F7 four times (on some laptops Fn and F7).",
-            "Read the words. Then press Backspace until they are gone."
+            "Press {F7} four times (on some laptops {Fn} and {F7}).",
+            "Read the words. Then press {Backspace} until they are gone."
           ]
         },
         {
@@ -74,10 +74,10 @@
         },
         {
           "steps": [
-            "Type the three lines below exactly, capitals too, each with Enter.",
-            "A small window says OKAY. Press Space.",
-            "Press Space to flap, and hold it down to glide.",
-            "To stop, hold Ctrl and Alt and press C. The > comes back."
+            "Type the three lines below exactly, capitals too, each with {Enter}.",
+            "A small window says OKAY. Press {Space}.",
+            "Press {Space} to flap, and hold it down to glide.",
+            "To stop, hold {Ctrl} and {Alt} and press {C}. The > comes back."
           ]
         },
         {

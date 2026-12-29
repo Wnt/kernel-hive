@@ -74,6 +74,7 @@
       "method": "qemu-usb-tablet",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "usb-tablet in captured Xorg bridge",
       "scale": 1.0,
       "offset": [

@@ -5,37 +5,37 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A grey screen with © 1982 Sinclair Research Ltd. Press Enter and a K appears. It means that the next key gives a whole word: one press on B writes BORDER. After that the keys give single letters." },
+        { "p": "A grey screen with © 1982 Sinclair Research Ltd. Press {Enter} and a K appears. It means that the next key gives a whole word: one press on {B} writes BORDER. After that the keys give single letters." },
         { "task": "Colour the border" },
         { "steps": [
-          "No K yet? Press Enter. Then press B once, then 2, then Enter."
+          "No K yet? Press {Enter}. Then press {B} once, then {2}, then {Enter}."
         ] },
         { "done": "The border around the screen is red, and 0 OK, 0:1 stands at the bottom." },
-        { "note": "Stuck? Hold the left Shift and press Space, which stops a program. Half a line at the bottom? Hold the left Shift and press 0 until it is gone." }
+        { "note": "Stuck? Hold the left {Shift} and press {Space}, which stops a program. Half a line at the bottom? Hold the left {Shift} and press {0} until it is gone." }
       ]
     },
     {
       "heading": "Make the border dance",
       "blocks": [
-        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold the left Shift and press Space first." },
+        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold the left {Shift} and press {Space} first." },
         { "steps": [
-          "Press A, then Enter: the old program is gone. Press Enter again, and the K appears.",
+          "Press {A}, then {Enter}: the old program is gone. Press {Enter} again, and the K appears.",
           "Press the keys in the table, row by row.",
-          "When all rows are typed, press R, which gives RUN, and Enter."
+          "When all rows are typed, press {R}, which gives RUN, and {Enter}."
         ] },
         { "keys": [["1 0 B 1 Enter", "10 BORDER 1"], ["2 0 B 2 Enter", "20 BORDER 2"], ["3 0 B 6 Enter", "30 BORDER 6"], ["4 0 G 1 0 Enter", "40 GO TO 10"]] },
         { "done": "Blue, red and yellow stripes dance around the screen." },
-        { "note": "No spaces between the keys. A slip? Hold the left Shift and press 0. To stop the stripes, hold the left Shift and press Space." }
+        { "note": "No spaces between the keys. A slip? Hold the left {Shift} and press {0}. To stop the stripes, hold the left {Shift} and press {Space}." }
       ]
     },
     {
       "heading": "Write a letter",
       "blocks": [
-        { "p": "The disk holds Tasword Two, a program for writing. Does a program still run? Hold the left Shift and press Space first." },
+        { "p": "The disk holds Tasword Two, a program for writing. Does a program still run? Hold the left {Shift} and press {Space} first." },
         { "steps": [
-          "Press A, then Enter: © 1982 Sinclair Research Ltd appears. Press R, then Enter: a list comes.",
-          "Press 1. After about twenty seconds a line with EDIT for Help stands at the bottom.",
-          "Type your letter. The left Shift makes capitals; the left Shift and 0 rub out."
+          "Press {A}, then {Enter}: © 1982 Sinclair Research Ltd appears. Press {R}, then {Enter}: a list comes.",
+          "Press {1}. After about twenty seconds a line with EDIT for Help stands at the bottom.",
+          "Type your letter. The left {Shift} makes capitals; the left {Shift} and 0 rub out."
         ] },
         { "done": "Your words stand at the top, in letters half as wide as before." },
         { "keys": [["Right Shift+A, then B, Enter", "Leaves Tasword: STOP statement appears"]] }
@@ -44,12 +44,12 @@
     {
       "heading": "Draw boxes and circles",
       "blocks": [
-        { "p": "The Artist draws. Do this page last: we found no way back from it. Does a program still run? Hold the left Shift and press Space first." },
+        { "p": "The Artist draws. Do this page last: we found no way back from it. Does a program still run? Hold the left {Shift} and press {Space} first." },
         { "steps": [
-          "Press A, then Enter: © 1982 Sinclair Research Ltd appears. Press R, then Enter: a list comes.",
-          "Press 2. After half a minute THE ARTIST and a cross appear. Press the right Shift once.",
-          "Hold T for two seconds, let go, then hold S. A small dot, the pen, leaves the cross.",
-          "Press 8 for a box between cross and pen. Press 7 for a circle around the cross."
+          "Press {A}, then {Enter}: © 1982 Sinclair Research Ltd appears. Press {R}, then {Enter}: a list comes.",
+          "Press {2}. After half a minute THE ARTIST and a cross appear. Press the right {Shift} once.",
+          "Hold {T} for two seconds, let go, then hold {S}. A small dot, the pen, leaves the cross.",
+          "Press {8} for a box between cross and pen. Press {7} for a circle around the cross."
         ] },
         { "done": "A box and a circle stand on the page." },
         { "keys": [["Q, S, R, T", "Move the pen up, down, left, right"], ["Space", "Brings the cross to the pen"]] }

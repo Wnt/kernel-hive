@@ -8,12 +8,12 @@
         { "p": "A list of programs, each with a number or a letter. Press that one key." },
         { "task": "Play Commander Keen" },
         { "steps": [
-          "Press 5. At the big title press the space bar, then Enter. A map opens.",
-          "Walk with the arrow keys, down a little, then right, onto the blue city.",
-          "Press Ctrl. You are inside, and now Ctrl jumps."
+          "Press {5}. At the big title press the {space bar}, then {Enter}. A map opens.",
+          "Walk with the {arrow keys}, down a little, then right, onto the blue city.",
+          "Press {Ctrl}. You are inside, and now {Ctrl} jumps."
         ] },
         { "done": "Go right and jump for the red lollipops." },
-        { "note": "Stuck? Press Esc, then D: the list comes back. On a Mac, let go of the arrow keys before Ctrl." }
+        { "note": "Stuck? Press {Esc}, then {D}: the list comes back. On a Mac, let go of the {arrow keys} before {Ctrl}." }
       ]
     },
     {
@@ -21,10 +21,10 @@
       "blocks": [
         { "p": "Begin at the list of programs." },
         { "steps": [
-          "Press 1 and wait for the title picture.",
-          "Press Esc, then Enter three times. You stand in a hall.",
-          "Walk and turn with the arrow keys. Ctrl shoots.",
-          "To leave, press Esc, then the Up arrow, then Enter, then Y."
+          "Press {1} and wait for the title picture.",
+          "Press {Esc}, then {Enter} three times. You stand in a hall.",
+          "Walk and turn with the {arrow keys}. {Ctrl} shoots.",
+          "To leave, press {Esc}, then the {Up arrow}, then {Enter}, then {Y}."
         ] },
         { "done": "The list of programs is back." }
       ]
@@ -34,10 +34,10 @@
       "blocks": [
         { "p": "Begin at the list of programs." },
         { "steps": [
-          "Press P. A white sheet opens.",
+          "Press {P}. A white sheet opens.",
           "Hold the left mouse button down and draw.",
           "Click a colour at the bottom right, and draw again.",
-          "To leave, hold Shift and press Q. It asks Save changes before quitting? Press N."
+          "To leave, hold {Shift} and press {Q}. It asks Save changes before quitting? Press {N}."
         ] },
         { "done": "The list of programs is back." }
       ]
@@ -47,9 +47,9 @@
       "blocks": [
         { "p": "Begin at the list of programs." },
         { "steps": [
-          "Press W. A blue page opens.",
-          "Type Dear museum, and go on as you like. Backspace takes away a wrong letter.",
-          "To leave, hold Alt and press F. Then press X, and N when it asks to save."
+          "Press {W}. A blue page opens.",
+          "Type `Dear museum`, and go on as you like. {Backspace} takes away a wrong letter.",
+          "To leave, hold {Alt} and press {F}. Then press {X}, and N when it asks to save."
         ] },
         { "done": "The list of programs is back." }
       ]
@@ -60,10 +60,10 @@
       "blocks": [
         { "p": "Begin at the list of programs." },
         { "steps": [
-          "Press F. A list of names comes. Press A, for HP Printer.",
-          "Type a short message. Press Enter at the end of each line.",
-          "Press F6 (on some laptops Fn and F6), then Enter. The call takes about a minute.",
-          "When it says Press any key to continue, press the space bar. Then press 0."
+          "Press {F}. A list of names comes. Press {A}, for HP Printer.",
+          "Type a short message. Press {Enter} at the end of each line.",
+          "Press {F6} (on some laptops {Fn} and {F6}), then {Enter}. The call takes about a minute.",
+          "When it says Press any key to continue, press the {space bar}. Then press {0}."
         ] },
         { "done": "The list of programs is back, and your fax lies in the tray of the big printer in this room." }
       ]

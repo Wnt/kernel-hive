@@ -5,13 +5,13 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Dark letters on green. OK and a blinking square mean that the computer waits: you type a line and press Enter, and it answers below. All letters are capitals here. Type signs as on your own keyboard." },
+        { "p": "Dark letters on green. OK and a blinking square mean that the computer waits: you type a line and press {Enter}, and it answers below. All letters are capitals here. Type signs as on your own keyboard." },
         { "task": "Let it count" },
         { "steps": [
-          "Type PRINT 2+2 and press Enter. The left arrow rubs out a wrong letter."
+          "Type `PRINT 2+2` and press {Enter}. The {left arrow} rubs out a wrong letter."
         ] },
         { "done": "The number 4 stands under your line, and then OK again." },
-        { "note": "Stuck? Hold End for a second, which stops a program. Then press Home, which empties the screen. On a Mac: Fn and the right arrow, Fn and the left arrow." }
+        { "note": "Stuck? Hold {End} for a second, which stops a program. Then press {Home}, which empties the screen. On a Mac: {Fn} and the {right arrow}, {Fn} and the {left arrow}." }
       ]
     },
     {
@@ -19,27 +19,27 @@
       "blocks": [
         { "p": "Turn up the sound of your own phone or computer. Type signs as on your own keyboard." },
         { "steps": [
-          "Hold End for a second, then press Home. The screen is empty now.",
-          "Type the line below and press Enter.",
+          "Hold {End} for a second, then press {Home}. The screen is empty now.",
+          "Type the line below and press {Enter}.",
           "Type it again with your own notes, from A to G, between the two \"."
         ] },
         { "type": ["PLAY \"CDEFGAB\""] },
         { "done": "You hear the notes one after another, and then OK comes back." },
-        { "note": "ERROR? Type the line again. The left arrow rubs out a letter." }
+        { "note": "ERROR? Type the line again. The {left arrow} rubs out a letter." }
       ]
     },
     {
       "heading": "Draw rings",
       "blocks": [
-        { "p": "The computer keeps numbered lines until you type RUN. Type signs as on your own keyboard." },
+        { "p": "The computer keeps numbered lines until you type `RUN`. Type signs as on your own keyboard." },
         { "steps": [
-          "Hold End for a second, then press Home. The screen is empty now.",
-          "Type the lines below. Press Enter after each one."
+          "Hold {End} for a second, then press {Home}. The screen is empty now.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["NEW", "10 PMODE 3,1:PCLS:SCREEN 1,0", "20 FOR R=2 TO 90 STEP 4", "30 CIRCLE(128,96),R,RND(4)", "40 NEXT R:GOTO 20", "RUN"] },
         { "done": "Coloured rings open one round the other, and change their colours for ever." },
         { "keys": [["End", "Hold it for a second: the rings stop, and OK comes back"]] },
-        { "note": "Does it say ERROR IN 30? Type line 30 again, then RUN." }
+        { "note": "Does it say ERROR IN 30? Type line 30 again, then `RUN`." }
       ]
     },
     {
@@ -47,11 +47,11 @@
       "blocks": [
         { "p": "Do this page last: we found no way back from it. Type signs as on your own keyboard." },
         { "steps": [
-          "Hold End for a second, then press Home. The screen is empty now.",
-          "Type CLOADM and press Enter. Wait about a minute, until F TELE/G and then OK appear.",
-          "Type EXEC and press Enter. Press Enter once more: a list opens, with CREATE at the top.",
-          "Press C. A white page opens.",
-          "Hold Shift and press 0: that gives small letters. Type your letter."
+          "Hold {End} for a second, then press {Home}. The screen is empty now.",
+          "Type `CLOADM` and press {Enter}. Wait about a minute, until F TELE/G and then OK appear.",
+          "Type `EXEC` and press {Enter}. Press {Enter} once more: a list opens, with CREATE at the top.",
+          "Press {C}. A white page opens.",
+          "Hold {Shift} and press {0}: that gives small letters. Type your letter."
         ] },
         { "done": "Your words stand on the white page, in small letters." }
       ]

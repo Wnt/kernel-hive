@@ -13,16 +13,16 @@
         },
         {
           "steps": [
-            "Click Applications, then Games, then Mines. A window with brown squares opens.",
+            "Click {Applications}, then {Games}, then {Mines}. A window with brown squares opens.",
             "Click any square.",
-            "Another window covers them? Click GNOME Mines in the bar at the bottom."
+            "Another window covers them? Click {GNOME Mines} in the bar at the bottom."
           ]
         },
         {
           "done": "The square opens. A number says how many squares around it hide a mine."
         },
         {
-          "note": "Stuck? The _ at the top right of a window puts it away, to the bar at the bottom. Esc closes an open menu."
+          "note": "Stuck? The _ at the top right of a window puts it away. {Esc} closes an open menu."
         }
       ]
     },
@@ -34,7 +34,7 @@
         },
         {
           "steps": [
-            "Double-click OpenOffice.org Word Processor at the top right. It opens after about 20 seconds.",
+            "Double-click {OpenOffice.org Word Processor} at the top right. It opens after about 20 seconds.",
             "Click on the white page and type your letter."
           ]
         },
@@ -51,9 +51,9 @@
         },
         {
           "steps": [
-            "No window HiveBot yet? Click Sign on in Login, or double-click HiveBot in Buddy List.",
+            "No window HiveBot yet? Click {Sign on} in Login, or double-click {HiveBot} in Buddy List.",
             "Click the empty white box in the lower part of the window HiveBot.",
-            "Type Hello, who are you? and press Enter."
+            "Type `Hello, who are you?` and press {Enter}."
           ]
         },
         {
@@ -70,17 +70,17 @@
         },
         {
           "steps": [
-            "Click Applications at the top left, then Internet, then Fax. The window efax-gtk opens.",
-            "Click the button Tel number: in that window. A list of names opens.",
-            "Click HP Printer, then OK. The number 555-0150 stands in the window.",
-            "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
+            "Click {Applications} at the top left, then {Internet}, then {Fax}. The window efax-gtk opens.",
+            "Click the button {Tel number:} in that window. A list of names opens.",
+            "Click {HP Printer}, then {OK}. The number 555-0150 stands in the window.",
+            "Click {Send fax}, and wait about a minute. Lines of text tell how the call goes."
           ]
         },
         {
           "done": "One of the last lines says page OK, and the card lies in the big printer in this room."
         },
         {
-          "note": "Does a line say failed? Click Send fax again. Another window covers this one? Click efax-gtk in the bar at the bottom."
+          "note": "Does a line say failed? Click {Send fax} again. Another window covers this one? Click {efax-gtk} in the bar at the bottom."
         }
       ]
     }

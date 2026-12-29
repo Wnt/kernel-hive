@@ -84,6 +84,7 @@
       "method": "gallery-hid",
       "absolute": true,
       "present": true,
+      "threeButton": true,
       "device": "gallery-hid-pci",
       "scale": 1.0,
       "offset": [

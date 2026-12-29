@@ -5,15 +5,15 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Windows full of words, and the words are the buttons. Point at one and press the Ctrl key: the machine does what the word says." },
+        { "p": "Windows full of words, and the words are the buttons. Point at one and press the {Ctrl} key: the machine does what the word says." },
         { "task": "Open the introduction" },
         { "steps": [
           "Find Script.Open, the dark words at the top of the window System.Tool, at the right.",
           "Put the pointer on Script.Open. Do not click.",
-          "Press Ctrl for a moment and let go."
+          "Press {Ctrl} for a moment and let go."
         ] },
         { "done": "A new window opens at the lower left. It says Welcome to Oberon!" },
-        { "note": "Stuck? The new window goes when you point at System.Close in its top line and press Ctrl. Leave the other windows open." }
+        { "note": "Stuck? The new window goes when you point at {System.Close} in its top line and press {Ctrl}. Leave the other windows open." }
       ]
     },
     {
@@ -22,11 +22,11 @@
         { "p": "The large window at the upper left, Letter.Text, is an empty sheet." },
         { "steps": [
           "Click in the empty sheet with the left mouse button.",
-          "Type Dear visitor and press Enter.",
-          "Type Hello from Oberon."
+          "Type `Dear visitor` and press {Enter}.",
+          "Type `Hello from Oberon`."
         ] },
         { "done": "Two lines stand at the top of the sheet." },
-        { "note": "Backspace takes a letter back." }
+        { "note": "{Backspace} takes a letter back." }
       ]
     },
     {
@@ -34,14 +34,14 @@
       "blocks": [
         { "p": "The white sheet at the left is for drawing. Its tools are small pictures under Drawing Tool, at the lower right." },
         { "steps": [
-          "Point at the white sheet, hold Ctrl down and move the pointer. It leaves a line.",
-          "Point at the square in the top row of pictures under Drawing Tool and press Ctrl.",
-          "On the white sheet, hold Ctrl, move down to the right and let go. A box stands there.",
-          "Point at the tipping bucket, left of the bent arrow in the bottom row. Press Ctrl.",
-          "Point into your box and press Ctrl."
+          "Point at the white sheet, hold {Ctrl} down and move the pointer. It leaves a line.",
+          "Point at the square in the top row of pictures under Drawing Tool and press {Ctrl}.",
+          "On the white sheet, hold {Ctrl}, move down to the right and let go. A box stands there.",
+          "Point at the tipping bucket, left of the bent arrow in the bottom row. Press {Ctrl}.",
+          "Point into your box and press {Ctrl}."
         ] },
         { "done": "The box is full of blue." },
-        { "note": "The bent arrow, the last picture under Drawing Tool, takes back what you drew last. Point at it and press Ctrl." }
+        { "note": "The bent arrow, the last picture under Drawing Tool, takes back what you drew last. Point at it and press {Ctrl}." }
       ]
     },
     {
@@ -50,8 +50,8 @@
         { "p": "A word that you type yourself works like those already there." },
         { "steps": [
           "Click with the left button in the empty part of System.Log, at the upper right.",
-          "Type System.Time with both capitals, and then a space.",
-          "Point at the word you typed and press Ctrl."
+          "Type `System.Time` with both capitals, and then a space.",
+          "Point at the word you typed and press {Ctrl}."
         ] },
         { "done": "The date and the time appear on the same line, after your word." },
         { "note": "Nothing happens? Then there is a slip in the word: type a space and the word once more. Leave System.Quit and System.Reboot alone: they stop the machine." }
