@@ -4,7 +4,7 @@ ICL's Unix System V Release 4.2 for its Intel servers, with ICL's own desktop. S
 
 ## Emulator
 
-LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-4`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
+LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-8`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
 
 ## Disk
 

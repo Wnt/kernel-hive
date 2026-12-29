@@ -283,7 +283,7 @@ The delta and its sha256 list are kept in
   `ca4b0bc929519b046994c8501b0135b688d8d7910d6669f4791805e3ab373596`.
 - Staged on labhost at `/data/assets-staging/symbian-s80/nokia9300-golden/xdg`
   (+ `MANIFEST.sha256`); the previous goldens are kept beside it as
-  `xdg.v5` (+ `MANIFEST.sha256.v5`), `xdg.v4` (+ `MANIFEST.sha256.v4`), `xdg.v3.1` (+ `MANIFEST.sha256.v3.1`),
+  `xdg.v4` (+ `MANIFEST.sha256.v4`), `xdg.v3.1` (+ `MANIFEST.sha256.v3.1`),
   `xdg.v3`, `xdg.v2`, `xdg.v1`.
   `tiles/nokia9300.sh --golden` hash-gates it, lays the overlay over it and
   installs `$STATION/golden`, keeping the previous as `golden.prev`.
@@ -586,18 +586,21 @@ LIVE display before it can be patched for an x11 rig.
 ## Rollback
 
 The previous combination, `s80-integration` @ `cad16c8cb` (sha256
-`f17234f8…02d5`) with golden v5, is kept as `assets/nokia9300/eka2l1.prev` and
-`stations/nokia9300/golden.prev`. The old build ignores the two new words in
-`NOKIA_EMU_ENV`, so the fixture can stay. One command:
+`f17234f8…02d5`) with golden v5, was deleted on 2026-12-29 after a real fax had
+gone from the station to paper. To make it again:
 
-```bash
-ssh lab 'A=/data/vms/streamhost/assets/nokia9300 S=/data/vms/streamhost/stations/nokia9300; mv $A/eka2l1 $A/eka2l1.v6 && mv $A/eka2l1.prev $A/eka2l1 && mv $S/golden $S/golden.v6 && mv $S/golden.prev $S/golden && systemctl restart streamhost@nokia9300'
-```
+1. Re-pin `tiles/nokia9300.sh` to `cad16c8cb` with the v5 ledger (3430 files,
+   89 950 096 B, tree `26332955…7d06`).
+2. In a copy of the staged `xdg`, delete the two files of
+   `nokia9300-content-v6` that v5 does not have (`Contacts.cdb`,
+   `languages.txt`) and set `language: 1` in `config.yml`. The ledger tells
+   whether the result is v5. Stage it as `xdg`.
+3. Run `tiles/nokia9300.sh --build --golden` and restart the station. The old
+   build ignores the two new words in `NOKIA_EMU_ENV`, so the fixture can stay.
 
-A lasting rollback also re-pins `tiles/nokia9300.sh` to `cad16c8cb` with the
-v5 ledger (3430 files, 89 950 096 B, tree `26332955…7d06`) and restores the
-staged `xdg.v5` as `xdg`. Older builds that run on golden v5 are kept as
-`eka2l1.d9bd13ac9` and `eka2l1.0c22e86bb`. Older combinations stay on the box: the HLE-only
+The builds `d9bd13ac9` and `0c22e86bb`, which ran on golden v5, are kept as
+`eka2l1.d9bd13ac9` and `eka2l1.0c22e86bb`; neither has been tried on golden v6.
+Older combinations stay on the box: the HLE-only
 build `e7198fd8c` as `assets/nokia9300/eka2l1.hle-e7198fd8c` with
 `stations/nokia9300/golden.hle-v3.1` (the golden without the SysState
 overlay) and an empty `NOKIA_EMU_ENV`.
