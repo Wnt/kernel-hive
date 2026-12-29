@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import door
 import exchange
 import patch
+from faxend import Fax, Page
 
 
 class FakeModem:
@@ -315,7 +316,8 @@ class Calls(unittest.TestCase):
         ]
         self.unit = FakeUnit()
         self.leased = []
-        self.ex = exchange.Exchange(self.unit, self.lines, self.leased.append)
+        self.memory = exchange.memory_lines({"station": "printer", "number": self.unit.number})
+        self.ex = exchange.Exchange(self.unit, self.memory + self.lines, self.leased.append)
         self.ex.up = True
         for ln in self.lines:
             self.addCleanup(lambda ln=ln: isinstance(ln.conn, socket.socket) and ln.conn.close())
@@ -325,7 +327,8 @@ class Calls(unittest.TestCase):
         a = self.lines[0]
         a.modem._dial("T5550150")
         self.ex.pump(a)
-        self.assertEqual(self.unit.sent, ["at=0 set answer busy", "at=1 ring 0 cng"])
+        self.assertIs(a.patch, self.memory[0].patch)
+        self.assertEqual((self.unit.sent, self.ex.owner), ([], None))
         self.ex.refresh_leases()
         self.assertEqual(sorted(self.leased), ["a", "printer"])
 
@@ -343,14 +346,30 @@ class Calls(unittest.TestCase):
         a, b = self.lines
         a.modem._dial("T5550150")
         self.ex.pump(a)
-        n = len(self.unit.sent)
         b.modem._dial("T5550150")
         self.ex.pump(b)
-        self.assertEqual((b.modem.out, len(self.unit.sent)), (["BUSY"], n))
+        self.assertEqual((b.modem.out, b.patch), (["BUSY"], None))
         b.modem._hangup()
         self.ex.pump(b)
-        self.assertEqual(len(self.unit.sent), n)
-        self.assertIs(self.ex.owner, a)
+        self.assertEqual((self.unit.sent, a.patch.over), ([], False))
+
+    def test_the_memory_calls_the_printer_while_it_takes_another_fax(self):
+        a, (taker, giver) = self.lines[0], self.memory
+        giver.modem.take(Fax([Page(b"", b"x")]))
+        a.modem._dial("T5550150")
+        self.ex.pump(a)
+        self.ex.poll_keepers()
+        self.assertIs(self.ex.owner, giver)
+        self.assertEqual(self.unit.sent, ["at=0 ring 0 cng"])
+        self.assertIsNotNone(taker.patch)
+
+    def test_a_full_memory_is_busy(self):
+        for _ in range(exchange.BOX):
+            self.memory[1].modem.take(Fax([Page(b"", b"x")]))
+        a = self.lines[0]
+        a.modem._dial("T5550150")
+        self.ex.pump(a)
+        self.assertEqual(a.modem.out, ["BUSY"])
 
     def test_an_unknown_number_goes_nowhere(self):
         a = self.lines[0]

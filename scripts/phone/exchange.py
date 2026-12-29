@@ -14,15 +14,17 @@ One process on labhost. It has two kinds of lines:
     the other). A machine whose fax modem is its own software has a `sound` line: its
     socket carries the samples of the line, and soundmodem.py is what it hears.
 
-Any number a modem dials that is the printer's rings the printer; any number the
+A fax for the printer's number is taken here and given to the printer afterwards (memory.py):
+its clock is too slow for a caller while it prints. Any number the
 printer dials that is a modem's rings that modem; a modem that dials another modem
 gets a direct line to it (patch.py). Every other number is not connected (NO
 CARRIER, or endless ringing for the printer). NOTHING HERE CAN LEAVE THE BOX:
 there is no network socket and no trunk, only unix sockets named in the
 configuration, and an unknown number has nowhere to go.
 
-The printer has one line, so one call at a time with it. While a call is up the exchange
-holds the wake lease of the stations in it, the printer's too: an idle-paused guest hears its
+The printer has one line, so one call at a time with it, and it has a memory for five faxes.
+While a call is up the exchange holds the wake lease of the stations in it, the printer's
+too: an idle-paused guest hears its
 phone ring and is not frozen in the middle of a page, and no idle reset or fleet rollout comes
 into a call. One that hangs holds them for an hour at the most.
 
@@ -45,6 +47,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import door  # noqa: E402
+from memory import Giver, Taker  # noqa: E402
 from modem import digits, museum_modem  # noqa: E402
 from patch import Patch  # noqa: E402
 
@@ -57,7 +60,7 @@ WAKE_S = 0.02
 BUSY_S = 30.0
 SETTLE_S = 90.0  # the lease outlives the call: the guest files the page 30 to 45 s after it
 HOLD_MOST_S = 3600.0  # a call that never ends does not keep a machine awake for ever
-SOUND_BOX = 5  # faxes kept for a sound machine that does not take them; then its line is busy
+BOX = 5  # faxes kept for the printer, or a sound machine that does not take them; then the line is busy
 NS = 1_000_000_000
 
 
@@ -84,7 +87,8 @@ class ModemLine:
         self.station = cfg["station"]
         self.number = cfg["number"]
         self.modem = modem_class(number=self.number)
-        self.sound = getattr(self.modem, "sound", False)
+        self.keeps = getattr(self.modem, "keeps", False)  # farend.py: it takes a fax itself, and passes it on
+        self.inside = False  # a line without a socket (memory_lines)
         self.modem.cng_stop = True
         for key, value in cfg.get("defaults", {}).items():
             setattr(self.modem, key, value)
@@ -102,13 +106,16 @@ class ModemLine:
         self.next_try = 0.0
 
     def in_call(self) -> bool:
-        return bool(self.modem.call or (self.modem.offhook and not self.sound))
+        return bool(self.modem.call or (self.modem.offhook and not self.keeps))
 
     def engaged(self) -> bool:
-        """A sound line takes a fax for its machine whatever the machine does, up to a few."""
-        if self.sound:
-            return bool(self.modem.call) or len(self.modem.inbox) >= SOUND_BOX
+        """A line that keeps faxes takes one whatever its machine does, up to a few."""
+        if self.keeps:
+            return bool(self.modem.call) or self.modem.waiting() >= BOX
         return bool(self.modem.call or self.modem.offhook)
+
+    def there(self) -> bool:
+        return self.inside or self.conn is not None
 
     def connect(self) -> bool:
         """Plug the modem into the serial port, if the station's QEMU is there."""
@@ -277,7 +284,7 @@ class Exchange:
         for ln in self.lines:
             if ln.patch is None:
                 ln.modem.drop(ln.modem.now)
-                if not ln.sound:
+                if not ln.keeps:
                     ln.modem.take_cmds()
                 self.forget_clock(ln)
                 ln.flush_out()
@@ -299,7 +306,7 @@ class Exchange:
 
     def refresh_leases(self) -> None:
         now = time.monotonic()
-        at_work = {ln.station for ln in self.lines if ln.patch is not None or (ln.sound and ln.modem.faxes())}
+        at_work = {ln.station for ln in self.lines if ln.patch is not None or (ln.keeps and ln.modem.faxes())}
         if self.owner is not None:
             at_work |= {self.owner.station, self.unit.station}
         self.since = {station: self.since.get(station, now) for station in at_work}
@@ -343,24 +350,23 @@ class Exchange:
         ln.flush_log()
 
     def reachable(self, ln: ModemLine, dialled: str) -> bool:
-        if same_number(dialled, self.unit.number):
-            return self.up
-        return any(x is not ln and x.conn and same_number(dialled, x.number) for x in self.lines)
+        return any(x is not ln and x.there() and same_number(dialled, x.number) for x in self.lines)
 
     def place_call(self, ln: ModemLine) -> bool:
         dialled = ln.modem.dialled
-        called = next((x for x in self.lines if x is not ln and same_number(dialled, x.number)), None)
-        if called is not None and called.conn is not None:
+        # Only the memory calls the printer itself; everybody else gets the memory.
+        others = [] if ln.inside else [x for x in self.lines if x is not ln]
+        called = next((x for x in others if same_number(dialled, x.number)), None)
+        if called is not None and called.there():
             if called is self.owner or called.patch or called.engaged():
                 log("busy", line=ln.name, dialled=dialled)
                 self.refuse(ln, "BUSY")
                 return False
             log("call", line=ln.name, to=called.number, dialled=dialled)
             ln.patch = called.patch = Patch(ln.modem, called.modem)
-            ln.modem.ecm = called.modem.ecm = False
             self.next_lease = 0.0
             return True
-        if not same_number(dialled, self.unit.number):
+        if not (ln.inside and same_number(dialled, self.unit.number)):
             log("not-connected", line=ln.name, dialled=dialled)
             self.refuse(ln, "NO CARRIER")
             return False
@@ -369,7 +375,6 @@ class Exchange:
             self.refuse(ln, "BUSY")
             return False
         self.owner = ln
-        ln.modem.ecm = True  # ecm.py
         log("call", line=ln.name, to=self.unit.number, dialled=dialled)
         self.next_lease = 0.0
         return True
@@ -383,14 +388,13 @@ class Exchange:
     def unit_dialled(self, t: int) -> None:
         """The printer went to ringback: ring the modem whose number it dialled."""
         number = str(self.unit.qom("dialled") or "")
-        ln = next((x for x in self.lines if same_number(number, x.number)), None)
-        if ln is None or ln.conn is None or (ln.sound and ln.engaged()):
+        ln = next((x for x in self.lines if not x.inside and same_number(number, x.number)), None)
+        if ln is None or ln.conn is None or (ln.keeps and ln.engaged()):
             # Unanswered ringing, like a number nobody picks up.
             log("printer-dialled", dialled=number, rings=None)
             return
         log("printer-dialled", dialled=number, rings=ln.name)
         self.owner = ln
-        ln.modem.ecm = False
         self.next_lease = 0.0
         self.refresh_leases()
         ln.modem.line_event(t, "state dialling -> ringback")
@@ -408,10 +412,11 @@ class Exchange:
                     ln.patch = None
                     self.forget_clock(ln)
 
-    def poll_sound(self) -> None:
-        """A sound line has a dial tone and a hook of its own, with the printer or without."""
+    def poll_keepers(self) -> None:
+        """A line that keeps faxes has work of its own, with the printer or without; a sound line
+        has a dial tone and a hook too."""
         for ln in self.lines:
-            if not ln.sound:
+            if not ln.keeps:
                 continue
             if ln.patch is None and ln is not self.owner:
                 ln.modem.tick(ln.modem.now)
@@ -438,7 +443,7 @@ class Exchange:
         if self.owner is not None:
             self.take_page_data(now)
         for ln in self.lines:
-            if ln.patch is None:
+            if ln.patch is None and (ln is self.owner or not ln.keeps):
                 ln.modem.tick(now)
                 self.pump(ln)
 
@@ -452,9 +457,9 @@ class Exchange:
     # -- serial ports ------------------------------------------------------------------------------
     def connect_serials(self) -> None:
         for ln in self.lines:
-            if ln.conn is None and time.monotonic() >= ln.next_try and ln.connect():
+            if not ln.there() and time.monotonic() >= ln.next_try and ln.connect():
                 log("serial-open", line=ln.name)
-                if ln.sound:
+                if ln.keeps:
                     ln.modem.bell(False)  # an exchange before us may have died while it rang
 
     def hear(self) -> None:
@@ -481,7 +486,7 @@ class Exchange:
         now = ln.modem.now
         if ln.patch is not None:
             now = ln.patch.now()
-        elif self.up and (ln is self.owner or not ln.sound):  # sound comes 150 times a second
+        elif self.up and (ln is self.owner or not ln.keeps):  # sound comes 150 times a second
             now = self.unit.clock()
         ln.modem.dte_in(data, now)
         self.pump(ln)
@@ -513,7 +518,7 @@ class Exchange:
             self.connect_serials()
             self.hear()
             wait = next_poll - now if self.up else 0.5
-            if any(ln.patch or (ln.sound and ln.modem.offhook) for ln in self.lines):
+            if any(ln.patch or (ln.keeps and ln.modem.offhook) for ln in self.lines):
                 wait = min(wait, POLL_CALL_S)
             for key, _ in self.sel.select(max(0.0, wait)):
                 try:
@@ -522,7 +527,7 @@ class Exchange:
                     self.lose_unit(e)
             self.poll_patches()
             try:
-                self.poll_sound()
+                self.poll_keepers()
             except Exception as e:
                 self.lose_unit(e)
             for ln in self.lines:
@@ -536,6 +541,18 @@ class Exchange:
                 busy = busy or self.owner is not None
                 next_poll = time.monotonic() + (POLL_CALL_S if busy else POLL_IDLE_S)
             self.refresh_leases()
+
+
+def memory_lines(cfg: dict) -> list[ModemLine]:
+    """The printer's fax memory: who answers its number, and who calls it."""
+    giver = Giver(cfg["number"], cfg.get("faxes"))
+    taker = Taker(cfg["number"], giver)
+    out = []
+    for name, number, modem in (("memory-in", cfg["number"], taker), ("memory-out", "", giver)):
+        line = {"name": name, "station": cfg["station"], "number": number}
+        out.append(ModemLine(line, lambda number, modem=modem: modem, None))
+        out[-1].inside = True
+    return out
 
 
 def modem_lines(cfgs: list[dict], modem_class, dial) -> list[ModemLine]:
@@ -585,9 +602,11 @@ def main(argv: list[str] | None = None) -> int:
         with contextlib.suppress(OSError):
             doors.lease(station)
 
+    lines = memory_lines(cfg["printer"])
+    lines += modem_lines(cfg["modems"], museum_modem(faxmodem.Modem, faxmodem.find_hdlc), doors.open)
     ex = Exchange(
         UnitLine(cfg["printer"], doors.open),
-        modem_lines(cfg["modems"], museum_modem(faxmodem.Modem, faxmodem.find_hdlc), doors.open),
+        lines,
         lease,
     )
     signal.signal(signal.SIGTERM, lambda *_: setattr(ex, "stopping", True))
