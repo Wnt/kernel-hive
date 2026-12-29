@@ -23,3 +23,5 @@ James Thomson was in his twenties when he wrote the first Dock, at Apple's facto
 For a year he flew back and forth and had an office in California, in the same corridor as his team. The demo room had two doors, and he would leave by one before Jobs came in by the other. In January 2000 Jobs showed the Dock to the public. Told once more to move or lose the project, Thomson resigned. Somebody else rewrote the Dock from scratch, and that is what Apple sold.
 
 The window of folders on the screen is the Finder. Its list down the left side was new in Panther, and if you drag something out of the list, it disappears in a puff of smoke.
+
+The display was the largest Apple sold when Panther came out, 23 inches across, and it had cost 3,499 dollars when it was new in 2002. It was made for the Power Mac G4. The museum's G4 is an imitation, and it draws a slightly smaller picture than the display could show.

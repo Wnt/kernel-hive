@@ -8,3 +8,5 @@
 - The list at the left new, and the puff of smoke: TidBITS, 27 Oct 2003 (above)
 - The Cube's white striped window, version 10.1 of 2001: spa/public/posters/g4cube/desktop.webp; https://www.apple.com/newsroom/2001/09/25First-Major-Upgrade-to-Mac-OS-X-Hits-Stores-This-Weekend/
 - Caption, HiveBot in the chat list: spa/public/posters/macosx/desktop.webp
+- 23-inch Cinema HD Display, March 2002, 3,499 dollars, 1920 x 1200, requires a Power Mac G4: https://www.apple.com/newsroom/2002/03/20Apple-Unveils-Cinema-HD-23-inch-Flat-Panel-Display/ ; the 30-inch one came in June 2004: https://en.wikipedia.org/wiki/Cinema_Display
+- Emulated G4, picture 1680 x 1050: docs/guests/macosx.md
