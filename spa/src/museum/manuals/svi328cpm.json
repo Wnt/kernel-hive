@@ -5,24 +5,24 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "Green letters on black. A> means that the computer waits for an order: you type it and press Enter. Capitals or small letters, both are right." },
+        { "p": "Green letters on black. A> means that the computer waits for an order: you type it and press {Enter}. Capitals or small letters, both are right." },
         { "task": "See what is on the disk" },
         { "steps": [
-          "Type DIR and press Enter. Backspace rubs out a wrong letter."
+          "Type `DIR` and press {Enter}. {Backspace} rubs out a wrong letter."
         ] },
         { "done": "A list of files comes, and then A> again." },
-        { "note": "Stuck? A menu at the top: hold Ctrl and press K, then X. Else hold Ctrl and press C. When Ok shows, type SYSTEM and press Enter." }
+        { "note": "Stuck? A menu at the top: hold {Ctrl} and press {K}, then {X}. Else hold {Ctrl} and press {C}. When Ok shows, type `SYSTEM` and press {Enter}." }
       ]
     },
     {
       "heading": "Write a letter",
       "blocks": [
-        { "p": "WordStar was the best known program for writing in its day. If Ok stands on the screen, first type SYSTEM and press Enter." },
+        { "p": "WordStar was the best known program for writing in its day. If Ok stands on the screen, first type `SYSTEM` and press {Enter}." },
         { "steps": [
-          "Type WS LETTER.TXT and press Enter. Wait about half a minute, until MAIN MENU stands at the top.",
-          "Type your letter below the menu. Enter begins a new line.",
-          "Hold Ctrl and press K, then let go and press X: that saves your letter and leaves.",
-          "Wait for A>. Type TYPE LETTER.TXT and press Enter."
+          "Type `WS LETTER.TXT` and press {Enter}. Wait about half a minute, until MAIN MENU stands at the top.",
+          "Type your letter below the menu. {Enter} begins a new line.",
+          "Hold {Ctrl} and press {K}, then let go and press {X}: that saves your letter and leaves.",
+          "Wait for A>. Type `TYPE LETTER.TXT` and press {Enter}."
         ] },
         { "done": "Your letter stands on the screen, read from the disk. In long lines a few letters may look odd." },
         { "note": "Letters typed before the menu stands there are lost." }
@@ -31,15 +31,15 @@
     {
       "heading": "Draw a wave with stars",
       "blocks": [
-        { "p": "Type signs as on your own keyboard. Start at A>. If Ok shows, first type SYSTEM and press Enter." },
+        { "p": "Type signs as on your own keyboard. Start at A>. If Ok shows, first type `SYSTEM` and press {Enter}." },
         { "steps": [
-          "Type MBASIC and press Enter. Wait about 20 seconds for Ok.",
-          "Type the lines below. Press Enter after each one."
+          "Type `MBASIC` and press {Enter}. Wait about 20 seconds for Ok.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["10 FOR X=0 TO 60", "20 PRINT TAB(17+15*SIN(X/5));\"*\"", "30 NEXT", "RUN"] },
         { "done": "A wave of stars runs up the screen, and Ok comes back." },
         { "keys": [["SYSTEM, Enter", "Back from Ok to A>"]] },
-        { "note": "Syntax error in 20? Press Enter, wait for Ok, type line 20 again, then RUN." }
+        { "note": "Syntax error in 20? Press {Enter}, wait for Ok, type line 20 again, then `RUN`." }
       ]
     }
   ]

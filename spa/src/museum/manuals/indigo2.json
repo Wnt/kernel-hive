@@ -9,39 +9,39 @@
         { "task": "Turn an aeroplane over in your hand" },
         {
           "steps": [
-            "Click Elan Quick Demos, the first book on the top shelf.",
+            "Click {Elan Quick Demos}, the first book on the top shelf.",
             "Double-click the yellow aeroplane in it. A large window opens in ten seconds.",
             "Hold the left button down on the large aeroplane and drag."
           ]
         },
         { "done": "The aeroplane turns with your hand." },
-        { "note": "Stuck? Or done? Press Esc with the arrow on the large window: it closes. Close Book brings back the shelf." }
+        { "note": "Stuck? Or done? Press {Esc} with the arrow on the large window: it closes. {Close Book} brings back the shelf." }
       ]
     },
     {
       "heading": "Set a drawing in motion",
       "blocks": [
-        { "p": "Begin at the column of grey buttons at the top left. If a window covers it, put the arrow on that window and press Esc." },
+        { "p": "Begin at the column of grey buttons at the top left. If a window covers it, put the arrow on that window and press {Esc}." },
         {
           "steps": [
-            "Click Elan Quick Demos, the fifth button from the top. A list opens beside it.",
-            "Click Ideas. After some fifteen seconds a black window opens, with \"ideas in motion\" written in it.",
+            "Click {Elan Quick Demos}, the fifth button from the top. A list opens beside it.",
+            "Click {Ideas}. After some fifteen seconds a black window opens, with \"ideas in motion\" written in it.",
             "Click once in that window. The film starts at once."
           ]
         },
         { "done": "A knot of grey pipe tumbles over a table and throws a shadow. The machine draws each picture as you watch." },
-        { "note": "To close it, leave the arrow on its window and press Esc." }
+        { "note": "To close it, leave the arrow on its window and press {Esc}." }
       ]
     },
     {
       "heading": "Play Beethoven",
       "blocks": [
-        { "p": "Turn up the sound of your own computer. Begin at the grey buttons at the top left. If a window covers them, put the arrow on it and press Esc." },
+        { "p": "Turn up the sound of your own computer. Begin at the grey buttons at the top left. If a window covers them, put the arrow on it and press {Esc}." },
         {
           "steps": [
-            "Click Audio Demos, the second button from the bottom. A list opens.",
-            "Click Play AIFF, the last line of the list. A second list opens.",
-            "Click Beethoven's Ninth, its first line."
+            "Click {Audio Demos}, the second button from the bottom. A list opens.",
+            "Click {Play AIFF}, the last line of the list. A second list opens.",
+            "Click {Beethoven's Ninth}, its first line."
           ]
         },
         { "done": "After a few seconds the Ninth Symphony plays, for about a minute. Nothing changes on the screen." },
@@ -54,12 +54,12 @@
         { "p": "HiveBot is a program that chats. It may have written already: begin with step 1 all the same." },
         {
           "steps": [
-            "Click in the black ICQ window at the bottom left. Esc closes a window that covers it.",
-            "Type this line and press Enter. Your own words may replace hello."
+            "Click in the black ICQ window at the bottom left. {Esc} closes a window that covers it.",
+            "Type this line and press {Enter}. Your own words may replace hello."
           ]
         },
         { "type": ["msg HiveBot/hello"] },
-        { "steps": ["Wait some ten seconds for the answer.", "To go on, type r, a space and your words, and press Enter."] },
+        { "steps": ["Wait some ten seconds for the answer.", "To go on, type `r`, a space and your words, and press {Enter}."] },
         { "done": "Below what you typed stands a new line, HiveBot - Instant Message, and under it the answer." },
         { "note": "No answer? The machine may still be connecting. Wait a minute and type the line again." }
       ]
@@ -67,17 +67,17 @@
     {
       "heading": "Search the web of the 1990s",
       "blocks": [
-        { "p": "Begin at the column of grey buttons at the top left. If a window covers it, put the arrow on that window and press Esc." },
+        { "p": "Begin at the column of grey buttons at the top left. If a window covers it, put the arrow on that window and press {Esc}." },
         {
           "steps": [
-            "Click Internet, the fourth button, and then NCSA Mosaic. After some twenty seconds its window opens.",
-            "Click in the long empty box to the left of the Search button.",
-            "Type amiga and press Enter. After a few seconds the names of pages appear, in blue.",
+            "Click {Internet}, the fourth button, and then {NCSA Mosaic}. After some twenty seconds its window opens.",
+            "Click in the long empty box to the left of the {Search} button.",
+            "Type `amiga` and press {Enter}. After a few seconds the names of pages appear, in blue.",
             "Click one of the names."
           ]
         },
         { "done": "The page you chose opens. Back, at the bottom left of the window, returns to the names." },
-        { "note": "To close Mosaic, click Close Window at the bottom." }
+        { "note": "To close Mosaic, click {Close Window} at the bottom." }
       ]
     }
   ]

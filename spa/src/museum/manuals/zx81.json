@@ -8,40 +8,40 @@
         { "p": "A small black K means that the next key gives a whole word: P writes PRINT. After that the K is an L, and the keys give single letters." },
         { "task": "Let it count" },
         { "steps": [
-          "Press P once. PRINT appears.",
-          "Press 2. Hold Shift and press K, which gives +. Press 2 again.",
-          "Press Enter."
+          "Press {P} once. PRINT appears.",
+          "Press {2}. Hold {Shift} and press {K}, which gives +. Press {2} again.",
+          "Press {Enter}."
         ] },
         { "done": "The number 4 stands at the top left, and 0/0 at the bottom: all went well." },
-        { "note": "Stuck? If Enter does nothing and a black S shows, the line has a slip: hold Shift and press 0 until it is gone. Shift and Space stop a program." }
+        { "note": "Stuck? If {Enter} does nothing and a black S shows, the line has a slip: hold {Shift} and press {0} until it is gone. {Shift} and {Space} stop a program." }
       ]
     },
     {
       "heading": "Fill the screen with hello",
       "blocks": [
-        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold Shift and press Space first." },
+        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold {Shift} and press {Space} first." },
         { "steps": [
-          "Press A, then Enter: the old program is gone, and K stands alone.",
+          "Press {A}, then {Enter}: the old program is gone, and K stands alone.",
           "Press the keys in the table, row by row.",
-          "When all rows are typed, press R, which gives RUN, and Enter."
+          "When all rows are typed, press {R}, which gives RUN, and {Enter}."
         ] },
         { "keys": [["1 0 P", "10 PRINT"], ["Shift+P H E L L O Space Shift+P", "\"HELLO \""], ["Shift+X Enter", "; and the line jumps to the top"], ["2 0 G 1 0 Enter", "20 GOTO 10"]] },
         { "done": "HELLO fills the whole screen. 5/10 at the bottom means that the screen is full." },
-        { "note": "A slip? Hold Shift and press 0: it rubs out. Is the line at the top already? Type all of it again, with its number." }
+        { "note": "A slip? Hold {Shift} and press {0}: it rubs out. Is the line at the top already? Type all of it again, with its number." }
       ]
     },
     {
       "heading": "Let it snow",
       "blocks": [
-        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold Shift and press Space first." },
+        { "p": "In the table, the left column is what you press, the right what appears. Does a program still run? Hold {Shift} and press {Space} first." },
         { "steps": [
-          "Press A, then Enter: the old program is gone, and K stands alone.",
+          "Press {A}, then {Enter}: the old program is gone, and K stands alone.",
           "Press the keys in the table, row by row.",
-          "When all rows are typed, press R, which gives RUN, and Enter."
+          "When all rows are typed, press {R}, which gives RUN, and {Enter}."
         ] },
         { "keys": [["1 0 Q", "10 PLOT"], ["Shift+Enter T Shift+B 4 0", "RND*40"], ["Shift+. (the dot key)", ","], ["Shift+Enter T Shift+B 4 0 Enter", "RND*40, and the line jumps up"], ["2 0 G 1 0 Enter", "20 GOTO 10"]] },
         { "done": "Black flakes fall on the white screen, more and more of them." },
-        { "note": "Shift+Enter writes nothing: the small L turns into an F, and then you press T. A slip? Shift and 0 rub it out. Shift and Space stop the snow." }
+        { "note": "{Shift+Enter} writes nothing: the small L turns into an F, and then you press {T}. A slip? {Shift} and {0} rub it out. {Shift} and {Space} stop the snow." }
       ]
     }
   ]

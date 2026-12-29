@@ -64,6 +64,7 @@
  "icl_set": {"wave": 3, "lamps": ["num", "caps", "scroll"], "opens": [], "ask": ""},
  "hp370": {"wave": 3, "lamps": ["power", "hd", "monitor"], "opens": [], "ask": "lamp colours when lit are an ESTIMATE"},
  "prius330j": {"wave": 3, "lamps": ["power", "hd", "standby", "cd", "fd0", "monitor", "num", "caps", "scroll"], "opens": ["tray_cd", "flap_fd0"], "ask": "standby is the third lamp of the front; its meaning and all lamp colours are an ESTIMATE"},
+ "xeroxdover": {"wave": 3, "lamps": ["ready", "notready", "check", "papertray", "paperpath", "laser_other", "laser_power", "local", "remote_normal"], "opens": ["lid_left", "lid_right", "door_left", "door_right"], "ask": "all lamps are under the two top covers; ready, laser_power and remote_normal burn while the printer is on"},
  "tt030": {"wave": 3, "lamps": ["power", "fd0", "hd", "monitor"], "opens": ["flap_fd0"], "ask": "colours of fd0 and hd are an ESTIMATE"},
  "atarist": {"wave": 3, "lamps": ["power", "fd0", "monitor"], "opens": ["flap_fd0"], "ask": ""},
  "atari800xl": {"wave": 3, "lamps": ["power", "fd0", "drive_power", "monitor"], "opens": ["lever_fd0", "flap_cartridge", "flap_cartridge2"], "ask": ""},

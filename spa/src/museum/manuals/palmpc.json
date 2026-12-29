@@ -8,12 +8,12 @@
         { "p": "A PC with one program. It keeps a copy of what is in the PalmPilot beside it. The pictures at the left, Date to Memo, open its pages." },
         { "task": "Write a memo" },
         { "steps": [
-          "Click New, below the list.",
-          "Type Hello from the PC.",
-          "Click Apply, at the right."
+          "Click {New}, below the list.",
+          "Type `Hello from the PC`.",
+          "Click {Apply}, at the right."
         ] },
         { "done": "Hello from the PC stands in the list at the left." },
-        { "note": "Stuck? Click Memo at the left edge. The list of memos comes back." }
+        { "note": "Stuck? Click {Memo} at the left edge. The list of memos comes back." }
       ]
     },
     {
@@ -21,9 +21,9 @@
       "blocks": [
         { "p": "This PC believes that today is 1 January 1997, and so does the PalmPilot." },
         { "steps": [
-          "Click Date at the left edge. A day with its hours opens.",
+          "Click {Date} at the left edge. A day with its hours opens.",
           "Click the empty line beside 10:00. It turns white.",
-          "Type Tea with a friend and press Enter."
+          "Type `Tea with a friend` and press {Enter}."
         ] },
         { "done": "The line turns yellow, with your words at 10:00." }
       ]
@@ -31,11 +31,11 @@
     {
       "heading": "Send a memo to the PalmPilot",
       "blocks": [
-        { "p": "Click Memo at the left edge and write a memo, as page 1 tells. The rest is done at the PalmPilot itself, which stands in its cradle beside this PC." },
+        { "p": "Click {Memo} at the left edge, then {New}. Type a few words and click {Apply}. The rest is done at the PalmPilot, in its cradle beside this PC." },
         { "steps": [
-          "Leave the PC and take the PalmPilot. Press F9 on your keyboard, or the button on its cradle.",
+          "Leave the PC and take the PalmPilot. Press {F9} on your keyboard, or the button on its cradle.",
           "Wait for HotSync complete. It takes 10 to 40 seconds.",
-          "Press F4 on your keyboard. Memo Pad opens."
+          "Press {F4} on your keyboard. Memo Pad opens."
         ] },
         { "done": "Your memo stands in the list on the PalmPilot." },
         { "note": "It works in the other direction as well: a memo written on the PalmPilot comes to this list." }

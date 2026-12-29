@@ -5,10 +5,10 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A sheet with a few lines on it. The lowest sign > waits for the name of a program. Type the name and press Enter. Small letters will do." },
+        { "p": "A sheet with a few lines on it. The lowest sign > waits for the name of a program. Type the name and press {Enter}. Small letters will do." },
         { "task": "Start Bravo, the word processor" },
         { "steps": [
-          "Type bravo and press Enter. Wait: it takes about half a minute."
+          "Type `bravo` and press {Enter}. Wait: it takes about half a minute."
         ] },
         { "done": "The screen changes. Its top line now begins with the word READY, over a black bar." },
         { "keys": [["Backspace", "Takes a letter back"]] },
@@ -18,24 +18,24 @@
     {
       "heading": "Write a line",
       "blocks": [
-        { "p": "First start Bravo, as page 1 tells. Always press the letter i before you write. Without it, Bravo takes each letter for an order." },
+        { "p": "At the sign >? Type `bravo` and press {Enter}. In Bravo, press {i} before you write. Without it, Bravo takes each letter for an order." },
         { "steps": [
-          "Press the i key, without Shift or Enter. The top line now begins with INSERT.",
-          "Type Hello from the Alto.",
-          "Press Esc. This ends the writing."
+          "Press the {i} key, without {Shift} or {Enter}. The top line now begins with INSERT.",
+          "Type `Hello from the Alto`.",
+          "Press {Esc}. This ends the writing."
         ] },
         { "done": "Your line stands under the black bar, underlined, and the top line begins with READY again." },
-        { "note": "Does it say Illegal command - Hit DEL to continue? You typed without I. Press the Delete key (Del, not Backspace), and then i." }
+        { "note": "Does it say Illegal command - Hit DEL to continue? You typed without {i}. Press the {Delete} key ({Del}, not {Backspace}), and then {i}." }
       ]
     },
     {
       "heading": "Make a word bold",
       "blocks": [
-        { "p": "Begin in Bravo with a line that you wrote, as page 2 tells. The top line must begin with READY." },
+        { "p": "At the sign >? Type `bravo` and press {Enter}. No text yet? Press {i}, type a line and press {Esc}. The top line must begin with READY." },
         { "steps": [
           "Click the first letter of a word with the left mouse button.",
           "Click the last letter of the same word with the right button. Now only this word is underlined.",
-          "Press L, for look, and then B, for bold. No Shift, no Enter."
+          "Press {L}, for look, and then {B}, for bold. No {Shift}, no {Enter}."
         ] },
         { "done": "The word stands there in bold letters." },
         { "keys": [["D", "Deletes what is underlined"], ["U", "Takes the last order back"]] }
@@ -44,14 +44,14 @@
     {
       "heading": "Draw a curve",
       "blocks": [
-        { "p": "Do this page last, and stay in the drawing. The keys that leave it, Ctrl+Q and Enter, can close this whole web page on some computers." },
+        { "p": "Do this page last, and stay in the drawing. The keys that leave it, {Ctrl+Q} and {Enter}, can close this whole web page on some computers." },
         { "steps": [
-          "In Bravo with READY at the top? Press Q, Enter, and Y if it asks. Your text goes.",
-          "At the sign > type draw and press Enter. In ten seconds an empty square comes.",
+          "In Bravo with READY at the top? Press {Q}, {Enter}, and Y if it asks. Your text goes.",
+          "At the sign > type `draw` and press {Enter}. In ten seconds an empty square comes.",
           "With the left button, click four places in the square, like a wave. Each gets a cross.",
-          "Press Esc."
+          "Press {Esc}."
         ] },
-        { "done": "A smooth curve runs through your crosses. Click new places and press Esc for the next one." },
+        { "done": "A smooth curve runs through your crosses. Click new places and press {Esc} for the next one." },
         { "note": "For thicker lines, first click one of the slanted lines at the top left." }
       ]
     }

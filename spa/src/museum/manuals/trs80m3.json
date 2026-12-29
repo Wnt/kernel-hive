@@ -5,15 +5,15 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A list of sixteen programs. To start one, type its number and press Enter." },
+        { "p": "A list of sixteen programs. To start one, type its number and press {Enter}." },
         { "task": "Let the demon dance" },
         { "steps": [
-          "Type 7, press Enter, and wait for MENU FOR DANCING DEMON.",
-          "Press 6. It asks for the speed: press Enter.",
-          "It asks how many performances: press Enter."
+          "Type `7`, press {Enter}, and wait for MENU FOR DANCING DEMON.",
+          "Press {6}. It asks for the speed: press {Enter}.",
+          "It asks how many performances: press {Enter}."
         ] },
         { "done": "The demon dances to music. Silent? Turn up your own sound." },
-        { "note": "Stuck? No list? Press F10 (on some laptops Fn and F10). After a few seconds the list is back." }
+        { "note": "Stuck? No list? Press {F10} (on some laptops {Fn} and {F10}). After a few seconds the list is back." }
       ]
     },
     {
@@ -21,25 +21,25 @@
       "blocks": [
         { "p": "You are Scarfman, the open mouth at the bottom left. Eat the dots, and keep away from the monsters." },
         { "steps": [
-          "Press F10 and wait for the list. Type 1 and press Enter.",
+          "Press {F10} and wait for the list. Type `1` and press {Enter}.",
           "Wait a few seconds, until the maze and the monsters stand on the screen.",
-          "Steer with the arrow keys. Hold a key until Scarfman turns."
+          "Steer with the {arrow keys}. Hold a key until Scarfman turns."
         ] },
         { "done": "SCORE: at the bottom goes up with every dot." },
-        { "note": "Eat a large cross, and for a while you may eat the monsters. GAME OVER? Press F10, then type 1 and press Enter." }
+        { "note": "Eat a large cross, and for a while you may eat the monsters. GAME OVER? Press {F10}, then type `1` and press {Enter}." }
       ]
     },
     {
       "heading": "Draw a wave",
       "blocks": [
-        { "p": "Program 16 is BASIC: you type orders, and the machine does them. Type letters without Shift, signs as on your own keyboard." },
+        { "p": "Program 16 is BASIC: you type orders, and the machine does them. Type letters without {Shift}, signs as on your own keyboard." },
         { "steps": [
-          "Press F10 and wait for the list. Type 16 and press Enter. READY appears.",
-          "Type the lines below. Press Enter after each one."
+          "Press {F10} and wait for the list. Type `16` and press {Enter}. READY appears.",
+          "Type the lines below. Press {Enter} after each one."
         ] },
         { "type": ["10 CLS", "20 FOR X=0 TO 127", "30 SET(X,24+20*SIN(X/10))", "40 NEXT", "RUN"] },
         { "done": "A wave of small blocks goes up and down across the screen." },
-        { "note": "Does it say Error in 30? Press Enter, type line 30 again, then RUN. Backspace rubs out a letter." }
+        { "note": "Does it say Error in 30? Press {Enter}, type line 30 again, then `RUN`. {Backspace} rubs out a letter." }
       ]
     },
     {
@@ -47,12 +47,12 @@
       "blocks": [
         { "p": "Program 14 is for writing." },
         { "steps": [
-          "Press F10 and wait for the list. Type 14 and press Enter.",
+          "Press {F10} and wait for the list. Type `14` and press {Enter}.",
           "Wait a few seconds, until a white line stands near the bottom.",
-          "Type your letter. Press Enter for a new line."
+          "Type your letter. Press {Enter} for a new line."
         ] },
         { "done": "Your words stand on the page." },
-        { "note": "F10 brings the list of programs back." }
+        { "note": "{F10} brings the list of programs back." }
       ]
     }
   ]

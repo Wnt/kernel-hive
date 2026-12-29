@@ -13,14 +13,14 @@
         },
         {
           "steps": [
-            "Type DIR and press Enter. The names of the files run up the screen."
+            "Type `DIR` and press {Enter}. The names of the files run up the screen."
           ]
         },
         {
           "done": "The last lines count them: 206 Files. The dot is back."
         },
         {
-          "note": "Stuck? Click the RT-11 disk pack on top of the cabinets (or press F5). The machine starts again, and after some five seconds the first text is back."
+          "note": "Stuck? Click the {RT-11} disk pack on top of the cabinets (or press {F5}). The machine starts again, and after some five seconds the first text is back."
         }
       ]
     },
@@ -28,18 +28,18 @@
       "heading": "Ask the machine what it is",
       "blocks": [
         {
-          "p": "Begin at the dot of RT-11. Another system is on? Click the RT-11 disk pack on top of the cabinets."
+          "p": "Begin at the dot of RT-11. Another system is on? Click the {RT-11} disk pack on top of the cabinets."
         },
         {
           "steps": [
-            "Type SHOW CONFIGURATION and press Enter."
+            "Type `SHOW CONFIGURATION` and press {Enter}."
           ]
         },
         {
           "done": "PDP 11/73A Processor, says the list, with 256KB of memory."
         },
         {
-          "note": "Ctrl+C stops a command that goes on too long. In RT-11 press it twice."
+          "note": "{Ctrl+C} stops a command that goes on too long. In RT-11 press it twice."
         }
       ]
     },
@@ -67,9 +67,9 @@
         },
         {
           "steps": [
-            "Click the pack RSX-11M. After some ten seconds > stands alone on the last line.",
-            "Type TIM and press Enter. It tells the time and the date.",
-            "Type DEV and press Enter."
+            "Click the pack {RSX-11M}. After some ten seconds > stands alone on the last line.",
+            "Type `TIM` and press {Enter}. It tells the time and the date.",
+            "Type `DEV` and press {Enter}."
           ]
         },
         {
@@ -88,8 +88,8 @@
         },
         {
           "steps": [
-            "Click the disk pack RSTS/E on the cabinets, or press F7. After some fifteen seconds $ stands there.",
-            "Type DIRECTORY [1,2] with its square brackets and press Enter."
+            "Click the disk pack {RSTS/E} on the cabinets, or press {F7}. After some fifteen seconds $ stands there.",
+            "Type `DIRECTORY [1,2]` with its square brackets and press {Enter}."
           ]
         },
         {

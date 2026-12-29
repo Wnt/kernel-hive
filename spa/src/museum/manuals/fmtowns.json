@@ -8,50 +8,50 @@
         { "p": "Small pictures with Japanese names in the front window. Double-click one to open it: press the left mouse button twice, quickly. All programs come from a CD, slowly." },
         { "task": "Open the box of games and music" },
         { "steps": [
-          "Double-click エンターテイメント, second from the left in the middle row.",
+          "Double-click {エンターテイメント}, second from the left in the middle row.",
           "Wait some ten seconds."
         ] },
         { "done": "A new window opens, with a piano, a puzzle and more." },
-        { "note": "Stuck? In a game or music program, click EXIT at the top right, and END if it asks. The windows come back." }
+        { "note": "Stuck? In a game or music program, click {EXIT} at the top right, and {END} if it asks. The windows come back." }
       ]
     },
     {
       "heading": "Let someone dance to music from Okinawa",
       "blocks": [
-        { "p": "Begin in the window that page 1 opened." },
+        { "p": "Is the window with the piano not open? Double-click {エンターテイメント}, second from the left in the middle row, and wait ten seconds." },
         { "steps": [
-          "Double-click MUSIC WORLD and wait half a minute. A map of the world comes.",
-          "Click the red note on Japan. In the list, click the fifth circle, 沖縄, Okinawa.",
+          "Double-click {MUSIC WORLD} and wait half a minute. A map of the world comes.",
+          "Click the red note on Japan. In the list, click the fifth circle, {沖縄}, Okinawa.",
           "Click the ▶ above the right end of the piano."
         ] },
         { "done": "The song begins, and at the right a dancer moves in a spotlight." },
-        { "note": "To leave, click EXIT at the top right, then END." }
+        { "note": "To leave, click {EXIT} at the top right, then {END}." }
       ]
     },
     {
       "heading": "Solve the number puzzle",
       "blocks": [
-        { "p": "Begin in the window that page 1 opened." },
+        { "p": "Is the window with the piano not open? Double-click {エンターテイメント}, second from the left in the middle row, and wait ten seconds." },
         { "steps": [
-          "Double-click 数字並べ and wait about 40 seconds.",
-          "Click the button ゲーム画面へ at the bottom right. Two boards of numbers come.",
+          "Double-click {数字並べ} and wait about 40 seconds.",
+          "Click the button {ゲーム画面へ} at the bottom right. Two boards of numbers come.",
           "Click a number beside the gap in the right board. It moves into the gap.",
           "Go on until the right board looks like the left one, 目標, the goal."
         ] },
-        { "done": "A number beside the gap moves when you click it. EXIT at the top right leads back to the windows." }
+        { "done": "A number beside the gap moves when you click it. {EXIT} at the top right leads back to the windows." }
       ]
     },
     {
       "heading": "Write a letter",
       "blocks": [
-        { "p": "Begin in the window Q:TOWNSSYSTEM. Is another one in the way? Click Q:TOWNSSYSTEM at its top edge." },
+        { "p": "Begin in the window Q:TOWNSSYSTEM. Is another one in the way? Click {Q:TOWNSSYSTEM} at its top edge." },
         { "steps": [
-          "Double-click テキスト編集 in the top row and wait half a minute.",
+          "Double-click {テキスト編集} in the top row and wait half a minute.",
           "A box opens. Click the small ▶ beside the round disc in it. A square floppy disk comes.",
-          "Click 開く, the button with the thick frame. An empty page opens. Type your letter."
+          "Click {開く}, the button with the thick frame. An empty page opens. Type your letter."
         ] },
         { "done": "Your words stand on the page." },
-        { "note": "To leave, click ファイル, then 破棄, then 保存しない. Then click the last picture at the right end of the top line." }
+        { "note": "To leave, click {ファイル}, then {破棄}, then {保存しない}. Then click the last picture at the right end of the top line." }
       ]
     }
   ]

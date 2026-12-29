@@ -13,15 +13,15 @@
         },
         {
           "steps": [
-            "Type heart and press Enter. A heart comes.",
-            "Press Esc. The $ comes back."
+            "Type `heart` and press {Enter}. A heart comes.",
+            "Press {Esc}. The $ comes back."
           ]
         },
         {
-          "done": "A red heart stands on the screen. After Esc the $ is back."
+          "done": "A red heart stands on the screen. After {Esc} the $ is back."
         },
         {
-          "note": "Stuck? Press Esc. Oops means that the name was wrong: type it again. Backspace takes back a letter, though you still see it."
+          "note": "Stuck? Press {Esc}. Oops means that the name was wrong: type it again. {Backspace} takes back a letter, though you still see it."
         }
       ]
     },
@@ -29,13 +29,13 @@
       "heading": "Eat the dots",
       "blocks": [
         {
-          "p": "You are the yellow ball. The ghosts must not catch you. Begin after a $, which may stand at the top left. No $? Press Esc."
+          "p": "You are the yellow ball. The ghosts must not catch you. Begin after a $, which may stand at the top left. No $? Press {Esc}."
         },
         {
           "steps": [
-            "Type pillman and press Enter. A blue maze comes.",
-            "Steer with the arrow keys.",
-            "To stop, press Esc."
+            "Type `pillman` and press {Enter}. A blue maze comes.",
+            "Steer with the {arrow keys}.",
+            "To stop, press {Esc}."
           ]
         },
         {
@@ -47,14 +47,14 @@
       "heading": "Play chess",
       "blocks": [
         {
-          "p": "The capital letters at the bottom are your men, the small ones the computer's. Begin after a $. No $? Press Esc."
+          "p": "The capital letters at the bottom are your men, the small ones the computer's. Begin after a $. No $? Press {Esc}."
         },
         {
           "steps": [
-            "Type atomchess and press Enter. Two rows of letters at each end are the men.",
-            "Type d2d4, without Enter. Your pawn goes two squares forward.",
+            "Type `atomchess` and press {Enter}. Two rows of letters at each end are the men.",
+            "Type `d2d4`, without {Enter}. Your pawn goes two squares forward.",
             "When the board comes again, type your next move: from where, to where.",
-            "To stop, press Esc."
+            "To stop, press {Esc}."
           ]
         },
         {
@@ -73,8 +73,8 @@
         },
         {
           "steps": [
-            "Type the lines below, each with Enter. A mistake? Type that line again, number and all.",
-            "To leave BASIC, type system and press Enter."
+            "Type the lines below, each with {Enter}. A mistake? Type that line again, number and all.",
+            "To leave BASIC, type `system` and press {Enter}."
           ]
         },
         {

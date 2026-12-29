@@ -8,21 +8,21 @@
         { "p": "A grey desk with a sheet of white paper on it, called Blank Document. It is ready to be written on." },
         { "task": "Write on the paper" },
         { "steps": [
-          "Type Dear museum, without clicking anywhere first.",
-          "Write on. Backspace takes away a wrong letter."
+          "Type `Dear museum`, without clicking anywhere first.",
+          "Write on. {Backspace} takes away a wrong letter."
         ] },
         { "done": "Your words stand on the sheet, small and black, as the printer would print them." },
-        { "note": "Stuck? Click Close at the top of the window. For a sheet to write on, click Blank Document at the right, press Ctrl+O, then click Edit at its top." }
+        { "note": "Stuck? Click {Close} at the top of the window. For a sheet to write on, click {Blank Document} at the right, press {Ctrl+O}, then click {Edit} at its top." }
       ]
     },
     {
       "heading": "Write in bold and underline it twice",
       "blocks": [
-        { "p": "Begin with some writing on the sheet, as page 1 tells." },
+        { "p": "Type a few words on the sheet first. No sheet? Click {Blank Document} at the right, press {Ctrl+O}, then click {Edit} at its top." },
         { "steps": [
-          "Hold Ctrl and press P. On the machine's own keyboard this key says PROPERTIES.",
-          "A form opens after a few seconds. Click Bold, then on the same line, after Underline, click Double.",
-          "Click Done at the top of the form.",
+          "Hold {Ctrl} and press {P}. On the machine's own keyboard this key says PROPERTIES.",
+          "A form opens after a few seconds. Click {Bold}, then on the same line, after Underline, click {Double}.",
+          "Click {Done} at the top of the form.",
           "Go on typing."
         ] },
         { "done": "The new words are black and thick, with two lines below them." }
@@ -32,10 +32,10 @@
       "heading": "Let the machine add up",
       "blocks": [
         { "steps": [
-          "Click Blank Spreadsheet at the right. Hold Ctrl and press O. In ten seconds the boxes are there.",
-          "Click the box below the letter A, in line 1. Type 12 and press Enter.",
-          "Click the box in line 2, under the 12. Type 30 and press Enter.",
-          "Click the box in line 3, under the 30. Type +A1+A2 and press Enter."
+          "Click {Blank Spreadsheet} at the right. Hold {Ctrl} and press {O}. In ten seconds the boxes are there.",
+          "Click the box below the letter {A}, in line 1. Type `12` and press {Enter}.",
+          "Click the box in line 2, under the 12. Type `30` and press {Enter}.",
+          "Click the box in line 3, under the 30. Type `+A1+A2` and press {Enter}."
         ] },
         { "done": "42 stands in line 3, below the two numbers." },
         { "note": "Close, at the top right of the window, puts the numbers away." }

@@ -7,11 +7,22 @@
 # Runs WITHOUT -snapshot so savevm can persist. Kill only by pidfile.
 set -e
 BASE="${TILE_DIR:-/data/vms/streamhost/stations/kolibrios}"
-ISO="${KOLIBRI_ISO:-/data/gallery-guests/KolibriOS/kolibri.iso}"
+H="$(cd "$(dirname "$0")" && pwd)"
+ISO="${KOLIBRI_ISO:-/data/vms/streamhost/assets/kolibrios/kolibri-retronet.iso}"
 [ -f "$BASE/qemu.pid" ] && kill "$(cat "$BASE/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$BASE/qmp.sock" "$BASE/qemu.pid"
-nohup /opt/qemu-station/bin/qemu-system-x86_64 \
+# The tap and the guard chain come first; without a verified guard this script stops here.
+bash "$H/rn-tapnet.sh" up
+# The card's real MAC is box-local; the committed one is a placeholder. It must match the one in the golden.
+RN_LOCAL_ENV="${RN_LOCAL_ENV:-/data/kernel-hive/registry/local.env}"
+RN_KOLIBRIOS_MAC="02:00:00:00:00:04"
+if [ -r "$RN_LOCAL_ENV" ]; then
+  _m="$(sed -n 's/^RN_KOLIBRIOS_MAC=//p' "$RN_LOCAL_ENV" | head -1)"
+  [ -n "$_m" ] && RN_KOLIBRIOS_MAC="$_m"
+fi
+nohup kh-emu-run --dir "$BASE" --slot 97 kolibrios -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
+  -L /opt/qemu-station/share/kvm \
   -name streamhost-kolibrios \
   -enable-kvm -m 256 -smp 2 \
   -machine pc-i440fx-11.0 -cpu host \
@@ -21,7 +32,7 @@ nohup /opt/qemu-station/bin/qemu-system-x86_64 \
   -usb -device usb-tablet \
   -display none \
   -audiodev none,id=snd0 -device AC97,audiodev=snd0 \
-  -net nic -net user,restrict=on \
+  -netdev tap,id=rn0,ifname=kolibriosrn0,script=no,downscript=no -device e1000,netdev=rn0,mac="$RN_KOLIBRIOS_MAC" \
   -drive file="$BASE/state.qcow2",if=virtio,format=qcow2 \
   -qmp unix:"$BASE/qmp.sock",server=on,wait=off \
   -pidfile "$BASE/qemu.pid" \

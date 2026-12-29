@@ -8,21 +8,21 @@
         { "p": "A grey desk with small pictures along its lower edge. A double-click opens one. The Lisa is slow: half a minute of waiting is normal." },
         { "task": "Write a letter" },
         { "steps": [
-          "Double-click Letter, at the lower left. If it only turns dark, double-click it again.",
+          "Double-click {Letter}, at the lower left. If it only turns dark, double-click it again.",
           "Wait until the name Letter at the top stands in a dark bar.",
-          "Press Space, then type Hello from the Lisa."
+          "Press {Space}, then type `Hello from the Lisa`."
         ] },
         { "done": "Your words stand at the top of the sheet." },
-        { "note": "Stuck? A box comes with the black sign Stop? You typed too early. Click Cancel in the box." }
+        { "note": "Stuck? A box comes with the black sign Stop? You typed too early. Click {Cancel} in the box." }
       ]
     },
     {
       "heading": "Lay the letter aside",
       "blocks": [
-        { "p": "Begin with the letter open, as page 1 tells. The words in the top line are menus." },
+        { "p": "Is the letter not open? Double-click {Letter}, at the lower left, and wait. The words in the top line are menus." },
         { "steps": [
-          "Point at File/Print in the top line. Hold the mouse button down until a list opens.",
-          "Keep holding, move down to Set Aside \"Letter\", and let go.",
+          "Point at {File/Print} in the top line. Hold the mouse button down until a list opens.",
+          "Keep holding, move down to {Set Aside \"Letter\"}, and let go.",
           "Wait half a minute. The sheet closes."
         ] },
         { "done": "The desk is grey again, and Letter lies at its lower left. Double-click it, and your words are there." }
@@ -31,16 +31,16 @@
     {
       "heading": "Draw a box and a circle",
       "blocks": [
-        { "p": "Begin at the grey desk. If a letter is open, lay it aside first, page 2." },
+        { "p": "Begin at the grey desk. Is a letter open? Point at {File/Print}, hold the button down, move to {Set Aside \"Letter\"} and let go." },
         { "steps": [
-          "Double-click LisaDraw Paper, beside Letter. Keep the mouse still as you do.",
+          "Double-click {LisaDraw Paper}, beside Letter. Keep the mouse still as you do.",
           "Wait half a minute for a sheet with dotted lines.",
           "Click the box in the column at the left edge.",
           "On the sheet, hold the mouse button down, move down to the right and let go.",
           "Click the circle in the column. Draw it in the same way, on an empty place."
         ] },
         { "done": "A box and a circle stand on the sheet." },
-        { "note": "To close the drawing, choose Set Aside in File/Print, as on page 2." }
+        { "note": "To close the drawing, point at {File/Print}, hold the button down, move to {Set Aside} and let go." }
       ]
     }
   ]

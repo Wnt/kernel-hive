@@ -14,14 +14,14 @@
         {
           "steps": [
             "Click the long white box under the name AltaVista. The Netscape window comes to the front.",
-            "Type linux, or another word, and press Enter."
+            "Type `linux`, or another word, and press {Enter}."
           ]
         },
         {
           "done": "A list of pages comes. A click on a blue line opens that page, as it was some 25 years ago."
         },
         {
-          "note": "Stuck? The button Back at the top left of Netscape brings the page before. Esc closes an open menu."
+          "note": "Stuck? The button Back at the top left of Netscape brings the last page back. {Esc} closes an open menu."
         }
       ]
     },
@@ -34,7 +34,7 @@
         {
           "steps": [
             "Click the sheet. After about ten seconds the window gnotepad+ opens.",
-            "Type your letter. Press Enter for a new line."
+            "Type your letter. Press {Enter} for a new line."
           ]
         },
         {
@@ -50,8 +50,8 @@
         },
         {
           "steps": [
-            "Click the dog. Two windows open after some seconds. In GIMP Tip of the day click Close.",
-            "In the narrow window at the top left click File, then New. Press Enter. An empty sheet opens.",
+            "Click the dog. Two windows open after some seconds. In GIMP Tip of the day click {Close}.",
+            "In the narrow window at the top left click {File}, then {New}. Press {Enter}. An empty sheet opens.",
             "Click the brush: second row of small pictures from the bottom, in the middle.",
             "Hold the left mouse button down on the white sheet and move the mouse."
           ]
@@ -70,10 +70,10 @@
         },
         {
           "steps": [
-            "Click the foot at the bottom left. Click Applications, then Fax in the second menu.",
-            "Click the button Tel number: in the new window. A list of names opens.",
-            "Click HP Printer, then OK. The number 555-0150 stands in the window.",
-            "Click Send fax, and wait about a minute. Lines of text tell how the call goes."
+            "Click the foot at the bottom left. Click {Applications}, then {Fax} in the second menu.",
+            "Click the button {Tel number:} in the new window. A list of names opens.",
+            "Click {HP Printer}, then {OK}. The number 555-0150 stands in the window.",
+            "Click {Send fax}, and wait about a minute. Lines of text tell how the call goes."
           ]
         },
         {
