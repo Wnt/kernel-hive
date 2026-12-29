@@ -242,5 +242,10 @@
   "guard": "ULTRA40RN-IN",
   "joined": "2026-12-29",
   "doc": "docs/lab/retronet/STATION-ultra40.md"
+ },
+ "listing": {
+  "state": "hidden",
+  "reason": "Waiting for the browser test and the next release of the 3D hall.",
+  "since": "2026-12-29"
  }
 }
