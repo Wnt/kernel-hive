@@ -1,7 +1,7 @@
-# rhapsody, oberon, os213, pcgeos: facts for release notes
+# rhapsody, oberon, os213, pcgeos, g4cube: facts for release notes
 
-**What changed for visitors:** on Rhapsody, Oberon, OS/2 1.3 and PC/GEOS the pointer now moves along with the hand, and so
-does a window that you drag. Before, it stood still until the hand stopped and then jumped.
+**What changed for visitors:** on Rhapsody, Oberon, OS/2 1.3, PC/GEOS and the Power Mac G4 Cube the pointer now moves along
+with the hand, and so does a window that you drag. Before, it stood still until the hand stopped and then jumped.
 
 **Under the hood:** the museum's own pointer device in QEMU waited for the guest to confirm a position, and every new
 position restarted the wait. BeOS had the same fault. In a one-second sweep Rhapsody's pointer was 197 pixels behind on
