@@ -7,7 +7,7 @@ the branch and what is left out on purpose. The recipe is
 
 ```bash
 flock /data/vms/sandbox/kh-raskas.lock nice -n 19 scripts/provision/build-museum-qemu.sh build
-scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-7
+scripts/provision/build-museum-qemu.sh install /opt/qemu-museum-8
 ```
 
 A new build gets the next number and never replaces an old directory, because a checkpoint, its
@@ -83,3 +83,4 @@ back at once and look for the cause on the clone.
 | 5 | `kh-ptr`: the first reset after a start no longer moves every click by the way the arrow had gone |
 | 6 | a packet that reaches an ne2000 card just before the driver's acknowledge no longer waits for the next one (the pointer stood still for 1 to 3 s on `suse64`, `redhat62` and `debian22`); the Atari TT's idle timer no longer takes a whole host core. Only the machines that need it name it; the rest stay on 5 |
 | 7 | the pointer of `p5550q` no longer wanders when the cursor changes; a paused machine with the round-robin loop (`ALL CPUs/TCG`: the 68k and 32-bit PowerPC ones) no longer keeps its clock on and wakes thousands of times a second |
+| 8 | Solaris on the UltraSPARC machines takes about half the processor time; `kh-ptr` with `linear=on` stays on its target when Xsun is busy (`v120` needs `reject-short=on` too); `usb-modem` for the Power Mac G5; `-global hp300-hi.tablet=on` gives `hp370` a tablet in place of the mouse; the Cirrus cards keep the colours of the hardware cursor in a checkpoint |
