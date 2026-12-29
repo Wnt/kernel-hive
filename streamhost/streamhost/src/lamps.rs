@@ -171,7 +171,7 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
     loop {
         shared.watched().await;
         let mut drives = Drives::default();
-        let mut load = Load::default();
+        let mut load = load_from.as_ref().map(Source::load).unwrap_or_default();
         let mut net = Net::default();
         let mut monitor = None;
         let mut look = 0u32;
@@ -181,7 +181,7 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
                 monitor = Monitor::open(sock).await.ok();
                 net = Net::of(sock);
             }
-            let question = load_from.and_then(|source| source.question(&load));
+            let question = load_from.as_ref().and_then(|source| source.question(&load));
             if let (Some(m), Some(question)) = (&mut monitor, question) {
                 if let Ok(answer) = m.request(&question).await {
                     load.learn(&answer);
@@ -197,7 +197,7 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
                 {
                     monitor = None;
                     drives = Drives::default();
-                    load = Load::default();
+                    load = load_from.as_ref().map(Source::load).unwrap_or_default();
                 }
             }
             let traffic = net.is_there().then(|| net.look());

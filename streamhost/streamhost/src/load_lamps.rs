@@ -8,10 +8,13 @@
 //! columns to the front panel itself, and one thread runs both processors, so the kernel's count
 //! would say the same of each. The byte at `PANEL` has the first column in its upper half and the
 //! second in its lower; 0 is dark and 15 is full.
+//!
+//! `SH_LOAD_LAMPS=host_a:23,host_b:23` names the columns of another machine and how many lamps each
+//! has. With fewer processors than columns they take turns: one processor shows in both.
 
 use serde_json::{json, Value};
 
-/// Lamps in a column.
+/// Lamps in a column of the BeBox.
 const STEPS: u32 = 16;
 /// How much of the last look a column shows; the rest is what it showed before.
 const FRESH: f64 = 0.3;
@@ -24,12 +27,18 @@ const PANEL: &str = "xp /1bx 0x80000c00";
 pub struct Load {
     threads: Vec<Thread>,
     panel: Option<u8>,
+    /// The named columns; none on a BeBox.
+    named: Vec<Column>,
 }
 
+/// The name of a column and how many lamps it has.
+type Column = (String, u32);
+
 /// Where a station's load is to be read.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub enum Source {
     Threads,
+    Named(Vec<Column>),
     Panel,
 }
 
@@ -43,14 +52,30 @@ impl Source {
         match text {
             "1" => Some(Self::Threads),
             "bebox" => Some(Self::Panel),
-            _ => None,
+            named => named
+                .split(',')
+                .map(|column| {
+                    let (name, lamps) = column.split_once(':')?;
+                    Some((name.to_owned(), lamps.parse().ok()?))
+                })
+                .collect::<Option<_>>()
+                .map(Self::Named),
         }
     }
 
+    /// Lamps of which nothing is known yet.
+    pub fn load(&self) -> Load {
+        let mut load = Load::default();
+        if let Self::Named(columns) = self {
+            load.named.clone_from(columns);
+        }
+        load
+    }
+
     /// What to ask QEMU: of threads once, of the panel at every look.
-    pub fn question(self, load: &Load) -> Option<Value> {
+    pub fn question(&self, load: &Load) -> Option<Value> {
         match self {
-            Self::Threads => load
+            Self::Threads | Self::Named(_) => load
                 .threads
                 .is_empty()
                 .then(|| json!({"execute": "query-cpus-fast"})),
@@ -102,23 +127,32 @@ impl Load {
         }
     }
 
-    /// How many lamps are lit in each column.
-    fn columns(&self) -> Vec<u32> {
-        match self.panel {
-            Some(byte) => [byte >> 4, byte & 15].map(height).to_vec(),
-            None => self.threads.iter().map(|t| lit(t.share)).collect(),
+    /// Each column with how many of its lamps are lit.
+    fn columns(&self) -> Vec<(Column, u32)> {
+        let bebox = |(cpu, lit): (usize, u32)| ((format!("load{cpu}"), STEPS), lit);
+        if let Some(byte) = self.panel {
+            let halves = [byte >> 4, byte & 15].map(height);
+            return halves.into_iter().enumerate().map(bebox).collect();
         }
+        if self.named.is_empty() {
+            let lit = self.threads.iter().map(|t| lit(t.share, STEPS));
+            return lit.enumerate().map(bebox).collect();
+        }
+        let shares = self.threads.iter().map(|t| t.share).cycle();
+        let named = self.named.iter().zip(shares);
+        named
+            .map(|(column, share)| (column.clone(), lit(share, column.1)))
+            .collect()
     }
 
     pub fn has(&self) -> impl Iterator<Item = String> + '_ {
-        (0..self.columns().len()).flat_map(|cpu| (0..STEPS).map(move |step| lamp(cpu, step)))
+        let all = self.columns().into_iter();
+        all.flat_map(|((name, lamps), _)| (0..lamps).map(move |step| format!("{name}_{step}")))
     }
 
     pub fn on(&self) -> impl Iterator<Item = String> + '_ {
-        self.columns()
-            .into_iter()
-            .enumerate()
-            .flat_map(|(cpu, lit)| (0..lit).map(move |step| lamp(cpu, step)))
+        let all = self.columns().into_iter();
+        all.flat_map(|((name, _), lit)| (0..lit).map(move |step| format!("{name}_{step}")))
     }
 }
 
@@ -134,12 +168,8 @@ fn panel(line: &str) -> Option<u8> {
     u8::from_str_radix(byte, 16).ok()
 }
 
-fn lamp(cpu: usize, step: u32) -> String {
-    format!("load{cpu}_{step}")
-}
-
-fn lit(share: f64) -> u32 {
-    (share * f64::from(STEPS)).round() as u32
+fn lit(share: f64, lamps: u32) -> u32 {
+    (share * f64::from(lamps)).round() as u32
 }
 
 /// The ticks a thread has run, from its line in /proc: `utime` and `stime`, the 14th and
@@ -187,6 +217,23 @@ mod tests {
         load.learn(&json!("Cannot access memory\r\n"));
         assert_eq!(load.has().count(), 0);
         assert_eq!((height(0), height(1), height(14)), (0, 1, 15));
+    }
+
+    #[test]
+    fn named_columns_share_one_processor() {
+        let source = Source::parse("host_a:23,host_b:23").unwrap();
+        let mut load = source.load();
+        assert!(source.question(&load).is_some());
+        assert_eq!(load.has().count(), 0, "no processor known yet");
+        load.learn(&json!([{"thread-id": 4_000_000_001_u64}]));
+        assert_eq!(load.has().count(), 46);
+        load.threads[0].share = 0.05;
+        assert_eq!(load.on().collect::<Vec<_>>(), ["host_a_0", "host_b_0"]);
+        assert_eq!(
+            Source::parse("host_a"),
+            None,
+            "a column without its number of lamps"
+        );
     }
 
     #[test]
