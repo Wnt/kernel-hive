@@ -2,8 +2,8 @@
 
 To the exchange it is a modem like the others (modem.py): it is told what the far end does
 (`line_event`, `unit_data`) and gives line commands (`take_cmds`). It takes a call and keeps the
-fax (`_keep`), and it calls with the first fax of its `outbox`. SoundModem (soundmodem.py) and the
-printer's fax memory (memory.py) are made of it.
+fax (`_keep`), and it calls with the first fax of its `outbox`. SoundModem (soundmodem.py), the
+printer's fax memory (memory.py) and its outgoing faxes (outgoing.py) are made of it.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import functools
 import time
 import traceback
 
-from ecm import EcmPage, corrected, offered
+from ecm import FCD, EcmPage, corrected, offered
 from faxend import ANY_FAX, Fax, Receiver, Sender
 
 NS = 1_000_000_000
@@ -253,7 +253,8 @@ class FarEnd:
             self.unit_tx = {"mod": w[2], "hdlc": "hdlc=1" in w[3:]}
         elif w[:2] == ["tx", "frame"]:
             if "truncated" not in w[3:]:
-                self._note("far end says", frame=w[2])
+                if not w[2].startswith(FCD.hex()):  # not each 256 bytes of a page
+                    self._note("far end says", frame=w[2])
                 self.unit_frames.append(bytes.fromhex(w[2]))
         elif w[:2] == ["tx", "off"]:
             tx, self.unit_tx = self.unit_tx, None
@@ -328,7 +329,7 @@ class FarEnd:
         if self.call == "ringing-in" and late > ANSWER_S:
             self._answer()
             self.voice = Far(self)
-            self.far = Receiver(self.voice, lambda: self.now / NS, self.dis, self.number)
+            self.far = self._receiver()
         elif self.call == "dialling" and self._nobody(late):
             self._cmd("hangup")
             self._far_over()
@@ -336,6 +337,9 @@ class FarEnd:
             self.dialled, self.call = self.outbox[0].number, "dialling"
             self._since, self._rang = wall, None
             self._cmd("ring 0 cng")
+
+    def _receiver(self) -> Receiver:
+        return Receiver(self.voice, lambda: self.now / NS, self.dis, self.number)
 
     def _nobody(self, late: float) -> bool:
         """Nobody picks up. The printer's phone rings in its own time, which may stand almost still."""

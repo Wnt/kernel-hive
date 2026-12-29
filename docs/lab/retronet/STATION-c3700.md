@@ -115,6 +115,10 @@ A copy of the station in a sandbox on the real retronet, one core; the station i
   restore, it sends an empty block list; the gateway then hides everybody. `bake.sh` changes one format string in the program (`m %d` to `m 1`) so that it
   always saves "allow all". Other stations with this Gaim may have the same fault.
 - **The buddy list moves by one window frame** (6 and 27 pixels) every time Gaim signs in again. `.gaimrc` starts it a little too high for that reason.
+- **Doubled letters came from the repeat delay.** The X server sets the USB keyboard driver to repeat after 250 ms, and a key held for 190 ms
+  (a slow typist) typed twice about once in 40. On a clone the driver's own 500 ms gave 0 doubles in 400 keys held for 190 ms, and 0 in 80 each at 300
+  and 400 ms. [`kbdelay`](../../../scripts/build-guests/tiles/c3700-retronet/kbdelay) sets it at login. The checkpoint of 29 December has the value written
+  straight into its saved memory, so nothing else in it changed; its disk does not have `kbdelay` yet, so a cold boot of that disk is back at 250 ms.
 - **HP-UX neither writes over nor removes a running program**, so `bake.sh` stops Gaim and `cmaphold` first.
 - **Mozilla asks for a profile** if the disk comes from a checkpoint, because its lock is still there. `sessionetc` removes the lock.
 - `perl -0` cannot match a zero byte; `bake.sh` uses `-0777`.

@@ -6,8 +6,8 @@
 # the box-local checkpoint every launch resumes from (see CHECKPOINT below).
 #
 # THE BINARY IS NOT pve-qemu, AND QEMU IS NOT STARTED HERE DIRECTLY. The
-# printer is the emulator project's patched QEMU 11.1.4 (machine hp-neptune,
-# TCG, one vCPU, patches 0001-0144: "main25" + E3 + E4) plus its Python peers: a NAND bridge, the
+# printer is the museum's own QEMU (docs/lab/MUSEUM-QEMU.md; machine hp-neptune,
+# TCG, one vCPU) plus the emulator project's Python peers: a NAND bridge, the
 # print-engine peer, the page-image workers, a user-space L2 gateway, and the
 # operator front end (hw-emu/harness/live/ui/frontend.py) that owns them all
 # and serves the hardware-plane API (/api/touch, /api/door, ...) on loopback.
@@ -29,7 +29,7 @@
 # FILES (no firmware in this repo — box-local only):
 #   $HPM477_PKG/hw-emu/{harness,machine}, $HPM477_PKG/tools/out/goldens/hpn-20201022/inputs
 #                     the emulator harness and the firmware inputs (flash.bin, stage2.bin, ...)
-#   $HPM477_QEMU      qemu-system-arm built on labhost (scripts/provision/build-hpm477-qemu.sh)
+#   $HPM477_QEMU      qemu-system-arm built on labhost (scripts/provision/build-museum-qemu.sh)
 #   $HPM477_SEED      the seed unit (NAND, EEPROM, engine NVRAM); copied fresh on EVERY
 #                     launch (resetMode restart). m477-demo (station-8): m477 after HP's
 #                     update for the same build, so the reserved flash holds the stored
@@ -75,7 +75,9 @@ case "$ID" in *[!a-z0-9-]* | '')
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
 PKG="${HPM477_PKG:-/opt/hpemu-main25-e16}"
-QEMU="${HPM477_QEMU:-$PKG/bin/qemu-system-arm}"
+QEMU="${HPM477_QEMU:-/opt/qemu-museum-5/bin/qemu-system-arm}"
+# The firmware's busy-wait loops, which QEMU skips. The list is box-local (docs/lab/MUSEUM-QEMU.md).
+SPIN="${HPM477_SPIN_TABLE-/data/vms/streamhost/assets/qemu-museum/m477-spin-table.txt}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477-demo}"
 UI_PORT="${HPM477_UI_PORT:-31477}"
 PORT_BASE="${HPM477_PORT_BASE:-31000}"
@@ -209,7 +211,7 @@ case "${1:-start}" in
     ;;
 esac
 
-for f in "$QEMU" "$PKG/hw-emu/harness/live/ui/frontend.py" \
+for f in "$QEMU" ${SPIN:+"$SPIN"} "$PKG/hw-emu/harness/live/ui/frontend.py" \
   "$PKG/tools/out/goldens/hpn-20201022/inputs/inputs.json" "$SEED/unit.json"; do
   [ -e "$f" ] || {
     echo "hpm477: missing $f (box-local package; docs/guests/hpm477.md)" >&2
@@ -281,7 +283,7 @@ props=(
   -p KillMode=mixed
   -p TimeoutStopSec=330
   -p "WorkingDirectory=$STATE"
-  -p "Environment=HPEMU_ROOT=$PKG HPEMU_QEMU=$QEMU HPEMU_RUNS=$STATE/runs"
+  -p "Environment=HPEMU_ROOT=$PKG HPEMU_QEMU=$QEMU HPEMU_RUNS=$STATE/runs${SPIN:+ HPEMU_MPROPS=spin-table=$SPIN}"
 )
 # BindsTo without After= (as ensure-station-qemu.sh does for qcap scopes): the
 # launcher runs in the daemon's ExecStartPre, so After= would deadlock the start.

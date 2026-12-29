@@ -37,6 +37,12 @@ edit(
         ("mcall 53, 8, ecx", "call net_close", 1),
         ("CLOSE_OLD", "call net_close", 1),
         ('include "ssi.inc"', 'include "ssi.inc"\ninclude "netnew.inc"', 1),
+        # the icon brings a running client back, it does not start a second one
+        (
+            "    mov  eax, fname\n    call    parseconf\n",
+            "    call only_one\n    mov  eax, fname\n    call    parseconf\n",
+            1,
+        ),
         # signs on by itself and again when the line is lost
         # an empty line is not sent; after sending the field is empty and keeps the keyboard
         ("  send:\n", "  send:\n  cmp [inputbuff], byte 0\n  jz wait_event\n", 1),

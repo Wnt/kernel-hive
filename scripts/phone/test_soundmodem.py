@@ -15,6 +15,7 @@ import door  # noqa: E402
 import exchange  # noqa: E402
 import pump  # noqa: E402
 from faxend import ANY_FAX, Fax, Page, Receiver, Sender, can, dcs_mod, stretched, with_mod  # noqa: E402
+from outgoing import DIS_ECM  # noqa: E402
 from patch import Patch  # noqa: E402
 from soundmodem import SoundModem  # noqa: E402
 from test_exchange import FakeUnit  # noqa: E402
@@ -313,36 +314,38 @@ class LineTest(unittest.TestCase):
         self.ex.pump(line)
 
     def test_a_fax_from_the_printer(self):
-        """The exchange takes it whole, and rings the machine when the printer has hung up."""
-        clock = self.line.modem.clock = Clock()
+        """The exchange takes it whole, and calls the machine when the printer has hung up."""
+        line, delivery = self.memory[2], self.memory[3].modem
+        clock = line.modem.clock = Clock()
         self.ex.unit_dialled(0)
-        self.assertIs(self.ex.owner, self.line)
+        self.assertIs(self.ex.owner, line)
         clock.t += 5
-        self.line.modem.tick(0)
-        self.ex.pump(self.line)
+        line.modem.tick(0)
+        self.ex.pump(line)
         sent = self.unit.sent
         connect = next(i for i, c in enumerate(sent) if "set answer connect" in c)
         self.assertIn("set answer-after-ms", sent[connect - 1])
         self.assertIn("tone 2100", sent[connect + 1])  # without it the printer never listens
         self.assertIn("tone off", sent[connect + 2])
-        self.assertIn(ANY_FAX.hex(), sent[-1])
+        self.assertIn(DIS_ECM.hex(), sent[-1])
         at = [int(c.split()[0][3:]) for c in (sent[connect + 1], sent[connect + 2], sent[-1])]
         self.assertGreaterEqual(at[1] - at[0], 2_600_000_000)
         self.assertGreater(at[2], at[1])
         self.unit_says(OFF, "tx on v21 hdlc=1 cts=0", "tx frame " + DCS.hex(), "tx off v21")
         self.unit_says("tx on v29-9600 hdlc=0 cts=0")
-        self.line.modem.unit_data(bytes(1800), 0)
+        line.modem.unit_data(bytes(1800), 0)
         self.unit_says("tx off v29-9600")
         self.assertTrue(self.unit.sent[-1].endswith("v21 " + CFR.hex()))
         self.unit_says(OFF, "tx on v29-9600 hdlc=0 cts=0")
-        self.line.modem.unit_data(some_page(), 0)
+        line.modem.unit_data(some_page(), 0)
         self.unit_says("tx off v29-9600", "tx on v21 hdlc=1 cts=0", "tx frame " + EOP.hex(), "tx off v21")
         self.assertTrue(self.unit.sent[-1].endswith("v21 " + MCF.hex()))
         self.unit_says(OFF, "tx on v21 hdlc=1 cts=0", "tx frame " + DCN.hex(), "tx off v21")
         self.assertTrue(self.unit.sent[-1].endswith("hangup"))
         self.assertIsNone(self.ex.owner)
-        self.assertFalse(self.line.engaged())
-        self.assertEqual(self.line.modem.inbox[0].pages, [Page(DCS, some_page())])
+        self.assertFalse(line.engaged())
+        self.assertEqual([(f.number, f.pages) for f in delivery.outbox], [("408 555 0184", [Page(DCS, some_page())])])
+        self.line.modem.inbox.append(delivery.outbox.pop())  # that call is CallTest's
         self.ex.poll_keepers()
         self.ex.poll_keepers()
         keys = self.servers[1].accept()[0]
@@ -442,13 +445,15 @@ class LineTest(unittest.TestCase):
         self.assertEqual(exchange.modem_lines([{"name": "x", "kind": "sound"}], None, None), [])
 
     def test_a_machine_that_is_gone_ends_its_call(self):
-        self.ex.unit_dialled(0)
-        self.line.modem._since -= 10
-        self.line.modem.tick(0)
-        self.ex.pump(self.line)
+        delivery = self.memory[3].modem
+        delivery.take(Fax([Page(DCS, some_page())]), "408 555 0184")
+        self.ex.poll_keepers()
+        self.line.modem.call = "up"
         self.machine.close()
         self.ex.serial(self.line)
-        self.assertTrue(self.unit.sent[-1].endswith("hangup"))
+        self.assertIsNone(self.line.modem.call)
+        self.ex.poll_patches()
+        self.assertEqual((delivery.call, len(delivery.outbox)), (None, 1))
 
 
 if __name__ == "__main__":

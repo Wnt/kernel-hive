@@ -12,7 +12,7 @@ facts:
 hero: /posters/fuel/desktop.webp
 images:
   - src: /posters/fuel/desktop.webp
-    alt: An empty slate-blue desktop with a small menu in the upper left corner and eight icons down the right edge
+    alt: A violet desktop with part of the SGI logo, a menu in the upper left corner, a window of small seated figures, a window of coloured bars, and icons down the right edge
     caption: The icon called dumpster is the waste bin.
   - src: /posters/fuel/quake.webp
     alt: The game Quake, with a gun barrel in front, a mossy brick hall, an explosion and a row of numbers along the bottom

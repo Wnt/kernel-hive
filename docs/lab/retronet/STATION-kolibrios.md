@@ -43,6 +43,8 @@ Written by LV in 2011 and removed from KolibriOS' tree in 2014, when the network
 it believed to be empty, half a received packet blocked every later sign-on, and the password was scrambled in place.
 
 - The icon is at the bottom left of the desktop. The program signs on by itself. Click HiveBot, write, press Enter.
+- **One client only.** A second start, from the icon or the menu, brings the running window to the front and ends. Two clients
+  with one number threw each other off the server for ever.
 - **After a restore.** KolibriOS does not tell a program that the other end has reset the connection: the receive call goes on
   answering "nothing yet". The client asks the server for its own user information every 15 s. No word in 10 s means
   the line is lost, and it signs on again.
@@ -52,4 +54,6 @@ it believed to be empty, half a received packet blocked every later sign-on, and
 
 [`golden-bake.sh`](../../../streamhost/stations/kolibrios/golden-bake.sh) makes the golden in a clone directory, from a cold boot. It
 picks 1280×1024 at the boot menu, opens ICQ, waits for HiveBot's greeting, minimises the window and saves.
-A golden belongs to one CD and one MAC: a new CD needs a new golden.
+A golden belongs to one CD and one MAC: a new CD needs a new golden. While the station runs, bake beside it with a tap and guard chain of the
+clone's own (`RN_TAP_IF`, `RN_TAP_IN_CHAIN`, `RN_TAP_PEER_TABLE`, and `ifname=` in the clone's `qemu-setup.sh`) and with the station's link off
+(`set_link rn0 off`): both have the one MAC and address.
