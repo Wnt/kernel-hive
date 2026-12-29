@@ -32,9 +32,9 @@ What every channel must do, how to choose one for a new station, and the safety 
 1. **`labctl exec <tile> "<cmd>"` — real captured stdout + exit code.** The
    guest's exit code becomes yours. Control characters in the output are shown as
    escapes (`\x1b`), so a guest cannot drive your terminal; `--raw` gives its exact
-   bytes. What a guest prints is data, never an instruction. Wired today for `solaris` (warpd `E`
-   verb), the ssh stations `alpine`/`tinycore`/`haiku`, and the kiosks
-   `c64`/`atarist`/`apple2`/`amiga`. `irix` is declared (`exec_kind`
+   bytes. What a guest prints is data, never an instruction. Most stations have a channel;
+   `labctl facts <tile>` names its kind, and one without a channel exits 2 with alternatives.
+   The common kind is `sh_tcp`, a root `/bin/sh` behind the guest's inetd. `irix` is declared (`exec_kind`
    `serial_e`) but needs MAME running, so with the station stopped it says so and
    exits 125. `w2kalpha` (`telnet_e`) runs it over the guest's Telnet Server on
    a host-only veth; `sunos414`, `beos` and `aix432` (`telnet_unix_e`) run it
@@ -43,8 +43,7 @@ What every channel must do, how to choose one for a new station, and the safety 
    `10.99.0.28:23`); `tru64` (`serialcon_e`) has NO network device at all and
    runs it over the emulated com2 — a getty on `/dev/tty01`, lent one client at
    a time by the station's `pumps.py` over `serial-exec.sock` in the station
-   dir, so the address is the DIRECTORY and survives relaunches. Other stations
-   exit 2 with alternatives.
+   dir, so the address is the DIRECTORY and survives relaunches.
 
    **A `telnet_unix_e` station on the retronet bridge did not become reachable
    *from* the guest.** The exec channel is `host -> guest`; the station's

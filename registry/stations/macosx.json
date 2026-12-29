@@ -30,13 +30,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
+      "exec_host": "10.99.0.45",
       "console": "fb",
       "udp_port": 54218,
-      "notes": "Mac OS X 10.3 Panther under TCG on mac99. On the retronet at 10.99.0.45 (sungem, DHCP), DNS names lead to the gateway. Absolute pointer via usb-tablet. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+      "notes": "Mac OS X 10.3 Panther under TCG on mac99. exec = sh_tcp: a root /bin/sh behind xinetd at 10.99.0.45:7788 (docs/lab/EXEC-MACOSX.md). On the retronet at 10.99.0.45 (sungem, DHCP), DNS names lead to the gateway. Absolute pointer via usb-tablet. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
     }
   },
   "render": {

@@ -59,6 +59,8 @@
 #     If you change this list, change the builder to match and RE-BAKE.
 #   * restrict=on isolates the guest. An exhibit nobody can supervise must not be
 #     able to phone home, and ravynOS needs no network to reach its desktop.
+#   * hostfwd: 127.0.0.1:17702 is the guest's port 7788, for `labctl exec`. It is
+#     host-side only and not in the checkpoint.
 set -e
 D=/data/vms/streamhost/stations/ravynos
 ISO=/data/isos/ravynOS_0.6.1_amd64.iso
@@ -70,7 +72,7 @@ qemu-img snapshot -l "$D/ravynos-golden.qcow2" 2>/dev/null | grep -qw golden && 
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run ravynos -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
+nohup kh-emu-run --forward 17702 ravynos -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-ravynos \
   -enable-kvm -m 4096 -smp cores=4,sockets=1 \
@@ -90,7 +92,7 @@ nohup kh-emu-run ravynos -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -device intel-hda,id=hda -device hda-duplex,bus=hda.0,audiodev=snd0 \
   -object rng-random,id=rng0,filename=/dev/urandom \
   -device virtio-rng-pci,rng=rng0 \
-  -netdev user,id=n0,restrict=on -device virtio-net-pci,netdev=n0,id=net0 \
+  -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:17702-10.0.2.15:7788 -device virtio-net-pci,netdev=n0,id=net0 \
   $LOADVM \
   -boot menu=off,strict=on \
   -qmp unix:$D/qmp.sock,server=on,wait=off \

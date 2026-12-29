@@ -219,9 +219,10 @@ Every constraint below was established first-hand on labhost, not inferred.
   `restrict=on` isolates the guest: an unsupervised exhibit must not be able to
   phone home, and ravynOS needs no network to reach its desktop. There is no
   browser in the guest anyway — the NIC is for the shell, not for a web plane.
-- **No exec channel.** The 0.6.1 live image runs no sshd, so
-  `operator.labctl.exec_kind` is `null` and `console` is `fb`. Drive the station
-  through the framebuffer (`labctl shot` / pointer + keys).
+- **`labctl exec`** (`sh_tcp`): `scripts/build-guests/ravynos/enable-exec.sh` starts an inetd with one line on port
+  7788, and the launcher forwards 127.0.0.1:17702 to it. It lives in RAM and in the checkpoint, so a cold bake
+  needs the script again. The script works in Terminal, as `liveuser` with `sudo`: no key leaves the desktop for a
+  text console, and Terminal dies while a long text is typed into it, so the files come through the port.
 
 ## Audio
 
