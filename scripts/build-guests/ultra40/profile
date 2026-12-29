@@ -1,0 +1,7 @@
+install_type initial_install
+system_type standalone
+cluster SUNWCXall
+fdisk c0d0 solaris all
+partitioning explicit
+filesys c0d0s0 free /
+filesys c0d0s1 1024 swap

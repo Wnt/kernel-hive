@@ -230,6 +230,7 @@ MANIFEST=(
   "hp370          |tiles/hp370.sh                                        |streamhost/assets/hp370     |licensed    |~1m                                    |supplied                     |hp370-base.qcow2 (HP-UX 7.0) and the boot ROM, hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/hp370.md)"
   "bebox          |tiles/bebox.sh                                        |streamhost/assets/bebox     |licensed    |~1m                                    |supplied                     |bebox-base.qcow2 (BeOS 1.1d7) and the boot ROM, hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/bebox.md)"
   "win2008        |tiles/win2008.sh                                      |streamhost/assets/win2008   |licensed    |~1m                                    |supplied                     |win2008-base.qcow2 (Windows Server 2008 for Itanium-Based Systems) and the EFI variables, hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/win2008.md)"
+  "ultra40        |tiles/ultra40.sh                                      |streamhost/assets/ultra40   |licensed    |~40m                                   |supplied                     |ultra40-base.qcow2 (Solaris 10 6/06 x86, Java Desktop System), hash verified; made from Sun's DVD by scripts/build-guests/ultra40/install.sh and the steps in docs/guests/ultra40.md"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters

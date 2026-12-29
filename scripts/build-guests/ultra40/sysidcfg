@@ -1,0 +1,8 @@
+system_locale=C
+timezone=Europe/Helsinki
+terminal=vt100
+timeserver=localhost
+security_policy=NONE
+name_service=NONE
+root_password=rJgOL6MHaFz1M
+network_interface=NONE {hostname=ultra40}

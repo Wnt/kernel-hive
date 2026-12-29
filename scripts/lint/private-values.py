@@ -23,6 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 #: Published on purpose (AGENTS.md rule 1).
 PUBLIC_KEYS = {"SH_GALLERY_HOST"}
+#: One key that gave only false alarms, left out by the owner's decision of
+#: 29 December 2026. Take it out of here when its value changes.
+EXEMPT_KEYS = {"DEBIAN22_GALLERY_PASS"}
 #: The isolated museum network's own plan is documented in the repo.
 PUBLIC_VALUE = re.compile(r"10\.99\.\d{1,3}\.\d{1,3}")
 MIN_LENGTH = 7
@@ -58,7 +61,7 @@ def tokens(text: str) -> dict[str, str]:
 
 def private_values(local_env: str, example: str) -> dict[str, str]:
     known = tokens(example)
-    return {v: k for v, k in tokens(local_env).items() if v not in known and k not in PUBLIC_KEYS}
+    return {v: k for v, k in tokens(local_env).items() if v not in known and k not in PUBLIC_KEYS | EXEMPT_KEYS}
 
 
 def scan(log: str, values: dict[str, str]) -> list[str]:

@@ -480,8 +480,8 @@ def validate() -> tuple[dict[str, Any], list[dict[str, Any]]]:
         if qemu.get("patchedDevice") == "gallery-hid-pci":
             binary = qemu.get("binary", "")
             stable_binary = "/data/vms/streamhost/qemu-gallery-hid/qemu-system-x86_64"
-            if not (binary.startswith("/data/vms/sandbox/") or binary == stable_binary):
-                fail(errors, row, "gallery-hid must use the standalone patched QEMU")
+            if not (binary.startswith(("/data/vms/sandbox/", "/opt/qemu-museum-")) or binary == stable_binary):
+                fail(errors, row, "gallery-hid needs a QEMU with that device: /opt/qemu-museum-N or the standalone one")
             companions = {item.get("name") for item in runtime.get("companions", [])}
             native_sink = runtime.get("stationEnv", {}).get("SH_INPUT_BACKEND") == "gallery-hid"
             if not native_sink and "warpd-to-ghid" not in companions:
