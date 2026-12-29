@@ -163,11 +163,22 @@
           window.addEventListener('error', (event) => {
             try {
               const error = (() => { try { return event.error; } catch { return null; } })();
+              // A picture, script or style that did not load: its event has no message, only
+              // the element. Without the query, which may hold a ticket.
+              const lost = (() => {
+                try {
+                  const { tagName, currentSrc, src, href } = event.target;
+                  const address = text(currentSrc || src || href);
+                  return tagName && !event.message
+                    ? { tag: tagName.toLowerCase(), address: /^(data|blob):/.exec(address)?.[0] ?? address.split(/[?#]/)[0] }
+                    : null;
+                } catch { return null; }
+              })();
               report({
                 event: 'client-error',
-                message: (() => { try { return event.message || (error && error.message); } catch { return ''; } })(),
+                message: (() => { try { return lost ? `Did not load: ${lost.tag}` : event.message || (error && error.message); } catch { return ''; } })(),
                 stack: (() => { try { return error && error.stack; } catch { return ''; } })(),
-                source: (() => { try { return event.filename; } catch { return ''; } })(),
+                source: (() => { try { return lost ? lost.address : event.filename; } catch { return ''; } })(),
                 lineno: (() => { try { return event.lineno; } catch { return 0; } })(),
                 colno: (() => { try { return event.colno; } catch { return 0; } })(),
               });
