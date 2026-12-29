@@ -60,6 +60,21 @@
         { "done": "After some twenty seconds, a web page from the 1990s opens." },
         { "note": "To leave, click the button beside {Exit} two times." }
       ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        { "p": "Begin with Personal, Office and Media on the screen." },
+        { "steps": [
+          "With the {arrow keys}, go to Personal and press {Enter}. Then go to Messaging and press {Enter}.",
+          "Click the button beside {Write message}. With the {down arrow}, go to Fax. Press {Enter}.",
+          "Click the button beside {Recipient}. Type `HP`. Click the button beside {Select}.",
+          "Press the {down arrow} four times, to the white space below Remarks. Write your letter.",
+          "Click the button beside {Send}."
+        ] },
+        { "done": "After about three minutes, a cover sheet and your letter come out of the big printer in this room." }
+      ]
     }
   ]
 }

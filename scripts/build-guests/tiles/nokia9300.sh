@@ -73,8 +73,9 @@ MEDIA="${MEDIA:-/data/assets-staging/symbian-s80/nokia9300-golden/xdg}"
 UIDBASE="${UIDBASE:-2621440}"
 GOLDEN_OVERLAY="${GOLDEN_OVERLAY-/data/assets-staging/symbian-s80/nokia9300-overlay}"
 # The fork commit the station runs — ONE combination with the golden, the
-# SysState overlay and the launch switches: s80-integration @ cad16c8cb
-# (2026-12-23) = ddc13d3ab + the saved locale's summer time following the
+# SysState overlay and the launch switches: s80-integration @ 5f91da86c
+# (2026-12-29) = cad16c8cb + faxes (the ROM's message server, a fax line on a
+# unix socket, the 7.0s icon sizes, KDefaultDrive); cad16c8cb (2026-12-23) = ddc13d3ab + the saved locale's summer time following the
 # date; ddc13d3ab (2026-12-23) = d9bd13ac9 + s80-connmon (RConnection monitoring for the
 # Connection manager, URL recognition for Desk web links); d9bd13ac9
 # (2026-12-20) = 0c22e86bb (content wave, 2026-09-28: 0dd7cab29, agent I10's
@@ -85,15 +86,15 @@ GOLDEN_OVERLAY="${GOLDEN_OVERLAY-/data/assets-staging/symbian-s80/nokia9300-over
 # UIDs, RFs::NotifyChange; printing: an orderly TCP close, Write data copied
 # on arrival, an empty Write completes, RComm::Open fails honestly).
 export EKA2L1_FORK_BRANCH="${EKA2L1_FORK_BRANCH:-s80-integration}"
-export EKA2L1_FORK_PIN="${EKA2L1_FORK_PIN:-cad16c8cb8cbb00db59c708ddcb63d30b6ab73a7}"
+export EKA2L1_FORK_PIN="${EKA2L1_FORK_PIN:-5f91da86cd0784c6255daf42ffd4a4143c28d3e6}"
 
-# The golden ledger (golden v5, measured 2026-12-20: v4 + the print
-# settings for hpm477; docs/guests/nokia9300.md §Golden).
+# The golden ledger (golden v6, measured 2026-12-29: v5 + the fax
+# numbers in Contacts and language 10; docs/guests/nokia9300.md §Golden).
 # TREE = sha256 of `find . -type f -print0 | LC_ALL=C sort -z | xargs -0
 # sha256sum` run inside $MEDIA.
-GOLDEN_FILES=3430
-GOLDEN_BYTES=89950096
-GOLDEN_TREE_SHA=26332955df9dc04f1e0c107a91a5d20fe46af49ae906200dbd54871a6ced7d06
+GOLDEN_FILES=3432
+GOLDEN_BYTES=89967959
+GOLDEN_TREE_SHA=1d99220abcf12644d1408610f4e0833759a069aab8f7981673a59906f5eb58d5
 ROM_REL=EKA2L1/data/roms/rae-6/SYM.ROM
 ROM_BYTES=17825792
 ROM_SHA=ca4b0bc929519b046994c8501b0135b688d8d7910d6669f4791805e3ab373596
