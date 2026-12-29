@@ -288,6 +288,10 @@ const TYPES: Type[] = [
   { stations: 'c3700', box: { lid: 5000, ring: 255, level: 0.55 },
     hd: { kit: 'deskstar', rpm: 10000, seek: [0.6, 4.9], head: 1.27, body: 690, level: 1.4 },
     cd: { kit: 'cdrom', turn: 1.25, head: 1.05, body: 2390, level: 0.89 } },
+  // HP Workstation zx6000
+  { stations: 'win2008', box: { lid: 6000, ring: 200, level: 0.6 },
+    hd: { kit: 'toshibahdwr', rpm: 15000, seek: [0.4, 3.8], head: 1.35, body: 2350, level: 1.6 },
+    cd: { kit: 'cdrom', turn: 1.12, head: 0.95, body: 760, level: 0.9 } },
   // AlphaServer ES40
   { stations: 'tru64 w2kalpha', box: { lid: 6500, ring: 140, level: 0.6 },
     hd: { kit: 'hdddosbox', rpm: 7200, seek: [1, 8], head: 1.4, body: 1920, level: 0.9 },

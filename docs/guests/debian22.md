@@ -1,6 +1,6 @@
 # debian22 guest — Debian GNU/Linux 2.2 "potato"
 
-Status: **Tier 1**, host-native, KVM, air-gapped like `redstar2`. Integrated
+Status: **Tier 1**, host-native, KVM, on the retronet and not on the real internet. Integrated
 2026-09-03 in a parallel wave ([`lab/DEBIAN22-WAVE.md`](../lab/DEBIAN22-WAVE.md)).
 
 ## What it is
@@ -41,9 +41,10 @@ dists/potato/main/disks-i386/current/`.
 | disk | IDE index 0, `disk.qcow2` (carries the `golden` vmstate) |
 | CD | IDE index 2, CD1 stays attached |
 | display | `-vga cirrus` |
-| pointer | PS/2 mouse (relative, `SH_POINTER=rel`) — no tablet protocol in XFree86 3.3.6 |
+| pointer | absolute, `x11warp` over the ne2k_pci (step 7); buttons over PS/2. XFree86 3.3.6 has no tablet protocol |
 | keyboard | PS/2 |
-| flags | `-nodefaults`, no NIC, no USB, no audio |
+| network | `ne2k_pci` on slirp, `restrict=on`, for the pointer alone; `rtl8139` on the retronet |
+| flags | `-nodefaults`, no USB, no audio |
 
 Screen: 1024x768 16bpp on the Cirrus GD5446 via `XF86_SVGA` — XFree86 3.3.6
 has no VESA server, so the era-correct Cirrus driver is the display path

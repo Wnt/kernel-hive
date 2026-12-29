@@ -198,6 +198,8 @@ by its kind or year is an estimate, and so are its numbers.
 | HP B160L | cd | drive of 1996 | `cdrom` | derived | turns 0.92 times as fast | 0.87, 880 |
 | HP workstation c3700 | hd | IBM Ultrastar | `deskstar` | derived | 10000 rpm, seeks 0.6 to 4.9 ms | 1.27, 690 |
 | HP workstation c3700 | cd | DVD drive | `cdrom` | derived | turns 1.25 times as fast | 1.05, 2390 |
+| HP Workstation zx6000 | hd | 73 GB SCSI disk | `toshibahdwr` | derived | 15000 rpm, seeks 0.4 to 3.8 ms | 1.35, 2350 |
+| HP Workstation zx6000 | cd | slim drive | `cdrom` | derived | turns 1.12 times as fast | 0.95, 760 |
 | AlphaServer ES40 | hd | SCSI disk of 1998 | `hdddosbox` | derived | 7200 rpm, seeks 1 to 8 ms | 1.4, 1920 |
 | AlphaServer ES40 | cd | drive of 1999 | `cdrom` | derived | turns 1.2 times as fast | 1, 1870 |
 | IBM System p5 550Q | hd | SCSI disk of 2005 | `toshibahdwr` | derived | 10000 rpm, seeks 0.4 to 4.7 ms | 1.4, 1860 |
