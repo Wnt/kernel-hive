@@ -1,9 +1,7 @@
 # ultra40 on the retronet — web + icq (as built)
 
-**Status: BRING-UP, nothing proven yet.** Replace this paragraph with what is
-true, in one sentence, the moment the first plane has a frame: which client
-renders/signs in, which UIN, where the golden is staged, and whether the
-station is live or waiting on a landing window.
+**Status: proven in a sandbox rig on 29 December 2026.** Mozilla opens the museum's web, Gaim 1.5.0 signs in as UIN 16000 and HiveBot answers, StarOffice prints
+on `hpm477`. Not on the live station yet.
 
 Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md) (the web plane and the
 addressing ledger), [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md) (which IM client this era
@@ -28,77 +26,45 @@ station missing from it is an address the next agent will hand to somebody else.
 
 | | |
 |---|---|
-| NIC (retronet) | TODO — `-netdev tap,id=rn0,ifname=ultra40rn0,script=no,downscript=no -device <model>,netdev=rn0,mac="$RN_ULTRA40_MAC"`. Say which model and why (NE2000 is 16-bit PIO and costs a VM exit per word under KVM; `rtl8139` is the fleet's proven DMA-capable choice; two IDENTICAL cards make the guest's interface numbering a coin toss a `loadvm` cannot re-litigate) |
-| NIC (pointer) | TODO — the pre-existing slirp NIC, if this station has x11warp, with **`restrict=on`**. It carries the hostfwd'd X port and nothing else. `restrict=on` is containment, not tidiness: without it slirp hands the guest a default route via 10.0.2.2 |
-| Guest interface | TODO — what the guest names it, measured in the guest, not guessed |
-| Guest IP | TODO — the exact file the address is written into |
-| DNS | TODO — `/etc/resolv.conf` (or the guest's equivalent) → `10.99.0.2` |
-| Default route | **none over the tap** (containment Lock 1). Confirm it in the guest |
+| NIC (retronet) | `-device e1000,netdev=rn0,mac="$RN_ULTRA40_MAC",bus=pci.0,addr=0x3` on the tap; Solaris drives it with its own `e1000g` |
+| NIC (pointer) | none, the pointer is `gallery-hid-pci` |
+| Guest interface | `e1000g0` |
+| Guest IP | `/etc/hostname.e1000g0`, `/etc/inet/hosts`, `/etc/inet/ipnodes`; mask in `/etc/inet/netmasks` |
+| DNS | `/etc/resolv.conf` → `10.99.0.2` |
+| Default route | **none over the tap** (containment Lock 1). `netstat -rn` in the guest shows none |
 
-**Everything above is one device set, and the golden is one combination with
-it.** Adding this NIC invalidates `loadvm` on the old golden, so the golden is
-re-baked by a COLD boot on the final launcher — including `restrict=on`, which
-is a backend option rather than a device but is still baked with the exact args.
+The guest is set up by [`ultra40-retronet.sh`](../../../scripts/retronet/guest/ultra40-retronet.sh), the sibling of the Ultra 45's.
 
-## Web plane
+## Web, messenger and printing
 
-TODO — which browser, which door, and the proof frame.
-
-- Which door: a browser that predates the `Host:` header CANNOT use the `:80`
-  origin (it is answered `400`) and must use the `:3128` proxy. Check the
-  browser's HTTP version before assuming this station can go seamless.
-- Proof frame: `<path>` — the AltaVista-styled `http://search.retronet/`
-  rendered in the guest, on the FINAL device set.
-
-## ICQ plane
-
-TODO — which client, from where, and the proof frame.
-
-- Client + route: see [`ICQ-CLIENTS.md`](ICQ-CLIENTS.md); add a row there if this
-  station's client is new to the plane.
-- Server-side: `rn-tool.py user-set 16000 <pass>` + `user-open 16000` +
-  `nick 16000 ultra40` + `ssi-seed 16000 10000=HiveBot` (all done by
-  `rn-onboard.sh --apply`).
-- Proof frame 1 — **signed in**: `<path>`, the client with **HiveBot** by name in
-  the contact list. The gateway journal alone is not the proof (rule 9).
-- Proof frame 2 — **signed in AFTER a restore**: `<path>`. This is a SEPARATE
-  proof and it is the one that decides whether the exhibit works, because every
-  visitor arrives through `loadvm golden`, not a cold boot. **A restored socket
-  is stale**: the client resumes holding a TCP connection the gateway forgot
-  hours ago, so unless it notices and redials, the visitor is shown a signed-OUT
-  client. Prove it the same way every time:
-
-  ```sh
-  ssh lab 'labctl reset ultra40'      # loadvm golden
-  python3 scripts/dev/fb-wait.py --settle …   # awake, then ~90 s for the redial
-  ssh lab 'labctl shot ultra40'
-  ```
-
-  Record which of the three this client is (`ICQ-CLIENTS.md` carries the
-  fleet-wide column): **heals itself**, **needs a watchdog wrapper**, or **signs
-  off and stays off** — the last is a defect, not a footnote, and the station
-  does not land on it.
+- **Web:** Mozilla 1.7, the `:80` origin. *Museum Web* on its toolbar opens `http://search.retronet/`.
+- **Messenger:** Gaim 1.5.0 from Sun's own desktop with its `autorecon.so`. HiveBot comes from the server's list. It sends a sign of life every 60 s, and the
+  checkpoint is taken shortly before one: after a restore, with the old connection closed on the server, it noticed after 10 s and was signed in after 18 s.
+- **Printing:** LP with `netstandard` to `10.99.0.50:9100`. A page from StarOffice came out of `hpm477` with the sender `10.99.0.6`.
+- **Exec channel:** `labctl exec ultra40`, port 7788, from `10.99.0.1` alone. A script of 50 KB sent over it in one call stalled; pieces of 3 KB went through. The cause
+  was not looked for.
 
 ## Containment — measured from inside the guest
 
 | From the guest | Expected | Measured |
 |---|---|---|
-| `ping 10.99.0.2` (gateway CT) | replies | TODO |
-| fetch `http://search.retronet/` | the corpus | TODO |
-| connect `10.99.0.2:5190` (OSCAR) | open | TODO |
-| connect `10.99.0.1:8443` (the gallery) | **BLOCKED** by `ULTRA40RN-IN` | TODO |
-| connect `10.99.0.1:22` (labhost sshd) | **BLOCKED** | TODO |
-| `ping 1.1.1.1` | no route / unreachable | TODO |
-| default routes in the table | **0** | TODO |
+| `ping 10.99.0.2` (gateway CT) | replies | alive |
+| fetch `http://search.retronet/` | the corpus | the search page and its pages |
+| connect `10.99.0.2:5190` (OSCAR) | open | open |
+| connect `10.99.0.1:8443` (the gallery) | **BLOCKED** by `ULTRA40RN-IN` | timed out; `:443` too |
+| connect `10.99.0.1:22` (labhost sshd) | **BLOCKED** | timed out |
+| `ping 1.1.1.1` | no route / unreachable | unreachable |
+| default routes in the table | **0** | 0 |
+| connect `10.99.0.206:7788` (the Ultra 45) | **BLOCKED** | timed out |
 
 Host `ping` toward the guest is NOT a check — containment means labhost-initiated
 traffic is exactly the traffic that is allowed.
 
+From labhost, only ping and port 7788 answer: 21, 22, 111 and 6000 are closed by Solaris' IP Filter.
+
 ## The golden
 
-TODO — path, snapshot name, VM_SIZE, VM_CLOCK, sha256, and the restore proof on
-a FRESH emulator process under the production launcher args. The pre-retronet
-golden is kept as the rollback and named here.
+[`docs/guests/ultra40.md`](../../guests/ultra40.md) has the path, the hashes and how to take it.
 
 ## Landing
 
@@ -112,5 +78,4 @@ golden is kept as the rollback and named here.
 
 ## Open
 
-TODO — what the next pass must finish, each item with the frame or command that
-would close it. An empty list here is a claim; make it a true one.
+- `rn-verify.sh ultra40` and a signed-in frame on the live station, then `onboarded: true` in the roster.

@@ -4,7 +4,7 @@ subtitle: 2006 · Sun Microsystems
 facts:
   - Year: 2006
   - Family: Sun workstations
-  - Processor: AMD Opteron
+  - Processor: AMD Opteron 246, 2 GHz
   - Memory: 1 GB
   - System: Solaris 10
   - Programs: StarOffice 7, GIMP, Java 2D Demo
@@ -12,8 +12,11 @@ facts:
 hero: /posters/ultra40/desktop.webp
 images:
   - src: /posters/ultra40/desktop.webp
-    alt: A blue desktop with a column of icons, a web browser with a start page, a list of contacts, and a small window with a table of running programs
-    caption: The nine links in the middle of the page lead to small Java programs.
+    alt: A blue desktop with a column of icons, a wide web browser window with a start page, a list of contacts, and a small window with a table of running programs
+    caption: The nine links in the lower half of the page lead to small Java programs.
+  - src: /posters/ultra40/java2d.webp
+    alt: The same desktop with a window in front that shows three coloured balls, a green curve and the word Java2D among coloured dots
+    caption: Java 2D Demo, a program Sun sent out with Java to show what it could draw.
 ---
 
 In 2006 a writer called Mark Clarkson was sent a Sun Ultra 40 to review, and that same week he had a rush job. He had to animate a prototype computer so that it looked real, and every second of such a film is dozens of pictures that a computer has to work out one by one. There was no time for all of them. Then he remembered the Ultra 40, which was still waiting to be unpacked.

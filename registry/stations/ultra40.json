@@ -17,7 +17,7 @@
      "class": "licensed",
      "estimated": "~40m",
      "automation": "supplied",
-     "produces": "ultra40-base.qcow2 (Solaris 10 6/06 x86, Java Desktop System), hash verified; made from Sun's DVD as docs/guests/ultra40.md tells",
+     "produces": "ultra40-base.qcow2 (Solaris 10 6/06 x86, Java Desktop System), hash verified; made from Sun's DVD by scripts/build-guests/ultra40/install.sh and the steps in docs/guests/ultra40.md",
      "flags": []
     }
    }
@@ -27,13 +27,13 @@
   "actionMap": {
    "key": "ultra40",
    "value": {
-    "os": "Solaris 10 6/06 x86 (QEMU/KVM, Opteron 240)",
+    "os": "Solaris 10 6/06 x86 (QEMU/KVM, Opteron 246)",
     "win": "qemu",
     "mouse": "cde-desktop",
     "kbd": "term:gnome-terminal",
     "kbd_reset": "Escape",
     "kbd_note": "no terminal has a shell prompt at the start: double-click Terminal on the desktop",
-    "audio_trigger": null,
+    "audio_trigger": "audioplay /usr/demo/SOUND/sounds/sample.au",
     "validated": false,
     "note": "gallery-hid absolute pointer over gallery-hid.sock, driver galleryhid in the guest. KVM station on /opt/qemu-museum-8. Commands go through the exec channel (labctl exec)."
    }
@@ -134,13 +134,14 @@
    "binary": "/opt/qemu-museum-8/bin/qemu-system-x86_64",
    "machine": "pc-i440fx-11.0",
    "accel": "kvm",
-   "cpu": "Opteron_G1-v1",
+   "cpu": "Opteron_G1-v1,model-id=AMD Opteron(tm) Processor 246,tsc-frequency=2000000000",
    "memoryMB": 1024,
    "smp": 1,
    "vga": "std",
    "deviceSetSummary": [
     "/opt/qemu-museum-8/bin/qemu-system-x86_64",
-    "-enable-kvm -m 1024 -smp 1 -machine pc-i440fx-11.0 -cpu Opteron_G1-v1 -rtc base=localtime",
+    "-enable-kvm -m 1024 -smp 1 -machine pc-i440fx-11.0 -rtc base=localtime",
+    "-cpu Opteron_G1-v1,model-id=AMD Opteron(tm) Processor 246,tsc-frequency=2000000000 -smbios (Sun Ultra 40 Workstation)",
     "-device VGA,vgamem_mb=16,addr=0x2 (1920x1200, 24 bits)",
     "-display dbus,p2p=on,audiodev=snd0",
     "-audiodev dbus -device AC97,addr=0x4",
@@ -173,8 +174,8 @@
   "touch": false,
   "resetMode": "loadvm",
   "snapshot": "golden",
-  "mouse": "SKIP",
-  "keyboard": "SKIP",
+  "mouse": "PASS 2026-12-29 on a sandbox rig over gallery-hid.sock: five restores, five targets across the screen, each hit to the pixel; clicks, double clicks and drags of windows",
+  "keyboard": "PASS 2026-12-29 on a sandbox rig over QMP: a sentence in StarOffice with & : \" ( ) + = ~ { } @ # ;",
   "fixture": "Solaris 10 with the Java Desktop System as root, 1920x1200 in 24 bits: Mozilla on a local start page, the messenger with HiveBot on its list, and a terminal that runs prstat"
  },
  "spa": {
@@ -212,7 +213,7 @@
    "GIMP",
    "jEdit"
   ],
-  "blurb": "Sun’s workstation with an AMD processor, on sale from the same day as the Ultra 45 beside it. Open StarOffice on both and see which is ready first.",
+  "blurb": "Sun’s workstation with an AMD processor, announced on the same day as the Ultra 45 beside it. Open StarOffice on both and see which is ready first.",
   "notes": "You are root, without a password, and a reset undoes everything you do. The desktop is that of the Ultra 45, but this machine runs at full speed. On the museum's own network: Mozilla opens the old web, the messenger finds HiveBot, and what you print comes out of the museum's HP printer."
  },
  "network": {
@@ -232,7 +233,8 @@
  "retronet": {
   "planes": [
    "web",
-   "icq"
+   "icq",
+   "print"
   ],
   "address": "10.99.0.6",
   "addressing": "static",

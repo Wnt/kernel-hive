@@ -2494,7 +2494,7 @@
       "warpd_addr": null,
       "ssh_port": null,
       "exec_port": 7788,
-      "exec_host": "10.99.0.206",
+      "exec_host": "10.99.0.6",
       "exec_kind": "sh_tcp",
       "exec_user": "root",
       "exec_key": null,
@@ -2502,7 +2502,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54160,
-      "notes": "Exec: sh_tcp, a root /bin/sh at 10.99.0.206:7788, an SMF service of the guest's inetd (scripts/build-guests/unix-exec/enable-exec.py); IP Filter lets only 10.99.0.1 reach it. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "Exec: sh_tcp, a root /bin/sh at 10.99.0.6:7788, an SMF service of the guest's inetd; IP Filter lets only 10.99.0.1 reach it. Pointer absolute through gallery-hid-pci. Reset = loadvm golden."
     },
     "ultra45": {
       "dir": "/data/vms/streamhost/stations/ultra45",

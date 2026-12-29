@@ -1710,11 +1710,11 @@ emit win2008 \
   --fps 30 --launcher-file "$T/win2008/qemu-streamhost.sh" --env-append-file \
   "$T/win2008/station.env.fixture"
 
-# ultra40 (VMID 246) — TODO one line; scaffolded from ultra45.
+# ultra40 (slot 160): Sun Ultra 40, Solaris 10 / Java Desktop System x86 under KVM.
 emit ultra40 \
   --tile ultra40 --vmid 160 --udp 54160 --pointer abs --input-backend \
-  artistctl --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio off \
-  --fps 30 --launcher-file "$T/ultra40/qemu-streamhost.sh" --env-append-file \
+  gallery-hid --audio on --fps 60 --launcher-file \
+  "$T/ultra40/qemu-streamhost.sh" --env-append-file \
   "$T/ultra40/station.env.fixture"
 
 # ---------------------------------------------------------------------------

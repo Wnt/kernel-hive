@@ -1,24 +1,15 @@
 #!/bin/bash
-# Tier 1 builder scaffold for ultra40 — replace every TODO before promotion.
+# ultra40: check the hand-carried Solaris 10 disk and put it where the station's overlay looks for it.
+# It is our own installation from Sun's DVD: scripts/build-guests/ultra40/install.sh, then docs/guests/ultra40.md.
+#   ULTRA40_DISK=<ultra40-base.qcow2> [ULTRA40_ASSETS=/data/vms/streamhost/assets/ultra40] ultra40.sh
 set -euo pipefail
-
-HERE="$(cd "$(dirname "$0")" && pwd)"
-LABQMP="$HERE/../../lib/labqmp.py"
-OS_ID="ultra40"
-TILE_DIR="ultra40"
-WORK="${WORK:-/data/vms/build-${OS_ID}}"
-QMP="$WORK/qmp.sock"
-PIDFILE="$WORK/qemu.pid"
-
-log() { printf '[build:%s] %s\n' "$OS_ID" "$*" >&2; }
-die() {
-  log "ERROR: $*"
+SHA=87e2ee13788bdb07e86ecdb3f35a1fd95eb4d38a255c753fdd18ce94e1a40c72
+ASSETS="${ULTRA40_ASSETS:-/data/vms/streamhost/assets/ultra40}"
+DISK="${ULTRA40_DISK:-$ASSETS/ultra40-base.qcow2}"
+[ -f "$DISK" ] || {
+  echo "ultra40: no $DISK; the disk is carried in by hand, see docs/guests/ultra40.md" >&2
   exit 1
 }
-# shellcheck disable=SC2317 # scaffold hook becomes reachable when TODO flow is filled
-qmp() { python3 "$LABQMP" "$QMP" "$@"; }
-
-log "TODO: resolve latest stable media, verify its publisher checksum, and stage it atomically"
-log "TODO: launch a namespaced LiveCD/scratch VM using the final pinned device set"
-log "TODO: drive the ready fixture with labqmp, then run scripts/lib/golden-verify.sh"
-die "scaffold only: fill the Tier 1 builder for $TILE_DIR"
+echo "$SHA  $DISK" | sha256sum -c -
+[ "$DISK" -ef "$ASSETS/ultra40-base.qcow2" ] || install -D -m444 "$DISK" "$ASSETS/ultra40-base.qcow2"
+echo "ultra40: base ready; the checkpoint is taken as docs/guests/ultra40.md says"

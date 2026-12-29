@@ -166,6 +166,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/p5550q.md](guests/p5550q.md) | IBM System p5 550Q: AIX 5.3 with CDE on LEMU pseries, the Forth that mends its device tree, smitty and topas; web, ICQ and print on the retronet. Hidden. |
 | [guests/c3700.md](guests/c3700.md) | hp workstation c3700: HP-UX 11i v2 with CDE, SAM, Mozilla and Java on LEMU; why its checkpoint needs a Mac build of its own. Hidden. |
 | [guests/blade1000.md](guests/blade1000.md) | Sun Blade 1000: Solaris 8 7/03 with CDE, the GIMP, Emacs, StarOffice 7 and Netscape on LEMU, our own installation, the emulator package of ultra80. |
+| [guests/ultra40.md](guests/ultra40.md) | Sun Ultra 40: Solaris 10 6/06 x86 with the Java Desktop System under KVM at 1920x1200; our own installation, the traps, how the checkpoint is taken. |
 | [guests/ultra45.md](guests/ultra45.md) | Sun Ultra 45: Solaris 10 6/06 with the Java Desktop System and StarOffice 7 on the museum's common QEMU, our own installation; how it got the name of the Ultra 45, and what made it faster. |
 | [guests/xserve.md](guests/xserve.md) | Apple Xserve: Mac OS X Server 10.5 Leopard on QEMU as an Xserve G4, the emulator package of g4cube, a corrected tablet, a limited operator. |
 | [guests/ultra80.md](guests/ultra80.md) | Sun Ultra 80: Solaris 7 with CDE and StarOffice on LEMU, our own installation, the idle-loop patch that needs its own emulator package. Hidden. |
