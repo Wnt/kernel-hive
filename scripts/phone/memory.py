@@ -23,6 +23,7 @@ from farend import TRIES, FarEnd
 from faxend import Fax, Page, Sender
 
 KEEP_S = 3600.0
+HANG_UP_S = 15.0  # the printer needs some seconds to put its receiver down
 #: As faxend.ANY_FAX, and V.17: what the printer itself can do without error correction, but for 2-D coding.
 PRINTER_DIS = bytes.fromhex("ff1380006e7800")
 
@@ -111,6 +112,8 @@ class Giver(FarEnd):
     def _delivered(self, fax: Fax) -> None:
         super()._delivered(fax)
         self.spool.forget(fax)
+        if self.outbox:
+            self.outbox[0].again = max(self.outbox[0].again, self.clock() + HANG_UP_S)
 
     def _later(self, box: list[Fax], end=None, busy: bool = False) -> None:
         fax = box[0]

@@ -281,6 +281,8 @@ class Exchange:
         log("unit-lost", error=f"{type(e).__name__}: {e}"[:200])
         self.up = False
         self.next_try = time.monotonic() + RETRY_S
+        if self.stopping:  # we went away, not the printer: no try of a fax is spent on it
+            return
         for ln in self.lines:
             if ln.patch is None:
                 ln.modem.drop(ln.modem.now)

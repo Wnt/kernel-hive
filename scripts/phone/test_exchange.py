@@ -363,6 +363,14 @@ class Calls(unittest.TestCase):
         self.assertEqual(self.unit.sent, ["at=0 ring 0 cng"])
         self.assertIsNotNone(taker.patch)
 
+    def test_our_own_end_is_no_try_of_a_fax(self):
+        fax = Fax([Page(b"", b"x")])
+        self.memory[1].modem.take(fax)
+        self.ex.poll_keepers()
+        self.ex.stopping = True
+        self.ex.lose_unit(OSError("the door is gone"))
+        self.assertEqual((fax.tries, fax.busy), (0, 0))
+
     def test_a_full_memory_is_busy(self):
         for _ in range(exchange.BOX):
             self.memory[1].modem.take(Fax([Page(b"", b"x")]))
