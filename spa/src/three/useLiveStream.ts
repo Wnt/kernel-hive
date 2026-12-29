@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { OSBinding } from './archetypeRegistry';
 import {
   useStreamhostSession,
@@ -26,6 +27,9 @@ export function useLiveStream(
     ...options,
     osId: binding?.osId,
   });
+  const { blocked, pictured } = turn;
+  const shown = !blocked && session.phase === 'live';
+  useEffect(() => { if (shown) pictured(); }, [shown, pictured]);
   // The closed session keeps its last words, which are not what the visitor waits for.
   return turn.blocked ? { ...session, phase: 'idle', message: '', control: null, stream: null, turn } : { ...session, turn };
 }

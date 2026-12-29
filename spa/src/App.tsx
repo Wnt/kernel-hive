@@ -24,6 +24,7 @@ import { WalkinChrome } from './walkin/WalkinChrome';
 import { IdentityBadge } from './ui/IdentityBadge';
 import { useAppbarHeight } from './ui/useAppbarHeight';
 import { nowAt } from './data/moved';
+import { pageTitle } from './data/pageTitle';
 import { useMuseum } from './state/store';
 import { bindingFromManifest, type OSBinding } from './three/archetypeRegistry';
 import { MUSEUM_NAME, MUSEUM_TAGLINES } from './config';
@@ -66,6 +67,8 @@ export default function App() {
       setPosterId(null);
     }
   }, [location.pathname]);
+
+  useEffect(() => { document.title = pageTitle(location.pathname, vms); }, [location.pathname, vms]);
 
   const posterVm = vms.find((v) => v.id === posterId) ?? null;
   const openPoster = useCallback((osId: string) => setPosterId(osId), []);

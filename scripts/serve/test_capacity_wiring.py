@@ -321,8 +321,9 @@ class CapacityWiring(unittest.TestCase):
         for path in ("/begin", "/Start/", "/hello", "/begin?at=win95", "/Go"):
             self.assertEqual(self.page(path), front, path)
         self.assertEqual(self.page("/begin", "HEAD")[0], 200)
-        for path in ("/notalink", "/begin/more", "/admin/begin"):
-            self.assertEqual((self.page(path)[0], self.page(path)[3]), (302, f"/login?next={path}"), path)
+        for path in ("/notalink", "/begin/more"):
+            self.assertEqual(self.page(path)[0], 404, path)
+        self.assertEqual(self.page("/admin/begin")[3], "/login?next=/admin/begin")
         self.assertEqual(self.call("/begin", {})[0], 401, "an address answers nothing but the page")
 
     def test_an_admin_adds_names_and_removes_addresses(self):
@@ -355,7 +356,7 @@ class CapacityWiring(unittest.TestCase):
         self.assertEqual(self.links("remove", "look")[0], 400, "somebody has come by it")
         self.links("add", "typo", "x")
         self.assertEqual(self.links("remove", "typo")[0], 200)
-        self.assertEqual(self.page("/typo")[0], 302)
+        self.assertEqual(self.page("/typo")[0], 404)
 
     def move(self, station, to, who="admin"):
         return self.call("/auth/stations/access", {"station": station, "access": to}, who)

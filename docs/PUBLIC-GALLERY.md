@@ -148,7 +148,10 @@ Turns need a station daemon that knows the end of a turn (`"ticket": 2` in its
   With a third of the CPU free it is 3 to 6 %; `scripts/dev/load-test/burn.sh` shows it filling up.
 
 A page keeps its turn by asking `POST /turn` every fifteen seconds, and is forgotten
-after 90 seconds of silence. Coming back, it finds the rest of the same turn, or the line
+after 90 seconds of silence. A page that has shown no picture for 30 seconds
+(`PICTURE_SECS`; time in a hidden tab does not count) loses the turn as soon as somebody
+else asks, so a robot or a network that lets no stream through holds nobody up. The first
+picture settles it for that turn. Coming back, it finds the rest of the same turn, or the line
 if somebody has played since. A stream whose page went silent may run on while the station
 is free; the next player's ticket, which ends later, makes the station close it and refuse
 it from then on, so two never play at once. The rules do not rest on the page: `/signal`, the reset and
@@ -191,6 +194,14 @@ the country comes from the offline database (`serve/geo.py`), and no address, na
 typed text is kept in `state/visits.db`. Rows go after 400 days. Admins, robots and the
 home network are left out of the figures. The totals of `usage-stats.json`, which began
 in August 2026 and carry no dates, are shown beside them.
+
+**Search engines and link previews** (`serve/search_pages.py`, public listener only). The app is one
+HTML file; the server puts the title, description, share picture and text of the page asked for into
+it, from `gallery-manifest.json` and `poster-docs.json`. `/robots.txt` lets robots read every page and
+its files, and keeps them from what connects to a machine (`/signal/` and the like). `/sitemap.xml`
+has the public pages and every machine on display; one with `listed: false` is left out and its page
+says `noindex`. An address the museum uses for nothing is a 404 with the app in it, which opens the
+hall. A new page of the app needs its words in `PAGES` there and in `spa/src/data/pageTitle.ts`.
 
 The front page has other addresses, one for each public link: `/go`, `/start` and so on
 (`serve/links.py`). Each answers with the front page, names `/` as the canonical address

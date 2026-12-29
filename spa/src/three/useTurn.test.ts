@@ -7,7 +7,7 @@ import { useTurn, type Turn } from './useTurn';
 
 let turn: Turn;
 let page: ReactTestRenderer;
-let sent: Array<Record<string, string>>;
+let sent: Array<Record<string, string | boolean>>;
 let answers: Array<() => Promise<unknown>>;
 const say = (doc: unknown, status = 200) => () => Promise.resolve({ ok: status === 200, status, json: () => Promise.resolve(doc) });
 
@@ -52,11 +52,19 @@ describe('useTurn', () => {
     await pass(15000);
     expect(turn.now.state).toBe('ready');
     await act(async () => { turn.join(); });
-    expect(sent[sent.length - 1]).toEqual({ station: 'lisa', do: 'join', hidden: false });
+    expect(sent[sent.length - 1]).toEqual({ station: 'lisa', do: 'join', hidden: false, picture: false });
     expect(turn.blocked).toBe(false);
     await pass(5000);
     expect(turn.now.state).toBe('over');
     expect(turn.blocked).toBe(true);
+  });
+
+  it('says once and at once that the picture came', async () => {
+    await open('guest');
+    expect(sent.map((s) => s.picture)).toEqual([false]);
+    await act(async () => { turn.pictured(); turn.pictured(); });
+    await pass(15000);
+    expect(sent.map((s) => s.picture)).toEqual([false, true, true]);
   });
 
   it('holds on to the last answer while the connection is away', async () => {
