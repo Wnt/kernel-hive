@@ -5,7 +5,7 @@
     {
       "heading": "What you see",
       "blocks": [
-        { "p": "A blue desk with small pictures. A double-click on a picture starts its program. The large window shows IBM's own page on the web, as it was in May 1998." },
+        { "p": "A blue desk with small pictures. A double-click on a picture starts its program. The large window shows IBM's web page of May 1998." },
         { "task": "Turn the pages of the web" },
         { "steps": [
           "Click the dark blue words {IBM serves Web solutions}, at the right. Another page comes.",
