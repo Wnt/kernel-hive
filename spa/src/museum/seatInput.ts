@@ -1,7 +1,7 @@
 import type { StreamControlHandle } from '../three/useStreamControl';
 import { MouseChord } from '../input/mouseChord';
 import { resolveMoveSamples } from '../input/moveSamples';
-import { isDeviceKeyActivation, isDeviceKeyTabNav, isTypingField, needsPreventDefault } from '../ui/grid/StreamView/keyboardLock';
+import { giveKeysBackAfterClicks, isDeviceKeyActivation, isDeviceKeyTabNav, isTypingField, needsPreventDefault } from '../ui/grid/StreamView/keyboardLock';
 import { EdgePan } from './edgePan';
 import type { GuideHand } from './guideAside';
 import type { Hall } from './hall/engine';
@@ -279,6 +279,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
   canvas.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
 
   // --- keys -----------------------------------------------------------------------
+  giveKeysBackAfterClicks(signal);
   let escape = 0;
   const letEscapeGo = () => {
     window.clearTimeout(escape);

@@ -8,7 +8,7 @@ import type { StreamControlHandle } from '../../../three/useStreamControl';
 import { clientToGuest } from '../letterbox';
 import {
   lockAllSystemKeys, unlockSystemKeys, needsPreventDefault, isDebugToggle,
-  isTypingField, isDeviceKeyActivation, isDeviceKeyTabNav,
+  isTypingField, isDeviceKeyActivation, isDeviceKeyTabNav, giveKeysBackAfterClicks,
 } from './keyboardLock';
 import { isTouchDevice } from './env';
 import { pinched, resolveMoveSamples, supportsRawUpdate } from '../../../input/moveSamples';
@@ -179,7 +179,10 @@ export function useStreamInput({
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('keyup', onKeyUp, true);
     window.addEventListener('blur', onBlur);
+    const clicks = new AbortController();
+    giveKeysBackAfterClicks(clicks.signal);
     return () => {
+      clicks.abort();
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('keyup', onKeyUp, true);
       window.removeEventListener('blur', onBlur);
