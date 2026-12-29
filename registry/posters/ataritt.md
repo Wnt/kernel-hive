@@ -16,10 +16,10 @@ images:
     caption: The large black and white screen has 1,280 by 960 dots.
 ---
 
-Atari's brochure for this computer lists its fans: Madonna, Peter Gabriel, Tangerine Dream, the Beach Boys. They were there for the older models, which had sockets for musical instruments. The TT030 has them too, but with this bigger and faster computer Atari was after scientists, engineers and people who laid out magazines.
+Madonna, Peter Gabriel, Tangerine Dream and the Beach Boys are all in the brochure for this computer, in a list of people who used Ataris. The earlier models had sockets for electronic instruments. The TT030 has them too, but it was faster, and Atari hoped to sell it to scientists and engineers as well.
 
-Scientists and engineers used Unix. The brochure says the TT "will be capable of running" it, and that future tense lasted a while. A first version for programmers was shown near the end of 1991, sold already installed on a hard disk, with a mouse that had three buttons, since Atari's own had two. Buyers had to sign a promise not to discuss it with anyone outside their company. Its notes list what did not work yet.
+For them there was to be Unix, a system used on much larger computers. The brochure of 1990 promises that the TT "will be capable of running" it. A first version, meant for programmers, was shown near the end of 1991. It came on a hard disk with a mouse that had three buttons, where Atari's own had two. Buyers signed a promise not to discuss it with anyone outside their company, and the booklet in the box listed the faults that were known so far.
 
-That system is on the screen here. Little of it is Atari's own work. The core came from AT&T and was fitted to the machine by a firm called UniSoft, the windows are from MIT and the Open Software Foundation, the compiler is from the Free Software Foundation, and the desktop with the icons was made by a company named Non Standard Logics.
+That is the system on the screen. Atari had bought or borrowed most of it: the basic system from AT&T, the windows from MIT and others, and the program with the little pictures of files from a firm called Non Standard Logics. The small Atari signs in that window are programs. Unix has a great many, with names such as awk and ckyorn.
 
-By the time it was ready Atari had a new computer for the home, the Falcon, and in 1993 the TT was dropped.
+The finished system was due in early 1992. Later that year Atari brought out a new computer for the home, the Falcon, and in 1993 the TT was dropped.

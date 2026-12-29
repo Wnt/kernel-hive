@@ -221,7 +221,7 @@
       "xfig"
     ],
     "blurb": "An office server from Britain's big computer company, for up to a hundred people at once. Press Start in the Tetris window to play.",
-    "notes": "You are the user owner. Everything you do is undone by a reset, and nothing here reaches the real internet."
+    "notes": "You are signed in as the user called owner. Everything you do is undone by a reset, and nothing here reaches the real internet."
   },
   "emulator": {
     "family": "QEMU",

@@ -215,8 +215,8 @@
       "clock",
       "shell"
     ],
-    "blurb": "An engineer's workstation from the time before everybody's windows looked alike. The calculator has no equals sign.",
-    "notes": "You are root, without a password, and a reset undoes everything you do. Nothing here reaches the real internet."
+    "blurb": "A computer for engineers, listed at 31,900 dollars with a large colour screen. The calculator has no equals sign.",
+    "notes": "You are signed in as the administrator, who may change anything. A reset undoes it. Nothing here reaches the real internet."
   },
   "emulator": {
     "family": "QEMU",

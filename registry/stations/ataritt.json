@@ -217,8 +217,8 @@
       "xcalc",
       "xclock"
     ],
-    "blurb": "Atari made a Unix computer for scientists and engineers, and finished its Unix two years late. It is on the screen in sharp black and white.",
-    "notes": "You are root. Everything you do is undone by a reset, and nothing here reaches the real internet."
+    "blurb": "Atari was known for games and music. With this one it went after scientists and engineers, on a large black and white screen.",
+    "notes": "You are signed in as the administrator, who may change anything. Everything you do is undone by a reset, and nothing here reaches the real internet."
   },
   "emulator": {
     "family": "QEMU",

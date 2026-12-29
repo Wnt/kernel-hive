@@ -16,10 +16,10 @@ images:
     caption: The wave behind the windows is the background of ICL's own login screen.
 ---
 
-ICL was Britain's big computer company, and in November 1990 it chose a trade show in London to bring out a new line of office servers, the DRS 3000. The show had been squeezed into three floors of a tall, narrow hall, because a Macintosh fair had taken the larger one next door. A typical machine for 32 people cost 38,000 pounds.
+Nobody sat at this computer to work. It was an office server, a box that stood on the floor. The people who used it had screens and keyboards of their own, and shared the one computer between them.
 
-People in the office did not sit at it. They had terminals on their desks, plain screens with keyboards, and all the work was done in the one box by the wall. By 1993 ICL had a model with Intel's brand new Pentium processor. It was meant for up to a hundred people at a time and cost from 7,500 dollars. ICL counted 8,000 machines of the family in use.
+ICL was Britain's big computer company, and this line came below its larger Unix machines. The first machines of the line, the DRS 3000, came out in Britain in 1990 for up to 32 people at a time. Three years later there was a model with Intel's new Pentium processor, meant for as many as a hundred, and ICL counted 8,000 of the family in use.
 
-They ran DRS/NX, ICL's edition of Unix, and version 7 is what you see here. It has a desktop with folders and icons for whoever looked after the server, and that person could evidently draw, look at pictures and play Tetris on it. Press Start in the Tetris window to try.
+They ran DRS/NX, ICL's edition of Unix, a system made for many people sharing one computer. Version 7 is on the screen here. It has a desktop with folders and icons, and on the disk we have there are also programs for drawing, looking at pictures and playing Tetris. The ship is one of the pictures. It flies an American flag, and we do not know who put it on a British computer.
 
-The next year ICL gave its servers a new name and began to sell them with Microsoft's Windows NT as well. A year earlier it had said it did not expect that system to take off for two or three years.
+In 1993 ICL was also planning to offer Microsoft's Windows NT on its servers. The company did not expect it to take off for two or three years. In 1994 its new servers came with either one.
