@@ -82,3 +82,4 @@ back at once and look for the cause on the clone.
 | 4 | checkpoints of the BeBox, the Atari TT and the HP 9000/3xx; `aix432`'s arrow is right from the start |
 | 5 | `kh-ptr`: the first reset after a start no longer moves every click by the way the arrow had gone |
 | 6 | a packet that reaches an ne2000 card just before the driver's acknowledge no longer waits for the next one (the pointer stood still for 1 to 3 s on `suse64`, `redhat62` and `debian22`); the Atari TT's idle timer no longer takes a whole host core. Only the machines that need it name it; the rest stay on 5 |
+| 7 | the pointer of `p5550q` no longer wanders when the cursor changes; a paused machine with the round-robin loop (`ALL CPUs/TCG`: the 68k and 32-bit PowerPC ones) no longer keeps its clock on and wakes thousands of times a second |
