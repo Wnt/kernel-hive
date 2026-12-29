@@ -31,10 +31,12 @@ same work from the same checkpoint, single runs on a busy host:
 
 | Work in the guest | build 5 | build 8's patches |
 |---|---|---|
-| start 20 small programs | 6.5 | FORK |
+| start 20 small programs | 6.5 | 5.3 |
 | `digest` of two libraries | 3.6 | 2.1 |
 | `find` over 6453 files | 5.4 | 2.3 |
 | a Perl loop | 8.2 | 3.7 |
+| StarOffice, double click to the document window | 108 (110 s by the clock) | 66 (67 s) |
+| Terminal, double click to the window | 20 (22 s) | 14 (15 s) |
 
 Solid fills and screen copies of the Rage Pro go a row at a time. 1500 random ones gave the same video memory in both builds.
 
