@@ -34,6 +34,7 @@ class EcmReceiver(Receiver):
     def __init__(self, *args) -> None:
         self._ecm, self._size = False, 256
         self._frames: dict[int, bytes] = {}  # of the block on the line
+        self._count = 0  # how many frames it has
         self._whole = bytearray()  # the page's blocks before it
         self._last: tuple[bytes, bytes] | None = None  # the question answered last, and the answer
         self.again = 0  # frames asked for again
@@ -50,7 +51,7 @@ class EcmReceiver(Receiver):
             self._heard, self._repeat = self.clock(), False
         elif dcs_mod(f):
             self._ecm, self._size = bool(_bit(f[3:], 27)), 64 if _bit(f[3:], 28) else 256
-            self._frames, self._whole = {}, bytearray()
+            self._frames, self._count, self._whole = {}, 0, bytearray()
             super().frame(plain(f) if self._ecm else f)
         elif not self._ecm:
             super().frame(f)
@@ -73,8 +74,9 @@ class EcmReceiver(Receiver):
         if self._last == (f, received) and not self._frames:  # it did not hear the answer
             self._tell(received)
             return
-        kind, count = f[3], f[6] + 1
-        missing = [n for n in range(count) if n not in self._frames]
+        # Behind frames that came again the printer gives the number of those only.
+        kind, self._count = f[3], max(self._count, f[6] + 1)
+        missing = [n for n in range(self._count) if n not in self._frames]
         if missing:
             wanted = bytearray(32)
             for n in missing:
@@ -83,8 +85,8 @@ class EcmReceiver(Receiver):
             self._last = (f, COMMAND + bytes([PPR]) + bytes(wanted))
             self._tell(self._last[1])
             return
-        self._whole += b"".join(self._frames[n] for n in range(count))
-        self._frames, self._last = {}, (f, received)
+        self._whole += b"".join(self._frames[n] for n in range(self._count))
+        self._frames, self._count, self._last = {}, 0, (f, received)
         if kind != NULL:
             self.fax.pages.append(Page(self._dcs, bytes(self._whole)))
             self._whole = bytearray()

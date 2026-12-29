@@ -77,6 +77,7 @@ class EcmPage(Page):
         self.until = 0  # when an answer is late
         self.busy_until = 0
         self.failed = False
+        self.burst = 0  # how many frames went out again, the last time
         self.again = 0  # frames sent twice
 
     def over(self) -> bool:
@@ -155,7 +156,7 @@ class EcmPage(Page):
     def ask(self, kind: int) -> bytes:
         """The question about this block; `kind` is what follows it."""
         self.kind = kind
-        return COMMAND + bytes([PPS, kind, self.number & 255, self.block & 255, len(self.frames) - 1])
+        return COMMAND + bytes([PPS, kind, self.number & 255, self.block & 255, (self.burst or len(self.frames)) - 1])
 
     def ask_last(self, kind: int) -> bytes:
         """The caller's "another page follows" or "that was the last", as this mode puts it."""
@@ -189,10 +190,11 @@ class EcmPage(Page):
         if kind == PPR:
             wanted = frame[3:35]
             self.todo = [n for n in range(len(self.frames)) if n // 8 < len(wanted) and wanted[n // 8] >> n % 8 & 1]
-            self.again += len(self.todo)
+            self.burst = len(self.todo)
+            self.again += self.burst
             self.question, self.said, self.closed = None, None, False
         elif kind == MCF and not self.last:
-            self.question, self.said, self.frames = None, None, []
+            self.question, self.said, self.frames, self.burst = None, None, [], 0
             self.whole = self.closed = False
             self.block += 1
         elif not self.last:
