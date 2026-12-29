@@ -285,7 +285,7 @@ emit solaris \
 # GROUP D — Windows NT family (usb-tablet + AC97), abs pointer.
 # ---------------------------------------------------------------------------
 
-# win2000 (VMID 93) — std VGA (VBEMP-NT/framebuf, 1600x1200x32), AC97,
+# win2000 (VMID 93) — std VGA (VBEMP-NT/framebuf, 1600x1024x32), AC97,
 #   usb-tablet, rtl8139 NIC. VERBATIM LAUNCHER (retronet bridge): n0 is a tap on
 #   vmbr-rn (rn-tapnet.sh up), guest 10.99.0.11/24 no default route, sharing L2
 #   with the OSCAR gateway CT 10.99.0.2 for ICQ 2000b. -device rtl8139 UNCHANGED

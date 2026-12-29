@@ -9,7 +9,7 @@
 #     visitor session's cont (idle.rs) wakes it sub-second.  A first-ever bake (no
 #     snapshot yet) cold-boots RUNNING for the bake to drive.
 #   * KVM accel, -machine pc-i440fx-11.0 -cpu host, std VGA (VBEMP-NT framebuf,
-#     1600x1200x32), AC97 audio, usb-tablet (absolute pointer, SH_POINTER=abs),
+#     1600x1024x32), AC97 audio, usb-tablet (absolute pointer, SH_POINTER=abs),
 #     rtl8139 NIC with a UNIQUE mac (see RN_WIN2000_MAC below).  Do NOT change the
 #     device set: `loadvm golden` binds to it.
 #   * RETRONET BRIDGE (2026-08-20): n0 is a real bridged NIC on vmbr-rn, NOT slirp.
@@ -62,15 +62,22 @@ fi
 # polls every SH_DBUS_UPDATE_MS ms (default 4; clamp 1..29; 0/unset = stock 30 ms).
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # COM1 is the station's fax modem: a line of the museum telephone exchange (docs/lab/MUSEUM-PHONE.md).
+# The 1600SW's 1600x1024 comes from a patched VGA BIOS (scripts/build-guests/tiles/win2000-vgabios.py).
+# A golden taken without it is 1600x1200: the ROM and the golden go live together (docs/guests/win2000.md).
+VGAROM=/data/vms/streamhost/assets/win2000/vgabios-1600x1024.bin
+[ -r "$VGAROM" ] || {
+  echo "win2000: no $VGAROM" >&2
+  exit 1
+}
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish when unset/cold-boot)
-nohup kh-emu-run win2000 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
+nohup kh-emu-run --ro "$VGAROM" win2000 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-win2000 \
   -enable-kvm -m 512 -smp 1 \
   -machine pc-i440fx-11.0 -cpu host \
   -rtc base=localtime \
   -boot c \
-  -vga std \
+  -vga std -global VGA.romfile="$VGAROM" \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
