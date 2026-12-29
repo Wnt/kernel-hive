@@ -58,6 +58,13 @@ the guest. In a clone give the card a hub (`-netdev hubport,id=rn0,hubid=5`) and
 hub (`-netdev user,id=u0,ipv6=off,... -netdev hubport,id=h1,hubid=5,netdev=u0`); `netdev_del h1` and `netdev_del u0` before `savevm`. Without
 `ipv6=off` the Mac keeps an address and a router that the retronet does not have. The card's link stays up, and the checkpoint holds no user network, which the station does not have.
 
+**Trap: the DHCP answer of the bench is saved too.** QEMU's user network with `restrict=on` gives no name server, so a golden made
+on it has an address but no names: iChat and the printer (by address) work, Safari says *You are not connected to the
+Internet* (live for half an hour on 2026-12-29). Before `savevm` give the Mac the museum's own answer:
+`tiles/g5-net/bench-dhcp.py <qmp.sock> 10.99.0.212` takes the user network off the hub, pulls the cable for 12 s and answers with
+`scripts/retronet/web/dhcp.py`. Check `cat /etc/resolv.conf`: `nameserver 10.99.0.2`. Not `ipconfig set en0 DHCP`:
+it makes a second, temporary network service.
+
 **The fax** ([`g5.md`](../../guests/g5.md#the-fax)) must be waiting when the golden is saved: `ps ax | grep efax` shows it, and the last
 line in `/var/spool/fax/tty.*` is *waiting for activity*. Run `tiles/g5-fax/clean.sh` before `clean.sh`, never while it waits.
 

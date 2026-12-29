@@ -1,11 +1,11 @@
 import { LinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import { publicAssetUrl } from '../../data/publicAssetUrl';
 import { take } from './ahead';
-import { HallMissing, patiently } from '../patiently';
+import { HallGone, HallMissing, patiently } from '../patiently';
 import { inTurn, LEAN, shrink, TIGHT } from './lean';
 import { version } from './release.json';
 
-export { HallMissing, patiently };
+export { HallGone, HallMissing, patiently };
 
 // The hall's models and baked light are too big for git. They are published to
 // the server under /hall/<version>/ (scripts/dev/publish-hall.py), and
@@ -45,7 +45,7 @@ async function fetchOnce(name: string, signal?: AbortSignal): Promise<Response> 
   const response = await fetch(addressOf(name), { signal });
   // The dev server answers an unknown path with the app's own page.
   if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) {
-    throw new HallMissing(name);
+    throw new HallGone(name);
   }
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
   // All of it, as the line may also drop on the way.
@@ -87,6 +87,8 @@ async function fetchPicture(address: string): Promise<Blob> {
   const ahead = await take(address)?.catch(() => null);
   if (ahead) return ahead;
   const response = await fetch(address);
+  // Without a picture of its own the hall does not open; one of the museum's may be missing.
+  if (response.status === 404 && address.startsWith(addressOf(''))) throw new HallGone(address);
   if (!response.ok) throw new Error(`${address}: ${response.status}`);
   return response.blob();
 }

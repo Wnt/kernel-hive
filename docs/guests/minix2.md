@@ -73,6 +73,21 @@ changed `/etc/hostname.file` to `minix` before the bake, so the fixture reads
 `boot`, `commands`, `etc`, `fs`, `inet`, `kernel`, `lib`, `mm`, `tmp`,
 `tools`. Demo: `ls /usr/src/kernel`, `cat /usr/src/kernel/proc.c | head`.
 
+## labctl exec
+
+`exec_kind` `serial_sh`: init keeps a root `/bin/sh` on COM1 (`tty00` in `/etc/ttytab` starts
+`/usr/local/bin/kh-serial`), and the launcher's `-serial` makes that `serial.sock` in the station
+directory. `scripts/build-guests/minix2/enable-exec.sh` puts it into the live station and rebuilds the
+exhibit's scene; recapture after it.
+
+- The shipped kernel is built without the RS-232 driver. The script lets Minix rebuild it from its own
+  `/usr/src` with `NR_RS_LINES` 1 and otherwise the shipped options, and puts `config.h` and the source
+  tree back. The shipped kernel stays as `/minix/2.0.4.orig`.
+- `/minix/2.0.4` is the name the boot monitor starts; a newer file beside it is ignored.
+- Start the new kernel cold (`system_reset`). In the rehearsal the boot monitor stopped while loading it after `shutdown -r`.
+- `^C` must be the line's interrupt character (Minix's own is DEL), or a command that timed out
+  cannot be stopped.
+
 ## Retronet
 
 OPEN, not joined this wave. Minix 2 does have an inet server and an NE2000

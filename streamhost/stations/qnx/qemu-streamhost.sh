@@ -5,6 +5,7 @@
 # the curated 1024x768 Photon desktop directly from `golden`. QNX 6.5 uses the
 # built-in PS/2 mouse through SH_POINTER=rel; do not add usb-tablet (its Y axis
 # is ignored by Photon even when hot-enumeration succeeds).
+# 127.0.0.1:17701 is the guest's port 7788, for `labctl exec`.
 # Kill only by pidfile. This REPLACES the neko capture for this one tile during
 # its pilot; neko is restored by ROLLBACK.md.
 set -e
@@ -19,7 +20,7 @@ qemu-img snapshot -l "$STATE" 2>/dev/null | grep -qw golden && LOADVM="-loadvm g
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run qnx -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
+nohup kh-emu-run --forward 17701 qnx -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-qnx \
   -enable-kvm -m 512 -smp 1 \
@@ -32,7 +33,7 @@ nohup kh-emu-run qnx -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   $LOADVM \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -monitor unix:/data/vms/streamhost/stations/qnx/hmp.sock,server=on,wait=off \
-  -net nic -net user,restrict=on \
+  -net nic -net user,restrict=on,hostfwd=tcp:127.0.0.1:17701-10.0.2.15:7788 \
   -qmp unix:/data/vms/streamhost/stations/qnx/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/qnx/qemu.pid \
   >"/data/vms/streamhost/stations/qnx/qemu.log" 2>&1 &

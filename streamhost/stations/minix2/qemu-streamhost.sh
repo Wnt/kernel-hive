@@ -16,11 +16,12 @@
 #     geometry gives a different translation and Minix's at_wini then reads garbage.
 #   - -m 32 -smp 1: Minix 2.0.4 is uniprocessor and sizes its RAM disk from memory.
 #   - -vga std, no NIC (retronet OPEN), no floppy (install media is not shipped).
+#   - COM1 is the machine's own; its host end is serial.sock, for `labctl exec`.
 #   - pcspk via the dbus audiodev: the Minix console bell is the only audio source.
 set -e
 [ -f "/data/vms/streamhost/stations/minix2/qemu.pid" ] && kill "$(cat "/data/vms/streamhost/stations/minix2/qemu.pid")" 2>/dev/null || true
 sleep 0.3
-rm -f "/data/vms/streamhost/stations/minix2/qmp.sock" "/data/vms/streamhost/stations/minix2/qemu.pid"
+rm -f "/data/vms/streamhost/stations/minix2/qmp.sock" "/data/vms/streamhost/stations/minix2/serial.sock" "/data/vms/streamhost/stations/minix2/qemu.pid"
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms (default 4).
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 LOADVM=""
@@ -41,6 +42,7 @@ nohup kh-emu-run minix2 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -drive file=/data/vms/streamhost/stations/minix2/disk.qcow2,format=qcow2,if=none,id=hd0 \
   -device ide-hd,drive=hd0,bus=ide.0,unit=0,cyls=200,heads=16,secs=32 \
   -net nic -net user,restrict=on \
+  -serial unix:/data/vms/streamhost/stations/minix2/serial.sock,server=on,wait=off \
   -qmp unix:/data/vms/streamhost/stations/minix2/qmp.sock,server=on,wait=off \
   -pidfile /data/vms/streamhost/stations/minix2/qemu.pid \
   >"/data/vms/streamhost/stations/minix2/qemu.log" 2>&1 &

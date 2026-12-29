@@ -164,6 +164,22 @@ cannot write much.
 
 Demo: `ls /`, `cat /etc/passwd`, `ls /usr/bin`.
 
+## labctl exec
+
+`exec_kind` `serial_sh`: `/etc/rc` starts `/etc/kh-serial`, which keeps a root shell on COM1; the
+launcher's `-serial` makes that `serial.sock` in the station directory.
+`scripts/build-guests/linux012/enable-exec.sh` puts it into the live station and rebuilds the exhibit's
+scene; recapture after it.
+
+- The root filesystem has no serial device node, `mknod`, compiler or `setsid`, so `kh-serial` is a
+  1.4 KB ZMAGIC a.out that `kh-serial.py` assembles and types in as `echo -e` lines. It makes `/dev/ttys1`
+  (4, 64), leads a session on it, and becomes `/bin/sh`.
+- It takes two of the free blocks: a boot from then on prints `4/1440 free blocks`, and that banner is in
+  the scene.
+- The guest has no `sleep`, `expr`, `wc` or `uname`: `scripts/dev/exec-accept.sh` cannot judge this
+  station. Use `echo khok; exit 3` and twenty times `cat /etc/termcap` (20,680 bytes).
+- Nothing starts the shell again if it is killed; a reset does.
+
 ## Retronet
 
 Not applicable, not "not done yet": Linux had no networking stack of any

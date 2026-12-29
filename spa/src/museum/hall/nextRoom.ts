@@ -20,8 +20,10 @@ export function likely(doors: Door[], [x, z]: [number, number], yaw: number, mos
 const READY = LEAN ? 1 : 3;
 /** This waits until the visitor moves, or has looked this long: whoever leaves at once loads the hall alone. */
 const LOOKS_MS = 8000;
-/** After a failure the line gets a rest. A visitor at the door still asks at once. */
+/** After a failure the line gets a rest. */
 const REST_MS = 20_000;
+/** A visitor at the door has a shorter one: this is looked at many times a second. */
+const DOOR_REST_MS = 5000;
 /** Metres from the likeliest door at which its room is needed now. */
 const COMES = LEAN ? 9 : 13;
 
@@ -50,6 +52,7 @@ export class RoomsAhead {
   private opened = 0;
   private roams = false;
   private from = 0;
+  private doorFrom = 0;
   private have = new Set<number>();
   private now: { part: number; walls: Promise<unknown>; stop: AbortController } | null = null;
 
@@ -98,7 +101,11 @@ export class RoomsAhead {
     const next = likely(doors, at, yaw, READY, goal);
     const first = doors.find(({ part }) => part === next[0]);
     if (first && !coming[first.part] && Math.hypot(first.x - at[0], first.z - at[1]) < COMES) {
-      this.ways.build(first.part).catch(this.ways.failed);
+      if (now < this.doorFrom) return;
+      this.ways.build(first.part).catch((error: unknown) => {
+        this.doorFrom = performance.now() + DOOR_REST_MS;
+        this.ways.failed(error);
+      });
       return;
     }
     if (!this.roams || this.now || building || now < this.from) return;

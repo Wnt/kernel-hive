@@ -33,13 +33,13 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 17701,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54112,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec = sh_tcp: a root /bin/sh behind the guest's inetd (port 7788, SLIRP hostfwd on 127.0.0.1:17701, EXEC_TOKEN_QNX). It lives in the checkpoint only: after a cold bake run scripts/build-guests/qnx/enable-exec.sh again."
     }
   },
   "render": {
