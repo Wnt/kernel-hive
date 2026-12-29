@@ -153,12 +153,42 @@ const onSheet = (x, y) => page.evaluate(([mx, my]) => {
 }, [x, y]);
 const lies = () => page.evaluate(() => { const { loose } = window.__museumHall.printers.rig; return ['bin', 'pile', 'glass'].map((pile) => loose.shapesOf(pile).length).join(); });
 const penInHand = () => page.evaluate(() => window.__museumHall.printers.rig.writer.pen);
+/** How far from the mouse the middle of the red point is that shows where a pen will write; null when there is none. */
+const pointAt = async ([x, y]) => {
+  await page.mouse.move(x - 9, y - 7);
+  await page.mouse.move(x, y);
+  await wait(900);
+  const [left, top] = [Math.round(x) - 12, Math.round(y) - 12];
+  const picture = (await page.screenshot({ clip: { x: left, y: top, width: 24, height: 24 } })).toString('base64');
+  const middle = await page.evaluate(async (data) => {
+    const bits = Object.assign(new Image(), { src: `data:image/png;base64,${data}` });
+    await bits.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: bits.width, height: bits.height });
+    const context = canvas.getContext('2d');
+    context.drawImage(bits, 0, 0);
+    const { data: seen } = context.getImageData(0, 0, bits.width, bits.height);
+    let [sum, across, down] = [0, 0, 0];
+    for (let i = 0; i < seen.length; i += 4) {
+      if (seen[i] - Math.max(seen[i + 1], seen[i + 2]) < 90) continue;
+      sum += 1;
+      across += (i / 4) % bits.width + 0.5;
+      down += Math.floor(i / 4 / bits.width) + 0.5;
+    }
+    return sum ? [(across / sum / bits.width) * 24, (down / sum / bits.height) * 24] : null;
+  }, picture);
+  return middle && Number(Math.hypot(left + middle[0] - x, top + middle[1] - y).toFixed(1));
+};
 /** Writes on the top sheet with both pens, carries it to the glass and off it, and another into the feeder. */
 const writeAndScan = async () => {
   await press(await at([64, 5, 340]));
   await wait(1800);
   check(`the ballpoint is in hand: ${await penInHand()}`, await penInHand() === 'ball');
   await shoot('pen-in-hand');
+  if (!touch) for (const spot of [[-60, 60], [40, 110], [0, 0], [80, -120]]) {
+    const far = await pointAt(await onSheet(...spot));
+    check(`the red point is where the pen will write, at ${spot}: ${far} pixels off`, far !== null && far < 1.5);
+    if (spot[1] === 110) await shoot('pen-points');
+  }
   const line = async (points, name) => {
     for (let i = 1; i < points.length; i += 1) await drag(await onSheet(...points[i - 1]), await onSheet(...points[i]), i === 1 ? name : undefined);
   };
