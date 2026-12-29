@@ -78,6 +78,11 @@ enters the control path.
 Reading it live needs nothing special either — HMP `xp /4xb 0x0050fdac` over the
 station's existing QMP socket.
 
+**Current address: `0x00515dac`** (golden of 2026-12-29, KVM). The numbers on this
+page are from the golden before it, `0x0050fdac`; the copy that follows is now at
+`0x0106a020`. Under `kh-emu-run` the emulator cannot write a `pmemsave` file:
+read the 64 MB from `/proc/<pid>/mem` at the address HMP `gpa2hva 0` gives.
+
 ## Writing it: the write is not enough, and the publish is not exact
 
 A write alone repaints nothing. The window server redraws the cursor when an

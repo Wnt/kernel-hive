@@ -25,7 +25,8 @@ class Base(unittest.TestCase):
         return turns.Turns(lambda: self.on, lambda _station: self.full, lambda: self.t, shared=frozenset({"printer"}))
 
     def ask(self, who, station="win95", **kw):
-        return self.turns.ask(station, who, **kw)
+        """A page that shows the machine, unless `picture` says otherwise."""
+        return self.turns.ask(station, who, **{"picture": True, **kw})
 
     def state(self, who, station="win95", **kw):
         return self.ask(who, station, **kw)["state"]
@@ -57,6 +58,57 @@ class TestTurns(Base):
         self.assertEqual(self.state("b", "macos9"), "playing")  # another machine is another line
         self.assertTrue(self.turns.plays("win95", "a"))
         self.assertFalse(self.turns.plays("win95", "b"))
+
+    def dark(self, secs, who="a", **kw):
+        """`who` looks at a page that never gets a picture."""
+        for _ in range(secs // 15):
+            self.t += 15
+            self.ask(who, picture=False, **kw)
+
+    def test_a_page_without_a_picture_gives_way_to_whoever_asks(self):
+        self.ask("a", picture=None)  # the signaling document, which cannot tell
+        self.ask("a", picture=False)
+        self.dark(15)
+        self.assertEqual(self.state("b"), "waiting")
+        self.dark(15)
+        self.assertEqual(self.state("root", exempt=True), "free")
+        self.assertTrue(self.turns.plays("win95", "a"))
+        self.assertEqual(self.state("b"), "ready")  # in line already, so they press to start
+        self.assertFalse(self.turns.plays("win95", "a"))
+        self.assertEqual(self.state("a", picture=False), "waiting")
+
+    def test_a_newcomer_starts_at_once_where_a_page_tries_in_vain(self):
+        self.ask("a", picture=False)
+        self.dark(600)
+        self.assertEqual(self.state("a", picture=False), "playing")  # nobody else wants it
+        self.assertEqual(self.ask("b")["secondsLeft"], HOUR)
+
+    def test_a_request_and_then_silence_is_a_page_without_a_picture(self):
+        self.ask("a", picture=None)
+        self.t += turns.PICTURE_SECS
+        self.assertEqual(self.state("b"), "playing")
+
+    def test_one_picture_keeps_the_turn(self):
+        self.ask("a", picture=False)
+        self.ask("a", picture=True)
+        self.dark(60)  # loaded again, or the line is bad
+        self.assertEqual(self.state("b"), "waiting")
+        kept = json.loads(json.dumps(self.turns.dump()))
+        self.turns = self.make()
+        self.turns.load(kept)
+        self.t += turns.PICTURE_SECS
+        self.assertEqual(self.state("b"), "waiting")
+
+    def test_a_hidden_page_is_not_timed(self):
+        self.ask("a", picture=False)
+        self.ask("a", picture=False, hidden=True)
+        self.t += 60
+        self.assertEqual(self.state("b"), "waiting")
+        self.ask("a", picture=False)
+        self.t += turns.PICTURE_SECS - 1
+        self.assertEqual(self.state("b"), "waiting")
+        self.t += 1
+        self.assertEqual(self.state("b"), "ready")
 
     def test_an_hour_is_the_most_and_the_page_cannot_take_another_by_itself(self):
         self.ask("a")

@@ -26,7 +26,7 @@ const STATIONS: [Board, string[]][] = [
   [GATEWAY, ['win95', 'slackware', 'magiccap', 'tinycore']],
   [COMPAQ, ['win2000', 'reactos', 'chokanji', 'tru64', 'w2kalpha', 'proliant380']],
   [QUIETKEY, ['winxp', 'ubuntu', 'freebsd411', 'helenos', 'kolibrios', 'aros']],
-  [HP_KU0316, ['pcbsd', 'redstar2', 'redstar3', 'templeos', 'toaruos', 'alpine', 'qnx', 'openvms']],
+  [HP_KU0316, ['pcbsd', 'redstar2', 'redstar3', 'templeos', 'toaruos', 'alpine', 'qnx', 'openvms', 'win2008']],
   [QUIETKEY_LIGHT, ['rhapsody', 'debian22', 'suse64', 'redhat62']],
   [KB7953, ['netbsd14', 'nt4', 'oberon']],
   [COMPAQ_386, ['xenix', 'linux012', 'os213']],

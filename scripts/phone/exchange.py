@@ -279,6 +279,7 @@ class Exchange:
         return any(x is not ln and x.there() and same_number(dialled, x.number) for x in self.lines)
 
     def place_call(self, ln: ModemLine) -> bool:
+        """Whether there is a call now. A fax for another line that keeps faxes needs none."""
         dialled = ln.modem.dialled
         # Only the memory calls the printer itself; everybody else gets the memory.
         to_unit = ln.inside and same_number(dialled, self.unit.number)
@@ -288,6 +289,11 @@ class Exchange:
             if called is self.owner or called.patch or called.engaged():
                 log("busy", line=ln.name, dialled=dialled)
                 self.refuse(ln, "BUSY")
+                return False
+            if ln.keeps and called.keeps:
+                log("handed-over", line=ln.name, to=called.number, dialled=dialled)
+                ln.modem.hand_to(called.modem)
+                self.next_lease = 0.0
                 return False
             log("call", line=ln.name, to=called.number, dialled=dialled)
             ln.patch = called.patch = Patch(ln.modem, called.modem)

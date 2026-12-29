@@ -125,6 +125,7 @@ import mfp_route  # noqa: E402  (/mfp/<station>/ hardware plane)
 import ops_client  # noqa: E402  (what needs more rights than this process has)
 import print_activity_route  # noqa: E402  (/print-activity: who is printing on hpm477)
 import restore  # noqa: E402
+import search_pages  # noqa: E402  (robots.txt, the sitemap, each page's own words, 404)
 import signal_route  # noqa: E402
 import static_files  # noqa: E402
 import station_access  # noqa: E402  (who may use each machine: /admin/machines)
@@ -400,6 +401,12 @@ class H(http_guard.GuardedHandler):
             # Firefox completes a typed /admin to /admin/, which the app would answer with the museum.
             if path.endswith("/") and path.rstrip("/") in AUTH_PAGES:
                 return self._send(302, "", "text/plain", cache=False, extra={"Location": path.rstrip("/")})
+            if search_pages.answer(self, path, gate.is_open):
+                return
+            if search_pages.missing(path, gate, signal_route.load_tiles):
+                if gate.wants_html(self.headers.get("Accept")) and "." not in path:
+                    return static_files.serve_static(self, "/", 404)
+                return self._send(404, json.dumps({"error": "not found"}), MIME[".json"], cache=False)
             if not self._public_gate(path):
                 return
             if walkin_plane.dispatch(self, path, "GET", AUTH, hosts.origin(self.headers)):

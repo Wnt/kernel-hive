@@ -86,11 +86,11 @@ def badge():
     return im
 
 
-def nameplate():
+def nameplate(name="Ultra 45"):
     im = art.Image.new("RGB", (880, 108), (158, 160, 161))
     d = art.ImageDraw.Draw(im)
     d.line((0, 3, 880, 3), fill=(196, 197, 198), width=6)
-    d.text((440, 56), "Ultra 45", font=art.font("Lato:medium", 84), fill=(44, 45, 48), anchor="mm")
+    d.text((440, 56), name, font=art.font("Lato:medium", 84), fill=(44, 45, 48), anchor="mm")
     return im
 
 
@@ -226,17 +226,20 @@ def socket_usb():
 # --- rear: labels ------------------------------------------------------------
 
 
-def slot_label():
-    w, h = SLOTS
+ROWS = ((72, "PCI-E", "2", "x16 slot | x8 lanes"), (372, "PCI-E", "1", "x16 slot | x8 lanes"), (519, "PCI-E", "0", "x8 slot | x4 lanes"),
+        (668, "PCI-X", "1", "100 MHz, 64 bit, 3.3V"), (819, "PCI-X", "0", "100 MHz, 64 bit, 3.3V"))  # fmt: skip
+
+
+def slot_label(rows=ROWS, h=SLOTS[1], size=1.0):
+    """`rows` gives the top of every frame in 980ths of 128.4 mm, and its three lines."""
+    w = SLOTS[0]
     k = 9
     im = art.Image.new("RGB", (round(w * k), round(h * k)), (196, 201, 199))
     d = art.ImageDraw.Draw(im)
-    big, small, c = art.font("Lato:medium", 3.6 * k * 1.3), art.font("Lato:bold", 0.93 * k * 1.36), (92, 95, 98)
-    rows = ((72, "PCI-E", "2", "x16 slot | x8 lanes"), (372, "PCI-E", "1", "x16 slot | x8 lanes"), (519, "PCI-E", "0", "x8 slot | x4 lanes"),
-            (668, "PCI-X", "1", "100 MHz, 64 bit, 3.3V"), (819, "PCI-X", "0", "100 MHz, 64 bit, 3.3V"))  # fmt: skip
+    big, small, c = art.font("Lato:medium", 3.6 * k * 1.3 * size), art.font("Lato:bold", 0.93 * k * 1.36), (92, 95, 98)
     for y, a, b, t in rows:  # y in pixels of the enlarged photo, 980 of them over the strip
-        y = y / 980 * im.height
-        q = 99 / 980 * im.height
+        y = y / 980 * SLOTS[1] * k
+        q = 99 / 980 * SLOTS[1] * k
         d.rounded_rectangle((-20, y, 113 / 133 * im.width, y + q), 6, outline=c, width=3)
         x = 58 / 133 * im.width
         d.text((x, y + q * 0.29), a, font=big, fill=c, anchor="mm")
@@ -245,11 +248,16 @@ def slot_label():
     return im
 
 
-def strip():
+HEAD = ("工作站計算機 / ワークステーション", "COMPLIANCE MODEL NUMBER / 型号 :", "ELECTRICAL RATINGS / 額定 : ",
+        "100V~ 12A, 50-60Hz (for Japan only)", "110-127/200-240V~ 12/6A, 50-60Hz")  # fmt: skip
+
+
+def strip(head=HEAD, letter="A", trade=("Trade Name", "For Home or", "Office Use"), made="组装地：中国 / 製造地：中國",
+          paper=(206, 205, 195)):  # fmt: skip
     """The regulatory label, drawn lying down: its left end is the top on the machine. Returned in two halves."""
     w, h = STRIP
     k = 11
-    im = art.Image.new("RGB", (round(h * k), round(w * k)), (206, 205, 195))
+    im = art.Image.new("RGB", (round(h * k), round(w * k)), paper)
     d = art.ImageDraw.Draw(im)
     c = (74, 73, 70)
 
@@ -270,13 +278,12 @@ def strip():
 
     b = brand(round(7.9 * k), c)
     im.paste(b, (round(1.2 * k), round(2.0 * k)), b)
-    for y, s in ((5.0, "工作站計算機 / ワークステーション"), (7.3, "COMPLIANCE MODEL NUMBER / 型号 :"), (9.8, "ELECTRICAL RATINGS / 額定 : "),
-                 (12.0, "100V~ 12A, 50-60Hz (for Japan only)"), (14.2, "110-127/200-240V~ 12/6A, 50-60Hz")):  # fmt: skip
+    for y, s in zip((5.0, 7.3, 9.8, 12.0, 14.2), head, strict=True):
         spec = "Hiragino Sans GB" if any(ord(q) > 999 for q in s) else "Lato:bold"
         text(24.6, y, s, 1.25, spec)
-    block = ("This Class A digital apparatus meets all requirements of the Canadian",
+    block = (f"This Class {letter} digital apparatus meets all requirements of the Canadian",
              "Interference-Causing Equipment Regulations.",
-             "Cet appareil numérique de la classe A respecte toutes les exigences du",
+             f"Cet appareil numérique de la classe {letter} respecte toutes les exigences du",
              "Règlement sur le matériel brouilleur du Canada.",
              "Laite on liitettävä suojamaadoituskoskettimilla varustettuun pistorasiaan.",
              "Apparatet må tilkoples jordet stikkontakt.", "Apparaten skall anslutas till jordat uttag.")  # fmt: skip
@@ -284,20 +291,20 @@ def strip():
         text(72.5, 2.4 + 1.95 * i, s, 1.12)
     for y, s in ((2.0, "Sun, Sun Microsystems, and the Sun logo are trademarks"), (4.4, "or registered trademarks of Sun Microsystems, Inc. in the U.S. and other countries."),
                  (7.4, "警告使用者:"), (9.7, "這是甲類的資訊產品,在居住的環境中使用時,可能會造成射頻干擾,"), (11.8, "在這種情況下,使用者會被要求採取某些適當的對策。"),
-                 (14.2, "Assembled in China 组装地：中国 / 製造地：中國")):  # fmt: skip
+                 (14.2, "Assembled in China " + made)):  # fmt: skip
         spec = "Hiragino Sans GB" if any(ord(q) > 999 for q in s) else "Lato:medium"
         text(126, y, s, 1.15, spec)
     # approval marks; x is the distance from the label's top end, mm
     text(204.0, 4.4, "F", 6.6, "Lato:bold")
     ring(211.3, 4.4, 3.4, 3.4, 0.8, 35, 325)
     ring(211.3, 4.4, 1.8, 1.8, 0.8, 35, 325)
-    for i, s in enumerate(("Trade Name", "For Home or", "Office Use")):
+    for i, s in enumerate(trade):
         text(216.6, 2.2 + 1.7 * i, s, 0.95)
     frame(203, 9.6, 222, 15.6, 0.15, 0.1)
     d.pieslice((203.7 * k, 10.2 * k, 208.7 * k, 15.0 * k), 0, 360, fill=c)
     d.line(
         [(205.2 * k, 12.4 * k), (206.2 * k, 13.8 * k), (209.0 * k, 10.6 * k)],
-        fill=(206, 205, 195),
+        fill=paper,
         width=round(0.8 * k),
     )
     text(211.0, 12.7, "N218", 3.0)
@@ -371,12 +378,12 @@ def volts():
 # --- inside the cover, seen only when the machine is open -----------------------
 
 
-def service():
+def service(name="Ultra 45"):
     """Service information on the inner face of the side cover: its layout, headings and simplified drawings."""
     im = art.Image.new("RGB", (1000, 590), (186, 188, 189))
     d = art.ImageDraw.Draw(im)
     c, blue, white = (44, 44, 46), (74, 124, 184), (226, 227, 226)
-    d.text((6, 10), "Sun Ultra 45 General Service Information", font=art.font("Lato:black", 20), fill=c)
+    d.text((6, 10), f"Sun {name} General Service Information", font=art.font("Lato:black", 20), fill=c)
     d.text((6, 34), "NOTE: Procedures 1-5 can be performed by customers. All other procedures should only be performed by trained service personnel.",
            font=art.font("Lato:bold", 8), fill=c)  # fmt: skip
     b = brand(26, c)

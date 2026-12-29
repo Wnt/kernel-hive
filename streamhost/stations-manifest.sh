@@ -171,7 +171,8 @@ emit toaruos \
   --audio-dev ac97 --input-dev usb --mem 1024 --smp 2 --machine \
   pc-i440fx-11.0 --cpu host --vga std --fps 30 --cdrom \
   /data/gallery-guests/toaruos/image.iso --boot d --env-append-file \
-  "$T/toaruos/station.env.fixture"
+  "$T/toaruos/station.env.fixture" --extra \
+  "-serial unix:/data/vms/streamhost/stations/toaruos/serial.sock,server=on,wait=off"
 
 # haiku (VMID 107) — persistent disk boot. GENERIC. --vga none: --extra supplies
 #   a VGA device forced to 1920x1200 via EDID (the built-in -vga would ignore the
@@ -926,8 +927,8 @@ emit aux \
 
 # rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):
 #   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from
-#   /opt/qemu-museum-5 (kernel-hive fork + i8259 lenient-cascade patch, without
-#   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). TCG,
+#   /opt/qemu-museum-8 (kernel-hive fork + i8259 lenient-cascade patch, without
+#   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). KVM,
 #   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip
 #   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the
 #   daemon resumes); the checkpoint restores with OmniWeb 3.0 open on the
@@ -1483,7 +1484,7 @@ emit cdc6600 \
   "$T/cdc6600/nspawn-inner.sh" --env-append-file \
   "$T/cdc6600/station.env.fixture"
 
-# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.0, no
+# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.1, no
 #   network card. COM1 is the HotSync cradle's cable, COM2 the pointer agent (warpcom.c).
 emit palmpc \
   --tile palmpc --vmid 249 --udp 54249 --pointer warpd --warpd-addr \

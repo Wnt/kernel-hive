@@ -46,3 +46,7 @@ commands only: no browser, ICQ client or print queue is in the checkpoint yet, s
 ## Measured
 
 On labhost in the museum network, one core and nice 19, 2026-12-29: restore into a new process, pointer 20 to 70 ms on the screen, idle 4 to 5 % of a core, under 1 % when paused. `exec-accept.sh drsnx` passed. Ten resets out of ten with the mouse and keys in use: commands, pointer and keys came back. The X server accepts labhost because the session runs `xhost +gateway`, and `gateway` is 10.99.0.1 in the guest's `/etc/hosts`.
+
+## The launcher does not use -S
+
+One connection request whose caller has given up by the time the X server answers makes the server stop listening on port 6000 for good, and with it goes the pointer. Such requests wait in the tap while the machine is paused. `streamhost` asks nothing of a machine that it has paused itself, but it does not know of the `-S` other launchers start with, so with `-S` the first visitor eight seconds or more after a start had no pointer until a reset. Without `-S` the X server answered in six tries out of six, after pauses of up to 200 s.

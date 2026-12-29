@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower left has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. On the retronet at 10.99.0.205; no exec channel: the guest offers no login over the network."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. On the retronet at 10.99.0.205. Commands: labctl exec."
       }
     },
     "labctl": {
@@ -45,13 +45,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.205",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54247,
-      "notes": "Framebuffer console only: no exec channel. On the retronet at 10.99.0.205 (hme0, static), telnet and the rest of inetd are off. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "`labctl exec` is a root sh behind inetd on port 7788 (sh_tcp, scripts/build-guests/unix-exec). On the retronet at 10.99.0.205 (hme0, static). Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     }
   },
   "render": {

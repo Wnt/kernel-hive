@@ -129,4 +129,15 @@ describe('RoomsAhead', () => {
     tired.look(now + 30_000, still, veils, none(), false);
     expect(fail).toHaveBeenCalledTimes(2);
   });
+
+  it('rests at a door too, but not for long', async () => {
+    const { rooms, build } = made();
+    build.mockRejectedValue(new Error('gone'));
+    const door = { at: [0, -16] as [number, number], yaw: 0.4, moving: true };
+    const now = performance.now();
+    for (const later of [0, 100, 200]) { rooms.look(now + later, door, veils, none(), false); await tick(); }
+    expect(build).toHaveBeenCalledTimes(1);
+    rooms.look(now + 10_000, door, veils, none(), false);
+    expect(build).toHaveBeenCalledTimes(2);
+  });
 });

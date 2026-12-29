@@ -19,6 +19,11 @@ A player who fell silent finds the rest of the same turn, unless somebody else h
 played since. Until then their stream may still be running; the next player's coming
 ends it (session_ticket.rs), so two never play at once.
 
+A turn is kept for good only once its page has shown the machine's picture. One that has
+had none for PICTURE_SECS goes to whoever asks next: a robot, or a browser whose network
+lets no stream through, would else keep people waiting for up to an hour. Time in a hidden
+tab does not count, and with nobody else there the page may go on trying.
+
 A `shared` station (the printer) has no turns: everybody uses it together.
 
 With both rules off this only knows who is playing what, which is what lets either
@@ -37,6 +42,8 @@ OFFER_SECS = 60
 OFFER_UNHEARD_SECS = 60
 #: A background tab's timers run about once a minute.
 ABSENT_SECS = 90
+#: Long enough for a page that has to change to the other transport (spa/src/three/transportRoute.ts).
+PICTURE_SECS = 30
 #: A page that says it closes may only be reloading. It keeps its place this long.
 RETURN_SECS = 20
 #: How long an ended turn is remembered.
@@ -53,6 +60,9 @@ class _Station:
         self.exempt: set[str] = set()  # the players who are admins
         self.holder: str | None = None
         self.until = 0.0
+        #: Since when the holder looks at a page without a picture; None once there was one.
+        self.dark: float | None = None
+        self.dark_hidden = False  # ... but the tab is hidden, and the time stands still
         self.offered: str | None = None
         self.offer_until = 0.0
         self.offer_heard = False
@@ -85,14 +95,23 @@ class Turns:
 
     # ---- what a visitor's page asks ----------------------------------------
 
-    def ask(self, station: str, visitor: str, *, join=False, exempt=False, address="") -> dict:
-        """The page is open, or connecting. `join` is the visitor's own press."""
+    def ask(
+        self, station: str, visitor: str, *, join=False, exempt=False, address="", picture=None, hidden=False
+    ) -> dict:
+        """The page is open, or connecting. `join` is the visitor's own press. `picture`:
+        whether the page has shown the machine yet; None from a request that cannot tell."""
         now = self._clock()
         with self._lock:
             s = self._stations.setdefault(station, _Station())
             on = self._on(station)
             self._sweep(s, now, on)
+            if on and not exempt and s.holder != visitor and self._in_vain(s, now):
+                s.players.pop(s.holder, None)
+                s.holder = None
+                self._sweep(s, now, on)
             out = self._answer(station, s, visitor, now, on, join, exempt, address)
+            if s.holder == visitor and picture is not None:
+                self._looked(s, now, picture, hidden)
             if s.empty():
                 del self._stations[station]
             return out
@@ -173,6 +192,19 @@ class Turns:
         return self._waiting(s, visitor, now)
 
     @staticmethod
+    def _looked(s, now, picture, hidden) -> None:
+        """What the holder's page says of its picture. The first one settles it for this turn."""
+        if picture:
+            s.dark = None
+        elif s.dark is not None and s.dark_hidden and not hidden:
+            s.dark = now
+        s.dark_hidden = hidden
+
+    @staticmethod
+    def _in_vain(s, now) -> bool:
+        return bool(s.holder) and s.dark is not None and not s.dark_hidden and now - s.dark >= PICTURE_SECS
+
+    @staticmethod
     def _free(s, visitor) -> dict:
         """`others`: who else is at it now, for a page that would change what they all see."""
         others = sum(1 for v in s.players if v != visitor)
@@ -182,6 +214,7 @@ class Turns:
         s.offered = None
         s.over.pop(visitor, None)
         s.holder, s.until = visitor, s.left.get(visitor, now + TURN_SECS)
+        s.dark, s.dark_hidden = now, False
         s.left.clear()
         s.players = {v: t for v, t in s.players.items() if v in s.exempt}
         s.players[visitor] = now
@@ -272,6 +305,7 @@ class Turns:
                     "exempt": sorted(s.exempt),
                     "holder": s.holder,
                     "until": s.until,
+                    "picture": s.dark is None,
                     "offered": s.offered,
                     "line": [[v, row[1]] for v, row in s.line.items()],
                     "left": dict(s.left),
@@ -290,6 +324,7 @@ class Turns:
                 s.players = dict.fromkeys(row["players"], now)
                 s.exempt = set(row["exempt"])
                 s.holder, s.until = row["holder"], float(row["until"])
+                s.dark = None if row.get("picture", True) else now
                 s.offered, s.offer_until, s.offer_seen = row["offered"], now + OFFER_SECS, now
                 s.left = {v: float(until) for v, until in row.get("left", {}).items()}
                 s.line = {v: [now, address] for v, address in row["line"]}

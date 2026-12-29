@@ -1,0 +1,220 @@
+{
+ "name": "Sun X7203A display",
+ "part": true,
+ "views": {
+  "yleis": [
+   [
+    -0.62,
+    0.6,
+    1.15
+   ],
+   [
+    0,
+    0.25,
+    -0.05
+   ],
+   30,
+   1400,
+   1100
+  ],
+  "ref_edesta": [
+   [
+    0,
+    0.42,
+    1.25
+   ],
+   [
+    0,
+    0.27,
+    0
+   ],
+   30,
+   1100,
+   1100
+  ],
+  "ref_takaa": [
+   [
+    0,
+    1.35,
+    -6.0
+   ],
+   [
+    0,
+    0.235,
+    -0.05
+   ],
+   6.4,
+   1596,
+   1252
+  ],
+  "kylki": [
+   [
+    2.4,
+    0.3,
+    -0.05
+   ],
+   [
+    0,
+    0.25,
+    -0.09
+   ],
+   14,
+   1400,
+   1100
+  ],
+  "takaa": [
+   [
+    0.55,
+    0.55,
+    -1.15
+   ],
+   [
+    0,
+    0.27,
+    -0.05
+   ],
+   30,
+   1400,
+   1100
+  ],
+  "napit": [
+   [
+    0.2,
+    0.2,
+    0.3
+   ],
+   [
+    0.2,
+    0.15,
+    0
+   ],
+   34,
+   1500,
+   700
+  ],
+  "liitannat": [
+   [
+    -0.1,
+    0.02,
+    -0.45
+   ],
+   [
+    0,
+    0.2,
+    -0.04
+   ],
+   40,
+   1500,
+   1000
+  ],
+  "jalka": [
+   [
+    0.02,
+    0.25,
+    0.5
+   ],
+   [
+    0.27,
+    0.06,
+    -0.05
+   ],
+   24,
+   1400,
+   1100
+  ]
+ },
+ "page": {
+  "maker_year": "Sun Microsystems, 2006",
+  "intro": "Sun's 24.1-inch LCD of August 2006, on an aluminium arch, as sold with the Ultra 45 and the Ultra 40.",
+  "dims": [
+   [
+    "Picture",
+    "518.4 x 324.0 mm, 1920 x 1200 pixels, from Sun's data"
+   ],
+   [
+    "Size",
+    "591.5 mm over the feet, 276 mm deep, from Sun's data; the head stands at 503 mm, as in Sun's pictures"
+   ],
+   [
+    "Estimates",
+    "Depth of the shell, the order of the sockets, the height on the hinge; the words over the keys, too small to read in any picture, are plain strokes"
+   ],
+   [
+    "Left out",
+    "Serial number and cords"
+   ]
+  ],
+  "cams": [
+   [
+    "Overview",
+    [
+     -0.62,
+     0.6,
+     1.15
+    ],
+    [
+     0,
+     0.25,
+     -0.05
+    ],
+    30
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.42,
+     1.25
+    ],
+    [
+     0,
+     0.27,
+     0
+    ],
+    30
+   ],
+   [
+    "Rear",
+    [
+     0.55,
+     0.55,
+     -1.15
+    ],
+    [
+     0,
+     0.27,
+     -0.05
+    ],
+    30
+   ],
+   [
+    "Side",
+    [
+     2.4,
+     0.3,
+     -0.05
+    ],
+    [
+     0,
+     0.25,
+     -0.09
+    ],
+    14
+   ],
+   [
+    "Foot",
+    [
+     0.02,
+     0.25,
+     0.5
+    ],
+    [
+     0.27,
+     0.06,
+     -0.05
+    ],
+    24
+   ]
+  ]
+ }
+}

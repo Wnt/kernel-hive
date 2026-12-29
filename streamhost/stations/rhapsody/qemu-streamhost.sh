@@ -4,15 +4,22 @@
 # hinge between the nextstep station and the macos poster.
 # See docs/guests/rhapsody.md and docs/lab/research/candidate-rhapsody.md.
 #
-#   * qemu-system-i386 from /opt/qemu-museum-5 — the kernel-hive QEMU fork
+#   * qemu-system-i386 from /opt/qemu-museum-8 — the kernel-hive QEMU fork
 #     (11.0.2 + fast-poll) plus streamhost/qemu-patches/0006-i8259-lenient-
 #     spurious-cascade.patch, enabled by KH_I8259_LENIENT_CASCADE=1. Without it
 #     Rhapsody's Mach kernel loses every IDE interrupt after the first time the
 #     timer and an IDE completion coincide (a spurious IRQ15 it never EOIs on
 #     the master): "hc0: interrupt timeout ... Resetting drives". Stock pve-qemu
 #     cannot run this guest.
-#   * TCG, pentium2, 1 CPU, 64 MB (VOM's confirmed working RAM size; the DR2
-#     kernel is known not to boot above 192 MB), i440fx.
+#   * KVM with the PIC and PIT in QEMU (kernel-irqchip=split), pentium2, 1 CPU,
+#     64 MB (the DR2 kernel is known not to boot above 192 MB), i440fx. "split"
+#     is load-bearing: with KVM's own PIC the cascade patch above is not in the
+#     path and the disk hangs during boot.
+#   * The disk runs on bus-master DMA, which KVM needs: Apple's EIDE driver does
+#     PIO one 32-bit IN at a time, and each is a KVM exit (~300 KB/s). It takes
+#     "Bus Master" = "Yes" in EIDE.config/Instance0.table AND the PCI command
+#     bit a period BIOS sets and SeaBIOS does not, so a COLD boot needs the
+#     block at the end of this file. The golden carries the bit.
 #   * ONE IDE disk (rhapsody-golden.qcow2, 2 GB, MBR + Rhapsody UFS) — the
 #     device set is deliberately minimal (VOM's shape). Never delete/recreate
 #     it: the golden snapshot lives inside it.
@@ -24,7 +31,7 @@
 #     COM2 = serial.log.
 #   * POINTER: ABSOLUTE, with no absolute device and no control loop. Rhapsody
 #     keeps its OWN pointer coordinate as a Point{int16 x, int16 y} at
-#     guest-physical 0x0050fdac, so `-device kh-ramabs` writes the commanded
+#     guest-physical 0x00515dac, so `-device kh-ramabs` writes the commanded
 #     pixel there and injects one 2-unit relative PS/2 nudge to make the window
 #     server republish it (a write alone repaints nothing). The hotspot is never
 #     in the path. kh-ramabs holds no vmstate and touches no emulated hardware,
@@ -64,7 +71,7 @@
 #     the daemon wakes it); cold disk boot otherwise (install phase / rebake).
 set -e
 D=/data/vms/streamhost/stations/rhapsody
-QEMU=/opt/qemu-museum-5/bin/qemu-system-i386
+QEMU=/opt/qemu-museum-8/bin/qemu-system-i386
 B="$(dirname "$0")"
 # The retronet tap + its fail-closed guard chain. Idempotent, and re-asserted on
 # EVERY launch so a station relaunch or a host reboot cannot leave the guest on
@@ -92,8 +99,8 @@ export KH_I8259_LENIENT_CASCADE=1
 nohup kh-emu-run rhapsody -- "$QEMU" \
   -L /opt/qemu-rhapsody/share/qemu \
   -name streamhost-rhapsody \
-  -accel tcg -m 64 -smp 1 \
-  -machine pc-i440fx-11.0 -cpu pentium2 \
+  -m 64 -smp 1 \
+  -machine pc-i440fx-11.0,accel=kvm,kernel-irqchip=split -cpu pentium2 \
   -rtc base=localtime \
   -drive file=$D/rhapsody-golden.qcow2,format=qcow2,if=ide,index=0 -boot c \
   -vga cirrus \
@@ -103,7 +110,7 @@ nohup kh-emu-run rhapsody -- "$QEMU" \
   -serial file:$D/serial.log \
   $LOADVM \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
-  -device kh-ramabs,chardev=ptr0,addr=0x0050fdac,layout=point16le,width=1024,height=768,nudge-units=2,nudge-px=1,trace=${PTR_TRACE:-off} \
+  -device kh-ramabs,chardev=ptr0,addr=0x00515dac,layout=point16le,width=1024,height=768,nudge-units=2,nudge-px=1,trace=${PTR_TRACE:-off} \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &
@@ -111,4 +118,23 @@ for i in $(seq 1 40); do
   [ -S "$D/qmp.sock" ] && [ -f "$D/qemu.pid" ] && break
   sleep 0.5
 done
+if [ -z "$LOADVM" ]; then
+  # Cold boot only: set the IDE function's (00:01.1) bus-master bit while the
+  # Rhapsody boot prompt counts down, or the EIDE driver stays on PIO.
+  sleep 5
+  python3 - "$D/qmp.sock" <<'PY'
+import json, socket, sys
+
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1])
+f = s.makefile("rw")
+f.readline()
+hmp = [{"execute": "human-monitor-command", "arguments": {"command-line": c}}
+       for c in ("o /w 0xcf8 0x80000904", "o /h 0xcfc 0x7")]
+for c in [{"execute": "qmp_capabilities"}, *hmp]:
+    f.write(json.dumps(c) + "\n")
+    f.flush()
+    f.readline()
+PY
+fi
 echo "station rhapsody qemu pid=$(cat "$D/qemu.pid" 2>/dev/null) qmp=$D/qmp.sock udp=54146 loadvm='${LOADVM:-<none: cold boot>}'"

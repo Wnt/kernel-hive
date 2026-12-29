@@ -55,7 +55,7 @@ def bays(m, arts):
         geo.rrect(112, 26, 9, 5, -10, z) for z in (245, 285, 325)
     ]
     out.append(pierced("divider", rect(-81, 60, 63.2, 378), slots, "y", -142.6, 1, g, 0.9))
-    out.append(slab("divlip", -81.9, -81, -152, -142.6, 219, 378, g))
+    out.append(slab("divlip", *getattr(unit, "LIP", (-81.9, -81, -152, -142.6, 219)), 378, g))
     for z in unit.DISK_Z:
         for y0, y1 in ((-145.0, -143.5), (-254.8, -253.4)):
             out.append(slab("rail", -78, 60, y0, y1, z - 1.4, z - 0.4, g))
@@ -145,8 +145,8 @@ def base(o):
     return o.name.split(".")[0]
 
 
-def sort(objs, upright):
-    """Closed objects of the case by the part they leave with."""
+def sort(objs, upright, card_z=80.0):
+    """Closed objects of the case by the part they leave with; `card_z` is the height of the graphics card's bracket."""
     out = {n: [] for n in ("chassis", "board", "card", "screw_psu")}
     for o in objs:
         n, (x, y, z) = base(o), upright(o)
@@ -160,7 +160,7 @@ def sort(objs, upright):
         ):
             key = "board"
         elif (
-            60 < z < 100
+            abs(z - card_z) < 20
             and 254 < y < 268
             and -40 < x < 68
             and n not in ("blank", "rib", "notch", "bar", "finger", "floor", "recess")
@@ -181,6 +181,13 @@ def materials(m, a):
 def open_kit(a, arts):
     from machines import ultra45 as u
 
+    return kit(a, arts, u, board, unit)
+
+
+def kit(a, arts, u, board, unit, words=None, steps=STEPS, card_z=80.0):
+    """The tower of `u` taken apart. `board` and `unit` are the modules that draw its inside, `words` gives (name, note) for the parts
+    a sister machine calls otherwise. A unit module with a `card_lead` has a power lead on its graphics card, which comes off first."""
+    words = words or {}
     old = op.closed(u.build(a, arts), "system")
     m = {q.name.split(".")[0]: q for q in geo.bpy.data.materials}
     m |= {n[1:]: q for n, q in m.items() if n[1:] in ("silver", "galv", "decal", "print")}  # the tower's own set
@@ -193,7 +200,7 @@ def open_kit(a, arts):
         x, y, z = ((min(p[i] for p in v) + max(p[i] for p in v)) / 2 - u.AT[i] for i in range(3))
         return x, B + (y - B) * c - z * s, (y - B) * s + z * c
 
-    was = sort(old["system"], upright)
+    was = sort(old["system"], upright, card_z)
     for o in was["chassis"]:
         if base(o) == "tray":  # opening for the supply's leads
             geo.cut(o, u.tilt([slab("c", 34, 75, -82, -51, 50, 80, None)]))
@@ -211,6 +218,7 @@ def open_kit(a, arts):
 
     def add(pid, name, new, motions, note="", have=(), **kw):
         obs = [*have, *u.tilt(list(new))]
+        name, note = words.get(pid, (name, note))
         parts.append(op.Part(pid, name, obs, motions(obs) if callable(motions) else motions, note=note, **kw))
 
     add(
@@ -240,14 +248,24 @@ def open_kit(a, arts):
         old["panel_access"],
         ao=(512, 512),
     )
+    late = 0.0
+    if hasattr(unit, "card_lead"):
+        late = 0.35
+        add(
+            "cable_graphics",
+            "Graphics power lead",
+            unit.card_lead(m, arts),
+            lambda obs: lay(3, 0, 0.4, obs, *unit.LEAD_AT),
+            "",
+        )
     add(
         "card_graphics",
         "Graphics card",
         unit.card(m, arts) + unit.slot_screw(m, arts),
         lambda obs: [
-            go(3, 0.05, 0.2, -9, 0, 0),
-            go(3, 0.2, 0.3, 0, -15, 0),
-            *lay(3, 0.3, 1, obs, -40, 60, before=(-9, -15, 0)),
+            go(3, late + 0.05, late + 0.2, -9, 0, 0),
+            go(3, late + 0.2, late + 0.3, 0, -15, 0),
+            *lay(3, late + 0.3, 1, obs, -40, 60, before=(-9, -15, 0)),
         ],
         "Sun XVR-100 with a VGA and a DVI socket.",
         was["card"],
@@ -377,7 +395,7 @@ def open_kit(a, arts):
             "64-bit processor with its own memory controller.",
             parent="mainboard",
         )
-    for i, row in enumerate(((0, 1, 2, 3), (4, 5, 6, 7))):
+    for i, row in enumerate(board.BANKS):
         add(
             f"ram_{i + 1}",
             f"Memory of processor {i}",
@@ -386,14 +404,15 @@ def open_kit(a, arts):
             "Four DDR modules. Each processor has memory of its own.",
             parent="mainboard",
         )
-    add(
-        "ic_nvram",
-        "NVRAM module",
-        board.nvram(m, arts),
-        off(0.45, 0.9, -20, 230),
-        "Keeps the network address and the host number.",
-        parent="mainboard",
-    )
+    if hasattr(board, "nvram"):
+        add(
+            "ic_nvram",
+            "NVRAM module",
+            board.nvram(m, arts),
+            off(0.45, 0.9, -20, 230),
+            "Keeps the network address and the host number.",
+            parent="mainboard",
+        )
     add(
         "battery",
         "Battery",
@@ -402,4 +421,4 @@ def open_kit(a, arts):
         "Keeps the clock running.",
         parent="mainboard",
     )
-    return {"parts": parts, "steps": STEPS, "replaces": ["system"], "at": (0, 0, 0), "motions": ROOT}
+    return {"parts": parts, "steps": steps, "replaces": ["system"], "at": (0, 0, 0), "motions": ROOT}

@@ -335,14 +335,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54145,
-      "notes": "No exec channel yet: A/UX runs no getty on the serial line (-serial unix:$D/serial.sock is wired for it). Framebuffer + adb_pointer.py against a CLONE; the CommandShell in the checkpoint scene is the keyboard proof."
+      "notes": "exec = serial_sh: init keeps /etc/kh-serial, a root /bin/sh, on the modem port, whose host end is serial.sock in the station directory (scripts/build-guests/aux/enable-exec.sh). Framebuffer + adb_pointer.py against a CLONE; the CommandShell in the checkpoint scene is the keyboard proof."
     },
     "bbcmicro": {
       "dir": "/data/vms/streamhost/stations/bbcmicro",
@@ -1127,14 +1127,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54205,
-      "notes": "no exec channel: use 'labctl sh' (blind, QMP keyboard) — Linux 0.12 predates every Linux networking stack (the first was 0.96b, mid-1992), so there is no in-guest network to reach"
+      "notes": "exec = serial_sh: a root shell that /etc/rc keeps on COM1 (/etc/kh-serial), reached on serial.sock in the station directory. The guest has few commands and no uname, sleep or wc (docs/guests/linux012.md)."
     },
     "lisa": {
       "dir": "/data/vms/streamhost/stations/lisa",
@@ -1197,16 +1197,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.45",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54218,
-      "notes": "Mac OS X 10.3 Panther under TCG on mac99. On the retronet at 10.99.0.45 (sungem, DHCP), DNS names lead to the gateway. Absolute pointer via usb-tablet. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
+      "notes": "Mac OS X 10.3 Panther under TCG on mac99. exec = sh_tcp: a root /bin/sh behind xinetd at 10.99.0.45:7788 (docs/lab/EXEC-MACOSX.md). On the retronet at 10.99.0.45 (sungem, DHCP), DNS names lead to the gateway. Absolute pointer via usb-tablet. Reset is loadvm golden; warm system_reset is not trusted on -M mac99 (see macos9)."
     },
     "macsys1": {
       "dir": "/data/vms/streamhost/stations/macsys1",
@@ -1271,14 +1271,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54201,
-      "notes": "no exec channel: use 'labctl sh' (blind, QMP keyboard) — Minix 2 has no in-guest network in this device set"
+      "notes": "exec = serial_sh: a root shell that init keeps on COM1 (/etc/ttytab, /usr/local/bin/kh-serial), reached on serial.sock in the station directory. The kernel is rebuilt with NR_RS_LINES 1 (docs/guests/minix2.md)."
     },
     "mpf2": {
       "dir": "/data/vms/streamhost/stations/mpf2",
@@ -1701,16 +1701,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.208",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54250,
-      "notes": "Framebuffer console only: no exec channel. The guest is on the retronet at 10.99.0.208 and accepts no connection from it. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "`labctl exec` is a root sh behind inetd on port 7788 (sh_tcp, scripts/build-guests/unix-exec); the guest's packet filter lets labhost alone in on it. The guest is on the retronet at 10.99.0.208. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "palmos": {
       "dir": "/data/vms/streamhost/stations/palmos",
@@ -1899,16 +1899,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 17703,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54103,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec = sh_tcp: systemd starts a root /bin/sh per call on the guest's port 7788 (SLIRP hostfwd on 127.0.0.1:17703, EXEC_TOKEN_POSTMARKETOS); scripts/build-guests/postmarketos/enable-exec.sh. It is on the disk, so it survives a cold boot."
     },
     "proliant380": {
       "dir": "/data/vms/streamhost/stations/proliant380",
@@ -1953,16 +1953,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 17701,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54112,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec = sh_tcp: a root /bin/sh behind the guest's inetd (port 7788, SLIRP hostfwd on 127.0.0.1:17701, EXEC_TOKEN_QNX). It lives in the checkpoint only: after a cold bake run scripts/build-guests/qnx/enable-exec.sh again."
     },
     "ravynos": {
       "dir": "/data/vms/streamhost/stations/ravynos",
@@ -1971,16 +1971,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 17702,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54173,
-      "notes": "No exec channel: the 0.6.1 live image runs no sshd. Drive it through the framebuffer (labctl shot / pointer + keys)."
+      "notes": "exec = sh_tcp: a root /bin/sh behind inetd, port 7788 of the guest, forwarded from 127.0.0.1:17702. It lives in the checkpoint only (docs/guests/ravynos.md)."
     },
     "reactos": {
       "dir": "/data/vms/streamhost/stations/reactos",
@@ -2423,14 +2423,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54098,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec = serial_sh: /etc/kh-serial.krk in the ISO's ramdisk answers on COM1 (serial.sock in the station directory). The shell is esh, not a Bourne shell (docs/guests/toaruos.md)."
     },
     "trs80m3": {
       "dir": "/data/vms/streamhost/stations/trs80m3",
@@ -2529,16 +2529,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.205",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54247,
-      "notes": "Framebuffer console only: no exec channel. On the retronet at 10.99.0.205 (hme0, static), telnet and the rest of inetd are off. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "`labctl exec` is a root sh behind inetd on port 7788 (sh_tcp, scripts/build-guests/unix-exec). On the retronet at 10.99.0.205 (hme0, static). Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "v120": {
       "dir": "/data/vms/streamhost/stations/v120",
@@ -2547,16 +2547,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.204",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54254,
-      "notes": "Framebuffer console only: no exec channel, the guest is on the retronet, its login services are closed. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "`labctl exec` is a root sh behind inetd on port 7788 (sh_tcp, scripts/build-guests/unix-exec). The guest is on the retronet, its login services are closed. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "vax43bsd": {
       "dir": "/data/vms/streamhost/stations/vax43bsd",
@@ -2783,14 +2783,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54202,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec = serial_sh: cron starts /etc/kh-serial, a root /bin/sh, on COM1 (serial.sock in the station directory). A command that times out holds the line until it ends or the station is reset (docs/guests/xenix.md)."
     },
     "xserve": {
       "dir": "/data/vms/streamhost/stations/xserve",

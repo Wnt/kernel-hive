@@ -207,7 +207,16 @@ class Capacity:
         if do == "leave":
             self.turns.leave(station, who.id)
             return reply(200, {"state": "left"})
-        out = self.turns.ask(station, who.id, join=do == "join", exempt=who.exempt, address=address)
+        out = self.turns.ask(
+            station,
+            who.id,
+            join=do == "join",
+            exempt=who.exempt,
+            address=address,
+            # A page from before it was asked says nothing, and keeps its turn as it did.
+            picture=body.get("picture") is not False,
+            hidden=body.get("hidden") is True,
+        )
         out.pop("until", None)
         plays = out["state"] in ("free", "playing")
         if not (plays and body.get("hidden")):

@@ -185,7 +185,7 @@
     "snapshot": "golden",
     "mouse": "Tried in a clone on labhost 2026-12-29, 29 to 65 ms. Not yet tried from a browser.",
     "keyboard": "Not yet tried from a browser.",
-    "fixture": "Windows Server 2008 at 1280x1024: the System window, Task Manager and ICQ"
+    "fixture": "Windows Server 2008 at 1280x1024: the System window, and ICQ with an open conversation"
   },
   "spa": {
     "archetypeId": "beige-tower-crt",

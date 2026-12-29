@@ -1,14 +1,17 @@
 """What works on the Sun Ultra 45 set: its lamps and two buttons (docs/lab/HQ-LIVE-PARTS.md). Sources: ultra45.sources.md,
 "Lamps and parts that open".
 
-Nothing opens: the DVD drive takes the disc through a slot, and the front has no door. The lamps of the display, the keyboard and
-the mouse are the Ultra 20's. The second lamp of the front, for faults, is a plain lens here: Sun's manual calls it not functional.
+Nothing opens: the DVD drive takes the disc through a slot, and the front has no door. The lamps of the keyboard and the mouse
+are the Ultra 20's; the display's are in mon_x7203a. The second lamp of the front, for faults, is a plain lens here: Sun's manual
+calls it not functional.
 """
 
 from machines.ultra20_live import GREEN, LAMPS
 
 AMBER = "#ffb21a"
-TABLE = {k: v for k, v in LAMPS.items() if k != "lamp_power"} | {
+TABLE = {
+    k: v for k, v in LAMPS.items() if k not in ("lamp_power", "lamp_monitor", "lamp_source_0", "lamp_source_1")
+} | {
     "lamp_power": {"on": GREEN},
     "lamp_link": {"on": GREEN},
     "lamp_net": {"on": AMBER},

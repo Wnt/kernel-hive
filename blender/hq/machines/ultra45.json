@@ -602,7 +602,7 @@
    ],
    [
     "Monitor",
-    "Sun 24.1-inch LCD X7197A, on sale until June 2006; the service manual lists a 24-inch 1920 x 1200 LCD for this machine. It is on the card's analog port, because the XVR-100's DVI port cannot drive that size."
+    "Sun 24.1-inch LCD X7203A of August 2006, a model of its own. 1920 x 1200, 16:10; the service manual lists a 24-inch LCD of that size for this machine. It is on the card's analog port, because the XVR-100's DVI port cannot drive that size."
    ],
    [
     "Keyboard and mouse",
@@ -771,6 +771,18 @@
    ]
   ]
  },
+ "with": [
+  {
+   "model": "mon_x7203a",
+   "pos": [
+    0.128,
+    0,
+    -0.01
+   ],
+   "rotY": 0,
+   "screen": true
+  }
+ ],
  "open": [
   {
    "unit": "ultra45",

@@ -54,13 +54,13 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 17703,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54103,
-      "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+      "notes": "exec = sh_tcp: systemd starts a root /bin/sh per call on the guest's port 7788 (SLIRP hostfwd on 127.0.0.1:17703, EXEC_TOKEN_POSTMARKETOS); scripts/build-guests/postmarketos/enable-exec.sh. It is on the disk, so it survives a cold boot."
     }
   },
   "render": {

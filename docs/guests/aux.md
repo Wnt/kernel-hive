@@ -137,8 +137,8 @@ while you type and the closed-loop tracker then aims blind.
 ## Device set (station launcher, `streamhost/stations/aux/qemu-streamhost.sh`)
 
 macos753's device set with the A/UX disk at **SCSI 0** (`c0d0s0` root, `c0d0s1`
-swap, MacPartition boot), plus `-serial unix:$D/serial.sock` (A/UX can run a
-getty on the modem port — the future `labctl exec` channel) and, **install
+swap, MacPartition boot), plus `-serial unix:$D/serial.sock` (the modem
+port, `/dev/tty0`: `labctl exec`) and, **install
 phase only**, the helper disk at SCSI 5 and the CD as a writable `scsi-hd`
 overlay at SCSI 3. The checkpoint will be baked without helper and CD.
 
@@ -168,7 +168,16 @@ proof is typing in the CommandShell.
   `network` has a `/DATA/POSTINSTALL` script, run as `sh … / /`). Still on
   disk, not installed: X11 Server, MacX, X clients, C compilers, macprog.
 - A/UX 3.1 update (`AUX_3.1_Update.iso`, archived) not applied.
-- No exec channel (no getty on the serial line yet).
+
+## labctl exec
+
+`exec_kind` `serial_sh`. The last line of `/etc/inittab` has init keep `/etc/kh-serial`, a root `/bin/sh`, on the
+modem port. `scripts/build-guests/aux/enable-exec.sh` puts it in, on a clone, from a second CommandShell that it
+closes again; the inittab from before is `/etc/inittab.kh`.
+
+- This `sed` reads ahead: `sed '/END/q'` at the terminal eats the commands typed after it. Use `cat` and Control-D.
+- init opens the port (the redirections are in the inittab line) and it stays open. The last close resets it to a raw
+  line: the shell then gets its input four characters at a time, and Control-C does nothing.
 
 ## Rollback
 

@@ -231,10 +231,5 @@
   "ui": "desktop",
   "notes": [
     "The disk is carried in by hand; docs/guests/bebox.md has the origin of the media and the hashes."
-  ],
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-29",
-    "reason": "Dark launch at /os/bebox, until the station has been tried by a person and has its place in the hall."
-  }
+  ]
 }

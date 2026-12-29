@@ -87,8 +87,10 @@
          to light too, so a dark-mode OS cannot paint dark chrome around it. -->
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f3f0e7" />
-    <title>The Kernel Hive</title>
-    <meta name="description" content="A 3D virtual computer museum — inspect vintage machines, then step in and remote-control a live guest OS." />
+    <!-- The public server puts each page's own title, description and text here
+         (scripts/serve/search_pages.py); spa/src/data/pageTitle.ts goes on from there. -->
+    <title>The Kernel Hive, a computer museum in your browser</title>
+    <meta name="description" content="Walk through a 3D computer museum, sit down at a machine and use it. The computers run live, from 1959 to today, and no account is needed." />
     <!-- The server's Content-Security-Policy allows the inline scripts in this file
          by hash, computed from the served bytes (serve/http_guard.py): no nonce, no
          inline event handlers. This classic script must stay
@@ -163,11 +165,22 @@
           window.addEventListener('error', (event) => {
             try {
               const error = (() => { try { return event.error; } catch { return null; } })();
+              // A picture, script or style that did not load: its event has no message, only
+              // the element. Without the query, which may hold a ticket.
+              const lost = (() => {
+                try {
+                  const { tagName, currentSrc, src, href } = event.target;
+                  const address = text(currentSrc || src || href);
+                  return tagName && !event.message
+                    ? { tag: tagName.toLowerCase(), address: /^(data|blob):/.exec(address)?.[0] ?? address.split(/[?#]/)[0] }
+                    : null;
+                } catch { return null; }
+              })();
               report({
                 event: 'client-error',
-                message: (() => { try { return event.message || (error && error.message); } catch { return ''; } })(),
+                message: (() => { try { return lost ? `Did not load: ${lost.tag}` : event.message || (error && error.message); } catch { return ''; } })(),
                 stack: (() => { try { return error && error.stack; } catch { return ''; } })(),
-                source: (() => { try { return event.filename; } catch { return ''; } })(),
+                source: (() => { try { return lost ? lost.address : event.filename; } catch { return ''; } })(),
                 lineno: (() => { try { return event.lineno; } catch { return 0; } })(),
                 colno: (() => { try { return event.colno; } catch { return 0; } })(),
               });

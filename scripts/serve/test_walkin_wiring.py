@@ -339,7 +339,7 @@ class WalkinWiring(unittest.TestCase):
         for path in ("/walkin", "/walkin/play/os2warp", "/walkin/exhibits"):
             status, body, _ = self.get(path, role="walkin", accept="text/html")
             self.assertEqual(status, 200, path)
-            self.assertIn("<title>SPA</title>", body, path)
+            self.assertIn("<!doctype html><title>", body, path)
 
     # ---- 3. /walkin/state is the broker's answer --------------------------
 

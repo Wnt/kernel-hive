@@ -193,8 +193,15 @@ def circle(x, z, r, n=20):
     return [(x + r * math.cos(t), z + r * math.sin(t)) for t in turn(n)]
 
 
-def media(m, arts, legends):
-    """The module that slides out with the drive: its panel carries every front control."""
+def firewire(x, d):
+    """Mouth of a six-pin FireWire socket, shrunk by d: its right-hand end is cut to a blunt point."""
+    a, b, h = x - 6.1 + d, x + 6.1 - d, 3.65 - d
+    return [(a, CZ - h), (b - 1.9, CZ - h), (b, CZ - h + 1.9), (b, CZ + h - 1.9), (b - 1.9, CZ + h), (a, CZ + h)]
+
+
+def media(m, arts, legends, ctrl=CTRL):
+    """The module that slides out with the drive: its panel carries every front control. `ctrl` gives their places; without
+    legends the panel is bare, and "fw" stands for the two FireWire sockets of the Ultra 40."""
     p = []
     x0, x1, z0, z1 = DOOR
     y, g = F + 0.3, 0.55
@@ -203,10 +210,12 @@ def media(m, arts, legends):
     geo.bevel(face, 0.5, 2, 50)
     holes = [geo.prism("h", rect(*slot, 2.88, 5), "y", y - 5, y + 9, None),
              geo.prism("h", rect(eject[0] - 0.15, eject[1] + 0.15, eject[2] - 0.15, eject[3] + 0.15, 1.7, 4), "y", y - 5, y + 9, None)]  # fmt: skip
-    for x in CTRL["usb"]:
+    for x in ctrl["usb"]:
         holes.append(geo.prism("h", rect(x - 7.05, x + 7.05, CZ - 2.95, CZ + 2.95, 0.3, 1), "y", y - 5, y + 9, None))
     for k, r in (("power", 3.8), ("ok", 2.2), ("fault", 2.2), ("mic", 3.45), ("phones", 3.45)):
-        holes.append(geo.cylinder("h", r, y - 5, y + 9, "y", None, (CTRL[k], CZ), 24))
+        if k in ctrl:
+            holes.append(geo.cylinder("h", r, y - 5, y + 9, "y", None, (ctrl[k], CZ), 24))
+    holes += [geo.prism("h", firewire(x, 0), "y", y - 5, y + 9, None) for x in ctrl.get("fw", ())]
     geo.cut(face, holes)
     p.append(face)
 
@@ -222,15 +231,28 @@ def media(m, arts, legends):
     p.append(
         geo.loft(
             "live_button_power",
-            [geo.xz(circle(CTRL["power"], CZ, r, 28), y + q) for r, q in ((3.62, 1.5), (3.62, -0.6), (3.15, -1.1))],
+            [geo.xz(circle(ctrl["power"], CZ, r, 28), y + q) for r, q in ((3.62, 1.5), (3.62, -0.6), (3.15, -1.1))],
             m["silver"],
             False,
             True,
         )
     )
     for k, name, c in (("ok", "live_lamp_power", "green"), ("fault", "fault", "amber")):
-        p.append(paint(geo.cylinder(name, 2.1, y + 0.15, y + 4, "y", None, (CTRL[k], CZ), 18, 0.35), m, arts, c))
-    for x in CTRL["usb"]:
+        if k in ctrl:
+            p.append(paint(geo.cylinder(name, 2.1, y + 0.15, y + 4, "y", None, (ctrl[k], CZ), 18, 0.35), m, arts, c))
+    for x in ctrl.get("fw", ()):
+        out, inn = firewire(x, 0), firewire(x, 0.75)
+        rows = [geo.xz(out, y + 0.6), geo.xz(inn, y + 0.6), geo.xz(inn, y + 9)]
+        p.append(geo.loft("fw", rows, m["dark"], False, True))
+        p.append(
+            paint(block("tongue", x - 4.4, x + 3.0, y + 2.4, y + 9, CZ - 1.0, CZ + 1.0, None, 0.2), m, arts, "tongue")
+        )
+        for i in range(3):
+            q = x - 0.7 + (i - 1) * 2.2
+            p.append(
+                paint(block("pin", q - 0.5, q + 0.5, y + 3.0, y + 8, CZ - 1.15, CZ - 1.0, None), m, arts, "contact")
+            )
+    for x in ctrl["usb"]:
         out, inn = (
             rect(x - 7.05, x + 7.05, CZ - 2.95, CZ + 2.95, 0.3, 1),
             rect(x - 6.3, x + 6.3, CZ - 2.3, CZ + 2.3, 0.3, 1),
@@ -247,10 +269,11 @@ def media(m, arts, legends):
                 paint(block("pin", q - 0.5, q + 0.5, y + 2.6, y + 8, CZ - 0.45, CZ - 0.1, None), m, arts, "contact")
             )
     for k, c in (("mic", "pink"), ("phones", "lime")):
-        p += ultra.jack(m, arts, (CTRL[k], CZ), y, -1, c, 3.3)
-        p.append(geo.loft("hole", [geo.xz(circle(CTRL[k], CZ, 1.8, 14), y + 1.6)], m["dark"], True, False))
-    x, z, w, h = legends
-    p.append(mark(m, arts, "front", h, (x + w / 2, y - 0.12, z + h / 2)))
+        p += ultra.jack(m, arts, (ctrl[k], CZ), y, -1, c, 3.3)
+        p.append(geo.loft("hole", [geo.xz(circle(ctrl[k], CZ, 1.8, 14), y + 1.6)], m["dark"], True, False))
+    if legends:
+        x, z, w, h = legends
+        p.append(mark(m, arts, "front", h, (x + w / 2, y - 0.12, z + h / 2)))
     # the drawer behind it
     p.append(block("floor", x0 + 6, x1 - 6, y + 2.5, F + 58, z0 + 2.6, z0 + 3.6, m["galv"]))
     p.append(block("fill_drive", -66, 66, y + 6, F + 58, 408, 424, m["dark"]))

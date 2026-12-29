@@ -26,6 +26,7 @@ from collections import OrderedDict
 from pathlib import Path
 from urllib.parse import quote
 
+import search_pages
 from config import AUTH_PAGES, AUTH_UI, PUBLIC_ORIGIN, WEBROOT
 
 # Two module names for one module — see probes.py's note on why (deployed flat
@@ -324,7 +325,8 @@ def serve_auth_ui(handler, path):
     return handler._send(200, target.read_bytes(), ctype, cache=False)
 
 
-def serve_static(handler, path):
+def serve_static(handler, path, code=200):
+    """`code`: 404 for the app on an address there is nothing at (search_pages.missing)."""
     # The auth pages carry no <link rel=icon>, so browsers ask for the
     # conventional /favicon.ico (already OPEN on the public gate); answer it
     # with the SPA's generated icon instead of a 404 on every sign-in.
@@ -413,10 +415,11 @@ def serve_static(handler, path):
     if pack:
         extra["Content-Encoding"] = "gzip"
 
-    if target.name == "index.html" and getattr(handler, "public", False):
+    visited = target == WEBROOT / "index.html" and getattr(handler, "public", False)
+    if visited and code == 200:
         # The front page has other addresses (links.py), and the museum other host names
         # (hosts.py); search engines list this one.
-        extra["Link"] = f'<{PUBLIC_ORIGIN}{quote(path)}>; rel="canonical"'
+        extra["Link"] = f'<{PUBLIC_ORIGIN}{quote(search_pages.canonical(path))}>; rel="canonical"'
 
     if _DRAFT_DOWNLOAD.fullmatch(path):
         extra["Content-Disposition"] = f'attachment; filename="{target.name}"'
@@ -445,7 +448,9 @@ def serve_static(handler, path):
             # unbound, a <head>-less document, anything raising — which keeps
             # the two channels from ever disagreeing about whether a span exists.
             data = _inject_traceparent(handler, target, data, (st.st_mtime_ns, size))
-        return handler._send(200, data, ctype, cache=cache_ctl is not None, extra=extra)
+        if visited:
+            data = search_pages.dress(data, path if code == 200 else "")
+        return handler._send(code, data, ctype, cache=cache_ctl is not None, extra=extra)
 
     start, end = rng  # inclusive offsets
     if start > end or start >= size:

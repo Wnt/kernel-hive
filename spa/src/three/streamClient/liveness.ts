@@ -30,6 +30,8 @@
 //  still tears down immediately through `transportDown` (transport.ts).
 // ============================================================================
 
+import { FRAME_STALL_MS } from './constants';
+
 /** Consecutive unanswered liveness pings before the link is even suspect.
  *  Four rather than three at the daemon owner's request (2026-09-02): with the
  *  echo moved off the input path, a single missed echo next to fresh AUs is
@@ -41,7 +43,7 @@ export const PING_STRIKES = 4;
  * before an unanswered-ping run is allowed to tear the transport down. Chosen
  * against the two legitimate stalls that used to trip the old rule: a daemon
  * paused for a loadvm/restore, and a main thread stalled by a tab full of
- * decoders. The frame watchdog (abr.ts FRAME_STALL_MS) still reports a frozen
+ * decoders. The frame watchdog (frameStallMs below) still reports a frozen
  * picture long before this, and dropStaleSession('stream-stalled') still owns
  * the "connected but nothing decodes" case on its own, shorter clock.
  */
@@ -65,3 +67,15 @@ export function livenessVerdict({ consecutiveTimeouts, msSinceServerData }: Live
   if (msSinceServerData == null) return 'suspect';
   return msSinceServerData >= SILENCE_MS ? 'lost' : 'suspect';
 }
+
+/** How late a heartbeat may be on a loaded server or line. */
+const HEARTBEAT_SLACK_MS = 1500;
+
+/**
+ * How long without a decoded frame before the watchdog calls the picture frozen.
+ * A still screen has only its keyframe heartbeat (2.5 s by default), so a limit
+ * below that latched between two healthy frames, and rebuilt a decoder that had
+ * nothing wrong with it. A session that has not painted yet has no such rhythm.
+ */
+export const frameStallMs = (keyframeMs: number, painted: boolean) => (
+  painted ? Math.max(FRAME_STALL_MS, keyframeMs + HEARTBEAT_SLACK_MS) : FRAME_STALL_MS);

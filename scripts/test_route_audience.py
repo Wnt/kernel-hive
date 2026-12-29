@@ -71,6 +71,8 @@ ROUTES = {
     "/favicon.ico": "open",
     "/manifest.webmanifest": "open",
     "/sw.js": "open",
+    "/robots.txt": "open",
+    "/sitemap.xml": "open",
     "/gallery-manifest.json": "open",
     "/poster-docs.json": "open",
     "/release-notes.json": "open",

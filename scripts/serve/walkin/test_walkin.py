@@ -394,9 +394,9 @@ class LauncherTests(unittest.TestCase):
             REPO / "streamhost/stations/rhapsody/qemu-streamhost.sh",
             presets={"B": str(REPO / "streamhost/stations/rhapsody"), "LOADVM": "-loadvm golden -S"},
         )
-        self.assertEqual(parsed.binary, "/opt/qemu-museum-5/bin/qemu-system-i386")
+        self.assertEqual(parsed.binary, "/opt/qemu-museum-8/bin/qemu-system-i386")
         self.assertIn(
-            "kh-ramabs,chardev=ptr0,addr=0x0050fdac,layout=point16le,width=1024,height=768,"
+            "kh-ramabs,chardev=ptr0,addr=0x00515dac,layout=point16le,width=1024,height=768,"
             "nudge-units=2,nudge-px=1,trace=off",
             parsed.argv,
         )

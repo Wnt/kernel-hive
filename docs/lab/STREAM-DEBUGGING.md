@@ -701,15 +701,18 @@ encoder config. Two consequences now in the client:
   session is left to `dropStaleSession`, which correctly refuses to act while the
   page is hidden — that is why a hidden tab could burn 10 rebuilds over 65 s.
 
-### `frame watchdog latched` is mostly NOT a fault
-1610 latches in a 427 h window, and **62 % of them fire more than 5 minutes
-after the last `connect`; only 5 % land within 15 s of one.** They cluster on the
-static-screen low-fps stations (`dbr-arma`, `mpf2`, `atarist`, `c64`) because
-`FRAME_STALL_MS` (2000) is simply below the natural inter-frame interval of a
-still desktop. **74 % of latches are followed by a session that keeps running
-normally.** Do not chase a latch on its own — it is a detector, not a verdict.
-Chase it only when it is paired with `rx>0` (the silent-stall signature above)
-or with a session that then dies.
+### `frame watchdog latched`: read the limit in the message
+The limit is the station's keyframe heartbeat plus 1.5 s (`frameStallMs` in
+`streamClient/liveness.ts`): 4000 ms at the default heartbeat of 2.5 s. A latch
+then means that a heartbeat really did not come, or was not decoded.
+
+Rows that say `> 2000ms` come from pages built before 2026-12-29, or from a
+session that had not painted yet. That limit was below the interval between two
+frames of a still desktop, so it latched on healthy, quiet stations, and could
+rebuild a decoder that had nothing wrong with it. Do not count those as faults.
+
+A latch is a detector, not a verdict: chase it when it is paired with `rx>0`
+(the silent-stall signature above) or with a session that then dies.
 
 ### Reconnect detection latency dominates, not the network
 Measured on `clientTs`, `wt-close` → first `stats` with `fps>0`, excluding

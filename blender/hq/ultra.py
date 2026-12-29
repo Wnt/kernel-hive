@@ -680,7 +680,8 @@ def leg_path(per):
     return [(-x, z) for x, z in reversed(c)] + c[1:]
 
 
-def stand(m, arts):
+def stand(m, arts, base=None):
+    """`base` draws one foot; the X7203A stands on the same arch with feet of its own."""
     (y1, d1), (y2, d2) = BALL1, BALL2
     z1, z2 = TOP - d1, TOP - d2
     p = []
@@ -713,7 +714,7 @@ def stand(m, arts):
         p.append(block("lug", x - 8, x + 8, LEG[0][1] - 1, z2 - 2, y2 - 12, y2 + 10, m["shell"], 2))
     p.append(ribbon(m, "leg", leg_path(4), 62, 7.4, FOOTY, 0.225))
     for sx in (-1, 1):
-        p += foot(m, arts, sx)
+        p += (base or foot)(m, arts, sx)
     return p
 
 
