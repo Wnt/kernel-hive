@@ -26,7 +26,7 @@ R='C:\Temp\visitor.reg'
 put "$R" 'REGEDIT4'
 put "$R" ''
 put "$R" '[HKEY_CURRENT_USER\Software\Microsoft\Internet Explorer\Main]'
-put "$R" '"Start Page"="http://home.microsoft.com/"'
+put "$R" '"Start Page"="http://www.microsoft.com/misc/mstw/"'
 put "$R" '"First Home Page"=-'
 put "$R" '"Search Page"="http://search.retronet/"'
 # 110,110 to 810,647: the browser opens clear of the ICQ window, which stays on top.

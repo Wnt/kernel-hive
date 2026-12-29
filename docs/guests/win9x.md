@@ -175,8 +175,8 @@ tried on the golden. What was wrong, and what the golden now does:
 | fault | cause | repair |
 |---|---|---|
 | MS-DOS Prompt turned the whole screen into stripes (a 1600x176 picture) until a reset | VBEMP: any DOS box in a **window** wedges the CRTC. A re-set of the mode brings the desktop back, but text typed in the box is then drawn in the wrong places | `MS-DOS Prompt.pif` > Properties > Screen > **Full-screen**: clean text, and `exit` returns to an intact desktop |
-| Internet Explorer opened on "Not in the Museum's Internet" | the `First Home Page` value pointed at an IE 5 update page, the start page at winworldpc.com | `home.microsoft.com`; the search page is `search.retronet` |
-| Opera's home page and all five Speed Dials were dead links | the same, and redir.opera.com | `home.microsoft.com`; Yahoo!, Microsoft, Netscape, AOL, AltaVista |
+| Internet Explorer opened on "Not in the Museum's Internet" | the `First Home Page` value pointed at an IE 5 update page, the start page at winworldpc.com | `www.microsoft.com/misc/mstw/`; the search page is `search.retronet` |
+| Opera's home page and all five Speed Dials were dead links | the same, and redir.opera.com | `www.microsoft.com/misc/mstw/`; Yahoo!, Microsoft, Netscape, AOL, AltaVista |
 | *Free AOL & Unlimited Internet* (desktop, Start menu) opened a dead page | an ad-tracking address | `free.aol.com`, which the museum has |
 
 Browsers and shortcuts:
