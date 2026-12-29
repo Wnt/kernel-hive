@@ -174,10 +174,21 @@ mismatch there can mean "paused", not "pointer broken" — check `labctl health
 streamhost never lets the guest go idle while you work it. `labctl health
 <station>` reporting `QEMU state: paused (idle-paused)` is the tell.
 
-Known gap in the daemon, not seen on a station: `x11_warp.rs` waits for the
-`QueryPointer` reply without a time limit. An X server that hangs with its
-connection open would hold the warp worker; held button edges are still released
-after `EDGE_HOLD_MAX`, and a dead server closes the connection and is reconnected.
+## The pointer of an x11warp station trails or stops
+
+Two causes that look the same to a visitor. Tell them apart before touching the guest.
+
+- **The connection.** `rtt_ms` and `path_rtt_ms` in `vitals.db` are high for every open
+  station at the same time. At home the round trip is 13 ms. On 2026-12-29 it was 50-100 ms
+  while large files were copied from labhost to the M5 without a speed limit.
+- **A packet left in the guest's network card.** The pointer stands for 1 to 1.7 seconds,
+  then jumps. Clone the station and run
+  `scripts/dev/x11warp-lag.py --display 127.0.0.1:<n>`: it prints every stall. Linux's 8390
+  driver acknowledges the receive interrupt after it has emptied the ring. A packet that
+  comes between the two steps stays there without an interrupt until the next one, and
+  slirp waits 1.5 s before it sends again. It hits `ne2k_pci` and `ne2k_isa` guests on slirp
+  most. The QEMU device looks at the ring again 1 ms after the last packet, from museum
+  build after number 5 on. No checkpoint has to be taken again for it.
 
 ## Driving a keyboard-only guest's GUI wizard: warp, read back, then click
 
