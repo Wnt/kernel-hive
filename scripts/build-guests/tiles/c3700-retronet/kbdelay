@@ -1,0 +1,27 @@
+#!/usr/bin/sh
+# kbdelay [ticks], as root, after the X server has started. The server tells the USB keyboard driver to repeat a key
+# after 250 ms, so a key held for 190 ms sometimes typed twice. Back to the driver's own 500 ms (50 ticks of 10 ms).
+# The server keeps the device open, so its ioctl (HID_RATEDELAY) is out of reach; this writes the driver's record.
+PATH=/usr/bin
+T=${1:-50}
+word() { echo "$1/2X" | adb /stand/vmunix /dev/kmem 2>/dev/null | tail -1 | awk '{ print $NF }'; }
+both() { echo "$1+0x5c/2D" | adb /stand/vmunix /dev/kmem 2>/dev/null | tail -1 | awk '{ print $(NF-1), $NF }'; }
+entry=$(word hid_first_keyboard)
+case $entry in 0x4*) ;; *)
+  echo "kbdelay: no keyboard"
+  exit 1
+  ;;
+esac
+device=$(word "$entry+0x40")
+case $device in 0x4*) ;; *)
+  echo "kbdelay: no device"
+  exit 1
+  ;;
+esac
+now=$(both "$device")
+[ "$now" = "25 3" ] || {
+  echo "kbdelay: delay and interval are '$now', not '25 3': left alone"
+  exit 1
+}
+echo "$device+0x5c/W 0t$T" | adb -w /stand/vmunix /dev/kmem >/dev/null 2>&1
+echo "kbdelay: $(both "$device")"

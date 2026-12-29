@@ -198,10 +198,12 @@ nspawn_sweep_init $PREV_INIT || exit 1
 nspawn_export_clear "$MACHINE" || exit 1
 # Two cores at most: the 3D demos would take more. ensure-station-x11.sh runs
 # this in a scope of its own, so the daemon's video and sound are not held back.
+# Memory: a visitor's browser fills the JIT's page pool, and the scope's default 3G
+# then killed the emulator after a restore.
 SCOPE="$(sed -n 's#.*/\(qcap-'"$TILE"'-[0-9]*\.scope\).*#\1#p' /proc/self/cgroup)"
 if [ -n "$SCOPE" ]; then
-  systemctl set-property --runtime "$SCOPE" CPUQuotaPeriodSec=20ms CPUQuota="${IRIS_CPU_QUOTA:-200%}" ||
-    say "no CPU limit on $SCOPE" >&2
+  systemctl set-property --runtime "$SCOPE" CPUQuotaPeriodSec=20ms CPUQuota="${IRIS_CPU_QUOTA:-200%}" \
+    MemoryMax="${IRIS_MEMORY_MAX:-6G}" || say "no CPU and memory limits on $SCOPE" >&2
 fi
 # A restored desktop may rest at once; a cold boot keeps its busy first minute.
 WARMUP=60
