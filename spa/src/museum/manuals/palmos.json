@@ -57,6 +57,19 @@
         { "done": "Your memo stands in the list on the PC." },
         { "note": "Nothing happens at the button? Press {F4} first, then press it again." }
       ]
+    },
+    {
+      "heading": "Write down an expense",
+      "blocks": [
+        { "steps": [
+          "Tap {APPLICATIONS}, the bent arrow under the screen. Then tap {Expense}, and {New}.",
+          "Tap {-Expense type-} and choose {Dinner} from the list.",
+          "Tap the dotted line beside the $. Then tap {123}, at the lower right under the screen.",
+          "Tap the numbers of the price, then {Done}.",
+          "Press {F9} and wait for HotSync complete."
+        ] },
+        { "done": "The PC beside it has your dinner too. Click {Expense} there, then {Create...}." }
+      ]
     }
   ]
 }

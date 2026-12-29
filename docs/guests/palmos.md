@@ -74,11 +74,11 @@ Palm OS's own Preferences offer only one to three minutes.
 ## HotSync: the cradle and its PC
 
 The station's PalmPilot sits in its HotSync cradle, and the cradle's cable goes to COM1 of a Windows 95
-PC with PalmPilot Desktop 2.0 (1997). What a visitor does:
+PC with PalmPilot Desktop 2.1 (1997). What a visitor does:
 
 1. On the PalmPilot: Memo Pad, New, write (Graffiti, or a tap on "abc" for the keyboard), Done.
 2. Press the cradle's HotSync button. Both screens show the sync; it takes 10 to 40 seconds.
-3. The memo is in the Memo list of PalmPilot Desktop. Addresses, dates and to-dos go the same way.
+3. The memo is in the Memo list of PalmPilot Desktop. Addresses, dates, to-dos and expenses go the same way.
 4. The other way: New in PalmPilot Desktop, type, press the cradle's button again.
 
 **The serial port.** `mame-palm-hotsync.patch` gives the MC68328 its UART (FIFOs, interrupts, baud
@@ -104,12 +104,15 @@ are independent.
 - The PalmPilot's Launcher lies over the Memo Pad, not over the HotSync program: Palm OS 2.0
   ignores the cradle's button while the Launcher lies over HotSync. A visitor who does that
   presses Memo Pad first.
+- Both hold the same five expenses, 1 January 1997, category New York. Expenses can only be written on
+  the PalmPilot; the PC makes Excel reports of them ([palmpc.md](palmpc.md#expense-and-excel-97)).
 - On the PC, HotSync Manager runs and PalmPilot Desktop shows the Memo page.
 - Both think it is 1 January 1997, so an appointment for today is today's on both.
 
 **The PC** is station `palmpc`, with no network card: [palmpc.md](palmpc.md). COM1 must be free: Microsoft
 Fax holds it and keeps it when its programs are ended. The software is on "PalmPilot Personal Edition
-(USA)", item `redump-id-140199` of archive.org, `PILOTSFW\WINDOWS\VERS2P0\DISK1\SETUP.EXE`.
+(USA)", item `redump-id-140199` of archive.org, `PILOTSFW\WINDOWS\VERS2P0\DISK1\SETUP.EXE`; the
+upgrade to 2.1 that must follow it is in [palmpc.md](palmpc.md#expense-and-excel-97).
 
 `scripts/test_hotsync.py` tests the cable and the joint reset.
 
@@ -127,7 +130,7 @@ MAME_NATIVE_ARGS="-bios 2.0epro -plugins -autoboot_script <clone>/palmos-boot.lu
 `scripts/coldboot/palmos-boot.lua` (copy it into the clone's directory: the confined
 emulator sees nothing else) taps through the calibration, opens the Launcher and prints
 "Applications Launcher reached" to `mame.log` after about 24 seconds of the machine's
-time. Then make one sync with the PC, press Memo Pad, tap Applications and wait for the last icon. Then `PAUSE`, `SAVEST golden` and `RESUME` on `ctl.sock`. Without
+time. Then make one sync with the PC, press Memo Pad, tap Applications and wait for the last icon. Then `PAUSE`, `SAVEST golden` and `RESUME` on `ctl.sock`. The five expenses are written before the sync, in Expense. Without
 `MAME_NATIVE_BAKE=1` the state directory is read-only and `SAVEST` answers "busy". Start the
 clone again without it, look at the picture, and copy the state to the station.
 `checkpoint-guard` does not handle MAME.
