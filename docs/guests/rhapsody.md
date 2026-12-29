@@ -193,7 +193,7 @@ interrupt. The emulator's idle CPU use is the same as before, about 40 % of a co
 
 - Builder: `scripts/build-guests/tiles/rhapsody.sh` (TODO — recipe from the rig)
 - Canonical output: `rhapsody-golden.qcow2` + internal `golden` snapshot
-- QEMU: `/opt/qemu-museum-12/bin/qemu-system-i386`, `pc-i440fx-11.0`, KVM with
+- QEMU: `/opt/qemu-museum-8/bin/qemu-system-i386`, `pc-i440fx-11.0`, KVM with
   `kernel-irqchip=split`, `pentium2`, 64 MB, `-vga cirrus`
   (GD5446, 800x600x16), IDE disk 2 GB, `-device tulip` on the retronet tap
   `rhaprn0` (was `-device i82557b` user-net), PS/2 mouse, COM1 to
@@ -254,15 +254,14 @@ fractional accumulator, so a 2-unit nudge is 1 px on 38 of 40 measured trials an
 **0 px on the other 2**. The read-back catches those. It is a re-issued absolute
 write, not a loop step: no gain, and each attempt is complete in itself.
 
-**`settle-ms=100` is the wait before a re-issue, and a shorter one breaks the
-pointer.** DR2's PS/2 driver can lose its place in the 3-byte mouse packets when
-the guest is busy (typing, or a host stall is enough). It then reads the flag
-byte `0x08` as a movement, which the acceleration turns into the same 28 px every
-time, and clicks miss. The driver finds the packet start again only after the
-mouse has been silent for more than 50 ms and less than 100 ms. With a re-issue
-every 24 ms that silence never came. Clone test, 120 moves/s with typing or
-stalls: 51 of 64 button edges landed at 24 ms, 20 of 32 at 50 ms, 40 of 40 at
-100 ms.
+**The station stays on `/opt/qemu-museum-8` until the driver can be kept in
+step.** DR2's PS/2 driver can miss a byte of a 3-byte mouse packet when the guest
+is busy (typing, or a host stall is enough). It then reads the flag byte as
+motion: every nudge lands 28 px off and clicks miss. Only 200 to 400 ms without a
+single byte bring it back. Museum 12 publishes while the hand moves and never
+leaves that silence, whatever `settle-ms` is (24, 50, 100 and 125 ms all failed
+under load). Museum 8 publishes after the hand has stopped, so the driver
+recovers, at the price of a pointer that stands still during a movement.
 
 **The address is bound to the golden, and the device fails closed.**
 `0x00515dac` is not architectural — it is fixed only because `loadvm golden`
