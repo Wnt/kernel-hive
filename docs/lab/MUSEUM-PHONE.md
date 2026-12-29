@@ -252,7 +252,7 @@ line has `one_page` and the exchange passes on "that was the last page". Without
    The UNIX machines need no window: see below.
 5. Turn the guest's own power saving off: Windows 98 switches its monitor off after 15
    minutes, and a call then finds a black screen.
-6. Write the paper guide, `spa/src/museum/manuals/<id>.json`, with a page about the fax
+6. On a familiar system say in the exhibit note how to fax; on others write the paper guide, `spa/src/museum/manuals/<id>.json`, with a page about the fax
    (`"line": true`): a test checks the names and numbers on it against `exchange.json`. In FreeDOS the names are in
    `kit/freedos/FAX.BAT`.
 7. Send the first fax after a reset *to* the station. A checkpoint can look right and still

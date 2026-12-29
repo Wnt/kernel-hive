@@ -23,3 +23,5 @@ In 2000 Microsoft bought all the rights to the picture. O'Rear isn't allowed to 
 XP was the first home version of Windows that wasn't built on MS-DOS, Microsoft's older system, where you typed commands. At the launch in New York in October 2001, Bill Gates typed "exit" into DOS on stage to show that its time was over.
 
 Internet Explorer on this computer can't reach today's internet. It opens the museum's own collection of old web pages.
+
+The telephone line stays inside the museum as well. Once you're signed in, Send a Fax on the desktop will take a note to the printer in the hall, which the address book calls HP Printer. Allow it two minutes.

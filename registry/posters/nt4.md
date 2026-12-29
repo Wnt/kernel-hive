@@ -22,4 +22,4 @@ In September 1996, a few weeks after NT 4.0 went on sale, two people outside Mic
 
 Microsoft then admitted that there was only one file, though it said the setting led to hundreds of other differences. Its critics weren't neutral either: one of them worked for O'Reilly, a company that sold a web server in competition with Microsoft's.
 
-The chat window in the middle of the screen is ICQ, which is a few years newer than Windows NT 4.0. HiveBot is a robot, and it'll answer if you write back. With WinFax you can send a fax to the printer in the hall, where it comes out after about two minutes.
+The chat window in the middle of the screen is ICQ, which is a few years newer than Windows NT 4.0. HiveBot is a robot, and it'll answer if you write back. If you're signed in to the museum, you can send a fax with WinFax to HP Printer, the big one in the hall, where it comes out after about two minutes.

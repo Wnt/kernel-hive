@@ -25,3 +25,5 @@ You also press Start to switch the computer off. Raymond Chen of Microsoft says 
 The first copies were sold at midnight on 24 August 1995. At a computer shop in St. Louis the tills crashed at that very moment, and customers waited an hour and a half. The fault was in the tills' own software, and nobody had noticed because the shop had never been open so late.
 
 The people who made Excel 97, the spreadsheet on this computer, hid a flight simulator in it, with their names on a mountain. You can start it from the menu here.
+
+If you're signed in to the museum, you can also send a fax. Double-click Send a Fax on the desktop and choose HP Printer from the address book. It comes out of the big printer in this room after about two minutes.

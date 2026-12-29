@@ -1,0 +1,29 @@
+# file, from (s), to (s), name[, silent]
+NotThisOne.mov, 0, 83.5, Not This One
+NotThisOne.mov, 0, 5.5, The search
+NotThisOne.mov, 5.7, 11.8, NeXT Cube
+NotThisOne.mov, 13.3, 19.7, Cray X-MP
+NotThisOne.mov, 21.1, 26.4, SGI
+NotThisOne.mov, 27.2, 34.8, G4 Cube
+NotThisOne.mov, 37.5, 38.5, Apple Lisa
+NotThisOne.mov, 38.8, 39.8, Commodore PET
+NotThisOne.mov, 40.2, 41.2, Macintosh
+NotThisOne.mov, 41.5, 42.4, ZX Spectrum
+NotThisOne.mov, 42.9, 43.8, Atari ST
+NotThisOne.mov, 44.1, 45.1, Amiga
+NotThisOne.mov, 45.5, 46.5, BBC Micro
+NotThisOne.mov, 47.1, 48.1, Apple II
+NotThisOne.mov, 48.8, 58.4, Commodore 64
+NotThisOne.mov, 59, 64.6, The collection
+NotThisOne.mov, 65.1, 69.5, Museum hall
+NotThisOne.mov, 69.7, 71.6, C64 opened
+FaxYourBestie.mov, 0, 59.7, Fax Your Bestie
+FaxYourBestie.mov, 0, 15.5, Writing a fax
+FaxYourBestie.mov, 22.5, 35.5, The answer
+HallTour.mov, 0, 40, Hall tour, silent
+HallTour.mov, 0, 5.8, Walking in, silent
+HallTour.mov, 6, 9.8, Inside the C64, silent
+HallTour.mov, 10, 15.8, Mainframe room, silent
+Ident.mov, 0, 6.6, Kernel Hive ident
+Prelude.mov, 0, 75, Bach prelude
+FaxSounds.mov, 0, 26.6, Fax machine

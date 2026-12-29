@@ -74,8 +74,8 @@ case "$ID" in *[!a-z0-9-]* | '')
   ;;
 esac
 D="${HPM477_DIR:-/data/vms/streamhost/stations/$ID}"
-PKG="${HPM477_PKG:-/opt/hpemu-main25-e16}"
-QEMU="${HPM477_QEMU:-/opt/qemu-museum-5/bin/qemu-system-arm}"
+PKG="${HPM477_PKG:-/opt/hpemu-main25-e18}"
+QEMU="${HPM477_QEMU:-/opt/qemu-museum-16/bin/qemu-system-arm}"
 # The firmware's busy-wait loops, which QEMU skips. The list is box-local (docs/lab/MUSEUM-QEMU.md).
 SPIN="${HPM477_SPIN_TABLE-/data/vms/streamhost/assets/qemu-museum/m477-spin-table.txt}"
 SEED="${HPM477_SEED:-/data/vms/streamhost/assets/hpm477/seed/m477-demo}"

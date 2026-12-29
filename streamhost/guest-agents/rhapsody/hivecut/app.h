@@ -1,0 +1,108 @@
+/* HiveCut: the parts of the program that use AppKit. */
+#import <AppKit/AppKit.h>
+#import "edit.h"
+
+typedef struct {
+    int media, in, len;
+    char name[48];
+    int silent; /* leave its sound track out */
+} Item; /* one picture in the clip library */
+
+@class Timeline, Monitor, Library, Player;
+
+@interface App : NSObject
+{
+@public
+    Edit *project, *preview; /* preview: the library clip that the monitor shows */
+    Edit *shown;             /* one of the two */
+    int at[2];               /* the playhead in each */
+    NSWindow *window;
+    Timeline *timeline;
+    Monitor *monitor;
+    Library *library;
+    Player *player;
+    NSTextField *clock, *what, *titleText, *levelLabel, *volumeLabel, *fadeInLabel, *fadeOutLabel;
+    NSSlider *zoom, *level, *volume, *fadeIn, *fadeOut;
+    NSPopUpButton *layout, *transition;
+    NSButton *playButton, *snapButton;
+    NSView *heads;
+    id tuning; /* the slider whose moves are one step of Undo */
+    NSMutableArray *undo, *redo;
+    NSString *path;
+    Item items[128];
+    int itemCount;
+    Clip clipboard[32];
+    int copied;
+    BOOL snap;
+}
+- (void)build;
+- (void)loadFolder:(NSString *)folder;
+- (BOOL)openProject:(NSString *)file;
+- (int)frame;
+- (void)goTo:(int)frame;    /* moves the playhead of what the monitor shows */
+- (const char *)nameOf:(const Clip *)c; /* the library's name for that part of the movie */
+- (void)showProject;
+- (void)showItem:(int)i;
+- (void)keep;               /* before a change: remembers the project for Undo */
+- (void)changed;            /* after a change */
+- (void)selectionChanged;
+- (int)insertItem:(int)i at:(int)frame track:(int)track; /* the frame after it */
+- (void)appendItem:(int)i; /* at the playhead, which moves on */
+- (int)snapped:(int)frame except:(int)link;
+- (void)togglePlay:(id)sender;
+@end
+
+extern App *app;
+NSString *timecode(int frame);
+NSBitmapImageRep *thumbnail(int media, int frame, int w, int h);
+void paintFlipped(NSBitmapImageRep *rep, float x, float y);
+NSButton *pushButton(NSString *title, NSRect r, id target, SEL action, NSView *in);
+NSTextField *label(NSString *text, NSRect r, NSView *in);
+
+@interface Timeline : NSView
+{
+@public
+    double scale;      /* points per frame */
+    int ghostTrack, ghostStart, ghostLen; /* where a dragged clip would land; len 0 is none */
+}
+- (void)resize;
+- (void)setScale:(double)s;
+- (void)movePlayheadFrom:(int)old to:(int)new;
+- (void)revealPlayhead;
+- (int)trackAt:(float)y;
+- (int)frameAt:(float)x;
+- (NSRect)trackRect:(int)t;
+@end
+
+@interface TrackHeads : NSView
+@end
+
+@interface Monitor : NSView
+{
+    NSBitmapImageRep *rep;
+    int zoomed;
+    unsigned char *small;
+}
+- (void)show; /* draws the current frame now */
+@end
+
+@interface Library : NSView
+{
+@public
+    int selected;
+}
+- (void)resize;
+@end
+
+@interface Player : NSObject
+{
+    NSTimer *timer;
+    id device, stream;
+    double began;  /* the time at which frame `first` was heard */
+    int first, queued, buffers, drawn, done;
+@public
+    BOOL playing, ticking; /* ticking: the player itself moves the playhead */
+}
+- (void)play;
+- (void)stop;
+@end
