@@ -2810,6 +2810,24 @@
       "udp_port": 54243,
       "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.215 (sungem, static); the port passes a short list of traffic only. Reset is loadvm golden; a warm restart from the guest hangs. No exec because root is closed to everyone in the guest on purpose, and its disk is never copied to a sandbox (docs/guests/xserve.md). Use 'labctl sh' (blind) and the framebuffer."
     },
+    "xserve2008": {
+      "dir": "/data/vms/streamhost/stations/xserve2008",
+      "qmp": "/data/vms/streamhost/stations/xserve2008/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54162,
+      "notes": "Mac OS X Server 10.5 (Intel) under KVM as an Xserve of early 2008, /opt/qemu-museum-9. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.8 (rtl8139, static); the port passes a short list of traffic only. Reset is loadvm golden. No exec because root is closed to everyone in the guest on purpose, and its disk is never copied to a sandbox (docs/guests/xserve2008.md). Use 'labctl sh' (blind) and the framebuffer."
+    },
     "zx81": {
       "dir": "/data/vms/streamhost/stations/zx81",
       "qmp": null,
