@@ -42,6 +42,7 @@ commands only: no browser, ICQ client or print queue is in the checkpoint yet, s
 
 * The Adaptec card is left out of the machine: QEMU cannot save it.
 * The pointer is moved by the X server (`x11warp`), the buttons go through the PS/2 mouse.
+* While a button is down the motion is relative (`SH_X11WARP_GRAB=relative`): the window manager grabs the X server for the length of a drag, and warps wait until it ends. The mouse is exactly 1:1 at acceleration 1/1.
 
 ## Measured
 
