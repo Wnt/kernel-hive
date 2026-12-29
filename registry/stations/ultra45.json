@@ -152,7 +152,7 @@
         "-drive file=$D/disk.qcow2 (overlay on assets/ultra45/ultra45-base.qcow2) -device ide-hd",
         "-netdev tap,id=rn0,ifname=ultra45rn0 -net nic,model=sunhme,netdev=rn0,macaddr=<RN_ULTRA45_MAC> (the motherboard hme0, a guarded port on vmbr-rn)",
         "-serial unix:$D/serial.sock",
-        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0,reject-short=on (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
         "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
       ],
       "launcherParity": {
@@ -163,10 +163,10 @@
         "prefix": "/opt/qemu-museum-8",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
+        "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "403c9fc3e9629fda263af356429a71b60aabdfe872c4a1482d84cd9696c1ba47",
+        "binarySha256": "5e9e66b656c61aacdc9cdf35e46286b096d1cf0f740556241462f12d2bae589b",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }

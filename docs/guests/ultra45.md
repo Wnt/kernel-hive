@@ -40,6 +40,9 @@ same work from the same checkpoint, single runs on a busy host:
 
 Solid fills and screen copies of the Rage Pro go a row at a time. 1500 random ones gave the same video memory in both builds.
 
+**Pointer:** `reject-short=on` of `kh-ptr`. The guest is busy right after a restore, and homing sometimes took a stop short of the corner for the corner; every
+click was then 40 to 280 pixels off until the next connection. Restores with the arrow off its target: 3 of 24 without it, RSTULOS with it, on build 8.
+
 ## Disk
 
 | File | Bytes | SHA-256 |

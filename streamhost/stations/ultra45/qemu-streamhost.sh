@@ -50,7 +50,7 @@ nohup kh-emu-run ultra45 -- "$QEMU" -L "$L/share/qemu" \
   -net nic,model=sunhme,netdev=rn0,macaddr="$RN_ULTRA45_MAC" -boot c \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
-  -device kh-ptr,chardev=ptr0 \
+  -device kh-ptr,chardev=ptr0,reject-short=on \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
