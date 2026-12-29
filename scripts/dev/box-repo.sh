@@ -108,6 +108,8 @@ fi
 # ---------------------------------------------------------------------------
 read -r -d '' REMOTE <<'REMOTE_EOF' || true
 set -uo pipefail
+# Runs as root on the dev user's checkout: a mere `git status` would write the index anew, as root's own.
+export GIT_OPTIONAL_LOCKS=0
 cmd=$1 dir=$2 url=$3 branch=$4 strict=$5 want_fetch=$6
 shift 6
 
@@ -168,9 +170,14 @@ elif [ "$want_fetch" = 1 ]; then
   git fetch --quiet origin "$branch" || die "fetch failed"
 fi
 # This runs as root; the checkout is owned by the dev user (uid 1000) who
-# adds worktrees to it from CT950 (scripts/dev/wt.sh). Leave no root-owned
-# index/refs behind, or the next `git worktree add` fails with EACCES.
-chown -R --reference="$dir" "$dir/.git" 2>/dev/null || true
+# adds worktrees to it from CT950 (scripts/dev/wt.sh). Leave nothing of root's
+# behind: neither index and refs, or the next `git worktree add` fails with
+# EACCES, nor the files and directories that a fast-forward wrote.
+chown -R --reference="$dir" "$dir/.git" || echo "box-repo[box]: .git keeps files of root" >&2
+if [ "$cmd" != status ]; then
+  git ls-tree -rtz --name-only HEAD |
+    xargs -0 -r chown -h --reference="$dir" -- || echo "box-repo[box]: the tree keeps files of root" >&2
+fi
 
 # --- status ------------------------------------------------------------------
 head=$(git rev-parse --short HEAD)
