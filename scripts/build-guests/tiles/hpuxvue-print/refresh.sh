@@ -17,7 +17,8 @@
 #           replaced by a fresh one at the same place and size on the same page.
 #           A position-only -geometry collapses the window to its title bar, and
 #           a window mapped while vuewm is restarting or asking is misplaced --
-#           hence wm first, then files, then mosaic.
+#           hence wm first, then files, then mosaic. Later windows land further down
+#           and right: drag Mosaic back by its title bar, clear of the File Manager.
 DISPLAY=:0
 export DISPLAY
 what=${1:?usage: refresh.sh wm|files|mosaic}
@@ -35,9 +36,9 @@ if [ "$what" = mosaic ]; then
     while kill -0 "$p" 2>/dev/null; do sleep 1; done
   done
   cd /
-  WWW_HOME=http://spacejam.com/
+  WWW_HOME=http://www.hp.com/ghp/features/iridium/
   export WWW_HOME
-  nohup /opt/mosaic/Mosaic-27b5 -geometry 640x700+22+0 http://spacejam.com/ >/dev/null 2>&1 &
+  nohup /opt/mosaic/Mosaic-27b5 -geometry 640x700+22+0 http://www.hp.com/ghp/features/iridium/ >/dev/null 2>&1 &
 fi
 if [ "$what" = wm ]; then
   /opt/sharedprint/bin/wmrestart

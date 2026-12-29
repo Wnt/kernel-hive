@@ -513,7 +513,8 @@ a wake lease):
    `softmsgsrv`; a vuefile left on the first one makes the panel's File
    Manager, Toolbox and Trash buttons raise only an "Action [Error]" box, as in
    the 2026-12-20 golden), then `/tmp/refresh.sh mosaic` restarts Mosaic at `640x700+22+0` on
-   `http://spacejam.com/` so it reads its new defaults. In that order: a
+   `http://www.hp.com/ghp/features/iridium/`
+   so it reads its new defaults. In that order: a
    window mapped while vuewm asks or restarts lands somewhere else, and a
    position-only `-geometry` collapses Mosaic to its title bar.
 
