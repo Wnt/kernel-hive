@@ -29,6 +29,18 @@
       ]
     },
     {
+      "heading": "Print your page",
+      "blocks": [
+        { "p": "Is > the last sign? Type `bravo` and press {Enter}. No text under the black bar? Press {i}, type a line and press {Esc}. The top line begins with READY." },
+        { "steps": [
+          "Press the {H} key, without {Shift}. The top line now begins with HARDCOPY, a copy on paper.",
+          "Ignore the letters it offers and press {Enter}. Soon the second line says Last page printed.",
+          "Wait: the printer needs about half a minute."
+        ] },
+        { "done": "Your page lies in the tray of the Dover, the big laser printer beside the Alto. A striped sheet comes with it: it parts one person's papers from the next." }
+      ]
+    },
+    {
       "heading": "Make a word bold",
       "blocks": [
         { "p": "At the sign >? Type `bravo` and press {Enter}. No text yet? Press {i}, type a line and press {Esc}. The top line must begin with READY." },

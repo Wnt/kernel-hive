@@ -1,0 +1,5 @@
+run 20
+type bravo/i
+key Return
+run 80
+save

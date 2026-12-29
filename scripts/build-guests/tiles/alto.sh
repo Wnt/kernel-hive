@@ -23,7 +23,7 @@
 #   surround and no slop. bochs-drm does not advertise that mode; the launcher
 #   adds it with an explicit xrandr modeline (there is no `cvt` in the guest).
 #
-# ---- TWO UPSTREAM PATCHES, BOTH REQUIRED ------------------------------------
+# ---- THE UPSTREAM PATCHES, ALL REQUIRED --------------------------------------
 #   patches/contralto2-wmless-kiosk.patch, applied to the pinned commit:
 #     1. KioskMode = True crashes upstream before the first frame, and it is the
 #        only switch that hides the Avalonia menu bar and status bar.
@@ -31,12 +31,19 @@
 #        gives its display control keyboard focus — every keystroke was dropped
 #        silently, which reads exactly like a dead emulator.
 #   See docs/lab/research/xerox-build-log.md for how each was diagnosed.
+#   patches/contralto2-dover.patch: a printer, and no work while nothing changes.
 #
-# ---- ZERO EXTERNAL MEDIA ----------------------------------------------------
+# ---- THE PRINTER ------------------------------------------------------------
+#   A second Alto in the same kiosk runs Xerox's own print server Spruce with a
+#   Dover laser printer (tiles/alto-dover, docs/guests/alto.md "The printer").
+#   Bravo sends its page to it over the emulated Ethernet, and the finished
+#   pages leave the guest as PNG pictures through the virtio port "printer".
+#
+# ---- ALMOST NO EXTERNAL MEDIA ------------------------------------------------
 #   ContrAlto ships the Alto I and Alto II microcode PROMs AND eight Diablo disk
 #   packs inside its own repository, and `dotnet publish` copies them into the
-#   output tree. Nothing is downloaded, staged, hashed into
-#   /data/assets-staging or committed — the gt40 story exactly. The pack this
+#   output tree. Only the two packs of the print server are downloaded, from
+#   bitsavers, and checked against their hashes. The pack this
 #   exhibit boots is nonprog.dsk, the Non-Programmer's Disk: BRAVO.RUN,
 #   DRAW.RUN, EMPRESS.RUN, Laurel.run, the Helvetica family and a shelf of
 #   document templates. (xmsmall.dsk, which the study used, has neither Bravo
@@ -54,8 +61,8 @@
 #     RED/left underlines one CHARACTER, YELLOW/middle the whole WORD,
 #     BLUE/right EXTENDS the selection. (A middle click in DRAW does nothing —
 #     that is a Draw fact, not a transport fault.)
-#   * Cost: ~180 MB RSS inside the guest, ~170-190 % of a core while the Alto
-#     runs. ThrottleSpeed = True holds it near real Alto speed.
+#   * Cost: ~190 MB RSS inside the guest, ~110 % of a core while the Alto runs.
+#     ThrottleSpeed = True holds it near real Alto speed.
 #
 # ---- THE FIXTURE: THE MACHINE'S OWN POWER-ON SCREEN -------------------------
 #   The golden rests at the Alto Executive, untouched, exactly as a cold boot
@@ -95,7 +102,9 @@ SRC="$WORK/src"
 APP="$WORK/app"
 SDK="$WORK/dotnet"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-PATCH="$REPO/scripts/build-guests/patches/contralto2-wmless-kiosk.patch"
+PATCHES="$REPO/scripts/build-guests/patches"
+DOVER="$REPO/scripts/build-guests/tiles/alto-dover"
+SERVER="$WORK/dover" # what alto-dover/install.sh takes: server/ and the two packs
 # Tracked runtime sidecars (registry runtime.qemu.auxFiles).
 SIDECAR="$REPO/streamhost/stations/alto"
 
@@ -106,6 +115,10 @@ C2_COMMIT=e3681fbc30d129172b4c306aaee8c4e71ae1a458
 # The exhibit's content, shipped in that tree. Asserted so a moved pin cannot
 # silently change which Alto the visitor meets.
 NONPROG_SHA256=2696bc0da29400430b1c829d8a0f6c3a67c1764380cdca5431a29fc0f97da289
+# Spruce 11.2 as the Living Computers museum had it, on two packs.
+SPRUCE_URL=https://bitsavers.trailing-edge.com/bits/Xerox/Alto/disk_images/lcm
+SPRUCE_DP0_SHA256=ea9ecef26d8105266a70246c3405dca9ab17c25d4f8c4f15d538012ba1b65973
+SPRUCE_DP1_SHA256=a8e7148328045b13555a92f5ea4858d7fba6147dbbbbfa81e3e1ce73c37f5f4e
 
 FORCE=0
 FORCE_APP=0
@@ -188,8 +201,8 @@ EOS
 read -r -d '' CFG <<'EOS' || true
 SystemType = TwoKRom
 HostAddress = 42
-HostPacketInterfaceType = None
-HostPacketInterfaceName = None
+HostPacketInterfaceType = UDPEncapsulation
+HostPacketInterfaceName = local:42442:42443
 ThrottleSpeed = True
 BootAddress = 0
 BootFile = 0
@@ -253,55 +266,18 @@ INK_BRAVO_BAR_MIN=8000
 HOLD_MS=66
 GAP_MS=66
 
-build_contralto() {
-  mkdir -p "$WORK"
-  if [ ! -x "$SDK/dotnet" ]; then
-    log "installing the pinned .NET 8 SDK into $SDK (build-time only)"
-    curl -fSL -o "$WORK/dotnet-install.sh" https://dot.net/v1/dotnet-install.sh
-    bash "$WORK/dotnet-install.sh" --channel 8.0 --install-dir "$SDK" >/dev/null
-  fi
-  [ -x "$SDK/dotnet" ] || die "the .NET 8 SDK did not install into $SDK"
-
-  if [ ! -d "$SRC/.git" ]; then
-    log "cloning ContrAlto 2"
-    rm -rf "$SRC"
-    git clone -q "$C2_REPO" "$SRC"
-  fi
-  git -C "$SRC" fetch -q --all 2>/dev/null || true
-  git -C "$SRC" checkout -q -f "$C2_COMMIT"
-  git -C "$SRC" clean -qfd
-  [ "$(git -C "$SRC" rev-parse HEAD)" = "$C2_COMMIT" ] ||
-    die "the ContrAlto pin did not check out"
-
-  [ -f "$PATCH" ] || die "missing $PATCH"
-  (cd "$SRC" && patch -p1 --forward <"$PATCH") ||
-    die "contralto2-wmless-kiosk.patch does not apply to $C2_COMMIT"
-
-  log "publishing ContrAlto self-contained for linux-x64"
-  rm -rf "$APP"
-  env DOTNET_ROOT="$SDK" HOME="$WORK" DOTNET_CLI_TELEMETRY_OPTOUT=1 \
-    DOTNET_NOLOGO=1 PATH="$SDK:$PATH" \
-    dotnet publish "$SRC/Contralto/Contralto.csproj" -c Release -r linux-x64 \
-    --self-contained true -o "$APP" >"$WORK/publish.log" 2>&1 ||
-    {
-      tail -30 "$WORK/publish.log" >&2
-      die "dotnet publish failed"
-    }
-  [ -x "$APP/Contralto" ] || die "no Contralto binary in the publish output"
-  [ -d "$APP/ROM/AltoII" ] || die "the publish output carries no Alto II microcode"
-  echo "$NONPROG_SHA256  $APP/Disks/nonprog.dsk" | sha256sum -c - >/dev/null ||
-    die "nonprog.dsk in the pinned tree is not the pack this exhibit was built on"
-  log "ContrAlto ${C2_COMMIT:0:8} published ($(du -sh --apparent-size "$APP" | cut -f1)); nonprog.dsk hash verified"
-}
+# publish, build_contralto, prepare_packs
+# shellcheck source=scripts/build-guests/tiles/alto-dover/build.sh
+. "$DOVER/build.sh"
 
 install_app() {
   tar -C "$WORK" -cf - app |
     guest "rm -rf /opt/bridge/alto/app && mkdir -p /opt/bridge/alto &&
       tar -C /opt/bridge/alto -xf -"
-  # The pack is COPIED out of the read-only publish tree: the Alto writes to its
-  # own disk, and a rebuild must not inherit a previous visitor's edits.
-  guest "mkdir -p /opt/bridge/alto/disk &&
-    cp -f /opt/bridge/alto/app/Disks/nonprog.dsk /opt/bridge/alto/disk/nonprog.dsk"
+  guest "mkdir -p /opt/bridge/alto/disk && cat >/opt/bridge/alto/disk/nonprog.dsk" <"$WORK/nonprog.dsk"
+  bash "$DOVER/install.sh" "$SERVER" ssh -i "$KEY" -o BatchMode=yes -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null -p "$SSH_PORT" root@127.0.0.1 ||
+    die "the print server did not install"
   guest "[ -x /opt/bridge/alto/app/Contralto ] && [ -s /opt/bridge/alto/disk/nonprog.dsk ]" ||
     die "the ContrAlto tree did not land in the overlay"
   log "ContrAlto installed into the overlay (self-contained; no .NET in the guest)"
@@ -362,7 +338,7 @@ boot_tile() {
   nohup qemu-system-x86_64 \
     -name streamhost-alto \
     -enable-kvm -machine pc-i440fx-11.0 \
-    -m "$MEM" -smp 2 -cpu host \
+    -m "$MEM" -smp 3 -cpu host \
     -rtc base=localtime \
     -drive file="$OVERLAY",if=ide,format=qcow2 -boot c \
     -vga std \
@@ -370,6 +346,9 @@ boot_tile() {
     -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
     -device AC97,audiodev=snd0 \
     -usb -device usb-tablet \
+    -chardev file,id=prn,path="$TILE_DIR/printer.png",append=on \
+    -device virtio-serial-pci,id=vs0,addr=0x10 \
+    -device virtserialport,bus=vs0.0,chardev=prn,name=printer \
     -netdev user,id=n0,hostfwd=tcp:127.0.0.1:"$SSH_PORT"-:22 \
     -device e1000,netdev=n0 \
     -qmp unix:"$QMP",server=on,wait=off \
@@ -419,6 +398,15 @@ verify_geometry() {
     grep -q 'dimensions:    608x808 pixels'" ||
     die "the kiosk X root is not $X_MODE"
   log "geometry verified: ContrAlto 608x808+0+0 on a $X_MODE root, no chrome"
+}
+
+# The print server sleeps when it has nothing to do. Bake it asleep, or every visitor pays for its core.
+wait_for_printer() {
+  for _ in $(seq 1 90); do
+    guest "journalctl -b -u dover -o cat --no-pager | tail -1 | grep -qx asleep" && return 0
+    sleep 4
+  done
+  die "the print server never went to sleep"
 }
 
 bake_golden() {
@@ -577,6 +565,7 @@ wait_for_executive
 verify_geometry
 guest "pgrep -x Contralto >/dev/null" || die "ContrAlto exited after the cold boot"
 capture ready-before-golden
+wait_for_printer
 bake_golden
 restore_golden
 wait_for_executive
