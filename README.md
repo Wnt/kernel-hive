@@ -273,7 +273,7 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/ultra45"><img src="spa/public/posters/ultra45/desktop.webp" width="150" alt="Sun Ultra 45"></a><br><sub>Sun Ultra 45 · 2006</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/xserve"><img src="spa/public/posters/xserve/desktop.webp" width="150" alt="Apple Xserve"></a><br><sub>Apple Xserve · 2007</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/pcbsd"><img src="spa/public/posters/pcbsd/desktop.webp" width="150" alt="PC-BSD 1.5.1"></a><br><sub>PC-BSD 1.5.1 · 2008</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/win2008"><img src="spa/public/posters/win2008/desktop.webp" width="150" alt="HP Integrity rx2660"></a><br><sub>HP Integrity rx2660 · 2008</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/win2008"><img src="spa/public/posters/win2008/desktop.webp" width="150" alt="HP Workstation zx6000"></a><br><sub>HP Workstation zx6000 · 2002</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/redstar2"><img src="spa/public/posters/redstar2/desktop.webp" width="150" alt="Red Star OS 2.0"></a><br><sub>Red Star OS 2.0 · 2009</sub></td>
 </tr>
 </table>
