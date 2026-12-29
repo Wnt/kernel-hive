@@ -4,7 +4,7 @@ ICL's Unix System V Release 4.2 for its Intel servers, with ICL's own desktop. S
 
 ## Emulator
 
-LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-9`, with `-accel kvm,lenient-msrs=on`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
+LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-13`, with `-accel kvm,lenient-msrs=on`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
 
 ## Disk
 
@@ -50,6 +50,12 @@ On labhost in the museum network, one core and nice 19, 2026-12-29: restore into
 
 KVM took over from TCG on 2026-12-29 with the same checkpoint. On clones, TCG then KVM: a counting loop in `awk` 3.60 s and 0.16 s,
 `cat` of many files 20.7 s and 15.1 s, 12.8 MB raw from the disk 5.8 s and 3.4 s, idle 3 to 4 % and 1.8 %. `xtetris` plays at the same speed.
+
+`/opt/qemu-museum-13` draws three to ten times as fast under KVM as version 9, the same picture to the pixel: a full scroll of a
+580x480 window 62 ms instead of 270, a line of text 1 ms instead of 11. Every move of the ET4000's segment had cost a change of KVM's
+memory slots, some 1000 for a newly raised window. Before, a background window dragged by its title for less than 1.5 s was
+raised but not moved, because mwm saw the press only after the release. Now 0.6 s is enough. A drag of 0.3 s still only raises
+it, as it did under TCG.
 
 ## The launcher does not use -S
 
