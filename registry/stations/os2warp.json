@@ -118,7 +118,6 @@
       "SH_WARPD_WHEEL": "agent",
       "SH_WARPD_PACE_MS": "30",
       "SH_WARPD_BUTTON_DELAY_MS": "80",
-      "SH_WARPD_NUDGE": "on",
       "SH_AUDIO": "on",
       "SH_AUDIO_BITRATE": "96000",
       "SH_HASH_FILE": "/data/vms/streamhost/stations/os2warp/cert_hash_b64.txt",
@@ -152,10 +151,13 @@
         "--fps",
         "30",
         "--launcher-file",
-        "$T/os2warp/qemu-streamhost.sh"
+        "$T/os2warp/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/os2warp/station.env.fixture"
       ],
       "deviceSetId": "os2warp-std-1280x1024",
       "launcher": "streamhost/stations/os2warp/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/os2warp/station.env.fixture",
       "binary": "/opt/qemu-museum-9/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,usb=off",
       "accel": "kvm",

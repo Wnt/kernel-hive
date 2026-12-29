@@ -417,7 +417,8 @@ emit os2warp \
   --tile os2warp --vmid 108 --udp 54108 --pointer warpd --warpd-addr \
   unix:/data/vms/streamhost/stations/os2warp/serial.sock --warpd-buttons \
   qemu --warpd-wheel agent --warpd-pace-ms 30 --warpd-button-delay-ms 80 \
-  --audio on --fps 30 --launcher-file "$T/os2warp/qemu-streamhost.sh"
+  --audio on --fps 30 --launcher-file "$T/os2warp/qemu-streamhost.sh" \
+  --env-append-file "$T/os2warp/station.env.fixture"
 
 # ---------------------------------------------------------------------------
 # GROUP F — SPECIAL tiles (non-standard boot/firmware/overlay). Read the notes.
