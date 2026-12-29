@@ -177,9 +177,9 @@ def ensure_running(c, name, verify=True):
 
     It also TAKES THE WAKE LEASE (scripts/lib/guest_wake.py), which is what
     stops the daemon's 60 s pause re-assert landing in the middle of the caller's
-    sequence. The lease expires on its own, so idle auto-pause is unchanged for
-    everyone else. Long-running callers should hold a `guest_wake.WakeLease` for
-    their whole run rather than relying on this single touch.
+    sequence. The lease lasts as long as this command; about 30 s after it the
+    machine goes back to sleep. Long-running callers should hold a
+    `guest_wake.WakeLease` for their whole run.
 
     `verify=False` is for read-only callers that merely prefer a running guest
     and have their own error path; it restores the old best-effort behaviour.

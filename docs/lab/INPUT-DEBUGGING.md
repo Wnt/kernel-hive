@@ -139,7 +139,11 @@ A driver now takes a **wake lease** — it touches
 `/run/streamhost/wake/<station>.lease` (`SH_WAKE_LEASE`) while it is driving, and
 the reconciler treats a fresh mtime exactly like a live visitor: it neither
 pauses nor re-asserts a pause under it. `labctl` takes the lease for the
-lifetime of the command; `guest_wake.WakeLease` is the context manager for
+lifetime of the command and **the machine sleeps again about 30 s after it ends**
+(`TAIL_SECS`; time for "type, wait a moment, take a picture"). If you start
+something in the guest and wait longer than that, keep the command running or hold
+a lease of your own, or the guest stands still meanwhile. A lease somebody else
+holds is left as it is. `guest_wake.WakeLease` is the context manager for
 everything else.
 
 The lease is mtime-based on purpose. A driver that dies leaves a lease that
