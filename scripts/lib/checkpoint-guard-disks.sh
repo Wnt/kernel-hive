@@ -121,3 +121,37 @@ cpg_resolve_disks() {
   done <<<"$ST_DISKS"
   return 0
 }
+
+# A sandbox clone has no visitors, and kh-viewers would answer for the station it was
+# copied from. It is a clone only when the station dir AND every checkpoint disk really
+# lie below the sandbox; a clone that still points at a museum disk is not one.
+_cpg_is_clone() {
+  local d box
+  box="$(realpath -e "${CPG_SANDBOX_ROOT:-/data/vms/sandbox}" 2>/dev/null)" || return 1
+  [ -n "$ST_DISKS" ] || return 1
+  while read -r d; do
+    [ -n "$d" ] || continue
+    case "$(realpath -e "$d" 2>/dev/null)" in
+      "$box"/*) : ;;
+      *) return 1 ;;
+    esac
+  done <<<"$ST_DIR
+$ST_DISKS"
+}
+
+# Every write of the guard takes the guest away from whoever is using it. kh-viewers says
+# so in one line; anything but "free <station>" (a visitor, one who left within ten
+# minutes, no such tool, no answer) refuses. CPG_FORCE=1 is for one case only: a station
+# broken under its visitor.
+_cpg_nobody_here() {
+  local said
+  _cpg_is_clone && return 0
+  if [ "${CPG_FORCE:-0}" = "1" ]; then
+    _cpg_log "CPG_FORCE=1: not asking whether anybody uses the station"
+    return 0
+  fi
+  said="$("${CPG_VIEWERS:-kh-viewers}" "$STATION" 2>/dev/null)"
+  [ "$said" = "free $STATION" ] && return 0
+  _cpg_err "somebody may be using '$STATION': ${said:-kh-viewers did not answer}. Nothing was changed. Try again when 'kh-viewers $STATION' says free."
+  return 6
+}

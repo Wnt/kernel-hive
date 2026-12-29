@@ -4,7 +4,8 @@ The museum's Fuel (Silicon Graphics, 2002): one MIPS R14000 at 500 MHz, 512 MB, 
 3D hall has its exact model.
 
 - Slot / UDP: `238` / `54238`; the display number `:238` is a label, there is no X server. Container uid base 3080192
-- What runs here: the Fuel's own build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network
+- What runs here: the Fuel's own build of [Iris](https://github.com/techomancer/iris) (BSD-3) in a systemd-nspawn container without a network.
+  The guest itself is on the museum's offline network: [`STATION-fuel.md`](../lab/retronet/STATION-fuel.md)
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine, about a second; a start is a new process that restores the same snapshot
 - Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
@@ -24,8 +25,8 @@ section.
 `IRIS_IDLE_WARMUP_SECS=0` is set for a restored machine only. Iris otherwise does not rest in its first minute, which a cold
 boot needs.
 
-`IRIS_IDLE_LOOP` (station.env) is the address range of the idle loop in this disk's `/unix`: `idler` to the end of `idlerunq` in
-`nm -Bp /unix`. After a kernel is relinked it must be looked up again, or the machine never rests.
+`IRIS_IDLE_LOOP` (station.env) is the address ranges of the idle loop in this disk's `/unix`: the first is `idler` to the end of
+`idlerunq` in `nm -Bp /unix`; without the second the machine does not rest. After a kernel is relinked it must be looked up again, or the machine never rests.
 
 Quake, NEdit and OpenOffice switch on IRIX's fast timer. It stays on after they have closed, wakes the processor hundreds of times a
 second and keeps it 90 % busy at an idle desktop. Only a restart of IRIX turns it off, so the golden is saved on a machine where
@@ -37,7 +38,8 @@ no program has run since the start.
 public IRIX 6.5.30 disk image for the IP35 family with games, changed once by `scripts/fuel/guest`. `make-disk.sh` unpacks it.
 `guest-setup.sh` lets IRIX number the ports again (the image was installed on a Tezro, and X found no mouse), logs `demos` in,
 switches off services, stops the screen saver, removes the games whose data is not freely distributed and puts six programs on
-the desktop. The image itself is not in this repo.
+the desktop. `retronet-bake.sh` and `icq-bake.sh` then add the network, Mozilla's settings, the print queue and Gaim. The image
+itself is not in this repo: it holds the station's ICQ password.
 
 The disk is raw, not a CHD: a snapshot carries the overlay of a raw disk, but not that of a CHD.
 
@@ -47,7 +49,8 @@ As on [`o2`](o2.md): a snapshot names the host architecture and the binary, so i
 binary. Start the launcher in a sandbox with `IRIS_STATE=` and `IRIS_STATE_RW=1`, wait for the desktop and for the recompiler to
 finish, answer OpenOffice's registration question once (Never register) and quit it. Then restart IRIX (`su root -c "sync; /etc/init 6"`): the
 answer stays on the overlay, the fast timer does not. At the new desktop wait until the machine takes under 30 % of a core, park the
-pointer and send `SAVEST golden`. `state/jit` keeps the recompiled code between runs: open each program once with the store writable.
+pointer and send `SAVEST golden`. For the last save the station's tap is down, so that Gaim signs in after each reset
+([`STATION-fuel.md`](../lab/retronet/STATION-fuel.md)). `state/jit` keeps the recompiled code between runs: open each program once with the store writable.
 
 ## Measured on labhost, 2026-12-27
 

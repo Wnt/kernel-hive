@@ -20,6 +20,8 @@
 #     anything of the old one is touched. A failed run DELETES NOTHING, and says so.
 #   * Write-ahead journal at <stationdir>/.checkpoint-guard.json, so a process killed
 #     anywhere leaves a state `resume` can finish or `rollback` can undo.
+#   * Refuses while a visitor is on the station, or left within ten minutes (kh-viewers);
+#     a sandbox clone is told by its path.
 #   * Holds the wake lease so idle-pause cannot re-freeze the guest mid-capture.
 #   RESIDUAL WINDOW, honestly: QEMU has no snapshot rename, so promoting to the label
 #   `golden` is necessarily delvm-then-savevm. The guard cannot remove that window; it
@@ -384,6 +386,7 @@ cpg_recapture() {
     _cpg_err "no QMP socket at $ST_QMP — the station must be running for its live state to be captured"
     return 3
   fi
+  _cpg_nobody_here || return $?
   _cpg_have_label "$CPG_LABEL" ||
     _cpg_log "NOTE: no existing '$CPG_LABEL' label — this is a FIRST capture, nothing to retire"
 
@@ -392,6 +395,11 @@ cpg_recapture() {
   CPG_BACKUPS=""
   cpg_journal_write "backup"
   cpg_backup || return $?
+  # The backup of a large disk takes minutes: somebody may have come in meanwhile.
+  _cpg_nobody_here || {
+    cpg_journal_write "refused"
+    return 6
+  }
   # "capturing" until the staging label is PROVEN; only then "captured", the state
   # `resume` promotes from. A refused proof drops the unproven label and records
   # "refused", so neither `resume` nor a later run can promote it (win95, 2026-12-20).
@@ -439,6 +447,7 @@ cpg_resume() {
     _cpg_err "neither '$CPG_LABEL' nor '$CPG_STAGING_LABEL' is present: resume cannot rebuild a checkpoint from nothing. Use 'checkpoint-guard rollback $STATION'."
     return 4
   fi
+  _cpg_nobody_here || return $?
   trap '_cpg_lease_release' EXIT
   _cpg_lease_hold
   # Inherit the backup rows the recapture recorded: every cpg_journal_write below
@@ -507,6 +516,7 @@ cpg_rollback() {
     _cpg_err "the station's QEMU (pid $(cat "$ST_PID")) is still alive. REFUSING to swap a disk under a running guest."
     return 4
   fi
+  _cpg_nobody_here || return $?
   while IFS='|' read -r disk bak sha; do
     [ -n "$disk" ] || continue
     _cpg_log "restoring $bak -> $disk"

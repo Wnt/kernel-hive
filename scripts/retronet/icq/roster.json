@@ -314,7 +314,7 @@
       "nick": "fuel",
       "client": "gaim064",
       "ssiContacts": "bot",
-      "onboarded": false
+      "onboarded": true
     }
   ]
 }
