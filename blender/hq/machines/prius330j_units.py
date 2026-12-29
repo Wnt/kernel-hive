@@ -98,12 +98,12 @@ def cdrom(m, arts):
 
 def bracket(m, arts):
     """Sheet between the two drives, with two round holes as on the sister."""
-    ob = b("bracket", -19.3, -18.7, 33, 182, 154, 293, m["zinc"])
+    ob = b("bracket", -19.3, -18.7, 33, 130, 154, 293, m["zinc"])
     geo.cut(ob, [geo.cylinder("c", 6, -30, 0, "x", None, q, 20) for q in ((52, 162.5), (76, 162.5))], m["zinc"])
     return [
         ob,
-        b("bracketlip", -36.0, -18.7, 33, 182, 154, 154.6, m["zinc"]),
-        b("bracketlip", -36.0, -18.7, 33, 150, 292.4, 293, m["zinc"]),
+        b("bracketlip", -36.0, -18.7, 33, 126, 154, 154.6, m["zinc"]),
+        b("bracketlip", -36.0, -18.7, 33, 130, 292.4, 293, m["zinc"]),
     ]
 
 
@@ -145,7 +145,7 @@ def supply(m, arts):
     k.face("warning", x0 - 0.06, 259, 275, 32, 108)
     k.face("l:psu", x0 - 0.06, 256, 210, 76, 62)
     k.at(x0 - 0.1, 211, 172).box(0.9, 14, 50, "wblack", floor=True)
-    k.at(-14, y0 - 0.5, 176).box(18, 1.2, 26, "wblack", floor=True)
+    k.at(-12, y0 - 0.5, 157.5).box(18, 1.2, 46, "wblack", floor=True)
     return [*out, k.make("bits_psu", m["inside"])]
 
 
