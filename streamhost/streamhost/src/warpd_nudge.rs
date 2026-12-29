@@ -29,21 +29,19 @@ pub(crate) fn enabled(value: Option<&str>) -> bool {
     }
 }
 
-/// The mask of held buttons after this edge.
-fn after(mask: u8, btn: u32, down: bool) -> u8 {
+/// One button of the mask went down or up.
+fn edge(mask: &AtomicU8, btn: u32, down: bool) {
     let bit = 1u8.checked_shl(btn).unwrap_or(0);
     if down {
-        mask | bit
+        mask.fetch_or(bit, Ordering::Relaxed);
     } else {
-        mask & !bit
+        mask.fetch_and(!bit, Ordering::Relaxed);
     }
 }
 
 /// QEMU's mouse was told about a button.
 pub(crate) fn note_button(btn: u32, down: bool) {
-    let _ = DOWN.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |m| {
-        Some(after(m, btn, down))
-    });
+    edge(&DOWN, btn, down);
 }
 
 /// The agent was sent `lines`.
@@ -78,10 +76,14 @@ mod tests {
 
     #[test]
     fn a_button_is_held_until_its_own_release() {
-        let m = after(after(0, 0, true), 2, true);
-        assert_eq!(after(m, 0, false), 1 << 2);
-        assert_eq!(after(after(m, 0, false), 2, false), 0);
-        assert_eq!(after(0, 40, true), 0);
+        let m = AtomicU8::new(0);
+        edge(&m, 0, true);
+        edge(&m, 2, true);
+        edge(&m, 0, false);
+        assert_eq!(m.load(Ordering::Relaxed), 1 << 2);
+        edge(&m, 2, false);
+        edge(&m, 40, true);
+        assert_eq!(m.load(Ordering::Relaxed), 0);
     }
 
     #[test]
