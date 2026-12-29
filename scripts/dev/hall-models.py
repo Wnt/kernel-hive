@@ -11,7 +11,7 @@ open files always come from the folder together. --hold <model> keeps one as the
 published hall has it, for a model that has to wait for its light or a check.
 
 --publish checks the models, packs and pushes the hall, commits release.json, pushes
-main through its gate, deploys the page and keeps the two newest halls on the server.
+main through its gate, deploys the page and removes halls older than KEEP_DAYS from the server.
 It needs a clean checkout.
 """
 
@@ -32,6 +32,7 @@ FLOOR = RELEASE.with_name("floor.json")  # where one can walk: packed with the r
 BUILD = REPO / "build/hall"
 WEBROOT = "/data/vms/streamhost/serve/webroot/hall"
 SETTLED = 60  # seconds without a change: nobody is writing to the folder
+KEEP_DAYS = 3  # a page may stand open that long; a hall takes 1.1 GB
 
 
 def run(*command, **how):
@@ -198,10 +199,11 @@ def publish(site, batch, ssh, trailers):
     run("nice", "-n19", REPO / "scripts/dev/box-deploy.sh", "--apply", stdout=subprocess.DEVNULL)
     run("nice", "-n19", "npm", "--prefix", "spa", "run", "build", stdout=subprocess.DEVNULL)
     run("nice", "-n19", REPO / "scripts/serve-https-spa.sh", "deploy", stdout=subprocess.DEVNULL)
-    # A page that was open before the deploy still has the last hall.
+    # A page that was open before the deploy still has the hall it was made for.
     run(
         *shlex.split(ssh),
-        f"cd {WEBROOT} && find . -mindepth 1 -maxdepth 1 ! -name {old} ! -name {new} -exec rm -rf {{}} +",
+        f"cd {WEBROOT} && find . -mindepth 1 -maxdepth 1 ! -name {old} ! -name {new}"
+        f" -mmin +{KEEP_DAYS * 24 * 60} -exec rm -rf {{}} +",
     )
     for folder in BUILD.iterdir():
         if folder.name not in (old, new):

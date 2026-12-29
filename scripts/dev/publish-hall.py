@@ -9,7 +9,8 @@ They are too big for git. pack writes build/hall/<version>/ (which `npm run dev`
 serves too) and spa/src/museum/hall/release.json: the version, and the size and
 sha256 of every file. The version is a digest of those sums, so a published
 folder never changes and browsers may keep it for good. Older versions stay on
-the server until somebody removes them, so an open page keeps working. pack also
+the server so that an open page keeps working: leave them there for at least three
+days (1.1 GB each); scripts/dev/hall-models.py removes the older ones. pack also
 draws floor.json, where a visitor can walk (blender/halls/floor.mjs): commit both.
 
 push is safe to repeat. Run it BEFORE the SPA deploy that carries the new

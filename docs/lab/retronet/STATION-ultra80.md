@@ -66,7 +66,8 @@ ping afterwards, 2 of 2 with `cont` and 2 of 2 with `loadvm golden`. (The Cube's
   the first when there is no default route, and it would learn one from any neighbour.
 - Closed: ftp, telnet, smtp, finger, rexec, rlogin, rsh, printer, fs, dtspc, and XDMCP. inetd keeps `rpc.cmsd` (Calendar) and `rpc.rstatd`: without the
   second the front panel's performance meter opens a warning window at login.
-- Open: `111` (rpcbind), `6000` (X, answers "Client is not authorized to connect to Server"), and `lockd`/`statd` on `4045` or a high port.
+- Open: `111` (rpcbind), `6000` (X, answers "Client is not authorized to connect to Server"), and `lockd`/`statd` on `4045` or a high port;
+  `7788`, the [exec channel](../EXEC-CHANNEL-SPEC.md), for labhost alone.
 - Between stations: `rn-tapnet.sh` lets the port talk to the gateway and the printer only. That filter has not run yet: the bench has no `nft`.
 
 Not measured yet: the same on labhost, with `10.99.0.1:22` and `:8443`, the home network and `1.1.1.1`, also with a default route added by root.

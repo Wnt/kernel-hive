@@ -64,6 +64,9 @@ The retronet and nothing else: `10.99.0.205` on the on-board `hme0`, through the
 up, and the traps: [`STATION-ultra80.md`](../lab/retronet/STATION-ultra80.md). Root has no password, so nothing in the guest takes a login over the
 network: inetd keeps only `rpc.cmsd` (the calendar) and `rpc.rstatd` (the front panel's meter), the login screen answers no XDMCP, and the X server accepts local programs only.
 
+`labctl exec ultra80 "<cmd>"` is a root `/bin/sh` behind the guest's inetd, [`sh_tcp`](../lab/EXEC-CHANNEL-SPEC.md). After a new checkpoint without it:
+`scripts/build-guests/unix-exec/enable-exec.py ultra80` on labhost, then recapture.
+
 ## Measured on labhost, 27 December 2026
 
 The hidden station with its daemon, driven by `scripts/dev/station-drive.py`, host load about 6:

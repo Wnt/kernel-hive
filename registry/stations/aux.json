@@ -46,12 +46,12 @@
       "warpd_addr": null,
       "ssh_port": null,
       "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_sh",
+      "exec_user": "root",
       "exec_key": null,
       "console": "fb",
       "udp_port": 54145,
-      "notes": "No exec channel yet: A/UX runs no getty on the serial line (-serial unix:$D/serial.sock is wired for it). Framebuffer + adb_pointer.py against a CLONE; the CommandShell in the checkpoint scene is the keyboard proof."
+      "notes": "exec = serial_sh: init keeps /etc/kh-serial, a root /bin/sh, on the modem port, whose host end is serial.sock in the station directory (scripts/build-guests/aux/enable-exec.sh). Framebuffer + adb_pointer.py against a CLONE; the CommandShell in the checkpoint scene is the keyboard proof."
     }
   },
   "render": {
