@@ -417,6 +417,17 @@ Both remaining items landed the same day: commit `25e27b3` shipped
 `pointerRel: true` for qnx/freedos/msdoswin1 and the browser drag-test verified
 1:1 live (2026-07-14).
 
+## labctl exec
+
+`exec_kind` `sh_tcp`: an inetd with one line (`/etc/kh-inetd.conf`) starts `/etc/kh-exec` on port 7788,
+and the launcher forwards 127.0.0.1:17701 to it. `scripts/build-guests/qnx/enable-exec.sh` installs it
+through a Terminal in the live station; recapture after it.
+
+- The guest is a LiveCD, so all of it is in RAM and lives in the checkpoint only. After a cold bake
+  (`golden-bake.sh`), run `enable-exec.sh` again before the recapture.
+- `/usr` is on the CD and read-only: files go to `/etc`.
+- inetd stops a service that is started more than 40 times a minute; `nowait.1000` raises that.
+
 ## 2026-07-15 — Cirrus/1024 upgrade and absolute-pointer go/no-go
 
 This section is the current production state and supersedes the older 640x480,

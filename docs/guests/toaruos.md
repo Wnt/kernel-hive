@@ -42,6 +42,19 @@ host CPU, 1 GiB RAM, 2 vCPUs, `std` VGA, AC97, and USB tablet. Its display and
 audio backends are headless substitutes. VNC uses a namespaced Unix socket, so
 verification does not reserve or collide on a TCP port.
 
+## labctl exec
+
+`exec_kind` `serial_sh`. The builder puts two files of `assets/toaruos/exec/` into the ramdisk:
+`/etc/startup.d/60_exec.sh` starts `/etc/kh-serial.krk` before the desktop, and that program answers on
+COM1, which the launcher makes `serial.sock` in the station directory. The guest starts cold at every
+reset, so nothing is captured: a rebuilt `image.iso` is the installation. The channel answers a few
+seconds after the start.
+
+- `esh` has no `eval`, no subshell and no `>&2`. `kh-serial.krk`, in the guest's own Kuroko, therefore
+  answers the lines of `serialsh.py` itself and gives the command to `esh -c`, or to `esh` as a script
+  when it has more than one line.
+- Commands are `esh`: `if ... then ... else ...` on one line, no `for`, no `expr`. An `&` ends the line.
+
 ## Restart reset proof
 
 A separate launcher-equivalent trial boot captured the ready first tutorial
