@@ -1,5 +1,9 @@
 # Candidate: HP-UX with HP VUE
 
+> **Status 2026-12-29: LIVE as station `hpuxvue`.** Current facts are in
+> [`docs/guests/hpuxvue.md`](../../guests/hpuxvue.md). What follows is the research
+> from before it was built, and its own status lines are from that time.
+
 **Target: HP-UX 10.20 on `qemu-system-hppa`, running HP VUE.** Tier 1, direct
 framebuffer capture, no ROM. Fallback if VUE turns out to be unreachable on
 10.20: HP-UX 9.x on a Series 300 under MAME (Tier 3, needs a ROM set).

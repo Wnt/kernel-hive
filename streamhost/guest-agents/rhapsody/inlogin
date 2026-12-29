@@ -1,0 +1,4 @@
+#!/bin/sh
+# inlogin <cmd>...: run a program in the session of the logged-in user, from the serial shell
+P=`ps -ax | grep 'Workspace -Logi[n]' | awk '{print $1}'`
+exec /usr/local/bin/insession $P "$@"

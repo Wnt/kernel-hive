@@ -1,10 +1,14 @@
 # Candidate notes — 90s graphical desktops that bring something different
 
+> **The living list is on GitHub: the [`wishlist` label](https://github.com/Wnt/kernel-hive/issues?q=is%3Aissue+is%3Aopen+label%3Awishlist).** One
+> ticket per system or machine that the museum lacks. Status here is from
+> 2026-12-29: only UnixWare/SCO is still open.
+
 Five short notes, written 2026-08-30 from an operator survey of the Virtual OS
 Museum catalog (1703 installations, 922 families) cross-referenced against the
 then-74-entry registry lineup (now 92) and the open issues on the predecessor repo
-`Wnt/osgallery`. These are **candidates, not commitments** — no media has been
-fetched and no recipe has been run for any of them.
+`Wnt/osgallery`. They were **candidates, not commitments**. Four of the five
+have been built since.
 
 **Why these five.** 1991–2001 is already the densest era in the lineup
 (`newsos` `aux` `irix` `indyr4400` `win311` `solaris` `sunos414` `nextstep`
@@ -42,7 +46,11 @@ name and lineage.
   2.0 is the historically significant one; Breadbox 4.1.4 is the one still
   maintained and the easiest to source.
 
-## 2. Magic Cap 3.1 (1994, General Magic) — *highest novelty, highest risk*
+## 2. Magic Cap 3.1 (1994, General Magic) — **BUILT**
+
+> **This one is done, twice.** `magiccap` runs Magic Cap for Windows, and
+> `datarover` runs Magic Cap 3.1 on an emulated DataRover 840. The note below is
+> the original recon record.
 
 The single most different graphical environment that actually shipped in the
 decade: no windows at all, but a spatial metaphor of rooms, hallways and a
@@ -57,7 +65,10 @@ best-known "the future that didn't happen" artifact of the era.
   before scheduling any build work.
 - **If it works**, it is the highest museum-value addition on this list.
 
-## 3. FM Towns OS / Towns System Software 2.1 (1994)
+## 3. FM Towns OS / Towns System Software 2.1 (1994) — **BUILT**
+
+> **This one is done.** Station `fmtowns` runs Towns OS V2.1 L51, on MAME and not
+> on Tsugaru. The note below is the original recon record.
 
 Fujitsu's CD-multimedia GUI for the FM TOWNS — a colourful, mouse-driven
 Japanese desktop with no visual debt to Windows or the Mac. Pairs with the
@@ -103,7 +114,7 @@ and almost never seen running. The "wait, that existed?" tile.
 - Note this is **OPEN LOOK**, not Motif — genuinely a different desktop from
   the CDE/VUE stations, despite also being a commercial Unix.
 
-## 5. UnixWare 2.03 / SCO OpenServer 5.0.7 (1995) — *cheap, low novelty*
+## 5. UnixWare 2.03 / SCO OpenServer 5.0.7 (1995) — *cheap, low novelty* — open, [#90](https://github.com/Wnt/kernel-hive/issues/90)
 
 The "commercial x86 Unix that lost to Linux" story, which the lineup does not
 currently tell. Native x86 KVM, no bridge, and UnixWare has an official free
@@ -117,17 +128,17 @@ currently tell. Native x86 KVM, no bridge, and UnixWare has an official free
 
 ## Also considered, not recommended now
 
-- **DESQview/X 2.1** (1992) — a DOS multitasker hosting X11 clients, a
+- **DESQview/X 2.1** (1992), [#91](https://github.com/Wnt/kernel-hive/issues/91) — a DOS multitasker hosting X11 clients, a
   genuinely strange hybrid, and a trivial x86 install. VOM has it on MS-DOS
   6.22. The best of the runners-up; deferred only because PC/GEOS covers the
   "DOS-hosted GUI" slot more strikingly.
-- **X68000 Ko-Window** (VOM backend `xm6`) — redundant with FM Towns if only
+- **X68000 Ko-Window** (VOM backend `xm6`), [#92](https://github.com/Wnt/kernel-hive/issues/92) — redundant with FM Towns if only
   one Japanese addition is wanted.
 - **QNX 4.25 Photon** (1996), including the famous 1.44 MB demo floppy —
   largely covered by the existing `qnx` station (QNX 6.5 Photon).
-- **Atari System V 1.0**, **Interactive System V/386**, **Windows CE HPC**,
-  **Newton OS 2.1** — all in VOM, all either too close to an existing station
-  or not a desktop.
+- **Atari System V** is live as `ataritt`. **Windows CE HPC** is
+  [#106](https://github.com/Wnt/kernel-hive/issues/106) and **Newton OS 2.1** [#86](https://github.com/Wnt/kernel-hive/issues/86). **Interactive System V/386** was left
+  out as too close to `xenix`.
 
 ## Two corrections this survey turned up (both closed)
 

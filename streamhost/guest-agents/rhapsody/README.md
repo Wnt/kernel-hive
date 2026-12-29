@@ -1,0 +1,17 @@
+# Inside the rhapsody station
+
+What the museum added to Rhapsody DR2 for Intel. The station is described in
+[`docs/guests/rhapsody.md`](../../../docs/guests/rhapsody.md).
+
+| Here | In the guest | What it is |
+|---|---|---|
+| `kh-serial.c` | `/usr/local/bin/kh-serial`, started by init for `ttyda` in `/etc/ttys` | the root shell on COM1 for `labctl exec` |
+| `insession.c`, `gopen`, `inlogin`, `gkill` | `/usr/local/bin` | from that shell: open a program on the visitor's desktop, run a command in the visitor's session, end a program |
+| `sndplay.m` | `/usr/local/bin/sndplay` | plays sound files through the SoundKit |
+| `2650_Disks` | `/etc/startup/2650_Disks` | checks and mounts the two SCSI disks |
+| `bochsfb/` | `/private/Drivers/i386/BochsFB.config` | display driver for QEMU's standard VGA card, up to 1600x1200 in 32 bits; `mk.sh` builds and installs it |
+| `desktop/` | `/Local/Library/Backgrounds/Rhapsody.tiff`, `Default.WSShelf` of `Viewer.app` | the background picture (`backdrop.py` in Blender, `glow.py`, `to_tiff.py`) and where the icons stand |
+| `hivecut/` | `/Local/Applications/HiveCut.app` | the video editor |
+
+`ptraddr.py <station dir>` runs on the server: it finds the address of the guest's pointer for
+`kh-ramabs` after a new golden, in about half a minute.

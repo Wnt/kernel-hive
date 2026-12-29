@@ -808,8 +808,7 @@ emit star \
 
 # daybreak (VMID 239) — Dwarf/Draco (Java, OpenJDK 17) -> Xerox 6085 "Daybreak"
 #   -> ViewPoint 2.0.5, logged in. ssh 5849. Silent exhibit (no Xerox sound
-#   hardware in Dwarf). Fixture stanza pins SH_IDLE_PAUSE_SECS=0 (never
-#   QMP-freeze the kiosk out from under the watcher) and a 400 ms key hold.
+#   hardware in Dwarf). Fixture stanza pins a 400 ms key hold.
 emit daybreak \
   --tile daybreak --vmid 239 --udp 54139 --pointer abs --cursor-scale 1.0 \
   --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 60 --launcher-file \
@@ -929,24 +928,14 @@ emit aux \
   --launcher-file "$T/aux/qemu-streamhost.sh" --env-append-file \
   "$T/aux/station.env.fixture"
 
-# rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):
-#   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from
-#   /opt/qemu-museum-14 (kernel-hive fork + i8259 lenient-cascade patch, without
-#   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). KVM,
-#   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip
-#   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the
-#   daemon resumes); the checkpoint restores with OmniWeb 3.0 open on the
-#   corpus web.
-#   POINTER: absolute with no absolute device and no control loop — `-device
-#   kh-ramabs` writes the commanded pixel into Rhapsody's OWN pointer coordinate
-#   in guest RAM and publishes it with one 2-unit PS/2 nudge, so the hotspot is
-#   never in the path and the device set is unchanged (no golden recapture). The
-#   address is bound to the golden; kh-ramabs verifies it at connect and refuses
-#   every write otherwise. Needs the station binary rebuilt with qemu-patch 0007
-#   INSTALLED BEFORE this launcher.
+# rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998), shown as an
+#   Intergraph TDZ 2000. qemu-system-i386 from /opt/qemu-museum-15 under KVM, pentium2, 160 MB,
+#   1600x1200x32 with the museum's own display driver, Sound Blaster 16, tulip on the retronet,
+#   a 2 GB IDE disk, two 9 GB SCSI disks and a Jaz. loadvm golden -S over all four images.
+#   POINTER: absolute by kh-ramabs, whose address belongs to the golden.
 emit rhapsody \
   --tile rhapsody --vmid 146 --udp 54146 --pointer abs --input-backend \
-  ramabs --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio off \
+  ramabs --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio on \
   --fps 30 --launcher-file "$T/rhapsody/qemu-streamhost.sh" \
   --env-append-file "$T/rhapsody/station.env.fixture"
 

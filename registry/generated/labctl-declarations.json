@@ -2063,14 +2063,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": "serial_getty",
+      "exec_kind": "serial_sh",
       "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54146,
-      "notes": "labctl exec over a getty on COM1 (serial.sock; exec_kind serial_getty, user root, password in the gitignored <dir>/serial-exec.passwd). No network exec. Pointer is ABSOLUTE via the kh-ramabs control object on <dir>/ptr.sock: the commanded pixel is written into the guest's own pointer coordinate and published with one small PS/2 nudge. SINGLE INJECTOR - while that socket is connected nothing else may push motion or button edges at this mouse. loadvm golden."
+      "notes": "labctl exec is a root /bin/sh on COM1 (serial.sock; exec_kind serial_sh), kept by the guest's kh-serial (streamhost/guest-agents/rhapsody/kh-serial.c). No network exec. Programs in the visitor's session: gopen and inlogin of the same directory. Pointer is ABSOLUTE via kh-ramabs on <dir>/ptr.sock. SINGLE INJECTOR - while that socket is connected nothing else may push motion or button edges at this mouse. loadvm golden over four disks."
     },
     "riscos3": {
       "dir": "/data/vms/streamhost/stations/riscos3",

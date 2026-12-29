@@ -1,0 +1,14 @@
+"Title" = "Super VGA Linear Framebuffer Adapter";
+"Bus Type" = "PCI";
+"Family" = "Display";
+"Version" = "5.00";
+"Auto Detect IDs" = "0x11111234";
+"Instance" = "0";
+"Driver Name" = "BochsFB";
+"Server Name" = "BochsFB";
+"DMA Channels" = "";
+"IRQ Levels" = "";
+"I/O Ports" = "0x1ce-0x1d1";
+"Memory Maps" = "0xd0000000-0xd07fffff 0xa0000-0xbffff 0xc0000-0xcffff";
+"VGA Memory Maps" = "0xa0000-0xbffff 0xc0000-0xcffff";
+"Display Mode" = "Height: 1200 Width: 1600 Refresh: 60Hz ColorSpace: RGB:888/32";

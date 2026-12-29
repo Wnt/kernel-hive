@@ -82,6 +82,7 @@ describe('the lamps on a model', () => {
     expect(code).toEqual([13, 20, 27]); // the middle bars of the three noughts
     expect(isLit('power', { on: false, words: null })).toBe(false);
     expect(isLit('drive', { on: true, words: said([]) })).toBe(false);
+    expect([['hd'], ['jaz']].map((busy) => isLit('drive', { on: true, words: said(busy), model: 'jaz1gb' }))).toEqual([false, true]);
     expect(isLit('run', { on: true, words: { ...said([]), has: ['run'] } })).toBe(false); // the machine knows better
   });
 

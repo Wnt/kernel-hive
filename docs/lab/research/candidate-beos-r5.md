@@ -1,5 +1,9 @@
 # BeOS R5 (Professional Edition) — verified
 
+> **Status 2026-12-29: LIVE as station `beos`.** Current facts are in
+> [`docs/guests/beos.md`](../../guests/beos.md). What follows is the research
+> from before it was built, and its own status lines are from that time.
+
 **BeOS R5 5.0.3 on `qemu-system-x86_64 -accel tcg`, native VGA/VESA
 framebuffer.** Tier 2, no bridge, no ROM. The deliberate **BeOS↔Haiku
 pairing** with the `haiku` station already live in the gallery. Full guest

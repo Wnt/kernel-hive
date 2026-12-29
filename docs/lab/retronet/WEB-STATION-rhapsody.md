@@ -21,7 +21,7 @@ OPENSTEP-lineage system really keeps its network config**.
 | Guest IP | **STATIC `10.99.0.22/24`** in `/etc/iftab`. DNS `10.99.0.2` in NetInfo `/locations/resolver`. **No default gateway** — `ROUTER=-NO-` in `/etc/hostconfig` |
 | DHCP | **none, and none possible** — DR2 ships no DHCP client anywhere on the image. The `52:54:00:52:4e:16 -> 10.99.0.22` reservation in `RETRONET_DHCP_RESERVATIONS` exists **only to keep the address unique** on the plane |
 | Browsing | the gateway's **`:80` origin**, seamlessly: wildcard DNS resolves every name to `10.99.0.2` and `Host:` picks the corpus site. **No proxy configured** |
-| Pointer / exec | root getty on a **COM1 unix-socket serial chardev** (`labctl exec`), pointer is PS/2 through the daemon's abs->rel bridge — **neither rides this netdev**, which is why the slirp->tap swap was free |
+| Pointer / exec | root shell on a **COM1 unix-socket serial chardev** (`labctl exec`), pointer is PS/2 through the daemon's abs->rel bridge — **neither rides this netdev**, which is why the slirp->tap swap was free |
 | Launcher | `streamhost/stations/rhapsody/qemu-streamhost.sh` (TCG, `-cpu pentium2`, `-m 64`, `pc-i440fx-11.0`, `-vga cirrus`, `KH_I8259_LENIENT_CASCADE=1`, QEMU from `/opt/qemu-rhapsody`) |
 
 ## The NIC had to change: QEMU's eepro100 cannot feed Apple's driver
