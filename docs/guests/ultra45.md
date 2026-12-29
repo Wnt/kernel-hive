@@ -13,12 +13,30 @@ The Ultra 45 had one or two UltraSPARC IIIi at 1.6 GHz. The poster and the start
 - Solaris looks for its modules under the platform's name. `/platform/SUNW,A70` is a copy of `SUNW,Ultra-5_10`, `/usr/platform/SUNW,A70` a link to it,
   and Sun's own, for the real hardware, stand beside them as `SUNW,A70.orig`.
 
+**The screen is 1600x1000**, the shape of the wide display on the 3D model, set with `m64config -res 1600x1000x76 nocheck noconfirm -depth 24`.
+
 **A real Ultra 45 in QEMU** was looked at in December 2026: QEMU knows the UltraSPARC IIIi as a processor only, without its PCI bridges and without a
 machine, and no download of the Ultra 45's OpenBoot was found. It would not be faster either, as the processor stays emulated.
 
 ## Emulator
 
-`/opt/qemu-lemu-2`, the package of [ultra80.md](ultra80.md), with patch 0006 for the idle loop. 768 MB of memory.
+`/opt/qemu-museum-8`, the museum's common QEMU ([MUSEUM-QEMU.md](../lab/MUSEUM-QEMU.md)), with the firmware of `/opt/qemu-lemu-2`. 768 MB of memory.
+An older build does not take `nvramrc` with `-prom-env`, so it can restore the checkpoint but cannot make the name at a cold start.
+
+**Speed, December 2026.** SPARC64 has no KVM, so every instruction is translated. Solaris lost most of its time around the TLB: the guest has 64 entries,
+changes the context at each process switch and each window trap, and QEMU emptied its own table with each. Build 8 keeps the translations the guest has
+pushed out, in one bank per context, until the guest removes them, and looks up the next block of code without leaving the translated code.
+OpenBoot reads the TLB before it changes a mapping and rewrites only what it finds there, so a read of the TLB drops the kept ones. Host CPU seconds for the
+same work from the same checkpoint, single runs on a busy host:
+
+| Work in the guest | build 5 | build 8's patches |
+|---|---|---|
+| start 20 small programs | 6.5 | FORK |
+| `digest` of two libraries | 3.6 | 2.1 |
+| `find` over 6453 files | 5.4 | 2.3 |
+| a Perl loop | 8.2 | 3.7 |
+
+Solid fills and screen copies of the Rage Pro go a row at a time. 1500 random ones gave the same video memory in both builds.
 
 ## Disk
 
@@ -44,14 +62,18 @@ whole image was not checked. The disks are not in the repo and not ours to pass 
 
 ## Checkpoint
 
-Called `golden`, taken on an arm64 Mac with the station's device set and the same emulator source. The one before it was carried from the Mac to labhost, which works because
-`ati-rage-pro.romsize=16384` was set on both sides from the start (the trap is in v120.md).
+Called `golden`, taken on labhost on 29 December 2026 after a cold start with the name of the Ultra 45. A checkpoint from an arm64 Mac loads here too, because
+`ati-rage-pro.romsize=16384` is set on both sides (the trap is in v120.md).
 
 To take it again: start without `-loadvm`, log in as `root` with an empty password, wait for Mozilla, the `prstat` terminal and Gaim with HiveBot, drag
 Mozilla by its title bar to the right of the icons and click the title of the terminal, check that
-`/usr/openwin/bin/xset q` says "DPMS is disabled". Start Java once: `mozilla -remote "openURL(file:///usr/jdk/instances/jdk1.5.0/demo/applets/Clock/example1.html,new-window)"`,
-wait for the clock and close that window; `java_vm` stays. Then `sync`, close the extra terminal, click the empty desktop at 1120,480 (the arrow, where the
-checkpoints have always had it), wait half a minute, `savevm golden`.
+`/usr/openwin/bin/xset q` says "DPMS is disabled". Start Java once: `HOME=/ DISPLAY=:0 /usr/sfw/bin/mozilla -remote "openURL(file:///usr/jdk/instances/jdk1.5.0/demo/applets/Clock/example1.html,new-window)"`,
+wait for the clock and close that window; `java_vm` stays. Close HiveBot's conversation and click the empty desktop at 1120,600. Over the exec channel, let
+`arp -d` for `10.99.0.1` and `10.99.0.2` and a `sync` run a few seconds after the connection has closed, then `savevm golden`.
+
+**Gaim waits longer after each lost connection.** If it was cut off several times before the checkpoint, restart it first, or a restored machine takes
+minutes to sign in. It notices the lost connection at its next message, one a minute, 53 s into the first try. So: restore, wait 43 s, save again.
+The machine then signs in 23 s after a restore.
 
 **Why Java is already running:** on a slow host the first applet leaves its page empty while the Java machine starts. With the emulator held to a tenth of the
 time on a Mac, the *Spreadsheet* page was still empty after 60 s and complete after 90 s. No trial left it empty for good, so a slow start is
@@ -66,7 +88,8 @@ Screen Resolution, Lock Screen, the `printers:///` entry, and Mozilla's bookmark
 ## Network
 
 On the retronet at `10.99.0.206`, a fixed address without a default route: Mozilla opens the museum's web, Gaim has HiveBot on its list, and `lp`, Mozilla
-and StarOffice print on [`hpm477`](hpm477.md). Solaris' own IP Filter lets nothing in but ping, and telnet is off.
+and StarOffice print on [`hpm477`](hpm477.md). Solaris' own IP Filter lets nothing in but ping and, from the host alone, the exec channel; telnet is off.
+`labctl exec ultra45 '<command>'` runs it as root.
 How it is made, and how to take the checkpoint again: [`STATION-ultra45.md`](../lab/retronet/STATION-ultra45.md).
 
 ## Measured on labhost, 27 December 2026

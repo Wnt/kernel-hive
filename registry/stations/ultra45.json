@@ -27,7 +27,7 @@
     "actionMap": {
       "key": "ultra45",
       "value": {
-        "os": "Solaris 10 6/06 (LEMU sun4u, Sun Ultra 5/10)",
+        "os": "Solaris 10 6/06 (QEMU sun4u, Sun Ultra 5/10)",
         "win": "qemu",
         "mouse": "cde-desktop",
         "kbd": "term:gnome-terminal",
@@ -35,7 +35,7 @@
         "kbd_note": "no terminal has a shell prompt at the start: double-click Terminal on the desktop (67,785) and wait half a minute",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. Commands go through the exec channel (labctl exec)."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-8. Commands go through the exec channel (labctl exec)."
       }
     },
     "labctl": {
@@ -137,7 +137,7 @@
       "deviceSetId": "ultra45-lemu-sun4u-ragepro-1600x1000-rn",
       "launcher": "streamhost/stations/ultra45/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/ultra45/station.env.fixture",
-      "binary": "/opt/qemu-museum-5/bin/qemu-system-sparc64",
+      "binary": "/opt/qemu-museum-8/bin/qemu-system-sparc64",
       "machine": "sun4u",
       "accel": "tcg",
       "cpu": "TI UltraSparc IIi",
@@ -145,8 +145,9 @@
       "smp": 1,
       "vga": "ati",
       "deviceSetSummary": [
-        "/opt/qemu-museum-5/bin/qemu-system-sparc64",
+        "/opt/qemu-museum-8/bin/qemu-system-sparc64",
         "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 768",
+        "-prom-env nvramrc (names the root node SUNW,A70; counts at a cold start only)",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/ultra45/ultra45-base.qcow2) -device ide-hd",
         "-netdev tap,id=rn0,ifname=ultra45rn0 -net nic,model=sunhme,netdev=rn0,macaddr=<RN_ULTRA45_MAC> (the motherboard hme0, a guarded port on vmbr-rn)",
@@ -159,7 +160,7 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; romsize=16384 keeps the RAM block of the option ROM the same on a host with 16 KB pages"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-5",
+        "prefix": "/opt/qemu-museum-8",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
         "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
@@ -238,7 +239,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-5",
+    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-8",
     "driver": "sun4u"
   },
   "ui": "desktop",
