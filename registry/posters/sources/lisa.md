@@ -10,3 +10,5 @@ Numbers in brackets are those of the fact file's list.
 - Letter often takes about half a minute here, no Save, Set Aside: spa/src/museum/manuals/lisa.json [16], docs/guests/lisa.md [15]
 - Logan, about 2,700 Lisas, guards hired by Apple, Robert Cook's words, broken machines, the financial year, 34 dollars for every 100: The Herald Journal, 24 September 1989, https://web.archive.org/web/2020/https://tech-insider.org/mac/research/1989/0924.html [1]
 - Card, Apple's first computer with a mouse and windows: Computer History Museum [7]
+- ProFile, Apple's first hard disk, September 1981, 3,499 dollars, 5 MB, normally sold with the Lisa: https://en.wikipedia.org/wiki/Apple_ProFile
+- The emulated Lisa starts from a 5 MB ProFile: docs/guests/lisa.md
