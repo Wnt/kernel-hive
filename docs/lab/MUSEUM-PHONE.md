@@ -9,6 +9,7 @@ inside the box. Every line below was proven in both directions on a clone first.
 | the sockets' opener | `scripts/phone/door.py`: the only part with rights (see below) |
 | the fax modem a guest finds | `scripts/phone/modem.py` |
 | lines and numbers | `scripts/phone/exchange.json` |
+| the printer's line | `scripts/phone/unitline.py` |
 | a long page on its way | `scripts/phone/paging.py` |
 | the printer's fax memory | `scripts/phone/memory.py`; `farend.py`, the exchange's own fax end; `ecm.py`, error correction |
 | a call between two stations | `scripts/phone/patch.py` |
