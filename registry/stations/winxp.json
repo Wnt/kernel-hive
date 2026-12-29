@@ -135,7 +135,7 @@
       "deviceSetId": "winxp-current",
       "launcher": "streamhost/stations/winxp/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/winxp/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -159,7 +159,7 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

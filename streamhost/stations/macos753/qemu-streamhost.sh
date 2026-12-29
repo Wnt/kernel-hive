@@ -133,7 +133,7 @@ qemu-img snapshot -l "$D/macos753-golden.qcow2" 2>/dev/null | grep -qw golden &&
 # keeps a paused TCG station at ~0 cost.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup kh-emu-run macos753 -- /opt/qemu-museum-2/bin/qemu-system-m68k \
+nohup kh-emu-run macos753 -- /opt/qemu-museum-5/bin/qemu-system-m68k \
   -L /opt/qemu-m68k/share/qemu \
   -name streamhost-macos753 \
   -accel tcg -m 128 \

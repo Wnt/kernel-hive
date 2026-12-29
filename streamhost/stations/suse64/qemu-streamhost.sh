@@ -29,7 +29,7 @@ LOADVM=""
 qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 X_PORT=6080
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
-nohup kh-emu-run suse64 -- "${SUSE64_QEMU:-/opt/qemu-museum-2/bin/qemu-system-x86_64}" \
+nohup kh-emu-run suse64 -- "${SUSE64_QEMU:-/opt/qemu-museum-5/bin/qemu-system-x86_64}" \
   -L /opt/qemu-beos/share/qemu \
   -name streamhost-suse64 \
   -enable-kvm -m 256 -smp 1 \

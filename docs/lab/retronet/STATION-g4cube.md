@@ -57,14 +57,12 @@ Settings kept per host carry the Ethernet address in the file name, `localhost` 
 was in `~/Library/Preferences/ByHost/com.apple.screensaver.localhost.plist`; `setup.sh` copies it to the name of the card.
 Another MAC needs the copy again.
 
-## A long pause killed the card (fixed by 0024)
+## A long pause killed the card (fixed)
 
-Measured 2026-12-27 without the patch: with the machine paused, 20 broadcasts did no harm; after 3000 the guest received
-nothing once it ran again, also after a `loadvm` in the same process. Only a new QEMU process helped, and Fire went on
-showing *Online* meanwhile. With `streamhost/qemu-patches/0024` the same test passes on arm64 and amd64, with and without
-the `loadvm`, and checkpoints of the older binary still restore. **The station needs a binary with 0024**
-(`/opt/qemu-g4cube-24`, recipe `g4cube-24` of `scripts/provision/build-station-qemu.sh`). `xserve` runs `/opt/qemu-g4cube`,
-which does not have it.
+Measured 2026-12-27: with the machine paused, 20 broadcasts did no harm; after 3000 the guest received nothing once it ran
+again, also after a `loadvm` in the same process, and Fire went on showing *Online* meanwhile. The common QEMU has the fix
+(`streamhost/qemu-patches/0024`) since `/opt/qemu-museum-3`; `/opt/qemu-museum-2` lacks its half for the reset. The fault
+concerns every machine with a network card, not only this one.
 
 With a working card, a connection cut during a 20 s pause was noticed and signed in again 15 s after the resume. A message sent
 right after the resume was shown in the window but never arrived.

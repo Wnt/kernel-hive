@@ -2,15 +2,9 @@
 # Launch station 'g4cube' (slot 235): Power Mac G4 Cube with
 # Mac OS X 10.1 "Puma" (Apple, 2001) on QEMU mac99. Kill only by pidfile.
 #
-# BINARY: /opt/qemu-g4cube-24, the fork commit of /opt/qemu-ppc-fast plus
-# streamhost/qemu-patches 0013 and 0015-0020, plus what this station needs:
-#   0007      layout=point16be of kh-ramabs (a big-endian Point{int16 x,y})
-#   0022      the screamer sound chip of mac99, with vmstate, and the OpenBIOS
-#             that announces it (share/qemu/openbios-ppc)
-#   0023      floating point on the host: without it iTunes takes a whole core
-#   0024      sungem: the card no longer goes deaf when the paused guest's ring fills
-# /opt/qemu-g4cube is the same without 0024, and station xserve's.
-# The golden holds screamer device state: /opt/qemu-ppc-fast cannot restore it.
+# BINARY: the museum's common QEMU (docs/lab/MUSEUM-QEMU.md). The firmware stays
+# that of /opt/qemu-g4cube-24, because the golden holds the size of its ROM and
+# its OpenBIOS is the one that announces the screamer sound chip.
 #
 # via=cuda IS DELIBERATE, unlike macos9 and macosx: Mac OS X 10.1 takes its
 # keyboard and mouse from the ADB of the CUDA. With via=pmu neither usb-tablet
@@ -33,7 +27,8 @@
 # TCG: ppc guest on an x86 host. Warm system_reset is not trusted on mac99.
 set -e
 D=/data/vms/streamhost/stations/g4cube
-Q=/opt/qemu-g4cube-24
+Q=/opt/qemu-museum-5
+FW=/opt/qemu-g4cube-24/share/qemu
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
 rm -f "$D/qmp.sock" "$D/qemu.pid" "$D/ptr.sock"
@@ -45,7 +40,7 @@ LOADVM=""
 "$Q/bin/qemu-img" snapshot -l "$D/disk.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup kh-emu-run g4cube -- "$Q/bin/qemu-system-ppc" -L "$Q/share/qemu" \
+nohup kh-emu-run g4cube -- "$Q/bin/qemu-system-ppc" -L "$FW" \
   -name streamhost-g4cube \
   -accel tcg -m 512 \
   -machine mac99,via=cuda -cpu g4 \

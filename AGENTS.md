@@ -33,11 +33,11 @@ arbitrary. Do not re-expand this file; put the detail there.
    as a workaround in someone else's. The shared clone holds no uncommitted edits,
    ever — a hook refuses writes there. Operator's "use shared clone" lifts it
    (`touch .claude/shared-clone-ok`); "back to sandboxes" and `/clear` remove it.
-4. **Never experiment on a live station** — except in move-fast mode while the
-   operator follows along, and then `checkpoint-guard` (rule 6) still protects the
-   golden. Otherwise clone under `/data/vms/sandbox/`, keep
-   the SAME device set (`loadvm golden` requires it), namespace every dir, VMID,
-   socket and port.
+4. **Fixes and experiments run in an isolated clone, never on the station visitors see.**
+   The live station only receives a finished disk and state, when nobody is using it:
+   `kh-viewers <station>` says `free` (anything else, or no answer, is busy). Clone under
+   `/data/vms/sandbox/`, keep the SAME device set (`loadvm golden` requires it), namespace
+   every dir, VMID, socket and port.
 5. **Kill and mount through the guards** — `clone-guard`, `chroot-guard`. Never
    `pkill -f` from `ssh lab`: it matches your own ssh and kills your session.
    Resolve processes via `/proc/<pid>/exe`, never a cmdline grep.

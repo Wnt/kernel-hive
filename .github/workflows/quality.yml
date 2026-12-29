@@ -106,10 +106,10 @@ jobs:
 
       - name: Bash lint (shfmt + shellcheck)
         run: |
-          # shellcheck disable=SC2046  # intentional word-split of the file list
-          shfmt -d $(bash scripts/lint/shell-sources.sh)
-          # shellcheck disable=SC2046
-          shellcheck $(bash scripts/lint/shell-sources.sh)
+          # One path a line: a guest's app bundle has a space in its name.
+          mapfile -t files < <(bash scripts/lint/shell-sources.sh)
+          shfmt -d "${files[@]}"
+          shellcheck "${files[@]}"
 
       # ---- 2. cross-cutting file-size budget ----
       - name: File-size budget (strict)

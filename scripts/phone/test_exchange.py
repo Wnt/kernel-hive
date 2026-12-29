@@ -20,7 +20,7 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import door
 import exchange
-import patch
+from faxend import Fax, Page
 
 
 class FakeModem:
@@ -315,7 +315,8 @@ class Calls(unittest.TestCase):
         ]
         self.unit = FakeUnit()
         self.leased = []
-        self.ex = exchange.Exchange(self.unit, self.lines, self.leased.append)
+        self.memory = exchange.memory_lines({"station": "printer", "number": self.unit.number})
+        self.ex = exchange.Exchange(self.unit, self.memory + self.lines, self.leased.append)
         self.ex.up = True
         for ln in self.lines:
             self.addCleanup(lambda ln=ln: isinstance(ln.conn, socket.socket) and ln.conn.close())
@@ -325,7 +326,8 @@ class Calls(unittest.TestCase):
         a = self.lines[0]
         a.modem._dial("T5550150")
         self.ex.pump(a)
-        self.assertEqual(self.unit.sent, ["at=0 set answer busy", "at=1 ring 0 cng"])
+        self.assertIs(a.patch, self.memory[0].patch)
+        self.assertEqual((self.unit.sent, self.ex.owner), ([], None))
         self.ex.refresh_leases()
         self.assertEqual(sorted(self.leased), ["a", "printer"])
 
@@ -343,14 +345,38 @@ class Calls(unittest.TestCase):
         a, b = self.lines
         a.modem._dial("T5550150")
         self.ex.pump(a)
-        n = len(self.unit.sent)
         b.modem._dial("T5550150")
         self.ex.pump(b)
-        self.assertEqual((b.modem.out, len(self.unit.sent)), (["BUSY"], n))
+        self.assertEqual((b.modem.out, b.patch), (["BUSY"], None))
         b.modem._hangup()
         self.ex.pump(b)
-        self.assertEqual(len(self.unit.sent), n)
-        self.assertIs(self.ex.owner, a)
+        self.assertEqual((self.unit.sent, a.patch.over), ([], False))
+
+    def test_the_memory_calls_the_printer_while_it_takes_another_fax(self):
+        a, (taker, giver) = self.lines[0], self.memory
+        giver.modem.take(Fax([Page(b"", b"x")]))
+        a.modem._dial("T5550150")
+        self.ex.pump(a)
+        self.ex.poll_keepers()
+        self.assertIs(self.ex.owner, giver)
+        self.assertEqual(self.unit.sent, ["at=0 ring 0 cng"])
+        self.assertIsNotNone(taker.patch)
+
+    def test_our_own_end_is_no_try_of_a_fax(self):
+        fax = Fax([Page(b"", b"x")])
+        self.memory[1].modem.take(fax)
+        self.ex.poll_keepers()
+        self.ex.stopping = True
+        self.ex.lose_unit(OSError("the door is gone"))
+        self.assertEqual((fax.tries, fax.busy), (0, 0))
+
+    def test_a_full_memory_is_busy(self):
+        for _ in range(exchange.BOX):
+            self.memory[1].modem.take(Fax([Page(b"", b"x")]))
+        a = self.lines[0]
+        a.modem._dial("T5550150")
+        self.ex.pump(a)
+        self.assertEqual(a.modem.out, ["BUSY"])
 
     def test_an_unknown_number_goes_nowhere(self):
         a = self.lines[0]
@@ -392,144 +418,6 @@ class Calls(unittest.TestCase):
         self.assertEqual(self.lines[1].modem.events, ["state dialling -> ringback"])
         self.assertEqual(self.lines[0].modem.events, [])
         self.assertEqual(sorted(self.leased), ["b", "printer"])
-
-
-class DirectLine(unittest.TestCase):
-    """patch.py: one modem's commands are the other one's events."""
-
-    def setUp(self):
-        self.t = 0
-        self.a, self.b = FakeModem(), FakeModem()
-        self.a.now = 7  # the call goes on from the older of the two clocks
-        self.p = patch.Patch(self.a, self.b, clock=lambda: self.t)
-
-    def run_to(self, t):
-        self.t = t
-        self.p.advance()
-
-    def test_ring_and_answer(self):
-        self.p.command(self.a, "at=100 ring 0 cng")
-        self.run_to(50)
-        self.assertEqual(self.b.events, [])
-        self.run_to(100)
-        self.assertEqual(self.b.events, ["state dialling -> ringback"])
-        self.p.command(self.b, "at=200 set answer connect")
-        self.run_to(200)
-        self.assertEqual(self.a.events, ["answered in ringback"])
-
-    def test_frames_take_their_time(self):
-        self.p.command(self.a, "at=0 v21 ff1384")
-        self.run_to(1_000_000_000)
-        self.assertEqual(self.b.events, ["tx on v21 hdlc=1 cts=0"])
-        self.assertEqual(self.a.events, ["far v21 on end=1160000000"])
-        self.run_to(1_160_000_000)
-        self.assertEqual(self.b.events[1:], ["tx frame ff1384", "tx off v21"])
-        self.assertEqual(self.a.events[1:], ["far v21 off"])
-
-    def test_a_page_arrives_at_line_speed(self):
-        self.p.command(self.a, "at=0 hs v29-9600 " + "ab" * 1200)  # 0.25 s of training and 1 s of data
-        self.run_to(750_000_000)
-        self.assertAlmostEqual(len(self.b.got), 600, delta=2)
-        self.run_to(1_250_000_000)
-        self.assertEqual(bytes(self.b.got), b"\xab" * 1200)
-        self.assertEqual(self.b.events[-1], "tx off v29-9600")
-
-    def test_hanging_up_reaches_the_other_end(self):
-        self.p.command(self.b, "at=5 hangup")
-        self.run_to(5)
-        self.assertEqual((self.a.events, self.p.over), (["call cleared by the far end"], True))
-
-    def test_the_last_words_arrive_before_the_line_goes(self):
-        self.p.command(self.a, "at=0 v21 ff13fb")
-        self.p.command(self.a, "at=900000000 hangup")
-        self.run_to(2_000_000_000)
-        self.assertEqual(self.b.events[1:], ["tx frame ff13fb", "tx off v21", "call cleared by the far end"])
-
-
-class BigPage(unittest.TestCase):
-    """paging.py: a page is on the line while its machine still gives it."""
-
-    LINE = 1200  # bytes a second of V.29 at 9600
-
-    def setUp(self):
-        self.t = 0
-        self.a = exchange.museum_modem(FakeModem)(number="1")
-        self.b = FakeModem()
-        self.a.call = self.b.call = "up"
-        self.p = patch.Patch(self.a, self.b, clock=lambda: self.t)
-        self.start()
-
-    def start(self, **tx):
-        self.a.mode, self.a.wait = "data-tx", None
-        self.a.tx = {"kind": "ftm", "mod": "v29-9600", "short": False, "data": bytearray()} | tx
-
-    def run_for(self, seconds, give=None, rate=0):
-        """The two modems, 20 ms at a time, while the machine gives `rate` bytes a second."""
-        for _ in range(round(seconds / 0.02)):
-            self.t += 20_000_000
-            self.p.advance()
-            if give and not self.a.full():
-                n = round(rate * 0.02)
-                self.a._tx_data(bytes(give[:n]))
-                del give[:n]
-            for cmd in self.a.take_cmds():
-                self.p.command(self.a, cmd)
-
-    def end(self):
-        self.a._queue_tx()
-
-    def test_the_carrier_starts_long_before_the_page_is_here(self):
-        page = bytearray(b"\x21\x43\x65" * 20000)
-        self.run_for(2, page, 5000)
-        self.assertEqual(self.b.events, ["tx on v29-9600 hdlc=0 cts=" + self.b.events[0].split("=")[-1]])
-        self.assertGreater(len(self.b.got), 1000)
-
-    def test_the_far_end_hears_one_carrier_with_every_byte(self):
-        want = bytes(range(1, 256)) * 80
-        page = bytearray(want)
-        self.run_for(16, page, 11000)
-        self.assertEqual((page, self.a.done), (b"", []))
-        self.end()
-        self.run_for(6)
-        self.assertEqual(bytes(self.b.got), want)
-        self.assertEqual([e.split()[1] for e in self.b.events], ["on", "off"])
-        self.assertEqual(len(self.a.done), 1)
-        # Its OK comes within 0.3 s of the last byte.
-        self.assertAlmostEqual(self.a.done[0] / exchange.NS, len(want) / self.LINE, delta=1.0)
-
-    def test_the_machine_is_stopped_when_it_is_far_ahead(self):
-        page = bytearray(b"\x55" * 60000)
-        self.run_for(10, page, 11000)
-        given = 60000 - len(page)
-        self.assertLess(given, 10 * self.LINE + 8 * self.LINE)
-        self.assertGreaterEqual(given, len(self.b.got))
-
-    def test_a_slow_machine_is_waited_for_with_fill(self):
-        first, rest = bytearray(b"\x21\x43\x00" * 1500), bytearray(b"\x01\x21" * 1500)
-        self.run_for(8, first, 5000)
-        self.run_for(4, rest, 5000)
-        self.end()
-        self.run_for(6)
-        self.assertEqual([e.split()[1] for e in self.b.events], ["on", "off"])
-        self.assertEqual(bytes(self.b.got).replace(b"\x00", b""), b"\x21\x43" * 1500 + b"\x01\x21" * 1500)
-
-    def test_a_test_signal_and_hdlc_frames_are_taken_whole(self):
-        self.a._tx_data(bytes(2701))
-        self.assertIsNone(self.a._page)
-        self.a.is_hdlc = lambda data: ["a frame"]
-        self.start()
-        self.a._tx_data(b"\x7e" * 9000)
-        self.assertEqual((self.a._page, self.a.full()), (None, False))
-        self.end()
-        self.assertEqual(self.a._cmds, ["sent"])
-
-    def test_a_lost_call_ends_the_page_at_once(self):
-        self.run_for(3, bytearray(b"\x55" * 60000), 11000)
-        self.a.call = "lost"
-        self.assertFalse(self.a.full())  # the machine must get rid of the rest
-        self.a._tx_data(b"\x55" * 9000)
-        self.end()
-        self.assertEqual((self.a.out, self.a.mode, self.a._page), (["NO CARRIER"], "cmd", None))
 
 
 class StationToStation(unittest.TestCase):

@@ -115,6 +115,7 @@ class Fax:
     tries: int = 0
     busy: int = 0  # times the other end's line was busy
     again: float = 0.0
+    kept: float = 0.0  # when the exchange took it (memory.py), as time.time()
 
 
 class Receiver:
@@ -278,6 +279,14 @@ class Sender:
 
     def fast_off(self) -> None:
         pass
+
+    def not_yet(self) -> None:
+        """The far end is still at work with the page: its answer is not late."""
+        if self._since is not None:
+            self._since = self.clock()
+
+    def give_up(self) -> None:
+        self._goodbye()
 
     def _goodbye(self) -> None:
         self.over, self._next, self._since = True, [], None

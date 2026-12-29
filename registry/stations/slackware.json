@@ -52,13 +52,14 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
+      "exec_host": "10.99.0.31",
       "console": "fb",
       "udp_port": 54184,
-      "notes": "Pointer via x11warp on 10.99.0.31:0 (the guest X server over the retronet tap slackwarern0, MAC from local.env). Exec channel: telnet at 10.99.0.31:23 (telnet_unix_e wrapper) — wire exec_kind in a follow-up. Note: with no viewer the idle pause freezes the guest after 60 s and every TCP probe times out; hold a wake lease."
+      "notes": "Pointer via x11warp on 10.99.0.31:0 (the guest X server over the retronet tap slackwarern0, MAC from local.env). Exec: sh_tcp, a root /bin/sh behind the guest's own inetd at 10.99.0.31:7788 (scripts/build-guests/slackware/enable-exec.sh), dialled from labhost only. The older in.telnetd on :23 stays as the way in for that script. With no viewer the idle pause freezes the guest after 60 s and every TCP probe times out; labctl exec wakes it, a bare probe needs a wake lease."
     }
   },
   "render": {
@@ -144,7 +145,7 @@
       "deviceSetId": "slackware-i440fx-cirrus-1024x768x16-ne2kisa",
       "launcher": "streamhost/stations/slackware/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/slackware/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -169,7 +170,7 @@
         "-pidfile $BASE/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

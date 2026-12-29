@@ -67,7 +67,7 @@
 set -e
 D=/data/vms/streamhost/stations/hpuxvue
 A=/data/vms/streamhost/assets/hpuxvue
-QEMU=/opt/qemu-museum-2/bin/qemu-system-hppa
+QEMU=/opt/qemu-museum-5/bin/qemu-system-hppa
 DISK=$D/hpuxvue-golden.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

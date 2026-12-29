@@ -136,7 +136,7 @@
       "deviceSetId": "aux-q800-m68040-1152x870x8",
       "launcher": "streamhost/stations/aux/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/aux/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-m68k",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-m68k",
       "machine": "q800",
       "accel": "tcg",
       "cpu": "m68040",
@@ -144,7 +144,7 @@
       "smp": 1,
       "vga": "macfb",
       "deviceSetSummary": [
-        "/opt/qemu-museum-2/bin/qemu-system-m68k",
+        "/opt/qemu-museum-5/bin/qemu-system-m68k",
         "-name streamhost-aux",
         "-accel tcg -m 128",
         "-M q800,audiodev=snd0 -cpu m68040",

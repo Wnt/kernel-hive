@@ -291,6 +291,7 @@ export const OS_FAMILY: Record<string, Family> = {
   // family, so 'generic' only satisfies the every-tile coverage rule.
   hpm477: 'generic',
   beos: 'pc',
+  bebox: 'pc', // the same system in an early release, on a PC keyboard
   chokanji: 'pc', // 超漢字 / B-right/V (BTRON3) — menu-driven, Japanese-IME desktop; no PC chord set to profile
   newsos: 'generic', // NEWS-OS 4.1R: sxdm login + twm/xterm — no shell chord set to profile
   openvms: 'generic',
@@ -344,6 +345,9 @@ export const OS_FAMILY: Record<string, Family> = {
   ultra45: 'generic', // Solaris 10 with GNOME (Java Desktop System), not CDE
   ultra80: 'suncde', // Solaris 7 with CDE
   voyager: 'suncde', // Solaris 2.6 with CDE
+  drsnx: 'generic', // DRS/NX 7: the UNIX Desktop, not CDE
+  ataritt: 'generic', // Atari System V: Motif and xterm; TOS and its Help and Undo are not running
+  hp370: 'generic', // Windows/9000: a root shell, no chord set to profile
   c3700: 'suncde', // HP-UX 11i v2 with CDE
   p5550q: 'suncde', // AIX 5.3 with CDE
   hpuxvue: 'suncde', // HP VUE — the Motif desktop CDE was built from; the CDE chord set (F1 Help, edit chords) is VUE's too

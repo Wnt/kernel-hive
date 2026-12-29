@@ -30,7 +30,7 @@ RN_G5_MAC="${RN_G5_MAC:-02:00:00:00:00:d4}"
 LOADVM=""
 "$Q/bin/qemu-img" snapshot -l "$D/disk.qcow2" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden -S (or vanish on a cold boot)
-nohup kh-emu-run g5 -- "/opt/qemu-museum-2/bin/qemu-system-ppc64" -L "$Q/share/qemu" \
+nohup kh-emu-run g5 -- "/opt/qemu-museum-5/bin/qemu-system-ppc64" -L "$Q/share/qemu" \
   -global pci-ohci.x-eight-packet-state=on \
   -name streamhost-g5 \
   -accel tcg,thread=multi -m 1024 \

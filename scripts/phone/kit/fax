@@ -3,6 +3,20 @@
 # Opened from a menu it has a short greeting ready, so only a number is needed.
 . /etc/museumfax
 export HOME DISPLAY PATH
+# KDE's fax program sends with efax's own words: fax NAME=".." DEV=.. PAGE=.. send [-l] <number> <file>...
+# Its user has chosen the number already, so this calls it at once and opens no window.
+for a; do [ "$a" = send ] && SENDING=1; done
+if [ "$SENDING" ]; then
+  while [ "$1" != send ]; do shift; done; shift
+  R=204x196; [ "$1" = -l ] && { R=204x98; shift; }
+  T=$1; shift; N=`sed -n 's/^NAME: //p' /etc/efax-gtkrc`; L=/tmp/fax-send.$$; trap 'rm -f $L*' 0
+  gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=tiffg3 -r$R -sPAPERSIZE=letter -sOutputFile=$L.%03d "$@" </dev/null || exit 2
+  efax -vewi -d$DEV -x$LOCK -iZ '-iE0&D2S7=120' '-i&C0' -iM0 "-l$NUMBER" -o1 -c1,5,0,2,0,0,0,0 \
+    "-h    From $N ($NUMBER)   %d/%d" -t "$T" $L.??? 2>&1 || exit $? # KDE says that it failed
+  W=`T=$T awk -F"\`printf '\003'\`" '{ n = $2; gsub(/[^0-9]/, "", n); if (n == ENVIRON["T"]) print $1 }' $HOME/.efax-gtk_addressbook`
+  kdialog --title Fax --passivepopup "The fax to ${W:-$T} has arrived." 10 >/dev/null 2>&1 & # and nothing when it did not
+  exit 0
+fi
 G=$HOME/faxout/greeting.ps
 if [ -z "$SEND$1" ]; then
   T=`sed -n 's/^NAME: //p' /etc/efax-gtkrc`

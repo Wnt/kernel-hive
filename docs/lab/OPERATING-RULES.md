@@ -88,10 +88,18 @@ Clone under `/data/vms/sandbox/` (`wt.sh new` does this for you), keep the SAME
 device set (`loadvm golden` requires it), and namespace every dir, VMID, socket
 and port so concurrent agents cannot collide.
 
-**The exception is move-fast mode while the operator follows along**: agents then
-work directly on the live station so the operator can watch at `/os/<id>`. The
-golden stays protected: recapture only through `checkpoint-guard` (§7), and keep a
-one-move rollback for everything else you change.
+**There is no exception.** Until 28 December 2026 agents could work on the live
+station while the operator followed along. That day an agent typed into FreeBSD 4.11's
+terminal while the operator was drawing in it. The live station now only receives a
+finished disk and state, and only when nobody is using it.
+
+**`kh-viewers <station>` answers whether somebody is.** Its old version read the last
+session line of the journal; a browser had opened two connections and closed one, so it
+said `free` with the visitor still there. It now pairs every end with a start
+(`scripts/labctl.d/viewers.py`, shared with the fleet rollout), and says `BUSY` for a
+visitor who left less than ten minutes ago and for anything it cannot tell. Ask again
+right before each step that changes the live station, not once at the beginning.
+`checkpoint-guard` does not ask.
 
 **A guest is driven by strangers, so its network is contained.** A station
 launcher never gives its guest an open user-mode network: write `restrict=on` on
@@ -195,7 +203,7 @@ caused — it is a bidirectional ledger and a stale entry fails too.
 - TS/JS — `cd spa && npx eslint . --max-warnings=0 && npx knip` (+ `npm run build`)
 - Rust — `cd streamhost && cargo fmt --all --check && cargo clippy --all-targets -- -D warnings`
 - Python — `ruff check scripts && ruff format --check scripts`
-- Bash — `shfmt -d $(scripts/lint/shell-sources.sh) && shellcheck $(scripts/lint/shell-sources.sh)`
+- Bash — `mapfile -t files < <(bash scripts/lint/shell-sources.sh) && shfmt -d "${files[@]}" && shellcheck "${files[@]}"`
 - All — `node scripts/check-file-size.mjs --strict` and `make station-registry-check`
 
 Why the gate is shaped this way: [`AGENT-CI-EXIT-RULE.md`](AGENT-CI-EXIT-RULE.md).

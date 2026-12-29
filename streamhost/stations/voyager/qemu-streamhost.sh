@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Launch station 'voyager' (slot 244): Solaris 2.6 with CDE and HotJava. Kill only by pidfile.
 #
-# The emulator is /opt/qemu-museum-2, docs/lab/MUSEUM-QEMU.md. The firmware is still that of the
+# The emulator is /opt/qemu-museum-5, docs/lab/MUSEUM-QEMU.md. The firmware is still that of the
 # LEMU build the checkpoint was made with, /opt/qemu-lemu-sparc:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. It has a machine called Voyager: sun4m,
 # microSPARC II, OpenBIOS. SPARC has no KVM: TCG only. docs/guests/voyager.md
@@ -21,7 +21,7 @@
 set -e
 D=/data/vms/streamhost/stations/voyager
 L=/opt/qemu-lemu-sparc
-QEMU=/opt/qemu-museum-2/bin/qemu-system-sparc
+QEMU=/opt/qemu-museum-5/bin/qemu-system-sparc
 DISK=$D/disk.qcow2 # overlay on assets/voyager/voyager-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

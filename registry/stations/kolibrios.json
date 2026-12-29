@@ -139,7 +139,7 @@
       "deviceSetId": "kolibrios-current",
       "launcher": "streamhost/stations/kolibrios/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/kolibrios/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0",
       "accel": "kvm",
       "cpu": "host",
@@ -162,7 +162,7 @@
         "-pidfile \"$BASE/qemu.pid\""
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0",
         "accel": "kvm",
         "cpu": "host",

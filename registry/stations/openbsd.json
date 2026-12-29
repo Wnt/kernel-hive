@@ -134,7 +134,7 @@
       "deviceSetId": "openbsd-current",
       "launcher": "streamhost/stations/openbsd/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/openbsd/station.env.fixture",
-      "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
       "accel": "kvm",
       "cpu": "host",
       "memoryMB": 1024,

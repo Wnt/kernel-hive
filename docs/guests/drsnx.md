@@ -1,0 +1,45 @@
+# ICL DRS/NX 7 (`drsnx`)
+
+ICL's Unix System V Release 4.2 for its Intel servers, with ICL's own desktop. Slot 155, UDP 54155, TCG.
+
+## Emulator
+
+LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-4`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
+
+## Disk
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `assets/drsnx/drsnx-base.qcow2` | 292 159 488 | `8ead7b1f3a8a238aadde8b7ddf467b9ec062df0fc8ec94c1967347fb58818507` |
+| `stations/drsnx/disk.qcow2`, an overlay with the checkpoint | | changes in use |
+
+The installed disk of tenox.pdp-11.ru, which Jonni fetched by hand: that site and its mirrors refuse automatic downloads. Not in the repo and not ours to pass on.
+
+Changed on it:
+
+* The idle loop of the kernel spun. At `d00bd512` in memory `74 d3` became `74 07`, and `d00bd528` in the padding holds `f4 eb c9`: halt, then back into the loop. Two places on the disk. 100 % of a core became 6.5 %.
+* `/etc/hosts` has `10.99.0.1 gateway`, and `.olinitrc` of the user `owner` runs `xhost +gateway`. Without the name the X server hangs in a reverse lookup when the pointer connects.
+* `.olinitrc` also puts the wave of ICL's login screen, `/usr/X/lib/pixmaps/usl128.xpm`, on the desktop.
+
+## Checkpoint
+
+Log in as `owner`: the name, Enter, the password, Enter; Tab does not go to the password. Then as `owner`: `xtetris -geometry +20+300`, `oclock -geometry 140x140+850+570`, `xv -geometry +350+100 /usr/lib/X11/images/tallship.gif`. It was taken on the development Mac without a network back end of QEMU's own (`slirp`) in the machine: a checkpoint with one refuses to load where the station has a tap, and `netdev_del` does not remove it. The Mac ran the network in a second QEMU, joined over a UDP socket.
+
+## Network
+
+Address `10.99.0.47/24`, static, no default route, resolver `10.99.0.2`. Tap `drsnxrn0` on `vmbr-rn`, made and guarded by `rn-tapnet.sh up` from the launcher.
+The real MAC is box-local, `RN_DRSNX_MAC` in `registry/local.env`; it is in the checkpoint. The station is on the retronet for its
+commands only: no browser, ICQ client or print queue is in the checkpoint yet, so the registry names no plane. ICQ number 15500 is reserved for it.
+
+## Commands
+
+`labctl exec drsnx "<cmd>"` is a root `/bin/sh` behind the guest's inetd, [`sh_tcp`](../lab/EXEC-CHANNEL-SPEC.md), port 7788.
+
+## Things to know
+
+* The Adaptec card is left out of the machine: QEMU cannot save it.
+* The pointer is moved by the X server (`x11warp`), the buttons go through the PS/2 mouse.
+
+## Measured
+
+On the development Mac, 2026-12-29: restore into a new process, pointer 4 to 25 ms, idle 0.5 % of a core. On labhost with an earlier checkpoint: 14 to 23 ms, idle 4 %.

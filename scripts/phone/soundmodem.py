@@ -9,50 +9,26 @@ neither can be asked to wait for the other.
 
 So the exchange takes a fax from one side whole and then gives it to the other. It has two
 fax ends of its own (faxend.py). The near one talks to the machine in sound, in the
-machine's time; the far one is, to the exchange, a modem like the others (modem.py): it is
-told what the far end does (`line_event`, `unit_data`) and gives line commands (`take_cmds`).
+machine's time; the far one is farend.py's.
 For the machine it is also the central office: dial tone, touch tones, ringback, busy, and
 the bell (`bell(on)`, a line of the emulator's control socket).
 """
 
 from __future__ import annotations
 
-import functools
 import time
-import traceback
 
 import numpy as np
+from farend import FarEnd, guarded
 from faxend import ANY_FAX, Fax, Receiver, Sender
 from pump import LINE_RATE, V21, Listener, Speaker
 
-NS = 1_000_000_000
 CUSHION = 144  # samples sent ahead, 20 ms: the emulator waits for each word it lacks
-TURN_NS = 75_000_000
-MS = 1_000_000
-CED_AT_NS, CED_NS = 200 * MS, 3000 * MS  # T.30: a short silence, then the answer tone
 HOOK_S = 2.0  # no samples for so long: it hung up, and is not just an emulator held up
 DIALLED_S = 1.5  # after the last digit
 RING_ON_S, RING_S, RING_FOR_S = 2.0, 6.0, 60.0
 RINGBACK_S = 2.5
-ANSWER_S = 4.0  # the caller hears a ring first
-CALL_S = 90.0  # nobody picks up
-PRINTER_S = 25.0  # it draws the page before it answers
-AGAIN_S, TRIES = 20.0, 4
-BUSY_AGAIN_S, BUSY_TRIES = 50.0, 20  # a long fax ends in a quarter of an hour
 LEAD_FLAGS = 37  # T.30: a second of V.21 flags
-
-
-def guarded(method):
-    """What goes wrong in here ends this machine's call, not the exchange."""
-
-    @functools.wraps(method)
-    def call(self, *args):
-        try:
-            method(self, *args)
-        except Exception as e:
-            self._fault(e)
-
-    return call
 
 
 class Near:
@@ -80,51 +56,10 @@ class Near:
         pass  # the machine hangs up by itself
 
 
-class Far:
-    """The same in line commands."""
-
-    def __init__(self, line: SoundModem) -> None:
-        self.line = line
-
-    def frames(self, frames: list[bytes]) -> None:
-        self.line._say("v21 " + "/".join(f.hex() for f in frames))
-
-    def fast(self, mod: str, short: bool, data: bytes) -> None:
-        what = data.hex() if data.strip(b"\0") else f"zeros:{len(data)}"
-        self.line._say(f"hs {mod}{' short' if short and mod.startswith('v17') else ''} {what}")
-
-    def expect(self, mod: str, short: bool) -> None:
-        pass
-
-    def hangup(self) -> None:
-        self.line._cmd("hangup")
-        self.line._far_over()
-
-
-class SoundModem:
-    sound = True
-
+class SoundModem(FarEnd):
     def __init__(self, number: str = "", bell=lambda on: None, clock=time.monotonic) -> None:
-        self.number, self.bell, self.clock = number, bell, clock
-        self.dis = ANY_FAX  # what callers are told that the machine can do
-        self.log: list = []
-        self.rx_data: list = []
-        self.tx_data: list = []
-        self.s: dict = {}
-        self.unit_frames: list = []
-        self.unit_tx: dict | None = None  # the printer's carrier: exchange.py fetches a page's bytes
-        self.now = self.line_end = self.far_busy_until = 0
-        self.xoff_until = 0.0
-        self.mode, self.wait, self.tx, self.rings = "cmd", None, None, 0
-        # the far side
-        self.call: str | None = None  # dialling, ringing-in, up
-        self.dialled = ""
-        self.far: Receiver | Sender | None = None
-        self.outbox: list[Fax] = []
-        self._cmds: list[str] = []
-        self._since = 0.0
-        self._rang = 0  # when it began to ring, in the line's time
-        # the machine's side
+        super().__init__(number, clock)
+        self.bell = bell
         self.inbox: list[Fax] = []
         self.offhook = False
         self.near: Receiver | Sender | None = None
@@ -138,26 +73,12 @@ class SoundModem:
     def faxes(self) -> int:
         return len(self.inbox) + len(self.outbox)
 
-    def _note(self, what: str, **kw) -> None:
-        self.log.append({"t": self.now, "what": what, **kw})
-
-    def _cmd(self, text: str) -> None:
-        self._cmds.append(f"at={self.now} {text}")
-
-    def _say(self, text: str) -> None:
-        """A signal of ours, 75 ms after the last one on the line."""
-        self._cmds.append(f"at={max(self.now, self.line_end + TURN_NS)} {text}")
-
-    def take_cmds(self) -> list[str]:
-        out, self._cmds = self._cmds, []
-        return out
+    def waiting(self) -> int:
+        return len(self.inbox)
 
     def take_out(self) -> bytes:
         out, self._out = bytes(self._out), bytearray()
         return out
-
-    def reset_settings(self) -> None:
-        pass
 
     # -- the machine's receiver and bell -----------------------------------------------------------
     def near_s(self) -> float:
@@ -195,36 +116,17 @@ class SoundModem:
             near.fax.number = self._digits
             self.outbox.append(near.fax)
 
-    def _later(self, box: list[Fax], end: Receiver | Sender | None = None, busy: bool = False) -> None:
-        """The first fax of the box did not go through, or not all of it."""
-        fax = box[0]
-        if isinstance(end, Sender):
-            del fax.pages[: end.at]
-        if busy:
-            fax.busy, fax.again = fax.busy + 1, self.clock() + BUSY_AGAIN_S
-        else:
-            fax.tries, fax.again = fax.tries + 1, self.clock() + AGAIN_S
-        to = self.number if box is self.inbox else fax.number
-        self._note("not delivered", to=to, tries=fax.tries, busy=fax.busy)
-        if fax.tries >= TRIES or fax.busy >= BUSY_TRIES:
-            box.pop(0)
-            self._note("FAX DROPPED", to=to, pages=len(fax.pages))
+    def _keep(self, fax: Fax) -> None:
+        self.inbox.append(fax)
 
     def _fault(self, e: Exception) -> None:
-        self._note("FAULT", error=repr(e), where=traceback.format_exc().splitlines()[-3:-1])
-        near, far, call = self.near, self.far, self.call
-        self.near = self.far = self.call = self.unit_tx = None
-        self.unit_frames = []
+        super()._fault(e)
+        near, self.near = self.near, None
         self.offhook, self.broken = False, True
         self._out, self._odd = bytearray(), b""
-        self._cmds = []
-        if call:
-            self._cmd("hangup")
         self._stop_ringing()
         if isinstance(near, Sender) and self.inbox:
             self._later(self.inbox, near)
-        if (isinstance(far, Sender) or call == "dialling") and self.outbox:
-            self._later(self.outbox, far)
 
     def _set_bell(self, on: bool) -> None:
         if on != self._bell_on:
@@ -286,108 +188,21 @@ class SoundModem:
         self.speaker.set_tone("ringback" if yes else "busy")
         self._answer_at = self.near_s() + RINGBACK_S if yes else 0
 
-    # -- the far end -------------------------------------------------------------------------------
-    @guarded
-    def line_event(self, t: int, text: str) -> None:
-        self.now = max(self.now, t)
-        w = text.split()
-        if text.startswith("state ") and text.endswith("-> ringback"):
-            if self.call is None:
-                self.call, self._since, self._rang = "ringing-in", self.clock(), t
-                self._note("a call comes in")
-        elif text.startswith("answered in ring"):
-            if self.call == "dialling":
-                self.call = "up"
-                self.far = Sender(Far(self), lambda: self.now / NS, self.outbox[0], PRINTER_S)
-        elif text == "hook on" or text.startswith("call cleared"):
-            if self.call:
-                self._far_over()
-        elif self.far is None:
-            return
-        elif w[0] == "far" and w[2] == "off":  # the printer's line adds what it delivered
-            self.line_end = t
-            self.far.sent()
-        elif w[:2] == ["tx", "on"]:
-            self.unit_tx = {"mod": w[2], "hdlc": "hdlc=1" in w[3:]}
-        elif w[:2] == ["tx", "frame"]:
-            if "truncated" not in w[3:]:
-                self._note("far end says", frame=w[2])
-                self.unit_frames.append(bytes.fromhex(w[2]))
-        elif w[:2] == ["tx", "off"]:
-            tx, self.unit_tx = self.unit_tx, None
-            self.line_end = t
-            frames, self.unit_frames = self.unit_frames, []
-            for f in frames:  # not before its carrier ends: we would answer into it
-                if self.far is not None:
-                    self.far.frame(f)
-            if tx and tx["mod"] != V21 and not tx["hdlc"]:
-                self.far.fast_off()
-
-    @guarded
-    def unit_data(self, data: bytes, t: int) -> None:
-        self.now = max(self.now, t)
-        if self.far is not None:
-            self.far.data(data)
-
-    def _far_over(self) -> None:
-        far, call = self.far, self.call
-        self.far = self.call = self.unit_tx = None
-        self.unit_frames = []
-        if isinstance(far, Receiver) and far.fax.pages:
-            self._note("fax kept for the machine", pages=len(far.fax.pages))
-            self.inbox.append(far.fax)
-        elif isinstance(far, Sender) and far.done:
-            self._note("fax delivered", number=self.outbox.pop(0).number)
-        elif isinstance(far, Sender) or call == "dialling":
-            self._later(self.outbox, far)
-
+    # -- the far end's side ------------------------------------------------------------------------
     def _hangup(self) -> None:
-        """The exchange refuses the call, or lost the machine."""
-        if self.call == "up":
-            self._cmd("hangup")
-        self.call, self.far, self.unit_tx = None, None, None
-        self.unit_frames = []
+        super()._hangup()
         self._stop_ringing()
 
-    def _result(self, word: str) -> None:
-        self._note("refused", word=word)
-        self._later(self.outbox, busy=word == "BUSY")
-
     def drop(self, t: int) -> None:
-        """The printer went away. What the machine asked meanwhile still wants its answer."""
+        """What the machine asked meanwhile still wants its answer."""
         self.line_event(t, "call cleared: line lost")
         self._cmds = [c for c in self._cmds if " reach " in c]
 
-    def _answer(self) -> None:
-        """Computers take our first words as they come. The printer hears nothing of a call
-        before the 2100 Hz tone, and its line is through only at the time set here."""
-        self.call = "up"
-        ms = max(1, -(-(self.now - self._rang) // MS))
-        self._cmd(f"set answer-after-ms {ms}")
-        self._cmd("set answer connect")
-        tone = self._rang + ms * MS + CED_AT_NS
-        self._cmds += [f"at={tone} tone 2100 0 0 0", f"at={tone + CED_NS} tone off"]
-        self.line_end = tone + CED_NS
-
-    # -- time --------------------------------------------------------------------------------------
-    @guarded
-    def tick(self, now: int) -> None:
-        self.now = max(self.now, now)
+    def _tick(self) -> None:
         wall = self.clock()
         if self.offhook and wall - self._last_sample > HOOK_S:
             self._on_hook()
-        if self.far is not None:
-            self.far.tick()
-        late = wall - self._since
-        if self.call == "ringing-in" and late > ANSWER_S:
-            self._answer()
-            self.far = Receiver(Far(self), lambda: self.now / NS, self.dis, self.number)
-        elif self.call == "dialling" and late > CALL_S:
-            self._cmd("hangup")
-            self._far_over()
-        elif self.call is None and self.outbox and wall >= self.outbox[0].again:
-            self.dialled, self.call, self._since = self.outbox[0].number, "dialling", wall
-            self._cmd("ring 0 cng")
+        super()._tick()
         if self.ringing_since is not None:
             self.rings = int((wall - self.ringing_since) / RING_S) + 1
             self._set_bell((wall - self.ringing_since) % RING_S < RING_ON_S)

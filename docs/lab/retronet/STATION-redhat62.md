@@ -26,7 +26,7 @@ recipe this station reuses), [`CONTACT-SEEDER.md`](CONTACT-SEEDER.md),
 | Browser | **Netscape Communicator 4.72** (in the RH 6.2 install, already on the GNOME panel as the "N" launcher), `network.proxy.type 0` — **seamless, no proxy**: wildcard DNS resolves every name to `10.99.0.2` and the `:80` origin serves the corpus |
 | ICQ client | **Gaim 0.59.9** (`/usr/local/bin/gaim`, 2 200 025 bytes), built in the guest from the archived tarball + the tru64 SSI patch; config `/home/gallery/.gaimrc`, auto-signs-in as UIN `18100` |
 | Persona | UIN `18100`, password in `registry/local.env` as `RETRONET_ICQ_REDHAT62_PASS` (8 chars — the gateway rejects longer, see below) |
-| Exec | **none.** This station has no exec channel. In-guest work is driven from a VT with `scripts/dev/qmp-type.py`, plus `lynx -source` against a throwaway HTTP server on labhost |
+| Exec | `labctl exec redhat62 "<cmd>"` → `sh_tcp`, a root shell at **`10.99.0.33:7788`** since 2026-12-28 ([guest doc](../../guests/redhat62.md#exec-channel)). Before that, in-guest work was typed at a VT |
 
 ## Gaim 0.59.9 — the same recipe as tru64, with one C89 fix
 

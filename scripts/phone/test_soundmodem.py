@@ -298,7 +298,8 @@ class LineTest(unittest.TestCase):
         paths = {"line:datarover": cfg["socket"], "bell:datarover": cfg["bell"]["path"]}
         self.line = exchange.modem_line(cfg, None, lambda name: door.connect(paths[name]))
         self.unit = FakeUnit(dialled="555-0184")
-        self.ex = exchange.Exchange(self.unit, [self.line], lambda station: None)
+        self.memory = exchange.memory_lines({"station": "printer", "number": self.unit.number})
+        self.ex = exchange.Exchange(self.unit, [*self.memory, self.line], lambda station: None)
         self.ex.connect_serials()
         self.machine = self.servers[0].accept()[0]
         self.addCleanup(self.machine.close)
@@ -306,9 +307,10 @@ class LineTest(unittest.TestCase):
         self.addCleanup(self.line.modem.bell.close)
 
     def unit_says(self, *events):
+        line = self.ex.owner
         for text in events:
-            self.line.modem.line_event(0, text)
-        self.ex.pump(self.line)
+            line.modem.line_event(0, text)
+        self.ex.pump(line)
 
     def test_a_fax_from_the_printer(self):
         """The exchange takes it whole, and rings the machine when the printer has hung up."""
@@ -341,8 +343,8 @@ class LineTest(unittest.TestCase):
         self.assertIsNone(self.ex.owner)
         self.assertFalse(self.line.engaged())
         self.assertEqual(self.line.modem.inbox[0].pages, [Page(DCS, some_page())])
-        self.ex.poll_sound()
-        self.ex.poll_sound()
+        self.ex.poll_keepers()
+        self.ex.poll_keepers()
         keys = self.servers[1].accept()[0]
         self.assertEqual(keys.recv(100), b"1 KEY 0 :PHONE_RING Bell\n2 KEY 1 :PHONE_RING Bell\n")
         self.machine.sendall(bytes(96))  # it lifts the receiver
@@ -351,13 +353,14 @@ class LineTest(unittest.TestCase):
         keys.close()
 
     def test_a_fax_for_the_printer(self):
-        """It draws the page before it answers: the question comes again, not the page."""
-        self.line.modem.clock = Clock()
+        """The memory calls it. It draws the page before it answers: the question comes again, not the page."""
+        giver = self.memory[1]
+        m = giver.modem
+        m.clock = Clock()
         self.ex.up, sent = True, self.unit.sent
-        m = self.line.modem
-        m.outbox.append(Fax([Page(DCS, some_page())], number="4085550150"))
-        self.ex.poll_sound()
-        self.assertIs(self.ex.owner, self.line)
+        m.take(Fax([Page(DCS, some_page())]))
+        self.ex.poll_keepers()
+        self.assertIs(self.ex.owner, giver)
         self.assertTrue(sent[-1].endswith("ring 0 cng"))
         self.unit_says("answered in ringback", "tx on v21 hdlc=1 cts=0", "tx frame " + ANY_FAX.hex(), "tx off v21")
         self.assertTrue(sent[-1].endswith("v21 " + DCS.hex()))
@@ -369,7 +372,7 @@ class LineTest(unittest.TestCase):
         self.assertTrue(sent[-1].endswith("v21 " + EOP.hex()))
         self.unit_says(OFF)
         m.tick(26 * 10**9)
-        self.ex.pump(self.line)
+        self.ex.pump(giver)
         self.assertEqual(sum(c.endswith(EOP.hex()) for c in sent), 2)
         self.unit_says(OFF, "tx on v21 hdlc=1 cts=0", "tx frame " + MCF.hex(), "tx off v21")
         self.assertTrue(sent[-1].endswith("v21 " + DCN.hex()))
@@ -391,11 +394,12 @@ class LineTest(unittest.TestCase):
     def test_a_busy_line_is_tried_for_long(self):
         clock = self.line.modem.clock = Clock()
         m = self.line.modem
-        m.outbox.append(Fax([Page(DCS, some_page())], number="4085550150"))  # the printer is away
+        m.outbox.append(Fax([Page(DCS, some_page())], number="4085550150"))
+        self.memory[0].modem.call = "up"  # somebody else is on the phone
         tries = 0
         while m.outbox:
             tries += 1
-            self.ex.poll_sound()
+            self.ex.poll_keepers()
             self.assertLess(tries, 100)
             clock.t += 51
         self.assertEqual(tries, 20)
@@ -422,7 +426,7 @@ class LineTest(unittest.TestCase):
         self.machine.sendall(bytes(96))
         self.ex.serial(self.line)
         self.assertTrue(m.broken)
-        self.ex.poll_sound()
+        self.ex.poll_keepers()
         self.assertEqual((m.broken, m.offhook, self.line.conn), (False, False, None))
         self.line.next_try = 0.0
         self.ex.connect_serials()

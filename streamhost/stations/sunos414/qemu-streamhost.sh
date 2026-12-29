@@ -62,7 +62,7 @@
 set -e
 D=/data/vms/streamhost/stations/sunos414
 A=/data/vms/streamhost/assets/sunos414
-QEMU=/opt/qemu-museum-2/bin/qemu-system-sparc
+QEMU=/opt/qemu-museum-5/bin/qemu-system-sparc
 DISK=$D/sunos414-golden.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3

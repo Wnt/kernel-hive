@@ -15,7 +15,7 @@
     "discardOnKill": true
   },
   "launcher": "streamhost/stations/win311/qemu-streamhost.sh",
-  "binary": "/opt/qemu-museum-2/bin/qemu-system-x86_64",
+  "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
   "overrides": {
     "netdev": {
       "type": "tap",

@@ -54,11 +54,17 @@ const POSTER_INDEX = {
   "atarist": {
     "hero": "/posters/atarist/desktop.webp"
   },
+  "ataritt": {
+    "hero": "/posters/ataritt/desktop.webp"
+  },
   "aux": {
     "hero": "/posters/aux/desktop.webp"
   },
   "bbcmicro": {
     "hero": "/posters/bbcmicro/desktop.webp"
+  },
+  "bebox": {
+    "hero": "/posters/bebox/desktop.webp"
   },
   "beos": {
     "hero": "/posters/beos/desktop.webp"
@@ -123,6 +129,9 @@ const POSTER_INDEX = {
   "dragon32": {
     "hero": "/posters/dragon32/desktop.webp"
   },
+  "drsnx": {
+    "hero": "/posters/drsnx/desktop.webp"
+  },
   "fmtowns": {
     "hero": "/posters/fmtowns/desktop.webp"
   },
@@ -152,6 +161,9 @@ const POSTER_INDEX = {
   },
   "helenos": {
     "hero": "/posters/helenos/desktop.webp"
+  },
+  "hp370": {
+    "hero": "/posters/hp370/desktop.webp"
   },
   "hpm477": {
     "hero": "/posters/hpm477/desktop.webp"

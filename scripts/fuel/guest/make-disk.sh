@@ -8,8 +8,10 @@
 # Then, once, with the disk in a rig that has a serial console:
 #   1. cold boot, log in as root on the console, run guest-setup.sh, init 6
 #   2. after the demos desktop is up, run guest-setup-2.sh (it halts)
-#   3. in Iris's monitor: stop, cow commit
-#   4. cold boot, park the pointer, SAVEST golden (on the x86-64 host)
+#   3. with the network on (docs/lab/retronet/STATION-fuel.md), run retronet-bake.sh and icq-bake.sh,
+#      restart, start Mozilla once and quit it: that makes its profile. Then init 0
+#   4. in Iris's monitor: stop, cow commit
+#   5. cold boot, park the pointer, SAVEST golden (on the x86-64 host)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 SUM=10531f8c1274fd16e8d2eff3399e679a4dbcd462b426ce38a1ec04f1d26d6c5d

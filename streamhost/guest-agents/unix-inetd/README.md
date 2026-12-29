@@ -10,6 +10,10 @@
 4. Send inetd a HUP. If inetd was not running, start it at boot with **only** this
    line: do not switch the guest's other services on.
 
+A guest without inetd but with Python 2 runs `kh-listen.py` in its place (`ubuntu`).
+Old Linux stations have an installer for the live machine:
+[`enable_exec_linux.py`](../../../scripts/build-guests/common/enable_exec_linux.py).
+
 Traps:
 
 - inetd turns a service off for ten minutes when it starts too often (NetBSD and
@@ -17,3 +21,5 @@ Traps:
 - A missing newline at the end of `inetd.conf` or `services` loses the last line.
 - `xinetd` and `launchd` want their own form of the same thing; Solaris 10 wants
   `inetconv` after step 3.
+- Solaris stations: [`enable-exec.py`](../../../scripts/build-guests/unix-exec/enable-exec.py)
+  does all four steps on the running guest.

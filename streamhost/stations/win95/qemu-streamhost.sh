@@ -61,7 +61,7 @@ fi
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # COM1 is the station's fax modem: a line of the museum telephone exchange (docs/lab/MUSEUM-PHONE.md).
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run win95 -- /opt/qemu-museum-2/bin/qemu-system-x86_64 \
+nohup kh-emu-run win95 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-win95 \
   -enable-kvm -m 256 -smp 1 \

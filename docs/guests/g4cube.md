@@ -7,16 +7,15 @@ A Power Mac G4 Cube with Mac OS X 10.1 (5G64) on QEMU `mac99` under TCG.
 - Input: ADB keyboard; absolute pointer through `kh-ramabs` (`layout=point16be`)
 - Sound: `screamer` (qemu-patches 0022) to the D-Bus display
 - Reset: `loadvm golden`; checkpoint in `disk.qcow2`
-- Binary: `/opt/qemu-g4cube-24`, the recipe `g4cube-24` of `scripts/provision/build-station-qemu.sh`. `/opt/qemu-g4cube` (`scripts/build-guests/tiles/g4cube.sh`) is the same without `0024`; `xserve` runs it
+- Binary: `/opt/qemu-museum-5` ([MUSEUM-QEMU](../lab/MUSEUM-QEMU.md)), firmware from `/opt/qemu-g4cube-24`
 - Account: `Visitor`, no password (`guest/g4cube`)
 - State: open to visitors since 27 December 2026, `/os/g4cube`. `/posters/g4cube/desktop.webp` is the picture of
   the screen, `machine.webp` that of the whole machine
 
-## Why its own binary
+## Sound chip and firmware
 
-`/opt/qemu-ppc-fast` (`macosx`, `macos9`) has no `screamer`, and the checkpoint holds the state of that device.
-Neither binary restores the other's checkpoint. Patches: `0007`, `0013`, `0015` to `0020`, `0022`, `0023`, `0024`, and
-`openbios-ppc` of mcayland/qemu `screamer-v10.2.0`, which tells the guest about the sound chip.
+The checkpoint holds the state of the `screamer` sound chip and the size of the ROM, so `-L` stays on
+`/opt/qemu-g4cube-24/share/qemu`, whose `openbios-ppc` (mcayland/qemu `screamer-v10.2.0`) tells the guest about the chip.
 
 ## Why via=cuda
 

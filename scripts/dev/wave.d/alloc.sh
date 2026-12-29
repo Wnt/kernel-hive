@@ -15,6 +15,9 @@
 # IDEMPOTENT for the same session: re-running reuses the slot/address this
 # session already holds and skips the local.env edit when RN_<ID>_MAC is
 # already there. It is NOT idempotent across sessions — that is the point.
+#
+# apply=0 (`wave.sh alloc --dry-run`) computes and checks the same values but
+# takes no claim and edits nothing. scripts/test_wave_alloc.py holds it to that.
 set -uo pipefail
 
 id="${1:-}"
@@ -28,9 +31,11 @@ apply="${5:-0}"
 }
 export KH_SESSION="$session"
 
-REG=/data/kernel-hive/registry
+REPO="${KH_WAVE_REPO:-/data/kernel-hive}" # the override is the test's only
+export KH_WAVE_REPO="$REPO"
+REG="$REPO/registry"
 LOCAL_ENV="$REG/local.env"
-INSTALL_DHCP=/data/kernel-hive/scripts/retronet/web/install-dhcp.sh
+INSTALL_DHCP="$REPO/scripts/retronet/web/install-dhcp.sh"
 ID_UP="$(printf '%s' "$id" | tr '[:lower:]-' '[:upper:]_')"
 
 say() { printf '   %s\n' "$*" >&2; }
@@ -38,7 +43,25 @@ die() {
   printf 'wave alloc: FAIL: %s\n' "$*" >&2
   exit 1
 }
+held() { # held <class> <name> -> the session whose claim still counts (not a stale one)
+  kh-claim ls --all --json 2>/dev/null | python3 -c '
+import json, sys
+for c in json.load(sys.stdin) or []:
+    if [c.get("class"), c.get("name")] == sys.argv[1:] and c.get("state") in ("held", "live"):
+        print(c["session"])
+' "$1" "$2"
+}
 take() { # take <class> <name> <purpose> — refuse loudly, never bump
+  if [ "$apply" = 0 ]; then
+    local holder
+    holder="$(held "$1" "$2")" || die "cannot read the claims"
+    case "$holder" in
+      '') say "PLAN: claim $1 $2" ;;
+      "$session") say "PLAN: $1 $2 is already mine" ;;
+      *) die "$1 $2 is held by someone else — $holder" ;;
+    esac
+    return 0
+  fi
   kh-claim take "$1" "$2" --purpose "$3" >/dev/null 2>&1 && {
     say "claimed $1 $2"
     return 0
@@ -71,9 +94,10 @@ slot="$(mine slot)"
 if [ -z "$slot" ]; then
   slot="$(
     python3 - <<'PY'
-import glob, json, subprocess
+import glob, json, os, subprocess
+repo = os.environ["KH_WAVE_REPO"]
 taken = set()
-for f in glob.glob("/data/kernel-hive/registry/stations/*.json"):
+for f in glob.glob(repo + "/registry/stations/*.json"):
     try:
         taken.add(int(json.load(open(f)).get("stream", {}).get("slot", 0)))
     except Exception:
@@ -89,9 +113,9 @@ except Exception:
 # the relay ceiling, the WebRTC bridge's ICE port at slot 200) -- the same
 # slot_refusal() `stations-registry.py new --slot auto` uses.
 import sys
-sys.path.insert(0, "/data/kernel-hive/scripts")
+sys.path.insert(0, repo + "/scripts")
 from stations_registry.generate import slot_refusal
-ports = json.load(open("/data/kernel-hive/registry/registry-v1.json"))
+ports = json.load(open(repo + "/registry/registry-v1.json"))
 top = max(taken or {99}) + 1
 # Above the relay ceiling every slot is refused for ever, so the search ends there
 # and goes on with the gaps below; with none left it prints nothing and we die.
@@ -133,9 +157,10 @@ if [ "$want_rn" = 1 ]; then
   if [ -z "$addr" ]; then
     addr="$(
       python3 - <<'PY'
-import glob, json, re, subprocess, sys
+import glob, json, os, re, subprocess, sys
+repo = os.environ["KH_WAVE_REPO"]
 taken = {1, 2}  # .1 labhost side, .2 the gateway CT
-for f in glob.glob("/data/kernel-hive/registry/stations/*.json"):
+for f in glob.glob(repo + "/registry/stations/*.json"):
     try:
         a = (json.load(open(f)).get("retronet") or {}).get("address") or ""
     except Exception:
@@ -144,7 +169,7 @@ for f in glob.glob("/data/kernel-hive/registry/stations/*.json"):
     if m:
         taken.add(int(m.group(1)))
 try:
-    for line in open("/data/kernel-hive/registry/local.env"):
+    for line in open(repo + "/registry/local.env"):
         if line.startswith("RETRONET_DHCP_RESERVATIONS"):
             for m in re.finditer(r"10\.99\.0\.(\d+)", line):
                 taken.add(int(m.group(1)))
@@ -227,4 +252,8 @@ PY
   fi
 fi
 
-say "allocation complete for $id under session $session"
+if [ "$apply" = 0 ]; then
+  say "dry run for $id under session $session: nothing was claimed or written"
+else
+  say "allocation complete for $id under session $session"
+fi

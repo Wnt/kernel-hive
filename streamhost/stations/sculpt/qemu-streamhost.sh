@@ -47,7 +47,7 @@ if [ -f "$RN_LOCAL_ENV" ]; then
   [ -n "$_m" ] && RN_SCULPT_MAC="$_m"
 fi
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
-nohup kh-emu-run sculpt -- /opt/qemu-museum-2/bin/qemu-system-x86_64 \
+nohup kh-emu-run sculpt -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name "streamhost-${SCULPT_NAME:-sculpt}" \
   -enable-kvm -machine pc-q35-11.0 -cpu host \

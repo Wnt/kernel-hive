@@ -135,6 +135,22 @@ confirm on a fresh run).
 HiveBot's chat window opens about 30 s after a sign-on and takes the keyboard
 focus. Let it open before you type into a terminal.
 
+## Exec channel
+
+`exec_kind: sh_tcp` on `10.99.0.33:7788`
+([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)). `/etc/rc.d/rc.local` starts
+`/usr/sbin/inetd /etc/kh-exec.conf`, a file with our line only. The distribution's own
+`inet` service stays off (`chkconfig inet off`).
+
+[`enable-exec.sh`](../../scripts/build-guests/redhat62/enable-exec.sh) installs it in
+the live station: it types one line at text console 2 with the echo and the history
+off, logs out, goes back to the desktop and does the rest through the channel (88 s).
+
+Rehearsed on a copy, 2026-12-29 (QEMU 11.2, TCG): output, exit codes, stderr,
+quoting, a background child, empty stdin, 1,000 characters in, 20 KB out, 60 calls
+in 2 s, a wrong token refused, console 2 back at a clean login prompt, and an answer
+59 s after a cold power-on. The cold boot stops at Kudzu for 30 s and goes on alone.
+
 ## Open items
 
 - No retronet join yet (no NIC path beyond the loopback X forward).

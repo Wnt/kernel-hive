@@ -1,0 +1,36 @@
+{"name": "Hitachi FLORA Prius 330J",
+ "screen": "spa/public/posters/beos/desktop.webp",
+ "views": {
+  "yleis": [[-0.55, 0.62, 1.2], [0.0, 0.14, 0.05], 30],
+  "lehdisto": [[0.30, 0.47, 1.62], [0.02, 0.155, 0.1], 22, 1400, 984],
+  "edesta": [[0.02, 0.3, 1.7], [0.02, 0.16, 0], 22, 1500, 1050],
+  "kylki": [[1.5, 0.35, 0.35], [0, 0.15, 0.0], 24, 1400, 1000],
+  "takaa": [[0.35, 0.45, -1.4], [0.02, 0.14, 0], 24, 1500, 1100],
+  "ylhaalta": [[0, 1.9, 0.12], [0, 0, 0.08], 26, 1400, 1100],
+  "koneetu": [[0.42, 0.33, 0.72], [0.19, 0.155, -0.02], 26, 1000, 1400],
+  "ylaosa": [[0.215, 0.27, 0.33], [0.19, 0.25, 0.1], 30, 1300, 1300],
+  "alaosa": [[0.20, 0.09, 0.33], [0.185, 0.07, 0.1], 30, 1300, 1200, ["keyboard", "mouse"]],
+  "takaliit": [[0.21, 0.2, -0.62], [0.2, 0.16, -0.2], 30, 1000, 1500, ["cables", "monitor"]],
+  "takapist": [[0.42, 0.26, -0.55], [0.18, 0.12, -0.2], 30, 1300, 1200],
+  "takaliitla": [[0.24, 0.1, -0.37], [0.21, 0.08, -0.2], 34, 1300, 1300, ["cables", "monitor"]],
+  "naytto": [[0.1, 0.26, 0.75], [-0.05, 0.18, 0.09], 28, 1500, 1200, ["keyboard", "mouse"]],
+  "naytonala": [[-0.02, 0.12, 0.4], [-0.05, 0.07, 0.09], 30, 1700, 800, ["keyboard", "mouse"]],
+  "kaiutin": [[-0.2, 0.09, 0.26], [-0.2, 0.065, 0.09], 28, 1200, 900, ["keyboard", "mouse"]],
+  "naytontaka": [[-0.4, 0.5, -0.75], [-0.05, 0.17, 0.05], 28, 1400, 1200],
+  "nappaimet": [[-0.04, 0.42, 0.6], [-0.04, 0.02, 0.27], 26, 1800, 950],
+  "napplahi": [[-0.1, 0.17, 0.45], [-0.09, 0.03, 0.28], 30, 1700, 1000],
+  "nappoikea": [[0.13, 0.17, 0.45], [0.09, 0.03, 0.27], 28, 1500, 900],
+  "nappsivu": [[0.7, 0.12, 0.5], [0.0, 0.02, 0.26], 20, 1600, 800, ["mouse"]],
+  "hiiri": [[0.1, 0.2, 0.5], [0.252, 0.015, 0.26], 24, 1300, 1000],
+  "hiiriylh": [[0.252, 0.35, 0.36], [0.252, 0.015, 0.255], 26, 1000, 1200]
+ },
+ "page": {
+  "maker_year": "Hitachi, 1998",
+  "intro": "The PC that Hitachi sold in Japan with BeOS already installed: a slim Pentium II home computer with a digital flat panel. It left the shop with the Japanese BeOS Release 4 and Windows 98; this station runs the later BeOS R5.",
+  "dims": [["Computer", "78 x 320 x 300 mm without the stand (Hitachi)"], ["Flat panel", "375 mm wide (Hitachi catalogue), the rest scaled from pictures against its 14.1-inch picture"], ["Keyboard", "about 454 x 150 mm (from the key pitch)"], ["Mouse", "about 62 x 38 x 118 mm (estimated)"]],
+  "cams": [["Overview", [-0.55, 0.62, 1.2], [0.0, 0.14, 0.05]], ["Front", [0.42, 0.33, 0.72], [0.19, 0.155, -0.02]], ["Screen", [0.1, 0.26, 0.75], [-0.05, 0.18, 0.09]], ["Keyboard", [-0.04, 0.42, 0.6], [-0.04, 0.02, 0.27]], ["Rear", [0.35, 0.45, -1.2], [0.02, 0.14, 0]]]
+ },
+ "open": [
+  {"unit": "prius330j", "name": "Computer", "views": {"0": [[-0.35, 0.4, 0.8], [0.16, 0.14, -0.03]], "2": [[-0.826, 0.712, 0.903], [-0.12, 0.13, -0.06]], "8": [[-0.487, 1.156, 1.176], [-0.14, 0.07, 0.0]]}}
+ ]
+}

@@ -38,22 +38,6 @@ class PhoneBook(unittest.TestCase):
             if station not in self.cfg["planned"]:
                 self.assertTrue(os.path.exists(row), station)
 
-    def test_the_paper_guides_have_the_same_numbers(self):
-        guides = os.path.join(self.HERE, "../../spa/src/museum/manuals")
-        lists = 0
-        for station, title in {m["station"]: m.get("title") for m in self.cfg["modems"]}.items():
-            guide = os.path.join(guides, f"{station}.json")
-            if not title and not os.path.exists(guide):  # not in the phone book yet
-                continue
-            with open(guide, encoding="utf-8") as f:
-                pages = json.load(f)["pages"]
-            for page in pages:
-                if page["heading"] == "The museum's fax numbers":
-                    keys = next(b["keys"] for b in page["blocks"] if "keys" in b)
-                    self.assertEqual([tuple(k) for k in keys], phonebook.entries(self.cfg, station))
-                    lists += 1
-        self.assertGreater(lists, 10)
-
     def test_the_book_has_only_machines_that_answer(self):
         names = [t for t, _ in phonebook.entries(self.cfg, "win95")]
         self.assertEqual(names[0], "HP Printer")

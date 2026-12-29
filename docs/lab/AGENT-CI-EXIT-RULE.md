@@ -54,7 +54,7 @@ Run from the repo root. These are exactly what `.github/workflows/quality.yml`
 #    Python (scripts/):
 ruff check scripts && ruff format --check scripts
 #    Bash (*.sh + scripts/labctl):
-shfmt -d $(bash scripts/lint/shell-sources.sh) && shellcheck $(bash scripts/lint/shell-sources.sh)
+mapfile -t files < <(bash scripts/lint/shell-sources.sh) && shfmt -d "${files[@]}" && shellcheck "${files[@]}"
 
 # 2. cross-cutting file-size budget (every branch)
 node scripts/check-file-size.mjs --strict

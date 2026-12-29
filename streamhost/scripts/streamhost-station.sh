@@ -777,7 +777,7 @@ qemu-img snapshot -l "${LOADVM_LAUNCH_DISK}" 2>/dev/null | grep -qw golden && LO
 EOF
   fi
   cat >>"${BASE_OUT}/qemu-streamhost.sh" <<EOF
-nohup ${RUNNER}/opt/qemu-museum-2/bin/qemu-system-x86_64 \\
+nohup ${RUNNER}/opt/qemu-museum-5/bin/qemu-system-x86_64 \\
   -L /opt/qemu-station/share/kvm \\
   -name streamhost-${TILE} \\
   ${ACCEL_ARG} -m ${MEM} -smp ${SMP} \\

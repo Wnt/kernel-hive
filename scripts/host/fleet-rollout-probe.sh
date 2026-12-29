@@ -69,11 +69,12 @@ case "$MODE" in
 esac
 
 exec python3 - "$MODE" "$@" <<'PY'
-import json, os, subprocess, sys, threading, time
+import json, os, subprocess, sys
 
 sys.path.insert(0, "/usr/local/lib/labctl")
 from common import is_shm_tile, is_x11_tile, load_matrix, pause_pidfile, proc_stopped, shm_path  # noqa: E402
 from capture import capture_png_any  # noqa: E402
+from viewers import at_work, session_activity  # noqa: E402
 
 # Luminance at or below this counts as black. Same convention as
 # scripts/dev/verify-tile.sh's ppm_stats, which uses an R+G+B sum of 30.
@@ -111,58 +112,6 @@ def guest_state(name, conf):
     except Exception:
         return "unreachable", False
     return status, status == "paused"
-
-
-SESSION_LINES = (
-    r"SESSION_ACCEPTED|SESSION_ENDED|WebRTC session lease (started|ended)|^\[streamhost\] tile=|-> guest paused"
-)
-
-
-def session_activity(name):
-    """Is a visitor connected RIGHT NOW, from the journal.
-
-    The daemon pairs SESSION_ACCEPTED with SESSION_ENDED. The journal is read from its
-    end backwards, session lines only, up to the first one that settles it: a start
-    without its end, or a line that says nobody was there. A visitor may have come an
-    hour ago, so no number of lines is enough to look at. None: the journal did not
-    answer, and nothing is known.
-    """
-    argv = ["journalctl", "-u", "streamhost@%s.service" % name, "-r", "-g", SESSION_LINES, "--no-pager", "-o", "cat"]
-    try:
-        with subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as journal:
-            stop = threading.Timer(60, journal.kill)
-            stop.start()
-            busy = busy_from(journal.stdout)
-            if busy is None:  # the journal ended by itself, or was cut off
-                busy = None if journal.wait() < 0 else False
-            stop.cancel()
-            journal.kill()
-            return busy
-    except OSError:
-        return None
-
-
-def at_work(name, wake="/run/streamhost/wake"):
-    """Does something hold its wake lease: a fax call, a printing, a driver? It is as busy as with a visitor."""
-    try:
-        return time.time() - os.stat("%s/%s.lease" % (wake, name)).st_mtime < 90  # LEASE_TTL of idle.rs
-    except OSError:
-        return False
-
-
-def busy_from(newest_first):
-    """None when the lines end before they settle it."""
-    ended = 0
-    for line in newest_first:
-        if "SESSION_ENDED" in line or "lease ended" in line:
-            ended += 1
-        elif "SESSION_ACCEPTED" in line or "lease started" in line:
-            if not ended:
-                return True
-            ended -= 1
-        else:  # a fresh daemon, or one that saw no sessions for its grace
-            return False
-    return None
 
 
 def readiness(name):

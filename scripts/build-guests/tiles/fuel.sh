@@ -18,7 +18,7 @@ TILE=fuel
 OUT="${OUT:-/data/vms/streamhost/assets/$TILE}"
 STATION="${STATION:-/data/vms/streamhost/stations/$TILE}"
 DISK="${IRIS_DISK:-/data/vms/streamhost/assets/fuel/disk/irix6530-fuel.raw}"
-DISK_SHA256=6e0b7d704a0e4fd0507179b237712eab4c1654c338726bd7dbb7e6b4bb0b081c
+DISK_SHA256=ccae6a7b02034008b12ee97da1fefa4013a6158941af9df88d96baf64699039f
 FROM=""
 case "${1:-}" in
   --from) FROM="${2:?--from needs a directory}" ;;

@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "id": "bebox",
+  "era_year": 1995,
+  "stationDir": "bebox",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 159,
+        "prelude": "",
+        "value": {
+          "key": "bebox",
+          "script": "tiles/bebox.sh",
+          "outputDir": "streamhost/assets/bebox",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "bebox-base.qcow2 (BeOS 1.1d7) and the boot ROM, hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/bebox.md)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "bebox",
+      "value": {
+        "os": "BeOS 1.1d7 (LEMU bebox)",
+        "win": "qemu",
+        "mouse": {
+          "a": [
+            300,
+            300
+          ],
+          "b": [
+            724,
+            618
+          ]
+        },
+        "kbd": "none",
+        "kbd_reset": "Escape",
+        "kbd_note": "open Edit or Terminal in the apps window first",
+        "audio_trigger": null,
+        "validated": false,
+        "note": "1024x768, pointer artistctl (qemu-khptr-closedloop). TCG station on /opt/qemu-museum-4."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/bebox",
+      "qmp": "/data/vms/streamhost/stations/bebox/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": "none",
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54158,
+      "notes": "Root shell on the first serial line, serial.sock: one user at a time. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 159,
+    "bindingOrder": 166,
+    "goldenOrder": 159,
+    "bringUpGroup": 7,
+    "signalOrder": 159,
+    "actionMapOrder": 83,
+    "stationsManifestPrelude": "\n# bebox (slot 158): BeOS 1.1d7 (LEMU bebox), TCG.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54158,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "artistctl",
+      "method": "qemu-khptr-closedloop",
+      "absolute": true,
+      "present": true,
+      "device": "PS/2 mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 158
+  },
+  "guestDoc": "docs/guests/bebox.md",
+  "credentialsRef": "guest/bebox",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "bebox",
+      "SH_QMP": "/data/vms/streamhost/stations/bebox/qmp.sock",
+      "SH_PORT": "54158",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/bebox/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/bebox/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 166,
+    "vmidLabel": 158,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "bebox",
+        "--vmid",
+        "158",
+        "--udp",
+        "54158",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "artistctl",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/bebox/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/bebox/station.env.fixture"
+      ],
+      "deviceSetId": "bebox-lemu-bebox",
+      "launcher": "streamhost/stations/bebox/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/bebox/station.env.fixture",
+      "binary": "/opt/qemu-museum-4/bin/qemu-system-ppc",
+      "machine": "bebox",
+      "accel": "tcg",
+      "cpu": "603",
+      "memoryMB": 32,
+      "smp": 2,
+      "vga": "cirrus GD5434",
+      "deviceSetSummary": [
+        "/opt/qemu-museum-4/bin/qemu-system-ppc",
+        "-M bebox,slice=1000 -m 32 (two CPUs)",
+        "-drive if=pflash,file=$A/flash.bin,readonly=on",
+        "-drive file=$D/disk.qcow2 (overlay on assets/bebox/bebox-base.qcow2) -device scsi-hd,scsi-id=0, and an empty CD drive at SCSI id 3",
+        "-netdev tap,id=rn0,ifname=beboxrn0 -device ne2k_isa,iobase=0x300,irq=5",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0,move-step=80,window-ms=8",
+        "-display dbus,p2p=on -audio none",
+        "-serial unix:$D/serial.sock",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set and MAC"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-museum-4",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "66961f7e6311beb890a6b3aa51158e3b39ac1308",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "dec26b4206efe16e0aad71706b2e3e06616826b5496f4f26d8787f2052a2992c",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "bebox",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "32 of 32 points exact on the development Mac 2026-12-29, over artistptr/1. Not yet tried from a browser.",
+    "keyboard": "Not yet tried from a browser.",
+    "fixture": "BeOS desktop at 1024x768: the folder of programs, Mandelbrot, a clock and the CPU Monitor"
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#3a56c5",
+    "eraLabel": "1995 · BeBox · BeOS 1.1",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "bebox",
+    "displayName": "BeBox",
+    "year": 1995,
+    "lineage": "BeOS → Haiku",
+    "arch": "Two PowerPC 603, 32-bit",
+    "ramMB": 32,
+    "era": "1990s",
+    "accent": "#3a56c5",
+    "eraSoftware": [
+      "BeOS 1.1d7",
+      "Browser",
+      "Mandelbrot",
+      "Kaleidoscope",
+      "Flight"
+    ],
+    "periodBrowser": "none",
+    "iconicApps": [
+      "Mandelbrot",
+      "Kaleidoscope",
+      "CPU Monitor",
+      "Flight",
+      "Edit"
+    ],
+    "blurb": "A computer with two processors, from a company started by a former Apple manager. Click the green 2 to switch one of them off.",
+    "notes": "If you switch off both processors the machine stops, as the real one did. A reset brings it back. Nothing here reaches the real internet."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-4 (docs/lab/MUSEUM-QEMU.md)",
+    "driver": "bebox"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is carried in by hand; docs/guests/bebox.md has the origin of the media and the hashes."
+  ],
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-29",
+    "reason": "Dark launch at /os/bebox, until the station has been tried by a person and has its place in the hall."
+  }
+}

@@ -9,12 +9,14 @@ inside the box. Every line below was proven in both directions on a clone first.
 | the sockets' opener | `scripts/phone/door.py`: the only part with rights (see below) |
 | the fax modem a guest finds | `scripts/phone/modem.py` |
 | lines and numbers | `scripts/phone/exchange.json` |
-| a long page on its way | `scripts/phone/paging.py`; to the printer with error correction, `ecm.py` |
+| the printer's line | `scripts/phone/unitline.py` |
+| a long page on its way | `scripts/phone/paging.py` |
+| the printer's fax memory | `scripts/phone/memory.py`; `farend.py`, the exchange's own fax end; `ecm.py`, error correction |
 | a call between two stations | `scripts/phone/patch.py` |
 | a line of sound | `scripts/phone/soundmodem.py`, `faxend.py`, `pump.py`, `bell.py` |
 | phone books for the guests | `scripts/phone/phonebook.py` |
 | fax programs for UNIX and FreeDOS guests | `scripts/phone/kit/` |
-| tests | `python3 scripts/phone/test_exchange.py`, `test_ecm.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
+| tests | `python3 scripts/phone/test_exchange.py`, `test_patch.py`, `test_ecm.py`, `test_memory.py` (no guest needed); `test_soundmodem.py`, `test_pump.py` on labhost |
 | sockets | `com1.sock`, `com2.sock` in the station's own directory, made by its QEMU |
 | log | `journalctl -u kh-phone` (JSON lines: calls, AT commands, T.30 frames) |
 
@@ -23,9 +25,9 @@ inside the box. Every line below was proven in both directions on a clone first.
 The printer's fax modem is a model inside its emulator (`hp-neptune-scorpio`, QOM
 `/machine/faxspi`). Its phone line carries tones, V.21 frames and page data at exact
 times, not sound. The exchange reads and drives that line through the printer's control
-socket. On the other side a station's QEMU has a serial port on a unix socket, the exchange
+socket. On a station's side a station's QEMU has a serial port on a unix socket, the exchange
 connects to it, and what the guest finds there is a Class 1 fax modem: `lib/faxmodem.py` of the emulator
-project's package, unchanged. The two fax programs therefore hold a real T.30 dialogue, and the
+project's package, unchanged. Fax programs therefore hold a real T.30 dialogue, and the
 bytes of a page are the sender's own.
 
 - **Nothing can leave the box.** The service has unix sockets only
@@ -37,28 +39,37 @@ bytes of a page are the sender's own.
   touches the wake leases. It never reads what a guest wrote.
 - **The last seven digits decide** which line is meant, so a program's area code or
   long-distance prefix does not matter.
-- **The printer has one line.** A second caller gets `BUSY`.
+- **The printer has a fax memory, and it is here.** Whoever calls the printer's number talks to
+  `Taker` in `memory.py`, in the wall's time, and is told "received". `Giver` then calls the printer in the
+  printer's time. The emulated printer's clock runs at 6 to 15 % of its speed while it draws, and a print job of
+  six pages in colour is two minutes of that. A fax program asks "did you get it" three times and
+  gives up after 20 s: Windows XP showed an error for a page that was printed (2026-12-28, repeated on clones).
+  So the sender sees "sent" before the printer rings, and the paper comes about a minute later.
+- **A fax that was taken is not lost.** It lies in `/var/lib/kh-phone/faxes` until the printer has confirmed it, so
+  a restart of `kh-phone` only delays it. A printer that is away, busy or does not pick up is
+  called again every 50 s for an hour; one that takes the call and breaks it off is called four times. Then the
+  log says `FAX DROPPED`.
+- **One caller at a time**, a second one gets `BUSY`; so does everybody while five faxes wait. The memory
+  calls the printer while the next caller is on the phone.
 - **Two stations talk directly.** `patch.py` turns one modem's line commands into the
   other one's line events, with the durations of a real wire, on the wall clock. The
   printer and its slow clock have no part in it, and several such calls can run at once.
-- **A repeated question is held back.** The printer's clock nearly stops while it draws
-  the page it just got, and just then the sender asks "did you get it". FaxWorks asked
-  three times over the answer and called a printed page an error. A question repeated
-  before its answer was due stays off the line, and its `OK` waits for the answer.
+- **A repeated question is held back.** A question repeated before its answer was due stays off
+  the line, and its `OK` waits for the answer. FaxWorks once asked three times over the printer's.
 - **A page goes out while the guest still gives it.** The modem once took the whole page
   before it sent a byte. A page of pictures is 200 KB, which NT 4.0 gives in 18 s, and the
   printer hangs up after 12 s of silence: the second page of a fax was lost (2026-12-28).
 - **A page to the printer has error correction, whatever the sender speaks.** The printer
   restarts itself when a page without it takes more than a minute, 70 KB at 9600 bit/s.
-  `ecm.py` puts the mode into the sender's DCS, cuts the page into blocks of 25 s and asks the
-  printer after each; the sender sees an ordinary call. Faxes the printer sends, and those between
-  two stations, are untouched. The DataRover's pages (a line of sound) go without: they are small.
+  The memory puts the mode into the sender's DCS (`ecm.py`), cuts the page into blocks of 25 s and asks the
+  printer after each. Faxes the printer sends, and those between two stations, are untouched.
 - **XOFF is a pause, five seconds at most**, and never page data.
 - **The phone wakes a paused station, and nothing disturbs a call.** While a call is up, and
   90 s after, the exchange holds the wake lease of the machines in it, the printer's too. So none
   is put to sleep or back to its start state, and a fleet rollout leaves it for later. After an
   hour a call holds nobody. A restart of `kh-phone` itself does cut a call: look for a fresh
-  lease first, `find /run/streamhost/wake -name '*.lease' -mmin -2`.
+  lease first, `find /run/streamhost/wake -name '*.lease' -mmin -2`. A fax that waits in the memory
+  holds the printer awake too.
 - **A guest that sleeps too deeply is kept awake.** Windows for Workgroups 3.11 reads its
   serial port only when something else wakes it, and its fax program then misses the
   answers of its own modem. Its line has `wake` in `exchange.json`: a second socket on the
@@ -211,11 +222,27 @@ puts the scripts in `/usr/local/bin` and `conf.<station>` in `/etc/museumfax`;
 - `fax` opens efax-gtk with a greeting ready. `fax-ask` asks for a name and a letter in a
   terminal, on every one of them; on Slackware and OpenBSD it is all there is.
 - The printer called Fax (`fax-spool`, `fax-desk`) opens what is printed on it in efax-gtk.
+- **KDE 3 (FreeBSD, PC-BSD) has a fax program of its own**, KdeprintFax: the printer "Send to
+  Fax" in every KDE print dialog. It reads KDE's address book, `~/.kde/share/apps/kabc/std.vcf`,
+  which `fax-menu` fills from efax-gtk's book. It sends by running efax's script by name, `fax
+  … send <number> <file>`, and here that is the kit's `fax`: given `send` it calls at once and
+  opens no window (until 28 December 2026 it opened efax-gtk, and the number had to be chosen
+  twice). KdeprintFax shows its exit code and its output (Fax, View Log). KDE 1 and GNOME
+  have no such program.
 - efax-gtk 2 needs GTK 2, which only Ubuntu has. The others get efax-gtk 1.0.1a from Debian
   3.0 with its own libraries in `/usr/local/museumfax`, started through its own `ld-linux.so.2`.
   FreeBSD, PC-BSD and NetBSD run the same files with their Linux emulation.
 - The binaries are not in git. `kit.tgz` (that tree), `bin.openbsd.tgz`, `efax-src.tgz`, `efax-gtkrc`, BGFAX
   1.70 and the WinFax PRO 10 CD are in the media archive as `museum-fax/…`.
+
+A new checkpoint for one of these machines is made in a clone and its disk swapped in.
+**The clone must be saved with the station's own kinds of network.** A `user` network has a
+state of its own in the checkpoint: with one more of them than the launcher has, the station
+does not start (`Unknown section or instance 'slirp' 1`). Put a hub between the card and the
+clone's extra network, and `netdev_del` that network before `savevm`; the card's link stays up.
+Load the result once with the launcher's own number of `user` networks before the swap.
+PC-BSD's Kopete signs out as soon as it cannot reach the museum's network: send it the signal
+STOP before the work, and save while a job in the guest waits 25 s to send it CONT.
 
 ## Walk-in copies have no line
 

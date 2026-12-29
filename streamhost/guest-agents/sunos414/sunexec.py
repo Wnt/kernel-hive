@@ -100,15 +100,21 @@ class Telnet:
         return out + marker
 
     def _drain(self, secs):
+        # The socket's own timeout is 25 s: a guest that has gone quiet must not hold the drain that long.
         end = time.time() + secs
-        while time.time() < end:
-            try:
-                d = self.s.recv(4096)
-            except socket.timeout:
-                break
-            if not d:
-                break
-            self.buf += self._negotiate(d)
+        normal = self.s.gettimeout()
+        try:
+            while (left := end - time.time()) > 0:
+                self.s.settimeout(left)
+                try:
+                    d = self.s.recv(4096)
+                except socket.timeout:
+                    break
+                if not d:
+                    break
+                self._negotiate(d)
+        finally:
+            self.s.settimeout(normal)
         self.buf = b""
 
     def send(self, line):

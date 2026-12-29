@@ -37,7 +37,7 @@
       "exec_key": null,
       "console": "x11",
       "udp_port": 54238,
-      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Fuel's own, not the Indy's."
+      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.203 (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Fuel's own, not the Indy's."
     }
   },
   "render": {
@@ -128,6 +128,8 @@
         "$T/fuel/kh-reset.sh",
         "--aux-file",
         "$T/fuel/fuel.keymap",
+        "--aux-file",
+        "$T/fuel/rn-wire.py",
         "--env-append-file",
         "$T/fuel/station.env.fixture"
       ],
@@ -135,6 +137,7 @@
         "streamhost/stations/fuel/nspawn-inner.sh",
         "streamhost/stations/fuel/kh-reset.sh",
         "streamhost/stations/fuel/fuel.keymap",
+        "streamhost/stations/fuel/rn-wire.py",
         "streamhost/stations/fuel/station.env.fixture"
       ]
     }
@@ -161,7 +164,7 @@
       "OpenOffice.org 1.0",
       "Mozilla"
     ],
-    "periodBrowser": "Mozilla for IRIX",
+    "periodBrowser": "Mozilla 1.7 for IRIX",
     "iconicApps": [
       "Quake in OpenGL",
       "the penguin and the iris in OpenGL Performer",
@@ -173,7 +176,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "techomancer/iris 97c9fff7 with Wnt/iris kh-native-2612 @ 40d13b40 merged in and scripts/fuel/patches",
+    "version": "fork Wnt/iris, branch kernel-hive @ 15c8429f",
     "source": "scripts/build-guests/emulators/build-iris-fuel.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/fuel.sh",
     "driver": "SGI Fuel (fuel_ip34)"
   },
@@ -186,12 +189,25 @@
     "snapshot": null,
     "mouse": "PASS through a visitor's browser on the station, 2026-12-27: the Toolchest opened its menu, all six programs opened on a double-click, and dragging tilted the maze.",
     "keyboard": "PASS through a visitor's browser on the station, 2026-12-27: a line typed in NEdit, hinv in a Unix shell, Esc and Enter to start a new game in Quake, Esc to leave Tux_and_Iris.",
-    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a plain slate background, and down the right edge the microphone, the dumpster and six programs with a blue cube."
+    "fixture": "IRIX 6.5.30 on the Indigo Magic Desktop at 1280x1024: the Toolchest upper left, a plain slate background, and down the right edge the microphone, the dumpster, six programs with a blue cube and Gaim with a speech bubble; under the Toolchest Gaim’s Buddy List opens by itself some seconds after the reset."
   },
   "migrationExceptions": [],
   "network": {
-    "status": "none",
-    "note": "No network plane and no retronet: the machine’s Ethernet is switched off and the container has only a loopback."
+    "status": "host-only",
+    "note": "retronet: the Fuel's on-board Ethernet (IOC3, ef0) leaves the container as frames on a unix socket (Iris backend stream:unix), and rn-wire.py on the host carries them to the tap fuelrn0 on vmbr-rn. The container keeps --private-network with only lo. Static 10.99.0.203/24 in the guest, no default route. docs/lab/retronet/STATION-fuel.md"
+  },
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.203",
+    "addressing": "static",
+    "link": "tap fuelrn0 on vmbr-rn",
+    "guard": "FUELRN-IN",
+    "joined": "2026-12-27",
+    "doc": "docs/lab/retronet/STATION-fuel.md"
   },
   "notes": [
     "The 3D hall has the exact model fuel. Left to the next hall round: take fuel out of LIT and EXHIBITS in spa/src/museum."

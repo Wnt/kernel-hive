@@ -70,8 +70,8 @@ manager — **twm** (the 1.4.1 X sets ship no ctwm).
   forward `6076 → 10.0.2.15:6000` for the X pointer route (below); `ne1` on the
   retronet tap `netbsd14rn0` (see §Retronet).
 - No audio device.
-- **No exec channel.** `operator.labctl.exec_kind` is `null`: drive the
-  station with `labctl key`/`type`/`shot` and read the framebuffer.
+- **Exec channel:** `labctl exec netbsd14 "<cmd>"`, a root `/bin/sh` on
+  `10.99.0.32:7788` (§Exec channel).
 
 ## The pointer is absolute, through the guest's X server
 
@@ -136,8 +136,8 @@ pointer, so the demo button types into the xterm before the visitor has moved.
 
 ## Operating
 
-- Drive the station with `labctl key <tile>`, `labctl type <tile> "text"`,
-  and `labctl shot <tile>` — there is no exec channel.
+- Run commands with `labctl exec netbsd14 "<cmd>"`; `labctl key`, `type` and
+  `shot` are for what must happen on the screen.
 - Reset: `loadvm golden` (via the station launcher, not hand-rolled QMP).
 - Recapture the golden only through
   `ssh lab 'checkpoint-guard recapture netbsd14'` — never hand-roll a
@@ -181,8 +181,6 @@ the short version:
 
 ## Known limits
 
-- **No exec channel.** Everything is QMP keys/mouse plus the framebuffer,
-  same as several of the fleet's other small stations.
 - **Custom kernel.** `/netbsd` is `KHMIN`; a GENERIC kernel on this disk hangs
   after `lpt0`. The ruled-out causes and the race that found the route are in
   [`../lab/NETBSD14-WAVE.md`](../lab/NETBSD14-WAVE.md).
@@ -219,6 +217,19 @@ the short version:
   into this guest leaves shift held, so the rest of the line arrives uppercase and
   digits arrive as symbols. A bare `--keys shift` clears it; the reliable method is
   to type lowercase only and keep real commands in a file on a transfer CD.
+
+## Exec channel
+
+`exec_kind: sh_tcp` ([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)).
+`scripts/build-guests/netbsd14/enable-exec.sh` puts it into the live station from a
+transfer CD, through the root xterm, and leaves the picture as it was.
+
+- An inetd of its own, `/usr/sbin/inetd /etc/inetd.khexec`, started from
+  `/etc/rc.local`. The guest's own inetd is not used: it runs with `-l`, and
+  `syslog.conf` sends `*.notice` to every terminal of root, so each call would write
+  a line into the visitor's xterm. A HUP to it makes `portmap` write twenty.
+- The service line says `nowait.400`: this inetd allows 40 starts a minute without it.
+- `/var/run/inetd.pid` names the second inetd, which overwrites it.
 
 ## Fax
 

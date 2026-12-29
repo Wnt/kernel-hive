@@ -772,6 +772,23 @@ as-built doc: **`IFNDIS.SYS` is required** despite IBM's `readme.mpt` saying MPT
 no `Host:` header**, so it must use a proxy — the `:80` origin door can only
 answer `400 Bad Request` to it.
 
+## The exec channel
+
+`labctl exec os2warp "<cmd>"` runs one line of `CMD.EXE` and returns its output, stderr
+included, and its exit code (`exec_kind: sh_tcp`, `exec_shell: line`). The guest side is
+[`khexec.c`](../../streamhost/guest-agents/os2/khexec.c), a detached program on port 7788
+in `C:\TCPIP\KH`; the token is in `KHEXEC.KEY` beside it. `STARTUP.CMD` starts it on a cold
+boot, where it answers about 40 s after power-on.
+
+- `EXIT` in this `CMD.EXE` takes no number: `exit 3` gives 255. The code of a program, or
+  of a REXX file that ends with `exit 3`, arrives as it is.
+- Nothing appears on the desktop, because a detached program has no window.
+  `detach <program>` leaves one running; `start <program>` opens a window.
+- Output goes through `C:\TCPIP\KH\KHOUT.nnn`, deleted at the end of the call.
+
+Install into the running station: `scripts/build-guests/os2warp/enable-exec.sh`. It uses
+the keyboard only and leaves the scene of the checkpoint, except for the clock.
+
 ## Printing to hpm477
 
 OS/2 prints in colour to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`)

@@ -84,6 +84,28 @@ class TestShExec(unittest.TestCase):
         self.assertIn("token", diag)
 
 
+class LineAgent(socketserver.StreamRequestHandler):
+    """What guest-agents/os2/khexec.c does with a call."""
+
+    def handle(self):
+        if self.rfile.readline() != b"tok\n":
+            return
+        self.wfile.write(b"KHX1\n")
+        mark, _, cmd = self.rfile.readline().rstrip(b"\n").partition(b" ")
+        self.wfile.write(b"ran " + cmd + b"\r\n\n" + mark + b"3\n")
+
+
+class TestLineFrame(unittest.TestCase):
+    def test_one_line_in_and_the_code_out(self):
+        with Inetd(("127.0.0.1", 0), LineAgent) as srv:
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            port = srv.server_address[1]
+            got = shexec.run("127.0.0.1", port, "tok", """echo "it's" $x""", 5, shexec.line_frame)
+            self.assertEqual(got, (3, b"""ran echo "it's" $x\r\n""", ""))
+            self.assertEqual(shexec.run("127.0.0.1", port, "tok", "a\nb", 5, shexec.line_frame)[0], 125)
+            srv.shutdown()
+
+
 class TestToken(unittest.TestCase):
     def test_token_is_read_by_station_name(self):
         with tempfile.NamedTemporaryFile("w", suffix=".env") as fh:

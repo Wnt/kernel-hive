@@ -113,9 +113,10 @@ qemu-system-x86_64 -name streamhost-slackware \
   chain before QEMU starts, and the launcher runs under `set -e`, so an
   uncontained guest is not a reachable state. The MAC lives in the device
   vmstate: changing it needs a cold re-bake, not a warm re-save.
-- **Exec channel**: the guest's own `in.telnetd` at `10.99.0.31:23`
-  (`telnet_unix_e`). Before phase 3 there was none — `operator.labctl.qmp` and
-  the framebuffer were the only path in.
+- **Exec channel**: `labctl exec slackware "<cmd>"` is `sh_tcp`: a root shell
+  behind the guest's own inetd at `10.99.0.31:7788`, put in by
+  [`enable-exec.sh`](../../scripts/build-guests/slackware/enable-exec.sh). See
+  *Exec channel* below.
 
 ## Host-native capture path
 
@@ -188,8 +189,8 @@ In one paragraph: the one `ne2k_isa` is now a bridge port on `vmbr-rn` (tap
 the museum corpus in **Arena beta-2b** through the gateway's `:3128` proxy door
 (Arena predates `Host:` and cannot use the `:80` origin); it is signed in to the
 gateway as ICQ UIN **18400** with **micq 0.4.3** over the pre-OSCAR **UDP 4000**
-door; and it finally has an **exec channel** — `inetd` + `in.telnetd` behind
-`tcpd` at `10.99.0.31:23`, the shared `telnet_unix_e` kind.
+door; and `inetd` + `in.telnetd` behind `tcpd` at `10.99.0.31:23` gave it its first
+way in without the desktop.
 
 Two facts about this guest that the retronet work established, and that will
 outlive it:
@@ -262,13 +263,29 @@ power-on; `savevm golden` at VM_CLOCK 0000:00:42.223, VM_SIZE 16.7 MiB, stored i
 - **Recaptured 2026-12-23** with `mousewake` (SSIM 0.99915), proven after a unit
   restart and after a reset: dock, Start menu, xfm, xcalc, xv, Arena and games open.
 
+## Exec channel
+
+`exec_kind: sh_tcp` on port 7788
+([`EXEC-CHANNEL-SPEC.md`](../lab/EXEC-CHANNEL-SPEC.md)). One line in
+`/etc/inetd.conf` starts `/usr/local/sbin/kh-exec`; `rc.inet2` starts inetd at boot,
+so the channel also survives a cold boot. This inetd (netkit) takes
+`nowait.400`; with the default it would stop the service after 40 calls in a minute.
+
+[`enable-exec.sh`](../../scripts/build-guests/slackware/enable-exec.sh) installs it in
+the live station through the guest's telnetd, with the shell history off. telnetd
+itself is not the channel, for three measured reasons: a call takes 25 s, every call
+adds its command to `/root/.bash_history` and a login to `last`, and a command that reads
+stdin hangs.
+
+Rehearsed on a copy, 2026-12-28 (QEMU 11.2, TCG): output, exit codes, stderr,
+quoting, a background child, empty stdin, 1,000 characters in, 20 KB out, 60 calls
+in 60 s, a wrong token refused, and an answer 11 s after a cold power-on.
+
 ## Known gaps
 
 - ~~Absolute pointer~~ — done in phase 2 (x11warp), see *Pointer* above. The
   `bare.i` kernel's NE2000 module was enough; no kernel swap was needed.
-- ~~No exec channel~~ — done in phase 3. `labctl exec slackware "<cmd>"` runs over
-  the guest's own `in.telnetd` at `10.99.0.31:23` (`telnet_unix_e`, host client
-  `/root/sunexec.py`, `SUN_RC='$?'`, empty password). The earlier note that
+- ~~No exec channel~~ — done, see *Exec channel*. The earlier note that
   "`bare.i` has no NIC driver" was wrong: it ships `ne.o` as a module.
 - **a.out libs make `readelf` fail** under `set -o pipefail` in
   `compose.sh` — worked around, not fixed generally.
