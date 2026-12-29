@@ -306,7 +306,7 @@ BounceOnModeset=1
   intact. This was caught by the mandatory post-`savevm`/`loadvm` re-verify — a fresh
   cold-boot screenshot alone would have missed it.
 
-**Device set** now: `-accel tcg -m 64 -smp 1 -machine pc-i440fx-11.0 -cpu pentium
+**Device set** then (it is `-accel kvm,lenient-msrs=on` since 2026-12-29, next section): `-accel tcg -m 64 -smp 1 -machine pc-i440fx-11.0 -cpu pentium
 … -vga std …` (the ONLY launcher change is `-vga cirrus` → `-vga std`; SB16, ne2k,
 COM1 serial for the warpd agent, and the two IDE checkpoint disks are unchanged). The
 COM1 `KHPTR.EXE` warpd pointer agent is device-set-safe and auto-starts; it reads
@@ -328,7 +328,7 @@ crisp reveal on release); and a streamhost points at it logging
 and the settle/readability gates pass) — but 1024×768 was shipped because the
 curated Program Manager window layout fills 1024×768 edge-to-edge (at 1280×1024 the
 group windows only occupy the top-left, leaving a large empty desktop) and it is the
-lighter egress/decode choice for this TCG station (the resolution study caps un-bumped
+lighter egress/decode choice for this station (the resolution study caps un-bumped
 stations at ~1280×1024 anyway).
 
 **Capture / cutover (what shipped).** Extract a consistent checkpoint-state C:/D: with
@@ -341,6 +341,34 @@ streamhost@win311` → back up launcher + **both** checkpoints as `*.bak-cirrus-
 (same-`savevm` VM clock) over `win311-golden.qcow2` + `games-golden.qcow2` →
 `systemctl start streamhost@win311`. The launcher's `qemu-img snapshot -l | grep
 golden` auto-adds `-loadvm golden`.
+
+## Win311 on KVM, and the kernel bug that kept it on TCG (2026-12-29)
+
+`win311` runs on KVM: `/opt/qemu-museum-9`, `-accel kvm,lenient-msrs=on`. Opening Word took 3.7 to 3.9 s
+and takes 1.2 to 1.9 s. The idle desktop uses about 6 % of a host core.
+
+Under KVM the older disk went wrong in 9 of 10 starts of Word: dead keys, a black screen or a halted
+machine a little later. The cause is in Windows. `_PageAllocate` in `WIN386.EXE` (Windows for Workgroups
+3.11) writes new page table entries over present ones and does not flush the TLB. A CPU that still holds the old
+entry sends the next write to the old page, here to physical page 0: the interrupt vectors, the BIOS data
+and DOS. TCG hides it, because its TLB forgets much more often. A fast real CPU has the same trouble, as
+Windows 95 and 98 have; patcher9x mends those two and has no patch for 3.11's TLB.
+
+`streamhost/guest-agents/win311/tlb-patch.py` changes `WIN386.EXE`, same length: CR3 is loaded again after
+each entry written. Without the patched file on C: this station must not run on KVM.
+
+- `lenient-msrs`: the idle program on the disk reads the Pentium's test register `0xe`; KVM answers with
+  #GP, and with the option QEMU answers 0, as TCG does.
+- Proof on a clone: page 0 stayed whole in 6 of 6 starts of Word and over ten restores, five of them in a new
+  process. To check it by hand, read the DOS `CON` device header in page 0 after Word has opened.
+- Games and timers go by the clock, not by the CPU: SkiFree skis at 18 m/s as before, and `CHIMES.WAV`
+  lasts 0.73 s (its data is 0.72 s).
+- **Idle: `C:\KHIDLE.COM`**, before `win` in `AUTOEXEC.BAT` (`guest-agents/win311/khidle.asm`). `POWER.EXE` and
+  `DOSIDLE.EXE` guess from how often they are called whether the machine is idle, and on KVM most cold boots
+  ended at 80 % of a core. KHIDLE halts on Windows' own word, INT 2Fh AX=1689h: 5 to 6 % after every boot.
+- **Build a golden with the station's own address.** A clone whose DHCP gave another address kept it in
+  `C:\WINDOWS\DHCP.BIN` over the next cold boots.
+- The walk-in copies use the same launcher, so their seeds carry the same patched disk.
 
 ## Win311 Cirrus high-resolution clone trial: blocked on QEMU 11 (2026-07-15/16)
 
@@ -1730,9 +1758,14 @@ modem on COM2 ([`MUSEUM-PHONE.md`](../lab/MUSEUM-PHONE.md)). Made by hand on a c
   way in is Mail and Fax in the Internet group, which raises the running Mail. The workgroup
   is one mailbox, Visitor, with no password.
 - **It needs the exchange's wake** (`wake.sock`). With `POWER.EXE` idling the machine the fax
-  driver reads its port late and the call fails; 20 ms line feeds on COM1 cure it, 150 ms do
-  not. A guest program that ticks was tried and is not needed.
+  driver reads its port late and the call fails. The exchange sends a line feed on COM1 every
+  20 ms, and `KHPTR.EXE` then keeps Windows from idling for two seconds more
+  (`guest-agents/win311/agent.c`). The interrupts alone were not enough: in about every
+  second call to the start state the guest still halted for 5 to 10 s and the call was lost
+  (2026-12-29, on KVM). `IdleVMWakeUpTime=1` in `SYSTEM.INI` came with the same change.
 - A sent page waits about half a minute before it dials. A received one is in the Inbox about
   a minute after the call; Fax Viewer opens it at 100 %, wider than its window.
+- **The home page** of IE 5, IE 3, Mosaic and Netscape Communicator is Microsoft's page for
+  Internet Explorer on Windows 3.1, `www.microsoft.com/windows/ie/win31/main.htm`.
 - An address typed by hand (`[fax:5550101]`) is added to the address book by itself.
 - **Recapture**: `CPG_DIRTY_CMD='labctl key win311 ctrl esc; sleep 2'`.

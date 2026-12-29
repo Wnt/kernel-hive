@@ -46,15 +46,20 @@ BIOS=/data/vms/streamhost/firmware/bios-256k-int16if.bin
   echo "win311: missing $BIOS — run scripts/provision/build-seabios-int16if.sh" >&2
   exit 1
 }
+# KVM (since 2026-12-29). CPUIdle, a DOS program of this disk, reads an MSR that KVM
+# does not know: lenient-msrs answers 0, as TCG does. WIN386.EXE on the disk carries
+# our TLB patch (guest-agents/win311/tlb-patch.py): without it the page fault
+# handler reads a stale TLB entry and Windows writes over physical page 0. The
+# golden was made under KVM; one made under TCG loses the keyboard in Word.
 # COM1 is the pointer agent's line, shared with the telephone exchange: idle
 # Windows sleeps so deeply here that a fax program misses the modem's answers,
 # so the exchange writes line feeds to wake.sock while a call is up. COM2 is the
 # fax modem (docs/lab/MUSEUM-PHONE.md).
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run win311 -- /opt/qemu-museum-6/bin/qemu-system-x86_64 \
+nohup kh-emu-run win311 -- /opt/qemu-museum-9/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-win311 \
-  -accel tcg -m 64 -smp 1 \
+  -accel kvm,lenient-msrs=on -m 64 -smp 1 \
   -machine pc-i440fx-11.0,vmport=on -cpu pentium \
   -bios $BIOS \
   -rtc base=localtime \

@@ -66,7 +66,7 @@
   "render": {
     "signalOrder": 5,
     "stationsManifestOrder": 13,
-    "stationsManifestPrelude": "\n# ---------------------------------------------------------------------------\n# GROUP E — Win9x / DOS / OS/2: PS/2-only (usb=off), Sound Blaster 16 (only\n#           inbox codec that works), acpi=off/kernel-irqchip=off, legacy\n#           -cpu pentium*. rel/warpd/vmmouse pointer. ALL VERBATIM (golden fixtures).\n# ---------------------------------------------------------------------------\n\n# win311 (VMID 90) — Windows 3.11, sb16, two golden qcow2 disks (tile-local,\n#   NO -snapshot; savevm/loadvm 'golden' persists). VERBATIM LAUNCHER.\n# POINTER=abs: machine 'pc' has QEMU's VMware mouse (vmport), and the guest runs\n# our own mouse driver for it, khmouse.drv (guest-agents/win311/khmouse), which\n# reports from the PS/2 mouse's interrupt. The serial agent it replaced moved the\n# pointer with SetCursorPos from a program, which Windows 3.x does not run while\n# another program follows the button in its own loop: Paintbrush drew two dots.\n# SH_ABS_PACE_MS=20: a movement costs this guest several milliseconds, and at 100\n# a second Paintbrush no longer gets a turn; at 50 it draws a clean circle.\n# COM1: KHPTR.EXE (guest-agents/win311/agent.c) still holds the port. Its backend\n# is a hub: serial.sock, and wake.sock for the telephone exchange, which keeps\n# idle Windows awake during a fax call. COM2 is the fax modem\n# (docs/lab/MUSEUM-PHONE.md).\n# RETRONET (2026-08-25): ne2k_pci backend user->tap win311rn0 on vmbr-rn, unique\n# MAC from local.env RN_WIN311_MAC (placeholder 02:00:00:00:00:1b committed),\n# DHCP 10.99.0.27 from CT 951, fail-closed WIN311RN-IN via rn-tapnet.sh. Golden\n# re-baked cold on the patched INT16h SeaBIOS with the lease + Netscape 4.08\n# homepage baked in. See docs/lab/retronet/WEB-STATION-win311.md.\n",
+    "stationsManifestPrelude": "\n# ---------------------------------------------------------------------------\n# GROUP E — Win9x / DOS / OS/2: PS/2-only (usb=off), Sound Blaster 16 (only\n#           inbox codec that works), acpi=off/kernel-irqchip=off, legacy\n#           -cpu pentium*. rel/warpd/vmmouse pointer. ALL VERBATIM (golden fixtures).\n# ---------------------------------------------------------------------------\n\n# win311 (VMID 90) — Windows 3.11, sb16, two golden qcow2 disks (tile-local,\n#   NO -snapshot; savevm/loadvm 'golden' persists). VERBATIM LAUNCHER. KVM since\n#   2026-12-29; WIN386.EXE on C: is patched for it (docs/guests/win9x.md).\n# POINTER=abs: machine 'pc' has QEMU's VMware mouse (vmport), and the guest runs\n# our own mouse driver for it, khmouse.drv (guest-agents/win311/khmouse), which\n# reports from the PS/2 mouse's interrupt. The serial agent it replaced moved the\n# pointer with SetCursorPos from a program, which Windows 3.x does not run while\n# another program follows the button in its own loop: Paintbrush drew two dots.\n# SH_ABS_PACE_MS=20: a movement costs this guest several milliseconds, and at 100\n# a second Paintbrush no longer gets a turn; at 50 it draws a clean circle.\n# COM1: KHPTR.EXE (guest-agents/win311/agent.c) still holds the port. Its backend\n# is a hub: serial.sock, and wake.sock for the telephone exchange, which keeps\n# idle Windows awake during a fax call. COM2 is the fax modem\n# (docs/lab/MUSEUM-PHONE.md).\n# RETRONET (2026-08-25): ne2k_pci backend user->tap win311rn0 on vmbr-rn, unique\n# MAC from local.env RN_WIN311_MAC (placeholder 02:00:00:00:00:1b committed),\n# DHCP 10.99.0.27 from CT 951, fail-closed WIN311RN-IN via rn-tapnet.sh. Golden\n# re-baked cold on the patched INT16h SeaBIOS with the lease + Netscape 4.08\n# homepage baked in. See docs/lab/retronet/WEB-STATION-win311.md.\n",
     "bringUpGroup": 4,
     "bindingOrder": 3,
     "bindingPrelude": "",
@@ -139,16 +139,16 @@
       "deviceSetId": "win311-current",
       "launcher": "streamhost/stations/win311/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/win311/station.env.fixture",
-      "binary": "/opt/qemu-museum-6/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-9/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,vmport=on",
-      "accel": "tcg",
+      "accel": "kvm",
       "cpu": "pentium",
       "memoryMB": 64,
       "smp": 1,
       "vga": "std",
       "deviceSetSummary": [
         "-name streamhost-win311",
-        "-accel tcg -m 64 -smp 1",
+        "-accel kvm,lenient-msrs=on -m 64 -smp 1",
         "-machine pc-i440fx-11.0,vmport=on -cpu pentium",
         "-bios $BIOS",
         "-rtc base=localtime",
@@ -165,16 +165,16 @@
         "-pidfile $D/qemu.pid"
       ],
       "sourceDeviceSet": {
-        "binary": "/opt/qemu-museum-6/bin/qemu-system-x86_64",
+        "binary": "/opt/qemu-museum-9/bin/qemu-system-x86_64",
         "machine": "pc-i440fx-11.0,vmport=on",
-        "accel": "tcg",
+        "accel": "kvm",
         "cpu": "pentium",
         "memoryMB": 64,
         "smp": 1,
         "vga": "std",
         "deviceSetSummary": [
           "-name streamhost-win311",
-          "-accel tcg -m 64 -smp 1",
+          "-accel kvm,lenient-msrs=on -m 64 -smp 1",
           "-machine pc-i440fx-11.0,vmport=on -cpu pentium",
           "-bios $BIOS",
           "-rtc base=localtime",
@@ -231,7 +231,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "pve-qemu-kvm 11.0.2-1 (host package; machine types pc-*-11.0)"
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-9 (docs/lab/MUSEUM-QEMU.md)"
   },
   "ui": "desktop",
   "reset": {

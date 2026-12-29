@@ -1,8 +1,10 @@
 # win311 serial agent (KHPTR.EXE)
 
 **The pointer is `khmouse/` since 2026-12-28.** This program stays in the checkpoint
-for one job: it holds COM1 open, so the telephone exchange can keep idle Windows
-awake during a fax call (`docs/lab/MUSEUM-PHONE.md`). What follows describes the
+for one job: it holds COM1 open, and an empty line there keeps Windows from idling
+for two seconds. The telephone exchange sends them during a fax call
+(`docs/lab/MUSEUM-PHONE.md`). `khidle.asm` is the opposite: it halts the CPU when
+Windows says that it is idle. What follows describes the
 agent as a pointer, and why it was not enough is told in `khmouse/README.md`.
 
 
