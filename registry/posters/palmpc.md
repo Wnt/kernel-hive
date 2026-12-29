@@ -7,7 +7,7 @@ facts:
   - Processor: Intel Pentium
   - Memory: 256 MB
   - System: Windows 95
-  - Programs: PalmPilot Desktop, HotSync Manager, Notepad
+  - Programs: PalmPilot Desktop, HotSync Manager, Excel
   - Web browser: None
 hero: /posters/palmpc/desktop.webp
 images:
@@ -22,4 +22,4 @@ Earlier pocket organisers could be connected to a PC too, but copying was a chor
 
 For its first pocket computer, the Zoomer, Palm had sold the connecting program separately. Then the columnist Walt Mossberg complained that after spending 700 dollars he had to buy a 100-dollar add-on as well. Hawkins says he realised at once that Mossberg was right.
 
-To see the copying at work, click New, write a memo and click Apply. Then press the button on the PalmPilot's cradle, and in 10 to 40 seconds the memo will be there too. It works in the other direction as well.
+To see the copying at work, click New, write a memo and click Apply. Then press the button on the PalmPilot's cradle, and in 10 to 40 seconds the memo will be there too. It works in the other direction as well. Expenses go one way only: they are written on the PalmPilot, and Expense here turns them into a claim form in Excel.

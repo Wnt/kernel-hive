@@ -64,7 +64,7 @@
   "render": {
     "signalOrder": 127,
     "stationsManifestOrder": 106,
-    "stationsManifestPrelude": "\n# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.0, no\n#   network card. COM1 is the HotSync cradle's cable, COM2 the pointer agent (warpcom.c).\n",
+    "stationsManifestPrelude": "\n# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.1, no\n#   network card. COM1 is the HotSync cradle's cable, COM2 the pointer agent (warpcom.c).\n",
     "bringUpGroup": 4,
     "bindingOrder": 134,
     "bindingPrelude": "",
@@ -199,7 +199,7 @@
       },
       "launcherParity": {
         "status": "byte-identical",
-        "reason": "tracked launcher is the live one; the checkpoint of 2026-12-26 was made from a cold boot on this device set"
+        "reason": "tracked launcher is the live one; the checkpoint of 2026-12-29 was made from a cold boot on this device set"
       }
     },
     "bringUpOrder": 134
@@ -220,8 +220,8 @@
     "era": "1990s",
     "accent": "#5f7a6d",
     "eraSoftware": [
-      "PalmPilot Desktop 2.0",
-      "HotSync Manager 2.0",
+      "PalmPilot Desktop 2.1",
+      "HotSync Manager 2.0.1",
       "Microsoft Office 97 SR-1 (Word, Excel, PowerPoint, Access)",
       "Notepad"
     ],
@@ -250,7 +250,7 @@
     "snapshot": "golden",
     "mouse": "PROVEN 2026-12-26 on a clone: exact on menus, buttons and lists through the COM2 agent; a click 10 ms after the last move lands 8 times of 8",
     "keyboard": "PROVEN 2026-12-26 on a clone: a memo typed into PalmPilot Desktop",
-    "fixture": "Windows 95 at 800x600 with PalmPilot Desktop 2.0 on its Memo page (two memos, user Museum Visitor), HotSync Manager waiting on COM1; both machines think it is 1 January 1997. Reset together with palmos."
+    "fixture": "Windows 95 at 800x600 with PalmPilot Desktop 2.1 on its Memo page (two memos, five expenses of a trip to New York, user Museum Visitor), HotSync Manager waiting on COM1; both machines think it is 1 January 1997. Reset together with palmos."
   },
   "notes": [
     "The far end of the PalmPilot's HotSync cable: docs/guests/palmpc.md, scripts/hotsync/."

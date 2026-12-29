@@ -162,7 +162,7 @@ Reproducible builders live in `scripts/build-guests/tiles/<os>.sh`.
 | [guests/winxp.md](guests/winxp.md) | Windows XP Pro SP3 seed build. |
 | [guests/xenix.md](guests/xenix.md) | SCO Xenix System V/386 2.3.4 (1989) — text-console-only QEMU station, pre-installed disk, KVM required (every exec dies under TCG); Multiscreen (Alt-F1..Alt-F4) is the exhibit; no pointer, retronet OPEN (SCO TCP/IP was a separate product). |
 | [guests/UNDOCUMENTED.md](guests/UNDOCUMENTED.md) | Stub index for the stations without a dedicated doc (build-script + manifest pointers). |
-| [guests/palmpc.md](guests/palmpc.md) | The PalmPilot's PC: Windows 95 with PalmPilot Desktop 2.0 on the HotSync cradle of `palmos`; no network card, the pointer on COM2. |
+| [guests/palmpc.md](guests/palmpc.md) | The PalmPilot's PC: Windows 95 with PalmPilot Desktop 2.1 on the HotSync cradle of `palmos`; no network card, the pointer on COM2. |
 | [guests/p5550q.md](guests/p5550q.md) | IBM System p5 550Q: AIX 5.3 with CDE on LEMU pseries, the Forth that mends its device tree, smitty and topas; web, ICQ and print on the retronet. Hidden. |
 | [guests/c3700.md](guests/c3700.md) | hp workstation c3700: HP-UX 11i v2 with CDE, SAM, Mozilla and Java on LEMU; why its checkpoint needs a Mac build of its own. Hidden. |
 | [guests/blade1000.md](guests/blade1000.md) | Sun Blade 1000: Solaris 8 7/03 with CDE, the GIMP, Emacs, StarOffice 7 and Netscape on LEMU, our own installation, the emulator package of ultra80. |
