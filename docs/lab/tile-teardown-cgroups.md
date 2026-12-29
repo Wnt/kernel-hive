@@ -115,5 +115,16 @@ the unit.
 - **Working on a station's QEMU by hand:** stop the unit first; killing only QEMU
   now brings it back within seconds.
 
-Stations with another emulator (MAME, VICE, Iris) are not covered here: they have
-their own watchdogs in their launchers.
+### Stations with another emulator
+
+There is no such socket there. With `SH_GUEST_LOST_SECS` in `station.env` the
+daemon looks once a second at the process of `SH_IDLE_PAUSE_PIDFILE`, and ends the
+same way when it has been away that long. A paused process is alive, and one that
+is started again within the wait is followed. The SGI stations (Iris) use it with
+30 s. It is opt-in because several launchers (MAME) have watchdogs of their own and
+start their emulator again themselves.
+
+`labctl health` reports a missing emulator process on every station that names its
+pidfile, as `x11 (dead)` and `FAIL`: the daemon looks healthy on its own, because it
+goes on serving the last frame. On 2026-12-29 the Fuel stood like that for half an
+hour after its emulator ran into its memory limit.
