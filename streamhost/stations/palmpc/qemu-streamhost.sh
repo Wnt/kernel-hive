@@ -8,7 +8,8 @@
 # (docs/guests/palmpc.md).
 #   COM1  com1.sock, the cradle's cable: scripts/hotsync/cable.py joins it to the PalmPilot.
 #   COM2  com2.sock, the pointer: streamhost writes to C:\WARPCOM.EXE (guest-agents/win9x/warpcom.c).
-#   No network card, on purpose: nothing in this PC needs one.
+#   Network: a card on the retronet bridge, for the museum's printer hpm477
+#   (rn-tapnet.sh, docs/lab/retronet/STATION-palmpc.md).
 set -e
 D=/data/vms/streamhost/stations/palmpc
 DISK="$D/palmpc-golden.qcow2"
@@ -17,6 +18,15 @@ sleep 0.3
 rm -f "$D/qmp.sock" "$D/com1.sock" "$D/com2.sock" "$D/qemu.pid"
 LOADVM=""
 qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
+# The tap and the guard chain come first; without a verified guard this script stops here.
+bash "$D/rn-tapnet.sh" up
+# The card's real MAC is box-local; the committed one is a placeholder. The checkpoint holds the real one.
+RN_LOCAL_ENV="${RN_LOCAL_ENV:-/data/kernel-hive/registry/local.env}"
+RN_PALMPC_MAC="02:00:00:00:00:07"
+if [ -r "$RN_LOCAL_ENV" ]; then
+  _m="$(sed -n 's/^RN_PALMPC_MAC=//p' "$RN_LOCAL_ENV" | head -1)"
+  [ -n "$_m" ] && RN_PALMPC_MAC="$_m"
+fi
 # streamhost display fast-poll (pve-qemu 0047): dbus poll every SH_DBUS_UPDATE_MS ms.
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish on a cold boot)
@@ -30,7 +40,8 @@ nohup kh-emu-run palmpc -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
   -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
-  -drive file="$DISK",format=qcow2,if=ide -nic none \
+  -drive file="$DISK",format=qcow2,if=ide \
+  -netdev tap,id=n0,ifname=palmpcrn0,script=no,downscript=no -device pcnet,netdev=n0,mac="$RN_PALMPC_MAC" \
   -chardev socket,id=com1,path=$D/com1.sock,server=on,wait=off -serial chardev:com1 \
   -chardev socket,id=com2,path=$D/com2.sock,server=on,wait=off -serial chardev:com2 \
   $LOADVM \

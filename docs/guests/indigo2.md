@@ -11,6 +11,7 @@ IRIX 5 and the Indigo Magic Desktop. It runs SGI's own Elan demos in DemoBook, N
 - Do not test resets with `labctl reset`: it restarts the service, and three starts in ten minutes stop the unit ([O2](o2.md)).
 - Builders: `scripts/build-guests/tiles/indigo2.sh`, `scripts/build-guests/emulators/build-iris-cross.sh`; Wnt/iris cf3d285a or later
 - Login: `demos` without a password, logged in when the golden is made. `root` and `guest` have none either
+- Commands: `labctl exec indigo2 "<cmd>"` (`iris_serial`), over the getty on the console line, port 8881. Log out of the console before a `SAVEST`
 - State: open since 28 December 2026, `/os/indigo2`
 - Speed on labhost: 12 to 14 frames a second in moving 3D demos on two cores; the first run of each demo is slower, while its code is compiled
 - CPU: the launcher limits its own scope to two cores (`IRIS_CPU_QUOTA`); the daemon is outside that limit

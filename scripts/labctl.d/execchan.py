@@ -120,6 +120,21 @@ def exec_raw(argv):
             timeout = float(argv[argv.index("--timeout") + 1])
         pidfile = os.path.join(c["dir"], "mame.pid")
         sys.exit(dzsh.finish(dzsh.run(pidfile, port, c.get("exec_user") or "root", cmdline, timeout)))
+    if kind == "serial_login" or (kind == "iris_serial" and port):
+        # The SGI stations in Iris: a getty on the console line that Iris serves
+        # inside the emulator's own network namespace, one login per command.
+        # The station DIRECTORY and the port are the address. A password, if the
+        # guest has one, is in <dir>/serial-exec.passwd (never the registry).
+        # Extra argv passes through (--timeout). serial_login (c3700): the same
+        # login over QEMU's <dir>/serial.sock.
+        import irisexec
+
+        timeout = irisexec.DEFAULT_TIMEOUT
+        if "--timeout" in argv[2:]:
+            timeout = float(argv[argv.index("--timeout") + 1])
+        dial = irisexec.connect_unix if kind == "serial_login" else irisexec.connect
+        user = c.get("exec_user") or "root"
+        sys.exit(irisexec.finish(irisexec.run(c["dir"], port, user, cmdline, timeout, dial)))
     if kind == "sh_tcp" and port:
         # A root /bin/sh behind inetd, one process per call, opened with the
         # station's token. The tile's own address unless exec_host is unset

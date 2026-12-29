@@ -1484,8 +1484,8 @@ emit cdc6600 \
   "$T/cdc6600/nspawn-inner.sh" --env-append-file \
   "$T/cdc6600/station.env.fixture"
 
-# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.1, no
-#   network card. COM1 is the HotSync cradle's cable, COM2 the pointer agent (warpcom.c).
+# palmpc (slot 249) — the PalmPilot's PC: Windows 95 OSR2.5 with PalmPilot Desktop 2.1.
+#   A retronet card for the printer hpm477 (10.99.0.7, tap palmpcrn0). COM1 is the HotSync cradle's cable, COM2 the pointer agent (warpcom.c).
 emit palmpc \
   --tile palmpc --vmid 249 --udp 54249 --pointer warpd --warpd-addr \
   unix:/data/vms/streamhost/stations/palmpc/com2.sock --warpd-buttons qemu \

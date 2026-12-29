@@ -74,6 +74,15 @@ What every channel must do, how to choose one for a new station, and the safety 
    startup keeps on COM1, through `serial.sock` in the station directory. One client at
    a time. After a timeout (124) the command is interrupted and the line freed. CR LF
    in the output becomes LF.
+
+   `iris_serial` (`indyr4400`, `o2`, `octane`, `fuel`, `indigo2`, `onyx2`) logs in to
+   IRIX's getty on the console line, which Iris serves on `exec_port` inside the
+   container's network namespace. Every call is a login of its own and takes a few
+   seconds; after a reset the first can take up to a minute. One client at a time: a console
+   that somebody holds open (`nsenter` and a TCP client) gives exit 125. After a timeout
+   (124) the command is interrupted and the line freed. Printable ASCII, tabs and
+   newlines only.
+   `serial_login` (`c3700`) is the same client on the login of HP-UX's serial line, `serial.sock`.
 2. **In-guest agent (warpd family)** — pointer + exec over a hostfwd, under the
    `labctl` layer. Captured and live on `solaris`, `ninefront`, `win95`, and
    `win311`/`os2warp`/`templeos` over serial. Sources in

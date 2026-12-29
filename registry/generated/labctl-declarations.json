@@ -479,14 +479,14 @@
       "ssh_port": null,
       "exec_port": null,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "serial_login",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54255,
-      "notes": "Framebuffer console only: no exec channel. On the retronet (10.99.0.209, static) with a packet filter in the guest that lets no connection in. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+      "notes": "exec = serial_login: HP-UX's own login on the serial line, serial.sock (scripts/labctl.d/irisexec.py). On the retronet (10.99.0.209, static) with a packet filter in the guest that lets no connection in. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "c64": {
       "dir": "/data/vms/streamhost/stations/c64",
@@ -837,16 +837,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 8882,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "iris_serial",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54238,
-      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.203 (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. Serial console: 127.0.0.1:8882 in the same netns."
+      "notes": "SGI Fuel (MIPS R14000, IP34) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.203 (docs/guests/fuel.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/fuel/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. exec = iris_serial: a getty on the console line, 127.0.0.1:8882 in the same netns (the L1, l1_port); docs/lab/EXEC-CHANNEL-SPEC.md."
     },
     "g3aio": {
       "dir": "/data/vms/streamhost/stations/g3aio",
@@ -1017,16 +1017,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 8881,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "iris_serial",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54248,
-      "notes": "SGI Indigo2 (MIPS R4400, IP22, XZ graphics) with IRIX 4.0.5H in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.216 (docs/guests/indigo2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/indigo2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Indigo2's own, not the Indy's."
+      "notes": "SGI Indigo2 (MIPS R4400, IP22, XZ graphics) with IRIX 4.0.5H in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.216 (docs/guests/indigo2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/indigo2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Indigo2's own, not the Indy's. exec = iris_serial: a getty on the console line, 127.0.0.1:8881 in the same netns; docs/lab/EXEC-CHANNEL-SPEC.md."
     },
     "indyr4400": {
       "dir": "/data/vms/streamhost/stations/indyr4400",
@@ -1035,16 +1035,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 8881,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "iris_serial",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54136,
-      "notes": "HOST-NATIVE since the 2026-09 de-bridging (docs/lab/IRIS-DEBRIDGE-LEDGER.md): the museum's fork of Iris runs on the host inside a systemd-nspawn container -- no captured Debian, no QEMU, no QMP, no X server, no window. Frames IFB1 shm, input mamectl/1, audio FIFO. `labctl exec` has no ssh channel here: the bridge era's port 5839 reached the Debian kiosk, not the emulated Indy, and the kiosk is gone. The machine's own exec is Iris's ci socket at /data/vms/streamhost/stations/indyr4400/run/iris-ci.sock (serial-send / wait-serial / serial-read). It carries ONLY the exec channel: the reset verbs ride the station's one mamectl/1 socket at run/ctl.sock, with the pointer and the keys. Iris's monitor console listens on IRIS_MONITOR_ADDR (127.0.0.1:18136 here; upstream hardcodes 8888) inside the container's private netns: reach it with `nsenter -t $(cat /data/vms/streamhost/stations/indyr4400/mame.pid) -n`, never from the host directly. Pointer is ABSOLUTE through a closed loop against Iris's VC2 hardware-cursor registers -- the mechanism the MAME `irix` sibling already runs against this same IRIX 6.5 X server. See docs/guests/indyr4400.md."
+      "notes": "HOST-NATIVE since the 2026-09 de-bridging (docs/lab/IRIS-DEBRIDGE-LEDGER.md): the museum's fork of Iris runs on the host inside a systemd-nspawn container -- no captured Debian, no QEMU, no QMP, no X server, no window. Frames IFB1 shm, input mamectl/1, audio FIFO. The reset verbs ride the station's one mamectl/1 socket at run/ctl.sock, with the pointer and the keys. Iris's monitor console listens on IRIS_MONITOR_ADDR (127.0.0.1:18136 here; upstream hardcodes 8888) inside the container's private netns: reach it with `nsenter -t $(cat /data/vms/streamhost/stations/indyr4400/mame.pid) -n`, never from the host directly. Pointer is ABSOLUTE through a closed loop against Iris's VC2 hardware-cursor registers -- the mechanism the MAME `irix` sibling already runs against this same IRIX 6.5 X server. See docs/guests/indyr4400.md. exec = iris_serial: a getty on the console line, 127.0.0.1:8881 in the same netns; docs/lab/EXEC-CHANNEL-SPEC.md."
     },
     "irix": {
       "dir": "/data/vms/streamhost/stations/irix",
@@ -1521,16 +1521,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 8880,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "iris_serial",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54234,
-      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.201 (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's."
+      "notes": "SGI O2 (MIPS R5000, IP32) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.201 (docs/guests/o2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18234 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/o2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the O2's own, not the Indy's. exec = iris_serial: a getty on the console line, 127.0.0.1:8880 in the same netns; docs/lab/EXEC-CHANNEL-SPEC.md."
     },
     "oberon": {
       "dir": "/data/vms/streamhost/stations/oberon",
@@ -1557,16 +1557,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 8880,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "iris_serial",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54239,
-      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.202 (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's."
+      "notes": "SGI Octane (MIPS R10000, IP30) with IRIX 6.5.30 in Iris, in an nspawn container without a network; the guest is on the retronet at 10.99.0.202 (docs/guests/octane.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/octane/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Octane's own, not the Indy's. exec = iris_serial: a getty on the console line, 127.0.0.1:8880 in the same netns; docs/lab/EXEC-CHANNEL-SPEC.md."
     },
     "olo": {
       "dir": "/data/vms/streamhost/stations/olo",
@@ -1593,16 +1593,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
+      "exec_port": 8880,
       "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_kind": "iris_serial",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "x11",
       "udp_port": 54251,
-      "notes": "SGI Onyx2 (MIPS R12000, IP27, InfiniteReality2) with IRIX 6.5.30 in Iris, in an nspawn container whose Ethernet is on the retronet at 10.99.0.217 (docs/guests/onyx2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/onyx2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Onyx2's own."
+      "notes": "SGI Onyx2 (MIPS R12000, IP27, InfiniteReality2) with IRIX 6.5.30 in Iris, in an nspawn container whose Ethernet is on the retronet at 10.99.0.217 (docs/guests/onyx2.md). Frames IFB1 shm, input mamectl/1 at run/ctl.sock, audio FIFO; no X server and no QEMU. Iris's monitor is at 127.0.0.1:18888 inside the container's own netns: nsenter -t $(cat /data/vms/streamhost/stations/onyx2/mame.pid) -n. The pointer is absolute, by a closed loop on the hardware cursor. The binary is the Onyx2's own. exec = iris_serial: a getty on the console line, 127.0.0.1:8880 in the same netns; docs/lab/EXEC-CHANNEL-SPEC.md."
     },
     "openbsd": {
       "dir": "/data/vms/streamhost/stations/openbsd",
@@ -1746,7 +1746,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54249,
-      "notes": "No network card, so no exec and no UI agent: use labctl key, type and shot. Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both. No exec because it runs one program at a time, so an agent would replace the exhibit."
+      "notes": "No exec and no UI agent: use labctl key, type and shot. The network card is there for the printer hpm477 (docs/lab/retronet/STATION-palmpc.md). Pointer: C:\\WARPCOM.EXE reads COM2 (com2.sock); buttons ride PS/2. COM1 (com1.sock) is the cradle cable of station palmos (scripts/hotsync). A reset of either puts back both. No exec because it runs one program at a time, so an agent would replace the exhibit."
     },
     "pcbsd": {
       "dir": "/data/vms/streamhost/stations/pcbsd",
@@ -2808,7 +2808,7 @@
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54243,
-      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.215 (sungem, static); the port passes a short list of traffic only. Reset is loadvm golden; a warm restart from the guest hangs. Exec: not built yet: launchd with kh-exec as on g5 (docs/lab/EXEC-MACOSX.md)."
+      "notes": "Mac OS X Server 10.5 under TCG as an Xserve G4, with /opt/qemu-g4cube. Absolute pointer via usb-tablet, corrected by scale 0.85 and offsets. On the retronet at 10.99.0.215 (sungem, static); the port passes a short list of traffic only. Reset is loadvm golden; a warm restart from the guest hangs. No exec because root is closed to everyone in the guest on purpose, and its disk is never copied to a sandbox (docs/guests/xserve.md). Use 'labctl sh' (blind) and the framebuffer."
     },
     "zx81": {
       "dir": "/data/vms/streamhost/stations/zx81",
