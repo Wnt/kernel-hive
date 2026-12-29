@@ -7,7 +7,7 @@
 const MODIFIER = /^(Shift|Control|Alt|Meta)(Left|Right)$/;
 
 /** What every key and pointer event says of the modifiers. */
-type ModifierEvent = Pick<PointerEvent, 'getModifierState' | 'timeStamp'>;
+export type ModifierEvent = Pick<PointerEvent, 'getModifierState' | 'timeStamp'>;
 
 export interface HeldKeys {
   /** A real make. One physical key holds one scancode: a repeat that makes
@@ -41,6 +41,9 @@ export function createHeldKeys(send: (scancode: number, down: boolean) => void):
     send(scancode, false);
     return true;
   };
+  const releaseChorded = () => {
+    for (const code of [...held.keys()]) if (!MODIFIER.test(code)) release(code);
+  };
   return {
     press(code, scancode) {
       if (held.get(code) !== scancode) release(code);
@@ -51,13 +54,13 @@ export function createHeldKeys(send: (scancode: number, down: boolean) => void):
       if (timeStamp != null && MODIFIER.test(code)) names.set(code, { name: key, since: timeStamp });
     },
     release,
-    releaseChorded() {
-      for (const code of [...held.keys()]) if (!MODIFIER.test(code)) release(code);
-    },
+    releaseChorded,
     sync(event) {
       for (const [code, { name, since }] of [...names]) {
         // Windows takes Ctrl and Alt out of the state while AltGr is down.
-        if (event.timeStamp > since && !event.getModifierState(name) && !event.getModifierState('AltGraph')) release(code);
+        if (event.timeStamp <= since || event.getModifierState(name) || event.getModifierState('AltGraph')) continue;
+        if (name === 'Meta') releaseChorded();
+        release(code);
       }
     },
     forget(scancode) {
@@ -68,9 +71,9 @@ export function createHeldKeys(send: (scancode: number, down: boolean) => void):
 }
 
 /** Listens for as long as one sits at the machine; returns the end of it. */
-export function syncModifiers(held: Pick<HeldKeys, 'sync'>): () => void {
+export function syncModifiers(...keys: Pick<HeldKeys, 'sync'>[]): () => void {
   const ending = new AbortController();
-  const sync = (event: ModifierEvent & Event) => { if (event.isTrusted) held.sync(event); };
+  const sync = (event: ModifierEvent & Event) => { if (event.isTrusted) for (const k of keys) k.sync(event); };
   for (const type of ['pointermove', 'pointerdown', 'keydown'] as const) {
     window.addEventListener?.(type, sync, { capture: true, passive: true, signal: ending.signal });
   }

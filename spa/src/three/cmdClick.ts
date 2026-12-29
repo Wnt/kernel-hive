@@ -9,7 +9,7 @@
 //
 //  Which machines: the registry's `stream.pointer.threeButton`.
 import { threeButtonMouse } from '../data/threeButtonMice';
-import type { HeldKeys } from './heldKeys';
+import type { HeldKeys, ModifierEvent } from './heldKeys';
 import { isMacPlatform } from './composeKey';
 import { codeToScancode } from './guestQuirks';
 
@@ -20,7 +20,10 @@ const MIDDLE = 1;
 
 export interface CmdClick {
   /** A physical key's edge, before it is sent; true when it must not be. */
-  key(code: string, down: boolean): boolean;
+  key(code: string, down: boolean, timeStamp?: number): boolean;
+  /** Command's own release can go missing, as in Command + Shift + 5. A later event that
+   *  says Command is up ends it here, or every click after it is the middle button. */
+  sync(event: ModifierEvent): void;
   /** The button to send for this edge of `button`. */
   button(button: number, down: boolean): number;
   /** The machine was told every key is up. A button that is down still comes up as itself. */
@@ -34,12 +37,14 @@ export function createCmdClick(osId: string | undefined, held: Pick<HeldKeys, 'p
   const passed = new Set<string>();
   /** A click has used the Command that is down: let go of, it is no tap. */
   let used = false;
+  /** When a Command key last went down. */
+  let since = 0;
   let middle = false;
   const on = threeButtonMouse(osId);
   const press = (code: string) => { const sc = codeToScancode(code); if (sc != null) held.press(code, sc); };
 
   return {
-    key(code, down) {
+    key(code, down, timeStamp = 0) {
       if (!on || !isMacPlatform()) return false;
       if (code !== 'MetaLeft' && code !== 'MetaRight') {
         if (down) for (const cmd of waiting) { press(cmd); passed.add(cmd); }
@@ -47,6 +52,7 @@ export function createCmdClick(osId: string | undefined, held: Pick<HeldKeys, 'p
         return false;
       }
       if (down) {
+        since = timeStamp;
         if (waiting.size + passed.size === 0) used = false;
         if (!passed.has(code)) waiting.add(code);
         return true;
@@ -58,6 +64,13 @@ export function createCmdClick(osId: string | undefined, held: Pick<HeldKeys, 'p
         window.setTimeout(() => held.release(code), TAP_MS);
       }
       return true;
+    },
+    sync(event) {
+      if (waiting.size + passed.size === 0 || event.timeStamp <= since || event.getModifierState('Meta')) return;
+      held.releaseChorded();
+      for (const cmd of passed) held.release(cmd);
+      waiting.clear();
+      passed.clear();
     },
     button(button, down) {
       if (button !== LEFT) return button;

@@ -48,6 +48,14 @@ describe('a modifier whose keyup went missing', () => {
     expect(sent).toEqual([`+${SHIFT}`, '+30']);
   });
 
+  it('takes the letters of a chord with it when it is Command', () => {
+    const { sent, down, event } = hold();
+    down('MetaLeft', 0xe05b, 'Meta', 10);
+    down('Digit5', 6, '5', 11);
+    event(20);
+    expect(sent.slice(2)).toEqual(['-6', `-${0xe05b}`]);
+  });
+
   it('is forgotten with a normal release', () => {
     const { held, sent, down, event } = hold();
     down('ShiftLeft', SHIFT, 'Shift', 10);

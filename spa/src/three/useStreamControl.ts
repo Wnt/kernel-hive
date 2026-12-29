@@ -193,7 +193,7 @@ export function createStreamController(
   // What each physical key put on the wire as a real make (heldKeys.ts).
   const held = createHeldKeys((sc, down) => rawScancode(sc, down));
   const cmdClick = createCmdClick(config.osId, held); // a Mac's middle button
-  const stopSyncing = syncModifiers(held);
+  const stopSyncing = syncModifiers(cmdClick, held);
   let lastClipboard = '';
   let disposed = false;
   let bootDismissed = false;
@@ -347,7 +347,7 @@ export function createStreamController(
       return ks;
     }
     // The model's own keys come here too, and carry no modifier state: not a Mac's Command.
-    if (e.getModifierState && cmdClick.key(code, down)) return ks;
+    if (e.getModifierState && cmdClick.key(code, down, e.timeStamp)) return ks;
     // A release goes by the physical key, ahead of all the gating below: whatever
     // was really pressed comes up, AltGr's modifiers included, and only then is
     // the keyup half of a tap (sendCharEvent) swallowed.
