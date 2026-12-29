@@ -39,6 +39,15 @@ network came. The prelude is an AIFF file:
 iTunes decodes an MP3 ahead as fast as it can, which held a whole core of labhost. The guest clock runs on virtual time, so it stands still
 while the station is paused.
 
+## Commands: `labctl exec g4cube "<cmd>"`
+
+`sh_tcp` on port 7788, for labhost only and behind the station's token (`EXEC_TOKEN_G4CUBE`). It runs `/bin/sh` as
+`visitor`; there is no root channel. The agent is one perl process that lives in the checkpoint and is on no disk, so a cold
+boot loses it. To put it into a new checkpoint, on a clone that has its address:
+`QMP=… PTR=… scripts/build-guests/g4cube-exec/enable-exec.sh 10.99.0.211` in the clone's network namespace, then cut the
+link (`set_link rn0 off`) and `savevm golden`. The clone needs something that answers DHCP. The memory stays that of the
+same boot, so the pointer address stays too.
+
 ## What does not work
 
 - No 3D acceleration, so nothing that needs OpenGL hardware.
