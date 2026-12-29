@@ -116,9 +116,9 @@ the schema but used by no station**.
 
 ## Sub-structure worth knowing
 
-**Tier 1 is not homogeneous.** Eleven stations are TCG-interpreted rather than
-KVM-accelerated — `aix432 aux beos hpuxvue macos753 macos9 nt351 os2warp
-rhapsody sunos414 win311` — so they carry an interpretation layer the other 33
+**Tier 1 is not homogeneous.** Seven stations are TCG-interpreted rather than
+KVM-accelerated — `aix432 aux hpuxvue macos753 macos9
+rhapsody sunos414` — so they carry an interpretation layer the other 37
 do not. `os213` is deliberately NOT in that list despite being a 1990 16-bit
 guest: under TCG it traps seconds after its boot banner, and KVM is what makes
 it run at all (see [`lab/OS213-WAVE.md`](lab/OS213-WAVE.md)). Every foreign-architecture guest is necessarily in that list (PowerPC,
@@ -244,7 +244,7 @@ missing feature.
 | `atarist` | 2 bridge | trixie | `qemu-usb-tablet` | abs | — | on | 60 | ssh |
 | `aux` | 1 direct-QEMU | tcg | `qemu-adb-relative` | rel | — | on | 30 | — |
 | `bbcmicro` | 3 host-native | MAME/host | `none` | none | — | on | 60 | — |
-| `beos` | 1 direct-QEMU | tcg | `qemu-ps2-relative` | rel | — | off | 30 | telnet_unix_e |
+| `beos` | 1 direct-QEMU | kvm | `qemu-ps2-relative` | rel | — | off | 30 | telnet_unix_e |
 | `bootos` | 1 direct-QEMU | kvm | `none` | none | — | on | 30 | — |
 | `c128` | 3 host-native | VICE/host | `none` | none | — | on | 60 | — |
 | `c64` | 3 host-native | VICE/host | `none` | none | — | on | 60 | — |
@@ -278,13 +278,13 @@ missing feature.
 | `newsos` | 3 host-native | MAME/host | `mame-ioport` | abs | — | off | 30 | serialcsh_e |
 | `nextstep` | 3 host-native | Previous/host | `previous-tablet` | abs | — | on | 60 | — |
 | `ninefront` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 60 | — |
-| `nt351` | 1 direct-QEMU | tcg | `qemu-ps2-relative` | abs | — | on | 30 | — |
+| `nt351` | 1 direct-QEMU | kvm | `qemu-ps2-relative` | abs | — | on | 30 | — |
 | `nt4` | 1 direct-QEMU | kvm | `qemu-vmmouse` | abs | — | off | 30 | warpd_e |
 | `openbsd` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | — |
 | `openvms` | 4 two-QEMU | kvm x2 | `qemu-usb-tablet` | abs | — | off | 30 | — |
 | `oricatmos` | 3 host-native | MAME/host | `none` | none | — | on | 60 | — |
 | `olo` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | ssh |
-| `os2warp` | 1 direct-QEMU | tcg | `warpd-agent` | warpd | — | on | 30 | — |
+| `os2warp` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | — |
 | `os213` | 1 direct-QEMU | tcg | `qemu-ps2-relative` | rel | — | on | 30 | — |
 | `pcbsd` | 1 direct-QEMU | kvm | `qemu-x11warp` | abs | — | on | 30 | — |
 | `pcgeos` | 1 direct-QEMU | kvm | `qemu-guestram-abswrite` | abs | ramabs | on | 30 | — |
@@ -318,7 +318,7 @@ missing feature.
 | `w2kalpha` | 3 host-native | es40/host | `mame-ioport` | abs | — | off | 30 | telnet_e |
 | `win11` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | — |
 | `win2000` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | warpd_e |
-| `win311` | 1 direct-QEMU | tcg | `qemu-vmmouse` | abs | — | on | 30 | — |
+| `win311` | 1 direct-QEMU | kvm | `qemu-vmmouse` | abs | — | on | 30 | — |
 | `palmpc` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | — |
 | `win95` | 1 direct-QEMU | kvm | `warpd-agent` | warpd | — | on | 30 | warpd_e |
 | `win98se` | 1 direct-QEMU | kvm | `qemu-usb-tablet` | abs | — | on | 30 | warpd_e |

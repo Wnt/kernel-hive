@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "win2008",
-  "era_year": 2008,
+  "era_year": 2002,
   "stationDir": "win2008",
   "lifecycle": "production",
   "enabled": true,
@@ -183,21 +183,21 @@
     "touch": false,
     "resetMode": "loadvm",
     "snapshot": "golden",
-    "mouse": "Tried in a clone on labhost 2026-12-29, 29 to 65 ms. Not yet tried from a browser.",
-    "keyboard": "Not yet tried from a browser.",
+    "mouse": "Tried in a clone on labhost 2026-12-29, 29 to 65 ms. Tried from a browser on the public page the same day, over three restores: clicks land, Paint and Calculator answer.",
+    "keyboard": "Typed into Notepad from a browser on the public page, 2026-12-29.",
     "fixture": "Windows Server 2008 at 1280x1024: the System window, an empty Paint and the scientific Calculator"
   },
   "spa": {
     "archetypeId": "beige-tower-crt",
     "transport": "streamhost",
     "accentColor": "#3f7f9f",
-    "eraLabel": "2008 · HP Integrity rx2660 · Windows Server 2008",
+    "eraLabel": "2002 · HP Workstation zx6000 · Windows Server 2008",
     "pointerRel": false
   },
   "museum": {
     "id": "win2008",
-    "displayName": "HP Integrity rx2660",
-    "year": 2008,
+    "displayName": "HP Workstation zx6000",
+    "year": 2002,
     "lineage": "Windows NT 6.0",
     "arch": "Itanium 2, 64-bit",
     "ramMB": 2048,
@@ -214,7 +214,7 @@
       "Calculator",
       "WordPad"
     ],
-    "blurb": "A Windows server with an Itanium processor, which HP paid Intel to go on making. You can draw in its Paint, or do sums on a calculator made for the Itanium.",
+    "blurb": "A workstation for 3D work, with an Itanium processor. HP stopped selling it after two years. You can draw in its Paint.",
     "notes": "You are signed in as the administrator, who may change anything. A reset undoes it. Nothing here reaches the real internet."
   },
   "emulator": {

@@ -16,6 +16,9 @@ HOLD_OK_S = 5.0
 MPS, EOP = b"\xff\x13\x4f", b"\xff\x13\x2f"  # "another page follows", "that was the last"
 XON, XOFF = 0x11, 0x13
 XOFF_S = 5.0  # an XON that never comes must not end the line for good
+SOFT_FLOW = re.compile(r"&F|\\Q\d?|&K\d?", re.IGNORECASE)
+GIVES_NOTHING_S = 5.0  # T.31 8.3.3: no more data for so long ends the transmission with ERROR
+LOST_S = 10.0  # the far end hung up and nobody here says a word
 
 
 def digits(number: str) -> str:
@@ -59,6 +62,12 @@ def museum_modem(base, find_hdlc=lambda data: None):
     * A page goes on the line while the guest still gives it (paging.py). A test signal
       (all zeros) and a page in HDLC frames, error correction, are still taken whole:
       both are short.
+    * Microsoft At Work Fax asks for XON and XOFF (`AT\\Q1`, `AT&K4`) and takes a modem that
+      just stops reading for a dead one: it gives up after a second or two. It gets an XOFF
+      when enough of its page waits here, and an XON when the line has taken it.
+    * A machine that is put back to its start in the middle of a page never ends the page,
+      and its serial port stays open. As T.31 says, five seconds without data end it.
+      A modem whose far end has hung up goes on the hook by itself, too.
     * A guest that is held up asks twice for the carrier (`AT+FTH=3`), and the second one
       comes when the modem already takes data: it is no part of the frame.
     """
@@ -76,6 +85,9 @@ def museum_modem(base, find_hdlc=lambda data: None):
         _asked = None  # the last V.21 frames sent, with the count of frames heard by then
         _due = 0  # when their answer is late (the unit's clock)
         _page = None  # the page that is on the line and still being given
+        soft_flow = False  # the guest asked for XON and XOFF
+        _held = False  # and it has been told XOFF
+        _lost = 0.0  # since when the far end is gone and the modem idle
 
         def _dial(self, rest):
             number, self._begun = self._begun + digits(rest), ""
@@ -98,14 +110,44 @@ def museum_modem(base, find_hdlc=lambda data: None):
                     if b in (XON, XOFF):
                         self.xoff_until = time.monotonic() + XOFF_S if b == XOFF else 0.0
                 data = bytes(b for b in data if b not in (XON, XOFF))
+            self._lost = 0.0
             return super().dte_in(data, now)
 
         def full(self):
             """The guest is ahead of the line: leave its next bytes in the serial port."""
+            return not self.soft_flow and self._ahead()
+
+        def _ahead(self):
             return self._page is not None and self.call != "lost" and self._page.full()
+
+        def _flow(self):
+            """XOFF and XON for a guest that asked for them. Nothing it still sends is refused."""
+            if self.soft_flow and self._ahead() != self._held:
+                self._held = not self._held
+                self._out.append(XOFF if self._held else XON)
+
+        def _give_up(self):
+            """A guest that gives nothing more, or has gone; a far end that is not there."""
+            now = time.monotonic()
+            page = self._page
+            if self.mode != "data-tx":
+                pass
+            elif self._held or (page and page.data) or self.full():
+                self.tx["fed"] = now
+            elif now - self.tx.setdefault("fed", now) >= GIVES_NOTHING_S:
+                self._note("the machine gives nothing more", kind=self.tx["kind"])
+                self._page, self.tx, self.mode = None, None, "cmd"
+                self._result("ERROR")
+            if self.call != "lost" or self.mode != "cmd":
+                self._lost = 0.0
+            elif not self._lost:
+                self._lost = now
+            elif now - self._lost >= LOST_S:
+                self._hangup()
 
         def _tx_data(self, got):
             super()._tx_data(got)
+            self.tx["fed"] = time.monotonic()
             self._start_page()
             self._feed_line()
 
@@ -210,6 +252,8 @@ def museum_modem(base, find_hdlc=lambda data: None):
             super().tick(now)
             self._start_page()
             self._feed_line()
+            self._flow()
+            self._give_up()
             # S1 counts the rings: At Work Fax reads it, and never the word RING.
             self.s[1] = self.rings if self.call == "ringing-in" else 0
             if self.mode == "wait" and self.wait["kind"] == "held":
@@ -236,6 +280,8 @@ def museum_modem(base, find_hdlc=lambda data: None):
 
         def _exec_line(self, line):
             self._told = True
+            for word in SOFT_FLOW.findall(line):
+                self.soft_flow = word.upper() in ("\\Q1", "&K4")
             try:
                 return super()._exec_line(line)
             finally:

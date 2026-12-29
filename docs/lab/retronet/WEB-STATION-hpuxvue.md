@@ -193,9 +193,10 @@ the exact opposite of Netscape's spin.
 - **Mosaic does not parse `Content-Type: text/html; charset=iso-8859-1`.** The
   whole plane now serves a bare `text/html` (the gateway-side charset fix
   landed 2026-08-23), so **`http://search.retronet/` renders fine in Mosaic**
-  — proven on the framebuffer 2026-08-24. The home page stays a corpus site
-  (`http://spacejam.com/`) as the friendlier opening scene, not because the
-  portal is unreachable. If Mosaic ever offers *"Save Binary File To Local
+  — proven on the framebuffer 2026-08-24. The home page is a corpus site,
+  HP's feature story on the Iridium satellites
+  (`http://www.hp.com/ghp/features/iridium/`, [`START-PAGES.md`](START-PAGES.md)),
+  set in `/usr/bin/mosaic`; the portal is reachable too. If Mosaic ever offers *"Save Binary File To Local
   Disk"* for an HTML page again, suspect a `charset` parameter creeping back
   into some response's `Content-Type`.
 - **`&mdash;` and other HTML 4.0 entities render as literal text** — Mosaic

@@ -2,7 +2,7 @@
 // machine comes apart, the piece of the light picture under it is exchanged for
 // one computed without the machine, and put back afterwards. For a machine that
 // left the lineup since the light was computed it stays exchanged.
-import { Box2, FramebufferTexture, Texture, Vector2, type WebGLRenderer } from 'three';
+import { Box2, FramebufferTexture, LinearFilter, Texture, Vector2, type WebGLRenderer } from 'three';
 import { fetchTexture } from './files';
 import { resized } from './lean';
 import type { HallMachine, Place } from './place';
@@ -22,6 +22,9 @@ async function lightest({ at: [x, y], size: [w, h] }: Omit<Piece, 'bare'>, first
   for (const other of others) draw.drawImage(other.bare.image as ImageBitmap, other.at[0] - x, other.at[1] - y);
   const both = new Texture(await createImageBitmap(canvas, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
   both.flipY = false;
+  both.generateMipmaps = false;
+  both.minFilter = LinearFilter;
+  both.needsUpdate = true; // or the card never gets it, and the copy of it comes to nothing
   return both;
 }
 

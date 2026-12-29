@@ -19,8 +19,10 @@ APPDIR=/boot/home/apps/ICBM
 LOG=/boot/home/icbm.log
 SIG=application/x-vnd.ICBM
 PERIOD=10
+WAITED=0
 
 launch() {
+  WAITED=0
   cd "$APPDIR" || return 1
   /boot/beos/bin/sh -c "ICBM.x86 > $LOG 2>&1 < /dev/null &"
 }
@@ -37,7 +39,12 @@ offline() {
   [ -f "$LOG" ] || return 0
   up=$(grep -n 'LoginSuccessful' "$LOG" | tail -1 | cut -d: -f1)
   down=$(grep -n 'Disconnection finished' "$LOG" | tail -1 | cut -d: -f1)
-  [ -z "$up" ] && return 1   # still logging in — not our business yet
+  # A client that did not find the gateway says "Could not locate server" and never tries again.
+  if [ -z "$up" ]; then
+    WAITED=$((WAITED + 1))
+    [ "$WAITED" -gt 3 ]
+    return
+  fi
   [ -z "$down" ] && return 1 # never torn down — online
   [ "$down" -gt "$up" ]
 }

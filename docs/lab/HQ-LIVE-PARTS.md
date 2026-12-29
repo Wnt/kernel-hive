@@ -66,6 +66,7 @@ A switch that the machine itself knows stands as the machine says: a register la
 
 The columns of a BeBox, `load0_<n>` and `load1_<n>` from the lowest up, show how hard each processor of the QEMU guest
 works, on a station with `SH_LOAD_LAMPS=1` (`load_lamps.rs`). One processor lights one column.
+Where the guest is an emulated BeBox, `SH_LOAD_LAMPS=bebox` reads the byte that BeOS itself writes to the front panel.
 
 A MAME station names what lights its lamps in `SH_MAME_LAMPS` (`streamhost/streamhost/src/mame_lamps.rs`): values that
 the emulated machine holds, such as the motor line of a floppy drive, read over the control socket with mamectl's

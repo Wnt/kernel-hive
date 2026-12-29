@@ -4,6 +4,7 @@ import type { StreamControlHandle } from '../../../three/useStreamControl';
 import type { PresentAspect } from '../presentAspect';
 import { Crosshair } from './Crosshair';
 import { followPan } from './followPan';
+import { ROOM_INSET } from './PictureRoom';
 import type { GestureState, Vec2 } from './types';
 
 // ---------------------------------------------------------------------------
@@ -20,7 +21,7 @@ import type { GestureState, Vec2 } from './types';
 // ---------------------------------------------------------------------------
 
 const WRAP: CSSProperties = {
-  position: 'absolute', inset: 0, zIndex: 57, pointerEvents: 'none', overflow: 'hidden',
+  position: 'absolute', inset: ROOM_INSET, zIndex: 57, pointerEvents: 'none', overflow: 'hidden',
 };
 
 export function OnScreenCursor({
@@ -64,7 +65,7 @@ export function OnScreenCursor({
       const res = control.getResolution();
       const w0 = wrap.offsetWidth;
       const h0 = wrap.offsetHeight;
-      // The wrap fills the stage, exactly like the picture. Its content rect IS the
+      // The wrap is the picture's own box in the stage (PictureRoom). Its content rect IS the
       // picture rect: object-fit:contain uses the source resolution, while an
       // era-correct 4:3 station fills a display-aspect box (same fit maths, {4,3}
       // "resolution"). Guest px are then normalised by the REAL resolution below.

@@ -107,7 +107,7 @@ export const POWER_ON_CSS = `
 //  ---------------------------------------------------------------------------
 //  Only the six non-square-pixel stations opt in (data-present-fill="1"), so the
 //  size containment is scoped to THOSE sessions and never touches the shared
-//  stage sizing of any other station. Making the stage a `container-type: size`
+//  stage sizing of any other station. Making the picture's box (PictureRoom) a `container-type: size`
 //  container is what lets its <video>/<canvas> size itself in container units
 //  (cqw/cqh) to an exact 4:3 box that fits the stage in BOTH orientations — the
 //  robust, orientation-safe way to size a fitted box with pure CSS. The picture
@@ -115,7 +115,12 @@ export const POWER_ON_CSS = `
 //  inline style; wins over the FS_CSS `contain` rule in fullscreen too).
 // ---------------------------------------------------------------------------
 export const PRESENT_CSS = `
-.sv-root[data-present-fill="1"] .sv-stage { container-type: size; }
+.sv-root[data-present-fill="1"] .sv-picture { container-type: size; }
+/* The box around the picture takes no pointer (PictureRoom.tsx); what is in it does. */
+.sv-picture > * { pointer-events: auto; }
+/* The buttons of the top right corner under one another, their panel beside them. */
+.sv-stage[data-menu-stacked] [data-chrome="menu"] { flex-direction: column; }
+.sv-stage[data-menu-stacked] .sv-menu-panel { top: 0 !important; right: 100% !important; margin: 0 6px 0 0 !important; }
 /* The film of the boot has its own buttons in the places of these. */
 .sv-stage:has([data-boot-film]) [data-touch-badge] { visibility: hidden; }
 `;

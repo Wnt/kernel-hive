@@ -313,7 +313,8 @@ emit winxp \
 # ---------------------------------------------------------------------------
 
 # win311 (VMID 90) — Windows 3.11, sb16, two golden qcow2 disks (tile-local,
-#   NO -snapshot; savevm/loadvm 'golden' persists). VERBATIM LAUNCHER.
+#   NO -snapshot; savevm/loadvm 'golden' persists). VERBATIM LAUNCHER. KVM since
+#   2026-12-29; WIN386.EXE on C: is patched for it (docs/guests/win9x.md).
 # POINTER=abs: machine 'pc' has QEMU's VMware mouse (vmport), and the guest runs
 # our own mouse driver for it, khmouse.drv (guest-agents/win311/khmouse), which
 # reports from the PS/2 mouse's interrupt. The serial agent it replaced moved the
@@ -395,7 +396,7 @@ emit msdoswin1 \
   "$T/msdoswin1/qemu-streamhost.sh" --aux-file "$T/msdoswin1/qmpc.py" \
   --env-append-file "$T/msdoswin1/station.env.fixture"
 
-# os2warp (VMID 108) — *** TCG ONLY *** (OS/2 Warp 4 will NOT boot under KVM).
+# os2warp (VMID 108) — KVM since 2026-12-29, with the museum QEMU's PIC fix.
 #   pc,acpi=off,usb=off, -cpu pentium, std VGA, sb16, pcnet NIC, PS/2. VERBATIM
 #   LAUNCHER: COM1 serial chardev (serial.sock) + conditional -loadvm golden
 #   (no -snapshot — savevm/loadvm persist; the OS/2 register nag never returns).
@@ -566,7 +567,7 @@ emit amstradcpc \
   "$T/amstradcpc/station.env.fixture"
 
 # nt351 (VMID 83) — Windows NT Workstation 3.51 on the ISA-only machine.
-#   TCG/486/64 MiB, 480 MiB FAT16 IDE disk, ISA Cirrus, SB16, NE2000 at
+#   KVM/486/64 MiB, 480 MiB FAT16 IDE disk, ISA Cirrus, SB16, NE2000 at
 #   0x300/IRQ9. VERBATIM launcher with conditional -loadvm golden. The disk is
 #   deliberately below the legacy 504 MiB CHS boundary: a 1 GiB install reaches
 #   the desktop during Setup but cannot cold-boot through isapc's 16-head BIOS.
@@ -887,7 +888,7 @@ emit hpuxvue \
 #   under SeaBIOS) and multiprocessor_support disabled (PCI IRQs via the PIC).
 emit beos \
   --tile beos --vmid 143 --udp 54143 --pointer abs --input-backend ramabs \
-  --audio off --fps 30 --launcher-file "$T/beos/qemu-streamhost.sh" \
+  --audio on --fps 30 --launcher-file "$T/beos/qemu-streamhost.sh" \
   --env-append-file "$T/beos/station.env.fixture"
 
 # newsos (slot 148) — Sony NEWS-OS 4.1R on an NWS-3260 (MIPS R3000, 1120x780
@@ -927,7 +928,7 @@ emit aux \
 
 # rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):
 #   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from
-#   /opt/qemu-museum-8 (kernel-hive fork + i8259 lenient-cascade patch, without
+#   /opt/qemu-museum-12 (kernel-hive fork + i8259 lenient-cascade patch, without
 #   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). KVM,
 #   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip
 #   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the
@@ -1548,7 +1549,7 @@ emit g5 \
   "$T/g5/qemu-streamhost.sh" --env-append-file "$T/g5/station.env.fixture"
 
 # g4cube (slot 235) — a Power Mac G4 Cube with Mac OS X 10.1 on QEMU mac99 under TCG,
-# from /opt/qemu-museum-7 (with the screamer sound chip). kh-ramabs pointer.
+# from /opt/qemu-museum-13 (with the screamer sound chip). kh-ramabs pointer.
 emit g4cube \
   --tile g4cube --vmid 235 --udp 54235 --pointer abs --input-backend ramabs \
   --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio on --fps 30 \

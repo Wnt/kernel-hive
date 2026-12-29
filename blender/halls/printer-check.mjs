@@ -37,6 +37,8 @@ let tray = [
   { serial: 3, run: 1, sheet: 2, image: 'p000003-cmyk.png', duplex: true, face: 'back', source: 'copy', job: 6 },
 ];
 let jobs = [];
+/** Pages whose sheet is not in the bin yet. */
+let inside = [];
 const calls = [];
 const laid = [];
 const pictures = [];
@@ -69,7 +71,7 @@ await context.route('**/mfp/hpm477/**', (route) => {
   if (path.startsWith('/pages/')) return route.fulfill({ contentType: 'image/png', body: sheets[{ 2: 'two', 3: 'back' }[Number(path.slice(8, 14))] ?? 'one'] });
   if (path.startsWith('/originals/')) return route.fulfill({ contentType: 'image/png', body: sheets.two });
   if (path === '/api/originals') return json(route, { items: ['chart', 'letter', 'table'].map((name) => ({ name, title: name })) });
-  if (path === '/api/pages') return json(route, { tray });
+  if (path === '/api/pages') return json(route, { tray, in_printer: inside });
   if (path === '/api/state') return json(route, unit);
   if (request.method() === 'POST') {
     const name = path.replace('/api/', '');
@@ -454,8 +456,25 @@ await use('guest-panel', [-145, 372, 140]);
 await leavePanel();
 // A copy is made at the printer: no machine sent it.
 const inBin = () => page.evaluate(() => window.__museumHall.printers.rig.loose.shapesOf('bin').length);
-tray = [...tray, { serial: 10, run: 1, sheet: 10, image: 'p000010-cmyk.png', source: 'copy', job: 8 }];
+const copy = { serial: 10, run: 1, image: 'p000010-cmyk.png', source: 'copy', job: 8 };
+const before = tray;
+/** Its sheet as an object of its own: another one would slide out once more. */
+const lying = () => page.evaluate(() => {
+  const { items } = window.__museumHall.printers.rig.loose;
+  const item = items.get('p10');
+  if (item) window.__copy ??= item;
+  return item !== undefined && item === window.__copy;
+});
+tray = [...before, { ...copy, state: 'unknown' }];
+await wait(2500);
+const came = [await lying()];
+[tray, inside] = [before, [{ ...copy, sheet: 10, state: 'in-printer' }]];
+await wait(2500);
+came.push(await lying());
+[tray, inside] = [[...before, { ...copy, sheet: 10, state: 'delivered' }], []];
 await wait(3000);
+came.push(await lying());
+check(`it comes out once, as soon as it has a picture: ${came}`, came.every(Boolean));
 await shoot('guest-copy');
 check(`the copy lies in its bin, with what was printed: ${await inBin()}`, await inBin() === 2);
 const asked = calls.length;

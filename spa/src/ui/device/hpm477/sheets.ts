@@ -61,7 +61,7 @@ interface SheetPage {
 }
 
 export interface Sheet {
-  /** Stable id: the run and sheet number, or the page serial of a lone page. */
+  /** Stable id: its first page. The printer numbers a sheet only after it has shown a page of it. */
   key: string;
   pages: SheetPage[];
   /** Highest page serial: how new the sheet is. */
@@ -125,7 +125,22 @@ export function groupJobs(sheets: readonly Sheet[]): { job: number | null; sheet
 
 export const pageUrl = (base: string, image: string): string => `${base}/pages/${encodeURIComponent(image)}`;
 
-const sheetKey = (r: PageRecord): string => (r.sheet != null ? `${r.run ?? 0}:${r.sheet}` : `p${r.serial}`);
+const sheetOf = (r: PageRecord): string => (r.sheet != null ? `${r.run ?? 0}:${r.sheet}` : `p${r.serial}`);
+
+/** What the front end lists of the pages (GET /api/pages). */
+export interface PageLists { tray?: readonly PageRecord[]; in_printer?: readonly PageRecord[] }
+
+/**
+ * The sheets that are out, and the one that is coming out. A page has its picture some seconds before
+ * the engine says its sheet lies in the bin; meanwhile the front end lists it in `tray` as unknown and
+ * then in `in_printer`. Only the first such page counts: the one after it is a later sheet, or the
+ * other side of the same. While paper is stuck nothing comes out.
+ */
+export function sheetsOut({ tray = [], in_printer: inside = [] }: PageLists, jammed = false): PageRecord[] {
+  const coming = (r: PageRecord) => r.state === 'in-printer' || (r.state === 'unknown' && r.run != null);
+  const [next] = [...tray, ...inside].filter((r) => coming(r) && r.image).sort((a, b) => a.serial - b.serial);
+  return [...tray.filter((r) => !coming(r)), ...(next && !jammed ? [next] : [])];
+}
 
 /** Group page records into sheets, newest sheet first, front side before back.
  *  Records without an image (a jammed or in-printer page) are not viewable. */
@@ -133,12 +148,12 @@ export function groupSheets(records: readonly PageRecord[] | null | undefined, b
   const by = new Map<string, { recs: PageRecord[] }>();
   for (const r of records ?? []) {
     if (!r.image) continue;
-    const k = sheetKey(r);
+    const k = sheetOf(r);
     const g = by.get(k);
     if (g) g.recs.push(r); else by.set(k, { recs: [r] });
   }
   const sheets: Sheet[] = [];
-  for (const [key, { recs }] of by) {
+  for (const { recs } of by.values()) {
     // The front side reads first; otherwise the order they were delivered in.
     recs.sort((a, b) => (a.face === 'back' ? 1 : 0) - (b.face === 'back' ? 1 : 0) || a.serial - b.serial);
     const pages = recs.map((r): SheetPage => ({
@@ -149,7 +164,7 @@ export function groupSheets(records: readonly PageRecord[] | null | undefined, b
       taken: !!r.taken,
     }));
     sheets.push({
-      key,
+      key: `p${Math.min(...recs.map((r) => r.serial))}`,
       pages,
       newest: Math.max(...recs.map((r) => r.serial)),
       printed: recs[0].time ?? undefined,

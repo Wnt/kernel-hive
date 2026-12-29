@@ -12,6 +12,7 @@ fine too. News, film and music sites are not start pages.
 | os2warp | `http://www.ibm.com/` | IBM's front page of May 1998; WebExplorer draws it |
 | amigaos35 | `http://www.amiga.de/amigaos35/` | the page of this very system |
 | beos | `http://www.be.com/products/beos_tour/` | Be's own tour of the BeOS, 21 of 21 pictures |
+| hpuxvue | `http://www.hp.com/ghp/features/iridium/` | HP's feature story on the Iridium satellites, 4 of 4 pictures; HP's later pages come out as bare menus in Mosaic |
 | indigo2 | `http://www.sgi.com/Products/hardware/Indigo2/products/` | the Indigo2's product page |
 | octane | `http://www.sgi.com/octane/` | the Octane's product page |
 | o2, onyx2, fuel | `http://www.sgi.com/` | `/o2/` and `/onyx2/` lack pictures that archive.org does not have either |
@@ -34,6 +35,9 @@ fine too. News, film and music sites are not start pages.
    - **amigaos35**: no exec channel. Edit the `HOME` line of `Prefs/Env-Archive/AWeb3SE/network` in the
      disk image with amitools' `xdftool`.
    - **os2warp**: `HomePage` in `C:\MPTN\ETC\EXPLORE.INI`.
+   - **beos**: the address in `UserBootscript`, and Edit, Preferences in NetPositive.
+   - **hpuxvue**: `/usr/bin/mosaic`, with `sed` over the serial shell. Keep commands under about 200
+     characters: the guest's terminal line hangs on a longer one.
    - **Opera** on win98se and win2000 has its own page in `operaprefs.ini`.
 3. Save the golden, run `qemu-img check` on it (`-r leaks` mends lost clusters), restore it in a fresh clone, open the browser and look.
 4. Put the disk in place while `kh-viewers` says `free`, and keep the old one.

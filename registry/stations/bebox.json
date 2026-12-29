@@ -41,7 +41,7 @@
         },
         "kbd": "none",
         "kbd_reset": "Escape",
-        "kbd_note": "open Edit or Terminal in the apps window first",
+        "kbd_note": "open Writer or Terminal in the apps window first",
         "audio_trigger": null,
         "validated": false,
         "note": "1024x768, pointer artistctl (qemu-khptr-closedloop). TCG station on /opt/qemu-museum-8."
@@ -207,20 +207,22 @@
     "eraSoftware": [
       "BeOS 1.1d7",
       "Browser",
+      "Orb",
       "Mandelbrot",
       "Kaleidoscope",
       "Flight"
     ],
-    "periodBrowser": "none",
+    "periodBrowser": "Orb",
     "iconicApps": [
       "Mandelbrot",
+      "Writer",
+      "Orb",
       "Kaleidoscope",
       "CPU Monitor",
-      "Flight",
-      "Edit"
+      "Flight"
     ],
-    "blurb": "A computer with two processors, from a company started by a former Apple manager. Click the green 2 to switch one of them off.",
-    "notes": "If you switch off both processors the machine stops, as the real one did. A reset brings it back. Nothing here reaches the real internet."
+    "blurb": "Click the green 2 to switch one of its two processors off, or write a letter and print it on the office printer.",
+    "notes": "Writer is ours, made for this machine: no word processor of its time is known to run on this release. If you switch off both processors the machine stops, as the real one did. A reset brings it back. Nothing here reaches the real internet."
   },
   "emulator": {
     "family": "QEMU",
@@ -231,5 +233,17 @@
   "ui": "desktop",
   "notes": [
     "The disk is carried in by hand; docs/guests/bebox.md has the origin of the media and the hashes."
-  ]
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "print"
+    ],
+    "address": "10.99.0.3",
+    "addressing": "static",
+    "link": "tap beboxrn0 on vmbr-rn",
+    "guard": "BEBOXRN-IN",
+    "joined": "2026-12-29",
+    "doc": "docs/lab/retronet/STATION-bebox.md"
+  }
 }

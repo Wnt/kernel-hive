@@ -33,7 +33,7 @@ use tokio::sync::{watch, Notify};
 
 use crate::capture::{CONSOLE, I_KBD};
 use crate::display_text::DisplayText;
-use crate::load_lamps::Load;
+use crate::load_lamps::{Load, Source};
 use crate::net_lamp::Net;
 use crate::register_lamps::Registers;
 use crate::simh_panel::Panel;
@@ -167,7 +167,7 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
     if let Some(display) = DisplayText::from_env() {
         return show_text(shared, sock, &display).await;
     }
-    let with_load = Load::wanted();
+    let load_from = Source::from_env();
     loop {
         shared.watched().await;
         let mut drives = Drives::default();
@@ -181,8 +181,9 @@ async fn run(shared: &Shared, sock: &str, conn: Option<zbus::Connection>) {
                 monitor = Monitor::open(sock).await.ok();
                 net = Net::of(sock);
             }
-            if let Some(m) = monitor.as_mut().filter(|_| with_load && !load.is_known()) {
-                if let Ok(answer) = m.ask("query-cpus-fast").await {
+            let question = load_from.and_then(|source| source.question(&load));
+            if let (Some(m), Some(question)) = (&mut monitor, question) {
+                if let Ok(answer) = m.request(&question).await {
                     load.learn(&answer);
                 }
             }

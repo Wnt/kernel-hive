@@ -234,7 +234,8 @@ Repaired in the golden by
   installer) opened a page the retronet does not have. It now opens
   `http://free.aol.com/`.
 - Internet Explorer 5's home page was a local file from an older version and its
-  search page a dead address: now `home.microsoft.com` and `search.retronet`. Its
+  search page a dead address: now `www.microsoft.com/misc/mstw/`
+  ([`START-PAGES.md`](../lab/retronet/START-PAGES.md)) and `search.retronet`. Its
   window opened under the ICQ window, which stays on top, so its close button could
   not be reached: it now opens 700 pixels wide, clear of ICQ.
 

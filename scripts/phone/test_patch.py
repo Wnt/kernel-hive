@@ -166,6 +166,35 @@ class BigPage(unittest.TestCase):
         self.end()
         self.assertEqual(self.a._cmds, ["sent"])
 
+    def test_xoff_and_xon_for_a_machine_that_asked_for_them(self):
+        self.a._exec_line("AT\\Q1")
+        self.a._exec_line("AT&K4")
+        page = bytearray(b"\x55" * 30000)
+        given = len(page)
+        for _ in range(1500):  # 30 s; the machine gives while it has not been told XOFF
+            self.run_for(0.02, page if self.a._out[-1:] != b"\x13" else None, 11000)
+            self.assertFalse(self.a.full())  # its bytes are read all the time
+        self.assertEqual(len(page), 0)
+        self.assertGreater(self.a._out.count(0x13), 3)
+        self.assertEqual(self.a._out[:2], b"\x13\x11")
+        self.end()
+        self.run_for(6)
+        self.assertEqual(len(self.b.got), given)
+        self.a._exec_line("AT&F")
+        self.assertFalse(self.a.soft_flow)
+
+    def test_a_machine_that_stops_in_the_middle_gets_its_modem_back(self):
+        with unittest.mock.patch("time.monotonic", lambda: self.t / exchange.NS):
+            self.run_for(9, bytearray(b"\x55" * 9000), 11000)
+            self.assertEqual((self.a.mode, self.a.out), ("data-tx", []))
+            self.run_for(4)
+            self.assertEqual((self.a.mode, self.a.out, self.a._page), ("cmd", ["ERROR"], None))
+            self.a.call = "lost"
+            self.run_for(9)
+            self.assertEqual(self.a.call, "lost")
+            self.run_for(2)
+            self.assertIsNone(self.a.call)
+
     def test_a_lost_call_ends_the_page_at_once(self):
         self.run_for(3, bytearray(b"\x55" * 60000), 11000)
         self.a.call = "lost"

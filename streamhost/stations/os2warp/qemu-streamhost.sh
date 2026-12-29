@@ -18,6 +18,8 @@
 # `up` below on every launch and owns the tap + the fail-closed OS2RN-IN guard
 # chain. Nothing else rides this netdev — warpd is on COM1. See
 # docs/lab/retronet/WEB-STATION-os2warp.md.
+# KVM since 2026-12-29. QEMU must carry our PIC fix (museum-9): without it KVM drops IRQ 0 when it
+# takes over the snapshot, and the guest hangs. lenient-msrs: as on TCG, an unknown MSR is no fault.
 set -e
 D=/data/vms/streamhost/stations/os2warp
 DISK=/data/gallery-guests/OS2Warp/os2.qcow2
@@ -49,10 +51,10 @@ LOADVM=""
 qemu-img snapshot -l "$DISK" 2>/dev/null | grep -qw golden && LOADVM="-loadvm golden -S"
 # COM2 is the station's fax modem: a line of the museum telephone exchange (docs/lab/MUSEUM-PHONE.md).
 # shellcheck disable=SC2086 # $LOADVM must word-split into -loadvm golden (or vanish when unset/cold-boot)
-nohup kh-emu-run os2warp -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
+nohup kh-emu-run os2warp -- /opt/qemu-museum-9/bin/qemu-system-x86_64 \
   -L /opt/qemu-station/share/kvm \
   -name streamhost-os2warp \
-  -accel tcg -m 256 -smp 1 \
+  -accel kvm,lenient-msrs=on -m 256 -smp 1 \
   -machine pc-i440fx-11.0,acpi=off,usb=off -cpu pentium \
   -rtc base=localtime \
   -boot c \

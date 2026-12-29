@@ -32,7 +32,7 @@ export interface SheetsPort {
 }
 
 export interface SheetsStore extends SheetsPort {
-  /** Replace the listing from GET /api/pages. */
+  /** Replace the listing (sheetsOut of GET /api/pages). */
   setRecords: (records: readonly PageRecord[] | null | undefined) => void;
 }
 

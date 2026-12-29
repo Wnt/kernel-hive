@@ -7,7 +7,7 @@ A Power Mac G4 Cube with Mac OS X 10.1 (5G64) on QEMU `mac99` under TCG.
 - Input: ADB keyboard; absolute pointer through `kh-ramabs` (`layout=point16be`)
 - Sound: `screamer` (qemu-patches 0022) to the D-Bus display
 - Reset: `loadvm golden`; checkpoint in `disk.qcow2`
-- Binary: `/opt/qemu-museum-7` ([MUSEUM-QEMU](../lab/MUSEUM-QEMU.md)), firmware from `/opt/qemu-g4cube-24`
+- Binary: `/opt/qemu-museum-13` ([MUSEUM-QEMU](../lab/MUSEUM-QEMU.md)), firmware from `/opt/qemu-g4cube-24`
 - Account: `Visitor`, no password (`guest/g4cube`)
 - State: open to visitors since 27 December 2026, `/os/g4cube`. `/posters/g4cube/desktop.webp` is the picture of
   the screen, `machine.webp` that of the whole machine
