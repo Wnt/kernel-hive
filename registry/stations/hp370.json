@@ -228,10 +228,5 @@
   "ui": "desktop",
   "notes": [
     "The disk is carried in by hand; docs/guests/hp370.md has the origin of the media and the hashes."
-  ],
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-29",
-    "reason": "Dark launch at /os/hp370, until the station has been tried by a person and has its place in the hall."
-  }
+  ]
 }

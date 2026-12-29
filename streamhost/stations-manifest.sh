@@ -171,7 +171,8 @@ emit toaruos \
   --audio-dev ac97 --input-dev usb --mem 1024 --smp 2 --machine \
   pc-i440fx-11.0 --cpu host --vga std --fps 30 --cdrom \
   /data/gallery-guests/toaruos/image.iso --boot d --env-append-file \
-  "$T/toaruos/station.env.fixture"
+  "$T/toaruos/station.env.fixture" --extra \
+  "-serial unix:/data/vms/streamhost/stations/toaruos/serial.sock,server=on,wait=off"
 
 # haiku (VMID 107) — persistent disk boot. GENERIC. --vga none: --extra supplies
 #   a VGA device forced to 1920x1200 via EDID (the built-in -vga would ignore the

@@ -110,6 +110,29 @@ def _sync(line: Line, ident: str) -> None:
     raise ChannelError("no shell answers on the serial line")
 
 
+def _settle(line: Line, ident: str) -> None:
+    """A guest that catches up after a pause loses characters of a long line for a few
+    seconds (A/UX). Go on when two long lines in a row have come through whole."""
+    deadline = time.monotonic() + SYNC_TIMEOUT
+    n = good = 0
+    while good < 2 and time.monotonic() < deadline:
+        n += 1
+        good = good + 1 if line.ask(f"KHC=$KHC'{'x' * PIECE}'", f"L{n}_{ident}", 2.0) else 0
+        if not good:
+            line.send("\x03\n")
+
+
+def _give(line: Line, ident: str, cmd: str) -> None:
+    """Put cmd into $KHC. Nothing of it runs yet, so a lost piece only means: from the start."""
+    for t in range(3):
+        if line.ask("KHC=", f"C{t}_{ident}", ACK_TIMEOUT) and all(
+            line.ask(f"KHC=$KHC{part}", f"P{t}_{i}_{ident}", ACK_TIMEOUT) for i, part in enumerate(pieces(cmd))
+        ):
+            return
+        line.send("\x03\n")
+    raise ChannelError("the serial line dropped a piece of the command; it was not run")
+
+
 def run(station_dir: str, cmd: str, timeout: float = DEFAULT_TIMEOUT) -> tuple[int, bytes, str]:
     """(exit code, output, diagnosis). The diagnosis is empty when the command ran."""
     try:
@@ -127,9 +150,8 @@ def run_on(line: Line, cmd: str, timeout: float) -> tuple[int, bytes, str]:
     out = b""
     try:
         _sync(line, ident)
-        for i, part in enumerate(pieces(cmd)):
-            if not line.ask(f"KHC=$KHC{part}", f"P{i}_{ident}", ACK_TIMEOUT):
-                raise ChannelError("the serial line dropped a piece of the command; it was not run")
+        _settle(line, ident)
+        _give(line, ident, cmd)
         line.buf = b""
         # eval in a subshell: `exit 3`, a syntax error or a `cd` ends with it.
         # The empty echo ends a last line that has no newline; it is cut off again.

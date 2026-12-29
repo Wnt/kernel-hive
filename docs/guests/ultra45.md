@@ -44,13 +44,15 @@ Solid fills and screen copies of the Rage Pro go a row at a time. 1500 random on
 
 **Pointer:** `reject-short=on` of `kh-ptr`. The guest is busy right after a restore, and homing sometimes took a stop short of the corner for the corner; every
 click was then 40 to 280 pixels off until the next connection. Restores with the arrow off its target: 3 of 24 without it, none of 34 with it, on build 8.
+Seen once in a browser, not explained: the first move after a restore, ten quick steps to 1400,300, stopped at 1278,300; the next moves were right. On a clone
+it did not come back in 90 restores, 36 of them with the same ten steps.
 
 ## Disk
 
 | File | Bytes | SHA-256 |
 |---|---|---|
 | `assets/ultra45/ultra45-base.qcow2` | 1 158 528 512 | `0cea3010d8ce1a0ae121f294dd6886bcfff7be14a6da3b0dee11afdd0c957f57` |
-| `stations/ultra45/disk.qcow2`, an overlay with the checkpoint, before the first start | 1 516 765 184 | `4058033101ffb4b8c5865b9d6dbf0202fb933af5d8d05bd1289874ac6834e0fb` |
+| `stations/ultra45/disk.qcow2`, an overlay with the checkpoint, before the first start | 1 516 765 184 | `ced9e375a7864630671cfe6272c03f5f4a29f033b8ecd411d7ddf2e19aae15ad` |
 
 Our own installation from Sun's DVD, archive.org item `solaris-10-6-06-enterprise-system`, `Solaris10_606_Sparc.iso`, 4 180 193 280 bytes, SHA-1
 `cd61740d2fce9d38852ae3285110de664ede5370` as the item states it. Only the parts that the installation needs were fetched, so the sum of the
@@ -75,12 +77,14 @@ Called `golden`, taken on labhost on 29 December 2026 after a cold start with th
 To take it again: start without `-loadvm`, log in as `root` with an empty password, wait for Mozilla, the `prstat` terminal and Gaim with HiveBot, drag
 Mozilla by its title bar to the right of the icons and click the title of the terminal, check that
 `/usr/openwin/bin/xset q` says "DPMS is disabled". Start Java once: `HOME=/ DISPLAY=:0 /usr/sfw/bin/mozilla -remote "openURL(file:///usr/jdk/instances/jdk1.5.0/demo/applets/Clock/example1.html,new-window)"`,
-wait for the clock and close that window; `java_vm` stays. Close HiveBot's conversation and click the empty desktop at 1120,600. Over the exec channel, let
+wait for the clock and close that window; `java_vm` stays. Drag the Buddy List to x 1149 and its bottom edge up to
+y 235: the window manager then puts HiveBot's conversation, which opens by itself about two minutes after a restore, below the list. With the list in the corner and
+450 pixels tall there was no room, and the conversation covered the heading of the start page. Close HiveBot's conversation and click the empty desktop at 1040,640. Over the exec channel, let
 `arp -d` for `10.99.0.1` and `10.99.0.2` and a `sync` run a few seconds after the connection has closed, then `savevm golden`.
 
 **Gaim waits longer after each lost connection.** If it was cut off several times before the checkpoint, restart it first, or a restored machine takes
-minutes to sign in. It notices the lost connection at its next message, one a minute, 53 s into the first try. So: restore, wait 43 s, save again.
-The machine then signs in 23 s after a restore.
+minutes to sign in. It notices the lost connection at its next message, one a minute. So: restore, see with `tcpdump` on the tap when the first packet to port 5190 leaves (46 s
+in the last round), restore again, wait ten seconds less than that, save again. The machine then signs in 21 s after a restore.
 
 **Why Java is already running:** on a slow host the first applet leaves its page empty while the Java machine starts. With the emulator held to a tenth of the
 time on a Mac, the *Spreadsheet* page was still empty after 60 s and complete after 90 s. No trial left it empty for good, so a slow start is
