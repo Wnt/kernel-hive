@@ -146,7 +146,7 @@
       "deviceSetId": "pcgeos-ramabs-800x600",
       "launcher": "streamhost/stations/pcgeos/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/pcgeos/station.env.fixture",
-      "binary": "/opt/qemu-museum-6/bin/qemu-system-x86_64",
+      "binary": "/opt/qemu-museum-12/bin/qemu-system-x86_64",
       "machine": "pc-i440fx-11.0,acpi=off,pcspk-audiodev=snd0",
       "accel": "kvm",
       "cpu": "host",
@@ -164,7 +164,7 @@
         "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
         "-drive file=/data/vms/streamhost/stations/pcgeos/disk.qcow2,format=qcow2,if=ide -netdev user,id=n0,restrict=on -device ne2k_pci,netdev=n0",
         "-chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off",
-        "-device kh-ramabs,chardev=ptr0,addr=0x76e0,layout=point16le,width=800,height=600,nudge-units=1,nudge-px=1",
+        "-device kh-ramabs,chardev=ptr0,addr=0x76e0,layout=point16le,width=800,height=600,nudge-units=1,nudge-px=1,settle-ms=100",
         "-qmp unix:/data/vms/streamhost/stations/pcgeos/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/pcgeos/qemu.pid"
       ],
@@ -180,7 +180,7 @@
         "note": "Guest-physical address of CTMOUSE's own pointer coordinate (int16 x, int16 y, little-endian) -- the input kh-ramabs writes; GEOS's mouse driver (the zip's default [mouse] entry) takes the absolute CX/DX from CTMOUSE's INT 33h callback, so the guest republishes it after one 1-unit nudge. Valid ONLY for the golden named in derivedAgainstGolden (loadvm restores RAM verbatim). Re-derive after every re-bake with scripts/dev/pcgeos-ramabs-derive.py (four-position pmemsave bias search over the first 1 MB, then the device's own connect-time write probe per candidate, ~3 minutes). The search returned six (0,0)-bias addresses on each of two bakes (0x76e0 0x76e4 0x931e 0x936a and two GEOS-side copies); exactly one verified both times — CTMOUSE loads before GEOS, so its data segment did not move. Five MOVEA targets incl. (20,560) and (780,30) landed pixel-exact in the framebuffer, hotspot (0,0)."
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-6",
+        "prefix": "/opt/qemu-museum-12",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
         "forkCommit": "85b2552d401be845c26b57eebfda27e655cdd761",
