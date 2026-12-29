@@ -17,6 +17,9 @@ ExecStartPre=+/bin/sh -c 'getent passwd kh-phone >/dev/null || useradd --system 
 StateDirectory=kh-phone
 ExecStartPre=+/usr/bin/install -d -m 0700 -o kh-phone -g kh-phone /var/lib/kh-phone/faxes /var/lib/kh-phone/outgoing
 ExecStart=/usr/bin/python3 -I /data/kernel-hive/scripts/phone/exchange.py --config /data/kernel-hive/scripts/phone/exchange.json --user kh-phone
+# The DataRover's line is kept over a restart (door.py, Kept).
+NotifyAccess=main
+FileDescriptorStoreMax=4
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_SETUID CAP_SETGID
 Restart=always
 RestartSec=2

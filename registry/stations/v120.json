@@ -35,7 +35,7 @@
         "kbd_note": "the Terminal window at the lower right has a root shell",
         "audio_trigger": null,
         "validated": true,
-        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-5. No network exec channel."
+        "note": "closed-loop absolute pointer (artistctl / qemu-khptr-closedloop): the Rage Pro hardware cursor is the sensor, SH_CURSOR_SCALE is inert. TCG station on /opt/qemu-museum-8. No network exec channel."
       }
     },
     "labctl": {
@@ -136,7 +136,7 @@
       "deviceSetId": "v120-lemu-sun4u-ragepro-1280x1024-rn",
       "launcher": "streamhost/stations/v120/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/v120/station.env.fixture",
-      "binary": "/opt/qemu-museum-5/bin/qemu-system-sparc64",
+      "binary": "/opt/qemu-museum-8/bin/qemu-system-sparc64",
       "machine": "sun4u",
       "accel": "tcg",
       "cpu": "TI UltraSparc IIi",
@@ -144,13 +144,13 @@
       "smp": 1,
       "vga": "ati",
       "deviceSetSummary": [
-        "/opt/qemu-museum-5/bin/qemu-system-sparc64",
+        "/opt/qemu-museum-8/bin/qemu-system-sparc64",
         "-M sun4u,sun-keyboard=on -vga ati -global ati-rage-pro.vram-mb=8 -global ati-rage-pro.romsize=16384 -m 512",
         "-display dbus,p2p=on -audio none",
         "-drive file=$D/disk.qcow2 (overlay on assets/v120/v120-base.qcow2) -device ide-hd",
         "-netdev tap,id=rn0,ifname=v120rn0,script=no,downscript=no -net nic,model=sunhme,netdev=rn0,macaddr=$RN_V120_MAC (hme0 on the board, on vmbr-rn)",
         "-serial unix:$D/serial.sock",
-        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0 (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock -device kh-ptr,chardev=ptr0,reject-short=on (the closed-loop pointer; the daemon speaks artistptr/1 over it)",
         "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
       ],
       "launcherParity": {
@@ -158,13 +158,13 @@
         "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on an arm64 Mac with the same commit, patches and device set; romsize=16384 makes the RAM blocks of the two hosts equal"
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-5",
+        "prefix": "/opt/qemu-museum-8",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
+        "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "403c9fc3e9629fda263af356429a71b60aabdfe872c4a1482d84cd9696c1ba47",
+        "binarySha256": "5e9e66b656c61aacdc9cdf35e46286b096d1cf0f740556241462f12d2bae589b",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
@@ -218,7 +218,7 @@
   "emulator": {
     "family": "QEMU",
     "version": "11.1.93",
-    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-5",
+    "source": "github.com/Wnt/qemu, branch museum (docs/lab/MUSEUM-QEMU.md), in /opt/qemu-museum-8",
     "driver": "sun4u"
   },
   "ui": "desktop",

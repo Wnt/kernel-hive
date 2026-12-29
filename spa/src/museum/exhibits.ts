@@ -88,6 +88,21 @@ export const EXHIBITS: Record<string, Exhibit> = {
       'Run a job on the CDC 6600 and you can pick up its pages here. BUBBLE prints the picture from its screen.',
     ],
   },
+  xeroxdover: {
+    short: 'Print something on the Xerox Alto and the page comes out here, face up, at the left end.',
+    facts: [
+      ['Year', '1976'],
+      ['Maker', 'Xerox PARC'],
+      ['Kind', 'Laser printer'],
+      ['Speed', 'About a page a second'],
+      ['Size', '1.7 x 0.8 x 1.1 m'],
+    ],
+    story: [
+      'Under the covers this is a used photocopier. A small group at PARC, the Xerox laboratory where the Alto was made, bought old machines from the company’s own copier division and put lasers in them. They sent the lenses and mirrors back, and the division took them off the bill.',
+      'Several dozen were built, for offices inside Xerox and for universities. Each had an Alto to itself that worked out the pages. Bert Sutherland, who managed one of PARC’s laboratories, still got papers from universities years later in which he could recognise the Dover by its typefaces.',
+      'In 1977 Xerox called its managers from all over the world to a meeting in Florida, and PARC was to show them what it had made. The show was rehearsed on a film stage in Hollywood, with Altos and Dovers going back and forth from Palo Alto. In Florida a cooling truck had to be hired from the airport to keep the machines from overheating.',
+    ],
+  },
   xerox8044: {
     short: 'Copy a document onto the Laser icon of the Xerox Star and it comes out here, face up, on the left side.',
     facts: [

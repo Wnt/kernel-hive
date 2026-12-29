@@ -3,7 +3,7 @@
 // to an American keyboard: here the keys say what they type.
 import type { Mark } from './boardTypes';
 import { block, F, grey, HELVETICA, INK, NAV, PAD, PAIRED, pcBoard, SYSTEM, type Made } from './pcBoard';
-import { LETTER_ROWS, type Row } from './pcKeys';
+import { pcMarks, LETTER_ROWS, type Row } from './pcKeys';
 
 const CLICKED = { side: 4, back: 2, front: 7 };
 const PRINT = { letter: 17, pair: 13.5, word: 10 };
@@ -75,6 +75,33 @@ export const BEBOX = usual({
   print: PRINT,
   tone: grey,
   figures: 1.5, nav: 15.25, pad: 18.5, bottom: EVEN,
+});
+
+/** Hitachi's of the Flora Prius. Its Japanese keys beside a short space bar are part of that here. */
+export const PRIUS = usual({
+  look: { shell: '#dcdcd7', well: '#8b8b86', tones: { light: '#e3e3de' }, ink: '#3a3c42', font: HELVETICA, weight: 400, slope: { side: 4, back: 2, front: 6 }, round: 5 },
+  print: PRINT,
+  f: [1.9, 6.4, 10.9], figures: 1.45, nav: 15.4, pad: 18.8, bottom: [['ControlLeft', 1.5], 'MetaLeft', ['AltLeft', 1.25], ['Space', 6.5], 'AltRight', 'MetaRight', 'ContextMenu', ['ControlRight', 1.75]],
+});
+
+/** ICL's own, a British one. Its UNIX has the American layout here, so that is what stands on the keys; the one beside the left Shift is a second backslash. */
+export const ICL = pcBoard({
+  look: { shell: '#cfc9ba', well: '#4b4a4c', tones: { light: '#d6d1c6', dark: '#a39d95' }, ink: '#26272b', font: HELVETICA, weight: 400, slope: CLICKED, round: 5 },
+  print: PRINT,
+  tone: (id) => (id === 'IntlBackslash' ? 'light' : /^F\d/.test(id) ? 'dark' : grey(id)),
+  marks: { IntlBackslash: pcMarks('Backslash', PRINT) },
+  codes: { IntlBackslash: ['Backslash'] },
+  figures: 2.13,
+  blocks: [
+    { at: [0, 0], rows: [['Escape']] }, ...[2.1, 6.63, 11.08].map((x, i) => ({ at: [x, 0] as [number, number], rows: [F(4 * i + 1, 4 * i + 4)] })), { at: [15.45, 0], rows: SYSTEM },
+    { at: [0, 2.13], rows: [
+      [...PAIRED, ['Backspace', 2]], [['Tab', 1.5], ...LETTER_ROWS[0], 'BracketLeft', 'BracketRight'], [['CapsLock', 1.25], 0.5, ...LETTER_ROWS[1], 'Semicolon', 'Quote', 'Backslash'],
+      [['ShiftLeft', 1.25], 'IntlBackslash', ...LETTER_ROWS[2], 'Comma', 'Period', 'Slash', ['ShiftRight', 2.75]], PLAIN,
+    ] },
+    { at: [15.45, 2.13], rows: NAV }, { at: [18.76, 2.13], rows: PAD },
+  ],
+  tall: [{ id: 'NumpadAdd', at: [21.76, 3.13] }, { id: 'NumpadEnter', at: [21.76, 5.13] }],
+  enter: { x: 13.75, y: 3.13, w: 1.25, h: 2 },
 });
 
 /** Its function keys are low, and Esc is a little wider than the others. */

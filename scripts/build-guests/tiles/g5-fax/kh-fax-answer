@@ -1,0 +1,29 @@
+#!/bin/sh
+# In /etc/ttys in place of "/usr/bin/fax answer": waits for calls, but not while a fax goes out.
+#
+# The two ends of the modem, tty. (answers) and cu. (dials), share one line. If one is opened while the
+# other is still being set up, Mac OS X 10.4 gives the line to the wrong one, and no fax goes out until the
+# modem is unplugged. So this and the CUPS backend (kh-fax-backend) wait for each other.
+A=/var/run/kh-fax.answer S=/var/run/kh-fax.send
+sending() { [ -s $S ] && kill -0 "$(cat $S)" 2>/dev/null; }
+while :; do
+  echo $$ >$A
+  sending || break
+  rm -f $A
+  while sending; do sleep 2; done
+done
+# This program starts again after every call. A fax that has just come opens on the screen, once
+# Mac OS X has made its PDF.
+D=/Users/Shared/Faxes M=/var/run/kh-fax.seen
+[ -f $M ] || touch $M
+(
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    sleep 3
+    [ "$(find $D -name '*.pdf' -newer $M)" ] || continue
+    sleep 3
+    find $D -name '*.pdf' -newer $M -exec sudo -u "$(stat -f %Su /dev/console)" open {} \;
+    touch $M
+    break
+  done
+) </dev/null >/dev/null 2>&1 &
+exec /usr/bin/fax answer

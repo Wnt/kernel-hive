@@ -20,6 +20,7 @@ recording of the museum's own models was found, so each is a relative of the sam
 | Teletype of the PDP-7 | `strokes` | the same | 0.8 times as fast, a little dull |
 | Gould 5000 (CRAY) | `motor` | the motor of a laser printer: this one has no hammers | quiet |
 | Xerox laser printer (Star) | `laser` | the last sheet of a job, and the motors running down | 0.9 times as fast |
+| Dover (Alto) | `laser` | the same | as recorded: a copier of its day, louder than the Star's |
 | LBP-CX (PERQ) | `smalllaser` | the same of a small one | as recorded |
 
 The pace of the needles, hammers and strokes is the printer's; the paper in the hall may run faster than that.

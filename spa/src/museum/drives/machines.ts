@@ -154,10 +154,15 @@ const TYPES: Type[] = [
     hd: { kit: 'hdddosbox', rpm: 4500, seek: [3, 11], head: 1.15, body: 3800, level: 0.64 },
     cd: { kit: 'cdrom', turn: 0.95, head: 0.89, body: 2030, level: 0.9 } },
   // BeBox
-  { stations: 'beos', box: { lid: 5000, ring: 325, level: 0.55 },
+  { stations: 'bebox', box: { lid: 5000, ring: 325, level: 0.55 },
     fd0: { kit: 'eib35', step: 3, head: 1, body: 2600, level: 0.9 },
     hd: { kit: 'wd102aa', rpm: 5400, seek: [3, 12], head: 0.7, body: 350, level: 1.2 },
     cd: { kit: 'cdrom', turn: 1, head: 0.9, body: 490, level: 1.1 } },
+  // Hitachi Flora Prius 330J
+  { stations: 'beos', box: { lid: 5000, ring: 310, level: 0.55 },
+    fd0: { kit: 'mitsumid359', step: 3, head: 1.15, body: 2600, level: 1.7 },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 11], head: 0.9, body: 2050, level: 1 },
+    cd: { kit: 'cdrom', turn: 1.25, head: 1.05, body: 1340, level: 0.95 } },
   // IBM PC 300PL
   { stations: 'netbsd14 nt4 oberon', box: { lid: 5500, ring: 295, level: 0.6 },
     fd0: { kit: 'alps', head: 0.82, body: 300, level: 1.7 },

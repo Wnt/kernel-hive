@@ -163,6 +163,15 @@
       "socket": "/data/vms/streamhost/stations/freedos/com1.sock"
     },
     {
+      "name": "g5",
+      "station": "g5",
+      "title": "Power Mac G5",
+      "number": "408 555 0105",
+      "left_as": "E0&C0&D2M0+FCLASS=1;S0=1S7=120",
+      "defaults": {"patient": 12},
+      "socket": "/data/vms/streamhost/stations/g5/com1.sock"
+    },
+    {
       "name": "datarover",
       "station": "datarover",
       "number": "408 555 0184", "title": "DataRover 840",
