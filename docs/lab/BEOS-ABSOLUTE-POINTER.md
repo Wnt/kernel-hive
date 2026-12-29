@@ -1,7 +1,7 @@
 # beos — an absolute pointer by writing BeOS R5's own coordinate
 
 **Status: LIVE since 2026-08-31.** `SH_INPUT_BACKEND=ramabs`. Since 2026-12-29 the golden
-is a new one, baked under KVM on `/opt/qemu-museum-11`, and the address is
+is a new one, baked under KVM on `/opt/qemu-museum-12`, and the address is
 `KH_RAMABS_ADDR=0x038b7ae4`; the rest of this page tells of the first bake and its `0x03a5fae4`.
 
 **A quicker way to the address**, used for the 2026-12-29 golden: push the pointer into the four corners with
@@ -32,6 +32,11 @@ pixel straight into it and injects
 **one 1-unit relative PS/2 nudge** to make `app_server` republish it — a write
 alone repaints nothing, because a window server redraws on an event, not on a
 memory change.
+
+**The pointer stood still while the hand moved, until 2026-12-29.** Each new target put the read-back off by
+`settle-ms`, which was 150 here, so nothing moved before the visitor paused: a dragged window jumped at the end.
+`/opt/qemu-museum-12` looks for the arrival every 4 ms, and `settle-ms` is 24. About every second write is lost, because
+`app_server` writes its own value over it, and is then made again. The mean lag in a drag went from 145 pixels to 0–3.
 
 There is no control law, no gain, and no convergence criterion. **The hotspot
 never enters the path.** It is still a real property of the drawn sprite —
