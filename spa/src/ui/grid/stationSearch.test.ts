@@ -62,9 +62,10 @@ describe('the query has to survive being typed five different ways', () => {
     expect(hits(query)).toContain('win311');
   });
 
-  it('win 3 admits NT 3.51, a Windows 3 honestly, and one Windows server whose own name has a 3', () => {
+  it('win 3 admits NT 3.51, a Windows 3 honestly, and two machines whose own name has a 3', () => {
     // The ProLiant DL380: its model number begins with 3, and a word is matched from its start.
-    expect(hits('win 3')).toEqual(['win311', 'nt351', 'proliant380']);
+    // The HP 9000 Model 370 runs HP's Windows/9000.
+    expect(hits('win 3')).toEqual(['win311', 'nt351', 'proliant380', 'hp370']);
   });
 
   it.each(['irix', 'tru64', 'dos', 'solaris', 'beos', 'xp', 'vms'])('%s finds its own station', (query) => {
