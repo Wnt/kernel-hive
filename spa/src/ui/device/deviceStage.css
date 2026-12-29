@@ -169,7 +169,8 @@
   --dev-ink: #151515; --dev-deep: #2a2a2c; --dev-shade: #77777a; --dev-down: #cfd6df; --dev-paper: #fff;
   --dev-body: var(--paper, #f6f3ea); --dev-key: var(--paper, #f6f3ea);
   position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-  padding: 12px; background: rgba(0, 0, 0, 0.6);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgba(0, 0, 0, 0.6);
 }
 .sheet-viewer {
   box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
@@ -177,18 +178,22 @@
   color: var(--dev-ink); background: var(--dev-body); border: 1px solid var(--dev-ink); border-radius: 8px;
   font: 14px/1.35 Arial, Helvetica, sans-serif;
 }
+/* Nothing in the dialog may shrink: a squeezed row is painted under the next one. */
+.sheet-viewer > * { flex: none; }
 .sheet-viewer:focus { outline: none; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sheet-head h2 { margin: 0; font-size: 17px; }
 .sheet-caption { margin: 0; color: var(--dev-deep); }
 .sheet-origin { margin: 0; color: var(--dev-ink); overflow-wrap: anywhere; }
-.sheet-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; min-height: 0; }
+.sheet-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .sheet-page { flex: 1 1 320px; max-width: 520px; margin: 0; text-align: center; }
 .sheet-page:only-child { max-width: min(820px, 100%); }
 .sheet-page img {
-  display: block; width: 100%; max-height: 70vh; object-fit: contain; background: var(--dev-paper);
-  border: 1px solid var(--dev-shade);
+  --rest: 270px; /* the dialog's other rows; the picture takes what they leave, so Download and Older stay in view */
+  display: block; box-sizing: border-box; width: 100%; max-height: max(180px, min(70vh, 100dvh - var(--rest))); object-fit: contain;
+  background: var(--dev-paper); border: 1px solid var(--dev-shade);
 }
+.sheet-strip ~ .sheet-pages img { --rest: 400px; }
 .sheet-page figcaption { margin-top: 4px; }
 .sheet-nav { display: flex; justify-content: center; gap: 10px; }
 .sheet-btn {
@@ -221,4 +226,6 @@
 .scan-choice:disabled { opacity: 0.55; }
 /* hpm477 printer sound (hpm477/sound/SoundToggle.tsx) */
 .m477-sound { display: inline-flex; align-items: center; gap: 6px; }
+.m477-sound-btn { min-width: 88px; } /* "Sound on" and "Sound off" are equally wide, so the row stands still */
 .m477-sound-vol { width: 84px; accent-color: var(--dev-ink); }
+.m477-sound-vol:disabled { opacity: 0.45; }
