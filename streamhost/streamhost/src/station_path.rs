@@ -134,9 +134,10 @@ fn x11_real_socket(path: PathBuf) -> Result<PathBuf> {
     Ok(path)
 }
 
-/// How long one attempt to reach a guest over the network may take. A paused guest
+/// How long one attempt to reach a guest's agent over the network may take. A paused guest
 /// answers nothing, and the kernel spaces its own retries up to a minute apart: with
 /// no limit, a visitor who wakes the machine has a dead pointer until the next one.
+/// A guest's X server has a limit of its own, `guest_x11::CONNECT_LIMIT`.
 pub const GUEST_CONNECT_LIMIT: std::time::Duration = std::time::Duration::from_secs(1);
 
 /// The TCP address and screen of a display on another host (`10.0.0.5:0` is
@@ -151,9 +152,8 @@ fn x11_remote(display: &str) -> Option<(&str, u16, usize)> {
     Some((host, port, screen.parse().ok()?))
 }
 
-/// Reach a guest's own X server within `GUEST_CONNECT_LIMIT`, or fail so that the
-/// caller tries again. Returns the screen the display names, too.
-pub fn connect_guest_display(display: &str) -> Result<(std::net::TcpStream, usize)> {
+/// The TCP address and screen of a guest's own X server.
+pub fn guest_display_addr(display: &str) -> Result<(std::net::SocketAddr, usize)> {
     use std::net::ToSocketAddrs as _;
     let (host, port, screen) = x11_remote(display).ok_or_else(|| {
         Error::new(
@@ -161,14 +161,10 @@ pub fn connect_guest_display(display: &str) -> Result<(std::net::TcpStream, usiz
             format!("{display} is not a host:display"),
         )
     })?;
-    let mut last = Error::new(ErrorKind::NotFound, "display host has no address");
-    for addr in (host, port).to_socket_addrs()? {
-        match std::net::TcpStream::connect_timeout(&addr, GUEST_CONNECT_LIMIT) {
-            Ok(stream) => return Ok((stream, screen)),
-            Err(e) => last = e,
-        }
-    }
-    Err(last)
+    let addr = (host, port).to_socket_addrs()?.next();
+    let addr =
+        addr.ok_or_else(|| Error::new(ErrorKind::NotFound, "display host has no address"))?;
+    Ok((addr, screen))
 }
 
 /// `x11rb::connect`, then the same check on the X server behind the display.

@@ -1,15 +1,51 @@
 # macsys1 guest
 
-A Macintosh 128K of 1984 with System 1.0 and Finder 1.0, two 400K floppies (System Disk, Write/Paint)
-and an ImageWriter. Host-native MAME 0.289, driver `mac128k`; public ID and station directory
+A Macintosh 512K of 1984 with System 1.0 and Finder 1.0, two drives, four 400K diskettes
+and an ImageWriter. Host-native MAME 0.289, driver `mac512k` (until 2026-12-30 `mac128k`, two diskettes); public ID and station directory
 `macsys1`, slot 199, UDP 54199.
 
 | what | where |
 |---|---|
 | the emulator: its patches, ROMs and gates | `scripts/build-guests/emulators/native.d/macsys1.sh`, run by `build-mame-native.sh macsys1` |
 | its command line, disks and input settings | `streamhost/stations/macsys1/station.env.fixture` |
-| the checkpoint | `stations/macsys1/sta/mac128k/golden.sta`: the Finder's desktop, Write/Paint selected |
+| the checkpoint | `stations/macsys1/sta/mac512k/golden.sta`: the Finder's desktop with four disks, the window of Write/Paint open |
 | Restore | in-process: fresh media, then `LOADST golden` ("Fresh media" below) |
+
+## Four diskettes in two drives
+
+| Disk | What is on it | Changed by us |
+|---|---|---|
+| System Disk | System 1.0, Finder 1.0, `Imagewriter` | no |
+| Write/Paint | MacWrite, MacPaint | `Hello picture`, and `Letter with picture`, a MacWrite letter with that drawing in it |
+| Multiplan Master | Multiplan 1.02 | `Budget`, a small sheet with a total |
+| PageMaker | Aldus PageMaker 1.2 and its Quick Tour | see below |
+
+System 1.0 was kept: Multiplan 1.02 and PageMaker 1.2 both run on it. PageMaker was made for 512 KB.
+
+**The disk box.** `MAME_NATIVE_DISK_BOX` names the diskettes that are in no drive. When the Mac ejects one, `media-hook.sh`
+puts another in a second and a half later: the one the Mac asks for, else the next in turn. So a visitor
+opens a program on a grey (ejected) disk with a double-click, and File > Eject brings the next disk.
+
+**How the hook knows what the Mac asks for.** The ROM writes 30 (`dsReinsert`) to `DSErrCode` ($AF0) as it draws "Please
+insert the disk", and at that write `ReqstVol` ($3EE) points at the volume. Read them at the write, not later:
+measured, `ReqstVol` belonged to another call 40 ms afterwards, and $AF0 keeps its 30 when the box has gone. A poll
+therefore put in the wrong disk, and the Mac went round between two of them for ever.
+
+**The PageMaker disk.** Aldus's Program disk as published by macintoshgarden.org, with three changes. The old `DeskTop` file is
+gone, as Finder 1.0 drew the disk's icon from it as a blank; the Finder made a new one. The volume is called PageMaker, as the
+old name did not fit. Times and Helvetica (`FONT` resources of Aldus's own Startup disk) are inside the program: System 1.0
+has neither, the Quick Tour is set in them, and without them its text ran over the edge of the paper.
+
+**Disks and checkpoint belong together.** The four templates in `assets/macsys1/media/mac512k/` were copied out of the
+drives at the moment `golden.sta` was saved. The Finder writes on every disk it sees, so other copies would not match
+its memory. A plain `LOADST golden` after disk writes gives a bomb with ID 27: always restore through the media hook.
+
+**Why it feels slow.** The machine runs at real speed (35 ms from pointer to picture on a rig). What one waits for is
+the diskette: MacPaint opens in 12.5 s, with 128K the same, Multiplan in about 25 s and PageMaker's Quick Tour in 65 s; its two pages print for 3 minutes.
+
+**Checked on a rig on another machine (2026-12-30).** Each program opened from its grey disk; a Multiplan sheet saved and gone
+after Restore; prints from Multiplan and PageMaker, whole; both drives emptied and filled again; 40 Restores,
+each followed by opening MacPaint.
 
 ## The ImageWriter
 

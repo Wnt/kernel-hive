@@ -2,7 +2,7 @@
 //! trays the guest has opened, which lock lamps it has lit on the keyboard. The 3D
 //! museum lights the lamps of its models by it (docs/lab/HQ-LIVE-PARTS.md).
 //!
-//! The words are those of the models: `hd`, `cd`, `fd0`, `fd1`, `net`, `caps`, `num`, `scroll`.
+//! The words are those of the models: `hd`, `cd`, `fd0`, `fd1`, `jaz`, `net`, `caps`, `num`, `scroll`.
 //! One JSON object goes out at the start of a session and again on every change:
 //!
 //!   {"by":"qemu","has":["caps","cd","hd","net","num","scroll"],"on":["hd"],"open":[]}
@@ -318,6 +318,9 @@ fn word(name: &str, removable: bool) -> Option<&'static str> {
     }
     if !removable {
         return Some("hd");
+    }
+    if name.contains("jaz") {
+        return Some("jaz");
     }
     if name.contains("floppy") || name.contains("fd") {
         return Some(if name.ends_with('1') { "fd1" } else { "fd0" });

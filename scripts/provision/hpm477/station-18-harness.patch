@@ -28,7 +28,40 @@
          if entries is None:
              return
          self.polled_at = now
-@@ -1016,7 +1023,9 @@
+@@ -958,6 +965,8 @@
+             j['state'], j['_line'] = 'printing', True
+             j['log'] = {k: e[k] for k in ('user', 'job', 'app', 'mono', 'color', 'sheets')}
+             c, self.credit = self.credit, None
++            if c and j['source'] == 'fax':          # the pages out before this line were the fax's
++                self._take_back(c, j)
+             self.lines.append({'job': j['id'], 'sides': e['sides'],
+                                'used': c['used'] if c and c['job'] == j['id'] else 0})
+             self.last_is_ours = True
+@@ -970,6 +979,15 @@
+                     j['sides'] = max(ln['sides'], ln['used'])
+         self.snapshot = entries
+ 
++    def _take_back(self, credit, fax):
++        """The only open job was given pages before the log had a line for them, and the line is a fax's."""
++        wrong = self._job(credit['job'])
++        for n in wrong['pages'][-credit['used']:] if wrong and credit['used'] else []:
++            wrong['pages'].remove(n)
++            fax['pages'].append(n)
++            self.page[str(n)] = fax['id']
++        credit['job'] = fax['id']
++
+     def _ahead(self):
+         """Pages given out that the printer's log has not counted yet."""
+         n = self.credit['used'] if self.credit else 0
+@@ -1010,13 +1028,17 @@
+                 ipp[0]['match'] = 'order'
+                 return ipp[0]
+             return self._new_job(now, source='unknown', proto='ipp', user=e['user'], name=e['job'])
++        if e['app'] == 'Fax':                       # came over the telephone line, whatever else waits
++            return self._new_job(now, source='fax')
+         rest = sorted((j for j in free if j['proto'] != 'ipp'), key=lambda j: j['_open'])
+         if e['job']:
+             hit = [j for j in rest if j.get('pjl_name') == e['job']]
              if hit:
                  hit[0]['match'] = 'the job name'
                  return hit[0]
@@ -52,7 +85,7 @@
                  if (self.status or {}).get('console') == 'Ready':
 --- a/hw-emu/harness/tests_lib/test_station.py
 +++ b/hw-emu/harness/tests_lib/test_station.py
-@@ -1270,6 +1270,18 @@
+@@ -1270,6 +1270,33 @@
          self.assertEqual(b.of_page(2)['source'], 'local')
          self.assertEqual([j['id'] for j in b.jobs], [1, 2])
  
@@ -67,6 +100,21 @@
 +        b.log([line(1), line(1)], 30.0, 'printing')     # and 9 s later the line of the job
 +        b.pages([prec(1, 0), prec(2, 1)], 31.0)
 +        self.assertEqual([b.of_page(n)['source'] for n in (1, 2)], ['copy', 'network'])
++
++    def test_a_fax_that_comes_while_a_print_job_waits(self):
++        for early in (False, True):                     # the fax's page is out before or after its line
++            b = jobtap.JobBook()
++            b.log([], 0.0, 'ready')
++            b.pages([], 0.0)
++            b.wire([wjob(1, 'raw', 12.0, 20.0)], 20.0)
++            if early:
++                b.pages([prec(1, 0)], 20.5)
++            b.log([line(1, app='Fax')], 21.0, 'printing')
++            b.pages([prec(1, 0)], 22.0)
++            b.log([line(1, app='Fax'), line(2)], 30.0, 'printing')
++            b.pages([prec(1, 0), prec(2, 1), prec(3, 2)], 31.0)
++            self.assertEqual([b.of_page(n)['source'] for n in (1, 2, 3)], ['fax', 'network', 'network'])
++            self.assertEqual([j['pages'] for j in b.jobs], [[2, 3], [1]])
 +
      def test_waits_for_a_page_that_is_still_converted(self):
          b = jobtap.JobBook()

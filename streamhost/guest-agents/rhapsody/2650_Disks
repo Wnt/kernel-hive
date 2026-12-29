@@ -1,0 +1,10 @@
+#!/bin/sh
+##
+# The two fixed disks of the SCSI tower. Not in /etc/fstab: the check at boot reads that file
+# before the SCSI bus is ready, and stops in single-user mode.
+##
+. /etc/rc.common
+for d in "sd0a /Media" "sd1a /Projects"; do
+	set $d
+	fsck -p /dev/r$1 && mount /dev/$1 $2
+done

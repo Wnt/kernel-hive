@@ -11,6 +11,7 @@ Set up on 2026-12-26. Keep it when you recapture a golden. "Open" means in the s
 | `daybreak` | Blank Document open for typing, Blank Spreadsheet on the desktop | Copies from Basic Icons. Not the canvas (VP Free-Hand Drawing): under Dwarf a filled rectangle stops the machine at MP 0915 |
 | `star` | Blank Document open for typing | Copy from Basic Icons |
 | `lisa` | LisaWrite sheet "Letter", LisaDraw pad | [lisa.md](../guests/lisa.md) |
+| `macsys1` | Write/Paint open (MacWrite, MacPaint), Multiplan and PageMaker on grey disks beside it | Four diskettes and the media hook, [macsys1.md](../guests/macsys1.md) |
 | `vision` | Visi On Word, Calc and Graph in Services | [vision.md](../guests/vision.md) |
 | `medley` | TEdit "Letter" and a Sketch window open | [medley.md](../guests/medley.md) |
 | `macos753`, `macos9` | AppleWorks 5.0.3 | Installed from the retail installer; alias on the desktop |

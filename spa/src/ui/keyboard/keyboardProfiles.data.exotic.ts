@@ -302,7 +302,7 @@ export const PROFILES_EXOTIC: Record<ExoticFamily, KeyboardProfile> = {
     ]],
   },
 
-  // Macintosh 128K, System 1.0 (macsys1). The M0110 keyboard of January 1984 has
+  // Macintosh 512K, System 1.0 (macsys1). The M0110 keyboard of January 1984 has
   // no arrow keys, no Esc, no Ctrl and no function keys — the cursor is moved with
   // the mouse and nothing else — so this family is classicmac minus those five
   // buttons rather than a reuse of it. Tab and Backspace take their place: they are

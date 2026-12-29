@@ -75,17 +75,3 @@ fn only_a_display_on_another_host_has_a_tcp_address() {
         assert_eq!(x11_remote(local), None, "{local}");
     }
 }
-
-#[test]
-fn a_display_nobody_listens_on_fails_at_once() {
-    let port = {
-        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        l.local_addr().unwrap().port()
-    };
-    if port < 6000 {
-        return;
-    }
-    let t0 = std::time::Instant::now();
-    assert!(connect_guest_display(&format!("127.0.0.1:{}", port - 6000)).is_err());
-    assert!(t0.elapsed() < 2 * GUEST_CONNECT_LIMIT);
-}

@@ -172,7 +172,7 @@ When the [expanded SV-328](https://kernelhive.fi/os/svi328cpm) hadn't been used 
 <tr>
 <td><a href="https://kernelhive.fi/os/mvs38"><img src="../spa/public/posters/mvs38/desktop.webp" width="200" alt="IBM MVS 3.8j"></a><br><sub>IBM MVS 3.8j</sub></td>
 <td><a href="https://kernelhive.fi/os/vision"><img src="../spa/public/posters/vision/desktop.webp" width="200" alt="Visi On 1.0"></a><br><sub>Visi On 1.0</sub></td>
-<td><a href="https://kernelhive.fi/os/macsys1"><img src="../spa/public/posters/macsys1/desktop.webp" width="200" alt="Macintosh System 1.0"></a><br><sub>Macintosh System 1.0</sub></td>
+<td><a href="https://kernelhive.fi/os/macsys1"><img src="../spa/public/posters/macsys1/desktop.webp" width="200" alt="Macintosh 512K"></a><br><sub>Macintosh 512K</sub></td>
 <td><a href="https://kernelhive.fi/os/perq"><img src="../spa/public/posters/perq/desktop.webp" width="200" alt="PERQ POS G.7"></a><br><sub>PERQ POS G.7</sub></td>
 </tr>
 </table>
