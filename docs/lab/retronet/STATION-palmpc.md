@@ -19,5 +19,5 @@ Parents: [`WEB-PLANE-PLAN.md`](WEB-PLANE-PLAN.md), [`GATEWAY.md`](GATEWAY.md). T
 
 RAW 9100 to `10.99.0.50`, driver "HP DeskJet 1200C/PS". How it is installed: [`palmpc.md`](../../guests/palmpc.md#the-printer).
 
-Printed on a clone, with the printer naming `10.99.0.7` as the sender: Excel's claim form, the same after the checkpoint was loaded
+Printed on a clone and then on the station, with the printer naming `10.99.0.7` as the sender: Excel's claim form, the same after the checkpoint was loaded
 again, and the two memos from PalmPilot Desktop.
