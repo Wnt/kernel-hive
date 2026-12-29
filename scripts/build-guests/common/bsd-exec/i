@@ -12,10 +12,10 @@ P=/usr/local/libexec/kh-exec
 C=/etc/inetd.khexec
 F=
 case $(uname -s) in
-  # The defaults are 40 (NetBSD) or 256 starts a minute; past them inetd
-  # switches the service off for ten minutes.
-  FreeBSD) W=nowait/20/400 F="-R 1024 -p /var/run/inetd.khexec.pid" ;;
-  *) W=nowait.400 ;;
+# The defaults are 40 (NetBSD) or 256 starts a minute; past them inetd
+# switches the service off for ten minutes.
+FreeBSD) W=nowait/20/400 F="-R 1024 -p /var/run/inetd.khexec.pid" ;;
+*) W=nowait.400 ;;
 esac
 
 umask 022

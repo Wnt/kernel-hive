@@ -51,10 +51,23 @@ Linux **around** the emulator, not the exhibit. Its notes must say so.
 
 ## 4. Acceptance
 
-`scripts/dev/exec-accept.sh <station>` on the live station, after the new checkpoint is
-in place. It checks B1 to B3, B5 and B6, then the same after a reset (B7), and that another
-address on the bridge cannot connect (S1, S2). A cold boot (B7) is shown once, on the
-rehearsal copy. The registry declares `exec_kind` only for a station that passed.
+The installation runs in a **clone**, never on the station that visitors see:
+
+1. A copy of the disk, the live command line and device set, and the guest's own address in a
+   network namespace of its own, where labhost's address answers and the retronet's servers
+   are silent. The tap has the bridge's MAC: the checkpoint's ARP cache knows it by that.
+2. Install, compare the picture with the one before, capture with the **network cards' links
+   up**. A guest that was captured with a link down has a dead card after every restore.
+3. A new process on the new disk: the channel answers after at least five restores, at
+   different times after the restore, the picture is the old one, and
+   `scripts/dev/pointer-delay.py` is no worse than it was before the installation.
+4. A cold boot (B7), once.
+
+Then the finished disk goes to the museum in one short swap, when `kh-viewers` says `free`,
+with the old disk kept beside it. `scripts/dev/exec-accept.sh <station>` is the last look, on
+the live station: B1 to B3, B5 and B6, the same after a reset (B7), that another address on
+the bridge cannot connect (S1, S2), and the pointer. The registry declares `exec_kind` only
+for a station that passed.
 
 ## 5. When a station goes without
 

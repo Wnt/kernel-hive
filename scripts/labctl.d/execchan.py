@@ -140,8 +140,14 @@ def exec_raw(argv):
         # exits with the guest's exit code). exec_host tells gexec.py where warpd
         # listens: unset -> 127.0.0.1 (solaris' slirp hostfwd); win98se sets it to
         # the guest's bridge IP (n0 is a real tap on vmbr-rn, reached directly).
-        host = c.get("exec_host")
-        env = {**os.environ, "GEXEC_HOST": host} if host else os.environ
+        # EXEC_TOKEN_<ID> goes along when the box has one: winxp's agent asks for it.
+        import shexec
+
+        env = {**os.environ, "GEXEC_HOST": c.get("exec_host") or "127.0.0.1"}
+        try:
+            env["GEXEC_TOKEN"] = shexec.token_for(name)
+        except shexec.ChannelError:
+            pass  # an agent without a key file takes no token
         r = subprocess.run(["python3", GEXEC, str(port), cmdline], env=env)
         sys.exit(r.returncode)
     if kind == "telnet_e":

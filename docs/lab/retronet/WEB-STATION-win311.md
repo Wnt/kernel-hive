@@ -258,3 +258,15 @@ ssh lab 'ping -c3 10.99.0.27'                                           # guest 
 ssh lab 'labctl reset win311 && sleep 10 && labctl shot win311'         # golden restores to the desktop
 bash scripts/dev/win311-retronet-stack.sh show /data/vms/sandbox/<ns>/rig/win311-golden.qcow2   # in-guest net config (offline copy)
 ```
+
+## Why there is no exec channel
+
+A Winsock agent that runs `COMMAND.COM /C` was tried on a copy on 2026-12-29 and left
+out ([what a channel must satisfy](../EXEC-CHANNEL-SPEC.md)):
+
+- Windows blanks the whole screen for about a third of a second each time it makes a
+  DOS box, also when the box is hidden and whatever its PIF asks for.
+- One hidden box that is made once and waits for work leaves the picture alone, and it
+  returned output and exit codes. But once Windows is idle an answer takes 6 to 14
+  seconds. The settings that were meant to be faster used CPU time all the while.
+- COMMAND.COM takes 120 characters, not the 1,000 a channel must carry.

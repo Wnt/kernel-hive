@@ -10,26 +10,58 @@
 # slirp — it is a real bridged NIC on vmbr-rn, so labctl passes GEXEC_HOST set to
 # the guest's own bridge IP (exec_host in the registry) and <port> is the guest's
 # actual listen port (7788), reached directly. See docs/lab/retronet/ICQ-STATION.md.
+#
+# $GEXEC_TOKEN, when set, is sent first as 'K <token>': warpnet.c asks for it in a
+# guest that has a key file. Exit 124 = no answer in time, 125 = the channel failed.
 import socket, sys, base64, os
+
+
+def fail(rc, why):
+    sys.stderr.write("labctl exec: " + why + "\n")
+    sys.exit(rc)
+
+
 if len(sys.argv) < 3:
-    sys.stderr.write("usage: gexec.py <port> <cmd...>\n"); sys.exit(2)
-port = int(sys.argv[1]); cmd = " ".join(sys.argv[2:])
+    sys.stderr.write("usage: gexec.py <port> <cmd...>\n")
+    sys.exit(2)
+port = int(sys.argv[1])
+cmd = " ".join(sys.argv[2:])
 host = os.environ.get("GEXEC_HOST", "127.0.0.1")
-s = socket.socket(socket.AF_INET, socket.SOCK_STREAM); s.settimeout(120)
-s.connect((host, port))
-s.sendall(("E " + cmd + "\n").encode())
+token = os.environ.get("GEXEC_TOKEN")
+if "\n" in cmd or "\r" in cmd:
+    fail(125, "the command must be one line")
 buf = b""
-while b"\n.\n" not in buf:
-    d = s.recv(65536)
-    if not d: break
-    buf += d
-s.close()
-out = b""; rc = 0
+try:
+    s = socket.create_connection((host, port), 25)
+except OSError as err:
+    fail(125, "%s:%d: %s" % (host, port, err))
+s.settimeout(130)
+try:
+    if token:
+        s.sendall(("K " + token + "\n").encode())
+    s.sendall(("E " + cmd + "\n").encode())
+    while b"\n.\n" not in buf:
+        d = s.recv(65536)
+        if not d:
+            fail(125, "the connection closed before the command ended")
+        buf += d
+    s.close()
+except socket.timeout:
+    fail(124, "no exit after 130 s; the command may still be running")
+except OSError as err:
+    fail(125, "%s:%d: %s" % (host, port, err))
+out = b""
+rc = 0
 for line in buf.split(b"\n"):
-    if line == b".": break
-    if line.startswith(b"O "): out = base64.b64decode(line[2:])
+    if line == b".":
+        break
+    if line.startswith(b"O "):
+        out = base64.b64decode(line[2:])
     elif line.startswith(b"X "):
-        try: rc = int(line[2:])
-        except ValueError: rc = 1
-sys.stdout.buffer.write(out); sys.stdout.flush()
+        try:
+            rc = int(line[2:])
+        except ValueError:
+            rc = 1
+sys.stdout.buffer.write(out)
+sys.stdout.flush()
 sys.exit(rc)
