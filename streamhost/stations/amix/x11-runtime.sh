@@ -51,6 +51,7 @@ DISP="${SH_X11_DISPLAY:?SH_X11_DISPLAY not set}"
 WARP="${SH_X11WARP_DISPLAY:?SH_X11WARP_DISPLAY not set (127.0.0.1:N, the guest X redirect)}"
 EMU_UID=$((400000 + 10#${SH_PORT#54}))
 X_PORT=$((6000 + ${WARP##*:}))
+EXEC_PORT=17706          # labctl exec: inetd's kh-exec on the guest's port 7788
 GUEST_X="10.0.2.15:6000" # the guest's X11R4 server on the slirp A2065 (static, in the golden)
 case "$WARP" in
   127.0.0.1:*) ;;
@@ -156,7 +157,7 @@ W="${GEOM%x*}" H="${GEOM#*x}"
 # governs the chipset console the visitor sees during the ~90 s boot (the
 # default 692x540 crop would draw it scaled; the pinned crop is the console's
 # own rectangle) -- it has no effect once the board owns the display.
-nohup kh-emu-run --dir "$BASE" --work --forward "$X_PORT" --rw "/tmp/.X11-unix/X${DISP#:}" \
+nohup kh-emu-run --dir "$BASE" --work --forward "$X_PORT" --forward "$EXEC_PORT" --rw "/tmp/.X11-unix/X${DISP#:}" \
   --env DISPLAY --env LIBGL_ALWAYS_SOFTWARE --env ALSOFT_DRIVERS --ro "$(dirname "$(dirname "$BIN")")" "$TILE" -- "$BIN" \
   --amiga_model=A3000 \
   --kickstart_file="$KICK" \
@@ -171,6 +172,7 @@ nohup kh-emu-run --dir "$BASE" --work --forward "$X_PORT" --rw "/tmp/.X11-unix/X
   --floppy_drive_volume=0 \
   --uae_a2065=slirp \
   --uae_slirp_redir="tcp:${X_PORT}:${GUEST_X##*:}:${GUEST_X%%:*}" \
+  --uae_slirp_redir="tcp:${EXEC_PORT}:7788:${GUEST_X%%:*}" \
   --stdout=1 \
   >"$BASE/fs-uae.log" 2>&1 &
 echo $! >"$PIDFILE"
@@ -189,8 +191,7 @@ echo "fsuae-native[$TILE]: pid=$(cat "$PIDFILE") display=$DISP geom=$GEOM x11war
 # x11warp CHECK, not configuration: the golden carries the X access state
 # (`10.0.2.15 amix` / `10.0.2.2 slirphost` in /etc/inet/hosts, so rc.inet's
 # `ifconfig aen0 \`uname -n\`` brings the A2065 up, and `xhost +slirphost` in
-# /etc/kh-xsession). There is no exec channel into this guest, so nothing can
-# be repaired at runtime: a refusal is a STALE GOLDEN and says so. Verified
+# /etc/kh-xsession). Nothing is repaired at runtime: a refusal is a STALE GOLDEN and says so. Verified
 # from the host with a bare X11 setup handshake over the redirect — 12 bytes
 # out, first reply byte is success (1) or refusal (0) — never by logging in.
 # X11R4 listens BEFORE kh-xsession has run xhost, so a refusal only counts

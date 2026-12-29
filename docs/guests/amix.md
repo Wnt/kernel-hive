@@ -192,6 +192,10 @@ Two goldens exist, one combination each with the same binary and device set:
   2. **`/etc/kh-keep`** runs after `xhost`: at 8, 16 and 24 s it starts again whichever of the
      four clients is missing, then runs `xrefresh` once, because olwm left the Calculator's
      frame unpainted in 5 of 12 plain boots of the old disk (0 of 4 on this one).
+- **Since 2026-12-29** the golden (sha256 `47d1ce6e…`) also has `/etc/kh-exec` and its inetd line, for
+  `labctl exec amix '<cmd>'`: a root `/bin/sh` on the guest's port 7788, `127.0.0.1:17706` on labhost.
+  [`enable-exec.sh`](../../scripts/build-guests/amix-exec/enable-exec.sh) made it. The guest's `sh` is a Bourne
+  shell: backquotes, not `$(...)`; `/bin/ksh` and `nawk` are there.
 - **A test rig must not run the station's own `x11-runtime.sh`.** The script has the live
   station's directory written into it, and starting it clears that station's scratch
   directory and pidfile.
