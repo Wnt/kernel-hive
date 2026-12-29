@@ -14,9 +14,15 @@ export function jobOf(key: string): number | null {
   return number === undefined ? null : Number(number);
 }
 
-/** The sheets that came of these jobs from one station: what the visitor printed there. */
-export const sheetsFrom = (sheets: readonly Sheet[], station: string, jobs: ReadonlySet<number>) => sheets.filter(({ origin, job }) => (
-  origin?.kind === 'network' && origin.station === station && job !== undefined && jobs.has(job)));
+/**
+ * What the printer beside a machine has in its bin: the sheets of these jobs from that machine, and
+ * what came out at the printer itself since the first of them, such as a copy. Nobody sent that.
+ */
+export const sheetsFrom = (sheets: readonly Sheet[], station: string, jobs: ReadonlySet<number>) => {
+  const since = Math.min(...jobs);
+  return sheets.filter(({ origin, job }) => origin && job !== undefined && (
+    origin.kind === 'network' ? origin.station === station && jobs.has(job) : job > since));
+};
 
 /** `written`: a page with what the visitor wrote on it. */
 export const leafOf = (sheet: Sheet, nameOf: (station: string) => string | undefined, written: (url: string) => Page = (url) => url): Leaf => ({

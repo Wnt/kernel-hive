@@ -452,6 +452,12 @@ await wait(1500);
 await shoot('guest-whole');
 await use('guest-panel', [-145, 372, 140]);
 await leavePanel();
+// A copy is made at the printer: no machine sent it.
+const inBin = () => page.evaluate(() => window.__museumHall.printers.rig.loose.shapesOf('bin').length);
+tray = [...tray, { serial: 10, run: 1, sheet: 10, image: 'p000010-cmyk.png', source: 'copy', job: 8 }];
+await wait(3000);
+await shoot('guest-copy');
+check(`the copy lies in its bin, with what was printed: ${await inBin()}`, await inBin() === 2);
 const asked = calls.length;
 await use('guest-bin', [-28, 278, 140]);
 check('it asked nothing of the real bin', !calls.slice(asked).some((call) => call.startsWith('take')));

@@ -108,8 +108,9 @@ names the nodes of `m477.open.glb` that move and the places one takes hold of,
 `hall/printer.ts` moves them as the printer's own state says, and what a place does
 comes from the station page's drawing (`ui/device/hpm477/m477.json`), so both pages
 offer the same. A print from any other machine one sits at brings a second printer
-beside it (`usePrinters.ts`, `hall/printers.ts`) with the visitor's own sheets; it
-shows the one printer there is, and goes when one walks away or presses its sign.
+beside it (`usePrinters.ts`, `hall/printers.ts`) with the visitor's own sheets
+and the copies made at it since; it shows the one printer there is, and goes when one
+walks away or presses its sign.
 
 Other papers use the same two classes. A group scaled to 0.001 at the place and turn where a
 pile lies gets a `LooseSheets` with one pile, `lay({ pile: leaves })` puts it there, and
