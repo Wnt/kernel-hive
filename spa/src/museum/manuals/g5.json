@@ -51,6 +51,21 @@
         { "done": "A block gives you a coin: COINS at the top right counts them." },
         { "note": "To stop, press {Escape}, move down to {Abort Level} with the arrow, press {Enter}. On the map do the same with {Quit Game}, then {Escape} once more." }
       ]
+    },
+    {
+      "heading": "Send a fax to the museum's printer",
+      "line": true,
+      "blocks": [
+        { "steps": [
+          "Click {TextEdit}, papers and a pen in the Dock. Type `Dear museum`, and go on as you like.",
+          "Click {File} at the top, then {Print...}",
+          "Click the button {PDF}, then {Fax PDF...}",
+          "Click the button with a head, at the right of the line To. A list of names opens.",
+          "Double-click {HP Printer}. Click the blue button {Fax}."
+        ] },
+        { "done": "A small telephone at the top right tells of the call. In about two minutes your fax comes out of the big printer in this room." },
+        { "note": "The other names are machines of the museum. A fax that comes here opens by itself." }
+      ]
     }
   ]
 }

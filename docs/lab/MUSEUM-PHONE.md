@@ -190,6 +190,7 @@ retries and the same `FAX DROPPED`.
 | (408) 555-0115 | `slackware`, COM2 | efax, with `fax-ask` in a terminal window |
 | (408) 555-0130 | `openbsd` | efax, with `fax-ask` in a terminal window |
 | (408) 555-0196 | `nt4` | WinFax PRO 10 |
+| (408) 555-0105 | `g5` | Mac OS X's own fax: Fax PDF in every Print window |
 | (408) 555-0106 | `freedos` | BGFAX 1.70, in the menu under F |
 | (408) 555-0184 | `datarover` | Magic Cap's own fax, over a line of sound |
 | none | `nokia9300` | the phone's own fax, which only calls out: Documents, Send, Via fax |

@@ -891,16 +891,16 @@
       "warpd_port": null,
       "warpd_addr": null,
       "ssh_port": null,
-      "exec_port": null,
-      "exec_host": null,
-      "exec_kind": null,
-      "exec_user": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.212",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
       "exec_key": null,
       "exec_shell": null,
       "exec_subshell": null,
       "console": "fb",
       "udp_port": 54236,
-      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine of /opt/qemu-g5 (two CPUs). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. On the retronet at 10.99.0.212 (its own GMAC, DHCP). Reset is loadvm golden; a warm restart from the guest is not tried."
+      "notes": "Mac OS X 10.4 Tiger under TCG on the G5 machine (two CPUs). Exec: sh_tcp, a root /bin/sh at 10.99.0.212:7788 that launchd starts (scripts/build-guests/tiles/g5-fax/exec.sh). Absolute pointer via usb-tablet on usb-bus.1. Sound through K2. On the retronet at 10.99.0.212 (its own GMAC, DHCP). Reset is loadvm golden; a warm restart from the guest is not tried."
     },
     "gt40": {
       "dir": "/data/vms/streamhost/stations/gt40",
