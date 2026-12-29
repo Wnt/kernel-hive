@@ -9,7 +9,7 @@ BLUE, GREEN, WHITE, YELLOW, RED = "#4a8dff", "#4fe35a", "#ffffff", "#ffc62e", "#
 def colour(name):
     if name.startswith(("lamp_cpu", "lamp_hd", "lamp_net")):
         return BLUE
-    if name.startswith(("lamp_link", "lamp_ready", "lamp_supply", "lamp_caps")):
+    if name.startswith(("lamp_link", "lamp_ready", "lamp_supply", "lamp_caps", "lamp_fc")):
         return GREEN
     return YELLOW if name.startswith(("lamp_uid", "lamp_lock")) else WHITE
 
@@ -17,7 +17,9 @@ def colour(name):
 def controls(lamps, modules, tag, led, caps):
     """`lamps`: {name: lens}; `modules`: [(parts, [status lens, activity lens])]. All are placed already."""
     out = {n: lamp("system", [ob], colour(n)) for n, ob in lamps.items()}
-    out["lamp_supply"]["red"] = RED
+    for n in ("lamp_supply", "lamp_supply_1"):
+        if n in out:
+            out[n]["red"] = RED
     for i, (parts, (ready, busy)) in enumerate(modules):
         out[f"lamp_ready_{i}"] = {**lamp("system", [ready], GREEN), "red": RED, "amber": YELLOW, "rides": f"tray_hd{i}"}
         out[f"lamp_hd_{i}"] = {**lamp("system", [busy], BLUE), "rides": f"tray_hd{i}"}

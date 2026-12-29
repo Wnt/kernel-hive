@@ -66,7 +66,8 @@ def socket(u, z):
     return off(UNIT, (-u, FLOOR + 0.6, z))
 
 
-def cables(m, arts):
+def cables(m, arts, disp=gd, mon=MON, plug=True):
+    """`plug`: with the server's own mains lead, which ends in a plug on the desk."""
     c, out = m["cable"], []
 
     def seat(parts, at, turn=0.0):
@@ -112,7 +113,7 @@ def cables(m, arts):
         )
     )
     # the display's one cable parts into video, USB, FireWire and power
-    e = off(MON, gd.spot(gd.CABLE))
+    e = off(mon, disp.spot(disp.CABLE))
     j = (left - 60, 300.0, 6.0)
     out.append(geo.tube("videocord", [e, (e[0], e[1] + 22, e[2] - 2), (e[0], e[1] + 52, e[2] - 34), (e[0] + 2, e[1] + 72, 70), (e[0] + 16, e[1] + 100, 8), (e[0] + 70, e[1] + 190, 4.4),
                                       (j[0] - 70, j[1] + 6, 4.4), (j[0] - 26, j[1], 6), (j[0] - 12, j[1], 6)], 4.2, c, 8, 8))  # fmt: skip
@@ -181,30 +182,31 @@ def cables(m, arts):
         )
     )
     # mains leads of the server (black) and of the display's supply
-    x, y, z = off(UNIT, rear.inlet_at())
-    plug = ports.iec_plug(m, 0, 0, 0, mat="cord")
-    geo.move(plug, (0, 0, 0), (0, 90, 0))
-    out.append(geo.move(plug, (x, y, z)))
-    end = (x - 52, y + 42, 9.6)
-    out.append(
-        geo.tube(
-            "mains",
-            [
-                (x, y + 57, z),
-                (x, y + 70, z - 14),
-                (x - 1, y + 74, 100),
-                (x - 5, y + 66, 22),
-                (x - 20, y + 54, 4.6),
-                (end[0] + 14, end[1] + 4, 7),
-                end,
-            ],
-            3.6,
-            m["cord"],
-            8,
-            6,
+    if plug:
+        x, y, z = off(UNIT, rear.inlet_at())
+        plug = ports.iec_plug(m, 0, 0, 0, mat="cord")
+        geo.move(plug, (0, 0, 0), (0, 90, 0))
+        out.append(geo.move(plug, (x, y, z)))
+        end = (x - 52, y + 42, 9.6)
+        out.append(
+            geo.tube(
+                "mains",
+                [
+                    (x, y + 57, z),
+                    (x, y + 70, z - 14),
+                    (x - 1, y + 74, 100),
+                    (x - 5, y + 66, 22),
+                    (x - 20, y + 54, 4.6),
+                    (end[0] + 14, end[1] + 4, 7),
+                    end,
+                ],
+                3.6,
+                m["cord"],
+                8,
+                6,
+            )
         )
-    )
-    seat(xi.mains_plug({**m, "cable": m["cord"], "mwhite": m["cord"]}), end, 106)
+        seat(xi.mains_plug({**m, "cable": m["cord"], "mwhite": m["cord"]}), end, 106)
     x, y, z = off(BRICK, (xi.gi.INLET_X, 48.3, 14.5))
     out.append(ports.iec_plug(m, x, z, y, mat="cable"))
     end = (x - 90, y + 170, 9.6)
@@ -230,7 +232,7 @@ def cables(m, arts):
     return out
 
 
-def far_solids(m):
+def far_solids(m, disp=gd, mon=MON, blank=True):
     k = m["alu"]
     s = [block("f", -221, 221, F + 6, B, 0, H, k), block("f", -241.3, 241.3, F, F + 8, UP, H, k)]
     r = [
@@ -243,9 +245,10 @@ def far_solids(m):
         for x in (-1, 1)
         for z in (case.FOOT, case.TOP - 24)
     ]
-    r.append(block("f", -241.3, 241.3, case.Y0 - 2.4, case.Y0, case.U1, case.U1 + 3 * PITCH, m["rack"]))
+    if blank:
+        r.append(block("f", -241.3, 241.3, case.Y0 - 2.4, case.Y0, case.U1, case.U1 + 3 * PITCH, m["rack"]))
     keys, rat = xi.far(m)
-    ob = place(s, UNIT) + place(r, RACK) + place(gd.far(m), MON) + place(keys, KEYS) + place(rat, MOUSE)
+    ob = place(s, UNIT) + place(r, RACK) + place(disp.far(m), mon) + place(keys, KEYS) + place(rat, MOUSE)
     ob.append(geo.move(geo.box("f", (96, 96, 29), (0, 0, 0), k, 0), BRICK))
     return ob
 

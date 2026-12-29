@@ -155,7 +155,7 @@
       "vga": "TT shifter",
       "deviceSetSummary": [
         "/opt/qemu-museum-6/bin/qemu-system-m68k",
-        "-M ataritt,riebl-addr=0x10000 -m 64 -bios $A/tos306us.img",
+        "-M ataritt,riebl-addr=0x10000,seamless=off -m 64 -bios $A/tos306us.img",
         "-drive file=$D/disk.qcow2 (overlay on assets/ataritt/ataritt-base.qcow2),if=scsi,index=0",
         "-netdev tap,id=rn0,ifname=atarittrn0 -net nic,model=atari-riebl,netdev=rn0",
         "-display dbus,p2p=on -audio none",

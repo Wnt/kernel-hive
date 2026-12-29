@@ -1,0 +1,14 @@
+{
+ "name": "Keyboard, mouse and leads of the AlphaServer GS320",
+ "part": true,
+ "views": {
+  "yleis": [[2.5, 1.7, 1.6], [1.6, 0.65, 0.3], 34, 1400, 1100],
+  "ylh": [[1.55, 2.9, 0.31], [1.55, 0.7, 0.3], 30, 1400, 1100]
+ },
+ "page": {
+  "maker_year": "Compaq, about 2000",
+  "intro": "A Compaq PS/2 keyboard and mouse with their leads and the monitor's lead, standing in for the console of the AlphaServer GS320.",
+  "dims": [["Keyboard", "457 x 165 x 38 mm (Compaq QuickSpecs of the Deskpro EN)"], ["Left out", "Mains cords"]],
+  "cams": [["Overview", [2.5, 1.7, 1.6], [1.6, 0.65, 0.3], 34], ["Above", [1.55, 2.9, 0.31], [1.55, 0.7, 0.3], 30]]
+ }
+}

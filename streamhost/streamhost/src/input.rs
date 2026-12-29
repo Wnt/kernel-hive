@@ -215,9 +215,14 @@ pub async fn rel_motion(cap: &Capture, dx: i32, dy: i32) {
 }
 
 pub(crate) async fn rel_motion_on(conn: &zbus::Connection, dx: i32, dy: i32) {
-    let _ = conn
+    let sent = conn
         .call_method(None::<&str>, CONSOLE, Some(I_MOUSE), "RelMotion", &(dx, dy))
         .await;
+    // QEMU refuses it on a machine that has an absolute pointer as well.
+    static SAID: std::sync::Once = std::sync::Once::new();
+    if let Err(e) = sent {
+        SAID.call_once(|| eprintln!("[input] RelMotion ERR (said once): {e}"));
+    }
 }
 
 /// Default max per-send relative delta per axis, and inter-chunk pace (ms).

@@ -202,7 +202,9 @@ the short version:
   now relative (`SH_X11WARP_GRAB=relative`), exactly 1:1 at acceleration 1/1. (2) With
   Shift down twm answers no click on a title bar, and Command + Shift + 5 on a Mac left
   Shift down in the guest. The page now lets go of a modifier that a later event says is
-  up (`spa/src/three/heldKeys.ts`).
+  up (`spa/src/three/heldKeys.ts`). (3) The X server itself loses about one key release in a
+  hundred when a mouse event comes within 6 ms before it. The daemon therefore reads the
+  modifiers at every press and first releases those that no visitor holds (`x11_mods.rs`).
 - **Key pacing is 60/60, not the 40/40 floor** — at 40/40 the guest dropped 3 of
   37 typed characters; demoProgram.perCharMs is 120 to match.
 - **FIXED 2026-09-03 — XFree86 repainted a scroll wrong.** Any window that

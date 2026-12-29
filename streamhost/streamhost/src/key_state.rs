@@ -46,6 +46,7 @@
 // actual release.
 
 use std::collections::{BTreeSet, HashSet};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -262,8 +263,28 @@ pub(crate) async fn handle_key(
     key(cap, code, down, cfg, keys).await;
 }
 
+/// What the guest was last told of every key on the dbus path, by all sessions.
+static TOLD: [AtomicU64; 4] = [const { AtomicU64::new(0) }; 4];
+
+fn tell(qnum: u16, down: bool) {
+    if let Some(word) = TOLD.get(usize::from(qnum / 64)) {
+        let bit = 1 << (qnum % 64);
+        if down {
+            word.fetch_or(bit, Ordering::Relaxed);
+        } else {
+            word.fetch_and(!bit, Ordering::Relaxed);
+        }
+    }
+}
+
+pub(crate) fn told_down(qnum: u16) -> bool {
+    TOLD.get(usize::from(qnum / 64))
+        .is_some_and(|word| word.load(Ordering::Relaxed) >> (qnum % 64) & 1 == 1)
+}
+
 async fn send_key(conn: &zbus::Connection, code: u32, qnum: u32, down: bool) {
     let m = if down { "Press" } else { "Release" };
+    tell(qnum as u16, down);
     if let Err(e) = conn
         .call_method(None::<&str>, CONSOLE, Some(I_KBD), m, &(qnum,))
         .await
@@ -307,20 +328,20 @@ pub(crate) async fn key(cap: &Capture, code: u32, down: bool, cfg: &Config, keys
 /// reached only from the reaper below, never from `input::handle`'s dispatch
 /// table, so a teardown release cannot be mistaken for a visitor action.
 async fn force_release_dbus(cap: &Capture, qnum: u16) {
-    let Some(conn) = cap.main_conn.as_ref() else {
-        return;
-    };
+    if let Some(conn) = cap.main_conn.as_ref() {
+        edge_on(conn, qnum, false).await;
+    }
+}
+
+/// The bare edge itself; also for a modifier the guest kept (x11_mods.rs).
+pub(crate) async fn edge_on(conn: &zbus::Connection, qnum: u16, down: bool) {
+    let m = if down { "Press" } else { "Release" };
+    tell(qnum, down);
     if let Err(e) = conn
-        .call_method(
-            None::<&str>,
-            CONSOLE,
-            Some(I_KBD),
-            "Release",
-            &(qnum as u32,),
-        )
+        .call_method(None::<&str>, CONSOLE, Some(I_KBD), m, &(qnum as u32,))
         .await
     {
-        eprintln!("[input] teardown release qnum=0x{qnum:x} ERR: {e}");
+        eprintln!("[input] {m} qnum=0x{qnum:x} ERR: {e}");
     }
 }
 

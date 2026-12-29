@@ -1,0 +1,248 @@
+{
+ "name": "Compaq AlphaServer GS320",
+ "screen": "spa/public/posters/tru64/desktop.webp",
+ "views": {
+  "sarja": [[3.0, 1.7, 3.9], [0.45, 0.78, 0], 32, 1600, 1100],
+  "sarja_taka": [[2.9, 1.7, -3.2], [0.6, 0.7, 0], 34, 1600, 1100],
+  "sarja_johdot": [[2.3, 1.0, -1.2], [1.35, 0.35, 0.0], 40, 1500, 1100],
+  "s_nappis": [[1.66, 1.3, 1.35], [1.62, 0.72, 0.45], 34, 1500, 1100],
+  "yleis": [[2.3, 1.55, 3.3], [0, 0.82, 0], 32, 1500, 1200],
+  "edesta": [[0, 0.95, 5.2], [0, 0.85, 0], 25, 1500, 1200],
+  "takaa": [[-1.9, 1.5, -3.4], [0, 0.82, 0], 32, 1500, 1200],
+  "ylh": [[0, 6, 0.02], [0, 0, 0], 23, 1500, 900],
+  "kylki": [[5, 0.9, 0], [0, 0.85, 0], 22, 1000, 1200],
+  "ref_gs80": [[0.35, 1.0, 1.9], [0.7, 0.85, 0.45], 52, 900, 1500],
+  "ocp": [[0.72, 1.62, 1.05], [0.7, 1.58, 0.48], 32, 1500, 800],
+  "nauha": [[0.35, 1.15, 1.15], [0.66, 0.93, 0.48], 30, 1500, 1000],
+  "louver": [[0.45, 1.35, 1.0], [0.6, 1.25, 0.48], 30, 1500, 1000],
+  "keski": [[-0.1, 1.5, 1.5], [0, 1.4, 0.45], 34, 1500, 1100],
+  "auki": [[-0.35, 1.45, 3.6], [0, 0.85, 0], 38, 1600, 1200],
+  "auki_virta": [[0.55, 1.25, 2.0], [0.72, 0.95, 0.3], 44, 1100, 1500],
+  "auki_logic": [[-0.5, 1.15, 2.1], [-0.3, 0.95, 0.2], 40, 1500, 1200],
+  "auki_taka": [[-0.2, 1.4, -3.6], [0, 0.85, 0], 38, 1600, 1200],
+  "auki_vtaka": [[0.6, 1.2, -2.0], [0.72, 0.95, -0.2], 44, 1100, 1500]
+ },
+ "page": {
+  "maker_year": "Compaq, 2000",
+  "intro": "Compaq's largest AlphaServer, code name Wildfire: up to 32 Alpha processors in two system cabinets, with a power cabinet at their side. The station itself runs a smaller AlphaServer ES40, a machine of the same family that runs the same Tru64 UNIX. The table beside it with a Compaq monitor, keyboard and mouse is our own arrangement.",
+  "dims": [
+   [
+    "Three cabinets",
+    "2000 x 1000 x 1700 mm (width, depth, height; Compaq's site preparation guide)"
+   ],
+   [
+    "Inside",
+    "Eight quad building blocks with four processors and four memory modules each, two in every system box, back to back; a hierarchical switch joins them"
+   ],
+   [
+    "Power cabinet",
+    "Twelve 48 volt supplies, two PCI boxes with 27 option slots between them, a shelf with six disks, two AC input boxes: a full Model 32 by Compaq's technical summary"
+   ],
+   [
+    "Outside",
+    "Scaled from the drawings in Compaq's guides; shapes and colours checked against Compaq's own films of the machine and photos of a GS80, the small model with the same kind of cabinet"
+   ],
+   [
+    "Modules",
+    "After photos of the same modules in a GS80"
+   ],
+   [
+    "Estimates",
+    "The insides of the power supplies and of the switch, the routes of the cables, the edges of the steel boxes behind the plates, and the small parts and tracks on the boards"
+   ],
+   [
+    "Console place",
+    "Table 900 x 700 x 720 mm (our own choice), MV540 monitor, Compaq PS/2 keyboard and mouse"
+   ]
+  ],
+  "cams": [
+   [
+    "Whole set",
+    [
+     3.0,
+     1.7,
+     3.9
+    ],
+    [
+     0.45,
+     0.78,
+     0
+    ]
+   ],
+   [
+    "Front",
+    [
+     0,
+     0.95,
+     5.2
+    ],
+    [
+     0,
+     0.85,
+     0
+    ]
+   ],
+   [
+    "Control panel",
+    [
+     0.72,
+     1.62,
+     1.25
+    ],
+    [
+     0.7,
+     1.5,
+     0.48
+    ]
+   ],
+   [
+    "Keyboard",
+    [
+     1.66,
+     1.3,
+     1.35
+    ],
+    [
+     1.62,
+     0.72,
+     0.45
+    ]
+   ],
+   [
+    "Rear",
+    [
+     -1.9,
+     1.5,
+     -3.4
+    ],
+    [
+     0,
+     0.82,
+     0
+    ]
+   ]
+  ]
+ },
+ "with": [
+  {
+   "model": "table_es40",
+   "pos": [
+    1.64,
+    0.0,
+    0.3
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "mon_mv540",
+   "pos": [
+    1.576,
+    0.72,
+    0.236
+   ],
+   "rotY": 0,
+   "screen": true
+  },
+  {
+   "model": "gs320_set",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotY": 0
+  }
+ ],
+ "open": [
+  {
+   "unit": "gs320",
+   "name": "Computer",
+   "views": {
+    "0": [
+     [
+      2.3,
+      1.55,
+      3.3
+     ],
+     [
+      0,
+      0.82,
+      0
+     ]
+    ],
+    "1": [
+     [
+      -0.35,
+      1.45,
+      4.3
+     ],
+     [
+      0,
+      0.85,
+      0
+     ]
+    ],
+    "3": [
+     [
+      -0.5,
+      1.6,
+      3.0
+     ],
+     [
+      -0.35,
+      1.3,
+      0.6
+     ]
+    ],
+    "4": [
+     [
+      -0.35,
+      1.55,
+      1.95
+     ],
+     [
+      -0.2,
+      1.42,
+      0.8
+     ]
+    ],
+    "5": [
+     [
+      -1.4,
+      1.5,
+      -3.9
+     ],
+     [
+      -0.2,
+      0.8,
+      -0.4
+     ]
+    ],
+    "6": [
+     [
+      -1.0,
+      1.7,
+      -4.4
+     ],
+     [
+      -0.2,
+      1.0,
+      -0.2
+     ]
+    ],
+    "7": [
+     [
+      0.4,
+      1.5,
+      2.7
+     ],
+     [
+      0.7,
+      0.95,
+      0.4
+     ]
+    ]
+   }
+  }
+ ]
+}
