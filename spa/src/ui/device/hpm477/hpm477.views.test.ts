@@ -281,7 +281,7 @@ describe('HP M477 printed pages button', () => {
       await act(() => btn.props.onClick());
       const open = hw.sheets.snapshot().viewer;
       expect(open?.reason).toBe('list');
-      expect(open?.sheets.map((s) => s.key)).toEqual(['1:2', '1:1']);
+      expect(open?.sheets.map((s) => s.key)).toEqual(['p2', 'p1']);
     } finally {
       await act(() => v!.unmount());
     }

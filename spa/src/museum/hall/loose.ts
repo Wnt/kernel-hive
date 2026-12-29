@@ -50,6 +50,8 @@ interface Item<Pile extends string> {
   since: number;
   /** The pile it is on its way from, and which points of it are off that already. */
   left?: { pile: Pile; off: Uint8Array };
+  /** Where it was when a hand took hold of it on its way out of the printer. */
+  caught?: Matrix4;
   /** Where the hand let go of it. */
   carried?: Matrix4;
   /** Where it was when it began to be turned over on its way. */
@@ -226,7 +228,8 @@ export class LooseSheets<Pile extends string> {
   grab(ray: Ray): boolean {
     const found = this.hit(new Raycaster(ray.origin, ray.direction));
     const item = found && this.items.get(found.key);
-    if (!item || item.does === 'feed') return false;
+    if (!item) return false;
+    item.caught = item.does === 'feed' ? this.fed(item) : undefined;
     const from = this.root.worldToLocal(found.point.clone());
     const eye = this.rayHere(ray).direction.normalize().negate();
     item.sheet.cloth.grab(from);
@@ -313,7 +316,7 @@ export class LooseSheets<Pile extends string> {
   }
 
   /** Where the hand has brought a sheet, all of it as far as the point it is held at. */
-  private whither({ home }: Item<Pile>, from: Vector3, at: Vector3) { return new Matrix4().makeTranslation(at.clone().sub(from)).multiply(home); }
+  private whither({ home, caught }: Item<Pile>, from: Vector3, at: Vector3) { return new Matrix4().makeTranslation(at.clone().sub(from)).multiply(caught ?? home); }
 
   /** On its way over to its other side, lifted so that it does not turn through what it lies on. */
   private flipping({ home, since }: Item<Pile>, from: Matrix4) {
