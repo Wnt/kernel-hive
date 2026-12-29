@@ -17,17 +17,31 @@ Our own installation from the CD, archive.org item `be-os-1-1d-7`. Not in the re
 
 ## Checkpoint
 
-From the bare desktop: the folder `apps`, `Mandelbrot`, `Clock` and `Pulse`, whose window is called *CPU Monitor*. That window is active, or the first click on its buttons would only raise it. It was taken on the development Mac without a network back end of QEMU's own (`slirp`) in the machine: a checkpoint with one refuses to load where the station has a tap, and `netdev_del` does not remove it. The Mac ran the network in a second QEMU, joined over a UDP socket.
+Taken again on 2026-12-29 with the programs below. From the bare desktop: the folder `apps`, `Mandelbrot`, `Clock` and `Pulse`, whose window is called *CPU Monitor*. That window is active, or the first click on its buttons would only raise it. It was taken on the development Mac without a network back end of QEMU's own (`slirp`) in the machine: a checkpoint with one refuses to load where the station has a tap, and `netdev_del` does not remove it. The Mac ran the network in a second QEMU, joined over a UDP socket.
 
 ## Network
 
 Address `10.99.0.3/24`, static, no default route, resolver `10.99.0.2`. Tap `beboxrn0` on `vmbr-rn`, made and guarded by `rn-tapnet.sh up` from the launcher.
-The real MAC is box-local, `RN_BEBOX_MAC` in `registry/local.env`; it is in the checkpoint. The station is on the retronet for its
-commands only: no browser, ICQ client or print queue is in the checkpoint yet, so the registry names no plane. ICQ number 15800 is reserved for it.
+The real MAC is box-local, `RN_BEBOX_MAC` in `registry/local.env`; it is in the checkpoint. The web and the printer:
+[`STATION-bebox.md`](../lab/retronet/STATION-bebox.md). There is no ICQ client for this release; number 15800 is reserved.
+
+## Programs added to the checkpoint
+
+`scripts/build-guests/assets/bebox/` holds the sources and `install.sh`, which runs in the guest and builds them with the CodeWarrior command line that BeOS comes with.
+
+* **Orb**, Be's browser from the CD, asks for `GET /path` and names no host, so the museum's web could not tell which site was meant. The patch makes it ask for `GET http://host/path`.
+* **Writer** is ours. Be's own list of June 1997 has no word processor for this release, and the release cannot print. One font, size and alignment for the whole text, in plain text files. It prints PostScript to `10.99.0.50:9100`, and the lines break on paper where they do on the screen.
+* **The documentation** in `/boot/documentation`, 217 pages, belonged to no program and a double click did nothing. The pages now have Orb's signature.
+
+To get the files in: type `fetch.cpp` in over the serial line, build it, and let it fetch the rest from a server on `10.99.0.2:7777`.
+
+## Lamps
+
+BeOS shows the load of each processor in a byte at ISA port `0xc00`, the left column in the upper half. `SH_LOAD_LAMPS=bebox` reads it for the hall ([`HQ-LIVE-PARTS.md`](../lab/HQ-LIVE-PARTS.md)). Idle it is between 0 and 5 in each half, at full load 14 or 15.
 
 ## Commands
 
-A root shell is on `serial.sock`, for one user at a time. The serial device of BeOS can be opened only once. Output sometimes arrives in the wrong order, in pieces of 16 characters: write to a file, send it and compare its `cksum`. `labctl exec` has no kind for this shell yet.
+A root shell is on `serial.sock`, for one user at a time. The serial device of BeOS can be opened only once. Output sometimes arrives in the wrong order, in pieces of 16 characters: write to a file, send it and compare its `cksum`. A command line of more than about 250 characters hangs the shell. `labctl exec` has no kind for this shell yet.
 
 ## Things to know
 

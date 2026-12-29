@@ -7,8 +7,8 @@ facts:
   - Processor: Two PowerPC 603, 66 MHz
   - Memory: 32 MB
   - System: BeOS 1.1d7
-  - Programs: Mandelbrot, Kaleidoscope, Flight
-  - Web browser: None
+  - Programs: Mandelbrot, Kaleidoscope, Writer
+  - Web browser: Orb
 hero: /posters/bebox/desktop.webp
 images:
   - src: /posters/bebox/desktop.webp
@@ -20,6 +20,6 @@ At the bottom right of the screen are two small green buttons, 1 and 2, one for 
 
 Jean-Louis Gassée had been head of Apple's product division. In 1990 he started a company called Be, to build a personal computer that did not have to run anybody's older programs. The first design had two processors made by AT&T, called Hobbits. Then AT&T stopped making them. An engineer named Joe Palmer designed a new board around two PowerPC chips instead, and the programmers carried on with the old machines until the day he turned up in the office with new ones. Their programs needed hardly any change.
 
-The BeBox was announced in October 1995, from about 1,600 dollars. At first there was no word processor for it, and Be asked programmers to come and write one. For people who liked to build things there was a socket on the back called the GeekPort, where you could wire up your own electronics. Two columns of lights on the front rose and fell with the work of the processors, like the panel on the screen here.
+The BeBox was announced in October 1995, from about 1,600 dollars. At first there was no word processor for it, and Be asked programmers to come and write one. We could not find any that runs on a system this early, so the museum wrote its own in 2026, with the tools on the machine. It is called Writer, it is in the window of programs, and it prints on the office printer. For people who liked to build things there was a socket on the back called the GeekPort, where you could wire up your own electronics. Two columns of lights on the front rose and fell with the work of the processors, like the panel on the screen here.
 
 Be stopped making computers in January 1997 and went on selling the system by itself.
