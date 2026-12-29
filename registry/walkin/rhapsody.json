@@ -3,8 +3,14 @@
   "enabled": true,
   "poolSize": 8,
   "seed": {
-    "disk": "/data/vms/walkin/seeds/rhapsody-golden.qcow2",
-    "readOnly": true
+    "disks": [
+      "/data/vms/walkin/seeds/rhapsody/rhapsody-golden.qcow2",
+      "/data/vms/walkin/seeds/rhapsody/rhapsody-media.qcow2",
+      "/data/vms/walkin/seeds/rhapsody/rhapsody-projects.qcow2",
+      "/data/vms/walkin/seeds/rhapsody/rhapsody-jaz.qcow2"
+    ],
+    "readOnly": true,
+    "snapshot": "golden"
   },
   "overlay": {
     "format": "qcow2",
@@ -12,7 +18,7 @@
   },
   "launcher": "streamhost/stations/rhapsody/qemu-streamhost.sh",
   "overrides": {
-    "binary": "/opt/qemu-museum-14/bin/qemu-system-i386",
+    "binary": "/opt/qemu-museum-15/bin/qemu-system-i386",
     "netdev": {
       "type": "tap",
       "bridge": "vmbr-wi",
@@ -20,5 +26,13 @@
     },
     "tapnet": "streamhost/stations/rhapsody/wi-tapnet.sh"
   },
-  "sandbox": true
+  "sandbox": true,
+  "invariants": [
+    "kernel-irqchip=split",
+    "-device sb16,audiodev=snd0,reset-irq=off",
+    "-device lsi53c810,id=scsi0",
+    "scsi-id=4,vendor=iomega,product=jaz",
+    "-device VGA,vgamem_mb=8",
+    "-m 160"
+  ]
 }

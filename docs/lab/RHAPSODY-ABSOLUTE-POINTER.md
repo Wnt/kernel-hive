@@ -1,6 +1,6 @@
 # Rhapsody DR2 absolute pointer — writing the guest's own coordinate
 
-**Status: implemented on branch `rhapsody-abs` (2026-08-30), not yet deployed.**
+**Status: live since 2026-08-30.**
 Angle `guest-ram-write` of the `rhapsody` pointer problem. This page is the
 record of *why* and of how to redo the measurement; what ships is
 [`docs/guests/rhapsody.md`](../guests/rhapsody.md) §pointer,
@@ -42,7 +42,10 @@ adapter swap here, and an adapter swap changes the device set, which invalidates
 the golden. None of that is necessary once the guest will simply tell you where
 its pointer is.
 
-## The sensor, and how it was found — redo this in about an hour
+## The sensor, and how it was found
+
+**To find the address again, run `streamhost/guest-agents/rhapsody/ptraddr.py <station dir>`; it does the steps below in half a
+minute.** The address in this record, `0x00515dac`, belonged to a golden that is gone.
 
 Established **entirely from outside the emulator**: no patch, no trace build, no
 C. That is the point — a negative result would have cost almost nothing.

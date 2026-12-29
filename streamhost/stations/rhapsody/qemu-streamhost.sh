@@ -1,55 +1,45 @@
 #!/bin/bash
-# Launch station 'rhapsody' (slot 146) — Rhapsody 5.1 Developer Release 2 for
-# Intel (Apple, 1998): the Platinum Finder on the NeXT/Mach substrate, the
-# hinge between the nextstep station and the macos poster.
-# See docs/guests/rhapsody.md and docs/lab/research/candidate-rhapsody.md.
+# Launch station 'rhapsody' (slot 146): Rhapsody 5.1 Developer Release 2 for
+# Intel (Apple, 1998) on what the museum shows as an Intergraph TDZ 2000.
+# See docs/guests/rhapsody.md.
 #
-#   * qemu-system-i386 from /opt/qemu-museum-14 — the kernel-hive QEMU fork
-#     (11.0.2 + fast-poll) plus streamhost/qemu-patches/0006-i8259-lenient-
-#     spurious-cascade.patch, enabled by KH_I8259_LENIENT_CASCADE=1. Without it
-#     Rhapsody's Mach kernel loses every IDE interrupt after the first time the
-#     timer and an IDE completion coincide (a spurious IRQ15 it never EOIs on
-#     the master): "hc0: interrupt timeout ... Resetting drives". Stock pve-qemu
-#     cannot run this guest.
-#   * KVM with the PIC and PIT in QEMU (kernel-irqchip=split), pentium2, 1 CPU,
-#     64 MB (the DR2 kernel is known not to boot above 192 MB), i440fx. "split"
-#     is load-bearing: with KVM's own PIC the cascade patch above is not in the
-#     path and the disk hangs during boot.
-#   * The disk runs on bus-master DMA, which KVM needs: Apple's EIDE driver does
-#     PIO one 32-bit IN at a time, and each is a KVM exit (~300 KB/s). It takes
-#     "Bus Master" = "Yes" in EIDE.config/Instance0.table AND the PCI command
-#     bit a period BIOS sets and SeaBIOS does not, so a COLD boot needs the
-#     block at the end of this file. The golden carries the bit.
-#   * ONE IDE disk (rhapsody-golden.qcow2, 2 GB, MBR + Rhapsody UFS) — the
-#     device set is deliberately minimal (VOM's shape). Never delete/recreate
-#     it: the golden snapshot lives inside it.
-#   * Cirrus GD5446 PCI (-vga cirrus; DR2 ships a "Cirrus Logic GD5446 PCI
-#     Display Adapter (2MB)" driver — configured for 800x600 RGB:555/16 @60),
-#     DEC 21143 "Tulip" PCI (-device tulip) on the retronet (see NETWORK
-#     below), PS/2 mouse
-#     COM1 = serial.sock (getty on tty00 -> `labctl exec`, kind serial_getty),
-#     COM2 = serial.log.
-#   * POINTER: ABSOLUTE, with no absolute device and no control loop. Rhapsody
-#     keeps its OWN pointer coordinate as a Point{int16 x, int16 y} at
-#     guest-physical 0x00515dac, so `-device kh-ramabs` writes the commanded
-#     pixel there and injects one 2-unit relative PS/2 nudge to make the window
-#     server republish it (a write alone repaints nothing). The hotspot is never
-#     in the path. kh-ramabs holds no vmstate and touches no emulated hardware,
-#     so this did NOT change the device set and the golden did NOT need a
-#     recapture -- but the ADDRESS IS BOUND TO THE GOLDEN (loadvm restores RAM
-#     verbatim), so a re-bake means re-deriving it; see
-#     registry/stations/rhapsody.json runtime.qemu.pointerRamAddress. The device
-#     verifies the address at connect and REFUSES EVERY WRITE if it cannot, so a
-#     stale address degrades to the relative path instead of corrupting memory.
-#     SINGLE INJECTOR (binding): while ptr.sock is connected nothing else --
-#     no abs->rel bridge, no QMP input-send-event, no labctl pointer helper --
-#     may push motion or a button edge at this mouse.
-#     Rollback is two lines: drop the -device kh-ramabs line and set
-#     SH_INPUT_BACKEND=dbus-rel (with SH_CURSOR_SCALE=2.09) in the fixture. It
-#     is two lines ONLY because the fixture still carries SH_REL_MAX_STEP=24 and
-#     SH_REL_STEP_PACE_MS=16, which are dead under ramabs and REQUIRED the
-#     instant dbus-rel comes back -- without them a visitor's fast drag desyncs
-#     this guest's PS/2 driver silently. Do not remove them as unused.
+#   * /opt/qemu-museum-15. KH_I8259_LENIENT_CASCADE=1 turns on the fix without
+#     which Rhapsody's Mach kernel loses every IDE interrupt after the first time
+#     that the timer and an IDE completion coincide. Stock QEMU cannot run this guest.
+#   * KVM with the PIC and PIT in QEMU (kernel-irqchip=split), pentium2. "split"
+#     is load-bearing: with KVM's own PIC the fix above is not in the path and the
+#     disk hangs during boot. One processor: DR2's kernel is not built for more.
+#   * 160 MB. With more, the kernel has no address space left to map the
+#     framebuffer of 1600x1200 in 32 bits, and above 192 MB it does not boot.
+#   * System disk on IDE with bus-master DMA, which KVM needs: Apple's EIDE driver
+#     does PIO one 32-bit IN at a time, and each is a KVM exit (~300 KB/s). It takes
+#     "Bus Master" = "Yes" in EIDE.config/Instance0.table AND the PCI command bit
+#     that a period BIOS sets and SeaBIOS does not, so a COLD boot needs the block
+#     at the end of this file. The golden carries the bit.
+#   * Two 9 GB disks (/Media, /Projects) and an iomega Jaz (/Movies) on an NCR
+#     53C810, which Apple's own driver runs. The golden lies in all four images:
+#     they belong together. The Jaz must have "jaz" in its name: that is how its
+#     box in the 3D hall gets its lamp (streamhost/src/lamps.rs).
+#   * Display: the standard VGA card at 1600x1200x32 with the museum's own driver
+#     (streamhost/guest-agents/rhapsody/bochsfb). No driver of DR2's own reaches
+#     this size on a card that QEMU has.
+#   * Sound: Sound Blaster 16 with reset-irq=off. Without it Apple's driver counts
+#     an interrupt pulse of a reset as a finished block, and the second sound that
+#     is played has holes.
+#   * COM1 = serial.sock: a root shell for `labctl exec` (exec_kind serial_sh), by
+#     streamhost/guest-agents/rhapsody/kh-serial.c. Only root on the server reaches
+#     that socket. COM2 = serial.log.
+#   * POINTER: absolute, with no absolute device and no control loop. Rhapsody
+#     keeps its own pointer coordinate as a Point{int16 x, int16 y} in RAM, so
+#     `-device kh-ramabs` writes the commanded pixel there and injects one 2-unit
+#     PS/2 nudge to make the window server draw it. The ADDRESS IS BOUND TO THE
+#     GOLDEN: after a new one, find it again with
+#     streamhost/guest-agents/rhapsody/ptraddr.py. The device verifies it at connect
+#     and refuses every write if it is wrong.
+#     SINGLE INJECTOR (binding): while ptr.sock is connected nothing else (QMP
+#     input-send-event, labctl pointer helper) may push motion or a button edge at
+#     this mouse. Going back to dbus-rel needs SH_REL_MAX_STEP and
+#     SH_REL_STEP_PACE_MS of the fixture, or a fast drag desyncs the PS/2 driver.
 #   * NETWORK: on the retronet, over a tap on the bridge vmbr-rn. The NIC is
 #     DEC 21143 "Tulip" (-device tulip), driven by DR2's bundled "DEC Generic
 #     21X4X" driver. This REPLACED the install-time Intel EtherExpress PRO/100B
@@ -71,7 +61,7 @@
 #     the daemon wakes it); cold disk boot otherwise (install phase / rebake).
 set -e
 D=/data/vms/streamhost/stations/rhapsody
-QEMU=/opt/qemu-museum-14/bin/qemu-system-i386
+QEMU=/opt/qemu-museum-15/bin/qemu-system-i386
 B="$(dirname "$0")"
 # The retronet tap + its fail-closed guard chain. Idempotent, and re-asserted on
 # EVERY launch so a station relaunch or a host reboot cannot leave the guest on
@@ -99,18 +89,27 @@ export KH_I8259_LENIENT_CASCADE=1
 nohup kh-emu-run rhapsody -- "$QEMU" \
   -L /opt/qemu-rhapsody/share/qemu \
   -name streamhost-rhapsody \
-  -m 64 -smp 1 \
+  -m 160 -smp 1 \
   -machine pc-i440fx-11.0,accel=kvm,kernel-irqchip=split -cpu pentium2 \
   -rtc base=localtime \
   -drive file=$D/rhapsody-golden.qcow2,format=qcow2,if=ide,index=0 -boot c \
-  -vga cirrus \
-  -display dbus,p2p=on \
+  -vga none -device VGA,vgamem_mb=8 \
+  -display dbus,p2p=on,audiodev=snd0 \
+  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
   -netdev tap,id=n0,ifname=rhaprn0,script=no,downscript=no -device tulip,netdev=n0,mac="$RN_RHAPSODY_MAC" \
+  -device sb16,audiodev=snd0,reset-irq=off \
+  -device lsi53c810,id=scsi0 \
+  -drive file=$D/rhapsody-media.qcow2,format=qcow2,if=none,id=media \
+  -device scsi-hd,drive=media,bus=scsi0.0,scsi-id=0,vendor=SEAGATE,product=ST39102W,ver=0005 \
+  -drive file=$D/rhapsody-projects.qcow2,format=qcow2,if=none,id=projects \
+  -device scsi-hd,drive=projects,bus=scsi0.0,scsi-id=1,vendor=SEAGATE,product=ST39102W,ver=0005 \
+  -drive file=$D/rhapsody-jaz.qcow2,format=qcow2,if=none,id=jaz \
+  -device scsi-hd,drive=jaz,bus=scsi0.0,scsi-id=4,vendor=iomega,product=jaz,ver=J.86,removable=on \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -serial file:$D/serial.log \
   $LOADVM \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
-  -device kh-ramabs,chardev=ptr0,addr=0x00515dac,layout=point16le,width=1024,height=768,nudge-units=2,nudge-px=1,ps2-resync=on,trace=${PTR_TRACE:-off} \
+  -device kh-ramabs,chardev=ptr0,addr=0x0081f1ac,layout=point16le,width=1600,height=1200,nudge-units=2,nudge-px=1,ps2-resync=on,trace=${PTR_TRACE:-off} \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
   >"$D/qemu.log" 2>&1 &

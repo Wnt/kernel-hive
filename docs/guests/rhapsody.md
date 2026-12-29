@@ -1,11 +1,7 @@
 # rhapsody guest — Rhapsody 5.1 Developer Release 2 for Intel
 
-Status: **INSTALLED, golden baked, running as `streamhost@rhapsody`,
-dark-launched** (`/os/rhapsody` resolves through a darklaunch overlay;
-`listing.state=hidden` until the operator eyeballs desktop, pointer and
-keyboard). Installed on camera 2026-08-18. The one real blocker — a guest PIC
-race that QEMU makes frequent — is diagnosed and fixed with a station-specific
-QEMU build (below).
+Status: live. Since 2026-12-30 the machine has 160 MB, a 1600x1200 picture in 32 bits, sound, three
+SCSI disks and the video editor HiveCut; the hall shows it as an Intergraph TDZ 2000 (1998).
 Candidate research: [`docs/lab/research/candidate-rhapsody.md`](../lab/research/candidate-rhapsody.md).
 
 Why it is here: the hinge between the `nextstep` station (pure NeXT) and the
@@ -189,15 +185,73 @@ interrupt. The emulator's idle CPU use is the same as before, about 40 % of a co
   relative motion. In NeXT lists, Return = default button (Add),
   but inside a table Return moves the selection — click OK with the pointer.
 
-## Build and device set
+## Device set (2026-12-30)
 
-- Builder: `scripts/build-guests/tiles/rhapsody.sh` (TODO — recipe from the rig)
-- Canonical output: `rhapsody-golden.qcow2` + internal `golden` snapshot
-- QEMU: `/opt/qemu-museum-14/bin/qemu-system-i386`, `pc-i440fx-11.0`, KVM with
-  `kernel-irqchip=split`, `pentium2`, 64 MB, `-vga cirrus`
-  (GD5446, 800x600x16), IDE disk 2 GB, `-device tulip` on the retronet tap
-  `rhaprn0` (was `-device i82557b` user-net), PS/2 mouse, COM1 to
-  `serial.log`, `-display dbus,p2p=on`.
+`streamhost/stations/rhapsody/qemu-streamhost.sh` is the list; this says why.
+
+| Part | What | Why this |
+|---|---|---|
+| QEMU | `/opt/qemu-museum-15`, KVM, `kernel-irqchip=split`, `pentium2` | see "KVM and disk DMA" |
+| Processors | 1 | DR2's kernel is built for one. A second is never started |
+| Memory | 160 MB | the most with which the kernel still maps the framebuffer of 1600x1200 in 32 bits (7.3 MB). It does not boot above 192 MB |
+| Display | `-vga none -device VGA,vgamem_mb=8`, 1600x1200x32 | our own driver `BochsFB` (`streamhost/guest-agents/rhapsody/bochsfb`). DR2 has no driver that reaches this on a card QEMU has |
+| Sound | `sb16,reset-irq=off` | Apple's SoundBlaster16 driver; see "Sound" |
+| Disks | 2 GB IDE (system), 2 x 9 GB SCSI `Media` and `Projects`, 1 GB Jaz `Movies` | `lsi53c810`, driven by Apple's own Symbios driver |
+| Network, pointer, COM1 | tulip on the retronet, PS/2 with `kh-ramabs`, root shell | as before |
+
+What the period had and what is ours: DR2 brings its own drivers for the Sound Blaster 16, the Symbios 53C8xx SCSI chips and
+the Matrox Millennium, so a developer's PC of 1998 could have had such parts. The display driver here is the museum's. So is
+the choice of the TDZ 2000 for the hall: the machine is emulated as an ordinary PC, and we know of no TDZ 2000 that ran
+Rhapsody.
+
+### Disks
+
+- The golden lies in all four images (`SH_GOLDEN_DISKS`), and they belong together.
+- `Media` and `Projects` are **not** in `/etc/fstab`: the check at boot reads that file before the SCSI bus is ready and
+  stops in single-user mode. `/etc/startup/2650_Disks` checks and mounts them.
+- The Workspace mounts the Jaz itself, as `/Movies`, and draws it as a removable disk. A halt leaves it marked as in use;
+  `2650_Disks` checks it too, or the Workspace asks to repair it.
+- The QEMU drive is called `jaz` because the lamp of the Jaz box in the hall follows a removable drive of that name
+  (`streamhost/streamhost/src/lamps.rs`).
+
+### Sound
+
+QEMU's `sb16` raises an extra interrupt when the DSP is reset after auto-init DMA. Apple's driver counts it as a finished
+block and clears the one being played, so every sound but the first had holes. `reset-irq=off` (QEMU 15) leaves the
+interrupt out. Nine sounds in a row, also after `loadvm` and in a new process, had the level of the source file.
+
+### Background picture
+
+The login window sets it from a hidden setting of Apple's, `DeskTopImage`, a 1600x1200 TIFF:
+
+```sh
+defaults write NSGlobalDomain DeskTopImage /Local/Library/Backgrounds/Rhapsody.tiff   # as guest and as root
+```
+
+A window of one's own behind everything hides the icons, because the Viewer draws them into its own desktop window. The icon
+places are in `Default.WSShelf` of `Viewer.app` (the first one is beside it as `.orig`).
+
+## Commands in the guest
+
+`labctl exec rhapsody '<cmd>'` (`exec_kind serial_sh`): init keeps `kh-serial`, a root shell, on COM1. Only root on labhost
+opens the other end. 50 calls took 2.2 s; 260 KB of output 12.6 s. A hanging command is ended with Control-C; one that
+ignores it holds the line until it ends. In the visitor's session: `gopen <app or file>`, `inlogin <cmd>`, `gkill <app>`.
+Sources: `streamhost/guest-agents/rhapsody/`.
+
+### Compiling
+
+The developer tools are on the disk: ProjectBuilder, InterfaceBuilder and FileMerge in `/System/Developer/Applications`, `cc`, `/bin/make`
+and `/bin/gnumake`, and the headers of all frameworks.
+
+## Programs
+
+From the NeXT and Rhapsody archives, each opened on the machine: Create, OmniImage, OmniPDF, OmniWeb, PixelNhance, Resound,
+TIFFany3, ToyViewer, RhapsoDoom, Risk, Hextris, SokoSave, Balling, Mesa3, GIFfun, Fiend, Nailer, AppleMenuOptions,
+SystemProfiler. ToyAlbum crashes and CuttingRoom opens no window; both are gone again.
+
+**HiveCut** is ours: a video editor with several tracks (`streamhost/guest-agents/rhapsody/hivecut`). Its films are on the
+Jaz, which it finds as `/Local/Movies`. On this machine the 42 s demo project drew 1271 of 1277 frames at 30 a second with
+unbroken sound, for 25 s of a server core; "Make Movie" of it takes about 70 s. Apple's QuickTimePlayer keeps time as well.
 
 ## Networking
 
@@ -228,7 +282,7 @@ autolaunched apps start hidden; the Dock is not scriptable):
 ## The pointer is an absolute write, not a loop and not a device
 
 Rhapsody DR2 keeps **its own** pointer coordinate in guest RAM, as a
-`Point{int16 x, int16 y}` at guest-physical **`0x00515dac`**. So the browser's
+`Point{int16 x, int16 y}` at guest-physical **`0x0081f1ac`**. So the browser's
 absolute pixel is not dead-reckoned and not converged on — it is **written
 there**, and published with one small relative event.
 
@@ -267,18 +321,17 @@ write. One or two fillers bring the driver back: 104 of 104 edges landed in 75 s
 under load, with about one filler in 80 landings.
 
 **The address is bound to the golden, and the device fails closed.**
-`0x00515dac` is not architectural — it is fixed only because `loadvm golden`
+`0x0081f1ac` is not architectural — it is fixed only because `loadvm golden`
 restores RAM verbatim, so it is valid for the life of *that* checkpoint.
 `kh-ramabs` therefore verifies it at connect (the value must be a plausible
 on-screen point, and a probe publish must land) and **refuses every write** if it
 cannot, so a stale address degrades the station to its relative path instead of
 corrupting guest memory. `STAT` reports `pos=unknown` in that state.
-**Re-baking the golden means re-deriving the address** — four RAM dumps at
-four framebuffer-verified positions and a search for the address whose
-`value − observed` bias is constant; about an hour, written up in
+**A new golden means a new search for the address**:
+`python3 ptraddr.py <station dir>` (`streamhost/guest-agents/rhapsody/`) moves the mouse to five places, reads the arrow
+from the picture and searches the RAM, in half a minute. Of the addresses it prints, the lowest is the input; the others
+are copies. Three cold boots of the present device set gave the same one. Background:
 [`../lab/RHAPSODY-ABSOLUTE-POINTER.md`](../lab/RHAPSODY-ABSOLUTE-POINTER.md).
-A second, derived copy at `0x0106a020` tracks the coordinate but is **not** an
-input; writing it alone does nothing.
 
 **No golden recapture was needed.** `kh-ramabs` registers no
 `VMStateDescription` and models no hardware, so it adds no section to the
@@ -345,7 +398,7 @@ What that does, and why it looks like a pointer bug:
 3. The guest keeps running: the timer is IRQ0 on the MASTER, so the desktop and
    the OmniWeb ticker animate normally and the machine looks alive.
 4. `kh-ramabs` keeps working too, because a guest-RAM write needs no interrupt —
-   so the commanded coordinate at `0x00515dac` tracks the visitor's mouse
+   so the commanded coordinate at `0x0081f1ac` tracks the visitor's mouse
    exactly. But the publish nudge is a PS/2 event the guest can no longer take,
    so the window server never repaints, the device gives up after 6 tries, and
    **the only visible symptom on a static 1998 desktop is a frozen cursor.**
@@ -392,21 +445,6 @@ Two clone behaviours that are **not** faults, and were both chased first:
   [`../lab/INPUT-DEBUGGING.md`](../lab/INPUT-DEBUGGING.md) §"Is this the live
   station, or a walk-in clone?".
 
-## The glyph bank no longer matches this golden
-
-`tests/cursor-banks/rhapsody.json` was learned against the golden baked
-2026-08-23, and the pointer write-up says in terms that a re-bake invalidates
-it. A `checkpoint-guard recapture` landed on **2026-09-14**, and the bank now
-resolves nothing: `cursor-locate.py find` returns `NOTFOUND` at all four
-commanded targets on the current golden, where the 2026-08-30 proof matched the
-arrow at six widely separated ones including both screen edges.
-
-**A `NOTFOUND` from this bank is therefore no longer evidence** — it is a
-question about the templates, which is exactly the trap
-[`../lab/RHAPSODY-ABSOLUTE-POINTER.md`](../lab/RHAPSODY-ABSOLUTE-POINTER.md)
-§"The glyph bank" warns about. Re-learn it before using it as this station's
-oracle again. Until then prove motion with a frame diff instead: the
-changed-pixel bounding box brackets the commanded target.
 
 ## Printing to hpm477
 
@@ -415,7 +453,7 @@ changed-pixel bounding box brackets the commanded target.
 515, queue `raw`). Display PostScript means every Print panel already makes
 PostScript: no filter, no driver, only HP's own `HP_DeskJet_1200C%PS.ppd` from
 `/System/Library/Printers/PPDs/HP`, which `ty` names. As root over the serial
-getty, then baked into the golden (2026-12-24):
+line, then baked into the golden (2026-12-24):
 
 ```sh
 niutil -create . /machines/hpm477
@@ -454,75 +492,15 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 
 ## Golden, input, and rollback
 
-- `golden` baked 2026-12-29 from a cold boot under KVM (printer kept, OmniWeb on the
-  Apple page); the TCG one is `rhapsody-golden.qcow2.pre-kvm-20261229` beside it and
-  needs the launcher `qemu-streamhost.sh.pre-kvm-20261229`. First baked 2026-08-18 on the station itself
-  (`/data/vms/streamhost/stations/rhapsody/rhapsody-golden.qcow2`, internal
-  snapshot, 52.5 MiB vmstate) from a cold boot on the production launcher's
-  device set: the desktop after autologin, nothing curated. `loadvm golden -S`
-  restores the identical frame; `SH_RESET_MODE=loadvm`, `SH_IDLE_PAUSE_SECS=60`.
-- Pointer: **truly absolute**, by writing the guest's own coordinate — see
-  "The pointer is an absolute write" above. `SH_INPUT_BACKEND=ramabs`.
+- `golden` is from a cold boot on 2026-12-30 with the launcher's own device set. The station's and the walk-in seed are of
+  the same boot, half a second apart: the seed was saved before the printer was added. Seeds:
+  `/data/vms/walkin/seeds/rhapsody/`.
+- **A new golden.** Copy the four images out of the station with `qemu-img convert`, after a clean `halt`. Cold boot them in a
+  sandbox with the launcher, its tap replaced by `-netdev hubport,id=n0,hubid=0`: `-netdev user` puts a `slirp` section
+  into the saved state, and the station then refuses it ("Unknown section or instance 'slirp'"). The MAC must be the real
+  one of `registry/local.env`. Wait for the 1600x1200 desktop (about 75 s), find the pointer address, `savevm golden`, copy the
+  four images for the seed, add the printer, `savevm golden` again.
+- Pointer: absolute, see above. `SH_INPUT_BACKEND=ramabs`.
 - Credentials reference only (never values): `guest/rhapsody`
-- Rollback: `systemctl stop streamhost@rhapsody`; the station's single disk is
-  the whole state — replace it with the pristine copy above (or rebuild with
-  `tiles/rhapsody.sh`) and re-bake. Withdraw the dark launch with
-  `darklaunch-station.py withdraw rhapsody`.
-
-## labctl exec, resolution, absolute pointer (2026-08-18)
-
-- **Resolution 1024×768** (up from 800×600). Set in Configure.app → Display →
-  Cirrus GD5446 → 1024×768 RGB:555/16 @60, saved to the driver Instance table;
-  Preferences → Monitor "Minutes Until Screen Dims" set to **Never** so the
-  exhibit never blanks. Modes up to 1152×864 are offered.
-- **labctl exec** over a getty on COM1 (`exec_kind: serial_getty`). DR2 has no
-  network exec, so the launcher exposes COM1 as `<dir>/serial.sock` and the
-  guest runs a getty on `ttyda`: added the **TTY Port Server** pseudo-driver
-  in Configure.app → Other (it provides the `/dev/tty*`/`cu*` nodes the bare
-  ISASerialPort driver does not), then `ttyda "/usr/libexec/getty std.9600"
-  ... on` in `/etc/ttys`. `scripts/labctl.d/serialexec.py` logs in as `root`
-  (password in the gitignored `<dir>/serial-exec.passwd`, never the registry),
-  runs one command per session between sentinels, and returns the guest's exit
-  code. Verified: `labctl exec rhapsody "uname -sr"` etc., exit codes and
-  quoting propagate, five back-to-back calls clean.
-- **Absolute pointer**: see "The pointer is an absolute write" above. (The
-  abs→rel dead-reckoning bridge this station shipped with — `dbus-rel`,
-  `SH_CURSOR_SCALE=2.09`, `SH_REL_MAX_STEP=24` — is now the ROLLBACK path, not
-  the shipped one.)
-
-## HiveCut, the video editor
-
-A multi-track editor written for this station, with the museum's trailers as its clips. The source,
-the build and the clip format are in
-[`streamhost/guest-agents/rhapsody/hivecut/`](../../streamhost/guest-agents/rhapsody/hivecut/README.md).
-It is built in the guest with the system's own compiler.
-
-- The program is in `/Local/Applications`, with a copy in the guest account's home folder.
-- The clips are on a UFS disk labelled `Movies`, mounted at `/Local/Movies` from `/etc/fstab`. Make
-  the label in a clone with `/sbin/disk -l Movies -i /dev/rhd1a`. A second disk without a label
-  makes the Workspace ask to initialize it at every login.
-- The Workspace starts only programs that carry an `__ICON` segment.
-
-## Open
-
-- Operator eyeball of desktop/pointer feel/keyboard at `/os/rhapsody`, then
-  drop `listing` and republish the three runtime documents (coordinated with
-  the other dark launches — a republish wipes every overlay).
-- Push the QEMU patch (`0006-i8259-lenient-spurious-cascade.patch`, now the
-  level-cascade version) to the `Wnt/qemu` `kernel-hive` branch + submodule
-  bump; `/opt/qemu-rhapsody` on the box is already built from it.
-- After landing, rebuild+deploy the daemon from main
-  (`build-deploy.sh --canary rhapsody`) so `current` points at a
-  `streamhost-<gitsha>` instead of the hand-built canary.
-- Real poster hero (a desktop screenshot) instead of the placeholder card.
-- Builder `tiles/rhapsody.sh` has not been run end-to-end.
-
-## Seen once: the window server quit
-
-On 2026-12-23 at 12:11 UTC the window server exited during a mouse test, just
-after a drag from the lower left of the desktop to the right edge (`PostScript
-error dps_err_write ... loginwindow: Exceeded 20 PostScript errors, exiting`).
-The desktop came back 40 seconds later without its windows. On 2026-12-24 about
-120 drags through the same input path did not repeat it: the same drag 25 times,
-then icons, windows, menus and the right button, to and past every edge. The
-cause is unknown. A reset restores the desktop.
+- **Rollback** to the 64 MB machine: `rhapsody-golden.qcow2`, `qemu-streamhost.sh` and `station.env`, each with the ending
+  `.pre-tdz-20261230` in the station directory. All three together.
