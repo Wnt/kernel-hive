@@ -1,10 +1,10 @@
 # ICL DRS/NX 7 (`drsnx`)
 
-ICL's Unix System V Release 4.2 for its Intel servers, with ICL's own desktop. Slot 155, UDP 54155, TCG.
+ICL's Unix System V Release 4.2 for its Intel servers, with ICL's own desktop. Slot 155, UDP 54155, KVM.
 
 ## Emulator
 
-LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-8`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
+LEMU's `isapc` with a Pentium, an ET4000 and a WD8003, from `/opt/qemu-museum-9`, with `-accel kvm,lenient-msrs=on`. The disk needs `cmd-during-drq=on` and its own geometry, 1015/16/63.
 
 ## Disk
 
@@ -46,6 +46,9 @@ commands only: no browser, ICQ client or print queue is in the checkpoint yet, s
 ## Measured
 
 On labhost in the museum network, one core and nice 19, 2026-12-29: restore into a new process, pointer 20 to 70 ms on the screen, idle 4 to 5 % of a core, under 1 % when paused. `exec-accept.sh drsnx` passed. Ten resets out of ten with the mouse and keys in use: commands, pointer and keys came back. The X server accepts labhost because the session runs `xhost +gateway`, and `gateway` is 10.99.0.1 in the guest's `/etc/hosts`.
+
+KVM took over from TCG on 2026-12-29 with the same checkpoint. On clones, TCG then KVM: a counting loop in `awk` 3.60 s and 0.16 s,
+`cat` of many files 20.7 s and 15.1 s, 12.8 MB raw from the disk 5.8 s and 3.4 s, idle 3 to 4 % and 1.8 %. `xtetris` plays at the same speed.
 
 ## The launcher does not use -S
 

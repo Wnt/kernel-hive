@@ -97,28 +97,31 @@ this trace (see Settings below).
 does not require the ISA config manager to enumerate the PCI devices this
 station's device set uses.
 
-### Blocker 2 — KVM traps the idle thread with modern CPU models; TCG doesn't
+### KVM: MSR 0, and a disk that must come up on DMA
 
-Under KVM with `-cpu pentium2` or `-cpu pentium3`, the R5 kernel general-
-protection-faults (trap `0d`) in the idle thread almost immediately after
-boot. With `-cpu qemu32` it gets further but still hangs later. Under **TCG**
-with `-cpu pentium3` the same kernel runs cleanly through boot, install-file
-copy, and interactive desktop use. The pattern (works under an interpreter,
-faults under KVM, only on models advertising extra CPUID features) is
-consistent with R5 reading an MSR that KVM does not implement — KVM injects a
-real `#GP` on an unhandled MSR access, while TCG's MSR read path returns 0
-instead of faulting, which is exactly what a kernel written years before KVM
-existed assumes.
+The station runs on KVM since 2026-12-29 (`/opt/qemu-museum-9`). Two things had kept it on TCG:
 
-**Fix**: TCG only, same posture as `os2warp`. Not investigated further because
-TCG is fast enough for a museum station and does not risk a fleet-wide "which
-MSR" hunt for one exhibit; left as an open question below in case KVM is
-worth revisiting later.
+- **R5 writes MSR 0** (a machine check register of the Pentium) in its idle thread. KVM answers with a real
+  `#GP`, trap `0d`, and R5 stops. TCG ignores the write, and so does `-accel kvm,lenient-msrs=on`.
+- **R5's `ata` driver does PIO one word at a time**, and each word is an exit from KVM: `ls -R /boot/beos` took 37.8 s,
+  against 15.6 s in TCG. It takes DMA only from a disk and a controller that the BIOS has set up for it, and
+  it knows no mode above UDMA 4, while QEMU's disk comes up in UDMA 5 ("selected dma mode bad" on COM1).
+  The launcher therefore holds a cold boot before its first instruction, sets the disk to UDMA 2
+  and turns on the PIIX3's bus master and UDMA bits. The checkpoint carries it, so this
+  matters only for a new bake.
+
+| on a clone, nice 19 | TCG | KVM with DMA |
+|---|---|---|
+| `ls -R /boot/beos` | 15.6 s | 0.20 s |
+| 12.8 MB with `dd` | 18.8 s | 0.19 s |
+| starting `expr` | 0.6 s | 0.015 s |
+| cold boot to the desktop | not measured | 14 s |
+| idle | 30 % of a core | 4 to 5 % |
 
 ## Device set
 
 ```
-qemu-system-x86_64 -accel tcg -M pc-i440fx-11.0 -cpu pentium3 \
+qemu-system-x86_64 -accel kvm,lenient-msrs=on -M pc-i440fx-11.0 -cpu pentium3 \
   -m 512 -smp 1 -rtc base=localtime \
   <one IDE raw/qcow2 disk> \
   -vga std \
@@ -128,7 +131,7 @@ qemu-system-x86_64 -accel tcg -M pc-i440fx-11.0 -cpu pentium3 \
   <no audio device — see Open items>
 ```
 
-- `-smp 1`: R5 is single-CPU era; matches the `os2warp` TCG posture.
+- `-smp 1`: R5 is single-CPU era.
 - `-m 512`: R5's kernel caps usable RAM below 1 GB; 512 MB is comfortably
   under that ceiling and enough for a responsive desktop.
 - `-vga std` (Bochs VBE): R5 treats plain/std VGA as the **"stub/unsupported"**
@@ -161,8 +164,8 @@ qemu-system-x86_64 -accel tcg -M pc-i440fx-11.0 -cpu pentium3 \
   is re-derived after every re-bake; the device verifies it at connect and
   refuses every write otherwise, so a stale address degrades the station to its
   relative path rather than corrupting guest memory. The current value is
-  `0x03a5fae4`, derived against the 2026-08-31 12:12:00 bake. **The search alone
-  cannot pick it**: that bake produced four addresses in the same bias family
+  `0x039e9ae4`, derived against the 2026-12-29 bake. **The search alone
+  cannot pick it**: the 2026-08-31 bake produced four addresses in the same bias family
   that all track the pointer perfectly, and only kh-ramabs' own connect-time
   write test separated them.
   Full derivation, the disproof of both adapter routes, and the framebuffer
@@ -172,7 +175,7 @@ qemu-system-x86_64 -accel tcg -M pc-i440fx-11.0 -cpu pentium3 \
   `SH_POINTER=rel` was **retired in the same commit** — it was the legacy
   relative knob, and leaving it beside `SH_INPUT_BACKEND=ramabs` would be two
   sources of truth for one property with the older one still live.
-  Station binary `/opt/qemu-beos`, built from fork `c5449c80` with **nothing
+  The first binary was `/opt/qemu-beos`, built from fork `c5449c80` with **nothing
   applied on top** (that tip already carries fast-poll and the shared
   `kh-ramabs` device as commits; the layout patch once numbered `0010` is
   retired into `0007`). beos moved off the host `pve-qemu-kvm` package so the
@@ -303,9 +306,8 @@ lineup (operator decision 2026-08-18: no clone-only proof gate for stations).
   behind the guest's own `date`, cursor gone, keys ignored — with `bash`,
   `net_server` and `ps` all answering normally over the exec channel). A reboot
   clears it.
-- **KVM MSR question**: which MSR R5's idle-thread path reads that KVM leaves
-  unhandled is not identified; TCG sidesteps it but a fix would let this
-  station run accelerated like the rest of the fleet.
+- **Sound under KVM**: both codecs were tried under TCG only. The guest is no longer starved, so they are worth
+  another try.
 - **Golden**: baked 2026-08-18 by hand (QMP `savevm golden` on the production
   launcher; relaunch with `-loadvm golden -S` restores a byte-identical frame).
   The clone-only proof `scripts/lib/checkpoint-verify.sh beos` (bootrec arm

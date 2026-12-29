@@ -871,7 +871,7 @@ emit hpuxvue \
   "$T/hpuxvue/station.env.fixture"
 
 # beos (VMID 143) - BeOS R5 Professional 5.0.3, the original behind haiku.
-#   TCG (R5 #GPs under KVM: unhandled MSRs), pentium3, 1 CPU, 512 MB, IDE
+#   KVM with lenient-msrs, disk on DMA, pentium3, 1 CPU, 512 MB, IDE
 #   qcow2 on an MBR partition, std VGA at the vesa-settings 1024x768x16.
 #   ABSOLUTE pointer since 2026-08-31: -device kh-ramabs writes app_server's own
 #   pointer coordinate in guest RAM (point32le) and publishes it with one 1-unit
@@ -1676,7 +1676,7 @@ emit onyx2 \
   "$T/onyx2/rn-wire.py" --aux-file "$T/onyx2/rn-tapnet.sh" --env-append-file \
   "$T/onyx2/station.env.fixture"
 
-# drsnx (slot 155): ICL DRS/NX 7 (LEMU isapc, Pentium), TCG.
+# drsnx (slot 155): ICL DRS/NX 7 (LEMU isapc, Pentium), KVM.
 emit drsnx \
   --tile drsnx --vmid 155 --udp 54155 --pointer abs --input-backend x11warp \
   --cursor-scale 1.0 --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 30 \
